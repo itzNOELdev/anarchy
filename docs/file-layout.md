@@ -81,7 +81,7 @@ default/polkit/*.policy        ──►  anarchy             /usr/share/polkit-
 
 install/**                     ──►  anarchy             /usr/share/anarchy/install/
 migrations/**                  ──►  anarchy             /usr/share/anarchy/migrations/
-themes/**                      ──►  anarchy             /usr/share/anarchy/themes/   (stills, intros and loops ship from anarchy-themes-backgrounds, -intros and -loops)
+themes/**                      ──►  anarchy             /usr/share/anarchy/themes/   (one still per theme, backgrounds/anarchy.webp)
 icons/**                       ──►  anarchy             /usr/share/anarchy/icons/    (icon sets, see theming.md "App icons")
 shell/**                       ──►  anarchy             /usr/share/anarchy/shell/
 version                        ──►  anarchy             /usr/share/anarchy/version

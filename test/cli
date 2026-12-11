@@ -640,26 +640,23 @@ jq -e '.theme == "custom:anarchy" and .model == "keep-me"' "$CLAUDE_TEST_CONFIG/
 pass "claude theme activation preserves configured settings"
 
 make_tmpdir THEME_TMPDIR
-# A dev-linked checkout has no stills: anarchy-themes-backgrounds installs them.
-PACKAGED_THEMES="$THEME_TMPDIR/packaged"
-mkdir -p "$PACKAGED_THEMES/tokyo-night/backgrounds"
-printf 'still' >"$PACKAGED_THEMES/tokyo-night/backgrounds/0-liftoff.webp"
-ANARCHY_PATH="$ROOT" HOME="$THEME_TMPDIR" ANARCHY_PACKAGED_THEMES_PATH="$PACKAGED_THEMES" ANARCHY_THEME_HEADLESS=1 \
+ANARCHY_PATH="$ROOT" HOME="$THEME_TMPDIR" ANARCHY_THEME_HEADLESS=1 \
   "$ROOT/bin/anarchy-theme-set" "Tokyo Night"
 background_path=$(readlink -f "$THEME_TMPDIR/.local/state/anarchy/current/background" 2>/dev/null || true)
-expected_background="$THEME_TMPDIR/.local/state/anarchy/current/theme/backgrounds/0-liftoff.webp"
+expected_background="$THEME_TMPDIR/.local/state/anarchy/current/theme/backgrounds/anarchy.webp"
 [[ $background_path == "$expected_background" ]] || fail "headless theme set creates current background symlink"
 [[ -f $background_path ]] || fail "headless theme background target exists"
 [[ ! -e $THEME_TMPDIR/.config/anarchy/current ]] || fail "headless theme set avoids config current state"
-pass "headless theme set takes a dev-linked theme's stills from the package"
+pass "headless theme set links the theme's shipped wallpaper"
 
-# Without the package, the theme's background is drawn from its colors, even
-# beside a file that can't be a background.
+# A theme with no backgrounds gets one drawn from its colors, even beside a
+# file that can't be a background.
 make_tmpdir NOBG_TMPDIR
-mkdir -p "$NOBG_TMPDIR/.config/anarchy/backgrounds/tokyo-night"
-touch "$NOBG_TMPDIR/.config/anarchy/backgrounds/tokyo-night/README.md"
-PATH="$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" HOME="$NOBG_TMPDIR" ANARCHY_PACKAGED_THEMES_PATH="$NOBG_TMPDIR/none" \
-  ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/anarchy-theme-set" "Tokyo Night"
+mkdir -p "$NOBG_TMPDIR/.config/anarchy/themes/bare" "$NOBG_TMPDIR/.config/anarchy/backgrounds/bare"
+cp "$ROOT/themes/tokyo-night/colors.toml" "$NOBG_TMPDIR/.config/anarchy/themes/bare/"
+touch "$NOBG_TMPDIR/.config/anarchy/backgrounds/bare/README.md"
+PATH="$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" HOME="$NOBG_TMPDIR" \
+  ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/anarchy-theme-set" bare
 background_path=$(readlink -f "$NOBG_TMPDIR/.local/state/anarchy/current/background" 2>/dev/null || true)
 [[ $background_path == "$NOBG_TMPDIR/.local/state/anarchy/current/theme/backgrounds/anarchy.webp" && -s $background_path ]] ||
   fail "a theme without backgrounds gets one drawn from its colors" "$background_path"
