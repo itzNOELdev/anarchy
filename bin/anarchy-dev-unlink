@@ -57,14 +57,17 @@ printf 'export ANARCHY_PATH="%s"\n' "$default_target" | sudo tee /etc/anarchy.co
 # points at — and keeps trusting a user-writable directory for root's commands.
 sudo rm -f "$sudoers_file"
 
+echo "Pointed Anarchy at $default_target"
+
 # The command beside this one links the agent skills back to the package:
 # the package's may predate it, and this session's ANARCHY_PATH may name a
-# tree older still.
-"$(dirname "$(realpath "${BASH_SOURCE[0]}")")/anarchy-agent-skills-link" "$default_target"
-"$(dirname "$(realpath "${BASH_SOURCE[0]}")")/anarchy-agent-pi-defaults" "$default_target"
-
-echo "Pointed Anarchy at $default_target"
-echo "Agent skills now link to $default_target/default/agents/skills"
+# tree older still. Without the package tree there is nothing to link, and the
+# path above is already written, so unlink still finishes.
+if [[ -d $default_target/default/agents/skills ]]; then
+  "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/anarchy-agent-skills-link" "$default_target"
+  "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/anarchy-agent-pi-defaults" "$default_target"
+  echo "Agent skills now link to $default_target/default/agents/skills"
+fi
 echo
 
 if (( prompt_reboot )) && gum confirm "Reboot now to activate?"; then
