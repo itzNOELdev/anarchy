@@ -1,0 +1,4 @@
+The files under config/ and bin/anarchy-nvim-setup are Anarchy's copies of
+those Omarchy's omarchy-nvim package adds to LazyVim
+(https://github.com/omacom/omarchy-pkgs, pkgbuilds/omarchy-nvim), MIT License,
+Copyright (c) David Heinemeier Hansson.

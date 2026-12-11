@@ -1,0 +1,75 @@
+#!/bin/bash
+
+# Copies Anarchy's Neovim setup into the current user's home.
+#
+#   anarchy-nvim-setup            installs the config and plugins where missing
+#   anarchy-nvim-setup --refresh  backs up the config and installs both afresh
+#
+# Neovim runs this itself on a user's first launch with no config of their own
+# (/etc/xdg/nvim/sysinit.vim), so every user gets the setup, including ones
+# created before it was installed; it does so once. The copy is the user's
+# from then on: edit it, and update its plugins with :Lazy as usual.
+
+set -euo pipefail
+
+SHARE_DIR="/usr/share/anarchy-nvim"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nvim"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/nvim"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/nvim"
+# Neovim's first launch runs this only while the marker is absent, so a user
+# who removes the config later keeps plain Neovim.
+MARKER="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/nvim-installed"
+
+refresh=false
+case "${1:-}" in
+  "") ;;
+  --refresh) refresh=true ;;
+  -h | --help)
+    echo "Usage: anarchy-nvim-setup [--refresh]"
+    exit 0
+    ;;
+  *)
+    echo "Unknown option: $1" >&2
+    exit 1
+    ;;
+esac
+
+if [[ ! -d $SHARE_DIR/config || ! -d $SHARE_DIR/data ]]; then
+  echo "anarchy-nvim-setup: $SHARE_DIR is incomplete; reinstall anarchy-nvim" >&2
+  exit 1
+fi
+
+if [[ -d $CONFIG_DIR && $refresh != "true" ]]; then
+  echo "Neovim config already exists at $CONFIG_DIR; leaving it in place."
+else
+  if [[ -e $CONFIG_DIR || -L $CONFIG_DIR ]]; then
+    backup="$CONFIG_DIR.backup.$(date +%Y%m%d-%H%M%S)"
+    echo "Backing up $CONFIG_DIR to $backup"
+    mv "$CONFIG_DIR" "$backup"
+  fi
+  mkdir -p "$(dirname "$CONFIG_DIR")"
+  cp -a "$SHARE_DIR/config" "$CONFIG_DIR"
+  # The current theme's colorscheme, which switching themes replaces.
+  ln -snf "$HOME/.local/state/anarchy/current/theme/neovim.lua" "$CONFIG_DIR/lua/plugins/theme.lua"
+  echo "Installed Neovim config to $CONFIG_DIR"
+fi
+
+if [[ -d $DATA_DIR && $refresh != "true" ]]; then
+  echo "Neovim data already exists at $DATA_DIR; leaving it in place."
+else
+  rm -rf "$DATA_DIR" "$STATE_DIR" "$CACHE_DIR"
+  mkdir -p "$(dirname "$DATA_DIR")"
+  cp -a "$SHARE_DIR/data" "$DATA_DIR"
+  # The package-wide permissions differ from the plugins' git trees; restore
+  # them so lazy sees clean checkouts it can update.
+  for dir in "$DATA_DIR"/lazy/*/; do
+    if [[ -d $dir/.git ]]; then
+      git --git-dir="$dir/.git" --work-tree="$dir" restore .
+    fi
+  done
+  echo "Installed Neovim data to $DATA_DIR"
+fi
+
+mkdir -p "$(dirname "$MARKER")"
+touch "$MARKER"

@@ -12,6 +12,7 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | `pelt/` | The video wallpaper engine (C), soft fork of `omacom/owe` |
 | `snare/` | Screenshots, annotation and text recognition (C++/Qt), soft fork of `omacom/omasnap` |
 | `warren/` | Remote desktop for Hyprland (Rust), soft fork of `omacom/gliff` |
+| `nvim/` | Anarchy's Neovim setup (LazyVim), built into the `anarchy-nvim` RPM |
 | `docs/` | Repository-wide documents: the plans and specs under `docs/superpowers/` and the Omarchy porting inventory |
 | `.github/` | CI |
 
