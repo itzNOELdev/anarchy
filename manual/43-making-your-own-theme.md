@@ -46,8 +46,6 @@ Name the repo `anarchy-[themename]-theme`, and the theme shows correctly as just
 
 So `anarchy-tokyo-night-theme`, `anarchy-flexoki_light-theme`, and `anarchy-c++-theme` all install fine.
 
-You can have your theme added to [the extra themes page](https://omarchy.org/themes/) by sending a pull request to [the anarchy-site repo](https://github.com/omacom-io/omarchy-site).
-
 ### What an installed theme can contain
 
 Installing someone's theme should change what your desktop looks like, never what it runs. So Anarchy treats the two kinds of theme differently:

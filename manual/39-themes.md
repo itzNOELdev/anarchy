@@ -6,7 +6,7 @@ Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), your b
 
 Themes have a set of background images that you can pick between using `Super + Ctrl + W`. See [backgrounds](40-backgrounds.md) for adding your own.
 
-You can find even more themes on [the extra themes page](https://omarchy.org/themes/) or even [make your own theme](43-making-your-own-theme.md).
+You can also install a theme someone has shared as a git repo, or [make your own theme](43-making-your-own-theme.md).
 
 ### App icons
 
