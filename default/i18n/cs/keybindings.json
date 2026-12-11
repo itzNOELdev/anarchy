@@ -1,8 +1,8 @@
 {
   "Activity": "Aktivita",
   "Agent": "Agent",
-  "Agent dialogue": "Dialog agenta",
   "Agents": "Agenti",
+  "Anarchy menu": "Nabídka Anarchy",
   "Apps": "Aplikace",
   "Audio": "Zvuk",
   "Background switcher": "Přepínač pozadí",
@@ -96,7 +96,6 @@
   "Next track": "Další skladba",
   "Next window in group": "Další okno ve skupině",
   "Next workspace": "Další pracovní plocha",
-  "Anarchy menu": "Nabídka Anarchy",
   "Open notification history": "Otevřít historii oznámení",
   "Pause": "Pozastavit",
   "Play": "Přehrát",

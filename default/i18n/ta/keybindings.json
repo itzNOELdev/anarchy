@@ -1,8 +1,8 @@
 {
   "Activity": "செயல்பாடு",
   "Agent": "ஏஜென்ட்",
-  "Agent dialogue": "ஏஜென்ட் உரையாடல்",
   "Agents": "ஏஜென்ட்கள்",
+  "Anarchy menu": "Anarchy மெனு",
   "Apps": "பயன்பாடுகள்",
   "Audio": "ஒலி",
   "Background switcher": "பின்னணி மாற்றி",
@@ -96,7 +96,6 @@
   "Next track": "அடுத்த பாடல்",
   "Next window in group": "குழுவில் அடுத்த சாளரம்",
   "Next workspace": "அடுத்த பணியிடம்",
-  "Anarchy menu": "Anarchy மெனு",
   "Open notification history": "அறிவிப்பு வரலாற்றைத் திற",
   "Pause": "இடைநிறுத்து",
   "Play": "இயக்கு",

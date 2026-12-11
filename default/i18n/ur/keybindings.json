@@ -1,8 +1,8 @@
 {
   "Activity": "سرگرمی",
   "Agent": "ایجنٹ",
-  "Agent dialogue": "ایجنٹ مکالمہ",
   "Agents": "ایجنٹس",
+  "Anarchy menu": "Anarchy مینو",
   "Apps": "ایپس",
   "Audio": "آڈیو",
   "Background switcher": "پس منظر بدلیں",
@@ -96,7 +96,6 @@
   "Next track": "اگلا ٹریک",
   "Next window in group": "گروپ کی اگلی ونڈو",
   "Next workspace": "اگلا ورک اسپیس",
-  "Anarchy menu": "Anarchy مینو",
   "Open notification history": "اطلاعات کی تاریخ کھولیں",
   "Pause": "روکیں",
   "Play": "چلائیں",

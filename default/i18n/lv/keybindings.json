@@ -1,8 +1,8 @@
 {
   "Activity": "Aktivitāte",
   "Agent": "Aģents",
-  "Agent dialogue": "Aģenta dialogs",
   "Agents": "Aģenti",
+  "Anarchy menu": "Anarchy izvēlne",
   "Apps": "Lietotnes",
   "Audio": "Audio",
   "Background switcher": "Fona pārslēdzējs",
@@ -96,7 +96,6 @@
   "Next track": "Nākamais skaņdarbs",
   "Next window in group": "Nākamais logs grupā",
   "Next workspace": "Nākamā darbvieta",
-  "Anarchy menu": "Anarchy izvēlne",
   "Open notification history": "Atvērt paziņojumu vēsturi",
   "Pause": "Pauzēt",
   "Play": "Atskaņot",

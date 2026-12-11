@@ -397,8 +397,6 @@
   "update.systemPackages": "Perbarui paket sistem",
   "update.waitingKeyringSync": "Menunggu %1 selesai sebelum memperbarui...",
   "update.whatsNew": "Yang baru: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Model suara belum diatur. Jalankan 'anarchy models use best voice' di terminal.",
   "weather.status": "%1  ·  Suhu %2  ·  Angin %3",
   "weather.unavailable": "Cuaca tidak tersedia",
   "webapp.iconPlaceholder": "Tidak dapat mengambil favicon secara otomatis. Masukkan URL ikon PNG atau nama ikon",

@@ -1,8 +1,8 @@
 {
   "Activity": "Gníomhaíocht",
   "Agent": "Gníomhaire",
-  "Agent dialogue": "Comhrá gníomhaire",
   "Agents": "Gníomhairí",
+  "Anarchy menu": "Roghchlár Anarchy",
   "Apps": "Aipeanna",
   "Audio": "Fuaim",
   "Background switcher": "Malartóir cúlra",
@@ -96,7 +96,6 @@
   "Next track": "An chéad traic eile",
   "Next window in group": "An chéad fhuinneog eile sa ghrúpa",
   "Next workspace": "An chéad spás oibre eile",
-  "Anarchy menu": "Roghchlár Anarchy",
   "Open notification history": "Oscail stair fógraí",
   "Pause": "Sos",
   "Play": "Seinn",

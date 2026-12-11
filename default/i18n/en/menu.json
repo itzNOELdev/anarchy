@@ -182,15 +182,6 @@
   "appearance.top-bar.show": {
     "label": "Show Bar"
   },
-  "appearance.voice-effect": {
-    "label": "Voice Effect"
-  },
-  "appearance.voice-effect.halo": {
-    "label": "Eclipse Halo"
-  },
-  "appearance.voice-effect.ribbons": {
-    "label": "Harmonic Ribbons"
-  },
   "appearance.windows": {
     "label": "Windows"
   },
@@ -1064,16 +1055,6 @@
   },
   "setup.default.terminal.kitty": {
     "label": "Kitty"
-  },
-  "setup.default.voice": {
-    "label": "Voice",
-    "title": "Default Voice"
-  },
-  "setup.default.voice.man": {
-    "label": "Man"
-  },
-  "setup.default.voice.woman": {
-    "label": "Woman"
   },
   "setup.git": {
     "label": "Git"

@@ -1,8 +1,8 @@
 {
   "Activity": "活動",
   "Agent": "代理人",
-  "Agent dialogue": "代理人對話",
   "Agents": "代理人",
+  "Anarchy menu": "Anarchy 選單",
   "Apps": "應用程式",
   "Audio": "音訊",
   "Background switcher": "背景切換器",
@@ -96,7 +96,6 @@
   "Next track": "下一首",
   "Next window in group": "群組中的下一個視窗",
   "Next workspace": "下一個工作區",
-  "Anarchy menu": "Anarchy 選單",
   "Open notification history": "開啟通知紀錄",
   "Pause": "暫停",
   "Play": "播放",

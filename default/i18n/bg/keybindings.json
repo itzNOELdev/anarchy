@@ -1,8 +1,8 @@
 {
   "Activity": "Активност",
   "Agent": "Агент",
-  "Agent dialogue": "Диалог с агент",
   "Agents": "Агенти",
+  "Anarchy menu": "Меню Anarchy",
   "Apps": "Приложения",
   "Audio": "Звук",
   "Background switcher": "Смяна на фон",
@@ -96,7 +96,6 @@
   "Next track": "Следваща песен",
   "Next window in group": "Следващ прозорец в групата",
   "Next workspace": "Следващо работно пространство",
-  "Anarchy menu": "Меню Anarchy",
   "Open notification history": "Отвори историята на известията",
   "Pause": "Пауза",
   "Play": "Пусни",

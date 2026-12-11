@@ -405,8 +405,6 @@
   "update.systemPackages": "Tizim paketlarini yangilash",
   "update.waitingKeyringSync": "Yangilashdan oldin %1 tugashi kutilmoqda...",
   "update.whatsNew": "Yangiliklar: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Hali ovoz modeli sozlanmagan. Terminalda 'anarchy models use best voice' buyrugʻini ishga tushiring.",
   "weather.status": "%1  ·  Harorat %2  ·  Shamol %3",
   "weather.unavailable": "Ob-havo mavjud emas",
   "webapp.iconPlaceholder": "Favicon avtomatik olinmadi. PNG ikonka URL manzili yoki ikonka nomini kiriting",

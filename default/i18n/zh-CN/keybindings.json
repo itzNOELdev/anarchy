@@ -1,8 +1,8 @@
 {
   "Activity": "活动",
   "Agent": "智能体",
-  "Agent dialogue": "智能体对话",
   "Agents": "智能体",
+  "Anarchy menu": "Anarchy 菜单",
   "Apps": "应用",
   "Audio": "音频",
   "Background switcher": "背景切换器",
@@ -96,7 +96,6 @@
   "Next track": "下一首",
   "Next window in group": "分组中下一个窗口",
   "Next workspace": "下一个工作区",
-  "Anarchy menu": "Anarchy 菜单",
   "Open notification history": "打开通知历史",
   "Pause": "暂停",
   "Play": "播放",

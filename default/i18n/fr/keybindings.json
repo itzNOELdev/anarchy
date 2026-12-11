@@ -1,8 +1,8 @@
 {
   "Activity": "Activité",
   "Agent": "Agent",
-  "Agent dialogue": "Dialogue avec l'agent",
   "Agents": "Agents",
+  "Anarchy menu": "Menu Anarchy",
   "Apps": "Applications",
   "Audio": "Audio",
   "Background switcher": "Changer le fond",
@@ -96,7 +96,6 @@
   "Next track": "Piste suivante",
   "Next window in group": "Fenêtre suivante du groupe",
   "Next workspace": "Espace de travail suivant",
-  "Anarchy menu": "Menu Anarchy",
   "Open notification history": "Ouvrir l’historique des notifications",
   "Pause": "Pause",
   "Play": "Lecture",

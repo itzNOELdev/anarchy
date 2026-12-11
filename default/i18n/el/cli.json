@@ -405,8 +405,6 @@
   "update.systemPackages": "Ενημέρωση πακέτων συστήματος",
   "update.waitingKeyringSync": "Αναμονή ολοκλήρωσης του %1 πριν από την ενημέρωση...",
   "update.whatsNew": "Τι νέο: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Δεν έχει ρυθμιστεί ακόμη μοντέλο φωνής. Εκτελέστε 'anarchy models use best voice' σε τερματικό.",
   "weather.status": "%1  ·  Θερμ. %2  ·  Άνεμος %3",
   "weather.unavailable": "Ο καιρός δεν είναι διαθέσιμος",
   "webapp.iconPlaceholder": "Δεν ήταν δυνατή η αυτόματη λήψη του favicon. Εισάγαγε URL εικονιδίου PNG ή όνομα εικονιδίου",

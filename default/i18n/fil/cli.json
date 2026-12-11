@@ -405,8 +405,6 @@
   "update.systemPackages": "I-update ang mga system package",
   "update.waitingKeyringSync": "Naghihintay na matapos ang %1 bago mag-update...",
   "update.whatsNew": "Ano ang bago: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Wala pang nakaset-up na modelo ng boses. Patakbuhin ang 'anarchy models use best voice' sa terminal.",
   "weather.status": "%1  ·  Temp %2  ·  Hangin %3",
   "weather.unavailable": "Hindi available ang panahon",
   "webapp.iconPlaceholder": "Hindi awtomatikong nakuha ang favicon. Ilagay ang URL ng PNG icon o pangalan ng icon",

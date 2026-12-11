@@ -1,8 +1,8 @@
 {
   "Activity": "ක්‍රියාකාරකම්",
   "Agent": "ඒජන්ට්",
-  "Agent dialogue": "ඒජන්ට් සංවාදය",
   "Agents": "ඒජන්ට්වරු",
+  "Anarchy menu": "Anarchy මෙනුව",
   "Apps": "යෙදුම්",
   "Audio": "ශ්‍රව්‍ය",
   "Background switcher": "පසුබිම් මාරුකය",
@@ -96,7 +96,6 @@
   "Next track": "ඊළඟ ගීතය",
   "Next window in group": "කණ්ඩායමේ ඊළඟ කවුළුව",
   "Next workspace": "ඊළඟ වැඩබිම",
-  "Anarchy menu": "Anarchy මෙනුව",
   "Open notification history": "දැනුම්දීම් ඉතිහාසය විවෘත කරන්න",
   "Pause": "විරාමය",
   "Play": "වාදනය කරන්න",

@@ -1,8 +1,8 @@
 {
   "Activity": "فعالیت",
   "Agent": "ایجنت",
-  "Agent dialogue": "گفت‌وگوی ایجنت",
   "Agents": "ایجنت‌ها",
+  "Anarchy menu": "منوی Anarchy",
   "Apps": "برنامه‌ها",
   "Audio": "صدا",
   "Background switcher": "تعویض پس‌زمینه",
@@ -96,7 +96,6 @@
   "Next track": "قطعهٔ بعدی",
   "Next window in group": "پنجرهٔ بعدی گروه",
   "Next workspace": "فضای کاری بعدی",
-  "Anarchy menu": "منوی Anarchy",
   "Open notification history": "باز کردن سابقهٔ اعلان‌ها",
   "Pause": "مکث",
   "Play": "پخش",

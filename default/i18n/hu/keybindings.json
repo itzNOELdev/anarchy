@@ -1,8 +1,8 @@
 {
   "Activity": "Tevékenység",
   "Agent": "Ügynök",
-  "Agent dialogue": "Ügynök-párbeszéd",
   "Agents": "Ügynökök",
+  "Anarchy menu": "Anarchy menü",
   "Apps": "Alkalmazások",
   "Audio": "Hang",
   "Background switcher": "Háttérváltó",
@@ -96,7 +96,6 @@
   "Next track": "Következő szám",
   "Next window in group": "Következő ablak a csoportban",
   "Next workspace": "Következő munkaterület",
-  "Anarchy menu": "Anarchy menü",
   "Open notification history": "Értesítési előzmények megnyitása",
   "Pause": "Szünet",
   "Play": "Lejátszás",

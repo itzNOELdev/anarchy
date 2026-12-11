@@ -1,8 +1,8 @@
 {
   "Activity": "פעילות",
   "Agent": "סוכן",
-  "Agent dialogue": "דו-שיח עם סוכן",
   "Agents": "סוכנים",
+  "Anarchy menu": "תפריט Anarchy",
   "Apps": "יישומים",
   "Audio": "שמע",
   "Background switcher": "החלפת רקע",
@@ -96,7 +96,6 @@
   "Next track": "רצועה הבאה",
   "Next window in group": "החלון הבא בקבוצה",
   "Next workspace": "סביבת העבודה הבאה",
-  "Anarchy menu": "תפריט Anarchy",
   "Open notification history": "פתיחת היסטוריית התראות",
   "Pause": "השהיה",
   "Play": "ניגון",

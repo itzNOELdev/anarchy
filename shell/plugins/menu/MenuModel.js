@@ -502,9 +502,7 @@ var GUARD_READERS = [
   "anarchy-hyprland-workspace-layout-default",
   "anarchy-region",
   "anarchy-shell notifications isDnd",
-  "anarchy-toggle-nightlight --status",
-  "anarchy-voice voice --current",
-  "anarchy-voice effect --current"
+  "anarchy-toggle-nightlight --status"
 ]
 
 // Package and command presence account for most of what the guards ask, and

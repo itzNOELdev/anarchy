@@ -1,8 +1,8 @@
 {
   "Activity": "Toiminnot",
   "Agent": "Agentti",
-  "Agent dialogue": "Agenttikeskustelu",
   "Agents": "Agentit",
+  "Anarchy menu": "Anarchy-valikko",
   "Apps": "Sovellukset",
   "Audio": "Ääni",
   "Background switcher": "Taustakuvan valitsin",
@@ -96,7 +96,6 @@
   "Next track": "Seuraava kappale",
   "Next window in group": "Seuraava ikkuna ryhmässä",
   "Next workspace": "Seuraava työtila",
-  "Anarchy menu": "Anarchy-valikko",
   "Open notification history": "Avaa ilmoitushistoria",
   "Pause": "Keskeytä",
   "Play": "Toista",

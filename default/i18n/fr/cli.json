@@ -413,8 +413,6 @@
   "update.systemPackages": "Mettre à jour les paquets système",
   "update.waitingKeyringSync": "Attente de la fin de %1 avant la mise à jour...",
   "update.whatsNew": "Nouveautés : %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Aucun modèle vocal n'est encore configuré. Exécutez 'anarchy models use best voice' dans un terminal.",
   "weather.status": "%1  ·  Temp. %2  ·  Vent %3",
   "weather.unavailable": "Météo indisponible",
   "webapp.iconPlaceholder": "Favicon introuvable automatiquement. Entrez l’URL d’une icône PNG ou un nom d’icône",

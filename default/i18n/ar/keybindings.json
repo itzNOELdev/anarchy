@@ -1,8 +1,8 @@
 {
   "Activity": "النشاط",
   "Agent": "الوكيل",
-  "Agent dialogue": "حوار الوكيل",
   "Agents": "الوكلاء",
+  "Anarchy menu": "قائمة Anarchy",
   "Apps": "التطبيقات",
   "Audio": "الصوت",
   "Background switcher": "مبدّل الخلفية",
@@ -96,7 +96,6 @@
   "Next track": "المقطع التالي",
   "Next window in group": "النافذة التالية في المجموعة",
   "Next workspace": "مساحة العمل التالية",
-  "Anarchy menu": "قائمة Anarchy",
   "Open notification history": "فتح سجل الإشعارات",
   "Pause": "إيقاف مؤقت",
   "Play": "تشغيل",

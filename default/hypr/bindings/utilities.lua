@@ -2,7 +2,6 @@ local keyboard = require("default.hypr.keyboard")
 
 o.bind("SUPER + SPACE", "Anarchy menu", { menu = "root" })
 o.bind("SUPER + ALT + SPACE", "Apps", { ipc = "anarchy.dock.apps" })
-o.bind("SUPER + D", "Agent dialogue", "anarchy-voice toggle")
 o.bind("SUPER + CTRL + E", "Emojis", { panel = "anarchy.emojis" })
 o.bind("SUPER + CTRL + C", "Capture menu", { menu = "capture" })
 o.bind("SUPER + CTRL + O", "Toggle menu", { menu = "toggle" })

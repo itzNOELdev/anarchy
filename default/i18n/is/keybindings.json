@@ -1,8 +1,8 @@
 {
   "Activity": "Virkni",
   "Agent": "Agent",
-  "Agent dialogue": "Samtal við agent",
   "Agents": "Agentar",
+  "Anarchy menu": "Anarchy valmynd",
   "Apps": "Forrit",
   "Audio": "Hljóð",
   "Background switcher": "Bakgrunnsskiptir",
@@ -96,7 +96,6 @@
   "Next track": "Næsta lag",
   "Next window in group": "Næsti gluggi í hópi",
   "Next workspace": "Næsta vinnusvæði",
-  "Anarchy menu": "Anarchy valmynd",
   "Open notification history": "Opna tilkynningarferil",
   "Pause": "Gera hlé",
   "Play": "Spila",

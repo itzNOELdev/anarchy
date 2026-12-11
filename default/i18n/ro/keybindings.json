@@ -1,8 +1,8 @@
 {
   "Activity": "Activitate",
   "Agent": "Agent",
-  "Agent dialogue": "Dialog agent",
   "Agents": "Agenți",
+  "Anarchy menu": "Meniu Anarchy",
   "Apps": "Aplicații",
   "Audio": "Audio",
   "Background switcher": "Comutator fundal",
@@ -96,7 +96,6 @@
   "Next track": "Piesa următoare",
   "Next window in group": "Fereastra următoare din grup",
   "Next workspace": "Spațiul de lucru următor",
-  "Anarchy menu": "Meniu Anarchy",
   "Open notification history": "Deschide istoricul notificărilor",
   "Pause": "Pauză",
   "Play": "Redare",

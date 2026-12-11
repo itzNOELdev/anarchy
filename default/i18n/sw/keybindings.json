@@ -1,8 +1,8 @@
 {
   "Activity": "Shughuli",
   "Agent": "Agent",
-  "Agent dialogue": "Mazungumzo ya Agent",
   "Agents": "Agents",
+  "Anarchy menu": "Menyu ya Anarchy",
   "Apps": "Programu",
   "Audio": "Sauti",
   "Background switcher": "Kibadili mandharinyuma",
@@ -96,7 +96,6 @@
   "Next track": "Wimbo unaofuata",
   "Next window in group": "Dirisha linalofuata katika kikundi",
   "Next workspace": "Eneo la kazi linalofuata",
-  "Anarchy menu": "Menyu ya Anarchy",
   "Open notification history": "Fungua historia ya arifa",
   "Pause": "Sitisha",
   "Play": "Cheza",

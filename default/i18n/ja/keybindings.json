@@ -1,8 +1,8 @@
 {
   "Activity": "アクティビティ",
   "Agent": "エージェント",
-  "Agent dialogue": "エージェント対話",
   "Agents": "エージェント",
+  "Anarchy menu": "Anarchyメニュー",
   "Apps": "アプリ",
   "Audio": "オーディオ",
   "Background switcher": "背景切り替え",
@@ -96,7 +96,6 @@
   "Next track": "次のトラック",
   "Next window in group": "グループ内の次のウィンドウ",
   "Next workspace": "次のワークスペース",
-  "Anarchy menu": "Anarchyメニュー",
   "Open notification history": "通知履歴を開く",
   "Pause": "一時停止",
   "Play": "再生",

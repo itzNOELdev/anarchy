@@ -1,8 +1,8 @@
 {
   "Activity": "Активність",
   "Agent": "Агент",
-  "Agent dialogue": "Діалог з агентом",
   "Agents": "Агенти",
+  "Anarchy menu": "Меню Anarchy",
   "Apps": "Застосунки",
   "Audio": "Аудіо",
   "Background switcher": "Перемикач фону",
@@ -96,7 +96,6 @@
   "Next track": "Наступний трек",
   "Next window in group": "Наступне вікно у групі",
   "Next workspace": "Наступний робочий простір",
-  "Anarchy menu": "Меню Anarchy",
   "Open notification history": "Відкрити історію сповіщень",
   "Pause": "Пауза",
   "Play": "Відтворити",

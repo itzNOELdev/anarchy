@@ -721,15 +721,6 @@
   "tray.title": "Tray icons",
   "tray.unknown": "Unknown",
   "tray.unpin": "Unpin",
-  "voice.error": "Voice Error",
-  "voice.idle": "Idle",
-  "voice.listening": "Listening",
-  "voice.speaking": "Speaking",
-  "voice.tasks": {
-    "one": "%1 task",
-    "other": "%1 tasks"
-  },
-  "voice.thinking": "Thinking",
   "weather.feels": "FEELS",
   "weather.fetching": "Fetching forecast…",
   "weather.humid": "HUMID",

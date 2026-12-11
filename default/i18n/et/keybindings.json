@@ -1,8 +1,8 @@
 {
   "Activity": "Tegevus",
   "Agent": "Agent",
-  "Agent dialogue": "Agendi dialoog",
   "Agents": "Agendid",
+  "Anarchy menu": "Anarchy menüü",
   "Apps": "Rakendused",
   "Audio": "Heli",
   "Background switcher": "Tausta vahetaja",
@@ -96,7 +96,6 @@
   "Next track": "Järgmine lugu",
   "Next window in group": "Järgmine aken rühmas",
   "Next workspace": "Järgmine tööala",
-  "Anarchy menu": "Anarchy menüü",
   "Open notification history": "Ava teatiste ajalugu",
   "Pause": "Paus",
   "Play": "Esita",

@@ -413,8 +413,6 @@
   "update.systemPackages": "Aktualizace systémových balíčků",
   "update.waitingKeyringSync": "Čekání na dokončení %1 před aktualizací...",
   "update.whatsNew": "Co je nového: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Zatím není nastaven žádný hlasový model. V terminálu spusťte 'anarchy models use best voice'.",
   "weather.status": "%1  ·  Teplota %2  ·  Vítr %3",
   "weather.unavailable": "Počasí nedostupné",
   "webapp.iconPlaceholder": "Favicon se nepodařilo automaticky načíst. Zadejte URL PNG ikony nebo název ikony",

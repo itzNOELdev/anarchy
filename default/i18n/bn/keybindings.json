@@ -1,8 +1,8 @@
 {
   "Activity": "কার্যকলাপ",
   "Agent": "এজেন্ট",
-  "Agent dialogue": "এজেন্ট সংলাপ",
   "Agents": "এজেন্টস",
+  "Anarchy menu": "Anarchy মেনু",
   "Apps": "অ্যাপস",
   "Audio": "অডিও",
   "Background switcher": "পটভূমি বদল",
@@ -96,7 +96,6 @@
   "Next track": "পরের ট্র্যাক",
   "Next window in group": "গ্রুপের পরের উইন্ডো",
   "Next workspace": "পরের ওয়ার্কস্পেস",
-  "Anarchy menu": "Anarchy মেনু",
   "Open notification history": "বিজ্ঞপ্তির ইতিহাস খুলুন",
   "Pause": "থামান",
   "Play": "চালান",

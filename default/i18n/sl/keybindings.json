@@ -1,8 +1,8 @@
 {
   "Activity": "Aktivnost",
   "Agent": "Agent",
-  "Agent dialogue": "Pogovor z agentom",
   "Agents": "Agenti",
+  "Anarchy menu": "Meni Anarchy",
   "Apps": "Aplikacije",
   "Audio": "Zvok",
   "Background switcher": "Preklopnik ozadja",
@@ -96,7 +96,6 @@
   "Next track": "Naslednja skladba",
   "Next window in group": "Naslednje okno v skupini",
   "Next workspace": "Naslednji delovni prostor",
-  "Anarchy menu": "Meni Anarchy",
   "Open notification history": "Odpri zgodovino obvestil",
   "Pause": "Premor",
   "Play": "Predvajaj",

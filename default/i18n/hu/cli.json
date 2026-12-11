@@ -405,8 +405,6 @@
   "update.systemPackages": "Rendszercsomagok frissítése",
   "update.waitingKeyringSync": "Várakozás a %1 befejezésére a frissítés előtt...",
   "update.whatsNew": "Újdonságok: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Még nincs hangmodell beállítva. Futtassa az 'anarchy models use best voice' parancsot terminálban.",
   "weather.status": "%1  ·  Hőm. %2  ·  Szél %3",
   "weather.unavailable": "Időjárás nem érhető el",
   "webapp.iconPlaceholder": "Nem sikerült automatikusan letölteni a favicont. Adj meg egy PNG ikon-URL-t vagy ikonnevet",

@@ -1,8 +1,8 @@
 {
   "Activity": "Etkinlik",
   "Agent": "Ajan",
-  "Agent dialogue": "Ajan diyaloğu",
   "Agents": "Ajanlar",
+  "Anarchy menu": "Anarchy menüsü",
   "Apps": "Uygulamalar",
   "Audio": "Ses",
   "Background switcher": "Arka plan değiştirici",
@@ -96,7 +96,6 @@
   "Next track": "Sonraki parça",
   "Next window in group": "Gruptaki sonraki pencere",
   "Next workspace": "Sonraki çalışma alanı",
-  "Anarchy menu": "Anarchy menüsü",
   "Open notification history": "Bildirim geçmişini aç",
   "Pause": "Duraklat",
   "Play": "Oynat",

@@ -1,8 +1,8 @@
 {
   "Activity": "Veikla",
   "Agent": "Agentas",
-  "Agent dialogue": "Agento dialogas",
   "Agents": "Agentai",
+  "Anarchy menu": "Anarchy meniu",
   "Apps": "Programos",
   "Audio": "Garsas",
   "Background switcher": "Fono perjungiklis",
@@ -96,7 +96,6 @@
   "Next track": "Kitas takelis",
   "Next window in group": "Kitas langas grupėje",
   "Next workspace": "Kita darbo sritis",
-  "Anarchy menu": "Anarchy meniu",
   "Open notification history": "Atidaryti pranešimų istoriją",
   "Pause": "Pristabdyti",
   "Play": "Leisti",

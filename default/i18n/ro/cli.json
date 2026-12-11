@@ -413,8 +413,6 @@
   "update.systemPackages": "Actualizează pachetele de sistem",
   "update.waitingKeyringSync": "Se așteaptă finalizarea %1 înainte de actualizare...",
   "update.whatsNew": "Noutăți: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Niciun model vocal nu este configurat încă. Rulați 'anarchy models use best voice' într-un terminal.",
   "weather.status": "%1  ·  Temp. %2  ·  Vânt %3",
   "weather.unavailable": "Vreme indisponibilă",
   "webapp.iconPlaceholder": "Nu s-a putut prelua automat faviconul. Introdu URL-ul pictogramei PNG sau numele pictogramei",

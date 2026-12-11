@@ -1,8 +1,8 @@
 {
   "Activity": "गतिविधि",
   "Agent": "एजेंट",
-  "Agent dialogue": "एजेंट संवाद",
   "Agents": "एजेंट्स",
+  "Anarchy menu": "Anarchy मेनू",
   "Apps": "ऐप्स",
   "Audio": "ऑडियो",
   "Background switcher": "बैकग्राउंड बदलें",
@@ -96,7 +96,6 @@
   "Next track": "अगला ट्रैक",
   "Next window in group": "समूह में अगली विंडो",
   "Next workspace": "अगला वर्कस्पेस",
-  "Anarchy menu": "Anarchy मेनू",
   "Open notification history": "सूचना इतिहास खोलें",
   "Pause": "रोकें",
   "Play": "चलाएँ",

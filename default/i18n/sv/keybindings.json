@@ -1,8 +1,8 @@
 {
   "Activity": "Aktivitet",
   "Agent": "Agent",
-  "Agent dialogue": "Agentdialog",
   "Agents": "Agenter",
+  "Anarchy menu": "Anarchy-meny",
   "Apps": "Appar",
   "Audio": "Ljud",
   "Background switcher": "Bakgrundsväxlare",
@@ -96,7 +96,6 @@
   "Next track": "Nästa spår",
   "Next window in group": "Nästa fönster i gruppen",
   "Next workspace": "Nästa arbetsyta",
-  "Anarchy menu": "Anarchy-meny",
   "Open notification history": "Öppna aviseringshistorik",
   "Pause": "Pausa",
   "Play": "Spela",

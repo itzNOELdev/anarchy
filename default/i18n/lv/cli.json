@@ -413,8 +413,6 @@
   "update.systemPackages": "Atjaunināt sistēmas pakotnes",
   "update.waitingKeyringSync": "Gaidām, līdz %1 beigsies, pirms atjaunināt...",
   "update.whatsNew": "Jaunumi: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "Balss modelis vēl nav iestatīts. Terminālī palaidiet 'anarchy models use best voice'.",
   "weather.status": "%1  ·  Temp %2  ·  Vējš %3",
   "weather.unavailable": "Laikapstākļi nav pieejami",
   "webapp.iconPlaceholder": "Neizdevās automātiski iegūt favicon. Ievadi PNG ikonas URL vai ikonas nosaukumu",

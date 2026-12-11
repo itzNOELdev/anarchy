@@ -405,8 +405,6 @@
   "update.systemPackages": "Update system packages",
   "update.waitingKeyringSync": "Waiting for %1 to finish before updating...",
   "update.whatsNew": "What's new: %1",
-  "voice.modelMissing": "Anarchy Voice",
-  "voice.modelMissingBody": "No voice model is set up yet. Run 'anarchy models use best voice' in a terminal.",
   "weather.status": "%1  ·  Temp %2  ·  Wind %3",
   "weather.unavailable": "Weather unavailable",
   "webapp.iconPlaceholder": "Could not fetch favicon automatically. Enter PNG icon URL or icon name",

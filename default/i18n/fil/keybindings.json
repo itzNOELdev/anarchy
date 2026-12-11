@@ -1,8 +1,8 @@
 {
   "Activity": "Aktibidad",
   "Agent": "Ahente",
-  "Agent dialogue": "Diyalogo ng ahente",
   "Agents": "Mga Ahente",
+  "Anarchy menu": "Menu ng Anarchy",
   "Apps": "Mga App",
   "Audio": "Audio",
   "Background switcher": "Tagapalit ng Background",
@@ -96,7 +96,6 @@
   "Next track": "Susunod na track",
   "Next window in group": "Susunod na window sa grupo",
   "Next workspace": "Susunod na workspace",
-  "Anarchy menu": "Menu ng Anarchy",
   "Open notification history": "Kasaysayan ng mga abiso",
   "Pause": "I-pause",
   "Play": "I-play",

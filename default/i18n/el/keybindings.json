@@ -1,8 +1,8 @@
 {
   "Activity": "Δραστηριότητα",
   "Agent": "Πράκτορας",
-  "Agent dialogue": "Διάλογος πράκτορα",
   "Agents": "Πράκτορες",
+  "Anarchy menu": "Μενού Anarchy",
   "Apps": "Εφαρμογές",
   "Audio": "Ήχος",
   "Background switcher": "Εναλλαγή φόντου",
@@ -96,7 +96,6 @@
   "Next track": "Επόμενο κομμάτι",
   "Next window in group": "Επόμενο παράθυρο στην ομάδα",
   "Next workspace": "Επόμενος χώρος εργασίας",
-  "Anarchy menu": "Μενού Anarchy",
   "Open notification history": "Άνοιγμα ιστορικού ειδοποιήσεων",
   "Pause": "Παύση",
   "Play": "Αναπαραγωγή",
