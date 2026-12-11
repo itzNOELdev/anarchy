@@ -8,7 +8,7 @@
 
 #define SPLASH_RUN_DIR "/run/anarchy-splash"
 #define SPLASH_ADOPT_PATH "/run/anarchy-splash-hold/adopt"
-#define SPLASH_FONT_PATH "/usr/share/fonts/noto/NotoSansMono-Regular.ttf"
+#define SPLASH_FONT_PATH "/usr/share/fonts/google-noto/NotoSansMono-Regular.ttf"
 #define SPLASH_ANSWER_BIN "/usr/lib/anarchy-splash/answer"
 #define SPLASH_POWER_BIN "/usr/lib/anarchy-splash/power-button"
 
