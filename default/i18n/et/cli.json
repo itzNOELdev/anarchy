@@ -239,11 +239,6 @@
   "lock.didNotLock": "Ekraan ei lukustunud enne uinakut",
   "lock.unlockedNoLockScreen": "Seanss jäi lukustamata (lukustuskuva pole seadistatud).",
   "lock.unlockedTimeout": "Seanss jäi lukustamata (kest ei turvanud seanssi %1ms jooksul).",
-  "migrate.clickToRun": {
-    "one": "Kliki, et käivitada %1 ootel migratsioon.",
-    "other": "Kliki, et käivitada %1 ootel migratsiooni."
-  },
-  "migrate.pending": "Ootel Omarchy migratsioonid",
   "monitor.laptopDisabled": "Sülearvuti ekraan keelatud",
   "monitor.laptopEnabled": "Sülearvuti ekraan lubatud",
   "monitor.noExternalForMirror": "Peegeldamiseks väliseid kuvareid ei leitud",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Tuvastati pärand-Omarchy Maci konfiguratsioon:",
   "update.legacyMacRepo": "Pärandhoidla [omarchy-aarch64] on %1-s endiselt seadistatud; see võib [omarchy] varjutada või andmebaasi sünkroonimise nurjata.",
   "update.legacyMacUsage": "[omarchy] on piiratud valikuga Usage = %1; pakettide sünkroonimine, paigaldamine või uuendamine [omarchy]-st ei pruugi rakenduda.",
-  "update.migration": "Käivitan migratsiooni (%1)",
-  "update.migrationDeferred": "Migratsioon %1 ootab paketi uuendamist; see ja sellele järgnevad migratsioonid käivituvad järgmisel uuendamisel või sisselogimisel.",
-  "update.migrationsDeferred": "Pacman-i tehing käib endiselt; Omarchy migratsioonid proovivad järgmisel sisselogimisel uuesti.",
-  "update.migrationsWaiting": "Ootan, kuni pacman-i tehing lõpeb, enne Omarchy migratsioonide käivitamist...",
   "update.mise": "Uuenda mise tööriistu",
   "update.miseFailed": "Mõnda mise tööriista ei saanud uuendada. Vaata ülalolevad vead üle ja käivita uuesti proovimiseks %1.",
   "update.needsFreeSpace": "Omarchy turvaliseks uuendamiseks vajad vähemalt %1 GiB vaba ruumi.",

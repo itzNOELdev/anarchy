@@ -240,12 +240,6 @@
   "lock.didNotLock": "L'écran ne s'est pas verrouillé avant la suspension",
   "lock.unlockedNoLockScreen": "La session est restée déverrouillée (aucun écran de verrouillage n'est configuré).",
   "lock.unlockedTimeout": "La session est restée déverrouillée (le shell n'a pas sécurisé la session dans le délai de %1ms).",
-  "migrate.clickToRun": {
-    "many": "Cliquez pour exécuter %1 de migrations en attente.",
-    "one": "Cliquez pour exécuter %1 migration en attente.",
-    "other": "Cliquez pour exécuter %1 migrations en attente."
-  },
-  "migrate.pending": "Migrations Omarchy en attente",
   "monitor.laptopDisabled": "Écran du portable désactivé",
   "monitor.laptopEnabled": "Écran du portable activé",
   "monitor.noExternalForMirror": "Aucun écran externe trouvé pour la recopie",
@@ -445,10 +439,6 @@
   "update.legacyMacHeading": "Configuration Mac Omarchy héritée détectée :",
   "update.legacyMacRepo": "Le dépôt hérité [omarchy-aarch64] est toujours configuré dans %1 ; il peut masquer [omarchy] ou faire échouer la synchronisation des bases de données.",
   "update.legacyMacUsage": "[omarchy] est limité à Usage = %1 ; la synchronisation des paquets, les installations ou les mises à niveau depuis [omarchy] peuvent ne pas s’appliquer.",
-  "update.migration": "Exécution de la migration (%1)",
-  "update.migrationDeferred": "La migration %1 attend une mise à jour des paquets ; elle et les suivantes s’exécuteront lors de la prochaine mise à jour ou connexion.",
-  "update.migrationsDeferred": "La transaction Pacman est toujours en cours ; les migrations d’Omarchy réessaieront à la prochaine connexion.",
-  "update.migrationsWaiting": "Attente de la fin de la transaction pacman avant d’exécuter les migrations d’Omarchy...",
   "update.mise": "Mise à jour des outils mise",
   "update.miseFailed": "Certains outils mise n’ont pas pu être mis à jour. Examinez les erreurs ci-dessus et exécutez %1 pour réessayer.",
   "update.needsFreeSpace": "Vous devez disposer d’au moins %1 GiB libres pour mettre à jour Omarchy en toute sécurité.",

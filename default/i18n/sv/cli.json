@@ -239,11 +239,6 @@
   "lock.didNotLock": "Skärmen låstes inte före viloläge",
   "lock.unlockedNoLockScreen": "Sessionen lämnades olåst (ingen låsskärm är konfigurerad).",
   "lock.unlockedTimeout": "Sessionen lämnades olåst (skalet säkrade inte sessionen inom %1ms).",
-  "migrate.clickToRun": {
-    "one": "Klicka för att köra %1 väntande migrering.",
-    "other": "Klicka för att köra %1 väntande migreringar."
-  },
-  "migrate.pending": "Väntande Omarchy-migreringar",
   "monitor.laptopDisabled": "Bärbar skärm inaktiverad",
   "monitor.laptopEnabled": "Bärbar skärm aktiverad",
   "monitor.noExternalForMirror": "Inga externa skärmar hittades för spegling",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Äldre Omarchy Mac-konfiguration upptäckt:",
   "update.legacyMacRepo": "Det äldre paketförrådet [omarchy-aarch64] är fortfarande konfigurerat i %1; det kan skugga [omarchy] eller orsaka fel vid databassynkronisering.",
   "update.legacyMacUsage": "[omarchy] är begränsat till Usage = %1; paketsynkronisering, installationer eller uppgraderingar från [omarchy] kanske inte tillämpas.",
-  "update.migration": "Kör migrering (%1)",
-  "update.migrationDeferred": "Migrering %1 väntar på en paketuppdatering; den och efterföljande migreringar körs vid nästa uppdatering eller inloggning.",
-  "update.migrationsDeferred": "Pacman-transaktionen körs fortfarande; Omarchy-migreringar försöker igen vid nästa inloggning.",
-  "update.migrationsWaiting": "Väntar på att pacman-transaktionen ska slutföras innan Omarchy-migreringar körs...",
   "update.mise": "Uppdatera mise-verktyg",
   "update.miseFailed": "Vissa mise-verktyg kunde inte uppdateras. Granska felen ovan och kör %1 för att försöka igen.",
   "update.needsFreeSpace": "Du behöver minst %1 GiB ledigt utrymme för att säkert uppdatera Omarchy.",

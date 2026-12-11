@@ -239,11 +239,6 @@
   "lock.didNotLock": "Näyttö ei lukkiutunut ennen lepotilaa",
   "lock.unlockedNoLockScreen": "Istunto jäi lukitsematta (lukitusnäyttöä ei ole määritetty).",
   "lock.unlockedTimeout": "Istunto jäi lukitsematta (kuori ei suojannut istuntoa %1ms:n kuluessa).",
-  "migrate.clickToRun": {
-    "one": "Napsauta ja suorita %1 odottava siirto.",
-    "other": "Napsauta ja suorita %1 odottavaa siirtoa."
-  },
-  "migrate.pending": "Odottavat Omarchy-siirrot",
   "monitor.laptopDisabled": "Kannettavan näyttö pois käytöstä",
   "monitor.laptopEnabled": "Kannettavan näyttö käytössä",
   "monitor.noExternalForMirror": "Ulkoisia näyttöjä peilaukseen ei löytynyt",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Vanhentunut Omarchyn Mac-määritys havaittu:",
   "update.legacyMacRepo": "Vanha pakettivarasto [omarchy-aarch64] on yhä määritetty kohteessa %1; se voi varjostaa [omarchy]-varastoa tai saada tietokannan synkronoinnin epäonnistumaan.",
   "update.legacyMacUsage": "[omarchy] on rajoitettu asetukseen Usage = %1; pakettien synkronointi, asennukset tai päivitykset [omarchy]-varastosta eivät välttämättä tule käyttöön.",
-  "update.migration": "Suoritetaan migraatiota (%1)",
-  "update.migrationDeferred": "Migraatio %1 odottaa pakettipäivitystä; se ja sitä seuraavat migraatiot suoritetaan seuraavan päivityksen tai kirjautumisen yhteydessä.",
-  "update.migrationsDeferred": "Pacman-transaktio on edelleen käynnissä; Omarchyn migraatiot yritetään uudelleen seuraavan kirjautumisen yhteydessä.",
-  "update.migrationsWaiting": "Odotetaan pacman-transaktion valmistumista ennen Omarchyn migraatioiden suorittamista...",
   "update.mise": "Päivitetään mise-työkalut",
   "update.miseFailed": "Joita​kin mise-työkaluja ei voitu päivittää. Tarkista yllä olevat virheet ja yritä uudelleen suorittamalla %1.",
   "update.needsFreeSpace": "Tarvitset vähintään %1 GiB vapaata tilaa Omarchyn turvalliseen päivittämiseen.",

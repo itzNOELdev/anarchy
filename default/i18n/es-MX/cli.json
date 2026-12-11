@@ -240,12 +240,6 @@
   "lock.didNotLock": "La pantalla no se bloqueó antes de suspender",
   "lock.unlockedNoLockScreen": "La sesión quedó desbloqueada (no hay pantalla de bloqueo configurada).",
   "lock.unlockedTimeout": "La sesión quedó desbloqueada (el shell no protegió la sesión en %1ms).",
-  "migrate.clickToRun": {
-    "many": "Haz clic para ejecutar %1 migraciones pendientes.",
-    "one": "Haz clic para ejecutar %1 migración pendiente.",
-    "other": "Haz clic para ejecutar %1 migraciones pendientes."
-  },
-  "migrate.pending": "Migraciones pendientes de Omarchy",
   "monitor.laptopDisabled": "Pantalla de la laptop desactivada",
   "monitor.laptopEnabled": "Pantalla de la laptop activada",
   "monitor.noExternalForMirror": "No se encontraron monitores externos para duplicar",
@@ -445,10 +439,6 @@
   "update.legacyMacHeading": "Se detectó una configuración heredada de Omarchy para Mac:",
   "update.legacyMacRepo": "El repositorio heredado [omarchy-aarch64] sigue configurado en %1; puede eclipsar a [omarchy] o hacer que falle la sincronización de bases de datos.",
   "update.legacyMacUsage": "[omarchy] está restringido a Usage = %1; es posible que no se apliquen la sincronización de paquetes, las instalaciones ni las actualizaciones desde [omarchy].",
-  "update.migration": "Ejecutando migración (%1)",
-  "update.migrationDeferred": "La migración %1 está esperando una actualización de paquete; esta y las migraciones posteriores se ejecutarán en la próxima actualización o inicio de sesión.",
-  "update.migrationsDeferred": "La transacción de pacman sigue en curso; las migraciones de Omarchy se reintentarán en el próximo inicio de sesión.",
-  "update.migrationsWaiting": "Esperando a que termine la transacción de pacman antes de ejecutar las migraciones de Omarchy...",
   "update.mise": "Actualizar herramientas de mise",
   "update.miseFailed": "Algunas herramientas de mise no se pudieron actualizar. Revisa los errores anteriores y ejecuta %1 para reintentarlo.",
   "update.needsFreeSpace": "Necesitas al menos %1 GiB libres para actualizar Omarchy de forma segura.",

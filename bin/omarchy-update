@@ -86,7 +86,7 @@ notify_authorization_lost() {
 }
 
 # Ask for the password once, then keep sudo's timestamp fresh so long package
-# downloads, migrations, hooks, and mise never outlast it and prompt again.
+# downloads, hooks, and mise never outlast it and prompt again.
 # Authorize by running a command rather than sudo -v: under the default
 # verifypw=all, -v prompts even when passwordless sudo is enabled.
 authorize_update() {
@@ -219,20 +219,13 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   pause_keyring_wkd_sync
   omarchy-update-keyring
 
-  # Migrations ship with the packages installed here and are written against
-  # them, so everything below waits on this finishing. An upgrade that stopped
-  # takes the update with it rather than migrating against what is still on disk.
+  # Everything below waits on the system upgrade finishing. An upgrade that
+  # stopped takes the update with it.
   ensure_update_authorization
   omarchy-update-system-pkgs
   ensure_update_authorization
   omarchy-update-apple-graphics
 
-  # Migrations call the shell over IPC, so give them one running current code.
-  ensure_update_authorization
-  if omarchy-migrate --pending >/dev/null; then
-    omarchy-restart-shell || true
-  fi
-  omarchy-migrate
   ensure_update_authorization
   omarchy-update-orphan-pkgs -y
 

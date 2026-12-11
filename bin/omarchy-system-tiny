@@ -53,7 +53,7 @@ usage() {
 # than a mask: this boot's Tiny marker. Off: apps that start themselves at
 # login (1Password, Dropbox), the input method, owe's theme intro,
 # Superwhisper, the shell's Bluetooth pairing agent, the bar clock resync
-# timer, the migration notifier and the crash watcher (which only notifies and
+# timer and the crash watcher (which only notifies and
 # Tiny shows no notifications; systemd-coredump still keeps the dumps). The
 # drop-ins live in the runtime unit directory and go with the reboot.
 # omarchy-sleep-lock.service stays on so suspending signs out before sleep.
@@ -65,7 +65,6 @@ skip_services() {
     omarchy-clock-resync.timer \
     omarchy-crash-watch.service \
     omarchy-fcitx5.service \
-    omarchy-migrate-notify.service \
     owed.service \
     superwhisper.service; do
     dir=$runtime_dir/systemd/user/$unit.d

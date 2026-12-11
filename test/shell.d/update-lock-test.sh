@@ -66,7 +66,6 @@ for command in \
   omarchy-update-keyring \
   omarchy-update-system-pkgs \
   omarchy-update-apple-graphics \
-  omarchy-migrate \
   omarchy-update-aur-pkgs \
   omarchy-restart-browser \
   omarchy-update-mise \
@@ -128,7 +127,7 @@ pass "update lock PID is diagnostic and survives rejected contenders"
 # The sleep inhibitor deliberately outlives the step that starts it, so it must
 # not inherit the update lock. An update killed before restore_update_inhibitors
 # would otherwise leave the inhibitor holding the flock forever, blocking every
-# later update and silencing omarchy-migrate-notify, which reads the same lock.
+# later update.
 inhibit_pid_file="$test_tmp/inhibit-pid"
 keyring_marker="$test_tmp/keyring-started"
 write_stub omarchy-snapshot 'exit 0'

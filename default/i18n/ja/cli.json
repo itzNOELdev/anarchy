@@ -238,10 +238,6 @@
   "lock.didNotLock": "サスペンド前に画面がロックされませんでした",
   "lock.unlockedNoLockScreen": "セッションはロックされないままでした（ロック画面が設定されていません）。",
   "lock.unlockedTimeout": "セッションはロックされないままでした（シェルが%1ms以内にセッションを保護できませんでした）。",
-  "migrate.clickToRun": {
-    "other": "クリックして %1 件の保留中のマイグレーションを実行。"
-  },
-  "migrate.pending": "保留中のOmarchyマイグレーション",
   "monitor.laptopDisabled": "ノートPC画面を無効にしました",
   "monitor.laptopEnabled": "ノートPC画面を有効にしました",
   "monitor.noExternalForMirror": "ミラーリング用の外部ディスプレイが見つかりません",
@@ -431,10 +427,6 @@
   "update.legacyMacHeading": "レガシー Omarchy Mac 設定が検出されました:",
   "update.legacyMacRepo": "レガシーリポジトリ [omarchy-aarch64] がまだ %1 に設定されています。[omarchy] より優先されたり、データベース同期が失敗したりする可能性があります。",
   "update.legacyMacUsage": "[omarchy] は Usage = %1 に制限されています。[omarchy] からのパッケージ同期、インストール、アップグレードが適用されない場合があります。",
-  "update.migration": "マイグレーションを実行中 (%1)",
-  "update.migrationDeferred": "マイグレーション %1 はパッケージ更新待ちです。これと後続のマイグレーションは、次回の更新またはログイン時に実行されます。",
-  "update.migrationsDeferred": "Pacman トランザクションがまだ実行中です。Omarchy マイグレーションは次回ログイン時に再試行します。",
-  "update.migrationsWaiting": "pacman トランザクションの終了を待ってから Omarchy マイグレーションを実行します...",
   "update.mise": "mise ツールを更新",
   "update.miseFailed": "一部の mise ツールを更新できませんでした。上記のエラーを確認し、%1 を実行して再試行してください。",
   "update.needsFreeSpace": "Omarchy を安全に更新するには、少なくとも %1 GiB の空き容量が必要です。",

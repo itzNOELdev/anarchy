@@ -239,11 +239,6 @@
   "lock.didNotLock": "Ekran kutishdan oldin qulflanmadi",
   "lock.unlockedNoLockScreen": "Sessiya qulflanmagan holda qoldi (qulf ekrani sozlanmagan).",
   "lock.unlockedTimeout": "Sessiya qulflanmagan holda qoldi (qobiq %1ms ichida sessiyani himoya qilmadi).",
-  "migrate.clickToRun": {
-    "one": "%1 ta kutilayotgan migratsiyani ishga tushirish uchun bosing.",
-    "other": "%1 ta kutilayotgan migratsiyani ishga tushirish uchun bosing."
-  },
-  "migrate.pending": "Kutilayotgan Omarchy migratsiyalari",
   "monitor.laptopDisabled": "Noutbuk ekrani oʻchirildi",
   "monitor.laptopEnabled": "Noutbuk ekrani yoqildi",
   "monitor.noExternalForMirror": "Aks ettirish uchun tashqi monitorlar topilmadi",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Eski Omarchy Mac konfiguratsiyasi aniqlandi:",
   "update.legacyMacRepo": "Eski [omarchy-aarch64] repozitoriyi hali %1 da sozlangan; u [omarchy] ni toʻsib qoʻyishi yoki maʼlumotlar bazasi sinxronlashini buzishi mumkin.",
   "update.legacyMacUsage": "[omarchy] Usage = %1 bilan cheklangan; [omarchy] dan paket sinxronlashi, oʻrnatishlar yoki yangilanishlar qoʻllanilmasligi mumkin.",
-  "update.migration": "Migratsiya bajarilmoqda (%1)",
-  "update.migrationDeferred": "%1 migratsiyasi paket yangilanishini kutmoqda; u va undan keyingi migratsiyalar keyingi yangilanish yoki kirishda bajariladi.",
-  "update.migrationsDeferred": "Pacman tranzaksiyasi hali ham davom etmoqda; Omarchy migratsiyalari keyingi kirishda qayta bajariladi.",
-  "update.migrationsWaiting": "Omarchy migratsiyalarini ishga tushirishdan oldin pacman tranzaksiyasi tugashi kutilmoqda...",
   "update.mise": "mise vositalarini yangilash",
   "update.miseFailed": "Baʼzi mise vositalarini yangilab boʻlmadi. Yuqoridagi xatolarni koʻrib chiqing va qayta urinish uchun %1 ni ishga tushiring.",
   "update.needsFreeSpace": "Omarchy ni xavfsiz yangilash uchun kamida %1 GiB boʻsh joy kerak.",

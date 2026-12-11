@@ -240,12 +240,6 @@
   "lock.didNotLock": "המסך לא ננעל לפני ההשהיה",
   "lock.unlockedNoLockScreen": "ההפעלה נותרה לא נעולה (לא מוגדר מסך נעילה).",
   "lock.unlockedTimeout": "ההפעלה נותרה לא נעולה (המעטפת לא אבטחה את ההפעלה בתוך %1ms).",
-  "migrate.clickToRun": {
-    "one": "לחצו להפעלת העברה ממתינה אחת.",
-    "other": "לחצו להפעלת %1 העברות ממתינות.",
-    "two": "לחצו להפעלת שתי העברות ממתינות."
-  },
-  "migrate.pending": "העברות Omarchy ממתינות",
   "monitor.laptopDisabled": "תצוגת המחשב הנייד כובתה",
   "monitor.laptopEnabled": "תצוגת המחשב הנייד הופעלה",
   "monitor.noExternalForMirror": "לא נמצאו מסכים חיצוניים לשיקוף",
@@ -445,10 +439,6 @@
   "update.legacyMacHeading": "זוהתה תצורת Mac מדור קודם של Omarchy:",
   "update.legacyMacRepo": "המאגר הישן [omarchy-aarch64] עדיין מוגדר ב־%1; הוא עלול להאפיל על [omarchy] או לגרום לכשל בסנכרון מסד הנתונים.",
   "update.legacyMacUsage": "[omarchy] מוגבל ל־Usage = %1; סנכרון חבילות, התקנות או שדרוגים מ־[omarchy] עלולים שלא לחול.",
-  "update.migration": "מפעיל מיגרציה (%1)",
-  "update.migrationDeferred": "מיגרציה %1 ממתינה לעדכון חבילה; היא והמיגרציות שאחריה יופעלו בעדכון הבא או בהתחברות הבאה.",
-  "update.migrationsDeferred": "עסקת pacman עדיין פועלת; המיגרציות של Omarchy יתבצעו שוב בהתחברות הבאה.",
-  "update.migrationsWaiting": "ממתין לסיום עסקת pacman לפני הפעלת המיגרציות של Omarchy...",
   "update.mise": "עדכון כלי mise",
   "update.miseFailed": "חלק מכלי mise לא עודכנו. בדקו את השגיאות שלמעלה והריצו את %1 כדי לנסות שוב.",
   "update.needsFreeSpace": "נדרשים לפחות %1 GiB פנויים כדי לעדכן את Omarchy בבטחה.",

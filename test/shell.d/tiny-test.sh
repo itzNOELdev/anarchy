@@ -40,7 +40,7 @@ grep -qx "omarchy-system reboot" "$log" || fail "Tiny reboots into itself"
 mkdir -p "$test_tmp/config/systemd/user/graphical-session.target.wants"
 touch "$test_tmp/config/systemd/user/graphical-session.target.wants/omarchy-speaker-tuning.service"
 tiny take || fail "take succeeds while Tiny is on"
-for unit in app-@autostart.service bt-agent.service omarchy-clock-resync.timer omarchy-crash-watch.service omarchy-fcitx5.service omarchy-migrate-notify.service; do
+for unit in app-@autostart.service bt-agent.service omarchy-clock-resync.timer omarchy-crash-watch.service omarchy-fcitx5.service; do
   grep -qx 'ConditionPathExists=!%t/omarchy-tiny' "$test_tmp/run/systemd/user/$unit.d/omarchy-tiny.conf" ||
     fail "Tiny keeps $unit off"
 done

@@ -240,12 +240,6 @@
   "lock.didNotLock": "Obrazovka se před uspáním nezamkla",
   "lock.unlockedNoLockScreen": "Relace zůstala nezamčená (není nastavená zamykací obrazovka).",
   "lock.unlockedTimeout": "Relace zůstala nezamčená (shell relaci nezabezpečil během %1ms).",
-  "migrate.clickToRun": {
-    "few": "Kliknutím spustíte %1 čekající migrace.",
-    "one": "Kliknutím spustíte %1 čekající migraci.",
-    "other": "Kliknutím spustíte %1 čekajících migrací."
-  },
-  "migrate.pending": "Čekající migrace Omarchy",
   "monitor.laptopDisabled": "Displej notebooku vypnut",
   "monitor.laptopEnabled": "Displej notebooku zapnut",
   "monitor.noExternalForMirror": "Nenašly se žádné externí monitory pro zrcadlení",
@@ -445,10 +439,6 @@
   "update.legacyMacHeading": "Zjištěna zastaralá konfigurace Omarchy pro Mac:",
   "update.legacyMacRepo": "Zastaralý repozitář [omarchy-aarch64] je stále nakonfigurován v %1; může zastínit [omarchy] nebo způsobit selhání synchronizace databáze.",
   "update.legacyMacUsage": "[omarchy] je omezen na Usage = %1; synchronizace balíčků, instalace nebo aktualizace z [omarchy] se nemusí použít.",
-  "update.migration": "Spouštění migrace (%1)",
-  "update.migrationDeferred": "Migrace %1 čeká na aktualizaci balíčku; ona i následující migrace se spustí při příští aktualizaci nebo přihlášení.",
-  "update.migrationsDeferred": "Transakce pacman stále probíhá; migrace Omarchy se zkusí znovu při příštím přihlášení.",
-  "update.migrationsWaiting": "Čekání na dokončení transakce pacman před spuštěním migrací Omarchy...",
   "update.mise": "Aktualizovat nástroje mise",
   "update.miseFailed": "Některé nástroje mise se nepodařilo aktualizovat. Prohlédněte si výše uvedené chyby a opakujte akci spuštěním %1.",
   "update.needsFreeSpace": "Pro bezpečnou aktualizaci Omarchy potřebujete alespoň %1 GiB volného místa.",

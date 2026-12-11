@@ -239,11 +239,6 @@
   "lock.didNotLock": "A képernyő nem zárolódott felfüggesztés előtt",
   "lock.unlockedNoLockScreen": "A munkamenet zárolatlanul maradt (nincs beállítva zárolási képernyő).",
   "lock.unlockedTimeout": "A munkamenet zárolatlanul maradt (a shell %1ms alatt nem zárolta a munkamenetet).",
-  "migrate.clickToRun": {
-    "one": "Kattints %1 függő migráció futtatásához.",
-    "other": "Kattints %1 függő migráció futtatásához."
-  },
-  "migrate.pending": "Függő Omarchy-migrációk",
   "monitor.laptopDisabled": "Laptopkijelző kikapcsolva",
   "monitor.laptopEnabled": "Laptopkijelző bekapcsolva",
   "monitor.noExternalForMirror": "Nem található külső monitor a tükrözéshez",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Régi Omarchy Mac-konfiguráció észlelve:",
   "update.legacyMacRepo": "A régi [omarchy-aarch64] tároló még be van állítva itt: %1; elfedheti az [omarchy] tárolót, vagy meghiúsíthatja az adatbázis-szinkronizálást.",
   "update.legacyMacUsage": "Az [omarchy] erre korlátozódik: Usage = %1; az [omarchy] tárolóból származó csomagszinkronizálás, telepítések vagy frissítések lehet, hogy nem érvényesülnek.",
-  "update.migration": "Migráció futtatása (%1)",
-  "update.migrationDeferred": "A %1 migráció csomagfrissítésre vár; ez és az azt követő migrációk a következő frissítéskor vagy bejelentkezéskor futnak majd.",
-  "update.migrationsDeferred": "A pacman-tranzakció még fut; az Omarchy-migrációk a következő bejelentkezéskor újrapróbálkoznak.",
-  "update.migrationsWaiting": "Várakozás a pacman-tranzakció befejezésére az Omarchy-migrációk futtatása előtt...",
   "update.mise": "mise eszközök frissítése",
   "update.miseFailed": "Néhány mise-eszköz frissítése nem sikerült. Nézd át a fenti hibákat, és az új próbához futtasd ezt: %1",
   "update.needsFreeSpace": "Az Omarchy biztonságos frissítéséhez legalább %1 GiB szabad hely kell.",

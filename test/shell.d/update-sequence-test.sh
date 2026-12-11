@@ -29,8 +29,6 @@ steps=(
   omarchy-update-keyring
   omarchy-update-system-pkgs
   omarchy-update-apple-graphics
-  omarchy-migrate
-  omarchy-restart-shell
   omarchy-hook
   omarchy-update-aur-pkgs
   omarchy-restart-browser
@@ -48,12 +46,7 @@ for step in "${steps[@]}"; do
   cat >"$stub_bin/$step" <<'STUB'
 #!/bin/bash
 step=${0##*/}
-# The pending check is a step of its own, so the order around the restart shows.
-if [[ $step == "omarchy-migrate" && ${1:-} == "--pending" ]]; then
-  step+=":--pending"
-fi
 printf '%s unattended=%s\n' "$step" "${OMARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
-[[ $step != "omarchy-migrate:--pending" || ${NO_PENDING:-} != 1 ]] || exit 1
 if [[ ${0##*/} == "omarchy-update-orphan-pkgs" ]]; then
   printf '%s\n' "$@" >"$STEP_LOG.orphan-args"
 fi
@@ -83,8 +76,7 @@ steps_run() {
   cut -d' ' -f1 "$test_tmp/steps"
 }
 
-# Every step of a whole update, in order. $1 asks for the one a person confirms;
-# an empty $2 leaves out the shell restart, for an update with nothing to migrate.
+# Every step of a whole update, in order. $1 asks for the one a person confirms.
 # Stay Awake bookends the work, so it is here twice.
 expected_steps() {
   printf '%s\n' \
@@ -99,9 +91,6 @@ expected_steps() {
     omarchy-update-keyring \
     omarchy-update-system-pkgs \
     omarchy-update-apple-graphics \
-    omarchy-migrate:--pending \
-    ${2-omarchy-restart-shell} \
-    omarchy-migrate \
     omarchy-update-orphan-pkgs \
     omarchy-update-analyze-logs \
     omarchy-done \
@@ -167,23 +156,17 @@ pass "-y is what marks an update unattended, not the update itself"
 [[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "a confirmed update approves orphan removal"
 pass "a confirmed update approves orphan removal"
 
-NO_PENDING=1 run_update -y || fail "an update with nothing to migrate reports a failure"
-diff <(expected_steps "" "") <(steps_run) >"$test_tmp/order" ||
-  fail "an update with nothing to migrate restarts the shell anyway" "$(cat "$test_tmp/order")"
-pass "an update restarts the shell before migrating only when migrations are pending"
-
-# Migrations ship with the packages the upgrade installs and are written against
-# them. Running them against what is still on disk is the failure this ordering
-# exists to prevent, so the update stops where the packages did.
+# Later steps assume the upgraded packages, so the update stops where the
+# packages did.
 if FAILING_STEP=omarchy-update-system-pkgs run_update -y; then
   fail "an update whose packages did not upgrade passes for a whole one"
 fi
-for step in omarchy-migrate omarchy-restart-shell omarchy-hook omarchy-update-aur-pkgs omarchy-update-restart; do
+for step in omarchy-hook omarchy-update-aur-pkgs omarchy-update-restart; do
   if grep -q "^$step " "$test_tmp/steps"; then
     fail "a blocked package upgrade still runs $step"
   fi
 done
-pass "a blocked package upgrade stops the update before it migrates"
+pass "a blocked package upgrade stops the update before later steps"
 
 # Optional tools may fail after system packages have already changed. Finish
 # AUR work, verify boot files and release Stay Awake before offering a reboot.

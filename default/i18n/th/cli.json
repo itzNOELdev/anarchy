@@ -238,10 +238,6 @@
   "lock.didNotLock": "หน้าจอไม่ล็อกก่อนพักเครื่อง",
   "lock.unlockedNoLockScreen": "เซสชันไม่ได้ล็อก (ไม่ได้ตั้งค่าหน้าจอล็อก)",
   "lock.unlockedTimeout": "เซสชันไม่ได้ล็อก (เชลล์ล็อกเซสชันไม่ทันภายใน %1ms)",
-  "migrate.clickToRun": {
-    "other": "คลิกเพื่อรันการย้ายที่รอดำเนินการ %1 รายการ"
-  },
-  "migrate.pending": "การย้าย Omarchy ที่รอดำเนินการ",
   "monitor.laptopDisabled": "ปิดจอแล็ปท็อปแล้ว",
   "monitor.laptopEnabled": "เปิดจอแล็ปท็อปแล้ว",
   "monitor.noExternalForMirror": "ไม่พบจอภายนอกสำหรับสะท้อน",
@@ -431,10 +427,6 @@
   "update.legacyMacHeading": "ตรวจพบการกำหนดค่า Omarchy Mac แบบเก่า:",
   "update.legacyMacRepo": "repository เก่า [omarchy-aarch64] ยังถูกกำหนดค่าไว้ใน %1; อาจบดบัง [omarchy] หรือทำให้การซิงค์ฐานข้อมูลล้มเหลว",
   "update.legacyMacUsage": "[omarchy] ถูกจำกัดไว้ที่ Usage = %1; การซิงค์แพ็กเกจ การติดตั้ง หรือการอัปเกรดจาก [omarchy] อาจไม่ถูกนำไปใช้",
-  "update.migration": "กำลังเรียกใช้ไมเกรชัน (%1)",
-  "update.migrationDeferred": "ไมเกรชัน %1 กำลังรอการอัปเดตแพ็กเกจ ไมเกรชันนี้และไมเกรชันถัดไปจะทำงานในการอัปเดตหรือการเข้าสู่ระบบครั้งถัดไป",
-  "update.migrationsDeferred": "ธุรกรรมของ pacman ยังทำงานอยู่ ไมเกรชันของ Omarchy จะลองอีกครั้งเมื่อเข้าสู่ระบบครั้งถัดไป",
-  "update.migrationsWaiting": "กำลังรอให้ธุรกรรมของ pacman เสร็จสิ้นก่อนเรียกใช้ไมเกรชันของ Omarchy...",
   "update.mise": "อัปเดตเครื่องมือ mise",
   "update.miseFailed": "เครื่องมือ mise บางตัวอัปเดตไม่ได้ โปรดตรวจสอบข้อผิดพลาดด้านบน แล้วเรียกใช้ %1 เพื่อลองอีกครั้ง",
   "update.needsFreeSpace": "ต้องมีพื้นที่ว่างอย่างน้อย %1 GiB เพื่ออัปเดต Omarchy อย่างปลอดภัย",

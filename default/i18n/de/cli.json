@@ -239,11 +239,6 @@
   "lock.didNotLock": "Bildschirm wurde vor Standby nicht gesperrt",
   "lock.unlockedNoLockScreen": "Die Sitzung blieb ungesperrt (kein Sperrbildschirm konfiguriert).",
   "lock.unlockedTimeout": "Die Sitzung blieb ungesperrt (die Shell hat die Sitzung nicht innerhalb von %1ms gesichert).",
-  "migrate.clickToRun": {
-    "one": "Klicke, um %1 ausstehende Migration auszuführen.",
-    "other": "Klicke, um %1 ausstehende Migrationen auszuführen."
-  },
-  "migrate.pending": "Ausstehende Omarchy-Migrationen",
   "monitor.laptopDisabled": "Laptop-Display deaktiviert",
   "monitor.laptopEnabled": "Laptop-Display aktiviert",
   "monitor.noExternalForMirror": "Keine externen Monitore zum Spiegeln gefunden",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Veraltete Omarchy-Mac-Konfiguration erkannt:",
   "update.legacyMacRepo": "Veraltetes Repository [omarchy-aarch64] ist weiterhin in %1 konfiguriert; es kann [omarchy] überschreiben oder die Datenbank-Synchronisierung fehlschlagen lassen.",
   "update.legacyMacUsage": "[omarchy] ist auf Usage = %1 beschränkt; Paket-Synchronisierung, Installationen oder Upgrades aus [omarchy] werden möglicherweise nicht angewendet.",
-  "update.migration": "Migration wird ausgeführt (%1)",
-  "update.migrationDeferred": "Migration %1 wartet auf ein Paket-Update; sie und die folgenden Migrationen werden beim nächsten Update oder bei der nächsten Anmeldung ausgeführt.",
-  "update.migrationsDeferred": "Die Pacman-Transaktion läuft noch; Omarchy-Migrationen werden bei der nächsten Anmeldung erneut versucht.",
-  "update.migrationsWaiting": "Warten, bis die Pacman-Transaktion beendet ist, bevor Omarchy-Migrationen ausgeführt werden...",
   "update.mise": "mise-Tools aktualisieren",
   "update.miseFailed": "Einige mise-Tools konnten nicht aktualisiert werden. Prüfe die Fehler oben und führe %1 aus, um es erneut zu versuchen.",
   "update.needsFreeSpace": "Du benötigst mindestens %1 GiB freien Speicher, um Omarchy sicher zu aktualisieren.",

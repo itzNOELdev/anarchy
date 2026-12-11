@@ -50,7 +50,6 @@ overwritten on the next `omarchy update`.
 ├── themes/                 # Stock themes
 ├── default/                # System defaults
 ├── shell/                  # Omarchy shell source and defaults
-├── migrations/             # Update migrations
 └── install/                # Installation scripts
 ```
 
@@ -300,7 +299,7 @@ omarchy reminder clear
 ## Out of Scope
 
 This skill intentionally does not cover Omarchy source development. Do not use this skill for:
-- Editing files in `/usr/share/omarchy/` (`bin/`, `config/`, `default/`, `shell/`, `themes/`, `migrations/`, etc.)
+- Editing files in `/usr/share/omarchy/` (`bin/`, `config/`, `default/`, `shell/`, `themes/`, etc.)
 - Creating or editing migrations
 - Running `omarchy dev ...` commands
 

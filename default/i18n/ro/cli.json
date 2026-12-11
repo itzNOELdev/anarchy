@@ -240,12 +240,6 @@
   "lock.didNotLock": "Ecranul nu s-a blocat înainte de suspendare",
   "lock.unlockedNoLockScreen": "Sesiunea a rămas deblocată (nu este configurat niciun ecran de blocare).",
   "lock.unlockedTimeout": "Sesiunea a rămas deblocată (shell-ul nu a securizat sesiunea în %1ms).",
-  "migrate.clickToRun": {
-    "few": "Clic pentru a rula %1 migrări în așteptare.",
-    "one": "Clic pentru a rula %1 migrare în așteptare.",
-    "other": "Clic pentru a rula %1 de migrări în așteptare."
-  },
-  "migrate.pending": "Migrări Omarchy în așteptare",
   "monitor.laptopDisabled": "Ecran laptop dezactivat",
   "monitor.laptopEnabled": "Ecran laptop activat",
   "monitor.noExternalForMirror": "Nu s-au găsit monitoare externe pentru oglindire",
@@ -445,10 +439,6 @@
   "update.legacyMacHeading": "Configurație Mac Omarchy veche detectată:",
   "update.legacyMacRepo": "Depozitul vechi [omarchy-aarch64] este încă configurat în %1; poate umbri [omarchy] sau poate cauza eșecul sincronizării bazei de date.",
   "update.legacyMacUsage": "[omarchy] este restricționat la Usage = %1; sincronizarea pachetelor, instalările sau actualizările din [omarchy] s-ar putea să nu fie aplicate.",
-  "update.migration": "Se rulează migrarea (%1)",
-  "update.migrationDeferred": "Migrarea %1 așteaptă o actualizare de pachet; aceasta și migrările următoare vor rula la următoarea actualizare sau autentificare.",
-  "update.migrationsDeferred": "Tranzacția pacman încă rulează; migrările Omarchy vor fi reîncercate la următoarea autentificare.",
-  "update.migrationsWaiting": "Se așteaptă finalizarea tranzacției pacman înainte de rularea migrărilor Omarchy...",
   "update.mise": "Se actualizează instrumentele mise",
   "update.miseFailed": "Unele instrumente mise nu au putut fi actualizate. Verifică erorile de mai sus și rulează %1 pentru a reîncerca.",
   "update.needsFreeSpace": "Ai nevoie de cel puțin %1 GiB liberi pentru a actualiza Omarchy în siguranță.",

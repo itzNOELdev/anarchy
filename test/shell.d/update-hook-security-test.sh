@@ -37,9 +37,9 @@ auth=s.index('sudo true')
 assert auth < prune, s
 assert [l for l in s[:prune] if l.startswith('sudo ')]==['sudo true'], s
 assert 'sudo -v' not in s, s
-positions=[next(i for i,line in enumerate(s) if line.startswith(prefix)) for prefix in ['step:omarchy-update-system-pkgs','step:omarchy-migrate','step:omarchy-update-restart --services-only','step:omarchy-hook post-update','step:omarchy-update-mise','step:yay','step:omarchy-update-stay-awake stop','step:omarchy-update-restart --reboot-only']]
+positions=[next(i for i,line in enumerate(s) if line.startswith(prefix)) for prefix in ['step:omarchy-update-system-pkgs','step:omarchy-update-restart --services-only','step:omarchy-hook post-update','step:omarchy-update-mise','step:yay','step:omarchy-update-stay-awake stop','step:omarchy-update-restart --reboot-only']]
 assert positions==sorted(positions), s
-yay=positions[5]
+yay=positions[4]
 # Everything through AUR shares the one authorization (the stand-in exits 94
 # if the hook, mise or yay found it gone), and nothing revokes it.
 assert 'sudo -k' not in s, s
@@ -148,7 +148,7 @@ STUB
 chmod +x "$SUDO_TEST_ROOT/bin/sleep"
 
 # 1. Keepalive sees sudo -n true fail: notifies and foreground re-authenticates
-# cleanly before migrations instead of silently continuing without sudo.
+# cleanly before later steps instead of silently continuing without sudo.
 reset_boundary
 : >"$notify_log"
 rm -f "$boundary_tmp/fail-next-auth"
@@ -170,7 +170,7 @@ PY
 pass "keepalive loss notifies, re-authenticates before apple-graphics, and dismisses the sticky notification"
 
 # 2. If re-authentication fails after keepalive loss, the update stops cleanly
-# at the step boundary instead of entering migrations without sudo.
+# at the step boundary instead of entering later steps without sudo.
 reset_boundary
 : >"$notify_log"
 rm -f "$boundary_tmp/fail-next-auth"
@@ -178,7 +178,7 @@ if SUDO_TEST_DROP_CACHE=1 SUDO_TEST_WAIT_NOTIFY=1 SUDO_TEST_FAIL_REAUTH=1 run_up
   fail "update must fail when re-authentication fails after keepalive loss"
 fi
 grep -q "Update needs your password" "$notify_log" || fail "failed re-auth did not send a desktop notification" "$(<"$notify_log")"
-if grep -qE '^step:(omarchy-update-apple-graphics|omarchy-migrate)' "$SUDO_TEST_LOG"; then
+if grep -qE '^step:omarchy-update-apple-graphics' "$SUDO_TEST_LOG"; then
   fail "failed re-auth still entered post-package steps" "$(<"$SUDO_TEST_LOG")"
 fi
 grep -Fxq 'step:omarchy-notification-dismiss Update needs your password' "$SUDO_TEST_LOG" || fail "failed re-auth left the sticky notification" "$(<"$SUDO_TEST_LOG")"
@@ -186,7 +186,7 @@ grep -Fxq 'step:omarchy-update-stay-awake stop' "$SUDO_TEST_LOG" || fail "failed
 if grep -q '^step:omarchy-update-restart --reboot-only' "$SUDO_TEST_LOG"; then
   fail "failed re-auth still offered a reboot" "$(<"$SUDO_TEST_LOG")"
 fi
-pass "failed re-authentication after keepalive loss stops cleanly before migrations"
+pass "failed re-authentication after keepalive loss stops cleanly before later steps"
 
 # 3. Even if sudo expires between keepalive ticks (before the 60s sleep ends),
 # the next privileged step boundary detects it, notifies, and re-authenticates.

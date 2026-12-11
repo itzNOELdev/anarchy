@@ -239,11 +239,6 @@
   "lock.didNotLock": "Hindi nag-lock ang screen bago mag-suspend",
   "lock.unlockedNoLockScreen": "Nanatiling naka-unlock ang session (walang lock screen na naka-configure).",
   "lock.unlockedTimeout": "Nanatiling naka-unlock ang session (hindi na-secure ng shell ang session sa loob ng %1ms).",
-  "migrate.clickToRun": {
-    "one": "I-click para patakbuhin ang %1 nakabinbing migration.",
-    "other": "I-click para patakbuhin ang %1 nakabinbing migration."
-  },
-  "migrate.pending": "Mga Nakabinbing Migration ng Omarchy",
   "monitor.laptopDisabled": "Naka-disable ang display ng laptop",
   "monitor.laptopEnabled": "Naka-enable ang display ng laptop",
   "monitor.noExternalForMirror": "Walang nakitang panlabas na monitor para sa pag-mirror",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "May nakitang lumang configuration ng Omarchy Mac:",
   "update.legacyMacRepo": "Nakakonfigura pa rin ang lumang repository na [omarchy-aarch64] sa %1; maaari nitong tabunan ang [omarchy] o mabigo ang database sync.",
   "update.legacyMacUsage": "Limitado ang [omarchy] sa Usage = %1; maaaring hindi mailapat ang package sync, mga install, o upgrade mula sa [omarchy].",
-  "update.migration": "Pinapatakbo ang migration (%1)",
-  "update.migrationDeferred": "Naghihintay ang migration %1 ng package update; tatakbo ito at ang mga susunod na migration sa susunod na update o pag-login.",
-  "update.migrationsDeferred": "Tumatakbo pa rin ang pacman transaction; susubukang muli ang mga Omarchy migration sa susunod na pag-login.",
-  "update.migrationsWaiting": "Naghihintay na matapos ang pacman transaction bago patakbuhin ang mga Omarchy migration...",
   "update.mise": "I-update ang mise tools",
   "update.miseFailed": "Hindi ma-update ang ilang mise tool. Repasuhin ang mga error sa itaas at patakbuhin ang %1 para subukang muli.",
   "update.needsFreeSpace": "Kailangan mo ng hindi bababa sa %1 GiB na libreng espasyo para ligtas na ma-update ang Omarchy.",

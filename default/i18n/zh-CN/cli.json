@@ -238,10 +238,6 @@
   "lock.didNotLock": "屏幕在挂起前未锁定",
   "lock.unlockedNoLockScreen": "会话未锁定（未配置锁屏）。",
   "lock.unlockedTimeout": "会话未锁定（shell 未在 %1ms 内锁定会话）。",
-  "migrate.clickToRun": {
-    "other": "点击运行 %1 个待处理迁移。"
-  },
-  "migrate.pending": "待处理的 Omarchy 迁移",
   "monitor.laptopDisabled": "笔记本显示器已禁用",
   "monitor.laptopEnabled": "笔记本显示器已启用",
   "monitor.noExternalForMirror": "未找到用于镜像的外部显示器",
@@ -431,10 +427,6 @@
   "update.legacyMacHeading": "检测到旧版 Omarchy Mac 配置：",
   "update.legacyMacRepo": "旧仓库 [omarchy-aarch64] 仍配置在 %1 中；它可能遮蔽 [omarchy]，或导致数据库同步失败。",
   "update.legacyMacUsage": "[omarchy] 已限制为 Usage = %1；来自 [omarchy] 的软件包同步、安装或升级可能不会生效。",
-  "update.migration": "正在运行迁移 (%1)",
-  "update.migrationDeferred": "迁移 %1 正在等待软件包更新；它及其后的迁移将在下次更新或登录时运行。",
-  "update.migrationsDeferred": "pacman 事务仍在运行；Omarchy 迁移将在下次登录时重试。",
-  "update.migrationsWaiting": "正在等待 pacman 事务完成，随后运行 Omarchy 迁移...",
   "update.mise": "更新 mise 工具",
   "update.miseFailed": "部分 mise 工具无法更新。请查看上方错误，并运行 %1 重试。",
   "update.needsFreeSpace": "需要至少 %1 GiB 可用空间才能安全更新 Omarchy。",

@@ -239,11 +239,6 @@
   "lock.didNotLock": "Ekran beklemeden önce kilitlenmedi",
   "lock.unlockedNoLockScreen": "Oturum kilitsiz bırakıldı (kilit ekranı yapılandırılmamış).",
   "lock.unlockedTimeout": "Oturum kilitsiz bırakıldı (kabuk oturumu %1ms içinde güvence altına almadı).",
-  "migrate.clickToRun": {
-    "one": "Bekleyen %1 geçişi çalıştırmak için tıklayın.",
-    "other": "Bekleyen %1 geçişi çalıştırmak için tıklayın."
-  },
-  "migrate.pending": "Bekleyen Omarchy Geçişleri",
   "monitor.laptopDisabled": "Dizüstü ekranı devre dışı",
   "monitor.laptopEnabled": "Dizüstü ekranı etkin",
   "monitor.noExternalForMirror": "Yansıtma için harici monitör bulunamadı",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Eski Omarchy Mac yapılandırması algılandı:",
   "update.legacyMacRepo": "Eski [omarchy-aarch64] deposu hâlâ %1 içinde yapılandırılmış; [omarchy] deposunu gölgeleyebilir veya veritabanı senkronizasyonunun başarısız olmasına yol açabilir.",
   "update.legacyMacUsage": "[omarchy], Usage = %1 ile sınırlandırılmış; [omarchy] üzerinden paket senkronizasyonu, kurulumlar veya yükseltmeler uygulanmayabilir.",
-  "update.migration": "Geçiş çalıştırılıyor (%1)",
-  "update.migrationDeferred": "%1 geçişi bir paket güncellemesini bekliyor; bu geçiş ve sonrakiler bir sonraki güncellemede veya oturum açışta çalıştırılacak.",
-  "update.migrationsDeferred": "Pacman işlemi hâlâ çalışıyor; Omarchy geçişleri bir sonraki oturum açışta yeniden denenecek.",
-  "update.migrationsWaiting": "Omarchy geçişleri çalıştırılmadan önce pacman işleminin bitmesi bekleniyor...",
   "update.mise": "mise araçları güncelleniyor",
   "update.miseFailed": "Bazı mise araçları güncellenemedi. Yukarıdaki hataları inceleyin ve yeniden denemek için %1 komutunu çalıştırın.",
   "update.needsFreeSpace": "Omarchy'yi güvenle güncellemek için en az %1 GiB boş alan gerekir.",

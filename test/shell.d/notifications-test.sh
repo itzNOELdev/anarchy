@@ -51,7 +51,7 @@ used=$(
   {
     sed -nE 's/^ipc notifications\.([A-Za-z]+)$/\1/p' "$ROOT/default/omarchy/shortcuts"
     grep -rhoE 'ipc = "notifications\.[A-Za-z]+"' "$ROOT/default/hypr" | sed -E 's/.*notifications\.([A-Za-z]+)"/\1/'
-    grep -rhoE 'omarchy-shell( -q)? notifications [A-Za-z]+' "$ROOT/bin" "$ROOT/migrations" | awk '{print $NF}'
+    grep -rhoE 'omarchy-shell( -q)? notifications [A-Za-z]+' "$ROOT/bin" | awk '{print $NF}'
   } | sort -u
 )
 missing=$(comm -13 <(echo "$declared") <(echo "$used"))

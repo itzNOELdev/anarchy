@@ -239,11 +239,6 @@
   "lock.didNotLock": "Scherm is niet vergrendeld vóór slaapstand",
   "lock.unlockedNoLockScreen": "De sessie is ontgrendeld gebleven (er is geen vergrendelscherm ingesteld).",
   "lock.unlockedTimeout": "De sessie bleef onvergrendeld (de shell heeft de sessie niet binnen %1ms beveiligd).",
-  "migrate.clickToRun": {
-    "one": "Klik om %1 openstaande migratie uit te voeren.",
-    "other": "Klik om %1 openstaande migraties uit te voeren."
-  },
-  "migrate.pending": "Openstaande Omarchy-migraties",
   "monitor.laptopDisabled": "Laptopscherm uitgeschakeld",
   "monitor.laptopEnabled": "Laptopscherm ingeschakeld",
   "monitor.noExternalForMirror": "Geen externe monitoren gevonden om te spiegelen",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Verouderde Omarchy Mac-configuratie gedetecteerd:",
   "update.legacyMacRepo": "Verouderde repository [omarchy-aarch64] is nog geconfigureerd in %1; deze kan [omarchy] overschaduwen of de databasesynchronisatie laten mislukken.",
   "update.legacyMacUsage": "[omarchy] is beperkt tot Usage = %1; pakketsynchronisatie, installaties of upgrades uit [omarchy] worden mogelijk niet toegepast.",
-  "update.migration": "Migratie uitvoeren (%1)",
-  "update.migrationDeferred": "Migratie %1 wacht op een pakketupdate; deze en de daaropvolgende migraties worden uitgevoerd bij de volgende update of aanmelding.",
-  "update.migrationsDeferred": "Pacman-transactie is nog bezig; Omarchy-migraties worden bij de volgende aanmelding opnieuw geprobeerd.",
-  "update.migrationsWaiting": "Wachten tot de pacman-transactie is voltooid voordat Omarchy-migraties worden uitgevoerd...",
   "update.mise": "mise-tools bijwerken",
   "update.miseFailed": "Sommige mise-tools konden niet worden bijgewerkt. Controleer de fouten hierboven en voer %1 uit om het opnieuw te proberen.",
   "update.needsFreeSpace": "Je hebt minimaal %1 GiB vrij nodig om Omarchy veilig bij te werken.",

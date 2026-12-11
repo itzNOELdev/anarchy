@@ -239,11 +239,6 @@
   "lock.didNotLock": "Skjárinn læsti sig ekki fyrir svefn",
   "lock.unlockedNoLockScreen": "Setan var skilin eftir ólæst (enginn læsiskjár er stilltur).",
   "lock.unlockedTimeout": "Setan var skilin eftir ólæst (skelin tryggði setuna ekki innan %1ms).",
-  "migrate.clickToRun": {
-    "one": "Smelltu til að keyra %1 flutning í bið.",
-    "other": "Smelltu til að keyra %1 flutninga í bið."
-  },
-  "migrate.pending": "Omarchy-flutningar í bið",
   "monitor.laptopDisabled": "Fartölvuskjár óvirkur",
   "monitor.laptopEnabled": "Fartölvuskjár virkjaður",
   "monitor.noExternalForMirror": "Engir ytri skjár fundust til speglunar",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Eldri Omarchy Mac-stilling fannst:",
   "update.legacyMacRepo": "Eldri pakkageymslan [omarchy-aarch64] er enn stillt í %1; hún getur skyggt á [omarchy] eða valdið því að samstilling gagnagrunns mistekst.",
   "update.legacyMacUsage": "Notkun [omarchy] er takmörkuð við Usage = %1; samstilling pakka, uppsetningar eða uppfærslur frá [omarchy] gætu ekki tekið gildi.",
-  "update.migration": "Keyri flutning (%1)",
-  "update.migrationDeferred": "Flutningur %1 bíður eftir pakkauppfærslu; hann og flutningarnir á eftir honum munu keyra við næstu uppfærslu eða innskráningu.",
-  "update.migrationsDeferred": "Pacman-færsla er enn í gangi; Omarchy-flutningar munu reyna aftur við næstu innskráningu.",
-  "update.migrationsWaiting": "Beðið eftir að pacman-færslu ljúki áður en Omarchy-flutningar keyra...",
   "update.mise": "Uppfæra mise-verkfæri",
   "update.miseFailed": "Sum mise-tól var ekki hægt að uppfæra. Farðu yfir villurnar hér að ofan og keyrðu %1 til að reyna aftur.",
   "update.needsFreeSpace": "Þú þarft að minnsta kosti %1 GiB laust pláss til að uppfæra Omarchy á öruggan hátt.",

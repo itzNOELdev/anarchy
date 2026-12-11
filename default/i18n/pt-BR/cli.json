@@ -240,12 +240,6 @@
   "lock.didNotLock": "A tela não bloqueou antes de suspender",
   "lock.unlockedNoLockScreen": "A sessão ficou desbloqueada (nenhuma tela de bloqueio está configurada).",
   "lock.unlockedTimeout": "A sessão ficou desbloqueada (o shell não protegeu a sessão em %1ms).",
-  "migrate.clickToRun": {
-    "many": "Clique para executar %1 migrações pendentes.",
-    "one": "Clique para executar %1 migração pendente.",
-    "other": "Clique para executar %1 migrações pendentes."
-  },
-  "migrate.pending": "Migrações pendentes do Omarchy",
   "monitor.laptopDisabled": "Tela do notebook desativada",
   "monitor.laptopEnabled": "Tela do notebook ativada",
   "monitor.noExternalForMirror": "Nenhum monitor externo encontrado para espelhar",
@@ -445,10 +439,6 @@
   "update.legacyMacHeading": "Configuração Mac legada do Omarchy detectada:",
   "update.legacyMacRepo": "O repositório legado [omarchy-aarch64] ainda está configurado em %1; ele pode ofuscar [omarchy] ou causar falha na sincronização dos bancos de dados.",
   "update.legacyMacUsage": "[omarchy] está restrito a Usage = %1; a sincronização de pacotes, instalações ou atualizações de [omarchy] podem não ser aplicadas.",
-  "update.migration": "Executando migração (%1)",
-  "update.migrationDeferred": "A migração %1 está aguardando uma atualização de pacote; ela e as migrações seguintes serão executadas na próxima atualização ou no próximo login.",
-  "update.migrationsDeferred": "A transação do Pacman ainda está em andamento; as migrações do Omarchy serão tentadas novamente no próximo login.",
-  "update.migrationsWaiting": "Aguardando o término da transação do pacman para executar as migrações do Omarchy...",
   "update.mise": "Atualizar ferramentas mise",
   "update.miseFailed": "Algumas ferramentas do mise não puderam ser atualizadas. Revise os erros acima e execute %1 para tentar novamente.",
   "update.needsFreeSpace": "Você precisa de pelo menos %1 GiB livres para atualizar o Omarchy com segurança.",

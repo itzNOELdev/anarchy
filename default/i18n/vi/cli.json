@@ -238,10 +238,6 @@
   "lock.didNotLock": "Màn hình chưa khóa trước khi tạm dừng",
   "lock.unlockedNoLockScreen": "Phiên vẫn chưa khóa (chưa cấu hình màn hình khóa).",
   "lock.unlockedTimeout": "Phiên vẫn chưa khóa (shell không bảo vệ được phiên trong %1ms).",
-  "migrate.clickToRun": {
-    "other": "Nhấp để chạy %1 di chuyển đang chờ."
-  },
-  "migrate.pending": "Di chuyển Omarchy đang chờ",
   "monitor.laptopDisabled": "Đã tắt màn hình laptop",
   "monitor.laptopEnabled": "Đã bật màn hình laptop",
   "monitor.noExternalForMirror": "Không tìm thấy màn hình ngoài để phản chiếu",
@@ -431,10 +427,6 @@
   "update.legacyMacHeading": "Đã phát hiện cấu hình Omarchy Mac cũ:",
   "update.legacyMacRepo": "Kho lưu trữ cũ [omarchy-aarch64] vẫn còn được cấu hình trong %1; nó có thể che khuất [omarchy] hoặc khiến việc đồng bộ cơ sở dữ liệu thất bại.",
   "update.legacyMacUsage": "[omarchy] bị giới hạn ở Usage = %1; việc đồng bộ, cài đặt hoặc nâng cấp gói từ [omarchy] có thể không áp dụng được.",
-  "update.migration": "Đang chạy di trú (%1)",
-  "update.migrationDeferred": "Di trú %1 đang chờ cập nhật gói; nó và các di trú sau đó sẽ chạy ở lần cập nhật hoặc đăng nhập tiếp theo.",
-  "update.migrationsDeferred": "Giao dịch pacman vẫn đang chạy; di trú Omarchy sẽ thử lại ở lần đăng nhập tiếp theo.",
-  "update.migrationsWaiting": "Đang chờ giao dịch pacman hoàn tất trước khi chạy di trú Omarchy...",
   "update.mise": "Cập nhật công cụ mise",
   "update.miseFailed": "Một số công cụ mise không thể cập nhật. Hãy xem lỗi bên trên và chạy %1 để thử lại.",
   "update.needsFreeSpace": "Cần ít nhất %1 GiB trống để cập nhật Omarchy an toàn.",

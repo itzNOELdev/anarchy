@@ -13,7 +13,7 @@ trap 'rm -rf "$TMPDIR"' EXIT
 # Docker group membership is granted in one place, the opt-in setup command.
 # Nothing else that ships may add a user to the group.
 grants=$(rg -n --no-heading -e '(usermod|gpasswd|groupmems|adduser)\b.*\bdocker\b' \
-  "$ROOT/bin" "$ROOT/migrations" "$ROOT/default" "$ROOT/config" |
+  "$ROOT/bin" "$ROOT/default" "$ROOT/config" |
   grep -vE '^[^:]+:[0-9]+:\s*#' |
   grep -vE 'gpasswd (-d|--delete)' |
   grep -vF "$ROOT/bin/omarchy-security-sudoless-docker:" || true)

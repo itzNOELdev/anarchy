@@ -239,11 +239,6 @@
   "lock.didNotLock": "सस्पेंड से पहले स्क्रीन लॉक नहीं हुई",
   "lock.unlockedNoLockScreen": "सत्र अनलॉक रहा (कोई लॉक स्क्रीन कॉन्फ़िगर नहीं है)।",
   "lock.unlockedTimeout": "सत्र अनलॉक रहा (शेल ने %1ms के भीतर सत्र को सुरक्षित नहीं किया)।",
-  "migrate.clickToRun": {
-    "one": "%1 लंबित माइग्रेशन चलाने के लिए क्लिक करें.",
-    "other": "%1 लंबित माइग्रेशन चलाने के लिए क्लिक करें."
-  },
-  "migrate.pending": "लंबित Omarchy माइग्रेशन",
   "monitor.laptopDisabled": "लैपटॉप डिस्प्ले अक्षम किया गया",
   "monitor.laptopEnabled": "लैपटॉप डिस्प्ले सक्षम किया गया",
   "monitor.noExternalForMirror": "मिरर के लिए कोई बाहरी मॉनिटर नहीं मिला",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "पुराना Omarchy Mac कॉन्फ़िगरेशन मिला:",
   "update.legacyMacRepo": "पुरानी रिपॉज़िटरी [omarchy-aarch64] अभी भी %1 में कॉन्फ़िगर है; यह [omarchy] को छिपा सकती है या डेटाबेस सिंक विफल कर सकती है।",
   "update.legacyMacUsage": "[omarchy] Usage = %1 तक सीमित है; [omarchy] से पैकेज सिंक, इंस्टॉल या अपग्रेड लागू नहीं हो सकते हैं।",
-  "update.migration": "माइग्रेशन चल रहा है (%1)",
-  "update.migrationDeferred": "माइग्रेशन %1 पैकेज अपडेट की प्रतीक्षा कर रहा है; यह और इसके बाद के माइग्रेशन अगले अपडेट या लॉगिन पर चलेंगे।",
-  "update.migrationsDeferred": "Pacman ट्रांज़ैक्शन अभी भी चल रहा है; Omarchy माइग्रेशन अगले लॉगिन पर पुनः प्रयास करेंगे।",
-  "update.migrationsWaiting": "Omarchy माइग्रेशन चलाने से पहले pacman ट्रांज़ैक्शन के समाप्त होने की प्रतीक्षा...",
   "update.mise": "mise टूल अपडेट करें",
   "update.miseFailed": "कुछ mise टूल अपडेट नहीं हो सके। ऊपर दी गई त्रुटियाँ देखें और पुनः प्रयास के लिए %1 चलाएँ।",
   "update.needsFreeSpace": "Omarchy को सुरक्षित रूप से अपडेट करने के लिए कम से कम %1 GiB खाली जगह चाहिए।",

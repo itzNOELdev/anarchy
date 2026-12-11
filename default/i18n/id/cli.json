@@ -238,10 +238,6 @@
   "lock.didNotLock": "Layar tidak terkunci sebelum ditangguhkan",
   "lock.unlockedNoLockScreen": "Sesi dibiarkan tidak terkunci (tidak ada layar kunci yang dikonfigurasi).",
   "lock.unlockedTimeout": "Sesi dibiarkan tidak terkunci (shell tidak mengamankan sesi dalam %1ms).",
-  "migrate.clickToRun": {
-    "other": "Klik untuk menjalankan %1 migrasi tertunda."
-  },
-  "migrate.pending": "Migrasi Omarchy Tertunda",
   "monitor.laptopDisabled": "Layar laptop dinonaktifkan",
   "monitor.laptopEnabled": "Layar laptop diaktifkan",
   "monitor.noExternalForMirror": "Tidak ada monitor eksternal yang ditemukan untuk pencerminan",
@@ -431,10 +427,6 @@
   "update.legacyMacHeading": "Konfigurasi Mac Omarchy lama terdeteksi:",
   "update.legacyMacRepo": "Repositori lama [omarchy-aarch64] masih dikonfigurasi di %1; repositori ini dapat menutupi [omarchy] atau membuat sinkronisasi basis data gagal.",
   "update.legacyMacUsage": "[omarchy] dibatasi ke Usage = %1; sinkronisasi, pemasangan, atau peningkatan paket dari [omarchy] mungkin tidak diterapkan.",
-  "update.migration": "Menjalankan migrasi (%1)",
-  "update.migrationDeferred": "Migrasi %1 menunggu pembaruan paket; migrasi ini dan migrasi setelahnya akan dijalankan pada pembaruan atau login berikutnya.",
-  "update.migrationsDeferred": "Transaksi pacman masih berjalan; migrasi Omarchy akan dicoba lagi saat login berikutnya.",
-  "update.migrationsWaiting": "Menunggu transaksi pacman selesai sebelum menjalankan migrasi Omarchy...",
   "update.mise": "Perbarui alat mise",
   "update.miseFailed": "Beberapa alat mise tidak dapat diperbarui. Periksa kesalahan di atas dan jalankan %1 untuk mencoba lagi.",
   "update.needsFreeSpace": "Anda memerlukan setidaknya %1 GiB ruang kosong untuk memperbarui Omarchy dengan aman.",

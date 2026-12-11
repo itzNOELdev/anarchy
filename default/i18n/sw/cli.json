@@ -239,11 +239,6 @@
   "lock.didNotLock": "Skrini haikufungwa kabla ya kusitishwa",
   "lock.unlockedNoLockScreen": "Kikao kimeachwa bila kufungwa (hakuna skrini ya kufunga iliyosanidiwa).",
   "lock.unlockedTimeout": "Kikao kimeachwa bila kufungwa (shell haikulinda kikao ndani ya %1ms).",
-  "migrate.clickToRun": {
-    "one": "Bofya kuendesha %1 uhamishaji unaosubiri.",
-    "other": "Bofya kuendesha %1 uhamishaji unaosubiri."
-  },
-  "migrate.pending": "Uhamishaji wa Omarchy unaosubiri",
   "monitor.laptopDisabled": "Skrini ya kompyuta mpakato imezimwa",
   "monitor.laptopEnabled": "Skrini ya kompyuta mpakato imewashwa",
   "monitor.noExternalForMirror": "Hakuna skrini za nje zilizopatikana za kuakisi",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Usanidi wa zamani wa Omarchy kwa Mac umegunduliwa:",
   "update.legacyMacRepo": "Hazina ya zamani [omarchy-aarch64] bado imesanidiwa katika %1; inaweza kufunika [omarchy] au kusababisha usawazishaji wa hifadhidata kushindwa.",
   "update.legacyMacUsage": "[omarchy] imezuiwa kwa Usage = %1; usawazishaji wa vifurushi, usakinishaji au masasisho kutoka [omarchy] yanaweza yasitumike.",
-  "update.migration": "Inaendesha uhamiaji (%1)",
-  "update.migrationDeferred": "Uhamiaji %1 unasubiri sasisho la kifurushi; huo na uhamiaji unaofuata utaendeshwa kwenye sasisho lijalo au utakapoingia mara ijayo.",
-  "update.migrationsDeferred": "Muamala wa pacman bado unaendelea; uhamiaji wa Omarchy utajaribu tena utakapoingia mara ijayo.",
-  "update.migrationsWaiting": "Inasubiri muamala wa pacman ukamilike kabla ya kuendesha uhamiaji wa Omarchy...",
   "update.mise": "Sasisha zana za mise",
   "update.miseFailed": "Baadhi ya zana za mise hazikuweza kusasishwa. Angalia hitilafu hapo juu na uendeshe %1 ili kujaribu tena.",
   "update.needsFreeSpace": "Unahitaji angalau nafasi ya %1 GiB iliyo wazi ili kusasisha Omarchy kwa usalama.",

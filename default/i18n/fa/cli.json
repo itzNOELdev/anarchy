@@ -239,11 +239,6 @@
   "lock.didNotLock": "صفحه پیش از تعلیق قفل نشد",
   "lock.unlockedNoLockScreen": "نشست قفل‌نشده باقی ماند (صفحهٔ قفل پیکربندی نشده است).",
   "lock.unlockedTimeout": "نشست قفل‌نشده باقی ماند (پوسته نشست را ظرف %1ms ایمن نکرد).",
-  "migrate.clickToRun": {
-    "one": "برای اجرای %1 مهاجرت در انتظار کلیک کنید.",
-    "other": "برای اجرای %1 مهاجرت در انتظار کلیک کنید."
-  },
-  "migrate.pending": "مهاجرت‌های در انتظار Omarchy",
   "monitor.laptopDisabled": "نمایشگر لپ‌تاپ غیرفعال شد",
   "monitor.laptopEnabled": "نمایشگر لپ‌تاپ فعال شد",
   "monitor.noExternalForMirror": "مانیتور خارجی برای آینه‌ای یافت نشد",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "پیکربندی قدیمی Omarchy Mac شناسایی شد:",
   "update.legacyMacRepo": "مخزن قدیمی [omarchy-aarch64] هنوز در %1 پیکربندی است؛ ممکن است روی [omarchy] سایه بیندازد یا باعث شکست همگام‌سازی پایگاه داده شود.",
   "update.legacyMacUsage": "[omarchy] به Usage = %1 محدود شده است؛ همگام‌سازی بسته‌ها، نصب‌ها یا ارتقاها از [omarchy] ممکن است اعمال نشوند.",
-  "update.migration": "در حال اجرای مهاجرت (%1)",
-  "update.migrationDeferred": "مهاجرت %1 در انتظار به‌روزرسانی بسته است؛ این مهاجرت و مهاجرت‌های پس از آن در به‌روزرسانی یا ورود بعدی اجرا خواهند شد.",
-  "update.migrationsDeferred": "تراکنش pacman هنوز در حال اجراست؛ مهاجرت‌های Omarchy در ورود بعدی دوباره تلاش می‌شوند.",
-  "update.migrationsWaiting": "در انتظار پایان تراکنش pacman برای اجرای مهاجرت‌های Omarchy...",
   "update.mise": "به‌روزرسانی ابزارهای mise",
   "update.miseFailed": "برخی ابزارهای mise به‌روز نشدند. خطاهای بالا را بررسی کنید و برای تلاش دوباره %1 را اجرا کنید.",
   "update.needsFreeSpace": "برای به‌روزرسانی ایمن Omarchy دست‌کم به %1 GiB فضای خالی نیاز دارید.",

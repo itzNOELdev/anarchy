@@ -240,12 +240,6 @@
   "lock.didNotLock": "Ekranas neužsirakino prieš pristabdymą",
   "lock.unlockedNoLockScreen": "Seansas liko neužrakintas (nenustatytas užrakinimo ekranas).",
   "lock.unlockedTimeout": "Sesija liko neužrakinta (apvalkalas per %1ms neapsaugojo sesijos).",
-  "migrate.clickToRun": {
-    "few": "Spustelėkite, kad paleistumėte %1 laukiančius perkėlimus.",
-    "one": "Spustelėkite, kad paleistumėte %1 laukiantį perkėlimą.",
-    "other": "Spustelėkite, kad paleistumėte %1 laukiančių perkėlimų."
-  },
-  "migrate.pending": "Laukiantys Omarchy perkėlimai",
   "monitor.laptopDisabled": "Nešiojamojo ekranas išjungtas",
   "monitor.laptopEnabled": "Nešiojamojo ekranas įjungtas",
   "monitor.noExternalForMirror": "Išorinių monitorių dubliavimui nerasta",
@@ -445,10 +439,6 @@
   "update.legacyMacHeading": "Aptikta pasenusi Omarchy Mac konfigūracija:",
   "update.legacyMacRepo": "Pasenusi saugykla [omarchy-aarch64] vis dar sukonfigūruota %1; ji gali užgožti [omarchy] arba sutrikdyti duomenų bazės sinchronizavimą.",
   "update.legacyMacUsage": "[omarchy] apribota iki Usage = %1; paketų sinchronizavimas, diegimas ar atnaujinimas iš [omarchy] gali būti netaikomi.",
-  "update.migration": "Vykdoma migracija (%1)",
-  "update.migrationDeferred": "Migracija %1 laukia paketų atnaujinimo; ji ir po jos sekančios migracijos bus vykdomos kito atnaujinimo arba prisijungimo metu.",
-  "update.migrationsDeferred": "Pacman operacija vis dar vyksta; Omarchy migracijos bus pakartotos kito prisijungimo metu.",
-  "update.migrationsWaiting": "Laukiama, kol baigsis pacman operacija, prieš vykdant Omarchy migracijas...",
   "update.mise": "Atnaujinti mise įrankius",
   "update.miseFailed": "Kai kurių mise įrankių nepavyko atnaujinti. Peržiūrėkite aukščiau pateiktas klaidas ir paleiskite %1, kad bandytumėte dar kartą.",
   "update.needsFreeSpace": "Saugiam Omarchy atnaujinimui reikia bent %1 GiB laisvos vietos.",

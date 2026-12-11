@@ -239,11 +239,6 @@
   "lock.didNotLock": "Screen did not lock before suspend",
   "lock.unlockedNoLockScreen": "The session was left unlocked (no lock screen is configured).",
   "lock.unlockedTimeout": "The session was left unlocked (the shell did not secure the session within %1ms).",
-  "migrate.clickToRun": {
-    "one": "Click to run %1 pending migration.",
-    "other": "Click to run %1 pending migrations."
-  },
-  "migrate.pending": "Pending Omarchy Migrations",
   "monitor.laptopDisabled": "Laptop display disabled",
   "monitor.laptopEnabled": "Laptop display enabled",
   "monitor.noExternalForMirror": "No external monitors found for mirror",
@@ -438,10 +433,6 @@
   "update.legacyMacHeading": "Legacy Omarchy Mac configuration detected:",
   "update.legacyMacRepo": "Legacy repository [omarchy-aarch64] is still configured in %1; it can shadow [omarchy] or fail database sync.",
   "update.legacyMacUsage": "[omarchy] is restricted to Usage = %1; package sync, installs, or upgrades from [omarchy] may not apply.",
-  "update.migration": "Running migration (%1)",
-  "update.migrationDeferred": "Migration %1 is waiting for a package update; it and the migrations after it will run on the next update or login.",
-  "update.migrationsDeferred": "Pacman transaction is still running; Omarchy migrations will retry on next login.",
-  "update.migrationsWaiting": "Waiting for pacman transaction to finish before running Omarchy migrations...",
   "update.mise": "Update mise tools",
   "update.miseFailed": "Some mise tools could not be updated. Review the errors above and run %1 to retry.",
   "update.needsFreeSpace": "You need at least %1 GiB free to safely update Omarchy.",
