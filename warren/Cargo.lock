@@ -687,134 +687,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "warren"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "bytes",
- "clap",
- "drm-fourcc",
- "warren-proto",
- "warren-sw",
- "warren-transport",
- "warren-vk",
- "gtk4",
- "hypr-capture",
- "hypr-input",
- "hypr-ipc",
- "libadwaita",
- "serde",
- "thiserror",
- "tokio",
- "toml",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "warren-probe"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "bytes",
- "clap",
- "drm-fourcc",
- "warren-proto",
- "warren-sw",
- "warren-transport",
- "warren-va",
- "warren-vk",
- "hypr-capture",
- "hypr-input",
- "hypr-ipc",
- "hypr-wl",
- "png",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "wayland-client",
-]
-
-[[package]]
-name = "warren-proto"
-version = "0.5.1"
-dependencies = [
- "minicbor",
- "proptest",
- "rayon",
- "thiserror",
-]
-
-[[package]]
-name = "warren-server"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "bytes",
- "clap",
- "dbus",
- "drm-fourcc",
- "warren-proto",
- "warren-sw",
- "warren-transport",
- "warren-vk",
- "hypr-capture",
- "hypr-input",
- "hypr-ipc",
- "hypr-wl",
- "rustix 1.1.4",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "warren-sw"
-version = "0.5.1"
-dependencies = [
- "warren-proto",
- "openh264",
- "openh264-sys2",
- "rayon",
- "thiserror",
- "tracing",
-]
-
-[[package]]
-name = "warren-transport"
-version = "0.5.1"
-dependencies = [
- "bytes",
- "warren-proto",
- "minicbor",
- "tempfile",
- "thiserror",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "warren-va"
-version = "0.5.1"
-dependencies = [
- "pkg-config",
- "thiserror",
- "tracing",
-]
-
-[[package]]
-name = "warren-vk"
-version = "0.5.1"
-dependencies = [
- "ash",
- "drm-fourcc",
- "warren-proto",
- "warren-va",
- "thiserror",
- "tracing",
-]
-
-[[package]]
 name = "gobject-sys"
 version = "0.22.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1969,6 +1841,134 @@ checksum = "29790946404f91d9c5d06f9874efddea1dc06c5efe94541a7d6863108e3a5e4b"
 dependencies = [
  "same-file",
  "winapi-util",
+]
+
+[[package]]
+name = "warren"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "clap",
+ "drm-fourcc",
+ "gtk4",
+ "hypr-capture",
+ "hypr-input",
+ "hypr-ipc",
+ "libadwaita",
+ "serde",
+ "thiserror",
+ "tokio",
+ "toml",
+ "tracing",
+ "tracing-subscriber",
+ "warren-proto",
+ "warren-sw",
+ "warren-transport",
+ "warren-vk",
+]
+
+[[package]]
+name = "warren-probe"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "clap",
+ "drm-fourcc",
+ "hypr-capture",
+ "hypr-input",
+ "hypr-ipc",
+ "hypr-wl",
+ "png",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "warren-proto",
+ "warren-sw",
+ "warren-transport",
+ "warren-va",
+ "warren-vk",
+ "wayland-client",
+]
+
+[[package]]
+name = "warren-proto"
+version = "0.5.1"
+dependencies = [
+ "minicbor",
+ "proptest",
+ "rayon",
+ "thiserror",
+]
+
+[[package]]
+name = "warren-server"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "clap",
+ "dbus",
+ "drm-fourcc",
+ "hypr-capture",
+ "hypr-input",
+ "hypr-ipc",
+ "hypr-wl",
+ "rustix 1.1.4",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "warren-proto",
+ "warren-sw",
+ "warren-transport",
+ "warren-vk",
+]
+
+[[package]]
+name = "warren-sw"
+version = "0.5.1"
+dependencies = [
+ "openh264",
+ "openh264-sys2",
+ "rayon",
+ "thiserror",
+ "tracing",
+ "warren-proto",
+]
+
+[[package]]
+name = "warren-transport"
+version = "0.5.1"
+dependencies = [
+ "bytes",
+ "minicbor",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "warren-proto",
+]
+
+[[package]]
+name = "warren-va"
+version = "0.5.1"
+dependencies = [
+ "pkg-config",
+ "thiserror",
+ "tracing",
+]
+
+[[package]]
+name = "warren-vk"
+version = "0.5.1"
+dependencies = [
+ "ash",
+ "drm-fourcc",
+ "thiserror",
+ "tracing",
+ "warren-proto",
+ "warren-va",
 ]
 
 [[package]]
