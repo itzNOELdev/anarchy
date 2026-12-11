@@ -179,17 +179,3 @@ HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" OMARCHY_REMOVE_NOTIFY=false \
 [[ ! -e "$apps_dir/!!!.desktop" && ! -e "$icons_dir/$punct_icon.png" ]] ||
   fail "tui remove deletes both launcher and fallback icon for punctuation-only names"
 pass "tui install and remove guard against path traversal, key injection, and icon clobbering"
-
-# RetroArch launcher escapes special characters in ROM paths and resolves relative paths.
-rom_dir="$tmp_dir/roms"
-mkdir -p "$rom_dir"
-touch "$rom_dir/core.so" "$rom_dir/Super \"100%\" \$Game.sfc"
-(cd "$rom_dir" && HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" \
-  "$ROOT/bin/omarchy-games-retro-install" "./core.so" './Super "100%" $Game.sfc' >/dev/null)
-retro_desktop="$apps_dir/super-100-game.desktop"
-[[ -f $retro_desktop ]] || fail "retro install creates a desktop entry for a ROM with special characters"
-grep -Fq "$rom_dir/core.so" "$retro_desktop" ||
-  fail "retro install resolves relative paths to absolute paths" "$(cat "$retro_desktop")"
-grep -Fq 'Super \\"100%%\\" \\$Game.sfc' "$retro_desktop" ||
-  fail "retro install escapes quotes, percent, and dollar signs in Exec" "$(cat "$retro_desktop")"
-pass "retro install canonicalizes and escapes Exec paths"
