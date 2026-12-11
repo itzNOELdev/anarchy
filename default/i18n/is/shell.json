@@ -31,7 +31,6 @@
     "one": "%1 ókeypis endurstilling · næsta rennur út eftir %2",
     "other": "%1 ókeypis endurstillingar · næsta rennur út eftir %2"
   },
-  "agents.game": "Leikur",
   "agents.helpFireworksSignIn": "Stilltu %1, keyrðu %2 eða skráðu þig inn hjá Fireworks í pi eða opencode.",
   "agents.helpNotInPath": "%1 fannst ekki í PATH",
   "agents.helpRunToAuthenticate": "Keyrðu %1 til að auðkenna þig.",

@@ -33,7 +33,6 @@
     "one": "%1 voľný reset · ďalší vyprší o %2",
     "other": "%1 voľných resetov · ďalší vyprší o %2"
   },
-  "agents.game": "Hra",
   "agents.helpFireworksSignIn": "Nastavte %1, spustite %2 alebo sa prihláste do Fireworks v pi alebo opencode.",
   "agents.helpNotInPath": "%1 sa nenašiel v PATH",
   "agents.helpRunToAuthenticate": "Na overenie spustite %1.",

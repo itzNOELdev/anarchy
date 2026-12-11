@@ -33,7 +33,6 @@
     "one": "%1 reinicio gratuito · el siguiente vence en %2",
     "other": "%1 reinicios gratuitos · el siguiente vence en %2"
   },
-  "agents.game": "Juego",
   "agents.helpFireworksSignIn": "Configura %1, ejecuta %2 o inicia sesión en Fireworks en pi u opencode.",
   "agents.helpNotInPath": "No se encontró %1 en PATH",
   "agents.helpRunToAuthenticate": "Ejecuta %1 para autenticarte.",

@@ -33,7 +33,6 @@
     "other": "%1 איפוסים חינמיים · הבא יפוג בעוד %2",
     "two": "שני איפוסים חינמיים · הבא יפוג בעוד %2"
   },
-  "agents.game": "משחק",
   "agents.helpFireworksSignIn": "הגדירו את %1, הריצו את %2, או התחברו ל-Fireworks ב-pi או ב-opencode.",
   "agents.helpNotInPath": "%1 לא נמצא ב-PATH",
   "agents.helpRunToAuthenticate": "הריצו את %1 כדי לבצע אימות.",

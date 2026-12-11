@@ -31,7 +31,6 @@
     "one": "%1 gratis nulstilling · næste udløber om %2",
     "other": "%1 gratis nulstillinger · næste udløber om %2"
   },
-  "agents.game": "Spil",
   "agents.helpFireworksSignIn": "Sæt %1, kør %2, eller log ind på Fireworks i pi eller opencode.",
   "agents.helpNotInPath": "%1 ikke fundet i PATH",
   "agents.helpRunToAuthenticate": "Kør %1 for at godkende.",

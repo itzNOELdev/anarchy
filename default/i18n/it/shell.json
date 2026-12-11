@@ -33,7 +33,6 @@
     "one": "%1 reset gratuito · il prossimo scade tra %2",
     "other": "%1 reset gratuiti · il prossimo scade tra %2"
   },
-  "agents.game": "Gioco",
   "agents.helpFireworksSignIn": "Imposta %1, esegui %2, oppure accedi a Fireworks in pi o opencode.",
   "agents.helpNotInPath": "%1 non trovato in PATH",
   "agents.helpRunToAuthenticate": "Esegui %1 per autenticarti.",

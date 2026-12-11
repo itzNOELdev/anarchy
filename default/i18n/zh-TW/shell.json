@@ -29,7 +29,6 @@
   "agents.freeResetsExpires": {
     "other": "%1 次免費重置 · 下一個將在 %2 後到期"
   },
-  "agents.game": "遊戲",
   "agents.helpFireworksSignIn": "設定 %1、執行 %2，或在 pi 或 opencode 中登入 Fireworks。",
   "agents.helpNotInPath": "在 PATH 中找不到 %1",
   "agents.helpRunToAuthenticate": "執行 %1 以進行驗證。",

@@ -33,7 +33,6 @@
     "one": "%1 redefinição gratuita · a próxima expira em %2",
     "other": "%1 redefinições gratuitas · a próxima expira em %2"
   },
-  "agents.game": "Jogo",
   "agents.helpFireworksSignIn": "Defina %1, execute %2 ou entre no Fireworks pelo pi ou opencode.",
   "agents.helpNotInPath": "%1 não encontrado no PATH",
   "agents.helpRunToAuthenticate": "Execute %1 para se autenticar.",

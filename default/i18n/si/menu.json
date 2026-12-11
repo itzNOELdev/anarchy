@@ -551,9 +551,6 @@
   "install.tui": {
     "label": "TUI"
   },
-  "install.windows": {
-    "label": "Windows"
-  },
   "install.aur": {
     "label": "AUR"
   },
@@ -662,9 +659,6 @@
   "install.gaming.heroic": {
     "label": "Heroic Launcher"
   },
-  "install.gaming.retro-launcher": {
-    "label": "RetroArch ක්‍රීඩා දියත්කය"
-  },
   "install.development.rails": {
     "label": "Ruby on Rails"
   },
@@ -765,9 +759,6 @@
   },
   "remove.tui": {
     "label": "TUI"
-  },
-  "remove.windows": {
-    "label": "Windows"
   },
   "remove.security": {
     "label": "ආරක්ෂාව",
@@ -1136,15 +1127,6 @@
   "setup.region.formats": {
     "label": "ආකෘති",
     "description": "දින, වේලාව, අංක සහ ඒකක ලියන ආකාරය"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes ක්‍රීඩාව"
-  },
-  "update.games": {
-    "label": "Game Vibes ක්‍රීඩා"
   },
   "setup.network.hostname": {
     "label": "ධාරක නාමය"

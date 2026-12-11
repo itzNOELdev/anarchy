@@ -551,9 +551,6 @@
   "install.tui": {
     "label": "TUI"
   },
-  "install.windows": {
-    "label": "Windows"
-  },
   "install.aur": {
     "label": "AUR"
   },
@@ -662,9 +659,6 @@
   "install.gaming.heroic": {
     "label": "Heroic Launcher"
   },
-  "install.gaming.retro-launcher": {
-    "label": "Pelancar Permainan RetroArch"
-  },
   "install.development.rails": {
     "label": "Ruby on Rails"
   },
@@ -765,9 +759,6 @@
   },
   "remove.tui": {
     "label": "TUI"
-  },
-  "remove.windows": {
-    "label": "Windows"
   },
   "remove.security": {
     "label": "Keselamatan",
@@ -1136,15 +1127,6 @@
   "setup.region.formats": {
     "label": "Format",
     "description": "Cara tarikh, masa, nombor dan unit ditulis"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes Game"
-  },
-  "update.games": {
-    "label": "Game Vibes Games"
   },
   "setup.network.hostname": {
     "label": "Nama Hos"

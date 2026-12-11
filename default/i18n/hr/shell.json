@@ -33,7 +33,6 @@
     "one": "%1 besplatno resetiranje · sljedeće istječe za %2",
     "other": "%1 besplatnih resetiranja · sljedeće istječe za %2"
   },
-  "agents.game": "Igra",
   "agents.helpFireworksSignIn": "Postavite %1, pokrenite %2 ili se prijavite u Fireworks u pi ili opencode.",
   "agents.helpNotInPath": "%1 nije pronađen u PATH",
   "agents.helpRunToAuthenticate": "Pokrenite %1 za autentifikaciju.",

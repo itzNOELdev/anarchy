@@ -519,9 +519,6 @@
   "install.gaming.moonlight": {
     "label": "Moonlight"
   },
-  "install.gaming.retro-launcher": {
-    "label": "RetroArch Game Launcher"
-  },
   "install.gaming.retroarch": {
     "label": "RetroArch"
   },
@@ -531,9 +528,6 @@
   "install.gaming.tools": {
     "description": "MangoHud, Gamescope, GameMode",
     "label": "Gaming Tools"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
   },
   "install.gaming.xbox-cloud": {
     "label": "Xbox Cloud Gaming"
@@ -639,9 +633,6 @@
   },
   "install.webapp": {
     "label": "Web App"
-  },
-  "install.windows": {
-    "label": "Windows"
   },
   "learn": {
     "label": "Learn"
@@ -933,9 +924,6 @@
     "description": "MangoHud, Gamescope, GameMode",
     "label": "Gaming Tools"
   },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes Game"
-  },
   "remove.gaming.xbox-cloud": {
     "label": "Xbox Cloud Gaming"
   },
@@ -985,9 +973,6 @@
   },
   "remove.webapp": {
     "label": "Web App"
-  },
-  "remove.windows": {
-    "label": "Windows"
   },
   "root": {
     "label": "Go"
@@ -1473,9 +1458,6 @@
   },
   "update.firmware": {
     "label": "Firmware"
-  },
-  "update.games": {
-    "label": "Game Vibes Games"
   },
   "update.hardware": {
     "label": "Hardware",

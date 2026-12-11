@@ -33,7 +33,6 @@
     "one": "%1 resetare gratuită · următoarea expiră în %2",
     "other": "%1 de resetări gratuite · următoarea expiră în %2"
   },
-  "agents.game": "Joc",
   "agents.helpFireworksSignIn": "Setează %1, rulează %2 sau autentifică-te la Fireworks în pi sau opencode.",
   "agents.helpNotInPath": "%1 nu a fost găsit în PATH",
   "agents.helpRunToAuthenticate": "Rulează %1 pentru autentificare.",

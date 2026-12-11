@@ -551,9 +551,6 @@
   "install.tui": {
     "label": "TUI"
   },
-  "install.windows": {
-    "label": "Windows"
-  },
   "install.aur": {
     "label": "AUR"
   },
@@ -662,9 +659,6 @@
   "install.gaming.heroic": {
     "label": "Heroic Launcher"
   },
-  "install.gaming.retro-launcher": {
-    "label": "Εκκινητής παιχνιδιών RetroArch"
-  },
   "install.development.rails": {
     "label": "Ruby on Rails"
   },
@@ -765,9 +759,6 @@
   },
   "remove.tui": {
     "label": "TUI"
-  },
-  "remove.windows": {
-    "label": "Windows"
   },
   "remove.security": {
     "label": "Ασφάλεια",
@@ -1136,15 +1127,6 @@
   "setup.region.formats": {
     "label": "Μορφές",
     "description": "Πώς γράφονται ημερομηνίες, ώρες, αριθμοί και μονάδες"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Παιχνίδι Game Vibes"
-  },
-  "update.games": {
-    "label": "Παιχνίδια Game Vibes"
   },
   "setup.network.hostname": {
     "label": "Όνομα υπολογιστή"

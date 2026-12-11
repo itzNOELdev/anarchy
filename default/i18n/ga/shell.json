@@ -37,7 +37,6 @@
     "other": "%1 athshocrú in aisce · an chéad cheann eile ag dul in éag i gceann %2",
     "two": "Dhá athshocrú in aisce · an chéad cheann eile ag dul in éag i gceann %2"
   },
-  "agents.game": "Cluiche",
   "agents.helpFireworksSignIn": "Socraigh %1, rith %2, nó sínigh isteach i Fireworks i pi nó opencode.",
   "agents.helpNotInPath": "%1 gan fáil in PATH",
   "agents.helpRunToAuthenticate": "Rith %1 le fíordheimhniú.",

@@ -31,7 +31,6 @@
     "one": "%1 ingyenes visszaállítás · a következő %2 múlva jár le",
     "other": "%1 ingyenes visszaállítás · a következő %2 múlva jár le"
   },
-  "agents.game": "Játék",
   "agents.helpFireworksSignIn": "Állítsd be ezt: %1, futtasd ezt: %2, vagy jelentkezz be a Fireworksbe a pi-ben vagy az opencode-ban.",
   "agents.helpNotInPath": "%1 nem található a PATH-ban",
   "agents.helpRunToAuthenticate": "Futtasd ezt a hitelesítéshez: %1.",

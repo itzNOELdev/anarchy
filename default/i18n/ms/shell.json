@@ -29,7 +29,6 @@
   "agents.freeResetsExpires": {
     "other": "%1 tetapan semula percuma · seterusnya luput dalam %2"
   },
-  "agents.game": "Permainan",
   "agents.helpFireworksSignIn": "Tetapkan %1, jalankan %2, atau log masuk ke Fireworks dalam pi atau opencode.",
   "agents.helpNotInPath": "%1 tidak ditemui dalam PATH",
   "agents.helpRunToAuthenticate": "Jalankan %1 untuk pengesahan.",

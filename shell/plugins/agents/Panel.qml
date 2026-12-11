@@ -1241,8 +1241,7 @@ Panel {
   readonly property var starterPrompts: [
     { glyph: "󰏘", label: Commons.I18n.t("agents.theme"), kind: "theme" },
     { glyph: "󰐱", label: Commons.I18n.t("agents.plugin"), kind: "plugin" },
-    { glyph: "󰣆", label: Commons.I18n.t("agents.app"), kind: "app" },
-    { glyph: "󰊴", label: Commons.I18n.t("agents.game"), kind: "game" }
+    { glyph: "󰣆", label: Commons.I18n.t("agents.app"), kind: "app" }
   ]
   // Two across, so a label in a long language still fits its tile.
   readonly property int starterColumns: 2

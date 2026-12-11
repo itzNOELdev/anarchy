@@ -551,9 +551,6 @@
   "install.tui": {
     "label": "TUI"
   },
-  "install.windows": {
-    "label": "Windows"
-  },
   "install.aur": {
     "label": "AUR"
   },
@@ -662,9 +659,6 @@
   "install.gaming.heroic": {
     "label": "Heroic Launcher"
   },
-  "install.gaming.retro-launcher": {
-    "label": "RetroArch-pelikäynnistin"
-  },
   "install.development.rails": {
     "label": "Ruby on Rails"
   },
@@ -765,9 +759,6 @@
   },
   "remove.tui": {
     "label": "TUI"
-  },
-  "remove.windows": {
-    "label": "Windows"
   },
   "remove.security": {
     "label": "Turvallisuus",
@@ -1136,15 +1127,6 @@
   "setup.region.formats": {
     "label": "Muotoilut",
     "description": "Päivämäärien, aikojen, lukujen ja yksiköiden esitystapa"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes -peli"
-  },
-  "update.games": {
-    "label": "Game Vibes -pelit"
   },
   "setup.network.hostname": {
     "label": "Isäntänimi"

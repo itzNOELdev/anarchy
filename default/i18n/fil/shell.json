@@ -31,7 +31,6 @@
     "one": "%1 libreng reset · mag-e-expire ang susunod sa %2",
     "other": "%1 libreng reset · mag-e-expire ang susunod sa %2"
   },
-  "agents.game": "Laro",
   "agents.helpFireworksSignIn": "Itakda ang %1, patakbuhin ang %2, o mag-sign in sa Fireworks sa pi o opencode.",
   "agents.helpNotInPath": "Hindi nahanap ang %1 sa PATH",
   "agents.helpRunToAuthenticate": "Patakbuhin ang %1 upang mag-authenticate.",

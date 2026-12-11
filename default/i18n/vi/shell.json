@@ -29,7 +29,6 @@
   "agents.freeResetsExpires": {
     "other": "%1 lần đặt lại miễn phí · lần tiếp theo hết hạn sau %2"
   },
-  "agents.game": "Game",
   "agents.helpFireworksSignIn": "Đặt %1, chạy %2, hoặc đăng nhập Fireworks trong pi hoặc opencode.",
   "agents.helpNotInPath": "Không tìm thấy %1 trong PATH",
   "agents.helpRunToAuthenticate": "Chạy %1 để xác thực.",

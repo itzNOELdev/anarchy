@@ -39,7 +39,6 @@
     "two": "إعادتا تعيين مجانيتان · تنتهي التالية بعد %2",
     "zero": "لا إعادة تعيين مجانية · تنتهي التالية بعد %2"
   },
-  "agents.game": "لعبة",
   "agents.helpFireworksSignIn": "عيّن %1، أو شغّل %2، أو سجّل الدخول إلى Fireworks في pi أو opencode.",
   "agents.helpNotInPath": "%1 غير موجود في PATH",
   "agents.helpRunToAuthenticate": "شغّل %1 للمصادقة.",

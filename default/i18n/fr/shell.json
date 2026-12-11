@@ -33,7 +33,6 @@
     "one": "%1 réinitialisation gratuite · prochaine expiration dans %2",
     "other": "%1 réinitialisations gratuites · prochaine expiration dans %2"
   },
-  "agents.game": "Jeu",
   "agents.helpFireworksSignIn": "Définissez %1, exécutez %2, ou connectez-vous à Fireworks dans pi ou opencode.",
   "agents.helpNotInPath": "%1 introuvable dans PATH",
   "agents.helpRunToAuthenticate": "Exécutez %1 pour vous authentifier.",

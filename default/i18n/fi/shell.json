@@ -31,7 +31,6 @@
     "one": "%1 ilmainen nollaus · seuraava vanhenee %2 kuluttua",
     "other": "%1 ilmaista nollausta · seuraava vanhenee %2 kuluttua"
   },
-  "agents.game": "Peli",
   "agents.helpFireworksSignIn": "Aseta %1, suorita %2 tai kirjaudu Fireworksiin pi:ssä tai opencodessa.",
   "agents.helpNotInPath": "%1 ei löydy PATH:sta",
   "agents.helpRunToAuthenticate": "Suorita %1 tunnistautuaksesi.",

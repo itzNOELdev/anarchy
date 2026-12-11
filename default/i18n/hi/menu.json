@@ -551,9 +551,6 @@
   "install.tui": {
     "label": "TUI"
   },
-  "install.windows": {
-    "label": "Windows"
-  },
   "install.aur": {
     "label": "AUR"
   },
@@ -662,9 +659,6 @@
   "install.gaming.heroic": {
     "label": "Heroic Launcher"
   },
-  "install.gaming.retro-launcher": {
-    "label": "RetroArch गेम लॉन्चर"
-  },
   "install.development.rails": {
     "label": "Ruby on Rails"
   },
@@ -765,9 +759,6 @@
   },
   "remove.tui": {
     "label": "TUI"
-  },
-  "remove.windows": {
-    "label": "Windows"
   },
   "remove.security": {
     "label": "सुरक्षा",
@@ -1136,15 +1127,6 @@
   "setup.region.formats": {
     "label": "प्रारूप",
     "description": "तारीख, समय, संख्याएँ और इकाइयाँ कैसे लिखी जाती हैं"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes गेम"
-  },
-  "update.games": {
-    "label": "Game Vibes गेम्स"
   },
   "setup.network.hostname": {
     "label": "होस्टनेम"

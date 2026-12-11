@@ -551,9 +551,6 @@
   "install.tui": {
     "label": "TUI"
   },
-  "install.windows": {
-    "label": "Windows"
-  },
   "install.aur": {
     "label": "AUR"
   },
@@ -662,9 +659,6 @@
   "install.gaming.heroic": {
     "label": "Heroic Launcher"
   },
-  "install.gaming.retro-launcher": {
-    "label": "RetroArch گیم لانچر"
-  },
   "install.development.rails": {
     "label": "Ruby on Rails"
   },
@@ -765,9 +759,6 @@
   },
   "remove.tui": {
     "label": "TUI"
-  },
-  "remove.windows": {
-    "label": "Windows"
   },
   "remove.security": {
     "label": "سیکیورٹی",
@@ -1136,15 +1127,6 @@
   "setup.region.formats": {
     "label": "فارمیٹس",
     "description": "تاریخ، وقت، نمبر اور اکائیاں کیسے لکھی جاتی ہیں"
-  },
-  "install.gaming.vibes": {
-    "label": "گیم وائبز"
-  },
-  "remove.gaming.vibes": {
-    "label": "گیم وائبز گیم"
-  },
-  "update.games": {
-    "label": "گیم وائبز گیمز"
   },
   "setup.network.hostname": {
     "label": "ہوسٹ نام"

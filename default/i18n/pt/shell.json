@@ -33,7 +33,6 @@
     "one": "%1 reposição grátis · a próxima expira daqui a %2",
     "other": "%1 reposições grátis · a próxima expira daqui a %2"
   },
-  "agents.game": "Jogo",
   "agents.helpFireworksSignIn": "Define %1, executa %2 ou inicia sessão na Fireworks no pi ou no opencode.",
   "agents.helpNotInPath": "%1 não encontrado no PATH",
   "agents.helpRunToAuthenticate": "Executa %1 para te autenticares.",

@@ -31,7 +31,6 @@
     "one": "%1 இலவச மீட்டமைப்பு · அடுத்தது %2 இல் காலாவதியாகும்",
     "other": "%1 இலவச மீட்டமைப்புகள் · அடுத்தது %2 இல் காலாவதியாகும்"
   },
-  "agents.game": "விளையாட்டு",
   "agents.helpFireworksSignIn": "%1 ஐ அமைக்கவும், %2 ஐ இயக்கவும், அல்லது pi அல்லது opencode இல் Fireworks இல் உள்நுழையவும்.",
   "agents.helpNotInPath": "%1 PATH இல் காணப்படவில்லை",
   "agents.helpRunToAuthenticate": "அங்கீகரிக்க %1 ஐ இயக்கவும்.",

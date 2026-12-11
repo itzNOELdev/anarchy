@@ -33,7 +33,6 @@
     "one": "%1 restabliment gratuït · el proper caduca d'aquí a %2",
     "other": "%1 restabliments gratuïts · el proper caduca d'aquí a %2"
   },
-  "agents.game": "Joc",
   "agents.helpFireworksSignIn": "Defineix %1, executa %2 o inicia sessió a Fireworks des de pi o opencode.",
   "agents.helpNotInPath": "%1 no s'ha trobat al PATH",
   "agents.helpRunToAuthenticate": "Executa %1 per autenticar-te.",

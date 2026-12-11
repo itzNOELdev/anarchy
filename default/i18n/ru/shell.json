@@ -35,7 +35,6 @@
     "one": "%1 бесплатный сброс · следующий истекает через %2",
     "other": "%1 бесплатных сброса · следующий истекает через %2"
   },
-  "agents.game": "Игра",
   "agents.helpFireworksSignIn": "Задайте %1, выполните %2 или войдите в Fireworks в pi или opencode.",
   "agents.helpNotInPath": "%1 не найден в PATH",
   "agents.helpRunToAuthenticate": "Выполните %1 для аутентификации.",

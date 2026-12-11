@@ -31,7 +31,6 @@
     "one": "%1 නොමිලේ යළි පිහිටුවීම · ඊළඟය %2 කින් කල් ඉකුත් වේ",
     "other": "%1 නොමිලේ යළි පිහිටුවීම් · ඊළඟය %2 කින් කල් ඉකුත් වේ"
   },
-  "agents.game": "ක්‍රීඩාව",
   "agents.helpFireworksSignIn": "%1 සකසන්න, %2 ධාවනය කරන්න, නැතහොත් pi හෝ opencode හි Fireworks වෙත පුරනය වන්න.",
   "agents.helpNotInPath": "%1 PATH හි හමු නොවීය",
   "agents.helpRunToAuthenticate": "සත්‍යාපනය කිරීමට %1 ධාවනය කරන්න.",

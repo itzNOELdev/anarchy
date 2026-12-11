@@ -31,7 +31,6 @@
     "one": "%1টি ফ্রি রিসেট · পরেরটির মেয়াদ %2 পরে শেষ",
     "other": "%1টি ফ্রি রিসেট · পরেরটির মেয়াদ %2 পরে শেষ"
   },
-  "agents.game": "গেম",
   "agents.helpFireworksSignIn": "%1 সেট করুন, %2 চালান, অথবা pi বা opencode-এ Fireworks-এ সাইন-ইন করুন।",
   "agents.helpNotInPath": "PATH-এ %1 পাওয়া যায়নি",
   "agents.helpRunToAuthenticate": "প্রমাণীকরণের জন্য %1 চালান।",

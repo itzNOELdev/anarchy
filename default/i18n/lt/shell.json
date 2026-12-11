@@ -33,7 +33,6 @@
     "one": "%1 nemokamas atstatymas · kitas baigia galioti po %2",
     "other": "%1 nemokamų atstatymų · kitas baigia galioti po %2"
   },
-  "agents.game": "Žaidimas",
   "agents.helpFireworksSignIn": "Nustatykite %1, paleiskite %2 arba prisijunkite prie Fireworks per pi arba opencode.",
   "agents.helpNotInPath": "%1 nėra PATH",
   "agents.helpRunToAuthenticate": "Paleiskite %1, kad autentifikuotumėtės.",

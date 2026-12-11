@@ -31,7 +31,6 @@
     "one": "%1 ücretsiz sıfırlama · bir sonrakisi %2 içinde sona eriyor",
     "other": "%1 ücretsiz sıfırlama · bir sonrakisi %2 içinde sona eriyor"
   },
-  "agents.game": "Oyun",
   "agents.helpFireworksSignIn": "%1 ayarlayın, %2 çalıştırın veya pi ya da opencode içinde Fireworks'e giriş yapın.",
   "agents.helpNotInPath": "%1 PATH içinde bulunamadı",
   "agents.helpRunToAuthenticate": "Kimlik doğrulamak için %1 çalıştırın.",

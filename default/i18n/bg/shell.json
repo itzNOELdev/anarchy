@@ -31,7 +31,6 @@
     "one": "%1 безплатно нулиране · следващото изтича след %2",
     "other": "%1 безплатни нулирания · следващото изтича след %2"
   },
-  "agents.game": "Игра",
   "agents.helpFireworksSignIn": "Задай %1, изпълни %2 или влез във Fireworks през pi или opencode.",
   "agents.helpNotInPath": "%1 не е намерен в PATH",
   "agents.helpRunToAuthenticate": "Изпълни %1 за удостоверяване.",

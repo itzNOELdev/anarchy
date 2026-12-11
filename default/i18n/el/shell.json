@@ -31,7 +31,6 @@
     "one": "%1 δωρεάν επαναφορά · η επόμενη λήγει σε %2",
     "other": "%1 δωρεάν επαναφορές · η επόμενη λήγει σε %2"
   },
-  "agents.game": "Παιχνίδι",
   "agents.helpFireworksSignIn": "Όρισε το %1, εκτέλεσε το %2 ή συνδέσου στο Fireworks στο pi ή στο opencode.",
   "agents.helpNotInPath": "Το %1 δεν βρέθηκε στο PATH",
   "agents.helpRunToAuthenticate": "Εκτέλεσε το %1 για έλεγχο ταυτότητας.",

@@ -31,7 +31,6 @@
     "one": "%1 gratis återställning · nästa går ut om %2",
     "other": "%1 gratis återställningar · nästa går ut om %2"
   },
-  "agents.game": "Spel",
   "agents.helpFireworksSignIn": "Ange %1, kör %2 eller logga in på Fireworks i pi eller opencode.",
   "agents.helpNotInPath": "%1 hittades inte i PATH",
   "agents.helpRunToAuthenticate": "Kör %1 för att autentisera.",

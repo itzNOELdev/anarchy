@@ -35,7 +35,6 @@
     "one": "%1 безкоштовне скидання · наступне спливає через %2",
     "other": "%1 безкоштовного скидання · наступне спливає через %2"
   },
-  "agents.game": "Гра",
   "agents.helpFireworksSignIn": "Встановіть %1, запустіть %2 або увійдіть до Fireworks у pi чи opencode.",
   "agents.helpNotInPath": "%1 не знайдено в PATH",
   "agents.helpRunToAuthenticate": "Запустіть %1 для автентифікації.",

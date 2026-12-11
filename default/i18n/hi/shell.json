@@ -31,7 +31,6 @@
     "one": "%1 मुफ़्त रीसेट · अगला %2 में समाप्त होगा",
     "other": "%1 मुफ़्त रीसेट · अगला %2 में समाप्त होगा"
   },
-  "agents.game": "खेल",
   "agents.helpFireworksSignIn": "%1 सेट करें, %2 चलाएं, या pi या opencode में Fireworks में साइन इन करें।",
   "agents.helpNotInPath": "PATH में %1 नहीं मिला",
   "agents.helpRunToAuthenticate": "प्रमाणित करने के लिए %1 चलाएं।",

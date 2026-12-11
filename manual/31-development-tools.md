@@ -32,7 +32,7 @@ Mise only manages the runtimes you set up from _Install > Development_ or with `
 
 [Docker](https://www.docker.com/) hardly needs any introduction. It allows you to run isolated containers, and Omarchy installs everything needed to run it well, including Docker itself and [Docker Compose](https://docs.docker.com/compose/).
 
-On the command line you run Docker with `sudo`: `sudo docker ps`, `sudo docker compose up`. The graphical tools that talk to Docker, like the [Windows VM](24-windows-vm.md), ask for authorization when they need it.
+On the command line you run Docker with `sudo`: `sudo docker ps`, `sudo docker compose up`. The graphical tools that talk to Docker ask for authorization when they need it.
 
 That's because by default your user is *not* in the `docker` group. That group is effectively passwordless root: anything in it can `docker run -v /:/host` and take over the machine, so a single rogue script or dependency running as you would otherwise be one command away from root.
 

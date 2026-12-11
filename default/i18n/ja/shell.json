@@ -29,7 +29,6 @@
   "agents.freeResetsExpires": {
     "other": "%1 回の無料リセット · 次は %2 後に期限切れ"
   },
-  "agents.game": "ゲーム",
   "agents.helpFireworksSignIn": "%1 を設定するか、%2 を実行するか、pi または opencode で Fireworks にサインインしてください。",
   "agents.helpNotInPath": "PATH に %1 が見つかりません",
   "agents.helpRunToAuthenticate": "認証するには %1 を実行してください。",

@@ -31,7 +31,6 @@
     "one": "%1 gratis reset · volgende verloopt over %2",
     "other": "%1 gratis resets · volgende verloopt over %2"
   },
-  "agents.game": "Game",
   "agents.helpFireworksSignIn": "Stel %1 in, voer %2 uit, of meld je aan bij Fireworks in pi of opencode.",
   "agents.helpNotInPath": "%1 niet gevonden in PATH",
   "agents.helpRunToAuthenticate": "Voer %1 uit om te authenticeren.",

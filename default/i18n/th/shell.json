@@ -29,7 +29,6 @@
   "agents.freeResetsExpires": {
     "other": "รีเซ็ตฟรี %1 ครั้ง · ครั้งถัดไปหมดอายุใน %2"
   },
-  "agents.game": "เกม",
   "agents.helpFireworksSignIn": "ตั้งค่า %1, รัน %2 หรือเข้าสู่ระบบ Fireworks ใน pi หรือ opencode",
   "agents.helpNotInPath": "ไม่พบ %1 ใน PATH",
   "agents.helpRunToAuthenticate": "รัน %1 เพื่อยืนยันตัวตน",

@@ -31,7 +31,6 @@
     "one": "%1 kostenloser Reset · nächster verfällt in %2",
     "other": "%1 kostenlose Resets · nächster verfällt in %2"
   },
-  "agents.game": "Spiel",
   "agents.helpFireworksSignIn": "Setze %1, führe %2 aus oder melde dich bei Fireworks in pi oder opencode an.",
   "agents.helpNotInPath": "%1 nicht in PATH gefunden",
   "agents.helpRunToAuthenticate": "Führe %1 aus, um dich zu authentifizieren.",

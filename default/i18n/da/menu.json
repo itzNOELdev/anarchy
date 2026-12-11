@@ -551,9 +551,6 @@
   "install.tui": {
     "label": "TUI"
   },
-  "install.windows": {
-    "label": "Windows"
-  },
   "install.aur": {
     "label": "AUR"
   },
@@ -662,9 +659,6 @@
   "install.gaming.heroic": {
     "label": "Heroic Launcher"
   },
-  "install.gaming.retro-launcher": {
-    "label": "RetroArch-spilstarter"
-  },
   "install.development.rails": {
     "label": "Ruby on Rails"
   },
@@ -765,9 +759,6 @@
   },
   "remove.tui": {
     "label": "TUI"
-  },
-  "remove.windows": {
-    "label": "Windows"
   },
   "remove.security": {
     "label": "Sikkerhed",
@@ -1136,15 +1127,6 @@
   "setup.region.formats": {
     "label": "Formater",
     "description": "Hvordan datoer, tidspunkter, tal og enheder skrives"
-  },
-  "install.gaming.vibes": {
-    "label": "Spilvibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Spilvibes-spil"
-  },
-  "update.games": {
-    "label": "Spilvibes-spil"
   },
   "setup.network.hostname": {
     "label": "Værtsnavn"

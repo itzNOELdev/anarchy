@@ -31,7 +31,6 @@
     "one": "%1 mara ya kuweka upya bure · ijayo inaisha baada ya %2",
     "other": "%1 mara ya kuweka upya bure · ijayo inaisha baada ya %2"
   },
-  "agents.game": "Mchezo",
   "agents.helpFireworksSignIn": "Weka %1, endesha %2, au ingia kwenye Fireworks kupitia pi au opencode.",
   "agents.helpNotInPath": "%1 haikupatikana katika PATH",
   "agents.helpRunToAuthenticate": "Endesha %1 ili kuthibitisha utambulisho.",

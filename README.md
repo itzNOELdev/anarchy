@@ -40,7 +40,6 @@ The manual lives in [`manual/`](manual/), which is its authoritative source.
 - [Filling Out and Signing PDFs](manual/21-filling-out-pdfs.md)
 - [Commercial Apps & Services](manual/22-commercial-apps-services.md)
 - [Gaming](manual/23-gaming.md)
-- [Windows VM](manual/24-windows-vm.md)
 
 **Terminal & Development**
 

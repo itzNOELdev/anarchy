@@ -29,7 +29,6 @@
   "agents.freeResetsExpires": {
     "other": "무료 초기화 %1회 · 다음 만료까지 %2"
   },
-  "agents.game": "게임",
   "agents.helpFireworksSignIn": "%1을 설정하거나, %2를 실행하거나, pi 또는 opencode에서 Fireworks에 로그인하세요.",
   "agents.helpNotInPath": "%1을 PATH에서 찾을 수 없음",
   "agents.helpRunToAuthenticate": "%1을 실행하여 인증하세요.",

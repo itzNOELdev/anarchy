@@ -33,7 +33,6 @@
     "one": "%1 бесплатно ресетовање · следеће истиче за %2",
     "other": "%1 бесплатних ресетовања · следеће истиче за %2"
   },
-  "agents.game": "Игра",
   "agents.helpFireworksSignIn": "Подесите %1, покрените %2 или се пријавите на Fireworks у pi или opencode.",
   "agents.helpNotInPath": "%1 није пронађен у PATH",
   "agents.helpRunToAuthenticate": "Покрените %1 за аутентификацију.",

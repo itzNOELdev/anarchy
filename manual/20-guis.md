@@ -188,27 +188,3 @@ You start Omacalc with `Super + Shift + Q` (or the calculator key, if your keybo
 [Aether](https://github.com/bjarneo/aether) is a theming application that can extract colors from a background image and turn them into a complete, cohesive theme. It's the easiest way to [make your own theme](43-making-your-own-theme.md).
 
 You start Aether via the Omarchy menu (`Super + Space`).
-
-### Game Vibes
-
-Game Vibes, in the Omarchy menu (`Super + Space`), is where Omarchy's little games live. Each is a single web page that follows your theme:
-
-![The Game Vibes launcher with Cards selected and more games to the right](images/guis-game-vibes.webp)
-
-- **Checkmate** is a 3D chess game against a friend or the built-in opponent.
-- **Cards** is Klondike solitaire.
-- **Death Wish** is a pixel-precise platformer of ten rooms full of spikes and saws.
-- **Neon Swarm** is an arcade shooter.
-
-Game Vibes opens full screen: `Super + F` makes it a window, and `Super + W` closes it.
-
-| Key | Function |
-| --- | --- |
-| Arrows and `Return` | Pick a game |
-| `Esc` from a game's title screen, or `Q` while it's paused | Come back to the list |
-| `N` in the list | Start a new game with your [agent](32-ai.md) |
-| `V` on a game | Open it with the agent chat beside it and keep working on it live |
-
-The games you make with an agent show up here too: choose _Make something cool > Game_ in the agents panel and describe one, or name a game already in Game Vibes to keep working on it. The agent copies it into `~/Games/vibes`, where it's yours to change, and opens it when it's done. You can make that copy yourself with `omarchy games vibes copy <game>`.
-
-A game someone else shares installs like a theme: choose _Install > Gaming > Game Vibes_ and paste its git address, or run `omarchy games vibes install <git-repo-url>`. _Remove > Gaming_ takes one out again, and _Update > Game Vibes Games_ fetches new versions. Games use the copy of three.js that comes with Omarchy, so they play without a connection.

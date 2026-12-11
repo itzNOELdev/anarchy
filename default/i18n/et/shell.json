@@ -31,7 +31,6 @@
     "one": "%1 tasuta lähtestamine · järgmine aegub %2 pärast",
     "other": "%1 tasuta lähtestamist · järgmine aegub %2 pärast"
   },
-  "agents.game": "Mäng",
   "agents.helpFireworksSignIn": "Määra %1, käivita %2 või logi Fireworks'i sisse pi-s või opencode'is.",
   "agents.helpNotInPath": "%1 ei leitud PATH-ist",
   "agents.helpRunToAuthenticate": "Autentimiseks käivita %1.",

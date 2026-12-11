@@ -37,7 +37,7 @@ _Update > Password_ in the Omarchy menu changes your login password and the disk
 
 ### How do I run Omarchy next to Windows?
 
-See [dual boot with Windows](04-dual-boot-install.md). To run Windows inside Omarchy instead, see [Windows VM](24-windows-vm.md).
+See [dual boot with Windows](04-dual-boot-install.md).
 
 ## Keyboard, clock, and region
 

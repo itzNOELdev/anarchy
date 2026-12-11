@@ -31,7 +31,6 @@
     "one": "%1 ta bepul tiklash · keyingisi %2 dan keyin tugaydi",
     "other": "%1 ta bepul tiklash · keyingisi %2 dan keyin tugaydi"
   },
-  "agents.game": "Oʻyin",
   "agents.helpFireworksSignIn": "%1 ni sozlang, %2 ni ishga tushiring yoki pi yoxud opencode orqali Fireworks ga kiring.",
   "agents.helpNotInPath": "%1 PATH da topilmadi",
   "agents.helpRunToAuthenticate": "Autentifikatsiya qilish uchun %1 ni ishga tushiring.",
