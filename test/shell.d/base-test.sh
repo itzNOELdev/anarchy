@@ -14,8 +14,10 @@ export ROOT
 
 # Commands under test belong to this checkout, never to the one the running
 # session points OMARCHY_PATH at; the agent usage collectors load their
-# shared module from it.
+# shared module from it. The checkout's commands also come first on PATH, so a
+# command that calls another by name gets this checkout's, not an installed one.
 export OMARCHY_PATH=$ROOT
+export PATH="$ROOT/bin:$PATH"
 
 # Commands print user-facing text in the language picked under Setup >
 # Language, so pin tests to English (a missing file means English) rather than
