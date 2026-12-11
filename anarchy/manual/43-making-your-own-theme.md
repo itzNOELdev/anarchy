@@ -5,7 +5,7 @@ A theme is a folder in `~/.config/anarchy/themes`. Its heart is one file of colo
 There are two ways to make one:
 
 - **By hand.** Copy one of the existing themes as a base (look in `/usr/share/anarchy/themes`), then tweak to your delight.
-- **With Aether.** The included Aether application lets you create a new theme using a lovely GUI to play with colors and search for backgrounds. Start it from the apps grid on `Super + Alt + Space`.
+- **With Albino.** The included Albino application lets you create a new theme using a lovely GUI to play with colors and search for backgrounds. Start it from the apps grid on `Super + Alt + Space`.
 
 ### What colors.toml themes
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>Aether</title>
+  <title>Albino</title>
   <desc>A theme being made: a wallpaper in the main color and the palette drawn from it as a row of swatches, the picked one raised in the highlight, each piece with a hard shadow.</desc>
   <defs>
     <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
@@ -10,7 +10,7 @@
       <rect x="100" y="116" width="312" height="164" rx="14"/>
     </clipPath>
   </defs>
-  <!-- No window around it: Aether is an app of its own, not a terminal one. -->
+  <!-- No window around it: Albino is an app of its own, not a terminal one. -->
   <g transform="translate(256 256) scale(1.3) translate(-256 -252)">
     <!-- The wallpaper the colors come from; one hard shadow, as Hype's slides. -->
     <rect x="100" y="116" width="312" height="164" rx="14" fill="{{ icon_shadow }}" transform="translate(0 8)"/>

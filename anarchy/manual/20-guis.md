@@ -167,8 +167,8 @@ You start Signal with `Super + Shift + G`. It's not part of the base install, so
 
 You start Omacalc with `Super + Shift + Q` (or the calculator key, if your keyboard has one).
 
-### Aether
+### Albino
 
-[Aether](https://github.com/bjarneo/aether) is a theming application that can extract colors from a background image and turn them into a complete, cohesive theme. It's the easiest way to [make your own theme](43-making-your-own-theme.md).
+Albino is a theming application that can extract colors from a background image and turn them into a complete, cohesive theme. It's the easiest way to [make your own theme](43-making-your-own-theme.md).
 
-You start Aether via the Anarchy menu (`Super + Space`).
+You start Albino via the Anarchy menu (`Super + Space`).
