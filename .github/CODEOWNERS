@@ -1,6 +1,6 @@
-# Request review from @emirb on workflow, CI, Dependabot, and review-config changes.
-/.github/CODEOWNERS @emirb
-/.github/workflows/ @emirb
-/.github/dependabot.yml @emirb
-/anarchy/test/ci-vm @emirb
-/anarchy/test/ci-failure-logs @emirb
+# Request review from @itzNOELdev on workflow, CI, Dependabot, and review-config changes.
+/.github/CODEOWNERS @itzNOELdev
+/.github/workflows/ @itzNOELdev
+/.github/dependabot.yml @itzNOELdev
+/anarchy/test/ci-vm @itzNOELdev
+/anarchy/test/ci-failure-logs @itzNOELdev
