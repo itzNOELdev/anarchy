@@ -5,8 +5,10 @@
 # anarchy:hidden=true
 
 # Every built-in theme ships one background drawn by this, and a theme with no
-# backgrounds of its own gets one the same way: the wordmark from logo.svg in
-# the theme's accent, centered on its background color, as
+# backgrounds of its own gets one the same way: the wordmark from logo.svg,
+# centered on the theme's background color and shaded from its accent in the
+# five bands the splash and lock screen draw (anarchy-theme-logo-colors, split
+# on the wordmark's 18-row grid at rows 5, 7, 11 and 14), as
 # backgrounds/anarchy.webp. The wordmark's pixels are doubled exactly, so its
 # 10px grid stays crisp at 20px on a 3840x2160 canvas.
 
@@ -19,9 +21,15 @@ if [[ -z $background || -z $accent ]]; then
   exit 1
 fi
 
+# One color per 15 shading rows; rows 1, 5, 7, 10 and 12 start the five bands.
+mapfile -t rows < <(anarchy-theme-logo-colors "${accent#\#}")
+bands=("${rows[0]}" "${rows[4]}" "${rows[6]}" "${rows[9]}" "${rows[11]}")
+
 mkdir -p "$theme/backgrounds"
 magick -size 3840x2160 "xc:$background" \
-  \( +size -background none -density 96 "$ANARCHY_PATH/logo.svg" -trim +repage -alpha extract -threshold 50% -sample 200% \
-     \( +clone -fill "$accent" -colorize 100 \) +swap -alpha off -compose CopyOpacity -composite \) \
+  \( -size 840x50 "xc:${bands[0]}" -size 840x20 "xc:${bands[1]}" -size 840x40 "xc:${bands[2]}" \
+     -size 840x30 "xc:${bands[3]}" -size 840x40 "xc:${bands[4]}" -append +repage \
+     \( +size -background none -density 96 "$ANARCHY_PATH/logo.svg" -trim +repage -alpha extract -threshold 50% \) \
+     -alpha off -compose CopyOpacity -composite -sample 200% \) \
   -gravity center -compose over -composite \
   -define webp:lossless=true "$theme/backgrounds/anarchy.webp"
