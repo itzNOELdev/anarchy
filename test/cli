@@ -661,7 +661,7 @@ touch "$NOBG_TMPDIR/.config/anarchy/backgrounds/tokyo-night/README.md"
 PATH="$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" HOME="$NOBG_TMPDIR" ANARCHY_PACKAGED_THEMES_PATH="$NOBG_TMPDIR/none" \
   ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/anarchy-theme-set" "Tokyo Night"
 background_path=$(readlink -f "$NOBG_TMPDIR/.local/state/anarchy/current/background" 2>/dev/null || true)
-[[ $background_path == "$NOBG_TMPDIR/.local/state/anarchy/current/theme/backgrounds/anarchy.png" && -s $background_path ]] ||
+[[ $background_path == "$NOBG_TMPDIR/.local/state/anarchy/current/theme/backgrounds/anarchy.webp" && -s $background_path ]] ||
   fail "a theme without backgrounds gets one drawn from its colors" "$background_path"
 [[ $(magick "$background_path" -depth 8 -format '%[hex:p{0,0}]' info:) == 1A1B26* ]] ||
   fail "the drawn background uses the theme's background color"

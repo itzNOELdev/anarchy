@@ -1,12 +1,14 @@
 #!/bin/bash
 
-# anarchy:summary=Draw a theme background from its colors and the Anarchy mark
+# anarchy:summary=Draw a theme background from its colors and the Anarchy wordmark
 # anarchy:args=<theme-dir>
 # anarchy:hidden=true
 
-# A theme with no backgrounds of its own, because anarchy-themes-backgrounds
-# isn't installed or the theme ships none, still gets one: the Anarchy mark in
-# the theme's accent, centered on its background color, as backgrounds/anarchy.png.
+# Every built-in theme ships one background drawn by this, and a theme with no
+# backgrounds of its own gets one the same way: the wordmark from logo.svg in
+# the theme's accent, centered on its background color, as
+# backgrounds/anarchy.webp. The wordmark's pixels are doubled exactly, so its
+# 10px grid stays crisp at 20px on a 3840x2160 canvas.
 
 theme=${1:?Usage: anarchy-theme-bg-generate <theme-dir>}
 
@@ -19,5 +21,7 @@ fi
 
 mkdir -p "$theme/backgrounds"
 magick -size 3840x2160 "xc:$background" \
-  -font "$ANARCHY_PATH/default/fonts/anarchy/anarchy.ttf" -pointsize 432 -fill "$accent" -gravity center -annotate +0+0 $'' \
-  "$theme/backgrounds/anarchy.png"
+  \( +size -background none -density 96 "$ANARCHY_PATH/logo.svg" -trim +repage -alpha extract -threshold 50% -sample 200% \
+     \( +clone -fill "$accent" -colorize 100 \) +swap -alpha off -compose CopyOpacity -composite \) \
+  -gravity center -compose over -composite \
+  -define webp:lossless=true "$theme/backgrounds/anarchy.webp"
