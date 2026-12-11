@@ -301,7 +301,7 @@ Item {
           var library = card.scene && card.scene.shell ? card.scene.shell.appLibrary : null
           var indexed = library && library.iconIndex && Object.prototype.hasOwnProperty.call(library.iconIndex, value)
             ? library.iconIndex[value] : ""
-          // User icon sets (Papercraft/Arcade) override Qt's cached themed lookup
+          // User icon sets (Papercraft and the like) override Qt's cached themed lookup
           // and carry ?theme= so they redraw live on theme switches.
           if (indexed && library.userIconsPath && indexed.indexOf(library.userIconsPath) === 0)
             return library.iconSource(value)
