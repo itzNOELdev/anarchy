@@ -22,7 +22,7 @@ ApplicationWindow {
     Material.foreground: ui.fg
     Material.roundedScale: theme.radius
 
-    // Colors, type, and spacing, taken from the Omarchy shell's own design
+    // Colors, type, and spacing, taken from the Anarchy shell's own design
     // tokens (shell/Commons/Style.qml) and the current theme, so the window
     // looks like the shell's Wi-Fi and Bluetooth panels.
     QtObject {
@@ -45,7 +45,7 @@ ApplicationWindow {
         readonly property string font: theme.fontFamily
         readonly property string iconFont: "JetBrainsMono Nerd Font"
         // The shell's type scale, anchored at its 12px base and following
-        // the text size picked in Omarchy.
+        // the text size picked in Anarchy.
         readonly property real scale: theme.textSize / 12
         function s(px) { return Math.round(px * scale) }
         readonly property int caption: Math.round(theme.textSize * 0.833)
@@ -92,8 +92,8 @@ ApplicationWindow {
           keywords: qsTr("dock visibility background windows gaps layout tiling focus pointer full screen resize columns") },
         { id: "bar", group: 3, title: qsTr("Bar"), glyph: "\u{F06EB}", show: true,
           keywords: qsTr("bar top panel widgets arrange order clock tray position height opacity weather indicators") },
-        { id: "menu", group: 3, title: qsTr("Omarchy Menu"), glyph: "\u{F035C}", show: true,
-          keywords: qsTr("omarchy menu hide items sections launcher entries") },
+        { id: "menu", group: 3, title: qsTr("Anarchy Menu"), glyph: "\u{F035C}", show: true,
+          keywords: qsTr("anarchy menu hide items sections launcher entries") },
         { id: "displays", group: 4, title: qsTr("Displays"), glyph: "\u{F0379}", show: true,
           keywords: qsTr("monitor resolution refresh rate scale night shift brightness rotation") },
         { id: "sound", group: 4, title: qsTr("Sound"), glyph: "\u{F057E}", show: true,
@@ -276,7 +276,7 @@ ApplicationWindow {
         const name = sp.page.toLowerCase()
         return name.indexOf(prefix) === 0 && name.length > prefix.length ? name.slice(prefix.length) : name
     }
-    // Opens what `omasettings open <pane>[/<page>]` names, from the command
+    // Opens what `den open <pane>[/<page>]` names, from the command
     // line or from another launch while this window is open. Anything it
     // doesn't know opens the pane, or leaves the window where it is.
     function openTarget(target, record) {
@@ -297,8 +297,8 @@ ApplicationWindow {
         function onOpenRequested(target) { win.openTarget(target) }
     }
 
-    // Every pane and page as an entry under Settings in the Omarchy menu, and
-    // for its search (off until switched on in Omarchy Menu): its title and
+    // Every pane and page as an entry under Settings in the Anarchy menu, and
+    // for its search (off until switched on in Anarchy Menu): its title and
     // keywords in the language in use, and in English too, so either finds it.
     function menuSearchEntries() {
         const terms = (title, keywords) => {

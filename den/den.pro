@@ -1,7 +1,7 @@
 QT += core gui qml quick quickcontrols2 concurrent network dbus
 
 CONFIG += c++17 release
-TARGET = omasettings
+TARGET = den
 TEMPLATE = app
 
 HEADERS += \
@@ -31,7 +31,7 @@ SOURCES += \
     src/hyprconf.cpp \
     src/monitorlayout.cpp \
     src/nmsecrets.cpp \
-    src/omarchy.cpp \
+    src/anarchy.cpp \
     src/proc.cpp \
     src/statewatcher.cpp \
     src/store.cpp \

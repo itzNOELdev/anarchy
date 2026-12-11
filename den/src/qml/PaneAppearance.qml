@@ -153,7 +153,7 @@ SettingsPage {
         }
     }
 
-    // Omarchy themes these apps too when it can; each can keep its own.
+    // Anarchy themes these apps too when it can; each can keep its own.
     SettingsGroup {
         visible: !!(page.editors.code || page.editors.cursor || page.editors.codium || page.editors.herdr)
         title: qsTr("Other Apps")

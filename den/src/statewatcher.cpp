@@ -16,12 +16,12 @@ static const QStringList hyprPatterns = {
 static const QStringList hyprLists = {"monitors", "shortcuts", "keybindings", "windowRules", "loginItems"};
 
 QList<WatchRule> StateWatcher::rules(const Paths &p) {
-    const QString state = p.state + "/omarchy";
+    const QString state = p.state + "/anarchy";
     const QString config = p.config;
     return {
         // Do Not Disturb, from the shell's notification service.
         {state + "/notifications/quiet.json", false, {"notifications.doNotDisturb"}, {}},
-        // Omarchy's on/off flags, and the Hyprland snippets its toggles copy in.
+        // Anarchy's on/off flags, and the Hyprland snippets its toggles copy in.
         {state + "/toggles", true,
          {"appearance.*", "desktop.gaps", "desktop.oneWindowRatio", "desktop.barVisible", "desktop.fullscreenDesktop",
           "lock.screensaver", "power.suspendInMenu", "notifications.crashReports", "display.laptopScreen",
@@ -39,20 +39,20 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         {state + "/defaults", true, {"general.editor"}, {}},
         {state + "/settings/weather.json", false, {}, {"weather"}},
         // The shell's settings: idle times, the bar, the dock, the clock, plugins.
-        {config + "/omarchy/shell.json", false,
+        {config + "/anarchy/shell.json", false,
          {"lock.screensaverAfter", "lock.lockAfter", "desktop.barPosition", "desktop.dockPosition",
           "desktop.dockVisibility", "desktop.dockBackground", "appearance.barBackground", "bar.*",
           "general.clockFormat", "general.clockVerticalFormat"},
          {"bar", "dock", "plugins"}},
-        {config + "/omarchy/shell.toml", false, {"appearance.textSize", "appearance.spacingScale", "bar.*"}, {}},
-        {config + "/omarchy/extensions/omarchy-menu.jsonc", false, {"integration.*"},
+        {config + "/anarchy/shell.toml", false, {"appearance.textSize", "appearance.spacingScale", "bar.*"}, {}},
+        {config + "/anarchy/extensions/anarchy-menu.jsonc", false, {"integration.*"},
          {"menu", "menuCustom", "menuSearch"}},
-        {config + "/omarchy/defaults", true, {"general.agent", "general.dictation"}, {}},
-        {config + "/omarchy/backgrounds", true, {}, {"backgrounds"}},
-        {config + "/omarchy/themes", true, {}, {"themes"}},
-        {config + "/omarchy/icons", true, {}, {"iconSets"}},
-        {config + "/omarchy/plugins", true, {}, {"plugins", "bar"}},
-        {config + "/omarchy/hooks", true, {}, {"hooks"}},
+        {config + "/anarchy/defaults", true, {"general.agent", "general.dictation"}, {}},
+        {config + "/anarchy/backgrounds", true, {}, {"backgrounds"}},
+        {config + "/anarchy/themes", true, {}, {"themes"}},
+        {config + "/anarchy/icons", true, {}, {"iconSets"}},
+        {config + "/anarchy/plugins", true, {}, {"plugins", "bar"}},
+        {config + "/anarchy/hooks", true, {}, {"hooks"}},
         {config + "/xdg-terminals.list", false, {"general.terminal"}, {}},
         {config + "/mimeapps.list", false, {"general.browser"}, {"fileTypes"}},
         {config + "/hypr/hyprsunset.conf", false, {"display.night*"}, {}},

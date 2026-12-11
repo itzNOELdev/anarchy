@@ -1,9 +1,9 @@
 #!/bin/bash
 # Removes the Settings that the plugin installed: the binary, its launcher
-# entry and icon, its entry in the Omarchy menu, and its theme hook. Your
+# entry and icon, its entry in the Anarchy menu, and its theme hook. Your
 # settings stay as they are; Settings only ever changed your own config
-# files. A copy of this script is kept at ~/.local/share/omasettings/uninstall
-# so it still works after `omarchy plugin remove ipkalid.settings`.
+# files. A copy of this script is kept at ~/.local/share/den/uninstall
+# so it still works after `anarchy plugin remove ipkalid.settings`.
 
 set -euo pipefail
 
@@ -34,31 +34,31 @@ DATA=$(xdg "${XDG_DATA_HOME:-}" "$TARGET_HOME/.local/share")
 STATE=$(xdg "${XDG_STATE_HOME:-}" "$TARGET_HOME/.local/state")
 CACHE=$(xdg "${XDG_CACHE_HOME:-}" "$TARGET_HOME/.cache")
 
-BIN="$TARGET_HOME/.local/bin/omasettings"
+BIN="$TARGET_HOME/.local/bin/den"
 
-# Take Settings and its search entries out of the Omarchy menu while the
+# Take Settings and its search entries out of the Anarchy menu while the
 # binary is there to do it.
 [[ -x $BIN ]] && HOME="$TARGET_HOME" QT_QPA_PLATFORM=offscreen "$BIN" set integration.menuPlace off >/dev/null 2>&1 || true
 [[ -x $BIN ]] && HOME="$TARGET_HOME" QT_QPA_PLATFORM=offscreen "$BIN" act menu.searchEntries '[]' >/dev/null 2>&1 || true
 
 rm -f "$BIN" \
-  "$TARGET_HOME/.local/share/applications/omasettings.desktop" \
-  "$TARGET_HOME/.local/share/icons/hicolor/scalable/apps/omasettings.svg" \
-  "$TARGET_HOME/.config/omarchy/hooks/theme-set.d/omasettings-icon" \
-  "$DATA/icons/hicolor/scalable/apps/omasettings.svg" \
-  "$CONFIG/omarchy/hooks/theme-set.d/omasettings-icon"
+  "$TARGET_HOME/.local/share/applications/den.desktop" \
+  "$TARGET_HOME/.local/share/icons/hicolor/scalable/apps/den.svg" \
+  "$TARGET_HOME/.config/anarchy/hooks/theme-set.d/den-icon" \
+  "$DATA/icons/hicolor/scalable/apps/den.svg" \
+  "$CONFIG/anarchy/hooks/theme-set.d/den-icon"
 # What Settings keeps for itself: the plugin's install record (always under
 # ~/.local/share, where plugin/install puts it), Sync's local copy of your
 # repository and its status, and the build folder. The repository you sync
 # with stays as it is.
-rm -rf -- "$TARGET_HOME/.local/share/omasettings" \
-  "$DATA/omasettings" \
-  "$STATE/omasettings" \
-  "$CACHE/omasettings-build" "$CACHE/omasettings-build.lock"
-# The agent skill from `omasettings skill install` only drives the binary
+rm -rf -- "$TARGET_HOME/.local/share/den" \
+  "$DATA/den" \
+  "$STATE/den" \
+  "$CACHE/den-build" "$CACHE/den-build.lock"
+# The agent skill from `den skill install` only drives the binary
 # that is now gone.
-rm -f -- "$TARGET_HOME/.claude/skills/omasettings/SKILL.md"
-rmdir -- "$TARGET_HOME/.claude/skills/omasettings" 2>/dev/null || true
+rm -f -- "$TARGET_HOME/.claude/skills/den/SKILL.md"
+rmdir -- "$TARGET_HOME/.claude/skills/den" 2>/dev/null || true
 
 command -v update-desktop-database >/dev/null && update-desktop-database -q "$TARGET_HOME/.local/share/applications" 2>/dev/null || true
 

@@ -1,5 +1,5 @@
-// The apps and tools Omarchy's Install and Remove menus offer, read from
-// the menu as Omarchy ships it, so they stay reachable when those menus are
+// The apps and tools Anarchy's Install and Remove menus offer, read from
+// the menu as Anarchy ships it, so they stay reachable when those menus are
 // hidden and new ones show up without a change here. What is installed is
 // decided by the menu's own conditions (an install item's "disabled", a
 // remove item's "when"), and installing or removing runs the menu's own
@@ -26,7 +26,7 @@ const QStringList categories{"browser", "ai", "agent", "cli", "service", "editor
 // Leaves at the top of Install and Remove that open a picker or a tool.
 const QStringList tools{"package", "aur", "tui", "windows", "preinstalls"};
 
-// Maps a menu name under install.ai.cli.<name> to omarchy-default-agent's id.
+// Maps a menu name under install.ai.cli.<name> to anarchy-default-agent's id.
 QString agentId(const QString &menuName) {
     static const QHash<QString, QString> names{
         {"antigravity", "agy"}, {"cursor", "cursor-agent"}, {"deepseek", "dsh"},
@@ -38,26 +38,26 @@ QString shellQuote(const QString &s) {
     return "'" + QString(s).replace("'", "'\\''") + "'";
 }
 
-// A coding agent as omarchy-default-agent defines it: its definitions
+// A coding agent as anarchy-default-agent defines it: its definitions
 // (everything above its install check) are read from the script, which sets
 // $name and $agent_tool and defines agent_present. When the script no longer
 // has that check, nothing is run and this fails.
 QString agentDefinitions(const QString &name) {
     return QStringLiteral(
                "src=$(awk '/^if \\[\\[ \\$installing == \"false\" \\]\\] && ! agent_present/{found=1; exit} {print} "
-               "END{exit !found}' \"$(command -v omarchy-default-agent)\") && set -- %1 && eval \"$src\"")
+               "END{exit !found}' \"$(command -v anarchy-default-agent)\") && set -- %1 && eval \"$src\"")
         .arg(shellQuote(name));
 }
 
-// Whether the agent is installed, as omarchy-default-agent decides it before
+// Whether the agent is installed, as anarchy-default-agent decides it before
 // offering to install one.
 QString agentPresent(const QString &name) {
     return agentDefinitions(name) + " && agent_present";
 }
 
-// Removing a mise-installed agent the way Omarchy retires a mise copy of
+// Removing a mise-installed agent the way Anarchy retires a mise copy of
 // Hermes: out of the user's global config (where `mise use -g` put it), then
-// every installed version. Omarchy's own lazy declaration stays, as for any
+// every installed version. Anarchy's own lazy declaration stays, as for any
 // tool it declares. A copy the user installed in ~/.local/bin is theirs.
 QString agentRemoval(const QString &name) {
     return QStringLiteral(
@@ -132,12 +132,12 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
     }
 
     // The terminal and editor in use are never removed; the browser only
-    // gets a warning, since Omarchy's own menu offers to remove it.
+    // gets a warning, since Anarchy's own menu offers to remove it.
     const QString terminal = read("general.terminal").toString().toLower();
     const QString editor = read("general.editor").toString().toLower();
     const QString browser = evaluate ? read("general.browser").toString().toLower() : QString();
     const QString agent = evaluate ? read("general.agent").toString().toLower() : QString();
-    static const QRegularExpression pkgPresent(R"(^omarchy-pkg-present ([a-z0-9@._+-]+)$)");
+    static const QRegularExpression pkgPresent(R"(^anarchy-pkg-present ([a-z0-9@._+-]+)$)");
 
     QList<QVariantMap> items;
     QStringList checks;
@@ -155,7 +155,7 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
         const bool legacyAgent = installId.startsWith("setup.default.agent.");
         // Legacy setup.default.agent.* installs Hermes and OpenClaw with their
         // desktop apps, and Settings removes the agents mise installed. Under
-        // Omarchy 4.6, install.ai.cli.* carries its own remove.ai.cli.* entry.
+        // Anarchy 4.6, install.ai.cli.* carries its own remove.ai.cli.* entry.
         static const QStringList withApp{"hermes", "openclaw"};
         if (legacyAgent && removeId.isEmpty() && withApp.contains(name) && hasAction("remove.ai." + name))
             removeId = "remove.ai." + name;
@@ -251,7 +251,7 @@ QVariant Store::listSoftware() {
 }
 
 QVariant Store::listDefaultApps() {
-    // Each choice and the command omarchy-default-browser, -terminal, and
+    // Each choice and the command anarchy-default-browser, -terminal, and
     // -editor look for to decide whether it's installed.
     using Choices = QList<QPair<QString, QString>>;
     static const QList<QPair<QString, Choices>> kinds{
@@ -270,13 +270,13 @@ QVariant Store::listDefaultApps() {
         out.insert(kind, installed);
     }
     // Coding agents include built-in ones (local, pi) and runtimes/packages;
-    // omarchy-default-agent --installed knows every one of them.
+    // anarchy-default-agent --installed knows every one of them.
     static const QStringList agentOrder{"local", "pi", "omp", "opencode", "ori", "claude", "codex", "grok", "openclaw",
                                         "agy", "hermes", "copilot", "crush", "cursor-agent", "muse", "kimi", "qwen",
                                         "dsh", "mcode", "freebuff", "kilo", "devin", "amp"};
     QStringList checks;
     for (const QString &a : agentOrder)
-        checks << QStringLiteral("{ omarchy-default-agent --installed %1 >/dev/null 2>&1 && echo %1; } &").arg(shellQuote(a));
+        checks << QStringLiteral("{ anarchy-default-agent --installed %1 >/dev/null 2>&1 && echo %1; } &").arg(shellQuote(a));
     QSet<QString> present;
     for (const QString &line : run("bash", {"-c", checks.join('\n') + "\nwait\n"}, 15000).text().split('\n'))
         if (!line.trimmed().isEmpty())
@@ -291,7 +291,7 @@ QVariant Store::listDefaultApps() {
 
 QString Store::softwareCommand(const QString &action, const QString &arg, QStringList &command) {
     if (action == "software.run") {
-        // Only an action from Omarchy's shipped menu, under Install, Remove,
+        // Only an action from Anarchy's shipped menu, under Install, Remove,
         // or the default dictation or agent, which install what they pick.
         if (!arg.startsWith("install.") && !arg.startsWith("remove.") && !arg.startsWith("setup.default.dictation.")
             && !arg.startsWith("setup.default.agent."))
@@ -303,7 +303,7 @@ QString Store::softwareCommand(const QString &action, const QString &arg, QStrin
         return {};
     }
     if (action == "software.drop") {
-        // Apps Omarchy installs but has no removal for: drop the package it
+        // Apps Anarchy installs but has no removal for: drop the package it
         // checks for, never the terminal or editor in use; or a coding agent
         // mise installed.
         for (const QVariantMap &item : softwareItems(false)) {
@@ -316,10 +316,10 @@ QString Store::softwareCommand(const QString &action, const QString &arg, QStrin
             if (!item.value("dropRemove").toBool())
                 return tr("Settings can't remove %1").arg(item.value("label").toString());
             if (item.value("category") == "agent") {
-                command = {"omarchy-launch-floating-terminal-with-presentation", agentRemoval(arg.section('.', 1))};
+                command = {"anarchy-launch-floating-terminal-with-presentation", agentRemoval(arg.section('.', 1))};
                 return {};
             }
-            command = {"omarchy-launch-floating-terminal-with-presentation", "omarchy-pkg-drop " + shellQuote(item.value("package").toString())};
+            command = {"anarchy-launch-floating-terminal-with-presentation", "anarchy-pkg-drop " + shellQuote(item.value("package").toString())};
             return {};
         }
         return tr("Unknown app %1").arg(arg);

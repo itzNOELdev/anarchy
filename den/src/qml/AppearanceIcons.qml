@@ -153,7 +153,7 @@ SettingsPage {
         Text {
             Layout.fillWidth: true
             text: removeIcons.target.stock ? qsTr("The built-in icon set stays; only your changes to it are deleted.")
-                                           : qsTr("Its folder in ~/.config/omarchy/icons is deleted.")
+                                           : qsTr("Its folder in ~/.config/anarchy/icons is deleted.")
             horizontalAlignment: Text.AlignLeft
             color: ui.muted
             font.family: ui.font

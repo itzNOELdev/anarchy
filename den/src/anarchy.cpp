@@ -1,4 +1,4 @@
-// What Omarchy lets a person change that the rest of Settings didn't cover:
+// What Anarchy lets a person change that the rest of Settings didn't cover:
 // its own on/off flags, the window look its toggles leave alone, the shell's
 // look in shell.toml, the options of the bar's widgets, the weather's place,
 // and the hooks that run when something happens.
@@ -35,7 +35,7 @@ static QString saveText(const QString &path, const QString &text) {
 
 // --- shell.toml -----------------------------------------------------------------------
 //
-// The shell reads ~/.config/omarchy/shell.toml over the theme's own, key by
+// The shell reads ~/.config/anarchy/shell.toml over the theme's own, key by
 // key, and follows the file as it changes. Settings edits one line at a time,
 // so comments and everything else stay as the person left them.
 
@@ -119,14 +119,14 @@ QString Store::withTomlValue(const QString &text, const QString &table, const QS
 
 // The value the shell uses: the person's own, else the theme's.
 QString Store::shellToml(const QString &table, const QString &key) const {
-    const QString mine = tomlValue(fileText(m_paths.config + "/omarchy/shell.toml"), table, key);
+    const QString mine = tomlValue(fileText(m_paths.config + "/anarchy/shell.toml"), table, key);
     if (!mine.isEmpty())
         return mine;
-    return tomlValue(fileText(m_paths.state + "/omarchy/current/theme/shell.toml"), table, key);
+    return tomlValue(fileText(m_paths.state + "/anarchy/current/theme/shell.toml"), table, key);
 }
 
 QString Store::setShellToml(const QString &table, const QString &key, const QString &literal) {
-    const QString path = m_paths.config + "/omarchy/shell.toml";
+    const QString path = m_paths.config + "/anarchy/shell.toml";
     QMutexLocker lock(&m_stateLock);
     const QString before = fileText(path);
     const QString after = withTomlValue(before, table, key, literal);
@@ -144,9 +144,9 @@ static QString numberLiteral(double v) {
 
 // --- Settings -------------------------------------------------------------------------
 
-void Store::buildOmarchy() {
-    // A flag file in Omarchy's toggles directory, set with omarchy-toggle.
-    auto omarchyFlag = [this](const QString &id, const QString &pane, const QString &label, const QString &name,
+void Store::buildAnarchy() {
+    // A flag file in Anarchy's toggles directory, set with anarchy-toggle.
+    auto anarchyFlag = [this](const QString &id, const QString &pane, const QString &label, const QString &name,
                               bool inverted) {
         Setting s;
         s.id = id;
@@ -155,7 +155,7 @@ void Store::buildOmarchy() {
         s.label = label;
         s.read = [this, name, inverted] { return QVariant(flag(name) != inverted); };
         s.write = [this, name, inverted](const QVariant &v) {
-            return runOk("omarchy-toggle", {name, v.toBool() != inverted ? "on" : "off"});
+            return runOk("anarchy-toggle", {name, v.toBool() != inverted ? "on" : "off"});
         };
         add(s);
     };
@@ -166,13 +166,13 @@ void Store::buildOmarchy() {
         s.id = "appearance.icons"; s.pane = "appearance"; s.type = "choice";
         s.label = "Icon set";
         s.choicesList = "iconSets";
-        s.read = [this] { return QVariant(output("omarchy-icons-current", {})); };
+        s.read = [this] { return QVariant(output("anarchy-icons-current", {})); };
         s.write = [this](const QVariant &v) {
             static const QRegularExpression valid("^[A-Za-z0-9_][A-Za-z0-9 ._+-]*$");
             const QString name = v.toString().trimmed();
             if (!valid.match(name).hasMatch() || name.contains(".."))
                 return tr("Unknown icon set %1").arg(name);
-            return runOk("omarchy-icons-set", {name}, 60000);
+            return runOk("anarchy-icons-set", {name}, 60000);
         };
         add(s);
     }
@@ -182,14 +182,14 @@ void Store::buildOmarchy() {
         s.label = "Play a theme's intro video";
         s.read = [this] { return QVariant(!flag("background-intros-off")); };
         s.write = [this](const QVariant &v) {
-            return runOk("omarchy-theme-bg-intro", {v.toBool() ? "enable" : "disable"});
+            return runOk("anarchy-theme-bg-intro", {v.toBool() ? "enable" : "disable"});
         };
         add(s);
     }
-    omarchyFlag("appearance.themeSync", "appearance", "Send theme changes to your herdr machines", "herdr-theme-sync", false);
-    omarchyFlag("appearance.themeVscode", "appearance", "Theme VS Code", "skip-vscode-theme-changes", true);
-    omarchyFlag("appearance.themeCursor", "appearance", "Theme Grok Build", "skip-cursor-theme-changes", true);
-    omarchyFlag("appearance.themeCodium", "appearance", "Theme VSCodium", "skip-codium-theme-changes", true);
+    anarchyFlag("appearance.themeSync", "appearance", "Send theme changes to your herdr machines", "herdr-theme-sync", false);
+    anarchyFlag("appearance.themeVscode", "appearance", "Theme VS Code", "skip-vscode-theme-changes", true);
+    anarchyFlag("appearance.themeCursor", "appearance", "Theme Grok Build", "skip-cursor-theme-changes", true);
+    anarchyFlag("appearance.themeCodium", "appearance", "Theme VSCodium", "skip-codium-theme-changes", true);
 
     // ---- The shell's look (shell.toml) ----------------------------------------------
     auto tomlNumber = [this](const QString &id, const QString &pane, const QString &label, const QString &table,
@@ -232,7 +232,7 @@ void Store::buildOmarchy() {
         s.label = "Full screen desktop";
         s.read = [this] { return QVariant(flag("bar-off") && flag("hypr/window-no-gaps.lua")); };
         s.write = [this](const QVariant &v) {
-            return runOk("omarchy-toggle-fullscreen-desktop", {v.toBool() ? "on" : "off"}, 15000);
+            return runOk("anarchy-toggle-fullscreen-desktop", {v.toBool() ? "on" : "off"}, 15000);
         };
         add(s);
     }
@@ -245,7 +245,7 @@ void Store::buildOmarchy() {
         s.write = [this](const QVariant &v) { return hyprSet({{"input:follow_mouse", v.toInt()}}); };
         add(s);
     }
-    // Window corners: Omarchy's sharp and rounded toggles, or a radius of
+    // Window corners: Anarchy's sharp and rounded toggles, or a radius of
     // one's own when neither is on.
     {
         Setting s;
@@ -257,7 +257,7 @@ void Store::buildOmarchy() {
             // A radius of one's own replaces the corner toggles, which
             // would otherwise decide.
             if (flag("hypr/corners-sharp.lua") || flag("hypr/corners-rounded.lua"))
-                if (const QString error = runOk("omarchy-hyprland-corners", {"theme"}, 15000); !error.isEmpty())
+                if (const QString error = runOk("anarchy-hyprland-corners", {"theme"}, 15000); !error.isEmpty())
                     return error;
             return hyprSet({{"decoration:rounding", v.toInt()}});
         };
@@ -322,9 +322,9 @@ void Store::buildOmarchy() {
         s.label = label;
         s.read = [this, variable] {
             // What Settings set, not what this session started with, so a
-            // folder put back to Omarchy's shows that at once.
+            // folder put back to Anarchy's shows that at once.
             static const QRegularExpression line("^(?:export )?" + variable + "=(.*)$", QRegularExpression::MultilineOption);
-            QString value = line.match(fileText(m_paths.config + "/uwsm/env.d/60-omasettings")).captured(1).trimmed();
+            QString value = line.match(fileText(m_paths.config + "/uwsm/env.d/60-den")).captured(1).trimmed();
             if (value.size() >= 2 && value.startsWith('"') && value.endsWith('"'))
                 value = value.mid(1, value.size() - 2);
             return QVariant(value);
@@ -332,22 +332,22 @@ void Store::buildOmarchy() {
         s.write = [this, variable](const QVariant &v) { return setSessionVariable(variable, v.toString()); };
         add(s);
     };
-    folder("general.screenshotDir", "Screenshots folder", "OMARCHY_SCREENSHOT_DIR");
-    folder("general.screenrecordDir", "Screen recordings folder", "OMARCHY_SCREENRECORD_DIR");
+    folder("general.screenshotDir", "Screenshots folder", "ANARCHY_SCREENSHOT_DIR");
+    folder("general.screenrecordDir", "Screen recordings folder", "ANARCHY_SCREENRECORD_DIR");
 
-    // ---- Omarchy's default mise tools -----------------------------------------------
-    // A user opts out by having mise skip Omarchy's tools file, which
-    // omarchy-mise-default-tools lists in ~/.config/mise/miserc.toml. Nothing
+    // ---- Anarchy's default mise tools -----------------------------------------------
+    // A user opts out by having mise skip Anarchy's tools file, which
+    // anarchy-mise-default-tools lists in ~/.config/mise/miserc.toml. Nothing
     // to show without that file.
     {
         Setting s;
         s.id = "software.miseDefaultTools";
         s.pane = "software";
         s.type = "bool";
-        s.label = "Omarchy's default mise tools";
+        s.label = "Anarchy's default mise tools";
         s.read = [this] {
-            QString tools = qEnvironmentVariable("OMARCHY_MISE_CONFIG_PATH");
-            if (tools.isEmpty()) tools = "/etc/mise/conf.d/omarchy-tools.toml";
+            QString tools = qEnvironmentVariable("ANARCHY_MISE_CONFIG_PATH");
+            if (tools.isEmpty()) tools = "/etc/mise/conf.d/anarchy-tools.toml";
             if (!QFileInfo::exists(tools) || Store::miseTools(fileText(tools)).isEmpty()) return QVariant();
             const QStringList lines = fileText(m_paths.config + "/mise/miserc.toml").split('\n');
             const bool optedOut = std::any_of(lines.begin(), lines.end(), [&](const QString &l) {
@@ -356,7 +356,7 @@ void Store::buildOmarchy() {
             return QVariant(!optedOut);
         };
         s.write = [this](const QVariant &v) {
-            return runOk("omarchy-mise-default-tools", {v.toBool() ? "enable" : "disable"}, 60000);
+            return runOk("anarchy-mise-default-tools", {v.toBool() ? "enable" : "disable"}, 60000);
         };
         add(s);
     }
@@ -371,7 +371,7 @@ QString Store::setSessionVariable(const QString &name, const QString &value) {
     if (!value.isEmpty() && (!value.startsWith('/') || value.contains('"') || value.contains('\\')
                              || value.contains('$') || value.contains('`') || value.contains('\n')))
         return tr("Choose a folder");
-    const QString path = m_paths.config + "/uwsm/env.d/60-omasettings";
+    const QString path = m_paths.config + "/uwsm/env.d/60-den";
     QStringList lines;
     for (const QString &l : fileText(path).split('\n', Qt::SkipEmptyParts))
         if (!l.startsWith('#') && !l.startsWith("export " + name + "=") && !l.startsWith(name + "="))
@@ -393,12 +393,12 @@ static bool validHookFile(const QString &name) {
     return valid.match(name).hasMatch() && !name.contains("..");
 }
 
-QVariant Store::listOmarchy(const QString &name) {
+QVariant Store::listAnarchy(const QString &name) {
     if (name == "hooks") {
         QVariantList out;
         for (const QString &type : hookTypes) {
             QVariantList items;
-            const QDir dir(m_paths.config + "/omarchy/hooks/" + type + ".d");
+            const QDir dir(m_paths.config + "/anarchy/hooks/" + type + ".d");
             for (const QFileInfo &f : dir.entryInfoList(QDir::Files, QDir::Name)) {
                 const bool sample = f.fileName().endsWith(".sample");
                 items << QVariantMap{{"name", f.fileName()}, {"sample", sample},
@@ -446,12 +446,12 @@ QVariant Store::listOmarchy(const QString &name) {
     }
     if (name == "weather") {
         const QJsonObject o = QJsonDocument::fromJson(
-            fileText(m_paths.state + "/omarchy/settings/weather.json").toUtf8()).object();
+            fileText(m_paths.state + "/anarchy/settings/weather.json").toUtf8()).object();
         return QVariantMap{{"name", o.value("name").toString()}, {"set", !o.isEmpty()}};
     }
     if (name == "iconSets") {
         QVariantList out;
-        const QString current = output("omarchy-icons-current", {});
+        const QString current = output("anarchy-icons-current", {});
         const QString cache = qEnvironmentVariableIsEmpty("XDG_CACHE_HOME")
             ? m_paths.home + "/.cache" : qEnvironmentVariable("XDG_CACHE_HOME");
         auto findPreview = [](const QString &dir) {
@@ -462,25 +462,25 @@ QVariant Store::listOmarchy(const QString &name) {
             }
             return QString();
         };
-        for (const QString &set : output("omarchy-icons-list", {}, 10000).split('\n', Qt::SkipEmptyParts)) {
+        for (const QString &set : output("anarchy-icons-list", {}, 10000).split('\n', Qt::SkipEmptyParts)) {
             const QString slug = set.toLower().replace(' ', '-');
-            QString preview = findPreview(m_paths.config + "/omarchy/icons/" + slug);
+            QString preview = findPreview(m_paths.config + "/anarchy/icons/" + slug);
             if (preview.isEmpty())
-                preview = findPreview(m_paths.omarchy + "/icons/" + slug);
+                preview = findPreview(m_paths.anarchy + "/icons/" + slug);
             if (preview.isEmpty()) {
-                const QString drawn = cache + "/omarchy/icons-selector/drawn/" + slug + ".png";
+                const QString drawn = cache + "/anarchy/icons-selector/drawn/" + slug + ".png";
                 if (QFileInfo::exists(drawn))
                     preview = QUrl::fromLocalFile(drawn).toString();
             }
             const bool isOriginal = slug == "original";
             out << QVariantMap{{"name", set}, {"slug", slug}, {"preview", preview}, {"current", set == current},
-                               {"custom", !isOriginal && QFileInfo(m_paths.config + "/omarchy/icons/" + slug).isDir()},
-                               {"stock", isOriginal || QFileInfo(m_paths.omarchy + "/icons/" + slug).isDir()}};
+                               {"custom", !isOriginal && QFileInfo(m_paths.config + "/anarchy/icons/" + slug).isDir()},
+                               {"stock", isOriginal || QFileInfo(m_paths.anarchy + "/icons/" + slug).isDir()}};
         }
         return out;
     }
     if (name == "editors") {
-        // Which editors Omarchy themes are installed, so their switches show.
+        // Which editors Anarchy themes are installed, so their switches show.
         QVariantMap out;
         for (const QString &bin : {QStringLiteral("code"), QStringLiteral("cursor"), QStringLiteral("codium"),
                                    QStringLiteral("herdr")})
@@ -492,7 +492,7 @@ QVariant Store::listOmarchy(const QString &name) {
 
 // --- Actions --------------------------------------------------------------------------
 
-QString Store::actOmarchy(const QString &action, const QVariantList &args) {
+QString Store::actAnarchy(const QString &action, const QVariantList &args) {
     const QString a0 = args.value(0).toString();
     if (action == "bar.setOption") {
         // args: widget id, key, the value as JSON (null removes it), and
@@ -516,8 +516,8 @@ QString Store::actOmarchy(const QString &action, const QVariantList &args) {
             command << "--section" << section << "--index" << QString::number(qMax(0, args.value(4).toInt()));
         // The shell writes shell.json a moment later; wait for it, so the
         // page reads back the new value rather than snapping to the old.
-        const QDateTime before = QFileInfo(m_paths.config + "/omarchy/shell.json").lastModified();
-        const QString error = runOk("omarchy-bar", command, 15000);
+        const QDateTime before = QFileInfo(m_paths.config + "/anarchy/shell.json").lastModified();
+        const QString error = runOk("anarchy-bar", command, 15000);
         if (error.isEmpty())
             waitForShellWrite(before);
         return error;
@@ -526,16 +526,16 @@ QString Store::actOmarchy(const QString &action, const QVariantList &args) {
         // An empty place goes back to finding it from the network.
         const QString place = a0.trimmed();
         if (place.isEmpty())
-            return runOk("omarchy-weather-location", {"--clear"}, 10000);
+            return runOk("anarchy-weather-location", {"--clear"}, 10000);
         if (place.size() > 80 || place.startsWith('-') || place.contains('\n'))
             return tr("Type a city or a place");
-        return runOk("omarchy-weather-location", {"--set", place}, 10000);
+        return runOk("anarchy-weather-location", {"--set", place}, 10000);
     }
     if (action == "folder.choose") {
         // The setting whose folder to choose, then the picker.
         if (a0 != "general.screenshotDir" && a0 != "general.screenrecordDir")
             return tr("Unknown setting %1").arg(a0);
-        const ProcResult picked = run("omarchy-file-select", {"--title", tr("Choose a folder"), "--directory"}, 600000);
+        const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose a folder"), "--directory"}, 600000);
         if (!picked.ok() || picked.text().trimmed().isEmpty())
             return {};
         return write(a0, picked.text().trimmed().section('\n', 0, 0));
@@ -543,34 +543,34 @@ QString Store::actOmarchy(const QString &action, const QVariantList &args) {
     if (action == "icons.install") {
         static const QRegularExpression url(R"(^(https://[^\s'"]+|git@[A-Za-z0-9.-]+:[^\s'"]+)$)");
         if (!url.match(a0).hasMatch())
-            return tr("Enter a git URL, like https://github.com/someone/omarchy-icons");
-        return runOk("omarchy-icons-install", {a0}, 300000);
+            return tr("Enter a git URL, like https://github.com/someone/anarchy-icons");
+        return runOk("anarchy-icons-install", {a0}, 300000);
     }
     if (action == "icons.remove") {
         static const QRegularExpression slug("^[a-z0-9_][a-z0-9._+-]*$");
-        if (!slug.match(a0).hasMatch() || a0 == "original" || !QFileInfo(m_paths.config + "/omarchy/icons/" + a0).isDir())
+        if (!slug.match(a0).hasMatch() || a0 == "original" || !QFileInfo(m_paths.config + "/anarchy/icons/" + a0).isDir())
             return tr("Only icon sets you added can be removed");
-        return runOk("omarchy-icons-remove", {a0}, 30000);
+        return runOk("anarchy-icons-remove", {a0}, 30000);
     }
     if (action.startsWith("hook.")) {
         const QString type = a0, file = args.value(1).toString();
         if (!hookTypes.contains(type))
             return tr("Unknown hook %1").arg(type);
-        const QString dir = m_paths.config + "/omarchy/hooks/" + type + ".d";
+        const QString dir = m_paths.config + "/anarchy/hooks/" + type + ".d";
         if (action == "hook.add") {
-            const ProcResult picked = run("omarchy-file-select", {"--title", tr("Choose a script")}, 600000);
+            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose a script")}, 600000);
             if (!picked.ok() || picked.text().trimmed().isEmpty())
                 return {};
-            return runOk("omarchy-hook-install", {type, picked.text().trimmed().section('\n', 0, 0)}, 10000);
+            return runOk("anarchy-hook-install", {type, picked.text().trimmed().section('\n', 0, 0)}, 10000);
         }
         if (!validHookFile(file) || !QFileInfo(dir + "/" + file).isFile())
             return tr("Unknown hook %1").arg(file);
         const QString path = dir + "/" + file;
         if (action == "hook.edit")
-            return launch("omarchy-launch-editor", {path});
+            return launch("anarchy-launch-editor", {path});
         if (action == "hook.remove") {
             if (file.endsWith(".sample"))
-                return tr("Omarchy's examples stay; turn them off instead");
+                return tr("Anarchy's examples stay; turn them off instead");
             return QFile::remove(path) ? QString() : tr("Could not remove %1").arg(path);
         }
         if (action == "hook.use" || action == "hook.stopUsing") {

@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // Passwords, ways to unlock, remote login, administrator access, git
-// identity, and booting. Setup runs Omarchy's own commands in a terminal,
+// identity, and booting. Setup runs Anarchy's own commands in a terminal,
 // as its menu does, and the status of each is read back here.
 SettingsPage {
     id: page

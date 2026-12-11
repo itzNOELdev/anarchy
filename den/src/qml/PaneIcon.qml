@@ -1,11 +1,11 @@
 import QtQuick
 
-// A pane's glyph, drawn plain the way the Omarchy shell draws its icons.
+// A pane's glyph, drawn plain the way the Anarchy shell draws its icons.
 Text {
     property string glyph
     property color tint: ui.fg
     property int size: ui.icon
-    // Omarchy's menu draws some brand icons from its own "omarchy" font.
+    // Anarchy's menu draws some brand icons from its own "anarchy" font.
     property string family: ""
 
     text: glyph
