@@ -1,8 +1,11 @@
 cmake_minimum_required(VERSION 3.27)
 
+# The VERSION file names the upstream release Anarchy's copy is at.
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" COLLAR_VERSION LIMIT_COUNT 1)
+
 project(collar
   DESCRIPTION "Titlebars for Anarchy's floating workspace mode"
-  VERSION 0.1.0
+  VERSION ${COLLAR_VERSION}
   LANGUAGES CXX
 )
 

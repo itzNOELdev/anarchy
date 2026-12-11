@@ -1,10 +1,14 @@
 cmake_minimum_required(VERSION 3.24)
 project(snare LANGUAGES C CXX)
 
-# The release tag is the version: git describe in a checkout, or the directory
+# The VERSION file names the upstream release Anarchy's copy is at. Without it
+# the release tag is the version: git describe in a checkout, or the directory
 # name of a GitHub release tarball (snare-1.26.0). Pass -DSNARE_VERSION to
 # override it.
 set(SNARE_VERSION "" CACHE STRING "Version to report; derived from the release tag when empty")
+if(NOT SNARE_VERSION AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+  file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" SNARE_VERSION LIMIT_COUNT 1)
+endif()
 if(NOT SNARE_VERSION AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
   find_package(Git QUIET)
   if(GIT_FOUND)
