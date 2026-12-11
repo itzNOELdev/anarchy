@@ -11,7 +11,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Editor (GUI and `$EDITOR`) | Plain | `anarchy default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
 | Dictation | Superwhisper | `anarchy default dictation <superwhisper\|voxtype\|hex>` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
-| Files | Folio | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Folio |
+| Files | Stash | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Stash |
 | Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |
 | PDF | Papers | `xdg-mime default <app>.desktop application/pdf` |
 | Markdown | Omawrite | `xdg-mime default <app>.desktop text/markdown` |

@@ -6,9 +6,9 @@ These are the graphical apps that come with Anarchy, for the things you'd rather
 
 ### Files
 
-Files (Folio) is the graphical file manager. `Super + Shift + F` opens it, and `Super + Shift + Alt + F` opens it in the directory your terminal is sitting in, which saves a lot of clicking. `Ctrl + L` lets you type a path, and hitting `Space` on any file previews it at full size without opening it.
+Files (Stash) is the graphical file manager. `Super + Shift + F` opens it, and `Super + Shift + Alt + F` opens it in the directory your terminal is sitting in, which saves a lot of clicking. `Ctrl + L` lets you type a path, and hitting `Space` on any file previews it at full size without opening it.
 
-![Files showing the Pictures folder in columns with a preview and details of the selected image](images/guis-folio.webp)
+![Files showing the Pictures folder in columns with a preview and details of the selected image](images/guis-stash.webp)
 
 Plug in a USB stick or an SD card and it's mounted automatically, so it just shows up in the sidebar. For anything more involved — formatting a drive, checking SMART health, creating partitions — launch _Disks_ from the Anarchy menu (`Super + Space`). SMART is the drive's own health report.
 

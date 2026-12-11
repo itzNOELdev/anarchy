@@ -25,12 +25,12 @@ browser_pid=$!
 (cd "$test_tmp" && DIR="$downloads_dir" SHELL=/bin/bash exec script -qec '(cd "$DIR" && bash -c "sleep 30; :") & wait' /dev/null) </dev/null >/dev/null 2>&1 &
 pty_script_pid=$!
 
-# A stand-in Files: a process whose executable is called folio, sitting in
+# A stand-in Files: a process whose executable is called stash, sitting in
 # the folder it shows.
 files_dir="$test_tmp/Pictures"
 mkdir -p "$files_dir"
-cp "$(command -v sleep)" "$stub_bin/folio"
-(cd "$files_dir" && exec "$stub_bin/folio" 30) &
+cp "$(command -v sleep)" "$stub_bin/stash"
+(cd "$files_dir" && exec "$stub_bin/stash" 30) &
 files_pid=$!
 
 # Children first: killing a parent reparents its children out of reach.

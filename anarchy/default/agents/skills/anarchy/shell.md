@@ -51,8 +51,8 @@ The dock shows on every workspace. As it comes (`first-app`), it is out while th
 ```bash
 anarchy dock position [top|bottom|left|right]
 anarchy dock visibility [always|first-app|hidden|off]
-anarchy dock pin folio
-anarchy dock unpin folio
+anarchy dock pin stash
+anarchy dock unpin stash
 anarchy refresh dock                 # back to the default settings and pinned apps
 ```
 

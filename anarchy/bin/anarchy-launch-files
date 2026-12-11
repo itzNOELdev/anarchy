@@ -2,4 +2,4 @@
 
 # anarchy:summary=Launch Files
 
-exec setsid uwsm-app -- folio
+exec setsid uwsm-app -- stash

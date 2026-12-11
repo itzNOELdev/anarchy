@@ -9,7 +9,7 @@
 # anarchy:subcommand=pin <desktop-id> — Keep an app in the dock
 # anarchy:subcommand=unpin <desktop-id> — Remove an app from the dock
 # anarchy:subcommand=defaults — Restore the default dock settings and pinned apps
-# anarchy:examples=anarchy dock position left | anarchy dock visibility always | anarchy dock pin folio
+# anarchy:examples=anarchy dock position left | anarchy dock visibility always | anarchy dock pin stash
 
 set -euo pipefail
 
