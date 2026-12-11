@@ -13,8 +13,6 @@ The preview fades after 7 seconds of idle time. Hovering and unfinished actions
 pause its countdown. The pin button, `Ctrl+P`, `T` while hovered, or dragging the
 preview keeps it on screen.
 
-[![Looping Snare demonstration](assets/snare.gif)](assets/snare.mp4)
-
 ## Features
 
 - Smart selection by default: drag a freeform region, click a window to crop

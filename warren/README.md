@@ -1,6 +1,5 @@
 # warren
 
-
 warren is a remote desktop for Hyprland. It shows the Hyprland session of
 another machine in a window on yours, and all it needs between the two is
 ssh: no open ports, no accounts, no relay.
@@ -9,8 +8,6 @@ Text stays sharp. Most remote desktops send video with halved colour
 resolution, which blurs coloured text; warren sends full-resolution colour
 (4:4:4) through the H.264 hardware every GPU has. Video runs on the GPU at
 both ends, and falls back to the CPU on machines where it cannot.
-
-![A warren window showing a terminal on a remote machine](.github/assets/screenshot.png)
 
 ## What you get
 
