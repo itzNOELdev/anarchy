@@ -36,7 +36,7 @@ PanelWindow {
   // at the same path in the real root for the login screen.
   FontLoader {
     id: mono
-    source: "file:///usr/share/fonts/noto/NotoSansMono-Regular.ttf"
+    source: "file:///usr/share/fonts/google-noto/NotoSansMono-Regular.ttf"
   }
 
   // No cursor over the splash, as over Plymouth's, until the pointer moves
