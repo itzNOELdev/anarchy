@@ -25,8 +25,6 @@
   "agents.instructionsBackedUp": "Arahan ejen lama anda disimpan sebagai sandaran",
   "agents.keyRefused": "%1 tidak menerima kunci itu.",
   "agents.keyUnchecked": "Tidak dapat menghubungi %1 untuk menyemak kunci itu. Cuba lagi sebentar lagi.",
-  "agents.localMissing": "Tiada model tempatan untuk dibuka",
-  "agents.localMissingBody": "Sediakannya dengan: anarchy models use best text",
   "agents.loginUnfinished": "Log masuk tidak selesai, jadi tiada akaun ditambah.",
   "agents.newSessionsUse": "Sesi %1 baharu kini menggunakan %2",
   "agents.noAccountNamed": "Tiada akaun %1 bernama %2.",

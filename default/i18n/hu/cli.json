@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Régi ügynökutasításaid biztonsági mentésként megőrizve",
   "agents.keyRefused": "%1 nem fogadta el azt a kulcsot.",
   "agents.keyUnchecked": "Nem sikerült elérni a(z) %1-t a kulcs ellenőrzéséhez. Próbáld újra egy pillanat múlva.",
-  "agents.localMissing": "Nincs megnyitható helyi modell",
-  "agents.localMissingBody": "Állíts be egyet ezzel: anarchy models use best text",
   "agents.loginUnfinished": "A bejelentkezés nem fejeződött be, így nem lett fiók hozzáadva.",
   "agents.newSessionsUse": "Az új %1 munkamenetek mostantól ezt használják: %2",
   "agents.noAccountNamed": "Nincs %2 nevű %1-fiók.",

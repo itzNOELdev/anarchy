@@ -21,7 +21,7 @@ Update the laptop's firmware first: on pre-release firmware the NVIDIA GPU can't
 
 ### NVIDIA DGX Spark
 
-The DGX Spark runs the full Anarchy desktop, so it can be your everyday computer as well as a box for [local models](32-ai.md#local-models). Install with the ARM ISO. Suspend and hibernation are turned off on this machine, see [power, sleep and hibernation](37-system-sleep.md#nvidia-dgx-spark-and-other-gb10-machines).
+The DGX Spark runs the full Anarchy desktop, so it can be your everyday computer. Install with the ARM ISO. Suspend and hibernation are turned off on this machine, see [power, sleep and hibernation](37-system-sleep.md#nvidia-dgx-spark-and-other-gb10-machines).
 
 ### Snapdragon laptops
 

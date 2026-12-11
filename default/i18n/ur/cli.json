@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "آپ کی پرانی ایجنٹ ہدایات بیک اپ کے طور پر محفوظ کر لیں",
   "agents.keyRefused": "%1 نے وہ کی قبول نہیں کی۔",
   "agents.keyUnchecked": "%1 تک رسائی نہیں ہو سکی تاکہ کی جانچی جا سکے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
-  "agents.localMissing": "کھولنے کے لیے کوئی مقامی ماڈل نہیں ہے",
-  "agents.localMissingBody": "اس کمانڈ سے ترتیب دیں: anarchy models use best text",
   "agents.loginUnfinished": "سائن ان مکمل نہیں ہوا، اس لیے کوئی اکاؤنٹ شامل نہیں ہوا۔",
   "agents.newSessionsUse": "نئے %1 سیشنز اب %2 استعمال کرتے ہیں",
   "agents.noAccountNamed": "%2 نام کا کوئی %1 اکاؤنٹ نہیں ہے۔",

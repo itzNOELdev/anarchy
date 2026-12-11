@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "Vaše staré pokyny pre agenta zostali zachované ako zálohy",
   "agents.keyRefused": "%1 tento kľúč neprijal.",
   "agents.keyUnchecked": "Nepodarilo sa spojiť s %1 a overiť kľúč. Skúste to o chvíľu znova.",
-  "agents.localMissing": "Žiadny lokálny model na otvorenie",
-  "agents.localMissingBody": "Nastavte ho príkazom: anarchy models use best text",
   "agents.loginUnfinished": "Prihlásenie sa nedokončilo, takže nebol pridaný žiadny účet.",
   "agents.newSessionsUse": "Nové relácie %1 teraz používajú %2",
   "agents.noAccountNamed": "Účet %1 s názvom %2 neexistuje.",

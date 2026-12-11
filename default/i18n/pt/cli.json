@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "As suas instruções antigas do agente foram guardadas como cópias de segurança",
   "agents.keyRefused": "%1 não aceitou essa chave.",
   "agents.keyUnchecked": "Não foi possível contactar %1 para verificar essa chave. Tente novamente daqui a pouco.",
-  "agents.localMissing": "Nenhum modelo local para abrir",
-  "agents.localMissingBody": "Configure um com: anarchy models use best text",
   "agents.loginUnfinished": "O início de sessão não terminou, por isso nenhuma conta foi adicionada.",
   "agents.newSessionsUse": "As novas sessões %1 usam agora %2",
   "agents.noAccountNamed": "Nenhuma conta %1 com o nome %2.",

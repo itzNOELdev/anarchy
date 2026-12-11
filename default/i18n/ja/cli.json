@@ -25,8 +25,6 @@
   "agents.instructionsBackedUp": "古いエージェントの指示をバックアップとして残しました",
   "agents.keyRefused": "%1 がそのキーを受け付けませんでした。",
   "agents.keyUnchecked": "%1 に接続してそのキーを確認できませんでした。しばらくしてからもう一度お試しください。",
-  "agents.localMissing": "開けるローカルモデルがありません",
-  "agents.localMissingBody": "次のコマンドで設定: anarchy models use best text",
   "agents.loginUnfinished": "ログインが完了しなかったため、アカウントは追加されませんでした。",
   "agents.newSessionsUse": "新しい %1 セッションでは %2 が使用されます",
   "agents.noAccountNamed": "%2 という名前の %1 アカウントはありません。",

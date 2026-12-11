@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Οι παλιές οδηγίες agent κρατήθηκαν ως αντίγραφα ασφαλείας",
   "agents.keyRefused": "Το %1 δεν δέχτηκε αυτό το κλειδί.",
   "agents.keyUnchecked": "Δεν ήταν δυνατή η επικοινωνία με το %1 για έλεγχο του κλειδιού. Δοκιμάστε ξανά σε λίγο.",
-  "agents.localMissing": "Δεν υπάρχει τοπικό μοντέλο για άνοιγμα",
-  "agents.localMissingBody": "Ρύθμισέ το με: anarchy models use best text",
   "agents.loginUnfinished": "Η σύνδεση δεν ολοκληρώθηκε, οπότε δεν προστέθηκε λογαριασμός.",
   "agents.newSessionsUse": "Οι νέες συνεδρίες %1 χρησιμοποιούν πλέον %2",
   "agents.noAccountNamed": "Δεν υπάρχει λογαριασμός %1 με όνομα %2.",

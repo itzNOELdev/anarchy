@@ -25,8 +25,6 @@
   "agents.instructionsBackedUp": "已将旧智能体指令保存为备份",
   "agents.keyRefused": "%1 未接受该密钥。",
   "agents.keyUnchecked": "无法连接 %1 以验证该密钥。请稍后重试。",
-  "agents.localMissing": "没有可打开的本地模型",
-  "agents.localMissingBody": "使用以下命令设置：anarchy models use best text",
   "agents.loginUnfinished": "登录未完成，因此未添加账户。",
   "agents.newSessionsUse": "新的 %1 会话现在使用 %2",
   "agents.noAccountNamed": "没有名为 %2 的 %1 账户。",

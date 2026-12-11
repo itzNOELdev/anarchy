@@ -65,7 +65,7 @@ Once you can log in, fix the saved copy before moving it back. `sh -n` catches s
 
 Tiny is Anarchy with everything but the window manager taken away. You get Hyprland with your hotkeys and real windows, a small status bar with the workspaces, clock, and battery, and a small launcher on `Super + Space` that opens apps and reboots or shuts down. The top bar, panels, notifications, and animations stay off.
 
-You'd want it in two cases: as a way back in when the full desktop won't come up, or to run a machine with very little memory (a 2 GB laptop, a Raspberry Pi) or one that should give all its memory to one job, like a local model.
+You'd want it in two cases: as a way back in when the full desktop won't come up, or to run a machine with very little memory (a 2 GB laptop, a Raspberry Pi) or one that should give all its memory to one job.
 
 To get in for one boot, when the desktop is broken:
 

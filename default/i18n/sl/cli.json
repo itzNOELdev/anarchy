@@ -28,8 +28,6 @@
   "agents.instructionsBackedUp": "Stara navodila agenta so ohranjena kot varnostne kopije",
   "agents.keyRefused": "%1 ni sprejel tega ključa.",
   "agents.keyUnchecked": "%1 ni bilo mogoče doseči za preverbo tega ključa. Poskusite znova čez trenutek.",
-  "agents.localMissing": "Ni lokalnega modela za odprtje",
-  "agents.localMissingBody": "Nastavite ga z: anarchy models use best text",
   "agents.loginUnfinished": "Prijava se ni končala, zato račun ni bil dodan.",
   "agents.newSessionsUse": "Nove seje %1 zdaj uporabljajo %2",
   "agents.noAccountNamed": "Ni računa %1 z imenom %2.",

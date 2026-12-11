@@ -28,8 +28,6 @@
   "agents.instructionsBackedUp": "Zachowano stare instrukcje agenta jako kopie zapasowe",
   "agents.keyRefused": "%1 nie zaakceptował tego klucza.",
   "agents.keyUnchecked": "Nie udało się połączyć z %1, aby sprawdzić ten klucz. Spróbuj ponownie za chwilę.",
-  "agents.localMissing": "Brak lokalnego modelu do otwarcia",
-  "agents.localMissingBody": "Skonfiguruj poleceniem: anarchy models use best text",
   "agents.loginUnfinished": "Logowanie nie zakończyło się, więc nie dodano konta.",
   "agents.newSessionsUse": "Nowe sesje %1 używają teraz %2",
   "agents.noAccountNamed": "Brak konta %1 o nazwie %2.",

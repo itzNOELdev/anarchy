@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Beholdt dine gamle agentinstruktioner som sikkerhedskopier",
   "agents.keyRefused": "%1 accepterede ikke den nøgle.",
   "agents.keyUnchecked": "Kunne ikke nå %1 for at tjekke den nøgle. Prøv igen om lidt.",
-  "agents.localMissing": "Ingen lokal model at åbne",
-  "agents.localMissingBody": "Opsæt en med: anarchy models use best text",
   "agents.loginUnfinished": "Loginnet blev ikke fuldført, så ingen konto blev tilføjet.",
   "agents.newSessionsUse": "Nye %1-sessioner bruger nu %2",
   "agents.noAccountNamed": "Ingen %1-konto med navnet %2.",

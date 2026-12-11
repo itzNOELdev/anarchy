@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "Stare upute za agenta spremljene su kao sigurnosne kopije",
   "agents.keyRefused": "%1 nije prihvatio taj ključ.",
   "agents.keyUnchecked": "Nije moguće doseći %1 za provjeru tog ključa. Pokušaj ponovno za koji trenutak.",
-  "agents.localMissing": "Nema lokalnog modela za otvaranje",
-  "agents.localMissingBody": "Postavi ga s: anarchy models use best text",
   "agents.loginUnfinished": "Prijava nije završila, pa račun nije dodan.",
   "agents.newSessionsUse": "Nove %1 sesije sada koriste %2",
   "agents.noAccountNamed": "Nema %1 računa pod nazivom %2.",

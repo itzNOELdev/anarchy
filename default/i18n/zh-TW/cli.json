@@ -25,8 +25,6 @@
   "agents.instructionsBackedUp": "已將舊的代理程式指令保留為備份",
   "agents.keyRefused": "%1 未接受該金鑰。",
   "agents.keyUnchecked": "無法連線至 %1 驗證該金鑰。請稍後再試。",
-  "agents.localMissing": "無本機模型可開啟",
-  "agents.localMissingBody": "使用此指令設定：anarchy models use best text",
   "agents.loginUnfinished": "登入未完成，因此未新增帳號。",
   "agents.newSessionsUse": "新的 %1 工作階段現改用 %2",
   "agents.noAccountNamed": "沒有名為 %2 的 %1 帳號。",

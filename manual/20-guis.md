@@ -134,22 +134,6 @@ You start Monologue via the Anarchy menu (`Super + Space`).
 
 You start Pinta via the Anarchy menu (`Super + Space`).
 
-### Fantasi
-
-[Fantasi](https://github.com/omacom/fantasi) makes pictures, video clips, and songs on your own machine with Anarchy's [local models](32-ai.md#local-models). Describe a picture and watch it appear, then change it by saying what should change.
-
-![Fantasi showing a generated image with earlier results down the side](images/guis-fantasi.webp)
-
-You start Fantasi via the Anarchy menu (`Super + Space`).
-
-### Flowtunes
-
-[Flowtunes](https://github.com/omacom/flowtunes) plays endless music in the genre you pick, made on your own machine by the local music model.
-
-![Flowtunes playing a lo-fi tune with a waveform and playback controls](images/guis-flowtunes.webp)
-
-You start Flowtunes via the Anarchy menu (`Super + Space`).
-
 ## Sharing and messaging
 
 ### LocalSend

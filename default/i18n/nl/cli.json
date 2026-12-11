@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Je oude agentinstructies bewaard als back-ups",
   "agents.keyRefused": "%1 accepteerde die sleutel niet.",
   "agents.keyUnchecked": "Kon %1 niet bereiken om die sleutel te controleren. Probeer het zo opnieuw.",
-  "agents.localMissing": "Geen lokaal model om te openen",
-  "agents.localMissingBody": "Stel er een in met: anarchy models use best text",
   "agents.loginUnfinished": "Het inloggen is niet voltooid, dus er is geen account toegevoegd.",
   "agents.newSessionsUse": "Nieuwe %1-sessies gebruiken nu %2",
   "agents.noAccountNamed": "Geen %1-account met naam %2.",

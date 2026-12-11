@@ -28,8 +28,6 @@
   "agents.instructionsBackedUp": "Ваши старые инструкции агента сохранены как резервные копии",
   "agents.keyRefused": "%1 не принял этот ключ.",
   "agents.keyUnchecked": "Не удалось связаться с %1 для проверки ключа. Попробуйте снова через мгновение.",
-  "agents.localMissing": "Нет локальной модели для открытия",
-  "agents.localMissingBody": "Настройте командой: anarchy models use best text",
   "agents.loginUnfinished": "Вход не завершён, аккаунт не добавлен.",
   "agents.newSessionsUse": "Новые сессии %1 теперь используют %2",
   "agents.noAccountNamed": "Нет аккаунта %1 с именем %2.",

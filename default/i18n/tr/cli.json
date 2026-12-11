@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Eski agent talimatlarınız yedek olarak saklandı",
   "agents.keyRefused": "%1 bu anahtarı kabul etmedi.",
   "agents.keyUnchecked": "Anahtarı kontrol etmek için %1'a ulaşılamadı. Birazdan tekrar deneyin.",
-  "agents.localMissing": "Açılacak yerel model yok",
-  "agents.localMissingBody": "Şu komutla bir tane kurun: anarchy models use best text",
   "agents.loginUnfinished": "Oturum açma tamamlanmadı, bu nedenle hesap eklenmedi.",
   "agents.newSessionsUse": "Yeni %1 oturumları artık %2 kullanıyor",
   "agents.noAccountNamed": "%2 adlı bir %1 hesabı yok.",

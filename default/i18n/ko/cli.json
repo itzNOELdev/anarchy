@@ -25,8 +25,6 @@
   "agents.instructionsBackedUp": "기존 에이전트 지침을 백업으로 보관했습니다",
   "agents.keyRefused": "%1이(가) 해당 키를 거부했습니다.",
   "agents.keyUnchecked": "%1에 연결하여 키를 확인할 수 없습니다. 잠시 후 다시 시도하세요.",
-  "agents.localMissing": "열 수 있는 로컬 모델이 없습니다",
-  "agents.localMissingBody": "다음 명령으로 설정하세요: anarchy models use best text",
   "agents.loginUnfinished": "로그인이 완료되지 않아 계정이 추가되지 않았습니다.",
   "agents.newSessionsUse": "새 %1 세션은 이제 %2을(를) 사용합니다",
   "agents.noAccountNamed": "%2 이름의 %1 계정이 없습니다.",

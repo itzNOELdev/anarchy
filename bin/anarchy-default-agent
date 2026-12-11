@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # anarchy:summary=Set and launch the default coding agent
-# anarchy:args=[local|pi|omp|opencode|ori|claude|codex|grok|openclaw|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|freebuff|kilo|devin|amp]
-# anarchy:examples=anarchy default agent | anarchy default agent codex | anarchy default agent local | anarchy default agent local qwen4-35b-a3b-gufo
+# anarchy:args=[pi|omp|opencode|ori|claude|codex|grok|openclaw|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|freebuff|kilo|devin|amp]
+# anarchy:examples=anarchy default agent | anarchy default agent codex
 
 installing=false
 checking=false
@@ -21,14 +21,10 @@ elif [[ ${1:-} == "--select" ]]; then
   # for the agents panel's star.
   selecting=true
   shift
-  # A local model to pin may follow "local".
-  (($# == 1)) || { [[ $1 == "local" ]] && (($# == 2)); } || exit 1
+  (($# == 1)) || exit 1
 fi
 
 agent_file="$HOME/.config/anarchy/defaults/agent"
-# The local model a default of "local" opens: a recipe, or host/recipe for one
-# a paired machine shares. Without one it opens the model started last.
-local_model_file="$HOME/.config/anarchy/defaults/local-model"
 
 if (($# == 0)); then
   if [[ -f $agent_file ]]; then
@@ -42,7 +38,6 @@ if (($# == 0)); then
 fi
 
 case "$1" in
-local) agent="local"; name="Local model" ;;
 pi) agent="pi"; name="Pi" ;;
 omp | oh-my-pi) agent="omp"; name="Oh My Pi" ;;
 opencode | open-code) agent="opencode"; name="OpenCode" ;;
@@ -66,7 +61,7 @@ kilo | kilocode | kilo-code) agent="kilo"; name="Kilo" ;;
 devin | devin-cli) agent="devin"; name="Devin CLI" ;;
 amp | ampcode) agent="amp"; name="Amp" ;;
 *)
-  echo "Usage: anarchy-default-agent <local|pi|omp|opencode|ori|claude|codex|grok|openclaw|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|freebuff|kilo|devin|amp>"
+  echo "Usage: anarchy-default-agent <pi|omp|opencode|ori|claude|codex|grok|openclaw|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|freebuff|kilo|devin|amp>"
   exit 1
   ;;
 esac
@@ -82,9 +77,8 @@ if [[ -n ${agent_installer:-} ]]; then
   # minutes-long install inside the menu action instead.
   agent_present() { "$agent_installer" --check; }
   agent_install() { "$agent_installer" --now; }
-elif [[ $agent == "pi" || $agent == "local" ]]; then
-  # Pi is one of Anarchy's base packages, and the local model opens in it, so
-  # there is nothing to install. Reject the packaged binary on CPUs without
+elif [[ $agent == "pi" ]]; then
+  # Pi is one of Anarchy's base packages, so there is nothing to install. Reject the packaged binary on CPUs without
   # SSE4.2/POPCNT while allowing a user-installed pi on PATH.
   agent_present() {
     local location
@@ -107,7 +101,7 @@ agent_present && agent_is_present=true
 
 if [[ $agent_is_present == "false" ]]; then
   anarchy-agent-cpu-supported "$agent" || exit 1
-  if [[ $agent == "pi" || $agent == "local" ]]; then
+  if [[ $agent == "pi" ]]; then
     echo "$name is not installed" >&2
     exit 1
   fi
@@ -132,11 +126,6 @@ fi
 
 mkdir -p "$(dirname "$agent_file")"
 printf '%s\n' "$agent" >"$agent_file"
-if [[ $agent == "local" && -n ${2:-} ]]; then
-  printf '%s\n' "$2" >"$local_model_file"
-elif [[ $agent == "local" ]]; then
-  rm -f "$local_model_file"
-fi
 
 # An installed harness gets a launcher of its own beside Agent, as signing in
 # to a subscription adds one, and claude, codex or grok its account dispatcher.

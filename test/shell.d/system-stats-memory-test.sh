@@ -52,54 +52,32 @@ Node 0, zone   Normal
   start_pfn:           1048576
 EOF
 
-mock_bin=$test_tmp/bin
-mkdir -p "$mock_bin"
-cat >"$mock_bin/anarchy-models" <<'EOF'
-#!/bin/bash
-if [[ $1 == "profile" ]]; then
-  printf '%s\n' "${MOCK_PROFILE:-"{}"}"
-elif [[ $1 == "memory" ]]; then
-  printf '%s\n' "${MOCK_MODELS:-"{}"}"
-fi
-EOF
-cat >"$mock_bin/nvidia-smi" <<'EOF'
-#!/bin/bash
-echo "2048, 22528"
-EOF
-chmod +x "$mock_bin"/*
-
 run_mem() {
   ANARCHY_MEMINFO=${MEMINFO:-$meminfo} \
   ANARCHY_ZONEINFO=${ZONEINFO:-$zoneinfo} \
   ANARCHY_PROC_ROOT=$proc_dir \
-  MOCK_PROFILE=${MOCK_PROFILE:-} \
-  MOCK_MODELS=${MOCK_MODELS:-} \
-  PATH="$mock_bin:$ROOT/bin:/usr/bin:/bin" \
+  PATH="$ROOT/bin:/usr/bin:/bin" \
     "$ROOT/bin/anarchy-system-stats-memory" "$@"
 }
 
-# Unified Intel GPU: per-CPU pagesets count as Free & cache (not Kernel), Used sorts descending, GPU cap bounds headroom.
-out=$(MOCK_PROFILE='{"gpus":[{"vendor":"intel","unified":true,"memory_gib":22.0,"sysfs":""}]}' run_mem)
-[[ $out == *"Available for models   21.5 GiB   (GPU cap 22.0 GiB - 0.5 GiB active; 28.0 GiB RAM available)"* ]] || fail "headline: $out"
+# Per-CPU pagesets count as Free & cache (not Kernel), and Used sorts descending.
+out=$(run_mem)
+[[ $out == *"Available              28.0 GiB   (27.5 GiB free & cache + 0.5 GiB GPU reclaimable)"* ]] || fail "headline: $out"
 [[ $out == *"Used                    2.5 GiB   / 32.0 GiB"* ]] || fail "used: $out"
 [[ $out == *"  Apps                  1.0 GiB   (claude 1000 MiB)"$'\n'"  Kernel                0.7 GiB   (other 298 MiB, slab 200 MiB, shmem 100 MiB)"$'\n'"  GPU active            0.5 GiB"$'\n'"  Shell                 0.3 GiB   (Hyprland 200 MiB, xdg-desktop-por 100 MiB)"$'\n'"  System                0.0 GiB   (tailscaled 50 MiB)"* ]] || fail "used order: $out"
 [[ $out == *"  Free & cache         27.5 GiB"* ]] || fail "free & cache: $out"
 [[ $out == *"  Kernel reserve        1.5 GiB"* ]] || fail "reserve: $out"
-pass "unified GPU counts per-CPU pagesets as free, sorts Used descending, and caps model headroom"
+pass "per-CPU pagesets count as free and Used sorts descending"
 
-# Discrete NVIDIA GPU outranks integrated GPU; running models and active swap render.
+# Active swap renders.
 meminfo_swap=$test_tmp/meminfo-swap
 sed 's/SwapFree:.*/SwapFree:        6291456 kB/' "$meminfo" >"$meminfo_swap"
-out=$(MEMINFO=$meminfo_swap \
-  MOCK_PROFILE='{"gpus":[{"vendor":"intel","unified":true,"memory_gib":22.0,"sysfs":""},{"vendor":"nvidia","unified":false,"memory_gib":24.0,"nvidia_index":"0","sysfs":""}]}' \
-  MOCK_MODELS='{"qwen3-32b":18.5}' run_mem)
-[[ $out == *"Available for models   22.0 GiB   VRAM (24.0 GiB - 2.0 GiB used; 28.0 GiB RAM available)"* ]] || fail "vram: $out"
-[[ $out == *"Running models       18.5 GiB   (qwen3-32b 18.5 GiB)"* ]] || fail "models: $out"
+out=$(MEMINFO=$meminfo_swap run_mem)
 [[ $out == *"Swap used               2.0 GiB   / 8.0 GiB"* ]] || fail "swap: $out"
-pass "discrete GPU, running models, and swap render accurately"
+pass "swap renders accurately"
 
-# CPU-only fallback and CLI routing.
-out=$(ANARCHY_MEMINFO=$meminfo ANARCHY_ZONEINFO=$zoneinfo ANARCHY_PROC_ROOT=$proc_dir MOCK_PROFILE='{"gpus":[]}' \
-  PATH="$mock_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/bin/anarchy" system stats memory)
-[[ $out == *"Available for models   28.0 GiB   (27.5 GiB free & cache + 0.5 GiB GPU reclaimable)"* ]] || fail "cpu: $out"
-pass "CPU-only fallback and anarchy system stats memory route work"
+# CLI routing.
+out=$(ANARCHY_MEMINFO=$meminfo ANARCHY_ZONEINFO=$zoneinfo ANARCHY_PROC_ROOT=$proc_dir \
+  PATH="$ROOT/bin:/usr/bin:/bin" "$ROOT/bin/anarchy" system stats memory)
+[[ $out == *"Available              28.0 GiB"* ]] || fail "route: $out"
+pass "anarchy system stats memory routes"

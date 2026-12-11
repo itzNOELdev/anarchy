@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "S'han desat les teves instruccions antigues de l'agent com a còpies de seguretat",
   "agents.keyRefused": "%1 no ha acceptat aquesta clau.",
   "agents.keyUnchecked": "No s'ha pogut contactar amb %1 per comprovar aquesta clau. Torna-ho a provar d'aquí a una estona.",
-  "agents.localMissing": "No hi ha cap model local per obrir",
-  "agents.localMissingBody": "Configura'n un amb: anarchy models use best text",
   "agents.loginUnfinished": "L'inici de sessió no ha acabat, de manera que no s'ha afegit cap compte.",
   "agents.newSessionsUse": "Les sessions noves de %1 ara fan servir %2",
   "agents.noAccountNamed": "No hi ha cap compte de %1 anomenat %2.",

@@ -189,18 +189,6 @@ icons icons-set Original
 [[ $(icons icons-current --id) == "original" ]] || fail "a refused icon set leaves the current one in use"
 pass "the Original icon set shows every app's own icon"
 
-# Local-model fallback links are replaced by a set that draws the vendor and
-# restored when switching to Original.
-mkdir -p "$home/.local/state/anarchy/agent-local/icons"
-printf '<svg>fallback-qwen</svg>\n' >"$home/.local/state/anarchy/agent-local/icons/anarchy-models-qwen.svg"
-ln -sfn "$home/.local/state/anarchy/agent-local/icons/anarchy-models-qwen.svg" "$apps/anarchy-models-qwen.svg"
-icons icons-set Papercraft
-[[ $(readlink "$apps/anarchy-models-qwen.svg") == "$state/icons/anarchy-models-qwen.svg" ]] || fail "the active icon set replaces a local-model fallback link"
-icons icons-set Original
-[[ $(readlink "$apps/anarchy-models-qwen.svg") == "$home/.local/state/anarchy/agent-local/icons/anarchy-models-qwen.svg" ]] || fail "switching to Original restores a local-model fallback link"
-rm -rf "$home/.local/state/anarchy/agent-local" "$apps/anarchy-models-qwen.svg"
-pass "icon switches swap local-model icons between the active set and fallback"
-
 # Every set Anarchy ships draws its own icons with all of their colors resolved.
 for set in "$ROOT"/icons/*/; do
   set=${set%/}

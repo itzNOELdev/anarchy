@@ -21,7 +21,7 @@ Each `anarchy default` command prints the current choice when run without an arg
 
 `xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Anarchy's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `anarchy-browser.desktop`, which opens them in whichever browser is the default.
 
-Anarchy also ships Omacalc, Omacut (video trimming), Hype (presentations), Monologue (webcam recording), Signed (PDF signing), Obsidian, LibreOffice, Pinta, LocalSend, Fantasi (image and media models), Flowtunes (endless music from the local music model), btop (Activity), and the HEY, ChatGPT and Grok web apps. `anarchy menu keybindings --print` shows which of them have hotkeys.
+Anarchy also ships Omacalc, Omacut (video trimming), Hype (presentations), Monologue (webcam recording), Signed (PDF signing), Obsidian, LibreOffice, Pinta, LocalSend, btop (Activity), and the HEY, ChatGPT and Grok web apps. `anarchy menu keybindings --print` shows which of them have hotkeys.
 
 ## Web Apps and TUIs
 

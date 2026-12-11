@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Vanad agendijuhised säilitati varukoopiatena",
   "agents.keyRefused": "%1 ei võtnud seda võtit vastu.",
   "agents.keyUnchecked": "%1-ga ei õnnestunud võtme kontrollimiseks ühendust luua. Proovi hetke pärast uuesti.",
-  "agents.localMissing": "Avamiseks kohalik mudel puudub",
-  "agents.localMissingBody": "Seadista see käsuga: anarchy models use best text",
   "agents.loginUnfinished": "Sisselogimine ei jõudnud lõpule, nii et kontot ei lisatud.",
   "agents.newSessionsUse": "Uued %1-seansid kasutavad nüüd %2",
   "agents.noAccountNamed": "%2 nimega %1-kontot ei ole.",

@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "Vos anciennes instructions d'agent ont été sauvegardées",
   "agents.keyRefused": "%1 n'a pas accepté cette clé.",
   "agents.keyUnchecked": "Impossible de joindre %1 pour vérifier cette clé. Réessayez dans un instant.",
-  "agents.localMissing": "Aucun modèle local à ouvrir",
-  "agents.localMissingBody": "Configurez-en un avec : anarchy models use best text",
   "agents.loginUnfinished": "La connexion ne s'est pas terminée, aucun compte n'a donc été ajouté.",
   "agents.newSessionsUse": "Les nouvelles sessions %1 utilisent désormais %2",
   "agents.noAccountNamed": "Aucun compte %1 nommé %2.",

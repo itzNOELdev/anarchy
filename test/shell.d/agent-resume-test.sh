@@ -188,44 +188,13 @@ run_resume off >/dev/null
 [[ ! -e $state_file && ! -e $unit_file ]] || fail "off removes state and unit"
 run_resume off >/dev/null
 
-# A thread on a local model comes back on that model
-cat >"$mock_bin/anarchy-models" <<'SH'
-#!/bin/bash
-case $1 in
-status) echo '{"last":"small","models":{"big":{"unit":"active","sub_state":"running"}}}' ;;
-overlay) printf '%s\n' /overlays/pi.config anarchy-local "${3:-last}" ;;
-esac
-SH
-chmod +x "$mock_bin/anarchy-models"
-rm -f "$tui_log"
-ANARCHY_TEST_DEFAULT_AGENT="" run_resume set --local-model big --continue --dir "$work_dir" >/dev/null ||
-  fail "a local model needs no default agent"
-[[ $(run_resume status) == *"agent:    pi"* ]] || fail "a local model resumes in pi"
-ANARCHY_TEST_DEFAULT_AGENT="local" run_resume set --continue --dir "$work_dir" >/dev/null ||
-  fail "default agent local resolves its model"
-[[ $(run_resume status) == *"agent:    pi"* && $(run_resume status) == *"model:    small (local)"* ]] ||
-  fail "default agent local records pi and the last local model" "$(run_resume status)"
-mkdir -p "$test_home/.config/anarchy/defaults"
-echo "big" >"$test_home/.config/anarchy/defaults/local-model"
-ANARCHY_TEST_DEFAULT_AGENT="local" run_resume set --continue --dir "$work_dir" >/dev/null
-[[ $(run_resume status) == *"model:    big (local)"* ]] ||
-  fail "default agent local prefers the pinned local model" "$(run_resume status)"
-rm -f "$test_home/.config/anarchy/defaults/local-model"
-run_resume set --agent local --provider fireworks --continue --dir "$work_dir" >/dev/null
+# A provider resumes in OpenCode, whatever --agent says
+run_resume set --agent claude --provider fireworks --continue --dir "$work_dir" >/dev/null
 status_out=$(run_resume status)
-[[ $status_out == *"agent:    opencode"* && $status_out == *"provider: fireworks"* && $status_out != *"(local)"* ]] ||
-  fail "a provider overrides --agent local to opencode" "$status_out"
-run_resume set --agent claude --local-model big --continue --dir "$work_dir" >/dev/null
-status_out=$(run_resume status)
-[[ $status_out == *"agent:    pi"* && $status_out == *"model:    big (local)"* ]] ||
-  fail "a local model overrides --agent claude to pi" "$status_out"
-run_resume set --agent pi --local-model big --continue --dir "$work_dir" >/dev/null
-[[ $(run_resume status) == *"model:    big (local)"* ]] || fail "status shows the local model"
-run_resume run
-tui_out=$(cat "$tui_log")
-[[ $tui_out == *"--provider anarchy-local --model big"* ]] ||
-  fail "a local-model thread resumes on its model" "$tui_out"
-pass "a thread on a local model resumes on that model"
+[[ $status_out == *"agent:    opencode"* && $status_out == *"provider: fireworks"* ]] ||
+  fail "a provider overrides --agent to opencode" "$status_out"
+run_resume off >/dev/null
+pass "a provider resumes in OpenCode"
 
 # --every-login stays armed and enabled after it runs, until off
 rm -f "$tui_log"

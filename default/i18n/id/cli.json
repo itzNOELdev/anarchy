@@ -25,8 +25,6 @@
   "agents.instructionsBackedUp": "Instruksi agen lama Anda disimpan sebagai cadangan",
   "agents.keyRefused": "%1 tidak menerima kunci itu.",
   "agents.keyUnchecked": "Tidak dapat menjangkau %1 untuk memeriksa kunci itu. Coba lagi sebentar lagi.",
-  "agents.localMissing": "Tidak ada model lokal untuk dibuka",
-  "agents.localMissingBody": "Siapkan dengan: anarchy models use best text",
   "agents.loginUnfinished": "Login tidak selesai, jadi tidak ada akun yang ditambahkan.",
   "agents.newSessionsUse": "Sesi %1 baru kini menggunakan %2",
   "agents.noAccountNamed": "Tidak ada akun %1 bernama %2.",

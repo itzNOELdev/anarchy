@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Maagizo yako ya zamani ya wakala yamehifadhiwa kama nakala rudufu",
   "agents.keyRefused": "%1 haikukubali ufunguo huo.",
   "agents.keyUnchecked": "Imeshindwa kufikia %1 kuangalia ufunguo huo. Jaribu tena baada ya muda mfupi.",
-  "agents.localMissing": "Hakuna modeli ya ndani ya kufungua",
-  "agents.localMissingBody": "Isanidi kwa: anarchy models use best text",
   "agents.loginUnfinished": "Kuingia hakukukamilika, kwa hiyo hakuna akaunti iliyoongezwa.",
   "agents.newSessionsUse": "Vipindi vipya vya %1 sasa vinatumia %2",
   "agents.noAccountNamed": "Hakuna akaunti ya %1 yenye jina %2.",

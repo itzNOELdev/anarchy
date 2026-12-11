@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Kept your old agent instructions as backups",
   "agents.keyRefused": "%1 didn't accept that key.",
   "agents.keyUnchecked": "Couldn't reach %1 to check that key. Try again in a moment.",
-  "agents.localMissing": "No local model to open",
-  "agents.localMissingBody": "Set one up with: anarchy models use best text",
   "agents.loginUnfinished": "The login didn't finish, so no account was added.",
   "agents.newSessionsUse": "New %1 sessions now use %2",
   "agents.noAccountNamed": "No %1 account named %2.",

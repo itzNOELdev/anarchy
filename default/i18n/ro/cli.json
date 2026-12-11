@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "Instrucțiunile vechi ale agentului au fost păstrate ca copii de rezervă",
   "agents.keyRefused": "%1 nu a acceptat cheia aceea.",
   "agents.keyUnchecked": "Nu s-a putut contacta %1 pentru a verifica acea cheie. Încearcă din nou într-un moment.",
-  "agents.localMissing": "Niciun model local de deschis",
-  "agents.localMissingBody": "Configurează unul cu: anarchy models use best text",
   "agents.loginUnfinished": "Autentificarea nu s-a finalizat, deci nu s-a adăugat niciun cont.",
   "agents.newSessionsUse": "Sesiunile noi %1 folosesc acum %2",
   "agents.noAccountNamed": "Nu există niciun cont %1 numit %2.",

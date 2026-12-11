@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Na-backup ang dating mga tagubilin ng agent mo",
   "agents.keyRefused": "Hindi tinanggap ng %1 ang key na iyon.",
   "agents.keyUnchecked": "Hindi maabot ang %1 para suriin ang key na iyon. Subukan ulit pagkalipas ng saglit.",
-  "agents.localMissing": "Walang lokal na model na mabubuksan",
-  "agents.localMissingBody": "I-set up ito gamit ang: anarchy models use best text",
   "agents.loginUnfinished": "Hindi natapos ang pag-login, kaya walang naidagdag na account.",
   "agents.newSessionsUse": "Gumagamit na ngayon ng %1 ang mga bagong session na %2",
   "agents.noAccountNamed": "Walang %1 account na pinangalanang %2.",

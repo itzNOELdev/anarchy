@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "உங்கள் பழைய ஏஜென்ட் வழிமுறைகள் காப்புப் பிரதிகளாக வைக்கப்பட்டன",
   "agents.keyRefused": "%1 அந்த விசையை ஏற்கவில்லை.",
   "agents.keyUnchecked": "அந்த விசையைச் சரிபார்க்க %1 ஐ அணுக முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.",
-  "agents.localMissing": "திறக்க உள்ளூர் மாடல் எதுவும் இல்லை",
-  "agents.localMissingBody": "ஒன்றை அமைக்கவும்: anarchy models use best text",
   "agents.loginUnfinished": "உள்நுழைவு முடியவில்லை, எனவே கணக்கு சேர்க்கப்படவில்லை.",
   "agents.newSessionsUse": "புதிய %1 அமர்வுகள் இப்போது %2 ஐப் பயன்படுத்துகின்றன",
   "agents.noAccountNamed": "%2 என்ற பெயரில் %1 கணக்கு எதுவும் இல்லை.",

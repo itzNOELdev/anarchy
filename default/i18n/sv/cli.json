@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Dina gamla agentinstruktioner sparades som säkerhetskopior",
   "agents.keyRefused": "%1 accepterade inte den nyckeln.",
   "agents.keyUnchecked": "Kunde inte nå %1 för att kontrollera nyckeln. Försök igen om en stund.",
-  "agents.localMissing": "Ingen lokal modell att öppna",
-  "agents.localMissingBody": "Konfigurera en med: anarchy models use best text",
   "agents.loginUnfinished": "Inloggningen slutfördes inte, så inget konto lades till.",
   "agents.newSessionsUse": "Nya %1-sessioner använder nu %2",
   "agents.noAccountNamed": "Inget %1-konto med namnet %2.",

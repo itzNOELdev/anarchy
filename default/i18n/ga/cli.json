@@ -29,8 +29,6 @@
   "agents.instructionsBackedUp": "Coinníodh do shean-treoracha gníomhaire mar chúltacaí",
   "agents.keyRefused": "Níor ghlac %1 leis an eochair sin.",
   "agents.keyUnchecked": "Níorbh fhéidir %1 a bhaint amach chun an eochair sin a sheiceáil. Bain triail eile as i gceann nóiméid.",
-  "agents.localMissing": "Níl aon mhúnla áitiúil le hoscailt",
-  "agents.localMissingBody": "Socraigh ceann le: anarchy models use best text",
   "agents.loginUnfinished": "Níor chríochnaigh an logáil isteach, mar sin níor cuireadh aon chuntas leis.",
   "agents.newSessionsUse": "Úsáideann seisiúin nua %1 %2 anois",
   "agents.noAccountNamed": "Níl cuntas %1 darb ainm %2 ann.",

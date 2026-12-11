@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "הנחיות הסוכן הישנות שלכם נשמרו כגיבויים",
   "agents.keyRefused": "%1 לא קיבל את המפתח הזה.",
   "agents.keyUnchecked": "לא ניתן להגיע ל-%1 כדי לבדוק את המפתח הזה. נסו שוב בעוד רגע.",
-  "agents.localMissing": "אין מודל מקומי לפתיחה",
-  "agents.localMissingBody": "להגדרה: anarchy models use best text",
   "agents.loginUnfinished": "ההתחברות לא הסתיימה, לכן לא נוסף חשבון.",
   "agents.newSessionsUse": "הפעלות %1 חדשות משתמשות כעת ב-%2",
   "agents.noAccountNamed": "אין חשבון %1 בשם %2.",

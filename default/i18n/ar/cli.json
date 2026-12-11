@@ -30,8 +30,6 @@
   "agents.instructionsBackedUp": "تم الاحتفاظ بتعليمات الوكيل القديمة كنسخ احتياطية",
   "agents.keyRefused": "لم يقبل %1 ذلك المفتاح.",
   "agents.keyUnchecked": "تعذّر الوصول إلى %1 للتحقق من ذلك المفتاح. حاول مجددًا بعد قليل.",
-  "agents.localMissing": "لا يوجد نموذج محلي لفتحه",
-  "agents.localMissingBody": "أعدّ واحدًا باستخدام: anarchy models use best text",
   "agents.loginUnfinished": "لم يكتمل تسجيل الدخول، لذا لم تتم إضافة أي حساب.",
   "agents.newSessionsUse": "جلسات %1 الجديدة تستخدم الآن %2",
   "agents.noAccountNamed": "لا يوجد حساب %1 باسم %2.",

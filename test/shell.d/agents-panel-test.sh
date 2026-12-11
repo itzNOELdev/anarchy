@@ -195,108 +195,12 @@ assertDeepEqual([0, 1, 2].map(i => Reorder.rowShift(i, state.dragIndex, state.dr
 JS
 
 
-# Local coding models: a line for each set up here in any state, or set up
-# from the panel, and each a paired, online machine runs; never a media model.
+# The add screen's install meter, sign-in pasting, picker, renaming and keys.
 run_node_test <<'JS'
 const fs = require('fs')
 const source = fs.readFileSync(root + '/shell/plugins/agents/Panel.qml', 'utf8')
 const fn = name => source.match(new RegExp('function ' + name + '\\([^]*?\\n  \\}'))[0]
-const build = new Function(fn('buildLocalModelLines') + '\nreturn buildLocalModelLines')()
-const targets = (models, setups, network) => build(models, setups, network, []).map(line => line.localModel.target)
-assertDeepEqual(targets({
-  q: { recipe: 'q', kind: 'text', unit: 'inactive' },
-  f: { recipe: 'f', kind: 'text', unit: 'failed' },
-  pic: { recipe: 'pic', kind: 'image', unit: 'active' }
-}, [{ recipe: 'n', kind: 'text', unit: 'installing' }, { recipe: 'q', kind: 'text', unit: 'installing' }], {
-  'box/d': { recipe: 'd', host: 'box', kind: 'text', unit: 'active', paired: true, offline: '' },
-  'box/s': { recipe: 's', host: 'box', kind: 'text', unit: 'inactive', paired: true, offline: '' },
-  'box/u': { recipe: 'u', host: 'box', kind: 'text', unit: 'active', paired: false, offline: '' },
-  'away/a': { recipe: 'a', host: 'away', kind: 'text', unit: 'active', paired: true, offline: 'offline' }
-}), ['q', 'f', 'n', 'box/d'], 'every coding model here and each setup gets a line, a paired machine\'s only while it runs there')
-
-const builtWithBest = build(
-  { n: { recipe: 'n', kind: 'text', unit: 'inactive' }, q: { recipe: 'q', kind: 'text', unit: 'inactive' } },
-  [],
-  { 'box/n': { recipe: 'n', host: 'box', kind: 'text', unit: 'active', paired: true, offline: '' } },
-  [{ id: 'n', best: true }, { id: 'q', best: false }]
-)
-assertDeepEqual(builtWithBest.map(line => [line.localModel.target, line.localModel.best]),
-  [['n', true], ['q', false], ['box/n', false]],
-  'local model lines carry best from this machine\'s catalog and never for a network model')
-
-const offerRecommended = new Function(fn('offerRecommended') + '\nreturn offerRecommended')()
-assertEqual(offerRecommended({ host: '', best: true }, 2), true, 'the best model gets the recommended pill when multiple local models are offered')
-assertEqual(offerRecommended({ host: '', best: true }, 1), false, 'a single offered local model gets no recommended pill')
-assertEqual(offerRecommended({ host: '', best: false }, 2), false, 'a non-best model gets no recommended pill')
-assertEqual(offerRecommended({ host: 'spark', best: true }, 2), false, 'a network model never gets the recommended pill')
-assertEqual(offerRecommended({ host: '', best: true, link: { state: 'available' } }, 2), false, 'a cabled Spark link offer never gets the recommended pill')
-
-const sortLocalOffers = new Function(fn('sortLocalOffers') + '\nreturn sortLocalOffers')()
-assertDeepEqual(
-  sortLocalOffers([
-    { target: 'qwen', best: false },
-    { target: 'other', best: false },
-    { target: 'nemotron', best: true }
-  ]).map(o => o.target),
-  ['nemotron', 'qwen', 'other'],
-  'the recommended model sorts at the top even when another model is already installed'
-)
-
-const localMeter = new Function('Commons', 'nowMs', 'downloadRate', fn('phaseProgress') + fn('expectedLoadSeconds') + fn('expectedStopSeconds') + fn('localMeter') + '\nreturn localMeter')(
-  { I18n: { t: key => key } },
-  10000,
-  rate => rate > 0 ? Math.round(rate / 1e6) + ' MB/s' : ''
-)
-assertDeepEqual(
-  localMeter({ unit: 'installing', install: { phase: 'downloading', done_bytes: 20e9, total_bytes: 40e9, rate_bytes_s: 84e6 } }, false),
-  { title: '', value: 0.5, rate: '84 MB/s', downloading: true },
-  'a downloading model shows a titleless progress bar with speed and marks downloading'
-)
-assertEqual(
-  localMeter({ unit: 'installing', install: { phase: 'dependencies' } }, false).downloading,
-  undefined,
-  'dependency installation keeps its titled meter'
-)
-
-const localActions = new Function(fn('localActions') + '\nreturn localActions')()
-assertDeepEqual(localActions({ recipe: 'm', unit: 'active' }, true), ['share', 'toggle'], 'a running model can be shared and stopped')
-assertDeepEqual(localActions({ recipe: 'm', unit: 'active' }, false), ['toggle'], 'without Tailscale set up, sharing is not offered')
-assertDeepEqual(localActions({ recipe: 'm', unit: 'active', shared: true }, false), ['share', 'toggle'], 'a running shared model can always stop sharing')
-assertDeepEqual(localActions({ recipe: 'm', unit: 'inactive', shared: true }, true), ['toggle'], 'a stopped model is not offered for sharing')
-assertDeepEqual(localActions({ recipe: 'm', unit: 'installing' }, true), [], 'a model being set up offers nothing yet')
-const stale = { image: true, weights: false, settings: false }
-assertDeepEqual(localActions({ recipe: 'm', unit: 'active', update: stale }, true), ['update', 'share', 'toggle'], 'a model the catalog has moved on from offers its update')
-assertDeepEqual(localActions({ recipe: 'm', unit: 'activating', update: stale }, true), ['toggle'], 'a model that is loading does not offer its update')
-assertDeepEqual(localActions({ recipe: 'm', unit: 'inactive', update: stale, updating: true }, true), ['toggle'], 'a model being updated does not offer its update again')
-
-const updateTip = new Function('Commons', fn('updateTip') + '\nreturn updateTip')({ I18n: { t: (key) => ({ arg: (value) => key + ' ' + value, toString: () => key }), formatNumber: (value, decimals) => value.toFixed(decimals) } })
-assertEqual(String(updateTip({ update: Object.assign({ download_bytes: 601000000 }, stale) })), 'localModels.updateDownloadGb 0.6', 'an update says how much it downloads')
-assertEqual(String(updateTip({ update: Object.assign({ download_bytes: 42000000 }, stale) })), 'localModels.updateDownloadMb 42', 'a small update is sized in megabytes')
-assertEqual(String(updateTip({ update: Object.assign({ download_bytes: null }, stale) })), 'localModels.update', 'an update not sized yet names no size')
-
-// Opening a failure's logs dismisses it once printed; a setup that failed
-// before its download has only what it printed.
-const showLocalLogs = new Function('Util', 'root', fn('showLocalLogs') + '\nreturn showLocalLogs')
-const runs = []
-const logs = showLocalLogs({ shellQuote: text => "'" + text + "'", execArgv: argv => runs.push(argv[1]) }, { close() {} })
-logs({ recipe: 'm', unit: 'failed', error: 'Stopped unexpectedly' })
-logs({ recipe: 'n', unit: 'installing', panelSetup: true, output: 'refused' })
-assertDeepEqual(runs, ["anarchy-models logs 'm'; logs=$?; anarchy-models dismiss 'm' >/dev/null 2>&1; (exit $logs)", "printf %s 'refused'; false"],
-  'a model\'s logs print its failure before it is dismissed, and a failed setup prints what it said')
-
-// A start that runs long keeps creeping, and an update's bar runs one way:
-// its turn, its download, then the old model stopping and the new one loading.
-const progress = new Function(['phaseProgress', 'expectedLoadSeconds', 'expectedStopSeconds', 'updateProgress'].map(fn).join('\n') + '\nreturn { phaseProgress, updateProgress }')()
-assertEqual(progress.phaseProgress(10, 10), 0.9, 'a start reaches 90% at the time the last one took')
-assert(progress.phaseProgress(20, 10) > progress.phaseProgress(15, 10) && progress.phaseProgress(1000, 10) < 0.99, 'a start that runs long keeps creeping, never filling')
 const now = 100000
-const update = model => progress.updateProgress(Object.assign({ updating: true }, model), now - 5000, now)
-const waiting = update({ unit: 'active', update_progress: { phase: 'waiting' } })
-const half = update({ unit: 'active', update_progress: { phase: 'downloading', done_bytes: 5, total_bytes: 10 } })
-const fetched = update({ unit: 'active', update_progress: { phase: 'downloading', done_bytes: 10, total_bytes: 10 } })
-const stopping = update({ unit: 'deactivating', since_ms: now - 1000, expected_stop_seconds: 2 })
-const loading = update({ unit: 'activating', since_ms: now - 30000, expected_load_seconds: 60 })
-assert(waiting > 0 && waiting < half && half < fetched && fetched <= stopping && stopping < loading && loading < 1, 'an update fills one way through its phases', [waiting, half, fetched, stopping, loading])
 
 // A CLI package install fills one way too: gentle creep before the first byte,
 // then real download bytes, verification, and extraction/hooks, with stage titles.
@@ -319,48 +223,6 @@ assertDeepEqual(
   'a CLI install labels each stage'
 )
 
-// A model the memory free can't start is held back: one set up when the
-// engine says so, a recipe when it needs more than is free.
-const short = new Function('settingUpLocal', 'localModelsService', fn('localSettingUp') + fn('memoryShort') + '\nreturn memoryShort')('', { memoryFreeGib: 18 })
-assertDeepEqual(short('q', 42, { unit: 'inactive', fits: false }), { needs: 42, free: 18 }, 'a stopped model the engine says won\'t fit is short')
-assertEqual(short('q', 42, { unit: 'inactive', fits: true }), null, 'a stopped model the engine says fits can start')
-assertEqual(short('q', 42, { unit: 'active', fits: false }), null, 'a running model is never short')
-assertDeepEqual(short('r', 42, null), { needs: 42, free: 18 }, 'a recipe needing more than is free can\'t be set up')
-assertEqual(short('r', 8, null), null, 'a recipe that fits can be set up')
-assertEqual(short('r', 42, { unit: 'installing' }), null, 'one already being set up goes on')
-const ownOffersBody = source.match(/readonly property var ownModelOffers: \{([\s\S]*?)\n  \}/)[1]
-const evalOffers = (localRecipes, memoryFreeGib) => new Function(
-  'localModelLines', 'usage', 'settingUpLocal', 'localModelsService', 'Commons',
-  fn('localSettingUp') + fn('localModelState') + fn('memoryShort') + fn('sortLocalOffers') + '\n' + ownOffersBody
-)(
-  [],
-  { localModelAdded: () => true },
-  '',
-  { memoryFreeGib, localRecipes, networkModels: {}, localModel: {} },
-  { I18n: { t: k => k } }
-)
-const discreteOffers = evalOffers([
-  { id: 'inkling-cuda', name: 'Inkling 2 Mini', kind: 'text', available: true, memory_gib: 23.3, ram_gib: 4, best: true },
-  { id: 'big-unified', name: 'Big Unified', kind: 'text', available: true, memory_gib: 41 }
-], 12)
-assertEqual(discreteOffers[0].shortfall, null, 'a discrete-GPU recipe checks host ram_gib against free RAM')
-assertEqual(discreteOffers[0].facts.memory_gib, 23.3, 'a discrete-GPU offer keeps VRAM memory_gib for display')
-assertDeepEqual(discreteOffers[1].shortfall, { needs: 41, free: 12 }, 'a recipe without ram_gib falls back to memory_gib')
-const builtDiscrete = build(
-  { d: { recipe: 'd', kind: 'text', unit: 'inactive' } },
-  [],
-  {},
-  [{ id: 'd', memory_gib: 23.3, ram_gib: 4, best: true }]
-)
-assertDeepEqual([builtDiscrete[0].localModel.memory_gib, builtDiscrete[0].localModel.ram_gib], [23.3, 4], 'local model lines carry both memory_gib and ram_gib')
-
-// Up and Down land on a line's last stop, so a model that isn't running
-// yet ends on Play, which Enter starts, rather than its mark.
-const lineStop = (launches, actions) => new Function('providers', 'launches', 'localLineActions', fn('lineStop') + '\nreturn lineStop')([{}], () => launches, () => actions)(0)
-assertEqual(lineStop(true, ['share', 'toggle']), 'providerLaunch', 'a running model lands on its terminal button')
-assertEqual(lineStop(false, ['update', 'toggle']), 'localToggle', 'a stopped model lands on its play button')
-assertEqual(lineStop(false, []), 'provider', 'a line with nothing to press lands on its mark')
-
 // Any launchable default agent keeps its prompt launcher icon visible at rest.
 const sectionLaunchVisibleExpr = source.match(/id: sectionLaunch[\s\S]*?visible: ([^\n]+)/)[1]
 const sectionLaunchVisible = (canLaunch, engaged, starred) =>
@@ -370,62 +232,6 @@ const sectionLaunchVisible = (canLaunch, engaged, starred) =>
 assertEqual(sectionLaunchVisible(true, false, true), true, 'a default agent keeps its prompt launcher visible at rest')
 assertEqual(sectionLaunchVisible(true, false, false), true, 'a non-default agent shows its prompt launcher at rest')
 assertEqual(sectionLaunchVisible(false, false, true), false, 'a non-launchable default agent hides its prompt launcher')
-
-// A coding model set up on this machine always gets a line on the panel,
-// even when set up from the CLI and absent from local-models.json; paired
-// machine models still wait to be added (unless pinned as the local default).
-const mainSource = fs.readFileSync(root + '/shell/plugins/agents/Main.qml', 'utf8')
-const localModelAddedFn = mainSource.match(/function localModelAdded\([^]*?\n  \}/)[0]
-const isAdded = (addedLocalModels, defaultAgent, localDefaultTarget) =>
-  new Function('addedLocalModels', 'defaultAgent', 'localDefaultTarget', localModelAddedFn + '\nreturn localModelAdded')(
-    addedLocalModels, defaultAgent, localDefaultTarget
-  )
-assertEqual(isAdded([], 'agy', '')({ localModel: { target: 'inkling-2-mini-tensorfold', host: '' } }), true,
-  'a local model set up on this machine appears on the panel even when not in local-models.json')
-assertEqual(isAdded([], 'agy', '')({ localModel: { target: 'spark/deepseek', host: 'spark' } }), false,
-  'a paired machine model stays off the panel until added')
-assertEqual(isAdded(['spark/deepseek'], 'agy', '')({ localModel: { target: 'spark/deepseek', host: 'spark' } }), true,
-  'an added paired machine model appears on the panel')
-assertEqual(isAdded([], 'local', 'spark/deepseek')({ localModel: { target: 'spark/deepseek', host: 'spark' } }), true,
-  'the default paired machine model stays on the panel')
-
-// A model being set up or handing off to status.json isn't dropped from the
-// panel's added list even before status.json reloads with it.
-const findRemoved = new Function(fn('findRemovedLocalModels') + '\nreturn findRemovedLocalModels')()
-const uninst = [{ id: 'm', installed: false }, { id: 'n', installed: false }, { id: 'gone', installed: false }]
-assertDeepEqual(
-  findRemoved(['m', 'n', 'gone', 'spark/d'], {}, [], uninst, 'm', ['n']),
-  ['gone'],
-  'setups in progress or handing off stay added until status.json lists them, while uninstalled models drop'
-)
-
-// Adding a running network model returns to the panel index instead of
-// closing the panel and launching a terminal.
-const added = []
-const execs = []
-let closed = false, cancelled = false, focused = false, selectedDefault = ''
-const chooseModel = new Function(
-  'ownModelOffers', 'offerMeter', 'localModelState', 'localRunning', 'usage', 'selectLocalDefault',
-  'settingUpLocal', 'pairingLocal', 'addStage', 'cancelAdd', 'root', 'Util',
-  fn('chooseOwnModel') + '\nreturn chooseOwnModel'
-)(
-  [{ target: 'spark/deepseek', host: 'spark' }],
-  () => null,
-  () => null,
-  () => true,
-  { addedLocalModels: [], defaultAgent: 'codex', addLocalModel: t => added.push(t) },
-  t => { selectedDefault = t },
-  '', '', 'pick',
-  () => { cancelled = true },
-  { close: () => { closed = true }, focusKeys: () => { focused = true } },
-  { execArgv: argv => execs.push(argv) }
-)
-chooseModel(0)
-assertDeepEqual(added, ['spark/deepseek'], 'choosing a network model adds it to the panel')
-assertEqual(cancelled, true, 'choosing a network model returns to the panel index')
-assertEqual(closed, false, 'choosing a network model keeps the panel open')
-assertDeepEqual(execs, [], 'choosing a network model does not launch a terminal')
-assertEqual(selectedDefault, '', 'choosing a network model leaves an existing default agent alone')
 
 // Pasting a sign-in code hides the field and switches to checking for both
 // Claude and Gemini; a later re-prompt brings the field back.
@@ -488,81 +294,6 @@ handleAddLine('@@anarchy progress 50 100 0 verifying')
 assertEqual(pasteState.addInstallStage, 'verifying', 'verifying stage updates the label')
 assertEqual(pasteState.addRateBytes, 0, 'verifying clears the download rate')
 assert(pasteState.addInstallFill > 0.75 && pasteState.addInstallFill < 0.82, 'verifying advances past downloading')
-
-// On a blank-slate machine, starting a local model download keeps AddView up
-// and must not also render a duplicate ProviderSection underneath it. Already-
-// installed models stay on the index across loading, stopping, failure, and
-// removal, as do added paired tailnet models.
-const propExpr = name => {
-  const m = source.match(new RegExp('readonly property bool ' + name + ': ([^\\n]+(?:\\n(?:    [^\\n]+|  \\}\\)))*)'))
-  assert(m, 'agents panel defines ' + name)
-  return m[1]
-}
-const addViewVisibleExpr = source.match(/AddView \{[\s\S]*?visible: ([^\n]+)/)[1]
-const sectionsModelExpr = source.match(/id: providerSections[\s\S]*?model: ([^\n]+)/)[1]
-const evalPanelState = new Function(
-  'addStage', 'usage', 'anySignedIn', 'localModels', 'localModelLines', 'localModelState', 'settingUpLocal', 'providers',
-  fn('localSettingUp') + '\n' +
-  'const hasIndexLocalModel = ' + propExpr('hasIndexLocalModel') + '\n' +
-  'const blankSlate = ' + propExpr('blankSlate') + '\n' +
-  'const indexShown = ' + propExpr('indexShown') + '\n' +
-  'const root = { addStage, blankSlate, indexShown, providers }\n' +
-  'return { blankSlate, addVisible: (' + addViewVisibleExpr + '), sections: (' + sectionsModelExpr + ') }'
-)
-const evalPanelView = ({ addStage = '', enabledProviders = [], anySignedIn = false, localModels = {}, localModelLines = [], settingUpLocal = '', added = [], providers = [] }) => {
-  const usage = {
-    enabledProviders,
-    localModelAdded: line => line.localModel.host === '' || added.includes(line.localModel.target)
-  }
-  const localModelState = local => local && local.host === '' ? (localModels[local.target] || null) : null
-  return evalPanelState(addStage, usage, anySignedIn, localModels, localModelLines, localModelState, settingUpLocal, providers)
-}
-const inklingLine = { providerId: 'local', localModel: { target: 'inkling', host: '' } }
-const downloadingView = evalPanelView({
-  localModels: { inkling: { kind: 'text', unit: 'installing' } },
-  localModelLines: [inklingLine],
-  settingUpLocal: 'inkling',
-  providers: [inklingLine]
-})
-assertEqual(downloadingView.blankSlate, true, 'downloading a first local model stays on the blank-slate picker')
-assertEqual(downloadingView.addVisible, true, 'downloading a first local model keeps AddView visible')
-assertDeepEqual(downloadingView.sections, [], 'downloading a first local model does not duplicate it in providerSections')
-
-const firstLoadView = evalPanelView({
-  localModels: { inkling: { kind: 'text', unit: 'activating' } },
-  localModelLines: [inklingLine],
-  settingUpLocal: 'inkling',
-  providers: [inklingLine]
-})
-assertEqual(firstLoadView.blankSlate, true, 'first-time loading started from the picker stays on the blank-slate picker')
-assertDeepEqual(firstLoadView.sections, [], 'first-time loading started from the picker does not duplicate in providerSections')
-
-for (const [label, model] of [
-  ['running', { kind: 'text', unit: 'active', sub_state: 'running' }],
-  ['loading from index', { kind: 'text', unit: 'activating' }],
-  ['stopping', { kind: 'text', unit: 'deactivating' }],
-  ['stopped', { kind: 'text', unit: 'inactive' }],
-  ['failed', { kind: 'text', unit: 'failed', error: 'Stopped unexpectedly' }],
-  ['removing', { kind: 'text', unit: 'removing' }]
-]) {
-  const view = evalPanelView({
-    localModels: { inkling: model },
-    localModelLines: [inklingLine],
-    providers: [inklingLine]
-  })
-  assertEqual(view.blankSlate, false, 'an installed model (' + label + ') stays on the panel index')
-  assertEqual(view.addVisible, false, 'an installed model (' + label + ') hides AddView')
-  assertDeepEqual(view.sections, [inklingLine], 'an installed model (' + label + ') keeps its section')
-}
-
-const pairedLine = { providerId: 'local', localModel: { target: 'spark/qwen', host: 'spark' } }
-const pairedView = evalPanelView({
-  localModelLines: [pairedLine],
-  added: ['spark/qwen'],
-  providers: [pairedLine]
-})
-assertEqual(pairedView.blankSlate, false, 'an added paired tailnet model leaves the blank-slate picker')
-assertDeepEqual(pairedView.sections, [pairedLine], 'an added paired tailnet model shows in providerSections')
 
 // Rewriting a usage file with only a fresh updatedAt timestamp must not
 // reassign Agent.record or trigger a panel rebuild; a real field change still
@@ -718,7 +449,6 @@ const evalKeyNav = (opts) => {
     starterShown: false,
     starterPrompts: [{ kind: 'web' }],
     starterColumns: 2,
-    localActionKinds: { update: 'localUpdate', share: 'localShare', toggle: 'localToggle' },
     keyRow: 0,
     keyColumn: 0,
     cursorActive: false,
@@ -726,13 +456,11 @@ const evalKeyNav = (opts) => {
     deleteTarget: null,
     clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
     removable: () => true,
-    defaultIdFor: () => 'local',
+    defaultIdFor: () => 'codex',
     starred: () => false,
     launches: () => false,
-    localLineActions: () => ['toggle'],
     desktopFor: () => null,
-    needsSignIn: () => false,
-    localLogsShown: () => false
+    needsSignIn: () => false
   }, opts)
   const navSrc = [
     'function computeKeyRows() {' + keyRowsBody + '}',
@@ -756,34 +484,34 @@ const evalKeyNav = (opts) => {
   return Object.assign(ctx, fns)
 }
 
-const localStopped = { providerId: 'local', providerName: 'Inkling 2 Mini', localModel: { target: 'inkling-2-mini-tensorfold', host: '' } }
-const nav = evalKeyNav({ providers: [localStopped] })
+const codex = { providerId: 'codex', providerName: 'Codex' }
+const nav = evalKeyNav({ providers: [codex] })
 assertDeepEqual(
   nav.keyRows[1].map(stop => stop.kind),
-  ['providerRemove', 'providerStar', 'localToggle'],
-  'removable stopped local model exposes delete, star, and play stops left-to-right'
+  ['providerRemove', 'providerStar', 'provider'],
+  'a removable line exposes delete, star, and its mark left-to-right'
 )
 nav.moveKey(0, 1) // first arrow lights hero[0]
-nav.moveKey(0, 1) // Down lands on localToggle (rightmost)
-assertEqual(nav.keyTarget.kind, 'localToggle', 'Down lands on the play button')
+nav.moveKey(0, 1) // Down lands on the mark (rightmost)
+assertEqual(nav.keyTarget.kind, 'provider', 'Down lands on the line\'s last stop')
 nav.moveKey(-1, 0)
-assertEqual(nav.keyTarget.kind, 'providerStar', 'Left moves from play to star')
+assertEqual(nav.keyTarget.kind, 'providerStar', 'Left moves from the mark to star')
 nav.moveKey(-1, 0)
 assertEqual(nav.keyTarget.kind, 'providerRemove', 'Left moves from star to delete icon')
 assertEqual(nav.providerIndexOfKey(), 0, 'providerRemove keeps its provider row engaged')
 nav.activateSelection()
-assertEqual(nav.deleteTarget, localStopped, 'activating providerRemove opens delete confirmation for the row')
+assertEqual(nav.deleteTarget, codex, 'activating providerRemove opens delete confirmation for the row')
 
 // Hovering a row and then pressing an arrow keeps the row's active column
 // instead of jumping onto providerRemove at column 0.
-const hoverNav = evalKeyNav({ providers: [localStopped], pointerActive: true, cursorActive: false, keyRow: 1, keyColumn: 2 })
+const hoverNav = evalKeyNav({ providers: [codex], pointerActive: true, cursorActive: false, keyRow: 1, keyColumn: 2 })
 hoverNav.moveKey(0, 1)
-assertEqual(hoverNav.keyTarget.kind, 'localToggle', 'first arrow after hovering a row stays on its stop instead of jumping to delete')
+assertEqual(hoverNav.keyTarget.kind, 'provider', 'first arrow after hovering a row stays on its stop instead of jumping to delete')
 
 // Delete stop is omitted when makes are expanded or the row is not removable.
-const makesNav = evalKeyNav({ providers: [localStopped], makesOpenIndex: 0 })
+const makesNav = evalKeyNav({ providers: [codex], makesOpenIndex: 0 })
 assert(!makesNav.keyRows[1].some(stop => stop.kind === 'providerRemove'), 'providerRemove is hidden while makes are open')
-const lockedNav = evalKeyNav({ providers: [localStopped], removable: () => false })
+const lockedNav = evalKeyNav({ providers: [codex], removable: () => false })
 assert(!lockedNav.keyRows[1].some(stop => stop.kind === 'providerRemove'), 'providerRemove is omitted for non-removable rows')
 
 const sectionRemoveBlock = source.match(/id: sectionRemove[\s\S]*?\n        \}/)[0]

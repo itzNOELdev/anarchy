@@ -30,7 +30,6 @@ User-installed plugins live alongside these conceptually but on disk under
 | Power         | `anarchy.power`           | `bar-widget`            | `panels/power/Panel.qml`              |
 | Tailscale     | `anarchy.tailscale`       | `bar-widget`            | `panels/tailscale/Panel.qml`          |
 | Agents   | `anarchy.agents`     | `bar-widget`            | `agents/Panel.qml`               |
-| Local models | `anarchy.local-models` | `service`           | `local-models/Models.qml`             |
 | Weather       | `anarchy.weather`         | `bar-widget`            | `panels/weather/BarWidget.qml`        |
 | Media         | `anarchy.media`           | `service`, `bar-widget` | `services/media/Service.qml`, `services/media/BarWidget.qml` |
 | Battery       | `anarchy.battery`         | `service`               | `services/battery/Service.qml`        |

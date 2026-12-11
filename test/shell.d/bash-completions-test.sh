@@ -48,25 +48,24 @@ for word in install rm; do
 done
 pass "alias routes complete like commands"
 
-models=$(complete_words anarchy models "")
-grep -qx "use" <<<"$models" || fail "anarchy models completes declared subcommands" "$models"
-! grep -qxE 'launchers|warmup' <<<"$models" || fail "anarchy models hides internal subcommands" "$models"
+camera_words=$(complete_words anarchy camera "")
+grep -qx "brightness" <<<"$camera_words" || fail "anarchy camera completes declared subcommands" "$camera_words"
+! grep -qxE 'guard|relay' <<<"$camera_words" || fail "anarchy camera hides internal subcommands" "$camera_words"
 pass "declared subcommands complete and hidden commands are omitted"
 
-recipe=$(complete_words anarchy models use best "")
-grep -qx "image" <<<"$recipe" || fail "anarchy models use best completes model types" "$recipe"
+preset=$(complete_words anarchy audio mv7plus preset "")
+grep -qx "factory" <<<"$preset" || fail "anarchy audio mv7plus preset completes its choices" "$preset"
 pass "declared subcommands complete their own arguments"
 
-peer=$(complete_words anarchy models link setup "")
 camera=$(complete_words anarchy camera set "")
 camera_more=$(complete_words anarchy camera set brightness=0 "")
 tuning=$(complete_words anarchy camera tuning set "")
-[[ -z $peer && -z $camera && -z $camera_more && -z $tuning ]] ||
-  fail "free-form placeholders are not offered as completions" "$peer $camera $camera_more $tuning"
+[[ -z $camera && -z $camera_more && -z $tuning ]] ||
+  fail "free-form placeholders are not offered as completions" "$camera $camera_more $tuning"
 pass "free-form placeholders are not offered as completions"
 
-local_model=$(complete_words anarchy agent resume set --agent pi --local-model "")
-[[ -z $local_model ]] || fail "a pipe joining options does not complete a placeholder or another option" "$local_model"
+provider=$(complete_words anarchy agent make --provider "")
+[[ -z $provider ]] || fail "a pipe joining options does not complete a placeholder or another option" "$provider"
 pass "a pipe joining options does not complete a placeholder or another option"
 
 formats=$(complete_words anarchy region formats "" | sort)

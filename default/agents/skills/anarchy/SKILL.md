@@ -159,7 +159,7 @@ Run `anarchy --help` for the full list. The most common groups:
 | `anarchy powerprofiles` | Power profile per power source | `anarchy powerprofiles set battery power-saver` |
 | `anarchy setup` | Interactive setup wizards | `anarchy setup hostname` |
 | `anarchy security` | Passwords, login, sudo, remote access, and Secure Boot | `anarchy security fingerprint` |
-| `anarchy agent` | Coding agents, accounts, local models | `anarchy agent account list` |
+| `anarchy agent` | Coding agents and accounts | `anarchy agent account list` |
 | `anarchy reminder` | Desktop notification reminders | `anarchy reminder 15 "Pickup Jack"` |
 | `anarchy update` / `snapshot` | System updates and snapshots | `anarchy update` |
 

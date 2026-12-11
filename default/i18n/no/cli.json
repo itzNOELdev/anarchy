@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Beholdt de gamle agentinstruksjonene dine som sikkerhetskopier",
   "agents.keyRefused": "%1 godtok ikke den nøkkelen.",
   "agents.keyUnchecked": "Kunne ikke nå %1 for å sjekke nøkkelen. Prøv igjen om et øyeblikk.",
-  "agents.localMissing": "Ingen lokal modell å åpne",
-  "agents.localMissingBody": "Sett opp en med: anarchy models use best text",
   "agents.loginUnfinished": "Innloggingen ble ikke fullført, så ingen konto ble lagt til.",
   "agents.newSessionsUse": "Nye %1-økter bruker nå %2",
   "agents.noAccountNamed": "Ingen %1-konto med navnet %2.",

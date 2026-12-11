@@ -25,8 +25,6 @@
   "agents.instructionsBackedUp": "สำรองคำแนะนำเอเจนต์เดิมของคุณไว้แล้ว",
   "agents.keyRefused": "%1 ไม่ยอมรับคีย์นั้น",
   "agents.keyUnchecked": "ติดต่อ %1 เพื่อตรวจสอบคีย์นั้นไม่ได้ ลองอีกครั้งในอีกสักครู่",
-  "agents.localMissing": "ไม่มีโมเดลในเครื่องให้เปิด",
-  "agents.localMissingBody": "ตั้งค่าด้วย: anarchy models use best text",
   "agents.loginUnfinished": "การเข้าสู่ระบบไม่เสร็จสิ้น จึงไม่ได้เพิ่มบัญชี",
   "agents.newSessionsUse": "เซสชัน %1 ใหม่ใช้ %2 แล้ว",
   "agents.noAccountNamed": "ไม่มีบัญชี %1 ชื่อ %2",

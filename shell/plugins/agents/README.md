@@ -10,8 +10,7 @@ cross-device aggregation); `Agent.qml` is the per-record file watcher.
 ## Panel
 
 Every agent you use on one page, as one list of lines in the order you drag
-them into: a line per subscription account, per pay-as-you-go provider, and
-per local coding model added.
+them into: a line per subscription account and per pay-as-you-go provider.
 
 - **Hero** — the agents robot, and a line that rotates through what the
   token counts add up to across every agent: tokens this week and today, the
@@ -40,34 +39,13 @@ per local coding model added.
   into these; each is keyed by the account's email, or its id without one,
   so a renamed account keeps its place. Click an account's name to rename it
   in place. Only the account in use can turn the bar icon urgent.
-- **Local models** — every coding model set up on this machine (from the add
-  screen or the CLI) gets a line, in whatever state, as does each coding model
-  added from a paired machine that's online and running, and the one a default
-  of "local" opens. The paired models added are kept in
-  `~/.local/state/anarchy/agents/local-models.json`. A line shows its
-  maker's mark, its name, the machine for a paired one, and its memory,
-  speed, and context where a subscription shows limits. While it runs, its
-  terminal button opens Pi on it (`anarchy agent --local-model`); until
-  then the play button is its only one. A model on this machine has a play or pause button to start
-  or stop it (greyed out, saying so, when there isn't the memory to start
-  it), the Tailscale mark to share it on the tailnet while it runs, and an
-  update button when the catalog has a newer version, and under its name
-  the download, load, stop, update, or removal as it goes, an error that
-  opens its logs, or why sharing failed. Stopped, it steps back. Delete on
-  a model on this machine removes it, download and all
-  (`anarchy-models remove`), after asking, and + can set it up again; on a
-  paired machine's, it unlinks it from the panel, still running there. The
-  default's line hands the default to the highest line that can take it,
-  or stays when none can. Pairing is `anarchy models pair`'s; image, video
-  and music models aren't shown.
 - **Default** — each line that can be the default carries a star, filled on
   the default agent (`anarchy default agent`) and, for an agent with several
   accounts, on the account in use. Any other line's star shows while the line
   is hovered or the keyboard is on it, and makes it the default without
   opening it, through `anarchy default agent --select`: starring an account
-  also switches to it, starring a pay-as-you-go provider chooses OpenCode, and
-  starring a local model pins it (`anarchy default agent local <model>`),
-  which the default then opens instead of the model started last.
+  also switches to it, and starring a pay-as-you-go provider chooses
+  OpenCode.
 - **Make icons** — the line in use also shows a sparkles icon beside its
   terminal button, which opens into a theme, plugin, app, and game icon that
   start that line's agent on the task through `anarchy agent make`, as the
@@ -110,25 +88,8 @@ per local coding model added.
   large mark four across — on mainland China installs (`/etc/anarchy/region` is
   `cn`), _Use a subscription_ offers MiniMax, Z.ai, and Kimi (signing in
   through `kimi login` in a terminal) and _Use pay as you go_ offers DeepSeek,
-  without the More tiles — then _Use a network model_: a line for each coding model not added yet
-  that a paired, online machine is running, then one for each a machine on
-  the tailnet shares but isn't paired with yet, and _Use a local model_: the
-  recommended coding model first (marked Recommended when more than one local
-  model is offered), then any others set up on this machine and not added or in
-  the local models catalog that fit this computer, then another DGX Spark cabled
-  to this one, which
-  sets both up in a terminal (`anarchy models link setup`). The first one is
-  focused and the hero reads Add an agent. A model on this machine the
-  memory free now can't start, set up or not, is dimmed, says so (what it
-  needs and what's free, from `/proc/meminfo` read as the add screen opens),
-  and can't be chosen, so one that couldn't run is never downloaded.
-  Choosing a model adds it. One that's running steps straight back to the
-  panel; one stopped starts, and one to set up is set up, staying on the add screen
-  with its installing, download, and loading under it until it runs and the
-  add screen steps back to the panel. One not paired yet is paired with in
-  the background the same way, its row saying so, or why pairing failed, and
-  choosing it again retries. With no default agent yet, the local
-  model becomes it once the chosen model is ready, as the first sign-in does. Copilot, Cursor, and Muse are added with `anarchy
+  without the More tiles. The first one is focused and the hero reads Add an
+  agent. Copilot, Cursor, and Muse are added with `anarchy
   agent account add`, and a lapsed sign-in of theirs still gets its link here. The + becomes
   the X that goes back. A further Claude, Codex, or Grok account asks for a
   name first, and Enter signs it in; the others keep one sign-in each, which

@@ -26,8 +26,6 @@
   "agents.instructionsBackedUp": "Vanhat agenttiohjeesi säilytetty varmuuskopioina",
   "agents.keyRefused": "%1 ei hyväksynyt tuota avainta.",
   "agents.keyUnchecked": "Palveluun %1 ei saatu yhteyttä avaimen tarkistamiseksi. Yritä hetken kuluttua uudelleen.",
-  "agents.localMissing": "Ei avattavaa paikallista mallia",
-  "agents.localMissingBody": "Määritä yksi komennolla: anarchy models use best text",
   "agents.loginUnfinished": "Kirjautuminen ei valmistunut, joten tiliä ei lisätty.",
   "agents.newSessionsUse": "Uudet %1-istunnot käyttävät nyt valintaa %2",
   "agents.noAccountNamed": "Ei %1-tiliä nimeltä %2.",

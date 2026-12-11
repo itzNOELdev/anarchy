@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "Jūsų senos agento instrukcijos išsaugotos kaip atsarginės kopijos",
   "agents.keyRefused": "%1 nepriėmė to rakto.",
   "agents.keyUnchecked": "Nepavyko pasiekti %1 ir patikrinti to rakto. Po akimirkos bandykite dar kartą.",
-  "agents.localMissing": "Nėra vietinio modelio, kurį būtų galima atidaryti",
-  "agents.localMissingBody": "Nustatykite jį naudodami: anarchy models use best text",
   "agents.loginUnfinished": "Prisijungimas nebaigtas, todėl paskyra nepridėta.",
   "agents.newSessionsUse": "Nauji %1 seansai dabar naudoja %2",
   "agents.noAccountNamed": "Nėra %1 paskyros pavadinimu %2.",

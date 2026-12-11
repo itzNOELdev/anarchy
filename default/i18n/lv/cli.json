@@ -27,8 +27,6 @@
   "agents.instructionsBackedUp": "Jūsu vecās aģenta instrukcijas saglabātas kā rezerves kopijas",
   "agents.keyRefused": "%1 nepieņēma šo atslēgu.",
   "agents.keyUnchecked": "Neizdevās sazināties ar %1, lai pārbaudītu šo atslēgu. Mēģiniet vēlreiz pēc brīža.",
-  "agents.localMissing": "Nav lokāla modeļa, ko atvērt",
-  "agents.localMissingBody": "Iestatiet to ar: anarchy models use best text",
   "agents.loginUnfinished": "Pieteikšanās netika pabeigta, tāpēc konts netika pievienots.",
   "agents.newSessionsUse": "Jaunas %1 sesijas tagad izmanto %2",
   "agents.noAccountNamed": "Nav %1 konta ar nosaukumu %2.",
