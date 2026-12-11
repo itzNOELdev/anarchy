@@ -6,7 +6,6 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/as-root.sh"
 
 BROWSER_POLICY_MANAGED_DIRS=(
   /etc/chromium/policies/managed
-  /etc/opt/chrome/policies/managed
   /etc/opt/edge/policies/managed
   /etc/brave/policies/managed
 )
@@ -16,8 +15,6 @@ BROWSER_POLICY_MANAGED_DIRS=(
 BROWSER_POLICY_PARENT_DIRS=(
   /etc/chromium
   /etc/chromium/policies
-  /etc/opt/chrome
-  /etc/opt/chrome/policies
   /etc/opt/edge
   /etc/opt/edge/policies
   /etc/brave

@@ -1,12 +1,8 @@
 # Browsers
 
-Anarchy ships with [Google Chrome](https://www.google.com/chrome/) as the default browser. `Super + Shift + Return` (or `Super + Shift + B`) opens it, and `Super + Shift + Alt + B` opens a private window. It's themed to match the rest of your system, and it's what every [web app](19-web-apps.md) runs inside.
+Anarchy ships with [Chromium](https://www.chromium.org/) as the default browser. `Super + Shift + Return` (or `Super + Shift + B`) opens it, and `Super + Shift + Alt + B` opens a private window. It's themed to match the rest of your system, and it's what every [web app](19-web-apps.md) runs inside.
 
-![Google Chrome in the Anarchy theme showing omarchy.org](images/browsers-chrome.webp)
-
-Chrome opens straight to a browser window: there's no welcome screen or sign-in prompt, usage statistics and crash reports aren't sent to Google, and the ad privacy prompts are switched off. You can still sign in to your Google account from the profile button whenever you want sync.
-
-If Chrome isn't your taste, you're not stuck with it. Under _Install > Browser_ in the Anarchy menu you'll find [Chromium](https://www.chromium.org/) (the plain open-source build Chrome is made from), Edge, Brave, Brave Origin, Firefox, [Zen](https://zen-browser.app/), and [Ladybird](https://ladybird.org/) (Edge on x86 machines only). Pick one and Anarchy installs it, sets it up with sensible defaults, and applies your current theme to it.
+If Chromium isn't your taste, you're not stuck with it. Under _Install > Browser_ in the Anarchy menu you'll find Edge, Brave, Brave Origin, Firefox, [Zen](https://zen-browser.app/), and [Ladybird](https://ladybird.org/) (Edge on x86 machines only). Pick one and Anarchy installs it, sets it up with sensible defaults, and applies your current theme to it.
 
 ## Making one the default
 
@@ -22,7 +18,7 @@ Run it with no argument and it tells you the current default. This sets the defa
 
 ## Copy URL and Download Video
 
-Chromium, Edge, Brave, and Brave Origin come with three Anarchy extensions (Google Chrome takes only extensions signed for its store, so it gets none): two that reach out of the browser and into the rest of your system, and one that tidies up WhatsApp.
+Chromium, Edge, Brave, and Brave Origin come with three Anarchy extensions: two that reach out of the browser and into the rest of your system, and one that tidies up WhatsApp.
 
 **Copy URL** puts the current tab's address on your clipboard with `Alt + Shift + L`. That's faster than clicking into the address bar and copying, and because it goes through the system clipboard rather than the browser's, you get an Anarchy notification confirming it and the URL is immediately available in [clipboard history](11-unified-clipboard-history.md) and every other app. There's a toolbar button too, if you prefer clicking.
 
@@ -46,4 +42,4 @@ Ladybird is a browser written from scratch, with its own engine rather than Chro
 
 ## Removing one again
 
-Any of these browsers, Chrome included, can be taken back off under _Remove > Browser_. Links then go to Chrome or Chromium if the other one is still installed.
+Any of these browsers, Chromium included, can be taken back off under _Remove > Browser_. Links then go to Chromium if it is still installed.

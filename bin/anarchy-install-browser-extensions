@@ -8,9 +8,7 @@
 # Every browser reaches the bundled extensions through copies taken when it was
 # set up: Chromium, Brave and Edge load them from the --load-extension line in
 # their flags file, and each profile registers native hosts that must admit the
-# extensions' ids. A new extension or new ids leave those copies behind. Google
-# Chrome ignores --load-extension and takes only signed extensions, so it gets
-# none.
+# extensions' ids. A new extension or new ids leave those copies behind.
 
 set -euo pipefail
 

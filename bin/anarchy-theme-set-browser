@@ -65,12 +65,8 @@ while read -r name args; do
   running_args+="$args"$'\n'
 done < <(ps -eo comm=,args=)
 
-# Chrome installs as either binary name, so take whichever exists.
-chrome=google-chrome-stable
-anarchy-cmd-present "$chrome" || chrome=google-chrome
-
 browsers_to_refresh=()
-for browser in chromium:chromium "chrome:$chrome" msedge:microsoft-edge-stable brave:brave; do
+for browser in chromium:chromium msedge:microsoft-edge-stable brave:brave; do
   [[ -n ${running_names[${browser%%:*}]:-} ]] && anarchy-cmd-present "${browser#*:}" && browsers_to_refresh+=("${browser#*:}")
 done
 # Match on the binary path: the running process is named plain "brave", and a

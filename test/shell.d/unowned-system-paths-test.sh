@@ -35,7 +35,6 @@ allowed = {
   "/usr/share/chromium/extensions",
   "/usr/lib/firefox/distribution",
   # Claude's extension is registered only when the user selects Claude.
-  "/usr/share/google-chrome/extensions",
   "/usr/share/microsoft-edge/extensions",
   # Static content that belongs in anarchy-settings. It cannot move there in the
   # same release that first ships anarchy-update-system-pkgs-when-conflicted: the

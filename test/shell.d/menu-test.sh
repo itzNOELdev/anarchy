@@ -203,7 +203,7 @@ const ranked = menu.mergeAppRows(rankBase.items, rankBase.itemOrder, [
   { id: 'apps.brave', parent: 'apps', kind: 'app', label: 'Brave', description: '', aliases: [] },
   { id: 'apps.fontforge', parent: 'apps', kind: 'app', label: 'FontForge', description: '', aliases: [] },
   { id: 'apps.zen', parent: 'apps', kind: 'app', label: 'Zen Browser', description: '', aliases: [] },
-  { id: 'apps.chrome', parent: 'apps', kind: 'app', label: 'Google Chrome', description: '', aliases: [] },
+  { id: 'apps.edge', parent: 'apps', kind: 'app', label: 'Microsoft Edge', description: '', aliases: [] },
   { id: 'apps.evince', parent: 'apps', kind: 'app', label: 'Document Viewer', description: '', aliases: [] },
   { id: 'apps.vim', parent: 'apps', kind: 'app', label: 'Vim', description: '', aliases: [] }
 ])
@@ -221,8 +221,8 @@ assert(
   'menu ranks an app matching the query as a whole word above exact-labeled menu entries'
 )
 assert(
-  ['install.browser.chrome', 'remove.browser.chrome', 'setup.default.browser.chrome'].every(
-    id => rankScore('apps.chrome', 'chro') < rankScore(id, 'chro')
+  ['install.browser.edge', 'remove.browser.edge', 'setup.default.browser.edge'].every(
+    id => rankScore('apps.edge', 'edg') < rankScore(id, 'edg')
   ),
   'menu ranks an app whose later name-word the query prefixes above a settings leaf with the same prefix'
 )

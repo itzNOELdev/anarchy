@@ -12,12 +12,8 @@ if [[ $(type -P chromium) == "/usr/bin/chromium" ]]; then
   browser=chromium
   profile=chromium
   flags_name=chromium-flags.conf
-elif [[ $(type -P google-chrome-stable) == "/usr/bin/google-chrome-stable" ]]; then
-  browser=google-chrome-stable
-  profile=google-chrome
-  flags_name=chrome-flags.conf
 else
-  skip "browser handoff needs /usr/bin/chromium or /usr/bin/google-chrome-stable"
+  skip "browser handoff needs /usr/bin/chromium"
   exit 0
 fi
 

@@ -44,11 +44,11 @@ To open one file in something other than the default, right-click it in Files (o
 
 Your browser, terminal, and editor are picked under _Setup > Defaults_ in the Anarchy menu, and every app follows that choice.
 
-For any other kind of file, you change the default from a terminal. Say you want PDFs to open in Chrome instead of Document Viewer:
+For any other kind of file, you change the default from a terminal. Say you want PDFs to open in Chromium instead of Document Viewer:
 
 1. Ask what kind of file it is: `xdg-mime query filetype ~/Documents/report.pdf` answers `application/pdf`.
-2. Find the app's name: `ls /usr/share/applications ~/.local/share/applications` lists every app as a `.desktop` file, and Chrome's is `google-chrome.desktop`.
-3. Put the two together: `xdg-mime default google-chrome.desktop application/pdf`.
+2. Find the app's name: `ls /usr/share/applications ~/.local/share/applications` lists every app as a `.desktop` file, and Chromium's is `chromium.desktop`.
+3. Put the two together: `xdg-mime default chromium.desktop application/pdf`.
 
 `xdg-mime query default application/pdf` shows what's set right now.
 

@@ -102,15 +102,14 @@ cat >"$browser_bin/ps" <<'FAKE'
 #!/bin/bash
 printf '%s\n' \
   'chromium /usr/lib/chromium/chromium --type=renderer' \
-  'chrome /opt/google/chrome/chrome' \
   'brave /opt/brave-origin-bin/brave --profile' \
   'bash bash -c pgrep -f brave'
 FAKE
-for command in chromium google-chrome microsoft-edge-stable brave brave-origin; do
+for command in chromium microsoft-edge-stable brave brave-origin; do
   printf '#!/bin/bash\nprintf "%%s\\n" "%s" >>"$REFRESH_LOG"\n' "$command" >"$browser_bin/$command"
 done
 # Only the stubs count as installed, so a real browser on the host, such as
-# google-chrome-stable, is neither preferred nor launched.
+# brave, is neither preferred nor launched.
 cat >"$browser_bin/anarchy-cmd-present" <<'FAKE'
 #!/bin/bash
 [[ -x ${BROWSER_BIN:?}/$1 ]]
@@ -124,9 +123,8 @@ HOME="$TMPDIR" PATH="$browser_bin:$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT"
   bash "$ROOT/bin/anarchy-theme-set-browser" >/dev/null
 
 refreshed=$(sort "$refresh_log" | tr '\n' ' ')
-# Chrome running as plain google-chrome is refreshed through that name; Edge is
-# installed but not running; brave-origin matches on its binary path, and the
-# running "brave" process refreshes plain brave too.
-[[ $refreshed == "brave brave-origin chromium google-chrome " ]] ||
+# Edge is installed but not running; brave-origin matches on its binary path,
+# and the running "brave" process refreshes plain brave too.
+[[ $refreshed == "brave brave-origin chromium " ]] ||
   fail "setter refreshes exactly the running browsers (got: $refreshed)"
 pass "setter refreshes exactly the running browsers"

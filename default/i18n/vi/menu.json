@@ -370,9 +370,6 @@
   "setup.default.browser.chromium": {
     "label": "Chromium"
   },
-  "setup.default.browser.chrome": {
-    "label": "Chrome"
-  },
   "setup.default.browser.brave": {
     "label": "Brave"
   },
@@ -550,9 +547,6 @@
   },
   "install.aur": {
     "label": "AUR"
-  },
-  "install.browser.chrome": {
-    "label": "Chrome"
   },
   "install.browser.edge": {
     "label": "Edge"
@@ -766,9 +760,6 @@
   },
   "remove.security.sudoless-docker": {
     "label": "Docker không sudo"
-  },
-  "remove.browser.chrome": {
-    "label": "Chrome"
   },
   "remove.browser.edge": {
     "label": "Edge"

@@ -44,7 +44,7 @@ Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and i
 | App Store / downloading an installer | _Install_ in the menu, or `anarchy pkg add`. See [other packages](17-other-packages.md) |
 | System Settings / Control Panel | _Setup_ in the menu, which edits plain config files. See [dotfiles](44-dotfiles.md) |
 | Finder / File Explorer | Files, on `Super + Shift + F`. See [desktop apps](20-guis.md#files) |
-| Safari / Edge | Google Chrome on `Super + Shift + Return`; pick another under _Setup > Defaults > Browser_. See [browsers](18-browsers.md) |
+| Safari / Edge | Chromium on `Super + Shift + Return`; pick another under _Setup > Defaults > Browser_. See [browsers](18-browsers.md) |
 | Preview / Photos | Omaview for pictures, video and music, Document Viewer for PDFs. See [desktop apps](20-guis.md#omaview) |
 | TextEdit / Notepad | Plain, on `Super + Shift + N`; pick another under _Setup > Defaults > Editor_ |
 

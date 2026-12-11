@@ -86,7 +86,6 @@ anarchy-install-browser)
   printf 'browser:%s\n' "$selection" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $selection in
   chromium) command=chromium ;;
-  chrome) command=google-chrome-stable ;;
   brave) command=brave ;;
   brave-origin) command=brave-origin ;;
   edge) command=microsoft-edge-stable ;;
@@ -173,7 +172,6 @@ assert_missing_opens_installer() {
 
 browser_cases=(
   'chromium chromium browser:chromium'
-  'chrome google-chrome-stable browser:chrome'
   'brave brave browser:brave'
   'brave-origin brave-origin browser:brave-origin'
   'edge microsoft-edge-stable browser:edge'
@@ -233,10 +231,6 @@ ANARCHY_TEST_REAL_BROWSER_INSTALL=true anarchy-default-browser --install chromiu
 [[ $(anarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its full installer succeeds"
 cmp -s "$ROOT/config/chromium-flags.conf" "$test_home/.config/chromium-flags.conf" ||
   fail "Chromium browser installer copies the default flags"
-# Chrome's installer copies these same flags, and /etc/skel seeds new installs
-# with Chrome's own copy from config/, so the two must not drift apart.
-cmp -s "$ROOT/config/chromium-flags.conf" "$ROOT/config/chrome-flags.conf" ||
-  fail "new installs seed Chrome with the flags Chromium ships"
 grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium' "$setup_log" ||
   fail "Chromium browser installer creates a root-owned Chromium policy parent"
 grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium/policies' "$setup_log" ||
@@ -336,14 +330,10 @@ pass "installed defaults are selected immediately"
 
 # The bundled extensions reach each browser through copies taken at setup that
 # go stale when an extension or its id changes. Picking an installed browser
-# repairs its own files on the spot; current ones are left alone, and Google
-# Chrome, which takes no bundled extensions, is selected at once.
-touch "$installed_dir/google-chrome-stable" "$installed_dir/chromium"
+# repairs its own files on the spot; current ones are left alone.
+touch "$installed_dir/chromium"
 : >"$terminal_log"
 : >"$setup_log"
-ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser chrome
-[[ ! -s $terminal_log && ! -s $setup_log ]] || fail "Chrome is selected without touching extensions"
-[[ $(anarchy-default-browser) == "chrome" ]] || fail "Chrome becomes the default"
 ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser chromium
 [[ ! -s $terminal_log ]] || fail "an installed Chromium with stale extensions repairs them without a terminal"
 grep -Fxq 'anarchy-install-browser-extensions:chromium' "$setup_log" ||

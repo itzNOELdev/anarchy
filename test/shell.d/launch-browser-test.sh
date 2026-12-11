@@ -263,8 +263,7 @@ grep -F "Web apps need a Chromium-based browser" "$notify_log" >/dev/null ||
   fail "web app launcher asks for a Chromium-based browser" "$(cat "$notify_log" 2>/dev/null)"
 pass "web app launcher fails visibly instead of handing uwsm-app an empty command"
 
-# Installs from before Chrome became the default may only have Chromium, and
-# their web apps have to keep opening there. Chrome wins once both are present.
+# A default browser that is not Chromium-based still opens web apps in Chromium.
 launch_webapp() {
   rm -f "$launch_log"
   HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
@@ -277,17 +276,8 @@ Exec=chromium %U
 EOF
 launch_webapp
 grep -F -- '-- chromium --app=https://example.test/app' "$launch_log" >/dev/null ||
-  fail "a web app falls back to Chromium without Chrome" "$(cat "$launch_log" 2>/dev/null)"
-
-cat >"$XDG_DATA_DIRS/applications/google-chrome.desktop" <<'EOF'
-[Desktop Entry]
-Exec=google-chrome-stable %U
-EOF
-cp "$mock_bin/chromium" "$mock_bin/google-chrome-stable"
-launch_webapp
-grep -F -- '-- google-chrome-stable --app=https://example.test/app' "$launch_log" >/dev/null ||
-  fail "a web app falls back to Chrome over Chromium" "$(cat "$launch_log" 2>/dev/null)"
-pass "web app launcher falls back to Chrome, then Chromium, when the default is not Chromium-based"
+  fail "a web app falls back to Chromium" "$(cat "$launch_log" 2>/dev/null)"
+pass "web app launcher falls back to Chromium when the default is not Chromium-based"
 
 # An update restarts the hidden browser only while none of its windows, web
 # apps included, are open, and leaves it alone when they can't be listed.

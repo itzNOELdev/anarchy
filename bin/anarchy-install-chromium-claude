@@ -19,7 +19,6 @@ PACKAGED_PATH=/usr/bin/anarchy-install-chromium-claude
 # Seed all supported browsers, including those installed after choosing Claude.
 EXTENSION_DIRS=(
   /usr/share/chromium/extensions
-  /usr/share/google-chrome/extensions
   /usr/share/microsoft-edge/extensions
 )
 

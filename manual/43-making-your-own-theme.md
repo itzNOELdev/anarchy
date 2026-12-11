@@ -13,7 +13,7 @@ The main file you have to tweak is `colors.toml`. It defines the color set that'
 
 - The entire Anarchy shell (top bar, menu, notifications, OSD, and lock screen) and Hyprland
 - The terminal (Foot/Alacritty/Ghostty/Kitty) and btop
-- Chrome and other Chromium browsers
+- Chromium-based browsers
 - Neovim, Helix, VSCode, and Obsidian
 - Qt apps, the app icons, the input method, and the screen-share picker
 - The keyboard backlight

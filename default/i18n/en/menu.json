@@ -366,9 +366,6 @@
   "install.browser.brave-origin": {
     "label": "Brave Origin"
   },
-  "install.browser.chrome": {
-    "label": "Chrome"
-  },
   "install.browser.chromium": {
     "label": "Chromium"
   },
@@ -764,9 +761,6 @@
   "remove.browser.brave-origin": {
     "label": "Brave Origin"
   },
-  "remove.browser.chrome": {
-    "label": "Chrome"
-  },
   "remove.browser.chromium": {
     "label": "Chromium"
   },
@@ -995,9 +989,6 @@
   },
   "setup.default.browser.brave-origin": {
     "label": "Brave Origin"
-  },
-  "setup.default.browser.chrome": {
-    "label": "Chrome"
   },
   "setup.default.browser.chromium": {
     "label": "Chromium"

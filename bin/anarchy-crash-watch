@@ -67,7 +67,7 @@ oom_app_name() {
   IFS=':' read -ra dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
   for dir in "${dirs[@]}"; do
     [[ -d $dir/applications ]] || continue
-    # Strip -stable so binaries like google-chrome-stable match google-chrome.desktop.
+    # Strip -stable so binaries like microsoft-edge-stable match microsoft-edge.desktop.
     for candidate in "$id" "${id%-stable}" "${id,,}"; do
       [[ -f $dir/applications/$candidate.desktop ]] || continue
       name=$(awk -F= '{ sub(/\r$/, "") }

@@ -62,10 +62,8 @@ if [[ -n $theme ]]; then
   url="${url%%#*}#${fragment:+$fragment&}palette=$(anarchy-theme-color --file "$colors" --all | jq -Rrn '[inputs | split("\t") | {(.[0]): .[1]}] | add | tojson | @uri')"
 fi
 
-# An image from before Chrome was the default browser has Chromium, which
-# takes the same DevTools protocol.
-if ! chrome=$(type -P google-chrome-stable || type -P chromium); then
-  echo "Neither Chrome nor Chromium is installed" >&2
+if ! chrome=$(type -P chromium); then
+  echo "Chromium is not installed" >&2
   exit 1
 fi
 

@@ -85,7 +85,7 @@ A floating workspace works like a traditional desktop: windows overlap, and you 
 - Double-click a titlebar to maximize the window while keeping the top bar in view, and again to get its old size back.
 - `Super + M` minimizes the focused window too. A minimized window waits in the dock; click its app to bring it back.
 
-Chrome and other Chromium-based browsers get the same titlebar, because Anarchy sets them to use the system title bar. A browser you've switched back to its own frame skips the titlebar and uses its own header instead; `Super + Alt + F` maximizes it, and `Super + M` minimizes it.
+Chromium-based browsers get the same titlebar, because Anarchy sets them to use the system title bar. A browser you've switched back to its own frame skips the titlebar and uses its own header instead; `Super + Alt + F` maximizes it, and `Super + M` minimizes it.
 
 ### The dock
 

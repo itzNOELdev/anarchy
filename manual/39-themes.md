@@ -2,7 +2,7 @@
 
 A theme sets the colors and background of the whole system at once. Anarchy comes with twenty-three beautiful themes. You can select between them via _Appearance > Theme_ in the Anarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
 
-Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), your browser (Chrome, Chromium, Edge or Brave), and the entire Anarchy shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Anarchy theme via _Appearance > Themes_ inside the app.
+Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), your browser (Chromium, Edge or Brave), and the entire Anarchy shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Anarchy theme via _Appearance > Themes_ inside the app.
 
 Themes have a set of background images that you can pick between using `Super + Ctrl + W`. See [backgrounds](40-backgrounds.md) for adding your own.
 
@@ -12,7 +12,7 @@ You can also install a theme someone has shared as a git repo, or [make your own
 
 The icons in the app launcher and dock are drawn in the colors of your theme, so they change along with it. They come from an icon set, which you pick separately from the theme under _Appearance > Icons_, from previews of each set, the same way you pick a theme:
 
-- _Papercraft_ is the default: everything that comes installed, drawn in one style. Apps known by their logo, like Chrome, HEY, or YouTube, keep its shape and take on the theme's colors.
+- _Papercraft_ is the default: everything that comes installed, drawn in one style. Apps known by their logo, like Chromium, HEY, or YouTube, keep its shape and take on the theme's colors.
 - _Arcade_ draws the same apps as 8-bit pixel art, like an old game console would.
 - _Original_ shows every app with the icon its maker gave it.
 

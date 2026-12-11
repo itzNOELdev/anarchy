@@ -238,7 +238,10 @@ SH
     fail "root anarchy-theme-set-browser-policy does not write through a planted color.json symlink"
   [[ -z $(ls -A "$test_tmp/attacker") ]] ||
     fail "root anarchy-theme-set-browser-policy skips a managed directory that is a symlink"
-  [[ ! -e $etc/opt/chrome ]] ||
+  etc=$(scratch_etc browser-absent)
+  mkdir -p "$etc/chromium/policies"
+  as_root "$etc" "$ROOT/bin/anarchy-theme-set-browser-policy" 1c2027 </dev/null >/dev/null 2>&1 || true
+  [[ ! -e $etc/opt/edge && ! -e $etc/brave ]] ||
     fail "root anarchy-theme-set-browser-policy does not create a policy root for a browser that is not installed"
 
   pass "root helpers resolve system tools from a trusted PATH and honor no caller overrides"
@@ -342,7 +345,6 @@ claude_extension_elevation() {
   cat "$test_tmp/elevation"
 }
 if [[ -f /usr/share/chromium/extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn.json &&
-  -f /usr/share/google-chrome/extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn.json &&
   -f /usr/share/microsoft-edge/extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn.json ]]; then
   skip "the Claude extension is already seeded here; skipping its elevation check"
 else
