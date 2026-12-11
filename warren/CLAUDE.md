@@ -1,4 +1,4 @@
-# gliff
+# warren
 
 Run `scripts/check.sh` before every push or PR. It runs the CI checks
 (rustfmt, clippy with warnings as errors, the unit tests); a clippy warning

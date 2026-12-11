@@ -129,7 +129,7 @@ printf 'spoof\n' >"$state/theme/icons/custom-app.svg"
 printf 'mine\n' >"$apps/omacut.svg"
 mkdir -p "$sets/papercraft"
 printf '<svg>{{ icon_main }}</svg>\n' >"$sets/papercraft/plain.svg.tpl"
-printf 'drawn\n' >"$sets/papercraft/gliff.svg"
+printf 'drawn\n' >"$sets/papercraft/warren.svg"
 ln -s "$test_tmp/gone/omacalc.svg" "$apps/omacalc.svg"
 mkdir -p "$test_tmp/stubs"
 printf '#!/bin/bash\nexit 0\n' >"$test_tmp/stubs/anarchy-notification-send"
@@ -145,7 +145,7 @@ for tpl in "$ROOT"/icons/papercraft/*.tpl; do
 done
 [[ $(<"$state/icons/hype.svg") != "shipped" && ! -e $apps/custom-app.svg ]] || fail "a theme supplies the icons' colors and no icons of its own"
 [[ $(<"$state/icons/plain.svg") == "<svg>#"* && -L $apps/plain.svg ]] || fail "a user's icon template lies over the built-in set's"
-[[ $(<"$state/icons/gliff.svg") == "drawn" ]] || fail "a user's finished icon replaces the built-in set's template"
+[[ $(<"$state/icons/warren.svg") == "drawn" ]] || fail "a user's finished icon replaces the built-in set's template"
 [[ $(readlink "$apps/omawrite.svg") == "$state/icons/omawrite.svg" ]] || fail "app icons link over the packaged ones"
 [[ $(<"$apps/omacut.svg") == "mine" ]] || fail "app icons leave an icon the user put there"
 [[ $(readlink "$apps/omacalc.svg") == "$state/icons/omacalc.svg" ]] || fail "app icons replace a dangling link at their name"
@@ -324,7 +324,7 @@ pass "removing an icon set never wipes one picked at the same moment"
 printf 'accent = "nope"\nbackground = "#1a1b26"\nforeground = "#a9b1d6"\n' >"$state/theme/colors.toml"
 set_icons
 [[ ! -e $state/icons/omawrite.svg && ! -L $apps/omawrite.svg ]] || fail "a theme that can't draw app icons brings the packaged ones back"
-[[ $(<"$state/icons/gliff.svg") == "drawn" ]] || fail "an icon that needs no colors stays under a theme that can't draw the rest"
+[[ $(<"$state/icons/warren.svg") == "drawn" ]] || fail "an icon that needs no colors stays under a theme that can't draw the rest"
 pass "a theme that can't draw app icons brings the packaged ones back"
 
 if timeout 2s "$ROOT/bin/anarchy-theme-color" --file >/dev/null 2>&1; then

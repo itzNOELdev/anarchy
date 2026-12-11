@@ -2,16 +2,16 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Drives the real remote-session service against a stub gliff-server on PATH:
+// Drives the real remote-session service against a stub warren-server on PATH:
 // idle at start, active with the ssh peer once a server runs, idle again after
 // it exits. The service is never refreshed by hand: a one-shot grim capture
-// raises the same Hyprland screencast event that gliff-server does, so the
+// raises the same Hyprland screencast event that warren-server does, so the
 // event path is what gets exercised.
 ShellRoot {
   id: root
 
   property string resultPath: Quickshell.env("ANARCHY_QML_TEST_RESULT")
-  property string stubBin: Quickshell.env("ANARCHY_QML_TEST_STUB_BIN") || "gliff-server"
+  property string stubBin: Quickshell.env("ANARCHY_QML_TEST_STUB_BIN") || "warren-server"
   property string stubPidFile: Quickshell.env("ANARCHY_QML_TEST_STUB_PID")
   property var failures: []
   property var service: null
@@ -126,16 +126,16 @@ ShellRoot {
     }
 
     waitFor(function() { return service.stateLoaded === true }, 3000, "service probes on startup", function() {
-      root.assertTrue(service.active === false, "service starts idle without a gliff server")
+      root.assertTrue(service.active === false, "service starts idle without a warren server")
       Quickshell.execDetached(["bash", "-c", "SSH_CONNECTION='10.0.0.5 51234 10.0.0.1 22' " + root.shellQuote(root.stubBin) + " --stdio & echo $! > " + root.shellQuote(root.stubPidFile)])
       // Each capture raises a screencast event; the first one after the stub
       // is up is what should flip the service, with no refresh() by hand.
-      waitFor(function() { return service.active === true }, 4000, "a screencast event makes the service report the session while gliff-server runs", function() {
+      waitFor(function() { return service.active === true }, 4000, "a screencast event makes the service report the session while warren-server runs", function() {
         root.assertTrue(JSON.stringify(service.peers) === JSON.stringify(["10.0.0.5"]), "service reports the ssh peer, got " + JSON.stringify(service.peers))
         root.checkCaptureOverride(true, function() {
           root.replaceService(component, function() {
             Quickshell.execDetached(["bash", "-c", "kill \"$(cat " + root.shellQuote(root.stubPidFile) + ")\""])
-            waitFor(function() { return service.active === false }, 5000, "service returns to idle once gliff-server exits", function() {
+            waitFor(function() { return service.active === false }, 5000, "service returns to idle once warren-server exits", function() {
               root.checkCaptureOverride(false, function() {
                 // Destroy immediately after queueing an enable: cleanup must win
                 // even if Hyprland receives that enable after the destruction.

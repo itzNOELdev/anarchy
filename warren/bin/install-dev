@@ -25,20 +25,20 @@ applications = data_home / "applications"
 applications.mkdir(parents=True, exist_ok=True)
 # Launchers cache icons by path, so a changed icon at the same path keeps showing the old
 # one. Install a copy named after its contents and point the entry at that.
-source_icon = root / "pkgbuild/gliff.svg"
+source_icon = root / "pkgbuild/warren.svg"
 icons = data_home / "icons"
 icons.mkdir(parents=True, exist_ok=True)
-icon = icons / f"gliff-dev-{hashlib.sha1(source_icon.read_bytes()).hexdigest()[:8]}.svg"
-for stale in icons.glob("gliff-dev-*.svg"):
+icon = icons / f"warren-dev-{hashlib.sha1(source_icon.read_bytes()).hexdigest()[:8]}.svg"
+for stale in icons.glob("warren-dev-*.svg"):
     if stale != icon:
         stale.unlink()
 shutil.copyfile(source_icon, icon)
-entry = applications / "gliff-dev.desktop"
+entry = applications / "warren-dev.desktop"
 entry.write_text(
     "[Desktop Entry]\n"
     "Type=Application\n"
-    "Name=Gliff (Development)\n"
-    "Comment=Build and launch Gliff from the development checkout\n"
+    "Name=Warren (Development)\n"
+    "Comment=Build and launch Warren from the development checkout\n"
     f"Exec={exec_argument(root / 'bin/dev')}\n"
     f"Icon={desktop_string(icon)}\n"
     "Terminal=false\n"

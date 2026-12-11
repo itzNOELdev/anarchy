@@ -58,7 +58,7 @@ impl ShmBuffer {
         D: Dispatch<WlShmPool, ()> + Dispatch<WlBuffer, ()> + 'static,
     {
         let layout = ShmLayout::new(width, height)?;
-        let fd = memfd_create(c"gliff-cursor", MFdFlags::MFD_CLOEXEC)
+        let fd = memfd_create(c"warren-cursor", MFdFlags::MFD_CLOEXEC)
             .map_err(|e| Error::Capture(format!("memfd: {e}")))?;
         let file = File::from(fd);
         file.set_len(layout.len)?;

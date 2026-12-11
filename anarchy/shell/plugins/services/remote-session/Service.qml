@@ -4,7 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import "RemoteSessionModel.js" as RemoteSessionModel
 
-// Watches for gliff-server, the Hyprland remote desktop, so the machine being
+// Watches for warren-server, the Hyprland remote desktop, so the machine being
 // controlled can see that someone is on it: the RemoteSession bar indicator
 // reads `active` and `peers`.
 Item {
@@ -56,9 +56,9 @@ Item {
   Component.onCompleted: refresh()
   Component.onDestruction: root.setCaptureOverride(false, true)
 
-  // gliff-server captures the screen through ext-image-copy-capture, so a
+  // warren-server captures the screen through ext-image-copy-capture, so a
   // session start surfaces as a Hyprland screencast event. The probe decides
-  // whether it was gliff or another screencopy client, and a short debounce
+  // whether it was warren or another screencopy client, and a short debounce
   // folds the event bursts Hyprland sends around one transition into one probe.
   Connections {
     target: Hyprland

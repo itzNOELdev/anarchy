@@ -1,0 +1,17 @@
+[package]
+name = "warren-vk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ash = "0.38"
+drm-fourcc.workspace = true
+warren-proto.workspace = true
+warren-va.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

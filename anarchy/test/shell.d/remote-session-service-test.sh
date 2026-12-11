@@ -78,7 +78,7 @@ SH
 chmod +x "$QML_FIXTURE_TMP/bin/hyprctl"
 
 # Launch the stub directly under a per-test process name so no process named
-# gliff-server is ever visible to a live anarchy-shell, and a real gliff-server
+# warren-server is ever visible to a live anarchy-shell, and a real warren-server
 # session cannot break this fixture's idle or peer assertions.
 cat >"$QML_FIXTURE_TMP/bin/$stub_name" <<'SH'
 #!/bin/bash
@@ -90,7 +90,7 @@ chmod +x "$QML_FIXTURE_TMP/bin/$stub_name"
 
 cat >"$QML_FIXTURE_TMP/bin/pgrep" <<SH
 #!/bin/bash
-if [[ \${1:-} == "-x" && \${2:-} == "-u" && \${4:-} == "gliff-server" ]] && (( \$# == 4 )); then
+if [[ \${1:-} == "-x" && \${2:-} == "-u" && \${4:-} == "warren-server" ]] && (( \$# == 4 )); then
   exec $(printf "%q" "$real_pgrep") -x -u "\$3" $(printf "%q" "$stub_name")
 else
   exec $(printf "%q" "$real_pgrep") "\$@"
@@ -104,7 +104,7 @@ eval_hyprctl "anarchy_test_capture_run = \"$run_id\"; anarchy_test_capture_owner
 ANARCHY_QML_TEST_STUB_BIN="$QML_FIXTURE_TMP/bin/$stub_name" \
 ANARCHY_QML_TEST_STUB_PID="$QML_FIXTURE_TMP/stub.pid" \
 ANARCHY_QML_TEST_FRAME="$QML_FIXTURE_TMP/frame.png" \
-  run_qml_fixture remote-session "remote session service tracks a gliff-server session"
+  run_qml_fixture remote-session "remote session service tracks a warren-server session"
 
 [[ -s $QML_FIXTURE_TMP/frame.png ]] || fail "the fixture raised screencast events through grim"
 pass "the fixture raised screencast events through grim"

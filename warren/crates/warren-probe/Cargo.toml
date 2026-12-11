@@ -1,0 +1,29 @@
+[package]
+name = "warren-probe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+png.workspace = true
+wayland-client.workspace = true
+hypr-ipc.workspace = true
+hypr-wl.workspace = true
+hypr-capture.workspace = true
+hypr-input.workspace = true
+warren-transport.workspace = true
+warren-proto.workspace = true
+warren-vk.workspace = true
+warren-va.workspace = true
+warren-sw.workspace = true
+drm-fourcc.workspace = true
+tokio.workspace = true
+bytes.workspace = true

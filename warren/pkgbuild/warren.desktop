@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Remote Anarchy
+GenericName=Remote Desktop Client
+Comment=Remote-desktop another Anarchy machine over SSH
+Exec=warren
+Icon=warren
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=remote;desktop;ssh;anarchy;hyprland;warren;
+StartupWMClass=warren

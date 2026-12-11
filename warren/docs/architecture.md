@@ -1,6 +1,6 @@
-# gliff architecture and design
+# warren architecture and design
 
-gliff remote-desktops a Hyprland session to another Hyprland machine over SSH.
+warren remote-desktops a Hyprland session to another Hyprland machine over SSH.
 This document covers what is built, the design choices behind it, and what is
 still pending. Building, running a development setup and the testing tools
 are in `docs/development.md`.
@@ -32,7 +32,7 @@ back to the CPU. On the client the two VA-API decoders write their surfaces,
 the recombine shader samples them through the same kind of import and
 writes a linear BGRX image, and GTK imports that image as a dmabuf texture.
 
-Without a VA-API H.264 codec, either end falls back to the CPU tier (`gliff-sw`,
+Without a VA-API H.264 codec, either end falls back to the CPU tier (`warren-sw`,
 `--video cpu`): the server maps the captured buffer and converts BGRA to
 I420 in one fused fixed-point pass (AVX2 row kernels chosen at run time,
 rows spread over rayon), OpenH264 encodes it on up to four threads, and the
@@ -47,20 +47,20 @@ video, cursor and pongs flow server→client.
 
 | Crate | Role | `unsafe` |
 |---|---|---|
-| `gliff-proto` | wire messages, framing header, CPU reference for colour and the AVC444 split/recombine | none |
-| `gliff-transport` | `Framed` length-prefixed IO with out-of-band payloads (`write_vectored`), the clipboard transfer engine and file spool, ssh spawn | none |
+| `warren-proto` | wire messages, framing header, CPU reference for colour and the AVC444 split/recombine | none |
+| `warren-transport` | `Framed` length-prefixed IO with out-of-band payloads (`write_vectored`), the clipboard transfer engine and file spool, ssh spawn | none |
 | `hypr-ipc` | Hyprland control socket (instance discovery, outputs, options) | none |
 | `hypr-wl` | shared Wayland plumbing (connect, globals, output/seat tracking, calloop runner) | none |
 | `hypr-capture` | output + cursor capture into GBM dmabufs on a calloop thread | none |
 | `hypr-input` | virtual keyboard (xkb state) + virtual pointer + clipboard bridge (mime types and pipes) on calloop threads | none |
-| `gliff-va` | libva display, H.264 encode/decode contexts on driver-owned surfaces, dmabuf export, the H.264 header parser and writer | yes, libva calls through committed bindgen output |
-| `gliff-vk` | Vulkan device, dmabuf import/export, split/recombine compute, the pipeline that hands surfaces to `gliff-va` | yes, Vulkan API calls |
-| `gliff-sw` | CPU fallback with OpenH264 encode/decode, fused BGRA<->I420 conversion | the encoder trace level through the raw API, and the AVX2 row kernels (pointer loads and stores) |
-| `gliff-server` | ties capture+input+encoder to the protocol; `--stdio`/`--listen` | none |
-| `gliff` | GTK4/libadwaita UI, decode worker | one block: hands GTK a dmabuf fd |
-| `gliff-probe` | environment checks and the headless test client | none |
+| `warren-va` | libva display, H.264 encode/decode contexts on driver-owned surfaces, dmabuf export, the H.264 header parser and writer | yes, libva calls through committed bindgen output |
+| `warren-vk` | Vulkan device, dmabuf import/export, split/recombine compute, the pipeline that hands surfaces to `warren-va` | yes, Vulkan API calls |
+| `warren-sw` | CPU fallback with OpenH264 encode/decode, fused BGRA<->I420 conversion | the encoder trace level through the raw API, and the AVX2 row kernels (pointer loads and stores) |
+| `warren-server` | ties capture+input+encoder to the protocol; `--stdio`/`--listen` | none |
+| `warren` | GTK4/libadwaita UI, decode worker | one block: hands GTK a dmabuf fd |
+| `warren-probe` | environment checks and the headless test client | none |
 
-`gliff-vk` wraps `ash` and `gliff-va` wraps libva; both APIs are `unsafe`
+`warren-vk` wraps `ash` and `warren-va` wraps libva; both APIs are `unsafe`
 because they cannot check lifetimes or synchronisation. The crates expose
 plain Rust types (`Gpu`, `Encoder`, `Decoder`, `DisplayFrame`, `Surface`).
 Every crate with `unsafe` documents the safety requirements at each block.
@@ -68,7 +68,7 @@ Every crate with `unsafe` documents the safety requirements at each block.
 ## Key design choices
 
 - **SSH is the only transport.** The server opens no port in production; the
-  client spawns `ssh -T host gliff-server --stdio` and the protocol runs over
+  client spawns `ssh -T host warren-server --stdio` and the protocol runs over
   that pipe. `--listen`/`--connect` exist for local development only and have no
   auth. Each frame is a header (body and payload lengths), a CBOR message with
   numeric keys, then any payload; large video and cursor payloads ride outside
@@ -80,12 +80,12 @@ Every crate with `unsafe` documents the safety requirements at each block.
   covers the payload too. Anything new is sent only to a peer that listed the
   matching feature in the handshake. `PROTOCOL_VERSION` changes only for a
   break those rules cannot absorb; the rules are at the top of
-  `crates/gliff-proto/src/msg.rs`.
+  `crates/warren-proto/src/msg.rs`.
 
 - **Ending a session.** A dropped link or a `ServerMsg::Error` such as
   `ERROR_SETUP` (256) makes the client reconnect; codes 1 to 255 mean the
   two ends cannot work together, so it stops. SIGTERM or SIGINT on
-  `gliff-server` sends `ERROR_ENDED_BY_HOST` (257), waits up to 500 ms for
+  `warren-server` sends `ERROR_ENDED_BY_HOST` (257), waits up to 500 ms for
   it to be written, tears the session down in order (held keys released, a
   headless output removed) and exits 0. The client then leaves that tab
   disconnected until it is clicked. Clients that predate code 257 reconnect
@@ -108,8 +108,8 @@ Every crate with `unsafe` documents the safety requirements at each block.
   the path MTU, a nonce counter with a replay window, a NACK-or-re-keyframe
   policy, pacing, and one open UDP port on the server that silently drops
   unauthenticated packets. To measure
-  again: client `RUST_LOG=info,gliff_vk=debug`, server
-  `--server-bin 'env RUST_LOG=info,gliff_server=debug gliff-server'`, compare
+  again: client `RUST_LOG=info,warren_vk=debug`, server
+  `--server-bin 'env RUST_LOG=info,warren_server=debug warren-server'`, compare
   the `queued frame`, `output write completed`, and `decode + recombine`
   timestamps, and sample
   `ss -tin` on the server for retransmits.
@@ -124,13 +124,13 @@ Every crate with `unsafe` documents the safety requirements at each block.
   keyframes, delay-based control that ignores random loss).
 
 - **4:4:4 by two 4:2:0 streams (AVC444).** Hardware H.264 encoders only do
-  4:2:0, which blurs coloured text. gliff splits full 4:4:4 into a main stream
+  4:2:0, which blurs coloured text. warren splits full 4:4:4 into a main stream
   (luma + even-position chroma) and an auxiliary stream (the dropped chroma), and
   recombines them bit-exactly on the client. Unlike RDP AVC444 v1 we do not
   average or filter the main chroma, because we own both ends, so the split and
   recombine are a lossless inverse pair. The CPU implementation in
-  `gliff-proto::chroma` is unit-tested through 1080p and is the oracle the
-  compute shaders are checked against (`gliff-probe pipeline`).
+  `warren-proto::chroma` is unit-tested through 1080p and is the oracle the
+  compute shaders are checked against (`warren-probe pipeline`).
   `--low-bandwidth` drops to a single 4:2:0 stream with chroma upsampled on
   decode.
 
@@ -143,7 +143,7 @@ Every crate with `unsafe` documents the safety requirements at each block.
   Vulkan, never the reverse: AMD's encoder refuses external input buffers.
   The two APIs meet at CPU waits, which the pipeline already had: the split
   submission blocks before the encoder starts, and `vaSyncSurface` precedes
-  the recombine. gliff writes its own SPS, PPS and slice headers and hands
+  the recombine. warren writes its own SPS, PPS and slice headers and hands
   them to the driver as packed headers, so one path serves both vendors.
 
 - **Low-delay H.264.** The encoder emits IDR then P frames with one reference
@@ -171,7 +171,7 @@ Every crate with `unsafe` documents the safety requirements at each block.
   The session keeps processing input while a video write is blocked, and a
   write that outlives a frame interval is a congestion signal of its own.
 
-- **Rate control and the quality ladder** (`gliff-server/src/rate.rs`). A
+- **Rate control and the quality ladder** (`warren-server/src/rate.rs`). A
   transport-independent `LinkEstimator` pairs acks by frame id and measures
   the base RTT (10 s windowed minimum, seeded by a handshake ping before the
   first frame), RFC 6298 mdev with an adaptive queueing threshold, and a
@@ -201,7 +201,7 @@ Every crate with `unsafe` documents the safety requirements at each block.
 
 - **Threading.** Each pipeline lives on one thread: the server loop and the
   client decode worker are current-thread tokio runtimes that own their
-  `gliff-vk` objects. Capture and input each own a Wayland connection on their
+  `warren-vk` objects. Capture and input each own a Wayland connection on their
   own calloop thread and talk to the async side through channels; the capture
   thread hands the whole `CapturedFrame` (its dmabuf) to the encoder, which
   releases the ring slot when the encode has finished. On both peers, reads and
@@ -222,24 +222,24 @@ Every crate with `unsafe` documents the safety requirements at each block.
   The picture and pointer mapping share the same layout. In fullscreen the
   header leaves the layout and slides in over the picture at the top edge.
 
-- **Theme.** `theme.rs` reads Omarchy 4's `colors.toml` with the same lenient
-  line parser and fallback chain as `omarchy-theme-color`, and emits a `:root`
+- **Theme.** `theme.rs` reads Anarchy 4's `colors.toml` with the same lenient
+  line parser and fallback chain as `anarchy-theme-color`, and emits a `:root`
   block that overrides the libadwaita palette variables (`--window-bg-color`,
   `--accent-bg-color`, `--headerbar-bg-color`, ...). Adwaita derives the rest
   (standalone accent, borders, shades) from those, so every widget follows.
   The light/dark scheme is forced from the palette's `mode` rather than the
-  desktop setting, so the base stylesheet always matches the colours. Omarchy
+  desktop setting, so the base stylesheet always matches the colours. Anarchy
   swaps the `current/theme` directory atomically on a switch, so a
   `GFileMonitor` on `current/` watches for that child and re-applies after a
-  short debounce. With no Omarchy state directory the module does nothing.
+  short debounce. With no Anarchy state directory the module does nothing.
 
 - **Cursor.** The remote cursor is shown as the video widget's own cursor, so
   the local compositor draws it at the real pointer with no added latency; it is
   never baked into the video. An image with no visible shape falls back to the
   default pointer (see `hardware-quirks.md` for why Hyprland sends those).
 
-- **Clipboard.** Lazy, typed and chunked; `gliff_proto::clipboard` has the
-  rules and `gliff_transport::clipboard` the engine both peers run. A new
+- **Clipboard.** Lazy, typed and chunked; `warren_proto::clipboard` has the
+  rules and `warren_transport::clipboard` the engine both peers run. A new
   selection is announced as an `Offer` of mime types (plus a file list when it
   holds a `text/uri-list`); the peer advertises the same on its own clipboard
   and sends a `Request` only when an application there pastes. Each offer
@@ -278,7 +278,7 @@ Every crate with `unsafe` documents the safety requirements at each block.
 ## Measurements
 
 On an AMD Radeon RX 7600 (RADV for compute, radeonsi for the codec, Mesa
-26.2), release build, 1920x1080 Dual420, from `gliff-probe roundtrip`,
+26.2), release build, 1920x1080 Dual420, from `warren-probe roundtrip`,
 2026-09-28:
 
 | Stage | Time per frame |
@@ -291,7 +291,7 @@ encode hardware itself, which serialises the two streams, so a 1080p Dual420
 frame costs about two encodes' worth of time.
 
 The CPU tier on a Ryzen 7 7840U (16 threads), Single420,
-from `gliff-probe --video cpu roundtrip --single` on moving synthetic
+from `warren-probe --video cpu roundtrip --single` on moving synthetic
 content, 2026-09-25:
 
 | Stage | 1080p | 4K |
@@ -306,11 +306,11 @@ Before the fused kernels and the encoder threads the same runs took
 the conversion alone at ~4 ms / ~18 ms per side. The multi-slice stream
 is about 8% larger at the same quality. In the `lan` bench at 1080p with
 both ends on the CPU tier (a nested desktop, `--video cpu`,
-`GLIFF_VIDEO=cpu`), the server's per-frame time fell from p50 32.7 ms to
+`WARREN_VIDEO=cpu`), the server's per-frame time fell from p50 32.7 ms to
 21 ms, of which the capture-buffer read is 1.8 ms and the rest is
 OpenH264 (49.5 ms on one thread), and the client's decode from p50
 12.9 ms to 4.3 ms; the bench's damage cadence caps both runs near 30 fps. The server adapts the CBR
-target to the link (`gliff-server/src/rate.rs`); a slow link gives up frame
+target to the link (`warren-server/src/rate.rs`); a slow link gives up frame
 rate first, then chroma, then resolution.
 
 Shaped-link runs (`scripts/bench.sh`, nested Hyprland, 2560x1440 headless,
@@ -335,7 +335,7 @@ Not yet built, roughly in priority order:
 
 1. **Optional AV1 for outputs above 4096 wide.** The VCN H.264 encoder
    stops at 4096x4096 (the kernel amdgpu codec table, reported through
-   VA-API as the maximum picture size, which `gliff-probe gpu` prints), so
+   VA-API as the maximum picture size, which `warren-probe gpu` prints), so
    a 5K output streams at 4096x2304 today: the
    server scales the stream to the encoder maximum and the client scales it
    back up. AV1 and HEVC on the same engine reach 8192x4352. AV1 is the
@@ -374,13 +374,13 @@ items surfaced by code review.
 
 ## Dependencies and binaries
 
-The binaries are dynamically linked: `gliff-server`/`gliff-probe` need
+The binaries are dynamically linked: `warren-server`/`warren-probe` need
 libvulkan, libva, libva-drm, libgbm, libdrm, libwayland-client, libxkbcommon
 and libc; the Vulkan loader `dlopen`s the GPU's ICD and libva the GPU's VA
-driver; `gliff` additionally pulls the full GTK4 runtime. A normal Hyprland
+driver; `warren` additionally pulls the full GTK4 runtime. A normal Hyprland
 desktop already has all of these (they are the `pkgbuild/PKGBUILD` `depends`). The Rust
 side is `ash` (thin generated bindings, no C build step) and committed
-bindgen output for libva (`crates/gliff-va/bindings/gen.sh` regenerates it)
+bindgen output for libva (`crates/warren-va/bindings/gen.sh` regenerates it)
 plus the Wayland, GTK and async crates. The compute shaders are committed as
 SPIR-V, so no shader compiler is needed to build; rerun
-`crates/gliff-vk/shaders/build.sh` (needs `glslc`) after editing a shader.
+`crates/warren-vk/shaders/build.sh` (needs `glslc`) after editing a shader.

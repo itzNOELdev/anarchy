@@ -1,5 +1,5 @@
-gliff includes OpenH264 (https://github.com/cisco/openh264), which is
-linked into the gliff binaries. OpenH264 is distributed under this license:
+warren includes OpenH264 (https://github.com/cisco/openh264), which is
+linked into the warren binaries. OpenH264 is distributed under this license:
 
 Copyright (c) 2013, Cisco Systems
 All rights reserved.

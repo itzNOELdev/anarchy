@@ -1,18 +1,18 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/gliff-proto",
-    "crates/gliff-transport",
+    "crates/warren-proto",
+    "crates/warren-transport",
     "crates/hypr-ipc",
     "crates/hypr-wl",
     "crates/hypr-capture",
     "crates/hypr-input",
-    "crates/gliff-va",
-    "crates/gliff-vk",
-    "crates/gliff-sw",
-    "crates/gliff",
-    "crates/gliff-server",
-    "crates/gliff-probe",
+    "crates/warren-va",
+    "crates/warren-vk",
+    "crates/warren-sw",
+    "crates/warren",
+    "crates/warren-server",
+    "crates/warren-probe",
 ]
 
 [workspace.package]
@@ -28,15 +28,15 @@ unsafe_op_in_unsafe_fn = "deny"
 undocumented_unsafe_blocks = "warn"
 
 [workspace.dependencies]
-gliff-proto = { path = "crates/gliff-proto" }
-gliff-transport = { path = "crates/gliff-transport" }
+warren-proto = { path = "crates/warren-proto" }
+warren-transport = { path = "crates/warren-transport" }
 hypr-ipc = { path = "crates/hypr-ipc" }
 hypr-wl = { path = "crates/hypr-wl" }
 hypr-capture = { path = "crates/hypr-capture" }
 hypr-input = { path = "crates/hypr-input" }
-gliff-va = { path = "crates/gliff-va" }
-gliff-vk = { path = "crates/gliff-vk" }
-gliff-sw = { path = "crates/gliff-sw" }
+warren-va = { path = "crates/warren-va" }
+warren-vk = { path = "crates/warren-vk" }
+warren-sw = { path = "crates/warren-sw" }
 openh264 = { version = "0.9", features = ["source"] }
 openh264-sys2 = "0.9"
 

@@ -56,7 +56,7 @@ pub struct Rect {
     pub height: i32,
 }
 
-/// What the capture ring is made of, from `--capture` or `GLIFF_CAPTURE`.
+/// What the capture ring is made of, from `--capture` or `WARREN_CAPTURE`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CaptureMode {
     /// GBM dmabufs, dropping to wl_shm when the compositor offers no dmabuf,
@@ -74,7 +74,7 @@ pub enum CaptureMode {
 }
 
 impl CaptureMode {
-    /// `auto`, `dmabuf` or `shm` from the CLI, else `GLIFF_CAPTURE`, else
+    /// `auto`, `dmabuf` or `shm` from the CLI, else `WARREN_CAPTURE`, else
     /// `Auto`.
     pub fn resolve(cli: Option<&str>) -> Self {
         let parse = |s: &str, from: &str| match s {
@@ -92,9 +92,9 @@ impl CaptureMode {
         if let Some(mode) = cli.and_then(|s| parse(s, "--capture")) {
             return mode;
         }
-        std::env::var("GLIFF_CAPTURE")
+        std::env::var("WARREN_CAPTURE")
             .ok()
-            .and_then(|s| parse(&s, "GLIFF_CAPTURE"))
+            .and_then(|s| parse(&s, "WARREN_CAPTURE"))
             .unwrap_or_default()
     }
 }
@@ -142,7 +142,7 @@ pub fn render_node(explicit: Option<&std::path::Path>) -> PathBuf {
 pub fn render_node_for_target(explicit: Option<&std::path::Path>, target: &Target) -> PathBuf {
     explicit
         .map(std::path::Path::to_path_buf)
-        .or_else(|| std::env::var_os("GLIFF_RENDER_NODE").map(PathBuf::from))
+        .or_else(|| std::env::var_os("WARREN_RENDER_NODE").map(PathBuf::from))
         .or_else(|| device::compositor_render_node(target))
         .unwrap_or_else(|| PathBuf::from(DEFAULT_RENDER_NODE))
 }
@@ -517,7 +517,7 @@ mod tests {
 
     /// A memfd holding `rows` rows of `stride` bytes, each pixel `[x, y, 0x7f, 0xff]`.
     fn frame(stride: usize, rows: usize) -> File {
-        let file = File::from(memfd_create(c"gliff-test", MFdFlags::MFD_CLOEXEC).unwrap());
+        let file = File::from(memfd_create(c"warren-test", MFdFlags::MFD_CLOEXEC).unwrap());
         let mut bytes = vec![0u8; stride * rows];
         for (y, row) in bytes.chunks_exact_mut(stride).enumerate() {
             for (x, p) in row.chunks_exact_mut(4).enumerate() {

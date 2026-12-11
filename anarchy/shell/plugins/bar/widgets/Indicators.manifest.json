@@ -39,7 +39,7 @@
           {
             "value": "RemoteSession",
             "label": "Remote session",
-            "description": "Warning while someone is connected through gliff"
+            "description": "Warning while someone is connected through warren"
           },
           {
             "value": "Reminder",

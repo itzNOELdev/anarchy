@@ -78,7 +78,7 @@ mod tests {
     #[test]
     fn explicit_render_node_does_not_require_a_compositor() {
         let target = Target {
-            display: Some("/nonexistent/gliff-test-wayland".into()),
+            display: Some("/nonexistent/warren-test-wayland".into()),
             instance: None,
         };
         let explicit = Path::new("/dev/dri/renderD129");
@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn resolves_primary_feedback_to_matching_render_node() {
-        let dir = std::env::temp_dir().join(format!("gliff-drm-device-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("warren-drm-device-{}", std::process::id()));
         let drm = dir.join("226:1/device/drm");
         std::fs::create_dir_all(drm.join("card1")).unwrap();
         std::fs::create_dir_all(drm.join("renderD129")).unwrap();

@@ -1,12 +1,12 @@
 # Maintainer: Kevin McConnell <kevin@37signals.com>
-pkgname=gliff
+pkgname=warren
 pkgver=$(sed -n 's/^version = "\(.*\)"/\1/p' "$startdir/../Cargo.toml" | head -1)
 pkgrel=1
 pkgdesc="Hyprland remote desktop over SSH (GPU H.264, 4:4:4)"
 arch=('x86_64')
 url="https://github.com/omacom/gliff"
 license=('MIT' 'BSD-2-Clause')
-install='gliff.install'
+install='warren.install'
 options=('!debug' '!lto')
 depends=(
   'dbus'
@@ -41,13 +41,13 @@ build() {
 package() {
   cd "$startdir/.."
 
-  install -Dm755 target/release/gliff "$pkgdir/usr/bin/gliff"
-  install -Dm755 target/release/gliff-server "$pkgdir/usr/bin/gliff-server"
-  install -Dm755 target/release/gliff-probe "$pkgdir/usr/bin/gliff-probe"
+  install -Dm755 target/release/warren "$pkgdir/usr/bin/warren"
+  install -Dm755 target/release/warren-server "$pkgdir/usr/bin/warren-server"
+  install -Dm755 target/release/warren-probe "$pkgdir/usr/bin/warren-probe"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
-  install -Dm644 pkgbuild/gliff.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/gliff.svg"
-  install -Dm644 pkgbuild/gliff.desktop "$pkgdir/usr/share/applications/gliff.desktop"
+  install -Dm644 pkgbuild/warren.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/warren.svg"
+  install -Dm644 pkgbuild/warren.desktop "$pkgdir/usr/share/applications/warren.desktop"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
   install -Dm644 docs/hardware-quirks.md "$pkgdir/usr/share/doc/$pkgname/hardware-quirks.md"
 }

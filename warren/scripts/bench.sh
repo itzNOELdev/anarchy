@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Benchmark a gliff-server and stream-bench pair on a shaped link, inside a
+# Benchmark a warren-server and stream-bench pair on a shaped link, inside a
 # nested Hyprland (run from a Hyprland session):
 #   scripts/bench.sh <label> [seconds] [-- server args...]
 #
@@ -34,8 +34,8 @@ LABEL=${1:?usage: bench.sh <label> [seconds] [-- server args...]}
 SECS=${2:-20}
 shift 2 2>/dev/null || shift $#
 [ "${1:-}" = "--" ] && shift
-PROBE=target/release/gliff-probe
-SERVER=target/release/gliff-server
+PROBE=target/release/warren-probe
+SERVER=target/release/warren-server
 [ -x "$PROBE" ] && [ -x "$SERVER" ] || { echo "build first: cargo build --release" >&2; exit 1; }
 [ -n "${WAYLAND_DISPLAY:-}" ] || { echo "run inside a Wayland (Hyprland) session" >&2; exit 1; }
 [ "${BENCH_MOTION_SOURCE:-notify}" != video ] || [ -n "${BENCH_MIRROR:-}" ] || { echo "video motion needs BENCH_MIRROR=1" >&2; exit 1; }
@@ -65,7 +65,7 @@ misc { disable_hyprland_logo = true; disable_splash_rendering = true }
 ecosystem { no_update_news = true; no_donation_nag = true }
 HYPR
 before=$(ls "$XDG_RUNTIME_DIR/hypr" 2>/dev/null)
-WAYLAND_DISPLAY="$WAYLAND_DISPLAY" HYPRLAND_INSTANCE_SIGNATURE= setsid Hyprland -c "$CONF" >/tmp/gliff-bench-hypr.log 2>&1 &
+WAYLAND_DISPLAY="$WAYLAND_DISPLAY" HYPRLAND_INSTANCE_SIGNATURE= setsid Hyprland -c "$CONF" >/tmp/warren-bench-hypr.log 2>&1 &
 sleep 6
 NEST=$(comm -13 <(echo "$before" | sort) <(ls "$XDG_RUNTIME_DIR/hypr" | sort) | head -1)
 [ -n "$NEST" ] || { echo "nested Hyprland did not start" >&2; exit 1; }
@@ -87,7 +87,7 @@ fi
 sleep "${BENCH_SETTLE_SECS:-0}"
 
 PORT=$((9100 + RANDOM % 800))
-SLOG=/tmp/gliff-bench-server-$LABEL.log
+SLOG=/tmp/warren-bench-server-$LABEL.log
 echo "=== $LABEL (${W}x${H}, ${SECS}s, static=${BENCH_STATIC:-0}, server args: $*)"
 
 run_pair() {
@@ -115,7 +115,7 @@ run_pair() {
                 hyprctl dispatch focusmonitor "$BENCH_OUTPUT" >/dev/null
                 exec env SDL_VIDEODRIVER=wayland ffplay -loglevel error -nostats -f lavfi \
                     -i "testsrc2=size=${W}x${H}:rate=60" -fs -window_title bench-motion \
-                    >"/tmp/gliff-bench-motion-$LABEL.log" 2>&1
+                    >"/tmp/warren-bench-motion-$LABEL.log" 2>&1
             fi
             while true; do
                 hyprctl notify 1 300 0 "bench $RANDOM" >/dev/null 2>&1

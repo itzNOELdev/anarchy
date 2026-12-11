@@ -370,91 +370,91 @@ mod tests {
 
     #[test]
     fn set_dpms_falls_back_to_lua_only_when_asked() {
-        let (result, commands) = against_socket(&["ok"], |i| i.set_dpms("gliff-7", false));
+        let (result, commands) = against_socket(&["ok"], |i| i.set_dpms("warren-7", false));
         assert!(result.is_ok());
-        assert_eq!(commands, ["dispatch dpms off gliff-7"]);
+        assert_eq!(commands, ["dispatch dpms off warren-7"]);
 
         // What a Lua config answers the legacy form with.
-        const LUA: &str = "error: [string \"return hl.dispatch(dpms on gliff-7)...\"]:1: ')' expected near 'on'\n\n \u{2192} Note: dispatch in lua is a shorthand for hl.dispatch(...), your syntax might need to be updated.";
-        let (result, commands) = against_socket(&[LUA, "ok"], |i| i.set_dpms("gliff-7", true));
+        const LUA: &str = "error: [string \"return hl.dispatch(dpms on warren-7)...\"]:1: ')' expected near 'on'\n\n \u{2192} Note: dispatch in lua is a shorthand for hl.dispatch(...), your syntax might need to be updated.";
+        let (result, commands) = against_socket(&[LUA, "ok"], |i| i.set_dpms("warren-7", true));
         assert!(result.is_ok());
         assert_eq!(
             commands,
             [
-                "dispatch dpms on gliff-7",
-                r#"dispatch hl.dsp.dpms({ action = "on", monitor = "gliff-7" })"#,
+                "dispatch dpms on warren-7",
+                r#"dispatch hl.dsp.dpms({ action = "on", monitor = "warren-7" })"#,
             ]
         );
 
         let (result, commands) =
-            against_socket(&["monitor not found"], |i| i.set_dpms("gliff-7", true));
+            against_socket(&["monitor not found"], |i| i.set_dpms("warren-7", true));
         assert!(
             matches!(result, Err(Error::Command { response, .. }) if response == "monitor not found")
         );
-        assert_eq!(commands, ["dispatch dpms on gliff-7"]);
+        assert_eq!(commands, ["dispatch dpms on warren-7"]);
     }
 
     #[test]
     fn set_monitor_mode_falls_back_to_lua_when_keywords_are_rejected() {
         // A legacy (hyprlang) config takes the keyword as is.
         let (result, commands) = against_socket(&["ok"], |i| {
-            i.set_monitor_mode("gliff-7", 1600, 900, 60, 1.0)
+            i.set_monitor_mode("warren-7", 1600, 900, 60, 1.0)
         });
         assert!(result.is_ok());
-        assert_eq!(commands, ["keyword monitor gliff-7,1600x900@60,auto,1"]);
+        assert_eq!(commands, ["keyword monitor warren-7,1600x900@60,auto,1"]);
 
         // Hyprland 0.56 with a Lua config rejects keywords.
         let (result, commands) =
             against_socket(&["keyword can't work with non-legacy parsers", "ok"], |i| {
-                i.set_monitor_mode("gliff-7", 1600, 900, 60, 1.0)
+                i.set_monitor_mode("warren-7", 1600, 900, 60, 1.0)
             });
         assert!(result.is_ok());
         assert_eq!(
             commands,
             [
-                "keyword monitor gliff-7,1600x900@60,auto,1",
-                r#"eval hl.monitor({ output = "gliff-7", mode = "1600x900@60", position = "auto", scale = 1 })"#,
+                "keyword monitor warren-7,1600x900@60,auto,1",
+                r#"eval hl.monitor({ output = "warren-7", mode = "1600x900@60", position = "auto", scale = 1 })"#,
             ]
         );
 
         // Hyprland 0.57 removed the keyword request entirely.
         let (result, commands) = against_socket(&["unknown request", "ok"], |i| {
-            i.set_monitor_mode("gliff-7", 1600, 900, 60, 1.0)
+            i.set_monitor_mode("warren-7", 1600, 900, 60, 1.0)
         });
         assert!(result.is_ok());
         assert_eq!(
             commands,
             [
-                "keyword monitor gliff-7,1600x900@60,auto,1",
-                r#"eval hl.monitor({ output = "gliff-7", mode = "1600x900@60", position = "auto", scale = 1 })"#,
+                "keyword monitor warren-7,1600x900@60,auto,1",
+                r#"eval hl.monitor({ output = "warren-7", mode = "1600x900@60", position = "auto", scale = 1 })"#,
             ]
         );
 
         // Any other error does not fall back.
         let (result, commands) = against_socket(&["monitor not found"], |i| {
-            i.set_monitor_mode("gliff-7", 1600, 900, 60, 1.0)
+            i.set_monitor_mode("warren-7", 1600, 900, 60, 1.0)
         });
         assert!(
             matches!(result, Err(Error::Command { response, .. }) if response == "monitor not found")
         );
-        assert_eq!(commands, ["keyword monitor gliff-7,1600x900@60,auto,1"]);
+        assert_eq!(commands, ["keyword monitor warren-7,1600x900@60,auto,1"]);
     }
 
     #[test]
     fn cancelled_keep_awake_does_not_start_or_retry_ipc() {
-        let (result, commands) = against_socket(&[], |i| i.set_dpms_if("gliff-7", true, || false));
+        let (result, commands) = against_socket(&[], |i| i.set_dpms_if("warren-7", true, || false));
         assert!(result.is_ok());
         assert!(commands.is_empty());
 
         let calls = std::cell::Cell::new(0);
         let (result, commands) = against_socket(&["lua syntax error"], |i| {
-            i.set_dpms_if("gliff-7", true, || {
+            i.set_dpms_if("warren-7", true, || {
                 calls.set(calls.get() + 1);
                 calls.get() == 1
             })
         });
         assert!(result.is_ok());
-        assert_eq!(commands, ["dispatch dpms on gliff-7"]);
+        assert_eq!(commands, ["dispatch dpms on warren-7"]);
     }
 
     #[test]
@@ -464,7 +464,7 @@ mod tests {
                 .unwrap();
         assert!(m.dpms_status, "a monitor without the field counts as on");
         let m: Monitor = serde_json::from_str(
-            r#"{"id": 1, "name": "gliff-1", "width": 1280, "height": 712, "dpmsStatus": false}"#,
+            r#"{"id": 1, "name": "warren-1", "width": 1280, "height": 712, "dpmsStatus": false}"#,
         )
         .unwrap();
         assert!(!m.dpms_status);

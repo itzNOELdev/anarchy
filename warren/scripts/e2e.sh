@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# End-to-end test for gliff. Must run inside a Hyprland session (it starts a
+# End-to-end test for warren. Must run inside a Hyprland session (it starts a
 # nested Hyprland as the device under test). GPU (Vulkan + VA-API) checks run
 # when the machine has it; the CPU (OpenH264) checks always run.
 #
 # It exercises, and asserts PASS on:
-#   1. gliff-probe protocols / gpu / surfaces / encode-decode round-trips (GPU + CPU)
-#   2. gliff-probe pipeline: capture one frame and run the whole 4:4:4 path
+#   1. warren-probe protocols / gpu / surfaces / encode-decode round-trips (GPU + CPU)
+#   2. warren-probe pipeline: capture one frame and run the whole 4:4:4 path
 #   3. server --listen --headless  + serve-test client  (Dual420 4:4:4, GPU)
 #   4. server --listen --headless --low-bandwidth + serve-test (Single420, GPU)
 #   5. the CPU tier matrix: cpu<->cpu, gpu server -> cpu client, cpu server ->
@@ -36,8 +36,8 @@ command -v Hyprland >/dev/null || fail "Hyprland not found"
 
 echo "== building (release) =="
 cargo build --release --workspace >/dev/null 2>&1 || fail "build failed"
-PROBE=target/release/gliff-probe
-SERVER=target/release/gliff-server
+PROBE=target/release/warren-probe
+SERVER=target/release/warren-server
 
 echo "== starting nested Hyprland =="
 CONF=$(mktemp --suffix=-e2e-hypr.lua)
@@ -56,7 +56,7 @@ hl.config({
 })
 HYPR
 before=$(ls "$XDG_RUNTIME_DIR/hypr" 2>/dev/null)
-WAYLAND_DISPLAY="$WAYLAND_DISPLAY" HYPRLAND_INSTANCE_SIGNATURE= setsid Hyprland -c "$CONF" >/tmp/gliff-e2e-hypr.log 2>&1 &
+WAYLAND_DISPLAY="$WAYLAND_DISPLAY" HYPRLAND_INSTANCE_SIGNATURE= setsid Hyprland -c "$CONF" >/tmp/warren-e2e-hypr.log 2>&1 &
 sleep 6
 # The nested instance is the directory that was not there before we started it.
 NEST_SIG=$(comm -13 <(echo "$before" | sort) <(ls "$XDG_RUNTIME_DIR/hypr" | sort) | head -1)
@@ -116,7 +116,7 @@ run_server_test() {
     local port=$1; shift
     local label=$1; shift
     local client_video=$1; shift
-    "$SERVER" --listen "127.0.0.1:$port" --headless --instance "$NEST_SIG" "$@" >/tmp/gliff-e2e-server.log 2>&1 &
+    "$SERVER" --listen "127.0.0.1:$port" --headless --instance "$NEST_SIG" "$@" >/tmp/warren-e2e-server.log 2>&1 &
     local sp=$!; PIDS+=("$sp")
     sleep 2
     damage & local dp=$!; PIDS+=("$dp")
@@ -146,7 +146,7 @@ if [ "$HAS_GPU" = 1 ]; then
 fi
 
 echo "== 5b. sensitive clipboard selections are withheld =="
-cargo test --locked -p gliff clipboard_ui::tests::password_manager_selection_cannot_be_offered_or_read -- --ignored >/tmp/gliff-e2e-sensitive.log 2>&1 || fail "sensitive clipboard selection"
+cargo test --locked -p warren clipboard_ui::tests::password_manager_selection_cannot_be_offered_or_read -- --ignored >/tmp/warren-e2e-sensitive.log 2>&1 || fail "sensitive clipboard selection"
 echo "   sensitive clipboard selection PASS"
 
 echo "== 6. text clipboard both directions =="
@@ -160,11 +160,11 @@ pasted_is() { [ "$(wl-paste -n 2>/dev/null)" = "$1" ]; }
 paste_matches() { wl-paste --type "$1" 2>/dev/null | cmp -s - "$2"; }
 wait_recv() { for i in $(seq 1 60); do grep -q "$1" "$2" && return 0; sleep 0.25; done; return 1; }
 wl-copy "e2e-clip-in" 2>/dev/null
-"$SERVER" --listen 127.0.0.1:9042 --headless --instance "$NEST_SIG" >/tmp/gliff-e2e-server.log 2>&1 &
+"$SERVER" --listen 127.0.0.1:9042 --headless --instance "$NEST_SIG" >/tmp/warren-e2e-server.log 2>&1 &
 csp=$!; PIDS+=("$csp"); sleep 2
 damage & cdp=$!; PIDS+=("$cdp")
 clipf=$(mktemp)
-GLIFF_SEND_CLIP="e2e-clip-out" timeout 20 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9042 --frames 200 >"$clipf" 2>&1 &
+WARREN_SEND_CLIP="e2e-clip-out" timeout 20 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9042 --frames 200 >"$clipf" 2>&1 &
 clipc=$!; PIDS+=("$clipc")
 wait_for pasted_is "e2e-clip-out" || fail "server never offered the client's text (got: $(wl-paste -n 2>/dev/null))"
 wait_recv "CLIP-RECV:" "$clipf" || fail "client never received the compositor's text"
@@ -194,7 +194,7 @@ for resize_case in "${resize_cases[@]}"; do
     if [ "$resize_case" = shm-fallback ]; then
         server_env=("LD_PRELOAD=$fallback_shim")
     fi
-    env RUST_LOG=info "${server_env[@]}" "$SERVER" --listen 127.0.0.1:9043 --output "$mirror" --instance "$NEST_SIG" >/tmp/gliff-e2e-mirror-server.log 2>&1 &
+    env RUST_LOG=info "${server_env[@]}" "$SERVER" --listen 127.0.0.1:9043 --output "$mirror" --instance "$NEST_SIG" >/tmp/warren-e2e-mirror-server.log 2>&1 &
     msp=$!; PIDS+=("$msp"); sleep 1
     damage & mdp=$!; PIDS+=("$mdp")
     mirror_log=$(mktemp)
@@ -220,8 +220,8 @@ for resize_case in "${resize_cases[@]}"; do
     kill "$mdp" "$msp" 2>/dev/null
     hyprctl output remove "$mirror" >/dev/null 2>&1
     if [ "$resize_case" = shm-fallback ]; then
-        grep -q "using the GPU video pipeline" /tmp/gliff-e2e-mirror-server.log || fail "fallback test did not start on GPU"
-        grep -q "capture fell back to wl_shm; falling back to the CPU pipeline" /tmp/gliff-e2e-mirror-server.log || fail "resize did not switch to CPU"
+        grep -q "using the GPU video pipeline" /tmp/warren-e2e-mirror-server.log || fail "fallback test did not start on GPU"
+        grep -q "capture fell back to wl_shm; falling back to the CPU pipeline" /tmp/warren-e2e-mirror-server.log || fail "resize did not switch to CPU"
         rm -f "$fallback_shim"
     fi
     echo "   mirrored output resize ($resize_case) PASS"
@@ -233,9 +233,9 @@ sleep 1
 rotated=$(hyprctl monitors -j | python3 -c "import sys,json; print(next(m['name'] for m in json.load(sys.stdin) if 'e2erotate' in m['name']))")
 hyprctl eval "hl.monitor({ output = \"$rotated\", mode = \"1280x800@60\", position = \"auto\", scale = 1, transform = 1 })" >/dev/null
 sleep 1
-$PROBE --video cpu --capture shm --instance "$NEST_SIG" pipeline --output "$rotated" >/tmp/gliff-e2e-rotate-cpu.log 2>&1 || fail "rotated CPU pipeline"
+$PROBE --video cpu --capture shm --instance "$NEST_SIG" pipeline --output "$rotated" >/tmp/warren-e2e-rotate-cpu.log 2>&1 || fail "rotated CPU pipeline"
 if [ "$HAS_GPU" = 1 ]; then
-    $PROBE --instance "$NEST_SIG" pipeline --output "$rotated" >/tmp/gliff-e2e-rotate-gpu.log 2>&1 || fail "rotated GPU pipeline"
+    $PROBE --instance "$NEST_SIG" pipeline --output "$rotated" >/tmp/warren-e2e-rotate-gpu.log 2>&1 || fail "rotated GPU pipeline"
 fi
 hyprctl output remove "$rotated" >/dev/null 2>&1
 echo "   rotated output CPU/GPU pipelines PASS"
@@ -248,9 +248,9 @@ sleep 1
 odd=$(hyprctl monitors -j | python3 -c "import sys,json; print(next(m['name'] for m in json.load(sys.stdin) if 'e2eodd' in m['name']))")
 hyprctl eval "hl.monitor({ output = \"$odd\", mode = \"1281x801@60\", position = \"auto\", scale = 1 })" >/dev/null
 sleep 1
-$PROBE --video cpu --capture shm --instance "$NEST_SIG" pipeline --output "$odd" >/tmp/gliff-e2e-odd-cpu.log 2>&1 || fail "odd-sized CPU pipeline"
+$PROBE --video cpu --capture shm --instance "$NEST_SIG" pipeline --output "$odd" >/tmp/warren-e2e-odd-cpu.log 2>&1 || fail "odd-sized CPU pipeline"
 if [ "$HAS_GPU" = 1 ]; then
-    $PROBE --instance "$NEST_SIG" pipeline --output "$odd" >/tmp/gliff-e2e-odd-gpu.log 2>&1 || fail "odd-sized GPU pipeline"
+    $PROBE --instance "$NEST_SIG" pipeline --output "$odd" >/tmp/warren-e2e-odd-gpu.log 2>&1 || fail "odd-sized GPU pipeline"
 fi
 hyprctl output remove "$odd" >/dev/null 2>&1
 echo "   odd-sized output CPU/GPU pipelines PASS"
@@ -262,11 +262,11 @@ blob=$(mktemp); head -c 1048576 /dev/urandom >"$blob"
 cblob=$(mktemp); head -c 1048576 /dev/urandom >"$cblob"
 recvf=$(mktemp); outf=$(mktemp)
 wl-copy --type application/octet-stream <"$blob" 2>/dev/null
-"$SERVER" --listen 127.0.0.1:9047 --headless --instance "$NEST_SIG" >/tmp/gliff-e2e-server.log 2>&1 &
+"$SERVER" --listen 127.0.0.1:9047 --headless --instance "$NEST_SIG" >/tmp/warren-e2e-server.log 2>&1 &
 bsp=$!; PIDS+=("$bsp"); sleep 2
 damage & bdp=$!; PIDS+=("$bdp")
 clipf=$(mktemp)
-GLIFF_SEND_CLIP_FILE="$cblob" GLIFF_RECV_CLIP_FILE="$recvf" timeout 20 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9047 --frames 200 >"$clipf" 2>&1 &
+WARREN_SEND_CLIP_FILE="$cblob" WARREN_RECV_CLIP_FILE="$recvf" timeout 20 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9047 --frames 200 >"$clipf" 2>&1 &
 bclipc=$!; PIDS+=("$bclipc")
 wait_for paste_matches application/octet-stream "$cblob" || fail "server never offered the client's binary item"
 wait_recv "CLIP-RECV-FILE:" "$clipf" || fail "client never received the compositor's binary item"
@@ -283,11 +283,11 @@ srcd=$(mktemp -d); mkdir -p "$srcd/photos/sub"
 head -c 300000 /dev/urandom >"$srcd/photos/a.bin"; echo "hello" >"$srcd/photos/sub/b.txt"; echo "solo" >"$srcd/solo.txt"
 recvd=$(mktemp -d)
 printf 'file://%s\r\nfile://%s\r\n' "$srcd/photos" "$srcd/solo.txt" | wl-copy --type text/uri-list 2>/dev/null
-"$SERVER" --listen 127.0.0.1:9048 --headless --instance "$NEST_SIG" >/tmp/gliff-e2e-server.log 2>&1 &
+"$SERVER" --listen 127.0.0.1:9048 --headless --instance "$NEST_SIG" >/tmp/warren-e2e-server.log 2>&1 &
 fsp=$!; PIDS+=("$fsp"); sleep 2
 damage & fdp=$!; PIDS+=("$fdp")
 clipf=$(mktemp)
-GLIFF_SEND_CLIP_FILES="$srcd/photos:$srcd/solo.txt" GLIFF_RECV_CLIP_DIR="$recvd" timeout 20 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9048 --frames 200 >"$clipf" 2>&1 &
+WARREN_SEND_CLIP_FILES="$srcd/photos:$srcd/solo.txt" WARREN_RECV_CLIP_DIR="$recvd" timeout 20 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9048 --frames 200 >"$clipf" 2>&1 &
 fclipc=$!; PIDS+=("$fclipc")
 # The client's files arrive as a URI list into the spool, not our sources.
 spooled_uris() { local u; u=$(wl-paste --type text/uri-list 2>/dev/null); [ -n "$u" ] && ! grep -qF "file://$srcd/" <<<"$u"; }
@@ -299,20 +299,20 @@ spool=$(echo "$pasted_uris" | head -1 | sed 's|^file://||; s|/photos$||')
 [ -n "$spool" ] && [ -d "$spool/photos" ] || fail "client->compositor files: no spool in URI list (got: $pasted_uris)"
 cmp -s "$srcd/photos/a.bin" "$spool/photos/a.bin" && cmp -s "$srcd/photos/sub/b.txt" "$spool/photos/sub/b.txt" && cmp -s "$srcd/solo.txt" "$spool/solo.txt" || fail "client->compositor files differ"
 kill "$fclipc" "$fdp" "$fsp" 2>/dev/null
-grep -q "CLIP-RECV-FILES: 5 entries" "$clipf" || fail "compositor->client files (probe said: $(grep -iE 'clip|offer|serv|error|panick' "$clipf" | tail -8 | tr '\n' ' '); server said: $(grep -iE 'clip|warn' /tmp/gliff-e2e-server.log | tail -5 | tr '\n' ' '))"
+grep -q "CLIP-RECV-FILES: 5 entries" "$clipf" || fail "compositor->client files (probe said: $(grep -iE 'clip|offer|serv|error|panick' "$clipf" | tail -8 | tr '\n' ' '); server said: $(grep -iE 'clip|warn' /tmp/warren-e2e-server.log | tail -5 | tr '\n' ' '))"
 cmp -s "$srcd/photos/a.bin" "$recvd/photos/a.bin" && cmp -s "$srcd/photos/sub/b.txt" "$recvd/photos/sub/b.txt" && cmp -s "$srcd/solo.txt" "$recvd/solo.txt" || fail "compositor->client files differ"
 rm -rf "$spool"
 rm -rf "$clipf" "$srcd" "$recvd"
 echo "   copied files both directions PASS"
 
 echo "== 10. client keymap reaches compositor clients =="
-"$SERVER" --listen 127.0.0.1:9049 --headless --instance "$NEST_SIG" >/tmp/gliff-e2e-server.log 2>&1 &
+"$SERVER" --listen 127.0.0.1:9049 --headless --instance "$NEST_SIG" >/tmp/warren-e2e-server.log 2>&1 &
 ksp=$!; PIDS+=("$ksp"); sleep 2
 damage & kdp=$!; PIDS+=("$kdp")
 keyf=$(mktemp); kout=$(mktemp)
 $PROBE --instance "$NEST_SIG" keymap --secs 12 --caps Control_L >"$kout" 2>&1 &
 kwatch=$!; PIDS+=("$kwatch"); sleep 1
-GLIFF_SEND_KEYMAP_OPTIONS=ctrl:nocaps timeout 10 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9049 --frames 60 >"$keyf" 2>&1 \
+WARREN_SEND_KEYMAP_OPTIONS=ctrl:nocaps timeout 10 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9049 --frames 60 >"$keyf" 2>&1 \
     || fail "keymap client ($(tail -3 "$keyf" | tr '\n' ' '))"
 wait "$kwatch"
 kill "$kdp" "$ksp" 2>/dev/null
@@ -321,12 +321,12 @@ rm -f "$keyf" "$kout"
 echo "   client keymap PASS"
 
 echo "== 11. keymap change mid-session reaches clients behind an input method =="
-# Omarchy runs fcitx5: with an input method active, Hyprland routes keys
+# Anarchy runs fcitx5: with an input method active, Hyprland routes keys
 # through its keyboard grab, which kept the first keymap of a virtual
 # keyboard. The probe types evdev 16 under us ("q") then under fr ("a").
 if command -v fcitx5 >/dev/null && command -v foot >/dev/null && command -v dbus-run-session >/dev/null; then
     typed=$(mktemp); klog=$(mktemp); imhome=$(mktemp -d)
-    XDG_CONFIG_HOME="$imhome/config" XDG_CACHE_HOME="$imhome/cache" XDG_DATA_HOME="$imhome/data" setsid dbus-run-session -- sh -c "fcitx5 --disable notificationitem >/tmp/gliff-e2e-fcitx.log 2>&1 & sleep 3; foot -T e2e-typed sh -c 'cat > $typed'" >/dev/null 2>&1 &
+    XDG_CONFIG_HOME="$imhome/config" XDG_CACHE_HOME="$imhome/cache" XDG_DATA_HOME="$imhome/data" setsid dbus-run-session -- sh -c "fcitx5 --disable notificationitem >/tmp/warren-e2e-fcitx.log 2>&1 & sleep 3; foot -T e2e-typed sh -c 'cat > $typed'" >/dev/null 2>&1 &
     imp=$!; PIDS+=("$imp"); sleep 5
     # Earlier steps leave the pointer elsewhere: focus the terminal, put the
     # pointer on it (focus follows the pointer) and mirror its monitor.
@@ -334,10 +334,10 @@ if command -v fcitx5 >/dev/null && command -v foot >/dev/null && command -v dbus
     tout=$(hyprctl monitors -j | python3 -c "import sys,json; print(next(m['name'] for m in json.load(sys.stdin) if m['id']==$tmon))")
     hyprctl dispatch "hl.dsp.focus({ window = \"address:$taddr\" })" >/dev/null 2>&1
     hyprctl dispatch "hl.dsp.cursor.move({ x = $((tx + tw / 2)), y = $((ty + th / 2)) })" >/dev/null 2>&1
-    "$SERVER" --listen 127.0.0.1:9050 --output "$tout" --instance "$NEST_SIG" >/tmp/gliff-e2e-server.log 2>&1 &
+    "$SERVER" --listen 127.0.0.1:9050 --output "$tout" --instance "$NEST_SIG" >/tmp/warren-e2e-server.log 2>&1 &
     isp=$!; PIDS+=("$isp"); sleep 2
     damage & idp=$!; PIDS+=("$idp")
-    GLIFF_SEND_KEYMAP_SWITCH=1 timeout 20 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9050 --frames 12 >"$klog" 2>&1 \
+    WARREN_SEND_KEYMAP_SWITCH=1 timeout 20 $PROBE --video "$CLIENT_VIDEO" serve-test --connect 127.0.0.1:9050 --frames 12 >"$klog" 2>&1 \
         || fail "keymap switch client ($(tail -n 4 "$klog" | tr '\n' ' '))"
     sleep 1
     kill "$idp" "$isp" 2>/dev/null; kill -- -"$imp" 2>/dev/null
@@ -349,14 +349,14 @@ else
 fi
 
 echo "== 12. focus changes do not stack shortcut-inhibit handlers =="
-"$SERVER" --listen 127.0.0.1:9050 --headless --instance "$NEST_SIG" >/tmp/gliff-e2e-server.log 2>&1 &
+"$SERVER" --listen 127.0.0.1:9050 --headless --instance "$NEST_SIG" >/tmp/warren-e2e-server.log 2>&1 &
 isp=$!; PIDS+=("$isp"); sleep 2
 damage & idp=$!; PIDS+=("$idp")
 ixdg=$(mktemp -d); txdg=$(mktemp -d); ilog=$(mktemp)
-XDG_CONFIG_HOME="$ixdg" RUST_LOG=gliff=debug target/release/gliff --connect 127.0.0.1:9050 >"$ilog" 2>&1 &
+XDG_CONFIG_HOME="$ixdg" RUST_LOG=warren=debug target/release/warren --connect 127.0.0.1:9050 >"$ilog" 2>&1 &
 icp=$!; PIDS+=("$icp")
 # A second, unconnected client window to take focus away.
-XDG_CONFIG_HOME="$txdg" target/release/gliff >/dev/null 2>&1 &
+XDG_CONFIG_HOME="$txdg" target/release/warren >/dev/null 2>&1 &
 iop=$!; PIDS+=("$iop"); sleep 4
 # The video takes focus only while the pointer is over it, so the other
 # window goes to its own workspace, leaving the client under the pointer.

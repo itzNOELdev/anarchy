@@ -9,7 +9,7 @@ Injects keyboard and pointer input into Hyprland from a dedicated thread.
   are released on `ReleaseAll` and on drop.
 - Keymap watch: `watch_keymap` follows the keymap the compositor serves its
   clients (that of the keyboard in use, per-device options included) through
-  a `wl_keyboard` of its own. The gliff client sends it to the server.
+  a `wl_keyboard` of its own. The warren client sends it to the server.
 - Pointer: `zwlr_virtual_pointer_v1` bound to the captured output, absolute
   motion in that output's logical coordinates, buttons, and axes.
 - Clipboard: `ext-data-control-v1`, on its own thread and connection. It

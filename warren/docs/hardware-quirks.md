@@ -1,12 +1,12 @@
 # Hardware and driver quirks
 
-gliff runs its pixel work in Vulkan compute and its H.264 codec through
-VA-API, with a CPU fallback (OpenH264 in `gliff-sw`) for machines without
+warren runs its pixel work in Vulkan compute and its H.264 codec through
+VA-API, with a CPU fallback (OpenH264 in `warren-sw`) for machines without
 the codec: in the default `--video gpu` mode a failed device open, a VA-API
 driver without H.264 High encode (or decode, on the client), decoded
 surfaces Vulkan cannot import (on the client), a failure to create the
 encoder, or a failed first encode drops to the CPU tier with a log line,
-and `--video cpu` / `GLIFF_VIDEO=cpu` forces it. Driver behaviour
+and `--video cpu` / `WARREN_VIDEO=cpu` forces it. Driver behaviour
 differs, so this file records what we have found and where more testing is
 needed. The detailed findings come from AMD:
 
@@ -17,10 +17,10 @@ needed. The detailed findings come from AMD:
 
 The same path also runs on Intel Panther Lake (see the Intel section).
 
-`gliff-probe gpu` prints the Vulkan device, the VA-API driver and its H.264
+`warren-probe gpu` prints the Vulkan device, the VA-API driver and its H.264
 capabilities, and which API encodes: `PASS VA-API H.264 encode`, or
 `PASS Vulkan Video H.264 encode` where the VA-API driver has no encoder
-(NVIDIA). `gliff-probe surfaces` proves the hand-off between Vulkan and
+(NVIDIA). `warren-probe surfaces` proves the hand-off between Vulkan and
 VA-API, so it needs the VA-API codec.
 
 ## Confirmed on AMD (RADV + radeonsi)
@@ -41,23 +41,23 @@ EXTENDED_USAGE` on the imported NV12 image, so the split shader writes the
 encoder input in place through R8 / R8G8 plane views, and the readback
 through `vaGetImage` matches the CPU split exactly. When a driver refuses
 STORAGE the pipeline writes a Vulkan-owned NV12 image and copies it into
-the surface plane by plane (`Image::copy_nv12_from`); `gliff-probe surfaces`
+the surface plane by plane (`Image::copy_nv12_from`); `warren-probe surfaces`
 prints which path was taken.
 
 ### Packed headers are accepted
 `VAConfigAttribEncPackedHeaders` reports SEQUENCE | PICTURE | SLICE | MISC |
-RAW (0x1f), so gliff writes the SPS, PPS and every slice header itself
-(`gliff-va/src/h264/writer.rs`), unescaped with `has_emulation_bytes = 0`,
+RAW (0x1f), so warren writes the SPS, PPS and every slice header itself
+(`warren-va/src/h264/writer.rs`), unescaped with `has_emulation_bytes = 0`,
 and the driver inserts them into the coded buffer: an IDR access unit comes
 back with the SPS and PPS in front. The encoder still prepends its own copy
 when a driver leaves them out.
 
 ### Rate control
-`VAConfigAttribRateControl` reports CQP | CBR | VBR | QVBR; gliff uses CBR
+`VAConfigAttribRateControl` reports CQP | CBR | VBR | QVBR; warren uses CBR
 with `disable_frame_skip` and `disable_bit_stuffing` set, a `window_size`
 of the rate controller's VBV and an HRD buffer of the same size. A rate
 change re-sends the three misc buffers with the next frame and takes effect
-at once (`gliff-probe roundtrip --adapt`).
+at once (`warren-probe roundtrip --adapt`).
 
 ### Encode entrypoint and limits
 `VAEntrypointEncSlice` (the full-featured one), maximum 4096x4096 for both
@@ -87,19 +87,19 @@ The Intel path uses Mesa ANV for the Vulkan compute stages and
 Skylake on, including Lunar Lake, Battlemage and Panther Lake. Vulkan Video
 is not used, so no `ANV_DEBUG` flags are needed.
 
-It has run on Panther Lake (Xe3): `gliff-probe gpu`, `surfaces`,
+It has run on Panther Lake (Xe3): `warren-probe gpu`, `surfaces`,
 `roundtrip` and `pipeline` pass, and so does `scripts/e2e.sh`. Earlier
 generations are not yet run. The items below are what the code expects of
 iHD, from the Mesa and libva sources; they are the first things to check, in
 that probe order, when a new generation fails:
 
 - **Entrypoint.** On Gen12 and later iHD offers `VAEntrypointEncSliceLP`
-  (VDEnc) for H.264, which gliff takes when `EncSlice` is absent. CBR on it
+  (VDEnc) for H.264, which warren takes when `EncSlice` is absent. CBR on it
   needs the HuC firmware; a FAIL with "no CBR" means `dmesg | grep -i huc`.
-- **Packed headers.** iHD requires them and gliff always supplies them.
+- **Packed headers.** iHD requires them and warren always supplies them.
 - **The hand-off.** iHD exports NV12 with a Y-tiled or Tile4 modifier; ANV
   must import it with STORAGE for the direct path, else the copy path runs.
-  `gliff-probe surfaces` reports both. On iHD it reads the surface back with
+  `warren-probe surfaces` reports both. On iHD it reads the surface back with
   `vaDeriveImage`: on Panther Lake (xe, iHD 26.3.5) `vaGetImage` and
   `vaPutImage` put the chroma plane 16 rows off the exported layout whenever
   the height rounded up to 16 is not a multiple of 32 (such as 360, 720 and
@@ -112,7 +112,7 @@ that probe order, when a new generation fails:
 ## Intel Haswell (hasvk + i965)
 
 Found on an Iris 5100 (Haswell GT3) with Mesa 26.2.4 and `libva-intel-driver`
-(i965) 2.4.5; the iHD driver does not cover Haswell. `gliff-probe gpu`,
+(i965) 2.4.5; the iHD driver does not cover Haswell. `warren-probe gpu`,
 `surfaces` and `roundtrip` pass, and Mesa warns "Haswell Vulkan support is
 incomplete".
 
@@ -138,7 +138,7 @@ incomplete".
   i965, rather than omitting the setting. Transient overshoot after congestion
   cuts has not been measured on this hardware.
 - **"Unrepairable underflow!" at very low bitrates.** The synthetic
-  `gliff-probe roundtrip --bitrate 500000` stripes make the driver log it in
+  `warren-probe roundtrip --bitrate 500000` stripes make the driver log it in
   both modes, since it cannot reach the target even at the highest QP. It is
   noise; the stream still decodes.
 
@@ -149,7 +149,7 @@ Found on a GeForce RTX 5070 Ti, driver 610.57.04, Hyprland on DP-1 at
 
 - **No VA-API encoder.** `nvidia-vaapi-driver` exposes NVDEC only, so the
   server encodes through Vulkan Video (`VK_KHR_video_encode_h264`, in
-  `gliff-vk/src/vkenc.rs`) when the VA-API driver has no encode entrypoint.
+  `warren-vk/src/vkenc.rs`) when the VA-API driver has no encode entrypoint.
   The bitstream matches the VA-API encoder's. Two encode queues, so main and
   aux encode on separate queues. 3440x1440 Dual420 encodes in about 4.5 ms
   a frame, against about 175 ms on the CPU tier (Ryzen 7 3700X).
@@ -178,7 +178,7 @@ Found on a GeForce RTX 5070 Ti, driver 610.57.04, Hyprland on DP-1 at
   (`ENOENT`), so the CPU tier captures into wl_shm buffers instead and the
   compositor does the readback. The GPU tier imports the tiled dmabuf.
 - **NVDEC decode does not work yet.** Its exported surfaces are two dmabuf
-  objects, which the decoder import does not take (`gliff-probe roundtrip`
+  objects, which the decoder import does not take (`warren-probe roundtrip`
   stops at the first decode). Only the server side was tested here.
 
 ## Not yet tested anywhere
@@ -193,7 +193,7 @@ Found on a GeForce RTX 5070 Ti, driver 610.57.04, Hyprland on DP-1 at
   device number to the Vulkan physical device and opens the VA display on
   the same node, untested with two GPUs. One mix is known: Vulkan on an
   Intel iGPU with `LIBVA_DRIVER_NAME=nvidia` refuses the NVDEC surfaces'
-  modifier, so the client decodes on the CPU and `gliff-probe gpu` says so.
+  modifier, so the client decodes on the CPU and `warren-probe gpu` says so.
 
 ## OpenH264 (the CPU tier)
 
@@ -256,7 +256,7 @@ images arrive.
   Hyprland can handle the remove first. The capture thread therefore ends
   with a roundtrip, which blocks until Hyprland has processed the destroys.
 
-## Hyprland with the Lua config (Omarchy)
+## Hyprland with the Lua config (Anarchy)
 
 `hyprctl keyword` is rejected (`keyword can't work with non-legacy parsers`;
 Hyprland 0.57 answers `unknown request`).
@@ -277,7 +277,7 @@ allocates its ring as wl_shm buffers over memfds; the compositor copies each
 frame into them. The server sees the missing render node before opening
 Vulkan or VA-API and takes the CPU (OpenH264) tier with its own warning.
 Without wl_shm either, capture fails with an error naming both. Observed on
-gliff 0.3.1 guests, where the session previously ended with "compositor does
+warren 0.3.1 guests, where the session previously ended with "compositor does
 not offer zwp_linux_dmabuf_v1".
 
 QEMU guests with `virtio-vga` and no 3D (virgl off) are a variant: they have
@@ -296,13 +296,13 @@ buffers, but Hyprland never writes a frame into them) and virtio-gpu with
 virgl on, where the dmabuf fills with zeros because the rendered pixels live
 host-side (#49). A GPU the compositor does not render on behaves the same
 (NVIDIA-primary hybrids, #41). Nothing automatic can tell these apart from a
-black screen, so `gliff-server --capture shm` (or `GLIFF_CAPTURE=shm`)
+black screen, so `warren-server --capture shm` (or `WARREN_CAPTURE=shm`)
 skips the render node altogether and captures into wl_shm from the start;
 the server then takes the CPU tier, since only it can read those frames.
 `--capture dmabuf` is the opposite: no wl_shm fallback of any kind, for
-telling a capture failure apart from a fallback. `gliff-probe --capture shm
-capture` and `gliff-probe --video cpu --capture shm pipeline` exercise the
-same path. Note that an idle output renders no new frame, so `gliff-probe
+telling a capture failure apart from a fallback. `warren-probe --capture shm
+capture` and `warren-probe --video cpu --capture shm pipeline` exercise the
+same path. Note that an idle output renders no new frame, so `warren-probe
 capture` on a static screen can time out where the server, which keeps
 requesting, gets frames; a headless output renders reliably.
 

@@ -10,7 +10,7 @@ assert(model.isCaptureEvent('screencast'), 'the screencast event triggers a prob
 assert(!model.isCaptureEvent('screencastv2'), 'the paired screencastv2 event does not double the probe')
 assert(!model.isCaptureEvent('openwindow') && !model.isCaptureEvent(''), 'unrelated Hyprland events are ignored')
 
-assertDeepEqual(model.stateFromOutput(''), { active: false, peers: [] }, 'no gliff-server means no session')
+assertDeepEqual(model.stateFromOutput(''), { active: false, peers: [] }, 'no warren-server means no session')
 assertDeepEqual(model.stateFromOutput('\n'), { active: false, peers: [] }, 'blank output means no session')
 assertDeepEqual(model.stateFromOutput('4321 \n'), { active: true, peers: [] }, 'a local server without ssh is a session with no known peer')
 assertDeepEqual(model.stateFromOutput('4321 10.0.0.5\n'), { active: true, peers: ['10.0.0.5'] }, 'an ssh-spawned server reports the client address')
@@ -27,9 +27,9 @@ pass "remote session probe is valid bash"
 
 cat >"$TMPDIR/bin/pgrep" <<'SH'
 #!/bin/bash
-[[ $1 == "-x" && $2 == "-u" && $3 == "$(id -u)" && $4 == "gliff-server" ]] || exit 2
-[[ -n ${GLIFF_PIDS:-} ]] || exit 1
-printf '%s\n' $GLIFF_PIDS
+[[ $1 == "-x" && $2 == "-u" && $3 == "$(id -u)" && $4 == "warren-server" ]] || exit 2
+[[ -n ${WARREN_PIDS:-} ]] || exit 1
+printf '%s\n' $WARREN_PIDS
 SH
 chmod +x "$TMPDIR/bin/pgrep"
 
@@ -39,11 +39,11 @@ grep -q "$TMPDIR/proc" "$TMPDIR/probe.sh" || fail "probe reads the server enviro
 pass "probe reads the server environment from /proc"
 
 probe() {
-  PATH="$TMPDIR/bin:$PATH" GLIFF_PIDS="${1:-}" bash "$TMPDIR/probe.sh"
+  PATH="$TMPDIR/bin:$PATH" WARREN_PIDS="${1:-}" bash "$TMPDIR/probe.sh"
 }
 
-[[ -z $(probe) ]] || fail "probe prints nothing without a gliff server"
-pass "probe prints nothing without a gliff server"
+[[ -z $(probe) ]] || fail "probe prints nothing without a warren server"
+pass "probe prints nothing without a warren server"
 
 printf 'HOME=/home/x\0SSH_CONNECTION=10.0.0.5 51234 10.0.0.1 22\0TERM=foot\0' >"$TMPDIR/proc/100/environ"
 printf 'HOME=/home/x\0TERM=foot\0' >"$TMPDIR/proc/200/environ"

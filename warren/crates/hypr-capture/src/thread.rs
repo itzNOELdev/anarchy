@@ -753,7 +753,7 @@ impl State {
             slot.destroy();
         }
         for index in 0..self.cfg.buffers {
-            let fd = memfd_create(c"gliff-capture", MFdFlags::MFD_CLOEXEC)
+            let fd = memfd_create(c"warren-capture", MFdFlags::MFD_CLOEXEC)
                 .map_err(|e| Error::Capture(format!("memfd: {e}")))?;
             let file = File::from(fd);
             file.set_len(layout.len)?;
