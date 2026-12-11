@@ -23,12 +23,6 @@ if omarchy-hw-amd-gfx6-8; then
   export HYPRLAND_EGL_NO_MODIFIERS=1
 fi
 
-# Bitwarden keeps its key in memfd_secret memory, which turns hibernation off while it runs.
-# When every swap a hibernation image can go to is encrypted, let it use locked memory instead.
-if omarchy-hibernation-encrypted; then
-  export SECURE_KEY_CONTAINER_BACKEND=${SECURE_KEY_CONTAINER_BACKEND:-mlock}
-fi
-
 # Use a custom directory for screenshots
 # export OMASNAP_SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
 

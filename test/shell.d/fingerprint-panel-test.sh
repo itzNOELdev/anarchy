@@ -28,7 +28,6 @@ assertEqual(model.failureKind('no-match'), 'line', 'a failed verify is explained
 assertEqual(model.failureKind('packages'), 'log', 'a failed install opens the log')
 assertEqual(model.failureKind('stopped'), 'log', 'an unexpected stop opens the log')
 assertEqual(model.failureKind('something-new'), 'log', 'a failure the panel has no sentence for opens the log')
-assertEqual(model.failureKind('platform'), 'terminal', 'a reader its platform keeps off goes to the terminal setup')
 
 assertEqual(model.progress('enroll', 6, 12), 0.5, 'the print fills with the touches')
 assert(model.progress('enroll', 12, 12) < 1, 'the print is only full once enrollment completes')

@@ -166,7 +166,6 @@
   "bar.allowIdleLock": "Leisti neveiklos užraktą ir ekrano užsklandą",
   "bar.allowNotifications": "Leisti pranešimus",
   "bar.dayLight": "Dienos šviesa",
-  "bar.disablePasswordlessLogin": "Išjungti prisijungimą be slaptažodžio",
   "bar.disablePasswordlessSudo": "Išjungti sudo be slaptažodžio",
   "bar.microphoneInUse": "Mikrofonas naudojamas",
   "bar.microphoneLive": "Mikrofonas aktyvus",

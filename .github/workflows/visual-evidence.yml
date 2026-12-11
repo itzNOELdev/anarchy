@@ -26,7 +26,6 @@ on:
       - 'default/gtk/**'
       - 'default/plymouth/**'
       - 'default/splash/**'
-      - 'default/limine/**'
       - 'default/i18n/**'
 
 permissions:

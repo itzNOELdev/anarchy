@@ -373,23 +373,6 @@ Item {
       },
       actionFor: function(value) { return "omarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
     },
-    // Kernel names are package names, the same in every language.
-    "kernels": {
-      script: "current=$(omarchy-kernel get 2>/dev/null); omarchy-kernel list 2>/dev/null | while read -r k; do [[ -z $k ]] && continue; printf '%s\\t%s\\t%s\\n' \"$k\" \"$k\" \"$current\"; done",
-      icon: "\uf17c",
-      volatile: true,
-      actionFor: function(value) { return "omarchy-kernel set " + Util.shellQuote(value) }
-    },
-    // systemd-boot's snapshot entries, newest first, as omarchy-boot-sync
-    // published them. Picking one boots it once; it can be restored from there.
-    // On Limine, omarchy-snapshot list asks sudo for snapper's table, which a
-    // menu has no terminal for.
-    "snapshots": {
-      script: "[[ $(omarchy-boot-backend) == systemd-boot ]] || exit 0; omarchy-snapshot list 2>/dev/null | while IFS=$'\\t' read -r n title; do [[ -z $n ]] && continue; printf '%s\\t%s\\t\\n' \"$title\" \"$n\"; done",
-      icon: "\udb80\udc6f",
-      volatile: true,
-      actionFor: function(value) { return "omarchy-launch-floating-terminal-with-presentation omarchy-snapshot boot " + Util.shellQuote(value) }
-    },
     // Rows carry a fourth field (the English name) so searching "danish"
     // finds the row labeled with its native name; mergeProviderRows turns
     // it into an alias.

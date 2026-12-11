@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Leyfa aðgerðalæsingu og skjáhvílu",
   "bar.allowNotifications": "Leyfa tilkynningar",
   "bar.dayLight": "Dagljós",
-  "bar.disablePasswordlessLogin": "Slökkva á innskráningu án lykilorðs",
   "bar.disablePasswordlessSudo": "Slökkva á Sudo án lykilorðs",
   "bar.microphoneInUse": "Hljóðnemi í notkun",
   "bar.microphoneLive": "Hljóðnemi opinn",

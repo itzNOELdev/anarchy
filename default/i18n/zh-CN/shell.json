@@ -150,7 +150,6 @@
   "bar.allowIdleLock": "允许空闲锁定和屏保",
   "bar.allowNotifications": "允许通知",
   "bar.dayLight": "日光",
-  "bar.disablePasswordlessLogin": "禁用免密码登录",
   "bar.disablePasswordlessSudo": "禁用免密码 Sudo",
   "bar.microphoneInUse": "麦克风使用中",
   "bar.microphoneLive": "麦克风已开启",

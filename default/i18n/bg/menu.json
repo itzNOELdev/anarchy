@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Приспиване"
   },
-  "system.hibernate": {
-    "label": "Хибернация"
-  },
   "system.logout": {
     "label": "Изход"
   },
@@ -1052,9 +1049,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Ядро"
-  },
   "trigger.toggle.crash-capture-off": {
     "label": "Запис при срив изкл."
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Снимки"
-  },
-  "system.snapshots.restore": {
-    "label": "Възстанови тази снимка"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Вход без парола"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Рестартиране в Tiny",
     "description": "Само Hyprland, при малко памет или като път за връщане. Нищо не се заключва при заспиване. До omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

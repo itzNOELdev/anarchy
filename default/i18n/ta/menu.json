@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "இடைநிறுத்து"
   },
-  "system.hibernate": {
-    "label": "உறக்கம்"
-  },
   "system.logout": {
     "label": "வெளியேறு"
   },
@@ -1078,9 +1075,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "கர்னல்"
-  },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "label": "பேட்டரி % காட்டு"
   },
@@ -1410,15 +1404,6 @@
   "remove.cli.hey": {
     "label": "HEY"
   },
-  "system.snapshots": {
-    "label": "ஸ்னாப்ஷாட்கள்"
-  },
-  "system.snapshots.restore": {
-    "label": "இந்த ஸ்னாப்ஷாட்டை மீட்டமை"
-  },
-  "setup.security.passwordless-login": {
-    "label": "கடவுச்சொல்லற்ற உள்நுழைவு"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Tiny மறுதொடக்கம்",
     "description": "Hyprland மட்டும், குறைந்த நினைவகத்திற்காக அல்லது மீட்பு வழியாக. உறக்கத்தில் எதுவும் பூட்டாது. omarchy system tiny off வரை"
-  },
-  "setup.security.secure-boot": {
-    "label": "பாதுகாப்பான துவக்கம்"
   },
   "setup.security.ssh": {
     "label": "SSH"

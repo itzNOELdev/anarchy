@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Vergrendeling en schermbeveiliging toestaan",
   "bar.allowNotifications": "Meldingen toestaan",
   "bar.dayLight": "Daglicht",
-  "bar.disablePasswordlessLogin": "Inloggen zonder wachtwoord uitschakelen",
   "bar.disablePasswordlessSudo": "Sudo zonder wachtwoord uitschakelen",
   "bar.microphoneInUse": "Microfoon in gebruik",
   "bar.microphoneLive": "Microfoon live",

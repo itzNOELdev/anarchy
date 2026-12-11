@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "I-suspend"
   },
-  "system.hibernate": {
-    "label": "Hibernate"
-  },
   "system.logout": {
     "label": "Mag-logout"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kernel"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Mga Snapshot"
-  },
-  "system.snapshots.restore": {
-    "label": "Ibalik ang Snapshot na Ito"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Login na Walang Password"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Reboot sa Tiny",
     "description": "Hyprland lang, para sa kakaunting memory o bilang paraan pabalik. Walang lock sa sleep. Hanggang omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

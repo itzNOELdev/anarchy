@@ -166,7 +166,6 @@
   "bar.allowIdleLock": "לאפשר נעילה בחוסר פעילות ושומר מסך",
   "bar.allowNotifications": "לאפשר התראות",
   "bar.dayLight": "תאורת יום",
-  "bar.disablePasswordlessLogin": "השבתת כניסה ללא סיסמה",
   "bar.disablePasswordlessSudo": "השבתת Sudo ללא סיסמה",
   "bar.microphoneInUse": "המיקרופון בשימוש",
   "bar.microphoneLive": "המיקרופון פתוח",

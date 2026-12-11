@@ -27,7 +27,7 @@ Tied to Anarchy's own desktop features, revisit in Task 8:
 
 - `speaker-tuning.sh` (LV2 plugins for the shipped speaker tunings, used by the audio tuning feature) and the per-machine speaker tunings it serves.
 - `razer.sh` (OpenRazer, so Razer keyboard lighting follows the theme).
-- `low-memory.sh` and `gpu-memory.sh` (memory profiles for local AI).
+- `low-memory.sh` and `gpu-memory.sh` (memory profiles for local AI). `gpu-memory.sh` called `omarchy-apply-gpu-memory`, removed with the boot tools (`git show 0bb5a6770:bin/omarchy-apply-gpu-memory`); it set `ttm.pages_limit` on unified-memory AMD and Intel GPUs through the bootloader, which on bootc is `rpm-ostree kargs` or a DMI-matched `kargs.d` entry.
 - `framework/qmk-hid.sh` (Framework 16 keyboard lighting from the theme).
 
 Generic x86 support, candidates for Mink:

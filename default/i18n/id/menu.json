@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Tangguhkan"
   },
-  "system.hibernate": {
-    "label": "Hibernasi"
-  },
   "system.logout": {
     "label": "Keluar"
   },
@@ -1030,9 +1027,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kernel"
-  },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "label": "Tampilkan % Baterai"
   },
@@ -1410,15 +1404,6 @@
   "remove.cli.hey": {
     "label": "HEY"
   },
-  "system.snapshots": {
-    "label": "Snapshot"
-  },
-  "system.snapshots.restore": {
-    "label": "Pulihkan Snapshot Ini"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Login Tanpa Kata Sandi"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Mulai Ulang ke Tiny",
     "description": "Hyprland saja, untuk memori kecil atau sebagai jalan masuk kembali. Tidak ada penguncian saat tidur. Sampai omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

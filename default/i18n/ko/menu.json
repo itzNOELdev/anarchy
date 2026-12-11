@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "절전"
   },
-  "system.hibernate": {
-    "label": "최대 절전"
-  },
   "system.logout": {
     "label": "로그아웃"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "커널"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "스냅샷"
-  },
-  "system.snapshots.restore": {
-    "label": "이 스냅샷 복원"
-  },
-  "setup.security.passwordless-login": {
-    "label": "비밀번호 없는 로그인"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Tiny로 재부팅",
     "description": "Hyprland만 실행합니다. 메모리 부족 시나 복구용입니다. 절전 시 잠기지 않습니다. omarchy system tiny off 전까지 유지됩니다."
-  },
-  "setup.security.secure-boot": {
-    "label": "보안 부팅"
   },
   "setup.security.ssh": {
     "label": "SSH"

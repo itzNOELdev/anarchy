@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "নিষ্ক্রিয় লক ও স্ক্রিনসেভারের অনুমতি দিন",
   "bar.allowNotifications": "বিজ্ঞপ্তির অনুমতি দিন",
   "bar.dayLight": "দিনের আলো",
-  "bar.disablePasswordlessLogin": "পাসওয়ার্ডবিহীন লগইন বন্ধ করুন",
   "bar.disablePasswordlessSudo": "পাসওয়ার্ডবিহীন Sudo বন্ধ করুন",
   "bar.microphoneInUse": "মাইক্রোফোন ব্যবহার হচ্ছে",
   "bar.microphoneLive": "মাইক্রোফোন লাইভ",

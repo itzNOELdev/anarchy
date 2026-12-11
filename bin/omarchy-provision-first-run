@@ -66,10 +66,6 @@ run_first_run_step() {
 
 run_first_run_step "enable user systemd units" \
   bash "$OMARCHY_PATH/default/first-run/enable-user-units.sh"
-# Finalization ran it too, maybe without a session; the platform finishes what
-# needs one here.
-run_first_run_step "run the platform's user setup" \
-  omarchy-lifecycle-dispatch setup-user
 run_first_run_step "set up the TPM SSH agent" \
   bash "$OMARCHY_PATH/default/first-run/ssh-agent.sh"
 run_first_run_step "set GNOME theme" \

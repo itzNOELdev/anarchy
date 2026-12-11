@@ -190,7 +190,6 @@
   "bar.allowIdleLock": "السماح بقفل الخمول وشاشة التوقف",
   "bar.allowNotifications": "السماح بالإشعارات",
   "bar.dayLight": "الضوء النهاري",
-  "bar.disablePasswordlessLogin": "تعطيل تسجيل الدخول بدون كلمة مرور",
   "bar.disablePasswordlessSudo": "تعطيل Sudo بدون كلمة مرور",
   "bar.microphoneInUse": "الميكروفون قيد الاستخدام",
   "bar.microphoneLive": "الميكروفون مباشر",

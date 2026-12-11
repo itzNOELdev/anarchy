@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Sospendi"
   },
-  "system.hibernate": {
-    "label": "Iberna"
-  },
   "system.logout": {
     "label": "Esci"
   },
@@ -1030,9 +1027,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kernel"
-  },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "label": "Mostra % batteria"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Istantanee"
-  },
-  "system.snapshots.restore": {
-    "label": "Ripristina istantanea"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Accesso senza password"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Riavvia in Tiny",
     "description": "Solo Hyprland, per poca memoria o come via di rientro. Nessun blocco in sospensione. Fino a omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

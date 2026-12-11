@@ -44,13 +44,10 @@ function parseEvent(line) {
   return null
 }
 
-// How a failure is shown: "line" for one the status line explains, "terminal"
-// for a reader its platform keeps off until the owner agrees (the terminal
-// setup explains and asks), and "log" for everything else, which opens what
-// the commands said.
+// How a failure is shown: "line" for one the status line explains, and "log"
+// for everything else, which opens what the commands said.
 function failureKind(code) {
   if (PLAIN_FAILURES.indexOf(code) !== -1) return "line"
-  if (code === "platform") return "terminal"
   return "log"
 }
 

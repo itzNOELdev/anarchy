@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "معطل کریں"
   },
-  "system.hibernate": {
-    "label": "ہائبرنیٹ"
-  },
   "system.logout": {
     "label": "لاگ آؤٹ"
   },
@@ -1027,9 +1024,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "کرنل"
-  },
   "appearance.windows.gaps-on": {
     "label": "ونڈو گیپس آن"
   },
@@ -1410,15 +1404,6 @@
   "remove.cli.hey": {
     "label": "HEY"
   },
-  "system.snapshots": {
-    "label": "اسنیپ شاٹس"
-  },
-  "system.snapshots.restore": {
-    "label": "یہ اسنیپ شاٹ بحال کریں"
-  },
-  "setup.security.passwordless-login": {
-    "label": "بغیر پاس ورڈ لاگ ان"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Tiny میں ری بوٹ کریں",
     "description": "صرف Hyprland، کم میموری کے لیے یا واپسی کے راستے کے طور پر۔ سلیپ پر کچھ بھی لاک نہیں ہوتا۔ جب تک omarchy system tiny off نہ چلائیں"
-  },
-  "setup.security.secure-boot": {
-    "label": "محفوظ بوٹ"
   },
   "setup.security.ssh": {
     "label": "SSH"

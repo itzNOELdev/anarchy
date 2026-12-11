@@ -116,7 +116,6 @@ package_defaults = [
   ("default/systemd/timesyncd.conf.d/10-omarchy.conf", "/usr/lib/systemd/timesyncd.conf.d/10-omarchy.conf", "systemd/timesyncd.conf.d/10-omarchy.conf"),
   ("default/systemd/system/plocate-updatedb.service.d/10-omarchy.conf", "/usr/lib/systemd/system/plocate-updatedb.service.d/10-omarchy.conf", "systemd/system/plocate-updatedb.service.d/10-omarchy.conf"),
   ("default/fonts/omarchy/omarchy.ttf", "/usr/share/fonts/omarchy/omarchy.ttf", "omarchy.ttf"),
-  ("default/snapper/root", "/etc/snapper/config-templates/omarchy", "snapper/root"),
 ]
 
 for source, destination, legacy in package_defaults:
@@ -157,7 +156,6 @@ alpm_hooks = [
   "00-omarchy-update-guard.hook",
   "10-omarchy-hyprland-reload-pause.hook",
   "90-omarchy-hyprland-reload-resume.hook",
-  "90-omarchy-boot-splash.hook",
 ]
 for hook in alpm_hooks:
   source = f"default/libalpm/hooks/{hook}"

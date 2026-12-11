@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Разреши заключване и скрийнсейвър",
   "bar.allowNotifications": "Разреши известията",
   "bar.dayLight": "Дневна светлина",
-  "bar.disablePasswordlessLogin": "Изключи вход без парола",
   "bar.disablePasswordlessSudo": "Изключи sudo без парола",
   "bar.microphoneInUse": "Микрофонът се използва",
   "bar.microphoneLive": "Микрофонът е включен",

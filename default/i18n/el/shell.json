@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Επέτρεψε κλείδωμα αδράνειας & προφύλαξη οθόνης",
   "bar.allowNotifications": "Επέτρεψε ειδοποιήσεις",
   "bar.dayLight": "Ημερήσιος φωτισμός",
-  "bar.disablePasswordlessLogin": "Απενεργοποίησε τη σύνδεση χωρίς κωδικό",
   "bar.disablePasswordlessSudo": "Απενεργοποίησε το Sudo χωρίς κωδικό",
   "bar.microphoneInUse": "Μικρόφωνο σε χρήση",
   "bar.microphoneLive": "Μικρόφωνο ενεργό",

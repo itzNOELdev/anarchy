@@ -150,7 +150,6 @@
   "bar.allowIdleLock": "Cho phép khóa khi rảnh & bảo vệ màn hình",
   "bar.allowNotifications": "Cho phép thông báo",
   "bar.dayLight": "Ánh sáng ban ngày",
-  "bar.disablePasswordlessLogin": "Tắt đăng nhập không mật khẩu",
   "bar.disablePasswordlessSudo": "Tắt Sudo không mật khẩu",
   "bar.microphoneInUse": "Micrô đang dùng",
   "bar.microphoneLive": "Micrô đang bật",

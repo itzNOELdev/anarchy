@@ -14,7 +14,7 @@ test_tmp="$boundary_tmp"
 stub_bin="$SUDO_TEST_ROOT/bin"
 test_home="$SUDO_TEST_HOME"
 runtime_dir="$test_tmp/runtime"
-snapshot_marker="$test_tmp/snapshot"
+started_marker="$test_tmp/started"
 gum_marker="$test_tmp/gum"
 mkdir -p "$runtime_dir"
 for command in omarchy-update omarchy-update-requires-free-space omarchy-update-confirm; do
@@ -30,7 +30,7 @@ run_update() {
   OMARCHY_UPDATE_LOGGED=1 \
   TEST_AVAILABLE_BYTES=${TEST_AVAILABLE_BYTES:-$((9 * 1024 * 1024 * 1024))} \
   TEST_DF_INVALID=${TEST_DF_INVALID:-0} \
-  SNAPSHOT_MARKER="$snapshot_marker" \
+  STARTED_MARKER="$started_marker" \
   GUM_MARKER="$gum_marker" \
   GUM_STATUS=${GUM_STATUS:-1} \
     "$SUDO_TEST_ROOT/bin/omarchy-update" "$@"
@@ -62,8 +62,8 @@ if [[ ${1:-} == "confirm" ]]; then
 fi
 exit 0'
 
-write_stub omarchy-snapshot '
-touch "$SNAPSHOT_MARKER"
+write_stub omarchy-update-pkg-prune '
+touch "$STARTED_MARKER"
 exit 0'
 
 for command in \
@@ -72,7 +72,6 @@ for command in \
   pkexec \
   systemd-inhibit \
   omarchy-update-dev \
-  omarchy-update-pkg-prune \
   omarchy-update-legacy-mac-check \
   omarchy-update-keyring \
   omarchy-update-system-pkgs \
@@ -81,7 +80,6 @@ for command in \
   omarchy-restart-browser \
   omarchy-update-mise \
   omarchy-update-orphan-pkgs \
-  omarchy-update-boot \
   omarchy-hook \
   omarchy-update-analyze-logs \
   omarchy-restart-shell \
@@ -109,10 +107,10 @@ set -e
 (( status == 1 )) || fail "non-interactive update exits non-zero with low disk space"
 [[ $output == *"You need at least 10 GiB free to safely update Omarchy."* ]] || fail "low disk space emits a warning"
 [[ ! -f $gum_marker ]] || fail "non-interactive update does not prompt for low disk space"
-[[ ! -f $snapshot_marker ]] || fail "non-interactive update stops before snapshotting with low disk space"
+[[ ! -f $started_marker ]] || fail "non-interactive update stops before starting with low disk space"
 pass "non-interactive update stops with low disk space"
 
-rm -f "$snapshot_marker" "$gum_marker"
+rm -f "$started_marker" "$gum_marker"
 set +e
 output=$(run_update)
 status=$?
@@ -120,31 +118,31 @@ set -e
 (( status == 1 )) || fail "interactive update exits non-zero with low disk space"
 [[ $output == *"You need at least 10 GiB free to safely update Omarchy."* ]] || fail "interactive low-space update explains the requirement"
 [[ ! -f $gum_marker ]] || fail "interactive update stops before confirmation with low disk space"
-[[ ! -f $snapshot_marker ]] || fail "interactive update stops before snapshotting with low disk space"
+[[ ! -f $started_marker ]] || fail "interactive update stops before starting with low disk space"
 pass "interactive update stops before confirmation with low disk space"
 
-rm -f "$snapshot_marker" "$gum_marker"
+rm -f "$started_marker" "$gum_marker"
 output=$(OMARCHY_UPDATE_FORCE=1 run_update -y)
 [[ -z $output ]] || fail "forced update does not emit the free-space warning"
 [[ ! -f $gum_marker ]] || fail "forced non-interactive update does not prompt"
-[[ -f $snapshot_marker ]] || fail "forced update continues with low disk space"
+[[ -f $started_marker ]] || fail "forced update continues with low disk space"
 pass "forced update skips the free-space requirement"
 
-rm -f "$snapshot_marker" "$gum_marker"
+rm -f "$started_marker" "$gum_marker"
 output=$(TEST_AVAILABLE_BYTES=$((10 * 1024 * 1024 * 1024)) run_update -y)
 [[ $output != *"You need at least 10 GiB free"* ]] || fail "space equal to the threshold does not produce a warning"
-[[ -f $snapshot_marker ]] || fail "space equal to the threshold allows the update"
+[[ -f $started_marker ]] || fail "space equal to the threshold allows the update"
 pass "disk-space threshold includes the exact boundary"
 
-rm -f "$snapshot_marker" "$gum_marker"
+rm -f "$started_marker" "$gum_marker"
 GUM_STATUS=0 TEST_AVAILABLE_BYTES=$((10 * 1024 * 1024 * 1024)) run_update >/dev/null
 grep -q "confirm --affirmative Yes --negative No Continue with update?" "$gum_marker" ||
   fail "interactive update with enough space uses the normal confirmation prompt"
-[[ -f $snapshot_marker ]] || fail "accepting the normal confirmation starts the update"
+[[ -f $started_marker ]] || fail "accepting the normal confirmation starts the update"
 pass "interactive update keeps the normal confirmation prompt when space is sufficient"
 
-rm -f "$snapshot_marker"
+rm -f "$started_marker"
 output=$(TEST_DF_INVALID=1 run_update -y)
 [[ -z $output ]] || fail "failed disk-space detection remains silent"
-[[ -f $snapshot_marker ]] || fail "failed disk-space detection does not block the update"
+[[ -f $started_marker ]] || fail "failed disk-space detection does not block the update"
 pass "failed disk-space detection silently continues"

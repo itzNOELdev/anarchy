@@ -166,7 +166,6 @@
   "bar.allowIdleLock": "Dopustite zaključavanje u mirovanju i čuvara zaslona",
   "bar.allowNotifications": "Dopustite obavijesti",
   "bar.dayLight": "Dnevno svjetlo",
-  "bar.disablePasswordlessLogin": "Onemogućite prijavu bez lozinke",
   "bar.disablePasswordlessSudo": "Onemogućite sudo bez lozinke",
   "bar.microphoneInUse": "Mikrofon u upotrebi",
   "bar.microphoneLive": "Mikrofon aktivan",

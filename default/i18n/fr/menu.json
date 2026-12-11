@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Suspendre"
   },
-  "system.hibernate": {
-    "label": "Hiberner"
-  },
   "system.logout": {
     "label": "Déconnexion"
   },
@@ -1030,9 +1027,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Noyau"
-  },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "label": "Afficher % batterie"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Instantanés"
-  },
-  "system.snapshots.restore": {
-    "label": "Restaurer cet instantané"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Connexion sans mot de passe"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Redémarrer en Tiny",
     "description": "Hyprland seul, pour les petites mémoires ou comme porte de secours. Aucun verrouillage en veille. Jusqu'à omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

@@ -36,7 +36,6 @@ omarchy weather location --set <place>
 ```bash
 omarchy powerprofiles list
 omarchy powerprofiles set [autodetect|ac|battery] [power-saver|balanced|performance]  # Remembered per power source
-omarchy hibernation setup          # Or: omarchy hibernation remove
 ```
 
 Idle and lock timing is in [`shell.md`](shell.md).
@@ -87,9 +86,7 @@ Always update with `omarchy update`, never `pacman -Syu` or `yay -Syu`: Omarchy'
 
 ```bash
 omarchy update                        # Snapshot, packages, migrations, config updates
-omarchy snapshot create               # Or: omarchy snapshot restore
 omarchy channel set <stable|rc|edge>  # Which Omarchy release stream to follow
-omarchy kernel [list|set <kernel>]    # Kernel Limine boots by default
 omarchy update firmware
 omarchy setup factory reset           # Back to a fresh install (destructive; confirm with the user first)
 ```

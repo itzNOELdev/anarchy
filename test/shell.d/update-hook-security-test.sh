@@ -12,14 +12,6 @@ rm "$SUDO_TEST_ROOT/bin/omarchy-update-aur-pkgs"
 copy_boundary_file bin/omarchy-update-aur-pkgs
 export OMARCHY_UPDATE_LOGGED=1
 
-# Default to no registered platform boot verifier so hosts with one installed
-# (e.g. Apple Silicon) do not leak into the baseline healthy-run assertions.
-cat >"$SUDO_TEST_ROOT/bin/omarchy-lifecycle-dispatch" <<'STUB'
-#!/bin/bash
-exit 0
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/omarchy-lifecycle-dispatch"
-
 run_update() {
   "$SUDO_TEST_ROOT/bin/omarchy-update" "$@" >"$boundary_tmp/output" 2>&1
 }
@@ -53,10 +45,9 @@ done
 reset_boundary
 export SUDO_TEST_FAIL_STEP=yay
 run_update -y || fail "an AUR failure must not fail the update" "$(<"$boundary_tmp/output")"
-grep -q '^step:omarchy-update-boot' "$SUDO_TEST_LOG" || fail "a failed AUR update skipped boot verification" "$(<"$SUDO_TEST_LOG")"
 grep -Fxq 'step:omarchy-update-stay-awake stop' "$SUDO_TEST_LOG" || fail "a failed AUR update left the sleep inhibitor" "$(<"$SUDO_TEST_LOG")"
 grep -q '^step:omarchy-update-restart --reboot-only' "$SUDO_TEST_LOG" || fail "a failed AUR update offered no reboot" "$(<"$SUDO_TEST_LOG")"
-pass "update still verifies boot and offers a reboot after yay fails"
+pass "update still offers a reboot after yay fails"
 
 for step in omarchy-update-system-pkgs omarchy-hook; do
   reset_boundary
@@ -208,52 +199,10 @@ assert 'step:omarchy-notification-dismiss Update needs your password' in between
 PY
 pass "sudo expiration between keepalive ticks is caught, re-authenticated before apple-graphics, and dismissed"
 
-# 4. When a platform registers a boot verifier (for example Apple Silicon),
-# between-tick expiration during AUR still notifies and re-authenticates before
-# omarchy-update-boot runs sudo.
 rm "$SUDO_TEST_ROOT/bin/omarchy-update-aur-pkgs"
-cat >"$SUDO_TEST_ROOT/bin/omarchy-update-aur-pkgs" <<STUB
-#!/bin/bash
-set -euo pipefail
-printf 'step:omarchy-update-aur-pkgs %s\n' "\$*" >>"\$SUDO_TEST_LOG"
-if [[ \${SUDO_TEST_DROP_CACHE_AUR:-0} == "1" ]]; then
-  /usr/bin/rm -f "\$SUDO_TEST_CACHE"
-fi
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/omarchy-update-aur-pkgs"
 
-cat >"$SUDO_TEST_ROOT/bin/omarchy-lifecycle-dispatch" <<'STUB'
-#!/bin/bash
-if [[ ${1:-} == "--resolve" && ${2:-} == "update-verify" ]]; then
-  echo "/usr/lib/omarchy/boot-verify"
-fi
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/omarchy-lifecycle-dispatch"
-
-reset_boundary
-: >"$notify_log"
-SUDO_TEST_DROP_CACHE_AUR=1 run_update -y || fail "update with between-tick sudo loss before boot verify failed" "$(<"$boundary_tmp/output")"
-grep -q "Sudo authorization expired" "$boundary_tmp/output" || fail "boot boundary loss did not warn on stderr" "$(<"$boundary_tmp/output")"
-grep -q "Update needs your password" "$notify_log" || fail "boot boundary loss did not send a desktop notification" "$(<"$notify_log")"
-python3 - "$SUDO_TEST_LOG" <<'PY'
-import sys
-s = open(sys.argv[1]).read().splitlines()
-aur = s.index('step:omarchy-update-aur-pkgs ')
-boot = s.index('step:omarchy-update-boot ')
-between = s[aur + 1:boot]
-assert 'sudo -n true' in between, between
-assert 'sudo true' in between, between
-PY
-pass "boot verifier path catches between-tick sudo loss before omarchy-update-boot"
-
-# 5. When no platform boot verifier is registered (e.g. x86), losing the
-# keepalive during AUR must not prompt unnecessarily before omarchy-update-boot,
-# and end_update_authorization must still dismiss the sticky alert.
-cat >"$SUDO_TEST_ROOT/bin/omarchy-lifecycle-dispatch" <<'STUB'
-#!/bin/bash
-exit 0
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/omarchy-lifecycle-dispatch"
+# 4. Losing the keepalive during AUR must not prompt again before the update
+# ends, and end_update_authorization must still dismiss the sticky alert.
 
 cat >"$SUDO_TEST_ROOT/bin/sleep" <<'STUB'
 #!/bin/bash
@@ -277,20 +226,20 @@ chmod +x "$SUDO_TEST_ROOT/bin/omarchy-update-aur-pkgs"
 
 reset_boundary
 : >"$notify_log"
-run_update -y || fail "update without boot verifier failed after AUR keepalive loss" "$(<"$boundary_tmp/output")"
+run_update -y || fail "update failed after AUR keepalive loss" "$(<"$boundary_tmp/output")"
 python3 - "$SUDO_TEST_LOG" <<'PY'
 import sys
 s = open(sys.argv[1]).read().splitlines()
 aur = s.index('step:omarchy-update-aur-pkgs ')
-boot = s.index('step:omarchy-update-boot ')
-assert 'sudo true' not in s[aur + 1:boot], s[aur + 1:boot]
-assert 'step:omarchy-notification-dismiss Update needs your password' in s[boot + 1:], s[boot + 1:]
+stop = s.index('step:omarchy-update-stay-awake stop')
+assert 'sudo true' not in s[aur + 1:stop], s[aur + 1:stop]
+assert 'step:omarchy-notification-dismiss Update needs your password' in s[aur + 1:stop], s[aur + 1:stop]
 PY
-pass "without a boot verifier, AUR keepalive loss does not prompt before boot and still dismisses the alert"
+pass "AUR keepalive loss does not prompt again and still dismisses the alert"
 
 # Authorization can expire in mise before the optional AUR phase. With no
 # foreign packages there is no work to authorize. If the user declines AUR
-# authorization, the update still verifies boot and offers a reboot on x86.
+# authorization, the update still offers a reboot.
 rm "$SUDO_TEST_ROOT/bin/sleep" "$SUDO_TEST_ROOT/bin/omarchy-update-mise" "$SUDO_TEST_ROOT/bin/pacman"
 copy_boundary_file bin/omarchy-update-aur-pkgs
 cat >"$SUDO_TEST_ROOT/bin/omarchy-update-mise" <<STUB
@@ -310,9 +259,8 @@ for no_foreign in 1 0; do
   rm -f "$boundary_tmp/fail-next-auth"
   SUDO_TEST_NO_FOREIGN="$no_foreign" run_update -y ||
     fail "optional AUR authorization aborted the update" "$(<"$boundary_tmp/output")"
-  grep -Fxq 'step:omarchy-update-boot ' "$SUDO_TEST_LOG" || fail "optional AUR authorization skipped boot verification"
   grep -Fxq 'step:omarchy-update-restart --reboot-only' "$SUDO_TEST_LOG" || fail "optional AUR authorization skipped the reboot offer"
   [[ $(grep -Fxc 'sudo true' "$SUDO_TEST_LOG") == $((2 - no_foreign)) ]] ||
     fail "AUR authorization prompted when there was no work or skipped the prompt when there was" "$(<"$SUDO_TEST_LOG")"
 done
-pass "optional AUR authorization neither prompts without work nor blocks boot checks when declined"
+pass "optional AUR authorization neither prompts without work nor blocks the reboot offer when declined"

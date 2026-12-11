@@ -15,10 +15,7 @@ separate `omarchy-pkgs` repository, under `pkgbuilds/`):
   the omarchy package installs (specifically before `useradd -m` and the
   limine bootloader install): all `/etc/skel/**`, `/etc/` drop-ins,
   package-owned system files under `/usr/share` and `/usr/lib`, fonts,
-  plymouth theme, boot splash hook, branding, plus the limine/snapper configs
-  (mkinitcpio hooks, limine-entry-tool drop-ins, snapper template, the
-  `default/limine/` and `default/snapper/` trees, and the boot/snapshot
-  story end-to-end). Also ships the three debug binaries
+  plymouth theme, boot splash hook and branding. Also ships the three debug binaries
   (`omarchy-debug`, `omarchy-debug-idle`, `omarchy-upload-log`) needed by
   the live ISO env.
 
@@ -106,33 +103,13 @@ default/applications/*.desktop
 applications/icons/*           ──►  omarchy-settings    /usr/share/icons/hicolor/{48,256,scalable}/apps/
 
 etc/**                         ──►  omarchy-settings    /etc/**           (drop-ins we own outright)
-  ├─ mkinitcpio.conf.d/{00-omarchy-hooks,omarchy_compression,omarchy_hooks,omarchy_mount_events,thunderbolt_module}.conf
   ├─ initcpio/{install,hooks}/omarchy-splash             (the boot splash; mkinitcpio reads /etc/initcpio)
-  ├─ limine-entry-tool.d/{omarchy-defaults,omarchy-uki}.conf
   ├─ mise/conf.d/{omarchy,omarchy-tools}.toml
   ├─ NetworkManager/, sudoers.d/, sysctl.d/, tmpfiles.d/,
   │  profile.d/omarchy.sh, …                            (a summary — `ls etc/` for the full ~17-entry tree)
   └─ security/faillock.conf, nsswitch.conf,
      cups/cups-browsed.conf, plymouth/plymouthd.conf    /usr/share/omarchy/etc-overrides/
                                                           → /etc/* (post_install cp -f, see below)
-
-default/limine/limine.conf     ──►  omarchy-settings    /usr/share/omarchy/default/limine/limine.conf
-default/limine/default.conf    ──►  omarchy-settings    /usr/share/omarchy/default/limine/default.conf
-                                                        (template; ISO substitutes @@CMDLINE@@ → /etc/default/limine)
-default/initcpio/{hooks,install}/omarchy-{snapshot-overlay,restore}
-                               ──►  omarchy-settings    /etc/initcpio/{hooks,install}/
-                                                        (kept out of /usr/lib/initcpio so unchanged settings upgrades skip 90-mkinitcpio-install.hook; rebuilt on content change by 91-omarchy-initcpio-rebuild.hook)
-default/systemd/system/omarchy-boot-{sync,confirm}.service
-                               ──►  omarchy-settings    /usr/lib/systemd/system/
-default/boot/**                ──►  omarchy-settings    /usr/share/omarchy/default/boot/
-                                                        (loader.conf template, cmdline defaults, trial hook)
-default/boot/pacman/{90-mkinitcpio-install,60-mkinitcpio-remove}.hook
-                               ──►  omarchy-boot-systemd /etc/pacman.d/hooks/
-default/boot/snapper/20-omarchy-boot
-                               ──►  omarchy-boot-systemd /usr/lib/snapper/plugins/
-                                                        (see docs/boot.md)
-default/snapper/root           ──►  omarchy-settings    /etc/snapper/config-templates/omarchy
-                                                        (+ /usr/share/omarchy/default/snapper/root)
 
 default/**                     ──►  omarchy-settings    /usr/share/omarchy/default/
   ├─ bash/env-bootstrap                                 /usr/share/omarchy/default/bash/env-bootstrap
@@ -184,8 +161,6 @@ A platform's runtime package (omarchy-mac on Apple Silicon, say) adds its deskto
   audio.json                   audio processing nodes the audio panel and microphone widget leave out (below)
   fingerprint-readers          readers the kernel drives without USB, and the file that shows each one is usable (below)
 ```
-
-See [lifecycle-dispatch.md](lifecycle-dispatch.md#platform-files).
 
 `omarchy-update-keyring` refreshes each installed package `keyrings` names (`#` comments and blank lines skipped, and a line that isn't a `*-keyring` package name skipped with a warning; an installed keyring that no configured repository carries once the databases are synced is skipped with a warning too) along with Arch's, before the system upgrade, installing any newer version the repository has, so a key rotation in the platform's own repository never fails that upgrade's signature checks. No platform names one today: Apple Silicon's default packages all come from Omarchy and Arch Linux ARM.
 
@@ -351,10 +326,7 @@ first runs `omarchy-provision-user || true` so finalize catches up if it
 never ran, then handles the steps that need a running graphical session
 and/or a working user systemd instance:
 
-- `default/first-run/enable-user-units.sh` — enables the shipped user units (`bt-agent`, `owed`, `omarchy-sleep-lock`, `omarchy-recover-internal-monitor`, `omarchy-migrate-notify.service`, `omarchy-boot-notify.service`, `omarchy-fcitx5.service`, `omarchy-crash-watch.service`, `omarchy-clock-resync.timer`) with `--no-reload`, runs a single `systemctl --user daemon-reload`, and starts each enabled unit so they run in the first session too. Done here, not at finalize, because the user manager isn't reachable from the ISO chroot; `ConditionPath*` in the unit files keeps services inert when they don't apply.
-- `omarchy-lifecycle-dispatch setup-user` — the platform's own user setup,
-  now with the session up (a no-op where the platform registers none; see
-  [lifecycle-dispatch.md](lifecycle-dispatch.md)).
+- `default/first-run/enable-user-units.sh` — enables the shipped user units (`bt-agent`, `owed`, `omarchy-sleep-lock`, `omarchy-recover-internal-monitor`, `omarchy-fcitx5.service`, `omarchy-crash-watch.service`, `omarchy-clock-resync.timer`) with `--no-reload`, runs a single `systemctl --user daemon-reload`, and starts each enabled unit so they run in the first session too. Done here, not at finalize, because the user manager isn't reachable from the ISO chroot; `ConditionPath*` in the unit files keeps services inert when they don't apply.
 - `default/first-run/gnome-theme.sh`,
   `default/first-run/gtk-primary-paste.sh`,
   `default/first-run/gtk-window-buttons.sh` — GNOME/GTK settings that
@@ -424,8 +396,7 @@ brand-new user, so this one copy resyncs `.bashrc`, `.config/**`,
 `.local/share/applications/`, the nautilus-python extensions, hypr toggles,
 branding files, and the shipped migration markers in a single pass.
 
-Then it runs `omarchy-refresh-limine` and the
-nvim refresh. Destructive: existing user files copied from `/etc/skel` are
+Then it runs the nvim refresh. Destructive: existing user files copied from `/etc/skel` are
 clobbered without backup. Fastfetch is package-owned at
 `/etc/fastfetch/config.jsonc`; delete `~/.config/fastfetch/config.jsonc` to
 return to the packaged default.

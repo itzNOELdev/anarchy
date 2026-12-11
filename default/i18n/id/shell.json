@@ -150,7 +150,6 @@
   "bar.allowIdleLock": "Izinkan Kunci Idle & Screensaver",
   "bar.allowNotifications": "Izinkan Notifikasi",
   "bar.dayLight": "Cahaya Siang",
-  "bar.disablePasswordlessLogin": "Nonaktifkan Login Tanpa Kata Sandi",
   "bar.disablePasswordlessSudo": "Nonaktifkan Sudo Tanpa Kata Sandi",
   "bar.microphoneInUse": "Mikrofon digunakan",
   "bar.microphoneLive": "Mikrofon menyala",

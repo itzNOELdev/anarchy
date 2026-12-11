@@ -124,11 +124,15 @@ grep -qx "theme" <<<"$(complete_words omarchy agent make "")" || fail "omarchy a
 grep -qx "theme" <<<"$(complete_words omarchy agent make --agent claude "")" || fail "positional choices resume after a flag value"
 grep -qx "90" <<<"$(complete_words omarchy hyprland monitor rotate --monitor DP-1 "")" || fail "rotate completes angles after --monitor value"
 grep -qx "on" <<<"$(complete_words omarchy crash mute hyprland "")" || fail "crash mute completes actions past optional [--]"
-boot_flags=$(complete_words omarchy boot switch -)
-grep -qx -- "--available" <<<"$boot_flags" && ! grep -qx -- "--prefer" <<<"$boot_flags" ||
-  fail "flag completion only offers flags valid at the current subcommand" "$boot_flags"
-grep -qx -- "--prefer" <<<"$(complete_words omarchy boot switch install -)" ||
+# Scoped flags, from a usage line written for the purpose.
+scoped_bin=$(mktemp -d)
+printf '#!/bin/bash\n# omarchy:args=[--available] [--check] | status | install [--no-fallback] [--prefer PKGBASE]\n' >"$scoped_bin/omarchy-scoped"
+scoped_flags=$(bash -c 'source "$1"; _omarchy_complete_from_usage "$2" -' bash "$ROOT/default/bash/completions" "$scoped_bin/omarchy-scoped")
+grep -qx -- "--available" <<<"$scoped_flags" && ! grep -qx -- "--prefer" <<<"$scoped_flags" ||
+  fail "flag completion only offers flags valid at the current subcommand" "$scoped_flags"
+grep -qx -- "--prefer" <<<"$(bash -c 'source "$1"; _omarchy_complete_from_usage "$2" - install' bash "$ROOT/default/bash/completions" "$scoped_bin/omarchy-scoped")" ||
   fail "subcommand flags complete after typing the subcommand"
+rm -rf "$scoped_bin"
 pass "optional leading flags preserve positional and scoped flag completion"
 
 source "$ROOT/default/bash/completions"

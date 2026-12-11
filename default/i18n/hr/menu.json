@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Obustavi"
   },
-  "system.hibernate": {
-    "label": "Hibernacija"
-  },
   "system.logout": {
     "label": "Odjavi se"
   },
@@ -1052,9 +1049,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kernel"
-  },
   "trigger.toggle.crash-capture-off": {
     "label": "Isključi snimanje rušenja"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Snimke"
-  },
-  "system.snapshots.restore": {
-    "label": "Vrati ovu snimku"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Prijava bez lozinke"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Ponovno pokreni u Tiny",
     "description": "Samo Hyprland, za malo memorije ili kao način povratka. Ništa se ne zaključava pri mirovanju. Do omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Sigurno pokretanje"
   },
   "setup.security.ssh": {
     "label": "SSH"

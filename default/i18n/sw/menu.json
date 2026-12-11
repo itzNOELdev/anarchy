@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Sitisha"
   },
-  "system.hibernate": {
-    "label": "Sinzia"
-  },
   "system.logout": {
     "label": "Toka"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kiini"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Snapshoti"
-  },
-  "system.snapshots.restore": {
-    "label": "Rejesha Snapshot Hii"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Kuingia Bila Nenosiri"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Anzisha upya Tiny",
     "description": "Hyprland peke yake, kwa kumbukumbu ndogo au kama njia ya kurejea. Hakuna kinachojifunga wakati wa kulala. Hadi omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Uanzishaji Salama"
   },
   "setup.security.ssh": {
     "label": "SSH"

@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Viloläge"
   },
-  "system.hibernate": {
-    "label": "Dvala"
-  },
   "system.logout": {
     "label": "Logga ut"
   },
@@ -1030,9 +1027,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kärna"
-  },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "label": "Visa batteri %"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Ögonblicksbilder"
-  },
-  "system.snapshots.restore": {
-    "label": "Återställ denna ögonblicksbild"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Lösenordsfri inloggning"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Starta om till Tiny",
     "description": "Enbart Hyprland, för lite minne eller som en väg tillbaka in. Ingenting låses vid viloläge. Tills omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Säker start"
   },
   "setup.security.ssh": {
     "label": "SSH"

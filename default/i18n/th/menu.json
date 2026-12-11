@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "พักเครื่อง"
   },
-  "system.hibernate": {
-    "label": "จำศีล"
-  },
   "system.logout": {
     "label": "ออกจากระบบ"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "เคอร์เนล"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "สแนปชอต"
-  },
-  "system.snapshots.restore": {
-    "label": "กู้คืนสแนปชอตนี้"
-  },
-  "setup.security.passwordless-login": {
-    "label": "เข้าสู่ระบบแบบไร้รหัสผ่าน"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "รีบูตเข้า Tiny",
     "description": "ใช้ Hyprland อย่างเดียว สำหรับเครื่องหน่วยความจำน้อย หรือเป็นทางเข้ากู้คืน ระบบจะไม่ล็อกเมื่อหลับ จนกว่าจะปิดด้วย omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

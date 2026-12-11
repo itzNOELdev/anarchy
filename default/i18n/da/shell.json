@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Tillad lås ved inaktivitet & pauseskærm",
   "bar.allowNotifications": "Tillad notifikationer",
   "bar.dayLight": "Daglys",
-  "bar.disablePasswordlessLogin": "Deaktivér login uden adgangskode",
   "bar.disablePasswordlessSudo": "Deaktivér Sudo uden adgangskode",
   "bar.microphoneInUse": "Mikrofon i brug",
   "bar.microphoneLive": "Mikrofon live",

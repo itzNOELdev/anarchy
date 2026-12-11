@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "تعلیق"
   },
-  "system.hibernate": {
-    "label": "خواب زمستانی"
-  },
   "system.logout": {
     "label": "خروج"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "کرنل"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "اسنپ‌شات‌ها"
-  },
-  "system.snapshots.restore": {
-    "label": "بازیابی این اسنپ‌شات"
-  },
-  "setup.security.passwordless-login": {
-    "label": "ورود بدون رمز"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "راه‌اندازی مجدد در Tiny",
     "description": "Hyprland به‌تنهایی، برای حافظهٔ کم یا به‌عنوان راه بازگشت. هنگام خواب قفل نمی‌شود. تا omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "بوت امن"
   },
   "setup.security.ssh": {
     "label": "SSH"

@@ -166,7 +166,6 @@
   "bar.allowIdleLock": "Povolit zámek při nečinnosti a spořič obrazovky",
   "bar.allowNotifications": "Povolit oznámení",
   "bar.dayLight": "Denní světlo",
-  "bar.disablePasswordlessLogin": "Vypnout přihlášení bez hesla",
   "bar.disablePasswordlessSudo": "Vypnout sudo bez hesla",
   "bar.microphoneInUse": "Mikrofon se používá",
   "bar.microphoneLive": "Mikrofon aktivní",

@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Suspender"
   },
-  "system.hibernate": {
-    "label": "Hibernar"
-  },
   "system.logout": {
     "label": "Sair"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kernel"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.cli.hey": {
     "label": "HEY"
   },
-  "system.snapshots": {
-    "label": "Instantâneos"
-  },
-  "system.snapshots.restore": {
-    "label": "Restaurar este instantâneo"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Login sem senha"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Reiniciar no Tiny",
     "description": "Hyprland sozinho, para pouca memória ou como caminho de volta. Sem bloqueio ao suspender. Até omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

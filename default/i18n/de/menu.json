@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Standby"
   },
-  "system.hibernate": {
-    "label": "Ruhezustand"
-  },
   "system.logout": {
     "label": "Abmelden"
   },
@@ -1030,9 +1027,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kernel"
-  },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "label": "Akku % anzeigen"
   },
@@ -1410,15 +1404,6 @@
   "remove.cli.hey": {
     "label": "HEY"
   },
-  "system.snapshots": {
-    "label": "Snapshots"
-  },
-  "system.snapshots.restore": {
-    "label": "Diesen Snapshot wiederherstellen"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Passwortlose Anmeldung"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Neustart in Tiny",
     "description": "Hyprland allein, bei wenig Speicher oder als Rückweg. Keine Sperre im Ruhezustand. Bis omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

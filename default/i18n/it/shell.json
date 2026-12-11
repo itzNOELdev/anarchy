@@ -166,7 +166,6 @@
   "bar.allowIdleLock": "Consenti blocco inattività e salvaschermo",
   "bar.allowNotifications": "Consenti notifiche",
   "bar.dayLight": "Luce diurna",
-  "bar.disablePasswordlessLogin": "Disattiva accesso senza password",
   "bar.disablePasswordlessSudo": "Disattiva sudo senza password",
   "bar.microphoneInUse": "Microfono in uso",
   "bar.microphoneLive": "Microfono attivo",

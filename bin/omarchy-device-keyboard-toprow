@@ -20,22 +20,19 @@ set -euo pipefail
 modprobe_dir=${OMARCHY_MODPROBE_DIR:-/etc/modprobe.d}
 sys_module=${OMARCHY_SYS_MODULE:-/sys/module}
 conf="$modprobe_dir/omarchy-toprow.conf"
-rebuild_pending=${OMARCHY_TOPROW_REBUILD_PENDING:-/var/lib/omarchy/toprow-rebuild-pending}
 
 usage() {
-  echo "Usage: omarchy-device-keyboard-toprow [mediakeys|fnkeys] [--no-rebuild]" >&2
+  echo "Usage: omarchy-device-keyboard-toprow [mediakeys|fnkeys]" >&2
   exit 1
 }
 
 state=
-rebuild=1
 for arg in "$@"; do
   case $arg in
     mediakeys | fnkeys)
       [[ -z $state ]] || usage
       state=$arg
       ;;
-    --no-rebuild) rebuild=0 ;;
     *) usage ;;
   esac
 done
@@ -109,10 +106,9 @@ if [[ -e $sys_module/hid_apple/parameters/fnmode && $(param hid_apple fnmode) !=
   fi
 fi
 
-# A rebuild that failed or was interrupted last time is still owed, even with
-# the file in place. Only the options count: a file whose comment was written
-# by an earlier version, like the migration's, needs no rebuild.
-if [[ ! -e $rebuild_pending && -f $conf && $(grep -v '^#' "$conf") == "$options" ]] && (( ${#legacy[@]} == 0 )); then
+# Only the options count: a file whose comment was written by an earlier
+# version needs no rewrite.
+if [[ -f $conf && $(grep -v '^#' "$conf") == "$options" ]] && (( ${#legacy[@]} == 0 )); then
   if (( live_deferred )); then
     echo "The top row sends $first by default from the next boot."
   else
@@ -121,31 +117,13 @@ if [[ ! -e $rebuild_pending && -f $conf && $(grep -v '^#' "$conf") == "$options"
   exit 0
 fi
 
-# A loaded HID keyboard driver is in the boot image, with the options it had
-# when that was built. Record the rebuild before changing anything, so an
-# interrupted run still owes it. An owed rebuild stays owed even after the
-# keyboard that needed it is unplugged.
-needs_rebuild=0
-if (( rebuild )) && [[ -e $rebuild_pending || -d $sys_module/hid_asus || -d $sys_module/hid_apple ]]; then
-  needs_rebuild=1
-  sudo install -Dm644 /dev/null "$rebuild_pending"
-fi
-
 (( ${#legacy[@]} == 0 )) || sudo rm -f "${legacy[@]}"
 printf '%s\n' "$content" | sudo install -Dm644 /dev/stdin "$conf"
 
-if (( ! needs_rebuild )) && [[ ! -d $sys_module/hid_asus && ! -d $sys_module/hid_apple && ! -d $sys_module/asus_wmi ]]; then
+if [[ ! -d $sys_module/hid_asus && ! -d $sys_module/hid_apple && ! -d $sys_module/asus_wmi ]]; then
   echo "The top row now sends $first by default on keyboards that leave Fn-lock to Linux."
   echo "This machine's keyboard keeps Fn-lock in its own firmware, where Fn+Esc already survives a reboot."
   exit 0
-fi
-
-if (( needs_rebuild )); then
-  if ! sudo omarchy-boot-rebuild; then
-    echo "Could not rebuild the boot image; run omarchy-device-keyboard-toprow $state again once that is fixed." >&2
-    exit 1
-  fi
-  sudo rm -f "$rebuild_pending"
 fi
 
 if (( live_deferred )) || [[ -d $sys_module/hid_asus || -d $sys_module/asus_wmi ]]; then

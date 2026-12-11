@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Suspend"
   },
-  "system.hibernate": {
-    "label": "Hibernate"
-  },
   "system.logout": {
     "label": "Logout"
   },
@@ -60,12 +57,6 @@
   },
   "system.shutdown": {
     "label": "Shutdown"
-  },
-  "system.snapshots": {
-    "label": "Snapshots"
-  },
-  "system.snapshots.restore": {
-    "label": "Restore This Snapshot"
   },
   "learn.keybindings": {
     "label": "Keybindings"
@@ -714,12 +705,6 @@
   },
   "setup.security.passwordless-sudo": {
     "label": "Passwordless Sudo"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Passwordless Login"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.git": {
     "label": "Git"
@@ -1463,9 +1448,6 @@
   },
   "update.channel": {
     "label": "Channel"
-  },
-  "update.kernel": {
-    "label": "Kernel"
   },
   "update.config": {
     "label": "Config",

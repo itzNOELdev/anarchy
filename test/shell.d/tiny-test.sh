@@ -160,8 +160,6 @@ printf '1\n' >"$test_tmp/power/hidpp_battery_0/present"
 printf 'Battery\n' >"$test_tmp/power/hidpp_battery_0/type"
 printf 'Device\n' >"$test_tmp/power/hidpp_battery_0/scope"
 echo "root=/dev/mapper/root omarchy.tiny" >"$test_tmp/tiny-cmdline"
-printf '#!/bin/bash\nexit 1\n' >"$mock_bin/omarchy-hibernation-encrypted"
-chmod +x "$mock_bin/omarchy-hibernation-encrypted"
 login_env() {
   env -i HOME="$test_tmp/home" OMARCHY_POWER_SUPPLY_PATH="$test_tmp/power" XDG_STATE_HOME="$test_tmp/state" XDG_RUNTIME_DIR="$test_tmp/run" \
     OMARCHY_TINY_CMDLINE="$1" PATH="$mock_bin:$ROOT/bin:$PATH" LOG="$log" \

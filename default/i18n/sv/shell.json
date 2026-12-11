@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Tillåt vilolås och skärmsläckare",
   "bar.allowNotifications": "Tillåt aviseringar",
   "bar.dayLight": "Dagljus",
-  "bar.disablePasswordlessLogin": "Inaktivera lösenordsfri inloggning",
   "bar.disablePasswordlessSudo": "Inaktivera lösenordsfri Sudo",
   "bar.microphoneInUse": "Mikrofonen används",
   "bar.microphoneLive": "Mikrofonen är aktiv",

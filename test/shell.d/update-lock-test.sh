@@ -70,7 +70,6 @@ for command in \
   omarchy-restart-browser \
   omarchy-update-mise \
   omarchy-update-orphan-pkgs \
-  omarchy-update-boot \
   omarchy-hook \
   omarchy-update-analyze-logs \
   omarchy-restart-shell \
@@ -85,22 +84,22 @@ ln -s ../bin/pkexec "$SUDO_TEST_ROOT/mock/pkexec"
 write_stub systemd-inhibit 'while [[ $1 == --* ]]; do shift; done; exec "$@"'
 ln -s ../bin/systemd-inhibit "$SUDO_TEST_ROOT/mock/systemd-inhibit"
 
-# omarchy-update should hold the lock before snapshotting, so a second update
-# cannot even enter its pre-update snapshot.
-update_snapshot_marker="$test_tmp/update-snapshot-started"
-write_stub omarchy-snapshot 'echo started >"$TEST_MARKER"; sleep 0.8; exit 0'
+# omarchy-update should hold the lock before its first step, so a second update
+# cannot even enter it.
+update_started_marker="$test_tmp/update-first-step-started"
+write_stub omarchy-update-pkg-prune 'echo started >"$TEST_MARKER"; sleep 0.8; exit 0'
 
-OMARCHY_UPDATE_LOGGED=1 TEST_MARKER="$update_snapshot_marker" run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-first.out" 2>&1 &
+OMARCHY_UPDATE_LOGGED=1 TEST_MARKER="$update_started_marker" run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-first.out" 2>&1 &
 update_pid=$!
 
 for _ in {1..50}; do
-  [[ -f $update_snapshot_marker ]] && break
+  [[ -f $update_started_marker ]] && break
   sleep 0.05
 done
-[[ -f $update_snapshot_marker ]] || fail "first omarchy-update reached snapshot under lock"
+[[ -f $update_started_marker ]] || fail "first omarchy-update reached its first step under lock"
 
 set +e
-OMARCHY_UPDATE_LOGGED=1 TEST_MARKER="$test_tmp/update-second-snapshot-started" run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-second.out" 2>&1
+OMARCHY_UPDATE_LOGGED=1 TEST_MARKER="$test_tmp/update-second-first-step-started" run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-second.out" 2>&1
 update_second_status=$?
 set -e
 
@@ -108,7 +107,7 @@ wait "$update_pid"
 
 [[ $update_second_status -ne 0 ]] || fail "second omarchy-update exits non-zero while update lock is held"
 grep -q "already running" "$test_tmp/update-second.out" || fail "second omarchy-update reports held update lock"
-[[ ! -f $test_tmp/update-second-snapshot-started ]] || fail "second omarchy-update did not snapshot while lock was held"
+[[ ! -f $test_tmp/update-second-first-step-started ]] || fail "second omarchy-update did not start while lock was held"
 pass "omarchy-update prevents overlapping top-level updates"
 
 # The PID is only a diagnostic; flock still decides whether the lock is held.
@@ -130,7 +129,7 @@ pass "update lock PID is diagnostic and survives rejected contenders"
 # later update.
 inhibit_pid_file="$test_tmp/inhibit-pid"
 keyring_marker="$test_tmp/keyring-started"
-write_stub omarchy-snapshot 'exit 0'
+write_stub omarchy-update-pkg-prune 'exit 0'
 write_stub systemd-inhibit '[[ -z ${INHIBIT_PID_FILE:-} ]] || echo "$$" >"$INHIBIT_PID_FILE"; while [[ $1 == --* ]]; do shift; done; exec "$@"'
 write_stub omarchy-update-keyring 'echo started >"$TEST_MARKER"; sleep 1; exit 0'
 
@@ -299,7 +298,7 @@ fi
 
 # Update-owned Stay Awake state must be cleared before the restart helper can
 # reboot the machine, rather than relying on an EXIT trap during shutdown.
-write_stub omarchy-snapshot 'exit 0'
+write_stub omarchy-update-pkg-prune 'exit 0'
 write_stub omarchy-update-keyring 'exit 0'
 write_stub omarchy-toggle-idle '
 state_file="$SUDO_TEST_HOME/.local/state/omarchy/indicators/stay-awake"

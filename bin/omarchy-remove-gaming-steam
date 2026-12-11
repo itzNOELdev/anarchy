@@ -6,7 +6,6 @@
 set -e
 
 echo "Removing Steam..."
-omarchy-lifecycle-dispatch pre-remove steam
 
 # Closing its window leaves Steam running in the tray, where it would keep
 # running and write data back after the rm.

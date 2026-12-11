@@ -200,15 +200,7 @@ omarchy-update-requires-free-space
 if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   authorize_update
 
-  # Before the snapshot: the cache is on the snapshotted subvolume, so pruning
-  # after it frees nothing until that snapshot ages out.
   omarchy-update-pkg-prune
-
-  # 127 means Snapper is deliberately absent. Any other failure already said
-  # what went wrong, and a missing snapshot is not worth blocking an update
-  # over, but it must not pass for one either.
-  omarchy-snapshot create || (($? == 127)) ||
-    echo -e "\e[33m$(omarchy-i18n update.noSnapshot)\e[0m" >&2
 
   omarchy-update-stay-awake start
 
@@ -243,14 +235,14 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   omarchy-update-restart --services-only
 
   omarchy-hook post-update
-  # Optional tool downloads must not skip boot verification or the reboot
+  # Optional tool downloads must not skip the reboot
   # prompt after system packages have already been upgraded.
   mise_updated=1
   omarchy-update-mise || mise_updated=0
 
   # AUR packages build against the upgraded system, so they go after it, and
   # share the update's one authorization like every step before them. One
-  # failure to authorize or update them must not skip boot verification.
+  # failure to authorize or update them must not skip the reboot prompt.
   aur_updated=1
   if pacman -Qem >/dev/null; then
     if ensure_update_authorization; then
@@ -261,17 +253,9 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   fi
 
   # A hidden browser would otherwise run the version it started with until logout.
-  # Optional too: a browser slow to close must not skip boot verification.
+  # Optional too: a browser slow to close must not skip the reboot prompt.
   omarchy-restart-browser --quiet || true
 
-  # The last sudo-capable step: the boot files every package step left, AUR
-  # packages' initramfs rebuilds included, must be shown to boot the updated
-  # system. Until it passes, the update neither finishes nor offers a reboot.
-  if [[ -n $(omarchy-lifecycle-dispatch --resolve update-verify 2>/dev/null || true) ]]; then
-    ensure_update_authorization
-  fi
-  boot_verified=1
-  omarchy-update-boot || boot_verified=0
   resume_keyring_wkd_sync
   end_update_authorization
 
@@ -290,10 +274,5 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
     echo -e "\e[33m\n$(omarchy-i18n update.aurFailed "'omarchy update aur pkgs'")\e[0m" >&2
   fi
 
-  if (( boot_verified )); then
-    "$OMARCHY_PATH/bin/omarchy-update-restart" --reboot-only
-  else
-    echo -e "\e[31m\n$(omarchy-i18n update.bootUnverified "omarchy update")\e[0m" >&2
-    exit 1
-  fi
+  "$OMARCHY_PATH/bin/omarchy-update-restart" --reboot-only
 fi

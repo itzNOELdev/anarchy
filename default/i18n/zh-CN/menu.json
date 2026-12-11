@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "挂起"
   },
-  "system.hibernate": {
-    "label": "休眠"
-  },
   "system.logout": {
     "label": "注销"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "内核"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.cli.claude": {
     "label": "Claude Code"
   },
-  "system.snapshots": {
-    "label": "快照"
-  },
-  "system.snapshots.restore": {
-    "label": "恢复此快照"
-  },
-  "setup.security.passwordless-login": {
-    "label": "免密码登录"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "重启到 Tiny",
     "description": "仅 Hyprland，内存占用低，也可作为恢复入口。睡眠时不上锁。直到运行 omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "安全启动"
   },
   "setup.security.ssh": {
     "label": "SSH"

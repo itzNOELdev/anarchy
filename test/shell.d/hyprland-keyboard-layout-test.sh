@@ -149,24 +149,23 @@ pass "Shift + Caps Lock composes without toggling Caps Lock"
 
 # The greeter takes no compose or capslock options: they're session comfort
 # settings with nothing to do with typing a password. Nor a layout shortcut:
-# the screen's keyboard switches (default/splash/layouts orders the layouts,
-# test/shell.d/boot-splash-layouts-test.sh).
+# the screen's keyboard switches (default/splash/layouts orders the layouts).
 assert_greeter_input "greeter starts a non-Latin layout in US, without a layout shortcut" "[us,ru] [,phonetic] []" 'XKBLAYOUT=ru
 XKBVARIANT=phonetic
 XKBOPTIONS=grp:alts_toggle
 '
 
-hooks_conf="$ROOT/etc/mkinitcpio.conf.d/omarchy_hooks.conf"
+splash_layouts_file="$ROOT/default/splash/layouts"
 input_lua="$ROOT/default/hypr/input.lua"
 
-hooks_layouts=$(awk -F')' '/\) ;;$/ { gsub(/[[:space:]|]+/, "\n", $1); print $1 }' "$hooks_conf" | grep '^[a-z]\+$' | sort)
+splash_layouts=$(sed -n '/^ *af | .*)$/p' "$splash_layouts_file" | tr -d ' )' | tr '|' '\n' | grep '^[a-z]\+$' | sort)
 lua_layouts=$(sed -n '/^local non_latin_layouts =/,+1p' "$input_lua" | grep -o '"[^"]*"' | tr -d '"' | tr ' ' '\n' | grep '^[a-z]\+$' | sort)
 
-[[ -n $hooks_layouts ]] || fail "non-latin layout list is readable from omarchy_hooks.conf"
+[[ -n $splash_layouts ]] || fail "non-latin layout list is readable from default/splash/layouts"
 
-[[ $hooks_layouts == "$lua_layouts" ]] ||
-  fail "non-latin layout lists stay in sync" "$(diff <(echo "$hooks_layouts") <(echo "$lua_layouts"))"
-pass "non-latin layout lists stay in sync with the initramfs hook"
+[[ $splash_layouts == "$lua_layouts" ]] ||
+  fail "non-latin layout lists stay in sync" "$(diff <(echo "$splash_layouts") <(echo "$lua_layouts"))"
+pass "non-latin layout lists stay in sync with the boot splash"
 
 TEST_INPUT_PREFERENCE=$'INPUT_METHOD=hangul\n XKB_LAYOUT="kr" # desktop only\n' assert_input "Korean selection overrides its installer US layout" "[kr] [] [$base_options]" $'XKBLAYOUT=us\n'
 TEST_INPUT_PREFERENCE=$'INPUT_METHOD=hangul\nXKB_LAYOUT=kr:kr104\n' assert_input "Korean Right Alt selection maps 한/영 and 한자 to Right Alt and Right Ctrl" "[kr] [kr104] [$base_options]" $'XKBLAYOUT=us\n'

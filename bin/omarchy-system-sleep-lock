@@ -148,14 +148,6 @@ sign_out_before_sleep() {
   report_unsecured "the session did not sign out within ${budget_ms}ms" "$(omarchy-i18n lock.unlockedTimeout "$budget_ms")"
 }
 
-# When passwordless login is active, waking from sleep should also stay
-# passwordless: skip locking, still reconcile clamshell state, and release the
-# sleep inhibitor immediately.
-if omarchy-security-passwordless-login --active; then
-  sync_clamshell
-  exit 0
-fi
-
 if [[ ${OMARCHY_TINY:-} == "1" ]]; then
   sign_out_before_sleep
 else

@@ -166,7 +166,6 @@
   "bar.allowIdleLock": "Permite blocarea la inactivitate și screensaverul",
   "bar.allowNotifications": "Permite notificări",
   "bar.dayLight": "Lumină de zi",
-  "bar.disablePasswordlessLogin": "Dezactivează autentificarea fără parolă",
   "bar.disablePasswordlessSudo": "Dezactivează sudo fără parolă",
   "bar.microphoneInUse": "Microfon în uz",
   "bar.microphoneLive": "Microfon activ",

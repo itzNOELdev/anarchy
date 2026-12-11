@@ -215,11 +215,6 @@ enroll() {
     sleep 0.5
   done
   if [[ -z $device ]]; then
-    # A reader its platform keeps off until the owner agrees (Touch ID) is
-    # turned on by the terminal setup, which explains and asks first; the
-    # panel hands over to it.
-    hook=$(omarchy-lifecycle-dispatch --resolve enable-fingerprint 2>/dev/null || true)
-    [[ -n $hook ]] && fail platform
     fail no-reader
   fi
   emit "scan $(device_string "$device" scan-type)"

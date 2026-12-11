@@ -21,11 +21,9 @@ steps=(
   omarchy-update-requires-free-space
   omarchy-update-confirm
   omarchy-update-pkg-prune
-  omarchy-snapshot
   omarchy-update-stay-awake
   omarchy-update-dev
   omarchy-update-legacy-mac-check
-  omarchy-update-boot
   omarchy-update-keyring
   omarchy-update-system-pkgs
   omarchy-update-apple-graphics
@@ -84,7 +82,6 @@ expected_steps() {
     omarchy-update-requires-free-space \
     ${1:+omarchy-update-confirm} \
     omarchy-update-pkg-prune \
-    omarchy-snapshot \
     omarchy-update-stay-awake \
     omarchy-update-dev \
     omarchy-update-legacy-mac-check \
@@ -100,7 +97,6 @@ expected_steps() {
     omarchy-update-mise \
     omarchy-update-aur-pkgs \
     omarchy-restart-browser \
-    omarchy-update-boot \
     omarchy-update-stay-awake \
     omarchy-update-restart
 }
@@ -169,7 +165,7 @@ done
 pass "a blocked package upgrade stops the update before later steps"
 
 # Optional tools may fail after system packages have already changed. Finish
-# AUR work, verify boot files and release Stay Awake before offering a reboot.
+# AUR work and release Stay Awake before offering a reboot.
 FAILING_STEP=omarchy-update-mise run_update -y || fail "a failed mise update prevents system update completion"
 diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
   fail "a failed mise update skips later update steps" "$(cat "$test_tmp/order")"

@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "आइडल लॉक और स्क्रीनसेवर की अनुमति दें",
   "bar.allowNotifications": "सूचनाओं की अनुमति दें",
   "bar.dayLight": "डे लाइट",
-  "bar.disablePasswordlessLogin": "पासवर्ड-रहित लॉगिन बंद करें",
   "bar.disablePasswordlessSudo": "पासवर्ड-रहित Sudo बंद करें",
   "bar.microphoneInUse": "माइक्रोफ़ोन उपयोग में है",
   "bar.microphoneLive": "माइक्रोफ़ोन लाइव है",

@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Αναστολή"
   },
-  "system.hibernate": {
-    "label": "Αδρανοποίηση"
-  },
   "system.logout": {
     "label": "Αποσύνδεση"
   },
@@ -1030,9 +1027,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Πυρήνας"
-  },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "label": "Εμφάνιση % μπαταρίας"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.opencode": {
     "label": "OpenCode Desktop"
   },
-  "system.snapshots": {
-    "label": "Στιγμιότυπα"
-  },
-  "system.snapshots.restore": {
-    "label": "Αποκατάσταση αυτού του στιγμιότυπου"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Σύνδεση χωρίς κωδικό"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Επανεκκίνηση σε Tiny",
     "description": "Μόνο Hyprland, για λίγη μνήμη ή ως τρόπος επιστροφής. Τίποτα δεν κλειδώνει στην αναστολή. Μέχρι το omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Ασφαλής εκκίνηση"
   },
   "setup.security.ssh": {
     "label": "SSH"

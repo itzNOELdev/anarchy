@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Iemidzināt"
   },
-  "system.hibernate": {
-    "label": "Ziemas miegs"
-  },
   "system.logout": {
     "label": "Iziet"
   },
@@ -1052,9 +1049,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kodols"
-  },
   "trigger.toggle.crash-capture-off": {
     "label": "Avārijas ieraksts izslēgts"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Momentuzņēmumi"
-  },
-  "system.snapshots.restore": {
-    "label": "Atjaunot šo momentuzņēmumu"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Pieteikšanās bez paroles"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Pārstartēt Tiny",
     "description": "Tikai Hyprland — mazai atmiņai vai kā ceļš atpakaļ. Miega režīmā nekas netiek bloķēts. Līdz omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Drošā sāknēšana"
   },
   "setup.security.ssh": {
     "label": "SSH"

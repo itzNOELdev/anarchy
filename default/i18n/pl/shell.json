@@ -174,7 +174,6 @@
   "bar.allowIdleLock": "Zezwól na blokadę i wygaszacz",
   "bar.allowNotifications": "Zezwól na powiadomienia",
   "bar.dayLight": "Światło dzienne",
-  "bar.disablePasswordlessLogin": "Wyłącz logowanie bez hasła",
   "bar.disablePasswordlessSudo": "Wyłącz sudo bez hasła",
   "bar.microphoneInUse": "Mikrofon w użyciu",
   "bar.microphoneLive": "Mikrofon na żywo",

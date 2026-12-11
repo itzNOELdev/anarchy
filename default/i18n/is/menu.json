@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Svefn"
   },
-  "system.hibernate": {
-    "label": "Dvala"
-  },
   "system.logout": {
     "label": "Útskrá"
   },
@@ -1052,9 +1049,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Kjarni"
-  },
   "trigger.toggle.crash-capture-off": {
     "label": "Hrunskráning af"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Skyndimyndir"
-  },
-  "system.snapshots.restore": {
-    "label": "Endurheimta þessa skyndimynd"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Innskráning án lykilorðs"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Endurræsa í Tiny",
     "description": "Hyprland eitt og sér, fyrir lítið vinnsluminni eða sem leið til baka inn. Ekkert læsist í svefni. Þar til omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Örugg ræsing"
   },
   "setup.security.ssh": {
     "label": "SSH"

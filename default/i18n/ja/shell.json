@@ -150,7 +150,6 @@
   "bar.allowIdleLock": "アイドルロックとスクリーンセーバーを許可",
   "bar.allowNotifications": "通知を許可",
   "bar.dayLight": "デイライト",
-  "bar.disablePasswordlessLogin": "パスワードなしログインを無効化",
   "bar.disablePasswordlessSudo": "パスワードなし Sudo を無効化",
   "bar.microphoneInUse": "マイク使用中",
   "bar.microphoneLive": "マイク オン",

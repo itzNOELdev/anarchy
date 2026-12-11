@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Tétlenségi zár és képernyővédő engedélyezése",
   "bar.allowNotifications": "Értesítések engedélyezése",
   "bar.dayLight": "Nappali fény",
-  "bar.disablePasswordlessLogin": "Jelszó nélküli bejelentkezés letiltása",
   "bar.disablePasswordlessSudo": "Jelszó nélküli sudo letiltása",
   "bar.microphoneInUse": "Mikrofon használatban",
   "bar.microphoneLive": "Mikrofon él",

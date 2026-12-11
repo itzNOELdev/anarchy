@@ -150,7 +150,6 @@
   "bar.allowIdleLock": "อนุญาตล็อกอัตโนมัติและพักหน้าจอ",
   "bar.allowNotifications": "อนุญาตการแจ้งเตือน",
   "bar.dayLight": "แสงกลางวัน",
-  "bar.disablePasswordlessLogin": "ปิดเข้าสู่ระบบแบบไร้รหัสผ่าน",
   "bar.disablePasswordlessSudo": "ปิด sudo แบบไร้รหัสผ่าน",
   "bar.microphoneInUse": "กำลังใช้ไมโครโฟน",
   "bar.microphoneLive": "ไมโครโฟนเปิดอยู่",

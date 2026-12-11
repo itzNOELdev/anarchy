@@ -174,7 +174,6 @@
   "bar.allowIdleLock": "Разрешить автоблокировку и заставку",
   "bar.allowNotifications": "Разрешить уведомления",
   "bar.dayLight": "Дневной свет",
-  "bar.disablePasswordlessLogin": "Отключить беспарольный вход",
   "bar.disablePasswordlessSudo": "Отключить беспарольный sudo",
   "bar.microphoneInUse": "Микрофон используется",
   "bar.microphoneLive": "Микрофон активен",

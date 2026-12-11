@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Leerlauf-Sperre & Bildschirmschoner erlauben",
   "bar.allowNotifications": "Benachrichtigungen erlauben",
   "bar.dayLight": "Tageslicht",
-  "bar.disablePasswordlessLogin": "Passwortlose Anmeldung deaktivieren",
   "bar.disablePasswordlessSudo": "Passwortloses Sudo deaktivieren",
   "bar.microphoneInUse": "Mikrofon in Verwendung",
   "bar.microphoneLive": "Mikrofon live",

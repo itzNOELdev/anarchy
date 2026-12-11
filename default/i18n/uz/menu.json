@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Kutish"
   },
-  "system.hibernate": {
-    "label": "Uyqu"
-  },
   "system.logout": {
     "label": "Chiqish"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Yadro"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Nusxalar"
-  },
-  "system.snapshots.restore": {
-    "label": "Ushbu nusxani tiklash"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Parolsiz kirish"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Tiny rejimiga qayta yuklash",
     "description": "Faqat Hyprland, kam xotira uchun yoki qayta kirish yo‘li. Uyquda hech narsa qulflanmaydi. omarchy system tiny off gacha"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

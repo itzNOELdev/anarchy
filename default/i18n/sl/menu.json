@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Spanje"
   },
-  "system.hibernate": {
-    "label": "Mirovanje"
-  },
   "system.logout": {
     "label": "Odjava"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Jedro"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Posnetki"
-  },
-  "system.snapshots.restore": {
-    "label": "Obnovi ta posnetek"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Prijava brez gesla"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Znova zaženi v Tiny",
     "description": "Samo Hyprland, za malo pomnilnika ali kot pot nazaj. Ob spanju se nič ne zaklene. Do omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Varni zagon"
   },
   "setup.security.ssh": {
     "label": "SSH"

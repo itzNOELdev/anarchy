@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Uspať"
   },
-  "system.hibernate": {
-    "label": "Hibernácia"
-  },
   "system.logout": {
     "label": "Odhlásiť sa"
   },
@@ -1052,9 +1049,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Jadro"
-  },
   "trigger.toggle.crash-capture-off": {
     "label": "Vypnúť zachytávanie pádov"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Snímky"
-  },
-  "system.snapshots.restore": {
-    "label": "Obnoviť túto snímku"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Prihlásenie bez hesla"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Reštart do Tiny",
     "description": "Len Hyprland, pre málo pamäte alebo ako cesta späť. Pri uspaní sa nič nezamyká. Až do omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
   },
   "setup.security.ssh": {
     "label": "SSH"

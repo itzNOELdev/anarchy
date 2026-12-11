@@ -8,7 +8,6 @@ test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 
 stub_bin="$test_tmp/bin"
-calls="$test_tmp/calls.log"
 modprobe_dir="$test_tmp/modprobe.d"
 sys_module="$test_tmp/sys-module"
 conf="$modprobe_dir/omarchy-toprow.conf"
@@ -25,24 +24,11 @@ cat >"$stub_bin/sudo" <<'SH'
 "$@"
 SH
 
-# The real omarchy-boot-rebuild on a Limine machine, so a kernel
-# limine-mkinitcpio skips while exiting 0 still counts as a failed rebuild.
-cat >"$stub_bin/omarchy-boot-backend" <<'SH'
-#!/bin/bash
-echo limine
-SH
-
-cat >"$stub_bin/limine-mkinitcpio" <<'SH'
-#!/bin/bash
-echo rebuild >>"$TEST_LOG"
-[[ -z ${REBUILD_FAILS:-} ]] || echo "mkinitcpio failed for kernel linux"
-SH
-
 chmod +x "$stub_bin"/*
 
 toprow() {
   OMARCHY_MODPROBE_DIR="$modprobe_dir" OMARCHY_SYS_MODULE="$sys_module" \
-    OMARCHY_TOPROW_REBUILD_PENDING="$test_tmp/rebuild-pending" PATH="$stub_bin:$ROOT/bin:$PATH" TEST_LOG="$calls" \
+    PATH="$stub_bin:$ROOT/bin:$PATH" \
     bash "$ROOT/bin/omarchy-device-keyboard-toprow" "$@"
 }
 
@@ -69,42 +55,27 @@ toprow mediakeys >/dev/null
 [[ ! -e $modprobe_dir/hid_apple.conf && -e $modprobe_dir/hid_asus.conf ]] || fail "toprow replaces only Omarchy's earlier files"
 grep -qx 'options asus_wmi fnlock_default=0' "$conf" || fail "toprow mediakeys sets every host-kept Fn-lock" "$(cat "$conf")"
 [[ $(<"$sys_module/hid_apple/parameters/fnmode") == "1" ]] || fail "toprow switches hid_apple right away"
-[[ $(<"$calls") == "rebuild" && $(toprow) == "mediakeys" ]] || fail "toprow mediakeys rebuilds the boot image for a loaded keyboard driver" "$(cat "$calls")"
-pass "toprow mediakeys sets every host-kept Fn-lock and rebuilds the boot image"
+[[ $(toprow) == "mediakeys" ]] || fail "toprow reports mediakeys once chosen"
+pass "toprow mediakeys sets every host-kept Fn-lock"
 
-: >"$calls"
-toprow mediakeys >/dev/null
-[[ ! -s $calls ]] || fail "toprow rebuilds nothing when nothing changed"
 printf '2\n' >"$sys_module/hid_apple/parameters/fnmode"
 toprow mediakeys >/dev/null
-[[ ! -s $calls && $(<"$sys_module/hid_apple/parameters/fnmode") == "1" ]] || fail "toprow restores a drifted hid_apple mode without a rebuild"
-sed -i '1s/.*/# Written by an earlier version/' "$conf"
-toprow mediakeys >/dev/null
-[[ ! -s $calls ]] || fail "toprow rebuilds nothing when only the file's comment differs"
-pass "toprow rebuilds nothing when nothing changed"
+[[ $(<"$sys_module/hid_apple/parameters/fnmode") == "1" ]] || fail "toprow restores a drifted hid_apple mode"
+pass "toprow restores a drifted hid_apple mode"
 
-REBUILD_FAILS=1 toprow fnkeys >/dev/null 2>&1 && fail "toprow fails when the boot image is not rebuilt"
-: >"$calls"
 toprow fnkeys >/dev/null
-[[ $(<"$calls") == "rebuild" && $(toprow) == "fnkeys" ]] || fail "toprow retries a failed rebuild" "$(cat "$calls")"
-
-# The keyboard that needed the rebuild may be unplugged before the retry.
-REBUILD_FAILS=1 toprow mediakeys >/dev/null 2>&1 && fail "toprow fails when the boot image is not rebuilt"
-: >"$calls"
-sys_module="$test_tmp/unplugged-sys-module" toprow mediakeys >/dev/null
-[[ $(<"$calls") == "rebuild" && ! -e $test_tmp/rebuild-pending ]] || fail "toprow retries an owed rebuild after the keyboard is unplugged" "$(cat "$calls")"
-pass "toprow retries a failed rebuild"
+[[ $(toprow) == "fnkeys" ]] || fail "toprow switches back to fnkeys"
+pass "toprow switches back to fnkeys"
 
 # A writable mount does not make every parameter writable. Keep such errors
 # visible rather than treating them as the install chroot's deferred change.
-: >"$calls"
 chmod a-w "$apple_only/hid_apple/parameters/fnmode"
 if [[ ! -w $apple_only/hid_apple/parameters/fnmode ]]; then
-  if LC_ALL=C sys_module="$apple_only" toprow mediakeys --no-rebuild >"$test_tmp/write-error" 2>&1; then
+  if LC_ALL=C sys_module="$apple_only" toprow mediakeys >"$test_tmp/write-error" 2>&1; then
     fail "toprow rejects a live parameter write failure on a writable mount"
   fi
   grep -q 'Permission denied' "$test_tmp/write-error" || fail "toprow reports the live parameter write failure"
-  [[ $(<"$apple_only/hid_apple/parameters/fnmode") == "2" && ! -s $calls ]] || fail "toprow leaves the mode and boot image alone after a write failure"
+  [[ $(<"$apple_only/hid_apple/parameters/fnmode") == "2" ]] || fail "toprow leaves the mode alone after a write failure"
   pass "toprow preserves live write errors on writable mounts"
 else
   skip "live write permission regression needs a user without DAC override"

@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "අත්හිටුවන්න"
   },
-  "system.hibernate": {
-    "label": "ශිශිරතරණය"
-  },
   "system.logout": {
     "label": "ඉවත් වන්න"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "කර්නලය"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.opencode": {
     "label": "OpenCode Desktop"
   },
-  "system.snapshots": {
-    "label": "ස්නැප්ෂොට්"
-  },
-  "system.snapshots.restore": {
-    "label": "මෙම ස්නැප්ෂොටය ප්‍රතිස්ථාපනය කරන්න"
-  },
-  "setup.security.passwordless-login": {
-    "label": "මුරපද රහිත පිවිසුම"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Tiny වෙත නැවත අරඹන්න",
     "description": "Hyprland පමණක්, අඩු මතකය සඳහා හෝ නැවත ඇතුළු වීමට. Sleep හිදී අගුලු වැටෙන්නේ නැත. omarchy system tiny off කරන තුරු"
-  },
-  "setup.security.secure-boot": {
-    "label": "ආරක්ෂිත ආරම්භය"
   },
   "setup.security.ssh": {
     "label": "SSH"

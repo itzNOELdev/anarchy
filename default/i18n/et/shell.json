@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Luba automaatlukustus ja ekraanisäästja",
   "bar.allowNotifications": "Luba teavitused",
   "bar.dayLight": "Päevavalgus",
-  "bar.disablePasswordlessLogin": "Keela paroolita sisselogimine",
   "bar.disablePasswordlessSudo": "Keela paroolita Sudo",
   "bar.microphoneInUse": "Mikrofon on kasutusel",
   "bar.microphoneLive": "Mikrofon on aktiivne",

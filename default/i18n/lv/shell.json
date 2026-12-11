@@ -166,7 +166,6 @@
   "bar.allowIdleLock": "Atļaut bloķēšanu dīkstāvē un ekrānsaudzētāju",
   "bar.allowNotifications": "Atļaut paziņojumus",
   "bar.dayLight": "Dienas gaisma",
-  "bar.disablePasswordlessLogin": "Atspējot pieteikšanos bez paroles",
   "bar.disablePasswordlessSudo": "Atspējot sudo bez paroles",
   "bar.microphoneInUse": "Mikrofons tiek lietots",
   "bar.microphoneLive": "Mikrofons aktīvs",

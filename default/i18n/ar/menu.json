@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "تعليق"
   },
-  "system.hibernate": {
-    "label": "إسبات"
-  },
   "system.logout": {
     "label": "تسجيل الخروج"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "النواة"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.cli.hey": {
     "label": "HEY"
   },
-  "system.snapshots": {
-    "label": "اللقطات"
-  },
-  "system.snapshots.restore": {
-    "label": "استعادة هذه اللقطة"
-  },
-  "setup.security.passwordless-login": {
-    "label": "تسجيل الدخول بدون كلمة مرور"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "إعادة التشغيل إلى Tiny",
     "description": "Hyprland وحده، لذاكرة قليلة أو كطريقة للعودة. لا قفل عند السكون. حتى omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "الإقلاع الآمن"
   },
   "setup.security.ssh": {
     "label": "SSH"

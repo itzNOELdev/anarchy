@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Boşta Kilide ve Ekran Koruyucuya İzin Ver",
   "bar.allowNotifications": "Bildirimlere İzin Ver",
   "bar.dayLight": "Gün Işığı",
-  "bar.disablePasswordlessLogin": "Parolasız Girişi Devre Dışı Bırak",
   "bar.disablePasswordlessSudo": "Parolasız Sudo'yu Kapat",
   "bar.microphoneInUse": "Mikrofon kullanılıyor",
   "bar.microphoneLive": "Mikrofon açık",

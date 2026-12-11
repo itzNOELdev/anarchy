@@ -150,7 +150,6 @@
   "bar.allowIdleLock": "允許閒置鎖定與螢幕保護程式",
   "bar.allowNotifications": "允許通知",
   "bar.dayLight": "日光",
-  "bar.disablePasswordlessLogin": "停用免密碼登入",
   "bar.disablePasswordlessSudo": "停用免密碼 Sudo",
   "bar.microphoneInUse": "麥克風使用中",
   "bar.microphoneLive": "麥克風開啟中",

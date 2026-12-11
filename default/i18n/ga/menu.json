@@ -41,9 +41,6 @@
   "system.suspend": {
     "label": "Cuir ar fionraí"
   },
-  "system.hibernate": {
-    "label": "Geimhrigh"
-  },
   "system.logout": {
     "label": "Logáil amach"
   },
@@ -1087,9 +1084,6 @@
   "remove.service.1password": {
     "label": "1Password"
   },
-  "update.kernel": {
-    "label": "Eithne"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -1410,15 +1404,6 @@
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
-  "system.snapshots": {
-    "label": "Seatradáin"
-  },
-  "system.snapshots.restore": {
-    "label": "Athchuir an Seatradán Seo"
-  },
-  "setup.security.passwordless-login": {
-    "label": "Logáil Isteach Gan Pasfhocal"
-  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1491,9 +1476,6 @@
   "system.tiny": {
     "label": "Atosaigh i Tiny",
     "description": "Hyprland amháin, do chuimhne bheag nó mar bhealach ar ais isteach. Ní ghlasálann aon rud ar chodladh. Go dtí omarchy system tiny off"
-  },
-  "setup.security.secure-boot": {
-    "label": "Tosú Slán"
   },
   "setup.security.ssh": {
     "label": "SSH"

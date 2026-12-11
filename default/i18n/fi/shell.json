@@ -158,7 +158,6 @@
   "bar.allowIdleLock": "Salli joutolukitus & näytönsäästäjä",
   "bar.allowNotifications": "Salli ilmoitukset",
   "bar.dayLight": "Päivävalo",
-  "bar.disablePasswordlessLogin": "Poista salasanaton kirjautuminen käytöstä",
   "bar.disablePasswordlessSudo": "Poista salasanaton Sudo käytöstä",
   "bar.microphoneInUse": "Mikrofoni käytössä",
   "bar.microphoneLive": "Mikrofoni päällä",
