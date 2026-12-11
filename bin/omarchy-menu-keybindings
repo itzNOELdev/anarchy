@@ -490,7 +490,6 @@ static_bindings() {
 alternative_chord_actions() {
   cat <<'ACTIONS'
 Close window
-Calculator
 ACTIONS
 }
 

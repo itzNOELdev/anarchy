@@ -142,8 +142,7 @@ is_allowed_duplicate() {
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
-# A fresh home keeps the preinstalled app bindings on, and a stub Voxtype adds
-# its conditional ones, so the check covers the largest set a user can get.
+# A stub Voxtype adds its conditional bindings, so the check covers the largest set a user can get.
 home="$tmpdir/home"
 stub_bin="$tmpdir/bin"
 mkdir -p "$home/.config/omarchy/defaults" "$stub_bin"
@@ -156,7 +155,7 @@ bindings=$(PATH="$stub_bin:$PATH" list_bindings "$home")
 [[ -n $bindings ]] || fail "default bindings load for the conflict check"
 
 grep -Fq $'SUPER + RETURN\tTerminal' <<<"$bindings" || fail "conflict check sees the essential bindings"
-grep -Fq $'SUPER + SHIFT + ALT + A\tGrok' <<<"$bindings" || fail "conflict check sees the preinstalled bindings"
+grep -Fq $'SUPER + ALT + RETURN\tTmux' <<<"$bindings" || fail "conflict check sees the application bindings"
 grep -Fq $'ALT + SPACE\tToggle dictation' <<<"$bindings" || fail "conflict check sees the Voxtype bindings"
 pass "conflict check covers the full default binding set"
 

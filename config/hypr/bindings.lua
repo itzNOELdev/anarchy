@@ -9,10 +9,6 @@
 -- only the bindings you want below:
 --   omarchy_default_bindings = false
 
--- To disable only the preinstalled app/webapp bindings, set this in the same
--- place in ~/.config/hypr/hyprland.lua:
---   omarchy_preinstalled_bindings = false
-
 -- Add a new binding. xdg-terminal-exec opens the default terminal.
 -- o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh your-server")
 

@@ -127,16 +127,16 @@ pass "every entry pads its chords to the same column"
 pass "no entry outgrows the width the menu gives it"
 
 # Priority ordering reads the row, and the chord sharing it must not reclassify
-# the entry: XF86Calculator alone belongs in the tail the menu keeps for media
-# keys, while the calculator itself sits in the body of the list.
+# the entry: a media key alone belongs in the tail the menu keeps for media
+# keys, while the action itself sits in the body of the list.
 stub_hyprctl <<BINDS
-$(exec_bind 65 "SUPER SHIFT + Q" "Calculator" "omacalc")
-$(exec_bind 0 "XF86Calculator" "Calculator" "omacalc")
+$(exec_bind 65 "SUPER SHIFT + Q" "Close window" "omarchy-close")
+$(exec_bind 0 "XF86Calculator" "Close window" "omarchy-close")
 $(exec_bind 8 "ALT + TAB" "Reveal active window on top" "true")
 BINDS
 
 rendered=$(keybindings)
-(( $(grep -n '→ Calculator$' <<<"$rendered" | cut -d: -f1) <
+(( $(grep -n '→ Close window$' <<<"$rendered" | cut -d: -f1) <
    $(grep -n '→ Reveal active window on top$' <<<"$rendered" | cut -d: -f1) )) ||
   fail "a shared chord does not change where its entry ranks" "$rendered"
 pass "a shared chord does not change where its entry ranks"
@@ -206,13 +206,13 @@ pass "the resize keys read as what German prints on them"
 # A chord refused for width opens a row of its own, and the next chord tries
 # that row rather than reaching back past it and printing out of order.
 stub_hyprctl <<BINDS
-$(exec_bind 64 "SUPER + A" "Calculator" "omacalc")
-$(exec_bind 77 "SUPER SHIFT CTRL ALT + BACKSPACE" "Calculator" "omacalc")
-$(exec_bind 64 "SUPER + B" "Calculator" "omacalc")
+$(exec_bind 64 "SUPER + A" "Close window" "omarchy-close")
+$(exec_bind 77 "SUPER SHIFT CTRL ALT + BACKSPACE" "Close window" "omarchy-close")
+$(exec_bind 64 "SUPER + B" "Close window" "omarchy-close")
 BINDS
 
 rendered=$(keybindings)
-(( $(grep -c '→ Calculator$' <<<"$rendered") == 3 )) ||
+(( $(grep -c '→ Close window$' <<<"$rendered") == 3 )) ||
   fail "a refused chord does not let the next one jump the queue" "$rendered"
 pass "a refused chord does not let the next one jump the queue"
 
@@ -232,12 +232,12 @@ pass "an action Omarchy did not name keeps its chords on separate rows"
 # Even a named action gives up the shared row rather than overrun the column:
 # two rows in line beat one that juts out of it.
 stub_hyprctl <<BINDS
-$(exec_bind 73 "SUPER SHIFT ALT + BACKSPACE" "Calculator" "omacalc")
-$(exec_bind 69 "SUPER SHIFT CTRL + BACKSPACE" "Calculator" "omacalc")
+$(exec_bind 73 "SUPER SHIFT ALT + BACKSPACE" "Close window" "omarchy-close")
+$(exec_bind 69 "SUPER SHIFT CTRL + BACKSPACE" "Close window" "omarchy-close")
 BINDS
 
 rendered=$(keybindings)
-(( $(grep -c '→ Calculator$' <<<"$rendered") == 2 )) ||
+(( $(grep -c '→ Close window$' <<<"$rendered") == 2 )) ||
   fail "chords too wide to share a row stay on their own" "$rendered"
 [[ $(awk -F '→' '{ print length($1) }' <<<"$rendered" | sort -u) == "36" ]] ||
   fail "chords too wide to share a row leave the column alone" "$rendered"
@@ -310,8 +310,7 @@ grep -qP '→ Terminal\texec\tcustom-terminal$' <<<"$records_updated" ||
 cp "$ROOT/config/hypr/bindings.lua" "$home/.config/hypr/bindings.lua"
 pass "editing a Lua binding invalidates the keybindings cache"
 
-# Nested regional binding files (loaded by default/hypr/bindings/applications.lua)
-# must also invalidate the cache key when edited.
+# Omarchy's own binding files must also invalidate the cache key when edited.
 region_root="$tmpdir/region-omarchy"
 mkdir -p "$region_root/default/hypr" "$region_root/default/i18n"
 cp -a "$ROOT/default/hypr/." "$region_root/default/hypr/"
@@ -321,14 +320,14 @@ env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
   XDG_CACHE_HOME="$tmpdir/region-cache" OMARCHY_PATH="$region_root" \
   bash "$menu" --records >/dev/null
 region_cache_before=$(printf '%s\n' "$tmpdir/region-cache/omarchy"/keybindings-*.records)
-printf '\n-- regional edit\n' >>"$region_root/default/hypr/bindings/regions/global.lua"
+printf '\n-- default edit\n' >>"$region_root/default/hypr/bindings/applications.lua"
 env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
   XDG_CACHE_HOME="$tmpdir/region-cache" OMARCHY_PATH="$region_root" \
   bash "$menu" --records >/dev/null
 region_cache_after=$(printf '%s\n' "$tmpdir/region-cache/omarchy"/keybindings-*.records)
 [[ -n $region_cache_before && -n $region_cache_after && $region_cache_before != "$region_cache_after" ]] ||
-  fail "editing a nested regional Lua binding invalidates the keybindings cache key" "before: $region_cache_before\nafter: $region_cache_after"
-pass "editing a nested regional Lua binding invalidates the keybindings cache key"
+  fail "editing a default Lua binding invalidates the keybindings cache key" "before: $region_cache_before\nafter: $region_cache_after"
+pass "editing a default Lua binding invalidates the keybindings cache key"
 
 # Exercise the batched hyprctl IPC path directly and confirm changing reported
 # binds invalidates the cache without editing Lua files.

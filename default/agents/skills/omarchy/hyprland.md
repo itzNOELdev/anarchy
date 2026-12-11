@@ -62,7 +62,7 @@ Example - rebinding SUPER+F (which is bound to fullscreen by default):
 o.rebind("SUPER + F", "File manager", { omarchy = "files" })
 ```
 
-Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. The bindings for preinstalled apps (Obsidian, Signal, Spotify, the HEY and ChatGPT web apps, and so on) go away with `omarchy remove preinstalls`. To drop only those bindings, uncomment `omarchy_preinstalled_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.omarchy")` line, or it's read too late); `omarchy_default_bindings = false` there drops every Omarchy binding.
+Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. `omarchy_default_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.omarchy")` line, or it's read too late) drops every Omarchy binding.
 
 ## Look and Feel
 

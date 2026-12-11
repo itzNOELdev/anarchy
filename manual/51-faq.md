@@ -22,11 +22,10 @@ Pick _Install > Package_ in the Omarchy menu and type its name. If it isn't ther
 
 ### How do I get rid of all the extra software?
 
-If you don't want programs like Obsidian or LibreOffice or any of the other preinstalled stuff, you can very easily remove it:
+If you don't want some of the software that's installed, you can very easily remove it:
 
 - **One package at a time:** run _Remove > Package_ to see every package that's installed. Select any you'd like to remove with `Tab`, then remove everything you've selected with `Return`.
-- **Web apps:** use _Remove > Web App_ to remove any of the preinstalled web apps you don't want.
-- **Everything at once:** run _Remove > Preinstalls_ to sweep out all the preinstalled extras (web apps, TUIs, and optional applications) in one go. The hotkeys that launched them go away with them, so you're left with a clean slate of bindings to fill with your own under _Setup > Keyboard > Keybindings_.
+- **Web apps:** use _Remove > Web App_ to remove any web apps you don't want.
 
 ### How do I undo an update that went wrong?
 

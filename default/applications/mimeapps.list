@@ -24,7 +24,6 @@ application/pdf=org.gnome.Papers.desktop
 
 x-scheme-handler/http=google-chrome.desktop
 x-scheme-handler/https=google-chrome.desktop
-x-scheme-handler/mailto=HEY.desktop
 
 video/mp4=omaview.desktop
 video/x-msvideo=omaview.desktop

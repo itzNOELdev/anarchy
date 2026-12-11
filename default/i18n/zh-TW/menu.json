@@ -557,9 +557,6 @@
   "install.aur": {
     "label": "AUR"
   },
-  "install.preinstalls": {
-    "label": "預先安裝"
-  },
   "install.browser.chrome": {
     "label": "Chrome"
   },
@@ -771,9 +768,6 @@
   },
   "remove.windows": {
     "label": "Windows"
-  },
-  "remove.preinstalls": {
-    "label": "預先安裝"
   },
   "remove.security": {
     "label": "安全性",

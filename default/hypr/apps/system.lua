@@ -35,8 +35,6 @@ o.window("folio-preview", { float = true })
 -- hyprland-portals.conf), and its dialogs float as the GTK ones did.
 o.window("folio-chooser", { tag = "+floating-window" })
 
-o.window("omacalc", { float = true })
-
 -- Omaview sizes its window to the picture or video it opens, so it floats and
 -- centers without the standard float's fixed size.
 o.window("omaview", { float = true })

@@ -139,44 +139,8 @@ fresh_home="$tmpdir/fresh-home"
 mkdir -p "$fresh_home"
 fresh_output=$(run_application_bindings "$fresh_home")
 grep -Fq $'SUPER + RETURN	Terminal' <<<"$fresh_output" || fail "default application bindings include essentials"
-grep -Fq $'SUPER + SHIFT + A	ChatGPT' <<<"$fresh_output" || fail "default application bindings include preinstalled web apps"
-grep -Fq $'SUPER + SHIFT + Q	Calculator' <<<"$fresh_output" || fail "default application bindings include the preinstalled calculator"
-grep -Fq $'XF86Calculator	Calculator' <<<"$fresh_output" || fail "default application bindings include the calculator hardware key"
+grep -Fq $'SUPER + ALT + RETURN	Tmux' <<<"$fresh_output" || fail "default application bindings include Tmux"
 pass "default application bindings load from package defaults"
-
-removed_home="$tmpdir/removed-home"
-mkdir -p "$removed_home/.local/state/omarchy"
-touch "$removed_home/.local/state/omarchy/preinstalls-removed"
-removed_output=$(run_omarchy_bindings "$removed_home")
-grep -Fq $'SUPER + RETURN	Terminal' <<<"$removed_output" || fail "preinstall removal keeps essential bindings"
-if grep -Fq $'SUPER + SHIFT + A	ChatGPT' <<<"$removed_output"; then
-  fail "preinstall removal skips preinstalled web app bindings"
-fi
-if grep -Fq $'	Calculator' <<<"$removed_output"; then
-  fail "preinstall removal skips calculator bindings"
-fi
-pass "preinstall removal flag skips optional application bindings"
-
-variable_home="$tmpdir/variable-home"
-mkdir -p "$variable_home"
-variable_output=$(run_omarchy_bindings "$variable_home" 'omarchy_preinstalled_bindings = false')
-grep -Fq $'SUPER + RETURN	Terminal' <<<"$variable_output" || fail "preinstalled binding variable keeps essential bindings"
-if grep -Fq $'SUPER + SHIFT + A	ChatGPT' <<<"$variable_output"; then
-  fail "preinstalled binding variable skips optional application bindings"
-fi
-if grep -Fq $'	Calculator' <<<"$variable_output"; then
-  fail "preinstalled binding variable skips calculator bindings"
-fi
-pass "preinstalled binding variable skips optional application bindings"
-
-echo cn >"$tmpdir/region-cn"
-region_output=$(OMARCHY_REGION_FILE="$tmpdir/region-cn" run_application_bindings "$fresh_home")
-grep -Fq $'SUPER + SHIFT + Q	Calculator' <<<"$region_output" || fail "a region keeps the hotkeys that aren't web apps"
-grep -Fq $'SUPER + SHIFT + Y	Bilibili' <<<"$region_output" || fail "China binds its own web apps"
-for binding in $'SUPER + SHIFT + A	ChatGPT' $'SUPER + SHIFT + E	Email' $'SUPER + SHIFT + Y	YouTube' $'SUPER + SHIFT + M	Music' $'SUPER + SHIFT + G	Signal'; do
-  if grep -Fq "$binding" <<<"$region_output"; then fail "China binds none of the global web app hotkeys" "$binding"; fi
-done
-pass "the region picks its web app hotkeys file"
 
 no_bindings_home="$tmpdir/no-bindings-home"
 mkdir -p "$no_bindings_home"
@@ -243,17 +207,17 @@ pass "scratchpad and Quake console have separate bindings"
 # Hyprland matches a keysym bind against what a key types without Shift, so a
 # bind on / moves to the key US types / on where / needs Shift, unless that key
 # types a letter there instead: F on bépo, where it would take Super + F.
-passwords_key() {
+slash_key() {
   local home="$tmpdir/layout-$1-$2"
   mkdir -p "$home/.config/omarchy"
   printf 'XKBLAYOUT=%s\nXKBVARIANT=%s\n' "$1" "$2" >"$home/.config/omarchy/keyboard-layouts"
-  run_omarchy_bindings "$home" | awk -F '\t' '$2 == "Passwords" { print $1 }'
+  run_omarchy_bindings "$home" | awk -F '\t' '$2 == "Monitor scaling up" { print $1 }'
 }
-[[ $(passwords_key us "") == "SUPER + SHIFT + SLASH" ]] || fail "/ binds stay on / where it types without Shift" "$(passwords_key us "")"
-[[ $(passwords_key dk "") == "SUPER + SHIFT + code:61" ]] || fail "/ binds move to the key left of right Shift where / needs Shift" "$(passwords_key dk "")"
-[[ $(passwords_key fr bepo) == "SUPER + SHIFT + SLASH" ]] || fail "/ binds never move onto a letter" "$(passwords_key fr bepo)"
-[[ $(passwords_key rs latin) == "SUPER + SHIFT + code:61" ]] || fail "/ binds move to the key left of right Shift on Serbian Latin" "$(passwords_key rs latin)"
-[[ $(passwords_key "rs,us" ",dvorak") == "SUPER + SHIFT + SLASH" ]] || fail "/ binds stay on / when Serbian Cyrillic promotes US Dvorak" "$(passwords_key "rs,us" ",dvorak")"
+[[ $(slash_key us "") == "SUPER + SLASH" ]] || fail "/ binds stay on / where it types without Shift" "$(slash_key us "")"
+[[ $(slash_key dk "") == "SUPER + code:61" ]] || fail "/ binds move to the key left of right Shift where / needs Shift" "$(slash_key dk "")"
+[[ $(slash_key fr bepo) == "SUPER + SLASH" ]] || fail "/ binds never move onto a letter" "$(slash_key fr bepo)"
+[[ $(slash_key rs latin) == "SUPER + code:61" ]] || fail "/ binds move to the key left of right Shift on Serbian Latin" "$(slash_key rs latin)"
+[[ $(slash_key "rs,us" ",dvorak") == "SUPER + SLASH" ]] || fail "/ binds stay on / when Serbian Cyrillic promotes US Dvorak" "$(slash_key "rs,us" ",dvorak")"
 pass "/ binds follow the leading keyboard layout"
 
 # The panel hotkeys claim a row of keys that workspace switching already uses

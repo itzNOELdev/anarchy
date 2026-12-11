@@ -193,22 +193,3 @@ grep -Fq "$rom_dir/core.so" "$retro_desktop" ||
 grep -Fq 'Super \\"100%%\\" \\$Game.sfc' "$retro_desktop" ||
   fail "retro install escapes quotes, percent, and dollar signs in Exec" "$(cat "$retro_desktop")"
 pass "retro install canonicalizes and escapes Exec paths"
-
-# Protocol handlers reject path traversal and encode query parameters.
-cat >"$tmp_dir/bin/omarchy-launch-webapp" <<'STUB'
-#!/bin/bash
-printf '%s\n' "$1"
-STUB
-chmod +x "$tmp_dir/bin/omarchy-launch-webapp"
-
-zoom_bad=$(PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-webapp-handler-zoom" "zoommtg://zoom.us/join?confno=../../evil&pwd=abc")
-[[ $zoom_bad == "https://app.zoom.us/wc/home" ]] ||
-  fail "zoom handler refuses path traversal in confno" "$zoom_bad"
-zoom_ok=$(PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-webapp-handler-zoom" "zoommtg://zoom.us/join?confno=123456789&pwd=ab/c%3D#frag")
-[[ $zoom_ok == "https://app.zoom.us/wc/join/123456789?pwd=ab%2Fc%3D" ]] ||
-  fail "zoom handler joins valid meeting and preserves percent escapes in pwd" "$zoom_ok"
-
-hey_ok=$(PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-webapp-handler-hey" "MAILTO:user+tag%40example.com?subject=hi&x=1")
-[[ $hey_ok == "https://app.hey.com/messages/new?to=user%2Btag%40example.com" ]] ||
-  fail "hey handler strips mailto case-insensitively and preserves percent escapes without query injection" "$hey_ok"
-pass "zoom and hey protocol handlers validate and encode URL parameters"

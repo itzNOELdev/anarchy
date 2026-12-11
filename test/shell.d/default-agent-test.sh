@@ -132,16 +132,6 @@ export OMARCHY_TEST_MUSE_LOGIN_LOG="$muse_login_log"
 export OMARCHY_TEST_CLIPBOARD="$clipboard_log"
 export OMARCHY_PATH="$ROOT"
 
-# An agent in ~/.local/bin is the user's own, from its own installer, and
-# Remove Preinstalls has no business with it.
-mkdir -p "$test_home/.local/bin"
-printf '#!/bin/bash\necho own-claude\n' >"$test_home/.local/bin/claude"
-chmod +x "$test_home/.local/bin/claude"
-omarchy-remove-preinstalls >/dev/null
-[[ $("$test_home/.local/bin/claude") == "own-claude" ]] || fail "Remove Preinstalls keeps an agent the user installed"
-rm "$test_home/.local/bin/claude"
-pass "Remove Preinstalls keeps an agent the user installed"
-
 
 [[ -z $(omarchy-default-agent) ]] || fail "default agent is unset until one is chosen"
 pass "default agent is unset until one is chosen"
