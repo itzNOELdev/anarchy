@@ -16,7 +16,7 @@ Anarchy's own apps are dead simple on purpose: one window, one job, driven from 
 - Plain, the config file editor: https://github.com/omacom/plain. The most careful file handling, and the keyboard for an app you type into.
 - Omawrite, a writing app: https://github.com/omacom/omawrite. Tests that drive the real window, and text that survives a round trip through `QTextDocument`.
 - Omacalc, the calculator: https://github.com/omacom/omacalc.
-- Omasnap, screenshots and annotation: https://github.com/omacom/omasnap. Built on Qt Widgets and layer-shell rather than Qt Quick, so a reference for capture, not for shape.
+- Snare, screenshots and annotation: https://github.com/itzNOELdev/anarchy/tree/main/snare. Built on Qt Widgets and layer-shell rather than Qt Quick, so a reference for capture, not for shape.
 
 ## Before writing code
 

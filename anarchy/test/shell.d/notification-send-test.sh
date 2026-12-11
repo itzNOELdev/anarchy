@@ -227,12 +227,12 @@ pass "notification wrapper rejects --exec with an empty program"
 # data after --with takes the rest of the line and joins every action, so a
 # filename that reads like a flag stays part of the filename.
 : >"$args_file"
-send "Screenshot saved" "shot.png" --action Edit omasnap --file --action "Copy path" wl-copy -- \
+send "Screenshot saved" "shot.png" --action Edit snare --file --action "Copy path" wl-copy -- \
   --with "/tmp/a b --action x.png" >/dev/null
 load
-[[ $(hint_value anarchy-actions) == '[{"label":"Edit","argv":["omasnap","--file","/tmp/a b --action x.png"]},{"label":"Copy path","argv":["wl-copy","--","/tmp/a b --action x.png"]}]' ]] ||
+[[ $(hint_value anarchy-actions) == '[{"label":"Edit","argv":["snare","--file","/tmp/a b --action x.png"]},{"label":"Copy path","argv":["wl-copy","--","/tmp/a b --action x.png"]}]' ]] ||
   fail "notification wrapper builds the actions hint" "$(hint_value anarchy-actions)"
-[[ $(hint_value anarchy-exec-argv) == '["omasnap","--file","/tmp/a b --action x.png"]' ]] ||
+[[ $(hint_value anarchy-exec-argv) == '["snare","--file","/tmp/a b --action x.png"]' ]] ||
   fail "the first action is the click command" "$(hint_value anarchy-exec-argv)"
 pass "notification wrapper builds --action buttons with --with data, the first as the click"
 

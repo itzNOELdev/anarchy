@@ -114,7 +114,7 @@ QtObject {
   // Run an argv vector without a shell interpreting it: the constant `exec "$@"`
   // means the args only ever land in positional parameters, which bash expands
   // without re-tokenizing — so untrusted data ($(id), a filename) stays literal.
-  // The login shell (-l) keeps the PATH/session env GUI targets (omasnap, omaview,
+  // The login shell (-l) keeps the PATH/session env GUI targets (snare, omaview,
   // xdg-open) need. Scrub MALLOC_CONF and restore QT_QPA_PLATFORMTHEME / portal
   // settings so shell-only overrides never leak into launched apps. Prefer this
   // over execDetached for anything built from input.

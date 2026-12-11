@@ -110,7 +110,7 @@ You start Signed via the Anarchy menu (`Super + Space`), or open a PDF with it f
 
 ![Omaview showing a folder of pictures as a grid of thumbnails](images/guis-omaview.webp)
 
-Press `F` for fullscreen, `E` to edit a picture in Omasnap or trim a video in Omacut, `Ctrl + P` to print a picture, and `Delete` to move a file to the Trash (`Ctrl + Z` brings it back). Press `?` inside it to see every hotkey.
+Press `F` for fullscreen, `E` to edit a picture in Snare or trim a video in Omacut, `Ctrl + P` to print a picture, and `Delete` to move a file to the Trash (`Ctrl + Z` brings it back). Press `?` inside it to see every hotkey.
 
 You start Omaview as _Media Viewer_ via the Anarchy menu (`Super + Space`), or just double-click a picture, video, or song in the file manager.
 

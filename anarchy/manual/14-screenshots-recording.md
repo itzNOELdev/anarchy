@@ -15,13 +15,13 @@ Everything you can grab off the screen hangs off the `Print Screen` key. One key
 
 ## Screenshots
 
-Hit `Print Screen` (or `Super + Ctrl + Alt + C`) and Omasnap, Anarchy's screenshot tool, captures the focused monitor before its overlay appears, so nothing shifts under you while you aim. Drag a freeform region, click a window to capture it, or click open space to capture the whole monitor. Press `S` before drawing to capture a scrolling region. Changed your mind? Hit the same key again to dismiss Omasnap.
+Hit `Print Screen` (or `Super + Ctrl + Alt + C`) and Snare, Anarchy's screenshot tool, captures the focused monitor before its overlay appears, so nothing shifts under you while you aim. Drag a freeform region, click a window to capture it, or click open space to capture the whole monitor. Press `S` before drawing to capture a scrolling region. Changed your mind? Hit the same key again to dismiss Snare.
 
-After you select an area, Omasnap saves the capture, copies it to the clipboard, and shows a notification with its thumbnail, like a saved screen recording does. Choose Open to view the saved shot in your image viewer, or Edit to annotate it.
+After you select an area, Snare saves the capture, copies it to the clipboard, and shows a notification with its thumbnail, like a saved screen recording does. Choose Open to view the saved shot in your image viewer, or Edit to annotate it.
 
 The annotation editor can draw arrows, lines, shapes, highlights, numbered markers, text, and secure redactions. It can also crop or cut out part of the image, extract its text, and add a backdrop. In the editor, press `Return` to copy and save the finished PNG, `Ctrl + C` to copy it without saving, or `Ctrl + S` to save it without copying.
 
-Saved screenshots land in `~/Pictures/Screenshots` by default, with a name such as `screenshot-2026-08-13_14-22-05-firefox.png`. Set the `OMASNAP_SCREENSHOT_DIR` environment variable to use another directory. See [the FAQ](51-faq.md) for where to put environment variables. Omasnap creates the directory when it saves the first shot. Set `[output] autosave = false` in `~/.config/omasnap/omasnap.conf` to disable automatic saving; captures are then only copied, and shown in a preview for 7 seconds that you can keep on screen with its pin button or `Ctrl + P`.
+Saved screenshots land in `~/Pictures/Screenshots` by default, with a name such as `screenshot-2026-08-13_14-22-05-firefox.png`. Set the `SNARE_SCREENSHOT_DIR` environment variable to use another directory. See [the FAQ](51-faq.md) for where to put environment variables. Snare creates the directory when it saves the first shot. Set `[output] autosave = false` in `~/.config/snare/snare.conf` to disable automatic saving; captures are then only copied, and shown in a preview for 7 seconds that you can keep on screen with its pin button or `Ctrl + P`.
 
 From the terminal, `anarchy screenshot` opens the same overlay, and you can choose its starting mode: `anarchy capture screenshot region`, `windows`, `fullscreen`, or `scroll`. A second argument of `copy` or `save` sends the shot straight to that destination. To edit before output, use `anarchy screenshot --editor=overlay` for a fullscreen editor or `anarchy screenshot --editor=window` for a separate window.
 
@@ -36,9 +36,9 @@ While the selection is up, you don't have to use the mouse at all:
 | `Return` | Capture the highlighted window |
 | `Ctrl + A` | Capture the full focused monitor |
 | `R` | Restore the last region drawn in this session |
-| `Esc` | Dismiss Omasnap |
+| `Esc` | Dismiss Snare |
 
-These bindings only exist while Omasnap is open, so they can't collide with anything in your own config.
+These bindings only exist while Snare is open, so they can't collide with anything in your own config.
 
 ## Screen recording
 

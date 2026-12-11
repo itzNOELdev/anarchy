@@ -97,9 +97,9 @@ Brightness control for Apple displays (both Studio and XDR) is built in, on the 
 Saved screenshots go to `~/Pictures/Screenshots` by default. To use another directory, add this to a file under `~/.config/uwsm/env.d/` (like `~/.config/uwsm/env.d/capture`):
 
 ```
-export OMASNAP_SCREENSHOT_DIR="$HOME/Pictures/Captures"
+export SNARE_SCREENSHOT_DIR="$HOME/Pictures/Captures"
 ```
 
 You can do the same for screenrecordings using `ANARCHY_SCREENRECORD_DIR`.
 
-Omasnap, the screenshot tool, creates its screenshot directory automatically. Create the screenrecording directory yourself, then restart Anarchy for either change to take effect.
+Snare, the screenshot tool, creates its screenshot directory automatically. Create the screenrecording directory yourself, then restart Anarchy for either change to take effect.
