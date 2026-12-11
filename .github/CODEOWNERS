@@ -2,5 +2,5 @@
 /.github/CODEOWNERS @emirb
 /.github/workflows/ @emirb
 /.github/dependabot.yml @emirb
-/test/ci-vm @emirb
-/test/ci-failure-logs @emirb
+/anarchy/test/ci-vm @emirb
+/anarchy/test/ci-failure-logs @emirb

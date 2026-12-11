@@ -13,20 +13,20 @@ on:
   pull_request:
     types: [opened, edited, synchronize, reopened, ready_for_review]
     paths:
-      - 'shell/**'
-      - 'config/**'
-      - 'themes/**'
-      - 'applications/**'
-      - 'install/*.packages'
-      - 'default/themed/**'
-      - 'default/hypr/**'
-      - 'default/anarchy/**'
-      - 'default/applications/**'
-      - 'default/fonts/**'
-      - 'default/gtk/**'
-      - 'default/plymouth/**'
-      - 'default/splash/**'
-      - 'default/i18n/**'
+      - 'anarchy/shell/**'
+      - 'anarchy/config/**'
+      - 'anarchy/themes/**'
+      - 'anarchy/applications/**'
+      - 'anarchy/install/*.packages'
+      - 'anarchy/default/themed/**'
+      - 'anarchy/default/hypr/**'
+      - 'anarchy/default/anarchy/**'
+      - 'anarchy/default/applications/**'
+      - 'anarchy/default/fonts/**'
+      - 'anarchy/default/gtk/**'
+      - 'anarchy/default/plymouth/**'
+      - 'anarchy/default/splash/**'
+      - 'anarchy/default/i18n/**'
 
 permissions:
   contents: read

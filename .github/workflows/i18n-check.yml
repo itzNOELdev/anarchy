@@ -2,20 +2,20 @@ name: Check translation structure
 
 # The pull-request gate for i18n: individual PRs only add the English side
 # (code plus English catalog entries), so this validates structure, not
-# completeness. Missing translations are pending work for scripts/i18n-sync.py.
+# completeness. Missing translations are pending work for anarchy/scripts/i18n-sync.py.
 # It runs only for pull requests that touch what it checks. A required status
 # check must not be path-filtered, since a PR that skips it waits on it
 # forever, so this needs a job-level condition instead if it is ever made one.
 on:
   pull_request:
     paths:
-      - 'default/i18n/**'
-      - 'default/anarchy/anarchy-menu.jsonc'
-      - 'shell/**'
-      - 'bin/**'
-      - 'install/**'
-      - 'scripts/i18n-sync.py'
-      - 'test/shell.d/i18n-test.sh'
+      - 'anarchy/default/i18n/**'
+      - 'anarchy/default/anarchy/anarchy-menu.jsonc'
+      - 'anarchy/shell/**'
+      - 'anarchy/bin/**'
+      - 'anarchy/install/**'
+      - 'anarchy/scripts/i18n-sync.py'
+      - 'anarchy/test/shell.d/i18n-test.sh'
       - '.github/workflows/i18n-*'
 
 permissions:
@@ -25,6 +25,9 @@ jobs:
   i18n-check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: anarchy
     steps:
       - uses: actions/checkout@v7.0.1
         with:

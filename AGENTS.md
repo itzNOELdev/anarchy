@@ -1,16 +1,30 @@
+# Repository Layout
+
+The repository holds the desktop and, beside it, the projects Anarchy carries as soft forks, one folder each, Otter-style:
+
+| Path | What it holds |
+| --- | --- |
+| `anarchy/` | The desktop: commands (`bin/`), configs, the Quickshell shell, themes, icons, the manual and its tests. It is what `$ANARCHY_PATH` points at |
+| `docs/` | Repository-wide documents: the plans and specs under `docs/superpowers/` and the Omarchy porting inventory |
+| `.github/` | CI |
+
+Every path in the rest of this guide is relative to `anarchy/` unless it starts at the repository root. Run the tests from there (`cd anarchy && ./test/all`).
+
+Each forked project's upstream is mirrored, untouched, as `itzNOELdev/<upstream-name>-fork` on GitHub, so its page shows how far Anarchy's copy is behind; the mirrors are never committed to. Changes are made in the project's folder here, and its RPM is built by `ferret-linux/packages`.
+
 # Task Guides
 
 Deeper instructions for specific kinds of work live in `agents/skills/`. Read the
 matching guide before starting:
 
-- [`agents/skills/command-metadata.md`](agents/skills/command-metadata.md) - adding or changing commands in `bin/`
-- [`agents/skills/mise-tools.md`](agents/skills/mise-tools.md) - adding a tool to Anarchy, and what Anarchy still uses mise for
-- [`agents/skills/shell-dev.md`](agents/skills/shell-dev.md) - editing the Quickshell desktop under `shell/`
-- [`agents/skills/icon-font.md`](agents/skills/icon-font.md) - adding branded glyphs to `default/fonts/anarchy/anarchy.ttf`
-- [`agents/skills/acceptance-tests.md`](agents/skills/acceptance-tests.md) - writing or running graphical acceptance tests under `test/acceptance.d/`
-- [`agents/skills/motion.md`](agents/skills/motion.md) - adding or changing any animation or transition in `shell/`
-- [`agents/skills/visual-verification.md`](agents/skills/visual-verification.md) - verifying any change with a visual effect in the running UI
-- [`agents/skills/audio-tuning.md`](agents/skills/audio-tuning.md) - authoring, measuring, and verifying laptop speaker tunings under `default/audio/tunings/`
+- [`agents/skills/command-metadata.md`](anarchy/agents/skills/command-metadata.md) - adding or changing commands in `bin/`
+- [`agents/skills/mise-tools.md`](anarchy/agents/skills/mise-tools.md) - adding a tool to Anarchy, and what Anarchy still uses mise for
+- [`agents/skills/shell-dev.md`](anarchy/agents/skills/shell-dev.md) - editing the Quickshell desktop under `shell/`
+- [`agents/skills/icon-font.md`](anarchy/agents/skills/icon-font.md) - adding branded glyphs to `default/fonts/anarchy/anarchy.ttf`
+- [`agents/skills/acceptance-tests.md`](anarchy/agents/skills/acceptance-tests.md) - writing or running graphical acceptance tests under `test/acceptance.d/`
+- [`agents/skills/motion.md`](anarchy/agents/skills/motion.md) - adding or changing any animation or transition in `shell/`
+- [`agents/skills/visual-verification.md`](anarchy/agents/skills/visual-verification.md) - verifying any change with a visual effect in the running UI
+- [`agents/skills/audio-tuning.md`](anarchy/agents/skills/audio-tuning.md) - authoring, measuring, and verifying laptop speaker tunings under `default/audio/tunings/`
 
 # Documentation Layout
 
@@ -103,19 +117,19 @@ Exceptions are allowed for package-helper scripts where the helper may not be av
 
 # Background Work
 
-- Long-running code (the shell, daemons, watchers) reacts to events instead of polling with a timer. Polling is the last resort, for state with no change signal; [`agents/skills/shell-dev.md`](agents/skills/shell-dev.md) lists the event sources and the push-refresh pattern.
-- `test/shell.d/shell-idle-spawn-test.sh` fails when an idle shell starts any process, and other tests hold the router, menu guards and theme switch to budgets; see "Performance guards" in [`docs/testing.md`](docs/testing.md).
+- Long-running code (the shell, daemons, watchers) reacts to events instead of polling with a timer. Polling is the last resort, for state with no change signal; [`agents/skills/shell-dev.md`](anarchy/agents/skills/shell-dev.md) lists the event sources and the push-refresh pattern.
+- `test/shell.d/shell-idle-spawn-test.sh` fails when an idle shell starts any process, and other tests hold the router, menu guards and theme switch to budgets; see "Performance guards" in [`docs/testing.md`](anarchy/docs/testing.md).
 
 # Menu
 
 - The menu definition lives in `default/anarchy/anarchy-menu.jsonc`;
-  [`docs/menu.md`](docs/menu.md) covers the schema, guards, and providers.
+  [`docs/menu.md`](anarchy/docs/menu.md) covers the schema, guards, and providers.
 - Do not add `aliases` to new menu entries. Aliases are reserved for
   established alternate names users already type, kept for compatibility.
 
 # Keybindings
 
-- Default hotkeys follow the planes in [`manual/10-hotkeys.md`](manual/10-hotkeys.md#how-hotkeys-are-laid-out). Pick the plane from what the binding does, never move an existing binding to make room for a new one, and use `Alt` only for a variant of the same binding without it. Hold new and changed bindings in review to the same rules.
+- Default hotkeys follow the planes in [`manual/10-hotkeys.md`](anarchy/manual/10-hotkeys.md#how-hotkeys-are-laid-out). Pick the plane from what the binding does, never move an existing binding to make room for a new one, and use `Alt` only for a variant of the same binding without it. Hold new and changed bindings in review to the same rules.
 
 # Config Structure
 
@@ -126,7 +140,7 @@ Exceptions are allowed for package-helper scripts where the helper may not be av
 # Tests
 
 Run focused automated tests for the area you changed;
-[`docs/testing.md`](docs/testing.md) covers how the suites are shaped. Current
+[`docs/testing.md`](anarchy/docs/testing.md) covers how the suites are shaped. Current
 test entry points:
 
 - `./test/all` - aggregate runner for CLI and shell tests; it intentionally does not run graphical acceptance tests
@@ -156,10 +170,10 @@ When to add a test. A test earns its place only by catching a regression nothing
 New Anarchy shell tests should live in `test/shell.d/*-test.sh` so `./test/shell` picks them up automatically. Source `test/shell.d/base-test.sh` for shared root-path discovery, assertions, and Node test helpers.
 
 The graphical acceptance suite runs in a disposable VM, not in the active
-development session; see [`agents/skills/acceptance-tests.md`](agents/skills/acceptance-tests.md).
+development session; see [`agents/skills/acceptance-tests.md`](anarchy/agents/skills/acceptance-tests.md).
 
 Visual changes must be verified in the running UI in addition to automated
-tests; follow [`agents/skills/visual-verification.md`](agents/skills/visual-verification.md).
+tests; follow [`agents/skills/visual-verification.md`](anarchy/agents/skills/visual-verification.md).
 
 # Refresh Pattern
 
