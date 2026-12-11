@@ -33,51 +33,51 @@ extern "C" {
 // Do NOT change this function.
 APICALL EXPORT std::string PLUGIN_API_VERSION() { return HYPRLAND_API_VERSION; }
 
-static void exitOmarchyFloating();
+static void exitAnarchyFloating();
 
 static void onNewWindow(PHLWINDOW window) {
-  if (!g_pOmarchyFloatingGlobalState)
+  if (!g_pAnarchyFloatingGlobalState)
     return;
 
   if (std::ranges::any_of(window->presentation().decorations(), [](const auto &d) { return d->getDisplayName() == "Hyprbar"; }))
     return;
 
-  auto bar = makeShared<COmarchyFloatingHyprBar>(window);
-  g_pOmarchyFloatingGlobalState->bars.emplace_back(bar);
+  auto bar = makeShared<CAnarchyFloatingHyprBar>(window);
+  g_pAnarchyFloatingGlobalState->bars.emplace_back(bar);
   bar->m_self = bar;
-  HyprlandAPI::addWindowDecoration(OMARCHY_FLOATING_PHANDLE, window, std::move(bar));
+  HyprlandAPI::addWindowDecoration(ANARCHY_FLOATING_PHANDLE, window, std::move(bar));
 }
 
 static void onPreConfigReload() {
-  if (!g_pOmarchyFloatingGlobalState)
+  if (!g_pAnarchyFloatingGlobalState)
     return;
 
-  g_pOmarchyFloatingGlobalState->prevButtons = std::move(g_pOmarchyFloatingGlobalState->buttons);
-  g_pOmarchyFloatingGlobalState->buttons.clear();
-  g_pOmarchyFloatingGlobalState->buttonsTouched = false;
-  omarchyAppCacheInvalidate();
+  g_pAnarchyFloatingGlobalState->prevButtons = std::move(g_pAnarchyFloatingGlobalState->buttons);
+  g_pAnarchyFloatingGlobalState->buttons.clear();
+  g_pAnarchyFloatingGlobalState->buttonsTouched = false;
+  anarchyAppCacheInvalidate();
 }
 
 static void onConfigReloaded() {
-  if (!g_pOmarchyFloatingGlobalState)
+  if (!g_pAnarchyFloatingGlobalState)
     return;
 
-  if (Config::mgr() && !Config::mgr()->configVerifPassed() && !g_pOmarchyFloatingGlobalState->buttonsTouched && g_pOmarchyFloatingGlobalState->buttons.empty())
-    g_pOmarchyFloatingGlobalState->buttons = std::move(g_pOmarchyFloatingGlobalState->prevButtons);
-  g_pOmarchyFloatingGlobalState->prevButtons.clear();
-  g_pOmarchyFloatingGlobalState->buttonsTouched = false;
+  if (Config::mgr() && !Config::mgr()->configVerifPassed() && !g_pAnarchyFloatingGlobalState->buttonsTouched && g_pAnarchyFloatingGlobalState->buttons.empty())
+    g_pAnarchyFloatingGlobalState->buttons = std::move(g_pAnarchyFloatingGlobalState->prevButtons);
+  g_pAnarchyFloatingGlobalState->prevButtons.clear();
+  g_pAnarchyFloatingGlobalState->buttonsTouched = false;
 
-  for (auto &b : g_pOmarchyFloatingGlobalState->bars) {
+  for (auto &b : g_pAnarchyFloatingGlobalState->bars) {
     if (const auto bar = b.lock())
       bar->onConfigReloaded();
   }
 }
 
 static void onUpdateWindowRules(PHLWINDOW window) {
-  if (!g_pOmarchyFloatingGlobalState)
+  if (!g_pAnarchyFloatingGlobalState)
     return;
 
-  for (auto &b : g_pOmarchyFloatingGlobalState->bars) {
+  for (auto &b : g_pAnarchyFloatingGlobalState->bars) {
     const auto bar = b.lock();
     if (!bar || bar->getOwner() != window)
       continue;
@@ -88,16 +88,16 @@ static void onUpdateWindowRules(PHLWINDOW window) {
   }
 }
 
-int newOmarchyFloatingLuaButton(lua_State *L) {
-  if (!g_pOmarchyFloatingGlobalState)
+int newAnarchyFloatingLuaButton(lua_State *L) {
+  if (!g_pAnarchyFloatingGlobalState)
     return Config::Lua::Bindings::Internal::configError(L, "add_button: plugin is not initialized");
 
-  g_pOmarchyFloatingGlobalState->buttonsTouched = true;
+  g_pAnarchyFloatingGlobalState->buttonsTouched = true;
 
   if (!lua_istable(L, 1))
     return Config::Lua::Bindings::Internal::configError(L, "add_button: expected a table { bg_color, fg_color, size, icon, shape, action }");
 
-  SOmarchyFloatingHyprButton button;
+  SAnarchyFloatingHyprButton button;
 
   {
     Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
@@ -173,30 +173,30 @@ int newOmarchyFloatingLuaButton(lua_State *L) {
     button.cmd = lua_tostring(L, -1);
   }
 
-  g_pOmarchyFloatingGlobalState->buttons.push_back(std::move(button));
+  g_pAnarchyFloatingGlobalState->buttons.push_back(std::move(button));
 
   return 0;
 }
 
-static PLUGIN_DESCRIPTION_INFO initializeOmarchyFloating(HANDLE handle) {
-  if (g_pOmarchyFloatingGlobalState) {
-    exitOmarchyFloating();
+static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
+  if (g_pAnarchyFloatingGlobalState) {
+    exitAnarchyFloating();
     throw std::runtime_error("[hb] Plugin already loaded");
   }
 
-  OMARCHY_FLOATING_PHANDLE = handle;
+  ANARCHY_FLOATING_PHANDLE = handle;
 
   const std::string HASH = __hyprland_api_get_hash();
   const std::string CLIENT_HASH = __hyprland_api_get_client_hash();
 
   if (HASH != CLIENT_HASH) {
-    HyprlandAPI::addNotification(OMARCHY_FLOATING_PHANDLE,
+    HyprlandAPI::addNotification(ANARCHY_FLOATING_PHANDLE,
                                  "[hyprbars] Failure in initialization: Version mismatch (headers ver is not equal to running hyprland ver)",
                                  CHyprColor{1.0, 0.2, 0.2, 1.0}, 5000);
     throw std::runtime_error("[hb] Version mismatch");
   }
 
-  auto state = makeUnique<SOmarchyFloatingGlobalState>();
+  auto state = makeUnique<SAnarchyFloatingGlobalState>();
 
   state->config.barColor = makeShared<Config::Values::CColorValue>("plugin:hyprbars:bar_color", "Change the bar color", 0x88333333);
   state->config.textColor = makeShared<Config::Values::CColorValue>("plugin:hyprbars:col.text", "Change the text color", 0xffffffff);
@@ -268,22 +268,22 @@ static PLUGIN_DESCRIPTION_INFO initializeOmarchyFloating(HANDLE handle) {
   };
 
   for (const auto &value : configValues) {
-    if (!HyprlandAPI::addConfigValueV2(OMARCHY_FLOATING_PHANDLE, value))
+    if (!HyprlandAPI::addConfigValueV2(ANARCHY_FLOATING_PHANDLE, value))
       throw std::runtime_error(std::string("[hb] Failed to register config value ") + value->name());
   }
 
-  if (!HyprlandAPI::addLuaFunction(OMARCHY_FLOATING_PHANDLE, "hyprbars", "add_button", ::newOmarchyFloatingLuaButton))
+  if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "add_button", ::newAnarchyFloatingLuaButton))
     throw std::runtime_error("[hb] Failed to register hyprbars.add_button");
 
-  g_pOmarchyFloatingGlobalState = std::move(state);
-  g_pOmarchyFloatingGlobalState->nobarRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:no_bar");
-  g_pOmarchyFloatingGlobalState->barColorRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:bar_color");
-  g_pOmarchyFloatingGlobalState->titleColorRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:title_color");
+  g_pAnarchyFloatingGlobalState = std::move(state);
+  g_pAnarchyFloatingGlobalState->nobarRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:no_bar");
+  g_pAnarchyFloatingGlobalState->barColorRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:bar_color");
+  g_pAnarchyFloatingGlobalState->titleColorRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:title_color");
 
-  g_pOmarchyFloatingGlobalState->listeners.windowOpen = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { onNewWindow(w); });
-  g_pOmarchyFloatingGlobalState->listeners.windowUpdateRules = Event::bus()->m_events.window.updateRules.listen([](PHLWINDOW w) { onUpdateWindowRules(w); });
-  g_pOmarchyFloatingGlobalState->listeners.preConfigReload = Event::bus()->m_events.config.preReload.listen([] { onPreConfigReload(); });
-  g_pOmarchyFloatingGlobalState->listeners.configReloaded = Event::bus()->m_events.config.reloaded.listen([] { onConfigReloaded(); });
+  g_pAnarchyFloatingGlobalState->listeners.windowOpen = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { onNewWindow(w); });
+  g_pAnarchyFloatingGlobalState->listeners.windowUpdateRules = Event::bus()->m_events.window.updateRules.listen([](PHLWINDOW w) { onUpdateWindowRules(w); });
+  g_pAnarchyFloatingGlobalState->listeners.preConfigReload = Event::bus()->m_events.config.preReload.listen([] { onPreConfigReload(); });
+  g_pAnarchyFloatingGlobalState->listeners.configReloaded = Event::bus()->m_events.config.reloaded.listen([] { onConfigReloaded(); });
 
   // add deco to existing windows
   for (auto &w : Desktop::windowState()->windows()) {
@@ -296,34 +296,34 @@ static PLUGIN_DESCRIPTION_INFO initializeOmarchyFloating(HANDLE handle) {
   return {"hyprbars", "A plugin to add title bars to windows.", "Vaxry", "1.0"};
 }
 
-static void exitOmarchyFloating() {
-  if (!g_pOmarchyFloatingGlobalState)
+static void exitAnarchyFloating() {
+  if (!g_pAnarchyFloatingGlobalState)
     return;
 
-  g_pOmarchyFloatingGlobalState->listeners = {};
+  g_pAnarchyFloatingGlobalState->listeners = {};
 
-  if (g_pOmarchyFloatingGlobalState->topEdgeCursorOwner) {
-    g_pOmarchyFloatingGlobalState->topEdgeCursorOwner = nullptr;
+  if (g_pAnarchyFloatingGlobalState->topEdgeCursorOwner) {
+    g_pAnarchyFloatingGlobalState->topEdgeCursorOwner = nullptr;
     Pointer::Cursor::overrideController->unsetOverride(Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
   }
 
-  const auto existingBars = g_pOmarchyFloatingGlobalState->bars;
+  const auto existingBars = g_pAnarchyFloatingGlobalState->bars;
   for (auto &b : existingBars) {
     if (const auto bar = b.lock())
-      HyprlandAPI::removeWindowDecoration(OMARCHY_FLOATING_PHANDLE, bar.get());
+      HyprlandAPI::removeWindowDecoration(ANARCHY_FLOATING_PHANDLE, bar.get());
   }
 
   for (auto &m : State::monitorState()->monitors())
     m->m_scheduledRecalc = true;
 
   if (g_pHyprRenderer)
-    g_pHyprRenderer->context().m_pass.removeAllOfType("COmarchyFloatingBarPassElement");
+    g_pHyprRenderer->context().m_pass.removeAllOfType("CAnarchyFloatingBarPassElement");
 
-  Desktop::Rule::windowEffects()->unregisterEffect(g_pOmarchyFloatingGlobalState->barColorRuleIdx);
-  Desktop::Rule::windowEffects()->unregisterEffect(g_pOmarchyFloatingGlobalState->titleColorRuleIdx);
-  Desktop::Rule::windowEffects()->unregisterEffect(g_pOmarchyFloatingGlobalState->nobarRuleIdx);
-  g_pOmarchyFloatingGlobalState.reset();
+  Desktop::Rule::windowEffects()->unregisterEffect(g_pAnarchyFloatingGlobalState->barColorRuleIdx);
+  Desktop::Rule::windowEffects()->unregisterEffect(g_pAnarchyFloatingGlobalState->titleColorRuleIdx);
+  Desktop::Rule::windowEffects()->unregisterEffect(g_pAnarchyFloatingGlobalState->nobarRuleIdx);
+  g_pAnarchyFloatingGlobalState.reset();
 }
 
-APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) { return initializeOmarchyFloating(handle); }
-APICALL EXPORT void PLUGIN_EXIT() { exitOmarchyFloating(); }
+APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) { return initializeAnarchyFloating(handle); }
+APICALL EXPORT void PLUGIN_EXIT() { exitAnarchyFloating(); }

@@ -22,10 +22,10 @@ namespace Event {
 struct SCallbackInfo;
 }
 
-class COmarchyFloatingHyprBar : public IHyprWindowDecoration {
+class CAnarchyFloatingHyprBar : public IHyprWindowDecoration {
 public:
-  COmarchyFloatingHyprBar(PHLWINDOW);
-  virtual ~COmarchyFloatingHyprBar();
+  CAnarchyFloatingHyprBar(PHLWINDOW);
+  virtual ~CAnarchyFloatingHyprBar();
 
   virtual SDecorationPositioningInfo getPositioningInfo();
 
@@ -51,7 +51,7 @@ public:
   void updateRules();
   void onConfigReloaded();
 
-  WP<COmarchyFloatingHyprBar> m_self;
+  WP<CAnarchyFloatingHyprBar> m_self;
 
 private:
   SBoxExtents m_seExtents;
@@ -138,5 +138,5 @@ private:
 
   size_t getVisibleButtonCount(Config::INTEGER barButtonPadding, Config::INTEGER barPadding, const Vector2D &bufferSize, const float scale);
 
-  friend class COmarchyFloatingBarPassElement;
+  friend class CAnarchyFloatingBarPassElement;
 };

@@ -19,7 +19,7 @@
 #include <hyprland/src/protocols/XDGDecoration.hpp>
 #undef private
 
-bool omarchyWantsServerDecorations(PHLWINDOW window) {
+bool anarchyWantsServerDecorations(PHLWINDOW window) {
   if (!window || !PROTO::xdgDecoration)
     return false;
 

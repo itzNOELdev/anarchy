@@ -11,9 +11,9 @@
 #include <hyprland/src/config/values/types/ColorValue.hpp>
 #include <hyprland/src/config/values/types/FontWeightValue.hpp>
 
-inline HANDLE OMARCHY_FLOATING_PHANDLE = nullptr;
+inline HANDLE ANARCHY_FLOATING_PHANDLE = nullptr;
 
-struct SOmarchyFloatingHyprButton {
+struct SAnarchyFloatingHyprButton {
   std::string cmd = "";
   bool userfg = false;
   CHyprColor fgcol = CHyprColor(0, 0, 0, 0);
@@ -27,19 +27,19 @@ struct SOmarchyFloatingHyprButton {
   std::map<int, SP<Render::ITexture>> iconTex;
 };
 
-class COmarchyFloatingHyprBar;
+class CAnarchyFloatingHyprBar;
 
-struct SOmarchyFloatingGlobalState {
-  std::vector<SOmarchyFloatingHyprButton> buttons;
-  std::vector<SOmarchyFloatingHyprButton> prevButtons;
+struct SAnarchyFloatingGlobalState {
+  std::vector<SAnarchyFloatingHyprButton> buttons;
+  std::vector<SAnarchyFloatingHyprButton> prevButtons;
   bool buttonsTouched = false;
-  std::vector<WP<COmarchyFloatingHyprBar>> bars;
+  std::vector<WP<CAnarchyFloatingHyprBar>> bars;
   uint32_t nobarRuleIdx = 0;
   uint32_t barColorRuleIdx = 0;
   uint32_t titleColorRuleIdx = 0;
   // The bar whose top-edge resize cursor is showing. The cursor override is
   // global, so only the bar that set it clears it.
-  COmarchyFloatingHyprBar *topEdgeCursorOwner = nullptr;
+  CAnarchyFloatingHyprBar *topEdgeCursorOwner = nullptr;
 
   struct {
     SP<Config::Values::CColorValue> barColor, textColor, inactiveBarColor, inactiveButtonColor, buttonBorderColor;
@@ -63,4 +63,4 @@ struct SOmarchyFloatingGlobalState {
   } listeners;
 };
 
-inline UP<SOmarchyFloatingGlobalState> g_pOmarchyFloatingGlobalState;
+inline UP<SAnarchyFloatingGlobalState> g_pAnarchyFloatingGlobalState;

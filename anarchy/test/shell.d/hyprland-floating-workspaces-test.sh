@@ -261,7 +261,7 @@ end
 
 local real_open = io.open
 io.open = function(path, mode)
-  if path == "/usr/lib/anarchy-hyprland-titlebars/titlebars.so" then
+  if path == "/usr/lib/collar/collar.so" then
     return titlebars_installed and { close = function() end } or nil
   end
   return real_open(path, mode)
@@ -353,7 +353,7 @@ hl = {
   plugin = {
     load = function(path)
       plugin_loads = plugin_loads + 1
-      assert(path == "/usr/lib/anarchy-hyprland-titlebars/titlebars.so", "the titlebars were loaded from the wrong place")
+      assert(path == "/usr/lib/collar/collar.so", "the titlebars were loaded from the wrong place")
       if os.getenv("TITLEBARS_LOADED") == "1" then
         hl.plugin.hyprbars = { add_button = function(button) table.insert(buttons, button) end }
       end

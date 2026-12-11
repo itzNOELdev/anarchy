@@ -2,24 +2,24 @@
 #include <hyprland/src/helpers/memory/Memory.hpp>
 #include <hyprland/src/render/pass/PassElement.hpp>
 
-class COmarchyFloatingHyprBar;
+class CAnarchyFloatingHyprBar;
 
-class COmarchyFloatingBarPassElement : public IPassElement {
+class CAnarchyFloatingBarPassElement : public IPassElement {
 public:
   struct SBarData {
-    WP<COmarchyFloatingHyprBar> deco;
+    WP<CAnarchyFloatingHyprBar> deco;
     float a = 1.F;
   };
 
-  COmarchyFloatingBarPassElement(const SBarData &data_);
-  virtual ~COmarchyFloatingBarPassElement() = default;
+  CAnarchyFloatingBarPassElement(const SBarData &data_);
+  virtual ~CAnarchyFloatingBarPassElement() = default;
 
   virtual std::vector<UP<IPassElement>> draw(Render::CRenderContext &ctx) override;
   virtual bool needsLiveBlur(Render::CRenderContext &) override;
   virtual bool needsPrecomputeBlur(Render::CRenderContext &) override;
   virtual std::optional<CBox> boundingBox(Render::CRenderContext &ctx) override;
 
-  virtual const char *passName() override { return "COmarchyFloatingBarPassElement"; }
+  virtual const char *passName() override { return "CAnarchyFloatingBarPassElement"; }
 
   virtual ePassElementType type() override { return EK_CUSTOM; }
 

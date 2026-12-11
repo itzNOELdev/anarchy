@@ -26,7 +26,7 @@ local WORKSPACE_TAG = "anarchy-floating-workspace"
 local OPENED_TAG = "anarchy-mode-opened"
 local OPEN_RULE = "anarchy-floating-open-"
 local LAST_WORKSPACE = 2147483647
-local TITLEBARS = "/usr/lib/anarchy-hyprland-titlebars/titlebars.so"
+local TITLEBARS = "/usr/lib/collar/collar.so"
 local TITLEBAR_TAG = "anarchy-titlebar"
 local TITLEBAR_HEIGHT = 30
 local CASCADE_STEP = 36
@@ -475,7 +475,7 @@ local function theme_colors()
   }
 end
 
--- Titlebars come from anarchy-hyprland-titlebars, loaded on every config load.
+-- Titlebars come from collar, loaded on every config load.
 -- The plugin reloads the config once it is in, which is the pass that finds its
 -- options here. Its options reset on every load, so it draws nothing until enabled.
 --

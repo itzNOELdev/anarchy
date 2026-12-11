@@ -57,7 +57,7 @@ namespace {
   }
 
   // An icon name as a file: the scalable app icon first, which is where
-  // Omarchy's icon sets put theirs, then the largest fixed size, then pixmaps.
+  // Anarchy's icon sets put theirs, then the largest fixed size, then pixmaps.
   // Absolute paths are only accepted when supplied by a desktop entry.
   std::string iconFile(const std::string& icon, bool allowAbsolute = false) {
     if (icon.empty() || icon.find('\0') != std::string::npos)
@@ -138,7 +138,7 @@ namespace {
         entry.wmClass = line.substr(15);
       else if (line.starts_with("Icon="))
         entry.icon = line.substr(5);
-      else if (line.starts_with("X-Omarchy-Titlebar-Icon="))
+      else if (line.starts_with("X-Anarchy-Titlebar-Icon="))
         entry.titlebarIcon = line.substr(24);
       else if (line.starts_with("Hidden="))
         entry.hidden = line.substr(7) == "true";
@@ -232,11 +232,11 @@ namespace {
   }
 }
 
-void omarchyAppCacheInvalidate() {
+void anarchyAppCacheInvalidate() {
   g_loaded = false;
 }
 
-std::string omarchyAppName(const std::string& windowClass) {
+std::string anarchyAppName(const std::string& windowClass) {
   if (windowClass.empty())
     return "";
 
@@ -253,7 +253,7 @@ std::string omarchyAppName(const std::string& windowClass) {
   return name;
 }
 
-std::string omarchyAppIcon(const std::string& windowClass) {
+std::string anarchyAppIcon(const std::string& windowClass) {
   if (windowClass.empty())
     return "";
 
@@ -266,18 +266,18 @@ std::string omarchyAppIcon(const std::string& windowClass) {
   // A window no entry claims may still have an icon named after its class.
   if (file.empty())
     file = iconFile(windowClass);
-  // An org.omarchy.<name> TUI may match its own desktop entry or icon (e.g.
-  // nvim); Omarchy's own windows fall back to the omarchy icon.
-  if (file.empty() && windowClass.starts_with("org.omarchy.")) {
+  // An org.anarchy.<name> TUI may match its own desktop entry or icon (e.g.
+  // nvim); Anarchy's own windows fall back to the anarchy icon.
+  if (file.empty() && windowClass.starts_with("org.anarchy.")) {
     const auto suffix = windowClass.substr(12);
     const auto sub    = entryFor(suffix);
     file              = sub ? entryIconFile(*sub) : "";
     if (file.empty())
       file = iconFile(suffix);
     if (file.empty())
-      file = iconFile("omarchy");
-  } else if (file.empty() && lower(windowClass) == "omarchy") {
-    file = iconFile("omarchy");
+      file = iconFile("anarchy");
+  } else if (file.empty() && lower(windowClass) == "anarchy") {
+    file = iconFile("anarchy");
   }
 
   if (g_resolvedIcons.size() >= kMaxResolvedCache)
