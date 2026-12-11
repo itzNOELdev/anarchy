@@ -3,6 +3,5 @@
 /.github/workflows/ @emirb
 /.github/dependabot.yml @emirb
 /.github/ci-qemu/ @emirb
-/.greptile/ @emirb
 /test/ci-vm @emirb
 /test/ci-failure-logs @emirb

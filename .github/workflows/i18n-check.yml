@@ -2,7 +2,7 @@ name: Check translation structure
 
 # The pull-request gate for i18n: individual PRs only add the English side
 # (code plus English catalog entries), so this validates structure, not
-# completeness. Missing translations are pending work for the sync workflow.
+# completeness. Missing translations are pending work for scripts/i18n-sync.py.
 # It runs only for pull requests that touch what it checks. A required status
 # check must not be path-filtered, since a PR that skips it waits on it
 # forever, so this needs a job-level condition instead if it is ever made one.
@@ -14,7 +14,6 @@ on:
       - 'shell/**'
       - 'bin/**'
       - 'install/**'
-      - 'manual/**'
       - 'scripts/i18n-sync.py'
       - 'test/shell.d/i18n-test.sh'
       - '.github/workflows/i18n-*'
