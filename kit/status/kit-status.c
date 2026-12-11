@@ -431,7 +431,7 @@ static int workspace_ids(const char *connector, int block, int *ids, int *count)
 
 // One font for the text and the workspace glyphs, and the Anarchy font for
 // the logo, opened by path: no fontconfig, and so no font list in memory.
-#define TEXT_FONT "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf"
+#define TEXT_FONT "/usr/share/fonts/nerd-fonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf"
 #define LOGO_FONT "/usr/share/fonts/anarchy/anarchy.ttf"
 
 static FT_Library freetype;

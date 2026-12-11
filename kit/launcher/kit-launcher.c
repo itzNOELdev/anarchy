@@ -53,7 +53,7 @@
 
 #define LOGO 0xe900
 
-#define TEXT_FONT "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf"
+#define TEXT_FONT "/usr/share/fonts/nerd-fonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf"
 #define LOGO_FONT "/usr/share/fonts/anarchy/anarchy.ttf"
 
 static struct wl_display *display;
