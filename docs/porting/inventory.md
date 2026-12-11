@@ -56,21 +56,47 @@ From `install/omarchy-base.packages` (196 entries; `omarchy-x86_64-only.packages
 
 ### Needs a Ferret build (Task 5)
 
-Desktop-critical, in build order:
+How `ferret-linux/packages` works: one directory per package or group, each with a `build.sh` that CI runs in `quay.io/fedora/fedora-bootc:latest`. A script either republishes RPMs downloaded from a COPR or Terra (`wm-noctalia`, `gui-cli`, `helium-drm`) or builds from source by writing a spec and running `rpmbuild -bb` (`pods`, `incus-ui`, `extension-manager`). The same script answers `--print-nvr` with the exact RPM file names it will produce; CI builds only unpublished names, signs every RPM with the Ferret key, uploads them to the `pkgs-rpm` release and regenerates the `ferret-pkgs` repodata on `ferret-linux.github.io`. A published name-version-release is never rebuilt. `ferret-pkgs` (priority 60) outranks Fedora, so a package placed there replaces Fedora's copy in every Ferret image that installs it; none of the names below is installed by Mink or Norix (Norix's `noctalia` 5.7 comes from Fedora and needs no Quickshell).
 
-1. Hyprland stack for Hyprland 0.57.x (Omarchy runs 0.57.2; the config is Lua): `hyprwayland-scanner`, `glaze`, `hyprutils`, `hyprlang`, `hyprcursor`, `hyprgraphics`, `aquamarine`, `hyprtoolkit`, `hyprland`, `hyprland-guiutils`, `xdg-desktop-portal-hyprland`, `hyprpicker`, `hyprsunset`, `hyprland-preview-share-picker`. None is in Fedora 45 at a usable version. Source: repackage a maintained Fedora build of the stack (as `helium-drm/build.sh` repackages a COPR) or build from upstream tags.
-2. `uwsm` (not in Fedora 45).
-3. `quickshell` 0.3.x.
-4. `omarchy-hyprland-titlebars` (Hyprland plugin from `omacom`; must be built against the same Hyprland).
-5. Omarchy's own desktop programs from `omacom`: `omasnap` (screenshots and annotation), `owe` (wallpaper engine, video backgrounds), `omarchy-screensaver`, `ttfx` (text effects used by the about and screensaver screens), `qtengine` (Qt theming), `omarchy-tiny-background`, `omarchy-tiny-launcher`, `omarchy-tiny-status` (tiny mode).
-6. `gpu-screen-recorder` (screen recording; not in Fedora or negativo17).
-7. `flea` from the `thisisgm/flea` release tarball, with its desktop file, FileManager1 service and portal files.
-8. `anarchy-nvim`: Anarchy's LazyVim setup with cached plugins, modelled on Omarchy's `omarchy-nvim` (2026.9.21).
-9. A JetBrains Mono Nerd Font package if Task 5 keeps the family name.
+Checked against Fedora 45 on 2026-12-11.
 
-For the AI agents feature: `herdr`, `omarchy-local-ai`, `playwright-cli`, `usage` (jdx; also installable with Mise). Optional tools: `disktree`, `tobi-try`, `gliff` (Hyprland remote desktop), `ssh-tpm-agent`. Task 5 builds these after the desktop-critical set, or Task 13 routes them through Mise, Brew or an installer where upstream offers one.
+#### Republish (no build)
 
-`omarchy-splashd` (native boot splash) waits for Task 17.
+| Packages | Source | Versions |
+| --- | --- | --- |
+| `hyprland` `hyprutils` `hyprlang` `hyprcursor` `hyprgraphics` `aquamarine` `hyprtoolkit` `hyprland-guiutils` `xdg-desktop-portal-hyprland` `hyprpicker` `hyprsunset` | COPR `lionheartp/Hyprland` (already used by `wm-noctalia`) | Hyprland 0.57.2, the version Omarchy runs; Fedora 45 has only hyprutils 0.7.1, hyprlang 0.6.4 and no Hyprland |
+| `uwsm` | same COPR | 0.27.2 (Terra has 0.27.3) |
+| `quickshell` | same COPR (also `errornointernet/quickshell`) | 0.3.2; Fedora 45 has a 0.2.1 snapshot |
+| `gpu-screen-recorder` | same COPR | 6.2.1 |
+| `jetbrainsmono-nerd-fonts` | Terra, beside the `hack-nerd-fonts` that `gui-cli` already republishes | 3.5.1, the release Omarchy's `ttf-jetbrains-mono-nerd-basic` packages |
+
+One new directory, `wm-hyprland`, downloads the COPR set the way `wm-noctalia` does. `hyprwayland-scanner` and `glaze` are build-only and are not republished. Task 5 Step 3 checks that the set installs into the Mink base from Fedora and `ferret-pkgs` alone.
+
+#### Build from source
+
+Each is public and permissively licensed; Omarchy's PKGBUILDs in `omacom/omarchy-pkgs` give the source and build steps. Packages whose binaries Anarchy now calls by an `anarchy-` name install under that name.
+
+| Ferret package | Upstream (version) | Build | Installs as |
+| --- | --- | --- | --- |
+| `anarchy-hyprland-titlebars` | `omacom/omarchy-hyprland-titlebars` 0.7.4, BSD-3-Clause/MIT | CMake against `hyprland-devel`. A Hyprland plugin must match its Hyprland build exactly, so it is built inside `wm-hyprland` and moves with it | `/usr/lib/anarchy-hyprland-titlebars/titlebars.so` |
+| `hyprland-preview-share-picker` | `WhySoBad/hyprland-preview-share-picker` 0.3.1+, MIT | Cargo; gtk4, gtk4-layer-shell | upstream name |
+| `omasnap` | `omacom/omasnap` 1.27.0, MIT/OFL-1.1 | CMake, Qt 6, layer-shell-qt, tesseract | upstream name |
+| `owe` | `omacom/owe` 0.2.21, MIT | Meson; mpv and ffmpeg (negativo17 multimedia in the build container) | upstream name |
+| `ttfx` | `omacom/ttfx` 0.5.1, MIT | Cargo | upstream name |
+| `anarchy-screensaver` | `omacom/omarchy-screensaver` 1.3.1, MIT | Cargo, links ttfx | `/usr/lib/anarchy-screensaver/anarchy-screensaver` |
+| `qtengine` | `kossLAN/qtengine` 0.2.4, BSD-2-Clause | CMake, Qt 5 and 6, KF5 and KF6 config/colorscheme/iconthemes | upstream name |
+| `anarchy-tiny` (three RPMs) | `omacom/omarchy-tiny-background` 0.1.0, `-launcher` 0.1.2, `-status` 0.1.2, MIT | make, wayland-protocols, freetype, pixman | `anarchy-tiny-background`, `anarchy-tiny-launcher`, `anarchy-tiny-status` |
+| `herdr` | `herdrdev/herdr` 0.9.5, Apache-2.0 | Cargo plus Zig (Fedora has both) | upstream name |
+| `anarchy-local-ai` | `omacom/omarchy-local-ai` 0.25.0, MIT | Python and a systemd unit, no compile | `anarchy-local-ai` |
+| `flea` | `thisisgm/flea` v0.4.3, MIT | Repackage the x86_64 release tarball (checked against its `.sha256`) with its desktop file, FileManager1 service and portal files | upstream name |
+| `anarchy-nvim` | LazyVim starter, as Omarchy's `omarchy-nvim` 2026.9.21 does it | Fetch the starter and plugins at build time (nodejs, tree-sitter-cli), install under `/usr/share/anarchy-nvim` | see Task 5 Step 2 |
+| `gliff` (optional) | `omacom/gliff` 0.5.1, MIT/BSD-2-Clause | Cargo; gtk4, libadwaita, libva | upstream name |
+
+#### Through Mise, npm or an installer instead (Task 13)
+
+`usage` (Mise tool), `playwright-cli` (npm package `@playwright/cli`), `disktree` (`tobi/disktree` release binary), `tobi-try` (one Ruby script), `ssh-tpm-agent` (Go release binary; not in Fedora 45). None is desktop-critical, and each upstream ships a route that needs no RPM.
+
+`anarchy-splashd` (native boot splash) waits for Task 17.
 
 ### Dropped
 
