@@ -5,7 +5,7 @@ import qs.Commons
 
 // Sequence a background change around an intro. The outgoing frame is held
 // under BackgroundIntro's cover, the link moves once that cover is on screen,
-// the new still goes in beneath it, OWE plays the clip, and the cover fades
+// the new still goes in beneath it, Pelt plays the clip, and the cover fades
 // once the clip is moving, or opens with the ordinary cut onto a still without
 // one. Each step waits on the event that allows it, so the commands that
 // start a change only hand it over.
@@ -23,7 +23,7 @@ Item {
   property string token: ""
   property string still: ""
   property string clip: ""
-  // Whether OWE already holds the clip decoded, as a theme switch prepares it
+  // Whether Pelt already holds the clip decoded, as a theme switch prepares it
   // while its templates render.
   property bool prepared: false
   property bool linked: false
@@ -100,10 +100,10 @@ Item {
     linked = false
     started = false
     if (backgroundService.suspended) {
-      // A playing video shows a frame only OWE can capture.
+      // A playing video shows a frame only Pelt can capture.
       snapshotProc.forToken = token
       snapshotProc.file = transitionCache + "/previous-" + serial + ".ppm"
-      snapshotProc.command = ["bash", "-c", 'mkdir -p "$1" && exec owe render "$2"', "_", transitionCache,
+      snapshotProc.command = ["bash", "-c", 'mkdir -p "$1" && exec pelt render "$2"', "_", transitionCache,
                               JSON.stringify({ cmd: "snapshot", path: snapshotProc.file })]
       snapshotProc.running = true
     } else {
@@ -154,15 +154,15 @@ Item {
     // An earlier clip ends once the link has moved on from it.
     if (started || playProc.running) return
     started = true
-    // The shell holds the new still before OWE hands the desktop back, so the
+    // The shell holds the new still before Pelt hands the desktop back, so the
     // old one cannot flash between the clip and the still. With the
     // background plugin disabled the cover still has to come down.
     if (backgroundService) backgroundService.setBackground(still, true)
     if (clip && coverStatus !== "error") {
       playProc.forToken = token
       playProc.command = prepared
-        ? ["owe", "intro", "--start", "first-frame", "--refresh", clip]
-        : ["bash", "-c", 'owe refresh >/dev/null && exec owe intro --start first-frame "$1"', "_", clip]
+        ? ["pelt", "intro", "--start", "first-frame", "--refresh", clip]
+        : ["bash", "-c", 'pelt refresh >/dev/null && exec pelt intro --start first-frame "$1"', "_", clip]
       playProc.running = true
     } else {
       intro.finishTheme(token, !clip)

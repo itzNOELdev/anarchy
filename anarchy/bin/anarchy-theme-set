@@ -108,10 +108,10 @@ snapshot_current_background() {
   local current_background snapshot
 
   # An interrupted intro is still moving; its final still would flash as a
-  # cover. Capture the frame already playing instead, when OWE supports it.
+  # cover. Capture the frame already playing instead, when Pelt supports it.
   mkdir -p "$BACKGROUND_TRANSITION_CACHE"
   snapshot="$BACKGROUND_TRANSITION_CACHE/previous-$$.ppm"
-  if owe render "$(jq -nc --arg path "$snapshot" '{cmd: "snapshot", path: $path}')" >/dev/null 2>&1; then
+  if pelt render "$(jq -nc --arg path "$snapshot" '{cmd: "snapshot", path: $path}')" >/dev/null 2>&1; then
     echo "$snapshot"
   else
     current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
@@ -463,13 +463,13 @@ if [[ $THEME_HEADLESS != "1" && $ANARCHY_THEME_SKIP_BACKGROUND != "1" ]]; then
     fi
     # An intro still playing hides the shell's background, so an ordinary
     # transition would run unseen and end in a cut. Hold its current frame
-    # under the same cover instead and fade that out once OWE hands back.
-    if [[ -n $THEME_BACKGROUND_INTRO || $(owe status 2>/dev/null | jq -r '.intro' 2>/dev/null) == "true" ]]; then
+    # under the same cover instead and fade that out once Pelt hands back.
+    if [[ -n $THEME_BACKGROUND_INTRO || $(pelt status 2>/dev/null | jq -r '.intro' 2>/dev/null) == "true" ]]; then
       THEME_BACKGROUND_COVER=true
       OLD_BACKGROUND_SNAPSHOT=$(snapshot_current_background)
       if [[ -n $THEME_BACKGROUND_INTRO ]]; then
-        # OWE retains the opened clip across the staged directory's rename.
-        owe intro-prepare "$THEME_BACKGROUND_INTRO" >/dev/null 2>&1 9>&- &
+        # Pelt retains the opened clip across the staged directory's rename.
+        pelt intro-prepare "$THEME_BACKGROUND_INTRO" >/dev/null 2>&1 9>&- &
         INTRO_PREPARE_PID=$!
       fi
       shell_ipc shell prepareThemeIntro "$OLD_BACKGROUND_SNAPSHOT" "$(stat -Lc '%d:%i' "$NEXT_THEME_PATH")" "" "" || true
@@ -493,7 +493,7 @@ fi
 # Generate dynamic configs
 anarchy-theme-set-templates
 
-# Replacing the theme's still can cancel an active OWE intro even before the
+# Replacing the theme's still can cancel an active Pelt intro even before the
 # background link changes. Present its cover before replacing either path.
 if [[ $THEME_BACKGROUND_COVER == "true" ]]; then
   wait_for_theme_intro loading themeIntroCoverStatus "$(stat -Lc '%d:%i' "$NEXT_THEME_PATH")"

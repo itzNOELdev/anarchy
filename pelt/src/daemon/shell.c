@@ -7,9 +7,9 @@
 #include <unistd.h>
 
 #include "log.h"
-#include "owe_spawn.h"
+#include "pelt_spawn.h"
 
-/* Prefer the first omarchy-shell on PATH, then the session Omarchy tree. */
+/* Prefer the first anarchy-shell on PATH, then the session Anarchy tree. */
 static const char *shell_command(void) {
     static char resolved[PATH_MAX];
     const char *path = getenv("PATH");
@@ -20,7 +20,7 @@ static const char *shell_command(void) {
             size_t len = end ? (size_t)(end - cursor) : strlen(cursor);
             char candidate[PATH_MAX];
             if (len > 0 && len < sizeof(candidate)) {
-                snprintf(candidate, sizeof(candidate), "%.*s/omarchy-shell", (int)len, cursor);
+                snprintf(candidate, sizeof(candidate), "%.*s/anarchy-shell", (int)len, cursor);
                 if (access(candidate, X_OK) == 0) {
                     snprintf(resolved, sizeof(resolved), "%s", candidate);
                     return resolved;
@@ -30,37 +30,37 @@ static const char *shell_command(void) {
         }
     }
     {
-        const char *omarchy = getenv("OMARCHY_PATH");
-        if (omarchy && *omarchy) {
-            snprintf(resolved, sizeof(resolved), "%s/bin/omarchy-shell", omarchy);
+        const char *anarchy = getenv("ANARCHY_PATH");
+        if (anarchy && *anarchy) {
+            snprintf(resolved, sizeof(resolved), "%s/bin/anarchy-shell", anarchy);
             if (access(resolved, X_OK) == 0) {
                 return resolved;
             }
         }
     }
-    return "omarchy-shell";
+    return "anarchy-shell";
 }
 
-int owed_shell_plugin_set(bool enabled) {
+int peltd_shell_plugin_set(bool enabled) {
     char log[4096];
     const char *command = shell_command();
-    char *argv[] = { (char *)command, "shell", "setPluginEnabled", "omarchy.background",
+    char *argv[] = { (char *)command, "shell", "setPluginEnabled", "anarchy.background",
                      (char *)(enabled ? "true" : "false"), NULL };
     char *suspend[] = { (char *)command, "background", "setSuspended",
                         (char *)(enabled ? "false" : "true"), NULL };
-    /* omarchy-shell gives the shell 2 seconds to answer by default. A shell
+    /* anarchy-shell gives the shell 2 seconds to answer by default. A shell
      * that is still starting, as at login, can take longer to switch a
      * plugin, so let it use most of the time this call waits for it. */
-    setenv("OMARCHY_SHELL_IPC_TIMEOUT", "4s", 0);
+    setenv("ANARCHY_SHELL_IPC_TIMEOUT", "4s", 0);
     /* Prevent any fallback to qs ipc from blocking on qtengine/xdg-desktop-portal. */
     setenv("QT_QPA_PLATFORMTHEME", "", 1);
     setenv("QT_NO_XDG_DESKTOP_PORTAL", "1", 1);
-    if (owe_spawn_capture(command, suspend, log, sizeof(log), 5000) != 0 &&
-        owe_spawn_capture(command, argv, log, sizeof(log), 5000) != 0) {
-        OWE_WARN("shell background %s failed: %s", enabled ? "enable" : "disable",
+    if (pelt_spawn_capture(command, suspend, log, sizeof(log), 5000) != 0 &&
+        pelt_spawn_capture(command, argv, log, sizeof(log), 5000) != 0) {
+        PELT_WARN("shell background %s failed: %s", enabled ? "enable" : "disable",
                  log[0] ? log : "command failed");
         return -1;
     }
-    OWE_INFO("shell background %s", enabled ? "enabled" : "disabled");
+    PELT_INFO("shell background %s", enabled ? "enabled" : "disabled");
     return 0;
 }

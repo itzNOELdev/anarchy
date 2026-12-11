@@ -1,6 +1,6 @@
 # Releasing
 
-One tag push builds, tests, and publishes the GitHub source release. Arch packages are maintained in the [Omarchy Package Repository (OPR)](https://github.com/omacom/omarchy-pkgs/tree/master/pkgbuilds/owe).
+One tag push builds, tests, and publishes the GitHub source release. Arch packages are maintained in the [Anarchy Package Repository (OPR)](https://github.com/omacom/omarchy-pkgs/tree/master/pkgbuilds/pelt).
 
 ## Release steps
 
@@ -14,7 +14,7 @@ One tag push builds, tests, and publishes the GitHub source release. Arch packag
    ```
 
 4. The release workflow builds and tests on Arch, checks that the tag matches `meson.build`, and runs `meson dist` to attach the source archive and `SHA256SUMS` to the GitHub release.
-5. OPR watches GitHub releases for version and checksum updates. Review and merge the OWE package update there; changes to dependencies, build steps, or installed files belong in its PKGBUILD. OPR builds, signs, and publishes the packages.
+5. OPR watches GitHub releases for version and checksum updates. Review and merge the Pelt package update there; changes to dependencies, build steps, or installed files belong in its PKGBUILD. OPR builds, signs, and publishes the packages.
 
 To run the flow without a tag, dispatch it with the version:
 
@@ -36,7 +36,7 @@ OPR's PKGBUILD declares three dependency groups:
 To audit the direct set again, read the `DT_NEEDED` entries and map them:
 
 ```bash
-for b in owe owed owe-render; do readelf -d "$b" | awk '/NEEDED/ {print $NF}'; done | sort -u
+for b in pelt peltd pelt-render; do readelf -d "$b" | awk '/NEEDED/ {print $NF}'; done | sort -u
 ```
 
 ## Rollback

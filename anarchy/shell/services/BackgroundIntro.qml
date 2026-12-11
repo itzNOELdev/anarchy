@@ -92,15 +92,15 @@ Item {
   function releaseStartupIntro() {
     if (startupIntroReleased || !startupVideoShown) return
     startupIntroReleased = true
-    oweIntroPlaySocket.connected = true
+    peltIntroPlaySocket.connected = true
   }
 
-  // Release a held login intro (owe intro --hold) the instant the startup
+  // Release a held login intro (pelt intro --hold) the instant the startup
   // cover finishes clearing so the video starts cleanly without overlapping
   // the fading ANARCHY wordmark.
   Socket {
-    id: oweIntroPlaySocket
-    path: (Quickshell.env("XDG_RUNTIME_DIR") || "") + "/owe/owed.sock"
+    id: peltIntroPlaySocket
+    path: (Quickshell.env("XDG_RUNTIME_DIR") || "") + "/pelt/peltd.sock"
     onConnectedChanged: {
       if (connected) {
         write("{\"cmd\":\"intro-play\"}\n")
@@ -377,7 +377,7 @@ Item {
     }
   }
 
-  // OWE hands the desktop back to the shell when an intro ends or is cut
+  // Pelt hands the desktop back to the shell when an intro ends or is cut
   // short, and the new still may still be decoding then.
   function finishTheme(token, cut) {
     if (token !== themeToken) return
@@ -486,7 +486,7 @@ Item {
 
   Process {
     id: frameStatus
-    command: ["owe", "render-status"]
+    command: ["pelt", "render-status"]
     property string token: ""
     property int consecutiveFailures: 0
     onStarted: token = root.themeToken
@@ -495,7 +495,7 @@ Item {
       if (token !== root.themeToken || (!token && !root.cover)) return
       if (exitCode !== 0) {
         if (root.startupPending && !root.themeToken) {
-          // While anarchy-theme-bg-boot-intro is still starting or probing OWE,
+          // While anarchy-theme-bg-boot-intro is still starting or probing Pelt,
           // keep waiting for the first video frame; introProc.onExited restores
           // the still wallpaper if no intro plays.
           if (introProc.running) return
@@ -676,7 +676,7 @@ Item {
         }
       }
 
-      // Give the ready image a frame to reach the compositor before OWE
+      // Give the ready image a frame to reach the compositor before Pelt
       // releases the shell's wallpaper underneath this cover.
       FrameAnimation {
         running: outgoingFrame.status === Image.Ready && panel.coverFrames < 2

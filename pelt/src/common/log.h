@@ -5,19 +5,19 @@
 #include <stdio.h>
 
 typedef enum {
-    OWE_LOG_DEBUG = 0,
-    OWE_LOG_INFO = 1,
-    OWE_LOG_WARN = 2,
-    OWE_LOG_ERROR = 3,
-} owe_log_level_t;
+    PELT_LOG_DEBUG = 0,
+    PELT_LOG_INFO = 1,
+    PELT_LOG_WARN = 2,
+    PELT_LOG_ERROR = 3,
+} pelt_log_level_t;
 
-void owe_log_init(const char *tag, owe_log_level_t level);
-void owe_log_set_level(owe_log_level_t level);
+void pelt_log_init(const char *tag, pelt_log_level_t level);
+void pelt_log_set_level(pelt_log_level_t level);
 
-void owe_log(owe_log_level_t level, const char *file, int line, const char *fmt, ...)
+void pelt_log(pelt_log_level_t level, const char *file, int line, const char *fmt, ...)
     __attribute__((format(printf, 4, 5)));
 
-#define OWE_DEBUG(...) owe_log(OWE_LOG_DEBUG, __FILE__, __LINE__, __VA_ARGS__)
-#define OWE_INFO(...) owe_log(OWE_LOG_INFO, __FILE__, __LINE__, __VA_ARGS__)
-#define OWE_WARN(...) owe_log(OWE_LOG_WARN, __FILE__, __LINE__, __VA_ARGS__)
-#define OWE_ERROR(...) owe_log(OWE_LOG_ERROR, __FILE__, __LINE__, __VA_ARGS__)
+#define PELT_DEBUG(...) pelt_log(PELT_LOG_DEBUG, __FILE__, __LINE__, __VA_ARGS__)
+#define PELT_INFO(...) pelt_log(PELT_LOG_INFO, __FILE__, __LINE__, __VA_ARGS__)
+#define PELT_WARN(...) pelt_log(PELT_LOG_WARN, __FILE__, __LINE__, __VA_ARGS__)
+#define PELT_ERROR(...) pelt_log(PELT_LOG_ERROR, __FILE__, __LINE__, __VA_ARGS__)

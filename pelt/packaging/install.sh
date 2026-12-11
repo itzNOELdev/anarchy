@@ -1,5 +1,5 @@
 #!/bin/bash
-# owe install script. Builds with meson, installs to ~/.local, wires Omarchy hooks.
+# pelt install script. Builds with meson, installs to ~/.local, wires Anarchy hooks.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -12,8 +12,8 @@ done
 if ((${#missing[@]})); then
   printf 'missing: %s\n' "${missing[@]}" >&2
   printf '%s\n' \
-    'On Omarchy, install the prerequisites with:' \
-    '  omarchy pkg add meson ninja gcc pkgconf wayland wayland-protocols libglvnd libepoxy mpv ffmpeg systemd-libs socat python cmake qt6-declarative' >&2
+    'On Anarchy, install the prerequisites with:' \
+    '  anarchy pkg add meson ninja gcc pkgconf wayland wayland-protocols libglvnd libepoxy mpv ffmpeg systemd-libs socat python cmake qt6-declarative' >&2
   exit 1
 fi
 
@@ -21,7 +21,7 @@ if ! pkg-config --print-errors --exists wayland-client wayland-egl egl glesv2 gl
     'mpv >= 0.35' libavformat libavcodec libavutil libswscale libsystemd Qt6Quick Qt6Test; then
   printf '%s\n' \
     'Install the required libraries:' \
-    '  omarchy pkg add wayland libglvnd libepoxy mpv ffmpeg systemd-libs qt6-declarative' >&2
+    '  anarchy pkg add wayland libglvnd libepoxy mpv ffmpeg systemd-libs qt6-declarative' >&2
   exit 1
 fi
 
@@ -43,34 +43,34 @@ install_binary() {
   install -Dm755 "$source" "${PREFIX}/bin/${name}.new.$$"
   mv -f "${PREFIX}/bin/${name}.new.$$" "${PREFIX}/bin/${name}"
 }
-install_binary "${ROOT}/build/src/cli/owe" owe
-install_binary "${ROOT}/build/src/daemon/owed" owed
-install_binary "${ROOT}/build/src/render/owe-render" owe-render
-install -Dm755 "${ROOT}/hooks/owe-idle" "${PREFIX}/bin/owe-idle"
+install_binary "${ROOT}/build/src/cli/pelt" pelt
+install_binary "${ROOT}/build/src/daemon/peltd" peltd
+install_binary "${ROOT}/build/src/render/pelt-render" pelt-render
+install -Dm755 "${ROOT}/hooks/pelt-idle" "${PREFIX}/bin/pelt-idle"
 
 echo "==> install config"
-if [[ ! -f "${HOME}/.config/owe/config.toml" ]]; then
-  install -Dm644 "${ROOT}/config/config.toml" "${HOME}/.config/owe/config.toml"
+if [[ ! -f "${HOME}/.config/pelt/config.toml" ]]; then
+  install -Dm644 "${ROOT}/config/config.toml" "${HOME}/.config/pelt/config.toml"
 else
-  echo "    keep existing ~/.config/owe/config.toml"
+  echo "    keep existing ~/.config/pelt/config.toml"
 fi
 
 echo "==> install systemd unit"
-install -Dm644 "${ROOT}/systemd/owed.service" "${HOME}/.config/systemd/user/owed.service"
+install -Dm644 "${ROOT}/systemd/peltd.service" "${HOME}/.config/systemd/user/peltd.service"
 systemctl --user daemon-reload
 
 echo "==> install theme-set hook"
-if command -v omarchy >/dev/null 2>&1; then
-  omarchy hook install theme-set "${ROOT}/hooks/theme-set.d/10-owe-sync" || true
+if command -v anarchy >/dev/null 2>&1; then
+  anarchy hook install theme-set "${ROOT}/hooks/theme-set.d/10-pelt-sync" || true
 else
-  echo "    omarchy CLI not found, skip hook install"
+  echo "    anarchy CLI not found, skip hook install"
 fi
 
-echo "==> shell background plugin is managed by owed at runtime"
+echo "==> shell background plugin is managed by peltd at runtime"
 
-echo "==> enable and (re)start owed.service"
-systemctl --user enable owed.service
-systemctl --user restart owed.service
+echo "==> enable and (re)start peltd.service"
+systemctl --user enable peltd.service
+systemctl --user restart peltd.service
 
 echo "QML consumers need ${PREFIX}/lib/qt6/qml in their QML_IMPORT_PATH."
-echo "done. run: owe status"
+echo "done. run: pelt status"

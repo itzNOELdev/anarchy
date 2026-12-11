@@ -4,14 +4,14 @@
 #include <stddef.h>
 
 typedef enum {
-    OWE_KIND_UNKNOWN = 0,
-    OWE_KIND_STILL = 1,
-    OWE_KIND_VIDEO = 2,
-    OWE_KIND_GIF = 3,
-} owe_media_kind_t;
+    PELT_KIND_UNKNOWN = 0,
+    PELT_KIND_STILL = 1,
+    PELT_KIND_VIDEO = 2,
+    PELT_KIND_GIF = 3,
+} pelt_media_kind_t;
 
-owe_media_kind_t owe_kind_from_path(const char *path);
-const char *owe_kind_to_string(owe_media_kind_t kind);
+pelt_media_kind_t pelt_kind_from_path(const char *path);
+const char *pelt_kind_to_string(pelt_media_kind_t kind);
 
-bool owe_has_suffix_ci(const char *path, const char *suffix);
-void owe_trim(char *s);
+bool pelt_has_suffix_ci(const char *path, const char *suffix);
+void pelt_trim(char *s);

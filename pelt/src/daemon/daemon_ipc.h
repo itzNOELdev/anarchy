@@ -1,11 +1,11 @@
 #pragma once
 #include <poll.h>
 
-struct owed_ipc;
+struct peltd_ipc;
 
-struct owed_ipc *owed_ipc_new(const char *socket_path);
-void owed_ipc_free(struct owed_ipc *ipc);
-int owed_ipc_fd(struct owed_ipc *ipc);
-void owed_ipc_accept(struct owed_ipc *ipc);
-void owed_ipc_poll_clients(struct owed_ipc *ipc);
-int owed_ipc_pollfds(struct owed_ipc *ipc, struct pollfd *fds);
+struct peltd_ipc *peltd_ipc_new(const char *socket_path);
+void peltd_ipc_free(struct peltd_ipc *ipc);
+int peltd_ipc_fd(struct peltd_ipc *ipc);
+void peltd_ipc_accept(struct peltd_ipc *ipc);
+void peltd_ipc_poll_clients(struct peltd_ipc *ipc);
+int peltd_ipc_pollfds(struct peltd_ipc *ipc, struct pollfd *fds);

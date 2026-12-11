@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Commons
 
-// The shell draws stills only. OWE owns video backgrounds on the desktop, and
+// The shell draws stills only. Pelt owns video backgrounds on the desktop, and
 // it feeds the lock screen through its own socket.
 Item {
   id: root

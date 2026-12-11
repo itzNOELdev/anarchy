@@ -38,32 +38,32 @@ marker="$intro_home/.local/state/anarchy/background-intro.session-id"
 command_bin="$test_tmp/bin"
 command_log="$test_tmp/command-log"
 mkdir -p "$command_bin"
-cat >"$command_bin/owe" <<'SH'
+cat >"$command_bin/pelt" <<'SH'
 #!/bin/bash
-printf 'owe: %s\n' "$*" >>"$COMMAND_LOG"
+printf 'pelt: %s\n' "$*" >>"$COMMAND_LOG"
 case ${1:-} in
   intro)
-    [[ ${OWE_FAIL:-} != "interrupted" && ${OWE_FAIL:-} != "unavailable" ]] || exit 1
-    [[ -z ${OWE_READY_FILE:-} || -f $OWE_READY_FILE ]] || exit 1
+    [[ ${PELT_FAIL:-} != "interrupted" && ${PELT_FAIL:-} != "unavailable" ]] || exit 1
+    [[ -z ${PELT_READY_FILE:-} || -f $PELT_READY_FILE ]] || exit 1
     ;;
   status)
-    [[ ${OWE_FAIL:-} != "unavailable" ]] || exit 1
-    # OWE comes up on probe OWE_READY_AFTER, first running OWE_WHILE_STARTING:
+    [[ ${PELT_FAIL:-} != "unavailable" ]] || exit 1
+    # Pelt comes up on probe PELT_READY_AFTER, first running PELT_WHILE_STARTING:
     # a change made while the launcher is already waiting.
-    if [[ -n ${OWE_READY_AFTER:-} && ! -f $OWE_READY_FILE ]]; then
-      probes=$(( $(cat "$OWE_READY_FILE.probes" 2>/dev/null || echo 0) + 1 ))
-      echo "$probes" >"$OWE_READY_FILE.probes"
-      if (( probes >= OWE_READY_AFTER )); then
-        [[ -z ${OWE_WHILE_STARTING:-} ]] || bash -c "$OWE_WHILE_STARTING"
-        touch "$OWE_READY_FILE"
+    if [[ -n ${PELT_READY_AFTER:-} && ! -f $PELT_READY_FILE ]]; then
+      probes=$(( $(cat "$PELT_READY_FILE.probes" 2>/dev/null || echo 0) + 1 ))
+      echo "$probes" >"$PELT_READY_FILE.probes"
+      if (( probes >= PELT_READY_AFTER )); then
+        [[ -z ${PELT_WHILE_STARTING:-} ]] || bash -c "$PELT_WHILE_STARTING"
+        touch "$PELT_READY_FILE"
       fi
     fi
-    [[ -z ${OWE_READY_FILE:-} || -f $OWE_READY_FILE ]] || exit 1
+    [[ -z ${PELT_READY_FILE:-} || -f $PELT_READY_FILE ]] || exit 1
     printf '{"status":"ok"}\n'
     ;;
 esac
 SH
-chmod +x "$command_bin/owe"
+chmod +x "$command_bin/pelt"
 cat >"$command_bin/hyprctl" <<'SH'
 #!/bin/bash
 printf '{"option":"animations:enabled","int":%s,"bool":%s}\n' \
@@ -73,7 +73,7 @@ chmod +x "$command_bin/hyprctl"
 
 mkdir -p "$(dirname "$toggle")"
 resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" "$ROOT/bin/anarchy-theme-bg-boot-intro" --resolve-startup)
-[[ $resolved == "$theme_intro_dir/road.mp4" ]] || fail "OWE can prepare the selected intro while the shell starts" "$resolved"
+[[ $resolved == "$theme_intro_dir/road.mp4" ]] || fail "Pelt can prepare the selected intro while the shell starts" "$resolved"
 [[ ! -e $marker && ! -s $command_log ]] || fail "startup preparation does not consume the login or start playback"
 resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" ANIMATIONS=off "$ROOT/bin/anarchy-theme-bg-boot-intro" --resolve-enabled)
 [[ -z $resolved ]] || fail "disabled animations skip enabled resolution"
@@ -90,47 +90,47 @@ resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_
 : >"$command_log"
 PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANIMATIONS=off ANARCHY_SESSION_ID=still-boot "$ROOT/bin/anarchy-theme-bg-boot-intro"
 [[ $(<"$marker") == "still-boot" ]] || fail "with animations off the session is consumed"
-! grep -q '^owe: intro ' "$command_log" || fail "with animations off no intro plays"
+! grep -q '^pelt: intro ' "$command_log" || fail "with animations off no intro plays"
 
 rm "$marker"
 : >"$command_log"
-# This case runs a scratch copy with the five-second OWE window shortened
+# This case runs a scratch copy with the five-second Pelt window shortened
 # to two seconds; it proves the wait retries and then gives up, not the
 # window's real length. SECONDS is whole seconds, so a one-second window could
 # close straight after the first probe.
 boot_intro_fast="$test_tmp/boot-intro-fast"
 sed 's/SECONDS + 5/SECONDS + 2/' "$ROOT/bin/anarchy-theme-bg-boot-intro" >"$boot_intro_fast"
-! cmp -s "$ROOT/bin/anarchy-theme-bg-boot-intro" "$boot_intro_fast" || fail "the scratch copy shortens the OWE window"
+! cmp -s "$ROOT/bin/anarchy-theme-bg-boot-intro" "$boot_intro_fast" || fail "the scratch copy shortens the Pelt window"
 chmod +x "$boot_intro_fast"
-if ! PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_FAIL=unavailable ANARCHY_SESSION_ID=unavailable-boot timeout 15 "$boot_intro_fast"; then
-  fail "an unavailable OWE settles startup rather than requesting another launcher"
+if ! PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" PELT_FAIL=unavailable ANARCHY_SESSION_ID=unavailable-boot timeout 15 "$boot_intro_fast"; then
+  fail "an unavailable Pelt settles startup rather than requesting another launcher"
 fi
-probes=$(grep -c '^owe: status' "$command_log" || true)
-(( probes >= 2 )) || fail "startup keeps probing OWE through its window" "$probes"
-[[ $(<"$marker") == "unavailable-boot" ]] || fail "an unavailable OWE still settles the session"
-! grep -q '^owe: intro ' "$command_log" || fail "an unavailable OWE never starts an intro"
+probes=$(grep -c '^pelt: status' "$command_log" || true)
+(( probes >= 2 )) || fail "startup keeps probing Pelt through its window" "$probes"
+[[ $(<"$marker") == "unavailable-boot" ]] || fail "an unavailable Pelt still settles the session"
+! grep -q '^pelt: intro ' "$command_log" || fail "an unavailable Pelt never starts an intro"
 PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANARCHY_SESSION_ID=unavailable-boot "$ROOT/bin/anarchy-theme-bg-boot-intro"
-! grep -q '^owe: intro ' "$command_log" || fail "starting OWE after the deadline does not play a late intro"
+! grep -q '^pelt: intro ' "$command_log" || fail "starting Pelt after the deadline does not play a late intro"
 
 rm "$marker"
 : >"$command_log"
-ready="$test_tmp/owe-ready"
-PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OWE_READY_AFTER=3 ANARCHY_SESSION_ID=delayed-boot "$ROOT/bin/anarchy-theme-bg-boot-intro"
-[[ $(<"$marker") == "delayed-boot" ]] || fail "waiting for OWE keeps the session consumed"
-grep -Fxq "owe: intro --start first-frame --hold --print-shown $theme_intro_dir/road.mp4" "$command_log" || fail "a ready OWE holds the video on its first frame without revealing the still"
+ready="$test_tmp/pelt-ready"
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" PELT_READY_FILE="$ready" PELT_READY_AFTER=3 ANARCHY_SESSION_ID=delayed-boot "$ROOT/bin/anarchy-theme-bg-boot-intro"
+[[ $(<"$marker") == "delayed-boot" ]] || fail "waiting for Pelt keeps the session consumed"
+grep -Fxq "pelt: intro --start first-frame --hold --print-shown $theme_intro_dir/road.mp4" "$command_log" || fail "a ready Pelt holds the video on its first frame without revealing the still"
 
 rm -f "$marker" "$ready"*
 : >"$command_log"
-PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" ANARCHY_SESSION_ID=restart-while-waiting "$ROOT/bin/anarchy-theme-bg-boot-intro" &
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" PELT_READY_FILE="$ready" ANARCHY_SESSION_ID=restart-while-waiting "$ROOT/bin/anarchy-theme-bg-boot-intro" &
 waiting_pid=$!
 for attempt in {1..500}; do
   [[ -f $marker && $(<"$marker") == "restart-while-waiting" ]] && break
   sleep 0.01
 done
-[[ -f $marker && $(<"$marker") == "restart-while-waiting" ]] || fail "the waiting launcher consumes the session before it waits for OWE"
-# The waiting launcher holds out for OWE for five seconds; returning well
+[[ -f $marker && $(<"$marker") == "restart-while-waiting" ]] || fail "the waiting launcher consumes the session before it waits for Pelt"
+# The waiting launcher holds out for Pelt for five seconds; returning well
 # inside that shows the restart did not queue behind it.
-if ! PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" ANARCHY_SESSION_ID=restart-while-waiting timeout 3 "$ROOT/bin/anarchy-theme-bg-boot-intro"; then
+if ! PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" PELT_READY_FILE="$ready" ANARCHY_SESSION_ID=restart-while-waiting timeout 3 "$ROOT/bin/anarchy-theme-bg-boot-intro"; then
   kill "$waiting_pid" 2>/dev/null || true
   wait "$waiting_pid" || true
   fail "a restarted shell reads the consumed session without waiting for the old launcher"
@@ -140,26 +140,26 @@ wait "$waiting_pid"
 
 rm -f "$marker" "$ready"*
 : >"$command_log"
-PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OWE_READY_AFTER=2 \
-  OWE_WHILE_STARTING="touch '$toggle'" ANARCHY_SESSION_ID=disabled-while-waiting "$ROOT/bin/anarchy-theme-bg-boot-intro"
-[[ -f $toggle ]] || fail "intros are disabled while the launcher waits for OWE"
-! grep -q '^owe: intro ' "$command_log" || fail "disabling intros while waiting cancels startup playback"
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" PELT_READY_FILE="$ready" PELT_READY_AFTER=2 \
+  PELT_WHILE_STARTING="touch '$toggle'" ANARCHY_SESSION_ID=disabled-while-waiting "$ROOT/bin/anarchy-theme-bg-boot-intro"
+[[ -f $toggle ]] || fail "intros are disabled while the launcher waits for Pelt"
+! grep -q '^pelt: intro ' "$command_log" || fail "disabling intros while waiting cancels startup playback"
 rm -f "$toggle" "$ready"* "$marker"
 : >"$command_log"
-PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OWE_READY_AFTER=2 \
-  OWE_WHILE_STARTING="ln -nsf '$custom_background' '$intro_state/background'" ANARCHY_SESSION_ID=changed-while-waiting "$ROOT/bin/anarchy-theme-bg-boot-intro"
-[[ $(readlink "$intro_state/background") == "$custom_background" ]] || fail "the background changes while the launcher waits for OWE"
-! grep -q '^owe: intro ' "$command_log" || fail "changing the background while waiting cancels its old intro"
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" PELT_READY_FILE="$ready" PELT_READY_AFTER=2 \
+  PELT_WHILE_STARTING="ln -nsf '$custom_background' '$intro_state/background'" ANARCHY_SESSION_ID=changed-while-waiting "$ROOT/bin/anarchy-theme-bg-boot-intro"
+[[ $(readlink "$intro_state/background") == "$custom_background" ]] || fail "the background changes while the launcher waits for Pelt"
+! grep -q '^pelt: intro ' "$command_log" || fail "changing the background while waiting cancels its old intro"
 ln -nsf "$background" "$intro_state/background"
 
 rm "$marker"
-if PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_FAIL=interrupted ANARCHY_SESSION_ID=interrupted-boot "$ROOT/bin/anarchy-theme-bg-boot-intro"; then
+if PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" PELT_FAIL=interrupted ANARCHY_SESSION_ID=interrupted-boot "$ROOT/bin/anarchy-theme-bg-boot-intro"; then
   fail "an interrupted intro reports a failure"
 else
   status=$?
   (( status == 1 )) || fail "an interrupted intro does not request a retry" "$status"
 fi
-[[ $(<"$marker") == "interrupted-boot" ]] || fail "an intro interrupted after OWE accepted it still consumes the session"
+[[ $(<"$marker") == "interrupted-boot" ]] || fail "an intro interrupted after Pelt accepted it still consumes the session"
 
 rm "$marker"
 : >"$command_log"
@@ -170,17 +170,17 @@ done
 for intro_pid in "${intro_pids[@]}"; do
   wait "$intro_pid"
 done
-intro_count=$(grep -c '^owe: intro ' "$command_log")
+intro_count=$(grep -c '^pelt: intro ' "$command_log")
 (( intro_count == 1 )) || fail "concurrent launchers start exactly one intro" "$intro_count"
 
-pass "login intros settle the session once, wait briefly for OWE, and start on the first frame"
+pass "login intros settle the session once, wait briefly for Pelt, and start on the first frame"
 
 : >"$command_log"
 for session in first-login first-login second-login; do
   PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" \
     ANARCHY_SESSION_ID="" HYPRLAND_INSTANCE_SIGNATURE="$session" "$ROOT/bin/anarchy-theme-bg-boot-intro"
 done
-intro_count=$(grep -c '^owe: intro ' "$command_log")
+intro_count=$(grep -c '^pelt: intro ' "$command_log")
 (( intro_count == 2 )) || fail "a new login replays the intro while a shell restart in the same session does not" "$intro_count"
 [[ $(<"$marker") == "second-login" ]] || fail "the marker identifies the latest compositor session"
 pass "logging out and back in replays the intro without requiring a reboot"
@@ -216,7 +216,7 @@ PATH="$command_bin:$PATH" HOME="$intro_home" COMMAND_LOG="$command_log" "$ROOT/b
 resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" "$ROOT/bin/anarchy-theme-bg-boot-intro" --resolve-enabled "$background")
 PATH="$command_bin:$PATH" HOME="$intro_home" COMMAND_LOG="$command_log" "$ROOT/bin/anarchy-theme-bg-intro" enable
 [[ -z $resolved ]] || fail "no clip resolves while intros are off"
-! grep -q '^owe: ' "$command_log" || fail "resolving a clip plays nothing"
+! grep -q '^pelt: ' "$command_log" || fail "resolving a clip plays nothing"
 [[ $(<"$marker") == "$before_marker" ]] || fail "resolving a clip leaves login startup alone"
 pass "a background's clip resolves only while intros and animations are on"
 
@@ -232,8 +232,8 @@ rm -f "$toggle"
 : >"$command_log"
 marker_before=$(<"$marker")
 PATH="$command_bin:$PATH" HOME="$intro_home" ANARCHY_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/anarchy-theme-bg-boot-intro" --prepare-theme demo
-grep -Fxq "owe: intro-prepare $prepare_backgrounds/intros/2-remembered.mp4" "$command_log" || fail "picker preparation follows the theme's remembered background"
-! grep -q '^owe: intro ' "$command_log" || fail "preparation does not play an intro"
+grep -Fxq "pelt: intro-prepare $prepare_backgrounds/intros/2-remembered.mp4" "$command_log" || fail "picker preparation follows the theme's remembered background"
+! grep -q '^pelt: intro ' "$command_log" || fail "preparation does not play an intro"
 [[ $(<"$marker") == "$marker_before" ]] || fail "preparation leaves login startup alone"
 touch "$toggle"
 : >"$command_log"
@@ -253,15 +253,15 @@ cat >"$QML_FIXTURE_TMP/bin/anarchy-theme-bg-boot-intro" <<'SH'
 #!/bin/bash
 exit 0
 SH
-cat >"$QML_FIXTURE_TMP/bin/owe" <<'SH'
+cat >"$QML_FIXTURE_TMP/bin/pelt" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$ANARCHY_QML_TEST_OWE_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_QML_TEST_PELT_LOG"
 exit 1
 SH
-chmod +x "$QML_FIXTURE_TMP/bin/anarchy-theme-bg-boot-intro" "$QML_FIXTURE_TMP/bin/owe"
+chmod +x "$QML_FIXTURE_TMP/bin/anarchy-theme-bg-boot-intro" "$QML_FIXTURE_TMP/bin/pelt"
 
-owe_poll_log="$QML_FIXTURE_TMP/owe-poll.log"
-: >"$owe_poll_log"
+pelt_poll_log="$QML_FIXTURE_TMP/pelt-poll.log"
+: >"$pelt_poll_log"
 cover_snapshot="$QML_FIXTURE_TMP/previous-1.ppm"
 cover_snapshot_next="$QML_FIXTURE_TMP/previous-2.ppm"
 printf 'P6\n4 4\n255\n' >"$cover_snapshot"
@@ -269,11 +269,11 @@ dd if=/dev/zero bs=48 count=1 status=none >>"$cover_snapshot"
 cp "$cover_snapshot" "$cover_snapshot_next"
 
 ANARCHY_SESSION_ID=framepoll-test-session \
-ANARCHY_QML_TEST_OWE_LOG="$owe_poll_log" \
+ANARCHY_QML_TEST_PELT_LOG="$pelt_poll_log" \
 ANARCHY_QML_TEST_SNAPSHOT="$cover_snapshot" \
 ANARCHY_QML_TEST_SNAPSHOT_NEXT="$cover_snapshot_next" \
-  run_qml_fixture background-intro "BackgroundIntro stops framePoll after persistent owe failures and does not cache cover snapshots" services Commons Ui
+  run_qml_fixture background-intro "BackgroundIntro stops framePoll after persistent pelt failures and does not cache cover snapshots" services Commons Ui
 
-poll_count=$(grep -c '^render-status$' "$owe_poll_log" || true)
-(( poll_count == 5 )) || fail "BackgroundIntro stops polling owe after 5 consecutive failures" "expected 5, got $poll_count"
-pass "BackgroundIntro stops polling owe after 5 consecutive failures"
+poll_count=$(grep -c '^render-status$' "$pelt_poll_log" || true)
+(( poll_count == 5 )) || fail "BackgroundIntro stops polling pelt after 5 consecutive failures" "expected 5, got $poll_count"
+pass "BackgroundIntro stops polling pelt after 5 consecutive failures"

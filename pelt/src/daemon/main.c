@@ -32,20 +32,20 @@
 #include "watch.h"
 #include "xdg.h"
 
-static owed_app_t g_app;
+static peltd_app_t g_app;
 static int g_sigpipe[2];
 static int g_sigchld[2];
 static int g_lock_fd = -1;
 
-owed_app_t *owed_app_get(void) {
+peltd_app_t *peltd_app_get(void) {
     return &g_app;
 }
 
 static bool battery_poster_active(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     return (app->config.battery_poster ||
             strcmp(app->config.battery_mode, "poster") == 0) &&
-           app->power && owed_power_on_battery(app->power) &&
+           app->power && peltd_power_on_battery(app->power) &&
            !app->always_animate;
 }
 
@@ -60,7 +60,7 @@ static bool battery_poster_active(void) {
 /* How long a newly linked still waits for an intro before its theme loop. */
 #define THEME_LOOP_DELAY_MS 1500
 
-static void set_source(const char *path, owe_media_kind_t kind);
+static void set_source(const char *path, pelt_media_kind_t kind);
 #define SHELL_START_RETRY_MS 1000
 #define SHELL_RESYNC_RETRY_MS 5000
 /* How long an intro held on its first frame waits to be asked to play. */
@@ -77,10 +77,10 @@ static int64_t monotonic_ms(void) {
     return (int64_t)now.tv_sec * 1000 + now.tv_nsec / 1000000;
 }
 
-/* Until owed first reaches the shell, the shell may still be starting, as at
+/* Until peltd first reaches the shell, the shell may still be starting, as at
  * login. It draws the still on its own once it is up. A renderer fallback would
  * have to suspend it instead, and a suspend sent to a shell that is busy loading
- * can run after owed gave up on it, hiding the wallpaper until the next retry. */
+ * can run after peltd gave up on it, hiding the wallpaper until the next retry. */
 static bool shell_starting(void) {
     return g_app.shell_enabled == -1 && monotonic_ms() < g_app.shell_start_until_ms;
 }
@@ -95,17 +95,17 @@ static void copy_path(char *dst, size_t size, const char *src) {
 }
 
 static int load_if_needed(const char *path, const char *kind) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     if (!path || !*path || !kind || !*kind) {
         return -1;
     }
     if (strcmp(app->loaded_path, path) == 0 && strcmp(app->loaded_kind, kind) == 0) {
         return 0;
     }
-    if (owed_supervisor_load(app->supervisor, path, kind,
+    if (peltd_supervisor_load(app->supervisor, path, kind,
                              strcmp(kind, "video") == 0 ? app->transition_from : NULL,
                              app->handoff_pending) != 0) {
-        OWE_ERROR("renderer load failed: %s", path);
+        PELT_ERROR("renderer load failed: %s", path);
         /* The renderer keeps its previous media after a rejected load, so
          * loaded_path stays as the last successful media to keep policy in
          * control of what is playing. */
@@ -128,27 +128,27 @@ static int load_if_needed(const char *path, const char *kind) {
     app->media_ready = false;
     app->media_pending = true;
     app->media_deadline_ms = monotonic_ms() +
-                            (strcmp(kind, "still") == 0 ? OWE_STILL_TIMEOUT_MS : MEDIA_READY_TIMEOUT_MS);
+                            (strcmp(kind, "still") == 0 ? PELT_STILL_TIMEOUT_MS : MEDIA_READY_TIMEOUT_MS);
     return 0;
 }
 
 /* A locked session keeps its video: the renderer draws the wallpaper into the
  * lock feed instead of pausing, and the lock screen shows those frames. */
 static int apply_feed_state(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     bool locked;
     bool want_feed;
-    if (!app->supervisor || app->engine != OWE_ENGINE_RENDERER) {
+    if (!app->supervisor || app->engine != PELT_ENGINE_RENDERER) {
         return 0;
     }
-    locked = (app->power && owed_power_locked(app->power)) ||
-             (app->hypr && owed_hypr_locked(app->hypr));
-    want_feed = locked && owed_policy_allows_feed(app->policy) &&
+    locked = (app->power && peltd_power_locked(app->power)) ||
+             (app->hypr && peltd_hypr_locked(app->hypr));
+    want_feed = locked && peltd_policy_allows_feed(app->policy) &&
                 strcmp(app->loaded_kind, "video") == 0 &&
-                owed_render_is_alive(app->supervisor);
+                peltd_render_is_alive(app->supervisor);
     if (want_feed) {
         if (!app->render_feeding) {
-            if (owed_supervisor_feed_start(app->supervisor) != 0) {
+            if (peltd_supervisor_feed_start(app->supervisor) != 0) {
                 return 0;
             }
             app->render_feeding = 1;
@@ -157,7 +157,7 @@ static int apply_feed_state(void) {
         return 1;
     }
     if (app->render_feeding) {
-        owed_supervisor_feed_stop(app->supervisor);
+        peltd_supervisor_feed_stop(app->supervisor);
         app->render_feeding = 0;
         app->render_paused = -1;
     }
@@ -165,56 +165,56 @@ static int apply_feed_state(void) {
 }
 
 static void apply_playback_state(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     int want;
     /* A video that loads behind the shell's still plays, so its fade reveals
      * moving frames. A renderer that held its frame for the shell stays paused
      * until it gets this resume. */
-    if (!app->supervisor || (app->engine != OWE_ENGINE_RENDERER && !app->handoff_pending)) {
+    if (!app->supervisor || (app->engine != PELT_ENGINE_RENDERER && !app->handoff_pending)) {
         return;
     }
     if (apply_feed_state()) {
         return;
     }
-    want = owed_policy_should_pause(app->policy) ? 1 : 0;
+    want = peltd_policy_should_pause(app->policy) ? 1 : 0;
     if (app->render_paused == want) {
         return;
     }
     if (want) {
-        if (owed_supervisor_pause(app->supervisor) == 0) {
+        if (peltd_supervisor_pause(app->supervisor) == 0) {
             app->render_paused = 1;
         }
     } else {
-        if (owed_supervisor_resume(app->supervisor) == 0) {
+        if (peltd_supervisor_resume(app->supervisor) == 0) {
             app->render_paused = 0;
         }
     }
 }
 
-const char *owed_app_engine(void) {
+const char *peltd_app_engine(void) {
     switch (g_app.engine) {
-    case OWE_ENGINE_SHELL:
+    case PELT_ENGINE_SHELL:
         return "shell";
-    case OWE_ENGINE_RENDERER:
+    case PELT_ENGINE_RENDERER:
         return "renderer";
     default:
         return "none";
     }
 }
 
-bool owed_app_renderer_expected(void) {
-    return g_app.engine == OWE_ENGINE_RENDERER;
+bool peltd_app_renderer_expected(void) {
+    return g_app.engine == PELT_ENGINE_RENDERER;
 }
 
 static bool need_periodic_tick(void) {
-    return (g_app.hypr && owed_hypr_event_fd(g_app.hypr) < 0) ||
-           g_app.engine == OWE_ENGINE_RENDERER ||
-           owed_render_is_alive(g_app.supervisor);
+    return (g_app.hypr && peltd_hypr_event_fd(g_app.hypr) < 0) ||
+           g_app.engine == PELT_ENGINE_RENDERER ||
+           peltd_render_is_alive(g_app.supervisor);
 }
 
-void owed_app_refresh_monitors_if_idle(void) {
+void peltd_app_refresh_monitors_if_idle(void) {
     if (g_app.hypr && !need_periodic_tick()) {
-        owed_hypr_refresh_monitors(g_app.hypr);
+        peltd_hypr_refresh_monitors(g_app.hypr);
     }
 }
 
@@ -239,13 +239,13 @@ static void clamp_deadline(int *timeout_ms, int64_t now, int64_t deadline) {
 static int daemon_poll_timeout_ms(int64_t now, int64_t tick_ms, bool have_job,
                                   bool have_ipc_clients) {
     int timeout = -1;
-    if ((g_app.intro_active && (g_app.intro_phase == OWE_INTRO_PREPARING ||
+    if ((g_app.intro_active && (g_app.intro_phase == PELT_INTRO_PREPARING ||
                                 (!g_app.intro_shown && !g_app.intro_renderer_lost))) ||
         g_app.handoff_pending || g_app.transition_release_pending ||
-        owed_supervisor_starting(g_app.supervisor)) {
+        peltd_supervisor_starting(g_app.supervisor)) {
         if (g_app.intro_active && g_app.intro_handoff_retry_at_ms > now &&
             !g_app.handoff_pending && !g_app.transition_release_pending &&
-            !owed_supervisor_starting(g_app.supervisor)) {
+            !peltd_supervisor_starting(g_app.supervisor)) {
             clamp_deadline(&timeout, now, g_app.intro_handoff_retry_at_ms);
             return timeout;
         }
@@ -259,15 +259,15 @@ static int daemon_poll_timeout_ms(int64_t now, int64_t tick_ms, bool have_job,
     }
     clamp_deadline(&timeout, now, g_app.shell_stop_at_ms);
     if (g_app.shell_resync ||
-        (strcmp(g_app.source_kind, "still") == 0 && g_app.engine != OWE_ENGINE_SHELL)) {
+        (strcmp(g_app.source_kind, "still") == 0 && g_app.engine != PELT_ENGINE_SHELL)) {
         clamp_deadline(&timeout, now, g_app.shell_retry_at_ms);
     }
-    if (g_app.engine != OWE_ENGINE_RENDERER && *g_app.source_kind &&
+    if (g_app.engine != PELT_ENGINE_RENDERER && *g_app.source_kind &&
         strcmp(g_app.source_kind, "still") != 0) {
         clamp_deadline(&timeout, now, g_app.renderer_retry_at_ms);
     }
     clamp_deadline(&timeout, now, g_app.renderer_warm_until_ms);
-    if (g_app.login_intro_until_ms > 0 && g_app.engine == OWE_ENGINE_NONE) {
+    if (g_app.login_intro_until_ms > 0 && g_app.engine == PELT_ENGINE_NONE) {
         clamp_deadline(&timeout, now, g_app.login_intro_until_ms);
     }
     if (g_app.shell_enabled == -1 && g_app.shell_start_until_ms > now) {
@@ -275,13 +275,13 @@ static int daemon_poll_timeout_ms(int64_t now, int64_t tick_ms, bool have_job,
     }
     if (*g_app.loop_path && !*g_app.loop_still && !g_app.intro_active &&
         !g_app.login_intro_until_ms && strcmp(g_app.source_kind, "still") == 0 &&
-        !(g_app.hypr && owed_hypr_animations_off(g_app.hypr)) &&
-        !owed_power_on_battery(g_app.power) &&
+        !(g_app.hypr && peltd_hypr_animations_off(g_app.hypr)) &&
+        !peltd_power_on_battery(g_app.power) &&
         strcmp(g_app.loop_failed, g_app.loop_path) != 0) {
         clamp_deadline(&timeout, now, g_app.loop_at_ms);
     }
-    if (g_app.power && owed_power_fd_system(g_app.power) < 0) {
-        clamp_deadline(&timeout, now, owed_power_retry_at_ms(g_app.power));
+    if (g_app.power && peltd_power_fd_system(g_app.power) < 0) {
+        clamp_deadline(&timeout, now, peltd_power_retry_at_ms(g_app.power));
     }
     if (have_ipc_clients && (timeout < 0 || timeout > 1000)) {
         timeout = 1000;
@@ -292,7 +292,7 @@ static int daemon_poll_timeout_ms(int64_t now, int64_t tick_ms, bool have_job,
 /* Let the shell draw the background and release the renderer, so a still
  * costs only the daemon. */
 static int switch_to_shell(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     int64_t now = monotonic_ms();
     bool held = false;
     if (now < app->shell_retry_at_ms) return -1;
@@ -300,24 +300,24 @@ static int switch_to_shell(void) {
      * it. Hold the current video frame for that time instead of decoding and
      * committing new frames under the shell's still. */
     if (strcmp(app->loaded_kind, "video") == 0 && app->render_paused != 1 && !app->render_feeding &&
-        owed_render_is_alive(app->supervisor) && owed_supervisor_pause(app->supervisor) == 0) {
+        peltd_render_is_alive(app->supervisor) && peltd_supervisor_pause(app->supervisor) == 0) {
         held = true;
     }
-    if (app->shell_enabled != 1 && owed_shell_plugin_set(true) != 0) {
-        if (held) owed_supervisor_resume(app->supervisor);
+    if (app->shell_enabled != 1 && peltd_shell_plugin_set(true) != 0) {
+        if (held) peltd_supervisor_resume(app->supervisor);
         if (shell_starting()) {
-            OWE_INFO("shell not up yet, the still waits for it");
+            PELT_INFO("shell not up yet, the still waits for it");
             app->shell_retry_at_ms = now + SHELL_START_RETRY_MS;
             return -1;
         }
-        OWE_WARN("shell handoff failed, keeping the renderer for the still");
+        PELT_WARN("shell handoff failed, keeping the renderer for the still");
         app->shell_retry_at_ms = now + 30000;
         return -1;
     }
     app->shell_retry_at_ms = 0;
     app->shell_enabled = 1;
     app->shell_resync = false;
-    app->engine = OWE_ENGINE_SHELL;
+    app->engine = PELT_ENGINE_SHELL;
     app->media_pending = false;
     app->media_ready = true;
     app->render_paused = -1;
@@ -332,41 +332,41 @@ static int switch_to_shell(void) {
 }
 
 static int ensure_renderer(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     int64_t now = monotonic_ms();
     int rc;
     if (app->renderer_retry_at_ms && now < app->renderer_retry_at_ms) {
         return -1;
     }
-    rc = owed_supervisor_ensure_running(app->supervisor);
+    rc = peltd_supervisor_ensure_running(app->supervisor);
     if (rc != 0) {
         /* The main loop clears the retry when a slow renderer gets its socket. */
-        if (rc < 0) OWE_ERROR("renderer start failed");
+        if (rc < 0) PELT_ERROR("renderer start failed");
         app->renderer_retry_at_ms = now + 30000;
         return -1;
     }
     app->renderer_retry_at_ms = 0;
-    owed_supervisor_fade(app->supervisor, app->config.fade_ms);
+    peltd_supervisor_fade(app->supervisor, app->config.fade_ms);
     return 0;
 }
 
 /* Release the shell only after the renderer has a buffer that can replace it. */
 static int activate_renderer(void) {
-    owed_app_t *app = &g_app;
-    if (!owed_render_is_alive(app->supervisor)) {
+    peltd_app_t *app = &g_app;
+    if (!peltd_render_is_alive(app->supervisor)) {
         return -1;
     }
-    if (app->shell_enabled != 0 && owed_shell_plugin_set(false) != 0) {
-        /* A busy shell can run a call after omarchy-shell gave up on it, so
+    if (app->shell_enabled != 0 && peltd_shell_plugin_set(false) != 0) {
+        /* A busy shell can run a call after anarchy-shell gave up on it, so
          * the shell may have let go of its still after all. */
         if (app->shell_enabled == 1) app->shell_resync = true;
         /* At login the shell may not be up yet: ask again shortly, as the
          * still path does, rather than leaving the screen black for 30 s. */
         app->renderer_retry_at_ms = monotonic_ms() + (shell_starting() ? SHELL_START_RETRY_MS : 30000);
-        if (shell_starting()) OWE_INFO("shell not up yet, the video waits for it");
+        if (shell_starting()) PELT_INFO("shell not up yet, the video waits for it");
         return -1;
     }
-    app->engine = OWE_ENGINE_RENDERER;
+    app->engine = PELT_ENGINE_RENDERER;
     app->shell_stop_at_ms = 0;
     app->shell_enabled = 0;
     app->shell_resync = false;
@@ -375,25 +375,25 @@ static int activate_renderer(void) {
 
 /* Without a shell still on screen there is nothing to keep, so the renderer
  * takes over at once. Taking over from the shell's still waits for the new
- * media's first frame instead; see owed_app_apply_policy.
+ * media's first frame instead; see peltd_app_apply_policy.
  *
  * A still that the shell could not take keeps the renderer even when the
  * shell cannot be suspended either. The renderer draws the same image, so a
  * suspend that runs late reveals that still, not an empty background. The
  * shell keeps its state, and a video suspends it before it plays. */
 static int switch_to_renderer(bool still) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     if (ensure_renderer() != 0) {
         return -1;
     }
     if (activate_renderer() == 0) {
         return 0;
     }
-    if (!still || !owed_render_is_alive(app->supervisor)) {
+    if (!still || !peltd_render_is_alive(app->supervisor)) {
         return -1;
     }
-    OWE_WARN("shell suspend failed, the renderer draws the still anyway");
-    app->engine = OWE_ENGINE_RENDERER;
+    PELT_WARN("shell suspend failed, the renderer draws the still anyway");
+    app->engine = PELT_ENGINE_RENDERER;
     app->shell_stop_at_ms = 0;
     app->renderer_retry_at_ms = 0;
     return 0;
@@ -401,7 +401,7 @@ static int switch_to_renderer(bool still) {
 
 /* The shell keeps its still: stop the renderer that was loading behind it. */
 static void cancel_handoff(const char *reason) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     if (!app->handoff_pending) {
         return;
     }
@@ -409,28 +409,28 @@ static void cancel_handoff(const char *reason) {
     app->media_pending = false;
     app->loaded_path[0] = '\0';
     app->loaded_kind[0] = '\0';
-    if (owed_render_is_alive(app->supervisor)) {
-        owed_supervisor_stop(app->supervisor);
+    if (peltd_render_is_alive(app->supervisor)) {
+        peltd_supervisor_stop(app->supervisor);
     }
-    OWE_INFO("renderer handoff cancelled (%s), the shell keeps the still", reason);
+    PELT_INFO("renderer handoff cancelled (%s), the shell keeps the still", reason);
 }
 
 /* A lost transition-start would leave the held still over the playing video,
  * so the main loop sends it again until the renderer accepts it. */
 static void release_held_transition(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     char reply[1024];
     if (!app->transition_release_pending) {
         return;
     }
-    if (app->engine != OWE_ENGINE_RENDERER || !owed_render_is_alive(app->supervisor)) {
+    if (app->engine != PELT_ENGINE_RENDERER || !peltd_render_is_alive(app->supervisor)) {
         /* No renderer shows the held still any more. A pending release would
          * keep the main loop on its 16 ms poll. */
         app->transition_release_pending = false;
         return;
     }
-    if (owed_supervisor_send(app->supervisor, "{\"cmd\":\"transition-start\"}", reply, sizeof(reply)) == 0 &&
-        owe_json_ok(reply)) {
+    if (peltd_supervisor_send(app->supervisor, "{\"cmd\":\"transition-start\"}", reply, sizeof(reply)) == 0 &&
+        pelt_json_ok(reply)) {
         app->transition_release_pending = false;
     }
 }
@@ -446,45 +446,45 @@ static void clear_prepared_intro(void) {
  * in front of the intro. The wait ends with the prepared intro, a new
  * background, or the deadline, and the ordinary handoff then runs. */
 static bool login_intro_waiting(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     if (!app->login_intro_until_ms) return false;
-    if (app->intro_prepared && app->engine == OWE_ENGINE_NONE &&
-        owed_render_is_alive(app->supervisor) &&
+    if (app->intro_prepared && app->engine == PELT_ENGINE_NONE &&
+        peltd_render_is_alive(app->supervisor) &&
         monotonic_ms() < app->login_intro_until_ms) return true;
     app->login_intro_until_ms = 0;
-    OWE_INFO("login intro wait over, handing the still to the shell");
+    PELT_INFO("login intro wait over, handing the still to the shell");
     return false;
 }
 
 static void process_shell_handoff(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     if (app->shell_stop_at_ms && monotonic_ms() >= app->shell_stop_at_ms) {
         app->shell_stop_at_ms = 0;
         /* A video chosen before this still's renderer was released is loading
          * behind the shell. Parking that renderer drops the load, the ready
          * timeout fires, and the still stays up. */
-        if (!app->handoff_pending && app->engine == OWE_ENGINE_SHELL &&
-            owed_render_is_alive(app->supervisor)) {
+        if (!app->handoff_pending && app->engine == PELT_ENGINE_SHELL &&
+            peltd_render_is_alive(app->supervisor)) {
             char reply[1024];
-            if (owed_supervisor_send(app->supervisor, "{\"cmd\":\"park\"}", reply, sizeof(reply)) == 0 &&
-                owe_json_ok(reply)) {
+            if (peltd_supervisor_send(app->supervisor, "{\"cmd\":\"park\"}", reply, sizeof(reply)) == 0 &&
+                pelt_json_ok(reply)) {
                 app->renderer_warm_until_ms = monotonic_ms() + RENDERER_WARM_MS;
-                OWE_INFO("renderer parked, the shell draws the still");
+                PELT_INFO("renderer parked, the shell draws the still");
             } else {
-                owed_supervisor_stop(app->supervisor);
+                peltd_supervisor_stop(app->supervisor);
             }
         }
     }
     if (app->renderer_warm_until_ms && !app->intro_active &&
         (monotonic_ms() >= app->renderer_warm_until_ms ||
-         (app->power && owed_power_locked(app->power)) ||
-         (app->hypr && owed_hypr_locked(app->hypr)) ||
-         (app->power && owed_power_sleeping(app->power)))) {
+         (app->power && peltd_power_locked(app->power)) ||
+         (app->hypr && peltd_hypr_locked(app->hypr)) ||
+         (app->power && peltd_power_sleeping(app->power)))) {
         /* A login intro still waiting has nothing else on the renderer. */
-        bool login_waiting = app->login_intro_until_ms && app->engine == OWE_ENGINE_NONE;
+        bool login_waiting = app->login_intro_until_ms && app->engine == PELT_ENGINE_NONE;
         app->renderer_warm_until_ms = 0;
         clear_prepared_intro();
-        if (app->engine == OWE_ENGINE_SHELL || login_waiting) owed_supervisor_stop(app->supervisor);
+        if (app->engine == PELT_ENGINE_SHELL || login_waiting) peltd_supervisor_stop(app->supervisor);
     }
 }
 
@@ -492,17 +492,17 @@ static void process_shell_handoff(void) {
  * socket appears. When the shell keeps the background and nothing uses the
  * renderer, it gets the warm time of a parked renderer, so it still stops. */
 static void poll_late_renderer(void) {
-    owed_app_t *app = &g_app;
-    if (!owed_supervisor_poll_start(app->supervisor)) {
+    peltd_app_t *app = &g_app;
+    if (!peltd_supervisor_poll_start(app->supervisor)) {
         return;
     }
     app->renderer_retry_at_ms = 0;
-    if (app->engine == OWE_ENGINE_RENDERER) {
-        owed_app_on_renderer_restarted();
+    if (app->engine == PELT_ENGINE_RENDERER) {
+        peltd_app_on_renderer_restarted();
         return;
     }
-    owed_app_apply_policy();
-    if (app->engine == OWE_ENGINE_SHELL && !app->handoff_pending && !app->intro_active &&
+    peltd_app_apply_policy();
+    if (app->engine == PELT_ENGINE_SHELL && !app->handoff_pending && !app->intro_active &&
         !app->renderer_warm_until_ms) {
         app->renderer_warm_until_ms = monotonic_ms() + RENDERER_WARM_MS;
     }
@@ -548,12 +548,12 @@ static bool render_status_doc(yyjson_doc *doc, bool *ready, bool *error, bool *e
 
 /* Answers every request waiting for the intro's first frame. */
 static void answer_intro_shown(bool shown) {
-    owed_app_t *app = &g_app;
-    for (int i = 0; i < OWE_INTRO_SHOWN_WAITERS; i++) {
-        struct owe_ipc_client *c = app->intro_shown_waiters[i];
+    peltd_app_t *app = &g_app;
+    for (int i = 0; i < PELT_INTRO_SHOWN_WAITERS; i++) {
+        struct pelt_ipc_client *c = app->intro_shown_waiters[i];
         app->intro_shown_waiters[i] = NULL;
         if (!c || c->fd < 0 || c->generation != app->intro_shown_generations[i]) continue;
-        owe_ipc_client_send(c, shown ? "{\"status\":\"ok\",\"shown\":true}"
+        pelt_ipc_client_send(c, shown ? "{\"status\":\"ok\",\"shown\":true}"
                                      : "{\"status\":\"error\",\"message\":\"intro ended before it was shown\"}");
     }
 }
@@ -563,12 +563,12 @@ static void answer_intro_shown(bool shown) {
  * before it was ever shown. One that starts from the still is on screen once
  * that still has faded out over moving video. */
 static void check_intro_shown(yyjson_doc *doc) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     yyjson_val *root = doc ? yyjson_doc_get_root(doc) : NULL;
     yyjson_val *swaps_val = root ? yyjson_obj_get(root, "presented") : NULL;
     double swaps = yyjson_is_num(swaps_val) ? yyjson_get_num(swaps_val) : -1;
     bool shown;
-    if (app->intro_shown || app->intro_renderer_lost || app->intro_phase != OWE_INTRO_PLAYING ||
+    if (app->intro_shown || app->intro_renderer_lost || app->intro_phase != PELT_INTRO_PLAYING ||
         swaps <= 0) return;
     shown = root && yyjson_get_bool(yyjson_obj_get(root, "ready")) &&
             (!app->intro_from_still ||
@@ -580,18 +580,18 @@ static void check_intro_shown(yyjson_doc *doc) {
 }
 
 static void intro_finish(const char *error) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     bool renderer_owned;
     if (!app->intro_active) {
         return;
     }
-    renderer_owned = app->engine == OWE_ENGINE_RENDERER;
+    renderer_owned = app->engine == PELT_ENGINE_RENDERER;
     clear_prepared_intro();
     app->intro_active = 0;
     app->intro_release_first = 0;
     app->intro_hold = 0;
     app->intro_hold_until_ms = 0;
-    app->intro_phase = OWE_INTRO_IDLE;
+    app->intro_phase = PELT_INTRO_IDLE;
     app->intro_deadline_ms = 0;
     app->intro_handoff_retry_at_ms = 0;
     app->intro_handoff_paused = false;
@@ -600,33 +600,33 @@ static void intro_finish(const char *error) {
     snprintf(app->intro_result, sizeof(app->intro_result), "%s", error ? "error" : "ok");
     answer_intro_shown(false);
     if (error) {
-        OWE_WARN("intro ended: %s", error);
+        PELT_WARN("intro ended: %s", error);
     } else {
-        OWE_INFO("intro finished");
+        PELT_INFO("intro finished");
     }
     if (renderer_owned) {
         /* The renderer now holds the matching still. Keep it for the shell's
          * full surface startup window, then release it in process_shell_handoff. */
-        app->engine = OWE_ENGINE_NONE;
-        owed_app_apply_policy();
-    } else if (owed_render_is_alive(app->supervisor)) {
+        app->engine = PELT_ENGINE_NONE;
+        peltd_app_apply_policy();
+    } else if (peltd_render_is_alive(app->supervisor)) {
         /* Preparation failed while the shell was still visible. */
-        owed_supervisor_stop(app->supervisor);
+        peltd_supervisor_stop(app->supervisor);
     }
 }
 
 /* A renderer that has presented a frame keeps it on screen until it draws the
  * next one. One whose status cannot be read counts as on screen. */
 static bool renderer_on_screen(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     char reply[8192] = "";
     yyjson_doc *doc;
     yyjson_val *swaps;
     bool shown = true;
-    if (!owed_render_is_alive(app->supervisor)) {
+    if (!peltd_render_is_alive(app->supervisor)) {
         return false;
     }
-    if (owed_supervisor_send(app->supervisor, "{\"cmd\":\"status\"}", reply, sizeof(reply)) != 0 ||
+    if (peltd_supervisor_send(app->supervisor, "{\"cmd\":\"status\"}", reply, sizeof(reply)) != 0 ||
         !(doc = yyjson_read(reply, strlen(reply), 0))) {
         return true;
     }
@@ -660,7 +660,7 @@ static bool prepared_intro_matches(const char *path) {
     off_t offset = 0;
     int fd;
     bool matches = false;
-    if (!g_app.intro_prepared || !owed_render_is_alive(g_app.supervisor) ||
+    if (!g_app.intro_prepared || !peltd_render_is_alive(g_app.supervisor) ||
         fstat(g_app.intro_prepared_fd, &saved) != 0 ||
         saved.st_dev != g_app.intro_prepared_dev || saved.st_ino != g_app.intro_prepared_ino ||
         saved.st_size != g_app.intro_prepared_size ||
@@ -690,19 +690,19 @@ done:
 }
 
 static int warm_renderer(bool startup) {
-    owed_app_t *app = &g_app;
-    if (!startup) owed_app_refresh_monitors_if_idle();
+    peltd_app_t *app = &g_app;
+    if (!startup) peltd_app_refresh_monitors_if_idle();
     if (!app->supervisor || app->intro_active ||
-        (startup ? app->engine != OWE_ENGINE_NONE :
-                   (app->engine != OWE_ENGINE_SHELL || app->shell_enabled != 1)) ||
-        (app->power && (owed_power_locked(app->power) || owed_power_sleeping(app->power))) ||
-        (app->hypr && owed_hypr_locked(app->hypr))) return -1;
+        (startup ? app->engine != PELT_ENGINE_NONE :
+                   (app->engine != PELT_ENGINE_SHELL || app->shell_enabled != 1)) ||
+        (app->power && (peltd_power_locked(app->power) || peltd_power_sleeping(app->power))) ||
+        (app->hypr && peltd_hypr_locked(app->hypr))) return -1;
     if (ensure_renderer() != 0) return -1;
     app->renderer_warm_until_ms = monotonic_ms() + RENDERER_WARM_MS;
     return 0;
 }
 
-int owed_app_warm_renderer(void) {
+int peltd_app_warm_renderer(void) {
     return warm_renderer(false);
 }
 
@@ -721,9 +721,9 @@ static int prepare_intro(const char *path, bool startup) {
     /* The staged directory can move while the decoder starts. Keep this
      * opened inode available until it has produced the first playback frame. */
     snprintf(fd_path, sizeof(fd_path), "/proc/%ld/fd/%d", (long)getpid(), fd);
-    quoted = owe_json_quote(fd_path);
+    quoted = pelt_json_quote(fd_path);
     if (quoted && asprintf(&line, "{\"cmd\":\"load\",\"kind\":\"video\",\"prepare\":true,\"mute\":true,\"path\":%s}", quoted) >= 0 &&
-        owed_supervisor_send(g_app.supervisor, line, reply, sizeof(reply)) == 0 && owe_json_ok(reply)) {
+        peltd_supervisor_send(g_app.supervisor, line, reply, sizeof(reply)) == 0 && pelt_json_ok(reply)) {
         clear_prepared_intro();
         g_app.intro_prepared = true;
         g_app.intro_prepared_fd = fd;
@@ -744,12 +744,12 @@ done:
     return rc;
 }
 
-int owed_app_prepare_intro(const char *path) {
+int peltd_app_prepare_intro(const char *path) {
     return prepare_intro(path, false);
 }
 
-int owed_app_start_intro(const char *path, bool from_still, bool hold) {
-    owed_app_t *app = &g_app;
+int peltd_app_start_intro(const char *path, bool from_still, bool hold) {
+    peltd_app_t *app = &g_app;
     char reply[8192] = "";
     char *quoted = NULL;
     char *from = NULL;
@@ -761,10 +761,10 @@ int owed_app_start_intro(const char *path, bool from_still, bool hold) {
     if (!path || !*path || !app->supervisor || app->intro_active) {
         return -1;
     }
-    owed_app_refresh_monitors_if_idle();
+    peltd_app_refresh_monitors_if_idle();
     /* A waiting login intro is answered once, played or not. */
     login = login_intro_waiting();
-    shell_has_still = (app->engine == OWE_ENGINE_SHELL && app->shell_enabled == 1) || login;
+    shell_has_still = (app->engine == PELT_ENGINE_SHELL && app->shell_enabled == 1) || login;
     app->login_intro_until_ms = 0;
     /* An intro plays from the still its theme loop stands in for; the loop
      * resumes once the intro ends. */
@@ -781,10 +781,10 @@ int owed_app_start_intro(const char *path, bool from_still, bool hold) {
     if (strcmp(app->source_kind, "still") != 0) {
         return -1;
     }
-    if ((app->power && owed_power_locked(app->power)) ||
-        (app->hypr && owed_hypr_locked(app->hypr)) ||
-        (app->power && owed_power_sleeping(app->power)) ||
-        (app->hypr && owed_hypr_any_fullscreen(app->hypr))) {
+    if ((app->power && peltd_power_locked(app->power)) ||
+        (app->hypr && peltd_hypr_locked(app->hypr)) ||
+        (app->power && peltd_power_sleeping(app->power)) ||
+        (app->hypr && peltd_hypr_any_fullscreen(app->hypr))) {
         return -1;
     }
     prepared = !from_still && shell_has_still && prepared_intro_matches(path);
@@ -797,24 +797,24 @@ int owed_app_start_intro(const char *path, bool from_still, bool hold) {
         if (shell_has_still) {
             /* The shell covers the old renderer. Recreate its unmapped
              * surfaces so first-frame mode does not prepare the target still. */
-            owed_supervisor_stop(app->supervisor);
+            peltd_supervisor_stop(app->supervisor);
         } else {
             from_still = true;
         }
     }
     /* A shell handoff that failed at startup holds off renderer starts for a
      * while. A renderer that is already running can still play the intro. */
-    if (!owed_render_is_alive(app->supervisor) && ensure_renderer() != 0) {
+    if (!peltd_render_is_alive(app->supervisor) && ensure_renderer() != 0) {
         return -1;
     }
     if (prepared && login) {
-        /* owed_app_poll_intro releases the shell first, then starts it. */
+        /* peltd_app_poll_intro releases the shell first, then starts it. */
     } else if (prepared) {
         line = strdup("{\"cmd\":\"intro-start\"}");
         if (!line) goto fail;
     } else {
-        quoted = owe_json_quote(path);
-        from = owe_json_quote(app->source_path);
+        quoted = pelt_json_quote(path);
+        from = pelt_json_quote(app->source_path);
         if (!quoted || !from) {
             goto fail;
         }
@@ -832,11 +832,11 @@ int owed_app_start_intro(const char *path, bool from_still, bool hold) {
     }
     if (!prepared) clear_prepared_intro();
     if (line) {
-        rc = owed_supervisor_send(app->supervisor, line, reply, sizeof(reply));
+        rc = peltd_supervisor_send(app->supervisor, line, reply, sizeof(reply));
         free(line);
         line = NULL;
-        if (rc != 0 || !owe_json_ok(reply)) {
-            OWE_ERROR("intro load rejected: %s", reply);
+        if (rc != 0 || !pelt_json_ok(reply)) {
+            PELT_ERROR("intro load rejected: %s", reply);
             goto fail;
         }
     }
@@ -846,7 +846,7 @@ int owed_app_start_intro(const char *path, bool from_still, bool hold) {
      * else is already moving by the time it shows. */
     app->intro_hold = hold && prepared && login;
     app->intro_hold_until_ms = 0;
-    app->intro_phase = OWE_INTRO_PREPARING;
+    app->intro_phase = PELT_INTRO_PREPARING;
     app->intro_shown = false;
     app->intro_renderer_lost = false;
     app->intro_from_still = from_still;
@@ -863,23 +863,23 @@ int owed_app_start_intro(const char *path, bool from_still, bool hold) {
     app->intro_handoff_paused = false;
     app->intro_phase_deadline_ms = monotonic_ms() + INTRO_PREPARE_TIMEOUT_MS;
     app->shell_stop_at_ms = 0;
-    OWE_INFO("intro preparing: %s", path);
+    PELT_INFO("intro preparing: %s", path);
     return 0;
 fail:
     clear_prepared_intro();
     free(quoted);
     free(from);
     free(line);
-    if (app->engine != OWE_ENGINE_RENDERER && owed_render_is_alive(app->supervisor)) {
-        owed_supervisor_stop(app->supervisor);
+    if (app->engine != PELT_ENGINE_RENDERER && peltd_render_is_alive(app->supervisor)) {
+        peltd_supervisor_stop(app->supervisor);
     }
     return -1;
 }
 
 /* Plays an intro held on its first frame: 0 when it plays or will once the
  * shell lets go, 1 when nothing is held, -1 when the renderer refused. */
-int owed_app_play_intro(void) {
-    owed_app_t *app = &g_app;
+int peltd_app_play_intro(void) {
+    peltd_app_t *app = &g_app;
     char reply[8192];
     if (!app->intro_active || !app->intro_hold) return 1;
     if (app->intro_release_first) {
@@ -889,28 +889,28 @@ int owed_app_play_intro(void) {
     }
     app->intro_hold = 0;
     app->intro_hold_until_ms = 0;
-    if (owed_supervisor_send(app->supervisor, "{\"cmd\":\"intro-start\"}", reply, sizeof(reply)) != 0 ||
-        !owe_json_ok(reply)) {
+    if (peltd_supervisor_send(app->supervisor, "{\"cmd\":\"intro-start\"}", reply, sizeof(reply)) != 0 ||
+        !pelt_json_ok(reply)) {
         intro_finish("intro start failed");
         return -1;
     }
-    OWE_INFO("intro playing: %s", app->intro_path);
+    PELT_INFO("intro playing: %s", app->intro_path);
     return 0;
 }
 
 static int intro_begin_finish(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     char reply[8192] = "";
-    char *quoted = owe_json_quote(app->source_path);
+    char *quoted = pelt_json_quote(app->source_path);
     char *line = NULL;
     int rc = -1;
     if (quoted && asprintf(&line, "{\"cmd\":\"intro-finish\",\"path\":%s,\"ms\":%d}",
                            quoted, INTRO_FADE_OUT_MS) >= 0 &&
-        owed_supervisor_send(app->supervisor, line, reply, sizeof(reply)) == 0 &&
-        owe_json_ok(reply)) {
-        app->intro_phase = OWE_INTRO_FINISHING;
+        peltd_supervisor_send(app->supervisor, line, reply, sizeof(reply)) == 0 &&
+        pelt_json_ok(reply)) {
+        app->intro_phase = PELT_INTRO_FINISHING;
         app->intro_phase_deadline_ms = monotonic_ms() + INTRO_FINISH_TIMEOUT_MS;
-        OWE_INFO("intro fading to still: %s", app->source_path);
+        PELT_INFO("intro fading to still: %s", app->source_path);
         rc = 0;
     }
     free(quoted);
@@ -922,8 +922,8 @@ static int intro_begin_finish(void) {
  * release. The intro stays pending and asks again until its deadline rather
  * than ending on the first refusal. */
 static void intro_handoff_wait(void) {
-    owed_app_t *app = &g_app;
-    if (!app->intro_handoff_retry_at_ms) OWE_INFO("intro waits for the shell to release its still");
+    peltd_app_t *app = &g_app;
+    if (!app->intro_handoff_retry_at_ms) PELT_INFO("intro waits for the shell to release its still");
     app->intro_handoff_retry_at_ms = monotonic_ms() + INTRO_HANDOFF_RETRY_MS;
 }
 
@@ -931,24 +931,24 @@ static void intro_handoff_wait(void) {
  * the shell is asked to let go, since a busy shell can take longer to answer
  * than the clip runs. It is hidden until then, so the pause never shows. */
 static void intro_handoff_hold(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     if (!app->intro_hold && !app->intro_handoff_paused &&
-        owed_supervisor_send(app->supervisor, "{\"cmd\":\"pause\"}", NULL, 0) == 0) {
+        peltd_supervisor_send(app->supervisor, "{\"cmd\":\"pause\"}", NULL, 0) == 0) {
         app->intro_handoff_paused = true;
     }
 }
 
 static void intro_handoff_done(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     app->intro_handoff_retry_at_ms = 0;
     if (app->intro_handoff_paused) {
         app->intro_handoff_paused = false;
-        owed_supervisor_send(app->supervisor, "{\"cmd\":\"resume\"}", NULL, 0);
+        peltd_supervisor_send(app->supervisor, "{\"cmd\":\"resume\"}", NULL, 0);
     }
 }
 
-void owed_app_poll_intro(void) {
-    owed_app_t *app = &g_app;
+void peltd_app_poll_intro(void) {
+    peltd_app_t *app = &g_app;
     char reply[8192];
     bool ready = false;
     bool error = false;
@@ -960,7 +960,7 @@ void owed_app_poll_intro(void) {
     if (!app->intro_active) {
         return;
     }
-    if (!owed_render_is_alive(app->supervisor)) {
+    if (!peltd_render_is_alive(app->supervisor)) {
         intro_finish("renderer stopped");
         return;
     }
@@ -969,10 +969,10 @@ void owed_app_poll_intro(void) {
         intro_finish(app->intro_handoff_retry_at_ms ? "renderer handoff failed" : "intro timed out");
         return;
     }
-    if ((app->power && owed_power_locked(app->power)) ||
-        (app->hypr && owed_hypr_locked(app->hypr)) ||
-        (app->power && owed_power_sleeping(app->power)) ||
-        (app->hypr && owed_hypr_any_fullscreen(app->hypr))) {
+    if ((app->power && peltd_power_locked(app->power)) ||
+        (app->hypr && peltd_hypr_locked(app->hypr)) ||
+        (app->power && peltd_power_sleeping(app->power)) ||
+        (app->hypr && peltd_hypr_any_fullscreen(app->hypr))) {
         intro_finish("intro interrupted");
         return;
     }
@@ -995,16 +995,16 @@ void owed_app_poll_intro(void) {
          * can draw frame 1 immediately in parallel with shell startup without
          * losing opening frames behind the cover. */
         app->intro_release_first = 0;
-        if (owed_supervisor_send(app->supervisor, app->intro_hold ? "{\"cmd\":\"intro-hold\"}" : "{\"cmd\":\"intro-start\"}",
+        if (peltd_supervisor_send(app->supervisor, app->intro_hold ? "{\"cmd\":\"intro-hold\"}" : "{\"cmd\":\"intro-start\"}",
                                  reply, sizeof(reply)) != 0 ||
-            !owe_json_ok(reply)) {
+            !pelt_json_ok(reply)) {
             intro_finish("intro start failed");
             return;
         }
         app->intro_phase_deadline_ms = monotonic_ms() + INTRO_PREPARE_TIMEOUT_MS;
         return;
     }
-    if (owed_supervisor_send(app->supervisor, "{\"cmd\":\"status\"}", reply,
+    if (peltd_supervisor_send(app->supervisor, "{\"cmd\":\"status\"}", reply,
                              sizeof(reply)) != 0) {
         intro_finish("renderer unreachable");
         return;
@@ -1020,7 +1020,7 @@ void owed_app_poll_intro(void) {
         intro_finish("intro decode failed");
         return;
     }
-    if (app->intro_phase == OWE_INTRO_PREPARING && !app->intro_from_still) {
+    if (app->intro_phase == PELT_INTRO_PREPARING && !app->intro_from_still) {
         /* The renderer reports ready once it has drawn the intro's first
          * frame, so releasing the shell's layer reveals the intro rather than
          * an empty background. */
@@ -1033,14 +1033,14 @@ void owed_app_poll_intro(void) {
                 return;
             }
             intro_handoff_done();
-            app->intro_phase = OWE_INTRO_PLAYING;
+            app->intro_phase = PELT_INTRO_PLAYING;
             app->intro_phase_deadline_ms = 0;
             check_intro_shown(status_doc);
             if (app->intro_hold) {
                 app->intro_hold_until_ms = now + INTRO_HOLD_TIMEOUT_MS;
-                OWE_INFO("intro holding its first frame: %s", app->intro_path);
+                PELT_INFO("intro holding its first frame: %s", app->intro_path);
             } else {
-                OWE_INFO("intro playing: %s", app->intro_path);
+                PELT_INFO("intro playing: %s", app->intro_path);
             }
         } else if (now >= app->intro_phase_deadline_ms) {
             intro_finish("intro start timed out");
@@ -1050,11 +1050,11 @@ void owed_app_poll_intro(void) {
     }
     if (app->intro_hold && app->intro_hold_until_ms && now >= app->intro_hold_until_ms) {
         yyjson_doc_free(status_doc);
-        OWE_WARN("intro held too long, playing it");
-        owed_app_play_intro();
+        PELT_WARN("intro held too long, playing it");
+        peltd_app_play_intro();
         return;
     }
-    if (app->intro_phase == OWE_INTRO_PREPARING) {
+    if (app->intro_phase == PELT_INTRO_PREPARING) {
         yyjson_doc_free(status_doc);
         if (has_transition) {
             intro_handoff_hold();
@@ -1063,13 +1063,13 @@ void owed_app_poll_intro(void) {
                 return;
             }
             intro_handoff_done();
-            if (owed_supervisor_intro_show(app->supervisor) != 0) {
+            if (peltd_supervisor_intro_show(app->supervisor) != 0) {
                 intro_finish("intro reveal failed");
                 return;
             }
-            app->intro_phase = OWE_INTRO_PLAYING;
+            app->intro_phase = PELT_INTRO_PLAYING;
             app->intro_phase_deadline_ms = 0;
-            OWE_INFO("intro playing: %s", app->intro_path);
+            PELT_INFO("intro playing: %s", app->intro_path);
         } else if (!has_transition && !transition_busy) {
             intro_finish("intro still failed");
         } else if (now >= app->intro_phase_deadline_ms) {
@@ -1079,13 +1079,13 @@ void owed_app_poll_intro(void) {
     }
     check_intro_shown(status_doc);
     yyjson_doc_free(status_doc);
-    if (app->intro_phase == OWE_INTRO_PLAYING && eof) {
+    if (app->intro_phase == PELT_INTRO_PLAYING && eof) {
         if (intro_begin_finish() != 0) {
             intro_finish("intro finish transition failed");
         }
         return;
     }
-    if (app->intro_phase == OWE_INTRO_FINISHING) {
+    if (app->intro_phase == PELT_INTRO_FINISHING) {
         if (transition_done) {
             intro_finish(NULL);
         } else if (!has_transition && !transition_busy) {
@@ -1096,51 +1096,51 @@ void owed_app_poll_intro(void) {
     }
 }
 
-void owed_app_stop_intro(const char *reason) {
+void peltd_app_stop_intro(const char *reason) {
     intro_finish(reason);
 }
 
-bool owed_app_intro_active(void) {
+bool peltd_app_intro_active(void) {
     return g_app.intro_active != 0;
 }
 
 /* A theme switch can put a new file at the background's path, so a refresh
  * rereads the background even when its path is unchanged. A playing intro
  * ends on the still it started from, so only a different file ends it. */
-bool owed_app_intro_still_is(const char *path) {
+bool peltd_app_intro_still_is(const char *path) {
     struct stat st;
     return g_app.intro_active && g_app.intro_still_ino != 0 && path && stat(path, &st) == 0 &&
            st.st_dev == g_app.intro_still_dev && st.st_ino == g_app.intro_still_ino;
 }
 
-const char *owed_app_intro_result(void) {
+const char *peltd_app_intro_result(void) {
     return g_app.intro_result;
 }
 
 /* Answers at once when the intro is already on screen or none is running, and
  * otherwise once its first frame is, or it ends without one. */
-void owed_app_wait_intro_shown(struct owe_ipc_client *client) {
-    owed_app_t *app = &g_app;
+void peltd_app_wait_intro_shown(struct pelt_ipc_client *client) {
+    peltd_app_t *app = &g_app;
     if (app->intro_active && app->intro_shown && !app->intro_renderer_lost) {
-        owe_ipc_client_send(client, "{\"status\":\"ok\",\"shown\":true}");
+        pelt_ipc_client_send(client, "{\"status\":\"ok\",\"shown\":true}");
         return;
     }
     if (!app->intro_active || app->intro_renderer_lost) {
-        owe_ipc_client_send(client, "{\"status\":\"error\",\"message\":\"no intro running\"}");
+        pelt_ipc_client_send(client, "{\"status\":\"error\",\"message\":\"no intro running\"}");
         return;
     }
-    for (int i = 0; i < OWE_INTRO_SHOWN_WAITERS; i++) {
-        struct owe_ipc_client *c = app->intro_shown_waiters[i];
+    for (int i = 0; i < PELT_INTRO_SHOWN_WAITERS; i++) {
+        struct pelt_ipc_client *c = app->intro_shown_waiters[i];
         if (c && c->fd >= 0 && c->generation == app->intro_shown_generations[i]) continue;
         app->intro_shown_waiters[i] = client;
         app->intro_shown_generations[i] = client->generation;
         return;
     }
-    owe_ipc_client_send(client, "{\"status\":\"error\",\"message\":\"too many intro waiters\"}");
+    pelt_ipc_client_send(client, "{\"status\":\"error\",\"message\":\"too many intro waiters\"}");
 }
 
 static void media_failed(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     app->media_pending = false;
     app->media_ready = false;
     bool poster = strcmp(app->loaded_kind, "still") == 0 && battery_poster_active() &&
@@ -1148,9 +1148,9 @@ static void media_failed(void) {
     copy_path(poster ? app->poster_fail_path : app->fail_path,
               sizeof(app->fail_path), app->source_path);
     if (strcmp(app->loaded_kind, "still") == 0) {
-        owed_supervisor_send(app->supervisor, "{\"cmd\":\"cancel-load\"}", NULL, 0);
+        peltd_supervisor_send(app->supervisor, "{\"cmd\":\"cancel-load\"}", NULL, 0);
     }
-    OWE_WARN("media did not start: %s", app->source_path);
+    PELT_WARN("media did not start: %s", app->source_path);
     if (app->handoff_pending) {
         /* The shell never let go of its still, so nothing needs restoring. */
         cancel_handoff("media did not start");
@@ -1163,7 +1163,7 @@ static void media_failed(void) {
     if (*app->restore_path &&
         strcmp(app->restore_path, app->loaded_path) != 0) {
         if (load_if_needed(app->restore_path, app->restore_kind) == 0) {
-            OWE_INFO("recovered to %s", app->restore_path);
+            PELT_INFO("recovered to %s", app->restore_path);
             apply_playback_state();
         }
     }
@@ -1171,18 +1171,18 @@ static void media_failed(void) {
 
 /* A load reply confirms acceptance. Poll for decode completion before the deadline. */
 static void check_media_ready(void) {
-    owed_app_t *app = &g_app;
-    char reply[OWE_IPC_MAX_LINE];
+    peltd_app_t *app = &g_app;
+    char reply[PELT_IPC_MAX_LINE];
     bool ready = false;
     bool error = false;
-    if ((app->engine != OWE_ENGINE_RENDERER && !app->handoff_pending) || !app->media_pending) {
+    if ((app->engine != PELT_ENGINE_RENDERER && !app->handoff_pending) || !app->media_pending) {
         return;
     }
     if (monotonic_ms() >= app->media_deadline_ms) {
         media_failed();
         return;
     }
-    if (owed_supervisor_send(app->supervisor, "{\"cmd\":\"status\"}", reply, sizeof(reply)) != 0) {
+    if (peltd_supervisor_send(app->supervisor, "{\"cmd\":\"status\"}", reply, sizeof(reply)) != 0) {
         return;
     }
     yyjson_doc *doc = yyjson_read(reply, strlen(reply), 0);
@@ -1213,13 +1213,13 @@ static void check_media_ready(void) {
              * it. Now the fade is on screen. */
             app->transition_release_pending = true;
             release_held_transition();
-            OWE_INFO("engine: renderer");
+            PELT_INFO("engine: renderer");
         }
         app->media_pending = false;
         app->media_ready = true;
         copy_path(app->last_good_path, sizeof(app->last_good_path), app->loaded_path);
         copy_path(app->last_good_kind, sizeof(app->last_good_kind), app->loaded_kind);
-        OWE_INFO("media ready: %s", app->loaded_path);
+        PELT_INFO("media ready: %s", app->loaded_path);
     } else {
         yyjson_doc_free(doc);
     }
@@ -1238,8 +1238,8 @@ static void sync_output_skips(void) {
     char array[2048];
     char *line = NULL;
     size_t used = 0;
-    bool loading = g_app.engine != OWE_ENGINE_RENDERER && g_app.handoff_pending;
-    if (!g_app.hypr || !g_app.supervisor || (g_app.engine != OWE_ENGINE_RENDERER && !loading)) {
+    bool loading = g_app.engine != PELT_ENGINE_RENDERER && g_app.handoff_pending;
+    if (!g_app.hypr || !g_app.supervisor || (g_app.engine != PELT_ENGINE_RENDERER && !loading)) {
         /* The renderer that takes over next can be a new process, or a warm
          * one with an old list. It must receive the list again, also when the
          * list is empty. */
@@ -1249,7 +1249,7 @@ static void sync_output_skips(void) {
     /* A renderer loading behind the shell's still reports ready only once it
      * has drawn, so it skips no output until it takes over. A warm renderer
      * would otherwise keep the list from its last video and never draw. */
-    covered = loading ? "" : owed_hypr_covered_names(g_app.hypr);
+    covered = loading ? "" : peltd_hypr_covered_names(g_app.hypr);
     if (g_skip_synced && strcmp(covered, g_last_skip) == 0) {
         return;
     }
@@ -1265,7 +1265,7 @@ static void sync_output_skips(void) {
         }
         memcpy(name, cursor, len);
         name[len] = '\0';
-        quoted = owe_json_quote(name);
+        quoted = pelt_json_quote(name);
         if (quoted) {
             size_t needed = strlen(quoted) + (used > 1 ? 1 : 0);
             if (needed > sizeof(array) - used - 2) {
@@ -1280,7 +1280,7 @@ static void sync_output_skips(void) {
     }
     snprintf(array + used, sizeof(array) - used, "]");
     if (asprintf(&line, "{\"cmd\":\"skip\",\"outputs\":%s}", array) >= 0 &&
-        owed_supervisor_send(g_app.supervisor, line, NULL, 0) == 0) {
+        peltd_supervisor_send(g_app.supervisor, line, NULL, 0) == 0) {
         copy_path(g_last_skip, sizeof(g_last_skip), covered);
         g_skip_synced = true;
     }
@@ -1301,7 +1301,7 @@ static void finish_media(const char *path, const char *kind) {
  * costs several watts, or when it fails, and is not retried after a failure
  * until the background changes. */
 static void process_theme_loop(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     bool want;
     if (!*app->loop_path || app->intro_active || app->login_intro_until_ms) {
         return;
@@ -1309,41 +1309,41 @@ static void process_theme_loop(void) {
     if (*app->loop_still && strcmp(app->fail_path, app->loop_path) == 0) {
         copy_path(app->loop_failed, sizeof(app->loop_failed), app->loop_path);
     }
-    want = !(app->hypr && owed_hypr_animations_off(app->hypr)) &&
-           !owed_power_on_battery(app->power) &&
+    want = !(app->hypr && peltd_hypr_animations_off(app->hypr)) &&
+           !peltd_power_on_battery(app->power) &&
            strcmp(app->loop_failed, app->loop_path) != 0;
     if (*app->loop_still) {
         if (!want) {
             char still[PATH_MAX];
             copy_path(still, sizeof(still), app->loop_still);
             app->loop_still[0] = '\0';
-            OWE_INFO("theme loop gives way to its still");
-            set_source(still, OWE_KIND_STILL);
+            PELT_INFO("theme loop gives way to its still");
+            set_source(still, PELT_KIND_STILL);
         }
     } else if (want && monotonic_ms() >= app->loop_at_ms && strcmp(app->source_kind, "still") == 0) {
         copy_path(app->loop_still, sizeof(app->loop_still), app->source_path);
-        OWE_INFO("theme loop: %s", app->loop_path);
-        set_source(app->loop_path, OWE_KIND_VIDEO);
+        PELT_INFO("theme loop: %s", app->loop_path);
+        set_source(app->loop_path, PELT_KIND_VIDEO);
     }
 }
 
 /* The shell keeps the still, but a release that failed may have reached it
  * late. Asking it to draw again costs nothing when it never let go. */
 static void resync_shell(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     int64_t now = monotonic_ms();
     if (!app->shell_resync || now < app->shell_retry_at_ms) return;
-    if (owed_shell_plugin_set(true) != 0) {
+    if (peltd_shell_plugin_set(true) != 0) {
         app->shell_retry_at_ms = now + SHELL_RESYNC_RETRY_MS;
         return;
     }
     app->shell_retry_at_ms = 0;
     app->shell_resync = false;
-    OWE_INFO("shell background restored after a failed release");
+    PELT_INFO("shell background restored after a failed release");
 }
 
-void owed_app_apply_policy(void) {
-    owed_app_t *app = &g_app;
+void peltd_app_apply_policy(void) {
+    peltd_app_t *app = &g_app;
     char cache[PATH_MAX];
     char video[PATH_MAX];
     bool shell_engine;
@@ -1353,21 +1353,21 @@ void owed_app_apply_policy(void) {
     }
     if (!battery_poster_active()) app->poster_fail_path[0] = '\0';
     /* A one-shot intro owns the renderer until it ends. Policy changes cancel
-     * it through owed_app_poll_intro instead of tearing it down here. */
+     * it through peltd_app_poll_intro instead of tearing it down here. */
     if (app->intro_active) {
         return;
     }
-    /* OWE owns video and GIF backgrounds only. A still background belongs to
-     * Omarchy's shell, so the renderer never starts for one. */
+    /* PELT owns video and GIF backgrounds only. A still background belongs to
+     * Anarchy's shell, so the renderer never starts for one. */
     shell_engine = strcmp(app->source_kind, "still") == 0;
     if (shell_engine) {
         cancel_handoff("the background is a still again");
-        if (app->engine != OWE_ENGINE_SHELL) {
+        if (app->engine != PELT_ENGINE_SHELL) {
             if (login_intro_waiting()) {
                 return;
             }
             if (switch_to_shell() == 0) {
-                OWE_INFO("engine: shell");
+                PELT_INFO("engine: shell");
                 return;
             }
             if (shell_starting()) return;
@@ -1376,7 +1376,7 @@ void owed_app_apply_policy(void) {
             return;
         }
     }
-    if (app->engine == OWE_ENGINE_SHELL && app->shell_enabled == 1) {
+    if (app->engine == PELT_ENGINE_SHELL && app->shell_enabled == 1) {
         /* Keep the shell's still on screen while the renderer loads behind
          * it; check_media_ready lets the shell go after the first frame. */
         if (!app->handoff_pending) {
@@ -1387,16 +1387,16 @@ void owed_app_apply_policy(void) {
             /* The delayed park only covers the shell taking the still over.
              * This renderer is now loading the video that replaces it. */
             app->shell_stop_at_ms = 0;
-            OWE_INFO("renderer loading behind the shell's still");
+            PELT_INFO("renderer loading behind the shell's still");
         }
-    } else if (app->engine != OWE_ENGINE_RENDERER || (!shell_engine && app->shell_enabled != 0)) {
+    } else if (app->engine != PELT_ENGINE_RENDERER || (!shell_engine && app->shell_enabled != 0)) {
         if (switch_to_renderer(shell_engine) != 0) {
             return;
         }
-        OWE_INFO("engine: renderer");
+        PELT_INFO("engine: renderer");
     }
     if (app->job) {
-        if (strcmp(app->loaded_kind, "video") == 0 && owed_policy_should_pause(app->policy))
+        if (strcmp(app->loaded_kind, "video") == 0 && peltd_policy_should_pause(app->policy))
             apply_playback_state();
         return;
     }
@@ -1409,25 +1409,25 @@ void owed_app_apply_policy(void) {
     copy_path(video, sizeof(video), app->source_path);
 
     if (strcmp(app->source_kind, "gif") == 0) {
-        if (owed_transcode_gif_path(app->source_path, app->config.gif_fps, app->config.gif_crf,
+        if (peltd_transcode_gif_path(app->source_path, app->config.gif_fps, app->config.gif_crf,
                                     app->config.transcode_max_width,
                                     app->config.transcode_max_height, cache, sizeof(cache)) != 0) {
-            OWE_ERROR("cannot resolve gif cache path: %s", app->source_path);
+            PELT_ERROR("cannot resolve gif cache path: %s", app->source_path);
             copy_path(app->fail_path, sizeof(app->fail_path), app->source_path);
             return;
         }
-        if (owed_transcode_file_ready(cache)) {
+        if (peltd_transcode_file_ready(cache)) {
             snprintf(video, sizeof(video), "%s", cache);
         } else {
             app->job_is_poster = false;
-            app->job = owed_async_gif(app->source_path, app->config.gif_fps, app->config.gif_crf,
+            app->job = peltd_async_gif(app->source_path, app->config.gif_fps, app->config.gif_crf,
                                       app->config.transcode_max_width,
                                       app->config.transcode_max_height);
             if (!app->job) {
-                OWE_ERROR("cannot start gif job: %s", app->source_path);
+                PELT_ERROR("cannot start gif job: %s", app->source_path);
                 copy_path(app->fail_path, sizeof(app->fail_path), app->source_path);
             } else {
-                OWE_INFO("gif transcode started for %s", app->source_path);
+                PELT_INFO("gif transcode started for %s", app->source_path);
             }
             return;
         }
@@ -1443,24 +1443,24 @@ void owed_app_apply_policy(void) {
             apply_playback_state();
             return;
         }
-        if (owed_transcode_poster_path(video, cache, sizeof(cache)) != 0) {
-            OWE_ERROR("cannot resolve poster path: %s", app->source_path);
+        if (peltd_transcode_poster_path(video, cache, sizeof(cache)) != 0) {
+            PELT_ERROR("cannot resolve poster path: %s", app->source_path);
             copy_path(app->poster_fail_path, sizeof(app->poster_fail_path), app->source_path);
             return;
         }
-        if (owed_transcode_file_ready(cache)) {
+        if (peltd_transcode_file_ready(cache)) {
             app->poster_fail_path[0] = '\0';
             finish_media(cache, "still");
             return;
         }
         if (strcmp(app->loaded_kind, "video") == 0) apply_playback_state();
         app->job_is_poster = true;
-        app->job = owed_async_poster(video);
+        app->job = peltd_async_poster(video);
         if (!app->job) {
-            OWE_ERROR("cannot start poster job: %s", app->source_path);
+            PELT_ERROR("cannot start poster job: %s", app->source_path);
             copy_path(app->poster_fail_path, sizeof(app->poster_fail_path), app->source_path);
         } else {
-            OWE_INFO("poster extraction started for %s", app->source_path);
+            PELT_INFO("poster extraction started for %s", app->source_path);
         }
         return;
     }
@@ -1469,31 +1469,31 @@ void owed_app_apply_policy(void) {
     finish_media(video, "video");
 }
 
-void owed_app_on_job_done(void) {
-    owed_app_t *app = &g_app;
-    struct owed_async_result result;
+void peltd_app_on_job_done(void) {
+    peltd_app_t *app = &g_app;
+    struct peltd_async_result result;
     char input[PATH_MAX];
 
     if (!app->job) {
         return;
     }
     char *failed = app->job_is_poster ? app->poster_fail_path : app->fail_path;
-    snprintf(input, sizeof(input), "%s", owed_async_job_input(app->job));
-    if (owed_async_job_finish(app->job, &result) != 0) {
-        OWE_WARN("job for %s produced no result", input);
+    snprintf(input, sizeof(input), "%s", peltd_async_job_input(app->job));
+    if (peltd_async_job_finish(app->job, &result) != 0) {
+        PELT_WARN("job for %s produced no result", input);
         copy_path(failed, sizeof(app->fail_path), app->source_path);
     } else if (!result.ok) {
-        OWE_ERROR("job failed for %s", input);
+        PELT_ERROR("job failed for %s", input);
         copy_path(failed, sizeof(app->fail_path), app->source_path);
     } else {
-        OWE_INFO("job done for %s", input);
+        PELT_INFO("job done for %s", input);
     }
-    owed_async_job_free(app->job);
+    peltd_async_job_free(app->job);
     app->job = NULL;
-    owed_app_apply_policy();
+    peltd_app_apply_policy();
 }
 
-void owed_app_on_renderer_restarted(void) {
+void peltd_app_on_renderer_restarted(void) {
     /* A new renderer has none of the intro, so nothing of it is on screen now. */
     if (g_app.intro_active) {
         g_app.intro_renderer_lost = true;
@@ -1513,23 +1513,23 @@ void owed_app_on_renderer_restarted(void) {
     g_app.transition_release_pending = false;
     g_last_skip[0] = '\0';
     g_skip_synced = false;
-    owed_supervisor_fade(g_app.supervisor, g_app.config.fade_ms);
-    owed_app_apply_policy();
+    peltd_supervisor_fade(g_app.supervisor, g_app.config.fade_ms);
+    peltd_app_apply_policy();
 }
 
-void owed_app_on_background_changed(const char *resolved_path) {
-    owed_app_t *app = &g_app;
-    owe_media_kind_t kind;
+void peltd_app_on_background_changed(const char *resolved_path) {
+    peltd_app_t *app = &g_app;
+    pelt_media_kind_t kind;
 
     if (!resolved_path || !*resolved_path) {
         return;
     }
-    if (app->intro_active && !owed_app_intro_still_is(resolved_path)) {
-        owed_app_stop_intro("background changed");
+    if (app->intro_active && !peltd_app_intro_still_is(resolved_path)) {
+        peltd_app_stop_intro("background changed");
     }
-    kind = owe_kind_from_path(resolved_path);
-    if (kind == OWE_KIND_UNKNOWN) {
-        OWE_WARN("unknown media kind: %s", resolved_path);
+    kind = pelt_kind_from_path(resolved_path);
+    if (kind == PELT_KIND_UNKNOWN) {
+        PELT_WARN("unknown media kind: %s", resolved_path);
         return;
     }
     /* The link still names the still whose loop plays. A refresh has cleared
@@ -1540,7 +1540,7 @@ void owed_app_on_background_changed(const char *resolved_path) {
     }
     app->loop_still[0] = '\0';
     app->loop_failed[0] = '\0';
-    if (kind != OWE_KIND_STILL || owe_theme_loop_for(resolved_path, app->loop_path, sizeof(app->loop_path)) != 0) {
+    if (kind != PELT_KIND_STILL || pelt_theme_loop_for(resolved_path, app->loop_path, sizeof(app->loop_path)) != 0) {
         app->loop_path[0] = '\0';
     }
     app->loop_at_ms = monotonic_ms() + THEME_LOOP_DELAY_MS;
@@ -1549,10 +1549,10 @@ void owed_app_on_background_changed(const char *resolved_path) {
 
 /* The source the renderer and shell follow: the linked background, or the
  * theme loop playing in place of its still. */
-static void set_source(const char *path, owe_media_kind_t kind) {
-    owed_app_t *app = &g_app;
+static void set_source(const char *path, pelt_media_kind_t kind) {
+    peltd_app_t *app = &g_app;
     if (app->job) {
-        owed_async_job_free(app->job);
+        peltd_async_job_free(app->job);
         app->job = NULL;
     }
     /* The login intro was prepared for the still this replaces. The shell
@@ -1562,14 +1562,14 @@ static void set_source(const char *path, owe_media_kind_t kind) {
     if (app->login_intro_until_ms && strcmp(path, app->login_intro_still) != 0) {
         app->login_intro_until_ms = 0;
         clear_prepared_intro();
-        if (app->engine == OWE_ENGINE_NONE && switch_to_shell() == 0) {
-            OWE_INFO("engine: shell");
+        if (app->engine == PELT_ENGINE_NONE && switch_to_shell() == 0) {
+            PELT_INFO("engine: shell");
         }
     }
     /* A still that is on screen becomes the wipe source when the next
      * background is a video. */
     if (strcmp(app->source_kind, "still") == 0 && *app->source_path &&
-        kind != OWE_KIND_STILL) {
+        kind != PELT_KIND_STILL) {
         copy_path(app->transition_from, sizeof(app->transition_from), app->source_path);
     } else {
         app->transition_from[0] = '\0';
@@ -1578,20 +1578,20 @@ static void set_source(const char *path, owe_media_kind_t kind) {
     app->shell_retry_at_ms = 0;
     app->renderer_retry_at_ms = 0;
     snprintf(app->source_path, sizeof(app->source_path), "%s", path);
-    snprintf(app->source_kind, sizeof(app->source_kind), "%s", owe_kind_to_string(kind));
+    snprintf(app->source_kind, sizeof(app->source_kind), "%s", pelt_kind_to_string(kind));
     app->fail_path[0] = '\0';
     app->poster_fail_path[0] = '\0';
-    owed_policy_recompute(app->policy);
-    owed_app_apply_policy();
+    peltd_policy_recompute(app->policy);
+    peltd_app_apply_policy();
 }
 
-void owed_app_on_policy_changed(void) {
-    owed_policy_recompute(g_app.policy);
-    owed_app_apply_policy();
+void peltd_app_on_policy_changed(void) {
+    peltd_policy_recompute(g_app.policy);
+    peltd_app_apply_policy();
 }
 
 static void apply_manual_pause(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     if (strcmp(app->loaded_kind, "video") != 0 || !*app->loaded_path) {
         return;
     }
@@ -1615,7 +1615,7 @@ static void on_sigchld(int sig) {
 }
 
 static bool blocklist_active(void) {
-    owed_app_t *app = &g_app;
+    peltd_app_t *app = &g_app;
     DIR *dir;
     struct dirent *ent;
     bool found = false;
@@ -1656,7 +1656,7 @@ static bool blocklist_active(void) {
         comm[strcspn(comm, "\n")] = '\0';
         for (i = 0; i < app->config.blocklist_count; i++) {
             if (strcmp(comm, app->config.blocklist[i]) == 0) {
-                OWE_DEBUG("blocklist match: %s", comm);
+                PELT_DEBUG("blocklist match: %s", comm);
                 found = true;
                 break;
             }
@@ -1678,7 +1678,7 @@ static bool every_ms(int64_t *last_ms, int interval_ms) {
 static void usage(const char *argv0) {
     fprintf(stderr,
             "Usage: %s [options]\n"
-            "  --socket PATH   IPC socket path (default: $XDG_RUNTIME_DIR/owe/owed.sock)\n"
+            "  --socket PATH   IPC socket path (default: $XDG_RUNTIME_DIR/pelt/peltd.sock)\n"
             "  --prepare-intro PATH  Prepare a login intro before the shell handoff\n"
             "  --verbose       Enable debug logging\n"
             "  --help          Show this help\n",
@@ -1697,8 +1697,8 @@ int main(int argc, char **argv) {
     int i;
     char resolved[PATH_MAX];
 
-    if (owe_socket_path_daemon(socket_path, sizeof(socket_path)) != 0) {
-        fprintf(stderr, "owed: cannot resolve socket path\n");
+    if (pelt_socket_path_daemon(socket_path, sizeof(socket_path)) != 0) {
+        fprintf(stderr, "peltd: cannot resolve socket path\n");
         return 1;
     }
     for (i = 1; i < argc; i++) {
@@ -1717,17 +1717,17 @@ int main(int argc, char **argv) {
         }
     }
 
-    owe_log_init("owed", verbose ? OWE_LOG_DEBUG : OWE_LOG_INFO);
+    pelt_log_init("peltd", verbose ? PELT_LOG_DEBUG : PELT_LOG_INFO);
 
-    if (owe_xdg_runtime_dir(runtime, sizeof(runtime)) != 0) {
+    if (pelt_xdg_runtime_dir(runtime, sizeof(runtime)) != 0) {
         return 1;
     }
-    snprintf(lock_path, sizeof(lock_path), "%s/owe", runtime);
-    owe_mkdir_p(lock_path);
-    snprintf(lock_path, sizeof(lock_path), "%s/owe/owed.lock", runtime);
+    snprintf(lock_path, sizeof(lock_path), "%s/pelt", runtime);
+    pelt_mkdir_p(lock_path);
+    snprintf(lock_path, sizeof(lock_path), "%s/pelt/peltd.lock", runtime);
     g_lock_fd = open(lock_path, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
     if (g_lock_fd < 0 || flock(g_lock_fd, LOCK_EX | LOCK_NB) != 0) {
-        fprintf(stderr, "owed: another instance is already running\n");
+        fprintf(stderr, "peltd: another instance is already running\n");
         if (g_lock_fd >= 0) {
             close(g_lock_fd);
         }
@@ -1736,7 +1736,7 @@ int main(int argc, char **argv) {
 
     if (pipe2(g_sigpipe, O_NONBLOCK | O_CLOEXEC) != 0 ||
         pipe2(g_sigchld, O_NONBLOCK | O_CLOEXEC) != 0) {
-        OWE_ERROR("pipe failed");
+        PELT_ERROR("pipe failed");
         return 1;
     }
     signal(SIGINT, on_signal);
@@ -1747,74 +1747,74 @@ int main(int argc, char **argv) {
     memset(&g_app, 0, sizeof(g_app));
     g_app.running = true;
     g_app.render_paused = -1;
-    owe_config_defaults(&g_app.config);
-    if (owe_config_path(config_path, sizeof(config_path)) == 0) {
-        if (owe_config_load(&g_app.config, config_path) == 0) {
-            OWE_INFO("config loaded from %s", config_path);
+    pelt_config_defaults(&g_app.config);
+    if (pelt_config_path(config_path, sizeof(config_path)) == 0) {
+        if (pelt_config_load(&g_app.config, config_path) == 0) {
+            PELT_INFO("config loaded from %s", config_path);
         } else if (errno == ENOENT) {
-            OWE_INFO("no config at %s, using defaults", config_path);
+            PELT_INFO("no config at %s, using defaults", config_path);
         } else {
-            OWE_WARN("Cannot load config at %s, using defaults", config_path);
+            PELT_WARN("Cannot load config at %s, using defaults", config_path);
         }
     }
-    g_app.supervisor = owed_supervisor_new(socket_path);
-    g_app.policy = owed_policy_new();
-    g_app.watch = owed_watch_new();
+    g_app.supervisor = peltd_supervisor_new(socket_path);
+    g_app.policy = peltd_policy_new();
+    g_app.watch = peltd_watch_new();
     if (!g_app.supervisor || !g_app.policy || !g_app.watch) {
-        OWE_ERROR("daemon init failed");
+        PELT_ERROR("daemon init failed");
         return 1;
     }
-    bool have_bg = owed_watch_resolve_current(resolved, sizeof(resolved)) == 0;
+    bool have_bg = peltd_watch_resolve_current(resolved, sizeof(resolved)) == 0;
     bool prewarmed = false;
     if (have_bg && startup_intro && *startup_intro &&
-        owe_kind_from_path(resolved) == OWE_KIND_STILL) {
-        /* Spawn owe-render before Hyprland IPC queries and cache cleanup so
+        pelt_kind_from_path(resolved) == PELT_KIND_STILL) {
+        /* Spawn pelt-render before Hyprland IPC queries and cache cleanup so
          * Wayland/EGL/libmpv initialization overlaps daemon startup. */
-        prewarmed = owed_supervisor_prewarm(g_app.supervisor) == 0;
+        prewarmed = peltd_supervisor_prewarm(g_app.supervisor) == 0;
     }
-    owed_transcode_set_cache_limit(g_app.config.cache_max_mb);
-    owed_transcode_cleanup_cache();
+    peltd_transcode_set_cache_limit(g_app.config.cache_max_mb);
+    peltd_transcode_cleanup_cache();
 
-    g_app.hypr = owed_hypr_new();
-    g_app.power = owed_power_new();
-    g_app.ipc = owed_ipc_new(socket_path);
+    g_app.hypr = peltd_hypr_new();
+    g_app.power = peltd_power_new();
+    g_app.ipc = peltd_ipc_new(socket_path);
     if (!g_app.ipc) {
-        OWE_ERROR("ipc init failed");
-        if (prewarmed) owed_supervisor_stop(g_app.supervisor);
+        PELT_ERROR("ipc init failed");
+        if (prewarmed) peltd_supervisor_stop(g_app.supervisor);
         return 1;
     }
-    g_app.engine = OWE_ENGINE_NONE;
+    g_app.engine = PELT_ENGINE_NONE;
     g_app.shell_enabled = -1;
     g_app.shell_start_until_ms = monotonic_ms() + SHELL_START_WAIT_MS;
-    owed_policy_recompute(g_app.policy);
+    peltd_policy_recompute(g_app.policy);
 
     if (have_bg) {
         /* Decode offscreen while Quickshell builds its desktop. The shell
          * keeps its own still until it asks for the intro. */
-        if (startup_intro && *startup_intro && owe_kind_from_path(resolved) == OWE_KIND_STILL &&
-            !(g_app.hypr && owed_hypr_animations_off(g_app.hypr))) {
+        if (startup_intro && *startup_intro && pelt_kind_from_path(resolved) == PELT_KIND_STILL &&
+            !(g_app.hypr && peltd_hypr_animations_off(g_app.hypr))) {
             if (prepare_intro(startup_intro, true) == 0) {
                 g_app.login_intro_until_ms = monotonic_ms() + LOGIN_INTRO_WAIT_MS;
                 copy_path(g_app.login_intro_still, sizeof(g_app.login_intro_still), resolved);
-                OWE_INFO("login intro prepared, the shell keeps the still until it asks");
+                PELT_INFO("login intro prepared, the shell keeps the still until it asks");
             } else {
-                if (prewarmed && !owed_supervisor_starting(g_app.supervisor)) {
-                    owed_supervisor_stop(g_app.supervisor);
+                if (prewarmed && !peltd_supervisor_starting(g_app.supervisor)) {
+                    peltd_supervisor_stop(g_app.supervisor);
                 }
-                OWE_WARN("startup intro preparation failed: %s", startup_intro);
+                PELT_WARN("startup intro preparation failed: %s", startup_intro);
             }
         } else if (prewarmed) {
-            owed_supervisor_stop(g_app.supervisor);
+            peltd_supervisor_stop(g_app.supervisor);
         }
-        owed_app_on_background_changed(resolved);
+        peltd_app_on_background_changed(resolved);
     } else {
-        OWE_WARN("no current background symlink yet");
+        PELT_WARN("no current background symlink yet");
     }
 
-    OWE_INFO("ready, socket=%s", socket_path);
+    PELT_INFO("ready, socket=%s", socket_path);
 
     while (g_app.running) {
-        struct pollfd pfds[10 + OWE_IPC_MAX_CLIENTS];
+        struct pollfd pfds[10 + PELT_IPC_MAX_CLIENTS];
         int n = 0;
         int rc;
         int have_job = g_app.job != NULL;
@@ -1826,32 +1826,32 @@ int main(int argc, char **argv) {
         pfds[n].fd = g_sigchld[0];
         pfds[n].events = POLLIN;
         n++;
-        if (owed_watch_fd(g_app.watch) >= 0) {
-            pfds[n].fd = owed_watch_fd(g_app.watch);
+        if (peltd_watch_fd(g_app.watch) >= 0) {
+            pfds[n].fd = peltd_watch_fd(g_app.watch);
             pfds[n].events = POLLIN;
             n++;
         }
-        if (owed_hypr_event_fd(g_app.hypr) >= 0) {
-            pfds[n].fd = owed_hypr_event_fd(g_app.hypr);
+        if (peltd_hypr_event_fd(g_app.hypr) >= 0) {
+            pfds[n].fd = peltd_hypr_event_fd(g_app.hypr);
             pfds[n].events = POLLIN;
             n++;
         }
-        if (owed_power_fd_system(g_app.power) >= 0) {
-            pfds[n].fd = owed_power_fd_system(g_app.power);
+        if (peltd_power_fd_system(g_app.power) >= 0) {
+            pfds[n].fd = peltd_power_fd_system(g_app.power);
             pfds[n].events = POLLIN;
             n++;
         }
-        if (owed_ipc_fd(g_app.ipc) >= 0) {
-            pfds[n].fd = owed_ipc_fd(g_app.ipc);
+        if (peltd_ipc_fd(g_app.ipc) >= 0) {
+            pfds[n].fd = peltd_ipc_fd(g_app.ipc);
             pfds[n].events = POLLIN;
             n++;
         }
         if (have_job) {
-            pfds[n].fd = owed_async_job_fd(g_app.job);
+            pfds[n].fd = peltd_async_job_fd(g_app.job);
             pfds[n].events = POLLIN;
             n++;
         }
-        int n_ipc_clients = owed_ipc_pollfds(g_app.ipc, &pfds[n]);
+        int n_ipc_clients = peltd_ipc_pollfds(g_app.ipc, &pfds[n]);
         n += n_ipc_clients;
 
         /* Catch the first decoded frame promptly; sleep until the next event
@@ -1862,7 +1862,7 @@ int main(int argc, char **argv) {
             if (errno == EINTR) {
                 continue;
             }
-            OWE_ERROR("poll failed: %s", strerror(errno));
+            PELT_ERROR("poll failed: %s", strerror(errno));
             break;
         }
         for (i = 0; i < n; i++) {
@@ -1879,51 +1879,51 @@ int main(int argc, char **argv) {
                 char c;
                 while (read(g_sigchld[0], &c, 1) == 1) {
                 }
-                owed_supervisor_reap(g_app.supervisor);
-                if (g_app.running && g_app.engine == OWE_ENGINE_RENDERER &&
-                    !g_app.intro_active && !owed_render_is_alive(g_app.supervisor)) {
-                    OWE_WARN("renderer died, restarting");
-                    int started = owed_supervisor_ensure_running(g_app.supervisor);
+                peltd_supervisor_reap(g_app.supervisor);
+                if (g_app.running && g_app.engine == PELT_ENGINE_RENDERER &&
+                    !g_app.intro_active && !peltd_render_is_alive(g_app.supervisor)) {
+                    PELT_WARN("renderer died, restarting");
+                    int started = peltd_supervisor_ensure_running(g_app.supervisor);
                     if (started == 0) {
-                        owed_app_on_renderer_restarted();
+                        peltd_app_on_renderer_restarted();
                     } else if (started < 0) {
-                        OWE_ERROR("renderer restart failed");
+                        PELT_ERROR("renderer restart failed");
                     }
                 }
-            } else if (pfds[i].fd == owed_watch_fd(g_app.watch)) {
-                owed_watch_poll(g_app.watch);
-            } else if (pfds[i].fd == owed_hypr_event_fd(g_app.hypr)) {
-                owed_hypr_poll(g_app.hypr);
-            } else if (pfds[i].fd == owed_ipc_fd(g_app.ipc)) {
-                owed_ipc_accept(g_app.ipc);
+            } else if (pfds[i].fd == peltd_watch_fd(g_app.watch)) {
+                peltd_watch_poll(g_app.watch);
+            } else if (pfds[i].fd == peltd_hypr_event_fd(g_app.hypr)) {
+                peltd_hypr_poll(g_app.hypr);
+            } else if (pfds[i].fd == peltd_ipc_fd(g_app.ipc)) {
+                peltd_ipc_accept(g_app.ipc);
             } else if (have_job && job_generation == g_app.source_generation &&
-                       pfds[i].fd == owed_async_job_fd(g_app.job)) {
-                owed_app_on_job_done();
+                       pfds[i].fd == peltd_async_job_fd(g_app.job)) {
+                peltd_app_on_job_done();
             }
         }
         if (!g_app.running) break;
-        owed_ipc_poll_clients(g_app.ipc);
+        peltd_ipc_poll_clients(g_app.ipc);
         if (!g_app.running) break;
-        owed_power_poll(g_app.power);
+        peltd_power_poll(g_app.power);
         poll_late_renderer();
         check_media_ready();
         release_held_transition();
-        owed_app_poll_intro();
+        peltd_app_poll_intro();
         sync_output_skips();
         process_shell_handoff();
         process_theme_loop();
-        if (g_app.engine == OWE_ENGINE_RENDERER && !g_app.intro_active &&
-            !owed_render_is_alive(g_app.supervisor) &&
-            owed_supervisor_ensure_running(g_app.supervisor) == 0)
-            owed_app_on_renderer_restarted();
-        owed_app_apply_policy();
+        if (g_app.engine == PELT_ENGINE_RENDERER && !g_app.intro_active &&
+            !peltd_render_is_alive(g_app.supervisor) &&
+            peltd_supervisor_ensure_running(g_app.supervisor) == 0)
+            peltd_app_on_renderer_restarted();
+        peltd_app_apply_policy();
 
         if (need_periodic_tick()) {
             if (every_ms(&tick_ms, 2000)) {
-                owed_hypr_tick(g_app.hypr);
-                if (g_app.engine == OWE_ENGINE_RENDERER && blocklist_active() != blocklisted) {
+                peltd_hypr_tick(g_app.hypr);
+                if (g_app.engine == PELT_ENGINE_RENDERER && blocklist_active() != blocklisted) {
                     blocklisted = !blocklisted;
-                    owed_policy_set_blocklisted(g_app.policy, blocklisted);
+                    peltd_policy_set_blocklisted(g_app.policy, blocklisted);
                     apply_manual_pause();
                 }
             }
@@ -1932,30 +1932,30 @@ int main(int argc, char **argv) {
         }
     }
 
-    OWE_INFO("shutdown");
+    PELT_INFO("shutdown");
     if (g_app.shell_enabled == 0) {
         /* The shell draws its still a few frames after it answers. Stopping
          * the renderer before then leaves the screen empty in between, which
          * a logout showed as a black flash. */
-        if (owed_shell_plugin_set(true) == 0) {
+        if (peltd_shell_plugin_set(true) == 0) {
             /* A signal cuts a sleep short, so wait out the whole allowance. */
             int64_t until = monotonic_ms() + SHUTDOWN_HANDBACK_MS;
             int64_t left;
-            while ((left = until - monotonic_ms()) > 0 && owed_render_is_alive(g_app.supervisor))
+            while ((left = until - monotonic_ms()) > 0 && peltd_render_is_alive(g_app.supervisor))
                 usleep((useconds_t)left * 1000);
         }
     }
     if (g_app.job) {
-        owed_async_job_free(g_app.job);
+        peltd_async_job_free(g_app.job);
         g_app.job = NULL;
     }
     clear_prepared_intro();
-    owed_ipc_free(g_app.ipc);
-    owed_supervisor_free(g_app.supervisor);
-    owed_power_free(g_app.power);
-    owed_hypr_free(g_app.hypr);
-    owed_watch_free(g_app.watch);
-    owed_policy_free(g_app.policy);
+    peltd_ipc_free(g_app.ipc);
+    peltd_supervisor_free(g_app.supervisor);
+    peltd_power_free(g_app.power);
+    peltd_hypr_free(g_app.hypr);
+    peltd_watch_free(g_app.watch);
+    peltd_policy_free(g_app.policy);
     close(g_sigpipe[0]);
     close(g_sigpipe[1]);
     close(g_sigchld[0]);

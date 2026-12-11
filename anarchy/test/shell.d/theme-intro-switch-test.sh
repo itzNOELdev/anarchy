@@ -81,21 +81,21 @@ if [[ -n ${TEST_GATE_DIR:-} ]]; then
   fi
 fi
 STUB
-cat >"$commands/owe" <<'STUB'
+cat >"$commands/pelt" <<'STUB'
 #!/bin/bash
 if [[ $1 == intro && -n ${TEST_RELEASE:-} ]]; then
   printf '%s\n' "$$" >"$TEST_INTRO_PID"
 fi
-printf 'owe: %s\n' "$*" >>"$TEST_LOG"
+printf 'pelt: %s\n' "$*" >>"$TEST_LOG"
 if [[ $1 == status && ${TEST_INTRO_PLAYING:-false} == true ]]; then
   echo '{"intro":true}'
 fi
-[[ ${TEST_OWE_FAIL:-false} != true ]] || exit 1
+[[ ${TEST_PELT_FAIL:-false} != true ]] || exit 1
 if [[ $1 == "render" ]]; then
   [[ ${TEST_LIVE_FRAME:-false} == "true" ]] || exit 1
   snapshot=$(jq -r '.path' <<<"$2")
   printf 'live video frame\n' >"$snapshot"
-elif [[ $1 == "intro-prepare" && ${TEST_OWE_NO_PREPARE:-false} == "true" ]]; then
+elif [[ $1 == "intro-prepare" && ${TEST_PELT_NO_PREPARE:-false} == "true" ]]; then
   exit 1
 fi
 if [[ $1 == intro && -n ${TEST_RELEASE:-} ]]; then
@@ -106,7 +106,7 @@ if [[ $1 == intro && -n ${TEST_RELEASE:-} ]]; then
   exit 1
 fi
 STUB
-chmod +x "$commands/anarchy-restart-hyprctl" "$commands/hyprctl" "$commands/anarchy-shell" "$commands/owe"
+chmod +x "$commands/anarchy-restart-hyprctl" "$commands/hyprctl" "$commands/anarchy-shell" "$commands/pelt"
 
 # ANARCHY_THEME_WAIT=1 keeps the retints from running on behind the switch,
 # where they would still be writing into $test_tmp as it is removed.
@@ -129,7 +129,7 @@ set_theme beta
 handed_over "$road $clip true" || fail "a theme switch hands the remembered background's prepared intro to the shell" "$(cat "$log")"
 [[ $(readlink "$state/background") == "$road" ]] || fail "the remembered background is selected"
 ! grep -qE '^shell: background (prepare|themeTransition)' "$log" || fail "an intro replaces the normal still transition"
-! grep -qE '^owe: intro ' "$log" || fail "the shell plays the intro, not the command"
+! grep -qE '^pelt: intro ' "$log" || fail "the shell plays the intro, not the command"
 ! grep -q '^hypr-reload$' "$log" || fail "the shell reloads Hyprland after the intro, not the command"
 [[ $(<"$home/.local/state/anarchy/background-intro.session-id") == already-consumed ]] || fail "a theme switch leaves login consumption unchanged"
 pass "switching themes hands the remembered background's intro to the shell"
@@ -160,9 +160,9 @@ ANARCHY_THEME_HEADLESS=1 set_theme beta
 pass "theme intros respect the global toggle, disabled animations, and headless setup"
 
 printf '%s\n' "$road" >"$home/.local/state/anarchy/theme-backgrounds/alpha"
-TEST_OWE_NO_PREPARE=true set_theme alpha
-handed_over "$road $clip false" || fail "a clip older OWE could not prepare starts the ordinary way" "$(cat "$log")"
-pass "older OWE keeps the ordinary intro startup path"
+TEST_PELT_NO_PREPARE=true set_theme alpha
+handed_over "$road $clip false" || fail "a clip older Pelt could not prepare starts the ordinary way" "$(cat "$log")"
+pass "older Pelt keeps the ordinary intro startup path"
 
 printf '%s\n' "$road" >"$home/.local/state/anarchy/theme-backgrounds/beta"
 TEST_LIVE_FRAME=true set_theme beta
@@ -233,7 +233,7 @@ printf '%s\n' "$sky" >"$home/.local/state/anarchy/theme-backgrounds/$next_theme"
 TEST_INTRO_PLAYING=true set_theme "$next_theme"
 handed_over "$sky  false" || fail "a theme switch during an intro hands its cover over with no clip" "$(cat "$log")"
 ! grep -q '^shell: background themeTransition ' "$log" || fail "no ordinary transition runs under the playing intro"
-! grep -qE '^owe: intro(-prepare)? ' "$log" || fail "the theme's still without an intro plays none"
+! grep -qE '^pelt: intro(-prepare)? ' "$log" || fail "the theme's still without an intro plays none"
 pass "a theme switch to a still without an intro while one plays keeps its cover"
 
 # Snapshot cleanup runs in the background after an ordinary still transition

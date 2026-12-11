@@ -67,8 +67,8 @@ ShellRoot {
   }
 
   Socket {
-    id: oweIntroPlaySocket
-    path: (Quickshell.env("XDG_RUNTIME_DIR") || "") + "/owe/owed.sock"
+    id: peltIntroPlaySocket
+    path: (Quickshell.env("XDG_RUNTIME_DIR") || "") + "/pelt/peltd.sock"
     onConnectedChanged: {
       if (connected) {
         write("{\"cmd\":\"intro-play\"}\n")
@@ -94,7 +94,7 @@ ShellRoot {
     }
 
     ScriptAction {
-      script: oweIntroPlaySocket.connected = true
+      script: peltIntroPlaySocket.connected = true
     }
 
     NumberAnimation {

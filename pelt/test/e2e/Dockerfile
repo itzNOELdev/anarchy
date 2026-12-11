@@ -1,4 +1,4 @@
-# Build, test and playback image for owe. test/e2e/run.sh builds it for
+# Build, test and playback image for pelt. test/e2e/run.sh builds it for
 # linux/arm64 by default and mounts the source tree at /src.
 FROM debian:trixie
 
@@ -12,9 +12,9 @@ RUN apt-get update \
         sway grim libegl-mesa0 libgl1-mesa-dri \
     && rm -rf /var/lib/apt/lists/*
 
-# sway and owed run as an ordinary user, as in a desktop session.
-RUN useradd --create-home --uid 1000 owe
-USER owe
-WORKDIR /home/owe
+# sway and peltd run as an ordinary user, as in a desktop session.
+RUN useradd --create-home --uid 1000 pelt
+USER pelt
+WORKDIR /home/pelt
 
 ENTRYPOINT ["/bin/sh", "/src/test/e2e/check.sh"]

@@ -176,10 +176,10 @@ Item {
     failedBackground = ""
     revealStartedVersion = -1
 
-    // OWE draws a video background and fades the last still into it. That
-    // still stays on screen until OWE has the first frame and suspends this
+    // Pelt draws a video background and fades the last still into it. That
+    // still stays on screen until Pelt has the first frame and suspends this
     // layer, so the desktop does not show an empty background meanwhile. A
-    // running reveal finishes on its incoming still, which OWE fades from.
+    // running reveal finishes on its incoming still, which Pelt fades from.
     if (!instant && !root.suspended && displayedBackground && isVideo(path) && !isVideo(displayedBackground)) return
 
     revealAnimation.stop()
@@ -447,7 +447,7 @@ Item {
     onFinished: {
       if (root.incomingBackground) {
         // After a video was chosen during the reveal, the incoming still
-        // stays until OWE takes the background.
+        // stays until Pelt takes the background.
         root.displayedBackground = root.currentBackground && !root.isVideo(root.currentBackground)
           ? root.currentBackground : root.incomingBackground
         root.finishingTransition = true
@@ -477,7 +477,7 @@ Item {
       // Keep render updates enabled. The background layer has been observed to
       // lose its committed buffer while parked with updatesEnabled=false,
       // leaving a black desktop until anarchy-shell is restarted. A still
-      // wallpaper costs nothing to keep enabled. OWE manages video layers.
+      // wallpaper costs nothing to keep enabled. Pelt manages video layers.
       updatesEnabled: true
 
       property bool maskReady: false
@@ -532,8 +532,8 @@ Item {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       exclusionMode: ExclusionMode.Ignore
 
-      // OWE owns video backgrounds. This layer draws stills, and stays empty
-      // behind a video so OWE's own layer shows through.
+      // Pelt owns video backgrounds. This layer draws stills, and stays empty
+      // behind a video so Pelt's own layer shows through.
       BackgroundMedia {
         id: base
         anchors.fill: parent
@@ -637,7 +637,7 @@ Item {
     }
   }
 
-  // OWE's video layer takes no clicks, and this service's own layer is hidden
+  // Pelt's video layer takes no clicks, and this service's own layer is hidden
   // under it while a video plays. A clear layer above the video and below
   // every window keeps the desktop's double-clicks working meanwhile.
   Variants {

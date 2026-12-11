@@ -1,4 +1,4 @@
-project('owe', 'c',
+project('pelt', 'c',
   version : '0.2.21',
   license : 'MIT',
   default_options : [
@@ -81,7 +81,7 @@ common_sources = files(
   'src/common/common_ipc.c',
   'src/common/json.c',
   'src/common/display_state.c',
-  'src/common/owe_spawn.c',
+  'src/common/pelt_spawn.c',
 )
 
 common_inc = include_directories('src/common')

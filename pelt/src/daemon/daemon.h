@@ -8,37 +8,37 @@
 #include "config.h"
 #include "transcode.h"
 
-struct owed_watch;
-struct owed_hypr;
-struct owed_power;
-struct owed_policy;
-struct owed_ipc;
-struct owed_supervisor;
-struct owe_ipc_client;
+struct peltd_watch;
+struct peltd_hypr;
+struct peltd_power;
+struct peltd_policy;
+struct peltd_ipc;
+struct peltd_supervisor;
+struct pelt_ipc_client;
 
-#define OWE_INTRO_SHOWN_WAITERS 4
+#define PELT_INTRO_SHOWN_WAITERS 4
 
-enum owed_engine {
-    OWE_ENGINE_NONE = 0,
-    OWE_ENGINE_SHELL = 1,
-    OWE_ENGINE_RENDERER = 2,
+enum peltd_engine {
+    PELT_ENGINE_NONE = 0,
+    PELT_ENGINE_SHELL = 1,
+    PELT_ENGINE_RENDERER = 2,
 };
 
-enum owed_intro_phase {
-    OWE_INTRO_IDLE = 0,
-    OWE_INTRO_PREPARING = 1,
-    OWE_INTRO_PLAYING = 2,
-    OWE_INTRO_FINISHING = 3,
+enum peltd_intro_phase {
+    PELT_INTRO_IDLE = 0,
+    PELT_INTRO_PREPARING = 1,
+    PELT_INTRO_PLAYING = 2,
+    PELT_INTRO_FINISHING = 3,
 };
 
-typedef struct owed_app {
-    owe_config_t config;
-    struct owed_watch *watch;
-    struct owed_hypr *hypr;
-    struct owed_power *power;
-    struct owed_policy *policy;
-    struct owed_ipc *ipc;
-    struct owed_supervisor *supervisor;
+typedef struct peltd_app {
+    pelt_config_t config;
+    struct peltd_watch *watch;
+    struct peltd_hypr *hypr;
+    struct peltd_power *power;
+    struct peltd_policy *policy;
+    struct peltd_ipc *ipc;
+    struct peltd_supervisor *supervisor;
     bool running;
     bool always_animate;
 
@@ -55,7 +55,7 @@ typedef struct owed_app {
      * it, so after a failed release the shell is asked to draw the still again. */
     bool shell_resync;
     int64_t renderer_retry_at_ms;
-    /* Until this time a shell owed has never reached may still be starting. */
+    /* Until this time a shell peltd has never reached may still be starting. */
     int64_t shell_start_until_ms;
     int64_t renderer_warm_until_ms;
     bool intro_prepared;
@@ -95,7 +95,7 @@ typedef struct owed_app {
     bool media_ready;
     int64_t media_deadline_ms;
 
-    owed_async_job_t *job;
+    peltd_async_job_t *job;
     bool job_is_poster;
     char fail_path[4096];
     char poster_fail_path[4096];
@@ -112,8 +112,8 @@ typedef struct owed_app {
     bool intro_renderer_lost; /* the renderer restarted under the intro, which it no longer has */
     /* Requests answered once the intro's first frame is on screen, or the intro
      * ends without it. Each slot is a client and the generation it had. */
-    struct owe_ipc_client *intro_shown_waiters[OWE_INTRO_SHOWN_WAITERS];
-    uint64_t intro_shown_generations[OWE_INTRO_SHOWN_WAITERS];
+    struct pelt_ipc_client *intro_shown_waiters[PELT_INTRO_SHOWN_WAITERS];
+    uint64_t intro_shown_generations[PELT_INTRO_SHOWN_WAITERS];
     dev_t intro_still_dev; /* the still file the intro started from and ends on */
     ino_t intro_still_ino;
     char intro_result[16];
@@ -124,26 +124,26 @@ typedef struct owed_app {
     bool intro_handoff_paused;
     int64_t intro_phase_deadline_ms;
     unsigned long source_generation;
-} owed_app_t;
+} peltd_app_t;
 
-owed_app_t *owed_app_get(void);
+peltd_app_t *peltd_app_get(void);
 
-void owed_app_on_background_changed(const char *resolved_path);
-void owed_app_on_policy_changed(void);
-void owed_app_on_job_done(void);
-void owed_app_on_renderer_restarted(void);
-void owed_app_apply_policy(void);
-const char *owed_app_engine(void);
-bool owed_app_renderer_expected(void);
-void owed_app_refresh_monitors_if_idle(void);
+void peltd_app_on_background_changed(const char *resolved_path);
+void peltd_app_on_policy_changed(void);
+void peltd_app_on_job_done(void);
+void peltd_app_on_renderer_restarted(void);
+void peltd_app_apply_policy(void);
+const char *peltd_app_engine(void);
+bool peltd_app_renderer_expected(void);
+void peltd_app_refresh_monitors_if_idle(void);
 
-int owed_app_start_intro(const char *path, bool from_still, bool hold);
-int owed_app_play_intro(void);
-int owed_app_warm_renderer(void);
-int owed_app_prepare_intro(const char *path);
-void owed_app_poll_intro(void);
-void owed_app_stop_intro(const char *reason);
-bool owed_app_intro_active(void);
-bool owed_app_intro_still_is(const char *path);
-const char *owed_app_intro_result(void);
-void owed_app_wait_intro_shown(struct owe_ipc_client *client);
+int peltd_app_start_intro(const char *path, bool from_still, bool hold);
+int peltd_app_play_intro(void);
+int peltd_app_warm_renderer(void);
+int peltd_app_prepare_intro(const char *path);
+void peltd_app_poll_intro(void);
+void peltd_app_stop_intro(const char *reason);
+bool peltd_app_intro_active(void);
+bool peltd_app_intro_still_is(const char *path);
+const char *peltd_app_intro_result(void);
+void peltd_app_wait_intro_shown(struct pelt_ipc_client *client);

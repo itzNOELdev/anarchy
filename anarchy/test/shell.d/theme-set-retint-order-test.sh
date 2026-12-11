@@ -101,11 +101,11 @@ else
   echo "ready"
 fi
 STUB
-cat >"$commands/owe" <<'STUB'
+cat >"$commands/pelt" <<'STUB'
 #!/bin/bash
 [[ $1 != "render" ]]
 STUB
-chmod +x "$commands/anarchy-notification-send" "$commands/hyprctl" "$commands/anarchy-shell" "$commands/owe"
+chmod +x "$commands/anarchy-notification-send" "$commands/hyprctl" "$commands/anarchy-shell" "$commands/pelt"
 
 set_theme() {
   : >"$log"

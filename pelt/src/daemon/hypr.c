@@ -15,7 +15,7 @@
 #include "log.h"
 #include "yyjson.h"
 
-struct owed_hypr {
+struct peltd_hypr {
     char sock_dir[PATH_MAX];
     int event_fd;
     char event_buf[65536];
@@ -35,7 +35,7 @@ struct owed_hypr {
 /* The session environment keeps the Hyprland signature from login. A
  * compositor restart starts a new instance with a new signature, so fall
  * back to the newest runtime instance that has an event socket. */
-static void resolve_sock_dir(struct owed_hypr *h) {
+static void resolve_sock_dir(struct peltd_hypr *h) {
     const char *runtime = getenv("XDG_RUNTIME_DIR");
     const char *sig = getenv("HYPRLAND_INSTANCE_SIGNATURE");
     char root[PATH_MAX];
@@ -94,26 +94,26 @@ static void resolve_sock_dir(struct owed_hypr *h) {
     }
 }
 
-static int connect_socket(struct owed_hypr *h, const char *name) {
+static int connect_socket(struct peltd_hypr *h, const char *name) {
     char path[PATH_MAX + 32];
     if (!h->sock_dir[0]) return -1;
     snprintf(path, sizeof(path), "%s/%s", h->sock_dir, name);
-    int fd = owe_ipc_connect(path);
-    if (fd >= 0) owe_ipc_set_timeout(fd, 250);
+    int fd = pelt_ipc_connect(path);
+    if (fd >= 0) pelt_ipc_set_timeout(fd, 250);
     return fd;
 }
 
-static void reconnect(struct owed_hypr *h) {
+static void reconnect(struct peltd_hypr *h) {
     if (h->event_fd >= 0) return;
     resolve_sock_dir(h);
     h->event_fd = connect_socket(h, ".socket2.sock");
     if (h->event_fd >= 0) {
         fcntl(h->event_fd, F_SETFL, O_NONBLOCK);
-        OWE_INFO("hyprland connected at %s", h->sock_dir);
+        PELT_INFO("hyprland connected at %s", h->sock_dir);
     }
 }
 
-static int request_doc(struct owed_hypr *h, const char *cmd, yyjson_doc **out, bool object) {
+static int request_doc(struct peltd_hypr *h, const char *cmd, yyjson_doc **out, bool object) {
     int fd = connect_socket(h, ".socket.sock");
     if (fd < 0) return -1;
     char req[64];
@@ -147,12 +147,12 @@ done:
     return 0;
 }
 
-static void recompute(struct owed_hypr *h, bool check_drm) {
+static void recompute(struct peltd_hypr *h, bool check_drm) {
     bool fs = h->any_fullscreen, vis = h->any_window_visible, off = h->all_monitors_off;
     bool locked = h->locked;
-    h->any_fullscreen = owe_outputs_covered_docs(h->clients_doc, h->monitors_doc, true);
-    h->any_window_visible = owe_outputs_covered_docs(h->clients_doc, h->monitors_doc, false);
-    owe_outputs_covered_list(h->clients_doc, h->monitors_doc, true, h->covered, sizeof(h->covered));
+    h->any_fullscreen = pelt_outputs_covered_docs(h->clients_doc, h->monitors_doc, true);
+    h->any_window_visible = pelt_outputs_covered_docs(h->clients_doc, h->monitors_doc, false);
+    pelt_outputs_covered_list(h->clients_doc, h->monitors_doc, true, h->covered, sizeof(h->covered));
     h->locked = false;
     if (h->monitors_doc) {
         yyjson_val *root = yyjson_doc_get_root(h->monitors_doc), *m;
@@ -165,8 +165,8 @@ static void recompute(struct owed_hypr *h, bool check_drm) {
             bool powered = !dpms || (yyjson_is_bool(dpms) ? yyjson_get_bool(dpms) : yyjson_get_int(dpms) != 0);
             if (!yyjson_get_bool(yyjson_obj_get(m, "disabled")) && powered) lit++;
             /* A held ext-session-lock is one reason a monitor cannot go
-             * solitary. Omarchy's lock never tells logind, so this is the
-             * lock state OWE can see. */
+             * solitary. Anarchy's lock never tells logind, so this is the
+             * lock state PELT can see. */
             if (yyjson_is_arr(blockers)) {
                 size_t bi, bn;
                 yyjson_val *b;
@@ -179,24 +179,24 @@ static void recompute(struct owed_hypr *h, bool check_drm) {
         }
         h->all_monitors_off = h->monitor_count > 0 && lit == 0;
     }
-    if (check_drm) h->drm_off = owe_drm_all_off("/sys/class/drm");
+    if (check_drm) h->drm_off = pelt_drm_all_off("/sys/class/drm");
     if (h->drm_off >= 0) h->all_monitors_off = h->drm_off != 0;
     if (fs != h->any_fullscreen || vis != h->any_window_visible || off != h->all_monitors_off ||
         locked != h->locked)
-        owed_app_on_policy_changed();
+        peltd_app_on_policy_changed();
 }
 
-void owed_hypr_refresh_clients(struct owed_hypr *h) {
+void peltd_hypr_refresh_clients(struct peltd_hypr *h) {
     if (h && request_doc(h, "clients", &h->clients_doc, false) == 0) recompute(h, false);
 }
 
-void owed_hypr_refresh_monitors(struct owed_hypr *h) {
+void peltd_hypr_refresh_monitors(struct peltd_hypr *h) {
     if (h && request_doc(h, "monitors", &h->monitors_doc, false) == 0) recompute(h, true);
 }
 
-/* Omarchy turns animations off, by its toggle or on a session that renders
+/* Anarchy turns animations off, by its toggle or on a session that renders
  * on the CPU, through Hyprland's own option. */
-static void refresh_animations(struct owed_hypr *h) {
+static void refresh_animations(struct peltd_hypr *h) {
     yyjson_doc *doc = NULL;
     if (request_doc(h, "getoption animations:enabled", &doc, true) != 0) return;
     yyjson_val *root = yyjson_doc_get_root(doc);
@@ -206,7 +206,7 @@ static void refresh_animations(struct owed_hypr *h) {
     h->animations_off = off;
 }
 
-void owed_hypr_refresh(struct owed_hypr *h) {
+void peltd_hypr_refresh(struct peltd_hypr *h) {
     if (!h) return;
     request_doc(h, "clients", &h->clients_doc, false);
     request_doc(h, "monitors", &h->monitors_doc, false);
@@ -214,27 +214,27 @@ void owed_hypr_refresh(struct owed_hypr *h) {
     recompute(h, true);
 }
 
-void owed_hypr_tick(struct owed_hypr *h) {
+void peltd_hypr_tick(struct peltd_hypr *h) {
     if (!h) return;
     bool disconnected = h->event_fd < 0;
     reconnect(h);
-    if (disconnected && h->event_fd >= 0) owed_hypr_refresh(h);
-    else owed_hypr_refresh_monitors(h);
+    if (disconnected && h->event_fd >= 0) peltd_hypr_refresh(h);
+    else peltd_hypr_refresh_monitors(h);
 }
 
-struct owed_hypr *owed_hypr_new(void) {
-    struct owed_hypr *h = calloc(1, sizeof(*h));
+struct peltd_hypr *peltd_hypr_new(void) {
+    struct peltd_hypr *h = calloc(1, sizeof(*h));
     if (!h) return NULL;
     h->event_fd = -1;
     h->drm_off = -1;
     reconnect(h);
     if (h->event_fd >= 0) {
-        owed_hypr_refresh(h);
+        peltd_hypr_refresh(h);
     }
     return h;
 }
 
-void owed_hypr_free(struct owed_hypr *h) {
+void peltd_hypr_free(struct peltd_hypr *h) {
     if (!h) return;
     if (h->event_fd >= 0) close(h->event_fd);
     yyjson_doc_free(h->clients_doc);
@@ -242,14 +242,14 @@ void owed_hypr_free(struct owed_hypr *h) {
     free(h);
 }
 
-int owed_hypr_event_fd(struct owed_hypr *h) { return h ? h->event_fd : -1; }
+int peltd_hypr_event_fd(struct peltd_hypr *h) { return h ? h->event_fd : -1; }
 
 static bool event_is(const char *event, const char *name) {
     size_t len = strlen(name);
     return strncmp(event, name, len) == 0 && event[len] == '>' && event[len + 1] == '>';
 }
 
-int owed_hypr_poll(struct owed_hypr *h) {
+int peltd_hypr_poll(struct peltd_hypr *h) {
     if (!h || h->event_fd < 0) return 0;
     ssize_t n = recv(h->event_fd, h->event_buf + h->event_len, sizeof(h->event_buf) - h->event_len - 1, 0);
     if (n <= 0) {
@@ -298,10 +298,10 @@ int owed_hypr_poll(struct owed_hypr *h) {
     return (need_clients || need_monitors) ? 1 : 0;
 }
 
-bool owed_hypr_any_fullscreen(struct owed_hypr *h) { return h && h->any_fullscreen; }
-bool owed_hypr_any_window_visible(struct owed_hypr *h) { return h && h->any_window_visible; }
-bool owed_hypr_all_monitors_off(struct owed_hypr *h) { return h && h->all_monitors_off; }
-bool owed_hypr_locked(struct owed_hypr *h) { return h && h->locked; }
-bool owed_hypr_animations_off(struct owed_hypr *h) { return h && h->animations_off; }
-int owed_hypr_monitor_count(struct owed_hypr *h) { return h ? h->monitor_count : 0; }
-const char *owed_hypr_covered_names(struct owed_hypr *h) { return h ? h->covered : ""; }
+bool peltd_hypr_any_fullscreen(struct peltd_hypr *h) { return h && h->any_fullscreen; }
+bool peltd_hypr_any_window_visible(struct peltd_hypr *h) { return h && h->any_window_visible; }
+bool peltd_hypr_all_monitors_off(struct peltd_hypr *h) { return h && h->all_monitors_off; }
+bool peltd_hypr_locked(struct peltd_hypr *h) { return h && h->locked; }
+bool peltd_hypr_animations_off(struct peltd_hypr *h) { return h && h->animations_off; }
+int peltd_hypr_monitor_count(struct peltd_hypr *h) { return h ? h->monitor_count : 0; }
+const char *peltd_hypr_covered_names(struct peltd_hypr *h) { return h ? h->covered : ""; }

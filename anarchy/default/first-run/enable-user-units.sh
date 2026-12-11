@@ -17,7 +17,7 @@ anarchy-input-method configure --defaults || echo "Input method defaults deferre
 # stall the user manager during first-login startup.
 units=(
   bt-agent.service
-  owed.service
+  peltd.service
   anarchy-recover-internal-monitor.service
   anarchy-sleep-lock.service
   anarchy-fcitx5.service
@@ -43,5 +43,5 @@ for unit in "${enabled[@]}"; do
   systemctl --user start "$unit" || failed=1
 done
 
-anarchy-hook-install theme-set /usr/share/owe/10-owe-sync
+anarchy-hook-install theme-set /usr/share/pelt/10-pelt-sync
 exit "$failed"

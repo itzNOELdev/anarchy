@@ -4,7 +4,7 @@ import Quickshell.Io
 import "services"
 
 // Drives the real BackgroundIntro framePoll/frameStatus loop against a failing
-// `owe` stub on PATH, verifying polling cuts off after 5 consecutive failures
+// `pelt` stub on PATH, verifying polling cuts off after 5 consecutive failures
 // and reveals the theme cover instead of spinning until the 10s fallback, and
 // verifies outgoingFrame does not retain one-shot cover snapshots in Qt's
 // pixmap cache across transitions.
@@ -165,12 +165,12 @@ ShellRoot {
     interval: 2000
     repeat: false
     onTriggered: {
-      root.fail("framePoll did not stop and reveal theme within 2000ms after consecutive owe failures")
+      root.fail("framePoll did not stop and reveal theme within 2000ms after consecutive pelt failures")
       root.writeResult()
     }
   }
 
-  // Wait after reveal to ensure no further owe polls fire.
+  // Wait after reveal to ensure no further pelt polls fire.
   Timer {
     id: settleTimer
     interval: 300

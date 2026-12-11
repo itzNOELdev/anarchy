@@ -18,7 +18,7 @@ You can find a huge collection of cool curated backgrounds in [dharmx/walls](htt
 
 Backgrounds can be videos as well as stills. Drop an `mp4`, `m4v`, `mov`, `webm`, `mkv`, or `avi` file in the same folder and it appears alongside the images.
 
-Videos are played by the OWE wallpaper engine. It decodes the video once for all monitors, plays its sound through the default audio output, and stops playback whenever nothing can see it. A video wallpaper still costs far more power than a still one.
+Videos are played by the Pelt wallpaper engine. It decodes the video once for all monitors, plays its sound through the default audio output, and stops playback whenever nothing can see it. A video wallpaper still costs far more power than a still one.
 
 The lock screen shows a still frame of a video background, the same way it shows a still frame of an animated GIF.
 

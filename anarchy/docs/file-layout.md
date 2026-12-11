@@ -324,7 +324,7 @@ first runs `anarchy-provision-user || true` so finalize catches up if it
 never ran, then handles the steps that need a running graphical session
 and/or a working user systemd instance:
 
-- `default/first-run/enable-user-units.sh` — enables the shipped user units (`bt-agent`, `owed`, `anarchy-sleep-lock`, `anarchy-recover-internal-monitor`, `anarchy-fcitx5.service`, `anarchy-crash-watch.service`, `anarchy-clock-resync.timer`) with `--no-reload`, runs a single `systemctl --user daemon-reload`, and starts each enabled unit so they run in the first session too. Done here, not at finalize, because the user manager isn't reachable from the ISO chroot; `ConditionPath*` in the unit files keeps services inert when they don't apply.
+- `default/first-run/enable-user-units.sh` — enables the shipped user units (`bt-agent`, `peltd`, `anarchy-sleep-lock`, `anarchy-recover-internal-monitor`, `anarchy-fcitx5.service`, `anarchy-crash-watch.service`, `anarchy-clock-resync.timer`) with `--no-reload`, runs a single `systemctl --user daemon-reload`, and starts each enabled unit so they run in the first session too. Done here, not at finalize, because the user manager isn't reachable from the ISO chroot; `ConditionPath*` in the unit files keeps services inert when they don't apply.
 - `default/first-run/gnome-theme.sh`,
   `default/first-run/gtk-primary-paste.sh`,
   `default/first-run/gtk-window-buttons.sh` — GNOME/GTK settings that

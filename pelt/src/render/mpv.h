@@ -2,35 +2,35 @@
 
 #include <stdbool.h>
 
-struct owe_mpv;
-struct owe_wayland;
-struct owe_output;
+struct pelt_mpv;
+struct pelt_wayland;
+struct pelt_output;
 
-struct owe_mpv *owe_mpv_new(struct owe_wayland *wl);
-void owe_mpv_free(struct owe_mpv *m);
+struct pelt_mpv *pelt_mpv_new(struct pelt_wayland *wl);
+void pelt_mpv_free(struct pelt_mpv *m);
 
-int owe_mpv_load(struct owe_mpv *m, const char *path, bool loop);
-void owe_mpv_stop(struct owe_mpv *m);
-void owe_mpv_set_paused(struct owe_mpv *m, bool paused);
-void owe_mpv_set_muted(struct owe_mpv *m, bool muted);
-bool owe_mpv_eof(struct owe_mpv *m);
+int pelt_mpv_load(struct pelt_mpv *m, const char *path, bool loop);
+void pelt_mpv_stop(struct pelt_mpv *m);
+void pelt_mpv_set_paused(struct pelt_mpv *m, bool paused);
+void pelt_mpv_set_muted(struct pelt_mpv *m, bool muted);
+bool pelt_mpv_eof(struct pelt_mpv *m);
 
-bool owe_mpv_has_video(struct owe_mpv *m);
-bool owe_mpv_is_paused(struct owe_mpv *m);
-bool owe_mpv_ready(struct owe_mpv *m);
-bool owe_mpv_has_frame(struct owe_mpv *m);
-const char *owe_mpv_path(struct owe_mpv *m);
-int owe_mpv_video_size(struct owe_mpv *m, int *w, int *h);
+bool pelt_mpv_has_video(struct pelt_mpv *m);
+bool pelt_mpv_is_paused(struct pelt_mpv *m);
+bool pelt_mpv_ready(struct pelt_mpv *m);
+bool pelt_mpv_has_frame(struct pelt_mpv *m);
+const char *pelt_mpv_path(struct pelt_mpv *m);
+int pelt_mpv_video_size(struct pelt_mpv *m, int *w, int *h);
 
-int owe_mpv_fd(struct owe_mpv *m);
-bool owe_mpv_process_updates(struct owe_mpv *m);
-void owe_mpv_render_output(struct owe_mpv *m, struct owe_output *out);
-int owe_mpv_render_fbo(struct owe_mpv *m, int fbo, int w, int h);
-int owe_mpv_prepare_frame(struct owe_mpv *m, int w, int h);
-int owe_mpv_snapshot(struct owe_mpv *m, const char *path, int w, int h);
-void owe_mpv_report_swap(struct owe_mpv *m);
-double owe_mpv_time_pos(struct owe_mpv *m);
+int pelt_mpv_fd(struct pelt_mpv *m);
+bool pelt_mpv_process_updates(struct pelt_mpv *m);
+void pelt_mpv_render_output(struct pelt_mpv *m, struct pelt_output *out);
+int pelt_mpv_render_fbo(struct pelt_mpv *m, int fbo, int w, int h);
+int pelt_mpv_prepare_frame(struct pelt_mpv *m, int w, int h);
+int pelt_mpv_snapshot(struct pelt_mpv *m, const char *path, int w, int h);
+void pelt_mpv_report_swap(struct pelt_mpv *m);
+double pelt_mpv_time_pos(struct pelt_mpv *m);
 /* How many copies of the file the current loop plays as; 1 for a file on its own. */
-int owe_mpv_loop_copies(struct owe_mpv *m);
-const char *owe_mpv_error(struct owe_mpv *m);
-const char *owe_mpv_hwdec(struct owe_mpv *m);
+int pelt_mpv_loop_copies(struct pelt_mpv *m);
+const char *pelt_mpv_error(struct pelt_mpv *m);
+const char *pelt_mpv_hwdec(struct pelt_mpv *m);

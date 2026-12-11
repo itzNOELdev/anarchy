@@ -2,35 +2,35 @@
 
 #include <stdbool.h>
 
-struct owe_still;
-struct owe_wayland;
-struct owe_egl;
-struct owe_output;
+struct pelt_still;
+struct pelt_wayland;
+struct pelt_egl;
+struct pelt_output;
 
-struct owe_still *owe_still_new(struct owe_wayland *wl, struct owe_egl *egl);
-void owe_still_free(struct owe_still *s);
+struct pelt_still *pelt_still_new(struct pelt_wayland *wl, struct pelt_egl *egl);
+void pelt_still_free(struct pelt_still *s);
 
-int owe_still_start(struct owe_still *s, const char *path, int max_w, int max_h);
-int owe_still_poll(struct owe_still *s);
-int owe_still_fd(struct owe_still *s);
-void owe_still_cancel(struct owe_still *s);
-bool owe_still_busy(struct owe_still *s);
-bool owe_still_transition_waiting(struct owe_still *s);
-int owe_still_decoded_max(struct owe_still *s, int *w, int *h);
+int pelt_still_start(struct pelt_still *s, const char *path, int max_w, int max_h);
+int pelt_still_poll(struct pelt_still *s);
+int pelt_still_fd(struct pelt_still *s);
+void pelt_still_cancel(struct pelt_still *s);
+bool pelt_still_busy(struct pelt_still *s);
+bool pelt_still_transition_waiting(struct pelt_still *s);
+int pelt_still_decoded_max(struct pelt_still *s, int *w, int *h);
 
-void owe_still_unload(struct owe_still *s);
-bool owe_still_has_image(struct owe_still *s);
-const char *owe_still_path(struct owe_still *s);
+void pelt_still_unload(struct pelt_still *s);
+bool pelt_still_has_image(struct pelt_still *s);
+const char *pelt_still_path(struct pelt_still *s);
 
-bool owe_still_render_output(struct owe_still *s, struct owe_output *out);
-void owe_still_render_opaque(struct owe_still *s, struct owe_output *out);
-bool owe_still_render_overlay(struct owe_still *s, struct owe_output *out);
-void owe_still_set_fade_ms(struct owe_still *s, int ms);
-void owe_still_set_fade_out(struct owe_still *s, int ms);
-void owe_still_set_fade_in(struct owe_still *s, int ms);
-void owe_still_set_held(struct owe_still *s, bool held);
-bool owe_still_fade_done(struct owe_still *s);
-bool owe_still_fades_out(struct owe_still *s);
-bool owe_still_held(struct owe_still *s);
-bool owe_still_needs_frames(struct owe_still *s);
-bool owe_still_opaque(struct owe_still *s);
+bool pelt_still_render_output(struct pelt_still *s, struct pelt_output *out);
+void pelt_still_render_opaque(struct pelt_still *s, struct pelt_output *out);
+bool pelt_still_render_overlay(struct pelt_still *s, struct pelt_output *out);
+void pelt_still_set_fade_ms(struct pelt_still *s, int ms);
+void pelt_still_set_fade_out(struct pelt_still *s, int ms);
+void pelt_still_set_fade_in(struct pelt_still *s, int ms);
+void pelt_still_set_held(struct pelt_still *s, bool held);
+bool pelt_still_fade_done(struct pelt_still *s);
+bool pelt_still_fades_out(struct pelt_still *s);
+bool pelt_still_held(struct pelt_still *s);
+bool pelt_still_needs_frames(struct pelt_still *s);
+bool pelt_still_opaque(struct pelt_still *s);

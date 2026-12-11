@@ -219,7 +219,7 @@ bgCtx.nativeSizes['/wall/a.webp'] = { width: 5120, height: 2880, signature: 'sig
 bgCtx.backgrounds.instances[0].backgroundReady = true
 bgCtx.backgrounds.instances[0].decodeSize = origDecodeSize
 
-// Suspended desktop background (e.g. OWE active): preload stays active.
+// Suspended desktop background (e.g. Pelt active): preload stays active.
 bgCtx.suspended = true
 assertEqual(lockCtx.desktopStillEntry(dp1), null, 'suspended desktop background does not suppress lock preload')
 bgCtx.suspended = false

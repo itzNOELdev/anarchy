@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# One cached frame shared by all lock outputs, including when OWE is paused.
+# One cached frame shared by all lock outputs, including when Pelt is paused.
 set -euo pipefail
 
 source_path=$1

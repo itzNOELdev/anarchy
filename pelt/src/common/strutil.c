@@ -3,7 +3,7 @@
 #include <ctype.h>
 #include <string.h>
 
-bool owe_has_suffix_ci(const char *path, const char *suffix) {
+bool pelt_has_suffix_ci(const char *path, const char *suffix) {
     size_t plen;
     size_t slen;
     size_t i;
@@ -24,7 +24,7 @@ bool owe_has_suffix_ci(const char *path, const char *suffix) {
     return true;
 }
 
-owe_media_kind_t owe_kind_from_path(const char *path) {
+pelt_media_kind_t pelt_kind_from_path(const char *path) {
     static const char *video[] = {
         ".mp4",  ".m4v", ".mov", ".webm", ".mkv", ".avi", ".mpeg", ".mpg", ".ts",
         ".m2ts", ".mts", ".wmv", ".asf",  ".flv", ".f4v", ".ogv",  ".3gp", ".3g2",
@@ -34,38 +34,38 @@ owe_media_kind_t owe_kind_from_path(const char *path) {
                                    ".tiff", ".avif", ".jxl", ".heic", ".heif", NULL };
     size_t i;
     if (!path || !*path) {
-        return OWE_KIND_UNKNOWN;
+        return PELT_KIND_UNKNOWN;
     }
-    if (owe_has_suffix_ci(path, ".gif")) {
-        return OWE_KIND_GIF;
+    if (pelt_has_suffix_ci(path, ".gif")) {
+        return PELT_KIND_GIF;
     }
     for (i = 0; video[i]; i++) {
-        if (owe_has_suffix_ci(path, video[i])) {
-            return OWE_KIND_VIDEO;
+        if (pelt_has_suffix_ci(path, video[i])) {
+            return PELT_KIND_VIDEO;
         }
     }
     for (i = 0; still[i]; i++) {
-        if (owe_has_suffix_ci(path, still[i])) {
-            return OWE_KIND_STILL;
+        if (pelt_has_suffix_ci(path, still[i])) {
+            return PELT_KIND_STILL;
         }
     }
-    return OWE_KIND_UNKNOWN;
+    return PELT_KIND_UNKNOWN;
 }
 
-const char *owe_kind_to_string(owe_media_kind_t kind) {
+const char *pelt_kind_to_string(pelt_media_kind_t kind) {
     switch (kind) {
-    case OWE_KIND_STILL:
+    case PELT_KIND_STILL:
         return "still";
-    case OWE_KIND_VIDEO:
+    case PELT_KIND_VIDEO:
         return "video";
-    case OWE_KIND_GIF:
+    case PELT_KIND_GIF:
         return "gif";
     default:
         return "unknown";
     }
 }
 
-void owe_trim(char *s) {
+void pelt_trim(char *s) {
     char *end;
     char *start = s;
     if (!s) {

@@ -144,7 +144,7 @@ grep -Fqx "$still_backgrounds/plain.png"$'\t'"$still_backgrounds/plain.png" <<<"
   fail "direct picker falls back to original still image when cache is empty" "$empty_still_rows"
 pass "direct picker handles legacy thumbnails, backslash paths, and empty caches"
 
-# Qt Multimedia ships for building apps; the shell itself plays video through OWE.
+# Qt Multimedia ships for building apps; the shell itself plays video through Pelt.
 if grep -rqs 'import QtMultimedia' "$ROOT/shell"; then
   fail "Qt Multimedia is no longer needed by the shell"
 fi

@@ -56,8 +56,8 @@ packaged = "\n".join(p.read_text() for p in pkgs_root.glob("*/PKGBUILD"))
 writer = re.compile(r"(?<![\w.-])(tee|cp|install|ln)(?![\w.-])|>\s*/usr/")
 target = re.compile(r"/usr/[A-Za-z0-9._@/+-]+")
 for code, writes in (
-  ("anarchy-hook-install theme-set /usr/share/owe/10-owe-sync", False),
-  ("sudo install -Dm644 10-owe-sync /usr/share/owe/10-owe-sync", True),
+  ("anarchy-hook-install theme-set /usr/share/pelt/10-pelt-sync", False),
+  ("sudo install -Dm644 10-pelt-sync /usr/share/pelt/10-pelt-sync", True),
   ("cp -f hook /usr/lib/systemd/system-sleep/hook", True),
   ("printf x | sudo tee /usr/share/x/y", True),
 ):
