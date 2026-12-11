@@ -43,9 +43,9 @@ anarchy version
 # Generate the diagnostic log (also written to /tmp/anarchy-debug.log)
 anarchy-debug --no-sudo --print
 
-# Interactive variant: `anarchy-debug` offers to upload the log to
-# logs.omarchy.org (expires after 24h) and prints a shareable URL to
-# include in the issue.
+# Interactive variant: with gh logged in, `anarchy-debug` offers to upload
+# the log as a secret gist and prints a shareable URL to include in the
+# issue.
 ```
 
 **Capture the problem on screen.** A screenshot or short recording of the bug is often worth more than the description: `anarchy capture screenshot region`, or `anarchy screenrecord --fullscreen` and `anarchy screenrecord --stop-recording`. Keep recordings short and focused on the misbehavior. When the bug or feature is visual, attach the capture with `gh --attach` wherever you file, comment, or open a PR (below).

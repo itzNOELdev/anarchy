@@ -15,8 +15,8 @@ separate `anarchy-pkgs` repository, under `pkgbuilds/`):
   the anarchy package installs (specifically before `useradd -m` and the
   limine bootloader install): all `/etc/skel/**`, `/etc/` drop-ins,
   package-owned system files under `/usr/share` and `/usr/lib`, fonts,
-  plymouth theme, boot splash hook and branding. Also ships the three debug binaries
-  (`anarchy-debug`, `anarchy-debug-idle`, `anarchy-upload-log`) needed by
+  plymouth theme, boot splash hook and branding. Also ships the two debug binaries
+  (`anarchy-debug`, `anarchy-debug-idle`) needed by
   the live ISO env.
 
 Two other packages live in `anarchy-pkgs` but stand alone:
@@ -73,8 +73,7 @@ anarchy/                            built into          installed at
 bin/anarchy-*                  ──►  anarchy             /usr/bin/anarchy-*
                                                         (and symlinks in /usr/share/anarchy/bin/)
 bin/anarchy-debug,
-bin/anarchy-debug-idle,
-bin/anarchy-upload-log         ──►  anarchy-settings    /usr/bin/  (needed before anarchy is installed)
+bin/anarchy-debug-idle         ──►  anarchy-settings    /usr/bin/  (needed before anarchy is installed)
 
 default/libalpm/hooks/*.hook
                                 ──►  anarchy             /usr/share/libalpm/hooks/*.hook
