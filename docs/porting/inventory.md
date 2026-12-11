@@ -85,6 +85,10 @@ Anarchy never patches an Omarchy project. Each one it depends on is soft-forked:
 | `burrow` | `burrow/` | `omacom/omarchy-screensaver` 1.3.1, MIT | Cargo, with `dook` as a path dependency; wayland-devel, libxkbcommon-devel | `/usr/bin/burrow` |
 | `kit` (three RPMs) | `kit/background`, `kit/launcher`, `kit/status` | `omacom/omarchy-tiny-background` 0.1.0, `-launcher` 0.1.2, `-status` 0.1.2, MIT | make; wayland-protocols, freetype, pixman, fontconfig | `kit-background`, `kit-launcher`, `kit-status` |
 | `warren` | `warren/` | `omacom/gliff` 0.5.1, MIT/BSD-2-Clause | Cargo; gtk4, libadwaita, libva, libdrm, vulkan-loader, nasm | `warren`, `warren-server`, `warren-probe` |
+| `stash` | `stash/` | `omacom/folio` 0.8.7, MIT | CMake, Qt 6 | `/usr/bin/stash`, its desktop files, FileManager1 service and file-chooser portal backend |
+| `albino` | `albino/` | `omacom/aether` 4.33.0, MIT | Go with Wails (webkit2gtk-4.1) and an npm-built frontend; `packageUpdateCommand` set to `anarchy-update` | `/usr/bin/albino` |
+| `den` | `den/` | `ipkalid/omarchy-settings` 1.7.0, MIT | qmake, Qt 6 | `/usr/bin/den` |
+| `rouse` | `rouse/` | `omacom/omarchy-splashd` 0.1.2, MIT | make; libdrm, freetype, libinput, libxkbcommon, libudev | `/usr/lib/anarchy-splash/rouse` |
 
 #### Build from upstream releases (not forked)
 
@@ -95,7 +99,6 @@ Software Omarchy doesn't own is packaged from its own releases, unforked.
 | `hyprland-preview-share-picker` | `WhySoBad/hyprland-preview-share-picker` 0.3.1+, MIT | Cargo; gtk4, gtk4-layer-shell | upstream name |
 | `qtengine` | `kossLAN/qtengine` 0.2.4, BSD-2-Clause | CMake, Qt 5 and 6, KF5 and KF6 config/colorscheme/iconthemes | upstream name |
 | `herdr` | `herdrdev/herdr` 0.9.5, Apache-2.0 | Cargo plus Zig (Fedora has both) | upstream name |
-| `flea` | `thisisgm/flea` v0.4.3, MIT | Repackage the x86_64 release tarball (checked against its `.sha256`) with its desktop file, FileManager1 service and portal files | upstream name |
 | `anarchy-nvim` | LazyVim starter, as Omarchy's `omarchy-nvim` 2026.9.21 does it | Fetch the starter and plugins at build time (nodejs, tree-sitter-cli), install under `/usr/share/anarchy-nvim` | see Task 5 Step 2 |
 | `usage` | `jdx/usage`, latest release | Cargo (`usage-cli`) | `/usr/bin/usage` |
 | `playwright-cli` | npm `@playwright/cli` 0.1.26 | The npm package installed under `/usr/lib/node_modules` at build time, with a `/usr/bin` link; requires `nodejs` | `/usr/bin/playwright-cli` |
@@ -105,14 +108,14 @@ Software Omarchy doesn't own is packaged from its own releases, unforked.
 
 A bootc image takes its software from RPMs only, so none of these goes through Mise or npm at runtime.
 
-`anarchy-splashd` (native boot splash) waits for Task 17.
+`rouse` is packaged now; building it into the initramfs waits for Task 17.
 
 ### Dropped
 
 | Packages | Reason |
 | --- | --- |
 | `omarchy-themes-intros` `omarchy-themes-loops` | Theme video assets; each theme ships one generated wallpaper instead |
-| `aether` `cliamp` `fantasi` `flowtunes` `folio` `hype` `monologue` `omacalc` `omacut` `omaview` `omawrite` `plain` `signed` `obsidian` `libreoffice-fresh` `pinta` `localsend` `google-chrome` `superwhisper-bin` `maplemono-nf-cn-basic` | Bundled or preinstalled apps; installable through Install where a route exists |
+| `cliamp` `fantasi` `flowtunes` `hype` `monologue` `omacalc` `omacut` `omaview` `omawrite` `plain` `signed` `obsidian` `libreoffice-fresh` `pinta` `localsend` `google-chrome` `superwhisper-bin` `maplemono-nf-cn-basic` | Bundled or preinstalled apps; installable through Install where a route exists |
 | `pacman-contrib` `expac` `yay` `base-devel` `kernel-modules-hook` `omarchy-boot-secure` | Arch tooling, bootloader, Secure Boot (Mink has `secureboot-enroll`) |
 | `docker` `docker-buildx` `docker-compose` `ufw` `ufw-docker` | Podman and firewalld from Mink |
 | `omarchy-power-profiles-daemon` | Mink ships upstream `power-profiles-daemon`; Omarchy's fork adds profiles for ARM machines only |
@@ -128,7 +131,7 @@ A bootc image takes its software from RPMs only, so none of these goes through M
 | --- | --- | --- |
 | Terminal | `ghostty` 1.4.0 (`ferret-pkgs`), desktop ID `com.mitchellh.ghostty.desktop` | Available |
 | Browser | `helium-drm` 0.23.1.1 | Already in Mink |
-| Files | Flea (`thisisgm/flea`, MIT, Rust; v0.4.3 ships x86_64 release tarballs). Desktop ID `com.thisisgm.flea.desktop`; also ships `com.thisisgm.flea.FileManager1.service` and a file-chooser portal backend (`flea.portal`, `org.freedesktop.impl.portal.desktop.flea.service`); user keys in `~/.config/flea/keys.toml` | Not packaged for Fedora: Ferret build from the release tarball (Task 5) |
+| Files | `stash`, soft-forked from Omarchy's Folio. Desktop ID `stash.desktop`; also ships `org.anarchy.stash.FileManager1.service` and a file-chooser portal backend (`stash.portal`, `org.freedesktop.impl.portal.desktop.stash.service`) | Build in Task 5 |
 | Editor | `neovim` 0.12.7 in Mink; `anarchy-nvim` to be built | Build in Task 5 |
 
 ## Checks still to run with the packaged versions

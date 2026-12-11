@@ -137,7 +137,7 @@ Artwork comes from the project owner. Until it arrives, use plain placeholders t
 
 Work happens in `~/Projects/packages`, following that repo's own conventions and workflow.
 
-- [ ] **Step 1:** For each `needs-ferret-build` entry in `inventory.md`, add `<name>/build.sh` modelled on `helium-drm/build.sh` (repackaging a trusted upstream build, or building from source), one commit per package there. The soft-forked projects build from their folders in this repository at a pinned commit, the way `zutils-rs` builds from the Otter monorepo; the RPM-only tools (`usage`, `playwright-cli`, `disktree`, `try`, `ssh-tpm-agent`) build from their upstream releases.
+- [ ] **Step 1:** For each `needs-ferret-build` entry in `inventory.md`, add `<name>/build.sh` modelled on `helium-drm/build.sh` (repackaging a trusted upstream build, or building from source), one commit per package there. The soft-forked projects (including `stash`, `albino`, `den` and `rouse`) build from their folders in this repository at a pinned commit, the way `zutils-rs` builds from the Otter monorepo; the RPM-only tools (`usage`, `playwright-cli`, `disktree`, `try`, `ssh-tpm-agent`) build from their upstream releases.
 - [ ] **Step 2:** Add `anarchy-nvim/build.sh`: Anarchy's LazyVim config, `lazy-lock.json` and pre-fetched plugins under `/usr/share/anarchy-nvim`, loaded by Neovim only when the user has no `~/.config/nvim/init.lua` (a `sysinit.vim` or site `runtimepath` entry); works offline with an empty `~/.cache`.
 - [ ] **Step 3:** Confirm each package resolves: `dnf5 repoquery --repo=ferret-pkgs <name>` in the Mink base.
 
@@ -324,12 +324,13 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 - Modify: `build_files/packages.sh`, `bin/anarchy-launch-browser`, `-launch-files`, `-launch-files-cwd`, `-launch-editor`, `-launch-terminal`, `default/hypr/bindings/applications.lua`, `default/applications/mimeapps.list`, `default/xdg-terminal-exec/`, existing launcher and binding tests
 
 **Interfaces:**
-- Consumes: desktop IDs from `inventory.md` (Ghostty `com.mitchellh.ghostty.desktop`; Helium, Flea, Neovim as recorded) and `anarchy-nvim` from Task 5.
+- Consumes: desktop IDs from `inventory.md` (Ghostty `com.mitchellh.ghostty.desktop`; Helium, Stash, Neovim as recorded) and `anarchy-nvim` from Task 5.
 
-- [ ] **Step 1: Write the failing tests:** `test_browser_launches_helium`, `test_files_launches_flea`, `test_files_cwd_opens_flea_in_dir`, `test_editor_launches_packaged_nvim`, `test_terminal_launches_ghostty`, `test_user_default_browser_wins` (a user `mimeapps.list` naming another browser is used).
-- [ ] **Step 2: Run, expect FAIL. Step 3: Implement**, keeping every binding on its current key and plane. **Step 4: Run, expect PASS.** Commit per app: `"Make Ghostty the default terminal"`, `"Make Helium the default browser"`, `"Make Flea the default file manager"`, `"Make the packaged Neovim the default editor"`.
+- [ ] **Step 1: Write the failing tests:** `test_browser_launches_helium`, `test_files_launches_stash`, `test_files_cwd_opens_stash_in_dir`, `test_editor_launches_packaged_nvim`, `test_terminal_launches_ghostty`, `test_user_default_browser_wins` (a user `mimeapps.list` naming another browser is used).
+- [ ] **Step 2: Run, expect FAIL. Step 3: Implement**, keeping every binding on its current key and plane. **Step 4: Run, expect PASS.** Commit per app: `"Make Ghostty the default terminal"`, `"Make Helium the default browser"`, `"Make Stash the default file manager"`, `"Make the packaged Neovim the default editor"`.
 - [ ] **Step 5: VM check** `test/bootc-vm.d/apps-test.sh`: each hotkey opens its app; `xdg-open` with an HTTPS URL, a directory, a `.txt` and a `.pdf` opens the right app; Neovim edits offline with empty caches; a private browser window opens; the browser's file chooser comes from the portal. Commit: `"Check the default apps in a real session"`.
 - [ ] **Step 6: Gaps.** Check image preview, archives, USB drives and printing; record results in `inventory.md`; any addition is its own commit with its reason in the message.
+- [ ] **Step 7: Fit den and albino to Anarchy.** Den calls each Anarchy command by its Anarchy name (Omarchy's newer `setup-security-*` names map to Anarchy's `security-*` ones) and drops the panes bootc or Anarchy has no route for (pacman and AUR software, kernels, snapshots, boot backend, hibernation, factory reset, sync), with the Software pane going through Task 13's routes. Den runs as an RPM app, so its Omarchy plugin wrapper (`plugin/`, `manifest.json`, per-user install) goes. Albino's generated themes apply through `anarchy-theme-set` and its updates name `anarchy-update`. One commit per change, each with den's or albino's own tests.
 
 ---
 
@@ -424,11 +425,11 @@ test_available_uses_bootc_check()
 ### Task 17: Native boot splash (after the first release)
 
 **Files:**
-- Create in `~/Projects/packages`: `anarchy-splashd/build.sh` (the splash program from Omarchy's source, renamed)
+- Uses: the `rouse` RPM from Task 5 (the splash program, soft-forked from `omacom/omarchy-splashd`)
 - Create: `system_files/shared/usr/lib/dracut/modules.d/90anarchy-splash/` (`module-setup.sh` and hooks porting `etc/initcpio/install/anarchy-splash` and `hooks/anarchy-splash`)
 - Delete afterwards: `etc/initcpio/`, the Plymouth stand-in role of `default/splash/plymouth` if dracut needs another shape
 
-- [ ] **Step 1:** Package the splash program; confirm it installs from `ferret-pkgs`.
+- [ ] **Step 1:** Confirm the `rouse` RPM installs from `ferret-pkgs`.
 - [ ] **Step 2:** Write the dracut module: same files and behaviour as the mkinitcpio hook (keyboard layouts, disk unlock prompt, hand-off to the greeter), replacing Plymouth in the initramfs.
 - [ ] **Step 3: VM check** `test_boot_splash_hands_off`: boot shows the native splash, an encrypted VM disk unlocks through it, and the greeter appears without a blank gap.
 - [ ] **Step 4: Commits:** `"Build the Anarchy boot splash into the initramfs"`, then `"Remove the mkinitcpio splash hook"`.

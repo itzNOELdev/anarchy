@@ -24,7 +24,7 @@ Omarchy put user config in place three ways (`docs/file-layout.md`): `/etc/skel`
 | `starship.toml` | starship reads `STARSHIP_CONFIG`, else `$XDG_CONFIG_HOME/starship.toml` | launcher: shell setup sets `STARSHIP_CONFIG` to the image file only when the user has no `starship.toml` | 9 |
 | `fcitx5/config`, `fcitx5/conf/*.conf` | fcitx5 reads its config dirs including `$XDG_CONFIG_DIRS/fcitx5` (verify) and rewrites the user copy | native: `/etc/xdg/fcitx5/`; user changes written by fcitx5 itself | 8 |
 | `wireplumber/wireplumber.conf.d/*.conf` | WirePlumber reads `/usr/share/wireplumber/wireplumber.conf.d` and `/etc/wireplumber/...` | native: `/usr/share/wireplumber/wireplumber.conf.d/` | 8 |
-| `xdg-desktop-portal/hyprland-portals.conf` | xdg-desktop-portal reads `/usr/share/xdg-desktop-portal/` and `/etc/xdg-desktop-portal/` | native: `/usr/share/xdg-desktop-portal/hyprland-portals.conf`; the FileChooser entry points at Flea's portal backend once Flea is the default (Task 12) | 7 |
+| `xdg-desktop-portal/hyprland-portals.conf` | xdg-desktop-portal reads `/usr/share/xdg-desktop-portal/` and `/etc/xdg-desktop-portal/` | native: `/usr/share/xdg-desktop-portal/hyprland-portals.conf`; the FileChooser entry points at stash's portal backend | 7 |
 | `hyprland-mimeapps.list` | XDG MIME reads desktop-specific lists in `$XDG_CONFIG_DIRS` | native: `/etc/xdg/hyprland-mimeapps.list`; the user's own list wins | 12 |
 | `hyprland-preview-share-picker/config.yaml` | reads the user path (verify for a system path) | native if supported, else link | 7 |
 | `autostart/org.fcitx.Fcitx5.desktop`, `print-applet.desktop` | XDG autostart reads `/etc/xdg/autostart` | native: `/etc/xdg/autostart/` | 8 |
@@ -45,7 +45,7 @@ Omarchy put user config in place three ways (`docs/file-layout.md`): `/etc/skel`
 | `default/bashrc` → `~/.bashrc` | Replaced by `/etc/profile.d/anarchy.sh` (bash) and `/etc/zsh-ferret-overrides` (zsh) | 
 | `applications/*.desktop` → `~/.local/share/applications/` | Anarchy-owned launchers go to `/usr/share/applications/`; web apps are dropped |
 | `default/hypr/toggles/*.lua` → `~/.local/state/omarchy/toggles/hypr/` | Toggles are state: absent means off; the toggle command creates them |
-| `default/nautilus-python/extensions/*.py` | Dropped with Nautilus (Flea is the file manager) unless Task 12 keeps Nautilus |
+| `default/nautilus-python/extensions/*.py` | Dropped with Nautilus (stash is the file manager) unless Task 12 keeps Nautilus |
 | `config/omarchy/branding/{about,screensaver}.txt` | Read from the image; a user file overrides |
 | `.local/state/omarchy/migrations/*` | Dropped with the migration system |
 

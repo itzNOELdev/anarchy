@@ -5,12 +5,16 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | Path | What it holds |
 | --- | --- |
 | `anarchy/` | The desktop: commands (`bin/`), configs, the Quickshell shell, themes, icons, the manual and its tests. It is what `$ANARCHY_PATH` points at |
+| `albino/` | The theme maker (Go, Wails), soft fork of `omacom/aether` |
 | `burrow/` | The screensaver (Rust), soft fork of `omacom/omarchy-screensaver` |
 | `collar/` | The Hyprland plugin that draws floating windows' titlebars (C++), soft fork of `omacom/omarchy-hyprland-titlebars` |
+| `den/` | The Settings app (C++/Qt), soft fork of `ipkalid/omarchy-settings` |
 | `dook/` | Terminal text effects (Rust) that burrow draws with, soft fork of `omacom/ttfx` |
 | `kit/` | Tiny mode's background, launcher and status bar (C), soft forks of `omacom/omarchy-tiny-*` |
 | `pelt/` | The video wallpaper engine (C), soft fork of `omacom/owe` |
+| `rouse/` | The native boot splash and disk unlock (C), soft fork of `omacom/omarchy-splashd` |
 | `snare/` | Screenshots, annotation and text recognition (C++/Qt), soft fork of `omacom/omasnap` |
+| `stash/` | The file manager (C++/Qt), soft fork of `omacom/folio` |
 | `warren/` | Remote desktop for Hyprland (Rust), soft fork of `omacom/gliff` |
 | `nvim/` | Anarchy's Neovim setup (LazyVim), built into the `anarchy-nvim` RPM |
 | `docs/` | Repository-wide documents: the plans and specs under `docs/superpowers/` and the Omarchy porting inventory |

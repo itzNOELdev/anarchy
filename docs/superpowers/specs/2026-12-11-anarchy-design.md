@@ -44,14 +44,14 @@ Removed, because bootc or Mink replaces them or Anarchy does not ship them:
 - Omarchy's migration system, runner included. Bootc owns the system; user-side changes are handled where the file is read and by theme regeneration on login.
 - pacman, AUR, mkinitcpio, Limine, systemd-boot, Snapper and hibernation setup.
 - Platforms other than x86_64 and their hardware code.
-- Omarchy's bundled apps (Omacut, Monologue, Hype, Signed, Folio, Plain, Omawrite, Omacalc, Omaview), the preinstalled third-party apps and the bundled web apps.
+- Omarchy's bundled apps (Omacut, Monologue, Hype, Signed, Plain, Omawrite, Omacalc, Omaview), the preinstalled third-party apps and the bundled web apps.
 - Game Vibes, retro games and the Windows VM.
 - Omarchy's own local model server (`omarchy-local-ai`) and the Fantasi and Flowtunes apps built on it, voice mode, Google Chrome, the Xbox controller installer and the Arcade icon set. Running a model yourself stays possible through Ollama and LM Studio.
 - Omarchy-only project tooling (its plans, review bot, translation sync service, translated manuals).
 
 ### Omarchy projects Anarchy carries
 
-Anarchy never patches an Omarchy project. Each one the desktop depends on is soft-forked: its upstream is mirrored untouched as `itzNOELdev/<upstream-name>-fork`, and its code lives in this repository under a Ferret-style name (`snare`, `pelt`, `burrow`, `dook`, `kit`, `collar`, `warren`), built into an RPM by `ferret-linux/packages`. Software Omarchy doesn't own (Hyprland and its COPR packages, qtengine, herdr, Flea) is packaged from its upstream, unforked. A bootc image takes its software from RPMs only.
+Anarchy never patches an Omarchy project. Each one the desktop depends on is soft-forked: its upstream is mirrored untouched as `itzNOELdev/<upstream-name>-fork`, and its code lives in this repository under a Ferret-style name (`snare`, `pelt`, `burrow`, `dook`, `kit`, `collar`, `warren`, `stash`, `albino`, `rouse`), built into an RPM by `ferret-linux/packages`. ipkalid's Settings app for Omarchy is carried the same way, as `den`. Other software Omarchy doesn't own (Hyprland and its COPR packages, qtengine, herdr) is packaged from its upstream, unforked. A bootc image takes its software from RPMs only.
 
 A menu entry or binding is only shipped when the thing it runs exists in the image or is installable through one of the supported routes. A hardware control may be hidden when the hardware is absent.
 
@@ -61,7 +61,9 @@ A menu entry or binding is only shipped when the thing it runs exists in the ima
 | --- | --- | --- |
 | Terminal | Ghostty | `ferret-pkgs` |
 | Browser | Helium DRM | `ferret-pkgs` |
-| Files | Flea | packaged in `ferret-linux/packages` if not already available |
+| Files | Stash (Omarchy's Folio) | soft fork in this repository |
+| Settings | Den (ipkalid's Settings for Omarchy) | soft fork in this repository |
+| Theme maker | Albino (Omarchy's Aether) | soft fork in this repository |
 | Editor | Neovim with Anarchy's LazyVim setup | new `anarchy-nvim` RPM in `ferret-linux/packages` |
 
 Helium opens PDFs. No office suite, notes app, image editor, media editor, Flatpak store, disk utility or printer app is preinstalled. Before release, image preview, archives, removable drives and printing are checked against the shipped set; anything missing gets the smallest fix (one focused app or a backend), recorded with its reason. Configs for every terminal, editor and app Omarchy offers in Install stay, so an app installed later is themed and configured the Anarchy way.
@@ -70,7 +72,7 @@ Helium opens PDFs. No office suite, notes app, image editor, media editor, Flatp
 
 - greetd runs Omarchy's own greeter (`default/splash/`: Hyprland running a Quickshell login screen), rebranded.
 - The session is UWSM-managed Hyprland. The session entry starts Hyprland with the user's own `hyprland.lua` if one exists, otherwise with the image's.
-- Boot shows Omarchy's Plymouth theme rebranded as Anarchy's, replacing Mink's `zomac` theme; the initramfs is rebuilt so it carries it. Omarchy's native splash program (`omarchy-splashd`, which draws boot, disk unlock and the hand-off to the greeter without Plymouth) is ported afterwards as a separate step: it needs an RPM and a dracut module in place of its mkinitcpio hook.
+- Boot shows Omarchy's Plymouth theme rebranded as Anarchy's, replacing Mink's `zomac` theme; the initramfs is rebuilt so it carries it. Omarchy's native splash program (`omarchy-splashd`, carried as `rouse`, which draws boot, disk unlock and the hand-off to the greeter without Plymouth) is ported afterwards as a separate step: it needs an RPM and a dracut module in place of its mkinitcpio hook.
 - Secret Service is oo7 (`oo7-daemon`, `oo7-portal`, `pam_oo7`), Fedora's default, with gcr's SSH agent, as Norix does. Password logins unlock the keyring through PAM. Autologin and fingerprint or FIDO2 logins pass no password; if oo7 cannot offer them a keyring without a prompt, gnome-keyring is used for those logins only.
 - Portals: `xdg-desktop-portal-hyprland` and `xdg-desktop-portal-gtk`, as Omarchy uses.
 
@@ -178,4 +180,4 @@ Users verify with `cosign verify --key cosign.pub ghcr.io/<owner>/anarchy:latest
 
 ## Established during implementation
 
-Settled by evidence, not decided here: the exact Fedora and Ferret package names and versions (in particular a Hyprland that loads Lua config and a Quickshell with the Qt modules the shell uses), Flea's package and desktop ID, the base digests, whether negativo17 already sets `nvidia_drm modeset=1`, whether oo7 covers passwordless logins, routes for apps without an obvious Flatpak or Brew build (terminals in particular), and the Anarchy artwork (supplied by the project owner; placeholders until then).
+Settled by evidence, not decided here: the exact Fedora and Ferret package names and versions (in particular a Hyprland that loads Lua config and a Quickshell with the Qt modules the shell uses), the base digests, whether negativo17 already sets `nvidia_drm modeset=1`, whether oo7 covers passwordless logins, routes for apps without an obvious Flatpak or Brew build (terminals in particular), and the Anarchy artwork (supplied by the project owner; placeholders until then).
