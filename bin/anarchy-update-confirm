@@ -8,7 +8,7 @@ gum style --border normal --padding "1 2" \
   "• $(anarchy-i18n update.cannotStop)" \
   "• $(anarchy-i18n update.connectPower)" \
   "" \
-  "$(anarchy-i18n update.whatsNew "https://github.com/omacom/omarchy/releases/latest")"
+  "$(anarchy-i18n update.whatsNew "https://github.com/itzNOELdev/anarchy/releases/latest")"
 
 echo
 

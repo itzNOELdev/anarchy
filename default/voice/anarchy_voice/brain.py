@@ -912,7 +912,7 @@ def _web_lookup_tool(query: str, kind: str = "general", timeout: float = 4.0) ->
   q = (query or "").strip()
   if not q:
     return "error: empty query"
-  headers = {"User-Agent": "AnarchyVoice/1.0 (+https://omarchy.org)"}
+  headers = {"User-Agent": "AnarchyVoice/1.0 (+https://github.com/itzNOELdev/anarchy)"}
   deadline = time.monotonic() + max(1.0, float(timeout))
   max_bytes = 524288
   parts: list[str] = []
