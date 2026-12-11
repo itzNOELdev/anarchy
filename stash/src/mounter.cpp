@@ -64,7 +64,7 @@ struct MounterCallbacks {
         GError *error = nullptr;
         const bool ok = g_file_mount_enclosing_volume_finish(G_FILE(source), result, &error);
         if (self) {
-            // Mounted earlier (by Folio or another app) is as good as now.
+            // Mounted earlier (by Stash or another app) is as good as now.
             const bool already = error && g_error_matches(error, G_IO_ERROR, G_IO_ERROR_ALREADY_MOUNTED);
             if (ok || already) {
                 char *path = g_file_get_path(G_FILE(source));

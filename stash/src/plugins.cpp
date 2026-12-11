@@ -31,7 +31,7 @@ namespace {
 // What's wrong with a plugin goes to standard error (the journal), where
 // whoever writes one looks; the window says nothing about it.
 void complain(const QString &plugin, const QString &what) {
-    fprintf(stderr, "folio: plugin %s: %s\n", qPrintable(plugin), qPrintable(what));
+    fprintf(stderr, "stash: plugin %s: %s\n", qPrintable(plugin), qPrintable(what));
 }
 
 // A list of strings, where a missing one is an empty list.
@@ -192,7 +192,7 @@ Plugins::Plugins(const QString &language, const QStringList &folders, const QStr
 }
 
 Plugins::~Plugins() {
-    // Closing Folio ends every command still running, with all it started.
+    // Closing Stash ends every command still running, with all it started.
     *m_stop = true;
     m_pool.waitForDone();
     m_actions.waitForDone();
@@ -201,12 +201,12 @@ Plugins::~Plugins() {
 QStringList Plugins::defaultFolders() {
     // Run from a checkout's build folder, the checkout's own plugins are the
     // packaged ones, so what bin/build makes works without installing.
-    QString packaged = qEnvironmentVariable("FOLIO_PLUGINS_PATH");
+    QString packaged = qEnvironmentVariable("STASH_PLUGINS_PATH");
     const QString checkout = QCoreApplication::applicationDirPath() + "/..";
     if (packaged.isEmpty())
         packaged = QFileInfo::exists(checkout + "/CMakeLists.txt") ? QDir::cleanPath(checkout + "/plugins")
-                                                              : QStringLiteral(FOLIO_PACKAGED_PLUGINS);
-    return {packaged, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/folio/plugins"};
+                                                              : QStringLiteral(STASH_PACKAGED_PLUGINS);
+    return {packaged, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/stash/plugins"};
 }
 
 std::optional<Plugins::Manifest> Plugins::parseManifest(const QByteArray &json, QString *error) {
@@ -221,11 +221,11 @@ std::optional<Plugins::Manifest> Plugins::parseManifest(const QByteArray &json, 
         return fail(parse.error != QJsonParseError::NoError ? "manifest.json isn't JSON: " + parse.errorString()
                                                             : "manifest.json isn't a JSON object");
     const QJsonObject root = document.object();
-    if (!root.contains("folio"))
-        return fail("manifest.json has no \"folio\" version");
-    if (root.value("folio").toInt(-1) != 1)
-        return fail("written for version " + root.value("folio").toVariant().toString()
-                    + " of the plugin interface, and Folio reads version 1");
+    if (!root.contains("stash"))
+        return fail("manifest.json has no \"stash\" version");
+    if (root.value("stash").toInt(-1) != 1)
+        return fail("written for version " + root.value("stash").toVariant().toString()
+                    + " of the plugin interface, and Stash reads version 1");
 
     Manifest m;
     const auto required = stringList(root.value("requires"));
@@ -391,7 +391,7 @@ std::optional<Plugins::Output> Plugins::parseOutput(const QByteArray &json) {
         const QJsonObject o = value.toObject();
         Item item{o.value("id").toString(), o.value("name").toString(), o.value("icon").toString("file"),
                   o.value("subtitle"), o.value("details").toArray(), o.value("open").toObject()};
-        // The id is what Folio remembers an item by, so it has to be one.
+        // The id is what Stash remembers an item by, so it has to be one.
         if (item.id.isEmpty() || item.name.isEmpty() || seen.contains(item.id))
             continue;
         seen.insert(item.id);
@@ -432,7 +432,7 @@ Plugins::Run Plugins::execute(const Manifest &plugin, const QStringList &command
     run.started = true;
     const qint64 group = process.processId();
 
-    // Standard error goes to Folio's, a line at a time, marked with the
+    // Standard error goes to Stash's, a line at a time, marked with the
     // plugin's id; its last line can say why an action failed. A line
     // is cut short at maxErrorLine bytes and the rest of it dropped, so one
     // that never ends can't fill memory.
@@ -618,8 +618,8 @@ const Plugins::Manifest *Plugins::manifest(const QString &plugin) const {
 
 QProcessEnvironment Plugins::environment(const Manifest &plugin) const {
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
-    environment.insert("FOLIO_PLUGIN_DIR", plugin.dir);
-    environment.insert("FOLIO_LANGUAGE", m_language);
+    environment.insert("STASH_PLUGIN_DIR", plugin.dir);
+    environment.insert("STASH_LANGUAGE", m_language);
     return environment;
 }
 
@@ -851,13 +851,13 @@ QString Plugins::perform(const QString &plugin, const QString &action, const QSt
     QProcessEnvironment environment = this->environment(*m);
     QString name = QFileInfo(paths.first()).fileName();
     if (picked->toItems) {
-        environment.insert("FOLIO_TARGET", chosen->id);
-        environment.insert("FOLIO_TARGET_NAME", chosen->name);
+        environment.insert("STASH_TARGET", chosen->id);
+        environment.insert("STASH_TARGET_NAME", chosen->name);
         name = chosen->name;
     } else if (fixed) {
         const QString targetName = text(*m, fixed->name);
-        environment.insert("FOLIO_TARGET", fixed->id);
-        environment.insert("FOLIO_TARGET_NAME", targetName);
+        environment.insert("STASH_TARGET", fixed->id);
+        environment.insert("STASH_TARGET_NAME", targetName);
         name = targetName;
     }
     act(*m, plugin + "/" + action, text(*m, picked->label), picked->command + paths, environment, picked->detach, done);
@@ -1104,7 +1104,7 @@ void Plugins::forget(const QString &plugin, const QString &item) {
 }
 
 void Plugins::migrate() {
-    // Before plugins, Folio itself remembered the tailnet machines opened,
+    // Before plugins, Stash itself remembered the tailnet machines opened,
     // by the same DNS names the Tailscale plugin's items go by.
     QSettings settings(m_settingsFile, QSettings::IniFormat);
     if (!settings.contains("opened-machines/size"))

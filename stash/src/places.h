@@ -12,7 +12,7 @@
 
 struct Disk;
 
-struct FolioBookmark {
+struct StashBookmark {
     QString uri;
     QString localPath;
     QString label;
@@ -44,9 +44,9 @@ public:
 
     Q_INVOKABLE void refresh();
 
-    // Pins live in Folio's own JSON bookmark file. On first use, existing GTK
+    // Pins live in Stash's own JSON bookmark file. On first use, existing GTK
     // bookmarks are imported without changing the source. Returns an empty
-    // string, or why it couldn't be pinned. Unpinning emits `failed` if Folio's
+    // string, or why it couldn't be pinned. Unpinning emits `failed` if Stash's
     // bookmark file couldn't be saved.
     Q_INVOKABLE QString pin(const QString &path);
     Q_INVOKABLE void unpin(const QString &path);
@@ -56,7 +56,7 @@ public:
 
     // Home's folders can be left out of its section (Hide in the sidebar's
     // menu) and put back (Show in Home in the folder's own menu, in home).
-    // Kept by name in ~/.config/folio/hidden-in-home, a JSON array.
+    // Kept by name in ~/.config/stash/hidden-in-home, a JSON array.
     Q_INVOKABLE void hideFromHome(const QString &path);
     Q_INVOKABLE void showInHome(const QString &path);
     Q_INVOKABLE bool hiddenFromHome(const QString &path) const;
@@ -115,7 +115,7 @@ public:
 signals:
     void changed();
     // A drive is about to be let go of: whatever shows a folder on it
-    // leaves, so Folio itself doesn't keep it busy.
+    // leaves, so Stash itself doesn't keep it busy.
     void releasing(const QString &root);
     void failed(const QString &message);
     void mountingChanged();
@@ -140,8 +140,8 @@ private:
     QString hiddenPath() const;
     QStringList readHidden() const;
     bool writeHidden(const QStringList &names);
-    QList<FolioBookmark> readBookmarks(bool *ok = nullptr, bool *fromLegacy = nullptr) const;
-    bool writeBookmarks(const QList<FolioBookmark> &bookmarks);
+    QList<StashBookmark> readBookmarks(bool *ok = nullptr, bool *fromLegacy = nullptr) const;
+    bool writeBookmarks(const QList<StashBookmark> &bookmarks);
     QString userDirectory(int location, const QString &fallback) const;
 
     QString m_home;

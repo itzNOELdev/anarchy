@@ -572,7 +572,7 @@ FocusScope {
                 anchors.leftMargin: 24
                 anchors.rightMargin: 12
                 anchors.bottomMargin: statusBanner.showingWork ? progressTrack.height : 0
-                FolioText {
+                StashText {
                     id: bannerText
                     Layout.fillWidth: true
                     text: backend.message || backend.folder.error || (slowWork.shown ? slowWork.working || slowWork.last : "") || backend.notice
@@ -668,7 +668,7 @@ FocusScope {
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: FolioScrollBar { }
+            ScrollBar.vertical: StashScrollBar { }
             model: open || !folds ? queue : queue.slice(0, 2)
             delegate: Rectangle {
                 id: queuedRow
@@ -682,7 +682,7 @@ FocusScope {
                     anchors.fill: parent
                     anchors.leftMargin: 24
                     anchors.rightMargin: 12
-                    FolioText {
+                    StashText {
                         Layout.fillWidth: true
                         text: qsTr("Next: %1").arg(queuedRow.modelData)
                         color: theme.secondaryForeground
@@ -727,7 +727,7 @@ FocusScope {
                     rotation: queueList.open ? -90 : 90
                     color: theme.secondaryForeground
                 }
-                FolioText {
+                StashText {
                     Layout.fillWidth: true
                     text: queueList.open ? qsTr("Show fewer") : qsTr("and %Ln more", "", Math.max(0, queueList.queue.length - 2))
                     color: theme.secondaryForeground
@@ -796,7 +796,7 @@ FocusScope {
 
             // Empty-folder / search-empty notice for list and grid (columns show
             // their own per-column placeholders).
-            FolioText {
+            StashText {
                 anchors.fill: parent
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -863,7 +863,7 @@ FocusScope {
                         name: sortSaid.glyph
                         color: theme.tooltipForeground
                     }
-                    FolioText {
+                    StashText {
                         objectName: "sortSaidText"
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, Math.max(0, sortSaid.room - 32 - sortSaidGlyph.width - sortSaidRow.spacing))
@@ -945,7 +945,7 @@ FocusScope {
         color: theme.background
         border.width: 1
         border.color: theme.accent
-        FolioText {
+        StashText {
             id: dropHintText
             anchors.centerIn: parent
             width: Math.max(0, parent.width - 28)

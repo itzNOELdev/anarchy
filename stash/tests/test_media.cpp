@@ -18,7 +18,7 @@
 
 #include "previewer.h"
 
-class MediaTests : public FolioTestBase {
+class MediaTests : public StashTestBase {
     Q_OBJECT
 
 private slots:
@@ -55,7 +55,7 @@ private slots:
     }
 
     // The details' sharp pictures: a large one is made once at the size
-    // asked for and kept, then read back from Folio's own cache until it
+    // asked for and kept, then read back from Stash's own cache until it
     // changes; a small one is read as it is.
     void thumbnailsKeepSharpPictures()
     {
@@ -74,7 +74,7 @@ private slots:
         QCOMPARE(image.size(), QSize(1024, 682));
         QCOMPARE(read, QFileInfo(big).lastModified());
         thumbnails.keep(image, big, 1024, read);
-        const QString kept = dir.filePath("cache/folio/sharp/1024/") + Thumbnails::cacheKey(big).chopped(4) + ".jpg";
+        const QString kept = dir.filePath("cache/stash/sharp/1024/") + Thumbnails::cacheKey(big).chopped(4) + ".jpg";
         QVERIFY2(QFileInfo::exists(kept), qPrintable(kept));
         // Only its owner may read it, and the folders it's in.
         QCOMPARE(QFileInfo(kept).permissions() & (QFile::ReadGroup | QFile::ReadOther), QFileDevice::Permissions());
@@ -155,7 +155,7 @@ private slots:
         // A thumbnailer that fails leaves a failure marker, so it isn't retried.
         write(dir.filePath("clip.mp4"), "not a video");
         QVERIFY(thumbnails.load(dir.filePath("clip.mp4"), "video/mp4", 128).isNull());
-        QVERIFY(QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(dir.filePath("clip.mp4")))));
+        QVERIFY(QFile::exists(dir.filePath("cache/fail/stash/" + Thumbnails::cacheKey(dir.filePath("clip.mp4")))));
     }
 
     void thumbnailsStopAThumbnailerWithWhatItStarted()
@@ -177,7 +177,7 @@ private slots:
         QVERIFY(helper.toInt() > 0);
         QTRY_VERIFY(ended(helper.toInt()));
         // A file its thumbnailer hangs on is held back like any other it fails on.
-        QVERIFY(QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(clip))));
+        QVERIFY(QFile::exists(dir.filePath("cache/fail/stash/" + Thumbnails::cacheKey(clip))));
     }
 
     void thumbnailsHandAThumbnailerANameThatHoldsACode()
@@ -214,7 +214,7 @@ private slots:
         // later still gets its turn.
         write(dir.filePath("bundle.zip"), "not a zip");
         QVERIFY(thumbnails.load(dir.filePath("bundle.zip"), "application/zip", 128).isNull());
-        QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(dir.filePath("bundle.zip")))));
+        QVERIFY(!QFile::exists(dir.filePath("cache/fail/stash/" + Thumbnails::cacheKey(dir.filePath("bundle.zip")))));
 
         // A folder's peek asks for any picture, and gets the thumbnailer for
         // the one it names.
@@ -228,15 +228,15 @@ private slots:
         Thumbnails withBroken(dir.filePath("cache"), {dir.path()});
         write(dir.filePath("never.broken"), "x");
         QVERIFY(withBroken.load(dir.filePath("never.broken"), "image/x-broken", 128).isNull());
-        const QImage marker(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(dir.filePath("never.broken"))));
-        QCOMPARE(marker.text("X-Folio::Round"), QString("3"));
+        const QImage marker(dir.filePath("cache/fail/stash/" + Thumbnails::cacheKey(dir.filePath("never.broken"))));
+        QCOMPARE(marker.text("X-Stash::Round"), QString("3"));
         // A marker from round 2, for a picture that can be made.
         const QFileInfo picture(dir.filePath("frame.png"));
         QImage old(1, 1, QImage::Format_ARGB32);
         old.setText("Thumb::MTime", QString::number(picture.lastModified().toSecsSinceEpoch()));
-        old.setText("X-Folio::MTime", QString::number(picture.lastModified().toMSecsSinceEpoch()));
-        old.setText("X-Folio::Round", "2");
-        QVERIFY(old.save(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(picture.filePath()))));
+        old.setText("X-Stash::MTime", QString::number(picture.lastModified().toMSecsSinceEpoch()));
+        old.setText("X-Stash::Round", "2");
+        QVERIFY(old.save(dir.filePath("cache/fail/stash/" + Thumbnails::cacheKey(picture.filePath()))));
         QVERIFY(!withBroken.load(picture.filePath(), "image/png", 128).isNull());
     }
 
@@ -424,7 +424,7 @@ private slots:
         QVERIFY(thumbnails.load(zip, "application/zip", 128).isNull());
         // Nothing can draw these bytes, so nothing failed.
         QVERIFY(thumbnails.load(dir.filePath("blob"), unnamed, 128).isNull());
-        QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(dir.filePath("blob")))));
+        QVERIFY(!QFile::exists(dir.filePath("cache/fail/stash/" + Thumbnails::cacheKey(dir.filePath("blob")))));
         // A pipe is told by its kind and never opened: with nobody writing, the open would wait for good.
         const QString pipe = dir.filePath("events");
         QCOMPARE(mkfifo(QFile::encodeName(pipe).constData(), 0600), 0);
@@ -527,7 +527,7 @@ private slots:
         QTRY_VERIFY(ended(childPid));
         // Cancelled work must not leave failure markers behind.
         for (const QString &clip : clips)
-            QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(clip))));
+            QVERIFY(!QFile::exists(dir.filePath("cache/fail/stash/" + Thumbnails::cacheKey(clip))));
 
         // A thumbnailer executable removed after discovery must return immediately
         // instead of waiting out the full patience timeout.
@@ -702,7 +702,7 @@ private slots:
         host.setContextProperty("translator", &translator);
         host.setContextProperty("theme", &theme);
         host.setContextProperty("previewer", &previewer);
-        QVERIFY2(host.loadUrl(QUrl("qrc:/FolioUI/PreviewWindow.qml")),
+        QVERIFY2(host.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")),
                  qPrintable(host.lastError + "\n" + host.warnings.join("\n")));
         host.root->setProperty("helpVisible", true);
         QCoreApplication::processEvents();
@@ -812,7 +812,7 @@ private slots:
         host.setContextProperty("translator", &translator);
         host.setContextProperty("theme", &theme);
         host.setContextProperty("previewer", &previewer);
-        QVERIFY2(host.loadUrl(QUrl("qrc:/FolioUI/PreviewWindow.qml")), qPrintable(host.lastError));
+        QVERIFY2(host.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")), qPrintable(host.lastError));
         QQuickWindow *window = host.window;
         QTRY_COMPARE(previewer.viewer(), QString("other"));
         const auto formatOf = [&](const QString &text) {
@@ -952,7 +952,7 @@ private slots:
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
         engine.rootContext()->setContextProperty("previewer", preview.get());
-        QQmlComponent component(&engine, QUrl("qrc:/FolioUI/PreviewWindow.qml"));
+        QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewWindow.qml"));
         std::unique_ptr<QObject> root(component.create());
         QVERIFY2(root, qPrintable(component.errorString()));
         auto *view = root->property("view").value<QQuickItem *>();
@@ -1037,7 +1037,7 @@ private slots:
         QCOMPARE(grouped.item().value("name").toString(), QString("a.md"));
         QCOMPARE(grouped.index(), 1);
 
-        // Folio pointing at a sibling keeps the list; another folder starts over.
+        // Stash pointing at a sibling keeps the list; another folder starts over.
         previewer.show(dir.filePath("a.md"));
         QCOMPARE(previewer.index(), 0);
         QCOMPARE(previewer.count(), 4);
@@ -1083,7 +1083,7 @@ private slots:
         QDir(dir.path()).mkdir("dots");
         write(dir.filePath("dots/.config"), "c");
 
-        // The first folder shown counts what Folio's tile counts.
+        // The first folder shown counts what Stash's tile counts.
         Previewer previewer;
         previewer.start(dir.filePath("dots"), true, "name");
         QTRY_COMPARE(previewer.item().value("itemCount").toInt(), 1);
@@ -1109,7 +1109,7 @@ private slots:
         write(dir.filePath("b.png"), "b");
         write(dir.filePath("c.png"), "c");
 
-        // Without a Folio window to ask for the row above or below, ↑ and ↓
+        // Without a Stash window to ask for the row above or below, ↑ and ↓
         // fall back to the previous and next file.
         Previewer previewer;
         previewer.start(dir.filePath("b.png"), false, "name");
@@ -1124,19 +1124,19 @@ private slots:
         QCOMPARE(previewer.index(), 0);
     }
 
-    void previewerLetsArrowsGoUntilFolioHasStepped()
+    void previewerLetsArrowsGoUntilStashHasStepped()
     {
         QTemporaryDir dir;
         for (const char *name : {"a.png", "b.png", "c.png", "d.png"})
             write(dir.filePath(name), "x");
 
         Previewer previewer;
-        previewer.connectToFolio(false);
+        previewer.connectToStash(false);
         QSignalSpy reported(&previewer, &Previewer::reported);
         previewer.start(dir.filePath("a.png"), false, "name");
         QTRY_COMPARE(previewer.count(), 4);
 
-        // ↓ then → and ↓ before Folio answers: they're let go, rather than
+        // ↓ then → and ↓ before Stash answers: they're let go, rather than
         // taken from a.png (undoing the move) or replayed past c.png before
         // it's been looked at.
         previewer.stepRow(1);
@@ -1148,13 +1148,13 @@ private slots:
         previewer.receive("stepped");
         QCOMPARE(previewer.index(), 2);
         QCOMPARE(reported.count(), 1);
-        // Once it has, the arrows are taken from where Folio moved to.
+        // Once it has, the arrows are taken from where Stash moved to.
         previewer.next();
         QCOMPARE(previewer.index(), 3);
         QCOMPARE(reported.count(), 2);
         QCOMPARE(reported.at(1).at(0).toString(), QFileInfo(dir.filePath("d.png")).absoluteFilePath());
 
-        // At the last row Folio doesn't move, and only says it has stepped.
+        // At the last row Stash doesn't move, and only says it has stepped.
         previewer.stepRow(1);
         previewer.receive("stepped");
         QCOMPARE(previewer.index(), 3);
@@ -1350,7 +1350,7 @@ private slots:
         write(dir.filePath("z.png"), "z");
 
         Previewer previewer;
-        previewer.connectToFolio(false);
+        previewer.connectToStash(false);
         QSignalSpy reported(&previewer, &Previewer::reported);
         previewer.start(dir.filePath("two.pdf"), false, "name");
         Theme theme(dir.filePath("theme"));
@@ -1364,7 +1364,7 @@ private slots:
         pdf.setData("import QtQuick.Pdf\nPdfDocument {}\n", QUrl());
         if (pdf.isError())
             QSKIP("Qt PDF isn't installed");
-        QQmlComponent component(&engine, QUrl("qrc:/FolioUI/PreviewWindow.qml"));
+        QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewWindow.qml"));
         std::unique_ptr<QObject> window(component.create());
         QVERIFY2(window, qPrintable(component.errorString()));
         const auto pages = [&]() -> int {
@@ -1424,7 +1424,7 @@ private slots:
         if (pdf.isError())
             QSKIP("Qt PDF isn't installed");
 
-        QQmlComponent component(&engine, QUrl("qrc:/FolioUI/PreviewWindow.qml"));
+        QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewWindow.qml"));
         std::unique_ptr<QObject> root(component.create());
         QVERIFY2(root, qPrintable(component.errorString()));
         auto *window = qobject_cast<QQuickWindow *>(root.get());
@@ -1722,7 +1722,7 @@ private slots:
         host.setContextProperty("translator", &translator);
         host.setContextProperty("theme", &theme);
         host.setContextProperty("previewer", &previewer);
-        QVERIFY2(host.loadUrl(QUrl("qrc:/FolioUI/PreviewWindow.qml")), qPrintable(host.lastError));
+        QVERIFY2(host.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")), qPrintable(host.lastError));
         QQuickWindow *window = host.window;
         QVERIFY(window);
         // The viewer container holding inlineView and externalView must clip so
@@ -1782,7 +1782,7 @@ private slots:
         engine.rootContext()->setContextProperty("places", QVariantMap{{"devices", QVariantList()}, {"home", dir.path()}});
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
-        QQmlComponent component(&engine, QUrl("qrc:/FolioUI/PreviewPane.qml"));
+        QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewPane.qml"));
         QVERIFY2(component.isReady(), qPrintable(component.errorString()));
 
         QQmlComponent hostComp(&engine);
@@ -1808,7 +1808,7 @@ private slots:
                     id: loader
                     objectName: "loader"
                     anchors.fill: parent
-                    source: "qrc:/FolioUI/PreviewPane.qml"
+                    source: "qrc:/StashUI/PreviewPane.qml"
                     onLoaded: item.folderPane = mockPane
                 }
             }
@@ -1880,7 +1880,7 @@ private slots:
                 QTRY_COMPARE(theme.radius(), radius);
             QQmlEngine engine;
             engine.rootContext()->setContextProperty("theme", &theme);
-            QQmlComponent comp(&engine, QUrl("qrc:/FolioUI/Glyph.qml"));
+            QQmlComponent comp(&engine, QUrl("qrc:/StashUI/Glyph.qml"));
             QVERIFY2(comp.isReady(), qPrintable(comp.errorString()));
             const auto pathFor = [&](const QString &name) -> QString {
                 std::unique_ptr<QObject> obj(comp.createWithInitialProperties({{"name", name}}));
@@ -2126,7 +2126,7 @@ private slots:
         host.setContextProperty("translator", &translator);
         host.setContextProperty("theme", &theme);
         host.setContextProperty("previewer", &previewer);
-        QVERIFY2(host.loadUrl(QUrl("qrc:/FolioUI/PreviewWindow.qml")), qPrintable(host.lastError));
+        QVERIFY2(host.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")), qPrintable(host.lastError));
 
         QQuickWindow *window = host.window;
         QVERIFY(window);
@@ -2311,7 +2311,7 @@ private slots:
                     id: loader
                     objectName: "loader"
                     anchors.fill: parent
-                    source: "qrc:/FolioUI/PreviewPane.qml"
+                    source: "qrc:/StashUI/PreviewPane.qml"
                     onLoaded: item.folderPane = mockPane
                 }
             }
@@ -2656,7 +2656,7 @@ private slots:
         host.setContextProperty("translator", &translator);
         host.setContextProperty("theme", &theme);
         host.setContextProperty("previewer", &previewer);
-        QVERIFY2(host.loadUrl(QUrl("qrc:/FolioUI/PreviewWindow.qml")), qPrintable(host.lastError));
+        QVERIFY2(host.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")), qPrintable(host.lastError));
         QQuickWindow *window = host.window;
         QVERIFY(window);
 
@@ -2748,7 +2748,7 @@ private slots:
         previewHost.setContextProperty("backend", &backend);
         previewHost.setContextProperty("places", QVariantMap{{"devices", QVariantList()}, {"home", dir.path()}});
         previewHost.setContextProperty("chooser", static_cast<QObject *>(nullptr));
-        QVERIFY2(previewHost.loadUrl(QUrl("qrc:/FolioUI/PreviewWindow.qml")), qPrintable(previewHost.lastError));
+        QVERIFY2(previewHost.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")), qPrintable(previewHost.lastError));
         QQuickWindow *previewWin = previewHost.window;
         QVERIFY(previewWin);
 
@@ -2781,7 +2781,7 @@ private slots:
                     folderPane: mockPane
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/PreviewPaneLocalizedIntTest.qml")), qPrintable(paneHost.lastError));
+        )qml", QUrl("qrc:/StashUI/PreviewPaneLocalizedIntTest.qml")), qPrintable(paneHost.lastError));
         QQuickWindow *paneWin = paneHost.window;
         QVERIFY(paneWin);
 

@@ -42,7 +42,7 @@ Row {
         text: qsTr("Keyboard shortcuts")
         Accessible.name: text
         onClicked: buttons.host.helpVisible = !buttons.host.helpVisible
-        FolioToolTip {
+        StashToolTip {
             visible: help.hovered
             text: help.text
         }
@@ -55,7 +55,7 @@ Row {
                 color: "transparent"
                 border.width: 1
                 border.color: help.hovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.4)
-                FolioText {
+                StashText {
                     anchors.centerIn: parent
                     text: "?"
                     size: 9
@@ -79,13 +79,13 @@ Row {
         active: filterMenu.visible
         // A second click closes it, as the sort button's does.
         onClicked: filterMenu.visible ? filterMenu.close() : buttons.openMenu(filterMenu, filterButton)
-        FolioMenu {
+        StashMenu {
             id: filterMenu
             // A press on the button is left to its click, which closes it.
             closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
             Repeater {
                 model: chooser ? chooser.filters : []
-                FolioMenuItem {
+                StashMenuItem {
                     required property int index
                     required property string modelData
                     text: modelData

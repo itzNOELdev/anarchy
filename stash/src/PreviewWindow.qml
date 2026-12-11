@@ -4,7 +4,7 @@ import QtQuick.Controls.Material
 import QtQuick.Layouts
 import "Format.js" as Format
 
-// The large look at one file (Space in Folio, or `folio preview FILE`):
+// The large look at one file (Space in Stash, or `stash preview FILE`):
 // pictures at full size, video and audio playing, PDFs to scroll through,
 // text to read. Arrows step through the folder, Enter opens the file in its
 // app, Space or Escape closes.
@@ -114,7 +114,7 @@ ApplicationWindow {
                         spacing: 2
                         // Aligned explicitly, so that they're mirrored: left
                         // as they are, a Latin name would stay on the left.
-                        FolioText {
+                        StashText {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignLeft
                             text: win.item.name || ""
@@ -123,7 +123,7 @@ ApplicationWindow {
                             font.weight: Font.DemiBold
                             elide: Text.ElideMiddle
                         }
-                        FolioText {
+                        StashText {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignLeft
                             text: {
@@ -136,7 +136,7 @@ ApplicationWindow {
                         }
                     }
 
-                    FolioText {
+                    StashText {
                         // Hide the counter in very narrow windows at large text
                         // scales so the title and action buttons never collide.
                         visible: previewer.count > 1
@@ -190,10 +190,10 @@ ApplicationWindow {
                     id: externalView
                     anchors.fill: parent
                     active: win.external
-                    source: win.viewer === "pdf" ? "qrc:/FolioUI/PdfPreview.qml" : win.external ? "qrc:/FolioUI/MediaPreview.qml" : ""
+                    source: win.viewer === "pdf" ? "qrc:/StashUI/PdfPreview.qml" : win.external ? "qrc:/StashUI/MediaPreview.qml" : ""
                 }
 
-                FolioText {
+                StashText {
                     anchors.centerIn: parent
                     width: parent.width - 96
                     horizontalAlignment: Text.AlignHCenter
@@ -361,15 +361,15 @@ ApplicationWindow {
                 onWheel: event => flick.zoomBy(event.angleDelta.y > 0 ? 1.1 : 1 / 1.1)
             }
 
-            FolioText {
+            StashText {
                 anchors.centerIn: parent
                 visible: flick.source.status === Image.Error
                 text: qsTr("Couldn't read this picture.")
                 color: theme.foreground
             }
 
-            ScrollBar.vertical: FolioScrollBar { }
-            ScrollBar.horizontal: FolioScrollBar { }
+            ScrollBar.vertical: StashScrollBar { }
+            ScrollBar.horizontal: StashScrollBar { }
         }
     }
 
@@ -412,7 +412,7 @@ ApplicationWindow {
                 font.pixelSize: Math.round(13 * theme.textScale)
             }
 
-            ScrollBar.vertical: FolioScrollBar { }
+            ScrollBar.vertical: StashScrollBar { }
         }
     }
 
@@ -448,7 +448,7 @@ ApplicationWindow {
                 stroke: 1.1
                 color: theme.accent
             }
-            FolioText {
+            StashText {
                 Layout.alignment: Qt.AlignHCenter
                 text: {
                     translator.language
@@ -489,7 +489,7 @@ ApplicationWindow {
                     stroke: 1.1
                     color: theme.secondaryForeground
                 }
-                FolioText {
+                StashText {
                     Layout.alignment: Qt.AlignHCenter
                     text: {
                         translator.language
@@ -505,18 +505,18 @@ ApplicationWindow {
                     visible: win.invalidLink && (win.item.linkTarget || "").length > 0
                     spacing: 8
                     //: Where a symbolic link points.
-                    FolioText {
+                    StashText {
                         text: qsTr("Target")
                         color: theme.secondaryForeground
                     }
-                    FolioText {
+                    StashText {
                         Layout.fillWidth: true
                         text: Format.homeless(win.item.linkTarget, previewer.home)
                         elide: Text.ElideMiddle
                         color: theme.foreground
                     }
                 }
-                FolioText {
+                StashText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.maximumWidth: Math.max(0, otherRoot.width - 48)
                     horizontalAlignment: Text.AlignHCenter

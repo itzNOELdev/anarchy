@@ -75,14 +75,14 @@ Item {
                     stroke: 1.2
                     color: theme.accent
                 }
-                FolioText {
+                StashText {
                     Layout.alignment: Qt.AlignHCenter
                     text: player.metaData.stringValue(MediaMetaData.Title) || previewer.item.name || ""
                     color: theme.brightForeground
                     size: 16
                     font.weight: Font.DemiBold
                 }
-                FolioText {
+                StashText {
                     Layout.alignment: Qt.AlignHCenter
                     text: player.metaData.stringValue(MediaMetaData.ContributingArtist) || player.metaData.stringValue(MediaMetaData.AlbumArtist) || ""
                     visible: text.length > 0
@@ -92,7 +92,7 @@ Item {
 
             TapHandler { onTapped: media.toggle() }
 
-            FolioText {
+            StashText {
                 anchors.centerIn: parent
                 width: parent.width - 96
                 horizontalAlignment: Text.AlignHCenter
@@ -123,7 +123,7 @@ Item {
                     text: media.playing ? qsTr("Pause (K)") : qsTr("Play (K)")
                     onClicked: media.toggle()
                 }
-                FolioText {
+                StashText {
                     text: { translator.language; return media.clock(player.position) }
                     color: theme.foreground
                     size: 12
@@ -137,7 +137,7 @@ Item {
                     focusPolicy: Qt.NoFocus
                     onMoved: player.position = value
                 }
-                FolioText {
+                StashText {
                     text: { translator.language; return media.clock(player.duration) }
                     color: theme.secondaryForeground
                     size: 12

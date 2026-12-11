@@ -4,7 +4,7 @@
 # sharee peers — or a tailnet that isn't running and online — would only be
 # dead ends (the next poll brings them back when they wake). Each opens over
 # SFTP as itself, and since Tailscale has already made sure who's on the other
-# end, Folio may accept its host key.
+# end, Stash may accept its host key.
 status=$(tailscale status --json) || exit 1
 printf '%s\n' "$status" | jq -c '
   {"linux": "Linux", "macOS": "macOS", "windows": "Windows"} as $systems

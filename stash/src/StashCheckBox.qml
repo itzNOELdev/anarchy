@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// A dialog checkbox: Folio's accent fill and check glyph, with no ripple or
+// A dialog checkbox: Stash's accent fill and check glyph, with no ripple or
 // animation. Return and Enter toggle it as Space does.
 AbstractButton {
     id: box
@@ -30,7 +30,7 @@ AbstractButton {
                 color: theme.accentForeground
             }
         }
-        FolioText {
+        StashText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap

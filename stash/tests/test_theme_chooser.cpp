@@ -71,7 +71,7 @@ static ChooserRequest chooserRequest(ChooserRequest::Mode mode, const QVariantMa
     return ChooserRequest::read(mode, "Pick", overDBus(options), error);
 }
 
-class ThemeChooserTests : public FolioTestBase {
+class ThemeChooserTests : public StashTestBase {
     Q_OBJECT
 
 private slots:
@@ -146,7 +146,7 @@ private slots:
 
     // A folder card sits on the pane; when a theme's lighter background nearly
     // matches the background the card nearly vanishes (#24). The fill keeps a
-    // floor without touching the palette the rest of Folio draws with.
+    // floor without touching the palette the rest of Stash draws with.
     void themeFloorsTheFolderCard()
     {
         QTemporaryDir dir;
@@ -165,10 +165,10 @@ private slots:
         QCOMPARE(passing.folderFill(), QColor("#c0c0c0"));
     }
 
-    // Folio's font is the system's fixed-width one, Omarchy's pick, followed
-    // live: omarchy-font-set rewrites fontconfig's monospace in
+    // Stash's font is the system's fixed-width one, Anarchy's pick, followed
+    // live: anarchy-font-set rewrites fontconfig's monospace in
     // ~/.config/fontconfig/fonts.conf, and the window takes it without a
-    // restart. Its size scales Folio's text from Omarchy's default, 11pt.
+    // restart. Its size scales Stash's text from Anarchy's default, 11pt.
     void themeFollowsTheSystemFont()
     {
         QCOMPARE(Theme::textScaleFor(11), 1.0);
@@ -205,7 +205,7 @@ private slots:
         QCOMPARE(QGuiApplication::font().family(), theme.fontFamily());
         QVERIFY(theme.fontFamily() != other);
 
-        // As omarchy-font-set writes it.
+        // As anarchy-font-set writes it.
         QDir(config.path()).mkpath("fontconfig");
         write(config.filePath("fontconfig/fonts.conf"),
               "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n"
@@ -218,16 +218,16 @@ private slots:
 
         // A text size change afterwards keeps that font, rather than
         // resolving monospace again as fontconfig had it at startup.
-        QDir(config.path()).mkpath("omarchy");
-        write(config.filePath("omarchy/shell.toml"), "[font]\nbase-size = 15\n");
+        QDir(config.path()).mkpath("anarchy");
+        write(config.filePath("anarchy/shell.toml"), "[font]\nbase-size = 15\n");
         QTRY_COMPARE_WITH_TIMEOUT(theme.textScale(), 1.25, 3000);
         QCOMPARE(theme.fontFamily(), other);
     }
 
-    // `omarchy display text size` writes `[font] base-size` to
-    // ~/.config/omarchy/shell.toml (12px = 1.0) via atomic rename without
-    // changing the platform's font size. Folio follows that file live.
-    void themeFollowsOmarchyTextSize()
+    // `anarchy display text size` writes `[font] base-size` to
+    // ~/.config/anarchy/shell.toml (12px = 1.0) via atomic rename without
+    // changing the platform's font size. Stash follows that file live.
+    void themeFollowsAnarchyTextSize()
     {
         QTemporaryDir config;
         const auto configEnv = envGuard("XDG_CONFIG_HOME", config.path());
@@ -237,11 +237,11 @@ private slots:
         const QString probe = config.filePath("probe.toml");
         write(probe, "[bar]\nbase-size = 18\n");
         QCOMPARE(Theme::shellTextScale(probe), 0.0);
-        write(probe, "[font] # omarchy\n# base-size = 20\nbase-size = 15 # bigger\n");
+        write(probe, "[font] # anarchy\n# base-size = 20\nbase-size = 15 # bigger\n");
         QCOMPARE(Theme::shellTextScale(probe), 1.25);
         write(probe, "[font]\nbase-size = 9\n");
         QCOMPARE(Theme::shellTextScale(probe), 0.75);
-        // Omarchy's top stop (20px) is not clipped, and larger sizes clamp at 2.0x.
+        // Anarchy's top stop (20px) is not clipped, and larger sizes clamp at 2.0x.
         write(probe, "[font]\nbase-size = 20\n");
         QVERIFY(qFuzzyCompare(Theme::shellTextScale(probe), 20.0 / 12.0));
         write(probe, "[font]\nbase-size = 24\n");
@@ -265,15 +265,15 @@ private slots:
         QVERIFY(qFuzzyCompare(theme.textScale(), 14.0 / 12.0));
         QCOMPARE(QGuiApplication::font().pixelSize(), qRound(13 * (14.0 / 12.0)));
 
-        // Creating ~/.config/omarchy/shell.toml overrides the theme live.
-        QDir(config.path()).mkpath("omarchy");
-        const QString shellPath = config.filePath("omarchy/shell.toml");
+        // Creating ~/.config/anarchy/shell.toml overrides the theme live.
+        QDir(config.path()).mkpath("anarchy");
+        const QString shellPath = config.filePath("anarchy/shell.toml");
         write(shellPath, "[font]\nbase-size = 15\n");
         QTRY_COMPARE_WITH_TIMEOUT(theme.textScale(), 1.25, 2000);
         QCOMPARE(QGuiApplication::font().pixelSize(), qRound(13 * 1.25));
         QVERIFY(changed.count() >= 1);
 
-        // Atomic rename (mktemp + mv), matching omarchy-display-text-size.
+        // Atomic rename (mktemp + mv), matching anarchy-display-text-size.
         const QString tmp = config.filePath("shell.tmp");
         write(tmp, "[font]\nbase-size = 9\n");
         QCOMPARE(::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(shellPath).constData()), 0);
@@ -289,7 +289,7 @@ private slots:
         // UI glyphs scale with theme.textScale unless opted out (`scaled: false`).
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        QQmlComponent glyphComp(&engine, QUrl("qrc:/FolioUI/Glyph.qml"));
+        QQmlComponent glyphComp(&engine, QUrl("qrc:/StashUI/Glyph.qml"));
         QVERIFY2(glyphComp.isReady(), qPrintable(glyphComp.errorString()));
         std::unique_ptr<QQuickItem> glyph(qobject_cast<QQuickItem *>(glyphComp.create()));
         QVERIFY(glyph);
@@ -304,7 +304,7 @@ private slots:
         QCOMPARE(glyph->implicitHeight(), 27.0);
         QCOMPARE(fixedGlyph->implicitWidth(), 76.0);
 
-        // Omarchy's 20px stop and 2.0x cap (24px) both scale live.
+        // Anarchy's 20px stop and 2.0x cap (24px) both scale live.
         write(tmp, "[font]\nbase-size = 20\n");
         QCOMPARE(::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(shellPath).constData()), 0);
         QTRY_VERIFY_WITH_TIMEOUT(qFuzzyCompare(theme.textScale(), 20.0 / 12.0), 2000);
@@ -337,7 +337,7 @@ private slots:
         // A theme switch or an edit ends with Hyprland reading its config
         // again, which it says on its event socket; other events don't count.
         write(response, "{\"int\":6}");
-        events->write("activewindow>>folio,Files\nconfigrel");
+        events->write("activewindow>>stash,Files\nconfigrel");
         events->flush();
         // Negative invariant: unrelated and incomplete events must not trigger hyprctl.
         QTest::qWait(300);
@@ -398,7 +398,7 @@ private slots:
     void themeLeavesHyprctlAloneUntilSomethingChanges()
     {
         // Each read runs hyprctl, so it's run when the rounding may have
-        // changed, not on a timer for as long as Folio is open.
+        // changed, not on a timer for as long as Stash is open.
         // Kept out of the theme folder, which Theme watches.
         QTemporaryDir root;
         QVERIFY(QDir(root.path()).mkpath("theme") && QDir(root.path()).mkpath("bin"));
@@ -438,8 +438,8 @@ private slots:
 
         Theme theme(themeDir, nullptr, command);
         QTRY_COMPARE(theme.radius(), 3);
-        // Away from Folio, with no reload, a change goes unnoticed, and it's
-        // picked up once Folio is back.
+        // Away from Stash, with no reload, a change goes unnoticed, and it's
+        // picked up once Stash is back.
         emit qGuiApp->applicationStateChanged(Qt::ApplicationInactive);
         QCoreApplication::processEvents();
         QTRY_VERIFY(!QFileInfo::exists(running));
@@ -751,14 +751,14 @@ private slots:
 
     void chooserWindowAnswersFromTheKeyboard()
     {
-        // The whole window, as `folio chooser` opens it for each call.
+        // The whole window, as `stash chooser` opens it for each call.
         QTemporaryDir home, plugins;
         QDir(home.path()).mkdir("sub");
         for (const char *name : {"a.txt", "b.png", "c.png"})
             write(home.filePath(name), "x");
         Theme theme(home.filePath("theme"));
         Places places(home.path());
-        Plugins plugged("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins plugged("en", {plugins.path()}, home.filePath("stash.conf"));
         Thumbnails thumbnails(plugins.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -1165,15 +1165,15 @@ private slots:
         write(dir.filePath("Parent/Current/Notes.txt"), "notes");
 
         const QString configHome = QString::fromLocal8Bit(qgetenv("XDG_CONFIG_HOME"));
-        QVERIFY(QDir(configHome).mkpath("omarchy"));
-        write(configHome + "/omarchy/shell.toml", "[font]\nbase-size = " + QByteArray::number(textPixels) + '\n');
+        QVERIFY(QDir(configHome).mkpath("anarchy"));
+        write(configHome + "/anarchy/shell.toml", "[font]\nbase-size = " + QByteArray::number(textPixels) + '\n');
 
         Translator translator(dir.filePath("language"));
         Theme theme(dir.filePath("theme"));
         theme.followSystemFont();
         QCOMPARE(theme.textScale(), textPixels / 12.0);
         Places places(dir.path());
-        Plugins plugins("en", {}, dir.filePath("folio.conf"));
+        Plugins plugins("en", {}, dir.filePath("stash.conf"));
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -1268,8 +1268,8 @@ private slots:
         QVERIFY(img.save(imgPath, "PNG"));
 
         const auto configEnv = envGuard("XDG_CONFIG_HOME", config.path());
-        QVERIFY(QDir(config.path()).mkpath("omarchy"));
-        write(config.filePath("omarchy/shell.toml"), "[font]\nbase-size = 16\n");
+        QVERIFY(QDir(config.path()).mkpath("anarchy"));
+        write(config.filePath("anarchy/shell.toml"), "[font]\nbase-size = 16\n");
 
         Theme theme(config.filePath("theme"));
         theme.followSystemFont();
@@ -1387,7 +1387,7 @@ private slots:
                  qPrintable(QString("openButton bottom %1 exceeds pane height %2")
                                 .arg(bottomRight.y()).arg(detailsItem()->height())));
         // Container fallback fonts (e.g. bare archlinux CI) can have much wider
-        // glyphs than Omarchy's monospace font; widen details to accommodate
+        // glyphs than Anarchy's monospace font; widen details to accommodate
         // the installed font's label widths before asserting zero elision.
         const int neededDetails = qMax(expectedMinDetails,
                                        qMax(qCeil(opensWithBtn->implicitWidth() * 2.5),
@@ -1407,8 +1407,8 @@ private slots:
 
     void cliHelpAndFlags()
     {
-        const QString folio = QCoreApplication::applicationDirPath() + "/folio";
-        QVERIFY2(QFileInfo::exists(folio), qPrintable("missing binary: " + folio));
+        const QString stash = QCoreApplication::applicationDirPath() + "/stash";
+        QVERIFY2(QFileInfo::exists(stash), qPrintable("missing binary: " + stash));
 
         auto run = [&](const QStringList &args, bool headless = false) {
             QProcess proc;
@@ -1422,7 +1422,7 @@ private slots:
             }
             env.insert("QT_QPA_PLATFORMTHEME", "generic");
             proc.setProcessEnvironment(env);
-            proc.start(folio, args);
+            proc.start(stash, args);
             struct Result { bool finished; int code; QByteArray out; QByteArray err; };
             if (!proc.waitForFinished(5000)) {
                 proc.kill();
@@ -1438,13 +1438,13 @@ private slots:
             const auto r = run({flag}, true);
             QVERIFY2(r.finished, qPrintable(flag + " hung or crashed"));
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: stash"), r.out.constData());
             QVERIFY2(r.out.contains("--help"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
 
         // Qt's own flags (like `-platform offscreen`) are stripped by QGuiApplication
-        // before Folio checks options, without needing `--help` to bypass Qt startup.
+        // before Stash checks options, without needing `--help` to bypass Qt startup.
         {
             const auto r = run({"-platform", "offscreen", "--unknown-flag"}, true);
             QVERIFY(r.finished);
@@ -1460,7 +1460,7 @@ private slots:
             QCOMPARE(r.code, 1);
             QVERIFY(r.out.isEmpty());
             QVERIFY2(r.err.contains("no such file: /nonexistent/file"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: stash preview"), r.err.constData());
             QVERIFY2(!r.err.contains("unknown option"), r.err.constData());
         }
         // Headless `--help` still recognizes subcommands after leading Qt flags.
@@ -1468,7 +1468,7 @@ private slots:
             const auto r = run({"-platform", "offscreen", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: stash preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1476,14 +1476,14 @@ private slots:
                                 "-qmljsdebugger=port:0", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: stash preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
             const auto r = run({"-platform", "offscreen", "chooser", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: stash"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         // Leading Qt flags before `chooser` still enter chooser mode instead of
@@ -1501,11 +1501,11 @@ private slots:
             env.remove("WAYLAND_DISPLAY");
             env.remove("QT_QPA_PLATFORM");
             env.remove("QT_QPA_PLATFORMTHEME");
-            env.insert("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent-folio-dbus");
+            env.insert("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent-stash-dbus");
             env.insert("QT_DEBUG_PLUGINS", "1");
             env.insert("QT_FORCE_STDERR_LOGGING", "1");
             proc.setProcessEnvironment(env);
-            proc.start(folio, chooserArgs);
+            proc.start(stash, chooserArgs);
             QVERIFY2(proc.waitForFinished(5000), "chooser with leading Qt flags opened a window instead of exiting");
             QCOMPARE(proc.exitStatus(), QProcess::NormalExit);
             QCOMPARE(proc.exitCode(), 1);
@@ -1525,7 +1525,7 @@ private slots:
             const auto r = run({"-platform", "offscreen", "-qwindowtitle", "--", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: stash preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1558,7 +1558,7 @@ private slots:
             QCOMPARE(r.code, 1);
             QVERIFY(r.out.isEmpty());
             QVERIFY2(r.err.contains("unknown option: " + flag.toUtf8()), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: stash"), r.err.constData());
         }
 
         // Subcommand help, unknown option rejection, and `--` end-of-options handling.
@@ -1566,7 +1566,7 @@ private slots:
             const auto r = run({"preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: stash preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1579,7 +1579,7 @@ private slots:
             const auto r = run({"preview", "--hidden", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: stash preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1593,13 +1593,13 @@ private slots:
             QVERIFY(r.finished);
             QCOMPARE(r.code, 1);
             QVERIFY2(!r.err.contains("unknown option"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: stash preview"), r.err.constData());
         }
         {
             const auto r = run({"chooser", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: stash"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1615,7 +1615,7 @@ private slots:
             QCOMPARE(r.code, 1);
             QVERIFY(r.out.isEmpty());
             QVERIFY2(r.err.contains("invalid sort mode: bogus"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: stash preview"), r.err.constData());
         }
         {
             const auto r = run({"preview", "--sort"});
@@ -1647,8 +1647,8 @@ private slots:
 
     void cliPreviewAcceptsBrokenSymlinksAndLoops()
     {
-        const QString folio = QCoreApplication::applicationDirPath() + "/folio";
-        QVERIFY2(QFileInfo::exists(folio), qPrintable("missing binary: " + folio));
+        const QString stash = QCoreApplication::applicationDirPath() + "/stash";
+        QVERIFY2(QFileInfo::exists(stash), qPrintable("missing binary: " + stash));
 
         QTemporaryDir dir;
         const QString realTxt = dir.filePath("real.txt");
@@ -1661,7 +1661,7 @@ private slots:
         QVERIFY(QFile::link("loop-b", loopA));
         QVERIFY(QFile::link("loop-a", loopB));
 
-        // Previewer::canPreview (used by `folio preview`) accepts regular files,
+        // Previewer::canPreview (used by `stash preview`) accepts regular files,
         // broken symlinks, and symlink loops, while rejecting empty/missing paths.
         QVERIFY(Previewer::canPreview(realTxt));
         QVERIFY(Previewer::canPreview(brokenTxt));
@@ -1675,7 +1675,7 @@ private slots:
         env.insert("QT_QPA_PLATFORMTHEME", "generic");
         QProcess missing;
         missing.setProcessEnvironment(env);
-        missing.start(folio, {"preview", "--", missingPath});
+        missing.start(stash, {"preview", "--", missingPath});
         QVERIFY(missing.waitForFinished(5000));
         QCOMPARE(missing.exitCode(), 1);
         const QByteArray err = missing.readAllStandardError();
@@ -1694,7 +1694,7 @@ private slots:
 
         Theme theme(home.filePath("theme"));
         Places places(home.path());
-        Plugins plugins("en", {pluginsDir.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {pluginsDir.path()}, home.filePath("stash.conf"));
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         write(home.filePath("language"), "en\n");
         Translator translator(home.filePath("language"));
@@ -1964,7 +1964,7 @@ private slots:
 
         // Wide enough for both split panes to fit 3 columns + PreviewPane
         // (3 * 261 + 300 = 1083 px per pane) once revealEnd lays out the row.
-        FolioWindowFixture f(dir.path(), parentDir, QStringLiteral("columns"), QSize(2400, 640), 2, 900);
+        StashWindowFixture f(dir.path(), parentDir, QStringLiteral("columns"), QSize(2400, 640), 2, 900);
         QVERIFY(f.ready);
 
         const auto findRowInColumn = [&](const QString &folderPath, const QString &itemPath) -> QQuickItem * {
@@ -2109,8 +2109,8 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const auto configEnv = envGuard("XDG_CONFIG_HOME", dir.path());
-        QVERIFY(QDir(dir.path()).mkpath("omarchy"));
-        const QString shellPath = dir.filePath("omarchy/shell.toml");
+        QVERIFY(QDir(dir.path()).mkpath("anarchy"));
+        const QString shellPath = dir.filePath("anarchy/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
 
         Theme theme(dir.filePath("theme"));
@@ -2168,7 +2168,7 @@ private slots:
                     PlainButton { id: shortBtn; objectName: "shortBtn"; text: "OK" }
                     PlainButton { id: longBtn; objectName: "longBtn"; text: "Keep Both Files" }
                     PlainField { id: field; objectName: "field"; width: 320; text: "document.txt" }
-                    FolioMenuItem { id: menuItem; objectName: "menuItem"; width: 240; text: "Rename…"; keys: "F2" }
+                    StashMenuItem { id: menuItem; objectName: "menuItem"; width: 240; text: "Rename…"; keys: "F2" }
                     FileRow {
                         id: fileRow
                         objectName: "fileRow"
@@ -2199,7 +2199,7 @@ private slots:
                     pane: null
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/TextScaleControlsTest.qml"));
+        )qml", QUrl("qrc:/StashUI/TextScaleControlsTest.qml"));
         QVERIFY2(comp.isReady(), qPrintable(comp.errorString()));
         std::unique_ptr<QObject> root(comp.create());
         QVERIFY2(root, qPrintable(comp.errorString()));
@@ -2265,7 +2265,7 @@ private slots:
         QVERIFY(longBtn->height() >= longLabel->implicitHeight() + 12.0 - 0.5);
         QVERIFY(longBtn->width() >= longLabel->implicitWidth() + 32.0 - 0.5);
 
-        // PlainField and FolioMenuItem expand cleanly without clipping.
+        // PlainField and StashMenuItem expand cleanly without clipping.
         QVERIFY(field->implicitHeight() >= 57.0);
         QVERIFY(field->height() >= field->implicitHeight());
         QVERIFY(menuItem->implicitHeight() >= 42.0);
@@ -2398,8 +2398,8 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const auto configEnv = envGuard("XDG_CONFIG_HOME", dir.path());
-        QVERIFY(QDir(dir.path()).mkpath("omarchy"));
-        const QString shellPath = dir.filePath("omarchy/shell.toml");
+        QVERIFY(QDir(dir.path()).mkpath("anarchy"));
+        const QString shellPath = dir.filePath("anarchy/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
         QVERIFY(QDir(dir.path()).mkpath("folder"));
         write(dir.filePath("folder/sample.txt"), "hello\n");
@@ -2451,7 +2451,7 @@ private slots:
                     focus: true
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/TextScalePaneTest.qml"));
+        )qml", QUrl("qrc:/StashUI/TextScalePaneTest.qml"));
         // Provide lightweight mock QObjects on the engine context so FolderPane can test
         // message banner, busy/Cancel banner, and Empty Trash bar deterministically.
         QQmlComponent mocksComp(&engine);
@@ -2496,7 +2496,7 @@ private slots:
                     function refresh() {}
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/Mocks.qml"));
+        )qml", QUrl("qrc:/StashUI/Mocks.qml"));
         QVERIFY2(mocksComp.isReady(), qPrintable(mocksComp.errorString()));
         std::unique_ptr<QObject> mocks(mocksComp.create());
         QVERIFY(mocks);
@@ -2616,7 +2616,7 @@ private slots:
                     anchors.fill: parent
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/TextScaleClashTest.qml"));
+        )qml", QUrl("qrc:/StashUI/TextScaleClashTest.qml"));
         QVERIFY2(dialogsComp.isReady(), qPrintable(dialogsComp.errorString()));
         std::unique_ptr<QObject> dialogRoot(dialogsComp.create());
         QVERIFY2(dialogRoot, qPrintable(dialogsComp.errorString()));
@@ -2684,7 +2684,7 @@ private slots:
                     function choose() {}
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/MockMounter.qml"));
+        )qml", QUrl("qrc:/StashUI/MockMounter.qml"));
         std::unique_ptr<QObject> mockMountBackend(mockMounterComp.create());
         QVERIFY(mockMountBackend);
         QObject *mockMounter = mockMountBackend->property("mounter").value<QObject *>();
@@ -2701,7 +2701,7 @@ private slots:
                     anchors.fill: parent
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/TextScaleMountWin.qml"));
+        )qml", QUrl("qrc:/StashUI/TextScaleMountWin.qml"));
         QVERIFY2(mountWinComp.isReady(), qPrintable(mountWinComp.errorString()));
         std::unique_ptr<QObject> mountRoot(mountWinComp.create(&mountCtx));
         QVERIFY2(mountRoot, qPrintable(mountWinComp.errorString()));
@@ -2758,14 +2758,14 @@ private slots:
         }
 
         // Short chooser pane (370 px, matching a 460 px window minus 90 px ChooserBar)
-        // with domain field enabled: FolioDialog clamps its card height inside the
+        // with domain field enabled: StashDialog clamps its card height inside the
         // viewport and scrolls its body cleanly without clipping off-screen.
         mockMounter->setProperty("needsDomain", true);
         mountWin->resize(434, 370);
         QTRY_COMPARE(mountPrompt->height(), 370.0);
         QCoreApplication::processEvents();
         QVERIFY2(mountCard->y() >= 0.0 && mountCard->y() + mountCard->height() <= mountPrompt->height() + 0.5,
-                 qPrintable(QString("FolioDialog card overflows short viewport: y=%1 h=%2 pane=%3")
+                 qPrintable(QString("StashDialog card overflows short viewport: y=%1 h=%2 pane=%3")
                                 .arg(mountCard->y()).arg(mountCard->height()).arg(mountPrompt->height())));
         QQuickItem *dialogFlick = findVisibleItem(mountCard, [](QQuickItem *it) {
             return it->inherits("QQuickFlickable");
@@ -2781,7 +2781,7 @@ private slots:
         QVERIFY(connectBtn);
         connectBtn->forceActiveFocus();
         QTRY_VERIFY2(dialogFlick->property("contentY").toReal() > 0.0,
-                     "Programmatic focus on Connect button should scroll FolioDialog Flickable");
+                     "Programmatic focus on Connect button should scroll StashDialog Flickable");
         QTRY_VERIFY2([&] {
             const QPointF tl = connectBtn->mapToItem(dialogFlick, QPointF(0, 0));
             return tl.y() >= -0.5 && tl.y() + connectBtn->height() <= dialogFlick->height() + 0.5;
@@ -2832,7 +2832,7 @@ private slots:
                 RenameDialog { id: renameDlg; objectName: "renameDlg"; anchors.fill: parent }
                 FormatDialog { id: formatDlg; objectName: "formatDlg"; anchors.fill: parent }
             }
-        )qml", QUrl("qrc:/FolioUI/TextScaleNarrowDialogsTest.qml"));
+        )qml", QUrl("qrc:/StashUI/TextScaleNarrowDialogsTest.qml"));
         // Add formatChoices/extensionStart mocks on mockFileOps via a child context.
         QQmlContext narrowCtx(engine.rootContext());
         QQmlComponent narrowFileOpsComp(&engine);
@@ -2851,7 +2851,7 @@ private slots:
                 function createFolder() { return "" }
                 function format() {}
             }
-        )qml", QUrl("qrc:/FolioUI/NarrowFileOpsMock.qml"));
+        )qml", QUrl("qrc:/StashUI/NarrowFileOpsMock.qml"));
         std::unique_ptr<QObject> narrowFileOps(narrowFileOpsComp.create());
         QVERIFY(narrowFileOps);
         narrowCtx.setContextProperty("fileOps", narrowFileOps.get());
@@ -2944,7 +2944,7 @@ private slots:
         previewHost.setContextProperty("translator", &translator);
         previewHost.setContextProperty("theme", &theme);
         previewHost.setContextProperty("previewer", &previewer);
-        QVERIFY2(previewHost.loadUrl(QUrl("qrc:/FolioUI/PreviewWindow.qml")), qPrintable(previewHost.lastError));
+        QVERIFY2(previewHost.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")), qPrintable(previewHost.lastError));
         QQuickWindow *previewWin = previewHost.window;
         QVERIFY(previewWin);
         QQuickItem *openBtn = previewWin->findChild<QQuickItem *>("openButton");
@@ -2991,7 +2991,7 @@ private slots:
         QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join("\n")));
     }
 
-    // M9: Dynamic ConfirmDialog, FolioToolTip, and FolioText (including MediaPreview) use
+    // M9: Dynamic ConfirmDialog, StashToolTip, and StashText (including MediaPreview) use
     //     Text.PlainText; ChooserBar reports SaveFiles folder clashes via showMessage (not showNotice).
     void plainTextOnDynamicDialogsTooltipsAndChooserErrorBanner()
     {
@@ -2999,7 +2999,7 @@ private slots:
         QVERIFY(QDir(home.path()).mkdir("Docs"));
         write(home.filePath("note.txt"), "x");
 
-        // 1. ConfirmDialog, FolioToolTip, FolioText, and MediaPreview all render dynamic text as PlainText.
+        // 1. ConfirmDialog, StashToolTip, StashText, and MediaPreview all render dynamic text as PlainText.
         {
             Theme theme(home.filePath("theme"));
             Translator translator(home.filePath("language"), home.path());
@@ -3017,12 +3017,12 @@ private slots:
                         objectName: "confirm"
                         anchors.fill: parent
                     }
-                    FolioToolTip {
+                    StashToolTip {
                         id: tip
                         objectName: "tip"
                         text: "<b>tip</b> & more"
                     }
-                    FolioText {
+                    StashText {
                         id: label
                         objectName: "plainLabel"
                         text: "<i>dynamic</i>"

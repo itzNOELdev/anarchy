@@ -325,7 +325,7 @@ bool Chooser::registerOn(QObject *object, WindowsFactory windows) {
     // The portal asks for the object's properties as soon as the name is
     // there, so the object comes first.
     return bus.registerObject("/org/freedesktop/portal/desktop", object)
-           && bus.registerService("org.freedesktop.impl.portal.desktop.folio");
+           && bus.registerService("org.freedesktop.impl.portal.desktop.stash");
 }
 
 void Chooser::OpenFile(const QDBusObjectPath &handle, const QString &, const QString &parentWindow, const QString &title,

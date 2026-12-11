@@ -6,8 +6,8 @@
 #include <QWindow>
 #include <memory>
 
-#if defined(FOLIO_WAYLAND_FOREIGN) && QT_CONFIG(wayland)
-#define FOLIO_HAVE_WAYLAND_FOREIGN 1
+#if defined(STASH_WAYLAND_FOREIGN) && QT_CONFIG(wayland)
+#define STASH_HAVE_WAYLAND_FOREIGN 1
 #include <QPlatformSurfaceEvent>
 #include <QtGui/qguiapplication_platform.h>
 #include <QtGui/qpa/qplatformwindow_p.h>
@@ -36,11 +36,11 @@ ParsedHandle parse(const QString &parentWindow) {
     return out;
 }
 
-#ifdef FOLIO_HAVE_WAYLAND_FOREIGN
+#ifdef STASH_HAVE_WAYLAND_FOREIGN
 namespace {
 
 // Minimal xdg-foreign-unstable-v2 client bindings (matching
-// xdg-foreign-unstable-v2.xml version 1) so Folio needs no build-time
+// xdg-foreign-unstable-v2.xml version 1) so Stash needs no build-time
 // wayland-protocols dependency beyond wayland-client.
 struct zxdg_importer_v2;
 struct zxdg_imported_v2;
@@ -237,7 +237,7 @@ void attach(QWindow *window, const QString &parentWindow) {
         return;
     const ParsedHandle parsed = parse(parentWindow);
     if (parsed.kind == ParsedHandle::Kind::Wayland) {
-#ifdef FOLIO_HAVE_WAYLAND_FOREIGN
+#ifdef STASH_HAVE_WAYLAND_FOREIGN
         if (QGuiApplication::platformName().startsWith(QLatin1String("wayland")))
             new WaylandForeignParent(window, parsed.wayland);
 #endif

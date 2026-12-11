@@ -165,7 +165,7 @@ Rectangle {
             // Where it searches, at the end of the field. Unlike a
             // placeholder, it stays while typing. Plugins' views have
             // nothing below them.
-            FolioText {
+            StashText {
                 id: scope
                 // Recents, Trash and plugins' views are named in C++, which
                 // retranslating QML doesn't redo.
@@ -275,14 +275,14 @@ Rectangle {
                         required property int index
                         readonly property bool last: index === backend.crumbs.length - 1
                         spacing: 10
-                        FolioText {
+                        StashText {
                             // No separator after / itself: "/ run", not "/ / run".
                             visible: crumb.index > 0 && !(crumb.index === 1 && backend.crumbs[0].name === "/")
                             text: "/"
                             color: Qt.alpha(theme.foreground, 0.35)
                             size: 14
                         }
-                        FolioText {
+                        StashText {
                             text: crumb.modelData.name
                             color: crumb.last || crumbDrop.lit ? theme.brightForeground : crumbMouse.containsMouse ? theme.foreground : theme.secondaryForeground
                             size: 14

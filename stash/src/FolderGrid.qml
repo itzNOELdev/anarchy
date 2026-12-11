@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import Folio 1.0
+import Stash 1.0
 
 // The folder as a grid of tiles with real previews.
 GridView {
@@ -75,7 +75,7 @@ GridView {
     cellWidth: Math.floor(width / columns)
     cellHeight: Math.round(48 + 52 * theme.textScale) + Math.round(92 * tileZoom)
     highlightFollowsCurrentItem: false
-    ScrollBar.vertical: FolioScrollBar { }
+    ScrollBar.vertical: StashScrollBar { }
 
     delegate: FileTile {
         width: grid.cellWidth

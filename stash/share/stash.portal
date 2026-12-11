@@ -1,3 +1,3 @@
 [portal]
-DBusName=org.freedesktop.impl.portal.desktop.folio
+DBusName=org.freedesktop.impl.portal.desktop.stash
 Interfaces=org.freedesktop.impl.portal.FileChooser;

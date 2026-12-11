@@ -20,7 +20,7 @@
 
 #include "filemanager1.h"
 
-// Runs the event loop as Folio's runs once its last window has closed: it
+// Runs the event loop as Stash's runs once its last window has closed: it
 // ends as soon as nothing holds the application, or fails after ten seconds.
 static int lastWindowClosed()
 {
@@ -32,7 +32,7 @@ static int lastWindowClosed()
     return QCoreApplication::exec();
 }
 
-class FileOpsTests : public FolioTestBase {
+class FileOpsTests : public StashTestBase {
     Q_OBJECT
 
 private slots:
@@ -103,8 +103,8 @@ private slots:
         QVERIFY(freshSettings.isValid());
         QVERIFY(QDir(home.path()).mkpath("Downloads"));
         const QString downloads = home.filePath("Downloads");
-        const QString previousSettings = slotConfig->filePath("folio.conf");
-        const QString missingDirSettings = freshSettings.filePath("missing/nested/folio.conf");
+        const QString previousSettings = slotConfig->filePath("stash.conf");
+        const QString missingDirSettings = freshSettings.filePath("missing/nested/stash.conf");
         QVERIFY(!QFileInfo::exists(QFileInfo(missingDirSettings).absolutePath()));
 
         Backend::setSettingsFile(missingDirSettings);
@@ -721,10 +721,10 @@ private slots:
         QCOMPARE(model.get(0).value("path").toString(), b.filePath("report.txt"));
     }
 
-    void fileOpsKnowsTheEditorOmarchyOpens()
+    void fileOpsKnowsTheEditorAnarchyOpens()
     {
         // The editor picked under Setup > Default > Editor, read the way
-        // omarchy-launch-editor reads it: Plain on a fresh install when
+        // anarchy-launch-editor reads it: Plain on a fresh install when
         // installed, falling back to Neovim when Plain or the picked editor
         // isn't installed.
         QTemporaryDir home, bin;
@@ -735,21 +735,21 @@ private slots:
             QVERIFY(QFile::setPermissions(bin.filePath(name), QFile::ReadOwner | QFile::ExeOwner));
         }
         // Without defaults/editor and without plain on PATH, falls back to nvim.
-        QCOMPARE(FileOps::omarchyEditor(), QString("nvim"));
+        QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
         // With plain installed and no defaults/editor file (fresh install), picks plain.
         write(bin.filePath("plain"), "#!/bin/sh\n");
         QVERIFY(QFile::setPermissions(bin.filePath("plain"), QFile::ReadOwner | QFile::ExeOwner));
-        QCOMPARE(FileOps::omarchyEditor(), QString("plain"));
-        const QString setting = home.filePath(".local/state/omarchy/defaults/editor");
+        QCOMPARE(FileOps::anarchyEditor(), QString("plain"));
+        const QString setting = home.filePath(".local/state/anarchy/defaults/editor");
         QVERIFY(QDir().mkpath(QFileInfo(setting).path()));
         write(setting, "\n");
-        QCOMPARE(FileOps::omarchyEditor(), QString("nvim"));
+        QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
         write(setting, "code\n");
-        QCOMPARE(FileOps::omarchyEditor(), QString("code"));
+        QCOMPARE(FileOps::anarchyEditor(), QString("code"));
         write(setting, "sublime_text\n");
-        QCOMPARE(FileOps::omarchyEditor(), QString("subl"));
+        QCOMPARE(FileOps::anarchyEditor(), QString("subl"));
         write(setting, "zeditor\n");
-        QCOMPARE(FileOps::omarchyEditor(), QString("nvim"));
+        QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
 
         // The handler is named after the app that runs the picked editor,
         // by its executable's name wherever it lives; with none, nothing,
@@ -772,7 +772,7 @@ private slots:
         // Named after Neovim, the handler and Neovim's own entry would be two
         // of one name: the handler, the default that follows the picked
         // editor, stands for both. Apps that share a name otherwise stay.
-        const QVariantMap handler{{"id", "omarchy-launch-editor.desktop"}, {"name", "Neovim"}, {"isDefault", true}};
+        const QVariantMap handler{{"id", "anarchy-launch-editor.desktop"}, {"name", "Neovim"}, {"isDefault", true}};
         const QVariantMap writer{{"id", "libreoffice-writer.desktop"}, {"name", "LibreOffice Writer"}, {"isDefault", false}};
         const QVariantMap neovim{{"id", "nvim.desktop"}, {"name", "Neovim"}, {"isDefault", false}};
         QCOMPARE(FileOps::foldHandlerRepeats({handler, writer, neovim}), QVariantList({handler, writer}));
@@ -787,7 +787,7 @@ private slots:
         // GLib caches XDG_DATA_HOME/XDG_DATA_DIRS once per process, so run the
         // assertions in a child copy of this test binary with an isolated XDG
         // tree containing only synthetic .desktop entries.
-        const QString isolatedDir = qEnvironmentVariable("FOLIO_TEST_ALL_APPS_DIR");
+        const QString isolatedDir = qEnvironmentVariable("STASH_TEST_ALL_APPS_DIR");
         if (isolatedDir.isEmpty()) {
             QTemporaryDir dir;
             QVERIFY(dir.isValid());
@@ -796,7 +796,7 @@ private slots:
             const QString dataHome = dir.filePath("data-home");
             const QString dataSys = dir.filePath("data-sys");
             const QString bin = dir.filePath("bin");
-            for (const QString &sub : {home + "/.local/state/omarchy/defaults", config,
+            for (const QString &sub : {home + "/.local/state/anarchy/defaults", config,
                                        dataHome + "/applications", dataSys + "/applications", bin})
                 QVERIFY(QDir().mkpath(sub));
             for (const char *exe : {"tool", "nvim"}) {
@@ -804,7 +804,7 @@ private slots:
                 write(p, "#!/bin/sh\n");
                 QVERIFY(QFile::setPermissions(p, QFile::ReadOwner | QFile::ExeOwner));
             }
-            write(home + "/.local/state/omarchy/defaults/editor", "nvim\n");
+            write(home + "/.local/state/anarchy/defaults/editor", "nvim\n");
             write(dir.filePath("note.txt"), "hello\n");
 
             const QString tool = bin + "/tool";
@@ -812,7 +812,7 @@ private slots:
             const auto desktop = [&](const QString &base, const QString &id, const QString &body) {
                 write(base + "/applications/" + id, "[Desktop Entry]\nType=Application\n" + body.toUtf8());
             };
-            desktop(dataSys, "omarchy-launch-editor.desktop",
+            desktop(dataSys, "anarchy-launch-editor.desktop",
                     "Name=Editor\nNoDisplay=true\nExec=" + tool + " %F\nMimeType=text/plain;\n");
             desktop(dataSys, "nvim.desktop",
                     "Name=Neovim\nExec=" + nvim + " %F\nMimeType=text/plain;\n");
@@ -833,11 +833,11 @@ private slots:
             // order before claimed-mid.desktop) so the configured default in
             // mimeapps.list differs from the fallback and sorting is exercised.
             write(dataSys + "/applications/mimeinfo.cache",
-                  "[MIME Cache]\ntext/plain=claimed.desktop;claimed-mid.desktop;omarchy-launch-editor.desktop;nvim.desktop;\n");
-            // FolioTestBase::init() replaces XDG_CONFIG_HOME per slot, so place
+                  "[MIME Cache]\ntext/plain=claimed.desktop;claimed-mid.desktop;anarchy-launch-editor.desktop;nvim.desktop;\n");
+            // StashTestBase::init() replaces XDG_CONFIG_HOME per slot, so place
             // mimeapps.list under XDG_DATA_HOME/applications/ where GIO reads it.
             write(dataHome + "/applications/mimeapps.list",
-                  "[Default Applications]\ntext/plain=omarchy-launch-editor.desktop;\n");
+                  "[Default Applications]\ntext/plain=anarchy-launch-editor.desktop;\n");
 
             QProcess proc;
             QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
@@ -846,7 +846,7 @@ private slots:
             env.insert("XDG_CONFIG_HOME", config);
             env.insert("XDG_DATA_HOME", dataHome);
             env.insert("XDG_DATA_DIRS", dataSys);
-            env.insert("FOLIO_TEST_ALL_APPS_DIR", dir.path());
+            env.insert("STASH_TEST_ALL_APPS_DIR", dir.path());
             env.insert("QT_QPA_PLATFORM", "offscreen");
             env.insert("QT_QPA_PLATFORMTHEME", "generic");
             proc.setProcessEnvironment(env);
@@ -883,12 +883,12 @@ private slots:
 
         // Combined allApps(path, mime): default on top, then other apps claiming
         // the type sorted by name, followed by remaining apps by name, folding
-        // Neovim into Omarchy's default editor handler instead of listing it twice.
+        // Neovim into Anarchy's default editor handler instead of listing it twice.
         const QString note = QDir(isolatedDir).filePath("note.txt");
         const QVariantList forText = ops.allApps(note, "text/plain");
         QCOMPARE(namesOf(forText), QStringList({"Neovim", "Middle Claimed", "Zeta Claimed", "Alpha File",
                                                 "Beta Files", "Delta URIs", "Gamma URI", "User Dupe"}));
-        QCOMPARE(idsOf(forText), QStringList({"omarchy-launch-editor.desktop", "claimed-mid.desktop",
+        QCOMPARE(idsOf(forText), QStringList({"anarchy-launch-editor.desktop", "claimed-mid.desktop",
                                               "claimed.desktop", "file-one.desktop", "files-many.desktop",
                                               "uris-many.desktop", "uri-one.desktop", "dupe.desktop"}));
         QVERIFY(forText.first().toMap().value("isDefault").toBool());
@@ -1298,7 +1298,7 @@ private slots:
 
     // Closing the last window keeps the event loop alive while queued work
     // waits across a cancelled job and a dropped clash until the queue drains.
-    void queuedWorkKeepsFolioRunningAfterLastWindowCloses()
+    void queuedWorkKeepsStashRunningAfterLastWindowCloses()
     {
         QTemporaryDir dir;
         for (const char *name : {"b.txt", "c.txt"})
@@ -1758,7 +1758,7 @@ private slots:
     void fileOpsRestoresFromTheRootDrivesTrashToTheTop()
     {
         // A drive's own trash notes paths from the top of the drive; for /
-        // that top is /, not the folder Folio was started in. Needs a
+        // that top is /, not the folder Stash was started in. Needs a
         // throwaway / (bwrap --tmpfs /, or a CI container), and never
         // touches a /.Trash that's already there.
         const QString uid = QString::number(getuid());
@@ -2749,7 +2749,7 @@ private slots:
 
         // openWith() with an unknown desktop app ID does not record the file.
         FileOps ops;
-        ops.openWith(specialFile, QStringLiteral("folio-nonexistent-app-id.desktop"));
+        ops.openWith(specialFile, QStringLiteral("stash-nonexistent-app-id.desktop"));
         const auto beforeRecord = FolderModel::listRecent(recent, false);
         QCOMPARE(beforeRecord.size(), 1);
         QCOMPARE(beforeRecord.first().path, oldFile);
@@ -2767,7 +2767,7 @@ private slots:
         QCOMPARE(xml.count(oldHref), 1);
         QVERIFY(xml.contains("2025-01-02T03:04:05"));
 
-        // Folio's own Recents file is kept owner-only (0600).
+        // Stash's own Recents file is kept owner-only (0600).
         const QFileDevice::Permissions perms = QFileInfo(recent).permissions();
         QVERIFY((perms & (QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup
                           | QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther)) == 0);
@@ -2857,7 +2857,7 @@ private slots:
         write(postClear, "3");
         write(postLocalClear, "4");
 
-        // Initialize Folio's XBEL file at generation 0.
+        // Initialize Stash's XBEL file at generation 0.
         QVERIFY(FolderModel::recordRecent(first));
         const QString recent = FolderModel::recentFile();
 
@@ -2873,7 +2873,7 @@ private slots:
             FolderModel::recordRecentAsync(preClear);
             QVERIFY(FolderModel::listingPool().waitForDone(3000));
 
-            // Simulate another Folio process clearing Recents and bumping generation.
+            // Simulate another Stash process clearing Recents and bumping generation.
             write(recent, "<?xml version=\"1.0\"?><xbel version=\"1.0\" generation=\"1\"/>");
         }
 
@@ -2984,7 +2984,7 @@ private slots:
     void recentsHandleCorruptAndUnreadableFiles()
     {
         // Corrupt desktop XBEL imports valid bookmarks before the error and
-        // still produces a well-formed Folio XBEL file.
+        // still produces a well-formed Stash XBEL file.
         {
             QTemporaryDir data, files;
             QVERIFY(data.isValid());
@@ -3004,7 +3004,7 @@ private slots:
             QVERIFY(migrated.readAll().contains("</xbel>"));
         }
 
-        // Backend::clearRecents() clears Folio's list and reloads the active Recents view.
+        // Backend::clearRecents() clears Stash's list and reloads the active Recents view.
         {
             QTemporaryDir data, files;
             QVERIFY(data.isValid());
@@ -3038,7 +3038,7 @@ private slots:
             QCOMPARE(FolderModel::listRecent(FolderModel::recentFile(), false).size(), 0);
             QVERIFY(QFileInfo::exists(FolderModel::recentFile()));
 
-            // Unreadable existing Folio XBEL is not silently wiped by recordRecent().
+            // Unreadable existing Stash XBEL is not silently wiped by recordRecent().
             const QString kept = files.filePath("kept.txt");
             const QString next = files.filePath("next.txt");
             write(kept, "kept");
@@ -3055,7 +3055,7 @@ private slots:
             QCOMPARE(still.size(), 1);
             QCOMPARE(still.first().path, kept);
 
-            // If Folio's data directory is read-only so migration can't write,
+            // If Stash's data directory is read-only so migration can't write,
             // listRecent() falls back to reading the shared desktop history.
             QTemporaryDir roData, roFiles;
             QVERIFY(roData.isValid());
@@ -3066,11 +3066,11 @@ private slots:
             write(roData.filePath("recently-used.xbel"),
                   "<xbel version=\"1.0\"><bookmark href=\"" + QUrl::fromLocalFile(desktopVisible).toEncoded()
                   + "\" modified=\"2026-03-02T00:00:00Z\"/></xbel>");
-            const QString folioDir = roData.filePath("folio");
-            QVERIFY(QDir().mkpath(folioDir));
-            QVERIFY(QFile::setPermissions(folioDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
-            const auto restoreFolioDir = qScopeGuard([&] {
-                QFile::setPermissions(folioDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+            const QString stashDir = roData.filePath("stash");
+            QVERIFY(QDir().mkpath(stashDir));
+            QVERIFY(QFile::setPermissions(stashDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+            const auto restoreStashDir = qScopeGuard([&] {
+                QFile::setPermissions(stashDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
             });
             const auto fallback = FolderModel::listRecent(FolderModel::recentFile(), false);
             QCOMPARE(fallback.size(), 1);
@@ -3138,7 +3138,7 @@ private slots:
         QTemporaryDir home, config;
         QDir(home.path()).mkpath("zdir");
         write(home.filePath("a.txt"), "x");
-        const QString settings = config.filePath("folio.conf");
+        const QString settings = config.filePath("stash.conf");
         Backend::setSettingsFile(settings);
         const auto reset = qScopeGuard([] { Backend::setSettingsFile({}); });
 
@@ -3172,7 +3172,7 @@ private slots:
         QVERIFY(!Backend::foldersFirstDefault());
         QTRY_COMPARE(a.folder()->get(0).value("name").toString(), QString("a.txt"));
 
-        // An external Folio process (e.g. a portal file chooser) changing the
+        // An external Stash process (e.g. a portal file chooser) changing the
         // preference on disk syncs across all live panes when activated.
         {
             QSettings ext(settings, QSettings::IniFormat);
@@ -3494,9 +3494,9 @@ private slots:
         QVERIFY(!QFileInfo::exists(again.filePath("pipe")));
     }
 
-    void fileOpsKeepFolioRunningUntilDone()
+    void fileOpsKeepStashRunningUntilDone()
     {
-        // Closing the last window mid-copy leaves Folio running until the
+        // Closing the last window mid-copy leaves Stash running until the
         // copy is done, rather than quitting under it. The copy reads a pipe,
         // so it's under way until the test closes the pipe's writer.
         QTemporaryDir from, to;
@@ -3521,10 +3521,10 @@ private slots:
         QVERIFY(QFileInfo::exists(to.filePath("pipe")));
     }
 
-    void fileOpsKeepFolioRunningUntilAHelperIsDone()
+    void fileOpsKeepStashRunningUntilAHelperIsDone()
     {
         // Compressing runs bsdtar, which a closed last window waits for too,
-        // and one that can't start doesn't keep Folio running.
+        // and one that can't start doesn't keep Stash running.
         if (QStandardPaths::findExecutable("bsdtar").isEmpty())
             QSKIP("Compressing needs bsdtar.");
         QTemporaryDir dir;
@@ -4499,7 +4499,7 @@ private slots:
         write(dir.filePath("secret.txt"), "secret");
         QProcess tar;
         // AES, whose password check is two bytes: ZipCrypto's one byte let
-        // Folio's stand-in password through once in 256 runs, and the
+        // Stash's stand-in password through once in 256 runs, and the
         // archive read as damaged.
         tar.start("bsdtar", {"--options", "zip:encryption=aes256", "--passphrase", "x", "-acf",
                              dir.filePath("locked.zip"), "-C", dir.path(), "secret.txt"});
@@ -4512,7 +4512,7 @@ private slots:
         QVERIFY(failed.wait(5000));
         QCOMPARE(failed.first().first().toString(),
                  QString("Couldn't extract locked.zip: it's protected by a password. "
-                         "Couldn't extract broken.zip: it's damaged, or isn't an archive Folio can read."));
+                         "Couldn't extract broken.zip: it's damaged, or isn't an archive Stash can read."));
         QTRY_VERIFY(ops.busy().isEmpty());
         QCOMPARE(everything(dir.path()), QStringList({"broken.zip", "locked.zip"}));
     }
@@ -5165,16 +5165,16 @@ private slots:
     void backendCompletesTypedPaths()
     {
         QTemporaryDir home;
-        for (const char *dir : {"Work/folio", "Work/forge", "Documents", ".config"})
+        for (const char *dir : {"Work/stash", "Work/store", "Documents", ".config"})
             QDir(home.path()).mkpath(dir);
         const QString h = home.path();
         QCOMPARE(Backend::expandTyped("~/Work", h, h), h + "/Work");
-        QCOMPARE(Backend::expandTyped("Work/folio", h, h), h + "/Work/folio");
+        QCOMPARE(Backend::expandTyped("Work/stash", h, h), h + "/Work/stash");
         QCOMPARE(Backend::expandTyped("/etc", h, h), QString("/etc"));
         QCOMPARE(Backend::expandTyped("Work", h, "recent:"), h + "/Work");
         QCOMPARE(Backend::complete("~/Doc", h, h), QString("~/Documents/"));
-        QCOMPARE(Backend::complete("~/Work/fo", h, h), QString("~/Work/fo"));   // folio or forge
-        QCOMPARE(Backend::complete("~/Work/fol", h, h), QString("~/Work/folio/"));
+        QCOMPARE(Backend::complete("~/Work/st", h, h), QString("~/Work/st"));   // stash or store
+        QCOMPARE(Backend::complete("~/Work/sta", h, h), QString("~/Work/stash/"));
         QCOMPARE(Backend::complete("~/.co", h, h), QString("~/.config/"));
         QCOMPARE(Backend::complete("~/c", h, h), QString("~/c"));               // hidden stays hidden
         QCOMPARE(Backend::complete("Wo", h, h), QString("Work/"));
@@ -5251,17 +5251,17 @@ private slots:
         QCOMPARE(model.count(), 1);
     }
 
-    void fileManager1CanStartFolioOnTheFirstRequest()
+    void fileManager1CanStartStashOnTheFirstRequest()
     {
-        // "Show in folder" must work before Folio is already running too:
+        // "Show in folder" must work before Stash is already running too:
         // D-Bus starts it and holds ShowItems until it owns the service name.
-        const QString path = sourceFolder() + "/../share/org.omarchy.folio.FileManager1.service";
+        const QString path = sourceFolder() + "/../share/org.anarchy.stash.FileManager1.service";
         QVERIFY2(QFileInfo::exists(path), qPrintable(path + " is missing"));
         QVERIFY2(!QFileInfo::exists(sourceFolder() + "/../share/org.freedesktop.FileManager1.service"),
                  "FileManager1 service file must be app-prefixed so it does not collide with nautilus");
         const QSettings service(path, QSettings::IniFormat);
         QCOMPARE(service.value("D-BUS Service/Name").toString(), QString("org.freedesktop.FileManager1"));
-        QCOMPARE(service.value("D-BUS Service/Exec").toString(), QString("/usr/bin/folio --file-manager-service"));
+        QCOMPARE(service.value("D-BUS Service/Exec").toString(), QString("/usr/bin/stash --file-manager-service"));
     }
 
     void backendReadsDetailsOffTheUiThread()
@@ -5420,12 +5420,12 @@ private slots:
     void fileManager1ServiceAndShowItemWhileLoading()
     {
         // D-Bus activation file must exist so cold "Show in folder" activates
-        // Folio and delivers ShowItems with the target filename intact (#127).
-        QFile service(QFileInfo(sourceFolder()).absolutePath() + "/share/org.omarchy.folio.FileManager1.service");
+        // Stash and delivers ShowItems with the target filename intact (#127).
+        QFile service(QFileInfo(sourceFolder()).absolutePath() + "/share/org.anarchy.stash.FileManager1.service");
         QVERIFY(service.open(QIODevice::ReadOnly));
         const QString body = QString::fromUtf8(service.readAll());
         QVERIFY(body.contains("Name=org.freedesktop.FileManager1"));
-        QVERIFY(body.contains("Exec=/usr/bin/folio --file-manager-service"));
+        QVERIFY(body.contains("Exec=/usr/bin/stash --file-manager-service"));
 
         // ShowItems arriving for a file inside the folder currently loading
         // (e.g. cold launch on Home) must keep the pending selection until loaded.
@@ -5877,10 +5877,10 @@ private slots:
         // Qt can discover the session bus at XDG_RUNTIME_DIR/bus when this
         // variable is empty, so point directly at an absent socket instead.
         env.insert(QStringLiteral("DBUS_SESSION_BUS_ADDRESS"),
-                   QStringLiteral("unix:path=/nonexistent/folio-test-bus"));
+                   QStringLiteral("unix:path=/nonexistent/stash-test-bus"));
         env.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("offscreen"));
         proc.setProcessEnvironment(env);
-        proc.start(QCoreApplication::applicationDirPath() + QStringLiteral("/folio"),
+        proc.start(QCoreApplication::applicationDirPath() + QStringLiteral("/stash"),
                    {QStringLiteral("--file-manager-service")});
         QVERIFY(proc.waitForFinished(5000));
         QCOMPARE(proc.exitStatus(), QProcess::NormalExit);
@@ -5924,7 +5924,7 @@ private slots:
         QQmlComponent component(&engine);
         component.setData(R"(
             import QtQuick
-            import Folio
+            import Stash
             FolderModel {
                 property int loadedCount: 0
                 property int syncCount: -1
@@ -5938,7 +5938,7 @@ private slots:
                         syncCount = count
                 }
             }
-        )", QUrl("qrc:/FolioUI/FolderModelInitTest.qml"));
+        )", QUrl("qrc:/StashUI/FolderModelInitTest.qml"));
         std::unique_ptr<QObject> obj(component.create());
         QVERIFY2(obj, qPrintable(component.errorString()));
         auto *model = qobject_cast<FolderModel *>(obj.get());

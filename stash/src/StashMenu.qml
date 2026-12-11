@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// A menu in Folio's look: the theme's colors, a hairline border, entries
+// A menu in Stash's look: the theme's colors, a hairline border, entries
 // tinted in the accent when highlighted, and no opening or closing
 // animation. Used for the right-click menu, its submenus and the sort menu.
 Menu {
@@ -11,7 +11,7 @@ Menu {
     topPadding: 4
     bottomPadding: 4
     // Submenu entries (Open With, Share) are made from this.
-    delegate: FolioMenuItem { }
+    delegate: StashMenuItem { }
 
     // Pause item hover while stepping with the keyboard so scrolling a long
     // menu doesn't move another row under a stationary pointer and steal Return.

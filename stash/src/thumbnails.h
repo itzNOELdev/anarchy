@@ -48,11 +48,11 @@ public:
     // Read a fresh thumbnail from any standard bucket, smallest first.
     QImage cached(const QString &path) const;
 
-    // Fast disk-cache probe for sharp previews (~/.cache/folio/sharp).
+    // Fast disk-cache probe for sharp previews (~/.cache/stash/sharp).
     QImage sharpCached(const QString &path, int pixels) const;
     // A picture at `pixels` on its longest side, as sharp as the details
     // column draws it: read from the file when it's that small already,
-    // otherwise from Folio's own cache (~/.cache/folio/sharp) when one's been
+    // otherwise from Stash's own cache (~/.cache/stash/sharp) when one's been
     // made, and made from the file when not. A picture Qt can't read gets
     // the largest thumbnail instead. `fresh` says the picture was made just
     // now, for keep() to cache, dated `modified`: the picture's time as it

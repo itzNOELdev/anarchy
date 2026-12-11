@@ -8,8 +8,8 @@
 #include <QTimer>
 #include <QTranslator>
 
-// Follows the language picked under Omarchy's Setup > Language. Catalogs are
-// flat JSON objects from English source text to translation, one per Omarchy
+// Follows the language picked under Anarchy's Setup > Language. Catalogs are
+// flat JSON objects from English source text to translation, one per Anarchy
 // language code (i18n/da.json, i18n/pt-BR.json), so QML keeps plain
 // qsTr("Save") and C++ keeps tr("Save"). A counted string,
 // qsTr("%Ln clips", "", count), maps to an object of plural forms keyed by
@@ -31,7 +31,7 @@ public:
     QString translate(const char *context, const char *sourceText, const char *disambiguation = nullptr,
                       int n = -1) const override;
     // The CLDR cardinal category ("one", "few", "other"…) of a whole count
-    // in a language, by its Omarchy code.
+    // in a language, by its Anarchy code.
     static QString pluralCategory(const QString &code, long long n);
 
     // The strings for `language` from the catalogs in `directory`: English

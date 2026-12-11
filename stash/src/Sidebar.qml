@@ -303,7 +303,7 @@ Rectangle {
         }
     }
 
-    component SectionLabel: FolioText {
+    component SectionLabel: StashText {
         Layout.topMargin: 21
         Layout.leftMargin: 14
         Layout.bottomMargin: 6
@@ -398,7 +398,7 @@ Rectangle {
                 spacing: 2
                 // Set, so that they're mirrored: left as they are, Latin
                 // text would follow its own script and stay on the left.
-                FolioText {
+                StashText {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignLeft
                     text: row.text
@@ -406,7 +406,7 @@ Rectangle {
                     color: row.active ? theme.brightForeground
                          : row.dimmed && !row.hovered && !row.keyed ? theme.secondaryForeground : theme.foreground
                 }
-                FolioText {
+                StashText {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignLeft
                     visible: row.detail.length > 0
@@ -416,7 +416,7 @@ Rectangle {
                     size: 11
                 }
             }
-            FolioText {
+            StashText {
                 readonly property string said: row.mark ? row.mark.status : row.status
                 visible: said.length > 0
                 text: said
@@ -518,7 +518,7 @@ Rectangle {
                 }
             }
 
-            // Pinned folders from anywhere, kept in Folio's bookmarks. While a
+            // Pinned folders from anywhere, kept in Stash's bookmarks. While a
             // folder is dragged over the sidebar, the section shows (even
             // empty) as the place to drop it.
             SectionLabel { text: qsTr("Pinned"); visible: places.pinned.length > 0 || sidebar.dragging }
@@ -578,7 +578,7 @@ Rectangle {
                 border.width: pinDrop.containsDrag ? 2 : 1
                 border.color: theme.accent
                 radius: Math.min(4, theme.radius)
-                FolioText {
+                StashText {
                     id: dropPinLabel
                     anchors.centerIn: parent
                     text: qsTr("Drop to pin")

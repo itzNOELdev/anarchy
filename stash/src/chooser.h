@@ -129,8 +129,8 @@ private:
 };
 
 // org.freedesktop.impl.portal.FileChooser, which xdg-desktop-portal calls
-// for other apps' Open and Save dialogs. `folio chooser` runs it, opening
-// a Folio window for each call.
+// for other apps' Open and Save dialogs. `stash chooser` runs it, opening
+// a Stash window for each call.
 class Chooser : public QDBusAbstractAdaptor {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.freedesktop.impl.portal.FileChooser")

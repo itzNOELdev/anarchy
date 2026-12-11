@@ -5,8 +5,8 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 
-// Omarchy's 49 language codes (matching scripts/i18n-sync.py).
-static const QStringList &omarchyLanguageCodes()
+// Anarchy's 49 language codes (matching scripts/i18n-sync.py).
+static const QStringList &anarchyLanguageCodes()
 {
     static const QStringList codes{"ar", "bg", "bn", "ca", "cs", "da", "de", "el", "es-MX", "et", "fa", "fi", "fil",
                                    "fr", "ga", "he", "hi", "hr", "hu", "id", "is", "it", "ja", "ko", "lt", "lv", "ms",
@@ -64,7 +64,7 @@ static QString unescaped(const QString &literal)
     return out;
 }
 
-// Every text Folio's sources hand to qsTr(), tr() or QT_TR_NOOP(), and
+// Every text Stash's sources hand to qsTr(), tr() or QT_TR_NOOP(), and
 // whether any call also passes it a count (its third argument). C++'s
 // adjacent literals are one text. A call whose text isn't a literal can't
 // be in a catalog, and is reported in `problems`.
@@ -150,7 +150,7 @@ static QStringList placeholders(const QString &text)
 // meanwhile, so a change to the English never waits on 49 languages.
 static QStringList catalogProblems(const QString &folder)
 {
-    const QStringList &codes = omarchyLanguageCodes();
+    const QStringList &codes = anarchyLanguageCodes();
     QStringList problems;
     const QJsonObject english = readCatalog(folder + "/en.json", &problems);
     for (const QFileInfo &file : QDir(folder).entryInfoList({"*.json"}, QDir::Files)) {
@@ -158,7 +158,7 @@ static QStringList catalogProblems(const QString &folder)
         if (code == "en")
             continue;
         if (!codes.contains(code)) {
-            problems << file.fileName() + ": not one of Omarchy's language codes";
+            problems << file.fileName() + ": not one of Anarchy's language codes";
             continue;
         }
         const QJsonObject catalog = readCatalog(file.filePath(), &problems);
@@ -208,7 +208,7 @@ static QStringList catalogProblems(const QString &folder)
     return problems;
 }
 
-class I18nTests : public FolioTestBase {
+class I18nTests : public StashTestBase {
     Q_OBJECT
 
 private slots:
@@ -313,10 +313,10 @@ private slots:
 
     void bundledPluginsCatalogTheirText()
     {
-        // Each plugin that comes with Folio has an en.json for translators
+        // Each plugin that comes with Stash has an en.json for translators
         // to work from: its manifest's text is in it, everything in it shows
         // somewhere in the plugin (a script's printf writes %1 as %%1), and
-        // its other catalogs match it, as Folio's own do.
+        // its other catalogs match it, as Stash's own do.
         QStringList problems;
         for (const QString &id : QDir(bundled()).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
             const QString dir = bundled() + "/" + id;
@@ -378,17 +378,17 @@ private slots:
                                         "pl: %Ln items in %1: one has other placeholders than the English",
                                         "pl: %Ln items: needs exactly the plural forms few, many, one, other",
                                         "pl: Open %1: has other placeholders than the English",
-                                        "xx.json: not one of Omarchy's language codes"}));
+                                        "xx.json: not one of Anarchy's language codes"}));
     }
 
     void everyCatalogIsCompiledIn()
     {
-        QVERIFY2(QFile::exists(":/omarchy.svg"), ":/omarchy.svg not compiled in");
+        QVERIFY2(QFile::exists(":/anarchy.svg"), ":/anarchy.svg not compiled in");
         QStringList left;
         for (const QString &name : QDir(sourceFolder() + "/i18n").entryList({"*.json"}, QDir::Files))
             if (!QFile::exists(":/i18n/" + name))
                 left << name;
-        QStringList expected = omarchyLanguageCodes();
+        QStringList expected = anarchyLanguageCodes();
         expected.prepend(QStringLiteral("en"));
         for (const QString &code : std::as_const(expected))
             if (!QFile::exists(":/i18n/" + code + ".json"))
@@ -441,7 +441,7 @@ private slots:
         }
         compiled.sort();
 
-        QStringList cppCodes = omarchyLanguageCodes();
+        QStringList cppCodes = anarchyLanguageCodes();
         cppCodes.sort();
 
         QCOMPARE(pyLanguages, compiled);
@@ -512,9 +512,9 @@ private slots:
         QTemporaryDir dir;
         write(dir.filePath("da.json"), R"({"Open": "Åbn"})");
 
-        // Fresh install: neither .config nor .config/omarchy exists at startup.
-        const QString omarchyDir = dir.filePath("home/.config/omarchy");
-        const QString languageFile = omarchyDir + "/language";
+        // Fresh install: neither .config nor .config/anarchy exists at startup.
+        const QString anarchyDir = dir.filePath("home/.config/anarchy");
+        const QString languageFile = anarchyDir + "/language";
         Translator translator(languageFile, dir.path());
         QCOMPARE(translator.language(), QString("en"));
         QVERIFY(translator.translate("Main", "Open").isNull());
@@ -523,7 +523,7 @@ private slots:
         // Create ancestor dirs in stages so the watcher has to advance down the tree.
         QVERIFY(QDir().mkpath(dir.filePath("home/.config")));
         QTest::qWait(150);
-        QVERIFY(QDir().mkpath(omarchyDir));
+        QVERIFY(QDir().mkpath(anarchyDir));
         write(languageFile, "da\n");
         QTRY_COMPARE(translator.language(), QString("da"));
         QCOMPARE(translator.translate("Main", "Open"), QString("Åbn"));

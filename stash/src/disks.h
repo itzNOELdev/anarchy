@@ -68,7 +68,7 @@ struct Disk {
     QStringList partitions;
 };
 
-// Folio's way to udisks2: listing disks and the few changes it makes to
+// Stash's way to udisks2: listing disks and the few changes it makes to
 // them. Every change goes through udisks, so polkit decides who may make it
 // and udisks refuses what's in use. Tests stand a fake in for it, which
 // writes into a file instead of a device. Each change returns an empty
@@ -79,7 +79,7 @@ class Disks {
 public:
     virtual ~Disks() = default;
 
-    // The one Folio uses: udisks on the system bus, unless something (a
+    // The one Stash uses: udisks on the system bus, unless something (a
     // test) has put another in its place.
     static std::shared_ptr<Disks> instance();
     static void replace(std::shared_ptr<Disks> disks);

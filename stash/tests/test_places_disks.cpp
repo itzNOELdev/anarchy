@@ -97,7 +97,7 @@ static Disks::Objects decodeManagedObjectsOverDBus(const UDisksManagedObjects &w
     return decoded;
 }
 
-class PlacesDisksTests : public FolioTestBase {
+class PlacesDisksTests : public StashTestBase {
     Q_OBJECT
 
 private slots:
@@ -180,7 +180,7 @@ private slots:
     void placesListEveryFolderInHome()
     {
         QTemporaryDir home;
-        for (const char *dir : {"Work", "Documents", "omarchy", ".config", "project10", "project9"})
+        for (const char *dir : {"Work", "Documents", "anarchy", ".config", "project10", "project9"})
             QDir(home.path()).mkpath(dir);
         write(home.filePath("notes.txt"), "not a folder");
         auto names = [](const Places &p) {
@@ -189,25 +189,25 @@ private slots:
             return list;
         };
         QCOMPARE(names(Places(home.path())),
-                 QStringList({"Documents", "Omarchy", "Project9", "Project10", "Work"}));
+                 QStringList({"Anarchy", "Documents", "Project9", "Project10", "Work"}));
 
         // The XDG folders have glyphs of their own; Dropbox's mark comes
         // from its plugin.
         QDir(home.path()).mkpath("Dropbox");
         const Places withDropbox(home.path());
-        QCOMPARE(names(withDropbox).at(1), QString("Dropbox"));
-        QCOMPARE(withDropbox.places().at(1).toMap().value("icon").toString(), QString("folder"));
-        QCOMPARE(withDropbox.places().at(0).toMap().value("icon").toString(), QString("documents"));
-        // Omarchy's folder shows Omarchy's mark, from the app's resources.
-        QCOMPARE(withDropbox.places().at(2).toMap().value("name").toString(), QString("Omarchy"));
-        QCOMPARE(withDropbox.places().at(2).toMap().value("icon").toString(), QString(":/omarchy.svg"));
-        QVERIFY(QFile::exists(":/omarchy.svg"));
+        QCOMPARE(names(withDropbox).at(2), QString("Dropbox"));
+        QCOMPARE(withDropbox.places().at(2).toMap().value("icon").toString(), QString("folder"));
+        QCOMPARE(withDropbox.places().at(1).toMap().value("icon").toString(), QString("documents"));
+        // Anarchy's folder shows Anarchy's mark, from the app's resources.
+        QCOMPARE(withDropbox.places().at(0).toMap().value("name").toString(), QString("Anarchy"));
+        QCOMPARE(withDropbox.places().at(0).toMap().value("icon").toString(), QString(":/anarchy.svg"));
+        QVERIFY(QFile::exists(":/anarchy.svg"));
     }
 
     void placesKeepExactNamesWhenCaseCollides()
     {
         QTemporaryDir home;
-        for (const char *dir : {"Work", "work", "go", "omarchy"})
+        for (const char *dir : {"Work", "work", "go", "anarchy"})
             QDir(home.path()).mkpath(dir);
         auto names = [](const Places &p) {
             QStringList list;
@@ -223,23 +223,23 @@ private slots:
         // Unique lowercase folders still capitalize, while colliding
         // case-distinct folders keep their exact original names.
         Places places(home.path());
-        QCOMPARE(names(places), QStringList({"Go", "Omarchy", "Work", "work"}));
-        QCOMPARE(paths(places), QStringList({home.filePath("go"), home.filePath("omarchy"),
+        QCOMPARE(names(places), QStringList({"Anarchy", "Go", "Work", "work"}));
+        QCOMPARE(paths(places), QStringList({home.filePath("anarchy"), home.filePath("go"),
                                              home.filePath("Work"), home.filePath("work")}));
 
         // Hiding one of a colliding pair clears the collision for the
         // remaining visible folder.
         places.hideFromHome(home.filePath("Work"));
-        QCOMPARE(names(places), QStringList({"Go", "Omarchy", "Work"}));
-        QCOMPARE(paths(places), QStringList({home.filePath("go"), home.filePath("omarchy"),
+        QCOMPARE(names(places), QStringList({"Anarchy", "Go", "Work"}));
+        QCOMPARE(paths(places), QStringList({home.filePath("anarchy"), home.filePath("go"),
                                              home.filePath("work")}));
 
         // Showing it again restores the exact names for both.
         places.showInHome(home.filePath("Work"));
-        QCOMPARE(names(places), QStringList({"Go", "Omarchy", "Work", "work"}));
+        QCOMPARE(names(places), QStringList({"Anarchy", "Go", "Work", "work"}));
     }
 
-    void importingPinsReportsWhenFolioCannotSaveThem()
+    void importingPinsReportsWhenStashCannotSaveThem()
     {
         QTemporaryDir home;
         QVERIFY(home.isValid());
@@ -249,7 +249,7 @@ private slots:
         legacy.write(QUrl::fromLocalFile(home.filePath("Projects")).toEncoded() + " Projects\n");
         legacy.close();
         QVERIFY(QDir().mkpath(home.filePath("Projects")));
-        QFile obstruction(home.filePath(".config/folio"));
+        QFile obstruction(home.filePath(".config/stash"));
         QVERIFY(obstruction.open(QIODevice::WriteOnly));
         obstruction.write("not a directory");
         obstruction.close();
@@ -268,7 +268,7 @@ private slots:
         QTemporaryDir home;
         QVERIFY(home.isValid());
         QVERIFY(QDir().mkpath(home.filePath(".config")));
-        write(home.filePath(".config/folio"), "not a directory");
+        write(home.filePath(".config/stash"), "not a directory");
 
         Places places(home.path());
         QSignalSpy failed(&places, &Places::failed);
@@ -276,22 +276,22 @@ private slots:
         QCoreApplication::processEvents();
         QCOMPARE(failed.count(), 0);
         QVERIFY(places.pinned().isEmpty());
-        QVERIFY(!QFileInfo::exists(home.filePath(".config/folio/bookmarks.json")));
+        QVERIFY(!QFileInfo::exists(home.filePath(".config/stash/bookmarks.json")));
     }
 
-    void existingFolioBookmarksAreNotOverwrittenByGtkBookmarks()
+    void existingStashBookmarksAreNotOverwrittenByGtkBookmarks()
     {
         QTemporaryDir home;
         QVERIFY(home.isValid());
-        for (const char *dir : {"Work/folio", "Work/gtk-only", "Work/my #1 100% café"})
+        for (const char *dir : {"Work/stash", "Work/gtk-only", "Work/my #1 100% café"})
             QVERIFY(QDir(home.path()).mkpath(dir));
 
         const QString legacyPath = home.filePath(".config/gtk-3.0/bookmarks");
-        const QString jsonPath = home.filePath(".config/folio/bookmarks.json");
+        const QString jsonPath = home.filePath(".config/stash/bookmarks.json");
         QVERIFY(QDir().mkpath(QFileInfo(legacyPath).absolutePath()));
         QVERIFY(QDir().mkpath(QFileInfo(jsonPath).absolutePath()));
 
-        // Existing Folio bookmarks (even with omitted "label" or empty array)
+        // Existing Stash bookmarks (even with omitted "label" or empty array)
         // win over GTK bookmarks, and later GTK edits are ignored.
         write(legacyPath, QUrl::fromLocalFile(home.filePath("Work/gtk-only")).toEncoded() + " GTK Only\n");
         const QString special = home.filePath("Work/my #1 100% café");
@@ -306,11 +306,11 @@ private slots:
         QCOMPARE(places.pinned().at(0).toMap().value("name").toString(), QString("my #1 100% café"));
         QVERIFY(!places.isPinned(home.filePath("Work/gtk-only")));
 
-        // Corrupt Folio bookmarks are never silently overwritten on pin/unpin/rename.
+        // Corrupt Stash bookmarks are never silently overwritten on pin/unpin/rename.
         const QByteArray corrupt = "{not valid json";
         write(jsonPath, corrupt);
         QSignalSpy failed(&places, &Places::failed);
-        QVERIFY(!places.pin(home.filePath("Work/folio")).isEmpty());
+        QVERIFY(!places.pin(home.filePath("Work/stash")).isEmpty());
         places.unpin(special);
         QCOMPARE(failed.count(), 1);
         QVERIFY(QDir(home.path()).rename("Work", "Projects"));
@@ -340,14 +340,14 @@ private slots:
         QCOMPARE(changed.count(), 1);
     }
 
-    void placesPinFoldersAsFolioBookmarks()
+    void placesPinFoldersAsStashBookmarks()
     {
         QTemporaryDir home;
-        for (const char *dir : {"Work/folio", "Downloads", "Work/hype"})
+        for (const char *dir : {"Work/stash", "Downloads", "Work/hype"})
             QDir(home.path()).mkpath(dir);
         const QString bookmarks = home.filePath(".config/gtk-3.0/bookmarks");
         QDir().mkpath(QFileInfo(bookmarks).absolutePath());
-        // Omarchy's seeded home folders and a remote bookmark are kept in
+        // Anarchy's seeded home folders and a remote bookmark are kept in
         // the file but not shown as pins.
         write(bookmarks, QUrl::fromLocalFile(home.filePath("Downloads")).toEncoded() + " Downloads\n"
                          "sftp://studio/srv Studio\n"
@@ -357,8 +357,8 @@ private slots:
         QCOMPARE(places.pinned().size(), 1);
         QCOMPARE(places.pinned().at(0).toMap().value("name").toString(), QString("Slides"));
 
-        QCOMPARE(places.pin(home.filePath("Work/folio")), QString());
-        QVERIFY(places.isPinned(home.filePath("Work/folio")));
+        QCOMPARE(places.pin(home.filePath("Work/stash")), QString());
+        QVERIFY(places.isPinned(home.filePath("Work/stash")));
         QCOMPARE(places.pinned().size(), 2);
         QVERIFY(!places.pin(home.filePath("Downloads")).isEmpty()); // already under Home
         // Hidden folders in home aren't listed under Home, so they can be
@@ -369,12 +369,12 @@ private slots:
         QVERIFY(!places.isPinned(home.filePath(".config")));
 
         places.unpin(home.filePath("Work/hype"));
-        QFile file(home.filePath(".config/folio/bookmarks.json"));
+        QFile file(home.filePath(".config/stash/bookmarks.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));
         const QByteArray saved = file.readAll();
         QVERIFY(saved.contains("sftp://studio/srv"));
         QVERIFY(saved.contains("Downloads"));
-        QVERIFY(saved.contains("Work/folio"));
+        QVERIFY(saved.contains("Work/stash"));
         QVERIFY(!saved.contains("Work/hype"));
         QFile legacyFile(bookmarks);
         QVERIFY(legacyFile.open(QIODevice::ReadOnly));
@@ -382,17 +382,17 @@ private slots:
         QCOMPARE(places.pinned().size(), 1);
     }
 
-    void placesReorderPinsInFolioBookmarks()
+    void placesReorderPinsInStashBookmarks()
     {
         QTemporaryDir home;
-        for (const char *dir : {"Work/folio notes", "Work/hype", "Work/files", "Downloads"})
+        for (const char *dir : {"Work/stash notes", "Work/hype", "Work/files", "Downloads"})
             QVERIFY(QDir(home.path()).mkpath(dir));
-        const QString first = home.filePath("Work/folio notes");
+        const QString first = home.filePath("Work/stash notes");
         const QString second = home.filePath("Work/hype");
         const QString third = home.filePath("Work/files");
         const QString bookmarks = home.filePath(".config/gtk-3.0/bookmarks");
         QVERIFY(QDir().mkpath(QFileInfo(bookmarks).absolutePath()));
-        const QByteArray firstLine = QUrl::fromLocalFile(first).toEncoded() + " Folio Notes  \n";
+        const QByteArray firstLine = QUrl::fromLocalFile(first).toEncoded() + " Stash Notes  \n";
         const QByteArray duplicate = QUrl::fromLocalFile(first + "/").toEncoded() + " Duplicate label\n";
         const QByteArray secondLine = QUrl::fromLocalFile(second).toEncoded() + " Slides\n";
         const QByteArray remote = "sftp://studio/srv Studio\n";
@@ -401,14 +401,14 @@ private slots:
         Places places(home.path());
         QCOMPARE(places.pinned().size(), 2);
 
-        // Other Folio writes can add entries between sidebar refreshes.
+        // Other Stash writes can add entries between sidebar refreshes.
         // Moving a pin keeps untouched bookmarks in place and duplicates together.
-        const QString jsonPath = home.filePath(".config/folio/bookmarks.json");
+        const QString jsonPath = home.filePath(".config/stash/bookmarks.json");
         const auto jsonBookmark = [](const QString &uri, const QString &label) {
             return QJsonObject{{"uri", uri}, {"label", label}};
         };
         QJsonArray initial;
-        initial << jsonBookmark(QString::fromLatin1(QUrl::fromLocalFile(first).toEncoded()), "Folio Notes")
+        initial << jsonBookmark(QString::fromLatin1(QUrl::fromLocalFile(first).toEncoded()), "Stash Notes")
                 << jsonBookmark(QString::fromLatin1(QUrl::fromLocalFile(first + "/").toEncoded()), "Duplicate label")
                 << jsonBookmark(QString::fromLatin1(QUrl::fromLocalFile(home.filePath("Downloads")).toEncoded()), "Downloads")
                 << jsonBookmark(QString::fromLatin1(QUrl::fromLocalFile(second).toEncoded()), "Slides")
@@ -429,7 +429,7 @@ private slots:
         QCOMPARE(entries.at(1).toObject().value("label").toString(), QString("Slides"));
         QCOMPARE(entries.at(2).toObject().value("uri").toString(), QString("sftp://studio/srv"));
         QCOMPARE(entries.at(3).toObject().value("uri").toString(), QString::fromLatin1(QUrl::fromLocalFile(third).toEncoded()));
-        QCOMPARE(entries.at(4).toObject().value("label").toString(), QString("Folio Notes"));
+        QCOMPARE(entries.at(4).toObject().value("label").toString(), QString("Stash Notes"));
         QCOMPARE(entries.at(5).toObject().value("label").toString(), QString("Duplicate label"));
         file.close();
 
@@ -440,11 +440,11 @@ private slots:
             names << pin.toMap().value("name").toString();
         }
         QCOMPARE(paths, QStringList({second, third, first}));
-        QCOMPARE(names, QStringList({"Slides", "files", "Folio Notes"}));
+        QCOMPARE(names, QStringList({"Slides", "files", "Stash Notes"}));
         QVERIFY(!places.movePin(first, first));
         QVERIFY(!places.movePin(first, home.filePath("Downloads")));
 
-        // Folio reports a failed save without changing its in-memory order.
+        // Stash reports a failed save without changing its in-memory order.
         if (::geteuid() != 0) {
             const QString folder = QFileInfo(jsonPath).absolutePath();
             const auto permissions = QFile::permissions(folder);
@@ -461,7 +461,7 @@ private slots:
         QVERIFY(file.open(QIODevice::ReadOnly));
         reordered = QJsonDocument::fromJson(file.readAll(), &parseError);
         QCOMPARE(parseError.error, QJsonParseError::NoError);
-        QCOMPARE(reordered.array().at(1).toObject().value("label").toString(), QString("Folio Notes"));
+        QCOMPARE(reordered.array().at(1).toObject().value("label").toString(), QString("Stash Notes"));
         QCOMPARE(reordered.array().at(2).toObject().value("label").toString(), QString("Duplicate label"));
         QCOMPARE(reordered.array().at(3).toObject().value("label").toString(), QString("Slides"));
         file.close();
@@ -473,24 +473,24 @@ private slots:
             QSKIP("root ignores directory write permissions");
 
         QTemporaryDir home;
-        QDir(home.path()).mkpath("Work/folio");
+        QDir(home.path()).mkpath("Work/stash");
         Places places(home.path());
-        QCOMPARE(places.pin(home.filePath("Work/folio")), QString());
-        QVERIFY(places.isPinned(home.filePath("Work/folio")));
+        QCOMPARE(places.pin(home.filePath("Work/stash")), QString());
+        QVERIFY(places.isPinned(home.filePath("Work/stash")));
 
-        const QString folioDir = home.filePath(".config/folio");
-        QVERIFY(QFile::setPermissions(folioDir, QFile::ReadOwner | QFile::ExeOwner));
-        const auto restore = qScopeGuard([folioDir] {
-            QFile::setPermissions(folioDir, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        const QString stashDir = home.filePath(".config/stash");
+        QVERIFY(QFile::setPermissions(stashDir, QFile::ReadOwner | QFile::ExeOwner));
+        const auto restore = qScopeGuard([stashDir] {
+            QFile::setPermissions(stashDir, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
         });
 
         QSignalSpy failed(&places, &Places::failed);
         QSignalSpy changed(&places, &Places::changed);
-        places.unpin(home.filePath("Work/folio"));
+        places.unpin(home.filePath("Work/stash"));
         QCOMPARE(failed.count(), 1);
         QVERIFY(failed.last().first().toString().startsWith("Couldn't save the pin"));
         QCOMPARE(changed.count(), 0);
-        QVERIFY(places.isPinned(home.filePath("Work/folio")));
+        QVERIFY(places.isPinned(home.filePath("Work/stash")));
         QCOMPARE(places.pinned().size(), 1);
     }
 
@@ -540,7 +540,7 @@ private slots:
         QCOMPARE(namesByPath.value(home.filePath("Projects/sub/my space")), QString("my space"));
         QCOMPARE(namesByPath.value(home.filePath("Work2/other")), QString("Sibling"));
 
-        QFile file(home.filePath(".config/folio/bookmarks.json"));
+        QFile file(home.filePath(".config/stash/bookmarks.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));
         const QByteArray saved = file.readAll();
         QVERIFY(saved.contains(QUrl::fromLocalFile(home.filePath("Projects/direct")).toEncoded()));
@@ -613,7 +613,7 @@ private slots:
         QVERIFY(!names(Places(home.path())).contains("Two\nLines"));
         lines.showInHome(home.filePath("Two\nLines"));
         // A save that fails says so, and changes nothing.
-        const QString settings = home.filePath(".config/folio");
+        const QString settings = home.filePath(".config/stash");
         QVERIFY(QFile::setPermissions(settings, QFile::ReadOwner | QFile::ExeOwner));
         QSignalSpy failed(&places, &Places::failed);
         places.hideFromHome(home.filePath("Work"));
@@ -675,7 +675,7 @@ private slots:
         QCOMPARE(Backend::serverAddress("webdav://10.0.0.5:8080"), QString("dav://10.0.0.5:8080/"));
         QCOMPARE(Backend::serverAddress("dav://10.0.0.5:8080"), QString("dav://10.0.0.5:8080/"));
         // Paths, other schemes and addresses without a server are not.
-        for (const char *text : {"~/Work", "/etc", "Work/folio", "file:///etc", "http://example.com", "sftp://", "smb:/nas", "\\\\"}) {
+        for (const char *text : {"~/Work", "/etc", "Work/stash", "file:///etc", "http://example.com", "sftp://", "smb:/nas", "\\\\"}) {
             QString problem;
             QVERIFY2(Backend::serverAddress(text, &problem).isEmpty(), text);
             QVERIFY2(problem.isEmpty(), text);
@@ -1477,15 +1477,15 @@ private slots:
         objects[at + "nvme0n1p2"] = {{"Block", {{"Device", "/dev/nvme0n1p2"}, {"Drive", nvme}, {"Size", 4'094'655'725'568LL}, {"IdUsage", "crypto"}, {"CryptoBackingDevice", "/"}}},
                                      {"Partition", {{"Table", at + "nvme0n1"}}},
                                      {"Encrypted", {}}};
-        objects[at + "dm_2d0"] = {{"Block", {{"Device", "/dev/dm-0"}, {"Drive", "/"}, {"Size", 4'094'638'948'352LL}, {"IdUsage", "filesystem"}, {"IdLabel", "omarchy-root"}, {"CryptoBackingDevice", at + "nvme0n1p2"}}},
+        objects[at + "dm_2d0"] = {{"Block", {{"Device", "/dev/dm-0"}, {"Drive", "/"}, {"Size", 4'094'638'948'352LL}, {"IdUsage", "filesystem"}, {"IdLabel", "anarchy-root"}, {"CryptoBackingDevice", at + "nvme0n1p2"}}},
                                   {"Filesystem", {{"MountPoints", QStringList{"/", "/home", "/var/log"}}}}};
         objects[at + "loop0"] = {{"Block", {{"Device", "/dev/loop0"}, {"Drive", "/"}, {"Size", 0}}}, {"Loop", {}}};
         objects[at + "zram0"] = {{"Block", {{"Device", "/dev/zram0"}, {"Drive", "/"}, {"Size", 130'916'810'752LL}}}, {"Swapspace", {}}};
-        objects[at + "sda"] = {{"Block", {{"Device", "/dev/sda"}, {"Drive", usb}, {"Size", 250'148'290'560LL}, {"IdUsage", "filesystem"}, {"IdLabel", "OMARCHY_202611"}, {"CryptoBackingDevice", "/"}}},
+        objects[at + "sda"] = {{"Block", {{"Device", "/dev/sda"}, {"Drive", usb}, {"Size", 250'148'290'560LL}, {"IdUsage", "filesystem"}, {"IdLabel", "ANARCHY_202611"}, {"CryptoBackingDevice", "/"}}},
                                {"PartitionTable", {{"Type", "gpt"}}}};
-        objects[at + "sda1"] = {{"Block", {{"Device", "/dev/sda1"}, {"Drive", usb}, {"Size", 6'701'465'600LL}, {"IdUsage", "filesystem"}, {"IdLabel", "OMARCHY_202611"}, {"CryptoBackingDevice", "/"}}},
+        objects[at + "sda1"] = {{"Block", {{"Device", "/dev/sda1"}, {"Drive", usb}, {"Size", 6'701'465'600LL}, {"IdUsage", "filesystem"}, {"IdLabel", "ANARCHY_202611"}, {"CryptoBackingDevice", "/"}}},
                                 {"Partition", {{"Table", at + "sda"}}},
-                                {"Filesystem", {{"MountPoints", QStringList{"/run/media/me/OMARCHY_202611"}}}}};
+                                {"Filesystem", {{"MountPoints", QStringList{"/run/media/me/ANARCHY_202611"}}}}};
         objects[at + "sda2"] = {{"Block", {{"Device", "/dev/sda2"}, {"Drive", usb}, {"Size", 16'777'216LL}, {"IdUsage", "filesystem"}, {"IdLabel", "ARCHISO_EFI"}, {"CryptoBackingDevice", "/"}}},
                                 {"Partition", {{"Table", at + "sda"}}},
                                 {"Filesystem", {{"MountPoints", QStringList()}}}};
@@ -1506,8 +1506,8 @@ private slots:
         QCOMPARE(system.partitions, (QStringList{at + "nvme0n1p1", at + "nvme0n1p2"}));
         const Disk &stick = disks.at(1);
         QCOMPARE(stick.device, QString("/dev/sda"));
-        QCOMPARE(stick.label, QString("OMARCHY_202611"));
-        QCOMPARE(stick.mounts, QStringList{"/run/media/me/OMARCHY_202611"});
+        QCOMPARE(stick.label, QString("ANARCHY_202611"));
+        QCOMPARE(stick.mounts, QStringList{"/run/media/me/ANARCHY_202611"});
         QCOMPARE(stick.filesystems, QStringList{at + "sda1"});
         QCOMPARE(stick.size, 250'148'290'560LL);
         QCOMPARE(stick.bus, QString("usb"));
@@ -1750,7 +1750,7 @@ private slots:
         QTRY_VERIFY(ops.busy().isEmpty());
         QVERIFY(fake->calls.contains("addPartition " + sanDisk().block + " ext4 Linux Backups 26"));
 
-        // A name too long for the filesystem, or a filesystem Folio doesn't
+        // A name too long for the filesystem, or a filesystem Stash doesn't
         // make, touches nothing.
         fake->calls.clear();
         QSignalSpy failed(&ops, &FileOps::failed);
@@ -2038,7 +2038,7 @@ private slots:
         QVERIFY(device.readAll() == bytes);
         const QString sdb = sanDisk().block;
         QCOMPARE(fake->calls, (QStringList{"unmount " + sdb + "1", "open " + sdb, "eject " + sdb}));
-        // Folio isn't the app in use here, so the desktop is told too.
+        // Stash isn't the app in use here, so the desktop is told too.
         QCOMPARE(notes.size(), 1);
         QCOMPARE(notes.first().summary, QString("Burned ubuntu.iso"));
         QCOMPARE(notes.first().body, QString("SanDisk Ultra is ejected and safe to remove."));
@@ -2314,7 +2314,7 @@ private slots:
 
         // 1) FolderPane.qml pattern: Loader { active: backend.mounter.asking; visible: active }.
         {
-            auto host = createLazyDialogHost(engine, QStringLiteral("qrc:/FolioUI/MountPrompt.qml"),
+            auto host = createLazyDialogHost(engine, QStringLiteral("qrc:/StashUI/MountPrompt.qml"),
                                              QStringLiteral("backend.mounter.asking"), true);
             QVERIFY(host.window && host.fallback->hasActiveFocus());
 
@@ -2354,7 +2354,7 @@ private slots:
 
         // 2) Already-visible Loader (no visible: active): Component.onCompleted still initializes.
         {
-            auto host = createLazyDialogHost(engine, QStringLiteral("qrc:/FolioUI/MountPrompt.qml"),
+            auto host = createLazyDialogHost(engine, QStringLiteral("qrc:/StashUI/MountPrompt.qml"),
                                              QStringLiteral("backend.mounter.asking"), false);
             QVERIFY(host.window && host.fallback->hasActiveFocus());
             askPassword(QStringLiteral("carol"), QStringLiteral("LAB"));
@@ -2751,7 +2751,7 @@ private slots:
 
         // 2. Real Main.qml split view: sidebar.targetFileOps tracks activePane.paneFileOps.
         {
-            FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("list"), QSize(1100, 640), 2, 320);
+            StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("list"), QSize(1100, 640), 2, 320);
             QVERIFY(f.ready);
             auto *leftOps = f.leftPane->property("paneFileOps").value<QObject *>();
             auto *rightOps = f.rightPane->property("paneFileOps").value<QObject *>();

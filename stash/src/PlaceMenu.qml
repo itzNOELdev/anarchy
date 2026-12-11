@@ -4,7 +4,7 @@ import QtQuick
 // Hide (taking it out of Home, until Show in Home in its own menu puts it
 // back) or Unpin, and Trash, which with Shift held becomes Delete… (for
 // good, after asking).
-FolioMenu {
+StashMenu {
     id: menu
     trackShift: true
 
@@ -31,28 +31,28 @@ FolioMenu {
         currentIndex = 0
     }
 
-    FolioMenuItem {
+    StashMenuItem {
         text: qsTr("Rename…")
         onTriggered: menu.renameRequested(menu.place.path)
     }
-    FolioMenuItem {
+    StashMenuItem {
         text: menu.pinned ? qsTr("Unpin") : qsTr("Hide")
         onTriggered: menu.pinned ? places.unpin(menu.place.path) : places.hideFromHome(menu.place.path)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: menu.pinned && places.pinned.length > 1
         enabled: menu.pinIndex > 0
         text: qsTr("Move Up")
         onTriggered: menu.movePinRequested(menu.place.path, places.pinned[menu.pinIndex - 1].path)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: menu.pinned && places.pinned.length > 1
         enabled: menu.pinIndex >= 0 && menu.pinIndex < places.pinned.length - 1
         text: qsTr("Move Down")
         onTriggered: menu.movePinRequested(menu.place.path, places.pinned[menu.pinIndex + 1].path)
     }
     MenuLine { }
-    FolioMenuItem {
+    StashMenuItem {
         text: menu.shifted ? qsTr("Delete…") : qsTr("Trash")
         onTriggered: menu.shifted ? menu.deleteRequested(menu.place.path) : menu.trashRequested(menu.place.path)
     }

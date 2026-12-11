@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Controls
-import Folio 1.0
+import Stash 1.0
 
 // A folder's items one per row, as the list and each of the columns show
 // them: clipped to its edges, scrolled by the wheel but not dragged, with
-// Folio's scroll bar.
+// Stash's scroll bar.
 ListView {
     id: view
     clip: true
@@ -19,5 +19,5 @@ ListView {
     // anew, in both the list and the columns.
     reuseItems: true
     KineticScroll { target: view }
-    ScrollBar.vertical: FolioScrollBar { }
+    ScrollBar.vertical: StashScrollBar { }
 }

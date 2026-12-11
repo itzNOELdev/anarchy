@@ -1,4 +1,4 @@
-// folio — Omarchy's file manager: airy, keyboard-first, and following the theme.
+// stash — Anarchy's file manager: airy, keyboard-first, and following the theme.
 
 #include <QDir>
 #include <QEventLoopLocker>
@@ -31,7 +31,7 @@
 #include "windows.h"
 
 static constexpr const char *kPreviewSynopsis =
-    "folio preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE";
+    "stash preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE";
 
 static void printPreviewUsage(FILE *out) {
     fprintf(out, "usage: %s\n", kPreviewSynopsis);
@@ -39,9 +39,9 @@ static void printPreviewUsage(FILE *out) {
 
 static void printUsage(FILE *out) {
     fprintf(out,
-            "usage: folio [PATH|URI]\n"
+            "usage: stash [PATH|URI]\n"
             "       %s\n"
-            "       folio chooser\n"
+            "       stash chooser\n"
             "\n"
             "Options:\n"
             "  -h, --help    Show this help and exit\n",
@@ -83,7 +83,7 @@ struct PreQtArgs {
 // Single pre-Qt scan mirroring Qt's Pass 1 (`createPlatformIntegration`) and
 // Pass 2 (`processCommandLine`): handles `-h`/`--help` before constructing
 // QGuiApplication (so help works without a display server) and detects
-// `folio chooser` while stripping explicit `-platformtheme` flags for it.
+// `stash chooser` while stripping explicit `-platformtheme` flags for it.
 static PreQtArgs parsePreQtArgs(int argc, char *argv[]) {
     PreQtArgs result;
     std::vector<char *> pass2;
@@ -151,19 +151,19 @@ static PreQtArgs parsePreQtArgs(int argc, char *argv[]) {
 }
 
 static void setUp(QGuiApplication &app) {
-    app.setApplicationName("folio");
-    // Settings (the chosen view) go to ~/.config/folio/folio.conf.
-    app.setOrganizationName("folio");
-    app.setWindowIcon(QIcon::fromTheme("folio"));
+    app.setApplicationName("stash");
+    // Settings (the chosen view) go to ~/.config/stash/stash.conf.
+    app.setOrganizationName("stash");
+    app.setWindowIcon(QIcon::fromTheme("stash"));
     QQuickStyle::setStyle("Material");
     // Creatable too: the column view lists each folder on the way here.
-    qmlRegisterType<FolderModel>("Folio", 1, 0, "FolderModel");
-    qmlRegisterType<DragPicture>("Folio", 1, 0, "DragPicture");
-    qmlRegisterType<KineticScroll>("Folio", 1, 0, "KineticScroll");
-    qmlRegisterType<HeldDrag>("Folio", 1, 0, "HeldDrag");
+    qmlRegisterType<FolderModel>("Stash", 1, 0, "FolderModel");
+    qmlRegisterType<DragPicture>("Stash", 1, 0, "DragPicture");
+    qmlRegisterType<KineticScroll>("Stash", 1, 0, "KineticScroll");
+    qmlRegisterType<HeldDrag>("Stash", 1, 0, "HeldDrag");
 }
 
-// `folio preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE`:
+// `stash preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE`:
 // the large look at one file, stepping through its folder. Its own process,
 // so a file that crashes a decoder only closes this window.
 static int preview(QGuiApplication &app) {
@@ -199,20 +199,20 @@ static int preview(QGuiApplication &app) {
             }
             if (arg == "--sort") {
                 if (args.isEmpty()) {
-                    fprintf(stderr, "folio: option requires an argument: --sort\n");
+                    fprintf(stderr, "stash: option requires an argument: --sort\n");
                     printPreviewUsage(stderr);
                     return 1;
                 }
                 sort = args.takeFirst();
                 if (!FolderModel::sortModes().contains(sort)) {
-                    fprintf(stderr, "folio: invalid sort mode: %s\n", qPrintable(sort));
+                    fprintf(stderr, "stash: invalid sort mode: %s\n", qPrintable(sort));
                     printPreviewUsage(stderr);
                     return 1;
                 }
                 continue;
             }
             if (isOption(arg)) {
-                fprintf(stderr, "folio: unknown option: %s\n", qPrintable(arg));
+                fprintf(stderr, "stash: unknown option: %s\n", qPrintable(arg));
                 printPreviewUsage(stderr);
                 return 1;
             }
@@ -221,7 +221,7 @@ static int preview(QGuiApplication &app) {
     }
     if (!Previewer::canPreview(path)) {
         if (!path.isEmpty())
-            fprintf(stderr, "folio: no such file: %s\n", qPrintable(path));
+            fprintf(stderr, "stash: no such file: %s\n", qPrintable(path));
         printPreviewUsage(stderr);
         return 1;
     }
@@ -237,21 +237,21 @@ static int preview(QGuiApplication &app) {
         if (!qEnvironmentVariableIsSet(name))
             qputenv(name, "none");
 
-    // Its own app id, so window rules can float it the way Omarchy floats
+    // Its own app id, so window rules can float it the way Anarchy floats
     // Sushi's previewer.
-    app.setDesktopFileName("folio-preview");
+    app.setDesktopFileName("stash-preview");
 
     Translator translator;
     app.installTranslator(&translator);
     Theme theme;
-    // The system's fixed-width font (Omarchy's pick) and its size, followed
-    // live: Folio's own font.
+    // The system's fixed-width font (Anarchy's pick) and its size, followed
+    // live: Stash's own font.
     theme.followSystemFont();
     Thumbnails thumbnails;
     Previewer previewer;
     previewer.start(path, showHidden, sort, foldersFirst);
     if (follow)
-        previewer.connectToFolio();
+        previewer.connectToStash();
 
     QQmlApplicationEngine engine;
     QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
@@ -260,13 +260,13 @@ static int preview(QGuiApplication &app) {
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("previewer", &previewer);
-    engine.load(QUrl("qrc:/FolioUI/PreviewWindow.qml"));
+    engine.load(QUrl("qrc:/StashUI/PreviewWindow.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;
     return app.exec();
 }
 
-// Folio's shared UI and backend state, built lazily by `folio chooser` on
+// Stash's shared UI and backend state, built lazily by `stash chooser` on
 // its first dialog so D-Bus activation at login stays fast.
 struct Session {
     Translator translator;
@@ -279,7 +279,7 @@ struct Session {
 
     Session() : plugins(translator.language()), windows(&engine, &plugins, &places) {
         // Installed before anything is translated, and every qsTr() binding is
-        // re-evaluated when the Omarchy language changes.
+        // re-evaluated when the Anarchy language changes.
         QCoreApplication::installTranslator(&translator);
         theme.followSystemFont();
         // Plugins' text follows the language too.
@@ -296,9 +296,9 @@ struct Session {
 
 int main(int argc, char *argv[]) {
     // Handle `-h`/`--help` before constructing QGuiApplication (so help works
-    // without a display server) and detect `folio chooser`: xdg-desktop-portal
+    // without a display server) and detect `stash chooser`: xdg-desktop-portal
     // waits for it as the portal starts, so it mustn't wait on the portal, as
-    // Omarchy's platform theme does; Folio sets its own look anyway. Strip
+    // Anarchy's platform theme does; Stash sets its own look anyway. Strip
     // explicit `-platformtheme` flags too, since CLI flags override
     // `QT_QPA_PLATFORMTHEME`.
     PreQtArgs preQt = parsePreQtArgs(argc, argv);
@@ -341,7 +341,7 @@ int main(int argc, char *argv[]) {
                 continue;
             }
             if (isOption(arg)) {
-                fprintf(stderr, "folio: unknown option: %s\n", qPrintable(arg));
+                fprintf(stderr, "stash: unknown option: %s\n", qPrintable(arg));
                 printUsage(stderr);
                 return 1;
             }
@@ -352,10 +352,10 @@ int main(int argc, char *argv[]) {
 
     setUp(app);
 
-    // Matches the window to folio.desktop, so the compositor (Wayland app_id)
+    // Matches the window to stash.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. A chooser's windows have
     // their own, so a window rule can float them.
-    app.setDesktopFileName(chooser ? "folio-chooser" : "folio");
+    app.setDesktopFileName(chooser ? "stash-chooser" : "stash");
 
     std::unique_ptr<Session> session;
     const auto ensureSession = [&]() -> Windows * {

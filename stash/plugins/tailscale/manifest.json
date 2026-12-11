@@ -1,5 +1,5 @@
 {
-  "folio": 1,
+  "stash": 1,
   "requires": ["tailscale", "jq"],
   "poll": { "command": ["./machines"] },
   "section": { "title": "Tailnet", "rows": "opened" },

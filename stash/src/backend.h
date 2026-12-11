@@ -62,7 +62,7 @@ public:
     void setFileOps(FileOps *fileOps) { m_fileOps = fileOps; }
 
     FolderModel *folder() { return &m_folder; }
-    // The order each folder was last put in, kept in Folio's settings: a
+    // The order each folder was last put in, kept in Stash's settings: a
     // folder without one of its own takes its nearest parent's, so sorting
     // ~/Downloads by date sorts the folders inside it the same way.
     // Tests keep theirs in a file of their own.
@@ -155,7 +155,7 @@ public:
     bool choosing() const { return m_choosing; }
     // Keeps an open preview on the item selected in the grid.
     Q_INVOKABLE void followSelection(const QString &path);
-    // Omarchy's Super+Return opens a terminal in the focused window's working
+    // Anarchy's Super+Return opens a terminal in the focused window's working
     // directory, so the process works in the folder this pane shows, from
     // now on as it moves, until another pane asks for it. Views and servers
     // aren't local folders and leave it where it was.
@@ -254,7 +254,7 @@ private:
     QList<std::pair<int, QString>> m_runs;
     int m_lastRun = 0;
     QProcess m_preview;
-    // Set while Folio closes the preview itself, which isn't a crash.
+    // Set while Stash closes the preview itself, which isn't a crash.
     bool m_closingPreview = false;
     QString m_previewed;
     QVariantMap m_details;

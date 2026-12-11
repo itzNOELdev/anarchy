@@ -7,7 +7,7 @@ import QtCore
 // aren't set up, or its question about a server it can't vouch for (a key
 // seen for the first time, a certificate that can't be verified), put to
 // the user in the window. The wording comes from GVfs, already translated.
-FolioDialog {
+StashDialog {
     id: prompt
 
     readonly property var mounter: backend.mounter
@@ -56,8 +56,8 @@ FolioDialog {
     Shortcut { sequence: "Escape"; enabled: prompt.visible; context: Qt.WindowShortcut; onActivated: prompt.mounter.cancel() }
 
     // Aligned explicitly, so that it's mirrored: GVfs may word it in
-    // another language than Folio's.
-    FolioText {
+    // another language than Stash's.
+    StashText {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignLeft
         text: prompt.mounter.prompt
@@ -87,7 +87,7 @@ FolioDialog {
         onAccepted: prompt.submit()
     }
 
-    FolioCheckBox {
+    StashCheckBox {
         id: rememberBox
         visible: !prompt.question && prompt.mounter.canRemember
         Layout.fillWidth: true

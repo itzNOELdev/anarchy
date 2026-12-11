@@ -2,10 +2,10 @@
 set -euo pipefail
 
 # Transcodes the selected pictures or videos to the format and resolution
-# named in FOLIO_TARGET (<format>-<resolution>), writing beside each input
+# named in STASH_TARGET (<format>-<resolution>), writing beside each input
 # without overwriting existing files.
 
-target="${FOLIO_TARGET:-}"
+target="${STASH_TARGET:-}"
 case "$target" in
   jpg-high|jpg-medium|jpg-low|png-high|png-medium|png-low)
     kind=picture ;;

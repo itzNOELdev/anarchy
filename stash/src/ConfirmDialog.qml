@@ -5,7 +5,7 @@ import QtQuick.Layouts
 // for good). Enter confirms, Escape or a click outside cancels. Asked about
 // erasing a whole drive, Enter cancels instead, and the button that erases
 // it is red: that one only goes ahead when it's chosen.
-FolioDialog {
+StashDialog {
     id: dialog
 
     property string message
@@ -42,7 +42,7 @@ FolioDialog {
 
     // Aligned explicitly, so that it's mirrored: a message that starts with
     // a file name would otherwise follow the name's script.
-    FolioText {
+    StashText {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignLeft
         text: dialog.message

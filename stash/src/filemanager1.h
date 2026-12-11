@@ -15,7 +15,7 @@ public:
     explicit FileManager1(Windows *windows);
 
     // Claims the bus name and object path; when another file manager holds
-    // the name, folio runs without it.
+    // the name, stash runs without it.
     static bool registerOn(Windows *windows);
 
 public slots:

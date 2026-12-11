@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import Folio
+import Stash
 
 // Columns, as in the macOS Finder: the folders on the way here from the
 // root (~, another machine, or /), the current folder, and what's inside
@@ -389,7 +389,7 @@ FocusScope {
         }
     }
     // Where the first item would be, lined up with the names.
-    component ColumnEmpty: FolioText {
+    component ColumnEmpty: StashText {
         readonly property int nameInset: 14 + Math.round(20 * view.zoom * theme.textScale) + 12
         x: LayoutMirroring.enabled ? view.columnWidth - width - nameInset : nameInset
         y: 8
@@ -463,7 +463,7 @@ FocusScope {
                 view.syncMirroredX(view.lastFrom)
         }
         onWidthChanged: view.revealEnd(false)
-        ScrollBar.horizontal: FolioScrollBar { }
+        ScrollBar.horizontal: StashScrollBar { }
 
         Row {
             id: row

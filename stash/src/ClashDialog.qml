@@ -7,7 +7,7 @@ import QtQuick.Layouts
 // trash, so undo can bring it back), merge a folder into the folder, skip
 // it, or keep both, the new one under a "(copy)" name. Keep Both is the
 // default; Escape or a click outside cancels the whole operation.
-FolioDialog {
+StashDialog {
     id: dialog
 
     readonly property var clash: fileOps.clash
@@ -36,7 +36,7 @@ FolioDialog {
 
     Keys.onEscapePressed: fileOps.dropClash()
 
-    FolioText {
+    StashText {
         Layout.fillWidth: true
         text: dialog.merge ? qsTr("Merging adds what's in this folder to the one there. What has the same name inside is replaced, and the replaced items go to the trash.")
                            : qsTr("Replacing moves the one there now to the trash.")
@@ -44,7 +44,7 @@ FolioDialog {
         wrapMode: Text.Wrap
     }
 
-    FolioCheckBox {
+    StashCheckBox {
         id: forAll
         visible: dialog.others > 0
         Layout.fillWidth: true

@@ -9,15 +9,15 @@
 
 #include "foldermodel.h"
 
-// The state behind `folio preview`: the file being looked at, its siblings
+// The state behind `stash preview`: the file being looked at, its siblings
 // to step through, and which viewer shows it. It runs in its own process, as
 // Sushi does for Nautilus, so a video or PDF that crashes a decoder takes the
 // preview window down, never the file manager.
 //
-// Talks to the Folio window that started it over stdin and stdout, one path
-// per line: Folio writes the item selected in its grid, the preview writes
+// Talks to the Stash window that started it over stdin and stdout, one path
+// per line: Stash writes the item selected in its grid, the preview writes
 // the item it steps to, and each side follows the other. ↑ and ↓ are written
-// as "step -1" and "step 1": rows belong to the folder view, so Folio moves
+// as "step -1" and "step 1": rows belong to the folder view, so Stash moves
 // its selection, sends the new item back, then "stepped". Arrows pressed
 // before that are let go: taken from the old item, they'd undo the move,
 // and replayed later, from a file not yet looked at, they'd skip it.
@@ -51,8 +51,8 @@ public:
     void start(const QString &path, bool showHidden, const QString &sort, bool foldersFirst = false);
     // Reads paths from stdin and reports steps on stdout; the tests leave
     // stdin and stdout alone and talk through receive() and reported().
-    void connectToFolio(bool overStdio = true);
-    // One line from Folio: a path to show, or "stepped" once it has moved a
+    void connectToStash(bool overStdio = true);
+    // One line from Stash: a path to show, or "stepped" once it has moved a
     // row for ↑ or ↓.
     void receive(const QString &line);
     // Shows another file; one in the same folder keeps the list.
@@ -77,7 +77,7 @@ public:
 
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();
-    // ↑ or ↓: the item above or below in the Folio window's view, or the
+    // ↑ or ↓: the item above or below in the Stash window's view, or the
     // previous or next file when the preview runs on its own.
     Q_INVOKABLE void stepRow(int direction);
     Q_INVOKABLE void open();
@@ -112,7 +112,7 @@ signals:
     void listed();
     // The item was handed to its app, and the preview has done its part.
     void opened();
-    // A line for Folio: the path stepped to, or "step -1" / "step 1".
+    // A line for Stash: the path stepped to, or "step -1" / "step 1".
     void reported(const QString &line);
 
 private:
@@ -144,7 +144,7 @@ private:
     std::shared_ptr<std::atomic<quint64>> m_reading = std::make_shared<std::atomic<quint64>>(0);
     bool m_reporting = false;
     bool m_overStdio = false;
-    // Set from a "step" until Folio's "stepped"; the arrows pressed meanwhile
+    // Set from a "step" until Stash's "stepped"; the arrows pressed meanwhile
     // are let go.
     bool m_awaitingStep = false;
     quint64 m_step = 0;

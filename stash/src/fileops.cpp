@@ -39,7 +39,7 @@
 #include <gio/gio.h>
 #define signals Q_SIGNALS
 
-// What's been done and undone in this Folio, newest last, shared by every
+// What's been done and undone in this Stash, newest last, shared by every
 // window's FileOps, each told when they change. Kept in memory only, and
 // only the latest few.
 static QList<FileOps::Change> s_undo, s_redo;
@@ -47,7 +47,7 @@ static QList<FileOps *> s_everyone;
 static constexpr int historyLength = 50;
 static constexpr int stopCheckMs = 100;
 
-// Work under way in this Folio, whichever pane started it. Panes work side
+// Work under way in this Stash, whichever pane started it. Panes work side
 // by side, but an undo or redo runs alone, so nothing changes the items it
 // hasn't reached yet, nor the history it finds, and so does a drive's
 // change, so nothing is on the drive.
@@ -1098,7 +1098,7 @@ bool FileOps::inBackground(const std::function<QString(const Job &)> &label, Wor
         setProgress(jobProgress(*job));
     });
     timer->start(200);
-    // Closing the last window doesn't quit Folio under the work: it runs on
+    // Closing the last window doesn't quit Stash under the work: it runs on
     // until `done` has finished it, and whatever `done` starts holds on too.
     auto running = std::make_shared<QEventLoopLocker>();
     connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, timer, job, running, done = std::move(done)] {
@@ -1436,7 +1436,7 @@ void FileOps::compress(const QStringList &selected) {
             Outcome result;
             // bsdtar writes into a hidden folder of its own beside the archive, so a
             // half-written archive stays out of sight, and another compression into
-            // this folder (from another window, or another Folio) can't write into
+            // this folder (from another window, or another Stash) can't write into
             // the same file or remove it when that one fails. The folder goes away
             // with what's left in it once bsdtar is done.
             QTemporaryDir temporary(QDir(folder).filePath(".compressing-XXXXXX"));
@@ -1604,11 +1604,11 @@ static QString whyNot(const QString &name, const QString &said) {
         return FileOps::tr("Couldn't extract %1: it's protected by a password.").arg(name);
     if (said.contains("Path contains '..'") || said.contains("through symlink"))
         return FileOps::tr("Couldn't extract %1: it would put files outside its folder.").arg(name);
-    return FileOps::tr("Couldn't extract %1: it's damaged, or isn't an archive Folio can read.").arg(name);
+    return FileOps::tr("Couldn't extract %1: it's damaged, or isn't an archive Stash can read.").arg(name);
 }
 
 // Unpacks `archive` into a folder named after it in `into`. bsdtar runs as a
-// program of its own, so an archive made to crash it can't take Folio along,
+// program of its own, so an archive made to crash it can't take Stash along,
 // and a cancel can stop it. Returns what goes beside the archive: the one
 // item it held, or the folder holding its several. Empty when stopped, or
 // with `error` saying why it couldn't.
@@ -1625,7 +1625,7 @@ static QString unpack(const QString &archive, const QString &into, FileOps::Job 
     // bsdtar refuses absolute paths, "..", and writing through a link, unless
     // told otherwise (-P), which it never is here. Owners and the setuid,
     // setgid and sticky bits aren't restored, as for any user but root; that
-    // holds even when Folio runs as root. A password is given, so an
+    // holds even when Stash runs as root. A password is given, so an
     // encrypted archive is refused as one, rather than having bsdtar ask on
     // a terminal there isn't, forever. Mac archives' __MACOSX folder holds
     // nothing but Finder's notes, and would make one item look like two.
@@ -1635,7 +1635,7 @@ static QString unpack(const QString &archive, const QString &into, FileOps::Job 
     QByteArray said, trailing;
     bool started = false;
     const bool ok = runBsdtar(
-        {"-x", "-v", "--no-same-owner", "--no-same-permissions", "--passphrase", "folio", "--exclude", "__MACOSX",
+        {"-x", "-v", "--no-same-owner", "--no-same-permissions", "--passphrase", "stash", "--exclude", "__MACOSX",
          "-f", archive, "-C", folder},
         job,
         [&](const QByteArray &line) {
@@ -2562,8 +2562,8 @@ static QString mimeFor(const QString &path) {
     return QMimeDatabase().mimeTypeForFile(info).name();
 }
 
-QString FileOps::omarchyEditor() {
-    const QString path = QDir::homePath() + "/.local/state/omarchy/defaults/editor";
+QString FileOps::anarchyEditor() {
+    const QString path = QDir::homePath() + "/.local/state/anarchy/defaults/editor";
     QString editor;
     if (QFileInfo(path).isFile()) {
         QFile setting(path);
@@ -2581,7 +2581,7 @@ QString FileOps::omarchyEditor() {
 }
 
 QString FileOps::editorAppName(const QVariantList &apps) {
-    const QString editor = omarchyEditor();
+    const QString editor = anarchyEditor();
     for (const QVariant &app : apps)
         if (QFileInfo(app.toMap().value("executable").toString()).fileName() == editor)
             return app.toMap().value("name").toString();
@@ -2589,7 +2589,7 @@ QString FileOps::editorAppName(const QVariantList &apps) {
 }
 
 QVariantList FileOps::foldHandlerRepeats(QVariantList apps) {
-    if (apps.isEmpty() || apps.first().toMap().value("id") != "omarchy-launch-editor.desktop"
+    if (apps.isEmpty() || apps.first().toMap().value("id") != "anarchy-launch-editor.desktop"
         || !apps.first().toMap().value("isDefault").toBool())
         return apps;
     const QString name = apps.first().toMap().value("name").toString();
@@ -2645,7 +2645,7 @@ static AppCache &appCache() {
     stamp += '|';
     stamp += qgetenv("XDG_DATA_DIRS");
     stamp += '|';
-    appendStatStamp(stamp, home + "/.local/state/omarchy/defaults/editor");
+    appendStatStamp(stamp, home + "/.local/state/anarchy/defaults/editor");
     for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::GenericConfigLocation))
         appendStatStamp(stamp, dir + "/mimeapps.list");
     for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation)) {
@@ -2664,13 +2664,13 @@ static AppCache &appCache() {
     return cache;
 }
 
-// An app's name, except Omarchy's editor handler, which opens text files in
+// An app's name, except Anarchy's editor handler, which opens text files in
 // the editor picked under Setup > Default > Editor: it's named after that
 // editor (Visual Studio Code, Neovim), found as the app that runs it, rather
 // than its own "Editor".
 static QString appName(GAppInfo *app) {
     const QString own = QString::fromUtf8(g_app_info_get_name(app));
-    if (qstrcmp(g_app_info_get_id(app), "omarchy-launch-editor.desktop") != 0)
+    if (qstrcmp(g_app_info_get_id(app), "anarchy-launch-editor.desktop") != 0)
         return own;
     AppCache &cache = appCache();
     if (!cache.hasEditorName) {
@@ -2781,7 +2781,7 @@ QVariantList FileOps::appsFor(const QString &path, const QString &knownMime) con
         auto *info = G_APP_INFO(l->data);
         const QString id = QString::fromUtf8(g_app_info_get_id(info));
         // Hidden apps aren't offered, but the default is always listed,
-        // even a hidden one (Omarchy's editor handler), so it can be named.
+        // even a hidden one (Anarchy's editor handler), so it can be named.
         if (!g_app_info_should_show(info) && id != defaultId)
             continue;
         const QVariantMap app{{"id", id}, {"name", appName(info)}, {"isDefault", id == defaultId}};
@@ -2811,7 +2811,7 @@ QVariantList FileOps::allApps(const QString &path, const QString &knownMime) con
             // An app that takes a file or a URL: a calculator has nothing to do
             // with either. %u and %U are URIs to GIO, so an app that only names
             // those (a browser, say) is offered too. Hidden apps are left out:
-            // they stand for another, like Omarchy's editor handler, which its
+            // they stand for another, like Anarchy's editor handler, which its
             // type's apps already name.
             if (!g_app_info_should_show(info))
                 continue;
@@ -2881,7 +2881,7 @@ void FileOps::setDefaultApp(const QString &path, const QString &appId) {
 }
 
 void FileOps::openTerminal(const QString &folder) {
-    // xdg-terminal-exec starts the terminal Omarchy is set up with.
+    // xdg-terminal-exec starts the terminal Anarchy is set up with.
     if (!QProcess::startDetached("xdg-terminal-exec", {"--dir=" + folder}, folder))
         emit failed(tr("Couldn't start a terminal: xdg-terminal-exec isn't installed."));
 }
@@ -2908,7 +2908,7 @@ void FileOps::format(const QString &id, const QString &label, const QString &typ
     const QString name = label.trimmed();
     const Disks::FileSystem *fs = Disks::fileSystem(type);
     if (!fs) {
-        emit failed(tr("Folio can't make that kind of drive."));
+        emit failed(tr("Stash can't make that kind of drive."));
         return;
     }
     // Checked before anything's erased, as udisks only checks once it is:
@@ -3012,7 +3012,7 @@ void FileOps::burn(const QString &image, const QString &id) {
         },
         [this, file, drive](const Disks::WorkResult &result, const Job &job) {
             emit drivesChanged();
-            // Said on the desktop too when it ends while Folio's away, but not
+            // Said on the desktop too when it ends while Stash's away, but not
             // when stopped, which was done here.
             const auto notify = [this](const QString &summary, const QString &body, bool urgent) {
                 Notifications::instance()->send({summary, body, urgent}, this, [this] { emit activateRequested(); });

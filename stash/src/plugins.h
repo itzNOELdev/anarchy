@@ -20,7 +20,7 @@
 class QTimer;
 
 // Plugins: folders holding a manifest.json and commands that print JSON
-// (docs/plugins.md is the interface). Folio never loads a plugin's code; it
+// (docs/plugins.md is the interface). Stash never loads a plugin's code; it
 // runs its commands in a thread pool of its own, each with a time limit
 // where it has one, and keeps what they print. A plugin that hangs or
 // prints nonsense only goes missing, and the others carry on.
@@ -68,7 +68,7 @@ public:
         // The command giving rows for the details column, and the files and
         // folders it's run for.
         QStringList details, detailsUnder, detailsTypes;
-        // The plugin's catalog for the language Folio shows.
+        // The plugin's catalog for the language Stash shows.
         QHash<QString, QPair<QString, QJsonValue>> strings;
     };
     // Text a person reads is kept as the plugin printed it (a string, or a
@@ -109,7 +109,7 @@ public:
     // `folders` are read in order, a plugin in a later one replacing one of
     // the same id in an earlier one; empty means the packaged plugins and
     // then the user's. `settingsFile` keeps the opened items; empty means
-    // Folio's own settings.
+    // Stash's own settings.
     explicit Plugins(const QString &language, const QStringList &folders = {}, const QString &settingsFile = {},
                      QObject *parent = nullptr);
     ~Plugins() override;
@@ -120,7 +120,7 @@ public:
 
     // Reads the plugins again and polls every one, as F5 does.
     Q_INVOKABLE void refresh();
-    // Folio's language changed: the plugins' text follows, without polling.
+    // Stash's language changed: the plugins' text follows, without polling.
     void setLanguage(const QString &language);
 
     // The actions that apply to these paths: plain entries first, then
@@ -157,7 +157,7 @@ public:
 
     // Opening an item from a section of opened rows (or its view) puts it
     // at the top of the section; ✕ takes it off. Kept per plugin in
-    // Folio's settings, the 20 most recent, most recent first.
+    // Stash's settings, the 20 most recent, most recent first.
     void remember(const QString &itemPath);
     Q_INVOKABLE void forget(const QString &plugin, const QString &item);
     QStringList opened(const QString &plugin) const;
@@ -173,7 +173,7 @@ public:
     // when negative), stopping early once `stop` is set.
     static Run execute(const Manifest &plugin, const QStringList &command, const QProcessEnvironment &environment,
                        int timeout, const std::atomic<bool> *stop = nullptr);
-    // A plugin's text in Folio's language: a string, or [template, values...].
+    // A plugin's text in Stash's language: a string, or [template, values...].
     static QString text(const Manifest &plugin, const QJsonValue &value);
     // ~ and ~/… as the home folder.
     static QString expand(const QString &path);

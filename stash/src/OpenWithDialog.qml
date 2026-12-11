@@ -7,7 +7,7 @@ import QtQuick.Layouts
 // The type's own apps come first, the default on top, and a typed query
 // narrows the list by name; Enter opens the picked one, Escape leaves it
 // alone.
-FolioDialog {
+StashDialog {
     id: dialog
 
     // The file to open, and its type when the menu knew it.
@@ -35,7 +35,7 @@ FolioDialog {
     }
     function close() { path = "" }
     // The keys step the list without leaving the field, so typing narrows it
-    // as the cursor moves. Not `step`, which FolioDialog keeps for Tab.
+    // as the cursor moves. Not `step`, which StashDialog keeps for Tab.
     function moveSelection(by) {
         if (shown.length === 0)
             return
@@ -52,7 +52,7 @@ FolioDialog {
 
     Keys.onEscapePressed: dialog.close()
 
-    FolioText {
+    StashText {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignLeft
         text: dialog.path.slice(dialog.path.lastIndexOf("/") + 1)
@@ -80,7 +80,7 @@ FolioDialog {
         highlightMoveDuration: 0
         model: dialog.shown
         currentIndex: dialog.current
-        ScrollBar.vertical: FolioScrollBar { }
+        ScrollBar.vertical: StashScrollBar { }
         delegate: Rectangle {
             required property var modelData
             required property int index
@@ -88,7 +88,7 @@ FolioDialog {
             height: dialog.rowHeight
             radius: Math.min(4, theme.radius)
             color: index === dialog.current ? Qt.alpha(theme.accent, 0.18) : "transparent"
-            FolioText {
+            StashText {
                 anchors.fill: parent
                 anchors.leftMargin: 12
                 anchors.rightMargin: 12
@@ -113,7 +113,7 @@ FolioDialog {
             }
         }
     }
-    FolioText {
+    StashText {
         Layout.fillWidth: true
         visible: dialog.shown.length === 0
         text: qsTr("No applications found.")

@@ -45,7 +45,7 @@ AbstractButton {
             border.color: button.destructive ? theme.red : theme.accent
         }
     }
-    contentItem: FolioText {
+    contentItem: StashText {
         id: label
         text: button.text
         color: button.destructive ? theme.background : button.primary ? theme.accentForeground : theme.foreground

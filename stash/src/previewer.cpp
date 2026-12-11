@@ -23,7 +23,7 @@
 Previewer::Previewer(QObject *parent) : Previewer(FileOps::openInDefaultApp, parent) {}
 
 Previewer::Previewer(Opener opener, QObject *parent) : QObject(parent), m_opener(std::move(opener)) {
-    Q_INIT_RESOURCE(qmlcache_folio_core);
+    Q_INIT_RESOURCE(qmlcache_stash_core);
 }
 
 Previewer::~Previewer() {
@@ -70,7 +70,7 @@ bool Previewer::readsAsText(const QString &kind, const QString &mime) {
 }
 
 bool Previewer::listsArchive(const QString &mime) {
-    // Whatever Folio calls an archive (every compressed tar among them) and
+    // Whatever Stash calls an archive (every compressed tar among them) and
     // ISO 9660 images, but not a lone compressed file (notes.txt.gz), which
     // bsdtar can't list.
     static const QStringList single{"application/gzip", "application/x-xz", "application/x-bzip2",
@@ -108,7 +108,7 @@ QString Previewer::archiveNames(const QString &path, int shown, bool *ok,
         return {};
     }
     QProcess bsdtar;
-    // UTF-8 names print as they are, whatever Folio's language.
+    // UTF-8 names print as they are, whatever Stash's language.
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     environment.insert("LC_ALL", "C.UTF-8");
     bsdtar.setProcessEnvironment(environment);
@@ -120,7 +120,7 @@ QString Previewer::archiveNames(const QString &path, int shown, bool *ok,
     bsdtar.setChildProcessModifier([] { ::setpgid(0, 0); });
     // Pass a dummy passphrase so encrypted archives fail instead of opening
     // /dev/tty; an absolute path is never read as an option or "-" for stdin.
-    bsdtar.start("bsdtar", {"--passphrase", "folio", "-tf", QFileInfo(path).absoluteFilePath()});
+    bsdtar.start("bsdtar", {"--passphrase", "stash", "-tf", QFileInfo(path).absoluteFilePath()});
     // Read as it comes, and stopped once there's enough to show: a huge
     // listing is never held whole, nor waited out.
     const QDeadlineTimer deadline(5000);
@@ -352,7 +352,7 @@ void Previewer::previous() { move(Move::Previous); }
 void Previewer::stepRow(int direction) { move(direction < 0 ? Move::Up : Move::Down); }
 
 void Previewer::move(Move move) {
-    // Folio answers within milliseconds, sooner than a key repeats.
+    // Stash answers within milliseconds, sooner than a key repeats.
     if (m_awaitingStep)
         return;
     // On its own, the preview has no rows: ↑ and ↓ go to the previous and
@@ -371,7 +371,7 @@ void Previewer::move(Move move) {
     case Move::Up:
     case Move::Down: {
         m_awaitingStep = true;
-        // A reply that never comes (a Folio too old to send it, or stuck)
+        // A reply that never comes (a Stash too old to send it, or stuck)
         // stills the arrows for a second, not for good.
         const quint64 step = ++m_step;
         QTimer::singleShot(1000, this, [this, step] {
@@ -426,7 +426,7 @@ namespace {
 class CopyReleaseGuard : public QObject {
 public:
     explicit CopyReleaseGuard(QQuickWindow *window) : QObject(window), m_window(window) {
-        setObjectName("folioCopyReleaseGuard");
+        setObjectName("stashCopyReleaseGuard");
         m_window->installEventFilter(this);
     }
 
@@ -458,7 +458,7 @@ private:
 
 void Previewer::suppressCopyRelease(QObject *window) {
     auto *quickWindow = qobject_cast<QQuickWindow *>(window);
-    if (quickWindow && !quickWindow->findChild<QObject *>("folioCopyReleaseGuard", Qt::FindDirectChildrenOnly))
+    if (quickWindow && !quickWindow->findChild<QObject *>("stashCopyReleaseGuard", Qt::FindDirectChildrenOnly))
         new CopyReleaseGuard(quickWindow);
 }
 
@@ -526,7 +526,7 @@ void Previewer::setIndex(int index, bool report) {
         this->report(e.path);
 }
 
-void Previewer::connectToFolio(bool overStdio) {
+void Previewer::connectToStash(bool overStdio) {
     m_reporting = true;
     m_overStdio = overStdio;
     if (!overStdio)
@@ -536,7 +536,7 @@ void Previewer::connectToFolio(bool overStdio) {
         char buffer[4096];
         const ssize_t n = ::read(STDIN_FILENO, buffer, sizeof buffer);
         if (n <= 0) {
-            // Folio went away; there's nothing left to follow.
+            // Stash went away; there's nothing left to follow.
             m_stdin->setEnabled(false);
             return;
         }

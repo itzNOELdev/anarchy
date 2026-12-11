@@ -36,24 +36,24 @@ bool listedUnderHome(const QString &path, const QString &home, const QStringList
 }
 
 // Home's folders read capitalized there, as the XDG ones are: go as Go,
-// omarchy as Omarchy.
+// anarchy as Anarchy.
 QString homeName(const QString &name) {
     return name.isEmpty() ? name : name.left(1).toUpper() + name.mid(1);
 }
 
-// Omarchy's own folder reads as the name it goes by.
+// Anarchy's own folder reads as the name it goes by.
 QString displayName(const QString &name) {
-    return name == "omarchy" ? QStringLiteral("Omarchy") : name;
+    return name == "anarchy" ? QStringLiteral("Anarchy") : name;
 }
 
-FolioBookmark makeBookmark(const QString &uri, const QString &label) {
+StashBookmark makeBookmark(const QString &uri, const QString &label) {
     const QUrl url(uri);
     if (!url.isValid() || url.scheme().isEmpty())
         return {};
     return {uri, url.isLocalFile() ? QDir::cleanPath(url.toLocalFile()) : QString(), label};
 }
 
-FolioBookmark parseBookmarkLine(const QString &line) {
+StashBookmark parseBookmarkLine(const QString &line) {
     qsizetype start = 0;
     while (start < line.size() && line.at(start).isSpace())
         ++start;
@@ -64,15 +64,15 @@ FolioBookmark parseBookmarkLine(const QString &line) {
     return makeBookmark(uri, space < 0 ? QString() : line.mid(space).trimmed());
 }
 
-// Reads Folio-owned bookmarks into sidebar pins. Remote addresses are
+// Reads Stash-owned bookmarks into sidebar pins. Remote addresses are
 // retained for plugins, but only local folders can be shown as pins today.
-QVariantList parseBookmarks(const QList<FolioBookmark> &bookmarks, const QString &home, const QStringList &hidden) {
+QVariantList parseBookmarks(const QList<StashBookmark> &bookmarks, const QString &home, const QStringList &hidden) {
     QVariantList pinned;
     QStringList seen;
-    for (const FolioBookmark &entry : bookmarks) {
+    for (const StashBookmark &entry : bookmarks) {
         if (entry.localPath.isEmpty())
             continue;
-        // Home's visible folders are already under Home; Omarchy also seeds
+        // Home's visible folders are already under Home; Anarchy also seeds
         // a few of those as bookmarks for the file dialogs.
         if (listedUnderHome(entry.localPath, home, hidden) || seen.contains(entry.localPath)
             || !QFileInfo(entry.localPath).isDir())
@@ -172,7 +172,7 @@ QString Places::userDirectory(int location, const QString &fallback) const {
 
 // The sidebar's Home section is every folder in home but the hidden ones,
 // the way they appear in the home folder itself, so whatever someone keeps
-// at the top of their home (Work, omarchy, Dropbox) is one click away
+// at the top of their home (Work, anarchy, Dropbox) is one click away
 // without pinning it.
 void Places::refreshPlaces() {
     QVariantList places;
@@ -206,9 +206,9 @@ void Places::refreshPlaces() {
     for (const QString &name : names) {
         const QString path = m_home + "/" + name;
         const QString label = homeName(name);
-        // Omarchy's own folder shows Omarchy's mark.
+        // Anarchy's own folder shows Anarchy's mark.
         add(labelCounts.value(label) > 1 ? name : label, path,
-            icons.value(path, name == "omarchy" ? QStringLiteral(":/omarchy.svg") : QStringLiteral("folder")));
+            icons.value(path, name == "anarchy" ? QStringLiteral(":/anarchy.svg") : QStringLiteral("folder")));
     }
 
     m_places = places;
@@ -226,7 +226,7 @@ QString Places::configPath() const {
 }
 
 QString Places::bookmarksPath() const {
-    return configPath() + "/folio/bookmarks.json";
+    return configPath() + "/stash/bookmarks.json";
 }
 
 QString Places::legacyBookmarksPath() const {
@@ -234,7 +234,7 @@ QString Places::legacyBookmarksPath() const {
 }
 
 QString Places::hiddenPath() const {
-    return configPath() + "/folio/hidden-in-home";
+    return configPath() + "/stash/hidden-in-home";
 }
 
 // A JSON array of names, so a name with any character in it (a newline
@@ -310,7 +310,7 @@ void Places::renamed(const QString &from, const QString &to) {
         const QString beforePrefix = before.endsWith('/') ? before : before + '/';
         const QString afterPrefix = after.endsWith('/') ? after : after + '/';
         bool readable = false;
-        QList<FolioBookmark> bookmarks = readBookmarks(&readable);
+        QList<StashBookmark> bookmarks = readBookmarks(&readable);
         if (!readable) {
             const auto affected = [&](const QVariant &pin) {
                 const QString path = pin.toMap().value("path").toString();
@@ -320,7 +320,7 @@ void Places::renamed(const QString &from, const QString &to) {
                 emit failed(tr("Couldn't save the pin to %1.").arg(bookmarksPath()));
         } else {
             bool moved = false;
-            for (FolioBookmark &entry : bookmarks) {
+            for (StashBookmark &entry : bookmarks) {
                 if (entry.localPath.isEmpty())
                     continue;
                 QString updated;
@@ -343,7 +343,7 @@ void Places::renamed(const QString &from, const QString &to) {
     emit changed();
 }
 
-QList<FolioBookmark> Places::readBookmarks(bool *ok, bool *fromLegacy) const {
+QList<StashBookmark> Places::readBookmarks(bool *ok, bool *fromLegacy) const {
     if (ok)
         *ok = true;
     if (fromLegacy)
@@ -360,10 +360,10 @@ QList<FolioBookmark> Places::readBookmarks(bool *ok, bool *fromLegacy) const {
         }
         if (fromLegacy)
             *fromLegacy = true;
-        QList<FolioBookmark> imported;
+        QList<StashBookmark> imported;
         const QStringList lines = QString::fromUtf8(legacy.readAll()).split('\n');
         for (const QString &line : lines) {
-            const FolioBookmark entry = parseBookmarkLine(line);
+            const StashBookmark entry = parseBookmarkLine(line);
             if (!entry.uri.isEmpty())
                 imported << entry;
         }
@@ -381,7 +381,7 @@ QList<FolioBookmark> Places::readBookmarks(bool *ok, bool *fromLegacy) const {
             *ok = false;
         return {};
     }
-    QList<FolioBookmark> bookmarks;
+    QList<StashBookmark> bookmarks;
     for (const QJsonValue &value : document.array()) {
         if (!value.isObject()) {
             if (ok)
@@ -395,7 +395,7 @@ QList<FolioBookmark> Places::readBookmarks(bool *ok, bool *fromLegacy) const {
                 *ok = false;
             return {};
         }
-        const FolioBookmark entry = makeBookmark(object.value(QStringLiteral("uri")).toString(), labelValue.toString());
+        const StashBookmark entry = makeBookmark(object.value(QStringLiteral("uri")).toString(), labelValue.toString());
         if (entry.uri.isEmpty()) {
             if (ok)
                 *ok = false;
@@ -406,13 +406,13 @@ QList<FolioBookmark> Places::readBookmarks(bool *ok, bool *fromLegacy) const {
     return bookmarks;
 }
 
-bool Places::writeBookmarks(const QList<FolioBookmark> &bookmarks) {
+bool Places::writeBookmarks(const QList<StashBookmark> &bookmarks) {
     QDir().mkpath(QFileInfo(bookmarksPath()).absolutePath());
     QSaveFile file(bookmarksPath());
     if (!file.open(QIODevice::WriteOnly))
         return false;
     QJsonArray array;
-    for (const FolioBookmark &bookmark : bookmarks)
+    for (const StashBookmark &bookmark : bookmarks)
         array << QJsonObject{{QStringLiteral("uri"), bookmark.uri}, {QStringLiteral("label"), bookmark.label}};
     file.write(QJsonDocument(array).toJson(QJsonDocument::Indented));
     return file.commit();
@@ -420,7 +420,7 @@ bool Places::writeBookmarks(const QList<FolioBookmark> &bookmarks) {
 
 void Places::refreshPinned() {
     bool readable = false, imported = false;
-    QList<FolioBookmark> bookmarks = readBookmarks(&readable, &imported);
+    QList<StashBookmark> bookmarks = readBookmarks(&readable, &imported);
     if (!readable)
         return;
     // The first successful write adopts existing legacy GTK bookmarks without
@@ -464,10 +464,10 @@ QString Places::pin(const QString &path) {
     if (isPinned(clean))
         return {};
     bool readable = false;
-    QList<FolioBookmark> bookmarks = readBookmarks(&readable);
+    QList<StashBookmark> bookmarks = readBookmarks(&readable);
     if (!readable)
         return tr("Couldn't save the pin to %1.").arg(bookmarksPath());
-    bookmarks << FolioBookmark{QString::fromUtf8(QUrl::fromLocalFile(clean).toEncoded()), clean, {}};
+    bookmarks << StashBookmark{QString::fromUtf8(QUrl::fromLocalFile(clean).toEncoded()), clean, {}};
     if (!writeBookmarks(bookmarks))
         return tr("Couldn't save the pin to %1.").arg(bookmarksPath());
     refreshPinned();
@@ -478,13 +478,13 @@ QString Places::pin(const QString &path) {
 void Places::unpin(const QString &path) {
     const QString clean = QDir::cleanPath(path);
     bool readable = false;
-    QList<FolioBookmark> bookmarks = readBookmarks(&readable);
+    QList<StashBookmark> bookmarks = readBookmarks(&readable);
     if (!readable) {
         emit failed(tr("Couldn't save the pin to %1.").arg(bookmarksPath()));
         return;
     }
     const int before = bookmarks.size();
-    bookmarks.erase(std::remove_if(bookmarks.begin(), bookmarks.end(), [&](const FolioBookmark &entry) {
+    bookmarks.erase(std::remove_if(bookmarks.begin(), bookmarks.end(), [&](const StashBookmark &entry) {
         return !entry.localPath.isEmpty() && entry.localPath == clean;
     }), bookmarks.end());
     if (bookmarks.size() == before)
@@ -508,12 +508,12 @@ bool Places::movePin(const QString &path, const QString &destination) {
         return false;
 
     bool readable = false;
-    const QList<FolioBookmark> bookmarks = readBookmarks(&readable);
+    const QList<StashBookmark> bookmarks = readBookmarks(&readable);
     if (!readable) {
         emit failed(tr("Couldn't save the pin order to %1.").arg(bookmarksPath()));
         return false;
     }
-    QList<FolioBookmark> moved, kept;
+    QList<StashBookmark> moved, kept;
     qsizetype fromFirst = -1, toFirst = -1, toInKept = -1;
     for (qsizetype i = 0; i < bookmarks.size(); ++i) {
         const QString &localPath = bookmarks[i].localPath;
@@ -536,7 +536,7 @@ bool Places::movePin(const QString &path, const QString &destination) {
     // right before or after the destination's first entry, leaving untouched
     // bookmarks where they are.
     const qsizetype insertAt = fromFirst < toFirst ? toInKept + 1 : toInKept;
-    QList<FolioBookmark> reordered;
+    QList<StashBookmark> reordered;
     reordered.reserve(bookmarks.size());
     for (qsizetype i = 0; i < insertAt; ++i)
         reordered << kept[i];
@@ -785,7 +785,7 @@ void Places::refreshDevices() {
         return;
     }
     // In a pool that's never torn down: Qt's own waits for its work on the
-    // way out, and a filesystem that never answers would then keep Folio
+    // way out, and a filesystem that never answers would then keep Stash
     // from quitting.
     static QThreadPool *const pool = new QThreadPool;
     m_mounts.setFuture(QtConcurrent::run(pool, &Places::readMounts));

@@ -3,7 +3,7 @@ import QtQuick.Controls
 import "Format.js" as Format
 
 // A menu entry: its label, the key that does the same on the right, and for
-// a submenu Folio's own arrow. Highlighted (by mouse or keyboard) it takes a
+// a submenu Stash's own arrow. Highlighted (by mouse or keyboard) it takes a
 // tint of the accent; no ripple, no animation.
 MenuItem {
     id: entry
@@ -12,7 +12,7 @@ MenuItem {
     // Said while it's highlighted, by the pointer or the arrow keys, for an
     // entry that needs a word more than its label.
     property string tip
-    FolioToolTip {
+    StashToolTip {
         visible: entry.tip.length > 0 && entry.highlighted
         text: entry.tip
     }
@@ -44,14 +44,14 @@ MenuItem {
     contentItem: Item {
         implicitWidth: label.implicitWidth + hint.implicitWidth + 40
         implicitHeight: label.implicitHeight
-        FolioText {
+        StashText {
             id: label
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: entry.text
             color: !entry.enabled ? theme.secondaryForeground : entry.highlighted ? theme.brightForeground : theme.foreground
         }
-        FolioText {
+        StashText {
             id: hint
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter

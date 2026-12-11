@@ -156,7 +156,7 @@ Thumbnails::Thumbnails(const QString &cacheDirectory, const QStringList &thumbna
     : m_cache(cacheDirectory.isEmpty()
                   ? QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/thumbnails"
                   : cacheDirectory),
-      m_sharpRoot(QFileInfo(m_cache).absolutePath() + "/folio/sharp/"),
+      m_sharpRoot(QFileInfo(m_cache).absolutePath() + "/stash/sharp/"),
       m_remoteRoot(remoteRoot.isEmpty() ? Mounter::root() : remoteRoot),
       m_patience(patience),
       m_thumbnailerDirs(thumbnailerDirectories) {}
@@ -242,11 +242,11 @@ QString Thumbnails::cachePath(const QString &key, int size) const {
 }
 
 QString Thumbnails::failPath(const QString &key) const {
-    return m_cache + "/fail/folio/" + key;
+    return m_cache + "/fail/stash/" + key;
 }
 
 // Kept apart from the shared thumbnails, whose sizes stop at 1024: in
-// ~/.cache/folio/sharp/<pixels>/, as a JPEG (a PNG when it's transparent),
+// ~/.cache/stash/sharp/<pixels>/, as a JPEG (a PNG when it's transparent),
 // which reads back in a few milliseconds where the picture itself, a large
 // PNG, takes half a second. Each has the picture's own modification time,
 // so a changed picture is made again.
@@ -647,7 +647,7 @@ QImage Thumbnails::runThumbnailer(const QString &command, const QString &path, i
 }
 
 void Thumbnails::remember(QImage image, const QString &path, int size, const QDateTime &modified) const {
-    image.setText("Software", "folio");
+    image.setText("Software", "stash");
     save(std::move(image), cachePath(cacheKey(path), size), path, modified);
 }
 
@@ -659,23 +659,23 @@ static const QString failedRound = QStringLiteral("3");
 void Thumbnails::rememberFailure(const QString &path, const QDateTime &modified) const {
     QImage marker(1, 1, QImage::Format_ARGB32);
     marker.fill(Qt::transparent);
-    marker.setText("X-Folio::Round", failedRound);
+    marker.setText("X-Stash::Round", failedRound);
     save(std::move(marker), failPath(cacheKey(path)), path, modified);
 }
 
 bool Thumbnails::failedBefore(const QString &key, const QDateTime &modified) const {
     const QImage marker(failPath(key));
-    return madeFor(marker, modified) && marker.text("X-Folio::Round") == failedRound;
+    return madeFor(marker, modified) && marker.text("X-Stash::Round") == failedRound;
 }
 
 // Whether a cached thumbnail (or failure marker) was made from the file as it
 // was last modified. The spec's Thumb::MTime is in whole seconds, which a
-// picture saved over within the same second matches; Folio's own also keep
+// picture saved over within the same second matches; Stash's own also keep
 // the milliseconds. One another app made goes by the seconds alone.
 // QImageReader::text() splits keys at ':', so these are only readable from
 // the decoded image.
 bool Thumbnails::madeFor(const QImage &image, const QDateTime &modified) {
-    const QString exact = image.text("X-Folio::MTime");
+    const QString exact = image.text("X-Stash::MTime");
     return !image.isNull() && image.text("Thumb::MTime") == QString::number(modified.toSecsSinceEpoch())
         && (exact.isEmpty() || exact == QString::number(modified.toMSecsSinceEpoch()));
 }
@@ -689,7 +689,7 @@ void Thumbnails::save(QImage image, const QString &target, const QString &path, 
 
     image.setText("Thumb::URI", fileUri(path));
     image.setText("Thumb::MTime", QString::number(modified.toSecsSinceEpoch()));
-    image.setText("X-Folio::MTime", QString::number(modified.toMSecsSinceEpoch()));
+    image.setText("X-Stash::MTime", QString::number(modified.toMSecsSinceEpoch()));
 
     // Written beside the target and renamed, so another app never reads half
     // a thumbnail.
@@ -750,7 +750,7 @@ void dispatch(QThreadPool &pool, int priority, ThumbnailResponse *response,
         WorkResult result;
         if (!stopped()) {
             // A decoder that throws (LibRaw on a camera RAW it can't read, #164)
-            // must not take Folio down: an exception out of a pool thread ends
+            // must not take Stash down: an exception out of a pool thread ends
             // the process. Once finished() has been told, the response may be
             // gone, so post-finish cache writes run separately without touching it.
             try {

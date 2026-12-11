@@ -1,5 +1,5 @@
 import QtQuick
-import Folio 1.0
+import Stash 1.0
 
 // Takes files dropped on a view's empty space into its folder, lighting up
 // while they hover. A folder item in the view takes drops on itself first;

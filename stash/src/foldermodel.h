@@ -183,11 +183,11 @@ public:
     // The Recents view: a path that isn't a folder, listing recently used files.
     static QString recentPath() { return QStringLiteral("recent:"); }
     static QString recentFile();
-    // Record a file Folio successfully opened, in the app-owned Recents list.
+    // Record a file Stash successfully opened, in the app-owned Recents list.
     static bool recordRecent(const QString &path);
     // Same, queued off the UI thread and canceled if clearRecent() runs first.
     static void recordRecentAsync(const QString &path);
-    // Clear only Folio's own list, leaving the shared desktop history intact.
+    // Clear only Stash's own list, leaving the shared desktop history intact.
     static bool clearRecent(const QString &path = {});
     static void clearRecentAsync(QObject *context, const std::function<void(bool)> &done);
     static QVector<Entry> listRecent(const QString &xbel, bool showHidden, int limit = 200,

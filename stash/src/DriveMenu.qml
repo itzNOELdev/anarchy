@@ -3,7 +3,7 @@ import QtQuick
 // The menu of a drive in the sidebar: Mount, Eject (or Unmount, as its
 // button does), and Format… for a stick, card or other drive plugged in
 // that udisks knows, as long as it doesn't hold the system.
-FolioMenu {
+StashMenu {
     id: menu
 
     // The sidebar's row for the drive: {name, path, release, identity, volume}.
@@ -25,17 +25,17 @@ FolioMenu {
         currentIndex = 0
     }
 
-    FolioMenuItem {
+    StashMenuItem {
         text: qsTr("Mount")
         onTriggered: menu.openRequested(menu.drive)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: !!menu.drive.release
         text: menu.drive.release === "eject" ? qsTr("Eject") : qsTr("Unmount")
         onTriggered: places.eject(menu.drive.path, menu.drive.identity)
     }
     MenuLine { shown: menu.disk.id !== undefined }
-    FolioMenuItem {
+    StashMenuItem {
         shown: menu.disk.id !== undefined
         text: qsTr("Format…")
         onTriggered: menu.formatRequested(menu.disk)

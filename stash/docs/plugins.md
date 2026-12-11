@@ -1,46 +1,46 @@
-# Writing a Folio plugin
+# Writing a Stash plugin
 
-A plugin adds something Folio doesn't know about on its own: a section in the
+A plugin adds something Stash doesn't know about on its own: a section in the
 sidebar, a status on one of its rows, entries in the right-click menu, rows
 in the details column, or a view in the main pane. Tailscale, Dropbox, LocalSend and Transcode come with
-Folio as plugins, and they use nothing that isn't described here, so a plugin
+Stash as plugins, and they use nothing that isn't described here, so a plugin
 you write sits on equal footing with them.
 
-A plugin is a folder holding a `manifest.json` and some commands. Folio never
+A plugin is a folder holding a `manifest.json` and some commands. Stash never
 loads your code: it runs your commands and reads the JSON they print, the way
 it runs thumbnailers. Write them in any language. A command that hangs is
 killed and one that prints nonsense is ignored; either way your rows and menu
-entries just don't show until it works again, and Folio carries on.
+entries just don't show until it works again, and Stash carries on.
 
 Plugins are trusted like Nautilus scripts: they run as you, with your files.
 Install only plugins you'd run yourself. A plugin's folder and its
 `manifest.json` must belong to you (or to root, for a package's) and be
-writable by no one else, not even a group; otherwise Folio skips it. The same
+writable by no one else, not even a group; otherwise Stash skips it. The same
 goes for a command of the plugin's own (`./x`, `bin/x`) and the folders it's
-in, or Folio won't run it.
+in, or Stash won't run it.
 
 ## Where plugins live
 
 | Folder | What's there |
 | --- | --- |
-| `/usr/share/folio/plugins/<id>/` | Plugins installed by packages, including the ones that come with Folio. |
-| `~/.local/share/folio/plugins/<id>/` (`$XDG_DATA_HOME`) | Your own. One with the same id replaces the packaged one entirely. |
+| `/usr/share/stash/plugins/<id>/` | Plugins installed by packages, including the ones that come with Stash. |
+| `~/.local/share/stash/plugins/<id>/` (`$XDG_DATA_HOME`) | Your own. One with the same id replaces the packaged one entirely. |
 
 The folder's name is the plugin's id: lowercase letters, digits and dashes,
-starting with a letter or digit (`tailscale`, `my-nas`). Folio reads the
+starting with a letter or digit (`tailscale`, `my-nas`). Stash reads the
 plugins when it starts and again on F5. To try plugins from a checkout, set
-`FOLIO_PLUGINS_PATH` to a folder of plugin folders; Folio then reads it in
-place of `/usr/share/folio/plugins` (the user's folder still wins).
+`STASH_PLUGINS_PATH` to a folder of plugin folders; Stash then reads it in
+place of `/usr/share/stash/plugins` (the user's folder still wins).
 
 ## A complete example
 
-This plugin lists the remote folders in Folio's bookmarks (the
-`sftp://` and `smb://` entries Folio's Pinned section leaves out) in a sidebar
+This plugin lists the remote folders in Stash's bookmarks (the
+`sftp://` and `smb://` entries Stash's Pinned section leaves out) in a sidebar
 section called Servers, opens them through GVfs, and adds Share > Upload To
 with one entry per server.
 
 ```
-~/.local/share/folio/plugins/servers/
+~/.local/share/stash/plugins/servers/
 ├── manifest.json
 ├── servers          (executable)
 ├── upload           (executable)
@@ -53,7 +53,7 @@ with one entry per server.
 
 ```json
 {
-  "folio": 1,
+  "stash": 1,
   "requires": ["jq", "gio"],
   "poll": { "command": ["./servers"], "every": 60 },
   "section": { "title": "Servers" },
@@ -64,13 +64,13 @@ with one entry per server.
 }
 ```
 
-`servers`, which Folio runs every minute and whose items fill the section and
+`servers`, which Stash runs every minute and whose items fill the section and
 the Upload To menu:
 
 ```sh
 #!/bin/sh
-# Lists Folio's remote bookmarks, one item per server.
-bookmarks="${XDG_CONFIG_HOME:-$HOME/.config}/folio/bookmarks.json"
+# Lists Stash's remote bookmarks, one item per server.
+bookmarks="${XDG_CONFIG_HOME:-$HOME/.config}/stash/bookmarks.json"
 
 [ -r "$bookmarks" ] || { printf '{"items":[]}\n'; exit 0; }
 
@@ -98,20 +98,20 @@ jq -sc '
 ' "$bookmarks" 2>/dev/null || printf '{"items":[]}\n'
 ```
 
-`upload`, which Folio runs with the selected files as its arguments and the
-chosen server in `FOLIO_TARGET`:
+`upload`, which Stash runs with the selected files as its arguments and the
+chosen server in `STASH_TARGET`:
 
 ```sh
 #!/bin/sh
 # Copies the selected files to the top of the chosen server. Mounting first
 # does nothing when it's mounted already; with no terminal to ask in, it only
 # works where keys are set up, and gio's error says so when they aren't.
-gio mount "$FOLIO_TARGET" </dev/null 2>/dev/null
-gio copy -- "$@" "$FOLIO_TARGET" || exit 1
+gio mount "$STASH_TARGET" </dev/null 2>/dev/null
+gio copy -- "$@" "$STASH_TARGET" || exit 1
 echo '{"notice": "Uploaded."}'
 ```
 
-`server.svg`, drawn on the same 24-unit grid as Folio's own glyphs (Folio
+`server.svg`, drawn on the same 24-unit grid as Stash's own glyphs (Stash
 colors it to match the theme):
 
 ```svg
@@ -132,12 +132,12 @@ colors it to match the theme):
 }
 ```
 
-Try the commands yourself before Folio does; what they print is all Folio
+Try the commands yourself before Stash does; what they print is all Stash
 sees:
 
 ```sh
-cd ~/.local/share/folio/plugins/servers
-FOLIO_PLUGIN_DIR=$PWD FOLIO_LANGUAGE=en ./servers | jq .
+cd ~/.local/share/stash/plugins/servers
+STASH_PLUGIN_DIR=$PWD STASH_LANGUAGE=en ./servers | jq .
 ```
 
 ## An example with menu entries and details
@@ -148,7 +148,7 @@ repository is on and the last commit that changed the file. It has no poll:
 what it offers is worked out for the file at hand.
 
 ```
-~/.local/share/folio/plugins/git/
+~/.local/share/stash/plugins/git/
 ├── manifest.json
 ├── link       (executable)
 ├── details    (executable)
@@ -160,7 +160,7 @@ what it offers is worked out for the file at hand.
 
 ```json
 {
-  "folio": 1,
+  "stash": 1,
   "requires": ["git", "jq"],
   "actions": [
     { "id": "link", "label": "Copy Git Link", "command": ["./link"],
@@ -170,7 +170,7 @@ what it offers is worked out for the file at hand.
 }
 ```
 
-`details`, which Folio runs with the file the details column shows:
+`details`, which Stash runs with the file the details column shows:
 
 ```sh
 #!/bin/sh
@@ -186,7 +186,7 @@ last=$(git log -1 --format=%s -- "$1" 2>/dev/null)
 printf ']\n'
 ```
 
-`link`, which Folio runs with the selected file:
+`link`, which Stash runs with the selected file:
 
 ```sh
 #!/bin/sh
@@ -221,12 +221,12 @@ jq -cn --arg base "$repo/blob/$(git rev-parse HEAD)/" --arg file "$file" \
 
 ## The manifest
 
-Every key but `folio` is optional; a plugin uses only the hooks it needs.
-Unknown keys are ignored, so a manifest written for a later Folio still loads.
+Every key but `stash` is optional; a plugin uses only the hooks it needs.
+Unknown keys are ignored, so a manifest written for a later Stash still loads.
 
 | Key | Meaning |
 | --- | --- |
-| `folio` | The version of this interface the plugin is written for: `1`. A plugin asking for another is skipped. |
+| `stash` | The version of this interface the plugin is written for: `1`. A plugin asking for another is skipped. |
 | `requires` | Programs that must be on `PATH`, checked when plugins are read. Without them the plugin is off: no rows, no entries, no polling. |
 | `poll` | `{"command": [...], "every": seconds}`: the command whose output gives the plugin's items, statuses and available actions (see [Polling](#polling)). `every` defaults to 15, and is at least 5 and at most 86400 (a day). |
 | `section` | A sidebar section of the plugin's items (see [The sidebar section](#the-sidebar-section)). |
@@ -238,7 +238,7 @@ Unknown keys are ignored, so a manifest written for a later Folio still loads.
 
 A command is an array: the program, then its arguments. A program with a `/`
 that isn't absolute (`./servers`, `bin/poll`) is in the plugin's folder; a
-bare name (`tailscale`) is looked up on `PATH`. Folio never runs commands
+bare name (`tailscale`) is looked up on `PATH`. Stash never runs commands
 through a shell, so file names with spaces or quotes arrive intact as single
 arguments; quote `"$@"` in your scripts to keep them that way.
 
@@ -246,14 +246,14 @@ Every command runs in the plugin's folder, with no input, and with:
 
 | Variable | Value |
 | --- | --- |
-| `FOLIO_PLUGIN_DIR` | The plugin's folder. |
-| `FOLIO_LANGUAGE` | The language Folio is showing, as Omarchy's code: `en`, `da`, `pt-BR`. Folio translates the text you print itself (see [Translations](#translations)); this is for anything else that should follow the language. |
-| `FOLIO_TARGET`, `FOLIO_TARGET_NAME` | For an action in a submenu, the chosen target's `id` and `name`. |
+| `STASH_PLUGIN_DIR` | The plugin's folder. |
+| `STASH_LANGUAGE` | The language Stash is showing, as Anarchy's code: `en`, `da`, `pt-BR`. Stash translates the text you print itself (see [Translations](#translations)); this is for anything else that should follow the language. |
+| `STASH_TARGET`, `STASH_TARGET_NAME` | For an action in a submenu, the chosen target's `id` and `name`. |
 
 Each command starts in a process group of its own, and when it finishes or
-Folio ends it, the whole group goes, so nothing it started lingers. What it prints on
+Stash ends it, the whole group goes, so nothing it started lingers. What it prints on
 standard output must be one JSON object (for a details command, an array),
-at most 1 MB. What it prints on standard error goes to Folio's own standard
+at most 1 MB. What it prints on standard error goes to Stash's own standard
 error (the journal), each line marked with the plugin's id and cut short at
 1000 bytes; a failing action's last line there is also its error message.
 
@@ -266,9 +266,9 @@ How long a command may take depends on what it's for:
 - An **action** or an item's **run** command is work you asked for
   (sending a big file takes as long as it takes), so it has no time limit.
   While it runs, the status bar shows its `busy` text (for a run command,
-  "Opening" and the item's name), and the rest of Folio stays usable, file
+  "Opening" and the item's name), and the rest of Stash stays usable, file
   operations included. A second click on the same entry
-  waits until the first is done. Closing Folio ends it.
+  waits until the first is done. Closing Stash ends it.
 - An action with `"detach": true` is started and forgotten, for programs
   that open a window of their own.
 
@@ -282,24 +282,24 @@ and the values for its `%1`, `%2`…:
 {"error": ["Couldn't send to %1: %2", "studio", "no such peer"]}
 ```
 
-Folio looks the template up in the plugin's catalog and fills in the values,
+Stash looks the template up in the plugin's catalog and fills in the values,
 which it doesn't translate. That way a shell script never handles languages,
-and switching language in Omarchy changes the text at once, without running
+and switching language in Anarchy changes the text at once, without running
 anything again.
 
 ## Polling
 
-Folio runs the poll command when plugins are read, every `every` seconds
+Stash runs the poll command when plugins are read, every `every` seconds
 after that, when you press F5, and after one of the plugin's actions
 finishes, so its effect shows. One poll runs at a time per plugin: one that's
-due while the last is still running is skipped. Folio keeps the latest output
+due while the last is still running is skipped. Stash keeps the latest output
 in memory and answers everything from it: drawing the sidebar or opening a
 menu never runs a command. Nothing is kept between launches, so nothing stale
 shows at start.
 
 A poll that fails (it exits with an error, crashes, times out or prints
 something that isn't JSON) counts as an empty answer: the plugin's rows,
-statuses and actions go until a poll works again. Folio writes why to
+statuses and actions go until a poll works again. Stash writes why to
 its standard error, once each time a plugin goes from working to failing.
 
 The output has three optional keys:
@@ -328,14 +328,14 @@ listed. They fill its section, its view and its submenus.
 
 | Key | Meaning |
 | --- | --- |
-| `id` | Required, unique and stable across polls: it's what Folio remembers an opened item by, and what `FOLIO_TARGET` carries. |
+| `id` | Required, unique and stable across polls: it's what Stash remembers an opened item by, and what `STASH_TARGET` carries. |
 | `name` | Required. Shown as it is, never translated. |
 | `icon` | See [Icons](#icons). Defaults to `file`. |
 | `subtitle` | One short line: under the name on a tile, in the size column of the list, and in the details. Translated. |
 | `details` | Rows for the details column, each `[label, value]`; the label is translated, the value isn't. |
 | `open` | What opening it does (see [Opening an item](#opening-an-item)). An item without one is only a target in its plugin's submenus. |
 
-**`places`** puts a status, or another icon, on sidebar rows Folio already
+**`places`** puts a status, or another icon, on sidebar rows Stash already
 has: Home's folders, pinned folders and drives. `path` may start with `~`.
 `status` is a word or two, shown quietly at the row's end and translated;
 `tone` colors it: `quiet` (the default), `warning` (the theme's yellow) or
@@ -362,8 +362,8 @@ while the plugin has items. Its rows are either:
   plugin's items. Each has a ✕ on hover to take it off the sidebar. This
   needs a `view`, where the rest are found.
 
-Remembering is Folio's job: opening an item from its row or from the view
-puts it at the top. Folio keeps the 20 most recent ids per plugin in its
+Remembering is Stash's job: opening an item from its row or from the view
+puts it at the top. Stash keeps the 20 most recent ids per plugin in its
 settings, so an item that goes away for a while (a machine asleep) comes back
 to the sidebar when it reappears. When the plugin itself goes away
 (uninstalled, or its `requires` missing), its section goes with it but the
@@ -403,9 +403,9 @@ An item's `open` is one of:
 
 | `open` | What happens |
 | --- | --- |
-| `{"path": "/some/folder"}` | Folio goes to that folder, an absolute path or one starting with `~`. |
-| `{"mount": "sftp://host/", "verified": true}` | Folio mounts the URL through GVfs (`sftp://`, `smb://`, `davs://`, anything GVfs mounts) and goes to the URL's folder. A URL naming only a server lands in the folder at your home's path on it when there is one (one person's machines tend to share a layout), or its top otherwise. A password request is asked in the window. `verified` says the plugin has already made sure who's on the other end, as Tailscale does, so Folio answers GVfs's host-key questions yes; without it, Folio asks you, as it does for an address typed in the path bar. |
-| `{"run": ["./wake", "studio"]}` | Folio runs the command as it runs an action, and acts on its [result](#results). |
+| `{"path": "/some/folder"}` | Stash goes to that folder, an absolute path or one starting with `~`. |
+| `{"mount": "sftp://host/", "verified": true}` | Stash mounts the URL through GVfs (`sftp://`, `smb://`, `davs://`, anything GVfs mounts) and goes to the URL's folder. A URL naming only a server lands in the folder at your home's path on it when there is one (one person's machines tend to share a layout), or its top otherwise. A password request is asked in the window. `verified` says the plugin has already made sure who's on the other end, as Tailscale does, so Stash answers GVfs's host-key questions yes; without it, Stash asks you, as it does for an address typed in the path bar. |
+| `{"run": ["./wake", "studio"]}` | Stash runs the command as it runs an action, and acts on its [result](#results). |
 
 ## Actions
 
@@ -423,25 +423,25 @@ An item's `open` is one of:
 Each action runs its `command` with the selected paths appended as
 arguments. With `"to": "items"` the action is a submenu with one entry per
 item instead, or with `"targets"` a submenu with a fixed list of
-`{"id", "name"}` entries; either way, the chosen entry comes in `FOLIO_TARGET`
-and `FOLIO_TARGET_NAME`.
+`{"id", "name"}` entries; either way, the chosen entry comes in `STASH_TARGET`
+and `STASH_TARGET_NAME`.
 
 | Key | Meaning |
 | --- | --- |
 | `id` | Required, unique in the plugin; what the poll's `actions` names. |
-| `label` | Required. The entry, or the submenu's title, in Title Case as Folio's own entries are. Translated. |
+| `label` | Required. The entry, or the submenu's title, in Title Case as Stash's own entries are. Translated. |
 | `command` | Required. |
 | `menu` | `"main"` (the default) for an entry in the menu itself, `"share"` for one under Share. |
 | `to` | `"items"` for a submenu of the plugin's items. It only shows while there are items. |
 | `targets` | A non-empty list of `{"id", "name"}` objects for a fixed submenu (mutually exclusive with `"to": "items"`). Each `id` is unique in the action; each `name` is translated. |
 | `under` | Folders the selection must be inside, every item of it. `~` works. |
-| `types` | Types the selection must be of, every item of it, as MIME types: `application/pdf`, or `image/*` for every kind of picture. A type takes the types that are kinds of it, so `text/plain` takes source code too, and a folder is `inode/directory`. Folio tells a file's type by its name. |
+| `types` | Types the selection must be of, every item of it, as MIME types: `application/pdf`, or `image/*` for every kind of picture. A type takes the types that are kinds of it, so `text/plain` takes source code too, and a folder is `inode/directory`. Stash tells a file's type by its name. |
 | `files` | `true` when the entry can't take folders: it doesn't show while a folder is selected. |
 | `single` | `true` when the entry takes one item: it doesn't show for several. |
 | `busy` | What the status bar says while it runs; `%1` is the chosen target's name in a submenu, or the first file's name. Translated. |
 | `detach` | `true` to start it and not wait (see [Running commands](#running-commands)). |
 
-Actions show on files and folders wherever Folio lists real ones, never in a
+Actions show on files and folders wherever Stash lists real ones, never in a
 view or in the trash. Those in the menu itself come together after Compress (or Extract, and
 Burn), just before Share; the others are Share's entries. Each lot comes in
 plugin id order, plain entries first and submenus after them, and Share
@@ -449,17 +449,17 @@ itself is left out when none of its entries applies.
 
 ### Results
 
-An action or a `run` command that succeeds may print what Folio should do
+An action or a `run` command that succeeds may print what Stash should do
 next; printing nothing is fine.
 
-| Key | What Folio does |
+| Key | What Stash does |
 | --- | --- |
 | `notice` | Shows it in the status bar for a moment. Text. |
 | `copy` | Puts it on the clipboard. Not translated. |
 | `path` | Goes to that folder, an absolute path or one starting with `~`. |
 | `error` | Shows it as a failure, even with a zero exit, and does none of the above. Text. |
 
-A command that exits with an error fails: Folio shows its `error` if it
+A command that exits with an error fails: Stash shows its `error` if it
 printed one, otherwise the last line of its standard error after the action's
 label ("Taildrop: no such peer").
 
@@ -472,7 +472,7 @@ label ("Taildrop: no such peer").
 The columns layout shows a selected file's details in a column after it.
 When that column shows a file (a real one: not in the trash,
 nor a plugin's item) that's inside `under` and of one of the `types`, both
-as for [actions](#actions) and both optional, Folio runs `command` with its
+as for [actions](#actions) and both optional, Stash runs `command` with its
 path as the last argument. The command prints a JSON array of rows, each
 `[label, value]`; the label is translated and the value isn't. Printing `[]`
 is fine when there's nothing to say.
@@ -481,7 +481,7 @@ is fine when there's nothing to say.
 [["Dropbox", "up to date"]]
 ```
 
-The rows show below Folio's own, plugins in id order. Folio keeps them for
+The rows show below Stash's own, plugins in id order. Stash keeps them for
 the file as it was last modified, so going through a folder and back runs
 nothing again. It asks again about a file changed since, about everything
 after F5, and about every file once the plugin's poll prints something new,
@@ -490,50 +490,50 @@ file (Dropbox finishing a sync).
 
 The command runs in the background, never holding up the window, and has 2
 seconds. One that fails, takes longer or prints something other than a list
-of rows shows nothing for the file, and Folio writes why to its standard
+of rows shows nothing for the file, and Stash writes why to its standard
 error, once each time the plugin goes from working to failing. Moving on to
 another item before a command's turn comes means it isn't run at all; an
 answer that comes after the selection has moved on is kept, but not shown.
 
 ## Icons
 
-An `icon` is either the name of one of Folio's glyphs:
+An `icon` is either the name of one of Stash's glyphs:
 
 `folder` `documents` `downloads` `pictures` `music` `videos` `recent`
 `trash` `drive` `peer` (a computer) `tailnet` (computers joined) `open`
 `file`
 
 or the name of an SVG file in the plugin's folder, ending in `.svg`
-(`server.svg`, `icons/nas.svg`). Folio draws the SVG's shape in the theme's
+(`server.svg`, `icons/nas.svg`). Stash draws the SVG's shape in the theme's
 colors, whatever colors it was drawn in, so it matches the glyphs around it;
 draw it on a 24-unit square with strokes about 1.6 wide, as they are. An
 unknown name or a missing file shows `file`.
 
 ## Translations
 
-A plugin ships its translations as `i18n/<code>.json`, one per Omarchy
-language code (`da.json`, `pt-BR.json`), in the same format as Folio's own:
-an object from the English text to its translation. Folio uses the catalog
+A plugin ships its translations as `i18n/<code>.json`, one per Anarchy
+language code (`da.json`, `pt-BR.json`), in the same format as Stash's own:
+an object from the English text to its translation. Stash uses the catalog
 for the manifest's labels and titles and the text its commands print, as
 marked above, falling back from `pt-BR` to `pt` to the English. Names, ids,
 values and anything to copy are never looked up.
 
 An `i18n/en.json` listing every English text the plugin shows, each as
 itself, gives translators the whole of it to work from; the plugins that
-come with Folio have one.
+come with Stash have one.
 
 ## When something's wrong
 
-Folio says nothing in the window about a plugin that fails; a broken plugin
+Stash says nothing in the window about a plugin that fails; a broken plugin
 only goes missing. It writes the reason to its standard error, so run
-`folio` from a terminal, or read the journal, to see a manifest it couldn't
+`stash` from a terminal, or read the journal, to see a manifest it couldn't
 read, a missing program from `requires`, a poll or details command that
 failed or timed out, or output that wasn't JSON.
 
-## The plugins that come with Folio
+## The plugins that come with Stash
 
-They're in the `plugins/` folder of Folio's repository and install to
-`/usr/share/folio/plugins/`.
+They're in the `plugins/` folder of Stash's repository and install to
+`/usr/share/stash/plugins/`.
 
 **tailscale** lists the online machines that can hold files, opens them over
 SFTP, keeps the ones you've opened in the sidebar, and sends files with
@@ -541,7 +541,7 @@ Taildrop.
 
 ```json
 {
-  "folio": 1,
+  "stash": 1,
   "requires": ["tailscale", "jq"],
   "poll": { "command": ["./machines"] },
   "section": { "title": "Tailnet", "rows": "opened" },
@@ -556,7 +556,7 @@ Taildrop.
 
 `machines` reads `tailscale status --json` with `jq` and prints each online
 Linux, macOS or Windows machine as the item shown under [Polling](#polling);
-`send` runs `tailscale file cp "$@" "$FOLIO_TARGET:"`.
+`send` runs `tailscale file cp "$@" "$STASH_TARGET:"`.
 
 **dropbox** marks the Dropbox folder in Home with Dropbox's mark and its sync
 status, gets share links, and says in the details column how a file in it
@@ -564,7 +564,7 @@ stands.
 
 ```json
 {
-  "folio": 1,
+  "stash": 1,
   "poll": { "command": ["./status"] },
   "actions": [
     { "id": "link", "label": "Dropbox Link", "menu": "share", "command": ["./link"],
@@ -579,7 +579,7 @@ It requires nothing, so the folder keeps its mark without `dropbox-cli`.
 `status` prints `{}` without a `~/Dropbox` folder; otherwise the mark (no
 status: Dropbox shows its own), and `"actions": ["link"]` while Dropbox runs
 (`"actions": []` otherwise, since leaving `actions` out would offer the link),
-and a `"state"` Folio ignores (`syncing`, `up to date` or `stopped`), there
+and a `"state"` Stash ignores (`syncing`, `up to date` or `stopped`), there
 only so the poll prints something new when a sync finishes and files'
 details are asked again. `link`
 runs `dropbox-cli sharelink` and prints `{"copy": link, "notice": ["Dropbox
@@ -592,7 +592,7 @@ there.
 
 ```json
 {
-  "folio": 1,
+  "stash": 1,
   "requires": ["localsend"],
   "actions": [
     { "id": "send", "label": "LocalSend…", "menu": "share",

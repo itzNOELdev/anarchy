@@ -6,7 +6,7 @@ import QtQuick.Layouts
 // new folder), so typing replaces it right away. Enter renames or creates,
 // Escape leaves disk and undo history untouched; a clash with an existing
 // name is said here, never overwritten.
-FolioDialog {
+StashDialog {
     id: dialog
 
     property var item: null
@@ -62,7 +62,7 @@ FolioDialog {
     }
     // Aligned explicitly, so that it's mirrored: a problem that starts with
     // a file name would otherwise follow the name's script.
-    FolioText {
+    StashText {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignLeft
         visible: dialog.problem.length > 0

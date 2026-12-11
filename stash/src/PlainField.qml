@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// A text field in Folio's look: a dark box with an accent edge while typing
+// A text field in Stash's look: a dark box with an accent edge while typing
 // and the hint inside it, where it stays (no floating label animation).
 TextField {
     id: field
@@ -25,7 +25,7 @@ TextField {
         radius: Math.min(4, theme.radius)
     }
 
-    FolioText {
+    StashText {
         x: field.leftPadding
         width: field.width - field.leftPadding - field.rightPadding
         anchors.verticalCenter: parent.verticalCenter

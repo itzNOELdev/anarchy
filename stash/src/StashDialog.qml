@@ -121,7 +121,7 @@ FocusScope {
                 if (dialog.visible)
                     dialog.scheduleReveal()
             }
-            ScrollBar.vertical: FolioScrollBar { }
+            ScrollBar.vertical: StashScrollBar { }
 
             ColumnLayout {
                 id: column
@@ -132,7 +132,7 @@ FocusScope {
 
                 // A title can name a file, and a long name wraps rather than
                 // running off the card.
-                FolioText {
+                StashText {
                     Layout.fillWidth: true
                     text: dialog.title
                     wrapMode: Text.Wrap

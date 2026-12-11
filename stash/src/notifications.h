@@ -8,7 +8,7 @@
 #include <optional>
 
 // Desktop notifications, through org.freedesktop.Notifications, for work
-// that ends while no Folio window is in use (a burn takes minutes, long
+// that ends while no Stash window is in use (a burn takes minutes, long
 // enough to have gone elsewhere). In use, the window says it already.
 class Notifications : public QObject {
     Q_OBJECT
@@ -23,7 +23,7 @@ public:
 
     static Notifications *instance();
 
-    // Sends `note` unless Folio is the app in use. Clicking it calls
+    // Sends `note` unless Stash is the app in use. Clicking it calls
     // `clicked`, as long as `receiver` is still there.
     void send(const Note &note, QObject *receiver, std::function<void()> clicked);
 

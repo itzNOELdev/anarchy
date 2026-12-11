@@ -11,7 +11,7 @@
 #include <cmath>
 #include <sys/stat.h>
 
-class UiTests : public FolioTestBase {
+class UiTests : public StashTestBase {
     Q_OBJECT
 
 private slots:
@@ -21,7 +21,7 @@ private slots:
         QQmlComponent component(&engine);
         component.setData(R"(
             import QtQuick
-            import Folio 1.0
+            import Stash 1.0
             Window {
                 width: 160; height: 64; visible: true
                 DragPicture { id: picture; objectName: "picture" }
@@ -79,7 +79,7 @@ private slots:
         QQmlComponent component(&engine);
         component.setData(R"(
             import QtQuick
-            import Folio 1.0
+            import Stash 1.0
             Window {
                 width: 64; height: 64; visible: true
                 Item {
@@ -1204,7 +1204,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
@@ -1275,7 +1275,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -1471,7 +1471,7 @@ private slots:
         QVERIFY(QDir().mkpath(data.filePath("Trash/files/folder")));
         QVERIFY(QDir().mkpath(data.filePath("Trash/info")));
         write(data.filePath("Trash/files/notes.txt"), "x");
-        Plugins plugins("en", {}, home.filePath("folio.conf"));
+        Plugins plugins("en", {}, home.filePath("stash.conf"));
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         Theme theme(home.filePath("theme"));
@@ -1525,13 +1525,13 @@ private slots:
         QTemporaryDir home, folder;
         write(home.filePath("notes.txt"), "x");
         write(home.filePath("photo.png"), "x");
-        writePlugin(folder.path(), "git", R"({"folio": 1, "actions": [
+        writePlugin(folder.path(), "git", R"({"stash": 1, "actions": [
             {"id": "link", "label": "Copy Git Link", "types": ["text/plain"], "command": ["true"]},
             {"id": "mail", "label": "Mail", "menu": "share", "command": ["true"]}]})");
-        writePlugin(folder.path(), "hosts", R"({"folio": 1, "poll": {"command": ["./poll"], "every": 86400},
+        writePlugin(folder.path(), "hosts", R"({"stash": 1, "poll": {"command": ["./poll"], "every": 86400},
             "actions": [{"id": "copy", "label": "Copy To", "to": "items", "command": ["true"]}]})",
                     {{"poll", "#!/bin/sh\necho '{\"items\": [{\"id\": \"nas\", \"name\": \"nas\"}]}'\n"}});
-        Plugins plugins("en", {folder.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, home.filePath("stash.conf"));
         QTRY_COMPARE(plugins.actionsFor({home.filePath("notes.txt")}).size(), 3);
         Backend backend(home.path());
         backend.setPlugins(&plugins);
@@ -1869,7 +1869,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
@@ -1959,7 +1959,7 @@ private slots:
     {
         QTemporaryDir home, pluginsDir;
         write(home.filePath("alpha.txt"), "a");
-        Plugins plugins("en", {pluginsDir.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {pluginsDir.path()}, home.filePath("stash.conf"));
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         Theme theme(home.filePath("theme"));
@@ -2267,7 +2267,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
@@ -2460,7 +2460,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -2542,7 +2542,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -2710,8 +2710,8 @@ private slots:
         QDir(home.path()).mkpath("files/sub");
         write(home.filePath("files/sub/leaf.txt"), "x");
         const auto configEnv = envGuard("XDG_CONFIG_HOME", cfgDir.path());
-        QDir(cfgDir.path()).mkpath("omarchy");
-        write(cfgDir.filePath("omarchy/shell.toml"), "[font]\nbase-size = 24\n");
+        QDir(cfgDir.path()).mkpath("anarchy");
+        write(cfgDir.filePath("anarchy/shell.toml"), "[font]\nbase-size = 24\n");
 
         Backend backend(home.path());
         backend.navigate(home.filePath("files"));
@@ -2776,7 +2776,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
@@ -3237,7 +3237,7 @@ private slots:
         QTemporaryDir dir;
         for (int i = 0; i < 12; ++i)
             write(dir.filePath(QString("file_%1.txt").arg(i, 2, 10, QLatin1Char('0'))), "x");
-        FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("grid"), QSize(900, 640), 12);
+        StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("grid"), QSize(900, 640), 12);
         QVERIFY(f.ready);
         Backend *backend = f.backend;
         QQuickWindow *window = f.window;
@@ -3283,7 +3283,7 @@ private slots:
         QQmlComponent component(&engine);
         component.setData(R"(
             import QtQuick
-            import Folio 1.0
+            import Stash 1.0
             Window {
                 width: 300; height: 200; visible: true
                 Flickable {
@@ -3376,7 +3376,7 @@ private slots:
         write(dir.filePath("a.txt"), "x");
         write(dir.filePath("b.txt"), "x");
         write(dir.filePath("c.txt"), "x");
-        FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("columns"), QSize(900, 500), 3);
+        StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("columns"), QSize(900, 500), 3);
         QVERIFY(f.ready);
         Backend *backend = f.backend;
         QQuickWindow *window = f.window;
@@ -3417,7 +3417,7 @@ private slots:
         QDir(dir.path()).mkdir("alpha");
         QDir(dir.path()).mkdir("beta");
         write(dir.filePath("note.txt"), "x");
-        FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("columns"), QSize(900, 600), 3);
+        StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("columns"), QSize(900, 600), 3);
         QVERIFY(f.ready);
         Backend *backend = f.backend;
         QQuickWindow *window = f.window;
@@ -3701,8 +3701,8 @@ private slots:
     {
         QTemporaryDir dir;
         const auto configEnv = envGuard("XDG_CONFIG_HOME", dir.path());
-        QDir(dir.path()).mkpath("omarchy");
-        const QString shellPath = dir.filePath("omarchy/shell.toml");
+        QDir(dir.path()).mkpath("anarchy");
+        const QString shellPath = dir.filePath("anarchy/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
 
         Theme theme(dir.filePath("theme"));
@@ -3725,7 +3725,7 @@ private slots:
                     anchors.fill: parent
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/")), qPrintable(host.lastError));
+        )qml", QUrl("qrc:/StashUI/")), qPrintable(host.lastError));
         QQuickWindow *window = host.window;
         QVERIFY(window);
 
@@ -3769,10 +3769,10 @@ private slots:
             return result;
         };
 
-        // At 1280x800 (Folio's default size), two balanced columns expand past
+        // At 1280x800 (Stash's default size), two balanced columns expand past
         // the old 400 px column cap with no horizontal overflow; when the window
         // is wide enough for the installed font's natural two-column width
-        // (<= 1280 on Omarchy's monospace font; wider on bare container fallback
+        // (<= 1280 on Anarchy's monospace font; wider on bare container fallback
         // fonts), no shortcut description truncates.
         QTRY_COMPARE(overlay->property("columnCount").toInt(), 2);
         QCoreApplication::processEvents();
@@ -3881,7 +3881,7 @@ private slots:
         QVERIFY(QDir(dir.path()).mkdir("created-dir"));
         FileOps::forgetHistory();
 
-        FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("columns"), QSize(900, 640), 1);
+        StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("columns"), QSize(900, 640), 1);
         QVERIFY(f.ready);
         Backend *backend = f.backend;
         QQuickWindow *window = f.window;
@@ -4030,7 +4030,7 @@ private slots:
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
         engine.rootContext()->setContextProperty("previewer", &previewer);
-        QQmlComponent component(&engine, QUrl("qrc:/FolioUI/PreviewWindow.qml"));
+        QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewWindow.qml"));
         std::unique_ptr<QObject> root(component.create());
         QVERIFY2(root, qPrintable(component.errorString()));
         auto *window = qobject_cast<QQuickWindow *>(root.get());
@@ -4085,7 +4085,7 @@ private slots:
             Theme theme(dir.filePath("theme"));
             FileOps fileOps;
             Places places(dir.path());
-            Plugins plugins("en", {}, dir.filePath("folio.conf"));
+            Plugins plugins("en", {}, dir.filePath("stash.conf"));
             QQmlEngine engine;
             engine.rootContext()->setContextProperty("backend", &backend);
             engine.rootContext()->setContextProperty("theme", &theme);
@@ -4136,7 +4136,7 @@ private slots:
 
         // Previewer & PreviewWindow show invalid links cleanly without "Press ⏎ to open it." or opening on Return.
         const QString homeBrokenTxt = dir.filePath("home-broken.txt");
-        QVERIFY(QFile::link(QDir::homePath() + "/nonexistent-folio-target.txt", homeBrokenTxt));
+        QVERIFY(QFile::link(QDir::homePath() + "/nonexistent-stash-target.txt", homeBrokenTxt));
 
         int openCalls = 0;
         Previewer previewer([&](const QString &) -> QString {
@@ -4159,7 +4159,7 @@ private slots:
         engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
         engine.rootContext()->setContextProperty("previewer", &previewer);
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
-        QQmlComponent component(&engine, QUrl("qrc:/FolioUI/PreviewWindow.qml"));
+        QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewWindow.qml"));
         std::unique_ptr<QObject> window(component.create());
         QVERIFY2(window, qPrintable(component.errorString()));
 
@@ -4212,7 +4212,7 @@ private slots:
 
         // Broken symlink targeting inside $HOME formats with "~" like PreviewPane.
         previewer.show(homeBrokenTxt);
-        QTRY_VERIFY2(collectVisibleText(window.get()).contains("~/nonexistent-folio-target.txt"),
+        QTRY_VERIFY2(collectVisibleText(window.get()).contains("~/nonexistent-stash-target.txt"),
                      qPrintable(collectVisibleText(window.get())));
 
         // Normal file: Open button & Return shortcut re-enabled, and Previewer::open() launches it.
@@ -4241,7 +4241,7 @@ private slots:
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
         engine.rootContext()->setContextProperty("theme", &theme);
 
-        auto host = createLazyDialogHost(engine, QStringLiteral("qrc:/FolioUI/ClashDialog.qml"),
+        auto host = createLazyDialogHost(engine, QStringLiteral("qrc:/StashUI/ClashDialog.qml"),
                                          QStringLiteral("!!fileOps.clash.name"), true);
         QVERIFY(host.window && host.fallback->hasActiveFocus());
 
@@ -4495,7 +4495,7 @@ private slots:
         QVERIFY(QDir(dir.path()).mkpath("sub"));
         write(dir.filePath("sub/inner.txt"), "i");
 
-        FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("list"), QSize(1200, 640), 1, 400);
+        StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("list"), QSize(1200, 640), 1, 400);
         QVERIFY(f.ready);
 
         QQuickItem *rightList = nullptr;
@@ -4547,7 +4547,7 @@ private slots:
         Theme theme(dir.filePath("theme"));
         QmlTestHost host(nullptr, false);
         host.setContextProperty("theme", &theme);
-        QVERIFY2(host.loadUrl(QUrl("qrc:/FolioUI/HelpOverlay.qml")), qPrintable(host.lastError));
+        QVERIFY2(host.loadUrl(QUrl("qrc:/StashUI/HelpOverlay.qml")), qPrintable(host.lastError));
         QVERIFY2(host.warnings.isEmpty(), qPrintable(host.warnings.join('\n')));
 
         const QVariantList groups = host.root->property("groups").toList();
@@ -4587,7 +4587,7 @@ private slots:
         QVERIFY(foundFoldersFirst);
     }
 
-    void folioCheckBoxAndCheckedMenuItemsWorkConsistently()
+    void stashCheckBoxAndCheckedMenuItemsWorkConsistently()
     {
         QTemporaryDir home;
         auto fake = fakeDisks();
@@ -4602,20 +4602,20 @@ private slots:
                 problems << warning.toString();
         });
 
-        // 1. Shared FolioCheckBox toggles on click, Return, and Enter, showing its check glyph only when checked.
+        // 1. Shared StashCheckBox toggles on click, Return, and Enter, showing its check glyph only when checked.
         QQmlComponent boxComp(&engine);
         boxComp.setData(R"qml(
             import QtQuick
             Window {
                 width: 400; height: 120; visible: true
-                FolioCheckBox {
+                StashCheckBox {
                     id: box
                     objectName: "box"
                     anchors.centerIn: parent
                     text: "Remember this choice"
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/FolioCheckBoxTest.qml"));
+        )qml", QUrl("qrc:/StashUI/StashCheckBoxTest.qml"));
         std::unique_ptr<QObject> boxRoot(boxComp.create());
         QVERIFY2(boxRoot, qPrintable(boxComp.errorString()));
         auto *boxWindow = qobject_cast<QQuickWindow *>(boxRoot.get());
@@ -4648,7 +4648,7 @@ private slots:
         QVERIFY(!glyph->isVisible());
         boxWindow->close();
 
-        // 2. FormatDialog's filesystem menu uses FolioMenuItem.checked (never keys: "✓").
+        // 2. FormatDialog's filesystem menu uses StashMenuItem.checked (never keys: "✓").
         QQmlComponent fmtComp(&engine);
         fmtComp.setData(R"qml(
             import QtQuick
@@ -4683,7 +4683,7 @@ private slots:
                     return { before: before, after: after, choice: dialog.choice }
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/FormatDialogCheckedTest.qml"));
+        )qml", QUrl("qrc:/StashUI/FormatDialogCheckedTest.qml"));
         std::unique_ptr<QObject> fmtRoot(fmtComp.create());
         QVERIFY2(fmtRoot, qPrintable(fmtComp.errorString()));
         QVariant resultVar;
@@ -4702,7 +4702,7 @@ private slots:
         for (const QVariant &item : after)
             QCOMPARE(item.toMap().value("keys").toString(), QString());
 
-        // 3. PreviewPane's "Opens with" menu uses FolioMenuItem.checked (never keys: "✓").
+        // 3. PreviewPane's "Opens with" menu uses StashMenuItem.checked (never keys: "✓").
         Backend backend(home.path());
         Places places(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
@@ -4769,7 +4769,7 @@ private slots:
                     return { before: before, after: after }
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/PreviewPaneCheckedTest.qml"));
+        )qml", QUrl("qrc:/StashUI/PreviewPaneCheckedTest.qml"));
         std::unique_ptr<QObject> paneRoot(paneComp.create());
         QVERIFY2(paneRoot, qPrintable(paneComp.errorString()));
         QVariant paneResVar;
@@ -4801,7 +4801,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps realFileOps;
-        Plugins bundled("en", {pluginsDir.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {pluginsDir.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QmlTestHost host(&thumbnails, false);
@@ -5026,7 +5026,7 @@ private slots:
         Theme theme(dir.filePath("theme"));
         Places places(dir.path());
         Thumbnails thumbnails(dir.filePath("cache"));
-        Plugins plugins(QStringLiteral("en"), {}, dir.filePath("folio.conf"));
+        Plugins plugins(QStringLiteral("en"), {}, dir.filePath("stash.conf"));
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.addImageProvider("plugin-icon", new PluginIconProvider);
@@ -5345,7 +5345,7 @@ private slots:
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
 
         // 1. FileDrag keeps CopyAction | LinkAction without MoveAction so
-        // external drops out of Folio never default to moving files.
+        // external drops out of Stash never default to moving files.
         QQmlComponent dragComp(&engine);
         dragComp.setData("import QtQuick\nFileDrag { readonly property int actions: Drag.supportedActions }\n",
                          QUrl::fromLocalFile(sourceFolder() + "/FileDragActionsTest.qml"));
@@ -5440,7 +5440,7 @@ private slots:
         QQmlComponent component(&engine);
         component.setData(R"(
             import QtQuick
-            import Folio 1.0
+            import Stash 1.0
             Window {
                 width: 300; height: 200; visible: true
                 Flickable {
@@ -5520,7 +5520,7 @@ private slots:
         QQmlComponent nestedVertical(&engine);
         nestedVertical.setData(R"(
             import QtQuick
-            import Folio 1.0
+            import Stash 1.0
             Window {
                 width: 300; height: 200; visible: true
                 Flickable {
@@ -5581,7 +5581,7 @@ private slots:
         write(dir.filePath("beta.log"), "log entry");
         write(dir.filePath(".secret.txt"), "hidden");
 
-        FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("columns"), QSize(1200, 680), 3);
+        StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("columns"), QSize(1200, 680), 3);
         QVERIFY(f.ready);
 
         QQuickItem *buttons = findViewButtons(f.sidebar);
@@ -5680,7 +5680,7 @@ private slots:
         write(dir.filePath("a.txt"), "x");
         write(dir.filePath("b.txt"), "xx");
         // Split at the window's narrowest: each pane is as narrow as Files makes one.
-        FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("list"), QSize(720, 640), 2, 1);
+        StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("list"), QSize(720, 640), 2, 1);
         QVERIFY(f.ready);
         auto *said = f.rightPane->findChild<QQuickItem *>(QStringLiteral("sortSaid"));
         auto *words = f.rightPane->findChild<QQuickItem *>(QStringLiteral("sortSaidText"));
@@ -5730,8 +5730,8 @@ private slots:
         QTemporaryDir configDir;
         QVERIFY(configDir.isValid());
         const auto configEnv = envGuard("XDG_CONFIG_HOME", configDir.path());
-        QVERIFY(QDir(configDir.path()).mkpath("omarchy"));
-        write(configDir.filePath("omarchy/shell.toml"), "[font]\nbase-size = 24\n");
+        QVERIFY(QDir(configDir.path()).mkpath("anarchy"));
+        write(configDir.filePath("anarchy/shell.toml"), "[font]\nbase-size = 24\n");
         f.theme.followSystemFont();
         QTRY_COMPARE_WITH_TIMEOUT(f.theme.textScale(), 2.0, 2000);
         // Wait for the widened sidebar to squeeze the split pane narrower.
@@ -5771,7 +5771,7 @@ private slots:
             write(dir.filePath("poem.md"), "x");
             write(dir.filePath("plan.txt"), "x");
 
-            FolioWindowFixture f(dir.path(), dir.path(), mode, QSize(1000, 640), 4);
+            StashWindowFixture f(dir.path(), dir.path(), mode, QSize(1000, 640), 4);
             QVERIFY2(f.ready, qPrintable(mode));
             FolderModel *m = f.backend->folder();
             QQuickItem *pathBar = findVisibleItem(f.pane, [](QQuickItem *item) {
@@ -5935,7 +5935,7 @@ private slots:
             QCOMPARE(::utimensat(AT_FDCWD, dirEncoded.constData(), times, 0), 0);
         }
 
-        FolioWindowFixture f(dir.path(), dir.path(), QStringLiteral("list"), QSize(1000, 640), 4);
+        StashWindowFixture f(dir.path(), dir.path(), QStringLiteral("list"), QSize(1000, 640), 4);
         QVERIFY(f.ready);
 
         const auto folderNames = [&] {
@@ -6168,7 +6168,7 @@ private slots:
         write(dir.filePath("doc_z_big.txt"), QByteArray(400, 'b'));
         write(dir.filePath("other.txt"), QByteArray(50, 'o'));
 
-        FolioWindowFixture f(home.path(), dir.path(), QStringLiteral("columns"), QSize(1280, 680), 3, 400);
+        StashWindowFixture f(home.path(), dir.path(), QStringLiteral("columns"), QSize(1280, 680), 3, 400);
         QVERIFY(f.ready);
 
         QQuickItem *buttons = findViewButtons(f.sidebar);
@@ -6669,7 +6669,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
 
@@ -6992,8 +6992,8 @@ private slots:
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const auto configEnv = envGuard("XDG_CONFIG_HOME", dir.path());
-        QVERIFY(QDir(dir.path()).mkpath("omarchy"));
-        const QString shellPath = dir.filePath("omarchy/shell.toml");
+        QVERIFY(QDir(dir.path()).mkpath("anarchy"));
+        const QString shellPath = dir.filePath("anarchy/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
 
         Theme theme(dir.filePath("theme"));
@@ -7003,7 +7003,7 @@ private slots:
         Backend backend(dir.path());
         Places places(dir.path());
         FileOps fileOps;
-        Plugins bundled("en", {}, dir.filePath("folio.conf"));
+        Plugins bundled("en", {}, dir.filePath("stash.conf"));
         Translator translator(dir.filePath("language"), dir.path());
 
         QmlTestHost host;
@@ -7046,7 +7046,7 @@ private slots:
                     target: backend
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/PathBarSidebarLayoutTest.qml")), qPrintable(host.lastError));
+        )qml", QUrl("qrc:/StashUI/PathBarSidebarLayoutTest.qml")), qPrintable(host.lastError));
         QQuickWindow *window = host.window;
         QVERIFY(window);
 
@@ -7112,8 +7112,8 @@ private slots:
             QTemporaryDir home;
             QVERIFY(QDir(home.path()).mkpath("one/two"));
             const auto configEnv = envGuard("XDG_CONFIG_HOME", home.path());
-            QVERIFY(QDir(home.path()).mkpath("omarchy"));
-            const QString shellPath = home.filePath("omarchy/shell.toml");
+            QVERIFY(QDir(home.path()).mkpath("anarchy"));
+            const QString shellPath = home.filePath("anarchy/shell.toml");
             write(shellPath, "[font]\nbase-size = 12\n");
             Backend backend(home.path());
             Theme theme(home.filePath("theme"));
@@ -7133,7 +7133,7 @@ private slots:
                     width: 600; height: 200; visible: true
                     PathBar { objectName: "bar"; width: 600 }
                 }
-            )qml", QUrl("qrc:/FolioUI/PathBarHistoryTest.qml")), qPrintable(host.lastError));
+            )qml", QUrl("qrc:/StashUI/PathBarHistoryTest.qml")), qPrintable(host.lastError));
             QQuickWindow *window = host.window;
             QVERIFY(window);
             auto *bar = window->findChild<QQuickItem *>("bar");
@@ -7178,7 +7178,7 @@ private slots:
             bar->setProperty("closable", true);
             bar->setProperty("width", 200);
             QTRY_VERIFY(back->isVisible());
-            const QString tmpShell = home.filePath("omarchy/shell.tmp");
+            const QString tmpShell = home.filePath("anarchy/shell.tmp");
             write(tmpShell, "[font]\nbase-size = 24\n");
             QCOMPARE(::rename(QFile::encodeName(tmpShell).constData(), QFile::encodeName(shellPath).constData()), 0);
             QTRY_COMPARE_WITH_TIMEOUT(theme.textScale(), 2.0, 2000);
@@ -7196,7 +7196,7 @@ private slots:
         QTemporaryDir splitHome;
         QVERIFY(QDir(splitHome.path()).mkpath("sub"));
         write(splitHome.filePath("a.txt"), "a");
-        FolioWindowFixture f(splitHome.path(), splitHome.path(), QStringLiteral("list"), QSize(1100, 640), 2, 200);
+        StashWindowFixture f(splitHome.path(), splitHome.path(), QStringLiteral("list"), QSize(1100, 640), 2, 200);
         QVERIFY(f.ready);
         f.rightBackend->navigate(splitHome.filePath("sub"));
         QTRY_COMPARE(f.rightBackend->path(), splitHome.filePath("sub"));
@@ -7210,7 +7210,7 @@ private slots:
         QTRY_COMPARE(f.window->property("activePane").value<QQuickItem *>(), f.rightPane);
     }
 
-    void folioMenuWrapsAroundAtTopAndBottom()
+    void stashMenuWrapsAroundAtTopAndBottom()
     {
         Theme theme;
         Translator translator;
@@ -7229,17 +7229,17 @@ private slots:
                 width: 400; height: 300; visible: true
                 property string picked: ""
                 property alias menu: m
-                FolioMenu {
+                StashMenu {
                     id: m
-                    FolioMenuItem { text: "Hidden First"; shown: false; onTriggered: picked = "hidden0" }
-                    FolioMenuItem { text: "First"; onTriggered: picked = "first" }
+                    StashMenuItem { text: "Hidden First"; shown: false; onTriggered: picked = "hidden0" }
+                    StashMenuItem { text: "First"; onTriggered: picked = "first" }
                     MenuLine { }
-                    FolioMenuItem { text: "Last"; onTriggered: picked = "last" }
-                    FolioMenuItem { text: "Disabled Last"; enabled: false; onTriggered: picked = "disabled" }
-                    FolioMenuItem { text: "Hidden Last"; shown: false; onTriggered: picked = "hidden5" }
+                    StashMenuItem { text: "Last"; onTriggered: picked = "last" }
+                    StashMenuItem { text: "Disabled Last"; enabled: false; onTriggered: picked = "disabled" }
+                    StashMenuItem { text: "Hidden Last"; shown: false; onTriggered: picked = "hidden5" }
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/FolioMenuWrapTest.qml")), qPrintable(host.lastError));
+        )qml", QUrl("qrc:/StashUI/StashMenuWrapTest.qml")), qPrintable(host.lastError));
         QQuickWindow *window = host.window;
         QVERIFY(window);
         QObject *menu = window->property("menu").value<QObject *>();
@@ -7294,12 +7294,12 @@ private slots:
                 width: 400; height: 240; visible: true
                 property int picked: -1
                 property alias menu: m
-                FolioMenu {
+                StashMenu {
                     id: m
                     height: 180
                     Repeater {
                         model: 40
-                        FolioMenuItem {
+                        StashMenuItem {
                             required property int index
                             text: "Item " + index
                             onTriggered: picked = index
@@ -7307,7 +7307,7 @@ private slots:
                     }
                 }
             }
-        )qml", QUrl("qrc:/FolioUI/FolioMenuScrollWrapTest.qml")), qPrintable(scrollHost.lastError));
+        )qml", QUrl("qrc:/StashUI/StashMenuScrollWrapTest.qml")), qPrintable(scrollHost.lastError));
         QQuickWindow *sw = scrollHost.window;
         QObject *sm = sw->property("menu").value<QObject *>();
         QVERIFY(sw && sm);
@@ -7354,8 +7354,8 @@ private slots:
 
         QTemporaryDir cfgDir;
         const auto configEnv = envGuard("XDG_CONFIG_HOME", cfgDir.path());
-        QDir(cfgDir.path()).mkpath("omarchy");
-        const QString shellPath = cfgDir.filePath("omarchy/shell.toml");
+        QDir(cfgDir.path()).mkpath("anarchy");
+        const QString shellPath = cfgDir.filePath("anarchy/shell.toml");
         write(shellPath, "[font]\nbase-size = 12\n");
         Theme theme(home.filePath("theme"));
         theme.followSystemFont();
@@ -8034,7 +8034,7 @@ private slots:
         Translator translator;
         Theme theme(state.filePath("theme"));
         Places places(home.path());
-        Plugins plugins("en", {}, state.filePath("folio.conf"));
+        Plugins plugins("en", {}, state.filePath("stash.conf"));
         Thumbnails thumbnails(state.filePath("cache"), {state.filePath("none")});
 
         QQmlEngine engine;

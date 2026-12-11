@@ -25,7 +25,7 @@ bool FileManager1::registerOn(Windows *windows) {
     return false;
 }
 
-// Folio shows one place at a time: the first local file or folder asked for.
+// Stash shows one place at a time: the first local file or folder asked for.
 // Strip trailing slashes (preserving root `/`) so folder URIs like
 // `file:///tmp/foo/` resolve to parent `/tmp` + item `foo` in ShowItems.
 static QString firstLocalPath(const QStringList &uris) {

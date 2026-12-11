@@ -151,7 +151,7 @@ Rectangle {
             contentHeight: Math.ceil(content.implicitHeight)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: FolioScrollBar { policy: ScrollBar.AlwaysOn }
+            ScrollBar.vertical: StashScrollBar { policy: ScrollBar.AlwaysOn }
 
             ColumnLayout {
                 id: content
@@ -161,7 +161,7 @@ Rectangle {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    FolioText {
+                    StashText {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignLeft
                         text: qsTr("Keyboard shortcuts")
@@ -170,7 +170,7 @@ Rectangle {
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
-                    FolioText { text: qsTr("Escape closes"); color: theme.secondaryForeground; size: 12 }
+                    StashText { text: qsTr("Escape closes"); color: theme.secondaryForeground; size: 12 }
                 }
 
                 RowLayout {
@@ -201,7 +201,7 @@ Rectangle {
         required property var modelData
         Layout.fillWidth: true
         spacing: 2
-        FolioText {
+        StashText {
             Layout.fillWidth: true
             Layout.bottomMargin: 4
             horizontalAlignment: Text.AlignLeft
@@ -221,7 +221,7 @@ Rectangle {
                 Layout.preferredHeight: Math.round(25 * theme.textScale)
                 spacing: 16
                 // Aligned explicitly, so that it's mirrored with the rest.
-                FolioText {
+                StashText {
                     objectName: "shortcutDescription"
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignLeft
@@ -238,7 +238,7 @@ Rectangle {
                             required property var modelData
                             required property int index
                             spacing: 4
-                            FolioText {
+                            StashText {
                                 visible: way.index > 0
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "/"
@@ -271,7 +271,7 @@ Rectangle {
             border.width: 1
             border.color: Qt.alpha(theme.foreground, 0.18)
         }
-        FolioText {
+        StashText {
             id: cap
             visible: !key.word
             anchors.centerIn: parent
@@ -279,7 +279,7 @@ Rectangle {
             color: theme.accent
             size: 12
         }
-        FolioText {
+        StashText {
             id: said
             visible: key.word
             anchors.verticalCenter: parent.verticalCenter

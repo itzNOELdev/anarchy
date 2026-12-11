@@ -1,5 +1,5 @@
 {
-  "folio": 1,
+  "stash": 1,
   "poll": { "command": ["./status"] },
   "actions": [
     { "id": "link", "label": "Dropbox Link", "menu": "share", "command": ["./link"],

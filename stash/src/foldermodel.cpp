@@ -52,7 +52,7 @@ FolderModel::FolderModel(QObject *parent) : QAbstractListModel(parent) {
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
         if (m_path == recentPath()) {
             const QString file = recentFile();
-            // Ignore migration lock churn when Folio's file still doesn't exist.
+            // Ignore migration lock churn when Stash's file still doesn't exist.
             if (!QFileInfo::exists(file))
                 return;
             if (!m_watcher.files().contains(file))
@@ -86,7 +86,7 @@ FolderModel::~FolderModel() {
     *m_latestCount = 0;
 }
 
-// Never deleted, like Places', so a dead mount can't stop Folio quitting: a listing
+// Never deleted, like Places', so a dead mount can't stop Stash quitting: a listing
 // gets a second to finish, and one stuck longer may still meet destroyed statics.
 QThreadPool &FolderModel::listingPool() {
     static QThreadPool *const pool = [] {
@@ -1558,11 +1558,11 @@ static QThreadPool &recentWriterPool() {
     return *pool;
 }
 
-// Recents are stored in Folio's own XBEL file. On first use, existing
+// Recents are stored in Stash's own XBEL file. On first use, existing
 // desktop history is imported without changing its source.
 QVector<FolderModel::Entry> FolderModel::listRecent(const QString &xbel, bool showHidden, int limit,
                                                     const std::function<bool()> &stop) {
-    // Adopt the desktop's existing history once, then keep Folio's history
+    // Adopt the desktop's existing history once, then keep Stash's history
     // independent. The source remains untouched for other applications.
     QString source = xbel;
     if (xbel == recentFile() && !QFileInfo::exists(xbel)) {
@@ -1572,7 +1572,7 @@ QVector<FolderModel::Entry> FolderModel::listRecent(const QString &xbel, bool sh
         if (lockRecentFile(xbel, lock) && !QFileInfo::exists(xbel))
             writeRecentBookmarks(xbel, uniqueRecentBookmarks(readRecentBookmarks(desktopRecentFile()),
                                                              maxStoredRecentBookmarks));
-        // If Folio's data directory isn't writable, still show the desktop history.
+        // If Stash's data directory isn't writable, still show the desktop history.
         if (!QFileInfo::exists(xbel))
             source = desktopRecentFile();
     }
@@ -1616,7 +1616,7 @@ QVector<FolderModel::Entry> FolderModel::listItems(const QVariantList &items, co
 
 QString FolderModel::recentFile() {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/folio/recently-used.xbel");
+        + QStringLiteral("/stash/recently-used.xbel");
 }
 
 static bool recordRecentLocked(const QString &target, const QDateTime &openedAt,
@@ -1769,7 +1769,7 @@ static bool clearRecentLocked(const QString &filePath, quint64 clearSeq, bool is
     if (!lockRecentFile(filePath, lock))
         return false;
     const quint64 nextGeneration = readRecentGeneration(filePath) + 1;
-    // Keep an empty Folio-owned file as the migration marker and bump its
+    // Keep an empty Stash-owned file as the migration marker and bump its
     // generation so older async opens cannot repopulate cleared history,
     // independent of wall-clock jumps or future-dated imported entries.
     if (!writeRecentBookmarks(filePath, {}, nextGeneration))

@@ -8,7 +8,7 @@
 #include <QProcess>
 #include <QTimer>
 
-// The Omarchy palette, followed live. A file manager draws far more surface
+// The Anarchy palette, followed live. A file manager draws far more surface
 // than a one-tool app, so it reads the whole colors.toml rather than only the
 // accent, and the Material style flips with the theme's light or dark mode.
 class Theme : public QObject {
@@ -36,9 +36,9 @@ class Theme : public QObject {
     Q_PROPERTY(QColor tooltipForeground READ tooltipForeground NOTIFY changed)
     // A folder card's fill: the lighter background, lifted off the pane.
     Q_PROPERTY(QColor folderFill READ folderFill NOTIFY changed)
-    // The system's fixed-width font (Omarchy's pick of font), by its real
-    // family, and how much bigger or smaller than Omarchy's default size the
-    // system's text is: Folio's sizes are drawn for that default, and scale
+    // The system's fixed-width font (Anarchy's pick of font), by its real
+    // family, and how much bigger or smaller than Anarchy's default size the
+    // system's text is: Stash's sizes are drawn for that default, and scale
     // with it. Followed live once followSystemFont() is called; until then,
     // the application's font at its own size.
     Q_PROPERTY(QString fontFamily READ fontFamily NOTIFY fontChanged)
@@ -77,14 +77,14 @@ public:
     // Follows the system's fixed-width font from now on, as the application's
     // font and through fontFamily and textScale: when the platform theme says
     // it changed (qtengine's font or size), when fontconfig's own choice of it
-    // does (omarchy-font-set rewrites ~/.config/fontconfig/fonts.conf), when
-    // Omarchy's display text size changes (~/.config/omarchy/shell.toml).
+    // does (anarchy-font-set rewrites ~/.config/fontconfig/fonts.conf), when
+    // Anarchy's display text size changes (~/.config/anarchy/shell.toml).
     void followSystemFont();
-    // How much to scale text drawn for Omarchy's default size (11pt) to show
-    // it at `points`, kept to what Folio's layout holds.
+    // How much to scale text drawn for Anarchy's default size (11pt) to show
+    // it at `points`, kept to what Stash's layout holds.
     static qreal textScaleFor(qreal points);
-    // Text scale from an Omarchy shell.toml (`[font] base-size`, anchored at
-    // 12px = 1.0), clamped to Folio's layout range, or 0 when unset.
+    // Text scale from an Anarchy shell.toml (`[font] base-size`, anchored at
+    // 12px = 1.0), clamped to Stash's layout range, or 0 when unset.
     static qreal shellTextScale(const QString &shellConfig);
     // The family fontconfig gives for `family` (an alias like monospace) as
     // its configuration says now, or `family` when it gives none.

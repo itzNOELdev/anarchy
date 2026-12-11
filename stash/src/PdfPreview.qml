@@ -83,7 +83,7 @@ Item {
         Component.onCompleted: pdf.trackSelections()
     }
 
-    FolioText {
+    StashText {
         anchors.centerIn: parent
         visible: doc.status === PdfDocument.Error
         text: qsTr("Couldn't open this PDF: %1").arg(doc.error)
@@ -99,7 +99,7 @@ Item {
         height: pageLabel.implicitHeight + 10
         radius: Math.min(4, theme.radius)
         color: theme.background
-        FolioText {
+        StashText {
             id: pageLabel
             anchors.centerIn: parent
             text: {

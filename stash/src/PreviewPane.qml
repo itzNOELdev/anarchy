@@ -253,7 +253,7 @@ Rectangle {
                 border.width: 1
                 border.color: Qt.alpha(theme.foreground, 0.12)
                 clip: true
-                FolioText {
+                StashText {
                     anchors.fill: parent
                     anchors.margins: 14
                     text: pane.info.text || ""
@@ -287,7 +287,7 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             // Aligned explicitly, so that they're mirrored: left as they
             // are, a Latin name would stay on the left.
-            FolioText {
+            StashText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignLeft
                 text: pane.item.name || ""
@@ -298,7 +298,7 @@ Rectangle {
                 maximumLineCount: 3
                 elide: Text.ElideRight
             }
-            FolioText {
+            StashText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignLeft
                 text: {
@@ -311,11 +311,11 @@ Rectangle {
             }
         }
 
-        component FactLabel: FolioText {
+        component FactLabel: StashText {
             color: theme.secondaryForeground
             size: 12
         }
-        component FactValue: FolioText {
+        component FactValue: StashText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignRight
             color: theme.foreground
@@ -408,8 +408,8 @@ Rectangle {
                 text: current ? current.name : qsTr("Choose")
                 contentItem: RowLayout {
                     spacing: 6
-                    FolioText { id: appName; Layout.fillWidth: true; size: 12; text: opensWith.text; elide: Text.ElideMiddle; color: theme.foreground; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    FolioText { id: arrow; size: 12; text: "▾"; color: theme.foreground; verticalAlignment: Text.AlignVCenter }
+                    StashText { id: appName; Layout.fillWidth: true; size: 12; text: opensWith.text; elide: Text.ElideMiddle; color: theme.foreground; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    StashText { id: arrow; size: 12; text: "▾"; color: theme.foreground; verticalAlignment: Text.AlignVCenter }
                 }
                 // A second click closes it again.
                 onClicked: appsMenu.visible ? appsMenu.close() : appsMenu.popup(opensWith, 0, opensWith.height + 4)
@@ -418,13 +418,13 @@ Rectangle {
                 // second app to pick), it hands the keyboard back. Unloading
                 // the pane itself is handled by FolderColumns' FocusScope.
                 onVisibleChanged: if (!visible && activeFocus) pane.finished()
-                FolioMenu {
+                StashMenu {
                     id: appsMenu
                     // A press on the button is left to its click, which closes it.
                     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
                     Repeater {
                         model: opensWith.apps
-                        FolioMenuItem {
+                        StashMenuItem {
                             required property var modelData
                             text: modelData.name
                             checked: modelData.isDefault
@@ -446,11 +446,11 @@ Rectangle {
                                                             .arg(Format.integer(pane.info.height)) : ""
                 }
             }
-            // Plugins' rows, label and value in turn, after Folio's own: a
+            // Plugins' rows, label and value in turn, after Stash's own: a
             // plugin's item's details, or what plugins say about a file.
             Repeater {
                 model: (pane.pluginItem ? pane.item.details : pane.info.plugins || []).reduce((all, row) => all.concat([row[0], row[1]]), [])
-                FolioText {
+                StashText {
                     required property string modelData
                     required property int index
                     readonly property bool label: index % 2 === 0
@@ -512,8 +512,8 @@ Rectangle {
             }
             contentItem: RowLayout {
                 // A long app name ends in … rather than running past the button.
-                FolioText { Layout.leftMargin: 14; Layout.fillWidth: true; text: openButton.text; elide: Text.ElideRight; color: theme.accentForeground; font.weight: Font.DemiBold }
-                FolioText { Layout.rightMargin: 14; text: "⏎"; color: theme.accentForeground }
+                StashText { Layout.leftMargin: 14; Layout.fillWidth: true; text: openButton.text; elide: Text.ElideRight; color: theme.accentForeground; font.weight: Font.DemiBold }
+                StashText { Layout.rightMargin: 14; text: "⏎"; color: theme.accentForeground }
             }
         }
     }

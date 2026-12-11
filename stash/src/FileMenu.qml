@@ -10,7 +10,7 @@ import QtQuick
 // Delete…, without the entries that change files or plugins' actions. On a
 // plugin's item: Open, and nothing for files. Entries show their keys, so
 // the menu also teaches the shortcuts.
-FolioMenu {
+StashMenu {
     id: fileMenu
     trackShift: true
 
@@ -105,26 +105,26 @@ FolioMenu {
     }
 
     // Names the change it undoes ("Undo Rename"), whichever window made it.
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.forItem && fileOps.undoName.length > 0
         text: fileOps.undoName
         keys: "Ctrl+Z"
         onTriggered: fileOps.undo()
     }
     MenuLine { shown: !fileMenu.forItem && fileOps.undoName.length > 0 }
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.forItem && fileMenu.trashView
         text: fileMenu.forSelection ? qsTr("Restore %Ln Items", "", fileMenu.paths.length) : qsTr("Restore")
         onTriggered: fileOps.restore(fileMenu.paths)
     }
     // On an item too: the keyboard's menu is always on one, while there's
     // one in the trash.
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.trashView
         text: qsTr("Empty Trash…")
         onTriggered: fileMenu.emptyTrashRequested()
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.forItem && fileMenu.targetMime !== "inode/symlink"
         // Names the app it opens in: "Open with Plain".
         readonly property string app: fileMenu.forItem && !fileMenu.forFolder ? fileOps.defaultAppName(fileMenu.targetMime) : ""
@@ -135,12 +135,12 @@ FolioMenu {
         onTriggered: backend.open(fileMenu.target.path)
     }
     // Every app that says it can open this type, the default first.
-    FolioMenu {
+    StashMenu {
         id: openWithMenu
         title: qsTr("Open With")
         Instantiator {
             model: fileMenu.apps
-            delegate: FolioMenuItem {
+            delegate: StashMenuItem {
                 required property var modelData
                 text: modelData.isDefault ? qsTr("%1 (default)").arg(modelData.name) : modelData.name
                 onTriggered: fileOps.openWith(fileMenu.target.path, modelData.id)
@@ -151,68 +151,68 @@ FolioMenu {
         // The rest of what's installed, for a type an app doesn't claim but
         // can still read, or one no app claims at all.
         MenuLine { shown: fileMenu.apps.length > 0 }
-        FolioMenuItem {
+        StashMenuItem {
             text: qsTr("Other Application…")
             onTriggered: fileMenu.openWithRequested(fileMenu.target.path, fileMenu.targetMime)
         }
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.forItem && fileMenu.forFiles
         text: qsTr("Preview")
         keys: "Space"
         onTriggered: backend.togglePreview(fileMenu.target.path)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.forFolder
         text: fileMenu.forFolder && places.isPinned(fileMenu.target.path) ? qsTr("Unpin") : qsTr("Pin")
         keys: "Ctrl+P"
         onTriggered: fileMenu.pinRequested(fileMenu.target.path)
     }
     // A folder of home's hidden from its sidebar section goes back there.
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.forFolder && places.hiddenFromHome(fileMenu.target.path)
         text: qsTr("Show in Home")
         onTriggered: places.showInHome(fileMenu.target.path)
     }
     MenuLine { shown: fileMenu.forItem && fileMenu.forFiles }
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles
         text: qsTr("Rename…")
         keys: "F2"
         onTriggered: fileMenu.renameRequested(fileMenu.target)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles
         text: qsTr("Duplicate")
         keys: "Ctrl+Shift+D"
         onTriggered: fileOps.duplicate(fileMenu.target.path)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.forItem && fileMenu.forFiles
         text: qsTr("Copy")
         keys: "Ctrl+C"
         onTriggered: fileOps.copy(fileMenu.paths)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles
         text: qsTr("Cut")
         keys: "Ctrl+X"
         onTriggered: fileOps.cut(fileMenu.paths)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.trashView && (!fileMenu.forItem || fileMenu.forFolder)
         text: fileMenu.forFolder ? qsTr("Paste Into Folder") : qsTr("Paste")
         keys: fileMenu.forItem ? "" : "Ctrl+V"
         enabled: fileOps.canPaste
         onTriggered: fileOps.paste(fileMenu.forItem ? fileMenu.target.path : fileMenu.folder)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.forFiles
         text: qsTr("Copy Path")
         keys: "Ctrl+Shift+C"
         onTriggered: fileOps.yank(fileMenu.forItem ? fileMenu.paths : [fileMenu.folder])
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.forItem && !fileMenu.trashView
         text: qsTr("New Folder")
         keys: "Ctrl+Shift+N"
@@ -222,37 +222,37 @@ FolioMenu {
     MenuLine { shown: fileMenu.forFiles && !(fileMenu.forItem && fileMenu.trashView) }
     // Archives are extracted, not compressed again.
     readonly property bool archives: !trashView && forItem && forFiles && fileOps.canExtract(paths)
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.trashView && fileMenu.forItem && fileMenu.forFiles && !fileMenu.archives
         text: qsTr("Compress")
         onTriggered: fileOps.compress(fileMenu.paths)
     }
     // Open says Extract already for one archive; this is for several.
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.archives && !(fileMenu.extractsOnOpen && !fileMenu.forSelection)
         text: qsTr("Extract")
         onTriggered: fileOps.extract(fileMenu.paths)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: fileMenu.canRun
         text: fileMenu.runs ? qsTr("Make Not Executable") : qsTr("Make Executable")
         onTriggered: fileOps.setExecutable(fileMenu.paths, !fileMenu.runs)
     }
     // Each USB stick or SD card the image could go on, those too small for
     // it listed but greyed out. Asked before anything's erased.
-    FolioMenu {
+    StashMenu {
         id: burnMenu
         title: qsTr("Burn")
         Repeater {
             model: fileMenu.burnTargets
-            FolioMenuItem {
+            StashMenuItem {
                 required property var modelData
                 text: modelData.text
                 enabled: modelData.enabled
                 onTriggered: fileMenu.burnRequested(fileMenu.target.path, modelData)
             }
         }
-        FolioMenuItem {
+        StashMenuItem {
             shown: fileMenu.burnTargets.length === 0
             text: qsTr("No USB drives or SD cards")
             enabled: false
@@ -271,13 +271,13 @@ FolioMenu {
                 return i + 1
         return count
     }
-    component ActionSubMenu: FolioMenu {
+    component ActionSubMenu: StashMenu {
         id: targetsMenu
         required property var modelData
         title: modelData.label
         Repeater {
             model: targetsMenu.modelData.targets
-            FolioMenuItem {
+            StashMenuItem {
                 required property var modelData
                 text: modelData.name
                 onTriggered: backend.perform(targetsMenu.modelData.plugin, targetsMenu.modelData.id, fileMenu.paths, modelData.id)
@@ -287,7 +287,7 @@ FolioMenu {
     Instantiator {
         id: mainActions
         model: fileMenu.actions.filter(action => action.menu === "main" && !action.targets)
-        delegate: FolioMenuItem {
+        delegate: StashMenuItem {
             required property var modelData
             text: modelData.label
             onTriggered: backend.perform(modelData.plugin, modelData.id, fileMenu.paths)
@@ -306,12 +306,12 @@ FolioMenu {
     // The entries are made only while they apply, rather than hidden:
     // opening Share from the keyboard highlights its first entry, even a
     // hidden one, and Return would run it.
-    FolioMenu {
+    StashMenu {
         id: shareMenu
         title: qsTr("Share")
         Repeater {
             model: fileMenu.actions.filter(action => action.menu === "share" && !action.targets)
-            FolioMenuItem {
+            StashMenuItem {
                 required property var modelData
                 text: modelData.label
                 onTriggered: backend.perform(modelData.plugin, modelData.id, fileMenu.paths)
@@ -325,13 +325,13 @@ FolioMenu {
         onObjectRemoved: (index, object) => shareMenu.removeMenu(object)
     }
     // On empty space, only where the folder shown is one to work in.
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.trashView && (fileMenu.forItem ? fileMenu.forFolder && fileMenu.forFiles
                                                        : fileMenu.folder.startsWith("/"))
         text: qsTr("Open Terminal Here")
         onTriggered: fileOps.openTerminal(fileMenu.forItem ? fileMenu.target.path : fileMenu.folder)
     }
-    FolioMenuItem {
+    StashMenuItem {
         shown: !fileMenu.forItem
         text: backend.folder.showHidden ? qsTr("Hide Hidden Files") : qsTr("Show Hidden Files")
         keys: "Ctrl+H"
@@ -342,7 +342,7 @@ FolioMenu {
     // (Delete) moves it there, where Restore in any file manager brings it
     // back, and with Shift held it becomes Delete… (Shift+Delete), which
     // deletes for good after asking. In the trash there's only the second.
-    FolioMenuItem {
+    StashMenuItem {
         readonly property bool forGood: fileMenu.shifted || fileMenu.trashView
         shown: fileMenu.forItem && fileMenu.forFiles
         text: forGood ? qsTr("Delete…") : qsTr("Trash")

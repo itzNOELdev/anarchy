@@ -1,5 +1,5 @@
 #!/bin/sh
-# Asks Dropbox for a share link to the file, for Folio to put on the
+# Asks Dropbox for a share link to the file, for Stash to put on the
 # clipboard. dropbox-cli prints the link, or a sentence saying why not.
 
 # A JSON string: quotes and backslashes escaped, lines joined.

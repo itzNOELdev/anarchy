@@ -60,7 +60,7 @@ Backend::Backend(const QString &home, QObject *parent)
     });
     connect(&m_preview, &QProcess::stateChanged, this, &Backend::previewingChanged);
     connect(&m_preview, &QProcess::finished, this, [this](int, QProcess::ExitStatus status) {
-        // A decoder that crashed took down the preview, not Folio; say so
+        // A decoder that crashed took down the preview, not Stash; say so
         // rather than letting the window just vanish. Closing it from here
         // ends it with SIGTERM, which QProcess also reports as a crash.
         if (status == QProcess::CrashExit && !m_closingPreview)
@@ -189,8 +189,8 @@ QString inherited(const QHash<QString, QString> &sorts, QString path) {
     return "name";
 }
 // Cached per settings file and its on-disk stat, so sortFor() doesn't
-// reopen and parse folio.conf on every column or navigation while still
-// picking up changes made by another Folio process (such as the chooser).
+// reopen and parse stash.conf on every column or navigation while still
+// picking up changes made by another Stash process (such as the chooser).
 struct FileStamp {
     bool existed = false;
     qint64 mtimeSec = 0;
@@ -246,9 +246,9 @@ void updateSettings(const QString &file, Mutate &&mutate) {
     const QString filePath = settings.fileName();
     // QLockFile does not create missing parent folders, so ensure the
     // settings directory exists before taking the lock (for example on a
-    // fresh profile before folio.conf has been written).
+    // fresh profile before stash.conf has been written).
     QDir().mkpath(QFileInfo(filePath).absolutePath());
-    // Settings are read and rewritten whole under a lock so another Folio
+    // Settings are read and rewritten whole under a lock so another Stash
     // (a file chooser, say) doing the same at once can't undo this choice.
     QLockFile lock(filePath + ".sorts.lock");
     if (!lock.lock())
@@ -340,7 +340,7 @@ bool Backend::go(const QString &path, bool record, Arrival arrival, const QStrin
         setMessage(tr("%1 doesn't exist.").arg(clean));
         return false;
     }
-    // A relative path (from a plugin) would be taken from wherever Folio
+    // A relative path (from a plugin) would be taken from wherever Stash
     // was started, which means nothing here.
     if (!FolderModel::isView(clean) && (QDir::isRelativePath(clean) || !QFileInfo(clean).isDir())) {
         setMessage(tr("%1 isn't a folder.").arg(clean));
@@ -385,7 +385,7 @@ bool Backend::go(const QString &path, bool record, Arrival arrival, const QStrin
 void Backend::keepWorkingDirectory() {
     s_working = this;
     moveWorkingDirectory();
-    // Pick up any foldersFirst change written by another Folio process (e.g. a file chooser).
+    // Pick up any foldersFirst change written by another Stash process (e.g. a file chooser).
     syncFoldersFirst(foldersFirstDefault());
 }
 
@@ -511,7 +511,7 @@ void Backend::openItem(const QString &path) {
 void Backend::mount(const QString &url, const QString &name, bool verified) {
     m_mountBare = QUrl(url).path().isEmpty() || QUrl(url).path() == "/";
     m_mountName = name;
-    // Mounted already (by Folio or another app): straight there.
+    // Mounted already (by Stash or another app): straight there.
     const QString folder = Mounter::destinationFor(url);
     if (!folder.isEmpty() && QFileInfo::exists(folder)) {
         arrive(folder);
@@ -767,7 +767,7 @@ void Backend::describe(const QVariantMap &item, bool inTrash) {
     // readings get a few threads of their own: moving across folders on a
     // mount that stopped answering leaves reads stuck, and in the shared
     // pool they'd keep any folder from being listed. Never torn down, so a
-    // stuck one can't keep Folio from quitting either. A file its extension
+    // stuck one can't keep Stash from quitting either. A file its extension
     // could not name has its type read from what it holds.
     static QThreadPool *const reading = [] {
         auto *pool = new QThreadPool;

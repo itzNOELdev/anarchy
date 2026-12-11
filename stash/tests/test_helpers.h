@@ -209,7 +209,7 @@ inline QByteArray writeImageFile(const QString &path, qint64 bytes)
     return data;
 }
 
-// Folio's sources, beside the tests.
+// Stash's sources, beside the tests.
 inline QString sourceFolder()
 {
     return QFileInfo(QFINDTESTDATA("../src/Format.js")).absolutePath();
@@ -266,10 +266,10 @@ inline bool ended(pid_t pid)
     return state == "Z" || state == "X" || state == "x";
 }
 
-// The plugins that come with Folio, as their checkout has them.
+// The plugins that come with Stash, as their checkout has them.
 inline QString bundled()
 {
-    return QStringLiteral(FOLIO_PLUGINS);
+    return QStringLiteral(STASH_PLUGINS);
 }
 
 // Packs `items`, from `folder`, into `archive`, its kind from its name.
@@ -456,7 +456,7 @@ struct QmlTestHost {
         return createFrom(component, activate);
     }
 
-    bool loadData(const QByteArray &qml, const QUrl &url = QUrl(QStringLiteral("qrc:/FolioUI/Test.qml")),
+    bool loadData(const QByteArray &qml, const QUrl &url = QUrl(QStringLiteral("qrc:/StashUI/Test.qml")),
                   bool activate = false)
     {
         QQmlComponent component(&engine);
@@ -520,7 +520,7 @@ inline void typeText(QWindow *window, const QString &text)
     }
 }
 
-struct FolioWindowFixture {
+struct StashWindowFixture {
     QTemporaryDir config;
     Translator translator;
     Theme theme;
@@ -539,13 +539,13 @@ struct FolioWindowFixture {
     Backend *rightBackend = nullptr;
     bool ready = false;
 
-    FolioWindowFixture(const QString &homeDir, const QString &startDir, const QString &viewMode,
+    StashWindowFixture(const QString &homeDir, const QString &startDir, const QString &viewMode,
                        const QSize &size, int expectedCount, int minRightWidth = 0)
         : translator(config.filePath("language")),
           theme(config.filePath("theme")),
           places(homeDir),
           thumbnails(config.filePath("cache")),
-          plugins(QStringLiteral("en"), {}, config.filePath("folio.conf"))
+          plugins(QStringLiteral("en"), {}, config.filePath("stash.conf"))
     {
         if (!config.isValid())
             return;
@@ -600,7 +600,7 @@ struct FolioWindowFixture {
         }
     }
 
-    ~FolioWindowFixture()
+    ~StashWindowFixture()
     {
         if (window) {
             window->setProperty("viewMode", QStringLiteral("columns"));
@@ -648,7 +648,7 @@ inline LazyDialogHost createLazyDialogHost(QQmlEngine &engine, const QString &so
             }
         }
     )").arg(activeExpr, bindVisible ? QStringLiteral("visible: active") : QString(), source);
-    component.setData(qml.toUtf8(), QUrl("qrc:/FolioUI/LazyDialogHost.qml"));
+    component.setData(qml.toUtf8(), QUrl("qrc:/StashUI/LazyDialogHost.qml"));
     if (!component.isReady())
         return host;
     host.root.reset(component.create());
@@ -665,14 +665,14 @@ inline LazyDialogHost createLazyDialogHost(QQmlEngine &engine, const QString &so
     return host;
 }
 
-class FolioTestBase : public QObject {
+class StashTestBase : public QObject {
     Q_OBJECT
 
 protected:
     // Where the tests' folders keep their orders and baseline config, away from the real ones.
     QTemporaryDir settings;
     // Per-slot XDG_CONFIG_HOME / QSettings directory so slots never read real
-    // ~/.config/omarchy or leak QSettings between slots.
+    // ~/.config/anarchy or leak QSettings between slots.
     std::unique_ptr<QTemporaryDir> slotConfig;
     // Process-global state captured once in initTestCase() and restored in cleanupTestCase().
     QByteArray initialXdgConfigHome;
@@ -696,10 +696,10 @@ protected:
 protected slots:
     void initTestCase()
     {
-        qmlRegisterType<FolderModel>("Folio", 1, 0, "FolderModel");
-        qmlRegisterType<DragPicture>("Folio", 1, 0, "DragPicture");
-        qmlRegisterType<KineticScroll>("Folio", 1, 0, "KineticScroll");
-        qmlRegisterType<HeldDrag>("Folio", 1, 0, "HeldDrag");
+        qmlRegisterType<FolderModel>("Stash", 1, 0, "FolderModel");
+        qmlRegisterType<DragPicture>("Stash", 1, 0, "DragPicture");
+        qmlRegisterType<KineticScroll>("Stash", 1, 0, "KineticScroll");
+        qmlRegisterType<HeldDrag>("Stash", 1, 0, "HeldDrag");
         // Capture host state once and isolate XDG_CONFIG_HOME before any test
         // can construct Theme, Translator, or QSettings.
         initialXdgConfigHome = qgetenv("XDG_CONFIG_HOME");
@@ -713,11 +713,11 @@ protected slots:
         QVERIFY(settings.isValid());
         qputenv("XDG_CONFIG_HOME", QFile::encodeName(settings.path()));
         setUserSettingsDir(settings.path());
-        QCoreApplication::setOrganizationName(QStringLiteral("folio-tests"));
-        QCoreApplication::setOrganizationDomain(QStringLiteral("folio-tests.local"));
+        QCoreApplication::setOrganizationName(QStringLiteral("stash-tests"));
+        QCoreApplication::setOrganizationDomain(QStringLiteral("stash-tests.local"));
         // No test ever reaches the real udisks, which would change real disks.
         fakeDisks({});
-        Backend::setSettingsFile(settings.filePath("folio.conf"));
+        Backend::setSettingsFile(settings.filePath("stash.conf"));
         // Nor the desktop's notifications: what would be shown is kept.
         Notifications::setSender([this](const Notifications::Note &note) {
             notes << note;
@@ -732,9 +732,9 @@ protected slots:
         QVERIFY(slotConfig->isValid());
         qputenv("XDG_CONFIG_HOME", QFile::encodeName(slotConfig->path()));
         setUserSettingsDir(slotConfig->path());
-        QCoreApplication::setOrganizationName(QStringLiteral("folio-tests"));
-        QCoreApplication::setOrganizationDomain(QStringLiteral("folio-tests.local"));
-        Backend::setSettingsFile(slotConfig->filePath("folio.conf"));
+        QCoreApplication::setOrganizationName(QStringLiteral("stash-tests"));
+        QCoreApplication::setOrganizationDomain(QStringLiteral("stash-tests.local"));
+        Backend::setSettingsFile(slotConfig->filePath("stash.conf"));
         const QString settingsPath = QSettings().fileName();
         QVERIFY2(settingsPath.startsWith(slotConfig->path() + '/'), qPrintable(settingsPath));
         QVERIFY(settingsPath != lastSlotSettingsPath);
@@ -752,12 +752,12 @@ protected slots:
         QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
         QGuiApplication::setLayoutDirection(Qt::LeftToRight);
         QGuiApplication::setFont(initialFont);
-        QCoreApplication::setOrganizationName(QStringLiteral("folio-tests"));
-        QCoreApplication::setOrganizationDomain(QStringLiteral("folio-tests.local"));
+        QCoreApplication::setOrganizationName(QStringLiteral("stash-tests"));
+        QCoreApplication::setOrganizationDomain(QStringLiteral("stash-tests.local"));
         QDir::setCurrent(initialCwd);
         qputenv("XDG_CONFIG_HOME", QFile::encodeName(settings.path()));
         setUserSettingsDir(settings.path());
-        Backend::setSettingsFile(settings.filePath("folio.conf"));
+        Backend::setSettingsFile(settings.filePath("stash.conf"));
         slotConfig.reset();
     }
 

@@ -110,7 +110,7 @@ public:
     QString addPartition(const Disk &disk, const QString &type, const QString &label, QString *partition) override {
         const FileSystem *fs = fileSystem(type);
         if (!fs)
-            return QObject::tr("Folio can't make that kind of drive.");
+            return QObject::tr("Stash can't make that kind of drive.");
         // From 1 MiB, as parted's "1MiB 100%" does; a size of 0 fills the
         // rest of the disk.
         const QDBusMessage reply = call(disk.block, prefix + "PartitionTable", "CreatePartitionAndFormat",

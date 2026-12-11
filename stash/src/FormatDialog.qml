@@ -2,13 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 
-// Formatting a drive, as Omarchy's format-drive does: the whole drive
+// Formatting a drive, as Anarchy's format-drive does: the whole drive
 // erased to one partition under the name given here, exFAT (which Linux,
 // macOS and Windows all read) unless another filesystem is picked. The
 // drive is named the way it's known (its name, maker, model and size), and
 // erasing it is said plainly. Format is red and never the default: Enter
 // and Escape cancel.
-FolioDialog {
+StashDialog {
     id: dialog
 
     // The drive, as fileOps.driveAt() describes it, or null when closed.
@@ -56,14 +56,14 @@ FolioDialog {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             spacing: 2
-            FolioText {
+            StashText {
                 Layout.fillWidth: true
                 visible: !!dialog.drive && dialog.drive.label.length > 0
                 text: dialog.drive ? dialog.drive.label : ""
                 color: theme.brightForeground
                 elide: Text.ElideRight
             }
-            FolioText {
+            StashText {
                 Layout.fillWidth: true
                 text: dialog.drive ? dialog.drive.title : ""
                 color: dialog.drive && dialog.drive.label.length > 0 ? theme.secondaryForeground : theme.brightForeground
@@ -73,12 +73,12 @@ FolioDialog {
         // What it'll be formatted as, exFAT unless another is picked when
         // there's more than one to pick from; what it's good for is said
         // on hover.
-        FolioText {
+        StashText {
             visible: dialog.choices.length === 1
             text: dialog.picked.name || ""
             color: theme.secondaryForeground
             HoverHandler { id: fsHover }
-            FolioToolTip {
+            StashToolTip {
                 visible: fsHover.hovered && (dialog.picked.detail || "").length > 0
                 text: dialog.picked.detail || ""
             }
@@ -92,16 +92,16 @@ FolioDialog {
                 ? driveRow.width
                 : Math.max(0, driveRow.width - driveGlyph.implicitWidth - 2 * driveRow.columnSpacing)
             text: (dialog.picked.name || "") + "  ▾"
-            FolioToolTip {
+            StashToolTip {
                 visible: fsButton.hovered && (dialog.picked.detail || "").length > 0
                 text: dialog.picked.detail || ""
             }
             onClicked: fsMenu.popup(fsButton, 0, fsButton.height + 4)
-            FolioMenu {
+            StashMenu {
                 id: fsMenu
                 Repeater {
                     model: dialog.choices
-                    FolioMenuItem {
+                    StashMenuItem {
                         required property var modelData
                         required property int index
                         text: modelData.name
@@ -123,7 +123,7 @@ FolioDialog {
         Keys.onReturnPressed: cancelButton.forceActiveFocus()
         Keys.onEnterPressed: cancelButton.forceActiveFocus()
     }
-    FolioText {
+    StashText {
         Layout.fillWidth: true
         text: qsTr("Everything on this drive will be erased. This can't be undone.")
         color: theme.red

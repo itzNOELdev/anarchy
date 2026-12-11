@@ -1,5 +1,5 @@
 import QtQuick
-import Folio 1.0
+import Stash 1.0
 import QtQuick.Shapes
 import QtQuick.Effects
 import "Format.js" as Format
@@ -38,7 +38,7 @@ Item {
     signal activated()
 
     // Pictures and drawings round their corners with the theme: square on
-    // Omarchy's default, softly rounded on themes that round windows.
+    // Anarchy's default, softly rounded on themes that round windows.
     readonly property real iconRadius: Math.min(10, theme.radius)
 
     // The badge and stand-in color for each kind, from the theme's palette.
@@ -87,7 +87,7 @@ Item {
         }
     }
 
-    FolioText {
+    StashText {
         id: label
         anchors.top: artBox.bottom
         anchors.topMargin: 12
@@ -106,7 +106,7 @@ Item {
     // Size and when, quietly, under the name: "28.0 KB · 2:14 PM" today,
     // "28.0 KB · 11/9/26" before; just the item count for a folder, the
     // subtitle for a plugin's item.
-    FolioText {
+    StashText {
         anchors.top: label.bottom
         anchors.topMargin: 3
         anchors.horizontalCenter: parent.horizontalCenter

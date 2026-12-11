@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// What a file chooser's window adds to a Folio window, along the bottom:
+// What a file chooser's window adds to a Stash window, along the bottom:
 // the name to save under, Cancel, and the button that answers. (The app's
 // filters are at the foot of the sidebar, with the other ways of showing
 // the files.)

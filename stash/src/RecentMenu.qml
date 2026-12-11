@@ -1,7 +1,7 @@
 import QtQuick
 
 // Actions for the Recents view in the sidebar.
-FolioMenu {
+StashMenu {
     id: recentMenu
 
     signal clearRequested()
@@ -11,7 +11,7 @@ FolioMenu {
         currentIndex = 0
     }
 
-    FolioMenuItem {
+    StashMenuItem {
         text: qsTr("Clear Recents")
         onTriggered: recentMenu.clearRequested()
     }

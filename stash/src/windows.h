@@ -12,7 +12,7 @@ class Plugins;
 class QQmlContext;
 class QQmlEngine;
 
-// Folio's windows, all in one process. Each has its own folder, history,
+// Stash's windows, all in one process. Each has its own folder, history,
 // preview and file work (a Backend and a FileOps); they share the theme,
 // the sidebar, the thumbnail cache and the compiled interface, so Ctrl+N
 // opens a window in the time it takes to draw one rather than to start an

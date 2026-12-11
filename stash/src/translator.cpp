@@ -38,13 +38,13 @@ QString readLanguage(const QString &path) {
     return valid.match(code).hasMatch() ? code : "en";
 }
 
-// The locale Omarchy formats this language with, from its registry, so the
+// The locale Anarchy formats this language with, from its registry, so the
 // app's numbers and dates match the desktop's (Arabic there uses Western
-// digits); without Omarchy, Qt's own locale for the code.
+// digits); without Anarchy, Qt's own locale for the code.
 QLocale formatLocale(const QString &language) {
-    const QString omarchyPath = qEnvironmentVariable("OMARCHY_PATH");
-    if (!omarchyPath.isEmpty()) {
-        QFile registry(omarchyPath + "/default/i18n/locales.json");
+    const QString anarchyPath = qEnvironmentVariable("ANARCHY_PATH");
+    if (!anarchyPath.isEmpty()) {
+        QFile registry(anarchyPath + "/default/i18n/locales.json");
         if (registry.open(QIODevice::ReadOnly)) {
             const QString name = QJsonDocument::fromJson(registry.readAll()).object()
                                      .value(language).toObject().value("formatLocale").toString();
@@ -73,8 +73,8 @@ QLocale dateLocale(const QLocale &fallback) {
 
 } // namespace
 
-// CLDR cardinal plural categories for whole counts, for Omarchy's languages
-// (the same rules as Omarchy's shell/Commons/Plural.js).
+// CLDR cardinal plural categories for whole counts, for Anarchy's languages
+// (the same rules as Anarchy's shell/Commons/Plural.js).
 QString Translator::pluralCategory(const QString &code, long long count) {
     const long long n = count < 0 ? -count : count, n10 = n % 10, n100 = n % 100;
     const bool millions = n != 0 && n % 1000000 == 0;
@@ -109,7 +109,7 @@ QString Translator::pluralCategory(const QString &code, long long count) {
 Translator::Translator(const QString &languageFile, const QString &catalogDirectory, QObject *parent)
     : QTranslator(parent),
       m_languageFile(languageFile.isEmpty()
-                         ? QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/omarchy/language"
+                         ? QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/anarchy/language"
                          : languageFile),
       m_catalogDirectory(catalogDirectory) {
     m_debounce.setSingleShot(true);
@@ -179,9 +179,9 @@ QHash<QString, QPair<QString, QJsonValue>> Translator::catalog(const QString &di
 }
 
 void Translator::reload() {
-    // omarchy-language replaces the file, which drops it from the watch, and a
+    // anarchy-language replaces the file, which drops it from the watch, and a
     // first pick creates it; watch its nearest existing ancestor too and re-arm
-    // every time so creating ~/.config/omarchy later works without restarting.
+    // every time so creating ~/.config/anarchy later works without restarting.
     armPathWatch(m_watcher, {QFileInfo(m_languageFile).absolutePath(), m_languageFile}, true);
 
     // Catalogs are compiled in, so only a different language needs a reload.
@@ -207,7 +207,7 @@ void Translator::reload() {
     }
     // Numbers and sorting still follow the UI language, as does mirroring.
     // Dates use their separate locale without changing those defaults.
-    // Numbers aren't grouped, as in Omarchy.
+    // Numbers aren't grouped, as in Anarchy.
     locale.setNumberOptions(QLocale::OmitGroupSeparator);
     QLocale::setDefault(locale);
     QGuiApplication::setLayoutDirection(locale.textDirection());

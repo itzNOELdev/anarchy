@@ -19,7 +19,7 @@ AbstractButton {
 
     Accessible.name: text
     // Its own tooltip, painted in the theme's colors.
-    FolioToolTip {
+    StashToolTip {
         visible: button.hovered && button.text.length > 0
         text: button.text
     }

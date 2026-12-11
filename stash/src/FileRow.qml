@@ -1,5 +1,5 @@
 import QtQuick
-import Folio 1.0
+import Stash 1.0
 import QtQuick.Layouts
 import QtQuick.Effects
 import "Format.js" as Format
@@ -166,7 +166,7 @@ Item {
         // The name and the date are aligned explicitly, so that they're
         // mirrored: left as they are, they'd follow their own script, and a
         // Latin name would sit at the far end of a right-to-left row.
-        FolioText {
+        StashText {
             Layout.fillWidth: true
             Layout.minimumWidth: 120
             horizontalAlignment: Text.AlignLeft
@@ -176,7 +176,7 @@ Item {
         }
         // The size and date columns grow with the text, so the system's text
         // size doesn't push them into the name.
-        FolioText {
+        StashText {
             visible: row.showSize
             Layout.preferredWidth: row.metaWidth
             horizontalAlignment: Text.AlignRight
@@ -188,7 +188,7 @@ Item {
             size: 12
             elide: Text.ElideRight
         }
-        FolioText {
+        StashText {
             visible: row.showDate
             Layout.preferredWidth: row.metaWidth
             Layout.leftMargin: 12

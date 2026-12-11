@@ -13,7 +13,7 @@
 #include "foreignparent.h"
 
 static void initQmlCache() {
-    Q_INIT_RESOURCE(qmlcache_folio_core);
+    Q_INIT_RESOURCE(qmlcache_stash_core);
 }
 
 QString Windows::startPath(const QString &arg, QString *select) {
@@ -34,8 +34,8 @@ QString Windows::startPath(const QString &arg, QString *select) {
 
 Windows::Windows(QQmlEngine *engine, Plugins *plugins, Places *places, QObject *parent)
     : QObject(parent), m_engine(engine), m_plugins(plugins), m_places(places),
-      m_component((initQmlCache(), engine), QUrl("qrc:/FolioUI/Main.qml")),
-      m_pane(engine, QUrl("qrc:/FolioUI/FolderPane.qml")) {
+      m_component((initQmlCache(), engine), QUrl("qrc:/StashUI/Main.qml")),
+      m_pane(engine, QUrl("qrc:/StashUI/FolderPane.qml")) {
     // Main.qml calls windows.openSplit() and windows.closeSplit().
     engine->rootContext()->setContextProperty("windows", this);
     // Only a file chooser's windows have one.

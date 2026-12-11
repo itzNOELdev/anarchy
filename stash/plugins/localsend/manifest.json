@@ -1,5 +1,5 @@
 {
-  "folio": 1,
+  "stash": 1,
   "requires": ["localsend"],
   "actions": [
     { "id": "send", "label": "LocalSend…", "menu": "share",
