@@ -6,15 +6,21 @@ This repository starts as a fork of Omarchy at revision `dfd243718` and becomes 
 
 ## Images
 
-| Image | Base | Purpose |
-| --- | --- | --- |
-| `anarchy` | `ghcr.io/ferret-linux/mink-os` | Intel and AMD graphics, virtual machines |
-| `anarchy-nvidia` | `ghcr.io/ferret-linux/mink-os-nvidia` | Same desktop on NVIDIA graphics |
+Four flavours, each in a Mesa and an NVIDIA build: eight images, each on the Mink image of the same name.
+
+| Flavour | Mesa image | NVIDIA image | Purpose |
+| --- | --- | --- | --- |
+| normal | `anarchy` on `mink-os` | `anarchy-nvidia` on `mink-os-nvidia` | The desktop |
+| gx | `anarchy-gx` on `mink-os-gx` | `anarchy-gx-nvidia` on `mink-os-gx-nvidia` | Gaming: Mink's gaming stack (Wine, gamemode, gamescope, MangoHud, 32-bit libraries, controller and wheel drivers such as xpadneo) plus Steam |
+| dx | `anarchy-dx` on `mink-os-dx` | `anarchy-dx-nvidia` on `mink-os-dx-nvidia` | Development: Mink's developer tools and container engines (CUDA on NVIDIA) |
+| vx | `anarchy-vx` on `mink-os-vx` | `anarchy-vx-nvidia` on `mink-os-vx-nvidia` | dx plus Mink's virtualization stack (libvirt, QEMU, virt-manager) |
+
+All bases are `ghcr.io/ferret-linux/<name>`. Anarchy has no `mx` flavour: Mink's minimal images lack what a full desktop needs.
 
 - x86_64 (`linux/amd64`) only.
-- One recipe builds both. The only differences are `BASE_IMAGE` and a small NVIDIA config overlay (see [NVIDIA](#nvidia)).
+- One recipe builds all eight. The only differences are `BASE_IMAGE`, a short per-flavour package script and a small NVIDIA config overlay (see [Flavours](#flavours) and [NVIDIA](#nvidia)).
 - Each build resolves its base to a digest and records it, with the source commit and the installed RPM list.
-- Published to `ghcr.io/<repository owner>/anarchy` and `.../anarchy-nvidia`, with tags `:latest` and `:<YYYYMMDD>`. Users pin an older build with its dated tag.
+- Published to `ghcr.io/<repository owner>/<image>` for each of the eight names, with tags `:latest` and `:<YYYYMMDD>`. Users pin an older build with its dated tag.
 - Users switch from any compatible bootc system with `sudo bootc switch ghcr.io/<owner>/anarchy:latest` and reboot. Fresh installs use standard bootc install tooling; Anarchy ships no installer ISO.
 
 ## What Mink already provides
@@ -67,15 +73,22 @@ Helium opens PDFs. No office suite, notes app, image editor, media editor, Flatp
 
 The default login shell is zsh, as Mink sets it. Commands in `bin/` keep their `#!/bin/bash` shebang and run under bash whatever the login shell is. Omarchy's interactive shell setup (aliases, functions, environment, prompt, completion) is split into a part both shells can load, a bash-only part and a zsh-only part. zsh loads Anarchy's setup through Mink's `/etc/zsh-ferret-overrides` hook; bash through `/etc/profile.d/anarchy.sh`. Users add their own in `~/.zshrc` or `~/.bashrc`.
 
+### Flavours
+
+Each flavour's base already carries its packages, so Anarchy adds very few. As in Mink and Norix, the Containerfile selects a step by the image's name: `*-gx|*-gx-*`, `*-dx|*-dx-*|*-vx|*-vx-*` (vx includes dx) and `*-vx|*-vx-*`. A flavour gets a `build_files/<flavour>-setup.sh` only when it installs something:
+
+- gx: `steam` (negativo17 multimedia). Install > Gaming > Steam shows it as installed there; elsewhere Steam stays an optional install.
+- dx and vx: nothing of Anarchy's own; Mink's set covers them.
+
 ### NVIDIA
 
-`anarchy-nvidia` installs no NVIDIA packages and changes no kernel or boot setup: its base does all of that. It adds a config overlay, copied at build time only for images whose name ends in `-nvidia`, holding:
+The `*-nvidia` images install no NVIDIA packages and changes no kernel or boot setup: its base does all of that. It adds a config overlay, copied at build time only for images whose name ends in `-nvidia`, holding:
 
 - `default/hypr/nvidia.lua`, which always sets `GSK_RENDERER=gl` and `NVD_BACKEND=direct`, and sets `LIBVA_DRIVER_NAME=nvidia` and `__GLX_VENDOR_LIBRARY_NAME=nvidia` only when the NVIDIA GPU drives the display. On hybrid laptops the display hangs off the Intel or AMD GPU, and forcing those two breaks video in Chromium-based browsers (Omarchy commit `6ecf4bf20`).
 - The display check it uses, which reads `boot_vga` from sysfs and never wakes the GPU.
 - A modprobe file setting `nvidia_drm modeset=1`, only if the base does not already set it.
 
-The `anarchy` image carries no NVIDIA logic at all. Users can override any of these variables in their own Hyprland config, which loads afterwards.
+The Mesa images carry no NVIDIA logic at all. Users can override any of these variables in their own Hyprland config, which loads afterwards.
 
 ## Configuration
 
@@ -138,16 +151,17 @@ Where Anarchy differs from Norix:
 
 - Bases are resolved to digests and recorded rather than used as `:latest`.
 - Images are pushed to a `:candidate` tag, signed and verified, and only then tagged `:latest` and `:<YYYYMMDD>` (`.promote.yml`). Norix tags `:latest` first and rolls back on failure.
-- Pull requests build and test both images without pushing. Scheduled and manual runs publish.
+- Pull requests build and test all eight images without pushing. Scheduled and manual runs publish.
 
 Users verify with `cosign verify --key cosign.pub ghcr.io/<owner>/anarchy:latest`. The README says plainly that this checks the registry signature and that a bootc host only enforces signatures if configured to.
 
 ## Release criteria
 
-- Both images build, lint and pass the image content tests.
+- All eight images build, lint and pass the image content tests.
 - In a VM: switching from a stock Mink system works; a fresh account and an account with custom Hyprland settings, app configs, a chosen theme and user-installed software both work; an image upgrade brings new defaults to the fresh account and keeps the other's settings; rollback restores the previous image with both accounts intact.
 - The core desktop and the four default apps work on first login; login, logout and relogin, lock, portals, clipboard, screenshots and recording work.
-- `anarchy-nvidia` on real NVIDIA hardware: driver loaded, hardware rendering, external display, suspend and resume, video in Helium; again after an upgrade. Tested GPU, driver, base digest and Secure Boot state are recorded.
+- Every other image boots to the desktop in a VM after a switch from its Mink base, and its flavour's additions are present.
+- `anarchy-nvidia` and `anarchy-gx-nvidia` on real NVIDIA hardware: driver loaded, hardware rendering, external display, suspend and resume, video in Helium; again after an upgrade. Tested GPU, driver, base digest and Secure Boot state are recorded.
 - Published tags point at verified digests, and the README's commands work against them.
 
 ## Working rules

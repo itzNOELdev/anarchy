@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Turn this Omarchy checkout into the `anarchy` and `anarchy-nvidia` bootc images, built on Mink OS in Norix's style, booting straight into the Omarchy desktop under the Anarchy name.
+**Goal:** Turn this Omarchy checkout into the eight Anarchy bootc images (`anarchy`, `-gx`, `-dx`, `-vx`, each also as `-nvidia`), built on Mink OS in Norix's style, booting straight into the Omarchy desktop under the Anarchy name.
 
-**Architecture:** First strip what Anarchy does not ship and rename everything to Anarchy, keeping the repo working at every commit. Then a Norix-style `Containerfile` installs the desktop read-only under `/usr/share/anarchy` on top of Mink, with a build-time NVIDIA overlay for `anarchy-nvidia`. Finally the session, configuration layering, theme handling, default apps, software installs and the updater are reworked for an image-based system, and a signed release pipeline publishes verified images.
+**Architecture:** First strip what Anarchy does not ship and rename everything to Anarchy, keeping the repo working at every commit. Then a Norix-style `Containerfile` installs the desktop read-only under `/usr/share/anarchy` on top of Mink, with per-flavour package steps and a build-time NVIDIA overlay for the `*-nvidia` images. Finally the session, configuration layering, theme handling, default apps, software installs and the updater are reworked for an image-based system, and a signed release pipeline publishes verified images.
 
 **Tech stack:** Podman, Fedora bootc, DNF5, Ferret RPM repos, greetd, UWSM, Hyprland (Lua config), Quickshell (QML), Plymouth, dracut, Bash, zsh, GitHub Actions, cosign, chunkah, bootc-image-builder, QEMU.
 
@@ -13,7 +13,7 @@
 ## Global constraints
 
 - Work on `main`. One commit per coherent change, each leaving the repo working; never amend, rebase or force-push. Every task below lists its commits.
-- Images `anarchy` (base `ghcr.io/ferret-linux/mink-os`) and `anarchy-nvidia` (base `ghcr.io/ferret-linux/mink-os-nvidia`), `linux/amd64` only, published to `ghcr.io/${{ github.repository_owner }}/<image>`.
+- Eight images: `anarchy`, `anarchy-gx`, `anarchy-dx`, `anarchy-vx` and the `-nvidia` build of each, each on `ghcr.io/ferret-linux/mink-os<same suffix>`; no `mx`. `linux/amd64` only, published to `ghcr.io/${{ github.repository_owner }}/<image>`.
 - No NVIDIA packages, kernel arguments or initramfs changes in Anarchy; only the overlay in Task 11.
 - Build repos: Fedora, `ferret-pkgs`, negativo17 multimedia. Missing packages are added to `ferret-linux/packages`, never as a COPR in Anarchy's Containerfile.
 - No `/etc/skel` dotfiles and no first-login config copying.
@@ -38,12 +38,13 @@
 
 | Path | Responsibility |
 | --- | --- |
-| `Containerfile` | The one recipe for both images |
-| `build_files/packages.sh` | RPMs Anarchy adds to Mink |
+| `Containerfile` | The one recipe for all eight images |
+| `build_files/packages.sh` | RPMs Anarchy adds to every flavour |
+| `build_files/gx-setup.sh` | RPMs only the gx images add (Steam) |
 | `build_files/install-desktop.sh` | Installs the desktop source into its system paths (the map in `docs/file-layout.md`, minus `/etc/skel`) |
 | `build_files/initramfs.sh` | Norix's initramfs rebuild, for the Plymouth theme |
-| `system_files/shared/` | Overlay for both images: session entry, greetd config, units, presets, vendor configs needing a fixed path |
-| `system_files/nvidia/` | Overlay for `anarchy-nvidia` only |
+| `system_files/shared/` | Overlay for every image: session entry, greetd config, units, presets, vendor configs needing a fixed path |
+| `system_files/nvidia/` | Overlay for the `*-nvidia` images only |
 | `.github/workflows/builder.yml`, `.build.yml`, `.rechunk.yml`, `.push.yml`, `.verify.yml`, `.promote.yml` | Build and release pipeline |
 | `cosign.pub`, `.github/renovate.json5` | Signing key, dependency pins |
 | `bin/`, `default/`, `shell/`, `themes/`, `config/`, `icons/`, `applications/`, `etc/` | Desktop source |
@@ -139,19 +140,19 @@ Work happens in `~/Projects/packages`, following that repo's own conventions and
 
 **Exit check:** every package on the build list installs from `ferret-pkgs`.
 
-### Task 6: Build both images
+### Task 6: Build the eight images
 
 **Files:**
-- Create: `Containerfile`, `build_files/packages.sh`, `build_files/install-desktop.sh`, `build_files/initramfs.sh`, `system_files/shared/`, `.github/workflows/builder.yml`, `.github/workflows/.build.yml`, `test/image`, `test/image.d/contents-test.sh`
+- Create: `Containerfile`, `build_files/packages.sh`, `build_files/gx-setup.sh`, `build_files/install-desktop.sh`, `build_files/initramfs.sh`, `system_files/shared/`, `.github/workflows/builder.yml`, `.github/workflows/.build.yml`, `test/image`, `test/image.d/contents-test.sh`
 
 **Interfaces:**
-- Produces: `podman build --build-arg BASE_IMAGE=<ref>@<digest> --build-arg IMAGE_NAME=<anarchy|anarchy-nvidia> --build-arg SOURCE_SHA=<sha> -t localhost/<image>:dev .`; `/usr/share/anarchy/build-id` containing `<SOURCE_SHA> <UTC build time>`; `/usr/bin/anarchy`; `test/image <image-ref>` runs every `test/image.d/*-test.sh` with `IMAGE` set.
+- Produces: `podman build --build-arg BASE_IMAGE=<ref>@<digest> --build-arg IMAGE_NAME=<anarchy[-gx|-dx|-vx][-nvidia]> --build-arg SOURCE_SHA=<sha> -t localhost/<image>:dev .`; `/usr/share/anarchy/build-id` containing `<SOURCE_SHA> <UTC build time>`; `/usr/bin/anarchy`; `test/image <image-ref>` runs every `test/image.d/*-test.sh` with `IMAGE` set.
 
 Containerfile order (Norix's):
 1. `FROM scratch AS ctx`: `build_files`, `system_files`, and the desktop source directories under `/src`.
 2. `FROM ${BASE_IMAGE}`; `ARG IMAGE_NAME SOURCE_SHA`; `NAME="Anarchy"`, `PRETTY_NAME="Anarchy Linux"` in `/usr/lib/os-release`.
 3. `rm -rf /opt && mkdir -p /opt`; add and enable `ferret-pkgs` and negativo17 multimedia as Norix does.
-4. `packages.sh`, then `install-desktop.sh`, each with Norix's cache and tmpfs mounts.
+4. `packages.sh`, then `gx-setup.sh` under `case "${IMAGE_NAME}" in *-gx|*-gx-*)`, then `install-desktop.sh`, each with Norix's cache and tmpfs mounts.
 5. `dnf versionlock add $(rpm -qa --qf '%{NAME}\n')`.
 6. Services and presets (greetd and the rest from Task 7).
 7. Overlay `cp -a /ctx/system_files/shared/. /`, then the `*-nvidia` case (Task 11).
@@ -171,15 +172,17 @@ test_skel_unchanged_from_base()    # /etc/skel lists the same files as BASE_IMAG
 test_no_build_repos_left()         # no ferret-pkgs or fedora-multimedia repo files
 test_plymouth_theme_is_anarchy()   # plymouth-set-default-theme prints anarchy
 test_no_arch_tooling()             # no pacman, mkinitcpio, limine, snapper binaries or configs under /usr/share/anarchy
+test_steam_only_in_gx()            # rpm -q steam succeeds exactly when IMAGE_NAME matches *-gx|*-gx-*
+test_flavour_base_kept()           # every RPM of BASE_IMAGE is still installed
 ```
 
 - [ ] **Step 2: Run `test/image localhost/anarchy:dev`.** Expected: FAIL, no image.
 - [ ] **Step 3: Implement** the Containerfile and build scripts. `install-desktop.sh` follows the repo-to-system map in `docs/file-layout.md`: `bin/`, `default/`, `shell/`, `themes/`, `icons/`, `config/` (as examples) into `/usr/share/anarchy`; units into `/usr/lib/systemd`; environment, fontconfig, MIME and polkit files into their `/usr` paths; `etc/` files Task 1 marked "system file" into `/etc`; nothing into `/etc/skel`. It symlinks `/usr/bin/anarchy` and writes `build-id`.
-- [ ] **Step 4: Build both images** with the digests from `inventory.md` and run `test/image` on each. Expected: PASS.
+- [ ] **Step 4: Build `anarchy`, `anarchy-nvidia` and `anarchy-gx`** with the digests from `inventory.md` (resolve the gx base the same way) and run `test/image` on each. Expected: PASS. The other five differ from these only by base; CI builds them.
 - [ ] **Step 5: Commit.** `"Build the Anarchy images on Mink OS"` (Containerfile, build scripts, image tests).
-- [ ] **Step 6: CI.** `builder.yml` and `.build.yml` from Norix with a two-row matrix; resolve each base to a digest with `skopeo inspect` before building; labels `org.opencontainers.image.revision`, `org.opencontainers.image.base.digest`, `containers.bootc=1`; run `test/image` after the build; pull requests stop there. Commit: `"Build and test both images in CI"`.
+- [ ] **Step 6: CI.** `builder.yml` and `.build.yml` from Norix with an eight-row matrix (Norix's rows minus the two `mx` ones, renamed); resolve each base to a digest with `skopeo inspect` before building; labels `org.opencontainers.image.revision`, `org.opencontainers.image.base.digest`, `containers.bootc=1`; run `test/image` after the build; pull requests stop there. Commit: `"Build and test all eight images in CI"`.
 
-**Exit check:** both images build, lint and pass `test/image`, locally and in a pull-request run.
+**Exit check:** the three local images build, lint and pass `test/image`, and all eight do in a pull-request run.
 
 ---
 
@@ -282,7 +285,7 @@ test_custom_theme_sources_untouched()
 - [ ] **Step 2: Run, expect FAIL. Step 3: Implement. Step 4: Run, expect PASS.** Commit: `"Render the theme for the running image on login"`.
 - [ ] **Step 5: VM check** `test_theme_follows_deployment` in `config-test.sh`: image B changes a built-in theme's colour; upgrade, then `bootc rollback`; the rendered theme matches the running image both ways and `theme.name` survives. Commit: `"Check theme rendering across upgrade and rollback"`.
 
-### Task 11: NVIDIA config in anarchy-nvidia
+### Task 11: NVIDIA config in the -nvidia images
 
 **Files:**
 - Create: `system_files/nvidia/usr/share/anarchy/default/hypr/nvidia.lua`, `system_files/nvidia/usr/libexec/anarchy/hw-nvidia-display` (moved from `bin/anarchy-hw-nvidia-display`), and `system_files/nvidia/usr/lib/modprobe.d/nvidia-modeset.conf` only if `inventory.md` shows the base lacks `nvidia_drm modeset=1`
@@ -296,7 +299,7 @@ test_nvidia_display_sets_all_four()
 test_hybrid_leaves_libva_unset()      # iGPU boot_vga=1: only GSK_RENDERER and NVD_BACKEND
 test_no_module_without_file()         # tree without nvidia.lua: envs.lua loads, nothing set
 test_user_env_wins()                  # user hl.env("GSK_RENDERER","vulkan") afterwards: vulkan
-test_nvidia_overlay_only_in_nvidia_image()   # image test: file in anarchy-nvidia, absent in anarchy
+test_nvidia_overlay_only_in_nvidia_image()   # image test: file in anarchy-nvidia and anarchy-gx-nvidia, absent in anarchy and anarchy-gx
 ```
 
 - [ ] **Step 2: Run, expect FAIL. Step 3: Implement** the trimmed `nvidia.lua` (no GSP branches) and the overlay step:
@@ -310,7 +313,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     esac
 ```
 
-- [ ] **Step 4: Run tests and `test/image` on both images.** Expected: PASS. Commit: `"Ship NVIDIA session config only in anarchy-nvidia"`.
+- [ ] **Step 4: Run tests and `test/image` on the local images.** Expected: PASS. Commit: `"Ship NVIDIA session config only in the NVIDIA images"`.
 
 ### Task 12: Default apps
 
@@ -390,7 +393,7 @@ test_available_uses_bootc_check()
 ### Task 15: Docs and final audit
 
 - [ ] **Step 1: Reachability.** Add `test_menu_commands_exist` to `test/image.d/contents-test.sh`: every command a menu entry or binding runs exists in the image. Fix what it finds, one commit per cause. Commit the test: `"Check that every menu action exists in the image"`.
-- [ ] **Step 2: README.** What Anarchy is, the two images, `sudo bootc switch`, cosign verification (and what it does and does not enforce), where user overrides go, installing software, `anarchy update`, `bootc rollback`, credit to Omarchy. Commit: `"Write the Anarchy README"`.
+- [ ] **Step 2: README.** What Anarchy is, the four flavours and their NVIDIA builds (which to pick), `sudo bootc switch`, switching between flavours, cosign verification (and what it does and does not enforce), where user overrides go, installing software, `anarchy update`, `bootc rollback`, credit to Omarchy. Commit: `"Write the Anarchy README"`.
 - [ ] **Step 3: Manual.** Rewrite English pages that describe Arch, pacman, the ISO, Limine, Snapper or removed features; delete pages for removed features. One commit per page group.
 - [ ] **Step 4: `docs/`.** Rewrite `file-layout.md`, `update-process.md`, `theming.md`, `testing.md` for the image. One commit each.
 - [ ] **Step 5: `./test/all` once.** No failures beyond the baseline.
@@ -404,15 +407,16 @@ test_available_uses_bootc_check()
 **Interfaces:**
 - Produces: `:candidate` (pushed and signed each publishing run), then `:latest` and `:<YYYYMMDD>` on the same digest after verification.
 
-- [ ] **Step 1: Pipeline.** Copy Norix's rechunk, push and verify workflows with the two-row matrix. `.push.yml` pushes `:candidate` and signs the pushed digest exactly as Norix does (`--registry-referrers-mode=legacy`). `.verify.yml` runs `cosign verify --key cosign.pub`, pulls, runs `echo ok`, and runs `test/image` on the rechunked image. `.promote.yml` needs both verifications to pass, then tags the verified digest `:latest` and `:<YYYYMMDD>`. Scheduled and manual runs publish; pull requests and pushes only build. Commit: `"Publish verified Anarchy images"`.
+- [ ] **Step 1: Pipeline.** Copy Norix's rechunk, push and verify workflows with the eight-row matrix. `.push.yml` pushes `:candidate` and signs the pushed digest exactly as Norix does (`--registry-referrers-mode=legacy`). `.verify.yml` runs `cosign verify --key cosign.pub`, pulls, runs `echo ok`, and runs `test/image` on the rechunked image. `.promote.yml` promotes each image whose own verification passed, then tags the verified digest `:latest` and `:<YYYYMMDD>`. Scheduled and manual runs publish; pull requests and pushes only build. Commit: `"Publish verified Anarchy images"`.
 - [ ] **Step 2: Signing key.** `cosign generate-key-pair`; the project owner stores the private key as `SIGNING_SECRET`; commit `cosign.pub`: `"Add the image signing key"`.
 - [ ] **Step 3: Release check** on the published candidates, recorded in `docs/porting/release-check.md`:
   - `test/bootc-vm` on `anarchy`, switching from a stock Mink VM, every `test/bootc-vm.d` file with `fresh` and `seasoned`.
-  - `anarchy-nvidia` on real NVIDIA hardware: `nvidia-smi`, Hyprland rendering on the GPU, an external display, suspend and resume, video in Helium; again after an upgrade. Record GPU, driver, base digest and Secure Boot state.
+  - Each other image in a VM: switch from its Mink base, reach the desktop, and check its flavour's additions (Steam on gx; Mink's dx and vx tools present).
+  - `anarchy-nvidia` and `anarchy-gx-nvidia` on real NVIDIA hardware: `nvidia-smi`, Hyprland rendering on the GPU, an external display, suspend and resume, video in Helium; again after an upgrade. Record GPU, driver, base digest and Secure Boot state.
   - Point `:latest` back at an earlier dated tag by hand, then forward again.
   Commit: `"Record the first release check"`.
 
-**Release gate:** both images promoted from verified candidates, VM and hardware checks recorded, README commands working against the published images.
+**Release gate:** all eight images promoted from verified candidates, VM and hardware checks recorded, README commands working against the published images.
 
 ### Task 17: Native boot splash (after the first release)
 
