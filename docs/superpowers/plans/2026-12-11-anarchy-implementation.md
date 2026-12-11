@@ -6,6 +6,8 @@
 
 **Architecture:** First strip what Anarchy does not ship and rename everything to Anarchy, keeping the repo working at every commit. Then a Norix-style `Containerfile` installs the desktop read-only under `/usr/share/anarchy` on top of Mink, with per-flavour package steps and a build-time NVIDIA overlay for the `*-nvidia` images. Finally the session, configuration layering, theme handling, default apps, software installs and the updater are reworked for an image-based system, and a signed release pipeline publishes verified images.
 
+**Layout:** Since commit 5ecbf1b82 the repository is a monorepo like Otter's. Desktop paths in this plan (`bin/`, `default/`, `config/`, `shell/`, `test/`, `manual/`, the reference `docs/`) live under `anarchy/`; the image recipe lives under `images/`; the soft-forked Omarchy projects (`burrow/`, `collar/`, `dook/`, `kit/`, `pelt/`, `snare/`, `warren/`) sit in their own top-level folders; `docs/superpowers/` and `docs/porting/` stay at the root.
+
 **Tech stack:** Podman, Fedora bootc, DNF5, Ferret RPM repos, greetd, UWSM, Hyprland (Lua config), Quickshell (QML), Plymouth, dracut, Bash, zsh, GitHub Actions, cosign, chunkah, bootc-image-builder, QEMU.
 
 **Spec:** [Anarchy design specification](../specs/2026-12-11-anarchy-design.md). Reference checkouts in `~/Projects`: `mink-os`, `norix-os`, `packages`, `ferret-linux.github.io`.
@@ -38,18 +40,19 @@
 
 | Path | Responsibility |
 | --- | --- |
-| `Containerfile` | The one recipe for all eight images |
-| `build_files/packages.sh` | RPMs Anarchy adds to every flavour |
-| `build_files/gx-setup.sh` | RPMs only the gx images add (Steam) |
-| `build_files/install-desktop.sh` | Installs the desktop source into its system paths (the map in `docs/file-layout.md`, minus `/etc/skel`) |
-| `build_files/initramfs.sh` | Norix's initramfs rebuild, for the Plymouth theme |
-| `system_files/shared/` | Overlay for every image: session entry, greetd config, units, presets, vendor configs needing a fixed path |
-| `system_files/nvidia/` | Overlay for the `*-nvidia` images only |
+| `images/Containerfile` | The one recipe for all eight images |
+| `images/build_files/packages.sh` | RPMs Anarchy adds to every flavour |
+| `images/build_files/gx-setup.sh` | RPMs only the gx images add (Steam) |
+| `images/build_files/install-desktop.sh` | Installs the desktop source into its system paths (the map in `anarchy/docs/file-layout.md`, minus `/etc/skel`) |
+| `images/build_files/initramfs.sh` | Norix's initramfs rebuild, for the Plymouth theme |
+| `images/system_files/shared/` | Overlay for every image: session entry, greetd config, units, presets, vendor configs needing a fixed path |
+| `images/system_files/nvidia/` | Overlay for the `*-nvidia` images only |
 | `.github/workflows/builder.yml`, `.build.yml`, `.rechunk.yml`, `.push.yml`, `.verify.yml`, `.promote.yml` | Build and release pipeline |
 | `cosign.pub`, `.github/renovate.json5` | Signing key, dependency pins |
-| `bin/`, `default/`, `shell/`, `themes/`, `config/`, `icons/`, `applications/`, `etc/` | Desktop source |
-| `test/image`, `test/image.d/` | Checks run against a built image with `podman run` |
-| `test/bootc-vm`, `test/bootc-vm.d/` | Boots an image in QEMU and runs checks in a real session (grown from `test/ci-vm`) |
+| `anarchy/` (`bin/`, `default/`, `shell/`, `themes/`, `config/`, `icons/`, `applications/`, `etc/`) | Desktop source |
+| `burrow/`, `collar/`, `dook/`, `kit/`, `pelt/`, `snare/`, `warren/` | Soft-forked Omarchy projects, built into RPMs by `ferret-linux/packages` |
+| `images/test/image`, `images/test/image.d/` | Checks run against a built image with `podman run` |
+| `anarchy/test/bootc-vm`, `anarchy/test/bootc-vm.d/` | Boots an image in QEMU and runs checks in a real session (grown from `anarchy/test/ci-vm`) |
 | `docs/porting/inventory.md`, `configuration.md`, `software-routes.md` | Evidence and per-app decisions from Task 1 |
 
 ---
@@ -134,7 +137,7 @@ Artwork comes from the project owner. Until it arrives, use plain placeholders t
 
 Work happens in `~/Projects/packages`, following that repo's own conventions and workflow.
 
-- [ ] **Step 1:** For each `needs-ferret-build` entry in `inventory.md`, add `<name>/build.sh` modelled on `helium-drm/build.sh` (repackaging a trusted upstream build, or building from source), one commit per package there.
+- [ ] **Step 1:** For each `needs-ferret-build` entry in `inventory.md`, add `<name>/build.sh` modelled on `helium-drm/build.sh` (repackaging a trusted upstream build, or building from source), one commit per package there. The soft-forked projects build from their folders in this repository at a pinned commit, the way `zutils-rs` builds from the Otter monorepo; the RPM-only tools (`usage`, `playwright-cli`, `disktree`, `try`, `ssh-tpm-agent`) build from their upstream releases.
 - [ ] **Step 2:** Add `anarchy-nvim/build.sh`: Anarchy's LazyVim config, `lazy-lock.json` and pre-fetched plugins under `/usr/share/anarchy-nvim`, loaded by Neovim only when the user has no `~/.config/nvim/init.lua` (a `sysinit.vim` or site `runtimepath` entry); works offline with an empty `~/.cache`.
 - [ ] **Step 3:** Confirm each package resolves: `dnf5 repoquery --repo=ferret-pkgs <name>` in the Mink base.
 

@@ -36,7 +36,7 @@ Anarchy adds only the desktop and what the desktop needs, from Fedora, `ferret-p
 
 ## The desktop
 
-The desktop must feel like Omarchy on first login. Kept: the bar, launcher, menus, notifications, OSD, lock screen and idle behaviour, clipboard history, screenshots and screen recording, window and workspace behaviour, themes and theme switching, keybindings on their existing planes, the greeter, the boot splash look, the Setup, Appearance, Install, Remove, Update and System menus, and the AI agents feature (launchers, account switching, usage meters, local models).
+The desktop must feel like Omarchy on first login. Kept: the bar, launcher, menus, notifications, OSD, lock screen and idle behaviour, clipboard history, screenshots and screen recording, window and workspace behaviour, themes and theme switching, keybindings on their existing planes, the greeter, the boot splash look, the Setup, Appearance, Install, Remove, Update and System menus, and the AI agents feature (launchers, account switching, usage meters).
 
 Removed, because bootc or Mink replaces them or Anarchy does not ship them:
 
@@ -46,7 +46,12 @@ Removed, because bootc or Mink replaces them or Anarchy does not ship them:
 - Platforms other than x86_64 and their hardware code.
 - Omarchy's bundled apps (Omacut, Monologue, Hype, Signed, Folio, Plain, Omawrite, Omacalc, Omaview), the preinstalled third-party apps and the bundled web apps.
 - Game Vibes, retro games and the Windows VM.
+- Omarchy's own local model server (`omarchy-local-ai`) and the Fantasi and Flowtunes apps built on it, voice mode, Google Chrome, the Xbox controller installer and the Arcade icon set. Running a model yourself stays possible through Ollama and LM Studio.
 - Omarchy-only project tooling (its plans, review bot, translation sync service, translated manuals).
+
+### Omarchy projects Anarchy carries
+
+Anarchy never patches an Omarchy project. Each one the desktop depends on is soft-forked: its upstream is mirrored untouched as `itzNOELdev/<upstream-name>-fork`, and its code lives in this repository under a Ferret-style name (`snare`, `pelt`, `burrow`, `dook`, `kit`, `collar`, `warren`), built into an RPM by `ferret-linux/packages`. Software Omarchy doesn't own (Hyprland and its COPR packages, qtengine, herdr, Flea) is packaged from its upstream, unforked. A bootc image takes its software from RPMs only.
 
 A menu entry or binding is only shipped when the thing it runs exists in the image or is installable through one of the supported routes. A hardware control may be hidden when the hardware is absent.
 

@@ -72,29 +72,38 @@ Checked against Fedora 45 on 2026-12-11.
 
 One new directory, `wm-hyprland`, downloads the COPR set the way `wm-noctalia` does. `hyprwayland-scanner` and `glaze` are build-only and are not republished. Task 5 Step 3 checks that the set installs into the Mink base from Fedora and `ferret-pkgs` alone.
 
-#### Build from source
+#### Build from this repository (soft forks)
 
-Each is public and permissively licensed; Omarchy's PKGBUILDs in `omacom/omarchy-pkgs` give the source and build steps. Packages whose binaries Anarchy now calls by an `anarchy-` name install under that name.
+Anarchy never patches an Omarchy project. Each one it depends on is soft-forked: upstream is mirrored untouched as `itzNOELdev/<upstream-name>-fork`, so GitHub shows how far behind Anarchy's copy is, and the code lives in this repository under its Anarchy name, renamed and built there. Each `build.sh` in `ferret-linux/packages` builds from its folder here, the way `zutils-rs` builds from the Otter monorepo. Every one was built and its tests run in a Fedora 45 container when it was imported.
 
-| Ferret package | Upstream (version) | Build | Installs as |
+| Ferret package | Folder | Upstream (imported version), license | Build | Installs |
+| --- | --- | --- | --- | --- |
+| `collar` | `collar/` | `omacom/omarchy-hyprland-titlebars` 0.7.4, BSD-3-Clause/MIT | CMake against `hyprland-devel`. A Hyprland plugin must match its Hyprland build exactly, so it is built inside `wm-hyprland` and moves with it | `/usr/lib/collar/collar.so` |
+| `snare` | `snare/` | `omacom/omasnap` 1.27.0, MIT/OFL-1.1 | CMake, Qt 6, layer-shell-qt, libdeflate; runtime `tesseract` and `tesseract-langpack-eng` (its OCR check fails without the English data) | `/usr/bin/snare` |
+| `pelt` | `pelt/` | `omacom/owe` 0.2.21, MIT (declared in `meson.build`; upstream ships no license text) | Meson; mpv and ffmpeg (negativo17 multimedia in the build container); its QML plugin with CMake and Qt 6 | `pelt`, `peltd`, `pelt-render`; `peltd.service` as a user unit; the theme-set hook at `/usr/share/pelt/10-pelt-sync` |
+| `dook` | `dook/` | `omacom/ttfx` 0.5.1, MIT | Cargo | the `dook` binary; burrow links it as a crate |
+| `burrow` | `burrow/` | `omacom/omarchy-screensaver` 1.3.1, MIT | Cargo, with `dook` as a path dependency; wayland-devel, libxkbcommon-devel | `/usr/bin/burrow` |
+| `kit` (three RPMs) | `kit/background`, `kit/launcher`, `kit/status` | `omacom/omarchy-tiny-background` 0.1.0, `-launcher` 0.1.2, `-status` 0.1.2, MIT | make; wayland-protocols, freetype, pixman, fontconfig | `kit-background`, `kit-launcher`, `kit-status` |
+| `warren` | `warren/` | `omacom/gliff` 0.5.1, MIT/BSD-2-Clause | Cargo; gtk4, libadwaita, libva, libdrm, vulkan-loader, nasm | `warren`, `warren-server`, `warren-probe` |
+
+#### Build from upstream releases (not forked)
+
+Software Omarchy doesn't own is packaged from its own releases, unforked.
+
+| Ferret package | Upstream (version), license | Build | Installs as |
 | --- | --- | --- | --- |
-| `anarchy-hyprland-titlebars` | `omacom/omarchy-hyprland-titlebars` 0.7.4, BSD-3-Clause/MIT | CMake against `hyprland-devel`. A Hyprland plugin must match its Hyprland build exactly, so it is built inside `wm-hyprland` and moves with it | `/usr/lib/anarchy-hyprland-titlebars/titlebars.so` |
 | `hyprland-preview-share-picker` | `WhySoBad/hyprland-preview-share-picker` 0.3.1+, MIT | Cargo; gtk4, gtk4-layer-shell | upstream name |
-| `omasnap` | `omacom/omasnap` 1.27.0, MIT/OFL-1.1 | CMake, Qt 6, layer-shell-qt, tesseract | upstream name |
-| `owe` | `omacom/owe` 0.2.21, MIT | Meson; mpv and ffmpeg (negativo17 multimedia in the build container) | upstream name |
-| `ttfx` | `omacom/ttfx` 0.5.1, MIT | Cargo | upstream name |
-| `anarchy-screensaver` | `omacom/omarchy-screensaver` 1.3.1, MIT | Cargo, links ttfx | `/usr/lib/anarchy-screensaver/anarchy-screensaver` |
 | `qtengine` | `kossLAN/qtengine` 0.2.4, BSD-2-Clause | CMake, Qt 5 and 6, KF5 and KF6 config/colorscheme/iconthemes | upstream name |
-| `anarchy-tiny` (three RPMs) | `omacom/omarchy-tiny-background` 0.1.0, `-launcher` 0.1.2, `-status` 0.1.2, MIT | make, wayland-protocols, freetype, pixman | `anarchy-tiny-background`, `anarchy-tiny-launcher`, `anarchy-tiny-status` |
 | `herdr` | `herdrdev/herdr` 0.9.5, Apache-2.0 | Cargo plus Zig (Fedora has both) | upstream name |
-| `anarchy-local-ai` | `omacom/omarchy-local-ai` 0.25.0, MIT | Python and a systemd unit, no compile | `anarchy-local-ai` |
 | `flea` | `thisisgm/flea` v0.4.3, MIT | Repackage the x86_64 release tarball (checked against its `.sha256`) with its desktop file, FileManager1 service and portal files | upstream name |
 | `anarchy-nvim` | LazyVim starter, as Omarchy's `omarchy-nvim` 2026.9.21 does it | Fetch the starter and plugins at build time (nodejs, tree-sitter-cli), install under `/usr/share/anarchy-nvim` | see Task 5 Step 2 |
-| `gliff` (optional) | `omacom/gliff` 0.5.1, MIT/BSD-2-Clause | Cargo; gtk4, libadwaita, libva | upstream name |
+| `usage` | `jdx/usage`, latest release | Cargo (`usage-cli`) | `/usr/bin/usage` |
+| `playwright-cli` | npm `@playwright/cli` 0.1.26 | The npm package installed under `/usr/lib/node_modules` at build time, with a `/usr/bin` link; requires `nodejs` | `/usr/bin/playwright-cli` |
+| `disktree` | `tobi/disktree` 0.11.0 | Repackage the x86_64 release binary, checked against its checksum | `/usr/bin/disktree` |
+| `try` | `tobi/try` 1.10.1 | One Ruby script; requires `ruby` | `/usr/bin/try` |
+| `ssh-tpm-agent` | `Foxboron/ssh-tpm-agent`, latest release | Go from source (Fedora's `golang`); not in Fedora 45 | upstream name |
 
-#### Through Mise, npm or an installer instead (Task 13)
-
-`usage` (Mise tool), `playwright-cli` (npm package `@playwright/cli`), `disktree` (`tobi/disktree` release binary), `tobi-try` (one Ruby script), `ssh-tpm-agent` (Go release binary; not in Fedora 45). None is desktop-critical, and each upstream ships a route that needs no RPM.
+A bootc image takes its software from RPMs only, so none of these goes through Mise or npm at runtime.
 
 `anarchy-splashd` (native boot splash) waits for Task 17.
 
