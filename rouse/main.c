@@ -172,7 +172,7 @@ static void clear_password(App *app) {
   input_reset_compose(app->input);
 }
 
-/* Spawn /usr/lib/omarchy-splash/answer <id> <args...> with password on stdin */
+/* Spawn /usr/lib/anarchy-splash/answer <id> <args...> with password on stdin */
 static void submit_password(App *app) {
   if (app->ui.phase != PHASE_PASSWORD || app->request_id == app->submitted_id) return;
   if (!app->request_cmd[0]) return;
@@ -545,7 +545,7 @@ static int run_preview(int argc, char **argv) {
   }
 
   if (!out_path) {
-    fprintf(stderr, "usage: omarchy-splashd --render-preview --out file.ppm [options]\n");
+    fprintf(stderr, "usage: rouse --render-preview --out file.ppm [options]\n");
     return 1;
   }
 
@@ -665,14 +665,14 @@ int main(int argc, char **argv) {
   app.dirty = true;
 
   splash_colors_load(&app.ui.colors, SPLASH_RUN_DIR "/colors");
-  parse_layouts(&app.ui, getenv("OMARCHY_SPLASH_XKBLAYOUT"), getenv("OMARCHY_SPLASH_XKBVARIANT"));
+  parse_layouts(&app.ui, getenv("ANARCHY_SPLASH_XKBLAYOUT"), getenv("ANARCHY_SPLASH_XKBVARIANT"));
 
-  const char *devices = getenv("OMARCHY_SPLASH_DRM_DEVICES");
+  const char *devices = getenv("ANARCHY_SPLASH_DRM_DEVICES");
   if (!devices || !*devices) devices = getenv("WLR_DRM_DEVICES");
   if (!devices || !*devices) devices = "/dev/dri/card0";
 
   int forced_scale = 0;
-  const char *scale_env = getenv("OMARCHY_SPLASH_SCALE");
+  const char *scale_env = getenv("ANARCHY_SPLASH_SCALE");
   if (scale_env && *scale_env) forced_scale = atoi(scale_env);
 
   /* Block termination signals before drm_init() switches the VT to graphics mode
@@ -690,7 +690,7 @@ int main(int argc, char **argv) {
   app.run_dirfd = open("/run", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 
   if (!drm_init(&app.drm, devices, forced_scale)) {
-    fprintf(stderr, "omarchy-splashd: no usable DRM outputs on %s\n", devices);
+    fprintf(stderr, "rouse: no usable DRM outputs on %s\n", devices);
     cleanup_app(&app, true);
     return 1;
   }
@@ -706,13 +706,13 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  /* Watch /run/omarchy-splash for request, unlocked and message files.
+  /* Watch /run/anarchy-splash for request, unlocked and message files.
    * Require a working watch before advertising ready so password requests
    * written afterwards are never missed. */
   app.inotify_fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
   if (app.inotify_fd < 0 ||
       inotify_add_watch(app.inotify_fd, SPLASH_RUN_DIR, IN_MOVED_TO | IN_CLOSE_WRITE | IN_CREATE) < 0) {
-    fprintf(stderr, "omarchy-splashd: failed to watch %s: %s\n", SPLASH_RUN_DIR, strerror(errno));
+    fprintf(stderr, "rouse: failed to watch %s: %s\n", SPLASH_RUN_DIR, strerror(errno));
     cleanup_app(&app, true);
     return 1;
   }
@@ -753,13 +753,13 @@ int main(int argc, char **argv) {
     .on_touch_tap = cb_touch_tap,
     .on_power_button = cb_power_button,
   };
-  app.input = input_create(getenv("OMARCHY_SPLASH_XKBMODEL"),
-                           getenv("OMARCHY_SPLASH_XKBLAYOUT"),
-                           getenv("OMARCHY_SPLASH_XKBVARIANT"),
-                           getenv("OMARCHY_SPLASH_XKBOPTIONS"),
+  app.input = input_create(getenv("ANARCHY_SPLASH_XKBMODEL"),
+                           getenv("ANARCHY_SPLASH_XKBLAYOUT"),
+                           getenv("ANARCHY_SPLASH_XKBVARIANT"),
+                           getenv("ANARCHY_SPLASH_XKBOPTIONS"),
                            &cbs, &app);
   if (!app.input) {
-    fprintf(stderr, "omarchy-splashd: failed to initialize input\n");
+    fprintf(stderr, "rouse: failed to initialize input\n");
     cleanup_app(&app, true);
     return 1;
   }
@@ -787,7 +787,7 @@ int main(int argc, char **argv) {
           break;
         }
         if (!app.ready_written) {
-          fprintf(stderr, "omarchy-splashd: initial drmModeSetCrtc failed on all outputs\n");
+          fprintf(stderr, "rouse: initial drmModeSetCrtc failed on all outputs\n");
           app.init_failed = true;
           break;
         }
@@ -869,7 +869,7 @@ int main(int argc, char **argv) {
               if (code == 127 && !helper_started) {
                 /* execv(SPLASH_ANSWER_BIN) failed before answering; dismiss to
                  * console so plymouth ask-for-password does not wait forever. */
-                fprintf(stderr, "omarchy-splashd: failed to execute %s\n", SPLASH_ANSWER_BIN);
+                fprintf(stderr, "rouse: failed to execute %s\n", SPLASH_ANSWER_BIN);
                 app.dismissed = true;
                 write_file_atomic(SPLASH_RUN_DIR "/dismissed", "1\n");
                 app.running = false;
@@ -911,20 +911,20 @@ int main(int argc, char **argv) {
 
   clear_password(&app);
 
-  /* Keep console in graphics mode if omarchy-splash-hold is adopting the display.
+  /* Keep console in graphics mode if anarchy-splash-hold is adopting the display.
    * Never hand off a framebuffer whose last presented frame revealed the password. */
   bool adopting = (app.run_dirfd >= 0)
-    ? (faccessat(app.run_dirfd, "omarchy-splash-hold/adopt", F_OK, 0) == 0)
+    ? (faccessat(app.run_dirfd, "anarchy-splash-hold/adopt", F_OK, 0) == 0)
     : (access(SPLASH_ADOPT_PATH, F_OK) == 0);
   bool restore_vt = app.dismissed || app.drm.device_lost || app.init_failed ||
                     !app.ready_written || !adopting || app.last_presented_revealed;
   if (!restore_vt) {
     /* Fast graphical handoff: release active FB via CLOSEFB, drop DRM master,
-     * signal omarchy-splash-stop via pre-opened /run dirfd (survives switch_root),
+     * signal anarchy-splash-stop via pre-opened /run dirfd (survives switch_root),
      * and let the kernel reclaim remaining memory/fds immediately. */
     drm_shutdown(&app.drm, false);
     if (app.run_dirfd >= 0) {
-      int rfd = openat(app.run_dirfd, "omarchy-splash/released", O_CREAT | O_WRONLY | O_TRUNC | O_CLOEXEC, 0644);
+      int rfd = openat(app.run_dirfd, "anarchy-splash/released", O_CREAT | O_WRONLY | O_TRUNC | O_CLOEXEC, 0644);
       if (rfd >= 0) close(rfd);
     }
     _exit(0);

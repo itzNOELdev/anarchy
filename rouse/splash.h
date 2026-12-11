@@ -1,16 +1,16 @@
-#ifndef OMARCHY_SPLASH_H
-#define OMARCHY_SPLASH_H
+#ifndef ANARCHY_SPLASH_H
+#define ANARCHY_SPLASH_H
 
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/types.h>
 
-#define SPLASH_RUN_DIR "/run/omarchy-splash"
-#define SPLASH_ADOPT_PATH "/run/omarchy-splash-hold/adopt"
+#define SPLASH_RUN_DIR "/run/anarchy-splash"
+#define SPLASH_ADOPT_PATH "/run/anarchy-splash-hold/adopt"
 #define SPLASH_FONT_PATH "/usr/share/fonts/noto/NotoSansMono-Regular.ttf"
-#define SPLASH_ANSWER_BIN "/usr/lib/omarchy-splash/answer"
-#define SPLASH_POWER_BIN "/usr/lib/omarchy-splash/power-button"
+#define SPLASH_ANSWER_BIN "/usr/lib/anarchy-splash/answer"
+#define SPLASH_POWER_BIN "/usr/lib/anarchy-splash/power-button"
 
 #define MAX_OUTPUTS 16
 #define MAX_CARDS 8

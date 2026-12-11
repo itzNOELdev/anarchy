@@ -479,7 +479,7 @@ static bool init_card(DrmState *drm, const char *path, int forced_scale) {
   if (drm->card_count >= MAX_CARDS) return false;
   int fd = open(path, O_RDWR | O_CLOEXEC);
   if (fd < 0) {
-    fprintf(stderr, "omarchy-splashd: cannot open %s: %s\n", path, strerror(errno));
+    fprintf(stderr, "rouse: cannot open %s: %s\n", path, strerror(errno));
     return false;
   }
 
@@ -734,7 +734,7 @@ void drm_shutdown(DrmState *drm, bool restore_vt) {
     clock_gettime(CLOCK_MONOTONIC, &ts1);
     drm_drop_master_all(drm);
     clock_gettime(CLOCK_MONOTONIC, &ts2);
-    fprintf(stderr, "omarchy-splashd: fast handoff closefb=%.2fms dropmaster=%.2fms\n",
+    fprintf(stderr, "rouse: fast handoff closefb=%.2fms dropmaster=%.2fms\n",
             (double)(ts1.tv_sec - ts0.tv_sec) * 1000.0 + (double)(ts1.tv_nsec - ts0.tv_nsec) / 1e6,
             (double)(ts2.tv_sec - ts1.tv_sec) * 1000.0 + (double)(ts2.tv_nsec - ts1.tv_nsec) / 1e6);
     fflush(stderr);

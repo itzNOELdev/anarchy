@@ -9,7 +9,7 @@
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
-/* Exact 81x19 pixel grid of the Omarchy wordmark from default/splash/ui/Logo.qml */
+/* Exact 81x19 pixel grid of the Anarchy wordmark from default/splash/ui/Logo.qml */
 static const char *const LOGO_GRID[19] = {
   ".................###.............................................................",
   "..#####......###########......#######....#######....#######....#...#......#...#..",
@@ -279,7 +279,7 @@ static void stroke_segment_round(Canvas *cv, double ax, double ay, double bx, do
   }
 }
 
-/* Draw Omarchy 5-band wordmark matching Logo.qml */
+/* Draw Anarchy 5-band wordmark matching Logo.qml */
 static void draw_logo(Canvas *cv, double x, double y, double w, double h, Color accent) {
   double hh, ss, ll;
   rgb_to_hsl(accent, &hh, &ss, &ll);

@@ -1,7 +1,7 @@
 CC ?= gcc
 PKG_CONFIG ?= pkg-config
 PREFIX ?= /usr
-LIBDIR ?= $(PREFIX)/lib/omarchy-splash
+LIBDIR ?= $(PREFIX)/lib/anarchy-splash
 
 DEPS := libdrm freetype2 libinput xkbcommon libudev
 CFLAGS ?= -O2 -Wall -Wextra -std=gnu11
@@ -10,7 +10,7 @@ LDLIBS := $(shell $(PKG_CONFIG) --libs $(DEPS)) -lm
 
 SRCS := main.c render.c drm.c input.c
 HDRS := splash.h
-TARGET := omarchy-splashd
+TARGET := rouse
 
 .PHONY: all clean install
 
