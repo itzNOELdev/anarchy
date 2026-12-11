@@ -5,7 +5,7 @@ use std::{
     time::Instant,
 };
 
-use omarchy_launch_screensaver::{engine::Animation, options::Options, raster::Rasterizer};
+use burrow::{engine::Animation, options::Options, raster::Rasterizer};
 
 const WIDTH: i32 = 2560;
 const HEIGHT: i32 = 1440;
@@ -131,7 +131,7 @@ fn advance_and_render(
     animation: &mut Animation,
     rasterizer: &mut Rasterizer,
     pixels: &mut [u8],
-    previous_cells: &mut Vec<omarchy_launch_screensaver::vt::Cell>,
+    previous_cells: &mut Vec<burrow::vt::Cell>,
     width: i32,
     height: i32,
     cols: i32,
@@ -140,7 +140,7 @@ fn advance_and_render(
 ) {
     for _ in 0..frames {
         for _ in 0..ENGINE_STEPS_PER_PRESENT {
-            animation.advance().expect("advance ttfx");
+            animation.advance().expect("advance dook");
         }
         let current = animation.cells();
         if previous_cells.len() == current.len() {

@@ -1,14 +1,14 @@
 # Implementation notes
 
-## Preserve ttfx semantics, not terminal machinery
+## Preserve dook semantics, not terminal machinery
 
-`ttfx` already exposes `Effect::build` and `Effect::next_frame`. Calling those APIs directly preserves effect selection, seeded RNG, anchors, canvas sizing, and the 120 Hz virtual clock. A terminal process, PTY, libghostty, or a terminal state machine would only reinterpret a complete frame that ttfx already computed.
+`dook` already exposes `Effect::build` and `Effect::next_frame`. Calling those APIs directly preserves effect selection, seeded RNG, anchors, canvas sizing, and the 120 Hz virtual clock. A terminal process, PTY, libghostty, or a terminal state machine would only reinterpret a complete frame that dook already computed.
 
-The remaining VT parser is intentionally narrow: cursor positioning, erase, line movement, UTF-8 symbols, and true-color SGR. It places every emitted symbol in one cell because that is ttfx's layout invariant. Applying a general terminal Unicode-width table would change effect geometry.
+The remaining VT parser is intentionally narrow: cursor positioning, erase, line movement, UTF-8 symbols, and true-color SGR. It places every emitted symbol in one cell because that is dook's layout invariant. Applying a general terminal Unicode-width table would change effect geometry.
 
 ## Separate simulation from presentation
 
-The application advances ttfx at a fixed 120 Hz and makes the newest changed frame eligible for presentation at up to 120 Hz.
+The application advances dook at a fixed 120 Hz and makes the newest changed frame eligible for presentation at up to 120 Hz.
 
 Presentation has three independent gates:
 
@@ -22,7 +22,7 @@ This keeps effect timing identical while avoiding redundant rasterization and co
 
 One `wlr-layer-shell` overlay is bound to each `wl_output`. All edges are anchored, size is compositor-selected, layer is `Overlay`, exclusive zone is `-1`, and keyboard interactivity is `Exclusive`. Configure and scale events are the only geometry authority.
 
-The largest configured output determines the shared ttfx cell grid. Every output renders that same frame centered in its own buffer. Buffer scale controls physical raster dimensions, so an 18 pt-equivalent font remains the same logical size on HiDPI outputs.
+The largest configured output determines the shared dook cell grid. Every output renders that same frame centered in its own buffer. Buffer scale controls physical raster dimensions, so an 18 pt-equivalent font remains the same logical size on HiDPI outputs.
 
 ## Keep hot-path ownership explicit
 

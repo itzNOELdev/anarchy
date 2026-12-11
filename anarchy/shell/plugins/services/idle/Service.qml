@@ -321,7 +321,7 @@ Item {
   }
   Process {
     id: screensaverStopProcess
-    command: ["pkill", "-f", "[/]usr/lib/anarchy-screensaver/anarchy-screensaver"]
+    command: ["pkill", "-f", "[/]usr/bin/burrow"]
   }
   Process {
     id: lockProcess

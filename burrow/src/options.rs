@@ -135,7 +135,7 @@ pub fn load_input(options: &Options) -> Result<String> {
         return Ok(value);
     }
     if let Some(home) = env::var_os("HOME") {
-        let path = PathBuf::from(home).join(".config/omarchy/branding/screensaver.txt");
+        let path = PathBuf::from(home).join(".config/anarchy/branding/screensaver.txt");
         if let Ok(value) = fs::read_to_string(path)
             && !value.is_empty()
         {
@@ -147,12 +147,12 @@ pub fn load_input(options: &Options) -> Result<String> {
 
 pub fn print_help() {
     print!(
-        r#"omarchy-launch-screensaver — Omarchy screensaver (Rust + Wayland + ttfx)
+        r#"burrow — Anarchy screensaver (Rust + Wayland + dook)
 
 Usage:
-  omarchy-launch-screensaver [force] [options]
+  burrow [force] [options]
 
-Native layer-shell overlay per output. No terminal, Qt, C++, or ttfx child.
+Native layer-shell overlay per output. No terminal, Qt, C++, or dook child.
 Frames are committed only after content invalidation and compositor readiness.
 
   force, --force          launch even if screensaver toggle is off
@@ -174,7 +174,7 @@ Frames are committed only after content invalidation and compositor readiness.
   --frames N              headless only (default 30)
   --cols N --rows N       headless canvas (default 80x24)
 
-Input file default: ~/.config/omarchy/branding/screensaver.txt
+Input file default: ~/.config/anarchy/branding/screensaver.txt
 then the bundled assets/screensaver.txt.
 "#
     );

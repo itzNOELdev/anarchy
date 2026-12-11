@@ -1,6 +1,6 @@
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{CommandFactory, Parser};
-use ttfx::{
+use dook::{
     cli::Cli,
     engine::{
         canvas::Anchor,
@@ -62,7 +62,7 @@ impl Animation {
         Ok(())
     }
 
-    /// Advances and rasterizes exactly one ttfx simulation frame.
+    /// Advances and rasterizes exactly one dook simulation frame.
     /// Returns whether the resulting cell grid changed.
     pub fn advance(&mut self) -> Result<bool> {
         self.advance_deferred()?;
@@ -92,7 +92,7 @@ impl Animation {
                 self.running
                     .effect
                     .next_frame(&mut self.running.ctx)
-                    .ok_or_else(|| anyhow!("ttfx effect '{}' produced no frame", self.running.name))
+                    .ok_or_else(|| anyhow!("dook effect '{}' produced no frame", self.running.name))
             }
         }
     }
@@ -143,8 +143,8 @@ fn effect_names() -> Vec<String> {
         .collect()
 }
 
-fn effect_by_name(name: &str) -> Result<ttfx::effects::EffectCommand> {
-    match Cli::try_parse_from(["ttfx", name]) {
+fn effect_by_name(name: &str) -> Result<dook::effects::EffectCommand> {
+    match Cli::try_parse_from(["dook", name]) {
         Ok(Cli {
             effect: Some(effect),
             ..
@@ -159,10 +159,10 @@ fn pick_effect(
     include: &[String],
     exclude: &[String],
     rng: &mut Rng,
-) -> Result<(String, ttfx::effects::EffectCommand)> {
+) -> Result<(String, dook::effects::EffectCommand)> {
     let all = effect_names();
     if all.is_empty() {
-        bail!("ttfx has no effects");
+        bail!("dook has no effects");
     }
     let name = match requested {
         None | Some("") | Some("random") => {
@@ -197,7 +197,7 @@ fn pick_effect(
     Ok((name, command))
 }
 
-/// ttfx steps and the overlay redraws at this rate.
+/// dook steps and the overlay redraws at this rate.
 pub const FRAME_RATE: u32 = 120;
 
 fn terminal_config(options: &Options, cols: i32, rows: i32) -> TerminalConfig {

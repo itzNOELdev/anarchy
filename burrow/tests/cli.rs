@@ -1,7 +1,7 @@
 use std::process::{Command, Stdio};
 
 fn binary() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_omarchy-launch-screensaver"))
+    Command::new(env!("CARGO_BIN_EXE_burrow"))
 }
 
 #[test]
@@ -9,8 +9,8 @@ fn help_describes_native_rust_contract() {
     let output = binary().arg("--help").output().unwrap();
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).unwrap();
-    assert!(stdout.contains("Rust + Wayland + ttfx"));
-    assert!(stdout.contains("No terminal, Qt, C++, or ttfx child"));
+    assert!(stdout.contains("Rust + Wayland + dook"));
+    assert!(stdout.contains("No terminal, Qt, C++, or dook child"));
 }
 
 #[test]

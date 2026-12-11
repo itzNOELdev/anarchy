@@ -1,6 +1,6 @@
-//! Parse ttfx's complete VT frame into its fixed-width cell grid.
+//! Parse dook's complete VT frame into its fixed-width cell grid.
 //!
-//! ttfx intentionally emits every symbol as one cell. Keeping that invariant here
+//! dook intentionally emits every symbol as one cell. Keeping that invariant here
 //! avoids a second terminal emulator and its conflicting Unicode-width policy.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

@@ -32,7 +32,7 @@ journalctl -t anarchy-shell -n "$lines" --no-pager --quiet 2>/dev/null || true
 
 section "Relevant processes"
 ps -eo pid=,args= \
-  | grep -E 'quickshell -n -p|anarchy-system-sleep-monitor|systemd-inhibit.*Lock screen before suspend|anarchy-screensaver' \
+  | grep -E 'quickshell -n -p|anarchy-system-sleep-monitor|systemd-inhibit.*Lock screen before suspend|/usr/bin/burrow' \
   | grep -v grep || true
 
 section "Sleep lock service"
@@ -49,7 +49,7 @@ hyprctl clients -j 2>/dev/null \
 section "Screensaver detector"
 if hyprctl layers -j 2>/dev/null | jq -e '[.. | objects | select(.namespace? == "org.anarchy.screensaver")] | length > 0' >/dev/null; then
   echo "running-layer"
-elif pgrep -f '[/]usr/lib/anarchy-screensaver/anarchy-screensaver' >/dev/null; then
+elif pgrep -f '[/]usr/bin/burrow' >/dev/null; then
   echo "running-process"
 elif anarchy-toggle-enabled screensaver-off; then
   echo "disabled"
