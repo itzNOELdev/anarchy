@@ -40,7 +40,7 @@ for (const state of ['full', 'unknown', 'none', undefined]) {
 }
 const url = new URL(network.captivePortalUrl)
 assertEqual(url.protocol, 'http:', 'browser entry point uses plain HTTP so a portal can intercept it')
-assertEqual(url.hostname, 'ping.omacom.io', 'browser entry point is fixed rather than portal-supplied')
+assertEqual(url.hostname, 'detectportal.firefox.com', 'browser entry point is fixed rather than portal-supplied')
 assertEqual(url.username + url.password, '', 'browser entry point contains no credentials')
 JS
 
@@ -51,5 +51,5 @@ nm_uri=$(sed -n 's/^uri=//p' "$nm_conf")
 panel_uri=$(sed -n 's/^var captivePortalUrl = "\(.*\)"$/\1/p' "$ROOT/shell/plugins/panels/network/Model.js")
 [[ -n $nm_uri && $nm_uri == "$panel_uri" ]] || fail "NetworkManager probes the URL the panel opens ($nm_uri vs $panel_uri)"
 pass "NetworkManager probes the URL the panel opens"
-[[ $(sed -n 's/^response=\(.*\)$/[\1]/p' "$nm_conf") == "[]" ]] || fail "NetworkManager expects the endpoint's empty 204"
-pass "NetworkManager expects the endpoint's empty 204"
+[[ $(sed -n 's/^response=\(.*\)$/[\1]/p' "$nm_conf") == "[success]" ]] || fail "NetworkManager expects the endpoint's answer"
+pass "NetworkManager expects the endpoint's answer"

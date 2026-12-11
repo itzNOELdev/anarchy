@@ -29,7 +29,7 @@ stub sleep ':'
 # default), as a window that maps late would, until a close is dispatched.
 stub hyprctl 'if [[ $1 == "clients" ]]; then
   looks=$(( $(cat "$TEST_LOOKS" 2>/dev/null || echo 0) + 1 )); echo "$looks" > "$TEST_LOOKS"
-  if [[ -e $TEST_CLOSED ]] || (( looks < ${TEST_WINDOW_AFTER:-1} )); then echo "[]"; else echo "[{\"class\":\"chrome-ping.omacom.io__nm-check.txt-Default\"}]"; fi
+  if [[ -e $TEST_CLOSED ]] || (( looks < ${TEST_WINDOW_AFTER:-1} )); then echo "[]"; else echo "[{\"class\":\"chrome-detectportal.firefox.com__success.txt-Default\"}]"; fi
 else
   printf "hyprctl %s\n" "$*" >> "$TEST_LOG"
   touch "$TEST_CLOSED"
@@ -46,11 +46,11 @@ run_portal() {
   rm -f "$stage/log" "$stage/webapp" "$stage/count" "$stage/closed" "$stage/looks"
   TEST_LOG="$stage/log" TEST_WEBAPP_LOG="$stage/webapp" TEST_NMCLI_COUNT="$stage/count" TEST_CLOSED="$stage/closed" TEST_LOOKS="$stage/looks" XDG_RUNTIME_DIR="$stage" \
     TEST_TAILSCALE_STATUS="$1" TEST_CURL_STATUS="${2:-0}" LC_ALL=C.UTF-8 \
-    ANARCHY_PATH="$ROOT" PATH="$stage/bin:$ROOT/bin:$PATH" timeout 20 "$ROOT/bin/anarchy-network-captive-portal" "http://ping.omacom.io/nm-check.txt"
+    ANARCHY_PATH="$ROOT" PATH="$stage/bin:$ROOT/bin:$PATH" timeout 20 "$ROOT/bin/anarchy-network-captive-portal" "http://detectportal.firefox.com/success.txt"
 }
 
 toggle="http://local-tailscaled.sock/localapi/v0/set-use-exit-node-enabled"
-webapp="webapp http://ping.omacom.io/nm-check.txt"
+webapp="webapp http://detectportal.firefox.com/success.txt"
 
 # The launch runs in the background, so give it a moment to be recorded.
 portal_opened() {
@@ -60,7 +60,7 @@ portal_opened() {
   done
   [[ $(cat "$stage/webapp" 2>/dev/null) == "$webapp" ]]
 }
-close='hyprctl dispatch hl.dsp.window.close({ window = "class:^chrome-ping[.]omacom[.]io__.*$" })'
+close='hyprctl dispatch hl.dsp.window.close({ window = "class:^chrome-detectportal[.]firefox[.]com__.*$" })'
 
 run_portal '{"ExitNodeStatus":{"ID":"node","Online":true}}'
 expected="curl $toggle?enabled=false
