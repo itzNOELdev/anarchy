@@ -48,7 +48,7 @@ git -C "$incoming" init -q
 git -C "$incoming" add .
 git -C "$incoming" -c user.name=Test -c user.email=test@example.com commit -qm "Initial"
 
-output=$(HOME="$test_home" OMARCHY_PATH="$ROOT" PATH="$stub_dir:$ROOT/bin:$PATH" \
+output=$(HOME="$test_home" ANARCHY_PATH="$ROOT" PATH="$stub_dir:$ROOT/bin:$PATH" \
   omarchy-plugin-add "$incoming" --yes 2>&1) &&
   fail "plugin add accepts an id already installed under another directory" "$output"
 grep -qF "plugin id 'acme.same' is already used by" <<<"$output" ||
@@ -86,7 +86,7 @@ git -C "$placed" -c user.name=Test -c user.email=test@example.com commit -qm "In
 placement_home="$TMPDIR/placement-home"
 add_placed() {
   rm -rf "$placement_home" "$enable_log"
-  HOME="$placement_home" OMARCHY_PATH="$ROOT" PATH="$placement_stubs:$ROOT/bin:$PATH" \
+  HOME="$placement_home" ANARCHY_PATH="$ROOT" PATH="$placement_stubs:$ROOT/bin:$PATH" \
     omarchy-plugin-add "$placed" "$@" 2>&1
 }
 
@@ -153,7 +153,7 @@ STUB
 chmod +x "$guard_stubs/gum"
 
 add_url() {
-  HOME="$test_home" OMARCHY_PATH="$ROOT" PATH="$guard_stubs:$ROOT/bin:$PATH" \
+  HOME="$test_home" ANARCHY_PATH="$ROOT" PATH="$guard_stubs:$ROOT/bin:$PATH" \
     omarchy-plugin-add "$1" --yes 2>&1
 }
 
@@ -204,7 +204,7 @@ pass "plugin add rejects option-shaped URLs before cloning"
 if script -qec true /dev/null >/dev/null 2>&1; then
   rm -f "$clone_marker"
   status=0
-  raw=$(GUM_INPUT_VALUE="-oProxyCommand=x" HOME="$test_home" OMARCHY_PATH="$ROOT" \
+  raw=$(GUM_INPUT_VALUE="-oProxyCommand=x" HOME="$test_home" ANARCHY_PATH="$ROOT" \
     PATH="$guard_stubs:$ROOT/bin:$PATH" \
     script -qec "omarchy-plugin-add --yes" /dev/null) || status=$?
   output=$(tr -d '\r' <<<"$raw")

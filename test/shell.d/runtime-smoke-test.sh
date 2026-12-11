@@ -366,7 +366,7 @@ text_color_count() {
 }
 
 bar_background() {
-  HOME="$SCRATCH_HOME" OMARCHY_PATH="$SCRATCH_ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-bar" background "$@"
+  HOME="$SCRATCH_HOME" ANARCHY_PATH="$SCRATCH_ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-bar" background "$@"
 }
 
 # Elsewhen saves its first-run cities once its probe returns, and that save
@@ -632,7 +632,7 @@ for panel_id in omarchy.audio omarchy.bluetooth omarchy.monitor omarchy.network 
   opened=0
   err=""
   for _ in {1..50}; do
-    if err=$(OMARCHY_SHELL_IPC_TIMEOUT=10s scratch_ipc "$panel_id" open 2>&1 >/dev/null); then
+    if err=$(ANARCHY_SHELL_IPC_TIMEOUT=10s scratch_ipc "$panel_id" open 2>&1 >/dev/null); then
       opened=1
       break
     fi
@@ -641,7 +641,7 @@ for panel_id in omarchy.audio omarchy.bluetooth omarchy.monitor omarchy.network 
     sleep 0.1
   done
   (( opened )) || fail_with_log "direct panel IPC opens $panel_id: ${err:-no answer}"
-  err=$(OMARCHY_SHELL_IPC_TIMEOUT=10s scratch_ipc "$panel_id" close 2>&1 >/dev/null) ||
+  err=$(ANARCHY_SHELL_IPC_TIMEOUT=10s scratch_ipc "$panel_id" close 2>&1 >/dev/null) ||
     fail_with_log "direct panel IPC closes $panel_id: ${err:-no answer}"
 done
 pass "direct panel IPC opens and closes default panels"
@@ -683,7 +683,7 @@ if grep -q 'Binding loop detected for property "hints"\|Binding loop detected fo
 fi
 pass "shell start has no platform FileView binding loops"
 
-HOME="$SCRATCH_HOME" OMARCHY_PATH="$SCRATCH_ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-plugin-disable" omarchy.audio
+HOME="$SCRATCH_HOME" ANARCHY_PATH="$SCRATCH_ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-plugin-disable" omarchy.audio
 
 for _ in {1..80}; do
   shell_config=$(scratch_ipc shell listShellConfig 2>/dev/null || true)
@@ -718,7 +718,7 @@ pass "bar remove reloads shell config and updates bar layout"
 # bar where it is, so putting one the defaults already carry (as
 # omarchy.keyboard-layout is, in right) can never move it into center.
 bar_put() {
-  HOME="$SCRATCH_HOME" OMARCHY_PATH="$SCRATCH_ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-bar" put "$@"
+  HOME="$SCRATCH_HOME" ANARCHY_PATH="$SCRATCH_ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-bar" put "$@"
 }
 
 center_ids() {

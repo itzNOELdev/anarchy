@@ -51,12 +51,12 @@ assert(
 // function shadowing the name would also catch these, and answer them wrong.
 const untouched = menu.guardScript({
   a: { id: 'a', when: 'command -v omarchy-dns' },
-  b: { id: 'b', when: '[[ "$(OMARCHY_PATH=/usr/share/omarchy omarchy-channel-current)" == "stable" ]]' },
+  b: { id: 'b', when: '[[ "$(ANARCHY_PATH=/usr/share/omarchy omarchy-channel-current)" == "stable" ]]' },
   c: { id: 'c', when: '(( $(omarchy-default-browser | wc -l) == 1 ))' }
 })
 assert(
   untouched.includes('command -v omarchy-dns')
-    && untouched.includes('$(OMARCHY_PATH=/usr/share/omarchy omarchy-channel-current)')
+    && untouched.includes('$(ANARCHY_PATH=/usr/share/omarchy omarchy-channel-current)')
     && untouched.includes('$(omarchy-default-browser | wc -l)'),
   'guard script leaves every form but the plain substitution to run the real command'
 )
@@ -271,14 +271,14 @@ pass "guard batch exits only after its slowest group has answered"
 # login shell's `set -u` an unset variable kills the group mid-guard.
 nounset_script=$(menu_js '
   const items = {}
-  for (let i = 0; i < 20; i++) items[`row${i}`] = { id: `row${i}`, when: i === 3 ? "[[ -n $OMARCHY_TEST_UNSET ]]" : "true" }
+  for (let i = 0; i < 20; i++) items[`row${i}`] = { id: `row${i}`, when: i === 3 ? "[[ -n $ANARCHY_TEST_UNSET ]]" : "true" }
   return menu.guardScript(items)
 ')
 nounset_status=0
-env -u OMARCHY_TEST_UNSET bash -u -c "$nounset_script" >/dev/null 2>&1 || nounset_status=$?
+env -u ANARCHY_TEST_UNSET bash -u -c "$nounset_script" >/dev/null 2>&1 || nounset_status=$?
 ((nounset_status != 0)) || fail "a guard group that dies part way fails the batch"
 bash -c "$nounset_script" >/dev/null 2>&1 || fail "a batch whose groups all finish succeeds"
-OMARCHY_TEST_UNSET=set bash -u -c "$nounset_script" >/dev/null 2>&1 ||
+ANARCHY_TEST_UNSET=set bash -u -c "$nounset_script" >/dev/null 2>&1 ||
   fail "the batch itself runs under set -u when no guard trips it"
 pass "a guard group that dies part way fails the whole batch, so the menu keeps its last answers"
 
@@ -416,7 +416,7 @@ batch() {
   local dir=$1
   shift
   : >"$dir/pacman.log"
-  env PATH="$cache_bin:$PATH" PACMAN_LOG="$dir/pacman.log" FIXTURE_DB="$dir/db" OMARCHY_PACMAN_DB_PATH="$dir/db" \
+  env PATH="$cache_bin:$PATH" PACMAN_LOG="$dir/pacman.log" FIXTURE_DB="$dir/db" ANARCHY_PACMAN_DB_PATH="$dir/db" \
     XDG_RUNTIME_DIR="$dir/runtime" "$@" bash -e -c "$cache_script" | sort | tr '\n' ' '
 }
 
@@ -447,11 +447,11 @@ pass "installs, removals and upgrades reach the very next batch"
 # Without the test seam the database is wherever pacman.conf puts it, so a
 # DBPath away from /var/lib/pacman still moves the stamp the batch reads.
 dir=$(cache_case dbpath)
-batch "$dir" OMARCHY_PACMAN_DB_PATH= >/dev/null
+batch "$dir" ANARCHY_PACMAN_DB_PATH= >/dev/null
 [[ -f $dir/runtime/omarchy-menu-packages ]] || fail "the database pacman-conf names is cached"
 mkdir "$dir/db/local/zen-browser-bin-1.0-1"
-[[ $(batch "$dir" OMARCHY_PACMAN_DB_PATH=) == "bash:w:1 vim:w:1 zen:w:1 " ]] ||
-  fail "an install in the database pacman-conf names reaches the next batch" "$(batch "$dir" OMARCHY_PACMAN_DB_PATH=)"
+[[ $(batch "$dir" ANARCHY_PACMAN_DB_PATH=) == "bash:w:1 vim:w:1 zen:w:1 " ]] ||
+  fail "an install in the database pacman-conf names reaches the next batch" "$(batch "$dir" ANARCHY_PACMAN_DB_PATH=)"
 queried "$dir" || fail "an install in the database pacman-conf names makes the next batch ask pacman"
 pass "the stamp follows the database pacman.conf's DBPath names"
 

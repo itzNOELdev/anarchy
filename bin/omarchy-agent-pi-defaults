@@ -13,7 +13,7 @@
 
 set -euo pipefail
 
-root=${1:-$OMARCHY_PATH}
+root=${1:-$ANARCHY_PATH}
 pi_dir=~/.pi/agent
 mkdir -p "$pi_dir"
 

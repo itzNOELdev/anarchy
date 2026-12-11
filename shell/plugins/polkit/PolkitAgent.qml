@@ -233,7 +233,7 @@ Item {
   function lookUpRequester() {
     if (requesterProc.running) return
     requesterProc.forSerial = requestSerial
-    requesterProc.command = ["python3", Quickshell.env("OMARCHY_PATH") + "/shell/plugins/polkit/requester.py", PolkitModel.promptProgram(currentMessage)]
+    requesterProc.command = ["python3", Quickshell.env("ANARCHY_PATH") + "/shell/plugins/polkit/requester.py", PolkitModel.promptProgram(currentMessage)]
     requesterProc.running = true
   }
 

@@ -18,10 +18,10 @@ pass "native boot cleanup removes grants while routine tmpfiles preserves them"
 # Keep real package scripts in the contract: source and packaging share the
 # same lock and blocker, including the legacy scriptlet fallback.
 if ! find_omarchy_pkgs; then
-  skip "package scriptlets need the omarchy-pkgs checkout; set OMARCHY_PKGS_PATH to it"
+  skip "package scriptlets need the omarchy-pkgs checkout; set ANARCHY_PKGS_PATH to it"
   exit 0
 fi
-pkgs_path=$OMARCHY_PKGS_ROOT
+pkgs_path=$ANARCHY_PKGS_ROOT
 # The scriptlet half of this contract is omacom/omarchy-pkgs#944, still open.
 # Skip only while the checkout is in the state before it: neither settings
 # package defines pre_remove nor mentions the passwordless-sudo helper. Once

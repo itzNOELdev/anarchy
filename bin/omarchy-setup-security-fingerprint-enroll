@@ -185,11 +185,11 @@ enroll() {
   local packages=(libfprint-git fprintd usbutils) libfprint_owner duplicate_check=0 attempt status
 
   (( EUID == 0 )) || fail not-root
-  # pkexec clears the environment, OMARCHY_PATH with it, and root runs only
+  # pkexec clears the environment, ANARCHY_PATH with it, and root runs only
   # the packaged Omarchy: its commands on a PATH of system directories, and
   # the files omarchy-apply-lock installs from the packaged tree.
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
-  export OMARCHY_PATH=/usr/share/omarchy
+  export ANARCHY_PATH=/usr/share/omarchy
   cd /
   [[ ${PKEXEC_UID:-} =~ ^[0-9]+$ ]] || fail not-root
   user=$(id -nu "$PKEXEC_UID") || fail not-root

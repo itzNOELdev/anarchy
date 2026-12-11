@@ -18,7 +18,7 @@ source "$(dirname "$0")/base-test.sh"
 
 # The PKGBUILDs live in the omarchy-pkgs checkout, wherever this machine keeps it.
 if find_omarchy_pkgs; then
-  python3 - "$ROOT" "$OMARCHY_PKGS_ROOT" <<'PYTHON'
+  python3 - "$ROOT" "$ANARCHY_PKGS_ROOT" <<'PYTHON'
 import os, re, sys
 from pathlib import Path
 
@@ -130,7 +130,7 @@ if problems:
 PYTHON
   pass "no Omarchy script writes a path under /usr that no package owns"
 else
-  skip "no Omarchy script writes a path under /usr that no package owns: needs the omarchy-pkgs checkout; set OMARCHY_PKGS_PATH to it"
+  skip "no Omarchy script writes a path under /usr that no package owns: needs the omarchy-pkgs checkout; set ANARCHY_PKGS_PATH to it"
 fi
 
 for script in bin/omarchy-device-gpu-hybrid; do

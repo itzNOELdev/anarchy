@@ -81,14 +81,14 @@ touch "$toggle"
 resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" "$ROOT/bin/omarchy-theme-bg-boot-intro" --resolve-startup)
 [[ -z $resolved ]] || fail "disabled intros skip startup preparation"
 pass "speculative login preparation respects settings and leaves playback to the shell"
-resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OMARCHY_SESSION_ID=disabled-boot "$ROOT/bin/omarchy-theme-bg-boot-intro")
+resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANARCHY_SESSION_ID=disabled-boot "$ROOT/bin/omarchy-theme-bg-boot-intro")
 [[ -z $resolved && $(<"$marker") == "disabled-boot" ]] || fail "the global toggle consumes the current login without playing"
 rm "$toggle"
-resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OMARCHY_SESSION_ID=disabled-boot "$ROOT/bin/omarchy-theme-bg-boot-intro")
+resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANARCHY_SESSION_ID=disabled-boot "$ROOT/bin/omarchy-theme-bg-boot-intro")
 [[ -z $resolved ]] || fail "enabling midway through a login does not start a delayed intro" "$resolved"
 
 : >"$command_log"
-PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANIMATIONS=off OMARCHY_SESSION_ID=still-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANIMATIONS=off ANARCHY_SESSION_ID=still-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"
 [[ $(<"$marker") == "still-boot" ]] || fail "with animations off the session is consumed"
 ! grep -q '^owe: intro ' "$command_log" || fail "with animations off no intro plays"
 
@@ -102,26 +102,26 @@ boot_intro_fast="$test_tmp/boot-intro-fast"
 sed 's/SECONDS + 5/SECONDS + 2/' "$ROOT/bin/omarchy-theme-bg-boot-intro" >"$boot_intro_fast"
 ! cmp -s "$ROOT/bin/omarchy-theme-bg-boot-intro" "$boot_intro_fast" || fail "the scratch copy shortens the OWE window"
 chmod +x "$boot_intro_fast"
-if ! PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_FAIL=unavailable OMARCHY_SESSION_ID=unavailable-boot timeout 15 "$boot_intro_fast"; then
+if ! PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_FAIL=unavailable ANARCHY_SESSION_ID=unavailable-boot timeout 15 "$boot_intro_fast"; then
   fail "an unavailable OWE settles startup rather than requesting another launcher"
 fi
 probes=$(grep -c '^owe: status' "$command_log" || true)
 (( probes >= 2 )) || fail "startup keeps probing OWE through its window" "$probes"
 [[ $(<"$marker") == "unavailable-boot" ]] || fail "an unavailable OWE still settles the session"
 ! grep -q '^owe: intro ' "$command_log" || fail "an unavailable OWE never starts an intro"
-PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OMARCHY_SESSION_ID=unavailable-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANARCHY_SESSION_ID=unavailable-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"
 ! grep -q '^owe: intro ' "$command_log" || fail "starting OWE after the deadline does not play a late intro"
 
 rm "$marker"
 : >"$command_log"
 ready="$test_tmp/owe-ready"
-PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OWE_READY_AFTER=3 OMARCHY_SESSION_ID=delayed-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OWE_READY_AFTER=3 ANARCHY_SESSION_ID=delayed-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"
 [[ $(<"$marker") == "delayed-boot" ]] || fail "waiting for OWE keeps the session consumed"
 grep -Fxq "owe: intro --start first-frame --hold --print-shown $theme_intro_dir/road.mp4" "$command_log" || fail "a ready OWE holds the video on its first frame without revealing the still"
 
 rm -f "$marker" "$ready"*
 : >"$command_log"
-PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OMARCHY_SESSION_ID=restart-while-waiting "$ROOT/bin/omarchy-theme-bg-boot-intro" &
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" ANARCHY_SESSION_ID=restart-while-waiting "$ROOT/bin/omarchy-theme-bg-boot-intro" &
 waiting_pid=$!
 for attempt in {1..500}; do
   [[ -f $marker && $(<"$marker") == "restart-while-waiting" ]] && break
@@ -130,7 +130,7 @@ done
 [[ -f $marker && $(<"$marker") == "restart-while-waiting" ]] || fail "the waiting launcher consumes the session before it waits for OWE"
 # The waiting launcher holds out for OWE for five seconds; returning well
 # inside that shows the restart did not queue behind it.
-if ! PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OMARCHY_SESSION_ID=restart-while-waiting timeout 3 "$ROOT/bin/omarchy-theme-bg-boot-intro"; then
+if ! PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" ANARCHY_SESSION_ID=restart-while-waiting timeout 3 "$ROOT/bin/omarchy-theme-bg-boot-intro"; then
   kill "$waiting_pid" 2>/dev/null || true
   wait "$waiting_pid" || true
   fail "a restarted shell reads the consumed session without waiting for the old launcher"
@@ -141,19 +141,19 @@ wait "$waiting_pid"
 rm -f "$marker" "$ready"*
 : >"$command_log"
 PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OWE_READY_AFTER=2 \
-  OWE_WHILE_STARTING="touch '$toggle'" OMARCHY_SESSION_ID=disabled-while-waiting "$ROOT/bin/omarchy-theme-bg-boot-intro"
+  OWE_WHILE_STARTING="touch '$toggle'" ANARCHY_SESSION_ID=disabled-while-waiting "$ROOT/bin/omarchy-theme-bg-boot-intro"
 [[ -f $toggle ]] || fail "intros are disabled while the launcher waits for OWE"
 ! grep -q '^owe: intro ' "$command_log" || fail "disabling intros while waiting cancels startup playback"
 rm -f "$toggle" "$ready"* "$marker"
 : >"$command_log"
 PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_READY_FILE="$ready" OWE_READY_AFTER=2 \
-  OWE_WHILE_STARTING="ln -nsf '$custom_background' '$intro_state/background'" OMARCHY_SESSION_ID=changed-while-waiting "$ROOT/bin/omarchy-theme-bg-boot-intro"
+  OWE_WHILE_STARTING="ln -nsf '$custom_background' '$intro_state/background'" ANARCHY_SESSION_ID=changed-while-waiting "$ROOT/bin/omarchy-theme-bg-boot-intro"
 [[ $(readlink "$intro_state/background") == "$custom_background" ]] || fail "the background changes while the launcher waits for OWE"
 ! grep -q '^owe: intro ' "$command_log" || fail "changing the background while waiting cancels its old intro"
 ln -nsf "$background" "$intro_state/background"
 
 rm "$marker"
-if PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_FAIL=interrupted OMARCHY_SESSION_ID=interrupted-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"; then
+if PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OWE_FAIL=interrupted ANARCHY_SESSION_ID=interrupted-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"; then
   fail "an interrupted intro reports a failure"
 else
   status=$?
@@ -164,7 +164,7 @@ fi
 rm "$marker"
 : >"$command_log"
 for index in {1..32}; do
-  PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" OMARCHY_SESSION_ID=concurrent-boot "$ROOT/bin/omarchy-theme-bg-boot-intro" >"$test_tmp/output.$index" &
+  PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANARCHY_SESSION_ID=concurrent-boot "$ROOT/bin/omarchy-theme-bg-boot-intro" >"$test_tmp/output.$index" &
   intro_pids[$index]=$!
 done
 for intro_pid in "${intro_pids[@]}"; do
@@ -178,7 +178,7 @@ pass "login intros settle the session once, wait briefly for OWE, and start on t
 : >"$command_log"
 for session in first-login first-login second-login; do
   PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" \
-    OMARCHY_SESSION_ID="" HYPRLAND_INSTANCE_SIGNATURE="$session" "$ROOT/bin/omarchy-theme-bg-boot-intro"
+    ANARCHY_SESSION_ID="" HYPRLAND_INSTANCE_SIGNATURE="$session" "$ROOT/bin/omarchy-theme-bg-boot-intro"
 done
 intro_count=$(grep -c '^owe: intro ' "$command_log")
 (( intro_count == 2 )) || fail "a new login replays the intro while a shell restart in the same session does not" "$intro_count"
@@ -231,13 +231,13 @@ printf '%s\n' "$intro_state/theme/backgrounds/2-remembered.webp" >"$intro_home/.
 rm -f "$toggle"
 : >"$command_log"
 marker_before=$(<"$marker")
-PATH="$command_bin:$PATH" HOME="$intro_home" OMARCHY_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/omarchy-theme-bg-boot-intro" --prepare-theme demo
+PATH="$command_bin:$PATH" HOME="$intro_home" ANARCHY_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/omarchy-theme-bg-boot-intro" --prepare-theme demo
 grep -Fxq "owe: intro-prepare $prepare_backgrounds/intros/2-remembered.mp4" "$command_log" || fail "picker preparation follows the theme's remembered background"
 ! grep -q '^owe: intro ' "$command_log" || fail "preparation does not play an intro"
 [[ $(<"$marker") == "$marker_before" ]] || fail "preparation leaves login startup alone"
 touch "$toggle"
 : >"$command_log"
-PATH="$command_bin:$PATH" HOME="$intro_home" OMARCHY_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/omarchy-theme-bg-boot-intro" --prepare-theme demo
+PATH="$command_bin:$PATH" HOME="$intro_home" ANARCHY_PATH="$prepare_root" COMMAND_LOG="$command_log" "$ROOT/bin/omarchy-theme-bg-boot-intro" --prepare-theme demo
 [[ ! -s $command_log ]] || fail "disabled intros do not warm the renderer"
 pass "picker preparation respects the remembered background, login startup, and intro toggle"
 
@@ -255,7 +255,7 @@ exit 0
 SH
 cat >"$QML_FIXTURE_TMP/bin/owe" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_QML_TEST_OWE_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_QML_TEST_OWE_LOG"
 exit 1
 SH
 chmod +x "$QML_FIXTURE_TMP/bin/omarchy-theme-bg-boot-intro" "$QML_FIXTURE_TMP/bin/owe"
@@ -268,10 +268,10 @@ printf 'P6\n4 4\n255\n' >"$cover_snapshot"
 dd if=/dev/zero bs=48 count=1 status=none >>"$cover_snapshot"
 cp "$cover_snapshot" "$cover_snapshot_next"
 
-OMARCHY_SESSION_ID=framepoll-test-session \
-OMARCHY_QML_TEST_OWE_LOG="$owe_poll_log" \
-OMARCHY_QML_TEST_SNAPSHOT="$cover_snapshot" \
-OMARCHY_QML_TEST_SNAPSHOT_NEXT="$cover_snapshot_next" \
+ANARCHY_SESSION_ID=framepoll-test-session \
+ANARCHY_QML_TEST_OWE_LOG="$owe_poll_log" \
+ANARCHY_QML_TEST_SNAPSHOT="$cover_snapshot" \
+ANARCHY_QML_TEST_SNAPSHOT_NEXT="$cover_snapshot_next" \
   run_qml_fixture background-intro "BackgroundIntro stops framePoll after persistent owe failures and does not cache cover snapshots" services Commons Ui
 
 poll_count=$(grep -c '^render-status$' "$owe_poll_log" || true)

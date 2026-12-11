@@ -132,7 +132,7 @@ sync_glass() {
   [[ -n $background && -n $visibility ]] || return 1
   if [[ $background != "none" && $visibility != "off" ]]; then
     [[ ! -f $flag ]] || return 0
-    mkdir -p "$dir" && cp "$OMARCHY_PATH/default/hypr/toggles/dock-glassy.lua" "$flag" || return 1
+    mkdir -p "$dir" && cp "$ANARCHY_PATH/default/hypr/toggles/dock-glassy.lua" "$flag" || return 1
   else
     [[ -f $flag ]] || return 0
     rm -f "$flag" || return 1
@@ -140,7 +140,7 @@ sync_glass() {
 
   # The shell syncs as it starts, which an update does right after replacing
   # Hyprland's binary; that session picks the toggle up when it next reloads.
-  OMARCHY_RELOAD_SKIP_REPLACED=1 omarchy-restart-hyprctl
+  ANARCHY_RELOAD_SKIP_REPLACED=1 omarchy-restart-hyprctl
 }
 
 # The dock background is auto, glassy or none, and auto when never

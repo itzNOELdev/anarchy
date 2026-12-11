@@ -24,9 +24,9 @@ registry=/usr/share/omarchy/default/i18n/locales.json
 regions=/usr/share/omarchy/default/i18n/regions.json
 locale_gen=/etc/locale.gen
 if (( EUID != 0 )); then
-  registry=${OMARCHY_LOCALE_REGISTRY:-$registry}
-  regions=${OMARCHY_REGION_REGISTRY:-$regions}
-  locale_gen=${OMARCHY_LOCALE_GEN:-$locale_gen}
+  registry=${ANARCHY_LOCALE_REGISTRY:-$registry}
+  regions=${ANARCHY_REGION_REGISTRY:-$regions}
+  locale_gen=${ANARCHY_LOCALE_GEN:-$locale_gen}
 fi
 
 code=${1:-}

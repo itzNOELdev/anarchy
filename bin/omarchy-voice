@@ -16,8 +16,8 @@
 
 set -euo pipefail
 
-if [[ -n ${OMARCHY_VOICE_RUNTIME_DIR:-} ]]; then
-  VOICE_RUNTIME_DIR="$OMARCHY_VOICE_RUNTIME_DIR"
+if [[ -n ${ANARCHY_VOICE_RUNTIME_DIR:-} ]]; then
+  VOICE_RUNTIME_DIR="$ANARCHY_VOICE_RUNTIME_DIR"
 elif [[ -n ${XDG_RUNTIME_DIR:-} ]]; then
   VOICE_RUNTIME_DIR="$XDG_RUNTIME_DIR/omarchy-voice"
 else
@@ -28,7 +28,7 @@ VOICE_PID_FILE="$VOICE_RUNTIME_DIR/voice.pid"
 VOICE_STATE_FILE="$VOICE_RUNTIME_DIR/state.json"
 VOICE_LOG_FILE="$VOICE_RUNTIME_DIR/voice.log"
 VOICE_LOCK_FILE="$VOICE_RUNTIME_DIR/voice.lock"
-VOICE_PYTHON_PKG="$OMARCHY_PATH/default/voice"
+VOICE_PYTHON_PKG="$ANARCHY_PATH/default/voice"
 
 run_py() {
   PYTHONPATH="$VOICE_PYTHON_PKG${PYTHONPATH:+:$PYTHONPATH}" python3 -m omarchy_voice "$@"

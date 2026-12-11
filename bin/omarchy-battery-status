@@ -4,10 +4,10 @@
 # omarchy:args=[--shell]
 
 shell_output=false
-power_supply_path="${OMARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
-sleep_run_dir="${OMARCHY_SLEEP_RUN_DIR:-/run/omarchy}"
-sleep_state_dir="${OMARCHY_SLEEP_STATE_DIR:-/var/lib/omarchy}"
-battery_state_dir="${OMARCHY_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/battery}"
+power_supply_path="${ANARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
+sleep_run_dir="${ANARCHY_SLEEP_RUN_DIR:-/run/omarchy}"
+sleep_state_dir="${ANARCHY_SLEEP_STATE_DIR:-/var/lib/omarchy}"
+battery_state_dir="${ANARCHY_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/battery}"
 
 case "${1:-}" in
   "")

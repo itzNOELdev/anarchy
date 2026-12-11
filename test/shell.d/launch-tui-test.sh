@@ -23,7 +23,7 @@ chmod +x "$test_tmp/omarchy/bin/omarchy-launch-terminal"
 launch() {
   rm -f "$test_tmp/window-env" "$test_tmp/window-argv"
   env -u NO_COLOR -u PAGER -u GIT_PAGER "$@" \
-    OMARCHY_PATH="$test_tmp/omarchy" \
+    ANARCHY_PATH="$test_tmp/omarchy" \
     bash "$ROOT/bin/omarchy-launch-tui" --app-id=org.omarchy.test btop --utf-force
   cat "$test_tmp/window-env"
 }
@@ -42,7 +42,7 @@ pass "a window opened from an agent's command gets its colors and pager back"
 
 # env-wrapped launches (such as agent account pins) still title after the real binary.
 rm -f "$test_tmp/window-argv"
-OMARCHY_PATH="$test_tmp/omarchy" \
+ANARCHY_PATH="$test_tmp/omarchy" \
   bash "$ROOT/bin/omarchy-launch-tui" --app-id=org.omarchy.agent env -u UNSET_ME TEST_PIN=ok btop --utf-force
 mapfile -d '' -t window_args <"$test_tmp/window-argv"
 [[ $(PATH="$test_tmp/bin:$PATH" "${window_args[@]:3}") == $'\033]2;btop\007|--utf-force' ]] ||
@@ -53,7 +53,7 @@ pass "omarchy-launch-tui sets OSC 2 titles for direct and env-wrapped commands"
 for flags in "--app-id=org.omarchy.agent|--title=My Agent" "--title=My Agent|--app-id=org.omarchy.agent"; do
   IFS='|' read -r first second <<<"$flags"
   rm -f "$test_tmp/window-argv"
-  OMARCHY_PATH="$test_tmp/omarchy" bash "$ROOT/bin/omarchy-launch-tui" "$first" "$second" btop --utf-force
+  ANARCHY_PATH="$test_tmp/omarchy" bash "$ROOT/bin/omarchy-launch-tui" "$first" "$second" btop --utf-force
   mapfile -d '' -t window_args <"$test_tmp/window-argv"
   [[ ${window_args[*]:0:3} == *"--app-id=org.omarchy.agent"* ]] ||
     fail "omarchy-launch-tui keeps the app-id alongside --title ($flags)" "${window_args[*]}"

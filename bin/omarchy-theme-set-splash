@@ -7,7 +7,7 @@
 # from the ESP, while the login screen and shutdown splash read from
 # /var/lib/omarchy/login; all of them are root's to write, which
 # omarchy-theme-set-splash-colors does.
-SYSTEM_COPY=${OMARCHY_SPLASH_COLORS_PATH:-/var/lib/omarchy/login/colors}
+SYSTEM_COPY=${ANARCHY_SPLASH_COLORS_PATH:-/var/lib/omarchy/login/colors}
 SHUTDOWN_ICON=${SYSTEM_COPY%/*}/shutdown.png
 
 # These are the machine's, and the passwordless grant to write them

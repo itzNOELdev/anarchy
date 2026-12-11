@@ -16,19 +16,19 @@ mkdir -p "$stub_bin" "$test_tmp/home"
 cat >"$stub_bin/sudo" <<'SH'
 #!/bin/bash
 
-printf 'sudo' >>"$OMARCHY_DEV_TEST_LOG"
+printf 'sudo' >>"$ANARCHY_DEV_TEST_LOG"
 for arg in "$@"; do
-  printf '\t%s' "$arg" >>"$OMARCHY_DEV_TEST_LOG"
+  printf '\t%s' "$arg" >>"$ANARCHY_DEV_TEST_LOG"
 done
-printf '\n' >>"$OMARCHY_DEV_TEST_LOG"
+printf '\n' >>"$ANARCHY_DEV_TEST_LOG"
 
 case "$1" in
   tee)
-    cat >"$OMARCHY_DEV_TEST_CONF"
+    cat >"$ANARCHY_DEV_TEST_CONF"
     ;;
   install)
     # The staged file is the second-to-last argument.
-    cp "${@: -2:1}" "$OMARCHY_DEV_TEST_SUDOERS"
+    cp "${@: -2:1}" "$ANARCHY_DEV_TEST_SUDOERS"
     ;;
 esac
 SH
@@ -37,11 +37,11 @@ chmod +x "$stub_bin/sudo"
 cat >"$stub_bin/gum" <<'SH'
 #!/bin/bash
 
-printf 'gum' >>"$OMARCHY_DEV_TEST_LOG"
+printf 'gum' >>"$ANARCHY_DEV_TEST_LOG"
 for arg in "$@"; do
-  printf '\t%s' "$arg" >>"$OMARCHY_DEV_TEST_LOG"
+  printf '\t%s' "$arg" >>"$ANARCHY_DEV_TEST_LOG"
 done
-printf '\n' >>"$OMARCHY_DEV_TEST_LOG"
+printf '\n' >>"$ANARCHY_DEV_TEST_LOG"
 SH
 chmod +x "$stub_bin/gum"
 
@@ -49,7 +49,7 @@ cat >"$stub_bin/omarchy-system" <<'SH'
 #!/bin/bash
 [[ $1 == "reboot" ]] || exit 2
 
-printf 'reboot\n' >>"$OMARCHY_DEV_TEST_LOG"
+printf 'reboot\n' >>"$ANARCHY_DEV_TEST_LOG"
 SH
 chmod +x "$stub_bin/omarchy-system"
 
@@ -58,9 +58,9 @@ run_dev() {
   shift
 
   HOME="$test_tmp/home" \
-    OMARCHY_DEV_TEST_LOG="$log_file" \
-    OMARCHY_DEV_TEST_CONF="$conf_file" \
-    OMARCHY_DEV_TEST_SUDOERS="$sudoers_file" \
+    ANARCHY_DEV_TEST_LOG="$log_file" \
+    ANARCHY_DEV_TEST_CONF="$conf_file" \
+    ANARCHY_DEV_TEST_SUDOERS="$sudoers_file" \
     PATH="$stub_bin:$PATH" \
     "$ROOT/bin/omarchy-dev-$command" "$@"
 }
@@ -78,9 +78,9 @@ checkout=$(make_checkout checkout)
 : >"$sudoers_file"
 run_dev link "$checkout" --no-reboot >"$test_tmp/link.out"
 
-[[ $(<"$conf_file") == "export OMARCHY_PATH=\"$checkout\"" ]] ||
-  fail "dev link points OMARCHY_PATH at the checkout" "$(<"$conf_file")"
-pass "dev link points OMARCHY_PATH at the checkout"
+[[ $(<"$conf_file") == "export ANARCHY_PATH=\"$checkout\"" ]] ||
+  fail "dev link points ANARCHY_PATH at the checkout" "$(<"$conf_file")"
+pass "dev link points ANARCHY_PATH at the checkout"
 
 # sudo reads secure_path, not the caller's PATH, so the checkout has to come
 # first there too or `sudo omarchy-*` runs the packaged copy.
@@ -132,7 +132,7 @@ run_dev unlink --no-reboot
 
 grep -Fx $'sudo\ttee\t/etc/omarchy.conf' "$log_file" >/dev/null ||
   fail "dev unlink writes the package path without rebooting" "$(cat "$log_file")"
-[[ $(<"$conf_file") == 'export OMARCHY_PATH="/usr/share/omarchy"' ]] ||
+[[ $(<"$conf_file") == 'export ANARCHY_PATH="/usr/share/omarchy"' ]] ||
   fail "dev unlink writes the package path guard" "$(<"$conf_file")"
 
 # Left behind, it keeps sudo running a checkout nothing else points at.

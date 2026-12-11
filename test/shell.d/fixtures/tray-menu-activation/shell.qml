@@ -5,7 +5,7 @@ import Quickshell.Services.SystemTray
 ShellRoot {
   id: root
 
-  property string resultPath: Quickshell.env("OMARCHY_QML_TEST_RESULT")
+  property string resultPath: Quickshell.env("ANARCHY_QML_TEST_RESULT")
   property var trayItem: null
   property int attempts: 0
   property string lastState: ""

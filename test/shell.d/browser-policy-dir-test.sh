@@ -7,8 +7,8 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 
-export OMARCHY_PATH="$ROOT"
-export OMARCHY_PROVISIONING_DIR="$test_tmp/provisioning"
+export ANARCHY_PATH="$ROOT"
+export ANARCHY_PROVISIONING_DIR="$test_tmp/provisioning"
 
 source "$ROOT/default/helpers/browser-policy.sh"
 
@@ -369,26 +369,26 @@ mkdir -p "$low_mem_dir" "$fake_image_root/var/lib/omarchy/image"
 as_root() { unprivileged_as_root "$@"; }
 
 printf 'MemTotal:        8000000 kB\n' >"$low_mem_info"
-OMARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
+ANARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
 [[ -f $low_mem_dir/omarchy-low-memory.json ]] ||
   fail "8 GiB machines install the low-memory browser policy"
 pass "8 GiB machines install the low-memory browser policy"
 
 printf 'MemTotal:       12000000 kB\n' >"$low_mem_info"
-OMARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
+ANARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
 [[ ! -e $low_mem_dir/omarchy-low-memory.json ]] ||
   fail "12 GiB and larger machines omit and clean up the low-memory browser policy"
 pass "12 GiB and larger machines omit the low-memory browser policy"
 
 printf 'MemTotal:        8000000 kB\n' >"$low_mem_info"
 : >"$fake_image_root/var/lib/omarchy/image/target"
-OMARCHY_MEMINFO="$low_mem_info" OMARCHY_IMAGE_ROOT="$fake_image_root" browser_policy_install_defaults "$low_mem_dir"
+ANARCHY_MEMINFO="$low_mem_info" ANARCHY_IMAGE_ROOT="$fake_image_root" browser_policy_install_defaults "$low_mem_dir"
 [[ ! -e $low_mem_dir/omarchy-low-memory.json ]] ||
   fail "image builds do not bake the build host's RAM into browser policies"
 pass "image builds defer low-memory browser policy to target first boot"
 
 printf 'corrupt\n' >"$low_mem_info"
-OMARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
+ANARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
 [[ ! -e $low_mem_dir/omarchy-low-memory.json ]] ||
   fail "unreadable MemTotal does not install the low-memory browser policy"
 pass "unreadable MemTotal skips the low-memory browser policy"

@@ -16,10 +16,10 @@
 
 set -euo pipefail
 
-extensions_dir="$OMARCHY_PATH/default/chromium/extensions"
-crx_dir="$OMARCHY_PATH/default/chromium/crx"
+extensions_dir="$ANARCHY_PATH/default/chromium/extensions"
+crx_dir="$ANARCHY_PATH/default/chromium/crx"
 export OP_ACCOUNT=${OP_ACCOUNT:-omarchy.1password.com}
-vault=${OMARCHY_CHROME_EXTENSION_KEYS_VAULT:-Shared}
+vault=${ANARCHY_CHROME_EXTENSION_KEYS_VAULT:-Shared}
 item="Omarchy Chrome extension keys"
 install_root=/usr/share/omarchy/default/chromium/crx
 
@@ -104,4 +104,4 @@ done
 # profile and kept current from updates.xml.
 printf '%s\n' "${ids[@]}" | jq -R . | jq -s --arg url "file://$install_root/updates.xml" \
   '{ExtensionSettings: (map({key: ., value: {installation_mode: "force_installed", update_url: $url}}) | from_entries)}' \
-  >"$OMARCHY_PATH/default/chromium/policies/chrome-extensions.json"
+  >"$ANARCHY_PATH/default/chromium/policies/chrome-extensions.json"

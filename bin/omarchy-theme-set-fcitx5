@@ -9,7 +9,7 @@ set -euo pipefail
 THEME_SOURCE="$HOME/.local/state/omarchy/current/theme/fcitx5-theme.conf"
 THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/themes/omarchy"
 CLASSICUI_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/fcitx5/conf/classicui.conf"
-PACKAGED_THEME="${OMARCHY_FCITX5_PACKAGED_THEME:-/usr/share/fcitx5/themes/default}"
+PACKAGED_THEME="${ANARCHY_FCITX5_PACKAGED_THEME:-/usr/share/fcitx5/themes/default}"
 ACTIVATE=0
 
 usage() {

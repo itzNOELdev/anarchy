@@ -100,6 +100,6 @@ Saved screenshots go to `~/Pictures/Screenshots` by default. To use another dire
 export OMASNAP_SCREENSHOT_DIR="$HOME/Pictures/Captures"
 ```
 
-You can do the same for screenrecordings using `OMARCHY_SCREENRECORD_DIR`.
+You can do the same for screenrecordings using `ANARCHY_SCREENRECORD_DIR`.
 
 Omasnap, the screenshot tool, creates its screenshot directory automatically. Create the screenrecording directory yourself, then restart Omarchy for either change to take effect.

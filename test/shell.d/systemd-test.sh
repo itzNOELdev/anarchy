@@ -200,14 +200,14 @@ make_sdw_device() {
 }
 
 : >"$sleep_log"
-PATH="$mock_bin:$PATH" OMARCHY_SOUNDWIRE_DEVICES_PATH="$tmpdir/no-soundwire" OMARCHY_SOUNDWIRE_TRIES=5 OMARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
+PATH="$mock_bin:$PATH" ANARCHY_SOUNDWIRE_DEVICES_PATH="$tmpdir/no-soundwire" ANARCHY_SOUNDWIRE_TRIES=5 ANARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
 [[ ! -s $sleep_log ]] || fail "missing SoundWire bus exits without waiting" "$(<"$sleep_log")"
 pass "missing SoundWire bus exits without waiting"
 
 rm -rf "$sdw_dir"
 make_sdw_device "sdw:0:0:025d:1321:01:0" "Unattached" "0" 0
 : >"$sleep_log"
-PATH="$mock_bin:$PATH" OMARCHY_SOUNDWIRE_DEVICES_PATH="$sdw_dir" OMARCHY_SOUNDWIRE_TRIES=5 OMARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
+PATH="$mock_bin:$PATH" ANARCHY_SOUNDWIRE_DEVICES_PATH="$sdw_dir" ANARCHY_SOUNDWIRE_TRIES=5 ANARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
 [[ ! -s $sleep_log ]] || fail "unbound SoundWire peripheral is skipped without waiting" "$(<"$sleep_log")"
 pass "unbound SoundWire peripheral is skipped without waiting"
 
@@ -215,7 +215,7 @@ rm -rf "$sdw_dir"
 make_sdw_device "sdw:0:0:025d:1321:01:0" "Attached" "2" 1
 make_sdw_device "sdw:0:1:025d:0713:01" "Alert" "1" 1
 : >"$sleep_log"
-PATH="$mock_bin:$PATH" OMARCHY_SOUNDWIRE_DEVICES_PATH="$sdw_dir" OMARCHY_SOUNDWIRE_TRIES=5 OMARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
+PATH="$mock_bin:$PATH" ANARCHY_SOUNDWIRE_DEVICES_PATH="$sdw_dir" ANARCHY_SOUNDWIRE_TRIES=5 ANARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
 [[ ! -s $sleep_log ]] || fail "attached and alerting SoundWire peripherals with device numbers return immediately" "$(<"$sleep_log")"
 pass "attached and alerting SoundWire peripherals with device numbers return immediately"
 
@@ -229,7 +229,7 @@ make_sdw_device "sdw:0:0:025d:1321:01:0" "Unattached" "0" 1
   printf '2\n' >"$sdw_dir/sdw:0:0:025d:1321:01:0/device_number"
 ) &
 updater_pid=$!
-PATH="$mock_bin:$PATH" OMARCHY_SOUNDWIRE_DEVICES_PATH="$sdw_dir" OMARCHY_SOUNDWIRE_TRIES=50 OMARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
+PATH="$mock_bin:$PATH" ANARCHY_SOUNDWIRE_DEVICES_PATH="$sdw_dir" ANARCHY_SOUNDWIRE_TRIES=50 ANARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
 wait "$updater_pid"
 sleeps=$(wc -l <"$sleep_log")
 (( sleeps > 0 && sleeps < 49 )) || fail "waits for unattached SoundWire peripheral to enumerate and stops once ready" "sleeps=$sleeps"
@@ -238,7 +238,7 @@ pass "waits for unattached SoundWire peripheral to enumerate and stops once read
 rm -rf "$sdw_dir"
 make_sdw_device "sdw:0:0:025d:1321:01:0" "Attached" "0" 1
 : >"$sleep_log"
-PATH="$mock_bin:$PATH" OMARCHY_SOUNDWIRE_DEVICES_PATH="$sdw_dir" OMARCHY_SOUNDWIRE_TRIES=4 OMARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
+PATH="$mock_bin:$PATH" ANARCHY_SOUNDWIRE_DEVICES_PATH="$sdw_dir" ANARCHY_SOUNDWIRE_TRIES=4 ANARCHY_SOUNDWIRE_DELAY=0.01 "$wait_soundwire"
 sleeps=$(wc -l <"$sleep_log")
 (( sleeps == 3 )) || fail "attached peripheral without a device number times out cleanly" "sleeps=$sleeps"
 pass "attached peripheral without a device number times out cleanly"

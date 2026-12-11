@@ -49,10 +49,10 @@ ShellRoot {
   }
 
   TestCase { id: tc; name: "dock-menu"; when: false }
-  FileView { id: result; path: Quickshell.env("OMARCHY_QML_TEST_RESULT"); atomicWrites: true }
+  FileView { id: result; path: Quickshell.env("ANARCHY_QML_TEST_RESULT"); atomicWrites: true }
 
   Component.onCompleted: {
-    var comp = Qt.createComponent("file://" + Quickshell.env("OMARCHY_PATH") + "/shell/plugins/dock/AppGrid.qml")
+    var comp = Qt.createComponent("file://" + Quickshell.env("ANARCHY_PATH") + "/shell/plugins/dock/AppGrid.qml")
     if (comp.status !== Component.Ready) { check(false, "AppGrid.qml loads: " + comp.errorString()); finish(); return }
     appGrid = comp.createObject(root, { appLibrary: fakeLibrary })
     appGrid.open()

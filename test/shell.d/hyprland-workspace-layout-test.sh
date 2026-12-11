@@ -243,7 +243,7 @@ hl = {
   plugin = { load = function() end },
 }
 
-dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.helpers")
 require("default.hypr.workspace-layouts")
 
@@ -252,7 +252,7 @@ assert(applied[1].workspace == "3", "the restored mode named the wrong workspace
 assert(applied[1].layout == "scrolling", "the restored mode was not the one saved")
 LUA
 
-if ! HOME="$home_dir" XDG_STATE_HOME="$state_home" OMARCHY_PATH="$ROOT" lua "$xdg_probe"; then
+if ! HOME="$home_dir" XDG_STATE_HOME="$state_home" ANARCHY_PATH="$ROOT" lua "$xdg_probe"; then
   fail "a mode saved under XDG_STATE_HOME is restored from there"
 fi
 pass "workspace layout toggle saves and restores through XDG_STATE_HOME"
@@ -389,7 +389,7 @@ hl = {
   plugin = { load = function() end },
 }
 
-dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.helpers")
 require("default.hypr.workspace-layouts")
 
@@ -496,7 +496,7 @@ LUA
 # XDG_STATE_HOME is named here for the same reason the toggle helper names it:
 # the loader reads the saved modes from paths.state_home, so a machine that
 # exports it would load its own saved layouts instead of the fixture below.
-if ! HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" OMARCHY_PATH="$ROOT" \
+if ! HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" ANARCHY_PATH="$ROOT" \
   lua "$lua_script"; then
   fail "a saved floating mode floats the workspace without inventing a layout"
 fi

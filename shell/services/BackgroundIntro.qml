@@ -15,8 +15,8 @@ Item {
 
   property var host: null
   property bool cover: true
-  readonly property bool sessionConsumed: String(sessionMarker.text() || "").trim() === (Quickshell.env("OMARCHY_SESSION_ID") || Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE"))
-  readonly property bool startupNoIntro: Quickshell.env("OMARCHY_STARTUP_NO_INTRO") === "1"
+  readonly property bool sessionConsumed: String(sessionMarker.text() || "").trim() === (Quickshell.env("ANARCHY_SESSION_ID") || Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE"))
+  readonly property bool startupNoIntro: Quickshell.env("ANARCHY_STARTUP_NO_INTRO") === "1"
   property bool startupSettled: sessionConsumed || startupNoIntro
   property bool startupPending: !sessionConsumed
   property bool startupMediaReady: false
@@ -24,8 +24,8 @@ Item {
   property bool checked: false
   property string themeToken: ""
   property string transitionToken: ""
-  readonly property string startupBackgroundPath: Quickshell.env("OMARCHY_STARTUP_BACKGROUND")
-  readonly property string startupSetupPicture: Quickshell.env("OMARCHY_STARTUP_COVER_IMAGE") || ""
+  readonly property string startupBackgroundPath: Quickshell.env("ANARCHY_STARTUP_BACKGROUND")
+  readonly property string startupSetupPicture: Quickshell.env("ANARCHY_STARTUP_COVER_IMAGE") || ""
   property string themeBackground: sessionConsumed && !Util.isVideoPath(startupBackgroundPath) ? startupBackgroundPath : ""
   property var themeNativeSize: null
   property string themeColors: ""
@@ -79,7 +79,7 @@ Item {
     startupRevealing = false
     startupPending = false
     if (startupNoIntro) {
-      var sid = Quickshell.env("OMARCHY_SESSION_ID") || Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
+      var sid = Quickshell.env("ANARCHY_SESSION_ID") || Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
       if (sid && !sessionConsumed) sessionMarker.setText(sid + "\n")
     }
     releaseStartupIntro()
@@ -97,7 +97,7 @@ Item {
 
   // Release a held login intro (owe intro --hold) the instant the startup
   // cover finishes clearing so the video starts cleanly without overlapping
-  // the fading OMARCHY wordmark.
+  // the fading ANARCHY wordmark.
   Socket {
     id: oweIntroPlaySocket
     path: (Quickshell.env("XDG_RUNTIME_DIR") || "") + "/owe/owed.sock"
@@ -214,7 +214,7 @@ Item {
         onTriggered: startupCoverRoot.coverGraceElapsed = true
       }
 
-      // Two-stage dissolve through the splash background: the OMARCHY
+      // Two-stage dissolve through the splash background: the ANARCHY
       // wordmark clears completely first so it never ghosts over the incoming
       // desktop/intro, then the background veil lifts as the held intro starts.
       SequentialAnimation {
@@ -310,7 +310,7 @@ Item {
               layer.enabled: true
               width: Math.min(810, Math.max(0, parent.width / startupCoverPanel.splashUnit - 80)) * startupCoverPanel.splashUnit
               height: width * 19 / 81
-              source: Util.fileUrl(Quickshell.env("OMARCHY_PATH") + "/default/splash/ui/Logo.qml")
+              source: Util.fileUrl(Quickshell.env("ANARCHY_PATH") + "/default/splash/ui/Logo.qml")
               onLoaded: {
                 item.color = Qt.binding(() => Commons.Color.splashAccent)
               }

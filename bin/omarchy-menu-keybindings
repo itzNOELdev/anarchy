@@ -657,7 +657,7 @@ prioritize_entries() {
 translate_binding_records() {
   local language catalog
   language=$(omarchy-language 2>/dev/null) || language=en
-  catalog=$OMARCHY_PATH/default/i18n/$language/keybindings.json
+  catalog=$ANARCHY_PATH/default/i18n/$language/keybindings.json
   if [[ $language == "en" || ! -f $catalog ]]; then
     cat
     return
@@ -717,14 +717,14 @@ keybindings_cache_key() {
     {
       printf 'v23\n'
       printf '%s\n' "$lang"
-      [[ -n $lang ]] && cat "$OMARCHY_PATH/default/i18n/$lang/keybindings.json" 2>/dev/null
+      [[ -n $lang ]] && cat "$ANARCHY_PATH/default/i18n/$lang/keybindings.json" 2>/dev/null
       cat "$key_names_file" 2>/dev/null
       # Hyprland reports Lua binds only by an opaque dispatcher/number, so
       # editing a Lua bind's command leaves `hyprctl binds` unchanged. Hash the
       # Lua config files (including nested regional bindings) scanned by
       # build_lua_bind_cache() too.
       shopt -s nullglob globstar
-      for f in "$HOME/.config/hypr"/**/*.lua "$OMARCHY_PATH/default/hypr/bindings.lua" "$OMARCHY_PATH/default/hypr/bindings"/**/*.lua; do
+      for f in "$HOME/.config/hypr"/**/*.lua "$ANARCHY_PATH/default/hypr/bindings.lua" "$ANARCHY_PATH/default/hypr/bindings"/**/*.lua; do
         [[ -f $f && -r $f ]] || continue
         printf 'lua:%s\n' "$f"
         cat "$f"

@@ -28,9 +28,9 @@ fire() {
     printf '[Groups/0/Items/0]\nName=keyboard-us\n[Groups/0/Items/1]\nName=mozc\n' > "$home/.config/fcitx5/profile"
   fi
 
-  HOME="$home" XDG_CONFIG_HOME="$home/.config" OMARCHY_PATH="$ROOT" \
+  HOME="$home" XDG_CONFIG_HOME="$home/.config" ANARCHY_PATH="$ROOT" \
     TEST_KEYS="$keys" TEST_CLASS="$class" TEST_TAGS="$tags" TEST_LAYOUT="${TEST_LAYOUT:-jp}" lua - <<'LUA'
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
 local real_open = io.open
 io.open = function(path, mode)

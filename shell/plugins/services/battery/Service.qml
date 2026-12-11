@@ -9,7 +9,7 @@ Item {
   id: root
 
   property var shell: null
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string omarchyPath: Quickshell.env("ANARCHY_PATH")
 
   readonly property int batteryThreshold: 10
   property string pendingPowerSource: ""

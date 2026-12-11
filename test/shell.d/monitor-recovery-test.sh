@@ -10,15 +10,15 @@ external_tmp=$(mktemp -d)
 trap 'rm -rf "$external_tmp"' EXIT
 cat >"$external_tmp/hyprctl" <<'SH'
 #!/bin/bash
-if [[ -n ${OMARCHY_TEST_HYPRCTL_FAIL:-} ]]; then
+if [[ -n ${ANARCHY_TEST_HYPRCTL_FAIL:-} ]]; then
   exit 1
 fi
-printf '%s\n' "$OMARCHY_TEST_MONITORS"
+printf '%s\n' "$ANARCHY_TEST_MONITORS"
 SH
 chmod +x "$external_tmp/hyprctl"
 
 external_active() {
-  PATH="$external_tmp:$PATH" OMARCHY_TEST_MONITORS="$1" "$ROOT/bin/omarchy-hyprland-monitor-external-active"
+  PATH="$external_tmp:$PATH" ANARCHY_TEST_MONITORS="$1" "$ROOT/bin/omarchy-hyprland-monitor-external-active"
 }
 
 external_active '[{"name":"eDP-1","disabled":true},{"name":"HDMI-A-1","disabled":false}]' ||
@@ -40,6 +40,6 @@ for bad in 'not-json' '[] trailing-garbage' '{}'; do
 done
 
 rc=0
-OMARCHY_TEST_HYPRCTL_FAIL=1 external_active '' || rc=$?
+ANARCHY_TEST_HYPRCTL_FAIL=1 external_active '' || rc=$?
 (( rc == 2 )) || fail "unreachable hyprctl exits 2" "got=$rc"
 pass "active external monitor helper exits 2 on unanswered or malformed queries"

@@ -4,7 +4,7 @@
 # omarchy:group=network
 # omarchy:args=[down|up]
 
-client=${OMARCHY_SPEEDTEST_BINARY:-/usr/lib/omarchy/speedtest}
+client=${ANARCHY_SPEEDTEST_BINARY:-/usr/lib/omarchy/speedtest}
 
 # Opening the network panel triggers a multi-band hardware scan that can run
 # for 15+ seconds on tri-band Wi-Fi 7 radios. Turning scannerEnabled off only
@@ -17,8 +17,8 @@ abort_wifi_scans() {
     net_path=/sys/class/net
     iw_bin=/usr/bin/iw
   else
-    net_path=${OMARCHY_NET_PATH:-/sys/class/net}
-    iw_bin=${OMARCHY_IW_BINARY:-/usr/bin/iw}
+    net_path=${ANARCHY_NET_PATH:-/sys/class/net}
+    iw_bin=${ANARCHY_IW_BINARY:-/usr/bin/iw}
   fi
 
   [[ -x $iw_bin ]] || return 0
@@ -47,6 +47,6 @@ else
   abort_wifi_scans
   # The client replaces this script, so the panel stopping it stops the
   # transfers, and checks it still belongs to the panel that started it.
-  export OMARCHY_SPEEDTEST_PARENT_PID=$PPID
+  export ANARCHY_SPEEDTEST_PARENT_PID=$PPID
   exec "$client" "$1"
 fi

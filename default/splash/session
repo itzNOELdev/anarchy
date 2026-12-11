@@ -105,10 +105,10 @@ if [ -z "$layout" ] && [ -n "$keymap" ] && [ "$keymap" != us ] && [ "$keymap" !=
   touch "$run/console-keys"
 fi
 
-export OMARCHY_SPLASH_XKBLAYOUT="$layout"
-export OMARCHY_SPLASH_XKBVARIANT="$(setting XKBVARIANT)"
-export OMARCHY_SPLASH_XKBMODEL="$(setting XKBMODEL)"
-export OMARCHY_SPLASH_XKBOPTIONS="$(setting XKBOPTIONS)"
+export ANARCHY_SPLASH_XKBLAYOUT="$layout"
+export ANARCHY_SPLASH_XKBVARIANT="$(setting XKBVARIANT)"
+export ANARCHY_SPLASH_XKBMODEL="$(setting XKBMODEL)"
+export ANARCHY_SPLASH_XKBOPTIONS="$(setting XKBOPTIONS)"
 # Plymouth composed dead keys with the C locale's table.
 unset LANG LC_ALL LC_CTYPE
 
@@ -118,7 +118,7 @@ unset LANG LC_ALL LC_CTYPE
 # Clear both on native KMS so omarchy-splashd uses each output's EDID.
 write_scale_hint() {
   local card=${devices%%:*} modes mode="" w="" h="" short=0 chassis="" scale=1
-  unset OMARCHY_SPLASH_SCALE
+  unset ANARCHY_SPLASH_SCALE
   rm -f /run/omarchy-splash-scale
   [ "$devices" = "$firmware" ] || return 0
   for modes in /sys/class/drm/"${card##*/}"-*/modes; do
@@ -159,14 +159,14 @@ write_scale_hint() {
         ;;
     esac
   fi
-  export OMARCHY_SPLASH_SCALE="$scale"
+  export ANARCHY_SPLASH_SCALE="$scale"
   echo "$w $h $scale" >/run/omarchy-splash-scale
   chmod 0644 /run/omarchy-splash-scale
 }
 
 while :; do
   write_scale_hint
-  export OMARCHY_SPLASH_DRM_DEVICES="$devices"
+  export ANARCHY_SPLASH_DRM_DEVICES="$devices"
   /usr/lib/omarchy-splash/omarchy-splashd
   status=$?
   [ -d "$run" ] && [ ! -e "$run/stopping" ] || exit "$status"

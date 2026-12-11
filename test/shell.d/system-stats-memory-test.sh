@@ -69,9 +69,9 @@ EOF
 chmod +x "$mock_bin"/*
 
 run_mem() {
-  OMARCHY_MEMINFO=${MEMINFO:-$meminfo} \
-  OMARCHY_ZONEINFO=${ZONEINFO:-$zoneinfo} \
-  OMARCHY_PROC_ROOT=$proc_dir \
+  ANARCHY_MEMINFO=${MEMINFO:-$meminfo} \
+  ANARCHY_ZONEINFO=${ZONEINFO:-$zoneinfo} \
+  ANARCHY_PROC_ROOT=$proc_dir \
   MOCK_PROFILE=${MOCK_PROFILE:-} \
   MOCK_MODELS=${MOCK_MODELS:-} \
   PATH="$mock_bin:$ROOT/bin:/usr/bin:/bin" \
@@ -99,7 +99,7 @@ out=$(MEMINFO=$meminfo_swap \
 pass "discrete GPU, running models, and swap render accurately"
 
 # CPU-only fallback and CLI routing.
-out=$(OMARCHY_MEMINFO=$meminfo OMARCHY_ZONEINFO=$zoneinfo OMARCHY_PROC_ROOT=$proc_dir MOCK_PROFILE='{"gpus":[]}' \
+out=$(ANARCHY_MEMINFO=$meminfo ANARCHY_ZONEINFO=$zoneinfo ANARCHY_PROC_ROOT=$proc_dir MOCK_PROFILE='{"gpus":[]}' \
   PATH="$mock_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/bin/omarchy" system stats memory)
 [[ $out == *"Available for models   28.0 GiB   (27.5 GiB free & cache + 0.5 GiB GPU reclaimable)"* ]] || fail "cpu: $out"
 pass "CPU-only fallback and omarchy system stats memory route work"

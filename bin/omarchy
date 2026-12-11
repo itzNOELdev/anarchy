@@ -2,13 +2,13 @@
 
 set -o pipefail
 
-OMARCHY_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-OMARCHY_SYSTEM_BIN_DIR="${OMARCHY_SYSTEM_BIN_DIR-/usr/bin}"
-OMARCHY_PACKAGED_BIN_DIR="${OMARCHY_PACKAGED_BIN_DIR:-/usr/share/omarchy/bin}"
-OMARCHY_BIN_DIRS=("$OMARCHY_BIN_DIR")
-if [[ -n $OMARCHY_SYSTEM_BIN_DIR && -d $OMARCHY_SYSTEM_BIN_DIR && ! $OMARCHY_SYSTEM_BIN_DIR -ef $OMARCHY_BIN_DIR ]] &&
-  OMARCHY_SYSTEM_BIN_DIR=$(cd -- "$OMARCHY_SYSTEM_BIN_DIR" 2>/dev/null && pwd); then
-  OMARCHY_BIN_DIRS+=("$OMARCHY_SYSTEM_BIN_DIR")
+ANARCHY_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+ANARCHY_SYSTEM_BIN_DIR="${ANARCHY_SYSTEM_BIN_DIR-/usr/bin}"
+ANARCHY_PACKAGED_BIN_DIR="${ANARCHY_PACKAGED_BIN_DIR:-/usr/share/omarchy/bin}"
+ANARCHY_BIN_DIRS=("$ANARCHY_BIN_DIR")
+if [[ -n $ANARCHY_SYSTEM_BIN_DIR && -d $ANARCHY_SYSTEM_BIN_DIR && ! $ANARCHY_SYSTEM_BIN_DIR -ef $ANARCHY_BIN_DIR ]] &&
+  ANARCHY_SYSTEM_BIN_DIR=$(cd -- "$ANARCHY_SYSTEM_BIN_DIR" 2>/dev/null && pwd); then
+  ANARCHY_BIN_DIRS+=("$ANARCHY_SYSTEM_BIN_DIR")
 fi
 METADATA_SCAN_LIMIT=80
 
@@ -562,7 +562,7 @@ command_file_usable() {
   [[ -f $file && -x $file ]] || return 1
 
   # A dev checkout replaces the runtime commands linked from the packaged tree.
-  [[ $dir == "$OMARCHY_BIN_DIR" || ! $OMARCHY_PACKAGED_BIN_DIR/${file##*/} -ef $file ]]
+  [[ $dir == "$ANARCHY_BIN_DIR" || ! $ANARCHY_PACKAGED_BIN_DIR/${file##*/} -ef $file ]]
 }
 
 resolve_binary_path() {
@@ -570,7 +570,7 @@ resolve_binary_path() {
   local dir=""
   local candidate=""
 
-  for dir in "${OMARCHY_BIN_DIRS[@]}"; do
+  for dir in "${ANARCHY_BIN_DIRS[@]}"; do
     candidate="$dir/$binary"
     if command_file_usable "$dir" "$candidate"; then
       RESOLVED_BINARY_PATH="$candidate"
@@ -591,7 +591,7 @@ collect_command_files() {
   local -A seen=()
 
   collected_files_ref=()
-  for dir in "${OMARCHY_BIN_DIRS[@]}"; do
+  for dir in "${ANARCHY_BIN_DIRS[@]}"; do
     for file in "$dir/$prefix"*; do
       command_file_usable "$dir" "$file" || continue
       binary="${file##*/}"
@@ -625,13 +625,13 @@ load_route_candidates() {
 
   [[ $first =~ ^[[:alnum:]][[:alnum:]_-]*$ ]] || return 1
 
-  if (( ${#OMARCHY_BIN_DIRS[@]} == 1 )); then
-    grep_files=("$OMARCHY_BIN_DIR"/omarchy-*)
+  if (( ${#ANARCHY_BIN_DIRS[@]} == 1 )); then
+    grep_files=("$ANARCHY_BIN_DIR"/omarchy-*)
   else
     collect_command_files grep_files "omarchy-"
   fi
 
-  for dir in "${OMARCHY_BIN_DIRS[@]}"; do
+  for dir in "${ANARCHY_BIN_DIRS[@]}"; do
     for file in "$dir/omarchy-$first"-*; do
       command_file_usable "$dir" "$file" || continue
       binary="${file##*/}"
@@ -683,7 +683,7 @@ group_has_child_commands() {
   local dir=""
   local file=""
 
-  for dir in "${OMARCHY_BIN_DIRS[@]}"; do
+  for dir in "${ANARCHY_BIN_DIRS[@]}"; do
     for file in "$dir/omarchy-$group"-*; do
       command_file_usable "$dir" "$file" && return 0
     done
@@ -1147,7 +1147,7 @@ parse_commands_args() {
   done
 
   if [[ $check == "true" ]]; then
-    OMARCHY_BIN_DIRS=("$OMARCHY_BIN_DIR")
+    ANARCHY_BIN_DIRS=("$ANARCHY_BIN_DIR")
   fi
   load_commands
 

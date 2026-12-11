@@ -19,8 +19,8 @@ mkdir -p "$mock_bin" "$work_dir"
 
 cat >"$mock_bin/systemctl" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_SYSTEMCTL_LOG"
-[[ ${OMARCHY_TEST_SYSTEMCTL_FAIL:-false} != "true" ]] || exit 1
+printf '%s\n' "$*" >>"$ANARCHY_TEST_SYSTEMCTL_LOG"
+[[ ${ANARCHY_TEST_SYSTEMCTL_FAIL:-false} != "true" ]] || exit 1
 unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 if [[ ${1:-} == "--user" && ${2:-} == "enable" && -n ${3:-} ]]; then
   mkdir -p "$unit_dir/graphical-session.target.wants"
@@ -32,17 +32,17 @@ SH
 
 cat >"$mock_bin/nm-online" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_NM_ONLINE_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_NM_ONLINE_LOG"
 SH
 
 cat >"$mock_bin/omarchy-default-agent" <<'SH'
 #!/bin/bash
-printf '%s\n' "${OMARCHY_TEST_DEFAULT_AGENT:-agy}"
+printf '%s\n' "${ANARCHY_TEST_DEFAULT_AGENT:-agy}"
 SH
 
 cat >"$mock_bin/omarchy-agent-account-home" <<'SH'
 #!/bin/bash
-printf '%s\n' "${OMARCHY_TEST_ACCOUNT_HOME:-}"
+printf '%s\n' "${ANARCHY_TEST_ACCOUNT_HOME:-}"
 SH
 
 cat >"$mock_bin/omarchy-cmd-missing" <<'SH'
@@ -52,7 +52,7 @@ SH
 
 cat >"$mock_bin/omarchy-notification-send" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_NOTIFY_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_NOTIFY_LOG"
 SH
 
 cat >"$mock_bin/omarchy-launch-tui" <<'SH'
@@ -62,24 +62,24 @@ cat >"$mock_bin/omarchy-launch-tui" <<'SH'
   printf 'ARGS='
   printf '%q ' "$@"
   printf '\n'
-} >"$OMARCHY_TEST_TUI_LOG"
+} >"$ANARCHY_TEST_TUI_LOG"
 SH
 
 chmod +x "$mock_bin"/*
 
 run_resume() {
   env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME \
-    -u OMARCHY_AGENT_CLAUDE_HOME -u OMARCHY_AGENT_CODEX_HOME -u OMARCHY_AGENT_GROK_HOME \
+    -u ANARCHY_AGENT_CLAUDE_HOME -u ANARCHY_AGENT_CODEX_HOME -u ANARCHY_AGENT_GROK_HOME \
     -u INVOCATION_ID \
     HOME="$test_home" \
     XDG_CONFIG_HOME="$test_home/.config" \
     XDG_STATE_HOME="$test_home/.local/state" \
-    OMARCHY_PATH="$ROOT" \
+    ANARCHY_PATH="$ROOT" \
     PATH="$mock_bin:$ROOT/bin:$PATH" \
-    OMARCHY_TEST_SYSTEMCTL_LOG="$systemctl_log" \
-    OMARCHY_TEST_TUI_LOG="$tui_log" \
-    OMARCHY_TEST_NOTIFY_LOG="$notify_log" \
-    OMARCHY_TEST_NM_ONLINE_LOG="$nm_online_log" \
+    ANARCHY_TEST_SYSTEMCTL_LOG="$systemctl_log" \
+    ANARCHY_TEST_TUI_LOG="$tui_log" \
+    ANARCHY_TEST_NOTIFY_LOG="$notify_log" \
+    ANARCHY_TEST_NM_ONLINE_LOG="$nm_online_log" \
     "$ROOT/bin/omarchy-agent-resume" "$@"
 }
 
@@ -98,7 +98,7 @@ run_resume set --agent agy --session conv-123 --dir "$work_dir" --prompt "Check 
 run_resume --active || fail "active after arming"
 [[ -f $state_file && $(stat -c '%a' "$state_file") == "600" ]] || fail "state file exists with 0600 permissions"
 grep -qxF "KillMode=process" "$unit_file" || fail "unit sets KillMode=process so uwsm-app child survives oneshot exit"
-grep -qxF "ConditionEnvironment=OMARCHY_PATH" "$unit_file" || fail "unit guards OMARCHY_PATH"
+grep -qxF "ConditionEnvironment=ANARCHY_PATH" "$unit_file" || fail "unit guards ANARCHY_PATH"
 grep -qxF "ConditionEnvironment=WAYLAND_DISPLAY" "$unit_file" || fail "unit guards WAYLAND_DISPLAY"
 grep -qxF -- "--user enable omarchy-agent-resume.service" "$systemctl_log" || fail "unit is enabled on set"
 
@@ -117,18 +117,18 @@ runtime_dir="$test_tmp/runtime"
 mkdir -p "$runtime_dir"
 mkfifo "$runtime_dir/uwsm-app-daemon-in" "$runtime_dir/uwsm-app-daemon-out"
 env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME \
-  -u OMARCHY_AGENT_CLAUDE_HOME -u OMARCHY_AGENT_CODEX_HOME -u OMARCHY_AGENT_GROK_HOME \
+  -u ANARCHY_AGENT_CLAUDE_HOME -u ANARCHY_AGENT_CODEX_HOME -u ANARCHY_AGENT_GROK_HOME \
   INVOCATION_ID="test-systemd-invocation" \
   XDG_RUNTIME_DIR="$runtime_dir" \
   HOME="$test_home" \
   XDG_CONFIG_HOME="$test_home/.config" \
   XDG_STATE_HOME="$test_home/.local/state" \
-  OMARCHY_PATH="$ROOT" \
+  ANARCHY_PATH="$ROOT" \
   PATH="$mock_bin:$ROOT/bin:$PATH" \
-  OMARCHY_TEST_SYSTEMCTL_LOG="$systemctl_log" \
-  OMARCHY_TEST_TUI_LOG="$tui_log" \
-  OMARCHY_TEST_NOTIFY_LOG="$notify_log" \
-  OMARCHY_TEST_NM_ONLINE_LOG="$nm_online_log" \
+  ANARCHY_TEST_SYSTEMCTL_LOG="$systemctl_log" \
+  ANARCHY_TEST_TUI_LOG="$tui_log" \
+  ANARCHY_TEST_NOTIFY_LOG="$notify_log" \
+  ANARCHY_TEST_NM_ONLINE_LOG="$nm_online_log" \
   "$ROOT/bin/omarchy-agent-resume" run
 ! run_resume --active || fail "one-shot resume auto-disarms after run"
 [[ ! -e $state_file && ! -L $wants_link ]] || fail "state and wants symlink are removed after run"
@@ -144,24 +144,24 @@ pass "agy resume disarms without daemon-reload, waits for network under systemd,
 # Claude preserves explicit CLAUDE_CONFIG_DIR through omarchy-agent for uwsm launch
 rm -f "$tui_log"
 HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" XDG_STATE_HOME="$test_home/.local/state" \
-  OMARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" \
-  OMARCHY_TEST_SYSTEMCTL_LOG="$systemctl_log" OMARCHY_TEST_TUI_LOG="$tui_log" \
-  OMARCHY_TEST_NOTIFY_LOG="$notify_log" \
+  ANARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" \
+  ANARCHY_TEST_SYSTEMCTL_LOG="$systemctl_log" ANARCHY_TEST_TUI_LOG="$tui_log" \
+  ANARCHY_TEST_NOTIFY_LOG="$notify_log" \
   CLAUDE_CONFIG_DIR="$test_home/.claude-work" \
   "$ROOT/bin/omarchy-agent-resume" set --agent claude --session sess-456 --dir "$work_dir" --prompt "Inspect crash" >/dev/null
 run_resume run
 ! run_resume --active || fail "claude resume auto-disarms after run"
 tui_out=$(cat "$tui_log")
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CLAUDE_CONFIG_DIR OMARCHY_AGENT_CLAUDE_HOME=$test_home/.claude-work CLAUDE_CONFIG_DIR=$test_home/.claude-work claude --permission-mode auto --resume sess-456 -- Inspect\\ crash "* ]] ||
+[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CLAUDE_CONFIG_DIR ANARCHY_AGENT_CLAUDE_HOME=$test_home/.claude-work CLAUDE_CONFIG_DIR=$test_home/.claude-work claude --permission-mode auto --resume sess-456 -- Inspect\\ crash "* ]] ||
   fail "claude resume carries CLAUDE_CONFIG_DIR and pin and passes --resume" "$tui_out"
 pass "claude resume preserves account home and pin through uwsm launch"
 
 # Main account (empty home) is preserved even if active account changes before login
 rm -f "$tui_log"
-OMARCHY_TEST_ACCOUNT_HOME="" run_resume set --agent codex --continue --dir "$work_dir" --prompt "Resume Main" >/dev/null
-OMARCHY_TEST_ACCOUNT_HOME="$test_home/.codex-work" run_resume run
+ANARCHY_TEST_ACCOUNT_HOME="" run_resume set --agent codex --continue --dir "$work_dir" --prompt "Resume Main" >/dev/null
+ANARCHY_TEST_ACCOUNT_HOME="$test_home/.codex-work" run_resume run
 tui_out=$(cat "$tui_log")
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CODEX_HOME OMARCHY_AGENT_CODEX_HOME= codex --approve-for-me resume --last -- Resume\\ Main "* ]] ||
+[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CODEX_HOME ANARCHY_AGENT_CODEX_HOME= codex --approve-for-me resume --last -- Resume\\ Main "* ]] ||
   fail "codex Main account stays pinned even after switching active account" "$tui_out"
 pass "Main account is preserved across account switches before login"
 
@@ -198,16 +198,16 @@ esac
 SH
 chmod +x "$mock_bin/omarchy-models"
 rm -f "$tui_log"
-OMARCHY_TEST_DEFAULT_AGENT="" run_resume set --local-model big --continue --dir "$work_dir" >/dev/null ||
+ANARCHY_TEST_DEFAULT_AGENT="" run_resume set --local-model big --continue --dir "$work_dir" >/dev/null ||
   fail "a local model needs no default agent"
 [[ $(run_resume status) == *"agent:    pi"* ]] || fail "a local model resumes in pi"
-OMARCHY_TEST_DEFAULT_AGENT="local" run_resume set --continue --dir "$work_dir" >/dev/null ||
+ANARCHY_TEST_DEFAULT_AGENT="local" run_resume set --continue --dir "$work_dir" >/dev/null ||
   fail "default agent local resolves its model"
 [[ $(run_resume status) == *"agent:    pi"* && $(run_resume status) == *"model:    small (local)"* ]] ||
   fail "default agent local records pi and the last local model" "$(run_resume status)"
 mkdir -p "$test_home/.config/omarchy/defaults"
 echo "big" >"$test_home/.config/omarchy/defaults/local-model"
-OMARCHY_TEST_DEFAULT_AGENT="local" run_resume set --continue --dir "$work_dir" >/dev/null
+ANARCHY_TEST_DEFAULT_AGENT="local" run_resume set --continue --dir "$work_dir" >/dev/null
 [[ $(run_resume status) == *"model:    big (local)"* ]] ||
   fail "default agent local prefers the pinned local model" "$(run_resume status)"
 rm -f "$test_home/.config/omarchy/defaults/local-model"
@@ -281,10 +281,10 @@ pass "pi, opencode, kilo, and hermes launch with exact flags through omarchy-age
 ! run_resume set --agent hermes --session s1 --prompt "bad" 2>/dev/null || fail "rejects --session for unsupported harness"
 
 run_resume set --agent agy --session keep-me --dir "$work_dir" --prompt "Keep this" >/dev/null
-! OMARCHY_TEST_SYSTEMCTL_FAIL=true run_resume set --agent claude --prompt "fail" 2>/dev/null || fail "fails when systemctl enable fails"
+! ANARCHY_TEST_SYSTEMCTL_FAIL=true run_resume set --agent claude --prompt "fail" 2>/dev/null || fail "fails when systemctl enable fails"
 run_resume --active || fail "previous arming survives failed re-arm"
 [[ $(jq -r '.session' "$state_file") == "keep-me" ]] || fail "previous state is untouched on failed re-arm"
 run_resume off >/dev/null
-! OMARCHY_TEST_SYSTEMCTL_FAIL=true run_resume set --agent agy --prompt "fail" 2>/dev/null || fail "fails when initial systemctl enable fails"
+! ANARCHY_TEST_SYSTEMCTL_FAIL=true run_resume set --agent agy --prompt "fail" 2>/dev/null || fail "fails when initial systemctl enable fails"
 [[ ! -e $state_file && ! -e $unit_file ]] || fail "cleans up unit if initial systemctl enable fails"
 pass "validates agent and flags at set time and preserves prior state on systemctl failure"

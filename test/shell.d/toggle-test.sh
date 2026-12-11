@@ -55,7 +55,7 @@ pass "bar off disables bar-off toggle"
 # The gaps half of full screen copies a flag file in and reloads Hyprland, so
 # give it this checkout to copy from and a hyprctl that answers without a
 # compositor.
-export OMARCHY_PATH="$ROOT"
+export ANARCHY_PATH="$ROOT"
 stub_bin="$TMPDIR/bin"
 mkdir -p "$stub_bin"
 printf '#!/bin/bash\nexit 0\n' >"$stub_bin/hyprctl"

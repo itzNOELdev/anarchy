@@ -47,7 +47,7 @@ hook="$ROOT/default/systemd/system-sleep/omarchy-intel-lpmd-wake-boost"
 run_hook() {
   : >"$calls"
   PATH="$mock_bin:$PATH" \
-    OMARCHY_LPMD_CONTROL="$1" \
+    ANARCHY_LPMD_CONTROL="$1" \
     LPMD_ACTIVE="$2" \
     POWER_PROFILE="${3-balanced}" \
     FAIL_SYSTEMD_RUN="${4:-0}" \

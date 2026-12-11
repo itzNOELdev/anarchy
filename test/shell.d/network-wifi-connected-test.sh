@@ -40,7 +40,7 @@ SH
 chmod +x "$stub_bin"/*
 
 connected() {
-  OMARCHY_NET_CLASS_PATH="$net_class" PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-network-wifi-connected"
+  ANARCHY_NET_CLASS_PATH="$net_class" PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-network-wifi-connected"
 }
 
 ROUTE_DEV=wlan0 connected || fail "an activated Wi-Fi default route is connected Wi-Fi"
@@ -97,7 +97,7 @@ printf 'printf "setup-agent\\n" >>"$WIFI_LOG"\n' >"$wifi_root/default/first-run/
 printf 'printf "setup-fingerprint\\n" >>"$WIFI_LOG"\n' >"$wifi_root/default/first-run/setup-fingerprint.hook"
 
 (
-  export PATH="$wifi_bin:$PATH" OMARCHY_PATH="$wifi_root" WIFI_LOG="$wifi_log" WIFI_ATTEMPTS="$wifi_attempts"
+  export PATH="$wifi_bin:$PATH" ANARCHY_PATH="$wifi_root" WIFI_LOG="$wifi_log" WIFI_ATTEMPTS="$wifi_attempts"
   source "$ROOT/default/first-run/wifi.sh"
   wait
 )

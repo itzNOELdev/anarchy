@@ -125,7 +125,7 @@ grep -F 'hl.device({ name = "touchpad\"' "$log_file" >/dev/null ||
   fail "hyprctl eval Lua-quotes quotes in the device name" "$(<"$log_file")"
 pass "touchpad disable treats USB device names as data"
 
-HOME="$home_dir" XDG_STATE_HOME="$xdg_decoy" OMARCHY_PATH="$ROOT" MARKER="$marker" lua - <<'LUA'
+HOME="$home_dir" XDG_STATE_HOME="$xdg_decoy" ANARCHY_PATH="$ROOT" MARKER="$marker" lua - <<'LUA'
 local seen = {}
 hl = {
   device = function(opts)
@@ -140,7 +140,7 @@ hl = {
   plugin = { load = function() end },
 }
 
-dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.toggles")
 assert(#seen == 1, "reload disables one device")
 assert(seen[1].enabled == false)
@@ -159,7 +159,7 @@ run_toggle touchpad off
 [[ $(<"$name_file") == "$poc_name" ]] || fail "PoC device name is stored only as data"
 [[ ! -e $state_lua ]] || fail "PoC device name is not written as Lua"
 
-HOME="$home_dir" XDG_STATE_HOME="$xdg_decoy" OMARCHY_PATH="$ROOT" \
+HOME="$home_dir" XDG_STATE_HOME="$xdg_decoy" ANARCHY_PATH="$ROOT" \
   POC_NAME="$poc_name" EVAL_SNIPPET="$(<"$log_file")" lua - <<'LUA'
 local poc = os.getenv("POC_NAME")
 local snippet = os.getenv("EVAL_SNIPPET")
@@ -188,7 +188,7 @@ assert(load('hl.device({ name = "' .. poc .. '", enabled = false })', "unquoted"
 assert(executed == true, "unquoted interpolation is the Lua injection")
 
 seen, executed = {}, false
-dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.toggles")
 assert(executed == false, "reload must not run os.execute")
 assert(#seen == 1)
@@ -247,7 +247,7 @@ printf 'hl.device({ name = "trackpad"})os.execute("touch %s")--", enabled = fals
   >"$reload_state/touchpad-disabled.lua"
 printf 'elan-touchpad\n' >"$reload_state/touchpad-disabled-name"
 
-HOME="$reload_home" XDG_STATE_HOME="$reload_home/.local/state" OMARCHY_PATH="$ROOT" lua - <<'LUA'
+HOME="$reload_home" XDG_STATE_HOME="$reload_home/.local/state" ANARCHY_PATH="$ROOT" lua - <<'LUA'
 local disabled = {}
 hl = {
   device = function(opts) table.insert(disabled, opts) end,
@@ -255,7 +255,7 @@ hl = {
   on = function() end,
   plugin = { load = function() end },
 }
-dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.toggles")
 assert(#disabled == 1, "only the current name-file disable is applied")
 assert(disabled[1].name == "elan-touchpad", "disable uses the stored device name")

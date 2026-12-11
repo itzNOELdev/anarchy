@@ -402,8 +402,8 @@ def synthesize_speech(
     return client.synthesize(cleaned, voice=voice, speed=speed)
 
   env = os.environ.copy()
-  env["OMARCHY_VOICE_NAME"] = voice
-  env["OMARCHY_VOICE_SPEED"] = f"{speed:.2f}"
+  env["ANARCHY_VOICE_NAME"] = voice
+  env["ANARCHY_VOICE_SPEED"] = f"{speed:.2f}"
   proc = subprocess.Popen(
     [str(plugin)],
     stdin=subprocess.PIPE,
@@ -501,7 +501,7 @@ def save_effect_preference(effect: str) -> str:
 
 
 def runtime_dir() -> Path:
-  override = os.environ.get("OMARCHY_VOICE_RUNTIME_DIR", "").strip()
+  override = os.environ.get("ANARCHY_VOICE_RUNTIME_DIR", "").strip()
   if override and os.path.isabs(override):
     return Path(override)
   xdg = os.environ.get("XDG_RUNTIME_DIR", "").strip()

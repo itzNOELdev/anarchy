@@ -109,7 +109,7 @@ cp "$ROOT/default/systemd/user/omarchy-camera-relay.service" \
 
 run_tuning() {
   PATH="$work/bin:$PATH" \
-    OMARCHY_PATH="$work/omarchy" \
+    ANARCHY_PATH="$work/omarchy" \
     XDG_CONFIG_HOME="$work/config" \
     MOCK_DMI_MATCH="${MOCK_DMI_MATCH:-TESTFRONT}" \
     MOCK_ACTIVE_FILE="$work/relay-active" \
@@ -178,7 +178,7 @@ for _ in {1..30}; do
   sleep 0.05
 done
 : >"$CALLS"
-OMARCHY_CAMERA_RELAY_SOCKET="$live_sock" run_tuning set gamma=1.75 contrast=1.15 saturation=1.25 brightness=-0.10 warmth=0.25 tint=-0.15 >/dev/null
+ANARCHY_CAMERA_RELAY_SOCKET="$live_sock" run_tuning set gamma=1.75 contrast=1.15 saturation=1.25 brightness=-0.10 warmth=0.25 tint=-0.15 >/dev/null
 wait "$rx_pid" || fail "live socket receiver captured datagram"
 grep -q "gamma=1.75 contrast=1.15 saturation=1.25 brightness=-0.10 warmth=0.25 tint=-0.15" "$live_rx" || fail "set sends live tuning datagram to relay socket"
 grep -q "GAMMA=1.75" "$work/config/omarchy/camera-relay.env" || fail "live hot-apply still persists camera-relay.env"
@@ -192,7 +192,7 @@ grep -q "TINT=-0.15" "$work/config/omarchy/camera-relay.env" || fail "tint persi
 grep -v '^RELAY_SCHEMA=' "$work/config/omarchy/camera-relay.env" >"$work/legacy-env"
 mv "$work/legacy-env" "$work/config/omarchy/camera-relay.env"
 : >"$CALLS"
-OMARCHY_CAMERA_RELAY_SOCKET="$live_sock" run_tuning set warmth=0.30 >/dev/null
+ANARCHY_CAMERA_RELAY_SOCKET="$live_sock" run_tuning set warmth=0.30 >/dev/null
 grep -q "restart omarchy-camera-relay.service" "$CALLS" || fail "schema upgrade restarts older relay once instead of using live socket"
 grep -qx "RELAY_SCHEMA=2" "$work/config/omarchy/camera-relay.env" || fail "schema upgrade writes RELAY_SCHEMA=2"
 
@@ -205,9 +205,9 @@ MOCK_RELAY_OUT="$work/relay-out"
 export MOCK_RELAY_OUT
 PATH="$work/bin:$PATH" \
   XDG_CONFIG_HOME="$work/config" \
-  OMARCHY_V4L_VIRTUAL_PATH="$work/v4l" \
-  OMARCHY_DEV_PATH="$work/dev" \
-  OMARCHY_V4L2_RELAYD_BIN="$work/bin/mock-relayd" \
+  ANARCHY_V4L_VIRTUAL_PATH="$work/v4l" \
+  ANARCHY_DEV_PATH="$work/dev" \
+  ANARCHY_V4L2_RELAYD_BIN="$work/bin/mock-relayd" \
   "$ROOT/bin/omarchy-camera-relay"
 grep -q "LIBCAMERA_IPA_CONFIG_PATH=$work/config/omarchy/camera/ipa:$work/omarchy/default/camera/tunings/test-front/ipa" "$MOCK_RELAY_OUT" ||
   fail "user IPA dir takes precedence over shipped tuning IPA dir"
@@ -219,14 +219,14 @@ grep -q "device=$work/dev/video50" "$MOCK_RELAY_OUT" ||
 # --wait-ready succeeds when v4l2-ctl reports Video Capture
 PATH="$work/bin:$PATH" \
   XDG_CONFIG_HOME="$work/config" \
-  OMARCHY_V4L_VIRTUAL_PATH="$work/v4l" \
-  OMARCHY_DEV_PATH="$work/dev" \
+  ANARCHY_V4L_VIRTUAL_PATH="$work/v4l" \
+  ANARCHY_DEV_PATH="$work/dev" \
   "$ROOT/bin/omarchy-camera-relay" --wait-ready || fail "--wait-ready succeeds on Video Capture"
 
 # 6. First-class 'omarchy-camera' CLI controls read, set, reset, and live-apply
 run_camera() {
   PATH="$work/bin:$PATH" \
-    OMARCHY_PATH="$work/omarchy" \
+    ANARCHY_PATH="$work/omarchy" \
     XDG_CONFIG_HOME="$work/config" \
     MOCK_DMI_MATCH="${MOCK_DMI_MATCH:-TESTFRONT}" \
     MOCK_ACTIVE_FILE="$work/relay-active" \
@@ -274,7 +274,7 @@ for _ in {1..30}; do
   [[ -S $live_sock2 ]] && break
   sleep 0.05
 done
-OMARCHY_CAMERA_RELAY_SOCKET="$live_sock2" run_camera warmth --live 0.45 >/dev/null
+ANARCHY_CAMERA_RELAY_SOCKET="$live_sock2" run_camera warmth --live 0.45 >/dev/null
 wait "$rx_pid2" || fail "omarchy-camera --live delivered datagram"
 grep -qx "warmth=0.45" "$live_rx2" || fail "omarchy-camera --live sent expected payload"
 [[ $(run_camera warmth) == "0.00" ]] || fail "omarchy-camera --live does not overwrite saved config"
@@ -318,10 +318,10 @@ grep -qx "SENSOR_DIGITAL_GAIN=2048" "$work/config/omarchy/camera-relay.env" ||
 : >"$CALLS"
 PATH="$work/bin:$PATH" \
   XDG_CONFIG_HOME="$work/config" \
-  OMARCHY_V4L_VIRTUAL_PATH="$work/v4l" \
-  OMARCHY_V4L_CLASS_PATH="$work/v4l-class" \
-  OMARCHY_DEV_PATH="$work/dev" \
-  OMARCHY_V4L2_RELAYD_BIN="$work/bin/mock-relayd" \
+  ANARCHY_V4L_VIRTUAL_PATH="$work/v4l" \
+  ANARCHY_V4L_CLASS_PATH="$work/v4l-class" \
+  ANARCHY_DEV_PATH="$work/dev" \
+  ANARCHY_V4L2_RELAYD_BIN="$work/bin/mock-relayd" \
   "$ROOT/bin/omarchy-camera-relay"
 grep -qx "v4l2-ctl -d $work/dev/v4l-subdev25 -c digital_gain=2048" "$CALLS" ||
   fail "relay applies sensor_digital_gain to matching subdev"

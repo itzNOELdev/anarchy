@@ -35,7 +35,7 @@ run_envs() {
   env -i \
     HOME="$test_tmp" \
     PATH="$stub_bin:/usr/bin:/bin" \
-    _OMARCHY_ENV_BOOTSTRAPPED=1 \
+    _ANARCHY_ENV_BOOTSTRAPPED=1 \
     LANG=C.UTF-8 \
     TEST_CALLS="$calls" \
     "$@" \

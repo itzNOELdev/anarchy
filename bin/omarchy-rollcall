@@ -19,7 +19,7 @@
 set -uo pipefail
 
 # Tests point this at a fake tree holding sys/, proc/, dev/ and run/udev/.
-root=${OMARCHY_ROLLCALL_ROOT:-}
+root=${ANARCHY_ROLLCALL_ROOT:-}
 sys=$root/sys
 proc=$root/proc
 udev_data=$root/run/udev/data
@@ -101,12 +101,12 @@ describe_pci() {
 }
 
 laptop() {
-  OMARCHY_ACPI_LID_PATH=$proc/acpi/button/lid OMARCHY_INPUT_CLASS_PATH=$sys/class/input \
-    OMARCHY_DMI_CHASSIS_TYPE_PATH=$sys/class/dmi/id/chassis_type omarchy-hw-laptop
+  ANARCHY_ACPI_LID_PATH=$proc/acpi/button/lid ANARCHY_INPUT_CLASS_PATH=$sys/class/input \
+    ANARCHY_DMI_CHASSIS_TYPE_PATH=$sys/class/dmi/id/chassis_type omarchy-hw-laptop
 }
 
 lid_closed() {
-  OMARCHY_ACPI_LID_PATH=$proc/acpi/button/lid OMARCHY_INPUT_CLASS_PATH=$sys/class/input omarchy-hw-laptop-closed
+  ANARCHY_ACPI_LID_PATH=$proc/acpi/button/lid ANARCHY_INPUT_CLASS_PATH=$sys/class/input omarchy-hw-laptop-closed
 }
 
 # rfkill state for a radio type: "hard" when any switch is held by hardware,
@@ -600,7 +600,7 @@ check_backlight() {
 
   open_laptop || return $SKIP
 
-  if ! device=$(OMARCHY_BACKLIGHT_PATH=$sys/class/backlight omarchy-hw-display); then
+  if ! device=$(ANARCHY_BACKLIGHT_PATH=$sys/class/backlight omarchy-hw-display); then
     echo "no backlight control"
     return $FAIL
   fi

@@ -4,8 +4,8 @@ import Quickshell
 ShellRoot {
   id: root
 
-  readonly property string resultPath: Quickshell.env("OMARCHY_QML_TEST_RESULT")
-  readonly property string rootPath: Quickshell.env("OMARCHY_PATH")
+  readonly property string resultPath: Quickshell.env("ANARCHY_QML_TEST_RESULT")
+  readonly property string rootPath: Quickshell.env("ANARCHY_PATH")
   property var failures: []
   property var createdIds: []
   property var createdObjects: []
@@ -44,7 +44,7 @@ ShellRoot {
 
   function manifests() {
     try {
-      return JSON.parse(Qt.atob(Quickshell.env("OMARCHY_QML_MANIFESTS") || "W10="))
+      return JSON.parse(Qt.atob(Quickshell.env("ANARCHY_QML_MANIFESTS") || "W10="))
     } catch (error) {
       fail("manifest list failed to parse: " + error)
       return []

@@ -47,7 +47,7 @@ STUB
 cat > "$tmp/bin/df" <<'STUB'
 #!/bin/bash
 echo "Avail"
-echo "${OMARCHY_TEST_AVAIL_MB:-10000}"
+echo "${ANARCHY_TEST_AVAIL_MB:-10000}"
 STUB
 
 cat > "$tmp/bin/lsblk" <<'STUB'
@@ -153,7 +153,7 @@ run_and_kill KILL 137
 mkdir -p "$tmp/low-space"
 list_shm_files > "$shm_before"
 status=0
-out=$(OMARCHY_TEST_AVAIL_MB=100 PATH="$tmp/bin:$PATH" "$script" "$tmp/low-space" 2>&1) || status=$?
+out=$(ANARCHY_TEST_AVAIL_MB=100 PATH="$tmp/bin:$PATH" "$script" "$tmp/low-space" 2>&1) || status=$?
 list_shm_files > "$shm_after"
 (( status == 1 )) && [[ $out == *"Need at least"* ]] || fail "rejects target with insufficient free space" "status $status: $out"
 [[ -z $(find "$tmp/low-space" -maxdepth 1 -name 'disk-speedtest-*.dat' 2>/dev/null) ]] || fail "low-space preflight leaves no disk scratch files"

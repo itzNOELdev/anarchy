@@ -13,9 +13,9 @@
 # WirePlumber restarts. Wait up to five seconds for bound SoundWire peripherals
 # to finish enumerating before WirePlumber starts.
 
-soundwire_path=${OMARCHY_SOUNDWIRE_DEVICES_PATH:-/sys/bus/soundwire/devices}
-tries=${OMARCHY_SOUNDWIRE_TRIES:-50}
-delay=${OMARCHY_SOUNDWIRE_DELAY:-0.1}
+soundwire_path=${ANARCHY_SOUNDWIRE_DEVICES_PATH:-/sys/bus/soundwire/devices}
+tries=${ANARCHY_SOUNDWIRE_TRIES:-50}
+delay=${ANARCHY_SOUNDWIRE_DELAY:-0.1}
 
 [[ -d $soundwire_path ]] || exit 0
 

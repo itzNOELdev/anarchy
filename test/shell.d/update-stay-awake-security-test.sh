@@ -119,7 +119,7 @@ for mapped_file in \
     -e "s#/usr/bin/pkexec#$stub_bin/pkexec#g" \
     -e "s#/usr/bin/systemd-inhibit#$stub_bin/systemd-inhibit#g" \
     -e "s#/usr/bin/setpriv#$stub_bin/setpriv#g" \
-    -e 's#state_dir="$state_base/omarchy-update-stay-awake"#state_dir="$state_base/omarchy-update-stay-awake-${OMARCHY_TEST_RUN_ID:?}"#' \
+    -e 's#state_dir="$state_base/omarchy-update-stay-awake"#state_dir="$state_base/omarchy-update-stay-awake-${ANARCHY_TEST_RUN_ID:?}"#' \
     "$mapped_file"
 done
 chmod +x "$mapped_helper"
@@ -129,8 +129,8 @@ run_helper() {
   XDG_RUNTIME_DIR="$runtime_dir" \
   INHIBITOR_LOG="$inhibitor_log" \
   TEST_STATE_DIR="$state_dir" \
-  OMARCHY_TEST_RUN_ID="$test_run_id" \
-  OMARCHY_PATH="$mapped_root" \
+  ANARCHY_TEST_RUN_ID="$test_run_id" \
+  ANARCHY_PATH="$mapped_root" \
   PATH="$stub_bin:$ROOT/bin:/usr/bin:/bin" \
     "$mapped_helper" "$@"
 }
@@ -208,17 +208,17 @@ fi
 permissive_runtime="$test_tmp/permissive-runtime"
 mkdir -m 755 "$permissive_runtime"
 if HOME="$test_home" XDG_RUNTIME_DIR="$permissive_runtime" PATH="$stub_bin:$ROOT/bin:/usr/bin:/bin" \
-  OMARCHY_TEST_RUN_ID="$test_run_id" "$mapped_helper" stop 2>/dev/null; then
+  ANARCHY_TEST_RUN_ID="$test_run_id" "$mapped_helper" stop 2>/dev/null; then
   fail "permissive XDG runtime is rejected"
 fi
 symlink_runtime="$test_tmp/runtime-link"
 ln -s "$runtime_dir" "$symlink_runtime"
 if HOME="$test_home" XDG_RUNTIME_DIR="$symlink_runtime" PATH="$stub_bin:$ROOT/bin:/usr/bin:/bin" \
-  OMARCHY_TEST_RUN_ID="$test_run_id" "$mapped_helper" stop 2>/dev/null; then
+  ANARCHY_TEST_RUN_ID="$test_run_id" "$mapped_helper" stop 2>/dev/null; then
   fail "symlink XDG runtime is rejected"
 fi
 if HOME="$test_home" XDG_RUNTIME_DIR="$test_tmp/../${test_tmp##*/}/runtime" PATH="$stub_bin:$ROOT/bin:/usr/bin:/bin" \
-  OMARCHY_TEST_RUN_ID="$test_run_id" "$mapped_helper" stop 2>/dev/null; then
+  ANARCHY_TEST_RUN_ID="$test_run_id" "$mapped_helper" stop 2>/dev/null; then
   fail "non-canonical XDG runtime is rejected"
 fi
 pass "unsafe XDG runtime directories are rejected"
@@ -465,8 +465,8 @@ for old, new in edits:
 p.write_text(s)
 PY
   (
-    export HOME="$test_home" XDG_RUNTIME_DIR="$runtime_dir" OMARCHY_PATH="$mapped_root"
-    export INHIBITOR_LOG="$inhibitor_log" OMARCHY_TEST_RUN_ID="$test_run_id"
+    export HOME="$test_home" XDG_RUNTIME_DIR="$runtime_dir" ANARCHY_PATH="$mapped_root"
+    export INHIBITOR_LOG="$inhibitor_log" ANARCHY_TEST_RUN_ID="$test_run_id"
     export TEST_CANCEL_READY="$test_tmp/cancel-ready" TEST_RELEASE_CHILD="$test_tmp/release-child"
     export PATH="$stub_bin:$ROOT/bin:/usr/bin:/bin"
     exec "$mapped_helper" start
@@ -558,7 +558,7 @@ run_fallback() {
   local uid=$1 home=$2
   shift 2
   setpriv --reuid="$uid" --regid="$uid" --clear-groups /usr/bin/env -i \
-    HOME="$home" OMARCHY_PATH="$fixture/omarchy" OMARCHY_TEST_RUN_ID="$run_id" \
+    HOME="$home" ANARCHY_PATH="$fixture/omarchy" ANARCHY_TEST_RUN_ID="$run_id" \
     INHIBITOR_LOG="$home/inhibitors" PATH="$fixture/bin:/usr/bin:/bin" \
     "$fixture/omarchy/bin/omarchy-update-stay-awake" "$@"
 }

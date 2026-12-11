@@ -183,14 +183,14 @@ int main(int argc, char *argv[]) {
         return 1;
 
     // `omarchy agent look app` runs the app offscreen with these set, to see
-    // the window without a display: size it to OMARCHY_LOOK_SIZE when given,
-    // press the keys in OMARCHY_LOOK_KEYS through the window's Shortcuts,
+    // the window without a display: size it to ANARCHY_LOOK_SIZE when given,
+    // press the keys in ANARCHY_LOOK_KEYS through the window's Shortcuts,
     // save it once it has settled, and quit.
-    if (const QString shot = qEnvironmentVariable("OMARCHY_LOOK_SCREENSHOT"); !shot.isEmpty()) {
-        const QStringList size = qEnvironmentVariable("OMARCHY_LOOK_SIZE").split('x');
+    if (const QString shot = qEnvironmentVariable("ANARCHY_LOOK_SCREENSHOT"); !shot.isEmpty()) {
+        const QStringList size = qEnvironmentVariable("ANARCHY_LOOK_SIZE").split('x');
         if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()); window && size.size() == 2)
             window->resize(size[0].toInt(), size[1].toInt());
-        const QStringList keys = qEnvironmentVariable("OMARCHY_LOOK_KEYS").split(' ', Qt::SkipEmptyParts);
+        const QStringList keys = qEnvironmentVariable("ANARCHY_LOOK_KEYS").split(' ', Qt::SkipEmptyParts);
         for (int i = 0; i < keys.size(); ++i) {
             QTimer::singleShot(800 + i * 300, &app, [&engine, key = QKeySequence(keys[i])] {
                 for (QObject *shortcut : engine.rootObjects().constFirst()->findChildren<QObject *>()) {
@@ -203,7 +203,7 @@ int main(int argc, char *argv[]) {
                 }
             });
         }
-        const int delay = qEnvironmentVariableIsSet("OMARCHY_LOOK_DELAY_MS") ? qEnvironmentVariableIntValue("OMARCHY_LOOK_DELAY_MS") : 1500;
+        const int delay = qEnvironmentVariableIsSet("ANARCHY_LOOK_DELAY_MS") ? qEnvironmentVariableIntValue("ANARCHY_LOOK_DELAY_MS") : 1500;
         QTimer::singleShot(800 + keys.size() * 300 + delay, &app, [&engine, shot] {
             if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
                 window->grabWindow().save(shot);
@@ -658,7 +658,7 @@ QString Translator::pluralCategory(const QString &language, long long count) {
 // app's numbers and dates match the desktop's (Arabic there uses Western
 // digits); without Omarchy, Qt's own locale for the code.
 QLocale Translator::formatLocale(const QString &language) {
-    QFile registry(qEnvironmentVariable("OMARCHY_PATH") + "/default/i18n/locales.json");
+    QFile registry(qEnvironmentVariable("ANARCHY_PATH") + "/default/i18n/locales.json");
     if (registry.open(QIODevice::ReadOnly)) {
         const QString name = QJsonDocument::fromJson(registry.readAll()).object()
                                  .value(language).toObject().value("formatLocale").toString();
@@ -904,7 +904,7 @@ List one `<file>` line per catalog in `src/i18n/`.
 
 ## `src/i18n/en.json` and `src/i18n/<code>.json`
 
-One flat JSON object per language, keyed by the English exactly as it appears in `qsTr()`, with Omarchy's language codes as file names (`$OMARCHY_PATH/default/i18n/locales.json` lists all 50: `da`, `de`, `pt-BR`, `zh-CN`, ...). `en.json` lists every string the app translates, each as itself, which is what translators and the tests work from. Keep `%1` placeholders, which `.arg()` fills, so a translation can reorder them. A counted string's value is an object of plural forms keyed by CLDR category: English gives `one` and `other`, and each language the categories it uses (Russian `one`, `few`, `many`, `other`; Arabic six; Japanese only `other`; `Translator::pluralCategory` lists them).
+One flat JSON object per language, keyed by the English exactly as it appears in `qsTr()`, with Omarchy's language codes as file names (`$ANARCHY_PATH/default/i18n/locales.json` lists all 50: `da`, `de`, `pt-BR`, `zh-CN`, ...). `en.json` lists every string the app translates, each as itself, which is what translators and the tests work from. Keep `%1` placeholders, which `.arg()` fills, so a translation can reorder them. A counted string's value is an object of plural forms keyed by CLDR category: English gives `one` and `other`, and each language the categories it uses (Russian `one`, `few`, `many`, `other`; Arabic six; Japanese only `other`; `Translator::pluralCategory` lists them).
 
 ```json
 {

@@ -698,7 +698,7 @@ wifi_cli() {
 }
 
 eth_cli() {
-  PATH="$cli_tmp/bin:$PATH" TEST_STATE_DIR="$NET_STATE_DIR" OMARCHY_NET_CLASS_PATH="$cli_tmp/sys" \
+  PATH="$cli_tmp/bin:$PATH" TEST_STATE_DIR="$NET_STATE_DIR" ANARCHY_NET_CLASS_PATH="$cli_tmp/sys" \
     "$ROOT/bin/omarchy-network-ethernet" "$@"
 }
 

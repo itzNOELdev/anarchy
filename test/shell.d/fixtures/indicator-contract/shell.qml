@@ -5,7 +5,7 @@ import qs.Commons as Commons
 ShellRoot {
   id: root
 
-  property string resultPath: Quickshell.env("OMARCHY_QML_TEST_RESULT")
+  property string resultPath: Quickshell.env("ANARCHY_QML_TEST_RESULT")
   property var failures: []
   property var commands: []
 
@@ -458,7 +458,7 @@ ShellRoot {
     return "'" + String(value).replace(/'/g, "'\\''") + "'"
   }
 
-  readonly property string rootPath: Quickshell.env("OMARCHY_PATH")
+  readonly property string rootPath: Quickshell.env("ANARCHY_PATH")
 
   // Indicator text comes from the catalogs, which load just after the
   // shell starts; check once they have.

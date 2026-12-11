@@ -55,11 +55,11 @@ pass "root filesystem is btrfs"
 omarchy-version >/dev/null || fail "omarchy-version works"
 pass "omarchy-version works"
 
-# No failed units, system or user. OMARCHY_ACCEPTANCE_IGNORE_UNITS can hold a
+# No failed units, system or user. ANARCHY_ACCEPTANCE_IGNORE_UNITS can hold a
 # regex of units to overlook (useful on dev machines; a fresh VM should be clean).
 failed_units() {
   systemctl "$@" --failed --no-legend --plain | awk '{print $1}' |
-    grep -Ev "${OMARCHY_ACCEPTANCE_IGNORE_UNITS:-^$}" || true
+    grep -Ev "${ANARCHY_ACCEPTANCE_IGNORE_UNITS:-^$}" || true
 }
 
 failed_system=$(failed_units --system)

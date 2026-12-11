@@ -37,8 +37,8 @@ is_udev_touchpad() {
 # so ask udev which mouse is one. The name alone can't say: some touchscreens'
 # mouse interfaces are called multi-touch too.
 if [[ -z $device ]]; then
-  input_class="${OMARCHY_INPUT_CLASS_PATH:-/sys/class/input}"
-  udev_data_path="${OMARCHY_UDEV_DATA_PATH:-/run/udev/data}"
+  input_class="${ANARCHY_INPUT_CLASS_PATH:-/sys/class/input}"
+  udev_data_path="${ANARCHY_UDEV_DATA_PATH:-/run/udev/data}"
   for event in "$input_class"/event*; do
     [[ -r $event/device/name ]] || continue
     # Hyprland's name for a device: the kernel's, lowercased, with spaces,

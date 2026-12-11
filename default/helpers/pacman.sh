@@ -7,11 +7,11 @@
 # mirrorlist-<channel>. A channel without both files isn't offered there.
 omarchy_pacman_templates() {
   case ${1:-} in
-    x86) echo "$OMARCHY_PATH/default/pacman" ;;
-    aarch64 | aarch64-apple) echo "$OMARCHY_PATH/default/pacman/$1" ;;
+    x86) echo "$ANARCHY_PATH/default/pacman" ;;
+    aarch64 | aarch64-apple) echo "$ANARCHY_PATH/default/pacman/$1" ;;
     # Snapdragon, the N1x and the GB10 use Arch Linux ARM and Omarchy's aarch64
     # repository like any other ARM machine, so they share its templates.
-    aarch64-qualcomm | aarch64-n1x | aarch64-gb10) echo "$OMARCHY_PATH/default/pacman/aarch64" ;;
+    aarch64-qualcomm | aarch64-n1x | aarch64-gb10) echo "$ANARCHY_PATH/default/pacman/aarch64" ;;
     *)
       echo "Error: Unknown platform '${1:-}'." >&2
       return 1

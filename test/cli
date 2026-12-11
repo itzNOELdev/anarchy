@@ -14,7 +14,7 @@ export PATH="$ROOT/bin:$PATH"
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 
 # Keep checkout and synthetic router tests isolated from host /usr/bin/omarchy-*.
-export OMARCHY_SYSTEM_BIN_DIR=""
+export ANARCHY_SYSTEM_BIN_DIR=""
 
 # Assigns a fresh temporary directory to the named variable and registers it for
 # removal on exit, so every scratch directory this suite makes is cleaned up.
@@ -453,7 +453,7 @@ placeholder = "#ffffff"
 border = "#ffffff"
 EOF
 
-OMARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-templates"
+ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-templates"
 grep -qx 'mix=#808080' "$NEXT_THEME/mix-test.txt" || fail "theme template mix helper works"
 grep -qx 'strip=808080' "$NEXT_THEME/mix-test.txt" || fail "theme template mix_strip helper works"
 grep -qx 'rgb=128,128,128' "$NEXT_THEME/mix-test.txt" || fail "theme template mix_rgb helper works"
@@ -529,7 +529,7 @@ LEGACY_THEME_HOME="$PI_TMPDIR/legacy-theme-home"
 LEGACY_NEXT_THEME="$LEGACY_THEME_HOME/.local/state/omarchy/current/next-theme"
 mkdir -p "$LEGACY_NEXT_THEME"
 cp "$LEGACY_COLORS_FILE" "$LEGACY_NEXT_THEME/colors.toml"
-OMARCHY_PATH="$ROOT" HOME="$LEGACY_THEME_HOME" "$ROOT/bin/omarchy-theme-set-templates"
+ANARCHY_PATH="$ROOT" HOME="$LEGACY_THEME_HOME" "$ROOT/bin/omarchy-theme-set-templates"
 grep -qx 'background = #101010' "$LEGACY_NEXT_THEME/ghostty.conf" || fail "legacy theme generates terminal background"
 grep -qx 'foreground = #f0f0f0' "$LEGACY_NEXT_THEME/ghostty.conf" || fail "legacy theme generates terminal foreground"
 grep -Fq 'dark_bg = "#111111"' "$LEGACY_NEXT_THEME/neovim.lua" || fail "legacy theme preserves dark_bg in generated editor theme"
@@ -552,7 +552,7 @@ osc_summary=$("$ROOT/bin/omarchy-theme-osc" "$NEXT_THEME/colors.toml" | python -
 [[ $osc_summary == "16 True True True True True True" ]] || fail "theme OSC aliases semantic colors to ANSI palette"
 pass "theme OSC aliases semantic colors to ANSI palette"
 
-preview_output=$(OMARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-dev-theme-preview" "$NEXT_THEME/colors.toml" --no-color)
+preview_output=$(ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-dev-theme-preview" "$NEXT_THEME/colors.toml" --no-color)
 assert_output_contains "theme preview shows background to bright_foreground gradient" "$preview_output" "background -> bright_foreground gradient"
 assert_output_contains "theme preview orders light mode ramp light to dark" "$preview_output" "Neutral ramp (lightest -> darkest)"
 assert_output_contains "theme preview includes dark background slots" "$preview_output" "darker_background"
@@ -562,7 +562,7 @@ assert_output_contains "theme preview shows ANSI palette strips" "$preview_outpu
 
 mkdir -p "$PI_TMPDIR/.config/omarchy/themes/Walk Handmade Theme"
 cp "$NEXT_THEME/colors.toml" "$PI_TMPDIR/.config/omarchy/themes/Walk Handmade Theme/"
-preview_output=$(OMARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-dev-theme-preview" "Walk Handmade Theme" --no-color --no-osc)
+preview_output=$(ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-dev-theme-preview" "Walk Handmade Theme" --no-color --no-osc)
 assert_output_contains "theme preview finds a hand-made theme by its folder name" "$preview_output" "themes/Walk Handmade Theme/colors.toml"
 
 tokyo_fg=$(awk -F'"' '/^foreground =/ { print $2; exit }' "$ROOT/themes/tokyo-night/colors.toml")
@@ -599,7 +599,7 @@ pass "pi theme template is generated from standard themed templates"
 cp "$NEXT_THEME/pi.json" "$CURRENT_THEME/pi.json"
 
 echo '{"name":"omarchy-system","vars":{"custom":"yes"}}' >"$NEXT_THEME/pi.json"
-OMARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-templates"
+ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-templates"
 jq -e '.name == "omarchy-system" and .vars.custom == "yes"' "$NEXT_THEME/pi.json" >/dev/null
 pass "theme-specific pi.json overrides the default template"
 
@@ -644,7 +644,7 @@ make_tmpdir THEME_TMPDIR
 PACKAGED_THEMES="$THEME_TMPDIR/packaged"
 mkdir -p "$PACKAGED_THEMES/tokyo-night/backgrounds"
 printf 'still' >"$PACKAGED_THEMES/tokyo-night/backgrounds/0-liftoff.webp"
-OMARCHY_PATH="$ROOT" HOME="$THEME_TMPDIR" OMARCHY_PACKAGED_THEMES_PATH="$PACKAGED_THEMES" OMARCHY_THEME_HEADLESS=1 \
+ANARCHY_PATH="$ROOT" HOME="$THEME_TMPDIR" ANARCHY_PACKAGED_THEMES_PATH="$PACKAGED_THEMES" ANARCHY_THEME_HEADLESS=1 \
   "$ROOT/bin/omarchy-theme-set" "Tokyo Night"
 background_path=$(readlink -f "$THEME_TMPDIR/.local/state/omarchy/current/background" 2>/dev/null || true)
 expected_background="$THEME_TMPDIR/.local/state/omarchy/current/theme/backgrounds/0-liftoff.webp"
@@ -658,8 +658,8 @@ pass "headless theme set takes a dev-linked theme's stills from the package"
 make_tmpdir NOBG_TMPDIR
 mkdir -p "$NOBG_TMPDIR/.config/omarchy/backgrounds/tokyo-night"
 touch "$NOBG_TMPDIR/.config/omarchy/backgrounds/tokyo-night/README.md"
-PATH="$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" HOME="$NOBG_TMPDIR" OMARCHY_PACKAGED_THEMES_PATH="$NOBG_TMPDIR/none" \
-  OMARCHY_THEME_HEADLESS=1 "$ROOT/bin/omarchy-theme-set" "Tokyo Night"
+PATH="$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" HOME="$NOBG_TMPDIR" ANARCHY_PACKAGED_THEMES_PATH="$NOBG_TMPDIR/none" \
+  ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/omarchy-theme-set" "Tokyo Night"
 background_path=$(readlink -f "$NOBG_TMPDIR/.local/state/omarchy/current/background" 2>/dev/null || true)
 [[ $background_path == "$NOBG_TMPDIR/.local/state/omarchy/current/theme/backgrounds/omarchy.png" && -s $background_path ]] ||
   fail "a theme without backgrounds gets one drawn from its colors" "$background_path"
@@ -1141,7 +1141,7 @@ EOF
 chmod +x "$DEV_BIN/omarchy-boot-rebuild" \
   "$SYS_BIN/omarchy-boot-rebuild" "$SYS_BIN/omarchy-boot-secure" "$SYS_BIN/omarchy-sys-probe"
 
-output=$(OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot --help)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot --help)
 assert_output_contains "dev-linked group help discovers packaged binaries in system bin" "$output" "omarchy boot secure"
 assert_output_contains "dev-linked group help keeps checkout metadata for duplicates" "$output" "Checkout boot rebuild"
 if [[ $output == *"Packaged boot rebuild"* ]]; then
@@ -1149,29 +1149,29 @@ if [[ $output == *"Packaged boot rebuild"* ]]; then
 fi
 pass "dev-linked group help does not duplicate shadowed system binaries"
 
-output=$(OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure status)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure status)
 assert_output_contains "dev-linked router dispatches separately packaged system binaries" "$output" "system-boot-secure args=[status]"
 
-output=$(OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure --help)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure --help)
 assert_output_contains "dev-linked command help resolves separately packaged system binaries" "$output" "omarchy-boot-secure"
 
-output=$(OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot rebuild --all)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot rebuild --all)
 assert_output_contains "checkout binary overrides duplicate system binary" "$output" "checkout-boot-rebuild args=[--all]"
 
-output=$(OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" sysprobe check)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" sysprobe check)
 assert_output_contains "dev-linked alias dispatch discovers system binaries" "$output" "system-probe args=[check]"
 
-if OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" stale-rebuild >/dev/null 2>&1; then
+if ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" stale-rebuild >/dev/null 2>&1; then
   fail "a shadowed system binary does not leak stale aliases"
 fi
 pass "a shadowed system binary does not leak stale aliases"
 
-OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" commands --json |
+ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" commands --json |
   jq -e '([.commands[] | select(.binary == "omarchy-boot-secure")] | length == 1) and ([.commands[] | select(.binary == "omarchy-boot-rebuild" and .summary == "Checkout boot rebuild")] | length == 1)' >/dev/null ||
   fail "commands --json merges system binaries with checkout precedence"
 pass "commands --json merges system binaries with checkout precedence"
 
-OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" commands --check >/dev/null
+ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" commands --check >/dev/null
 pass "commands --check stays scoped to the checkout when compiled system binaries exist"
 
 cat >"$DEV_BIN/omarchy-boot-secure" <<'EOF'
@@ -1182,7 +1182,7 @@ echo "checkout-boot-secure args=[$*]"
 EOF
 chmod +x "$DEV_BIN/omarchy-boot-secure"
 
-output=$(OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure status)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure status)
 assert_output_contains "a checkout binary of the same name overrides a system binary" "$output" "checkout-boot-secure args=[status]"
 
 make_tmpdir PACKAGED_BIN
@@ -1205,15 +1205,15 @@ chmod +x "$DEV_BIN/omarchy-boot-rename-probe" "$SYS_BIN/omarchy-boot-old-probe" 
 ln -s "$SYS_BIN/omarchy-boot-old-probe" "$PACKAGED_BIN/omarchy-boot-old-probe"
 ln -s "$SYS_BIN/omarchy-retired-probe" "$PACKAGED_BIN/omarchy-retired-probe"
 
-output=$(OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" OMARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" boot old-probe)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" boot old-probe)
 assert_output_contains "a renamed checkout command's alias beats the installed runtime copy" "$output" "checkout-alias"
 
-if OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" OMARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" retired probe >/dev/null 2>&1; then
+if ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" retired probe >/dev/null 2>&1; then
   fail "a deleted checkout command does not dispatch from the installed runtime"
 fi
 pass "a deleted checkout command does not dispatch from the installed runtime"
 
-output=$(OMARCHY_SYSTEM_BIN_DIR="$SYS_BIN" OMARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" commands --json)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" commands --json)
 jq -e 'all(.commands[]; .binary != "omarchy-retired-probe" and .binary != "omarchy-boot-old-probe")' <<<"$output" >/dev/null ||
   fail "command listings omit installed runtime copies"
 pass "command listings omit installed runtime copies"

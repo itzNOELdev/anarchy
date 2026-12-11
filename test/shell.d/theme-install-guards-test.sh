@@ -17,7 +17,7 @@ mkdir -p "$mock_bin"
 
 cat >"$mock_bin/git" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_GIT_CALLS"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_GIT_CALLS"
 [[ $1 == "clone" ]] && mkdir -p "${*: -1}"
 exit 0
 SH
@@ -28,7 +28,7 @@ exit 1
 SH
 
 for command in omarchy-theme-set omarchy-notification-send omarchy-menu-select; do
-  printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$OMARCHY_TEST_THEME_CALLS"\nexit 0\n' >"$mock_bin/$command"
+  printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$ANARCHY_TEST_THEME_CALLS"\nexit 0\n' >"$mock_bin/$command"
 done
 
 chmod +x "$mock_bin"/*
@@ -41,7 +41,7 @@ install_theme() {
   : >"$theme_calls"
 
   HOME="$test_tmp/home" PATH="${2-$mock_bin:$ROOT/bin:$PATH}" \
-    OMARCHY_TEST_GIT_CALLS="$git_calls" OMARCHY_TEST_THEME_CALLS="$theme_calls" \
+    ANARCHY_TEST_GIT_CALLS="$git_calls" ANARCHY_TEST_THEME_CALLS="$theme_calls" \
     bash "$ROOT/bin/omarchy-theme-install" "$1" >"$test_tmp/out" 2>&1 || return $?
 }
 
@@ -194,7 +194,7 @@ pass "an ordinary theme URL still clones and applies"
 remove_theme() {
   : >"$theme_calls"
 
-  HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" PATH="$mock_bin:$PATH" OMARCHY_TEST_THEME_CALLS="$theme_calls" \
+  HOME="$test_tmp/home" ANARCHY_PATH="$ROOT" PATH="$mock_bin:$PATH" ANARCHY_TEST_THEME_CALLS="$theme_calls" \
     bash "$ROOT/bin/omarchy-theme-remove" "$1" >"$test_tmp/out" 2>&1 || return $?
 }
 

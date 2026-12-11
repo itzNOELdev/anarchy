@@ -15,10 +15,10 @@
 
 local M = {}
 
--- Whether this session is Tiny: OMARCHY_TINY, which omarchy-system-tiny
+-- Whether this session is Tiny: ANARCHY_TINY, which omarchy-system-tiny
 -- exports at login (default/uwsm/default) while Tiny is on.
 function o.tiny()
-  return os.getenv("OMARCHY_TINY") == "1"
+  return os.getenv("ANARCHY_TINY") == "1"
 end
 
 -- Without the shell nothing turns a laptop's display off, so a minute's tick
@@ -46,7 +46,7 @@ end
 
 if o.tiny() then
   -- default/uwsm/default sets it at login when the machine has a battery.
-  if os.getenv("OMARCHY_TINY_BATTERY") == "1" then
+  if os.getenv("ANARCHY_TINY_BATTERY") == "1" then
     screen_off_when_idle()
   end
 

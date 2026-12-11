@@ -5,7 +5,7 @@
 
 # Each range holds only GFX6-8 IDs in the kernel's amdgpu table, which will add no more of these finished chips.
 # The radeon driver offers Mesa no format modifiers, so only amdgpu counts.
-pci_devices_path="${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
+pci_devices_path="${ANARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
 
 ranges=(
   0x1304-0x131d # Kaveri

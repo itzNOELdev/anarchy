@@ -47,7 +47,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Live desktop omarchy-shell also runs remote-session/Service.qml against the
-# same Hyprland compositor when OMARCHY_TEST_USE_LIVE_COMPOSITOR=1. Give the
+# same Hyprland compositor when ANARCHY_TEST_USE_LIVE_COMPOSITOR=1. Give the
 # fixture its own Hyprland Lua namespace, a non-matching window class, and a
 # per-run guard so the two services never overwrite each other's
 # omarchy_capture_owner, lower live screen-share protection, or undo cleanup.
@@ -101,9 +101,9 @@ chmod +x "$QML_FIXTURE_TMP/bin/pgrep"
 rule_initialized=1
 eval_hyprctl "omarchy_test_capture_run = \"$run_id\"; omarchy_test_capture_owner = nil; omarchy_test_closed_capture_owners = nil; omarchy_test_capture_rule = hl.window_rule({ name = \"omarchy-test-remote-screen-share\", match = { class = \"^omarchy-remote-session-test-never-match$\" }, enabled = false })"
 
-OMARCHY_QML_TEST_STUB_BIN="$QML_FIXTURE_TMP/bin/$stub_name" \
-OMARCHY_QML_TEST_STUB_PID="$QML_FIXTURE_TMP/stub.pid" \
-OMARCHY_QML_TEST_FRAME="$QML_FIXTURE_TMP/frame.png" \
+ANARCHY_QML_TEST_STUB_BIN="$QML_FIXTURE_TMP/bin/$stub_name" \
+ANARCHY_QML_TEST_STUB_PID="$QML_FIXTURE_TMP/stub.pid" \
+ANARCHY_QML_TEST_FRAME="$QML_FIXTURE_TMP/frame.png" \
   run_qml_fixture remote-session "remote session service tracks a gliff-server session"
 
 [[ -s $QML_FIXTURE_TMP/frame.png ]] || fail "the fixture raised screencast events through grim"

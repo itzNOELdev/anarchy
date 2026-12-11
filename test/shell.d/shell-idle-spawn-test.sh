@@ -20,7 +20,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 # Long enough to catch any poll at 30s or faster, the slowest interval a
 # widget has been seen polling at; override to look for slower ones.
-IDLE_WINDOW=${OMARCHY_IDLE_SPAWN_WINDOW:-30}
+IDLE_WINDOW=${ANARCHY_IDLE_SPAWN_WINDOW:-30}
 
 TMPDIR=""
 QS_PID=""
@@ -80,7 +80,7 @@ cleanup() {
   fi
   if [[ -f ${exec_log:-} ]]; then
     for pid in $(cut -d' ' -f1 "$exec_log" | sort -u); do
-      { tr '\0' '\n' <"/proc/$pid/environ"; } 2>/dev/null | grep -qxF "OMARCHY_EXEC_LOG=$exec_log" && leftovers+=("$pid")
+      { tr '\0' '\n' <"/proc/$pid/environ"; } 2>/dev/null | grep -qxF "ANARCHY_EXEC_LOG=$exec_log" && leftovers+=("$pid")
     done
   fi
   stop_processes "${leftovers[@]}"
@@ -154,7 +154,7 @@ stub killall 'exit 1'
 stub omarchy-powerprofiles-set 'exit 0'
 stub powerprofilesctl 'exit 0'
 # The shell runs some commands under `bash -lc`, and a login shell resets PATH
-# and OMARCHY_PATH from /etc/omarchy.conf, which would put the session's
+# and ANARCHY_PATH from /etc/omarchy.conf, which would put the session's
 # checkout and its real commands back ahead of these stubs.
 stub bash '[[ ${1:-} == "-lc" ]] && shift && set -- -c "$@"
 exec /bin/bash "$@"'
@@ -181,13 +181,13 @@ exec_count() {
   fi
 }
 
-OMARCHY_PATH="$test_root" \
+ANARCHY_PATH="$test_root" \
 HOME="$test_home" \
 XDG_CONFIG_HOME="$test_home/.config" \
 XDG_CACHE_HOME="$test_home/.cache" \
 XDG_STATE_HOME="$test_home/.local/state" \
 PATH="$stub_bin:$ROOT/bin:$PATH" \
-OMARCHY_EXEC_LOG="$exec_log" \
+ANARCHY_EXEC_LOG="$exec_log" \
 LD_PRELOAD="$TMPDIR/exec-log.so" \
 QS_DISABLE_FILE_WATCHER=1 \
 QS_NO_RELOAD_POPUP=1 \
@@ -197,7 +197,7 @@ QS_PID=$!
 
 ready=0
 for _ in {1..150}; do
-  if OMARCHY_PATH="$test_root" "$ROOT/bin/omarchy-shell" shell listPlugins 2>/dev/null | jq -e 'length > 0' >/dev/null 2>&1; then
+  if ANARCHY_PATH="$test_root" "$ROOT/bin/omarchy-shell" shell listPlugins 2>/dev/null | jq -e 'length > 0' >/dev/null 2>&1; then
     ready=1
     break
   fi

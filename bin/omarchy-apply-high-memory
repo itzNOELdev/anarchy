@@ -25,8 +25,8 @@ if (( $# > 0 )); then
   exit 2
 fi
 
-meminfo=${OMARCHY_MEMINFO:-/proc/meminfo}
-runtime_dir=${OMARCHY_USER_RUNTIME_DIR:-/run/systemd/user}
+meminfo=${ANARCHY_MEMINFO:-/proc/meminfo}
+runtime_dir=${ANARCHY_USER_RUNTIME_DIR:-/run/systemd/user}
 dropin_dir="$runtime_dir/app-graphical.slice.d"
 dropin_file="$dropin_dir/10-omarchy-high-memory.conf"
 high_memory_kib=58720256

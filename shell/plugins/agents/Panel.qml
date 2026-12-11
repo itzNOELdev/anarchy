@@ -464,7 +464,7 @@ Panel {
 
   FileView {
     id: regionFile
-    path: Quickshell.env("OMARCHY_REGION_FILE") || "/etc/omarchy/region"
+    path: Quickshell.env("ANARCHY_REGION_FILE") || "/etc/omarchy/region"
     watchChanges: true
     printErrors: false
     onLoaded: root.region = String(text() || "").trim() || "global"

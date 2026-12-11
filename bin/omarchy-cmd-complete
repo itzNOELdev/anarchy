@@ -9,7 +9,7 @@
 # terminal, one per line, from the same completion function. Tiny's launcher
 # (omarchy-tiny-launcher) completes commands with it.
 
-source "$OMARCHY_PATH/default/bash/completions"
+source "$ANARCHY_PATH/default/bash/completions"
 
 if (( $# == 0 )); then
   COMP_WORDS=(omarchy "")

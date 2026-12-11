@@ -31,7 +31,7 @@
 # won't come up.
 #
 # At login, default/uwsm/default runs `take`, which marks this boot as Tiny
-# and exports OMARCHY_TINY=1, and OMARCHY_TINY_BATTERY=1 on a laptop. The
+# and exports ANARCHY_TINY=1, and ANARCHY_TINY_BATTERY=1 on a laptop. The
 # Hyprland config (default/hypr/tiny.lua) reads only those, so checking a
 # config with Hyprland --verify-config never changes anything.
 
@@ -41,7 +41,7 @@ armed=$state/tiny
 runtime_dir=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 runtime=$runtime_dir/omarchy-tiny
 # Tests point this at a file of their own.
-cmdline=${OMARCHY_TINY_CMDLINE:-/proc/cmdline}
+cmdline=${ANARCHY_TINY_CMDLINE:-/proc/cmdline}
 
 usage() {
   echo "Usage: omarchy-system-tiny [on | off | status]" >&2

@@ -11,15 +11,15 @@ calls="$TMPDIR/calls"
 
 cat >"$TMPDIR/bin/omarchy-shell" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_CALLS"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
 printf 'ok\n'
 SH
 chmod +x "$TMPDIR/bin/omarchy-shell"
 
 run_enable() {
   HOME="$TMPDIR/home" \
-    OMARCHY_PATH="$ROOT" \
-    OMARCHY_TEST_CALLS="$calls" \
+    ANARCHY_PATH="$ROOT" \
+    ANARCHY_TEST_CALLS="$calls" \
     PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
     omarchy-plugin-enable "$@"
 }

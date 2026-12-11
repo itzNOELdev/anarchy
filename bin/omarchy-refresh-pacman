@@ -11,7 +11,7 @@ if [[ -n $channel && $channel != "stable" && $channel != "rc" && $channel != "ed
   exit 2
 fi
 
-source "$OMARCHY_PATH/default/helpers/pacman.sh"
+source "$ANARCHY_PATH/default/helpers/pacman.sh"
 if ! platform=$(omarchy-hw-platform); then
   echo "Cannot tell this machine's platform. No repository configuration changed." >&2
   exit 1
@@ -40,7 +40,7 @@ fi
 # every exit, including a failed render, a refused sudo prompt, or a signal.
 rendered=$(mktemp -d)
 trap 'rm -rf "$rendered"' EXIT
-"$OMARCHY_PATH/bin/omarchy-apply-pacman" --render "$channel" "$rendered"
+"$ANARCHY_PATH/bin/omarchy-apply-pacman" --render "$channel" "$rendered"
 
 echo "Setting channel to $channel..."
 sudo cp -f /etc/pacman.conf /etc/pacman.conf.bak

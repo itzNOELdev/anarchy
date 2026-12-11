@@ -8,7 +8,7 @@ QtObject {
   id: registry
 
   property string home: Quickshell.env("HOME")
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string omarchyPath: Quickshell.env("ANARCHY_PATH")
   property string pluginsDir: home + "/.config/omarchy/plugins"
 
   // Set by shell.qml at startup so we can also scan bundled first-party plugins.

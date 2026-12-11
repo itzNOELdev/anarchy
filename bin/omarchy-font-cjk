@@ -20,7 +20,7 @@ case "${1:-}" in
   echo "${variant:-default}"
   ;;
 jp | kr | sc | tc | hk | default)
-  /usr/bin/python3 "$OMARCHY_PATH/default/input-methods/configure.py" font "$1"
+  /usr/bin/python3 "$ANARCHY_PATH/default/input-methods/configure.py" font "$1"
   omarchy-restart-shell
   omarchy-notification-send -g  "$(omarchy-i18n font.cjkChanged)" "$(omarchy-i18n font.restartAppsToSeeChange)"
   ;;

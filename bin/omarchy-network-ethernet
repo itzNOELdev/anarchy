@@ -93,7 +93,7 @@ def nm_parse_kv(output: str) -> dict[str, list[str]]:
 
 
 def sysfs_read(iface: str, attr: str) -> str:
-    net_root = os.environ.get("OMARCHY_NET_CLASS_PATH", "/sys/class/net")
+    net_root = os.environ.get("ANARCHY_NET_CLASS_PATH", "/sys/class/net")
     try:
         with open(os.path.join(net_root, iface, attr), "r", encoding="utf-8") as fh:
             return fh.read().strip()

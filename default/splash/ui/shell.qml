@@ -31,8 +31,8 @@ ShellRoot {
   // The layouts the session exported, which sway switches between on a click
   // or Shift+Tab (Splash.qml).
   readonly property Layouts layouts: Layouts {
-    layout: Quickshell.env("OMARCHY_SPLASH_XKBLAYOUT") ?? ""
-    variant: Quickshell.env("OMARCHY_SPLASH_XKBVARIANT") ?? ""
+    layout: Quickshell.env("ANARCHY_SPLASH_XKBLAYOUT") ?? ""
+    variant: Quickshell.env("ANARCHY_SPLASH_XKBVARIANT") ?? ""
     onIndexChanged: I3.dispatch(`input type:keyboard xkb_switch_layout ${index}`)
   }
 

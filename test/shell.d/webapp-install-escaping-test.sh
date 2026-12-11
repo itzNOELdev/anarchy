@@ -14,13 +14,13 @@ mkdir -p "$mock_bin"
 
 cat >"$mock_bin/omarchy-launch-webapp" <<'SH'
 #!/bin/bash
-printf '%s\n' "$@" >>"$OMARCHY_TEST_ARGV"
+printf '%s\n' "$@" >>"$ANARCHY_TEST_ARGV"
 SH
 chmod +x "$mock_bin"/*
 
 export HOME="$test_tmp/home"
 export PATH="$mock_bin:$PATH"
-export OMARCHY_TEST_ARGV="$test_tmp/argv"
+export ANARCHY_TEST_ARGV="$test_tmp/argv"
 
 applications="$HOME/.local/share/applications"
 
@@ -37,14 +37,14 @@ desktop_value() {
 launched_argument() {
   local file="$1" attempt
 
-  : >"$OMARCHY_TEST_ARGV"
+  : >"$ANARCHY_TEST_ARGV"
   gio launch "$file" >/dev/null 2>&1 || return 1
   for ((attempt = 0; attempt < 200; attempt++)); do
-    [[ -s $OMARCHY_TEST_ARGV ]] && break
+    [[ -s $ANARCHY_TEST_ARGV ]] && break
     sleep 0.01
   done
 
-  head -1 "$OMARCHY_TEST_ARGV"
+  head -1 "$ANARCHY_TEST_ARGV"
 }
 
 # The Exec quoting escapes a dollar sign with a backslash, and the file syntax has

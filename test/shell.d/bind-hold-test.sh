@@ -6,8 +6,8 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 require_command lua
 
-HOME="$(mktemp -d)" OMARCHY_PATH="$ROOT" lua - <<'LUA' || fail "hold bindings pair each release with its press"
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+HOME="$(mktemp -d)" ANARCHY_PATH="$ROOT" lua - <<'LUA' || fail "hold bindings pair each release with its press"
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
 local binds, ran = {}, {}
 hl = setmetatable({
@@ -76,9 +76,9 @@ scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$scratch/home" "$scratch/runtime/hypr/test-instance"
 hold_load() {
-  HOME="$scratch/home" OMARCHY_PATH="$ROOT" XDG_RUNTIME_DIR="$scratch/runtime" HYPRLAND_INSTANCE_SIGNATURE=test-instance \
+  HOME="$scratch/home" ANARCHY_PATH="$ROOT" XDG_RUNTIME_DIR="$scratch/runtime" HYPRLAND_INSTANCE_SIGNATURE=test-instance \
     PRESS="${1:-}" lua - <<'LUA'
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local binds = {}
 hl = setmetatable({
   bind = function(keys, dispatcher, opts) table.insert(binds, dispatcher) end,

@@ -17,8 +17,8 @@ set -euo pipefail
 # mediakeys: the top row sends the media keys, and Fn gives F1-F12.
 # fnkeys: the top row sends F1-F12, and Fn gives the media keys.
 
-modprobe_dir=${OMARCHY_MODPROBE_DIR:-/etc/modprobe.d}
-sys_module=${OMARCHY_SYS_MODULE:-/sys/module}
+modprobe_dir=${ANARCHY_MODPROBE_DIR:-/etc/modprobe.d}
+sys_module=${ANARCHY_SYS_MODULE:-/sys/module}
 conf="$modprobe_dir/omarchy-toprow.conf"
 
 usage() {

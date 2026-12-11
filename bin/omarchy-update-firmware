@@ -7,8 +7,8 @@ set -e
 echo -e "\e[32mUpdate Firmware\e[0m"
 
 TEST_ROOT=""
-if (( EUID != 0 )) && [[ -n ${OMARCHY_UPDATE_FIRMWARE_TEST_ROOT:-} ]]; then
-  TEST_ROOT=${OMARCHY_UPDATE_FIRMWARE_TEST_ROOT%/}
+if (( EUID != 0 )) && [[ -n ${ANARCHY_UPDATE_FIRMWARE_TEST_ROOT:-} ]]; then
+  TEST_ROOT=${ANARCHY_UPDATE_FIRMWARE_TEST_ROOT%/}
 fi
 
 BOOT_STATE="${TEST_ROOT}/var/lib/omarchy/boot/state"

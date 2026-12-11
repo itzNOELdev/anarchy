@@ -50,7 +50,7 @@ SH
 
 cat >"$TMPDIR/bin/omarchy-shell" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_SHELL_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_SHELL_LOG"
 SH
 
 chmod +x "$TMPDIR/bin/hyprctl" "$TMPDIR/bin/pgrep" "$TMPDIR/bin/omarchy-shell"
@@ -58,7 +58,7 @@ chmod +x "$TMPDIR/bin/hyprctl" "$TMPDIR/bin/pgrep" "$TMPDIR/bin/omarchy-shell"
 nightlight_cli() {
   PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
   HYPRSUNSET_STATE="$STATE" \
-  OMARCHY_SHELL_LOG="$SHELL_LOG" \
+  ANARCHY_SHELL_LOG="$SHELL_LOG" \
     "$ROOT/bin/omarchy-toggle-nightlight" "$@"
 }
 
@@ -114,7 +114,7 @@ BOOT_PENDING="$TMPDIR/boot-pending"
 printf '#!/bin/bash\n[[ $* == *etimes* ]] && echo "${HYPRSUNSET_AGE:-100}"\n' >"$TMPDIR/bin/ps"
 cat >"$TMPDIR/bin/sleep" <<'SH'
 #!/bin/bash
-printf 'sleep %s\n' "$*" >>"$OMARCHY_SHELL_LOG"
+printf 'sleep %s\n' "$*" >>"$ANARCHY_SHELL_LOG"
 if [[ -e $BOOT_PENDING ]]; then
   rm -f "$BOOT_PENDING"
   printf '6000\n' >"$HYPRSUNSET_STATE"

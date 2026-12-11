@@ -44,8 +44,8 @@ FAKE
 chmod +x "$stat_bin/stat"
 
 # No theme file -> fallback color #1c2027, which matches the fixture.
-HOME="$TMPDIR" PATH="$stat_bin:$TMP_BIN:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" STAT_OWNER="root:root 644" \
-  OMARCHY_BROWSER_POLICY_DIRS="$policy_tmp" CALL_LOG="$CALL_LOG" \
+HOME="$TMPDIR" PATH="$stat_bin:$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" STAT_OWNER="root:root 644" \
+  ANARCHY_BROWSER_POLICY_DIRS="$policy_tmp" CALL_LOG="$CALL_LOG" \
   bash "$ROOT/bin/omarchy-theme-set-browser" >/dev/null
 
 if [[ -e $CALL_LOG ]]; then
@@ -54,8 +54,8 @@ fi
 pass "setter skips the privileged write when color.json already matches"
 
 # The same color in a file the writer did not leave behind is not trusted.
-HOME="$TMPDIR" PATH="$stat_bin:$TMP_BIN:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" STAT_OWNER="user:user 666" \
-  OMARCHY_BROWSER_POLICY_DIRS="$policy_tmp" CALL_LOG="$CALL_LOG" \
+HOME="$TMPDIR" PATH="$stat_bin:$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" STAT_OWNER="user:user 666" \
+  ANARCHY_BROWSER_POLICY_DIRS="$policy_tmp" CALL_LOG="$CALL_LOG" \
   bash "$ROOT/bin/omarchy-theme-set-browser" >/dev/null
 
 if [[ ! -e $CALL_LOG ]]; then
@@ -67,8 +67,8 @@ pass "setter rewrites a matching color.json that is not root-owned 0644"
 rm -f "$CALL_LOG"
 printf '{"BrowserThemeColor": "#ff0000"}\n' > "$policy_tmp/color.json"
 
-HOME="$TMPDIR" PATH="$TMP_BIN:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" \
-  OMARCHY_BROWSER_POLICY_DIRS="$policy_tmp" CALL_LOG="$CALL_LOG" \
+HOME="$TMPDIR" PATH="$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
+  ANARCHY_BROWSER_POLICY_DIRS="$policy_tmp" CALL_LOG="$CALL_LOG" \
   bash "$ROOT/bin/omarchy-theme-set-browser" >/dev/null
 
 if [[ ! -e $CALL_LOG ]]; then
@@ -85,8 +85,8 @@ pass "setter hands the writer the bare hex its sudoers rule admits"
 # No managed policy dirs at all must not vacuously skip the writer.
 rm -f "$CALL_LOG"
 
-HOME="$TMPDIR" PATH="$TMP_BIN:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" \
-  OMARCHY_BROWSER_POLICY_DIRS="$TMPDIR/nonexistent" CALL_LOG="$CALL_LOG" \
+HOME="$TMPDIR" PATH="$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
+  ANARCHY_BROWSER_POLICY_DIRS="$TMPDIR/nonexistent" CALL_LOG="$CALL_LOG" \
   bash "$ROOT/bin/omarchy-theme-set-browser" >/dev/null
 
 if [[ ! -e $CALL_LOG ]]; then
@@ -119,8 +119,8 @@ chmod +x "$browser_bin"/*
 
 printf '{"BrowserThemeColor": "#ff0000"}\n' >"$policy_tmp/color.json"
 refresh_log="$TMPDIR/refreshes"
-HOME="$TMPDIR" PATH="$browser_bin:$TMP_BIN:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" \
-  OMARCHY_BROWSER_POLICY_DIRS="$policy_tmp" CALL_LOG="$CALL_LOG" REFRESH_LOG="$refresh_log" BROWSER_BIN="$browser_bin" \
+HOME="$TMPDIR" PATH="$browser_bin:$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
+  ANARCHY_BROWSER_POLICY_DIRS="$policy_tmp" CALL_LOG="$CALL_LOG" REFRESH_LOG="$refresh_log" BROWSER_BIN="$browser_bin" \
   bash "$ROOT/bin/omarchy-theme-set-browser" >/dev/null
 
 refreshed=$(sort "$refresh_log" | tr '\n' ' ')

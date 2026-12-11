@@ -132,7 +132,7 @@ if omarchy-hw-aarch64 && ! key_trusted "$alarm_key"; then
   if omarchy-pkg-present archlinuxarm-keyring; then
     sudo pacman-key --populate archlinuxarm
   else
-    sudo pacman-key --add "$OMARCHY_PATH/default/pacman/keys/$alarm_key.asc"
+    sudo pacman-key --add "$ANARCHY_PATH/default/pacman/keys/$alarm_key.asc"
     sudo pacman-key --lsign-key "$alarm_key"
     alarm_keyring_missing=1
   fi

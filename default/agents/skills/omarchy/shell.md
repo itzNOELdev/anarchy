@@ -11,7 +11,7 @@ run inside a single long-running Quickshell process (logged in the journal as
 ```
 ~/.config/omarchy/shell.json             # User overrides: bar, plugins, idle
 ~/.config/omarchy/plugins/<plugin-id>/   # User-owned shell plugins
-$OMARCHY_PATH/config/omarchy/shell.json  # Canonical defaults
+$ANARCHY_PATH/config/omarchy/shell.json  # Canonical defaults
 ```
 
 The shell hot-reloads `shell.json` on save — no restart needed for layout
@@ -58,7 +58,7 @@ omarchy refresh dock                 # back to the default settings and pinned a
 
 ## Customizing Built-In Plugins and Widgets
 
-To customize a built-in bar widget, never edit `$OMARCHY_PATH/shell/plugins/`.
+To customize a built-in bar widget, never edit `$ANARCHY_PATH/shell/plugins/`.
 Clone it into the user plugin directory instead:
 
 ```bash

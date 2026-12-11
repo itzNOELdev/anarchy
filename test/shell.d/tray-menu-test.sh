@@ -56,8 +56,8 @@ mock_log="$TMPDIR/mock-sni.log"
 mkdir -p "$config_dir" "$TMPDIR/home"
 cp "$SHELL_TEST_DIR/fixtures/tray-menu-activation/shell.qml" "$config_dir/shell.qml"
 
-OMARCHY_PATH="$ROOT" \
-OMARCHY_QML_TEST_RESULT="$result" \
+ANARCHY_PATH="$ROOT" \
+ANARCHY_QML_TEST_RESULT="$result" \
 HOME="$TMPDIR/home" \
 XDG_CONFIG_HOME="$TMPDIR/home/.config" \
 XDG_CACHE_HOME="$TMPDIR/home/.cache" \
@@ -65,8 +65,8 @@ XDG_STATE_HOME="$TMPDIR/home/.local/state" \
   quickshell -p "$config_dir" --no-color >"$qs_log" 2>&1 &
 QS_PID=$!
 
-OMARCHY_TRAY_MENU_EVENT_RESULT="$event_result" \
-OMARCHY_TRAY_MENU_READY="$ready" \
+ANARCHY_TRAY_MENU_EVENT_RESULT="$event_result" \
+ANARCHY_TRAY_MENU_READY="$ready" \
   python "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$mock_log" 2>&1 &
 MOCK_PID=$!
 
@@ -106,8 +106,8 @@ no_menu_ready="$TMPDIR/no-menu-ready"
 context_menu_result="$TMPDIR/context-menu"
 no_menu_log="$TMPDIR/mock-sni-no-menu.log"
 
-OMARCHY_TRAY_MENU_READY="$no_menu_ready" \
-OMARCHY_TRAY_CONTEXT_MENU_RESULT="$context_menu_result" \
+ANARCHY_TRAY_MENU_READY="$no_menu_ready" \
+ANARCHY_TRAY_CONTEXT_MENU_RESULT="$context_menu_result" \
   python "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$no_menu_log" 2>&1 &
 NO_MENU_PID=$!
 
@@ -154,8 +154,8 @@ twin_ready="$TMPDIR/twin-ready"
 twin_result="$TMPDIR/context-menu-twin"
 rm -f "$context_menu_result"
 
-OMARCHY_TRAY_MENU_READY="$twin_ready" \
-OMARCHY_TRAY_CONTEXT_MENU_RESULT="$twin_result" \
+ANARCHY_TRAY_MENU_READY="$twin_ready" \
+ANARCHY_TRAY_CONTEXT_MENU_RESULT="$twin_result" \
   python "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$TMPDIR/mock-sni-twin.log" 2>&1 &
 TWIN_PID=$!
 
@@ -182,9 +182,9 @@ TWIN_PID=""
 # The mock runs as the binary it's given, which is what the helper checks.
 start_silent_item() {
   local binary=$1 ready="$TMPDIR/silent-ready-${1##*/}"
-  OMARCHY_TRAY_MENU_READY="$ready" \
-  OMARCHY_TRAY_CONTEXT_MENU_RESULT="$TMPDIR/context-menu-silent" \
-  OMARCHY_TRAY_MOCK_SILENT=1 \
+  ANARCHY_TRAY_MENU_READY="$ready" \
+  ANARCHY_TRAY_CONTEXT_MENU_RESULT="$TMPDIR/context-menu-silent" \
+  ANARCHY_TRAY_MOCK_SILENT=1 \
     "$binary" "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$TMPDIR/mock-sni-silent.log" 2>&1 &
   SILENT_PID=$!
   for _ in {1..50}; do

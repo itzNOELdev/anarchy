@@ -74,14 +74,14 @@ mkdir -p "$fake_bin"
 cat >"$fake_bin/systemd-run" <<'SH'
 #!/bin/bash
 
-if [[ -e $OMARCHY_TEST_UNIT_STATE ]]; then
-  printf 'refused\n' >>"$OMARCHY_TEST_CALL_LOG"
+if [[ -e $ANARCHY_TEST_UNIT_STATE ]]; then
+  printf 'refused\n' >>"$ANARCHY_TEST_CALL_LOG"
   echo "Unit already loaded" >&2
   exit 1
 fi
 
-printf 'start %s\n' "$*" >>"$OMARCHY_TEST_CALL_LOG"
-touch "$OMARCHY_TEST_UNIT_STATE"
+printf 'start %s\n' "$*" >>"$ANARCHY_TEST_CALL_LOG"
+touch "$ANARCHY_TEST_UNIT_STATE"
 SH
 
 cat >"$fake_bin/systemctl" <<'SH'
@@ -89,11 +89,11 @@ cat >"$fake_bin/systemctl" <<'SH'
 
 case "$*" in
   "--user is-active --quiet omarchy-lid-inhibit.service")
-    [[ -e $OMARCHY_TEST_UNIT_STATE ]]
+    [[ -e $ANARCHY_TEST_UNIT_STATE ]]
     ;;
   "--user stop omarchy-lid-inhibit.service")
-    printf 'stop\n' >>"$OMARCHY_TEST_CALL_LOG"
-    rm -f "$OMARCHY_TEST_UNIT_STATE"
+    printf 'stop\n' >>"$ANARCHY_TEST_CALL_LOG"
+    rm -f "$ANARCHY_TEST_UNIT_STATE"
     ;;
   *)
     exit 2
@@ -105,35 +105,35 @@ cat >"$fake_bin/busctl" <<'SH'
 #!/bin/bash
 
 [[ $* == *" HandleLidSwitchDocked" ]] || exit 1
-[[ -f $OMARCHY_TEST_BUSCTL_FAIL ]] && exit 1
-printf 's "%s"\n' "$OMARCHY_TEST_DOCKED_ACTION"
+[[ -f $ANARCHY_TEST_BUSCTL_FAIL ]] && exit 1
+printf 's "%s"\n' "$ANARCHY_TEST_DOCKED_ACTION"
 SH
 
 cat >"$fake_bin/omarchy-hw-laptop" <<'SH'
 #!/bin/bash
 
-[[ $OMARCHY_TEST_LAPTOP == 1 ]]
+[[ $ANARCHY_TEST_LAPTOP == 1 ]]
 SH
 
 cat >"$fake_bin/hyprctl" <<'SH'
 #!/bin/bash
 
 [[ $* == "monitors all -j" ]] || exit 0
-[[ -f $OMARCHY_TEST_HYPRCTL_FAIL ]] && exit 1
-cat "$OMARCHY_TEST_MONITORS"
+[[ -f $ANARCHY_TEST_HYPRCTL_FAIL ]] && exit 1
+cat "$ANARCHY_TEST_MONITORS"
 SH
 
 chmod +x "$fake_bin"/*
 
-export OMARCHY_DRM_PATH="$drm_path"
-export OMARCHY_TEST_UNIT_STATE="$unit_state"
-export OMARCHY_TEST_CALL_LOG="$call_log"
-export OMARCHY_TEST_MONITORS="$monitors"
-export OMARCHY_TEST_HYPRCTL_FAIL="$hyprctl_fail"
-export OMARCHY_TEST_BUSCTL_FAIL="$busctl_fail"
-export OMARCHY_CGROUP_PATH="$cgroup"
-export OMARCHY_TEST_DOCKED_ACTION=ignore
-export OMARCHY_TEST_LAPTOP=1
+export ANARCHY_DRM_PATH="$drm_path"
+export ANARCHY_TEST_UNIT_STATE="$unit_state"
+export ANARCHY_TEST_CALL_LOG="$call_log"
+export ANARCHY_TEST_MONITORS="$monitors"
+export ANARCHY_TEST_HYPRCTL_FAIL="$hyprctl_fail"
+export ANARCHY_TEST_BUSCTL_FAIL="$busctl_fail"
+export ANARCHY_CGROUP_PATH="$cgroup"
+export ANARCHY_TEST_DOCKED_ACTION=ignore
+export ANARCHY_TEST_LAPTOP=1
 
 # Arguments come in pairs: connector and status. The card itself sits beside
 # its connectors, as in sysfs.
@@ -293,7 +293,7 @@ pass "HDMI and DisplayPort displays, which logind counts, take no inhibitor"
 reset_unit
 write_connectors card2-USB-2 connected
 write_monitors "$clamshell"
-OMARCHY_TEST_LAPTOP=0 sync_inhibit
+ANARCHY_TEST_LAPTOP=0 sync_inhibit
 [[ ! -s $call_log ]] || fail "a machine without a lid takes no inhibitor" "$(<"$call_log")"
 pass "a machine without a lid takes no inhibitor"
 
@@ -301,11 +301,11 @@ pass "a machine without a lid takes no inhibitor"
 reset_unit
 write_connectors card2-eDP-1 connected card2-USB-2 connected
 write_monitors "$clamshell"
-OMARCHY_TEST_DOCKED_ACTION=suspend sync_inhibit
+ANARCHY_TEST_DOCKED_ACTION=suspend sync_inhibit
 [[ ! -s $call_log ]] || fail "a docked lid set to suspend takes no inhibitor" "$(<"$call_log")"
 sync_inhibit
 held || fail "the inhibitor is taken under the default docked action"
-OMARCHY_TEST_DOCKED_ACTION=suspend sync_inhibit
+ANARCHY_TEST_DOCKED_ACTION=suspend sync_inhibit
 ! held || fail "changing the docked lid action away from ignore releases the inhibitor"
 pass "the inhibitor follows logind's docked lid action"
 
@@ -334,7 +334,7 @@ pass "a USB-C display beside an HDMI one still holds the inhibitor"
 cat >"$fake_bin/socat" <<'SH'
 #!/bin/bash
 
-exec cat "$OMARCHY_TEST_EVENTS"
+exec cat "$ANARCHY_TEST_EVENTS"
 SH
 
 logind_events="$test_tmp/logind-events"
@@ -345,14 +345,14 @@ printf "0\n" >"$external_active"
 cat >"$fake_bin/gdbus" <<'SH'
 #!/bin/bash
 
-printf '%s\n' "$$" >"$OMARCHY_TEST_GDBUS_PID"
-exec cat "$OMARCHY_TEST_LOGIND_EVENTS"
+printf '%s\n' "$$" >"$ANARCHY_TEST_GDBUS_PID"
+exec cat "$ANARCHY_TEST_LOGIND_EVENTS"
 SH
 
 cat >"$fake_bin/sleep" <<'SH'
 #!/bin/bash
 
-if [[ -e ${OMARCHY_TEST_SLEEP_HOLD:-} ]]; then
+if [[ -e ${ANARCHY_TEST_SLEEP_HOLD:-} ]]; then
   exec /usr/bin/sleep infinity
 fi
 exec /usr/bin/sleep "$(awk -v d="${1:-0}" 'BEGIN { printf "%g", d / 10 }')"
@@ -361,9 +361,9 @@ SH
 cat >"$fake_bin/omarchy-hyprland-monitor-clamshell" <<'SH'
 #!/bin/bash
 
-if [[ -e ${OMARCHY_TEST_CLAMSHELL_HOLD:-} ]]; then
+if [[ -e ${ANARCHY_TEST_CLAMSHELL_HOLD:-} ]]; then
   /usr/bin/sleep infinity &
-  printf '%s\n' "$!" >"$OMARCHY_TEST_CLAMSHELL_HOLD"
+  printf '%s\n' "$!" >"$ANARCHY_TEST_CLAMSHELL_HOLD"
   wait "$!"
 fi
 exit 0
@@ -372,8 +372,8 @@ SH
 cat >"$fake_bin/omarchy-hyprland-monitor-external-active" <<'SH'
 #!/bin/bash
 
-if [[ -e $OMARCHY_TEST_EXTERNAL_ACTIVE ]]; then
-  exit "$(<"$OMARCHY_TEST_EXTERNAL_ACTIVE")"
+if [[ -e $ANARCHY_TEST_EXTERNAL_ACTIVE ]]; then
+  exit "$(<"$ANARCHY_TEST_EXTERNAL_ACTIVE")"
 fi
 exit 1
 SH
@@ -389,8 +389,8 @@ SH
 cat >"$fake_bin/omarchy-system-lid-inhibit" <<'SH'
 #!/bin/bash
 
-printf 'sync\n' >>"$OMARCHY_TEST_SYNC_LOG"
-exec "$OMARCHY_TEST_LID_INHIBIT" "$@"
+printf 'sync\n' >>"$ANARCHY_TEST_SYNC_LOG"
+exec "$ANARCHY_TEST_LID_INHIBIT" "$@"
 SH
 
 chmod +x "$fake_bin"/*
@@ -404,14 +404,14 @@ start_watcher() {
   PATH="$fake_bin:$PATH" \
   XDG_RUNTIME_DIR="$test_tmp" \
   HYPRLAND_INSTANCE_SIGNATURE=test \
-  OMARCHY_TEST_EVENTS="$events" \
-  OMARCHY_TEST_LOGIND_EVENTS="$logind_events" \
-  OMARCHY_TEST_GDBUS_PID="$gdbus_pid_file" \
-  OMARCHY_TEST_EXTERNAL_ACTIVE="$external_active" \
-  OMARCHY_TEST_SLEEP_HOLD="$test_tmp/sleep-hold" \
-  OMARCHY_TEST_CLAMSHELL_HOLD="$test_tmp/clamshell-hold" \
-  OMARCHY_TEST_SYNC_LOG="$sync_log" \
-  OMARCHY_TEST_LID_INHIBIT="$lid_inhibit" \
+  ANARCHY_TEST_EVENTS="$events" \
+  ANARCHY_TEST_LOGIND_EVENTS="$logind_events" \
+  ANARCHY_TEST_GDBUS_PID="$gdbus_pid_file" \
+  ANARCHY_TEST_EXTERNAL_ACTIVE="$external_active" \
+  ANARCHY_TEST_SLEEP_HOLD="$test_tmp/sleep-hold" \
+  ANARCHY_TEST_CLAMSHELL_HOLD="$test_tmp/clamshell-hold" \
+  ANARCHY_TEST_SYNC_LOG="$sync_log" \
+  ANARCHY_TEST_LID_INHIBIT="$lid_inhibit" \
     setsid "$ROOT/bin/omarchy-hyprland-monitor-watch" &
   watch_pid=$!
 
@@ -689,7 +689,7 @@ stop_watcher
 write_connectors card2-eDP-1 connected card2-USB-2 connected
 write_monitors "$clamshell"
 printf '0\n' >"$external_active"
-OMARCHY_CLAMSHELL_BACKSTOP_SECONDS=1 start_watcher
+ANARCHY_CLAMSHELL_BACKSTOP_SECONDS=1 start_watcher
 await syncs_since 0 4 || fail "backstop test finishes startup retries" "$(<"$sync_log")"
 await watcher_procs_at_most 2 || fail "startup retries finish before backstop fires"
 await lock_free || fail "lock is free before backstop fires"
@@ -750,14 +750,14 @@ printf '0\n' >"$external_active"
 PATH="$fake_bin:$PATH" \
 XDG_RUNTIME_DIR="$test_tmp" \
 HYPRLAND_INSTANCE_SIGNATURE=test \
-OMARCHY_TEST_EVENTS="$events" \
-OMARCHY_TEST_LOGIND_EVENTS="$logind_events" \
-OMARCHY_TEST_GDBUS_PID="$gdbus_pid_file" \
-OMARCHY_TEST_EXTERNAL_ACTIVE="$external_active" \
-OMARCHY_TEST_SLEEP_HOLD="$test_tmp/sleep-hold" \
-OMARCHY_TEST_CLAMSHELL_HOLD="$test_tmp/clamshell-hold" \
-OMARCHY_TEST_SYNC_LOG="$sync_log" \
-OMARCHY_TEST_LID_INHIBIT="$lid_inhibit" \
+ANARCHY_TEST_EVENTS="$events" \
+ANARCHY_TEST_LOGIND_EVENTS="$logind_events" \
+ANARCHY_TEST_GDBUS_PID="$gdbus_pid_file" \
+ANARCHY_TEST_EXTERNAL_ACTIVE="$external_active" \
+ANARCHY_TEST_SLEEP_HOLD="$test_tmp/sleep-hold" \
+ANARCHY_TEST_CLAMSHELL_HOLD="$test_tmp/clamshell-hold" \
+ANARCHY_TEST_SYNC_LOG="$sync_log" \
+ANARCHY_TEST_LID_INHIBIT="$lid_inhibit" \
   "$ROOT/bin/omarchy-hyprland-monitor-watch" &
 watch_pid=$!
 exec {events_fd}<>"$events"

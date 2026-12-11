@@ -69,25 +69,25 @@ cat >"$fake_bin/hyprctl" <<'SH'
 
 # Mirrors are absent from plain `monitors`, so the helper must ask for `all`.
 if [[ ${1:-} == "monitors" && ${2:-} == "all" && ${3:-} == "-j" ]]; then
-  [[ -f $OMARCHY_TEST_HYPRCTL_FAIL_FLAG ]] && exit 4
-  cat "$OMARCHY_TEST_MONITORS_FILE"
+  [[ -f $ANARCHY_TEST_HYPRCTL_FAIL_FLAG ]] && exit 4
+  cat "$ANARCHY_TEST_MONITORS_FILE"
 elif [[ ${1:-} == "reload" ]]; then
-  printf 'reload\n' >>"$OMARCHY_TEST_RELOAD_LOG"
-  [[ -f $OMARCHY_TEST_RECOVERED_MONITORS ]] &&
-    cp "$OMARCHY_TEST_RECOVERED_MONITORS" "$OMARCHY_TEST_MONITORS_FILE"
+  printf 'reload\n' >>"$ANARCHY_TEST_RELOAD_LOG"
+  [[ -f $ANARCHY_TEST_RECOVERED_MONITORS ]] &&
+    cp "$ANARCHY_TEST_RECOVERED_MONITORS" "$ANARCHY_TEST_MONITORS_FILE"
 fi
 SH
 
 cat >"$fake_bin/omarchy-hyprland-reload-guard" <<'SH'
 #!/bin/bash
 
-[[ ${1:-} == "paused" && ${OMARCHY_TEST_GUARD_PAUSED:-0} == 1 ]]
+[[ ${1:-} == "paused" && ${ANARCHY_TEST_GUARD_PAUSED:-0} == 1 ]]
 SH
 
 cat >"$fake_bin/socat" <<'SH'
 #!/bin/bash
 
-exec cat "$OMARCHY_TEST_EVENTS"
+exec cat "$ANARCHY_TEST_EVENTS"
 SH
 
 # A desktop, so the clamshell half of the watcher stays idle.
@@ -116,8 +116,8 @@ assert_state() {
   local expected="$1" actual=0
 
   printf '%s' "$2" >"$monitors_file"
-  PATH="$fake_bin:$PATH" OMARCHY_TEST_MONITORS_FILE="$monitors_file" \
-  OMARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
+  PATH="$fake_bin:$PATH" ANARCHY_TEST_MONITORS_FILE="$monitors_file" \
+  ANARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
     "$ROOT/bin/omarchy-hyprland-monitor-modeless" || actual=$?
 
   (( actual == expected )) || fail "$3" "expected exit $expected, got $actual"
@@ -159,8 +159,8 @@ assert_state $UNDETERMINED 'not json' "an unreadable monitor payload cannot say"
 printf '%s' '[{"name":"DP-1","width":0,"height":0,"disabled":false}]' >"$monitors_file"
 touch "$hyprctl_fail"
 unreachable=0
-PATH="$fake_bin:$PATH" OMARCHY_TEST_MONITORS_FILE="$monitors_file" \
-OMARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
+PATH="$fake_bin:$PATH" ANARCHY_TEST_MONITORS_FILE="$monitors_file" \
+ANARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
   "$ROOT/bin/omarchy-hyprland-monitor-modeless" || unreachable=$?
 rm -f "$hyprctl_fail"
 (( unreachable == UNDETERMINED )) || fail "an unreachable compositor cannot say" "got $unreachable"
@@ -174,12 +174,12 @@ start_watcher() {
   PATH="$fake_bin:$PATH" \
   XDG_RUNTIME_DIR="$test_tmp" \
   HYPRLAND_INSTANCE_SIGNATURE=test \
-  OMARCHY_TEST_EVENTS="$events" \
-  OMARCHY_TEST_MONITORS_FILE="$monitors_file" \
-  OMARCHY_TEST_RELOAD_LOG="$reload_log" \
-  OMARCHY_TEST_RECOVERED_MONITORS="$recovered" \
-  OMARCHY_TEST_GUARD_PAUSED="${1:-0}" \
-  OMARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
+  ANARCHY_TEST_EVENTS="$events" \
+  ANARCHY_TEST_MONITORS_FILE="$monitors_file" \
+  ANARCHY_TEST_RELOAD_LOG="$reload_log" \
+  ANARCHY_TEST_RECOVERED_MONITORS="$recovered" \
+  ANARCHY_TEST_GUARD_PAUSED="${1:-0}" \
+  ANARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
     setsid "$ROOT/bin/omarchy-hyprland-monitor-watch" &
   watch_pid=$!
 

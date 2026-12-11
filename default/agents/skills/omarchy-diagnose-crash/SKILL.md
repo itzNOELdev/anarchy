@@ -125,5 +125,5 @@ _Trigger > Toggle > Crash Capture_.
 Most application crashes are upstream bugs in those applications, not Omarchy's
 doing. In the minority of cases where the cause really does sit within Omarchy's
 sphere of control, follow the omarchy-contribute skill
-(`$OMARCHY_PATH/default/agents/skills/omarchy-contribute/SKILL.md`) before
+(`$ANARCHY_PATH/default/agents/skills/omarchy-contribute/SKILL.md`) before
 offering to file anything.

@@ -22,7 +22,7 @@ SH
 chmod +x "$stub_bin"/*
 
 toprow() {
-  OMARCHY_MODPROBE_DIR="$modprobe_dir" OMARCHY_SYS_MODULE="$sys_module" \
+  ANARCHY_MODPROBE_DIR="$modprobe_dir" ANARCHY_SYS_MODULE="$sys_module" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     bash "$ROOT/bin/omarchy-device-keyboard-toprow" "$@"
 }

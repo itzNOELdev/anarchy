@@ -108,11 +108,11 @@ fi
 STUB
 chmod +x "$commands/omarchy-restart-hyprctl" "$commands/hyprctl" "$commands/omarchy-shell" "$commands/owe"
 
-# OMARCHY_THEME_WAIT=1 keeps the retints from running on behind the switch,
+# ANARCHY_THEME_WAIT=1 keeps the retints from running on behind the switch,
 # where they would still be writing into $test_tmp as it is removed.
 set_theme() {
   : >"$log"
-  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" OMARCHY_THEME_WAIT=1 \
+  HOME="$home" ANARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" ANARCHY_THEME_WAIT=1 \
     /bin/bash "$ROOT/bin/omarchy-theme-set" "$1" </dev/null >"$test_tmp/stdout" 2>"$test_tmp/stderr" || fail "theme selection completes" "$(cat "$test_tmp/stderr")"
 }
 
@@ -140,7 +140,7 @@ grep -q '^shell: background themeTransition ' "$log" || fail "cycling to a backg
 ! grep -q ' playThemeIntro ' "$log" || fail "cycling to a background without an intro plays none"
 set_theme beta
 handed_over "$road $clip true" || fail "cycling to a background with an intro plays it" "$(cat "$log")"
-OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
+ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
 ! grep -q ' playThemeIntro ' "$log" || fail "theme refresh does not play an intro"
 pass "same-theme cycling plays the next background's intro and refresh keeps the still"
 
@@ -155,7 +155,7 @@ printf '%s\n' "$road" >"$home/.local/state/omarchy/theme-backgrounds/alpha"
 TEST_ANIMATIONS=false set_theme alpha
 grep -q '^shell: background themeTransition ' "$log" || fail "disabled animations use the normal still transition"
 ! grep -q ' playThemeIntro ' "$log" || fail "disabled animations do not play an intro"
-OMARCHY_THEME_HEADLESS=1 set_theme beta
+ANARCHY_THEME_HEADLESS=1 set_theme beta
 ! grep -q ' playThemeIntro ' "$log" || fail "headless theme setup does not play an intro"
 pass "theme intros respect the global toggle, disabled animations, and headless setup"
 
@@ -187,7 +187,7 @@ pass "an older shell falls back to the ordinary theme transition"
 
 set_background() {
   : >"$log"
-  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" \
+  HOME="$home" ANARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" \
     /bin/bash "$ROOT/bin/omarchy-theme-bg-set" "$1" </dev/null >"$test_tmp/stdout" 2>"$test_tmp/stderr" || fail "background selection completes" "$(cat "$test_tmp/stderr")"
 }
 set_background "$road"
@@ -216,7 +216,7 @@ pass "background changes take turns with theme switches"
 # Cycling moves on from a selection the shell has not linked yet.
 next_background() {
   : >"$log"
-  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" \
+  HOME="$home" ANARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" \
     /bin/bash "$ROOT/bin/omarchy-theme-bg-next" </dev/null >"$test_tmp/stdout" 2>"$test_tmp/stderr" || fail "background cycling completes" "$(cat "$test_tmp/stderr")"
 }
 ln -nsf "$road" "$state/background"
@@ -242,7 +242,7 @@ packaged="$test_tmp/packaged"
 mkdir -p "$packaged/solitude/backgrounds/intros" "$packaged/solitude/backgrounds/loops"
 printf 'intro\n' >"$packaged/solitude/backgrounds/intros/1-on-pole.mp4"
 printf 'loop\n' >"$packaged/solitude/backgrounds/loops/1-on-pole.mp4"
-OMARCHY_PACKAGED_THEMES_PATH="$packaged" set_theme solitude
+ANARCHY_PACKAGED_THEMES_PATH="$packaged" set_theme solitude
 [[ -f $state/theme/backgrounds/intros/1-on-pole.mp4 ]] || fail "a checkout's theme stages the packaged intro"
 [[ -f $state/theme/backgrounds/loops/1-on-pole.mp4 ]] || fail "a checkout's theme stages the packaged loop"
 pass "themes staged from a checkout take their intros and loops from the package"
@@ -252,8 +252,8 @@ pass "themes staged from a checkout take their intros and loops from the package
 read_monotonic_ms
 start=$REPLY
 _captured=$(
-  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" \
-    TEST_ANIMATIONS=false OMARCHY_THEME_WAIT=1 \
+  HOME="$home" ANARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" \
+    TEST_ANIMATIONS=false ANARCHY_THEME_WAIT=1 \
     /bin/bash "$ROOT/bin/omarchy-theme-set" alpha </dev/null 2>&1
 ) || fail "captured theme switch completes" "$_captured"
 read_monotonic_ms

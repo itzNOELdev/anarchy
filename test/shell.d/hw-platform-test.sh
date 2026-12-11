@@ -28,7 +28,7 @@ if (( EUID == 0 )) || unshare --user --map-root-user true 2>/dev/null; then
       mkdir -p "$fixture/sys/firmware/devicetree/base"
       cp "$fixture/proc/device-tree/compatible" "$fixture/sys/firmware/devicetree/base/compatible"
     fi
-    overridden=$(OMARCHY_PROC_ROOT="$fixture/proc" OMARCHY_SYS_ROOT="$fixture/sys" PATH="$fixture/bin:$ROOT/bin:$PATH" \
+    overridden=$(ANARCHY_PROC_ROOT="$fixture/proc" ANARCHY_SYS_ROOT="$fixture/sys" PATH="$fixture/bin:$ROOT/bin:$PATH" \
       "${root_runner[@]}" "$detector") || fail "root detects the live platform with a $platform fixture in its environment"
     [[ $overridden == "$live" ]] ||
       fail "root ignores a $platform fixture in its environment" "live: $live
@@ -54,7 +54,7 @@ require_platform_fixtures "the platform fixtures"
 # The three platforms every caller is written against.
 for platform in aarch64-apple aarch64 x86; do
   fixture="$test_tmp/$platform"
-  actual=$(OMARCHY_PROC_ROOT="$fixture/proc" PATH="$fixture/bin:$ROOT/bin:$PATH" "$detector") ||
+  actual=$(ANARCHY_PROC_ROOT="$fixture/proc" PATH="$fixture/bin:$ROOT/bin:$PATH" "$detector") ||
     fail "the $platform fixture is detected"
   [[ $actual == "$platform" ]] || fail "the $platform fixture is detected" "actual: $actual"
   pass "the $platform fixture is detected"
@@ -72,7 +72,7 @@ chmod +x "$stub_bin/uname"
 # $1 names a case directory holding proc/ and sys/ roots; $2 is the CPU.
 detect() {
   local case_dir="$test_tmp/cases/$1"
-  TEST_ARCH="${2:-aarch64}" OMARCHY_PROC_ROOT="$case_dir/proc" OMARCHY_SYS_ROOT="$case_dir/sys" \
+  TEST_ARCH="${2:-aarch64}" ANARCHY_PROC_ROOT="$case_dir/proc" ANARCHY_SYS_ROOT="$case_dir/sys" \
     PATH="$stub_bin:$ROOT/bin:$PATH" "$detector" 2>"$test_tmp/error"
 }
 
@@ -220,7 +220,7 @@ failing_uname="$test_tmp/failing-uname"
 mkdir -p "$failing_uname"
 printf '#!/bin/bash\nexit 1\n' >"$failing_uname/uname"
 chmod +x "$failing_uname/uname"
-if OMARCHY_PROC_ROOT="$test_tmp/cases/acpi/proc" PATH="$failing_uname:$PATH" "$detector" 2>"$test_tmp/error"; then
+if ANARCHY_PROC_ROOT="$test_tmp/cases/acpi/proc" PATH="$failing_uname:$PATH" "$detector" 2>"$test_tmp/error"; then
   fail "an unreadable CPU architecture fails instead of guessing generic"
 fi
 grep -Fq "cannot read the CPU architecture" "$test_tmp/error" || fail "an unreadable CPU architecture explains itself" "$(cat "$test_tmp/error")"
@@ -254,12 +254,12 @@ printf '0x14e4\n' >"$pci_root/0000:01:00.0/vendor"
 printf '0x1570\n' >"$pci_root/0000:01:00.0/device"
 printf '0x048000\n' >"$pci_root/0000:01:00.0/class"
 
-OMARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" 14e4:1570 || fail "omarchy-hw-pci matches an exact vendor:device"
-! OMARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" 14e4:43a0 || fail "omarchy-hw-pci rejects a missing device"
-OMARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 03 8086:* || fail "omarchy-hw-pci matches a vendor wildcard with class prefix"
-! OMARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 03 1002:* || fail "omarchy-hw-pci rejects an absent GPU vendor"
-OMARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 0401,0403 8086:* || fail "omarchy-hw-pci matches comma-separated class prefixes"
-! OMARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 0401,0403 14e4:* || fail "omarchy-hw-pci enforces class prefix"
+ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" 14e4:1570 || fail "omarchy-hw-pci matches an exact vendor:device"
+! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" 14e4:43a0 || fail "omarchy-hw-pci rejects a missing device"
+ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 03 8086:* || fail "omarchy-hw-pci matches a vendor wildcard with class prefix"
+! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 03 1002:* || fail "omarchy-hw-pci rejects an absent GPU vendor"
+ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 0401,0403 8086:* || fail "omarchy-hw-pci matches comma-separated class prefixes"
+! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 0401,0403 14e4:* || fail "omarchy-hw-pci enforces class prefix"
 pass "omarchy-hw-pci matches PCI vendor/device IDs and classes from sysfs"
 
 # omarchy-hw-intel-sof matches only Intel SOF DSP classes (0x040100, 0x040380)
@@ -278,13 +278,13 @@ printf '0x1022\n' >"$sof_amd/0000:00:08.1/vendor"
 printf '0x15e2\n' >"$sof_amd/0000:00:08.1/device"
 printf '0x040380\n' >"$sof_amd/0000:00:08.1/class"
 
-PATH="$ROOT/bin:$PATH" OMARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-intel-sof" ||
+PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-intel-sof" ||
   fail "omarchy-hw-intel-sof matches Intel SOF audio (0x040380)"
-PATH="$ROOT/bin:$PATH" OMARCHY_PCI_DEVICES_PATH="$sof_dsp" "$ROOT/bin/omarchy-hw-intel-sof" ||
+PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_dsp" "$ROOT/bin/omarchy-hw-intel-sof" ||
   fail "omarchy-hw-intel-sof matches Intel DSP-only audio (0x040100)"
-! PATH="$ROOT/bin:$PATH" OMARCHY_PCI_DEVICES_PATH="$sof_legacy" "$ROOT/bin/omarchy-hw-intel-sof" ||
+! PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_legacy" "$ROOT/bin/omarchy-hw-intel-sof" ||
   fail "omarchy-hw-intel-sof rejects legacy Intel HD Audio (0x040300)"
-! PATH="$ROOT/bin:$PATH" OMARCHY_PCI_DEVICES_PATH="$sof_amd" "$ROOT/bin/omarchy-hw-intel-sof" ||
+! PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_amd" "$ROOT/bin/omarchy-hw-intel-sof" ||
   fail "omarchy-hw-intel-sof rejects non-Intel audio (0x040380)"
 pass "omarchy-hw-intel-sof matches Intel SOF DSP classes and skips legacy HDA"
 
@@ -297,12 +297,12 @@ printf '#!/bin/bash\n[[ ${1:-} == "XPS" ]]\n' >"$xps_bin/omarchy-hw-match"
 printf '#!/bin/bash\nexit 1\n' >"$non_xps_bin/omarchy-hw-match"
 chmod +x "$xps_bin/omarchy-hw-match" "$non_xps_bin/omarchy-hw-match"
 
-PATH="$xps_bin:$ROOT/bin:$PATH" OMARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-ven" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
+PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-ven" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
   fail "omarchy-hw-dell-xps-haptic-touchpad matches i2c-VEN_06CB:00 on XPS"
-PATH="$xps_bin:$ROOT/bin:$PATH" OMARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-dell" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
+PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-dell" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
   fail "omarchy-hw-dell-xps-haptic-touchpad matches i2c-DELL06CB:00 on XPS"
-! PATH="$xps_bin:$ROOT/bin:$PATH" OMARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-empty" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
+! PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-empty" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
   fail "omarchy-hw-dell-xps-haptic-touchpad rejects XPS without a Synaptics haptic touchpad"
-! PATH="$non_xps_bin:$ROOT/bin:$PATH" OMARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-dell" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
+! PATH="$non_xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-dell" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
   fail "omarchy-hw-dell-xps-haptic-touchpad rejects non-XPS machines"
 pass "omarchy-hw-dell-xps-haptic-touchpad matches x86 and N1x Dell XPS haptic touchpads"

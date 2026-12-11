@@ -2,7 +2,7 @@
 #
 # Toggling sudoless Docker changes the docker group, which only takes effect on a
 # reboot. The setup/remove commands must flag the reboot and offer to do it now
-# (gum confirm), but defer it when OMARCHY_DEFER_REBOOT is set (the migration
+# (gum confirm), but defer it when ANARCHY_DEFER_REBOOT is set (the migration
 # reuses them inside `omarchy update`, where omarchy-update-restart handles it).
 
 set -euo pipefail
@@ -53,7 +53,7 @@ run() { # setup|remove STUB_GROUPS GUM_ANSWER DEFER(0|1)
   rm -f "$reboot_flag" "$gum_called" "$reboot_called" "$gpasswd_calls" "$usermod_calls"
   local defer_env=() args=()
   [[ $1 == "remove" ]] && args=(--disable)
-  [[ ${4:-0} == 1 ]] && defer_env=(OMARCHY_DEFER_REBOOT=1)
+  [[ ${4:-0} == 1 ]] && defer_env=(ANARCHY_DEFER_REBOOT=1)
   env HOME="$home" USER="tester" STUB_GROUPS="$2" GUM_ANSWER="$3" \
     GUM_CALLED="$gum_called" REBOOT_CALLED="$reboot_called" \
     GPASSWD_CALLS="$gpasswd_calls" USERMOD_CALLS="$usermod_calls" \

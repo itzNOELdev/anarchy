@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-export OMARCHY_PATH="$ROOT"
+export ANARCHY_PATH="$ROOT"
 export PATH="$ROOT/bin:$PATH"
 
 TMP_ROOT=$(mktemp -d)
@@ -1594,11 +1594,11 @@ PY
 pass "Zero-config voice client, security checks, barge-in frame preservation, and TTS error handling work"
 
 # 3. Verify omarchy-voice stop refuses to kill an unrelated recycled PID
-export OMARCHY_VOICE_RUNTIME_DIR="$TMP_ROOT/pid-guard"
-mkdir -p "$OMARCHY_VOICE_RUNTIME_DIR"
+export ANARCHY_VOICE_RUNTIME_DIR="$TMP_ROOT/pid-guard"
+mkdir -p "$ANARCHY_VOICE_RUNTIME_DIR"
 sleep 30 &
 unrelated_pid=$!
-printf '%s\n' "$unrelated_pid" >"$OMARCHY_VOICE_RUNTIME_DIR/voice.pid"
+printf '%s\n' "$unrelated_pid" >"$ANARCHY_VOICE_RUNTIME_DIR/voice.pid"
 "$ROOT/bin/omarchy-voice" stop
 kill -0 "$unrelated_pid" 2>/dev/null || fail "omarchy-voice stop killed an unrelated process"
 kill "$unrelated_pid" 2>/dev/null || true
@@ -1608,7 +1608,7 @@ pass "omarchy-voice stop never kills an unrelated recycled PID"
 # 4. Verify status and doctor --json with zero config files
 export HOME="$TMP_ROOT/cli-home"
 mkdir -p "$HOME"
-unset XDG_RUNTIME_DIR OMARCHY_VOICE_RUNTIME_DIR
+unset XDG_RUNTIME_DIR ANARCHY_VOICE_RUNTIME_DIR
 
 status_json=$("$ROOT/bin/omarchy-voice" status --json)
 jq -e '.active == false and .phase == "idle"' >/dev/null <<<"$status_json" ||

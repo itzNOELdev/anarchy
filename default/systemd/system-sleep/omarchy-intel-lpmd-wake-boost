@@ -6,7 +6,7 @@
 # Hold all cores open across sleep and hand control back 25 seconds after wake,
 # keeping Performance mode off so PerformanceDef=-1 is respected.
 
-ctl="${OMARCHY_LPMD_CONTROL:-/usr/bin/intel_lpmd_control}"
+ctl="${ANARCHY_LPMD_CONTROL:-/usr/bin/intel_lpmd_control}"
 [[ -x $ctl ]] || exit 0
 systemctl is-active --quiet intel_lpmd.service 2>/dev/null || exit 0
 

@@ -103,11 +103,11 @@ copy_boundary_file default/regions/cn/environment.conf
 for step in install omarchy-refresh-applications omarchy-update; do
   ln -sf test-step "$SUDO_TEST_ROOT/bin/$step"
 done
-printf '#!/bin/bash\necho "step:script $OMARCHY_UPDATE_LOGGED $*" >>"$SUDO_TEST_LOG"\n' >"$SUDO_TEST_ROOT/bin/script"
+printf '#!/bin/bash\necho "step:script $ANARCHY_UPDATE_LOGGED $*" >>"$SUDO_TEST_LOG"\n' >"$SUDO_TEST_ROOT/bin/script"
 chmod +x "$SUDO_TEST_ROOT/bin/script"
 printf '#!/bin/bash\necho rc\n' >"$SUDO_TEST_ROOT/bin/omarchy-channel-current"
 chmod +x "$SUDO_TEST_ROOT/bin/omarchy-channel-current"
-unset HYPRLAND_INSTANCE_SIGNATURE OMARCHY_UPDATE_LOGGED
+unset HYPRLAND_INSTANCE_SIGNATURE ANARCHY_UPDATE_LOGGED
 for file in .gemrc .bundle/config .cargo/config.toml .config/composer/config.json; do
   copy_boundary_file "default/regions/cn/home/$file"
 done
@@ -120,7 +120,7 @@ reset_boundary
   fail "the switch reruns itself under the update's log before anything else" "$(<"$SUDO_TEST_LOG")"
 
 reset_boundary
-OMARCHY_UPDATE_LOGGED=1 "$SUDO_TEST_ROOT/bin/omarchy-region-set" cn >"$boundary_tmp/output" 2>&1 || fail "edition switch failed" "$(<"$boundary_tmp/output")"
+ANARCHY_UPDATE_LOGGED=1 "$SUDO_TEST_ROOT/bin/omarchy-region-set" cn >"$boundary_tmp/output" 2>&1 || fail "edition switch failed" "$(<"$boundary_tmp/output")"
 python3 - "$SUDO_TEST_LOG" "$SUDO_TEST_ROOT" <<'PY'
 import sys
 events = open(sys.argv[1]).read().splitlines()
@@ -138,7 +138,7 @@ assert events[-1] == 'step:omarchy-update -y', events
 PY
 
 reset_boundary
-if OMARCHY_UPDATE_LOGGED=1 SUDO_TEST_FAIL_STEP=pacman "$SUDO_TEST_ROOT/bin/omarchy-region-set" cn >"$boundary_tmp/output" 2>&1; then
+if ANARCHY_UPDATE_LOGGED=1 SUDO_TEST_FAIL_STEP=pacman "$SUDO_TEST_ROOT/bin/omarchy-region-set" cn >"$boundary_tmp/output" 2>&1; then
   fail "a failed edition switch succeeds"
 fi
 grep -qF "rerun: omarchy-region-set cn" "$boundary_tmp/output" || fail "a failed switch says how to finish it" "$(<"$boundary_tmp/output")"
@@ -151,7 +151,7 @@ rm -rf "$SUDO_TEST_HOME"
 mkdir -p "$SUDO_TEST_HOME/.cargo" "$boundary_tmp/bundle-dotfiles"
 printf 'mine\n' >"$SUDO_TEST_HOME/.cargo/config.toml"
 ln -s "$boundary_tmp/bundle-dotfiles" "$SUDO_TEST_HOME/.bundle"
-OMARCHY_UPDATE_LOGGED=1 "$SUDO_TEST_ROOT/bin/omarchy-region-set" cn >"$boundary_tmp/output" 2>&1 || fail "edition switch failed" "$(<"$boundary_tmp/output")"
+ANARCHY_UPDATE_LOGGED=1 "$SUDO_TEST_ROOT/bin/omarchy-region-set" cn >"$boundary_tmp/output" 2>&1 || fail "edition switch failed" "$(<"$boundary_tmp/output")"
 cmp -s "$ROOT/default/regions/cn/home/.gemrc" "$SUDO_TEST_HOME/.gemrc" || fail "China seeds its config files"
 [[ $(<"$SUDO_TEST_HOME/.cargo/config.toml") == "mine" ]] || fail "China keeps a config file the user already had"
 [[ -z $(ls -A "$boundary_tmp/bundle-dotfiles") ]] || fail "China seeds nothing through a symlinked folder"
@@ -165,7 +165,7 @@ cp "$ROOT/default/regions/cn/home/.config/composer/config.json" "$boundary_tmp/d
 rm -r "$SUDO_TEST_HOME/.config/composer"
 ln -s "$boundary_tmp/dotfiles" "$SUDO_TEST_HOME/.config/composer"
 reset_boundary
-OMARCHY_UPDATE_LOGGED=1 "$SUDO_TEST_ROOT/bin/omarchy-region-set" global >"$boundary_tmp/output" 2>&1 || fail "edition switch failed" "$(<"$boundary_tmp/output")"
+ANARCHY_UPDATE_LOGGED=1 "$SUDO_TEST_ROOT/bin/omarchy-region-set" global >"$boundary_tmp/output" 2>&1 || fail "edition switch failed" "$(<"$boundary_tmp/output")"
 [[ ! -e $SUDO_TEST_HOME/.bundle/config ]] || fail "unaltered China config files leave with China"
 [[ -f $SUDO_TEST_HOME/.gemrc && $(<"$SUDO_TEST_HOME/.cargo/config.toml") == "mine" ]] || fail "edited and pre-existing config files stay"
 [[ -f $boundary_tmp/dotfiles/config.json ]] || fail "a file behind a symlinked folder stays"

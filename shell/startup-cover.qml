@@ -165,7 +165,7 @@ ShellRoot {
           layer.enabled: true
           width: Math.min(810, Math.max(0, parent.width / cover.splashUnit - 80)) * cover.splashUnit
           height: width * 19 / 81
-          source: Util.fileUrl(Quickshell.env("OMARCHY_PATH") + "/default/splash/ui/Logo.qml")
+          source: Util.fileUrl(Quickshell.env("ANARCHY_PATH") + "/default/splash/ui/Logo.qml")
           onLoaded: {
             item.color = Qt.binding(() => Commons.Color.splashAccent)
           }

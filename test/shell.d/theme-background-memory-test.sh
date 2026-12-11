@@ -22,8 +22,8 @@ for still in tokyo-night/1-liftoff tokyo-night/2-shared catppuccin/1-totoro catp
 done
 
 set_theme() {
-  HOME="$test_home" XDG_RUNTIME_DIR="$runtime_dir" OMARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" \
-    OMARCHY_PACKAGED_THEMES_PATH="$packaged" OMARCHY_THEME_HEADLESS=1 "$ROOT/bin/omarchy-theme-set" "$1" >/dev/null
+  HOME="$test_home" XDG_RUNTIME_DIR="$runtime_dir" ANARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" \
+    ANARCHY_PACKAGED_THEMES_PATH="$packaged" ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/omarchy-theme-set" "$1" >/dev/null
 }
 
 current_background_name() {

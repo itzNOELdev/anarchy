@@ -586,9 +586,9 @@ def svg_contours(svg, location):
 
 
 def default_font():
-    root = os.environ.get('OMARCHY_PATH')
+    root = os.environ.get('ANARCHY_PATH')
     if not root:
-        sys.exit('OMARCHY_PATH is not set')
+        sys.exit('ANARCHY_PATH is not set')
     return os.path.join(root, 'default/fonts/omarchy/omarchy.ttf')
 
 
@@ -614,7 +614,7 @@ def record_source(font_path, codepoint, label, location):
 def main():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument('--font', help='font to edit '
-                        '(default: $OMARCHY_PATH/default/fonts/omarchy/omarchy.ttf)')
+                        '(default: $ANARCHY_PATH/default/fonts/omarchy/omarchy.ttf)')
 
     p = argparse.ArgumentParser(prog='omarchy dev font', parents=[common],
                                 description=__doc__.split('\n')[0])

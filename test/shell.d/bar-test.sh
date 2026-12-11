@@ -5,9 +5,9 @@ set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 # The command fixture follows the runtime invariant and reads defaults through
-# OMARCHY_PATH. Point it at this checkout rather than whichever install launched
+# ANARCHY_PATH. Point it at this checkout rather than whichever install launched
 # the test (or nothing at all on a non-Omarchy development machine).
-export OMARCHY_PATH="$ROOT"
+export ANARCHY_PATH="$ROOT"
 
 run_node_test <<'JS'
 const fs = require('fs')
@@ -510,7 +510,7 @@ ln -s "$ROOT/bin/omarchy-shell-config" "$put_tmp/bin/omarchy-shell-config"
 
 cat >"$put_tmp/bin/omarchy-shell" <<'STUB'
 #!/bin/bash
-case ${OMARCHY_TEST_SHELL_STATE:-ready} in
+case ${ANARCHY_TEST_SHELL_STATE:-ready} in
   missing)
     echo "omarchy-shell is not running" >&2
     exit 1
@@ -521,10 +521,10 @@ case ${OMARCHY_TEST_SHELL_STATE:-ready} in
     ;;
   crashing)
     # Seen coming up, then gone.
-    if [[ -e $OMARCHY_TEST_SHELL_MARKER ]]; then
+    if [[ -e $ANARCHY_TEST_SHELL_MARKER ]]; then
       echo "omarchy-shell is not running" >&2
     else
-      touch "$OMARCHY_TEST_SHELL_MARKER"
+      touch "$ANARCHY_TEST_SHELL_MARKER"
       echo "omarchy-shell is not ready" >&2
     fi
     exit 1
@@ -540,16 +540,16 @@ case ${OMARCHY_TEST_SHELL_STATE:-ready} in
     ;;
   spawning)
     # Launched, but with no socket to answer on yet.
-    if [[ ! -e $OMARCHY_TEST_SHELL_MARKER ]]; then
-      touch "$OMARCHY_TEST_SHELL_MARKER"
+    if [[ ! -e $ANARCHY_TEST_SHELL_MARKER ]]; then
+      touch "$ANARCHY_TEST_SHELL_MARKER"
       echo "omarchy-shell is not running" >&2
       exit 1
     fi
     ;;
   vanishing)
     # Answers the first ask, then is gone before the fallback lands.
-    if [[ ! -e $OMARCHY_TEST_SHELL_MARKER ]]; then
-      touch "$OMARCHY_TEST_SHELL_MARKER"
+    if [[ ! -e $ANARCHY_TEST_SHELL_MARKER ]]; then
+      touch "$ANARCHY_TEST_SHELL_MARKER"
       echo "could not find target widget omarchy.clock"
       exit 0
     fi
@@ -563,22 +563,22 @@ case ${OMARCHY_TEST_SHELL_STATE:-ready} in
     ;;
   flapping)
     # IPC timeout on every ask: the 2s default window keeps expiring.
-    echo >>"$OMARCHY_TEST_SHELL_MARKER"
+    echo >>"$ANARCHY_TEST_SHELL_MARKER"
     echo "omarchy-shell is not responding" >&2
     exit 1
     ;;
   slow)
     # Misses the IPC window once, then answers.
-    if [[ ! -e $OMARCHY_TEST_SHELL_MARKER ]]; then
-      touch "$OMARCHY_TEST_SHELL_MARKER"
+    if [[ ! -e $ANARCHY_TEST_SHELL_MARKER ]]; then
+      touch "$ANARCHY_TEST_SHELL_MARKER"
       echo "omarchy-shell is not responding" >&2
       exit 1
     fi
     ;;
   scanning)
     # Answering IPC, but has not read the plugins yet.
-    if [[ ! -e $OMARCHY_TEST_SHELL_MARKER ]]; then
-      touch "$OMARCHY_TEST_SHELL_MARKER"
+    if [[ ! -e $ANARCHY_TEST_SHELL_MARKER ]]; then
+      touch "$ANARCHY_TEST_SHELL_MARKER"
       echo "not ready"
       exit 0
     fi
@@ -588,28 +588,28 @@ echo "ok"
 STUB
 chmod +x "$put_tmp/bin/omarchy-shell"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=missing \
-  OMARCHY_SHELL_ABSENT_ATTEMPTS=2 \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=missing \
+  ANARCHY_SHELL_ABSENT_ATTEMPTS=2 \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put carries on when no shell is running" "$put_output"
 [[ $put_output == *"is not running"* ]] || fail "put says why it placed nothing" "$put_output"
 pass "put carries on when no shell is running"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=spawning \
-  OMARCHY_TEST_SHELL_MARKER="$put_tmp/spawned" \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=spawning \
+  ANARCHY_TEST_SHELL_MARKER="$put_tmp/spawned" \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put waits for a shell that is being spawned" "$put_output"
 [[ $put_output == "omarchy.keyboard-layout is on the bar" ]] || fail "put places once the shell answers" "$put_output"
 pass "put waits for a shell that is being spawned"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=starting OMARCHY_SHELL_READY_ATTEMPTS=2 \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=starting ANARCHY_SHELL_READY_ATTEMPTS=2 \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put carries on when the shell never becomes ready" "$put_output"
 [[ $put_output == *"did not become ready"* ]] || fail "put says the shell never became ready" "$put_output"
 pass "put carries on when the shell never becomes ready"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=slow \
-  OMARCHY_TEST_SHELL_MARKER="$put_tmp/slow" \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=slow \
+  ANARCHY_TEST_SHELL_MARKER="$put_tmp/slow" \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put asks again after a timeout" "$put_output"
 [[ $put_output == *"omarchy.keyboard-layout is on the bar" ]] || fail "put places once the shell answers in time" "$put_output"
@@ -619,42 +619,42 @@ pass "put asks again when the shell misses the IPC window"
 # same way: failing the first timeout wedges every subsequent update on a
 # shell that keeps missing the 2s window (omacom/omarchy#13301), and asking
 # it the full ready budget holds the update for over a minute.
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=flapping OMARCHY_SHELL_TIMEOUT_ATTEMPTS=2 \
-  OMARCHY_TEST_SHELL_MARKER="$put_tmp/timeouts" \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=flapping ANARCHY_SHELL_TIMEOUT_ATTEMPTS=2 \
+  ANARCHY_TEST_SHELL_MARKER="$put_tmp/timeouts" \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put carries on when the shell only times out" "$put_output"
 [[ $put_output == *"did not become ready"* ]] || fail "put says the shell never settled" "$put_output"
 (( $(wc -l <"$put_tmp/timeouts") == 2 )) || fail "put stops asking a shell that keeps timing out" "$put_output"
 pass "put gives up on a shell that keeps timing out"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=crashing \
-  OMARCHY_TEST_SHELL_MARKER="$put_tmp/started" \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=crashing \
+  ANARCHY_TEST_SHELL_MARKER="$put_tmp/started" \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put carries on when a starting shell disappears" "$put_output"
 [[ $put_output == *"did not become ready"* ]] || fail "put keeps a lost shell retryable" "$put_output"
 pass "put carries on when a starting shell disappears"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=oldshell \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=oldshell \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put falls back against a shell that has not restarted yet" "$put_output"
 [[ $put_output == "omarchy.keyboard-layout is on the bar" ]] || fail "put places without the missing neighbour" "$put_output"
 pass "put falls back against a shell that has not restarted yet"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=vanishing \
-  OMARCHY_TEST_SHELL_MARKER="$put_tmp/vanished" \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=vanishing \
+  ANARCHY_TEST_SHELL_MARKER="$put_tmp/vanished" \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put carries on when the shell goes away mid-fallback" "$put_output"
 [[ $put_output == *"did not become ready"* ]] || fail "put remembers the shell answered once" "$put_output"
 pass "put carries on when the shell goes away mid-fallback"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=unsupported \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=unsupported \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) &&
   fail "put fails when the shell cannot answer the call" "$put_output"
 [[ $put_output == *"Function not found"* ]] || fail "put passes on what the shell said" "$put_output"
 pass "put fails when the shell cannot answer the call"
 
-put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" OMARCHY_TEST_SHELL_STATE=scanning \
-  OMARCHY_TEST_SHELL_MARKER="$put_tmp/scanned" \
+put_output=$(PATH="$put_tmp/bin:$ROOT/bin:$PATH" ANARCHY_TEST_SHELL_STATE=scanning \
+  ANARCHY_TEST_SHELL_MARKER="$put_tmp/scanned" \
   "$ROOT/bin/omarchy-bar" put omarchy.keyboard-layout --after omarchy.clock 2>&1) ||
   fail "put asks again while the shell is still reading its plugins" "$put_output"
 [[ $put_output == "omarchy.keyboard-layout is on the bar" ]] || fail "put places once the plugins are read" "$put_output"

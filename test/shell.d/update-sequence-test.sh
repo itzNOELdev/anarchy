@@ -42,7 +42,7 @@ for step in "${steps[@]}"; do
   cat >"$stub_bin/$step" <<'STUB'
 #!/bin/bash
 step=${0##*/}
-printf '%s unattended=%s\n' "$step" "${OMARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
+printf '%s unattended=%s\n' "$step" "${ANARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
 if [[ ${0##*/} == "omarchy-update-orphan-pkgs" ]]; then
   printf '%s\n' "$@" >"$STEP_LOG.orphan-args"
 fi
@@ -57,13 +57,13 @@ STUB
   chmod +x "$stub_bin/$step"
 done
 
-# OMARCHY_UPDATE_LOGGED stands in for the script(1) wrapper the update re-execs
+# ANARCHY_UPDATE_LOGGED stands in for the script(1) wrapper the update re-execs
 # itself under; the stubbed lock reports itself already held.
 run_update() {
   : >"$test_tmp/steps"
   STEP_LOG="$test_tmp/steps" \
     FAILING_STEP="${FAILING_STEP:-}" \
-    OMARCHY_UPDATE_LOGGED=1 \
+    ANARCHY_UPDATE_LOGGED=1 \
     PATH="$stub_bin:$PATH" \
     "$SUDO_TEST_ROOT/bin/omarchy-update" "$@" >"$test_tmp/out" 2>"$test_tmp/err"
 }
@@ -212,7 +212,7 @@ chmod +x "$restart_bin"/*
 
 : >"$test_tmp/restart-prompts"
 HOME="$restart_home" \
-  OMARCHY_KERNEL_MODULES_PATH="$test_tmp/modules" \
+  ANARCHY_KERNEL_MODULES_PATH="$test_tmp/modules" \
   RESTART_PROMPTS="$test_tmp/restart-prompts" \
   PATH="$restart_bin:$ROOT/bin:$PATH" \
   "$ROOT/bin/omarchy-update-restart" --reboot-only >/dev/null

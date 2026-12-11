@@ -19,7 +19,7 @@ mark() {
 }
 
 same_label=$(omarchy-i18n region.sameAsLanguage)
-same_sample=$(jq -r --arg locale "$(omarchy-language locale)" '.[$locale] // empty' "$OMARCHY_PATH/default/i18n/format-samples.json")
+same_sample=$(jq -r --arg locale "$(omarchy-language locale)" '.[$locale] // empty' "$ANARCHY_PATH/default/i18n/format-samples.json")
 
 rows=("$(mark default)"$'\t'"$same_label"$'\t'"$same_sample")
 declare -A codes

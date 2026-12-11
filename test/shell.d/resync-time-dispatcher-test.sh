@@ -35,7 +35,7 @@ run_hook() {
   local interface="$1" action="$2"
   shift 2
   : >"$call_log"
-  env -u IP4_GATEWAY -u IP6_GATEWAY PATH="$mock_bin:$PATH" OMARCHY_RESYNC_TIME_STAMP="$stamp" "$@" \
+  env -u IP4_GATEWAY -u IP6_GATEWAY PATH="$mock_bin:$PATH" ANARCHY_RESYNC_TIME_STAMP="$stamp" "$@" \
     "$hook" "$interface" "$action"
 }
 

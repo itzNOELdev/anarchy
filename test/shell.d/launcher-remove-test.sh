@@ -15,7 +15,7 @@ write_fake_command() {
 
   cat >"$tmp_dir/bin/$name" <<SCRIPT
 #!/bin/bash
-printf '%s:%s:%s\\n' '$prefix' "\${OMARCHY_REMOVE_NOTIFY:-}" "\$*" >>"\$TEST_LOG"
+printf '%s:%s:%s\\n' '$prefix' "\${ANARCHY_REMOVE_NOTIFY:-}" "\$*" >>"\$TEST_LOG"
 SCRIPT
   chmod +x "$tmp_dir/bin/$name"
 }

@@ -8,11 +8,11 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 # the test, and must be told which process launched it.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-printf '#!/bin/bash\necho "args=$* ppid=$PPID parent=$OMARCHY_SPEEDTEST_PARENT_PID"\n' > "$tmp/speedtest"
+printf '#!/bin/bash\necho "args=$* ppid=$PPID parent=$ANARCHY_SPEEDTEST_PARENT_PID"\n' > "$tmp/speedtest"
 chmod +x "$tmp/speedtest"
 mkdir -p "$tmp/empty-net"
-export OMARCHY_SPEEDTEST_BINARY=$tmp/speedtest
-export OMARCHY_NET_PATH=$tmp/empty-net
+export ANARCHY_SPEEDTEST_BINARY=$tmp/speedtest
+export ANARCHY_NET_PATH=$tmp/empty-net
 launcher=$ROOT/bin/omarchy-network-speedtest
 
 for args in sideways "down extra"; do
@@ -24,7 +24,7 @@ for args in sideways "down extra"; do
 done
 
 status=0
-out=$(OMARCHY_SPEEDTEST_BINARY=$tmp/missing "$launcher" down 2>&1) || status=$?
+out=$(ANARCHY_SPEEDTEST_BINARY=$tmp/missing "$launcher" down 2>&1) || status=$?
 (( status == 1 )) && [[ $out == *omarchy-speedtest* ]] || fail "names the package when the client is missing" "status $status: $out"
 pass "names the package when the client is missing"
 
@@ -68,7 +68,7 @@ chmod +x "$stub_bin/sudo"
 
 abort_log="$tmp/abort.log"
 : > "$abort_log"
-out=$(PATH="$stub_bin:$PATH" OMARCHY_NET_PATH="$net_dir" OMARCHY_IW_BINARY="$stub_bin/iw" \
+out=$(PATH="$stub_bin:$PATH" ANARCHY_NET_PATH="$net_dir" ANARCHY_IW_BINARY="$stub_bin/iw" \
   ABORT_LOG="$abort_log" bash -c '"$1" down; echo "caller=$$"' bash "$launcher" 2>&1)
 caller=${out##*caller=}
 [[ $out == "args=down ppid=$caller parent=$caller"$'\n'* ]] ||
@@ -79,7 +79,7 @@ got_abort=$(<"$abort_log")
 pass "aborts in-flight scans on active wireless interfaces before measuring"
 
 : > "$abort_log"
-out=$(PATH="$stub_bin:$PATH" OMARCHY_NET_PATH="$net_dir" OMARCHY_IW_BINARY="$stub_bin/iw" \
+out=$(PATH="$stub_bin:$PATH" ANARCHY_NET_PATH="$net_dir" ANARCHY_IW_BINARY="$stub_bin/iw" \
   ABORT_LOG="$abort_log" ABORT_RC=254 bash -c '"$1" up; echo "caller=$$"' bash "$launcher" 2>&1)
 caller=${out##*caller=}
 [[ $out == "args=up ppid=$caller parent=$caller"$'\n'* ]] ||

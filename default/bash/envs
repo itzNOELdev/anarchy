@@ -14,7 +14,7 @@ export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # Idempotent — already sourced by /etc/skel/.bashrc; re-source here only when
 # this shell hasn't run it yet (e.g. SSH or non-interactive non-login bash).
-if [ -z "${_OMARCHY_ENV_BOOTSTRAPPED:-}" ] && [ -r /usr/share/omarchy/default/bash/env-bootstrap ]; then
+if [ -z "${_ANARCHY_ENV_BOOTSTRAPPED:-}" ] && [ -r /usr/share/omarchy/default/bash/env-bootstrap ]; then
   . /usr/share/omarchy/default/bash/env-bootstrap
 fi
 

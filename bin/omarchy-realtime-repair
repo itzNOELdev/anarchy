@@ -32,9 +32,9 @@
 # the caller stays pending until a run that has it, such as omarchy update.
 # Anything it cannot inspect is a failure, never "nothing to do".
 
-proc_root=${OMARCHY_PROC_ROOT:-/proc}
-pending=${OMARCHY_REALTIME_REPAIR_PENDING:-/var/lib/omarchy/realtime-repair-pending}
-lock=${OMARCHY_REALTIME_REPAIR_LOCK:-/run/omarchy-realtime-repair.lock}
+proc_root=${ANARCHY_PROC_ROOT:-/proc}
+pending=${ANARCHY_REALTIME_REPAIR_PENDING:-/var/lib/omarchy/realtime-repair-pending}
+lock=${ANARCHY_REALTIME_REPAIR_LOCK:-/run/omarchy-realtime-repair.lock}
 
 fail() {
   echo "$1" >&2

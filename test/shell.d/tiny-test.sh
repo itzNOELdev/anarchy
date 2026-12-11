@@ -18,7 +18,7 @@ chmod +x "$mock_bin"/*
 echo "root=/dev/mapper/root" >"$test_tmp/cmdline"
 
 tiny() {
-  LOG=$log XDG_CONFIG_HOME=$test_tmp/config XDG_STATE_HOME=$test_tmp/state XDG_RUNTIME_DIR=$test_tmp/run OMARCHY_TINY_CMDLINE=$test_tmp/cmdline \
+  LOG=$log XDG_CONFIG_HOME=$test_tmp/config XDG_STATE_HOME=$test_tmp/state XDG_RUNTIME_DIR=$test_tmp/run ANARCHY_TINY_CMDLINE=$test_tmp/cmdline \
     PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-system-tiny" "$@"
 }
 
@@ -79,7 +79,7 @@ pass "omarchy.tiny at the boot menu makes one boot Tiny"
 
 # Locking in Tiny signs out, which the login screen then guards.
 : >"$log"
-LOG=$log OMARCHY_TINY=1 PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-system-lock"
+LOG=$log ANARCHY_TINY=1 PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-system-lock"
 grep -qx "omarchy-system logout" "$log" || fail "locking in Tiny signs out" "$(cat "$log")"
 pass "locking in Tiny signs out to the login screen"
 
@@ -95,8 +95,8 @@ for cmd in fakedict omarchy-dictation-fakedict; do
   printf '#!/bin/bash\n' >"$mock_bin/$cmd"
 done
 chmod +x "$mock_bin"/*
-OMARCHY_TINY=1 OMARCHY_TINY_BATTERY= OMARCHY_PATH="$ROOT" HOME="$test_tmp/home" XDG_CONFIG_HOME="$test_tmp/home/.config" PATH="$mock_bin:$PATH" lua - <<'LUA'
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+ANARCHY_TINY=1 ANARCHY_TINY_BATTERY= ANARCHY_PATH="$ROOT" HOME="$test_tmp/home" XDG_CONFIG_HOME="$test_tmp/home/.config" PATH="$mock_bin:$PATH" lua - <<'LUA'
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local configs, start_fns, ran, binds = {}, {}, {}, {}
 local function proxy()
   return setmetatable({}, {
@@ -161,9 +161,9 @@ printf 'Battery\n' >"$test_tmp/power/hidpp_battery_0/type"
 printf 'Device\n' >"$test_tmp/power/hidpp_battery_0/scope"
 echo "root=/dev/mapper/root omarchy.tiny" >"$test_tmp/tiny-cmdline"
 login_env() {
-  env -i HOME="$test_tmp/home" OMARCHY_POWER_SUPPLY_PATH="$test_tmp/power" XDG_STATE_HOME="$test_tmp/state" XDG_RUNTIME_DIR="$test_tmp/run" \
-    OMARCHY_TINY_CMDLINE="$1" PATH="$mock_bin:$ROOT/bin:$PATH" LOG="$log" \
-    bash -c 'source "$1"; echo "${OMARCHY_TINY:-}:${OMARCHY_TINY_BATTERY:-}"' _ "$ROOT/default/uwsm/default"
+  env -i HOME="$test_tmp/home" ANARCHY_POWER_SUPPLY_PATH="$test_tmp/power" XDG_STATE_HOME="$test_tmp/state" XDG_RUNTIME_DIR="$test_tmp/run" \
+    ANARCHY_TINY_CMDLINE="$1" PATH="$mock_bin:$ROOT/bin:$PATH" LOG="$log" \
+    bash -c 'source "$1"; echo "${ANARCHY_TINY:-}:${ANARCHY_TINY_BATTERY:-}"' _ "$ROOT/default/uwsm/default"
 }
 [[ $(login_env "$test_tmp/tiny-cmdline") == "1:1" ]] || fail "a Tiny login on a laptop is marked as having a battery"
 [[ $(login_env "$test_tmp/cmdline") == ":" ]] || fail "a desktop login is neither Tiny nor marked as having a battery"
@@ -174,8 +174,8 @@ pass "a Tiny login says whether the machine has a battery of its own"
 # On a laptop, Tiny turns the display off after ten minutes without a key or a
 # pointer move, unless a window inhibits idle.
 screen_off() {
-  OMARCHY_TINY=1 OMARCHY_TINY_BATTERY=$1 OMARCHY_PATH="$ROOT" HOME="$test_tmp/home" lua - <<'LUA'
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+  ANARCHY_TINY=1 ANARCHY_TINY_BATTERY=$1 ANARCHY_PATH="$ROOT" HOME="$test_tmp/home" lua - <<'LUA'
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local world = { cursor = { x = 0, y = 0 }, windows = {}, off = 0, lit = true }
 hl = setmetatable({
   dsp = { dpms = function(opts) return { dpms = opts.action } end },

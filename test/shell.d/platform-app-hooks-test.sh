@@ -41,8 +41,8 @@ run() {
   rm -f "$tmp/calls" "$tmp/flags-at-hook"
   rm -rf "$tmp/home"
   mkdir -p "$tmp/home"
-  HOME="$tmp/home" OMARCHY_PATH="$omarchy_path" OMARCHY_OPT_PATH="$tmp/opt" \
-    OMARCHY_PROC_ROOT="$tmp/$platform/proc" \
+  HOME="$tmp/home" ANARCHY_PATH="$omarchy_path" ANARCHY_OPT_PATH="$tmp/opt" \
+    ANARCHY_PROC_ROOT="$tmp/$platform/proc" \
     PATH="$stub_bin:$tmp/$platform/bin:$ROOT/bin:$PATH" bash "$@" >"$tmp/output" 2>&1
 }
 
@@ -170,19 +170,19 @@ printf '{\n  "mode": "Hybrid"\n}\n' >"$tmp/supergfxd-hybrid.conf"
 # The shared lib32 driver step prints a hint once for all gaming installers
 # when Integrated mode is active on hybrid hardware, and stays quiet otherwise
 # (including when /etc/supergfxd.conf does not exist).
-HYBRID_GPU=0 OMARCHY_PATH="$ROOT" OMARCHY_LANGUAGE_FILE="$tmp/no-lang" OMARCHY_SUPERGFXD_CONF="$tmp/supergfxd-integrated.conf" \
+HYBRID_GPU=0 ANARCHY_PATH="$ROOT" ANARCHY_LANGUAGE_FILE="$tmp/no-lang" ANARCHY_SUPERGFXD_CONF="$tmp/supergfxd-integrated.conf" \
   PATH="$gpu_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/omarchy-install-gaming-gpu-lib32" >"$tmp/gpu-integrated.out" 2>&1 ||
   fail "lib32 driver step succeeds in Integrated mode" "$(cat "$tmp/gpu-integrated.out")"
 grep -Fq "Trigger > Hardware > Switch to dGPU" "$tmp/gpu-integrated.out" ||
   fail "lib32 driver step hints about switching to dGPU in Integrated mode" "$(cat "$tmp/gpu-integrated.out")"
 
-HYBRID_GPU=0 OMARCHY_PATH="$ROOT" OMARCHY_LANGUAGE_FILE="$tmp/no-lang" OMARCHY_SUPERGFXD_CONF="$tmp/supergfxd-hybrid.conf" \
+HYBRID_GPU=0 ANARCHY_PATH="$ROOT" ANARCHY_LANGUAGE_FILE="$tmp/no-lang" ANARCHY_SUPERGFXD_CONF="$tmp/supergfxd-hybrid.conf" \
   PATH="$gpu_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/omarchy-install-gaming-gpu-lib32" >"$tmp/gpu-hybrid.out" 2>&1 ||
   fail "lib32 driver step succeeds in Hybrid mode" "$(cat "$tmp/gpu-hybrid.out")"
 ! grep -Fq "Switch to dGPU" "$tmp/gpu-hybrid.out" ||
   fail "lib32 driver step stays quiet about Integrated mode in Hybrid mode" "$(cat "$tmp/gpu-hybrid.out")"
 
-HYBRID_GPU=0 OMARCHY_PATH="$ROOT" OMARCHY_LANGUAGE_FILE="$tmp/no-lang" OMARCHY_SUPERGFXD_CONF="$tmp/no-supergfxd.conf" \
+HYBRID_GPU=0 ANARCHY_PATH="$ROOT" ANARCHY_LANGUAGE_FILE="$tmp/no-lang" ANARCHY_SUPERGFXD_CONF="$tmp/no-supergfxd.conf" \
   PATH="$gpu_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/omarchy-install-gaming-gpu-lib32" >"$tmp/gpu-noconf.out" 2>"$tmp/gpu-noconf.err" ||
   fail "lib32 driver step succeeds without supergfxd.conf" "$(cat "$tmp/gpu-noconf.out" "$tmp/gpu-noconf.err")"
 [[ ! -s $tmp/gpu-noconf.err ]] && ! grep -Fq "Switch to dGPU" "$tmp/gpu-noconf.out" ||
@@ -205,8 +205,8 @@ mkdir -p "$bnet_home/Games/battlenet/drive_c/Program Files (x86)/Battle.net"
 : >"$bnet_home/Games/battlenet/user.reg"
 
 rm -f "$tmp/notify" "$tmp/umu"
-HOME="$bnet_home" OMARCHY_PATH="$ROOT" OMARCHY_LANGUAGE_FILE="$tmp/no-lang" \
-  OMARCHY_SUPERGFXD_CONF="$tmp/supergfxd-integrated.conf" \
+HOME="$bnet_home" ANARCHY_PATH="$ROOT" ANARCHY_LANGUAGE_FILE="$tmp/no-lang" \
+  ANARCHY_SUPERGFXD_CONF="$tmp/supergfxd-integrated.conf" \
   PATH="$hint_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/omarchy-launch-battlenet" >"$tmp/bnet.out" 2>&1 ||
   fail "Battle.net launches in Integrated mode" "$(cat "$tmp/bnet.out")"
 for _ in {1..40}; do [[ -s $tmp/notify ]] && break; sleep 0.05; done
@@ -217,8 +217,8 @@ grep -Fxq -- "--transient" "$tmp/notify" &&
 [[ -s $tmp/umu ]] || fail "Battle.net still launches after sending the Integrated-mode hint"
 
 rm -f "$tmp/notify" "$tmp/umu"
-HOME="$bnet_home" OMARCHY_PATH="$ROOT" OMARCHY_LANGUAGE_FILE="$tmp/no-lang" \
-  OMARCHY_SUPERGFXD_CONF="$tmp/supergfxd-hybrid.conf" \
+HOME="$bnet_home" ANARCHY_PATH="$ROOT" ANARCHY_LANGUAGE_FILE="$tmp/no-lang" \
+  ANARCHY_SUPERGFXD_CONF="$tmp/supergfxd-hybrid.conf" \
   PATH="$hint_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/omarchy-launch-battlenet" >"$tmp/bnet.out" 2>&1 ||
   fail "Battle.net launches in Hybrid mode" "$(cat "$tmp/bnet.out")"
 [[ ! -e $tmp/notify ]] || fail "Battle.net sends no Integrated-mode hint in Hybrid mode" "$(cat "$tmp/notify")"

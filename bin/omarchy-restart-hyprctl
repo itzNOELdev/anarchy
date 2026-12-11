@@ -13,8 +13,8 @@ fi
 # Callers that run mid-update (such as omarchy-theme-refresh during migrations)
 # opt in to skip reloading a compositor whose binary was replaced on disk,
 # keeping omarchy-hyprland-reload-guard's suppression intact.
-if [[ ${OMARCHY_RELOAD_SKIP_REPLACED:-} == "1" ]]; then
-  proc_root="${OMARCHY_RESTART_HYPRCTL_PROC_ROOT:-/proc}"
+if [[ ${ANARCHY_RELOAD_SKIP_REPLACED:-} == "1" ]]; then
+  proc_root="${ANARCHY_RESTART_HYPRCTL_PROC_ROOT:-/proc}"
   hypr_dir="${XDG_RUNTIME_DIR:-/run/user/$UID}/hypr"
   pid=""
 

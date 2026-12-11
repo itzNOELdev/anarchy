@@ -21,7 +21,7 @@ done
 chmod +x "$stub_dir"/*
 
 run() {
-  HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" OMARCHY_PATH="$ROOT" PATH="$stub_dir:$ROOT/bin:$PATH" "$@"
+  HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" ANARCHY_PATH="$ROOT" PATH="$stub_dir:$ROOT/bin:$PATH" "$@"
 }
 
 [[ $(run omarchy-hyprland-corners) == "theme" ]] || fail "corners start out following the theme"
@@ -50,7 +50,7 @@ pass "unknown corners are refused"
 
 # Hyprland loads toggles from XDG_STATE_HOME, so the corners have to land there.
 state_home="$tmpdir/state"
-HOME="$home_dir" XDG_STATE_HOME="$state_home" OMARCHY_PATH="$ROOT" PATH="$stub_dir:$ROOT/bin:$PATH" omarchy-hyprland-corners sharp
+HOME="$home_dir" XDG_STATE_HOME="$state_home" ANARCHY_PATH="$ROOT" PATH="$stub_dir:$ROOT/bin:$PATH" omarchy-hyprland-corners sharp
 [[ -f $state_home/omarchy/toggles/hypr/corners-sharp.lua ]] || fail "corners follow XDG_STATE_HOME"
 [[ $(HOME="$home_dir" XDG_STATE_HOME="$state_home" PATH="$ROOT/bin:$PATH" omarchy-hyprland-corners) == "sharp" ]] || fail "corners are read from XDG_STATE_HOME"
 pass "corners follow XDG_STATE_HOME"

@@ -42,7 +42,7 @@ if (( ${#PACKAGES[@]} > 0 )); then
   omarchy-pkg-add "${PACKAGES[@]}"
 fi
 
-if grep -Eq '"mode"[[:space:]]*:[[:space:]]*"Integrated"' "${OMARCHY_SUPERGFXD_CONF:-/etc/supergfxd.conf}" 2>/dev/null && omarchy-hw-hybrid-gpu; then
+if grep -Eq '"mode"[[:space:]]*:[[:space:]]*"Integrated"' "${ANARCHY_SUPERGFXD_CONF:-/etc/supergfxd.conf}" 2>/dev/null && omarchy-hw-hybrid-gpu; then
   echo ""
   echo "$(omarchy-i18n gpu.integratedActive). $(omarchy-i18n gpu.switchToDgpuHint)"
 fi

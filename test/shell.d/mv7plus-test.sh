@@ -237,10 +237,10 @@ PY
 pass "Shure MV7+ HID protocol, locking, atomic toggle, and CLI controls pass"
 
 # Verify dispatch through the main omarchy router.
-help_out="$(OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy" audio mv7plus --help)"
+help_out="$(ANARCHY_PATH="$ROOT" "$ROOT/bin/omarchy" audio mv7plus --help)"
 grep -q 'omarchy audio mv7plus status' <<<"$help_out" || fail "omarchy router serves mv7plus help" "$help_out"
 rc=0
-OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy" audio mv7plus bogus >/dev/null 2>&1 || rc=$?
+ANARCHY_PATH="$ROOT" "$ROOT/bin/omarchy" audio mv7plus bogus >/dev/null 2>&1 || rc=$?
 (( rc == 2 )) || fail "omarchy router forwards mv7plus usage error (exit $rc, want 2)"
 pass "omarchy audio mv7plus dispatches cleanly through bin/omarchy"
 

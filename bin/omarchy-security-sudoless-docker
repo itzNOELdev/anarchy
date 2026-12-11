@@ -43,7 +43,7 @@ enable_sudoless_docker() {
     echo ""
     # The migration reuses this command during 'omarchy update' and defers the
     # reboot to omarchy-update-restart, so it doesn't cut the update short.
-    if [[ -z ${OMARCHY_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n docker.rebootToApply)"; then
+    if [[ -z ${ANARCHY_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n docker.rebootToApply)"; then
       omarchy-system reboot
     fi
   else
@@ -76,7 +76,7 @@ disable_sudoless_docker() {
   echo ""
   # The migration reuses this command during 'omarchy update' and defers the
   # reboot to omarchy-update-restart, so it doesn't cut the update short.
-  if [[ -z ${OMARCHY_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n docker.rebootToApply)"; then
+  if [[ -z ${ANARCHY_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n docker.rebootToApply)"; then
     omarchy-system reboot
   fi
 }

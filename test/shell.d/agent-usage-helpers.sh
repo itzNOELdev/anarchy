@@ -108,7 +108,7 @@ new_home() {
 # run_collector <home> <id> [VAR=value ...] [-- args...]
 #
 # Runs bin/omarchy-agent-usage-<id> as a process, in an environment holding
-# nothing but <home> and its XDG directories, OMARCHY_PATH, the caller's TZ,
+# nothing but <home> and its XDG directories, ANARCHY_PATH, the caller's TZ,
 # the dead proxy, and the VAR=value pairs given (a later PATH= replaces the default). PATH is
 # <home>/bin, then python3, rg, jq and sqlite3. Runs with --force unless args
 # follow `--` (then exactly those, none included). Prints the record; stderr
@@ -134,8 +134,8 @@ run_collector() {
     PATH="$home/bin:$SANDBOX/tools" \
     LANG=C.UTF-8 \
     ${TZ+TZ="$TZ"} \
-    OMARCHY_PATH="$ROOT" \
-    OMARCHY_LANGUAGE_FILE="$OMARCHY_LANGUAGE_FILE" \
+    ANARCHY_PATH="$ROOT" \
+    ANARCHY_LANGUAGE_FILE="$ANARCHY_LANGUAGE_FILE" \
     XDG_CONFIG_HOME="$home/.config" \
     XDG_DATA_HOME="$home/.local/share" \
     XDG_STATE_HOME="$home/.local/state" \

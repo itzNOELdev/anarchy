@@ -11,33 +11,33 @@ omarchy_path="$tmpdir/omarchy"
 mkdir -p "$home/.config/hypr" "$omarchy_path/config/hypr"
 
 cat >"$omarchy_path/config/hypr/bindings.lua" <<'EOF'
--- refreshed from OMARCHY_PATH
+-- refreshed from ANARCHY_PATH
 EOF
 
 cat >"$home/.config/hypr/bindings.lua" <<'EOF'
 -- existing user config
 EOF
 
-HOME="$home" OMARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" hypr/bindings.lua >/dev/null
+HOME="$home" ANARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" hypr/bindings.lua >/dev/null
 
 cmp -s "$omarchy_path/config/hypr/bindings.lua" "$home/.config/hypr/bindings.lua" ||
-  fail "refresh-config copies from OMARCHY_PATH/config"
+  fail "refresh-config copies from ANARCHY_PATH/config"
 
 backup=$(find "$home/.config/hypr" -name 'bindings.lua.bak.*' -print -quit)
 [[ -n $backup ]] || fail "refresh-config backs up replaced user config"
 grep -Fq -- '-- existing user config' "$backup" ||
   fail "refresh-config backup contains previous user config"
 
-pass "refresh-config copies from OMARCHY_PATH/config and backs up existing files"
+pass "refresh-config copies from ANARCHY_PATH/config and backs up existing files"
 
-if HOME="$home" OMARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" hypr/missing.lua >"$tmpdir/out" 2>"$tmpdir/err"; then
-  fail "refresh-config rejects configs missing from OMARCHY_PATH/config"
+if HOME="$home" ANARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" hypr/missing.lua >"$tmpdir/out" 2>"$tmpdir/err"; then
+  fail "refresh-config rejects configs missing from ANARCHY_PATH/config"
 fi
 
 grep -Fq 'Not a shipped user config: hypr/missing.lua' "$tmpdir/err" ||
   fail "refresh-config reports missing shipped config"
 
-pass "refresh-config validates against OMARCHY_PATH/config"
+pass "refresh-config validates against ANARCHY_PATH/config"
 
 # Both sides of a traversal have to exist for the escape to be live: without a
 # mirrored source the pre-existing "Not a shipped user config" check rejects it
@@ -49,7 +49,7 @@ echo "-- traversal source" >"$omarchy_path/escape"
 refuses() {
   local config_file="$1"
 
-  if HOME="$home" OMARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" "$config_file" >"$tmpdir/out" 2>"$tmpdir/err"; then
+  if HOME="$home" ANARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" "$config_file" >"$tmpdir/out" 2>"$tmpdir/err"; then
     fail "refresh-config rejects $config_file"
   fi
 

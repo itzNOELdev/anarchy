@@ -759,9 +759,9 @@ def _is_router_recipe(recipe: str, entry: dict) -> bool:
 def discover_router_model() -> tuple[str, str, str] | None:
   """Return (endpoint_v1_url, model_recipe, api_key) for an active local voice router model."""
   api_key = _read_text(local_ai_config_dir() / "key")
-  env_url = os.environ.get("OMARCHY_VOICE_ROUTER_URL", "").strip().rstrip("/")
+  env_url = os.environ.get("ANARCHY_VOICE_ROUTER_URL", "").strip().rstrip("/")
   if env_url and _is_safe_local_endpoint(env_url):
-    return env_url, os.environ.get("OMARCHY_VOICE_ROUTER_MODEL", "omarchy-voice-router"), api_key
+    return env_url, os.environ.get("ANARCHY_VOICE_ROUTER_MODEL", "omarchy-voice-router"), api_key
 
   status = _load_json(local_ai_state_dir() / "status.json")
   models = status.get("models") if status else None

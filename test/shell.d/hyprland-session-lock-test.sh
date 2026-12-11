@@ -16,8 +16,8 @@ cat >"$fake_bin/hyprctl" <<'SH'
 #!/bin/bash
 
 [[ ${1:-} == "-j" && ${2:-} == "monitors" ]] || exit 1
-[[ ${OMARCHY_TEST_HYPRCTL_FAILS:-0} == 1 ]] && exit 4
-printf '%s\n' "$OMARCHY_TEST_MONITORS"
+[[ ${ANARCHY_TEST_HYPRCTL_FAILS:-0} == 1 ]] && exit 4
+printf '%s\n' "$ANARCHY_TEST_MONITORS"
 SH
 
 # The lockers running are given, so the live desktop's own shell stays out of it.
@@ -25,8 +25,8 @@ cat >"$fake_bin/pgrep" <<'SH'
 #!/bin/bash
 
 [[ $* == "-u $UID -x quickshell|qs|hyprlock" ]] || exit 3
-[[ -n $OMARCHY_TEST_LOCKERS ]] || exit 1
-printf '%s\n' $OMARCHY_TEST_LOCKERS
+[[ -n $ANARCHY_TEST_LOCKERS ]] || exit 1
+printf '%s\n' $ANARCHY_TEST_LOCKERS
 SH
 chmod +x "$fake_bin"/*
 
@@ -43,9 +43,9 @@ exit_status() {
   local command="$1" monitors="$2" hyprctl_fails="$3" lockers="$4" actual=0
 
   PATH="$fake_bin:$ROOT/bin:$PATH" \
-  OMARCHY_TEST_MONITORS="$monitors" \
-  OMARCHY_TEST_HYPRCTL_FAILS="$hyprctl_fails" \
-  OMARCHY_TEST_LOCKERS="$lockers" \
+  ANARCHY_TEST_MONITORS="$monitors" \
+  ANARCHY_TEST_HYPRCTL_FAILS="$hyprctl_fails" \
+  ANARCHY_TEST_LOCKERS="$lockers" \
     "$ROOT/bin/$command" 100 || actual=$?
 
   printf '%s\n' "$actual"

@@ -66,7 +66,7 @@ manifest() {
 in_world() {
   local dir="$test_tmp/worlds/$1"
   shift
-  OMARCHY_PROC_ROOT="$dir/proc" OMARCHY_IMAGE_ROOT="$dir/image" PATH="$dir/bin:$ROOT/bin:$PATH" "$@"
+  ANARCHY_PROC_ROOT="$dir/proc" ANARCHY_IMAGE_ROOT="$dir/image" PATH="$dir/bin:$ROOT/bin:$PATH" "$@"
 }
 
 detect() {
@@ -118,7 +118,7 @@ if (( EUID == 0 )) || unshare --user --map-root-user true 2>/dev/null; then
   # BASH_ENV runs before its first line; --clean-environment is what the
   # detector passes itself once it has restarted.
   hostile_env=(
-    OMARCHY_PROC_ROOT="$hostile_dir/proc" OMARCHY_SYS_ROOT="$hostile_dir/sys" OMARCHY_IMAGE_ROOT="$hostile_dir/image"
+    ANARCHY_PROC_ROOT="$hostile_dir/proc" ANARCHY_SYS_ROOT="$hostile_dir/sys" ANARCHY_IMAGE_ROOT="$hostile_dir/image"
     PATH="$hostile_dir/bin:$ROOT/bin:$PATH" BASH_ENV="$test_tmp/bash-env"
     'BASH_FUNC_uname%%=() { echo aarch64; }'
     'BASH_FUNC_mapfile%%=() { tokens=('"${hostile_tokens[0]}"'); }'

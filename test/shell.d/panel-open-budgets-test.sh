@@ -13,8 +13,8 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 require_quickshell "panel open budgets"
 require_comparable_speed "panel open budgets"
 
-FIRST_BUDGET_MS=$(( ${OMARCHY_PANEL_FIRST_OPEN_BUDGET_MS:-400} * SPEED_PERCENT / 100 ))
-REOPEN_BUDGET_MS=$(( ${OMARCHY_PANEL_REOPEN_BUDGET_MS:-150} * SPEED_PERCENT / 100 ))
+FIRST_BUDGET_MS=$(( ${ANARCHY_PANEL_FIRST_OPEN_BUDGET_MS:-400} * SPEED_PERCENT / 100 ))
+REOPEN_BUDGET_MS=$(( ${ANARCHY_PANEL_REOPEN_BUDGET_MS:-150} * SPEED_PERCENT / 100 ))
 
 setup_scratch_shell
 start_scratch_shell

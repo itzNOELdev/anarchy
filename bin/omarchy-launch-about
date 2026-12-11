@@ -10,7 +10,7 @@
 
 LOGO_FILE="$HOME/.config/omarchy/branding/about.txt"
 FIT_FILE="$HOME/.local/state/omarchy/windows/about.fit"
-OMARCHY_FASTFETCH_DIR=/etc/fastfetch
+ANARCHY_FASTFETCH_DIR=/etc/fastfetch
 # Without a runtime directory there is nowhere private to put the translated
 # copy, so the untranslated config runs as it is.
 ABOUT_CONFIG=${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/omarchy/about-fastfetch.jsonc}
@@ -50,7 +50,7 @@ custom_fastfetch_config() {
   while IFS= read -r directory; do
     listed=true
     directory=${directory% (\*)}
-    [[ ${directory%/} == "$OMARCHY_FASTFETCH_DIR" ]] && return 1
+    [[ ${directory%/} == "$ANARCHY_FASTFETCH_DIR" ]] && return 1
     [[ -f ${directory%/}/config.jsonc ]] && return 0
   done < <(fastfetch --list-config-paths 2>/dev/null)
 
@@ -87,12 +87,12 @@ write_about_config() {
 
   [[ -n $ABOUT_CONFIG ]] || return 0
 
-  language_file=${OMARCHY_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language}
+  language_file=${ANARCHY_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language}
   if [[ -f $language_file ]]; then
     candidate=""
     read -r candidate <"$language_file" || true
     candidate=${candidate//[[:space:]]/}
-    if [[ $candidate =~ ^[a-z]{2,3}(-[A-Za-z]{2})?$ && -f $OMARCHY_PATH/default/i18n/$candidate/cli.json ]]; then
+    if [[ $candidate =~ ^[a-z]{2,3}(-[A-Za-z]{2})?$ && -f $ANARCHY_PATH/default/i18n/$candidate/cli.json ]]; then
       language=$candidate
     fi
   fi
@@ -106,9 +106,9 @@ write_about_config() {
 
   stamp_file="$ABOUT_CONFIG.stamp"
   stamp=$(printf '%s\n' "$language"; stat -c '%y:%s' \
-    "$OMARCHY_FASTFETCH_DIR/config.jsonc" \
-    "$OMARCHY_PATH/default/i18n/$language/cli.json" \
-    "$OMARCHY_PATH/default/i18n/en/cli.json" 2>/dev/null || true)
+    "$ANARCHY_FASTFETCH_DIR/config.jsonc" \
+    "$ANARCHY_PATH/default/i18n/$language/cli.json" \
+    "$ANARCHY_PATH/default/i18n/en/cli.json" 2>/dev/null || true)
   if [[ -f $ABOUT_CONFIG && -f $stamp_file && $(<"$stamp_file") == "$stamp" ]]; then
     return 0
   fi
@@ -130,7 +130,7 @@ write_about_config() {
         (.key | capture("^(?<icon>\\S+) (?<label>.+)$")) as $k
         | if $keys[$k.label] then .key = "\($k.icon) \($keys[$k.label])" else . end
       else . end
-    )' "$OMARCHY_FASTFETCH_DIR/config.jsonc" >"$ABOUT_CONFIG.new"
+    )' "$ANARCHY_FASTFETCH_DIR/config.jsonc" >"$ABOUT_CONFIG.new"
   then
     mv "$ABOUT_CONFIG.new" "$ABOUT_CONFIG"
     printf '%s\n' "$stamp" >"$stamp_file"

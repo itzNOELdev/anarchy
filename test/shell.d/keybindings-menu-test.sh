@@ -49,7 +49,7 @@ stub_hyprctl() {
 # under $tmpdir/cache unless given another directory.
 keybindings() {
   env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
-    XDG_CACHE_HOME="${2:-$tmpdir/cache}" OMARCHY_PATH="$ROOT" \
+    XDG_CACHE_HOME="${2:-$tmpdir/cache}" ANARCHY_PATH="$ROOT" \
     bash "${1:-$menu}" --print
 }
 
@@ -82,7 +82,7 @@ pass "the input switch shortcut appears in the cheatsheet"
 printf "io.open('%s', 'w'):close()\n" "$tmpdir/init-ran" >"$tmpdir/init.lua"
 LUA_INIT="@$tmpdir/init.lua" lua -e '' && [[ -e $tmpdir/init-ran ]] || fail "the LUA_INIT probe runs in a plain lua"
 rm -f "$tmpdir/init-ran"
-env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" XDG_CACHE_HOME="$tmpdir/cache-init" OMARCHY_PATH="$ROOT" \
+env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" XDG_CACHE_HOME="$tmpdir/cache-init" ANARCHY_PATH="$ROOT" \
   LUA_INIT="@$tmpdir/init.lua" LUA_INIT_5_5="@$tmpdir/init.lua" LUA_INIT_5_4="@$tmpdir/init.lua" LUA_PATH="$tmpdir/?.lua" \
   bash "$ROOT/bin/omarchy-menu-keybindings" --print >/dev/null
 [[ ! -e $tmpdir/init-ran ]] || fail "the menu's config scan ignores LUA_INIT from the environment"
@@ -292,7 +292,7 @@ grep -qP '→ Terminal\texec\tomarchy-launch-terminal$' "$tmpdir"/cache/omarchy/
 pass "picking the terminal bind from the menu launches a terminal"
 
 records_out=$(env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
-  XDG_CACHE_HOME="$tmpdir/cache" OMARCHY_PATH="$ROOT" \
+  XDG_CACHE_HOME="$tmpdir/cache" ANARCHY_PATH="$ROOT" \
   bash "$menu" --records)
 grep -qP '→ Terminal\texec\tomarchy-launch-terminal$' <<<"$records_out" ||
   fail "--records prints tab-separated display, dispatcher, and arg" "$records_out"
@@ -303,7 +303,7 @@ pass "--records prints tab-separated display, dispatcher, and arg"
 # include the Lua config files rather than serving stale dispatch commands.
 printf '\nhl.bind("SUPER + RETURN", hl.dsp.exec_cmd("custom-terminal"), { description = "Terminal" })\n' >>"$home/.config/hypr/bindings.lua"
 records_updated=$(env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
-  XDG_CACHE_HOME="$tmpdir/cache" OMARCHY_PATH="$ROOT" \
+  XDG_CACHE_HOME="$tmpdir/cache" ANARCHY_PATH="$ROOT" \
   bash "$menu" --records)
 grep -qP '→ Terminal\texec\tcustom-terminal$' <<<"$records_updated" ||
   fail "editing a Lua binding invalidates the keybindings cache" "$records_updated"
@@ -317,12 +317,12 @@ cp -a "$ROOT/default/hypr/." "$region_root/default/hypr/"
 cp -a "$ROOT/default/i18n/." "$region_root/default/i18n/"
 rm -rf "$tmpdir/region-cache"
 env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
-  XDG_CACHE_HOME="$tmpdir/region-cache" OMARCHY_PATH="$region_root" \
+  XDG_CACHE_HOME="$tmpdir/region-cache" ANARCHY_PATH="$region_root" \
   bash "$menu" --records >/dev/null
 region_cache_before=$(printf '%s\n' "$tmpdir/region-cache/omarchy"/keybindings-*.records)
 printf '\n-- default edit\n' >>"$region_root/default/hypr/bindings/applications.lua"
 env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
-  XDG_CACHE_HOME="$tmpdir/region-cache" OMARCHY_PATH="$region_root" \
+  XDG_CACHE_HOME="$tmpdir/region-cache" ANARCHY_PATH="$region_root" \
   bash "$menu" --records >/dev/null
 region_cache_after=$(printf '%s\n' "$tmpdir/region-cache/omarchy"/keybindings-*.records)
 [[ -n $region_cache_before && -n $region_cache_after && $region_cache_before != "$region_cache_after" ]] ||
@@ -338,9 +338,9 @@ cat >"$batch_stub/hyprctl" <<'SH'
 #!/bin/bash
 if [[ $1 == "--batch" ]]; then
   printf '{\n  "str": "us"\n}\n\n\n{\n  "str": ""\n}\n\n\nactive keymap: English (US)\n\n\n'
-  cat "$OMARCHY_TEST_BATCH_BINDS"
+  cat "$ANARCHY_TEST_BATCH_BINDS"
 elif [[ $1 == "binds" ]]; then
-  cat "$OMARCHY_TEST_BATCH_BINDS"
+  cat "$ANARCHY_TEST_BATCH_BINDS"
 elif [[ $1 == "-j" && $2 == "getoption" ]]; then
   printf '{"str": ""}\n'
 fi
@@ -351,16 +351,16 @@ cat >"$batch_binds_file" <<BINDS
 $(exec_bind 64 "SUPER + A" "First action" "first-cmd")
 BINDS
 batch_first=$(env -i PATH="$batch_stub:$ROOT/bin:$PATH" HOME="$home" \
-  XDG_CACHE_HOME="$tmpdir/batch-cache" OMARCHY_PATH="$ROOT" \
-  OMARCHY_TEST_BATCH_BINDS="$batch_binds_file" bash "$menu" --records)
+  XDG_CACHE_HOME="$tmpdir/batch-cache" ANARCHY_PATH="$ROOT" \
+  ANARCHY_TEST_BATCH_BINDS="$batch_binds_file" bash "$menu" --records)
 grep -qP '→ First action\texec\tfirst-cmd$' <<<"$batch_first" ||
   fail "batched hyprctl cache populates records" "$batch_first"
 cat >"$batch_binds_file" <<BINDS
 $(exec_bind 64 "SUPER + A" "Second action" "second-cmd")
 BINDS
 batch_second=$(env -i PATH="$batch_stub:$ROOT/bin:$PATH" HOME="$home" \
-  XDG_CACHE_HOME="$tmpdir/batch-cache" OMARCHY_PATH="$ROOT" \
-  OMARCHY_TEST_BATCH_BINDS="$batch_binds_file" bash "$menu" --records)
+  XDG_CACHE_HOME="$tmpdir/batch-cache" ANARCHY_PATH="$ROOT" \
+  ANARCHY_TEST_BATCH_BINDS="$batch_binds_file" bash "$menu" --records)
 grep -qP '→ Second action\texec\tsecond-cmd$' <<<"$batch_second" ||
   fail "batched hyprctl cache invalidates when reported binds change" "$batch_second"
 pass "batched hyprctl IPC path tracks binding changes"
@@ -411,7 +411,7 @@ rm -rf "$tmpdir/cache"
 # A wedged scan is stopped by the menu's own timeout before the Terminal bind,
 # which the check below catches; the outer timeout only turns a hang into a fail.
 timeout --kill-after=1s 60s env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
-  XDG_CACHE_HOME="$tmpdir/cache" OMARCHY_PATH="$ROOT" \
+  XDG_CACHE_HOME="$tmpdir/cache" ANARCHY_PATH="$ROOT" \
   bash "$menu" --print >/dev/null 2>&1 ||
   fail "a plugin iterating windows at load time does not wedge the keybindings scan"
 grep -qP '→ Terminal\texec\tomarchy-launch-terminal$' "$tmpdir"/cache/omarchy/keybindings-*.records ||
@@ -431,7 +431,7 @@ translated=$(printf '%s\n' \
   $'SUPER + RETURN                      → Terminal\texec\tomarchy-launch-terminal' \
   $'SUPER + 3                           → Switch to workspace 3\tworkspace\t3' \
   $'SUPER + X                           → My own thing\texec\tmy-thing' |
-  OMARCHY_PATH=$translate_root OMARCHY_LANGUAGE_FILE=$tmpdir/translate-language translate_binding_records)
+  ANARCHY_PATH=$translate_root ANARCHY_LANGUAGE_FILE=$tmpdir/translate-language translate_binding_records)
 expected=$(printf '%s\n' \
   $'SUPER + RETURN                      → Terminal (da)\texec\tomarchy-launch-terminal' \
   $'SUPER + 3                           → Skift til arbejdsområde 3\tworkspace\t3' \

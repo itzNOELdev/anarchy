@@ -14,12 +14,12 @@ mkdir -p "$mock_bin" "$test_home/.local/bin" "$test_home/.cargo/bin"
 
 cat >"$mock_bin/mise" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_MISE_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_MISE_LOG"
 SH
 chmod +x "$mock_bin/mise"
 
 export HOME="$test_home"
-export OMARCHY_TEST_MISE_LOG="$mise_log"
+export ANARCHY_TEST_MISE_LOG="$mise_log"
 export PATH="$mock_bin:$ROOT/bin:$PATH"
 
 touch "$test_home/.local/bin/uv" "$test_home/.local/bin/uvx" "$test_home/.cargo/bin/uv"

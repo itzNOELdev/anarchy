@@ -12,7 +12,7 @@
 #   out_dir      gets run.log (every test file's output, whole) and the boot analysis
 #
 # Env: SMP (default 4), MEM (default 8G), VM_STATE_DIR (where the run's disk
-# and sockets go, default /var/tmp), OMARCHY_TEST_COMP_JOBS (parallel
+# and sockets go, default /var/tmp), ANARCHY_TEST_COMP_JOBS (parallel
 # compositor test workers inside the VM).
 
 set -euo pipefail
@@ -128,9 +128,9 @@ if ! ssh_vm 'systemd-run --user --quiet --collect --wait omarchy-toggle-idle sta
 fi
 
 # From the user manager: what an Omarchy terminal sees, with default signals.
-# A session whose OMARCHY_PATH is this checkout, with its bin/ first as
+# A session whose ANARCHY_PATH is this checkout, with its bin/ first as
 # default/bash/env-bootstrap puts it: the tests call commands by name, and the
-# commands read their files from OMARCHY_PATH. The installed release has
+# commands read their files from ANARCHY_PATH. The installed release has
 # neither the commands nor the files added since.
 # The exit status goes to a file of its own, renamed into place whole: the
 # tests print lines like "rc=0" themselves, so the log cannot carry it.
@@ -139,12 +139,12 @@ if (( ${#suite_args[@]} > 0 )); then
   printf -v args_quoted ' %q' "${suite_args[@]}"
 fi
 comp_jobs_env=""
-if [[ -n ${OMARCHY_TEST_COMP_JOBS:-} ]]; then
-  printf -v comp_jobs_env ' OMARCHY_TEST_COMP_JOBS=%q' "$OMARCHY_TEST_COMP_JOBS"
+if [[ -n ${ANARCHY_TEST_COMP_JOBS:-} ]]; then
+  printf -v comp_jobs_env ' ANARCHY_TEST_COMP_JOBS=%q' "$ANARCHY_TEST_COMP_JOBS"
 fi
-command="export OMARCHY_PATH=~/src/omarchy PATH=~/src/omarchy/bin:\$PATH OMARCHY_TEST_USE_LIVE_COMPOSITOR=1${comp_jobs_env}; cd ~/src/omarchy && date +%s.%N >~/started && ./test/all${args_quoted} >~/run.log 2>&1; echo \"\$?\" >~/rc.next && mv ~/rc.next ~/rc"
+command="export ANARCHY_PATH=~/src/omarchy PATH=~/src/omarchy/bin:\$PATH ANARCHY_TEST_USE_LIVE_COMPOSITOR=1${comp_jobs_env}; cd ~/src/omarchy && date +%s.%N >~/started && ./test/all${args_quoted} >~/run.log 2>&1; echo \"\$?\" >~/rc.next && mv ~/rc.next ~/rc"
 ssh_vm "systemd-run --user --quiet --collect --same-dir \
-  -E OMARCHY_PKGS_PATH=\$HOME/src/omarchy-pkgs bash -c $(printf %q "$command")"
+  -E ANARCHY_PKGS_PATH=\$HOME/src/omarchy-pkgs bash -c $(printf %q "$command")"
 last_report="" next_report=0
 until ssh_vm '[[ -s ~/rc ]]' 2>/dev/null; do
   if (( $(seconds) >= ${CI_VM_TIMEOUT:-1500} )); then

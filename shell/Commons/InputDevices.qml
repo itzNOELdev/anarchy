@@ -14,9 +14,9 @@ Singleton {
 
   signal changed()
 
-  // Tests point this at a fixture root, the way OMARCHY_PROC_ROOT and
-  // OMARCHY_SYS_ROOT stand in for /proc and /sys.
-  readonly property string fixtureRoot: Quickshell.env("OMARCHY_INPUT_ROOT") || ""
+  // Tests point this at a fixture root, the way ANARCHY_PROC_ROOT and
+  // ANARCHY_SYS_ROOT stand in for /proc and /sys.
+  readonly property string fixtureRoot: Quickshell.env("ANARCHY_INPUT_ROOT") || ""
   readonly property string devDir: fixtureRoot + "/dev"
   readonly property string inputDir: devDir + "/input"
   readonly property string udevDir: fixtureRoot + "/run/udev/data"

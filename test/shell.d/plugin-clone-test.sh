@@ -49,8 +49,8 @@ clone_plugin() {
       }
     }
   }'
-  HOME="$TMPDIR/home" USER=tester OMARCHY_PATH="$ROOT" PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
-    FAKE_CALLS="$CALLS" OMARCHY_TEST_ROOT="$ROOT" \
+  HOME="$TMPDIR/home" USER=tester ANARCHY_PATH="$ROOT" PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
+    FAKE_CALLS="$CALLS" ANARCHY_TEST_ROOT="$ROOT" \
     FAKE_SHELL_CONFIG="${FAKE_CLONE_CONFIG:-$default_config}" \
     omarchy-plugin-clone "$@"
 }
@@ -109,8 +109,8 @@ grep -qx 'omarchy-plugin-enable tester.menu' "$CALLS" ||
   fail "clone does not enable a multi-kind plugin"
 pass "clone preserves and enables multi-kind plugins"
 
-remove_output=$(HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
-  FAKE_CALLS="$CALLS" OMARCHY_TEST_ROOT="$ROOT" \
+remove_output=$(HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
+  FAKE_CALLS="$CALLS" ANARCHY_TEST_ROOT="$ROOT" \
   omarchy-plugin-remove tester.menu --yes)
 grep -qx 'omarchy-shell shell setPluginEnabled tester.menu false' "$CALLS" ||
   fail "removing an enabled clone does not disable it first"
@@ -121,7 +121,7 @@ pass "removing an enabled clone goes through plugin disable and reports its sour
 require_command script
 mkdir -p "$TMPDIR/empty-home/.config/omarchy/plugins"
 status=0
-remove_output=$(HOME="$TMPDIR/empty-home" OMARCHY_PATH="$ROOT" PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
+remove_output=$(HOME="$TMPDIR/empty-home" ANARCHY_PATH="$ROOT" PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
   script -qec omarchy-plugin-remove /dev/null 2>&1) || status=$?
 (( status == 1 )) && [[ $remove_output == *"no plugins installed"* ]] ||
   fail "remove with no plugins left says so instead of opening an empty picker" "$remove_output"

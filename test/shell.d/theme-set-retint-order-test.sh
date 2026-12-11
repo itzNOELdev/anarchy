@@ -57,7 +57,7 @@ if [[ $name == omarchy-hook && -n ${TEST_SLOW_HOOK_THEME:-} && $2 == "$TEST_SLOW
 fi
 # With TEST_HOOK_SWITCH, the theme-set hook switches to that theme itself.
 if [[ $name == omarchy-hook && -n ${TEST_HOOK_SWITCH:-} && $2 != "$TEST_HOOK_SWITCH" ]]; then
-  OMARCHY_THEME_WAIT=1 /bin/bash "$TEST_ROOT/bin/omarchy-theme-set" "$TEST_HOOK_SWITCH" </dev/null >/dev/null 2>&1
+  ANARCHY_THEME_WAIT=1 /bin/bash "$TEST_ROOT/bin/omarchy-theme-set" "$TEST_HOOK_SWITCH" </dev/null >/dev/null 2>&1
 fi
 # The VS Code retint fails, except for TEST_VSCODE_OK_THEME.
 [[ $name != omarchy-theme-set-vscode || $(<"$TEST_STATE/theme.name") == "${TEST_VSCODE_OK_THEME:-}" ]]
@@ -113,7 +113,7 @@ set_theme() {
 }
 
 switch_theme() {
-  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" \
+  HOME="$home" ANARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" \
     TEST_LOG="$log" TEST_TMP="$test_tmp" TEST_STATE="$state" TEST_ROOT="$ROOT" \
     /bin/bash "$ROOT/bin/omarchy-theme-set" "$1" </dev/null >"$test_tmp/stdout" 2>"$test_tmp/stderr" ||
     fail "theme selection completes" "$(cat "$test_tmp/stderr")"
@@ -164,7 +164,7 @@ grep -q 'Theme retint failed: omarchy-theme-set-vscode' "$home/.local/state/omar
 pass "terminals retint during an intro and the other apps follow without holding up the switch"
 
 rm -f "$test_tmp/release"
-OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme beta
+ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme beta
 grep -qx 'omarchy-restart-hyprctl' "$log" || fail "a switch without an intro reloads Hyprland before returning"
 ! grep -qx 'omarchy-theme-set-browser' "$log" || fail "the browser retint does not hold up the switch"
 touch "$test_tmp/release"
@@ -173,22 +173,22 @@ pass "a switch without an intro reloads Hyprland with the terminals"
 
 rm -f "$test_tmp/release"
 (sleep 0.3; touch "$test_tmp/release") &
-OMARCHY_THEME_WAIT=1 OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme beta
+ANARCHY_THEME_WAIT=1 ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme beta
 wait
 for command in omarchy-theme-set-browser omarchy-hook; do
-  grep -qx "$command" "$log" || fail "OMARCHY_THEME_WAIT=1 returns only after $command" "$(cat "$log")"
+  grep -qx "$command" "$log" || fail "ANARCHY_THEME_WAIT=1 returns only after $command" "$(cat "$log")"
 done
 grep -q 'Theme retint failed: omarchy-theme-set-vscode' "$test_tmp/stderr" || fail "a waited-for failure is named on stderr"
 ! grep -q '^notify: ' "$log" || fail "a waited-for failure is not also a notification"
-pass "OMARCHY_THEME_WAIT=1 waits for every retint and reports failures on stderr"
+pass "ANARCHY_THEME_WAIT=1 waits for every retint and reports failures on stderr"
 
 # Alpha's browser retint is slow. Beta, picked meanwhile, must not finish first
 # and then be overwritten by alpha's late write.
 rm -f "$test_tmp/release" "$test_tmp/held"
-TEST_HOLD_THEME=alpha OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
+TEST_HOLD_THEME=alpha ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
 wait_held
 (sleep 0.3; touch "$test_tmp/release") &
-TEST_HOLD_THEME=alpha OMARCHY_THEME_WAIT=1 OMARCHY_THEME_SKIP_BACKGROUND=1 switch_theme beta
+TEST_HOLD_THEME=alpha ANARCHY_THEME_WAIT=1 ANARCHY_THEME_SKIP_BACKGROUND=1 switch_theme beta
 wait
 wait_for_detached_work
 [[ $(grep '^browser-for ' "$log" | tr '\n' ' ') == "browser-for alpha browser-for beta " ]] ||
@@ -198,10 +198,10 @@ pass "retint batches from quick switches run in order"
 # Beta and then alpha are picked while alpha's first batch holds the retints.
 # Beta's batch finds its theme already replaced and leaves the apps alone.
 rm -f "$test_tmp/release" "$test_tmp/held"
-TEST_HOLD_THEME=alpha OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
+TEST_HOLD_THEME=alpha ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
 wait_held
-TEST_HOLD_THEME=alpha OMARCHY_THEME_SKIP_BACKGROUND=1 switch_theme beta
-TEST_HOLD_THEME=alpha OMARCHY_THEME_SKIP_BACKGROUND=1 switch_theme alpha
+TEST_HOLD_THEME=alpha ANARCHY_THEME_SKIP_BACKGROUND=1 switch_theme beta
+TEST_HOLD_THEME=alpha ANARCHY_THEME_SKIP_BACKGROUND=1 switch_theme alpha
 touch "$test_tmp/release"
 wait_for_detached_work
 [[ $(grep '^browser-for ' "$log" | tr '\n' ' ') == "browser-for alpha browser-for alpha " ]] ||
@@ -213,7 +213,7 @@ pass "a superseded retint batch leaves the apps to the newer theme"
 # which must not wait in turn for the batch that ran the hook.
 rm -f "$test_tmp/release" "$test_tmp/held"
 touch "$test_tmp/release"
-TEST_HOOK_SWITCH=beta OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
+TEST_HOOK_SWITCH=beta ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
 for attempt in {1..250}; do
   (( $(grep -cx 'omarchy-hook' "$log") >= 2 )) && break
   sleep 0.02
@@ -227,12 +227,12 @@ pass "a theme-set hook can switch the theme without deadlocking the retints"
 # late output must not write over what beta's batch reported.
 rm -f "$test_tmp/held" "$test_tmp/slow-hook-started" "$test_tmp/later-batch-done"
 touch "$test_tmp/release"
-TEST_VSCODE_OK_THEME=alpha TEST_SLOW_HOOK_THEME=alpha OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
+TEST_VSCODE_OK_THEME=alpha TEST_SLOW_HOOK_THEME=alpha ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
 for attempt in {1..250}; do
   [[ ! -f $test_tmp/slow-hook-started ]] || break
   sleep 0.02
 done
-TEST_VSCODE_OK_THEME=alpha TEST_SLOW_HOOK_THEME=alpha OMARCHY_THEME_SKIP_BACKGROUND=1 switch_theme beta
+TEST_VSCODE_OK_THEME=alpha TEST_SLOW_HOOK_THEME=alpha ANARCHY_THEME_SKIP_BACKGROUND=1 switch_theme beta
 for attempt in {1..250}; do
   (( $(grep -c '^notify: ' "$log") >= 1 )) && break
   sleep 0.02
@@ -250,7 +250,7 @@ pass "overlapping batches append to the theme-set log"
 # log the notification points to.
 rm -f "$test_tmp/release" "$test_tmp/held" "$test_tmp/intro-done"
 touch "$test_tmp/release"
-OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
+ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
 wait_for_detached_work
 touch "$test_tmp/intro-hold"
 set_theme beta
@@ -259,7 +259,7 @@ for attempt in {1..250}; do
   sleep 0.02
 done
 [[ -s $test_tmp/intro-hold ]] || fail "beta's batch waits for its intro"
-OMARCHY_THEME_SKIP_BACKGROUND=1 switch_theme alpha
+ANARCHY_THEME_SKIP_BACKGROUND=1 switch_theme alpha
 wait_logged '^notify: ' "alpha's batch reports its failure"
 rm -f "$test_tmp/intro-hold"
 wait_for_detached_work
@@ -274,9 +274,9 @@ rm -f "$test_tmp/held"
 touch "$test_tmp/release"
 : >"$log"
 printf 'typed-password\n' |
-  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" \
+  HOME="$home" ANARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" \
     TEST_LOG="$log" TEST_TMP="$test_tmp" TEST_STATE="$state" TEST_ROOT="$ROOT" TEST_READ_STDIN=1 \
-    OMARCHY_THEME_WAIT=1 OMARCHY_THEME_SKIP_BACKGROUND=1 /bin/bash "$ROOT/bin/omarchy-theme-set" alpha >/dev/null 2>&1
+    ANARCHY_THEME_WAIT=1 ANARCHY_THEME_SKIP_BACKGROUND=1 /bin/bash "$ROOT/bin/omarchy-theme-set" alpha >/dev/null 2>&1
 grep -qx 'browser-stdin typed-password' "$log" || fail "a waited-for retint reads the switch's stdin" "$(cat "$log")"
 pass "a waited-for switch gives the retints its stdin"
 
@@ -284,12 +284,12 @@ pass "a waited-for switch gives the retints its stdin"
 # applies cleanly. Alpha's stale failure is not reported against beta.
 rm -f "$test_tmp/held" "$test_tmp/slow-hook-started" "$test_tmp/later-batch-done"
 touch "$test_tmp/release"
-TEST_VSCODE_OK_THEME=beta TEST_SLOW_HOOK_THEME=alpha OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
+TEST_VSCODE_OK_THEME=beta TEST_SLOW_HOOK_THEME=alpha ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
 for attempt in {1..250}; do
   [[ ! -f $test_tmp/slow-hook-started ]] || break
   sleep 0.02
 done
-TEST_VSCODE_OK_THEME=beta TEST_SLOW_HOOK_THEME=alpha OMARCHY_THEME_SKIP_BACKGROUND=1 switch_theme beta
+TEST_VSCODE_OK_THEME=beta TEST_SLOW_HOOK_THEME=alpha ANARCHY_THEME_SKIP_BACKGROUND=1 switch_theme beta
 for attempt in {1..250}; do
   (( $(grep -cx 'omarchy-hook' "$log") >= 2 )) && break
   sleep 0.02
@@ -305,7 +305,7 @@ pass "a superseded batch does not report failures against the newer theme"
 rm -f "$test_tmp/release" "$state/theme.generation"
 touch "$test_tmp/release"
 mkdir "$state/theme.generation"
-OMARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
+ANARCHY_THEME_SKIP_BACKGROUND=1 set_theme alpha
 wait_logged '^omarchy-theme-set-gnome$' "other apps retint when the switch token cannot be written"
 wait_for_detached_work
 rmdir "$state/theme.generation"

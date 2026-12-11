@@ -65,8 +65,8 @@ install)
   # exists, with /mnt taking precedence (only present in the ISO context, and
   # there it's the right one).
   ARCHINSTALL_LOG="/var/log/archinstall/install.log"
-  LIVE_OMARCHY_LOG="/var/log/omarchy-install.log"
-  TARGET_OMARCHY_LOG="/mnt/var/log/omarchy-install.log"
+  LIVE_ANARCHY_LOG="/var/log/omarchy-install.log"
+  TARGET_ANARCHY_LOG="/mnt/var/log/omarchy-install.log"
 
   cat "$SYSTEM_INFO" >"$TEMP_LOG"
   if [[ -s $ARCHINSTALL_LOG ]]; then
@@ -74,17 +74,17 @@ install)
     cat "$ARCHINSTALL_LOG" >>"$TEMP_LOG"
   fi
 
-  if [[ -s $LIVE_OMARCHY_LOG ]]; then
-    printf '\n========================================\nOMARCHY INSTALL LOG (%s)\n========================================\n\n' "$LIVE_OMARCHY_LOG" >>"$TEMP_LOG"
-    cat "$LIVE_OMARCHY_LOG" >>"$TEMP_LOG"
+  if [[ -s $LIVE_ANARCHY_LOG ]]; then
+    printf '\n========================================\nANARCHY INSTALL LOG (%s)\n========================================\n\n' "$LIVE_ANARCHY_LOG" >>"$TEMP_LOG"
+    cat "$LIVE_ANARCHY_LOG" >>"$TEMP_LOG"
   fi
 
-  if [[ -s $TARGET_OMARCHY_LOG ]] && ! same_or_prefix_log "$LIVE_OMARCHY_LOG" "$TARGET_OMARCHY_LOG"; then
-    printf '\n========================================\nTARGET OMARCHY INSTALL LOG (%s)\n========================================\n\n' "$TARGET_OMARCHY_LOG" >>"$TEMP_LOG"
-    cat "$TARGET_OMARCHY_LOG" >>"$TEMP_LOG"
+  if [[ -s $TARGET_ANARCHY_LOG ]] && ! same_or_prefix_log "$LIVE_ANARCHY_LOG" "$TARGET_ANARCHY_LOG"; then
+    printf '\n========================================\nTARGET ANARCHY INSTALL LOG (%s)\n========================================\n\n' "$TARGET_ANARCHY_LOG" >>"$TEMP_LOG"
+    cat "$TARGET_ANARCHY_LOG" >>"$TEMP_LOG"
   fi
 
-  if [[ ! -s $LIVE_OMARCHY_LOG && ! -s $TARGET_OMARCHY_LOG ]]; then
+  if [[ ! -s $LIVE_ANARCHY_LOG && ! -s $TARGET_ANARCHY_LOG ]]; then
     echo "Warning: omarchy install log not found (looked at /var/log and /mnt/var/log)" >&2
   fi
 

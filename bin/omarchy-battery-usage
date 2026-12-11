@@ -6,13 +6,13 @@
 
 set -euo pipefail
 
-power_supply_path="${OMARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
-mem_sleep_path="${OMARCHY_MEM_SLEEP_PATH:-/sys/power/mem_sleep}"
-suspend_stats_path="${OMARCHY_SUSPEND_STATS_PATH:-/sys/power/suspend_stats}"
-cpuidle_path="${OMARCHY_CPUIDLE_PATH:-/sys/devices/system/cpu/cpuidle}"
-uptime_path="${OMARCHY_UPTIME_PATH:-/proc/uptime}"
-dmi_path="${OMARCHY_DMI_PATH:-/sys/class/dmi/id}"
-sample_interval="${OMARCHY_BATTERY_USAGE_SAMPLE_INTERVAL:-2}"
+power_supply_path="${ANARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
+mem_sleep_path="${ANARCHY_MEM_SLEEP_PATH:-/sys/power/mem_sleep}"
+suspend_stats_path="${ANARCHY_SUSPEND_STATS_PATH:-/sys/power/suspend_stats}"
+cpuidle_path="${ANARCHY_CPUIDLE_PATH:-/sys/devices/system/cpu/cpuidle}"
+uptime_path="${ANARCHY_UPTIME_PATH:-/proc/uptime}"
+dmi_path="${ANARCHY_DMI_PATH:-/sys/class/dmi/id}"
+sample_interval="${ANARCHY_BATTERY_USAGE_SAMPLE_INTERVAL:-2}"
 
 heavy_seconds=60
 light_seconds=60
@@ -87,7 +87,7 @@ while (($#)); do
 done
 
 if [[ ! $sample_interval =~ ^[1-9][0-9]*$ ]]; then
-  echo "Invalid OMARCHY_BATTERY_USAGE_SAMPLE_INTERVAL: must be a positive integer." >&2
+  echo "Invalid ANARCHY_BATTERY_USAGE_SAMPLE_INTERVAL: must be a positive integer." >&2
   exit 2
 fi
 

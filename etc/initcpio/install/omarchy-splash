@@ -69,9 +69,9 @@ build() {
   fi
 
   # Images built without early KMS drivers (such as pre-built generic UKIs)
-  # can opt in with OMARCHY_SPLASH_NO_KMS=1 so session draws on simpledrm
+  # can opt in with ANARCHY_SPLASH_NO_KMS=1 so session draws on simpledrm
   # immediately instead of waiting 8 seconds for a native GPU driver.
-  if [[ -n ${OMARCHY_SPLASH_NO_KMS:-} ]]; then
+  if [[ -n ${ANARCHY_SPLASH_NO_KMS:-} ]]; then
     add_file /dev/null /usr/lib/omarchy-splash/no-kms 644
   fi
 

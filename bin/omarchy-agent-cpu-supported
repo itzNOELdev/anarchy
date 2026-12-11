@@ -17,7 +17,7 @@ case "$agent" in
   *) exit 0 ;;
 esac
 
-cpuinfo="${OMARCHY_CPUINFO_PATH:-/proc/cpuinfo}"
+cpuinfo="${ANARCHY_CPUINFO_PATH:-/proc/cpuinfo}"
 [[ -r $cpuinfo ]] || exit 0
 
 flags=$(awk -F: '/^flags[[:space:]]*:/ { print " " $2 " "; exit }' "$cpuinfo")

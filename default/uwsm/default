@@ -27,14 +27,14 @@ fi
 # export OMASNAP_SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
 
 # Use a custom directory for screenrecordings (remember to make the directory!)
-# export OMARCHY_SCREENRECORD_DIR="$HOME/Videos/Screencasts"
+# export ANARCHY_SCREENRECORD_DIR="$HOME/Videos/Screencasts"
 
 # Tiny, from `omarchy system tiny on` until `omarchy system tiny off`:
 # Hyprland without the shell, autostarts or Xwayland (omarchy-system-tiny).
 if omarchy-system-tiny take; then
-  export OMARCHY_TINY=1
+  export ANARCHY_TINY=1
   # Asked here, not from Hyprland's config, which mustn't wait on a command.
   if omarchy-battery-present; then
-    export OMARCHY_TINY_BATTERY=1
+    export ANARCHY_TINY_BATTERY=1
   fi
 fi

@@ -95,7 +95,7 @@ mkdir -p "$test_tmp/home/.local/state/omarchy/done"
 touch "$test_tmp/home/.local/state/omarchy/done/first-update"
 
 run_checker() {
-  OMARCHY_PATH="${TEST_OMARCHY_PATH:-/usr/share/omarchy}" \
+  ANARCHY_PATH="${TEST_ANARCHY_PATH:-/usr/share/omarchy}" \
     HOME="${TEST_HOME:-$test_tmp/home}" \
     TEST_GIT_LOG="$git_log" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
@@ -175,7 +175,7 @@ pass "update checker reports up-to-date Omarchy packages"
 if capture_checker "$stdout" "$stderr" \
   TEST_CHECKUPDATES=none \
   TEST_INSTALLED_PACKAGE=none \
-  TEST_OMARCHY_PATH="$test_tmp/checkout" \
+  TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=2; then
   status=0
 else
@@ -191,7 +191,7 @@ pass "update checker detects new commits in the dev checkout"
 if capture_checker "$stdout" "$stderr" \
   TEST_CHECKUPDATES=none \
   TEST_INSTALLED_PACKAGE=none \
-  TEST_OMARCHY_PATH="$test_tmp/checkout" \
+  TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=0; then
   status=0
 else
@@ -204,7 +204,7 @@ pass "update checker ignores a current dev checkout"
 if capture_checker "$stdout" "$stderr" \
   TEST_CHECKUPDATES=none \
   TEST_INSTALLED_PACKAGE=none \
-  TEST_OMARCHY_PATH="$test_tmp/checkout" \
+  TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=1 \
   TEST_GIT_FETCH=fail; then
   status=0

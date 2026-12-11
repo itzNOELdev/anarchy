@@ -16,7 +16,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 require_quickshell "shell startup budget"
 require_comparable_speed "shell startup budget"
 
-BUDGET_MS=$(( ${OMARCHY_BAR_STARTUP_BUDGET_MS:-750} * SPEED_PERCENT / 100 ))
+BUDGET_MS=$(( ${ANARCHY_BAR_STARTUP_BUDGET_MS:-750} * SPEED_PERCENT / 100 ))
 
 setup_scratch_shell
 

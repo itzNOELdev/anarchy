@@ -2,7 +2,7 @@
 
 # omarchy:summary=Returns true when an external monitor is physically connected.
 
-drm_path="${OMARCHY_DRM_PATH:-/sys/class/drm}"
+drm_path="${ANARCHY_DRM_PATH:-/sys/class/drm}"
 
 for status in "$drm_path"/card*-*/status; do
   [[ -r $status ]] || continue

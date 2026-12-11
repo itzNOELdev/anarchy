@@ -5,8 +5,8 @@
 # omarchy:examples=omarchy agent look app -- ./build/tally | omarchy agent look app --keys "N" -- ./build/tally | omarchy agent look app --theme catppuccin-latte --language ar -- ./build/tally
 
 # An Omarchy app started from the omarchy-make-app scaffold draws itself offscreen
-# when OMARCHY_LOOK_SCREENSHOT names a file: it presses the keys in
-# OMARCHY_LOOK_KEYS through its window's Shortcuts, saves the window, and
+# when ANARCHY_LOOK_SCREENSHOT names a file: it presses the keys in
+# ANARCHY_LOOK_KEYS through its window's Shortcuts, saves the window, and
 # quits. That needs no display, takes no focus, and shows nothing on the
 # user's screen. Any other program is started as a floating window that never
 # takes the keyboard focus, captured alone, and closed, which needs the
@@ -52,7 +52,7 @@ fi
 colors=""
 if [[ -n $theme ]]; then
   slug=$(tr '[:upper:] ' '[:lower:]-' <<<"$theme")
-  for dir in "$theme" "$HOME/.config/omarchy/themes/$slug" "$OMARCHY_PATH/themes/$slug"; do
+  for dir in "$theme" "$HOME/.config/omarchy/themes/$slug" "$ANARCHY_PATH/themes/$slug"; do
     if [[ -f $dir/colors.toml ]]; then
       colors=$dir/colors.toml
       break
@@ -93,7 +93,7 @@ fi
 # Only a program carrying the template's hook draws itself offscreen: the
 # built binary, not a script that starts it. Run this way, any other would
 # open a focused window on the user's desktop.
-if grep -qa OMARCHY_LOOK_SCREENSHOT "$(type -P -- "$1")" 2>/dev/null; then
+if grep -qa ANARCHY_LOOK_SCREENSHOT "$(type -P -- "$1")" 2>/dev/null; then
   home=$HOME
   if [[ -n $theme || -n $language ]]; then
     # What isn't asked for comes from the user's own theme and language.
@@ -114,7 +114,7 @@ if grep -qa OMARCHY_LOOK_SCREENSHOT "$(type -P -- "$1")" 2>/dev/null; then
   # and an agent "fixes" a window that looks fine on screen. The GPU renderer
   # draws them; without a GPU, the software one still shows the rest.
   for backend in rhi software; do
-    HOME=$home QT_QUICK_BACKEND=$backend OMARCHY_LOOK_SCREENSHOT=$out OMARCHY_LOOK_KEYS=$keys OMARCHY_LOOK_SIZE=$size OMARCHY_LOOK_DELAY_MS=$(( after * 1000 )) \
+    HOME=$home QT_QUICK_BACKEND=$backend ANARCHY_LOOK_SCREENSHOT=$out ANARCHY_LOOK_KEYS=$keys ANARCHY_LOOK_SIZE=$size ANARCHY_LOOK_DELAY_MS=$(( after * 1000 )) \
       QT_QPA_PLATFORM=offscreen timeout -k 5 $(( after + 30 )) "$program" "${@:2}" >"$log" 2>&1 </dev/null
     [[ -s $out ]] && break
   done
@@ -124,15 +124,15 @@ fi
 
 # Not a scaffolded app, or one without the hook: capture its window on screen.
 if [[ -n $theme || -n $language ]]; then
-  echo "This program can't be shown in another theme or language: --theme and --language need the OMARCHY_LOOK_SCREENSHOT handling in the omarchy-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
+  echo "This program can't be shown in another theme or language: --theme and --language need the ANARCHY_LOOK_SCREENSHOT handling in the omarchy-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
   rm -f "$log"
   exit 2
 fi
 if [[ -n $keys ]]; then
-  echo "This program can't press keys for a screenshot: --keys needs the OMARCHY_LOOK_KEYS handling in the omarchy-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
+  echo "This program can't press keys for a screenshot: --keys needs the ANARCHY_LOOK_KEYS handling in the omarchy-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
 fi
 if ! hyprctl monitors -j | jq -e 'any(.[]; .dpmsStatus)' >/dev/null; then
-  echo "The display is off, so the window can't be captured on screen, and this program didn't draw itself offscreen (the omarchy-make-app template's main.cpp does, on OMARCHY_LOOK_SCREENSHOT). It printed:" >&2
+  echo "The display is off, so the window can't be captured on screen, and this program didn't draw itself offscreen (the omarchy-make-app template's main.cpp does, on ANARCHY_LOOK_SCREENSHOT). It printed:" >&2
   head -40 "$log" >&2
   rm -f "$log"
   exit 1

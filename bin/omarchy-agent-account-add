@@ -433,7 +433,7 @@ esac
 
 # The CLI's own home, whatever this shell has pointed it at.
 login() {
-  interruptible env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME "OMARCHY_AGENT_${provider^^}_HOME=" "${login_command[@]}" 2>&1
+  interruptible env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME "ANARCHY_AGENT_${provider^^}_HOME=" "${login_command[@]}" 2>&1
 }
 
 # Signing an account that's already here in again: the primary through the
@@ -452,7 +452,7 @@ if [[ -n $reauth ]]; then
   else
     target="$account_home"
   fi
-  where=(env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME "OMARCHY_AGENT_${provider^^}_HOME=")
+  where=(env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME "ANARCHY_AGENT_${provider^^}_HOME=")
   [[ $target != "$HOME/.$provider" ]] && where+=("$home_env=$target")
 
   if [[ $(cut -f4 <<<"$found") == "1" ]]; then

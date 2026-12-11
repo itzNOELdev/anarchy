@@ -12,7 +12,7 @@ export TEST_GUM=/usr/bin/gum
 export XDG_RUNTIME_DIR="$boundary_tmp/runtime"
 mkdir -m 700 "$XDG_RUNTIME_DIR"
 export HOME="$SUDO_TEST_HOME"
-unset OMARCHY_UPDATE_LOGGED OMARCHY_UPDATE_LOCK_FD
+unset ANARCHY_UPDATE_LOGGED ANARCHY_UPDATE_LOCK_FD
 for command in omarchy-update omarchy-update-lock; do
   rm -f "$SUDO_TEST_ROOT/bin/$command"
   copy_boundary_file "bin/$command"

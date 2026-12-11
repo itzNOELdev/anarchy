@@ -15,7 +15,7 @@ printf '#!/bin/bash\necho ran >>"%s/ran"\n' "$tmp" >"$tmp/bin/omarchy-test-finis
 printf '#!/bin/bash\n[[ -e "%s/app-closed" ]]\n' "$tmp" >"$tmp/bin/omarchy-test-retry"
 chmod +x "$tmp/bin"/*
 queue="$tmp/home/.local/state/omarchy/next-boot"
-next_boot() { HOME="$tmp/home" OMARCHY_PATH="$tmp" "$ROOT/bin/omarchy-provision-next-boot" "$@"; }
+next_boot() { HOME="$tmp/home" ANARCHY_PATH="$tmp" "$ROOT/bin/omarchy-provision-next-boot" "$@"; }
 
 next_boot >/dev/null 2>&1 || fail "with nothing queued it does nothing"
 next_boot add "rm -rf ~" 2>/dev/null && fail "a shell line can't be queued"

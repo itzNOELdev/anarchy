@@ -21,7 +21,7 @@ if [[ $1 == "--available" ]]; then
 fi
 
 # Skip locking and querying herdr when theme sync is disabled or echoing back.
-if [[ -n $OMARCHY_THEME_SYNC_FROM || ! -f $HOME/.local/state/omarchy/toggles/herdr-theme-sync ]]; then
+if [[ -n $ANARCHY_THEME_SYNC_FROM || ! -f $HOME/.local/state/omarchy/toggles/herdr-theme-sync ]]; then
   exit 0
 fi
 
@@ -32,7 +32,7 @@ flock 9
 
 # A theme that arrived from another machine stops here, so machines never echo it back.
 # The toggle is checked once the lock is held, so turning sync off also stops a queued run.
-if [[ -n $OMARCHY_THEME_SYNC_FROM || ! -f $HOME/.local/state/omarchy/toggles/herdr-theme-sync ]]; then
+if [[ -n $ANARCHY_THEME_SYNC_FROM || ! -f $HOME/.local/state/omarchy/toggles/herdr-theme-sync ]]; then
   exit 0
 fi
 
@@ -42,7 +42,7 @@ theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
 control_dir="$XDG_RUNTIME_DIR/omarchy-theme-sync"
 mkdir -m 700 -p "$control_dir"
 
-# Runs on the remote machine under a login shell, so OMARCHY_PATH and PATH are set there.
+# Runs on the remote machine under a login shell, so ANARCHY_PATH and PATH are set there.
 # SSH carries no desktop session, so the environment comes from the live Hyprland instance.
 # The flag is read directly, so an Omarchy that predates theme sync simply counts as off.
 # Braces make bash read the whole script before running it, so nothing it runs can consume the rest.
@@ -68,7 +68,7 @@ read -r -d '' REMOTE_SCRIPT <<'EOF'
   read -r HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY <<<"$instance"
   export HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY
   export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-  export OMARCHY_THEME_SYNC_FROM="$from"
+  export ANARCHY_THEME_SYNC_FROM="$from"
 
   if omarchy theme set "$theme" >/dev/null 2>&1; then
     echo "set $theme"

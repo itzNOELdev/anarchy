@@ -19,7 +19,7 @@
 # packages (Haswell iGPU + Arc) print both, one per line: gpu-screen-recorder
 # binds VAAPI to the display node, which on that machine is still i965.
 
-pci_devices_path="${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
+pci_devices_path="${ANARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
 
 shopt -s nullglob
 

@@ -40,7 +40,7 @@ validate_dev_checkout() {
 # The dev channel refreshes pacman with the checkout's own tools. A checkout
 # without this machine's region profile would silently drop its mirrors.
 validate_dev_region() {
-  local checkout="$1" region_file="${OMARCHY_REGION_FILE:-/etc/omarchy/region}" region=global
+  local checkout="$1" region_file="${ANARCHY_REGION_FILE:-/etc/omarchy/region}" region=global
 
   [[ -f $region_file ]] && region=$(<"$region_file")
   case "$region" in
@@ -50,8 +50,8 @@ validate_dev_region() {
   esac
 
   # An ARM platform neither profile has a directory for keeps its templates either way.
-  local suffix=${templates#"$OMARCHY_PATH/default/pacman"}
-  if [[ -n $suffix && ! -d $OMARCHY_PATH/default/regions/$region/pacman$suffix && ! -d $checkout/default/regions/$region/pacman$suffix ]]; then
+  local suffix=${templates#"$ANARCHY_PATH/default/pacman"}
+  if [[ -n $suffix && ! -d $ANARCHY_PATH/default/regions/$region/pacman$suffix && ! -d $checkout/default/regions/$region/pacman$suffix ]]; then
     return 0
   fi
 
@@ -84,8 +84,8 @@ link_dev_checkout() {
   done
 
   # The checkout's own channel refresh runs next, from its own templates.
-  if [[ ! -f $checkout/${templates#"$OMARCHY_PATH"/}/pacman-$pacman_channel.conf ||
-    ! -f $checkout/${templates#"$OMARCHY_PATH"/}/mirrorlist-$pacman_channel ]]; then
+  if [[ ! -f $checkout/${templates#"$ANARCHY_PATH"/}/pacman-$pacman_channel.conf ||
+    ! -f $checkout/${templates#"$ANARCHY_PATH"/}/mirrorlist-$pacman_channel ]]; then
     fail "Update the checkout before switching to dev; it has no $pacman_channel templates for $platform."
   fi
 
@@ -135,7 +135,7 @@ esac
 
 # A channel this machine's platform has no templates for is refused before
 # anything changes (default/helpers/pacman.sh).
-source "$OMARCHY_PATH/default/helpers/pacman.sh"
+source "$ANARCHY_PATH/default/helpers/pacman.sh"
 platform=$(omarchy-hw-platform) || fail "Cannot tell this machine's platform; nothing changed."
 templates=$(omarchy_pacman_templates "$platform") || exit 1
 [[ -f $templates/pacman-$pacman_channel.conf && -f $templates/mirrorlist-$pacman_channel ]] ||
@@ -143,7 +143,7 @@ templates=$(omarchy_pacman_templates "$platform") || exit 1
 
 # sudo remembers a password per terminal and script(1) opens a new one, so start
 # the update's log here: the update this hands off to then asks no second time.
-if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
+if [[ -z ${ANARCHY_UPDATE_LOGGED:-} ]]; then
   # Run under script as omarchy-update runs itself, restoring the caller's SHELL.
   if [[ ${SHELL@a} == *x* ]]; then
     printf -v script_command 'export SHELL=%q; ' "$SHELL"
@@ -151,7 +151,7 @@ if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
     script_command='unset SHELL; '
   fi
   script_command+="$(printf '%q ' "$0" "$@"); exit \$?"
-  exec env OMARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/omarchy-update.log"
+  exec env ANARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/omarchy-update.log"
 fi
 
 if [[ $channel == "dev" ]]; then
@@ -164,14 +164,14 @@ fi
 # to pick it back up rather than dying silently under set -e.
 trap 'echo -e "\nThe channel switch did not complete. Review the error above, then rerun: omarchy-channel-set '"$channel"'" >&2' ERR
 
-if [[ -z $dev_checkout && $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
+if [[ -z $dev_checkout && $ANARCHY_PATH != "/usr/share/omarchy" ]]; then
   leaving_dev=1
 fi
 
 if [[ -n $dev_checkout ]]; then
   link_dev_checkout "$dev_checkout"
-  export OMARCHY_PATH="$dev_checkout"
-  export PATH="$OMARCHY_PATH/bin:$PATH"
+  export ANARCHY_PATH="$dev_checkout"
+  export PATH="$ANARCHY_PATH/bin:$PATH"
   omarchy-state set reboot-required
 fi
 
@@ -179,7 +179,7 @@ omarchy-refresh-pacman "$pacman_channel"
 # The refresh can have installed an older release without this tree's helpers,
 # so the swap calls pacman itself. --ask 4 accepts omarchy <-> omarchy-dev
 # replacement prompts without file overwrites.
-sudo env OMARCHY_UPDATE_PACMAN=1 pacman -S --needed --noconfirm --ask 4 "${packages[@]}"
+sudo env ANARCHY_UPDATE_PACMAN=1 pacman -S --needed --noconfirm --ask 4 "${packages[@]}"
 
 if [[ -z $dev_checkout ]]; then
   omarchy-dev-unlink --no-reboot
@@ -189,14 +189,14 @@ if [[ -z $dev_checkout ]]; then
     IFS=: read -r -a entries <<<"$PATH"
     path=""
     for entry in "${entries[@]}"; do
-      [[ ${entry%/} == "$OMARCHY_PATH/bin" ]] || path+="${path:+:}$entry"
+      [[ ${entry%/} == "$ANARCHY_PATH/bin" ]] || path+="${path:+:}$entry"
     done
     export PATH=$path
     omarchy-state set reboot-required
   fi
-  export OMARCHY_PATH=/usr/share/omarchy
+  export ANARCHY_PATH=/usr/share/omarchy
 fi
 
 # The switch was already confirmed, but the user is still here: keep the
 # reboot prompt interactive.
-OMARCHY_UPDATE_UNATTENDED=0 "$OMARCHY_PATH/bin/omarchy-update" -y
+ANARCHY_UPDATE_UNATTENDED=0 "$ANARCHY_PATH/bin/omarchy-update" -y

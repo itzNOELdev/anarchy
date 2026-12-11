@@ -115,7 +115,7 @@ run_watch() {
 
   : >"$NOTIFY_LOG"
 
-  OMARCHY_PATH="$ROOT" \
+  ANARCHY_PATH="$ROOT" \
   PATH="$watch_bin:$ROOT/bin:$PATH" \
   JOURNAL_ENTRIES="$JOURNAL_ENTRIES" \
   NOTIFY_LOG="$NOTIFY_LOG" \

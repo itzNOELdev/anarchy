@@ -24,7 +24,7 @@ from typing import Any
 if "_omarchy_account_state" in sys.modules:
   accounts = sys.modules["_omarchy_account_state"]
 else:
-  loader = importlib.machinery.SourceFileLoader("accounts", str(Path(os.environ["OMARCHY_PATH"]) / "bin/omarchy-agent-account-state"))
+  loader = importlib.machinery.SourceFileLoader("accounts", str(Path(os.environ["ANARCHY_PATH"]) / "bin/omarchy-agent-account-state"))
   spec = importlib.util.spec_from_loader(loader.name, loader)
   accounts = importlib.util.module_from_spec(spec)
   loader.exec_module(accounts)
@@ -60,7 +60,7 @@ if installed and (bundle.get("accounts") or {}).get("namePolicy") == "source":
     capabilities = {}
   use_installed = isinstance(capabilities, dict) and capabilities.get("sourceNames") is True
   if not use_installed:
-    root = os.environ.get("OMARCHY_PATH")
+    root = os.environ.get("ANARCHY_PATH")
     local_backend = pathlib.Path(root) / "bin/omarchy-agent-account-state" if root else None
     if local_backend is None or not local_backend.is_file():
       sys.exit("Account copy failed: destination account backend is unavailable")
@@ -203,7 +203,7 @@ def home_in_use(provider: str, home: Path) -> bool:
   if home != accounts.primary_home(provider):
     return False
   home_key = accounts.PROVIDERS[provider]["home_env"].encode() + b"="
-  pinned_key = f"OMARCHY_AGENT_{provider.upper()}_HOME=".encode()
+  pinned_key = f"ANARCHY_AGENT_{provider.upper()}_HOME=".encode()
   for proc in Path("/proc").glob("[0-9]*"):
     if proc.name == str(os.getpid()):
       continue
@@ -391,7 +391,7 @@ def main(args: list[str]) -> int:
       if args[0] == "bundle":
         payload = {
           "version": 1,
-          "backend": (Path(os.environ["OMARCHY_PATH"]) / "bin/omarchy-agent-account-state").read_text(),
+          "backend": (Path(os.environ["ANARCHY_PATH"]) / "bin/omarchy-agent-account-state").read_text(),
           "receiver": Path(__file__).read_text(),
           "accounts": payload,
         }

@@ -9,7 +9,7 @@
 # or a color of the theme changes.
 
 USER_SETS_PATH="$HOME/.config/omarchy/icons"
-OMARCHY_SETS_PATH="$OMARCHY_PATH/icons"
+ANARCHY_SETS_PATH="$ANARCHY_PATH/icons"
 CURRENT="$HOME/.local/state/omarchy/current"
 CACHE_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/icons-selector"
 preview_dir="$CACHE_PATH/previews"
@@ -49,7 +49,7 @@ drawn_stamp() {
 
 while read -r set_name; do
   preview=$(find_preview "$USER_SETS_PATH/$set_name")
-  [[ -n $preview ]] || preview=$(find_preview "$OMARCHY_SETS_PATH/$set_name")
+  [[ -n $preview ]] || preview=$(find_preview "$ANARCHY_SETS_PATH/$set_name")
 
   if [[ -z $preview && -d $USER_SETS_PATH/$set_name ]]; then
     drawn="$drawn_dir/$set_name.png"

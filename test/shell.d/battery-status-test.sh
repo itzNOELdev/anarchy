@@ -23,7 +23,7 @@ cat >"$tmp_dir/bin/upower" <<'STUB'
 if [[ $1 == "-e" ]]; then
   echo "/org/freedesktop/UPower/devices/line_power_macsmc_ac"
   echo "/org/freedesktop/UPower/devices/battery_hidpp_battery_0"
-  echo "/org/freedesktop/UPower/devices/battery_${OMARCHY_TEST_NATIVE_PATH//-/_}"
+  echo "/org/freedesktop/UPower/devices/battery_${ANARCHY_TEST_NATIVE_PATH//-/_}"
   exit 0
 fi
 
@@ -56,7 +56,7 @@ exit 1
 STUB
 chmod +x "$tmp_dir/bin/upower"
 
-shell_output=$(OMARCHY_TEST_NATIVE_PATH=macsmc-battery OMARCHY_POWER_SUPPLY_PATH="$tmp_dir/power" PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+shell_output=$(ANARCHY_TEST_NATIVE_PATH=macsmc-battery ANARCHY_POWER_SUPPLY_PATH="$tmp_dir/power" PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 
 grep -Fx $'percentage\t51%' <<<"$shell_output" >/dev/null || fail "battery status reports the machine's battery, not the mouse's"
 grep -Fx $'state\tdischarging' <<<"$shell_output" >/dev/null || fail "battery status reports state"
@@ -65,14 +65,14 @@ grep -Fx $'size\t56Wh' <<<"$shell_output" >/dev/null || fail "battery status rep
 grep -Fx $'time\t2h 37m' <<<"$shell_output" >/dev/null || fail "battery status works the time left out from the draw it shows"
 grep -Fx $'cycles\t212' <<<"$shell_output" >/dev/null || fail "battery status reports native-path cycle count"
 grep -Fx $'threshold\t75-80%' <<<"$shell_output" >/dev/null || fail "battery status reports native-path charge thresholds"
-line_output=$(OMARCHY_TEST_NATIVE_PATH=macsmc-battery OMARCHY_POWER_SUPPLY_PATH="$tmp_dir/power" PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
+line_output=$(ANARCHY_TEST_NATIVE_PATH=macsmc-battery ANARCHY_POWER_SUPPLY_PATH="$tmp_dir/power" PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
 [[ $line_output == *$' '"10.8W"$' / '"56Wh" ]] || fail "a draw signed negative still shows in the status line" "$line_output"
 
 # The BAT* name the script used to key on is one of many; CMB0 is another.
 mkdir -p "$tmp_dir/power/CMB0"
 printf '7300000\n' >"$tmp_dir/power/CMB0/power_now"
 sed -i 's/native-path:          macsmc-battery/native-path:          CMB0/' "$tmp_dir/bin/upower"
-generic_output=$(OMARCHY_TEST_NATIVE_PATH=CMB0 OMARCHY_POWER_SUPPLY_PATH="$tmp_dir/power" PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+generic_output=$(ANARCHY_TEST_NATIVE_PATH=CMB0 ANARCHY_POWER_SUPPLY_PATH="$tmp_dir/power" PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'rate\t7.3W' <<<"$generic_output" >/dev/null || fail "battery status accepts arbitrary UPower battery paths"
 grep -Fx $'time\t3h 53m' <<<"$generic_output" >/dev/null || fail "battery status time left follows the live draw"
 pass "battery status supports Apple Silicon and arbitrary native battery paths"
@@ -82,7 +82,7 @@ pass "battery status supports Apple Silicon and arbitrary native battery paths"
 rm "$tmp_dir/power/CMB0/power_now"
 : >"$tmp_dir/power/CMB0/current_now"
 printf '12900000\n' >"$tmp_dir/power/CMB0/voltage_now"
-unknown_rate_output=$(OMARCHY_TEST_NATIVE_PATH=CMB0 OMARCHY_POWER_SUPPLY_PATH="$tmp_dir/power" PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+unknown_rate_output=$(ANARCHY_TEST_NATIVE_PATH=CMB0 ANARCHY_POWER_SUPPLY_PATH="$tmp_dir/power" PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'rate\t7.3W' <<<"$unknown_rate_output" >/dev/null || fail "an unreadable current_now leaves UPower's rate in place" "$unknown_rate_output"
 pass "battery status keeps UPower's rate when the battery has no live reading"
 
@@ -120,14 +120,14 @@ exit 1
 STUB
 chmod +x "$hold_dir/bin/upower"
 
-hold_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+hold_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 
 grep -Fx $'state\tcharging' <<<"$hold_output" >/dev/null || fail "a hold below its threshold is still charging"
 pass "battery status doesn't trip a hold early"
 
 # Once the battery reaches the threshold, idle charging is holding.
 sed -i 's/percentage:           79.5%/percentage:           80.0%/' "$hold_dir/bin/upower"
-held_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+held_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'percentage\t80%' <<<"$held_output" >/dev/null || fail "threshold percentage still displays as 80%"
 grep -Fx $'state\tholding' <<<"$held_output" >/dev/null || fail "idle charging at the threshold is holding"
 pass "battery status reports holding once the raw percentage reaches the threshold"
@@ -135,19 +135,19 @@ pass "battery status reports holding once the raw percentage reaches the thresho
 # Charging counts up to the charge limit, not to a full battery.
 printf '27800000\n' >"$hold_dir/power/BAT0/power_now"
 sed -i 's/percentage:           80.0%/percentage:           40.0%/; s/energy-full:          69.6 Wh/energy:               27.84 Wh\n  energy-full:          69.6 Wh/' "$hold_dir/bin/upower"
-charging_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+charging_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'time\t1h' <<<"$charging_output" >/dev/null || fail "time to full counts up to the charge limit" "$charging_output"
 pass "battery status times charging to the charge limit"
 
 # UPower's own estimate stands in when the draw is too small to divide by...
 printf '100000\n' >"$hold_dir/power/BAT0/power_now"
-idle_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+idle_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'time\t12m' <<<"$idle_output" >/dev/null || fail "a negligible draw falls back to UPower's time" "$idle_output"
 
 # ...and when the energy reading is missing.
 printf '27800000\n' >"$hold_dir/power/BAT0/power_now"
 sed -i '/energy:               27.84 Wh/d' "$hold_dir/bin/upower"
-unread_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+unread_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'time\t12m' <<<"$unread_output" >/dev/null || fail "a missing energy reading falls back to UPower's time" "$unread_output"
 pass "battery status falls back to UPower's time when it cannot work it out"
 
@@ -157,15 +157,15 @@ rm "$hold_dir/power/BAT0/charge_control_end_threshold"
 sed -i '/charge-end-threshold: 80%/d' "$hold_dir/bin/upower"
 mkdir -p "$hold_dir/power/BAT1"
 printf '60\n' >"$hold_dir/power/BAT1/charge_control_end_threshold"
-unlimited_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+unlimited_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'time\t1h 30m' <<<"$unlimited_output" >/dev/null || fail "time to full ignores another battery's charge limit" "$unlimited_output"
 pass "battery status times charging to its own battery's limit"
 
 # The status line and its durations follow the Omarchy language.
 echo "da" >"$tmp_dir/language"
-danish_output=$(OMARCHY_LANGUAGE_FILE="$tmp_dir/language" OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
+danish_output=$(ANARCHY_LANGUAGE_FILE="$tmp_dir/language" ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
 [[ $danish_output == "Batteri 40%  ·  1 t 30 min til fuld  ·  "* ]] || fail "battery status reads in the Omarchy language" "$danish_output"
-danish_time=$(OMARCHY_LANGUAGE_FILE="$tmp_dir/language" OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+danish_time=$(ANARCHY_LANGUAGE_FILE="$tmp_dir/language" ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'time\t1 t 30 min' <<<"$danish_time" >/dev/null || fail "battery status durations follow the Omarchy language" "$danish_time"
 pass "battery status reads in the Omarchy language"
 
@@ -194,13 +194,13 @@ fi
 exit 1
 STUB
 printf '0\n' >"$hold_dir/power/BAT0/power_now"
-full_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
+full_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
 [[ $full_output == "Battery 100%  ·  Fully charged  ·  53Wh" ]] || fail "a full battery shows no time or draw" "$full_output"
 
 # A load bigger than the adapter drains a battery still reading 100%.
 sed -i 's/state:                fully-charged/state:                discharging/' "$hold_dir/bin/upower"
 printf '10000000\n' >"$hold_dir/power/BAT0/power_now"
-draining_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
+draining_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
 [[ $draining_output == "Battery 100%  ·  5h 19m left  ·  "*"10W"*"53Wh" ]] || fail "a battery draining on AC at 100% is not fully charged" "$draining_output"
 sed -i 's/state:                discharging/state:                fully-charged/' "$hold_dir/bin/upower"
 
@@ -208,7 +208,7 @@ sed -i 's/state:                discharging/state:                fully-charged/
 sed -i 's/state:                fully-charged/state:                discharging/; s/percentage:           100%/percentage:           60%/; /energy/d' "$hold_dir/bin/upower"
 printf '0\n' >"$hold_dir/power/ac/online"
 printf '9000000\n' >"$hold_dir/power/BAT0/power_now"
-sparse_output=$(OMARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
+sparse_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status")
 [[ $sparse_output == "Battery 60%  ·  "$' '"9W" ]] || fail "missing readings drop out of the status line" "$sparse_output"
 pass "battery status leaves out readings it doesn't have"
 
@@ -251,7 +251,7 @@ exit 1
 STUB
 chmod +x "$hwdb_dir/bin/upower"
 
-hwdb_out=$(OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" OMARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" OMARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" OMARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+hwdb_out=$(ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" ANARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" ANARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" ANARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'health\t87%' <<<"$hwdb_out" >/dev/null || fail "battery status computes health from full/design energy" "$hwdb_out"
 grep -Fx $'limit_supported\t1' <<<"$hwdb_out" >/dev/null || fail "battery status reports charge limit support" "$hwdb_out"
 grep -Fx $'limit_state\toff' <<<"$hwdb_out" >/dev/null || fail "sysfs 100% overrides UPower hwdb default threshold" "$hwdb_out"
@@ -260,7 +260,7 @@ grep -Fx $'limit_end\t80' <<<"$hwdb_out" >/dev/null || fail "battery status keep
 
 # Top-up-once marker reports limit_state=once when limit is off.
 printf '1795760000\n' >"$hwdb_dir/bat-state/top-up-once"
-once_out=$(OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" OMARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" OMARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" OMARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+once_out=$(ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" ANARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" ANARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" ANARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'limit_state\tonce' <<<"$once_out" >/dev/null || fail "top-up-once marker sets limit_state=once" "$once_out"
 pass "battery status reports health, accurate limit state, and top-up-once"
 
@@ -275,15 +275,15 @@ printf '15640000\n' >"$hwdb_dir/power/BAT1/voltage_min_design"
 printf '10000000\n' >"$hwdb_dir/cpuidle/low_power_idle_system_residency_us"
 
 sleep_env=(
-  OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power"
-  OMARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run"
-  OMARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state"
-  OMARCHY_SUSPEND_STATS_PATH="$hwdb_dir/suspend_stats"
-  OMARCHY_CPUIDLE_PATH="$hwdb_dir/cpuidle"
-  OMARCHY_MEM_SLEEP_PATH="$hwdb_dir/mem_sleep"
-  OMARCHY_UPTIME_PATH="$hwdb_dir/uptime"
-  OMARCHY_PMC_DEBUG_PATH="$hwdb_dir/no-pmc"
-  OMARCHY_AMD_PMC_DEBUG_PATH="$hwdb_dir/no-amd"
+  ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power"
+  ANARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run"
+  ANARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state"
+  ANARCHY_SUSPEND_STATS_PATH="$hwdb_dir/suspend_stats"
+  ANARCHY_CPUIDLE_PATH="$hwdb_dir/cpuidle"
+  ANARCHY_MEM_SLEEP_PATH="$hwdb_dir/mem_sleep"
+  ANARCHY_UPTIME_PATH="$hwdb_dir/uptime"
+  ANARCHY_PMC_DEBUG_PATH="$hwdb_dir/no-pmc"
+  ANARCHY_AMD_PMC_DEBUG_PATH="$hwdb_dir/no-amd"
 )
 
 env "${sleep_env[@]}" "$ROOT/default/systemd/system-sleep/omarchy-sleep-stats" pre suspend
@@ -295,7 +295,7 @@ printf '6840000000\n' >"$hwdb_dir/suspend_stats/last_hw_sleep"
 printf '10000000\n' >"$hwdb_dir/cpuidle/low_power_idle_system_residency_us"
 env "${sleep_env[@]}" "$ROOT/default/systemd/system-sleep/omarchy-sleep-stats" post suspend
 
-sleep_out=$(OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" OMARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" OMARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" OMARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+sleep_out=$(ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" ANARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" ANARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" ANARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'sleep_duration\t2h' <<<"$sleep_out" >/dev/null || fail "battery status formats last sleep duration" "$sleep_out"
 grep -Fx $'sleep_drain_pct_hr\t1.0%/h' <<<"$sleep_out" >/dev/null || fail "battery status reports sleep drain rate in %/h" "$sleep_out"
 grep -Fx $'sleep_drain_w\t0.7W' <<<"$sleep_out" >/dev/null || fail "battery status reports sleep drain in watts" "$sleep_out"
@@ -321,12 +321,12 @@ delta_pct	2.0
 drain_pct_hr	2.0
 drain_w	1.0
 SLEEP
-dual_out=$(OMARCHY_POWER_SUPPLY_PATH="$dual_dir/power" OMARCHY_SLEEP_RUN_DIR="$dual_dir/sleep-run" OMARCHY_SLEEP_STATE_DIR="$dual_dir/sleep-state" OMARCHY_BATTERY_STATE_DIR="$dual_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+dual_out=$(ANARCHY_POWER_SUPPLY_PATH="$dual_dir/power" ANARCHY_SLEEP_RUN_DIR="$dual_dir/sleep-run" ANARCHY_SLEEP_STATE_DIR="$dual_dir/sleep-state" ANARCHY_BATTERY_STATE_DIR="$dual_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'sleep_standby_hours\t40.0' <<<"$dual_out" >/dev/null || fail "battery status sums remaining energy across dual batteries for standby" "$dual_out"
 
 # After a reboot clears /run/omarchy/last-sleep, fall back to persistent sleep history.
 rm -f "$hwdb_dir/sleep-run/last-sleep"
-reboot_sleep_out=$(OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" OMARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" OMARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" OMARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+reboot_sleep_out=$(ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" ANARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" ANARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" ANARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 grep -Fx $'sleep_drain_w\t0.7W' <<<"$reboot_sleep_out" >/dev/null || fail "battery status falls back to persistent sleep history after reboot" "$reboot_sleep_out"
 grep -Fx $'sleep_s0ix\t95%' <<<"$reboot_sleep_out" >/dev/null || fail "persistent sleep history preserves S0ix residency" "$reboot_sleep_out"
 
@@ -334,7 +334,7 @@ grep -Fx $'sleep_s0ix\t95%' <<<"$reboot_sleep_out" >/dev/null || fail "persisten
 stale_dir=$(mktemp -d)
 mkdir -p "$stale_dir/sleep-run" "$stale_dir/sleep-state"
 printf '1000000\ts2idle\t7200\t0\t2.0\t1.40\t1.0\t0.7\t95\n' >"$stale_dir/sleep-state/sleep-history.tsv"
-stale_out=$(OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" OMARCHY_SLEEP_RUN_DIR="$stale_dir/sleep-run" OMARCHY_SLEEP_STATE_DIR="$stale_dir/sleep-state" OMARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+stale_out=$(ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" ANARCHY_SLEEP_RUN_DIR="$stale_dir/sleep-run" ANARCHY_SLEEP_STATE_DIR="$stale_dir/sleep-state" ANARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 ! grep -q '^sleep_drain_w'$'\t' <<<"$stale_out" || fail "stale sleep history older than 7 days is ignored" "$stale_out"
 rm -rf "$stale_dir"
 
@@ -347,7 +347,7 @@ printf '523986009990\n' >"$hwdb_dir/suspend_stats/last_hw_sleep"
 printf '999999999999\n' >"$hwdb_dir/cpuidle/low_power_idle_system_residency_us"
 env "${sleep_env[@]}" "$ROOT/default/systemd/system-sleep/omarchy-sleep-stats" post suspend
 
-wrap_out=$(OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" OMARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" OMARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" OMARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+wrap_out=$(ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" ANARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" ANARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" ANARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 ! grep -q '^sleep_s0ix'$'\t' <<<"$wrap_out" || fail "wrapped S0ix counter is suppressed" "$wrap_out"
 
 # AC-plugged sleep suppresses sleep drain fields in battery-status --shell.
@@ -358,7 +358,7 @@ printf '15400.00 0.00\n' >"$hwdb_dir/uptime"
 printf '4640000\n' >"$hwdb_dir/power/BAT1/charge_now"
 env "${sleep_env[@]}" "$ROOT/default/systemd/system-sleep/omarchy-sleep-stats" post suspend
 
-ac_sleep_out=$(OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" OMARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" OMARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" OMARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
+ac_sleep_out=$(ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" ANARCHY_SLEEP_RUN_DIR="$hwdb_dir/sleep-run" ANARCHY_SLEEP_STATE_DIR="$hwdb_dir/sleep-state" ANARCHY_BATTERY_STATE_DIR="$hwdb_dir/bat-state" PATH="$hwdb_dir/bin:$PATH" "$ROOT/bin/omarchy-battery-status" --shell)
 ! grep -q '^sleep_duration'$'\t' <<<"$ac_sleep_out" || fail "AC-plugged sleep is not reported as battery drain" "$ac_sleep_out"
 pass "omarchy-sleep-stats tracks battery drain, clamps wrapped S0ix, and ignores AC sleep"
 
@@ -389,7 +389,7 @@ exit 1
 STUB
 chmod +x "$hwdb_dir/bin/busctl"
 
-limit_env=(OMARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" OMARCHY_BATTERY_STATE_DIR="$hwdb_dir/limit-state" PATH="$hwdb_dir/bin:$PATH")
+limit_env=(ANARCHY_POWER_SUPPLY_PATH="$hwdb_dir/power" ANARCHY_BATTERY_STATE_DIR="$hwdb_dir/limit-state" PATH="$hwdb_dir/bin:$PATH")
 [[ $(env "${limit_env[@]}" "$ROOT/bin/omarchy-battery-limit" status) == "off" ]] || fail "battery-limit reports initial off state"
 env "${limit_env[@]}" "$ROOT/bin/omarchy-battery-limit" on
 [[ $(env "${limit_env[@]}" "$ROOT/bin/omarchy-battery-limit" status) == "on" ]] || fail "battery-limit enables charge limit"
@@ -435,13 +435,13 @@ STUB
 chmod +x "$usage_dir/bin/systemctl"
 
 usage_out=$(
-  OMARCHY_POWER_SUPPLY_PATH="$usage_dir/power" \
-  OMARCHY_MEM_SLEEP_PATH="$usage_dir/mem_sleep" \
-  OMARCHY_SUSPEND_STATS_PATH="$usage_dir/suspend_stats" \
-  OMARCHY_CPUIDLE_PATH="$usage_dir/cpuidle" \
-  OMARCHY_UPTIME_PATH="$usage_dir/uptime" \
-  OMARCHY_DMI_PATH="$usage_dir/dmi" \
-  OMARCHY_BATTERY_USAGE_SAMPLE_INTERVAL=1 \
+  ANARCHY_POWER_SUPPLY_PATH="$usage_dir/power" \
+  ANARCHY_MEM_SLEEP_PATH="$usage_dir/mem_sleep" \
+  ANARCHY_SUSPEND_STATS_PATH="$usage_dir/suspend_stats" \
+  ANARCHY_CPUIDLE_PATH="$usage_dir/cpuidle" \
+  ANARCHY_UPTIME_PATH="$usage_dir/uptime" \
+  ANARCHY_DMI_PATH="$usage_dir/dmi" \
+  ANARCHY_BATTERY_USAGE_SAMPLE_INTERVAL=1 \
   PATH="$usage_dir/bin:$PATH" \
   "$ROOT/bin/omarchy-battery-usage" --heavy-seconds 1 --light-seconds 1 --yes
 )
@@ -453,18 +453,18 @@ grep -q 'Standby from full.*8d 8h' <<<"$usage_out" || fail "battery-usage report
 
 # Reject --no-suspend combined with --yes (and invalid sample intervals) under stubbed env.
 usage_env=(
-  OMARCHY_POWER_SUPPLY_PATH="$usage_dir/power"
-  OMARCHY_MEM_SLEEP_PATH="$usage_dir/mem_sleep"
-  OMARCHY_SUSPEND_STATS_PATH="$usage_dir/suspend_stats"
-  OMARCHY_CPUIDLE_PATH="$usage_dir/cpuidle"
-  OMARCHY_UPTIME_PATH="$usage_dir/uptime"
-  OMARCHY_DMI_PATH="$usage_dir/dmi"
+  ANARCHY_POWER_SUPPLY_PATH="$usage_dir/power"
+  ANARCHY_MEM_SLEEP_PATH="$usage_dir/mem_sleep"
+  ANARCHY_SUSPEND_STATS_PATH="$usage_dir/suspend_stats"
+  ANARCHY_CPUIDLE_PATH="$usage_dir/cpuidle"
+  ANARCHY_UPTIME_PATH="$usage_dir/uptime"
+  ANARCHY_DMI_PATH="$usage_dir/dmi"
   PATH="$usage_dir/bin:$PATH"
 )
 if env "${usage_env[@]}" "$ROOT/bin/omarchy-battery-usage" --no-suspend --yes >/dev/null 2>&1; then
   fail "battery-usage rejects --no-suspend combined with --yes"
 fi
-if env "${usage_env[@]}" OMARCHY_BATTERY_USAGE_SAMPLE_INTERVAL=0 "$ROOT/bin/omarchy-battery-usage" --skip-sleep --yes >/dev/null 2>&1; then
+if env "${usage_env[@]}" ANARCHY_BATTERY_USAGE_SAMPLE_INTERVAL=0 "$ROOT/bin/omarchy-battery-usage" --skip-sleep --yes >/dev/null 2>&1; then
   fail "battery-usage rejects non-positive sample interval"
 fi
 

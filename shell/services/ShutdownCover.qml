@@ -15,7 +15,7 @@ Item {
   readonly property size referenceCanvasSize: Qt.size(3840, 2160)
   readonly property string themedImageUrl: Util.fileUrl("/var/lib/omarchy/login/shutdown.png")
   readonly property string fallbackImageUrl: {
-    var path = Quickshell.env("OMARCHY_PATH")
+    var path = Quickshell.env("ANARCHY_PATH")
     return path ? Util.fileUrl(path + "/default/plymouth/shutdown.png") : ""
   }
 

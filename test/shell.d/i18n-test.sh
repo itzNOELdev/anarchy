@@ -219,15 +219,15 @@ JS
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-export OMARCHY_PATH=$ROOT
+export ANARCHY_PATH=$ROOT
 export PATH="$ROOT/bin:$PATH"
-export OMARCHY_LANGUAGE_FILE=$work/language
-export OMARCHY_LOCALE_GEN=$work/locale.gen
-export OMARCHY_LOCALE_REGISTRY=$ROOT/default/i18n/locales.json
-export OMARCHY_REGION_REGISTRY=$ROOT/default/i18n/regions.json
+export ANARCHY_LANGUAGE_FILE=$work/language
+export ANARCHY_LOCALE_GEN=$work/locale.gen
+export ANARCHY_LOCALE_REGISTRY=$ROOT/default/i18n/locales.json
+export ANARCHY_REGION_REGISTRY=$ROOT/default/i18n/regions.json
 export XDG_CONFIG_HOME=$work/config
 session_env=$XDG_CONFIG_HOME/uwsm/env.d/50-omarchy-language
-printf '#da_DK.UTF-8 UTF-8\n' >"$OMARCHY_LOCALE_GEN"
+printf '#da_DK.UTF-8 UTF-8\n' >"$ANARCHY_LOCALE_GEN"
 
 # Stub the outside world: localedef records the locale it adds and lists those
 # as its archive, notifications record their text, and omarchy-language itself
@@ -274,12 +274,12 @@ fi
 flag=""
 if [[ $1 == "-n" ]]; then flag=" -n"; shift; fi
 echo "sudo$flag $(basename "$1") $2" >>"$ELEVATE_LOG"
-exec "$OMARCHY_PATH/bin/$(basename "$1")" "${@:2}"
+exec "$ANARCHY_PATH/bin/$(basename "$1")" "${@:2}"
 STUB
 cat >"$work/stubs/pkexec" <<'STUB'
 #!/bin/bash
 echo "pkexec $(basename "$1") $2" >>"$ELEVATE_LOG"
-exec "$OMARCHY_PATH/bin/$(basename "$1")" "${@:2}"
+exec "$ANARCHY_PATH/bin/$(basename "$1")" "${@:2}"
 STUB
 chmod +x "$work/stubs/"*
 export PATH="$work/stubs:$PATH"
@@ -295,9 +295,9 @@ assert_bash_equal() {
 }
 
 assert_bash_equal "$(omarchy-language)" "en" "omarchy-language defaults to English with no language file"
-echo "bogus" >"$OMARCHY_LANGUAGE_FILE"
+echo "bogus" >"$ANARCHY_LANGUAGE_FILE"
 assert_bash_equal "$(omarchy-language)" "en" "omarchy-language falls back to English for an unknown code"
-rm -f "$OMARCHY_LANGUAGE_FILE"
+rm -f "$ANARCHY_LANGUAGE_FILE"
 
 list=$(omarchy-language list)
 assert_bash_equal "$(printf '%s\n' "$list" | wc -l)" "$(jq length "$ROOT/default/i18n/locales.json")" "omarchy-language list prints a row for every registered language"
@@ -308,11 +308,11 @@ assert_bash_equal "$(omarchy-language locale da)" "da_DK.UTF-8" "omarchy-languag
 # no passwordless grant, so generating the locale asks through polkit.
 omarchy-language da </dev/null
 assert_bash_equal "$(cat "$ELEVATE_LOG")" "pkexec omarchy-locale-generate da" "without the grant, the menu generates the locale through pkexec"
-assert_bash_equal "$(cat "$OMARCHY_LANGUAGE_FILE")" "da" "omarchy-language persists the choice"
+assert_bash_equal "$(cat "$ANARCHY_LANGUAGE_FILE")" "da" "omarchy-language persists the choice"
 assert_bash_equal "$(omarchy-language)" "da" "omarchy-language reads the persisted choice"
 assert_bash_equal "$(grep '^export LANG=' "$session_env")" "export LANG=da_DK.UTF-8" "omarchy-language sets the session LANG through uwsm for the next login"
 assert_bash_equal "$(cat "$SESSION_ENV_LOG")" $'eval hl.env("LANG", "da_DK.UTF-8", true)\nrestart' "omarchy-language hands the new LANG to Hyprland and services, then respawns the shell from it"
-assert_bash_equal "$(grep '^da_DK.UTF-8' "$OMARCHY_LOCALE_GEN")" "da_DK.UTF-8 UTF-8" "omarchy-language enables the locale in locale.gen"
+assert_bash_equal "$(grep '^da_DK.UTF-8' "$ANARCHY_LOCALE_GEN")" "da_DK.UTF-8 UTF-8" "omarchy-language enables the locale in locale.gen"
 assert_bash_equal "$(cat "$LOCALE_GEN_LOG")" "da_DK.UTF-8" "omarchy-language generates the locale"
 
 if omarchy-language xx </dev/null 2>/dev/null; then
@@ -338,7 +338,7 @@ cp "$ROOT/default/i18n/plural.jq" "$ROOT/default/i18n/locales.json" "$plural_roo
 printf '{"files.count": {"one": "%%1 file", "other": "%%1 files"}, "power.rate": "%%1 W"}\n' >"$plural_root/default/i18n/en/cli.json"
 printf '{"files.count": {"one": "%%1 файл", "few": "%%1 файла", "many": "%%1 файлов", "other": "%%1 файла"}, "power.rate": "%%1 Вт"}\n' >"$plural_root/default/i18n/ru/cli.json"
 printf '{}\n' >"$plural_root/default/i18n/fa/cli.json"
-plural() { echo "$1" >"$work/plural-language"; OMARCHY_PATH=$plural_root OMARCHY_LANGUAGE_FILE=$work/plural-language omarchy-i18n "${@:2}"; }
+plural() { echo "$1" >"$work/plural-language"; ANARCHY_PATH=$plural_root ANARCHY_LANGUAGE_FILE=$work/plural-language omarchy-i18n "${@:2}"; }
 assert_bash_equal "$(plural en --count 1 files.count 1)" "1 file" "omarchy-i18n --count picks the English singular"
 assert_bash_equal "$(plural en --count 3 files.count 3)" "3 files" "omarchy-i18n --count picks the English plural"
 assert_bash_equal "$(plural ru --count 21 files.count 21) / $(plural ru --count 22 files.count 22) / $(plural ru --count 25 files.count 25)" "21 файл / 22 файла / 25 файлов" "omarchy-i18n --count follows Russian plural rules"
@@ -365,9 +365,9 @@ if [[ $1 == "-a" ]]; then printf 'en_US.utf8\nda_DK.utf8\n'; else echo "LANG=da_
 STUB
 chmod +x "$work/stubs/locale"
 : >"$LOCALE_GEN_LOG"; : >"$ELEVATE_LOG"; : >"$SESSION_ENV_LOG"
-rm -f "$OMARCHY_LANGUAGE_FILE"
+rm -f "$ANARCHY_LANGUAGE_FILE"
 omarchy-language da </dev/null
-assert_bash_equal "$(cat "$OMARCHY_LANGUAGE_FILE")" "da" "already-applied locale switches without elevating"
+assert_bash_equal "$(cat "$ANARCHY_LANGUAGE_FILE")" "da" "already-applied locale switches without elevating"
 assert_bash_equal "$(cat "$LOCALE_GEN_LOG")" "" "already-generated locale is not regenerated"
 assert_bash_equal "$(cat "$ELEVATE_LOG")" "" "no password prompt when nothing privileged is needed"
 assert_bash_equal "$(head -n 1 "$SESSION_ENV_LOG")" 'eval hl.env("LANG", "da_DK.UTF-8", true)' "an already-generated locale still reaches the session"
@@ -387,7 +387,7 @@ STUB
 TEST_SUDO_GRANT=1 omarchy-language sv </dev/null
 assert_bash_equal "$(cat "$ELEVATE_LOG")" "sudo -n omarchy-locale-generate sv" "with the grant, a new language generates its locale without a password prompt"
 assert_bash_equal "$(cat "$LOCALE_GEN_LOG")" "sv_SE.UTF-8" "the passwordless helper generates the language's locale"
-assert_bash_equal "$(cat "$OMARCHY_LANGUAGE_FILE")" "sv" "the passwordless switch persists the choice"
+assert_bash_equal "$(cat "$ANARCHY_LANGUAGE_FILE")" "sv" "the passwordless switch persists the choice"
 
 # A CJK language brings its glyph forms, and its input method where Fcitx
 # answers; without a session bus the switch still succeeds and says how.
@@ -401,7 +401,7 @@ STUB
 cp "$work/stubs/busctl" "$work/stubs/fcitx5-remote"
 chmod +x "$work/stubs/busctl" "$work/stubs/fcitx5-remote"
 cjk_output=$(TEST_SUDO_GRANT=1 omarchy-language ja </dev/null 2>&1) || fail "a CJK language switches without a reachable Fcitx" "$cjk_output"
-assert_bash_equal "$(cat "$OMARCHY_LANGUAGE_FILE")" "ja" "a CJK language switches without a reachable Fcitx"
+assert_bash_equal "$(cat "$ANARCHY_LANGUAGE_FILE")" "ja" "a CJK language switches without a reachable Fcitx"
 [[ $cjk_output == *"Setup > Keyboard > Input Methods"* ]] && pass "an input method that could not be added is named with where to add it" || fail "an input method that could not be added is named with where to add it" "$cjk_output"
 grep -q 'Noto Sans CJK JP' "$cjk_font" && pass "Japanese seeds Japanese glyph forms" || fail "Japanese seeds Japanese glyph forms"
 TEST_SUDO_GRANT=1 omarchy-language ko </dev/null 2>/dev/null
@@ -441,13 +441,13 @@ cat >"$work/stubs/locale" <<'STUB'
 #!/bin/bash
 if [[ $1 == "-a" ]]; then echo "en_US.utf8"; else echo "LANG=en_US.UTF-8"; fi
 STUB
-rm -f "$OMARCHY_LANGUAGE_FILE" "$session_env"
+rm -f "$ANARCHY_LANGUAGE_FILE" "$session_env"
 if omarchy-language da </dev/null 2>/dev/null; then
   fail "a cancelled password prompt fails the switch"
 else
   pass "a cancelled password prompt fails the switch"
 fi
-[[ ! -f $OMARCHY_LANGUAGE_FILE && ! -f $session_env ]] && pass "the choice is not persisted before the locale exists" || fail "the choice is not persisted before the locale exists"
+[[ ! -f $ANARCHY_LANGUAGE_FILE && ! -f $session_env ]] && pass "the choice is not persisted before the locale exists" || fail "the choice is not persisted before the locale exists"
 
 # --- Translation sync tooling (scripts/i18n-sync.py) ---
 

@@ -203,4 +203,4 @@ if [[ $- == *i* && ${TERM:-} != "dumb" && ${TERM:-} != "linux" && ${PS0-} != *"_
   PS0+='${| _omarchy_set_title; }'
 fi
 
-source "$OMARCHY_PATH/default/bash/completions"
+source "$ANARCHY_PATH/default/bash/completions"

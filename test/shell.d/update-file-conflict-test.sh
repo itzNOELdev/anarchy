@@ -57,13 +57,13 @@ fake_platform "$test_tmp/x86" x86
 
 run_update() {
   local platform=x86
-  OMARCHY_REPLACED_DIR="$replaced" \
+  ANARCHY_REPLACED_DIR="$replaced" \
     RETRY_FAILS="${RETRY_FAILS:-}" \
     RETRY_INSTALLS="${RETRY_INSTALLS:-}" \
     PACMAN_ATTEMPTS="$test_tmp/attempts" \
     CONFLICT_REPORT="$test_tmp/report" \
     OWNED_PATHS="${OWNED_PATHS:-}" \
-    OMARCHY_PROC_ROOT="$test_tmp/$platform/proc" \
+    ANARCHY_PROC_ROOT="$test_tmp/$platform/proc" \
     PATH="$stub_bin:$test_tmp/$platform/bin:$ROOT/bin:$PATH" \
     bash "$ROOT/bin/omarchy-update-system-pkgs"
 }
@@ -317,7 +317,7 @@ pass "a dangling symlink is restored rather than stranded in the quarantine"
 fresh_work
 echo "ours" >"$stray"
 write_report omarchy-settings-dev "$stray"
-if PATH="$stub_bin:$ROOT/bin:$PATH" OMARCHY_REPLACED_DIR="$replaced" \
+if PATH="$stub_bin:$ROOT/bin:$PATH" ANARCHY_REPLACED_DIR="$replaced" \
   bash "$ROOT/bin/omarchy-update-system-pkgs-when-conflicted" "$test_tmp/report" \
   >"$test_tmp/out" 2>"$test_tmp/err"; then
   fail "the handler acts on a report handed to it outside an update"

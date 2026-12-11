@@ -5,7 +5,7 @@ import "services"
 ShellRoot {
   id: root
 
-  readonly property string resultPath: Quickshell.env("OMARCHY_QML_TEST_RESULT")
+  readonly property string resultPath: Quickshell.env("ANARCHY_QML_TEST_RESULT")
   property var failures: []
   property int changeCount: 0
   property var config: ({

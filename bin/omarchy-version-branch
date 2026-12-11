@@ -3,7 +3,7 @@
 # omarchy:summary=Print the active Omarchy dev-link git branch
 # omarchy:hidden=true
 
-omarchy_path=${OMARCHY_PATH:-/usr/share/omarchy}
+omarchy_path=${ANARCHY_PATH:-/usr/share/omarchy}
 omarchy_path=${omarchy_path%/}
 
 [[ $omarchy_path != "/usr/share/omarchy" ]] || exit 1

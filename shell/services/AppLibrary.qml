@@ -11,7 +11,7 @@ import "AppSearch.js" as AppSearch
 Item {
   id: root
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string omarchyPath: Quickshell.env("ANARCHY_PATH")
   // The shell that owns this library; launch feedback drives the OSD plugin
   // through it in-process rather than through a spawned omarchy-shell call.
   property var shell: null

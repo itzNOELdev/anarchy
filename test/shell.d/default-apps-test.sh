@@ -19,37 +19,37 @@ mkdir -p "$mock_bin" "$test_home/.config" "$installed_dir"
 
 cat >"$mock_bin/omarchy-cmd-missing" <<'SH'
 #!/bin/bash
-[[ ! -e $OMARCHY_TEST_INSTALLED_DIR/$1 ]]
+[[ ! -e $ANARCHY_TEST_INSTALLED_DIR/$1 ]]
 SH
 
 cat >"$mock_bin/omarchy-launch-floating-terminal-with-presentation" <<'SH'
 #!/bin/bash
-printf '%s\0' "$@" >"$OMARCHY_TEST_TERMINAL_LOG"
+printf '%s\0' "$@" >"$ANARCHY_TEST_TERMINAL_LOG"
 SH
 
 cat >"$mock_bin/omarchy-notification-send" <<'SH'
 #!/bin/bash
-printf '%s\0' "$@" >>"$OMARCHY_TEST_NOTIFICATION_LOG"
+printf '%s\0' "$@" >>"$ANARCHY_TEST_NOTIFICATION_LOG"
 SH
 
 cat >"$mock_bin/omarchy-test-setup-call" <<'SH'
 #!/bin/bash
-printf '%s:%s\n' "${0##*/}" "$*" >>"$OMARCHY_TEST_SETUP_LOG"
-[[ ${OMARCHY_TEST_SETUP_FAIL:-} != "${0##*/}" ]]
+printf '%s:%s\n' "${0##*/}" "$*" >>"$ANARCHY_TEST_SETUP_LOG"
+[[ ${ANARCHY_TEST_SETUP_FAIL:-} != "${0##*/}" ]]
 SH
 
 cat >"$mock_bin/sudo" <<'SH'
 #!/bin/bash
-printf 'sudo:%s\n' "$*" >>"$OMARCHY_TEST_SETUP_LOG"
-[[ ${OMARCHY_TEST_SETUP_FAIL:-} != "sudo" ]]
+printf 'sudo:%s\n' "$*" >>"$ANARCHY_TEST_SETUP_LOG"
+[[ ${ANARCHY_TEST_SETUP_FAIL:-} != "sudo" ]]
 SH
 
 cat >"$mock_bin/xdg-settings" <<'SH'
 #!/bin/bash
 case $1 in
-get) [[ -f $OMARCHY_TEST_BROWSER_FILE ]] && cat "$OMARCHY_TEST_BROWSER_FILE" ;;
+get) [[ -f $ANARCHY_TEST_BROWSER_FILE ]] && cat "$ANARCHY_TEST_BROWSER_FILE" ;;
 set)
-  printf '%s\n' "$3" >"$OMARCHY_TEST_BROWSER_FILE"
+  printf '%s\n' "$3" >"$ANARCHY_TEST_BROWSER_FILE"
   # xdg-settings only answers an entry that is installed, so leave one behind
   # for omarchy-cmd-default-browser to find.
   mkdir -p "$HOME/.local/share/applications"
@@ -62,14 +62,14 @@ cat >"$mock_bin/omarchy-test-installer" <<'SH'
 #!/bin/bash
 installer=${0##*/}
 
-if [[ $installer == "omarchy-install-browser" && ${OMARCHY_TEST_REAL_BROWSER_INSTALL:-false} == "true" ]]; then
+if [[ $installer == "omarchy-install-browser" && ${ANARCHY_TEST_REAL_BROWSER_INSTALL:-false} == "true" ]]; then
   exec "$ROOT/bin/omarchy-install-browser" "$@"
 fi
 
 case $installer in
 omarchy-pkg-add|omarchy-pkg-aur-add)
   package=$1
-  printf 'pkg:%s\n' "$package" >>"$OMARCHY_TEST_INSTALL_LOG"
+  printf 'pkg:%s\n' "$package" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $package in
   chromium) command=chromium ;;
   firefox) command=firefox ;;
@@ -83,7 +83,7 @@ omarchy-pkg-add|omarchy-pkg-aur-add)
   ;;
 omarchy-install-browser)
   selection=$1
-  printf 'browser:%s\n' "$selection" >>"$OMARCHY_TEST_INSTALL_LOG"
+  printf 'browser:%s\n' "$selection" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $selection in
   chromium) command=chromium ;;
   chrome) command=google-chrome-stable ;;
@@ -97,11 +97,11 @@ omarchy-install-browser)
   ;;
 omarchy-install-terminal)
   command=$1
-  printf 'terminal:%s\n' "$command" >>"$OMARCHY_TEST_INSTALL_LOG"
+  printf 'terminal:%s\n' "$command" >>"$ANARCHY_TEST_INSTALL_LOG"
   ;;
 omarchy-install-editor-*)
   editor=${installer#omarchy-install-editor-}
-  printf 'editor:%s\n' "$editor" >>"$OMARCHY_TEST_INSTALL_LOG"
+  printf 'editor:%s\n' "$editor" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $editor in
   vscode) command=code ;;
   zed) command=zeditor ;;
@@ -111,8 +111,8 @@ omarchy-install-editor-*)
   ;;
 esac
 
-[[ ${OMARCHY_TEST_INSTALL_FAIL:-false} != "true" ]] || exit 1
-touch "$OMARCHY_TEST_INSTALLED_DIR/$command"
+[[ ${ANARCHY_TEST_INSTALL_FAIL:-false} != "true" ]] || exit 1
+touch "$ANARCHY_TEST_INSTALLED_DIR/$command"
 SH
 
 for installer in \
@@ -139,9 +139,9 @@ done
 cat >"$mock_bin/omarchy-install-browser-extensions" <<'SH'
 #!/bin/bash
 if [[ ${1:-} == "--check" ]]; then
-  [[ ${OMARCHY_TEST_BROWSER_EXTENSIONS_STALE:-false} != "true" ]]
+  [[ ${ANARCHY_TEST_BROWSER_EXTENSIONS_STALE:-false} != "true" ]]
 else
-  printf 'omarchy-install-browser-extensions:%s\n' "$*" >>"$OMARCHY_TEST_SETUP_LOG"
+  printf 'omarchy-install-browser-extensions:%s\n' "$*" >>"$ANARCHY_TEST_SETUP_LOG"
 fi
 SH
 
@@ -152,13 +152,13 @@ export HOME="$test_home"
 export XDG_CONFIG_HOME="$test_home/.config" XDG_CONFIG_DIRS="$test_tmp/etc"
 export XDG_DATA_HOME="$test_home/.local/share" XDG_DATA_DIRS="$test_tmp/system"
 export PATH="$mock_bin:$ROOT/bin:$PATH"
-export OMARCHY_PATH="$ROOT"
-export OMARCHY_TEST_INSTALLED_DIR="$installed_dir"
-export OMARCHY_TEST_INSTALL_LOG="$install_log"
-export OMARCHY_TEST_TERMINAL_LOG="$terminal_log"
-export OMARCHY_TEST_NOTIFICATION_LOG="$notification_log"
-export OMARCHY_TEST_SETUP_LOG="$setup_log"
-export OMARCHY_TEST_BROWSER_FILE="$browser_file"
+export ANARCHY_PATH="$ROOT"
+export ANARCHY_TEST_INSTALLED_DIR="$installed_dir"
+export ANARCHY_TEST_INSTALL_LOG="$install_log"
+export ANARCHY_TEST_TERMINAL_LOG="$terminal_log"
+export ANARCHY_TEST_NOTIFICATION_LOG="$notification_log"
+export ANARCHY_TEST_SETUP_LOG="$setup_log"
+export ANARCHY_TEST_BROWSER_FILE="$browser_file"
 
 assert_missing_opens_installer() {
   local type=$1
@@ -228,7 +228,7 @@ pass "browser defaults install every missing browser before selection"
 : >"$install_log"
 : >"$setup_log"
 rm -f "$installed_dir/chromium"
-OMARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install chromium >/dev/null
+ANARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install chromium >/dev/null
 [[ $(<"$install_log") == "pkg:chromium" ]] || fail "Chromium browser installer installs the package"
 [[ $(omarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its full installer succeeds"
 cmp -s "$ROOT/config/chromium-flags.conf" "$test_home/.config/chromium-flags.conf" ||
@@ -259,7 +259,7 @@ pass "Chromium browser installer restores the complete Omarchy setup"
 : >"$install_log"
 : >"$setup_log"
 rm -f "$installed_dir/firefox"
-OMARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install firefox >/dev/null
+ANARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install firefox >/dev/null
 [[ $(<"$install_log") == "pkg:firefox" ]] || fail "Firefox browser installer installs the package"
 [[ $(omarchy-default-browser) == "firefox" ]] || fail "Firefox becomes the default after its full installer succeeds"
 grep -Fxq 'sudo:install -d -m 0755 -o root -g root /usr/lib/firefox/distribution' "$setup_log" ||
@@ -274,7 +274,7 @@ pass "Firefox browser installer restores the complete Omarchy setup"
 : >"$install_log"
 : >"$setup_log"
 rm -f "$installed_dir/zen-browser"
-OMARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install zen >/dev/null
+ANARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install zen >/dev/null
 [[ $(<"$install_log") == "pkg:zen-browser-bin" ]] || fail "Zen browser installer installs the package"
 [[ $(omarchy-default-browser) == "zen" ]] || fail "Zen becomes the default after its full installer succeeds"
 grep -Fxq 'sudo:install -d -m 0755 -o root -g root /opt/zen-browser/distribution' "$setup_log" ||
@@ -288,7 +288,7 @@ pass "Zen browser installer restores the complete Omarchy setup"
 
 omarchy-default-browser zen
 rm -f "$installed_dir/chromium"
-if OMARCHY_TEST_REAL_BROWSER_INSTALL=true OMARCHY_TEST_INSTALL_FAIL=true \
+if ANARCHY_TEST_REAL_BROWSER_INSTALL=true ANARCHY_TEST_INSTALL_FAIL=true \
   omarchy-default-browser --install chromium >"$test_tmp/browser-package-failure" 2>&1; then
   fail "failed Chromium package installation returns an error"
 fi
@@ -296,7 +296,7 @@ fi
 [[ ! -e $installed_dir/chromium ]] || fail "failed Chromium package installation does not mark it installed"
 pass "failed Chromium package installation preserves the current default"
 
-if OMARCHY_TEST_REAL_BROWSER_INSTALL=true OMARCHY_TEST_SETUP_FAIL=sudo \
+if ANARCHY_TEST_REAL_BROWSER_INSTALL=true ANARCHY_TEST_SETUP_FAIL=sudo \
   omarchy-default-browser --install chromium >"$test_tmp/browser-install-failure" 2>&1; then
   fail "failed Chromium setup returns an error"
 fi
@@ -341,17 +341,17 @@ pass "installed defaults are selected immediately"
 touch "$installed_dir/google-chrome-stable" "$installed_dir/chromium"
 : >"$terminal_log"
 : >"$setup_log"
-OMARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser chrome
+ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser chrome
 mapfile -d '' -t terminal_args <"$terminal_log"
 [[ ${terminal_args[*]} == "omarchy-default-browser --install chrome" ]] ||
   fail "an installed Chrome with stale extensions opens its repair in a terminal"
-OMARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser --install chrome
+ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser --install chrome
 grep -Fxq 'omarchy-install-browser-extensions:chrome' "$setup_log" ||
   fail "an installed Chrome with stale extensions reinstalls them"
 [[ $(omarchy-default-browser) == "chrome" ]] || fail "Chrome becomes the default after its extensions are repaired"
 : >"$terminal_log"
 : >"$setup_log"
-OMARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser chromium
+ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser chromium
 [[ ! -s $terminal_log ]] || fail "an installed Chromium with stale extensions repairs them without a terminal"
 grep -Fxq 'omarchy-install-browser-extensions:chromium' "$setup_log" ||
   fail "an installed Chromium with stale extensions reinstalls them"
@@ -477,7 +477,7 @@ pass "new installs open text files in the default editor"
 
 previous_editor=$(omarchy-default-editor)
 rm -f "$installed_dir/vim"
-if OMARCHY_TEST_INSTALL_FAIL=true omarchy-default-editor --install vim >"$test_tmp/install-failure" 2>&1; then
+if ANARCHY_TEST_INSTALL_FAIL=true omarchy-default-editor --install vim >"$test_tmp/install-failure" 2>&1; then
   fail "failed default installation returns an error"
 fi
 [[ $(omarchy-default-editor) == "$previous_editor" ]] || fail "failed installation preserves the default"

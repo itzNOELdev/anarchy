@@ -28,7 +28,7 @@ while IFS= read -r choice; do
   IFS="|" read -r _ keymap _ <<<"$choice"
   printf "%s\\t" "$choice"
   omarchy_keymap_xkb_extra "$keymap" || echo
-done <<<"$OMARCHY_KEYBOARD_LAYOUTS"''', "bash", str(setup.ROOT / "default/input-methods/keyboard-layouts.sh")])
+done <<<"$ANARCHY_KEYBOARD_LAYOUTS"''', "bash", str(setup.ROOT / "default/input-methods/keyboard-layouts.sh")])
   # Convert every other keymap through systemd's mapping, as localectl does
   # during install.
   mappings = {}

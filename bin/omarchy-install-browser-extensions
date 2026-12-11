@@ -15,7 +15,7 @@
 
 set -euo pipefail
 
-source "$OMARCHY_PATH/default/helpers/browser-policy.sh"
+source "$ANARCHY_PATH/default/helpers/browser-policy.sh"
 
 check=false
 if [[ ${1:-} == "--check" ]]; then
@@ -40,18 +40,18 @@ browser=$1
 chrome_policy_dir=/etc/opt/chrome/policies/managed
 host_dir=$HOME/.config/$profile/NativeMessagingHosts
 flags_file=$HOME/.config/$flags
-shipped_extensions=$(sed -n 's/^--load-extension=//p' "$OMARCHY_PATH/config/chromium-flags.conf")
+shipped_extensions=$(sed -n 's/^--load-extension=//p' "$ANARCHY_PATH/config/chromium-flags.conf")
 
 chrome_policy_current() {
   browser_policy_dir_hardened "$chrome_policy_dir" &&
     browser_policy_parents_hardened "$chrome_policy_dir" &&
-    cmp -s "$OMARCHY_PATH/default/chromium/policies/chrome-extensions.json" "$chrome_policy_dir/omarchy-extensions.json"
+    cmp -s "$ANARCHY_PATH/default/chromium/policies/chrome-extensions.json" "$chrome_policy_dir/omarchy-extensions.json"
 }
 
 hosts_current() {
   local template
 
-  for template in "$OMARCHY_PATH"/default/chromium/native-messaging-hosts/*.json; do
+  for template in "$ANARCHY_PATH"/default/chromium/native-messaging-hosts/*.json; do
     jq -e --slurpfile want "$template" '.allowed_origins | contains($want[0].allowed_origins)' \
       "$host_dir/${template##*/}" >/dev/null 2>&1 || return 1
   done
@@ -84,7 +84,7 @@ repair_flags() {
 
   if [[ ! -f $flags_file ]]; then
     mkdir -p "$(dirname "$flags_file")"
-    cp "$OMARCHY_PATH/config/chromium-flags.conf" "$flags_file"
+    cp "$ANARCHY_PATH/config/chromium-flags.conf" "$flags_file"
     return
   fi
 

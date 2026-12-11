@@ -83,10 +83,10 @@ run_wifi_ps() {
     TEST_IW_LOG="$iw_log" \
     TEST_PHY_INFO_DIR="$root/phy" \
     TEST_NM_DIR="$root/nm" \
-    OMARCHY_NET_PATH="$root/net" \
-    OMARCHY_POWER_SUPPLY_PATH="$root/ps" \
-    OMARCHY_SYS_MODULE_PATH="$root/modules" \
-    OMARCHY_WIFI_POWERSAVE_LOCK="$root/lock" \
+    ANARCHY_NET_PATH="$root/net" \
+    ANARCHY_POWER_SUPPLY_PATH="$root/ps" \
+    ANARCHY_SYS_MODULE_PATH="$root/modules" \
+    ANARCHY_WIFI_POWERSAVE_LOCK="$root/lock" \
     "$ROOT/bin/omarchy-network-wifi-powersave" "$@"
 }
 

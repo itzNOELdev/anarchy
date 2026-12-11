@@ -18,7 +18,7 @@ region_home="$test_tmp/region-home"
 launchers="$region_home/.local/share/applications"
 mkdir -p "$launchers"
 printf '[Desktop Entry]\nName=Mine\n' >"$launchers/Mine.desktop"
-HOME="$region_home" PATH="$refresh_bin:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" OMARCHY_REGION_FILE="$test_tmp/region" \
+HOME="$region_home" PATH="$refresh_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" ANARCHY_REGION_FILE="$test_tmp/region" \
   "$ROOT/bin/omarchy-refresh-applications"
 listed() { sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$1" | sort; }
 while read -r name; do

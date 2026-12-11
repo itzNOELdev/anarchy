@@ -87,7 +87,7 @@ ln -s ../bin/systemd-inhibit "$SUDO_TEST_ROOT/mock/systemd-inhibit"
 update_started_marker="$test_tmp/update-first-step-started"
 write_stub omarchy-update-pkg-prune 'echo started >"$TEST_MARKER"; sleep 0.8; exit 0'
 
-OMARCHY_UPDATE_LOGGED=1 TEST_MARKER="$update_started_marker" run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-first.out" 2>&1 &
+ANARCHY_UPDATE_LOGGED=1 TEST_MARKER="$update_started_marker" run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-first.out" 2>&1 &
 update_pid=$!
 
 for _ in {1..50}; do
@@ -97,7 +97,7 @@ done
 [[ -f $update_started_marker ]] || fail "first omarchy-update reached its first step under lock"
 
 set +e
-OMARCHY_UPDATE_LOGGED=1 TEST_MARKER="$test_tmp/update-second-first-step-started" run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-second.out" 2>&1
+ANARCHY_UPDATE_LOGGED=1 TEST_MARKER="$test_tmp/update-second-first-step-started" run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-second.out" 2>&1
 update_second_status=$?
 set -e
 
@@ -131,7 +131,7 @@ write_stub omarchy-update-pkg-prune 'exit 0'
 write_stub systemd-inhibit '[[ -z ${INHIBIT_PID_FILE:-} ]] || echo "$$" >"$INHIBIT_PID_FILE"; while [[ $1 == --* ]]; do shift; done; exec "$@"'
 write_stub omarchy-update-keyring 'echo started >"$TEST_MARKER"; sleep 1; exit 0'
 
-OMARCHY_UPDATE_LOGGED=1 TEST_MARKER="$keyring_marker" INHIBIT_PID_FILE="$inhibit_pid_file" \
+ANARCHY_UPDATE_LOGGED=1 TEST_MARKER="$keyring_marker" INHIBIT_PID_FILE="$inhibit_pid_file" \
   run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-inhibit.out" 2>&1 &
 inhibit_update_pid=$!
 
@@ -318,12 +318,12 @@ else
 fi'
 
 rm -f "$test_home/.local/state/omarchy/indicators/stay-awake"
-OMARCHY_UPDATE_LOGGED=1 run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y
+ANARCHY_UPDATE_LOGGED=1 run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y
 [[ ! -f $test_home/.local/state/omarchy/indicators/stay-awake ]] || fail "update clears its Stay Awake state before restart handling"
 
 mkdir -p "$test_home/.local/state/omarchy/indicators"
 touch "$test_home/.local/state/omarchy/indicators/stay-awake"
-OMARCHY_UPDATE_LOGGED=1 EXPECT_STAY_AWAKE=1 run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y
+ANARCHY_UPDATE_LOGGED=1 EXPECT_STAY_AWAKE=1 run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y
 [[ -f $test_home/.local/state/omarchy/indicators/stay-awake ]] || fail "update preserves pre-existing Stay Awake state"
 pass "omarchy-update restores only its own Stay Awake state before restart handling"
 
@@ -337,13 +337,13 @@ set -e
 umask 022
 state="$XDG_RUNTIME_DIR/$LEGACY_STATE_NAME"
 mkdir -p "$state" "$SUDO_TEST_HOME/.local/state/omarchy/indicators"
-( exec {OMARCHY_UPDATE_LOCK_FD}>&-; exec sleep infinity ) &
+( exec {ANARCHY_UPDATE_LOCK_FD}>&-; exec sleep infinity ) &
 pid=$!
 printf "%s %s\n" "$pid" "$(awk '\''{ print $22 }'\'' /proc/$pid/stat)" >"$state/inhibit-pid"
 printf "%s:1:1\n" "$$" >"$state/idle-owner"
 /usr/bin/cp "$state/idle-owner" "$SUDO_TEST_HOME/.local/state/omarchy/indicators/stay-awake"'
 write_stub omarchy-update-system-pkgs '
-/usr/bin/cp "$INHIBITOR_AFTER_UPGRADE" "$OMARCHY_PATH/bin/omarchy-update-stay-awake"'
+/usr/bin/cp "$INHIBITOR_AFTER_UPGRADE" "$ANARCHY_PATH/bin/omarchy-update-stay-awake"'
 write_stub omarchy-update-restart '
 if [[ $1 == "--reboot-only" ]]; then
   [[ ! -e $SUDO_TEST_HOME/.local/state/omarchy/indicators/stay-awake ]] || exit 91
@@ -351,7 +351,7 @@ if [[ $1 == "--reboot-only" ]]; then
   touch "$UPGRADE_RESTARTED"
 fi'
 rm -f "$test_home/.local/state/omarchy/indicators/stay-awake"
-OMARCHY_UPDATE_LOGGED=1 LEGACY_STATE_NAME="$stay_awake_dir_name" \
+ANARCHY_UPDATE_LOGGED=1 LEGACY_STATE_NAME="$stay_awake_dir_name" \
   INHIBITOR_AFTER_UPGRADE="$test_tmp/inhibitor-after-upgrade" \
   UPGRADE_RESTARTED="$test_tmp/upgrade-restarted" \
   run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y

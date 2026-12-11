@@ -5,8 +5,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/base-test.sh"
 require_command lua
 
 for newer_options in false true; do
-  OMARCHY_NEWER_OPTIONS="$newer_options" lua - <<'LUA' || fail "look and feel loads before and after a Hyprland upgrade"
-local supported = os.getenv("OMARCHY_NEWER_OPTIONS") == "true"
+  ANARCHY_NEWER_OPTIONS="$newer_options" lua - <<'LUA' || fail "look and feel loads before and after a Hyprland upgrade"
+local supported = os.getenv("ANARCHY_NEWER_OPTIONS") == "true"
 local newer = {
   ["misc.bell_sound"] = "default",
   ["misc.startup_hold_layer"] = "",
@@ -45,10 +45,10 @@ run_application_bindings() {
   local home="$1"
   local prelude="${2:-}"
 
-  OMARCHY_REGION_FILE="${OMARCHY_REGION_FILE:-$tmpdir/no-region}" HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_STATE_HOME="$home/.local/state" OMARCHY_PATH="$ROOT" OMARCHY_BINDING_PRELUDE="$prelude" lua - <<'LUA'
-package.path = os.getenv("HOME") .. "/.config/?.lua;" .. os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+  ANARCHY_REGION_FILE="${ANARCHY_REGION_FILE:-$tmpdir/no-region}" HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_STATE_HOME="$home/.local/state" ANARCHY_PATH="$ROOT" ANARCHY_BINDING_PRELUDE="$prelude" lua - <<'LUA'
+package.path = os.getenv("HOME") .. "/.config/?.lua;" .. os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
-local prelude = os.getenv("OMARCHY_BINDING_PRELUDE") or ""
+local prelude = os.getenv("ANARCHY_BINDING_PRELUDE") or ""
 if prelude ~= "" then
   assert(load(prelude))()
 end
@@ -76,8 +76,8 @@ run_omarchy_bindings() {
   local home="$1"
   local prelude="${2:-}"
 
-  OMARCHY_REGION_FILE="${OMARCHY_REGION_FILE:-$tmpdir/no-region}" HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_STATE_HOME="$home/.local/state" OMARCHY_PATH="$ROOT" OMARCHY_BINDING_PRELUDE="$prelude" lua - <<'LUA'
-package.path = os.getenv("HOME") .. "/.config/?.lua;" .. os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+  ANARCHY_REGION_FILE="${ANARCHY_REGION_FILE:-$tmpdir/no-region}" HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_STATE_HOME="$home/.local/state" ANARCHY_PATH="$ROOT" ANARCHY_BINDING_PRELUDE="$prelude" lua - <<'LUA'
+package.path = os.getenv("HOME") .. "/.config/?.lua;" .. os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
 local function proxy()
   return setmetatable({}, {
@@ -92,7 +92,7 @@ local function proxy()
   })
 end
 
-local prelude = os.getenv("OMARCHY_BINDING_PRELUDE") or ""
+local prelude = os.getenv("ANARCHY_BINDING_PRELUDE") or ""
 if prelude ~= "" then
   assert(load(prelude))()
 end
@@ -241,8 +241,8 @@ pass "bar panel hotkeys bind SUPER + CTRL + a number without a collision"
 # Use Lua's own PID (with SteamGameId set) and this shell's PID (without it)
 # so we read real /proc/<pid>/environ files with no background processes.
 unset SteamGameId SteamAppId
-HOME="$fresh_home" OMARCHY_PATH="$ROOT" SteamGameId=239820 PLAIN_APP_PID="$$" lua - <<'LUA' || fail "native Steam games fullscreen on open while dialogs and non-Steam apps do not"
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+HOME="$fresh_home" ANARCHY_PATH="$ROOT" SteamGameId=239820 PLAIN_APP_PID="$$" lua - <<'LUA' || fail "native Steam games fullscreen on open while dialogs and non-Steam apps do not"
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local handlers, dispatches = {}, {}
 hl = {
   window_rule = function() end,
@@ -289,8 +289,8 @@ pass "native Linux Steam games fullscreen on open without affecting dialogs or o
 # games.lua keeps the touchpad live while typing and hides an idle cursor only
 # while a game window has focus, and puts back the configured values, including
 # a user's own disable_while_typing = false and their own cursor timeout.
-OMARCHY_PATH="$ROOT" lua - <<'LUA' || fail "touchpad and cursor settings follow game focus"
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+ANARCHY_PATH="$ROOT" lua - <<'LUA' || fail "touchpad and cursor settings follow game focus"
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local handlers, typing, cursor_timeout = {}, true, 0
 hl = {
   window_rule = function() end,

@@ -6,9 +6,9 @@
 
 set -e
 
-source "$OMARCHY_PATH/default/helpers/browser-policy.sh"
+source "$ANARCHY_PATH/default/helpers/browser-policy.sh"
 
-opt_path="${OMARCHY_OPT_PATH:-/opt}"
+opt_path="${ANARCHY_OPT_PATH:-/opt}"
 
 setup_chromium_policy_directory() {
   browser_policy_setup_dir "$1"
@@ -32,7 +32,7 @@ link_widevine_cdm() {
 
 copy_chromium_flags() {
   mkdir -p ~/.config
-  cp -f "$OMARCHY_PATH/config/chromium-flags.conf" "$1"
+  cp -f "$ANARCHY_PATH/config/chromium-flags.conf" "$1"
   omarchy-install-chromium-copy-url
   omarchy-install-chromium-ytdlp
   omarchy-install-camera

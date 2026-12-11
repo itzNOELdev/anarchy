@@ -11,7 +11,7 @@
 # interrupts wait. systemd-cat execs, so the job is Quickshell itself.
 #
 # Quickshell's own reloading is off; Omarchy restarts the shell deliberately.
-# A package upgrade rewriting $OMARCHY_PATH/shell would otherwise reload it
+# A package upgrade rewriting $ANARCHY_PATH/shell would otherwise reload it
 # against a half-written tree, and that failed reload leaves a second engine
 # generation behind that turns the next restart's IPC kill into a crash.
 #
@@ -29,7 +29,7 @@
 # itself: libqtengine synchronously D-Bus-activates org.freedesktop.portal.Desktop
 # during QGuiApplication startup, stalling boot by 500-700ms while waiting for
 # xdg-desktop-portal to come up. Save the caller's value in
-# OMARCHY_CHILD_QT_QPA_PLATFORMTHEME so Util.execDetached/execArgv restore it
+# ANARCHY_CHILD_QT_QPA_PLATFORMTHEME so Util.execDetached/execArgv restore it
 # for child GUI apps launched from the shell.
 run_shell() {
   local startup_background no_intro=""
@@ -39,7 +39,7 @@ run_shell() {
   # Skip spawning omarchy-theme-bg-boot-intro on startup when no intro video
   # exists for the current wallpaper (the common case), avoiding a subprocess
   # stall before startupSettled becomes true.
-  local session_id="${OMARCHY_SESSION_ID:-${HYPRLAND_INSTANCE_SIGNATURE:-}}"
+  local session_id="${ANARCHY_SESSION_ID:-${HYPRLAND_INSTANCE_SIGNATURE:-}}"
   local intro_found=0
   if [[ -n $session_id ]]; then
     local intro_dir="${startup_background%/*}/intros" intro_stem="${startup_background##*/}"
@@ -58,14 +58,14 @@ run_shell() {
     fi
   fi
 
-  OMARCHY_STARTUP_BACKGROUND="$startup_background" \
-    OMARCHY_STARTUP_NO_INTRO="$no_intro" \
-    OMARCHY_CHILD_QT_QPA_PLATFORMTHEME="$saved_platformtheme" \
+  ANARCHY_STARTUP_BACKGROUND="$startup_background" \
+    ANARCHY_STARTUP_NO_INTRO="$no_intro" \
+    ANARCHY_CHILD_QT_QPA_PLATFORMTHEME="$saved_platformtheme" \
     QT_QPA_PLATFORMTHEME="" \
     QT_NO_XDG_DESKTOP_PORTAL=1 \
     MALLOC_CONF="${MALLOC_CONF:-narenas:2,tcache_max:4096,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0,thp:never}" \
     QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QS_DISABLE_CRASH_HANDLER=1 \
-    systemd-cat -t omarchy-shell -- quickshell -n -p "$OMARCHY_PATH/shell" &
+    systemd-cat -t omarchy-shell -- quickshell -n -p "$ANARCHY_PATH/shell" &
   shell_pid=$!
 
   local status

@@ -11,7 +11,7 @@
 
 set -uo pipefail
 
-tunings_dir="$OMARCHY_PATH/default/audio/tunings"
+tunings_dir="$ANARCHY_PATH/default/audio/tunings"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # The tuning is hosted by its own PipeWire client, under its own config name, so
@@ -22,11 +22,11 @@ config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 # make this service host unrelated user filters too.
 host_config_name=omarchy-speaker-tuning.conf
 host_config="$config_home/pipewire/$host_config_name"
-host_source="$OMARCHY_PATH/default/audio/filter-chain-host.conf"
+host_source="$ANARCHY_PATH/default/audio/filter-chain-host.conf"
 fragment="$config_home/pipewire/$host_config_name.d/90-tuning.conf"
 unit_name=omarchy-speaker-tuning.service
 unit="$config_home/systemd/user/$unit_name"
-unit_source="$OMARCHY_PATH/default/systemd/user/$unit_name"
+unit_source="$ANARCHY_PATH/default/systemd/user/$unit_name"
 
 # Earlier revisions loaded the tuning into the daemon, as a WirePlumber smart
 # filter, or into the shared filter-chain.conf.d namespace. Remove all three so
@@ -36,10 +36,10 @@ stale_wireplumber="$config_home/wireplumber/wireplumber.conf.d/90-omarchy-speake
 stale_shared="$config_home/pipewire/filter-chain.conf.d/90-omarchy-speaker-tuning.conf"
 
 sink_name=omarchy_speaker_tuning
-sink_wait_tries="${OMARCHY_AUDIO_TUNING_WAIT_TRIES:-20}"
-sink_wait_delay="${OMARCHY_AUDIO_TUNING_WAIT_DELAY:-0.5}"
+sink_wait_tries="${ANARCHY_AUDIO_TUNING_WAIT_TRIES:-20}"
+sink_wait_delay="${ANARCHY_AUDIO_TUNING_WAIT_DELAY:-0.5}"
 persist_tries=20
-persist_delay="${OMARCHY_AUDIO_TUNING_PERSIST_DELAY:-0.25}"
+persist_delay="${ANARCHY_AUDIO_TUNING_PERSIST_DELAY:-0.25}"
 
 action="${1:-status}"
 force=0

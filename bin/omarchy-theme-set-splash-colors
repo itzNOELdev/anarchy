@@ -14,7 +14,7 @@ if (( EUID == 0 )); then
 fi
 
 # The path etc/sudoers.d/omarchy-theme-splash names. The privileged half always
-# runs from there, so the rule matches even where $OMARCHY_PATH is a checkout.
+# runs from there, so the rule matches even where $ANARCHY_PATH is a checkout.
 PACKAGED_PATH=/usr/bin/omarchy-theme-set-splash-colors
 
 # The login screen's copy, which the greeter user reads. The path is fixed

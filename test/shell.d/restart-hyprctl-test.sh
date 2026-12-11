@@ -23,9 +23,9 @@ chmod +x "$test_tmp/bin/hyprctl"
 
 reload() {
   : >"$log"
-  env -u OMARCHY_RELOAD_SKIP_REPLACED \
+  env -u ANARCHY_RELOAD_SKIP_REPLACED \
     XDG_RUNTIME_DIR="$test_tmp/empty-runtime" \
-    OMARCHY_RESTART_HYPRCTL_PROC_ROOT="$test_tmp/empty-proc" \
+    ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$test_tmp/empty-proc" \
     PATH="$test_tmp/bin:$PATH" HYPRCTL_LOG="$log" "$@" "$ROOT/bin/omarchy-restart-hyprctl"
 }
 
@@ -54,43 +54,43 @@ printf "4202\nwayland-2\n" >"$runtime_dir/hypr/$sig_new/hyprland.lock"
 
 # Ordinary callers (monitor recovery, clamshell, toggles) still reload even when
 # Hyprland was replaced, so a deferred reboot never breaks display recovery.
-reload env XDG_RUNTIME_DIR="$runtime_dir" OMARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" HYPRLAND_INSTANCE_SIGNATURE="$sig_old"
+reload env XDG_RUNTIME_DIR="$runtime_dir" ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" HYPRLAND_INSTANCE_SIGNATURE="$sig_old"
 [[ $(<"$log") == "reload" ]] || fail "ordinary callers still reload on a replaced binary" "$(<"$log")"
 pass "ordinary callers still reload on a replaced binary"
 
 # Opt-in callers still reload an intact session and when the lock is unreadable.
-reload env OMARCHY_RELOAD_SKIP_REPLACED=1 XDG_RUNTIME_DIR="$runtime_dir" OMARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" HYPRLAND_INSTANCE_SIGNATURE="$sig_new"
+reload env ANARCHY_RELOAD_SKIP_REPLACED=1 XDG_RUNTIME_DIR="$runtime_dir" ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" HYPRLAND_INSTANCE_SIGNATURE="$sig_new"
 [[ $(<"$log") == "reload" ]] || fail "opt-in reloads an intact session" "$(<"$log")"
 pass "opt-in reloads an intact session"
 
-reload env OMARCHY_RELOAD_SKIP_REPLACED=1 HYPRLAND_INSTANCE_SIGNATURE=abc_1_1
+reload env ANARCHY_RELOAD_SKIP_REPLACED=1 HYPRLAND_INSTANCE_SIGNATURE=abc_1_1
 [[ $(<"$log") == "reload" ]] || fail "opt-in reloads when the lock is unreadable" "$(<"$log")"
 pass "opt-in reloads when the lock is unreadable"
 
 # Opt-in callers (omarchy-theme-refresh during migrations) skip reloading a
 # replaced Hyprland binary so omarchy-hyprland-reload-guard stays in effect.
-reload env OMARCHY_RELOAD_SKIP_REPLACED=1 XDG_RUNTIME_DIR="$runtime_dir" OMARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" HYPRLAND_INSTANCE_SIGNATURE="$sig_old"
+reload env ANARCHY_RELOAD_SKIP_REPLACED=1 XDG_RUNTIME_DIR="$runtime_dir" ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" HYPRLAND_INSTANCE_SIGNATURE="$sig_old"
 [[ ! -s $log ]] || fail "skips reload when the session Hyprland binary was replaced" "$(<"$log")"
 pass "skips reload when the session Hyprland binary was replaced"
 
 # Outside the session, hyprctl -j instances supplies both PID and instance signature.
 # Use two-instance fixtures in both orders so instance 0 selection is pinned.
-reload env -u HYPRLAND_INSTANCE_SIGNATURE OMARCHY_RELOAD_SKIP_REPLACED=1 \
-  OMARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" \
+reload env -u HYPRLAND_INSTANCE_SIGNATURE ANARCHY_RELOAD_SKIP_REPLACED=1 \
+  ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" \
   HYPRCTL_INSTANCES="[{\"instance\":\"$sig_old\",\"pid\":4101},{\"instance\":\"$sig_new\",\"pid\":4202}]"
 [[ ! -s $log ]] || fail "skips reload outside the session when the first instance binary was replaced" "$(<"$log")"
 pass "skips reload outside the session when the first instance binary was replaced"
 
 # When the first instance is intact (even if a later instance was replaced), reload that exact signature.
-reload env -u HYPRLAND_INSTANCE_SIGNATURE OMARCHY_RELOAD_SKIP_REPLACED=1 \
-  OMARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" \
+reload env -u HYPRLAND_INSTANCE_SIGNATURE ANARCHY_RELOAD_SKIP_REPLACED=1 \
+  ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" \
   HYPRCTL_INSTANCES="[{\"instance\":\"$sig_new\",\"pid\":4202},{\"instance\":\"$sig_old\",\"pid\":4101}]"
 [[ $(<"$log") == "--instance $sig_new reload" ]] || fail "reloads the first inspected signature when its binary is intact" "$(<"$log")"
 pass "reloads the first inspected signature when its binary is intact"
 
 # When outside-session discovery yields no live instance, skip rather than reloading an uninspected --instance 0.
-reload env -u HYPRLAND_INSTANCE_SIGNATURE OMARCHY_RELOAD_SKIP_REPLACED=1 \
-  OMARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" \
+reload env -u HYPRLAND_INSTANCE_SIGNATURE ANARCHY_RELOAD_SKIP_REPLACED=1 \
+  ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" \
   HYPRCTL_INSTANCES="[]"
 [[ ! -s $log ]] || fail "skips reload outside the session when discovery returns no instances" "$(<"$log")"
 pass "skips reload outside the session when discovery returns no instances"
@@ -103,7 +103,7 @@ printf "tokyo-night\n" >"$refresh_home/.local/state/omarchy/current/theme.name"
 cat >"$test_tmp/bin/omarchy-theme-set" <<'SH'
 #!/bin/bash
 printf 'wait=%s skip_bg=%s skip_replaced=%s theme=%s\n' \
-  "${OMARCHY_THEME_WAIT:-}" "${OMARCHY_THEME_SKIP_BACKGROUND:-}" "${OMARCHY_RELOAD_SKIP_REPLACED:-}" "$1" >"$THEME_SET_LOG"
+  "${ANARCHY_THEME_WAIT:-}" "${ANARCHY_THEME_SKIP_BACKGROUND:-}" "${ANARCHY_RELOAD_SKIP_REPLACED:-}" "$1" >"$THEME_SET_LOG"
 SH
 chmod +x "$test_tmp/bin/omarchy-theme-set"
 HOME="$refresh_home" PATH="$test_tmp/bin:$PATH" THEME_SET_LOG="$refresh_log" "$ROOT/bin/omarchy-theme-refresh"

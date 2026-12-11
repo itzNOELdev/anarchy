@@ -21,18 +21,18 @@ cat >"$stub_bin/hyprctl" <<'SH'
 
 if [[ $1 == "monitors" && $2 == "all" && $3 == "-j" ]]; then
   other=""
-  [[ -n ${OMARCHY_TEST_OTHER_OUTPUT:-} ]] && other=$(printf ',{"name":"%s","disabled":false,"scale":1}' "$OMARCHY_TEST_OTHER_OUTPUT")
-  if [[ ${OMARCHY_TEST_INTERNAL_DISABLED:-false} == "true" ]]; then
+  [[ -n ${ANARCHY_TEST_OTHER_OUTPUT:-} ]] && other=$(printf ',{"name":"%s","disabled":false,"scale":1}' "$ANARCHY_TEST_OTHER_OUTPUT")
+  if [[ ${ANARCHY_TEST_INTERNAL_DISABLED:-false} == "true" ]]; then
     printf '[{"name":"eDP-1","disabled":true,"scale":null}%s]' "$other"
   else
-    printf '[{"name":"eDP-1","disabled":false,"scale":%s}%s]' "${OMARCHY_TEST_INTERNAL_SCALE:-2}" "$other"
+    printf '[{"name":"eDP-1","disabled":false,"scale":%s}%s]' "${ANARCHY_TEST_INTERNAL_SCALE:-2}" "$other"
   fi
 elif [[ $1 == "eval" ]]; then
-  printf '%s\n' "$2" >>"$OMARCHY_TEST_HYPRCTL_EVAL_LOG"
+  printf '%s\n' "$2" >>"$ANARCHY_TEST_HYPRCTL_EVAL_LOG"
 elif [[ $1 == "reload" ]]; then
-  printf 'reload\n' >>"$OMARCHY_TEST_HYPRCTL_EVAL_LOG"
+  printf 'reload\n' >>"$ANARCHY_TEST_HYPRCTL_EVAL_LOG"
 elif [[ $1 == "dispatch" ]]; then
-  printf 'dispatch %s\n' "$2" >>"$OMARCHY_TEST_HYPRCTL_EVAL_LOG"
+  printf 'dispatch %s\n' "$2" >>"$ANARCHY_TEST_HYPRCTL_EVAL_LOG"
 else
   exit 1
 fi
@@ -55,17 +55,17 @@ SH
 
 cat >"$stub_bin/omarchy-hyprland-monitor-external-active" <<'SH'
 #!/bin/bash
-[[ ${OMARCHY_TEST_EXTERNAL_ACTIVE:-false} == "true" ]]
+[[ ${ANARCHY_TEST_EXTERNAL_ACTIVE:-false} == "true" ]]
 SH
 
 cat >"$stub_bin/omarchy-hw-clamshell" <<'SH'
 #!/bin/bash
-[[ ${OMARCHY_TEST_CLAMSHELL:-false} == "true" ]]
+[[ ${ANARCHY_TEST_CLAMSHELL:-false} == "true" ]]
 SH
 
 cat >"$stub_bin/omarchy-hw-external-monitors" <<'SH'
 #!/bin/bash
-[[ ${OMARCHY_TEST_EXTERNAL_CONNECTED:-false} == "true" ]]
+[[ ${ANARCHY_TEST_EXTERNAL_CONNECTED:-false} == "true" ]]
 SH
 
 chmod +x "$stub_bin"/*
@@ -78,13 +78,13 @@ remember_scale() {
 run_clamshell() {
   HOME="$home_dir" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
-    OMARCHY_TEST_HYPRCTL_EVAL_LOG="$eval_log" \
-    OMARCHY_TEST_INTERNAL_SCALE="${OMARCHY_TEST_INTERNAL_SCALE:-2}" \
-    OMARCHY_TEST_INTERNAL_DISABLED="${OMARCHY_TEST_INTERNAL_DISABLED:-false}" \
-    OMARCHY_TEST_EXTERNAL_ACTIVE="${OMARCHY_TEST_EXTERNAL_ACTIVE:-false}" \
-    OMARCHY_TEST_CLAMSHELL="${OMARCHY_TEST_CLAMSHELL:-false}" \
-    OMARCHY_TEST_EXTERNAL_CONNECTED="${OMARCHY_TEST_EXTERNAL_CONNECTED:-false}" \
-    OMARCHY_TEST_OTHER_OUTPUT="${OMARCHY_TEST_OTHER_OUTPUT:-}" \
+    ANARCHY_TEST_HYPRCTL_EVAL_LOG="$eval_log" \
+    ANARCHY_TEST_INTERNAL_SCALE="${ANARCHY_TEST_INTERNAL_SCALE:-2}" \
+    ANARCHY_TEST_INTERNAL_DISABLED="${ANARCHY_TEST_INTERNAL_DISABLED:-false}" \
+    ANARCHY_TEST_EXTERNAL_ACTIVE="${ANARCHY_TEST_EXTERNAL_ACTIVE:-false}" \
+    ANARCHY_TEST_CLAMSHELL="${ANARCHY_TEST_CLAMSHELL:-false}" \
+    ANARCHY_TEST_EXTERNAL_CONNECTED="${ANARCHY_TEST_EXTERNAL_CONNECTED:-false}" \
+    ANARCHY_TEST_OTHER_OUTPUT="${ANARCHY_TEST_OTHER_OUTPUT:-}" \
     "$ROOT/bin/omarchy-hyprland-monitor-clamshell"
 }
 
@@ -101,9 +101,9 @@ expect_sync() {
   [[ $remembered == "-" ]] || remember_scale "$remembered"
   : >"$eval_log"
   if [[ $active == "off" ]]; then
-    OMARCHY_TEST_INTERNAL_DISABLED=true run_clamshell
+    ANARCHY_TEST_INTERNAL_DISABLED=true run_clamshell
   else
-    OMARCHY_TEST_INTERNAL_SCALE=$active run_clamshell
+    ANARCHY_TEST_INTERNAL_SCALE=$active run_clamshell
   fi
 
   for expectation in "$@"; do
@@ -161,13 +161,13 @@ expect_sync "clamshell recovery corrects a drifted numeric scale" 3 - 'scale = 1
 printf '%s\n' "$auto_config" >"$monitor_lua"
 rm -f "$scale_state"
 : >"$eval_log"
-OMARCHY_TEST_INTERNAL_SCALE=1.6 OMARCHY_TEST_EXTERNAL_ACTIVE=true OMARCHY_TEST_CLAMSHELL=true run_clamshell
+ANARCHY_TEST_INTERNAL_SCALE=1.6 ANARCHY_TEST_EXTERNAL_ACTIVE=true ANARCHY_TEST_CLAMSHELL=true run_clamshell
 [[ -f $scale_state ]] || fail "clamshell disable remembers internal scale"
 [[ $(<"$scale_state") == "1.6" ]] || fail "clamshell disable remembers internal scale value"
 pass "clamshell disable remembers internal scale"
 
 : >"$eval_log"
-OMARCHY_TEST_INTERNAL_DISABLED=true run_clamshell
+ANARCHY_TEST_INTERNAL_DISABLED=true run_clamshell
 grep -F 'scale = 1.6' "$eval_log" >/dev/null || fail "clamshell recovery uses remembered internal scale"
 ! grep -F 'scale = "auto"' "$eval_log" >/dev/null || fail "clamshell recovery avoids auto after disabled internal display"
 pass "clamshell recovery uses remembered internal scale"
@@ -256,13 +256,13 @@ done
 # FALLBACK (#16307). While an external display or a headless output is still
 # there, the choice to run on it alone stands, since the docked poll reaches
 # this every two seconds.
-OMARCHY_TEST_OTHER_OUTPUT=FALLBACK \
+ANARCHY_TEST_OTHER_OUTPUT=FALLBACK \
   expect_sync "clamshell recovery turns a panel-disabled display back on once nothing external is connected" off - \
   'hl.monitor({ output = "eDP-1", disabled = false, mode = "preferred", position = "0x0", scale = 1.25 })' <<<"$internal_config"
-OMARCHY_TEST_EXTERNAL_CONNECTED=true OMARCHY_TEST_EXTERNAL_ACTIVE=true OMARCHY_TEST_OTHER_OUTPUT=DP-1 \
+ANARCHY_TEST_EXTERNAL_CONNECTED=true ANARCHY_TEST_EXTERNAL_ACTIVE=true ANARCHY_TEST_OTHER_OUTPUT=DP-1 \
   expect_sync "clamshell recovery leaves a panel-disabled display off while an external display is connected" off - \
   'scale = 1.25' '!disabled = false' <<<"$internal_config"
-OMARCHY_TEST_EXTERNAL_ACTIVE=true OMARCHY_TEST_OTHER_OUTPUT=HEADLESS-1 \
+ANARCHY_TEST_EXTERNAL_ACTIVE=true ANARCHY_TEST_OTHER_OUTPUT=HEADLESS-1 \
   expect_sync "clamshell recovery leaves a panel-disabled display off while a headless output is enabled" off - \
   'scale = 1.25' '!disabled = false' <<<"$internal_config"
 

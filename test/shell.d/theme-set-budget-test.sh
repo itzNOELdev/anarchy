@@ -20,7 +20,7 @@ require_comparable_speed "theme switch budget"
 # nudge or on one VS Code boot costs a second more. The budget grows with how
 # much slower this machine starts processes, which a slow enough one can stretch
 # past that second, so the waits are also checked directly below.
-BUDGET_MS=$(( ${OMARCHY_THEME_SET_BUDGET_MS:-500} * SPEED_PERCENT / 100 ))
+BUDGET_MS=$(( ${ANARCHY_THEME_SET_BUDGET_MS:-500} * SPEED_PERCENT / 100 ))
 STUB_COST=1
 
 sandbox=$(mktemp -d)
@@ -95,7 +95,7 @@ SH
 chmod +x "$stub_bin/sleep"
 
 # The app retints run under `bash -lc`, and a login shell resets PATH and
-# OMARCHY_PATH from /etc/omarchy.conf, which would put the real commands back
+# ANARCHY_PATH from /etc/omarchy.conf, which would put the real commands back
 # ahead of these stubs. Keep the login shell from rereading the profile.
 cat >"$stub_bin/bash" <<'SH'
 #!/bin/bash
@@ -119,13 +119,13 @@ run_theme_set() {
     HOME="$test_home" \
     USER="${USER:-omarchy}" \
     LANG=C.UTF-8 \
-    OMARCHY_PATH="$ROOT" \
+    ANARCHY_PATH="$ROOT" \
     HYPRLAND_INSTANCE_SIGNATURE=test_1_1 \
     PATH="$stub_bin:$ROOT/bin:$tools_bin" \
     XDG_RUNTIME_DIR="$sandbox/run" \
     TMUX_TMPDIR="$sandbox/tmux" \
-    OMARCHY_THEME_SKIP_BACKGROUND=1 \
-    OMARCHY_BROWSER_POLICY_DIRS="$sandbox/policy" \
+    ANARCHY_THEME_SKIP_BACKGROUND=1 \
+    ANARCHY_BROWSER_POLICY_DIRS="$sandbox/policy" \
     HUNK_GATE="${HUNK_GATE:-}" \
     "$ROOT/bin/omarchy-theme-set" "$1" >"$sandbox/theme-set.log" 2>&1
 }

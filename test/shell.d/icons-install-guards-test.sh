@@ -17,10 +17,10 @@ mkdir -p "$mock_bin"
 
 cat >"$mock_bin/git" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_GIT_CALLS"
-[[ $* == *" status --porcelain" ]] && { printf '%s' "${OMARCHY_TEST_GIT_STATUS:-}"; exit 0; }
-[[ $* == *" log HEAD --branches --not --remotes --oneline" ]] && { printf '%s' "${OMARCHY_TEST_GIT_UNPUSHED:-}"; exit 0; }
-[[ -z ${OMARCHY_TEST_GIT_FAILS:-} ]] || exit 1
+printf '%s\n' "$*" >>"$ANARCHY_TEST_GIT_CALLS"
+[[ $* == *" status --porcelain" ]] && { printf '%s' "${ANARCHY_TEST_GIT_STATUS:-}"; exit 0; }
+[[ $* == *" log HEAD --branches --not --remotes --oneline" ]] && { printf '%s' "${ANARCHY_TEST_GIT_UNPUSHED:-}"; exit 0; }
+[[ -z ${ANARCHY_TEST_GIT_FAILS:-} ]] || exit 1
 [[ $1 == "clone" ]] && mkdir -p "${*: -1}/.git" && printf 'cloned\n' >"${*: -1}/mpv.svg"
 exit 0
 SH
@@ -30,7 +30,7 @@ cat >"$mock_bin/gum" <<'SH'
 exit 1
 SH
 
-printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$OMARCHY_TEST_SET_CALLS"\nexit 0\n' >"$mock_bin/omarchy-icons-set"
+printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$ANARCHY_TEST_SET_CALLS"\nexit 0\n' >"$mock_bin/omarchy-icons-set"
 chmod +x "$mock_bin"/*
 
 sets="$test_tmp/home/.config/omarchy/icons"
@@ -42,7 +42,7 @@ install_icons() {
   : >"$set_calls"
 
   HOME="$test_tmp/home" PATH="$mock_bin:$ROOT/bin:$PATH" \
-    OMARCHY_TEST_GIT_CALLS="$git_calls" OMARCHY_TEST_SET_CALLS="$set_calls" \
+    ANARCHY_TEST_GIT_CALLS="$git_calls" ANARCHY_TEST_SET_CALLS="$set_calls" \
     bash "$ROOT/bin/omarchy-icons-install" "$1" >"$test_tmp/out" 2>&1 || return $?
 }
 
@@ -88,7 +88,7 @@ pass "an ordinary icon set URL still clones and applies"
 # The set that is there outlives a clone that fails, and is only replaced once
 # its successor is whole.
 printf 'mine\n' >"$sets/cool/mpv.svg"
-if OMARCHY_TEST_GIT_FAILS=1 install_icons "https://github.com/example/omarchy-cool-icons.git"; then
+if ANARCHY_TEST_GIT_FAILS=1 install_icons "https://github.com/example/omarchy-cool-icons.git"; then
   fail "omarchy-icons-install reports a clone that failed"
 fi
 [[ $(<"$sets/cool/mpv.svg") == "mine" ]] || fail "a failed clone leaves the installed icon set as it was"
@@ -102,10 +102,10 @@ pass "a failed clone leaves the installed icon set in place"
 # A cloned set the user has since edited is not replaced either: neither with
 # files changed in place nor with commits its remote never saw.
 printf 'edited\n' >"$sets/cool/mpv.svg"
-if OMARCHY_TEST_GIT_STATUS=" M mpv.svg" install_icons "https://github.com/example/omarchy-cool-icons.git"; then
+if ANARCHY_TEST_GIT_STATUS=" M mpv.svg" install_icons "https://github.com/example/omarchy-cool-icons.git"; then
   fail "omarchy-icons-install refuses to replace a cloned set with uncommitted changes"
 fi
-if OMARCHY_TEST_GIT_UNPUSHED="abc1234 my icon" install_icons "https://github.com/example/omarchy-cool-icons.git"; then
+if ANARCHY_TEST_GIT_UNPUSHED="abc1234 my icon" install_icons "https://github.com/example/omarchy-cool-icons.git"; then
   fail "omarchy-icons-install refuses to replace a cloned set with commits of the user's own"
 fi
 ! grep -q '^clone' "$git_calls" || fail "a cloned set with local changes is refused before cloning" "$(cat "$git_calls")"
@@ -132,7 +132,7 @@ real_git -C "$upstream" add mpv.svg
 real_git -C "$upstream" commit -q -m "An icon"
 install_real() {
   : >"$set_calls"
-  HOME="$real_home" PATH="$test_tmp/set-only:$ROOT/bin:$PATH" OMARCHY_TEST_SET_CALLS="$set_calls" \
+  HOME="$real_home" PATH="$test_tmp/set-only:$ROOT/bin:$PATH" ANARCHY_TEST_SET_CALLS="$set_calls" \
     bash "$ROOT/bin/omarchy-icons-install" "$upstream" >"$test_tmp/out" 2>&1 || return $?
 }
 mkdir -p "$test_tmp/set-only"

@@ -119,7 +119,7 @@ chmod +x "$setup_script"
 
 run_setup() {
   : > "$CALL_LOG"
-  if OMARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1; then
+  if ANARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1; then
     fail "setup stops on the simulated enrollment or installation failure"
   fi
   if grep -Eq '^(pam |apply-lock$|Unexpected privileged call)' "$CALL_LOG"; then
@@ -167,14 +167,14 @@ pass "missing hardware performs no package operations"
 
 # Successful setup must reuse the same lock/recovery installer as updates.
 : > "$CALL_LOG"
-OMARCHY_PATH="$scratch" ENROLL_STATUS=0 VERIFY_STATUS=0 \
+ANARCHY_PATH="$scratch" ENROLL_STATUS=0 VERIFY_STATUS=0 \
   "$setup_script" --terminal > "$scratch/output" 2>&1 || fail "successful enrollment configures authentication"
 [[ $(grep -E '^(enroll|verify|apply-lock)$' "$CALL_LOG") == $'enroll\nverify\napply-lock' ]] ||
   fail "setup configures lock recovery once, after enrollment and verification"
 pass "setup reuses apply-lock after enrollment and verification"
 
 rm -f "$TEST_LOCK_PAM"
-if OMARCHY_PATH="$scratch" ENROLL_STATUS=0 VERIFY_STATUS=0 LOCK_SETUP_UNKNOWN=1 \
+if ANARCHY_PATH="$scratch" ENROLL_STATUS=0 VERIFY_STATUS=0 LOCK_SETUP_UNKNOWN=1 \
   "$setup_script" --terminal > "$scratch/output" 2>&1; then
   fail "an inconclusive lock installer cannot report successful lock setup"
 fi
@@ -212,7 +212,7 @@ pass "each scan type gets its own instruction, and an unnamed one is told to tou
 check_verify_prompt() {
   : > "$CALL_LOG"
   INSTALLED=$'libfprint-git\nfprintd\nusbutils' SCAN_TYPE=$1 ENROLL_STATUS=0 VERIFY_STATUS=1 \
-    OMARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1 || true
+    ANARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1 || true
   grep -qF "Now let's verify that it's working correctly. $2" "$scratch/output" ||
     fail "a ${1:-unnamed} sensor is asked to verify with: $2" "$(cat "$scratch/output")"
 }
@@ -244,7 +244,7 @@ pass "enrollment results read as instructions, and a failed enrollment still fai
 # success path's order is checked above.
 : > "$CALL_LOG"
 if INSTALLED=$'libfprint-git\nfprintd\nusbutils' SCAN_TYPE=press ENROLL_STATUS=0 VERIFY_STATUS=1 \
-  OMARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1; then
+  ANARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1; then
   fail "a failed verify fails setup" "$(cat "$scratch/output")"
 fi
 grep -qx verify "$CALL_LOG" && ! grep -Eq '^(pam |apply-lock$|Unexpected privileged call)' "$CALL_LOG" ||
@@ -348,7 +348,7 @@ pass "an existing libfprint-git still completes the package set"
 # On the desktop the command hands over to the fingerprint panel and does
 # nothing itself; --terminal, as every run above, never asks the shell.
 : > "$CALL_LOG"
-SHELL_ANSWER=ok OMARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1 ||
+SHELL_ANSWER=ok ANARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1 ||
   fail "setup succeeds once the panel is summoned" "$(cat "$scratch/output")"
 [[ $(<"$CALL_LOG") == "shell shell summon omarchy.fingerprint" ]] ||
   fail "setup on the desktop only summons the panel" "$(cat "$CALL_LOG")"
@@ -359,7 +359,7 @@ pass "setup summons the fingerprint panel on the desktop and runs in place with 
 # With the panel unavailable (the plugin disabled, say) and no terminal to ask
 # on, as from the menu or the first-run notification, setup opens one.
 : > "$CALL_LOG"
-OMARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1 < /dev/null ||
+ANARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1 < /dev/null ||
   fail "setup without the panel or a terminal succeeds by opening one" "$(cat "$scratch/output")"
 [[ $(<"$CALL_LOG") == $'shell shell summon omarchy.fingerprint\nterminal omarchy-security-fingerprint --terminal' ]] ||
   fail "setup without the panel or a terminal opens the terminal setup and nothing else" "$(cat "$CALL_LOG")"

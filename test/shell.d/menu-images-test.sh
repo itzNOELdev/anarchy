@@ -207,7 +207,7 @@ EOF
 done
 chmod +x "$bg_bin/"*
 status=0
-HOME="$bg_home" OMARCHY_PATH="$ROOT" PATH="$bg_bin:$ROOT/bin:$PATH" XDG_CACHE_HOME="$cache_home" BG_CALLS="$tmp/bg-calls" \
+HOME="$bg_home" ANARCHY_PATH="$ROOT" PATH="$bg_bin:$ROOT/bin:$PATH" XDG_CACHE_HOME="$cache_home" BG_CALLS="$tmp/bg-calls" \
   "$ROOT/bin/omarchy-theme-bg-switcher" >/dev/null 2>&1 || status=$?
 if (( status == 3 )) && grep -q 'No background was found for theme' "$tmp/bg-calls" && ! grep -q 'image-selector open' "$tmp/bg-calls"; then
   pass "background switcher with no backgrounds says so instead of opening an empty picker"
@@ -218,7 +218,7 @@ fi
 # --print-rows lets the shell preload backgrounds without notifying on an empty
 # theme and prints the resolved row list when images exist.
 : >"$tmp/bg-calls"
-empty_rows=$(HOME="$bg_home" OMARCHY_PATH="$ROOT" PATH="$bg_bin:$ROOT/bin:$PATH" XDG_CACHE_HOME="$cache_home" BG_CALLS="$tmp/bg-calls" \
+empty_rows=$(HOME="$bg_home" ANARCHY_PATH="$ROOT" PATH="$bg_bin:$ROOT/bin:$PATH" XDG_CACHE_HOME="$cache_home" BG_CALLS="$tmp/bg-calls" \
   "$ROOT/bin/omarchy-theme-bg-switcher" --print-rows)
 if [[ -z $empty_rows && ! -s $tmp/bg-calls ]]; then
   pass "background switcher --print-rows prints nothing silently when no backgrounds exist"
@@ -227,7 +227,7 @@ else
 fi
 
 printf 'bg' >"$bg_home/.local/state/omarchy/current/theme/backgrounds/wall.png"
-bg_rows=$(HOME="$bg_home" OMARCHY_PATH="$ROOT" PATH="$stub_bin:$ROOT/bin:$PATH" XDG_CACHE_HOME="$cache_home" \
+bg_rows=$(HOME="$bg_home" ANARCHY_PATH="$ROOT" PATH="$stub_bin:$ROOT/bin:$PATH" XDG_CACHE_HOME="$cache_home" \
   "$ROOT/bin/omarchy-theme-bg-switcher" --print-rows)
 grep -q "$bg_home/.local/state/omarchy/current/theme/backgrounds/wall.png" <<<"$bg_rows" ||
   fail "background switcher --print-rows prints the current theme's backgrounds" "$bg_rows"

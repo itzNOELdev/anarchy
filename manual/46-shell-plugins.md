@@ -6,7 +6,7 @@ That matters to you because it means you can turn pieces of the desktop off, swa
 
 There are two kinds:
 
-- **Built-in plugins** ship with Omarchy and live in `$OMARCHY_PATH/shell/plugins/`. Their ids all start with `omarchy.`, like `omarchy.clock`, `omarchy.network`, and `omarchy.notifications`. That prefix is reserved, so nobody else's plugin can claim it.
+- **Built-in plugins** ship with Omarchy and live in `$ANARCHY_PATH/shell/plugins/`. Their ids all start with `omarchy.`, like `omarchy.clock`, `omarchy.network`, and `omarchy.notifications`. That prefix is reserved, so nobody else's plugin can claim it.
 - **Third-party plugins** are anything you add yourself, your own experiments or something you found online. They live in `~/.config/omarchy/plugins/`, and get a more limited view of the shell than the built-ins do.
 
 ## Seeing what you have
@@ -61,7 +61,7 @@ Removal disables the plugin first, then deletes it if it came from git (the repo
 
 ## Cloning a built-in to modify it
 
-This is my favorite part. If you want to change how a built-in widget behaves, don't edit the files under `$OMARCHY_PATH`. Those belong to the package and the next update will overwrite them. Clone it instead:
+This is my favorite part. If you want to change how a built-in widget behaves, don't edit the files under `$ANARCHY_PATH`. Those belong to the package and the next update will overwrite them. Clone it instead:
 
 ```
 omarchy plugin clone omarchy.clock

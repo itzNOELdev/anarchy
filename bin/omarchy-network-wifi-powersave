@@ -16,10 +16,10 @@ if (( EUID == 0 )); then
   sys_module_path=/sys/module
   lock_file=/run/omarchy-wifi-powersave.lock
 else
-  net_path=${OMARCHY_NET_PATH:-/sys/class/net}
-  power_supply_path=${OMARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}
-  sys_module_path=${OMARCHY_SYS_MODULE_PATH:-/sys/module}
-  lock_file=${OMARCHY_WIFI_POWERSAVE_LOCK:-}
+  net_path=${ANARCHY_NET_PATH:-/sys/class/net}
+  power_supply_path=${ANARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}
+  sys_module_path=${ANARCHY_SYS_MODULE_PATH:-/sys/module}
+  lock_file=${ANARCHY_WIFI_POWERSAVE_LOCK:-}
 fi
 
 mode="${1:-auto}"

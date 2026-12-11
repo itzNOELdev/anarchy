@@ -16,7 +16,7 @@ import "Numbers.js" as Numbers
 QtObject {
   id: root
 
-  readonly property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  readonly property string omarchyPath: Quickshell.env("ANARCHY_PATH")
   readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
 
   readonly property string language: languageCode(languageFile.text)
@@ -82,9 +82,9 @@ QtObject {
   // The catalogs are small local files, read synchronously (WatchedFile) so
   // the first binding to call t() already gets the string rather than the raw key.
   property WatchedFile languageFile: WatchedFile {
-    // OMARCHY_LANGUAGE_FILE overrides the location, as it does for
+    // ANARCHY_LANGUAGE_FILE overrides the location, as it does for
     // omarchy-i18n, so tests can pin a language whatever the machine uses.
-    path: Quickshell.env("OMARCHY_LANGUAGE_FILE") || (root.configHome + "/omarchy/language")
+    path: Quickshell.env("ANARCHY_LANGUAGE_FILE") || (root.configHome + "/omarchy/language")
   }
 
   property WatchedFile englishCatalogFile: WatchedFile {

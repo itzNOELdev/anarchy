@@ -56,9 +56,9 @@ shell_call() {
   local display_env=()
   [[ -n $display ]] && display_env=(WAYLAND_DISPLAY="$display")
   : >"$calls"
-  env -u WAYLAND_DISPLAY PATH="$stub_bin:$PATH" OMARCHY_PATH="$root_dir" OMARCHY_CONF_FILE="$test_tmp/no-omarchy.conf" XDG_RUNTIME_DIR="${runtime:-$run_dir}" \
+  env -u WAYLAND_DISPLAY PATH="$stub_bin:$PATH" ANARCHY_PATH="$root_dir" ANARCHY_CONF_FILE="$test_tmp/no-omarchy.conf" XDG_RUNTIME_DIR="${runtime:-$run_dir}" \
     "${display_env[@]}" QS_CALLS="$calls" QS_MODE="${qs_mode:-}" \
-    OMARCHY_SHELL_IPC_TIMEOUT="${IPC_TIMEOUT:-2s}" "$ROOT/bin/omarchy-shell" "$@"
+    ANARCHY_SHELL_IPC_TIMEOUT="${IPC_TIMEOUT:-2s}" "$ROOT/bin/omarchy-shell" "$@"
 }
 
 # qs ipc path: no shell socket in the runtime directory yet.
@@ -217,14 +217,14 @@ conf_file="$test_tmp/omarchy.conf"
 paths="$test_tmp/qs-paths"
 mkdir -p "$caller_root/shell" "$session_root/shell" "$scratch_root/shell"
 touch "$caller_root/shell/shell.qml" "$session_root/shell/shell.qml" "$scratch_root/shell/shell.qml"
-printf 'export OMARCHY_PATH="%s"\n' "$caller_root" >"$conf_file"
+printf 'export ANARCHY_PATH="%s"\n' "$caller_root" >"$conf_file"
 
 cat >"$stub_bin/busctl" <<'SH'
 #!/bin/bash
 case ${BUSCTL_MODE:-ok} in
   hang) sleep 30 ;;
   fail) exit 1 ;;
-  *) printf '{"type":"as","data":["HOME=/tmp","OMARCHY_PATH=%s"]}\n' "$SESSION_OMARCHY_PATH" ;;
+  *) printf '{"type":"as","data":["HOME=/tmp","ANARCHY_PATH=%s"]}\n' "$SESSION_ANARCHY_PATH" ;;
 esac
 SH
 chmod +x "$stub_bin/busctl"
@@ -234,10 +234,10 @@ session_call() {
   shift
   : >"$calls"
   : >"$paths"
-  timeout "${WATCHDOG:-5}" env -u WAYLAND_DISPLAY PATH="$stub_bin:$PATH" OMARCHY_PATH="$target" OMARCHY_CONF_FILE="$conf_file" \
-    SESSION_OMARCHY_PATH="${SESSION_OMARCHY_PATH:-$session_root}" BUSCTL_MODE="${BUSCTL_MODE:-ok}" \
+  timeout "${WATCHDOG:-5}" env -u WAYLAND_DISPLAY PATH="$stub_bin:$PATH" ANARCHY_PATH="$target" ANARCHY_CONF_FILE="$conf_file" \
+    SESSION_ANARCHY_PATH="${SESSION_ANARCHY_PATH:-$session_root}" BUSCTL_MODE="${BUSCTL_MODE:-ok}" \
     XDG_RUNTIME_DIR="$run_dir" WAYLAND_DISPLAY="$display" QS_CALLS="$calls" QS_PATHS="$paths" QS_FAIL_PATH="${QS_FAIL_PATH:-}" \
-    QS_MODE="${qs_mode:-}" OMARCHY_SHELL_IPC_TIMEOUT="${IPC_TIMEOUT:-2s}" \
+    QS_MODE="${qs_mode:-}" ANARCHY_SHELL_IPC_TIMEOUT="${IPC_TIMEOUT:-2s}" \
     "$ROOT/bin/omarchy-shell" "$@"
 }
 
@@ -275,12 +275,12 @@ for entry in \
   [[ $output == "answer to $target $method $arg" && $(tail -n1 "$requests") == "$entry" ]] ||
     fail "$target $method forwards arguments as a single field" "output=$output req=$(tail -n1 "$requests")"
 done
-# A BASH_ENV that sources /etc/omarchy.conf (even when marked readonly) must not reset OMARCHY_PATH and loop on re-exec.
+# A BASH_ENV that sources /etc/omarchy.conf (even when marked readonly) must not reset ANARCHY_PATH and loop on re-exec.
 readonly_bash_env="$test_tmp/readonly-bash-env"
-printf 'readonly BASH_ENV\nexport OMARCHY_PATH="%s"\n' "$caller_root" >"$readonly_bash_env"
+printf 'readonly BASH_ENV\nexport ANARCHY_PATH="%s"\n' "$caller_root" >"$readonly_bash_env"
 output=$(BASH_ENV="$readonly_bash_env" QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" notifications ping)
 [[ $output == "answer to notifications ping" && $(<"$calls") == "ipc -n -p $caller_root/shell call -- notifications ping" ]] ||
-  fail "redirect succeeds without looping even when readonly BASH_ENV resets OMARCHY_PATH" "output=$output calls=$(<"$calls")"
+  fail "redirect succeeds without looping even when readonly BASH_ENV resets ANARCHY_PATH" "output=$output calls=$(<"$calls")"
 pass "configured caller redirects all allowlisted session calls (including spaces, -q, and BASH_ENV)"
 
 # 2) Working caller qs ipc keeps precedence even when a session socket exists on disk.
@@ -350,7 +350,7 @@ pass "unconfigured paths and non-allowlisted calls never redirect to the live se
 # 6) Trailing slash when session equals configured, plus failed or 30s-hung busctl (while session listener is up),
 #    all fail cleanly without looping or waiting on a stalled bus.
 : >"$requests"
-output=$(SESSION_OMARCHY_PATH="$caller_root" QS_FAIL_PATH="$caller_root//shell" session_call "$caller_root/" notifications ping 2>&1) && status=0 || status=$?
+output=$(SESSION_ANARCHY_PATH="$caller_root" QS_FAIL_PATH="$caller_root//shell" session_call "$caller_root/" notifications ping 2>&1) && status=0 || status=$?
 (( status != 0 )) && [[ $(<"$calls") == "ipc -n -p $caller_root//shell call -- notifications ping" && ! -s $requests ]] ||
   fail "matching paths with trailing slash fail once without looping" "status=$status calls=$(<"$calls")"
 output=$(BUSCTL_MODE=fail QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" notifications ping 2>&1) && status=0 || status=$?

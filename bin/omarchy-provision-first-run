@@ -65,19 +65,19 @@ run_first_run_step() {
 }
 
 run_first_run_step "enable user systemd units" \
-  bash "$OMARCHY_PATH/default/first-run/enable-user-units.sh"
+  bash "$ANARCHY_PATH/default/first-run/enable-user-units.sh"
 run_first_run_step "set up the TPM SSH agent" \
-  bash "$OMARCHY_PATH/default/first-run/ssh-agent.sh"
+  bash "$ANARCHY_PATH/default/first-run/ssh-agent.sh"
 run_first_run_step "set GNOME theme" \
-  bash "$OMARCHY_PATH/default/first-run/gnome-theme.sh"
+  bash "$ANARCHY_PATH/default/first-run/gnome-theme.sh"
 run_first_run_step "set GTK primary paste" \
-  bash "$OMARCHY_PATH/default/first-run/gtk-primary-paste.sh"
+  bash "$ANARCHY_PATH/default/first-run/gtk-primary-paste.sh"
 run_first_run_step "hide GTK window buttons" \
-  bash "$OMARCHY_PATH/default/first-run/gtk-window-buttons.sh"
+  bash "$ANARCHY_PATH/default/first-run/gtk-window-buttons.sh"
 run_first_run_step "apply speaker tuning" \
-  bash "$OMARCHY_PATH/default/first-run/audio-tuning.sh"
+  bash "$ANARCHY_PATH/default/first-run/audio-tuning.sh"
 run_first_run_step "apply camera tuning" \
-  bash "$OMARCHY_PATH/default/first-run/camera-tuning.sh"
+  bash "$ANARCHY_PATH/default/first-run/camera-tuning.sh"
 # The root image sets the theme before there is an ESP to put its colors on, so
 # the boot splash and login screen take them from here on. Not a step: a failure
 # shouldn't rerun first-run, and the next theme change tries again.
@@ -86,13 +86,13 @@ omarchy-theme-set-splash || log_first_run "Could not color the boot splash, logi
 omarchy-notification-wait || log_first_run "Timed out waiting for notification service; continuing"
 # Superwhisper places its bar panel through the shell, so it waits for it too.
 run_first_run_step "configure Superwhisper dictation" \
-  bash "$OMARCHY_PATH/default/first-run/superwhisper.sh"
+  bash "$ANARCHY_PATH/default/first-run/superwhisper.sh"
 # Each send returns only once the server has taken the toast, so sending in
 # order is enough to stack them newest-on-top.
 run_first_run_step "show welcome notification" \
-  bash "$OMARCHY_PATH/default/first-run/welcome.sh"
+  bash "$ANARCHY_PATH/default/first-run/welcome.sh"
 run_first_run_step "schedule Wi-Fi, agent and fingerprint notifications" \
-  bash "$OMARCHY_PATH/default/first-run/wifi.sh"
+  bash "$ANARCHY_PATH/default/first-run/wifi.sh"
 
 if (( first_run_failed == 0 )); then
   omarchy-done mark "$FIRST_RUN_DONE"

@@ -15,7 +15,7 @@ run_bootstrap() {
   shell_bin=$(command -v "$shell_bin")
   HOME="$home" PATH="$path_value" "$shell_bin" -c '
     . "$1"
-    printf "%s\n%s\n" "$OMARCHY_PATH" "$PATH"
+    printf "%s\n%s\n" "$ANARCHY_PATH" "$PATH"
   ' sh "$bootstrap"
 }
 
@@ -50,12 +50,12 @@ mkdir -p "$tmpdir/active/bin" "$tmpdir/unrelated/bin"
 bootstrap="$tmpdir/env-bootstrap"
 sed "s#/etc/omarchy.conf#$tmpdir/omarchy.conf#g; s#/opt/rocm#$tmpdir/rocm#g" "$ROOT/default/bash/env-bootstrap" >"$bootstrap"
 
-printf 'export OMARCHY_PATH="/usr/share/omarchy"\n' >"$tmpdir/omarchy.conf"
+printf 'export ANARCHY_PATH="/usr/share/omarchy"\n' >"$tmpdir/omarchy.conf"
 mapfile -t default_result < <(run_bootstrap bash "$bootstrap" "$home" "$tmpdir/unrelated/bin:/usr/bin")
 default_path=${default_result[1]}
 
-[[ ${default_result[0]} == /usr/share/omarchy ]] || fail "env-bootstrap resolves default OMARCHY_PATH" "actual: ${default_result[0]}"
-pass "env-bootstrap resolves default OMARCHY_PATH"
+[[ ${default_result[0]} == /usr/share/omarchy ]] || fail "env-bootstrap resolves default ANARCHY_PATH" "actual: ${default_result[0]}"
+pass "env-bootstrap resolves default ANARCHY_PATH"
 assert_path_present "$default_path" "$tmpdir/unrelated/bin" "env-bootstrap preserves PATH entries in default mode"
 [[ :$default_path: == *":$tmpdir/unrelated/bin:$home/.local/share/mise/shims:/usr/bin:"* ]] ||
   fail "env-bootstrap puts mise shims just ahead of system binaries" "actual PATH: $default_path"
@@ -63,12 +63,12 @@ pass "env-bootstrap puts mise shims just ahead of system binaries, behind what t
 assert_path_present "$default_path" "$home/.local/bin" "env-bootstrap appends ~/.local/bin"
 assert_path_first "$default_path" "$home/.local/state/omarchy/agent-accounts/bin" "env-bootstrap puts the account dispatchers ahead of inherited tool binaries"
 
-printf 'export OMARCHY_PATH="%s"\n' "$tmpdir/active" >"$tmpdir/omarchy.conf"
+printf 'export ANARCHY_PATH="%s"\n' "$tmpdir/active" >"$tmpdir/omarchy.conf"
 mapfile -t linked_result < <(run_bootstrap bash "$bootstrap" "$home" "$tmpdir/unrelated/bin:/usr/bin")
 linked_path=${linked_result[1]}
 
-[[ ${linked_result[0]} == "$tmpdir/active" ]] || fail "env-bootstrap resolves linked OMARCHY_PATH" "actual: ${linked_result[0]}"
-pass "env-bootstrap resolves linked OMARCHY_PATH"
+[[ ${linked_result[0]} == "$tmpdir/active" ]] || fail "env-bootstrap resolves linked ANARCHY_PATH" "actual: ${linked_result[0]}"
+pass "env-bootstrap resolves linked ANARCHY_PATH"
 assert_path_first "$linked_path" "$home/.local/state/omarchy/agent-accounts/bin" "env-bootstrap keeps account dispatchers first in linked mode"
 assert_path_present "$linked_path" "$tmpdir/active/bin" "env-bootstrap includes the active checkout bin in linked mode"
 assert_path_present "$linked_path" "$tmpdir/unrelated/bin" "env-bootstrap preserves unrelated PATH entries in linked mode"
@@ -135,9 +135,9 @@ init_calls="$tmpdir/init-calls"
 mkdir -p "$init_bin"
 cat >"$init_bin/starship" <<'SH'
 #!/bin/bash
-echo "starship $*" >>"$OMARCHY_TEST_INIT_CALLS"
+echo "starship $*" >>"$ANARCHY_TEST_INIT_CALLS"
 if [[ $1 == "prompt" && $2 == "--continuation" ]]; then
-  printf '%s' "${OMARCHY_TEST_PS2:-.. }"
+  printf '%s' "${ANARCHY_TEST_PS2:-.. }"
   exit 0
 fi
 if [[ $1 == "time" ]]; then
@@ -145,7 +145,7 @@ if [[ $1 == "time" ]]; then
   exit 0
 fi
 cat <<EOF
-OMARCHY_TEST_STARSHIP=v1
+ANARCHY_TEST_STARSHIP=v1
 starship_preexec() { STARSHIP_START_TIME=\$($0 time); }
 starship_precmd() { STARSHIP_END_TIME=\$($0 time); }
 if [[ "\${PS0-}" != *"starship_preexec_ps0"* ]]; then
@@ -157,15 +157,15 @@ EOF
 SH
 cat >"$init_bin/zoxide" <<'SH'
 #!/bin/bash
-echo "zoxide $*" >>"$OMARCHY_TEST_INIT_CALLS"
-echo 'OMARCHY_TEST_ZOXIDE=v1'
+echo "zoxide $*" >>"$ANARCHY_TEST_INIT_CALLS"
+echo 'ANARCHY_TEST_ZOXIDE=v1'
 SH
 cat >"$init_bin/mise" <<'SH'
 #!/bin/bash
-echo "mise $*" >>"$OMARCHY_TEST_INIT_CALLS"
+echo "mise $*" >>"$ANARCHY_TEST_INIT_CALLS"
 if [[ $1 == "activate" ]]; then
   printf "export __MISE_ORIG_PATH='%s'\n" "$PATH"
-  printf "export PATH='%s:%s'\n" "$OMARCHY_TEST_MISE_TOOL_BIN" "$PATH"
+  printf "export PATH='%s:%s'\n" "$ANARCHY_TEST_MISE_TOOL_BIN" "$PATH"
   cat <<'EOF'
 _mise_hook() {
   eval "$(mise hook-env -s bash "$@")"
@@ -173,9 +173,9 @@ _mise_hook() {
 _mise_hook --force
 EOF
 elif [[ $1 == "hook-env" ]]; then
-  printf "export PATH='%s:%s'\n" "$OMARCHY_TEST_MISE_TOOL_BIN" "$PATH"
-  if [[ -n ${OMARCHY_TEST_MISE_STARSHIP_CONFIG:-} ]]; then
-    printf "export STARSHIP_CONFIG='%s'\n" "$OMARCHY_TEST_MISE_STARSHIP_CONFIG"
+  printf "export PATH='%s:%s'\n" "$ANARCHY_TEST_MISE_TOOL_BIN" "$PATH"
+  if [[ -n ${ANARCHY_TEST_MISE_STARSHIP_CONFIG:-} ]]; then
+    printf "export STARSHIP_CONFIG='%s'\n" "$ANARCHY_TEST_MISE_STARSHIP_CONFIG"
   fi
 fi
 SH
@@ -185,10 +185,10 @@ starship_cfg="$tmpdir/starship.toml"
 printf 'add_newline = true\n' >"$starship_cfg"
 
 run_init() {
-  HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" OMARCHY_PATH="$ROOT" \
-    STARSHIP_CONFIG="$starship_cfg" OMARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" \
-    OMARCHY_TEST_INIT_CALLS="$init_calls" PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
-    bash --norc -ic 'source "$OMARCHY_PATH/default/bash/init"; printf "%s:%s:%s:%s\n" "${OMARCHY_TEST_STARSHIP:-}" "${OMARCHY_TEST_ZOXIDE:-}" "$PS2" "${PATH%%:*}"' 2>/dev/null
+  HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" ANARCHY_PATH="$ROOT" \
+    STARSHIP_CONFIG="$starship_cfg" ANARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" \
+    ANARCHY_TEST_INIT_CALLS="$init_calls" PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
+    bash --norc -ic 'source "$ANARCHY_PATH/default/bash/init"; printf "%s:%s:%s:%s\n" "${ANARCHY_TEST_STARSHIP:-}" "${ANARCHY_TEST_ZOXIDE:-}" "$PS2" "${PATH%%:*}"' 2>/dev/null
 }
 
 mkdir -p "$home"
@@ -204,37 +204,37 @@ cd "$home"
 
 # Verify PS0/preexec/precmd timing uses EPOCHREALTIME (dot or comma decimal) without calling starship time
 : >"$init_calls"
-time_check=$(HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" OMARCHY_PATH="$ROOT" \
-  STARSHIP_CONFIG="$starship_cfg" OMARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" \
-  OMARCHY_TEST_INIT_CALLS="$init_calls" PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
-  bash --norc -ic 'source "$OMARCHY_PATH/default/bash/init"; : "${PS0@P}"; ps0_t="$STARSHIP_START_TIME"; starship_preexec; starship_precmd; printf "%s:%s:%s\n" "$ps0_t" "$STARSHIP_START_TIME" "$STARSHIP_END_TIME"' 2>/dev/null)
+time_check=$(HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" ANARCHY_PATH="$ROOT" \
+  STARSHIP_CONFIG="$starship_cfg" ANARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" \
+  ANARCHY_TEST_INIT_CALLS="$init_calls" PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
+  bash --norc -ic 'source "$ANARCHY_PATH/default/bash/init"; : "${PS0@P}"; ps0_t="$STARSHIP_START_TIME"; starship_preexec; starship_precmd; printf "%s:%s:%s\n" "$ps0_t" "$STARSHIP_START_TIME" "$STARSHIP_END_TIME"' 2>/dev/null)
 [[ $time_check =~ ^[0-9]{13}:[0-9]{13}:[0-9]{13}$ ]] || fail "rewritten starship time produces 13-digit epoch milliseconds" "$time_check"
 ! grep -q '^starship time' "$init_calls" || fail "starship preexec/precmd do not fork starship time" "$(<"$init_calls")"
 
 # Updating starship.toml invalidates cached PS2, including same-size edits within the same second
 printf 'continuation_prompt = ">> "\n' >"$starship_cfg"
 touch -d '@1795600000.100' "$starship_cfg"
-out_after_cfg=$(OMARCHY_TEST_PS2=">> " run_init)
+out_after_cfg=$(ANARCHY_TEST_PS2=">> " run_init)
 [[ $out_after_cfg == "v1:v1:>> :$home/.local/state/omarchy/agent-accounts/bin" ]] ||
   fail "editing STARSHIP_CONFIG invalidates cached starship PS2" "$out_after_cfg"
 
 printf 'continuation_prompt = "!! "\n' >"$starship_cfg"
 touch -d '@1795600000.900' "$starship_cfg"
-out_same_sec=$(OMARCHY_TEST_PS2="!! " run_init)
+out_same_sec=$(ANARCHY_TEST_PS2="!! " run_init)
 [[ $out_same_sec == "v1:v1:!! :$home/.local/state/omarchy/agent-accounts/bin" ]] ||
   fail "same-size edit to STARSHIP_CONFIG within the same second invalidates cached PS2" "$out_same_sec"
 
 # Project STARSHIP_CONFIG set during mise activation invalidates cached PS2
 starship_proj_cfg="$tmpdir/starship-project.toml"
 printf 'continuation_prompt = "## "\n' >"$starship_proj_cfg"
-out_mise_cfg=$(OMARCHY_TEST_MISE_STARSHIP_CONFIG="$starship_proj_cfg" OMARCHY_TEST_PS2="## " run_init)
+out_mise_cfg=$(ANARCHY_TEST_MISE_STARSHIP_CONFIG="$starship_proj_cfg" ANARCHY_TEST_PS2="## " run_init)
 [[ $out_mise_cfg == "v1:v1:## :$home/.local/state/omarchy/agent-accounts/bin" ]] ||
   fail "STARSHIP_CONFIG exported by mise activation invalidates cached starship PS2" "$out_mise_cfg"
 
 # Static continuation_prompt containing the letter 'r' still bakes PS2 into cache
 printf 'continuation_prompt = "more> "\n' >"$starship_cfg"
 : >"$init_calls"
-out_more=$(OMARCHY_TEST_PS2="more> " run_init)
+out_more=$(ANARCHY_TEST_PS2="more> " run_init)
 [[ $out_more == "v1:v1:more> :$home/.local/state/omarchy/agent-accounts/bin" ]] ||
   fail "static continuation_prompt containing 'r' bakes PS2" "$out_more"
 : >"$init_calls"
@@ -246,31 +246,31 @@ out_more=$(OMARCHY_TEST_PS2="more> " run_init)
 for dyn_line in 'continuation_prompt = "$directory> "' '"continuation_prompt" = "$directory> "'; do
   starship_dyn_cfg="$tmpdir/starship-dynamic.toml"
   printf '%s\n' "$dyn_line" >"$starship_dyn_cfg"
-  out_dyn_a=$(STARSHIP_CONFIG="$starship_dyn_cfg" OMARCHY_TEST_PS2="dirA> " \
-    HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" OMARCHY_PATH="$ROOT" \
-    OMARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" OMARCHY_TEST_INIT_CALLS="$init_calls" \
+  out_dyn_a=$(STARSHIP_CONFIG="$starship_dyn_cfg" ANARCHY_TEST_PS2="dirA> " \
+    HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" ANARCHY_PATH="$ROOT" \
+    ANARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" ANARCHY_TEST_INIT_CALLS="$init_calls" \
     PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
-    bash --norc -ic 'source "$OMARCHY_PATH/default/bash/init"; printf "%s" "$PS2"' 2>/dev/null)
-  out_dyn_b=$(STARSHIP_CONFIG="$starship_dyn_cfg" OMARCHY_TEST_PS2="dirB> " \
-    HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" OMARCHY_PATH="$ROOT" \
-    OMARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" OMARCHY_TEST_INIT_CALLS="$init_calls" \
+    bash --norc -ic 'source "$ANARCHY_PATH/default/bash/init"; printf "%s" "$PS2"' 2>/dev/null)
+  out_dyn_b=$(STARSHIP_CONFIG="$starship_dyn_cfg" ANARCHY_TEST_PS2="dirB> " \
+    HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" ANARCHY_PATH="$ROOT" \
+    ANARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" ANARCHY_TEST_INIT_CALLS="$init_calls" \
     PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
-    bash --norc -ic 'source "$OMARCHY_PATH/default/bash/init"; printf "%s" "$PS2"' 2>/dev/null)
+    bash --norc -ic 'source "$ANARCHY_PATH/default/bash/init"; printf "%s" "$PS2"' 2>/dev/null)
   [[ $out_dyn_a == "dirA> " && $out_dyn_b == "dirB> " ]] ||
     fail "dynamic continuation_prompt ($dyn_line) is evaluated live per shell" "$out_dyn_a | $out_dyn_b"
 done
 
 # Non-interactive shell with set -e completes init cleanly
-errexit_out=$(HOME="$home" XDG_CACHE_HOME="$init_cache" OMARCHY_PATH="$ROOT" \
-  OMARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" OMARCHY_TEST_INIT_CALLS="$init_calls" \
+errexit_out=$(HOME="$home" XDG_CACHE_HOME="$init_cache" ANARCHY_PATH="$ROOT" \
+  ANARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" ANARCHY_TEST_INIT_CALLS="$init_calls" \
   PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
-  bash -ec 'source "$OMARCHY_PATH/default/bash/init"; echo reached' 2>/dev/null)
+  bash -ec 'source "$ANARCHY_PATH/default/bash/init"; echo reached' 2>/dev/null)
 [[ $errexit_out == "reached" ]] || fail "init succeeds under set -e in non-interactive shells" "$errexit_out"
 
 cat >"$init_bin/starship" <<'SH'
 #!/bin/bash
-echo "starship $*" >>"$OMARCHY_TEST_INIT_CALLS"
-echo 'OMARCHY_TEST_STARSHIP=v2'
+echo "starship $*" >>"$ANARCHY_TEST_INIT_CALLS"
+echo 'ANARCHY_TEST_STARSHIP=v2'
 SH
 chmod +x "$init_bin/starship"
 touch -d "2020-01-01 00:00:00" "$init_bin/starship"
@@ -278,8 +278,8 @@ touch -d "2020-01-01 00:00:00" "$init_bin/starship"
 pass "starship (zero-fork time + PS2) and zoxide init scripts cache across shells, invalidate on changes, and mise keeps agent-accounts first on PATH"
 
 if [[ -f /usr/share/bash-completion/bash_completion ]]; then
-  TERM=xterm-256color OMARCHY_PATH="$ROOT" bash --norc -ic '
-    source "$OMARCHY_PATH/default/bash/shell"
+  TERM=xterm-256color ANARCHY_PATH="$ROOT" bash --norc -ic '
+    source "$ANARCHY_PATH/default/bash/shell"
     [[ ! -v BASH_COMPLETION_VERSINFO ]] || exit 1
     _omarchy_lazy_bash_completion git || rc=$?
     [[ ${rc:-0} == 124 && -v BASH_COMPLETION_VERSINFO ]]
@@ -287,10 +287,10 @@ if [[ -f /usr/share/bash-completion/bash_completion ]]; then
   pass "bash_completion lazy-loads on first completion request"
 fi
 
-title_out=$(HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" OMARCHY_PATH="$ROOT" \
-  STARSHIP_CONFIG="$starship_cfg" OMARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" \
-  OMARCHY_TEST_INIT_CALLS="$init_calls" PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
-  bash --norc -ic 'source "$OMARCHY_PATH/default/bash/init"; history -s "/usr/bin/agy --continue"; printf "%s" "${PS0@P}"' 2>/dev/null)
+title_out=$(HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$init_cache" ANARCHY_PATH="$ROOT" \
+  STARSHIP_CONFIG="$starship_cfg" ANARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" \
+  ANARCHY_TEST_INIT_CALLS="$init_calls" PATH="$home/.local/state/omarchy/agent-accounts/bin:$init_bin:/usr/bin" \
+  bash --norc -ic 'source "$ANARCHY_PATH/default/bash/init"; history -s "/usr/bin/agy --continue"; printf "%s" "${PS0@P}"' 2>/dev/null)
 [[ $title_out == $'\033]2;agy\007' ]] ||
   fail "interactive bash PS0 emits OSC 2 title for the running program" "$title_out"
 pass "interactive bash sets OSC 2 terminal title via PS0"
@@ -322,15 +322,15 @@ function __zoxide_hook() {
 EOF
 elif [[ $1 == "add" ]]; then
   sleep 0.3
-  printf '%s\n' "$*" >"$OMARCHY_TEST_ZOXIDE_ADD_LOG"
+  printf '%s\n' "$*" >"$ANARCHY_TEST_ZOXIDE_ADD_LOG"
 fi
 SH
 chmod +x "$zoxide_async_bin/zoxide"
 
-zoxide_async_res=$(HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$zoxide_async_cache" OMARCHY_PATH="$ROOT" \
-  OMARCHY_TEST_ZOXIDE_ADD_LOG="$zoxide_add_log" PATH="$zoxide_async_bin:/usr/bin" \
+zoxide_async_res=$(HOME="$home" TERM=xterm-256color XDG_CACHE_HOME="$zoxide_async_cache" ANARCHY_PATH="$ROOT" \
+  ANARCHY_TEST_ZOXIDE_ADD_LOG="$zoxide_add_log" PATH="$zoxide_async_bin:/usr/bin" \
   bash --norc -ic '
-    source "$OMARCHY_PATH/default/bash/init"
+    source "$ANARCHY_PATH/default/bash/init"
     builtin cd "$1"
     t0="${EPOCHREALTIME/[.,]/}"
     __zoxide_hook
@@ -361,10 +361,10 @@ printf '1\n' >"$herdr_label_file"
 cat >"$herdr_async_bin/herdr" <<'SH'
 #!/bin/bash
 if [[ $1 == "tab" && $2 == "get" ]]; then
-  [[ -f $OMARCHY_TEST_HERDR_SLOW_MARKER ]] && rm -f "$OMARCHY_TEST_HERDR_SLOW_MARKER" && sleep 0.3
-  printf '{"result":{"tab":{"label":"%s"}}}\n' "$(<"$OMARCHY_TEST_HERDR_LABEL_FILE")"
+  [[ -f $ANARCHY_TEST_HERDR_SLOW_MARKER ]] && rm -f "$ANARCHY_TEST_HERDR_SLOW_MARKER" && sleep 0.3
+  printf '{"result":{"tab":{"label":"%s"}}}\n' "$(<"$ANARCHY_TEST_HERDR_LABEL_FILE")"
 elif [[ $1 == "tab" && $2 == "rename" ]]; then
-  printf '%s\n' "$4" >"$OMARCHY_TEST_HERDR_LABEL_FILE"
+  printf '%s\n' "$4" >"$ANARCHY_TEST_HERDR_LABEL_FILE"
 fi
 SH
 chmod +x "$herdr_async_bin/herdr"
@@ -372,7 +372,7 @@ chmod +x "$herdr_async_bin/herdr"
 herdr_slow_marker="$tmpdir/herdr-slow-once"
 : >"$herdr_slow_marker"
 herdr_async_res=$(HOME="$home" XDG_STATE_HOME="$herdr_state_home" HERDR_TAB_ID="w1:t1" \
-  OMARCHY_TEST_HERDR_LABEL_FILE="$herdr_label_file" OMARCHY_TEST_HERDR_SLOW_MARKER="$herdr_slow_marker" \
+  ANARCHY_TEST_HERDR_LABEL_FILE="$herdr_label_file" ANARCHY_TEST_HERDR_SLOW_MARKER="$herdr_slow_marker" \
   PATH="$herdr_async_bin:/usr/bin" \
   bash --norc -ic '
     source "$1/default/bash/fns/herdr"

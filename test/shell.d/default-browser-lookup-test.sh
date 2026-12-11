@@ -17,11 +17,11 @@ export XDG_DATA_HOME="$test_tmp/data"
 export XDG_DATA_DIRS="$test_tmp/system"
 export XDG_CURRENT_DESKTOP=Hyprland
 export BROWSER=omarchy-launch-browser
-export OMARCHY_TEST_XDG_SETTINGS_LOG="$test_tmp/xdg-settings"
+export ANARCHY_TEST_XDG_SETTINGS_LOG="$test_tmp/xdg-settings"
 
 cat >"$mock_bin/xdg-settings" <<'SH'
 #!/bin/bash
-printf '%s\n' "${BROWSER:-unset}" >"$OMARCHY_TEST_XDG_SETTINGS_LOG"
+printf '%s\n' "${BROWSER:-unset}" >"$ANARCHY_TEST_XDG_SETTINGS_LOG"
 echo fallback.desktop
 SH
 export PATH="$mock_bin:$ROOT/bin:$PATH"
@@ -50,7 +50,7 @@ EOF
 
 [[ $(omarchy-cmd-default-browser) == "chromium.desktop" ]] ||
   fail "default browser is the first installed http handler in mimeapps.list"
-[[ ! -e $OMARCHY_TEST_XDG_SETTINGS_LOG ]] ||
+[[ ! -e $ANARCHY_TEST_XDG_SETTINGS_LOG ]] ||
   fail "default browser skips xdg-settings when mimeapps.list names one"
 
 cat >"$XDG_CONFIG_HOME/hyprland-mimeapps.list" <<'EOF'
@@ -69,7 +69,7 @@ EOF
 
 [[ $(omarchy-cmd-default-browser) == "brave-browser.desktop" ]] ||
   fail "default browser reads mimeapps.list from XDG_DATA_DIRS/applications"
-[[ ! -e $OMARCHY_TEST_XDG_SETTINGS_LOG ]] ||
+[[ ! -e $ANARCHY_TEST_XDG_SETTINGS_LOG ]] ||
   fail "default browser skips xdg-settings when data-dir mimeapps.list names one"
 
 rm "$XDG_DATA_DIRS/applications/mimeapps.list"
@@ -78,7 +78,7 @@ echo "Exec=brave %U" >"$XDG_DATA_DIRS/applications/fallback.desktop"
 
 [[ $(omarchy-cmd-default-browser) == "fallback.desktop" ]] ||
   fail "default browser falls back to xdg-settings when no listed handler is installed"
-[[ $(<"$OMARCHY_TEST_XDG_SETTINGS_LOG") == "unset" ]] ||
+[[ $(<"$ANARCHY_TEST_XDG_SETTINGS_LOG") == "unset" ]] ||
   fail "default browser unsets BROWSER before asking xdg-settings"
 
 pass "default browser reads mimeapps.list and falls back to xdg-settings"

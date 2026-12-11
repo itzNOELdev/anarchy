@@ -13,7 +13,7 @@
 set -uo pipefail
 
 script_dir="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-tunings_dir="$OMARCHY_PATH/default/camera/tunings"
+tunings_dir="$ANARCHY_PATH/default/camera/tunings"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 env_file="$config_home/omarchy/camera-relay.env"
@@ -24,8 +24,8 @@ relay_unit_name=omarchy-camera-relay.service
 guard_unit_name=omarchy-camera-guard.service
 relay_unit="$config_home/systemd/user/$relay_unit_name"
 guard_unit="$config_home/systemd/user/$guard_unit_name"
-relay_unit_source="$OMARCHY_PATH/default/systemd/user/$relay_unit_name"
-guard_unit_source="$OMARCHY_PATH/default/systemd/user/$guard_unit_name"
+relay_unit_source="$ANARCHY_PATH/default/systemd/user/$relay_unit_name"
+guard_unit_source="$ANARCHY_PATH/default/systemd/user/$guard_unit_name"
 
 relay_bin="$script_dir/omarchy-camera-relay"
 guard_bin="$script_dir/omarchy-camera-guard"
@@ -161,7 +161,7 @@ env_structural_part() {
 }
 
 live_apply_socket() {
-  local sock="${OMARCHY_CAMERA_RELAY_SOCKET:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/omarchy-camera-relay.sock}"
+  local sock="${ANARCHY_CAMERA_RELAY_SOCKET:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/omarchy-camera-relay.sock}"
   [[ -S $sock ]] || return 1
   python3 - "$sock" "${1:-}" "${2:-}" "${3:-}" "${4:-}" "${5:-}" "${6:-}" <<'PY'
 import socket, sys

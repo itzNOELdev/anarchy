@@ -64,7 +64,7 @@ run_sleep_lock() {
   read_monotonic_ms
   start_ms=$REPLY
   set +e
-  OMARCHY_TINY="${OMARCHY_TEST_TINY:-}" CALL_LOG="$call_log" STATE_DIR="$state_dir" PATH="$mock_bin:$PATH" \
+  ANARCHY_TINY="${ANARCHY_TEST_TINY:-}" CALL_LOG="$call_log" STATE_DIR="$state_dir" PATH="$mock_bin:$PATH" \
     "$sleep_lock" "${args[@]}" 2>"$journal_log"
   exit_status=$?
   set -e
@@ -442,7 +442,7 @@ fi
 SH
 chmod +x "$mock_bin/omarchy-shell" "$mock_bin/omarchy-system" "$mock_bin/systemctl"
 
-OMARCHY_TEST_TINY=1 run_sleep_lock 4000
+ANARCHY_TEST_TINY=1 run_sleep_lock 4000
 
 (( exit_status == 0 )) ||
   fail "Tiny sleep lock succeeds once the compositor exits" "exit: $exit_status"
@@ -480,7 +480,7 @@ printf 'wayland-wm@hyprland.desktop.service loaded deactivating stop-sigterm Mai
 SH
 chmod +x "$mock_bin/omarchy-system" "$mock_bin/systemctl"
 
-OMARCHY_TEST_TINY=1 run_sleep_lock 400
+ANARCHY_TEST_TINY=1 run_sleep_lock 400
 
 (( exit_status != 0 )) ||
   fail "Tiny sleep lock fails when the compositor never exits"

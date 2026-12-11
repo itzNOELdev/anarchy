@@ -7,12 +7,12 @@ trap 'rm -rf "$boundary_tmp"' EXIT
 export SUDO_TEST_ROOT="$boundary_tmp/omarchy"
 export SUDO_TEST_LOG="$boundary_tmp/events"
 export SUDO_TEST_CACHE="$boundary_tmp/cache"
-export OMARCHY_PATH="$SUDO_TEST_ROOT"
+export ANARCHY_PATH="$SUDO_TEST_ROOT"
 export SUDO_TEST_HOME="$boundary_tmp/home"
 # The machine the render reads its region marker from. It starts global; a test
 # writes etc/omarchy/region here to model a regional install, never the host's.
 export SUDO_TEST_TARGET="$boundary_tmp/target"
-export OMARCHY_REGION_FILE="$SUDO_TEST_TARGET/etc/omarchy/region"
+export ANARCHY_REGION_FILE="$SUDO_TEST_TARGET/etc/omarchy/region"
 mkdir -p "$SUDO_TEST_HOME" "$SUDO_TEST_TARGET/etc"
 mkdir -p "$SUDO_TEST_ROOT/bin" "$SUDO_TEST_ROOT/mock" "$SUDO_TEST_ROOT/default"
 : >"$SUDO_TEST_LOG"

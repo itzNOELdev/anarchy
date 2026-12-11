@@ -12,8 +12,8 @@ list_bindings() {
   local home="$1"
   local epilogue="${2:-}"
 
-  HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_STATE_HOME="$home/.local/state" OMARCHY_PATH="$ROOT" OMARCHY_BINDING_EPILOGUE="$epilogue" lua - <<'LUA'
-package.path = os.getenv("HOME") .. "/.config/?.lua;" .. os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+  HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_STATE_HOME="$home/.local/state" ANARCHY_PATH="$ROOT" ANARCHY_BINDING_EPILOGUE="$epilogue" lua - <<'LUA'
+package.path = os.getenv("HOME") .. "/.config/?.lua;" .. os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
 local function proxy()
   return setmetatable({}, {
@@ -72,7 +72,7 @@ hl = setmetatable({
 
 require("default.hypr.omarchy")
 
-local epilogue = os.getenv("OMARCHY_BINDING_EPILOGUE") or ""
+local epilogue = os.getenv("ANARCHY_BINDING_EPILOGUE") or ""
 if epilogue ~= "" then
   assert(load(epilogue))()
 end

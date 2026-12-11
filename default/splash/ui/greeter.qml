@@ -11,7 +11,7 @@ import Quickshell.Services.Greetd
 ShellRoot {
   id: root
 
-  readonly property string user: Quickshell.env("OMARCHY_GREETER_USER") ?? ""
+  readonly property string user: Quickshell.env("ANARCHY_GREETER_USER") ?? ""
   // default/splash/login-session, which autologin starts too.
   readonly property var session: ["/usr/share/omarchy/default/splash/login-session"]
 
@@ -27,8 +27,8 @@ ShellRoot {
   // The layouts default/splash/greeter exported, which Hyprland switches
   // between on a click or Shift+Tab (Splash.qml).
   readonly property Layouts layouts: Layouts {
-    layout: Quickshell.env("OMARCHY_SPLASH_XKBLAYOUT") ?? ""
-    variant: Quickshell.env("OMARCHY_SPLASH_XKBVARIANT") ?? ""
+    layout: Quickshell.env("ANARCHY_SPLASH_XKBLAYOUT") ?? ""
+    variant: Quickshell.env("ANARCHY_SPLASH_XKBVARIANT") ?? ""
     onIndexChanged: {
       switchLayout.command = ["hyprctl", "switchxkblayout", "all", String(index)]
       switchLayout.running = true

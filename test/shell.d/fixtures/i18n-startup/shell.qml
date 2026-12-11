@@ -62,7 +62,7 @@ ShellRoot {
 
   FileView {
     id: pluginDirectory
-    path: Quickshell.env("OMARCHY_TEST_PLUGIN_DIRECTORY")
+    path: Quickshell.env("ANARCHY_TEST_PLUGIN_DIRECTORY")
     preload: false
     blockAllReads: true
     watchChanges: true
@@ -71,7 +71,7 @@ ShellRoot {
 
   FileView {
     id: result
-    path: Quickshell.env("OMARCHY_TEST_RESULT")
+    path: Quickshell.env("ANARCHY_TEST_RESULT")
     preload: false
     printErrors: false
     blockWrites: true

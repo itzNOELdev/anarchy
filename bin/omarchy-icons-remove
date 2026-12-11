@@ -50,7 +50,7 @@ rm -rf "$SET_PATH"
 # that set as Omarchy ships it.
 redraw=false
 if [[ $(omarchy-icons-current --id) == "$SET_NAME" ]]; then
-  [[ -d $OMARCHY_PATH/icons/$SET_NAME ]] || rm -f "$CURRENT/icons.name"
+  [[ -d $ANARCHY_PATH/icons/$SET_NAME ]] || rm -f "$CURRENT/icons.name"
   redraw=true
 fi
 

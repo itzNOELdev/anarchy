@@ -291,7 +291,7 @@ const makeScope = () => {
 }
 JS
 
-# requester.py finds the agent a pkexec prompt comes from in OMARCHY_PROC_ROOT:
+# requester.py finds the agent a pkexec prompt comes from in ANARCHY_PROC_ROOT:
 # this user's pkexec running the prompt's command line, then up its parents.
 uid=$(id -u)
 proc_dir=$(mktemp -d)
@@ -309,7 +309,7 @@ fake_process() { # pid ppid comm uid [arguments...]
 }
 
 requester() {
-  OMARCHY_PROC_ROOT="$proc_dir" python3 "$ROOT/shell/plugins/polkit/requester.py" "$1"
+  ANARCHY_PROC_ROOT="$proc_dir" python3 "$ROOT/shell/plugins/polkit/requester.py" "$1"
 }
 
 long=(/usr/bin/pacman -S --noconfirm valkey redis-cli sidekiq-dashboard postgresql-libs)

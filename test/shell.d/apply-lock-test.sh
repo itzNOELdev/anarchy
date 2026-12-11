@@ -147,7 +147,7 @@ prepare_helper() {
         }
         next
       }
-      if (line == "resume_hook_src=\"$OMARCHY_PATH/default/systemd/system-sleep/fprintd-resume\"") {
+      if (line == "resume_hook_src=\"$ANARCHY_PATH/default/systemd/system-sleep/fprintd-resume\"") {
         print "resume_hook_src=\"" hook_src "\""
         next
       }
@@ -155,7 +155,7 @@ prepare_helper() {
         print "resume_hook_dst=\"" hook_dst "\""
         next
       }
-      if (line == "stop_timeout_src=\"$OMARCHY_PATH/default/systemd/system/fprintd.service.d/10-stop-timeout.conf\"") {
+      if (line == "stop_timeout_src=\"$ANARCHY_PATH/default/systemd/system/fprintd.service.d/10-stop-timeout.conf\"") {
         print "stop_timeout_src=\"" timeout_src "\""
         next
       }
@@ -201,7 +201,7 @@ reset_runtime_files() {
 run_as_root() {
   local helper="$1" description="$2" output
 
-  if ! output=$(PATH="$poison_bin:/usr/bin:/bin" OMARCHY_INSTALL_USER="$target_user" \
+  if ! output=$(PATH="$poison_bin:/usr/bin:/bin" ANARCHY_INSTALL_USER="$target_user" \
     "${root_runner[@]}" /bin/bash "$helper" 2>&1); then
     fail "$description" "$output"
   fi
@@ -266,7 +266,7 @@ pass "empty enrollment removes fingerprint authentication and its resume recover
 for source in "$hook_source" "$timeout_source"; do
   reset_runtime_files
   mv "$source" "$source.saved"
-  if PATH="$poison_bin:/usr/bin:/bin" OMARCHY_INSTALL_USER="$target_user" \
+  if PATH="$poison_bin:/usr/bin:/bin" ANARCHY_INSTALL_USER="$target_user" \
     "${root_runner[@]}" /bin/bash "$patched_helper" >"$test_tmp/failed-install" 2>&1; then
     fail "missing recovery source must fail installation"
   fi

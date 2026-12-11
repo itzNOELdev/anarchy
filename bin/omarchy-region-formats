@@ -6,9 +6,9 @@
 
 set -euo pipefail
 
-locales_json=$OMARCHY_PATH/default/i18n/locales.json
-regions_json=$OMARCHY_PATH/default/i18n/regions.json
-samples_json=$OMARCHY_PATH/default/i18n/format-samples.json
+locales_json=$ANARCHY_PATH/default/i18n/locales.json
+regions_json=$ANARCHY_PATH/default/i18n/regions.json
+samples_json=$ANARCHY_PATH/default/i18n/format-samples.json
 
 source omarchy-locale-session
 

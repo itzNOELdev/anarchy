@@ -60,8 +60,8 @@ run_collector() {
     PATH="$WORK/bin" \
     LANG=C.UTF-8 \
     ${TZ+TZ="$TZ"} \
-    OMARCHY_PATH="$ROOT" \
-    OMARCHY_LANGUAGE_FILE="$OMARCHY_LANGUAGE_FILE" \
+    ANARCHY_PATH="$ROOT" \
+    ANARCHY_LANGUAGE_FILE="$ANARCHY_LANGUAGE_FILE" \
     XDG_CONFIG_HOME="$home/.config" \
     XDG_DATA_HOME="$home/.local/share" \
     XDG_STATE_HOME="$home/.local/state" \
@@ -1471,7 +1471,7 @@ fi
 # under Z.ai no longer stands once config.toml sends it elsewhere.
 mkdir -p "$WORK/codex-routes-cached"
 run_cached_zai() {
-  env -i HOME="$CODEX_ROUTES_HOME" PATH="$WORK/bin" LANG=C.UTF-8 ${TZ+TZ="$TZ"} OMARCHY_PATH="$ROOT" OMARCHY_LANGUAGE_FILE="$OMARCHY_LANGUAGE_FILE" \
+  env -i HOME="$CODEX_ROUTES_HOME" PATH="$WORK/bin" LANG=C.UTF-8 ${TZ+TZ="$TZ"} ANARCHY_PATH="$ROOT" ANARCHY_LANGUAGE_FILE="$ANARCHY_LANGUAGE_FILE" \
     XDG_CONFIG_HOME="$CODEX_ROUTES_HOME/.config" XDG_DATA_HOME="$CODEX_ROUTES_HOME/.local/share" XDG_STATE_HOME="$CODEX_ROUTES_HOME/.local/state" \
     XDG_CACHE_HOME="$CODEX_ROUTES_HOME/.cache" XDG_RUNTIME_DIR="$CODEX_ROUTES_HOME/.run" \
     http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9 \

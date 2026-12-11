@@ -11,7 +11,7 @@ A restart has a cover too (`shell/restart-cover.qml`): a still of each screen th
 
 IPC is the canonical way for CLIs to talk to a running shell —
 `omarchy-shell` forwards a call and fails when the shell is not running
-(`-q` makes it quiet best-effort; `OMARCHY_SHELL_IPC_TIMEOUT` bounds the
+(`-q` makes it quiet best-effort; `ANARCHY_SHELL_IPC_TIMEOUT` bounds the
 wait).
 
 ## Plugin manifest

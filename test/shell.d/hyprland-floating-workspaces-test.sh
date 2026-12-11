@@ -384,7 +384,7 @@ function latest_open_rule(index)
   return found
 end
 
-dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.helpers")
 LUA
 
@@ -392,7 +392,7 @@ run_lua() {
   local script=$1
   shift
   printf 'dofile("%s")\n%s\n' "$lua_harness" "$script" >"$tmpdir/case.lua"
-  env HOME="$home_dir" XDG_STATE_HOME="$state_home" OMARCHY_PATH="$ROOT" "$@" lua "$tmpdir/case.lua"
+  env HOME="$home_dir" XDG_STATE_HOME="$state_home" ANARCHY_PATH="$ROOT" "$@" lua "$tmpdir/case.lua"
 }
 
 rm -rf "$modes_dir"

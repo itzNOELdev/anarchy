@@ -436,7 +436,7 @@ grok) home_env="GROK_HOME" ;;
 *) home_env="" ;;
 esac
 if [[ -n $home_env ]]; then
-  account_pin="OMARCHY_AGENT_${agent^^}_HOME"
+  account_pin="ANARCHY_AGENT_${agent^^}_HOME"
   if [[ $account_home_overridden == "true" ]]; then
     account_env=(env -u "$home_env" "$account_pin=$account_home_override")
     [[ -n $account_home_override ]] && account_env+=("$home_env=$account_home_override")

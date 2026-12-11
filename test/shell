@@ -213,7 +213,7 @@ fi
 # Share the headless nested Hyprland lifecycle with test/headless so
 # compositor/Quickshell tests never appear on or steal focus from the user's
 # active screen. Fails closed if a live Wayland socket is present and the
-# private compositor cannot be established; set OMARCHY_TEST_USE_LIVE_COMPOSITOR=1
+# private compositor cannot be established; set ANARCHY_TEST_USE_LIVE_COMPOSITOR=1
 # to use the live session directly (e.g. inside a disposable CI VM).
 source "$ROOT/test/headless"
 trap headless_cleanup EXIT
@@ -244,10 +244,10 @@ run_one() {
     WAYLAND_DISPLAY="$HEADLESS_WL" \
     HYPRLAND_INSTANCE_SIGNATURE="$HEADLESS_SIG" \
     DBUS_SESSION_BUS_ADDRESS="$HEADLESS_DBUS" \
-    OMARCHY_TEST_HEADLESS_ACTIVE=1 \
+    ANARCHY_TEST_HEADLESS_ACTIVE=1 \
       bash "$test" >"$workdir/$name.out" 2>&1 || status=$?
   else
-    OMARCHY_TEST_HEADLESS_ACTIVE="${OMARCHY_TEST_HEADLESS_ACTIVE:-${HEADLESS_RT:+1}}" \
+    ANARCHY_TEST_HEADLESS_ACTIVE="${ANARCHY_TEST_HEADLESS_ACTIVE:-${HEADLESS_RT:+1}}" \
       bash "$test" >"$workdir/$name.out" 2>&1 || status=$?
   fi
   read -r end _ </proc/uptime
@@ -268,7 +268,7 @@ if (( ${#parallel_noncomp_tests[@]} > 0 )); then
     xargs -0 -P "$(nproc)" -n 1 bash -c 'run_one "$1" 0' _
 fi
 if (( ${#parallel_comp_tests[@]} > 0 )); then
-  comp_jobs="${OMARCHY_TEST_COMP_JOBS:-}"
+  comp_jobs="${ANARCHY_TEST_COMP_JOBS:-}"
   if [[ -z $comp_jobs ]]; then
     if [[ -n $HEADLESS_RT ]]; then
       comp_jobs=$(nproc)

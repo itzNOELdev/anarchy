@@ -5,7 +5,7 @@
 
 set -e
 
-TPM_DEVICE=${OMARCHY_TPM_DEVICE:-/dev/tpmrm0}
+TPM_DEVICE=${ANARCHY_TPM_DEVICE:-/dev/tpmrm0}
 AGENT_SOCKET="$XDG_RUNTIME_DIR/ssh-tpm-agent.sock"
 ENV_FILE="$HOME/.config/environment.d/95-ssh-tpm-agent.conf"
 DROP_IN="$HOME/.config/systemd/user/ssh-tpm-agent.service.d/10-omarchy.conf"

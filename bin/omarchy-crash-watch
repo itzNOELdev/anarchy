@@ -21,15 +21,15 @@ readonly OOM_GLYPH=$'\U000f035b'
 
 # Crash loops dump core repeatedly, so announce each program at most once a
 # window.
-readonly dedupe_seconds=${OMARCHY_CRASH_DEDUPE_SECONDS:-60}
+readonly dedupe_seconds=${ANARCHY_CRASH_DEDUPE_SECONDS:-60}
 
 # Suppress secondary crash toasts briefly after an OOM kill: when systemd-oomd
 # kills an app's scope, sibling or parent processes (such as Chrome's browser
 # process) often trap and dump core right afterward.
-readonly oom_grace_seconds=${OMARCHY_OOM_CRASH_GRACE_SECONDS:-15}
+readonly oom_grace_seconds=${ANARCHY_OOM_CRASH_GRACE_SECONDS:-15}
 
 # Extended regex of process names never worth announcing.
-readonly ignore_pattern=${OMARCHY_CRASH_IGNORE:-}
+readonly ignore_pattern=${ANARCHY_CRASH_IGNORE:-}
 
 declare -A last_notified
 declare -A last_oom_notified

@@ -64,13 +64,13 @@ write_conflict_report() {
 
 update_env() {
   printf '%s\n' \
-    "OMARCHY_REPLACED_DIR=$test_tmp/replaced" \
+    "ANARCHY_REPLACED_DIR=$test_tmp/replaced" \
     "PACMAN_ATTEMPTS=$test_tmp/attempts" \
     "PACMAN_CALLS=$test_tmp/calls" \
     "CONFLICT_REPORT=$test_tmp/report" \
     "OWNED_PATHS=" \
-    "OMARCHY_UPDATE_UNATTENDED=${OMARCHY_UPDATE_UNATTENDED:-}" \
-    "OMARCHY_UPDATE_INTERACTIVE=${OMARCHY_UPDATE_INTERACTIVE:-}" \
+    "ANARCHY_UPDATE_UNATTENDED=${ANARCHY_UPDATE_UNATTENDED:-}" \
+    "ANARCHY_UPDATE_INTERACTIVE=${ANARCHY_UPDATE_INTERACTIVE:-}" \
     "PATH=$stub_bin:$ROOT/bin:$PATH"
 }
 
@@ -145,7 +145,7 @@ grep -q 'omarchy update' "$test_tmp/err" ||
 pass "a package conflict with no terminal reports instead of hanging"
 
 write_conflict_report
-if OMARCHY_UPDATE_UNATTENDED=1 run_on_terminal; then
+if ANARCHY_UPDATE_UNATTENDED=1 run_on_terminal; then
   fail "an unattended update stops on a prompt nobody answers"
 fi
 (($(cat "$test_tmp/attempts") == 1)) ||
@@ -155,7 +155,7 @@ pass "-y is kept: an unattended update never waits on an answer"
 # The interactive upgrade skips the error capture the handler depends on, so
 # reaching it any other way would lose the report that drives every recovery.
 write_conflict_report
-if OMARCHY_UPDATE_INTERACTIVE=1 run_headless; then
+if ANARCHY_UPDATE_INTERACTIVE=1 run_headless; then
   fail "a caller reaches the interactive upgrade on its own"
 fi
 [[ $(call_line 1 args) == *"--noconfirm"* ]] ||

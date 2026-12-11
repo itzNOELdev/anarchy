@@ -37,8 +37,8 @@ USAGE
 fi
 
 (( $# >= 2 )) || fail "Usage: omarchy-shell <target> <method> [args...]"
-[[ -n ${OMARCHY_PATH:-} ]] || fail "OMARCHY_PATH is not set"
-[[ -f $OMARCHY_PATH/shell/shell.qml ]] || fail "omarchy-shell config not found: $OMARCHY_PATH/shell/shell.qml"
+[[ -n ${ANARCHY_PATH:-} ]] || fail "ANARCHY_PATH is not set"
+[[ -f $ANARCHY_PATH/shell/shell.qml ]] || fail "omarchy-shell config not found: $ANARCHY_PATH/shell/shell.qml"
 
 # qs matches instances by display, and a caller from outside the session (an
 # ssh or TTY omarchy-restart-shell, and the migrations it runs for) has none,
@@ -72,7 +72,7 @@ fi
 # request is out is reported, not retried: the call may already have run.
 # Like qs ipc, the socket belongs to one shell, the one running this config on
 # this display, and the shell derives its name from the same two values.
-socket_id=$(printf '%s\n%s' "$OMARCHY_PATH/shell" "${WAYLAND_DISPLAY:-}" | md5sum)
+socket_id=$(printf '%s\n%s' "$ANARCHY_PATH/shell" "${WAYLAND_DISPLAY:-}" | md5sum)
 socket="${XDG_RUNTIME_DIR:-/run/user/$UID}/omarchy-shell-${socket_id:0:16}.sock"
 request="$*"
 if [[ -S $socket && $request != *$'\x1e'* && $request != *$'\x1f'* ]]; then
@@ -83,7 +83,7 @@ if [[ -S $socket && $request != *$'\x1e'* && $request != *$'\x1f'* ]]; then
   # socat waits as long as the shell takes; the timeout alone bounds the call.
   # Its own errors land in the reply too, so a connection it could not make
   # is told apart from one that failed after the request went out.
-  reply=$(printf '%s\x1e' "$request" | timeout --kill-after=1s "${OMARCHY_SHELL_IPC_TIMEOUT:-2s}" socat -t 86400 - "UNIX-CONNECT:$socket" 2>&1)
+  reply=$(printf '%s\x1e' "$request" | timeout --kill-after=1s "${ANARCHY_SHELL_IPC_TIMEOUT:-2s}" socat -t 86400 - "UNIX-CONNECT:$socket" 2>&1)
 
   # An answer counts only once its record separator arrived: a reply cut off
   # partway must not pass for the whole of it.
@@ -110,15 +110,15 @@ fi
 # The -- keeps function names that shadow qs subcommands (e.g. show) as
 # positionals. qs reports connection failures with a nonzero exit, but IPC-level
 # failures (unknown target/function, bad arguments) go to stdout with exit 0.
-ipc_timeout=${OMARCHY_SHELL_IPC_TIMEOUT:-2s}
-output=$(QT_QPA_PLATFORMTHEME="" QT_NO_XDG_DESKTOP_PORTAL=1 timeout --kill-after=1s "$ipc_timeout" qs ipc -n -p "$OMARCHY_PATH/shell" call -- "$@" 2>/dev/null)
+ipc_timeout=${ANARCHY_SHELL_IPC_TIMEOUT:-2s}
+output=$(QT_QPA_PLATFORMTHEME="" QT_NO_XDG_DESKTOP_PORTAL=1 timeout --kill-after=1s "$ipc_timeout" qs ipc -n -p "$ANARCHY_PATH/shell" call -- "$@" 2>/dev/null)
 ipc_status=$?
 
 if (( ipc_status == 124 || ipc_status == 137 )); then
   fail "omarchy-shell is not responding"
 elif (( ipc_status != 0 )); then
   # After dev-link/dev-unlink (or omarchy channel set dev) before reboot, a
-  # caller using the configured install tree points at the new OMARCHY_PATH
+  # caller using the configured install tree points at the new ANARCHY_PATH
   # while the running desktop shell still serves the session path exported at
   # login (see omarchy-restart-shell). Fail closed by redirecting only exact
   # non-config-mutating session calls once qs exits 255 with its no-instance
@@ -130,18 +130,18 @@ elif (( ipc_status != 0 )); then
     "omarchy.system-update"$'\x1f'"clear" | \
     "background"$'\x1f'"set" | "shell"$'\x1f'"ping")
       if (( ipc_status == 255 )) && [[ $output == "No running instances for"* ]]; then
-        conf="${OMARCHY_CONF_FILE:-/etc/omarchy.conf}"
+        conf="${ANARCHY_CONF_FILE:-/etc/omarchy.conf}"
         # shellcheck source=/dev/null
-        configured=$(unset OMARCHY_PATH; [[ -r $conf ]] && . "$conf" 2>/dev/null; printf '%s' "${OMARCHY_PATH:-/usr/share/omarchy}")
-        if [[ $OMARCHY_PATH -ef $configured ]]; then
+        configured=$(unset ANARCHY_PATH; [[ -r $conf ]] && . "$conf" 2>/dev/null; printf '%s' "${ANARCHY_PATH:-/usr/share/omarchy}")
+        if [[ $ANARCHY_PATH -ef $configured ]]; then
           session=$(timeout --kill-after=0.1s 0.25s busctl --user --timeout=250ms -j get-property \
             org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager Environment 2>/dev/null |
-            jq -r '.data[] | select(startswith("OMARCHY_PATH=")) | sub("^OMARCHY_PATH="; "")' 2>/dev/null | tail -n 1)
-          if [[ -n $session && ! $session -ef $OMARCHY_PATH && -f $session/shell/shell.qml ]]; then
+            jq -r '.data[] | select(startswith("ANARCHY_PATH=")) | sub("^ANARCHY_PATH="; "")' 2>/dev/null | tail -n 1)
+          if [[ -n $session && ! $session -ef $ANARCHY_PATH && -f $session/shell/shell.qml ]]; then
             quiet=()
             (( QUIET )) && quiet=(-q)
-            # Drop BASH_ENV via env so even a readonly startup hook cannot reset OMARCHY_PATH.
-            exec env -u BASH_ENV OMARCHY_PATH="$session" "$0" "${quiet[@]}" "$@"
+            # Drop BASH_ENV via env so even a readonly startup hook cannot reset ANARCHY_PATH.
+            exec env -u BASH_ENV ANARCHY_PATH="$session" "$0" "${quiet[@]}" "$@"
           fi
         fi
       fi

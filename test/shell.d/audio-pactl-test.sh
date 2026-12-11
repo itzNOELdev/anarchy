@@ -436,14 +436,14 @@ run_tuning_on() {
   fi
   : >"$tuning_calls"
   PATH="$tuning_bin:$PATH" \
-    OMARCHY_PATH="$tuning_root" \
+    ANARCHY_PATH="$tuning_root" \
     XDG_CONFIG_HOME="$tuning_work/config" \
     TUNING_CALLS="$tuning_calls" \
     TUNING_STATE="$tuning_state" \
     WIREPLUMBER_STATE_DIR="$tuning_state/wireplumber" \
-    OMARCHY_AUDIO_TUNING_WAIT_TRIES=2 \
-    OMARCHY_AUDIO_TUNING_WAIT_DELAY=0 \
-    OMARCHY_AUDIO_TUNING_PERSIST_DELAY=0 \
+    ANARCHY_AUDIO_TUNING_WAIT_TRIES=2 \
+    ANARCHY_AUDIO_TUNING_WAIT_DELAY=0 \
+    ANARCHY_AUDIO_TUNING_PERSIST_DELAY=0 \
     "$@" "$ROOT/bin/omarchy-audio-tuning" on
 }
 

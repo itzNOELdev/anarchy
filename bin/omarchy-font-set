@@ -24,7 +24,7 @@ esac
 
 # Install has no session to tell, and its chroot can share the host's processes.
 headless=false
-[[ ${OMARCHY_FONT_HEADLESS:-} == "1" ]] && headless=true
+[[ ${ANARCHY_FONT_HEADLESS:-} == "1" ]] && headless=true
 
 if ! fc-list | grep -Fqi -- "$font_name"; then
   echo "Font '$font_name' not found."

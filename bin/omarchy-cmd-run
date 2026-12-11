@@ -142,7 +142,7 @@ def find_helper(name: str) -> str:
     found = shutil.which(name)
     if found:
         return found
-    omarchy_path = os.environ.get("OMARCHY_PATH", "")
+    omarchy_path = os.environ.get("ANARCHY_PATH", "")
     if omarchy_path:
         candidate = os.path.join(omarchy_path, "bin", name)
         if os.access(candidate, os.X_OK):

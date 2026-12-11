@@ -7,10 +7,10 @@ require_command xkbcli
 
 resolved_input_for() {
   local module="$1"
-  OMARCHY_PATH="$ROOT" OMARCHY_MODULE="$module" OMARCHY_VCONSOLE="${2-}" lua - <<'LUA'
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+  ANARCHY_PATH="$ROOT" ANARCHY_MODULE="$module" ANARCHY_VCONSOLE="${2-}" lua - <<'LUA'
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
-local vconsole = os.getenv("OMARCHY_VCONSOLE")
+local vconsole = os.getenv("ANARCHY_VCONSOLE")
 local real_open = io.open
 
 io.open = function(path, mode)
@@ -36,7 +36,7 @@ io.open = function(path, mode)
     return real_open(path, mode)
   end
 
-  -- An unset OMARCHY_VCONSOLE reaches Lua as "", never nil, so the cases that
+  -- An unset ANARCHY_VCONSOLE reaches Lua as "", never nil, so the cases that
   -- ask for a missing /etc/vconsole.conf need the empty string to fail the open.
   if not vconsole or vconsole == "" then
     return nil
@@ -59,7 +59,7 @@ hl = {
 
 o = { window = function() end }
 
-require(os.getenv("OMARCHY_MODULE"))
+require(os.getenv("ANARCHY_MODULE"))
 LUA
 }
 
@@ -183,8 +183,8 @@ assert_input "existing US + Serbian Latin keeps the desktop toggle shortcut" "[u
 assert_input "Serbian Latin + US keeps the desktop toggle shortcut" "[rs,us] [latin,] [$toggle_options]" $'XKBLAYOUT=rs,us\nXKBVARIANT=latin,\n'
 assert_input "Serbian Cyrillic gets US first and a layout toggle on the desktop" "[us,rs] [,] [$toggle_options]" $'XKBLAYOUT=rs\n'
 
-altgr_calls=$(OMARCHY_PATH="$ROOT" lua - <<'LUA'
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+altgr_calls=$(ANARCHY_PATH="$ROOT" lua - <<'LUA'
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local real_open = io.open
 io.open = function(path, mode)
   if path:match("/omarchy/keyboard%-layouts$") then

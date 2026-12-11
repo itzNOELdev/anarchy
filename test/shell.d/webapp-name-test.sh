@@ -19,7 +19,7 @@ run_install() {
 }
 
 run_remove() {
-  HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" OMARCHY_REMOVE_NOTIFY=false \
+  HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
     "$ROOT/bin/omarchy-webapp-remove" "$@"
 }
 
@@ -119,7 +119,7 @@ pass "webapp remove reaches a nested legacy launcher"
 
 # Removing by name on a machine with no applications directory yet must stay
 # quiet: omarchy-remove-gaming-xbox-cloud calls it without hiding stderr.
-noise=$(HOME="$tmp_dir/empty" PATH="$tmp_dir/bin:$PATH" OMARCHY_REMOVE_NOTIFY=false \
+noise=$(HOME="$tmp_dir/empty" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
   "$ROOT/bin/omarchy-webapp-remove" "Xbox Cloud Gaming" 2>&1 >/dev/null)
 [[ -n $noise ]] &&
   fail "webapp remove stays quiet with no applications directory" "$noise"
@@ -150,7 +150,7 @@ tui_inject_file="$apps_dir/$tui_inject_name.desktop"
   fail "tui install escapes newlines so they cannot inject a second Exec" "$(cat "$tui_inject_file")"
 rm -f "$tui_inject_file"
 
-if HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" OMARCHY_REMOVE_NOTIFY=false \
+if HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
   "$ROOT/bin/omarchy-tui-remove" "../victim" >/dev/null 2>&1; then
   fail "tui remove rejects a traversal name"
 fi
@@ -174,7 +174,7 @@ if HOME="$tmp_dir/home" PATH="$tmp_dir/failbin:$PATH" \
 fi
 [[ -f "$icons_dir/$punct_icon.png" ]] ||
   fail "failed tui icon download preserves the existing installed icon"
-HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" OMARCHY_REMOVE_NOTIFY=false \
+HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
   "$ROOT/bin/omarchy-tui-remove" "!!!" >/dev/null
 [[ ! -e "$apps_dir/!!!.desktop" && ! -e "$icons_dir/$punct_icon.png" ]] ||
   fail "tui remove deletes both launcher and fallback icon for punctuation-only names"

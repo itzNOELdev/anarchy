@@ -8,7 +8,7 @@
 # light theme where there is one. A vendor without a mark of its own gets the
 # local model's.
 id=${1:?Usage: omarchy-agent-logo <claude|codex|grok|vendor>}
-assets="$OMARCHY_PATH/shell/plugins/agents/assets"
+assets="$ANARCHY_PATH/shell/plugins/agents/assets"
 
 if [[ ! $id =~ ^[a-z0-9-]+$ || ! -f $assets/$id.svg ]]; then
   id="local"

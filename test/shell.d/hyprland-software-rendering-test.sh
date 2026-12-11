@@ -132,7 +132,7 @@ log="$test_tmp/log"
 
 run_session_start() {
   : >"$log"
-  HOME="$test_tmp/home" PATH="$stub_bin:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" \
+  HOME="$test_tmp/home" PATH="$stub_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
     XDG_RUNTIME_DIR="$runtime" HYPRLAND_INSTANCE_SIGNATURE="$signature" FAKE_LOG="$log" \
     FAKE_STATUS="$1" FAKE_RENDERER="${2:-}" FAKE_ANIMATIONS="${3:-false}" FAKE_SERVER_AFTER="${4-0}" \
     "$ROOT/bin/omarchy-hyprland-software-rendering" 2>"$test_tmp/stderr"
@@ -210,7 +210,7 @@ pass "an unreadable animations setting after the reload is logged, not guessed"
 # names exactly what the user kept.
 reset_session
 : >"$log"
-HOME="$test_tmp/home" PATH="$stub_bin:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" \
+HOME="$test_tmp/home" PATH="$stub_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
   XDG_RUNTIME_DIR="$runtime" HYPRLAND_INSTANCE_SIGNATURE="$signature" FAKE_LOG="$log" \
   FAKE_STATUS=0 FAKE_RENDERER="llvmpipe (LLVM 23.1.4, 128 bits)" FAKE_ANIMATIONS=false FAKE_BLUR=true FAKE_SERVER_AFTER=0 \
   "$ROOT/bin/omarchy-hyprland-software-rendering" 2>/dev/null
@@ -244,9 +244,9 @@ pass "a GPU or unreadable renderer leaves the session alone"
 # software-rendering defaults, then a saved toggle. Prints the final
 # animations, blur and shadow settings.
 run_config() {
-  HOME="$test_tmp/home" XDG_RUNTIME_DIR="$runtime" HYPRLAND_INSTANCE_SIGNATURE="$signature" OMARCHY_PATH="$ROOT" \
+  HOME="$test_tmp/home" XDG_RUNTIME_DIR="$runtime" HYPRLAND_INSTANCE_SIGNATURE="$signature" ANARCHY_PATH="$ROOT" \
     TOGGLE="${1:-}" lua - <<'LUA'
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local values = {}
 local function merge(target, source)
   for key, value in pairs(source) do
@@ -273,7 +273,7 @@ require("default.hypr.helpers")
 hl.config({ animations = { enabled = true }, decoration = { blur = { enabled = false }, shadow = { enabled = false } } })
 require("default.hypr.software-rendering")
 if os.getenv("TOGGLE") ~= "" then
-  dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/toggles/" .. os.getenv("TOGGLE") .. ".lua")
+  dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/toggles/" .. os.getenv("TOGGLE") .. ".lua")
 end
 print(string.format("animations=%s blur=%s shadow=%s", tostring(values.animations.enabled),
   tostring(values.decoration.blur.enabled), tostring(values.decoration.shadow.enabled)))

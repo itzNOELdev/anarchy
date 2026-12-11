@@ -12,7 +12,7 @@ require_command pacman-conf
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-export OMARCHY_PATH="$ROOT"
+export ANARCHY_PATH="$ROOT"
 source "$ROOT/default/helpers/pacman.sh"
 
 platforms="x86 aarch64 aarch64-apple"

@@ -55,7 +55,7 @@ def theme_color(key: str) -> str:
 
 
 def main() -> int:
-  if os.environ.get("OMARCHY_TINY") != "1":
+  if os.environ.get("ANARCHY_TINY") != "1":
     return 0
 
   # Quick theme switches run this side by side; one at a time, each sees the
@@ -63,7 +63,7 @@ def main() -> int:
   lock = open(os.environ["XDG_RUNTIME_DIR"] + "/omarchy-theme-set-tiny.lock", "w")
   fcntl.flock(lock, fcntl.LOCK_EX)
 
-  mask = os.environ["OMARCHY_PATH"] + "/default/hypr/tiny.pam"
+  mask = os.environ["ANARCHY_PATH"] + "/default/hypr/tiny.pam"
   image = os.path.expanduser("~/.cache/omarchy/tiny-background.pam")
 
   # Stock black and white rather than nothing when the theme can't be drawn.

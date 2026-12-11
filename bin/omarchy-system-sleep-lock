@@ -76,7 +76,7 @@ run_bounded() {
 lock_ipc() {
   clamp_seconds "$1" || return 1
   shift
-  OMARCHY_SHELL_IPC_TIMEOUT="$REPLY" timeout --kill-after=0.1s "$REPLY" omarchy-shell "$@"
+  ANARCHY_SHELL_IPC_TIMEOUT="$REPLY" timeout --kill-after=0.1s "$REPLY" omarchy-shell "$@"
 }
 
 # The shell answers refusals on stdout with a zero exit, so the reply is the
@@ -148,7 +148,7 @@ sign_out_before_sleep() {
   report_unsecured "the session did not sign out within ${budget_ms}ms" "$(omarchy-i18n lock.unlockedTimeout "$budget_ms")"
 }
 
-if [[ ${OMARCHY_TINY:-} == "1" ]]; then
+if [[ ${ANARCHY_TINY:-} == "1" ]]; then
   sign_out_before_sleep
 else
   # Request the lock before touching monitor state, so a stuck Hyprland IPC call

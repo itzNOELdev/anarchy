@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 
-ROOT = Path(os.environ["OMARCHY_PATH"])
+ROOT = Path(os.environ["ANARCHY_PATH"])
 spec = importlib.util.spec_from_file_location("input_setup", ROOT / "default/input-methods/configure.py")
 setup = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(setup)
@@ -39,7 +39,7 @@ class InputMethodTest(unittest.TestCase):
     self.preference = self.home / "preference"
     self.vconsole.write_text("XKBLAYOUT=us\n")
     self.preference.write_text("INPUT_METHOD=none\n")
-    env = {"XDG_CONFIG_HOME": str(self.config), "XDG_DATA_HOME": str(self.home / "data"), "OMARCHY_VCONSOLE": str(self.vconsole), "OMARCHY_INPUT_SELECTION": str(self.preference)}
+    env = {"XDG_CONFIG_HOME": str(self.config), "XDG_DATA_HOME": str(self.home / "data"), "ANARCHY_VCONSOLE": str(self.vconsole), "ANARCHY_INPUT_SELECTION": str(self.preference)}
     self.environment = patch.dict(os.environ, env)
     self.environment.start()
     self.addCleanup(self.environment.stop)

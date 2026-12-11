@@ -16,7 +16,7 @@ set -e
 omarchy_security_sanitize_bash_environment "$0" "$@"
 omarchy_security_require_source_root "$0"
 omarchy_security_install_signal_exit_traps
-export PATH="$OMARCHY_PATH/bin:/usr/bin:/usr/sbin:/bin:/sbin"
+export PATH="$ANARCHY_PATH/bin:/usr/bin:/usr/sbin:/bin:/sbin"
 
 stay_awake_state="$HOME/.local/state/omarchy/indicators/stay-awake"
 caller_uid=""
@@ -498,7 +498,7 @@ start_locked() {
 
   if (( EUID == 0 )); then
     (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${ANARCHY_UPDATE_LOCK_FD:-} ]] || exec {ANARCHY_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec "${hold_command[@]}"
     ) &
@@ -509,7 +509,7 @@ start_locked() {
     sudo_options=(-b)
     [[ -t 0 ]] || sudo_options=(-n -b)
     if ! (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${ANARCHY_UPDATE_LOCK_FD:-} ]] || exec {ANARCHY_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec /usr/bin/sudo "${sudo_options[@]}" -- "${hold_command[@]}"
     ); then
@@ -517,7 +517,7 @@ start_locked() {
     fi
   else
     (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${ANARCHY_UPDATE_LOCK_FD:-} ]] || exec {ANARCHY_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec /usr/bin/pkexec "${hold_command[@]}"
     ) &

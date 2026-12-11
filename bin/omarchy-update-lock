@@ -28,11 +28,11 @@ ensure_lock_dir() {
 lock_is_held() {
   local lock_fd_path=""
 
-  [[ -n ${OMARCHY_UPDATE_LOCK_FD:-} && -e /proc/$$/fd/$OMARCHY_UPDATE_LOCK_FD ]] || return 1
+  [[ -n ${ANARCHY_UPDATE_LOCK_FD:-} && -e /proc/$$/fd/$ANARCHY_UPDATE_LOCK_FD ]] || return 1
 
-  lock_fd_path=$(readlink -f "/proc/$$/fd/$OMARCHY_UPDATE_LOCK_FD" 2>/dev/null || true)
+  lock_fd_path=$(readlink -f "/proc/$$/fd/$ANARCHY_UPDATE_LOCK_FD" 2>/dev/null || true)
   [[ $lock_fd_path == "$(readlink -m "$lock_path")" ]] &&
-    flock -n "$OMARCHY_UPDATE_LOCK_FD"
+    flock -n "$ANARCHY_UPDATE_LOCK_FD"
 }
 
 case "${1:-}" in
@@ -54,12 +54,12 @@ case "${1:-}" in
     # Opening a contender must not erase the holder's diagnostic PID.
     old_umask=$(umask)
     umask 077
-    exec {OMARCHY_UPDATE_LOCK_FD}<>"$lock_path"
+    exec {ANARCHY_UPDATE_LOCK_FD}<>"$lock_path"
     umask "$old_umask"
-    if ! flock -n "$OMARCHY_UPDATE_LOCK_FD"; then
+    if ! flock -n "$ANARCHY_UPDATE_LOCK_FD"; then
       echo "$(omarchy-i18n update.alreadyRunning)"
       owner_pid=""
-      read -r owner_pid <"/proc/self/fd/$OMARCHY_UPDATE_LOCK_FD" || true
+      read -r owner_pid <"/proc/self/fd/$ANARCHY_UPDATE_LOCK_FD" || true
       if [[ $owner_pid =~ ^[0-9]+$ ]]; then
         echo "Update lock acquired by PID $owner_pid."
       fi
@@ -68,8 +68,8 @@ case "${1:-}" in
 
     # Informational only: children can inherit the flock and PIDs can be reused.
     # Never use this value (or the file's existence) to decide to unlock.
-    printf '%s\n' "$$" >"/proc/self/fd/$OMARCHY_UPDATE_LOCK_FD"
-    export OMARCHY_UPDATE_LOCK_FD
+    printf '%s\n' "$$" >"/proc/self/fd/$ANARCHY_UPDATE_LOCK_FD"
+    export ANARCHY_UPDATE_LOCK_FD
     exec "$@"
     ;;
   *)

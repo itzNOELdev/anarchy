@@ -102,7 +102,7 @@ authorize_update() {
   local lost_file="$sudo_keepalive_dir/lost"
   local update_pid=$$
   (
-    [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+    [[ -z ${ANARCHY_UPDATE_LOCK_FD:-} ]] || exec {ANARCHY_UPDATE_LOCK_FD}>&-
     sleep_pid=""
     trap - EXIT HUP INT
     trap '[[ -z $sleep_pid ]] || kill "$sleep_pid" 2>/dev/null; exit 0' TERM
@@ -162,7 +162,7 @@ cleanup_update() {
   exit "$status"
 }
 
-if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
+if [[ -z ${ANARCHY_UPDATE_LOGGED:-} ]]; then
   # Keep an untrapped shell as the PTY session leader. If script disappears,
   # its hangup must reach the foreground prompt, not wait on our signal traps.
   # script uses SHELL to interpret this Bash command; restore the caller's
@@ -173,7 +173,7 @@ if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
     script_command='unset SHELL; '
   fi
   script_command+="$(printf '%q ' "$0" "$@"); exit \$?"
-  exec env OMARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/omarchy-update.log"
+  exec env ANARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/omarchy-update.log"
 fi
 
 if ! omarchy-update-lock held; then
@@ -192,10 +192,10 @@ update_log_start=$(stat -c %s /tmp/omarchy-update.log 2>/dev/null || echo 0)
 omarchy-update-requires-free-space
 
 # -y skips the start confirmation and, unless the caller set
-# OMARCHY_UPDATE_UNATTENDED itself, suppresses Omarchy confirmation prompts;
+# ANARCHY_UPDATE_UNATTENDED itself, suppresses Omarchy confirmation prompts;
 # sudo authorization is still required. Interactive review steps report and
 # move on instead of waiting.
-[[ ${1:-} != "-y" ]] || export OMARCHY_UPDATE_UNATTENDED=${OMARCHY_UPDATE_UNATTENDED:-1}
+[[ ${1:-} != "-y" ]] || export ANARCHY_UPDATE_UNATTENDED=${ANARCHY_UPDATE_UNATTENDED:-1}
 
 if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   authorize_update
@@ -271,5 +271,5 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
     echo -e "\e[33m\n$(omarchy-i18n update.aurFailed "'omarchy update aur pkgs'")\e[0m" >&2
   fi
 
-  "$OMARCHY_PATH/bin/omarchy-update-restart" --reboot-only
+  "$ANARCHY_PATH/bin/omarchy-update-restart" --reboot-only
 fi

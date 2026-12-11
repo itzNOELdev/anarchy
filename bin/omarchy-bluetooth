@@ -236,7 +236,7 @@ def ensure_powered() -> None:
 
 def wait_powered_off() -> None:
     try:
-        wait_s = float(os.environ.get("OMARCHY_BLUETOOTH_POWER_WAIT_SECONDS", "2"))
+        wait_s = float(os.environ.get("ANARCHY_BLUETOOTH_POWER_WAIT_SECONDS", "2"))
     except ValueError:
         wait_s = 2.0
     deadline = time.monotonic() + max(0.0, wait_s)

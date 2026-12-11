@@ -17,19 +17,19 @@ if (( $# != 1 )) || [[ $1 != "cn" && $1 != "global" ]]; then
   exit 1
 fi
 region=$1
-environment="$OMARCHY_PATH/default/regions/$region/environment.conf"
+environment="$ANARCHY_PATH/default/regions/$region/environment.conf"
 
 # sudo remembers a password per terminal and script(1) opens a new one, so
 # start the update's log here, as omarchy-channel-set does: the update this
 # hands off to then asks no second time.
-if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
+if [[ -z ${ANARCHY_UPDATE_LOGGED:-} ]]; then
   if [[ ${SHELL@a} == *x* ]]; then
     printf -v script_command 'export SHELL=%q; ' "$SHELL"
   else
     script_command='unset SHELL; '
   fi
   script_command+="$(printf '%q ' "$0" "$@"); exit \$?"
-  exec env OMARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/omarchy-update.log"
+  exec env ANARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/omarchy-update.log"
 fi
 
 # A failure past this point leaves the switch half-applied, so say how to
@@ -50,9 +50,9 @@ fi
 # missing. Neither reaches through a symlink, as into a dotfiles repo.
 shopt -s nullglob
 real_home=$(realpath "$HOME")
-chosen="$OMARCHY_PATH/default/regions/$region/home"
+chosen="$ANARCHY_PATH/default/regions/$region/home"
 homes=()
-for home in "$OMARCHY_PATH"/default/regions/*/home; do
+for home in "$ANARCHY_PATH"/default/regions/*/home; do
   if [[ $home != "$chosen" ]]; then
     homes+=("$home")
   fi
@@ -86,4 +86,4 @@ omarchy-refresh-pacman
 # The update runs the migrations and shell restart the refreshed packages need.
 # The switch is done by now, so a failure there gives only the update's advice.
 trap - ERR
-OMARCHY_UPDATE_UNATTENDED=0 omarchy-update -y
+ANARCHY_UPDATE_UNATTENDED=0 omarchy-update -y

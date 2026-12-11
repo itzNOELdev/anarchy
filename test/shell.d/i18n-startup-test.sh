@@ -101,8 +101,8 @@ class Probe:
         for key in ('WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE', 'DISPLAY'):
             env.pop(key, None)
         env.update({
-            'OMARCHY_PATH': str(self.path / 'install'), 'OMARCHY_LANGUAGE_FILE': str(self.language),
-            'OMARCHY_TEST_PLUGIN_DIRECTORY': str(self.directory), 'OMARCHY_TEST_RESULT': str(self.result),
+            'ANARCHY_PATH': str(self.path / 'install'), 'ANARCHY_LANGUAGE_FILE': str(self.language),
+            'ANARCHY_TEST_PLUGIN_DIRECTORY': str(self.directory), 'ANARCHY_TEST_RESULT': str(self.result),
             'XDG_RUNTIME_DIR': str(self.path / 'runtime'), 'HOME': str(self.path / 'home'),
             'XDG_CONFIG_HOME': str(self.path / 'home/.config'), 'XDG_CACHE_HOME': str(self.path / 'cache'),
             'XDG_STATE_HOME': str(self.path / 'state'), 'QT_QPA_PLATFORM': 'offscreen',

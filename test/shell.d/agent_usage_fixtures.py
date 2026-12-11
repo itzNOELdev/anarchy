@@ -10,7 +10,7 @@ or holds its record to the collector contract (docs/agent-usage-collectors.md).
 The contract checks drive a collector through main() and assert on the record
 it prints, so every collector is held to the same field names.
 
-Files are found through ROOT and OMARCHY_PATH, which base-test.sh exports;
+Files are found through ROOT and ANARCHY_PATH, which base-test.sh exports;
 never through this file's own location or HOME.
 """
 
@@ -42,8 +42,8 @@ from typing import Any, Callable
 sys.dont_write_bytecode = True
 
 ROOT = Path(os.environ["ROOT"])
-OMARCHY_PATH = Path(os.environ["OMARCHY_PATH"])
-sys.path.insert(0, str(OMARCHY_PATH / "shell" / "plugins" / "agents"))
+ANARCHY_PATH = Path(os.environ["ANARCHY_PATH"])
+sys.path.insert(0, str(ANARCHY_PATH / "shell" / "plugins" / "agents"))
 
 # Variables a developer's own shell may carry that point a collector at a
 # real credential or a real store. The sandbox drops every one of them, and

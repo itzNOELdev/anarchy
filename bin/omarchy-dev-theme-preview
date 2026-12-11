@@ -8,7 +8,7 @@ set -o pipefail
 
 CURRENT_THEME_PATH="$HOME/.local/state/omarchy/current/theme"
 USER_THEMES_PATH="$HOME/.config/omarchy/themes"
-OMARCHY_THEMES_PATH="$OMARCHY_PATH/themes"
+ANARCHY_THEMES_PATH="$ANARCHY_PATH/themes"
 
 COLOR_OUTPUT=1
 APPLY_OSC="auto"
@@ -77,8 +77,8 @@ resolve_colors_file() {
       if [[ -f $USER_THEMES_PATH/$theme_name/colors.toml ]]; then
         printf '%s/colors.toml' "$USER_THEMES_PATH/$theme_name"
         return
-      elif [[ -f $OMARCHY_THEMES_PATH/$theme_name/colors.toml ]]; then
-        printf '%s/colors.toml' "$OMARCHY_THEMES_PATH/$theme_name"
+      elif [[ -f $ANARCHY_THEMES_PATH/$theme_name/colors.toml ]]; then
+        printf '%s/colors.toml' "$ANARCHY_THEMES_PATH/$theme_name"
         return
       fi
     done
@@ -90,8 +90,8 @@ omarchy_tool() {
   local tool="$1"
   shift
 
-  if [[ -x $OMARCHY_PATH/bin/$tool ]]; then
-    "$OMARCHY_PATH/bin/$tool" "$@"
+  if [[ -x $ANARCHY_PATH/bin/$tool ]]; then
+    "$ANARCHY_PATH/bin/$tool" "$@"
   else
     "$tool" "$@"
   fi

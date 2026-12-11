@@ -13,17 +13,17 @@ SHELL_TEST_DIR="$ROOT/test/shell.d"
 export ROOT
 
 # Commands under test belong to this checkout, never to the one the running
-# session points OMARCHY_PATH at; the agent usage collectors load their
+# session points ANARCHY_PATH at; the agent usage collectors load their
 # shared module from it. The checkout's commands also come first on PATH, so a
 # command that calls another by name gets this checkout's, not an installed one.
-export OMARCHY_PATH=$ROOT
+export ANARCHY_PATH=$ROOT
 export PATH="$ROOT/bin:$PATH"
 
 # Commands print user-facing text in the language picked under Setup >
 # Language, so pin tests to English (a missing file means English) rather than
 # whatever the machine running them is set to. Tests of other languages point
 # this at a file of their own.
-export OMARCHY_LANGUAGE_FILE=$ROOT/test/.no-language
+export ANARCHY_LANGUAGE_FILE=$ROOT/test/.no-language
 
 # Tests point HOME at a scratch directory, but a desktop session also exports
 # the XDG base directories, which would keep pointing at the real home: a
@@ -33,7 +33,7 @@ unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 
 # Run from inside an agent session, the agent's own account home would leak
 # into tests of agent accounts the same way.
-unset CLAUDE_CONFIG_DIR CODEX_HOME GROK_HOME OMARCHY_AGENT_CLAUDE_HOME OMARCHY_AGENT_CODEX_HOME OMARCHY_AGENT_GROK_HOME
+unset CLAUDE_CONFIG_DIR CODEX_HOME GROK_HOME ANARCHY_AGENT_CLAUDE_HOME ANARCHY_AGENT_CODEX_HOME ANARCHY_AGENT_GROK_HOME
 
 pass() {
   printf 'ok - %s\n' "$1"
@@ -52,7 +52,7 @@ fail() {
   exit 1
 }
 
-# The IPC socket a shell running an OMARCHY_PATH's config on this display
+# The IPC socket a shell running an ANARCHY_PATH's config on this display
 # serves, derived as omarchy-shell derives it. A test that starts the real
 # shell removes it afterwards: killing the shell leaves the file behind.
 shell_ipc_socket() {
@@ -176,7 +176,7 @@ qml_fixture_scratch() {
 
 # Runs test/shell.d/fixtures/<fixture>/*.qml as a Quickshell config, with each
 # further argument (Ui, Commons, services) linked in from $ROOT/shell, and
-# passes when the fixture writes {"ok": true} to $OMARCHY_QML_TEST_RESULT.
+# passes when the fixture writes {"ok": true} to $ANARCHY_QML_TEST_RESULT.
 # Fails with the fixture's result and log otherwise. Extra environment for the
 # fixture goes before the call (FOO=bar run_qml_fixture ...). Quickshell keeps
 # running until exit, and its log stays at $QML_FIXTURE_LOG for later checks.
@@ -201,8 +201,8 @@ run_qml_fixture() {
     ln -s "$ROOT/shell/$link" "$config_dir/$link"
   done
 
-  OMARCHY_PATH="$ROOT" \
-  OMARCHY_QML_TEST_RESULT="$result" \
+  ANARCHY_PATH="$ROOT" \
+  ANARCHY_QML_TEST_RESULT="$result" \
   HOME="$QML_FIXTURE_TMP/home" \
   XDG_CONFIG_HOME="$QML_FIXTURE_TMP/home/.config" \
   XDG_CACHE_HOME="$QML_FIXTURE_TMP/home/.cache" \
@@ -240,7 +240,7 @@ run_qml_fixture() {
 
 # A second Omarchy shell on a scratch copy of this checkout's shell/, with a
 # scratch HOME, for tests that drive or time the real shell. setup_scratch_shell
-# builds it and sets SCRATCH_ROOT (its OMARCHY_PATH), SCRATCH_HOME, SCRATCH_BIN
+# builds it and sets SCRATCH_ROOT (its ANARCHY_PATH), SCRATCH_HOME, SCRATCH_BIN
 # (stubs, ahead of PATH) and SCRATCH_LOG; start_scratch_shell launches it and
 # sets SCRATCH_PID; scratch_ipc talks to it. It is stopped and removed on exit.
 SCRATCH_DIR=""
@@ -281,7 +281,7 @@ setup_scratch_shell() {
     chmod +x "$SCRATCH_BIN/$name"
   done
   # The shell runs some commands under `bash -lc`, and a login shell resets
-  # PATH and OMARCHY_PATH from /etc/omarchy.conf, which would put the
+  # PATH and ANARCHY_PATH from /etc/omarchy.conf, which would put the
   # session's checkout and its real commands back ahead of these stubs.
   printf '#!/bin/bash\n[[ ${1:-} == "-lc" ]] && shift && set -- -c "$@"\nexec /bin/bash "$@"\n' >"$SCRATCH_BIN/bash"
   chmod +x "$SCRATCH_BIN/bash"
@@ -302,7 +302,7 @@ reset_scratch_home() {
 # environment, so a backgrounded (scratch_exec ...) & leaves $! naming the
 # command itself.
 scratch_exec() {
-  export OMARCHY_PATH="$SCRATCH_ROOT"
+  export ANARCHY_PATH="$SCRATCH_ROOT"
   export HOME="$SCRATCH_HOME"
   export XDG_CONFIG_HOME="$SCRATCH_HOME/.config"
   export XDG_CACHE_HOME="$SCRATCH_HOME/.cache"
@@ -317,11 +317,11 @@ start_scratch_shell() {
 }
 
 scratch_ipc() {
-  OMARCHY_PATH="$SCRATCH_ROOT" "$ROOT/bin/omarchy-shell" "$@"
+  ANARCHY_PATH="$SCRATCH_ROOT" "$ROOT/bin/omarchy-shell" "$@"
 }
 
 scratch_ipc_quiet() {
-  OMARCHY_PATH="$SCRATCH_ROOT" "$ROOT/bin/omarchy-shell" -q "$@"
+  ANARCHY_PATH="$SCRATCH_ROOT" "$ROOT/bin/omarchy-shell" -q "$@"
 }
 
 # Waits until the scratch shell answers IPC, failing with its log when it
@@ -369,7 +369,7 @@ wait_scratch_layer() {
 # Quickshell leaves some of its children running when it is stopped, among them
 # the inotifywait watching the plugin directory, which then holds whatever it
 # inherited open (a flock around the run, say) indefinitely. Once the shell is
-# stopped, stop whatever still runs with the scratch OMARCHY_PATH: every child
+# stopped, stop whatever still runs with the scratch ANARCHY_PATH: every child
 # inherits it, and it finds the ones a shell that already died left
 # reparented. The environment is read afresh before every signal, so a pid
 # that has since been reused by something else is never sent one.
@@ -380,7 +380,7 @@ scratch_leftover_pids() {
   while IFS= read -r environ; do
     pid=${environ#/proc/}
     echo "${pid%/environ}"
-  done < <(grep -lzxF -- "OMARCHY_PATH=$SCRATCH_ROOT" /proc/[0-9]*/environ 2>/dev/null || true)
+  done < <(grep -lzxF -- "ANARCHY_PATH=$SCRATCH_ROOT" /proc/[0-9]*/environ 2>/dev/null || true)
 }
 
 signal_scratch_leftovers() {
@@ -429,10 +429,10 @@ scratch_shell_cleanup() {
 }
 
 # Finds the pkgbuilds/ directory of the omarchy-pkgs checkout, which some tests
-# hold Omarchy's scripts against, and sets OMARCHY_PKGS_ROOT to it. The checkout
+# hold Omarchy's scripts against, and sets ANARCHY_PKGS_ROOT to it. The checkout
 # lives in its own repository, wherever this machine keeps it.
 #
-# OMARCHY_PKGS_PATH names it outright (the checkout or its pkgbuilds/), and then
+# ANARCHY_PKGS_PATH names it outright (the checkout or its pkgbuilds/), and then
 # nothing else is tried: an override that doesn't resolve fails the test, so a
 # typo can't quietly turn the package checks into skips. Without the override,
 # the usual places beside this checkout are tried, and finding none returns 1 so
@@ -441,8 +441,8 @@ find_omarchy_pkgs() {
   local candidate
   local -a candidates pkgbuilds
 
-  if [[ -n ${OMARCHY_PKGS_PATH:-} ]]; then
-    candidates=("$OMARCHY_PKGS_PATH/pkgbuilds" "$OMARCHY_PKGS_PATH")
+  if [[ -n ${ANARCHY_PKGS_PATH:-} ]]; then
+    candidates=("$ANARCHY_PKGS_PATH/pkgbuilds" "$ANARCHY_PKGS_PATH")
   else
     candidates=(
       "$ROOT/../omarchy-pkgs/pkgbuilds"
@@ -458,19 +458,19 @@ find_omarchy_pkgs() {
     # Only */PKGBUILD is a pattern; the checkout's own path stays literal.
     pkgbuilds=("$candidate"/*/PKGBUILD)
     if [[ -f ${pkgbuilds[0]:-} ]]; then
-      OMARCHY_PKGS_ROOT=$(CDPATH= cd -- "$candidate" && pwd)
+      ANARCHY_PKGS_ROOT=$(CDPATH= cd -- "$candidate" && pwd)
       return 0
     fi
   done
 
-  [[ -z ${OMARCHY_PKGS_PATH:-} ]] ||
-    fail "OMARCHY_PKGS_PATH names an omarchy-pkgs checkout" "no */PKGBUILD under $OMARCHY_PKGS_PATH or its pkgbuilds/"
+  [[ -z ${ANARCHY_PKGS_PATH:-} ]] ||
+    fail "ANARCHY_PKGS_PATH names an omarchy-pkgs checkout" "no */PKGBUILD under $ANARCHY_PKGS_PATH or its pkgbuilds/"
   return 1
 }
 
 # Fake the hardware identity omarchy-hw-platform reads: a device tree under
 # $1/proc and a uname in $1/bin reporting the platform's CPU. Run the code under
-# test with OMARCHY_PROC_ROOT="$1/proc" and PATH="$1/bin:$ROOT/bin:...", so the
+# test with ANARCHY_PROC_ROOT="$1/proc" and PATH="$1/bin:$ROOT/bin:...", so the
 # real detector and its wrappers answer from the fixture.
 fake_platform() {
   local dir="$1" platform="$2" machine=aarch64

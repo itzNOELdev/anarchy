@@ -21,8 +21,8 @@ mkdir -p "$stub_bin"
 #                              - (imported by pacman's prompt, untrusted) or empty (absent)
 # KEYRING_TEST_ALARM_FIX       validity populate/lsign leave behind (default f)
 # KEYRING_TEST_ALARM_ADD_STATUS exit status of adding the shipped Arch Linux ARM key (default 0)
-# KEYRING_TEST_OMARCHY_TRUST   starting validity of Omarchy's key: f (trusted), - (untrusted) or empty
-# KEYRING_TEST_OMARCHY_FIX     validity lsign leaves behind (default f)
+# KEYRING_TEST_ANARCHY_TRUST   starting validity of Omarchy's key: f (trusted), - (untrusted) or empty
+# KEYRING_TEST_ANARCHY_FIX     validity lsign leaves behind (default f)
 # KEYRING_TEST_MASTER_TRUST    validity of the default keyring's master key when pubring.kbx exists (u or empty)
 omarchy_key=40DFB630FF42BCFFB047046CF0134EE680CAC571
 alarm_key=68B3537F39A313B3E574D06777193F152BDBE6A6
@@ -155,7 +155,7 @@ if [[ $1 == "pacman-key" && $2 == "--lsign-key" && $3 == "$alarm_key" ]]; then
 fi
 
 if [[ $1 == "pacman-key" && $2 == "--lsign-key" && $3 == "$omarchy_key" ]]; then
-  echo "${KEYRING_TEST_OMARCHY_FIX:-f}" >"$omarchy_trust_file"
+  echo "${KEYRING_TEST_ANARCHY_FIX:-f}" >"$omarchy_trust_file"
   exit 0
 fi
 
@@ -269,11 +269,11 @@ chmod +x "$test_tmp/omarchy-update-keyring"
 
 run_keyring() {
   printf '%s\n' "${KEYRING_TEST_ALARM_TRUST-f}" >"$test_tmp/alarm-trust"
-  printf '%s\n' "${KEYRING_TEST_OMARCHY_TRUST-f}" >"$test_tmp/omarchy-trust"
+  printf '%s\n' "${KEYRING_TEST_ANARCHY_TRUST-f}" >"$test_tmp/omarchy-trust"
   rm -f "$test_tmp/synced"
   KEYRING_TEST_LOG="$log_file" \
     KEYRING_TEST_DIR="$test_tmp" \
-    OMARCHY_PATH="$ROOT" \
+    ANARCHY_PATH="$ROOT" \
     PATH="$stub_bin:$PATH" \
     "$test_tmp/omarchy-update-keyring" "$@"
 }
@@ -517,7 +517,7 @@ pass "update-keyring calls pacman only to look up a platform keyring, after a sy
 # An untrusted Omarchy key (present as pub:-) must not pass as "Keys are correct".
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
-if KEYRING_TEST_OMARCHY_TRUST=- KEYRING_TEST_OMARCHY_FIX=- run_keyring >"$test_tmp/omarchy-untrusted.out" 2>&1; then
+if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_ANARCHY_FIX=- run_keyring >"$test_tmp/omarchy-untrusted.out" 2>&1; then
   fail "update-keyring fails while Omarchy's key is untrusted"
 fi
 if grep -F "Keys are correct" "$test_tmp/omarchy-untrusted.out" >/dev/null; then
@@ -535,7 +535,7 @@ printf 'original trustdb\n' >"$gnupg_dir/trustdb.gpg"
 printf '%s:4:\n' "$omarchy_key" >"$keyrings_dir/omarchy-trusted"
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
-if KEYRING_TEST_OMARCHY_TRUST=- KEYRING_TEST_REBUILD_STATUS=1 run_keyring >"$test_tmp/repair-fail.out" 2>&1; then
+if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_REBUILD_STATUS=1 run_keyring >"$test_tmp/repair-fail.out" 2>&1; then
   fail "update-keyring fails when staged trustdb rebuild fails"
 fi
 [[ -f $gnupg_dir/pubring.kbx && $(cat "$gnupg_dir/trustdb.gpg") == "original trustdb" ]] ||
@@ -548,7 +548,7 @@ pass "update-keyring preserves trustdb.gpg and pubring.kbx if staged rebuild fai
 # pubring.kbx must remain intact so custom keys in the keybox are never lost.
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
-if KEYRING_TEST_OMARCHY_TRUST=- KEYRING_TEST_EXPORT_STATUS=2 run_keyring >"$test_tmp/repair-export-fail.out" 2>&1; then
+if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_EXPORT_STATUS=2 run_keyring >"$test_tmp/repair-export-fail.out" 2>&1; then
   fail "update-keyring fails when exporting stray pubring.kbx fails"
 fi
 [[ -f $gnupg_dir/pubring.kbx && $(cat "$gnupg_dir/trustdb.gpg") == "original trustdb" ]] ||
@@ -557,7 +557,7 @@ pass "update-keyring preserves trustdb.gpg and pubring.kbx if keybox export fail
 
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
-if KEYRING_TEST_OMARCHY_TRUST=- KEYRING_TEST_KBX_KEYS=1 KEYRING_TEST_IMPORT_STATUS=2 run_keyring >"$test_tmp/repair-import-fail.out" 2>&1; then
+if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_KBX_KEYS=1 KEYRING_TEST_IMPORT_STATUS=2 run_keyring >"$test_tmp/repair-import-fail.out" 2>&1; then
   fail "update-keyring fails when importing exported keybox keys fails"
 fi
 [[ -f $gnupg_dir/pubring.kbx && $(cat "$gnupg_dir/trustdb.gpg") == "original trustdb" ]] ||
@@ -569,7 +569,7 @@ pass "update-keyring preserves trustdb.gpg and pubring.kbx if keybox import fail
 # mode 644, removes the stray keybox, and repopulates installed keyrings.
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
-KEYRING_TEST_OMARCHY_TRUST=- KEYRING_TEST_KBX_KEYS=1 run_keyring >"$test_tmp/repair.out" 2>&1 ||
+KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_KBX_KEYS=1 run_keyring >"$test_tmp/repair.out" 2>&1 ||
   fail "update-keyring repairs a stray pubring.kbx shadowing pubring.gpg" "$(cat "$test_tmp/repair.out")"
 [[ ! -e $gnupg_dir/pubring.kbx ]] || fail "repair removes stray pubring.kbx"
 [[ -s $gnupg_dir/pubring.gpg ]] || fail "repair keeps pubring.gpg intact"
@@ -612,7 +612,7 @@ printf 'original trustdb\n' >"$gnupg_dir/trustdb.gpg"
 printf '40DFB630FF42BCFFB047046CF0134EE680CAC571:4:\n' >"$keyrings_dir/omarchy-trusted"
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
-if KEYRING_TEST_OMARCHY_TRUST=- KEYRING_TEST_POPULATE_STATUS=1 run_keyring >"$test_tmp/repair-pop-fail.out" 2>&1; then
+if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_POPULATE_STATUS=1 run_keyring >"$test_tmp/repair-pop-fail.out" 2>&1; then
   fail "update-keyring fails when pacman-key --populate fails during repair"
 fi
 [[ ! -e $gnupg_dir/pubring.kbx && -f $gnupg_dir/.omarchy-populate-pending ]] ||

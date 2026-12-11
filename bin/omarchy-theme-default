@@ -5,4 +5,4 @@
 
 # The region's choice (docs/regions.md).
 
-echo "$(<"$OMARCHY_PATH/default/regions/$(omarchy-region)/theme")"
+echo "$(<"$ANARCHY_PATH/default/regions/$(omarchy-region)/theme")"

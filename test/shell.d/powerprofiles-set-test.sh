@@ -34,7 +34,7 @@ chmod +x "$tmp_dir/bin/busctl"
 
 export PATH="$tmp_dir/bin:$ROOT/bin:$PATH"
 export POWERPROFILES_LOG="$tmp_dir/calls"
-export OMARCHY_POWERPROFILES_STATE_DIR="$tmp_dir/state"
+export ANARCHY_POWERPROFILES_STATE_DIR="$tmp_dir/state"
 
 "$ROOT/bin/omarchy-powerprofiles-set" ac balanced
 [[ $(<"$tmp_dir/state/ac") == "balanced" ]] || fail "power profile stores AC preference"
@@ -76,7 +76,7 @@ pass "power profile init restores the autodetected preference"
 # A machine without a battery gets the AC profile once and no watcher.
 mkdir -p "$tmp_dir/power_supply/AC"
 echo Mains >"$tmp_dir/power_supply/AC/type"
-export OMARCHY_POWER_SUPPLY_PATH="$tmp_dir/power_supply"
+export ANARCHY_POWER_SUPPLY_PATH="$tmp_dir/power_supply"
 export GDBUS_STARTED="$tmp_dir/gdbus-started"
 printf '#!/bin/bash\n\ntouch "$GDBUS_STARTED"\n' >"$tmp_dir/bin/gdbus"
 chmod +x "$tmp_dir/bin/gdbus"

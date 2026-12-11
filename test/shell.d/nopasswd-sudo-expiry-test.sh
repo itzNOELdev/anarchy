@@ -52,14 +52,14 @@ pass "startup validation rejects ordinary Bash before authorization"
   /usr/sbin/visudo -cf "$(rule_file 1000)" >/dev/null
   expiry=$(sed -n 's/^systemd-run .*--on-calendar=@\([0-9]*\).*$/\1/p' "$test_tmp/commands" | tail -1)
   [[ $GRANT_DEADLINE == "$(/usr/bin/date -u -d "@$expiry" +%Y%m%d%H%M%SZ)" ]]
-  if [[ -n ${OMARCHY_TEST_SUDOERS:-} ]]; then
-    [[ -x $OMARCHY_TEST_SUDOERS ]] || fail "OMARCHY_TEST_SUDOERS must name an executable"
+  if [[ -n ${ANARCHY_TEST_SUDOERS:-} ]]; then
+    [[ -x $ANARCHY_TEST_SUDOERS ]] || fail "ANARCHY_TEST_SUDOERS must name an executable"
     printf 'root:x:0:0:root:/root:/bin/bash\naudituser:x:1000:1000:Test:/nonexistent:/bin/bash\n' >"$test_tmp/passwd"
     printf 'root:x:0:\naudituser:x:1000:\n' >"$test_tmp/group"
     { printf 'audituser ALL=(ALL) ALL\n'; cat "$(rule_file 1000)"; } >"$test_tmp/policy"
     for offset in -1 1; do
       when=$(/usr/bin/date -u -d "@$((expiry + offset))" +%Y%m%d%H%M%SZ)
-      "$OMARCHY_TEST_SUDOERS" -p "$test_tmp/passwd" -P "$test_tmp/group" -T "$when" audituser /usr/bin/true <"$test_tmp/policy" >"$test_tmp/policy-result"
+      "$ANARCHY_TEST_SUDOERS" -p "$test_tmp/passwd" -P "$test_tmp/group" -T "$when" audituser /usr/bin/true <"$test_tmp/policy" >"$test_tmp/policy-result"
       if (( offset < 0 )); then
         ! grep -q 'Password required' "$test_tmp/policy-result" || fail "native policy requires a password before expiry"
       else

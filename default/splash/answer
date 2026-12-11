@@ -18,7 +18,7 @@
 # answer still arrives.
 
 run=/run/omarchy-splash
-tpm_token_plugin=${OMARCHY_TPM2_TOKEN_PLUGIN:-/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so}
+tpm_token_plugin=${ANARCHY_TPM2_TOKEN_PLUGIN:-/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so}
 console_mode=0
 if [ "${1:-}" = "--console" ]; then
   console_mode=1

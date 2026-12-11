@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-export OMARCHY_PATH="$ROOT"
+export ANARCHY_PATH="$ROOT"
 
 TMPDIR=$(mktemp -d)
 trap 'rm -rf "$TMPDIR"' EXIT
@@ -241,7 +241,7 @@ mkdir -p "$mock_bin"
 printf '#!/bin/bash\nexit 0\n' >"$mock_bin/omarchy-shell"
 cp "$mock_bin/omarchy-shell" "$mock_bin/omarchy-restart-hyprctl"
 chmod +x "$mock_bin/omarchy-shell" "$mock_bin/omarchy-restart-hyprctl"
-omarchy_dock() { HOME="$home" XDG_STATE_HOME="$home/state" OMARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" omarchy-dock "$@"; }
+omarchy_dock() { HOME="$home" XDG_STATE_HOME="$home/state" ANARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" omarchy-dock "$@"; }
 
 [[ $(omarchy_dock position) == "bottom" ]] || fail "dock position defaults to bottom"
 omarchy_dock position left >/dev/null
@@ -345,7 +345,7 @@ mv "$dotfiles/shell.json" "$home/.config/omarchy/shell.json"
 pass "dock settings write through a linked shell.json"
 
 omarchy_dock visibility always >/dev/null
-HOME="$home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" omarchy-refresh-dock >/dev/null
+HOME="$home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" omarchy-refresh-dock >/dev/null
 jq -e --slurpfile defaults "$ROOT/config/omarchy/shell.json" '.dock == $defaults[0].dock' "$home/.config/omarchy/shell.json" >/dev/null ||
   fail "dock refresh restores the default dock" "$(cat "$home/.config/omarchy/shell.json")"
 [[ $(omarchy_dock position) == "bottom" && $(omarchy_dock visibility) == "first-app" && $(omarchy_dock pinned | paste -sd " ") == "$default_pins" ]] ||

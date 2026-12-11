@@ -228,14 +228,14 @@ chmod +x "$tmp"/bin/* "$tmp/real/cryptsetup"
 
 fake_platform "$tmp/x86" x86
 
-export TEST_TMP=$tmp OMARCHY_PATH=$ROOT XDG_STATE_HOME=$tmp/state SUDO_USER=owner
+export TEST_TMP=$tmp ANARCHY_PATH=$ROOT XDG_STATE_HOME=$tmp/state SUDO_USER=owner
 base_path=$PATH
 platform=x86
 
 # The command's PATH for this backend on this platform fixture.
 use() {
   backend=$1 platform=$2
-  export OMARCHY_PROC_ROOT=$tmp/$platform/proc
+  export ANARCHY_PROC_ROOT=$tmp/$platform/proc
   if [[ $backend == "fake" ]]; then
     export PATH="$tmp/$platform/bin:$tmp/bin:$ROOT/bin:$base_path"
   else

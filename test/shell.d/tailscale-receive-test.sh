@@ -43,7 +43,7 @@ receive() {
   shift
 
   rm -f "$WORKDIR/notifications/"*
-  OMARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" "$@" "$ROOT/bin/omarchy-tailscale-receive" --once "$downloads"
+  ANARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" "$@" "$ROOT/bin/omarchy-tailscale-receive" --once "$downloads"
 
   for _ in {1..50}; do
     (($(find "$WORKDIR/notifications" -type f | wc -l) >= expected)) && break
@@ -140,7 +140,7 @@ pass "taildrop receive empties its staging directory"
 # Keep upstream's localized title and save location.
 printf 'da\n' >"$WORKDIR/language"
 printf 'png' >"$WORKDIR/outbox/Translated Image.png"
-receive 1 env OMARCHY_LANGUAGE_FILE="$WORKDIR/language"
+receive 1 env ANARCHY_LANGUAGE_FILE="$WORKDIR/language"
 assert_notification "$downloads/Translated Image.png" "Modtaget Translated Image.png" "Gemt til $downloads"
 pass "taildrop receive preserves localized notifications"
 
@@ -246,7 +246,7 @@ chmod +x "$WORKDIR/bin/omarchy-menu-select"
 
 long_text="$WORKDIR/long-text"
 printf '%09000d\nwith a NUL\0and a trailing newline\n' 0 >"$long_text"
-OMARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" \
+ANARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" \
   "$ROOT/bin/omarchy-clipboard-send" text <"$long_text"
 sent_files=("$WORKDIR/outbox/"*)
 [[ ${#sent_files[@]} == 1 && ${sent_files[0]} == */omarchy-clipboard-*.txt ]] ||

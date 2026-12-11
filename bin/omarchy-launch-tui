@@ -40,5 +40,5 @@ fi
 # Emit OSC 2 inside the terminal instead of passing --title so initialTitle
 # stays the terminal's own name (used by Hyprland scroll/focus rules) and
 # Ghostty doesn't lock the title against runtime updates.
-exec "$OMARCHY_PATH/bin/omarchy-launch-terminal" --dir="$PWD" --app-id="$APP_ID" -e \
+exec "$ANARCHY_PATH/bin/omarchy-launch-terminal" --dir="$PWD" --app-id="$APP_ID" -e \
   sh -c 'printf "\033]2;%s\007" "$1"; shift; exec "$@"' _ "$TITLE" "$@"

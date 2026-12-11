@@ -41,7 +41,7 @@ PRIVILEGED_PREFIXES=(/etc /usr /opt /srv /boot /var/lib)
 # Path roots the installing user can replace outright -- by editing the
 # directory, or by swapping a symlink like ~/.local/share/omarchy. An expansion
 # anchored in one of these is the shape this check exists to catch.
-USER_WRITABLE_VARS=(HOME PWD OLDPWD TMPDIR OMARCHY_PATH OMARCHY_INSTALL
+USER_WRITABLE_VARS=(HOME PWD OLDPWD TMPDIR ANARCHY_PATH ANARCHY_INSTALL
   XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME XDG_RUNTIME_DIR)
 
 # Commands that carry a heredoc's output to its destination, and the ones that
@@ -298,8 +298,8 @@ mentions_user_writable_root() {
   local text="$1" name pattern
 
   for name in "${USER_WRITABLE_VARS[@]}"; do
-    # Whole name only. A prefix match would read ${OMARCHY_INSTALL_USER:-}, which
-    # holds a username, as OMARCHY_INSTALL, which holds a path.
+    # Whole name only. A prefix match would read ${ANARCHY_INSTALL_USER:-}, which
+    # holds a username, as ANARCHY_INSTALL, which holds a path.
     pattern='\$\{?'"$name"'([^A-Za-z0-9_]|$)'
     [[ $text =~ $pattern ]] && return 0
   done

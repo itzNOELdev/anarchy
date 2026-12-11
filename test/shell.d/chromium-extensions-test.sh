@@ -125,7 +125,7 @@ flags_file=$home/.config/brave-origin-flags.conf
 mkdir -p "$home/.config"
 printf -- '--force-dark-mode\n--load-extension=/home/me/my-extension,/usr/share/omarchy/default/chromium/extensions/copy-url --ozone-platform=wayland' >"$flags_file"
 repair() {
-  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-install-browser-extensions" "$@"
+  HOME="$home" ANARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-install-browser-extensions" "$@"
 }
 if repair --check brave-origin; then
   fail "a browser missing bundled extensions is reported stale"

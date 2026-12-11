@@ -1,7 +1,7 @@
 [Unit]
 Description=Lock Omarchy before suspend
 # The monitor calls into the running Omarchy shell, or signs out in Tiny. Wait
-# until UWSM has imported OMARCHY_PATH and WAYLAND_DISPLAY, but keep the default
+# until UWSM has imported ANARCHY_PATH and WAYLAND_DISPLAY, but keep the default
 # target ordering so the monitor starts before graphical-session.target is
 # reached. Tie its lifetime to graphical-session-pre.target rather than
 # graphical-session.target so signing out on suspend in Tiny does not stop the
@@ -9,7 +9,7 @@ Description=Lock Omarchy before suspend
 After=dbus.socket wayland-session-waitenv.service
 Requires=dbus.socket
 PartOf=graphical-session-pre.target
-ConditionEnvironment=OMARCHY_PATH
+ConditionEnvironment=ANARCHY_PATH
 ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]

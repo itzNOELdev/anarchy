@@ -46,7 +46,7 @@ ln -s "$sleep_monitor" "$mock_omarchy/bin/omarchy-system-sleep-monitor"
 
 read_monotonic_ms
 start_ms=$REPLY
-OMARCHY_PATH="$mock_omarchy" \
+ANARCHY_PATH="$mock_omarchy" \
   PATH="$mock_bin:$PATH" \
   PRODUCER_PID_FILE="$producer_pid_file" \
   LOCK_LOG="$lock_log" \
@@ -80,7 +80,7 @@ SH
 chmod +x "$mock_bin/dbus-monitor"
 rm -f "$producer_pid_file"
 
-OMARCHY_PATH="$mock_omarchy" \
+ANARCHY_PATH="$mock_omarchy" \
   PATH="$mock_bin:$PATH" \
   PRODUCER_PID_FILE="$producer_pid_file" \
   LOCK_LOG="$lock_log" \

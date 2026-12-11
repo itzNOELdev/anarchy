@@ -33,7 +33,7 @@ chmod 600 "$reachable_socket"
 chmod 400 "$blocked_socket"
 
 run() { # SOCKET GROUPS [--configured]
-  env PATH="$TMPDIR/bin:$PATH" OMARCHY_DOCKER_SOCKET="$1" STUB_GROUPS="$2" USER=tester \
+  env PATH="$TMPDIR/bin:$PATH" ANARCHY_DOCKER_SOCKET="$1" STUB_GROUPS="$2" USER=tester \
     bash "$command" ${3:+"$3"}
 }
 

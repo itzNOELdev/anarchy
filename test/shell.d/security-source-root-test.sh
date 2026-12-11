@@ -14,7 +14,7 @@ pass "a canonical checkout matches its own entrypoint"
 mkdir "$boundary_tmp/other-root"
 ln -s "$SUDO_TEST_ROOT" "$boundary_tmp/root-link"
 for root in "$boundary_tmp/other-root" "$boundary_tmp/root-link" .; do
-  if OMARCHY_PATH="$root" omarchy_security_require_source_root "$SUDO_TEST_ROOT/bin/omarchy-update-stay-awake" >"$boundary_tmp/output" 2>&1; then
+  if ANARCHY_PATH="$root" omarchy_security_require_source_root "$SUDO_TEST_ROOT/bin/omarchy-update-stay-awake" >"$boundary_tmp/output" 2>&1; then
     fail "a different or noncanonical source root was accepted"
   fi
 done
@@ -38,12 +38,12 @@ text = text.replace('"/usr/bin/$command_name"', f'"{binaries}/$command_name"')
 Path(output).write_text(text)
 PY
 source "$boundary_tmp/package-library"
-OMARCHY_PATH="$package_root" omarchy_security_require_source_root "$package_bin/omarchy-update-stay-awake" || fail "package binary was rejected"
-OMARCHY_PATH="$package_root" omarchy_security_require_source_root "$package_root/bin/omarchy-update-stay-awake" || fail "package link was rejected"
+ANARCHY_PATH="$package_root" omarchy_security_require_source_root "$package_bin/omarchy-update-stay-awake" || fail "package binary was rejected"
+ANARCHY_PATH="$package_root" omarchy_security_require_source_root "$package_root/bin/omarchy-update-stay-awake" || fail "package link was rejected"
 pass "the package binary and its matching source-tree link are accepted"
 
 ln -sfn "$package_bin/different-command" "$package_root/bin/omarchy-update-stay-awake"
-if OMARCHY_PATH="$package_root" omarchy_security_require_source_root "$package_root/bin/omarchy-update-stay-awake" >"$boundary_tmp/output" 2>&1; then
+if ANARCHY_PATH="$package_root" omarchy_security_require_source_root "$package_root/bin/omarchy-update-stay-awake" >"$boundary_tmp/output" 2>&1; then
   fail "a package link to a different command was accepted"
 fi
 pass "a package link must resolve to its named command"
@@ -53,7 +53,7 @@ pass "a package link must resolve to its named command"
 # isolated library test.
 for root in "$boundary_tmp/other-root" .; do
   reset_boundary
-  if OMARCHY_PATH="$root" "$SUDO_TEST_ROOT/bin/omarchy-update-stay-awake" >"$boundary_tmp/output" 2>&1; then
+  if ANARCHY_PATH="$root" "$SUDO_TEST_ROOT/bin/omarchy-update-stay-awake" >"$boundary_tmp/output" 2>&1; then
     fail "omarchy-update-stay-awake accepted a mismatched root"
   fi
   [[ ! -s $SUDO_TEST_LOG ]] || fail "omarchy-update-stay-awake ran work before rejecting its root"

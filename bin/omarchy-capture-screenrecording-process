@@ -9,7 +9,7 @@ usage() {
   exit 2
 }
 
-proc_root=${OMARCHY_PROC_ROOT:-/proc}
+proc_root=${ANARCHY_PROC_ROOT:-/proc}
 wanted_pids=()
 declare -A wanted_seen=()
 signal=""

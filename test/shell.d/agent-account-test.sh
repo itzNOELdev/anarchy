@@ -16,16 +16,16 @@ mkdir -p "$mock_bin" "$test_tmp/home/.claude" "$test_tmp/home/.codex"
 
 cat >"$mock_bin/omarchy-notification-send" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_NOTIFICATIONS"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_NOTIFICATIONS"
 SH
 
 # Guard against any package install during sign-in, ahead of every PATH the
 # tests use, so nothing real installs and we can assert the log stays empty.
 pkg_bin="$test_tmp/pkg-bin"
-export OMARCHY_TEST_PKG_LOG="$test_tmp/pkg-log"
+export ANARCHY_TEST_PKG_LOG="$test_tmp/pkg-log"
 mkdir -p "$pkg_bin"
-printf '#!/bin/bash\necho "pkexec $*" >>"$OMARCHY_TEST_PKG_LOG"\n' >"$pkg_bin/pkexec"
-printf '#!/bin/bash\necho "pkg-add $*" >>"$OMARCHY_TEST_PKG_LOG"\n' >"$pkg_bin/omarchy-pkg-add"
+printf '#!/bin/bash\necho "pkexec $*" >>"$ANARCHY_TEST_PKG_LOG"\n' >"$pkg_bin/pkexec"
+printf '#!/bin/bash\necho "pkg-add $*" >>"$ANARCHY_TEST_PKG_LOG"\n' >"$pkg_bin/omarchy-pkg-add"
 printf '#!/bin/bash\nexit 1\n' >"$pkg_bin/omarchy-pkg-present"
 printf '#!/bin/bash\nexit 0\n' >"$pkg_bin/omarchy-region-global"
 chmod +x "$pkg_bin"/*
@@ -36,20 +36,20 @@ cat >"$mock_bin/claude" <<'SH'
 #!/bin/bash
 if [[ ${1:-} == "auth" && ${2:-} == "login" ]]; then
   "${BROWSER:-omarchy-test-default-browser}" "https://claude.com/oauth/authorize"
-  if [[ -n ${OMARCHY_TEST_LOGIN_HANGS:-} ]]; then
-    echo $$ >"$OMARCHY_TEST_LOGIN_HANGS"
+  if [[ -n ${ANARCHY_TEST_LOGIN_HANGS:-} ]]; then
+    echo $$ >"$ANARCHY_TEST_LOGIN_HANGS"
     exec sleep 30
   fi
-  [[ -n ${OMARCHY_TEST_LOGIN_UUID:-} ]] || exit 1
+  [[ -n ${ANARCHY_TEST_LOGIN_UUID:-} ]] || exit 1
   home=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
   account_file="$home/.claude.json"
   [[ -z ${CLAUDE_CONFIG_DIR:-} ]] && account_file="$HOME/.claude.json"
   printf '{"oauthAccount":{"accountUuid":"%s","emailAddress":"%s","organizationName":"Work"}}\n' \
-    "$OMARCHY_TEST_LOGIN_UUID" "$OMARCHY_TEST_LOGIN_EMAIL" >"$account_file"
-  printf '{"claudeAiOauth":{"refreshToken":"%s","rateLimitTier":"default_claude_max_5x","subscriptionType":"max"}}\n' "$OMARCHY_TEST_LOGIN_UUID-$$-$RANDOM" >"$home/.credentials.json"
+    "$ANARCHY_TEST_LOGIN_UUID" "$ANARCHY_TEST_LOGIN_EMAIL" >"$account_file"
+  printf '{"claudeAiOauth":{"refreshToken":"%s","rateLimitTier":"default_claude_max_5x","subscriptionType":"max"}}\n' "$ANARCHY_TEST_LOGIN_UUID-$$-$RANDOM" >"$home/.credentials.json"
   exit 0
 fi
-if [[ -n ${OMARCHY_TEST_SHOW_PATH:-} ]]; then
+if [[ -n ${ANARCHY_TEST_SHOW_PATH:-} ]]; then
   echo "$PATH"
   exit 0
 fi
@@ -67,8 +67,8 @@ if [[ ${1:-} == "--hold" ]]; then
 fi
 if [[ ${1:-} == "login" ]]; then
   "${BROWSER:-omarchy-test-default-browser}" "https://auth.openai.com/oauth/authorize"
-  claims=$(printf '{"email":"%s","https://api.openai.com/auth":{"chatgpt_plan_type":"pro"}}' "$OMARCHY_TEST_LOGIN_EMAIL" | base64 -w0 | tr '+/' '-_' | tr -d '=')
-  printf '{"auth_mode":"chatgpt","tokens":{"account_id":"%s","id_token":"h.%s.s"}}\n' "$OMARCHY_TEST_LOGIN_UUID" "$claims" >"${CODEX_HOME:-$HOME/.codex}/auth.json"
+  claims=$(printf '{"email":"%s","https://api.openai.com/auth":{"chatgpt_plan_type":"pro"}}' "$ANARCHY_TEST_LOGIN_EMAIL" | base64 -w0 | tr '+/' '-_' | tr -d '=')
+  printf '{"auth_mode":"chatgpt","tokens":{"account_id":"%s","id_token":"h.%s.s"}}\n' "$ANARCHY_TEST_LOGIN_UUID" "$claims" >"${CODEX_HOME:-$HOME/.codex}/auth.json"
   exit 0
 fi
 echo "codex home=${CODEX_HOME:-default} args=$*"
@@ -83,7 +83,7 @@ if [[ ${1:-} == "login" ]]; then
   home=${GROK_HOME:-$HOME/.grok}
   mkdir -p "$home"
   printf '{"https://auth.x.ai::client":{"key":"t","user_id":"%s","email":"%s"}}\n' \
-    "${OMARCHY_TEST_LOGIN_UUID:-u-grok}" "${OMARCHY_TEST_LOGIN_EMAIL:-me@example.com}" >"$home/auth.json"
+    "${ANARCHY_TEST_LOGIN_UUID:-u-grok}" "${ANARCHY_TEST_LOGIN_EMAIL:-me@example.com}" >"$home/auth.json"
   printf '{"payload":"{\\"settings\\":{\\"subscription_tier_display\\":\\"SuperGrok\\"}}"}\n' >"$home/settings_cache.json"
   exit 0
 fi
@@ -92,7 +92,7 @@ SH
 
 cat >"$mock_bin/omarchy-test-default-browser" <<'SH'
 #!/bin/bash
-printf 'default %s\n' "$*" >>"$OMARCHY_TEST_BROWSER_LOG"
+printf 'default %s\n' "$*" >>"$ANARCHY_TEST_BROWSER_LOG"
 SH
 
 cat >"$mock_bin/omarchy-agent-usage-update" <<'SH'
@@ -101,39 +101,39 @@ SH
 
 cat >"$mock_bin/omarchy-install-chromium-claude" <<'SH'
 #!/bin/bash
-echo "$(basename "$0") $*" >>"$OMARCHY_TEST_EXTENSION_LOG"
+echo "$(basename "$0") $*" >>"$ANARCHY_TEST_EXTENSION_LOG"
 SH
 
 cat >"$mock_bin/omarchy-default-agent" <<'SH'
 #!/bin/bash
-echo "${OMARCHY_TEST_DEFAULT_AGENT-claude}"
+echo "${ANARCHY_TEST_DEFAULT_AGENT-claude}"
 SH
 
 # Removing a sign-in hides the agent through the running shell and signs out
 # through the CLIs and the keyring, none of which a test may reach.
 cat >"$mock_bin/omarchy-shell" <<'SH'
 #!/bin/bash
-echo "$*" >>"$OMARCHY_TEST_BAR_LOG"
+echo "$*" >>"$ANARCHY_TEST_BAR_LOG"
 SH
-printf '#!/bin/bash\necho "$(basename "$0") $*" >>"$OMARCHY_TEST_LOGOUTS"\n' >"$mock_bin/cursor-agent"
+printf '#!/bin/bash\necho "$(basename "$0") $*" >>"$ANARCHY_TEST_LOGOUTS"\n' >"$mock_bin/cursor-agent"
 cp "$mock_bin/cursor-agent" "$mock_bin/muse"
 # The keyring holds an entry while its file exists, and can be made to refuse
 # or to be unreachable, which it says on stderr as the real one does.
 cat >"$mock_bin/secret-tool" <<'SH'
 #!/bin/bash
-if [[ -e $OMARCHY_TEST_KEYRING.broken ]]; then
+if [[ -e $ANARCHY_TEST_KEYRING.broken ]]; then
   echo "secret-tool: Cannot autolaunch D-Bus without X11 \$DISPLAY" >&2
   exit 1
 fi
 case $1 in
-lookup) [[ -e $OMARCHY_TEST_KEYRING ]] ;;
-clear) [[ -e $OMARCHY_TEST_KEYRING.stuck ]] || rm -f "$OMARCHY_TEST_KEYRING" ;;
+lookup) [[ -e $ANARCHY_TEST_KEYRING ]] ;;
+clear) [[ -e $ANARCHY_TEST_KEYRING.stuck ]] || rm -f "$ANARCHY_TEST_KEYRING" ;;
 esac
 SH
 
 cat >"$mock_bin/omarchy-launch-browser" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_BROWSER_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_BROWSER_LOG"
 SH
 
 chmod +x "$mock_bin"/*
@@ -144,15 +144,15 @@ export XDG_STATE_HOME="$test_tmp/state"
 export XDG_RUNTIME_DIR="$test_tmp/runtime"
 mkdir -p "$XDG_RUNTIME_DIR"
 export PATH="$pkg_bin:$mock_bin:$ROOT/bin:$PATH"
-export OMARCHY_PATH="$ROOT"
-export OMARCHY_TEST_NOTIFICATIONS="$notifications"
-export OMARCHY_TEST_BROWSER_LOG="$test_tmp/browser"
-export OMARCHY_TEST_EXTENSION_LOG="$test_tmp/extension"
-export OMARCHY_TEST_BAR_LOG="$test_tmp/bar" OMARCHY_TEST_LOGOUTS="$test_tmp/logouts" OMARCHY_TEST_KEYRING="$test_tmp/keyring"
+export ANARCHY_PATH="$ROOT"
+export ANARCHY_TEST_NOTIFICATIONS="$notifications"
+export ANARCHY_TEST_BROWSER_LOG="$test_tmp/browser"
+export ANARCHY_TEST_EXTENSION_LOG="$test_tmp/extension"
+export ANARCHY_TEST_BAR_LOG="$test_tmp/bar" ANARCHY_TEST_LOGOUTS="$test_tmp/logouts" ANARCHY_TEST_KEYRING="$test_tmp/keyring"
 # A session started by an account launch pins its home through these, and
 # a run from inside one (an agent working on Omarchy) must not inherit it.
 unset CLAUDE_CONFIG_DIR CODEX_HOME GROK_HOME BROWSER
-unset OMARCHY_AGENT_CLAUDE_HOME OMARCHY_AGENT_CODEX_HOME OMARCHY_AGENT_GROK_HOME
+unset ANARCHY_AGENT_CLAUDE_HOME ANARCHY_AGENT_CODEX_HOME ANARCHY_AGENT_GROK_HOME
 
 accounts="$XDG_STATE_HOME/omarchy/agents/accounts"
 
@@ -178,15 +178,15 @@ pass "the existing login is listed as the primary account"
 # alone rather than fail on it.
 ln -s "$test_tmp/dotfiles/claude-skills" "$HOME/.claude/skills"
 
-OMARCHY_TEST_LOGIN_UUID=u-work OMARCHY_TEST_LOGIN_EMAIL=work@example.com \
+ANARCHY_TEST_LOGIN_UUID=u-work ANARCHY_TEST_LOGIN_EMAIL=work@example.com \
   omarchy-agent-account-add claude Work </dev/null >"$test_tmp/add-output" 2>&1 ||
   fail "adding an account works when a shared folder is a dangling symlink" "$(cat "$test_tmp/add-output")"
 grep -q "Added Work (work@example.com)" "$test_tmp/add-output" || fail "adding an account reports who signed in" "$(cat "$test_tmp/add-output")"
 grep -q "private window that opens" "$test_tmp/add-output" || fail "adding an account says to sign in within the private window"
-[[ $(head -1 "$OMARCHY_TEST_BROWSER_LOG") == "--private https://claude.com/oauth/authorize" ]] ||
-  fail "a Claude login opens in a private window" "$(cat "$OMARCHY_TEST_BROWSER_LOG")"
-[[ $(cat "$OMARCHY_TEST_EXTENSION_LOG") == "omarchy-install-chromium-claude " ]] ||
-  fail "signing in to Claude installs the Claude browser extension" "$(cat "$OMARCHY_TEST_EXTENSION_LOG" 2>/dev/null)"
+[[ $(head -1 "$ANARCHY_TEST_BROWSER_LOG") == "--private https://claude.com/oauth/authorize" ]] ||
+  fail "a Claude login opens in a private window" "$(cat "$ANARCHY_TEST_BROWSER_LOG")"
+[[ $(cat "$ANARCHY_TEST_EXTENSION_LOG") == "omarchy-install-chromium-claude " ]] ||
+  fail "signing in to Claude installs the Claude browser extension" "$(cat "$ANARCHY_TEST_EXTENSION_LOG" 2>/dev/null)"
 pass "adding an account signs in through the CLI's own login"
 pass "signing in to Claude installs the Claude browser extension"
 
@@ -217,7 +217,7 @@ pass "an added account shares everything but its login with the primary"
 # error, and the half-made login home is cleaned up rather than left behind.
 mv "$HOME/.claude/commands" "$test_tmp/commands-dir" 2>/dev/null || true
 touch "$HOME/.claude/commands"
-if OMARCHY_TEST_LOGIN_UUID=u-broken OMARCHY_TEST_LOGIN_EMAIL=broken@example.com \
+if ANARCHY_TEST_LOGIN_UUID=u-broken ANARCHY_TEST_LOGIN_EMAIL=broken@example.com \
   omarchy-agent-account-add claude Broken </dev/null >"$test_tmp/broken-output" 2>&1; then
   fail "a shared folder that is a file stops the add"
 fi
@@ -231,7 +231,7 @@ if [[ -d $test_tmp/commands-dir ]]; then
 fi
 pass "a failed account setup is refused and cleans up after itself"
 
-if OMARCHY_TEST_LOGIN_UUID=u-work OMARCHY_TEST_LOGIN_EMAIL=work@example.com \
+if ANARCHY_TEST_LOGIN_UUID=u-work ANARCHY_TEST_LOGIN_EMAIL=work@example.com \
   omarchy-agent-account-add claude Again </dev/null >"$test_tmp/dup-output" 2>&1; then
   fail "adding the same account twice fails"
 fi
@@ -244,7 +244,7 @@ pass "adding an account that's already there is refused"
 jq '.oauthAccount.accountUuid = "u-relogged"' "$HOME/.claude.json" >"$test_tmp/relogged.json"
 cp "$HOME/.claude.json" "$test_tmp/original.json"
 mv "$test_tmp/relogged.json" "$HOME/.claude.json"
-if OMARCHY_TEST_LOGIN_UUID=u-relogged OMARCHY_TEST_LOGIN_EMAIL=me@example.com \
+if ANARCHY_TEST_LOGIN_UUID=u-relogged ANARCHY_TEST_LOGIN_EMAIL=me@example.com \
   omarchy-agent-account-add claude Twin </dev/null >"$test_tmp/twin-output" 2>&1; then
   fail "a login matching ~/.claude's current sign-in is refused"
 fi
@@ -252,13 +252,13 @@ grep -q "That's Work" "$test_tmp/twin-output" || fail "a login matching ~/.claud
 mv "$test_tmp/original.json" "$HOME/.claude.json"
 pass "duplicates are judged by who each home is signed in as now"
 
-if OMARCHY_TEST_LOGIN_UUID="" omarchy-agent-account-add claude Nope </dev/null >/dev/null 2>&1; then
+if ANARCHY_TEST_LOGIN_UUID="" omarchy-agent-account-add claude Nope </dev/null >/dev/null 2>&1; then
   fail "an abandoned login adds nothing"
 fi
 [[ $(omarchy-agent-account-list claude --json | jq '.[0].accounts | length') == 2 ]] || fail "an abandoned login adds nothing"
 pass "an abandoned login adds nothing"
 
-OMARCHY_TEST_LOGIN_UUID=u-next OMARCHY_TEST_LOGIN_EMAIL=next@example.com \
+ANARCHY_TEST_LOGIN_UUID=u-next ANARCHY_TEST_LOGIN_EMAIL=next@example.com \
   omarchy-agent-account-add claude Next </dev/null >/dev/null
 [[ $(omarchy-agent-account-list claude --json | jq -r '.[0].accounts[] | select(.label == "Next") | .id') == "next-2" ]] ||
   fail "an account label can't take an id that routing already answers to"
@@ -271,44 +271,44 @@ omarchy-agent-account-remove claude next-2 </dev/null >/dev/null
   fail "removing the seated account moves sessions to the primary, then forgets it" "$(cat "$accounts/claude.json")"
 pass "removing the account sessions use hands them to another first"
 
-: >"$OMARCHY_TEST_EXTENSION_LOG"
-OMARCHY_TEST_LOGIN_UUID=acct-1 OMARCHY_TEST_LOGIN_EMAIL=me@example.com \
+: >"$ANARCHY_TEST_EXTENSION_LOG"
+ANARCHY_TEST_LOGIN_UUID=acct-1 ANARCHY_TEST_LOGIN_EMAIL=me@example.com \
   omarchy-agent-account-add codex </dev/null >"$test_tmp/first-codex"
-[[ ! -s $OMARCHY_TEST_EXTENSION_LOG ]] ||
-  fail "only Claude sign-ins install the Claude browser extension" "$(cat "$OMARCHY_TEST_EXTENSION_LOG")"
+[[ ! -s $ANARCHY_TEST_EXTENSION_LOG ]] ||
+  fail "only Claude sign-ins install the Claude browser extension" "$(cat "$ANARCHY_TEST_EXTENSION_LOG")"
 [[ -f $HOME/.codex/auth.json && ! -d $accounts/codex ]] || fail "the first Codex account signs in to ~/.codex itself"
-grep -qx "default https://auth.openai.com/oauth/authorize" "$OMARCHY_TEST_BROWSER_LOG" ||
-  fail "the first Codex account signs in through the normal browser" "$(cat "$OMARCHY_TEST_BROWSER_LOG")"
+grep -qx "default https://auth.openai.com/oauth/authorize" "$ANARCHY_TEST_BROWSER_LOG" ||
+  fail "the first Codex account signs in through the normal browser" "$(cat "$ANARCHY_TEST_BROWSER_LOG")"
 [[ ! -e $HOME/.config/omarchy/defaults/agent ]] || fail "a first sign-in leaves an existing default agent alone"
 pass "the first account of a provider signs in to its own home in the normal browser"
 
-OMARCHY_TEST_LOGIN_UUID=acct-2 OMARCHY_TEST_LOGIN_EMAIL=side@example.com \
+ANARCHY_TEST_LOGIN_UUID=acct-2 ANARCHY_TEST_LOGIN_EMAIL=side@example.com \
   omarchy-agent-account-add codex Side </dev/null >/dev/null
 [[ $(omarchy-agent-account-list codex --json | jq -c '.[0].accounts[1] | {id, email, plan}') == '{"id":"side","email":"side@example.com","plan":"Pro"}' ]] ||
   fail "a Codex account reads its identity from the login's token claims"
 [[ $(readlink "$accounts/codex/side/sessions") == "$HOME/.codex/sessions" ]] || fail "a Codex account shares sessions with the primary"
-grep -qx -- "--private https://auth.openai.com/oauth/authorize" "$OMARCHY_TEST_BROWSER_LOG" ||
-  fail "a Codex login opens in a private window" "$(cat "$OMARCHY_TEST_BROWSER_LOG")"
+grep -qx -- "--private https://auth.openai.com/oauth/authorize" "$ANARCHY_TEST_BROWSER_LOG" ||
+  fail "a Codex login opens in a private window" "$(cat "$ANARCHY_TEST_BROWSER_LOG")"
 [[ $(omarchy-agent-account-exec codex) == "codex home=$accounts/codex/side args=" ]] ||
   fail "an added account becomes the one new sessions use" "$(omarchy-agent-account-exec codex)"
 omarchy-agent-account-use codex main >/dev/null
 pass "Codex accounts are added the same way"
 
-OMARCHY_TEST_DEFAULT_AGENT="" omarchy-agent-account-add grok </dev/null >/dev/null
+ANARCHY_TEST_DEFAULT_AGENT="" omarchy-agent-account-add grok </dev/null >/dev/null
 [[ $(cat "$HOME/.config/omarchy/defaults/agent") == "grok" ]] ||
   fail "the first agent signed in on a machine with no default becomes the default"
-[[ -s $HOME/.grok/auth.json ]] && grep -qx "default https://auth.x.ai/oauth/authorize" "$OMARCHY_TEST_BROWSER_LOG" ||
+[[ -s $HOME/.grok/auth.json ]] && grep -qx "default https://auth.x.ai/oauth/authorize" "$ANARCHY_TEST_BROWSER_LOG" ||
   fail "a first Grok sign-in lands in ~/.grok through the normal browser"
 pass "Grok signs in its first account"
 
-OMARCHY_TEST_LOGIN_UUID=u-grok-2 OMARCHY_TEST_LOGIN_EMAIL=side@example.com \
+ANARCHY_TEST_LOGIN_UUID=u-grok-2 ANARCHY_TEST_LOGIN_EMAIL=side@example.com \
   omarchy-agent-account-add grok Side </dev/null >/dev/null
 [[ $(omarchy-agent-account-list grok --json | jq -c '.[0].accounts[1] | {id, email, plan}') == '{"id":"side","email":"side@example.com","plan":"SuperGrok"}' ]] ||
   fail "a Grok account reads its identity and plan from its own home" "$(omarchy-agent-account-list grok --json)"
 [[ $(readlink "$accounts/grok/side/sessions") == "$HOME/.grok/sessions" ]] ||
   fail "a Grok account shares sessions with the primary"
-grep -qx -- "--private https://auth.x.ai/oauth/authorize" "$OMARCHY_TEST_BROWSER_LOG" ||
-  fail "a second Grok login opens in a private window" "$(cat "$OMARCHY_TEST_BROWSER_LOG")"
+grep -qx -- "--private https://auth.x.ai/oauth/authorize" "$ANARCHY_TEST_BROWSER_LOG" ||
+  fail "a second Grok login opens in a private window" "$(cat "$ANARCHY_TEST_BROWSER_LOG")"
 omarchy-agent-account-use grok side >/dev/null
 [[ $(omarchy-agent-account-exec grok --version) == "grok home=$accounts/grok/side args=--version" ]] || fail "grok starts as the active Grok account" "$(omarchy-agent-account-exec grok --version)"
 omarchy-agent-account-use grok main >/dev/null
@@ -371,7 +371,7 @@ pass "dispatchers stay out of the linked package tree"
 # dispatchers stay first for whatever the agent runs, once.
 [[ $(PATH="$dispatchers:$PATH" "$dispatchers/claude" --version) == "claude home=default args=--version" ]] ||
   fail "the claude dispatcher runs the real CLI as the active account"
-agent_path=$(PATH="$dispatchers:$PATH:$dispatchers" OMARCHY_TEST_SHOW_PATH=1 "$dispatchers/claude")
+agent_path=$(PATH="$dispatchers:$PATH:$dispatchers" ANARCHY_TEST_SHOW_PATH=1 "$dispatchers/claude")
 [[ $agent_path == "$dispatchers:"* && :${agent_path#"$dispatchers:"}: != *":$dispatchers:"* ]] ||
   fail "an agent's own subprocesses dispatch too" "$agent_path"
 pass "account dispatch follows the active account"
@@ -393,10 +393,10 @@ mv "$test_tmp/grok-aside" "$mock_bin/grok"
 PATH=$cli_only_path omarchy-agent-account-dispatch grok
 pass "another home's dispatchers are never taken for the CLI"
 
-[[ $(OMARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent --inline) == "claude home=default args=--permission-mode auto" ]] ||
+[[ $(ANARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent --inline) == "claude home=default args=--permission-mode auto" ]] ||
   fail "omarchy-agent starts Claude in ~/.claude"
 omarchy-agent-account-use codex side >/dev/null
-[[ $(OMARCHY_TEST_DEFAULT_AGENT=codex omarchy-agent --inline) == "codex home=$accounts/codex/side args=--approve-for-me" ]] ||
+[[ $(ANARCHY_TEST_DEFAULT_AGENT=codex omarchy-agent --inline) == "codex home=$accounts/codex/side args=--approve-for-me" ]] ||
   fail "omarchy-agent starts Codex as the active account"
 pass "omarchy-agent follows the active account"
 
@@ -405,13 +405,13 @@ omarchy-agent-account-use claude next >/dev/null
 pass "next cycles through accounts"
 
 # With Claude as the default agent, the provider can be left out.
-OMARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent-account-use work >/dev/null
+ANARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent-account-use work >/dev/null
 [[ $(claude_account) == u-work ]] || fail "use without a provider picks the default agent's account"
-OMARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent-account-use main >/dev/null
+ANARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent-account-use main >/dev/null
 [[ $(claude_account) == u-main ]] || fail "use without a provider switches back to Main"
-OMARCHY_TEST_DEFAULT_AGENT=codex omarchy-agent-account-use main >/dev/null
+ANARCHY_TEST_DEFAULT_AGENT=codex omarchy-agent-account-use main >/dev/null
 [[ -z $(omarchy-agent-account-home codex) ]] || fail "the default agent decides which provider a short use means"
-if OMARCHY_TEST_DEFAULT_AGENT=pi omarchy-agent-account-use work >/dev/null 2>&1; then
+if ANARCHY_TEST_DEFAULT_AGENT=pi omarchy-agent-account-use work >/dev/null 2>&1; then
   fail "a default agent with no accounts still needs the provider named"
 fi
 pass "the provider defaults to your default agent"
@@ -427,7 +427,7 @@ rename_output=$(omarchy-agent-account-rename claude work Day job)
   fail "renaming changes the label and the id it answers to, and the active account follows"
 [[ $(jq -r .seated "$accounts/claude.json") == day-job && $(claude_account) == u-work && -d $work ]] ||
   fail "renaming leaves the account's login and home where they are"
-OMARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent-account-rename day-job Work >/dev/null
+ANARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent-account-rename day-job Work >/dev/null
 [[ $(jq -r .seated "$accounts/claude.json") == work ]] || fail "a renamed account can be renamed back"
 omarchy-agent-account-rename claude main Personal >/dev/null
 [[ $(omarchy-agent-account-list claude --json | jq -r '.[0].accounts[] | select(.primary) | "\(.id) \(.home)"') == "personal $parked" ]] ||
@@ -522,7 +522,7 @@ pass "a correction survives the command that made it failing"
 
 # ------------------------------------------------------- threshold and remove
 
-OMARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent-account-threshold 90 >/dev/null
+ANARCHY_TEST_DEFAULT_AGENT=claude omarchy-agent-account-threshold 90 >/dev/null
 [[ $(jq -r .threshold "$accounts/claude.json") == 90 ]] || fail "threshold sets when an account is announced"
 if omarchy-agent-account-threshold claude soon >/dev/null 2>&1; then
   fail "threshold refuses anything but a percentage"
@@ -693,33 +693,33 @@ PATH="$remove_bin:$PATH" omarchy-agent-account-remove minimax </dev/null >/dev/n
 [[ $(cat "$test_tmp/opencode-logout") == "auth logout minimax-cn mm-cn" ]] ||
   fail "removing MiniMax logs out a key under any id its usage is read from" "$(cat "$test_tmp/opencode-logout")"
 
-grep -qx 'omarchy.agents showAgent fireworks false' "$OMARCHY_TEST_BAR_LOG" ||
-  fail "removing Fireworks hides it, so a key read elsewhere doesn't bring it back" "$(cat "$OMARCHY_TEST_BAR_LOG")"
+grep -qx 'omarchy.agents showAgent fireworks false' "$ANARCHY_TEST_BAR_LOG" ||
+  fail "removing Fireworks hides it, so a key read elsewhere doesn't bring it back" "$(cat "$ANARCHY_TEST_BAR_LOG")"
 
 # Gemini has no logout, so its sign-in is cleared where agy keeps it, and a
 # keyring that won't let it go fails the removal, hiding nothing.
 mkdir -p "$HOME/.gemini/antigravity-cli"
 echo '{}' >"$HOME/.gemini/antigravity-cli/antigravity-oauth-token"
-touch "$OMARCHY_TEST_KEYRING" "$OMARCHY_TEST_KEYRING.stuck"
-: >"$OMARCHY_TEST_BAR_LOG"
-if omarchy-agent-account-remove gemini </dev/null >/dev/null 2>&1 || grep -q " false$" "$OMARCHY_TEST_BAR_LOG"; then
+touch "$ANARCHY_TEST_KEYRING" "$ANARCHY_TEST_KEYRING.stuck"
+: >"$ANARCHY_TEST_BAR_LOG"
+if omarchy-agent-account-remove gemini </dev/null >/dev/null 2>&1 || grep -q " false$" "$ANARCHY_TEST_BAR_LOG"; then
   fail "a keyring that keeps Gemini's sign-in fails the removal and hides nothing"
 fi
-rm "$OMARCHY_TEST_KEYRING.stuck"
+rm "$ANARCHY_TEST_KEYRING.stuck"
 # A keyring that can't be asked isn't one without the sign-in.
-touch "$OMARCHY_TEST_KEYRING.broken"
-if omarchy-agent-account-remove gemini </dev/null >/dev/null 2>&1 || grep -q " false$" "$OMARCHY_TEST_BAR_LOG" ||
+touch "$ANARCHY_TEST_KEYRING.broken"
+if omarchy-agent-account-remove gemini </dev/null >/dev/null 2>&1 || grep -q " false$" "$ANARCHY_TEST_BAR_LOG" ||
   [[ ! -e $HOME/.gemini/antigravity-cli/antigravity-oauth-token ]]; then
   fail "a keyring that can't be asked fails the Gemini removal and touches nothing"
 fi
-rm "$OMARCHY_TEST_KEYRING.broken"
+rm "$ANARCHY_TEST_KEYRING.broken"
 omarchy-agent-account-remove gemini </dev/null >/dev/null
-[[ ! -e $HOME/.gemini/antigravity-cli/antigravity-oauth-token && ! -e $OMARCHY_TEST_KEYRING ]] ||
+[[ ! -e $HOME/.gemini/antigravity-cli/antigravity-oauth-token && ! -e $ANARCHY_TEST_KEYRING ]] ||
   fail "removing Gemini clears agy's keyring entry and token file"
 pass "removing a sign-in without accounts forgets it where its CLI keeps it"
 
 : >"$notifications"
-OMARCHY_TEST_LOGIN_UUID=u-events OMARCHY_TEST_LOGIN_EMAIL=events@example.com \
+ANARCHY_TEST_LOGIN_UUID=u-events ANARCHY_TEST_LOGIN_EMAIL=events@example.com \
   omarchy-agent-account-add --events claude Events </dev/null >"$test_tmp/events-output"
 grep -qx "@@omarchy status Sign in as the account you're adding in the private window that opens." "$test_tmp/events-output" ||
   fail "--events reports progress as tagged lines" "$(cat "$test_tmp/events-output")"
@@ -727,7 +727,7 @@ grep -qx "@@omarchy done Added Events (events@example.com)." "$test_tmp/events-o
   fail "--events reports the result as a tagged line" "$(cat "$test_tmp/events-output")"
 grep -q "Claude Code is ready for more Tokens now flowing from Events account" "$notifications" ||
   fail "--events also notifies, in case the panel closed" "$(cat "$notifications")"
-if OMARCHY_TEST_LOGIN_UUID=u-events OMARCHY_TEST_LOGIN_EMAIL=events@example.com \
+if ANARCHY_TEST_LOGIN_UUID=u-events ANARCHY_TEST_LOGIN_EMAIL=events@example.com \
   omarchy-agent-account-add --events claude Again </dev/null >"$test_tmp/events-dup" 2>&1; then
   fail "--events fails a duplicate"
 fi
@@ -743,7 +743,7 @@ cat >"$mock_bin/omarchy-agent-account-state" <<SH
 exec "$ROOT/bin/omarchy-agent-account-state" "\$@"
 SH
 chmod +x "$mock_bin/omarchy-agent-account-state"
-OMARCHY_TEST_LOGIN_UUID=u-stuck OMARCHY_TEST_LOGIN_EMAIL=stuck@example.com \
+ANARCHY_TEST_LOGIN_UUID=u-stuck ANARCHY_TEST_LOGIN_EMAIL=stuck@example.com \
   omarchy-agent-account-add --events claude Stuck </dev/null >"$test_tmp/stuck-output"
 rm "$mock_bin/omarchy-agent-account-state"
 grep -qx "@@omarchy done Added Stuck (stuck@example.com), but couldn't switch new sessions to it." "$test_tmp/stuck-output" ||
@@ -772,11 +772,11 @@ SH
 cat >"$lazy_pkexec/pkexec" <<SH
 #!/bin/bash
 echo "pkexec \$*" >>"$test_tmp/lazy-log"
-if [[ -n \${OMARCHY_TEST_INSTALL_HANGS:-} ]]; then
-  echo \$\$ >"\$OMARCHY_TEST_INSTALL_HANGS"
+if [[ -n \${ANARCHY_TEST_INSTALL_HANGS:-} ]]; then
+  echo \$\$ >"\$ANARCHY_TEST_INSTALL_HANGS"
   exec sleep 30
 fi
-[[ -z \${OMARCHY_TEST_INSTALL_FAILS:-} ]] || exit 1
+[[ -z \${ANARCHY_TEST_INSTALL_FAILS:-} ]] || exit 1
 ln -s "$lazy_bin/mise" "$lazy_bin/codex"
 SH
 # The package is there once the mock install has put Codex on PATH.
@@ -790,14 +790,14 @@ add_lazy() {
   PATH="$lazy_path" MISE_DATA_DIR="$lazy_data" omarchy-agent-account-add --events codex "$@" </dev/null
 }
 
-if OMARCHY_TEST_INSTALL_FAILS=1 add_lazy Lazy >"$test_tmp/lazy-failed" 2>&1; then
+if ANARCHY_TEST_INSTALL_FAILS=1 add_lazy Lazy >"$test_tmp/lazy-failed" 2>&1; then
   fail "a CLI install that fails stops the add"
 fi
 grep -qx "@@omarchy error Installing the Codex CLI didn't finish." "$test_tmp/lazy-failed" ||
   fail "a failed CLI install is reported as a tagged error" "$(cat "$test_tmp/lazy-failed")"
 grep -q "^run codex" "$test_tmp/lazy-log" && fail "a failed CLI install never starts the login" "$(cat "$test_tmp/lazy-log")"
 
-OMARCHY_TEST_INSTALL_HANGS="$test_tmp/install.pid" PATH="$lazy_path" MISE_DATA_DIR="$lazy_data" \
+ANARCHY_TEST_INSTALL_HANGS="$test_tmp/install.pid" PATH="$lazy_path" MISE_DATA_DIR="$lazy_data" \
   omarchy-agent-account-add --events codex Slow </dev/null >/dev/null 2>&1 &
 adding=$!
 for _ in {1..30}; do
@@ -820,7 +820,7 @@ wait "$adding" 2>/dev/null || true
 grep -q "^run codex" "$test_tmp/lazy-log" && fail "a cancelled install never starts the login" "$(cat "$test_tmp/lazy-log")"
 
 : >"$test_tmp/lazy-log"
-OMARCHY_TEST_LOGIN_UUID=u-lazy OMARCHY_TEST_LOGIN_EMAIL=lazy@example.com add_lazy Lazy >"$test_tmp/lazy-output" 2>&1 ||
+ANARCHY_TEST_LOGIN_UUID=u-lazy ANARCHY_TEST_LOGIN_EMAIL=lazy@example.com add_lazy Lazy >"$test_tmp/lazy-output" 2>&1 ||
   fail "adding an account installs its CLI first" "$(cat "$test_tmp/lazy-output")"
 [[ $(grep '^@@omarchy \(status\|progress\)' "$test_tmp/lazy-output" | head -3) == $'@@omarchy status Installing the Codex CLI…\n@@omarchy progress 0 0 0\n@@omarchy status Sign in as the account you\'re adding in the private window that opens.' ]] ||
   fail "a CLI install is reported before the sign-in" "$(cat "$test_tmp/lazy-output")"
@@ -859,7 +859,7 @@ printf '(2/2) Updating icon theme caches...\r\n'
 ln -s "$lazy_bin/mise" "$lazy_bin/codex"
 SH
 chmod +x "$lazy_pkexec/pkexec"
-OMARCHY_TEST_LOGIN_UUID=u-prog OMARCHY_TEST_LOGIN_EMAIL=prog@example.com add_lazy Prog >"$test_tmp/lazy-progress" 2>&1 ||
+ANARCHY_TEST_LOGIN_UUID=u-prog ANARCHY_TEST_LOGIN_EMAIL=prog@example.com add_lazy Prog >"$test_tmp/lazy-progress" 2>&1 ||
   fail "a CLI install streams pacman progress over a stdout PTY" "$(cat "$test_tmp/lazy-progress")"
 python3 - "$test_tmp/lazy-progress" <<'PY' || fail "pacman progress lines map to downloading, verifying, and installing events" "$(cat "$test_tmp/lazy-progress")"
 import sys
@@ -881,13 +881,13 @@ pass "a CLI install streams real download, verification, and install progress"
 
 # Installed, by Omarchy or some other way: it signs in directly.
 : >"$test_tmp/lazy-log"
-OMARCHY_TEST_LOGIN_UUID=u-lazy-2 OMARCHY_TEST_LOGIN_EMAIL=lazy2@example.com add_lazy Lazier >"$test_tmp/lazy-again" 2>&1 ||
+ANARCHY_TEST_LOGIN_UUID=u-lazy-2 ANARCHY_TEST_LOGIN_EMAIL=lazy2@example.com add_lazy Lazier >"$test_tmp/lazy-again" 2>&1 ||
   fail "an installed CLI signs in directly" "$(cat "$test_tmp/lazy-again")"
 rm "$lazy_bin/codex"
 # One the user's own mise config asks for counts too.
 mkdir -p "$lazy_data/shims"
 ln -s "$lazy_bin/mise" "$lazy_data/shims/codex"
-OMARCHY_TEST_LOGIN_UUID=u-lazy-3 OMARCHY_TEST_LOGIN_EMAIL=lazy3@example.com \
+ANARCHY_TEST_LOGIN_UUID=u-lazy-3 ANARCHY_TEST_LOGIN_EMAIL=lazy3@example.com \
   PATH="$lazy_path:$lazy_data/shims" MISE_DATA_DIR="$lazy_data" omarchy-agent-account-add --events codex Mised </dev/null >>"$test_tmp/lazy-again" 2>&1 ||
   fail "a CLI from the user's own mise signs in directly" "$(cat "$test_tmp/lazy-again")"
 rm "$lazy_data/shims/codex"
@@ -897,33 +897,33 @@ pass "a missing CLI is installed, with a way to cancel, before its sign-in"
 
 # ------------------------------------------------------------------- reauth
 
-: >"$OMARCHY_TEST_BROWSER_LOG"
+: >"$ANARCHY_TEST_BROWSER_LOG"
 before=$(omarchy-agent-account-list claude --json | jq '.[0].accounts | length')
 omarchy-agent-account-use claude main >/dev/null
 rm -f "$accounts/claude/events/.credentials.json"
-OMARCHY_TEST_LOGIN_UUID=u-events OMARCHY_TEST_LOGIN_EMAIL=events@example.com \
+ANARCHY_TEST_LOGIN_UUID=u-events ANARCHY_TEST_LOGIN_EMAIL=events@example.com \
   omarchy-agent-account-add --events --reauth events claude </dev/null >"$test_tmp/reauth-output"
 grep -qx "@@omarchy done Signed in to Claude again." "$test_tmp/reauth-output" || fail "--reauth reports the sign-in" "$(cat "$test_tmp/reauth-output")"
 grep "ready again" "$notifications" | grep -qv -- "--exec" || fail "--reauth of an account sessions don't use offers no click to start the agent" "$(cat "$notifications")"
 [[ -s $accounts/claude/events/.credentials.json ]] || fail "--reauth signs in to the account's own home"
 [[ $(omarchy-agent-account-list claude --json | jq '.[0].accounts | length') == "$before" ]] || fail "--reauth adds no account"
-grep -qx -- "--private https://claude.com/oauth/authorize" "$OMARCHY_TEST_BROWSER_LOG" || fail "--reauth of an added account uses a private window"
+grep -qx -- "--private https://claude.com/oauth/authorize" "$ANARCHY_TEST_BROWSER_LOG" || fail "--reauth of an added account uses a private window"
 
 # The account sessions use signs in again in ~/.claude, where its login is,
 # and still in a private window: the normal browser is the primary's.
 omarchy-agent-account-use claude events >/dev/null
-: >"$OMARCHY_TEST_BROWSER_LOG"
+: >"$ANARCHY_TEST_BROWSER_LOG"
 rm -f "$HOME/.claude/.credentials.json"
-OMARCHY_TEST_LOGIN_UUID=u-events OMARCHY_TEST_LOGIN_EMAIL=events@example.com \
+ANARCHY_TEST_LOGIN_UUID=u-events ANARCHY_TEST_LOGIN_EMAIL=events@example.com \
   omarchy-agent-account-add --reauth events claude </dev/null >/dev/null
 [[ -s $HOME/.claude/.credentials.json && $(claude_account) == u-events && $(jq -c .mcpServers "$HOME/.claude.json") != null && ! -e $HOME/.claude/.claude.json && ! -e $accounts/claude/events/.credentials.json ]] ||
   fail "--reauth of the seated account signs in to ~/.claude itself"
-grep -qx -- "--private https://claude.com/oauth/authorize" "$OMARCHY_TEST_BROWSER_LOG" || fail "--reauth of a seated added account still uses a private window"
+grep -qx -- "--private https://claude.com/oauth/authorize" "$ANARCHY_TEST_BROWSER_LOG" || fail "--reauth of a seated added account still uses a private window"
 [[ -z $(ls -A "$accounts/claude/.pending") ]] || fail "--reauth leaves no scratch home behind"
 
 # Whoever signs in in the private window would become every running session's
 # account, so it has to be the account being signed in again.
-if OMARCHY_TEST_LOGIN_UUID=u-stranger OMARCHY_TEST_LOGIN_EMAIL=stranger@example.com \
+if ANARCHY_TEST_LOGIN_UUID=u-stranger ANARCHY_TEST_LOGIN_EMAIL=stranger@example.com \
   omarchy-agent-account-add --reauth events claude </dev/null >"$test_tmp/wrong-reauth" 2>&1; then
   fail "--reauth as another account is refused"
 fi
@@ -931,23 +931,23 @@ grep -q "That's stranger@example.com, not Events" "$test_tmp/wrong-reauth" && [[
   fail "--reauth as another account says so and leaves ~/.claude alone" "$(cat "$test_tmp/wrong-reauth")"
 
 # --reauth without an account is a mistake, not a request to add one.
-: >"$OMARCHY_TEST_BROWSER_LOG"
+: >"$ANARCHY_TEST_BROWSER_LOG"
 before=$(omarchy-agent-account-list claude --json | jq '.[0].accounts | length')
 for args in "--reauth" "--reauth --events"; do
   # shellcheck disable=SC2086
-  if OMARCHY_TEST_LOGIN_UUID=u-stray OMARCHY_TEST_LOGIN_EMAIL=stray@example.com \
+  if ANARCHY_TEST_LOGIN_UUID=u-stray ANARCHY_TEST_LOGIN_EMAIL=stray@example.com \
     omarchy-agent-account-add $args </dev/null >/dev/null 2>&1; then
     fail "--reauth needs an account: $args"
   fi
 done
-[[ $(omarchy-agent-account-list claude --json | jq '.[0].accounts | length') == "$before" && ! -s $OMARCHY_TEST_BROWSER_LOG ]] ||
+[[ $(omarchy-agent-account-list claude --json | jq '.[0].accounts | length') == "$before" && ! -s $ANARCHY_TEST_BROWSER_LOG ]] ||
   fail "--reauth without an account adds nothing and opens no sign-in"
 pass "--reauth without an account is refused"
 
-: >"$OMARCHY_TEST_BROWSER_LOG"
-OMARCHY_TEST_LOGIN_UUID=u-main OMARCHY_TEST_LOGIN_EMAIL=me@example.com \
+: >"$ANARCHY_TEST_BROWSER_LOG"
+ANARCHY_TEST_LOGIN_UUID=u-main ANARCHY_TEST_LOGIN_EMAIL=me@example.com \
   omarchy-agent-account-add --reauth main claude </dev/null >/dev/null
-grep -qx "default https://claude.com/oauth/authorize" "$OMARCHY_TEST_BROWSER_LOG" || fail "--reauth of the primary uses the normal browser"
+grep -qx "default https://claude.com/oauth/authorize" "$ANARCHY_TEST_BROWSER_LOG" || fail "--reauth of the primary uses the normal browser"
 [[ $(jq -r .oauthAccount.accountUuid "$parked/.claude.json") == u-main && $(claude_account) == u-events ]] ||
   fail "--reauth of the primary signs in where its login waits, leaving ~/.claude alone"
 
@@ -960,7 +960,7 @@ pass "--reauth signs an existing account in again where it lives"
 
 # Cancelling from the panel stops a login that's waiting on the browser, right
 # away, and leaves no half-made account behind.
-OMARCHY_TEST_LOGIN_HANGS="$test_tmp/login.pid" omarchy-agent-account-add --events claude Slow </dev/null >/dev/null 2>&1 &
+ANARCHY_TEST_LOGIN_HANGS="$test_tmp/login.pid" omarchy-agent-account-add --events claude Slow </dev/null >/dev/null 2>&1 &
 adding=$!
 for _ in {1..40}; do
   [[ -s $test_tmp/login.pid ]] && break
@@ -1018,13 +1018,13 @@ pass "refresh saves who each home is signed in as now"
 (
   export HOME="$test_tmp/events-first-home" XDG_STATE_HOME="$test_tmp/events-first-state"
   mkdir -p "$HOME/.codex"
-  OMARCHY_TEST_LOGIN_UUID=acct-fast OMARCHY_TEST_LOGIN_EMAIL=fast@example.com \
+  ANARCHY_TEST_LOGIN_UUID=acct-fast ANARCHY_TEST_LOGIN_EMAIL=fast@example.com \
     omarchy-agent-account-add --events codex </dev/null >"$test_tmp/events-first-output"
   grep -qx "@@omarchy done Signed in to Codex." "$test_tmp/events-first-output" ||
     fail "a panel first sign-in reports done" "$(cat "$test_tmp/events-first-output")"
 )
-[[ ! -s $OMARCHY_TEST_PKG_LOG ]] ||
-  fail "signing in does not install desktop apps" "$(cat "$OMARCHY_TEST_PKG_LOG" 2>/dev/null)"
+[[ ! -s $ANARCHY_TEST_PKG_LOG ]] ||
+  fail "signing in does not install desktop apps" "$(cat "$ANARCHY_TEST_PKG_LOG" 2>/dev/null)"
 pass "signing in does not install desktop apps"
 
 # ------------------------------------------------------------ removing the primary
@@ -1033,15 +1033,15 @@ pass "signing in does not install desktop apps"
 (
   export HOME="$test_tmp/rm-home" XDG_STATE_HOME="$test_tmp/rm-state"
   accounts="$XDG_STATE_HOME/omarchy/agents/accounts"
-  : >"$OMARCHY_TEST_BAR_LOG"
+  : >"$ANARCHY_TEST_BAR_LOG"
   mkdir -p "$HOME/.claude" "$HOME/.codex"
   echo '{"oauthAccount":{"accountUuid":"u-main","emailAddress":"me@example.com"},"theme":"dark"}' >"$HOME/.claude.json"
   echo '{"claudeAiOauth":{"refreshToken":"main"}}' >"$HOME/.claude/.credentials.json"
   echo '{}' >"$HOME/.claude/settings.json"
-  OMARCHY_TEST_LOGIN_UUID=u-side OMARCHY_TEST_LOGIN_EMAIL=side@example.com omarchy-agent-account-add claude Side </dev/null >/dev/null
+  ANARCHY_TEST_LOGIN_UUID=u-side ANARCHY_TEST_LOGIN_EMAIL=side@example.com omarchy-agent-account-add claude Side </dev/null >/dev/null
   # Signing in from a terminal shows an agent a removal hid, as the panel does.
-  grep -qx 'omarchy.agents showAgent claude true' "$OMARCHY_TEST_BAR_LOG" ||
-    fail "a sign-in from a terminal shows the agent in the panel again" "$(cat "$OMARCHY_TEST_BAR_LOG")"
+  grep -qx 'omarchy.agents showAgent claude true' "$ANARCHY_TEST_BAR_LOG" ||
+    fail "a sign-in from a terminal shows the agent in the panel again" "$(cat "$ANARCHY_TEST_BAR_LOG")"
 
   # Side is seated, so it takes over as primary where it is, and Main's
   # parked login goes.
@@ -1050,19 +1050,19 @@ pass "signing in does not install desktop apps"
     fail "removing the primary makes the account in ~/.claude the primary" "$(cat "$accounts/claude.json")"
   [[ $(jq -r .oauthAccount.accountUuid "$HOME/.claude.json") == u-side && ! -e $accounts/claude/.primary && ! -e $accounts/claude/side ]] ||
     fail "removing the primary deletes its login and leaves the new primary's in ~/.claude"
-  ! grep -q " false$" "$OMARCHY_TEST_BAR_LOG" || fail "removing one of several accounts keeps the agent on the panel"
+  ! grep -q " false$" "$ANARCHY_TEST_BAR_LOG" || fail "removing one of several accounts keeps the agent on the panel"
 
   # An account named like another agent is still the default agent's.
-  OMARCHY_TEST_LOGIN_UUID=u-cursor OMARCHY_TEST_LOGIN_EMAIL=cursor@example.com omarchy-agent-account-add claude Cursor </dev/null >/dev/null
+  ANARCHY_TEST_LOGIN_UUID=u-cursor ANARCHY_TEST_LOGIN_EMAIL=cursor@example.com omarchy-agent-account-add claude Cursor </dev/null >/dev/null
   # The panel names the agent outright, and means Cursor itself.
   omarchy-agent-account-remove --yes --agent cursor </dev/null >/dev/null
-  [[ $(jq -c '[.accounts[].id]' "$accounts/claude.json") == '["side","cursor"]' && $(cat "$OMARCHY_TEST_LOGOUTS") == "cursor-agent logout" ]] ||
-    fail "--agent cursor signs Cursor out and leaves the account named cursor" "$(cat "$accounts/claude.json" "$OMARCHY_TEST_LOGOUTS" 2>/dev/null)"
-  : >"$OMARCHY_TEST_LOGOUTS"
-  : >"$OMARCHY_TEST_BAR_LOG"
+  [[ $(jq -c '[.accounts[].id]' "$accounts/claude.json") == '["side","cursor"]' && $(cat "$ANARCHY_TEST_LOGOUTS") == "cursor-agent logout" ]] ||
+    fail "--agent cursor signs Cursor out and leaves the account named cursor" "$(cat "$accounts/claude.json" "$ANARCHY_TEST_LOGOUTS" 2>/dev/null)"
+  : >"$ANARCHY_TEST_LOGOUTS"
+  : >"$ANARCHY_TEST_BAR_LOG"
   omarchy-agent-account-remove cursor </dev/null >/dev/null
-  [[ $(jq -c '[.accounts[].id]' "$accounts/claude.json") == '["side"]' && ! -s $OMARCHY_TEST_LOGOUTS ]] ||
-    fail "remove <name> takes the default agent's account by that name before another agent" "$(cat "$accounts/claude.json" "$OMARCHY_TEST_LOGOUTS" 2>/dev/null)"
+  [[ $(jq -c '[.accounts[].id]' "$accounts/claude.json") == '["side"]' && ! -s $ANARCHY_TEST_LOGOUTS ]] ||
+    fail "remove <name> takes the default agent's account by that name before another agent" "$(cat "$accounts/claude.json" "$ANARCHY_TEST_LOGOUTS" 2>/dev/null)"
 
   # An account file that can't be read stops the sign-out before the login goes.
   cp "$HOME/.claude.json" "$test_tmp/claude-json"
@@ -1076,12 +1076,12 @@ pass "signing in does not install desktop apps"
   omarchy-agent-account-remove claude side </dev/null >/dev/null
   [[ ! -e $HOME/.claude/.credentials.json && $(jq -c '{oauthAccount, theme}' "$HOME/.claude.json") == '{"oauthAccount":null,"theme":"dark"}' && -f $HOME/.claude/settings.json ]] ||
     fail "removing the only account signs ~/.claude out and keeps the rest" "$(cat "$HOME/.claude.json")"
-  grep -qx 'omarchy.agents showAgent claude false' "$OMARCHY_TEST_BAR_LOG" ||
-    fail "removing the only account hides the agent" "$(cat "$OMARCHY_TEST_BAR_LOG")"
+  grep -qx 'omarchy.agents showAgent claude false' "$ANARCHY_TEST_BAR_LOG" ||
+    fail "removing the only account hides the agent" "$(cat "$ANARCHY_TEST_BAR_LOG")"
 
   # Codex keeps every login in its own home, so the new primary's moves in.
-  CODEX_HOME="$HOME/.codex" OMARCHY_TEST_LOGIN_UUID=c-main OMARCHY_TEST_LOGIN_EMAIL=me@example.com codex login >/dev/null
-  OMARCHY_TEST_LOGIN_UUID=c-side OMARCHY_TEST_LOGIN_EMAIL=side@example.com omarchy-agent-account-add codex Side </dev/null >/dev/null
+  CODEX_HOME="$HOME/.codex" ANARCHY_TEST_LOGIN_UUID=c-main ANARCHY_TEST_LOGIN_EMAIL=me@example.com codex login >/dev/null
+  ANARCHY_TEST_LOGIN_UUID=c-side ANARCHY_TEST_LOGIN_EMAIL=side@example.com omarchy-agent-account-add codex Side </dev/null >/dev/null
   # A session started as the primary keeps its login until it quits.
   codex --hold >/dev/null 2>&1 &
   session=$!

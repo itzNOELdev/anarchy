@@ -342,7 +342,7 @@ def read_band_info_for(iface: str, ssid: str, freq_mhz: int | None, con_uuid: st
 
 
 def omarchy_bin(name: str) -> str:
-    return os.path.join(os.environ["OMARCHY_PATH"], "bin", name)
+    return os.path.join(os.environ["ANARCHY_PATH"], "bin", name)
 
 
 def read_band_info() -> dict:

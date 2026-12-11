@@ -11,7 +11,7 @@ Claude Code transcripts, Codex rollouts, DeepSeek Harness logs and MiniMax
 Code sessions, with the one rule each split follows.
 
 It ships with the agents panel the records feed, and a collector loads it
-from `$OMARCHY_PATH/shell/plugins/agents`. Nothing here prints a record, reads
+from `$ANARCHY_PATH/shell/plugins/agents`. Nothing here prints a record, reads
 a credential, or talks to a service on its own.
 """
 
@@ -2725,7 +2725,7 @@ CODEX_REFRESH_SECONDS = 300
 def _codex_refresh_started(now: float) -> float:
   """When the refresh this collector runs in began, or `now` outside one."""
   try:
-    started = float(os.environ.get("OMARCHY_AGENT_USAGE_REFRESH_AT", ""))
+    started = float(os.environ.get("ANARCHY_AGENT_USAGE_REFRESH_AT", ""))
   except ValueError:
     return now
   return started if now - CODEX_REFRESH_SECONDS <= started <= now else now
@@ -2754,7 +2754,7 @@ def codex_rollouts(cache_file: Path | None, reuse: bool = True, native: bool = F
   cached record cannot have grown a turn since, and one that grew is read on
   from where its record stopped; `reuse=False` reads them all again, but
   takes what another forced read wrote since this one or its refresh
-  (OMARCHY_AGENT_USAGE_REFRESH_AT) began, so the collectors one refresh
+  (ANARCHY_AGENT_USAGE_REFRESH_AT) began, so the collectors one refresh
   forces read every rollout once between them, whenever each starts. A
   record keeps every turn whatever its provider, so the caller decides which
   providers and models are its own, and every caller shares the cache

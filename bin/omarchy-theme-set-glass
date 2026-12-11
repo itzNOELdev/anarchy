@@ -96,7 +96,7 @@ if [[ $GLASSY == "true" ]]; then
   # takes as custom CSS and reloads live; its background-blur speaks only KDE's
   # blur protocol.
   glass ghostty.conf '' \
-    '' "gtk-custom-css = $OMARCHY_PATH/default/gtk/glass.css" || status=1
+    '' "gtk-custom-css = $ANARCHY_PATH/default/gtk/glass.css" || status=1
 
   # Glassy used to give these a see-through background of their own as well,
   # which doubled up with the window fade. Glassing them with no settings takes
@@ -126,7 +126,7 @@ if (( $# == 0 )); then
   remove_block "$gtk_css" "/*" " */" || status=1
   if [[ $GLASSY == "true" ]]; then
     { mkdir -p "${gtk_css%/*}" &&
-      append_block "$gtk_css" "/*" " */" "@import url(\"file://$OMARCHY_PATH/default/gtk/glass.css\");"; } || status=1
+      append_block "$gtk_css" "/*" " */" "@import url(\"file://$ANARCHY_PATH/default/gtk/glass.css\");"; } || status=1
   fi
 fi
 

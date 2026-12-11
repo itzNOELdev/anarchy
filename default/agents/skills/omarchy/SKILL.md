@@ -55,7 +55,7 @@ overwritten on the next `omarchy update`.
 
 **Reading `/usr/share/omarchy/` is SAFE and useful** - do it freely to:
 - Understand how omarchy commands work: `omarchy theme set --help` or `cat $(which omarchy-theme-set)`
-- See default configs before customizing: `cat "$OMARCHY_PATH/config/omarchy/shell.json"`
+- See default configs before customizing: `cat "$ANARCHY_PATH/config/omarchy/shell.json"`
 - Check stock theme files to copy for customization
 - Reference default hyprland settings: `cat /usr/share/omarchy/default/hypr/*`
 
@@ -227,7 +227,7 @@ omarchy refresh hyprland
 
 # The refresh command:
 # 1. Backs up current config with timestamp
-# 2. Copies default from $OMARCHY_PATH/config/
+# 2. Copies default from $ANARCHY_PATH/config/
 # 3. Restarts the component where the refresh needs it (e.g. `refresh shell`)
 ```
 

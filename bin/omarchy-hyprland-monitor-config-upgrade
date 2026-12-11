@@ -17,7 +17,7 @@
 # lines is left alone.
 
 monitor_lua="$HOME/.config/hypr/monitors.lua"
-template="$OMARCHY_PATH/config/hypr/monitors.lua"
+template="$ANARCHY_PATH/config/hypr/monitors.lua"
 
 [[ -f $monitor_lua && -f $template ]] || exit 0
 target=$(readlink -f "$monitor_lua")

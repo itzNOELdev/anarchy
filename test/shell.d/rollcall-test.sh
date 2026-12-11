@@ -142,7 +142,7 @@ make_laptop() {
 
 # A German session, so a dropped LC_ALL=C shows.
 rollcall() {
-  LC_ALL=de_DE.UTF-8 OMARCHY_ROLLCALL_ROOT=$fake PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-rollcall" --json "$@" 2>/dev/null
+  LC_ALL=de_DE.UTF-8 ANARCHY_ROLLCALL_ROOT=$fake PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-rollcall" --json "$@" 2>/dev/null
 }
 
 # Prints "<result>: <detail>" for one check.

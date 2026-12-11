@@ -12,9 +12,9 @@ elif (( $# > 0 )); then
   exit 2
 fi
 
-meminfo=${OMARCHY_MEMINFO:-/proc/meminfo}
-zoneinfo=${OMARCHY_ZONEINFO:-/proc/zoneinfo}
-proc_root=${OMARCHY_PROC_ROOT:-/proc}
+meminfo=${ANARCHY_MEMINFO:-/proc/meminfo}
+zoneinfo=${ANARCHY_ZONEINFO:-/proc/zoneinfo}
+proc_root=${ANARCHY_PROC_ROOT:-/proc}
 page_kib=$(( $(getconf PAGESIZE) / 1024 ))
 watermark_scale=$(cat /proc/sys/vm/watermark_scale_factor 2>/dev/null || true)
 

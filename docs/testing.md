@@ -28,7 +28,7 @@ the end and exits non-zero.
   Deliberately excluded from `./test/all`; it runs in a VM, not the
   development session.
 
-Every pull request runs `./test/all` on a real Omarchy install (`.github/workflows/test.yml`), sharded across four parallel VMs (`noncomp-1`, `noncomp-2`, `comp` with `test/cli`, and `exclusive`): `test/ci-vm` boots the VM image of the current stable release using a prebuilt Arch QEMU container (`ghcr.io/omacom/omarchy-ci-qemu:latest`, refreshed by `.github/workflows/ci-qemu-image.yml`), copies the checkout and omarchy-pkgs in, and runs its shard in the desktop session with `OMARCHY_PATH` at the checkout and its `bin/` first on `PATH`. Same-repo branches and pushes to `quattro` run on Namespace `16x32` runners with the release VM image cached in `$NSC_CACHE_PATH`; fork pull requests run the same four shards on GitHub's `ubuntu-26.04` runners, fetching the image into `/dev/shm`. When a run fails, the job log shows the output of every test file that failed or did not finish, and the job uploads every file's log as an artifact. `./test/shell` also prints the ten slowest test files in each run (`--group all|noncomp|comp|exclusive` and `--shard K/N` select subsets locally the same way CI does).
+Every pull request runs `./test/all` on a real Omarchy install (`.github/workflows/test.yml`), sharded across four parallel VMs (`noncomp-1`, `noncomp-2`, `comp` with `test/cli`, and `exclusive`): `test/ci-vm` boots the VM image of the current stable release using a prebuilt Arch QEMU container (`ghcr.io/omacom/omarchy-ci-qemu:latest`, refreshed by `.github/workflows/ci-qemu-image.yml`), copies the checkout and omarchy-pkgs in, and runs its shard in the desktop session with `ANARCHY_PATH` at the checkout and its `bin/` first on `PATH`. Same-repo branches and pushes to `quattro` run on Namespace `16x32` runners with the release VM image cached in `$NSC_CACHE_PATH`; fork pull requests run the same four shards on GitHub's `ubuntu-26.04` runners, fetching the image into `/dev/shm`. When a run fails, the job log shows the output of every test file that failed or did not finish, and the job uploads every file's log as an artifact. `./test/shell` also prints the ten slowest test files in each run (`--group all|noncomp|comp|exclusive` and `--shard K/N` select subsets locally the same way CI does).
 
 A new shell test only needs the right name: drop `<area>-test.sh` into
 `test/shell.d/` and `./test/shell` picks it up automatically. Shared fixtures
@@ -68,7 +68,7 @@ Each file's output is kept in a fresh directory under `$TMPDIR` (`omarchy-test-s
 
 Two harnesses cover tests that start Quickshell. Both sit behind `require_quickshell "description"`, which needs a compositor, `quickshell` and `jq`, and skips the file without the first two.
 
-- `run_qml_fixture <fixture> <description> [Ui|Commons|services ...]` runs `fixtures/<fixture>/*.qml` as a Quickshell config, with those `shell/` directories linked in and a scratch `HOME`, and passes when the fixture writes `{"ok": true}` to `$OMARCHY_QML_TEST_RESULT`. Otherwise it fails with the fixture's result and log. Extra environment goes before the call (`FOO=bar run_qml_fixture ...`); stubs go in `$QML_FIXTURE_TMP/bin` after `qml_fixture_scratch`; the log stays at `$QML_FIXTURE_LOG` for checks after it.
+- `run_qml_fixture <fixture> <description> [Ui|Commons|services ...]` runs `fixtures/<fixture>/*.qml` as a Quickshell config, with those `shell/` directories linked in and a scratch `HOME`, and passes when the fixture writes `{"ok": true}` to `$ANARCHY_QML_TEST_RESULT`. Otherwise it fails with the fixture's result and log. Extra environment goes before the call (`FOO=bar run_qml_fixture ...`); stubs go in `$QML_FIXTURE_TMP/bin` after `qml_fixture_scratch`; the log stays at `$QML_FIXTURE_LOG` for checks after it.
 - `setup_scratch_shell` builds a second Omarchy shell on a scratch copy of `shell/` and a scratch `HOME`, with stay-awake set and stubs that keep it off the real session's watchers, power profile and login-shell `PATH` reset. `start_scratch_shell`, `wait_scratch_shell`, `scratch_ipc` and `wait_scratch_layer <namespace> mapped|absent` drive it; `reset_scratch_home` empties `HOME` for a cold start; on exit it is stopped along with every process it left behind.
 
 `base-test.sh` unsets `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME`, so a test that points `HOME` at a scratch directory cannot reach the real home through them; a desktop session exports all four. A test that needs one sets it itself.
@@ -79,7 +79,7 @@ The runner also lists files with skipped checks, including files that ran some c
 
 Some tests launch Quickshell or query Hyprland, but the suite must stay green on headless machines and must not take over the active screen on a workstation.
 
-When `./test/shell` runs in an active Hyprland session, it automatically starts a private nested Hyprland compositor on a headless `1920x1080` output (`HEADLESS-1`) with no visible window on the host desktop and routes compositor-dependent tests into it. You can run a single compositor test the same way with `./test/headless bash test/shell.d/<area>-test.sh`. Set `OMARCHY_TEST_USE_LIVE_COMPOSITOR=1` (as `test/ci-vm` does inside its disposable VM) to target the live compositor directly.
+When `./test/shell` runs in an active Hyprland session, it automatically starts a private nested Hyprland compositor on a headless `1920x1080` output (`HEADLESS-1`) with no visible window on the host desktop and routes compositor-dependent tests into it. You can run a single compositor test the same way with `./test/headless bash test/shell.d/<area>-test.sh`. Set `ANARCHY_TEST_USE_LIVE_COMPOSITOR=1` (as `test/ci-vm` does inside its disposable VM) to target the live compositor directly.
 
 `require_compositor "description"` handles headless environments: when no compositor answers it calls `skip` with the reason and exits 0, and otherwise returns so the file proceeds. The skip marker lets the runner distinguish unavailable runtime coverage from checks that passed.
 
@@ -116,7 +116,7 @@ Override a budget through the environment variable named at the top of each file
 
 ## Companion checkouts
 
-Some checks hold Omarchy's scripts against the packages in the separate omarchy-pkgs repository. `find_omarchy_pkgs` sets `OMARCHY_PKGS_ROOT` to that checkout's `pkgbuilds/` directory. When `OMARCHY_PKGS_PATH` is set, only it (the checkout or its `pkgbuilds/`) is tried, and an override that doesn't resolve fails the test, so a typo never turns package checks into skips. Without the override, the usual places beside this checkout and `~/Work/omacom` are tried; finding none returns 1, and the test skips only the checks that need it, the same way a missing compositor is handled, so the suite stays green on a machine with just this repository. Point `OMARCHY_PKGS_PATH` at the checkout when running from a worktree or an unusual location.
+Some checks hold Omarchy's scripts against the packages in the separate omarchy-pkgs repository. `find_omarchy_pkgs` sets `ANARCHY_PKGS_ROOT` to that checkout's `pkgbuilds/` directory. When `ANARCHY_PKGS_PATH` is set, only it (the checkout or its `pkgbuilds/`) is tried, and an override that doesn't resolve fails the test, so a typo never turns package checks into skips. Without the override, the usual places beside this checkout and `~/Work/omacom` are tried; finding none returns 1, and the test skips only the checks that need it, the same way a missing compositor is handled, so the suite stays green on a machine with just this repository. Point `ANARCHY_PKGS_PATH` at the checkout when running from a worktree or an unusual location.
 
 ## Unit-testing shell JavaScript from bash
 
@@ -156,12 +156,12 @@ The shared layer covers what every collector does the same way. `agent-usage-sha
 
 - `agent_sandbox` creates `$SANDBOX` with one EXIT trap (which also stops processes handed to `track_pid <pid>...`), exports `HOME` and every `XDG_*` directory under it, unsets every developer variable naming an agent credential or store (any `*_API_KEY`, and prefixes like `CLAUDE_`, `CURSOR_`, `PI_CODING_AGENT_`, `OPENCODE_`, `MISE_`; the bash and Python lists are checked to match), points HTTP proxies at a dead port so nothing reaches a real service, and puts the Python fixtures on `PYTHONPATH`.
 - `new_home [name]` prints a fresh home under the sandbox with its XDG directories and a `bin/` for stubs.
-- `run_collector <home> <id> [VAR=value ...] [-- args...]` runs a collector as a process under `env -i`, seeing only that home, `OMARCHY_PATH`, the caller's `TZ`, the dead proxy, the given variables, and a `PATH` of `<home>/bin` plus python3, rg, jq and sqlite3. It runs with `--force` unless arguments follow `--`, prints the record, and leaves stderr in `<home>/.run/<id>.err`.
+- `run_collector <home> <id> [VAR=value ...] [-- args...]` runs a collector as a process under `env -i`, seeing only that home, `ANARCHY_PATH`, the caller's `TZ`, the dead proxy, the given variables, and a `PATH` of `<home>/bin` plus python3, rg, jq and sqlite3. It runs with `--force` unless arguments follow `--`, prints the record, and leaves stderr in `<home>/.run/<id>.err`.
 - `expect_jq "<description>" '<filter>' '<expected>' "$json"` passes when `jq -c` of the filter prints exactly the expected text, and fails showing both and the JSON.
 - `stub_cli <home> <name>` writes `<home>/bin/<name>` from the body on stdin, and `fake_codex <home> [mode]` a stand-in Codex app-server whose answer `CODEX_FAKE` picks (`ok`, `backend`, `auth`, `empty`, `died`, `crashed`, `silent`, `stall`), logging every start to `<home>/codex-starts`.
 - `age_scan_cache <file-or-id> <seconds>` moves a scan cache's stamp into the past (or, negative, the future), and `edit_limits_cache <id> <jq-filter>` rewrites every limits cache of a collector with `$now_ms`, `$past` and `$future` at hand, so no test sleeps for a window to pass.
 
-`test/shell.d/agent_usage_fixtures.py` is the Python half, imported from a heredoc with `from agent_usage_fixtures import *`. It finds files through `ROOT` and `OMARCHY_PATH`, never its own location or `HOME`, and writes no bytecode.
+`test/shell.d/agent_usage_fixtures.py` is the Python half, imported from a heredoc with `from agent_usage_fixtures import *`. It finds files through `ROOT` and `ANARCHY_PATH`, never its own location or `HOME`, and writes no bytecode.
 
 - `check(description, condition, detail="")` and `expect(description, actual, expected, record=None)` print the same TAP lines as the bash assertions and end the test on the first failure.
 - `sandbox(root=None)` points `HOME` and every XDG directory at a fresh directory and drops the developer variables; `home()`, `data_home()`, `config_home()`, `state_home()` and `cache_root()` name its places.
@@ -181,10 +181,10 @@ A test whose fixtures are dated today calls `freeze_today()` (and stamps rows wi
   executables (`sudo`, `tmux`, `gsettings`, helper commands) that log their
   arguments to a file, prepend it to `PATH`, and then run the real script
   under test. Assertions grep the call log and the files the script wrote.
-- **Login shells drop the stubs.** A `bash -l` rereads `/etc/profile`, which resets `OMARCHY_PATH` from `/etc/omarchy.conf` and puts that checkout's `bin/` ahead of the stub directory, so a command run through one reaches the real commands again. Commands that start `bash -lc` (`omarchy-theme-set` runs its app retints that way) need a `bash` stub that drops the `-l`.
-- **Fake `$HOME`, real `$OMARCHY_PATH`.** Anything touching user state runs
+- **Login shells drop the stubs.** A `bash -l` rereads `/etc/profile`, which resets `ANARCHY_PATH` from `/etc/omarchy.conf` and puts that checkout's `bin/` ahead of the stub directory, so a command run through one reaches the real commands again. Commands that start `bash -lc` (`omarchy-theme-set` runs its app retints that way) need a `bash` stub that drops the `-l`.
+- **Fake `$HOME`, real `$ANARCHY_PATH`.** Anything touching user state runs
   with `HOME` pointed at a `mktemp -d` directory (cleaned up via
-  `trap ... EXIT`) and `OMARCHY_PATH="$ROOT"`, so tests exercise the checkout
+  `trap ... EXIT`) and `ANARCHY_PATH="$ROOT"`, so tests exercise the checkout
   without touching the developer's machine.
 - **Migrations get no suite test.** A migration runs once per machine and is frozen once it ships, so a test of it guards nothing for long. Check it by hand against a scratch `$HOME` while writing it (see [`agents/skills/migrations.md`](../agents/skills/migrations.md)). When a migration needs logic worth a test, put that logic in a `bin/` command and test the command. Tests of `omarchy-migrate`, the login notifier, and `omarchy-upgrade-to-quattro` stay.
 - **Assert the invariant, not the snapshot.** Config tests pin the property a

@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-export OMARCHY_PATH="$ROOT"
+export ANARCHY_PATH="$ROOT"
 
 if "$ROOT/bin/omarchy-cmd-present" -p; then
   fail "cmd-present treats an option-shaped command name literally"
@@ -27,12 +27,12 @@ mkdir -p "$mock_bin"
 cat >"$mock_bin/pacman" <<'STUB'
 #!/bin/bash
 
-if [[ -n ${OMARCHY_TEST_PACKAGE_CALLS:-} ]]; then
+if [[ -n ${ANARCHY_TEST_PACKAGE_CALLS:-} ]]; then
   {
     printf 'pacman'
     printf ' <%s>' "$@"
     printf '\n'
-  } >>"$OMARCHY_TEST_PACKAGE_CALLS"
+  } >>"$ANARCHY_TEST_PACKAGE_CALLS"
 fi
 
 if [[ $1 == "-S" ]]; then
@@ -42,7 +42,7 @@ elif [[ $1 != "-Q" ]]; then
 fi
 shift
 
-if [[ -n ${OMARCHY_TEST_PACKAGE_CALLS:-} ]]; then
+if [[ -n ${ANARCHY_TEST_PACKAGE_CALLS:-} ]]; then
   exit 0
 elif [[ ${1:-} == "--" ]]; then
   shift
@@ -82,17 +82,17 @@ STUB
 cat >"$mock_bin/yay" <<'STUB'
 #!/bin/bash
 
-: "${OMARCHY_TEST_PACKAGE_CALLS:?}"
+: "${ANARCHY_TEST_PACKAGE_CALLS:?}"
 {
   printf 'yay'
   printf ' <%s>' "$@"
   printf '\n'
-} >>"$OMARCHY_TEST_PACKAGE_CALLS"
+} >>"$ANARCHY_TEST_PACKAGE_CALLS"
 STUB
 chmod +x "$mock_bin/omarchy-pkg-missing" "$mock_bin/sudo" "$mock_bin/yay"
 
 : >"$package_calls"
-PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_PACKAGE_CALLS="$package_calls" \
+PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_PACKAGE_CALLS="$package_calls" \
   "$ROOT/bin/omarchy-pkg-add" --hookdir=/tmp/hooks
 
 grep -Fx 'pacman <-S> <--noconfirm> <--needed> <--> <--hookdir=/tmp/hooks>' "$package_calls" >/dev/null ||
@@ -102,7 +102,7 @@ grep -Fx 'pacman <-Q> <--> <--hookdir=/tmp/hooks>' "$package_calls" >/dev/null |
 pass "pkg-add keeps option-shaped package names out of pacman option parsing"
 
 : >"$package_calls"
-PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_PACKAGE_CALLS="$package_calls" \
+PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_PACKAGE_CALLS="$package_calls" \
   "$ROOT/bin/omarchy-pkg-aur-add" --hookdir=/tmp/hooks
 
 grep -Fx 'yay <-S> <--noconfirm> <--needed> <--> <--hookdir=/tmp/hooks>' "$package_calls" >/dev/null ||
@@ -141,20 +141,20 @@ pkill_calls="$test_tmp/pkill-calls"
 cat >"$mock_bin/pkill" <<'STUB'
 #!/bin/bash
 
-: "${OMARCHY_TEST_PKILL_CALLS:?}"
-printf '<%s>\n' "$@" >"$OMARCHY_TEST_PKILL_CALLS"
+: "${ANARCHY_TEST_PKILL_CALLS:?}"
+printf '<%s>\n' "$@" >"$ANARCHY_TEST_PKILL_CALLS"
 STUB
 cat >"$mock_bin/setsid" <<'STUB'
 #!/bin/bash
 
-if [[ -n ${OMARCHY_TEST_SETSID_CALLS:-} ]]; then
-  printf '<%s>\n' "$@" >"$OMARCHY_TEST_SETSID_CALLS"
+if [[ -n ${ANARCHY_TEST_SETSID_CALLS:-} ]]; then
+  printf '<%s>\n' "$@" >"$ANARCHY_TEST_SETSID_CALLS"
 fi
 exit 0
 STUB
 chmod +x "$mock_bin/pkill" "$mock_bin/setsid"
 
-PATH="$mock_bin:$PATH" OMARCHY_TEST_PKILL_CALLS="$pkill_calls" \
+PATH="$mock_bin:$PATH" ANARCHY_TEST_PKILL_CALLS="$pkill_calls" \
   "$ROOT/bin/omarchy-restart-app" "-9 kitty"
 
 pkill_argv=$(<"$pkill_calls")
@@ -170,12 +170,12 @@ printf 'nvim\n' >"$fake_home/.local/state/omarchy/defaults/editor"
 cat >"$mock_bin/nvim" <<'STUB'
 #!/bin/bash
 
-: "${OMARCHY_TEST_EDITOR_CALLS:?}"
-printf '<%s>\n' "$@" >"$OMARCHY_TEST_EDITOR_CALLS"
+: "${ANARCHY_TEST_EDITOR_CALLS:?}"
+printf '<%s>\n' "$@" >"$ANARCHY_TEST_EDITOR_CALLS"
 STUB
 chmod +x "$mock_bin/nvim"
 
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --inline -cquit
 
 editor_argv=$(<"$editor_calls")
@@ -186,12 +186,12 @@ pass "launch-editor separates an option-shaped path from editor options"
 cat >"$mock_bin/omarchy-launch-tui" <<'STUB'
 #!/bin/bash
 
-: "${OMARCHY_TEST_EDITOR_CALLS:?}"
-printf '<%s>\n' "$@" >"$OMARCHY_TEST_EDITOR_CALLS"
+: "${ANARCHY_TEST_EDITOR_CALLS:?}"
+printf '<%s>\n' "$@" >"$ANARCHY_TEST_EDITOR_CALLS"
 STUB
 chmod +x "$mock_bin/omarchy-launch-tui"
 
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" -cquit
 
 editor_argv=$(<"$editor_calls")
@@ -208,7 +208,7 @@ exit 0
 STUB
 chmod +x "$mock_bin/code"
 
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_SETSID_CALLS="$setsid_calls" \
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_SETSID_CALLS="$setsid_calls" \
   "$ROOT/bin/omarchy-launch-editor" -cquit
 
 setsid_argv=$(<"$setsid_calls")
@@ -222,19 +222,19 @@ rm -f "$fake_home/.local/state/omarchy/defaults/editor"
 cat >"$mock_bin/plain" <<'STUB'
 #!/bin/bash
 
-: "${OMARCHY_TEST_EDITOR_CALLS:?}"
-printf '<plain>\n' >"$OMARCHY_TEST_EDITOR_CALLS"
-printf '<%s>\n' "$@" >>"$OMARCHY_TEST_EDITOR_CALLS"
+: "${ANARCHY_TEST_EDITOR_CALLS:?}"
+printf '<plain>\n' >"$ANARCHY_TEST_EDITOR_CALLS"
+printf '<%s>\n' "$@" >>"$ANARCHY_TEST_EDITOR_CALLS"
 STUB
 chmod +x "$mock_bin/plain"
 
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --inline -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<plain>\n<-->\n<-cquit>' ]] ||
   fail "launch-editor runs Plain inline as the default editor" "$editor_argv"
 
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_SETSID_CALLS="$setsid_calls" \
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_SETSID_CALLS="$setsid_calls" \
   "$ROOT/bin/omarchy-launch-editor" -cquit
 setsid_argv=$(<"$setsid_calls")
 [[ $setsid_argv == $'<uwsm-app>\n<-->\n<plain>\n<-->\n<-cquit>' ]] ||
@@ -243,13 +243,13 @@ setsid_argv=$(<"$setsid_calls")
 cat >"$mock_bin/vi" <<'STUB'
 #!/bin/bash
 
-: "${OMARCHY_TEST_EDITOR_CALLS:?}"
-printf '<vi>\n' >"$OMARCHY_TEST_EDITOR_CALLS"
-printf '<%s>\n' "$@" >>"$OMARCHY_TEST_EDITOR_CALLS"
+: "${ANARCHY_TEST_EDITOR_CALLS:?}"
+printf '<vi>\n' >"$ANARCHY_TEST_EDITOR_CALLS"
+printf '<%s>\n' "$@" >>"$ANARCHY_TEST_EDITOR_CALLS"
 STUB
 chmod +x "$mock_bin/vi"
 
-env -u WAYLAND_DISPLAY HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
+env -u WAYLAND_DISPLAY HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --inline -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<vi>\n<-->\n<-cquit>' ]] ||
@@ -257,14 +257,14 @@ editor_argv=$(<"$editor_calls")
 
 # --terminal keeps the edit in the calling terminal: a window editor gives way
 # to vi, while a terminal editor is kept.
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --terminal -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<vi>\n<-->\n<-cquit>' ]] ||
   fail "launch-editor --terminal uses vi in place of Plain" "$editor_argv"
 
 printf 'nvim\n' >"$fake_home/.local/state/omarchy/defaults/editor"
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --terminal -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<-->\n<-cquit>' ]] ||
@@ -278,23 +278,23 @@ printf '#!/bin/bash\n' >"$test_tmp/--help"
 cat >"$mock_bin/basename" <<'STUB'
 #!/bin/bash
 
-: "${OMARCHY_TEST_HOOK_CALLS:?}"
+: "${ANARCHY_TEST_HOOK_CALLS:?}"
 {
   printf 'basename'
   printf ' <%s>' "$@"
   printf '\n'
-} >>"$OMARCHY_TEST_HOOK_CALLS"
+} >>"$ANARCHY_TEST_HOOK_CALLS"
 printf 'literal-hook\n'
 STUB
 cat >"$mock_bin/cp" <<'STUB'
 #!/bin/bash
 
-: "${OMARCHY_TEST_HOOK_CALLS:?}"
+: "${ANARCHY_TEST_HOOK_CALLS:?}"
 {
   printf 'cp'
   printf ' <%s>' "$@"
   printf '\n'
-} >>"$OMARCHY_TEST_HOOK_CALLS"
+} >>"$ANARCHY_TEST_HOOK_CALLS"
 STUB
 for command in mkdir chmod; do
   printf '#!/bin/bash\nexit 0\n' >"$mock_bin/$command"
@@ -304,7 +304,7 @@ chmod +x "$mock_bin/basename" "$mock_bin/cp" "$mock_bin/mkdir" "$mock_bin/chmod"
 : >"$hook_calls"
 (
   cd -- "$test_tmp"
-  HOME="$hook_home" PATH="$mock_bin:$PATH" OMARCHY_TEST_HOOK_CALLS="$hook_calls" \
+  HOME="$hook_home" PATH="$mock_bin:$PATH" ANARCHY_TEST_HOOK_CALLS="$hook_calls" \
     "$ROOT/bin/omarchy-hook-install" post-update --help >/dev/null
 )
 

@@ -18,9 +18,9 @@ fixture_root() {
   mkdir -p "$1/default/helpers"
   cp "$ROOT/default/helpers/pacman.sh" "$1/default/helpers/"
 }
-export OMARCHY_PATH="$scratch/root"
-fixture_root "$OMARCHY_PATH"
-cp -a "$ROOT/default" "$OMARCHY_PATH/"
+export ANARCHY_PATH="$scratch/root"
+fixture_root "$ANARCHY_PATH"
+cp -a "$ROOT/default" "$ANARCHY_PATH/"
 
 apply() { "$ROOT/bin/omarchy-apply-pacman" "$1" "$TARGET_ROOT"; }
 
@@ -76,7 +76,7 @@ fixture_root "$scratch/incomplete"
 mkdir -p "$scratch/incomplete/default/regions/cn/pacman"
 cp -a "$ROOT/default/pacman" "$scratch/incomplete/default/"
 cp "$ROOT/default/regions/cn/pacman/omarchy-stable.prepend" "$scratch/incomplete/default/regions/cn/pacman/"
-if OMARCHY_PATH="$scratch/incomplete" apply stable > "$scratch/error" 2>&1; then
+if ANARCHY_PATH="$scratch/incomplete" apply stable > "$scratch/error" 2>&1; then
   fail "incomplete region profile accepted"
 fi
 rg -q 'mirrorlist-stable.prepend' "$scratch/error" || fail "incomplete profile fails on the missing fragment" "$(<"$scratch/error")"
@@ -121,7 +121,7 @@ for platform in aarch64 aarch64-apple aarch64-qualcomm aarch64-n1x aarch64-gb10;
 done
 pass "ARM platforms put China's ARM mirrors ahead of their own templates' servers"
 
-mv "$OMARCHY_PATH/default/regions/cn/pacman/aarch64" "$scratch/aarch64-profile"
+mv "$ANARCHY_PATH/default/regions/cn/pacman/aarch64" "$scratch/aarch64-profile"
 REGION_TEST_PLATFORM=aarch64 apply stable
 cmp "$ROOT/default/pacman/aarch64/pacman-stable.conf" "$TARGET_ROOT/etc/pacman.conf"
 cmp "$ROOT/default/pacman/aarch64/mirrorlist-stable" "$TARGET_ROOT/etc/pacman.d/mirrorlist"
@@ -129,17 +129,17 @@ cmp "$ROOT/default/pacman/aarch64/mirrorlist-stable" "$TARGET_ROOT/etc/pacman.d/
 REGION_TEST_PLATFORM=aarch64-apple apply edge
 rg -qxF 'Server = https://pkgs.omarchy.cn/edge/$arch' "$TARGET_ROOT/etc/pacman.conf" ||
   fail "Apple Silicon takes China's mirrors from its own profile directory"
-mv "$scratch/aarch64-profile" "$OMARCHY_PATH/default/regions/cn/pacman/aarch64"
+mv "$scratch/aarch64-profile" "$ANARCHY_PATH/default/regions/cn/pacman/aarch64"
 pass "a platform the profile has no directory for keeps its templates, and Apple Silicon reads its own"
 
 # An ARM directory missing a fragment fails before either file is replaced.
 cp "$TARGET_ROOT/etc/pacman.conf" "$scratch/before.conf"
 cp "$TARGET_ROOT/etc/pacman.d/mirrorlist" "$scratch/before.mirrors"
-mv "$OMARCHY_PATH/default/regions/cn/pacman/aarch64/mirrorlist-stable.prepend" "$scratch/arm-fragment"
+mv "$ANARCHY_PATH/default/regions/cn/pacman/aarch64/mirrorlist-stable.prepend" "$scratch/arm-fragment"
 if REGION_TEST_PLATFORM=aarch64 apply stable > "$scratch/error" 2>&1; then
   fail "an incomplete ARM profile directory accepted"
 fi
-mv "$scratch/arm-fragment" "$OMARCHY_PATH/default/regions/cn/pacman/aarch64/mirrorlist-stable.prepend"
+mv "$scratch/arm-fragment" "$ANARCHY_PATH/default/regions/cn/pacman/aarch64/mirrorlist-stable.prepend"
 cmp "$scratch/before.conf" "$TARGET_ROOT/etc/pacman.conf"
 cmp "$scratch/before.mirrors" "$TARGET_ROOT/etc/pacman.d/mirrorlist"
 pass "an incomplete ARM profile directory fails before replacing either config"

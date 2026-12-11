@@ -85,13 +85,13 @@ install_and_enable_unit() {
 [Unit]
 Description=Resume agent after login
 After=graphical-session.target wayland-session-waitenv.service wayland-wm-app-daemon.service
-ConditionEnvironment=OMARCHY_PATH
+ConditionEnvironment=ANARCHY_PATH
 ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=oneshot
 KillMode=process
-ExecStart=/bin/bash -c 'exec "$OMARCHY_PATH/bin/omarchy-agent-resume" run'
+ExecStart=/bin/bash -c 'exec "$ANARCHY_PATH/bin/omarchy-agent-resume" run'
 
 [Install]
 WantedBy=graphical-session.target

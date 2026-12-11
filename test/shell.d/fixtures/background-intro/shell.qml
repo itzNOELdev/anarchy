@@ -11,9 +11,9 @@ import "services"
 ShellRoot {
   id: root
 
-  readonly property string resultPath: Quickshell.env("OMARCHY_QML_TEST_RESULT")
-  readonly property string snapshotPath: Quickshell.env("OMARCHY_QML_TEST_SNAPSHOT")
-  readonly property string snapshotNextPath: Quickshell.env("OMARCHY_QML_TEST_SNAPSHOT_NEXT")
+  readonly property string resultPath: Quickshell.env("ANARCHY_QML_TEST_RESULT")
+  readonly property string snapshotPath: Quickshell.env("ANARCHY_QML_TEST_SNAPSHOT")
+  readonly property string snapshotNextPath: Quickshell.env("ANARCHY_QML_TEST_SNAPSHOT_NEXT")
   property var failures: []
   property bool revealed: false
   property bool resultWritten: false
@@ -49,7 +49,7 @@ ShellRoot {
   function startCacheCheck() {
     if (resultWritten) return
     if (!snapshotPath || !snapshotNextPath) {
-      fail("missing OMARCHY_QML_TEST_SNAPSHOT or OMARCHY_QML_TEST_SNAPSHOT_NEXT")
+      fail("missing ANARCHY_QML_TEST_SNAPSHOT or ANARCHY_QML_TEST_SNAPSHOT_NEXT")
       writeResult()
       return
     }

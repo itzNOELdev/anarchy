@@ -47,20 +47,20 @@ ln -s "$ROOT/bin/omarchy-hyprland-session-locked" "$restart_bin/omarchy-hyprland
 cat >"$restart_bin/qs" <<'SH'
 #!/bin/bash
 
-printf '%s\n' "$*" >>"$OMARCHY_TEST_IPC_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_IPC_LOG"
 
 case "$*" in
   *'shell ping')
-    [[ $* == *"-p $OMARCHY_TEST_SESSION_PATH/shell"* ]] &&
-      grep -Fx '303' "$OMARCHY_TEST_QS_STATE" >/dev/null &&
+    [[ $* == *"-p $ANARCHY_TEST_SESSION_PATH/shell"* ]] &&
+      grep -Fx '303' "$ANARCHY_TEST_QS_STATE" >/dev/null &&
       printf 'ok\n'
     ;;
   *'lock lock')
-    touch "$OMARCHY_TEST_QS_STATE.locked"
+    touch "$ANARCHY_TEST_QS_STATE.locked"
     printf 'ok\n'
     ;;
   *'lock status')
-    if [[ -f $OMARCHY_TEST_QS_STATE.locked ]]; then
+    if [[ -f $ANARCHY_TEST_QS_STATE.locked ]]; then
       printf '{"secure": true, "requested": true}\n'
     else
       printf '{"secure": false, "requested": false}\n'
@@ -82,15 +82,15 @@ if [[ $* == *"/restart-cover.qml"* ]]; then
     "${WAYLAND_DISPLAY:-unset}" \
     "${XDG_RUNTIME_DIR:-unset}" \
     "${QT_QPA_PLATFORM:-unset}" \
-    "${QS_DISABLE_CRASH_HANDLER:-unset}" >>"${OMARCHY_TEST_COVER_LOG:-/dev/null}"
+    "${QS_DISABLE_CRASH_HANDLER:-unset}" >>"${ANARCHY_TEST_COVER_LOG:-/dev/null}"
   exit 0
 fi
 [[ $* == *"/startup-cover.qml" ]] && exit 0
 
-printf '%s\n' "$*" >>"$OMARCHY_TEST_QS_LOG"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_QS_LOG"
 
 # Other configs' instances, one "<config dir> <pid>" per line.
-strays=${OMARCHY_TEST_QS_STRAYS:-/nonexistent}
+strays=${ANARCHY_TEST_QS_STRAYS:-/nonexistent}
 
 case " $* " in
   *' list '*)
@@ -110,18 +110,18 @@ case " $* " in
     exit 124
     ;;
   *' kill -p '*)
-    [[ $3 == "$OMARCHY_TEST_SESSION_PATH/shell" ]] || exit 1
+    [[ $3 == "$ANARCHY_TEST_SESSION_PATH/shell" ]] || exit 1
 
-    pid=$(head -n 1 "$OMARCHY_TEST_QS_STATE")
+    pid=$(head -n 1 "$ANARCHY_TEST_QS_STATE")
     [[ $pid =~ ^[0-9]+$ ]] || exit 1
     kill "$pid" 2>/dev/null
     while kill -0 "$pid" 2>/dev/null; do sleep 0.01; done
-    awk 'NR > 1' "$OMARCHY_TEST_QS_STATE" >"$OMARCHY_TEST_QS_STATE.next"
-    mv "$OMARCHY_TEST_QS_STATE.next" "$OMARCHY_TEST_QS_STATE"
+    awk 'NR > 1' "$ANARCHY_TEST_QS_STATE" >"$ANARCHY_TEST_QS_STATE.next"
+    mv "$ANARCHY_TEST_QS_STATE.next" "$ANARCHY_TEST_QS_STATE"
     ;;
   *' -n -p '*)
-    printf '%s\n' "${OMARCHY_TEST_TRANSIENT_ENV-unset}" >"$OMARCHY_TEST_QS_ENV_LOG"
-    printf '303\n' >"$OMARCHY_TEST_QS_STATE"
+    printf '%s\n' "${ANARCHY_TEST_TRANSIENT_ENV-unset}" >"$ANARCHY_TEST_QS_ENV_LOG"
+    printf '303\n' >"$ANARCHY_TEST_QS_STATE"
     [[ ! -f $strays ]] || cp "$strays" "$strays.at-launch"
     ;;
 esac
@@ -140,15 +140,15 @@ if [[ ${1:-} == "instances" && ${2:-} == "-j" ]]; then
 elif [[ ${1:-} == "-j" && ${2:-} == "monitors" ]]; then
   # Hyprland reports an active session lock as a reason the monitor cannot hand
   # a client the whole screen, not as a workspace.
-  if [[ ${OMARCHY_TEST_SESSION_LOCKED:-0} == 1 ]]; then
+  if [[ ${ANARCHY_TEST_SESSION_LOCKED:-0} == 1 ]]; then
     printf '[{"name":"eDP-1","solitaryBlockedBy":["WINDOWED","LOCK","CANDIDATE"]}]\n'
   else
     printf '[{"name":"eDP-1","solitaryBlockedBy":["WINDOWED","CANDIDATE"]}]\n'
   fi
 elif [[ ${1:-} == "dispatch" && ${2:-} == hl.dsp.exec_cmd* ]]; then
-  printf '%s\n' "${2:-}" >>"$OMARCHY_TEST_DISPATCH_LOG"
-  OMARCHY_PATH="$OMARCHY_TEST_SESSION_PATH" \
-    env -u OMARCHY_TEST_TRANSIENT_ENV omarchy-launch-shell
+  printf '%s\n' "${2:-}" >>"$ANARCHY_TEST_DISPATCH_LOG"
+  ANARCHY_PATH="$ANARCHY_TEST_SESSION_PATH" \
+    env -u ANARCHY_TEST_TRANSIENT_ENV omarchy-launch-shell
   printf 'ok\n'
 elif [[ ${1:-} == "dispatch" ]]; then
   exit 1
@@ -170,8 +170,8 @@ cat >"$restart_bin/systemctl" <<'SH'
 #!/bin/bash
 
 if [[ ${1:-} == "--user" && ${2:-} == "show-environment" ]]; then
-  printf 'OMARCHY_PATH=%s\n' "$OMARCHY_TEST_SESSION_PATH"
-  [[ -n ${OMARCHY_TEST_SESSION_RUNTIME_DIR:-} ]] && printf 'XDG_RUNTIME_DIR=%s\n' "$OMARCHY_TEST_SESSION_RUNTIME_DIR"
+  printf 'ANARCHY_PATH=%s\n' "$ANARCHY_TEST_SESSION_PATH"
+  [[ -n ${ANARCHY_TEST_SESSION_RUNTIME_DIR:-} ]] && printf 'XDG_RUNTIME_DIR=%s\n' "$ANARCHY_TEST_SESSION_RUNTIME_DIR"
 elif [[ ${1:-} == "--user" && ${2:-} == "try-restart" ]]; then
   exit 0
 else
@@ -181,16 +181,16 @@ SH
 
 cat >"$restart_bin/busctl" <<'SH'
 #!/bin/bash
-if [[ -z ${OMARCHY_TEST_NOTIFICATION_CHECKS:-} ]]; then
+if [[ -z ${ANARCHY_TEST_NOTIFICATION_CHECKS:-} ]]; then
   echo 'b false'
 else
   checks=0
-  [[ ! -f $OMARCHY_TEST_NOTIFICATION_CHECKS ]] || read -r checks <"$OMARCHY_TEST_NOTIFICATION_CHECKS"
+  [[ ! -f $ANARCHY_TEST_NOTIFICATION_CHECKS ]] || read -r checks <"$ANARCHY_TEST_NOTIFICATION_CHECKS"
   (( checks += 1 ))
-  printf '%s\n' "$checks" >"$OMARCHY_TEST_NOTIFICATION_CHECKS"
+  printf '%s\n' "$checks" >"$ANARCHY_TEST_NOTIFICATION_CHECKS"
   # The service was running before the restart and, when asked to, never
   # comes back afterwards.
-  if [[ ${OMARCHY_TEST_NOTIFICATIONS_DIE:-0} == 1 ]]; then
+  if [[ ${ANARCHY_TEST_NOTIFICATIONS_DIE:-0} == 1 ]]; then
     (( checks == 1 )) && echo 'b true' || echo 'b false'
     exit 0
   fi
@@ -215,16 +215,16 @@ mkdir -p "$caller_root/shell"
 touch "$caller_root/shell/shell.qml"
 
 PATH="$restart_bin:$PATH" \
-OMARCHY_PATH="$caller_root" \
+ANARCHY_PATH="$caller_root" \
 XDG_RUNTIME_DIR="$runtime_dir" \
-OMARCHY_TEST_QS_STATE="$restart_state" \
-OMARCHY_TEST_QS_LOG="$restart_log" \
-OMARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
-OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-OMARCHY_TEST_IPC_LOG="$ipc_log" \
-OMARCHY_TEST_SESSION_PATH="$restart_root" \
-OMARCHY_TEST_TRANSIENT_ENV=leaked \
-OMARCHY_TEST_NOTIFICATION_CHECKS="$test_tmp/notification-checks" \
+ANARCHY_TEST_QS_STATE="$restart_state" \
+ANARCHY_TEST_QS_LOG="$restart_log" \
+ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
+ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+ANARCHY_TEST_IPC_LOG="$ipc_log" \
+ANARCHY_TEST_SESSION_PATH="$restart_root" \
+ANARCHY_TEST_TRANSIENT_ENV=leaked \
+ANARCHY_TEST_NOTIFICATION_CHECKS="$test_tmp/notification-checks" \
   timeout 5 "$ROOT/bin/omarchy-restart-shell"
 
 if kill -0 "$restart_pid_one" 2>/dev/null; then
@@ -252,14 +252,14 @@ printf '303\n' >"$restart_state"
 touch "$restart_state.locked"
 
 locked_error=$(PATH="$restart_bin:$PATH" \
-  OMARCHY_PATH="$restart_root" \
+  ANARCHY_PATH="$restart_root" \
   XDG_RUNTIME_DIR="$runtime_dir" \
-  OMARCHY_TEST_SESSION_LOCKED=1 \
-  OMARCHY_TEST_QS_STATE="$restart_state" \
-  OMARCHY_TEST_QS_LOG="$restart_log" \
-  OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-  OMARCHY_TEST_IPC_LOG="$ipc_log" \
-  OMARCHY_TEST_SESSION_PATH="$restart_root" \
+  ANARCHY_TEST_SESSION_LOCKED=1 \
+  ANARCHY_TEST_QS_STATE="$restart_state" \
+  ANARCHY_TEST_QS_LOG="$restart_log" \
+  ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+  ANARCHY_TEST_IPC_LOG="$ipc_log" \
+  ANARCHY_TEST_SESSION_PATH="$restart_root" \
   "$ROOT/bin/omarchy-restart-shell" 2>&1) && fail "restart refuses while the shell lock is active"
 
 [[ $locked_error == "Refusing to restart Omarchy shell while the session is locked." ]] || fail "locked restart explains why it was refused" "$locked_error"
@@ -271,13 +271,13 @@ pass "restart preserves the shell while its lock is active"
 : >"$dispatch_log"
 touch "$runtime_dir/omarchy-tiny"
 PATH="$restart_bin:$PATH" \
-OMARCHY_PATH="$restart_root" \
+ANARCHY_PATH="$restart_root" \
 XDG_RUNTIME_DIR="$runtime_dir" \
-OMARCHY_TEST_QS_STATE="$restart_state" \
-OMARCHY_TEST_QS_LOG="$restart_log" \
-OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-OMARCHY_TEST_IPC_LOG="$ipc_log" \
-OMARCHY_TEST_SESSION_PATH="$restart_root" \
+ANARCHY_TEST_QS_STATE="$restart_state" \
+ANARCHY_TEST_QS_LOG="$restart_log" \
+ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+ANARCHY_TEST_IPC_LOG="$ipc_log" \
+ANARCHY_TEST_SESSION_PATH="$restart_root" \
   "$ROOT/bin/omarchy-restart-shell" || fail "restart succeeds in Tiny"
 rm -f "$runtime_dir/omarchy-tiny"
 [[ ! -s $restart_log && ! -s $dispatch_log ]] || fail "restart in Tiny neither stops nor launches a shell"
@@ -294,15 +294,15 @@ rm -f "$restart_state.locked"
 : >"$ipc_log"
 
 PATH="$restart_bin:$PATH" \
-OMARCHY_PATH="$restart_root" \
+ANARCHY_PATH="$restart_root" \
 XDG_RUNTIME_DIR="$runtime_dir" \
-OMARCHY_TEST_SESSION_LOCKED=1 \
-OMARCHY_TEST_QS_STATE="$restart_state" \
-OMARCHY_TEST_QS_LOG="$restart_log" \
-OMARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
-OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-OMARCHY_TEST_IPC_LOG="$ipc_log" \
-OMARCHY_TEST_SESSION_PATH="$restart_root" \
+ANARCHY_TEST_SESSION_LOCKED=1 \
+ANARCHY_TEST_QS_STATE="$restart_state" \
+ANARCHY_TEST_QS_LOG="$restart_log" \
+ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
+ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+ANARCHY_TEST_IPC_LOG="$ipc_log" \
+ANARCHY_TEST_SESSION_PATH="$restart_root" \
   timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "locked restart recovers when the lock client is dead"
 
 if kill -0 "$restart_pid_one" 2>/dev/null; then
@@ -326,17 +326,17 @@ rm -f "$restart_state.locked" "$test_tmp/notification-checks"
 : >"$ipc_log"
 
 if PATH="$restart_bin:$PATH" \
-  OMARCHY_PATH="$restart_root" \
+  ANARCHY_PATH="$restart_root" \
   XDG_RUNTIME_DIR="$runtime_dir" \
-  OMARCHY_TEST_SESSION_LOCKED=1 \
-  OMARCHY_TEST_QS_STATE="$restart_state" \
-  OMARCHY_TEST_QS_LOG="$restart_log" \
-  OMARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
-  OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-  OMARCHY_TEST_IPC_LOG="$ipc_log" \
-  OMARCHY_TEST_SESSION_PATH="$restart_root" \
-  OMARCHY_TEST_NOTIFICATION_CHECKS="$test_tmp/notification-checks" \
-  OMARCHY_TEST_NOTIFICATIONS_DIE=1 \
+  ANARCHY_TEST_SESSION_LOCKED=1 \
+  ANARCHY_TEST_QS_STATE="$restart_state" \
+  ANARCHY_TEST_QS_LOG="$restart_log" \
+  ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
+  ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+  ANARCHY_TEST_IPC_LOG="$ipc_log" \
+  ANARCHY_TEST_SESSION_PATH="$restart_root" \
+  ANARCHY_TEST_NOTIFICATION_CHECKS="$test_tmp/notification-checks" \
+  ANARCHY_TEST_NOTIFICATIONS_DIE=1 \
   timeout 10 "$ROOT/bin/omarchy-restart-shell" >"$test_tmp/dead-notifications.out" 2>&1; then
   fail "a restart whose notification service never returns must not report success"
 fi
@@ -361,7 +361,7 @@ restart_pid_two=$!
 # A worktree deleted under its running shell: only the shell's environment
 # still names the tree.
 deleted_root="$test_tmp/deleted-worktree"
-OMARCHY_PATH="$deleted_root" sleep 30 &
+ANARCHY_PATH="$deleted_root" sleep 30 &
 restart_pid_three=$!
 printf '%s %s\n%s %s\n%s %s\n' "$worktree_root/shell" "$restart_pid_one" "$other_root/shell" "$restart_pid_two" \
   "$deleted_root/shell" "$restart_pid_three" >"$test_tmp/strays"
@@ -370,15 +370,15 @@ rm -f "$restart_state.locked" "$test_tmp/notification-checks"
 : >"$restart_log"
 
 PATH="$restart_bin:$PATH" \
-OMARCHY_PATH="$restart_root" \
+ANARCHY_PATH="$restart_root" \
 XDG_RUNTIME_DIR="$runtime_dir" \
-OMARCHY_TEST_QS_STATE="$restart_state" \
-OMARCHY_TEST_QS_STRAYS="$test_tmp/strays" \
-OMARCHY_TEST_QS_LOG="$restart_log" \
-OMARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
-OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-OMARCHY_TEST_IPC_LOG="$ipc_log" \
-OMARCHY_TEST_SESSION_PATH="$restart_root" \
+ANARCHY_TEST_QS_STATE="$restart_state" \
+ANARCHY_TEST_QS_STRAYS="$test_tmp/strays" \
+ANARCHY_TEST_QS_LOG="$restart_log" \
+ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
+ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+ANARCHY_TEST_IPC_LOG="$ipc_log" \
+ANARCHY_TEST_SESSION_PATH="$restart_root" \
   timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "restart with a worktree shell running succeeds"
 
 if kill -0 "$restart_pid_one" 2>/dev/null; then
@@ -401,15 +401,15 @@ restart_with_test_display() {
 
   env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE "$@" \
     PATH="$restart_bin:$PATH" \
-    OMARCHY_PATH="$restart_root" \
+    ANARCHY_PATH="$restart_root" \
     XDG_RUNTIME_DIR="$runtime" \
-    OMARCHY_TEST_QS_STATE="$restart_state" \
-    OMARCHY_TEST_QS_LOG="$restart_log" \
-    OMARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
-    OMARCHY_TEST_COVER_LOG="$cover_log" \
-    OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-    OMARCHY_TEST_IPC_LOG="$ipc_log" \
-    OMARCHY_TEST_SESSION_PATH="$restart_root" \
+    ANARCHY_TEST_QS_STATE="$restart_state" \
+    ANARCHY_TEST_QS_LOG="$restart_log" \
+    ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
+    ANARCHY_TEST_COVER_LOG="$cover_log" \
+    ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+    ANARCHY_TEST_IPC_LOG="$ipc_log" \
+    ANARCHY_TEST_SESSION_PATH="$restart_root" \
     timeout "$deadline" "$ROOT/bin/omarchy-restart-shell"
 }
 
@@ -476,15 +476,15 @@ printf '%s\n' "$restart_pid_one" >"$restart_state"
 
 env -u XDG_RUNTIME_DIR -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u QT_QPA_PLATFORM -u QS_DISABLE_CRASH_HANDLER \
   PATH="$restart_bin:$PATH" \
-  OMARCHY_PATH="$restart_root" \
-  OMARCHY_TEST_QS_STATE="$restart_state" \
-  OMARCHY_TEST_QS_LOG="$restart_log" \
-  OMARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
-  OMARCHY_TEST_COVER_LOG="$cover_log" \
-  OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-  OMARCHY_TEST_IPC_LOG="$ipc_log" \
-  OMARCHY_TEST_SESSION_PATH="$restart_root" \
-  OMARCHY_TEST_SESSION_RUNTIME_DIR="$runtime_dir" \
+  ANARCHY_PATH="$restart_root" \
+  ANARCHY_TEST_QS_STATE="$restart_state" \
+  ANARCHY_TEST_QS_LOG="$restart_log" \
+  ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
+  ANARCHY_TEST_COVER_LOG="$cover_log" \
+  ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+  ANARCHY_TEST_IPC_LOG="$ipc_log" \
+  ANARCHY_TEST_SESSION_PATH="$restart_root" \
+  ANARCHY_TEST_SESSION_RUNTIME_DIR="$runtime_dir" \
   timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "restart without XDG_RUNTIME_DIR succeeds"
 
 wait "$restart_pid_one" 2>/dev/null || true
@@ -506,15 +506,15 @@ printf '%s\n' "$restart_pid_one" >"$restart_state"
 env -u XDG_RUNTIME_DIR -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
   WAYLAND_DISPLAY="$runtime_dir/wayland-2" \
   PATH="$restart_bin:$PATH" \
-  OMARCHY_PATH="$restart_root" \
-  OMARCHY_TEST_QS_STATE="$restart_state" \
-  OMARCHY_TEST_QS_LOG="$restart_log" \
-  OMARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
-  OMARCHY_TEST_COVER_LOG="$cover_log" \
-  OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
-  OMARCHY_TEST_IPC_LOG="$ipc_log" \
-  OMARCHY_TEST_SESSION_PATH="$restart_root" \
-  OMARCHY_TEST_SESSION_RUNTIME_DIR="$test_tmp/missing-runtime" \
+  ANARCHY_PATH="$restart_root" \
+  ANARCHY_TEST_QS_STATE="$restart_state" \
+  ANARCHY_TEST_QS_LOG="$restart_log" \
+  ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
+  ANARCHY_TEST_COVER_LOG="$cover_log" \
+  ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
+  ANARCHY_TEST_IPC_LOG="$ipc_log" \
+  ANARCHY_TEST_SESSION_PATH="$restart_root" \
+  ANARCHY_TEST_SESSION_RUNTIME_DIR="$test_tmp/missing-runtime" \
   timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "restart with missing runtime dir succeeds"
 
 wait "$restart_pid_one" 2>/dev/null || true

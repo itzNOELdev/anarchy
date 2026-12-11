@@ -23,7 +23,7 @@
 #
 # Succeeds (exit 0) when sudo is needed, so it reads as `if omarchy-sudo-docker`.
 
-DOCKER_SOCKET="${OMARCHY_DOCKER_SOCKET:-/var/run/docker.sock}"
+DOCKER_SOCKET="${ANARCHY_DOCKER_SOCKET:-/var/run/docker.sock}"
 
 case "${1:-}" in
 --configured)

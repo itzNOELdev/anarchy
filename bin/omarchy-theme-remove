@@ -21,7 +21,7 @@ fi
 THEMES_DIR="$HOME/.config/omarchy/themes"
 
 # The name omarchy-theme-list shows (My Theme) finds its folder (my-theme) when no folder has that exact name.
-if [[ ! -d $THEMES_DIR/$THEME_NAME && ! -d $OMARCHY_PATH/themes/$THEME_NAME ]]; then
+if [[ ! -d $THEMES_DIR/$THEME_NAME && ! -d $ANARCHY_PATH/themes/$THEME_NAME ]]; then
   THEME_NAME=$(echo "$THEME_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
 fi
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
@@ -34,7 +34,7 @@ fi
 
 # Check if theme exists before attempting removal
 if [[ ! -d $THEME_PATH ]]; then
-  if [[ -d $OMARCHY_PATH/themes/$THEME_NAME ]]; then
+  if [[ -d $ANARCHY_PATH/themes/$THEME_NAME ]]; then
     echo "Error: Theme '$THEME_NAME' comes with Omarchy and cannot be removed."
   else
     echo "Error: Theme '$THEME_NAME' not found."

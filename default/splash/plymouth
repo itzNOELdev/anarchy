@@ -80,7 +80,7 @@ wait_ready() {
 # answer --console when present so TPM2+PIN drives (which have no bare
 # passphrase slot) still unlock via TPM2 or recovery key on the console.
 console() {
-  local command=$1 tries=$2 status answer_bin=${OMARCHY_SPLASH_ANSWER:-/usr/lib/omarchy-splash/answer} stop_bin=${OMARCHY_SPLASH_STOP:-/usr/lib/omarchy-splash/stop}
+  local command=$1 tries=$2 status answer_bin=${ANARCHY_SPLASH_ANSWER:-/usr/lib/omarchy-splash/answer} stop_bin=${ANARCHY_SPLASH_STOP:-/usr/lib/omarchy-splash/stop}
 
   [ -x "$stop_bin" ] && "$stop_bin"
   while :; do
@@ -204,8 +204,8 @@ display_message() {
 # plain cryptsetup open (which cannot unlock PIN-protected TPM2 tokens).
 ping_splash() {
   alive "$run/session.pid" && return 0
-  [ -x "${OMARCHY_SPLASH_ANSWER:-/usr/lib/omarchy-splash/answer}" ] \
-    && [ -e "${OMARCHY_TPM2_TOKEN_PLUGIN:-/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so}" ]
+  [ -x "${ANARCHY_SPLASH_ANSWER:-/usr/lib/omarchy-splash/answer}" ] \
+    && [ -e "${ANARCHY_TPM2_TOKEN_PLUGIN:-/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so}" ]
 }
 
 case $1 in

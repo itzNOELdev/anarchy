@@ -13,7 +13,7 @@
 # outputs so zero windows remain on the host desktop while GPU-accelerated
 # rendering stays available. Runs directly only when no Wayland socket is
 # present, when already inside a headless session, or when
-# OMARCHY_TEST_USE_LIVE_COMPOSITOR=1. Fails closed if a Wayland socket is
+# ANARCHY_TEST_USE_LIVE_COMPOSITOR=1. Fails closed if a Wayland socket is
 # present and the private compositor cannot be established.
 
 HEADLESS_CALLER="test/headless"
@@ -46,7 +46,7 @@ headless_cleanup() {
 }
 
 headless_fail() {
-  echo "$HEADLESS_CALLER: $1 (pass OMARCHY_TEST_USE_LIVE_COMPOSITOR=1 to run against the live desktop)" >&2
+  echo "$HEADLESS_CALLER: $1 (pass ANARCHY_TEST_USE_LIVE_COMPOSITOR=1 to run against the live desktop)" >&2
   if [[ -n $HEADLESS_DIR && -s $HEADLESS_DIR/hypr.log ]]; then
     tail -40 "$HEADLESS_DIR/hypr.log" >&2
   fi
@@ -55,8 +55,8 @@ headless_fail() {
 
 headless_start() {
   HEADLESS_CALLER="${1:-test/headless}"
-  [[ ${OMARCHY_TEST_USE_LIVE_COMPOSITOR:-0} != "1" ]] || return 0
-  [[ ${OMARCHY_TEST_HEADLESS_ACTIVE:-0} != "1" ]] || return 0
+  [[ ${ANARCHY_TEST_USE_LIVE_COMPOSITOR:-0} != "1" ]] || return 0
+  [[ ${ANARCHY_TEST_HEADLESS_ACTIVE:-0} != "1" ]] || return 0
   [[ -n ${WAYLAND_DISPLAY:-} ]] || return 0
 
   local outer_rt="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -186,7 +186,7 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   WAYLAND_DISPLAY="$HEADLESS_WL" \
   HYPRLAND_INSTANCE_SIGNATURE="$HEADLESS_SIG" \
   DBUS_SESSION_BUS_ADDRESS="$HEADLESS_DBUS" \
-  OMARCHY_TEST_HEADLESS_ACTIVE=1 \
+  ANARCHY_TEST_HEADLESS_ACTIVE=1 \
     "$@" &
   HEADLESS_CHILD_PID=$!
   wait "$HEADLESS_CHILD_PID" || status=$?

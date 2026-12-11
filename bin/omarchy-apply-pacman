@@ -45,7 +45,7 @@ case "$region" in
 esac
 
 # Each platform has its own channel templates (default/helpers/pacman.sh).
-source "$OMARCHY_PATH/default/helpers/pacman.sh"
+source "$ANARCHY_PATH/default/helpers/pacman.sh"
 platform=$(omarchy-hw-platform)
 templates=$(omarchy_pacman_templates "$platform")
 if [[ ! -f $templates/pacman-$channel.conf || ! -f $templates/mirrorlist-$channel ]]; then
@@ -63,8 +63,8 @@ else
 fi
 # x86's fragments are in the profile's pacman directory and each ARM template
 # directory's in one named like it; an ARM platform without one keeps its templates.
-suffix=${templates#"$OMARCHY_PATH/default/pacman"}
-profile="$OMARCHY_PATH/default/regions/$region/pacman$suffix"
+suffix=${templates#"$ANARCHY_PATH/default/pacman"}
+profile="$ANARCHY_PATH/default/regions/$region/pacman$suffix"
 if [[ $region == "global" ]] || [[ -n $suffix && ! -d $profile ]]; then
   cp "$templates/pacman-$channel.conf" "$staging/pacman.conf"
   cp "$templates/mirrorlist-$channel" "$staging/mirrorlist"

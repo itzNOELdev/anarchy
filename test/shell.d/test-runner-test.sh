@@ -150,11 +150,11 @@ headless_out=$(
   XDG_RUNTIME_DIR="$fake_rt" \
   WAYLAND_DISPLAY="wayland-1" \
   HYPRLAND_INSTANCE_SIGNATURE="fake" \
-  OMARCHY_TEST_HEADLESS_ACTIVE=0 \
-  OMARCHY_TEST_USE_LIVE_COMPOSITOR=0 \
+  ANARCHY_TEST_HEADLESS_ACTIVE=0 \
+  ANARCHY_TEST_USE_LIVE_COMPOSITOR=0 \
     "$ROOT/test/headless" echo "ran-on-live" 2>&1
 ) || headless_status=$?
-(( headless_status == 1 )) && [[ $headless_out != *"ran-on-live"* && $headless_out == *"OMARCHY_TEST_USE_LIVE_COMPOSITOR=1"* ]] ||
+(( headless_status == 1 )) && [[ $headless_out != *"ran-on-live"* && $headless_out == *"ANARCHY_TEST_USE_LIVE_COMPOSITOR=1"* ]] ||
   fail "test/headless fails closed when hyprctl cannot reach the host compositor" "$headless_out"
 (( $(wc -l <"$test_dir/hyprctl-calls") == 3 )) ||
   fail "test/headless retries the initial hyprctl probe before failing closed"

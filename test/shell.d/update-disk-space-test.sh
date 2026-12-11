@@ -5,7 +5,7 @@ set -euo pipefail
 source "$(dirname "$0")/base-test.sh"
 
 unset GUM_STATUS
-unset OMARCHY_UPDATE_FORCE
+unset ANARCHY_UPDATE_FORCE
 unset TEST_AVAILABLE_BYTES
 unset TEST_DF_INVALID
 
@@ -27,7 +27,7 @@ run_update() {
   XDG_RUNTIME_DIR="$runtime_dir" \
   PATH="$stub_bin:$ROOT/bin:$PATH" \
   LC_ALL=C \
-  OMARCHY_UPDATE_LOGGED=1 \
+  ANARCHY_UPDATE_LOGGED=1 \
   TEST_AVAILABLE_BYTES=${TEST_AVAILABLE_BYTES:-$((9 * 1024 * 1024 * 1024))} \
   TEST_DF_INVALID=${TEST_DF_INVALID:-0} \
   STARTED_MARKER="$started_marker" \
@@ -120,7 +120,7 @@ set -e
 pass "interactive update stops before confirmation with low disk space"
 
 rm -f "$started_marker" "$gum_marker"
-output=$(OMARCHY_UPDATE_FORCE=1 run_update -y)
+output=$(ANARCHY_UPDATE_FORCE=1 run_update -y)
 [[ -z $output ]] || fail "forced update does not emit the free-space warning"
 [[ ! -f $gum_marker ]] || fail "forced non-interactive update does not prompt"
 [[ -f $started_marker ]] || fail "forced update continues with low disk space"

@@ -193,7 +193,7 @@ SH
   printf '#sv_SE.UTF-8 UTF-8\n' >"$etc/locale.gen"
   printf '#sv_SE.UTF-8 UTF-8\n' >"$test_tmp/override.gen"
   printf '{"zz": {"locale": "sv_SE.UTF-8"}}\n' >"$test_tmp/override.json"
-  if OMARCHY_LOCALE_REGISTRY="$test_tmp/override.json" OMARCHY_LOCALE_GEN="$test_tmp/override.gen" \
+  if ANARCHY_LOCALE_REGISTRY="$test_tmp/override.json" ANARCHY_LOCALE_GEN="$test_tmp/override.gen" \
     as_root "$etc" "$ROOT/bin/omarchy-locale-generate" zz </dev/null >/dev/null 2>&1; then
     fail "root omarchy-locale-generate ignores a caller's registry override"
   fi
@@ -207,7 +207,7 @@ SH
   if (( EUID == 0 )); then
     skip "running as root; skipping the root locale.gen override probe, whose localedef would add to this machine's locale archive"
   elif [[ $(jq -r '.sv.locale // empty' /usr/share/omarchy/default/i18n/locales.json 2>/dev/null) == "sv_SE.UTF-8" ]]; then
-    OMARCHY_LOCALE_GEN="$test_tmp/override.gen" \
+    ANARCHY_LOCALE_GEN="$test_tmp/override.gen" \
       as_root "$etc" "$ROOT/bin/omarchy-locale-generate" sv </dev/null >/dev/null 2>&1 || true
     [[ $(<"$test_tmp/override.gen") == "#sv_SE.UTF-8 UTF-8" && $(<"$etc/locale.gen") == "sv_SE.UTF-8 UTF-8" ]] ||
       fail "root omarchy-locale-generate enables the locale in /etc/locale.gen, not the caller's" "$(<"$etc/locale.gen")"
@@ -313,8 +313,8 @@ while IFS='|' read -r dropin command arg want; do
   if [[ $want == sudo* ]]; then
     # A dev-linked checkout elevates the packaged path like everyone else,
     # rather than handing sudo a path no rule can name.
-    got=$(OMARCHY_PATH="$test_tmp/checkout" elevation_for "$dropin" "$command" "$arg")
-    [[ $got == "$want" ]] || fail "$command $arg elevates the system install wherever OMARCHY_PATH points" "got: $got"
+    got=$(ANARCHY_PATH="$test_tmp/checkout" elevation_for "$dropin" "$command" "$arg")
+    [[ $got == "$want" ]] || fail "$command $arg elevates the system install wherever ANARCHY_PATH points" "got: $got"
 
     # Without the grant there is no terminal for sudo's prompt, so polkit asks.
     got=$(elevation_for "" "$command" "$arg")

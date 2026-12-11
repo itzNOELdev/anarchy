@@ -34,10 +34,10 @@ ShellRoot {
     function hide(id) { root.hidden.push(String(id)); return true }
   }
 
-  FileView { id: result; path: Quickshell.env("OMARCHY_QML_TEST_RESULT"); atomicWrites: true }
+  FileView { id: result; path: Quickshell.env("ANARCHY_QML_TEST_RESULT"); atomicWrites: true }
 
   function load(path, props) {
-    var comp = Qt.createComponent("file://" + Quickshell.env("OMARCHY_PATH") + path)
+    var comp = Qt.createComponent("file://" + Quickshell.env("ANARCHY_PATH") + path)
     if (comp.status !== Component.Ready) { check(false, path + " loads: " + comp.errorString()); return null }
     return comp.createObject(root, props)
   }

@@ -27,8 +27,8 @@ announce_network() {
 
   # Both setups install packages, so they wait for the link. Each invites only
   # once, and only when there is something to set up.
-  bash "$OMARCHY_PATH/default/first-run/setup-agent.hook"
-  bash "$OMARCHY_PATH/default/first-run/setup-fingerprint.hook"
+  bash "$ANARCHY_PATH/default/first-run/setup-agent.hook"
+  bash "$ANARCHY_PATH/default/first-run/setup-fingerprint.hook"
 }
 
 # Detached, so a slow or absent connection never holds up the rest of first run.

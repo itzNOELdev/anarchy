@@ -9,9 +9,9 @@
 
 set -euo pipefail
 
-state_dir="${OMARCHY_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/battery}"
+state_dir="${ANARCHY_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/battery}"
 once_file="$state_dir/top-up-once"
-power_supply_path="${OMARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
+power_supply_path="${ANARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
 
 usage() {
   echo "Usage: omarchy-battery-limit [status [--shell]|on|off|once|toggle]" >&2

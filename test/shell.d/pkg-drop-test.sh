@@ -54,7 +54,7 @@ if PATH="$mock_path:$PATH" TEST_TMP="$test_tmp" TEST_REMOVE_STATUS=1 \
 fi
 pass "package removal propagates transaction failures"
 
-# omarchy-pkg-add queues packages when OMARCHY_PKG_DEFER=1 with a queue file,
+# omarchy-pkg-add queues packages when ANARCHY_PKG_DEFER=1 with a queue file,
 # skips already-installed queued packages on flush, and folds queued packages
 # into the next immediate install.
 add_bin="$test_tmp/pkg-add-bin"
@@ -85,20 +85,20 @@ printf 'already-installed\n' >"$test_tmp/installed"
 queue_file="$test_tmp/pkg-queue"
 : >"$queue_file"
 
-PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" OMARCHY_PKG_QUEUE_FILE="$queue_file" OMARCHY_PKG_DEFER=1 \
+PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" ANARCHY_PKG_QUEUE_FILE="$queue_file" ANARCHY_PKG_DEFER=1 \
   "$ROOT/bin/omarchy-pkg-add" pkg-a already-installed pkg-b
-PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" OMARCHY_PKG_QUEUE_FILE="$queue_file" OMARCHY_PKG_DEFER=1 \
+PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" ANARCHY_PKG_QUEUE_FILE="$queue_file" ANARCHY_PKG_DEFER=1 \
   "$ROOT/bin/omarchy-pkg-add" pkg-b pkg-c
 [[ ! -e $test_tmp/pkg-add-calls ]] || fail "deferred pkg-add must not invoke pacman immediately"
 
-# Calling omarchy-pkg-add without OMARCHY_PKG_DEFER=1 for already-installed
+# Calling omarchy-pkg-add without ANARCHY_PKG_DEFER=1 for already-installed
 # packages must not flush the deferred queue early.
-PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" OMARCHY_PKG_QUEUE_FILE="$queue_file" \
+PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" ANARCHY_PKG_QUEUE_FILE="$queue_file" \
   "$ROOT/bin/omarchy-pkg-add" already-installed
 [[ ! -e $test_tmp/pkg-add-calls ]] || fail "already-installed immediate pkg-add must not flush deferred queue early"
 [[ -s $queue_file ]] || fail "already-installed immediate pkg-add must keep deferred queue intact"
 
-PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" OMARCHY_PKG_QUEUE_FILE="$queue_file" \
+PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" ANARCHY_PKG_QUEUE_FILE="$queue_file" \
   "$ROOT/bin/omarchy-pkg-add" already-installed pkg-d
 [[ $(<"$test_tmp/pkg-add-calls") == "-S --noconfirm --needed -- pkg-a pkg-b pkg-c pkg-d" ]] ||
   fail "immediate pkg-add flushes deduplicated missing queued packages in one transaction" "$(<"$test_tmp/pkg-add-calls")"

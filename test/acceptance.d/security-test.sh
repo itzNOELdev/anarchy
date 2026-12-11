@@ -6,7 +6,7 @@
 #
 # The sshd section reconfigures the machine (enables sshd, opens the firewall,
 # disables password logins), so it demands explicit opt-in: it only runs when
-# OMARCHY_ACCEPTANCE_SUDO_PASSWORD is set, which omarchy-iso-test does for its
+# ANARCHY_ACCEPTANCE_SUDO_PASSWORD is set, which omarchy-iso-test does for its
 # throwaway VMs. A cached sudo timestamp alone never triggers it, so running
 # the suite on a machine you care about cannot reconfigure sshd by accident.
 
@@ -34,8 +34,8 @@ sudo_available() {
     return 0
   fi
 
-  if [[ -n ${OMARCHY_ACCEPTANCE_SUDO_PASSWORD:-} ]]; then
-    printf '%s\n' "$OMARCHY_ACCEPTANCE_SUDO_PASSWORD" | sudo -S -v 2>/dev/null
+  if [[ -n ${ANARCHY_ACCEPTANCE_SUDO_PASSWORD:-} ]]; then
+    printf '%s\n' "$ANARCHY_ACCEPTANCE_SUDO_PASSWORD" | sudo -S -v 2>/dev/null
     return $?
   fi
 
@@ -64,10 +64,10 @@ verify_sshd_hardening() {
   # without a terminal (omarchy-iso-test drives it over ssh with no pty). Give
   # the exercise a pseudo-terminal and validate the password on it first, so
   # every sudo underneath shares that terminal's credential.
-  if ! OMARCHY_ACCEPTANCE_SUDO_PASSWORD="$OMARCHY_ACCEPTANCE_SUDO_PASSWORD" \
-    OMARCHY_ACCEPTANCE_SSHD_KEY="$(cat "$key_file.pub")" SHELL=/bin/bash \
-    script -qec 'printf "%s\n" "$OMARCHY_ACCEPTANCE_SUDO_PASSWORD" | sudo -S -v 2>/dev/null &&
-      omarchy-security-sshd --key="$OMARCHY_ACCEPTANCE_SSHD_KEY"' /dev/null \
+  if ! ANARCHY_ACCEPTANCE_SUDO_PASSWORD="$ANARCHY_ACCEPTANCE_SUDO_PASSWORD" \
+    ANARCHY_ACCEPTANCE_SSHD_KEY="$(cat "$key_file.pub")" SHELL=/bin/bash \
+    script -qec 'printf "%s\n" "$ANARCHY_ACCEPTANCE_SUDO_PASSWORD" | sudo -S -v 2>/dev/null &&
+      omarchy-security-sshd --key="$ANARCHY_ACCEPTANCE_SSHD_KEY"' /dev/null \
     </dev/null >"$ARTIFACTS/security-sshd.log" 2>&1; then
     fail "omarchy-security-sshd completes unattended" "$(tail -5 "$ARTIFACTS/security-sshd.log")"
   fi
@@ -108,8 +108,8 @@ else
   pass "asdcontrol sudoers check skipped: sudo needs a password"
 fi
 
-if [[ -n ${OMARCHY_ACCEPTANCE_SUDO_PASSWORD:-} ]] && sudo_available; then
+if [[ -n ${ANARCHY_ACCEPTANCE_SUDO_PASSWORD:-} ]] && sudo_available; then
   verify_sshd_hardening
 else
-  pass "sshd hardening exercise skipped: set OMARCHY_ACCEPTANCE_SUDO_PASSWORD to run it"
+  pass "sshd hardening exercise skipped: set ANARCHY_ACCEPTANCE_SUDO_PASSWORD to run it"
 fi

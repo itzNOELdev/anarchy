@@ -12,8 +12,8 @@ shortcuts="$ROOT/default/omarchy/shortcuts"
 # line per binding: "global <name>" for a global shortcut, "exec <command>" for
 # a command, then its description.
 list_bindings() {
-  HOME="$(mktemp -d)" OMARCHY_PATH="$ROOT" lua - <<'LUA'
-package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+  HOME="$(mktemp -d)" ANARCHY_PATH="$ROOT" lua - <<'LUA'
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
 local function proxy()
   return setmetatable({}, {
@@ -66,7 +66,7 @@ o.bind("L", "listed panel_at", { panel_at = "right:1" })
 o.bind("M", "unlisted panel_at", { panel_at = "left:9" })
 
 for _, file in ipairs({ "utilities", "clipboard", "media" }) do
-  dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bindings/" .. file .. ".lua")
+  dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bindings/" .. file .. ".lua")
 end
 LUA
 }

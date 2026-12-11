@@ -53,13 +53,13 @@ EOF
 
 cat >"$mock_bin/xdg-settings" <<'SH'
 #!/bin/bash
-[[ -z ${BROWSER:-} ]] || printf '%s\n' "$BROWSER" >"$OMARCHY_TEST_XDG_SETTINGS_BROWSER"
-[[ ${OMARCHY_TEST_XDG_SETTINGS_EMPTY:-0} == "1" ]] || echo "${OMARCHY_TEST_DEFAULT_BROWSER:-chromium.desktop}"
+[[ -z ${BROWSER:-} ]] || printf '%s\n' "$BROWSER" >"$ANARCHY_TEST_XDG_SETTINGS_BROWSER"
+[[ ${ANARCHY_TEST_XDG_SETTINGS_EMPTY:-0} == "1" ]] || echo "${ANARCHY_TEST_DEFAULT_BROWSER:-chromium.desktop}"
 SH
 cat >"$mock_bin/xdg-mime" <<'SH'
 #!/bin/bash
 if [[ $* == "query default x-scheme-handler/https" ]]; then
-  echo "${OMARCHY_TEST_DEFAULT_BROWSER:-chromium.desktop}"
+  echo "${ANARCHY_TEST_DEFAULT_BROWSER:-chromium.desktop}"
 fi
 SH
 cat >"$mock_bin/chromium" <<'SH'
@@ -68,12 +68,12 @@ exit 0
 SH
 cat >"$mock_bin/systemd-run" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >"$OMARCHY_TEST_BROWSER_LAUNCH"
+printf '%s\n' "$*" >"$ANARCHY_TEST_BROWSER_LAUNCH"
 SH
 cp "$mock_bin/systemd-run" "$mock_bin/uwsm-app"
 cat >"$mock_bin/omarchy-hyprland-focus-app" <<'SH'
 #!/bin/bash
-printf '%s\n' "$1" >"$OMARCHY_TEST_BROWSER_FOCUS"
+printf '%s\n' "$1" >"$ANARCHY_TEST_BROWSER_FOCUS"
 SH
 chmod +x "$mock_bin"/*
 
@@ -81,19 +81,19 @@ launch_log="$test_tmp/launch"
 focus_log="$test_tmp/focus"
 xdg_settings_browser="$test_tmp/xdg-settings-browser"
 HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" HYPRLAND_INSTANCE_SIGNATURE=test \
-  OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" OMARCHY_TEST_BROWSER_FOCUS="$focus_log" \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_FOCUS="$focus_log" \
   bash "$ROOT/bin/omarchy-launch-browser"
 
 [[ ! -e $focus_log ]] || fail "browser launcher leaves a new window on the current workspace"
 
 HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" HYPRLAND_INSTANCE_SIGNATURE=test \
-  OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" OMARCHY_TEST_BROWSER_FOCUS="$focus_log" \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_FOCUS="$focus_log" \
   bash "$ROOT/bin/omarchy-launch-browser" --private
 
 [[ ! -e $focus_log ]] || fail "private browser launcher leaves a new window on the current workspace"
 
 HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" HYPRLAND_INSTANCE_SIGNATURE=test \
-  OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" OMARCHY_TEST_BROWSER_FOCUS="$focus_log" \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_FOCUS="$focus_log" \
   bash "$ROOT/bin/omarchy-launch-browser" "https://example.test/authorize"
 
 grep -F 'https://example.test/authorize' "$launch_log" >/dev/null || fail "browser launcher passes through the URL"
@@ -102,9 +102,9 @@ grep -Fx '^chromium.*$' "$focus_log" >/dev/null || fail "browser launcher focuse
 rm -f "$focus_log" "$xdg_settings_browser"
 
 HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" HYPRLAND_INSTANCE_SIGNATURE=test \
-  BROWSER=omarchy-launch-browser OMARCHY_TEST_XDG_SETTINGS_EMPTY=1 \
-  OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" OMARCHY_TEST_BROWSER_FOCUS="$focus_log" \
-  OMARCHY_TEST_XDG_SETTINGS_BROWSER="$xdg_settings_browser" \
+  BROWSER=omarchy-launch-browser ANARCHY_TEST_XDG_SETTINGS_EMPTY=1 \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_FOCUS="$focus_log" \
+  ANARCHY_TEST_XDG_SETTINGS_BROWSER="$xdg_settings_browser" \
   bash "$ROOT/bin/omarchy-launch-browser" "https://example.test/fallback"
 
 grep -F 'https://example.test/fallback' "$launch_log" >/dev/null ||
@@ -117,8 +117,8 @@ grep -Fx '^chromium.*$' "$focus_log" >/dev/null ||
 rm -f "$focus_log" "$launch_log"
 
 HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" HYPRLAND_INSTANCE_SIGNATURE=test \
-  OMARCHY_TEST_DEFAULT_BROWSER=zen.desktop \
-  OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" OMARCHY_TEST_BROWSER_FOCUS="$focus_log" \
+  ANARCHY_TEST_DEFAULT_BROWSER=zen.desktop \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_FOCUS="$focus_log" \
   bash "$ROOT/bin/omarchy-launch-browser" "https://example.test/zen"
 
 grep -Fx '^zen$' "$focus_log" >/dev/null ||
@@ -133,8 +133,8 @@ cat >"$mock_bin/omarchy-cmd-browser-handoff" <<'SH'
 SH
 chmod +x "$mock_bin/omarchy-cmd-browser-handoff"
 
-HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" \
-  OMARCHY_TEST_BROWSER_FOCUS="$focus_log" bash "$ROOT/bin/omarchy-launch-browser" "https://example.test/running"
+HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" \
+  ANARCHY_TEST_BROWSER_FOCUS="$focus_log" bash "$ROOT/bin/omarchy-launch-browser" "https://example.test/running"
 
 [[ ! -e $launch_log ]] || fail "browser launcher starts no browser when the running one takes the URL"
 pass "browser launcher hands a URL to the running browser"
@@ -143,12 +143,12 @@ rm -f "$mock_bin/omarchy-cmd-browser-handoff" "$launch_log"
 help_log="$test_tmp/help"
 cat >"$mock_bin/chromium" <<'SH'
 #!/bin/bash
-[[ $1 != "--help" ]] || printf 'probed\n' >>"$OMARCHY_TEST_BROWSER_HELP"
+[[ $1 != "--help" ]] || printf 'probed\n' >>"$ANARCHY_TEST_BROWSER_HELP"
 SH
 chmod +x "$mock_bin/chromium"
 launch() {
-  HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" \
-    OMARCHY_TEST_BROWSER_FOCUS="$focus_log" OMARCHY_TEST_BROWSER_HELP="$help_log" \
+  HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" \
+    ANARCHY_TEST_BROWSER_FOCUS="$focus_log" ANARCHY_TEST_BROWSER_HELP="$help_log" \
     bash "$ROOT/bin/omarchy-launch-browser" "$@"
 }
 
@@ -176,7 +176,7 @@ cat >"$test_home/.local/share/applications/org.ladybird.Ladybird.desktop" <<EOF
 Exec=$test_tmp/opt/ladybird/bin/Ladybird %U
 EOF
 rm -f "$launch_log"
-OMARCHY_TEST_DEFAULT_BROWSER=org.ladybird.Ladybird.desktop launch --private
+ANARCHY_TEST_DEFAULT_BROWSER=org.ladybird.Ladybird.desktop launch --private
 grep -F -- '/Ladybird --temporary-profile' "$launch_log" >/dev/null ||
   fail "a private Ladybird launch uses a temporary profile" "$(cat "$launch_log")"
 pass "a private Ladybird launch uses a temporary profile"
@@ -218,15 +218,15 @@ echo omarchy-browser.desktop
 SH
 cat >"$mock_bin/omarchy-notification-send" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >"$OMARCHY_TEST_BROWSER_NOTIFY"
+printf '%s\n' "$*" >"$ANARCHY_TEST_BROWSER_NOTIFY"
 SH
 chmod +x "$mock_bin/xdg-settings" "$mock_bin/xdg-mime" "$mock_bin/omarchy-notification-send"
 notify_log="$test_tmp/notify"
 rm -f "$notify_log"
 
 status=0
-HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" \
-  OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" OMARCHY_TEST_BROWSER_NOTIFY="$notify_log" \
+HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_NOTIFY="$notify_log" \
   bash "$ROOT/bin/omarchy-launch-browser" "https://example.test/none" 2>/dev/null || status=$?
 
 (( status == 1 )) || fail "browser launcher exits 1 when no browser is found" "status: $status"
@@ -253,8 +253,8 @@ x-scheme-handler/http=firefox.desktop
 EOF
 rm -f "$notify_log" "$launch_log"
 status=0
-HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" \
-  OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" OMARCHY_TEST_BROWSER_NOTIFY="$notify_log" \
+HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_NOTIFY="$notify_log" \
   bash "$ROOT/bin/omarchy-launch-webapp" "https://example.test/app" 2>/dev/null || status=$?
 
 (( status == 1 )) || fail "web app launcher exits 1 when no browser is found" "status: $status"
@@ -267,8 +267,8 @@ pass "web app launcher fails visibly instead of handing uwsm-app an empty comman
 # their web apps have to keep opening there. Chrome wins once both are present.
 launch_webapp() {
   rm -f "$launch_log"
-  HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" \
-    OMARCHY_TEST_BROWSER_LAUNCH="$launch_log" OMARCHY_TEST_BROWSER_NOTIFY="$notify_log" \
+  HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
+    ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_NOTIFY="$notify_log" \
     bash "$ROOT/bin/omarchy-launch-webapp" "https://example.test/app" 2>/dev/null || true
 }
 cat >"$XDG_DATA_DIRS/applications/chromium.desktop" <<'EOF'
@@ -294,47 +294,47 @@ pass "web app launcher falls back to Chrome, then Chromium, when the default is 
 cat >"$mock_bin/systemctl" <<'SH'
 #!/bin/bash
 if [[ $2 == "show" ]]; then
-  echo "${OMARCHY_TEST_MAINPID:-4242}"
+  echo "${ANARCHY_TEST_MAINPID:-4242}"
 else
-  printf '%s\n' "$*" >>"$OMARCHY_TEST_SYSTEMCTL"
+  printf '%s\n' "$*" >>"$ANARCHY_TEST_SYSTEMCTL"
 fi
 SH
 cat >"$mock_bin/hyprctl" <<'SH'
 #!/bin/bash
-[[ -n $OMARCHY_TEST_CLIENTS ]] && echo "$OMARCHY_TEST_CLIENTS"
+[[ -n $ANARCHY_TEST_CLIENTS ]] && echo "$ANARCHY_TEST_CLIENTS"
 SH
 cat >"$mock_bin/pgrep" <<'SH'
 #!/bin/bash
-[[ -z $OMARCHY_TEST_STUCK ]] && grep -q '^pkill' "$OMARCHY_TEST_SYSTEMCTL" 2>/dev/null && exit 1
-[[ ${OMARCHY_TEST_MAINPID:-4242} != 0 ]] && echo "${OMARCHY_TEST_MAINPID:-4242}"
+[[ -z $ANARCHY_TEST_STUCK ]] && grep -q '^pkill' "$ANARCHY_TEST_SYSTEMCTL" 2>/dev/null && exit 1
+[[ ${ANARCHY_TEST_MAINPID:-4242} != 0 ]] && echo "${ANARCHY_TEST_MAINPID:-4242}"
 SH
 cat >"$mock_bin/pkill" <<'SH'
 #!/bin/bash
-[[ ${OMARCHY_TEST_MAINPID:-4242} == 0 ]] && exit 1
-printf 'pkill %s\n' "$*" >>"$OMARCHY_TEST_SYSTEMCTL"
+[[ ${ANARCHY_TEST_MAINPID:-4242} == 0 ]] && exit 1
+printf 'pkill %s\n' "$*" >>"$ANARCHY_TEST_SYSTEMCTL"
 SH
 cat >"$mock_bin/sleep" <<'SH'
 #!/bin/bash
-[[ -n $OMARCHY_TEST_STUCK ]] || exec /usr/bin/sleep "$@"
+[[ -n $ANARCHY_TEST_STUCK ]] || exec /usr/bin/sleep "$@"
 SH
 chmod +x "$mock_bin/systemctl" "$mock_bin/hyprctl" "$mock_bin/pgrep" "$mock_bin/pkill" "$mock_bin/sleep"
 systemctl_log="$test_tmp/systemctl"
 notify_restart_log="$test_tmp/notify-restart"
 cat >"$mock_bin/omarchy-notification-send" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_NOTIFY"
+printf '%s\n' "$*" >>"$ANARCHY_TEST_NOTIFY"
 SH
 chmod +x "$mock_bin/omarchy-notification-send"
 restart_prewarm() { # <clients-json> [main-pid] [flag, --quiet as an update passes it]
   rm -f "$systemctl_log" "$notify_restart_log"
   local flag=${3---quiet}
-  PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT" OMARCHY_TEST_SYSTEMCTL="$systemctl_log" OMARCHY_TEST_CLIENTS="$1" \
-    OMARCHY_TEST_MAINPID="${2:-4242}" OMARCHY_TEST_NOTIFY="$notify_restart_log" bash "$ROOT/bin/omarchy-restart-browser" ${flag:+"$flag"}
+  PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" ANARCHY_TEST_SYSTEMCTL="$systemctl_log" ANARCHY_TEST_CLIENTS="$1" \
+    ANARCHY_TEST_MAINPID="${2:-4242}" ANARCHY_TEST_NOTIFY="$notify_restart_log" bash "$ROOT/bin/omarchy-restart-browser" ${flag:+"$flag"}
 }
 restart_prewarm '[{"pid": 1, "class": "Alacritty"}]'
 [[ $(head -1 "$systemctl_log" 2>/dev/null) == pkill* && $(tail -1 "$systemctl_log") == "--user restart omarchy-browser-prewarm.service" ]] ||
   fail "a browser with no windows, hidden or not, is closed and the hidden one restarted after an update" "$(cat "$systemctl_log" 2>/dev/null)"
-OMARCHY_TEST_STUCK=1 restart_prewarm '[{"pid": 1, "class": "Alacritty"}]' && fail "a browser that won't close fails the restart"
+ANARCHY_TEST_STUCK=1 restart_prewarm '[{"pid": 1, "class": "Alacritty"}]' && fail "a browser that won't close fails the restart"
 grep -q -- '--user restart' "$systemctl_log" && fail "a browser that won't close isn't restarted over"
 restart_prewarm '[{"pid": 4242, "class": "chrome-app.hey.com__-Default"}]'
 [[ ! -e $systemctl_log ]] || fail "a hidden browser showing a web app is not restarted under it"
@@ -359,7 +359,7 @@ pass "a browser restart from the menu asks for its windows to be closed first"
 # Any browser's windows count as open, not just the hidden one's: a browser
 # started without the prewarm, as on a machine with too little memory for it.
 runs_browser() { # <clients-json> <browser-pids>
-  PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_CLIENTS="$1" OMARCHY_TEST_MAINPID="$2" bash "$ROOT/bin/omarchy-runs-browser"
+  PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_CLIENTS="$1" ANARCHY_TEST_MAINPID="$2" bash "$ROOT/bin/omarchy-runs-browser"
 }
 runs_browser '[{"pid": 777, "class": "firefox"}]' 777 || fail "a browser window outside the prewarm counts as open"
 runs_browser '[{"pid": 1, "class": "Alacritty"}]' 777 && fail "a running browser with no windows doesn't count as open"
@@ -387,9 +387,9 @@ x-scheme-handler/http=chromium.desktop
 EOF
 cat >"$mock_bin/chromium" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >"$OMARCHY_TEST_PREWARM"
+printf '%s\n' "$*" >"$ANARCHY_TEST_PREWARM"
 SH
-HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_PREWARM="$prewarm_log" \
+HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_PREWARM="$prewarm_log" \
   bash "$ROOT/bin/omarchy-launch-browser-prewarm"
 [[ ! -e $prewarm_log ]] || fail "a wrapper standing in for the browser is not kept running" "$(cat "$prewarm_log")"
 pass "only the browser itself, not a wrapper in its place, is kept running hidden"
@@ -401,7 +401,7 @@ own_cgroup=$(</proc/$$/cgroup)
 unit_procs="$test_tmp/cgroup/${own_cgroup#0::/}/cgroup.procs"
 mkdir -p "${unit_procs%/*}"
 stop_prewarm() { # <main-pid>
-  MAINPID="$1" OMARCHY_CGROUP_ROOT="$test_tmp/cgroup" bash "$ROOT/bin/omarchy-cmd-browser-prewarm-stop"
+  MAINPID="$1" ANARCHY_CGROUP_ROOT="$test_tmp/cgroup" bash "$ROOT/bin/omarchy-cmd-browser-prewarm-stop"
 }
 wrapper_log="$test_tmp/wrapper"
 bash -c 'trap "echo signaled >>$0" TERM; sleep 30 & child=$!; while kill -0 $child 2>/dev/null; do wait $child; done; sleep 30' "$wrapper_log" >/dev/null 2>&1 &

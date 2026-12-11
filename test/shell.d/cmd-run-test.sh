@@ -137,7 +137,7 @@ wait_terminal() {
 run_cmd() {
   local rc=0
   XDG_RUNTIME_DIR=$runtime_dir \
-    OMARCHY_PATH=$ROOT \
+    ANARCHY_PATH=$ROOT \
     PATH="$mock_bin:$ROOT/bin:$PATH" \
     TEST_TERM_LOG=$tmp/term.log \
     TEST_DONE_LOG=$tmp/done.log \

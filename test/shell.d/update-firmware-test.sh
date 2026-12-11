@@ -50,8 +50,8 @@ run_fw() {
   shift
   : >"$test_tmp/log"
   TEST_LOG="$test_tmp/log" \
-    OMARCHY_PATH="$ROOT" \
-    OMARCHY_UPDATE_FIRMWARE_TEST_ROOT="$root_dir" \
+    ANARCHY_PATH="$ROOT" \
+    ANARCHY_UPDATE_FIRMWARE_TEST_ROOT="$root_dir" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     "$@" "$script" >"$test_tmp/out" 2>"$test_tmp/err"
 }

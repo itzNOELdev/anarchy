@@ -33,10 +33,10 @@ ShellRoot {
   }
 
   TestCase { id: tc; name: "emojis-scroll"; when: false }
-  FileView { id: result; path: Quickshell.env("OMARCHY_QML_TEST_RESULT"); atomicWrites: true }
+  FileView { id: result; path: Quickshell.env("ANARCHY_QML_TEST_RESULT"); atomicWrites: true }
 
   Component.onCompleted: {
-    var path = Quickshell.env("OMARCHY_PATH")
+    var path = Quickshell.env("ANARCHY_PATH")
     var comp = Qt.createComponent("file://" + path + "/shell/plugins/emojis/Emojis.qml")
     if (comp.status !== Component.Ready) { check(false, "Emojis.qml loads: " + comp.errorString()); finish(); return }
     picker = comp.createObject(root, { omarchyPath: path })
