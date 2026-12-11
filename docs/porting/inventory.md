@@ -62,7 +62,7 @@ Desktop-critical, in build order:
 2. `uwsm` (not in Fedora 45).
 3. `quickshell` 0.3.x.
 4. `omarchy-hyprland-titlebars` (Hyprland plugin from `omacom`; must be built against the same Hyprland).
-5. Omarchy's own desktop programs from `omacom`: `omasnap` (screenshots and annotation), `owe` (wallpaper engine, video backgrounds), `omarchy-screensaver`, `ttfx` (text effects used by the about and screensaver screens), `qtengine` (Qt theming), `omarchy-themes-intros` and `omarchy-themes-loops` (theme video assets), `omarchy-tiny-background`, `omarchy-tiny-launcher`, `omarchy-tiny-status` (tiny mode).
+5. Omarchy's own desktop programs from `omacom`: `omasnap` (screenshots and annotation), `owe` (wallpaper engine, video backgrounds), `omarchy-screensaver`, `ttfx` (text effects used by the about and screensaver screens), `qtengine` (Qt theming), `omarchy-tiny-background`, `omarchy-tiny-launcher`, `omarchy-tiny-status` (tiny mode).
 6. `gpu-screen-recorder` (screen recording; not in Fedora or negativo17).
 7. `flea` from the `thisisgm/flea` release tarball, with its desktop file, FileManager1 service and portal files.
 8. `anarchy-nvim`: Anarchy's LazyVim setup with cached plugins, modelled on Omarchy's `omarchy-nvim` (2026.9.21).
@@ -76,6 +76,7 @@ For the AI agents feature: `herdr`, `omarchy-local-ai`, `playwright-cli`, `usage
 
 | Packages | Reason |
 | --- | --- |
+| `omarchy-themes-intros` `omarchy-themes-loops` | Theme video assets; each theme ships one generated wallpaper instead |
 | `aether` `cliamp` `fantasi` `flowtunes` `folio` `hype` `monologue` `omacalc` `omacut` `omaview` `omawrite` `plain` `signed` `obsidian` `libreoffice-fresh` `pinta` `localsend` `google-chrome` `superwhisper-bin` `maplemono-nf-cn-basic` | Bundled or preinstalled apps; installable through Install where a route exists |
 | `pacman-contrib` `expac` `yay` `base-devel` `kernel-modules-hook` `omarchy-boot-secure` | Arch tooling, bootloader, Secure Boot (Mink has `secureboot-enroll`) |
 | `docker` `docker-buildx` `docker-compose` `ufw` `ufw-docker` | Podman and firewalld from Mink |
