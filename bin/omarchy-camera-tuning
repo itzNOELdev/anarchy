@@ -33,14 +33,6 @@ guard_bin="$script_dir/omarchy-camera-guard"
 action="${1:-status}"
 shift || true
 
-dt_matches() {
-  local want
-  for want in "$@"; do
-    omarchy-hw-match-device-tree "$want" 2>/dev/null && return 0
-  done
-  return 1
-}
-
 dmi_matches() {
   local want
   for want in "$@"; do
@@ -55,14 +47,12 @@ tuning_match() {
   for dir in "$tunings_dir"/*/; do
     [[ -r $dir/tuning.conf ]] || continue
 
-    unset match_dt match_dmi match_command camera_name
+    unset match_dmi match_command camera_name
     # shellcheck disable=SC1090
     source "$dir/tuning.conf"
 
     if [[ -n ${match_command:-} ]]; then
       "$match_command" 2>/dev/null || continue
-    elif [[ -n ${match_dt:-} ]]; then
-      dt_matches "${match_dt[@]}" || continue
     elif [[ -n ${match_dmi:-} ]]; then
       dmi_matches "${match_dmi[@]}" || continue
     else

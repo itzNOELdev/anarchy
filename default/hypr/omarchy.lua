@@ -9,7 +9,6 @@ if not o.tiny() then
   require("default.hypr.autostart")
 end
 -- Before any monitor rule, so every one of them passes through it.
-require("default.hypr.wide-gamut")
 require("default.hypr.monitors")
 require("default.hypr.monitor-workspaces")
 if _G.omarchy_default_bindings ~= false then

@@ -151,14 +151,14 @@ python3 - "$SUDO_TEST_LOG" <<'PY'
 import sys
 s = open(sys.argv[1]).read().splitlines()
 pkgs = s.index('step:omarchy-update-system-pkgs ')
-apple = s.index('step:omarchy-update-apple-graphics ')
-between = s[pkgs + 1:apple]
+orphans = s.index('step:omarchy-update-orphan-pkgs -y')
+between = s[pkgs + 1:orphans]
 assert 'sudo -n true' in between, between
 assert 'sudo true' in between, between
 assert 'step:omarchy-notification-dismiss Update needs your password' in between, between
 assert between.index('sudo true') < between.index('step:omarchy-notification-dismiss Update needs your password'), between
 PY
-pass "keepalive loss notifies, re-authenticates before apple-graphics, and dismisses the sticky notification"
+pass "keepalive loss notifies, re-authenticates before the next privileged step, and dismisses the sticky notification"
 
 # 2. If re-authentication fails after keepalive loss, the update stops cleanly
 # at the step boundary instead of entering later steps without sudo.
@@ -169,7 +169,7 @@ if SUDO_TEST_DROP_CACHE=1 SUDO_TEST_WAIT_NOTIFY=1 SUDO_TEST_FAIL_REAUTH=1 run_up
   fail "update must fail when re-authentication fails after keepalive loss"
 fi
 grep -q "Update needs your password" "$notify_log" || fail "failed re-auth did not send a desktop notification" "$(<"$notify_log")"
-if grep -qE '^step:omarchy-update-apple-graphics' "$SUDO_TEST_LOG"; then
+if grep -qE '^step:omarchy-update-orphan-pkgs' "$SUDO_TEST_LOG"; then
   fail "failed re-auth still entered post-package steps" "$(<"$SUDO_TEST_LOG")"
 fi
 grep -Fxq 'step:omarchy-notification-dismiss Update needs your password' "$SUDO_TEST_LOG" || fail "failed re-auth left the sticky notification" "$(<"$SUDO_TEST_LOG")"
@@ -191,13 +191,13 @@ python3 - "$SUDO_TEST_LOG" <<'PY'
 import sys
 s = open(sys.argv[1]).read().splitlines()
 pkgs = s.index('step:omarchy-update-system-pkgs ')
-apple = s.index('step:omarchy-update-apple-graphics ')
-between = s[pkgs + 1:apple]
+orphans = s.index('step:omarchy-update-orphan-pkgs -y')
+between = s[pkgs + 1:orphans]
 assert 'sudo -n true' in between, between
 assert 'sudo true' in between, between
 assert 'step:omarchy-notification-dismiss Update needs your password' in between, between
 PY
-pass "sudo expiration between keepalive ticks is caught, re-authenticated before apple-graphics, and dismissed"
+pass "sudo expiration between keepalive ticks is caught, re-authenticated before the next privileged step, and dismissed"
 
 rm "$SUDO_TEST_ROOT/bin/omarchy-update-aur-pkgs"
 

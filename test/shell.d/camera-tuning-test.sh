@@ -14,14 +14,9 @@ CALLS="$work/calls"
 WPCTL_HAS_CAMERA="$work/wpctl-has-camera"
 export CALLS WPCTL_HAS_CAMERA
 
-cat >"$work/bin/omarchy-hw-match-device-tree" <<'SH'
-#!/bin/bash
-[[ ${MOCK_DT_MATCH:-} == "$1" ]]
-SH
-
 cat >"$work/bin/omarchy-hw-match" <<'SH'
 #!/bin/bash
-exit 1
+[[ ${MOCK_DMI_MATCH:-} == "$1" ]]
 SH
 
 cat >"$work/bin/systemctl" <<'SH'
@@ -83,14 +78,31 @@ SH
 
 chmod +x "$work/bin/"*
 
-# Copy the shipped tuning with a mock camera_dt_node path so tests work on any host.
-mkdir -p "$work/omarchy/default/camera/tunings/anduril-bluechip/ipa/simple" \
-  "$work/omarchy/default/systemd/user"
-cp "$ROOT/default/camera/tunings/anduril-bluechip/ipa/simple/ov08x40.yaml" \
-  "$work/omarchy/default/camera/tunings/anduril-bluechip/ipa/simple/"
-sed "s|^camera_dt_node=.*|camera_dt_node=\"$work/dt/camera10\"|" \
-  "$ROOT/default/camera/tunings/anduril-bluechip/tuning.conf" \
-  >"$work/omarchy/default/camera/tunings/anduril-bluechip/tuning.conf"
+# A tuning for a laptop named by DMI, with a mock camera node so tests work on any host.
+# write_tuning <dir> <dmi match> <sensor> <contrast> [extra lines]
+write_tuning() {
+  local dir="$work/omarchy/default/camera/tunings/$1"
+  mkdir -p "$dir/ipa/simple"
+  printf '# %s fixture\n' "$3" >"$dir/ipa/simple/$3.yaml"
+  cat >"$dir/tuning.conf" <<CONF
+description="Test front camera ($3)"
+match_dmi=("$2")
+camera_dt_node="$work/dt/camera10"
+camera_name="/base/test/camera@10"
+card_label="Front Camera"
+width=1920
+height=1080
+format="NV12"
+framerate="30/1"
+gamma="1.5"
+contrast="$4"
+saturation="1.4"
+${5:-}
+ipa_dir="ipa"
+CONF
+}
+mkdir -p "$work/omarchy/default/systemd/user"
+write_tuning test-front TESTFRONT ov08x40 1.05
 cp "$ROOT/default/systemd/user/omarchy-camera-relay.service" \
   "$ROOT/default/systemd/user/omarchy-camera-guard.service" \
   "$work/omarchy/default/systemd/user/"
@@ -99,7 +111,7 @@ run_tuning() {
   PATH="$work/bin:$PATH" \
     OMARCHY_PATH="$work/omarchy" \
     XDG_CONFIG_HOME="$work/config" \
-    MOCK_DT_MATCH="${MOCK_DT_MATCH:-anduril,bluechip}" \
+    MOCK_DMI_MATCH="${MOCK_DMI_MATCH:-TESTFRONT}" \
     MOCK_ACTIVE_FILE="$work/relay-active" \
     "$ROOT/bin/omarchy-camera-tuning" "$@"
 }
@@ -113,13 +125,13 @@ python3 -m py_compile "$ROOT/bin/omarchy-camera" || fail "omarchy-camera has val
 python3 -m py_compile "$ROOT/bin/omarchy-camera-relay-daemon" || fail "omarchy-camera-relay-daemon has valid syntax"
 
 # 2. Non-matching laptop is a clean no-op
-! MOCK_DT_MATCH="other,board" run_tuning match >/dev/null || fail "match fails on unrelated boards"
-out="$(MOCK_DT_MATCH="other,board" run_tuning on)"
+! MOCK_DMI_MATCH="OTHER" run_tuning match >/dev/null || fail "match fails on unrelated boards"
+out="$(MOCK_DMI_MATCH="OTHER" run_tuning on)"
 [[ $out == *"No camera tuning matches"* ]] || fail "on is a no-op on unrelated boards"
 
-# 3. BlueChip matches and 'on' installs env + user units + restarts wireplumber once
+# 3. The laptop matches and 'on' installs env + user units + restarts wireplumber once
 matched="$(run_tuning match)"
-[[ $matched == */anduril-bluechip ]] || fail "BlueChip matches its shipped tuning"
+[[ $matched == */test-front ]] || fail "the laptop matches its tuning"
 
 : >"$CALLS"
 run_tuning on >/dev/null
@@ -197,7 +209,7 @@ PATH="$work/bin:$PATH" \
   OMARCHY_DEV_PATH="$work/dev" \
   OMARCHY_V4L2_RELAYD_BIN="$work/bin/mock-relayd" \
   "$ROOT/bin/omarchy-camera-relay"
-grep -q "LIBCAMERA_IPA_CONFIG_PATH=$work/config/omarchy/camera/ipa:$work/omarchy/default/camera/tunings/anduril-bluechip/ipa" "$MOCK_RELAY_OUT" ||
+grep -q "LIBCAMERA_IPA_CONFIG_PATH=$work/config/omarchy/camera/ipa:$work/omarchy/default/camera/tunings/test-front/ipa" "$MOCK_RELAY_OUT" ||
   fail "user IPA dir takes precedence over shipped tuning IPA dir"
 grep -q "gamma=1.65 contrast=1.1 saturation=1.3" "$MOCK_RELAY_OUT" ||
   fail "relay passes tuned gamma, contrast, and saturation to libcamerasrc"
@@ -216,7 +228,7 @@ run_camera() {
   PATH="$work/bin:$PATH" \
     OMARCHY_PATH="$work/omarchy" \
     XDG_CONFIG_HOME="$work/config" \
-    MOCK_DT_MATCH="${MOCK_DT_MATCH:-anduril,bluechip}" \
+    MOCK_DMI_MATCH="${MOCK_DMI_MATCH:-TESTFRONT}" \
     MOCK_ACTIVE_FILE="$work/relay-active" \
     "$ROOT/bin/omarchy-camera" "$@"
 }
@@ -288,21 +300,16 @@ run_tuning off >/dev/null
 [[ ! -e $work/config/systemd/user/omarchy-camera-guard.service ]] || fail "off removes guard unit"
 
 # 8. Optional sensor_subdev / sensor_digital_gain applies digital_gain on relay startup
-mkdir -p "$work/omarchy/default/camera/tunings/asus-zenbook-a14-ux3407na/ipa/simple" \
-  "$work/v4l-class/v4l-subdev25" "$work/v4l-class/v4l-subdev26"
-cp "$ROOT/default/camera/tunings/asus-zenbook-a14-ux3407na/ipa/simple/ov02c10.yaml" \
-  "$work/omarchy/default/camera/tunings/asus-zenbook-a14-ux3407na/ipa/simple/"
-sed "s|^camera_dt_node=.*|camera_dt_node=\"$work/dt/camera10\"|" \
-  "$ROOT/default/camera/tunings/asus-zenbook-a14-ux3407na/tuning.conf" \
-  >"$work/omarchy/default/camera/tunings/asus-zenbook-a14-ux3407na/tuning.conf"
+mkdir -p "$work/v4l-class/v4l-subdev25" "$work/v4l-class/v4l-subdev26"
+write_tuning test-subdev TESTSUBDEV ov02c10 1.25 $'sensor_subdev="ov02c10"\nsensor_digital_gain="2048"'
 printf 'ov02c10 27-0036\n' >"$work/v4l-class/v4l-subdev25/name"
 printf 'hm1092 24-0024\n' >"$work/v4l-class/v4l-subdev26/name"
 
-matched_a14="$(MOCK_DT_MATCH="asus,zenbook-a14-ux3407na" run_tuning match)"
-[[ $matched_a14 == */asus-zenbook-a14-ux3407na ]] || fail "Zenbook A14 UX3407NA matches its shipped tuning"
+matched_subdev="$(MOCK_DMI_MATCH="TESTSUBDEV" run_tuning match)"
+[[ $matched_subdev == */test-subdev ]] || fail "a tuning with a sensor subdev matches its laptop"
 
 : >"$CALLS"
-MOCK_DT_MATCH="asus,zenbook-a14-ux3407na" run_tuning on >/dev/null
+MOCK_DMI_MATCH="TESTSUBDEV" run_tuning on >/dev/null
 grep -qx "SENSOR_SUBDEV=ov02c10" "$work/config/omarchy/camera-relay.env" ||
   fail "sensor_subdev persists to camera-relay.env"
 grep -qx "SENSOR_DIGITAL_GAIN=2048" "$work/config/omarchy/camera-relay.env" ||

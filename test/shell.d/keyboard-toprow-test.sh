@@ -14,11 +14,6 @@ conf="$modprobe_dir/omarchy-toprow.conf"
 mkdir -p "$stub_bin" "$modprobe_dir" "$sys_module/hid_asus" "$sys_module/hid_apple/parameters"
 printf '3\n' >"$sys_module/hid_apple/parameters/fnmode"
 
-cat >"$stub_bin/omarchy-hw-aarch64-apple" <<'SH'
-#!/bin/bash
-exit 1
-SH
-
 cat >"$stub_bin/sudo" <<'SH'
 #!/bin/bash
 "$@"

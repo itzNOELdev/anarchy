@@ -41,13 +41,13 @@ fi
 
 # -p in the shebang is what keeps exported functions and BASH_ENV out, so an
 # ordinary Bash launch with a decoy -p argument is refused before it reads anything.
-for command in omarchy-hw-platform omarchy-hw-aarch64-apple omarchy-hw-apple-silicon omarchy-hw-aarch64-qualcomm omarchy-hw-aarch64-n1x omarchy-hw-n1x omarchy-hw-aarch64-gb10; do
+for command in omarchy-hw-platform; do
   if /usr/bin/bash "$ROOT/bin/$command" -p >/dev/null 2>"$test_tmp/error"; then
     fail "$command refuses an ordinary Bash launch"
   fi
   grep -Fq "Refusing an unsafe Bash startup" "$test_tmp/error" || fail "$command explains the refusal" "$(cat "$test_tmp/error")"
 done
-pass "the detector and the family predicates refuse an ordinary Bash launch with a decoy -p"
+pass "the detector refuses an ordinary Bash launch with a decoy -p"
 
 require_platform_fixtures "the platform fixtures"
 
@@ -57,23 +57,8 @@ for platform in aarch64-apple aarch64 x86; do
   actual=$(OMARCHY_PROC_ROOT="$fixture/proc" PATH="$fixture/bin:$ROOT/bin:$PATH" "$detector") ||
     fail "the $platform fixture is detected"
   [[ $actual == "$platform" ]] || fail "the $platform fixture is detected" "actual: $actual"
-
-  apple_status=0
-  OMARCHY_PROC_ROOT="$fixture/proc" PATH="$fixture/bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-hw-aarch64-apple" || apple_status=$?
-  if [[ $platform == "aarch64-apple" ]]; then
-    (( apple_status == 0 )) || fail "the Apple predicate accepts the Apple fixture"
-  else
-    (( apple_status != 0 )) || fail "the Apple predicate rejects the $platform fixture"
-  fi
-  pass "the $platform fixture is detected and the Apple predicate agrees"
+  pass "the $platform fixture is detected"
 done
-
-# Systemd and the shell run the predicate by absolute path with whatever PATH
-# they have; it must use the detector shipped beside it.
-fixture="$test_tmp/aarch64-apple"
-OMARCHY_PROC_ROOT="$fixture/proc" PATH="$fixture/bin:/usr/bin:/bin" "$ROOT/bin/omarchy-hw-aarch64-apple" ||
-  fail "the Apple predicate finds its detector without Omarchy on PATH"
-pass "the Apple predicate finds its detector without Omarchy on PATH"
 
 stub_bin="$test_tmp/bin"
 mkdir -p "$stub_bin"
@@ -186,10 +171,6 @@ write_tree vendor-vs-none sys linux,dummy-virt
 expect_contradiction vendor-vs-none aarch64 "proc naming Apple while sysfs names nobody fails"
 expect_contradiction m1-pro x86_64 "an Apple device tree on an x86 CPU fails"
 expect_contradiction yoga-slim7x x86_64 "a Qualcomm device tree on an x86 CPU fails"
-if TEST_ARCH=x86_64 OMARCHY_PROC_ROOT="$test_tmp/cases/m1-pro/proc" PATH="$stub_bin:$ROOT/bin:$PATH" \
-  "$ROOT/bin/omarchy-hw-aarch64-apple" 2>/dev/null; then
-  fail "the Apple predicate fails closed on contradictory identity"
-fi
 pass "contradictory identity fails with an explanation"
 
 # The NVIDIA N1x boots with ACPI and no device tree: its MediaTek I2C
@@ -234,26 +215,6 @@ expect_contradiction gb10-qcom aarch64 "a GB10 with a Qualcomm device tree fails
 n1x_acpi gb10-n1x
 gb10_pci gb10-n1x
 expect_contradiction gb10-n1x aarch64 "a GB10 with the N1x's I2C controllers fails"
-for family in n1x qualcomm gb10; do
-  case $family in
-    n1x) yes=n1x-acpi no=qemu-virt ;;
-    qualcomm) yes=yoga-slim7x no=n1x-acpi ;;
-    gb10) yes=gb10 no=n1x-gpu ;;
-  esac
-  for case_name in "$yes" "$no"; do
-    status=0
-    TEST_ARCH=aarch64 OMARCHY_PROC_ROOT="$test_tmp/cases/$case_name/proc" OMARCHY_SYS_ROOT="$test_tmp/cases/$case_name/sys" \
-      PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-hw-aarch64-$family" 2>/dev/null || status=$?
-    if [[ $case_name == "$yes" ]]; then
-      (( status == 0 )) || fail "omarchy-hw-aarch64-$family accepts $case_name"
-    else
-      (( status != 0 )) || fail "omarchy-hw-aarch64-$family rejects $case_name"
-    fi
-  done
-done
-TEST_ARCH=aarch64 OMARCHY_PROC_ROOT="$test_tmp/cases/n1x-gpu/proc" OMARCHY_SYS_ROOT="$test_tmp/cases/n1x-gpu/sys" \
-  PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-hw-n1x" || fail "the old omarchy-hw-n1x name still answers"
-pass "the NVIDIA N1x and GB10 are platforms of their own, and Snapdragon, the N1x and the GB10 have predicates of their own"
 
 failing_uname="$test_tmp/failing-uname"
 mkdir -p "$failing_uname"

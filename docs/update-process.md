@@ -125,7 +125,6 @@ omarchy-update
   │    └─ trim the pacman cache to two versions per package
   ├─ omarchy-update-stay-awake start
   ├─ run system-package updates
-  ├─ pair Apple Silicon graphics packages with linux-aurora 7.3 or later
   ├─ automatically remove orphan packages and run log analysis
   ├─ clear the shell update indicator: the update just installed what it showed
   ├─ restart marked services and the shell

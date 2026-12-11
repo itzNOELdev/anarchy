@@ -23,10 +23,8 @@ steps=(
   omarchy-update-pkg-prune
   omarchy-update-stay-awake
   omarchy-update-dev
-  omarchy-update-legacy-mac-check
   omarchy-update-keyring
   omarchy-update-system-pkgs
-  omarchy-update-apple-graphics
   omarchy-hook
   omarchy-update-aur-pkgs
   omarchy-restart-browser
@@ -84,10 +82,8 @@ expected_steps() {
     omarchy-update-pkg-prune \
     omarchy-update-stay-awake \
     omarchy-update-dev \
-    omarchy-update-legacy-mac-check \
     omarchy-update-keyring \
     omarchy-update-system-pkgs \
-    omarchy-update-apple-graphics \
     omarchy-update-orphan-pkgs \
     omarchy-update-analyze-logs \
     omarchy-done \
@@ -127,7 +123,6 @@ mkdir -p "$analyzer_bin"
 sed "s#/tmp/omarchy-update\.log#$test_tmp/analyze.log#" "$ROOT/bin/omarchy-update-analyze-logs" >"$analyzer_bin/omarchy-update-analyze-logs"
 grep -qF "$test_tmp/analyze.log" "$analyzer_bin/omarchy-update-analyze-logs" && ! grep -qF /tmp/omarchy-update.log "$analyzer_bin/omarchy-update-analyze-logs" ||
   fail "the log check under test reads the test's log"
-printf '#!/bin/bash\nexit 1\n' >"$analyzer_bin/omarchy-hw-aarch64-apple"
 chmod +x "$analyzer_bin/"*
 analyze() { PATH="$analyzer_bin:$PATH" omarchy-update-analyze-logs "$@"; }
 build="(4/9) Updating linux initcpios..."

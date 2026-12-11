@@ -74,7 +74,7 @@ omarchy icons install <git-repo-url>
 
 ## Branding
 
-The boot splash, its disk-unlock prompt and the login screen follow the theme's colors on their own. On Apple Silicon the disk-unlock prompt keeps Omarchy's default look, and nothing themes it.
+The boot splash, its disk-unlock prompt and the login screen follow the theme's colors on their own.
 
 ```bash
 omarchy branding about <image|text|reset> # The logo shown by About (omarchy launch about)

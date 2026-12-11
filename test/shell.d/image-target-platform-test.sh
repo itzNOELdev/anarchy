@@ -98,8 +98,6 @@ if (( EUID != 0 )); then
 fi
 if (( EUID == 0 )) || unshare --user --map-root-user true 2>/dev/null; then
   live=$("${root_runner[@]}" "$detector") || fail "root detects the live platform"
-  apple_live=0
-  "${root_runner[@]}" "$ROOT/bin/omarchy-hw-aarch64-apple" || apple_live=$?
 
   # A world that would make any environment-led detector answer with another
   # platform than the live one.
@@ -138,9 +136,6 @@ if (( EUID == 0 )) || unshare --user --map-root-user true 2>/dev/null; then
       fail "root ignores fixture roots, PATH, BASH_ENV and exported functions${flag:+ with $flag}" "live: $live
 hostile: $overridden"
   done
-  apple_hostile=0
-  env "${hostile_env[@]}" "${root_runner[@]}" "$ROOT/bin/omarchy-hw-aarch64-apple" || apple_hostile=$?
-  (( apple_hostile == apple_live )) || fail "the Apple predicate ignores a hostile root environment"
   pass "root ignores fixture roots, PATH, BASH_ENV and exported functions"
 else
   skip "no unprivileged user namespace; skipping the root environment probe"
@@ -415,21 +410,6 @@ chmod +x "$test_tmp/worlds/other-owner/bin/stat"
 expect_refused other-owner "$untrusted" "a manifest another user owns is refused"
 
 # --- What a build sets up from it ---------------------------------------------
-
-# The Apple predicate of an Apple image built on an x86 host, and of a generic
-# image built on a Mac.
-in_world x86-host "$ROOT/bin/omarchy-hw-aarch64-apple" || fail "the Apple predicate accepts an Apple image build"
-if in_world on-a-mac "$ROOT/bin/omarchy-hw-aarch64-apple"; then
-  fail "the Apple predicate rejects a plain aarch64 image built on a Mac"
-fi
-pass "the Apple predicate follows the image target"
-
-# omarchy-mac's packages and units still call the predicate by its old name.
-in_world x86-host "$ROOT/bin/omarchy-hw-apple-silicon" || fail "the old Apple predicate name accepts an Apple image build"
-if in_world on-a-mac "$ROOT/bin/omarchy-hw-apple-silicon"; then
-  fail "the old Apple predicate name rejects a plain aarch64 image built on a Mac"
-fi
-pass "the old Apple predicate name answers as omarchy-hw-aarch64-apple"
 
 # A caller in a private PID namespace looks like a build, so no unit may use one.
 units=$(grep -rlE '^[[:space:]]*PrivatePIDs=' "$ROOT" --include='*.service' --include='*.conf' --exclude-dir=.git || true)
