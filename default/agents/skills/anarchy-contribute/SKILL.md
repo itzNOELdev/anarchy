@@ -1,20 +1,21 @@
 ---
 name: anarchy-contribute
 description: >
-  Report an Anarchy bug, suggest a feature, or submit a fix upstream to omacom/omarchy: deciding whether it is Anarchy's bug at all, where it belongs (issue, Discussions, Discord), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Anarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Anarchy.
+  Report an Anarchy bug, suggest a feature, or submit a fix upstream to itzNOELdev/anarchy: deciding whether it is Anarchy's bug at all, where it belongs (Anarchy, Mink OS, or the program's own project), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Anarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Anarchy.
 ---
 
 # Contributing to Anarchy
 
-Anarchy lives at https://github.com/omacom/omarchy. Route each request to the right place:
+Anarchy lives at https://github.com/itzNOELdev/anarchy. Route each request to the right place:
 
-- **Verified bugs** -> GitHub issues. Issues are for validated bugs only, not support requests.
-- **Feature ideas and suggestions** -> https://github.com/omacom/omarchy/discussions/categories/suggestions
-- **Support and "is this a bug?" questions** -> the Discord community at https://omarchy.org/discord. Start here when the problem isn't clearly a bug in Anarchy itself.
+- **Verified bugs** -> GitHub issues on that repo.
+- **Feature ideas and suggestions** -> GitHub issues on that repo too, with a title that says it is a suggestion.
+- **Support and "is this a bug?" questions** -> answer them here, from the anarchy skill and the manual in `$ANARCHY_PATH/manual/`. File only once it turns out to be a bug.
+- **Hardware support** (kernel, firmware, drivers, model quirks) -> Mink OS, the image Anarchy is built on: https://github.com/ferret-linux/mink-os.
 
 ## Is It Even Anarchy's Bug?
 
-Be strict here. Anarchy is a configuration layer over Arch Linux, so a bug inside a third-party application — a file manager, a browser, a GNOME or Qt library — is almost always an upstream bug in **that** project, not in Anarchy.
+Be strict here. Anarchy is a configuration layer over Fedora, by way of Mink OS, so a bug inside a third-party application — a file manager, a browser, a GNOME or Qt library — is almost always an upstream bug in **that** project, not in Anarchy.
 
 Anarchy's sphere of control is roughly:
 
@@ -22,7 +23,7 @@ Anarchy's sphere of control is roughly:
 - the Quickshell shell and its plugins
 - the Hyprland and terminal configuration it ships
 - its themes
-- its install and migration scripts
+- its image build and update scripts
 - how it packages and configures what it installs
 
 A bug in a program Anarchy merely installs is **not** an Anarchy bug unless Anarchy's own packaging or configuration is implicated. If it is not Anarchy's, say so and stop. Suggesting the right upstream project is useful; filing there yourself is not part of this.
@@ -57,8 +58,8 @@ For screen-recording failures specifically, rerun with `ANARCHY_SCREENRECORD_DEB
 A duplicate issue costs a maintainer more time than no report at all.
 
 ```bash
-gh search issues --repo omacom/omarchy "<program> <symptom>"
-gh issue list --repo omacom/omarchy --state all --search "<distinctive words>"
+gh search issues --repo itzNOELdev/anarchy "<program> <symptom>"
+gh issue list --repo itzNOELdev/anarchy --state all --search "<distinctive words>"
 ```
 
 Search on the program, the symptom, and distinctive details (an error message, a symbol from a backtrace) — not on the wording of the title you were about to write.
@@ -72,7 +73,7 @@ Include **closed** issues. A matching issue closed as fixed, when the bug still 
 If a plausible match comes back, read it properly first:
 
 ```bash
-gh issue view <number> --repo omacom/omarchy --comments
+gh issue view <number> --repo itzNOELdev/anarchy --comments
 ```
 
 Confirm it is genuinely the same failure. The same program misbehaving is not the same bug if the trigger or the cause differs.
@@ -80,7 +81,7 @@ Confirm it is genuinely the same failure. The same program misbehaving is not th
 If it is the same, add to that issue rather than opening a new one — but only when you have something the thread does not already contain: a different reproduction, a symbolized stack where it has none, a narrower trigger, a version where it regressed. A comment that only says the bug happens to you too is noise. If that is all you have, tell the user so and file nothing.
 
 ```bash
-gh issue comment <number> --repo omacom/omarchy --body "..." [--attach './bug.png#What the bug looks like']
+gh issue comment <number> --repo itzNOELdev/anarchy --body "..." [--attach './bug.png#What the bug looks like']
 ```
 
 ## Filing a New Issue
@@ -88,7 +89,7 @@ gh issue comment <number> --repo omacom/omarchy --body "..." [--attach './bug.pn
 Only when the search turns up nothing that matches:
 
 ```bash
-gh issue create --repo omacom/omarchy --title "..." --body "..." [--attach './bug.png#What the bug looks like']
+gh issue create --repo itzNOELdev/anarchy --title "..." --body "..." [--attach './bug.png#What the bug looks like']
 ```
 
 Include what happened, what was expected, steps to reproduce, system details, and the debug log URL (or the log itself). For a visual problem, attach the screenshot or recording with `--attach` (repeat it for several files; alt text for an image goes after `#`, and a video has none).
@@ -106,7 +107,7 @@ Use your actual model and harness names. If you are not certain of them, say so 
 Never develop against `/usr/share/anarchy`. Clone a working copy instead:
 
 ```bash
-gh repo fork omacom/omarchy --clone
+gh repo fork itzNOELdev/anarchy --clone
 cd anarchy
 ```
 
