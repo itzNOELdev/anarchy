@@ -237,8 +237,8 @@ import QtQuick
 import QtTest
 
 Item {
-  width: 810
-  height: 190
+  width: 840
+  height: 180
 
   Rectangle {
     id: canvas
@@ -259,8 +259,8 @@ Item {
     function sampleBands() {
       waitForRendering(canvas)
       const img = grabImage(canvas)
-      // Left vertical stem of 'O' (x=15) across the five band rows.
-      return [25, 55, 85, 125, 155].map(y => String(img.pixel(15, y)).toLowerCase())
+      // Left vertical stem of 'A' (x=35) across the five band rows.
+      return [25, 55, 85, 125, 155].map(y => String(img.pixel(35, y)).toLowerCase())
     }
 
     function test_matches_shutdown_icon_bands() {

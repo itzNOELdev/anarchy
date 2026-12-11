@@ -308,8 +308,8 @@ Item {
               anchors.centerIn: parent
               opacity: startupCoverRoot.logoOpacity
               layer.enabled: true
-              width: Math.min(810, Math.max(0, parent.width / startupCoverPanel.splashUnit - 80)) * startupCoverPanel.splashUnit
-              height: width * 19 / 81
+              width: Math.min(840, Math.max(0, parent.width / startupCoverPanel.splashUnit - 80)) * startupCoverPanel.splashUnit
+              height: width * 18 / 84
               source: Util.fileUrl(Quickshell.env("ANARCHY_PATH") + "/default/splash/ui/Logo.qml")
               onLoaded: {
                 item.color = Qt.binding(() => Commons.Color.splashAccent)
