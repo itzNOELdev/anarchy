@@ -33,7 +33,7 @@ Two things to know:
 | [YouTube](https://youtube.com/) | `Super + Shift + Y` | The most popular video platform in the world |
 | [Netflix](https://www.netflix.com/) | Anarchy menu | Included on new installs |
 | [Zoom](https://zoom.us/) | Anarchy menu | The most popular video chat system used in the US. Anarchy wraps Zoom's web client, and Zoom meeting links open straight into it. 40-minute meetings can be held without a paying account |
-| [Discord](https://discord.com/) | Anarchy menu | Where most gaming and open source communities hang out, including [Anarchy's own](https://discord.gg/tXFUdasqhY) |
+| [Discord](https://discord.com/) | Anarchy menu | Where most gaming and open source communities hang out |
 
 [Spotify](22-commercial-apps-services.md#spotify) is a web app too, on `Super + Shift + M`. The China edition swaps the services that don't work in mainland China for local ones; see [launching apps](10-hotkeys.md#launching-apps).
 

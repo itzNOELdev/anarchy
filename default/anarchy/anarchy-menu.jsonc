@@ -51,7 +51,6 @@
   "learn.anarchy": {"icon":"","label":"Anarchy","action":"anarchy-launch-manual"},
   "learn.hyprland": {"icon":"","label":"Hyprland","action":"anarchy-launch-webapp 'https://wiki.hypr.land/'"},
   "learn.herdr-keybindings": {"icon":"","label":"Herdr","action":"anarchy-menu-herdr-keybindings"},
-  "learn.community": {"icon":"󰙯","label":"Community","when":"anarchy-region-global","action":"anarchy-launch-discord-community"},
 
   // Appearance
   "appearance.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"action":"anarchy-shell shell summon anarchy.image-picker '{\"source\":\"themes\"}'"},

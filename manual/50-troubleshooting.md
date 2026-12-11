@@ -2,7 +2,7 @@
 
 This chapter is for when something is broken. Find your symptom below. For "how do I..." questions, see [the FAQ](51-faq.md).
 
-If your problem isn't here, run `anarchy debug` in a terminal. Choose _Upload log_ and share the link in #anarchy-help on [Discord](https://omarchy.org/discord). If you're offline, choose _Save in current directory_ and share the log when you're back online.
+If your problem isn't here, run `anarchy debug` in a terminal. Choose _Upload log_ and share the link in [an issue](https://github.com/itzNOELdev/anarchy/issues). The option appears when the GitHub CLI is logged in (`gh auth login`); without it, or offline, choose _Save in current directory_ and share the log when you're back online.
 
 ## Installing and starting up
 
@@ -30,7 +30,7 @@ See the [Secure Boot troubleshooting table](49-security.md#troubleshooting).
 
 ### An update broke my system
 
-Roll back to the snapshot taken just before the update: see [system snapshots](48-system-snapshots.md). If that doesn't fix it, run `anarchy debug`, choose _Upload log_, and share the link in #anarchy-help on [Discord](https://omarchy.org/discord). As a last resort, `anarchy reinstall` puts back every default package and config, and overwrites your own config changes. See [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
+Roll back to the snapshot taken just before the update: see [system snapshots](48-system-snapshots.md). If that doesn't fix it, run `anarchy debug`, choose _Upload log_, and share the link in [an issue](https://github.com/itzNOELdev/anarchy/issues). As a last resort, `anarchy reinstall` puts back every default package and config, and overwrites your own config changes. See [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
 
 ## Logging in
 

@@ -73,4 +73,4 @@ To switch, pick _China_ or _Global_ under _Setup > Region > Edition_, or run `an
 
 ### Help if you're stuck
 
-If you get stuck, you can usually find someone willing to help in the _#anarchy-help_ channel on [the community Discord](https://omarchy.org/discord).
+If you get stuck, [open an issue](https://github.com/itzNOELdev/anarchy/issues) describing what you tried.

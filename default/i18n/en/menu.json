@@ -637,8 +637,8 @@
   "learn": {
     "label": "Learn"
   },
-  "learn.community": {
-    "label": "Community"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.herdr-keybindings": {
     "label": "Herdr"
@@ -648,9 +648,6 @@
   },
   "learn.keybindings": {
     "label": "Keybindings"
-  },
-  "learn.anarchy": {
-    "label": "Anarchy"
   },
   "remove": {
     "label": "Remove"
@@ -1422,6 +1419,9 @@
   "update": {
     "label": "Update"
   },
+  "update.anarchy": {
+    "label": "Anarchy"
+  },
   "update.channel": {
     "label": "Channel"
   },
@@ -1477,9 +1477,6 @@
   },
   "update.icons": {
     "label": "Extra Icons"
-  },
-  "update.anarchy": {
-    "label": "Anarchy"
   },
   "update.password": {
     "label": "Password"

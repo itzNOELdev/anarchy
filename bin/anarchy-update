@@ -180,7 +180,7 @@ if ! anarchy-update-lock held; then
   exec anarchy-update-lock run "$0" "$@"
 fi
 
-trap 'echo ""; echo -e "\033[0;31m$(anarchy-i18n update.failed)\n\n$(anarchy-i18n update.failedReview)\n\n$(anarchy-i18n update.failedHelp https://omarchy.org/discord)\033[0m"' ERR
+trap 'echo ""; echo -e "\033[0;31m$(anarchy-i18n update.failed)\n\n$(anarchy-i18n update.failedReview)\n\n$(anarchy-i18n update.failedHelp https://github.com/itzNOELdev/anarchy/issues)\033[0m"' ERR
 trap cleanup_update EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT

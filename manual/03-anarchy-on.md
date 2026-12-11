@@ -65,4 +65,4 @@ Anarchy is really Arch + Hyprland, but Henry Sipp has [ported the essence of the
 
 ## Something else!
 
-If you're trying to get Anarchy running on a configuration that isn't covered here, join the #anarchy-on-other channel on [the community Discord](https://discord.gg/tXFUdasqhY).
+If you're trying to get Anarchy running on a configuration that isn't covered here, [open an issue](https://github.com/itzNOELdev/anarchy/issues) describing your setup.
