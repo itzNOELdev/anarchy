@@ -17,7 +17,7 @@ Every gaming installer lives under _Install > Gaming_ in the Anarchy menu (`Supe
 | [NVIDIA GeForce NOW](#nvidia-geforce-now) | Cloud streaming from NVIDIA | x86 only |
 | [Moonlight](#moonlight-game-streaming-from-a-pc) | Streaming from your own gaming PC | All |
 | [Gaming Tools](#gaming-tools) | MangoHud, Gamescope, and GameMode | All |
-| [Xbox Controllers](#xbox-controllers) | A fix for wireless controllers that won't pair | All |
+| [Xbox Controllers](#xbox-controllers) | Wired and Bluetooth controllers | All |
 
 While a game has focus, the mouse cursor gets out of the way: it hides after a couple of seconds of sitting still, and comes back when you move the mouse. Handy when you play with a controller.
 
@@ -134,6 +134,4 @@ From a terminal, `anarchy device gpu hybrid` does the same. On a machine with on
 
 Xbox controllers just work. Plug one in with a USB cable, or pair it over Bluetooth (`Super + Ctrl + B`).
 
-If a wireless controller keeps flashing after pairing, run _Install > Gaming > Xbox Controllers_ if it's there, then forget the controller and pair it again. Other Bluetooth devices may need pairing again too.
-
-If you've installed another kernel or held Anarchy's kernel back from updates, _Install > Gaming > Xbox Controllers_ adds Bluetooth support that only works with [Secure Boot](49-security.md#secure-boot) off. To switch to the signed driver, go back to just Anarchy's kernel, let it update, then run `anarchy install gaming xbox-controllers`.
+Wireless controllers that keep flashing after pairing need the xpadneo driver, which the gaming images (`anarchy-gx` and `anarchy-gx-nvidia`) include.

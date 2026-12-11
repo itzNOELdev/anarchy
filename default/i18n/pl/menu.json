@@ -644,9 +644,6 @@
   "install.gaming.xbox-cloud": {
     "label": "Xbox Cloud Gaming"
   },
-  "install.gaming.xbox-controllers": {
-    "label": "Kontrolery Xbox"
-  },
   "install.gaming.battlenet": {
     "label": "Battle.net"
   },
@@ -817,9 +814,6 @@
   },
   "remove.gaming.xbox-cloud": {
     "label": "Xbox Cloud Gaming"
-  },
-  "remove.gaming.xbox-controllers": {
-    "label": "Kontrolery Xbox (󰂯)"
   },
   "remove.gaming.battlenet": {
     "label": "Battle.net"

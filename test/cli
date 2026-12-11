@@ -111,12 +111,6 @@ pass "JSON exposes direct pkg add route"
 jq -e '.commands[] | select(.binary == "anarchy-install-gaming-xbox-cloud" and .route == "anarchy install gaming xbox-cloud" and .filename_route == "anarchy install gaming xbox cloud" and (.routes | index("anarchy install gaming xbox cloud")))' "$commands_json_file" >/dev/null
 pass "Xbox Cloud installer keeps hyphenated canonical route"
 
-jq -e '.commands[] | select(.binary == "anarchy-install-gaming-xbox-controllers" and .route == "anarchy install gaming xbox-controllers" and .filename_route == "anarchy install gaming xbox controllers" and (.routes | index("anarchy install gaming xbox controllers")))' "$commands_json_file" >/dev/null
-pass "Xbox controller installer keeps hyphenated canonical route"
-
-jq -e '.commands[] | select(.binary == "anarchy-remove-gaming-xbox-controllers" and .route == "anarchy remove gaming xbox-controllers" and .filename_route == "anarchy remove gaming xbox controllers" and (.routes | index("anarchy remove gaming xbox controllers")))' "$commands_json_file" >/dev/null
-pass "Xbox controller remover keeps hyphenated canonical route"
-
 jq -e '.commands[] | select(.binary == "anarchy-install-gaming-geforce-now" and .route == "anarchy install gaming geforce-now" and .filename_route == "anarchy install gaming geforce now" and (.routes | index("anarchy install gaming geforce now")))' "$commands_json_file" >/dev/null
 pass "GeForce NOW installer keeps hyphenated canonical route"
 
