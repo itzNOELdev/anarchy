@@ -22,9 +22,9 @@ ShellRoot {
   function checkCaptureOverride(enabled, next, closedOwner) {
     afterRuleCheck = next
     ruleCheckAttempts = 0
-    var closedCheck = closedOwner ? "assert(omarchy_closed_capture_owners[" + JSON.stringify(closedOwner) + "]); " : ""
-    var ownerCheck = enabled ? "assert(omarchy_capture_owner == " + JSON.stringify(root.service.captureOwner) + "); " : ""
-    ruleCheck.command = ["hyprctl", "eval", closedCheck + ownerCheck + "assert(omarchy_test_capture_rule:is_enabled() == " + (enabled ? "true" : "false") + ")"]
+    var closedCheck = closedOwner ? "assert(anarchy_closed_capture_owners[" + JSON.stringify(closedOwner) + "]); " : ""
+    var ownerCheck = enabled ? "assert(anarchy_capture_owner == " + JSON.stringify(root.service.captureOwner) + "); " : ""
+    ruleCheck.command = ["hyprctl", "eval", closedCheck + ownerCheck + "assert(anarchy_test_capture_rule:is_enabled() == " + (enabled ? "true" : "false") + ")"]
     root.startRuleCheck()
   }
 

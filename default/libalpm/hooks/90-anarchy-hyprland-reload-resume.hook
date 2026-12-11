@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = anarchy-settings
+Target = anarchy-settings-dev
+
+[Action]
+Description = Reloading Hyprland after Anarchy settings update...
+When = PostTransaction
+Depends = anarchy
+Exec = /usr/bin/anarchy-hyprland-reload-guard resume

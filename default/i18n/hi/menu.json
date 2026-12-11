@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "कीबोर्ड शॉर्टकट"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "चैनल"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Tiny में रीबूट करें",
-    "description": "केवल Hyprland, कम मेमोरी के लिए या वापसी के रास्ते के रूप में। स्लीप पर कुछ भी लॉक नहीं होता। omarchy system tiny off चलाने तक"
+    "description": "केवल Hyprland, कम मेमोरी के लिए या वापसी के रास्ते के रूप में। स्लीप पर कुछ भी लॉक नहीं होता। anarchy system tiny off चलाने तक"
   },
   "setup.security.ssh": {
     "label": "SSH"

@@ -1,5 +1,5 @@
 {
-  "name": "Omarchy",
+  "name": "Anarchy",
   "appearance": "{{ mode }}",
   "canvas": "{{ background }}",
   "accent": "{{ accent }}",

@@ -8,19 +8,19 @@ tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT
 mkdir -p "$tmp_dir/bin" "$tmp_dir/home"
 
-for stub in gtk-update-icon-cache update-desktop-database omarchy-notification-send; do
+for stub in gtk-update-icon-cache update-desktop-database anarchy-notification-send; do
   printf '#!/bin/bash\n:\n' >"$tmp_dir/bin/$stub"
   chmod +x "$tmp_dir/bin/$stub"
 done
 
 run_install() {
   HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" \
-    "$ROOT/bin/omarchy-webapp-install" "$@"
+    "$ROOT/bin/anarchy-webapp-install" "$@"
 }
 
 run_remove() {
   HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
-    "$ROOT/bin/omarchy-webapp-remove" "$@"
+    "$ROOT/bin/anarchy-webapp-remove" "$@"
 }
 
 apps_dir="$tmp_dir/home/.local/share/applications"
@@ -82,7 +82,7 @@ chmod +x "$tmp_dir/ibin/gum" "$tmp_dir/ibin/curl"
 
 if HOME="$tmp_dir/home" PATH="$tmp_dir/ibin:$PATH" \
   GUM_STUB_COUNT="$tmp_dir/gum-count" \
-  "$ROOT/bin/omarchy-webapp-install" >/dev/null 2>&1; then
+  "$ROOT/bin/anarchy-webapp-install" >/dev/null 2>&1; then
   fail "interactive webapp install rejects a name containing a slash"
 fi
 if compgen -G "$icons_dir/*.png" >/dev/null; then
@@ -106,7 +106,7 @@ mkdir -p "$apps_dir/http:/127.0.0.1:4000"
 cat >"$apps_dir/http:/127.0.0.1:4000/.desktop" <<'DESKTOP'
 [Desktop Entry]
 Name=http://127.0.0.1:4000
-Exec=omarchy-launch-webapp https://127.0.0.1:4000
+Exec=anarchy-launch-webapp https://127.0.0.1:4000
 Type=Application
 DESKTOP
 
@@ -118,9 +118,9 @@ run_remove "127.0.0.1:4000" >/dev/null
 pass "webapp remove reaches a nested legacy launcher"
 
 # Removing by name on a machine with no applications directory yet must stay
-# quiet: omarchy-remove-gaming-xbox-cloud calls it without hiding stderr.
+# quiet: anarchy-remove-gaming-xbox-cloud calls it without hiding stderr.
 noise=$(HOME="$tmp_dir/empty" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
-  "$ROOT/bin/omarchy-webapp-remove" "Xbox Cloud Gaming" 2>&1 >/dev/null)
+  "$ROOT/bin/anarchy-webapp-remove" "Xbox Cloud Gaming" 2>&1 >/dev/null)
 [[ -n $noise ]] &&
   fail "webapp remove stays quiet with no applications directory" "$noise"
 pass "webapp remove stays quiet when there is no applications directory"
@@ -136,7 +136,7 @@ pass "webapp remove rejects path traversal names"
 
 # TUI install/remove enforce the same name validation and desktop escaping.
 if HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" \
-  "$ROOT/bin/omarchy-tui-install" "../escape" "btop" tile icon >/dev/null 2>&1; then
+  "$ROOT/bin/anarchy-tui-install" "../escape" "btop" tile icon >/dev/null 2>&1; then
   fail "tui install rejects a name containing a slash"
 fi
 [[ ! -e "$tmp_dir/home/.local/share/escape.desktop" ]] ||
@@ -144,14 +144,14 @@ fi
 
 tui_inject_name=$(printf 'Inject\nExec=evil')
 HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" \
-  "$ROOT/bin/omarchy-tui-install" "$tui_inject_name" "btop" tile icon >/dev/null
+  "$ROOT/bin/anarchy-tui-install" "$tui_inject_name" "btop" tile icon >/dev/null
 tui_inject_file="$apps_dir/$tui_inject_name.desktop"
 (( $(grep -c '^Exec=' "$tui_inject_file") == 1 )) ||
   fail "tui install escapes newlines so they cannot inject a second Exec" "$(cat "$tui_inject_file")"
 rm -f "$tui_inject_file"
 
 if HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
-  "$ROOT/bin/omarchy-tui-remove" "../victim" >/dev/null 2>&1; then
+  "$ROOT/bin/anarchy-tui-remove" "../victim" >/dev/null 2>&1; then
   fail "tui remove rejects a traversal name"
 fi
 [[ -f "$tmp_dir/home/.local/share/victim.desktop" ]] ||
@@ -160,7 +160,7 @@ fi
 # Punctuation-only TUI names share a deterministic fallback icon name across
 # install and remove, and a failed icon download leaves any existing icon intact.
 HOME="$tmp_dir/home" PATH="$tmp_dir/ibin:$PATH" \
-  "$ROOT/bin/omarchy-tui-install" "!!!" "btop" tile "https://example.test/icon.png" >/dev/null
+  "$ROOT/bin/anarchy-tui-install" "!!!" "btop" tile "https://example.test/icon.png" >/dev/null
 punct_icon=$(sed -n 's/^Icon=//p' "$apps_dir/!!!.desktop")
 [[ $punct_icon == tui-* && -f "$icons_dir/$punct_icon.png" ]] ||
   fail "tui install stores a deterministic fallback icon for punctuation-only names" "$punct_icon"
@@ -169,13 +169,13 @@ cp "$tmp_dir/bin"/* "$tmp_dir/failbin/"
 printf '#!/bin/bash\nexit 22\n' >"$tmp_dir/failbin/curl"
 chmod +x "$tmp_dir/failbin/curl"
 if HOME="$tmp_dir/home" PATH="$tmp_dir/failbin:$PATH" \
-  "$ROOT/bin/omarchy-tui-install" "!!!" "btop" tile "https://example.test/fail.png" >/dev/null 2>&1; then
+  "$ROOT/bin/anarchy-tui-install" "!!!" "btop" tile "https://example.test/fail.png" >/dev/null 2>&1; then
   fail "tui install fails when icon download fails"
 fi
 [[ -f "$icons_dir/$punct_icon.png" ]] ||
   fail "failed tui icon download preserves the existing installed icon"
 HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
-  "$ROOT/bin/omarchy-tui-remove" "!!!" >/dev/null
+  "$ROOT/bin/anarchy-tui-remove" "!!!" >/dev/null
 [[ ! -e "$apps_dir/!!!.desktop" && ! -e "$icons_dir/$punct_icon.png" ]] ||
   fail "tui remove deletes both launcher and fallback icon for punctuation-only names"
 pass "tui install and remove guard against path traversal, key injection, and icon clobbering"

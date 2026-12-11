@@ -90,7 +90,7 @@ done < <(awk '
 declare -A excl_marker_map=()
 while IFS= read -r file; do
   [[ -n $file ]] && excl_marker_map["$file"]=1
-done < <(grep -Fl '# omarchy:exclusive' "${all_tests[@]}" || true)
+done < <(grep -Fl '# anarchy:exclusive' "${all_tests[@]}" || true)
 
 uses_compositor() {
   [[ -n ${comp_map["$1"]:-} ]]
@@ -99,7 +99,7 @@ uses_compositor() {
 # Timing-sensitive files and tests that mutate shared compositor/shell state
 # run one at a time after the parallel batches; everything else runs through
 # a job pool sized to the machine. A file can also opt out of the pool with
-# an `# omarchy:exclusive` marker near its top.
+# an `# anarchy:exclusive` marker near its top.
 is_exclusive() {
   local name
   name=$(basename "$1")
@@ -226,7 +226,7 @@ fi
 
 # Every file's output is kept after the run, so a failure can be read from
 # its log rather than found by running the suite again.
-workdir=$(mktemp -d -t omarchy-test-shell.XXXXXX)
+workdir=$(mktemp -d -t anarchy-test-shell.XXXXXX)
 # Named up front, so test/ci-vm can find this run's logs while it runs, and
 # after a hang, among the directories of the test/shell runs some tests start.
 printf 'Logging every file to %s\n' "$workdir"

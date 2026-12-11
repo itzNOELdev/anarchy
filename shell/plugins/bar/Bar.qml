@@ -14,8 +14,8 @@ import "BarModel.js" as BarModel
 Item {
   id: root
 
-  // The omarchy-shell host injects omarchyPath from ANARCHY_PATH.
-  property string omarchyPath: Quickshell.env("ANARCHY_PATH")
+  // The anarchy-shell host injects anarchyPath from ANARCHY_PATH.
+  property string anarchyPath: Quickshell.env("ANARCHY_PATH")
   // Injected by the host shell so bar slots can resolve enabled widgets.
   property var barWidgetRegistry: fallbackBarWidgetRegistry
   // Read-only registry view for third-party full bars; the built-in bar does
@@ -45,7 +45,7 @@ Item {
   readonly property bool sessionLocked: !!(root.shell && root.shell.sessionLocked)
   property string home: Quickshell.env("HOME")
   property string stateHome: home + "/.local/state"
-  property string omarchyConfigDir: home + "/.config/omarchy"
+  property string anarchyConfigDir: home + "/.config/anarchy"
   property var fallbackBarConfig: ({
     position: "top",
     background: "none",
@@ -73,7 +73,7 @@ Item {
   property int barConfigSerial: 0
   property string position: "top"
   // Resolves through fontconfig at paint time (Style.font.family defaults
-  // to "monospace"), so changing the system font (via `omarchy-font-set`)
+  // to "monospace"), so changing the system font (via `anarchy-font-set`)
   // updates the bar without a reload.
   property string fontFamily: Style.font.family
   // Bound to the central Color singleton so the bar tracks shell.toml's
@@ -772,7 +772,7 @@ Item {
     // A file that went away describes nothing, whatever text() still holds.
     property bool missing: false
 
-    path: "/usr/share/omarchy-platform/display-cutouts.json"
+    path: "/usr/share/anarchy-platform/display-cutouts.json"
     blockLoading: true
     watchChanges: true
     printErrors: false
@@ -845,7 +845,7 @@ Item {
     if (look !== "none") glassy = look === "glassy"
     if (look !== glassSyncedLook) {
       glassSyncedLook = look
-      Util.execDetached("omarchy-bar sync-glass")
+      Util.execDetached("anarchy-bar sync-glass")
     }
 
     // Each widget keeps its key while it stays in the layout, wherever it
@@ -971,7 +971,7 @@ Item {
     return monitor ? String(monitor.name || "") : ""
   }
 
-  // Resolve the live bar-widget instance for a plugin id (e.g. "omarchy.bluetooth").
+  // Resolve the live bar-widget instance for a plugin id (e.g. "anarchy.bluetooth").
   // Only widgets that expose popup open/close methods count; plain indicators
   // (clock, workspaces, tray) return null. Used by shell.summon/toggle so
   // panel hotkeys route through the bar instead of a per-target IPC handler
@@ -1042,7 +1042,7 @@ Item {
   }
 
   function customModuleSource(entry) {
-    var source = BarModel.customModulePath(entry, home, omarchyConfigDir)
+    var source = BarModel.customModulePath(entry, home, anarchyConfigDir)
     return source ? Util.fileUrl(source) : ""
   }
 
@@ -1055,9 +1055,9 @@ Item {
   }
 
   // Steps the bar background from clear to glassy to opaque and around. Through
-  // omarchy-bar, which keeps Hyprland's blur behind a glassy bar in step.
+  // anarchy-bar, which keeps Hyprland's blur behind a glassy bar in step.
   function cycleBackground() {
-    Util.execDetached("omarchy-bar background cycle")
+    Util.execDetached("anarchy-bar background cycle")
   }
 
   function moduleDropAtScene(scenePoint, sourceSlot) {
@@ -1558,7 +1558,7 @@ Item {
   }
 
   // The stretches of the bar that hold widgets, as "start-end" fractions of
-  // its length, neighbours joined. omarchy-bar-text-color checks the wallpaper
+  // its length, neighbours joined. anarchy-bar-text-color checks the wallpaper
   // behind each on its own, so a busy patch under the clock gets the mist
   // though the strip as a whole reads fine.
   function widgetSpans() {
@@ -1633,7 +1633,7 @@ Item {
     sampledSpans = widgetSpans()
     sampledAnswer = ""
     transparentForegroundProc.command = [
-      "omarchy-bar-text-color",
+      "anarchy-bar-text-color",
       root.position,
       String(root.barSize),
       colorHex(root.themeForeground),
@@ -1703,9 +1703,9 @@ Item {
   }
 
   // FileView also fires for any change in its path's parent directory, so watch
-  // a path inside current/: every plugin writes to ~/.local/state/omarchy.
+  // a path inside current/: every plugin writes to ~/.local/state/anarchy.
   FileView {
-    path: root.stateHome + "/omarchy/current/theme"
+    path: root.stateHome + "/anarchy/current/theme"
     watchChanges: true
     printErrors: false
     onFileChanged: {
@@ -1784,15 +1784,15 @@ Item {
 
   // Presence of the `bar-off` flag = bar hidden. Watching the parent toggles
   // directory because FileView can't observe a file that doesn't exist yet,
-  // and the flag is created/removed by `omarchy-toggle-bar`.
+  // and the flag is created/removed by `anarchy-toggle-bar`.
   Process {
     id: barHiddenProbe
     running: true
-    command: ["bash", "-c", "[[ -f $HOME/.local/state/omarchy/toggles/bar-off ]] && echo yes || echo no"]
+    command: ["bash", "-c", "[[ -f $HOME/.local/state/anarchy/toggles/bar-off ]] && echo yes || echo no"]
     stdout: SplitParser { onRead: function(line) { root.barHidden = String(line).trim() === "yes" } }
   }
   FileView {
-    path: root.home + "/.local/state/omarchy/toggles"
+    path: root.home + "/.local/state/anarchy/toggles"
     watchChanges: true
     printErrors: false
     onFileChanged: barHiddenProbe.running = true
@@ -1800,10 +1800,10 @@ Item {
 
   // The directory watch can permanently stop delivering events after flag
   // changes land in quick succession, stranding the bar off screen until the
-  // shell restarts. `omarchy-toggle-bar` nudges this after flipping the flag
+  // shell restarts. `anarchy-toggle-bar` nudges this after flipping the flag
   // so the probe re-reads it even when the watch has gone quiet.
   ShellIpc {
-    target: "omarchy.bar"
+    target: "anarchy.bar"
 
     // Start rather than restart: a probe already in flight was launched by the
     // directory watch after the flag flipped, so its answer is current, and
@@ -1915,7 +1915,7 @@ Item {
     color: "transparent"
     surfaceFormat.opaque: false
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omarchy-bar-mist"
+    WlrLayershell.namespace: "anarchy-bar-mist"
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {}
@@ -2003,7 +2003,7 @@ Item {
 
     // The surface is the strip and nothing more: a drag that strays off it
     // keeps the pointer because the compositor holds a pressed surface's
-    // pointer focus until release. Omarchy's Hyprland carries that for an
+    // pointer focus until release. Anarchy's Hyprland carries that for an
     // empty workspace (held-pointer-without-keyboard-focus.patch); stock
     // Hyprland drops it there unless something holds keyboard focus.
     //
@@ -2122,7 +2122,7 @@ Item {
 
     color: "transparent"
     surfaceFormat.opaque: false
-    WlrLayershell.namespace: "omarchy-bar"
+    WlrLayershell.namespace: "anarchy-bar"
     WlrLayershell.layer: WlrLayer.Top
 
     // Only drop input while fullscreen covers the screen. A special workspace
@@ -2361,7 +2361,7 @@ Item {
     visible: (active && sourceItem !== null) || poofShown
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omarchy-bar-drag-ghost"
+    WlrLayershell.namespace: "anarchy-bar-drag-ghost"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
@@ -2555,7 +2555,7 @@ Item {
     visible: root.barMoveActive && root.sameScreen(root.barMoveScreen, ghostScreen)
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omarchy-bar-move-ghost"
+    WlrLayershell.namespace: "anarchy-bar-move-ghost"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

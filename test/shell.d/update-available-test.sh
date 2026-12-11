@@ -15,7 +15,7 @@ cat >"$stub_bin/checkupdates" <<'SH'
 #!/bin/bash
 case "${TEST_CHECKUPDATES:-updates}" in
   updates)
-    printf 'linux 6.1-1 -> 6.1-2\nomarchy 4.0.0-1 -> 4.0.1-1\nomarchy-settings 4.0.0-1 -> 4.0.1-1\nomarchy-dev 4.1.0-1 -> 4.1.1-1\nomarchy-settings-dev 4.1.0-1 -> 4.1.1-1\n'
+    printf 'linux 6.1-1 -> 6.1-2\nanarchy 4.0.0-1 -> 4.0.1-1\nanarchy-settings 4.0.0-1 -> 4.0.1-1\nanarchy-dev 4.1.0-1 -> 4.1.1-1\nanarchy-settings-dev 4.1.0-1 -> 4.1.1-1\n'
     exit 0
     ;;
   none)
@@ -33,15 +33,15 @@ cat >"$stub_bin/pacman" <<'SH'
 #!/bin/bash
 case "$1" in
   -Qq)
-    case "${TEST_INSTALLED_PACKAGE:-omarchy}" in
-      omarchy)
-        [[ $2 == "omarchy" ]]; exit $?
+    case "${TEST_INSTALLED_PACKAGE:-anarchy}" in
+      anarchy)
+        [[ $2 == "anarchy" ]]; exit $?
         ;;
-      omarchy-dev)
-        [[ $2 == "omarchy-dev" ]]; exit $?
+      anarchy-dev)
+        [[ $2 == "anarchy-dev" ]]; exit $?
         ;;
       both)
-        [[ $2 == "omarchy" || $2 == "omarchy-dev" ]]; exit $?
+        [[ $2 == "anarchy" || $2 == "anarchy-dev" ]]; exit $?
         ;;
       none)
         exit 1
@@ -90,16 +90,16 @@ esac
 SH
 chmod +x "$stub_bin/git"
 
-# Most cases describe a system that has been through omarchy update once.
-mkdir -p "$test_tmp/home/.local/state/omarchy/done"
-touch "$test_tmp/home/.local/state/omarchy/done/first-update"
+# Most cases describe a system that has been through anarchy update once.
+mkdir -p "$test_tmp/home/.local/state/anarchy/done"
+touch "$test_tmp/home/.local/state/anarchy/done/first-update"
 
 run_checker() {
-  ANARCHY_PATH="${TEST_ANARCHY_PATH:-/usr/share/omarchy}" \
+  ANARCHY_PATH="${TEST_ANARCHY_PATH:-/usr/share/anarchy}" \
     HOME="${TEST_HOME:-$test_tmp/home}" \
     TEST_GIT_LOG="$git_log" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
-    "$ROOT/bin/omarchy-update-available"
+    "$ROOT/bin/anarchy-update-available"
 }
 
 capture_checker() {
@@ -120,56 +120,56 @@ capture_checker() {
 stdout="$test_tmp/stdout"
 stderr="$test_tmp/stderr"
 
-if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=omarchy; then
+if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=anarchy; then
   status=0
 else
   status=$?
 fi
-[[ $status -eq 0 ]] || fail "update checker exits successfully when omarchy update is available"
-grep -q '^omarchy ' "$stdout" || fail "update checker prints omarchy updates"
-! grep -q '^omarchy-settings ' "$stdout" || fail "update checker ignores omarchy-settings updates"
-! grep -q '^linux ' "$stdout" || fail "update checker ignores non-Omarchy package updates"
-! grep -q '^omarchy-dev ' "$stdout" || fail "update checker ignores omarchy-dev when omarchy is installed"
-pass "update checker detects installed omarchy package updates"
+[[ $status -eq 0 ]] || fail "update checker exits successfully when anarchy update is available"
+grep -q '^anarchy ' "$stdout" || fail "update checker prints anarchy updates"
+! grep -q '^anarchy-settings ' "$stdout" || fail "update checker ignores anarchy-settings updates"
+! grep -q '^linux ' "$stdout" || fail "update checker ignores non-Anarchy package updates"
+! grep -q '^anarchy-dev ' "$stdout" || fail "update checker ignores anarchy-dev when anarchy is installed"
+pass "update checker detects installed anarchy package updates"
 
-if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=omarchy-dev; then
+if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=anarchy-dev; then
   status=0
 else
   status=$?
 fi
-[[ $status -eq 0 ]] || fail "update checker exits successfully when omarchy-dev update is available"
-grep -q '^omarchy-dev ' "$stdout" || fail "update checker prints omarchy-dev updates"
-! grep -q '^omarchy-settings-dev ' "$stdout" || fail "update checker ignores omarchy-settings-dev updates"
-! grep -q '^omarchy ' "$stdout" || fail "update checker ignores omarchy when omarchy-dev is installed"
-pass "update checker detects installed omarchy-dev package updates"
+[[ $status -eq 0 ]] || fail "update checker exits successfully when anarchy-dev update is available"
+grep -q '^anarchy-dev ' "$stdout" || fail "update checker prints anarchy-dev updates"
+! grep -q '^anarchy-settings-dev ' "$stdout" || fail "update checker ignores anarchy-settings-dev updates"
+! grep -q '^anarchy ' "$stdout" || fail "update checker ignores anarchy when anarchy-dev is installed"
+pass "update checker detects installed anarchy-dev package updates"
 
 if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=both; then
   status=0
 else
   status=$?
 fi
-[[ $status -eq 0 ]] || fail "update checker prefers omarchy-dev when both packages are installed"
-grep -q '^omarchy-dev ' "$stdout" || fail "update checker prints omarchy-dev when both packages are installed"
-! grep -q '^omarchy ' "$stdout" || fail "update checker ignores omarchy when omarchy-dev is installed"
-pass "update checker prefers omarchy-dev over omarchy"
+[[ $status -eq 0 ]] || fail "update checker prefers anarchy-dev when both packages are installed"
+grep -q '^anarchy-dev ' "$stdout" || fail "update checker prints anarchy-dev when both packages are installed"
+! grep -q '^anarchy ' "$stdout" || fail "update checker ignores anarchy when anarchy-dev is installed"
+pass "update checker prefers anarchy-dev over anarchy"
 
 if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=none; then
   status=0
 else
   status=$?
 fi
-[[ $status -eq 1 ]] || fail "update checker exits non-zero when no Omarchy package is installed"
-[[ ! -s $stderr ]] || fail "update checker is quiet when no Omarchy package is installed"
-pass "update checker ignores systems without omarchy or omarchy-dev installed"
+[[ $status -eq 1 ]] || fail "update checker exits non-zero when no Anarchy package is installed"
+[[ ! -s $stderr ]] || fail "update checker is quiet when no Anarchy package is installed"
+pass "update checker ignores systems without anarchy or anarchy-dev installed"
 
-if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=omarchy; then
+if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=anarchy; then
   status=0
 else
   status=$?
 fi
 [[ $status -eq 1 ]] || fail "update checker exits non-zero when no updates are available"
-grep -q '^Omarchy is up to date$' "$stdout" || fail "update checker prints up-to-date message"
-pass "update checker reports up-to-date Omarchy packages"
+grep -q '^Anarchy is up to date$' "$stdout" || fail "update checker prints up-to-date message"
+pass "update checker reports up-to-date Anarchy packages"
 
 : >"$git_log"
 if capture_checker "$stdout" "$stderr" \
@@ -182,7 +182,7 @@ else
   status=$?
 fi
 [[ $status -eq 0 ]] || fail "update checker exits successfully when dev commits are available"
-grep -Fx 'omarchy-dev-checkout 2 new commits on origin/quattro' "$stdout" >/dev/null ||
+grep -Fx 'anarchy-dev-checkout 2 new commits on origin/quattro' "$stdout" >/dev/null ||
   fail "update checker reports available dev commits" "$(cat "$stdout")"
 grep -Fx -- "-C $test_tmp/checkout fetch --quiet" "$git_log" >/dev/null ||
   fail "update checker fetches the dev checkout upstream" "$(cat "$git_log")"
@@ -198,7 +198,7 @@ else
   status=$?
 fi
 [[ $status -eq 1 ]] || fail "update checker exits non-zero when the dev checkout is current"
-grep -q '^Omarchy is up to date$' "$stdout" || fail "update checker reports a current dev checkout"
+grep -q '^Anarchy is up to date$' "$stdout" || fail "update checker reports a current dev checkout"
 pass "update checker ignores a current dev checkout"
 
 if capture_checker "$stdout" "$stderr" \
@@ -212,19 +212,19 @@ else
   status=$?
 fi
 [[ $status -eq 0 ]] || fail "update checker uses cached upstream state when fetch fails"
-grep -Fx 'omarchy-dev-checkout 1 new commit on origin/quattro' "$stdout" >/dev/null ||
+grep -Fx 'anarchy-dev-checkout 1 new commit on origin/quattro' "$stdout" >/dev/null ||
   fail "update checker reports cached dev commits after a fetch failure" "$(cat "$stdout")"
 [[ ! -s $stderr ]] || fail "update checker keeps dev fetch failures quiet" "$(cat "$stderr")"
 pass "update checker uses cached dev state when fetching is unavailable"
 
 if capture_checker "$stdout" "$stderr" \
   TEST_CHECKUPDATES=updates \
-  TEST_INSTALLED_PACKAGE=omarchy \
+  TEST_INSTALLED_PACKAGE=anarchy \
   TEST_HOME="$test_tmp/fresh-home"; then
   status=0
 else
   status=$?
 fi
-[[ $status -eq 0 ]] || fail "update checker reports package updates before the first omarchy update"
-grep -q '^linux ' "$stdout" || fail "update checker counts any package before the first omarchy update" "$(cat "$stdout")"
-pass "update checker counts any package update before the first omarchy update"
+[[ $status -eq 0 ]] || fail "update checker reports package updates before the first anarchy update"
+grep -q '^linux ' "$stdout" || fail "update checker counts any package before the first anarchy update" "$(cat "$stdout")"
+pass "update checker counts any package update before the first anarchy update"

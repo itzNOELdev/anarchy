@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Tugmalar birikmasi"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Kanal"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Tiny rejimiga qayta yuklash",
-    "description": "Faqat Hyprland, kam xotira uchun yoki qayta kirish yo‘li. Uyquda hech narsa qulflanmaydi. omarchy system tiny off gacha"
+    "description": "Faqat Hyprland, kam xotira uchun yoki qayta kirish yo‘li. Uyquda hech narsa qulflanmaydi. anarchy system tiny off gacha"
   },
   "setup.security.ssh": {
     "label": "SSH"

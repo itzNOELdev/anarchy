@@ -17,7 +17,7 @@ runtime_dir="$test_tmp/runtime"
 started_marker="$test_tmp/started"
 gum_marker="$test_tmp/gum"
 mkdir -p "$runtime_dir"
-for command in omarchy-update omarchy-update-requires-free-space omarchy-update-confirm; do
+for command in anarchy-update anarchy-update-requires-free-space anarchy-update-confirm; do
   rm -f "$stub_bin/$command"
   copy_boundary_file "bin/$command"
 done
@@ -33,7 +33,7 @@ run_update() {
   STARTED_MARKER="$started_marker" \
   GUM_MARKER="$gum_marker" \
   GUM_STATUS=${GUM_STATUS:-1} \
-    "$SUDO_TEST_ROOT/bin/omarchy-update" "$@"
+    "$SUDO_TEST_ROOT/bin/anarchy-update" "$@"
 }
 
 write_stub() {
@@ -62,37 +62,37 @@ if [[ ${1:-} == "confirm" ]]; then
 fi
 exit 0'
 
-write_stub omarchy-update-pkg-prune '
+write_stub anarchy-update-pkg-prune '
 touch "$STARTED_MARKER"
 exit 0'
 
 for command in \
-  omarchy-cmd-present \
-  omarchy-toggle-idle \
+  anarchy-cmd-present \
+  anarchy-toggle-idle \
   pkexec \
   systemd-inhibit \
-  omarchy-update-dev \
-  omarchy-update-keyring \
-  omarchy-update-system-pkgs \
-  omarchy-update-aur-pkgs \
-  omarchy-restart-browser \
-  omarchy-update-mise \
-  omarchy-update-orphan-pkgs \
-  omarchy-hook \
-  omarchy-update-analyze-logs \
-  omarchy-restart-shell \
-  omarchy-shell \
-  omarchy-update-restart; do
+  anarchy-update-dev \
+  anarchy-update-keyring \
+  anarchy-update-system-pkgs \
+  anarchy-update-aur-pkgs \
+  anarchy-restart-browser \
+  anarchy-update-mise \
+  anarchy-update-orphan-pkgs \
+  anarchy-hook \
+  anarchy-update-analyze-logs \
+  anarchy-restart-shell \
+  anarchy-shell \
+  anarchy-update-restart; do
   write_stub "$command" 'exit 0'
 done
-write_stub omarchy-update-available 'exit 1'
-write_stub omarchy-done 'exit 0'
+write_stub anarchy-update-available 'exit 1'
+write_stub anarchy-done 'exit 0'
 write_stub pkexec 'exec "$@"'
 
 set +e
 TEST_AVAILABLE_BYTES=$((9 * 1024 * 1024 * 1024)) \
   PATH="$stub_bin:$ROOT/bin:$PATH" \
-  "$ROOT/bin/omarchy-update-requires-free-space" >/dev/null
+  "$ROOT/bin/anarchy-update-requires-free-space" >/dev/null
 status=$?
 set -e
 (( status == 1 )) || fail "free-space helper exits non-zero when disk space is low"
@@ -103,7 +103,7 @@ output=$(run_update -y)
 status=$?
 set -e
 (( status == 1 )) || fail "non-interactive update exits non-zero with low disk space"
-[[ $output == *"You need at least 10 GiB free to safely update Omarchy."* ]] || fail "low disk space emits a warning"
+[[ $output == *"You need at least 10 GiB free to safely update Anarchy."* ]] || fail "low disk space emits a warning"
 [[ ! -f $gum_marker ]] || fail "non-interactive update does not prompt for low disk space"
 [[ ! -f $started_marker ]] || fail "non-interactive update stops before starting with low disk space"
 pass "non-interactive update stops with low disk space"
@@ -114,7 +114,7 @@ output=$(run_update)
 status=$?
 set -e
 (( status == 1 )) || fail "interactive update exits non-zero with low disk space"
-[[ $output == *"You need at least 10 GiB free to safely update Omarchy."* ]] || fail "interactive low-space update explains the requirement"
+[[ $output == *"You need at least 10 GiB free to safely update Anarchy."* ]] || fail "interactive low-space update explains the requirement"
 [[ ! -f $gum_marker ]] || fail "interactive update stops before confirmation with low disk space"
 [[ ! -f $started_marker ]] || fail "interactive update stops before starting with low disk space"
 pass "interactive update stops before confirmation with low disk space"

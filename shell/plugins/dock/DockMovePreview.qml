@@ -27,7 +27,7 @@ PanelWindow {
 
   visible: !!dock && dock.moveScreen === showOn && edge !== ""
   color: "transparent"
-  WlrLayershell.namespace: "omarchy-dock-preview"
+  WlrLayershell.namespace: "anarchy-dock-preview"
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
   exclusionMode: ExclusionMode.Ignore

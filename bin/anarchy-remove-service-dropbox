@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# anarchy:summary=Remove Dropbox and its bar plugin.
+# anarchy:requires-sudo=true
+
+echo "Removing Dropbox..."
+dropbox-cli stop 2>/dev/null || true
+anarchy-plugin-disable anarchy.dropbox
+anarchy-pkg-drop dropbox dropbox-cli python-gpgme nautilus-dropbox
+
+# Other tray apps need libappindicator too, and naming a required package fails the whole removal
+if pacman -Qqtt libappindicator &>/dev/null; then
+  anarchy-pkg-drop libappindicator
+fi
+
+echo ""
+echo "Dropbox has been removed."

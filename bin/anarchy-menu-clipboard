@@ -1,0 +1,6 @@
+#!/bin/bash
+# anarchy:summary=Launch the clipboard manager
+# anarchy:group=menu
+# anarchy:examples=anarchy menu clipboard
+
+anarchy-shell shell toggle anarchy.clipboard

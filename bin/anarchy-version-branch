@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# anarchy:summary=Print the active Anarchy dev-link git branch
+# anarchy:hidden=true
+
+anarchy_path=${ANARCHY_PATH:-/usr/share/anarchy}
+anarchy_path=${anarchy_path%/}
+
+[[ $anarchy_path != "/usr/share/anarchy" ]] || exit 1
+
+branch=$(git -C "$anarchy_path" branch --show-current 2>/dev/null || true)
+if [[ -z $branch ]]; then
+  hash=$(git -C "$anarchy_path" rev-parse --short HEAD 2>/dev/null || true)
+  [[ -n $hash ]] || exit 1
+  branch="detached@$hash"
+fi
+
+echo "$branch"

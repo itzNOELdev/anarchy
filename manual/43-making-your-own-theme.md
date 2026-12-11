@@ -1,10 +1,10 @@
 # Making Your Own Theme
 
-A theme is a folder in `~/.config/omarchy/themes`. Its heart is one file of colors, `colors.toml`, which Omarchy turns into matching configs for every app it themes. As long as your theme is inside that folder, it's included in the theme selection menu.
+A theme is a folder in `~/.config/anarchy/themes`. Its heart is one file of colors, `colors.toml`, which Omarchy turns into matching configs for every app it themes. As long as your theme is inside that folder, it's included in the theme selection menu.
 
 There are two ways to make one:
 
-- **By hand.** Copy one of the existing themes as a base (look in `/usr/share/omarchy/themes`), then tweak to your delight.
+- **By hand.** Copy one of the existing themes as a base (look in `/usr/share/anarchy/themes`), then tweak to your delight.
 - **With Aether.** The included Aether application lets you create a new theme using a lovely GUI to play with colors and search for backgrounds. Start it from the apps grid on `Super + Alt + Space`.
 
 ### What colors.toml themes
@@ -29,7 +29,7 @@ The screen that asks for the drive password at boot, and the login screen, draw 
 
 ### Theming apps Omarchy doesn't cover
 
-If you use an app that isn't in the list above, you can teach Omarchy to theme it yourself with a template. Drop a file in `~/.config/omarchy/themed/` named after the config it generates plus a `.tpl` extension, and write the config with `{{ background }}`, `{{ foreground }}`, `{{ accent }}`, `{{ red }}`, `{{ color0 }}` through `{{ color15 }}`, and the rest of the palette as placeholders. Every time you switch themes, the file is regenerated with that theme's colors.
+If you use an app that isn't in the list above, you can teach Omarchy to theme it yourself with a template. Drop a file in `~/.config/anarchy/themed/` named after the config it generates plus a `.tpl` extension, and write the config with `{{ background }}`, `{{ foreground }}`, `{{ accent }}`, `{{ red }}`, `{{ color0 }}` through `{{ color15 }}`, and the rest of the palette as placeholders. Every time you switch themes, the file is regenerated with that theme's colors.
 
 There's a fully commented `alacritty.toml.tpl.sample` in that folder to copy from. It lists every variable you can use, plus the `_strip` and `_rgb` modifiers for apps that want their colors without the `#` or as decimal RGB. Your templates take priority over Omarchy's own, so you can also use this to override how a built-in app gets themed.
 
@@ -37,23 +37,23 @@ There's a fully commented `alacritty.toml.tpl.sample` in that folder to copy fro
 
 To share your theme, put it on a public git server, like GitHub. Then people can install it using _Install > Style > Theme_ in the Omarchy menu (`Super + Space`) with that URL.
 
-Name the repo `omarchy-[themename]-theme`, and the theme shows correctly as just `[themename]` in the theme selection menu after installation. That `[themename]` becomes the theme's directory name, so there are rules for it:
+Name the repo `anarchy-[themename]-theme`, and the theme shows correctly as just `[themename]` in the theme selection menu after installation. That `[themename]` becomes the theme's directory name, so there are rules for it:
 
 - It must start with a letter, a digit, or an underscore.
 - The rest may hold letters, digits, `.`, `_`, `+`, and `-`.
 - Capitals are lowercased for you.
 - Anything else, like a space, a quote, or a non-English character, is refused at install time.
 
-So `omarchy-tokyo-night-theme`, `omarchy-flexoki_light-theme`, and `omarchy-c++-theme` all install fine.
+So `anarchy-tokyo-night-theme`, `anarchy-flexoki_light-theme`, and `anarchy-c++-theme` all install fine.
 
-You can have your theme added to [the extra themes page](https://omarchy.org/themes/) by sending a pull request to [the omarchy-site repo](https://github.com/omacom-io/omarchy-site).
+You can have your theme added to [the extra themes page](https://omarchy.org/themes/) by sending a pull request to [the anarchy-site repo](https://github.com/omacom-io/omarchy-site).
 
 ### What an installed theme can contain
 
 Installing someone's theme should change what your desktop looks like, never what it runs. So Omarchy treats the two kinds of theme differently:
 
-- **A theme you write yourself** in `~/.config/omarchy/themes` can contain whatever you like. It's your machine and your file, and Omarchy applies all of it.
-- **A theme installed from someone else's repo** with `omarchy theme install` keeps everything that's color, and loses the handful of files that would run code on your machine.
+- **A theme you write yourself** in `~/.config/anarchy/themes` can contain whatever you like. It's your machine and your file, and Omarchy applies all of it.
+- **A theme installed from someone else's repo** with `anarchy theme install` keeps everything that's color, and loses the handful of files that would run code on your machine.
 
 What gets dropped from an installed theme, and why:
 
@@ -65,4 +65,4 @@ What gets dropped from an installed theme, and why:
 
 Everything else still works exactly as the theme author wrote it: `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, the backgrounds and the previews are all kept. Only what was dropped gets regenerated from `colors.toml` on your machine. So if you're distributing a theme, don't build it around those files.
 
-Omarchy tells the two kinds apart by whether the theme has its own git repo inside it, which is what `omarchy theme install` leaves behind when it clones.
+Omarchy tells the two kinds apart by whether the theme has its own git repo inside it, which is what `anarchy theme install` leaves behind when it clones.

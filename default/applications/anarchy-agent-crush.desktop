@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Crush
+Comment=Start Crush in a terminal
+Exec=anarchy-agent --agent crush --app-id=org.anarchy.crush
+Icon=anarchy-agent-crush
+X-Anarchy-Titlebar-Icon=anarchy-agent-crush-logo
+StartupWMClass=org.anarchy.crush
+Terminal=false
+Type=Application
+Categories=Development;
+X-Anarchy-Dock-Click=new

@@ -1,6 +1,6 @@
 -- Send with explicit mods to the focused surface by omitting the window target,
 -- so universal clipboard shortcuts reach both normal windows and focused
--- layer-shell surfaces such as Omarchy panels. A virtual keyboard (wtype) won't
+-- layer-shell surfaces such as Anarchy panels. A virtual keyboard (wtype) won't
 -- do: the physically held SUPER merges into the injected chord at the seat.
 -- The down/up split works around Hyprland send_shortcut sometimes leaving
 -- synthetic key state stuck/repeating.
@@ -48,4 +48,4 @@ o.bind("SUPER + C", "Universal copy", universal_clipboard_shortcut("CTRL", "C", 
 o.universal_paste = universal_clipboard_shortcut("CTRL", "V", "CTRL SHIFT", "V")
 o.bind("SUPER + V", "Universal paste", o.universal_paste)
 o.bind("SUPER + X", "Universal cut", send_shortcut_once("CTRL", "X"))
-o.bind("SUPER + CTRL + V", "Clipboard manager", { panel = "omarchy.clipboard" })
+o.bind("SUPER + CTRL + V", "Clipboard manager", { panel = "anarchy.clipboard" })

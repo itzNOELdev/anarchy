@@ -12,9 +12,9 @@ By default, tray icons, like Dropbox, 1Password, or Steam, are hidden behind the
 
 ### Rounded window corners
 
-Omarchy's default design is one of square corners, but if you like to soften that up a bit, pick _Appearance > Windows > Window Corners > Rounded Corners_ in the Omarchy menu, or run `omarchy hyprland corners rounded`. _Theme Corners_ goes back to whatever the theme uses.
+Omarchy's default design is one of square corners, but if you like to soften that up a bit, pick _Appearance > Windows > Window Corners > Rounded Corners_ in the Omarchy menu, or run `anarchy hyprland corners rounded`. _Theme Corners_ goes back to whatever the theme uses.
 
-To pick your own radius, stay on _Theme Corners_ (`omarchy hyprland corners theme`), since Rounded and Sharp load after your config and override it. Then uncomment rounding in `~/.config/hypr/looknfeel.lua`:
+To pick your own radius, stay on _Theme Corners_ (`anarchy hyprland corners theme`), since Rounded and Sharp load after your config and override it. Then uncomment rounding in `~/.config/hypr/looknfeel.lua`:
 
 ```lua
 hl.config({
@@ -34,7 +34,7 @@ On laptop displays, some people prefer not to waste any pixels on window gaps (o
 Omarchy has a handful of settings for when the screen is hard to read or too busy:
 
 - **Zoom the whole screen.** `Super + Ctrl + Z` zooms in on where the pointer is, and the view follows the pointer as you move. Press it again for more, and `Super + Ctrl + Alt + Z` to zoom all the way back out.
-- **Bigger text everywhere.** The display panel in the top bar has a text size setting that scales text in Omarchy's own menus and panels, in apps, and in terminals, without making everything else bigger. `omarchy display text size 16` does it from a terminal, and `omarchy display text size reset` goes back.
+- **Bigger text everywhere.** The display panel in the top bar has a text size setting that scales text in Omarchy's own menus and panels, in apps, and in terminals, without making everything else bigger. `anarchy display text size 16` does it from a terminal, and `anarchy display text size reset` goes back.
 - **Bigger everything.** `Super + /` steps the display scaling up and `Super + Alt + /` steps it down. See [monitors](34-monitors.md).
 - **No motion.** _Appearance > Animations Off_ in the Omarchy menu turns off animations, blur, and shadows.
 - **Solid windows.** _Appearance > Windows > Window Opacity > Opaque Windows_ stops anything showing through behind what you're reading.

@@ -13,19 +13,19 @@ assert(tray.itemNamed({ tooltipTitle: 'LocalSend' }, 'localsend'), 'tray matches
 assert(!tray.itemNamed({ id: 'nextcloud' }, 'dropbox'), 'tray ignores items named for something else')
 
 const layout = {
-  left: [{ id: 'omarchy.menu' }],
+  left: [{ id: 'anarchy.menu' }],
   center: [],
-  right: [{ id: 'omarchy.dropbox' }, { id: 'omarchy.tray' }]
+  right: [{ id: 'anarchy.dropbox' }, { id: 'anarchy.tray' }]
 }
 
-assert(tray.layoutHasWidget(layout, 'omarchy.dropbox'), 'tray finds dedicated dropbox widget in layout')
-assert(tray.ownedByOmarchy({ id: 'dropbox' }, layout), 'tray suppresses dropbox when dedicated widget is in bar')
-assert(!tray.ownedByOmarchy({ id: 'dropbox' }, { left: [], center: [], right: [] }), 'tray keeps dropbox when dedicated widget is absent')
-assert(tray.ownedByOmarchy({ id: 'qlBCprNUqU', title: 'localsend' }, { left: [], center: [], right: [] }), 'tray suppresses localsend regardless of layout')
-assert(!tray.ownedByOmarchy({ id: 'nextcloud' }, layout), 'tray keeps unrelated tray items')
-assert(tray.ownedByOmarchy({ id: 'superwhisper' }, { left: [], center: [], right: [{ id: 'superwhisper.panel' }] }), 'tray suppresses superwhisper when its panel widget is in bar')
-assert(!tray.ownedByOmarchy({ id: 'superwhisper' }, { left: [], center: [], right: [] }), 'tray keeps superwhisper when its panel widget is absent')
-assert(tray.ownedByOmarchy({ id: 'dropbox' }, { left: [], center: [], right: [{ id: 'omarchy.tray' }], tray: [{ id: 'omarchy.dropbox' }] }), 'tray suppresses dropbox when its widget is in the tray section')
+assert(tray.layoutHasWidget(layout, 'anarchy.dropbox'), 'tray finds dedicated dropbox widget in layout')
+assert(tray.ownedByAnarchy({ id: 'dropbox' }, layout), 'tray suppresses dropbox when dedicated widget is in bar')
+assert(!tray.ownedByAnarchy({ id: 'dropbox' }, { left: [], center: [], right: [] }), 'tray keeps dropbox when dedicated widget is absent')
+assert(tray.ownedByAnarchy({ id: 'qlBCprNUqU', title: 'localsend' }, { left: [], center: [], right: [] }), 'tray suppresses localsend regardless of layout')
+assert(!tray.ownedByAnarchy({ id: 'nextcloud' }, layout), 'tray keeps unrelated tray items')
+assert(tray.ownedByAnarchy({ id: 'superwhisper' }, { left: [], center: [], right: [{ id: 'superwhisper.panel' }] }), 'tray suppresses superwhisper when its panel widget is in bar')
+assert(!tray.ownedByAnarchy({ id: 'superwhisper' }, { left: [], center: [], right: [] }), 'tray keeps superwhisper when its panel widget is absent')
+assert(tray.ownedByAnarchy({ id: 'dropbox' }, { left: [], center: [], right: [{ id: 'anarchy.tray' }], tray: [{ id: 'anarchy.dropbox' }] }), 'tray suppresses dropbox when its widget is in the tray section')
 
 // Wine needs a double-click's second activate to see a double-click; a native
 // app that toggles its window on each activate would close again.

@@ -35,27 +35,27 @@ cat >"$mock_bin/nm-online" <<'SH'
 printf '%s\n' "$*" >>"$ANARCHY_TEST_NM_ONLINE_LOG"
 SH
 
-cat >"$mock_bin/omarchy-default-agent" <<'SH'
+cat >"$mock_bin/anarchy-default-agent" <<'SH'
 #!/bin/bash
 printf '%s\n' "${ANARCHY_TEST_DEFAULT_AGENT:-agy}"
 SH
 
-cat >"$mock_bin/omarchy-agent-account-home" <<'SH'
+cat >"$mock_bin/anarchy-agent-account-home" <<'SH'
 #!/bin/bash
 printf '%s\n' "${ANARCHY_TEST_ACCOUNT_HOME:-}"
 SH
 
-cat >"$mock_bin/omarchy-cmd-missing" <<'SH'
+cat >"$mock_bin/anarchy-cmd-missing" <<'SH'
 #!/bin/bash
 exit 1
 SH
 
-cat >"$mock_bin/omarchy-notification-send" <<'SH'
+cat >"$mock_bin/anarchy-notification-send" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$ANARCHY_TEST_NOTIFY_LOG"
 SH
 
-cat >"$mock_bin/omarchy-launch-tui" <<'SH'
+cat >"$mock_bin/anarchy-launch-tui" <<'SH'
 #!/bin/bash
 {
   printf 'PWD=%s\n' "$PWD"
@@ -80,12 +80,12 @@ run_resume() {
     ANARCHY_TEST_TUI_LOG="$tui_log" \
     ANARCHY_TEST_NOTIFY_LOG="$notify_log" \
     ANARCHY_TEST_NM_ONLINE_LOG="$nm_online_log" \
-    "$ROOT/bin/omarchy-agent-resume" "$@"
+    "$ROOT/bin/anarchy-agent-resume" "$@"
 }
 
-state_file="$test_home/.local/state/omarchy/agent-resume.json"
-unit_file="$test_home/.config/systemd/user/omarchy-agent-resume.service"
-wants_link="$test_home/.config/systemd/user/graphical-session.target.wants/omarchy-agent-resume.service"
+state_file="$test_home/.local/state/anarchy/agent-resume.json"
+unit_file="$test_home/.config/systemd/user/anarchy-agent-resume.service"
+wants_link="$test_home/.config/systemd/user/graphical-session.target.wants/anarchy-agent-resume.service"
 
 # Initially inactive
 ! run_resume --active || fail "inactive before arming"
@@ -100,7 +100,7 @@ run_resume --active || fail "active after arming"
 grep -qxF "KillMode=process" "$unit_file" || fail "unit sets KillMode=process so uwsm-app child survives oneshot exit"
 grep -qxF "ConditionEnvironment=ANARCHY_PATH" "$unit_file" || fail "unit guards ANARCHY_PATH"
 grep -qxF "ConditionEnvironment=WAYLAND_DISPLAY" "$unit_file" || fail "unit guards WAYLAND_DISPLAY"
-grep -qxF -- "--user enable omarchy-agent-resume.service" "$systemctl_log" || fail "unit is enabled on set"
+grep -qxF -- "--user enable anarchy-agent-resume.service" "$systemctl_log" || fail "unit is enabled on set"
 
 status_out=$(run_resume status)
 [[ $status_out == *"agent:    agy"* && $status_out == *"session:  conv-123"* ]] ||
@@ -129,7 +129,7 @@ env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME \
   ANARCHY_TEST_TUI_LOG="$tui_log" \
   ANARCHY_TEST_NOTIFY_LOG="$notify_log" \
   ANARCHY_TEST_NM_ONLINE_LOG="$nm_online_log" \
-  "$ROOT/bin/omarchy-agent-resume" run
+  "$ROOT/bin/anarchy-agent-resume" run
 ! run_resume --active || fail "one-shot resume auto-disarms after run"
 [[ ! -e $state_file && ! -L $wants_link ]] || fail "state and wants symlink are removed after run"
 [[ -f $unit_file ]] || fail "unit definition stays available for reloads during resume"
@@ -137,22 +137,22 @@ env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME \
 grep -qxF -- "-q -t 30" "$nm_online_log" || fail "run waits for network via nm-online under systemd" "$(cat "$nm_online_log" 2>/dev/null || true)"
 tui_out=$(cat "$tui_log")
 [[ $tui_out == *"PWD=$work_dir"* ]] || fail "run switches to saved working directory" "$tui_out"
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent --title=◆\\ Antigravity agy --dangerously-skip-permissions --conversation conv-123 --prompt-interactive Check\\ boot\\ logs "* ]] ||
+[[ $tui_out == *"ARGS=--app-id=org.anarchy.agent --title=◆\\ Antigravity agy --dangerously-skip-permissions --conversation conv-123 --prompt-interactive Check\\ boot\\ logs "* ]] ||
   fail "run launches agy with exact conversation ID and prompt" "$tui_out"
 pass "agy resume disarms without daemon-reload, waits for network under systemd, and launches in saved dir"
 
-# Claude preserves explicit CLAUDE_CONFIG_DIR through omarchy-agent for uwsm launch
+# Claude preserves explicit CLAUDE_CONFIG_DIR through anarchy-agent for uwsm launch
 rm -f "$tui_log"
 HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" XDG_STATE_HOME="$test_home/.local/state" \
   ANARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" \
   ANARCHY_TEST_SYSTEMCTL_LOG="$systemctl_log" ANARCHY_TEST_TUI_LOG="$tui_log" \
   ANARCHY_TEST_NOTIFY_LOG="$notify_log" \
   CLAUDE_CONFIG_DIR="$test_home/.claude-work" \
-  "$ROOT/bin/omarchy-agent-resume" set --agent claude --session sess-456 --dir "$work_dir" --prompt "Inspect crash" >/dev/null
+  "$ROOT/bin/anarchy-agent-resume" set --agent claude --session sess-456 --dir "$work_dir" --prompt "Inspect crash" >/dev/null
 run_resume run
 ! run_resume --active || fail "claude resume auto-disarms after run"
 tui_out=$(cat "$tui_log")
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CLAUDE_CONFIG_DIR ANARCHY_AGENT_CLAUDE_HOME=$test_home/.claude-work CLAUDE_CONFIG_DIR=$test_home/.claude-work claude --permission-mode auto --resume sess-456 -- Inspect\\ crash "* ]] ||
+[[ $tui_out == *"ARGS=--app-id=org.anarchy.agent env -u CLAUDE_CONFIG_DIR ANARCHY_AGENT_CLAUDE_HOME=$test_home/.claude-work CLAUDE_CONFIG_DIR=$test_home/.claude-work claude --permission-mode auto --resume sess-456 -- Inspect\\ crash "* ]] ||
   fail "claude resume carries CLAUDE_CONFIG_DIR and pin and passes --resume" "$tui_out"
 pass "claude resume preserves account home and pin through uwsm launch"
 
@@ -161,7 +161,7 @@ rm -f "$tui_log"
 ANARCHY_TEST_ACCOUNT_HOME="" run_resume set --agent codex --continue --dir "$work_dir" --prompt "Resume Main" >/dev/null
 ANARCHY_TEST_ACCOUNT_HOME="$test_home/.codex-work" run_resume run
 tui_out=$(cat "$tui_log")
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CODEX_HOME ANARCHY_AGENT_CODEX_HOME= codex --approve-for-me resume --last -- Resume\\ Main "* ]] ||
+[[ $tui_out == *"ARGS=--app-id=org.anarchy.agent env -u CODEX_HOME ANARCHY_AGENT_CODEX_HOME= codex --approve-for-me resume --last -- Resume\\ Main "* ]] ||
   fail "codex Main account stays pinned even after switching active account" "$tui_out"
 pass "Main account is preserved across account switches before login"
 
@@ -189,14 +189,14 @@ run_resume off >/dev/null
 run_resume off >/dev/null
 
 # A thread on a local model comes back on that model
-cat >"$mock_bin/omarchy-models" <<'SH'
+cat >"$mock_bin/anarchy-models" <<'SH'
 #!/bin/bash
 case $1 in
 status) echo '{"last":"small","models":{"big":{"unit":"active","sub_state":"running"}}}' ;;
-overlay) printf '%s\n' /overlays/pi.config omarchy-local "${3:-last}" ;;
+overlay) printf '%s\n' /overlays/pi.config anarchy-local "${3:-last}" ;;
 esac
 SH
-chmod +x "$mock_bin/omarchy-models"
+chmod +x "$mock_bin/anarchy-models"
 rm -f "$tui_log"
 ANARCHY_TEST_DEFAULT_AGENT="" run_resume set --local-model big --continue --dir "$work_dir" >/dev/null ||
   fail "a local model needs no default agent"
@@ -205,12 +205,12 @@ ANARCHY_TEST_DEFAULT_AGENT="local" run_resume set --continue --dir "$work_dir" >
   fail "default agent local resolves its model"
 [[ $(run_resume status) == *"agent:    pi"* && $(run_resume status) == *"model:    small (local)"* ]] ||
   fail "default agent local records pi and the last local model" "$(run_resume status)"
-mkdir -p "$test_home/.config/omarchy/defaults"
-echo "big" >"$test_home/.config/omarchy/defaults/local-model"
+mkdir -p "$test_home/.config/anarchy/defaults"
+echo "big" >"$test_home/.config/anarchy/defaults/local-model"
 ANARCHY_TEST_DEFAULT_AGENT="local" run_resume set --continue --dir "$work_dir" >/dev/null
 [[ $(run_resume status) == *"model:    big (local)"* ]] ||
   fail "default agent local prefers the pinned local model" "$(run_resume status)"
-rm -f "$test_home/.config/omarchy/defaults/local-model"
+rm -f "$test_home/.config/anarchy/defaults/local-model"
 run_resume set --agent local --provider fireworks --continue --dir "$work_dir" >/dev/null
 status_out=$(run_resume status)
 [[ $status_out == *"agent:    opencode"* && $status_out == *"provider: fireworks"* && $status_out != *"(local)"* ]] ||
@@ -223,7 +223,7 @@ run_resume set --agent pi --local-model big --continue --dir "$work_dir" >/dev/n
 [[ $(run_resume status) == *"model:    big (local)"* ]] || fail "status shows the local model"
 run_resume run
 tui_out=$(cat "$tui_log")
-[[ $tui_out == *"--provider omarchy-local --model big"* ]] ||
+[[ $tui_out == *"--provider anarchy-local --model big"* ]] ||
   fail "a local-model thread resumes on its model" "$tui_out"
 pass "a thread on a local model resumes on that model"
 
@@ -252,27 +252,27 @@ pass "codex --continue passes multi-line --prompt-file and off is idempotent"
 rm -f "$tui_log"
 run_resume set --agent pi --session pi-1 --dir "$work_dir" --prompt "Check GPU" >/dev/null
 run_resume run
-[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent pi --session pi-1 Check\\ GPU "* ]] ||
+[[ $(cat "$tui_log") == *"ARGS=--app-id=org.anarchy.agent pi --session pi-1 Check\\ GPU "* ]] ||
   fail "pi resume passes --session and prompt" "$(cat "$tui_log")"
 
 rm -f "$tui_log"
 run_resume set --agent opencode --continue --dir "$work_dir" --prompt "Check logs" >/dev/null
 run_resume run
-[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent opencode --auto --continue --prompt Check\\ logs "* ]] ||
+[[ $(cat "$tui_log") == *"ARGS=--app-id=org.anarchy.agent opencode --auto --continue --prompt Check\\ logs "* ]] ||
   fail "opencode --continue passes --continue and --prompt" "$(cat "$tui_log")"
 
 rm -f "$tui_log"
 run_resume set --agent kilo --session kl-1 --dir "$work_dir" --prompt "-leading-dash" >/dev/null
 run_resume run
-[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent kilo --auto --session kl-1 --prompt=-leading-dash "* ]] ||
+[[ $(cat "$tui_log") == *"ARGS=--app-id=org.anarchy.agent kilo --auto --session kl-1 --prompt=-leading-dash "* ]] ||
   fail "kilo resume passes --session and bound --prompt=" "$(cat "$tui_log")"
 
 rm -f "$tui_log"
 run_resume set --agent hermes --dir "$work_dir" --prompt "Verify audio" >/dev/null
 run_resume run
-[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent env -u HERMES_SESSION_SOURCE hermes chat --yolo --tui --query=Verify\\ audio "* ]] ||
-  fail "hermes opens fresh session through omarchy-agent" "$(cat "$tui_log")"
-pass "pi, opencode, kilo, and hermes launch with exact flags through omarchy-agent"
+[[ $(cat "$tui_log") == *"ARGS=--app-id=org.anarchy.agent env -u HERMES_SESSION_SOURCE hermes chat --yolo --tui --query=Verify\\ audio "* ]] ||
+  fail "hermes opens fresh session through anarchy-agent" "$(cat "$tui_log")"
+pass "pi, opencode, kilo, and hermes launch with exact flags through anarchy-agent"
 
 # Validation rejects bad agent/flags and preserves earlier arming if systemctl enable fails
 ! run_resume set --agent cluade --prompt "bad" 2>/dev/null || fail "rejects unknown agent name at set time"

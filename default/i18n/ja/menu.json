@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "キーバインド"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "チャネル"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Tiny で再起動",
-    "description": "Hyprland のみ。省メモリ用、または復帰用に。スリープ時はロックしません。omarchy system tiny off を実行するまで有効"
+    "description": "Hyprland のみ。省メモリ用、または復帰用に。スリープ時はロックしません。anarchy system tiny off を実行するまで有効"
   },
   "setup.security.ssh": {
     "label": "SSH"

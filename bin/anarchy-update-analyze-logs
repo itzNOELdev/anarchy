@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# anarchy:summary=Check the update log for known failure conditions
+# anarchy:args=[start byte]
+
+update_log="/tmp/anarchy-update.log"
+
+# Read only what the update logged, from the offset it passes: a channel switch
+# logs its own package transactions ahead of the update's.
+log_start=${1:-0}
+[[ $log_start =~ ^[0-9]+$ ]] || log_start=0
+# A log replaced mid-update is shorter than the offset: read all of it.
+(( log_start <= $(stat -c %s "$update_log" 2>/dev/null || echo 0) )) || log_start=0
+update_output() {
+  tail -c "+$((log_start + 1))" "$update_log"
+}
+
+initcpio_hook="Updating linux initcpios\.\.\."
+
+# Check for initramfs generation failure
+if update_output | grep -q "$initcpio_hook"; then
+  if ! update_output | grep -q "Initcpio image generation successful"; then
+    echo -e '\e[31mError: Initramfs generation may have failed. Review logs before restart.\e[0m'
+    echo
+  fi
+fi

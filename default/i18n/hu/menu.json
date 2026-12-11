@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Billentyűk"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Csatorna"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Újraindítás Tiny módba",
-    "description": "Csak Hyprland, kevés memóriához vagy visszaútnak. Alváskor nincs zárolás. Az omarchy system tiny off parancsig marad aktív."
+    "description": "Csak Hyprland, kevés memóriához vagy visszaútnak. Alváskor nincs zárolás. Az anarchy system tiny off parancsig marad aktív."
   },
   "setup.security.ssh": {
     "label": "SSH"

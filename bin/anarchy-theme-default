@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# anarchy:summary=Print the theme a new user starts on
+# anarchy:hidden=true
+
+# The region's choice (docs/regions.md).
+
+echo "$(<"$ANARCHY_PATH/default/regions/$(anarchy-region)/theme")"

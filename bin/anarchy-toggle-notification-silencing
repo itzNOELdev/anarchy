@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# anarchy:summary=Toggle notification do-not-disturb mode
+
+state=$(anarchy-shell notifications toggleDnd 2>/dev/null || echo "")
+anarchy-shell -q anarchy.indicators refresh

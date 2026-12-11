@@ -8,7 +8,7 @@ import qs.Commons as Commons
 
 // The startup cover: the boot splash's look (theme background, accent logo,
 // progress bar) at the splash's size, from Hyprland's first frame until the
-// desktop is ready. omarchy-launch-shell starts this small instance ahead of
+// desktop is ready. anarchy-launch-shell starts this small instance ahead of
 // a session's first shell, whose plugins and services take a second or more to
 // load. The shell (BackgroundIntro.qml) says over the socket below when to
 // reveal the desktop; this fills its bar and fades out then, and quits, which
@@ -60,7 +60,7 @@ ShellRoot {
 
   FileView {
     id: splashScaleFile
-    path: "/run/omarchy-splash-scale"
+    path: "/run/anarchy-splash-scale"
     blockLoading: true
     watchChanges: false
     printErrors: false
@@ -131,7 +131,7 @@ ShellRoot {
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-      WlrLayershell.namespace: "omarchy-background"
+      WlrLayershell.namespace: "anarchy-background"
 
       // No pointer over the startup cover, as over the splash: the cover takes
       // the pointer, which also keeps clicks off the desktop it hides.

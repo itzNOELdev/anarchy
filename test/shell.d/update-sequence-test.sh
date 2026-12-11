@@ -4,37 +4,37 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 source "$SHELL_TEST_DIR/fixtures/sudo-boundary-test.sh"
-copy_boundary_file bin/omarchy-update
+copy_boundary_file bin/anarchy-update
 test_tmp="$boundary_tmp"
 mkdir -p "$test_tmp/run/systemd/system"
 sed -i \
-  -e "s#/tmp/omarchy-update\.log#$test_tmp/update.log#" \
+  -e "s#/tmp/anarchy-update\.log#$test_tmp/update.log#" \
   -e "s#/run/systemd/system#$test_tmp/run/systemd/system#g" \
-  "$SUDO_TEST_ROOT/bin/omarchy-update"
+  "$SUDO_TEST_ROOT/bin/anarchy-update"
 stub_bin="$SUDO_TEST_ROOT/bin"
 
-# Every step omarchy-update runs, recorded in order with the unattended flag it
-# was handed. One of them can be told to fail. omarchy-update-available is here
+# Every step anarchy-update runs, recorded in order with the unattended flag it
+# was handed. One of them can be told to fail. anarchy-update-available is here
 # so a recheck after the update would show up as an unexpected step.
 steps=(
-  omarchy-update-lock
-  omarchy-update-requires-free-space
-  omarchy-update-confirm
-  omarchy-update-pkg-prune
-  omarchy-update-stay-awake
-  omarchy-update-dev
-  omarchy-update-keyring
-  omarchy-update-system-pkgs
-  omarchy-hook
-  omarchy-update-aur-pkgs
-  omarchy-restart-browser
-  omarchy-update-mise
-  omarchy-update-orphan-pkgs
-  omarchy-update-analyze-logs
-  omarchy-done
-  omarchy-shell
-  omarchy-update-available
-  omarchy-update-restart
+  anarchy-update-lock
+  anarchy-update-requires-free-space
+  anarchy-update-confirm
+  anarchy-update-pkg-prune
+  anarchy-update-stay-awake
+  anarchy-update-dev
+  anarchy-update-keyring
+  anarchy-update-system-pkgs
+  anarchy-hook
+  anarchy-update-aur-pkgs
+  anarchy-restart-browser
+  anarchy-update-mise
+  anarchy-update-orphan-pkgs
+  anarchy-update-analyze-logs
+  anarchy-done
+  anarchy-shell
+  anarchy-update-available
+  anarchy-update-restart
 )
 
 for step in "${steps[@]}"; do
@@ -43,13 +43,13 @@ for step in "${steps[@]}"; do
 #!/bin/bash
 step=${0##*/}
 printf '%s unattended=%s\n' "$step" "${ANARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
-if [[ ${0##*/} == "omarchy-update-orphan-pkgs" ]]; then
+if [[ ${0##*/} == "anarchy-update-orphan-pkgs" ]]; then
   printf '%s\n' "$@" >"$STEP_LOG.orphan-args"
 fi
-if [[ ${0##*/} == "omarchy-shell" ]]; then
+if [[ ${0##*/} == "anarchy-shell" ]]; then
   printf '%s\n' "$*" >"$STEP_LOG.shell-args"
 fi
-if [[ ${0##*/} == "omarchy-update-analyze-logs" ]]; then
+if [[ ${0##*/} == "anarchy-update-analyze-logs" ]]; then
   printf '%s\n' "$*" >"$STEP_LOG.analyze-args"
 fi
 [[ ${FAILING_STEP:-} != "${0##*/}" ]] || exit 1
@@ -65,7 +65,7 @@ run_update() {
     FAILING_STEP="${FAILING_STEP:-}" \
     ANARCHY_UPDATE_LOGGED=1 \
     PATH="$stub_bin:$PATH" \
-    "$SUDO_TEST_ROOT/bin/omarchy-update" "$@" >"$test_tmp/out" 2>"$test_tmp/err"
+    "$SUDO_TEST_ROOT/bin/anarchy-update" "$@" >"$test_tmp/out" 2>"$test_tmp/err"
 }
 
 steps_run() {
@@ -76,25 +76,25 @@ steps_run() {
 # Stay Awake bookends the work, so it is here twice.
 expected_steps() {
   printf '%s\n' \
-    omarchy-update-lock \
-    omarchy-update-requires-free-space \
-    ${1:+omarchy-update-confirm} \
-    omarchy-update-pkg-prune \
-    omarchy-update-stay-awake \
-    omarchy-update-dev \
-    omarchy-update-keyring \
-    omarchy-update-system-pkgs \
-    omarchy-update-orphan-pkgs \
-    omarchy-update-analyze-logs \
-    omarchy-done \
-    omarchy-shell \
-    omarchy-update-restart \
-    omarchy-hook \
-    omarchy-update-mise \
-    omarchy-update-aur-pkgs \
-    omarchy-restart-browser \
-    omarchy-update-stay-awake \
-    omarchy-update-restart
+    anarchy-update-lock \
+    anarchy-update-requires-free-space \
+    ${1:+anarchy-update-confirm} \
+    anarchy-update-pkg-prune \
+    anarchy-update-stay-awake \
+    anarchy-update-dev \
+    anarchy-update-keyring \
+    anarchy-update-system-pkgs \
+    anarchy-update-orphan-pkgs \
+    anarchy-update-analyze-logs \
+    anarchy-done \
+    anarchy-shell \
+    anarchy-update-restart \
+    anarchy-hook \
+    anarchy-update-mise \
+    anarchy-update-aur-pkgs \
+    anarchy-restart-browser \
+    anarchy-update-stay-awake \
+    anarchy-update-restart
 }
 
 run_update -y || fail "an update where everything works reports a failure"
@@ -103,7 +103,7 @@ diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
 pass "an update where every step works runs all of them, in order"
 [[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "an unattended update approves orphan removal"
 pass "an unattended update approves orphan removal"
-[[ $(cat "$test_tmp/steps.shell-args") == "-q omarchy.system-update clear" ]] ||
+[[ $(cat "$test_tmp/steps.shell-args") == "-q anarchy.system-update clear" ]] ||
   fail "a finished update clears the shell update indicator" "$(cat "$test_tmp/steps.shell-args")"
 pass "a finished update clears the shell update indicator without rechecking"
 
@@ -120,11 +120,11 @@ pass "the update hands the log check the offset its own output starts at"
 
 analyzer_bin="$test_tmp/analyzer-bin"
 mkdir -p "$analyzer_bin"
-sed "s#/tmp/omarchy-update\.log#$test_tmp/analyze.log#" "$ROOT/bin/omarchy-update-analyze-logs" >"$analyzer_bin/omarchy-update-analyze-logs"
-grep -qF "$test_tmp/analyze.log" "$analyzer_bin/omarchy-update-analyze-logs" && ! grep -qF /tmp/omarchy-update.log "$analyzer_bin/omarchy-update-analyze-logs" ||
+sed "s#/tmp/anarchy-update\.log#$test_tmp/analyze.log#" "$ROOT/bin/anarchy-update-analyze-logs" >"$analyzer_bin/anarchy-update-analyze-logs"
+grep -qF "$test_tmp/analyze.log" "$analyzer_bin/anarchy-update-analyze-logs" && ! grep -qF /tmp/anarchy-update.log "$analyzer_bin/anarchy-update-analyze-logs" ||
   fail "the log check under test reads the test's log"
 chmod +x "$analyzer_bin/"*
-analyze() { PATH="$analyzer_bin:$PATH" omarchy-update-analyze-logs "$@"; }
+analyze() { PATH="$analyzer_bin:$PATH" anarchy-update-analyze-logs "$@"; }
 build="(4/9) Updating linux initcpios..."
 printf '%s\n' "$build" "==> Initcpio image generation successful" >"$test_tmp/analyze.log"
 switch_end=$(stat -c %s "$test_tmp/analyze.log")
@@ -136,12 +136,12 @@ for start in "" 999999 "a[0]"; do
 done
 pass "the log check reads only the update's own output, or all of it without a usable offset"
 
-grep -q '^omarchy-update-system-pkgs unattended=1$' "$test_tmp/steps" ||
+grep -q '^anarchy-update-system-pkgs unattended=1$' "$test_tmp/steps" ||
   fail "-y does not mark the update unattended"
 run_update </dev/null || fail "a confirmed update reports a failure"
 diff <(expected_steps confirmed) <(steps_run) >"$test_tmp/order" ||
   fail "a confirmed update runs a different set of steps" "$(cat "$test_tmp/order")"
-grep -q '^omarchy-update-system-pkgs unattended=$' "$test_tmp/steps" ||
+grep -q '^anarchy-update-system-pkgs unattended=$' "$test_tmp/steps" ||
   fail "an update a person confirmed is treated as unattended"
 pass "-y is what marks an update unattended, not the update itself"
 [[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "a confirmed update approves orphan removal"
@@ -149,10 +149,10 @@ pass "a confirmed update approves orphan removal"
 
 # Later steps assume the upgraded packages, so the update stops where the
 # packages did.
-if FAILING_STEP=omarchy-update-system-pkgs run_update -y; then
+if FAILING_STEP=anarchy-update-system-pkgs run_update -y; then
   fail "an update whose packages did not upgrade passes for a whole one"
 fi
-for step in omarchy-hook omarchy-update-aur-pkgs omarchy-update-restart; do
+for step in anarchy-hook anarchy-update-aur-pkgs anarchy-update-restart; do
   if grep -q "^$step " "$test_tmp/steps"; then
     fail "a blocked package upgrade still runs $step"
   fi
@@ -161,16 +161,16 @@ pass "a blocked package upgrade stops the update before later steps"
 
 # Optional tools may fail after system packages have already changed. Finish
 # AUR work and release Stay Awake before offering a reboot.
-FAILING_STEP=omarchy-update-mise run_update -y || fail "a failed mise update prevents system update completion"
+FAILING_STEP=anarchy-update-mise run_update -y || fail "a failed mise update prevents system update completion"
 diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
   fail "a failed mise update skips later update steps" "$(cat "$test_tmp/order")"
-grep -q "omarchy update mise" "$test_tmp/err" || fail "the tool update failure has no retry guidance"
+grep -q "anarchy update mise" "$test_tmp/err" || fail "the tool update failure has no retry guidance"
 pass "a mise failure still finishes the update, offers a reboot and explains how to retry"
 
-FAILING_STEP=omarchy-update-aur-pkgs run_update -y || fail "a failed AUR update prevents system update completion"
+FAILING_STEP=anarchy-update-aur-pkgs run_update -y || fail "a failed AUR update prevents system update completion"
 diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
   fail "a failed AUR update skips later update steps" "$(cat "$test_tmp/order")"
-grep -q "omarchy update aur pkgs" "$test_tmp/err" || fail "the AUR update failure has no retry guidance"
+grep -q "anarchy update aur pkgs" "$test_tmp/err" || fail "the AUR update failure has no retry guidance"
 pass "an AUR failure still finishes the update, offers a reboot and explains how to retry"
 
 # Multiple Hyprland PIDs must not break the deleted-executable reboot check.
@@ -199,7 +199,7 @@ case "$*" in
   *) exit 1 ;;
 esac
 SH
-cat >"$restart_bin/omarchy-i18n" <<'SH'
+cat >"$restart_bin/anarchy-i18n" <<'SH'
 #!/bin/bash
 printf '%s\n' "$1"
 SH
@@ -215,10 +215,10 @@ HOME="$restart_home" \
   ANARCHY_KERNEL_MODULES_PATH="$test_tmp/modules" \
   RESTART_PROMPTS="$test_tmp/restart-prompts" \
   PATH="$restart_bin:$ROOT/bin:$PATH" \
-  "$ROOT/bin/omarchy-update-restart" --reboot-only >/dev/null
+  "$ROOT/bin/anarchy-update-restart" --reboot-only >/dev/null
 grep -q "update.hyprlandReboot" "$test_tmp/restart-prompts" ||
-  fail "omarchy-update-restart offers a reboot when a later Hyprland PID runs a deleted binary" "$(cat "$test_tmp/restart-prompts")"
-pass "omarchy-update-restart checks every Hyprland PID for a deleted executable"
+  fail "anarchy-update-restart offers a reboot when a later Hyprland PID runs a deleted binary" "$(cat "$test_tmp/restart-prompts")"
+pass "anarchy-update-restart checks every Hyprland PID for a deleted executable"
 
 # Pause archlinux-keyring-wkd-sync.timer around package operations, wait for an
 # in-flight Type=oneshot run (ActiveState=activating SubState=start) or queued
@@ -277,8 +277,8 @@ rm -f "$wkd_state"
 WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=oneshot-then-done \
   run_update -y || fail "update succeeds after waiting for an active wkd-sync oneshot run"
 stop_line=$(grep -n '^systemctl:stop archlinux-keyring-wkd-sync.timer$' "$test_tmp/steps" | cut -d: -f1 || true)
-keyring_line=$(grep -n '^omarchy-update-keyring ' "$test_tmp/steps" | cut -d: -f1 || true)
-aur_line=$(grep -n '^omarchy-update-aur-pkgs ' "$test_tmp/steps" | cut -d: -f1 || true)
+keyring_line=$(grep -n '^anarchy-update-keyring ' "$test_tmp/steps" | cut -d: -f1 || true)
+aur_line=$(grep -n '^anarchy-update-aur-pkgs ' "$test_tmp/steps" | cut -d: -f1 || true)
 start_line=$(grep -n '^systemctl:start archlinux-keyring-wkd-sync.timer$' "$test_tmp/steps" | cut -d: -f1 || true)
 [[ -n $stop_line && -n $keyring_line && -n $aur_line && -n $start_line ]] &&
   (( stop_line < keyring_line && aur_line < start_line )) ||
@@ -310,7 +310,7 @@ pass "update retries restarting wkd-sync timer in cleanup if the first restart f
 : >"$wkd_log"
 rm -f "$wkd_state"
 WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=inactive \
-  FAILING_STEP=omarchy-update-system-pkgs run_update -y && fail "failed system-pkgs should fail update"
+  FAILING_STEP=anarchy-update-system-pkgs run_update -y && fail "failed system-pkgs should fail update"
 grep -qx 'systemctl start archlinux-keyring-wkd-sync.timer' "$wkd_log" ||
   fail "update restores a paused wkd-sync timer even when the update fails" "$(cat "$wkd_log")"
 pass "update restores a paused wkd-sync timer on failure"

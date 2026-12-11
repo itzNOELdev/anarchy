@@ -6,11 +6,11 @@ tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
 home="$tmpdir/home"
-omarchy_path="$tmpdir/omarchy"
+anarchy_path="$tmpdir/anarchy"
 
-mkdir -p "$home/.config/hypr" "$omarchy_path/config/hypr"
+mkdir -p "$home/.config/hypr" "$anarchy_path/config/hypr"
 
-cat >"$omarchy_path/config/hypr/bindings.lua" <<'EOF'
+cat >"$anarchy_path/config/hypr/bindings.lua" <<'EOF'
 -- refreshed from ANARCHY_PATH
 EOF
 
@@ -18,9 +18,9 @@ cat >"$home/.config/hypr/bindings.lua" <<'EOF'
 -- existing user config
 EOF
 
-HOME="$home" ANARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" hypr/bindings.lua >/dev/null
+HOME="$home" ANARCHY_PATH="$anarchy_path" "$ROOT/bin/anarchy-refresh-config" hypr/bindings.lua >/dev/null
 
-cmp -s "$omarchy_path/config/hypr/bindings.lua" "$home/.config/hypr/bindings.lua" ||
+cmp -s "$anarchy_path/config/hypr/bindings.lua" "$home/.config/hypr/bindings.lua" ||
   fail "refresh-config copies from ANARCHY_PATH/config"
 
 backup=$(find "$home/.config/hypr" -name 'bindings.lua.bak.*' -print -quit)
@@ -30,7 +30,7 @@ grep -Fq -- '-- existing user config' "$backup" ||
 
 pass "refresh-config copies from ANARCHY_PATH/config and backs up existing files"
 
-if HOME="$home" ANARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" hypr/missing.lua >"$tmpdir/out" 2>"$tmpdir/err"; then
+if HOME="$home" ANARCHY_PATH="$anarchy_path" "$ROOT/bin/anarchy-refresh-config" hypr/missing.lua >"$tmpdir/out" 2>"$tmpdir/err"; then
   fail "refresh-config rejects configs missing from ANARCHY_PATH/config"
 fi
 
@@ -44,12 +44,12 @@ pass "refresh-config validates against ANARCHY_PATH/config"
 # anyway, and the test passes with the guard deleted.
 escape="$home/escape"
 echo "do not touch" >"$escape"
-echo "-- traversal source" >"$omarchy_path/escape"
+echo "-- traversal source" >"$anarchy_path/escape"
 
 refuses() {
   local config_file="$1"
 
-  if HOME="$home" ANARCHY_PATH="$omarchy_path" "$ROOT/bin/omarchy-refresh-config" "$config_file" >"$tmpdir/out" 2>"$tmpdir/err"; then
+  if HOME="$home" ANARCHY_PATH="$anarchy_path" "$ROOT/bin/anarchy-refresh-config" "$config_file" >"$tmpdir/out" 2>"$tmpdir/err"; then
     fail "refresh-config rejects $config_file"
   fi
 

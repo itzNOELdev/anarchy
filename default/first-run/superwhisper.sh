@@ -7,6 +7,6 @@
 
 set -e
 
-if omarchy-pkg-present superwhisper-bin && [[ $(omarchy-default-dictation 2>/dev/null) == "superwhisper" ]]; then
-  omarchy-install-dictation-superwhisper --background
+if anarchy-pkg-present superwhisper-bin && [[ $(anarchy-default-dictation 2>/dev/null) == "superwhisper" ]]; then
+  anarchy-install-dictation-superwhisper --background
 fi

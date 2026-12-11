@@ -1,5 +1,5 @@
 #!/bin/bash
-# omarchy:exclusive
+# anarchy:exclusive
 # A full shell on llvmpipe beside a busy pool can be starved or killed during startup.
 
 # An idle shell must not start processes. The shell runs all day, once per
@@ -107,7 +107,7 @@ require_command socat
 require_command node
 
 TMPDIR=$(mktemp -d)
-test_root="$TMPDIR/omarchy"
+test_root="$TMPDIR/anarchy"
 test_home="$TMPDIR/home"
 stub_bin="$TMPDIR/bin"
 log="$TMPDIR/quickshell.log"
@@ -117,8 +117,8 @@ mkdir -p "$test_root" "$test_home" "$stub_bin"
 # Nobody touches the seat while the test watches, so a long enough window
 # would reach the screensaver and the lock: actions on an event, not polling,
 # and run against the session's desktop. Keep the test shell awake.
-mkdir -p "$test_home/.local/state/omarchy/indicators"
-touch "$test_home/.local/state/omarchy/indicators/stay-awake"
+mkdir -p "$test_home/.local/state/anarchy/indicators"
+touch "$test_home/.local/state/anarchy/indicators/stay-awake"
 
 cc -shared -fPIC -O2 -o "$TMPDIR/exec-log.so" "$SHELL_TEST_DIR/fixtures/idle-shell/exec-log.c" -ldl ||
   fail "the exec logger builds"
@@ -137,9 +137,9 @@ stub() {
 
 # Keep startup off the network. These only shape what startup does; a poll
 # still shows up as an exec whether or not its command is stubbed.
-stub omarchy-update-available 'exit 1'
+stub anarchy-update-available 'exit 1'
 # The local models listing and tailnet survey, which the shell takes once.
-stub omarchy-models 'exit 0'
+stub anarchy-models 'exit 0'
 # A weather fetch that fails is retried, so answer it the way wttr.in does.
 stub curl 'case "${*: -1}" in
   *"?format=j1") printf "{\"current_condition\":[{\"weatherCode\":\"113\",\"temp_F\":\"72\"}]}\n" ;;
@@ -151,10 +151,10 @@ esac'
 # and a charger plugged in or out switches the power profile.
 stub pkill 'exit 1'
 stub killall 'exit 1'
-stub omarchy-powerprofiles-set 'exit 0'
+stub anarchy-powerprofiles-set 'exit 0'
 stub powerprofilesctl 'exit 0'
 # The shell runs some commands under `bash -lc`, and a login shell resets PATH
-# and ANARCHY_PATH from /etc/omarchy.conf, which would put the session's
+# and ANARCHY_PATH from /etc/anarchy.conf, which would put the session's
 # checkout and its real commands back ahead of these stubs.
 stub bash '[[ ${1:-} == "-lc" ]] && shift && set -- -c "$@"
 exec /bin/bash "$@"'
@@ -197,7 +197,7 @@ QS_PID=$!
 
 ready=0
 for _ in {1..150}; do
-  if ANARCHY_PATH="$test_root" "$ROOT/bin/omarchy-shell" shell listPlugins 2>/dev/null | jq -e 'length > 0' >/dev/null 2>&1; then
+  if ANARCHY_PATH="$test_root" "$ROOT/bin/anarchy-shell" shell listPlugins 2>/dev/null | jq -e 'length > 0' >/dev/null 2>&1; then
     ready=1
     break
   fi

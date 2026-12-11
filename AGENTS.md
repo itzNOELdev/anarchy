@@ -6,7 +6,7 @@ matching guide before starting:
 - [`agents/skills/command-metadata.md`](agents/skills/command-metadata.md) - adding or changing commands in `bin/`
 - [`agents/skills/mise-tools.md`](agents/skills/mise-tools.md) - adding a tool to Omarchy, and what Omarchy still uses mise for
 - [`agents/skills/shell-dev.md`](agents/skills/shell-dev.md) - editing the Quickshell desktop under `shell/`
-- [`agents/skills/icon-font.md`](agents/skills/icon-font.md) - adding branded glyphs to `default/fonts/omarchy/omarchy.ttf`
+- [`agents/skills/icon-font.md`](agents/skills/icon-font.md) - adding branded glyphs to `default/fonts/anarchy/anarchy.ttf`
 - [`agents/skills/acceptance-tests.md`](agents/skills/acceptance-tests.md) - writing or running graphical acceptance tests under `test/acceptance.d/`
 - [`agents/skills/motion.md`](agents/skills/motion.md) - adding or changing any animation or transition in `shell/`
 - [`agents/skills/visual-verification.md`](agents/skills/visual-verification.md) - verifying any change with a visual effect in the running UI
@@ -33,11 +33,11 @@ Three documentation trees, split by genre and audience:
 
 # Command Naming
 
-All commands start with `omarchy-`. Prefixes indicate purpose.
+All commands start with `anarchy-`. Prefixes indicate purpose.
 
-The authoritative list of user-facing command groups lives in `bin/omarchy` in `GROUP_DESCRIPTIONS`. Keep `GROUP_DESCRIPTIONS` updated when adding a new command prefix users are meant to browse to.
+The authoritative list of user-facing command groups lives in `bin/anarchy` in `GROUP_DESCRIPTIONS`. Keep `GROUP_DESCRIPTIONS` updated when adding a new command prefix users are meant to browse to.
 
-A group whose commands are all `# omarchy:hidden=true` gets no entry. That table drives the top-level group listing on its own, so an entry there advertises the group even when every command in it is hidden. `apply-` and `provision-` are deliberately absent for that reason; both still route, and `omarchy <group>` still prints a group header without one.
+A group whose commands are all `# anarchy:hidden=true` gets no entry. That table drives the top-level group listing on its own, so an entry there advertises the group even when every command in it is hidden. `apply-` and `provision-` are deliberately absent for that reason; both still route, and `anarchy <group>` still prints a group header without one.
 
 Common prefixes include:
 
@@ -67,15 +67,15 @@ guidance does not drift from the router.
 
 Anarchy is x86_64 only. It ships as two bootc images built from Mink OS: `anarchy` on `ghcr.io/ferret-linux/mink-os` and `anarchy-nvidia` on `ghcr.io/ferret-linux/mink-os-nvidia`. Hardware support (kernel, firmware, drivers and model quirks) belongs to Mink, where every Ferret image gains it; Anarchy carries only what its own desktop features need.
 
-- A single model's quirk in one of Anarchy's own features stays behind `omarchy-hw-match` on its DMI name.
+- A single model's quirk in one of Anarchy's own features stays behind `anarchy-hw-match` on its DMI name.
 - NVIDIA configuration lives in the `anarchy-nvidia` image's overlay and keeps the guards that leave hybrid laptops on their integrated GPU.
-- `omarchy-hw-platform` and `omarchy-hw-aarch64` remain only for the pacman update steps, and go with them.
+- `anarchy-hw-platform` and `anarchy-hw-aarch64` remain only for the pacman update steps, and go with them.
 
 When a package or feature is missing or broken, the default is to get it fixed upstream (Fedora, Mink or the maintainer) and leave the gap visible meanwhile, not to paper over it. When asked for a workaround, say so and propose the upstream fix first.
 
 # Privileged Commands
 
-- Follow the "Privilege Escalation" section of `default/agents/skills/omarchy/SKILL.md`. It draws the
+- Follow the "Privilege Escalation" section of `default/agents/skills/anarchy/SKILL.md`. It draws the
   `sudo`/`pkexec` line by whether the caller has a terminal to enter a password in, and the repo's
   own scripts follow it.
 
@@ -88,14 +88,14 @@ When a package or feature is missing or broken, the default is to get it fixed u
 
 Use these instead of raw shell commands:
 
-- `omarchy-cmd-missing` / `omarchy-cmd-present` - check for commands
-- `omarchy-pkg-missing` / `omarchy-pkg-present` - check for packages (don't use these if you can just use `omarchy-pkg-add`/`omarchy-pkg-drop`)
-- `omarchy-pkg-add` - install packages from the configured pacman repos, Omarchy's included; use `omarchy-pkg-aur-add` for AUR packages
-- `omarchy-pkg-drop` - remove packages; use this instead of raw `pacman -R*`
-- `omarchy-notification-send` - send desktop notifications; do not call `notify-send` directly
-- `omarchy-hw-asus-rog` - detect ASUS ROG hardware (and similar `hw-*` commands)
+- `anarchy-cmd-missing` / `anarchy-cmd-present` - check for commands
+- `anarchy-pkg-missing` / `anarchy-pkg-present` - check for packages (don't use these if you can just use `anarchy-pkg-add`/`anarchy-pkg-drop`)
+- `anarchy-pkg-add` - install packages from the configured pacman repos, Omarchy's included; use `anarchy-pkg-aur-add` for AUR packages
+- `anarchy-pkg-drop` - remove packages; use this instead of raw `pacman -R*`
+- `anarchy-notification-send` - send desktop notifications; do not call `notify-send` directly
+- `anarchy-hw-asus-rog` - detect ASUS ROG hardware (and similar `hw-*` commands)
 
-Commands installed by Omarchy's default package set are runtime invariants. Invoke them directly; do not add defensive `omarchy-cmd-present` / `omarchy-cmd-missing` checks around them. Use command-presence helpers only for genuinely optional dependencies or code that can run before the default package set is installed.
+Commands installed by Omarchy's default package set are runtime invariants. Invoke them directly; do not add defensive `anarchy-cmd-present` / `anarchy-cmd-missing` checks around them. Use command-presence helpers only for genuinely optional dependencies or code that can run before the default package set is installed.
 
 Exceptions are allowed for package-helper scripts where the helper may not be available yet, where the helper itself is being implemented, or where direct package-manager behavior is required.
 
@@ -106,7 +106,7 @@ Exceptions are allowed for package-helper scripts where the helper may not be av
 
 # Menu
 
-- The menu definition lives in `default/omarchy/omarchy-menu.jsonc`;
+- The menu definition lives in `default/anarchy/anarchy-menu.jsonc`;
   [`docs/menu.md`](docs/menu.md) covers the schema, guards, and providers.
 - Do not add `aliases` to new menu entries. Aliases are reserved for
   established alternate names users already type, kept for compatibility.
@@ -164,7 +164,7 @@ tests; follow [`agents/skills/visual-verification.md`](agents/skills/visual-veri
 To copy a default config to user config with automatic backup:
 
 ```bash
-omarchy-refresh-config hypr/hyprland.lua
+anarchy-refresh-config hypr/hyprland.lua
 ```
 
 This copies `$ANARCHY_PATH/config/hypr/hyprland.lua` to `~/.config/hypr/hyprland.lua`. The argument must be a plain relative path: an absolute path or any `..` segment is rejected before anything is copied. That check is lexical, so a symlink under `~/.config` is still followed and its target rewritten — which is what keeps symlink-managed dotfiles working.

@@ -129,7 +129,7 @@ def state_home() -> Path:
 
 
 def cache_root() -> Path:
-  """$XDG_CACHE_HOME/omarchy/agent-usage, where every collector caches."""
+  """$XDG_CACHE_HOME/anarchy/agent-usage, where every collector caches."""
   import collectors
   return collectors.cache_root()
 
@@ -140,11 +140,11 @@ _loaded = 0
 
 
 def load_collector(agent_id: str) -> Any:
-  """bin/omarchy-agent-usage-<id> as a fresh module. The shared module stays
+  """bin/anarchy-agent-usage-<id> as a fresh module. The shared module stays
   imported once, so anything patched on urllib reaches every load."""
   global _loaded
   _loaded += 1
-  path = ROOT / "bin" / f"omarchy-agent-usage-{agent_id}"
+  path = ROOT / "bin" / f"anarchy-agent-usage-{agent_id}"
   loader = importlib.machinery.SourceFileLoader(f"agent_usage_{agent_id.replace('-', '_')}_{_loaded}", str(path))
   spec = importlib.util.spec_from_loader(loader.name, loader)
   module = importlib.util.module_from_spec(spec)
@@ -157,7 +157,7 @@ def run_main(module: Any, *args: str) -> dict:
   """Run a loaded collector's main() with `args` and return the record it
   printed. A collector that exits non-zero or prints no record fails the test."""
   saved = sys.argv
-  sys.argv = [f"omarchy-agent-usage-{module.FIXTURE_ID}", *args]
+  sys.argv = [f"anarchy-agent-usage-{module.FIXTURE_ID}", *args]
   output = io.StringIO()
   try:
     with contextlib.redirect_stdout(output):
@@ -635,13 +635,13 @@ def opencode_auth(path: str | Path | None, provider: str, key: str) -> Path:
 
 
 def registry(agent_id: str, accounts: list, active: str | None = None, **switch: Any) -> Path:
-  """The accounts `omarchy agent account` registered: each account a dict or
+  """The accounts `anarchy agent account` registered: each account a dict or
   an id; `switch` adds the registry's own settings (threshold=90)."""
   entries = [{"id": account} if isinstance(account, str) else account for account in accounts]
   data: dict[str, Any] = {"accounts": entries, **switch}
   if active is not None:
     data["active"] = active
-  return write_json(state_home() / "omarchy" / "agents" / "accounts" / f"{agent_id}.json", data)
+  return write_json(state_home() / "anarchy" / "agents" / "accounts" / f"{agent_id}.json", data)
 
 
 # ------------------------------------------------------------------ caches
@@ -703,7 +703,7 @@ def _default_measure(record: dict) -> tuple:
 class Adapter:
   """What the contract checks need to know about one collector.
 
-  - `id`: the collector, bin/omarchy-agent-usage-<id>.
+  - `id`: the collector, bin/anarchy-agent-usage-<id>.
   - `plant()`: sign the sandbox in (a credential on disk or in os.environ),
     so a healthy service gives limits.
   - `answer`: FakeHttp routes for the healthy service. Its windows' resets

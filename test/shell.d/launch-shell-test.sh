@@ -23,17 +23,17 @@ shell_root="$test_tmp/root"
 launch_home="$test_tmp/home"
 launch_runtime="$test_tmp/runtime"
 startup_wallpaper="$test_tmp/Selected wallpaper.webp"
-mkdir -p "$fake_bin" "$shell_root/shell" "$launch_home/.local/state/omarchy/current" "$launch_runtime"
+mkdir -p "$fake_bin" "$shell_root/shell" "$launch_home/.local/state/anarchy/current" "$launch_runtime"
 touch "$startup_wallpaper"
-ln -s "$startup_wallpaper" "$launch_home/.local/state/omarchy/current/background"
+ln -s "$startup_wallpaper" "$launch_home/.local/state/anarchy/current/background"
 
 # Run a scratch copy of the supervisor with its 1s relaunch backoff and
 # 0.5s compositor probe shortened; the scenarios only need the waiting
 # to happen, not its real duration. The backoff stays well above the
 # 0.05s launch poll below so the signal case lands inside it.
-launch_shell_bin="$test_tmp/omarchy-launch-shell"
+launch_shell_bin="$test_tmp/anarchy-launch-shell"
 sed -e 's/^  sleep 1$/  sleep 0.3/' -e 's/sleep 0.5$/sleep 0.05/' \
-  "$ROOT/bin/omarchy-launch-shell" >"$launch_shell_bin"
+  "$ROOT/bin/anarchy-launch-shell" >"$launch_shell_bin"
 chmod +x "$launch_shell_bin"
 
 # Each launch consumes the next status from ANARCHY_TEST_QS_STATUSES; "run"
@@ -149,7 +149,7 @@ pass "the shell launches with Quickshell's config watcher, reload popup, crash h
 [[ $(<"$qs_env_log") == *"background=$startup_wallpaper" ]] || fail "the shell receives the resolved wallpaper path before startup" "$(<"$qs_env_log")"
 pass "the selected wallpaper can decode as soon as Quickshell starts"
 
-# The startup cover runs in-process inside omarchy-shell rather than spawning
+# The startup cover runs in-process inside anarchy-shell rather than spawning
 # a second Quickshell instance.
 [[ ! -s $cover_log ]] || fail "the launcher does not spawn a separate startup-cover process" "$(<"$cover_log")"
 pass "no separate startup-cover Quickshell process is spawned"

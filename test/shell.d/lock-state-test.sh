@@ -295,7 +295,7 @@ probeCtx.runExited(0)
 assertEqual(probeCtx.reloadVersion, 1, 're-probing overwritten A after switch-away bumps desktop reloadVersion')
 
 // Transient /background-transitions/ snapshots must not grow seenPathSignatures.
-probeCtx.path = '/home/user/.cache/omarchy/background-transitions/next-1234'
+probeCtx.path = '/home/user/.cache/anarchy/background-transitions/next-1234'
 probeCtx.sizeProbeOut.text = '1920 1080\nsig-tmp\n'
 probeCtx.runExited(0)
 assertEqual(probeCtx.seenPathSignatures[probeCtx.path], undefined, 'transient transition snapshot is not retained in seenPathSignatures')

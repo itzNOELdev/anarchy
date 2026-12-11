@@ -59,7 +59,7 @@ def atomic_write(path, text):
     return False
   path.parent.mkdir(parents=True, exist_ok=True)
   mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
-  fd, temporary = tempfile.mkstemp(prefix=".omarchy-input-", dir=path.parent)
+  fd, temporary = tempfile.mkstemp(prefix=".anarchy-input-", dir=path.parent)
   try:
     with os.fdopen(fd, "w") as file:
       file.write(text)
@@ -169,7 +169,7 @@ def transaction(config_home):
 
 def selection():
   vconsole = values(read(Path(os.environ.get("ANARCHY_VCONSOLE", "/etc/vconsole.conf"))))
-  preference = values(read(Path(os.environ.get("ANARCHY_INPUT_SELECTION", "/etc/omarchy/input-method"))))
+  preference = values(read(Path(os.environ.get("ANARCHY_INPUT_SELECTION", "/etc/anarchy/input-method"))))
   layout = vconsole.get("XKBLAYOUT", "us").split(",")[0] or "us"
   variant = vconsole.get("XKBVARIANT", "").split(",")[0]
   if preference.get("XKB_LAYOUT") in ("kr", "kr:kr104", "la") and vconsole.get("XKBLAYOUT", "us") == "us" and not variant:
@@ -220,7 +220,7 @@ FONT_VARIANTS = ("JP", "KR", "SC", "TC", "HK")
 
 
 def font_path(config_home):
-  return config_home / "fontconfig/conf.d/50-omarchy-input-method.conf"
+  return config_home / "fontconfig/conf.d/50-anarchy-input-method.conf"
 
 
 def font_set(config_home, variant):
@@ -323,7 +323,7 @@ def configure_inner(args, config_home, running):
             if any(item[0] == method for item in available_methods()):
               new_items.append([method, engine_layout(method, layout)])
             else:
-              print(f"Finish input setup after login: omarchy setup input {method}", file=sys.stderr)
+              print(f"Finish input setup after login: anarchy setup input {method}", file=sys.stderr)
           live_set(group, layout, new_items)
           if live_group()[1:] != (layout, new_items):
             live_set(group, old_layout, items)

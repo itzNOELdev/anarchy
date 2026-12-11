@@ -5,17 +5,17 @@
 
 var CRITICAL = 2
 
-// Omarchy's own action toasts and bare notify-send critical alerts get through
+// Anarchy's own action toasts and bare notify-send critical alerts get through
 // Do Not Disturb. Critical alone is not enough: chat apps send
 // critical to force visibility, under their own app name.
 function bypassesQuiet(row) {
   var app = String((row && row.app) || "")
-  if (app === "omarchy-action") return true
+  if (app === "anarchy-action") return true
   return app === "notify-send" && Number(row.urgency) === CRITICAL
 }
 
 // The buttons a card offers, in the order it draws them and the number keys
-// count them: copying each code it found, then an Omarchy sender's --action
+// count them: copying each code it found, then an Anarchy sender's --action
 // buttons, then the sender's own actions. A code's label is left to the card,
 // which translates it.
 function deeds(row, senderActions) {
@@ -37,7 +37,7 @@ function deeds(row, senderActions) {
 function isEphemeral(row) {
   if (row && row.transient === true) return true
   var app = String((row && row.app) || "")
-  return app === "notify-send" || app === "omarchy-action"
+  return app === "notify-send" || app === "anarchy-action"
 }
 
 // "silenced" (Do Not Disturb), "fullscreen" (active fullscreen window on the
@@ -52,10 +52,10 @@ function quietReason(row, doNotDisturb, fullscreen) {
 
 // A summary that opens with its own glyph ("󰂚  Silenced": one code point, two
 // spaces) already carries its mark, so the card drops the icon slot.
-// Omarchy's own marks (default/fonts/omarchy) sit at U+E900 and up, where the
+// Anarchy's own marks (default/fonts/anarchy) sit at U+E900 and up, where the
 // Nerd Font has devicons, so a glyph there must be drawn in the icon font by
 // name, as the menu does with iconFont, or it renders as a devicon.
-function omarchyGlyph(glyph) {
+function anarchyGlyph(glyph) {
   var code = String(glyph || "").codePointAt(0)
   return code >= 0xe900 && code <= 0xe9ff
 }

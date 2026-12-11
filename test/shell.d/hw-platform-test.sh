@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-detector="$ROOT/bin/omarchy-hw-platform"
+detector="$ROOT/bin/anarchy-hw-platform"
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 
@@ -41,7 +41,7 @@ fi
 
 # -p in the shebang is what keeps exported functions and BASH_ENV out, so an
 # ordinary Bash launch with a decoy -p argument is refused before it reads anything.
-for command in omarchy-hw-platform; do
+for command in anarchy-hw-platform; do
   if /usr/bin/bash "$ROOT/bin/$command" -p >/dev/null 2>"$test_tmp/error"; then
     fail "$command refuses an ordinary Bash launch"
   fi
@@ -232,16 +232,16 @@ for platform in x86 aarch64 aarch64-apple; do
   fake_platform "$test_tmp/arch-$platform" "$platform"
   arch_path="$test_tmp/arch-$platform/bin:$ROOT/bin:$PATH"
   if [[ $platform == "x86" ]]; then
-    PATH=$arch_path omarchy-hw-x86 || fail "x86: omarchy-hw-x86 accepts it"
-    ! PATH=$arch_path omarchy-hw-aarch64 || fail "x86: omarchy-hw-aarch64 rejects it"
+    PATH=$arch_path anarchy-hw-x86 || fail "x86: anarchy-hw-x86 accepts it"
+    ! PATH=$arch_path anarchy-hw-aarch64 || fail "x86: anarchy-hw-aarch64 rejects it"
   else
-    PATH=$arch_path omarchy-hw-aarch64 || fail "$platform: omarchy-hw-aarch64 accepts it"
-    ! PATH=$arch_path omarchy-hw-x86 || fail "$platform: omarchy-hw-x86 rejects it"
+    PATH=$arch_path anarchy-hw-aarch64 || fail "$platform: anarchy-hw-aarch64 accepts it"
+    ! PATH=$arch_path anarchy-hw-x86 || fail "$platform: anarchy-hw-x86 rejects it"
   fi
 done
-pass "omarchy-hw-x86 and omarchy-hw-aarch64 split every platform by its CPU"
+pass "anarchy-hw-x86 and anarchy-hw-aarch64 split every platform by its CPU"
 
-# omarchy-hw-pci matches sysfs PCI IDs and class prefixes without invoking lspci.
+# anarchy-hw-pci matches sysfs PCI IDs and class prefixes without invoking lspci.
 pci_root="$test_tmp/pci"
 mkdir -p "$pci_root/0000:00:02.0" "$pci_root/0000:00:1f.3" "$pci_root/0000:01:00.0"
 printf '0x8086\n' >"$pci_root/0000:00:02.0/vendor"
@@ -254,15 +254,15 @@ printf '0x14e4\n' >"$pci_root/0000:01:00.0/vendor"
 printf '0x1570\n' >"$pci_root/0000:01:00.0/device"
 printf '0x048000\n' >"$pci_root/0000:01:00.0/class"
 
-ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" 14e4:1570 || fail "omarchy-hw-pci matches an exact vendor:device"
-! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" 14e4:43a0 || fail "omarchy-hw-pci rejects a missing device"
-ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 03 8086:* || fail "omarchy-hw-pci matches a vendor wildcard with class prefix"
-! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 03 1002:* || fail "omarchy-hw-pci rejects an absent GPU vendor"
-ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 0401,0403 8086:* || fail "omarchy-hw-pci matches comma-separated class prefixes"
-! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-pci" --class 0401,0403 14e4:* || fail "omarchy-hw-pci enforces class prefix"
-pass "omarchy-hw-pci matches PCI vendor/device IDs and classes from sysfs"
+ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/anarchy-hw-pci" 14e4:1570 || fail "anarchy-hw-pci matches an exact vendor:device"
+! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/anarchy-hw-pci" 14e4:43a0 || fail "anarchy-hw-pci rejects a missing device"
+ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/anarchy-hw-pci" --class 03 8086:* || fail "anarchy-hw-pci matches a vendor wildcard with class prefix"
+! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/anarchy-hw-pci" --class 03 1002:* || fail "anarchy-hw-pci rejects an absent GPU vendor"
+ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/anarchy-hw-pci" --class 0401,0403 8086:* || fail "anarchy-hw-pci matches comma-separated class prefixes"
+! ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/anarchy-hw-pci" --class 0401,0403 14e4:* || fail "anarchy-hw-pci enforces class prefix"
+pass "anarchy-hw-pci matches PCI vendor/device IDs and classes from sysfs"
 
-# omarchy-hw-intel-sof matches only Intel SOF DSP classes (0x040100, 0x040380)
+# anarchy-hw-intel-sof matches only Intel SOF DSP classes (0x040100, 0x040380)
 # and skips legacy Intel HD Audio (0x040300) and non-Intel audio controllers.
 sof_legacy="$test_tmp/pci-sof-legacy"
 sof_dsp="$test_tmp/pci-sof-dsp"
@@ -278,31 +278,31 @@ printf '0x1022\n' >"$sof_amd/0000:00:08.1/vendor"
 printf '0x15e2\n' >"$sof_amd/0000:00:08.1/device"
 printf '0x040380\n' >"$sof_amd/0000:00:08.1/class"
 
-PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/omarchy-hw-intel-sof" ||
-  fail "omarchy-hw-intel-sof matches Intel SOF audio (0x040380)"
-PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_dsp" "$ROOT/bin/omarchy-hw-intel-sof" ||
-  fail "omarchy-hw-intel-sof matches Intel DSP-only audio (0x040100)"
-! PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_legacy" "$ROOT/bin/omarchy-hw-intel-sof" ||
-  fail "omarchy-hw-intel-sof rejects legacy Intel HD Audio (0x040300)"
-! PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_amd" "$ROOT/bin/omarchy-hw-intel-sof" ||
-  fail "omarchy-hw-intel-sof rejects non-Intel audio (0x040380)"
-pass "omarchy-hw-intel-sof matches Intel SOF DSP classes and skips legacy HDA"
+PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$pci_root" "$ROOT/bin/anarchy-hw-intel-sof" ||
+  fail "anarchy-hw-intel-sof matches Intel SOF audio (0x040380)"
+PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_dsp" "$ROOT/bin/anarchy-hw-intel-sof" ||
+  fail "anarchy-hw-intel-sof matches Intel DSP-only audio (0x040100)"
+! PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_legacy" "$ROOT/bin/anarchy-hw-intel-sof" ||
+  fail "anarchy-hw-intel-sof rejects legacy Intel HD Audio (0x040300)"
+! PATH="$ROOT/bin:$PATH" ANARCHY_PCI_DEVICES_PATH="$sof_amd" "$ROOT/bin/anarchy-hw-intel-sof" ||
+  fail "anarchy-hw-intel-sof rejects non-Intel audio (0x040380)"
+pass "anarchy-hw-intel-sof matches Intel SOF DSP classes and skips legacy HDA"
 
-# omarchy-hw-dell-xps-haptic-touchpad matches both x86 (VEN_06CB:00) and
+# anarchy-hw-dell-xps-haptic-touchpad matches both x86 (VEN_06CB:00) and
 # NVIDIA N1x (DELL06CB:00) Synaptics haptic touchpads on Dell XPS laptops.
 xps_bin="$test_tmp/xps-bin"
 non_xps_bin="$test_tmp/non-xps-bin"
 mkdir -p "$xps_bin" "$non_xps_bin" "$test_tmp/i2c-ven/i2c-VEN_06CB:00" "$test_tmp/i2c-dell/i2c-DELL06CB:00" "$test_tmp/i2c-empty"
-printf '#!/bin/bash\n[[ ${1:-} == "XPS" ]]\n' >"$xps_bin/omarchy-hw-match"
-printf '#!/bin/bash\nexit 1\n' >"$non_xps_bin/omarchy-hw-match"
-chmod +x "$xps_bin/omarchy-hw-match" "$non_xps_bin/omarchy-hw-match"
+printf '#!/bin/bash\n[[ ${1:-} == "XPS" ]]\n' >"$xps_bin/anarchy-hw-match"
+printf '#!/bin/bash\nexit 1\n' >"$non_xps_bin/anarchy-hw-match"
+chmod +x "$xps_bin/anarchy-hw-match" "$non_xps_bin/anarchy-hw-match"
 
-PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-ven" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
-  fail "omarchy-hw-dell-xps-haptic-touchpad matches i2c-VEN_06CB:00 on XPS"
-PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-dell" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
-  fail "omarchy-hw-dell-xps-haptic-touchpad matches i2c-DELL06CB:00 on XPS"
-! PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-empty" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
-  fail "omarchy-hw-dell-xps-haptic-touchpad rejects XPS without a Synaptics haptic touchpad"
-! PATH="$non_xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-dell" "$ROOT/bin/omarchy-hw-dell-xps-haptic-touchpad" ||
-  fail "omarchy-hw-dell-xps-haptic-touchpad rejects non-XPS machines"
-pass "omarchy-hw-dell-xps-haptic-touchpad matches x86 and N1x Dell XPS haptic touchpads"
+PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-ven" "$ROOT/bin/anarchy-hw-dell-xps-haptic-touchpad" ||
+  fail "anarchy-hw-dell-xps-haptic-touchpad matches i2c-VEN_06CB:00 on XPS"
+PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-dell" "$ROOT/bin/anarchy-hw-dell-xps-haptic-touchpad" ||
+  fail "anarchy-hw-dell-xps-haptic-touchpad matches i2c-DELL06CB:00 on XPS"
+! PATH="$xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-empty" "$ROOT/bin/anarchy-hw-dell-xps-haptic-touchpad" ||
+  fail "anarchy-hw-dell-xps-haptic-touchpad rejects XPS without a Synaptics haptic touchpad"
+! PATH="$non_xps_bin:$ROOT/bin:$PATH" ANARCHY_I2C_DEVICES_PATH="$test_tmp/i2c-dell" "$ROOT/bin/anarchy-hw-dell-xps-haptic-touchpad" ||
+  fail "anarchy-hw-dell-xps-haptic-touchpad rejects non-XPS machines"
+pass "anarchy-hw-dell-xps-haptic-touchpad matches x86 and N1x Dell XPS haptic touchpads"

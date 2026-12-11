@@ -1,8 +1,8 @@
 [Metadata]
-Name=Omarchy
+Name=Anarchy
 Version=1
-Author=Omarchy
-Description=Generated from the current Omarchy theme
+Author=Anarchy
+Description=Generated from the current Anarchy theme
 ScaleWithDPI=True
 
 [InputPanel]

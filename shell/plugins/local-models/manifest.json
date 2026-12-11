@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.local-models",
+  "id": "anarchy.local-models",
   "name": "Local Models",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Anarchy",
   "license": "MIT",
   "description": "Follows the models running on hardware you own and sets up the coding models the agents panel adds.",
   "kinds": [

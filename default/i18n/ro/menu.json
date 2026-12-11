@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Scurtături"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Canal"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Repornește în Tiny",
-    "description": "Doar Hyprland, pentru memorie redusă sau ca modalitate de revenire. Fără blocare la repaus. Până la omarchy system tiny off"
+    "description": "Doar Hyprland, pentru memorie redusă sau ca modalitate de revenire. Fără blocare la repaus. Până la anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

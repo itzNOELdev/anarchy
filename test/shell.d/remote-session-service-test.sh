@@ -36,7 +36,7 @@ cleanup() {
   fi
   qml_fixture_cleanup
   if (( rule_initialized )); then
-    if ! eval_hyprctl "if omarchy_test_capture_run == \"$run_id\" then omarchy_test_capture_run = nil; hl.window_rule({ name = \"omarchy-test-remote-screen-share\", enabled = false }); omarchy_test_capture_rule = nil; omarchy_test_capture_owner = nil; omarchy_test_closed_capture_owners = nil end"; then
+    if ! eval_hyprctl "if anarchy_test_capture_run == \"$run_id\" then anarchy_test_capture_run = nil; hl.window_rule({ name = \"anarchy-test-remote-screen-share\", enabled = false }); anarchy_test_capture_rule = nil; anarchy_test_capture_owner = nil; anarchy_test_closed_capture_owners = nil end"; then
       if (( status == 0 )); then
         status=1
       fi
@@ -46,11 +46,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Live desktop omarchy-shell also runs remote-session/Service.qml against the
+# Live desktop anarchy-shell also runs remote-session/Service.qml against the
 # same Hyprland compositor when ANARCHY_TEST_USE_LIVE_COMPOSITOR=1. Give the
 # fixture its own Hyprland Lua namespace, a non-matching window class, and a
 # per-run guard so the two services never overwrite each other's
-# omarchy_capture_owner, lower live screen-share protection, or undo cleanup.
+# anarchy_capture_owner, lower live screen-share protection, or undo cleanup.
 cat >"$QML_FIXTURE_TMP/bin/hyprctl" <<SH
 #!/bin/bash
 if [[ \${1:-} != "eval" ]] || (( \$# != 2 )); then
@@ -58,18 +58,18 @@ if [[ \${1:-} != "eval" ]] || (( \$# != 2 )); then
   exit 1
 fi
 lua=\$2
-assert_re='^(assert\(omarchy_closed_capture_owners\["[0-9]+-[a-z0-9]*"\]\); )?(assert\(omarchy_capture_owner == "[0-9]+-[a-z0-9]*"\); )?assert\(omarchy_test_capture_rule:is_enabled\(\) == (true|false)\)$'
-mutate_re='^omarchy_closed_capture_owners = omarchy_closed_capture_owners or \{\}; (omarchy_closed_capture_owners\["[0-9]+-[a-z0-9]*"\] = true; if omarchy_capture_owner == "[0-9]+-[a-z0-9]*" then |if not omarchy_closed_capture_owners\["[0-9]+-[a-z0-9]*"\] then omarchy_capture_owner = "[0-9]+-[a-z0-9]*"; )hl\.window_rule\(\{ name = "omarchy-remote-screen-share", match = \{ class = "\.\*" \}, no_screen_share = false, enabled = (true|false) \}\); end$'
+assert_re='^(assert\(anarchy_closed_capture_owners\["[0-9]+-[a-z0-9]*"\]\); )?(assert\(anarchy_capture_owner == "[0-9]+-[a-z0-9]*"\); )?assert\(anarchy_test_capture_rule:is_enabled\(\) == (true|false)\)$'
+mutate_re='^anarchy_closed_capture_owners = anarchy_closed_capture_owners or \{\}; (anarchy_closed_capture_owners\["[0-9]+-[a-z0-9]*"\] = true; if anarchy_capture_owner == "[0-9]+-[a-z0-9]*" then |if not anarchy_closed_capture_owners\["[0-9]+-[a-z0-9]*"\] then anarchy_capture_owner = "[0-9]+-[a-z0-9]*"; )hl\.window_rule\(\{ name = "anarchy-remote-screen-share", match = \{ class = "\.\*" \}, no_screen_share = false, enabled = (true|false) \}\); end$'
 if [[ \$lua =~ \$assert_re ]]; then
-  lua=\${lua//omarchy_capture_owner/omarchy_test_capture_owner}
-  lua=\${lua//omarchy_closed_capture_owners/omarchy_test_closed_capture_owners}
-  exec $(printf "%q" "$real_hyprctl") eval "assert(omarchy_test_capture_run == \"$(printf "%s" "$run_id")\"); \$lua"
+  lua=\${lua//anarchy_capture_owner/anarchy_test_capture_owner}
+  lua=\${lua//anarchy_closed_capture_owners/anarchy_test_closed_capture_owners}
+  exec $(printf "%q" "$real_hyprctl") eval "assert(anarchy_test_capture_run == \"$(printf "%s" "$run_id")\"); \$lua"
 elif [[ \$lua =~ \$mutate_re ]]; then
-  lua=\${lua//'name = "omarchy-remote-screen-share"'/'name = "omarchy-test-remote-screen-share"'}
-  lua=\${lua//'match = { class = ".*" }'/'match = { class = "^omarchy-remote-session-test-never-match$" }'}
-  lua=\${lua//omarchy_capture_owner/omarchy_test_capture_owner}
-  lua=\${lua//omarchy_closed_capture_owners/omarchy_test_closed_capture_owners}
-  exec $(printf "%q" "$real_hyprctl") eval "if omarchy_test_capture_run == \"$(printf "%s" "$run_id")\" then \$lua end"
+  lua=\${lua//'name = "anarchy-remote-screen-share"'/'name = "anarchy-test-remote-screen-share"'}
+  lua=\${lua//'match = { class = ".*" }'/'match = { class = "^anarchy-remote-session-test-never-match$" }'}
+  lua=\${lua//anarchy_capture_owner/anarchy_test_capture_owner}
+  lua=\${lua//anarchy_closed_capture_owners/anarchy_test_closed_capture_owners}
+  exec $(printf "%q" "$real_hyprctl") eval "if anarchy_test_capture_run == \"$(printf "%s" "$run_id")\" then \$lua end"
 else
   echo "unexpected hyprctl eval payload in remote-session test: \$lua" >&2
   exit 1
@@ -78,7 +78,7 @@ SH
 chmod +x "$QML_FIXTURE_TMP/bin/hyprctl"
 
 # Launch the stub directly under a per-test process name so no process named
-# gliff-server is ever visible to a live omarchy-shell, and a real gliff-server
+# gliff-server is ever visible to a live anarchy-shell, and a real gliff-server
 # session cannot break this fixture's idle or peer assertions.
 cat >"$QML_FIXTURE_TMP/bin/$stub_name" <<'SH'
 #!/bin/bash
@@ -99,7 +99,7 @@ SH
 chmod +x "$QML_FIXTURE_TMP/bin/pgrep"
 
 rule_initialized=1
-eval_hyprctl "omarchy_test_capture_run = \"$run_id\"; omarchy_test_capture_owner = nil; omarchy_test_closed_capture_owners = nil; omarchy_test_capture_rule = hl.window_rule({ name = \"omarchy-test-remote-screen-share\", match = { class = \"^omarchy-remote-session-test-never-match$\" }, enabled = false })"
+eval_hyprctl "anarchy_test_capture_run = \"$run_id\"; anarchy_test_capture_owner = nil; anarchy_test_closed_capture_owners = nil; anarchy_test_capture_rule = hl.window_rule({ name = \"anarchy-test-remote-screen-share\", match = { class = \"^anarchy-remote-session-test-never-match$\" }, enabled = false })"
 
 ANARCHY_QML_TEST_STUB_BIN="$QML_FIXTURE_TMP/bin/$stub_name" \
 ANARCHY_QML_TEST_STUB_PID="$QML_FIXTURE_TMP/stub.pid" \

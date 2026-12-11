@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Kilo
+Comment=Start Kilo in a terminal
+Exec=anarchy-agent --agent kilo --app-id=org.anarchy.kilo
+Icon=anarchy-agent-kilo
+X-Anarchy-Titlebar-Icon=anarchy-agent-kilo-logo
+StartupWMClass=org.anarchy.kilo
+Terminal=false
+Type=Application
+Categories=Development;
+X-Anarchy-Dock-Click=new

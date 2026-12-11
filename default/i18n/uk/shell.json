@@ -180,7 +180,7 @@
   "bar.nightLight": "Нічний режим",
   "bar.passwordlessSudoDisableFailed": "Не вдалося вимкнути sudo без пароля",
   "bar.passwordlessSudoDisableFailedBody": "Перевірте конфігурацію sudo і спробуйте ще раз.",
-  "bar.pendingUpdates": "Очікувані оновлення Omarchy",
+  "bar.pendingUpdates": "Очікувані оновлення Anarchy",
   "bar.remoteSession": "Віддалений сеанс",
   "bar.remoteSessionFrom": "Віддалений сеанс з %1",
   "bar.screenRecording": "Запис екрана",

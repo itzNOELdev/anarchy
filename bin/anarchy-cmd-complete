@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# anarchy:summary=Print what Tab offers after the words of an anarchy command line
+# anarchy:args=[word...]
+# anarchy:hidden=true
+
+# Takes the words typed after `anarchy`, the last one the word being completed
+# (empty for the next word), and prints the candidates Tab offers for it in the
+# terminal, one per line, from the same completion function. Tiny's launcher
+# (anarchy-tiny-launcher) completes commands with it.
+
+source "$ANARCHY_PATH/default/bash/completions"
+
+if (( $# == 0 )); then
+  COMP_WORDS=(anarchy "")
+else
+  COMP_WORDS=(anarchy "$@")
+fi
+COMP_CWORD=$((${#COMP_WORDS[@]} - 1))
+
+_anarchy_complete
+if (( ${#COMPREPLY[@]} > 0 )); then
+  printf '%s\n' "${COMPREPLY[@]}"
+fi

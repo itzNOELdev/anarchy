@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# anarchy:summary=Edit, set, or reset screensaver branding
+# anarchy:group=branding
+# anarchy:name=screensaver
+# anarchy:args=<image|text|reset>
+# anarchy:examples=anarchy branding screensaver image | anarchy branding screensaver text | anarchy branding screensaver reset
+
+set -euo pipefail
+
+case "${1:-}" in
+image)
+  image=$(anarchy-file-select --title "$(anarchy-i18n branding.pickScreensaverImage)" --extensions "png svg")
+  if anarchy-transcode-ascii "$image" ~/.config/anarchy/branding/screensaver.txt; then
+    anarchy-launch-screensaver force >/dev/null 2>&1
+  fi
+  ;;
+text)
+  anarchy-launch-editor ~/.config/anarchy/branding/screensaver.txt >/dev/null 2>&1 && anarchy-launch-screensaver force >/dev/null 2>&1
+  ;;
+reset)
+  cp "$ANARCHY_PATH/logo.txt" ~/.config/anarchy/branding/screensaver.txt && anarchy-launch-screensaver force >/dev/null 2>&1
+  ;;
+*)
+  echo "Usage: anarchy-branding-screensaver <image|text|reset>" >&2
+  exit 1
+  ;;
+esac

@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# omarchy-drive-password against fake drives. findmnt and lsblk describe a
+# anarchy-drive-password against fake drives. findmnt and lsblk describe a
 # system drive under / and a data drive, and blkid has the empty cache a user
 # sees until root runs blkid in that boot; cryptsetup is either a slot-table fake
 # or the real binary on file-backed volumes; a chpasswd fake shows the login and
@@ -18,7 +18,7 @@ old_password=old-password
 new_password='new pass:word'
 recovery_key=recovery-passphrase
 data_password=data-password
-journal=$tmp/state/omarchy/drive-password.state
+journal=$tmp/state/anarchy/drive-password.state
 
 mkdir -p "$tmp/bin" "$tmp/real" "$tmp/dev"
 
@@ -64,7 +64,7 @@ fi
 cat "$TEST_TMP/root-ancestry"
 SH
 
-cat >"$tmp/bin/omarchy-drive-select" <<'SH'
+cat >"$tmp/bin/anarchy-drive-select" <<'SH'
 #!/bin/bash
 printf '%s\n' "$@" >"$TEST_TMP/offered"
 cat "$TEST_TMP/select"
@@ -308,7 +308,7 @@ attempt() {
   echo "$crash_at" >"$tmp/crash-at"
   : >"$tmp/trace"
   {
-    CRASH_AT=$crash_at bash -c 'TEST_PID=$$ exec bash ${TEST_TRACE:+-x} "$0" "$@"' "$ROOT/bin/omarchy-drive-password" "${run_args[@]}"
+    CRASH_AT=$crash_at bash -c 'TEST_PID=$$ exec bash ${TEST_TRACE:+-x} "$0" "$@"' "$ROOT/bin/anarchy-drive-password" "${run_args[@]}"
   } >>"$tmp/output" 2>&1
 }
 
@@ -416,7 +416,7 @@ for run_spec in "${matrix[@]}"; do
         tmp=$(mktemp -d "$parent_tmp/step-$step.XXXXXX")
         mkdir -p "$tmp/dev"
         ln -s "$parent_tmp/bin" "$parent_tmp/real" "$parent_tmp/x86" "$parent_tmp/crash.sh" "$tmp/"
-        journal=$tmp/state/omarchy/drive-password.state
+        journal=$tmp/state/anarchy/drive-password.state
         data=$tmp/dev/data
         export TEST_TMP=$tmp XDG_STATE_HOME=$tmp/state
         use "$spec_backend" "$spec_platform"

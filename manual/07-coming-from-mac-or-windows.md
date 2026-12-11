@@ -41,7 +41,7 @@ Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and i
 | Printers & Scanners | _Print Settings_ in the apps grid (`Super + Alt + Space`). See [how do I add a printer?](51-faq.md#how-do-i-add-a-printer) |
 | Notification Center | Notification history on `Super + Shift + Alt + ,` |
 | Time Machine (for the system) | Automatic [system snapshots](48-system-snapshots.md) on every update |
-| App Store / downloading an installer | _Install_ in the menu, or `omarchy pkg add`. See [other packages](17-other-packages.md) |
+| App Store / downloading an installer | _Install_ in the menu, or `anarchy pkg add`. See [other packages](17-other-packages.md) |
 | System Settings / Control Panel | _Setup_ in the menu, which edits plain config files. See [dotfiles](44-dotfiles.md) |
 | Finder / File Explorer | Files, on `Super + Shift + F`. See [desktop apps](20-guis.md#files) |
 | Safari / Edge | Google Chrome on `Super + Shift + Return`; pick another under _Setup > Defaults > Browser_. See [browsers](18-browsers.md) |

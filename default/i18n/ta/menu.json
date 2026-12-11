@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "விசைப்பிணைப்புகள்"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "சேனல்"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Tiny மறுதொடக்கம்",
-    "description": "Hyprland மட்டும், குறைந்த நினைவகத்திற்காக அல்லது மீட்பு வழியாக. உறக்கத்தில் எதுவும் பூட்டாது. omarchy system tiny off வரை"
+    "description": "Hyprland மட்டும், குறைந்த நினைவகத்திற்காக அல்லது மீட்பு வழியாக. உறக்கத்தில் எதுவும் பூட்டாது. anarchy system tiny off வரை"
   },
   "setup.security.ssh": {
     "label": "SSH"

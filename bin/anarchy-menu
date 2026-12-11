@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# anarchy:summary=Control the Anarchy menu (toggle / summon / close / refresh)
+# anarchy:args=[toggle|summon|close|refresh|ping] [route]
+# anarchy:examples=anarchy menu | anarchy menu toggle system | anarchy menu summon appearance.theme | anarchy menu refresh
+
+# Thin wrapper around the standard plugin IPC surface. The menu is the
+# first-party `anarchy.menu` plugin; routes are passed as JSON payload.
+
+set -euo pipefail
+
+verb="${1-toggle}"
+route="${2-root}"
+
+menu_payload() {
+  jq -nc --arg menu "$1" '{ menu: $menu }'
+}
+
+case "$verb" in
+  toggle)
+    exec anarchy-shell shell toggle anarchy.menu "$(menu_payload "$route")"
+    ;;
+  summon)
+    exec anarchy-shell shell summon anarchy.menu "$(menu_payload "$route")"
+    ;;
+  close)
+    exec anarchy-shell shell hide anarchy.menu
+    ;;
+  refresh | ping)
+    exec anarchy-shell shell call anarchy.menu "$verb" "{}"
+    ;;
+  -h | --help | help)
+    cat <<USAGE
+Usage: anarchy menu [verb] [route]
+
+Verbs:
+  toggle [route]   Open the menu at <route>, or close it if already open. Default verb.
+  summon [route]   Always open the menu (no close-if-visible toggle).
+  close            Close the menu if it is visible.
+  refresh          Re-parse the menu JSONC files.
+  ping             Health check.
+
+Route is an item id (e.g. setup.power) or alias (e.g. power). Defaults to
+"root", which opens the top-level menu.
+USAGE
+    exit 0
+    ;;
+  *)
+    echo "anarchy-menu: unknown verb '$verb'. Try 'anarchy menu --help'." >&2
+    exit 2
+    ;;
+esac

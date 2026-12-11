@@ -34,7 +34,7 @@ hl = {
 }
 dofile(os.getenv("ROOT") .. "/default/hypr/looknfeel.lua")
 assert(set["misc.bell_sound"] == (supported and "none" or nil))
-assert(set["misc.startup_hold_layer"] == (supported and "overlay:omarchy-background" or nil))
+assert(set["misc.startup_hold_layer"] == (supported and "overlay:anarchy-background" or nil))
 assert(set["misc.disable_watchdog_warning"] == (supported or nil))
 assert(set["cursor.hide_at_startup"] == (supported or nil))
 LUA
@@ -72,7 +72,7 @@ require("default.hypr.bindings.applications")
 LUA
 }
 
-run_omarchy_bindings() {
+run_anarchy_bindings() {
   local home="$1"
   local prelude="${2:-}"
 
@@ -128,7 +128,7 @@ hl = setmetatable({
   end,
 })
 
-require("default.hypr.omarchy")
+require("default.hypr.anarchy")
 LUA
 }
 
@@ -144,27 +144,27 @@ pass "default application bindings load from package defaults"
 
 no_bindings_home="$tmpdir/no-bindings-home"
 mkdir -p "$no_bindings_home"
-no_bindings_output=$(run_omarchy_bindings "$no_bindings_home" 'omarchy_default_bindings = false') ||
-  fail "default binding variable disables all Omarchy bindings"
-[[ -z $no_bindings_output ]] || fail "default binding variable disables all Omarchy bindings" "$no_bindings_output"
-pass "default binding variable disables all Omarchy bindings"
+no_bindings_output=$(run_anarchy_bindings "$no_bindings_home" 'anarchy_default_bindings = false') ||
+  fail "default binding variable disables all Anarchy bindings"
+[[ -z $no_bindings_output ]] || fail "default binding variable disables all Anarchy bindings" "$no_bindings_output"
+pass "default binding variable disables all Anarchy bindings"
 
 dictation_home="$tmpdir/dictation-home"
 missing_bin="$tmpdir/missing-bin"
-mkdir -p "$dictation_home/.config/omarchy/defaults" "$missing_bin"
+mkdir -p "$dictation_home/.config/anarchy/defaults" "$missing_bin"
 ln -s "$(command -v lua)" "$missing_bin/lua"
 ln -s "$(command -v lspci)" "$missing_bin/lspci"
 ln -s "$(command -v sort)" "$missing_bin/sort"
-dictation_output=$(PATH="$missing_bin" run_omarchy_bindings "$dictation_home") ||
+dictation_output=$(PATH="$missing_bin" run_anarchy_bindings "$dictation_home") ||
   fail "unconfigured dictation leaves application shortcuts available"
 if grep -Fq 'dictation' <<<"$dictation_output"; then fail "unconfigured dictation leaves application shortcuts available"; fi
-printf 'future-backend\n' > "$dictation_home/.config/omarchy/defaults/dictation"
-dictation_output=$(PATH="$missing_bin" run_omarchy_bindings "$dictation_home") ||
+printf 'future-backend\n' > "$dictation_home/.config/anarchy/defaults/dictation"
+dictation_output=$(PATH="$missing_bin" run_anarchy_bindings "$dictation_home") ||
   fail "a selected backend that is not installed leaves application shortcuts available"
 if grep -Fq 'dictation' <<<"$dictation_output"; then fail "a selected backend that is not installed leaves application shortcuts available"; fi
 printf '#!/bin/bash\nexit 0\n' > "$missing_bin/future-backend"
 chmod +x "$missing_bin/future-backend"
-dictation_output=$(PATH="$missing_bin" run_omarchy_bindings "$dictation_home")
+dictation_output=$(PATH="$missing_bin" run_anarchy_bindings "$dictation_home")
 for binding in \
   $'ALT + SPACE\tToggle dictation' \
   $'ALT + Alt_R\tStart dictation (push-to-talk)' \
@@ -193,7 +193,7 @@ pass "missing Lazydocker skips its Docker shortcut"
 # The original scratchpad stays separate from the Quake console.
 scratchpad_home="$tmpdir/scratchpad-home"
 mkdir -p "$scratchpad_home"
-scratchpad_output=$(run_omarchy_bindings "$scratchpad_home")
+scratchpad_output=$(run_anarchy_bindings "$scratchpad_home")
 grep -Fqx $'SUPER + S	Toggle scratchpad' <<<"$scratchpad_output" ||
   fail "scratchpad keeps its existing toggle binding"
 grep -Fqx $'SUPER + code:49	Toggle Quake console' <<<"$scratchpad_output" ||
@@ -209,9 +209,9 @@ pass "scratchpad and Quake console have separate bindings"
 # types a letter there instead: F on bépo, where it would take Super + F.
 slash_key() {
   local home="$tmpdir/layout-$1-$2"
-  mkdir -p "$home/.config/omarchy"
-  printf 'XKBLAYOUT=%s\nXKBVARIANT=%s\n' "$1" "$2" >"$home/.config/omarchy/keyboard-layouts"
-  run_omarchy_bindings "$home" | awk -F '\t' '$2 == "Monitor scaling up" { print $1 }'
+  mkdir -p "$home/.config/anarchy"
+  printf 'XKBLAYOUT=%s\nXKBVARIANT=%s\n' "$1" "$2" >"$home/.config/anarchy/keyboard-layouts"
+  run_anarchy_bindings "$home" | awk -F '\t' '$2 == "Monitor scaling up" { print $1 }'
 }
 [[ $(slash_key us "") == "SUPER + SLASH" ]] || fail "/ binds stay on / where it types without Shift" "$(slash_key us "")"
 [[ $(slash_key dk "") == "SUPER + code:61" ]] || fail "/ binds move to the key left of right Shift where / needs Shift" "$(slash_key dk "")"
@@ -225,7 +225,7 @@ pass "/ binds follow the leading keyboard layout"
 # claim on SUPER + CTRL + a number is a collision with one of these.
 panels_home="$tmpdir/panels-home"
 mkdir -p "$panels_home"
-panels_output=$(run_omarchy_bindings "$panels_home")
+panels_output=$(run_anarchy_bindings "$panels_home")
 for panel in 1 2 3 4 5 6 7 8 9; do
   grep -Fqx "SUPER + CTRL + code:$((panel + 9))"$'\t'"Bar panel $panel" <<<"$panels_output" ||
     fail "bar panel hotkeys count the right section" "$panel"
@@ -274,7 +274,7 @@ assert(#native == 3 and native[1].kind == "tag" and native[1].tag == "+steam-gam
 assert(native[2].kind == "tag" and native[2].tag == "+game", "native game not tagged as a game")
 assert(native[3].kind == "fullscreen" and native[3].mode == "fullscreen" and native[3].action == "set", "native game not fullscreened")
 
-local on_float_ws = check({ class = "Gamedevtycoon64-bin", pid = game_pid, floating = true, fullscreen = 0, tags = { "omarchy-mode-opened*" } })
+local on_float_ws = check({ class = "Gamedevtycoon64-bin", pid = game_pid, floating = true, fullscreen = 0, tags = { "anarchy-mode-opened*" } })
 assert(#on_float_ws == 3 and on_float_ws[3].kind == "fullscreen", "native game on floating workspace not fullscreened")
 
 assert(#check({ class = "Gamedevtycoon64-bin", pid = game_pid, floating = true, fullscreen = 0, tags = {} }) == 0, "floating game dialog should stay floating")

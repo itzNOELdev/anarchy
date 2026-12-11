@@ -24,7 +24,7 @@ export PATH="$mock_bin:$ROOT/bin:$PATH"
 
 touch "$test_home/.local/bin/uv" "$test_home/.local/bin/uvx" "$test_home/.cargo/bin/uv"
 : >"$mise_log"
-bash "$ROOT/bin/omarchy-remove-dev-env" python >/dev/null
+bash "$ROOT/bin/anarchy-remove-dev-env" python >/dev/null
 grep -Fx 'uninstall python --all' "$mise_log" >/dev/null || fail "Python removal uninstalls mise Python"
 grep -Fx 'rm -g python' "$mise_log" >/dev/null || fail "Python removal removes the global Python declaration"
 grep -q 'uv' "$mise_log" && fail "Python removal does not remove the independent uv tool"

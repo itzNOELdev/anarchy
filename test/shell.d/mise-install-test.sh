@@ -11,7 +11,7 @@ bin="$home/.local/bin"
 mkdir -p "$bin"
 
 retire() {
-  HOME="$home" "$ROOT/bin/omarchy-mise-install" "$@"
+  HOME="$home" "$ROOT/bin/anarchy-mise-install" "$@"
 }
 
 wrapper() {

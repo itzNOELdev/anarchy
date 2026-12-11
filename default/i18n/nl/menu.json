@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Sneltoetsen"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Kanaal"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Herstart in Tiny",
-    "description": "Alleen Hyprland, voor weinig geheugen of als noodtoegang. Niets vergrendelt in slaapstand. Tot omarchy system tiny off"
+    "description": "Alleen Hyprland, voor weinig geheugen of als noodtoegang. Niets vergrendelt in slaapstand. Tot anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

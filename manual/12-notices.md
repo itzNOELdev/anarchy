@@ -45,9 +45,9 @@ Nothing is lost, though. Put the last few back on screen, held back or not, with
 
 ![A weather notice with the current temperature, wind, humidity, and a three-day forecast](images/notice-weather.webp)
 
-The location is detected from your IP address, which is usually close enough, but not always. You can pin it down with `omarchy weather location --set Malibu`, or be exact about it by adding coordinates: `omarchy weather location --set Malibu 34.0259,-118.7798`. Run `omarchy weather location` on its own to see where it thinks you are, and `--clear` to go back to auto-detection.
+The location is detected from your IP address, which is usually close enough, but not always. You can pin it down with `anarchy weather location --set Malibu`, or be exact about it by adding coordinates: `anarchy weather location --set Malibu 34.0259,-118.7798`. Run `anarchy weather location` on its own to see where it thinks you are, and `--clear` to go back to auto-detection.
 
-Units (°C or °F) follow the pinned place's country when one is saved, and picking a search suggestion saves its country for you. From the terminal, pass a two-letter country code: `omarchy weather location --set Melbourne -37.8136,144.9631 --country AU` keeps Melbourne in °C even when your system language is US English. Without a saved country, units follow the country the weather service reports, then your system's language and formats.
+Units (°C or °F) follow the pinned place's country when one is saved, and picking a search suggestion saves its country for you. From the terminal, pass a two-letter country code: `anarchy weather location --set Melbourne -37.8136,144.9631 --country AU` keeps Melbourne in °C even when your system language is US English. Without a saved country, units follow the country the weather service reports, then your system's language and formats.
 
 ### Battery
 

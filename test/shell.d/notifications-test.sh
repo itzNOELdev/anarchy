@@ -25,16 +25,16 @@ service="$ROOT/shell/plugins/notifications/Service.qml"
 # shell writes private.
 prepare=$(node -e '
   const source = require("node:fs").readFileSync(process.argv[1], "utf8")
-  const m = source.match(/id: storePrepare\s+command: \["bash", "-c",([^]*?),\s*"omarchy-notifications-state"/)
+  const m = source.match(/id: storePrepare\s+command: \["bash", "-c",([^]*?),\s*"anarchy-notifications-state"/)
   process.stdout.write(require("node:vm").runInNewContext(m[1]))
 ' "$service")
-state="$tmp/.local/state/omarchy/notifications"
+state="$tmp/.local/state/anarchy/notifications"
 mkdir -p "$state" "$tmp/outside"
 touch "$tmp/outside/keep.json"
 echo '[{"key":"n2"}]' >"$state/history.json"
 chmod 644 "$state/history.json"
 ln -s "$tmp/outside/keep.json" "$state/quiet.json"
-bash -c "$prepare" omarchy-notifications-state "$state" || fail "the state directory is prepared"
+bash -c "$prepare" anarchy-notifications-state "$state" || fail "the state directory is prepared"
 left=$(cd "$state" && find . | sort | tr '\n' ' ')
 [[ $left == ". ./history.json ./live.json ./quiet.json " ]] || fail "the state files are made" "$left"
 [[ -f $tmp/outside/keep.json && $(cat "$state/history.json") == '[{"key":"n2"}]' && ! -L $state/quiet.json && ! -s $state/quiet.json ]] ||
@@ -49,9 +49,9 @@ pass "the state directory is prepared"
 declared=$(sed -n '/target: "notifications"/,/^  }/p' "$service" | grep -oE '^    function [A-Za-z]+' | awk '{print $2}' | sort -u)
 used=$(
   {
-    sed -nE 's/^ipc notifications\.([A-Za-z]+)$/\1/p' "$ROOT/default/omarchy/shortcuts"
+    sed -nE 's/^ipc notifications\.([A-Za-z]+)$/\1/p' "$ROOT/default/anarchy/shortcuts"
     grep -rhoE 'ipc = "notifications\.[A-Za-z]+"' "$ROOT/default/hypr" | sed -E 's/.*notifications\.([A-Za-z]+)"/\1/'
-    grep -rhoE 'omarchy-shell( -q)? notifications [A-Za-z]+' "$ROOT/bin" | awk '{print $NF}'
+    grep -rhoE 'anarchy-shell( -q)? notifications [A-Za-z]+' "$ROOT/bin" | awk '{print $NF}'
   } | sort -u
 )
 missing=$(comm -13 <(echo "$declared") <(echo "$used"))

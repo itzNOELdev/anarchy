@@ -109,12 +109,12 @@ ShellRoot {
 
   QtObject {
     id: fakeHost
-    property var services: ({ "omarchy.background": fakeBgService })
+    property var services: ({ "anarchy.background": fakeBgService })
     property bool pluginReloading: false
     property var pluginRegistry: null
     property var bar: ({})
     function firstPartyServiceFor(id) {
-      return id === "omarchy.background" ? fakeBgService : null
+      return id === "anarchy.background" ? fakeBgService : null
     }
   }
 

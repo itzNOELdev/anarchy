@@ -2,10 +2,10 @@
 Version=1.0
 Name=Herdr
 Comment=Open or reattach to your persistent terminal workspace
-Exec=omarchy-launch-terminal-herdr
+Exec=anarchy-launch-terminal-herdr
 Icon=herdr
-X-Omarchy-Titlebar-Icon=herdr-app
+X-Anarchy-Titlebar-Icon=herdr-app
 Terminal=false
 Type=Application
-StartupWMClass=org.omarchy.herdr
+StartupWMClass=org.anarchy.herdr
 Categories=System;

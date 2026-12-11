@@ -39,10 +39,10 @@ for display in ("wayland-1", "wayland-2"):
 os.utime(f"{runtime}/wayland-1", (1, 1))
 PYTHON
 touch "$restart_root/shell/shell.qml"
-ln -s "$ROOT/bin/omarchy-shell" "$restart_bin/omarchy-shell"
-ln -s "$ROOT/bin/omarchy-launch-shell" "$restart_bin/omarchy-launch-shell"
-ln -s "$ROOT/bin/omarchy-cmd-missing" "$restart_bin/omarchy-cmd-missing"
-ln -s "$ROOT/bin/omarchy-hyprland-session-locked" "$restart_bin/omarchy-hyprland-session-locked"
+ln -s "$ROOT/bin/anarchy-shell" "$restart_bin/anarchy-shell"
+ln -s "$ROOT/bin/anarchy-launch-shell" "$restart_bin/anarchy-launch-shell"
+ln -s "$ROOT/bin/anarchy-cmd-missing" "$restart_bin/anarchy-cmd-missing"
+ln -s "$ROOT/bin/anarchy-hyprland-session-locked" "$restart_bin/anarchy-hyprland-session-locked"
 
 cat >"$restart_bin/qs" <<'SH'
 #!/bin/bash
@@ -148,7 +148,7 @@ elif [[ ${1:-} == "-j" && ${2:-} == "monitors" ]]; then
 elif [[ ${1:-} == "dispatch" && ${2:-} == hl.dsp.exec_cmd* ]]; then
   printf '%s\n' "${2:-}" >>"$ANARCHY_TEST_DISPATCH_LOG"
   ANARCHY_PATH="$ANARCHY_TEST_SESSION_PATH" \
-    env -u ANARCHY_TEST_TRANSIENT_ENV omarchy-launch-shell
+    env -u ANARCHY_TEST_TRANSIENT_ENV anarchy-launch-shell
   printf 'ok\n'
 elif [[ ${1:-} == "dispatch" ]]; then
   exit 1
@@ -225,7 +225,7 @@ ANARCHY_TEST_IPC_LOG="$ipc_log" \
 ANARCHY_TEST_SESSION_PATH="$restart_root" \
 ANARCHY_TEST_TRANSIENT_ENV=leaked \
 ANARCHY_TEST_NOTIFICATION_CHECKS="$test_tmp/notification-checks" \
-  timeout 5 "$ROOT/bin/omarchy-restart-shell"
+  timeout 5 "$ROOT/bin/anarchy-restart-shell"
 
 if kill -0 "$restart_pid_one" 2>/dev/null; then
   fail "restart stops the first matching shell instance"
@@ -241,7 +241,7 @@ restart_pid_two=""
 [[ $(grep -c '^-n -p ' "$restart_log") == 1 ]] || fail "restart launches one fresh shell process"
 grep -F "kill -p $restart_root/shell --any-display" "$restart_log" >/dev/null || fail "restart stops the shell from the session checkout"
 [[ $(<"$restart_env_log") == "unset" ]] || fail "restart uses the Hyprland session environment for the fresh shell"
-grep -F 'hl.dsp.exec_cmd("omarchy-launch-shell")' "$dispatch_log" >/dev/null || fail "restart launches the fresh shell through Hyprland"
+grep -F 'hl.dsp.exec_cmd("anarchy-launch-shell")' "$dispatch_log" >/dev/null || fail "restart launches the fresh shell through Hyprland"
 grep -F "ipc -n -p $restart_root/shell call -- shell ping" "$ipc_log" >/dev/null || fail "restart checks readiness in the session checkout"
 pass "restart replaces duplicate shell instances from the session checkout"
 [[ $(<"$test_tmp/notification-checks") == 4 ]] || fail "restart waits for the existing notification service after core IPC is ready"
@@ -260,16 +260,16 @@ locked_error=$(PATH="$restart_bin:$PATH" \
   ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
   ANARCHY_TEST_IPC_LOG="$ipc_log" \
   ANARCHY_TEST_SESSION_PATH="$restart_root" \
-  "$ROOT/bin/omarchy-restart-shell" 2>&1) && fail "restart refuses while the shell lock is active"
+  "$ROOT/bin/anarchy-restart-shell" 2>&1) && fail "restart refuses while the shell lock is active"
 
-[[ $locked_error == "Refusing to restart Omarchy shell while the session is locked." ]] || fail "locked restart explains why it was refused" "$locked_error"
+[[ $locked_error == "Refusing to restart Anarchy shell while the session is locked." ]] || fail "locked restart explains why it was refused" "$locked_error"
 [[ $(<"$restart_state") == 303 ]] || fail "locked restart preserves the running shell"
 [[ ! -s $restart_log ]] || fail "locked restart does not stop or launch Quickshell"
 pass "restart preserves the shell while its lock is active"
 
 : >"$restart_log"
 : >"$dispatch_log"
-touch "$runtime_dir/omarchy-tiny"
+touch "$runtime_dir/anarchy-tiny"
 PATH="$restart_bin:$PATH" \
 ANARCHY_PATH="$restart_root" \
 XDG_RUNTIME_DIR="$runtime_dir" \
@@ -278,8 +278,8 @@ ANARCHY_TEST_QS_LOG="$restart_log" \
 ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
 ANARCHY_TEST_IPC_LOG="$ipc_log" \
 ANARCHY_TEST_SESSION_PATH="$restart_root" \
-  "$ROOT/bin/omarchy-restart-shell" || fail "restart succeeds in Tiny"
-rm -f "$runtime_dir/omarchy-tiny"
+  "$ROOT/bin/anarchy-restart-shell" || fail "restart succeeds in Tiny"
+rm -f "$runtime_dir/anarchy-tiny"
 [[ ! -s $restart_log && ! -s $dispatch_log ]] || fail "restart in Tiny neither stops nor launches a shell"
 pass "restart leaves Tiny without a shell"
 
@@ -303,7 +303,7 @@ ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
 ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
 ANARCHY_TEST_IPC_LOG="$ipc_log" \
 ANARCHY_TEST_SESSION_PATH="$restart_root" \
-  timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "locked restart recovers when the lock client is dead"
+  timeout 5 "$ROOT/bin/anarchy-restart-shell" || fail "locked restart recovers when the lock client is dead"
 
 if kill -0 "$restart_pid_one" 2>/dev/null; then
   fail "dead-lock recovery stops the stale shell instance"
@@ -337,7 +337,7 @@ if PATH="$restart_bin:$PATH" \
   ANARCHY_TEST_SESSION_PATH="$restart_root" \
   ANARCHY_TEST_NOTIFICATION_CHECKS="$test_tmp/notification-checks" \
   ANARCHY_TEST_NOTIFICATIONS_DIE=1 \
-  timeout 10 "$ROOT/bin/omarchy-restart-shell" >"$test_tmp/dead-notifications.out" 2>&1; then
+  timeout 10 "$ROOT/bin/anarchy-restart-shell" >"$test_tmp/dead-notifications.out" 2>&1; then
   fail "a restart whose notification service never returns must not report success"
 fi
 wait "$restart_pid_one" 2>/dev/null || true
@@ -348,12 +348,12 @@ grep -q "notification service did not become ready" "$test_tmp/dead-notification
 pass "restart recovers the lock even when the notification service never returns"
 
 # A worktree's shell left running after a visual check holds the notification
-# server and is out of omarchy-shell's reach, so a restart stops it too. A
-# Quickshell config that is not an Omarchy tree is someone else's and stays.
+# server and is out of anarchy-shell's reach, so a restart stops it too. A
+# Quickshell config that is not an Anarchy tree is someone else's and stays.
 worktree_root="$test_tmp/worktree"
 other_root="$test_tmp/other"
 mkdir -p "$worktree_root/shell" "$worktree_root/bin" "$other_root/shell"
-ln -s "$ROOT/bin/omarchy-launch-shell" "$worktree_root/bin/omarchy-launch-shell"
+ln -s "$ROOT/bin/anarchy-launch-shell" "$worktree_root/bin/anarchy-launch-shell"
 sleep 30 &
 restart_pid_one=$!
 sleep 30 &
@@ -379,7 +379,7 @@ ANARCHY_TEST_QS_ENV_LOG="$restart_env_log" \
 ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
 ANARCHY_TEST_IPC_LOG="$ipc_log" \
 ANARCHY_TEST_SESSION_PATH="$restart_root" \
-  timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "restart with a worktree shell running succeeds"
+  timeout 5 "$ROOT/bin/anarchy-restart-shell" || fail "restart with a worktree shell running succeeds"
 
 if kill -0 "$restart_pid_one" 2>/dev/null; then
   fail "restart stops a worktree's shell" "$(cat "$restart_log")"
@@ -388,7 +388,7 @@ fi
 if kill -0 "$restart_pid_three" 2>/dev/null; then
   fail "restart stops the shell of a deleted worktree" "$(cat "$restart_log")"
 fi
-kill -0 "$restart_pid_two" 2>/dev/null || fail "restart leaves a Quickshell config outside Omarchy running"
+kill -0 "$restart_pid_two" 2>/dev/null || fail "restart leaves a Quickshell config outside Anarchy running"
 wait "$restart_pid_one" "$restart_pid_three" 2>/dev/null || true
 restart_pid_one=""
 restart_pid_three=""
@@ -410,7 +410,7 @@ restart_with_test_display() {
     ANARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
     ANARCHY_TEST_IPC_LOG="$ipc_log" \
     ANARCHY_TEST_SESSION_PATH="$restart_root" \
-    timeout "$deadline" "$ROOT/bin/omarchy-restart-shell"
+    timeout "$deadline" "$ROOT/bin/anarchy-restart-shell"
 }
 
 # SSH callers inherit neither a display nor a Hyprland signature.
@@ -446,8 +446,8 @@ headless_output=$(restart_with_test_display "$runtime_dir_headless" 90 WAYLAND_D
 wait "$restart_pid_one" 2>/dev/null || true
 restart_pid_one=""
 (( headless_status == 1 )) || fail "headless restart reports a readiness error (status $headless_status)" "$headless_output"
-[[ $headless_output == *"Omarchy shell did not become ready after restart."* ]] || fail "headless restart reports why it failed" "$headless_output"
-grep -F 'hl.dsp.exec_cmd("omarchy-launch-shell")' "$dispatch_log" >/dev/null || fail "headless restart dispatches the shell launch"
+[[ $headless_output == *"Anarchy shell did not become ready after restart."* ]] || fail "headless restart reports why it failed" "$headless_output"
+grep -F 'hl.dsp.exec_cmd("anarchy-launch-shell")' "$dispatch_log" >/dev/null || fail "headless restart dispatches the shell launch"
 [[ ! -s $cover_log ]] || fail "restart with no display does not start the restart cover" "$(cat "$cover_log")"
 pass "restart with no display skips the cover and still dispatches the shell launch"
 
@@ -485,7 +485,7 @@ env -u XDG_RUNTIME_DIR -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNAT
   ANARCHY_TEST_IPC_LOG="$ipc_log" \
   ANARCHY_TEST_SESSION_PATH="$restart_root" \
   ANARCHY_TEST_SESSION_RUNTIME_DIR="$runtime_dir" \
-  timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "restart without XDG_RUNTIME_DIR succeeds"
+  timeout 5 "$ROOT/bin/anarchy-restart-shell" || fail "restart without XDG_RUNTIME_DIR succeeds"
 
 wait "$restart_pid_one" 2>/dev/null || true
 restart_pid_one=""
@@ -515,7 +515,7 @@ env -u XDG_RUNTIME_DIR -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
   ANARCHY_TEST_IPC_LOG="$ipc_log" \
   ANARCHY_TEST_SESSION_PATH="$restart_root" \
   ANARCHY_TEST_SESSION_RUNTIME_DIR="$test_tmp/missing-runtime" \
-  timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "restart with missing runtime dir succeeds"
+  timeout 5 "$ROOT/bin/anarchy-restart-shell" || fail "restart with missing runtime dir succeeds"
 
 wait "$restart_pid_one" 2>/dev/null || true
 restart_pid_one=""

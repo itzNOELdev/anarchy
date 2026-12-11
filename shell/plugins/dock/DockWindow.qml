@@ -137,7 +137,7 @@ PanelWindow {
   function moveTo(edge) {
     window.moveRequested = true
     window.holdOpenBriefly()
-    Util.execDetached("omarchy-dock position " + edge)
+    Util.execDetached("anarchy-dock position " + edge)
   }
 
   onPositionChanged: {
@@ -262,8 +262,8 @@ PanelWindow {
   // it changes, as saving it reloads Hyprland, and not at all for a workspace
   // that cannot take a layout, such as a named one.
   function setLayout(mode) {
-    var command = "omarchy-hyprland-workspace-layout-toggle " + mode
-      + " && if [[ $(omarchy-hyprland-workspace-layout-default) != \"" + mode + "\" ]]; then omarchy-hyprland-workspace-layout-default " + mode + "; fi"
+    var command = "anarchy-hyprland-workspace-layout-toggle " + mode
+      + " && if [[ $(anarchy-hyprland-workspace-layout-default) != \"" + mode + "\" ]]; then anarchy-hyprland-workspace-layout-default " + mode + "; fi"
     if (window.monitor && !window.monitor.focused)
       command = "hyprctl dispatch " + Util.shellQuote("hl.dsp.focus({ monitor = \"" + window.monitor.name + "\" })") + " >/dev/null && { " + command + "; }"
     Util.execDetached(command)
@@ -329,7 +329,7 @@ PanelWindow {
   }
 
   color: "transparent"
-  WlrLayershell.namespace: "omarchy-dock"
+  WlrLayershell.namespace: "anarchy-dock"
   WlrLayershell.layer: WlrLayer.Top
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
   // Kept clear of the bar's reserved edge, without reserving one of its own:
@@ -811,7 +811,7 @@ PanelWindow {
     }
   }
 
-  // A theme switch redraws Omarchy's app icons. The icon on screen stays until
+  // A theme switch redraws Anarchy's app icons. The icon on screen stays until
   // its successor has loaded, rather than blanking while it loads, and the new
   // one fades in over it like the bar's palette.
   component AppIcon: Item {
@@ -1044,7 +1044,7 @@ PanelWindow {
           text: modelData[1]
           checked: !!window.dock && window.dock.visibility === modelData[0]
           onTriggered: {
-            Util.execDetached("omarchy-dock visibility " + modelData[0])
+            Util.execDetached("anarchy-dock visibility " + modelData[0])
             window.closeMenu()
           }
         }
@@ -1060,7 +1060,7 @@ PanelWindow {
           text: modelData[1]
           checked: !!window.dock && window.dock.background === modelData[0]
           onTriggered: {
-            Util.execDetached("omarchy-dock background " + modelData[0])
+            Util.execDetached("anarchy-dock background " + modelData[0])
             window.closeMenu()
           }
         }

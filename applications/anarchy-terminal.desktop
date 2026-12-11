@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Terminal
+Comment=Open the default terminal
+Exec=anarchy-launch-terminal
+Icon=anarchy-terminal
+Terminal=false
+Type=Application
+Categories=System;
+X-Anarchy-Dock-Click=new

@@ -180,7 +180,7 @@
   "bar.nightLight": "Ночной свет",
   "bar.passwordlessSudoDisableFailed": "Не удалось отключить беспарольный sudo",
   "bar.passwordlessSudoDisableFailedBody": "Проверьте конфигурацию sudo и попробуйте снова.",
-  "bar.pendingUpdates": "Ожидающие обновления Omarchy",
+  "bar.pendingUpdates": "Ожидающие обновления Anarchy",
   "bar.remoteSession": "Удалённый сеанс",
   "bar.remoteSessionFrom": "Удалённый сеанс с %1",
   "bar.screenRecording": "Запись экрана",

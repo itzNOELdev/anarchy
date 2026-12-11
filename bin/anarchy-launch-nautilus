@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# anarchy:summary=Launch Files (the old name, kept for personal bindings)
+# anarchy:hidden=true
+
+exec anarchy-launch-files "$@"

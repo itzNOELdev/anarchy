@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Bližnjice"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Kanal"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Znova zaženi v Tiny",
-    "description": "Samo Hyprland, za malo pomnilnika ali kot pot nazaj. Ob spanju se nič ne zaklene. Do omarchy system tiny off"
+    "description": "Samo Hyprland, za malo pomnilnika ali kot pot nazaj. Ob spanju se nič ne zaklene. Do anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

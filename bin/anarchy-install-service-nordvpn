@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# anarchy:summary=Install the NordVPN service with optional GUI.
+# anarchy:requires-sudo=true
+
+echo "Installing NordVPN..."
+anarchy-pkg-add nordvpn-bin
+
+echo "Enabling NordVPN daemon..."
+sudo systemctl enable --now nordvpnd
+
+echo "Adding user to nordvpn group..."
+sudo usermod -aG nordvpn "$USER"
+
+echo -e "\nNordVPN installed! After reboot, run 'nordvpn login' to authenticate."
+
+echo
+gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n nordvpn.rebootNow)" && anarchy-system reboot

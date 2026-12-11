@@ -9,11 +9,11 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 test_home="$test_tmp/home"
 runtime_dir="$test_tmp/runtime"
-current_state="$test_home/.local/state/omarchy/current"
-background_state="$test_home/.local/state/omarchy/theme-backgrounds"
+current_state="$test_home/.local/state/anarchy/current"
+background_state="$test_home/.local/state/anarchy/theme-backgrounds"
 mkdir -p "$test_home" "$runtime_dir"
 
-# The stills ship from omarchy-themes-backgrounds, so the themes take theirs
+# The stills ship from anarchy-themes-backgrounds, so the themes take theirs
 # from a packaged tree here, sharing one filename between them.
 packaged="$test_tmp/packaged"
 for still in tokyo-night/1-liftoff tokyo-night/2-shared catppuccin/1-totoro catppuccin/2-shared; do
@@ -23,7 +23,7 @@ done
 
 set_theme() {
   HOME="$test_home" XDG_RUNTIME_DIR="$runtime_dir" ANARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" \
-    ANARCHY_PACKAGED_THEMES_PATH="$packaged" ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/omarchy-theme-set" "$1" >/dev/null
+    ANARCHY_PACKAGED_THEMES_PATH="$packaged" ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/anarchy-theme-set" "$1" >/dev/null
 }
 
 current_background_name() {
@@ -77,7 +77,7 @@ set_theme "$theme_b"
 pass "reapplying a theme with an external background falls back to the first image"
 
 set_theme "$theme_a"
-user_background_dir="$test_home/.config/omarchy/backgrounds/$theme_a"
+user_background_dir="$test_home/.config/anarchy/backgrounds/$theme_a"
 user_background="$user_background_dir/$theme_a_first"
 mkdir -p "$user_background_dir"
 cp "${theme_a_backgrounds[0]}" "$user_background"
@@ -100,7 +100,7 @@ pass "reapplying the active theme still cycles backgrounds"
 
 printf '%s\n' "../escaped" >"$current_state/theme.name"
 set_theme "$theme_b"
-[[ ! -e $test_home/.local/state/omarchy/escaped ]] || fail "invalid theme names cannot escape the background state directory"
+[[ ! -e $test_home/.local/state/anarchy/escaped ]] || fail "invalid theme names cannot escape the background state directory"
 pass "invalid theme names cannot escape the background state directory"
 
 # Interactive switches choose before swapping the staged theme into place.
@@ -108,7 +108,7 @@ source <(awk '
   /^(theme_background_state_file|choose_theme_background|choose_staged_theme_background)\(\) \{/ { copying=1 }
   copying { print }
   copying && /^}$/ { copying=0 }
-' "$ROOT/bin/omarchy-theme-set")
+' "$ROOT/bin/anarchy-theme-set")
 
 HOME="$test_home"
 CURRENT_THEME_PATH="$current_state/theme"

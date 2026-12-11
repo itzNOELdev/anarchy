@@ -18,15 +18,15 @@ The icons in the app launcher and dock are drawn in the colors of your theme, so
 
 #### Installing and making icon sets
 
-You can install an icon set someone else has made with _Install > Style > Icons_ (or `omarchy icons install <git url>`), and remove it again under _Remove > Icons_. _Update > Extra Icons_ fetches the latest version of the sets you have installed.
+You can install an icon set someone else has made with _Install > Style > Icons_ (or `anarchy icons install <git url>`), and remove it again under _Remove > Icons_. _Update > Extra Icons_ fetches the latest version of the sets you have installed.
 
-To make your own, put your icons in `~/.config/omarchy/icons/<name>/`, one file per app, named after the `Icon=` line of the app's `.desktop` file (its launcher entry):
+To make your own, put your icons in `~/.config/anarchy/icons/<name>/`, one file per app, named after the `Icon=` line of the app's `.desktop` file (its launcher entry):
 
 - A file ending in `.svg` is shown as it is.
 - A file ending in `.svg.tpl` is drawn in the theme's colors: write `{{ icon_main }}`, `{{ icon_mark }}`, `{{ icon_paper }}`, `{{ icon_body }}`, `{{ icon_edge }}`, `{{ icon_ink }}`, `{{ icon_shadow }}`, `{{ icon_red }}` or `{{ icon_orange }}` where a color goes.
 - Add a `preview.png` to show your set in the picker. Without one, Omarchy draws a preview from your icons.
 
-The default set in `/usr/share/omarchy/icons/papercraft/` is a good place to start from. To change a single icon of the default set, put your version in `~/.config/omarchy/icons/papercraft/`.
+The default set in `/usr/share/anarchy/icons/papercraft/` is a good place to start from. To change a single icon of the default set, put your version in `~/.config/anarchy/icons/papercraft/`.
 
 ### Boot and login
 

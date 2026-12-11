@@ -20,7 +20,7 @@ BarIndicator {
   }
 
   function openReminderFlow() {
-    Util.execArgv(["omarchy-reminder", "-i"])
+    Util.execArgv(["anarchy-reminder", "-i"])
   }
 
   function update(raw) {
@@ -39,7 +39,7 @@ BarIndicator {
 
   Process {
     id: jsonProc
-    command: ["omarchy-reminder", "show", "--json"]
+    command: ["anarchy-reminder", "show", "--json"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.update(text)
@@ -53,7 +53,7 @@ BarIndicator {
   }
 
   onPressed: function() {
-    if (root.reminderCount > 0) Util.execArgv(["omarchy-reminder", "show"])
+    if (root.reminderCount > 0) Util.execArgv(["anarchy-reminder", "show"])
     else root.openReminderFlow()
   }
 }

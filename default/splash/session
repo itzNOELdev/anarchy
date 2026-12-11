@@ -1,8 +1,8 @@
 #!/usr/bin/ash
-# Starts the native Omarchy boot splash (omarchy-splashd) on the displays.
-# The omarchy-splash hook runs this in the background and records its pid.
+# Starts the native Anarchy boot splash (anarchy-splashd) on the displays.
+# The anarchy-splash hook runs this in the background and records its pid.
 
-run=/run/omarchy-splash
+run=/run/anarchy-splash
 
 # The GPU's own KMS driver, given up to 8 seconds like plymouthd's
 # DeviceTimeout, before settling for the firmware framebuffer (simpledrm,
@@ -62,7 +62,7 @@ wait_native() {
   done
 }
 
-if [ -e /usr/lib/omarchy-splash/no-kms ]; then
+if [ -e /usr/lib/anarchy-splash/no-kms ]; then
   wait_native 80 any
 else
   wait_native 80
@@ -71,10 +71,10 @@ fi
 selected=${native_connected:+$native}
 devices=${selected:-${firmware:-$native}}
 if [ -z "$devices" ]; then
-  echo "omarchy-splash: no display to draw on"
+  echo "anarchy-splash: no display to draw on"
   exit 1
 fi
-echo "omarchy-splash: drawing on $devices"
+echo "anarchy-splash: drawing on $devices"
 touch "$run/starting"
 
 # amdgpu powers a GPU down once no display is connected to it, and a GPU that
@@ -95,13 +95,13 @@ keep_awake() {
 keep_awake
 
 setting() {
-  sed -n "s/^$1=//p" /usr/lib/omarchy-splash/vconsole.conf 2>/dev/null
+  sed -n "s/^$1=//p" /usr/lib/anarchy-splash/vconsole.conf 2>/dev/null
 }
 
 layout=$(setting XKBLAYOUT)
 keymap=$(setting KEYMAP)
 if [ -z "$layout" ] && [ -n "$keymap" ] && [ "$keymap" != us ] && [ "$keymap" != @kernel ]; then
-  echo "omarchy-splash: vconsole.conf sets KEYMAP=$keymap but no XKBLAYOUT; the password is asked on the console"
+  echo "anarchy-splash: vconsole.conf sets KEYMAP=$keymap but no XKBLAYOUT; the password is asked on the console"
   touch "$run/console-keys"
 fi
 
@@ -115,11 +115,11 @@ unset LANG LC_ALL LC_CTYPE
 # simpledrm reports no EDID, so pick scale 2 from the framebuffer's shorter
 # side and chassis type while on firmware, and record "W H SCALE" for
 # shell/startup-cover.qml so the handoff matches only monitors at that mode.
-# Clear both on native KMS so omarchy-splashd uses each output's EDID.
+# Clear both on native KMS so anarchy-splashd uses each output's EDID.
 write_scale_hint() {
   local card=${devices%%:*} modes mode="" w="" h="" short=0 chassis="" scale=1
   unset ANARCHY_SPLASH_SCALE
-  rm -f /run/omarchy-splash-scale
+  rm -f /run/anarchy-splash-scale
   [ "$devices" = "$firmware" ] || return 0
   for modes in /sys/class/drm/"${card##*/}"-*/modes; do
     read -r mode 2>/dev/null <"$modes" && [ -n "$mode" ] && break
@@ -160,25 +160,25 @@ write_scale_hint() {
     esac
   fi
   export ANARCHY_SPLASH_SCALE="$scale"
-  echo "$w $h $scale" >/run/omarchy-splash-scale
-  chmod 0644 /run/omarchy-splash-scale
+  echo "$w $h $scale" >/run/anarchy-splash-scale
+  chmod 0644 /run/anarchy-splash-scale
 }
 
 while :; do
   write_scale_hint
   export ANARCHY_SPLASH_DRM_DEVICES="$devices"
-  /usr/lib/omarchy-splash/omarchy-splashd
+  /usr/lib/anarchy-splash/anarchy-splashd
   status=$?
   [ -d "$run" ] && [ ! -e "$run/stopping" ] || exit "$status"
   rm -f "$run/ready"
   if [ -e "$run/dismissed" ] || [ "$devices" != "$firmware" ]; then
-    [ -e "$run/dismissed" ] && rm -f /run/omarchy-splash-scale
+    [ -e "$run/dismissed" ] && rm -f /run/anarchy-splash-scale
     exit "$status"
   fi
   wait_native 30
   [ -n "$native_connected" ] || { [ -z "$firmware" ] && [ -n "$native" ]; } || exit "$status"
   [ ! -e "$run/stopping" ] || exit "$status"
   devices=$native
-  echo "omarchy-splash: the GPU's own driver took the display; drawing on $devices"
+  echo "anarchy-splash: the GPU's own driver took the display; drawing on $devices"
   keep_awake
 done

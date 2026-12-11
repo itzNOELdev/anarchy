@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/base-test.sh"
 
-installer="$ROOT/bin/omarchy-install-gaming-xbox-controllers"
+installer="$ROOT/bin/anarchy-install-gaming-xbox-controllers"
 test_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir"' EXIT
 
@@ -24,7 +24,7 @@ cat >"$stub_bin/usermod" <<'STUB'
 #!/bin/bash
 printf '%s\n' "$*" >>"${USERMOD_CALLS:?}"
 STUB
-cat >"$stub_bin/omarchy-pkg-add" <<'STUB'
+cat >"$stub_bin/anarchy-pkg-add" <<'STUB'
 #!/bin/bash
 printf '%s\n' "$*" >>"${PKG_CALLS:?}"
 STUB

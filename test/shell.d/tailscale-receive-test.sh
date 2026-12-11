@@ -43,7 +43,7 @@ receive() {
   shift
 
   rm -f "$WORKDIR/notifications/"*
-  ANARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" "$@" "$ROOT/bin/omarchy-tailscale-receive" --once "$downloads"
+  ANARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" "$@" "$ROOT/bin/anarchy-tailscale-receive" --once "$downloads"
 
   for _ in {1..50}; do
     (($(find "$WORKDIR/notifications" -type f | wc -l) >= expected)) && break
@@ -81,9 +81,9 @@ assert_notification() {
         urgency_found=true
         [[ ${args[i + 2]} == 2 ]] || fail "taildrop receive keeps critical urgency" "$name"
         ;;
-      omarchy-glyph) glyph=${args[i + 2]} ;;
+      anarchy-glyph) glyph=${args[i + 2]} ;;
       image-path) image=${args[i + 2]}; image_index=$((i + 2)) ;;
-      omarchy-exec-argv) open_json=${args[i + 2]}; open_index=$((i + 2)) ;;
+      anarchy-exec-argv) open_json=${args[i + 2]}; open_index=$((i + 2)) ;;
       esac
     done
 
@@ -133,8 +133,8 @@ pass "taildrop receive keeps both files on a name clash"
 [[ -f $downloads/browser-download.iso ]] || fail "taildrop receive keeps the concurrent download"
 pass "taildrop receive ignores downloads that arrive while it waits"
 
-[[ -z $(ls -A "$downloads/.omarchy-taildrop") ]] ||
-  fail "taildrop receive empties its staging directory" "$(ls -A "$downloads/.omarchy-taildrop")"
+[[ -z $(ls -A "$downloads/.anarchy-taildrop") ]] ||
+  fail "taildrop receive empties its staging directory" "$(ls -A "$downloads/.anarchy-taildrop")"
 pass "taildrop receive empties its staging directory"
 
 # Keep upstream's localized title and save location.
@@ -192,8 +192,8 @@ assert_clipboard_delivery() {
   for ((i = 15; i < 15 + 3 * ${args[14]}; i += 3)); do
     case ${args[i]} in
       image-path) image=${args[i + 2]} ;;
-      omarchy-plain-body) plain_body=${args[i + 2]} ;;
-      omarchy-actions)
+      anarchy-plain-body) plain_body=${args[i + 2]} ;;
+      anarchy-actions)
         mapfile -d '' -t action < <(jq -je '
           .[0] | select(.label == "Put on clipboard") | .argv[] + "\u0000"
         ' <<<"${args[i + 2]}")
@@ -217,39 +217,39 @@ assert_clipboard_delivery() {
 }
 
 printf '%s' '--exec' |
-  assert_clipboard_delivery 'omarchy-clipboard-01234567-89ab-cdef-0123-456789abcdef.txt' 'text/plain;charset=utf-8' '--exec'
+  assert_clipboard_delivery 'anarchy-clipboard-01234567-89ab-cdef-0123-456789abcdef.txt' 'text/plain;charset=utf-8' '--exec'
 printf 'First line\nSecond line\n\n' |
-  assert_clipboard_delivery 'omarchy-clipboard-01234567-89ab-cdef-0123-456789abcdef.txt' 'text/plain;charset=utf-8' $'First line\nSecond line'
+  assert_clipboard_delivery 'anarchy-clipboard-01234567-89ab-cdef-0123-456789abcdef.txt' 'text/plain;charset=utf-8' $'First line\nSecond line'
 printf '\211PNG\r\n\032\n\000\377' |
-  assert_clipboard_delivery 'omarchy-clipboard-01234567-89ab-cdef-0123-456789abcdef (1).png' image/png Image
+  assert_clipboard_delivery 'anarchy-clipboard-01234567-89ab-cdef-0123-456789abcdef (1).png' image/png Image
 pass "clipboard deliveries preserve text and image payloads until the notification action runs"
 
 # Tiny's notification wrapper returns success without showing a notification.
 # The transfer must still be retrievable after a suppressed card.
-touch "$WORKDIR/runtime/omarchy-tiny"
-name=omarchy-clipboard-01234567-89ab-cdef-0123-456789abcdef.txt
+touch "$WORKDIR/runtime/anarchy-tiny"
+name=anarchy-clipboard-01234567-89ab-cdef-0123-456789abcdef.txt
 printf 'recoverable' >"$WORKDIR/outbox/$name"
 receive 0 env XDG_RUNTIME_DIR="$WORKDIR/runtime"
 [[ $(<"$clipboard_downloads/$name") == recoverable ]] ||
   fail "a suppressed notification leaves a recoverable clipboard file"
-rm -f -- "$WORKDIR/runtime/omarchy-tiny" "$clipboard_downloads/$name"
+rm -f -- "$WORKDIR/runtime/anarchy-tiny" "$clipboard_downloads/$name"
 pass "clipboard deliveries can be recovered when a notification is suppressed"
 
 # Exercise the sender and receiver together. A long selection is larger than
 # the preview and includes a trailing newline and an embedded NUL.
-cat >"$WORKDIR/bin/omarchy-menu-select" <<'SH'
+cat >"$WORKDIR/bin/anarchy-menu-select" <<'SH'
 #!/bin/bash
 [[ $3 == *' · Offline' ]] || exit 2
 printf '%s' "$3"
 SH
-chmod +x "$WORKDIR/bin/omarchy-menu-select"
+chmod +x "$WORKDIR/bin/anarchy-menu-select"
 
 long_text="$WORKDIR/long-text"
 printf '%09000d\nwith a NUL\0and a trailing newline\n' 0 >"$long_text"
 ANARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-send" text <"$long_text"
+  "$ROOT/bin/anarchy-clipboard-send" text <"$long_text"
 sent_files=("$WORKDIR/outbox/"*)
-[[ ${#sent_files[@]} == 1 && ${sent_files[0]} == */omarchy-clipboard-*.txt ]] ||
+[[ ${#sent_files[@]} == 1 && ${sent_files[0]} == */anarchy-clipboard-*.txt ]] ||
   fail "clipboard sender marks the transfer as clipboard text"
 cmp -s -- "$long_text" "${sent_files[0]}" || fail "sender preserves all selected text"
 receive 1 env XDG_RUNTIME_DIR="$WORKDIR/runtime"

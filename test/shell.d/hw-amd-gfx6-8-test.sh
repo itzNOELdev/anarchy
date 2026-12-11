@@ -16,7 +16,7 @@ gpu() {
   echo "$1" >"$device/device"
   echo 0x030000 >"$device/class"
   ln -s "$test_tmp/drivers/$2" "$device/driver"
-  ANARCHY_PCI_DEVICES_PATH="$devices" bash "$ROOT/bin/omarchy-hw-amd-gfx6-8"
+  ANARCHY_PCI_DEVICES_PATH="$devices" bash "$ROOT/bin/anarchy-hw-amd-gfx6-8"
 }
 
 gpu 0x67df amdgpu || fail "a Polaris 10 on amdgpu is GFX6-8"

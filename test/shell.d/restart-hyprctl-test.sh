@@ -26,7 +26,7 @@ reload() {
   env -u ANARCHY_RELOAD_SKIP_REPLACED \
     XDG_RUNTIME_DIR="$test_tmp/empty-runtime" \
     ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$test_tmp/empty-proc" \
-    PATH="$test_tmp/bin:$PATH" HYPRCTL_LOG="$log" "$@" "$ROOT/bin/omarchy-restart-hyprctl"
+    PATH="$test_tmp/bin:$PATH" HYPRCTL_LOG="$log" "$@" "$ROOT/bin/anarchy-restart-hyprctl"
 }
 
 reload env HYPRLAND_INSTANCE_SIGNATURE=abc_1_1
@@ -67,8 +67,8 @@ reload env ANARCHY_RELOAD_SKIP_REPLACED=1 HYPRLAND_INSTANCE_SIGNATURE=abc_1_1
 [[ $(<"$log") == "reload" ]] || fail "opt-in reloads when the lock is unreadable" "$(<"$log")"
 pass "opt-in reloads when the lock is unreadable"
 
-# Opt-in callers (omarchy-theme-refresh during migrations) skip reloading a
-# replaced Hyprland binary so omarchy-hyprland-reload-guard stays in effect.
+# Opt-in callers (anarchy-theme-refresh during migrations) skip reloading a
+# replaced Hyprland binary so anarchy-hyprland-reload-guard stays in effect.
 reload env ANARCHY_RELOAD_SKIP_REPLACED=1 XDG_RUNTIME_DIR="$runtime_dir" ANARCHY_RESTART_HYPRCTL_PROC_ROOT="$proc_root" HYPRLAND_INSTANCE_SIGNATURE="$sig_old"
 [[ ! -s $log ]] || fail "skips reload when the session Hyprland binary was replaced" "$(<"$log")"
 pass "skips reload when the session Hyprland binary was replaced"
@@ -95,18 +95,18 @@ reload env -u HYPRLAND_INSTANCE_SIGNATURE ANARCHY_RELOAD_SKIP_REPLACED=1 \
 [[ ! -s $log ]] || fail "skips reload outside the session when discovery returns no instances" "$(<"$log")"
 pass "skips reload outside the session when discovery returns no instances"
 
-# omarchy-theme-refresh opts into skipping replaced-compositor reloads.
+# anarchy-theme-refresh opts into skipping replaced-compositor reloads.
 refresh_home="$test_tmp/refresh-home"
 refresh_log="$test_tmp/theme-set.log"
-mkdir -p "$refresh_home/.local/state/omarchy/current"
-printf "tokyo-night\n" >"$refresh_home/.local/state/omarchy/current/theme.name"
-cat >"$test_tmp/bin/omarchy-theme-set" <<'SH'
+mkdir -p "$refresh_home/.local/state/anarchy/current"
+printf "tokyo-night\n" >"$refresh_home/.local/state/anarchy/current/theme.name"
+cat >"$test_tmp/bin/anarchy-theme-set" <<'SH'
 #!/bin/bash
 printf 'wait=%s skip_bg=%s skip_replaced=%s theme=%s\n' \
   "${ANARCHY_THEME_WAIT:-}" "${ANARCHY_THEME_SKIP_BACKGROUND:-}" "${ANARCHY_RELOAD_SKIP_REPLACED:-}" "$1" >"$THEME_SET_LOG"
 SH
-chmod +x "$test_tmp/bin/omarchy-theme-set"
-HOME="$refresh_home" PATH="$test_tmp/bin:$PATH" THEME_SET_LOG="$refresh_log" "$ROOT/bin/omarchy-theme-refresh"
+chmod +x "$test_tmp/bin/anarchy-theme-set"
+HOME="$refresh_home" PATH="$test_tmp/bin:$PATH" THEME_SET_LOG="$refresh_log" "$ROOT/bin/anarchy-theme-refresh"
 [[ $(<"$refresh_log") == "wait=1 skip_bg=1 skip_replaced=1 theme=tokyo-night" ]] ||
-  fail "omarchy-theme-refresh opts into skipping replaced-compositor reloads" "$(<"$refresh_log")"
-pass "omarchy-theme-refresh opts into skipping replaced-compositor reloads"
+  fail "anarchy-theme-refresh opts into skipping replaced-compositor reloads" "$(<"$refresh_log")"
+pass "anarchy-theme-refresh opts into skipping replaced-compositor reloads"

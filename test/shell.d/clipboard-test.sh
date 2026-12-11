@@ -150,7 +150,7 @@ assert(
   'clipboard display rows cap a huge file list without truncating a path'
 )
 
-const imageDir = '/state/omarchy/clipboard-images'
+const imageDir = '/state/anarchy/clipboard-images'
 assertDeepEqual(
   clipboard.removedImageEntries(
     [
@@ -212,7 +212,7 @@ const ctx = {
   cursorActive: true,
   clearConfirmOpen: true,
   imageDir,
-  persistScript: '/omarchy/shell/plugins/clipboard/persist.sh',
+  persistScript: '/anarchy/shell/plugins/clipboard/persist.sh',
   ClipboardHistory: clipboard,
   historyFile: { setText(v) { savedWrites.push(JSON.parse(v)) } },
   Quickshell: { execDetached(argv) { removedCalls.push(argv) } },
@@ -359,7 +359,7 @@ ctx.addClipboardJson(JSON.stringify({ type: 'empty', source: 'text' }))
 ctx.addClipboardJson(JSON.stringify({ type: 'image', path: `${imageDir}/shot.png`, mime: 'image/png', inode: '10', gen: 1 }))
 ctx.addClipboardJson(JSON.stringify({ type: 'empty', source: 'image' }))
 assertEqual(persistRuns.length, runsBeforeImage + 1, 'clipboard persists image once both watchers report empty')
-assertDeepEqual(persistRuns[persistRuns.length - 1].command, ['/omarchy/shell/plugins/clipboard/persist.sh', 'image', 'image/png', `${imageDir}/shot.png`], 'clipboard passes image mime and path to persist script')
+assertDeepEqual(persistRuns[persistRuns.length - 1].command, ['/anarchy/shell/plugins/clipboard/persist.sh', 'image', 'image/png', `${imageDir}/shot.png`], 'clipboard passes image mime and path to persist script')
 ctx.addClipboardJson(JSON.stringify({ type: 'image', path: `${imageDir}/shot.png`, mime: 'image/png', inode: '11', gen: 2 }))
 assertEqual(ctx.history[0].inode, '11', 'clipboard updates image inode on its own persisted image echo')
 ctx.addClipboardJson(JSON.stringify({ type: 'empty', source: 'text' }))
@@ -464,7 +464,7 @@ JS
 TMPDIR=$(mktemp -d)
 trap 'rm -rf "$TMPDIR"' EXIT
 
-mkdir -p "$TMPDIR/bin" "$TMPDIR/home/.local/state/omarchy"
+mkdir -p "$TMPDIR/bin" "$TMPDIR/home/.local/state/anarchy"
 
 # capture.sh bounds its reads at 2s; the stall scenarios shorten that bound
 # here instead of waiting it out. Other durations pass through untouched.
@@ -506,12 +506,12 @@ cat >"$TMPDIR/bin/wtype" <<'SH'
 printf '%s\n' "$*" >"$WTYPE_OUT"
 SH
 
-cat >"$TMPDIR/bin/omarchy-launch-browser" <<'SH'
+cat >"$TMPDIR/bin/anarchy-launch-browser" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >"$BROWSER_OUT"
 SH
 
-cat >"$TMPDIR/bin/omarchy-launch-editor" <<'SH'
+cat >"$TMPDIR/bin/anarchy-launch-editor" <<'SH'
 #!/bin/bash
 printf '%s\n' "$1" >"$EDITOR_PATH_OUT"
 cat "$1" >"$EDITOR_TEXT_OUT"
@@ -522,7 +522,7 @@ cat >"$TMPDIR/bin/omasnap" <<'SH'
 printf '%s\n' "$*" >"$OMASNAP_OUT"
 SH
 
-chmod +x "$TMPDIR/bin/wl-copy" "$TMPDIR/bin/wl-paste" "$TMPDIR/bin/wtype" "$TMPDIR/bin/omarchy-launch-browser" "$TMPDIR/bin/omarchy-launch-editor" "$TMPDIR/bin/omasnap"
+chmod +x "$TMPDIR/bin/wl-copy" "$TMPDIR/bin/wl-paste" "$TMPDIR/bin/wtype" "$TMPDIR/bin/anarchy-launch-browser" "$TMPDIR/bin/anarchy-launch-editor" "$TMPDIR/bin/omasnap"
 
 capture_output=$(XDG_RUNTIME_DIR="$TMPDIR" XDG_STATE_HOME="$TMPDIR/state" PATH="$TMPDIR/bin:$PATH" "$ROOT/shell/plugins/clipboard/capture.sh")
 [[ $capture_output == '{"type":"text","text":"terminal copy"}' ]] || fail "clipboard capture records normal text events"
@@ -576,7 +576,7 @@ for watched_mime in text image/png; do
   pass "clipboard watched $watched_mime cut off by a stalled owner disarms persistence without emitting an entry"
 done
 
-leftover=$(find "$TMPDIR/state/omarchy" -name 'clipboard.*' -print)
+leftover=$(find "$TMPDIR/state/anarchy" -name 'clipboard.*' -print)
 [[ -z $leftover ]] || fail "clipboard capture removes copies it dropped" "left: $leftover"
 pass "clipboard capture removes copies it dropped"
 
@@ -678,12 +678,12 @@ image_path=$(jq -r '.path' <<<"$capture_output")
 jq -e '.mime == "image/jpeg"' <<<"$capture_output" >/dev/null && [[ $image_path == *.jpg ]] || fail "clipboard capture stores watched jpeg images with jpg extension"
 pass "clipboard capture stores watched jpeg images with jpg extension"
 
-image_dir_mode=$(stat -c '%a' "$TMPDIR/state/omarchy/clipboard-images")
+image_dir_mode=$(stat -c '%a' "$TMPDIR/state/anarchy/clipboard-images")
 [[ $image_dir_mode == "700" ]] || fail "clipboard image directory is owner-only" "actual: $image_dir_mode"
 pass "clipboard image directory is owner-only"
 
 capture_output=$(printf 'escape-data' | XDG_RUNTIME_DIR="$TMPDIR" XDG_STATE_HOME="$TMPDIR/state" PATH="$TMPDIR/bin:$PATH" "$ROOT/shell/plugins/clipboard/capture.sh" 'image/../../escape')
-[[ -z $capture_output && ! -e "$TMPDIR/state/omarchy/escape" ]] || fail "clipboard capture rejects path traversal in image mime subtype" "actual: $capture_output"
+[[ -z $capture_output && ! -e "$TMPDIR/state/anarchy/escape" ]] || fail "clipboard capture rejects path traversal in image mime subtype" "actual: $capture_output"
 pass "clipboard capture rejects path traversal in image mime subtype"
 
 capture_output=$(printf 'secret' | CLIPBOARD_STATE=sensitive XDG_RUNTIME_DIR="$TMPDIR" XDG_STATE_HOME="$TMPDIR/state" PATH="$TMPDIR/bin:$PATH" "$ROOT/shell/plugins/clipboard/capture.sh" text)
@@ -760,10 +760,10 @@ fi
 (( persist_status == 2 )) && [[ ! -e $TMPDIR/persist-out ]] || fail "clipboard persist exits 2 when image file is missing" "status=$persist_status"
 pass "clipboard persist exits 2 when image file is missing"
 
-jq -n --arg text "$(printf 'large block line 1\nlarge block line 2\n')" '[{type:"text", text:"ignored"}, {type:"text", text:$text}]' >"$TMPDIR/home/.local/state/omarchy/clipboard-history.json"
+jq -n --arg text "$(printf 'large block line 1\nlarge block line 2\n')" '[{type:"text", text:"ignored"}, {type:"text", text:$text}]' >"$TMPDIR/home/.local/state/anarchy/clipboard-history.json"
 
 WL_COPY_OUT="$TMPDIR/copied" WTYPE_OUT="$TMPDIR/wtype" HOME="$TMPDIR/home" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-paste-text" --shift-insert --history-index 1
+  "$ROOT/bin/anarchy-clipboard-paste-text" --shift-insert --history-index 1
 
 [[ $(<"$TMPDIR/copied") == "$(printf 'large block line 1\nlarge block line 2')" ]] || fail "clipboard paste helper copies history entry text"
 pass "clipboard paste helper copies history entry text"
@@ -773,7 +773,7 @@ pass "clipboard paste helper pastes history entries with shift insert"
 
 rm -f "$TMPDIR/wtype"
 WL_COPY_OUT="$TMPDIR/copied" WTYPE_OUT="$TMPDIR/wtype" HOME="$TMPDIR/home" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-paste-text" --copy-only --history-index 1
+  "$ROOT/bin/anarchy-clipboard-paste-text" --copy-only --history-index 1
 
 [[ $(<"$TMPDIR/copied") == "$(printf 'large block line 1\nlarge block line 2')" ]] || fail "clipboard paste helper copy-only copies history entry text"
 pass "clipboard paste helper copy-only copies history entry text"
@@ -784,7 +784,7 @@ pass "clipboard paste helper copy-only skips typing"
 printf 'image-data' >"$TMPDIR/image.png"
 rm -f "$TMPDIR/wtype"
 WL_COPY_OUT="$TMPDIR/copied" WTYPE_OUT="$TMPDIR/wtype" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-paste-file" --copy-only image/png "$TMPDIR/image.png"
+  "$ROOT/bin/anarchy-clipboard-paste-file" --copy-only image/png "$TMPDIR/image.png"
 
 [[ $(<"$TMPDIR/copied") == "image-data" ]] || fail "clipboard file paste helper copy-only copies file content"
 pass "clipboard file paste helper copy-only copies file content"
@@ -793,25 +793,25 @@ pass "clipboard file paste helper copy-only copies file content"
 pass "clipboard file paste helper copy-only skips paste keystroke"
 
 jq -n --arg url 'https://example.com/docs' --arg text "$(printf 'plain text\nsecond line')" --arg image "$TMPDIR/image.png" \
-  '[{type:"text", text:$url}, {type:"text", text:$text}, {type:"image", mime:"image/png", path:$image}]' >"$TMPDIR/home/.local/state/omarchy/clipboard-history.json"
+  '[{type:"text", text:$url}, {type:"text", text:$text}, {type:"image", mime:"image/png", path:$image}]' >"$TMPDIR/home/.local/state/anarchy/clipboard-history.json"
 
 BROWSER_OUT="$TMPDIR/browser" HOME="$TMPDIR/home" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-open" --history-index 0
+  "$ROOT/bin/anarchy-clipboard-open" --history-index 0
 
 [[ $(<"$TMPDIR/browser") == "https://example.com/docs" ]] || fail "clipboard open helper opens URL entries in browser"
 pass "clipboard open helper opens URL entries in browser"
 
 EDITOR_PATH_OUT="$TMPDIR/editor-path" EDITOR_TEXT_OUT="$TMPDIR/editor-text" HOME="$TMPDIR/home" XDG_STATE_HOME="$TMPDIR/state" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-open" --history-index 1
+  "$ROOT/bin/anarchy-clipboard-open" --history-index 1
 
 [[ $(<"$TMPDIR/editor-text") == "$(printf 'plain text\nsecond line')" ]] || fail "clipboard open helper opens text entries in editor"
 pass "clipboard open helper opens text entries in editor"
 
-[[ $(<"$TMPDIR/editor-path") == "$TMPDIR"/state/omarchy/clipboard-open/clipboard.*.txt ]] || fail "clipboard open helper writes text entries to a temporary file"
+[[ $(<"$TMPDIR/editor-path") == "$TMPDIR"/state/anarchy/clipboard-open/clipboard.*.txt ]] || fail "clipboard open helper writes text entries to a temporary file"
 pass "clipboard open helper writes text entries to a temporary file"
 
 OMASNAP_OUT="$TMPDIR/omasnap" HOME="$TMPDIR/home" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-open" --history-index 2
+  "$ROOT/bin/anarchy-clipboard-open" --history-index 2
 
 [[ $(<"$TMPDIR/omasnap") == "--notify $TMPDIR/image.png" ]] || fail "clipboard open helper opens image entries in Omasnap"
 pass "clipboard open helper opens image entries in Omasnap"
@@ -829,27 +829,27 @@ exit "$status"
 SH
 chmod +x "$TMPDIR/bin/jq"
 
-printf '[{"type":"text","text":"original-entry"}]\n' >"$TMPDIR/home/.local/state/omarchy/clipboard-history.json"
-JQ_SHIFT_HISTORY="$TMPDIR/home/.local/state/omarchy/clipboard-history.json" \
+printf '[{"type":"text","text":"original-entry"}]\n' >"$TMPDIR/home/.local/state/anarchy/clipboard-history.json"
+JQ_SHIFT_HISTORY="$TMPDIR/home/.local/state/anarchy/clipboard-history.json" \
   WL_COPY_OUT="$TMPDIR/copied" HOME="$TMPDIR/home" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-paste-text" --copy-only --history-index 0
+  "$ROOT/bin/anarchy-clipboard-paste-text" --copy-only --history-index 0
 [[ $(<"$TMPDIR/copied") == "original-entry" ]] ||
   fail "clipboard paste reads and validates history entry in a single jq call" "$(<"$TMPDIR/copied")"
 
-printf '[{"type":"text","text":"https://example.com/original"}]\n' >"$TMPDIR/home/.local/state/omarchy/clipboard-history.json"
+printf '[{"type":"text","text":"https://example.com/original"}]\n' >"$TMPDIR/home/.local/state/anarchy/clipboard-history.json"
 rm -f "$TMPDIR/browser"
-JQ_SHIFT_HISTORY="$TMPDIR/home/.local/state/omarchy/clipboard-history.json" \
+JQ_SHIFT_HISTORY="$TMPDIR/home/.local/state/anarchy/clipboard-history.json" \
   BROWSER_OUT="$TMPDIR/browser" HOME="$TMPDIR/home" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-open" --history-index 0
+  "$ROOT/bin/anarchy-clipboard-open" --history-index 0
 [[ $(<"$TMPDIR/browser") == "https://example.com/original" ]] ||
   fail "clipboard open reads and validates history entry in a single jq call" "$(<"$TMPDIR/browser")"
 rm -f "$TMPDIR/bin/jq"
 pass "clipboard history helpers read entries atomically in one jq call"
 
 # Embedded NUL bytes in saved history text must survive extraction into wl-copy.
-printf '[{"type":"text","text":"foo\\u0000bar\\u0000"}]\n' >"$TMPDIR/home/.local/state/omarchy/clipboard-history.json"
+printf '[{"type":"text","text":"foo\\u0000bar\\u0000"}]\n' >"$TMPDIR/home/.local/state/anarchy/clipboard-history.json"
 WL_COPY_OUT="$TMPDIR/copied-nul" HOME="$TMPDIR/home" PATH="$TMPDIR/bin:$PATH" \
-  "$ROOT/bin/omarchy-clipboard-paste-text" --copy-only --history-index 0
+  "$ROOT/bin/anarchy-clipboard-paste-text" --copy-only --history-index 0
 [[ $(od -An -tx1 "$TMPDIR/copied-nul" | tr -d ' \n') == "666f6f0062617200" ]] ||
   fail "clipboard paste preserves embedded NUL bytes from history entries" "$(od -An -tx1 "$TMPDIR/copied-nul")"
 pass "clipboard paste preserves embedded NUL bytes from history entries"

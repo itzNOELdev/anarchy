@@ -60,7 +60,7 @@ monitors_file="$test_tmp/monitors.json"
 reload_log="$test_tmp/reload.log"
 recovered="$test_tmp/recovered.json"
 events="$test_tmp/events"
-modeless_lock="$test_tmp/omarchy-monitor-modeless.lock"
+modeless_lock="$test_tmp/anarchy-monitor-modeless.lock"
 hyprctl_fail="$test_tmp/hyprctl-fails"
 
 # The monitor list lives in a file so a reload can "fix" it mid-run.
@@ -78,7 +78,7 @@ elif [[ ${1:-} == "reload" ]]; then
 fi
 SH
 
-cat >"$fake_bin/omarchy-hyprland-reload-guard" <<'SH'
+cat >"$fake_bin/anarchy-hyprland-reload-guard" <<'SH'
 #!/bin/bash
 
 [[ ${1:-} == "paused" && ${ANARCHY_TEST_GUARD_PAUSED:-0} == 1 ]]
@@ -91,22 +91,22 @@ exec cat "$ANARCHY_TEST_EVENTS"
 SH
 
 # A desktop, so the clamshell half of the watcher stays idle.
-cat >"$fake_bin/omarchy-hw-laptop" <<'SH'
+cat >"$fake_bin/anarchy-hw-laptop" <<'SH'
 #!/bin/bash
 
 exit 1
 SH
 
-cat >"$fake_bin/omarchy-hyprland-monitor-clamshell" <<'SH'
+cat >"$fake_bin/anarchy-hyprland-monitor-clamshell" <<'SH'
 #!/bin/bash
 
 exit 0
 SH
 
-cp "$fake_bin/omarchy-hyprland-monitor-clamshell" "$fake_bin/omarchy-system-lid-inhibit"
+cp "$fake_bin/anarchy-hyprland-monitor-clamshell" "$fake_bin/anarchy-system-lid-inhibit"
 
 chmod +x "$fake_bin"/*
-ln -s "$ROOT/bin/omarchy-hyprland-monitor-modeless" "$fake_bin/omarchy-hyprland-monitor-modeless"
+ln -s "$ROOT/bin/anarchy-hyprland-monitor-modeless" "$fake_bin/anarchy-hyprland-monitor-modeless"
 
 MODELESS=0
 WORKING=1
@@ -118,7 +118,7 @@ assert_state() {
   printf '%s' "$2" >"$monitors_file"
   PATH="$fake_bin:$PATH" ANARCHY_TEST_MONITORS_FILE="$monitors_file" \
   ANARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
-    "$ROOT/bin/omarchy-hyprland-monitor-modeless" || actual=$?
+    "$ROOT/bin/anarchy-hyprland-monitor-modeless" || actual=$?
 
   (( actual == expected )) || fail "$3" "expected exit $expected, got $actual"
   pass "$3"
@@ -161,7 +161,7 @@ touch "$hyprctl_fail"
 unreachable=0
 PATH="$fake_bin:$PATH" ANARCHY_TEST_MONITORS_FILE="$monitors_file" \
 ANARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
-  "$ROOT/bin/omarchy-hyprland-monitor-modeless" || unreachable=$?
+  "$ROOT/bin/anarchy-hyprland-monitor-modeless" || unreachable=$?
 rm -f "$hyprctl_fail"
 (( unreachable == UNDETERMINED )) || fail "an unreachable compositor cannot say" "got $unreachable"
 pass "an unreachable compositor cannot say"
@@ -180,7 +180,7 @@ start_watcher() {
   ANARCHY_TEST_RECOVERED_MONITORS="$recovered" \
   ANARCHY_TEST_GUARD_PAUSED="${1:-0}" \
   ANARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
-    setsid "$ROOT/bin/omarchy-hyprland-monitor-watch" &
+    setsid "$ROOT/bin/anarchy-hyprland-monitor-watch" &
   watch_pid=$!
 
   exec {events_fd}>"$events"

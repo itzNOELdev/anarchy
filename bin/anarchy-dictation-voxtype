@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# anarchy:summary=Record dictation using Voxtype
+# anarchy:args=<start|stop|toggle>
+
+case "${1:-}" in
+  start|toggle) voxtype record "$1" ;;
+  stop)
+    if anarchy-cmd-missing voxtype || [[ $(voxtype status) == "stopped" ]]; then
+      exit 0
+    else
+      voxtype record stop
+    fi
+    ;;
+  *) echo "Usage: anarchy dictation voxtype <start|stop|toggle>" >&2; exit 1 ;;
+esac

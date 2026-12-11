@@ -6,13 +6,13 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 export TARGET_ROOT="$scratch/target root"
-mkdir -p "$TARGET_ROOT/etc/omarchy"
+mkdir -p "$TARGET_ROOT/etc/anarchy"
 
 # The platform is pinned, so no test reads the host's hardware: x86 unless a
 # test says otherwise.
 mkdir -p "$scratch/bin"
-printf '#!/bin/bash\necho "${REGION_TEST_PLATFORM:-x86}"\n' > "$scratch/bin/omarchy-hw-platform"
-chmod +x "$scratch/bin/omarchy-hw-platform"
+printf '#!/bin/bash\necho "${REGION_TEST_PLATFORM:-x86}"\n' > "$scratch/bin/anarchy-hw-platform"
+chmod +x "$scratch/bin/anarchy-hw-platform"
 export PATH="$scratch/bin:$PATH"
 fixture_root() {
   mkdir -p "$1/default/helpers"
@@ -22,7 +22,7 @@ export ANARCHY_PATH="$scratch/root"
 fixture_root "$ANARCHY_PATH"
 cp -a "$ROOT/default" "$ANARCHY_PATH/"
 
-apply() { "$ROOT/bin/omarchy-apply-pacman" "$1" "$TARGET_ROOT"; }
+apply() { "$ROOT/bin/anarchy-apply-pacman" "$1" "$TARGET_ROOT"; }
 
 for channel in stable rc edge; do
   apply "$channel"
@@ -37,7 +37,7 @@ apply stable
 chmod 644 "$TARGET_ROOT/etc/pacman.conf"
 pass "refresh keeps existing config file modes"
 
-printf 'cn\n' > "$TARGET_ROOT/etc/omarchy/region"
+printf 'cn\n' > "$TARGET_ROOT/etc/anarchy/region"
 for channel in stable rc edge; do
   case "$channel" in
     stable) host=stable-mirror.omarchy ;;
@@ -47,8 +47,8 @@ for channel in stable rc edge; do
   apply "$channel"
   expected=$(printf 'Server = https://%s.cn/$repo/os/$arch\nServer = https://%s.org/$repo/os/$arch' "$host" "$host")
   [[ $(<"$TARGET_ROOT/etc/pacman.d/mirrorlist") == "$expected" ]] || fail "$channel mirror order and variables"
-  # The template plus one line: the China copy of [omarchy] ahead of .org.
-  sed "/^\[omarchy\]\$/a Server = https://pkgs.omarchy.cn/$channel/\$arch" \
+  # The template plus one line: the China copy of [anarchy] ahead of .org.
+  sed "/^\[anarchy\]\$/a Server = https://pkgs.omarchy.cn/$channel/\$arch" \
     "$ROOT/default/pacman/pacman-$channel.conf" > "$scratch/expected.conf"
   cmp "$scratch/expected.conf" "$TARGET_ROOT/etc/pacman.conf"
   { diff "$ROOT/default/pacman/pacman-$channel.conf" "$TARGET_ROOT/etc/pacman.conf" || true; } | grep -c '^>' | grep -qx 1 ||
@@ -57,12 +57,12 @@ for channel in stable rc edge; do
   cmp "$TARGET_ROOT/etc/pacman.conf.bak" "$TARGET_ROOT/etc/pacman.conf"
   cmp "$TARGET_ROOT/etc/pacman.d/mirrorlist.bak" "$TARGET_ROOT/etc/pacman.d/mirrorlist"
 done
-pass "China puts its channel and [omarchy] mirrors first, keeps the global ones as fallback, and is idempotent"
+pass "China puts its channel and [anarchy] mirrors first, keeps the global ones as fallback, and is idempotent"
 
 cp "$TARGET_ROOT/etc/pacman.conf" "$scratch/before.conf"
 cp "$TARGET_ROOT/etc/pacman.d/mirrorlist" "$scratch/before.mirrors"
 for region in '' CN chn zz '../cn' '$(touch NEVER_EXECUTE)'; do
-  printf '%s\n' "$region" > "$TARGET_ROOT/etc/omarchy/region"
+  printf '%s\n' "$region" > "$TARGET_ROOT/etc/anarchy/region"
   if apply stable > "$scratch/error" 2>&1; then
     fail "invalid region accepted: $region"
   fi
@@ -71,11 +71,11 @@ for region in '' CN chn zz '../cn' '$(touch NEVER_EXECUTE)'; do
 done
 pass "unsupported and malformed regions fail before replacing either config"
 
-printf 'cn\n' > "$TARGET_ROOT/etc/omarchy/region"
+printf 'cn\n' > "$TARGET_ROOT/etc/anarchy/region"
 fixture_root "$scratch/incomplete"
 mkdir -p "$scratch/incomplete/default/regions/cn/pacman"
 cp -a "$ROOT/default/pacman" "$scratch/incomplete/default/"
-cp "$ROOT/default/regions/cn/pacman/omarchy-stable.prepend" "$scratch/incomplete/default/regions/cn/pacman/"
+cp "$ROOT/default/regions/cn/pacman/anarchy-stable.prepend" "$scratch/incomplete/default/regions/cn/pacman/"
 if ANARCHY_PATH="$scratch/incomplete" apply stable > "$scratch/error" 2>&1; then
   fail "incomplete region profile accepted"
 fi
@@ -88,16 +88,16 @@ pass "missing fragment cannot leave a half-generated config"
 # privileged path is covered in the sudo-boundary sandbox, never on the host.
 cp "$TARGET_ROOT/etc/pacman.conf" "$scratch/before.conf"
 mkdir -p "$scratch/rendered"
-"$ROOT/bin/omarchy-apply-pacman" --render rc "$scratch/rendered" "$TARGET_ROOT"
+"$ROOT/bin/anarchy-apply-pacman" --render rc "$scratch/rendered" "$TARGET_ROOT"
 rg -qxF 'Server = https://pkgs.omarchy.org/rc/$arch' "$scratch/rendered/pacman.conf"
-[[ $(grep -A2 -xF '[omarchy]' "$scratch/rendered/pacman.conf") == $'[omarchy]\nServer = https://pkgs.omarchy.cn/rc/$arch\nServer = https://pkgs.omarchy.org/rc/$arch' ]] ||
-  fail "render puts the China [omarchy] server first"
+[[ $(grep -A2 -xF '[anarchy]' "$scratch/rendered/pacman.conf") == $'[anarchy]\nServer = https://pkgs.omarchy.cn/rc/$arch\nServer = https://pkgs.omarchy.org/rc/$arch' ]] ||
+  fail "render puts the China [anarchy] server first"
 [[ $(<"$scratch/rendered/mirrorlist") == $'Server = https://rc-mirror.omarchy.cn/$repo/os/$arch\nServer = https://rc-mirror.omarchy.org/$repo/os/$arch' ]] ||
   fail "render puts the regional channel mirror first"
 cmp "$scratch/before.conf" "$TARGET_ROOT/etc/pacman.conf"
 pass "render builds the regional channel files without touching the target"
 
-if "$ROOT/bin/omarchy-apply-pacman" --render dev "$scratch/rendered" "$TARGET_ROOT" > "$scratch/error" 2>&1; then
+if "$ROOT/bin/anarchy-apply-pacman" --render dev "$scratch/rendered" "$TARGET_ROOT" > "$scratch/error" 2>&1; then
   fail "render accepts a nonexistent dev pacman template"
 fi
 pass "render rejects channels without pacman templates"
@@ -113,7 +113,7 @@ for platform in aarch64 aarch64-apple aarch64-qualcomm aarch64-n1x aarch64-gb10;
     if [[ -f $templates/pacman-$channel.conf ]]; then
       REGION_TEST_PLATFORM=$platform apply "$channel"
       cat "$profile/mirrorlist-$channel.prepend" "$templates/mirrorlist-$channel" | cmp - "$TARGET_ROOT/etc/pacman.d/mirrorlist"
-      sed "/^\[omarchy\]\$/r $profile/omarchy-$channel.prepend" "$templates/pacman-$channel.conf" | cmp - "$TARGET_ROOT/etc/pacman.conf"
+      sed "/^\[anarchy\]\$/r $profile/anarchy-$channel.prepend" "$templates/pacman-$channel.conf" | cmp - "$TARGET_ROOT/etc/pacman.conf"
     elif REGION_TEST_PLATFORM=$platform apply "$channel" > "$scratch/error" 2>&1; then
       fail "$platform accepted the $channel channel it has no templates for"
     fi
@@ -144,7 +144,7 @@ cmp "$scratch/before.conf" "$TARGET_ROOT/etc/pacman.conf"
 cmp "$scratch/before.mirrors" "$TARGET_ROOT/etc/pacman.d/mirrorlist"
 pass "an incomplete ARM profile directory fails before replacing either config"
 
-printf 'global\n' > "$TARGET_ROOT/etc/omarchy/region"
+printf 'global\n' > "$TARGET_ROOT/etc/anarchy/region"
 apply stable
 cmp "$ROOT/default/pacman/pacman-stable.conf" "$TARGET_ROOT/etc/pacman.conf"
 cmp "$ROOT/default/pacman/mirrorlist-stable" "$TARGET_ROOT/etc/pacman.d/mirrorlist"
@@ -169,7 +169,7 @@ for fragment in fragments:
         servers = [l for l in (templates / f"mirrorlist-{channel}").read_text().splitlines() if l.startswith("Server = ")]
     else:
         lines = (templates / f"pacman-{channel}.conf").read_text().splitlines()
-        servers = [lines[lines.index("[omarchy]") + 1]]
+        servers = [lines[lines.index("[anarchy]") + 1]]
     expected = [server.replace(".omarchy.org/", ".omarchy.cn/", 1) for server in servers[:1]]
     assert expected and expected != servers[:1], (fragment, servers)
     # Exact bytes: a fragment without its newline would run into the template's next line.

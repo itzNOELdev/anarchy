@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Muse Code
+Comment=Start Muse Code in a terminal
+Exec=anarchy-agent --agent muse --app-id=org.anarchy.muse
+Icon=anarchy-agent-muse
+X-Anarchy-Titlebar-Icon=anarchy-agent-muse-logo
+StartupWMClass=org.anarchy.muse
+Terminal=false
+Type=Application
+Categories=Development;
+X-Anarchy-Dock-Click=new

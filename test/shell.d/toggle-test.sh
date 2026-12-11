@@ -17,38 +17,38 @@ trap cleanup EXIT
 
 TMPDIR=$(mktemp -d)
 test_home="$TMPDIR/home"
-flag="$test_home/.local/state/omarchy/toggles/example"
-bar_flag="$test_home/.local/state/omarchy/toggles/bar-off"
+flag="$test_home/.local/state/anarchy/toggles/example"
+bar_flag="$test_home/.local/state/anarchy/toggles/bar-off"
 
-HOME="$test_home" omarchy-toggle example on
+HOME="$test_home" anarchy-toggle example on
 [[ -f $flag ]] || fail "generic toggle enables explicit on state"
 pass "generic toggle enables explicit on state"
 
-HOME="$test_home" omarchy-toggle example on
+HOME="$test_home" anarchy-toggle example on
 [[ -f $flag ]] || fail "generic toggle on is idempotent"
 pass "generic toggle on is idempotent"
 
-HOME="$test_home" omarchy-toggle example off
+HOME="$test_home" anarchy-toggle example off
 [[ ! -f $flag ]] || fail "generic toggle disables explicit off state"
 pass "generic toggle disables explicit off state"
 
-HOME="$test_home" omarchy-toggle example
+HOME="$test_home" anarchy-toggle example
 [[ -f $flag ]] || fail "generic toggle flips disabled state on"
 pass "generic toggle flips disabled state on"
 
-HOME="$test_home" omarchy-toggle example toggle
+HOME="$test_home" anarchy-toggle example toggle
 [[ ! -f $flag ]] || fail "generic toggle flips enabled state off"
 pass "generic toggle flips enabled state off"
 
-HOME="$test_home" omarchy-toggle-bar on
+HOME="$test_home" anarchy-toggle-bar on
 [[ -f $bar_flag ]] || fail "bar on enables bar-off toggle"
 pass "bar on enables bar-off toggle"
 
-HOME="$test_home" omarchy-toggle-bar on
+HOME="$test_home" anarchy-toggle-bar on
 [[ -f $bar_flag ]] || fail "bar on is idempotent"
 pass "bar on is idempotent"
 
-HOME="$test_home" omarchy-toggle-bar off
+HOME="$test_home" anarchy-toggle-bar off
 [[ ! -f $bar_flag ]] || fail "bar off disables bar-off toggle"
 pass "bar off disables bar-off toggle"
 
@@ -62,39 +62,39 @@ printf '#!/bin/bash\nexit 0\n' >"$stub_bin/hyprctl"
 chmod +x "$stub_bin/hyprctl"
 export PATH="$stub_bin:$PATH"
 
-gaps_flag="$test_home/.local/state/omarchy/toggles/hypr/window-no-gaps.lua"
+gaps_flag="$test_home/.local/state/anarchy/toggles/hypr/window-no-gaps.lua"
 
-HOME="$test_home" omarchy-toggle-fullscreen-desktop
+HOME="$test_home" anarchy-toggle-fullscreen-desktop
 [[ -f $bar_flag && -f $gaps_flag ]] || fail "fullscreen toggle hides the bar and the gaps together"
 pass "fullscreen toggle hides the bar and the gaps together"
 
-HOME="$test_home" omarchy-toggle-fullscreen-desktop
+HOME="$test_home" anarchy-toggle-fullscreen-desktop
 [[ ! -f $bar_flag && ! -f $gaps_flag ]] || fail "fullscreen toggle restores the bar and the gaps together"
 pass "fullscreen toggle restores the bar and the gaps together"
 
-HOME="$test_home" omarchy-toggle-bar on
-HOME="$test_home" omarchy-toggle-fullscreen-desktop
+HOME="$test_home" anarchy-toggle-bar on
+HOME="$test_home" anarchy-toggle-fullscreen-desktop
 [[ -f $bar_flag && -f $gaps_flag ]] || fail "fullscreen toggle pulls a half-hidden desktop into full screen"
 pass "fullscreen toggle pulls a half-hidden desktop into full screen"
 
-HOME="$test_home" omarchy-toggle-fullscreen-desktop off
+HOME="$test_home" anarchy-toggle-fullscreen-desktop off
 [[ ! -f $bar_flag && ! -f $gaps_flag ]] || fail "fullscreen off leaves full screen"
 pass "fullscreen off leaves full screen"
 
-HOME="$test_home" omarchy-toggle-fullscreen-desktop on
+HOME="$test_home" anarchy-toggle-fullscreen-desktop on
 [[ -f $bar_flag && -f $gaps_flag ]] || fail "fullscreen on enters full screen"
 pass "fullscreen on enters full screen"
 
 # The flag records animations being off, so on and off are the other way round.
-printf '#!/bin/bash\nexit 0\n' >"$stub_bin/omarchy-notification-send"
-chmod +x "$stub_bin/omarchy-notification-send"
-animations_flag="$test_home/.local/state/omarchy/toggles/hypr/no-animations.lua"
+printf '#!/bin/bash\nexit 0\n' >"$stub_bin/anarchy-notification-send"
+chmod +x "$stub_bin/anarchy-notification-send"
+animations_flag="$test_home/.local/state/anarchy/toggles/hypr/no-animations.lua"
 
-HOME="$test_home" omarchy-toggle-animations off
+HOME="$test_home" anarchy-toggle-animations off
 [[ -f $animations_flag ]] || fail "animations off places the no-animations flag"
-HOME="$test_home" omarchy-toggle-animations on
+HOME="$test_home" anarchy-toggle-animations on
 [[ ! -f $animations_flag ]] || fail "animations on removes the no-animations flag"
-HOME="$test_home" omarchy-toggle-animations
+HOME="$test_home" anarchy-toggle-animations
 [[ -f $animations_flag ]] || fail "toggling animations flips the flag"
 pass "animations toggle turns the no-animations flag the right way round"
 
@@ -102,20 +102,20 @@ pass "animations toggle turns the no-animations flag the right way round"
 # turning them on there is remembered, and turning them off forgets it.
 cpu_runtime="$TMPDIR/run"
 mkdir -p "$cpu_runtime/hypr/cpu"
-touch "$cpu_runtime/hypr/cpu/omarchy-software-rendering"
-without_gpu="$test_home/.local/state/omarchy/toggles/animations-without-gpu"
+touch "$cpu_runtime/hypr/cpu/anarchy-software-rendering"
+without_gpu="$test_home/.local/state/anarchy/toggles/animations-without-gpu"
 cpu_session() {
   HOME="$test_home" XDG_RUNTIME_DIR="$cpu_runtime" HYPRLAND_INSTANCE_SIGNATURE=cpu "$@"
 }
 rm -f "$animations_flag"
-cpu_session omarchy-hyprland-animations-off || fail "a CPU session counts animations as off without the flag"
-cpu_session omarchy-toggle-animations
+cpu_session anarchy-hyprland-animations-off || fail "a CPU session counts animations as off without the flag"
+cpu_session anarchy-toggle-animations
 [[ -f $without_gpu && ! -f $animations_flag ]] || fail "turning animations on in a CPU session is remembered"
-! cpu_session omarchy-hyprland-animations-off || fail "animations turned on in a CPU session count as on"
-cpu_session omarchy-toggle-animations
+! cpu_session anarchy-hyprland-animations-off || fail "animations turned on in a CPU session count as on"
+cpu_session anarchy-toggle-animations
 [[ ! -f $without_gpu && -f $animations_flag ]] || fail "turning animations off again forgets the choice"
 rm -f "$animations_flag"
 printf '#!/bin/bash\necho %s\n' "'{\"bool\": true}'" >"$stub_bin/hyprctl"
-! cpu_session omarchy-hyprland-animations-off || fail "animations the user's looknfeel.lua kept on in a CPU session count as on"
+! cpu_session anarchy-hyprland-animations-off || fail "animations the user's looknfeel.lua kept on in a CPU session count as on"
 printf '#!/bin/bash\nexit 0\n' >"$stub_bin/hyprctl"
 pass "the animations toggle works in a session that renders on the CPU"

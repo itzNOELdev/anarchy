@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# anarchy:summary=Install the ChatGPT desktop app
+# anarchy:requires-sudo=true
+
+set -e
+
+echo "Installing ChatGPT..."
+anarchy-pkg-add-curated openai-codex-desktop
+
+echo "Opening ChatGPT..."
+setsid uwsm-app -- /usr/bin/chatgpt >/dev/null 2>&1 &
+
+echo ""
+echo "ChatGPT has been installed."

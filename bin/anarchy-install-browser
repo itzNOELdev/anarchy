@@ -1,0 +1,137 @@
+#!/bin/bash
+
+# anarchy:summary=Install a supported browser
+# anarchy:args=<chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird>
+# anarchy:examples=anarchy install browser chromium | anarchy install browser firefox
+
+set -e
+
+source "$ANARCHY_PATH/default/helpers/browser-policy.sh"
+
+opt_path="${ANARCHY_OPT_PATH:-/opt}"
+
+setup_chromium_policy_directory() {
+  browser_policy_setup_dir "$1"
+}
+
+announce_browser_installed() {
+  echo ""
+  echo "$1 browser installed. Make it the default via Setup > Defaults > Browser."
+}
+
+# The widevine package registers its CDM for Chromium and Firefox only; Brave
+# looks for one in its own install directory.
+link_widevine_cdm() {
+  local cdm="$opt_path/WidevineCdm/chromium"
+  local install_dir="$opt_path/$1"
+
+  if [[ -d $cdm && -d $install_dir && ! -e $install_dir/WidevineCdm ]]; then
+    as_root ln -sfn "$cdm" "$install_dir/WidevineCdm"
+  fi
+}
+
+copy_chromium_flags() {
+  mkdir -p ~/.config
+  cp -f "$ANARCHY_PATH/config/chromium-flags.conf" "$1"
+  anarchy-install-chromium-copy-url
+  anarchy-install-chromium-ytdlp
+  anarchy-install-camera
+}
+
+# A Chromium browser starts on the system title bar, which gives it Anarchy's
+# titlebar when it floats, in place of a frame of its own with only the empty
+# end of the tab strip to drag it by. Only a profile that does not exist yet is
+# seeded: the browser owns its Preferences once it has run.
+seed_system_title_bar() {
+  local preferences="${XDG_CONFIG_HOME:-$HOME/.config}/$1/Default/Preferences"
+
+  if [[ ! -e $preferences ]]; then
+    mkdir -p "$(dirname "$preferences")"
+    printf '{"browser":{"custom_chrome_frame":false}}\n' >"$preferences"
+  fi
+}
+
+setup_firefox_wayland() {
+  mkdir -p ~/.config/environment.d
+  echo "MOZ_ENABLE_WAYLAND=1" > ~/.config/environment.d/anarchy-firefox-wayland.conf
+}
+
+case $1 in
+chromium)
+  echo "Installing Chromium..."
+  anarchy-pkg-add chromium
+
+  setup_chromium_policy_directory /etc/chromium/policies/managed
+  copy_chromium_flags ~/.config/chromium-flags.conf
+  anarchy-theme-set-browser
+  announce_browser_installed "Chromium"
+  ;;
+chrome)
+  echo "Installing Chrome..."
+  anarchy-pkg-add google-chrome
+
+  setup_chromium_policy_directory /etc/opt/chrome/policies/managed
+  copy_chromium_flags ~/.config/chrome-flags.conf
+  seed_system_title_bar google-chrome
+  anarchy-theme-set-browser
+  announce_browser_installed "Chrome"
+  ;;
+edge)
+  echo "Installing Edge..."
+  anarchy-pkg-aur-add microsoft-edge-stable-bin || exit 1
+
+  setup_chromium_policy_directory /etc/opt/edge/policies/managed
+  copy_chromium_flags ~/.config/microsoft-edge-stable-flags.conf
+  seed_system_title_bar microsoft-edge
+  anarchy-theme-set-browser
+  announce_browser_installed "Edge"
+  ;;
+brave)
+  echo "Installing Brave..."
+  anarchy-pkg-aur-add brave-bin || exit 1
+
+  setup_chromium_policy_directory /etc/brave/policies/managed
+  copy_chromium_flags ~/.config/brave-flags.conf
+  seed_system_title_bar BraveSoftware/Brave-Browser
+  link_widevine_cdm brave-bin
+  anarchy-theme-set-browser
+  announce_browser_installed "Brave"
+  ;;
+brave-origin)
+  echo "Installing Brave Origin..."
+  anarchy-pkg-aur-add brave-origin-bin || exit 1
+
+  setup_chromium_policy_directory /etc/brave/policies/managed
+  copy_chromium_flags ~/.config/brave-origin-flags.conf
+  seed_system_title_bar BraveSoftware/Brave-Origin
+  link_widevine_cdm brave-origin-bin
+  anarchy-theme-set-browser
+  announce_browser_installed "Brave Origin"
+  ;;
+firefox)
+  echo "Installing Firefox..."
+  anarchy-pkg-add firefox || exit 1
+
+  browser_policy_setup_firefox_distribution /usr/lib/firefox/distribution
+  setup_firefox_wayland
+  announce_browser_installed "Firefox"
+  ;;
+zen)
+  echo "Installing Zen..."
+  anarchy-pkg-aur-add zen-browser-bin || exit 1
+
+  browser_policy_setup_firefox_distribution /opt/zen-browser/distribution
+  setup_firefox_wayland
+  announce_browser_installed "Zen"
+  ;;
+ladybird)
+  echo "Installing Ladybird..."
+  anarchy-pkg-add ladybird-bin || exit 1
+
+  announce_browser_installed "Ladybird"
+  ;;
+*)
+  echo "Usage: anarchy-install-browser <chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird>"
+  exit 1
+  ;;
+esac

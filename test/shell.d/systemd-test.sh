@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-if grep -rlE '^(Path[A-Za-z]+|DirectoryNotEmpty)=.*/usr/share/omarchy/migrations' "$ROOT/default/systemd/user" >/dev/null 2>&1; then
+if grep -rlE '^(Path[A-Za-z]+|DirectoryNotEmpty)=.*/usr/share/anarchy/migrations' "$ROOT/default/systemd/user" >/dev/null 2>&1; then
   fail "a user unit watches the migration directory again; the notifier must stay login-only"
 fi
 pass "no unit watches the migration directory, so package updates cannot trigger the notifier"
@@ -18,7 +18,7 @@ candidates=$(grep -rlE '^ManagedOOM(MemoryPressure|Swap)=kill' "$ROOT/default/sy
   fail "systemd-oomd kill candidacy must be set on app.slice and nowhere else: $candidates"
 pass "only user app scopes are systemd-oomd kill candidates"
 
-recover="$ROOT/bin/omarchy-system-login-recover"
+recover="$ROOT/bin/anarchy-system-login-recover"
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
@@ -86,8 +86,8 @@ if grep -q "start" "$call_log"; then
 fi
 pass "failed loginctl query fails closed without restarting"
 
-wait_drm_src="$ROOT/bin/omarchy-system-wait-drm"
-wait_drm="$tmpdir/omarchy-system-wait-drm"
+wait_drm_src="$ROOT/bin/anarchy-system-wait-drm"
+wait_drm="$tmpdir/anarchy-system-wait-drm"
 simplefb_dir="$tmpdir/simple-framebuffer"
 dri_dir="$tmpdir/dri"
 udev_log="$tmpdir/udevadm-calls"
@@ -176,7 +176,7 @@ run_wait_drm
   fail "waits on existing card1 when card0 is absent" "$(<"$udev_log")"
 pass "waits on existing card1 when card0 is absent"
 
-wait_soundwire="$ROOT/bin/omarchy-hw-wait-soundwire"
+wait_soundwire="$ROOT/bin/anarchy-hw-wait-soundwire"
 sdw_dir="$tmpdir/soundwire"
 sleep_log="$tmpdir/sleep-calls"
 

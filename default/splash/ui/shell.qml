@@ -4,8 +4,8 @@ import Quickshell.I3
 import Quickshell.Io
 
 // The boot splash and drive-unlock prompt. It runs in the initramfs under sway
-// (see etc/initcpio/hooks/omarchy-splash) and replaces Plymouth, so it draws
-// what the Omarchy Plymouth theme drew: the logo, the unlock field and the
+// (see etc/initcpio/hooks/anarchy-splash) and replaces Plymouth, so it draws
+// what the Anarchy Plymouth theme drew: the logo, the unlock field and the
 // progress bar.
 //
 // The initramfs's `plymouth` stand-in (default/splash/plymouth) asks for the
@@ -20,7 +20,7 @@ ShellRoot {
   // ask where the progress bar is.
   settings.watchFiles: false
 
-  readonly property string run: "/run/omarchy-splash"
+  readonly property string run: "/run/anarchy-splash"
 
   // splash: logo only. password: the unlock field. progress: after Enter.
   property string phase: "splash"
@@ -75,7 +75,7 @@ ShellRoot {
     unlock.pending = password.take()
     phase = "progress"
     fakeProgress.restart()
-    unlock.command = ["/usr/lib/omarchy-splash/answer", String(requestId)].concat(requestCommand)
+    unlock.command = ["/usr/lib/anarchy-splash/answer", String(requestId)].concat(requestCommand)
     unlock.running = true
   }
 

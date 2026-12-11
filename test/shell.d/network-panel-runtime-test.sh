@@ -56,17 +56,17 @@ fs.writeFileSync(`${stage}/network/Panel.qml`, source)
 JS
   printf '#!/bin/bash\nexit 0\n' >"$stage/bin/noop"
   chmod +x "$stage/bin/noop"
-  for command in omarchy-dns omarchy-network-band; do
+  for command in anarchy-dns anarchy-network-band; do
     ln -s noop "$stage/bin/$command"
   done
   # Preview uses only synthetic details, never the host's SSID or addresses.
   # Normal assertions keep the details empty to exercise missing-route handling.
-  printf '#!/bin/bash\nif [[ -n ${NETWORK_TEST_PREVIEW:-} ]]; then\n  printf "type\\twifi\\niface\\ttest-wifi\\nssid\\tGuest Wi-Fi\\nip\\t192.0.2.10\\ngateway\\t192.0.2.1\\n"\nfi\n' >"$stage/bin/omarchy-network-status"
-  chmod +x "$stage/bin/omarchy-network-status"
-  printf '#!/bin/bash\nprintf "%%s\\n" "$*" >> "$NETWORK_TEST_WIFI_LOG"\n' >"$stage/bin/omarchy-network-wifi"
-  chmod +x "$stage/bin/omarchy-network-wifi"
-  printf '#!/bin/bash\nprintf "%%s\\n" "$@" >> "$NETWORK_TEST_BROWSER_LOG"\n' >"$stage/bin/omarchy-network-captive-portal"
-  chmod +x "$stage/bin/omarchy-network-captive-portal"
+  printf '#!/bin/bash\nif [[ -n ${NETWORK_TEST_PREVIEW:-} ]]; then\n  printf "type\\twifi\\niface\\ttest-wifi\\nssid\\tGuest Wi-Fi\\nip\\t192.0.2.10\\ngateway\\t192.0.2.1\\n"\nfi\n' >"$stage/bin/anarchy-network-status"
+  chmod +x "$stage/bin/anarchy-network-status"
+  printf '#!/bin/bash\nprintf "%%s\\n" "$*" >> "$NETWORK_TEST_WIFI_LOG"\n' >"$stage/bin/anarchy-network-wifi"
+  chmod +x "$stage/bin/anarchy-network-wifi"
+  printf '#!/bin/bash\nprintf "%%s\\n" "$@" >> "$NETWORK_TEST_BROWSER_LOG"\n' >"$stage/bin/anarchy-network-captive-portal"
+  chmod +x "$stage/bin/anarchy-network-captive-portal"
 }
 
 # run_panel <description>: run the staged fixture to completion.
@@ -111,11 +111,11 @@ pass "network keeps Wi-Fi through OWE transition scan churn, reads the in-use ac
 stage_panel live-rows
 run_panel "network live rows"
 grep -qx "connect --interface test-wifi -- Guest" "$stage/wifi.log" ||
-  fail "network panel routes direct connect through omarchy-network-wifi" "$(cat "$stage/wifi.log")"
+  fail "network panel routes direct connect through anarchy-network-wifi" "$(cat "$stage/wifi.log")"
 grep -qx "disconnect -- test-wifi" "$stage/wifi.log" ||
-  fail "network panel routes disconnect through omarchy-network-wifi" "$(cat "$stage/wifi.log")"
+  fail "network panel routes disconnect through anarchy-network-wifi" "$(cat "$stage/wifi.log")"
 grep -qx "connect --interface test-wifi -- Cafe" "$stage/wifi.log" ||
-  fail "network panel routes second connect through omarchy-network-wifi" "$(cat "$stage/wifi.log")"
+  fail "network panel routes second connect through anarchy-network-wifi" "$(cat "$stage/wifi.log")"
 grep -q "Home" "$stage/wifi.log" &&
-  fail "network panel does not spawn omarchy-network-wifi for an already-connected SSID" "$(cat "$stage/wifi.log")"
+  fail "network panel does not spawn anarchy-network-wifi for an already-connected SSID" "$(cat "$stage/wifi.log")"
 pass "network rows follow connects, drops, saves and forgets made outside the panel, with the cursor on its network"

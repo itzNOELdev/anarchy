@@ -1,7 +1,7 @@
 -- Scale, resolution and arrangement are set from the monitor panel in the top
 -- bar, as are refresh rate and rotation, and saved for each monitor in
--- ~/.local/state/omarchy/monitors/settings. This file is for what the panel
--- doesn't cover, and it loads after Omarchy's defaults. A choice made in the
+-- ~/.local/state/anarchy/monitors/settings. This file is for what the panel
+-- doesn't cover, and it loads after Anarchy's defaults. A choice made in the
 -- panel still wins for that monitor, unless the panel's choices are switched
 -- off below.
 --
@@ -13,12 +13,12 @@
 -- The panel's changes then last only until Hyprland reloads. With the panel
 -- off, match a monitor by its description rather than the port it's in:
 -- hl.monitor({ output = "desc:Dell Inc. DELL U2723QE", mode = "preferred", position = "auto", scale = 1.5 })
--- omarchy_monitor_panel_settings = false
+-- anarchy_monitor_panel_settings = false
 
--- Scale every monitor without a choice of its own (Omarchy picks "auto").
+-- Scale every monitor without a choice of its own (Anarchy picks "auto").
 -- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.6 })
 
--- GTK and XWayland scale, a whole number (Omarchy sets 2 until a scale is
+-- GTK and XWayland scale, a whole number (Anarchy sets 2 until a scale is
 -- chosen in the panel, then follows the lowest monitor scale).
 -- hl.env("GDK_SCALE", "1")
 

@@ -12,8 +12,8 @@ import "GlobeModel.js" as Solar
 // minutes to catch DST.
 Panel {
   id: root
-  moduleName: "omarchy.elsewhen"
-  ipcTarget: "omarchy.elsewhen"
+  moduleName: "anarchy.elsewhen"
+  ipcTarget: "anarchy.elsewhen"
   manageIpc: false
 
   // Items inside the panel's lazily built content, null until it first
@@ -215,7 +215,7 @@ Panel {
     refreshFacts()
   }
 
-  function notify(title) { Util.execArgv(["omarchy-notification-send", title]) }
+  function notify(title) { Util.execArgv(["anarchy-notification-send", title]) }
 
   function startChoosingHere() { if (hereSearch && localZone !== "" && !globeMode) hereSearch.start() }
 

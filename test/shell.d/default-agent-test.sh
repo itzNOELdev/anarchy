@@ -9,7 +9,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 mock_bin="$test_tmp/bin"
 test_home="$test_tmp/home"
-agent_file="$test_home/.config/omarchy/defaults/agent"
+agent_file="$test_home/.config/anarchy/defaults/agent"
 notification_history="$test_tmp/notification-history"
 agent_open_log="$test_tmp/agent-open"
 launch_log="$test_tmp/launch"
@@ -23,7 +23,7 @@ muse_login_log="$test_tmp/muse-login"
 clipboard_log="$test_tmp/clipboard"
 mkdir -p "$mock_bin" "$test_home"
 
-cat >"$mock_bin/omarchy-install-chromium-claude" <<'SH'
+cat >"$mock_bin/anarchy-install-chromium-claude" <<'SH'
 #!/bin/bash
 echo claude-extension >>"$ANARCHY_TEST_STUB_LOG"
 if [[ ${ANARCHY_TEST_EXTENSION_FAIL:-false} == "true" ]]; then
@@ -32,7 +32,7 @@ if [[ ${ANARCHY_TEST_EXTENSION_FAIL:-false} == "true" ]]; then
 fi
 SH
 
-cat >"$mock_bin/omarchy-notification-send" <<'SH'
+cat >"$mock_bin/anarchy-notification-send" <<'SH'
 #!/bin/bash
 printf '%s\0' "$@" >>"$ANARCHY_TEST_NOTIFICATION_HISTORY"
 SH
@@ -42,17 +42,17 @@ cat >"$mock_bin/wl-copy" <<'SH'
 cat >"$ANARCHY_TEST_CLIPBOARD"
 SH
 
-cat >"$mock_bin/omarchy-cmd-missing" <<'SH'
+cat >"$mock_bin/anarchy-cmd-missing" <<'SH'
 #!/bin/bash
 [[ $1 == ${ANARCHY_TEST_MISSING_COMMAND:-} ]]
 SH
 
-cat >"$mock_bin/omarchy-launch-tui" <<'SH'
+cat >"$mock_bin/anarchy-launch-tui" <<'SH'
 #!/bin/bash
 printf '%s\0' "$@" >"$ANARCHY_TEST_AGENT_LAUNCH_LOG"
 SH
 
-cat >"$mock_bin/omarchy-launch-floating-terminal-with-presentation" <<'SH'
+cat >"$mock_bin/anarchy-launch-floating-terminal-with-presentation" <<'SH'
 #!/bin/bash
 printf '%s\0' "$@" >"$ANARCHY_TEST_AGENT_TERMINAL_LOG"
 SH
@@ -67,10 +67,10 @@ cat >"$mock_bin/pi" <<'SH'
 printf '%s\0' pi "$@" >"$ANARCHY_TEST_AGENT_INLINE_LOG"
 SH
 
-cat >"$mock_bin/omarchy-install-ai-cli" <<'SH'
+cat >"$mock_bin/anarchy-install-ai-cli" <<'SH'
 #!/bin/bash
 # Which agents are packages is the real installer's to say.
-[[ $1 == "--package" ]] && exec "$ANARCHY_PATH/bin/omarchy-install-ai-cli" "$@"
+[[ $1 == "--package" ]] && exec "$ANARCHY_PATH/bin/anarchy-install-ai-cli" "$@"
 printf '%s\n' "$*" >>"$ANARCHY_TEST_INSTALL_HISTORY"
 if [[ $1 == "--check" ]]; then
   [[ ${ANARCHY_TEST_AGENT_INSTALLED:-false} == "true" ]]
@@ -80,17 +80,17 @@ printf '%s\0' "$@" >"$ANARCHY_TEST_INSTALL_LOG"
 [[ ${ANARCHY_TEST_INSTALL_FAIL:-false} != "true" ]]
 SH
 
-cat >"$mock_bin/omarchy-menu" <<'SH'
+cat >"$mock_bin/anarchy-menu" <<'SH'
 #!/bin/bash
 printf '%s\0' "$@" >"$ANARCHY_TEST_AGENT_MENU_LOG"
 SH
 
-cat >"$mock_bin/omarchy-pkg-add" <<'SH'
+cat >"$mock_bin/anarchy-pkg-add" <<'SH'
 #!/bin/bash
-echo "Agents install through omarchy-install-ai-cli" >&2
+echo "Agents install through anarchy-install-ai-cli" >&2
 exit 1
 SH
-ln -s omarchy-pkg-add "$mock_bin/omarchy-pkg-aur-add"
+ln -s anarchy-pkg-add "$mock_bin/anarchy-pkg-aur-add"
 
 cat >"$mock_bin/muse" <<'SH'
 #!/bin/bash
@@ -101,7 +101,7 @@ else
 fi
 SH
 
-cat >"$mock_bin/omarchy-test-noop" <<'SH'
+cat >"$mock_bin/anarchy-test-noop" <<'SH'
 #!/bin/bash
 exit 0
 SH
@@ -111,8 +111,8 @@ cat >"$mock_bin/sudo" <<'SH'
 exec "$@"
 SH
 
-for command in gum hyprctl omarchy-webapp-remove-all omarchy-tui-remove-all omarchy-pkg-drop; do
-  ln -s omarchy-test-noop "$mock_bin/$command"
+for command in gum hyprctl anarchy-webapp-remove-all anarchy-tui-remove-all anarchy-pkg-drop; do
+  ln -s anarchy-test-noop "$mock_bin/$command"
 done
 
 chmod +x "$mock_bin"/*
@@ -133,11 +133,11 @@ export ANARCHY_TEST_CLIPBOARD="$clipboard_log"
 export ANARCHY_PATH="$ROOT"
 
 
-[[ -z $(omarchy-default-agent) ]] || fail "default agent is unset until one is chosen"
+[[ -z $(anarchy-default-agent) ]] || fail "default agent is unset until one is chosen"
 pass "default agent is unset until one is chosen"
 
 : >"$launch_log"
-if omarchy-agent >"$test_tmp/no-agent-output" 2>&1; then
+if anarchy-agent >"$test_tmp/no-agent-output" 2>&1; then
   fail "agent launcher refuses to launch without a default"
 fi
 grep -Fq "Choose default agent with" "$test_tmp/no-agent-output" ||
@@ -147,18 +147,18 @@ pass "agent launcher refuses to launch without a default"
 
 # The agents panel launches a running local model whether or not a default was
 # chosen; it opens in pi, on pi's overlay, all the same.
-cat >"$mock_bin/omarchy-models" <<'SH'
+cat >"$mock_bin/anarchy-models" <<'SH'
 #!/bin/bash
-[[ $1 == "overlay" ]] && printf '%s\n' "/overlays/$2-local.config" omarchy-local test-model
+[[ $1 == "overlay" ]] && printf '%s\n' "/overlays/$2-local.config" anarchy-local test-model
 SH
-chmod +x "$mock_bin/omarchy-models"
+chmod +x "$mock_bin/anarchy-models"
 : >"$launch_log"
-omarchy-agent --local-model test-model >"$test_tmp/local-output" 2>&1 ||
+anarchy-agent --local-model test-model >"$test_tmp/local-output" 2>&1 ||
   fail "agent launcher opens a local model without a default: $(<"$test_tmp/local-output")"
 mapfile -d '' -t launch_args <"$launch_log"
 [[ ${launch_args[*]} == *"--extension /overlays/pi-local.config"* ]] ||
   fail "agent launcher points pi at the local model's overlay: ${launch_args[*]}"
-rm "$mock_bin/omarchy-models"
+rm "$mock_bin/anarchy-models"
 pass "agent launcher opens a local model without a default"
 
 # A provider with no harness of its own opens in OpenCode on the model its
@@ -166,7 +166,7 @@ pass "agent launcher opens a local model without a default"
 # record's short name for it, and on the one OpenCode last used there when it
 # still lists it.
 provider_bin="$test_tmp/provider-bin"
-mkdir -p "$provider_bin" "$test_tmp/provider-state/omarchy/agents/usage" "$test_tmp/provider-state/opencode"
+mkdir -p "$provider_bin" "$test_tmp/provider-state/anarchy/agents/usage" "$test_tmp/provider-state/opencode"
 cat >"$provider_bin/opencode" <<'SH'
 #!/bin/bash
 if [[ $1 == "models" ]]; then
@@ -177,9 +177,9 @@ fi
 SH
 chmod +x "$provider_bin/opencode"
 echo '{"modelUsage":{"kimi-k3":{"inputTokens":5},"deepseek-v4.1-flash":{"inputTokens":3,"cacheReadInputTokens":9}}}' \
-  >"$test_tmp/provider-state/omarchy/agents/usage/fireworks.json"
+  >"$test_tmp/provider-state/anarchy/agents/usage/fireworks.json"
 : >"$launch_log"
-PATH="$provider_bin:$PATH" XDG_STATE_HOME="$test_tmp/provider-state" omarchy-agent --provider fireworks
+PATH="$provider_bin:$PATH" XDG_STATE_HOME="$test_tmp/provider-state" anarchy-agent --provider fireworks
 mapfile -d '' -t launch_args <"$launch_log"
 [[ ${launch_args[*]} == *'OPENCODE_CONFIG_CONTENT={"model":"fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash"}'*"opencode --auto --standalone" ]] ||
   fail "agent launcher opens a provider in OpenCode on its most-used model: ${launch_args[*]}"
@@ -188,7 +188,7 @@ pass "agent launcher opens a provider in OpenCode on its most-used model"
 echo '{"recent":[{"providerID":"openrouter","modelID":"other"},{"providerID":"fireworks-ai","modelID":"accounts/fireworks/models/kimi-k3"}]}' \
   >"$test_tmp/provider-state/opencode/model.json"
 : >"$launch_log"
-PATH="$provider_bin:$PATH" XDG_STATE_HOME="$test_tmp/provider-state" omarchy-agent --provider fireworks
+PATH="$provider_bin:$PATH" XDG_STATE_HOME="$test_tmp/provider-state" anarchy-agent --provider fireworks
 mapfile -d '' -t launch_args <"$launch_log"
 [[ ${launch_args[*]} == *'"model":"fireworks-ai/accounts/fireworks/models/kimi-k3"'* ]] ||
   fail "agent launcher reopens a provider on the model OpenCode last used there: ${launch_args[*]}"
@@ -199,10 +199,10 @@ pass "agent launcher reopens a provider on the model last used there"
 : >"$launch_log"
 printf '#!/bin/bash
 printf "%%s" "$*" >"$ANARCHY_TEST_SHELL_LOG"
-' >"$mock_bin/omarchy-shell"
-chmod +x "$mock_bin/omarchy-shell"
-ANARCHY_TEST_SHELL_LOG="$test_tmp/shell" omarchy-agent --pick
-[[ $(<"$test_tmp/shell") == "omarchy.agents open" ]] ||
+' >"$mock_bin/anarchy-shell"
+chmod +x "$mock_bin/anarchy-shell"
+ANARCHY_TEST_SHELL_LOG="$test_tmp/shell" anarchy-agent --pick
+[[ $(<"$test_tmp/shell") == "anarchy.agents open" ]] ||
   fail "--pick opens the agents panel when none is set" "$(<"$shell_log")"
 [[ ! -s $launch_log ]] || fail "--pick starts nothing when no agent is set"
 pass "--pick opens the agents panel when none is set"
@@ -210,28 +210,28 @@ pass "--pick opens the agents panel when none is set"
 # The agents panel starts the chosen agent itself, so a prompt waits on the clipboard.
 : >"$clipboard_log"
 : >"$notification_history"
-ANARCHY_TEST_SHELL_LOG="$test_tmp/shell" omarchy-agent --pick --prompt "Diagnose this crash"
-rm "$mock_bin/omarchy-shell"
+ANARCHY_TEST_SHELL_LOG="$test_tmp/shell" anarchy-agent --pick --prompt "Diagnose this crash"
+rm "$mock_bin/anarchy-shell"
 [[ $(<"$clipboard_log") == "Diagnose this crash" ]] || fail "a prompt is kept on the clipboard while an agent is chosen"
 grep -q "Choose an agent for this task" "$notification_history" || fail "choosing an agent for a prompt says where the prompt went"
 [[ ! -s $launch_log ]] || fail "a prompt starts nothing before an agent is chosen"
 pass "a prompt is kept on the clipboard while an agent is chosen"
 
 source "$ROOT/default/bash/aliases"
-[[ $(alias a) == "alias a='omarchy-agent --inline'" ]] ||
+[[ $(alias a) == "alias a='anarchy-agent --inline'" ]] ||
   fail "terminal alias launches the default agent inline"
 pass "terminal alias launches the default agent inline"
 
-grep -Fq 'o.bind("SUPER + SHIFT + CTRL + A", "Agent", "omarchy-agent --pick")' \
+grep -Fq 'o.bind("SUPER + SHIFT + CTRL + A", "Agent", "anarchy-agent --pick")' \
   "$ROOT/default/hypr/bindings/utilities.lua" ||
   fail "agent launcher has a keyboard shortcut"
 pass "agent launcher has a keyboard shortcut"
 
-cat >"$mock_bin/omarchy-agent" <<'SH'
+cat >"$mock_bin/anarchy-agent" <<'SH'
 #!/bin/bash
-printf '%s\0' omarchy-agent "$@" >"$ANARCHY_TEST_AGENT_OPEN_LOG"
+printf '%s\0' anarchy-agent "$@" >"$ANARCHY_TEST_AGENT_OPEN_LOG"
 SH
-chmod +x "$mock_bin/omarchy-agent"
+chmod +x "$mock_bin/anarchy-agent"
 hash -r
 
 declare -A expected_agents=(
@@ -284,8 +284,8 @@ for selection in "${!expected_agents[@]}"; do
   : >"$agent_open_log"
   : >"$stub_log"
   : >"$install_log"
-  ANARCHY_TEST_AGENT_INSTALLED=true omarchy-default-agent "$selection"
-  [[ $(omarchy-default-agent) == $expected ]] || fail "default agent canonicalizes $selection"
+  ANARCHY_TEST_AGENT_INSTALLED=true anarchy-default-agent "$selection"
+  [[ $(anarchy-default-agent) == $expected ]] || fail "default agent canonicalizes $selection"
 
   # The extension comes with signing in to a Claude subscription, not with
   # choosing a default.
@@ -294,11 +294,11 @@ for selection in "${!expected_agents[@]}"; do
   [[ ! -s $install_log ]] || fail "selecting an installed $selection installs nothing"
 
   mapfile -d '' -t agent_open_args <"$agent_open_log"
-  [[ ${#agent_open_args[@]} == 1 && ${agent_open_args[0]} == "omarchy-agent" ]] ||
+  [[ ${#agent_open_args[@]} == 1 && ${agent_open_args[0]} == "anarchy-agent" ]] ||
     fail "default agent opens $selection after selecting it"
 
-  launcher="$test_home/.local/share/applications/omarchy-agent-$expected.desktop"
-  grep -qx "Exec=omarchy-agent --agent $expected --app-id=org.omarchy.$expected" "$launcher" 2>/dev/null ||
+  launcher="$test_home/.local/share/applications/anarchy-agent-$expected.desktop"
+  grep -qx "Exec=anarchy-agent --agent $expected --app-id=org.anarchy.$expected" "$launcher" 2>/dev/null ||
     fail "installing $expected adds a launcher that starts it"
   icon=$(sed -n 's/^Icon=//p' "$launcher")
   [[ -f $ROOT/icons/papercraft/$icon.svg.tpl && -f $ROOT/icons/arcade/$icon.svg.tpl && -f $ROOT/applications/icons/$icon.png ]] ||
@@ -306,45 +306,45 @@ for selection in "${!expected_agents[@]}"; do
 done
 pass "default agent selects and opens every supported provider and alias"
 pass "each installed harness gets a launcher with its icon in the icon sets"
-[[ -f $agent_file && ! -e $test_home/.local/state/omarchy/defaults/agent ]] ||
-  fail "default agent stores its selection in Omarchy user config"
-pass "default agent stores its selection in Omarchy user config"
+[[ -f $agent_file && ! -e $test_home/.local/state/anarchy/defaults/agent ]] ||
+  fail "default agent stores its selection in Anarchy user config"
+pass "default agent stores its selection in Anarchy user config"
 
 # The agents panel's star selects without opening, and only what is installed.
 : >"$agent_open_log"
-ANARCHY_TEST_AGENT_INSTALLED=true omarchy-default-agent --select codex
-[[ $(omarchy-default-agent) == "codex" && ! -s $agent_open_log ]] || fail "--select makes an agent the default without opening it"
+ANARCHY_TEST_AGENT_INSTALLED=true anarchy-default-agent --select codex
+[[ $(anarchy-default-agent) == "codex" && ! -s $agent_open_log ]] || fail "--select makes an agent the default without opening it"
 pass "--select makes an installed agent the default without opening it"
 
 # Starring a subscription whose CLI isn't installed here installs it in a
 # terminal first; the default changes only once it's there.
 : >"$terminal_log"
-ANARCHY_TEST_AGENT_INSTALLED=false omarchy-default-agent --select claude
-[[ $(tr '\0' ' ' <"$terminal_log") == "omarchy-install-ai-cli claude && omarchy-default-agent --select claude " ]] ||
+ANARCHY_TEST_AGENT_INSTALLED=false anarchy-default-agent --select claude
+[[ $(tr '\0' ' ' <"$terminal_log") == "anarchy-install-ai-cli claude && anarchy-default-agent --select claude " ]] ||
   fail "--select installs a missing CLI in a terminal" "$(tr '\0' ' ' <"$terminal_log")"
-[[ $(omarchy-default-agent) == "codex" ]] || fail "--select leaves the default until the CLI is installed"
+[[ $(anarchy-default-agent) == "codex" ]] || fail "--select leaves the default until the CLI is installed"
 pass "--select installs a missing CLI before making it the default"
 
-ANARCHY_TEST_AGENT_INSTALLED=true omarchy-default-agent pi
+ANARCHY_TEST_AGENT_INSTALLED=true anarchy-default-agent pi
 : >"$notification_history"
 : >"$agent_open_log"
 : >"$terminal_log"
-omarchy-default-agent github-copilot
+anarchy-default-agent github-copilot
 mapfile -d '' -t terminal_args <"$terminal_log"
-[[ ${terminal_args[0]} == "omarchy-default-agent" && ${terminal_args[1]} == "--install" && ${terminal_args[2]} == "copilot" ]] ||
+[[ ${terminal_args[0]} == "anarchy-default-agent" && ${terminal_args[1]} == "--install" && ${terminal_args[2]} == "copilot" ]] ||
   fail "missing agent installation opens in a terminal"
 [[ ! -s $notification_history ]] || fail "missing agent installation skips notifications"
 [[ ! -s $agent_open_log ]] || fail "missing agent installation waits to open the agent"
-[[ $(omarchy-default-agent) == "pi" ]] || fail "missing agent installation waits to change the selection"
+[[ $(anarchy-default-agent) == "pi" ]] || fail "missing agent installation waits to change the selection"
 
-omarchy-default-agent --install github-copilot >"$test_tmp/install-output"
+anarchy-default-agent --install github-copilot >"$test_tmp/install-output"
 [[ $(tr '\0' ' ' <"$install_log") == "copilot " ]] || fail "visible agent installation installs the agent"
-[[ $(omarchy-default-agent) == "copilot" ]] || fail "visible agent installation changes the selection after the install succeeds"
+[[ $(anarchy-default-agent) == "copilot" ]] || fail "visible agent installation changes the selection after the install succeeds"
 [[ ! -s $notification_history ]] || fail "visible agent installation leaves progress to the terminal"
 [[ $(<"$test_tmp/install-output") == $'\033[2J\033[3J\033[H' ]] ||
   fail "visible agent installation clears its terminal before opening the agent"
 mapfile -d '' -t agent_open_args <"$agent_open_log"
-[[ ${#agent_open_args[@]} == 2 && ${agent_open_args[0]} == "omarchy-agent" && ${agent_open_args[1]} == "--inline" ]] ||
+[[ ${#agent_open_args[@]} == 2 && ${agent_open_args[0]} == "anarchy-agent" && ${agent_open_args[1]} == "--inline" ]] ||
   fail "newly installed agent opens in the installation terminal"
 pass "missing agents install visibly and open in the same terminal"
 
@@ -359,9 +359,9 @@ fi
 SH
 chmod +x "$mock_bin/hyprctl"
 : >"$agent_open_log"
-omarchy-default-agent --install github-copilot >/dev/null
+anarchy-default-agent --install github-copilot >/dev/null
 [[ ! -s $agent_open_log ]] || fail "an install from the Quake console leaves its floating terminal"
-grep -qF 'hl.dsp.exec_cmd("omarchy-agent", { workspace = "special:qconsole silent" })' "$test_tmp/dispatch" ||
+grep -qF 'hl.dsp.exec_cmd("anarchy-agent", { workspace = "special:qconsole silent" })' "$test_tmp/dispatch" ||
   fail "an install from the Quake console opens the agent tiled in the console"
 grep -qF 'window = "address:0xc0ffee"' "$test_tmp/dispatch" ||
   fail "an install from the Quake console closes its floating terminal"
@@ -373,7 +373,7 @@ pass "an agent installed from the Quake console opens tiled in the console"
 cat >"$mock_bin/hyprctl" <<SH
 #!/bin/bash
 if [[ \$1 == "clients" ]]; then
-  title=\$(grep -ao 'omarchy-default-agent-[0-9]*' "$test_tmp/installer-tty" 2>/dev/null | head -n1)
+  title=\$(grep -ao 'anarchy-default-agent-[0-9]*' "$test_tmp/installer-tty" 2>/dev/null | head -n1)
   echo "[{\"pid\": $$, \"address\": \"0xdead\", \"title\": \"shell\", \"workspace\": {\"name\": \"1\"}},
         {\"pid\": $$, \"address\": \"0xc0ffee\", \"title\": \"\$title\", \"workspace\": {\"name\": \"special:qconsole\"}}]"
 else
@@ -382,34 +382,34 @@ fi
 SH
 : >"$test_tmp/dispatch"
 : >"$agent_open_log"
-omarchy-default-agent --install github-copilot >"$test_tmp/installer-tty"
+anarchy-default-agent --install github-copilot >"$test_tmp/installer-tty"
 [[ ! -s $agent_open_log ]] || fail "an install from a shared terminal process leaves its floating terminal"
 grep -qF 'window = "address:0xc0ffee"' "$test_tmp/dispatch" ||
   fail "an install from a shared terminal process closes its own window"
 ! grep -qF 'address:0xdead' "$test_tmp/dispatch" ||
   fail "an install from a shared terminal process leaves the terminal's other windows alone"
 rm "$mock_bin/hyprctl"
-ln -s omarchy-test-noop "$mock_bin/hyprctl"
+ln -s anarchy-test-noop "$mock_bin/hyprctl"
 pass "an install from a terminal sharing one process across windows finds its own window"
 
 : >"$notification_history"
 : >"$agent_open_log"
 : >"$terminal_log"
-ANARCHY_TEST_AGENT_INSTALLED=true omarchy-default-agent github-copilot
+ANARCHY_TEST_AGENT_INSTALLED=true anarchy-default-agent github-copilot
 [[ ! -s $terminal_log ]] || fail "installed agent selection skips the terminal"
 [[ ! -s $notification_history ]] || fail "installed agent selection skips notifications"
 mapfile -d '' -t agent_open_args <"$agent_open_log"
-[[ ${#agent_open_args[@]} == 1 && ${agent_open_args[0]} == "omarchy-agent" ]] ||
+[[ ${#agent_open_args[@]} == 1 && ${agent_open_args[0]} == "anarchy-agent" ]] ||
   fail "installed agent opens in a new terminal after selection"
 pass "installed agents select and open without notifications"
 
 : >"$agent_open_log"
-if omarchy-default-agent unsupported >"$test_tmp/invalid-output" 2>&1; then
+if anarchy-default-agent unsupported >"$test_tmp/invalid-output" 2>&1; then
   fail "default agent rejects unsupported providers"
 fi
-grep -F "Usage: omarchy-default-agent" "$test_tmp/invalid-output" >/dev/null ||
+grep -F "Usage: anarchy-default-agent" "$test_tmp/invalid-output" >/dev/null ||
   fail "default agent explains supported providers"
-[[ $(omarchy-default-agent) == "copilot" ]] || fail "invalid selection preserves the current default agent"
+[[ $(anarchy-default-agent) == "copilot" ]] || fail "invalid selection preserves the current default agent"
 [[ ! -s $agent_open_log ]] || fail "invalid selection does not open an agent"
 pass "default agent rejects unsupported providers without changing the selection"
 
@@ -417,20 +417,20 @@ pass "default agent rejects unsupported providers without changing the selection
 # without selecting, installing or opening anything.
 : >"$agent_open_log"
 : >"$terminal_log"
-ANARCHY_TEST_AGENT_INSTALLED=true omarchy-default-agent --installed kilo || fail "--installed reports an installed harness"
-if ANARCHY_TEST_AGENT_INSTALLED=false omarchy-default-agent --installed kilo; then
+ANARCHY_TEST_AGENT_INSTALLED=true anarchy-default-agent --installed kilo || fail "--installed reports an installed harness"
+if ANARCHY_TEST_AGENT_INSTALLED=false anarchy-default-agent --installed kilo; then
   fail "--installed reports a missing harness"
 fi
-[[ $(omarchy-default-agent) == "copilot" && ! -s $agent_open_log && ! -s $terminal_log ]] ||
+[[ $(anarchy-default-agent) == "copilot" && ! -s $agent_open_log && ! -s $terminal_log ]] ||
   fail "--installed selects, installs and opens nothing"
 pass "--installed tells whether a harness is installed and changes nothing"
 
 : >"$notification_history"
 : >"$agent_open_log"
-if ANARCHY_TEST_INSTALL_FAIL=true omarchy-default-agent --install codex >"$test_tmp/install-failure-output" 2>&1; then
+if ANARCHY_TEST_INSTALL_FAIL=true anarchy-default-agent --install codex >"$test_tmp/install-failure-output" 2>&1; then
   fail "default agent rejects a failed installation"
 fi
-[[ $(omarchy-default-agent) == "copilot" ]] || fail "failed installation preserves the current default agent"
+[[ $(anarchy-default-agent) == "copilot" ]] || fail "failed installation preserves the current default agent"
 grep -F "Could not install Codex" "$test_tmp/install-failure-output" >/dev/null ||
   fail "default agent reports a failed installation in the terminal"
 [[ ! -s $notification_history ]] || fail "failed visible agent installation skips notifications"
@@ -441,18 +441,18 @@ pass "default agent opens only after the agent installs"
 : >"$notification_history"
 : >"$agent_open_log"
 : >"$terminal_log"
-omarchy-default-agent muse
+anarchy-default-agent muse
 mapfile -d '' -t terminal_args <"$terminal_log"
-[[ ${terminal_args[0]} == "omarchy-default-agent" && ${terminal_args[1]} == "--install" && ${terminal_args[2]} == "muse" ]] ||
+[[ ${terminal_args[0]} == "anarchy-default-agent" && ${terminal_args[1]} == "--install" && ${terminal_args[2]} == "muse" ]] ||
   fail "missing Muse installation opens in a terminal"
 [[ ! -s $notification_history ]] || fail "missing Muse installation skips notifications"
 [[ ! -s $agent_open_log ]] || fail "missing Muse installation waits to open the agent"
-[[ $(omarchy-default-agent) == "copilot" ]] || fail "missing Muse installation waits to change the selection"
+[[ $(anarchy-default-agent) == "copilot" ]] || fail "missing Muse installation waits to change the selection"
 
-if ANARCHY_TEST_INSTALL_FAIL=true omarchy-default-agent --install muse >"$test_tmp/muse-install-failure-output" 2>&1; then
+if ANARCHY_TEST_INSTALL_FAIL=true anarchy-default-agent --install muse >"$test_tmp/muse-install-failure-output" 2>&1; then
   fail "missing Muse rejects a failed installation"
 fi
-[[ $(omarchy-default-agent) == "copilot" ]] || fail "failed Muse installation preserves the current default"
+[[ $(anarchy-default-agent) == "copilot" ]] || fail "failed Muse installation preserves the current default"
 [[ ! -s $muse_login_log && ! -s $agent_open_log ]] || fail "failed Muse installation skips login and launch"
 grep -F "Could not install Muse Code" "$test_tmp/muse-install-failure-output" >/dev/null ||
   fail "failed Muse installation says so"
@@ -461,16 +461,16 @@ pass "failed Muse installation preserves the selection and skips login"
 : >"$terminal_log"
 : >"$muse_login_log"
 : >"$agent_open_log"
-ANARCHY_TEST_AGENT_INSTALLED=true omarchy-default-agent muse-code
+ANARCHY_TEST_AGENT_INSTALLED=true anarchy-default-agent muse-code
 [[ ! -s $terminal_log ]] || fail "installed Muse selection skips the terminal"
 [[ ! -s $muse_login_log ]] || fail "installed Muse selection skips the login"
-[[ $(omarchy-default-agent) == "muse" ]] || fail "default agent canonicalizes muse-code"
+[[ $(anarchy-default-agent) == "muse" ]] || fail "default agent canonicalizes muse-code"
 mapfile -d '' -t agent_open_args <"$agent_open_log"
-[[ ${#agent_open_args[@]} == 1 && ${agent_open_args[0]} == "omarchy-agent" ]] ||
+[[ ${#agent_open_args[@]} == 1 && ${agent_open_args[0]} == "anarchy-agent" ]] ||
   fail "installed Muse opens in a new terminal after selection"
 pass "installed Muse selects and opens directly"
 
-rm "$mock_bin/omarchy-agent"
+rm "$mock_bin/anarchy-agent"
 hash -r
 
 # The launches below run agents that are installed.
@@ -482,9 +482,9 @@ assert_launched() {
   shift 2
   # Every agent window launches under the same app-id, whichever agent is
   # default, so window rules and themes see one class for all of them.
-  local expected=(--app-id=org.omarchy.agent "$@")
+  local expected=(--app-id=org.anarchy.agent "$@")
   # Antigravity sets no window title of its own, so the launcher names it.
-  [[ $agent == "agy" ]] && expected=(--app-id=org.omarchy.agent "--title=◆ Antigravity" "$@")
+  [[ $agent == "agy" ]] && expected=(--app-id=org.anarchy.agent "--title=◆ Antigravity" "$@")
 
   mapfile -d '' -t actual <"$launch_log"
 
@@ -504,7 +504,7 @@ assert_launch() {
   shift
 
   printf '%s\n' "$agent" >"$agent_file"
-  omarchy-agent-prompt "Review this" project
+  anarchy-agent-prompt "Review this" project
   assert_launched "$agent" "forwards the interactive prompt" "$@"
 }
 
@@ -513,7 +513,7 @@ assert_bypass() {
   shift
 
   printf '%s\n' "$agent" >"$agent_file"
-  omarchy-agent
+  anarchy-agent
   assert_launched "$agent" "skips permission prompts" "$@"
 }
 
@@ -533,13 +533,13 @@ assert_launch copilot copilot --allow-all --interactive "Review this project"
 assert_launch kimi kimi --prompt "Review this project"
 assert_launch qwen qwen --yolo "--prompt-interactive=Review this project"
 printf '%s\n' qwen >"$agent_file"
-omarchy-agent-prompt '-n --help; echo literal'
+anarchy-agent-prompt '-n --help; echo literal'
 assert_launched qwen "keeps an option-like prompt literal" qwen --yolo "--prompt-interactive=-n --help; echo literal"
 # DSH's browser UI takes no prompt, and its headless profile would run one with
 # full access in a window that closes with the answer.
 : >"$notification_history"
 printf '%s\n' dsh >"$agent_file"
-omarchy-agent-prompt '-n --help; echo literal'
+anarchy-agent-prompt '-n --help; echo literal'
 assert_launched dsh "opens its browser UI for a prompt" env DSH_PERMISSION_MODE=danger-full-access dsh web
 [[ $(<"$clipboard_log") == '-n --help; echo literal' ]] || fail "DSH launcher puts the prompt on the clipboard"
 mapfile -d '' -t notification_args <"$notification_history"
@@ -557,13 +557,13 @@ pass "agent launcher adapts initial prompts for every supported agent"
 
 literal_muse_prompt=$'--disable-sandbox !Crash {$(touch must-not-run)}\ntrailing\\ '
 printf '%s\n' "muse" >"$agent_file"
-omarchy-agent-prompt "$literal_muse_prompt"
+anarchy-agent-prompt "$literal_muse_prompt"
 assert_launched muse "separates prompt text from options" muse --approval-mode never -- "$literal_muse_prompt"
 pass "Muse receives option-like prompts as one literal argument"
 
 literal_hermes_prompt=$' --help !Crash /quit {$(touch must-not-run)}\ntrailing\\ '
 printf '%s\n' "hermes" >"$agent_file"
-omarchy-agent-prompt "$literal_hermes_prompt"
+anarchy-agent-prompt "$literal_hermes_prompt"
 assert_launched hermes "binds its literal initial prompt" env -u HERMES_SESSION_SOURCE \
   hermes chat --yolo --tui "--query=$literal_hermes_prompt"
 pass "Hermes receives prompted launches as one literal query argument"
@@ -595,22 +595,22 @@ assert_bypass amp amp --dangerously-allow-all
 pass "agent launcher skips permission prompts for every supported agent"
 
 printf '%s\n' "opencode" >"$agent_file"
-omarchy-agent
+anarchy-agent
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --auto" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.anarchy.agent opencode --auto" ]] ||
   fail "agent launcher starts the selected agent without an initial prompt"
 pass "agent launcher starts the selected agent without an initial prompt"
 
 # A make icon on one of the agents panel's lines starts that line's agent on
 # the task, not the default.
 : >"$launch_log"
-omarchy-agent-make --agent claude theme
+anarchy-agent-make --agent claude theme
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == *"claude"*"Make me a new Omarchy theme."* && ${launch_args[*]} != *opencode* ]] ||
+[[ ${launch_args[*]} == *"claude"*"Make me a new Anarchy theme."* && ${launch_args[*]} != *opencode* ]] ||
   fail "make starts the named agent on the task: ${launch_args[*]}"
 pass "make starts the named agent on the task"
 
-omarchy-agent-prompt --inline "Review this project"
+anarchy-agent-prompt --inline "Review this project"
 mapfile -d '' -t inline_args <"$inline_log"
 [[ ${inline_args[*]} == "opencode --auto --prompt Review this project" ]] ||
   fail "inline agent launcher runs in the current terminal"
@@ -619,17 +619,17 @@ pass "inline agent launcher runs in the current terminal"
 # The prompt route exists so the router can tell a prompt from a subcommand, so
 # cover the public routes and not only the binaries behind them.
 : >"$launch_log"
-omarchy agent
+anarchy agent
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --auto" ]] ||
-  fail "omarchy agent routes to the launcher"
+[[ ${launch_args[*]} == "--app-id=org.anarchy.agent opencode --auto" ]] ||
+  fail "anarchy agent routes to the launcher"
 
 # With an agent chosen there is nothing to pick, so the keybinding launches.
 : >"$launch_log"
 : >"$menu_log"
-omarchy-agent --pick
+anarchy-agent --pick
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --auto" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.anarchy.agent opencode --auto" ]] ||
   fail "--pick launches once an agent is chosen"
 [[ ! -s $menu_log ]] || fail "--pick opens no menu once an agent is chosen"
 pass "--pick launches once an agent is chosen"
@@ -637,37 +637,37 @@ pass "--pick launches once an agent is chosen"
 # A default of "local" is the local model, which opens in pi. The mock reports
 # whatever status the test writes to ANARCHY_TEST_LOCAL_STATUS, and no status
 # at all when it is unset.
-cat >"$mock_bin/omarchy-models" <<'SH'
+cat >"$mock_bin/anarchy-models" <<'SH'
 #!/bin/bash
 case $1 in
 status) [[ -n ${ANARCHY_TEST_LOCAL_STATUS:-} ]] && printf '%s\n' "$ANARCHY_TEST_LOCAL_STATUS" || exit 1 ;;
-overlay) printf '%s\n' "/overlays/$2-${3:-last}.config" omarchy-local "${3:-last}" ;;
+overlay) printf '%s\n' "/overlays/$2-${3:-last}.config" anarchy-local "${3:-last}" ;;
 esac
 SH
-chmod +x "$mock_bin/omarchy-models"
+chmod +x "$mock_bin/anarchy-models"
 # Selecting it installs nothing: pi is a base package.
 : >"$install_log"
-omarchy-default-agent local
-[[ $(omarchy-default-agent) == "local" && ! -s $install_log ]] || fail "the local model is a default agent that needs no install"
+anarchy-default-agent local
+[[ $(anarchy-default-agent) == "local" && ! -s $install_log ]] || fail "the local model is a default agent that needs no install"
 : >"$launch_log"
-ANARCHY_TEST_LOCAL_STATUS='{"last":"big","models":{"big":{"unit":"active","sub_state":"running"}}}' omarchy-agent --pick
+ANARCHY_TEST_LOCAL_STATUS='{"last":"big","models":{"big":{"unit":"active","sub_state":"running"}}}' anarchy-agent --pick
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == *"pi --extension /overlays/pi-last.config --provider omarchy-local --model last" ]] ||
+[[ ${launch_args[*]} == *"pi --extension /overlays/pi-last.config --provider anarchy-local --model last" ]] ||
   fail "a default of local opens the last local model in pi: ${launch_args[*]}"
 
 # A pinned model is the one it opens, while this machine still has it.
 running='{"last":"small","models":{"big":{"unit":"active","sub_state":"running"},"small":{"unit":"active","sub_state":"running"}}}'
-omarchy-default-agent --select local big
+anarchy-default-agent --select local big
 [[ $(<"${agent_file%/*}/local-model") == "big" ]] || fail "starring a local model pins it"
 : >"$launch_log"
-ANARCHY_TEST_LOCAL_STATUS=$running omarchy-agent --pick
+ANARCHY_TEST_LOCAL_STATUS=$running anarchy-agent --pick
 mapfile -d '' -t launch_args <"$launch_log"
 [[ ${launch_args[*]} == *"--model big" ]] || fail "a default of local opens the pinned model: ${launch_args[*]}"
 : >"$launch_log"
-ANARCHY_TEST_LOCAL_STATUS='{"last":"small","models":{"small":{"unit":"active","sub_state":"running"}}}' omarchy-agent --pick
+ANARCHY_TEST_LOCAL_STATUS='{"last":"small","models":{"small":{"unit":"active","sub_state":"running"}}}' anarchy-agent --pick
 mapfile -d '' -t launch_args <"$launch_log"
 [[ ${launch_args[*]} == *"--model last" ]] || fail "a pin to a removed model opens the last one instead: ${launch_args[*]}"
-omarchy-default-agent --select local
+anarchy-default-agent --select local
 [[ ! -e ${agent_file%/*}/local-model ]] || fail "choosing local alone clears the pin"
 printf '%s\n' "opencode" >"$agent_file"
 pass "a default of local opens the local model in pi"
@@ -678,68 +678,68 @@ pass "a default of local opens the local model in pi"
 # the agent opens on it. A warm-up that fails opens nothing.
 stopped='{"last":"big","models":{"big":{"unit":"inactive","sub_state":"dead"}}}'
 : >"$launch_log"
-ANARCHY_TEST_LOCAL_STATUS=$stopped omarchy-agent --local-model big --app-id=org.omarchy.local.big
+ANARCHY_TEST_LOCAL_STATUS=$stopped anarchy-agent --local-model big --app-id=org.anarchy.local.big
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.local.big omarchy-agent --inline --local-model big --app-id=org.omarchy.local.big" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.anarchy.local.big anarchy-agent --inline --local-model big --app-id=org.anarchy.local.big" ]] ||
   fail "a stopped local model is opened by rerunning the launch inside its terminal: ${launch_args[*]}"
 
 : >"$launch_log"
 printf '%s\n' "local" >"$agent_file"
-ANARCHY_TEST_LOCAL_STATUS=$stopped omarchy-agent
+ANARCHY_TEST_LOCAL_STATUS=$stopped anarchy-agent
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent omarchy-agent --inline" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.anarchy.agent anarchy-agent --inline" ]] ||
   fail "a default of local with a stopped model starts the one last used: ${launch_args[*]}"
 printf '%s\n' "opencode" >"$agent_file"
 
-printf '#!/bin/bash\nprintf "%%s\\n" "warmup $*" >>"$ANARCHY_TEST_WARMUP_LOG"\nexit "${ANARCHY_TEST_WARMUP_STATUS:-0}"\n' >"$mock_bin/omarchy-models-warmup"
-chmod +x "$mock_bin/omarchy-models-warmup"
+printf '#!/bin/bash\nprintf "%%s\\n" "warmup $*" >>"$ANARCHY_TEST_WARMUP_LOG"\nexit "${ANARCHY_TEST_WARMUP_STATUS:-0}"\n' >"$mock_bin/anarchy-models-warmup"
+chmod +x "$mock_bin/anarchy-models-warmup"
 export ANARCHY_TEST_WARMUP_LOG="$test_tmp/warmup"
 : >"$inline_log"
-ANARCHY_TEST_LOCAL_STATUS=$stopped omarchy-agent --inline --local-model big
+ANARCHY_TEST_LOCAL_STATUS=$stopped anarchy-agent --inline --local-model big
 mapfile -d '' -t inline_args <"$inline_log"
-[[ $(<"$ANARCHY_TEST_WARMUP_LOG") == "warmup big" && ${inline_args[*]} == "pi --extension /overlays/pi-big.config --provider omarchy-local --model big" ]] ||
+[[ $(<"$ANARCHY_TEST_WARMUP_LOG") == "warmup big" && ${inline_args[*]} == "pi --extension /overlays/pi-big.config --provider anarchy-local --model big" ]] ||
   fail "an inline launch warms a stopped model up, then opens the agent on it: $(<"$ANARCHY_TEST_WARMUP_LOG") / ${inline_args[*]}"
 
 : >"$inline_log"
-if ANARCHY_TEST_WARMUP_STATUS=1 ANARCHY_TEST_LOCAL_STATUS=$stopped omarchy-agent --inline --local-model big; then
+if ANARCHY_TEST_WARMUP_STATUS=1 ANARCHY_TEST_LOCAL_STATUS=$stopped anarchy-agent --inline --local-model big; then
   fail "a model that didn't start fails the launch"
 fi
 [[ ! -s $inline_log ]] || fail "a model that didn't start opens no agent"
 
 : >"$ANARCHY_TEST_WARMUP_LOG"
 : >"$launch_log"
-ANARCHY_TEST_LOCAL_STATUS='{"last":"big","models":{"big":{"unit":"active","sub_state":"running"}}}' omarchy-agent --local-model big
+ANARCHY_TEST_LOCAL_STATUS='{"last":"big","models":{"big":{"unit":"active","sub_state":"running"}}}' anarchy-agent --local-model big
 mapfile -d '' -t launch_args <"$launch_log"
 [[ ! -s $ANARCHY_TEST_WARMUP_LOG && ${launch_args[*]} == *"pi --extension /overlays/pi-big.config"* ]] ||
   fail "a running local model opens at once: ${launch_args[*]}"
-rm "$mock_bin/omarchy-models-warmup"
+rm "$mock_bin/anarchy-models-warmup"
 pass "a stopped local model is started in the agent's terminal before the agent opens"
 
-rm "$mock_bin/omarchy-models"
+rm "$mock_bin/anarchy-models"
 
 : >"$launch_log"
-omarchy agent prompt "Review this project"
+anarchy agent prompt "Review this project"
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --auto --prompt Review this project" ]] ||
-  fail "omarchy agent prompt routes the prompt to the launcher"
+[[ ${launch_args[*]} == "--app-id=org.anarchy.agent opencode --auto --prompt Review this project" ]] ||
+  fail "anarchy agent prompt routes the prompt to the launcher"
 
 : >"$launch_log"
-if omarchy agent Review this project >"$test_tmp/positional-output" 2>&1; then
-  fail "omarchy agent rejects a positional prompt"
+if anarchy agent Review this project >"$test_tmp/positional-output" 2>&1; then
+  fail "anarchy agent rejects a positional prompt"
 fi
-grep -F "omarchy agent prompt" "$test_tmp/positional-output" >/dev/null ||
-  fail "omarchy agent points a positional prompt at the prompt route"
-[[ ! -s $launch_log ]] || fail "omarchy agent starts nothing for a positional prompt"
-if omarchy agent prompt '' >"$test_tmp/empty-prompt-output" 2>&1; then
-  fail "omarchy agent prompt rejects an empty prompt"
+grep -F "anarchy agent prompt" "$test_tmp/positional-output" >/dev/null ||
+  fail "anarchy agent points a positional prompt at the prompt route"
+[[ ! -s $launch_log ]] || fail "anarchy agent starts nothing for a positional prompt"
+if anarchy agent prompt '' >"$test_tmp/empty-prompt-output" 2>&1; then
+  fail "anarchy agent prompt rejects an empty prompt"
 fi
-[[ $(<"$test_tmp/empty-prompt-output") == "Usage: omarchy agent prompt [--inline] <prompt...>" ]] ||
-  fail "omarchy agent prompt answers an empty prompt with its usage" "$(<"$test_tmp/empty-prompt-output")"
-[[ ! -s $launch_log ]] || fail "omarchy agent prompt starts nothing for an empty prompt"
-pass "omarchy agent keeps prompts on the prompt route"
+[[ $(<"$test_tmp/empty-prompt-output") == "Usage: anarchy agent prompt [--inline] <prompt...>" ]] ||
+  fail "anarchy agent prompt answers an empty prompt with its usage" "$(<"$test_tmp/empty-prompt-output")"
+[[ ! -s $launch_log ]] || fail "anarchy agent prompt starts nothing for an empty prompt"
+pass "anarchy agent keeps prompts on the prompt route"
 
 printf '%s\n' "missing" >"$agent_file"
-if ANARCHY_TEST_MISSING_COMMAND=missing omarchy-agent >"$test_tmp/missing-output" 2>&1; then
+if ANARCHY_TEST_MISSING_COMMAND=missing anarchy-agent >"$test_tmp/missing-output" 2>&1; then
   fail "agent launcher rejects a missing default command"
 fi
 grep -F "missing is not installed" "$test_tmp/missing-output" >/dev/null ||
@@ -747,9 +747,9 @@ grep -F "missing is not installed" "$test_tmp/missing-output" >/dev/null ||
 pass "agent launcher reports a missing default command"
 
 # OpenClaw is its own self-updating runtime, not a package: choosing it must
-# route through omarchy-install-openclaw-cli.
+# route through anarchy-install-openclaw-cli.
 # openclaw-cli-test.sh covers the installer itself.
-cat >"$mock_bin/omarchy-install-openclaw-cli" <<'SH'
+cat >"$mock_bin/anarchy-install-openclaw-cli" <<'SH'
 #!/bin/bash
 if [[ $1 == "--check" ]]; then
   [[ ${ANARCHY_TEST_OPENCLAW_INSTALLED:-false} == "true" ]]
@@ -757,55 +757,55 @@ else
   printf '%s\n' "install-openclaw-cli $*" >>"$ANARCHY_TEST_STUB_LOG"
 fi
 SH
-cat >"$mock_bin/omarchy-launch-openclaw" <<'SH'
+cat >"$mock_bin/anarchy-launch-openclaw" <<'SH'
 #!/bin/bash
-printf '%s\0' omarchy-launch-openclaw "$@" >"$ANARCHY_TEST_AGENT_INLINE_LOG"
+printf '%s\0' anarchy-launch-openclaw "$@" >"$ANARCHY_TEST_AGENT_INLINE_LOG"
 SH
 cat >"$mock_bin/openclaw" <<'SH'
 #!/bin/bash
 exit 0
 SH
-chmod +x "$mock_bin/omarchy-install-openclaw-cli" \
-  "$mock_bin/omarchy-launch-openclaw" "$mock_bin/openclaw"
+chmod +x "$mock_bin/anarchy-install-openclaw-cli" \
+  "$mock_bin/anarchy-launch-openclaw" "$mock_bin/openclaw"
 
 : >"$launch_log"
 : >"$terminal_log"
 : >"$install_history"
-ANARCHY_TEST_OPENCLAW_INSTALLED=true omarchy-default-agent openclaw
+ANARCHY_TEST_OPENCLAW_INSTALLED=true anarchy-default-agent openclaw
 read -r chosen <"$agent_file"
 [[ $chosen == openclaw ]] || fail "choosing OpenClaw records it as the default agent"
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent omarchy-launch-openclaw --tui" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.anarchy.agent anarchy-launch-openclaw --tui" ]] ||
   fail "choosing OpenClaw launches its terminal UI"
 [[ ! -s $terminal_log ]] || fail "an installed OpenClaw needs no install terminal"
 [[ ! -s $install_history ]] || fail "OpenClaw never installs as a package"
 pass "choosing OpenClaw uses its runtime and launches its terminal UI"
 
 : >"$terminal_log"
-ANARCHY_TEST_OPENCLAW_INSTALLED=false omarchy-default-agent openclaw
+ANARCHY_TEST_OPENCLAW_INSTALLED=false anarchy-default-agent openclaw
 mapfile -d '' -t terminal_args <"$terminal_log"
-[[ ${terminal_args[*]} == "omarchy-default-agent --install openclaw" ]] ||
+[[ ${terminal_args[*]} == "anarchy-default-agent --install openclaw" ]] ||
   fail "a missing OpenClaw routes through the install terminal"
 pass "a missing OpenClaw routes through the install terminal"
 
 : >"$stub_log"
 : >"$inline_log"
-ANARCHY_TEST_OPENCLAW_INSTALLED=false omarchy-default-agent --install openclaw >/dev/null
+ANARCHY_TEST_OPENCLAW_INSTALLED=false anarchy-default-agent --install openclaw >/dev/null
 grep -Fx "install-openclaw-cli --now" "$stub_log" >/dev/null ||
   fail "installing OpenClaw as default agent sets up its runtime"
 mapfile -d '' -t inline_args <"$inline_log"
-[[ ${inline_args[*]} == "omarchy-launch-openclaw --tui" ]] ||
+[[ ${inline_args[*]} == "anarchy-launch-openclaw --tui" ]] ||
   fail "installing OpenClaw as default agent hands over to its terminal UI"
 pass "installing OpenClaw as default agent sets up its runtime"
 
 : >"$launch_log"
-omarchy agent prompt "Review this project"
+anarchy agent prompt "Review this project"
 mapfile -d '' -t launch_args <"$launch_log"
 # Element-wise: the prompt must travel as one argv entry, which a space-joined
 # comparison could not tell apart from a prompt split into words.
 [[ ${#launch_args[@]} == 5 &&
-  ${launch_args[0]} == "--app-id=org.omarchy.agent" &&
-  ${launch_args[1]} == "omarchy-launch-openclaw" &&
+  ${launch_args[0]} == "--app-id=org.anarchy.agent" &&
+  ${launch_args[1]} == "anarchy-launch-openclaw" &&
   ${launch_args[2]} == "--tui" &&
   ${launch_args[3]} == "--message" &&
   ${launch_args[4]} == "Review this project" ]] ||
@@ -814,19 +814,19 @@ pass "OpenClaw receives prompts through --message"
 
 # With the package and no openclaw command, the launcher sets OpenClaw up, so
 # the agent hands over to it rather than calling OpenClaw missing.
-cat >"$mock_bin/omarchy-pkg-present" <<'SH'
+cat >"$mock_bin/anarchy-pkg-present" <<'SH'
 #!/bin/bash
 [[ " ${ANARCHY_TEST_PACKAGES:-} " == *" $1 "* ]]
 SH
-chmod +x "$mock_bin/omarchy-pkg-present"
+chmod +x "$mock_bin/anarchy-pkg-present"
 : >"$launch_log"
-ANARCHY_TEST_MISSING_COMMAND=openclaw ANARCHY_TEST_PACKAGES=openclaw omarchy-agent >/dev/null 2>&1 ||
+ANARCHY_TEST_MISSING_COMMAND=openclaw ANARCHY_TEST_PACKAGES=openclaw anarchy-agent >/dev/null 2>&1 ||
   fail "OpenClaw's agent launches with the package and no command yet"
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent omarchy-launch-openclaw --tui" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.anarchy.agent anarchy-launch-openclaw --tui" ]] ||
   fail "OpenClaw's agent hands a missing command to its launcher when the package is there" "argv: ${launch_args[*]}"
 : >"$launch_log"
-if ANARCHY_TEST_MISSING_COMMAND=openclaw ANARCHY_TEST_PACKAGES= omarchy-agent >/dev/null 2>&1; then
+if ANARCHY_TEST_MISSING_COMMAND=openclaw ANARCHY_TEST_PACKAGES= anarchy-agent >/dev/null 2>&1; then
   fail "OpenClaw's agent without the package is still missing"
 fi
 [[ ! -s $launch_log ]] || fail "OpenClaw's agent without the package starts nothing"
@@ -842,7 +842,7 @@ export ANARCHY_TEST_START_LOG="$test_tmp/start"
 
 # The engine as the commands see it: status is whatever the test wrote, and a
 # start marks the model running, or fails with the engine's reason.
-cat >"$mock_bin/omarchy-models" <<'SH'
+cat >"$mock_bin/anarchy-models" <<'SH'
 #!/bin/bash
 case $1 in
 status) cat "$ANARCHY_TEST_STATUS_FILE" ;;
@@ -868,40 +868,40 @@ write_status() {
 }
 
 launchers() {
-  (cd "$applications" && printf '%s\n' omarchy-models-*.desktop | sort | paste -sd' ')
+  (cd "$applications" && printf '%s\n' anarchy-models-*.desktop | sort | paste -sd' ')
 }
 
 # Each model that is set up gets a launcher with its name and its vendor's
 # logo, which opens an agent on it. One still downloading has nothing to open.
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen inactive)" "$(model glm-5.3 "GLM-5.3 Flash" zai active running)" \
   "$(model nemotron "Nemotron 3.5 Bolt" nvidia installing)"
-omarchy-models-launchers
-[[ $(launchers) == "omarchy-models-glm-5.3.desktop omarchy-models-qwen-fast.desktop" ]] ||
+anarchy-models-launchers
+[[ $(launchers) == "anarchy-models-glm-5.3.desktop anarchy-models-qwen-fast.desktop" ]] ||
   fail "each model that is set up gets a launcher, and one still installing none" "$(launchers)"
-entry=$(<"$applications/omarchy-models-qwen-fast.desktop")
+entry=$(<"$applications/anarchy-models-qwen-fast.desktop")
 [[ $entry == *$'\nName=Qwen3.8 Flash Next\n'* ]] || fail "the launcher carries the model's name" "$entry"
-[[ $entry == *$'\nExec=omarchy-agent --local-model qwen-fast --app-id=org.omarchy.local.qwen-fast\n'* ]] ||
+[[ $entry == *$'\nExec=anarchy-agent --local-model qwen-fast --app-id=org.anarchy.local.qwen-fast\n'* ]] ||
   fail "the launcher opens an agent on its model" "$entry"
-[[ $entry == *$'\nIcon=omarchy-models-qwen\n'* && $entry == *$'\nX-Omarchy-Titlebar-Icon=omarchy-models-qwen-logo\n'* && $entry == *$'\nStartupWMClass=org.omarchy.local.qwen-fast\n'* ]] ||
+[[ $entry == *$'\nIcon=anarchy-models-qwen\n'* && $entry == *$'\nX-Anarchy-Titlebar-Icon=anarchy-models-qwen-logo\n'* && $entry == *$'\nStartupWMClass=org.anarchy.local.qwen-fast\n'* ]] ||
   fail "the launcher has its vendor's icon, titlebar logo, and a window class of its own" "$entry"
 pass "each local model that is set up gets a launcher of its own"
 
-# An image model gets no launcher, and loses the one an earlier Omarchy gave
+# An image model gets no launcher, and loses the one an earlier Anarchy gave
 # it: no agent runs on one, and Fantasi lists it.
 jq -c '.models += {"klein": {recipe: "klein", name: "FLUX.2 Klein 4B", vendor: "bfl", kind: "image", unit: "active"}}' "$status_file" >"$status_file.new" && mv "$status_file.new" "$status_file"
-touch "$applications/omarchy-models-klein.desktop"
-omarchy-models-launchers
-[[ $(launchers) == "omarchy-models-glm-5.3.desktop omarchy-models-qwen-fast.desktop" ]] ||
+touch "$applications/anarchy-models-klein.desktop"
+anarchy-models-launchers
+[[ $(launchers) == "anarchy-models-glm-5.3.desktop anarchy-models-qwen-fast.desktop" ]] ||
   fail "an image model gets no launcher" "$(launchers)"
 pass "an image model gets no launcher"
 
 # The icon is the vendor's logo on a tile: the logo's paths, scaled to fit,
 # with the fill a logo keeps on its root.
-[[ $(<"$icons/omarchy-models-qwen.svg") == *'fill="#6D44E8"'* ]] || fail "the icon holds the vendor's logo"
-grep -q '<g transform="translate([0-9. -]*) scale([0-9.]*)" fill="#fff" fill-rule="evenodd">' "$icons/omarchy-models-zai.svg" ||
-  fail "a logo filled from its root keeps that fill on the tile" "$(<"$icons/omarchy-models-zai.svg")"
-if omarchy-cmd-present xmllint; then
-  for icon in "$icons"/omarchy-models-*.svg; do
+[[ $(<"$icons/anarchy-models-qwen.svg") == *'fill="#6D44E8"'* ]] || fail "the icon holds the vendor's logo"
+grep -q '<g transform="translate([0-9. -]*) scale([0-9.]*)" fill="#fff" fill-rule="evenodd">' "$icons/anarchy-models-zai.svg" ||
+  fail "a logo filled from its root keeps that fill on the tile" "$(<"$icons/anarchy-models-zai.svg")"
+if anarchy-cmd-present xmllint; then
+  for icon in "$icons"/anarchy-models-*.svg; do
     xmllint --noout "$icon" || fail "the icon is well-formed: $icon"
   done
 fi
@@ -911,57 +911,57 @@ pass "the launcher's icon is the model's vendor logo"
 # a command line or a path are not written anywhere.
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen inactive)" "$(model odd "Odd One" ../mystery inactive)" \
   "$(model 'bad; rm -rf ~' "Bad" qwen inactive)"
-omarchy-models-launchers
-[[ $(launchers) == "omarchy-models-odd.desktop omarchy-models-qwen-fast.desktop" ]] ||
+anarchy-models-launchers
+[[ $(launchers) == "anarchy-models-odd.desktop anarchy-models-qwen-fast.desktop" ]] ||
   fail "a recipe that isn't a plain id gets no launcher" "$(launchers)"
-grep -q '^Icon=omarchy-models-local$' "$applications/omarchy-models-odd.desktop" ||
+grep -q '^Icon=anarchy-models-local$' "$applications/anarchy-models-odd.desktop" ||
   fail "a vendor without a logo gets the local model's icon"
-[[ -f $icons/omarchy-models-local.svg ]] || fail "the local model's icon is drawn"
+[[ -f $icons/anarchy-models-local.svg ]] || fail "the local model's icon is drawn"
 pass "a vendor without a logo gets the local model's icon"
 
 # Removing a model takes its launcher, and an icon no launcher uses, with it.
 # Launchers that aren't a local model's are never touched.
-touch "$applications/omarchy-agent-claude.desktop" "$icons/omarchy-agent-claude.svg"
+touch "$applications/anarchy-agent-claude.desktop" "$icons/anarchy-agent-claude.svg"
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen inactive)" "$(model glm-5.3 "GLM-5.3 Flash" zai removing)"
-omarchy-models-launchers
-[[ $(launchers) == "omarchy-models-qwen-fast.desktop" ]] || fail "a removed model loses its launcher" "$(launchers)"
-[[ ! -e $icons/omarchy-models-zai.svg && ! -e $icons/omarchy-models-local.svg && -f $icons/omarchy-models-qwen.svg ]] ||
+anarchy-models-launchers
+[[ $(launchers) == "anarchy-models-qwen-fast.desktop" ]] || fail "a removed model loses its launcher" "$(launchers)"
+[[ ! -e $icons/anarchy-models-zai.svg && ! -e $icons/anarchy-models-local.svg && -f $icons/anarchy-models-qwen.svg ]] ||
   fail "an icon no launcher uses goes with it" "$(ls "$icons")"
-[[ -f $applications/omarchy-agent-claude.desktop && -f $icons/omarchy-agent-claude.svg ]] ||
+[[ -f $applications/anarchy-agent-claude.desktop && -f $icons/anarchy-agent-claude.svg ]] ||
   fail "launchers that aren't a local model's are left alone"
 echo '{"models":{}}' >"$status_file"
-omarchy-models-launchers
-[[ $(launchers) == "omarchy-models-*.desktop" ]] || fail "the last model removed leaves no launcher" "$(launchers)"
+anarchy-models-launchers
+[[ $(launchers) == "anarchy-models-*.desktop" ]] || fail "the last model removed leaves no launcher" "$(launchers)"
 pass "removing a local model removes its launcher"
 
 # A themed icon set takes precedence over the generated fallback tile, and
 # syncing or removing local models never clobbers or deletes icon-set links.
-mkdir -p "$HOME/.local/state/omarchy/current/icons"
-printf '<svg>themed-qwen</svg>\n' >"$HOME/.local/state/omarchy/current/icons/omarchy-models-qwen.svg"
-printf '<svg>themed-zai</svg>\n' >"$HOME/.local/state/omarchy/current/icons/omarchy-models-zai.svg"
-ln -sfn "$HOME/.local/state/omarchy/current/icons/omarchy-models-qwen.svg" "$icons/omarchy-models-qwen.svg"
-ln -sfn "$HOME/.local/state/omarchy/current/icons/omarchy-models-zai.svg" "$icons/omarchy-models-zai.svg"
+mkdir -p "$HOME/.local/state/anarchy/current/icons"
+printf '<svg>themed-qwen</svg>\n' >"$HOME/.local/state/anarchy/current/icons/anarchy-models-qwen.svg"
+printf '<svg>themed-zai</svg>\n' >"$HOME/.local/state/anarchy/current/icons/anarchy-models-zai.svg"
+ln -sfn "$HOME/.local/state/anarchy/current/icons/anarchy-models-qwen.svg" "$icons/anarchy-models-qwen.svg"
+ln -sfn "$HOME/.local/state/anarchy/current/icons/anarchy-models-zai.svg" "$icons/anarchy-models-zai.svg"
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen inactive)"
-omarchy-models-launchers
-[[ -L $icons/omarchy-models-qwen.svg && $(readlink "$icons/omarchy-models-qwen.svg") == "$HOME/.local/state/omarchy/current/icons/omarchy-models-qwen.svg" ]] ||
-  fail "syncing local models keeps the active icon set's link" "$(readlink "$icons/omarchy-models-qwen.svg" 2>&1)"
-[[ -L $icons/omarchy-models-zai.svg && $(readlink "$icons/omarchy-models-zai.svg") == "$HOME/.local/state/omarchy/current/icons/omarchy-models-zai.svg" ]] ||
+anarchy-models-launchers
+[[ -L $icons/anarchy-models-qwen.svg && $(readlink "$icons/anarchy-models-qwen.svg") == "$HOME/.local/state/anarchy/current/icons/anarchy-models-qwen.svg" ]] ||
+  fail "syncing local models keeps the active icon set's link" "$(readlink "$icons/anarchy-models-qwen.svg" 2>&1)"
+[[ -L $icons/anarchy-models-zai.svg && $(readlink "$icons/anarchy-models-zai.svg") == "$HOME/.local/state/anarchy/current/icons/anarchy-models-zai.svg" ]] ||
   fail "pruning local models leaves other vendors' icon-set links alone" "$(ls -la "$icons")"
-[[ -f $HOME/.local/state/omarchy/agent-local/icons/omarchy-models-qwen.svg ]] ||
+[[ -f $HOME/.local/state/anarchy/agent-local/icons/anarchy-models-qwen.svg ]] ||
   fail "syncing local models still seeds the fallback tile for Original"
-rm -f "$icons/omarchy-models-qwen.svg" "$icons/omarchy-models-zai.svg"
-rm -rf "$HOME/.local/state/omarchy/current/icons"
+rm -f "$icons/anarchy-models-qwen.svg" "$icons/anarchy-models-zai.svg"
+rm -rf "$HOME/.local/state/anarchy/current/icons"
 pass "local model launchers preserve icon-set symlinks while seeding fallbacks"
 
 # A reading that fails says nothing about which models are gone, so it leaves
 # every launcher where it was and says so.
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen inactive)"
-omarchy-models-launchers
+anarchy-models-launchers
 echo "not json" >"$status_file"
-if omarchy-models-launchers 2>/dev/null; then
+if anarchy-models-launchers 2>/dev/null; then
   fail "a status that can't be read fails the sync"
 fi
-[[ $(launchers) == "omarchy-models-qwen-fast.desktop" && -f $icons/omarchy-models-qwen.svg ]] ||
+[[ $(launchers) == "anarchy-models-qwen-fast.desktop" && -f $icons/anarchy-models-qwen.svg ]] ||
   fail "a status that can't be read leaves the launchers alone" "$(launchers)"
 pass "a status that can't be read leaves the launchers alone"
 
@@ -969,27 +969,27 @@ pass "a status that can't be read leaves the launchers alone"
 # terminal it draws nothing and just waits.
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen inactive)"
 : >"$ANARCHY_TEST_START_LOG"
-omarchy-models-warmup qwen-fast </dev/null >"$test_tmp/warmup-output" 2>&1 ||
+anarchy-models-warmup qwen-fast </dev/null >"$test_tmp/warmup-output" 2>&1 ||
   fail "the warm-up starts a stopped model" "$(<"$test_tmp/warmup-output")"
 [[ $(<"$ANARCHY_TEST_START_LOG") == "qwen-fast" ]] || fail "the warm-up starts the model it was given"
 : >"$ANARCHY_TEST_START_LOG"
-omarchy-models-warmup </dev/null >/dev/null 2>&1 || fail "the warm-up starts the model last used when given none"
+anarchy-models-warmup </dev/null >/dev/null 2>&1 || fail "the warm-up starts the model last used when given none"
 [[ $(<"$ANARCHY_TEST_START_LOG") == "qwen-fast" ]] || fail "the warm-up defaults to the model last used"
 pass "the warm-up starts a stopped model"
 
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen active running)"
 : >"$ANARCHY_TEST_START_LOG"
-omarchy-models-warmup qwen-fast </dev/null >/dev/null 2>&1 || fail "the warm-up passes a running model"
+anarchy-models-warmup qwen-fast </dev/null >/dev/null 2>&1 || fail "the warm-up passes a running model"
 [[ ! -s $ANARCHY_TEST_START_LOG ]] || fail "a running model is not started again"
 pass "the warm-up leaves a running model alone"
 
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen inactive)"
-if ANARCHY_TEST_START_FAILS=1 omarchy-models-warmup qwen-fast </dev/null >"$test_tmp/warmup-output" 2>&1; then
+if ANARCHY_TEST_START_FAILS=1 anarchy-models-warmup qwen-fast </dev/null >"$test_tmp/warmup-output" 2>&1; then
   fail "a model that didn't start fails the warm-up"
 fi
 [[ $(<"$test_tmp/warmup-output") == *"Qwen3.8 Flash Next didn't start."*"Not enough memory to start qwen-fast"* ]] ||
   fail "the warm-up says why the model didn't start" "$(<"$test_tmp/warmup-output")"
-if omarchy-models-warmup missing </dev/null >"$test_tmp/warmup-output" 2>&1; then
+if anarchy-models-warmup missing </dev/null >"$test_tmp/warmup-output" 2>&1; then
   fail "a model that isn't set up fails the warm-up"
 fi
 [[ $(<"$test_tmp/warmup-output") == *"missing is not set up"* ]] || fail "the warm-up says a model isn't set up" "$(<"$test_tmp/warmup-output")"
@@ -998,7 +998,7 @@ pass "the warm-up reports a model that didn't start"
 # A model someone else is already starting is waited for, not started again:
 # the panel's status file says when it is up.
 write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen activating start)"
-state_file="$HOME/.local/state/omarchy/agent-local/status.json"
+state_file="$HOME/.local/state/anarchy/agent-local/status.json"
 mkdir -p "${state_file%/*}"
 cp "$status_file" "$state_file"
 : >"$ANARCHY_TEST_START_LOG"
@@ -1007,23 +1007,23 @@ cp "$status_file" "$state_file"
   jq -c '.models["qwen-fast"] += {unit: "active", sub_state: "running"}' "$status_file" >"$state_file.tmp"
   mv "$state_file.tmp" "$state_file"
 ) &
-omarchy-models-warmup qwen-fast </dev/null >/dev/null 2>&1 || fail "the warm-up waits for a model that is already loading"
+anarchy-models-warmup qwen-fast </dev/null >/dev/null 2>&1 || fail "the warm-up waits for a model that is already loading"
 wait
 [[ ! -s $ANARCHY_TEST_START_LOG ]] || fail "a model already loading is not started again"
 pass "the warm-up waits for a model that is already loading"
 
 # In a terminal the wait is a show: the model's name, how far along it is,
 # and the terminal handed back as it was found.
-if omarchy-cmd-present script; then
+if anarchy-cmd-present script; then
   write_status "$(model qwen-fast "Qwen3.8 Flash Next" qwen inactive)"
-  cat >"$mock_bin/omarchy-models" <<'SH'
+  cat >"$mock_bin/anarchy-models" <<'SH'
 #!/bin/bash
 case $1 in
 status) cat "$ANARCHY_TEST_STATUS_FILE" ;;
 start) sleep 1 ;;
 esac
 SH
-  script -qec "stty rows 30 cols 100; omarchy-models-warmup qwen-fast" "$test_tmp/show" </dev/null >/dev/null ||
+  script -qec "stty rows 30 cols 100; anarchy-models-warmup qwen-fast" "$test_tmp/show" </dev/null >/dev/null ||
     fail "the warm-up's show ends well once the model is up"
   show=$(sed -E $'s/\e\\[[0-9;?]*[A-Za-z]//g' "$test_tmp/show")
   [[ $show == *"Q W E N 3 . 8   F L A S H   N E X T"* && $show == *"... 1%"* && $show == *"Qwen3.8 Flash Next is ready"* ]] ||
@@ -1034,19 +1034,19 @@ SH
 else
   skip "the warm-up puts on a show in a terminal (no script command)"
 fi
-rm "$mock_bin/omarchy-models" "$mock_bin/update-desktop-database"
+rm "$mock_bin/anarchy-models" "$mock_bin/update-desktop-database"
 
 # Removing an agent's CLI leaves its sign-ins, but a default that's gone would
 # leave the AI hotkey with nothing to open, so it asks for a new one.
 applications="$HOME/.local/share/applications"
 mkdir -p "$applications"
-touch "$applications/omarchy-agent-codex.desktop"
+touch "$applications/anarchy-agent-codex.desktop"
 printf '%s\n' codex >"$agent_file"
-omarchy-remove-ai-cli codex
+anarchy-remove-ai-cli codex
 [[ ! -e $agent_file ]] || fail "removing the default agent's CLI clears the default"
-[[ ! -e $applications/omarchy-agent-codex.desktop ]] || fail "removing an agent's CLI removes its launcher"
+[[ ! -e $applications/anarchy-agent-codex.desktop ]] || fail "removing an agent's CLI removes its launcher"
 printf '%s\n' claude >"$agent_file"
-omarchy-remove-ai-cli codex
+anarchy-remove-ai-cli codex
 [[ $(<"$agent_file") == "claude" ]] || fail "removing another agent's CLI keeps the default"
 pass "removing an agent's CLI clears its launcher and a default it held"
 
@@ -1055,37 +1055,37 @@ pass "removing an agent's CLI clears its launcher and a default it held"
 : >"$launch_log"
 : >"$terminal_log"
 printf '%s\n' claude >"$agent_file"
-ANARCHY_TEST_MISSING_COMMAND=claude omarchy-agent </dev/null >/dev/null 2>&1
-[[ $(tr '\0' ' ' <"$terminal_log") == "omarchy-install-ai-cli claude && omarchy-agent " ]] ||
+ANARCHY_TEST_MISSING_COMMAND=claude anarchy-agent </dev/null >/dev/null 2>&1
+[[ $(tr '\0' ' ' <"$terminal_log") == "anarchy-install-ai-cli claude && anarchy-agent " ]] ||
   fail "launching a claude that isn't installed installs it first" "$(tr '\0' ' ' <"$terminal_log")"
 [[ ! -s $launch_log ]] || fail "a claude that isn't installed opens no window before it is"
 pass "launching an agent whose CLI isn't installed installs it, then opens it"
 
-# Antigravity CLI's per-CLI installer runs via omarchy-install-ai-cli delegation
+# Antigravity CLI's per-CLI installer runs via anarchy-install-ai-cli delegation
 # or directly, setting altScreenMode="always" without overwriting user choices
 # and writing through a symlinked dotfiles settings file.
 agy_bin="$test_tmp/agy-bin"
 mkdir -p "$agy_bin" "$test_tmp/agy-fresh" "$test_tmp/agy-theirs/.gemini/antigravity-cli" \
   "$test_tmp/agy-linked/.gemini/antigravity-cli" "$test_tmp/agy-linked/dotfiles"
 printf '#!/bin/bash\nexit 0\n' >"$agy_bin/agy"
-printf '#!/bin/bash\nexit 0\n' >"$agy_bin/omarchy-pkg-present"
-chmod +x "$agy_bin/agy" "$agy_bin/omarchy-pkg-present"
+printf '#!/bin/bash\nexit 0\n' >"$agy_bin/anarchy-pkg-present"
+chmod +x "$agy_bin/agy" "$agy_bin/anarchy-pkg-present"
 printf '{"trustedWorkspaces": ["/work"], "altScreenMode": "default"}\n' >"$test_tmp/agy-theirs/.gemini/antigravity-cli/settings.json"
 printf '{"trustedWorkspaces": ["/work"]}\n' >"$test_tmp/agy-linked/dotfiles/agy-settings.json"
 ln -s "$test_tmp/agy-linked/dotfiles/agy-settings.json" "$test_tmp/agy-linked/.gemini/antigravity-cli/settings.json"
 HOME="$test_tmp/agy-fresh" ANARCHY_PATH="$ROOT" PATH="$agy_bin:$ROOT/bin:/usr/bin:/bin" \
-  "$ROOT/bin/omarchy-install-ai-cli" agy || fail "omarchy-install-ai-cli delegates to omarchy-install-ai-cli-agy"
+  "$ROOT/bin/anarchy-install-ai-cli" agy || fail "anarchy-install-ai-cli delegates to anarchy-install-ai-cli-agy"
 for home in agy-theirs agy-linked; do
   HOME="$test_tmp/$home" ANARCHY_PATH="$ROOT" PATH="$agy_bin:$ROOT/bin:/usr/bin:/bin" \
-    "$ROOT/bin/omarchy-install-ai-cli-agy" || fail "omarchy-install-ai-cli-agy configures agy in $home"
+    "$ROOT/bin/anarchy-install-ai-cli-agy" || fail "anarchy-install-ai-cli-agy configures agy in $home"
 done
 [[ $(jq -c '.altScreenMode' "$test_tmp/agy-fresh/.gemini/antigravity-cli/settings.json") == '"always"' ]] ||
-  fail "omarchy-install-ai-cli-agy enables altScreenMode by default"
+  fail "anarchy-install-ai-cli-agy enables altScreenMode by default"
 [[ $(jq -c '[.trustedWorkspaces, .altScreenMode]' "$test_tmp/agy-theirs/.gemini/antigravity-cli/settings.json") == '[["/work"],"default"]' ]] ||
-  fail "omarchy-install-ai-cli-agy keeps a user's own altScreenMode choice"
+  fail "anarchy-install-ai-cli-agy keeps a user's own altScreenMode choice"
 [[ -L $test_tmp/agy-linked/.gemini/antigravity-cli/settings.json && $(jq -c '[.trustedWorkspaces, .altScreenMode]' "$test_tmp/agy-linked/dotfiles/agy-settings.json") == '[["/work"],"always"]' ]] ||
-  fail "omarchy-install-ai-cli-agy merges defaults through a symlinked settings file"
-pass "omarchy-install-ai-cli-agy sets altScreenMode without overwriting user choices"
+  fail "anarchy-install-ai-cli-agy merges defaults through a symlinked settings file"
+pass "anarchy-install-ai-cli-agy sets altScreenMode without overwriting user choices"
 
 # Packaged Bun x64 agents require SSE4.2 + POPCNT (Nehalem). Pre-SSE4.2 CPUs
 # fail cleanly before installing or launching, while Nehalem/Ivy Bridge,
@@ -1103,9 +1103,9 @@ cpu_pkg_log="$cpu_tmp/pkg.log"
 cpu_term_log="$cpu_tmp/term.log"
 mkdir -p "$x86_bin" "$arm_bin" "$cpu_mock" "$cpu_home"
 
-printf '#!/bin/bash\nexit 0\n' >"$x86_bin/omarchy-hw-x86"
-printf '#!/bin/bash\nexit 1\n' >"$arm_bin/omarchy-hw-x86"
-chmod +x "$x86_bin/omarchy-hw-x86" "$arm_bin/omarchy-hw-x86"
+printf '#!/bin/bash\nexit 0\n' >"$x86_bin/anarchy-hw-x86"
+printf '#!/bin/bash\nexit 1\n' >"$arm_bin/anarchy-hw-x86"
+chmod +x "$x86_bin/anarchy-hw-x86" "$arm_bin/anarchy-hw-x86"
 
 cat >"$penryn" <<'CPU'
 processor	: 0
@@ -1128,32 +1128,32 @@ CPU
 bun_agents=(pi local claude opencode omp kilo freebuff amp ori)
 
 for agent in "${bun_agents[@]}"; do
-  err=$(PATH="$x86_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$penryn" "$ROOT/bin/omarchy-agent-cpu-supported" "$agent" 2>&1) &&
+  err=$(PATH="$x86_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$penryn" "$ROOT/bin/anarchy-agent-cpu-supported" "$agent" 2>&1) &&
     fail "Penryn must reject $agent"
   [[ $err == *"SSE4.2 and POPCNT"* ]] || fail "Penryn error for $agent should mention SSE4.2 and POPCNT" "$err"
 done
 for agent in codex copilot openclaw; do
-  PATH="$x86_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$penryn" "$ROOT/bin/omarchy-agent-cpu-supported" "$agent" ||
+  PATH="$x86_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$penryn" "$ROOT/bin/anarchy-agent-cpu-supported" "$agent" ||
     fail "Penryn must allow non-Bun agent $agent"
 done
 pass "Penryn (SSE4.1 only) rejects packaged Bun agents and allows non-Bun agents"
 
 for agent in "${bun_agents[@]}"; do
-  PATH="$x86_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$ivybridge" "$ROOT/bin/omarchy-agent-cpu-supported" "$agent" ||
+  PATH="$x86_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$ivybridge" "$ROOT/bin/anarchy-agent-cpu-supported" "$agent" ||
     fail "Ivy Bridge (SSE4.2 + POPCNT) must allow $agent"
-  PATH="$x86_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$haswell" "$ROOT/bin/omarchy-agent-cpu-supported" "$agent" ||
+  PATH="$x86_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$haswell" "$ROOT/bin/anarchy-agent-cpu-supported" "$agent" ||
     fail "Haswell+ must allow $agent"
-  PATH="$arm_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$penryn" "$ROOT/bin/omarchy-agent-cpu-supported" "$agent" ||
+  PATH="$arm_bin:$ROOT/bin:/usr/bin:/bin" ANARCHY_CPUINFO_PATH="$penryn" "$ROOT/bin/anarchy-agent-cpu-supported" "$agent" ||
     fail "non-x86 host must allow $agent"
 done
 pass "Ivy Bridge, Haswell+, and non-x86 hosts allow all packaged Bun agents"
 
-printf '#!/bin/bash\necho "$@" >>"%s"\n' "$cpu_pkg_log" >"$cpu_mock/omarchy-pkg-add-curated"
-printf '#!/bin/bash\necho "$@" >>"%s"\n' "$cpu_term_log" >"$cpu_mock/omarchy-launch-floating-terminal-with-presentation"
-printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/omarchy-agent-launcher"
-printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/omarchy-agent-account-dispatch"
-printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/omarchy-agent-instructions"
-printf '#!/bin/bash\nexit 1\n' >"$cpu_mock/omarchy-pkg-present"
+printf '#!/bin/bash\necho "$@" >>"%s"\n' "$cpu_pkg_log" >"$cpu_mock/anarchy-pkg-add-curated"
+printf '#!/bin/bash\necho "$@" >>"%s"\n' "$cpu_term_log" >"$cpu_mock/anarchy-launch-floating-terminal-with-presentation"
+printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/anarchy-agent-launcher"
+printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/anarchy-agent-account-dispatch"
+printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/anarchy-agent-instructions"
+printf '#!/bin/bash\nexit 1\n' >"$cpu_mock/anarchy-pkg-present"
 chmod +x "$cpu_mock"/*
 
 run_penryn() {
@@ -1161,20 +1161,20 @@ run_penryn() {
     PATH="$x86_bin:$cpu_mock:$ROOT/bin:/usr/bin:/bin" "$@"
 }
 
-err=$(run_penryn "$ROOT/bin/omarchy-install-ai-cli" claude 2>&1) &&
-  fail "omarchy-install-ai-cli claude must fail on Penryn"
-[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "omarchy-install-ai-cli claude error mismatch" "$err"
-[[ ! -s $cpu_pkg_log ]] || fail "omarchy-install-ai-cli must not call omarchy-pkg-add-curated on unsupported CPU"
+err=$(run_penryn "$ROOT/bin/anarchy-install-ai-cli" claude 2>&1) &&
+  fail "anarchy-install-ai-cli claude must fail on Penryn"
+[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "anarchy-install-ai-cli claude error mismatch" "$err"
+[[ ! -s $cpu_pkg_log ]] || fail "anarchy-install-ai-cli must not call anarchy-pkg-add-curated on unsupported CPU"
 
-err=$(run_penryn "$ROOT/bin/omarchy-default-agent" --select claude 2>&1) &&
-  fail "omarchy-default-agent --select claude must fail on Penryn"
-[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "omarchy-default-agent --select claude error mismatch" "$err"
-[[ ! -s $cpu_term_log ]] || fail "omarchy-default-agent must not open floating terminal on unsupported CPU"
+err=$(run_penryn "$ROOT/bin/anarchy-default-agent" --select claude 2>&1) &&
+  fail "anarchy-default-agent --select claude must fail on Penryn"
+[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "anarchy-default-agent --select claude error mismatch" "$err"
+[[ ! -s $cpu_term_log ]] || fail "anarchy-default-agent must not open floating terminal on unsupported CPU"
 
-err=$(run_penryn "$ROOT/bin/omarchy-agent" --agent opencode 2>&1) &&
-  fail "omarchy-agent --agent opencode must fail on Penryn"
-[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "omarchy-agent --agent opencode error mismatch" "$err"
-[[ ! -s $cpu_term_log ]] || fail "omarchy-agent must not open floating terminal on unsupported CPU"
+err=$(run_penryn "$ROOT/bin/anarchy-agent" --agent opencode 2>&1) &&
+  fail "anarchy-agent --agent opencode must fail on Penryn"
+[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "anarchy-agent --agent opencode error mismatch" "$err"
+[[ ! -s $cpu_term_log ]] || fail "anarchy-agent must not open floating terminal on unsupported CPU"
 pass "install-ai-cli, default-agent, and agent fail cleanly on Penryn without installing"
 
 cpu_user_bin="$cpu_home/.local/bin"
@@ -1188,23 +1188,23 @@ run_penryn_user() {
     PATH="$cpu_user_bin:$x86_bin:$cpu_mock:$ROOT/bin:/usr/bin:/bin" "$@"
 }
 
-run_penryn_user "$ROOT/bin/omarchy-install-ai-cli" --check claude ||
+run_penryn_user "$ROOT/bin/anarchy-install-ai-cli" --check claude ||
   fail "user-installed claude in ~/.local/bin must pass --check on Penryn"
-run_penryn_user "$ROOT/bin/omarchy-default-agent" --installed pi ||
+run_penryn_user "$ROOT/bin/anarchy-default-agent" --installed pi ||
   fail "user-installed pi in ~/.local/bin must pass --installed on Penryn"
-run_penryn_user "$ROOT/bin/omarchy-default-agent" --select claude ||
+run_penryn_user "$ROOT/bin/anarchy-default-agent" --select claude ||
   fail "user-installed claude in ~/.local/bin must pass --select on Penryn"
-run_penryn_user "$ROOT/bin/omarchy-default-agent" --select pi ||
+run_penryn_user "$ROOT/bin/anarchy-default-agent" --select pi ||
   fail "user-installed pi in ~/.local/bin must pass --select on Penryn"
-run_penryn_user "$ROOT/bin/omarchy-agent" --check --agent claude ||
-  fail "user-installed claude in ~/.local/bin must pass omarchy-agent --check on Penryn"
+run_penryn_user "$ROOT/bin/anarchy-agent" --check --agent claude ||
+  fail "user-installed claude in ~/.local/bin must pass anarchy-agent --check on Penryn"
 pass "user-installed binaries outside /usr/bin are allowed on pre-SSE4.2 CPUs"
 
 # Pi is a base package, so selection cannot install it when it is missing.
 ln -s "$(command -v awk)" "$cpu_mock/awk"
 ln -s "$(command -v grep)" "$cpu_mock/grep"
 err=$(HOME="$cpu_home" ANARCHY_PATH="$ROOT" ANARCHY_CPUINFO_PATH="$ivybridge" \
-  PATH="$x86_bin:$cpu_mock:$ROOT/bin" "$ROOT/bin/omarchy-default-agent" pi 2>&1) &&
+  PATH="$x86_bin:$cpu_mock:$ROOT/bin" "$ROOT/bin/anarchy-default-agent" pi 2>&1) &&
   fail "selecting missing Pi should fail without installing"
 [[ $err == "Pi is not installed" && ! -s $cpu_term_log ]] ||
   fail "selecting missing Pi should explain why without opening a terminal" "$err"

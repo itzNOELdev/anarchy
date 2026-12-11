@@ -2,7 +2,7 @@
 
 This chapter is for when something is broken. Find your symptom below. For "how do I..." questions, see [the FAQ](51-faq.md).
 
-If your problem isn't here, run `omarchy debug` in a terminal. Choose _Upload log_ and share the link in #omarchy-help on [Discord](https://omarchy.org/discord). If you're offline, choose _Save in current directory_ and share the log when you're back online.
+If your problem isn't here, run `anarchy debug` in a terminal. Choose _Upload log_ and share the link in #anarchy-help on [Discord](https://omarchy.org/discord). If you're offline, choose _Save in current directory_ and share the log when you're back online.
 
 ## Installing and starting up
 
@@ -16,7 +16,7 @@ You're probably on a Bluetooth keyboard. The disk password can't be entered from
 
 ### Windows is gone from the boot menu
 
-Run `omarchy boot backend` to see which bootloader you have. With `systemd-boot`, hold `Space` while the computer starts to show the menu, and if Windows isn't listed, pick Windows Boot Manager from your computer's own boot menu instead. With `limine`, run `limine-scan` to add Windows. See [dual boot](04-dual-boot-install.md#choosing-your-os-at-boot).
+Run `anarchy boot backend` to see which bootloader you have. With `systemd-boot`, hold `Space` while the computer starts to show the menu, and if Windows isn't listed, pick Windows Boot Manager from your computer's own boot menu instead. With `limine`, run `limine-scan` to add Windows. See [dual boot](04-dual-boot-install.md#choosing-your-os-at-boot).
 
 ### Windows asks for a BitLocker recovery key
 
@@ -30,7 +30,7 @@ See the [Secure Boot troubleshooting table](49-security.md#troubleshooting).
 
 ### An update broke my system
 
-Roll back to the snapshot taken just before the update: see [system snapshots](48-system-snapshots.md). If that doesn't fix it, run `omarchy debug`, choose _Upload log_, and share the link in #omarchy-help on [Discord](https://omarchy.org/discord). As a last resort, `omarchy reinstall` puts back every default package and config, and overwrites your own config changes. See [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
+Roll back to the snapshot taken just before the update: see [system snapshots](48-system-snapshots.md). If that doesn't fix it, run `anarchy debug`, choose _Upload log_, and share the link in #anarchy-help on [Discord](https://omarchy.org/discord). As a last resort, `anarchy reinstall` puts back every default package and config, and overwrites your own config changes. See [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
 
 ## Logging in
 
@@ -69,24 +69,24 @@ You'd want it in two cases: as a way back in when the full desktop won't come up
 
 To get in for one boot, when the desktop is broken:
 
-1. Bring up the boot menu as the computer starts. On systemd-boot, hold `Space`. On Limine, press any key as soon as it appears. (`omarchy boot backend` told you which one you have, back when things worked; if you don't know, try both.)
-2. On systemd-boot, pick _Tiny Omarchy_. On Limine, press `e` on the Omarchy entry and add `omarchy.tiny` to the end of the kernel command line.
+1. Bring up the boot menu as the computer starts. On systemd-boot, hold `Space`. On Limine, press any key as soon as it appears. (`anarchy boot backend` told you which one you have, back when things worked; if you don't know, try both.)
+2. On systemd-boot, pick _Tiny Omarchy_. On Limine, press `e` on the Omarchy entry and add `anarchy.tiny` to the end of the kernel command line.
 3. Log in, open a terminal, and fix what's broken. The next boot is the full desktop again.
 
 To stay in Tiny until you say otherwise:
 
-1. Open the System menu (`Super + Escape`), hold `Ctrl`, and _Reboot_ turns into _Reboot into Tiny_. Or run `omarchy system tiny on`.
-2. To come back, run `omarchy system tiny off`, which reboots into the full desktop.
+1. Open the System menu (`Super + Escape`), hold `Ctrl`, and _Reboot_ turns into _Reboot into Tiny_. Or run `anarchy system tiny on`.
+2. To come back, run `anarchy system tiny off`, which reboots into the full desktop.
 
-`omarchy system tiny status` tells you which one you're in and which one the next boot will be.
+`anarchy system tiny status` tells you which one you're in and which one the next boot will be.
 
 A few things work differently in Tiny, because the parts that normally do them aren't running:
 
 - Locking with `Super + Ctrl + L`, closing the lid, or suspending signs you out to the login screen. Nothing locks when the machine sits idle, but on a laptop the screen turns off after ten minutes without typing or moving the pointer (scrolling, clicking or touching alone doesn't count), and any key turns it back on. Videos and games keep it on.
 - There are no notifications.
-- Wi-Fi and Bluetooth are set up from the terminal: `nmtui` for Wi-Fi, and `omarchy bluetooth start` to turn Bluetooth on before you use `omarchy bluetooth`.
+- Wi-Fi and Bluetooth are set up from the terminal: `nmtui` for Wi-Fi, and `anarchy bluetooth start` to turn Bluetooth on before you use `anarchy bluetooth`.
 - Anything that would pop up a password prompt needs `sudo` in a terminal instead.
-- Themes are changed with `omarchy theme set`.
+- Themes are changed with `anarchy theme set`.
 
 ## Keyboard and display
 
@@ -106,7 +106,7 @@ For Spotify, you can use `Ctrl + Minus` to shrink the UI (and `Ctrl + Plus` to m
 
 ### Is all my hardware working?
 
-Run `omarchy rollcall` in a terminal. It checks the things that tend to go missing on new or unusual hardware, and says pass, fail, or skip for each, with the reason:
+Run `anarchy rollcall` in a terminal. It checks the things that tend to go missing on new or unusual hardware, and says pass, fail, or skip for each, with the reason:
 
 | Check | Passes when |
 | --- | --- |
@@ -123,9 +123,9 @@ Run `omarchy rollcall` in a terminal. It checks the things that tend to go missi
 
 Hardware your machine doesn't have is skipped, and so is a radio you turned off yourself. Hardware that's there without a working driver is a failure.
 
-Name the checks to run only some, like `omarchy rollcall wifi bluetooth`. It changes nothing and needs no password.
+Name the checks to run only some, like `anarchy rollcall wifi bluetooth`. It changes nothing and needs no password.
 
-The report leaves out anything personal, like network names, serial numbers, and your username, so you can paste it straight into a [GitHub issue](https://github.com/omacom/omarchy/issues) or #omarchy-help on Discord.
+The report leaves out anything personal, like network names, serial numbers, and your username, so you can paste it straight into a [GitHub issue](https://github.com/omacom/omarchy/issues) or #anarchy-help on Discord.
 
 ### Wi-Fi, Bluetooth, audio, or the trackpad just stopped working
 
@@ -137,11 +137,11 @@ Probably because they're not set as the primary output. Click the speaker icon o
 
 ### My laptop speakers sound off
 
-On some laptops, Omarchy automatically applies a speaker tuning that corrects the built-in speakers' frequency response. `omarchy audio tuning status` tells you whether one is active on your machine, and `omarchy audio tuning off` turns it off if you'd rather hear the speakers raw.
+On some laptops, Omarchy automatically applies a speaker tuning that corrects the built-in speakers' frequency response. `anarchy audio tuning status` tells you whether one is active on your machine, and `anarchy audio tuning off` turns it off if you'd rather hear the speakers raw.
 
 ### Suspend or hibernation doesn't work reliably
 
-Not all hardware sleeps well. You can hide suspend with `omarchy toggle suspend` and remove hibernation with `omarchy hibernation remove`. See [power, sleep and hibernation](37-system-sleep.md).
+Not all hardware sleeps well. You can hide suspend with `anarchy toggle suspend` and remove hibernation with `anarchy hibernation remove`. See [power, sleep and hibernation](37-system-sleep.md).
 
 ### The camera on my Intel Mac doesn't show up
 

@@ -164,7 +164,7 @@
   "bar.nightLight": "Öövalgus",
   "bar.passwordlessSudoDisableFailed": "Paroolita sudo keelamine ebaõnnestus",
   "bar.passwordlessSudoDisableFailedBody": "Kontrolli sudo seadistust ja proovi uuesti.",
-  "bar.pendingUpdates": "Ootel Omarchy värskendused",
+  "bar.pendingUpdates": "Ootel Anarchy värskendused",
   "bar.remoteSession": "Kaugseanss",
   "bar.remoteSessionFrom": "Kaugseanss: %1",
   "bar.screenRecording": "Ekraani salvestamine",

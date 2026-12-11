@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Antigravity
+Comment=Start Antigravity in a terminal
+Exec=anarchy-agent --agent agy --app-id=org.anarchy.agy
+Icon=anarchy-agent-agy
+X-Anarchy-Titlebar-Icon=anarchy-agent-agy-logo
+StartupWMClass=org.anarchy.agy
+Terminal=false
+Type=Application
+Categories=Development;
+X-Anarchy-Dock-Click=new

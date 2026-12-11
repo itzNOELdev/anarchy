@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# anarchy:summary=Returns true if hyprsunset is running.
+# anarchy:hidden=true
+
+pgrep -u "$USER" -x hyprsunset >/dev/null

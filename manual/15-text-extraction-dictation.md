@@ -18,11 +18,11 @@ Three dictation backends (the programs that do the transcribing) are supported, 
 
 | Backend | How it works | Settings |
 | --- | --- | --- |
-| [Superwhisper](https://superwhisper.com/) | The default on fresh installs, using cloud processing without offline model downloads | Its own settings window, where you choose cloud or local processing. It's kept up to date by `omarchy update` |
+| [Superwhisper](https://superwhisper.com/) | The default on fresh installs, using cloud processing without offline model downloads | Its own settings window, where you choose cloud or local processing. It's kept up to date by `anarchy update` |
 | [Voxtype](https://voxtype.io/) | Runs on your machine. Loads a base English model that takes up 150MB | Change the model with `voxtype setup model`, and other settings in `~/.config/voxtype/config.toml` |
 | [Hex](https://anoma.ly/hex/) | Runs on your machine. Downloads its speech model during setup and runs as the `hex.service` user service | Open its window from the tray icon in the top bar or by running `hex` to change the model and other settings |
 
-Run `omarchy default dictation` to see which one is selected.
+Run `anarchy default dictation` to see which one is selected.
 
 A few things to know about the keys:
 
@@ -31,14 +31,14 @@ A few things to know about the keys:
 - Selecting Superwhisper disables its own hold hotkey and sets its own toggle to `Ctrl + Alt + Space`, keeping it separate from Omarchy's recording keys. Superwhisper requires at least one recording hotkey of its own, and its cancellation hotkey stays available. No Superwhisper configuration is needed in `~/.config/hypr/`.
 - If you set up dictation before `Alt + Space` became the default, you may still have `F9` for push-to-talk or `Super + Ctrl + X` to toggle dictation. The agents panel also uses `Super + Ctrl + X`. To free those keys for apps and the panel, remove any legacy dictation bindings under _Setup > Keyboard > Keybindings_.
 
-For your own hotkeys and scripts, use `omarchy dictation start`, `omarchy dictation stop`, and `omarchy dictation toggle`. The selected backend handles the recording and transcription.
+For your own hotkeys and scripts, use `anarchy dictation start`, `anarchy dictation stop`, and `anarchy dictation toggle`. The selected backend handles the recording and transcription.
 
 ### Adding another backend
 
 Additional backends can integrate without changing Omarchy:
 
-- Provide an executable named `omarchy-dictation-<backend>` on `PATH` that accepts `start`, `stop`, and `toggle` and returns promptly, with a nonzero status on failure. `stop` must succeed when the provider is idle or unavailable.
-- Provide `omarchy-install-dictation-<backend>` for setup; `omarchy default dictation <backend>` launches it. It configures the provider and calls `omarchy-dictation-use <backend>` after successful setup, which stops the previous backend and saves the selection.
+- Provide an executable named `anarchy-dictation-<backend>` on `PATH` that accepts `start`, `stop`, and `toggle` and returns promptly, with a nonzero status on failure. `stop` must succeed when the provider is idle or unavailable.
+- Provide `anarchy-install-dictation-<backend>` for setup; `anarchy default dictation <backend>` launches it. It configures the provider and calls `anarchy-dictation-use <backend>` after successful setup, which stops the previous backend and saves the selection.
 - Backend names use lowercase letters, digits, and hyphens.
 - Add a Defaults menu entry through an Omarchy menu extension to call that selector.
 - Optional desktop integration can live in `${XDG_CONFIG_HOME:-$HOME/.config}/<backend>/shortcuts.lua`.

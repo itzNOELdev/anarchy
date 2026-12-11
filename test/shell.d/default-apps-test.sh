@@ -17,22 +17,22 @@ setup_log="$test_tmp/setup-log"
 browser_file="$test_tmp/browser"
 mkdir -p "$mock_bin" "$test_home/.config" "$installed_dir"
 
-cat >"$mock_bin/omarchy-cmd-missing" <<'SH'
+cat >"$mock_bin/anarchy-cmd-missing" <<'SH'
 #!/bin/bash
 [[ ! -e $ANARCHY_TEST_INSTALLED_DIR/$1 ]]
 SH
 
-cat >"$mock_bin/omarchy-launch-floating-terminal-with-presentation" <<'SH'
+cat >"$mock_bin/anarchy-launch-floating-terminal-with-presentation" <<'SH'
 #!/bin/bash
 printf '%s\0' "$@" >"$ANARCHY_TEST_TERMINAL_LOG"
 SH
 
-cat >"$mock_bin/omarchy-notification-send" <<'SH'
+cat >"$mock_bin/anarchy-notification-send" <<'SH'
 #!/bin/bash
 printf '%s\0' "$@" >>"$ANARCHY_TEST_NOTIFICATION_LOG"
 SH
 
-cat >"$mock_bin/omarchy-test-setup-call" <<'SH'
+cat >"$mock_bin/anarchy-test-setup-call" <<'SH'
 #!/bin/bash
 printf '%s:%s\n' "${0##*/}" "$*" >>"$ANARCHY_TEST_SETUP_LOG"
 [[ ${ANARCHY_TEST_SETUP_FAIL:-} != "${0##*/}" ]]
@@ -51,23 +51,23 @@ get) [[ -f $ANARCHY_TEST_BROWSER_FILE ]] && cat "$ANARCHY_TEST_BROWSER_FILE" ;;
 set)
   printf '%s\n' "$3" >"$ANARCHY_TEST_BROWSER_FILE"
   # xdg-settings only answers an entry that is installed, so leave one behind
-  # for omarchy-cmd-default-browser to find.
+  # for anarchy-cmd-default-browser to find.
   mkdir -p "$HOME/.local/share/applications"
   printf '[Desktop Entry]\nExec=true %%U\n' >"$HOME/.local/share/applications/$3"
   ;;
 esac
 SH
 
-cat >"$mock_bin/omarchy-test-installer" <<'SH'
+cat >"$mock_bin/anarchy-test-installer" <<'SH'
 #!/bin/bash
 installer=${0##*/}
 
-if [[ $installer == "omarchy-install-browser" && ${ANARCHY_TEST_REAL_BROWSER_INSTALL:-false} == "true" ]]; then
-  exec "$ROOT/bin/omarchy-install-browser" "$@"
+if [[ $installer == "anarchy-install-browser" && ${ANARCHY_TEST_REAL_BROWSER_INSTALL:-false} == "true" ]]; then
+  exec "$ROOT/bin/anarchy-install-browser" "$@"
 fi
 
 case $installer in
-omarchy-pkg-add|omarchy-pkg-aur-add)
+anarchy-pkg-add|anarchy-pkg-aur-add)
   package=$1
   printf 'pkg:%s\n' "$package" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $package in
@@ -81,7 +81,7 @@ omarchy-pkg-add|omarchy-pkg-aur-add)
   plain) command=plain ;;
   esac
   ;;
-omarchy-install-browser)
+anarchy-install-browser)
   selection=$1
   printf 'browser:%s\n' "$selection" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $selection in
@@ -95,12 +95,12 @@ omarchy-install-browser)
   ladybird) command=ladybird ;;
   esac
   ;;
-omarchy-install-terminal)
+anarchy-install-terminal)
   command=$1
   printf 'terminal:%s\n' "$command" >>"$ANARCHY_TEST_INSTALL_LOG"
   ;;
-omarchy-install-editor-*)
-  editor=${installer#omarchy-install-editor-}
+anarchy-install-editor-*)
+  editor=${installer#anarchy-install-editor-}
   printf 'editor:%s\n' "$editor" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $editor in
   vscode) command=code ;;
@@ -116,32 +116,32 @@ touch "$ANARCHY_TEST_INSTALLED_DIR/$command"
 SH
 
 for installer in \
-  omarchy-pkg-add \
-  omarchy-pkg-aur-add \
-  omarchy-install-browser \
-  omarchy-install-terminal \
-  omarchy-install-editor-vscode \
-  omarchy-install-editor-zed \
-  omarchy-install-editor-helix \
-  omarchy-install-editor-emacs; do
-  ln -s omarchy-test-installer "$mock_bin/$installer"
+  anarchy-pkg-add \
+  anarchy-pkg-aur-add \
+  anarchy-install-browser \
+  anarchy-install-terminal \
+  anarchy-install-editor-vscode \
+  anarchy-install-editor-zed \
+  anarchy-install-editor-helix \
+  anarchy-install-editor-emacs; do
+  ln -s anarchy-test-installer "$mock_bin/$installer"
 done
-# omarchy-install-camera adds a flag on Intel IPU7 hardware, so the real one
+# anarchy-install-camera adds a flag on Intel IPU7 hardware, so the real one
 # would make the copied flags file depend on the machine running the test.
 for setup_command in \
-  omarchy-install-chromium-copy-url \
-  omarchy-install-chromium-ytdlp \
-  omarchy-install-camera \
-  omarchy-theme-set-browser; do
-  ln -s omarchy-test-setup-call "$mock_bin/$setup_command"
+  anarchy-install-chromium-copy-url \
+  anarchy-install-chromium-ytdlp \
+  anarchy-install-camera \
+  anarchy-theme-set-browser; do
+  ln -s anarchy-test-setup-call "$mock_bin/$setup_command"
 done
 
-cat >"$mock_bin/omarchy-install-browser-extensions" <<'SH'
+cat >"$mock_bin/anarchy-install-browser-extensions" <<'SH'
 #!/bin/bash
 if [[ ${1:-} == "--check" ]]; then
   [[ ${ANARCHY_TEST_BROWSER_EXTENSIONS_STALE:-false} != "true" ]]
 else
-  printf 'omarchy-install-browser-extensions:%s\n' "$*" >>"$ANARCHY_TEST_SETUP_LOG"
+  printf 'anarchy-install-browser-extensions:%s\n' "$*" >>"$ANARCHY_TEST_SETUP_LOG"
 fi
 SH
 
@@ -165,9 +165,9 @@ assert_missing_opens_installer() {
   local selection=$2
 
   : >"$terminal_log"
-  "omarchy-default-$type" "$selection"
+  "anarchy-default-$type" "$selection"
   mapfile -d '' -t terminal_args <"$terminal_log"
-  [[ ${terminal_args[*]} == "omarchy-default-$type --install $selection" ]] ||
+  [[ ${terminal_args[*]} == "anarchy-default-$type --install $selection" ]] ||
     fail "missing $selection opens its default installer in a terminal"
 }
 
@@ -219,18 +219,18 @@ for entry in "${browser_cases[@]}"; do
   read -r selection command installer <<<"$entry"
   rm -f "$installed_dir/$command"
   : >"$install_log"
-  omarchy-default-browser --install "$selection"
+  anarchy-default-browser --install "$selection"
   [[ $(<"$install_log") == "$installer" ]] || fail "$selection uses its browser installer"
-  [[ $(omarchy-default-browser) == "$selection" ]] || fail "$selection becomes the default browser after installation"
+  [[ $(anarchy-default-browser) == "$selection" ]] || fail "$selection becomes the default browser after installation"
 done
 pass "browser defaults install every missing browser before selection"
 
 : >"$install_log"
 : >"$setup_log"
 rm -f "$installed_dir/chromium"
-ANARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install chromium >/dev/null
+ANARCHY_TEST_REAL_BROWSER_INSTALL=true anarchy-default-browser --install chromium >/dev/null
 [[ $(<"$install_log") == "pkg:chromium" ]] || fail "Chromium browser installer installs the package"
-[[ $(omarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its full installer succeeds"
+[[ $(anarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its full installer succeeds"
 cmp -s "$ROOT/config/chromium-flags.conf" "$test_home/.config/chromium-flags.conf" ||
   fail "Chromium browser installer copies the default flags"
 # Chrome's installer copies these same flags, and /etc/skel seeds new installs
@@ -245,23 +245,23 @@ grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium/policies/manage
   fail "Chromium browser installer creates a root-owned managed policy directory"
 grep -Fxq 'sudo:find /etc/chromium/policies/managed -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
   fail "Chromium browser installer drops non-root files from its policy directory"
-if grep -E 'groupadd|usermod|omarchy-browser-policy' "$setup_log" >/dev/null; then
+if grep -E 'groupadd|usermod|anarchy-browser-policy' "$setup_log" >/dev/null; then
   fail "Chromium browser installer does not create a browser-policy group" "$(cat "$setup_log")"
 fi
-grep -Fxq 'omarchy-install-chromium-copy-url:' "$setup_log" ||
+grep -Fxq 'anarchy-install-chromium-copy-url:' "$setup_log" ||
   fail "Chromium browser installer registers the Copy URL host"
-grep -Fxq 'omarchy-install-chromium-ytdlp:' "$setup_log" ||
+grep -Fxq 'anarchy-install-chromium-ytdlp:' "$setup_log" ||
   fail "Chromium browser installer registers the yt-dlp host"
-grep -Fxq 'omarchy-theme-set-browser:' "$setup_log" ||
+grep -Fxq 'anarchy-theme-set-browser:' "$setup_log" ||
   fail "Chromium browser installer applies the current theme"
-pass "Chromium browser installer restores the complete Omarchy setup"
+pass "Chromium browser installer restores the complete Anarchy setup"
 
 : >"$install_log"
 : >"$setup_log"
 rm -f "$installed_dir/firefox"
-ANARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install firefox >/dev/null
+ANARCHY_TEST_REAL_BROWSER_INSTALL=true anarchy-default-browser --install firefox >/dev/null
 [[ $(<"$install_log") == "pkg:firefox" ]] || fail "Firefox browser installer installs the package"
-[[ $(omarchy-default-browser) == "firefox" ]] || fail "Firefox becomes the default after its full installer succeeds"
+[[ $(anarchy-default-browser) == "firefox" ]] || fail "Firefox becomes the default after its full installer succeeds"
 grep -Fxq 'sudo:install -d -m 0755 -o root -g root /usr/lib/firefox/distribution' "$setup_log" ||
   fail "Firefox browser installer creates its distribution directory"
 grep -Fxq 'sudo:find /usr/lib/firefox/distribution -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
@@ -269,14 +269,14 @@ grep -Fxq 'sudo:find /usr/lib/firefox/distribution -mindepth 1 -maxdepth 1 ! -us
 grep -Fxq "sudo:install -m 644 -o root -g root -T $ROOT/default/firefox/policies.json /usr/lib/firefox/distribution/policies.json" "$setup_log" ||
   fail "Firefox browser installer copies policies.json without following a destination symlink"
 [[ -e $installed_dir/firefox ]] || fail "Firefox browser installer marks firefox installed"
-pass "Firefox browser installer restores the complete Omarchy setup"
+pass "Firefox browser installer restores the complete Anarchy setup"
 
 : >"$install_log"
 : >"$setup_log"
 rm -f "$installed_dir/zen-browser"
-ANARCHY_TEST_REAL_BROWSER_INSTALL=true omarchy-default-browser --install zen >/dev/null
+ANARCHY_TEST_REAL_BROWSER_INSTALL=true anarchy-default-browser --install zen >/dev/null
 [[ $(<"$install_log") == "pkg:zen-browser-bin" ]] || fail "Zen browser installer installs the package"
-[[ $(omarchy-default-browser) == "zen" ]] || fail "Zen becomes the default after its full installer succeeds"
+[[ $(anarchy-default-browser) == "zen" ]] || fail "Zen becomes the default after its full installer succeeds"
 grep -Fxq 'sudo:install -d -m 0755 -o root -g root /opt/zen-browser/distribution' "$setup_log" ||
   fail "Zen browser installer creates its distribution directory"
 grep -Fxq 'sudo:find /opt/zen-browser/distribution -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
@@ -284,23 +284,23 @@ grep -Fxq 'sudo:find /opt/zen-browser/distribution -mindepth 1 -maxdepth 1 ! -us
 grep -Fxq "sudo:install -m 644 -o root -g root -T $ROOT/default/firefox/policies.json /opt/zen-browser/distribution/policies.json" "$setup_log" ||
   fail "Zen browser installer copies policies.json without following a destination symlink"
 [[ -e $installed_dir/zen-browser ]] || fail "Zen browser installer marks zen-browser installed"
-pass "Zen browser installer restores the complete Omarchy setup"
+pass "Zen browser installer restores the complete Anarchy setup"
 
-omarchy-default-browser zen
+anarchy-default-browser zen
 rm -f "$installed_dir/chromium"
 if ANARCHY_TEST_REAL_BROWSER_INSTALL=true ANARCHY_TEST_INSTALL_FAIL=true \
-  omarchy-default-browser --install chromium >"$test_tmp/browser-package-failure" 2>&1; then
+  anarchy-default-browser --install chromium >"$test_tmp/browser-package-failure" 2>&1; then
   fail "failed Chromium package installation returns an error"
 fi
-[[ $(omarchy-default-browser) == "zen" ]] || fail "failed Chromium package installation preserves the default browser"
+[[ $(anarchy-default-browser) == "zen" ]] || fail "failed Chromium package installation preserves the default browser"
 [[ ! -e $installed_dir/chromium ]] || fail "failed Chromium package installation does not mark it installed"
 pass "failed Chromium package installation preserves the current default"
 
 if ANARCHY_TEST_REAL_BROWSER_INSTALL=true ANARCHY_TEST_SETUP_FAIL=sudo \
-  omarchy-default-browser --install chromium >"$test_tmp/browser-install-failure" 2>&1; then
+  anarchy-default-browser --install chromium >"$test_tmp/browser-install-failure" 2>&1; then
   fail "failed Chromium setup returns an error"
 fi
-[[ $(omarchy-default-browser) == "zen" ]] || fail "failed Chromium setup preserves the default browser"
+[[ $(anarchy-default-browser) == "zen" ]] || fail "failed Chromium setup preserves the default browser"
 grep -Fq 'Installing Chromium' "$test_tmp/browser-install-failure" ||
   fail "failed Chromium setup keeps progress visible in the terminal"
 pass "failed Chromium setup preserves the current default"
@@ -309,7 +309,7 @@ for entry in "${terminal_cases[@]}"; do
   read -r selection desktop_id <<<"$entry"
   rm -f "$installed_dir/$selection"
   : >"$install_log"
-  omarchy-default-terminal --install "$selection"
+  anarchy-default-terminal --install "$selection"
   [[ $(<"$install_log") == "terminal:$selection" ]] || fail "$selection uses the terminal installer"
   [[ $(tail -n 1 "$test_home/.config/xdg-terminals.list") == "$desktop_id" ]] ||
     fail "$selection becomes the default terminal after installation"
@@ -320,17 +320,17 @@ for entry in "${editor_cases[@]}"; do
   read -r selection command installer <<<"$entry"
   rm -f "$installed_dir/$command"
   : >"$install_log"
-  omarchy-default-editor --install "$selection"
+  anarchy-default-editor --install "$selection"
   [[ $(<"$install_log") == "$installer" ]] || fail "$selection uses its editor installer"
-  [[ $(omarchy-default-editor) == "$command" ]] || fail "$selection becomes the default editor after installation"
+  [[ $(anarchy-default-editor) == "$command" ]] || fail "$selection becomes the default editor after installation"
 done
 pass "editor defaults install every missing editor before selection"
 
 : >"$install_log"
 : >"$terminal_log"
-omarchy-default-browser zen
-omarchy-default-terminal kitty
-omarchy-default-editor nvim
+anarchy-default-browser zen
+anarchy-default-terminal kitty
+anarchy-default-editor nvim
 [[ ! -s $install_log && ! -s $terminal_log ]] || fail "installed defaults skip installation"
 pass "installed defaults are selected immediately"
 
@@ -341,23 +341,23 @@ pass "installed defaults are selected immediately"
 touch "$installed_dir/google-chrome-stable" "$installed_dir/chromium"
 : >"$terminal_log"
 : >"$setup_log"
-ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser chrome
+ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser chrome
 mapfile -d '' -t terminal_args <"$terminal_log"
-[[ ${terminal_args[*]} == "omarchy-default-browser --install chrome" ]] ||
+[[ ${terminal_args[*]} == "anarchy-default-browser --install chrome" ]] ||
   fail "an installed Chrome with stale extensions opens its repair in a terminal"
-ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser --install chrome
-grep -Fxq 'omarchy-install-browser-extensions:chrome' "$setup_log" ||
+ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser --install chrome
+grep -Fxq 'anarchy-install-browser-extensions:chrome' "$setup_log" ||
   fail "an installed Chrome with stale extensions reinstalls them"
-[[ $(omarchy-default-browser) == "chrome" ]] || fail "Chrome becomes the default after its extensions are repaired"
+[[ $(anarchy-default-browser) == "chrome" ]] || fail "Chrome becomes the default after its extensions are repaired"
 : >"$terminal_log"
 : >"$setup_log"
-ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true omarchy-default-browser chromium
+ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser chromium
 [[ ! -s $terminal_log ]] || fail "an installed Chromium with stale extensions repairs them without a terminal"
-grep -Fxq 'omarchy-install-browser-extensions:chromium' "$setup_log" ||
+grep -Fxq 'anarchy-install-browser-extensions:chromium' "$setup_log" ||
   fail "an installed Chromium with stale extensions reinstalls them"
-[[ $(omarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its extensions are repaired"
+[[ $(anarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its extensions are repaired"
 : >"$setup_log"
-omarchy-default-browser chrome
+anarchy-default-browser chrome
 [[ ! -s $terminal_log && ! -s $setup_log ]] || fail "an installed browser with current extensions is selected immediately"
 pass "picking a Chromium-based browser repairs its bundled extensions when they are stale"
 
@@ -367,49 +367,49 @@ mimeapps="$test_home/.config/mimeapps.list"
 dotfiles_list="$test_tmp/dotfiles-mimeapps.list"
 printf '[Added Associations]\ntext/plain=nvim.desktop;\n\n[Default Applications]\nimage/png=omaview.desktop\ntext/plain=nvim.desktop\ntext/x-tex=code.desktop\n' >"$dotfiles_list"
 ln -sf "$dotfiles_list" "$mimeapps"
-omarchy-default-editor vim
-handler_types=$(sed -n 's/^MimeType=//p' "$ROOT/applications/omarchy-launch-editor.desktop" | tr ';' '\n' | sed '/^$/d')
+anarchy-default-editor vim
+handler_types=$(sed -n 's/^MimeType=//p' "$ROOT/applications/anarchy-launch-editor.desktop" | tr ';' '\n' | sed '/^$/d')
 while read -r type; do
-  [[ $(grep -cxF "$type=omarchy-launch-editor.desktop" "$mimeapps") == 1 ]] || fail "picking an editor points $type at the editor handler once"
+  [[ $(grep -cxF "$type=anarchy-launch-editor.desktop" "$mimeapps") == 1 ]] || fail "picking an editor points $type at the editor handler once"
 done <<<"$handler_types"
 ! grep -qxF "text/plain=nvim.desktop" "$mimeapps" || fail "picking an editor replaces the old text/plain default"
 ! grep -qxF "text/x-tex=code.desktop" "$mimeapps" || fail "picking an editor replaces an app chosen for a text type"
 grep -qxF "image/png=omaview.desktop" "$mimeapps" || fail "picking an editor keeps other types' defaults"
 grep -qxF "text/plain=nvim.desktop;" "$mimeapps" || fail "picking an editor leaves added associations alone"
 [[ -L $mimeapps ]] || fail "picking an editor keeps a symlinked mimeapps.list a symlink"
-[[ -f $test_home/.local/share/applications/omarchy-launch-editor.desktop ]] || fail "picking an editor installs the editor handler"
+[[ -f $test_home/.local/share/applications/anarchy-launch-editor.desktop ]] || fail "picking an editor installs the editor handler"
 pass "picking an editor opens text files in it from every app"
 
 # The migration keeps a type the user pointed elsewhere themselves, and
-# replaces Omarchy's own past defaults.
+# replaces Anarchy's own past defaults.
 rm -f "$mimeapps"
 printf '[Default Applications]\ntext/plain=nvim.desktop\ntext/xml=plain.desktop\ntext/x-tex=code.desktop\n' >"$mimeapps"
-omarchy-cmd-editor-mimetypes --unless-chosen
-grep -qxF "text/plain=omarchy-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Neovim, the old default"
-grep -qxF "text/xml=omarchy-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Plain, the newer default"
+anarchy-cmd-editor-mimetypes --unless-chosen
+grep -qxF "text/plain=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Neovim, the old default"
+grep -qxF "text/xml=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Plain, the newer default"
 grep -qxF "text/x-tex=code.desktop" "$mimeapps" || fail "the migration keeps a type the user chose"
-! grep -qxF "text/x-tex=omarchy-launch-editor.desktop" "$mimeapps" || fail "the migration doesn't add a second default for a chosen type"
+! grep -qxF "text/x-tex=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration doesn't add a second default for a chosen type"
 mkdir -p "$test_home/.local/share/applications"
 printf '[Default Applications]\ntext/x-java=code.desktop\ntext/x-tcl=nvim.desktop\n' >"$test_home/.local/share/applications/mimeapps.list"
 printf '[Default Applications]\n' >"$mimeapps"
-omarchy-cmd-editor-mimetypes --unless-chosen
+anarchy-cmd-editor-mimetypes --unless-chosen
 ! grep -q "^text/x-java=" "$mimeapps" || fail "the migration keeps a choice saved in the older list"
-grep -qxF "text/x-tcl=omarchy-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Neovim saved in the older list"
+grep -qxF "text/x-tcl=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Neovim saved in the older list"
 rm -f "$test_home/.local/share/applications/mimeapps.list"
 pass "the migration keeps the user's own choices"
 
 # Values are ;-separated lists and keys may have spaces around "=", as GLib
 # writes and reads them; a choice in ~/.config outranks the older list's.
 printf '[Default Applications]\ntext/x-java=code.desktop\n' >"$test_home/.local/share/applications/mimeapps.list"
-printf '[Default Applications]\ntext/plain=nvim.desktop;\ntext/xml = code.desktop;\ntext/x-java=omarchy-launch-editor.desktop\n' >"$mimeapps"
-omarchy-cmd-editor-mimetypes --unless-chosen
-grep -qxF "text/plain=omarchy-launch-editor.desktop" "$mimeapps" || fail "the migration reads a ;-ended old default as Omarchy's"
+printf '[Default Applications]\ntext/plain=nvim.desktop;\ntext/xml = code.desktop;\ntext/x-java=anarchy-launch-editor.desktop\n' >"$mimeapps"
+anarchy-cmd-editor-mimetypes --unless-chosen
+grep -qxF "text/plain=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration reads a ;-ended old default as Anarchy's"
 ! grep -qxF "text/plain=nvim.desktop;" "$mimeapps" || fail "the migration replaces a ;-ended old default"
 grep -qxF "text/xml = code.desktop;" "$mimeapps" || fail "the migration keeps a spaced choice"
-! grep -qxF "text/xml=omarchy-launch-editor.desktop" "$mimeapps" || fail "the migration adds nothing above a spaced choice"
-grep -qxF "text/x-java=omarchy-launch-editor.desktop" "$mimeapps" || fail "a choice in ~/.config outranks the older list's"
-omarchy-default-editor vim
-grep -qxF "text/xml=omarchy-launch-editor.desktop" "$mimeapps" || fail "picking an editor replaces a spaced line"
+! grep -qxF "text/xml=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration adds nothing above a spaced choice"
+grep -qxF "text/x-java=anarchy-launch-editor.desktop" "$mimeapps" || fail "a choice in ~/.config outranks the older list's"
+anarchy-default-editor vim
+grep -qxF "text/xml=anarchy-launch-editor.desktop" "$mimeapps" || fail "picking an editor replaces a spaced line"
 [[ $(grep -c "^text/xml *=" "$mimeapps") == 1 ]] || fail "picking an editor leaves one text/xml line"
 rm -f "$test_home/.local/share/applications/mimeapps.list"
 pass "the migration reads mimeapps.list the way GLib does"
@@ -417,70 +417,70 @@ pass "the migration reads mimeapps.list the way GLib does"
 # A CRLF list with a spaced header: one defaults section, and the user's
 # choice in it kept.
 printf ' [Default Applications] \r\ntext/plain=code.desktop;\r\ntext/xml=nvim.desktop\r\n' >"$mimeapps"
-omarchy-cmd-editor-mimetypes --unless-chosen
+anarchy-cmd-editor-mimetypes --unless-chosen
 [[ $(grep -c "Default Applications" "$mimeapps") == 1 ]] || fail "a CRLF list keeps one defaults section"
 grep -q "^text/plain=code.desktop;" "$mimeapps" || fail "a CRLF list keeps the user's choice"
-! grep -qx "text/plain=omarchy-launch-editor.desktop" "$mimeapps" || fail "a CRLF list gets no handler line over a choice"
-grep -qx "text/xml=omarchy-launch-editor.desktop" "$mimeapps" || fail "a CRLF list's old default moves to the handler"
+! grep -qx "text/plain=anarchy-launch-editor.desktop" "$mimeapps" || fail "a CRLF list gets no handler line over a choice"
+grep -qx "text/xml=anarchy-launch-editor.desktop" "$mimeapps" || fail "a CRLF list's old default moves to the handler"
 ! grep -q "^text/xml=nvim.desktop" "$mimeapps" || fail "a CRLF list's old default line is replaced"
 pass "the migration reads CRLF lists and spaced headers"
 
 # A type set twice is whatever its last line says, as GLib reads it.
 printf '[Default Applications]\ntext/plain=code.desktop\ntext/plain=nvim.desktop\ntext/css=nvim.desktop\ntext/css=code.desktop\n' >"$mimeapps"
-omarchy-cmd-editor-mimetypes --unless-chosen
-grep -qxF "text/plain=omarchy-launch-editor.desktop" "$mimeapps" || fail "a type whose last line is the old default moves to the handler"
+anarchy-cmd-editor-mimetypes --unless-chosen
+grep -qxF "text/plain=anarchy-launch-editor.desktop" "$mimeapps" || fail "a type whose last line is the old default moves to the handler"
 ! grep -q "^text/plain=code.desktop" "$mimeapps" || fail "an earlier line of a type doesn't count as a choice"
 grep -qxF "text/css=code.desktop" "$mimeapps" || fail "a type whose last line is a choice keeps it"
-! grep -qxF "text/css=omarchy-launch-editor.desktop" "$mimeapps" || fail "a chosen type gets no handler line"
+! grep -qxF "text/css=anarchy-launch-editor.desktop" "$mimeapps" || fail "a chosen type gets no handler line"
 pass "the migration reads a repeated type by its last line"
 
 # A type and its alias are one type: a choice under either name holds both.
 printf '[Default Applications]\napplication/xml=code.desktop\napplication/yaml=nvim.desktop\n' >"$mimeapps"
-omarchy-cmd-editor-mimetypes --unless-chosen
+anarchy-cmd-editor-mimetypes --unless-chosen
 grep -qxF "application/xml=code.desktop" "$mimeapps" || fail "a choice for a type is kept"
-! grep -qxF "text/xml=omarchy-launch-editor.desktop" "$mimeapps" || fail "its alias gets no handler line over the choice"
-grep -qxF "application/x-yaml=omarchy-launch-editor.desktop" "$mimeapps" || fail "an old default under an alias moves to the handler"
+! grep -qxF "text/xml=anarchy-launch-editor.desktop" "$mimeapps" || fail "its alias gets no handler line over the choice"
+grep -qxF "application/x-yaml=anarchy-launch-editor.desktop" "$mimeapps" || fail "an old default under an alias moves to the handler"
 ! grep -q "^application/yaml=nvim.desktop" "$mimeapps" || fail "the old default's alias line is replaced"
 pass "the migration treats a type and its aliases as one"
 
 # Among a type's names, the one listed first decides, as GLib reads it.
 printf '[Default Applications]\napplication/xml=code.desktop\ntext/xml=plain.desktop\n' >"$mimeapps"
-omarchy-cmd-editor-mimetypes --unless-chosen
+anarchy-cmd-editor-mimetypes --unless-chosen
 grep -qxF "application/xml=code.desktop" "$mimeapps" || fail "the first-listed name's choice is kept"
-! grep -qxF "text/xml=omarchy-launch-editor.desktop" "$mimeapps" || fail "no handler line over the first-listed choice"
+! grep -qxF "text/xml=anarchy-launch-editor.desktop" "$mimeapps" || fail "no handler line over the first-listed choice"
 pass "the migration reads a type's names in the order GLib does"
 
 # The desktop's own list is read first: picking an editor clears its text
 # types and keeps the rest, while the migration leaves it alone.
 desktop_list="$test_home/.config/hyprland-mimeapps.list"
-printf '[Default Applications]\nx-scheme-handler/https=omarchy-browser.desktop\ntext/plain=code.desktop\n' >"$desktop_list"
-omarchy-cmd-editor-mimetypes --unless-chosen
+printf '[Default Applications]\nx-scheme-handler/https=anarchy-browser.desktop\ntext/plain=code.desktop\n' >"$desktop_list"
+anarchy-cmd-editor-mimetypes --unless-chosen
 grep -qxF "text/plain=code.desktop" "$desktop_list" || fail "the migration leaves the desktop's own list alone"
-omarchy-default-editor vim
+anarchy-default-editor vim
 ! grep -q "^text/plain" "$desktop_list" || fail "picking an editor clears a text type from the desktop's own list"
-grep -qxF "x-scheme-handler/https=omarchy-browser.desktop" "$desktop_list" || fail "picking an editor keeps the desktop list's other lines"
+grep -qxF "x-scheme-handler/https=anarchy-browser.desktop" "$desktop_list" || fail "picking an editor keeps the desktop list's other lines"
 rm -f "$desktop_list"
 ln -s "$mimeapps" "$desktop_list"
-omarchy-default-editor vim
-grep -qxF "text/plain=omarchy-launch-editor.desktop" "$mimeapps" || fail "a desktop list linked to mimeapps.list keeps the handler"
+anarchy-default-editor vim
+grep -qxF "text/plain=anarchy-launch-editor.desktop" "$mimeapps" || fail "a desktop list linked to mimeapps.list keeps the handler"
 rm -f "$desktop_list"
 printf '[Default Applications]\ntext/x-sh=code.desktop\n' >"$desktop_list"
-omarchy-default-editor vim
+anarchy-default-editor vim
 ! grep -q "^text/x-sh" "$desktop_list" || fail "picking an editor clears an alias from the desktop's own list"
 rm -f "$desktop_list"
 pass "picking an editor wins over the desktop's own list"
 
 # New installs ship the same types pointed at the handler.
-shipped=$(sed -n 's/=omarchy-launch-editor\.desktop$//p' "$ROOT/default/applications/mimeapps.list" | sort)
+shipped=$(sed -n 's/=anarchy-launch-editor\.desktop$//p' "$ROOT/default/applications/mimeapps.list" | sort)
 [[ $shipped == $(sort <<<"$handler_types") ]] || fail "the shipped mimeapps.list points the handler's types at it"
 pass "new installs open text files in the default editor"
 
-previous_editor=$(omarchy-default-editor)
+previous_editor=$(anarchy-default-editor)
 rm -f "$installed_dir/vim"
-if ANARCHY_TEST_INSTALL_FAIL=true omarchy-default-editor --install vim >"$test_tmp/install-failure" 2>&1; then
+if ANARCHY_TEST_INSTALL_FAIL=true anarchy-default-editor --install vim >"$test_tmp/install-failure" 2>&1; then
   fail "failed default installation returns an error"
 fi
-[[ $(omarchy-default-editor) == "$previous_editor" ]] || fail "failed installation preserves the default"
+[[ $(anarchy-default-editor) == "$previous_editor" ]] || fail "failed installation preserves the default"
 pass "failed installation preserves the current default"
 
 # Fast-path default terminal query answers directly from xdg-terminals.list
@@ -495,12 +495,12 @@ printf '#!/bin/bash\nexit 0\n' >"$mock_bin/kitty"
 chmod +x "$mock_bin/xdg-terminal-exec" "$mock_bin/kitty"
 printf '# comment\nkitty.desktop\n' >"$test_home/.config/xdg-terminals.list"
 : >"$test_tmp/xdg-term-calls"
-[[ $(XDG_CURRENT_DESKTOP=Hyprland omarchy-default-terminal) == "kitty" ]] ||
+[[ $(XDG_CURRENT_DESKTOP=Hyprland anarchy-default-terminal) == "kitty" ]] ||
   fail "default terminal fast path reads kitty from xdg-terminals.list"
 [[ ! -s $test_tmp/xdg-term-calls ]] ||
   fail "default terminal fast path avoids spawning xdg-terminal-exec"
 printf 'custom.desktop\n' >"$test_home/.config/hyprland-xdg-terminals.list"
-[[ $(XDG_CURRENT_DESKTOP=Hyprland omarchy-default-terminal) == "alacritty" ]] ||
+[[ $(XDG_CURRENT_DESKTOP=Hyprland anarchy-default-terminal) == "alacritty" ]] ||
   fail "default terminal falls back to xdg-terminal-exec for desktop-specific lists"
 [[ -s $test_tmp/xdg-term-calls ]] ||
   fail "default terminal invokes xdg-terminal-exec when a desktop-specific list exists"

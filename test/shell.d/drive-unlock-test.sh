@@ -4,10 +4,10 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# omarchy-drive-unlock against a fake LUKS partition: lsblk names it, udisksctl
-# accepts or refuses a keyfile, and omarchy-shell records being asked.
+# anarchy-drive-unlock against a fake LUKS partition: lsblk names it, udisksctl
+# accepts or refuses a keyfile, and anarchy-shell records being asked.
 
-unlock="$ROOT/bin/omarchy-drive-unlock"
+unlock="$ROOT/bin/anarchy-drive-unlock"
 
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
@@ -30,9 +30,9 @@ printf 'udisksctl %s\n' "$*" >>"$TEST_LOG"
 [[ -z ${TEST_REFUSE_KEY:-} ]]
 STUB
 
-cat >"$fake_bin/omarchy-shell" <<'STUB'
+cat >"$fake_bin/anarchy-shell" <<'STUB'
 #!/bin/bash
-printf 'omarchy-shell %s\n' "$*" >>"$TEST_LOG"
+printf 'anarchy-shell %s\n' "$*" >>"$TEST_LOG"
 STUB
 chmod +x "$fake_bin"/*
 
@@ -43,11 +43,11 @@ run_unlock() {
 
 run_unlock
 ! grep -q '^udisksctl' "$test_tmp/calls.log" || fail "a drive with no keyfile is not unlocked behind the user's back"
-grep -qFx 'omarchy-shell -q omarchy.polkit unlockDrive /dev/sdz1 Backup · 1.8T' "$test_tmp/calls.log" ||
+grep -qFx 'anarchy-shell -q anarchy.polkit unlockDrive /dev/sdz1 Backup · 1.8T' "$test_tmp/calls.log" ||
   fail "a drive with no keyfile asks for its password" "$(cat "$test_tmp/calls.log")"
 pass "a drive with no keyfile asks for its password"
 
-keyfile="$test_tmp/home/.config/omarchy/drive-keys/5d1e-0f00"
+keyfile="$test_tmp/home/.config/anarchy/drive-keys/5d1e-0f00"
 mkdir -p "${keyfile%/*}"
 echo secret >"$test_tmp/backup.keyfile"
 ln -s "$test_tmp/backup.keyfile" "$keyfile"
@@ -55,21 +55,21 @@ ln -s "$test_tmp/backup.keyfile" "$keyfile"
 run_unlock
 grep -qFx "udisksctl unlock --no-user-interaction --block-device /dev/sdz1 --key-file $keyfile" "$test_tmp/calls.log" ||
   fail "a drive with a keyfile is unlocked with it" "$(cat "$test_tmp/calls.log")"
-! grep -q '^omarchy-shell' "$test_tmp/calls.log" || fail "a drive its keyfile unlocks does not ask for a password"
+! grep -q '^anarchy-shell' "$test_tmp/calls.log" || fail "a drive its keyfile unlocks does not ask for a password"
 pass "a drive with a keyfile unlocks without asking"
 
 TEST_REFUSE_KEY=1 run_unlock
-grep -q '^omarchy-shell .* unlockDrive /dev/sdz1 ' "$test_tmp/calls.log" ||
+grep -q '^anarchy-shell .* unlockDrive /dev/sdz1 ' "$test_tmp/calls.log" ||
   fail "a refused keyfile falls back to asking for the password" "$(cat "$test_tmp/calls.log")"
 pass "a refused keyfile falls back to asking for the password"
 
-# --keyfile-only returns non-zero without invoking omarchy-shell when the keyfile is refused.
+# --keyfile-only returns non-zero without invoking anarchy-shell when the keyfile is refused.
 : >"$test_tmp/calls.log"
 if TEST_REFUSE_KEY=1 TEST_LOG="$test_tmp/calls.log" HOME="$test_tmp/home" PATH="$fake_bin:$PATH" bash "$unlock" --keyfile-only /dev/sdz1; then
   fail "--keyfile-only fails when keyfile is refused"
 fi
-! grep -q '^omarchy-shell' "$test_tmp/calls.log" ||
-  fail "--keyfile-only never invokes omarchy-shell" "$(cat "$test_tmp/calls.log")"
+! grep -q '^anarchy-shell' "$test_tmp/calls.log" ||
+  fail "--keyfile-only never invokes anarchy-shell" "$(cat "$test_tmp/calls.log")"
 pass "--keyfile-only returns non-zero without asking the shell when the keyfile fails"
 
 # A LUKS1 UUID is free text in the drive's header, so a stranger's stick can
@@ -124,16 +124,16 @@ STUB
 
   : >"$test_tmp/calls.log"
   TEST_LOG="$test_tmp/calls.log" TEST_OBJECT="/org/freedesktop/UDisks2/block_devices/${test_device##*/}" PATH="$fake_bin:$PATH" \
-    timeout 8 bash "$ROOT/bin/omarchy-drive-automount" &&
+    timeout 8 bash "$ROOT/bin/anarchy-drive-automount" &&
     (( $(grep -cFx "mount --no-user-interaction -b $test_device" "$test_tmp/calls.log") == 3 )) ||
     fail "a freshly unlocked drive is mounted once UDisks2 allows it" "$(cat "$test_tmp/calls.log")"
   pass "a freshly unlocked drive is mounted once UDisks2 allows it"
 fi
 
-# --- omarchy-drive-mount and omarchy-drive-unmount ---
+# --- anarchy-drive-mount and anarchy-drive-unmount ---
 
-mount_cmd="$ROOT/bin/omarchy-drive-mount"
-unmount_cmd="$ROOT/bin/omarchy-drive-unmount"
+mount_cmd="$ROOT/bin/anarchy-drive-mount"
+unmount_cmd="$ROOT/bin/anarchy-drive-unmount"
 mount_bin="$test_tmp/mount-bin"
 mount_home="$test_tmp/mount-home"
 mount_state="$test_tmp/mount-state"
@@ -141,7 +141,7 @@ usb_dir="$test_tmp/mnt-usb"
 nas_dir="$test_tmp/mnt-nas"
 boot_dir="$test_tmp/mnt-boot"
 multi_dir="$test_tmp/mnt-multi"
-mkdir -p "$mount_bin" "$mount_home/.config/omarchy/drive-keys" "$mount_state" "$usb_dir" "$nas_dir" "$boot_dir" "$multi_dir"
+mkdir -p "$mount_bin" "$mount_home/.config/anarchy/drive-keys" "$mount_state" "$usb_dir" "$nas_dir" "$boot_dir" "$multi_dir"
 
 cat >"$mount_bin/lsblk" <<'STUB'
 #!/bin/bash
@@ -190,7 +190,7 @@ if ((json)); then
       {"name":"nvme0n1p1","path":"/dev/nvme0n1p1","type":"part","size":"2G","fstype":"vfat","label":null,"mountpoints":["/boot"],"model":null,"rm":false,"hotplug":false,"tran":"nvme"},
       {"name":"nvme0n1p3","path":"/dev/nvme0n1p3","type":"part","size":"100G","fstype":"ntfs","label":"Windows","mountpoints":[],"model":null,"rm":false,"hotplug":false,"tran":"nvme"},
       {"name":"nvme0n1p2","path":"/dev/nvme0n1p2","type":"part","size":"898G","fstype":"crypto_LUKS","label":null,"mountpoints":[],"model":null,"rm":false,"hotplug":false,"tran":"nvme","children":[
-        {"name":"root","path":"/dev/mapper/root","type":"crypt","size":"898G","fstype":"btrfs","label":"omarchy-root","mountpoints":["/home","/var/log","/.snapshots","/"],"model":null,"rm":false,"hotplug":false,"tran":null}
+        {"name":"root","path":"/dev/mapper/root","type":"crypt","size":"898G","fstype":"btrfs","label":"anarchy-root","mountpoints":["/home","/var/log","/.snapshots","/"],"model":null,"rm":false,"hotplug":false,"tran":null}
       ]}
     ]},
     $usb_disk,
@@ -369,13 +369,13 @@ run_mount_cli "$unmount_cmd" /dev/sda >/dev/null
 grep -qx "udisksctl unmount -b /dev/sda1" "$test_tmp/mount-calls.log" || fail "whole-disk unmount resolves to /dev/sda1" "$(cat "$test_tmp/mount-calls.log")"
 pass "whole-disk arguments resolve cleanly for both mount and unmount"
 
-# Encrypted drive uses $HOME/.config/omarchy/drive-keys even when XDG_CONFIG_HOME differs,
+# Encrypted drive uses $HOME/.config/anarchy/drive-keys even when XDG_CONFIG_HOME differs,
 # retries UDisks2 post-unlock authorization, and handles AlreadyMounted from automount races.
 reset_mount_state
-echo secret >"$mount_home/.config/omarchy/drive-keys/5d1e-0f00"
+echo secret >"$mount_home/.config/anarchy/drive-keys/5d1e-0f00"
 out=$(TEST_RETRY_MOUNT=1 run_mount_cli "$mount_cmd" sdb1)
-grep -qx "udisksctl unlock --no-user-interaction --block-device /dev/sdb1 --key-file $mount_home/.config/omarchy/drive-keys/5d1e-0f00" "$test_tmp/mount-calls.log" ||
-  fail "mount uses shared omarchy-drive-unlock keyfile path" "$(cat "$test_tmp/mount-calls.log")"
+grep -qx "udisksctl unlock --no-user-interaction --block-device /dev/sdb1 --key-file $mount_home/.config/anarchy/drive-keys/5d1e-0f00" "$test_tmp/mount-calls.log" ||
+  fail "mount uses shared anarchy-drive-unlock keyfile path" "$(cat "$test_tmp/mount-calls.log")"
 (( $(grep -cFx "udisksctl mount -b /dev/dm-1" "$test_tmp/mount-calls.log") == 3 )) ||
   fail "post-unlock mount retries NotAuthorizedCanObtain" "$(cat "$test_tmp/mount-calls.log")"
 

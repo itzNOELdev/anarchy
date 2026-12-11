@@ -119,8 +119,8 @@ done
 TEST_KEYBOARD_ONLY=true assert_fires "keyboard-only profiles use the same prefix bind" "$direct" "$prefix" "foot" "terminal"
 
 assert_fires "Super + I cycles configured input independently of custom Fcitx keys" \
-  "exec omarchy-input-method cycle" "SUPER + I" "chromium"
+  "exec anarchy-input-method cycle" "SUPER + I" "chromium"
 assert_fires "Super + Shift + I cycles configured input back" \
-  "exec omarchy-input-method cycle back" "SUPER + SHIFT + I" "chromium"
+  "exec anarchy-input-method cycle back" "SUPER + SHIFT + I" "chromium"
 TEST_KEYBOARD_ONLY=true assert_fires "Super + I cycles keyboard layouts without an input engine" \
-  "exec omarchy-input-method cycle" "SUPER + I" "foot" "terminal"
+  "exec anarchy-input-method cycle" "SUPER + I" "foot" "terminal"

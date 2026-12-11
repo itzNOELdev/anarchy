@@ -6,9 +6,9 @@ Everything goes through the Omarchy menu (`Super + Space`):
 
 | You want to | Menu | Terminal |
 | --- | --- | --- |
-| Install an official package | _Install > Package_ | `omarchy pkg add [package]` |
+| Install an official package | _Install > Package_ | `anarchy pkg add [package]` |
 | Install from the AUR | _Install > AUR_ | |
-| Remove a package | _Remove > Package_ | `omarchy pkg drop [package]` |
+| Remove a package | _Remove > Package_ | `anarchy pkg drop [package]` |
 
 Each menu entry opens a list of packages and fuzzy filters it as you type. To remove an app you can see in the apps grid, there's a quicker way: see [uninstalling an app](#uninstalling-an-app). Removing a package also removes the system-wide config files it installed and any automatically installed dependencies that no other package needs. Your own settings for it, in your home directory, stay.
 
@@ -21,7 +21,7 @@ The _Install_ menu also has one-click installers for the common picks, set up to
 Omarchy doesn't set up Flatpak out of the box, because nearly everything is already an Arch or AUR package, and those are kept current by the same update as the rest of the system. But some apps only come as a Flatpak, and adding it takes one command:
 
 ```
-omarchy install flatpak
+anarchy install flatpak
 ```
 
 After that, `flatpak install` works as it does anywhere else, and the apps show up in the Omarchy menu and the apps grid next to everything else. They aren't touched by Omarchy's own updates, so run `flatpak update` yourself now and then. NVIDIA GeForce NOW, under _Install > Gaming_, comes as a Flatpak and sets this up for you.
@@ -35,7 +35,7 @@ chmod +x ~/Downloads/Something.AppImage
 ~/Downloads/Something.AppImage
 ```
 
-If it complains about FUSE, run it with `--appimage-extract-and-run` added, or install the piece it's missing with `omarchy pkg add fuse2`.
+If it complains about FUSE, run it with `--appimage-extract-and-run` added, or install the piece it's missing with `anarchy pkg add fuse2`.
 
 It won't be in the Omarchy menu or the apps grid, and it updates itself or not at all. If the same app is in the AUR, that's usually the better route.
 

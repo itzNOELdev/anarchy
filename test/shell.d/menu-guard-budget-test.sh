@@ -41,7 +41,7 @@ guard_scripts() {
     const path = require("path")
     const fs = require("fs")
     const menu = require(path.join(process.env.ROOT, "shell/plugins/menu/MenuModel.js"))
-    const shipped = menu.parseMenuJsonc(fs.readFileSync(path.join(process.env.ROOT, "default/omarchy/omarchy-menu.jsonc"), "utf8"))
+    const shipped = menu.parseMenuJsonc(fs.readFileSync(path.join(process.env.ROOT, "default/anarchy/anarchy-menu.jsonc"), "utf8"))
     const all = {}
     for (const item of shipped) all[item.id] = item
     process.stdout.write(`menu\0${menu.guardScript(all)}\0`)

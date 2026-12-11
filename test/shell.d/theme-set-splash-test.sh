@@ -4,24 +4,24 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# omarchy-theme-set-splash hands the theme's boot splash, login screen, and
-# shutdown icon colors to omarchy-theme-set-splash-colors, letting splash_* keys
+# anarchy-theme-set-splash hands the theme's boot splash, login screen, and
+# shutdown icon colors to anarchy-theme-set-splash-colors, letting splash_* keys
 # take precedence over the desktop palette and falling through to Tokyo Night's
 # splash defaults.
 
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 
-mkdir -p "$test_tmp/bin" "$test_tmp/home/.local/state/omarchy/current/theme"
-colors_file="$test_tmp/home/.local/state/omarchy/current/theme/colors.toml"
+mkdir -p "$test_tmp/bin" "$test_tmp/home/.local/state/anarchy/current/theme"
+colors_file="$test_tmp/home/.local/state/anarchy/current/theme/colors.toml"
 system_copy="$test_tmp/system-colors"
 call_log="$test_tmp/splash-colors.log"
 
-cat >"$test_tmp/bin/omarchy-theme-set-splash-colors" <<'SH'
+cat >"$test_tmp/bin/anarchy-theme-set-splash-colors" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$TEST_CALL_LOG"
 SH
-chmod +x "$test_tmp/bin/omarchy-theme-set-splash-colors"
+chmod +x "$test_tmp/bin/anarchy-theme-set-splash-colors"
 
 cat >"$test_tmp/bin/id" <<'SH'
 #!/bin/bash
@@ -40,7 +40,7 @@ run_set_splash() {
     PATH="$test_tmp/bin:$ROOT/bin:$PATH" \
     ANARCHY_SPLASH_COLORS_PATH="$system_copy" \
     TEST_CALL_LOG="$call_log" \
-    "$ROOT/bin/omarchy-theme-set-splash"
+    "$ROOT/bin/anarchy-theme-set-splash"
 }
 
 assert_args() {
@@ -150,8 +150,8 @@ TestCase {
 EOF
   qml_out=$(QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= QT_QUICK_BACKEND=software \
     "$qml_test_runner" -import "$qml_fixture" -input "$qml_fixture/tst_splash_defaults.qml" -o -,txt 2>&1) ||
-    fail "SplashColors.qml defaults match omarchy-theme-set-splash" "$qml_out"
-  pass "SplashColors.qml defaults match omarchy-theme-set-splash"
+    fail "SplashColors.qml defaults match anarchy-theme-set-splash" "$qml_out"
+  pass "SplashColors.qml defaults match anarchy-theme-set-splash"
 else
   skip "Qt6 qmltestrunner not found; skipping SplashColors.qml default check"
 fi
@@ -165,8 +165,8 @@ HOME="$test_tmp/home" \
   PATH="$test_tmp/bin:$ROOT/bin:$PATH" \
   ANARCHY_SPLASH_COLORS_PATH="$system_copy" \
   TEST_CALL_LOG="$call_log" \
-  "$ROOT/bin/omarchy-theme-set-splash"
-assert_args "matching system colors without shutdown.png still call omarchy-theme-set-splash-colors" "1a1b26 c0caf5 a8cd76 f7768e"
+  "$ROOT/bin/anarchy-theme-set-splash"
+assert_args "matching system colors without shutdown.png still call anarchy-theme-set-splash-colors" "1a1b26 c0caf5 a8cd76 f7768e"
 
 # Already-matching system copy and shutdown icon skip the privileged write.
 touch "$test_tmp/shutdown.png"
@@ -175,18 +175,18 @@ HOME="$test_tmp/home" \
   PATH="$test_tmp/bin:$ROOT/bin:$PATH" \
   ANARCHY_SPLASH_COLORS_PATH="$system_copy" \
   TEST_CALL_LOG="$call_log" \
-  "$ROOT/bin/omarchy-theme-set-splash"
-assert_args "matching system colors and shutdown.png skip calling omarchy-theme-set-splash-colors" ""
+  "$ROOT/bin/anarchy-theme-set-splash"
+assert_args "matching system colors and shutdown.png skip calling anarchy-theme-set-splash-colors" ""
 
-# Direct tests of omarchy-theme-set-splash-icon.
+# Direct tests of anarchy-theme-set-splash-icon.
 icon_amber="$test_tmp/amber.png"
 icon_blue="$test_tmp/blue.png"
-"$ROOT/bin/omarchy-theme-set-splash-icon" e68e0d "$icon_amber"
-"$ROOT/bin/omarchy-theme-set-splash-icon" "#205EA6" "$icon_blue"
-if "$ROOT/bin/omarchy-theme-set-splash-icon" not-hex "$test_tmp/bad.png" 2>/dev/null; then
-  fail "omarchy-theme-set-splash-icon rejects invalid hex input"
+"$ROOT/bin/anarchy-theme-set-splash-icon" e68e0d "$icon_amber"
+"$ROOT/bin/anarchy-theme-set-splash-icon" "#205EA6" "$icon_blue"
+if "$ROOT/bin/anarchy-theme-set-splash-icon" not-hex "$test_tmp/bad.png" 2>/dev/null; then
+  fail "anarchy-theme-set-splash-icon rejects invalid hex input"
 fi
-pass "omarchy-theme-set-splash-icon rejects invalid hex input"
+pass "anarchy-theme-set-splash-icon rejects invalid hex input"
 
 amber_bands=$(python3 - "$icon_amber" "$icon_blue" <<'PY'
 import struct, sys, zlib
@@ -225,8 +225,8 @@ assert b > r and b >= 50, f"dark accent bottom band too dim: {(r, g, b)}"
 
 print(" ".join(f"#{r:02x}{g:02x}{b:02x}" for r, g, b in bands))
 PY
-) || fail "omarchy-theme-set-splash-icon output check failed"
-pass "omarchy-theme-set-splash-icon renders a crisp 180x180 five-band PNG and keeps dark accents legible"
+) || fail "anarchy-theme-set-splash-icon output check failed"
+pass "anarchy-theme-set-splash-icon renders a crisp 180x180 five-band PNG and keeps dark accents legible"
 
 # Logo.qml shades the login/boot wordmark into the same five bands as the
 # shutdown icon, and handles achromatic accents (where hslHue is -1).
@@ -282,21 +282,21 @@ Item {
 EOF
   qml_out=$(QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= QT_QUICK_BACKEND=software \
     "$qml_test_runner" -import "$qml_fixture" -input "$qml_fixture/tst_splash_logo.qml" -o -,txt 2>&1) ||
-    fail "Logo.qml renders the same five bands as omarchy-theme-set-splash-icon" "$qml_out"
-  pass "Logo.qml renders the same five bands as omarchy-theme-set-splash-icon"
+    fail "Logo.qml renders the same five bands as anarchy-theme-set-splash-icon" "$qml_out"
+  pass "Logo.qml renders the same five bands as anarchy-theme-set-splash-icon"
 else
   skip "Qt6 qmltestrunner not found; skipping Logo.qml five-band check"
 fi
 
-# Exercise the real omarchy-theme-set-splash-colors in an isolated mount
+# Exercise the real anarchy-theme-set-splash-colors in an isolated mount
 # namespace so we verify shutdown.png publishing, permissions, and atomic
-# symlink replacement without touching /var/lib/omarchy/login.
+# symlink replacement without touching /var/lib/anarchy/login.
 if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; then
   ns_dir="$test_tmp/ns-login"
   ns_bin="$test_tmp/ns-local-bin"
   ns_decoy="$test_tmp/decoy-target"
   mkdir -p "$ns_dir" "$ns_bin"
-  ln -s "$ROOT/bin/omarchy-theme-set-splash-icon" "$ns_bin/omarchy-theme-set-splash-icon"
+  ln -s "$ROOT/bin/anarchy-theme-set-splash-icon" "$ns_bin/anarchy-theme-set-splash-icon"
   printf 'untouched' >"$ns_decoy"
   ln -s "$ns_decoy" "$ns_dir/shutdown.png"
 
@@ -307,34 +307,34 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
       unshare_cmd=(unshare --user --map-root-user --mount)
     fi
     "${unshare_cmd[@]}" bash -euo pipefail -c '
-      mount --bind "$1" /var/lib/omarchy/login
+      mount --bind "$1" /var/lib/anarchy/login
       mount --bind "$2" /usr/local/bin
       "$3" "$4" "$5" "$6" "$7"
-    ' _ "$ns_dir" "$ns_bin" "$ROOT/bin/omarchy-theme-set-splash-colors" "$bg" "$fg" "$accent" "$err"
+    ' _ "$ns_dir" "$ns_bin" "$ROOT/bin/anarchy-theme-set-splash-colors" "$bg" "$fg" "$accent" "$err"
   }
 
-  if [[ -d /var/lib/omarchy/login && -d /usr/local/bin ]]; then
+  if [[ -d /var/lib/anarchy/login && -d /usr/local/bin ]]; then
     run_in_ns 1a1b26 c0caf5 e68e0d f7768e
 
     [[ -f $ns_dir/shutdown.png && ! -L $ns_dir/shutdown.png ]] || fail "shutdown.png is a regular file replacing any symlink"
     [[ $(cat "$ns_decoy") == "untouched" ]] || fail "symlink target at shutdown.png is not overwritten"
     [[ $(stat -c %a "$ns_dir/shutdown.png") == "644" ]] || fail "shutdown.png is mode 0644"
-    cmp -s "$icon_amber" "$ns_dir/shutdown.png" || fail "omarchy-theme-set-splash-colors writes the icon from omarchy-theme-set-splash-icon"
-    pass "omarchy-theme-set-splash-colors atomically publishes mode 0644 shutdown.png without following symlinks"
+    cmp -s "$icon_amber" "$ns_dir/shutdown.png" || fail "anarchy-theme-set-splash-colors writes the icon from anarchy-theme-set-splash-icon"
+    pass "anarchy-theme-set-splash-colors atomically publishes mode 0644 shutdown.png without following symlinks"
 
     # A failing icon render must return non-zero, remove its temp file, and mark
     # colors for retry so the next theme switch tries again.
-    rm -f "$ns_bin/omarchy-theme-set-splash-icon"
-    printf '#!/bin/bash\nexit 1\n' >"$ns_bin/omarchy-theme-set-splash-icon"
-    chmod +x "$ns_bin/omarchy-theme-set-splash-icon"
+    rm -f "$ns_bin/anarchy-theme-set-splash-icon"
+    printf '#!/bin/bash\nexit 1\n' >"$ns_bin/anarchy-theme-set-splash-icon"
+    chmod +x "$ns_bin/anarchy-theme-set-splash-icon"
     if run_in_ns 1a1b26 c0caf5 e68e0d f7768e 2>/dev/null; then
-      fail "omarchy-theme-set-splash-colors fails when icon rendering fails"
+      fail "anarchy-theme-set-splash-colors fails when icon rendering fails"
     fi
     [[ -z $(find "$ns_dir" -maxdepth 1 -name '.shutdown.png.*') ]] || fail "failed icon render removes its staged temp file"
     grep -q '^# ' "$ns_dir/colors" || fail "failed icon render adds a retry comment to colors"
     pass "failed icon render returns non-zero, cleans up staged temp file, and marks colors for retry"
   else
-    skip "/var/lib/omarchy/login missing; skipping real shutdown.png publishing test"
+    skip "/var/lib/anarchy/login missing; skipping real shutdown.png publishing test"
   fi
 else
   skip "unshare mount namespace unavailable; skipping real shutdown.png publishing test"

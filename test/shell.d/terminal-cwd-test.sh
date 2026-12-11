@@ -70,11 +70,11 @@ exit 0
 SH
 chmod +x "$stub_bin/hyprctl"
 
-cwd=$(ACTIVE_PID="$terminal_pid" PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" "$ROOT/bin/omarchy-cmd-terminal-cwd")
+cwd=$(ACTIVE_PID="$terminal_pid" PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" "$ROOT/bin/anarchy-cmd-terminal-cwd")
 [[ $cwd == "$work_dir" ]] || fail "a new terminal opens in the focused terminal's shell directory" "got: $cwd"
 pass "a new terminal opens in the focused terminal's shell directory"
 
-output=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" HOME="$test_tmp" "$ROOT/bin/omarchy-cmd-terminal-cwd" 2>&1)
+output=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" HOME="$test_tmp" "$ROOT/bin/anarchy-cmd-terminal-cwd" 2>&1)
 [[ $output == "$test_tmp" ]] || fail "with no focused terminal the new one opens in HOME" "got: $output"
 pass "with no focused terminal the new one opens in HOME, quietly"
 
@@ -86,15 +86,15 @@ echo "hyprctl was asked for the active window" >&2
 exit 1
 SH
 
-cwd=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" "$ROOT/bin/omarchy-cmd-terminal-cwd" "$terminal_pid" 2>&1)
+cwd=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" "$ROOT/bin/anarchy-cmd-terminal-cwd" "$terminal_pid" 2>&1)
 [[ $cwd == "$work_dir" ]] || fail "a terminal pid passed in finds its shell directory without hyprctl" "got: $cwd"
 pass "a terminal pid passed in finds its shell directory without hyprctl"
 
-cwd=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" HOME="$test_tmp" "$ROOT/bin/omarchy-cmd-terminal-cwd" "$browser_pid" 2>&1)
+cwd=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" HOME="$test_tmp" "$ROOT/bin/anarchy-cmd-terminal-cwd" "$browser_pid" 2>&1)
 [[ $cwd == "$test_tmp" ]] || fail "a focused app that is not a terminal opens a new terminal in HOME, not its helper shell's directory" "got: $cwd"
 pass "a focused app that is not a terminal opens a new terminal in HOME, not its helper shell's directory"
 
-cwd=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" HOME="$test_tmp" "$ROOT/bin/omarchy-cmd-terminal-cwd" "$pty_browser_pid" 2>&1)
+cwd=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" HOME="$test_tmp" "$ROOT/bin/anarchy-cmd-terminal-cwd" "$pty_browser_pid" 2>&1)
 [[ $cwd == "$test_tmp" ]] || fail "an app started from a terminal, sharing its pty, still opens a new terminal in HOME" "got: $cwd"
 pass "an app started from a terminal, sharing its pty, still opens a new terminal in HOME"
 
@@ -102,7 +102,7 @@ for _ in $(seq 100); do
   [[ $(readlink -f /proc/"$files_pid"/cwd 2>/dev/null) == "$files_dir" ]] && break
   sleep 0.05
 done
-cwd=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" HOME="$test_tmp" "$ROOT/bin/omarchy-cmd-terminal-cwd" "$files_pid" 2>&1)
+cwd=$(PATH="$stub_bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" HOME="$test_tmp" "$ROOT/bin/anarchy-cmd-terminal-cwd" "$files_pid" 2>&1)
 [[ $cwd == "$files_dir" ]] || fail "a terminal opened over Files starts in the folder it shows" "got: $cwd"
 pass "a terminal opened over Files starts in the folder it shows"
 
@@ -129,7 +129,7 @@ done
 printf 'PWD=%s UWSM=%s ARGS=%s\n' "$PWD" "${uwsm_opts[*]}" "$*" >"$ANARCHY_TEST_LAUNCH_OUT"
 SH
 printf '#!/bin/bash\nexit 0\n' >"$launch_bin/foot"
-printf '#!/bin/bash\n[[ ${ANARCHY_TEST_FORBID_CWD:-0} == 1 ]] && exit 99\nprintf "%%s\\n" "%s"\n' "$work_dir" >"$launch_bin/omarchy-cmd-terminal-cwd"
+printf '#!/bin/bash\n[[ ${ANARCHY_TEST_FORBID_CWD:-0} == 1 ]] && exit 99\nprintf "%%s\\n" "%s"\n' "$work_dir" >"$launch_bin/anarchy-cmd-terminal-cwd"
 chmod +x "$launch_bin"/*
 
 printf 'foot.desktop\n' >"$launch_cfg/xdg-terminals.list"
@@ -147,17 +147,17 @@ run_launch() {
   ANARCHY_TINY="${ANARCHY_TEST_TINY:-}" ANARCHY_TEST_LAUNCH_OUT="$launch_out" PATH="$launch_bin:/usr/bin" \
     XDG_CONFIG_HOME="$launch_cfg" XDG_CONFIG_DIRS="$test_tmp/no-etc" \
     XDG_DATA_HOME="$launch_data" XDG_DATA_DIRS="$test_tmp/no-sys" \
-    bash "$ROOT/bin/omarchy-launch-terminal" "$@"
+    bash "$ROOT/bin/anarchy-launch-terminal" "$@"
   cat "$launch_out"
 }
 
 [[ $(run_launch --pid="$terminal_pid") == *"UWSM=-p OOMPolicy=continue ARGS=foot --working-directory=$work_dir" ]] ||
   fail "plain terminal launch uses X-TerminalArgDir directly with OOMPolicy=continue" "$(cat "$launch_out")"
-[[ $(run_launch --app-id=org.omarchy.herdr herdr) == *"ARGS=foot --working-directory=$work_dir --app-id=org.omarchy.herdr -e herdr" ]] ||
+[[ $(run_launch --app-id=org.anarchy.herdr herdr) == *"ARGS=foot --working-directory=$work_dir --app-id=org.anarchy.herdr -e herdr" ]] ||
   fail "terminal launch with --app-id and command uses fast path directly" "$(cat "$launch_out")"
-[[ $(ANARCHY_TEST_FORBID_CWD=1 run_launch --dir="$downloads_dir" --app-id=org.omarchy.btop -e btop --utf-force) == *"ARGS=foot --working-directory=$downloads_dir --app-id=org.omarchy.btop -e btop --utf-force" ]] ||
+[[ $(ANARCHY_TEST_FORBID_CWD=1 run_launch --dir="$downloads_dir" --app-id=org.anarchy.btop -e btop --utf-force) == *"ARGS=foot --working-directory=$downloads_dir --app-id=org.anarchy.btop -e btop --utf-force" ]] ||
   fail "terminal launch with --dir, --app-id, and -e uses fast path without running terminal-cwd" "$(cat "$launch_out")"
-[[ $(ANARCHY_TEST_FORBID_CWD=1 run_launch --app-id=org.omarchy.btop --dir="$downloads_dir" -e btop --utf-force) == *"ARGS=foot --working-directory=$downloads_dir --app-id=org.omarchy.btop -e btop --utf-force" ]] ||
+[[ $(ANARCHY_TEST_FORBID_CWD=1 run_launch --app-id=org.anarchy.btop --dir="$downloads_dir" -e btop --utf-force) == *"ARGS=foot --working-directory=$downloads_dir --app-id=org.anarchy.btop -e btop --utf-force" ]] ||
   fail "terminal launch accepts --dir after --app-id without running terminal-cwd" "$(cat "$launch_out")"
 [[ $(run_launch --title=Custom herdr) == *"UWSM=-p OOMPolicy=continue ARGS=xdg-terminal-exec --dir=$work_dir --title=Custom herdr" ]] ||
   fail "terminal launch fallback to xdg-terminal-exec also sets OOMPolicy=continue" "$(cat "$launch_out")"

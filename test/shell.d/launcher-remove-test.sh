@@ -20,15 +20,15 @@ SCRIPT
   chmod +x "$tmp_dir/bin/$name"
 }
 
-write_fake_command omarchy-webapp-remove web
-write_fake_command omarchy-tui-remove tui
-write_fake_command omarchy-launch-floating-terminal-with-presentation terminal
+write_fake_command anarchy-webapp-remove web
+write_fake_command anarchy-tui-remove tui
+write_fake_command anarchy-launch-floating-terminal-with-presentation terminal
 
-cat >"$tmp_dir/bin/omarchy-notification-send" <<'SCRIPT'
+cat >"$tmp_dir/bin/anarchy-notification-send" <<'SCRIPT'
 #!/bin/bash
 printf 'notify::%s\n' "$*" >>"$TEST_LOG"
 SCRIPT
-chmod +x "$tmp_dir/bin/omarchy-notification-send"
+chmod +x "$tmp_dir/bin/anarchy-notification-send"
 
 cat >"$tmp_dir/bin/update-desktop-database" <<'SCRIPT'
 #!/bin/bash
@@ -51,7 +51,7 @@ chmod +x "$tmp_dir/bin/pacman"
 cat >"$tmp_dir/data/applications/Basecamp.desktop" <<'DESKTOP'
 [Desktop Entry]
 Name=Basecamp
-Exec=omarchy-launch-webapp https://example.com
+Exec=anarchy-launch-webapp https://example.com
 DESKTOP
 
 cat >"$tmp_dir/data/applications/Docker.desktop" <<'DESKTOP'
@@ -77,10 +77,10 @@ export PATH="$tmp_dir/bin:$PATH"
 export XDG_DATA_HOME="$tmp_dir/data"
 export XDG_DATA_DIRS="$tmp_dir/system"
 
-"$ROOT/bin/omarchy-remove-launcher-entry" Basecamp.desktop Basecamp
-"$ROOT/bin/omarchy-remove-launcher-entry" Docker.desktop Docker
-native_output="$("$ROOT/bin/omarchy-remove-launcher-entry" native.desktop Native)"
-aliens_output="$("$ROOT/bin/omarchy-remove-launcher-entry" aliens.desktop Aliens)"
+"$ROOT/bin/anarchy-remove-launcher-entry" Basecamp.desktop Basecamp
+"$ROOT/bin/anarchy-remove-launcher-entry" Docker.desktop Docker
+native_output="$("$ROOT/bin/anarchy-remove-launcher-entry" native.desktop Native)"
+aliens_output="$("$ROOT/bin/anarchy-remove-launcher-entry" aliens.desktop Aliens)"
 
 # The uninstall terminal is left running on its own, so its log line lands
 # after the command returns.
@@ -116,11 +116,11 @@ pass "launcher remove does not notify for user-owned desktop files"
 cat >"$tmp_dir/data/escaped.desktop" <<'DESKTOP'
 [Desktop Entry]
 Name=Escaped
-Exec=omarchy-launch-webapp https://example.com
+Exec=anarchy-launch-webapp https://example.com
 DESKTOP
 
 for bad_id in "../escaped.desktop" "/etc/passwd" "-rf.desktop" ".."; do
-  if "$ROOT/bin/omarchy-remove-launcher-entry" "$bad_id" Bad >/dev/null 2>&1; then
+  if "$ROOT/bin/anarchy-remove-launcher-entry" "$bad_id" Bad >/dev/null 2>&1; then
     fail "launcher remove rejects unsafe desktop id: $bad_id"
   fi
 done

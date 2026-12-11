@@ -1,10 +1,10 @@
--- Hyprland bootstrap for Omarchy's Lua module path.
+-- Hyprland bootstrap for Anarchy's Lua module path.
 
 local home = os.getenv("HOME")
 local reload_prefixes = {
   "default.hypr",
   "hypr",
-  "omarchy.current.theme",
+  "anarchy.current.theme",
 }
 
 local function should_reload_module(module)
@@ -29,11 +29,11 @@ for _, module in ipairs(modules_to_reload) do
 end
 
 -- Load generated state from ~/.local/state, user modules from ~/.config, and
--- Omarchy defaults from $ANARCHY_PATH.
+-- Anarchy defaults from $ANARCHY_PATH.
 package.path = home
   .. "/.local/state/?.lua;"
   .. home
   .. "/.config/?.lua;"
-  .. (os.getenv("ANARCHY_PATH") or "/usr/share/omarchy")
+  .. (os.getenv("ANARCHY_PATH") or "/usr/share/anarchy")
   .. "/?.lua;"
   .. package.path

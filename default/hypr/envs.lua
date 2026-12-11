@@ -24,9 +24,9 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 hl.env("XCOMPOSEFILE", paths.home .. "/.XCompose")
 
 -- hyprctl setenv doesn't reach keybind dispatcher env; use hl.env.
-hl.env("ANARCHY_PATH", paths.omarchy_path)
+hl.env("ANARCHY_PATH", paths.anarchy_path)
 
-local bin_dir = paths.omarchy_path .. "/bin"
+local bin_dir = paths.anarchy_path .. "/bin"
 local kept = {}
 for entry in (os.getenv("PATH") or "/usr/local/bin:/usr/bin"):gmatch("[^:]+") do
   if entry ~= bin_dir then table.insert(kept, entry) end

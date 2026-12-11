@@ -1,5 +1,5 @@
 -- Frosted glass from the glassy Starship (#14726): whatever is behind a
--- see-through window or shell surface is blurred. omarchy-theme-set-glass has
+-- see-through window or shell surface is blurred. anarchy-theme-set-glass has
 -- the terminals and GTK apps that must ask for that blur do so.
 require("default.hypr.glass")()
 
@@ -9,7 +9,7 @@ require("default.hypr.glass")()
 o.window(".*", { opacity = "0.75 0.75" })
 
 hl.layer_rule({
-  match = { namespace = "^(omarchy-bar|omarchy-menu|omarchy-notifications|omarchy-osd|omarchy-polkit|omarchy-reminders|omarchy-clipboard|omarchy-emojis|omarchy-image-selector|omarchy-keyboard-panel|omarchy-network-qr)$" },
+  match = { namespace = "^(anarchy-bar|anarchy-menu|anarchy-notifications|anarchy-osd|anarchy-polkit|anarchy-reminders|anarchy-clipboard|anarchy-emojis|anarchy-image-selector|anarchy-keyboard-panel|anarchy-network-qr)$" },
   blur = true,
   ignore_alpha = 0.3,
 })

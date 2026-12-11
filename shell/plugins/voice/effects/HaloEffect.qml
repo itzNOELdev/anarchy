@@ -1,4 +1,4 @@
-// Omarchy Voice Effect · Eclipse Halo
+// Anarchy Voice Effect · Eclipse Halo
 //
 // A subtle hollow ring of glowing light floating in the lower-right corner
 // with a tight two-tone corona and fine motes. It breathes while listening,
@@ -363,7 +363,7 @@ Item {
         scale: 1 / effect.stageScale
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Quickshell.execDetached(["omarchy-voice", "stop"])
+        onClicked: Quickshell.execDetached(["anarchy-voice", "stop"])
       }
     }
 

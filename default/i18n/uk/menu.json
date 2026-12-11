@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Сполучення клавіш"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Канал"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Перезавантажити в Tiny",
-    "description": "Лише Hyprland, за малої пам’яті або як спосіб повернутися. Нічого не блокується під час сну. До omarchy system tiny off"
+    "description": "Лише Hyprland, за малої пам’яті або як спосіб повернутися. Нічого не блокується під час сну. До anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

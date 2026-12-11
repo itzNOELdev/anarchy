@@ -9,14 +9,14 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 # Run a copy that edits a scratch main.conf and records restarts instead of
 # touching the real daemon.
-helper="$test_tmp/omarchy-apply-bluetooth-privacy"
+helper="$test_tmp/anarchy-apply-bluetooth-privacy"
 conf="$test_tmp/main.conf"
 restarts="$test_tmp/restarts"
 sed \
   -e "s|^conf=/etc/bluetooth/main.conf$|conf=$conf|" \
   -e "s|^\( *\)as_root systemctl try-restart bluetooth.service$|\1echo restart >>$restarts|" \
   -e 's|^    sudo "\$@"$|    "$@"|' \
-  "$ROOT/bin/omarchy-apply-bluetooth-privacy" >"$helper"
+  "$ROOT/bin/anarchy-apply-bluetooth-privacy" >"$helper"
 chmod +x "$helper"
 # A rewrite that stopped matching would run the copy against the real system.
 grep -Fqx "conf=$conf" "$helper" || fail "the test copy edits a scratch main.conf"

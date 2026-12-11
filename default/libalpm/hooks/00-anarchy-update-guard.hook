@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Checking Anarchy update entrypoint...
+When = PreTransaction
+Depends = anarchy
+Exec = /usr/bin/anarchy-update-pacman-guard
+AbortOnFail

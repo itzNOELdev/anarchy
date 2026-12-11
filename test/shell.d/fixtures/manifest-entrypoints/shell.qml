@@ -10,12 +10,12 @@ ShellRoot {
   property var createdIds: []
   property var createdObjects: []
   property var panelBarIds: [
-    "omarchy.audio",
-    "omarchy.bluetooth",
-    "omarchy.monitor",
-    "omarchy.network",
-    "omarchy.power",
-    "omarchy.weather"
+    "anarchy.audio",
+    "anarchy.bluetooth",
+    "anarchy.monitor",
+    "anarchy.network",
+    "anarchy.power",
+    "anarchy.weather"
   ]
 
   function fail(message) {
@@ -54,7 +54,7 @@ ShellRoot {
   function initialProperties(entry) {
     var props = {}
     if (entry.kind === "bar") {
-      props.omarchyPath = rootPath
+      props.anarchyPath = rootPath
       props.barWidgetRegistry = fakeBarWidgetRegistry
       props.barConfig = {
         position: "top",
@@ -72,7 +72,7 @@ ShellRoot {
 
   function injectProperties(item, entry) {
     if (!item) return
-    if ("omarchyPath" in item) item.omarchyPath = rootPath
+    if ("anarchyPath" in item) item.anarchyPath = rootPath
     if ("shell" in item) item.shell = mockShell
     if ("manifest" in item) item.manifest = entry.manifest
     if ("pluginRegistry" in item) item.pluginRegistry = mockPluginRegistry
@@ -155,7 +155,7 @@ ShellRoot {
     id: fakeBar
     property bool vertical: false
     property int barSize: 26
-    property string omarchyPath: root.rootPath
+    property string anarchyPath: root.rootPath
     property string fontFamily: "monospace"
     property color foreground: "white"
     property color background: "black"

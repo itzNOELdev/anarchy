@@ -4,8 +4,8 @@ import Quickshell.Io
 import qs.Commons
 
 // The plugin's service, one for the whole shell: the coding models the agents
-// panel shows, followed from the files omarchy-models writes under
-// ~/.local/state/omarchy/agent-local/: this machine's models, the catalog's
+// panel shows, followed from the files anarchy-models writes under
+// ~/.local/state/anarchy/agent-local/: this machine's models, the catalog's
 // recipes, and the models other machines share on the tailnet. Setups started
 // from the agents panel run from here too, so they carry on while it's closed.
 Item {
@@ -19,13 +19,13 @@ Item {
   // The states the engine writes a model in; a file with any other is half written.
   readonly property var units: ["installing", "active", "activating", "inactive", "failed", "deactivating", "removing"]
 
-  // What omarchy-models runs here, followed even before the agents panel's
+  // What anarchy-models runs here, followed even before the agents panel's
   // content has been built.
   property var localModel: ({})
 
   FileView {
     id: localModelFile
-    path: root.home + "/.local/state/omarchy/agent-local/status.json"
+    path: root.home + "/.local/state/anarchy/agent-local/status.json"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
@@ -38,7 +38,7 @@ Item {
 
   FileView {
     id: localRecipesFile
-    path: root.home + "/.local/state/omarchy/agent-local/list.json"
+    path: root.home + "/.local/state/anarchy/agent-local/list.json"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
@@ -61,14 +61,14 @@ Item {
 
   Process {
     id: localRefresh
-    command: ["omarchy-models", "refresh", "--quiet"]
+    command: ["anarchy-models", "refresh", "--quiet"]
     onExited: {
       localRecipesFile.reload()
       localModelFile.reload()
     }
   }
 
-  // Models other machines share on the tailnet, as omarchy-models
+  // Models other machines share on the tailnet, as anarchy-models
   // network last surveyed them: running, stopped, or offline with the host
   // away. The survey runs while the agents panel is open; this only follows
   // its file.
@@ -82,21 +82,21 @@ Item {
 
   FileView {
     id: networkFile
-    path: root.home + "/.local/state/omarchy/agent-local/network.json"
+    path: root.home + "/.local/state/anarchy/agent-local/network.json"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
     onLoaded: root.parseNetwork(text())
   }
 
-  // How many machines use each shared model, as omarchy-models's share
+  // How many machines use each shared model, as anarchy-models's share
   // proxy counts them: those whose request it served in the last five
   // minutes. The proxy rewrites the file only when a count changes.
   property var shareClients: ({})
 
   FileView {
     id: clientsFile
-    path: root.home + "/.local/state/omarchy/agent-local/clients.json"
+    path: root.home + "/.local/state/anarchy/agent-local/clients.json"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
@@ -124,13 +124,13 @@ Item {
 
   Process {
     id: networkRefresh
-    command: ["omarchy-models", "network", "--write"]
+    command: ["anarchy-models", "network", "--write"]
     // A first survey creates the file, which can't be watched before it exists.
     onExited: networkFile.reload()
   }
 
   // Pairing with a model another machine shares runs here, not in a terminal,
-  // so the agents panel stays open on it: with no terminal, omarchy-models
+  // so the agents panel stays open on it: with no terminal, anarchy-models
   // pair trusts a host met for the first time and asks nothing, so it pairs
   // or fails with a reason. One at a time; the model being paired, while it
   // runs.
@@ -153,7 +153,7 @@ Item {
     pairingId = id
     // A host already paired for another model is found by its tailnet name
     // too, and connects this one with no SSH.
-    pairProcess.command = ["bash", "-c", "exec omarchy-models pair \"$1\" \"$2\" 2>&1", "pair", String(model.dns || model.host), String(model.recipe)]
+    pairProcess.command = ["bash", "-c", "exec anarchy-models pair \"$1\" \"$2\" 2>&1", "pair", String(model.dns || model.host), String(model.recipe)]
     pairProcess.running = true
   }
 
@@ -172,7 +172,7 @@ Item {
     }
   }
 
-  // The reason omarchy-models gives, which it prints as "Error: " and
+  // The reason anarchy-models gives, which it prints as "Error: " and
   // a first line saying what went wrong; empty when it gave none.
   function errorMessage(output) {
     var lines = String(output || "").split("\n")
@@ -210,7 +210,7 @@ Item {
     setupFailure = null
     setupOutput = ""
     settingUp = Object.assign({}, setup, { since_ms: Date.now() })
-    setupProcess.command = ["bash", "-c", "exec omarchy-models use --detach \"$1\" 2>&1", "use", setup.recipe]
+    setupProcess.command = ["bash", "-c", "exec anarchy-models use --detach \"$1\" 2>&1", "use", setup.recipe]
     setupProcess.running = true
   }
 
@@ -218,7 +218,7 @@ Item {
     setupQueue = setupQueue.filter(function(queued) { return queued.recipe !== recipe })
   }
 
-  // omarchy-models says "Installing …" before it asks for the password,
+  // anarchy-models says "Installing …" before it asks for the password,
   // and only on a first setup: until then the line just says it's starting.
   function setupLine(line) {
     setupOutput += line + "\n"
@@ -246,7 +246,7 @@ Item {
   }
 
   // The lines setups have before status.json lists them, shaped like the
-  // installing rows omarchy-local-ai writes: the one starting, or the one that
+  // installing rows anarchy-local-ai writes: the one starting, or the one that
   // failed, and those waiting their turn.
   function setupRows() {
     var rows = []
@@ -338,7 +338,7 @@ Item {
   }
 
   // A model that is set up has a launcher of its own, which
-  // omarchy-models-launchers draws. omarchy-models runs that after
+  // anarchy-models-launchers draws. anarchy-models runs that after
   // a setup or a removal it waited for, but a setup started here carries on
   // in the background, so the launcher is added when the model stops
   // installing. A setup that finished while the shell wasn't watching gets
@@ -368,12 +368,12 @@ Item {
   }
 
   function syncLaunchers() {
-    Util.execArgv(["omarchy-models-launchers"])
+    Util.execArgv(["anarchy-models-launchers"])
   }
 
   function notifyModelReady(model) {
     Util.execArgv(["bash", "-c",
-      'exec omarchy-notification-send --sticky -g 󰚩 --image "$(omarchy-agent-logo "$1")" "$(omarchy-i18n agents.readyToCode "$2")" "$(omarchy-i18n agents.readyToCodeBody)" --exec omarchy-agent --local-model "$3"',
+      'exec anarchy-notification-send --sticky -g 󰚩 --image "$(anarchy-agent-logo "$1")" "$(anarchy-i18n agents.readyToCode "$2")" "$(anarchy-i18n agents.readyToCodeBody)" --exec anarchy-agent --local-model "$3"',
       "notify", String(model.vendor || "local"), String(model.name || model.recipe), String(model.recipe)])
   }
 
@@ -394,7 +394,7 @@ Item {
 
   Process {
     id: memoryProcess
-    command: ["omarchy-models", "memory", "--json"]
+    command: ["anarchy-models", "memory", "--json"]
     stdout: StdioCollector {
       onStreamFinished: root.modelMemory = root.parseModelMemory(text)
     }

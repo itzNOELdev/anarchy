@@ -23,7 +23,7 @@ parse_result=$(bash -c '
   ANARCHY_PATH="$3"
   source "$1"
   parse_url "$2"
-' bash "$ROOT/bin/omarchy-chromium-ytdlp-host" '{"url":"https://example.test/watch?v=\"quoted\"&name=a\\b"}' "$ROOT")
+' bash "$ROOT/bin/anarchy-chromium-ytdlp-host" '{"url":"https://example.test/watch?v=\"quoted\"&name=a\\b"}' "$ROOT")
 
 [[ $parse_result == "https://example.test/watch?v=\"quoted\"&name=a\\b" ]] ||
   fail "yt-dlp native host parses escaped JSON URLs" "$parse_result"
@@ -33,7 +33,7 @@ bash -c '
   ANARCHY_PATH="$3"
   source "$1"
   valid_url "$2"
-' bash "$ROOT/bin/omarchy-chromium-ytdlp-host" "javascript:alert(1)" "$ROOT" &&
+' bash "$ROOT/bin/anarchy-chromium-ytdlp-host" "javascript:alert(1)" "$ROOT" &&
   fail "yt-dlp native host rejects non-web URLs"
 pass "yt-dlp native host rejects non-web URLs"
 
@@ -42,7 +42,7 @@ host_fn() {
     source "$1"
     shift
     "$@"
-  ' bash "$ROOT/bin/omarchy-chromium-ytdlp-host" "$@"
+  ' bash "$ROOT/bin/anarchy-chromium-ytdlp-host" "$@"
 }
 
 download_dir="$TMPDIR/videos"
@@ -162,7 +162,7 @@ poisoned=$(
     $'ANARCHY_FILE\t'"$good_file" \
     $'ANARCHY_FILE\tPlay me\t--include=not-a-file' \
     $'\t'"$good_file" |
-    ANARCHY_PATH="$ROOT" ANARCHY_YTDLP_DIR="$download_dir" bash "$parse_script" "$ROOT/bin/omarchy-chromium-ytdlp-host"
+    ANARCHY_PATH="$ROOT" ANARCHY_YTDLP_DIR="$download_dir" bash "$parse_script" "$ROOT/bin/anarchy-chromium-ytdlp-host"
 )
 
 [[ $poisoned == "$expected" ]] ||
@@ -174,7 +174,7 @@ pass "yt-dlp native host keeps a real file after a forged ANARCHY_FILE record"
 # too: a record template that carried the title again would pass every test above.
 fake_root="$TMPDIR/fake"
 mkdir -p "$fake_root/bin" "$fake_root/default"
-# A real install root carries the i18n catalogs omarchy-i18n reads.
+# A real install root carries the i18n catalogs anarchy-i18n reads.
 ln -s "$ROOT/default/i18n" "$fake_root/default/i18n"
 fake_dir="$TMPDIR/fake-videos"
 mkdir -p "$fake_dir"
@@ -218,12 +218,12 @@ done
 exit 0
 EOF
 
-cat >"$fake_root/bin/omarchy-notification-send" <<'EOF'
+cat >"$fake_root/bin/anarchy-notification-send" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >>"$NOTIFY_ARGV_LOG"
 EOF
 
-cat >"$fake_root/bin/omarchy-osd" <<'EOF'
+cat >"$fake_root/bin/anarchy-osd" <<'EOF'
 #!/bin/bash
 while (($#)); do
   [[ $1 == -p ]] && printf '%s\n' "$2" >>"${OSD_LOG:-/dev/null}"
@@ -231,7 +231,7 @@ while (($#)); do
 done
 EOF
 
-for stub in omarchy-shell ffmpeg; do
+for stub in anarchy-shell ffmpeg; do
   printf '#!/bin/bash\nexit 0\n' >"$fake_root/bin/$stub"
 done
 chmod +x "$fake_root/bin/"*
@@ -241,7 +241,7 @@ YTDLP_ARGV_LOG="$ytdlp_argv" NOTIFY_ARGV_LOG="$notify_argv" YTDLP_FAKE_FILE="$fa
   bash -c '
     source "$1"
     download_url "$2"
-  ' bash "$ROOT/bin/omarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
+  ' bash "$ROOT/bin/anarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
 
 (($(grep -c -- '--no-exec-before-download' "$ytdlp_argv") == 2)) ||
   fail "yt-dlp native host disarms configured exec hooks on both yt-dlp runs" "$(cat "$ytdlp_argv")"
@@ -281,7 +281,7 @@ YTDLP_ARGV_LOG="$ytdlp_argv" NOTIFY_ARGV_LOG="$notify_argv" YTDLP_FAKE_FILE="$fa
   bash -c '
     source "$1"
     download_url "$2"
-  ' bash "$ROOT/bin/omarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
+  ' bash "$ROOT/bin/anarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
 
 grep -qF -- "Download complete Real_Clip [id]" "$notify_argv" ||
   fail "yt-dlp native host falls back to the filename when no title record arrives" "$(cat "$notify_argv")"
@@ -295,7 +295,7 @@ YTDLP_ARGV_LOG="$ytdlp_argv" NOTIFY_ARGV_LOG="$notify_argv" YTDLP_FAKE_FILE="$fa
   bash -c '
     source "$1"
     download_url "$2"
-  ' bash "$ROOT/bin/omarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
+  ' bash "$ROOT/bin/anarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
 
 shown=$(paste -sd' ' "$osd_log")
 [[ $shown == "0 45 90 95 100" ]] ||
@@ -318,7 +318,7 @@ YTDLP_ARGV_LOG="$ytdlp_argv" NOTIFY_ARGV_LOG="$notify_argv" YTDLP_FAIL_DOWNLOAD=
   bash -c '
     source "$1"
     download_url "$2"
-  ' bash "$ROOT/bin/omarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
+  ' bash "$ROOT/bin/anarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
 
 grep -qF -- "Download failed HTTP Error 403: Forbidden" "$notify_argv" ||
   fail "yt-dlp native host toasts why a failed download failed" "$(cat "$notify_argv")"
@@ -331,7 +331,7 @@ YTDLP_ARGV_LOG="$ytdlp_argv" NOTIFY_ARGV_LOG="$notify_argv" YTDLP_FAIL_SIMULATE=
   bash -c '
     source "$1"
     download_url "$2"
-  ' bash "$ROOT/bin/omarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
+  ' bash "$ROOT/bin/anarchy-chromium-ytdlp-host" "https://example.test/watch" >/dev/null 2>&1
 
 grep -qF -- "No video found for download [youtube] abc: Video unavailable" "$notify_argv" ||
   fail "yt-dlp native host toasts why yt-dlp found no video" "$(cat "$notify_argv")"

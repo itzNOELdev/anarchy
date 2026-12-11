@@ -11,18 +11,18 @@ mock_bin="$test_tmp/bin"
 test_home="$test_tmp/home"
 mkdir -p "$mock_bin" "$test_home"
 
-cat >"$mock_bin/omarchy-pkg-add" <<'SH'
+cat >"$mock_bin/anarchy-pkg-add" <<'SH'
 #!/bin/bash
 printf 'pkg:%s\n' "$*" >>"$ANARCHY_TEST_LOG"
 exit "${ANARCHY_TEST_PKG_STATUS:-0}"
 SH
 
-cat >"$mock_bin/omarchy-font-set" <<'SH'
+cat >"$mock_bin/anarchy-font-set" <<'SH'
 #!/bin/bash
 printf 'font:%s\n' "$*" >>"$ANARCHY_TEST_LOG"
 SH
 
-for command in omarchy-pkg-aur-add omarchy-install-emacs omazed omarchy-theme-set-vscode omarchy-install-gaming-gpu-lib32; do
+for command in anarchy-pkg-aur-add anarchy-install-emacs omazed anarchy-theme-set-vscode anarchy-install-gaming-gpu-lib32; do
   cat >"$mock_bin/$command" <<'SH'
 #!/bin/bash
 exit 0
@@ -34,13 +34,13 @@ cat >"$mock_bin/setsid" <<'SH'
 printf 'launch:%s\n' "$*" >>"$ANARCHY_TEST_LOG"
 SH
 
-cat >"$mock_bin/omarchy-launch-floating-terminal-with-presentation" <<'SH'
+cat >"$mock_bin/anarchy-launch-floating-terminal-with-presentation" <<'SH'
 #!/bin/bash
 printf '%s\n' "$1" >"$ANARCHY_TEST_PRESENTATION"
 SH
 
-# The curated installer is omarchy-pkg-add here: what it installs is what is checked.
-ln -s omarchy-pkg-add "$mock_bin/omarchy-pkg-add-curated"
+# The curated installer is anarchy-pkg-add here: what it installs is what is checked.
+ln -s anarchy-pkg-add "$mock_bin/anarchy-pkg-add-curated"
 chmod +x "$mock_bin"/*
 
 export HOME="$test_home"
@@ -71,19 +71,19 @@ assert_detached_installer_launch() {
   pass "$script detaches its scoped desktop-entry launch"
 }
 
-assert_detached_installer_launch omarchy-install-editor-emacs emacsclient
-assert_detached_installer_launch omarchy-install-editor-vscode code
-assert_detached_installer_launch omarchy-install-editor-zed dev.zed.Zed
-assert_detached_installer_launch omarchy-install-gaming-epic epic-games-launcher
-assert_detached_installer_launch omarchy-install-gaming-heroic heroic
-assert_detached_installer_launch omarchy-install-gaming-steam steam
+assert_detached_installer_launch anarchy-install-editor-emacs emacsclient
+assert_detached_installer_launch anarchy-install-editor-vscode code
+assert_detached_installer_launch anarchy-install-editor-zed dev.zed.Zed
+assert_detached_installer_launch anarchy-install-gaming-epic epic-games-launcher
+assert_detached_installer_launch anarchy-install-gaming-heroic heroic
+assert_detached_installer_launch anarchy-install-gaming-steam steam
 
-bash "$ROOT/bin/omarchy-install-and-launch" "Example App" "alpha beta" "Disk Usage"
+bash "$ROOT/bin/anarchy-install-and-launch" "Example App" "alpha beta" "Disk Usage"
 presentation_command=$(<"$ANARCHY_TEST_PRESENTATION")
 
 [[ $presentation_command == *'echo Installing\ Example\ App...;'* ]] ||
   fail "generic installer shell-quotes the display name" "$presentation_command"
-[[ $presentation_command == *'omarchy-pkg-add-curated alpha beta && (setsid uwsm-app -- gtk-launch Disk\ Usage >/dev/null 2>&1 &)'* ]] ||
+[[ $presentation_command == *'anarchy-pkg-add-curated alpha beta && (setsid uwsm-app -- gtk-launch Disk\ Usage >/dev/null 2>&1 &)'* ]] ||
   fail "generic installer waits for packages and detaches only the scoped launch" "$presentation_command"
 pass "generic installer waits for packages and detaches only the scoped launch"
 
@@ -108,17 +108,17 @@ run_presentation() {
   bash -c "sleep() { :; }; $(<"$ANARCHY_TEST_PRESENTATION")"
 }
 
-bash "$ROOT/bin/omarchy-install-app" "LM Studio" "lmstudio-bin"
+bash "$ROOT/bin/anarchy-install-app" "LM Studio" "lmstudio-bin"
 presentation_command=$(<"$ANARCHY_TEST_PRESENTATION")
 [[ $presentation_command == *'echo Installing\ LM\ Studio...;'* ]] ||
   fail "install-app shell-quotes the display name" "$presentation_command"
-[[ $presentation_command == *'omarchy-pkg-add-curated lmstudio-bin'* ]] ||
+[[ $presentation_command == *'anarchy-pkg-add-curated lmstudio-bin'* ]] ||
   fail "install-app still passes the package list through" "$presentation_command"
 pass "install-app shell-quotes the display name"
 
-bash "$ROOT/bin/omarchy-install-app" "Example App" "alpha beta"
+bash "$ROOT/bin/anarchy-install-app" "Example App" "alpha beta"
 presentation_command=$(<"$ANARCHY_TEST_PRESENTATION")
-[[ $presentation_command == 'echo Installing\ Example\ App...; omarchy-pkg-add-curated alpha beta' ]] ||
+[[ $presentation_command == 'echo Installing\ Example\ App...; anarchy-pkg-add-curated alpha beta' ]] ||
   fail "install-app builds the presentation command with no stray argument" "$presentation_command"
 : >"$ANARCHY_TEST_LOG"
 run_presentation
@@ -126,7 +126,7 @@ grep -Fxq 'pkg:alpha beta' "$ANARCHY_TEST_LOG" ||
   fail "install-app passes every package to the package helper"
 pass "install-app passes every package to the package helper"
 
-bash "$ROOT/bin/omarchy-install-app" "Foo's App" "alpha"
+bash "$ROOT/bin/anarchy-install-app" "Foo's App" "alpha"
 presentation_command=$(<"$ANARCHY_TEST_PRESENTATION")
 quoted_app_message="echo $(printf '%q' "Installing Foo's App...");"
 [[ $presentation_command == "$quoted_app_message"* ]] ||
@@ -137,7 +137,7 @@ grep -Fxq 'pkg:alpha' "$ANARCHY_TEST_LOG" ||
   fail "install-app still installs when the display name has an apostrophe"
 pass "install-app still installs when the display name has an apostrophe"
 
-bash "$ROOT/bin/omarchy-install-app" "a'; echo PWNED; echo '" "alpha"
+bash "$ROOT/bin/anarchy-install-app" "a'; echo PWNED; echo '" "alpha"
 : >"$ANARCHY_TEST_LOG"
 run_presentation >"$test_tmp/app-inject.out"
 if grep -Fxq 'PWNED' "$test_tmp/app-inject.out"; then
@@ -147,11 +147,11 @@ grep -Fxq 'pkg:alpha' "$ANARCHY_TEST_LOG" ||
   fail "install-app still installs after quoting a hostile display name"
 pass "install-app does not run extra commands from a quote in the display name"
 
-bash "$ROOT/bin/omarchy-install-font" "Cascadia Mono" "ttf-cascadia-mono-nerd" "CaskaydiaMono Nerd Font"
+bash "$ROOT/bin/anarchy-install-font" "Cascadia Mono" "ttf-cascadia-mono-nerd" "CaskaydiaMono Nerd Font"
 presentation_command=$(<"$ANARCHY_TEST_PRESENTATION")
 [[ $presentation_command == *'echo Installing\ Cascadia\ Mono...;'* ]] ||
   fail "install-font shell-quotes the display name" "$presentation_command"
-[[ $presentation_command == *'omarchy-font-set CaskaydiaMono\ Nerd\ Font'* ]] ||
+[[ $presentation_command == *'anarchy-font-set CaskaydiaMono\ Nerd\ Font'* ]] ||
   fail "install-font shell-quotes a font family with spaces" "$presentation_command"
 : >"$ANARCHY_TEST_LOG"
 run_presentation
@@ -161,7 +161,7 @@ grep -Fxq 'font:CaskaydiaMono Nerd Font' "$ANARCHY_TEST_LOG" ||
   fail "install-font passes the family name through as one argument"
 pass "install-font shell-quotes the display name and family"
 
-bash "$ROOT/bin/omarchy-install-font" "Foo's App" "alpha" "Foo's Font"
+bash "$ROOT/bin/anarchy-install-font" "Foo's App" "alpha" "Foo's Font"
 : >"$ANARCHY_TEST_LOG"
 run_presentation >"$test_tmp/font-apostrophe.out"
 grep -Fxq 'pkg:alpha' "$ANARCHY_TEST_LOG" ||
@@ -170,7 +170,7 @@ grep -Fxq "font:Foo's Font" "$ANARCHY_TEST_LOG" ||
   fail "install-font still sets the family when it has an apostrophe"
 pass "install-font still installs when the name or family has an apostrophe"
 
-bash "$ROOT/bin/omarchy-install-font" "a'; echo PWNED; echo '" "alpha" "a'; echo PWNED; echo '"
+bash "$ROOT/bin/anarchy-install-font" "a'; echo PWNED; echo '" "alpha" "a'; echo PWNED; echo '"
 : >"$ANARCHY_TEST_LOG"
 run_presentation >"$test_tmp/font-inject.out"
 if grep -Fxq 'PWNED' "$test_tmp/font-inject.out"; then
@@ -180,7 +180,7 @@ grep -Fxq 'pkg:alpha' "$ANARCHY_TEST_LOG" ||
   fail "install-font still installs after quoting a hostile display name"
 pass "install-font does not run extra commands from a quote in the name or family"
 
-bash "$ROOT/bin/omarchy-install-app" "Example App" "alpha; echo PWNED"
+bash "$ROOT/bin/anarchy-install-app" "Example App" "alpha; echo PWNED"
 : >"$ANARCHY_TEST_LOG"
 run_presentation >"$test_tmp/app-pkg-inject.out"
 if grep -Fxq 'PWNED' "$test_tmp/app-pkg-inject.out"; then
@@ -190,24 +190,24 @@ grep -Fxq 'pkg:alpha; echo PWNED' "$ANARCHY_TEST_LOG" ||
   fail "install-app hands a hostile package list to the package helper as arguments" "$(<"$ANARCHY_TEST_LOG")"
 pass "install-app does not run extra commands from a package list"
 
-bash "$ROOT/bin/omarchy-install-app" "Example App" "$(printf 'alpha\nbeta')"
+bash "$ROOT/bin/anarchy-install-app" "Example App" "$(printf 'alpha\nbeta')"
 : >"$ANARCHY_TEST_LOG"
 run_presentation
 grep -Fxq 'pkg:alpha beta' "$ANARCHY_TEST_LOG" ||
   fail "install-app keeps every package when the list is newline-separated" "$(<"$ANARCHY_TEST_LOG")"
 pass "install-app keeps every package when the list is newline-separated"
 
-env SHELLOPTS=errexit bash "$ROOT/bin/omarchy-install-app" "Example App" "alpha beta" ||
+env SHELLOPTS=errexit bash "$ROOT/bin/anarchy-install-app" "Example App" "alpha beta" ||
   fail "install-app builds its command under an inherited errexit"
-[[ $(<"$ANARCHY_TEST_PRESENTATION") == 'echo Installing\ Example\ App...; omarchy-pkg-add-curated alpha beta' ]] ||
+[[ $(<"$ANARCHY_TEST_PRESENTATION") == 'echo Installing\ Example\ App...; anarchy-pkg-add-curated alpha beta' ]] ||
   fail "install-app builds the same command under an inherited errexit" "$(<"$ANARCHY_TEST_PRESENTATION")"
-env SHELLOPTS=errexit bash "$ROOT/bin/omarchy-install-and-launch" "Example App" "alpha beta" "Disk Usage" ||
+env SHELLOPTS=errexit bash "$ROOT/bin/anarchy-install-and-launch" "Example App" "alpha beta" "Disk Usage" ||
   fail "install-and-launch builds its command under an inherited errexit"
-grep -Fq 'omarchy-pkg-add-curated alpha beta' "$ANARCHY_TEST_PRESENTATION" ||
+grep -Fq 'anarchy-pkg-add-curated alpha beta' "$ANARCHY_TEST_PRESENTATION" ||
   fail "install-and-launch keeps its package list under an inherited errexit" "$(<"$ANARCHY_TEST_PRESENTATION")"
 pass "the installers build their command under an inherited errexit"
 
-bash "$ROOT/bin/omarchy-install-font" "Example Font" "alpha; echo PWNED" "Example Family"
+bash "$ROOT/bin/anarchy-install-font" "Example Font" "alpha; echo PWNED" "Example Family"
 : >"$ANARCHY_TEST_LOG"
 run_presentation >"$test_tmp/font-pkg-inject.out"
 if grep -Fxq 'PWNED' "$test_tmp/font-pkg-inject.out"; then
@@ -217,7 +217,7 @@ grep -Fxq 'pkg:alpha; echo PWNED' "$ANARCHY_TEST_LOG" ||
   fail "install-font hands a hostile package to the package helper as one argument" "$(<"$ANARCHY_TEST_LOG")"
 pass "install-font does not run extra commands from its package"
 
-bash "$ROOT/bin/omarchy-install-font" "Example Font" "alpha" "Example Family"
+bash "$ROOT/bin/anarchy-install-font" "Example Font" "alpha" "Example Family"
 : >"$ANARCHY_TEST_LOG"
 if ANARCHY_TEST_PKG_STATUS=1 run_presentation; then
   fail "install-font propagates package installation failure"
@@ -227,7 +227,7 @@ if grep -q '^font:' "$ANARCHY_TEST_LOG"; then
 fi
 pass "install-font does not set the family after package installation failure"
 
-bash "$ROOT/bin/omarchy-install-and-launch" "Example App" "alpha; echo PWNED" "Disk Usage"
+bash "$ROOT/bin/anarchy-install-and-launch" "Example App" "alpha; echo PWNED" "Disk Usage"
 : >"$ANARCHY_TEST_LOG"
 run_presentation >"$test_tmp/launch-pkg-inject.out"
 if grep -Fxq 'PWNED' "$test_tmp/launch-pkg-inject.out"; then
@@ -241,11 +241,11 @@ wait_for_launch 'launch:uwsm-app -- gtk-launch Disk Usage' ||
   fail "install-and-launch launches after installing a hostile package list" "$(<"$ANARCHY_TEST_LOG")"
 pass "install-and-launch does not run extra commands from a package list"
 
-# omarchy-install-gaming-epic seeds minimizeToTray=false without overwriting
+# anarchy-install-gaming-epic seeds minimizeToTray=false without overwriting
 # an existing user choice, and merges through a symlinked settings file.
 epic_settings="$test_home/.local/share/com.epicgames.eglv2/settings/app-settings.json"
 [[ $(jq -c '.minimizeToTray' "$epic_settings") == "false" ]] ||
-  fail "omarchy-install-gaming-epic disables minimizeToTray by default" "$(cat "$epic_settings" 2>/dev/null || true)"
+  fail "anarchy-install-gaming-epic disables minimizeToTray by default" "$(cat "$epic_settings" 2>/dev/null || true)"
 
 mkdir -p "$test_tmp/epic-theirs/.local/share/com.epicgames.eglv2/settings" \
   "$test_tmp/epic-linked/.local/share/com.epicgames.eglv2/settings" \
@@ -256,14 +256,14 @@ ln -s "$test_tmp/epic-linked/dotfiles/epic-settings.json" "$test_tmp/epic-linked
 
 for home in "$test_tmp/epic-theirs" "$test_tmp/epic-linked"; do
   : >"$ANARCHY_TEST_LOG"
-  HOME="$home" bash "$ROOT/bin/omarchy-install-gaming-epic"
+  HOME="$home" bash "$ROOT/bin/anarchy-install-gaming-epic"
   wait_for_launch "launch:uwsm-app -- gtk-launch epic-games-launcher" ||
-    fail "omarchy-install-gaming-epic launches after updating settings in $home"
+    fail "anarchy-install-gaming-epic launches after updating settings in $home"
 done
 
 [[ $(jq -c '[.defaultInstallDir, .minimizeToTray]' "$test_tmp/epic-theirs/.local/share/com.epicgames.eglv2/settings/app-settings.json") == '["/games",true]' ]] ||
-  fail "omarchy-install-gaming-epic keeps a user's own minimizeToTray choice"
+  fail "anarchy-install-gaming-epic keeps a user's own minimizeToTray choice"
 [[ -L $test_tmp/epic-linked/.local/share/com.epicgames.eglv2/settings/app-settings.json && $(jq -c '[.defaultInstallDir, .minimizeToTray]' "$test_tmp/epic-linked/dotfiles/epic-settings.json") == '["/games",false]' ]] ||
-  fail "omarchy-install-gaming-epic merges defaults through a symlinked settings file"
-pass "omarchy-install-gaming-epic disables minimizeToTray by default without overwriting user choices"
+  fail "anarchy-install-gaming-epic merges defaults through a symlinked settings file"
+pass "anarchy-install-gaming-epic disables minimizeToTray by default without overwriting user choices"
 

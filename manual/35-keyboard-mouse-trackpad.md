@@ -15,7 +15,7 @@ hl.config({
   input = {
     -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt
     kb_layout = "us,dk",
-    kb_options = "omarchy:shift_caps_compose,grp:alts_toggle",
+    kb_options = "anarchy:shift_caps_compose,grp:alts_toggle",
 
     -- Change speed of keyboard repeat
     repeat_rate = 40,
@@ -45,7 +45,7 @@ You can [see all the input options](https://wiki.hypr.land/Configuring/Basics/Va
 
 ### The compose key
 
-CapsLock works as a normal Caps Lock, and `Shift + CapsLock` is the compose key, the key that starts [quick emojis](10-hotkeys.md#quick-emojis) and [other completions](10-hotkeys.md#quick-completions). If you'd rather have the compose key elsewhere, replace `omarchy:shift_caps_compose` in `kb_options`. For example, this moves the compose key to Right Alt:
+CapsLock works as a normal Caps Lock, and `Shift + CapsLock` is the compose key, the key that starts [quick emojis](10-hotkeys.md#quick-emojis) and [other completions](10-hotkeys.md#quick-completions). If you'd rather have the compose key elsewhere, replace `anarchy:shift_caps_compose` in `kb_options`. For example, this moves the compose key to Right Alt:
 
 ```lua
 hl.config({
@@ -62,7 +62,7 @@ On some keyboards, it's not convenient to use the Windows or Cmd key as Super. Y
 ```lua
 hl.config({
   input = {
-    kb_options = "omarchy:shift_caps_compose,altwin:swap_alt_win",
+    kb_options = "anarchy:shift_caps_compose,altwin:swap_alt_win",
   },
 })
 ```
@@ -71,7 +71,7 @@ hl.config({
 
 The top row of a laptop keyboard sends the media keys (volume, brightness and so on) by default, and holding `Fn` gives F1-F12. `Fn + Esc` locks it the other way round until you press it again.
 
-Most keyboards remember that lock themselves. ASUS laptops and Apple-style keyboards leave it to Linux, which starts them on the media keys at every boot. To have them start on F1-F12 instead, run `omarchy device keyboard toprow fnkeys` (and `omarchy device keyboard toprow mediakeys` to go back). On some laptops it takes effect after a reboot. Apple Silicon Macs keep their own setting.
+Most keyboards remember that lock themselves. ASUS laptops and Apple-style keyboards leave it to Linux, which starts them on the media keys at every boot. To have them start on F1-F12 instead, run `anarchy device keyboard toprow fnkeys` (and `anarchy device keyboard toprow mediakeys` to go back). On some laptops it takes effect after a reboot. Apple Silicon Macs keep their own setting.
 
 ## Trackpad gestures
 
@@ -92,7 +92,7 @@ hl.gesture({ fingers = 3, direction = "up", action = "unset" })
 hl.gesture({ fingers = 3, direction = "up", action = "fullscreen" })
 ```
 
-To turn all of Omarchy's gestures off, set `omarchy_default_gestures = false` near the top of `~/.config/hypr/hyprland.lua`, before Omarchy's defaults load.
+To turn all of Omarchy's gestures off, set `anarchy_default_gestures = false` near the top of `~/.config/hypr/hyprland.lua`, before Omarchy's defaults load.
 
 On Dell XPS laptops with a haptic touchpad, you can also set the click strength to low, mid, or high under _Trigger > Hardware > Touchpad Haptics_.
 
@@ -143,8 +143,8 @@ To pick between Japanese character choices, switch to Japanese, type a word such
 - `Ctrl + Space` stays available for Tmux and Herdr, and `Shift + CapsLock` stays the compose key.
 - `Super + I` works alongside any Fcitx switching keys you already use, and your custom switching keys are preserved. You can override the hotkey under _Setup > Keyboard > Keybindings_.
 - Quick, Boshiamy, and Array come in the same package as Cangjie and appear in the _Input Methods_ picker.
-- Input methods and the compose key both run on the [Fcitx5](https://fcitx-im.org/) service already running in every session. For alternative engine layouts or keys, install its settings tool with `omarchy pkg add fcitx5-configtool` and launch it from a terminal.
+- Input methods and the compose key both run on the [Fcitx5](https://fcitx-im.org/) service already running in every session. For alternative engine layouts or keys, install its settings tool with `anarchy pkg add fcitx5-configtool` and launch it from a terminal.
 
 ### From the terminal
 
-`omarchy setup keyboard` and `omarchy setup input` open the same pickers as the menu. To add one language directly, use `omarchy setup input mozc`, `hangul`, `pinyin`, `chewing`, or `cangjie5`.
+`anarchy setup keyboard` and `anarchy setup input` open the same pickers as the menu. To add one language directly, use `anarchy setup input mozc`, `hangul`, `pinyin`, `chewing`, or `cangjie5`.

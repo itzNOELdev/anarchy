@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=GitHub Copilot
+Comment=Start GitHub Copilot in a terminal
+Exec=anarchy-agent --agent copilot --app-id=org.anarchy.copilot
+Icon=anarchy-agent-copilot
+X-Anarchy-Titlebar-Icon=anarchy-agent-copilot-logo
+StartupWMClass=org.anarchy.copilot
+Terminal=false
+Type=Application
+Categories=Development;
+X-Anarchy-Dock-Click=new

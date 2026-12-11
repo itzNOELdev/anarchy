@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy-theme-set-retroarch draws RetroArch's menu from the theme. RGUI drops
+# anarchy-theme-set-retroarch draws RetroArch's menu from the theme. RGUI drops
 # a wallpaper that is not exactly its framebuffer size, without a word, so the
 # sizes are held here; and a machine without RetroArch must be left alone.
 
@@ -11,7 +11,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 test_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir"' EXIT
 
-theme_dir="$test_dir/.local/state/omarchy/current/theme"
+theme_dir="$test_dir/.local/state/anarchy/current/theme"
 mkdir -p "$theme_dir"
 cat >"$theme_dir/colors.toml" <<'TOML'
 accent = "#8bc9eb"
@@ -20,7 +20,7 @@ foreground = "#d6e2ee"
 TOML
 
 run() {
-  HOME="$test_dir" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-theme-set-retroarch"
+  HOME="$test_dir" PATH="$ROOT/bin:$PATH" "$ROOT/bin/anarchy-theme-set-retroarch"
 }
 
 run
@@ -29,7 +29,7 @@ pass "theme sync leaves a machine without RetroArch alone"
 
 mkdir -p "$test_dir/.config/retroarch"
 run
-out="$test_dir/.config/retroarch/omarchy"
+out="$test_dir/.config/retroarch/anarchy"
 
 # width and height sit big-endian at bytes 16-23 of a PNG
 png_size() {

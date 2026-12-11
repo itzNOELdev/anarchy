@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# anarchy:summary=Detect whether this machine was installed for mainland China (docs/regions.md).
+# anarchy:hidden=true
+
+[[ $(anarchy-region) == "cn" ]]

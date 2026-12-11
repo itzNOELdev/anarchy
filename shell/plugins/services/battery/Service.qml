@@ -9,14 +9,14 @@ Item {
   id: root
 
   property var shell: null
-  property string omarchyPath: Quickshell.env("ANARCHY_PATH")
+  property string anarchyPath: Quickshell.env("ANARCHY_PATH")
 
   readonly property int batteryThreshold: 10
   property string pendingPowerSource: ""
   // Follows power-profiles-daemon's change signals, so nothing polls it.
   // Quickshell never attaches that listener if the daemon failed when the
   // shell started, so a one-off read on startup, on a power source change and
-  // after omarchy-powerprofiles-set (which asks for it over IPC) recovers.
+  // after anarchy-powerprofiles-set (which asks for it over IPC) recovers.
   property string activePowerProfile: ""
   property bool powerProfileReadPending: false
   property int powerProfileSignals: 0
@@ -27,7 +27,7 @@ Item {
   readonly property string stateDir: {
     var stateHome = Quickshell.env("XDG_STATE_HOME")
     if (!stateHome) stateHome = Quickshell.env("HOME") + "/.local/state"
-    return stateHome + "/omarchy/battery"
+    return stateHome + "/anarchy/battery"
   }
   readonly property string topUpOncePath: stateDir + "/top-up-once"
   readonly property bool topUpOnce: topUpOnceFile.text.trim().length > 0
@@ -35,7 +35,7 @@ Item {
 
   PersistentProperties {
     id: persisted
-    reloadableId: "omarchy-battery"
+    reloadableId: "anarchy-battery"
     property bool notifiedLowBattery: false
   }
 
@@ -49,7 +49,7 @@ Item {
   // battery check below and saved when the hour, power source, screen or
   // whole-percent level changes (or every 5 minutes), so a compositor tear-down
   // on shutdown does not drop an unfinished hour of charging or usage.
-  // omarchy-brightness-display reports the screen turning off and on.
+  // anarchy-brightness-display reports the screen turning off and on.
   property var usage: ({})
   property var usageHeld: null
   property real usageSavedAt: 0
@@ -103,7 +103,7 @@ Item {
   function sendLowBatteryWarning(level) {
     if (warningProcess.running) return
     warningProcess.command = [
-      "omarchy-battery-low",
+      "anarchy-battery-low",
       String(level)
     ]
     warningProcess.running = true
@@ -115,7 +115,7 @@ Item {
   }
 
   function runPendingPowerProfile() {
-    powerProfileProcess.command = ["omarchy-powerprofiles-set", pendingPowerSource]
+    powerProfileProcess.command = ["anarchy-powerprofiles-set", pendingPowerSource]
     pendingPowerSource = ""
     powerProfileProcess.running = true
   }
@@ -140,7 +140,7 @@ Item {
 
   function rearmChargeLimit() {
     if (chargeLimitProcess.running) return
-    chargeLimitProcess.command = ["omarchy-battery-limit", "on"]
+    chargeLimitProcess.command = ["anarchy-battery-limit", "on"]
     chargeLimitProcess.running = true
   }
 

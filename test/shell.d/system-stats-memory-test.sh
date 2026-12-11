@@ -54,7 +54,7 @@ EOF
 
 mock_bin=$test_tmp/bin
 mkdir -p "$mock_bin"
-cat >"$mock_bin/omarchy-models" <<'EOF'
+cat >"$mock_bin/anarchy-models" <<'EOF'
 #!/bin/bash
 if [[ $1 == "profile" ]]; then
   printf '%s\n' "${MOCK_PROFILE:-"{}"}"
@@ -75,7 +75,7 @@ run_mem() {
   MOCK_PROFILE=${MOCK_PROFILE:-} \
   MOCK_MODELS=${MOCK_MODELS:-} \
   PATH="$mock_bin:$ROOT/bin:/usr/bin:/bin" \
-    "$ROOT/bin/omarchy-system-stats-memory" "$@"
+    "$ROOT/bin/anarchy-system-stats-memory" "$@"
 }
 
 # Unified Intel GPU: per-CPU pagesets count as Free & cache (not Kernel), Used sorts descending, GPU cap bounds headroom.
@@ -100,6 +100,6 @@ pass "discrete GPU, running models, and swap render accurately"
 
 # CPU-only fallback and CLI routing.
 out=$(ANARCHY_MEMINFO=$meminfo ANARCHY_ZONEINFO=$zoneinfo ANARCHY_PROC_ROOT=$proc_dir MOCK_PROFILE='{"gpus":[]}' \
-  PATH="$mock_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/bin/omarchy" system stats memory)
+  PATH="$mock_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/bin/anarchy" system stats memory)
 [[ $out == *"Available for models   28.0 GiB   (27.5 GiB free & cache + 0.5 GiB GPU reclaimable)"* ]] || fail "cpu: $out"
-pass "CPU-only fallback and omarchy system stats memory route work"
+pass "CPU-only fallback and anarchy system stats memory route work"

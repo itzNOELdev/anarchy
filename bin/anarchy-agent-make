@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# anarchy:summary=Have an agent make a new theme, plugin, or app
+# anarchy:args=[--agent <id> | --provider <id> | --local-model <model>] <theme|plugin|app>
+# anarchy:examples=anarchy agent make theme | anarchy agent make --agent claude app | anarchy agent make --local-model qwen4-35b-a3b-gufo plugin
+
+# A few ways into making Anarchy your own, shared by the agents panel's starter
+# tiles and the make icons on each of its lines. The task goes to the default agent, or to the agent, provider, or
+# local model named first.
+
+target=()
+case "${1:-}" in
+--agent | --provider | --local-model)
+  target=("$1" "${2:?$1 needs a value}")
+  shift 2
+  ;;
+esac
+
+case "${1:-}" in
+theme) prompt="Make me a new Anarchy theme. Ask me what look or inspiration I have in mind, then build it following the anarchy-make-theme skill and switch to it." ;;
+plugin) prompt="Make me a new Anarchy shell plugin. Ask me what I'd like it to do, then build it following the anarchy-make-plugin skill and enable it." ;;
+app) prompt="Make me a new app for my Anarchy desktop. Ask me what it should do, then build it following the anarchy-make-app skill and install it so it shows up in the app launcher." ;;
+*)
+  echo "Usage: anarchy-agent-make [--agent <id> | --provider <id> | --local-model <model>] <theme|plugin|app>" >&2
+  exit 1
+  ;;
+esac
+
+exec anarchy-agent "${target[@]}" --pick --prompt "$prompt"

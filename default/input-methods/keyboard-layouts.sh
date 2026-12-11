@@ -65,7 +65,7 @@ Ukrainian|ua'
 # kbd's cz is QWERTY, and bg-cp1251 is phonetic. A non-Latin layout keeps US as
 # its second layout, so the shared password stays typeable. Prints "layout
 # variant options" with "-" for an empty field, or returns 1 for other keymaps.
-omarchy_keymap_xkb_extra() {
+anarchy_keymap_xkb_extra() {
   local layout variant=- options=- switch=grp:shifts_toggle,grp_led:scroll
   case $1 in
     colemak) layout=us variant=colemak ;;

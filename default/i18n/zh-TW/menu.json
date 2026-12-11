@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "快捷鍵"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "頻道"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "重新開機進入 Tiny",
-    "description": "僅以 Hyprland 運行，省記憶體或作為重新進入的方式。睡眠時不會鎖定。直到 omarchy system tiny off"
+    "description": "僅以 Hyprland 運行，省記憶體或作為重新進入的方式。睡眠時不會鎖定。直到 anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

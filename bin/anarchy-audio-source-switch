@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# anarchy:summary=Cycle to the next media source and transfer playback when the current source is playing
+# anarchy:args=[next|previous]
+# anarchy:examples=anarchy audio source switch | anarchy-audio-source-switch previous
+
+direction="${1:-next}"
+
+case "$direction" in
+  next)
+    anarchy-shell media sourceSwitch
+    ;;
+  previous)
+    anarchy-shell media sourceSwitchPrevious
+    ;;
+  *)
+    echo "Usage: anarchy-audio-source-switch [next|previous]" >&2
+    exit 1
+    ;;
+esac

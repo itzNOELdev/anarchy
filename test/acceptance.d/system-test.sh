@@ -7,36 +7,36 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 status=0
 
 verify_kernel_headers() {
-  local kernel=linux-omarchy
+  local kernel=linux-anarchy
   local release
   release=$(uname -r)
-  omarchy-pkg-present linux-t2 && kernel=linux-t2
+  anarchy-pkg-present linux-t2 && kernel=linux-t2
 
   [[ $(cat "/usr/lib/modules/$release/pkgbase") == "$kernel" ]] ||
     fail "the installed system boots the supported kernel" "$release is not $kernel"
-  omarchy-pkg-present "$kernel-headers" || fail "kernel headers are installed" "$kernel-headers is missing"
+  anarchy-pkg-present "$kernel-headers" || fail "kernel headers are installed" "$kernel-headers is missing"
   [[ $(cat "/usr/lib/modules/$release/build/include/config/kernel.release") == "$release" ]] ||
     fail "headers match the running kernel" "$release has missing or mismatched headers"
   pass "the running $kernel kernel has matching headers ($release)"
 }
 
 verify_defaults() {
-  [[ $(omarchy-default-browser) == "chromium" ]] || fail "Chromium is the default browser"
+  [[ $(anarchy-default-browser) == "chromium" ]] || fail "Chromium is the default browser"
   pass "Chromium is the default browser"
 
-  [[ $(omarchy-default-terminal) == "foot" ]] || fail "Foot is the default terminal"
+  [[ $(anarchy-default-terminal) == "foot" ]] || fail "Foot is the default terminal"
   pass "Foot is the default terminal"
 
-  [[ $(omarchy-default-editor) == "plain" ]] || fail "Plain is the default editor"
+  [[ $(anarchy-default-editor) == "plain" ]] || fail "Plain is the default editor"
   pass "Plain is the default editor"
 
-  [[ $(omarchy-theme-current) != "Unknown" ]] || fail "a current theme is configured"
+  [[ $(anarchy-theme-current) != "Unknown" ]] || fail "a current theme is configured"
   pass "a current theme is configured"
 
-  [[ $(omarchy-theme-bg-current) != "Unknown" ]] || fail "a current background is configured"
+  [[ $(anarchy-theme-bg-current) != "Unknown" ]] || fail "a current background is configured"
   pass "a current background is configured"
 
-  [[ -n $(omarchy-font-current) ]] || fail "a monospace font is configured"
+  [[ -n $(anarchy-font-current) ]] || fail "a monospace font is configured"
   pass "a monospace font is configured"
 
   [[ $(xdg-mime query default x-scheme-handler/http) == "chromium.desktop" ]] || fail "HTTP MIME handling uses Chromium"
@@ -101,11 +101,11 @@ verify_user_setup() {
   done
   pass "XDG user directories exist"
 
-  [[ -e $HOME/.local/state/omarchy/current/theme ]] || fail "current theme state exists"
-  [[ -e $HOME/.local/state/omarchy/current/background ]] || fail "current background state exists"
-  [[ -s $HOME/.config/omarchy/shell.json ]] || fail "shell configuration exists"
-  jq empty "$HOME/.config/omarchy/shell.json" || fail "shell configuration is valid JSON"
-  pass "Omarchy user state and shell configuration exist"
+  [[ -e $HOME/.local/state/anarchy/current/theme ]] || fail "current theme state exists"
+  [[ -e $HOME/.local/state/anarchy/current/background ]] || fail "current background state exists"
+  [[ -s $HOME/.config/anarchy/shell.json ]] || fail "shell configuration exists"
+  jq empty "$HOME/.config/anarchy/shell.json" || fail "shell configuration is valid JSON"
+  pass "Anarchy user state and shell configuration exist"
 }
 
 for check in verify_kernel_headers verify_defaults verify_services verify_runtime_tools verify_user_setup; do

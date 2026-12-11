@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.bluetooth",
+  "id": "anarchy.bluetooth",
   "name": "Bluetooth",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Anarchy",
   "description": "Bluetooth device list with connect/disconnect",
   "kinds": [
     "bar-widget"

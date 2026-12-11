@@ -18,7 +18,7 @@ SH
 chmod +x "$external_tmp/hyprctl"
 
 external_active() {
-  PATH="$external_tmp:$PATH" ANARCHY_TEST_MONITORS="$1" "$ROOT/bin/omarchy-hyprland-monitor-external-active"
+  PATH="$external_tmp:$PATH" ANARCHY_TEST_MONITORS="$1" "$ROOT/bin/anarchy-hyprland-monitor-external-active"
 }
 
 external_active '[{"name":"eDP-1","disabled":true},{"name":"HDMI-A-1","disabled":false}]' ||

@@ -87,7 +87,7 @@ run_wifi_ps() {
     ANARCHY_POWER_SUPPLY_PATH="$root/ps" \
     ANARCHY_SYS_MODULE_PATH="$root/modules" \
     ANARCHY_WIFI_POWERSAVE_LOCK="$root/lock" \
-    "$ROOT/bin/omarchy-network-wifi-powersave" "$@"
+    "$ROOT/bin/anarchy-network-wifi-powersave" "$@"
 }
 
 # 1. Desktop (no system battery, only a Bluetooth mouse Device battery) stays off.
@@ -197,8 +197,8 @@ fi
 pass "single-interface targeting and argument validation work"
 
 # 8. NetworkManager dispatcher script is executable and parses cleanly.
-[[ -x $ROOT/etc/NetworkManager/dispatcher.d/90-omarchy-wifi-powersave ]] ||
+[[ -x $ROOT/etc/NetworkManager/dispatcher.d/90-anarchy-wifi-powersave ]] ||
   fail "NM dispatcher script must be executable"
-bash -n "$ROOT/etc/NetworkManager/dispatcher.d/90-omarchy-wifi-powersave" ||
+bash -n "$ROOT/etc/NetworkManager/dispatcher.d/90-anarchy-wifi-powersave" ||
   fail "NM dispatcher script must parse cleanly"
 pass "NetworkManager dispatcher script is executable and parses cleanly"

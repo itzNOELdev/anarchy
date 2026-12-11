@@ -39,7 +39,7 @@ ShellRoot {
     var path = Quickshell.env("ANARCHY_PATH")
     var comp = Qt.createComponent("file://" + path + "/shell/plugins/emojis/Emojis.qml")
     if (comp.status !== Component.Ready) { check(false, "Emojis.qml loads: " + comp.errorString()); finish(); return }
-    picker = comp.createObject(root, { omarchyPath: path })
+    picker = comp.createObject(root, { anarchyPath: path })
     picker.open("{}")
     poll.start()
   }

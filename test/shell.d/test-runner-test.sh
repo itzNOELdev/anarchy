@@ -88,12 +88,12 @@ pass "the aggregate runner preserves shell failures and skip reporting"
 # nested test/shell run, whose announcement lands later in run.log.
 out=$test_dir/out
 run_dir=$(sed -n 's/^Logs for every file: //p' <<<"$output" | tail -n 1)
-mkdir -p "$out/shell-logs/omarchy-test-shell.nested"
-printf '%s\nLogging every file to /tmp/omarchy-test-shell.nested\n' "$output" >"$out/run.log"
+mkdir -p "$out/shell-logs/anarchy-test-shell.nested"
+printf '%s\nLogging every file to /tmp/anarchy-test-shell.nested\n' "$output" >"$out/run.log"
 cp -r "$run_dir" "$out/shell-logs/"
 echo "hang detail" >"$out/shell-logs/${run_dir##*/}/e-hung-test.sh.out"
-echo "nested detail" >"$out/shell-logs/omarchy-test-shell.nested/nested-test.sh.out"
-echo 1 >"$out/shell-logs/omarchy-test-shell.nested/nested-test.sh.code"
+echo "nested detail" >"$out/shell-logs/anarchy-test-shell.nested/nested-test.sh.out"
+echo 1 >"$out/shell-logs/anarchy-test-shell.nested/nested-test.sh.code"
 source "$ROOT/test/ci-failure-logs"
 printed=$(print_failure_logs "$out" 2>&1)
 [[ $printed == *$'::group::test/cli\n'*"CLI fixture passed"* ]] ||
@@ -109,7 +109,7 @@ pass "a failed CI run prints its own failed and unfinished files"
 # An exclusive full-shell file runs serially after the parallel batches, still
 # prints in file order, and counts like any other file.
 {
-  printf '# %s\n' 'omarchy:exclusive'
+  printf '# %s\n' 'anarchy:exclusive'
   cat <<'SH'
 set -euo pipefail
 source "$(dirname "$0")/base-test.sh"
@@ -182,7 +182,7 @@ source "$(dirname "$0")/base-test.sh"
 pass "noncomp b"
 SH
 {
-  printf '# %s\n' 'omarchy:exclusive'
+  printf '# %s\n' 'anarchy:exclusive'
   cat <<'SH'
 set -euo pipefail
 source "$(dirname "$0")/base-test.sh"
@@ -195,7 +195,7 @@ source "$(dirname "$0")/base-test.sh"
 require_compositor "comp fixture"
 SH
 {
-  printf '# %s\n' 'omarchy:exclusive'
+  printf '# %s\n' 'anarchy:exclusive'
   cat <<'SH'
 set -euo pipefail
 source "$(dirname "$0")/base-test.sh"

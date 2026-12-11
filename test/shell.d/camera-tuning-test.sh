@@ -14,7 +14,7 @@ CALLS="$work/calls"
 WPCTL_HAS_CAMERA="$work/wpctl-has-camera"
 export CALLS WPCTL_HAS_CAMERA
 
-cat >"$work/bin/omarchy-hw-match" <<'SH'
+cat >"$work/bin/anarchy-hw-match" <<'SH'
 #!/bin/bash
 [[ ${MOCK_DMI_MATCH:-} == "$1" ]]
 SH
@@ -24,11 +24,11 @@ cat >"$work/bin/systemctl" <<'SH'
 printf 'systemctl %s\n' "$*" >>"$CALLS"
 case "$*" in
   *"is-active --quiet wireplumber.service"*) exit 0 ;;
-  *"is-active --quiet omarchy-camera-relay.service"*)
+  *"is-active --quiet anarchy-camera-relay.service"*)
     [[ -f ${MOCK_ACTIVE_FILE:-/nonexistent} ]] && exit 0
     exit 3
     ;;
-  *"is-enabled --quiet omarchy-camera-relay.service"*)
+  *"is-enabled --quiet anarchy-camera-relay.service"*)
     [[ -f ${MOCK_ACTIVE_FILE:-/nonexistent} ]] && exit 0
     exit 1
     ;;
@@ -81,7 +81,7 @@ chmod +x "$work/bin/"*
 # A tuning for a laptop named by DMI, with a mock camera node so tests work on any host.
 # write_tuning <dir> <dmi match> <sensor> <contrast> [extra lines]
 write_tuning() {
-  local dir="$work/omarchy/default/camera/tunings/$1"
+  local dir="$work/anarchy/default/camera/tunings/$1"
   mkdir -p "$dir/ipa/simple"
   printf '# %s fixture\n' "$3" >"$dir/ipa/simple/$3.yaml"
   cat >"$dir/tuning.conf" <<CONF
@@ -101,28 +101,28 @@ ${5:-}
 ipa_dir="ipa"
 CONF
 }
-mkdir -p "$work/omarchy/default/systemd/user"
+mkdir -p "$work/anarchy/default/systemd/user"
 write_tuning test-front TESTFRONT ov08x40 1.05
-cp "$ROOT/default/systemd/user/omarchy-camera-relay.service" \
-  "$ROOT/default/systemd/user/omarchy-camera-guard.service" \
-  "$work/omarchy/default/systemd/user/"
+cp "$ROOT/default/systemd/user/anarchy-camera-relay.service" \
+  "$ROOT/default/systemd/user/anarchy-camera-guard.service" \
+  "$work/anarchy/default/systemd/user/"
 
 run_tuning() {
   PATH="$work/bin:$PATH" \
-    ANARCHY_PATH="$work/omarchy" \
+    ANARCHY_PATH="$work/anarchy" \
     XDG_CONFIG_HOME="$work/config" \
     MOCK_DMI_MATCH="${MOCK_DMI_MATCH:-TESTFRONT}" \
     MOCK_ACTIVE_FILE="$work/relay-active" \
-    "$ROOT/bin/omarchy-camera-tuning" "$@"
+    "$ROOT/bin/anarchy-camera-tuning" "$@"
 }
 
 # 1. Syntax checks on all scripts
-bash -n "$ROOT/bin/omarchy-camera-tuning" || fail "omarchy-camera-tuning has valid syntax"
-bash -n "$ROOT/bin/omarchy-camera-relay" || fail "omarchy-camera-relay has valid syntax"
-bash -n "$ROOT/bin/omarchy-camera-guard" || fail "omarchy-camera-guard has valid syntax"
+bash -n "$ROOT/bin/anarchy-camera-tuning" || fail "anarchy-camera-tuning has valid syntax"
+bash -n "$ROOT/bin/anarchy-camera-relay" || fail "anarchy-camera-relay has valid syntax"
+bash -n "$ROOT/bin/anarchy-camera-guard" || fail "anarchy-camera-guard has valid syntax"
 bash -n "$ROOT/default/first-run/camera-tuning.sh" || fail "camera-tuning first-run has valid syntax"
-python3 -m py_compile "$ROOT/bin/omarchy-camera" || fail "omarchy-camera has valid syntax"
-python3 -m py_compile "$ROOT/bin/omarchy-camera-relay-daemon" || fail "omarchy-camera-relay-daemon has valid syntax"
+python3 -m py_compile "$ROOT/bin/anarchy-camera" || fail "anarchy-camera has valid syntax"
+python3 -m py_compile "$ROOT/bin/anarchy-camera-relay-daemon" || fail "anarchy-camera-relay-daemon has valid syntax"
 
 # 2. Non-matching laptop is a clean no-op
 ! MOCK_DMI_MATCH="OTHER" run_tuning match >/dev/null || fail "match fails on unrelated boards"
@@ -135,20 +135,20 @@ matched="$(run_tuning match)"
 
 : >"$CALLS"
 run_tuning on >/dev/null
-[[ -r $work/config/omarchy/camera-relay.env ]] || fail "on writes camera-relay.env"
-[[ -r $work/config/systemd/user/omarchy-camera-relay.service ]] || fail "on installs relay user unit"
-[[ -r $work/config/systemd/user/omarchy-camera-guard.service ]] || fail "on installs guard user unit"
-! grep -q '@' "$work/config/systemd/user/omarchy-camera-"*.service || fail "rendered user units have no unsubstituted placeholders"
+[[ -r $work/config/anarchy/camera-relay.env ]] || fail "on writes camera-relay.env"
+[[ -r $work/config/systemd/user/anarchy-camera-relay.service ]] || fail "on installs relay user unit"
+[[ -r $work/config/systemd/user/anarchy-camera-guard.service ]] || fail "on installs guard user unit"
+! grep -q '@' "$work/config/systemd/user/anarchy-camera-"*.service || fail "rendered user units have no unsubstituted placeholders"
 grep -q "try-restart wireplumber.service" "$CALLS" || fail "on restarts wireplumber when Front Camera is not yet listed"
-default_env="$(cat "$work/config/omarchy/camera-relay.env")"
+default_env="$(cat "$work/config/anarchy/camera-relay.env")"
 
-# 4. User override via 'set' updates ~/.config/omarchy/camera.conf and re-renders env
+# 4. User override via 'set' updates ~/.config/anarchy/camera.conf and re-renders env
 : >"$CALLS"
 run_tuning set gamma=1.65 contrast=1.1 saturation=1.3 >/dev/null
-grep -qx "gamma=1.65" "$work/config/omarchy/camera.conf" || fail "set writes gamma override"
-grep -qx "contrast=1.1" "$work/config/omarchy/camera.conf" || fail "set writes contrast override"
-grep -qx "saturation=1.3" "$work/config/omarchy/camera.conf" || fail "set writes saturation override"
-grep -q "GAMMA=1.65" "$work/config/omarchy/camera-relay.env" || fail "override gamma reaches camera-relay.env"
+grep -qx "gamma=1.65" "$work/config/anarchy/camera.conf" || fail "set writes gamma override"
+grep -qx "contrast=1.1" "$work/config/anarchy/camera.conf" || fail "set writes contrast override"
+grep -qx "saturation=1.3" "$work/config/anarchy/camera.conf" || fail "set writes saturation override"
+grep -q "GAMMA=1.65" "$work/config/anarchy/camera-relay.env" || fail "override gamma reaches camera-relay.env"
 ! grep -q "try-restart wireplumber.service" "$CALLS" || fail "set does not restart wireplumber when Front Camera is already listed"
 
 # Invalid override is rejected cleanly
@@ -181,26 +181,26 @@ done
 ANARCHY_CAMERA_RELAY_SOCKET="$live_sock" run_tuning set gamma=1.75 contrast=1.15 saturation=1.25 brightness=-0.10 warmth=0.25 tint=-0.15 >/dev/null
 wait "$rx_pid" || fail "live socket receiver captured datagram"
 grep -q "gamma=1.75 contrast=1.15 saturation=1.25 brightness=-0.10 warmth=0.25 tint=-0.15" "$live_rx" || fail "set sends live tuning datagram to relay socket"
-grep -q "GAMMA=1.75" "$work/config/omarchy/camera-relay.env" || fail "live hot-apply still persists camera-relay.env"
-grep -q "BRIGHTNESS=-0.10" "$work/config/omarchy/camera-relay.env" || fail "signed brightness persists to camera-relay.env"
-grep -q "WARMTH=0.25" "$work/config/omarchy/camera-relay.env" || fail "warmth persists to camera-relay.env"
-grep -q "TINT=-0.15" "$work/config/omarchy/camera-relay.env" || fail "tint persists to camera-relay.env"
-! grep -q "restart omarchy-camera-relay.service" "$CALLS" || fail "live hot-apply does not restart relay service"
+grep -q "GAMMA=1.75" "$work/config/anarchy/camera-relay.env" || fail "live hot-apply still persists camera-relay.env"
+grep -q "BRIGHTNESS=-0.10" "$work/config/anarchy/camera-relay.env" || fail "signed brightness persists to camera-relay.env"
+grep -q "WARMTH=0.25" "$work/config/anarchy/camera-relay.env" || fail "warmth persists to camera-relay.env"
+grep -q "TINT=-0.15" "$work/config/anarchy/camera-relay.env" || fail "tint persists to camera-relay.env"
+! grep -q "restart anarchy-camera-relay.service" "$CALLS" || fail "live hot-apply does not restart relay service"
 
 # Upgrading from a pre-schema env forces a one-time relay restart instead of
 # hot-applying new keys against an older daemon that ignores them.
-grep -v '^RELAY_SCHEMA=' "$work/config/omarchy/camera-relay.env" >"$work/legacy-env"
-mv "$work/legacy-env" "$work/config/omarchy/camera-relay.env"
+grep -v '^RELAY_SCHEMA=' "$work/config/anarchy/camera-relay.env" >"$work/legacy-env"
+mv "$work/legacy-env" "$work/config/anarchy/camera-relay.env"
 : >"$CALLS"
 ANARCHY_CAMERA_RELAY_SOCKET="$live_sock" run_tuning set warmth=0.30 >/dev/null
-grep -q "restart omarchy-camera-relay.service" "$CALLS" || fail "schema upgrade restarts older relay once instead of using live socket"
-grep -qx "RELAY_SCHEMA=2" "$work/config/omarchy/camera-relay.env" || fail "schema upgrade writes RELAY_SCHEMA=2"
+grep -q "restart anarchy-camera-relay.service" "$CALLS" || fail "schema upgrade restarts older relay once instead of using live socket"
+grep -qx "RELAY_SCHEMA=2" "$work/config/anarchy/camera-relay.env" || fail "schema upgrade writes RELAY_SCHEMA=2"
 
 rm -f "$work/relay-active" "$live_sock"
 run_tuning set gamma=1.65 contrast=1.1 saturation=1.3 >/dev/null
 
 # 5. Relay wrapper builds pipeline with overrides and user IPA precedence
-mkdir -p "$work/config/omarchy/camera/ipa/simple"
+mkdir -p "$work/config/anarchy/camera/ipa/simple"
 MOCK_RELAY_OUT="$work/relay-out"
 export MOCK_RELAY_OUT
 PATH="$work/bin:$PATH" \
@@ -208,8 +208,8 @@ PATH="$work/bin:$PATH" \
   ANARCHY_V4L_VIRTUAL_PATH="$work/v4l" \
   ANARCHY_DEV_PATH="$work/dev" \
   ANARCHY_V4L2_RELAYD_BIN="$work/bin/mock-relayd" \
-  "$ROOT/bin/omarchy-camera-relay"
-grep -q "LIBCAMERA_IPA_CONFIG_PATH=$work/config/omarchy/camera/ipa:$work/omarchy/default/camera/tunings/test-front/ipa" "$MOCK_RELAY_OUT" ||
+  "$ROOT/bin/anarchy-camera-relay"
+grep -q "LIBCAMERA_IPA_CONFIG_PATH=$work/config/anarchy/camera/ipa:$work/anarchy/default/camera/tunings/test-front/ipa" "$MOCK_RELAY_OUT" ||
   fail "user IPA dir takes precedence over shipped tuning IPA dir"
 grep -q "gamma=1.65 contrast=1.1 saturation=1.3" "$MOCK_RELAY_OUT" ||
   fail "relay passes tuned gamma, contrast, and saturation to libcamerasrc"
@@ -221,40 +221,40 @@ PATH="$work/bin:$PATH" \
   XDG_CONFIG_HOME="$work/config" \
   ANARCHY_V4L_VIRTUAL_PATH="$work/v4l" \
   ANARCHY_DEV_PATH="$work/dev" \
-  "$ROOT/bin/omarchy-camera-relay" --wait-ready || fail "--wait-ready succeeds on Video Capture"
+  "$ROOT/bin/anarchy-camera-relay" --wait-ready || fail "--wait-ready succeeds on Video Capture"
 
-# 6. First-class 'omarchy-camera' CLI controls read, set, reset, and live-apply
+# 6. First-class 'anarchy-camera' CLI controls read, set, reset, and live-apply
 run_camera() {
   PATH="$work/bin:$PATH" \
-    ANARCHY_PATH="$work/omarchy" \
+    ANARCHY_PATH="$work/anarchy" \
     XDG_CONFIG_HOME="$work/config" \
     MOCK_DMI_MATCH="${MOCK_DMI_MATCH:-TESTFRONT}" \
     MOCK_ACTIVE_FILE="$work/relay-active" \
-    "$ROOT/bin/omarchy-camera" "$@"
+    "$ROOT/bin/anarchy-camera" "$@"
 }
 
 status_json="$(run_camera status --json)"
 jq -e '.installed == true and .label == "Front Camera" and .values.gamma == 1.65 and .defaults.gamma == 1.5' <<<"$status_json" >/dev/null ||
-  fail "omarchy-camera status --json reports current values and shipped defaults"
-[[ $(run_camera gamma) == "1.65" ]] || fail "omarchy-camera gamma prints current value"
+  fail "anarchy-camera status --json reports current values and shipped defaults"
+[[ $(run_camera gamma) == "1.65" ]] || fail "anarchy-camera gamma prints current value"
 
-# Individual control setters (including negative values) persist through omarchy-camera-tuning
+# Individual control setters (including negative values) persist through anarchy-camera-tuning
 run_camera brightness -- -0.15 >/dev/null
 run_camera warmth 0.30 >/dev/null
 run_camera tint -0.20 >/dev/null
-[[ $(run_camera brightness) == "-0.15" ]] || fail "omarchy-camera brightness sets negative value"
-[[ $(run_camera warmth) == "0.30" ]] || fail "omarchy-camera warmth sets value"
-[[ $(run_camera tint) == "-0.20" ]] || fail "omarchy-camera tint sets negative value"
+[[ $(run_camera brightness) == "-0.15" ]] || fail "anarchy-camera brightness sets negative value"
+[[ $(run_camera warmth) == "0.30" ]] || fail "anarchy-camera warmth sets value"
+[[ $(run_camera tint) == "-0.20" ]] || fail "anarchy-camera tint sets negative value"
 
 # Single-control reset restores only that control
 run_camera reset warmth >/dev/null
-[[ $(run_camera warmth) == "0.00" ]] || fail "omarchy-camera reset warmth restores default warmth"
-[[ $(run_camera brightness) == "-0.15" ]] || fail "omarchy-camera reset warmth leaves brightness untouched"
+[[ $(run_camera warmth) == "0.00" ]] || fail "anarchy-camera reset warmth restores default warmth"
+[[ $(run_camera brightness) == "-0.15" ]] || fail "anarchy-camera reset warmth leaves brightness untouched"
 
 # Range validation rejects out-of-bounds values
-! run_camera brightness 2.0 2>/dev/null || fail "omarchy-camera rejects out-of-range brightness"
-! run_camera gamma 0.1 2>/dev/null || fail "omarchy-camera rejects out-of-range gamma"
-! run_camera unknown 1.0 2>/dev/null || fail "omarchy-camera rejects unknown command"
+! run_camera brightness 2.0 2>/dev/null || fail "anarchy-camera rejects out-of-range brightness"
+! run_camera gamma 0.1 2>/dev/null || fail "anarchy-camera rejects out-of-range gamma"
+! run_camera unknown 1.0 2>/dev/null || fail "anarchy-camera rejects unknown command"
 
 # --live sends directly to the relay socket without modifying camera.conf
 live_sock2="$work/relay2.sock"
@@ -275,29 +275,29 @@ for _ in {1..30}; do
   sleep 0.05
 done
 ANARCHY_CAMERA_RELAY_SOCKET="$live_sock2" run_camera warmth --live 0.45 >/dev/null
-wait "$rx_pid2" || fail "omarchy-camera --live delivered datagram"
-grep -qx "warmth=0.45" "$live_rx2" || fail "omarchy-camera --live sent expected payload"
-[[ $(run_camera warmth) == "0.00" ]] || fail "omarchy-camera --live does not overwrite saved config"
+wait "$rx_pid2" || fail "anarchy-camera --live delivered datagram"
+grep -qx "warmth=0.45" "$live_rx2" || fail "anarchy-camera --live sent expected payload"
+[[ $(run_camera warmth) == "0.00" ]] || fail "anarchy-camera --live does not overwrite saved config"
 rm -f "$live_sock2"
 
 # Fine decimal adjustments (>2 decimal places) are preserved end-to-end
 run_camera brightness 0.004 >/dev/null
-[[ $(run_camera brightness) == "0.004" ]] || fail "omarchy-camera preserves fine decimal adjustments"
+[[ $(run_camera brightness) == "0.004" ]] || fail "anarchy-camera preserves fine decimal adjustments"
 
-# Full reset via omarchy-camera restores defaults
+# Full reset via anarchy-camera restores defaults
 run_camera reset >/dev/null
-[[ ! -e $work/config/omarchy/camera.conf ]] || fail "omarchy-camera reset removes override file"
-[[ $(run_camera brightness) == "0.00" && $(run_camera gamma) == "1.50" ]] || fail "omarchy-camera reset restores defaults"
+[[ ! -e $work/config/anarchy/camera.conf ]] || fail "anarchy-camera reset removes override file"
+[[ $(run_camera brightness) == "0.00" && $(run_camera gamma) == "1.50" ]] || fail "anarchy-camera reset restores defaults"
 
 # 7. 'reset' restores shipped defaults, 'off' removes units and env
 run_tuning reset >/dev/null
-[[ ! -e $work/config/omarchy/camera.conf ]] || fail "reset removes user override file"
-[[ $(cat "$work/config/omarchy/camera-relay.env") == "$default_env" ]] || fail "reset restores original rendered env"
+[[ ! -e $work/config/anarchy/camera.conf ]] || fail "reset removes user override file"
+[[ $(cat "$work/config/anarchy/camera-relay.env") == "$default_env" ]] || fail "reset restores original rendered env"
 
 run_tuning off >/dev/null
-[[ ! -e $work/config/omarchy/camera-relay.env ]] || fail "off removes camera-relay.env"
-[[ ! -e $work/config/systemd/user/omarchy-camera-relay.service ]] || fail "off removes relay unit"
-[[ ! -e $work/config/systemd/user/omarchy-camera-guard.service ]] || fail "off removes guard unit"
+[[ ! -e $work/config/anarchy/camera-relay.env ]] || fail "off removes camera-relay.env"
+[[ ! -e $work/config/systemd/user/anarchy-camera-relay.service ]] || fail "off removes relay unit"
+[[ ! -e $work/config/systemd/user/anarchy-camera-guard.service ]] || fail "off removes guard unit"
 
 # 8. Optional sensor_subdev / sensor_digital_gain applies digital_gain on relay startup
 mkdir -p "$work/v4l-class/v4l-subdev25" "$work/v4l-class/v4l-subdev26"
@@ -310,9 +310,9 @@ matched_subdev="$(MOCK_DMI_MATCH="TESTSUBDEV" run_tuning match)"
 
 : >"$CALLS"
 MOCK_DMI_MATCH="TESTSUBDEV" run_tuning on >/dev/null
-grep -qx "SENSOR_SUBDEV=ov02c10" "$work/config/omarchy/camera-relay.env" ||
+grep -qx "SENSOR_SUBDEV=ov02c10" "$work/config/anarchy/camera-relay.env" ||
   fail "sensor_subdev persists to camera-relay.env"
-grep -qx "SENSOR_DIGITAL_GAIN=2048" "$work/config/omarchy/camera-relay.env" ||
+grep -qx "SENSOR_DIGITAL_GAIN=2048" "$work/config/anarchy/camera-relay.env" ||
   fail "sensor_digital_gain persists to camera-relay.env"
 
 : >"$CALLS"
@@ -322,10 +322,10 @@ PATH="$work/bin:$PATH" \
   ANARCHY_V4L_CLASS_PATH="$work/v4l-class" \
   ANARCHY_DEV_PATH="$work/dev" \
   ANARCHY_V4L2_RELAYD_BIN="$work/bin/mock-relayd" \
-  "$ROOT/bin/omarchy-camera-relay"
+  "$ROOT/bin/anarchy-camera-relay"
 grep -qx "v4l2-ctl -d $work/dev/v4l-subdev25 -c digital_gain=2048" "$CALLS" ||
   fail "relay applies sensor_digital_gain to matching subdev"
 ! grep -q "v4l-subdev26" "$CALLS" ||
   fail "relay leaves non-matching subdevs untouched"
 
-echo "ok - omarchy-camera-tuning userland relay, overrides, IPA precedence, and lifecycle"
+echo "ok - anarchy-camera-tuning userland relay, overrides, IPA precedence, and lifecycle"

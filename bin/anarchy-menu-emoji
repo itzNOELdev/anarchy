@@ -1,0 +1,6 @@
+#!/bin/bash
+# anarchy:summary=Launch emojis
+# anarchy:group=menu
+# anarchy:examples=anarchy menu emoji
+
+anarchy-shell shell toggle anarchy.emojis

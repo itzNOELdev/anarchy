@@ -7,8 +7,8 @@ export TERMINAL=xdg-terminal-exec
 # refuse to change the default browser, which breaks the browsers' own "Set as
 # default" buttons. Interactive shells get BROWSER from default/bash/envs instead.
 
-# Used by terminal programs to open files with the selected Omarchy default editor
-export EDITOR="omarchy-launch-editor --inline"
+# Used by terminal programs to open files with the selected Anarchy default editor
+export EDITOR="anarchy-launch-editor --inline"
 
 # Hyprland 0.57 asks rtkit for realtime scheduling, which caps its main thread
 # at 200 ms of CPU without a break. A single slow kernel call (a monitor probe,
@@ -19,7 +19,7 @@ export HYPRLAND_NO_RT=1
 
 # Mesa 26.3 gives GFX6-8 AMD GPUs tiled format modifiers that crash Chromium 158 and Electron's GPU process on Wayland.
 # Offer apps linear buffers there until Chromium 160's fix reaches Chrome and Electron. Unset it to opt out.
-if omarchy-hw-amd-gfx6-8; then
+if anarchy-hw-amd-gfx6-8; then
   export HYPRLAND_EGL_NO_MODIFIERS=1
 fi
 
@@ -29,12 +29,12 @@ fi
 # Use a custom directory for screenrecordings (remember to make the directory!)
 # export ANARCHY_SCREENRECORD_DIR="$HOME/Videos/Screencasts"
 
-# Tiny, from `omarchy system tiny on` until `omarchy system tiny off`:
-# Hyprland without the shell, autostarts or Xwayland (omarchy-system-tiny).
-if omarchy-system-tiny take; then
+# Tiny, from `anarchy system tiny on` until `anarchy system tiny off`:
+# Hyprland without the shell, autostarts or Xwayland (anarchy-system-tiny).
+if anarchy-system-tiny take; then
   export ANARCHY_TINY=1
   # Asked here, not from Hyprland's config, which mustn't wait on a command.
-  if omarchy-battery-present; then
+  if anarchy-battery-present; then
     export ANARCHY_TINY_BATTERY=1
   fi
 fi

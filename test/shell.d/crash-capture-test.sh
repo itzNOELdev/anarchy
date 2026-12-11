@@ -15,33 +15,33 @@ cat >"$TMPDIR/bin/systemctl" <<'SH'
 printf '%s\n' "$*" >>"$SYSTEMCTL_LOG"
 SH
 
-cat >"$TMPDIR/bin/omarchy-notification-send" <<'SH'
+cat >"$TMPDIR/bin/anarchy-notification-send" <<'SH'
 #!/bin/bash
 exit 0
 SH
 
-chmod +x "$TMPDIR/bin/systemctl" "$TMPDIR/bin/omarchy-notification-send"
+chmod +x "$TMPDIR/bin/systemctl" "$TMPDIR/bin/anarchy-notification-send"
 
 test_home="$TMPDIR/home"
-flag="$test_home/.local/state/omarchy/toggles/crash-capture-off"
+flag="$test_home/.local/state/anarchy/toggles/crash-capture-off"
 
 toggle_crash_capture() {
   PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
   SYSTEMCTL_LOG="$SYSTEMCTL_LOG" \
   HOME="$test_home" \
-    "$ROOT/bin/omarchy-toggle-crash-capture"
+    "$ROOT/bin/anarchy-toggle-crash-capture"
 }
 
 toggle_crash_capture
 [[ -f $flag ]] || fail "crash capture toggle disables the watcher"
-grep -Fqx -- "--user stop omarchy-crash-watch.service" "$SYSTEMCTL_LOG" ||
+grep -Fqx -- "--user stop anarchy-crash-watch.service" "$SYSTEMCTL_LOG" ||
   fail "crash capture toggle stops the running watcher, so disabling takes effect before the next login"
 pass "crash capture toggle disables the watcher"
 
 : >"$SYSTEMCTL_LOG"
 toggle_crash_capture
 [[ ! -f $flag ]] || fail "crash capture toggle re-enables the watcher"
-grep -Fqx -- "--user start omarchy-crash-watch.service" "$SYSTEMCTL_LOG" ||
+grep -Fqx -- "--user start anarchy-crash-watch.service" "$SYSTEMCTL_LOG" ||
   fail "crash capture toggle starts the watcher, so enabling takes effect before the next login"
 pass "crash capture toggle re-enables the watcher"
 
@@ -62,18 +62,18 @@ cat >"$watch_bin/journalctl" <<'SH'
 cat "$JOURNAL_ENTRIES"
 SH
 
-cat >"$watch_bin/omarchy-default-agent" <<'SH'
+cat >"$watch_bin/anarchy-default-agent" <<'SH'
 #!/bin/bash
 [[ -n ${FAKE_AGENT-claude} ]] && echo "${FAKE_AGENT-claude}"
 exit 0
 SH
 
-cat >"$watch_bin/omarchy-notification-wait" <<'SH'
+cat >"$watch_bin/anarchy-notification-wait" <<'SH'
 #!/bin/bash
 exit 0
 SH
 
-cat >"$watch_bin/omarchy-notification-send" <<'SH'
+cat >"$watch_bin/anarchy-notification-send" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$NOTIFY_LOG"
 SH
@@ -88,8 +88,8 @@ cat >"$watch_bin/xdg-terminal-exec" <<'SH'
 [[ ${1:-} == "--print-id" && -n ${FAKE_TERMINAL_ID:-} ]] && printf '%s\n' "$FAKE_TERMINAL_ID"
 SH
 
-chmod +x "$watch_bin/journalctl" "$watch_bin/omarchy-default-agent" \
-  "$watch_bin/omarchy-notification-wait" "$watch_bin/omarchy-notification-send" \
+chmod +x "$watch_bin/journalctl" "$watch_bin/anarchy-default-agent" \
+  "$watch_bin/anarchy-notification-wait" "$watch_bin/anarchy-notification-send" \
   "$watch_bin/systemctl" "$watch_bin/xdg-terminal-exec"
 
 reset_entries() {
@@ -120,7 +120,7 @@ run_watch() {
   JOURNAL_ENTRIES="$JOURNAL_ENTRIES" \
   NOTIFY_LOG="$NOTIFY_LOG" \
   HOME="$watch_home" \
-    "$ROOT/bin/omarchy-crash-watch" || status=$?
+    "$ROOT/bin/anarchy-crash-watch" || status=$?
 
   (( status == 0 )) ||
     fail "the watcher exited $status rather than carrying on, so a mute takes the service down with it"
@@ -131,7 +131,7 @@ run_watch() {
 # reads have not drifted apart.
 mute() {
   HOME="$watch_home" PATH="$ROOT/bin:$PATH" \
-    "$ROOT/bin/omarchy-crash-mute" "$1" "$2" >/dev/null
+    "$ROOT/bin/anarchy-crash-mute" "$1" "$2" >/dev/null
 }
 
 announced() {
@@ -202,7 +202,7 @@ pass "a muted crash does not stop the watcher reading the next one"
 # for dropping all of them.
 reset_entries
 crash_entry a/../bar-off -
-sibling_flag="$watch_home/.local/state/omarchy/toggles/bar-off"
+sibling_flag="$watch_home/.local/state/anarchy/toggles/bar-off"
 touch "$sibling_flag"
 run_watch
 announced bar-off ||
@@ -256,18 +256,18 @@ run_watch
 pass "the fallback name can be muted like any other"
 mute unknown off
 
-# What omarchy-crash-mute does on its own. That it agrees with the watcher is
+# What anarchy-crash-mute does on its own. That it agrees with the watcher is
 # already covered above, which drives it for every mute it makes.
 mute_home="$TMPDIR/mute-home"
 mkdir -p "$mute_home"
 
 crash_mute() {
-  HOME="$mute_home" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-crash-mute" "$@"
+  HOME="$mute_home" PATH="$ROOT/bin:$PATH" "$ROOT/bin/anarchy-crash-mute" "$@"
 }
 
 mute_flag() {
   [[ $1 == "--" ]] && shift
-  printf '%s' "$mute_home/.local/state/omarchy/toggles/crash-ignore/$1"
+  printf '%s' "$mute_home/.local/state/anarchy/toggles/crash-ignore/$1"
 }
 
 crash_mute | grep -Fq "No programs muted" ||
@@ -327,7 +327,7 @@ grep -Fq "Not an action" <<<"$refusal" ||
 pass "the command names the action it refused"
 
 crash_mute ../bar-off >/dev/null
-[[ ! -e "$mute_home/.local/state/omarchy/toggles/bar-off" ]] ||
+[[ ! -e "$mute_home/.local/state/anarchy/toggles/bar-off" ]] ||
   fail "a name that climbs out writes a sibling toggle, so muting a crash could turn off the bar instead"
 pass "the command cannot be talked into writing outside crash-ignore/"
 
@@ -362,15 +362,15 @@ rmdir "$(mute_flag notactuallymuted)"
 # command can print success for a flag that was never created.
 failing_bin="$TMPDIR/failing-bin"
 mkdir -p "$failing_bin"
-cat >"$failing_bin/omarchy-toggle" <<'SH'
+cat >"$failing_bin/anarchy-toggle" <<'SH'
 #!/bin/bash
 exit 1
 SH
-chmod +x "$failing_bin/omarchy-toggle"
+chmod +x "$failing_bin/anarchy-toggle"
 
 status=0
 refusal=$(HOME="$mute_home" PATH="$failing_bin:$ROOT/bin:$PATH" \
-  "$ROOT/bin/omarchy-crash-mute" hyprland 2>&1) || status=$?
+  "$ROOT/bin/anarchy-crash-mute" hyprland 2>&1) || status=$?
 (( status != 0 )) ||
   fail "a mute that could not be written exits zero, so nothing downstream learns it failed"
 ! grep -Fq "Muted crash notifications" <<<"$refusal" ||
@@ -421,7 +421,7 @@ grep -Fq "Closed Google Chrome to free memory" "$NOTIFY_LOG" ||
   fail "a follow-up coredump right after an OOM kill is suppressed" "$(cat "$NOTIFY_LOG")"
 grep -Fq "Process crashed: nautilus" "$NOTIFY_LOG" ||
   fail "a crash after the OOM grace window still announces itself" "$(cat "$NOTIFY_LOG")"
-! grep -Fq "omarchy-agent-crash 11052" "$NOTIFY_LOG" ||
+! grep -Fq "anarchy-agent-crash 11052" "$NOTIFY_LOG" ||
   fail "an OOM notification does not offer AI crash diagnosis" "$(cat "$NOTIFY_LOG")"
 pass "OOM kills show a clear Out of memory toast and suppress follow-up crash toasts"
 
@@ -438,7 +438,7 @@ grep -Fq "Closed spotify to free memory" "$NOTIFY_LOG" ||
 pass "kernel OOM notifications ignore parent slices and fire without an AI agent"
 
 reset_entries
-oom_entry 'omarchy-crash-watch.service'
+oom_entry 'anarchy-crash-watch.service'
 XDG_DATA_HOME="$fake_data_home" XDG_DATA_DIRS="$fake_data_home" run_watch
 grep -Fq "Closed an app to free memory" "$NOTIFY_LOG" ||
   fail "an OOM kill for a non-app unit falls back to generic wording" "$(cat "$NOTIFY_LOG")"

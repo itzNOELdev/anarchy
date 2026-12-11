@@ -180,7 +180,7 @@
   "bar.nightLight": "Nočna svetloba",
   "bar.passwordlessSudoDisableFailed": "Onemogočanje sudo brez gesla ni uspelo",
   "bar.passwordlessSudoDisableFailedBody": "Preverite konfiguracijo sudo in poskusite znova.",
-  "bar.pendingUpdates": "Čakajoče posodobitve Omarchy",
+  "bar.pendingUpdates": "Čakajoče posodobitve Anarchy",
   "bar.remoteSession": "Oddaljena seja",
   "bar.remoteSessionFrom": "Oddaljena seja z %1",
   "bar.screenRecording": "Snemanje zaslona",

@@ -15,7 +15,7 @@ Installing a browser doesn't promote it. To switch, go to _Setup > Defaults > Br
 From the terminal it's:
 
 ```bash
-omarchy default browser firefox
+anarchy default browser firefox
 ```
 
 Run it with no argument and it tells you the current default. This sets the default for the whole system, so it's not just Omarchy's hotkeys that follow along. Anything that opens a link, from a chat app to a terminal command, goes to the browser you picked.

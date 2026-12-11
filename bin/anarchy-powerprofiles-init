@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# anarchy:summary=Set the correct power profile on boot based on current AC/battery state.
+
+exec anarchy-powerprofiles-set autodetect

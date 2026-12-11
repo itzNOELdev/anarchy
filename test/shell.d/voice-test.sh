@@ -72,8 +72,8 @@ import sys
 import threading
 import time
 
-from omarchy_voice.audio import AudioDucker, normalize_utterance_pcm, parse_sink_inputs, pcm_rms, resolve_hardware_sink
-from omarchy_voice.brain import (
+from anarchy_voice.audio import AudioDucker, normalize_utterance_pcm, parse_sink_inputs, pcm_rms, resolve_hardware_sink
+from anarchy_voice.brain import (
   DefaultAgentBrain,
   LocalModelBrain,
   RoutedVoiceBrain,
@@ -91,13 +91,13 @@ from omarchy_voice.brain import (
   sanitize_spoken_text,
   try_local_reflex,
 )
-from omarchy_voice.client import (
+from anarchy_voice.client import (
   EnergyVAD,
   VoiceAPIClient,
   VoiceEndpoint,
   discover_voice_model,
 )
-from omarchy_voice.engine import (
+from anarchy_voice.engine import (
   ShellOverlayBridge,
   VoiceEngine,
   _is_ack_loop,
@@ -127,7 +127,7 @@ for tok in [
   "**Done!** ",
   "Here is the fix:\n```python\nprint('ignore me')\n```\n",
   "Check [the docs](https://example.com) for details, ",
-  "and run `omarchy voice doctor`.",
+  "and run `anarchy voice doctor`.",
 ]:
   out.extend(chunker.feed(tok))
 out.extend(chunker.flush())
@@ -141,23 +141,23 @@ calls = []
 spawned = []
 def fake_run(cmd):
   calls.append(cmd)
-  if cmd == ["omarchy-theme-list"]:
+  if cmd == ["anarchy-theme-list"]:
     return subprocess.CompletedProcess(cmd, 0, stdout="Tokyo Night\nGruvbox\nCatppuccin\n", stderr="")
   return subprocess.CompletedProcess(cmd, 0, stdout="84%", stderr="")
 
 assert "It's " in (try_local_reflex("What time is it?", runner=fake_run, spawn=spawned.append) or "")
 assert try_local_reflex("switch theme to tokyo night", runner=fake_run, spawn=spawned.append) == "Switching theme to Tokyo Night."
-assert spawned[-1] == ["omarchy-theme-set", "Tokyo Night"]
+assert spawned[-1] == ["anarchy-theme-set", "Tokyo Night"]
 assert try_local_reflex("switch theme to cappuccino", runner=fake_run, spawn=spawned.append) == "Switching theme to Catppuccin."
-assert spawned[-1] == ["omarchy-theme-set", "Catppuccin"]
+assert spawned[-1] == ["anarchy-theme-set", "Catppuccin"]
 assert try_local_reflex("switch theme to group box", runner=fake_run, spawn=spawned.append) == "Switching theme to Gruvbox."
-assert spawned[-1] == ["omarchy-theme-set", "Gruvbox"]
+assert spawned[-1] == ["anarchy-theme-set", "Gruvbox"]
 assert try_local_reflex("switch to workspace too", runner=fake_run, spawn=spawned.append) == "Switched to workspace 2."
 assert calls[-1] == ["hyprctl", "dispatch", "o.workspaces.focus(2)"]
 assert try_local_reflex("go to workspace for", runner=fake_run, spawn=spawned.append) == "Switched to workspace 4."
 assert calls[-1] == ["hyprctl", "dispatch", "o.workspaces.focus(4)"]
 assert try_local_reflex("Hey amarkey, open the browser!", runner=fake_run, spawn=spawned.append) == "Opening browser."
-assert spawned[-1] == ["omarchy-launch-browser"]
+assert spawned[-1] == ["anarchy-launch-browser"]
 # Full screen leaves or enters only in the direction asked, and only for the window named.
 def fullscreen_run(win_class, state):
   def run(cmd):
@@ -166,7 +166,7 @@ def fullscreen_run(win_class, state):
       return subprocess.CompletedProcess(cmd, 0, json.dumps({"address": "0x1", "class": win_class, "title": "", "fullscreen": state}), "")
     return subprocess.CompletedProcess(cmd, 0, "ok", "")
   return run
-assert try_local_reflex("Take the terminal out of full screen.", runner=fullscreen_run("org.omarchy.herdr", 2)) == "Left full screen."
+assert try_local_reflex("Take the terminal out of full screen.", runner=fullscreen_run("org.anarchy.herdr", 2)) == "Left full screen."
 assert calls[-1] == ["hyprctl", "dispatch", 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "unset", window = "address:0x1" })']
 assert try_local_reflex("Take the terminal out of full screen.", runner=fullscreen_run("Alacritty", 0)) == "That window isn't full screen."
 assert try_local_reflex("Take the terminal out of full screen.", runner=fullscreen_run("firefox", 2)) is None
@@ -183,7 +183,7 @@ assert try_local_reflex("That Firefox shouldn't be full screen.", runner=fullscr
 assert try_local_reflex("That Firefox shouldn't be full screen.", runner=fullscreen_run("firefox", 2)) == "Left full screen."
 assert try_local_reflex("That shouldn't be full screen.", runner=fullscreen_run("firefox", 2)) == "Left full screen."
 assert try_local_reflex("No full screen.", runner=fullscreen_run("firefox", 0)) == "That window isn't full screen."
-assert try_local_reflex("Hey Omarchy, no full screen.", runner=fullscreen_run("firefox", 0)) == "That window isn't full screen."
+assert try_local_reflex("Hey Anarchy, no full screen.", runner=fullscreen_run("firefox", 0)) == "That window isn't full screen."
 assert try_local_reflex("Type do not use full screen.", runner=fullscreen_run("firefox", 2)) is None
 assert try_local_reflex("Dictate: do not use full screen.", runner=fullscreen_run("firefox", 2)) == "Typed."
 assert calls[-1] == ["wtype", "--", "do not use full screen."]
@@ -225,18 +225,18 @@ assert try_local_reflex("Three.", runner=fake_run, spawn=spawned.append, history
 assert calls[-1] == ["hyprctl", "dispatch", "o.workspaces.focus(3)"]
 assert try_local_reflex("open Blender", runner=fake_run, spawn=spawned.append, app_dirs=[phonetic_apps]) is None
 assert try_local_reflex("open Signal", runner=fake_run, spawn=spawned.append, app_dirs=[phonetic_apps]) is None
-assert try_local_reflex("Hey Omarchy, open the browser!", runner=fake_run, spawn=spawned.append) == "Opening browser."
-assert spawned[-1] == ["omarchy-launch-browser"]
-assert try_local_reflex("Hey Omarchy, please open the browser!", runner=fake_run, spawn=spawned.append) == "Opening browser."
-assert spawned[-1] == ["omarchy-launch-browser"]
+assert try_local_reflex("Hey Anarchy, open the browser!", runner=fake_run, spawn=spawned.append) == "Opening browser."
+assert spawned[-1] == ["anarchy-launch-browser"]
+assert try_local_reflex("Hey Anarchy, please open the browser!", runner=fake_run, spawn=spawned.append) == "Opening browser."
+assert spawned[-1] == ["anarchy-launch-browser"]
 assert try_local_reflex("open github.com", runner=fake_run, spawn=spawned.append) == "Opening github.com."
-assert spawned[-1] == ["omarchy-launch-browser", "https://github.com"]
+assert spawned[-1] == ["anarchy-launch-browser", "https://github.com"]
 assert try_local_reflex("open nytimes.com in a browser", runner=fake_run, spawn=spawned.append) == "Opening nytimes.com."
-assert spawned[-1] == ["omarchy-launch-browser", "https://nytimes.com"]
+assert spawned[-1] == ["anarchy-launch-browser", "https://nytimes.com"]
 assert try_local_reflex("open nytimes.com in a private tab", runner=fake_run, spawn=spawned.append) == "Opening nytimes.com."
-assert spawned[-1] == ["omarchy-launch-browser", "--private", "https://nytimes.com"]
+assert spawned[-1] == ["anarchy-launch-browser", "--private", "https://nytimes.com"]
 assert try_local_reflex("set brightness to 75 percent", runner=fake_run, spawn=spawned.append) == "Brightness set to 75 percent."
-assert calls[-1] == ["omarchy-brightness-display", "75%"]
+assert calls[-1] == ["anarchy-brightness-display", "75%"]
 
 fake_apps = tmp / "apps"
 fake_apps.mkdir()
@@ -451,7 +451,7 @@ try:
   router_ran = []
   rb = RoutedVoiceBrain(
     f"http://127.0.0.1:{rsrv.server_address[1]}/v1",
-    "omarchy-voice-router-0.6b",
+    "anarchy-voice-router-0.6b",
     "",
     agent_brain=FakeAgentBrain(),
     vision_brain=FakeLocalLLM(),
@@ -462,7 +462,7 @@ try:
   # 1. Easy local tasks (open_url, web_search, media_control, window_action): zero agent/LLM calls!
   local_out = "".join(rb.stream_reply("Pop open Hacker News in a private tab", [], on_filler=fillers_heard.append))
   assert local_out == "Opening news.ycombinator.com in a private window."
-  assert router_spawned[-1] == ["omarchy-launch-browser", "--private", "https://news.ycombinator.com"]
+  assert router_spawned[-1] == ["anarchy-launch-browser", "--private", "https://news.ycombinator.com"]
   assert "".join(rb.stream_reply("Search YouTube for PipeWire tutorial", [])) == "Searching YouTube for PipeWire tutorial."
   assert "youtube.com/results?search_query=PipeWire+tutorial" in router_spawned[-1][1]
   assert "".join(rb.stream_reply("Pause the music", [])) == "Toggled playback."
@@ -470,7 +470,7 @@ try:
   assert "".join(rb.stream_reply("Close this window", [])) == "Closed the window."
   assert router_ran[-1] == ["hyprctl", "dispatch", "hl.dsp.window.close()"]
   assert "".join(rb.stream_reply("Open Bluetooth settings", [])) == "Opening Bluetooth."
-  assert router_spawned[-1] == ["omarchy-shell", "shell", "summon", "omarchy.bluetooth"]
+  assert router_spawned[-1] == ["anarchy-shell", "shell", "summon", "anarchy.bluetooth"]
   assert "".join(rb.stream_reply("Focus left", [])) == "Focused left."
   assert router_ran[-1] == ["hyprctl", "dispatch", 'hl.dsp.focus({ direction = "l" })']
   assert agent_calls == [] and local_llm_calls == [] and fillers_heard == []
@@ -501,8 +501,8 @@ finally:
 
 # --- Discovery security: exact ~/.local/state + ~/.config paths, loopback local & DNS-verified HTTPS remote ---
 fake_home = tmp / "home"
-state_dir = fake_home / ".local" / "state" / "omarchy" / "agent-local"
-cfg_dir = fake_home / ".config" / "omarchy" / "agent-local"
+state_dir = fake_home / ".local" / "state" / "anarchy" / "agent-local"
+cfg_dir = fake_home / ".config" / "anarchy" / "agent-local"
 (state_dir).mkdir(parents=True)
 (cfg_dir / "remotes").mkdir(parents=True)
 (cfg_dir / "key").write_text("local-secret-key\n", encoding="utf-8")
@@ -689,13 +689,13 @@ finally:
   drop_srv.shutdown()
   drop_srv.server_close()
 
-# --- Hardware sink resolution behind virtual DSP filter chains (omarchy_speaker_tuning) ---
-sample_links = """omarchy_speaker_tuning:playback_FL
+# --- Hardware sink resolution behind virtual DSP filter chains (anarchy_speaker_tuning) ---
+sample_links = """anarchy_speaker_tuning:playback_FL
   |<- pw-play:output_FL
-omarchy_speaker_tuning_output:output_FL
+anarchy_speaker_tuning_output:output_FL
   |-> alsa_output.platform-mtk_sdw_mc.HiFi__Speaker__sink:playback_FL
 """
-assert resolve_hardware_sink("omarchy_speaker_tuning", pw_links=sample_links) == "alsa_output.platform-mtk_sdw_mc.HiFi__Speaker__sink"
+assert resolve_hardware_sink("anarchy_speaker_tuning", pw_links=sample_links) == "alsa_output.platform-mtk_sdw_mc.HiFi__Speaker__sink"
 assert resolve_hardware_sink("alsa_output.usb.headphones", pw_links=sample_links) == "alsa_output.usb.headphones"
 
 # --- Full-duplex engine: barge-in preserves full spoken utterance + cancels cleanly ---
@@ -926,7 +926,7 @@ assert "Background analysis finished." in bg_cli.synthesized
 # Local reply happened BEFORE the background task even finished!
 assert bg_cli.synthesized.index("Switched to workspace 3.") < bg_cli.synthesized.index("Background analysis finished.")
 
-# --- AudioDucker: ducks music streams, skips DSP filter & Omarchy Voice, restores exact volume ---
+# --- AudioDucker: ducks music streams, skips DSP filter & Anarchy Voice, restores exact volume ---
 sample_si = """Sink Input #43
 \tMute: no
 \tVolume: front-left: 65536 / 100% / 0.00 dB,   front-right: 65536 / 100% / 0.00 dB
@@ -939,7 +939,7 @@ Sink Input #999
 Sink Input #1001
 \tMute: no
 \tVolume: front-left: 65536 / 100% / 0.00 dB
-\t\tapplication.name = "Omarchy Voice"
+\t\tapplication.name = "Anarchy Voice"
 """
 parsed_si = parse_sink_inputs(sample_si)
 assert len(parsed_si) == 3 and parsed_si[1]["volume_pct"] == 100 and parsed_si[1]["volumes"] == [100, 80]
@@ -982,7 +982,7 @@ try:
       assert False, f"expected ValueError for {bad_eff!r}"
     except ValueError:
       pass
-  # Pluggable user TTS voice plugin (~/.config/omarchy/voice/voices/<name>)
+  # Pluggable user TTS voice plugin (~/.config/anarchy/voice/voices/<name>)
   vdir = voice_plugins_dir()
   vdir.mkdir(parents=True, exist_ok=True)
   plug = vdir / "custom_clone"
@@ -1440,7 +1440,7 @@ assert len(think_cli.stt_payloads) == 2 and len(think_cli.stt_payloads[1]) >= 15
 # --- Regression: is_session_locked reads stdout without -q ---
 lock_bin = tmp / "lock-bin"
 lock_bin.mkdir()
-lock_shell = lock_bin / "omarchy-shell"
+lock_shell = lock_bin / "anarchy-shell"
 lock_shell.write_text("#!/bin/bash\n[[ $1 == -q ]] && exit 0\n[[ $1 == lock && $2 == isLocked ]] && echo true\n", encoding="utf-8")
 lock_shell.chmod(0o755)
 old_path = os.environ.get("PATH", "")
@@ -1570,18 +1570,18 @@ finally:
   slow_srv.shutdown()
   slow_srv.server_close()
 
-# --- Regression: battery uses omarchy-battery-status --shell; local-models opens omarchy.agents ---
+# --- Regression: battery uses anarchy-battery-status --shell; local-models opens anarchy.agents ---
 bat_cmds = []
 def bat_run(cmd):
   bat_cmds.append(cmd)
   return subprocess.CompletedProcess(cmd, 0, stdout="percentage\t82%\nstate\tdischarging\ntime\t4h 10m\n", stderr="")
 bat_reply = execute_desktop_tool("desktop_action", {"action": "battery"}, runner=bat_run)
-assert bat_cmds == [["omarchy-battery-status", "--shell"]], bat_cmds
+assert bat_cmds == [["anarchy-battery-status", "--shell"]], bat_cmds
 assert bat_reply == "Battery is at 82%, 4h 10m remaining.", bat_reply
 
 panel_spawns = []
 lm_reply = execute_desktop_tool("open_panel", {"panel": "local-models"}, spawn=panel_spawns.append)
-assert panel_spawns == [["omarchy-shell", "shell", "summon", "omarchy.agents"]], panel_spawns
+assert panel_spawns == [["anarchy-shell", "shell", "summon", "anarchy.agents"]], panel_spawns
 assert lm_reply == "Opening local models.", lm_reply
 
 # --- Regression: failed/timed-out desktop commands report failure instead of announcing success ---
@@ -1593,37 +1593,37 @@ assert "couldn't" in (execute_desktop_tool("window_action", {"action": "close"},
 PY
 pass "Zero-config voice client, security checks, barge-in frame preservation, and TTS error handling work"
 
-# 3. Verify omarchy-voice stop refuses to kill an unrelated recycled PID
+# 3. Verify anarchy-voice stop refuses to kill an unrelated recycled PID
 export ANARCHY_VOICE_RUNTIME_DIR="$TMP_ROOT/pid-guard"
 mkdir -p "$ANARCHY_VOICE_RUNTIME_DIR"
 sleep 30 &
 unrelated_pid=$!
 printf '%s\n' "$unrelated_pid" >"$ANARCHY_VOICE_RUNTIME_DIR/voice.pid"
-"$ROOT/bin/omarchy-voice" stop
-kill -0 "$unrelated_pid" 2>/dev/null || fail "omarchy-voice stop killed an unrelated process"
+"$ROOT/bin/anarchy-voice" stop
+kill -0 "$unrelated_pid" 2>/dev/null || fail "anarchy-voice stop killed an unrelated process"
 kill "$unrelated_pid" 2>/dev/null || true
 wait "$unrelated_pid" 2>/dev/null || true
-pass "omarchy-voice stop never kills an unrelated recycled PID"
+pass "anarchy-voice stop never kills an unrelated recycled PID"
 
 # 4. Verify status and doctor --json with zero config files
 export HOME="$TMP_ROOT/cli-home"
 mkdir -p "$HOME"
 unset XDG_RUNTIME_DIR ANARCHY_VOICE_RUNTIME_DIR
 
-status_json=$("$ROOT/bin/omarchy-voice" status --json)
+status_json=$("$ROOT/bin/anarchy-voice" status --json)
 jq -e '.active == false and .phase == "idle"' >/dev/null <<<"$status_json" ||
   fail "unexpected idle status json: $status_json"
-pass "omarchy-voice status --json works with unset XDG_RUNTIME_DIR"
+pass "anarchy-voice status --json works with unset XDG_RUNTIME_DIR"
 
-doctor_json=$("$ROOT/bin/omarchy-voice" doctor --json || true)
+doctor_json=$("$ROOT/bin/anarchy-voice" doctor --json || true)
 jq -e '.ready == false and .voice_model == null and (.audio | has("pw_record") and has("pw_play") and has("webrtc_aec"))' >/dev/null <<<"$doctor_json" ||
   fail "unexpected doctor json: $doctor_json"
-pass "omarchy-voice doctor --json reports missing voice model with zero config"
+pass "anarchy-voice doctor --json reports missing voice model with zero config"
 
-mkdir -p "$HOME/.local/state/omarchy/agent-local"
+mkdir -p "$HOME/.local/state/anarchy/agent-local"
 printf '{"models":{"parakeet-kokoro-voice":{"kind":"voice","unit":"active","endpoint":"http://127.0.0.1:11435/v1"},"qwen4-35b":{"kind":"text","unit":"active","endpoint":"http://127.0.0.1:11437/v1"}}}\n' \
-  >"$HOME/.local/state/omarchy/agent-local/status.json"
-doctor_ready=$("$ROOT/bin/omarchy-voice" doctor --json)
+  >"$HOME/.local/state/anarchy/agent-local/status.json"
+doctor_ready=$("$ROOT/bin/anarchy-voice" doctor --json)
 jq -e '.voice_model.recipe == "parakeet-kokoro-voice" and .voice_model.unit == "active" and .speech_ready == true and .brain_ready == true' >/dev/null <<<"$doctor_ready" ||
   fail "unexpected doctor json with active voice model: $doctor_ready"
-pass "omarchy-voice doctor --json discovers active omarchy-local-ai voice and brain models"
+pass "anarchy-voice doctor --json discovers active anarchy-local-ai voice and brain models"

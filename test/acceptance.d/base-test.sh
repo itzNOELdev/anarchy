@@ -6,7 +6,7 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
 fi
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
-ARTIFACTS="${ANARCHY_ACCEPTANCE_DIR:-/tmp/omarchy-acceptance}"
+ARTIFACTS="${ANARCHY_ACCEPTANCE_DIR:-/tmp/anarchy-acceptance}"
 
 mkdir -p "$ARTIFACTS"
 

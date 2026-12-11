@@ -53,12 +53,12 @@ fail() {
 }
 
 # The IPC socket a shell running an ANARCHY_PATH's config on this display
-# serves, derived as omarchy-shell derives it. A test that starts the real
+# serves, derived as anarchy-shell derives it. A test that starts the real
 # shell removes it afterwards: killing the shell leaves the file behind.
 shell_ipc_socket() {
   local id
   id=$(printf '%s\n%s' "$1/shell" "${WAYLAND_DISPLAY:-}" | md5sum)
-  printf '%s/omarchy-shell-%s.sock\n' "${XDG_RUNTIME_DIR:-/run/user/$UID}" "${id:0:16}"
+  printf '%s/anarchy-shell-%s.sock\n' "${XDG_RUNTIME_DIR:-/run/user/$UID}" "${id:0:16}"
 }
 
 require_command() {
@@ -87,7 +87,7 @@ compositor_reachable() {
   [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 0
 
   # Hyprland can miss a query while it reconfigures outputs, and one miss is not
-  # a dead compositor; retry the way omarchy-launch-shell does rather than
+  # a dead compositor; retry the way anarchy-launch-shell does rather than
   # discard a whole file's runtime coverage. Only a leftover socket gets this
   # far, so the waiting is rare.
   local attempt
@@ -238,7 +238,7 @@ run_qml_fixture() {
   pass "$description"
 }
 
-# A second Omarchy shell on a scratch copy of this checkout's shell/, with a
+# A second Anarchy shell on a scratch copy of this checkout's shell/, with a
 # scratch HOME, for tests that drive or time the real shell. setup_scratch_shell
 # builds it and sets SCRATCH_ROOT (its ANARCHY_PATH), SCRATCH_HOME, SCRATCH_BIN
 # (stubs, ahead of PATH) and SCRATCH_LOG; start_scratch_shell launches it and
@@ -252,7 +252,7 @@ SCRATCH_PID=""
 
 setup_scratch_shell() {
   SCRATCH_DIR=$(mktemp -d)
-  SCRATCH_ROOT="$SCRATCH_DIR/omarchy"
+  SCRATCH_ROOT="$SCRATCH_DIR/anarchy"
   SCRATCH_HOME="$SCRATCH_DIR/home"
   SCRATCH_BIN="$SCRATCH_DIR/bin"
   SCRATCH_LOG="$SCRATCH_DIR/quickshell.log"
@@ -276,12 +276,12 @@ setup_scratch_shell() {
   done
   # Nor may it change system state over D-Bus: the battery service applies a
   # power profile when UPower reports one.
-  for name in omarchy-powerprofiles-set powerprofilesctl; do
+  for name in anarchy-powerprofiles-set powerprofilesctl; do
     printf '#!/bin/bash\nexit 0\n' >"$SCRATCH_BIN/$name"
     chmod +x "$SCRATCH_BIN/$name"
   done
   # The shell runs some commands under `bash -lc`, and a login shell resets
-  # PATH and ANARCHY_PATH from /etc/omarchy.conf, which would put the
+  # PATH and ANARCHY_PATH from /etc/anarchy.conf, which would put the
   # session's checkout and its real commands back ahead of these stubs.
   printf '#!/bin/bash\n[[ ${1:-} == "-lc" ]] && shift && set -- -c "$@"\nexec /bin/bash "$@"\n' >"$SCRATCH_BIN/bash"
   chmod +x "$SCRATCH_BIN/bash"
@@ -294,8 +294,8 @@ setup_scratch_shell() {
 # lock the real desktop.
 reset_scratch_home() {
   rm -rf "$SCRATCH_HOME"
-  mkdir -p "$SCRATCH_HOME/.local/state/omarchy/indicators"
-  touch "$SCRATCH_HOME/.local/state/omarchy/indicators/stay-awake"
+  mkdir -p "$SCRATCH_HOME/.local/state/anarchy/indicators"
+  touch "$SCRATCH_HOME/.local/state/anarchy/indicators/stay-awake"
 }
 
 # Replaces the current (sub)shell with a command in the scratch shell's
@@ -317,11 +317,11 @@ start_scratch_shell() {
 }
 
 scratch_ipc() {
-  ANARCHY_PATH="$SCRATCH_ROOT" "$ROOT/bin/omarchy-shell" "$@"
+  ANARCHY_PATH="$SCRATCH_ROOT" "$ROOT/bin/anarchy-shell" "$@"
 }
 
 scratch_ipc_quiet() {
-  ANARCHY_PATH="$SCRATCH_ROOT" "$ROOT/bin/omarchy-shell" -q "$@"
+  ANARCHY_PATH="$SCRATCH_ROOT" "$ROOT/bin/anarchy-shell" -q "$@"
 }
 
 # Waits until the scratch shell answers IPC, failing with its log when it
@@ -428,8 +428,8 @@ scratch_shell_cleanup() {
   return 0
 }
 
-# Finds the pkgbuilds/ directory of the omarchy-pkgs checkout, which some tests
-# hold Omarchy's scripts against, and sets ANARCHY_PKGS_ROOT to it. The checkout
+# Finds the pkgbuilds/ directory of the anarchy-pkgs checkout, which some tests
+# hold Anarchy's scripts against, and sets ANARCHY_PKGS_ROOT to it. The checkout
 # lives in its own repository, wherever this machine keeps it.
 #
 # ANARCHY_PKGS_PATH names it outright (the checkout or its pkgbuilds/), and then
@@ -437,7 +437,7 @@ scratch_shell_cleanup() {
 # typo can't quietly turn the package checks into skips. Without the override,
 # the usual places beside this checkout are tried, and finding none returns 1 so
 # the test can skip what needs one.
-find_omarchy_pkgs() {
+find_anarchy_pkgs() {
   local candidate
   local -a candidates pkgbuilds
 
@@ -445,9 +445,9 @@ find_omarchy_pkgs() {
     candidates=("$ANARCHY_PKGS_PATH/pkgbuilds" "$ANARCHY_PKGS_PATH")
   else
     candidates=(
-      "$ROOT/../omarchy-pkgs/pkgbuilds"
-      "$ROOT/../omarchy/omarchy-pkgs/pkgbuilds"
-      "$ROOT/../../omarchy-pkgs/pkgbuilds"
+      "$ROOT/../anarchy-pkgs/pkgbuilds"
+      "$ROOT/../anarchy/anarchy-pkgs/pkgbuilds"
+      "$ROOT/../../anarchy-pkgs/pkgbuilds"
       "$ROOT/../omacom/omarchy-pkgs/pkgbuilds"
       "$ROOT/../../omacom/omarchy-pkgs/pkgbuilds"
       "$HOME/Work/omacom/omarchy-pkgs/pkgbuilds"
@@ -464,11 +464,11 @@ find_omarchy_pkgs() {
   done
 
   [[ -z ${ANARCHY_PKGS_PATH:-} ]] ||
-    fail "ANARCHY_PKGS_PATH names an omarchy-pkgs checkout" "no */PKGBUILD under $ANARCHY_PKGS_PATH or its pkgbuilds/"
+    fail "ANARCHY_PKGS_PATH names an anarchy-pkgs checkout" "no */PKGBUILD under $ANARCHY_PKGS_PATH or its pkgbuilds/"
   return 1
 }
 
-# Fake the hardware identity omarchy-hw-platform reads: a device tree under
+# Fake the hardware identity anarchy-hw-platform reads: a device tree under
 # $1/proc and a uname in $1/bin reporting the platform's CPU. Run the code under
 # test with ANARCHY_PROC_ROOT="$1/proc" and PATH="$1/bin:$ROOT/bin:...", so the
 # real detector and its wrappers answer from the fixture.
@@ -499,25 +499,25 @@ SH
   chmod +x "$dir/bin/uname"
 }
 
-# omarchy-hw-platform ignores fixture roots when it runs as root, so a root run
+# anarchy-hw-platform ignores fixture roots when it runs as root, so a root run
 # cannot fake a platform. Skip the rest of the file there.
 require_platform_fixtures() {
   (( EUID != 0 )) && return 0
-  skip "running as root, where omarchy-hw-platform ignores fixtures; skipping $1"
+  skip "running as root, where anarchy-hw-platform ignores fixtures; skipping $1"
   exit 0
 }
 
 # A script reads the installed platform package's files from the fixed
-# /usr/share/omarchy-platform, which nothing in its environment moves. Copies
+# /usr/share/anarchy-platform, which nothing in its environment moves. Copies
 # script $1 to $2 reading fixture root $3 instead (a directory that doesn't
 # exist stands for no platform package), the way the security tests rewrite
 # other fixed paths.
 platform_root_copy() {
   local script="$1" copy="$2" fixture="$3"
 
-  sed -e "s|/usr/share/omarchy-platform|$fixture|g" "$script" >"$copy" &&
+  sed -e "s|/usr/share/anarchy-platform|$fixture|g" "$script" >"$copy" &&
     chmod +x "$copy" || fail "copy $script for a fixture platform root"
-  grep -qF -- "$fixture" "$copy" && ! grep -qF /usr/share/omarchy-platform "$copy" ||
+  grep -qF -- "$fixture" "$copy" && ! grep -qF /usr/share/anarchy-platform "$copy" ||
     fail "$(basename -- "$script") reads the platform root from the fixture"
 }
 

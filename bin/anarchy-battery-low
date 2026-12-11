@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# anarchy:summary=Send the low battery warning notification and run battery-low hooks.
+# anarchy:args=<percentage>
+# anarchy:hidden=true
+
+set -euo pipefail
+
+if (($# != 1)); then
+  echo "Usage: anarchy-battery-low <percentage>" >&2
+  exit 1
+fi
+
+level=$1
+
+anarchy-notification-send -g 󱐋 -u normal "$(anarchy-i18n battery.lowTitle)" "$(anarchy-i18n battery.lowBody "$level")" -i battery-caution -t 30000
+anarchy-hook battery-low "$level"

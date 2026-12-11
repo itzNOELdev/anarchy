@@ -9,9 +9,9 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 mock_bin=$test_tmp/bin
 log=$test_tmp/log
-state=$test_tmp/state/omarchy
+state=$test_tmp/state/anarchy
 mkdir -p "$mock_bin" "$test_tmp/run"
-for cmd in omarchy-system systemctl sudo; do
+for cmd in anarchy-system systemctl sudo; do
   printf '#!/bin/bash\necho "%s $*" >>"$LOG"\n' "$cmd" >"$mock_bin/$cmd"
 done
 chmod +x "$mock_bin"/*
@@ -19,13 +19,13 @@ echo "root=/dev/mapper/root" >"$test_tmp/cmdline"
 
 tiny() {
   LOG=$log XDG_CONFIG_HOME=$test_tmp/config XDG_STATE_HOME=$test_tmp/state XDG_RUNTIME_DIR=$test_tmp/run ANARCHY_TINY_CMDLINE=$test_tmp/cmdline \
-    PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-system-tiny" "$@"
+    PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-system-tiny" "$@"
 }
 
 # Off, a login is the desktop, and bare status doesn't arm or reboot.
 : >"$log"
 ! tiny take || fail "take fails when Tiny is off"
-[[ ! -e $test_tmp/run/omarchy-tiny ]] || fail "a desktop login isn't marked Tiny"
+[[ ! -e $test_tmp/run/anarchy-tiny ]] || fail "a desktop login isn't marked Tiny"
 [[ $(tiny) == "This session is the desktop" ]] || fail "bare command prints desktop status"
 [[ ! -e $state/tiny ]] || fail "bare command does not arm Tiny"
 ! grep -q "reboot" "$log" || fail "bare command does not reboot"
@@ -36,19 +36,19 @@ pass "a login is the desktop while Tiny is off, and bare status is non-destructi
 : >"$log"
 tiny on
 [[ -f $state/tiny ]] || fail "Tiny turns on"
-grep -qx "omarchy-system reboot" "$log" || fail "Tiny reboots into itself"
+grep -qx "anarchy-system reboot" "$log" || fail "Tiny reboots into itself"
 mkdir -p "$test_tmp/config/systemd/user/graphical-session.target.wants"
-touch "$test_tmp/config/systemd/user/graphical-session.target.wants/omarchy-speaker-tuning.service"
+touch "$test_tmp/config/systemd/user/graphical-session.target.wants/anarchy-speaker-tuning.service"
 tiny take || fail "take succeeds while Tiny is on"
-for unit in app-@autostart.service bt-agent.service omarchy-clock-resync.timer omarchy-crash-watch.service omarchy-fcitx5.service; do
-  grep -qx 'ConditionPathExists=!%t/omarchy-tiny' "$test_tmp/run/systemd/user/$unit.d/omarchy-tiny.conf" ||
+for unit in app-@autostart.service bt-agent.service anarchy-clock-resync.timer anarchy-crash-watch.service anarchy-fcitx5.service; do
+  grep -qx 'ConditionPathExists=!%t/anarchy-tiny' "$test_tmp/run/systemd/user/$unit.d/anarchy-tiny.conf" ||
     fail "Tiny keeps $unit off"
 done
-[[ ! -e $test_tmp/run/systemd/user/omarchy-sleep-lock.service.d/omarchy-tiny.conf ]] ||
-  fail "Tiny keeps omarchy-sleep-lock.service enabled so suspend signs out before sleep"
-grep -qx 'Requisite=pipewire.service' "$test_tmp/run/systemd/user/omarchy-speaker-tuning.service.d/omarchy-tiny.conf" ||
+[[ ! -e $test_tmp/run/systemd/user/anarchy-sleep-lock.service.d/anarchy-tiny.conf ]] ||
+  fail "Tiny keeps anarchy-sleep-lock.service enabled so suspend signs out before sleep"
+grep -qx 'Requisite=pipewire.service' "$test_tmp/run/systemd/user/anarchy-speaker-tuning.service.d/anarchy-tiny.conf" ||
   fail "Tiny defers speaker tuning so graphical-session.target does not wake PipeWire"
-grep -qx 'Wants=omarchy-speaker-tuning.service' "$test_tmp/run/systemd/user/pipewire.service.d/omarchy-tiny-speaker-tuning.conf" ||
+grep -qx 'Wants=anarchy-speaker-tuning.service' "$test_tmp/run/systemd/user/pipewire.service.d/anarchy-tiny-speaker-tuning.conf" ||
   fail "Tiny starts speaker tuning when PipeWire wakes on first audio use"
 grep -qx "systemctl --user stop pipewire-pulse.service wireplumber.service pipewire.service" "$log" ||
   fail "Tiny stops PipeWire services while leaving sockets active" "$(cat "$log")"
@@ -61,26 +61,26 @@ pass "Tiny lasts across logins, keeps shell/autostart units off, parks audio on 
 # off from Tiny reboots into the desktop; from the desktop it doesn't.
 : >"$log"
 tiny off
-[[ ! -e $state/tiny && ! -e $test_tmp/run/omarchy-tiny ]] || fail "off turns Tiny off"
-grep -qx "omarchy-system reboot" "$log" || fail "off reboots out of Tiny"
+[[ ! -e $state/tiny && ! -e $test_tmp/run/anarchy-tiny ]] || fail "off turns Tiny off"
+grep -qx "anarchy-system reboot" "$log" || fail "off reboots out of Tiny"
 : >"$log"
 tiny off
 ! grep -q "reboot" "$log" || fail "off from the desktop doesn't reboot"
 pass "off reboots out of Tiny, and only out of it"
 
-# omarchy.tiny on the kernel command line makes that boot Tiny alone.
-echo "root=/dev/mapper/root quiet omarchy.tiny" >"$test_tmp/cmdline"
-tiny take || fail "a boot with omarchy.tiny is Tiny"
-[[ ! -e $state/tiny ]] || fail "omarchy.tiny doesn't turn Tiny on for later boots"
-echo "root=/dev/mapper/root omarchy.tinyfoo x=omarchy.tiny" >"$test_tmp/cmdline"
-rm -f "$test_tmp/run/omarchy-tiny"
-! tiny take || fail "only omarchy.tiny itself counts"
-pass "omarchy.tiny at the boot menu makes one boot Tiny"
+# anarchy.tiny on the kernel command line makes that boot Tiny alone.
+echo "root=/dev/mapper/root quiet anarchy.tiny" >"$test_tmp/cmdline"
+tiny take || fail "a boot with anarchy.tiny is Tiny"
+[[ ! -e $state/tiny ]] || fail "anarchy.tiny doesn't turn Tiny on for later boots"
+echo "root=/dev/mapper/root anarchy.tinyfoo x=anarchy.tiny" >"$test_tmp/cmdline"
+rm -f "$test_tmp/run/anarchy-tiny"
+! tiny take || fail "only anarchy.tiny itself counts"
+pass "anarchy.tiny at the boot menu makes one boot Tiny"
 
 # Locking in Tiny signs out, which the login screen then guards.
 : >"$log"
-LOG=$log ANARCHY_TINY=1 PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-system-lock"
-grep -qx "omarchy-system logout" "$log" || fail "locking in Tiny signs out" "$(cat "$log")"
+LOG=$log ANARCHY_TINY=1 PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-system-lock"
+grep -qx "anarchy-system logout" "$log" || fail "locking in Tiny signs out" "$(cat "$log")"
 pass "locking in Tiny signs out to the login screen"
 
 # Tiny's Hyprland config disables animations, Xwayland, startup_hold_layer,
@@ -88,10 +88,10 @@ pass "locking in Tiny signs out to the login screen"
 # commands. A chosen dictation backend is installed here, so only Tiny keeps
 # its keys and its own Hyprland integration out.
 require_command lua
-mkdir -p "$test_tmp/home/.config/omarchy/defaults" "$test_tmp/home/.config/fakedict"
-echo fakedict >"$test_tmp/home/.config/omarchy/defaults/dictation"
+mkdir -p "$test_tmp/home/.config/anarchy/defaults" "$test_tmp/home/.config/fakedict"
+echo fakedict >"$test_tmp/home/.config/anarchy/defaults/dictation"
 echo 'dictation_backend_loaded = true' >"$test_tmp/home/.config/fakedict/shortcuts.lua"
-for cmd in fakedict omarchy-dictation-fakedict; do
+for cmd in fakedict anarchy-dictation-fakedict; do
   printf '#!/bin/bash\n' >"$mock_bin/$cmd"
 done
 chmod +x "$mock_bin"/*
@@ -117,16 +117,16 @@ hl = setmetatable({
   get_active_window = function() return nil end,
 }, { __index = function() return function() return {} end end })
 
-require("default.hypr.omarchy")
+require("default.hypr.anarchy")
 o.exec_on_start("user-startup")
 for _, fn in ipairs(start_fns) do fn() end
 
-assert(not ran["omarchy-launch-shell"], "Tiny does not launch the shell")
+assert(not ran["anarchy-launch-shell"], "Tiny does not launch the shell")
 assert(not ran["user-startup"], "Tiny skips user start-ups")
-assert(not ran["omarchy-launch-terminal"], "Tiny does not launch a terminal")
-assert(ran["omarchy-provision-next-boot"], "Tiny runs queued next-boot work")
+assert(not ran["anarchy-launch-terminal"], "Tiny does not launch a terminal")
+assert(ran["anarchy-provision-next-boot"], "Tiny runs queued next-boot work")
 for cmd in pairs(ran) do
-  assert(not cmd:find("omarchy-drive-automount", 1, true), "Tiny does not run drive automount: " .. cmd)
+  assert(not cmd:find("anarchy-drive-automount", 1, true), "Tiny does not run drive automount: " .. cmd)
   assert(not cmd:find("uwsm-app", 1, true), "Tiny does not launch via uwsm-app: " .. cmd)
 end
 assert(o.launch("foot"):find("^systemd%-run "), "Tiny launches via systemd-run instead of uwsm-app")
@@ -145,7 +145,7 @@ assert(sync_gsettings == false, "Tiny disables GSettings cursor theme sync")
 
 for _, b in ipairs(binds) do
   assert(not (type(b.d) == "table" and b.d.global), "Tiny binds no shell global shortcuts")
-  assert(not (type(b.d) == "table" and tostring(b.d.exec):find("omarchy-dictation", 1, true)), "Tiny binds no dictation keys")
+  assert(not (type(b.d) == "table" and tostring(b.d.exec):find("anarchy-dictation", 1, true)), "Tiny binds no dictation keys")
 end
 assert(not o.dictation_installed(), "Tiny has no dictation to bind keys to")
 assert(not dictation_backend_loaded, "Tiny does not load the dictation backend's Hyprland integration")
@@ -159,7 +159,7 @@ printf 'Battery\n' >"$test_tmp/power/BAT0/type"
 printf '1\n' >"$test_tmp/power/hidpp_battery_0/present"
 printf 'Battery\n' >"$test_tmp/power/hidpp_battery_0/type"
 printf 'Device\n' >"$test_tmp/power/hidpp_battery_0/scope"
-echo "root=/dev/mapper/root omarchy.tiny" >"$test_tmp/tiny-cmdline"
+echo "root=/dev/mapper/root anarchy.tiny" >"$test_tmp/tiny-cmdline"
 login_env() {
   env -i HOME="$test_tmp/home" ANARCHY_POWER_SUPPLY_PATH="$test_tmp/power" XDG_STATE_HOME="$test_tmp/state" XDG_RUNTIME_DIR="$test_tmp/run" \
     ANARCHY_TINY_CMDLINE="$1" PATH="$mock_bin:$ROOT/bin:$PATH" LOG="$log" \
@@ -239,7 +239,7 @@ pass "Tiny without a battery of its own runs no idle timer"
 # Tiny's background: the screen takes the top-left pixel, so that is the theme's
 # background; the logo's top and bottom rows take the shutdown icon's first and
 # last bands, and TINY the foreground.
-PATH="$ROOT/bin:$PATH" python3 -I - "$ROOT/bin/omarchy-theme-set-tiny" "$ROOT/default/hypr/tiny.pam" <<'PY' || fail "Tiny's background draws the logo in the shutdown icon's bands on the theme"
+PATH="$ROOT/bin:$PATH" python3 -I - "$ROOT/bin/anarchy-theme-set-tiny" "$ROOT/default/hypr/tiny.pam" <<'PY' || fail "Tiny's background draws the logo in the shutdown icon's bands on the theme"
 import sys
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
@@ -254,7 +254,7 @@ width, height = int(fields["WIDTH"]), int(fields["HEIGHT"])
 assert fields["DEPTH"] == "3" and len(pixels) == width * height * 3
 rows = [{pixels[(y * width + x) * 3:(y * width + x) * 3 + 3] for x in range(width)} for y in range(height)]
 
-colors = tiny.subprocess.run(["omarchy-theme-logo-colors", "e68e0d"], capture_output=True, text=True).stdout.split()
+colors = tiny.subprocess.run(["anarchy-theme-logo-colors", "e68e0d"], capture_output=True, text=True).stdout.split()
 first, last = bytes.fromhex(colors[0][1:]), bytes.fromhex(colors[-1][1:])
 assert first != last and pixels[:3] == bytes.fromhex("102030")
 logo = [y for y in range(height) if first in rows[y] or last in rows[y]]
@@ -267,9 +267,9 @@ pass "Tiny's background draws the logo in the shutdown icon's bands on the theme
 # instead of failing the command that sent it.
 printf '#!/bin/bash\necho "busctl $*" >>"$LOG"\nexit 1\n' >"$mock_bin/busctl"
 chmod +x "$mock_bin/busctl"
-touch "$test_tmp/run/omarchy-tiny"
+touch "$test_tmp/run/anarchy-tiny"
 : >"$log"
-LOG=$log XDG_RUNTIME_DIR=$test_tmp/run PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-notification-send" "Animations enabled" ||
+LOG=$log XDG_RUNTIME_DIR=$test_tmp/run PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-notification-send" "Animations enabled" ||
   fail "a notification in Tiny succeeds"
 ! grep -q busctl "$log" || fail "a notification in Tiny calls no notification server"
 pass "Tiny drops notifications quietly"

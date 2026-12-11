@@ -10,7 +10,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 stub_bin="$test_tmp/bin"
 eval_out="$test_tmp/hyprctl-eval"
 home_dir="$test_tmp/home"
-state_dir="$home_dir/.local/state/omarchy"
+state_dir="$home_dir/.local/state/anarchy"
 monitor_lua="$home_dir/.config/hypr/monitors.lua"
 settings_file="$state_dir/monitors/settings"
 scale_log="$state_dir/monitors/scaling"
@@ -61,21 +61,21 @@ run_scaling() {
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     ANARCHY_TEST_HYPRCTL_EVAL_OUT="$eval_out" \
     ANARCHY_TEST_MONITOR_SCALE="${ANARCHY_TEST_MONITOR_SCALE:-2}" \
-    "$ROOT/bin/omarchy-hyprland-monitor-scaling" "$@"
+    "$ROOT/bin/anarchy-hyprland-monitor-scaling" "$@"
 }
 
 run_resolution() {
   HOME="$home_dir" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     ANARCHY_TEST_HYPRCTL_EVAL_OUT="$eval_out" \
-    "$ROOT/bin/omarchy-hyprland-monitor-resolution" "$@"
+    "$ROOT/bin/anarchy-hyprland-monitor-resolution" "$@"
 }
 
 run_layout() {
   HOME="$home_dir" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     ANARCHY_TEST_HYPRCTL_EVAL_OUT="$eval_out" \
-    "$ROOT/bin/omarchy-hyprland-monitor-layout" "$@"
+    "$ROOT/bin/anarchy-hyprland-monitor-layout" "$@"
 }
 
 fresh
@@ -271,7 +271,7 @@ run_rotate() {
   HOME="$home_dir" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     ANARCHY_TEST_HYPRCTL_EVAL_OUT="$eval_out" \
-    "$ROOT/bin/omarchy-hyprland-monitor-rotate" "$@"
+    "$ROOT/bin/anarchy-hyprland-monitor-rotate" "$@"
 }
 
 # A quarter turn stands the monitor on its side, and its neighbour closes in on
@@ -326,19 +326,19 @@ pass "monitor layout untangles a pile-up a third screen blocks"
 # place (here a flag it doesn't know, shifting a connector into the scale)
 # saves nothing.
 fresh
-if HOME="$home_dir" PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-hyprland-monitor-persist" --other eDP-1 2 2>/dev/null; then
+if HOME="$home_dir" PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hyprland-monitor-persist" --other eDP-1 2 2>/dev/null; then
   fail "monitor persist refuses a setting with a value out of place"
 fi
 [[ ! -e $settings_file ]] || fail "monitor persist saves nothing when it refuses"
 pass "monitor persist refuses a setting that would misconfigure the monitor"
 
 # An older monitors.lua gets the new template on top and keeps everything that
-# isn't one of Omarchy's own lines, exactly as written: rules, changed values,
+# isn't one of Anarchy's own lines, exactly as written: rules, changed values,
 # block comments, conditionals.
 template="$ROOT/config/hypr/monitors.lua"
 
 run_upgrade() {
-  HOME="$home_dir" PATH="$stub_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" "$ROOT/bin/omarchy-hyprland-monitor-config-upgrade"
+  HOME="$home_dir" PATH="$stub_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" "$ROOT/bin/anarchy-hyprland-monitor-config-upgrade"
 }
 
 kept_lines() {
@@ -365,8 +365,8 @@ old_monitor_lua <<'LUA'
 -- Monitor scale is Hyprland's scale for the output. It sizes everything
 -- Wayland-native, accepts fractions (1.6, 1.75), and applies immediately.
 -- "auto" lets Hyprland pick per display.
-local omarchy_monitor_scale = "auto"
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
+local anarchy_monitor_scale = "auto"
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = anarchy_monitor_scale })
 hl.monitor({ output = "DP-1", mode = "5120x2880@60", position = "0x0", scale = 2 })
 
 -- Configure a specific monitor.
@@ -378,8 +378,8 @@ if os.getenv("DOCKED") then
   hl.monitor({ output = "DP-3", mode = "preferred", position = "auto", scale = 1.5 })
 end
 
-local omarchy_gdk_scale = 2
-hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
+local anarchy_gdk_scale = 2
+hl.env("GDK_SCALE", tostring(anarchy_gdk_scale))
 hl.config({ misc = { vrr = 0 } })
 LUA
 cp "$monitor_lua" "$test_tmp/old-monitors.lua"
@@ -395,7 +395,7 @@ if os.getenv("DOCKED") then
 end
 
 hl.config({ misc = { vrr = 0 } })'
-[[ $(kept_lines) == "$expected" ]] || fail "monitors upgrade keeps everything but Omarchy's own lines, as written" "actual:"$'\n'"$(kept_lines)"
+[[ $(kept_lines) == "$expected" ]] || fail "monitors upgrade keeps everything but Anarchy's own lines, as written" "actual:"$'\n'"$(kept_lines)"
 lua_loads "$monitor_lua" || fail "monitors upgrade leaves a config Lua can load"
 (( $(backup_count) == 1 )) && cmp -s "${monitor_lua%/*}"/monitors.lua.bak.* "$test_tmp/old-monitors.lua" ||
   fail "monitors upgrade keeps the old file as a backup"
@@ -405,18 +405,18 @@ pass "monitors upgrade keeps an older monitors.lua's own lines under the new tem
 # another line still uses.
 old_monitor_lua <<'LUA'
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-local omarchy_monitor_scale = 1.6
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
-local omarchy_gdk_scale = 2
-hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
-hl.env("QT_SCALE_FACTOR", tostring(omarchy_gdk_scale))
+local anarchy_monitor_scale = 1.6
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = anarchy_monitor_scale })
+local anarchy_gdk_scale = 2
+hl.env("GDK_SCALE", tostring(anarchy_gdk_scale))
+hl.env("QT_SCALE_FACTOR", tostring(anarchy_gdk_scale))
 LUA
 run_upgrade
-expected='local omarchy_monitor_scale = 1.6
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
-local omarchy_gdk_scale = 2
-hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
-hl.env("QT_SCALE_FACTOR", tostring(omarchy_gdk_scale))'
+expected='local anarchy_monitor_scale = 1.6
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = anarchy_monitor_scale })
+local anarchy_gdk_scale = 2
+hl.env("GDK_SCALE", tostring(anarchy_gdk_scale))
+hl.env("QT_SCALE_FACTOR", tostring(anarchy_gdk_scale))'
 [[ $(kept_lines) == "$expected" ]] ||
   fail "monitors upgrade keeps a changed default, and a default still in use" "actual:"$'\n'"$(kept_lines)"
 pass "monitors upgrade keeps changed defaults and ones still in use"

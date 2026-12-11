@@ -164,7 +164,7 @@
   "bar.nightLight": "Yövalo",
   "bar.passwordlessSudoDisableFailed": "Salasanattoman sudo-käytön poistaminen epäonnistui",
   "bar.passwordlessSudoDisableFailedBody": "Tarkista sudo-asetukset ja yritä uudelleen.",
-  "bar.pendingUpdates": "Odottavat Omarchy-päivitykset",
+  "bar.pendingUpdates": "Odottavat Anarchy-päivitykset",
   "bar.remoteSession": "Etäistunto",
   "bar.remoteSessionFrom": "Etäistunto lähteestä %1",
   "bar.screenRecording": "Näytöntallennus",

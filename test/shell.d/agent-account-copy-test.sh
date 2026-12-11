@@ -9,7 +9,7 @@ require_command jq
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 mkdir -p "$test_tmp/bin"
-cat >"$test_tmp/bin/omarchy-agent-usage-update" <<'SH'
+cat >"$test_tmp/bin/anarchy-agent-usage-update" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$ANARCHY_TEST_REFRESH"
 SH
@@ -24,7 +24,7 @@ python3 - <<'PY'
 import base64, contextlib, copy, ctypes, importlib.machinery, importlib.util, io, json, os, subprocess, sys
 from pathlib import Path
 
-loader = importlib.machinery.SourceFileLoader("transfer", str(Path(os.environ["ANARCHY_PATH"]) / "bin/omarchy-agent-account-transfer"))
+loader = importlib.machinery.SourceFileLoader("transfer", str(Path(os.environ["ANARCHY_PATH"]) / "bin/anarchy-agent-account-transfer"))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 transfer = importlib.util.module_from_spec(spec)
 loader.exec_module(transfer)
@@ -201,7 +201,7 @@ transfer.write_json(Path.home() / ".claude.json", {"mcpServers": {"local": "inte
 code = """
 import importlib.machinery, importlib.util, json, os, sys
 from pathlib import Path
-loader = importlib.machinery.SourceFileLoader("transfer", str(Path(os.environ["ANARCHY_PATH"]) / "bin/omarchy-agent-account-transfer"))
+loader = importlib.machinery.SourceFileLoader("transfer", str(Path(os.environ["ANARCHY_PATH"]) / "bin/anarchy-agent-account-transfer"))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 transfer = importlib.util.module_from_spec(spec)
 loader.exec_module(transfer)
@@ -278,14 +278,14 @@ assert state.load("claude")["threshold"] == 95
 # An older installed receiver lacks name synchronization. Use the destination's
 # own backend for the new receiver so additional registry fields survive.
 machine("newer-backend")
-backend_root = root / "newer-omarchy"
+backend_root = root / "newer-anarchy"
 (backend_root / "bin").mkdir(parents=True)
-backend_source = (Path(os.environ["ANARCHY_PATH"]) / "bin/omarchy-agent-account-state").read_text()
+backend_source = (Path(os.environ["ANARCHY_PATH"]) / "bin/anarchy-agent-account-state").read_text()
 backend_source = backend_source.replace('return {"active": "main",', 'return {"futureSetting": "keep", "active": "main",')
-(backend_root / "bin/omarchy-agent-account-state").write_text(backend_source)
+(backend_root / "bin/anarchy-agent-account-state").write_text(backend_source)
 old_receiver = root / "old-receiver-bin"
 old_receiver.mkdir()
-command = old_receiver / "omarchy-agent-account-transfer"
+command = old_receiver / "anarchy-agent-account-transfer"
 command.write_text("#!/bin/bash\nexit 1\n")
 command.chmod(0o755)
 child_env = dict(os.environ, ANARCHY_PATH=str(backend_root), PATH=str(old_receiver) + ":" + str(root / "bin"))
@@ -298,10 +298,10 @@ assert state.read_json(state.registry_path("claude"))["futureSetting"] == "keep"
 # sent receiver runs beside that destination's own backend, which has no
 # seating.
 machine("older-backend")
-backend_root = root / "older-omarchy"
+backend_root = root / "older-anarchy"
 (backend_root / "bin").mkdir(parents=True)
-older_source = (Path(os.environ["ANARCHY_PATH"]) / "bin/omarchy-agent-account-state").read_text().replace("\nif __name__ ==", "\nSEATED = set()\ndel settle, login_home, prepare_store\nif __name__ ==")
-(backend_root / "bin/omarchy-agent-account-state").write_text(older_source)
+older_source = (Path(os.environ["ANARCHY_PATH"]) / "bin/anarchy-agent-account-state").read_text().replace("\nif __name__ ==", "\nSEATED = set()\ndel settle, login_home, prepare_store\nif __name__ ==")
+(backend_root / "bin/anarchy-agent-account-state").write_text(older_source)
 child_env = dict(os.environ, ANARCHY_PATH=str(backend_root), PATH=str(old_receiver) + ":" + str(root / "bin"))
 result = subprocess.run(["/usr/bin/python3", "-I", "-c", transfer.RECEIVER_BOOTSTRAP], input=json.dumps(bundle), text=True, capture_output=True, env=child_env)
 assert result.returncode == 0, result.stderr
@@ -310,7 +310,7 @@ assert {a["label"] for a in state.load("claude")["accounts"]} == {"Personal", "W
 # A missing optional refresh command must not undo a completed import.
 machine("no-updater")
 no_updater_env = dict(os.environ, PATH="")
-bundle["backend"] = (Path(os.environ["ANARCHY_PATH"]) / "bin/omarchy-agent-account-state").read_text()
+bundle["backend"] = (Path(os.environ["ANARCHY_PATH"]) / "bin/anarchy-agent-account-state").read_text()
 result = subprocess.run(["/usr/bin/python3", "-I", "-c", transfer.RECEIVER_BOOTSTRAP], input=json.dumps(bundle), text=True, capture_output=True, env=no_updater_env)
 assert result.returncode == 0, result.stderr
 assert "usage refresh could not start" in result.stderr
@@ -358,7 +358,7 @@ cat >"$test_tmp/run-receiver.py" <<'PYRECEIVER'
 import os, shlex, subprocess, sys
 outer = shlex.split(sys.argv[1])
 assert outer[:5] == ["/bin/bash", "--noprofile", "--norc", "-p", "-c"]
-prefix = ". /etc/profile.d/omarchy.sh 2>/dev/null; exec "
+prefix = ". /etc/profile.d/anarchy.sh 2>/dev/null; exec "
 assert outer[5].startswith(prefix)
 inner = shlex.split(outer[5][len(prefix):])
 assert inner[:3] == ["/usr/bin/python3", "-I", "-c"]
@@ -380,30 +380,30 @@ exit 99
 SH
 printf 'raise RuntimeError("unexpected home module")\n' >"$test_tmp/ssh-destination/json.py"
 # The mock SSH receiver sets BASH_ENV; the sender keeps its normal environment.
-HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" omarchy-agent-account-copy user@remote claude >"$test_tmp/copy-output"
+HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" anarchy-agent-account-copy user@remote claude >"$test_tmp/copy-output"
 [[ $(sed -n '4p' "$test_tmp/ssh-args") == "/bin/bash --noprofile --norc -p -c "* ]] || fail "SSH invokes an isolated receiver shell"
-[[ $(jq '.accounts | length' "$test_tmp/ssh-destination/state/omarchy/agents/accounts/claude.json") == 3 ]] || fail "SSH copy imports all three Claude subscriptions"
+[[ $(jq '.accounts | length' "$test_tmp/ssh-destination/state/anarchy/agents/accounts/claude.json") == 3 ]] || fail "SSH copy imports all three Claude subscriptions"
 [[ $(cat "$test_tmp/copy-output") != *fake-* ]] || fail "copy output contains no tokens"
-[[ ! -e $test_tmp/ssh-destination/state/omarchy/agents/accounts/codex.json ]] || fail "provider selection excludes other subscriptions"
+[[ ! -e $test_tmp/ssh-destination/state/anarchy/agents/accounts/codex.json ]] || fail "provider selection excludes other subscriptions"
 pass "SSH streams selected accounts to the receiver without exposing tokens"
 
-HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" omarchy-agent-account-copy --replace user@remote claude >"$test_tmp/replace-output"
+HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" anarchy-agent-account-copy --replace user@remote claude >"$test_tmp/replace-output"
 [[ $(cat "$test_tmp/ssh-args") == *"--replace"* ]] || fail "replacement requires an explicit option"
 pass "SSH copy forwards explicit replacement"
 
 rm -f "$test_tmp/ssh-args"
-if HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" omarchy-agent-account-copy user@remote unknown >"$test_tmp/bad-output" 2>&1; then
+if HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" anarchy-agent-account-copy user@remote unknown >"$test_tmp/bad-output" 2>&1; then
   fail "invalid providers fail before SSH"
 fi
 [[ ! -e $test_tmp/ssh-args ]] || fail "invalid providers do not start SSH"
 pass "invalid providers do not start SSH"
 
-HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" omarchy-agent-account-copy user@remote --replace claude >"$test_tmp/replace-after-output"
+HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" anarchy-agent-account-copy user@remote --replace claude >"$test_tmp/replace-after-output"
 [[ $(cat "$test_tmp/ssh-args") == *"--replace"* ]] || fail "replacement can appear after the host"
 pass "replacement can appear after the host"
 
 # Prefer an installed destination receiver rather than an older bundled backend.
-cat >"$test_tmp/bin/omarchy-agent-account-transfer" <<'SH'
+cat >"$test_tmp/bin/anarchy-agent-account-transfer" <<'SH'
 #!/bin/bash
 if [[ $1 == "capabilities" ]]; then
   printf '{"streamVersion":1,"sourceNames":true}\n'
@@ -412,10 +412,10 @@ fi
 printf '%s\n' "$*" >"$ANARCHY_TEST_ROOT/preferred-receiver"
 /usr/bin/python3 -c 'import json,sys; assert json.load(sys.stdin)["version"] == 1'
 SH
-chmod +x "$test_tmp/bin/omarchy-agent-account-transfer"
-HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" "$ROOT/bin/omarchy-agent-account-transfer" bundle claude | /usr/bin/python3 -I -c "$(HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" /usr/bin/python3 - <<'PYBOOT'
+chmod +x "$test_tmp/bin/anarchy-agent-account-transfer"
+HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" "$ROOT/bin/anarchy-agent-account-transfer" bundle claude | /usr/bin/python3 -I -c "$(HOME="$test_tmp/source" XDG_STATE_HOME="$test_tmp/source/state" /usr/bin/python3 - <<'PYBOOT'
 import importlib.machinery, importlib.util, os
-loader=importlib.machinery.SourceFileLoader("transfer",os.environ["ANARCHY_PATH"]+"/bin/omarchy-agent-account-transfer")
+loader=importlib.machinery.SourceFileLoader("transfer",os.environ["ANARCHY_PATH"]+"/bin/anarchy-agent-account-transfer")
 spec=importlib.util.spec_from_loader(loader.name,loader)
 m=importlib.util.module_from_spec(spec);loader.exec_module(m)
 print(m.RECEIVER_BOOTSTRAP)

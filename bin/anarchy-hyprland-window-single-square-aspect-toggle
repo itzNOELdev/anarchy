@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# anarchy:summary=Toggle single-window square aspect ratio.
+
+case $(anarchy-hyprland-toggle single-window-aspect-ratio) in
+  on) anarchy-notification-send -g  "$(anarchy-i18n window.squareOn)" ;;
+  off) anarchy-notification-send -g  "$(anarchy-i18n window.squareOff)" ;;
+esac

@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// One screen of the splash, laid out as the Omarchy Plymouth theme laid it
+// One screen of the splash, laid out as the Anarchy Plymouth theme laid it
 // out: the logo centred, the unlock field 40px under it with the lock to its
 // left, and the progress bar where the field was. Clicking the eye inside the
 // field's right edge (or pressing Tab) toggles showing the password instead of
@@ -29,10 +29,10 @@ PanelWindow {
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-  WlrLayershell.namespace: "omarchy-splash"
+  WlrLayershell.namespace: "anarchy-splash"
   color: colors.background
 
-  // The one font the boot image carries (etc/initcpio/install/omarchy-splash),
+  // The one font the boot image carries (etc/initcpio/install/anarchy-splash),
   // at the same path in the real root for the login screen.
   FontLoader {
     id: mono

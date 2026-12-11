@@ -1,4 +1,4 @@
-: "${ANARCHY_PATH:=/usr/share/omarchy}"
+: "${ANARCHY_PATH:=/usr/share/anarchy}"
 source "$ANARCHY_PATH/default/bash/envs"
 source "$ANARCHY_PATH/default/bash/shell"
 source "$ANARCHY_PATH/default/bash/aliases"

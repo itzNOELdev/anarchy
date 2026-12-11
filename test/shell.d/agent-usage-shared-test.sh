@@ -1336,7 +1336,7 @@ check("a session header nested deeper than the parser goes names no parent inste
 # --------------------------------------------------------------- accounts
 
 os.environ["XDG_STATE_HOME"] = str(work / "state")
-registry = work / "state" / "omarchy" / "agents" / "accounts" / "demo.json"
+registry = work / "state" / "anarchy" / "agents" / "accounts" / "demo.json"
 registry.parent.mkdir(parents=True)
 registry.write_text(json.dumps({"accounts": [{"id": "main", "primary": True}], "active": "main"}))
 check("a registry with one account adds nothing to the record", collectors.registered_accounts("demo") == [])

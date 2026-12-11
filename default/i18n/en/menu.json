@@ -649,8 +649,8 @@
   "learn.keybindings": {
     "label": "Keybindings"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "remove": {
     "label": "Remove"
@@ -1255,7 +1255,7 @@
     "label": "Suspend"
   },
   "system.tiny": {
-    "description": "Hyprland alone, for little memory or as a way back in. Nothing locks on sleep. Until omarchy system tiny off",
+    "description": "Hyprland alone, for little memory or as a way back in. Nothing locks on sleep. Until anarchy system tiny off",
     "label": "Reboot into Tiny"
   },
   "trigger": {
@@ -1478,8 +1478,8 @@
   "update.icons": {
     "label": "Extra Icons"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.password": {
     "label": "Password"

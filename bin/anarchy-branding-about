@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# anarchy:summary=Edit, set, or reset About branding
+# anarchy:group=branding
+# anarchy:name=about
+# anarchy:args=<image|text|reset>
+# anarchy:examples=anarchy branding about image | anarchy branding about text | anarchy branding about reset
+
+set -euo pipefail
+
+case "${1:-}" in
+image)
+  image=$(anarchy-file-select --title "$(anarchy-i18n branding.pickAboutImage)" --extensions "png svg")
+  if anarchy-transcode-ascii "$image" ~/.config/anarchy/branding/about.txt --width 54 --height 26; then
+    anarchy-launch-about >/dev/null 2>&1
+  fi
+  ;;
+text)
+  anarchy-launch-editor ~/.config/anarchy/branding/about.txt >/dev/null 2>&1 && anarchy-launch-about >/dev/null 2>&1
+  ;;
+reset)
+  cp "$ANARCHY_PATH/icon.txt" ~/.config/anarchy/branding/about.txt && anarchy-launch-about >/dev/null 2>&1
+  ;;
+*)
+  echo "Usage: anarchy-branding-about <image|text|reset>" >&2
+  exit 1
+  ;;
+esac

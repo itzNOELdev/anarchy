@@ -98,7 +98,7 @@ fi
 pass "tray menu sends DBusMenu clicked event"
 
 # A Wine item publishes no D-Bus menu, so the bar asks it to draw its own
-# through omarchy-tray-context-menu. Wine places that menu at X11 root
+# through anarchy-tray-context-menu. Wine places that menu at X11 root
 # coordinates, so the helper converts the pointer from Hyprland's layout.
 # The pointer here is near the bottom of a portrait monitor at scale 2:
 # Hyprland reports a mode's unrotated size, and Xwayland the rotated one.
@@ -137,7 +137,7 @@ printf 'Monitors: 2\n 0: +DP-1 1920/530x1080/300+0+0  DP-1\n 1: +DP-2 2160/340x3
 SH
 chmod +x "$stub_bin/hyprctl" "$stub_bin/xrandr"
 
-if ! PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-tray-context-menu" wine-omarchy-test-0; then
+if ! PATH="$stub_bin:$PATH" "$ROOT/bin/anarchy-tray-context-menu" wine-anarchy-test-0; then
   fail "tray context menu helper finds the item without a D-Bus menu"
 fi
 
@@ -164,7 +164,7 @@ for _ in {1..50}; do
   sleep 0.1
 done
 
-if PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-tray-context-menu" wine-omarchy-test-0 2>/dev/null ||
+if PATH="$stub_bin:$PATH" "$ROOT/bin/anarchy-tray-context-menu" wine-anarchy-test-0 2>/dev/null ||
   [[ -e $context_menu_result || -e $twin_result ]]; then
   fail "tray context menu helper opens no menu when two items share an Id"
 fi
@@ -196,7 +196,7 @@ start_silent_item() {
 python_binary=$(readlink -f "$(command -v python)")
 start_silent_item "$python_binary"
 rm -f "$context_menu_result"
-if ! PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-tray-context-menu" wine-omarchy-test-0 || [[ ! -s $context_menu_result ]]; then
+if ! PATH="$stub_bin:$PATH" "$ROOT/bin/anarchy-tray-context-menu" wine-anarchy-test-0 || [[ ! -s $context_menu_result ]]; then
   fail "tray context menu opens while a native tray app doesn't answer"
 fi
 pass "tray context menu opens while a native tray app doesn't answer"
@@ -208,7 +208,7 @@ cp "$python_binary" "$TMPDIR/wine-preloader"
 start_silent_item "$TMPDIR/wine-preloader"
 rm "$TMPDIR/wine-preloader"
 rm -f "$context_menu_result"
-if PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-tray-context-menu" wine-omarchy-test-0 2>/dev/null ||
+if PATH="$stub_bin:$PATH" "$ROOT/bin/anarchy-tray-context-menu" wine-anarchy-test-0 2>/dev/null ||
   [[ -e $context_menu_result ]]; then
   fail "tray context menu helper opens no menu while a Wine app doesn't answer"
 fi

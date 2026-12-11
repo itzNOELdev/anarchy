@@ -16,7 +16,7 @@ log_file="$tmpdir/hyprctl.log"
 marker="$tmpdir/marker"
 mkdir -p "$stub_dir" "$home_dir" "$xdg_decoy"
 
-state_dir="$home_dir/.local/state/omarchy/toggles/hypr"
+state_dir="$home_dir/.local/state/anarchy/toggles/hypr"
 name_file="$state_dir/touchpad-disabled-name"
 state_lua="$state_dir/touchpad-disabled.lua"
 
@@ -29,20 +29,20 @@ esac
 EOF
 chmod +x "$stub_dir/hyprctl"
 
-cat >"$stub_dir/omarchy-osd" <<'EOF'
+cat >"$stub_dir/anarchy-osd" <<'EOF'
 #!/bin/bash
 :
 EOF
-chmod +x "$stub_dir/omarchy-osd"
+chmod +x "$stub_dir/anarchy-osd"
 
 stub_device() {
   local kind=$1
   local name=$2
-  cat >"$stub_dir/omarchy-hw-$kind" <<EOF
+  cat >"$stub_dir/anarchy-hw-$kind" <<EOF
 #!/bin/bash
 printf '%s\n' '$name'
 EOF
-  chmod +x "$stub_dir/omarchy-hw-$kind"
+  chmod +x "$stub_dir/anarchy-hw-$kind"
 }
 
 # XDG_STATE_HOME deliberately points away from HOME everywhere below: the
@@ -54,7 +54,7 @@ run_toggle() {
     XDG_STATE_HOME="$xdg_decoy" \
     HYPRCTL_LOG="$log_file" \
     PATH="$stub_dir:$ROOT/bin:$PATH" \
-    "$ROOT/bin/omarchy-toggle-input-device" "$@"
+    "$ROOT/bin/anarchy-toggle-input-device" "$@"
 }
 
 assert_decoy_untouched() {
@@ -196,11 +196,11 @@ assert(seen[1].name == poc)
 LUA
 pass "PoC device name cannot execute via eval or reload"
 
-cat >"$stub_dir/omarchy-hw-touchpad" <<'EOF'
+cat >"$stub_dir/anarchy-hw-touchpad" <<'EOF'
 #!/bin/bash
 printf 'evil\nname\n'
 EOF
-chmod +x "$stub_dir/omarchy-hw-touchpad"
+chmod +x "$stub_dir/anarchy-hw-touchpad"
 
 rm -f "$name_file"
 set +e
@@ -220,11 +220,11 @@ set -e
 [[ ! -e $name_file ]] || fail "enable clears persisted state even with an invalid device name"
 pass "a bad device name cannot wedge the persisted disable"
 
-cat >"$stub_dir/omarchy-hw-touchpad" <<'EOF'
+cat >"$stub_dir/anarchy-hw-touchpad" <<'EOF'
 #!/bin/bash
 :
 EOF
-chmod +x "$stub_dir/omarchy-hw-touchpad"
+chmod +x "$stub_dir/anarchy-hw-touchpad"
 
 set +e
 run_toggle touchpad off >/dev/null 2>&1
@@ -239,7 +239,7 @@ pass "disable errors when no device is found"
 # must not source it. toggles.lua excludes those two names from require_all, so the
 # payload never runs, while a current name-file disable still applies.
 reload_home="$tmpdir/reload-home"
-reload_state="$reload_home/.local/state/omarchy/toggles/hypr"
+reload_state="$reload_home/.local/state/anarchy/toggles/hypr"
 mkdir -p "$reload_state"
 reload_marker="$tmpdir/reload-executed"
 rm -f "$reload_marker"

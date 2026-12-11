@@ -12,15 +12,15 @@ require_command jq
 require_command lua
 require_command python3
 
-jq empty "$ROOT/config/omarchy/shell.json"
+jq empty "$ROOT/config/anarchy/shell.json"
 pass "default shell.json is valid JSON"
 
-jq -e '.version == 1 and ([.bar.layout[("left", "centerBegin", "center", "centerEnd", "right")] | type == "array"] | all)' "$ROOT/config/omarchy/shell.json" >/dev/null
+jq -e '.version == 1 and ([.bar.layout[("left", "centerBegin", "center", "centerEnd", "right")] | type == "array"] | all)' "$ROOT/config/anarchy/shell.json" >/dev/null
 pass "default shell.json has versioned bar layout"
 
 # Every CLI write goes through the normalizer, which keeps every bar section a
 # list, the ones beside the center box included.
-normalized=$(ANARCHY_PATH="$ROOT" bash -c 'source "$ANARCHY_PATH/bin/omarchy-shell-config" && jq -c "$NORMALIZE | .bar.layout" <<<"{\"bar\":{\"layout\":{\"centerBegin\":null}}}"')
+normalized=$(ANARCHY_PATH="$ROOT" bash -c 'source "$ANARCHY_PATH/bin/anarchy-shell-config" && jq -c "$NORMALIZE | .bar.layout" <<<"{\"bar\":{\"layout\":{\"centerBegin\":null}}}"')
 [[ $normalized == '{"centerBegin":[],"left":[],"center":[],"centerEnd":[],"right":[]}' ]] ||
   fail "shell config normalizer keeps every bar section a list" "$normalized"
 pass "shell config normalizer keeps every bar section a list"
@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 
 root = Path(os.environ["ROOT"])
-config = json.loads((root / "config/omarchy/shell.json").read_text())
+config = json.loads((root / "config/anarchy/shell.json").read_text())
 manifests = {}
 for manifest_path in (root / "shell/plugins").glob("**/*.manifest.json"):
   data = json.loads(manifest_path.read_text())
@@ -49,7 +49,7 @@ missing = []
 bad = []
 for entry in entries:
   widget_id = entry["id"] if isinstance(entry, dict) else str(entry)
-  if not widget_id.startswith("omarchy."):
+  if not widget_id.startswith("anarchy."):
     continue
 
   row = manifests.get(widget_id)
@@ -75,8 +75,8 @@ if missing or bad:
 PY
 pass "default bar widget ids resolve to manifests and entry points"
 
-# The PKGBUILDs live in the omarchy-pkgs checkout, wherever this machine keeps it.
-if find_omarchy_pkgs; then
+# The PKGBUILDs live in the anarchy-pkgs checkout, wherever this machine keeps it.
+if find_anarchy_pkgs; then
   ROOT="$ROOT" ANARCHY_PKGS_ROOT="$ANARCHY_PKGS_ROOT" python3 <<'PY'
 import os
 import re
@@ -85,36 +85,36 @@ from pathlib import Path
 
 root = Path(os.environ["ROOT"])
 pkgs_root = Path(os.environ["ANARCHY_PKGS_ROOT"])
-settings_pkgbuild_path = pkgs_root / "omarchy-settings/PKGBUILD"
-omarchy_pkgbuild_path = pkgs_root / "omarchy/PKGBUILD"
+settings_pkgbuild_path = pkgs_root / "anarchy-settings/PKGBUILD"
+anarchy_pkgbuild_path = pkgs_root / "anarchy/PKGBUILD"
 if not settings_pkgbuild_path.exists():
-  settings_pkgbuild_path = pkgs_root / "omarchy-settings-dev/PKGBUILD"
-if not omarchy_pkgbuild_path.exists():
-  omarchy_pkgbuild_path = pkgs_root / "omarchy-dev/PKGBUILD"
+  settings_pkgbuild_path = pkgs_root / "anarchy-settings-dev/PKGBUILD"
+if not anarchy_pkgbuild_path.exists():
+  anarchy_pkgbuild_path = pkgs_root / "anarchy-dev/PKGBUILD"
 pkgbuild = settings_pkgbuild_path.read_text()
-omarchy_pkgbuild = omarchy_pkgbuild_path.read_text()
+anarchy_pkgbuild = anarchy_pkgbuild_path.read_text()
 errors = []
 package_defaults = [
-  ("default/uwsm/env.d/10-omarchy", "/usr/share/uwsm/env.d/10-omarchy", "uwsm/env"),
+  ("default/uwsm/env.d/10-anarchy", "/usr/share/uwsm/env.d/10-anarchy", "uwsm/env"),
   ("default/uwsm/default", None, "uwsm/default"),
-  ("default/environment.d/10-omarchy-fcitx.conf", "/usr/lib/environment.d/10-omarchy-fcitx.conf", "environment.d/fcitx.conf"),
-  ("default/fontconfig/conf.avail/50-omarchy.conf", "/usr/share/fontconfig/conf.avail/50-omarchy.conf", "fontconfig/fonts.conf"),
+  ("default/environment.d/10-anarchy-fcitx.conf", "/usr/lib/environment.d/10-anarchy-fcitx.conf", "environment.d/fcitx.conf"),
+  ("default/fontconfig/conf.avail/50-anarchy.conf", "/usr/share/fontconfig/conf.avail/50-anarchy.conf", "fontconfig/fonts.conf"),
   ("default/xdg-terminal-exec/hyprland-xdg-terminals.list", "/usr/share/xdg-terminal-exec/hyprland-xdg-terminals.list", "xdg-terminals.list"),
   ("default/applications/mimeapps.list", "/usr/share/applications/mimeapps.list", "mimeapps.list"),
   ("etc/fastfetch/config.jsonc", "/etc/fastfetch/config.jsonc", "fastfetch/config.jsonc"),
   ("default/systemd/user/bt-agent.service", "/usr/lib/systemd/user/bt-agent.service", "systemd/user/bt-agent.service"),
-  ("default/systemd/user/omarchy-sleep-lock.service", "/usr/lib/systemd/user/omarchy-sleep-lock.service", "systemd/user/omarchy-sleep-lock.service"),
-  ("default/systemd/user/omarchy-recover-internal-monitor.service", "/usr/lib/systemd/user/omarchy-recover-internal-monitor.service", "systemd/user/omarchy-recover-internal-monitor.service"),
-  ("default/systemd/user/omarchy-tailscale-receive.service", "/usr/lib/systemd/user/omarchy-tailscale-receive.service", "systemd/user/omarchy-tailscale-receive.service"),
-  ("default/systemd/user/omarchy-fcitx5.service", "/usr/lib/systemd/user/omarchy-fcitx5.service", "systemd/user/omarchy-fcitx5.service"),
-  ("default/systemd/user/omarchy-crash-watch.service", "/usr/lib/systemd/user/omarchy-crash-watch.service", "systemd/user/omarchy-crash-watch.service"),
-  ("default/systemd/user/omarchy-clock-resync.service", "/usr/lib/systemd/user/omarchy-clock-resync.service", "systemd/user/omarchy-clock-resync.service"),
-  ("default/systemd/user/omarchy-clock-resync.timer", "/usr/lib/systemd/user/omarchy-clock-resync.timer", "systemd/user/omarchy-clock-resync.timer"),
-  ("default/systemd/user/wireplumber.service.d/20-omarchy-soundwire.conf", "/usr/lib/systemd/user/wireplumber.service.d/20-omarchy-soundwire.conf", "systemd/user/wireplumber.service.d/20-omarchy-soundwire.conf"),
-  ("default/systemd/zram-generator.conf.d/90-omarchy.conf", "/usr/lib/systemd/zram-generator.conf.d/90-omarchy.conf", "systemd/zram-generator.conf.d/90-omarchy.conf"),
-  ("default/systemd/timesyncd.conf.d/10-omarchy.conf", "/usr/lib/systemd/timesyncd.conf.d/10-omarchy.conf", "systemd/timesyncd.conf.d/10-omarchy.conf"),
-  ("default/systemd/system/plocate-updatedb.service.d/10-omarchy.conf", "/usr/lib/systemd/system/plocate-updatedb.service.d/10-omarchy.conf", "systemd/system/plocate-updatedb.service.d/10-omarchy.conf"),
-  ("default/fonts/omarchy/omarchy.ttf", "/usr/share/fonts/omarchy/omarchy.ttf", "omarchy.ttf"),
+  ("default/systemd/user/anarchy-sleep-lock.service", "/usr/lib/systemd/user/anarchy-sleep-lock.service", "systemd/user/anarchy-sleep-lock.service"),
+  ("default/systemd/user/anarchy-recover-internal-monitor.service", "/usr/lib/systemd/user/anarchy-recover-internal-monitor.service", "systemd/user/anarchy-recover-internal-monitor.service"),
+  ("default/systemd/user/anarchy-tailscale-receive.service", "/usr/lib/systemd/user/anarchy-tailscale-receive.service", "systemd/user/anarchy-tailscale-receive.service"),
+  ("default/systemd/user/anarchy-fcitx5.service", "/usr/lib/systemd/user/anarchy-fcitx5.service", "systemd/user/anarchy-fcitx5.service"),
+  ("default/systemd/user/anarchy-crash-watch.service", "/usr/lib/systemd/user/anarchy-crash-watch.service", "systemd/user/anarchy-crash-watch.service"),
+  ("default/systemd/user/anarchy-clock-resync.service", "/usr/lib/systemd/user/anarchy-clock-resync.service", "systemd/user/anarchy-clock-resync.service"),
+  ("default/systemd/user/anarchy-clock-resync.timer", "/usr/lib/systemd/user/anarchy-clock-resync.timer", "systemd/user/anarchy-clock-resync.timer"),
+  ("default/systemd/user/wireplumber.service.d/20-anarchy-soundwire.conf", "/usr/lib/systemd/user/wireplumber.service.d/20-anarchy-soundwire.conf", "systemd/user/wireplumber.service.d/20-anarchy-soundwire.conf"),
+  ("default/systemd/zram-generator.conf.d/90-anarchy.conf", "/usr/lib/systemd/zram-generator.conf.d/90-anarchy.conf", "systemd/zram-generator.conf.d/90-anarchy.conf"),
+  ("default/systemd/timesyncd.conf.d/10-anarchy.conf", "/usr/lib/systemd/timesyncd.conf.d/10-anarchy.conf", "systemd/timesyncd.conf.d/10-anarchy.conf"),
+  ("default/systemd/system/plocate-updatedb.service.d/10-anarchy.conf", "/usr/lib/systemd/system/plocate-updatedb.service.d/10-anarchy.conf", "systemd/system/plocate-updatedb.service.d/10-anarchy.conf"),
+  ("default/fonts/anarchy/anarchy.ttf", "/usr/share/fonts/anarchy/anarchy.ttf", "anarchy.ttf"),
 ]
 
 for source, destination, legacy in package_defaults:
@@ -152,17 +152,17 @@ for unit in sorted(path.name for path in (root / "default/systemd/user").glob("*
     errors.append(f"{unit} is enabled without being shipped by PKGBUILD or installed first")
 
 alpm_hooks = [
-  "00-omarchy-update-guard.hook",
-  "10-omarchy-hyprland-reload-pause.hook",
-  "90-omarchy-hyprland-reload-resume.hook",
+  "00-anarchy-update-guard.hook",
+  "10-anarchy-hyprland-reload-pause.hook",
+  "90-anarchy-hyprland-reload-resume.hook",
 ]
 for hook in alpm_hooks:
   source = f"default/libalpm/hooks/{hook}"
   destination = f"/usr/share/libalpm/hooks/{hook}"
   if not (root / source).exists():
     errors.append(f"missing package default source: {source}")
-  if source not in omarchy_pkgbuild or destination not in omarchy_pkgbuild:
-    errors.append(f"omarchy PKGBUILD does not install {source} -> {destination}")
+  if source not in anarchy_pkgbuild or destination not in anarchy_pkgbuild:
+    errors.append(f"anarchy PKGBUILD does not install {source} -> {destination}")
 
 if errors:
   print("\n".join(errors), file=sys.stderr)
@@ -170,61 +170,61 @@ if errors:
 PY
   pass "package-owned defaults live outside config"
 else
-  skip "package-owned defaults live outside config: needs the omarchy-pkgs checkout; set ANARCHY_PKGS_PATH to it"
+  skip "package-owned defaults live outside config: needs the anarchy-pkgs checkout; set ANARCHY_PKGS_PATH to it"
 fi
 
-ANARCHY_PATH="$ROOT" lua - <<'LUA' || fail "Hyprland bootstrap reloads cached Omarchy config modules"
-package.loaded["default.hypr.omarchy"] = true
+ANARCHY_PATH="$ROOT" lua - <<'LUA' || fail "Hyprland bootstrap reloads cached Anarchy config modules"
+package.loaded["default.hypr.anarchy"] = true
 package.loaded["default.hypr.require_optional"] = true
 package.loaded["hypr.looknfeel"] = true
-package.loaded["omarchy.current.theme.hyprland"] = true
+package.loaded["anarchy.current.theme.hyprland"] = true
 package.loaded["unrelated.module"] = true
 
 dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 
-assert(package.loaded["default.hypr.omarchy"] == nil)
+assert(package.loaded["default.hypr.anarchy"] == nil)
 assert(package.loaded["default.hypr.require_optional"] == nil)
 assert(package.loaded["hypr.looknfeel"] == nil)
-assert(package.loaded["omarchy.current.theme.hyprland"] == nil)
+assert(package.loaded["anarchy.current.theme.hyprland"] == nil)
 assert(package.loaded["unrelated.module"] == true)
 LUA
-pass "Hyprland bootstrap reloads cached Omarchy config modules"
+pass "Hyprland bootstrap reloads cached Anarchy config modules"
 
 TMPDIR=$(mktemp -d)
-mkdir -p "$TMPDIR/home/.config/omarchy"
+mkdir -p "$TMPDIR/home/.config/anarchy"
 # The bar keeps its blur toggle where Hyprland reads it, under XDG_STATE_HOME,
 # so that points into the test home too.
 export XDG_STATE_HOME="$TMPDIR/home/.local/state"
 
 ipc_mock_bin="$TMPDIR/ipc-mock"
 mkdir -p "$ipc_mock_bin"
-cat >"$ipc_mock_bin/omarchy-shell" <<'SH'
+cat >"$ipc_mock_bin/anarchy-shell" <<'SH'
 #!/bin/bash
 set -euo pipefail
 
-mkdir -p "$HOME/.local/state/omarchy"
-printf '%s\n' "$*" >>"$HOME/.local/state/omarchy/shell-ipc-calls"
+mkdir -p "$HOME/.local/state/anarchy"
+printf '%s\n' "$*" >>"$HOME/.local/state/anarchy/shell-ipc-calls"
 printf 'ok\n'
 SH
-chmod +x "$ipc_mock_bin/omarchy-shell"
+chmod +x "$ipc_mock_bin/anarchy-shell"
 export PATH="$ipc_mock_bin:$PATH"
 
-cat >"$TMPDIR/home/.config/omarchy/shell.json" <<'JSON'
+cat >"$TMPDIR/home/.config/anarchy/shell.json" <<'JSON'
 {
   "version": 1,
   "bar": {
     "layout": {
-      "left": [{ "id": "omarchy.menu" }, { "id": "omarchy.workspaces" }, { "id": "omarchy.active-window" }],
-      "center": [{ "id": "omarchy.clock" }, { "id": "omarchy.weather" }, { "id": "omarchy.system-update" }, { "id": "omarchy.tailscale" }],
-      "right": [{ "id": "omarchy.tray" }, { "id": "omarchy.microphone" }, { "id": "omarchy.bluetooth" }]
+      "left": [{ "id": "anarchy.menu" }, { "id": "anarchy.workspaces" }, { "id": "anarchy.active-window" }],
+      "center": [{ "id": "anarchy.clock" }, { "id": "anarchy.weather" }, { "id": "anarchy.system-update" }, { "id": "anarchy.tailscale" }],
+      "right": [{ "id": "anarchy.tray" }, { "id": "anarchy.microphone" }, { "id": "anarchy.bluetooth" }]
     }
   },
   "plugins": []
 }
 JSON
 
-mkdir -p "$TMPDIR/home/.config/omarchy/plugins/local.demo-bar"
-cat >"$TMPDIR/home/.config/omarchy/plugins/local.demo-bar/manifest.json" <<'JSON'
+mkdir -p "$TMPDIR/home/.config/anarchy/plugins/local.demo-bar"
+cat >"$TMPDIR/home/.config/anarchy/plugins/local.demo-bar/manifest.json" <<'JSON'
 {
   "schemaVersion": 1,
   "id": "local.demo-bar",
@@ -236,72 +236,72 @@ cat >"$TMPDIR/home/.config/omarchy/plugins/local.demo-bar/manifest.json" <<'JSON
   "entryPoints": { "bar": "Bar.qml" }
 }
 JSON
-touch "$TMPDIR/home/.config/omarchy/plugins/local.demo-bar/Bar.qml"
+touch "$TMPDIR/home/.config/anarchy/plugins/local.demo-bar/Bar.qml"
 
-if HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar use local.nonexistent-bar 2>/dev/null; then
+if HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar use local.nonexistent-bar 2>/dev/null; then
   fail "bar use accepted an unknown bar option"
 fi
 pass "bar use rejects an unknown bar option"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar use local.demo-bar
-jq -e '.bar.id == "local.demo-bar"' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar use local.demo-bar
+jq -e '.bar.id == "local.demo-bar"' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "shell config selects a bar option"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar reset
-jq -e '.bar.id == null' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar reset
+jq -e '.bar.id == null' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "shell config resets to built-in bar option"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar move omarchy.active-window right
-grep -Fqx 'shell moveBarWidget omarchy.active-window {"section":"right"}' \
-  "$TMPDIR/home/.local/state/omarchy/shell-ipc-calls"
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar move anarchy.active-window right
+grep -Fqx 'shell moveBarWidget anarchy.active-window {"section":"right"}' \
+  "$TMPDIR/home/.local/state/anarchy/shell-ipc-calls"
 pass "bar move accepts a positional target section"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar move omarchy.active-window left
-grep -Fqx 'shell moveBarWidget omarchy.active-window {"section":"left"}' \
-  "$TMPDIR/home/.local/state/omarchy/shell-ipc-calls"
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar move anarchy.active-window left
+grep -Fqx 'shell moveBarWidget anarchy.active-window {"section":"left"}' \
+  "$TMPDIR/home/.local/state/anarchy/shell-ipc-calls"
 pass "bar move can restore a widget with positional syntax"
 
-if HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar move omarchy.active-window left --section right 2>/dev/null; then
+if HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar move anarchy.active-window left --section right 2>/dev/null; then
   fail "bar move accepted positional and flagged target sections"
 fi
 pass "bar move rejects conflicting target section syntax"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar position bottom
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar position bottom
 jq -e '
   .bar.position == "bottom" and
   .plugins == []
-' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "shell config sets bar position"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar transparent true
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar transparent true
 jq -e '
   .bar.background == "none" and
   .bar.position == "bottom" and
   .plugins == []
-' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "shell config sets bar transparency"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar transparent toggle
-jq -e '.bar.background == "opaque"' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar transparent toggle
+jq -e '.bar.background == "opaque"' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "shell config toggles bar transparency"
 
 # The bar background is opaque, glassy or none. A glassy bar needs Hyprland's
 # blur, so the bar-glassy toggle follows it.
 printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"%s/hyprctl.log"\n' "$TMPDIR" >"$ipc_mock_bin/hyprctl"
 chmod +x "$ipc_mock_bin/hyprctl"
-glass_toggle="$TMPDIR/home/.local/state/omarchy/toggles/hypr/bar-glassy.lua"
-bar_background() { HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar background "$@"; }
+glass_toggle="$TMPDIR/home/.local/state/anarchy/toggles/hypr/bar-glassy.lua"
+bar_background() { HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar background "$@"; }
 
 bar_background opaque >/dev/null
 [[ $(bar_background) == "opaque" ]] || fail "an opaque bar background is reported"
 bar_background glassy >/dev/null
-jq -e '.bar.background == "glassy"' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null ||
+jq -e '.bar.background == "glassy"' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null ||
   fail "shell config sets a glassy bar"
 [[ $(bar_background) == "glassy" ]] || fail "a glassy bar background is reported"
 [[ -f $glass_toggle ]] || fail "a glassy bar turns on Hyprland's blur behind it"
 grep -qx 'reload' "$TMPDIR/hyprctl.log" || fail "a glassy bar reloads Hyprland"
 bar_background none >/dev/null
-jq -e '.bar.background == "none"' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null ||
+jq -e '.bar.background == "none"' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null ||
   fail "a bar without a background is stored as none"
 [[ ! -f $glass_toggle ]] || fail "a bar without a background turns Hyprland's blur off again"
 pass "shell config sets the bar background, and Hyprland's blur follows a glassy one"
@@ -322,24 +322,24 @@ pass "the bar background cycles through its looks and refuses unknown ones"
 
 # transparent stays for scripts written against it: true is none, false opaque.
 bar_background glassy >/dev/null
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar transparent true >/dev/null
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar transparent true >/dev/null
 [[ $(bar_background) == "none" ]] || fail "transparent true leaves the bar without a background"
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar transparent toggle >/dev/null
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar transparent toggle >/dev/null
 [[ $(bar_background) == "opaque" ]] || fail "toggling transparency off makes the bar opaque"
 # A shell.json from before background says transparent, which reads as none
 # when true and opaque when false, and is dropped once a background is set.
 # Omitting both falls back to none.
-jq '.bar.transparent = true | del(.bar.background)' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/legacy.json" &&
-  mv "$TMPDIR/legacy.json" "$TMPDIR/home/.config/omarchy/shell.json"
+jq '.bar.transparent = true | del(.bar.background)' "$TMPDIR/home/.config/anarchy/shell.json" >"$TMPDIR/legacy.json" &&
+  mv "$TMPDIR/legacy.json" "$TMPDIR/home/.config/anarchy/shell.json"
 [[ $(bar_background) == "none" ]] || fail "an older transparent bar reads as no background"
-jq '.bar.transparent = false | del(.bar.background)' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/legacy.json" &&
-  mv "$TMPDIR/legacy.json" "$TMPDIR/home/.config/omarchy/shell.json"
+jq '.bar.transparent = false | del(.bar.background)' "$TMPDIR/home/.config/anarchy/shell.json" >"$TMPDIR/legacy.json" &&
+  mv "$TMPDIR/legacy.json" "$TMPDIR/home/.config/anarchy/shell.json"
 [[ $(bar_background) == "opaque" ]] || fail "an older opaque bar reads as opaque"
-jq 'del(.bar.background, .bar.transparent)' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/legacy.json" &&
-  mv "$TMPDIR/legacy.json" "$TMPDIR/home/.config/omarchy/shell.json"
+jq 'del(.bar.background, .bar.transparent)' "$TMPDIR/home/.config/anarchy/shell.json" >"$TMPDIR/legacy.json" &&
+  mv "$TMPDIR/legacy.json" "$TMPDIR/home/.config/anarchy/shell.json"
 [[ $(bar_background) == "none" ]] || fail "a bar without a background key defaults to none"
 bar_background glassy >/dev/null
-jq -e '.bar.background == "glassy" and (.bar | has("transparent") | not)' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null ||
+jq -e '.bar.background == "glassy" and (.bar | has("transparent") | not)' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null ||
   fail "setting a background drops the older transparent flag"
 pass "the older transparent form still sets and reads as the bar background"
 
@@ -347,18 +347,18 @@ pass "the older transparent form still sets and reads as the bar background"
 # behind a glassy one goes with it.
 bar_background glassy >/dev/null
 [[ -f $glass_toggle ]] || fail "a glassy bar has its blur on before defaults"
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar defaults >/dev/null
-[[ $(bar_background) == "none" && ! -f $glass_toggle ]] || fail "omarchy bar defaults restores the clear background and turns a glassy bar's blur off"
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar defaults >/dev/null
+[[ $(bar_background) == "none" && ! -f $glass_toggle ]] || fail "anarchy bar defaults restores the clear background and turns a glassy bar's blur off"
 pass "restoring the default bar restores the clear background and turns a glassy bar's blur off"
 
 # A background set by editing shell.json gets its blur when the shell syncs it.
-jq '.bar.background = "glassy"' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/edited.json" &&
-  mv "$TMPDIR/edited.json" "$TMPDIR/home/.config/omarchy/shell.json"
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar sync-glass
+jq '.bar.background = "glassy"' "$TMPDIR/home/.config/anarchy/shell.json" >"$TMPDIR/edited.json" &&
+  mv "$TMPDIR/edited.json" "$TMPDIR/home/.config/anarchy/shell.json"
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar sync-glass
 [[ -f $glass_toggle ]] || fail "syncing a hand-edited glassy bar turns its blur on"
-jq '.bar.background = "opaque"' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/edited.json" &&
-  mv "$TMPDIR/edited.json" "$TMPDIR/home/.config/omarchy/shell.json"
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar sync-glass
+jq '.bar.background = "opaque"' "$TMPDIR/home/.config/anarchy/shell.json" >"$TMPDIR/edited.json" &&
+  mv "$TMPDIR/edited.json" "$TMPDIR/home/.config/anarchy/shell.json"
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar sync-glass
 [[ ! -f $glass_toggle ]] || fail "syncing a hand-edited opaque bar turns its blur off"
 pass "a bar background edited into shell.json gets its blur synced"
 
@@ -378,7 +378,7 @@ pass "a bar whose blur can't change keeps its old background"
 if command -v magick >/dev/null; then
   bar_text_over() {
     magick -size 64x64 "xc:$1" "$TMPDIR/wallpaper.png"
-    omarchy-bar-text-color top 26 "#a9b1d6" "#1a1b26" --background "$TMPDIR/wallpaper.png" --screen 1920x1080
+    anarchy-bar-text-color top 26 "#a9b1d6" "#1a1b26" --background "$TMPDIR/wallpaper.png" --screen 1920x1080
   }
 
   [[ $(bar_text_over "#1a1b26") == "#a9b1d6" ]] || fail "legible theme text stays as it is on a clear bar" "$(bar_text_over "#1a1b26")"
@@ -387,22 +387,22 @@ if command -v magick >/dev/null; then
   pass "a clear bar picks a legible theme color or requests a soft mist over the wallpaper"
 fi
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar set omarchy.bluetooth enabled false --json
-grep -Fqx 'shell setBarWidget omarchy.bluetooth enabled false {}' \
-  "$TMPDIR/home/.local/state/omarchy/shell-ipc-calls"
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar set anarchy.bluetooth enabled false --json
+grep -Fqx 'shell setBarWidget anarchy.bluetooth enabled false {}' \
+  "$TMPDIR/home/.local/state/anarchy/shell-ipc-calls"
 pass "bar set accepts false JSON values"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar set omarchy.bluetooth optional null --json
-grep -Fqx 'shell setBarWidget omarchy.bluetooth optional null {}' \
-  "$TMPDIR/home/.local/state/omarchy/shell-ipc-calls"
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar set anarchy.bluetooth optional null --json
+grep -Fqx 'shell setBarWidget anarchy.bluetooth optional null {}' \
+  "$TMPDIR/home/.local/state/anarchy/shell-ipc-calls"
 pass "bar set accepts null JSON values"
 
-if HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar set omarchy.bluetooth broken '{' --json 2>/dev/null; then
+if HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar set anarchy.bluetooth broken '{' --json 2>/dev/null; then
   fail "bar set accepted malformed JSON"
 fi
 pass "bar set rejects malformed JSON"
 
-if HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" omarchy-bar set omarchy.bluetooth broken 'false null' --json 2>/dev/null; then
+if HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" anarchy-bar set anarchy.bluetooth broken 'false null' --json 2>/dev/null; then
   fail "bar set accepted multiple JSON values"
 fi
 pass "bar set rejects multiple JSON values"
@@ -410,7 +410,7 @@ pass "bar set rejects multiple JSON values"
 mock_bin="$TMPDIR/mock-bin"
 mkdir -p "$mock_bin"
 
-cat >"$mock_bin/omarchy-refresh-config" <<'SH'
+cat >"$mock_bin/anarchy-refresh-config" <<'SH'
 #!/bin/bash
 set -euo pipefail
 
@@ -420,28 +420,28 @@ mkdir -p "$HOME/.config/$(dirname "$relative_path")"
 cp "$ANARCHY_PATH/config/$relative_path" "$HOME/.config/$relative_path"
 SH
 
-cat >"$mock_bin/omarchy-restart-shell" <<'SH'
+cat >"$mock_bin/anarchy-restart-shell" <<'SH'
 #!/bin/bash
 set -euo pipefail
 
-mkdir -p "$HOME/.local/state/omarchy"
-touch "$HOME/.local/state/omarchy/restart-shell-called"
+mkdir -p "$HOME/.local/state/anarchy"
+touch "$HOME/.local/state/anarchy/restart-shell-called"
 SH
 
-cat >"$mock_bin/omarchy-shell" <<'SH'
+cat >"$mock_bin/anarchy-shell" <<'SH'
 #!/bin/bash
 [[ ${ANARCHY_TEST_SHELL_DOWN:-0} == "1" ]] && exit 1
 printf 'ok\n'
 SH
 
-cat >"$mock_bin/omarchy-runs-dropbox" <<'SH'
+cat >"$mock_bin/anarchy-runs-dropbox" <<'SH'
 #!/bin/bash
 set -euo pipefail
 
 [[ ${ANARCHY_TEST_DROPBOX:-0} == "1" ]]
 SH
 
-cat >"$mock_bin/omarchy-runs-tailscale" <<'SH'
+cat >"$mock_bin/anarchy-runs-tailscale" <<'SH'
 #!/bin/bash
 set -euo pipefail
 
@@ -451,54 +451,54 @@ SH
 chmod +x "$mock_bin"/*
 mock_path="$mock_bin:$ROOT/bin:$PATH"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" ANARCHY_TEST_DROPBOX=0 ANARCHY_TEST_TAILSCALE=0 omarchy-bar defaults
-jq -e --slurpfile defaults "$ROOT/config/omarchy/shell.json" '
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" ANARCHY_TEST_DROPBOX=0 ANARCHY_TEST_TAILSCALE=0 anarchy-bar defaults
+jq -e --slurpfile defaults "$ROOT/config/anarchy/shell.json" '
   .bar == $defaults[0].bar and
   .plugins == []
-' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "bar defaults restores the stock bar"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" ANARCHY_TEST_DROPBOX=1 ANARCHY_TEST_TAILSCALE=1 omarchy-bar defaults
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" ANARCHY_TEST_DROPBOX=1 ANARCHY_TEST_TAILSCALE=1 anarchy-bar defaults
 jq -e '
   def ids: map(.id // .);
   (.bar.layout.right | ids) as $right |
-  ($right | index("omarchy.tray")) as $tray |
-  ($right | index("omarchy.tailscale") == $tray + 1) and
-  ($right | index("omarchy.dropbox") == $tray + 2) and
-  ([.bar.layout[]] | map(ids) | add | map(select(. == "omarchy.tailscale")) | length == 1)
-' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+  ($right | index("anarchy.tray")) as $tray |
+  ($right | index("anarchy.tailscale") == $tray + 1) and
+  ($right | index("anarchy.dropbox") == $tray + 2) and
+  ([.bar.layout[]] | map(ids) | add | map(select(. == "anarchy.tailscale")) | length == 1)
+' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "bar defaults places plugins for running optional services"
 
 HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" \
   ANARCHY_TEST_SHELL_DOWN=1 ANARCHY_TEST_DROPBOX=1 ANARCHY_TEST_TAILSCALE=1 \
-  omarchy-bar defaults
+  anarchy-bar defaults
 jq -e '
   def ids: map(.id // .);
   (.bar.layout.right | ids) as $right |
-  ($right | index("omarchy.tray")) as $tray |
-  ($right | index("omarchy.tailscale") == $tray + 1) and
-  ($right | index("omarchy.dropbox") == $tray + 2) and
-  ([.bar.layout[]] | map(ids) | add | map(select(. == "omarchy.tailscale")) | length == 1)
-' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+  ($right | index("anarchy.tray")) as $tray |
+  ($right | index("anarchy.tailscale") == $tray + 1) and
+  ($right | index("anarchy.dropbox") == $tray + 2) and
+  ([.bar.layout[]] | map(ids) | add | map(select(. == "anarchy.tailscale")) | length == 1)
+' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "bar defaults places service widgets without a running shell"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" ANARCHY_TEST_DROPBOX=0 ANARCHY_TEST_TAILSCALE=0 omarchy-refresh-shell
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" ANARCHY_TEST_DROPBOX=0 ANARCHY_TEST_TAILSCALE=0 anarchy-refresh-shell
 jq -e '
   def ids: map(.id // .);
   ([.bar.layout[]] | map(ids) | add) as $all |
-  ($all | index("omarchy.dropbox") == null) and
-  ($all | index("omarchy.tailscale") == null)
-' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
+  ($all | index("anarchy.dropbox") == null) and
+  ($all | index("anarchy.tailscale") == null)
+' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
 pass "shell refresh keeps optional service widgets absent when services are unavailable"
 
-HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" ANARCHY_TEST_DROPBOX=1 ANARCHY_TEST_TAILSCALE=1 omarchy-refresh-shell
+HOME="$TMPDIR/home" ANARCHY_PATH="$ROOT" PATH="$mock_path" ANARCHY_TEST_DROPBOX=1 ANARCHY_TEST_TAILSCALE=1 anarchy-refresh-shell
 jq -e '
   def ids: map(.id // .);
   (.bar.layout.right | ids) as $right |
-  ($right | index("omarchy.tray")) as $tray |
-  ($right | index("omarchy.tailscale") == $tray + 1) and
-  ($right | index("omarchy.dropbox") == $tray + 2) and
-  ([.bar.layout[]] | map(ids) | add | map(select(. == "omarchy.tailscale")) | length == 1)
-' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
-[[ -f $TMPDIR/home/.local/state/omarchy/restart-shell-called ]] || fail "shell refresh restarts shell"
+  ($right | index("anarchy.tray")) as $tray |
+  ($right | index("anarchy.tailscale") == $tray + 1) and
+  ($right | index("anarchy.dropbox") == $tray + 2) and
+  ([.bar.layout[]] | map(ids) | add | map(select(. == "anarchy.tailscale")) | length == 1)
+' "$TMPDIR/home/.config/anarchy/shell.json" >/dev/null
+[[ -f $TMPDIR/home/.local/state/anarchy/restart-shell-called ]] || fail "shell refresh restarts shell"
 pass "shell refresh places optional service widgets when services are available"

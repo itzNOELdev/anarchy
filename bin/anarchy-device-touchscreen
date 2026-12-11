@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# anarchy:summary=Enable, disable, or toggle the touch functionality of the screen
+# anarchy:args=[on|off|toggle]
+
+exec anarchy-toggle-input-device touchscreen "${1:-toggle}"

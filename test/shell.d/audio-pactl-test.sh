@@ -31,17 +31,17 @@ case "$*" in
 esac
 SH
 
-cat >"$work/bin/omarchy-brightness-keyboard-mute" <<'SH'
+cat >"$work/bin/anarchy-brightness-keyboard-mute" <<'SH'
 #!/bin/bash
-printf 'omarchy-brightness-keyboard-mute %s\n' "$*" >>"$CALLS"
+printf 'anarchy-brightness-keyboard-mute %s\n' "$*" >>"$CALLS"
 SH
 
-cat >"$work/bin/omarchy-osd" <<'SH'
+cat >"$work/bin/anarchy-osd" <<'SH'
 #!/bin/bash
-printf 'omarchy-osd %s\n' "$*" >>"$CALLS"
+printf 'anarchy-osd %s\n' "$*" >>"$CALLS"
 SH
 
-cat >"$work/bin/omarchy-audio-tuning" <<'SH'
+cat >"$work/bin/anarchy-audio-tuning" <<'SH'
 #!/bin/bash
 case ${1:-} in
   fronted-sink) exit 1 ;;
@@ -114,7 +114,7 @@ calls() {
 # --- pactl output is parsed in the C locale, whatever the caller's ---
 
 : >"$CALLS"
-LC_ALL=en_US.UTF-8 omarchy-audio-output-set-default 42 alsa_output.speakers 2>/dev/null || true
+LC_ALL=en_US.UTF-8 anarchy-audio-output-set-default 42 alsa_output.speakers 2>/dev/null || true
 grep -qx 'C pactl list sink-inputs' "$CALLS" ||
   fail 'audio-output-set-default reads sink-inputs in the C locale' "$(calls)"
 grep -q 'pactl move-sink-input 42 alsa_output.speakers' "$CALLS" ||
@@ -122,67 +122,67 @@ grep -q 'pactl move-sink-input 42 alsa_output.speakers' "$CALLS" ||
 pass 'audio-output-set-default reads sink-inputs in the C locale'
 
 : >"$CALLS"
-LC_ALL=en_US.UTF-8 omarchy-audio-output-sink "virtual_sink" >/dev/null 2>&1
+LC_ALL=en_US.UTF-8 anarchy-audio-output-sink "virtual_sink" >/dev/null 2>&1
 grep -qx 'C pactl list sink-inputs' "$CALLS" ||
   fail 'audio-output-sink reads sink-inputs in the C locale' "$(calls)"
 pass 'audio-output-sink reads sink-inputs in the C locale'
 
 : >"$CALLS"
-LC_ALL=en_US.UTF-8 omarchy-audio-output-switch 2>/dev/null || true
+LC_ALL=en_US.UTF-8 anarchy-audio-output-switch 2>/dev/null || true
 grep -qx 'C pactl -f json list sinks' "$CALLS" ||
   fail 'audio-output-switch reads sinks in the C locale' "$(calls)"
 grep -qx 'C pactl get-sink-volume alsa_output.headphones' "$CALLS" ||
   fail 'audio-output-switch reads sink volume in the C locale' "$(calls)"
 grep -qx 'C pactl get-sink-mute alsa_output.headphones' "$CALLS" ||
   fail 'audio-output-switch reads sink mute in the C locale' "$(calls)"
-grep -Fxq 'omarchy-osd -i volume-medium -m Studio\DAC Headphones' "$CALLS" ||
+grep -Fxq 'anarchy-osd -i volume-medium -m Studio\DAC Headphones' "$CALLS" ||
   fail 'audio-output-switch preserves backslashes in sink descriptions' "$(calls)"
 pass 'audio-output-switch reads pactl outputs in the C locale'
 
 : >"$CALLS"
-LC_ALL=en_US.UTF-8 omarchy-audio-output-volume +5 2>/dev/null || true
+LC_ALL=en_US.UTF-8 anarchy-audio-output-volume +5 2>/dev/null || true
 grep -qx 'C pactl get-sink-volume alsa_output.speakers' "$CALLS" ||
   fail 'audio-output-volume reads sink volume in the C locale' "$(calls)"
-XDG_RUNTIME_DIR="$work" LC_ALL=en_US.UTF-8 omarchy-audio-output-volume mute-toggle 2>/dev/null || true
+XDG_RUNTIME_DIR="$work" LC_ALL=en_US.UTF-8 anarchy-audio-output-volume mute-toggle 2>/dev/null || true
 grep -qx 'C pactl get-sink-mute alsa_output.speakers' "$CALLS" ||
   fail 'audio-output-volume reads sink mute in the C locale' "$(calls)"
 pass 'audio-output-volume reads pactl outputs in the C locale'
 
 : >"$CALLS"
 SINK_VOLUME='Volume: front-left: 32768 /  50% / -18.06 dB,   front-right: 52428 /  80% / -5.81 dB' \
-  omarchy-audio-output-volume lower
+  anarchy-audio-output-volume lower
 grep -q 'pactl set-sink-volume alsa_output.speakers 30720 49152$' "$CALLS" ||
   fail 'audio-output-volume scales both channels from the louder one' "$(calls)"
-grep -qx 'omarchy-osd -i volume-high -p 75' "$CALLS" ||
+grep -qx 'anarchy-osd -i volume-high -p 75' "$CALLS" ||
   fail 'audio-output-volume shows the new peak volume' "$(calls)"
 pass 'audio-output-volume preserves stereo balance'
 
 # pactl rejects 32 separate values, so a 32-channel sink gets one level for all.
 : >"$CALLS"
 many_channels=$(printf ', aux%s: 32768 /  50%% / -18.06 dB' {1..31})
-SINK_VOLUME="Volume: aux0: 65536 / 100% / 0.00 dB$many_channels" omarchy-audio-output-volume -50
+SINK_VOLUME="Volume: aux0: 65536 / 100% / 0.00 dB$many_channels" anarchy-audio-output-volume -50
 grep -q 'pactl set-sink-volume alsa_output.speakers 50%$' "$CALLS" ||
   fail 'audio-output-volume sets one level on a 32-channel sink' "$(calls)"
 pass 'audio-output-volume still adjusts a 32-channel sink'
 
 : >"$CALLS"
 (
-  eval "$(sed -n '/^app_streams() {/,/^}/p' "$ROOT/bin/omarchy-audio-tuning")"
+  eval "$(sed -n '/^app_streams() {/,/^}/p' "$ROOT/bin/anarchy-audio-tuning")"
   LC_ALL=en_US.UTF-8 app_streams 2>/dev/null >/dev/null
 )
 grep -qx 'C pactl list sink-inputs' "$CALLS" ||
   fail 'audio-tuning app_streams reads sink-inputs in the C locale' "$(calls)"
 pass 'audio-tuning app_streams reads sink-inputs in the C locale'
 
-# --- omarchy-audio-input-mute ---
+# --- anarchy-audio-input-mute ---
 
 rm -f "$MIC_STATE"
 : >"$CALLS"
-if omarchy-audio-input-mute 2>"$work/err"; then
+if anarchy-audio-input-mute 2>"$work/err"; then
   fail 'input mute with no microphone fails' "$(calls)"
 fi
 grep -qx 'No microphone found.' "$work/err" || fail 'input mute with no microphone says so' "$(cat "$work/err")"
-grep -qx 'omarchy-osd -i microphone-off -m No microphone found' "$CALLS" ||
+grep -qx 'anarchy-osd -i microphone-off -m No microphone found' "$CALLS" ||
   fail 'input mute with no microphone shows it' "$(calls)"
 ! grep -qE 'set-mute|keyboard-mute' "$CALLS" ||
   fail 'input mute with no microphone toggles nothing' "$(calls)"
@@ -190,20 +190,20 @@ pass 'input mute says there is no microphone, and toggles nothing'
 
 echo on >"$MIC_STATE"
 : >"$CALLS"
-omarchy-audio-input-mute || fail 'input mute with a microphone succeeds' "$(calls)"
+anarchy-audio-input-mute || fail 'input mute with a microphone succeeds' "$(calls)"
 [[ $(cat "$MIC_STATE") == "muted" ]] || fail 'input mute toggles the microphone' "$(calls)"
-grep -qx 'omarchy-brightness-keyboard-mute on' "$CALLS" &&
-  grep -qx 'omarchy-osd -i microphone-muted -m Microphone muted' "$CALLS" ||
+grep -qx 'anarchy-brightness-keyboard-mute on' "$CALLS" &&
+  grep -qx 'anarchy-osd -i microphone-muted -m Microphone muted' "$CALLS" ||
   fail 'input mute shows the microphone muted after muting it' "$(calls)"
 : >"$CALLS"
-omarchy-audio-input-mute || fail 'input mute with a muted microphone succeeds' "$(calls)"
+anarchy-audio-input-mute || fail 'input mute with a muted microphone succeeds' "$(calls)"
 [[ $(cat "$MIC_STATE") == "on" ]] || fail 'input mute unmutes a muted microphone' "$(calls)"
-grep -qx 'omarchy-brightness-keyboard-mute off' "$CALLS" &&
-  grep -qx 'omarchy-osd -i microphone -m Microphone on' "$CALLS" ||
+grep -qx 'anarchy-brightness-keyboard-mute off' "$CALLS" &&
+  grep -qx 'anarchy-osd -i microphone -m Microphone on' "$CALLS" ||
   fail 'input mute shows the microphone on after unmuting it' "$(calls)"
 pass 'input mute still toggles a microphone and shows what it became'
 
-# --- omarchy-audio-sink-availability ---
+# --- anarchy-audio-sink-availability ---
 
 # A headset jack input with nothing plugged in, a virtual source (no ports)
 # and a filter's source (one port of unknown availability).
@@ -235,18 +235,18 @@ OUT
 
 : >"$CALLS"
 expected=$'alsa_input.pci-0000_00_1f.3.analog-stereo\t0\neasyeffects_source\t1\neffect_output.mic-filter\t1'
-actual=$(omarchy-audio-sink-availability sources)
+actual=$(anarchy-audio-sink-availability sources)
 [[ $actual == "$expected" ]] || fail 'source availability reports an empty jack input unavailable' "$actual"
 grep -qx 'C pactl list sources' "$CALLS" || fail 'source availability reads pactl in the C locale' "$(calls)"
 pass 'source availability reports an empty jack input unavailable'
 
 : >"$CALLS"
-actual=$(LC_ALL=de_DE.UTF-8 omarchy-audio-sink-availability)
+actual=$(LC_ALL=de_DE.UTF-8 anarchy-audio-sink-availability)
 [[ $actual == $'alsa_output.pci-0000_00_1f.3.analog-stereo\t0' ]] || fail 'sink availability reports an empty headphone jack unavailable' "$actual"
 grep -qx 'C pactl list sinks' "$CALLS" || fail 'sink availability reads pactl in the C locale whatever the caller'"'"'s' "$(calls)"
 pass 'sink availability reports an empty headphone jack unavailable, in the C locale'
 
-# --- omarchy-audio-input-set-default ---
+# --- anarchy-audio-input-set-default ---
 
 moved() {
   grep ' pactl move-source-output ' "$CALLS" | awk '{ print $4 }' | tr '\n' ' '
@@ -273,7 +273,7 @@ Source Output #91
 		media.name = "node.link-group = in a title"
 OUT
 : >"$CALLS"
-LC_ALL=en_US.UTF-8 omarchy-audio-input-set-default 113 virtual_mic
+LC_ALL=en_US.UTF-8 anarchy-audio-input-set-default 113 virtual_mic
 grep -qx 'wpctl set-default 113' "$CALLS" || fail 'input set-default selects the node' "$(calls)"
 grep -q ' pactl set-default-source virtual_mic$' "$CALLS" || fail 'input set-default names the default source' "$(calls)"
 grep -qx 'C pactl list source-outputs' "$CALLS" || fail 'input set-default reads the recordings in the C locale' "$(calls)"
@@ -294,15 +294,15 @@ Source Output #14
 		node.group = "pipewire.dummy"
 OUT
 : >"$CALLS"
-omarchy-audio-input-set-default 43 alsa_input.pci-0000_00_1f.3.analog-stereo
+anarchy-audio-input-set-default 43 alsa_input.pci-0000_00_1f.3.analog-stereo
 [[ $(moved) == "12 13 14 " ]] || fail 'input set-default still moves every other recording' "$(moved)"
 pass 'input set-default still moves every other recording'
 
-# --- omarchy-audio-tuning sink recovery and diagnostics ---
+# --- anarchy-audio-tuning sink recovery and diagnostics ---
 
 tuning_work="$work/tuning"
 tuning_bin="$tuning_work/bin"
-tuning_root="$tuning_work/omarchy"
+tuning_root="$tuning_work/anarchy"
 tuning_calls="$tuning_work/calls"
 tuning_state="$tuning_work/state"
 mkdir -p "$tuning_bin" \
@@ -310,7 +310,7 @@ mkdir -p "$tuning_bin" \
   "$tuning_root/default/systemd/user"
 
 printf 'context.modules = []\n' >"$tuning_root/default/audio/filter-chain-host.conf"
-printf '[Unit]\nDescription=Test\n' >"$tuning_root/default/systemd/user/omarchy-speaker-tuning.service"
+printf '[Unit]\nDescription=Test\n' >"$tuning_root/default/systemd/user/anarchy-speaker-tuning.service"
 cat >"$tuning_root/default/audio/tunings/test-laptop/tuning.conf" <<'CONF'
 description="Test laptop speakers"
 match_command="true"
@@ -329,7 +329,7 @@ cat >"$tuning_bin/pgrep" <<'SH'
 exit 1
 SH
 
-cat >"$tuning_bin/omarchy-audio-output-sink" <<'SH'
+cat >"$tuning_bin/anarchy-audio-output-sink" <<'SH'
 #!/bin/bash
 printf 'alsa_output.test.speaker\n'
 SH
@@ -344,7 +344,7 @@ case "$*" in
   "--user try-restart wireplumber.service")
     : >"$TUNING_STATE/wp-restarted"
     ;;
-  "--user restart omarchy-speaker-tuning.service")
+  "--user restart anarchy-speaker-tuning.service")
     : >"$TUNING_STATE/tuning-started"
     ;;
   "--user show wireplumber.service --property=InvocationID --value")
@@ -377,7 +377,7 @@ case "$*" in
       printf '2\talsa_output.test.speaker\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n'
     fi
     if [[ -e $TUNING_STATE/tuning-started ]]; then
-      printf '3\tomarchy_speaker_tuning\tPipeWire\tf32le 2ch 48000Hz\tSUSPENDED\n'
+      printf '3\tanarchy_speaker_tuning\tPipeWire\tf32le 2ch 48000Hz\tSUSPENDED\n'
     fi
     ;;
   "set-default-sink "*)
@@ -444,7 +444,7 @@ run_tuning_on() {
     ANARCHY_AUDIO_TUNING_WAIT_TRIES=2 \
     ANARCHY_AUDIO_TUNING_WAIT_DELAY=0 \
     ANARCHY_AUDIO_TUNING_PERSIST_DELAY=0 \
-    "$@" "$ROOT/bin/omarchy-audio-tuning" on
+    "$@" "$ROOT/bin/anarchy-audio-tuning" on
 }
 
 # PipeWire is up, speaker sink is missing (dropped HiFi profile), and reappears
@@ -453,7 +453,7 @@ run_tuning_on env AUDIO_SERVER=1 WP_ACTIVE=1 RECOVER_ON_WP_RESTART=1 >"$tuning_w
   fail 'audio-tuning recovers the speaker sink after restarting wireplumber' "$(cat "$tuning_work/err")"
 grep -qx 'systemctl --user try-restart wireplumber.service' "$tuning_calls" ||
   fail 'audio-tuning restarts wireplumber to recover a missing speaker sink' "$(cat "$tuning_calls")"
-grep -q 'target = "alsa_output.test.speaker"' "$tuning_work/config/pipewire/omarchy-speaker-tuning.conf.d/90-tuning.conf" ||
+grep -q 'target = "alsa_output.test.speaker"' "$tuning_work/config/pipewire/anarchy-speaker-tuning.conf.d/90-tuning.conf" ||
   fail 'audio-tuning renders the recovered speaker sink into the filter chain' "$(cat "$tuning_work/out")"
 pass 'audio-tuning restarts wireplumber to recover a dropped speaker sink'
 
@@ -479,13 +479,13 @@ grep -q 'no audio server is running yet' "$tuning_work/err" ||
   fail 'audio-tuning reports when no audio server is running' "$(cat "$tuning_work/err")"
 pass 'audio-tuning skips wireplumber restart when no audio server is running'
 
-# WirePlumber flushes default-nodes on a 1 s debounce timer: omarchy-audio-tuning
-# must wait until default.configured.audio.sink=omarchy_speaker_tuning lands on
+# WirePlumber flushes default-nodes on a 1 s debounce timer: anarchy-audio-tuning
+# must wait until default.configured.audio.sink=anarchy_speaker_tuning lands on
 # disk before exiting.
 run_tuning_on env AUDIO_SERVER=1 WP_ACTIVE=1 RECOVER_ON_WP_RESTART=1 FLUSH_AFTER_TICKS=2 \
   >"$tuning_work/out" 2>"$tuning_work/err" ||
   fail 'audio-tuning on succeeds when default-nodes flushes asynchronously' "$(cat "$tuning_work/err")"
-grep -qxF 'default.configured.audio.sink=omarchy_speaker_tuning' "$tuning_state/wireplumber/default-nodes" ||
+grep -qxF 'default.configured.audio.sink=anarchy_speaker_tuning' "$tuning_state/wireplumber/default-nodes" ||
   fail 'audio-tuning waits for WirePlumber to persist default-nodes' "$(cat "$tuning_calls")"
 [[ $(cat "$tuning_state/get-ticks") == "2" ]] ||
   fail 'audio-tuning stops polling once default-nodes is saved' "$(cat "$tuning_state/get-ticks")"
@@ -496,10 +496,10 @@ pass 'audio-tuning waits for WirePlumber to persist default-nodes'
 run_tuning_on env AUDIO_SERVER=1 WP_ACTIVE=1 RECOVER_ON_WP_RESTART=1 RESTART_FALLBACK=alsa_output.test.hdmi FLUSH_AFTER_TICKS=2 \
   >"$tuning_work/out" 2>"$tuning_work/err" ||
   fail 'audio-tuning on recovers from a mid-flush WirePlumber restart' "$(cat "$tuning_work/err")"
-set_calls=$(grep -cx 'pactl set-default-sink omarchy_speaker_tuning' "$tuning_calls")
+set_calls=$(grep -cx 'pactl set-default-sink anarchy_speaker_tuning' "$tuning_calls")
 (( set_calls >= 2 )) ||
   fail 'audio-tuning re-applies set-default-sink after WirePlumber drops it mid-flush' "$(cat "$tuning_calls")"
-grep -qxF 'default.configured.audio.sink=omarchy_speaker_tuning' "$tuning_state/wireplumber/default-nodes" ||
+grep -qxF 'default.configured.audio.sink=anarchy_speaker_tuning' "$tuning_state/wireplumber/default-nodes" ||
   fail 'audio-tuning persists default-nodes after recovering from WirePlumber restart' "$(cat "$tuning_calls")"
 [[ $(cat "$tuning_state/get-ticks") == "2" ]] ||
   fail 'audio-tuning stops polling once recovered default-nodes is saved' "$(cat "$tuning_state/get-ticks")"
@@ -509,7 +509,7 @@ pass 'audio-tuning re-applies and persists tuning after automatic HDMI fallback'
 run_tuning_on env AUDIO_SERVER=1 WP_ACTIVE=1 RECOVER_ON_WP_RESTART=1 RESTART_FALLBACK=alsa_output.test.hdmi SWITCH_DEFAULT_ON_TICK1=alsa_output.usb.mic \
   >"$tuning_work/out" 2>"$tuning_work/err" ||
   fail 'audio-tuning on exits cleanly when the user selects another output mid-wait' "$(cat "$tuning_work/err")"
-set_calls=$(grep -cx 'pactl set-default-sink omarchy_speaker_tuning' "$tuning_calls")
+set_calls=$(grep -cx 'pactl set-default-sink anarchy_speaker_tuning' "$tuning_calls")
 (( set_calls == 1 )) ||
   fail 'audio-tuning does not overwrite a user output switch during the flush wait' "$(cat "$tuning_calls")"
 ! grep -qx 'pactl list sink-inputs' "$tuning_calls" ||
@@ -525,10 +525,10 @@ INITIAL_DEFAULT_SINK=alsa_output.test.speaker run_tuning_on env AUDIO_SERVER=1 W
   RESTART_FALLBACK=alsa_output.test.speaker SWITCH_DEFAULT_ON_TICK1=alsa_output.test.speaker FLUSH_AFTER_TICKS=2 \
   >"$tuning_work/out" 2>"$tuning_work/err" ||
   fail 'audio-tuning on recovers when WirePlumber reloads the raw speaker sink mid-flush' "$(cat "$tuning_work/err")"
-set_calls=$(grep -cx 'pactl set-default-sink omarchy_speaker_tuning' "$tuning_calls")
+set_calls=$(grep -cx 'pactl set-default-sink anarchy_speaker_tuning' "$tuning_calls")
 (( set_calls >= 2 )) ||
   fail 'audio-tuning retries set-default-sink after WirePlumber reloads the raw speaker sink' "$(cat "$tuning_calls")"
-grep -qxF 'default.configured.audio.sink=omarchy_speaker_tuning' "$tuning_state/wireplumber/default-nodes" ||
+grep -qxF 'default.configured.audio.sink=anarchy_speaker_tuning' "$tuning_state/wireplumber/default-nodes" ||
   fail 'audio-tuning overwrites stale raw speaker sink in default-nodes' "$(cat "$tuning_state/wireplumber/default-nodes")"
 grep -qxF 'Speakers now play through the tuning.' "$tuning_work/out" ||
   fail 'audio-tuning reports active tuning after recovering from stale speaker sink' "$(cat "$tuning_work/out")"

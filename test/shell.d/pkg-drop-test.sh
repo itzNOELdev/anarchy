@@ -29,7 +29,7 @@ EOF
 chmod +x "$mock_path/pacman" "$mock_path/sudo"
 
 PATH="$mock_path:$PATH" TEST_TMP="$test_tmp" \
-  "$ROOT/bin/omarchy-pkg-drop" exact-package virtual-package provider-package exact-package
+  "$ROOT/bin/anarchy-pkg-drop" exact-package virtual-package provider-package exact-package
 
 [[ $(<"$test_tmp/pkg-drop-command") == "pacman -Rns --noconfirm exact-package provider-package" ]] ||
   fail "package removal targets exact installed names only"
@@ -37,24 +37,24 @@ pass "package removal ignores providers and duplicate arguments"
 
 rm "$test_tmp/pkg-drop-command"
 if PATH="$mock_path:$PATH" TEST_TMP="$test_tmp" TEST_QUERY_STATUS=1 \
-  "$ROOT/bin/omarchy-pkg-drop" exact-package >"$test_tmp/output" 2>&1; then
+  "$ROOT/bin/anarchy-pkg-drop" exact-package >"$test_tmp/output" 2>&1; then
   fail "failed package discovery must fail removal even with partial output"
 fi
 [[ ! -e $test_tmp/pkg-drop-command ]] || fail "failed discovery must not request privileges"
 pass "package removal propagates discovery errors before requesting privileges"
 
 PATH="$mock_path:$PATH" TEST_TMP="$test_tmp" TEST_PACKAGES_EMPTY=1 \
-  "$ROOT/bin/omarchy-pkg-drop" exact-package
+  "$ROOT/bin/anarchy-pkg-drop" exact-package
 [[ ! -e $test_tmp/pkg-drop-command ]] || fail "empty package database must not request privileges"
 pass "an empty package database is a successful no-op"
 
 if PATH="$mock_path:$PATH" TEST_TMP="$test_tmp" TEST_REMOVE_STATUS=1 \
-  "$ROOT/bin/omarchy-pkg-drop" exact-package; then
+  "$ROOT/bin/anarchy-pkg-drop" exact-package; then
   fail "failed package transaction must fail removal"
 fi
 pass "package removal propagates transaction failures"
 
-# omarchy-pkg-add queues packages when ANARCHY_PKG_DEFER=1 with a queue file,
+# anarchy-pkg-add queues packages when ANARCHY_PKG_DEFER=1 with a queue file,
 # skips already-installed queued packages on flush, and folds queued packages
 # into the next immediate install.
 add_bin="$test_tmp/pkg-add-bin"
@@ -86,20 +86,20 @@ queue_file="$test_tmp/pkg-queue"
 : >"$queue_file"
 
 PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" ANARCHY_PKG_QUEUE_FILE="$queue_file" ANARCHY_PKG_DEFER=1 \
-  "$ROOT/bin/omarchy-pkg-add" pkg-a already-installed pkg-b
+  "$ROOT/bin/anarchy-pkg-add" pkg-a already-installed pkg-b
 PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" ANARCHY_PKG_QUEUE_FILE="$queue_file" ANARCHY_PKG_DEFER=1 \
-  "$ROOT/bin/omarchy-pkg-add" pkg-b pkg-c
+  "$ROOT/bin/anarchy-pkg-add" pkg-b pkg-c
 [[ ! -e $test_tmp/pkg-add-calls ]] || fail "deferred pkg-add must not invoke pacman immediately"
 
-# Calling omarchy-pkg-add without ANARCHY_PKG_DEFER=1 for already-installed
+# Calling anarchy-pkg-add without ANARCHY_PKG_DEFER=1 for already-installed
 # packages must not flush the deferred queue early.
 PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" ANARCHY_PKG_QUEUE_FILE="$queue_file" \
-  "$ROOT/bin/omarchy-pkg-add" already-installed
+  "$ROOT/bin/anarchy-pkg-add" already-installed
 [[ ! -e $test_tmp/pkg-add-calls ]] || fail "already-installed immediate pkg-add must not flush deferred queue early"
 [[ -s $queue_file ]] || fail "already-installed immediate pkg-add must keep deferred queue intact"
 
 PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" ANARCHY_PKG_QUEUE_FILE="$queue_file" \
-  "$ROOT/bin/omarchy-pkg-add" already-installed pkg-d
+  "$ROOT/bin/anarchy-pkg-add" already-installed pkg-d
 [[ $(<"$test_tmp/pkg-add-calls") == "-S --noconfirm --needed -- pkg-a pkg-b pkg-c pkg-d" ]] ||
   fail "immediate pkg-add flushes deduplicated missing queued packages in one transaction" "$(<"$test_tmp/pkg-add-calls")"
 [[ ! -s $queue_file ]] || fail "queue file must be empty after flush"

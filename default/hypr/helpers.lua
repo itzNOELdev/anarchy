@@ -18,7 +18,7 @@ o.chromium_browsers = "((google-)?[cC]hrom(e|ium)|[bB]rave-(browser|origin)|[mM]
 -- Floating workspaces give them no titlebar, except a browser set to use the
 -- system title bar, which then has no frame of its own. Web apps keep theirs,
 -- having no tab strip to drag the window by. GTK apps with a header bar are not
--- here: Omarchy's empty GTK button layout leaves them no close button, so they
+-- here: Anarchy's empty GTK button layout leaves them no close button, so they
 -- take the titlebar like any other window.
 --
 -- Their maximize requests stay suppressed: Hyprland reports every app as
@@ -77,7 +77,7 @@ local shell_shortcuts = nil
 local function shell_shortcut_registered(name)
   if not shell_shortcuts then
     shell_shortcuts = {}
-    local file = io.open(paths.omarchy_path .. "/default/omarchy/shortcuts", "r")
+    local file = io.open(paths.anarchy_path .. "/default/anarchy/shortcuts", "r")
     if file then
       for line in file:lines() do
         local kind, target = line:match("^(%a+)%s+(%S+)%s*$")
@@ -99,7 +99,7 @@ o.shell_shortcuts = true
 local function shell_dispatcher(kind, target, command)
   local name = kind .. "." .. target
   if o.shell_shortcuts and shell_shortcut_registered(name) then
-    return hl.dsp.global("omarchy:" .. name)
+    return hl.dsp.global("anarchy:" .. name)
   end
 
   return command
@@ -110,23 +110,23 @@ local function command_from(value, description)
     return value
   end
 
-  if value.omarchy then
-    return "omarchy-launch-" .. value.omarchy
+  if value.anarchy then
+    return "anarchy-launch-" .. value.anarchy
   elseif value.menu then
-    return shell_dispatcher("menu", value.menu, "omarchy-menu toggle " .. shell_quote(value.menu))
+    return shell_dispatcher("menu", value.menu, "anarchy-menu toggle " .. shell_quote(value.menu))
   elseif value.panel then
-    return shell_dispatcher("panel", value.panel, "omarchy-shell shell toggle " .. shell_quote(value.panel))
+    return shell_dispatcher("panel", value.panel, "anarchy-shell shell toggle " .. shell_quote(value.panel))
   elseif value.audio then
-    return shell_dispatcher("audio", value.audio, "omarchy-audio-output-volume " .. shell_quote(value.audio))
+    return shell_dispatcher("audio", value.audio, "anarchy-audio-output-volume " .. shell_quote(value.audio))
   elseif value.brightness then
     local step = value.brightness == "raise" and "+5%" or "5%-"
-    return shell_dispatcher("brightness", value.brightness, "omarchy-brightness-display " .. step)
+    return shell_dispatcher("brightness", value.brightness, "anarchy-brightness-display " .. step)
   elseif value.ipc then
     local target, method = value.ipc:match("^(.+)%.([^.]+)$")
-    return shell_dispatcher("ipc", value.ipc, "omarchy-shell " .. shell_quote(target) .. " " .. shell_quote(method))
+    return shell_dispatcher("ipc", value.ipc, "anarchy-shell " .. shell_quote(target) .. " " .. shell_quote(method))
   elseif value.panel_at then
     local section, index = value.panel_at:match("^([^:]+):(.+)$")
-    return shell_dispatcher("panelAt", value.panel_at, "omarchy-shell -q shell togglePanelAt " .. shell_quote(section or "right") .. " " .. shell_quote(index or value.panel_at))
+    return shell_dispatcher("panelAt", value.panel_at, "anarchy-shell -q shell togglePanelAt " .. shell_quote(section or "right") .. " " .. shell_quote(index or value.panel_at))
   elseif value.focus and value.launch then
     return o.launch_sole(value.focus, value.launch)
   elseif value.launch then
@@ -139,9 +139,9 @@ local function command_from(value, description)
     end
   elseif value.tui then
     if value.focus then
-      return "omarchy-launch-or-focus-tui " .. shell_quote(value.tui)
+      return "anarchy-launch-or-focus-tui " .. shell_quote(value.tui)
     else
-      return "omarchy-launch-tui " .. shell_quote(value.tui)
+      return "anarchy-launch-tui " .. shell_quote(value.tui)
     end
   end
 
@@ -187,13 +187,13 @@ function o.launch_terminal()
   local function launch()
     local window = hl.get_active_window()
     if window and window.pid then
-      hl.exec_cmd("omarchy-launch-terminal --pid=" .. window.pid)
+      hl.exec_cmd("anarchy-launch-terminal --pid=" .. window.pid)
     else
-      hl.exec_cmd("omarchy-launch-terminal")
+      hl.exec_cmd("anarchy-launch-terminal")
     end
   end
 
-  o.bind_commands[launch] = "omarchy-launch-terminal"
+  o.bind_commands[launch] = "anarchy-launch-terminal"
   return launch
 end
 
@@ -208,19 +208,19 @@ function o.launch_on_start(command)
 end
 
 function o.launch_webapp(url)
-  return "omarchy-launch-webapp " .. shell_quote(url)
+  return "anarchy-launch-webapp " .. shell_quote(url)
 end
 
 function o.launch_webapp_sole(name, url)
-  return "omarchy-launch-or-focus-webapp " .. shell_quote(name) .. " " .. shell_quote(url)
+  return "anarchy-launch-or-focus-webapp " .. shell_quote(name) .. " " .. shell_quote(url)
 end
 
 function o.launch_sole(match, command)
-  return "omarchy-launch-or-focus " .. shell_quote(match) .. " " .. shell_quote(o.launch(command))
+  return "anarchy-launch-or-focus " .. shell_quote(match) .. " " .. shell_quote(o.launch(command))
 end
 
 function o.bind_toggle(keys, description, toggle, options)
-  o.bind(keys, description, "omarchy-toggle-" .. toggle, options)
+  o.bind(keys, description, "anarchy-toggle-" .. toggle, options)
 end
 
 -- Hyprland starts a fresh Lua state on every reload, so a hold binding would
@@ -235,7 +235,7 @@ local function hold_marker(keys)
     return nil
   end
 
-  return runtime .. "/hypr/" .. signature .. "/omarchy-held-" .. keys:gsub("[^%w]", "_")
+  return runtime .. "/hypr/" .. signature .. "/anarchy-held-" .. keys:gsub("[^%w]", "_")
 end
 
 -- Bind one action to a key's press and another to its release, as for
@@ -310,13 +310,13 @@ function o.bind_hold(keys, press_description, press, release_description, releas
 end
 
 function o.notify(message)
-  return "omarchy-notification-send -u low " .. shell_quote(message)
+  return "anarchy-notification-send -u low " .. shell_quote(message)
 end
 
 -- Whether this session gets default/hypr/software-rendering.lua's lighter look:
 -- it renders on the CPU (llvmpipe or softpipe), as
--- omarchy-hyprland-software-rendering marks it once Hyprland is up, and the user
--- hasn't turned animations back on there with omarchy-toggle-animations.
+-- anarchy-hyprland-software-rendering marks it once Hyprland is up, and the user
+-- hasn't turned animations back on there with anarchy-toggle-animations.
 function o.software_rendering_defaults()
   local runtime = os.getenv("XDG_RUNTIME_DIR")
   local signature = os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
@@ -324,8 +324,8 @@ function o.software_rendering_defaults()
     return false
   end
 
-  return file_exists(runtime .. "/hypr/" .. signature .. "/omarchy-software-rendering")
-    and not file_exists(paths.home .. "/.local/state/omarchy/toggles/animations-without-gpu")
+  return file_exists(runtime .. "/hypr/" .. signature .. "/anarchy-software-rendering")
+    and not file_exists(paths.home .. "/.local/state/anarchy/toggles/animations-without-gpu")
 end
 
 -- What makes apps float on their own account, so a floating workspace can
@@ -379,7 +379,7 @@ function o.window(match, rules)
   end
 end
 
--- Opt a window in to Omarchy's standard active/inactive transparency. The tag
+-- Opt a window in to Anarchy's standard active/inactive transparency. The tag
 -- lets Appearance > Windows > Window Opacity turn these windows opaque or glassy.
 function o.transparent_window(match, opacity)
   o.window(match, { opacity = opacity or "0.985 0.96", tag = "+transparent-window" })

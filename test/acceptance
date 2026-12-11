@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# In-guest acceptance suite. Runs inside a live Omarchy session (typically a
-# VM installed by omarchy-iso-test, reached over SSH) and verifies that the
+# In-guest acceptance suite. Runs inside a live Anarchy session (typically a
+# VM installed by anarchy-iso-test, reached over SSH) and verifies that the
 # desktop actually works: session health, application launches, and shell
 # surfaces (launcher, emoji picker, menu).
 #
@@ -12,7 +12,7 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 TEST_DIR="$ROOT/test/acceptance.d"
 
-export ANARCHY_ACCEPTANCE_DIR="${ANARCHY_ACCEPTANCE_DIR:-/tmp/omarchy-acceptance}"
+export ANARCHY_ACCEPTANCE_DIR="${ANARCHY_ACCEPTANCE_DIR:-/tmp/anarchy-acceptance}"
 mkdir -p "$ANARCHY_ACCEPTANCE_DIR"
 
 # Discover the graphical session so the suite works over SSH, where none of
@@ -21,10 +21,10 @@ export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
 # The suite verifies the installed product the session is running, so default
 # ANARCHY_PATH to the installed tree — never this checkout, which may hold
-# only test/ (omarchy-iso-test's --sync-omarchy). qs matches shell instances
+# only test/ (anarchy-iso-test's --sync-anarchy). qs matches shell instances
 # by config path, so a suite pointed at any other tree reads the session
 # shell as "not running". Callers testing a different tree pass it explicitly.
-export ANARCHY_PATH="${ANARCHY_PATH:-/usr/share/omarchy}"
+export ANARCHY_PATH="${ANARCHY_PATH:-/usr/share/anarchy}"
 
 export PATH="$ANARCHY_PATH/bin:$PATH"
 

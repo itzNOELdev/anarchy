@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "ปุ่มลัด"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "ช่องทาง"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "รีบูตเข้า Tiny",
-    "description": "ใช้ Hyprland อย่างเดียว สำหรับเครื่องหน่วยความจำน้อย หรือเป็นทางเข้ากู้คืน ระบบจะไม่ล็อกเมื่อหลับ จนกว่าจะปิดด้วย omarchy system tiny off"
+    "description": "ใช้ Hyprland อย่างเดียว สำหรับเครื่องหน่วยความจำน้อย หรือเป็นทางเข้ากู้คืน ระบบจะไม่ล็อกเมื่อหลับ จนกว่าจะปิดด้วย anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

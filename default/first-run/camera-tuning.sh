@@ -6,4 +6,4 @@
 
 set -euo pipefail
 
-omarchy-camera-tuning on
+anarchy-camera-tuning on

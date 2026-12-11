@@ -45,7 +45,7 @@ Item {
   readonly property bool revealing: revealDelayFrames > 0 || themeFade.running || themeCutReveal.running || startupRevealing
   // The outgoing frame reached, or failed to reach, the screen.
   signal coverPresented()
-  readonly property var backgroundService: host && host.services ? host.firstPartyServiceFor("omarchy.background") : null
+  readonly property var backgroundService: host && host.services ? host.firstPartyServiceFor("anarchy.background") : null
   readonly property bool backgroundActive: !!backgroundService && !backgroundService.suspended
   readonly property bool backgroundReady: backgroundActive && backgroundService.ready !== false
   readonly property bool startupBackgroundReady: backgroundReady || (backgroundActive && backgroundService.startupReady === true)
@@ -53,7 +53,7 @@ Item {
   function finishStartup() {
     if (!cover || !startupSettled) return
     var registry = host ? host.pluginRegistry : null
-    var backgroundId = registry ? registry.resolveEnabledId("omarchy.background") : ""
+    var backgroundId = registry ? registry.resolveEnabledId("anarchy.background") : ""
     var disabled = registry && registry.installedPlugins[backgroundId] && !registry.isEnabled(backgroundId)
     if (!startupBackgroundReady && !disabled) return
     cover = false
@@ -66,7 +66,7 @@ Item {
     if (!startupPending || startupRevealing || !startupMediaReady || !desktopReady || startupReadyFrames < 2) return
     if (startupCoverLoader.active && (!startupCoverLoader.item || !startupCoverLoader.item.readyToReveal)) return
     startupRevealing = true
-    console.log("omarchy-shell startup-reveal-start")
+    console.log("anarchy-shell startup-reveal-start")
     if (startupCoverLoader.item) {
       startupCoverLoader.item.startReveal()
     } else {
@@ -83,7 +83,7 @@ Item {
       if (sid && !sessionConsumed) sessionMarker.setText(sid + "\n")
     }
     releaseStartupIntro()
-    console.log("omarchy-shell startup-reveal-done")
+    console.log("anarchy-shell startup-reveal-done")
   }
 
   property bool startupIntroReleased: false
@@ -111,16 +111,16 @@ Item {
   }
 
   onDesktopReadyChanged: {
-    if (desktopReady && startupPending) console.log("omarchy-shell startup-desktop-ready")
+    if (desktopReady && startupPending) console.log("anarchy-shell startup-desktop-ready")
     revealStartup()
   }
   onStartupMediaReadyChanged: {
-    if (startupMediaReady && startupPending) console.log("omarchy-shell startup-media-ready")
+    if (startupMediaReady && startupPending) console.log("anarchy-shell startup-media-ready")
   }
 
   // The in-process startup cover draws the boot splash's look (theme splash
   // background and accent logo, or first-boot setup picture) on
-  // WlrLayer.Overlay ("omarchy-background") while startupPending is true,
+  // WlrLayer.Overlay ("anarchy-background") while startupPending is true,
   // taking over seamlessly from Hyprland's misc:startup_hold_layer without
   // spawning a second Quickshell process. Mounting it immediately releases
   // startup_hold_layer so Hyprland delivers full-rate frame callbacks to the
@@ -158,7 +158,7 @@ Item {
 
       onReadyToRevealChanged: {
         if (readyToReveal) {
-          console.log("omarchy-shell startup-cover-ready grace=" + coverGraceElapsed)
+          console.log("anarchy-shell startup-cover-ready grace=" + coverGraceElapsed)
           root.revealStartup()
         }
       }
@@ -200,7 +200,7 @@ Item {
 
       FileView {
         id: splashScaleFile
-        path: "/run/omarchy-splash-scale"
+        path: "/run/anarchy-splash-scale"
         blockLoading: true
         watchChanges: false
         printErrors: false
@@ -268,7 +268,7 @@ Item {
           exclusionMode: ExclusionMode.Ignore
           WlrLayershell.layer: WlrLayer.Overlay
           WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-          WlrLayershell.namespace: "omarchy-background"
+          WlrLayershell.namespace: "anarchy-background"
 
           onPresentedChanged: if (presented) root.revealStartup()
 
@@ -495,7 +495,7 @@ Item {
       if (token !== root.themeToken || (!token && !root.cover)) return
       if (exitCode !== 0) {
         if (root.startupPending && !root.themeToken) {
-          // While omarchy-theme-bg-boot-intro is still starting or probing OWE,
+          // While anarchy-theme-bg-boot-intro is still starting or probing OWE,
           // keep waiting for the first video frame; introProc.onExited restores
           // the still wallpaper if no intro plays.
           if (introProc.running) return
@@ -525,7 +525,7 @@ Item {
   // A shell restart shares this compositor session; a new login does not.
   FileView {
     id: sessionMarker
-    path: Quickshell.env("HOME") + "/.local/state/omarchy/background-intro.session-id"
+    path: Quickshell.env("HOME") + "/.local/state/anarchy/background-intro.session-id"
     blockLoading: true
     watchChanges: false
     printErrors: false
@@ -533,7 +533,7 @@ Item {
 
   Process {
     id: startupBackground
-    command: ["readlink", "-f", Quickshell.env("HOME") + "/.local/state/omarchy/current/background"]
+    command: ["readlink", "-f", Quickshell.env("HOME") + "/.local/state/anarchy/current/background"]
     stdout: StdioCollector { id: startupBackgroundOut }
     onExited: function(exitCode) {
       var path = String(startupBackgroundOut.text || "").trim()
@@ -580,7 +580,7 @@ Item {
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Bottom
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-      WlrLayershell.namespace: "omarchy-background"
+      WlrLayershell.namespace: "anarchy-background"
 
       Rectangle {
         anchors.fill: parent
@@ -687,7 +687,7 @@ Item {
 
   Process {
     id: introProc
-    command: ["omarchy-theme-bg-boot-intro"]
+    command: ["anarchy-theme-bg-boot-intro"]
     stdout: SplitParser {
       onRead: function(line) {
         if (String(line || "").trim() === "shown" && root.startupPending && !root.themeToken && !root.startupVideoShown) {

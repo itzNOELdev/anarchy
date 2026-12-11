@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Pintasan Tombol"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Kanal"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Mulai Ulang ke Tiny",
-    "description": "Hyprland saja, untuk memori kecil atau sebagai jalan masuk kembali. Tidak ada penguncian saat tidur. Sampai omarchy system tiny off"
+    "description": "Hyprland saja, untuk memori kecil atau sebagai jalan masuk kembali. Tidak ada penguncian saat tidur. Sampai anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

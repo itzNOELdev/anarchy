@@ -10,14 +10,14 @@ import qs.Commons as Commons
 // sudo, polkit and the lock screen) after one authorization prompt, which is
 // asked before the panel shows so the two never share the screen. Once a
 // finger is registered it signs off and closes by itself; dismissing it
-// earlier stops a run in flight. omarchy-security-fingerprint summons it.
+// earlier stops a run in flight. anarchy-security-fingerprint summons it.
 //
 // A failure the status line can't explain closes the panel and opens what the
 // commands said in a floating terminal.
 //
 // For looking at it without touching root or the reader:
-//   omarchy-shell shell summon omarchy.fingerprint '{"demo": true}'
-//   omarchy-shell shell summon omarchy.fingerprint '{"demo": "fail"}'
+//   anarchy-shell shell summon anarchy.fingerprint '{"demo": true}'
+//   anarchy-shell shell summon anarchy.fingerprint '{"demo": "fail"}'
 Item {
   id: root
 
@@ -59,7 +59,7 @@ Item {
 
   function dismiss() {
     if (root.shell && typeof root.shell.hide === "function")
-      root.shell.hide((root.manifest && root.manifest.id) || "omarchy.fingerprint")
+      root.shell.hide((root.manifest && root.manifest.id) || "anarchy.fingerprint")
     else close()
   }
 
@@ -71,8 +71,8 @@ Item {
     onFailureKindChanged: {
       if (!root.opened || failureKind === "" || failureKind === "line") return
       // What the commands said, at the end, where the error is.
-      Util.execArgv(["setsid", "uwsm-app", "--", "xdg-terminal-exec", "--app-id=org.omarchy.terminal",
-        "--title=Omarchy", "-e", "less", "+G", logPath])
+      Util.execArgv(["setsid", "uwsm-app", "--", "xdg-terminal-exec", "--app-id=org.anarchy.terminal",
+        "--title=Anarchy", "-e", "less", "+G", logPath])
       // Dismissing resets the failure this handler is answering, so let the
       // change settle first.
       Qt.callLater(root.dismiss)
@@ -98,7 +98,7 @@ Item {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omarchy-fingerprint"
+    WlrLayershell.namespace: "anarchy-fingerprint"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 

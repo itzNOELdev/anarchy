@@ -1,5 +1,5 @@
 # Chromium-family machine policy is mandatory for every profile. Directories
-# stay 0755 root:root; omarchy-theme-set-browser-policy is the privileged
+# stay 0755 root:root; anarchy-theme-set-browser-policy is the privileged
 # write for color.json.
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/as-root.sh"
@@ -87,25 +87,25 @@ browser_policy_low_memory() {
 
   # Image builds run on the build host, not the target machine.
   (( EUID != 0 )) && image_root=${ANARCHY_IMAGE_ROOT:-}
-  [[ ! -e $image_root/var/lib/omarchy/image/target ]] || return 1
+  [[ ! -e $image_root/var/lib/anarchy/image/target ]] || return 1
 
   total_kib=$(awk '$1 == "MemTotal:" { print $2; exit }' "${ANARCHY_MEMINFO:-/proc/meminfo}" 2>/dev/null)
   [[ $total_kib =~ ^[0-9]+$ ]] && (( total_kib > 0 && total_kib <= low_memory_kib ))
 }
 
-# Links reach the browser through omarchy-browser.desktop, so the browser never
+# Links reach the browser through anarchy-browser.desktop, so the browser never
 # sees itself as the default. Hide its check and its button to become one, which
-# would rewrite mimeapps.list behind Omarchy's back.
+# would rewrite mimeapps.list behind Anarchy's back.
 browser_policy_install_defaults() {
   local policy_dir=$1
-  local policies=${2:-$ANARCHY_PATH/default/chromium/policies/omarchy.json}
+  local policies=${2:-$ANARCHY_PATH/default/chromium/policies/anarchy.json}
 
-  as_root install -m 644 -o root -g root -T "$policies" "$policy_dir/omarchy.json"
+  as_root install -m 644 -o root -g root -T "$policies" "$policy_dir/anarchy.json"
 
   # Google Chrome ignores --load-extension, so its policy installs the bundled
-  # extensions from the CRXs Omarchy ships instead.
+  # extensions from the CRXs Anarchy ships instead.
   if [[ $policy_dir == "/etc/opt/chrome/policies/managed" ]]; then
-    as_root install -m 644 -o root -g root -T "$ANARCHY_PATH/default/chromium/policies/chrome-extensions.json" "$policy_dir/omarchy-extensions.json"
+    as_root install -m 644 -o root -g root -T "$ANARCHY_PATH/default/chromium/policies/chrome-extensions.json" "$policy_dir/anarchy-extensions.json"
   fi
 
   # On <=8 GiB machines, enforce Memory Saver in Balanced mode for Chrome,
@@ -113,9 +113,9 @@ browser_policy_install_defaults() {
   # HighEfficiencyModeEnabled and MemorySaverModeSavings mandatory-only, so
   # policies/recommended/ ignores them; per-site exceptions stay editable.
   if browser_policy_low_memory; then
-    as_root install -m 644 -o root -g root -T "$ANARCHY_PATH/default/chromium/policies/omarchy-low-memory.json" "$policy_dir/omarchy-low-memory.json"
+    as_root install -m 644 -o root -g root -T "$ANARCHY_PATH/default/chromium/policies/anarchy-low-memory.json" "$policy_dir/anarchy-low-memory.json"
   else
-    as_root rm -f "$policy_dir/omarchy-low-memory.json"
+    as_root rm -f "$policy_dir/anarchy-low-memory.json"
   fi
 }
 
@@ -124,14 +124,14 @@ browser_policy_install_defaults() {
 # left off" bar has nothing to ask.
 browser_policy_install_recommended() {
   local managed_dir=$1
-  local policies=${2:-$ANARCHY_PATH/default/chromium/policies/omarchy-recommended.json}
+  local policies=${2:-$ANARCHY_PATH/default/chromium/policies/anarchy-recommended.json}
   local dir=${managed_dir%/managed}/recommended
 
   [[ $managed_dir == */managed ]] || return 0
 
   browser_policy_setup_parent "$dir"
   browser_policy_purge_dir "$dir"
-  as_root install -m 644 -o root -g root -T "$policies" "$dir/omarchy.json"
+  as_root install -m 644 -o root -g root -T "$policies" "$dir/anarchy.json"
 }
 
 browser_policy_setup_dir() {

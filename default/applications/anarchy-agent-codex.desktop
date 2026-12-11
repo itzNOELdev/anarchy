@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Codex
+Comment=Start Codex in a terminal
+Exec=anarchy-agent --agent codex --app-id=org.anarchy.codex
+Icon=anarchy-agent-codex
+X-Anarchy-Titlebar-Icon=anarchy-agent-codex-logo
+StartupWMClass=org.anarchy.codex
+Terminal=false
+Type=Application
+Categories=Development;
+X-Anarchy-Dock-Click=new

@@ -164,7 +164,7 @@
   "bar.nightLight": "नाइट लाइट",
   "bar.passwordlessSudoDisableFailed": "पासवर्ड-रहित sudo बंद नहीं किया जा सका",
   "bar.passwordlessSudoDisableFailedBody": "sudo कॉन्फ़िगरेशन जांचें और फिर से प्रयास करें।",
-  "bar.pendingUpdates": "लंबित Omarchy अपडेट",
+  "bar.pendingUpdates": "लंबित Anarchy अपडेट",
   "bar.remoteSession": "रिमोट सत्र",
   "bar.remoteSessionFrom": "%1 से रिमोट सत्र",
   "bar.screenRecording": "स्क्रीन रिकॉर्डिंग",

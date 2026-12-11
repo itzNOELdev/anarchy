@@ -26,7 +26,7 @@ write_pci_devices() {
 }
 
 vaapi_driver() {
-  ANARCHY_PCI_DEVICES_PATH="$tmp_dir/devices" "$ROOT/bin/omarchy-hw-intel-vaapi-driver"
+  ANARCHY_PCI_DEVICES_PATH="$tmp_dir/devices" "$ROOT/bin/anarchy-hw-intel-vaapi-driver"
 }
 
 assert_driver() {

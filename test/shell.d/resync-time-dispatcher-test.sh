@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-hook="$ROOT/etc/NetworkManager/dispatcher.d/90-omarchy-resync-time"
+hook="$ROOT/etc/NetworkManager/dispatcher.d/90-anarchy-resync-time"
 
 # NetworkManager only runs dispatcher scripts that are executable, so the
 # checkout must carry the bit the package copies into /etc.

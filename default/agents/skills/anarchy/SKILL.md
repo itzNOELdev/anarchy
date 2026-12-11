@@ -1,0 +1,333 @@
+---
+name: anarchy
+description: >
+  REQUIRED for end-user customization of an Omarchy desktop, and when editing ANY file in ~/.config/
+  (hypr, anarchy, alacritty, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
+  rules, gaps, borders, blur, opacity, animations, workspaces, the bar, dock and widgets, themes, fonts,
+  backgrounds, terminal config, default apps (browser, terminal, editor), web apps, installing software,
+  environment variables, keyboard layouts, language, power profiles, night light, idle, lock screen,
+  screenshots, screen recording, reminders, and user-facing anarchy commands. Not for Omarchy source
+  development (`anarchy dev link`). Making a new theme, shell plugin, or app follows
+  anarchy-make-theme, anarchy-make-plugin, or anarchy-make-app instead, and
+  reporting a bug or contributing upstream follows anarchy-contribute.
+---
+
+# Omarchy Skill
+
+Manage [Omarchy](https://omarchy.org/) Linux systems - a beautiful, fun, agentic Arch Linux distribution with Hyprland.
+
+This skill is for end-user customization on installed systems.
+It is not for contributing to Omarchy source code.
+
+## Topic Guides
+
+Deeper instructions for common areas live next to this file. Read the
+matching guide before starting:
+
+- [`hyprland.md`](hyprland.md) - keybindings, monitors, window look and feel, keyboard and touchpad, window rules
+- [`shell.md`](shell.md) - the Omarchy shell: bar layout, dock, built-in widgets, idle behavior
+- [`theming.md`](theming.md) - switching and tweaking themes, backgrounds, fonts, icons, and the boot screen
+- [`apps.md`](apps.md) - default apps, web app and TUI launchers, installing and removing software
+- [`system.md`](system.md) - environment variables, toggles, language, power, network, audio, security, updates
+- [`hooks.md`](hooks.md) - automation hooks that run on system events
+- [`capture.md`](capture.md) - screenshots, screen recordings, OCR and QR capture, and file sharing
+
+Making something new has a skill of its own: `anarchy-make-theme`, `anarchy-make-plugin`, and `anarchy-make-app`. Reporting a bug or contributing a fix upstream follows `anarchy-contribute`.
+
+## Critical Safety Rules
+
+For privileged commands, follow the Privilege Escalation rules below: `sudo` when a terminal is available for the password prompt, `pkexec` with a reason for its dialog when it is not. Do not wrap commands that already manage privilege elevation themselves.
+
+**For end-user customization tasks, NEVER modify anything in `/usr/share/anarchy/`** - but READING is safe and encouraged.
+
+This directory is owned by the anarchy package. Any local changes will be
+overwritten on the next `anarchy update`.
+
+```
+/usr/share/anarchy/     # READ-ONLY - NEVER EDIT (reading is OK)
+├── bin/                    # Command source (packaged binaries are on PATH)
+├── config/                 # Default config templates
+├── themes/                 # Stock themes
+├── default/                # System defaults
+├── shell/                  # Omarchy shell source and defaults
+└── install/                # Installation scripts
+```
+
+**Reading `/usr/share/anarchy/` is SAFE and useful** - do it freely to:
+- Understand how anarchy commands work: `anarchy theme set --help` or `cat $(which anarchy-theme-set)`
+- See default configs before customizing: `cat "$ANARCHY_PATH/config/anarchy/shell.json"`
+- Check stock theme files to copy for customization
+- Reference default hyprland settings: `cat /usr/share/anarchy/default/hypr/*`
+
+**Always use these safe locations instead:**
+- `~/.config/` - User configuration (safe to edit)
+- `~/.config/anarchy/themes/<custom-name>/` - Custom themes
+- `~/.config/anarchy/hooks/` - Custom automation hooks
+
+If the request is to develop Omarchy itself, this skill is out of scope. Follow repository development instructions instead of this skill.
+
+## Privilege Escalation
+
+For an interactive script or command run in a visible terminal, use `sudo` for
+privileged work. Omarchy may grant passwordless `sudo` access to particular
+commands, and the terminal is the appropriate place to request a password
+when one is needed.
+
+Use `pkexec` only when the caller cannot interact with a terminal or cannot
+enter a password there, such as a command launched by an agent or a graphical
+background process. Do not replace `sudo` with `pkexec` merely because a
+command changes system state.
+
+The one exception is installing an app Omarchy curates (a coding agent, an
+_Install > CLI_ tool, `gh`, an AI desktop app): use `anarchy-pkg-add-curated`,
+from a terminal or not. Its polkit action is what lets the machine's own
+session install without a password while SSH still asks, which `sudo` can't
+tell apart.
+
+When you run `pkexec` yourself, give the password dialog a reason. Without one, the dialog shows who is asking (when it can tell) and the command, shortened once the command gets long. That tells the person what will run, but not why. Set the reason directly before `pkexec`, in the same shell command, using one array for both:
+
+```bash
+cmd=(install -d -m 0755 /etc/myapp)
+anarchy-shell -q anarchy.polkit expect "${cmd[*]}" "Claude needs a system configuration directory for MyApp"
+pkexec "${cmd[@]}"
+```
+
+The reason appears only on a prompt whose command line matches the one you gave it. That is the command after `pkexec`, with each argument joined by single spaces. A bare program name also matches the full path pkexec finds for it. Keep `pkexec`'s own options out of the array (`pkexec --user postgres "${cmd[@]}"`), because they are not part of the command line. The array keeps the two in step. Typing the command twice may not match, because globs, `$` and quoting expand differently inside a string. If they don't match, nothing fails: the dialog just has no reason. The reason replaces the line that names who is asking, and it is shown on a single line, so name yourself and keep it short. Your command still appears on its own line beneath the reason, so don't repeat it. A reason is used once, by the next matching prompt within a minute, and only the latest one is kept. Give each `pkexec` its own reason, and run them one at a time.
+
+## System Architecture
+
+Omarchy is built on:
+
+| Component | Purpose | Config Location |
+|-----------|---------|-----------------|
+| **Arch Linux** | Base OS | `/etc/`, `~/.config/` |
+| **Hyprland** | Wayland compositor/WM | `~/.config/hypr/` |
+| **Omarchy shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/anarchy/shell.json` |
+| **Launcher/menus** | Quickshell menu | `~/.config/anarchy/extensions/anarchy-menu.jsonc` |
+| **foot** (default), Alacritty, Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
+| **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
+
+The default apps are foot, Google Chrome, Plain (editor), Folio (files), and Omaview (images, video, music); [`apps.md`](apps.md) has the full list and how to change each.
+
+## Command Discovery
+
+Omarchy ships a single `anarchy` CLI that dispatches to all `anarchy-*` binaries via `anarchy <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `anarchy-*` binaries still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `anarchy-debug --no-sudo --print` directly. On a package install it lives outside the directory the `anarchy` router searches, so `anarchy debug` can fail there with "Unknown Omarchy command".
+
+```bash
+# List every documented command and its summary (--all includes hidden commands)
+anarchy commands
+
+# Show the commands inside a group
+anarchy theme --help
+anarchy refresh --help
+anarchy restart --help
+
+# Show help for a specific command (does not execute it)
+anarchy theme set --help
+
+# Machine-readable listing (binary, route, summary, args, aliases)
+anarchy commands --json
+
+# Read a command's source to understand it
+cat $(which anarchy-theme-set)
+```
+
+### Command Groups
+
+Run `anarchy --help` for the full list. The most common groups:
+
+| Group | Purpose | Example |
+|-------|---------|---------|
+| `anarchy default` | Default browser, terminal, editor, dictation, agent | `anarchy default browser firefox` |
+| `anarchy refresh` | Reset config to defaults (backs up first) | `anarchy refresh shell` |
+| `anarchy restart` | Restart a service/app | `anarchy restart shell` |
+| `anarchy toggle` | Toggle feature on/off | `anarchy toggle idle` |
+| `anarchy theme` | Theme and background | `anarchy theme set <name>` |
+| `anarchy font` / `icons` | Monospace font, app icon set | `anarchy font set <name>` |
+| `anarchy bar` / `dock` | Bar and dock layout | `anarchy bar position bottom` |
+| `anarchy hyprland` | Windows, monitors, layouts | `anarchy hyprland monitor scaling --monitor DP-1 1.5` |
+| `anarchy display` | Text scaling everywhere | `anarchy display text size 14` |
+| `anarchy device` | Touchpad, touchscreen, keyboard top row | `anarchy device touchpad off` |
+| `anarchy plugin` | Manage/clone shell plugins | `anarchy plugin clone anarchy.clock` |
+| `anarchy hook` | Install automation hooks | `anarchy hook install theme-set <script>` |
+| `anarchy install` / `remove` | Curated software installers | `anarchy install browser firefox` |
+| `anarchy pkg` | Package management | `anarchy pkg add <pkg>` |
+| `anarchy webapp` / `tui` | Launchers for web apps and terminal apps | `anarchy webapp install` |
+| `anarchy launch` | Launch apps | `anarchy launch browser` |
+| `anarchy capture` | Screenshots, recordings, OCR, QR | `anarchy capture screenshot` |
+| `anarchy language` / `region` | Display language, date and number formats | `anarchy language da` |
+| `anarchy powerprofiles` | Power profile per power source | `anarchy powerprofiles set battery power-saver` |
+| `anarchy setup` | Interactive setup wizards | `anarchy setup hostname` |
+| `anarchy security` | Passwords, login, sudo, remote access, and Secure Boot | `anarchy security fingerprint` |
+| `anarchy agent` | Coding agents, accounts, local models | `anarchy agent account list` |
+| `anarchy reminder` | Desktop notification reminders | `anarchy reminder 15 "Pickup Jack"` |
+| `anarchy update` / `snapshot` | System updates and snapshots | `anarchy update` |
+
+## Configuration Locations
+
+Hyprland config lives in `~/.config/hypr/` — see [`hyprland.md`](hyprland.md).
+The Omarchy shell (bar, notifications, plugins, idle) is configured in
+`~/.config/anarchy/shell.json` — see [`shell.md`](shell.md).
+
+### Terminals
+
+```
+~/.config/alacritty/alacritty.toml
+~/.config/foot/foot.ini
+~/.config/kitty/kitty.conf
+~/.config/ghostty/config
+```
+
+**Command:** `anarchy restart terminal`
+
+### Other Configs
+
+| App | Location |
+|-----|----------|
+| btop | `~/.config/btop/btop.conf` |
+| fastfetch | `/etc/fastfetch/config.jsonc` default; `~/.config/fastfetch/config.jsonc` user override |
+| lazygit | `~/.config/lazygit/config.yml` |
+| starship | `~/.config/starship.toml` |
+| git | `~/.config/git/config` (name and email: `anarchy setup git`) |
+| tmux | `~/.config/tmux/tmux.conf` (`anarchy restart tmux`) |
+| Shell aliases and exports | `~/.bashrc` |
+| Desktop environment variables | `~/.config/uwsm/env.d/` (see [`system.md`](system.md)) |
+| Which app opens a file type | `~/.config/mimeapps.list` (see [`apps.md`](apps.md)) |
+
+## Safe Customization Patterns
+
+### Edit User Config Directly
+
+For simple changes, edit files in `~/.config/`:
+
+```bash
+# 1. Read current config
+cat ~/.config/hypr/bindings.lua
+
+# 2. Backup before changes
+cp ~/.config/hypr/bindings.lua ~/.config/hypr/bindings.lua.bak.$(date +%s)
+
+# 3. Make changes with Edit tool
+
+# 4. Apply changes
+# - Hyprland: auto-reloads on save, but MUST validate with `hyprctl reload` and `hyprctl configerrors`
+# - Omarchy shell: shell.json and user plugin code under ~/.config/anarchy/plugins/ hot-reload on save
+# - Menus/launcher: ~/.config/anarchy/extensions/anarchy-menu.jsonc hot-reloads on save
+# - Terminals: apply with `anarchy restart terminal` (reloads running terminals; foot picks changes up in new windows)
+```
+
+### Reset to Defaults -- ALWAYS SEEK USER CONFIRMATION BEFORE RUNNING
+
+When customizations go wrong:
+
+```bash
+# Reset specific config (creates backup automatically)
+anarchy refresh shell
+anarchy refresh hyprland
+
+# The refresh command:
+# 1. Backs up current config with timestamp
+# 2. Copies default from $ANARCHY_PATH/config/
+# 3. Restarts the component where the refresh needs it (e.g. `refresh shell`)
+```
+
+## System Commands
+
+```bash
+anarchy update                  # Full system update
+anarchy version                 # Show Omarchy version
+anarchy-debug --no-sudo --print # Debug info (ALWAYS use these flags)
+anarchy system lock             # Lock screen
+anarchy system shutdown         # Shutdown
+anarchy system reboot           # Reboot
+anarchy system logout           # Log out
+anarchy system firmware         # Reboot into the BIOS/UEFI setup
+anarchy system tiny on          # Reboot into Tiny (until: anarchy system tiny off)
+```
+
+**IMPORTANT:** Always run `anarchy-debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
+
+## Troubleshooting
+
+```bash
+# Get debug information (ALWAYS use these flags to avoid interactive prompts)
+anarchy-debug --no-sudo --print
+
+# Reset specific config to defaults
+anarchy refresh <app>
+
+# Refresh specific config file
+# config-file path is relative to ~/.config/
+# eg. `anarchy refresh config hypr/hyprland.lua` will refresh ~/.config/hypr/hyprland.lua
+anarchy refresh config <config-file>
+
+# Reset every Omarchy config in $HOME to defaults (destructive)
+anarchy reinstall configs
+
+# Reinstall all Omarchy packages and reset every config (nuclear option;
+# interactive, needs sudo and a visible terminal, offers a reboot)
+anarchy reinstall
+```
+
+Both reinstalls wipe customizations: confirm with the user before running either.
+
+## Decision Framework
+
+When user requests system changes:
+
+1. **Is it a stock anarchy command?** Use it directly
+2. **Is it a config edit?** Edit in `~/.config/`, never `/usr/share/anarchy/`
+3. **Is it a theme customization?** Follow [`theming.md`](theming.md); overlay or fork into `~/.config/anarchy/themes/`, never edit a stock theme
+4. **Is it automation?** Follow [`hooks.md`](hooks.md); use `anarchy hook install` and the hook `.d` directories
+5. **Is it a package install?** Prefer a curated `anarchy install ...` when one exists, else `anarchy pkg add <pkgs...>` (or `anarchy pkg aur add <pkgs...>` for AUR-only packages); see [`apps.md`](apps.md)
+6. **Is it which app opens something?** Use `anarchy default ...` or `xdg-mime`; see [`apps.md`](apps.md)
+7. **Is it an environment variable?** `~/.bashrc` for terminals, `~/.config/uwsm/env.d/` for the desktop; see [`system.md`](system.md)
+8. **Is it built-in shell/plugin code?** Follow [`shell.md`](shell.md); clone it with `anarchy plugin clone`, never edit the packaged copy
+9. **Unsure if command exists?** Run `anarchy commands` (or `anarchy <group> --help` for one group)
+
+### Reminder Requests
+
+When the user asks to set a reminder, use `anarchy reminder <minutes> [message]` directly. Convert natural language durations to minutes and title-case short reminder labels when appropriate.
+
+```bash
+anarchy reminder 15 "Pickup Jack"
+anarchy reminder 60 "Check laundry"
+anarchy reminder show
+anarchy reminder clear
+```
+
+## Out of Scope
+
+This skill intentionally does not cover Omarchy source development. Do not use this skill for:
+- Editing files in `/usr/share/anarchy/` (`bin/`, `config/`, `default/`, `shell/`, `themes/`, etc.)
+- Creating or editing migrations
+- Running `anarchy dev ...` commands
+
+## Example Requests
+
+- "Change my theme to catppuccin" -> `anarchy theme set catppuccin`
+- "Add a keybinding for Super+E to open file manager" -> Check existing bindings first, then use `o.rebind` to replace one or `o.bind` to add one in `~/.config/hypr/bindings.lua`
+- "Configure my external monitor" -> `anarchy hyprland monitor scaling|resolution|rotate --monitor <name> ...`; edit `~/.config/hypr/monitors.lua` only for the extras in hyprland.md (disabled outputs, 10-bit, VRR, unlisted modes)
+- "Make the window gaps smaller" -> Edit `~/.config/hypr/looknfeel.lua` (`anarchy hyprland window gaps toggle` turns them off entirely)
+- "Make windows square" -> `anarchy hyprland corners sharp`
+- "Turn on night light" -> `anarchy toggle nightlight` (for a schedule, see `system.md`: hyprsunset must also be started from `autostart.lua`)
+- "Make Firefox my default browser" -> `anarchy default browser firefox` (installs it first if it's missing)
+- "Use Ghostty instead of foot" -> `anarchy install terminal ghostty` (installs it and makes it the default)
+- "Open PDFs in another app" -> `xdg-mime default <app>.desktop application/pdf`
+- "Add YouTube as an app" -> `anarchy webapp install "YouTube" https://youtube.com <icon-url>`
+- "Show a 12-hour clock" -> `anarchy bar set anarchy.clock format "h:mm AP"`
+- "Move the bar to the bottom" -> `anarchy bar position bottom`
+- "Keep my laptop awake" -> `anarchy toggle idle stay-awake`
+- "Add a Danish keyboard layout" -> `kb_layout = "us,dk"` in `~/.config/hypr/input.lua` (or `anarchy setup keyboard`)
+- "Set an environment variable for all apps" -> A file in `~/.config/uwsm/env.d/`, applied at next login
+- "Make text bigger everywhere" -> `anarchy display text size <9-20>`
+- "Set a reminder to pickup jack in 15 minutes" -> `anarchy reminder 15 "Pickup Jack"`
+- "Show my reminders" -> `anarchy reminder show`
+- "Clear all reminders" -> `anarchy reminder clear`
+- "Customize the catppuccin theme colors" -> Overlay: put an edited `colors.toml` in `~/.config/anarchy/themes/catppuccin/`, then re-apply the theme (see `theming.md`)
+- "Run a script every time I change themes" -> Install it with `anarchy hook install theme-set <script>`
+- "Change how workspace labels are rendered" -> Clone `anarchy.workspaces`, which switches the bar to `<username>.workspaces`, then edit the clone
+- "Lock after ten minutes" -> Set `idle.lock` to `600` in `~/.config/anarchy/shell.json`
+- "Reset shell/bar to defaults" -> `anarchy refresh shell`
+- "Record my screen" -> `anarchy screenrecord --fullscreen`, then `anarchy screenrecord --stop-recording` (see `capture.md`)
+- "Report this bug to Omarchy" -> Follow the anarchy-contribute skill

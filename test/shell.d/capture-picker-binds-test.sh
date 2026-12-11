@@ -127,7 +127,7 @@ printf '#!/bin/bash\ncat >"$SLURP_RECTS"\necho "$SLURP_OUT"\n' >"$stub_bin/slurp
 printf '#!/bin/bash\n' >"$stub_bin/hyprpicker"
 chmod +x "$stub_bin"/*
 
-picked=$(SLURP_OUT="2200,300 1x1" SLURP_RECTS="$stub_bin/rects" PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-capture-region" smart --match-monitor)
+picked=$(SLURP_OUT="2200,300 1x1" SLURP_RECTS="$stub_bin/rects" PATH="$stub_bin:$PATH" "$ROOT/bin/anarchy-capture-region" smart --match-monitor)
 [[ $picked == "monitor:DP-1" ]] || fail "a bare click on an unfocused monitor snaps to it (got: $picked)"
 
 rects=$(<"$stub_bin/rects")

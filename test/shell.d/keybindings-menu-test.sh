@@ -15,8 +15,8 @@ mkdir -p "$home/.config" "$stub_bin"
 cp -r "$ROOT/config/hypr" "$home/.config/hypr"
 
 # No platform package: neither its key names nor its binds.
-menu="$tmpdir/omarchy-menu-keybindings"
-platform_root_copy "$ROOT/bin/omarchy-menu-keybindings" "$menu" "$tmpdir/no-platform"
+menu="$tmpdir/anarchy-menu-keybindings"
+platform_root_copy "$ROOT/bin/anarchy-menu-keybindings" "$menu" "$tmpdir/no-platform"
 
 # The menu reads binds from Hyprland, which is not running here, so stand in for
 # it. A Lua bind reports dispatcher __lua and no arg, and the menu recovers both
@@ -53,8 +53,8 @@ keybindings() {
     bash "${1:-$menu}" --print
 }
 
-# Closing a window is one of the actions Omarchy binds twice on purpose. The
-# last bind carries the longest description Omarchy ships, which is what puts a
+# Closing a window is one of the actions Anarchy binds twice on purpose. The
+# last bind carries the longest description Anarchy ships, which is what puts a
 # row closest to the width the menu allows.
 stub_hyprctl <<BINDS
 $(lua_bind 64 "SUPER + W" "Close window")
@@ -63,7 +63,7 @@ $(lua_bind 64 "SUPER + F" "Full screen")
 $(lua_bind 64 "SUPER + I" "Switch input language")
 $(lua_bind 64 "SUPER + S" "Toggle scratchpad")
 $(lua_bind 64 "SUPER + grave" "Toggle Quake console")
-$(exec_bind 64 "SUPER + comma" "Dismiss, invoke, or focus" "omarchy-notification-act")
+$(exec_bind 64 "SUPER + comma" "Dismiss, invoke, or focus" "anarchy-notification-act")
 $(exec_bind 73 "SUPER SHIFT ALT + 0" "Move window silently to workspace 10" "true")
 BINDS
 
@@ -84,7 +84,7 @@ LUA_INIT="@$tmpdir/init.lua" lua -e '' && [[ -e $tmpdir/init-ran ]] || fail "the
 rm -f "$tmpdir/init-ran"
 env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" XDG_CACHE_HOME="$tmpdir/cache-init" ANARCHY_PATH="$ROOT" \
   LUA_INIT="@$tmpdir/init.lua" LUA_INIT_5_5="@$tmpdir/init.lua" LUA_INIT_5_4="@$tmpdir/init.lua" LUA_PATH="$tmpdir/?.lua" \
-  bash "$ROOT/bin/omarchy-menu-keybindings" --print >/dev/null
+  bash "$ROOT/bin/anarchy-menu-keybindings" --print >/dev/null
 [[ ! -e $tmpdir/init-ran ]] || fail "the menu's config scan ignores LUA_INIT from the environment"
 pass "the menu's config scan ignores LUA_INIT and LUA_PATH from the environment"
 
@@ -120,7 +120,7 @@ pass "a description keeps its commas"
 pass "every entry pads its chords to the same column"
 
 # The menu elides a row that outgrows its card: 754px of label, 78 monospace
-# characters at the heading size. The longest entry Omarchy ships sits at 74, so
+# characters at the heading size. The longest entry Anarchy ships sits at 74, so
 # a row has four characters of room and no more.
 (( $(awk '{ print length($0) }' <<<"$rendered" | sort -rn | head -1) <= 78 )) ||
   fail "no entry outgrows the width the menu gives it" "$rendered"
@@ -130,8 +130,8 @@ pass "no entry outgrows the width the menu gives it"
 # the entry: a media key alone belongs in the tail the menu keeps for media
 # keys, while the action itself sits in the body of the list.
 stub_hyprctl <<BINDS
-$(exec_bind 65 "SUPER SHIFT + Q" "Close window" "omarchy-close")
-$(exec_bind 0 "XF86Calculator" "Close window" "omarchy-close")
+$(exec_bind 65 "SUPER SHIFT + Q" "Close window" "anarchy-close")
+$(exec_bind 0 "XF86Calculator" "Close window" "anarchy-close")
 $(exec_bind 8 "ALT + TAB" "Reveal active window on top" "true")
 BINDS
 
@@ -206,9 +206,9 @@ pass "the resize keys read as what German prints on them"
 # A chord refused for width opens a row of its own, and the next chord tries
 # that row rather than reaching back past it and printing out of order.
 stub_hyprctl <<BINDS
-$(exec_bind 64 "SUPER + A" "Close window" "omarchy-close")
-$(exec_bind 77 "SUPER SHIFT CTRL ALT + BACKSPACE" "Close window" "omarchy-close")
-$(exec_bind 64 "SUPER + B" "Close window" "omarchy-close")
+$(exec_bind 64 "SUPER + A" "Close window" "anarchy-close")
+$(exec_bind 77 "SUPER SHIFT CTRL ALT + BACKSPACE" "Close window" "anarchy-close")
+$(exec_bind 64 "SUPER + B" "Close window" "anarchy-close")
 BINDS
 
 rendered=$(keybindings)
@@ -216,24 +216,24 @@ rendered=$(keybindings)
   fail "a refused chord does not let the next one jump the queue" "$rendered"
 pass "a refused chord does not let the next one jump the queue"
 
-# Sharing a row is something Omarchy names an action for, not something two
+# Sharing a row is something Anarchy names an action for, not something two
 # chords earn by looking alike. Alt + Tab and Shift + Alt + Tab both read
 # "Reveal active window on top" and cycle opposite ways.
 stub_hyprctl <<BINDS
-$(exec_bind 64 "SUPER + Y" "Zoom in" "omarchy-zoom in")
-$(exec_bind 64 "SUPER + Z" "Zoom in" "omarchy-zoom in")
+$(exec_bind 64 "SUPER + Y" "Zoom in" "anarchy-zoom in")
+$(exec_bind 64 "SUPER + Z" "Zoom in" "anarchy-zoom in")
 BINDS
 
 rendered=$(keybindings)
 (( $(grep -c '→ Zoom in$' <<<"$rendered") == 2 )) ||
-  fail "an action Omarchy did not name keeps its chords on separate rows" "$rendered"
-pass "an action Omarchy did not name keeps its chords on separate rows"
+  fail "an action Anarchy did not name keeps its chords on separate rows" "$rendered"
+pass "an action Anarchy did not name keeps its chords on separate rows"
 
 # Even a named action gives up the shared row rather than overrun the column:
 # two rows in line beat one that juts out of it.
 stub_hyprctl <<BINDS
-$(exec_bind 73 "SUPER SHIFT ALT + BACKSPACE" "Close window" "omarchy-close")
-$(exec_bind 69 "SUPER SHIFT CTRL + BACKSPACE" "Close window" "omarchy-close")
+$(exec_bind 73 "SUPER SHIFT ALT + BACKSPACE" "Close window" "anarchy-close")
+$(exec_bind 69 "SUPER SHIFT CTRL + BACKSPACE" "Close window" "anarchy-close")
 BINDS
 
 rendered=$(keybindings)
@@ -247,7 +247,7 @@ pass "chords too wide to share a row stay on their own"
 # to stay apart, or the menu hides one of them behind the other.
 stub_hyprctl <<BINDS
 $(lua_bind 64 "SUPER + W" "Close window")
-$(exec_bind 64 "SUPER + X" "Close window" "omarchy-hyprland-window-close-all")
+$(exec_bind 64 "SUPER + X" "Close window" "anarchy-hyprland-window-close-all")
 BINDS
 
 rendered=$(keybindings)
@@ -270,7 +270,7 @@ pass "chords whose dispatch is unknown stay apart"
 # A renamed description would leave an action the menu pairs up matching
 # nothing, and the row it was meant to share would quietly split in two. Only
 # real binds count: a commented-out example is not a second chord.
-eval "$(sed -n '/^alternative_chord_actions()/,/^}/p' "$ROOT/bin/omarchy-menu-keybindings")"
+eval "$(sed -n '/^alternative_chord_actions()/,/^}/p' "$ROOT/bin/anarchy-menu-keybindings")"
 [[ -n $(alternative_chord_actions) ]] || fail "the menu names the actions it pairs up"
 while IFS= read -r action; do
   (( $(grep -rhE '^[[:space:]]*o\.bind\(' "$ROOT/default/hypr/bindings" |
@@ -287,14 +287,14 @@ BINDS
 
 rm -rf "$tmpdir/cache"
 keybindings >/dev/null
-grep -qP '→ Terminal\texec\tomarchy-launch-terminal$' "$tmpdir"/cache/omarchy/keybindings-*.records ||
-  fail "picking the terminal bind from the menu launches a terminal" "$(cat "$tmpdir"/cache/omarchy/keybindings-*.records)"
+grep -qP '→ Terminal\texec\tanarchy-launch-terminal$' "$tmpdir"/cache/anarchy/keybindings-*.records ||
+  fail "picking the terminal bind from the menu launches a terminal" "$(cat "$tmpdir"/cache/anarchy/keybindings-*.records)"
 pass "picking the terminal bind from the menu launches a terminal"
 
 records_out=$(env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
   XDG_CACHE_HOME="$tmpdir/cache" ANARCHY_PATH="$ROOT" \
   bash "$menu" --records)
-grep -qP '→ Terminal\texec\tomarchy-launch-terminal$' <<<"$records_out" ||
+grep -qP '→ Terminal\texec\tanarchy-launch-terminal$' <<<"$records_out" ||
   fail "--records prints tab-separated display, dispatcher, and arg" "$records_out"
 pass "--records prints tab-separated display, dispatcher, and arg"
 
@@ -310,8 +310,8 @@ grep -qP '→ Terminal\texec\tcustom-terminal$' <<<"$records_updated" ||
 cp "$ROOT/config/hypr/bindings.lua" "$home/.config/hypr/bindings.lua"
 pass "editing a Lua binding invalidates the keybindings cache"
 
-# Omarchy's own binding files must also invalidate the cache key when edited.
-region_root="$tmpdir/region-omarchy"
+# Anarchy's own binding files must also invalidate the cache key when edited.
+region_root="$tmpdir/region-anarchy"
 mkdir -p "$region_root/default/hypr" "$region_root/default/i18n"
 cp -a "$ROOT/default/hypr/." "$region_root/default/hypr/"
 cp -a "$ROOT/default/i18n/." "$region_root/default/i18n/"
@@ -319,12 +319,12 @@ rm -rf "$tmpdir/region-cache"
 env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
   XDG_CACHE_HOME="$tmpdir/region-cache" ANARCHY_PATH="$region_root" \
   bash "$menu" --records >/dev/null
-region_cache_before=$(printf '%s\n' "$tmpdir/region-cache/omarchy"/keybindings-*.records)
+region_cache_before=$(printf '%s\n' "$tmpdir/region-cache/anarchy"/keybindings-*.records)
 printf '\n-- default edit\n' >>"$region_root/default/hypr/bindings/applications.lua"
 env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home" \
   XDG_CACHE_HOME="$tmpdir/region-cache" ANARCHY_PATH="$region_root" \
   bash "$menu" --records >/dev/null
-region_cache_after=$(printf '%s\n' "$tmpdir/region-cache/omarchy"/keybindings-*.records)
+region_cache_after=$(printf '%s\n' "$tmpdir/region-cache/anarchy"/keybindings-*.records)
 [[ -n $region_cache_before && -n $region_cache_after && $region_cache_before != "$region_cache_after" ]] ||
   fail "editing a default Lua binding invalidates the keybindings cache key" "before: $region_cache_before\nafter: $region_cache_after"
 pass "editing a default Lua binding invalidates the keybindings cache key"
@@ -373,7 +373,7 @@ reported_bind() {
 }
 
 stub_hyprctl <<BINDS
-$(reported_bind 64 "SPACE" "Omarchy menu" "HL.Dispatcher(global)" 371)
+$(reported_bind 64 "SPACE" "Anarchy menu" "HL.Dispatcher(global)" 371)
 $(reported_bind 64 "W" "Close window" "HL.Dispatcher(close)" 101)
 $(reported_bind 64 "Q" "Close window" "HL.Dispatcher(close)" 102)
 $(reported_bind 64 "RETURN" "Terminal" "function: 0x55c70da57d20" 18)
@@ -384,10 +384,10 @@ BINDS
 
 rm -rf "$tmpdir/cache"
 rendered=$(keybindings)
-records=$(cat "$tmpdir"/cache/omarchy/keybindings-*.records)
-grep -qP '→ Omarchy menu\tlua\thl\.dsp\.global\("omarchy:menu\.root"\)$' <<<"$records" ||
+records=$(cat "$tmpdir"/cache/anarchy/keybindings-*.records)
+grep -qP '→ Anarchy menu\tlua\thl\.dsp\.global\("anarchy:menu\.root"\)$' <<<"$records" ||
   fail "picking an hl.dsp bind Hyprland names HL.Dispatcher runs it" "$records"
-grep -qP '→ Terminal\texec\tomarchy-launch-terminal$' <<<"$records" ||
+grep -qP '→ Terminal\texec\tanarchy-launch-terminal$' <<<"$records" ||
   fail "picking a Lua function Hyprland names by address runs its command" "$records"
 grep -qP '→ Zoom in\t\t$' <<<"$records" && grep -qP '→ Only Hyprland knows\t\t$' <<<"$records" ||
   fail "a Lua bind the config does not explain runs nothing" "$records"
@@ -414,11 +414,11 @@ timeout --kill-after=1s 60s env -i PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$home"
   XDG_CACHE_HOME="$tmpdir/cache" ANARCHY_PATH="$ROOT" \
   bash "$menu" --print >/dev/null 2>&1 ||
   fail "a plugin iterating windows at load time does not wedge the keybindings scan"
-grep -qP '→ Terminal\texec\tomarchy-launch-terminal$' "$tmpdir"/cache/omarchy/keybindings-*.records ||
+grep -qP '→ Terminal\texec\tanarchy-launch-terminal$' "$tmpdir"/cache/anarchy/keybindings-*.records ||
   fail "a plugin iterating windows at load time does not wedge the keybindings scan (it stopped before the Terminal bind)"
 pass "a plugin iterating windows at load time does not wedge the keybindings scan"
 
-# Rows show their description in the Omarchy language: a numbered one
+# Rows show their description in the Anarchy language: a numbered one
 # matches its %1 pattern, an unknown one stays as written, and the chord
 # column and what the row runs never change.
 translate_root=$tmpdir/translate-root
@@ -426,18 +426,18 @@ mkdir -p "$translate_root/default/i18n/da"
 cp "$ROOT/default/i18n/locales.json" "$translate_root/default/i18n/"
 printf '{"Terminal": "Terminal (da)", "Switch to workspace %%1": "Skift til arbejdsområde %%1"}\n' >"$translate_root/default/i18n/da/keybindings.json"
 echo da >"$tmpdir/translate-language"
-eval "$(sed -n '/^translate_binding_records()/,/^}/p' "$ROOT/bin/omarchy-menu-keybindings")"
+eval "$(sed -n '/^translate_binding_records()/,/^}/p' "$ROOT/bin/anarchy-menu-keybindings")"
 translated=$(printf '%s\n' \
-  $'SUPER + RETURN                      → Terminal\texec\tomarchy-launch-terminal' \
+  $'SUPER + RETURN                      → Terminal\texec\tanarchy-launch-terminal' \
   $'SUPER + 3                           → Switch to workspace 3\tworkspace\t3' \
   $'SUPER + X                           → My own thing\texec\tmy-thing' |
   ANARCHY_PATH=$translate_root ANARCHY_LANGUAGE_FILE=$tmpdir/translate-language translate_binding_records)
 expected=$(printf '%s\n' \
-  $'SUPER + RETURN                      → Terminal (da)\texec\tomarchy-launch-terminal' \
+  $'SUPER + RETURN                      → Terminal (da)\texec\tanarchy-launch-terminal' \
   $'SUPER + 3                           → Skift til arbejdsområde 3\tworkspace\t3' \
   $'SUPER + X                           → My own thing\texec\tmy-thing')
-[[ $translated == "$expected" ]] || fail "keybinding descriptions show in the Omarchy language" "$translated"
-pass "keybinding descriptions show in the Omarchy language"
+[[ $translated == "$expected" ]] || fail "keybinding descriptions show in the Anarchy language" "$translated"
+pass "keybinding descriptions show in the Anarchy language"
 
 # A platform package names keys the way its keyboards print them. On a MacBook
 # XF86MonBrightnessUp/Down are the F2/F1 keys, so without the names the menu
@@ -448,8 +448,8 @@ platform=$tmpdir/platform
 mkdir -p "$platform/root" "$platform/crlf"
 printf '%s\n' 'XF86MonBrightnessUp F2' 'XF86MonBrightnessDown F1' 'not a line' 'Bad-Sym F3' >"$platform/root/key-names"
 printf '%s\r\n' 'XF86MonBrightnessUp F2' '  XF86MonBrightnessDown	F1 ' >"$platform/crlf/key-names"
-platform_root_copy "$ROOT/bin/omarchy-menu-keybindings" "$platform/with-names" "$platform/root"
-platform_root_copy "$ROOT/bin/omarchy-menu-keybindings" "$platform/crlf-names" "$platform/crlf"
+platform_root_copy "$ROOT/bin/anarchy-menu-keybindings" "$platform/with-names" "$platform/root"
+platform_root_copy "$ROOT/bin/anarchy-menu-keybindings" "$platform/crlf-names" "$platform/crlf"
 
 stub_hyprctl <<'BINDS'
 bindl
@@ -458,7 +458,7 @@ bindl
 	keycode: 0
 	description: Keyboard brightness up
 	dispatcher: exec
-	arg: omarchy-brightness-keyboard up
+	arg: anarchy-brightness-keyboard up
 
 bindl
 	modmask: 1
@@ -466,7 +466,7 @@ bindl
 	keycode: 0
 	description: Keyboard brightness down
 	dispatcher: exec
-	arg: omarchy-brightness-keyboard down
+	arg: anarchy-brightness-keyboard down
 
 bindi
 	modmask: 8
@@ -474,7 +474,7 @@ bindi
 	keycode: 0
 	description: Brightness up precise
 	dispatcher: exec
-	arg: omarchy-brightness-display +1%
+	arg: anarchy-brightness-display +1%
 
 bind
 	modmask: 64
@@ -520,7 +520,7 @@ tr -s ' ' <<<"$output" | grep -qF 'SUPER + Q → Close window' ||
 
 # The menu runs a chosen row from its cached record, which carries what the
 # binding runs.
-records=$(cat "$names_cache"/omarchy/keybindings-*.records)
+records=$(cat "$names_cache"/anarchy/keybindings-*.records)
 grep -qF 'wtype -k XF86MonBrightnessUp' <<<"$records" && ! grep -qF 'wtype -k F2' <<<"$records" ||
   fail "a key name never changes what a binding runs" "$records"
 
@@ -544,7 +544,7 @@ pass "keybindings menu keeps keysym names without a platform package"
 # the scan hangs (one user config spun a `lua` at 100% CPU for 27 hours after a
 # single SUPER+K) or aborts halfway, silently dropping every bind declared after
 # the failing line. The scan is run here on its own, lifted out of the menu.
-scan=$(awk '/lua (-E - )?<<.LUA.$/ { capture = 1; next } /^LUA$/ { capture = 0 } capture' "$ROOT/bin/omarchy-menu-keybindings")
+scan=$(awk '/lua (-E - )?<<.LUA.$/ { capture = 1; next } /^LUA$/ { capture = 0 } capture' "$ROOT/bin/anarchy-menu-keybindings")
 [[ -n $scan ]] || fail "keybindings menu embeds the Lua bind scan"
 
 scan_home=$tmpdir/scan-home
@@ -574,7 +574,7 @@ if monitor.scale > 1 then
   error("stub comparisons should be false")
 end
 
-hl.bind("SUPER + K", hl.dsp.exec_cmd("omarchy-menu keybindings"), { description = "Keybindings menu" })
+hl.bind("SUPER + K", hl.dsp.exec_cmd("anarchy-menu keybindings"), { description = "Keybindings menu" })
 hl.bind("SUPER + code:20", hl.dsp.workspace({ name = "special" }), { description = "Lua only bind" })
 LUA
 
@@ -582,19 +582,19 @@ output=$(lua_scan) || fail "Lua bind scan exits cleanly on a config that iterate
 pass "Lua bind scan survives load-time loops, comparisons, and arithmetic over stub state"
 
 [[ $output != *"lua bind scan failed"* ]] || fail "Lua bind scan does not abort on stub comparisons ($output)"
-grep -qF $'64\tKeybindings menu\tK\texec\tomarchy-menu keybindings' <<<"$output" || fail "Lua bind scan reports exec binds declared after load-time reads (got: $output)"
+grep -qF $'64\tKeybindings menu\tK\texec\tanarchy-menu keybindings' <<<"$output" || fail "Lua bind scan reports exec binds declared after load-time reads (got: $output)"
 grep -qF $'64\tLua only bind\tcode:20\tlua\thl.dsp.workspace({ name = "special" })' <<<"$output" || fail "Lua bind scan reports Lua dispatcher binds (got: $output)"
 pass "Lua bind scan reports binds declared after load-time compositor reads"
 
 # A loop nothing in the stub can end is stopped inside the scan, well before
 # the timeout, and the binds declared ahead of it are still reported.
 cat >"$scan_home/.config/hypr/hyprland.lua" <<'LUA'
-hl.bind("SUPER + K", hl.dsp.exec_cmd("omarchy-menu keybindings"), { description = "Keybindings menu" })
+hl.bind("SUPER + K", hl.dsp.exec_cmd("anarchy-menu keybindings"), { description = "Keybindings menu" })
 while true do end
 LUA
 
 output=$(lua_scan) || fail "Lua bind scan stops a runaway config instead of running until killed (output: $output)"
-grep -qF $'64\tKeybindings menu\tK\texec\tomarchy-menu keybindings' <<<"$output" || fail "Lua bind scan keeps binds declared before a runaway loop (got: $output)"
+grep -qF $'64\tKeybindings menu\tK\texec\tanarchy-menu keybindings' <<<"$output" || fail "Lua bind scan keeps binds declared before a runaway loop (got: $output)"
 pass "Lua bind scan stops a runaway config and keeps the binds declared before it"
 
 # Indexing a collection still reads a stand-in: only `ipairs` sees it as empty,
@@ -605,12 +605,12 @@ local first = monitors[1].name
 local last = monitors[#monitors].name
 hl.monitor({ output = first, scale = 1 })
 hl.monitor({ output = last, scale = 1 })
-hl.bind("SUPER + K", hl.dsp.exec_cmd("omarchy-menu keybindings"), { description = "Keybindings menu" })
+hl.bind("SUPER + K", hl.dsp.exec_cmd("anarchy-menu keybindings"), { description = "Keybindings menu" })
 LUA
 
 output=$(lua_scan) || fail "Lua bind scan reads an indexed stub collection (output: $output)"
 [[ $output != *"lua bind scan failed"* ]] || fail "Lua bind scan does not abort on an indexed stub collection ($output)"
-grep -qF $'64\tKeybindings menu\tK\texec\tomarchy-menu keybindings' <<<"$output" || fail "Lua bind scan reports binds declared after indexing a stub collection (got: $output)"
+grep -qF $'64\tKeybindings menu\tK\texec\tanarchy-menu keybindings' <<<"$output" || fail "Lua bind scan reports binds declared after indexing a stub collection (got: $output)"
 pass "Lua bind scan reads an indexed stub collection and keeps the binds after it"
 
 # A walk by index ends too, and the binds after it are still reported.
@@ -620,10 +620,10 @@ local i = 1
 while monitors[i] do
   i = i + 1
 end
-hl.bind("SUPER + K", hl.dsp.exec_cmd("omarchy-menu keybindings"), { description = "Keybindings menu" })
+hl.bind("SUPER + K", hl.dsp.exec_cmd("anarchy-menu keybindings"), { description = "Keybindings menu" })
 LUA
 
 output=$(lua_scan) || fail "Lua bind scan ends an indexed walk over a stub collection (output: $output)"
 [[ $output != *"lua bind scan failed"* ]] || fail "Lua bind scan does not abort on an indexed walk over a stub collection ($output)"
-grep -qF $'64\tKeybindings menu\tK\texec\tomarchy-menu keybindings' <<<"$output" || fail "Lua bind scan reports binds declared after an indexed walk (got: $output)"
+grep -qF $'64\tKeybindings menu\tK\texec\tanarchy-menu keybindings' <<<"$output" || fail "Lua bind scan reports binds declared after an indexed walk (got: $output)"
 pass "Lua bind scan ends an indexed walk over a stub collection and keeps the binds after it"

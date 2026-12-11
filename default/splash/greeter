@@ -1,6 +1,6 @@
 #!/bin/bash
 # The login screen, as greetd runs it for the greeter user (see
-# omarchy-system-login): Hyprland, running the Quickshell greeter
+# anarchy-system-login): Hyprland, running the Quickshell greeter
 # (ui/greeter.qml) for the user named in $1, and exiting with it.
 
 user=${1:-}
@@ -17,14 +17,14 @@ while IFS='=' read -r key value; do
   case $key in
     XKBLAYOUT | XKBVARIANT) export "ANARCHY_SPLASH_$key=$value" ;;
   esac
-done < <(/usr/share/omarchy/default/splash/layouts /etc/vconsole.conf)
+done < <(/usr/share/anarchy/default/splash/layouts /etc/vconsole.conf)
 
 # The greeter user has no home of its own to keep caches and state in.
 export XDG_CACHE_HOME=$XDG_RUNTIME_DIR/cache XDG_STATE_HOME=$XDG_RUNTIME_DIR/state XDG_DATA_HOME=$XDG_RUNTIME_DIR/data
 
 # aquamarine keeps whatever a display shows rather than set its mode, which is
-# the boot splash's picture only while omarchy-splash-hold.service says so.
-if [[ -e /run/omarchy-splash-hold/adopt ]]; then
+# the boot splash's picture only while anarchy-splash-hold.service says so.
+if [[ -e /run/anarchy-splash-hold/adopt ]]; then
   export AQ_SPLASH_ADOPT=1
 fi
 
@@ -32,4 +32,4 @@ fi
 # mode, which ignores --config and so has no greeter. greetd starts a new
 # greeter when this one ends, however it ends. Its output goes to the journal,
 # as login-session's does, rather than onto the console greetd started it on.
-exec systemd-cat --identifier=omarchy-greeter Hyprland --config /usr/share/omarchy/default/splash/greeter.lua
+exec systemd-cat --identifier=anarchy-greeter Hyprland --config /usr/share/anarchy/default/splash/greeter.lua

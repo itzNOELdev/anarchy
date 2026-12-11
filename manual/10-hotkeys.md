@@ -443,4 +443,4 @@ You can use `Super + Ctrl + E` to show a complete emoji picker that types your p
 | `Shift + CapsLock Space N` | Your name (as entered on setup)  |
 | `Shift + CapsLock Space E` | Your email (as entered on setup)  |
 
-You can add more of your own by editing `~/.XCompose`, then running `omarchy restart xcompose` in the terminal to get the changes picked up.
+You can add more of your own by editing `~/.XCompose`, then running `anarchy restart xcompose` in the terminal to get the changes picked up.

@@ -12,7 +12,7 @@ Install other popular programming fonts via _Install > Style > Font_: Cascadia M
 
 Chinese, Japanese, and Korean share many characters but draw some of them differently, so the same character looks right to one reader and foreign to another. Picking one of these languages under _Setup > Region > Language_, or its input method, sets the matching forms for you.
 
-To choose them yourself, run `omarchy font cjk` in a terminal with one of these:
+To choose them yourself, run `anarchy font cjk` in a terminal with one of these:
 
 | Argument | Forms |
 | --- | --- |

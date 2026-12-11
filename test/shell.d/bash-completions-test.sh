@@ -12,125 +12,125 @@ complete_words() {
     shift
     COMP_WORDS=("$@")
     COMP_CWORD=$(( $# - 1 ))
-    _omarchy_complete
+    _anarchy_complete
     printf "%s\n" "${COMPREPLY[@]}"
   ' bash "$ROOT/default/bash/completions" "$@"
 }
 
-# omarchy system has subcommands of its own (lock, stats, ...) and also takes
+# anarchy system has subcommands of its own (lock, stats, ...) and also takes
 # suspend, hibernate, logout, reboot, firmware, and shutdown as arguments.
-system=$(complete_words omarchy system "")
+system=$(complete_words anarchy system "")
 for word in lock suspend hibernate logout reboot firmware shutdown; do
-  grep -qx "$word" <<<"$system" || fail "omarchy system completes $word" "$system"
+  grep -qx "$word" <<<"$system" || fail "anarchy system completes $word" "$system"
 done
-[[ -z $(complete_words omarchy reboot "") && -z $(complete_words omarchy suspend "") ]] ||
+[[ -z $(complete_words anarchy reboot "") && -z $(complete_words anarchy suspend "") ]] ||
   fail "top-level system action aliases do not re-offer system actions"
-pass "omarchy system completes its arguments beside its subcommands"
+pass "anarchy system completes its arguments beside its subcommands"
 
-hybrid=$(complete_words omarchy toggle hybrid "")
+hybrid=$(complete_words anarchy toggle hybrid "")
 [[ -z $hybrid ]] || fail "hidden nested commands exclude both their name and parent choices" "$hybrid"
 pass "hidden nested commands exclude both their name and parent choices"
 
-flag=$(complete_words omarchy toggle test-feature "")
+flag=$(complete_words anarchy toggle test-feature "")
 for word in toggle on off; do
   grep -qx "$word" <<<"$flag" || fail "feature flags still complete the $word action" "$flag"
 done
 pass "feature flags still complete their actions"
 
-# omarchy reboot is an alias route with no binary of its own.
-re=$(complete_words omarchy re)
-grep -qx reboot <<<"$re" || fail "omarchy re completes the reboot alias" "$re"
-grep -qx restart <<<"$re" || fail "omarchy re still completes restart" "$re"
-# Some commands spell a single route as omarchy:alias=.
-plugin=$(complete_words omarchy plugin "")
+# anarchy reboot is an alias route with no binary of its own.
+re=$(complete_words anarchy re)
+grep -qx reboot <<<"$re" || fail "anarchy re completes the reboot alias" "$re"
+grep -qx restart <<<"$re" || fail "anarchy re still completes restart" "$re"
+# Some commands spell a single route as anarchy:alias=.
+plugin=$(complete_words anarchy plugin "")
 for word in install rm; do
-  grep -qx "$word" <<<"$plugin" || fail "omarchy plugin completes the $word alias" "$plugin"
+  grep -qx "$word" <<<"$plugin" || fail "anarchy plugin completes the $word alias" "$plugin"
 done
 pass "alias routes complete like commands"
 
-models=$(complete_words omarchy models "")
-grep -qx "use" <<<"$models" || fail "omarchy models completes declared subcommands" "$models"
-! grep -qxE 'launchers|warmup' <<<"$models" || fail "omarchy models hides internal subcommands" "$models"
+models=$(complete_words anarchy models "")
+grep -qx "use" <<<"$models" || fail "anarchy models completes declared subcommands" "$models"
+! grep -qxE 'launchers|warmup' <<<"$models" || fail "anarchy models hides internal subcommands" "$models"
 pass "declared subcommands complete and hidden commands are omitted"
 
-recipe=$(complete_words omarchy models use best "")
-grep -qx "image" <<<"$recipe" || fail "omarchy models use best completes model types" "$recipe"
+recipe=$(complete_words anarchy models use best "")
+grep -qx "image" <<<"$recipe" || fail "anarchy models use best completes model types" "$recipe"
 pass "declared subcommands complete their own arguments"
 
-peer=$(complete_words omarchy models link setup "")
-camera=$(complete_words omarchy camera set "")
-camera_more=$(complete_words omarchy camera set brightness=0 "")
-tuning=$(complete_words omarchy camera tuning set "")
+peer=$(complete_words anarchy models link setup "")
+camera=$(complete_words anarchy camera set "")
+camera_more=$(complete_words anarchy camera set brightness=0 "")
+tuning=$(complete_words anarchy camera tuning set "")
 [[ -z $peer && -z $camera && -z $camera_more && -z $tuning ]] ||
   fail "free-form placeholders are not offered as completions" "$peer $camera $camera_more $tuning"
 pass "free-form placeholders are not offered as completions"
 
-local_model=$(complete_words omarchy agent resume set --agent pi --local-model "")
+local_model=$(complete_words anarchy agent resume set --agent pi --local-model "")
 [[ -z $local_model ]] || fail "a pipe joining options does not complete a placeholder or another option" "$local_model"
 pass "a pipe joining options does not complete a placeholder or another option"
 
-formats=$(complete_words omarchy region formats "" | sort)
+formats=$(complete_words anarchy region formats "" | sort)
 [[ $formats == $'default\nlist' ]] ||
   fail "a choice group completes literals and skips placeholders" "$formats"
 pass "a choice group completes literals and skips placeholders"
 
-language=$(complete_words omarchy language "")
+language=$(complete_words anarchy language "")
 grep -qx list <<<"$language" && grep -qx locale <<<"$language" ||
   fail "a choice group that goes on past its first word still completes its literals" "$language"
 pass "a choice group that goes on past its first word still completes its literals"
 
-font=$(complete_words omarchy dev font list --font "")
-font_codepoint=$(complete_words omarchy dev font add mark mark.svg --codepoint "")
+font=$(complete_words anarchy dev font list --font "")
+font_codepoint=$(complete_words anarchy dev font add mark mark.svg --codepoint "")
 [[ -z $font && -z $font_codepoint ]] ||
   fail "font options leave paths and codepoints to default completion" "$font $font_codepoint"
 pass "font options leave paths and codepoints to default completion"
 
-ethernet=$(complete_words omarchy network ethernet connect "")
-eth_profile=$(complete_words omarchy network ethernet forget "")
-wifi_profile=$(complete_words omarchy network wifi forget "")
+ethernet=$(complete_words anarchy network ethernet connect "")
+eth_profile=$(complete_words anarchy network ethernet forget "")
+wifi_profile=$(complete_words anarchy network wifi forget "")
 [[ -z $ethernet && -z $eth_profile && -z $wifi_profile ]] ||
   fail "network commands omit placeholder names" "$ethernet $eth_profile $wifi_profile"
 pass "network commands omit placeholder names"
 
-bluetooth=$(complete_words omarchy bluetooth "")
+bluetooth=$(complete_words anarchy bluetooth "")
 for word in on off toggle; do
-  grep -qx "$word" <<<"$bluetooth" || fail "omarchy bluetooth completes $word" "$bluetooth"
+  grep -qx "$word" <<<"$bluetooth" || fail "anarchy bluetooth completes $word" "$bluetooth"
 done
 pass "bare choices complete separately"
 
-# Commands moved via omarchy:group= and alias routes complete both their routes
+# Commands moved via anarchy:group= and alias routes complete both their routes
 # and their own arguments.
-top=$(complete_words omarchy "")
+top=$(complete_words anarchy "")
 grep -qx "share" <<<"$top" || fail "top-level completion includes group-moved share" "$top"
-share=$(complete_words omarchy share "")
+share=$(complete_words anarchy share "")
 for word in clipboard file folder; do
-  grep -qx "$word" <<<"$share" || fail "omarchy share completes $word" "$share"
+  grep -qx "$word" <<<"$share" || fail "anarchy share completes $word" "$share"
 done
-grep -qx "region" <<<"$(complete_words omarchy screenshot "")" || fail "omarchy screenshot alias completes its arguments"
-grep -qx "copy" <<<"$(complete_words omarchy screenshot region "")" || fail "omarchy screenshot alias completes second arguments"
+grep -qx "region" <<<"$(complete_words anarchy screenshot "")" || fail "anarchy screenshot alias completes its arguments"
+grep -qx "copy" <<<"$(complete_words anarchy screenshot region "")" || fail "anarchy screenshot alias completes second arguments"
 pass "group-moved commands and aliases complete their routes and arguments"
 
 # Optional leading flags do not hide positional choices, and value-taking flags
 # consume their value before positional completion resumes.
-kbd=$(complete_words omarchy brightness keyboard "")
+kbd=$(complete_words anarchy brightness keyboard "")
 for word in mute up down cycle off restore; do
-  grep -qx "$word" <<<"$kbd" || fail "omarchy brightness keyboard completes $word" "$kbd"
+  grep -qx "$word" <<<"$kbd" || fail "anarchy brightness keyboard completes $word" "$kbd"
 done
-kbd_no_osd=$(complete_words omarchy brightness keyboard --no-osd "")
+kbd_no_osd=$(complete_words anarchy brightness keyboard --no-osd "")
 grep -qx "up" <<<"$kbd_no_osd" && ! grep -qx "mute" <<<"$kbd_no_osd" ||
-  fail "omarchy brightness keyboard --no-osd completes positional choices without sibling commands" "$kbd_no_osd"
-grep -qx "theme" <<<"$(complete_words omarchy agent make "")" || fail "omarchy agent make completes positional choices past optional flags"
-[[ -z $(complete_words omarchy agent make --agent "") ]] || fail "value-taking flag leaves its value to default completion"
-grep -qx "theme" <<<"$(complete_words omarchy agent make --agent claude "")" || fail "positional choices resume after a flag value"
-grep -qx "90" <<<"$(complete_words omarchy hyprland monitor rotate --monitor DP-1 "")" || fail "rotate completes angles after --monitor value"
-grep -qx "on" <<<"$(complete_words omarchy crash mute hyprland "")" || fail "crash mute completes actions past optional [--]"
+  fail "anarchy brightness keyboard --no-osd completes positional choices without sibling commands" "$kbd_no_osd"
+grep -qx "theme" <<<"$(complete_words anarchy agent make "")" || fail "anarchy agent make completes positional choices past optional flags"
+[[ -z $(complete_words anarchy agent make --agent "") ]] || fail "value-taking flag leaves its value to default completion"
+grep -qx "theme" <<<"$(complete_words anarchy agent make --agent claude "")" || fail "positional choices resume after a flag value"
+grep -qx "90" <<<"$(complete_words anarchy hyprland monitor rotate --monitor DP-1 "")" || fail "rotate completes angles after --monitor value"
+grep -qx "on" <<<"$(complete_words anarchy crash mute hyprland "")" || fail "crash mute completes actions past optional [--]"
 # Scoped flags, from a usage line written for the purpose.
 scoped_bin=$(mktemp -d)
-printf '#!/bin/bash\n# omarchy:args=[--available] [--check] | status | install [--no-fallback] [--prefer PKGBASE]\n' >"$scoped_bin/omarchy-scoped"
-scoped_flags=$(bash -c 'source "$1"; _omarchy_complete_from_usage "$2" -' bash "$ROOT/default/bash/completions" "$scoped_bin/omarchy-scoped")
+printf '#!/bin/bash\n# anarchy:args=[--available] [--check] | status | install [--no-fallback] [--prefer PKGBASE]\n' >"$scoped_bin/anarchy-scoped"
+scoped_flags=$(bash -c 'source "$1"; _anarchy_complete_from_usage "$2" -' bash "$ROOT/default/bash/completions" "$scoped_bin/anarchy-scoped")
 grep -qx -- "--available" <<<"$scoped_flags" && ! grep -qx -- "--prefer" <<<"$scoped_flags" ||
   fail "flag completion only offers flags valid at the current subcommand" "$scoped_flags"
-grep -qx -- "--prefer" <<<"$(bash -c 'source "$1"; _omarchy_complete_from_usage "$2" - install' bash "$ROOT/default/bash/completions" "$scoped_bin/omarchy-scoped")" ||
+grep -qx -- "--prefer" <<<"$(bash -c 'source "$1"; _anarchy_complete_from_usage "$2" - install' bash "$ROOT/default/bash/completions" "$scoped_bin/anarchy-scoped")" ||
   fail "subcommand flags complete after typing the subcommand"
 rm -rf "$scoped_bin"
 pass "optional leading flags preserve positional and scoped flag completion"
@@ -139,42 +139,42 @@ source "$ROOT/default/bash/completions"
 export PATH="$ROOT/bin:$PATH"
 
 shopt -s nullglob
-COMP_WORDS=(omarchy th)
+COMP_WORDS=(anarchy th)
 COMP_CWORD=1
-_omarchy_complete
-(( ${#COMPREPLY[@]} > 0 )) || fail "_omarchy_complete exercised completion candidates"
-shopt -q nullglob || fail "_omarchy_complete preserves enabled nullglob"
-pass "_omarchy_complete preserves enabled nullglob"
+_anarchy_complete
+(( ${#COMPREPLY[@]} > 0 )) || fail "_anarchy_complete exercised completion candidates"
+shopt -q nullglob || fail "_anarchy_complete preserves enabled nullglob"
+pass "_anarchy_complete preserves enabled nullglob"
 
 shopt -u nullglob
-COMP_WORDS=(omarchy th)
+COMP_WORDS=(anarchy th)
 COMP_CWORD=1
-_omarchy_complete
-(( ${#COMPREPLY[@]} > 0 )) || fail "_omarchy_complete exercised completion candidates"
-! shopt -q nullglob || fail "_omarchy_complete keeps disabled nullglob unset"
-pass "_omarchy_complete keeps disabled nullglob unset"
+_anarchy_complete
+(( ${#COMPREPLY[@]} > 0 )) || fail "_anarchy_complete exercised completion candidates"
+! shopt -q nullglob || fail "_anarchy_complete keeps disabled nullglob unset"
+pass "_anarchy_complete keeps disabled nullglob unset"
 
-COMP_WORDS=(omarchy system tiny "")
+COMP_WORDS=(anarchy system tiny "")
 COMP_CWORD=$((${#COMP_WORDS[@]} - 1))
-_omarchy_complete
+_anarchy_complete
 [[ " ${COMPREPLY[*]} " == *" on "* && " ${COMPREPLY[*]} " == *" off "* && " ${COMPREPLY[*]} " == *" status "* ]] ||
-  fail "omarchy system tiny completes on, off, and status" "${COMPREPLY[*]}"
+  fail "anarchy system tiny completes on, off, and status" "${COMPREPLY[*]}"
 pass "an optional choice of subcommands completes without its brackets"
 
-COMP_WORDS=(omarchy theme set tokyo)
+COMP_WORDS=(anarchy theme set tokyo)
 COMP_CWORD=3
-_omarchy_complete
-[[ " ${COMPREPLY[*]} " == *" tokyo-night "* ]] || fail "omarchy theme set completes theme names" "${COMPREPLY[*]}"
-pass "omarchy theme set completes theme names"
+_anarchy_complete
+[[ " ${COMPREPLY[*]} " == *" tokyo-night "* ]] || fail "anarchy theme set completes theme names" "${COMPREPLY[*]}"
+pass "anarchy theme set completes theme names"
 
-COMP_WORDS=(omarchy theme set '"tok')
+COMP_WORDS=(anarchy theme set '"tok')
 COMPREPLY=()
-_omarchy_complete
-[[ " ${COMPREPLY[*]} " == *" tokyo-night "* ]] || fail "omarchy theme set completes after an opening quote" "${COMPREPLY[*]}"
-pass "omarchy theme set completes after an opening quote"
+_anarchy_complete
+[[ " ${COMPREPLY[*]} " == *" tokyo-night "* ]] || fail "anarchy theme set completes after an opening quote" "${COMPREPLY[*]}"
+pass "anarchy theme set completes after an opening quote"
 
-# Tiny's launcher asks omarchy-cmd-complete for what Tab offers after the words
+# Tiny's launcher asks anarchy-cmd-complete for what Tab offers after the words
 # typed so far, the last one the word being completed.
-[[ $'\n'$("$ROOT/bin/omarchy-cmd-complete" theme set "")$'\n' == *$'\n'tokyo-night$'\n'* ]] ||
-  fail "omarchy-cmd-complete offers what Tab offers"
-pass "omarchy-cmd-complete offers what Tab offers"
+[[ $'\n'$("$ROOT/bin/anarchy-cmd-complete" theme set "")$'\n' == *$'\n'tokyo-night$'\n'* ]] ||
+  fail "anarchy-cmd-complete offers what Tab offers"
+pass "anarchy-cmd-complete offers what Tab offers"

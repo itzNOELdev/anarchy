@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# anarchy:summary=Let Chromium use the cameras of Intel IPU7 laptops
+
+set -euo pipefail
+
+# Intel IPU7 MIPI cameras reach apps through PipeWire, and Chromium keeps
+# PipeWire camera capture off unless WebRtcPipeWireCamera is on. Other machines
+# keep Chromium's own V4L2 capture.
+if grep -q "OVTI08F4" /sys/bus/acpi/devices/*/hid 2>/dev/null; then
+  anarchy-chromium-add-feature WebRtcPipeWireCamera
+fi

@@ -40,7 +40,7 @@ const items = dock.buildItems(['chromium', 'Alacritty'], [
   app('signal', 1),
   app('chromium', 2),
   app('signal', 3),
-  app('org.omarchy.agent', 4, { hasEntry: false }),
+  app('org.anarchy.agent', 4, { hasEntry: false }),
   app('foot', 5, { workspaceId: -98 })
 ])
 assertDeepEqual(
@@ -94,20 +94,20 @@ assertDeepEqual(
 
 const terminalEntries = [
   { id: 'nvim', execString: 'nvim %F', command: ['nvim', '%F'], runInTerminal: true },
-  { id: 'HEY TUI', execString: 'xdg-terminal-exec --app-id=org.omarchy.hey -e hey tui', command: ['xdg-terminal-exec', '--app-id=org.omarchy.hey', '-e', 'hey', 'tui'], runInTerminal: false },
+  { id: 'HEY TUI', execString: 'xdg-terminal-exec --app-id=org.anarchy.hey -e hey tui', command: ['xdg-terminal-exec', '--app-id=org.anarchy.hey', '-e', 'hey', 'tui'], runInTerminal: false },
   { id: 'btop', execString: '/usr/bin/btop', command: ['/usr/bin/btop'], runInTerminal: true }
 ]
-assertEqual(dock.claimingEntryId('org.omarchy.nvim', terminalEntries), 'nvim', 'dock gives Neovim launched by the TUI launcher its own entry')
-assertEqual(dock.claimingEntryId('org.omarchy.btop', terminalEntries), 'btop', 'dock matches a terminal entry by its program name')
+assertEqual(dock.claimingEntryId('org.anarchy.nvim', terminalEntries), 'nvim', 'dock gives Neovim launched by the TUI launcher its own entry')
+assertEqual(dock.claimingEntryId('org.anarchy.btop', terminalEntries), 'btop', 'dock matches a terminal entry by its program name')
 
-const standIns = ['omarchy-terminal', 'omarchy-browser']
-assertEqual(dock.standInKey('foot', ['System', 'TerminalEmulator'], standIns), 'omarchy-terminal', 'a pinned Terminal claims the terminal it opened')
-assertEqual(dock.standInKey('google-chrome', ['Network', 'WebBrowser'], standIns), 'omarchy-browser', 'a pinned Browser claims the browser it opened')
-assertEqual(dock.standInKey('foot', ['TerminalEmulator'], ['foot', 'omarchy-terminal']), 'foot', 'a terminal pinned itself keeps its own windows')
+const standIns = ['anarchy-terminal', 'anarchy-browser']
+assertEqual(dock.standInKey('foot', ['System', 'TerminalEmulator'], standIns), 'anarchy-terminal', 'a pinned Terminal claims the terminal it opened')
+assertEqual(dock.standInKey('google-chrome', ['Network', 'WebBrowser'], standIns), 'anarchy-browser', 'a pinned Browser claims the browser it opened')
+assertEqual(dock.standInKey('foot', ['TerminalEmulator'], ['foot', 'anarchy-terminal']), 'foot', 'a terminal pinned itself keeps its own windows')
 assertEqual(dock.standInKey('foot', ['TerminalEmulator'], []), 'foot', 'an unpinned Terminal claims nothing')
 assertEqual(dock.standInKey('YouTube', ['Network'], standIns), 'YouTube', 'a web app keeps its own windows')
-assertEqual(dock.claimingEntryId('org.omarchy.hey', terminalEntries), 'HEY TUI', 'dock matches an entry that hands the terminal its app id')
-assertEqual(dock.claimingEntryId('org.omarchy.agent', terminalEntries), '', 'dock leaves an app id no entry claims unclaimed')
+assertEqual(dock.claimingEntryId('org.anarchy.hey', terminalEntries), 'HEY TUI', 'dock matches an entry that hands the terminal its app id')
+assertEqual(dock.claimingEntryId('org.anarchy.agent', terminalEntries), '', 'dock leaves an app id no entry claims unclaimed')
 assertEqual(dock.claimingEntryId('Alacritty', terminalEntries), '', 'dock leaves a terminal of its own to its own entry')
 
 const webAppEntries = [
@@ -119,10 +119,10 @@ assertEqual(dock.webAppEntryId('chrome-app.zoom.us__wc_join_123-Default', webApp
 assertEqual(dock.webAppEntryId('chrome-hey.com__-Default', webAppEntries), '', 'dock leaves a web app on another host unclaimed')
 assertEqual(dock.webAppEntryId('google-chrome', webAppEntries), '', 'dock leaves a browser window to the browser')
 
-assertDeepEqual(dock.iconCandidates('omarchy-agent', 'omarchy-agent'), ['omarchy-agent'], 'dock uses the claiming entry icon when it has one')
-assertDeepEqual(dock.iconCandidates('', 'org.omarchy.terminal'), ['org.omarchy.terminal', 'terminal', 'omarchy'], 'dock tries the suffix then Omarchy icon for unclaimed org.omarchy windows')
-assertDeepEqual(dock.iconCandidates('', 'org.omarchy.omarchy'), ['org.omarchy.omarchy', 'omarchy'], 'dock does not repeat omarchy when the suffix is omarchy')
-assertDeepEqual(dock.iconCandidates('', 'Omarchy'), ['Omarchy', 'omarchy'], 'dock falls back to the omarchy icon for Omarchy windows')
+assertDeepEqual(dock.iconCandidates('anarchy-agent', 'anarchy-agent'), ['anarchy-agent'], 'dock uses the claiming entry icon when it has one')
+assertDeepEqual(dock.iconCandidates('', 'org.anarchy.terminal'), ['org.anarchy.terminal', 'terminal', 'anarchy'], 'dock tries the suffix then Anarchy icon for unclaimed org.anarchy windows')
+assertDeepEqual(dock.iconCandidates('', 'org.anarchy.anarchy'), ['org.anarchy.anarchy', 'anarchy'], 'dock does not repeat anarchy when the suffix is anarchy')
+assertDeepEqual(dock.iconCandidates('', 'Anarchy'), ['Anarchy', 'anarchy'], 'dock falls back to the anarchy icon for Anarchy windows')
 assertDeepEqual(dock.iconCandidates('', 'xeyes'), ['xeyes'], 'dock leaves other unclaimed windows with their app id')
 assertDeepEqual(dock.iconCandidates('', ''), [], 'dock yields no candidates for an empty key')
 
@@ -185,7 +185,7 @@ const iconSourceFn = appLibraryQml.match(/function iconSource\(icon\) \{[\s\S]*?
 const iconForFn = dockQml.match(/function iconFor\(item\) \{[\s\S]*?\n  \}/)[0]
 const libState = {
   iconIndex: {
-    omarchy: '/user/icons/hicolor/scalable/apps/omarchy.svg',
+    anarchy: '/user/icons/hicolor/scalable/apps/anarchy.svg',
     cliamp: '/user/icons/hicolor/scalable/apps/cliamp.svg',
     'application-x-executable': '/user/icons/hicolor/scalable/apps/application-x-executable.svg'
   },
@@ -201,24 +201,24 @@ vm.runInNewContext(iconSourceFn, libCtx)
 const iconDockCtx = {
   DockModel: dock,
   root: { appLibrary: { iconSource: libCtx.iconSource } },
-  entryFor: item => item && item.key === 'omarchy-agent' ? { icon: 'omarchy-agent' } : null,
+  entryFor: item => item && item.key === 'anarchy-agent' ? { icon: 'anarchy-agent' } : null,
   Quickshell: libCtx.Quickshell
 }
 vm.runInNewContext(iconForFn, iconDockCtx)
 assertEqual(
-  iconDockCtx.iconFor({ key: 'org.omarchy.terminal' }),
-  'file:///user/icons/hicolor/scalable/apps/omarchy.svg?theme=3',
-  'dock gives an unclaimed org.omarchy.terminal window the themed omarchy icon'
+  iconDockCtx.iconFor({ key: 'org.anarchy.terminal' }),
+  'file:///user/icons/hicolor/scalable/apps/anarchy.svg?theme=3',
+  'dock gives an unclaimed org.anarchy.terminal window the themed anarchy icon'
 )
 assertEqual(
-  iconDockCtx.iconFor({ key: 'org.omarchy.cliamp' }),
+  iconDockCtx.iconFor({ key: 'org.anarchy.cliamp' }),
   'file:///user/icons/hicolor/scalable/apps/cliamp.svg?theme=3',
-  'dock prefers a matching suffix icon for an unclaimed org.omarchy TUI window'
+  'dock prefers a matching suffix icon for an unclaimed org.anarchy TUI window'
 )
 assertEqual(
-  iconDockCtx.iconFor({ key: 'Omarchy' }),
-  'file:///user/icons/hicolor/scalable/apps/omarchy.svg?theme=3',
-  'dock gives an unclaimed Omarchy window the themed omarchy icon'
+  iconDockCtx.iconFor({ key: 'Anarchy' }),
+  'file:///user/icons/hicolor/scalable/apps/anarchy.svg?theme=3',
+  'dock gives an unclaimed Anarchy window the themed anarchy icon'
 )
 assertEqual(
   iconDockCtx.iconFor({ key: 'xeyes' }),
@@ -235,98 +235,98 @@ assertEqual(
 JS
 
 home="$TMPDIR/home"
-mkdir -p "$home/.config/omarchy"
+mkdir -p "$home/.config/anarchy"
 mock_bin="$TMPDIR/bin"
 mkdir -p "$mock_bin"
-printf '#!/bin/bash\nexit 0\n' >"$mock_bin/omarchy-shell"
-cp "$mock_bin/omarchy-shell" "$mock_bin/omarchy-restart-hyprctl"
-chmod +x "$mock_bin/omarchy-shell" "$mock_bin/omarchy-restart-hyprctl"
-omarchy_dock() { HOME="$home" XDG_STATE_HOME="$home/state" ANARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" omarchy-dock "$@"; }
+printf '#!/bin/bash\nexit 0\n' >"$mock_bin/anarchy-shell"
+cp "$mock_bin/anarchy-shell" "$mock_bin/anarchy-restart-hyprctl"
+chmod +x "$mock_bin/anarchy-shell" "$mock_bin/anarchy-restart-hyprctl"
+anarchy_dock() { HOME="$home" XDG_STATE_HOME="$home/state" ANARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" anarchy-dock "$@"; }
 
-[[ $(omarchy_dock position) == "bottom" ]] || fail "dock position defaults to bottom"
-omarchy_dock position left >/dev/null
-jq -e '.dock.position == "left" and .version == 1' "$home/.config/omarchy/shell.json" >/dev/null ||
-  fail "dock position is saved" "$(cat "$home/.config/omarchy/shell.json")"
-[[ $(omarchy_dock position) == "left" ]] || fail "dock position reads back"
-if omarchy_dock position diagonal 2>/dev/null; then
+[[ $(anarchy_dock position) == "bottom" ]] || fail "dock position defaults to bottom"
+anarchy_dock position left >/dev/null
+jq -e '.dock.position == "left" and .version == 1' "$home/.config/anarchy/shell.json" >/dev/null ||
+  fail "dock position is saved" "$(cat "$home/.config/anarchy/shell.json")"
+[[ $(anarchy_dock position) == "left" ]] || fail "dock position reads back"
+if anarchy_dock position diagonal 2>/dev/null; then
   fail "dock position rejects anything but top, bottom, left, and right"
 fi
-pass "dock position is set and read through omarchy-dock"
+pass "dock position is set and read through anarchy-dock"
 
-[[ $(omarchy_dock visibility) == "first-app" ]] || fail "dock visibility defaults to first-app"
-omarchy_dock visibility always >/dev/null
-jq -e '.dock.visibility == "always"' "$home/.config/omarchy/shell.json" >/dev/null ||
-  fail "dock visibility is saved" "$(cat "$home/.config/omarchy/shell.json")"
-[[ $(omarchy_dock visibility) == "always" ]] || fail "dock visibility reads back"
-if omarchy_dock visibility sometimes 2>/dev/null; then
+[[ $(anarchy_dock visibility) == "first-app" ]] || fail "dock visibility defaults to first-app"
+anarchy_dock visibility always >/dev/null
+jq -e '.dock.visibility == "always"' "$home/.config/anarchy/shell.json" >/dev/null ||
+  fail "dock visibility is saved" "$(cat "$home/.config/anarchy/shell.json")"
+[[ $(anarchy_dock visibility) == "always" ]] || fail "dock visibility reads back"
+if anarchy_dock visibility sometimes 2>/dev/null; then
   fail "dock visibility rejects anything but always, first-app, hidden, and off"
 fi
-omarchy_dock visibility first-app >/dev/null
+anarchy_dock visibility first-app >/dev/null
 
-jq 'del(.dock.background) | .dock.backdrop = false' "$home/.config/omarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/omarchy/shell.json"
-[[ $(omarchy_dock background) == "none" ]] || fail "a dock whose backdrop was turned off stays clear"
-jq 'del(.dock.backdrop)' "$home/.config/omarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/omarchy/shell.json"
-[[ $(omarchy_dock background) == "auto" ]] || fail "a dock that never chose a background is auto"
-jq '.dock.backdrop = true' "$home/.config/omarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/omarchy/shell.json"
-[[ $(omarchy_dock background) == "glassy" ]] || fail "a dock whose backdrop was turned on stays glassy"
-omarchy_dock background none >/dev/null
-[[ $(omarchy_dock background) == "none" ]] || fail "dock background turns clear and reads back"
-if omarchy_dock background fog 2>/dev/null; then
+jq 'del(.dock.background) | .dock.backdrop = false' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/anarchy/shell.json"
+[[ $(anarchy_dock background) == "none" ]] || fail "a dock whose backdrop was turned off stays clear"
+jq 'del(.dock.backdrop)' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/anarchy/shell.json"
+[[ $(anarchy_dock background) == "auto" ]] || fail "a dock that never chose a background is auto"
+jq '.dock.backdrop = true' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/anarchy/shell.json"
+[[ $(anarchy_dock background) == "glassy" ]] || fail "a dock whose backdrop was turned on stays glassy"
+anarchy_dock background none >/dev/null
+[[ $(anarchy_dock background) == "none" ]] || fail "dock background turns clear and reads back"
+if anarchy_dock background fog 2>/dev/null; then
   fail "dock background rejects anything but auto, glassy, and none"
 fi
-omarchy_dock background glassy >/dev/null
-[[ -f $home/state/omarchy/toggles/hypr/dock-glassy.lua ]] || fail "a glassy dock turns on Hyprland's blur behind it, where Hyprland reads it"
-omarchy_dock background none >/dev/null
-[[ ! -f $home/state/omarchy/toggles/hypr/dock-glassy.lua ]] || fail "a clear dock turns the blur behind it off"
-jq 'del(.dock.background)' "$home/.config/omarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/omarchy/shell.json"
-omarchy_dock sync-glass
-[[ -f $home/state/omarchy/toggles/hypr/dock-glassy.lua ]] || fail "syncing a dock that never chose a background turns its blur on"
-jq '.dock.background = "none"' "$home/.config/omarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/omarchy/shell.json"
-omarchy_dock sync-glass
-[[ ! -f $home/state/omarchy/toggles/hypr/dock-glassy.lua ]] || fail "syncing a hand-edited clear dock turns its blur off"
-omarchy_dock background glassy >/dev/null
-jq '.dock.visibility = "off"' "$home/.config/omarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/omarchy/shell.json"
-omarchy_dock sync-glass
-[[ ! -f $home/state/omarchy/toggles/hypr/dock-glassy.lua ]] || fail "a dock turned off leaves Hyprland's blur off"
-jq '.dock.visibility = "first-app"' "$home/.config/omarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/omarchy/shell.json"
-omarchy_dock sync-glass
-[[ -f $home/state/omarchy/toggles/hypr/dock-glassy.lua ]] || fail "a glassy dock turned back on gets its blur back"
-cp "$home/.config/omarchy/shell.json" "$TMPDIR/good.json" && echo '{' >"$home/.config/omarchy/shell.json"
-omarchy_dock sync-glass 2>/dev/null && fail "syncing an unreadable shell.json reports the failure"
-[[ -f $home/state/omarchy/toggles/hypr/dock-glassy.lua ]] || fail "syncing an unreadable shell.json leaves the blur as it was"
-mv "$TMPDIR/good.json" "$home/.config/omarchy/shell.json"
-omarchy_dock background none >/dev/null
-pass "dock visibility is set and read through omarchy-dock"
+anarchy_dock background glassy >/dev/null
+[[ -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "a glassy dock turns on Hyprland's blur behind it, where Hyprland reads it"
+anarchy_dock background none >/dev/null
+[[ ! -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "a clear dock turns the blur behind it off"
+jq 'del(.dock.background)' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/anarchy/shell.json"
+anarchy_dock sync-glass
+[[ -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "syncing a dock that never chose a background turns its blur on"
+jq '.dock.background = "none"' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/anarchy/shell.json"
+anarchy_dock sync-glass
+[[ ! -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "syncing a hand-edited clear dock turns its blur off"
+anarchy_dock background glassy >/dev/null
+jq '.dock.visibility = "off"' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/anarchy/shell.json"
+anarchy_dock sync-glass
+[[ ! -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "a dock turned off leaves Hyprland's blur off"
+jq '.dock.visibility = "first-app"' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/anarchy/shell.json"
+anarchy_dock sync-glass
+[[ -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "a glassy dock turned back on gets its blur back"
+cp "$home/.config/anarchy/shell.json" "$TMPDIR/good.json" && echo '{' >"$home/.config/anarchy/shell.json"
+anarchy_dock sync-glass 2>/dev/null && fail "syncing an unreadable shell.json reports the failure"
+[[ -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "syncing an unreadable shell.json leaves the blur as it was"
+mv "$TMPDIR/good.json" "$home/.config/anarchy/shell.json"
+anarchy_dock background none >/dev/null
+pass "dock visibility is set and read through anarchy-dock"
 
-default_pins=$(jq -r '.dock.pinned[]' "$ROOT/config/omarchy/shell.json" | paste -sd " ")
-[[ -n $default_pins && $(omarchy_dock pinned | paste -sd " ") == "$default_pins" ]] || fail "dock pins start from the defaults"
-omarchy_dock unpin spotify >/dev/null
-omarchy_dock pin com.example.App.desktop >/dev/null
-omarchy_dock pin com.example.App >/dev/null
+default_pins=$(jq -r '.dock.pinned[]' "$ROOT/config/anarchy/shell.json" | paste -sd " ")
+[[ -n $default_pins && $(anarchy_dock pinned | paste -sd " ") == "$default_pins" ]] || fail "dock pins start from the defaults"
+anarchy_dock unpin spotify >/dev/null
+anarchy_dock pin com.example.App.desktop >/dev/null
+anarchy_dock pin com.example.App >/dev/null
 jq -e '
   .dock.pinned[-1] == "com.example.App" and
   (.dock.pinned | index("spotify")) == null and
   (.dock.pinned | map(select(. == "com.example.App")) | length) == 1 and
   .dock.position == "left"
-' "$home/.config/omarchy/shell.json" >/dev/null ||
-  fail "dock pins and unpins apps once each" "$(cat "$home/.config/omarchy/shell.json")"
-pass "dock pins and unpins apps through omarchy-dock"
+' "$home/.config/anarchy/shell.json" >/dev/null ||
+  fail "dock pins and unpins apps once each" "$(cat "$home/.config/anarchy/shell.json")"
+pass "dock pins and unpins apps through anarchy-dock"
 
-omarchy_dock pinned signal chromium.desktop signal >/dev/null
-[[ $(omarchy_dock pinned | paste -sd ' ') == "signal chromium" ]] ||
-  fail "dock pin order is set in one go" "$(cat "$home/.config/omarchy/shell.json")"
-pass "dock pin order is set through omarchy-dock pinned"
+anarchy_dock pinned signal chromium.desktop signal >/dev/null
+[[ $(anarchy_dock pinned | paste -sd ' ') == "signal chromium" ]] ||
+  fail "dock pin order is set in one go" "$(cat "$home/.config/anarchy/shell.json")"
+pass "dock pin order is set through anarchy-dock pinned"
 
 (
   home="$TMPDIR/sparse-home"
-  mkdir -p "$home/.config/omarchy"
-  config="$home/.config/omarchy/shell.json"
+  mkdir -p "$home/.config/anarchy"
+  config="$home/.config/anarchy/shell.json"
   printf '%s\n' '{"version":1,"dock":{"pinned":["foot"]}}' >"$config"
 
-  omarchy_dock pin signal >/dev/null
+  anarchy_dock pin signal >/dev/null
   jq -e '.dock.pinned == ["foot", "signal"] and (has("bar") | not)' "$config" >/dev/null ||
     fail "pinning keeps the shell's fallback bar" "$(cat "$config")"
-  omarchy_dock position left >/dev/null
+  anarchy_dock position left >/dev/null
   jq -e '.dock.position == "left" and (has("bar") | not)' "$config" >/dev/null ||
     fail "moving the dock keeps the shell's fallback bar" "$(cat "$config")"
 )
@@ -334,24 +334,24 @@ pass "dock edits keep the shell's fallback bar"
 
 dotfiles="$TMPDIR/dotfiles"
 mkdir -p "$dotfiles"
-mv "$home/.config/omarchy/shell.json" "$dotfiles/shell.json"
-ln -s "$dotfiles/shell.json" "$home/.config/omarchy/shell.json"
-omarchy_dock position right >/dev/null
-[[ -L $home/.config/omarchy/shell.json ]] || fail "a linked shell.json stays a link"
+mv "$home/.config/anarchy/shell.json" "$dotfiles/shell.json"
+ln -s "$dotfiles/shell.json" "$home/.config/anarchy/shell.json"
+anarchy_dock position right >/dev/null
+[[ -L $home/.config/anarchy/shell.json ]] || fail "a linked shell.json stays a link"
 jq -e '.dock.position == "right"' "$dotfiles/shell.json" >/dev/null ||
   fail "a linked shell.json is written where it points" "$(cat "$dotfiles/shell.json")"
-rm "$home/.config/omarchy/shell.json"
-mv "$dotfiles/shell.json" "$home/.config/omarchy/shell.json"
+rm "$home/.config/anarchy/shell.json"
+mv "$dotfiles/shell.json" "$home/.config/anarchy/shell.json"
 pass "dock settings write through a linked shell.json"
 
-omarchy_dock visibility always >/dev/null
-HOME="$home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" omarchy-refresh-dock >/dev/null
-jq -e --slurpfile defaults "$ROOT/config/omarchy/shell.json" '.dock == $defaults[0].dock' "$home/.config/omarchy/shell.json" >/dev/null ||
-  fail "dock refresh restores the default dock" "$(cat "$home/.config/omarchy/shell.json")"
-[[ $(omarchy_dock position) == "bottom" && $(omarchy_dock visibility) == "first-app" && $(omarchy_dock pinned | paste -sd " ") == "$default_pins" ]] ||
+anarchy_dock visibility always >/dev/null
+HOME="$home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" anarchy-refresh-dock >/dev/null
+jq -e --slurpfile defaults "$ROOT/config/anarchy/shell.json" '.dock == $defaults[0].dock' "$home/.config/anarchy/shell.json" >/dev/null ||
+  fail "dock refresh restores the default dock" "$(cat "$home/.config/anarchy/shell.json")"
+[[ $(anarchy_dock position) == "bottom" && $(anarchy_dock visibility) == "first-app" && $(anarchy_dock pinned | paste -sd " ") == "$default_pins" ]] ||
   fail "dock refresh restores position, visibility, and pins"
-compgen -G "$home/.config/omarchy/shell.json.bak.*" >/dev/null || fail "dock refresh backs up the previous shell.json"
-pass "dock settings and pins are restored through omarchy-refresh-dock"
+compgen -G "$home/.config/anarchy/shell.json.bak.*" >/dev/null || fail "dock refresh backs up the previous shell.json"
+pass "dock settings and pins are restored through anarchy-refresh-dock"
 
 # Minimizing moves a window to the dock's hidden workspace without following
 # it, then focuses the workspace it left, so the next window opens there and
@@ -365,10 +365,10 @@ case "\$1" in
 esac
 STUB
 chmod +x "$mock_bin/hyprctl"
-minimize() { HOME="$home" PATH="$mock_bin:$ROOT/bin:$PATH" omarchy-hyprland-window-minimize "$@"; }
+minimize() { HOME="$home" PATH="$mock_bin:$ROOT/bin:$PATH" anarchy-hyprland-window-minimize "$@"; }
 
 minimize 0xabc
-grep -qxF 'hl.dsp.window.tag({ tag = "+omarchy-minimized-from-3", window = "address:0xabc" })' "$TMPDIR/hyprctl.log" ||
+grep -qxF 'hl.dsp.window.tag({ tag = "+anarchy-minimized-from-3", window = "address:0xabc" })' "$TMPDIR/hyprctl.log" ||
   fail "minimize remembers the workspace the window left" "$(cat "$TMPDIR/hyprctl.log")"
 grep -qxF 'hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:0xabc" })' "$TMPDIR/hyprctl.log" ||
   fail "minimize moves the window to the dock's hidden workspace" "$(cat "$TMPDIR/hyprctl.log")"
@@ -376,7 +376,7 @@ grep -qxF 'hl.dsp.window.move({ workspace = "special:minimized", follow = false,
   fail "minimize focuses the workspace the window left" "$(cat "$TMPDIR/hyprctl.log")"
 : >"$TMPDIR/hyprctl.log"
 minimize
-grep -qF 'hl.dsp.window.tag({ tag = "+omarchy-minimized-from-5", window = "address:0xdef" })' "$TMPDIR/hyprctl.log" &&
+grep -qF 'hl.dsp.window.tag({ tag = "+anarchy-minimized-from-5", window = "address:0xdef" })' "$TMPDIR/hyprctl.log" &&
   grep -qF 'address:0xdef' "$TMPDIR/hyprctl.log" && [[ $(tail -1 "$TMPDIR/hyprctl.log") == 'hl.dsp.focus({ workspace = "5" })' ]] ||
   fail "minimize takes the active window when given none" "$(cat "$TMPDIR/hyprctl.log")"
 pass "minimize sends a window to the dock and keeps focus on its workspace"
@@ -384,15 +384,15 @@ pass "minimize sends a window to the dock and keeps focus on its workspace"
 cat >"$mock_bin/hyprctl" <<STUB
 #!/bin/bash
 case "\$1" in
-  clients) printf '[{"address":"0xabc","workspace":{"id":7},"tags":["omarchy-minimized-from-3"]}]\n' ;;
+  clients) printf '[{"address":"0xabc","workspace":{"id":7},"tags":["anarchy-minimized-from-3"]}]\n' ;;
   dispatch) printf '%s\n' "\$2" >>"$TMPDIR/hyprctl.log" ;;
 esac
 STUB
 : >"$TMPDIR/hyprctl.log"
 minimize 0xabc
-grep -qxF 'hl.dsp.window.tag({ tag = "-omarchy-minimized-from-3", window = "address:0xabc" })' "$TMPDIR/hyprctl.log" ||
+grep -qxF 'hl.dsp.window.tag({ tag = "-anarchy-minimized-from-3", window = "address:0xabc" })' "$TMPDIR/hyprctl.log" ||
   fail "minimize forgets the previous workspace" "$(cat "$TMPDIR/hyprctl.log")"
-grep -qxF 'hl.dsp.window.tag({ tag = "+omarchy-minimized-from-7", window = "address:0xabc" })' "$TMPDIR/hyprctl.log" ||
+grep -qxF 'hl.dsp.window.tag({ tag = "+anarchy-minimized-from-7", window = "address:0xabc" })' "$TMPDIR/hyprctl.log" ||
   fail "minimize remembers the workspace it leaves this time" "$(cat "$TMPDIR/hyprctl.log")"
 pass "minimize remembers only the workspace the window is leaving"
 
@@ -409,25 +409,25 @@ STUB
 minimize
 grep -qxF 'hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:0x999" })' "$TMPDIR/hyprctl.log" ||
   fail "minimize sends a window to the dock while it is on" "$(cat "$TMPDIR/hyprctl.log")"
-omarchy_dock visibility off >/dev/null
+anarchy_dock visibility off >/dev/null
 : >"$TMPDIR/hyprctl.log"
 minimize
 [[ ! -s $TMPDIR/hyprctl.log ]] || fail "minimize leaves windows alone while the dock is off" "$(cat "$TMPDIR/hyprctl.log")"
-omarchy_dock visibility first-app >/dev/null
+anarchy_dock visibility first-app >/dev/null
 pass "minimize works only while the dock is on"
 
 cat >"$mock_bin/hyprctl" <<STUB
 #!/bin/bash
 case "\$1" in
-  clients) printf '[{"address":"0xabc","workspace":{"name":"special:minimized"},"tags":["omarchy-minimized-from-3"]},{"address":"0xdef","workspace":{"name":"2"},"tags":[]}]\n' ;;
+  clients) printf '[{"address":"0xabc","workspace":{"name":"special:minimized"},"tags":["anarchy-minimized-from-3"]},{"address":"0xdef","workspace":{"name":"2"},"tags":[]}]\n' ;;
   dispatch) printf '%s\n' "\$2" >>"$TMPDIR/hyprctl.log" ;;
 esac
 STUB
 : >"$TMPDIR/hyprctl.log"
-omarchy_dock visibility off >/dev/null
+anarchy_dock visibility off >/dev/null
 [[ $(cat "$TMPDIR/hyprctl.log") == 'hl.dsp.window.move({ workspace = "3", follow = false, window = "address:0xabc" })' ]] ||
   fail "turning the dock off returns minimized windows to their workspaces" "$(cat "$TMPDIR/hyprctl.log")"
-omarchy_dock visibility first-app >/dev/null
+anarchy_dock visibility first-app >/dev/null
 pass "turning the dock off brings minimized windows back"
 
 require_quickshell "app grid context menu test"

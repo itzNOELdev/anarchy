@@ -5,7 +5,7 @@
 # the same LockView as the real lock without engaging the session lock
 # (a real WlrSessionLock in a test would lock the developer's own
 # session and need a password to leave). The real lock-before-suspend
-# path is bounded separately by omarchy-system-sleep-lock and its
+# path is bounded separately by anarchy-system-sleep-lock and its
 # sleep-lock test. Fastest of three; the appearances are scaled to machine
 # process speed, the view build to how fast the shell itself starts.
 
@@ -25,11 +25,11 @@ appear_ms() {
   local start end
   start=$EPOCHREALTIME
   [[ $(scratch_ipc lock preview) == "ok" ]] || return 1
-  wait_scratch_layer omarchy-lock-preview mapped || return 1
+  wait_scratch_layer anarchy-lock-preview mapped || return 1
   end=$EPOCHREALTIME
   echo $(( (${end/[.,]/} - ${start/[.,]/}) / 1000 ))
   scratch_ipc_quiet lock hidePreview >/dev/null 2>&1 || true
-  wait_scratch_layer omarchy-lock-preview absent || return 1
+  wait_scratch_layer anarchy-lock-preview absent || return 1
 }
 
 # CPU time the scratch shell has used, in clock ticks, its render threads

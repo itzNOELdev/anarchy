@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# anarchy:summary=Print the installed Anarchy version
+
+anarchy_path=${ANARCHY_PATH:-/usr/share/anarchy}
+anarchy_path=${anarchy_path%/}
+
+if [[ $anarchy_path != "/usr/share/anarchy" ]]; then
+  hash=$(git -C "$anarchy_path" rev-parse --short HEAD 2>/dev/null || true)
+
+  if [[ -n $hash ]]; then
+    echo "dev ($hash)"
+  else
+    echo "dev"
+  fi
+
+  exit 0
+fi
+
+# The edge channel installs anarchy-dev instead of anarchy, so check both.
+for package in anarchy-dev anarchy; do
+  version=$(pacman -Q "$package" 2>/dev/null | awk '{ print $2 }')
+  [[ -n $version ]] && break
+done
+
+[[ -n $version ]] || exit 1
+
+echo "$version"

@@ -1,5 +1,5 @@
 {
-    "name": "Omarchy",
+    "name": "Anarchy",
     "$schema": "vscode://schemas/color-theme",
     "type": "{{ theme_type }}",
     "semanticHighlighting": true,

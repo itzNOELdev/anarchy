@@ -19,9 +19,9 @@ import tempfile
 from pathlib import Path
 
 root = Path(os.environ["ROOT"])
-cli_path = root / "bin/omarchy-audio-mv7plus"
+cli_path = root / "bin/anarchy-audio-mv7plus"
 
-loader = importlib.machinery.SourceFileLoader("omarchy_audio_mv7plus", str(cli_path))
+loader = importlib.machinery.SourceFileLoader("anarchy_audio_mv7plus", str(cli_path))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 ctl = importlib.util.module_from_spec(spec)
 loader.exec_module(ctl)
@@ -236,13 +236,13 @@ PY
 
 pass "Shure MV7+ HID protocol, locking, atomic toggle, and CLI controls pass"
 
-# Verify dispatch through the main omarchy router.
-help_out="$(ANARCHY_PATH="$ROOT" "$ROOT/bin/omarchy" audio mv7plus --help)"
-grep -q 'omarchy audio mv7plus status' <<<"$help_out" || fail "omarchy router serves mv7plus help" "$help_out"
+# Verify dispatch through the main anarchy router.
+help_out="$(ANARCHY_PATH="$ROOT" "$ROOT/bin/anarchy" audio mv7plus --help)"
+grep -q 'anarchy audio mv7plus status' <<<"$help_out" || fail "anarchy router serves mv7plus help" "$help_out"
 rc=0
-ANARCHY_PATH="$ROOT" "$ROOT/bin/omarchy" audio mv7plus bogus >/dev/null 2>&1 || rc=$?
-(( rc == 2 )) || fail "omarchy router forwards mv7plus usage error (exit $rc, want 2)"
-pass "omarchy audio mv7plus dispatches cleanly through bin/omarchy"
+ANARCHY_PATH="$ROOT" "$ROOT/bin/anarchy" audio mv7plus bogus >/dev/null 2>&1 || rc=$?
+(( rc == 2 )) || fail "anarchy router forwards mv7plus usage error (exit $rc, want 2)"
+pass "anarchy audio mv7plus dispatches cleanly through bin/anarchy"
 
 run_node_test <<'JS'
 const fs = require('fs')

@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Naisc eochrach"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Cainéal"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Atosaigh i Tiny",
-    "description": "Hyprland amháin, do chuimhne bheag nó mar bhealach ar ais isteach. Ní ghlasálann aon rud ar chodladh. Go dtí omarchy system tiny off"
+    "description": "Hyprland amháin, do chuimhne bheag nó mar bhealach ar ais isteach. Ní ghlasálann aon rud ar chodladh. Go dtí anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

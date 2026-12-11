@@ -7,14 +7,14 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 source "$SHELL_TEST_DIR/fixtures/sudo-boundary-test.sh"
 test_tmp="$boundary_tmp"
 package_root="$SUDO_TEST_ROOT"
-copy_boundary_file bin/omarchy-channel-set
+copy_boundary_file bin/anarchy-channel-set
 # Stands in for the script(1) log the switch starts, which would carry stderr to stdout.
 export ANARCHY_UPDATE_LOGGED=1
-python3 - "$SUDO_TEST_ROOT/bin/omarchy-channel-set" "$package_root" <<'PYTHON'
+python3 - "$SUDO_TEST_ROOT/bin/anarchy-channel-set" "$package_root" <<'PYTHON'
 import sys
 from pathlib import Path
 p = Path(sys.argv[1])
-p.write_text(p.read_text().replace("/usr/share/omarchy", sys.argv[2]))
+p.write_text(p.read_text().replace("/usr/share/anarchy", sys.argv[2]))
 PYTHON
 
 stub_bin="$SUDO_TEST_ROOT/bin"
@@ -30,7 +30,7 @@ write_stub() {
   chmod +x "$stub_bin/$name"
 }
 
-write_stub omarchy-refresh-pacman '#!/bin/bash
+write_stub anarchy-refresh-pacman '#!/bin/bash
 printf "refresh" >>"$ANARCHY_CHANNEL_TEST_LOG"
 for arg in "$@"; do printf "\t%s" "$arg" >>"$ANARCHY_CHANNEL_TEST_LOG"; done
 printf "\n" >>"$ANARCHY_CHANNEL_TEST_LOG"
@@ -44,19 +44,19 @@ printf "\n" >>"$ANARCHY_CHANNEL_TEST_LOG"
 
 /usr/bin/cp "$stub_bin/sudo" "$SUDO_TEST_ROOT/mock/sudo"
 
-write_stub omarchy-dev-unlink '#!/bin/bash
+write_stub anarchy-dev-unlink '#!/bin/bash
 printf "unlink" >>"$ANARCHY_CHANNEL_TEST_LOG"
 for arg in "$@"; do printf "\t%s" "$arg" >>"$ANARCHY_CHANNEL_TEST_LOG"; done
 printf "\n" >>"$ANARCHY_CHANNEL_TEST_LOG"
 '
 
-write_stub omarchy-state '#!/bin/bash
+write_stub anarchy-state '#!/bin/bash
 printf "state" >>"$ANARCHY_CHANNEL_TEST_LOG"
 for arg in "$@"; do printf "\t%s" "$arg" >>"$ANARCHY_CHANNEL_TEST_LOG"; done
 printf "\n" >>"$ANARCHY_CHANNEL_TEST_LOG"
 '
 
-write_stub omarchy-update '#!/bin/bash
+write_stub anarchy-update '#!/bin/bash
 printf "update" >>"$ANARCHY_CHANNEL_TEST_LOG"
 for arg in "$@"; do printf "\t%s" "$arg" >>"$ANARCHY_CHANNEL_TEST_LOG"; done
 printf "\tANARCHY_PATH=%s" "$ANARCHY_PATH" >>"$ANARCHY_CHANNEL_TEST_LOG"
@@ -82,13 +82,13 @@ if [[ $1 == "clone" ]]; then
 fi
 '
 
-write_stub omarchy-dev-link '#!/bin/bash
+write_stub anarchy-dev-link '#!/bin/bash
 printf "link" >>"$ANARCHY_CHANNEL_TEST_LOG"
 for arg in "$@"; do printf "\t%s" "$arg" >>"$ANARCHY_CHANNEL_TEST_LOG"; done
 printf "\n" >>"$ANARCHY_CHANNEL_TEST_LOG"
 '
 
-write_stub omarchy-version-channel '#!/bin/bash
+write_stub anarchy-version-channel '#!/bin/bash
 printf "%s\n" "${ANARCHY_TEST_VERSION_CHANNEL:-unknown}"
 '
 
@@ -96,8 +96,8 @@ write_stub pacman '#!/bin/bash
 [[ $1 == "-Q" ]] || exit 1
 shift
 case "${ANARCHY_TEST_PACKAGES:-}" in
-  stable) [[ $* == "omarchy omarchy-settings" ]] ;;
-  dev) [[ $* == "omarchy-dev omarchy-settings-dev" ]] ;;
+  stable) [[ $* == "anarchy anarchy-settings" ]] ;;
+  dev) [[ $* == "anarchy-dev anarchy-settings-dev" ]] ;;
   *) exit 1 ;;
 esac
 '
@@ -109,7 +109,7 @@ run_channel() {
     ANARCHY_REGION_FILE="${ANARCHY_TEST_REGION_FILE:-$test_tmp/no-region}" \
     HOME="$test_tmp/home" \
     PATH="${ANARCHY_TEST_PATH_PREFIX:+$ANARCHY_TEST_PATH_PREFIX:}$stub_bin:$ROOT/bin:$PATH" \
-    "${ANARCHY_TEST_PATH:-$package_root}/bin/omarchy-channel-set" "$@"
+    "${ANARCHY_TEST_PATH:-$package_root}/bin/anarchy-channel-set" "$@"
 }
 
 assert_log_line() {
@@ -122,8 +122,8 @@ assert_log_line() {
 
 run_channel stable
 assert_log_line $'refresh\tstable' "stable refreshes the stable pacman channel"
-assert_log_line $'sudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tomarchy\tomarchy-settings' "stable installs stable Omarchy packages"
-assert_log_line $'unlink\t--no-reboot' "stable restores the package-backed Omarchy path without an early reboot prompt"
+assert_log_line $'sudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tanarchy\tanarchy-settings' "stable installs stable Anarchy packages"
+assert_log_line $'unlink\t--no-reboot' "stable restores the package-backed Anarchy path without an early reboot prompt"
 assert_log_line $'update\t-y\tANARCHY_PATH='"$package_root" "stable runs the normal update pipeline from the package-backed path"
 if grep -q $'^state\tset\treboot-required$' "$log_file"; then
   fail "stable does not require reboot when already package-backed" "$(cat "$log_file")"
@@ -132,8 +132,8 @@ pass "stable does not require reboot when already package-backed"
 
 run_channel rc
 assert_log_line $'refresh\trc' "rc refreshes the rc pacman channel"
-assert_log_line $'sudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tomarchy\tomarchy-settings' "rc installs rc Omarchy packages"
-assert_log_line $'unlink\t--no-reboot' "rc restores the package-backed Omarchy path without an early reboot prompt"
+assert_log_line $'sudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tanarchy\tanarchy-settings' "rc installs rc Anarchy packages"
+assert_log_line $'unlink\t--no-reboot' "rc restores the package-backed Anarchy path without an early reboot prompt"
 assert_log_line $'update\t-y\tANARCHY_PATH='"$package_root" "rc runs the normal update pipeline from the package-backed path"
 
 active_checkout="$test_tmp/active-checkout"
@@ -142,7 +142,7 @@ active_checkout="$test_tmp/active-checkout"
 # with a trailing slash.
 ANARCHY_TEST_PATH="$active_checkout" ANARCHY_TEST_PATH_PREFIX="$active_checkout/bin:$active_checkout/bin/:$active_checkout/bin" run_channel edge
 assert_log_line $'refresh\tedge' "edge refreshes the edge pacman channel"
-assert_log_line $'sudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tomarchy-dev\tomarchy-settings-dev' "edge installs development Omarchy packages"
+assert_log_line $'sudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tanarchy-dev\tanarchy-settings-dev' "edge installs development Anarchy packages"
 assert_log_line $'unlink\t--no-reboot' "edge unlinks dev without an early reboot prompt"
 assert_log_line $'state\tset\treboot-required' "edge marks reboot required when leaving dev"
 assert_log_line $'update\t-y\tANARCHY_PATH='"$package_root" "edge runs the normal update pipeline from the package-backed path"
@@ -154,7 +154,7 @@ fi
 pass "leaving dev hands the update a PATH without the unlinked checkout"
 pass "edge defers the reboot prompt until the update restart stage"
 
-checkout="$test_tmp/home/omarchy"
+checkout="$test_tmp/home/anarchy"
 mkdir -p "$checkout"
 if run_channel dev >"$test_tmp/occupied.out" 2>"$test_tmp/occupied.err"; then
   fail "dev refuses to use an occupied non-checkout path"
@@ -170,12 +170,12 @@ rmdir "$checkout"
 run_channel dev
 assert_log_line $'gum\tconfirm\t--default=false\tSwitch to dev channel?' "dev asks for confirmation"
 assert_log_line $'refresh\tedge' "dev refreshes the edge pacman channel"
-assert_log_line $'sudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tomarchy-dev\tomarchy-settings-dev' "dev installs development Omarchy packages"
-assert_log_line $'git\tclone\t--filter=blob:none\thttps://github.com/omacom/omarchy.git\t'"$checkout" "dev clones the source checkout to ~/omarchy"
-assert_log_line $'link\t'"$checkout"$'\t--no-reboot' "dev links ~/omarchy without an early reboot prompt"
+assert_log_line $'sudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tanarchy-dev\tanarchy-settings-dev' "dev installs development Anarchy packages"
+assert_log_line $'git\tclone\t--filter=blob:none\thttps://github.com/omacom/omarchy.git\t'"$checkout" "dev clones the source checkout to ~/anarchy"
+assert_log_line $'link\t'"$checkout"$'\t--no-reboot' "dev links ~/anarchy without an early reboot prompt"
 assert_log_line $'state\tset\treboot-required' "dev defers the reboot prompt to the update pipeline"
 assert_log_line $'update\t-y\tANARCHY_PATH='"$checkout" "dev runs the normal update pipeline from the source checkout"
-[[ $(grep -E '^(git|link|state|refresh|sudo|update)' "$log_file") == $'git\tclone\t--filter=blob:none\thttps://github.com/omacom/omarchy.git\t'"$checkout"$'\nlink\t'"$checkout"$'\t--no-reboot\nstate\tset\treboot-required\nrefresh\tedge\nsudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tomarchy-dev\tomarchy-settings-dev\nupdate\t-y\tANARCHY_PATH='"$checkout" ]] ||
+[[ $(grep -E '^(git|link|state|refresh|sudo|update)' "$log_file") == $'git\tclone\t--filter=blob:none\thttps://github.com/omacom/omarchy.git\t'"$checkout"$'\nlink\t'"$checkout"$'\t--no-reboot\nstate\tset\treboot-required\nrefresh\tedge\nsudo\tenv\tANARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tanarchy-dev\tanarchy-settings-dev\nupdate\t-y\tANARCHY_PATH='"$checkout" ]] ||
   fail "dev activates the checkout before changing or updating packages" "$(cat "$log_file")"
 pass "dev activates the checkout before changing or updating packages"
 
@@ -187,11 +187,11 @@ run_channel dev
 if grep -q $'^git\tclone\t' "$log_file"; then
   fail "dev reuses an existing checkout" "$(cat "$log_file")"
 fi
-assert_log_line $'link\t'"$checkout"$'\t--no-reboot' "switching back to dev links ~/omarchy"
-pass "switching back to dev reuses the existing ~/omarchy checkout"
+assert_log_line $'link\t'"$checkout"$'\t--no-reboot' "switching back to dev links ~/anarchy"
+pass "switching back to dev reuses the existing ~/anarchy checkout"
 
 # This tree has the region profiles, which say which platforms take regional
-# mirrors; the ~/omarchy checkout cloned above does not.
+# mirrors; the ~/anarchy checkout cloned above does not.
 /usr/bin/cp -r "$ROOT/default/regions" "$package_root/default/"
 printf 'cn\n' >"$test_tmp/region"
 if ANARCHY_TEST_REGION_FILE="$test_tmp/region" run_channel dev >"$test_tmp/region.out" 2>"$test_tmp/region.err"; then
@@ -206,8 +206,8 @@ pass "dev refuses a checkout without the region before touching pacman"
 # A directory with the region's name, or a helper that cannot run, is not
 # support: the refresh after linking would fail with dev already linked.
 mkdir -p "$checkout/default/regions/cn"
-touch "$checkout/bin/omarchy-apply-pacman"
-chmod +x "$checkout/bin/omarchy-apply-pacman"
+touch "$checkout/bin/anarchy-apply-pacman"
+chmod +x "$checkout/bin/anarchy-apply-pacman"
 if ANARCHY_TEST_REGION_FILE="$test_tmp/region" run_channel dev >"$test_tmp/region.out" 2>"$test_tmp/region.err"; then
   fail "dev refuses an empty region profile"
 fi
@@ -215,7 +215,7 @@ if grep -Eq $'^(link|refresh)\t' "$log_file"; then
   fail "dev refuses an empty region profile before linking or refreshing pacman" "$(cat "$log_file")"
 fi
 mkdir -p "$checkout/default/regions/cn/pacman"
-cn_fragments=(omarchy-stable.prepend omarchy-rc.prepend omarchy-edge.prepend mirrorlist-stable.prepend mirrorlist-rc.prepend mirrorlist-edge.prepend)
+cn_fragments=(anarchy-stable.prepend anarchy-rc.prepend anarchy-edge.prepend mirrorlist-stable.prepend mirrorlist-rc.prepend mirrorlist-edge.prepend)
 for missing in "${cn_fragments[@]}"; do
   for fragment in "${cn_fragments[@]}"; do
     if [[ $fragment == "$missing" ]]; then
@@ -232,7 +232,7 @@ for missing in "${cn_fragments[@]}"; do
   fi
 done
 touch "${cn_fragments[@]/#/$checkout/default/regions/cn/pacman/}"
-chmod -x "$checkout/bin/omarchy-apply-pacman"
+chmod -x "$checkout/bin/anarchy-apply-pacman"
 if ANARCHY_TEST_REGION_FILE="$test_tmp/region" run_channel dev >"$test_tmp/region.out" 2>"$test_tmp/region.err"; then
   fail "dev refuses a checkout whose pacman helper cannot run"
 fi
@@ -241,7 +241,7 @@ if grep -Eq $'^(link|refresh)\t' "$log_file"; then
 fi
 pass "dev refuses a region profile missing any fragment or a helper that cannot run"
 
-chmod +x "$checkout/bin/omarchy-apply-pacman"
+chmod +x "$checkout/bin/anarchy-apply-pacman"
 ANARCHY_TEST_REGION_FILE="$test_tmp/region" run_channel dev
 assert_log_line $'refresh\tedge' "dev proceeds with a checkout that supports the region"
 
@@ -291,7 +291,7 @@ if SUDO_TEST_PLATFORM=aarch64-apple ANARCHY_TEST_REGION_FILE="$test_tmp/region" 
 fi
 /usr/bin/mv "$package_root/default/regions/cn/pacman/aarch64-apple" "$test_tmp/apple-profile"
 mkdir -p "$checkout/default/regions/cn/pacman/aarch64-apple"
-touch "$checkout/default/regions/cn/pacman/aarch64-apple/omarchy-edge.prepend"
+touch "$checkout/default/regions/cn/pacman/aarch64-apple/anarchy-edge.prepend"
 if SUDO_TEST_PLATFORM=aarch64-apple ANARCHY_TEST_REGION_FILE="$test_tmp/region" run_channel dev >"$test_tmp/region.out" 2>"$test_tmp/region.err"; then
   fail "dev refuses an incomplete profile the checkout adds for a platform the installed tree lacks"
 fi
@@ -308,17 +308,17 @@ current_channel() {
     ANARCHY_TEST_PACKAGES="$2" \
     ANARCHY_PATH="$3" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
-    "$ROOT/bin/omarchy-channel-current"
+    "$ROOT/bin/anarchy-channel-current"
 }
 
-[[ $(current_channel stable stable /usr/share/omarchy) == "stable" ]] || fail "current channel detects stable"
+[[ $(current_channel stable stable /usr/share/anarchy) == "stable" ]] || fail "current channel detects stable"
 pass "current channel detects stable"
 
-[[ $(current_channel rc stable /usr/share/omarchy) == "rc" ]] || fail "current channel detects rc"
+[[ $(current_channel rc stable /usr/share/anarchy) == "rc" ]] || fail "current channel detects rc"
 pass "current channel detects rc"
 
-[[ $(current_channel edge dev /usr/share/omarchy) == "edge" ]] || fail "current channel detects package-backed edge"
+[[ $(current_channel edge dev /usr/share/anarchy) == "edge" ]] || fail "current channel detects package-backed edge"
 pass "current channel detects package-backed edge"
 
 [[ $(current_channel edge dev "$test_tmp/dev-checkout") == "dev" ]] || fail "current channel detects dev from ANARCHY_PATH"
-pass "current channel honors a dev link outside ~/omarchy"
+pass "current channel honors a dev link outside ~/anarchy"

@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# anarchy:summary=Launch the Anarchy screensaver on every display.
+# anarchy:args=[force] [options]
+
+exec /usr/lib/anarchy-screensaver/anarchy-screensaver "$@"

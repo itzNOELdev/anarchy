@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-touchscreen="$ROOT/bin/omarchy-hw-touchscreen"
+touchscreen="$ROOT/bin/anarchy-hw-touchscreen"
 
 require_command jq
 

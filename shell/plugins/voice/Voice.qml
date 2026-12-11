@@ -1,8 +1,8 @@
-// Omarchy Voice HUD
+// Anarchy Voice HUD
 //
 // Pluggable unboxed floating overlay host. Owns live session state, IPC, theme
 // palette, and the shared motion clock; loads the active visual effect from
-// effects/ (built-in: "ribbons", "halo") or ~/.config/omarchy/voice/effects/.
+// effects/ (built-in: "ribbons", "halo") or ~/.config/anarchy/voice/effects/.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -28,10 +28,10 @@ Item {
   readonly property string effect: overrideEffect !== "" ? overrideEffect : configEffect
 
   readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || ""
-  readonly property string stateFilePath: runtimeDir !== "" ? (runtimeDir + "/omarchy-voice/state.json") : ""
+  readonly property string stateFilePath: runtimeDir !== "" ? (runtimeDir + "/anarchy-voice/state.json") : ""
   readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || ((Quickshell.env("HOME") || "") + "/.config")
-  readonly property string configFilePath: configHome !== "" ? (configHome + "/omarchy/voice.json") : ""
-  readonly property string userEffectsDir: configHome !== "" ? (configHome + "/omarchy/voice/effects") : ""
+  readonly property string configFilePath: configHome !== "" ? (configHome + "/anarchy/voice.json") : ""
+  readonly property string userEffectsDir: configHome !== "" ? (configHome + "/anarchy/voice/effects") : ""
   readonly property string effectSource: VoiceModel.effectSource(root.effect, root.userEffectsDir)
 
   // The light is redrawn only while the HUD is open and motion is allowed, so
@@ -241,7 +241,7 @@ Item {
     function onSessionLockedChanged() {
       if (root.shell && root.shell.sessionLocked) {
         root.close()
-        Quickshell.execDetached(["omarchy-voice", "stop"])
+        Quickshell.execDetached(["anarchy-voice", "stop"])
       }
     }
   }
@@ -291,7 +291,7 @@ Item {
     id: panel
     shown: root.opened || root.presence > 0
     shownKeyboardFocus: WlrKeyboardFocus.None
-    WlrLayershell.namespace: "omarchy-voice"
+    WlrLayershell.namespace: "anarchy-voice"
     // Only the active effect's stop mark takes pointer input; the light, the
     // words, and the rest of the monitor pass clicks straight through.
     mask: Region {

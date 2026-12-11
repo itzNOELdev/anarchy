@@ -167,7 +167,7 @@ SH
 
 chmod +x "$mock_bin/bluetoothctl" "$mock_bin/rfkill"
 
-# $ROOT/bin so omarchy-bluetooth-device resolves the real omarchy-bluetooth-power.
+# $ROOT/bin so anarchy-bluetooth-device resolves the real anarchy-bluetooth-power.
 bluetooth_run() {
   local powered="$1"
   shift
@@ -181,7 +181,7 @@ bluetooth_run() {
 }
 
 bluetooth_power() {
-  bluetooth_run "$1" "$ROOT/bin/omarchy-bluetooth-power" "$2"
+  bluetooth_run "$1" "$ROOT/bin/anarchy-bluetooth-power" "$2"
 }
 
 # Off has to be the block. A bluetoothctl power off would read the same until the
@@ -225,7 +225,7 @@ pass "bluetooth toggles an unpowered adapter on"
 # The power-on shortcut is the whole point of skipping the stabilization sleep:
 # pair/connect from the panel run against an adapter that is already powered.
 bluetooth_device_log() {
-  bluetooth_run "$1" "$ROOT/bin/omarchy-bluetooth-device" connect AA:BB:CC:DD:EE:FF
+  bluetooth_run "$1" "$ROOT/bin/anarchy-bluetooth-device" connect AA:BB:CC:DD:EE:FF
 }
 
 powered_log=$(bluetooth_device_log yes)
@@ -275,7 +275,7 @@ grep -qx "rfkill unblock bluetooth" "$platform_on_log" ||
   fail "bluetooth still unblocks all bluetooth rfkill switches on power-on" "$(cat "$platform_on_log")"
 pass "bluetooth unblocks all bluetooth rfkill switches on power-on"
 
-# CLI tests for `omarchy-bluetooth` (`omarchy bluetooth ...`).
+# CLI tests for `anarchy-bluetooth` (`anarchy bluetooth ...`).
 cli_tmp=$(mktemp -d)
 trap 'rm -rf "$device_tmp" "$cli_tmp"' EXIT
 
@@ -499,7 +499,7 @@ chmod +x "$cli_tmp/bin/bluetoothctl" "$cli_tmp/bin/rfkill" "$cli_tmp/bin/systemc
 
 bt_cli() {
   PATH="$cli_tmp/bin:$ROOT/bin:$PATH" TEST_STATE_DIR="$BT_STATE_DIR" \
-    ANARCHY_BLUETOOTH_POWER_WAIT_SECONDS=0 "$ROOT/bin/omarchy-bluetooth" "$@"
+    ANARCHY_BLUETOOTH_POWER_WAIT_SECONDS=0 "$ROOT/bin/anarchy-bluetooth" "$@"
 }
 
 out=$(bt_cli status --json)
@@ -613,7 +613,7 @@ python3 - "$out" <<'PY'
 import json, sys
 assert json.loads(sys.argv[1])["powered"] is False
 PY
-grep -qx "rfkill block bluetooth" "$BT_STATE_DIR/bt.log" || fail "bluetooth off uses rfkill via omarchy-bluetooth-power"
+grep -qx "rfkill block bluetooth" "$BT_STATE_DIR/bt.log" || fail "bluetooth off uses rfkill via anarchy-bluetooth-power"
 
 : >"$BT_STATE_DIR/bt.log"
 out=$(bt_cli scan --timeout 1 --json)

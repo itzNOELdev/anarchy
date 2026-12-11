@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# omarchy-system-login writes greetd's configuration: the user the login screen
+# anarchy-system-login writes greetd's configuration: the user the login screen
 # signs in and whether autologin starts their session.
 
 test_tmp=$(mktemp -d)
@@ -12,7 +12,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 tree="$test_tmp/root"
 config="$tree/etc/greetd/config.toml"
-splash=/usr/share/omarchy/default/splash
+splash=/usr/share/anarchy/default/splash
 
 new_tree() {
   rm -rf "$tree"
@@ -21,7 +21,7 @@ new_tree() {
 }
 
 login() {
-  "$ROOT/bin/omarchy-system-login" --root "$tree" "$@"
+  "$ROOT/bin/anarchy-system-login" --root "$tree" "$@"
 }
 
 # The user the login screen names and the one autologin starts, "-" for none.
@@ -43,23 +43,23 @@ new_tree
 login alice --autologin
 assert_login "a user with autologin gets the login screen and the initial session" alice alice
 [[ $(sed -n '/^\[initial_session\]/,$ s/^command = //p' "$config") == "\"$splash/login-session\"" ]] ||
-  fail "autologin starts the Omarchy session" "$(cat "$config")"
-pass "autologin starts the Omarchy session"
+  fail "autologin starts the Anarchy session" "$(cat "$config")"
+pass "autologin starts the Anarchy session"
 [[ $(sed -n '/^\[terminal\]/,/^\[/ s/^text_mode = //p' "$config") == "false" ]] ||
   fail "greetd leaves the console in the boot splash's graphics mode" "$(cat "$config")"
 pass "greetd leaves the console in the boot splash's graphics mode"
 
-# The sessions run under Omarchy's PAM service once omarchy-settings has
+# The sessions run under Anarchy's PAM service once anarchy-settings has
 # installed it, and under greetd's own until then.
 session_service() {
   sed -n '/^\[general\]/,/^\[/ s/^service = //p' "$config"
 }
-[[ -z $(session_service) ]] || fail "greetd keeps its own PAM service until Omarchy's is installed" "$(cat "$config")"
+[[ -z $(session_service) ]] || fail "greetd keeps its own PAM service until Anarchy's is installed" "$(cat "$config")"
 mkdir -p "$tree/etc/pam.d"
-touch "$tree/etc/pam.d/omarchy-login"
+touch "$tree/etc/pam.d/anarchy-login"
 login alice --autologin
-[[ $(session_service) == '"omarchy-login"' ]] || fail "sessions run under Omarchy's PAM service once it is installed" "$(cat "$config")"
-pass "sessions run under Omarchy's PAM service only once it is installed"
+[[ $(session_service) == '"anarchy-login"' ]] || fail "sessions run under Anarchy's PAM service once it is installed" "$(cat "$config")"
+pass "sessions run under Anarchy's PAM service only once it is installed"
 
 login --no-autologin
 assert_login "--no-autologin keeps the user and drops the initial session" alice ""
@@ -73,12 +73,12 @@ fi
 assert_login "a refused user leaves the configuration as it was" alice ""
 
 new_tree
-printf '[Autologin]\nUser=alice\nSession=omarchy.desktop\n' >"$tree/etc/sddm.conf.d/autologin.conf"
-printf '[Last]\nSession=omarchy.desktop\nUser=root\n' >"$tree/var/lib/sddm/state.conf"
+printf '[Autologin]\nUser=alice\nSession=anarchy.desktop\n' >"$tree/etc/sddm.conf.d/autologin.conf"
+printf '[Last]\nSession=anarchy.desktop\nUser=root\n' >"$tree/var/lib/sddm/state.conf"
 login --from-sddm
 assert_login "SDDM's autologin user carries over with autologin" alice alice
 
-cleanup=omarchy-provision-autologin-once.service
+cleanup=anarchy-provision-autologin-once.service
 mkdir -p "$tree/etc/systemd/system/graphical.target.wants"
 printf '[Service]\nExecStart=/usr/bin/rm -f /etc/sddm.conf.d/autologin.conf\n' >"$tree/etc/systemd/system/$cleanup"
 ln -s "../$cleanup" "$tree/etc/systemd/system/graphical.target.wants/$cleanup"
@@ -90,7 +90,7 @@ login --from-sddm
 assert_login "a disabled one-boot cleanup does not suppress permanent autologin" alice alice
 
 rm "$tree/etc/sddm.conf.d/autologin.conf"
-printf '[Last]\nSession=omarchy.desktop\nUser=alice\n' >"$tree/var/lib/sddm/state.conf"
+printf '[Last]\nSession=anarchy.desktop\nUser=alice\n' >"$tree/var/lib/sddm/state.conf"
 login --from-sddm
 assert_login "SDDM's last user carries over without autologin" alice ""
 
@@ -108,7 +108,7 @@ assert_login "--reset forgets the user and the autologin" "" ""
 
 new_tree
 printf 'root:x:0:0::/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\nbob:x:1001:1001::/home/bob:/bin/bash\n' >"$tree/etc/passwd"
-printf '[Autologin]\nUser=alice\nSession=omarchy.desktop\n' >"$tree/etc/sddm.conf.d/10-autologin.conf"
+printf '[Autologin]\nUser=alice\nSession=anarchy.desktop\n' >"$tree/etc/sddm.conf.d/10-autologin.conf"
 login --from-sddm
 assert_login "SDDM autologin in a custom sddm.conf.d drop-in carries over" alice alice
 
@@ -121,7 +121,7 @@ login --from-sddm
 assert_login "/etc/sddm.conf overrides sddm.conf.d, handles UTF-8 BOM, and ignores User= outside [Autologin]" alice alice
 
 printf '[Autologin]\nUser=\n' >"$tree/etc/sddm.conf"
-printf '[Last]\nSession=omarchy.desktop\nUser=alice\n' >"$tree/var/lib/sddm/state.conf"
+printf '[Last]\nSession=anarchy.desktop\nUser=alice\n' >"$tree/var/lib/sddm/state.conf"
 login --from-sddm
 assert_login "an empty User= in /etc/sddm.conf clears drop-in autologin" alice ""
 
@@ -129,7 +129,7 @@ new_tree
 printf 'root:x:0:0::/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\nbob:x:1001:1001::/home/bob:/bin/bash\n' >"$tree/etc/passwd"
 printf '[Autologin]\nUser=bob\n' >"$tree/etc/sddm.conf.d/Z-override.conf"
 printf '[Autologin]\nUser=alice\n' >"$tree/etc/sddm.conf.d/autologin.conf"
-env -u LC_ALL LC_COLLATE=en_US.UTF-8 "$ROOT/bin/omarchy-system-login" --root "$tree" --from-sddm
+env -u LC_ALL LC_COLLATE=en_US.UTF-8 "$ROOT/bin/anarchy-system-login" --root "$tree" --from-sddm
 assert_login "drop-ins follow locale-aware ordering like SDDM (Z-override.conf after autologin.conf)" bob bob
 
 new_tree

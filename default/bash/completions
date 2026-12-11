@@ -1,4 +1,4 @@
-_omarchy_complete_from_usage() {
+_anarchy_complete_from_usage() {
   local command_path="$1" cur="$2"
   shift 2
 
@@ -168,11 +168,11 @@ _omarchy_complete_from_usage() {
     FNR == 1 && /^#!/ { next }
     /^[[:space:]]*$/ { next }
     !/^[[:space:]]*#/ { exit }
-    /^# omarchy:args=/ && args == "" {
-      args = substr($0, length("# omarchy:args=") + 1)
+    /^# anarchy:args=/ && args == "" {
+      args = substr($0, length("# anarchy:args=") + 1)
     }
-    /^# omarchy:subcommand=/ {
-      line = substr($0, length("# omarchy:subcommand=") + 1)
+    /^# anarchy:subcommand=/ {
+      line = substr($0, length("# anarchy:subcommand=") + 1)
       sep = index(line, " — ")
       if (sep > 0) subs[++nsubs] = substr(line, 1, sep - 1)
     }
@@ -186,12 +186,12 @@ _omarchy_complete_from_usage() {
   ' "$@" "$command_path" 2>/dev/null
 }
 
-_omarchy_complete_dynamic() {
+_anarchy_complete_dynamic() {
   local bin_dir="$1" command_path="$2" cur="$3"
   local complete_with=""
   [[ -x $command_path ]] || return 1
-  complete_with=$(grep -m 1 '^# omarchy:complete=' "$command_path" 2>/dev/null) || true
-  complete_with="${complete_with#*omarchy:complete=}"
+  complete_with=$(grep -m 1 '^# anarchy:complete=' "$command_path" 2>/dev/null) || true
+  complete_with="${complete_with#*anarchy:complete=}"
   [[ -n $complete_with ]] || return 1
 
   # Names with spaces, like fonts, are completed escaped, or as typed
@@ -211,7 +211,7 @@ _omarchy_complete_dynamic() {
   return 0
 }
 
-_omarchy_complete_record_meta() {
+_anarchy_complete_record_meta() {
   local cur_file="$1" cur_hidden="$2" cur_group="$3" cur_name="$4" cur_name_seen="$5" cur_aliases="$6"
   [[ -n $cur_file ]] || return 0
   if (( cur_hidden )); then
@@ -221,15 +221,15 @@ _omarchy_complete_record_meta() {
 
   local stem fg fn g n route fallback
   if [[ -n $cur_group ]] || (( cur_name_seen )); then
-    stem="${cur_file##*/omarchy-}"
+    stem="${cur_file##*/anarchy-}"
     fg="${stem%%-*}"
     fn=""
     [[ $stem == *-* ]] && fn="${stem#*-}" && fn="${fn//-/ }"
     g="${cur_group:-$fg}"
     n="$fn"
     (( cur_name_seen )) && n="$cur_name"
-    route="omarchy $g${n:+ $n}"
-    fallback="omarchy ${stem//-/ }"
+    route="anarchy $g${n:+ $n}"
+    fallback="anarchy ${stem//-/ }"
     [[ $route != "$fallback" ]] && extra_route_files["$route"]="$cur_file"
   fi
   if [[ -n $cur_aliases ]]; then
@@ -240,16 +240,16 @@ _omarchy_complete_record_meta() {
   fi
 }
 
-_omarchy_complete() {
+_anarchy_complete() {
   COMPREPLY=()
   local cur="${COMP_WORDS[COMP_CWORD]}"
 
-  local omarchy_path bin_dir
-  omarchy_path=$(command -v omarchy 2>/dev/null) || return 0
-  bin_dir=$(dirname -- "$(readlink -f -- "$omarchy_path" 2>/dev/null || printf '%s' "$omarchy_path")")
+  local anarchy_path bin_dir
+  anarchy_path=$(command -v anarchy 2>/dev/null) || return 0
+  bin_dir=$(dirname -- "$(readlink -f -- "$anarchy_path" 2>/dev/null || printf '%s' "$anarchy_path")")
   [[ -d $bin_dir ]] || return 0
 
-  local prefix="omarchy"
+  local prefix="anarchy"
   local i part has_flag=0 route_end=$((COMP_CWORD - 1))
   for ((i = 1; i < COMP_CWORD; i++)); do
     part="${COMP_WORDS[i]}"
@@ -263,29 +263,29 @@ _omarchy_complete() {
   done
 
   # Fast path for commands that declare a dynamic value completer (like themes or fonts).
-  if (( !has_flag )) && _omarchy_complete_dynamic "$bin_dir" "$bin_dir/$prefix" "$cur"; then
+  if (( !has_flag )) && _anarchy_complete_dynamic "$bin_dir" "$bin_dir/$prefix" "$cur"; then
     return 0
   fi
 
-  # Collect hidden commands and non-filename routes (# omarchy:group=,
-  # # omarchy:name=, # omarchy:alias(es)=) in one pass over bin_dir.
+  # Collect hidden commands and non-filename routes (# anarchy:group=,
+  # # anarchy:name=, # anarchy:alias(es)=) in one pass over bin_dir.
   local -A hidden_files=() extra_route_files=()
   local file metadata cur_file="" cur_hidden=0 cur_group="" cur_name="" cur_name_seen=0 cur_aliases=""
   local route
   while IFS= read -r -d '' file && IFS= read -r metadata; do
     if [[ $file != "$cur_file" ]]; then
-      _omarchy_complete_record_meta "$cur_file" "$cur_hidden" "$cur_group" "$cur_name" "$cur_name_seen" "$cur_aliases"
+      _anarchy_complete_record_meta "$cur_file" "$cur_hidden" "$cur_group" "$cur_name" "$cur_name_seen" "$cur_aliases"
       cur_file="$file" cur_hidden=0 cur_group="" cur_name="" cur_name_seen=0 cur_aliases=""
     fi
     case "$metadata" in
-      "# omarchy:hidden=true") cur_hidden=1 ;;
-      "# omarchy:group="*) cur_group="${metadata#*omarchy:group=}" ;;
-      "# omarchy:name="*) cur_name="${metadata#*omarchy:name=}"; cur_name_seen=1 ;;
-      "# omarchy:alias="*) cur_aliases="${metadata#*omarchy:alias=}" ;;
-      "# omarchy:aliases="*) cur_aliases="${metadata#*omarchy:aliases=}" ;;
+      "# anarchy:hidden=true") cur_hidden=1 ;;
+      "# anarchy:group="*) cur_group="${metadata#*anarchy:group=}" ;;
+      "# anarchy:name="*) cur_name="${metadata#*anarchy:name=}"; cur_name_seen=1 ;;
+      "# anarchy:alias="*) cur_aliases="${metadata#*anarchy:alias=}" ;;
+      "# anarchy:aliases="*) cur_aliases="${metadata#*anarchy:aliases=}" ;;
     esac
-  done < <(grep -HZ -E '^# omarchy:(alias(es)?=|group=|name=|hidden=true$)' -- "$bin_dir"/omarchy* 2>/dev/null)
-  _omarchy_complete_record_meta "$cur_file" "$cur_hidden" "$cur_group" "$cur_name" "$cur_name_seen" "$cur_aliases"
+  done < <(grep -HZ -E '^# anarchy:(alias(es)?=|group=|name=|hidden=true$)' -- "$bin_dir"/anarchy* 2>/dev/null)
+  _anarchy_complete_record_meta "$cur_file" "$cur_hidden" "$cur_group" "$cur_name" "$cur_name_seen" "$cur_aliases"
 
   local -A seen=()
   local candidates=()
@@ -320,7 +320,7 @@ _omarchy_complete() {
   local -a route_words
   for route in "${!extra_route_files[@]}"; do
     read -r -a route_words <<<"$route"
-    [[ ${route_words[0]:-} == omarchy ]] || continue
+    [[ ${route_words[0]:-} == anarchy ]] || continue
     for ((i = 1; i < COMP_CWORD; i++)); do
       [[ ${route_words[i]:-} == "${COMP_WORDS[i]}" ]] || continue 2
     done
@@ -335,8 +335,8 @@ _omarchy_complete() {
   # metadata/alias route) so its own arguments are offered beside siblings.
   local command_prefix command_route command_path="" first_arg_index=0 n j
   for ((n = route_end; n >= 1; n--)); do
-    command_prefix="omarchy"
-    command_route="omarchy"
+    command_prefix="anarchy"
+    command_route="anarchy"
     for ((j = 1; j <= n; j++)); do
       part="${COMP_WORDS[j]}"
       [[ -z $part ]] && continue
@@ -355,9 +355,9 @@ _omarchy_complete() {
     fi
   done
 
-  # Top-level aliases of omarchy-system (like `omarchy reboot`) already supply
-  # its action word in bin/omarchy, so don't re-offer system subcommands.
-  if [[ $command_path == "$bin_dir/omarchy-system" && ${COMP_WORDS[1]:-} != "system" ]]; then
+  # Top-level aliases of anarchy-system (like `anarchy reboot`) already supply
+  # its action word in bin/anarchy, so don't re-offer system subcommands.
+  if [[ $command_path == "$bin_dir/anarchy-system" && ${COMP_WORDS[1]:-} != "system" ]]; then
     return 0
   fi
 
@@ -366,7 +366,7 @@ _omarchy_complete() {
     for ((j = first_arg_index; j < COMP_CWORD; j++)); do
       [[ ${COMP_WORDS[j]} == -* ]] || { dynamic_ok=0; break; }
     done
-    if (( dynamic_ok )) && _omarchy_complete_dynamic "$bin_dir" "$command_path" "$cur"; then
+    if (( dynamic_ok )) && _anarchy_complete_dynamic "$bin_dir" "$command_path" "$cur"; then
       return 0
     fi
   fi
@@ -381,7 +381,7 @@ _omarchy_complete() {
       [[ -n $next && -z ${seen[$next]:-} ]] || continue
       seen[$next]=1
       candidates+=("$next")
-    done < <(_omarchy_complete_from_usage "$command_path" "$cur" "${typed_args[@]}")
+    done < <(_anarchy_complete_from_usage "$command_path" "$cur" "${typed_args[@]}")
   fi
 
   if (( ${#candidates[@]} > 0 )); then
@@ -390,8 +390,8 @@ _omarchy_complete() {
   fi
 }
 
-complete -o default -F _omarchy_complete omarchy o
+complete -o default -F _anarchy_complete anarchy o
 
-# Hide individual omarchy-* binaries from initial-word command completion;
-# the unified `omarchy` dispatcher is the user-facing entry point.
-complete -I -A command -X 'omarchy-*'
+# Hide individual anarchy-* binaries from initial-word command completion;
+# the unified `anarchy` dispatcher is the user-facing entry point.
+complete -I -A command -X 'anarchy-*'

@@ -1,14 +1,14 @@
 #!/usr/bin/ash
 # Stands in for Plymouth's client inside an initramfs built with the
-# omarchy-splash hook. The encrypt hook asks `plymouth --ping` whether a splash
+# anarchy-splash hook. The encrypt hook asks `plymouth --ping` whether a splash
 # is up and then hands the unlock to `plymouth ask-for-password
 # --command=...`, so those two follow Plymouth. `display-message` hands the
-# splash a text to show, such as omarchy-restore's. Anything else a hook tells
+# splash a text to show, such as anarchy-restore's. Anything else a hook tells
 # Plymouth is accepted and has nothing to do.
 #
 # This runs under the initramfs's busybox ash, like mkinitcpio's own hooks.
 
-run=/run/omarchy-splash
+run=/run/anarchy-splash
 
 alive() {
   [ -r "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null
@@ -80,7 +80,7 @@ wait_ready() {
 # answer --console when present so TPM2+PIN drives (which have no bare
 # passphrase slot) still unlock via TPM2 or recovery key on the console.
 console() {
-  local command=$1 tries=$2 status answer_bin=${ANARCHY_SPLASH_ANSWER:-/usr/lib/omarchy-splash/answer} stop_bin=${ANARCHY_SPLASH_STOP:-/usr/lib/omarchy-splash/stop}
+  local command=$1 tries=$2 status answer_bin=${ANARCHY_SPLASH_ANSWER:-/usr/lib/anarchy-splash/answer} stop_bin=${ANARCHY_SPLASH_STOP:-/usr/lib/anarchy-splash/stop}
 
   [ -x "$stop_bin" ] && "$stop_bin"
   while :; do
@@ -182,7 +182,7 @@ ask_for_password() {
   return "$status"
 }
 
-# The splash shows only the latest message (shell.qml), as Omarchy's Plymouth
+# The splash shows only the latest message (shell.qml), as Anarchy's Plymouth
 # theme did.
 display_message() {
   local text=""
@@ -204,7 +204,7 @@ display_message() {
 # plain cryptsetup open (which cannot unlock PIN-protected TPM2 tokens).
 ping_splash() {
   alive "$run/session.pid" && return 0
-  [ -x "${ANARCHY_SPLASH_ANSWER:-/usr/lib/omarchy-splash/answer}" ] \
+  [ -x "${ANARCHY_SPLASH_ANSWER:-/usr/lib/anarchy-splash/answer}" ] \
     && [ -e "${ANARCHY_TPM2_TOKEN_PLUGIN:-/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so}" ]
 }
 
@@ -212,6 +212,6 @@ case $1 in
   --ping) ping_splash ;;
   ask-for-password) shift; ask_for_password "$@" ;;
   display-message) shift; display_message "$@" ;;
-  quit | --quit) /usr/lib/omarchy-splash/stop ;;
+  quit | --quit) /usr/lib/anarchy-splash/stop ;;
   *) exit 0 ;;
 esac

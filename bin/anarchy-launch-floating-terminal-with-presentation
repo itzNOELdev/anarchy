@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# anarchy:summary=Launch a floating terminal with the Anarchy presentation wrapper
+# anarchy:args=<command>
+
+cmd="$*"
+# Cancellation (130) closes the window without a Done/Failed prompt.
+presentation_script="anarchy-show-logo; $cmd; code=\$?; if (( code != 130 )); then anarchy-show-done \$code; fi"
+
+exec setsid uwsm-app -p OOMPolicy=continue -- xdg-terminal-exec --app-id=org.anarchy.terminal --title=Anarchy -e bash -c "$presentation_script"

@@ -8,7 +8,7 @@
 #
 # Also sourced by test/shell to share the same compositor lifecycle.
 #
-# Starts a nested Hyprland silently on special:omarchy-test, creates a
+# Starts a nested Hyprland silently on special:anarchy-test, creates a
 # HEADLESS-1 output (1920x1080@60Hz) and removes host-backed WAYLAND-*
 # outputs so zero windows remain on the host desktop while GPU-accelerated
 # rendering stays available. Runs directly only when no Wayland socket is
@@ -123,7 +123,7 @@ exec setsid /bin/bash -c 'echo \$\$ >"\$1"; exec Hyprland -c "\$2"' _ \
 SH
   chmod +x "$HEADLESS_DIR/run-hypr.sh"
 
-  hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "$HEADLESS_DIR/run-hypr.sh" '$c'), { workspace = \"special:omarchy-test silent\", float = true, no_initial_focus = true, size = \"1920 1080\" })" >/dev/null 2>&1 ||
+  hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "$HEADLESS_DIR/run-hypr.sh" '$c'), { workspace = \"special:anarchy-test silent\", float = true, no_initial_focus = true, size = \"1920 1080\" })" >/dev/null 2>&1 ||
     headless_fail "could not launch nested Hyprland"
 
   local sig="" wl="" ready=0

@@ -172,7 +172,7 @@
   "bar.nightLight": "Lumină de noapte",
   "bar.passwordlessSudoDisableFailed": "Nu s-a putut dezactiva sudo fără parolă",
   "bar.passwordlessSudoDisableFailedBody": "Verifică configurația sudo și încearcă din nou.",
-  "bar.pendingUpdates": "Actualizări Omarchy în așteptare",
+  "bar.pendingUpdates": "Actualizări Anarchy în așteptare",
   "bar.remoteSession": "Sesiune la distanță",
   "bar.remoteSessionFrom": "Sesiune la distanță de la %1",
   "bar.screenRecording": "Înregistrare ecran",

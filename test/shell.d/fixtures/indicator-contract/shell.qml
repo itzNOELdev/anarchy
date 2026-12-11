@@ -65,10 +65,10 @@ ShellRoot {
   QtObject {
     id: mockShell
     function firstPartyServiceFor(id) {
-      if (id === "omarchy.notifications") return notificationService
-      if (id === "omarchy.idle") return idleService
-      if (id === "omarchy.nightlight") return nightlightService
-      if (id === "omarchy.remote-session") return remoteSessionService
+      if (id === "anarchy.notifications") return notificationService
+      if (id === "anarchy.idle") return idleService
+      if (id === "anarchy.nightlight") return nightlightService
+      if (id === "anarchy.remote-session") return remoteSessionService
       return null
     }
   }
@@ -249,7 +249,7 @@ ShellRoot {
     tray.fixedEdge = "start"
     tray.inTraySection = true
     tray.bar = mockBar
-    tray.moduleName = "omarchy.indicators"
+    tray.moduleName = "anarchy.indicators"
     tray.settings = { items: ["Dnd", "NightLight"] }
 
     Qt.callLater(function() {
@@ -282,7 +282,7 @@ ShellRoot {
     }
     tray.fixedEdge = "end"
     tray.bar = mockBar
-    tray.moduleName = "omarchy.indicators"
+    tray.moduleName = "anarchy.indicators"
     tray.settings = { items: ids }
     tray.setIndicatorAreaHovered(true)
 
@@ -348,7 +348,7 @@ ShellRoot {
     // what sets the indicators that are already active reporting in.
     tray.fixedEdge = edge
     tray.bar = mockBar
-    tray.moduleName = "omarchy.indicators"
+    tray.moduleName = "anarchy.indicators"
     tray.settings = { items: ["NightLight", "StayAwake"] }
 
     function extent() {
@@ -489,10 +489,10 @@ ShellRoot {
         screenRecording.moduleName = "ScreenRecording"
         root.injectBar(screenRecording)
         screenRecording.triggerPress(Qt.LeftButton)
-        root.assertTrue(root.commandCount("omarchy-menu toggle trigger.capture.screenrecord") === 1, "Screen Recording left click opens capture menu when idle")
+        root.assertTrue(root.commandCount("anarchy-menu toggle trigger.capture.screenrecord") === 1, "Screen Recording left click opens capture menu when idle")
         screenRecording.recording = true
         screenRecording.triggerPress(Qt.LeftButton)
-        root.assertTrue(root.commandCount("omarchy-capture-screenrecording --stop-recording") === 1, "Screen Recording left click stops active recording")
+        root.assertTrue(root.commandCount("anarchy-capture-screenrecording --stop-recording") === 1, "Screen Recording left click stops active recording")
       }
 
       var remoteSession = root.createIndicator("RemoteSession")

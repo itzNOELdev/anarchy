@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# anarchy:summary=Toggle mirroring theme changes to and from your herdr machines
+
+anarchy-toggle herdr-theme-sync
+
+if anarchy-toggle-enabled herdr-theme-sync; then
+  anarchy-notification-send -g 󰸌 "$(anarchy-i18n themeSync.enabled)"
+else
+  anarchy-notification-send -g 󰸌 "$(anarchy-i18n themeSync.disabled)"
+fi

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-CLI="$ROOT/bin/omarchy"
+CLI="$ROOT/bin/anarchy"
 TMPDIRS=()
 
 export PATH="$ROOT/bin:$PATH"
@@ -13,7 +13,7 @@ export PATH="$ROOT/bin:$PATH"
 # they follow HOME, as in test/shell.d/base-test.sh.
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 
-# Keep checkout and synthetic router tests isolated from host /usr/bin/omarchy-*.
+# Keep checkout and synthetic router tests isolated from host /usr/bin/anarchy-*.
 export ANARCHY_SYSTEM_BIN_DIR=""
 
 # Assigns a fresh temporary directory to the named variable and registers it for
@@ -60,7 +60,7 @@ cleanup() {
 trap cleanup EXIT
 
 output=$("$CLI" --help)
-assert_output_contains "main help renders" "$output" "Omarchy command center"
+assert_output_contains "main help renders" "$output" "Anarchy command center"
 assert_output_contains "main help includes hardware group" "$output" "hw"
 assert_output_contains "main help includes package group" "$output" "pkg"
 if grep -Eq '^  [a-z0-9-]+[[:space:]].*\([0-9]+\)$' <<<"$output"; then
@@ -69,10 +69,10 @@ fi
 pass "main help does not show group counts"
 
 output=$("$CLI" commands)
-assert_output_contains "commands lists documented commands" "$output" "omarchy theme set <theme-name>"
+assert_output_contains "commands lists documented commands" "$output" "anarchy theme set <theme-name>"
 
-row=$(grep -m1 '^  omarchy theme set <theme-name> ' <<<"$output")
-if [[ $row =~ ^("  omarchy theme set <theme-name>"[ ]+) ]] && (( ${#BASH_REMATCH[1]} <= 52 )); then
+row=$(grep -m1 '^  anarchy theme set <theme-name> ' <<<"$output")
+if [[ $row =~ ^("  anarchy theme set <theme-name>"[ ]+) ]] && (( ${#BASH_REMATCH[1]} <= 52 )); then
   pass "commands pads the usage column to at most 48 characters"
 else
   fail "commands pads the usage column to at most 48 characters"
@@ -99,34 +99,34 @@ pass "commands --check passes"
 "$CLI" commands --all >/dev/null
 pass "commands --all does not crash"
 
-jq -e '.commands[] | select(.route == "omarchy hyprland window gaps toggle" and .summary != "undocumented")' "$commands_all_json_file" >/dev/null
+jq -e '.commands[] | select(.route == "anarchy hyprland window gaps toggle" and .summary != "undocumented")' "$commands_all_json_file" >/dev/null
 pass "fallback commands are inferred and documented"
 
-jq -e '.commands[] | select(.route == "omarchy dev benchmark cli")' "$commands_all_json_file" >/dev/null
+jq -e '.commands[] | select(.route == "anarchy dev benchmark cli")' "$commands_all_json_file" >/dev/null
 pass "benchmark command is discoverable in all commands"
 
-jq -e '.commands[] | select(.binary == "omarchy-pkg-add" and .route == "omarchy pkg add" and .filename_route == "omarchy pkg add" and (.routes | index("omarchy pkg add")))' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-pkg-add" and .route == "anarchy pkg add" and .filename_route == "anarchy pkg add" and (.routes | index("anarchy pkg add")))' "$commands_json_file" >/dev/null
 pass "JSON exposes direct pkg add route"
 
-jq -e '.commands[] | select(.binary == "omarchy-install-gaming-xbox-cloud" and .route == "omarchy install gaming xbox-cloud" and .filename_route == "omarchy install gaming xbox cloud" and (.routes | index("omarchy install gaming xbox cloud")))' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-install-gaming-xbox-cloud" and .route == "anarchy install gaming xbox-cloud" and .filename_route == "anarchy install gaming xbox cloud" and (.routes | index("anarchy install gaming xbox cloud")))' "$commands_json_file" >/dev/null
 pass "Xbox Cloud installer keeps hyphenated canonical route"
 
-jq -e '.commands[] | select(.binary == "omarchy-install-gaming-xbox-controllers" and .route == "omarchy install gaming xbox-controllers" and .filename_route == "omarchy install gaming xbox controllers" and (.routes | index("omarchy install gaming xbox controllers")))' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-install-gaming-xbox-controllers" and .route == "anarchy install gaming xbox-controllers" and .filename_route == "anarchy install gaming xbox controllers" and (.routes | index("anarchy install gaming xbox controllers")))' "$commands_json_file" >/dev/null
 pass "Xbox controller installer keeps hyphenated canonical route"
 
-jq -e '.commands[] | select(.binary == "omarchy-remove-gaming-xbox-controllers" and .route == "omarchy remove gaming xbox-controllers" and .filename_route == "omarchy remove gaming xbox controllers" and (.routes | index("omarchy remove gaming xbox controllers")))' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-remove-gaming-xbox-controllers" and .route == "anarchy remove gaming xbox-controllers" and .filename_route == "anarchy remove gaming xbox controllers" and (.routes | index("anarchy remove gaming xbox controllers")))' "$commands_json_file" >/dev/null
 pass "Xbox controller remover keeps hyphenated canonical route"
 
-jq -e '.commands[] | select(.binary == "omarchy-install-gaming-geforce-now" and .route == "omarchy install gaming geforce-now" and .filename_route == "omarchy install gaming geforce now" and (.routes | index("omarchy install gaming geforce now")))' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-install-gaming-geforce-now" and .route == "anarchy install gaming geforce-now" and .filename_route == "anarchy install gaming geforce now" and (.routes | index("anarchy install gaming geforce now")))' "$commands_json_file" >/dev/null
 pass "GeForce NOW installer keeps hyphenated canonical route"
 
-jq -e '.commands[] | select(.binary == "omarchy-remove-gaming-geforce-now" and .route == "omarchy remove gaming geforce-now" and .filename_route == "omarchy remove gaming geforce now" and (.routes | index("omarchy remove gaming geforce now")))' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-remove-gaming-geforce-now" and .route == "anarchy remove gaming geforce-now" and .filename_route == "anarchy remove gaming geforce now" and (.routes | index("anarchy remove gaming geforce now")))' "$commands_json_file" >/dev/null
 pass "GeForce NOW remover keeps hyphenated canonical route"
 
-jq -e '.commands[] | select(.binary == "omarchy-install-gaming-gpu-lib32" and .route == "omarchy install gaming gpu-lib32" and .filename_route == "omarchy install gaming gpu lib32" and (.routes | index("omarchy install gaming gpu lib32")))' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-install-gaming-gpu-lib32" and .route == "anarchy install gaming gpu-lib32" and .filename_route == "anarchy install gaming gpu lib32" and (.routes | index("anarchy install gaming gpu lib32")))' "$commands_json_file" >/dev/null
 pass "GPU lib32 installer keeps hyphenated canonical route"
 
-jq -e '.commands[] | select(.binary == "omarchy-refresh-pacman" and .requires_sudo == true)' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-refresh-pacman" and .requires_sudo == true)' "$commands_json_file" >/dev/null
 pass "sudo metadata marks sudo commands"
 
 output=$("$CLI" theme --help)
@@ -134,55 +134,55 @@ assert_output_contains "group help renders" "$output" "Theme commands"
 
 output=$("$CLI" install --help)
 assert_output_contains "install group help renders" "$output" "Install commands"
-assert_output_contains "install group includes browser route" "$output" "omarchy install browser"
+assert_output_contains "install group includes browser route" "$output" "anarchy install browser"
 
 output=$("$CLI" install)
 assert_output_contains "bare group renders help instead of picker" "$output" "Install commands"
-assert_output_contains "bare group includes browser route" "$output" "omarchy install browser"
+assert_output_contains "bare group includes browser route" "$output" "anarchy install browser"
 
 output=$("$CLI" toggle)
 assert_output_contains "bare root command with children renders help" "$output" "Toggle commands"
-assert_output_contains "bare toggle help includes child route" "$output" "omarchy toggle nightlight"
+assert_output_contains "bare toggle help includes child route" "$output" "anarchy toggle nightlight"
 
 output=$("$CLI" pkg --help)
-assert_output_contains "package group includes pkg add fallback route" "$output" "omarchy pkg add <packages...>"
+assert_output_contains "package group includes pkg add fallback route" "$output" "anarchy pkg add <packages...>"
 
 output=$("$CLI" restart --help)
-assert_output_contains "restart group includes inferred commands" "$output" "omarchy restart btop"
-assert_output_contains "restart group includes all restart commands" "$output" "omarchy restart wifi"
+assert_output_contains "restart group includes inferred commands" "$output" "anarchy restart btop"
+assert_output_contains "restart group includes all restart commands" "$output" "anarchy restart wifi"
 
 output=$("$CLI" hw --help)
-assert_output_contains "hardware group help renders" "$output" "omarchy hw asus rog"
-assert_output_contains "hardware group includes touchpad" "$output" "omarchy hw touchpad"
+assert_output_contains "hardware group help renders" "$output" "anarchy hw asus rog"
+assert_output_contains "hardware group includes touchpad" "$output" "anarchy hw touchpad"
 
 output=$("$CLI" hw asus)
-assert_output_contains "partial hardware prefix renders matching commands" "$output" "omarchy hw asus rog"
-assert_output_contains "partial hardware prefix includes nested match" "$output" "omarchy hw asus zenbook ux5406aa"
+assert_output_contains "partial hardware prefix renders matching commands" "$output" "anarchy hw asus rog"
+assert_output_contains "partial hardware prefix includes nested match" "$output" "anarchy hw asus zenbook ux5406aa"
 
-# omarchy-agent takes only flags, so a word after it names the account
+# anarchy-agent takes only flags, so a word after it names the account
 # commands rather than reaching the agent launcher.
 output=$("$CLI" agent account)
-assert_output_contains "a family under a flags-only command renders its commands" "$output" "omarchy agent account use"
+assert_output_contains "a family under a flags-only command renders its commands" "$output" "anarchy agent account use"
 output=$("$CLI" agent account --help)
-assert_output_contains "a family under a flags-only command renders its help" "$output" "omarchy agent account add"
+assert_output_contains "a family under a flags-only command renders its help" "$output" "anarchy agent account add"
 output=$("$CLI" agent --help)
-assert_output_contains "the flags-only command keeps its own help" "$output" "omarchy agent [--inline] [--pick]"
+assert_output_contains "the flags-only command keeps its own help" "$output" "anarchy agent [--inline] [--pick]"
 
 output=$("$CLI" menu --help)
-assert_output_contains "menu group includes share fallback route" "$output" "omarchy menu share"
+assert_output_contains "menu group includes share fallback route" "$output" "anarchy menu share"
 
 status=0
 output=$("$CLI" share) || status=$?
 (( status == 1 )) || fail "bare required-arg alias exits 1"
 pass "bare required-arg alias exits 1"
 assert_output_contains "bare required-arg alias renders CLI help" "$output" "Usage:"
-assert_output_contains "bare share help uses canonical route" "$output" "omarchy share <clipboard|file|folder> [path...]"
+assert_output_contains "bare share help uses canonical route" "$output" "anarchy share <clipboard|file|folder> [path...]"
 
 status=0
 output=$("$CLI" menu share) || status=$?
 (( status == 1 )) || fail "bare required-arg filename route exits 1"
 pass "bare required-arg filename route exits 1"
-assert_output_contains "bare required-arg filename route renders CLI help" "$output" "omarchy share <clipboard|file|folder> [path...]"
+assert_output_contains "bare required-arg filename route renders CLI help" "$output" "anarchy share <clipboard|file|folder> [path...]"
 
 CLI="$CLI" COMMANDS_JSON_FILE="$commands_json_file" python3 <<'PY'
 from concurrent.futures import ThreadPoolExecutor
@@ -197,9 +197,9 @@ with open(os.environ['COMMANDS_JSON_FILE']) as fh:
 by_group = {}
 for command in commands:
   binary = command['binary']
-  stem = binary.removeprefix('omarchy-')
+  stem = binary.removeprefix('anarchy-')
   group = stem.split('-', 1)[0]
-  filename_route = 'omarchy ' + stem.replace('-', ' ')
+  filename_route = 'anarchy ' + stem.replace('-', ' ')
   by_group.setdefault(group, []).append((binary, filename_route, command['route']))
 
 def check_group(item):
@@ -228,11 +228,11 @@ pass "every filename-derived group help represents its bins"
 
 output=$(timeout 5 "$CLI" theme set --help)
 assert_output_contains "command help renders without executing" "$output" "Binary:"
-assert_output_contains "theme set help names binary" "$output" "omarchy-theme-set"
+assert_output_contains "theme set help names binary" "$output" "anarchy-theme-set"
 
 output=$(timeout 5 "$CLI" update --help)
-assert_output_contains "mutating command help does not execute target" "$output" "omarchy-update"
-if [[ $output == *"omarchy update perform"* ]]; then
+assert_output_contains "mutating command help does not execute target" "$output" "anarchy-update"
+if [[ $output == *"anarchy update perform"* ]]; then
   fail "hidden update perform compatibility wrapper is not shown"
 fi
 pass "hidden update perform compatibility wrapper is not shown"
@@ -249,13 +249,13 @@ fi
 pass "a group whose commands are all hidden stays out of the top-level listing"
 
 jq -e --arg help "$output" '
-  [ .commands[] | .group, (.binary | sub("^omarchy-"; "") | split("-")[0]) ] | unique as $active |
+  [ .commands[] | .group, (.binary | sub("^anarchy-"; "") | split("-")[0]) ] | unique as $active |
   [ ($help | split("\nGroups:\n")[1] | split("\n\n")[0] | split("\n")[]) | capture("^  (?<g>[a-z0-9-]+)").g ] |
   (length > 0) and all(. as $g | $active | index($g) != null)
 ' "$commands_json_file" >/dev/null || fail "every group advertised in main help has a visible command"
 pass "every group advertised in main help has a visible command"
 
-for internal in omarchy-apply-lock; do
+for internal in anarchy-apply-lock; do
   if jq -e --arg binary "$internal" '.commands[] | select(.binary == $binary)' "$commands_json_file" >/dev/null; then
     fail "$internal stays out of the default command listing"
   fi
@@ -266,23 +266,23 @@ done
 pass "setup plumbing is hidden from the setup wizards"
 
 output=$(timeout 5 "$CLI" apply lock --help)
-assert_output_contains "hidden setup plumbing still routes" "$output" "omarchy-apply-lock"
+assert_output_contains "hidden setup plumbing still routes" "$output" "anarchy-apply-lock"
 
 output=$("$CLI" screenshot --help)
-assert_output_contains "root alias resolves to command help" "$output" "omarchy-capture-screenshot"
+assert_output_contains "root alias resolves to command help" "$output" "anarchy-capture-screenshot"
 
-jq -e '.commands[] | select(.binary == "omarchy-capture-screenshot") | .aliases | index("omarchy screenshot")' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-capture-screenshot") | .aliases | index("anarchy screenshot")' "$commands_json_file" >/dev/null
 pass "aliases are included in JSON metadata"
 
 output=$("$CLI" pkg add --help)
-assert_output_contains "pkg add help resolves" "$output" "omarchy-pkg-add"
-assert_output_contains "pkg add help shows direct route" "$output" "omarchy pkg add <packages...>"
+assert_output_contains "pkg add help resolves" "$output" "anarchy-pkg-add"
+assert_output_contains "pkg add help shows direct route" "$output" "anarchy pkg add <packages...>"
 
 output=$("$CLI" system reboot --help)
-assert_output_contains "system command help is safe" "$output" "omarchy-system"
+assert_output_contains "system command help is safe" "$output" "anarchy-system"
 
 output=$("$CLI" dev benchmark cli --repeat=1)
-assert_output_contains "benchmark command runs" "$output" "Omarchy CLI benchmark"
+assert_output_contains "benchmark command runs" "$output" "Anarchy CLI benchmark"
 
 "$CLI" theme list >/dev/null
 pass "safe dispatch works for theme list"
@@ -319,7 +319,7 @@ hostname_locks() {
   [[ ! -L $hostname_config/vivaldi/SingletonLock ]] && cat "$hostname_config/vivaldi/SingletonLock"
 }
 
-PATH="$HOSTNAME_TMPDIR/bin:$PATH" HOME="$HOSTNAME_TMPDIR" "$ROOT/bin/omarchy-setup-hostname" my-box-2
+PATH="$HOSTNAME_TMPDIR/bin:$PATH" HOME="$HOSTNAME_TMPDIR" "$ROOT/bin/anarchy-setup-hostname" my-box-2
 [[ $(hostname_locks) == $'my-box-2-4242\nmy-box-2-77\nmy-box-2-9\nother-host-4242\nmy-box-4242' ]] ||
   fail "a hostname change re-points only the browser locks naming the old host"
 pass "a hostname change re-points only the browser locks naming the old host"
@@ -341,22 +341,22 @@ EOF
 cat >"$FONT_TMPDIR/.config/ghostty/config" <<'EOF'
 font-size = 12
 EOF
-for shim in omarchy-restart-shell omarchy-hook omarchy-notification-send pkill; do
+for shim in anarchy-restart-shell anarchy-hook anarchy-notification-send pkill; do
   cat >"$FONT_TMPDIR/fake-bin/$shim" <<'EOF'
 #!/bin/bash
 exit 0
 EOF
   chmod +x "$FONT_TMPDIR/fake-bin/$shim"
 done
-# omarchy-font-set validates the family through fc-list; answer for a fixed one.
+# anarchy-font-set validates the family through fc-list; answer for a fixed one.
 printf '#!/bin/bash\necho "Test Font"\n' >"$FONT_TMPDIR/fake-bin/fc-list"
 chmod +x "$FONT_TMPDIR/fake-bin/fc-list"
 
 PATH="$FONT_TMPDIR/fake-bin:$ROOT/bin:$PATH" HOME="$FONT_TMPDIR" \
-  "$ROOT/bin/omarchy-font-set" "Test Font" >/dev/null
+  "$ROOT/bin/anarchy-font-set" "Test Font" >/dev/null
 
-grep -qx 'font=Test Font:size=12' "$FONT_TMPDIR/.config/foot/foot.ini" || fail "font set preserves the Foot size set by omarchy display text size"
-pass "font set preserves the Foot size set by omarchy display text size"
+grep -qx 'font=Test Font:size=12' "$FONT_TMPDIR/.config/foot/foot.ini" || fail "font set preserves the Foot size set by anarchy display text size"
+pass "font set preserves the Foot size set by anarchy display text size"
 grep -qx 'font_size 12.0' "$FONT_TMPDIR/.config/kitty/kitty.conf" || fail "font set preserves kitty size"
 pass "font set preserves kitty size"
 grep -qx 'size = 12' "$FONT_TMPDIR/.config/alacritty/alacritty.toml" || fail "font set preserves alacritty size"
@@ -365,9 +365,9 @@ grep -qx 'font-size = 12' "$FONT_TMPDIR/.config/ghostty/config" || fail "font se
 pass "font set preserves ghostty size"
 
 make_tmpdir PI_TMPDIR
-NEXT_THEME="$PI_TMPDIR/.local/state/omarchy/current/next-theme"
-CURRENT_THEME="$PI_TMPDIR/.local/state/omarchy/current/theme"
-USER_THEMED="$PI_TMPDIR/.config/omarchy/themed"
+NEXT_THEME="$PI_TMPDIR/.local/state/anarchy/current/next-theme"
+CURRENT_THEME="$PI_TMPDIR/.local/state/anarchy/current/theme"
+USER_THEMED="$PI_TMPDIR/.config/anarchy/themed"
 mkdir -p "$NEXT_THEME" "$CURRENT_THEME" "$USER_THEMED"
 
 cat >"$NEXT_THEME/colors.toml" <<'EOF'
@@ -453,7 +453,7 @@ placeholder = "#ffffff"
 border = "#ffffff"
 EOF
 
-ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-templates"
+ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-templates"
 grep -qx 'mix=#808080' "$NEXT_THEME/mix-test.txt" || fail "theme template mix helper works"
 grep -qx 'strip=808080' "$NEXT_THEME/mix-test.txt" || fail "theme template mix_strip helper works"
 grep -qx 'rgb=128,128,128' "$NEXT_THEME/mix-test.txt" || fail "theme template mix_rgb helper works"
@@ -510,7 +510,7 @@ bright_cyan = "#11ffff"
 EOF
 
 while read -r canonical expected; do
-  actual=$("$ROOT/bin/omarchy-theme-color" --file "$LEGACY_COLORS_FILE" "$canonical")
+  actual=$("$ROOT/bin/anarchy-theme-color" --file "$LEGACY_COLORS_FILE" "$canonical")
   [[ $actual == "$expected" ]] || fail "legacy palette resolves $canonical"
 done <<'EOF'
 background #101010
@@ -526,10 +526,10 @@ EOF
 pass "legacy palette resolves canonical colors and an ANSI accent fallback"
 
 LEGACY_THEME_HOME="$PI_TMPDIR/legacy-theme-home"
-LEGACY_NEXT_THEME="$LEGACY_THEME_HOME/.local/state/omarchy/current/next-theme"
+LEGACY_NEXT_THEME="$LEGACY_THEME_HOME/.local/state/anarchy/current/next-theme"
 mkdir -p "$LEGACY_NEXT_THEME"
 cp "$LEGACY_COLORS_FILE" "$LEGACY_NEXT_THEME/colors.toml"
-ANARCHY_PATH="$ROOT" HOME="$LEGACY_THEME_HOME" "$ROOT/bin/omarchy-theme-set-templates"
+ANARCHY_PATH="$ROOT" HOME="$LEGACY_THEME_HOME" "$ROOT/bin/anarchy-theme-set-templates"
 grep -qx 'background = #101010' "$LEGACY_NEXT_THEME/ghostty.conf" || fail "legacy theme generates terminal background"
 grep -qx 'foreground = #f0f0f0' "$LEGACY_NEXT_THEME/ghostty.conf" || fail "legacy theme generates terminal foreground"
 grep -Fq 'dark_bg = "#111111"' "$LEGACY_NEXT_THEME/neovim.lua" || fail "legacy theme preserves dark_bg in generated editor theme"
@@ -542,17 +542,17 @@ fi
 pass "legacy short palette renders the complete generated theme"
 
 touch "$PI_TMPDIR/1-my-background.jpg"
-ln -s "$PI_TMPDIR/1-my-background.jpg" "$PI_TMPDIR/.local/state/omarchy/current/background"
+ln -s "$PI_TMPDIR/1-my-background.jpg" "$PI_TMPDIR/.local/state/anarchy/current/background"
 # The marker keeps the final newline, which $(...) would otherwise strip.
-bg_current=$(HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-bg-current"; printf 'x')
+bg_current=$(HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-bg-current"; printf 'x')
 [[ $bg_current == $'My Background\nx' ]] || fail "theme bg current prints the background name on its own line"
 pass "theme bg current prints the background name on its own line"
 
-osc_summary=$("$ROOT/bin/omarchy-theme-osc" "$NEXT_THEME/colors.toml" | python -c 'import sys; data = sys.stdin.buffer.read(); print(data.count(b"]4;"), b"]4;1;#ff0000" in data, b"]4;7;#ffffff" in data, b"]4;15;#eeeeee" in data, b"]12;#eeeeee" in data, b"]17;#808080" in data, b"]19;#eeeeee" in data)')
+osc_summary=$("$ROOT/bin/anarchy-theme-osc" "$NEXT_THEME/colors.toml" | python -c 'import sys; data = sys.stdin.buffer.read(); print(data.count(b"]4;"), b"]4;1;#ff0000" in data, b"]4;7;#ffffff" in data, b"]4;15;#eeeeee" in data, b"]12;#eeeeee" in data, b"]17;#808080" in data, b"]19;#eeeeee" in data)')
 [[ $osc_summary == "16 True True True True True True" ]] || fail "theme OSC aliases semantic colors to ANSI palette"
 pass "theme OSC aliases semantic colors to ANSI palette"
 
-preview_output=$(ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-dev-theme-preview" "$NEXT_THEME/colors.toml" --no-color)
+preview_output=$(ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-dev-theme-preview" "$NEXT_THEME/colors.toml" --no-color)
 assert_output_contains "theme preview shows background to bright_foreground gradient" "$preview_output" "background -> bright_foreground gradient"
 assert_output_contains "theme preview orders light mode ramp light to dark" "$preview_output" "Neutral ramp (lightest -> darkest)"
 assert_output_contains "theme preview includes dark background slots" "$preview_output" "darker_background"
@@ -560,9 +560,9 @@ assert_output_contains "theme preview shows selected text sample" "$preview_outp
 assert_output_contains "theme preview shows practical terminal samples" "$preview_output" "Terminal/UI samples"
 assert_output_contains "theme preview shows ANSI palette strips" "$preview_output" "ANSI palette strips"
 
-mkdir -p "$PI_TMPDIR/.config/omarchy/themes/Walk Handmade Theme"
-cp "$NEXT_THEME/colors.toml" "$PI_TMPDIR/.config/omarchy/themes/Walk Handmade Theme/"
-preview_output=$(ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-dev-theme-preview" "Walk Handmade Theme" --no-color --no-osc)
+mkdir -p "$PI_TMPDIR/.config/anarchy/themes/Walk Handmade Theme"
+cp "$NEXT_THEME/colors.toml" "$PI_TMPDIR/.config/anarchy/themes/Walk Handmade Theme/"
+preview_output=$(ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-dev-theme-preview" "Walk Handmade Theme" --no-color --no-osc)
 assert_output_contains "theme preview finds a hand-made theme by its folder name" "$preview_output" "themes/Walk Handmade Theme/colors.toml"
 
 tokyo_fg=$(awk -F'"' '/^foreground =/ { print $2; exit }' "$ROOT/themes/tokyo-night/colors.toml")
@@ -594,74 +594,74 @@ awk '
 ' "$NEXT_THEME/shell.toml" || fail "theme shell section override is merged"
 pass "theme shell section override is merged"
 
-jq -e '.name == "omarchy-system" and .vars.panel == "#0f0f0f" and .vars.border == "#4d4d4d" and .colors.accent == "accent"' "$NEXT_THEME/pi.json" >/dev/null
+jq -e '.name == "anarchy-system" and .vars.panel == "#0f0f0f" and .vars.border == "#4d4d4d" and .colors.accent == "accent"' "$NEXT_THEME/pi.json" >/dev/null
 pass "pi theme template is generated from standard themed templates"
 cp "$NEXT_THEME/pi.json" "$CURRENT_THEME/pi.json"
 
-echo '{"name":"omarchy-system","vars":{"custom":"yes"}}' >"$NEXT_THEME/pi.json"
-ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-templates"
-jq -e '.name == "omarchy-system" and .vars.custom == "yes"' "$NEXT_THEME/pi.json" >/dev/null
+echo '{"name":"anarchy-system","vars":{"custom":"yes"}}' >"$NEXT_THEME/pi.json"
+ANARCHY_PATH="$ROOT" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-templates"
+jq -e '.name == "anarchy-system" and .vars.custom == "yes"' "$NEXT_THEME/pi.json" >/dev/null
 pass "theme-specific pi.json overrides the default template"
 
-HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-pi"
+HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-pi"
 [[ ! -d $PI_TMPDIR/.pi ]] || fail "pi theme sync skips missing Pi agent when not activating"
 pass "pi theme sync skips missing Pi agent when not activating"
 
-HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-pi" --activate
-[[ -f $PI_TMPDIR/.pi/agent/themes/omarchy-system.json ]] || fail "pi theme file is synced"
+HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-pi" --activate
+[[ -f $PI_TMPDIR/.pi/agent/themes/anarchy-system.json ]] || fail "pi theme file is synced"
 pass "pi theme file is synced"
 [[ -f $PI_TMPDIR/.pi/agent/settings.json ]] || fail "pi settings file is generated"
 pass "pi settings file is generated"
-jq -e '.name == "omarchy-system" and .vars.panel == "#0f0f0f"' "$PI_TMPDIR/.pi/agent/themes/omarchy-system.json" >/dev/null
+jq -e '.name == "anarchy-system" and .vars.panel == "#0f0f0f"' "$PI_TMPDIR/.pi/agent/themes/anarchy-system.json" >/dev/null
 pass "pi synced theme JSON is valid"
-jq -e '.theme == "omarchy-system"' "$PI_TMPDIR/.pi/agent/settings.json" >/dev/null
+jq -e '.theme == "anarchy-system"' "$PI_TMPDIR/.pi/agent/settings.json" >/dev/null
 pass "pi generated theme is activated"
 
 jq '.model = "keep-me"' "$PI_TMPDIR/.pi/agent/settings.json" >"$PI_TMPDIR/settings.json.tmp"
 mv "$PI_TMPDIR/settings.json.tmp" "$PI_TMPDIR/.pi/agent/settings.json"
-HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-pi" --activate
-jq -e '.theme == "omarchy-system" and .model == "keep-me"' "$PI_TMPDIR/.pi/agent/settings.json" >/dev/null
+HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-pi" --activate
+jq -e '.theme == "anarchy-system" and .model == "keep-me"' "$PI_TMPDIR/.pi/agent/settings.json" >/dev/null
 pass "pi theme activation preserves existing settings"
 
-jq -e '.name == "Omarchy" and .base == "light" and .overrides.text == "#ffffff" and .overrides.composerSidebarBackground == "#0d0d0d"' "$NEXT_THEME/claude.json" >/dev/null
+jq -e '.name == "Anarchy" and .base == "light" and .overrides.text == "#ffffff" and .overrides.composerSidebarBackground == "#0d0d0d"' "$NEXT_THEME/claude.json" >/dev/null
 pass "claude theme template is generated from standard themed templates"
 cp "$NEXT_THEME/claude.json" "$CURRENT_THEME/claude.json"
 
 CLAUDE_TEST_CONFIG="$PI_TMPDIR/.claude-work"
 mkdir -p "$CLAUDE_TEST_CONFIG"
-HOME="$PI_TMPDIR" CLAUDE_CONFIG_DIR="$CLAUDE_TEST_CONFIG" "$ROOT/bin/omarchy-theme-set-claude"
-[[ -f $CLAUDE_TEST_CONFIG/themes/omarchy.json ]] || fail "claude theme is synced to the configured directory"
+HOME="$PI_TMPDIR" CLAUDE_CONFIG_DIR="$CLAUDE_TEST_CONFIG" "$ROOT/bin/anarchy-theme-set-claude"
+[[ -f $CLAUDE_TEST_CONFIG/themes/anarchy.json ]] || fail "claude theme is synced to the configured directory"
 [[ ! -d $PI_TMPDIR/.claude ]] || fail "claude theme sync avoids the default directory when configured"
 pass "claude theme sync respects CLAUDE_CONFIG_DIR"
 
 echo '{"model":"keep-me"}' >"$CLAUDE_TEST_CONFIG/settings.json"
-HOME="$PI_TMPDIR" CLAUDE_CONFIG_DIR="$CLAUDE_TEST_CONFIG" "$ROOT/bin/omarchy-theme-set-claude" --activate
-jq -e '.theme == "custom:omarchy" and .model == "keep-me"' "$CLAUDE_TEST_CONFIG/settings.json" >/dev/null
+HOME="$PI_TMPDIR" CLAUDE_CONFIG_DIR="$CLAUDE_TEST_CONFIG" "$ROOT/bin/anarchy-theme-set-claude" --activate
+jq -e '.theme == "custom:anarchy" and .model == "keep-me"' "$CLAUDE_TEST_CONFIG/settings.json" >/dev/null
 pass "claude theme activation preserves configured settings"
 
 make_tmpdir THEME_TMPDIR
-# A dev-linked checkout has no stills: omarchy-themes-backgrounds installs them.
+# A dev-linked checkout has no stills: anarchy-themes-backgrounds installs them.
 PACKAGED_THEMES="$THEME_TMPDIR/packaged"
 mkdir -p "$PACKAGED_THEMES/tokyo-night/backgrounds"
 printf 'still' >"$PACKAGED_THEMES/tokyo-night/backgrounds/0-liftoff.webp"
 ANARCHY_PATH="$ROOT" HOME="$THEME_TMPDIR" ANARCHY_PACKAGED_THEMES_PATH="$PACKAGED_THEMES" ANARCHY_THEME_HEADLESS=1 \
-  "$ROOT/bin/omarchy-theme-set" "Tokyo Night"
-background_path=$(readlink -f "$THEME_TMPDIR/.local/state/omarchy/current/background" 2>/dev/null || true)
-expected_background="$THEME_TMPDIR/.local/state/omarchy/current/theme/backgrounds/0-liftoff.webp"
+  "$ROOT/bin/anarchy-theme-set" "Tokyo Night"
+background_path=$(readlink -f "$THEME_TMPDIR/.local/state/anarchy/current/background" 2>/dev/null || true)
+expected_background="$THEME_TMPDIR/.local/state/anarchy/current/theme/backgrounds/0-liftoff.webp"
 [[ $background_path == "$expected_background" ]] || fail "headless theme set creates current background symlink"
 [[ -f $background_path ]] || fail "headless theme background target exists"
-[[ ! -e $THEME_TMPDIR/.config/omarchy/current ]] || fail "headless theme set avoids config current state"
+[[ ! -e $THEME_TMPDIR/.config/anarchy/current ]] || fail "headless theme set avoids config current state"
 pass "headless theme set takes a dev-linked theme's stills from the package"
 
 # Without the package, the theme's background is drawn from its colors, even
 # beside a file that can't be a background.
 make_tmpdir NOBG_TMPDIR
-mkdir -p "$NOBG_TMPDIR/.config/omarchy/backgrounds/tokyo-night"
-touch "$NOBG_TMPDIR/.config/omarchy/backgrounds/tokyo-night/README.md"
+mkdir -p "$NOBG_TMPDIR/.config/anarchy/backgrounds/tokyo-night"
+touch "$NOBG_TMPDIR/.config/anarchy/backgrounds/tokyo-night/README.md"
 PATH="$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" HOME="$NOBG_TMPDIR" ANARCHY_PACKAGED_THEMES_PATH="$NOBG_TMPDIR/none" \
-  ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/omarchy-theme-set" "Tokyo Night"
-background_path=$(readlink -f "$NOBG_TMPDIR/.local/state/omarchy/current/background" 2>/dev/null || true)
-[[ $background_path == "$NOBG_TMPDIR/.local/state/omarchy/current/theme/backgrounds/omarchy.png" && -s $background_path ]] ||
+  ANARCHY_THEME_HEADLESS=1 "$ROOT/bin/anarchy-theme-set" "Tokyo Night"
+background_path=$(readlink -f "$NOBG_TMPDIR/.local/state/anarchy/current/background" 2>/dev/null || true)
+[[ $background_path == "$NOBG_TMPDIR/.local/state/anarchy/current/theme/backgrounds/anarchy.png" && -s $background_path ]] ||
   fail "a theme without backgrounds gets one drawn from its colors" "$background_path"
 [[ $(magick "$background_path" -depth 8 -format '%[hex:p{0,0}]' info:) == 1A1B26* ]] ||
   fail "the drawn background uses the theme's background color"
@@ -698,7 +698,7 @@ esac
 EOF
 chmod +x "$FAKE_BIN/tmux"
 
-TMUX_LOG="$PI_TMPDIR/tmux.log" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-tmux"
+TMUX_LOG="$PI_TMPDIR/tmux.log" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-tmux"
 grep -Fxq "'set-environment' '-g' 'COLORFGBG' '0;15'" "$PI_TMPDIR/tmux.log" || fail "tmux sync reads mode from colors.toml"
 pass "tmux sync reads mode from colors.toml"
 
@@ -722,7 +722,7 @@ done
 EOF
 chmod +x "$FAKE_BIN/sleep"
 
-HUNK_RUNNING=1 HUNK_SETTLED="$PI_TMPDIR/hunk-settled" PKILL_LOG="$PI_TMPDIR/pkill.log" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-hunk"
+HUNK_RUNNING=1 HUNK_SETTLED="$PI_TMPDIR/hunk-settled" PKILL_LOG="$PI_TMPDIR/pkill.log" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-hunk"
 [[ $(grep -c -- '-WINCH -x hunk' "$PI_TMPDIR/pkill.log") == "1" ]] || fail "hunk sync returns before its settled nudge"
 touch "$PI_TMPDIR/hunk-settled"
 for _ in {1..200}; do
@@ -732,7 +732,7 @@ done
 [[ $(grep -c -- '-WINCH -x hunk' "$PI_TMPDIR/pkill.log") == "2" ]] || fail "hunk sync signals running hunk sessions"
 pass "hunk sync signals running hunk sessions"
 
-PKILL_LOG="$PI_TMPDIR/pkill-idle.log" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-hunk"
+PKILL_LOG="$PI_TMPDIR/pkill-idle.log" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-hunk"
 [[ ! -e $PI_TMPDIR/pkill-idle.log ]] || fail "hunk sync skips signaling without running hunk"
 pass "hunk sync skips signaling without running hunk"
 rm -f "$FAKE_BIN/pgrep" "$FAKE_BIN/pkill" "$FAKE_BIN/sleep"
@@ -745,7 +745,7 @@ chmod +x "$FAKE_BIN/gsettings"
 
 # Every theme gets the Adwaita icons, whatever an old theme's icons.theme names.
 printf 'Yaru-blue\n' >"$CURRENT_THEME/icons.theme"
-GSETTINGS_LOG="$PI_TMPDIR/gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-gnome"
+GSETTINGS_LOG="$PI_TMPDIR/gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-gnome"
 rm "$CURRENT_THEME/icons.theme"
 grep -q 'org.gnome.desktop.interface color-scheme prefer-light' "$PI_TMPDIR/gsettings.log" || fail "gnome sync reads mode from colors.toml"
 pass "gnome sync reads mode from colors.toml"
@@ -754,45 +754,45 @@ grep -qx 'set org.gnome.desktop.interface icon-theme Adwaita' "$PI_TMPDIR/gsetti
 pass "gnome sync gives every theme the Adwaita icons"
 
 qt_home="$PI_TMPDIR/qt-home"
-mkdir -p "$qt_home/.local/state/omarchy/current/theme" "$qt_home/dotfiles" "$qt_home/.config/qtengine"
+mkdir -p "$qt_home/.local/state/anarchy/current/theme" "$qt_home/dotfiles" "$qt_home/.config/qtengine"
 jq '.theme.font.family = "Inter"' "$ROOT/config/qtengine/config.json" >"$qt_home/dotfiles/qtengine.json"
 ln -s "$qt_home/dotfiles/qtengine.json" "$qt_home/.config/qtengine/config.json"
 
 jq '.theme.iconTheme = "Yaru-blue"' "$qt_home/dotfiles/qtengine.json" >"$qt_home/dotfiles/qtengine.tmp" && mv "$qt_home/dotfiles/qtengine.tmp" "$qt_home/dotfiles/qtengine.json"
-HOME="$qt_home" XDG_CONFIG_HOME="$qt_home/.config" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-theme-set-qt"
+HOME="$qt_home" XDG_CONFIG_HOME="$qt_home/.config" PATH="$ROOT/bin:$PATH" "$ROOT/bin/anarchy-theme-set-qt"
 [[ -L $qt_home/.config/qtengine/config.json ]] || fail "qt sync writes through a symlinked config"
 jq -e '.theme.iconTheme == "Adwaita" and .theme.font.family == "Inter"' "$qt_home/dotfiles/qtengine.json" >/dev/null ||
   fail "qt sync changes only the icon theme in the user's config, to Adwaita"
 pass "qt sync changes only the icon theme in the user's config, to Adwaita"
 
-cat >"$FAKE_BIN/omarchy-cmd-present" <<'EOF'
+cat >"$FAKE_BIN/anarchy-cmd-present" <<'EOF'
 #!/bin/bash
 [[ $1 == "code" ]]
 EOF
-chmod +x "$FAKE_BIN/omarchy-cmd-present"
+chmod +x "$FAKE_BIN/anarchy-cmd-present"
 
-cat >"$FAKE_BIN/omarchy-toggle-enabled" <<'EOF'
+cat >"$FAKE_BIN/anarchy-toggle-enabled" <<'EOF'
 #!/bin/bash
 exit 1
 EOF
-chmod +x "$FAKE_BIN/omarchy-toggle-enabled"
+chmod +x "$FAKE_BIN/anarchy-toggle-enabled"
 
 mkdir -p "$PI_TMPDIR/.vscode/extensions"
-generated_version="1.0.$(cksum "$PI_TMPDIR/.local/state/omarchy/current/theme/vscode-theme.json" | cut -d' ' -f1)"
-jq -n --arg key "local.omarchy-theme-$generated_version" '{($key):true}' >"$PI_TMPDIR/.vscode/extensions/.obsolete"
-PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-vscode"
-jq -e '.contributes.themes[0].uiTheme == "vs"' "$PI_TMPDIR/.vscode/extensions/omarchy-theme/package.json" >/dev/null || fail "vscode generated light theme uses VS Code light uiTheme"
+generated_version="1.0.$(cksum "$PI_TMPDIR/.local/state/anarchy/current/theme/vscode-theme.json" | cut -d' ' -f1)"
+jq -n --arg key "local.anarchy-theme-$generated_version" '{($key):true}' >"$PI_TMPDIR/.vscode/extensions/.obsolete"
+PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-vscode"
+jq -e '.contributes.themes[0].uiTheme == "vs"' "$PI_TMPDIR/.vscode/extensions/anarchy-theme/package.json" >/dev/null || fail "vscode generated light theme uses VS Code light uiTheme"
 pass "vscode generated light theme uses VS Code light uiTheme"
-[[ ! -L $PI_TMPDIR/.vscode/extensions/omarchy-theme/themes/omarchy-color-theme.json ]] || fail "vscode generated theme survives current theme replacement"
-cmp "$PI_TMPDIR/.local/state/omarchy/current/theme/vscode-theme.json" "$PI_TMPDIR/.vscode/extensions/omarchy-theme/themes/omarchy-color-theme.json" || fail "vscode generated theme contains the current palette"
+[[ ! -L $PI_TMPDIR/.vscode/extensions/anarchy-theme/themes/anarchy-color-theme.json ]] || fail "vscode generated theme survives current theme replacement"
+cmp "$PI_TMPDIR/.local/state/anarchy/current/theme/vscode-theme.json" "$PI_TMPDIR/.vscode/extensions/anarchy-theme/themes/anarchy-color-theme.json" || fail "vscode generated theme contains the current palette"
 pass "vscode generated theme contains a copy of the current palette"
 [[ ! -f $PI_TMPDIR/.vscode/extensions/.obsolete ]] || fail "vscode generated theme clears obsolete extension marker"
 pass "vscode generated theme clears obsolete extension marker"
-jq -e '.[] | select(.identifier.id == "local.omarchy-theme" and .relativeLocation == "omarchy-theme")' "$PI_TMPDIR/.vscode/extensions/extensions.json" >/dev/null || fail "vscode generated theme registers local extension"
+jq -e '.[] | select(.identifier.id == "local.anarchy-theme" and .relativeLocation == "anarchy-theme")' "$PI_TMPDIR/.vscode/extensions/extensions.json" >/dev/null || fail "vscode generated theme registers local extension"
 pass "vscode generated theme registers local extension"
 
 # The router skips a command that isn't executable, so a missing bit makes it unknown
-for binary in "$ROOT"/bin/omarchy*; do
+for binary in "$ROOT"/bin/anarchy*; do
   [[ -x $binary ]] || fail "binary is executable: ${binary##*/}"
 done
 pass "every binary is executable"
@@ -801,10 +801,10 @@ ROOT="$ROOT" python3 - <<'PY' || exit 1
 import os, re, sys
 
 bin_dir = os.path.join(os.environ['ROOT'], 'bin')
-removed_re = re.compile(r'^# omarchy:(legacy|usage|visibility|mutates|interactive)=')
+removed_re = re.compile(r'^# anarchy:(legacy|usage|visibility|mutates|interactive)=')
 
 for name in sorted(os.listdir(bin_dir)):
-  if not name.startswith('omarchy-'):
+  if not name.startswith('anarchy-'):
     continue
   path = os.path.join(bin_dir, name)
   if not (os.path.isfile(path) and os.access(path, os.X_OK)):
@@ -828,83 +828,83 @@ for name in sorted(os.listdir(bin_dir)):
   def die(msg):
     print(f'not ok - {msg}: {path}', file=sys.stderr)
     sys.exit(1)
-  if not any(l.startswith('# omarchy:summary=') for l in header):
+  if not any(l.startswith('# anarchy:summary=') for l in header):
     die('metadata summary is present')
-  if any(l.startswith('# omarchy:binary=') for l in header):
+  if any(l.startswith('# anarchy:binary=') for l in header):
     die('metadata does not repeat inferred binary')
-  if any(l == '# omarchy:args=' for l in header):
+  if any(l == '# anarchy:args=' for l in header):
     die('metadata does not include empty args')
   if any(removed_re.match(l) for l in header):
     die('metadata avoids removed fields')
-  if any(l == '# omarchy:requires-sudo=false' for l in header):
+  if any(l == '# anarchy:requires-sudo=false' for l in header):
     die('metadata omits false booleans')
 PY
 pass "all executable bins have slim self-documenting metadata"
 
 make_tmpdir TMPDIR
-ln -s "$CLI" "$TMPDIR/omarchy"
+ln -s "$CLI" "$TMPDIR/anarchy"
 
 {
   printf '#!/bin/bash\n\n'
   printf '# ordinary comments are fine\n'
-  printf '# omarchy:this malformed line should be ignored\n'
-  printf '# omarchy:group=weird\n'
-  printf '# omarchy:name=test\n'
-  printf '# omarchy:summary=Survives malformed metadata comments\n'
-  printf '# omarchy:made-up=value\n'
+  printf '# anarchy:this malformed line should be ignored\n'
+  printf '# anarchy:group=weird\n'
+  printf '# anarchy:name=test\n'
+  printf '# anarchy:summary=Survives malformed metadata comments\n'
+  printf '# anarchy:made-up=value\n'
   printf 'echo weird-ok\n'
-} >"$TMPDIR/omarchy-weird-test"
-chmod +x "$TMPDIR/omarchy-weird-test"
+} >"$TMPDIR/anarchy-weird-test"
+chmod +x "$TMPDIR/anarchy-weird-test"
 
 {
   printf '#!/bin/bash\n\n'
   printf '# a partial metadata header should not destroy fallback routing\n'
-  printf '# omarchy:summary=Partial metadata keeps inferred route\n'
-  printf '# omarchy:made-up=value\n'
+  printf '# anarchy:summary=Partial metadata keeps inferred route\n'
+  printf '# anarchy:made-up=value\n'
   printf 'echo partial-ok\n'
-} >"$TMPDIR/omarchy-partial-meta-test"
-chmod +x "$TMPDIR/omarchy-partial-meta-test"
+} >"$TMPDIR/anarchy-partial-meta-test"
+chmod +x "$TMPDIR/anarchy-partial-meta-test"
 
 {
   printf '#!/bin/bash\n\n'
   printf 'echo body-metadata-ok\n'
-  printf '# omarchy:group=wrong\n'
-  printf '# omarchy:name=wrong\n'
-} >"$TMPDIR/omarchy-body-metadata-test"
-chmod +x "$TMPDIR/omarchy-body-metadata-test"
+  printf '# anarchy:group=wrong\n'
+  printf '# anarchy:name=wrong\n'
+} >"$TMPDIR/anarchy-body-metadata-test"
+chmod +x "$TMPDIR/anarchy-body-metadata-test"
 
-"$TMPDIR/omarchy" commands --all --json | jq -e '.commands[] | select(.route == "omarchy weird test" and .summary == "Survives malformed metadata comments")' >/dev/null
+"$TMPDIR/anarchy" commands --all --json | jq -e '.commands[] | select(.route == "anarchy weird test" and .summary == "Survives malformed metadata comments")' >/dev/null
 pass "unknown metadata values are non-fatal"
 
-"$TMPDIR/omarchy" commands --all --json | jq -e '.commands[] | select(.route == "omarchy partial meta test" and .summary == "Partial metadata keeps inferred route")' >/dev/null
+"$TMPDIR/anarchy" commands --all --json | jq -e '.commands[] | select(.route == "anarchy partial meta test" and .summary == "Partial metadata keeps inferred route")' >/dev/null
 pass "partial metadata keeps inferred fallback route"
 
-"$TMPDIR/omarchy" commands --all --json | jq -e '.commands[] | select(.route == "omarchy body metadata test" and .summary == "Run the body metadata test command")' >/dev/null
+"$TMPDIR/anarchy" commands --all --json | jq -e '.commands[] | select(.route == "anarchy body metadata test" and .summary == "Run the body metadata test command")' >/dev/null
 pass "metadata-looking comments after script body are ignored"
 
-output=$("$TMPDIR/omarchy" weird test)
+output=$("$TMPDIR/anarchy" weird test)
 assert_output_contains "temporary metadata command dispatches" "$output" "weird-ok"
 
-output=$("$TMPDIR/omarchy" partial meta test)
+output=$("$TMPDIR/anarchy" partial meta test)
 assert_output_contains "partial metadata command dispatches" "$output" "partial-ok"
 
-output=$("$TMPDIR/omarchy" body metadata test)
+output=$("$TMPDIR/anarchy" body metadata test)
 assert_output_contains "body metadata command dispatches by filename" "$output" "body-metadata-ok"
 
 {
   printf '#!/bin/bash\n\n'
-  printf '# omarchy:summary=Subcommand metadata test\n'
-  printf '# omarchy:subcommand=use <id> — Use a thing\n'
-  printf '# omarchy:subcommand=reset — Reset the thing\n'
+  printf '# anarchy:summary=Subcommand metadata test\n'
+  printf '# anarchy:subcommand=use <id> — Use a thing\n'
+  printf '# anarchy:subcommand=reset — Reset the thing\n'
   printf 'echo subcmd-ran\n'
-} >"$TMPDIR/omarchy-subcmd"
-chmod +x "$TMPDIR/omarchy-subcmd"
+} >"$TMPDIR/anarchy-subcmd"
+chmod +x "$TMPDIR/anarchy-subcmd"
 
-output=$("$TMPDIR/omarchy" subcmd --help)
-assert_output_contains "each subcommand gets its own row and summary" "$output" "omarchy subcmd use <id>  Use a thing"
-assert_output_contains "a bare subcommand gets its own row and summary" "$output" "omarchy subcmd reset     Reset the thing"
+output=$("$TMPDIR/anarchy" subcmd --help)
+assert_output_contains "each subcommand gets its own row and summary" "$output" "anarchy subcmd use <id>  Use a thing"
+assert_output_contains "a bare subcommand gets its own row and summary" "$output" "anarchy subcmd reset     Reset the thing"
 
-output=$("$TMPDIR/omarchy" subcmd 2>&1) || true
+output=$("$TMPDIR/anarchy" subcmd 2>&1) || true
 [[ $output != *"subcmd-ran"* ]] || fail "subcommands make a bare invocation show help"
 pass "subcommands make a bare invocation show help"
 
@@ -913,108 +913,108 @@ pass "subcommands make a bare invocation show help"
 # used to start a real update because only the first leftover token was checked).
 {
   printf '#!/bin/bash\n\n'
-  printf '# omarchy:summary=Partial resolution help test parent\n'
-  printf '# omarchy:alias=omarchy parenthelp-alias\n'
+  printf '# anarchy:summary=Partial resolution help test parent\n'
+  printf '# anarchy:alias=anarchy parenthelp-alias\n'
   printf 'echo "parenthelp-parent-ran args=[$*]"\n'
-} >"$TMPDIR/omarchy-parenthelp"
-chmod +x "$TMPDIR/omarchy-parenthelp"
+} >"$TMPDIR/anarchy-parenthelp"
+chmod +x "$TMPDIR/anarchy-parenthelp"
 
 {
   printf '#!/bin/bash\n\n'
-  printf '# omarchy:summary=Partial resolution help test child\n'
+  printf '# anarchy:summary=Partial resolution help test child\n'
   printf 'echo parenthelp-child-ran\n'
-} >"$TMPDIR/omarchy-parenthelp-child"
-chmod +x "$TMPDIR/omarchy-parenthelp-child"
+} >"$TMPDIR/anarchy-parenthelp-child"
+chmod +x "$TMPDIR/anarchy-parenthelp-child"
 
-output=$("$TMPDIR/omarchy" parenthelp bogus --help)
-assert_output_contains "trailing --help after an unresolved word renders help" "$output" "omarchy-parenthelp"
-assert_output_contains "partial resolution help lists related commands" "$output" "omarchy parenthelp child"
+output=$("$TMPDIR/anarchy" parenthelp bogus --help)
+assert_output_contains "trailing --help after an unresolved word renders help" "$output" "anarchy-parenthelp"
+assert_output_contains "partial resolution help lists related commands" "$output" "anarchy parenthelp child"
 if [[ $output == *"parenthelp-parent-ran"* ]]; then
   fail "trailing --help after an unresolved word does not execute the command"
 fi
 pass "trailing --help after an unresolved word does not execute the command"
 
-output=$("$TMPDIR/omarchy" parenthelp bogus -h)
-assert_output_contains "trailing -h after an unresolved word renders help" "$output" "omarchy-parenthelp"
+output=$("$TMPDIR/anarchy" parenthelp bogus -h)
+assert_output_contains "trailing -h after an unresolved word renders help" "$output" "anarchy-parenthelp"
 
-output=$("$TMPDIR/omarchy" parenthelp-alias bogus --help)
-assert_output_contains "trailing --help after an unresolved word renders help via alias route" "$output" "omarchy-parenthelp"
+output=$("$TMPDIR/anarchy" parenthelp-alias bogus --help)
+assert_output_contains "trailing --help after an unresolved word renders help via alias route" "$output" "anarchy-parenthelp"
 if [[ $output == *"parenthelp-parent-ran"* ]]; then
   fail "trailing --help on an alias route does not execute the command"
 fi
 pass "trailing --help on an alias route does not execute the command"
 
-output=$("$TMPDIR/omarchy" parenthelp bogus --json --help)
+output=$("$TMPDIR/anarchy" parenthelp bogus --json --help)
 grep -q '"ok": true' <<<"$output" || fail "--json with --help renders JSON help"
 pass "--json with --help renders JSON help"
 
-output=$("$TMPDIR/omarchy" parenthelp "explain --json output" --help)
+output=$("$TMPDIR/anarchy" parenthelp "explain --json output" --help)
 assert_output_contains "a --json embedded inside one argument does not switch help to JSON" "$output" "Partial resolution help test parent"
 
-output=$("$TMPDIR/omarchy" parenthelp bogus trailing)
+output=$("$TMPDIR/anarchy" parenthelp bogus trailing)
 assert_output_contains "leftover args without a help flag still forward" "$output" "parenthelp-parent-ran args=[bogus trailing]"
 
-output=$("$TMPDIR/omarchy" parenthelp run -- --help)
+output=$("$TMPDIR/anarchy" parenthelp run -- --help)
 assert_output_contains "a --help behind -- belongs to the command and still forwards" "$output" "parenthelp-parent-ran args=[run -- --help]"
 
-output=$("$TMPDIR/omarchy" parenthelp --helpme x--help)
+output=$("$TMPDIR/anarchy" parenthelp --helpme x--help)
 assert_output_contains "help lookalike tokens do not trigger help" "$output" "parenthelp-parent-ran args=[--helpme x--help]"
 
 # Alias and metadata-moved routes resolve by loading only the commands that can
 # own a route under their first word, then dispatch exactly like a full load.
 {
   printf '#!/bin/bash\n\n'
-  printf '# omarchy:summary=Fast alias test\n'
-  printf '# omarchy:aliases=omarchy fastalias | omarchy fastalias deep\n'
+  printf '# anarchy:summary=Fast alias test\n'
+  printf '# anarchy:aliases=anarchy fastalias | anarchy fastalias deep\n'
   printf 'echo "fastalias-ran args=[$*]"\n'
-} >"$TMPDIR/omarchy-zz-fastalias-target"
+} >"$TMPDIR/anarchy-zz-fastalias-target"
 {
   printf '#!/bin/bash\n\n'
-  printf '# omarchy:summary=Fast group test\n'
-  printf '# omarchy:group=fastgroup\n'
-  printf '# omarchy:name=moved\n'
+  printf '# anarchy:summary=Fast group test\n'
+  printf '# anarchy:group=fastgroup\n'
+  printf '# anarchy:name=moved\n'
   printf 'echo "fastgroup-ran args=[$*]"\n'
-} >"$TMPDIR/omarchy-zz-elsewhere"
-chmod +x "$TMPDIR/omarchy-zz-fastalias-target" "$TMPDIR/omarchy-zz-elsewhere"
+} >"$TMPDIR/anarchy-zz-elsewhere"
+chmod +x "$TMPDIR/anarchy-zz-fastalias-target" "$TMPDIR/anarchy-zz-elsewhere"
 
-output=$("$TMPDIR/omarchy" fastalias one two)
+output=$("$TMPDIR/anarchy" fastalias one two)
 assert_output_contains "an alias route dispatches with its arguments" "$output" "fastalias-ran args=[one two]"
-output=$("$TMPDIR/omarchy" fastalias deep three)
+output=$("$TMPDIR/anarchy" fastalias deep three)
 assert_output_contains "the longest alias route wins" "$output" "fastalias-ran args=[three]"
-output=$("$TMPDIR/omarchy" fastgroup moved four)
+output=$("$TMPDIR/anarchy" fastgroup moved four)
 assert_output_contains "a metadata-moved route dispatches" "$output" "fastgroup-ran args=[four]"
-output=$("$TMPDIR/omarchy" fastalias --help)
-assert_output_contains "help on an alias route still renders from the full table" "$output" "omarchy-zz-fastalias-target"
+output=$("$TMPDIR/anarchy" fastalias --help)
+assert_output_contains "help on an alias route still renders from the full table" "$output" "anarchy-zz-fastalias-target"
 
 # The candidates-only path must agree with a full load on every edge of the
 # metadata parser: tabs in an alias count as spaces, and colliding routes are
 # won by whichever command the full load's glob registers first.
 {
-  printf '#!/bin/bash\n\n# omarchy:summary=Tab alias root\n# omarchy:aliases=omarchy tabroute\n'
+  printf '#!/bin/bash\n\n# anarchy:summary=Tab alias root\n# anarchy:aliases=anarchy tabroute\n'
   printf 'echo "tabroute-root-ran args=[$*]"\n'
-} >"$TMPDIR/omarchy-zz-tabroute-root"
+} >"$TMPDIR/anarchy-zz-tabroute-root"
 {
-  printf '#!/bin/bash\n\n# omarchy:summary=Tab alias deep\n# omarchy:aliases=omarchy\ttabroute deep\n'
+  printf '#!/bin/bash\n\n# anarchy:summary=Tab alias deep\n# anarchy:aliases=anarchy\ttabroute deep\n'
   printf 'echo "tabroute-deep-ran args=[$*]"\n'
-} >"$TMPDIR/omarchy-zz-tabroute-deep"
+} >"$TMPDIR/anarchy-zz-tabroute-deep"
 {
-  printf '#!/bin/bash\n\n# omarchy:summary=Collision first\n# omarchy:aliases=omarchy collideprobe\n'
+  printf '#!/bin/bash\n\n# anarchy:summary=Collision first\n# anarchy:aliases=anarchy collideprobe\n'
   printf 'echo "collide-a-b-ran"\n'
-} >"$TMPDIR/omarchy-zz-a-b"
+} >"$TMPDIR/anarchy-zz-a-b"
 {
-  printf '#!/bin/bash\n\n# omarchy:summary=Collision second\n# omarchy:aliases=omarchy collideprobe\n'
+  printf '#!/bin/bash\n\n# anarchy:summary=Collision second\n# anarchy:aliases=anarchy collideprobe\n'
   printf 'echo "collide-aa-ran"\n'
-} >"$TMPDIR/omarchy-zz-aa"
-chmod +x "$TMPDIR"/omarchy-zz-tabroute-* "$TMPDIR/omarchy-zz-a-b" "$TMPDIR/omarchy-zz-aa"
+} >"$TMPDIR/anarchy-zz-aa"
+chmod +x "$TMPDIR"/anarchy-zz-tabroute-* "$TMPDIR/anarchy-zz-a-b" "$TMPDIR/anarchy-zz-aa"
 
-output=$("$TMPDIR/omarchy" tabroute deep payload)
+output=$("$TMPDIR/anarchy" tabroute deep payload)
 assert_output_contains "a tab-separated alias still wins as the longer route" "$output" "tabroute-deep-ran args=[payload]"
 
 for locale in C "$(locale -a 2>/dev/null | grep -iE '^en_US\.utf-?8$' | head -1)"; do
   [[ -n $locale ]] || continue
-  ran=$(LC_ALL=$locale "$TMPDIR/omarchy" collideprobe)
-  helped=$(LC_ALL=$locale "$TMPDIR/omarchy" collideprobe --help)
-  expected=$( [[ $helped == *omarchy-zz-aa* ]] && echo collide-aa-ran || echo collide-a-b-ran )
+  ran=$(LC_ALL=$locale "$TMPDIR/anarchy" collideprobe)
+  helped=$(LC_ALL=$locale "$TMPDIR/anarchy" collideprobe --help)
+  expected=$( [[ $helped == *anarchy-zz-aa* ]] && echo collide-aa-ran || echo collide-a-b-ran )
   [[ $ran == "$expected" ]] || fail "a colliding alias runs the command help names under LC_ALL=$locale"
 done
 pass "a colliding alias runs the command help names"
@@ -1025,28 +1025,28 @@ pass "a colliding alias runs the command help names"
 # Root reads through the permission, so this check only means something for
 # an ordinary user.
 if (( EUID != 0 )); then
-  printf '#!/bin/bash\n\n# omarchy:summary=Unreadable unrelated command\necho unrelated\n' >"$TMPDIR/omarchy-zz-unreadable"
-  chmod 111 "$TMPDIR/omarchy-zz-unreadable"
-  stderr=$("$TMPDIR/omarchy" fastalias one 2>&1 >/dev/null)
+  printf '#!/bin/bash\n\n# anarchy:summary=Unreadable unrelated command\necho unrelated\n' >"$TMPDIR/anarchy-zz-unreadable"
+  chmod 111 "$TMPDIR/anarchy-zz-unreadable"
+  stderr=$("$TMPDIR/anarchy" fastalias one 2>&1 >/dev/null)
   [[ $stderr != *"Permission denied"* ]] || fail "an alias dispatch reads only the commands that can own its route"
-  stderr=$("$TMPDIR/omarchy" fastalias --help 2>&1 >/dev/null)
+  stderr=$("$TMPDIR/anarchy" fastalias --help 2>&1 >/dev/null)
   [[ $stderr == *"Permission denied"* ]] || fail "alias help still loads the whole table"
-  chmod 755 "$TMPDIR/omarchy-zz-unreadable"
-  rm -f "$TMPDIR/omarchy-zz-unreadable"
+  chmod 755 "$TMPDIR/anarchy-zz-unreadable"
+  rm -f "$TMPDIR/anarchy-zz-unreadable"
   pass "an alias dispatch reads only the commands that can own its route"
 
   # An unreadable executable earlier in the sorted glob must not abort the
   # batch header scan and hide subsequent readable commands.
-  printf '#!/bin/bash\n\n# omarchy:summary=Unreadable first command\necho unreadable\n' >"$TMPDIR/omarchy-aa-unreadable"
-  printf '#!/bin/bash\n\n# omarchy:summary=Readable later command\necho readable\n' >"$TMPDIR/omarchy-zz-readable"
-  chmod 111 "$TMPDIR/omarchy-aa-unreadable"
-  chmod 755 "$TMPDIR/omarchy-zz-readable"
-  output=$("$TMPDIR/omarchy" commands 2>"$TMPDIR/unreadable.err")
+  printf '#!/bin/bash\n\n# anarchy:summary=Unreadable first command\necho unreadable\n' >"$TMPDIR/anarchy-aa-unreadable"
+  printf '#!/bin/bash\n\n# anarchy:summary=Readable later command\necho readable\n' >"$TMPDIR/anarchy-zz-readable"
+  chmod 111 "$TMPDIR/anarchy-aa-unreadable"
+  chmod 755 "$TMPDIR/anarchy-zz-readable"
+  output=$("$TMPDIR/anarchy" commands 2>"$TMPDIR/unreadable.err")
   [[ $(<"$TMPDIR/unreadable.err") == *"Permission denied"* ]] ||
     fail "an unreadable command still reports permission denied" "$(<"$TMPDIR/unreadable.err")"
-  assert_output_contains "an unreadable command does not hide later commands" "$output" "omarchy zz readable"
-  chmod 755 "$TMPDIR/omarchy-aa-unreadable"
-  rm -f "$TMPDIR/omarchy-aa-unreadable" "$TMPDIR/omarchy-zz-readable" "$TMPDIR/unreadable.err"
+  assert_output_contains "an unreadable command does not hide later commands" "$output" "anarchy zz readable"
+  chmod 755 "$TMPDIR/anarchy-aa-unreadable"
+  rm -f "$TMPDIR/anarchy-aa-unreadable" "$TMPDIR/anarchy-zz-readable" "$TMPDIR/unreadable.err"
 fi
 
 # The same guarantee against the real command table, timed: an alias dispatch
@@ -1058,9 +1058,9 @@ cp -a "$ROOT/bin/." "$ROUTER_BIN/"
 # The real header, so the alias resolves as shipped, over a body that takes no
 # screenshot.
 {
-  awk 'NR == 1 || /^#/ || /^[[:space:]]*$/ { print; next } { exit }' "$ROOT/bin/omarchy-capture-screenshot"
+  awk 'NR == 1 || /^#/ || /^[[:space:]]*$/ { print; next } { exit }' "$ROOT/bin/anarchy-capture-screenshot"
   printf 'echo screenshot-stub-ran\n'
-} >"$ROUTER_BIN/omarchy-capture-screenshot"
+} >"$ROUTER_BIN/anarchy-capture-screenshot"
 
 # Timed on CLOCK_MONOTONIC at microsecond resolution: this suite runs in the
 # first minute of a CI VM (when time sync can step the wall clock EPOCHREALTIME
@@ -1081,13 +1081,13 @@ print(best)
 PY
 }
 
-[[ $("$ROUTER_BIN/omarchy" screenshot) == "screenshot-stub-ran" ]] || fail "omarchy screenshot dispatches to the capture command"
-alias_us=$(fastest_us "$ROUTER_BIN/omarchy" screenshot) || fail "timing alias dispatch failed"
-full_us=$(fastest_us "$ROUTER_BIN/omarchy" screenshot --help) || fail "timing full command table load failed"
+[[ $("$ROUTER_BIN/anarchy" screenshot) == "screenshot-stub-ran" ]] || fail "anarchy screenshot dispatches to the capture command"
+alias_us=$(fastest_us "$ROUTER_BIN/anarchy" screenshot) || fail "timing alias dispatch failed"
+full_us=$(fastest_us "$ROUTER_BIN/anarchy" screenshot --help) || fail "timing full command table load failed"
 alias_ms=$(printf '%d.%d' "$(( alias_us / 1000 ))" "$(( (alias_us % 1000) / 100 ))")
 full_ms=$(printf '%d.%d' "$(( full_us / 1000 ))" "$(( (full_us % 1000) / 100 ))")
 if (( alias_us * 2 > full_us )); then
-  printf 'omarchy screenshot took %sms; loading the whole table for its help took %sms.\n' "$alias_ms" "$full_ms" >&2
+  printf 'anarchy screenshot took %sms; loading the whole table for its help took %sms.\n' "$alias_ms" "$full_ms" >&2
   fail "an alias dispatch costs a fraction of loading the whole command table"
 fi
 pass "an alias dispatch costs a fraction of loading the whole command table (${alias_ms}ms vs ${full_ms}ms)"
@@ -1096,124 +1096,124 @@ pass "an alias dispatch costs a fraction of loading the whole command table (${a
 # working directory or treat glob metacharacters in arguments as wildcards.
 make_tmpdir GLOB_PWD
 : >"$GLOB_PWD/i"
-output=$(cd "$GLOB_PWD" && "$ROOT/bin/omarchy" agent account --help)
+output=$(cd "$GLOB_PWD" && "$ROOT/bin/anarchy" agent account --help)
 assert_output_contains "flag-only parent metadata does not glob against files in PWD" "$output" "agent account commands:"
 
-if output=$("$ROOT/bin/omarchy" '*' 2>&1); then
+if output=$("$ROOT/bin/anarchy" '*' 2>&1); then
   fail "wildcard input must not match prefix help"
 fi
-assert_output_contains "wildcard input reports unknown command" "$output" "Unknown Omarchy command"
+assert_output_contains "wildcard input reports unknown command" "$output" "Unknown Anarchy command"
 
-# A dev-linked checkout runs bin/omarchy outside /usr/bin while separately
-# packaged binaries (such as omarchy-boot-secure) still live in /usr/bin.
+# A dev-linked checkout runs bin/anarchy outside /usr/bin while separately
+# packaged binaries (such as anarchy-boot-secure) still live in /usr/bin.
 make_tmpdir DEV_BIN
 make_tmpdir SYS_BIN
-ln -s "$CLI" "$DEV_BIN/omarchy"
+ln -s "$CLI" "$DEV_BIN/anarchy"
 
-cat >"$DEV_BIN/omarchy-boot-rebuild" <<'EOF'
+cat >"$DEV_BIN/anarchy-boot-rebuild" <<'EOF'
 #!/bin/bash
 
-# omarchy:summary=Checkout boot rebuild
+# anarchy:summary=Checkout boot rebuild
 echo "checkout-boot-rebuild args=[$*]"
 EOF
 
-cat >"$SYS_BIN/omarchy-boot-rebuild" <<'EOF'
+cat >"$SYS_BIN/anarchy-boot-rebuild" <<'EOF'
 #!/bin/bash
 
-# omarchy:summary=Packaged boot rebuild
-# omarchy:alias=omarchy stale-rebuild
+# anarchy:summary=Packaged boot rebuild
+# anarchy:alias=anarchy stale-rebuild
 echo "system-boot-rebuild args=[$*]"
 EOF
 
-cat >"$SYS_BIN/omarchy-boot-secure" <<'EOF'
+cat >"$SYS_BIN/anarchy-boot-secure" <<'EOF'
 #!/bin/bash
 echo "system-boot-secure args=[$*]"
 EOF
 
-cat >"$SYS_BIN/omarchy-sys-probe" <<'EOF'
+cat >"$SYS_BIN/anarchy-sys-probe" <<'EOF'
 #!/bin/bash
 
-# omarchy:summary=Packaged alias command
-# omarchy:alias=omarchy sysprobe
+# anarchy:summary=Packaged alias command
+# anarchy:alias=anarchy sysprobe
 echo "system-probe args=[$*]"
 EOF
 
-chmod +x "$DEV_BIN/omarchy-boot-rebuild" \
-  "$SYS_BIN/omarchy-boot-rebuild" "$SYS_BIN/omarchy-boot-secure" "$SYS_BIN/omarchy-sys-probe"
+chmod +x "$DEV_BIN/anarchy-boot-rebuild" \
+  "$SYS_BIN/anarchy-boot-rebuild" "$SYS_BIN/anarchy-boot-secure" "$SYS_BIN/anarchy-sys-probe"
 
-output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot --help)
-assert_output_contains "dev-linked group help discovers packaged binaries in system bin" "$output" "omarchy boot secure"
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" boot --help)
+assert_output_contains "dev-linked group help discovers packaged binaries in system bin" "$output" "anarchy boot secure"
 assert_output_contains "dev-linked group help keeps checkout metadata for duplicates" "$output" "Checkout boot rebuild"
 if [[ $output == *"Packaged boot rebuild"* ]]; then
   fail "dev-linked group help does not duplicate shadowed system binaries"
 fi
 pass "dev-linked group help does not duplicate shadowed system binaries"
 
-output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure status)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" boot secure status)
 assert_output_contains "dev-linked router dispatches separately packaged system binaries" "$output" "system-boot-secure args=[status]"
 
-output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure --help)
-assert_output_contains "dev-linked command help resolves separately packaged system binaries" "$output" "omarchy-boot-secure"
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" boot secure --help)
+assert_output_contains "dev-linked command help resolves separately packaged system binaries" "$output" "anarchy-boot-secure"
 
-output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot rebuild --all)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" boot rebuild --all)
 assert_output_contains "checkout binary overrides duplicate system binary" "$output" "checkout-boot-rebuild args=[--all]"
 
-output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" sysprobe check)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" sysprobe check)
 assert_output_contains "dev-linked alias dispatch discovers system binaries" "$output" "system-probe args=[check]"
 
-if ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" stale-rebuild >/dev/null 2>&1; then
+if ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" stale-rebuild >/dev/null 2>&1; then
   fail "a shadowed system binary does not leak stale aliases"
 fi
 pass "a shadowed system binary does not leak stale aliases"
 
-ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" commands --json |
-  jq -e '([.commands[] | select(.binary == "omarchy-boot-secure")] | length == 1) and ([.commands[] | select(.binary == "omarchy-boot-rebuild" and .summary == "Checkout boot rebuild")] | length == 1)' >/dev/null ||
+ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" commands --json |
+  jq -e '([.commands[] | select(.binary == "anarchy-boot-secure")] | length == 1) and ([.commands[] | select(.binary == "anarchy-boot-rebuild" and .summary == "Checkout boot rebuild")] | length == 1)' >/dev/null ||
   fail "commands --json merges system binaries with checkout precedence"
 pass "commands --json merges system binaries with checkout precedence"
 
-ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" commands --check >/dev/null
+ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" commands --check >/dev/null
 pass "commands --check stays scoped to the checkout when compiled system binaries exist"
 
-cat >"$DEV_BIN/omarchy-boot-secure" <<'EOF'
+cat >"$DEV_BIN/anarchy-boot-secure" <<'EOF'
 #!/bin/bash
 
-# omarchy:summary=Checkout Secure Boot override
+# anarchy:summary=Checkout Secure Boot override
 echo "checkout-boot-secure args=[$*]"
 EOF
-chmod +x "$DEV_BIN/omarchy-boot-secure"
+chmod +x "$DEV_BIN/anarchy-boot-secure"
 
-output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/omarchy" boot secure status)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" "$DEV_BIN/anarchy" boot secure status)
 assert_output_contains "a checkout binary of the same name overrides a system binary" "$output" "checkout-boot-secure args=[status]"
 
 make_tmpdir PACKAGED_BIN
 
-cat >"$DEV_BIN/omarchy-boot-rename-probe" <<'EOF'
+cat >"$DEV_BIN/anarchy-boot-rename-probe" <<'EOF'
 #!/bin/bash
 
-# omarchy:summary=Renamed checkout command
-# omarchy:alias=omarchy boot old-probe
+# anarchy:summary=Renamed checkout command
+# anarchy:alias=anarchy boot old-probe
 echo checkout-alias
 EOF
-cat >"$SYS_BIN/omarchy-boot-old-probe" <<'EOF'
+cat >"$SYS_BIN/anarchy-boot-old-probe" <<'EOF'
 #!/bin/bash
 
-# omarchy:summary=Old packaged runtime command
+# anarchy:summary=Old packaged runtime command
 echo stale-package
 EOF
-cp "$SYS_BIN/omarchy-boot-old-probe" "$SYS_BIN/omarchy-retired-probe"
-chmod +x "$DEV_BIN/omarchy-boot-rename-probe" "$SYS_BIN/omarchy-boot-old-probe" "$SYS_BIN/omarchy-retired-probe"
-ln -s "$SYS_BIN/omarchy-boot-old-probe" "$PACKAGED_BIN/omarchy-boot-old-probe"
-ln -s "$SYS_BIN/omarchy-retired-probe" "$PACKAGED_BIN/omarchy-retired-probe"
+cp "$SYS_BIN/anarchy-boot-old-probe" "$SYS_BIN/anarchy-retired-probe"
+chmod +x "$DEV_BIN/anarchy-boot-rename-probe" "$SYS_BIN/anarchy-boot-old-probe" "$SYS_BIN/anarchy-retired-probe"
+ln -s "$SYS_BIN/anarchy-boot-old-probe" "$PACKAGED_BIN/anarchy-boot-old-probe"
+ln -s "$SYS_BIN/anarchy-retired-probe" "$PACKAGED_BIN/anarchy-retired-probe"
 
-output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" boot old-probe)
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/anarchy" boot old-probe)
 assert_output_contains "a renamed checkout command's alias beats the installed runtime copy" "$output" "checkout-alias"
 
-if ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" retired probe >/dev/null 2>&1; then
+if ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/anarchy" retired probe >/dev/null 2>&1; then
   fail "a deleted checkout command does not dispatch from the installed runtime"
 fi
 pass "a deleted checkout command does not dispatch from the installed runtime"
 
-output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/omarchy" commands --json)
-jq -e 'all(.commands[]; .binary != "omarchy-retired-probe" and .binary != "omarchy-boot-old-probe")' <<<"$output" >/dev/null ||
+output=$(ANARCHY_SYSTEM_BIN_DIR="$SYS_BIN" ANARCHY_PACKAGED_BIN_DIR="$PACKAGED_BIN" "$DEV_BIN/anarchy" commands --json)
+jq -e 'all(.commands[]; .binary != "anarchy-retired-probe" and .binary != "anarchy-boot-old-probe")' <<<"$output" >/dev/null ||
   fail "command listings omit installed runtime copies"
 pass "command listings omit installed runtime copies"

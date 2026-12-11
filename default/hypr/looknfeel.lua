@@ -103,8 +103,8 @@ hl.animation({ leaf = "monitorAdded", enabled = false })
 -- option.
 if hl.get_config("misc.startup_hold_layer") ~= nil then
   local hold_layer = (o and o.boot_locked and o.boot_locked())
-    and "overlay:omarchy-splash"
-    or "overlay:omarchy-background"
+    and "overlay:anarchy-splash"
+    or "overlay:anarchy-background"
   hl.config({ misc = { startup_hold_layer = hold_layer } })
 end
 
@@ -141,12 +141,12 @@ hl.config({
     -- fullscreen toggle and bounced fullscreen video back out.
     vrr = 0,
     -- Let a fresh shell re-acquire the session lock after the lock client
-    -- died, so omarchy-restart-shell can recover the LOCK failsafe.
+    -- died, so anarchy-restart-shell can recover the LOCK failsafe.
     allow_session_lock_restore = true,
     -- Don't chime on every terminal BEL (tab-completion misses, TUI alerts).
     -- During an upgrade the running compositor can predate this option.
     bell_sound = hl.get_config("misc.bell_sound") ~= nil and "none" or nil,
-    -- Omarchy's session manager supervises Hyprland directly under systemd
+    -- Anarchy's session manager supervises Hyprland directly under systemd
     -- instead of wrapping it with start-hyprland.
     disable_watchdog_warning = hl.get_config("misc.disable_watchdog_warning") ~= nil and true or nil,
   },
@@ -154,7 +154,7 @@ hl.config({
   cursor = {
     hide_on_key_press = true,
     warp_on_change_workspace = 1,
-    -- Omarchy configures cursor sizes via XCURSOR_SIZE/HYPRCURSOR_SIZE; syncing
+    -- Anarchy configures cursor sizes via XCURSOR_SIZE/HYPRCURSOR_SIZE; syncing
     -- with GSettings synchronously D-Bus-activates gvfsd, gvfsd-fuse and
     -- dconf-service during Hyprland startup.
     sync_gsettings_theme = false,

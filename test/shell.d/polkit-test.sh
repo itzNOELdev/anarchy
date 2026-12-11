@@ -83,17 +83,17 @@ assertEqual(polkit.expectedLabel(cutPrompt, { program: longLine, label: 'Claude 
 assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/pacman -S valkey' as the super user", { program: 'pacman -S valkey', label: 'Install Valkey', until: 1000 }, 500), 'Install Valkey', 'a bare program name matches the resolved path in the prompt')
 assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/unpacman -S valkey' as the super user", { program: 'pacman -S valkey', label: 'Install Valkey', until: 1000 }, 500), '', 'a bare program name does not match a different program suffix')
 assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/echo /usr/bin/pacman -S valkey' as the super user", { program: 'pacman -S valkey', label: 'Install Valkey', until: 1000 }, 500), '', 'a bare program name does not match when appearing inside arguments')
-const longExe = '/usr/share/omarchy/bin/omarchy-setup-security-fingerprint-enroll enroll right-index-finger'
+const longExe = '/usr/share/anarchy/bin/anarchy-setup-security-fingerprint-enroll enroll right-index-finger'
 const cutExePrompt = "Authentication is needed to run `" + longExe.slice(0, 38) + ' ... ' + longExe.slice(-37) + "' as the super user"
 assertEqual(
-  polkit.expectedLabel(cutExePrompt, { program: 'omarchy-setup-security-fingerprint-enroll enroll right-index-finger', label: 'Set up fingerprint authentication', until: 1000 }, 500),
+  polkit.expectedLabel(cutExePrompt, { program: 'anarchy-setup-security-fingerprint-enroll enroll right-index-finger', label: 'Set up fingerprint authentication', until: 1000 }, 500),
   'Set up fingerprint authentication',
   'a bare program name matches even when pkexec cuts inside the executable name'
 )
-const badPrefixExe = '/usr/share/omarchy/bin/unomarchy-setup-security-fingerprint-enroll enroll right-index-finger'
+const badPrefixExe = '/usr/share/anarchy/bin/unanarchy-setup-security-fingerprint-enroll enroll right-index-finger'
 const cutBadPrefixPrompt = "Authentication is needed to run `" + badPrefixExe.slice(0, 38) + ' ... ' + badPrefixExe.slice(-37) + "' as the super user"
 assertEqual(
-  polkit.expectedLabel(cutBadPrefixPrompt, { program: 'omarchy-setup-security-fingerprint-enroll enroll right-index-finger', label: 'Set up fingerprint authentication', until: 1000 }, 500),
+  polkit.expectedLabel(cutBadPrefixPrompt, { program: 'anarchy-setup-security-fingerprint-enroll enroll right-index-finger', label: 'Set up fingerprint authentication', until: 1000 }, 500),
   '',
   'a bare program name cut inside the executable still rejects a different program prefix'
 )
@@ -114,7 +114,7 @@ auth include system-auth
 )
 assert(
   polkit.fingerprintConfiguredFromPamConfig(`
-auth [success=1 default=ignore] pam_exec.so quiet /usr/bin/omarchy-hw-laptop-closed
+auth [success=1 default=ignore] pam_exec.so quiet /usr/bin/anarchy-hw-laptop-closed
 auth sufficient pam_fprintd.so
 auth required pam_unix.so
 `),

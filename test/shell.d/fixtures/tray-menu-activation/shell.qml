@@ -26,7 +26,7 @@ ShellRoot {
     var ids = []
     for (var i = 0; i < values.length; i++) {
       ids.push(String(values[i].id || ""))
-      if (String(values[i].id || "") === "omarchy-test-tray") return values[i]
+      if (String(values[i].id || "") === "anarchy-test-tray") return values[i]
     }
     lastState = "items=" + ids.join(",")
     return null

@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# anarchy:summary=Toggle screensaver availability
+
+anarchy-toggle screensaver-off
+
+if anarchy-toggle-enabled screensaver-off; then
+  anarchy-notification-send -g 󱄄 "$(anarchy-i18n screensaver.disabled)"
+else
+  anarchy-notification-send -g 󱄄 "$(anarchy-i18n screensaver.enabled)"
+fi

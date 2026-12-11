@@ -79,26 +79,26 @@ assertEqual(weather.shouldUseImperial('imperial', 'nl_NL', 'NL'), true, 'explici
 assertEqual(weather.shouldUseImperial('', 'es_US.UTF-8', ''), true, 'non-English US territory locale reads imperial when no country is known')
 JS
 
-# 6. CLI contract for omarchy-weather-location (--country optional, validated, backward compatible).
+# 6. CLI contract for anarchy-weather-location (--country optional, validated, backward compatible).
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 
 weather_location() {
-  HOME="$test_tmp" "$ROOT/bin/omarchy-weather-location" "$@"
+  HOME="$test_tmp" "$ROOT/bin/anarchy-weather-location" "$@"
 }
 
 weather_location --set "Sydney" "-33.8688,151.2093" --country au
-actual=$(jq -c . "$test_tmp/.local/state/omarchy/settings/weather.json")
+actual=$(jq -c . "$test_tmp/.local/state/anarchy/settings/weather.json")
 [[ $actual == '{"name":"Sydney","latitude":-33.8688,"longitude":151.2093,"country":"AU"}' ]] || fail "weather location stores upper-cased country code with coordinates" "$actual"
 pass "weather location stores upper-cased country code with coordinates"
 
 weather_location --set "Malibu" "34.02577,-118.7804"
-actual=$(jq -c . "$test_tmp/.local/state/omarchy/settings/weather.json")
+actual=$(jq -c . "$test_tmp/.local/state/anarchy/settings/weather.json")
 [[ $actual == '{"name":"Malibu","latitude":34.02577,"longitude":-118.7804}' ]] || fail "weather location keeps backward-compatible JSON without --country" "$actual"
 pass "weather location keeps backward-compatible JSON without --country"
 
 weather_location --set "Amsterdam" --country nl
-actual=$(jq -c . "$test_tmp/.local/state/omarchy/settings/weather.json")
+actual=$(jq -c . "$test_tmp/.local/state/anarchy/settings/weather.json")
 [[ $actual == '{"name":"Amsterdam","country":"NL"}' ]] || fail "weather location stores country code for bare name" "$actual"
 pass "weather location stores country code for bare name"
 

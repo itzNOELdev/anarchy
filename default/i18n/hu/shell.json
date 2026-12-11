@@ -164,7 +164,7 @@
   "bar.nightLight": "Éjszakai fény",
   "bar.passwordlessSudoDisableFailed": "A jelszó nélküli sudo letiltása sikertelen",
   "bar.passwordlessSudoDisableFailedBody": "Ellenőrizd a sudo konfigurációt, és próbáld újra.",
-  "bar.pendingUpdates": "Függőben lévő Omarchy-frissítések",
+  "bar.pendingUpdates": "Függőben lévő Anarchy-frissítések",
   "bar.remoteSession": "Távoli munkamenet",
   "bar.remoteSessionFrom": "Távoli munkamenet innen: %1",
   "bar.screenRecording": "Képernyőfelvétel",

@@ -8,8 +8,8 @@ import "Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "omarchy.power"
-  ipcTarget: "omarchy.power"
+  moduleName: "anarchy.power"
+  ipcTarget: "anarchy.power"
   // manageIpc: false so this panel can own the single IpcHandler the target
   // permits — needed for the togglePercentage method below.
   manageIpc: false
@@ -22,7 +22,7 @@ Panel {
   property string chargeLimitError: ""
   property bool cursorActive: false
   readonly property var batteryService: bar && bar.shell && typeof bar.shell.firstPartyServiceFor === "function"
-    ? bar.shell.firstPartyServiceFor("omarchy.battery") : null
+    ? bar.shell.firstPartyServiceFor("anarchy.battery") : null
   readonly property bool showPercentage: setting("showPercentage", false) === true
   // With the percentage shown the button paints a text block wider than an
   // icon, so the open-panel mark takes the painted width instead of the
@@ -284,7 +284,7 @@ Panel {
     activeProfile = profile
     var idx = profiles.indexOf(profile)
     if (idx >= 0) profileIndex = idx
-    actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
+    actionProc.command = ["anarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
     actionProc.running = true
   }
 
@@ -293,7 +293,7 @@ Panel {
     chargeLimitError = ""
     activeChargeLimit = mode
     if (mode === "off" && focusRow === "topup") focusRow = "limit"
-    limitProc.command = ["omarchy-battery-limit", mode]
+    limitProc.command = ["anarchy-battery-limit", mode]
     limitProc.running = true
   }
 
@@ -311,7 +311,7 @@ Panel {
   }
 
   ShellIpc {
-    target: "omarchy.power"
+    target: "anarchy.power"
 
     function open() { root.open() }
     function close() { root.close() }
@@ -373,7 +373,7 @@ Panel {
 
   Process {
     id: batteryProc
-    command: ["omarchy-battery-status", "--shell"]
+    command: ["anarchy-battery-status", "--shell"]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateBatteryInfo(text) }
     onExited: {
       if (root.batteryRefreshPending) Qt.callLater(root.refreshBatteryInfo)
@@ -382,7 +382,7 @@ Panel {
 
   Process {
     id: profilesProc
-    command: ["omarchy-powerprofiles-list", "--active-state"]
+    command: ["anarchy-powerprofiles-list", "--active-state"]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateProfiles(text) }
   }
 

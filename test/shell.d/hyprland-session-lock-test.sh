@@ -37,7 +37,7 @@ UNDETERMINED=2
 locked_monitors='[{"name":"HDMI-A-1","solitaryBlockedBy":["WINDOWED","LOCK","CANDIDATE"]}]'
 unlocked_monitors='[{"name":"HDMI-A-1","solitaryBlockedBy":["WINDOWED","CANDIDATE"]}]'
 
-# The stranded check asks the real omarchy-hyprland-session-locked, so
+# The stranded check asks the real anarchy-hyprland-session-locked, so
 # $ROOT/bin follows the stubs on PATH.
 exit_status() {
   local command="$1" monitors="$2" hyprctl_fails="$3" lockers="$4" actual=0
@@ -54,7 +54,7 @@ exit_status() {
 assert_status() {
   local expected="$1" monitors="$2" description="$3" hyprctl_fails="${4:-0}" actual
 
-  actual=$(exit_status omarchy-hyprland-session-locked "$monitors" "$hyprctl_fails" "")
+  actual=$(exit_status anarchy-hyprland-session-locked "$monitors" "$hyprctl_fails" "")
   (( actual == expected )) || fail "$description" "expected exit $expected, got $actual"
   pass "$description"
 }
@@ -62,7 +62,7 @@ assert_status() {
 assert_stranded() {
   local expected="$1" monitors="$2" lockers="$3" description="$4" hyprctl_fails="${5:-0}" actual
 
-  actual=$(exit_status omarchy-hyprland-session-lock-stranded "$monitors" "$hyprctl_fails" "$lockers")
+  actual=$(exit_status anarchy-hyprland-session-lock-stranded "$monitors" "$hyprctl_fails" "$lockers")
   (( actual == expected )) || fail "$description" "expected exit $expected, got $actual"
   pass "$description"
 }

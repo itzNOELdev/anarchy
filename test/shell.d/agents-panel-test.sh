@@ -45,7 +45,7 @@ assertEqual(subscribed({ ...historyOnly, spend: { amount: 1.25, days: [] } }), t
 // A reworded collector line would silently fall back to English, so every
 // fixed help line the collectors cache must still be one the panel maps.
 for (const name of ['claude', 'codex', 'grok', 'fireworks']) {
-  const collector = fs.readFileSync(root + '/bin/omarchy-agent-usage-' + name, 'utf8')
+  const collector = fs.readFileSync(root + '/bin/anarchy-agent-usage-' + name, 'utf8')
   const help = collector.match(/^AUTH_HELP = "([^"]+)"$/m)
   assert(help && panelSource.includes('case ' + JSON.stringify(help[1]) + ':'), name + ' auth help is translated in the panel')
 }
@@ -281,7 +281,7 @@ const runs = []
 const logs = showLocalLogs({ shellQuote: text => "'" + text + "'", execArgv: argv => runs.push(argv[1]) }, { close() {} })
 logs({ recipe: 'm', unit: 'failed', error: 'Stopped unexpectedly' })
 logs({ recipe: 'n', unit: 'installing', panelSetup: true, output: 'refused' })
-assertDeepEqual(runs, ["omarchy-models logs 'm'; logs=$?; omarchy-models dismiss 'm' >/dev/null 2>&1; (exit $logs)", "printf %s 'refused'; false"],
+assertDeepEqual(runs, ["anarchy-models logs 'm'; logs=$?; anarchy-models dismiss 'm' >/dev/null 2>&1; (exit $logs)", "printf %s 'refused'; false"],
   'a model\'s logs print its failure before it is dismissed, and a failed setup prints what it said')
 
 // A start that runs long keeps creeping, and an update's bar runs one way:
@@ -474,17 +474,17 @@ Object.assign(pasteState, {
   nowMs: 0,
   cliInstallProgress: cliProgress.cliInstallProgress
 })
-handleAddLine('@@omarchy progress 0 0 0')
+handleAddLine('@@anarchy progress 0 0 0')
 const initialFill = pasteState.addInstallFill
 assert(initialFill > 0 && pasteState.addPhase === 'get' && pasteState.addInstallStage === '', 'initial progress starts a visible fill')
 pasteState.addInstallFill = 0.1
-handleAddLine('@@omarchy progress 1 100 18000000 downloading')
+handleAddLine('@@anarchy progress 1 100 18000000 downloading')
 assertEqual(pasteState.addInstallStage, 'downloading', 'progress updates the install stage')
 assertEqual(pasteState.addRateBytes, 18000000, 'progress updates the download rate')
 assertEqual(pasteState.addInstallFill, 0.1, 'entering downloading never pulls the bar backward')
-handleAddLine('@@omarchy progress 100 100 20000000 downloading')
+handleAddLine('@@anarchy progress 100 100 20000000 downloading')
 assertEqual(pasteState.addInstallFill, 0.75, 'a completed download caps at the download phase boundary')
-handleAddLine('@@omarchy progress 50 100 0 verifying')
+handleAddLine('@@anarchy progress 50 100 0 verifying')
 assertEqual(pasteState.addInstallStage, 'verifying', 'verifying stage updates the label')
 assertEqual(pasteState.addRateBytes, 0, 'verifying clears the download rate')
 assert(pasteState.addInstallFill > 0.75 && pasteState.addInstallFill < 0.82, 'verifying advances past downloading')

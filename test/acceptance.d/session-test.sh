@@ -9,38 +9,38 @@ monitors=$(hyprctl -j monitors | jq 'length')
 (( monitors >= 1 )) || fail "compositor reports a monitor"
 pass "compositor reports a monitor"
 
-# The Omarchy shell is running and responsive
-wait_until "omarchy-shell responds to ping" 60 omarchy-shell shell ping
+# The Anarchy shell is running and responsive
+wait_until "anarchy-shell responds to ping" 60 anarchy-shell shell ping
 
 # Core shell plugins are loaded
-plugins=$(omarchy-shell shell listPlugins)
+plugins=$(anarchy-shell shell listPlugins)
 for plugin in \
-  omarchy.audio omarchy.background omarchy.bar omarchy.bluetooth \
-  omarchy.clipboard omarchy.emojis omarchy.menu \
-  omarchy.monitor omarchy.network omarchy.notifications omarchy.power \
-  omarchy.reminders omarchy.weather; do
+  anarchy.audio anarchy.background anarchy.bar anarchy.bluetooth \
+  anarchy.clipboard anarchy.emojis anarchy.menu \
+  anarchy.monitor anarchy.network anarchy.notifications anarchy.power \
+  anarchy.reminders anarchy.weather; do
   [[ $plugins == *"$plugin"* ]] || fail "shell plugin is loaded: $plugin" "loaded plugins: $plugins"
   pass "shell plugin is loaded: $plugin"
 done
 
 # The bar and background are actually on screen
-wait_until "bar layer is on screen" 30 layer_on_screen "omarchy-bar"
-wait_until "background layer is on screen" 30 layer_on_screen "omarchy-background"
+wait_until "bar layer is on screen" 30 layer_on_screen "anarchy-bar"
+wait_until "background layer is on screen" 30 layer_on_screen "anarchy-background"
 
 # Hiding parks the bar off-screen without unmapping its layer surface, and
 # revealing brings that same surface back on-screen.
 restore_bar_visibility() {
-  omarchy-toggle-bar off >/dev/null 2>&1 || true
+  anarchy-toggle-bar off >/dev/null 2>&1 || true
 }
 trap restore_bar_visibility EXIT
 
-omarchy-toggle-bar on
-wait_until "hidden bar layer stays mapped" 15 layer_present "omarchy-bar"
-wait_until "hidden bar layer parks off screen" 15 layer_off_screen "omarchy-bar"
+anarchy-toggle-bar on
+wait_until "hidden bar layer stays mapped" 15 layer_present "anarchy-bar"
+wait_until "hidden bar layer parks off screen" 15 layer_off_screen "anarchy-bar"
 screenshot "success-bar-hidden"
 
-omarchy-toggle-bar off
-wait_until "revealed bar layer returns on screen" 15 layer_on_screen "omarchy-bar"
+anarchy-toggle-bar off
+wait_until "revealed bar layer returns on screen" 15 layer_on_screen "anarchy-bar"
 screenshot "success-bar-revealed"
 trap - EXIT
 
@@ -51,9 +51,9 @@ wait_until "pipewire is running" 30 wpctl status
 [[ $(findmnt -no FSTYPE /) == "btrfs" ]] || fail "root filesystem is btrfs"
 pass "root filesystem is btrfs"
 
-# Omarchy reports its version
-omarchy-version >/dev/null || fail "omarchy-version works"
-pass "omarchy-version works"
+# Anarchy reports its version
+anarchy-version >/dev/null || fail "anarchy-version works"
+pass "anarchy-version works"
 
 # No failed units, system or user. ANARCHY_ACCEPTANCE_IGNORE_UNITS can hold a
 # regex of units to overlook (useful on dev machines; a fresh VM should be clean).

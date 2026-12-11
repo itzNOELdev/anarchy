@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# anarchy:summary=Install and configure Hex dictation
+# anarchy:requires-sudo=true
+
+set -e
+
+echo "Installing Hex dictation..."
+anarchy-pkg-add hex-bin
+# Download the speech model here, with progress, instead of silently on first launch.
+hex model install
+systemctl --user enable hex.service
+# Launching through the CLI saves this session's display environment for the unit before starting it.
+hex start
+anarchy-dictation-use hex
+anarchy-restart-hyprctl
+anarchy-notification-send -g  "$(anarchy-i18n dictation.hexReady)" "$(anarchy-i18n dictation.hint)" -t 10000

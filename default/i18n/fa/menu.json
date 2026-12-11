@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "میانبرها"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "کانال"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "راه‌اندازی مجدد در Tiny",
-    "description": "Hyprland به‌تنهایی، برای حافظهٔ کم یا به‌عنوان راه بازگشت. هنگام خواب قفل نمی‌شود. تا omarchy system tiny off"
+    "description": "Hyprland به‌تنهایی، برای حافظهٔ کم یا به‌عنوان راه بازگشت. هنگام خواب قفل نمی‌شود. تا anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

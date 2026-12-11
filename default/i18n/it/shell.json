@@ -172,7 +172,7 @@
   "bar.nightLight": "Luce notturna",
   "bar.passwordlessSudoDisableFailed": "Impossibile disattivare sudo senza password",
   "bar.passwordlessSudoDisableFailedBody": "Controlla la configurazione di sudo e riprova.",
-  "bar.pendingUpdates": "Aggiornamenti Omarchy in attesa",
+  "bar.pendingUpdates": "Aggiornamenti Anarchy in attesa",
   "bar.remoteSession": "Sessione remota",
   "bar.remoteSessionFrom": "Sessione remota da %1",
   "bar.screenRecording": "Registrazione schermo",

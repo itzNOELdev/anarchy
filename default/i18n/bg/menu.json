@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Клавишни комбинации"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Канал"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Рестартиране в Tiny",
-    "description": "Само Hyprland, при малко памет или като път за връщане. Нищо не се заключва при заспиване. До omarchy system tiny off"
+    "description": "Само Hyprland, при малко памет или като път за връщане. Нищо не се заключва при заспиване. До anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

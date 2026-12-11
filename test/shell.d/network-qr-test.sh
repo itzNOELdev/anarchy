@@ -50,7 +50,7 @@ run_success_case() {
 
   export QR_NMCLI_FIELDS=$fields
   export QR_PAYLOAD_FILE="$tmp/payload"
-  output=$(PATH="$tmp/bin:$PATH" "$ROOT/bin/omarchy-network-qr" "$@")
+  output=$(PATH="$tmp/bin:$PATH" "$ROOT/bin/anarchy-network-qr" "$@")
 
   expected_matrix=$'100\n010\n001'
   if [[ $with_meta == "true" ]]; then
@@ -123,7 +123,7 @@ run_success_case \
 
 export QR_NMCLI_FIELDS=$'Enterprise\nwpa-eap\nsecret\nno\n'
 export QR_PAYLOAD_FILE="$tmp/enterprise-payload"
-if PATH="$tmp/bin:$PATH" "$ROOT/bin/omarchy-network-qr" wlan0 >"$tmp/enterprise-output" 2>"$tmp/enterprise-error"; then
+if PATH="$tmp/bin:$PATH" "$ROOT/bin/anarchy-network-qr" wlan0 >"$tmp/enterprise-output" 2>"$tmp/enterprise-error"; then
   fail "network QR helper rejects enterprise networks" "helper unexpectedly succeeded"
 fi
 enterprise_error=$(<"$tmp/enterprise-error")
@@ -172,5 +172,5 @@ assertEqual(ctx.password, '', 'wifiqr close clears the password from memory')
 ctx.generate('--bad-flag')
 assert(!ctx.qrProc.running && ctx.error === 'wifiqr.generateFailed', 'wifiqr rejects dash-prefixed interface names')
 ctx.generate('wlan0')
-assertDeepEqual(ctx.qrProc.command, ['omarchy-network-qr', '--meta', 'wlan0'], 'wifiqr runs generator for valid interface names')
+assertDeepEqual(ctx.qrProc.command, ['anarchy-network-qr', '--meta', 'wlan0'], 'wifiqr runs generator for valid interface names')
 JS

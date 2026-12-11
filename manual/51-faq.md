@@ -50,7 +50,7 @@ Pick the layouts you want under _Setup > Keyboard > Keyboard Inputs_ in the Omar
 Right-click the clock in the top bar to cycle through the common formats, including the 12-hour ones. You can also set the format directly:
 
 ```
-omarchy bar set omarchy.clock format "dddd h:mm AP"
+anarchy bar set anarchy.clock format "dddd h:mm AP"
 ```
 
 This will display Sunday 10:55 AM.
@@ -67,7 +67,7 @@ DNS is under _Setup > Network > DNS_, _Setup > Network > QR Code_ shows a code a
 
 ### How do I check how fast my disk is?
 
-_Trigger > Speed Test > Disk Speed Test_ measures live read and write speed on your drive, or `omarchy disk speedtest` from the terminal.
+_Trigger > Speed Test > Disk Speed Test_ measures live read and write speed on your drive, or `anarchy disk speedtest` from the terminal.
 
 ## Printers and displays
 

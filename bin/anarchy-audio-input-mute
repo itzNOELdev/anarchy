@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# anarchy:summary=Toggle microphone mute. Drives the hardware mic-mute LED on laptops that expose one.
+
+# With no default source wpctl prints an error, nothing on stdout, and exits 0,
+# so only a Volume: answer says there is a microphone to toggle.
+if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q '^Volume:'; then
+  wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle >/dev/null
+
+  if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then
+    anarchy-brightness-keyboard-mute on
+    anarchy-osd -i microphone-muted -m "$(anarchy-i18n audio.micMuted)"
+  else
+    anarchy-brightness-keyboard-mute off
+    anarchy-osd -i microphone -m "$(anarchy-i18n audio.micOn)"
+  fi
+else
+  echo "No microphone found." >&2
+  anarchy-osd -i microphone-off -m "$(anarchy-i18n audio.noMicrophone)"
+  exit 1
+fi

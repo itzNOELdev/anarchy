@@ -22,11 +22,11 @@ The majority of these environments are managed by [Mise](https://mise.jdx.dev/).
 
 To install, say, Ruby yourself, you'd run `mise use -g ruby`, which will both install Ruby and set it as the global default. Or, if your project has a `.ruby-version` file, you can just run `mise i` in the root of that project.
 
-Mise only manages the runtimes you set up from _Install > Development_ or with `mise use` yourself; Omarchy installs nothing through it on its own. `omarchy update` updates them with the rest of Omarchy, and the `mup` alias updates Mise-managed tools only.
+Mise only manages the runtimes you set up from _Install > Development_ or with `mise use` yourself; Omarchy installs nothing through it on its own. `anarchy update` updates them with the rest of Omarchy, and the `mup` alias updates Mise-managed tools only.
 
 ## Preinstalled CLI tools
 
-`uv`, Node.js, and `playwright-cli` (for agents to drive a browser, using the installed Chrome) come installed as packages, and `omarchy update` keeps them current with the rest of the system. [Hunk](https://github.com/modem-dev/hunk) and the GitHub, Basecamp, Cloudflare and HEY CLIs are a pick away under _Install > CLI_, and [coding agents](32-ai.md) under _Install > AI > CLI_.
+`uv`, Node.js, and `playwright-cli` (for agents to drive a browser, using the installed Chrome) come installed as packages, and `anarchy update` keeps them current with the rest of the system. [Hunk](https://github.com/modem-dev/hunk) and the GitHub, Basecamp, Cloudflare and HEY CLIs are a pick away under _Install > CLI_, and [coding agents](32-ai.md) under _Install > AI > CLI_.
 
 ## Docker
 
@@ -36,7 +36,7 @@ On the command line you run Docker with `sudo`: `sudo docker ps`, `sudo docker c
 
 That's because by default your user is *not* in the `docker` group. That group is effectively passwordless root: anything in it can `docker run -v /:/host` and take over the machine, so a single rogue script or dependency running as you would otherwise be one command away from root.
 
-If you want the convenience of running Docker without `sudo` and understand the tradeoff, enable it from _Setup > Security > Sudoless Docker_ (or run `omarchy security sudoless docker`), which adds you to the `docker` group after a warning. Then plain `docker` and the `d` alias work without `sudo`.
+If you want the convenience of running Docker without `sudo` and understand the tradeoff, enable it from _Setup > Security > Sudoless Docker_ (or run `anarchy security sudoless docker`), which adds you to the `docker` group after a warning. Then plain `docker` and the `d` alias work without `sudo`.
 
 You can set up the common databases for local development in Docker using _Install > Development > Docker DB_ in the Omarchy menu.
 

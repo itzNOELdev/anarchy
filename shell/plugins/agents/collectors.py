@@ -1,6 +1,6 @@
 """The plumbing every agent usage collector shares.
 
-Each `bin/omarchy-agent-usage-<id>` keeps what is its own: where its
+Each `bin/anarchy-agent-usage-<id>` keeps what is its own: where its
 credentials live, the endpoint it asks and how to read the answer, which
 providers' tokens it counts, and the quirks of its record. Everything the
 collector contract (docs/agent-usage-collectors.md) asks of all of them lives
@@ -82,7 +82,7 @@ HTTP_BODY_LIMIT = 1_048_576
 
 def program() -> str:
   name = Path(sys.argv[0]).name if sys.argv and sys.argv[0] else ""
-  return name if name.startswith("omarchy-agent-usage-") else "omarchy-agent-usage"
+  return name if name.startswith("anarchy-agent-usage-") else "anarchy-agent-usage"
 
 
 def warn(message: str) -> None:
@@ -246,7 +246,7 @@ def age_below(stamp_seconds: float, limit_seconds: float) -> bool:
 
 
 def cache_root() -> Path:
-  root = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "omarchy" / "agent-usage"
+  root = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "anarchy" / "agent-usage"
   root.mkdir(parents=True, exist_ok=True)
   return root
 
@@ -2716,7 +2716,7 @@ def read_codex_rollout(path: Path, stat_result: os.stat_result, previous: dict[s
   return record
 
 
-# How long a refresh's start, as omarchy-agent-usage-update hands it to the
+# How long a refresh's start, as anarchy-agent-usage-update hands it to the
 # collectors it runs, speaks for a forced read: longer than any refresh takes,
 # so a stamp inherited from elsewhere soon stops standing in for --force.
 CODEX_REFRESH_SECONDS = 300
@@ -2901,7 +2901,7 @@ def codex_config_urls() -> dict[str, str]:
 
 
 def codex_providers_path() -> Path:
-  return Path(os.environ.get("XDG_STATE_HOME") or (Path.home() / ".local" / "state")) / "omarchy" / "agents" / "local-codex-providers.json"
+  return Path(os.environ.get("XDG_STATE_HOME") or (Path.home() / ".local" / "state")) / "anarchy" / "agents" / "local-codex-providers.json"
 
 
 def codex_provider_urls() -> dict[str, str]:
@@ -3851,19 +3851,19 @@ def cursor_token(auth_path: Path | None = None, state_db: Path | None = None) ->
 
 
 def registered_accounts(agent_id: str) -> list[dict[str, Any]]:
-  """The accounts `omarchy agent account` registered for the agent, read
+  """The accounts `anarchy agent account` registered for the agent, read
   straight from its registry, each marked `active` and carrying the
   registry's alert threshold as `switch`. Only a registry holding a second account
   matters: with one, the record is exactly what it always was."""
   state = Path(os.environ.get("XDG_STATE_HOME") or (Path.home() / ".local" / "state"))
-  registry = read_json(state / "omarchy" / "agents" / "accounts" / f"{agent_id}.json")
+  registry = read_json(state / "anarchy" / "agents" / "accounts" / f"{agent_id}.json")
   accounts = [a for a in registry.get("accounts") or [] if isinstance(a, dict) and a.get("id")]
   if len(accounts) < 2:
     return []
   active_id = registry.get("active") or accounts[0]["id"]
   if not any(a["id"] == active_id for a in accounts):
     active_id = accounts[0]["id"]
-  # The threshold reads as `omarchy agent account` reads it: a percentage
+  # The threshold reads as `anarchy agent account` reads it: a percentage
   # held to 50-100, 95 when it isn't one.
   try:
     threshold = max(50, min(100, int(registry.get("threshold"))))

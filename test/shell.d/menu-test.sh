@@ -7,7 +7,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 run_node_test <<'JS'
 const fs = require('fs')
 const menu = requireFromRoot('shell/plugins/menu/MenuModel.js')
-const defaultMenuJsonc = fs.readFileSync(path.join(root, 'default/omarchy/omarchy-menu.jsonc'), 'utf8')
+const defaultMenuJsonc = fs.readFileSync(path.join(root, 'default/anarchy/anarchy-menu.jsonc'), 'utf8')
 
 const snapshotTitle = 'Snapshot 12 (4.0.5-1 (255bb001a) · Dec 2 00:07)'
 const [snapshotLabel, snapshotDetail] = menu.snapshotTitleParts(snapshotTitle)
@@ -33,18 +33,18 @@ assertDeepEqual(
 )
 
 assertDeepEqual(
-  menu.summonAction("omarchy-shell shell summon omarchy.speedtest"),
-  { id: 'omarchy.speedtest', payload: '{}' },
+  menu.summonAction("anarchy-shell shell summon anarchy.speedtest"),
+  { id: 'anarchy.speedtest', payload: '{}' },
   'menu runs a bare summon action in-process'
 )
 assertDeepEqual(
-  menu.summonAction(`omarchy-shell shell summon omarchy.image-picker '{"source":"themes"}'`),
-  { id: 'omarchy.image-picker', payload: '{"source":"themes"}' },
+  menu.summonAction(`anarchy-shell shell summon anarchy.image-picker '{"source":"themes"}'`),
+  { id: 'anarchy.image-picker', payload: '{"source":"themes"}' },
   'menu keeps a single-quoted summon payload'
 )
-assertEqual(menu.summonAction("omarchy-shell shell summon omarchy.speedtest && echo done"), null, 'menu leaves compound summon commands to bash')
-assertEqual(menu.summonAction(`omarchy-shell shell summon omarchy.x "$(id)"`), null, 'menu leaves shell-expanded payloads to bash')
-assertEqual(menu.summonAction("omarchy-theme-set nord"), null, 'menu leaves ordinary actions to bash')
+assertEqual(menu.summonAction("anarchy-shell shell summon anarchy.speedtest && echo done"), null, 'menu leaves compound summon commands to bash')
+assertEqual(menu.summonAction(`anarchy-shell shell summon anarchy.x "$(id)"`), null, 'menu leaves shell-expanded payloads to bash')
+assertEqual(menu.summonAction("anarchy-theme-set nord"), null, 'menu leaves ordinary actions to bash')
 
 const parsed = menu.parseMenuJsonc(`
 {
@@ -56,7 +56,7 @@ const parsed = menu.parseMenuJsonc(`
       "label": "Themes",
       "aliases": "theme",
       "description": "appearance colors",
-      "action": "omarchy-theme-set"
+      "action": "anarchy-theme-set"
     },
   },
 }
@@ -75,7 +75,7 @@ assertDeepEqual(
     title: '',
     target: '',
     description: 'appearance colors',
-    action: 'omarchy-theme-set',
+    action: 'anarchy-theme-set',
     provider: '',
     aliases: ['theme'],
     searchTerms: [],
@@ -91,7 +91,7 @@ assertDeepEqual(
 
 // A watched file read mid-write must keep the rows already there, never
 // replace them with nothing, or the menu opens empty until the shell restarts.
-const shippedMenu = fs.readFileSync(path.join(root, 'default/omarchy/omarchy-menu.jsonc'), 'utf8')
+const shippedMenu = fs.readFileSync(path.join(root, 'default/anarchy/anarchy-menu.jsonc'), 'utf8')
 const goodRows = menu.parseMenuJsonc(shippedMenu)
 assert(goodRows.length > 0, 'menu reads the shipped file')
 assertEqual(menu.keepMenuRows(goodRows, shippedMenu.slice(0, Math.floor(shippedMenu.length / 2)), true), goodRows, 'menu keeps its rows when the shipped file is read half-written')
@@ -137,7 +137,7 @@ assert(menu.isVisible(visibilityItems, visibilityOrder, {}, visibilityItems.dyna
 
 // `disabled:` is the softer guard: the row stays listed and only loses the
 // cursor, which is how an already-installed app keeps its place in Install.
-const installed = menu.normalizeItem('install.browser.zen', { label: 'Zen', disabled: 'omarchy-pkg-present zen-browser-bin', action: 'install-zen' })
+const installed = menu.normalizeItem('install.browser.zen', { label: 'Zen', disabled: 'anarchy-pkg-present zen-browser-bin', action: 'install-zen' })
 assert(menu.isVisible({ 'install.browser.zen': installed }, ['install.browser.zen'], { 'install.browser.zen': false }, installed), 'menu keeps a disabled row visible')
 assert(menu.isDisabled({ 'install.browser.zen': true }, installed), 'menu disables a row whose disabled: succeeded')
 assert(!menu.isDisabled({ 'install.browser.zen': false }, installed), 'menu leaves a row selectable when its disabled: failed')
@@ -239,7 +239,7 @@ assert(
   'menu ranks a shallower equal match above a deeper submenu'
 )
 assert(
-  rankScore('update.omarchy', 'omar') < rankScore('learn.omarchy', 'omar'),
+  rankScore('update.anarchy', 'omar') < rankScore('learn.anarchy', 'omar'),
   'menu ranks an important entry above an equal match'
 )
 assert(
@@ -277,7 +277,7 @@ assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggles'), 't
 // Install rows dim what is already there through `disabled:` (docs/menu.md);
 // hiding one on a presence check makes installed software vanish from the
 // catalog it was installed from. Remove rows are the opposite.
-const presenceCheck = /omarchy-(pkg|cmd)-(present|missing)|\.desktop\b/
+const presenceCheck = /anarchy-(pkg|cmd)-(present|missing)|\.desktop\b/
 assertDeepEqual(
   defaultItems.filter(item => item.id.startsWith('install.') && item.action && presenceCheck.test(item.when)).map(item => item.id),
   [],
@@ -294,9 +294,9 @@ assert(
   const os = require('os')
   const { execFileSync } = require('child_process')
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-bar-background-'))
-  fs.mkdirSync(path.join(home, '.config/omarchy'), { recursive: true })
+  fs.mkdirSync(path.join(home, '.config/anarchy'), { recursive: true })
   const checked = bar => {
-    const configPath = path.join(home, '.config/omarchy/shell.json')
+    const configPath = path.join(home, '.config/anarchy/shell.json')
     if (bar === undefined) fs.rmSync(configPath, { force: true })
     else fs.writeFileSync(configPath, JSON.stringify({ bar }))
     return ['opaque', 'glassy', 'clear'].filter(look => {
@@ -324,9 +324,9 @@ assert(
   const os = require('os')
   const { execFileSync } = require('child_process')
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-dock-position-'))
-  fs.mkdirSync(path.join(home, '.config/omarchy'), { recursive: true })
+  fs.mkdirSync(path.join(home, '.config/anarchy'), { recursive: true })
   const checked = dock => {
-    fs.writeFileSync(path.join(home, '.config/omarchy/shell.json'), JSON.stringify({ version: 1, dock }))
+    fs.writeFileSync(path.join(home, '.config/anarchy/shell.json'), JSON.stringify({ version: 1, dock }))
     return ['top', 'bottom', 'left', 'right'].filter(position => {
       try {
         execFileSync('bash', ['-c', defaultById[`appearance.dock.position.${position}`].checked], { env: { ...process.env, HOME: home, ANARCHY_PATH: root, PATH: `${root}/bin:${process.env.PATH}` } })
@@ -345,8 +345,8 @@ const clockModel = requireFromRoot('shell/plugins/panels/clock/Model.js')
 const clockRows = defaultItems.filter(item => item.parent === 'appearance.top-bar.indicators.clock')
 // Each row hands bash its format, so ask bash what it hands over.
 const clockRowFormats = key => clockRows
-  .filter(item => item.action.startsWith(`omarchy-bar set omarchy.clock ${key} `))
-  .map(item => require('child_process').execFileSync('bash', ['-c', item.action.replace(`omarchy-bar set omarchy.clock ${key} `, 'printf %s ')], { encoding: 'utf8' }))
+  .filter(item => item.action.startsWith(`anarchy-bar set anarchy.clock ${key} `))
+  .map(item => require('child_process').execFileSync('bash', ['-c', item.action.replace(`anarchy-bar set anarchy.clock ${key} `, 'printf %s ')], { encoding: 'utf8' }))
 assertDeepEqual(clockRowFormats('format'), clockModel.clockFormats(false), 'menu spells out every horizontal clock format')
 assertDeepEqual(clockRowFormats('verticalFormat'), clockModel.clockFormats(true), 'menu spells out every vertical clock format')
 
@@ -442,14 +442,14 @@ assert(
 
 assertDeepEqual(
   menu.parseKeybindingsRecords(
-    'SUPER + K                           → Keybindings\tlua\thl.dsp.global("omarchy:menu.learn.keybindings")\n'
+    'SUPER + K                           → Keybindings\tlua\thl.dsp.global("anarchy:menu.learn.keybindings")\n'
     + 'SUPER + RETURN                      → Terminal\texec\tprintf "a\tb"\n'
     + 'SUPER + Z                           → Zoom in\t\t\n'
     + '\n'
   ),
   {
     entries: [
-      { label: 'SUPER + K                           → Keybindings', dispatcher: 'lua', arg: 'hl.dsp.global("omarchy:menu.learn.keybindings")' },
+      { label: 'SUPER + K                           → Keybindings', dispatcher: 'lua', arg: 'hl.dsp.global("anarchy:menu.learn.keybindings")' },
       { label: 'SUPER + RETURN                      → Terminal', dispatcher: 'exec', arg: 'printf "a\tb"' },
       { label: 'SUPER + Z                           → Zoom in', dispatcher: '', arg: '' }
     ],
@@ -462,34 +462,34 @@ assertDeepEqual(
   'keybindings record parser keeps tabs inside command arguments and skips blank lines'
 )
 
-// Every glyph the menu draws in the Omarchy font is one the font carries. The
+// Every glyph the menu draws in the Anarchy font is one the font carries. The
 // ranges come from the font itself, so a new glyph needs no edit here.
 const fontRanges = require('child_process')
-  .execFileSync('fc-query', ['--format=%{charset}', path.join(root, 'default/fonts/omarchy/omarchy.ttf')], { encoding: 'utf8' })
+  .execFileSync('fc-query', ['--format=%{charset}', path.join(root, 'default/fonts/anarchy/anarchy.ttf')], { encoding: 'utf8' })
   .trim().split(/\s+/).map(range => range.split('-').map(hex => parseInt(hex, 16)))
-const fontGlyphRows = defaultItems.filter(item => item.iconFont === 'omarchy')
-assert(fontGlyphRows.length > 0, 'the menu draws some glyphs in the Omarchy font')
+const fontGlyphRows = defaultItems.filter(item => item.iconFont === 'anarchy')
+assert(fontGlyphRows.length > 0, 'the menu draws some glyphs in the Anarchy font')
 const missingGlyphs = fontGlyphRows
   .flatMap(item => [...item.icon].map(glyph => ({ id: item.id, code: glyph.codePointAt(0) })))
   .filter(({ code }) => !fontRanges.some(([start, end = start]) => code >= start && code <= end))
   .map(({ id, code }) => `${id} U+${code.toString(16)}`)
-assertDeepEqual(missingGlyphs, [], 'every menu glyph drawn in the Omarchy font is one the font carries')
+assertDeepEqual(missingGlyphs, [], 'every menu glyph drawn in the Anarchy font is one the font carries')
 
 // Minified SVGs run arc flags into the next number, in repeated arcs too.
 const arcTokens = JSON.parse(require('child_process').execFileSync('python3', ['-I', '-c', `
 import json, runpy, sys
 print(json.dumps(runpy.run_path(sys.argv[1])['tokenize']('a4.262 4.262 0 00.02.433 1 1 0 11.5.5')))
-`, path.join(root, 'bin/omarchy-dev-font')], { encoding: 'utf8' }))
-assertDeepEqual(arcTokens, ['a', 4.262, 4.262, 0, 0, 0, 0.02, 0.433, 1, 1, 0, 1, 1, 0.5, 0.5], 'omarchy dev font reads compact arc flags, including in a repeated arc')
+`, path.join(root, 'bin/anarchy-dev-font')], { encoding: 'utf8' }))
+assertDeepEqual(arcTokens, ['a', 4.262, 4.262, 0, 0, 0, 0.02, 0.433, 1, 1, 0, 1, 1, 0.5, 0.5], 'anarchy dev font reads compact arc flags, including in a repeated arc')
 JS
 
-# Verify omarchy-menu-select and omarchy-menu-input serialize payloads faithfully
+# Verify anarchy-menu-select and anarchy-menu-input serialize payloads faithfully
 # (including UTF-8, tabs, dash-prefixed options, multi-select, and dimensions).
 select_tmp=$(mktemp -d)
 trap 'rm -rf "$select_tmp"' EXIT
 mkdir -p "$select_tmp/bin"
 
-cat >"$select_tmp/bin/omarchy-shell" <<'SH'
+cat >"$select_tmp/bin/anarchy-shell" <<'SH'
 #!/bin/bash
 payload="$4"
 printf '%s\n' "$payload" >"$PAYLOAD_OUT"
@@ -498,13 +498,13 @@ done_file=$(jq -r '.doneFile' <<<"$payload")
 printf '%s\n' "$FAKE_ANSWER" >"$sel_file"
 : >"$done_file"
 SH
-chmod +x "$select_tmp/bin/omarchy-shell"
+chmod +x "$select_tmp/bin/anarchy-shell"
 
 select_answer=$(PATH="$select_tmp/bin:$PATH" PAYLOAD_OUT="$select_tmp/select.json" FAKE_ANSWER="-dash" \
-  "$ROOT/bin/omarchy-menu-select" "Pick (æøå)" "-dash" $'✓\tSecond\tsub' -- \
+  "$ROOT/bin/anarchy-menu-select" "Pick (æøå)" "-dash" $'✓\tSecond\tsub' -- \
   --multiple --selected "-dash" --selected $'Second\tsub' \
   --on-change '["apply","--set"]' --change-key "k1" --width 640 --maxheight 480)
-[[ $select_answer == "-dash" ]] || fail "omarchy-menu-select returns the selected value" "$select_answer"
+[[ $select_answer == "-dash" ]] || fail "anarchy-menu-select returns the selected value" "$select_answer"
 jq -e '
   .mode == "select"
   and .prompt == "Pick (æøå)"
@@ -515,28 +515,28 @@ jq -e '
   and .changeKey == "k1"
   and .width == 640
   and .maxHeight == 480
-' "$select_tmp/select.json" >/dev/null || fail "omarchy-menu-select builds the expected JSON payload" "$(cat "$select_tmp/select.json")"
-pass "omarchy-menu-select builds the expected JSON payload"
+' "$select_tmp/select.json" >/dev/null || fail "anarchy-menu-select builds the expected JSON payload" "$(cat "$select_tmp/select.json")"
+pass "anarchy-menu-select builds the expected JSON payload"
 
 # Empty selected list and omitted dimensions stay clean (empty array, no null width/maxHeight).
 PATH="$select_tmp/bin:$PATH" PAYLOAD_OUT="$select_tmp/select-min.json" FAKE_ANSWER="One" \
-  "$ROOT/bin/omarchy-menu-select" "Simple" "One" >/dev/null
+  "$ROOT/bin/anarchy-menu-select" "Simple" "One" >/dev/null
 jq -e '
   .mode == "select"
   and .multiple == false
   and .selected == []
   and (has("width") | not)
   and (has("maxHeight") | not)
-' "$select_tmp/select-min.json" >/dev/null || fail "omarchy-menu-select omits unset dimensions and keeps selected empty" "$(cat "$select_tmp/select-min.json")"
-pass "omarchy-menu-select omits unset dimensions and keeps selected empty"
+' "$select_tmp/select-min.json" >/dev/null || fail "anarchy-menu-select omits unset dimensions and keeps selected empty" "$(cat "$select_tmp/select-min.json")"
+pass "anarchy-menu-select omits unset dimensions and keeps selected empty"
 
 input_answer=$(PATH="$select_tmp/bin:$PATH" PAYLOAD_OUT="$select_tmp/input.json" FAKE_ANSWER="15" \
-  "$ROOT/bin/omarchy-menu-input" "Reminder (æøå)" --width 400)
-[[ $input_answer == "15" ]] || fail "omarchy-menu-input returns the entered value" "$input_answer"
+  "$ROOT/bin/anarchy-menu-input" "Reminder (æøå)" --width 400)
+[[ $input_answer == "15" ]] || fail "anarchy-menu-input returns the entered value" "$input_answer"
 jq -e '
   .mode == "input"
   and .prompt == "Reminder (æøå)"
   and .width == 400
-' "$select_tmp/input.json" >/dev/null || fail "omarchy-menu-input builds the expected JSON payload" "$(cat "$select_tmp/input.json")"
-pass "omarchy-menu-input builds the expected JSON payload"
+' "$select_tmp/input.json" >/dev/null || fail "anarchy-menu-input builds the expected JSON payload" "$(cat "$select_tmp/input.json")"
+pass "anarchy-menu-input builds the expected JSON payload"
 

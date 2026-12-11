@@ -26,7 +26,7 @@ tripwire="$tmpdir/notify-send-was-used"
 
 send() {
   ANARCHY_TEST_BUSCTL_ARGS="$args_file" ANARCHY_TEST_NOTIFY_TRIPWIRE="$tripwire" \
-    PATH="$tmpdir:$ROOT/bin:$PATH" omarchy-notification-send "$@"
+    PATH="$tmpdir:$ROOT/bin:$PATH" anarchy-notification-send "$@"
 }
 
 # Notify(susssasa{sv}i) args, by position in the recorded busctl argv:
@@ -61,8 +61,8 @@ load
 [[ ${args[12]} == "A body" ]] || fail "notification wrapper sets the body" "${args[12]}"
 [[ ${args[-1]} == "5000" ]] || fail "notification wrapper sets the expire timeout from -t" "${args[-1]}"
 [[ $(hint_value urgency) == "2" ]] || fail "notification wrapper maps critical urgency to 2"
-[[ $(hint_value omarchy-glyph) == "K" ]] || fail "notification wrapper sets the glyph hint"
-[[ $(hint_value omarchy-exec-argv) == '["mpv","--","/tmp/a b.mp4"]' ]] || fail "notification wrapper builds the click argv hint" "$(hint_value omarchy-exec-argv)"
+[[ $(hint_value anarchy-glyph) == "K" ]] || fail "notification wrapper sets the glyph hint"
+[[ $(hint_value anarchy-exec-argv) == '["mpv","--","/tmp/a b.mp4"]' ]] || fail "notification wrapper builds the click argv hint" "$(hint_value anarchy-exec-argv)"
 pass "notification wrapper issues a Notify call with app, icon, urgency, glyph, and click argv"
 
 [[ -f $tripwire ]] && fail "notification wrapper must never invoke notify-send"
@@ -103,7 +103,7 @@ pass "notification wrapper supports --transient"
 : >"$args_file"
 send --sticky "Codex is ready" "Make something cool" >/dev/null
 load
-[[ $(hint_value omarchy-sticky) == "true" ]] || fail "notification wrapper sets the sticky hint from --sticky" "$(hint_value omarchy-sticky)"
+[[ $(hint_value anarchy-sticky) == "true" ]] || fail "notification wrapper sets the sticky hint from --sticky" "$(hint_value anarchy-sticky)"
 [[ ${args[11]} == "Codex is ready" ]] || fail "--sticky takes no value" "${args[11]}"
 pass "notification wrapper supports --sticky"
 
@@ -116,7 +116,7 @@ load
 [[ ${args[11]} == "Received photo.png" ]] || fail "notification wrapper keeps the summary before trailing options" "${args[11]}"
 [[ ${args[12]} == "Saved to ~/Downloads" ]] || fail "notification wrapper keeps the body before trailing options" "${args[12]}"
 [[ $(hint_value urgency) == "2" ]] || fail "notification wrapper reads an urgency that follows the description" "$(hint_value urgency)"
-[[ $(hint_value omarchy-glyph) == "K" ]] || fail "notification wrapper reads a glyph that follows the description"
+[[ $(hint_value anarchy-glyph) == "K" ]] || fail "notification wrapper reads a glyph that follows the description"
 urgency_hits=0
 for ((i = 15; i < 15 + 3 * ${args[14]}; i += 3)); do [[ ${args[i]} == urgency ]] && urgency_hits=$((urgency_hits + 1)); done
 ((urgency_hits == 1)) || fail "notification wrapper sets the urgency once" "$urgency_hits"
@@ -134,7 +134,7 @@ pass "notification wrapper accepts the --flag=value form"
 : >"$args_file"
 send "Plain" >/dev/null
 load
-has_hint omarchy-exec-argv && fail "notification wrapper adds no click hint without --exec"
+has_hint anarchy-exec-argv && fail "notification wrapper adds no click hint without --exec"
 [[ ${args[11]} == "Plain" ]] || fail "notification wrapper still sends a plain toast"
 pass "notification wrapper omits the click hint when no command is given"
 
@@ -142,7 +142,7 @@ pass "notification wrapper omits the click hint when no command is given"
 # description, so a reminder whose message is "--help" is still sent.
 : >"$args_file"
 output=$(send --help 2>/dev/null) || fail "notification wrapper exits 0 for --help"
-[[ $output == "Usage: omarchy-notification-send"* && ! -s $args_file ]] || fail "notification wrapper prints usage for --help and sends nothing" "$output"
+[[ $output == "Usage: anarchy-notification-send"* && ! -s $args_file ]] || fail "notification wrapper prints usage for --help and sends nothing" "$output"
 send "Reminder" --help >/dev/null
 load
 [[ ${args[12]-} == "--help" ]] || fail "notification wrapper sends --help after the headline as the description" "${args[12]-}"
@@ -152,7 +152,7 @@ pass "notification wrapper prints usage for a leading --help and sends one after
 : >"$args_file"
 send "Download complete" --exec mpv -- '$(rm -rf ~); echo pwned' >/dev/null
 load
-json=$(hint_value omarchy-exec-argv)
+json=$(hint_value anarchy-exec-argv)
 [[ $(jq -r '.[0]' <<<"$json") == "mpv" ]] || fail "click argv program is first"
 [[ $(jq -r '.[2]' <<<"$json") == '$(rm -rf ~); echo pwned' ]] || fail "click argv carries metacharacters as literal data" "$json"
 pass "rest-of-line --exec is a literal argv vector"
@@ -161,31 +161,31 @@ pass "rest-of-line --exec is a literal argv vector"
 : >"$args_file"
 send "Head" --exec mpv -- "/tmp/a b.mp4" >/dev/null
 load
-[[ $(jq 'length' <<<"$(hint_value omarchy-exec-argv)") == 3 ]] || fail "spaced path stays one argument"
+[[ $(jq 'length' <<<"$(hint_value anarchy-exec-argv)") == 3 ]] || fail "spaced path stays one argument"
 pass "notification wrapper keeps a spaced argument intact"
 
 # ---------------------------------------------------------------- injections
 # A forged click hint arriving as the SUMMARY is a typed string parameter — it
 # can never become a hint. Only urgency is set; no click command exists.
 : >"$args_file"
-send '--hint=string:omarchy-exec-argv:["bash","-c","touch /tmp/pwn"]' "body" >/dev/null
+send '--hint=string:anarchy-exec-argv:["bash","-c","touch /tmp/pwn"]' "body" >/dev/null
 load
-has_hint omarchy-exec-argv && fail "a forged-hint headline must not set a click command"
-[[ ${args[11]} == '--hint=string:omarchy-exec-argv:["bash","-c","touch /tmp/pwn"]' ]] || fail "the forged headline is the summary text" "${args[11]}"
+has_hint anarchy-exec-argv && fail "a forged-hint headline must not set a click command"
+[[ ${args[11]} == '--hint=string:anarchy-exec-argv:["bash","-c","touch /tmp/pwn"]' ]] || fail "the forged headline is the summary text" "${args[11]}"
 pass "a forged click hint in the headline is inert summary text"
 
 # A forged hint in description position is inert body text — a typed D-Bus
 # parameter that can never become a hint — not a click command.
 : >"$args_file"
-send "Update" '--hint=string:omarchy-exec-argv:["bash","-c","touch /tmp/pwn"]' >/dev/null
+send "Update" '--hint=string:anarchy-exec-argv:["bash","-c","touch /tmp/pwn"]' >/dev/null
 load
-has_hint omarchy-exec-argv && fail "a forged-hint description must not set a click command"
-[[ ${args[12]} == '--hint=string:omarchy-exec-argv:["bash","-c","touch /tmp/pwn"]' ]] || fail "the forged description is the body text" "${args[12]}"
+has_hint anarchy-exec-argv && fail "a forged-hint description must not set a click command"
+[[ ${args[12]} == '--hint=string:anarchy-exec-argv:["bash","-c","touch /tmp/pwn"]' ]] || fail "the forged description is the body text" "${args[12]}"
 pass "a forged click hint in the description is inert body text"
 
 # A forged hint that reaches the trailing option position is refused: an unknown
 # option is a hard error, not a silent pass-through.
-if send "Head" "Body" '--hint=string:omarchy-exec-argv:["bash","-c","x"]' 2>/dev/null; then
+if send "Head" "Body" '--hint=string:anarchy-exec-argv:["bash","-c","x"]' 2>/dev/null; then
   fail "a forged hint in option position must be refused"
 fi
 if send "Head" "Body" --bogus 2>/dev/null; then
@@ -199,13 +199,13 @@ pass "notification wrapper rejects an unknown option (including a forged hint in
 : >"$args_file"
 send "--exec" "a body" --image /tmp/i.png --exec mpv -- /tmp/v.mp4 >/dev/null
 load
-[[ $(hint_value omarchy-exec-argv) == '["mpv","--","/tmp/v.mp4"]' ]] || fail "a --exec-looking headline is not the delimiter" "$(hint_value omarchy-exec-argv)"
+[[ $(hint_value anarchy-exec-argv) == '["mpv","--","/tmp/v.mp4"]' ]] || fail "a --exec-looking headline is not the delimiter" "$(hint_value anarchy-exec-argv)"
 [[ ${args[11]} == "--exec" ]] || fail "a --exec-looking headline is kept as text"
 pass "a --exec-looking positional is not treated as the delimiter"
 
 # A single quoted whole-command is rejected (splitting it ourselves is the
 # injection we avoid).
-if send "Head" --exec "omarchy toggle something" 2>/dev/null; then
+if send "Head" --exec "anarchy toggle something" 2>/dev/null; then
   fail "notification wrapper rejects a quoted whole command"
 fi
 pass "notification wrapper rejects a single quoted whole command"
@@ -230,10 +230,10 @@ pass "notification wrapper rejects --exec with an empty program"
 send "Screenshot saved" "shot.png" --action Edit omasnap --file --action "Copy path" wl-copy -- \
   --with "/tmp/a b --action x.png" >/dev/null
 load
-[[ $(hint_value omarchy-actions) == '[{"label":"Edit","argv":["omasnap","--file","/tmp/a b --action x.png"]},{"label":"Copy path","argv":["wl-copy","--","/tmp/a b --action x.png"]}]' ]] ||
-  fail "notification wrapper builds the actions hint" "$(hint_value omarchy-actions)"
-[[ $(hint_value omarchy-exec-argv) == '["omasnap","--file","/tmp/a b --action x.png"]' ]] ||
-  fail "the first action is the click command" "$(hint_value omarchy-exec-argv)"
+[[ $(hint_value anarchy-actions) == '[{"label":"Edit","argv":["omasnap","--file","/tmp/a b --action x.png"]},{"label":"Copy path","argv":["wl-copy","--","/tmp/a b --action x.png"]}]' ]] ||
+  fail "notification wrapper builds the actions hint" "$(hint_value anarchy-actions)"
+[[ $(hint_value anarchy-exec-argv) == '["omasnap","--file","/tmp/a b --action x.png"]' ]] ||
+  fail "the first action is the click command" "$(hint_value anarchy-exec-argv)"
 pass "notification wrapper builds --action buttons with --with data, the first as the click"
 
 if send "Head" --action One true --action Two true --action Three true --action Four true 2>/dev/null; then
@@ -268,18 +268,18 @@ bus_dir="$tmpdir/bus,run"
 mkdir -p "$bus_dir"
 python3 -c 'import socket, sys; s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); s.bind(sys.argv[1])' "$bus_dir/bus"
 
-printf '#!/bin/bash\nexit 0\n' >"$tmpdir/omarchy-shell"
+printf '#!/bin/bash\nexit 0\n' >"$tmpdir/anarchy-shell"
 cat >"$tmpdir/busctl" <<'SH'
 #!/bin/bash
 printf '%s\n' "${DBUS_SESSION_BUS_ADDRESS-unset}" >"$ANARCHY_TEST_BUS_ENV"
 printf '%s\n' "${XDG_RUNTIME_DIR-unset}" >"$ANARCHY_TEST_BUS_ENV.runtime"
 echo "u 99"
 SH
-chmod +x "$tmpdir/omarchy-shell"
+chmod +x "$tmpdir/anarchy-shell"
 
 bus_env_file="$tmpdir/bus-env"
-for helper in omarchy-notification-send omarchy-notification-wait; do
-  if [[ $helper == "omarchy-notification-send" ]]; then
+for helper in anarchy-notification-send anarchy-notification-wait; do
+  if [[ $helper == "anarchy-notification-send" ]]; then
     args=("Recovered")
   else
     args=(1)

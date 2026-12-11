@@ -12,7 +12,7 @@ trap 'rm -rf "$tmpdir"' EXIT
 stub_dir="$tmpdir/bin"
 home_dir="$tmpdir/home"
 monitors_json="$tmpdir/monitors.json"
-flag_dir="$home_dir/.local/state/omarchy/toggles/hypr"
+flag_dir="$home_dir/.local/state/anarchy/toggles/hypr"
 mkdir -p "$stub_dir" "$flag_dir"
 
 make_stub() {
@@ -22,14 +22,14 @@ make_stub() {
   chmod +x "$stub_dir/$name"
 }
 
-make_stub omarchy-notification-send ':'
-make_stub omarchy-hyprland-monitor-external-active 'exit 0'
-make_stub omarchy-hyprland-toggle-disabled 'exit 0'
-make_stub omarchy-hyprland-toggle ':'
-make_stub omarchy-hyprland-monitor-internal ':'
-make_stub omarchy-hyprland-monitor-internal-mirror ':'
-make_stub omarchy-hw-clamshell 'exit 0'
-make_stub omarchy-hyprland-monitor-laptop 'printf "%s\n" "$LAPTOP_NAME"'
+make_stub anarchy-notification-send ':'
+make_stub anarchy-hyprland-monitor-external-active 'exit 0'
+make_stub anarchy-hyprland-toggle-disabled 'exit 0'
+make_stub anarchy-hyprland-toggle ':'
+make_stub anarchy-hyprland-monitor-internal ':'
+make_stub anarchy-hyprland-monitor-internal-mirror ':'
+make_stub anarchy-hw-clamshell 'exit 0'
+make_stub anarchy-hyprland-monitor-laptop 'printf "%s\n" "$LAPTOP_NAME"'
 make_stub hyprctl 'case "$1" in
   monitors) cat "$MONITORS_JSON" ;;
   eval) printf "%s\n" "$2" >>"$EVAL_LOG" ;;
@@ -53,7 +53,7 @@ run_monitor() {
 printf '[{"name":"eDP-1"},{"name":"DP-3"}]\n' >"$monitors_json"
 
 disable_flag="$flag_dir/internal-monitor-disable.lua"
-run_monitor omarchy-hyprland-monitor-internal off
+run_monitor anarchy-hyprland-monitor-internal off
 grep -Fx 'hl.monitor({ output = "eDP-1", disabled = true })' "$disable_flag" >/dev/null ||
   fail "internal off writes the connector name into the toggle flag"
 pass "internal off accepts a plain connector name"
@@ -61,7 +61,7 @@ pass "internal off accepts a plain connector name"
 rm -f "$disable_flag"
 set +e
 LAPTOP_NAME='eDP-1", disabled = false })os.execute("calc")--' \
-  run_monitor omarchy-hyprland-monitor-internal off >/dev/null 2>&1
+  run_monitor anarchy-hyprland-monitor-internal off >/dev/null 2>&1
 status=$?
 set -e
 (( status != 0 )) || fail "internal off rejects a monitor name with Lua metacharacters"
@@ -70,7 +70,7 @@ pass "internal off refuses an unsafe monitor name"
 
 mirror_flag="$flag_dir/internal-monitor-mirror.lua"
 printf '[{"name":"eDP-1"},{"name":"DP-3"},{"name":"HDMI-A-1"}]\n' >"$monitors_json"
-run_monitor omarchy-hyprland-monitor-internal-mirror on
+run_monitor anarchy-hyprland-monitor-internal-mirror on
 for external in DP-3 HDMI-A-1; do
   grep -Fx "hl.monitor({ output = \"$external\", mode = \"preferred\", position = \"auto\", scale = 1, mirror = \"eDP-1\" })" \
     "$mirror_flag" >/dev/null ||
@@ -81,7 +81,7 @@ pass "mirror on puts the internal display on every external one"
 rm -f "$mirror_flag"
 printf '[{"name":"eDP-1"},{"name":"HEAD\\" })os.execute(\\"calc\\")--"}]\n' >"$monitors_json"
 set +e
-run_monitor omarchy-hyprland-monitor-internal-mirror on >/dev/null 2>&1
+run_monitor anarchy-hyprland-monitor-internal-mirror on >/dev/null 2>&1
 status=$?
 set -e
 (( status != 0 )) || fail "mirror on rejects an external name with Lua metacharacters"
@@ -92,7 +92,7 @@ pass "mirror on refuses an unsafe headless output name"
 clamshell_flag="$flag_dir/internal-monitor-clamshell.lua"
 printf '[{"name":"eDP-1"}]\n' >"$monitors_json"
 rm -f "$clamshell_flag"
-run_monitor omarchy-hyprland-monitor-clamshell
+run_monitor anarchy-hyprland-monitor-clamshell
 grep -Fx 'hl.monitor({ output = "eDP-1", disabled = true })' "$clamshell_flag" >/dev/null ||
   fail "clamshell disable writes the connector name into the toggle flag"
 pass "clamshell disable accepts a plain connector name"
@@ -100,7 +100,7 @@ pass "clamshell disable accepts a plain connector name"
 rm -f "$clamshell_flag"
 set +e
 LAPTOP_NAME='eDP-1", disabled = true })os.execute("calc")--' \
-  run_monitor omarchy-hyprland-monitor-clamshell >/dev/null 2>&1
+  run_monitor anarchy-hyprland-monitor-clamshell >/dev/null 2>&1
 status=$?
 set -e
 (( status != 0 )) || fail "clamshell rejects a monitor name with Lua metacharacters"
@@ -110,7 +110,7 @@ pass "clamshell refuses an unsafe internal monitor name"
 # The scaling command eval's the focused-monitor name into a Lua string.
 printf '[{"name":"eDP-1","focused":true,"scale":1.0,"width":1920,"height":1080,"refreshRate":60.0}]\n' \
   >"$monitors_json"
-run_monitor omarchy-hyprland-monitor-scaling 1.6
+run_monitor anarchy-hyprland-monitor-scaling 1.6
 grep -F 'hl.monitor({ output = "eDP-1"' "$eval_log" >/dev/null ||
   fail "scaling eval's the focused connector name"
 pass "scaling accepts a plain connector name"
@@ -118,7 +118,7 @@ pass "scaling accepts a plain connector name"
 printf '[{"name":"eDP-1\\" })os.execute(\\"calc\\")--","focused":true,"scale":1.0,"width":1920,"height":1080,"refreshRate":60.0}]\n' \
   >"$monitors_json"
 set +e
-run_monitor omarchy-hyprland-monitor-scaling 1.6 >/dev/null 2>&1
+run_monitor anarchy-hyprland-monitor-scaling 1.6 >/dev/null 2>&1
 status=$?
 set -e
 (( status != 0 )) || fail "scaling rejects a focused monitor name with Lua metacharacters"

@@ -9,8 +9,8 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 stub_bin="$test_tmp/bin"
 log_file="$test_tmp/dev.log"
-conf_file="$test_tmp/omarchy.conf"
-sudoers_file="$test_tmp/omarchy-dev-path"
+conf_file="$test_tmp/anarchy.conf"
+sudoers_file="$test_tmp/anarchy-dev-path"
 mkdir -p "$stub_bin" "$test_tmp/home"
 
 cat >"$stub_bin/sudo" <<'SH'
@@ -45,13 +45,13 @@ printf '\n' >>"$ANARCHY_DEV_TEST_LOG"
 SH
 chmod +x "$stub_bin/gum"
 
-cat >"$stub_bin/omarchy-system" <<'SH'
+cat >"$stub_bin/anarchy-system" <<'SH'
 #!/bin/bash
 [[ $1 == "reboot" ]] || exit 2
 
 printf 'reboot\n' >>"$ANARCHY_DEV_TEST_LOG"
 SH
-chmod +x "$stub_bin/omarchy-system"
+chmod +x "$stub_bin/anarchy-system"
 
 run_dev() {
   local command="$1"
@@ -62,7 +62,7 @@ run_dev() {
     ANARCHY_DEV_TEST_CONF="$conf_file" \
     ANARCHY_DEV_TEST_SUDOERS="$sudoers_file" \
     PATH="$stub_bin:$PATH" \
-    "$ROOT/bin/omarchy-dev-$command" "$@"
+    "$ROOT/bin/anarchy-dev-$command" "$@"
 }
 
 make_checkout() {
@@ -83,12 +83,12 @@ run_dev link "$checkout" --no-reboot >"$test_tmp/link.out"
 pass "dev link points ANARCHY_PATH at the checkout"
 
 # sudo reads secure_path, not the caller's PATH, so the checkout has to come
-# first there too or `sudo omarchy-*` runs the packaged copy.
+# first there too or `sudo anarchy-*` runs the packaged copy.
 [[ $(<"$sudoers_file") == "Defaults secure_path=\"$checkout/bin:/usr/local/sbin:/usr/local/bin:/usr/bin\"" ]] ||
   fail "dev link prepends the checkout to sudo's secure_path" "$(<"$sudoers_file")"
 pass "dev link prepends the checkout to sudo's secure_path"
 
-grep -Eq $'^sudo\tinstall\t-Dm440\t-o\troot\t-g\troot\t[^\t]+\t/etc/sudoers\\.d/omarchy-dev-path$' "$log_file" ||
+grep -Eq $'^sudo\tinstall\t-Dm440\t-o\troot\t-g\troot\t[^\t]+\t/etc/sudoers\\.d/anarchy-dev-path$' "$log_file" ||
   fail "dev link installs the drop-in root-owned and read-only" "$(cat "$log_file")"
 pass "dev link installs the drop-in root-owned and read-only"
 
@@ -96,7 +96,7 @@ visudo -cf "$sudoers_file" >/dev/null ||
   fail "dev link writes a sudoers drop-in sudo can parse" "$(<"$sudoers_file")"
 pass "dev link writes a sudoers drop-in sudo can parse"
 
-grep -F "sudo now resolves omarchy-* from $checkout/bin" "$test_tmp/link.out" >/dev/null ||
+grep -F "sudo now resolves anarchy-* from $checkout/bin" "$test_tmp/link.out" >/dev/null ||
   fail "dev link reports the sudo change" "$(cat "$test_tmp/link.out")"
 pass "dev link reports the sudo change"
 
@@ -130,13 +130,13 @@ pass "dev link rejects a path that does not exist"
 : >"$log_file"
 run_dev unlink --no-reboot
 
-grep -Fx $'sudo\ttee\t/etc/omarchy.conf' "$log_file" >/dev/null ||
+grep -Fx $'sudo\ttee\t/etc/anarchy.conf' "$log_file" >/dev/null ||
   fail "dev unlink writes the package path without rebooting" "$(cat "$log_file")"
-[[ $(<"$conf_file") == 'export ANARCHY_PATH="/usr/share/omarchy"' ]] ||
+[[ $(<"$conf_file") == 'export ANARCHY_PATH="/usr/share/anarchy"' ]] ||
   fail "dev unlink writes the package path guard" "$(<"$conf_file")"
 
 # Left behind, it keeps sudo running a checkout nothing else points at.
-grep -Fx $'sudo\trm\t-f\t/etc/sudoers.d/omarchy-dev-path' "$log_file" >/dev/null ||
+grep -Fx $'sudo\trm\t-f\t/etc/sudoers.d/anarchy-dev-path' "$log_file" >/dev/null ||
   fail "dev unlink drops the sudo secure_path drop-in" "$(cat "$log_file")"
 pass "dev unlink drops the sudo secure_path drop-in"
 
@@ -157,6 +157,6 @@ pass "interactive dev unlink keeps its reboot prompt"
 if run_dev unlink --invalid >"$test_tmp/invalid.out" 2>"$test_tmp/invalid.err"; then
   fail "dev unlink rejects unknown arguments"
 fi
-grep -F 'Usage: omarchy dev unlink [--no-reboot]' "$test_tmp/invalid.err" >/dev/null ||
+grep -F 'Usage: anarchy dev unlink [--no-reboot]' "$test_tmp/invalid.err" >/dev/null ||
   fail "dev unlink explains valid arguments" "$(cat "$test_tmp/invalid.err")"
 pass "dev unlink rejects unknown arguments"

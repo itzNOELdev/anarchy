@@ -14,7 +14,7 @@ local vconsole = os.getenv("ANARCHY_VCONSOLE")
 local real_open = io.open
 
 io.open = function(path, mode)
-  if path:match("/omarchy/keyboard%-layouts$") then
+  if path:match("/anarchy/keyboard%-layouts$") then
     local selected = os.getenv("TEST_KEYBOARD_SELECTION")
     if not selected then return nil end
     local file = io.tmpfile()
@@ -23,7 +23,7 @@ io.open = function(path, mode)
     return file
   end
 
-  if path == "/etc/omarchy/input-method" then
+  if path == "/etc/anarchy/input-method" then
     local preference = os.getenv("TEST_INPUT_PREFERENCE")
     if not preference then return nil end
     local file = io.tmpfile()
@@ -74,7 +74,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 # default/splash/layouts, with the greeter's own export reading a fixture.
 greeter_vconsole=$test_tmp/vconsole.conf
 sed -n '/^while IFS=/,/^done/p' "$ROOT/default/splash/greeter" |
-  sed -e "s|/etc/vconsole.conf|$greeter_vconsole|" -e "s|/usr/share/omarchy|$ROOT|" >"$test_tmp/greeter-layouts.sh"
+  sed -e "s|/etc/vconsole.conf|$greeter_vconsole|" -e "s|/usr/share/anarchy|$ROOT|" >"$test_tmp/greeter-layouts.sh"
 grep -qF "$ROOT/default/splash/layouts $greeter_vconsole" "$test_tmp/greeter-layouts.sh" ||
   fail "the greeter's layouts are read from the fixture" "$(cat "$test_tmp/greeter-layouts.sh")"
 
@@ -109,7 +109,7 @@ assert_greeter_input() {
   assert_resolved_input resolved_greeter_input "$@"
 }
 
-base_options="omarchy:shift_caps_compose"
+base_options="anarchy:shift_caps_compose"
 toggle_options="$base_options,grp:alts_toggle"
 
 assert_input "missing vconsole.conf falls back to us" "[us] [] [$base_options]"
@@ -142,7 +142,7 @@ assert_input "a us variant that can't type latin still gets a plain us in front"
 XKBVARIANT=,rus
 '
 
-caps=$(xkbcli compile-keymap --include "$ROOT/etc/xkb" --include-defaults --layout us,ru --options omarchy:shift_caps_compose | grep -A5 'key <CAPS>')
+caps=$(xkbcli compile-keymap --include "$ROOT/etc/xkb" --include-defaults --layout us,ru --options anarchy:shift_caps_compose | grep -A5 'key <CAPS>')
 [[ $caps == *"Caps_Lock,"*"Multi_key ]"* && $caps == *"LockMods(modifiers=Lock),"*"NoAction() ]"* ]] ||
   fail "Shift + Caps Lock composes without toggling Caps Lock" "$caps"
 pass "Shift + Caps Lock composes without toggling Caps Lock"
@@ -187,7 +187,7 @@ altgr_calls=$(ANARCHY_PATH="$ROOT" lua - <<'LUA'
 package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local real_open = io.open
 io.open = function(path, mode)
-  if path:match("/omarchy/keyboard%-layouts$") then
+  if path:match("/anarchy/keyboard%-layouts$") then
     local f = io.tmpfile(); f:write("XKBLAYOUT=de,de\nXKBVARIANT=nodeadkeys,nodeadkeys\n"); f:seek("set"); return f
   elseif path:match("/fcitx5/profile$") then
     local f = io.tmpfile(); f:write("[Groups/0/Items/0]\nName=keyboard-de-nodeadkeys\n"); f:seek("set"); return f

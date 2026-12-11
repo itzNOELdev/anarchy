@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Mga Keybinding"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Channel"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Reboot sa Tiny",
-    "description": "Hyprland lang, para sa kakaunting memory o bilang paraan pabalik. Walang lock sa sleep. Hanggang omarchy system tiny off"
+    "description": "Hyprland lang, para sa kakaunting memory o bilang paraan pabalik. Walang lock sa sleep. Hanggang anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

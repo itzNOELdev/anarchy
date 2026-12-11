@@ -20,7 +20,7 @@ export XDG_CURRENT_DESKTOP=Hyprland
 export PATH="$mock_bin:$ROOT/bin:$PATH"
 unset BROWSER
 
-for command in chromium firefox omarchy-notification-send update-desktop-database; do
+for command in chromium firefox anarchy-notification-send update-desktop-database; do
   printf '#!/bin/bash\n' >"$mock_bin/$command"
 done
 chmod +x "$mock_bin"/*
@@ -30,36 +30,36 @@ for browser in chromium firefox; do
     "$browser" "$browser" >"$test_tmp/system/applications/$browser.desktop"
 done
 
-cp "$ROOT/applications/omarchy-browser.desktop" "$applications/"
+cp "$ROOT/applications/anarchy-browser.desktop" "$applications/"
 cp "$ROOT/config/hyprland-mimeapps.list" "$XDG_CONFIG_HOME/"
 
-grep -qxF "Exec=omarchy-launch-browser %U" "$applications/omarchy-browser.desktop" ||
-  fail "the link entry opens links through omarchy-launch-browser"
-pass "the link entry opens links through omarchy-launch-browser"
+grep -qxF "Exec=anarchy-launch-browser %U" "$applications/anarchy-browser.desktop" ||
+  fail "the link entry opens links through anarchy-launch-browser"
+pass "the link entry opens links through anarchy-launch-browser"
 
-omarchy-default-browser firefox || fail "setting the default browser succeeds behind the link entry"
+anarchy-default-browser firefox || fail "setting the default browser succeeds behind the link entry"
 grep -qxF "x-scheme-handler/https=firefox.desktop" "$XDG_CONFIG_HOME/mimeapps.list" ||
   fail "setting the default browser records it in mimeapps.list" "$(cat "$XDG_CONFIG_HOME/mimeapps.list")"
-[[ $(omarchy-cmd-default-browser) == "firefox.desktop" ]] ||
-  fail "the default browser is the one behind the link entry" "actual: $(omarchy-cmd-default-browser)"
-[[ $(omarchy-default-browser) == "firefox" ]] || fail "the default browser reads back by name"
+[[ $(anarchy-cmd-default-browser) == "firefox.desktop" ]] ||
+  fail "the default browser is the one behind the link entry" "actual: $(anarchy-cmd-default-browser)"
+[[ $(anarchy-default-browser) == "firefox" ]] || fail "the default browser reads back by name"
 pass "setting the default browser keeps the link entry in front of it"
 
-[[ $(xdg-mime query default x-scheme-handler/https) == "omarchy-browser.desktop" ]] ||
+[[ $(xdg-mime query default x-scheme-handler/https) == "anarchy-browser.desktop" ]] ||
   fail "xdg-open sends links to the link entry"
 if command -v gio >/dev/null; then
   gio_default=$(gio mime x-scheme-handler/https)
   gio_default=${gio_default%%$'\n'*}
-  [[ $gio_default == *"omarchy-browser.desktop"* ]] ||
+  [[ $gio_default == *"anarchy-browser.desktop"* ]] ||
     fail "the desktop portal sends links to the link entry" "$gio_default"
 fi
 pass "xdg-open and the desktop portal send links to the link entry"
 
-omarchy-default-browser chromium || fail "changing the default browser succeeds behind the link entry"
-[[ $(omarchy-cmd-default-browser) == "chromium.desktop" ]] || fail "a change of default browser takes effect"
+anarchy-default-browser chromium || fail "changing the default browser succeeds behind the link entry"
+[[ $(anarchy-cmd-default-browser) == "chromium.desktop" ]] || fail "a change of default browser takes effect"
 pass "a change of default browser takes effect"
 
 rm "$XDG_CONFIG_HOME/mimeapps.list"
-[[ $(omarchy-cmd-default-browser) != "omarchy-browser.desktop" ]] ||
+[[ $(anarchy-cmd-default-browser) != "anarchy-browser.desktop" ]] ||
   fail "the link entry is never taken for the browser, which would launch itself"
 pass "the link entry is never taken for the browser"

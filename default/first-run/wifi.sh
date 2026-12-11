@@ -1,6 +1,6 @@
 notify_wifi() {
-  omarchy-notification-send -u critical -g 󰖩 "$(omarchy-i18n firstRun.wifiTitle)" "$(omarchy-i18n firstRun.wifiBody)" \
-    --exec omarchy-shell shell toggle omarchy.network
+  anarchy-notification-send -u critical -g 󰖩 "$(anarchy-i18n firstRun.wifiTitle)" "$(anarchy-i18n firstRun.wifiBody)" \
+    --exec anarchy-shell shell toggle anarchy.network
 }
 
 announce_network() {

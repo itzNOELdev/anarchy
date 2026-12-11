@@ -23,7 +23,7 @@ The annotation editor can draw arrows, lines, shapes, highlights, numbered marke
 
 Saved screenshots land in `~/Pictures/Screenshots` by default, with a name such as `screenshot-2026-08-13_14-22-05-firefox.png`. Set the `OMASNAP_SCREENSHOT_DIR` environment variable to use another directory. See [the FAQ](51-faq.md) for where to put environment variables. Omasnap creates the directory when it saves the first shot. Set `[output] autosave = false` in `~/.config/omasnap/omasnap.conf` to disable automatic saving; captures are then only copied, and shown in a preview for 7 seconds that you can keep on screen with its pin button or `Ctrl + P`.
 
-From the terminal, `omarchy screenshot` opens the same overlay, and you can choose its starting mode: `omarchy capture screenshot region`, `windows`, `fullscreen`, or `scroll`. A second argument of `copy` or `save` sends the shot straight to that destination. To edit before output, use `omarchy screenshot --editor=overlay` for a fullscreen editor or `omarchy screenshot --editor=window` for a separate window.
+From the terminal, `anarchy screenshot` opens the same overlay, and you can choose its starting mode: `anarchy capture screenshot region`, `windows`, `fullscreen`, or `scroll`. A second argument of `copy` or `save` sends the shot straight to that destination. To edit before output, use `anarchy screenshot --editor=overlay` for a fullscreen editor or `anarchy screenshot --editor=window` for a separate window.
 
 ### Driving the picker from the keyboard
 
@@ -63,7 +63,7 @@ When you record with a webcam, the camera appears as a pinned, cropped portrait 
 
 There are three sizes (small, medium, and large) and the hotkeys step between them. Medium is the default. They're proportional to the recording, so the camera takes up the same share of the frame whether you're recording a 1080p monitor or a 6K one. And if you recorded a region rather than a whole display, the overlay anchors to that region's corner rather than the monitor's, so it stays inside the shot.
 
-You can also call it directly with `omarchy capture webcam resize small`, or `reset` to go back to medium.
+You can also call it directly with `anarchy capture webcam resize small`, or `reset` to go back to medium.
 
 ## Sharing your screen in a call
 
@@ -93,7 +93,7 @@ A 4K screen recording or a raw HEIC off your phone is often too big to just send
 
 Pictures go to jpg or png at high, medium, or low, which cap the width at 3160, 2160, and 1080 pixels. Videos go to mp4 or an animated gif at 4k, 1080p, or 720p. The converted file is written next to the original with the resolution in the name (`demo-1080p.mp4`), and the path is copied to the clipboard as a file URI, so you can paste it directly into an app that takes file drops.
 
-It works from the terminal too, if you already know what you want: `omarchy transcode ~/Videos/demo.mov mp4 1080p`. There's also `omarchy transcode ascii`, which turns an image into ASCII art. That one's mostly for [branding](42-branding.md).
+It works from the terminal too, if you already know what you want: `anarchy transcode ~/Videos/demo.mov mp4 1080p`. There's also `anarchy transcode ascii`, which turns an image into ASCII art. That one's mostly for [branding](42-branding.md).
 
 ## Sending it somewhere
 

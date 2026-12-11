@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# anarchy:summary=Reset shell.json to Anarchy defaults
+# anarchy:examples=anarchy refresh shell
+
+set -euo pipefail
+
+anarchy-refresh-config anarchy/shell.json
+anarchy-bar defaults
+
+anarchy-restart-shell

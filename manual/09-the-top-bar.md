@@ -84,7 +84,7 @@ Two more widgets appear on the top bar only once you install the matching servic
 
 The **Tailscale** panel connects and disconnects your tailnet (the private network Tailscale makes of your machines), switches between accounts, and picks an exit node, a machine your internet traffic leaves through (your own machines and Mullvad regions both show up in that list).
 
-It also browses your machines. With one selected, `s` sends files to it over Taildrop, Tailscale's file transfer, which is the fastest way to move a file to your phone or another laptop. `c` copies the machine's IP, `n` its name, and `d` its full DNS name. There's a send button on each machine row too, if you'd rather click. The same thing from the terminal is `omarchy tailscale send <machine> [file...]`. See [networking](36-networking.md) for more.
+It also browses your machines. With one selected, `s` sends files to it over Taildrop, Tailscale's file transfer, which is the fastest way to move a file to your phone or another laptop. `c` copies the machine's IP, `n` its name, and `d` its full DNS name. There's a send button on each machine row too, if you'd rather click. The same thing from the terminal is `anarchy tailscale send <machine> [file...]`. See [networking](36-networking.md) for more.
 
 The **Dropbox** panel handles login, shows how much storage you've used, and lists recently synced files.
 
@@ -118,14 +118,14 @@ On the keyboard, the volume and mute keys do what you'd expect, and `Alt` with v
 
 | Command | What it does |
 | --- | --- |
-| `omarchy bluetooth status` | Whether Bluetooth is on, and what's connected |
-| `omarchy bluetooth on`, `off`, `toggle` | The Bluetooth radio, remembered across reboots |
-| `omarchy bluetooth scan` | Look for nearby devices |
-| `omarchy bluetooth pair "AirPods Pro"` | Pair, trust, and connect a device, by name or address |
-| `omarchy bluetooth connect`, `disconnect`, `forget` | The same as the panel's buttons |
-| `omarchy audio output switch` | Jump to the next output |
-| `omarchy audio output volume raise`, `lower`, `mute-toggle` | Volume, or `+1` and `-1` for fine steps |
-| `omarchy audio input mute` | Mute or unmute the microphone |
+| `anarchy bluetooth status` | Whether Bluetooth is on, and what's connected |
+| `anarchy bluetooth on`, `off`, `toggle` | The Bluetooth radio, remembered across reboots |
+| `anarchy bluetooth scan` | Look for nearby devices |
+| `anarchy bluetooth pair "AirPods Pro"` | Pair, trust, and connect a device, by name or address |
+| `anarchy bluetooth connect`, `disconnect`, `forget` | The same as the panel's buttons |
+| `anarchy audio output switch` | Jump to the next output |
+| `anarchy audio output volume raise`, `lower`, `mute-toggle` | Volume, or `+1` and `-1` for fine steps |
+| `anarchy audio input mute` | Mute or unmute the microphone |
 
 If sound or Bluetooth stops working altogether, see [troubleshooting](50-troubleshooting.md).
 
@@ -133,7 +133,7 @@ If sound or Bluetooth stops working altogether, see [troubleshooting](50-trouble
 
 The little cluster in the center is the indicators widget. These are status glyphs for modes you've turned on: do not disturb, night light, a queued [reminder](13-reminders.md), an active screen recording, and stay awake, plus red warnings while passwordless sudo or [passwordless login](49-security.md#passwordless-login) is on. They light up when the mode is active and otherwise stay out of the way. Hover just beside them, where the inactive ones would sit, and those fade in dimmed, so you can click one to turn it on without knowing its hotkey. Clicking an active one turns it back off. One more is status only: a remote session lights up red while someone is connected to this machine through gliff. The modes themselves are covered in [toggles](16-toggles-idle-screensaver.md).
 
-If you'd rather they were always visible, set `alwaysShow` to `true` on the `omarchy.indicators` entry in [the config file](#the-config-file). And if you only care about some of them, list the ones you want in `items`: `["Dnd", "Reminder", "NightLight"]`. You can have more than one indicators widget, so different sections can show different subsets.
+If you'd rather they were always visible, set `alwaysShow` to `true` on the `anarchy.indicators` entry in [the config file](#the-config-file). And if you only care about some of them, list the ones you want in `items`: `["Dnd", "Reminder", "NightLight"]`. You can have more than one indicators widget, so different sections can show different subsets.
 
 ## Rearranging the bar
 
@@ -152,19 +152,19 @@ If you'd rather pick from a menu, _Appearance > Menu Bar_ has the position, and 
 The same things have commands, which is what you want for a [dotfiles](44-dotfiles.md) setup:
 
 ```bash
-omarchy bar position bottom
-omarchy bar background glassy  # opaque, glassy, none, or cycle
-omarchy bar move omarchy.weather --section centerBegin --index 0
-omarchy bar move omarchy.bluetooth --section tray  # into the tray's drawer
-omarchy bar set omarchy.clock format "HH:mm"
-omarchy bar defaults          # back to the shipped layout
+anarchy bar position bottom
+anarchy bar background glassy  # opaque, glassy, none, or cycle
+anarchy bar move anarchy.weather --section centerBegin --index 0
+anarchy bar move anarchy.bluetooth --section tray  # into the tray's drawer
+anarchy bar set anarchy.clock format "HH:mm"
+anarchy bar defaults          # back to the shipped layout
 ```
 
-To add or remove a widget entirely, use the plugin commands. `omarchy plugin list` prints every widget the shell knows about with its id, and then:
+To add or remove a widget entirely, use the plugin commands. `anarchy plugin list` prints every widget the shell knows about with its id, and then:
 
 ```bash
-omarchy plugin enable omarchy.media --section centerEnd
-omarchy plugin disable omarchy.weather
+anarchy plugin enable anarchy.media --section centerEnd
+anarchy plugin disable anarchy.weather
 ```
 
 ## Hiding the bar
@@ -173,7 +173,7 @@ omarchy plugin disable omarchy.weather
 
 ## The config file
 
-All of it is stored in `~/.config/omarchy/shell.json`, under the `bar` key. Here's a trimmed version:
+All of it is stored in `~/.config/anarchy/shell.json`, under the `bar` key. Here's a trimmed version:
 
 ```json
 {
@@ -182,20 +182,20 @@ All of it is stored in `~/.config/omarchy/shell.json`, under the `bar` key. Here
     "position": "top",
     "background": "none",
     "layout": {
-      "left": [{ "id": "omarchy.menu" }, { "id": "omarchy.workspaces" }],
-      "centerBegin": [{ "id": "omarchy.indicators" }],
-      "center": [{ "id": "omarchy.clock", "format": "HH:mm" }],
-      "centerEnd": [{ "id": "omarchy.weather" }],
-      "right": [{ "id": "omarchy.audio" }, { "id": "omarchy.power" }]
+      "left": [{ "id": "anarchy.menu" }, { "id": "anarchy.workspaces" }],
+      "centerBegin": [{ "id": "anarchy.indicators" }],
+      "center": [{ "id": "anarchy.clock", "format": "HH:mm" }],
+      "centerEnd": [{ "id": "anarchy.weather" }],
+      "right": [{ "id": "anarchy.audio" }, { "id": "anarchy.power" }]
     }
   }
 }
 ```
 
-Every widget is one entry in one of the five layout arrays, and its settings sit inline on that entry. There's no separate settings file and no `config` sub-object. The clock's `format`, `formatAlt` (what right-click cycles to), and `verticalFormat` all live right there on `{ "id": "omarchy.clock" }`.
+Every widget is one entry in one of the five layout arrays, and its settings sit inline on that entry. There's no separate settings file and no `config` sub-object. The clock's `format`, `formatAlt` (what right-click cycles to), and `verticalFormat` all live right there on `{ "id": "anarchy.clock" }`.
 
 `center` is the box in the middle of the bar: everything in it is centered on the screen as one group. `centerBegin` and `centerEnd` hang off either side of the box, which is how the clock stays dead center even as the weather and update badge come and go. Put more than one widget in `center` and they're centered together; leave it empty and `centerBegin` and `centerEnd` meet in the middle of the bar.
 
-One rule worth internalizing: **once you have your own `shell.json`, it's the one that counts**. Until you customize anything, the shell reads Omarchy's default file. The moment you drag a widget, run `omarchy bar`, or edit the file yourself, you own it. Omarchy doesn't merge its defaults into your file, so new default widgets in future Omarchy releases won't appear on your bar automatically. `omarchy bar defaults` puts the shipped layout back whenever you want a clean slate.
+One rule worth internalizing: **once you have your own `shell.json`, it's the one that counts**. Until you customize anything, the shell reads Omarchy's default file. The moment you drag a widget, run `anarchy bar`, or edit the file yourself, you own it. Omarchy doesn't merge its defaults into your file, so new default widgets in future Omarchy releases won't appear on your bar automatically. `anarchy bar defaults` puts the shipped layout back whenever you want a clean slate.
 
 The same file also holds your idle timings at the top level, outside the `bar` key. See [idle](16-toggles-idle-screensaver.md#idle).

@@ -8,37 +8,37 @@ This chapter also covers what happens when you step away: the screensaver, the i
 
 `Super + Ctrl + O` opens _Trigger > Toggle_ directly, or you can walk there from the Omarchy menu (`Super + Space`). Switches for how the desktop looks sit next to it, under _Appearance_.
 
-From the terminal, the same switches are `omarchy toggle <thing>`. Run `omarchy toggle` on its own to see the whole group.
+From the terminal, the same switches are `anarchy toggle <thing>`. Run `anarchy toggle` on its own to see the whole group.
 
 | Toggle | Hotkey | Command |
 | ------ | ------ | ------- |
-| Night light | — | `omarchy toggle nightlight` |
-| Silence notifications | `Super + Ctrl + Alt + ,` | `omarchy toggle notification silencing` |
-| Stay awake (no idle lock) | `Super + Ctrl + I` | `omarchy toggle idle` |
-| Crash capture | — | `omarchy toggle crash-capture` |
-| Screensaver | — | `omarchy toggle screensaver` |
-| [Herdr](https://herdr.dev) theme sync | — | `omarchy toggle theme sync` |
-| Top bar | `Super + Shift + Space` | `omarchy toggle bar` |
-| Full screen desktop (no bar, no gaps) | `Super + Ctrl + Alt + F` | `omarchy toggle fullscreen desktop` |
-| Animations, blur and shadows | — | `omarchy toggle animations` |
-| Touchpad | `Touchpad Toggle` key | `omarchy device touchpad` |
-| Touchscreen | — | `omarchy device touchscreen` |
-| Suspend | — | `omarchy toggle suspend` |
-| Hybrid GPU | — | `omarchy device gpu hybrid` |
+| Night light | — | `anarchy toggle nightlight` |
+| Silence notifications | `Super + Ctrl + Alt + ,` | `anarchy toggle notification silencing` |
+| Stay awake (no idle lock) | `Super + Ctrl + I` | `anarchy toggle idle` |
+| Crash capture | — | `anarchy toggle crash-capture` |
+| Screensaver | — | `anarchy toggle screensaver` |
+| [Herdr](https://herdr.dev) theme sync | — | `anarchy toggle theme sync` |
+| Top bar | `Super + Shift + Space` | `anarchy toggle bar` |
+| Full screen desktop (no bar, no gaps) | `Super + Ctrl + Alt + F` | `anarchy toggle fullscreen desktop` |
+| Animations, blur and shadows | — | `anarchy toggle animations` |
+| Touchpad | `Touchpad Toggle` key | `anarchy device touchpad` |
+| Touchscreen | — | `anarchy device touchscreen` |
+| Suspend | — | `anarchy toggle suspend` |
+| Hybrid GPU | — | `anarchy device gpu hybrid` |
 
 The touchpad, touchscreen, and hybrid GPU switches live under _Trigger > Hardware_ (`Super + Ctrl + H`) rather than under Toggle, since they only show up when you actually have that hardware. A touchpad or touchscreen you turn off stays off after a restart.
 
-_Appearance_ holds the top bar (under _Menu Bar_) and animations, plus a few things that aren't `omarchy toggle` commands but behave the same: battery percentage in the top bar, the default workspace layout, and under _Windows_, window gaps (`Super + Shift + Backspace`) and the 1-window square aspect (`Super + Ctrl + Backspace`).
+_Appearance_ holds the top bar (under _Menu Bar_) and animations, plus a few things that aren't `anarchy toggle` commands but behave the same: battery percentage in the top bar, the default workspace layout, and under _Windows_, window gaps (`Super + Shift + Backspace`) and the 1-window square aspect (`Super + Ctrl + Backspace`).
 
 When the desktop has no GPU to draw with and has to draw on the CPU instead, as on Macs whose GPU isn't supported yet, in most virtual machines, or when a graphics driver fails to load, Omarchy turns off animations, blur and shadows for that session and tells you so once with a notification. _Appearance > Animations On_ brings them back, and Omarchy remembers that for later sessions too.
 
-To check a toggle from a script, use `omarchy toggle enabled`, which answers with its exit code:
+To check a toggle from a script, use `anarchy toggle enabled`, which answers with its exit code:
 
 ```bash
-omarchy toggle enabled screensaver-off && echo "screensaver is off"
+anarchy toggle enabled screensaver-off && echo "screensaver is off"
 ```
 
-Most toggles are a flag file under `~/.local/state/omarchy/toggles/`. The flags are named for the off state (`screensaver-off`, `suspend-off`, `bar-off`), so their presence means the feature is disabled.
+Most toggles are a flag file under `~/.local/state/anarchy/toggles/`. The flags are named for the off state (`screensaver-off`, `suspend-off`, `bar-off`), so their presence means the feature is disabled.
 
 ### Indicators in the top bar
 
@@ -46,7 +46,7 @@ When a mode is on, you get a small glyph in the middle of the top bar next to th
 
 ### Night light
 
-Night light warms the screen to 4000K, and toggling it again puts it back to 6500K. Flip it from the toggle menu (`Super + Ctrl + O`) or with `omarchy toggle nightlight`. It's driven by a program called hyprsunset, which the toggle starts for you if it isn't already running.
+Night light warms the screen to 4000K, and toggling it again puts it back to 6500K. Flip it from the toggle menu (`Super + Ctrl + O`) or with `anarchy toggle nightlight`. It's driven by a program called hyprsunset, which the toggle starts for you if it isn't already running.
 
 By default, the screen stays untouched until you ask for warmth. If you'd rather have it switch by the clock, open _Setup > Config > Hyprsunset_ and replace the profile with a time profile:
 
@@ -65,7 +65,7 @@ Then start hyprsunset at login by adding `o.launch_on_start("hyprsunset")` to `~
 
 ### Idle
 
-When you stop using the machine, the screensaver starts after two and a half minutes and the screen locks after five. The timings are a top-level `idle` block in `~/.config/omarchy/shell.json`:
+When you stop using the machine, the screensaver starts after two and a half minutes and the screen locks after five. The timings are a top-level `idle` block in `~/.config/anarchy/shell.json`:
 
 ```json
 {
@@ -81,7 +81,7 @@ Both numbers are seconds counted from the moment you went idle, not from each ot
 
 If you dismiss the screensaver before the lock deadline, that counts as activity and the pending lock is cancelled. You don't get locked out for glancing at your machine.
 
-To stop locking on idle entirely, `Super + Ctrl + I` (or `omarchy toggle idle`) flips stay awake on, and the coffee cup indicator appears in the top bar. That's the one to hit before a long presentation or a build you want to watch. Hit it again to go back to normal. `omarchy toggle idle status` prints the current state as JSON if you need it from a script.
+To stop locking on idle entirely, `Super + Ctrl + I` (or `anarchy toggle idle`) flips stay awake on, and the coffee cup indicator appears in the top bar. That's the one to hit before a long presentation or a build you want to watch. Hit it again to go back to normal. `anarchy toggle idle status` prints the current state as JSON if you need it from a script.
 
 This is about locking and the screensaver, not power. Suspend and hibernation have their own setup in [system sleep](37-system-sleep.md).
 
@@ -91,7 +91,7 @@ Omarchy's screensaver is ASCII art running through random text effects, one inst
 
 You can start it on demand from _System > Screensaver_ (`Super + Esc` opens the System menu), which forces it up even if you've turned the idle screensaver off. It has no hotkey of its own by default.
 
-`omarchy toggle screensaver` is what turns the idle one off, if you'd rather go straight from working to locked.
+`anarchy toggle screensaver` is what turns the idle one off, if you'd rather go straight from working to locked.
 
 The logo it draws is yours to change, under _Appearance > Branding > Screensaver_. Upload a png or svg and Omarchy converts it to ASCII. See [branding](42-branding.md).
 

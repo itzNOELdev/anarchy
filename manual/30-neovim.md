@@ -1,6 +1,6 @@
 # Neovim
 
-[Neovim](https://neovim.io/) is a keyboard-driven text editor that runs in the terminal. It's not the default editor on new installs (that's [Plain](20-guis.md#plain)), but it comes installed with a complete setup, the `omarchy-nvim` package, that's been lovingly tuned to showcase the best of what's possible out of the box. Without you having to write a single line of configuration! It's built on [LazyVim](https://www.lazyvim.org/), a distribution of Neovim plugins and configurations. It's awesome.
+[Neovim](https://neovim.io/) is a keyboard-driven text editor that runs in the terminal. It's not the default editor on new installs (that's [Plain](20-guis.md#plain)), but it comes installed with a complete setup, the `anarchy-nvim` package, that's been lovingly tuned to showcase the best of what's possible out of the box. Without you having to write a single line of configuration! It's built on [LazyVim](https://www.lazyvim.org/), a distribution of Neovim plugins and configurations. It's awesome.
 
 Neovim is a modern implementation of [the vi editor](<https://en.wikipedia.org/wiki/Vi_(text_editor)>) created by Bill Joy all the way back in 1976. It's a modal editor where insert mode and command mode are separated, and it's a bit of a superpower once you learn even just a subset of the incredibly deep key command set. But it's also quite the learning curve!
 

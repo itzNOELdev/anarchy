@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Qwen Code
+Comment=Start Qwen Code in a terminal
+Exec=anarchy-agent --agent qwen --app-id=org.anarchy.qwen
+Icon=anarchy-agent-qwen
+X-Anarchy-Titlebar-Icon=anarchy-agent-qwen-logo
+StartupWMClass=org.anarchy.qwen
+Terminal=false
+Type=Application
+Categories=Development;
+X-Anarchy-Dock-Click=new

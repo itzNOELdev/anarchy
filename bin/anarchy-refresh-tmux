@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# anarchy:summary=Overwrite the user tmux config with the Anarchy default and reload tmux.
+
+anarchy-refresh-config tmux/tmux.conf
+anarchy-restart-tmux

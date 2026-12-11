@@ -11,16 +11,16 @@ mock_bin=$tmp/bin
 runtime_dir=$tmp/run
 mkdir -p "$mock_bin" "$runtime_dir"
 
-# Fake omarchy-show-done that records the exit code instead of waiting on a key.
-cat >"$mock_bin/omarchy-show-done" <<'SH'
+# Fake anarchy-show-done that records the exit code instead of waiting on a key.
+cat >"$mock_bin/anarchy-show-done" <<'SH'
 #!/bin/bash
 printf '%s\n' "${1:-0}" >>"$TEST_DONE_LOG"
 SH
 
-# Fake omarchy-launch-terminal that records its arguments and runs the -e
+# Fake anarchy-launch-terminal that records its arguments and runs the -e
 # attach command inside a real test PTY (with configurable window size and
 # scripted stdin replies), capturing everything printed to the terminal.
-cat >"$mock_bin/omarchy-launch-terminal" <<'PY'
+cat >"$mock_bin/anarchy-launch-terminal" <<'PY'
 #!/usr/bin/python3
 import fcntl
 import os
@@ -115,7 +115,7 @@ with open(os.environ["TEST_TERM_FINISHED"], "w", encoding="utf-8") as fh:
     fh.write("done\n")
 PY
 
-chmod +x "$mock_bin/omarchy-show-done" "$mock_bin/omarchy-launch-terminal"
+chmod +x "$mock_bin/anarchy-show-done" "$mock_bin/anarchy-launch-terminal"
 
 reset_logs() {
   : >"$tmp/term.log"
@@ -143,7 +143,7 @@ run_cmd() {
     TEST_DONE_LOG=$tmp/done.log \
     TEST_TERM_OUT=$tmp/term.out \
     TEST_TERM_FINISHED=$tmp/term.finished \
-    "$ROOT/bin/omarchy-cmd-run" "$@" || rc=$?
+    "$ROOT/bin/anarchy-cmd-run" "$@" || rc=$?
   wait_terminal
   return "$rc"
 }
@@ -152,17 +152,17 @@ run_cmd() {
 reset_logs
 run_cmd bash -c '(sleep 5 </dev/null >/dev/null 2>&1 &) ; exit 0'
 [[ ! -s $tmp/term.log ]] || fail "silent command must not open a terminal" "$(<"$tmp/term.log")"
-[[ ! -s $tmp/done.log ]] || fail "silent command must not run omarchy-show-done" "$(<"$tmp/done.log")"
+[[ ! -s $tmp/done.log ]] || fail "silent command must not run anarchy-show-done" "$(<"$tmp/done.log")"
 pass "silent command exiting 0 opens no terminal and does not wait on detached children"
 
-# 2. Fast command with stdout and stderr opens the floating terminal, replays output, and runs omarchy-show-done 0.
+# 2. Fast command with stdout and stderr opens the floating terminal, replays output, and runs anarchy-show-done 0.
 reset_logs
 run_cmd bash -c 'echo hello-stdout; echo hello-stderr >&2'
-grep -q -- "--app-id=org.omarchy.terminal" "$tmp/term.log" || fail "terminal opened with floating app-id" "$(<"$tmp/term.log")"
+grep -q -- "--app-id=org.anarchy.terminal" "$tmp/term.log" || fail "terminal opened with floating app-id" "$(<"$tmp/term.log")"
 grep -Fq "hello-stdout" "$tmp/term.out" || fail "stdout replayed into terminal" "$(<"$tmp/term.out")"
 grep -Fq "hello-stderr" "$tmp/term.out" || fail "stderr replayed into terminal" "$(<"$tmp/term.out")"
-[[ $(<"$tmp/done.log") == "0" ]] || fail "omarchy-show-done receives exit code 0" "$(<"$tmp/done.log")"
-pass "output command opens terminal, replays stdout/stderr, and calls omarchy-show-done"
+[[ $(<"$tmp/done.log") == "0" ]] || fail "anarchy-show-done receives exit code 0" "$(<"$tmp/done.log")"
+pass "output command opens terminal, replays stdout/stderr, and calls anarchy-show-done"
 
 # 3. Interactive prompt (including disabled echo like sudo) attaches live and forwards input without echoing secret.
 reset_logs
@@ -170,7 +170,7 @@ TEST_SEND_AFTER="Pass:" TEST_SEND_INPUT=$'s3cr3t\r' \
   run_cmd --title=interactive bash -c 'stty -echo; printf "Pass:"; IFS= read -r pw; stty echo; printf "\ngot=%s\n" "${#pw}"'
 grep -Fq "got=6" "$tmp/term.out" || fail "interactive child received typed input" "$(<"$tmp/term.out")"
 ! grep -Fq "s3cr3t" "$tmp/term.out" || fail "raw attach preserves child stty -echo (secret must not echo)" "$(<"$tmp/term.out")"
-[[ $(<"$tmp/done.log") == "0" ]] || fail "interactive command finishes with omarchy-show-done 0" "$(<"$tmp/done.log")"
+[[ $(<"$tmp/done.log") == "0" ]] || fail "interactive command finishes with anarchy-show-done 0" "$(<"$tmp/done.log")"
 pass "interactive prompt opens terminal live and respects stty -echo"
 
 # 4. Silent failure (exit non-zero with no output) still opens a terminal so the failure is visible.
@@ -179,21 +179,21 @@ status=0
 run_cmd bash -c 'exit 7' || status=$?
 (( status == 7 )) || fail "exit code is propagated" "got $status"
 [[ -s $tmp/term.log ]] || fail "silent non-zero exit opens a terminal"
-[[ $(<"$tmp/done.log") == "7" ]] || fail "omarchy-show-done receives failure exit code" "$(<"$tmp/done.log")"
+[[ $(<"$tmp/done.log") == "7" ]] || fail "anarchy-show-done receives failure exit code" "$(<"$tmp/done.log")"
 pass "silent non-zero exit opens terminal and reports failure code"
 
-# 5. Full-screen alt-screen TUI exiting 0 skips omarchy-show-done; exit 130 (Ctrl-C) also skips it.
+# 5. Full-screen alt-screen TUI exiting 0 skips anarchy-show-done; exit 130 (Ctrl-C) also skips it.
 reset_logs
 run_cmd bash -c 'printf "\033[?1049htui-frame\033[?1049l"'
 [[ -s $tmp/term.log ]] || fail "alt-screen TUI opens terminal"
-[[ ! -s $tmp/done.log ]] || fail "clean alt-screen exit skips omarchy-show-done" "$(<"$tmp/done.log")"
+[[ ! -s $tmp/done.log ]] || fail "clean alt-screen exit skips anarchy-show-done" "$(<"$tmp/done.log")"
 
 reset_logs
 status=0
 run_cmd bash -c 'echo interrupted; exit 130' || status=$?
 (( status == 130 )) || fail "exit 130 is propagated" "got $status"
-[[ ! -s $tmp/done.log ]] || fail "exit 130 skips omarchy-show-done" "$(<"$tmp/done.log")"
-pass "clean alt-screen TUIs and Ctrl-C (130) skip omarchy-show-done"
+[[ ! -s $tmp/done.log ]] || fail "exit 130 skips anarchy-show-done" "$(<"$tmp/done.log")"
+pass "clean alt-screen TUIs and Ctrl-C (130) skip anarchy-show-done"
 
 # 6. Terminal window size propagates to the child PTY.
 reset_logs
@@ -278,7 +278,7 @@ time.sleep(0.2)
 os.write(1, b"\\")
 '
 [[ ! -s $tmp/term.log ]] || fail "OSC 3008 metadata alone must not open a terminal" "$(<"$tmp/term.log")"
-[[ ! -s $tmp/done.log ]] || fail "OSC 3008 metadata alone must not run omarchy-show-done" "$(<"$tmp/done.log")"
+[[ ! -s $tmp/done.log ]] || fail "OSC 3008 metadata alone must not run anarchy-show-done" "$(<"$tmp/done.log")"
 
 reset_logs
 run_cmd bash -c 'printf "\033]3008;start=abc;comm=sudo\033\\after-osc\n\033]3008;end=abc\033\\"'
@@ -290,7 +290,7 @@ status=0
 run_cmd bash -c 'printf "\033]3008;start=abc;comm=sudo\033\\\033]3008;end=abc\033\\"; exit 3' || status=$?
 (( status == 3 )) || fail "exit code after OSC 3008 is propagated" "got $status"
 [[ -s $tmp/term.log ]] || fail "non-zero exit after OSC 3008 opens a terminal"
-[[ $(<"$tmp/done.log") == "3" ]] || fail "omarchy-show-done receives failure exit code after OSC 3008" "$(<"$tmp/done.log")"
+[[ $(<"$tmp/done.log") == "3" ]] || fail "anarchy-show-done receives failure exit code after OSC 3008" "$(<"$tmp/done.log")"
 
 reset_logs
 run_cmd bash -c 'printf "\033]3008;start=unterminated"'

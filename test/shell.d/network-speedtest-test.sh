@@ -13,7 +13,7 @@ chmod +x "$tmp/speedtest"
 mkdir -p "$tmp/empty-net"
 export ANARCHY_SPEEDTEST_BINARY=$tmp/speedtest
 export ANARCHY_NET_PATH=$tmp/empty-net
-launcher=$ROOT/bin/omarchy-network-speedtest
+launcher=$ROOT/bin/anarchy-network-speedtest
 
 for args in sideways "down extra"; do
   status=0
@@ -25,7 +25,7 @@ done
 
 status=0
 out=$(ANARCHY_SPEEDTEST_BINARY=$tmp/missing "$launcher" down 2>&1) || status=$?
-(( status == 1 )) && [[ $out == *omarchy-speedtest* ]] || fail "names the package when the client is missing" "status $status: $out"
+(( status == 1 )) && [[ $out == *anarchy-speedtest* ]] || fail "names the package when the client is missing" "status $status: $out"
 pass "names the package when the client is missing"
 
 if (( EUID == 0 )); then

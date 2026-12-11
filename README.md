@@ -8,12 +8,12 @@ Read more at [omarchy.org](https://omarchy.org).
 
 The manual lives in [`manual/`](manual/), which is its authoritative source.
 
-- [Welcome to Omarchy!](manual/01-welcome-to-omarchy.md)
+- [Welcome to Omarchy!](manual/01-welcome-to-anarchy.md)
 
 **Installing**
 
 - [Installing Omarchy](manual/02-getting-started.md)
-- [Supported Hardware & Virtual Machines](manual/03-omarchy-on.md)
+- [Supported Hardware & Virtual Machines](manual/03-anarchy-on.md)
 - [Dual Boot with Windows](manual/04-dual-boot-install.md)
 - [Mac Support](manual/05-mac-support.md)
 - [Unattended Installs](manual/06-unattended-installs.md)
@@ -51,7 +51,7 @@ The manual lives in [`manual/`](manual/), which is its authoritative source.
 - [Neovim](manual/30-neovim.md)
 - [Development Tools](manual/31-development-tools.md)
 - [AI Agents](manual/32-ai.md)
-- [The omarchy Command](manual/33-omarchy-cli.md)
+- [The anarchy Command](manual/33-anarchy-cli.md)
 
 **Hardware**
 

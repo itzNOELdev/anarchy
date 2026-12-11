@@ -3,7 +3,7 @@
 # The fingerprint setup installs libfprint-git in place of stock libfprint. The
 # two conflict, so the swap has to happen inside one --ask 4 transaction, and a
 # rerun with everything installed must not touch pacman at all. The real
-# omarchy-pkg-missing runs; pacman and the privileged calls are stubbed.
+# anarchy-pkg-missing runs; pacman and the privileged calls are stubbed.
 
 set -euo pipefail
 
@@ -15,7 +15,7 @@ mkdir -p "$scratch/bin"
 export CALL_LOG="$scratch/calls"
 export PATH="$scratch/bin:$ROOT/bin:$PATH"
 
-cat > "$scratch/bin/omarchy-hw-fingerprint" <<'STUB'
+cat > "$scratch/bin/anarchy-hw-fingerprint" <<'STUB'
 #!/bin/bash
 exit "${HARDWARE_STATUS:-0}"
 STUB
@@ -84,37 +84,37 @@ esac
 STUB
 chmod +x "$scratch/bin/"*
 
-cat > "$scratch/bin/omarchy-apply-lock" <<'STUB'
+cat > "$scratch/bin/anarchy-apply-lock" <<'STUB'
 #!/bin/bash
 echo apply-lock >> "$CALL_LOG"
 if [[ ${LOCK_SETUP_UNKNOWN:-0} != "1" ]]; then
   touch "$TEST_LOCK_PAM"
 fi
 STUB
-chmod +x "$scratch/bin/omarchy-apply-lock"
+chmod +x "$scratch/bin/anarchy-apply-lock"
 # Without --terminal the command reaches for the desktop: the running shell,
 # then a floating terminal. Neither is ever the real one here.
-cat > "$scratch/bin/omarchy-shell" <<'STUB'
+cat > "$scratch/bin/anarchy-shell" <<'STUB'
 #!/bin/bash
 echo "shell $*" >> "$CALL_LOG"
 echo "${SHELL_ANSWER:-unknown}"
 STUB
-cat > "$scratch/bin/omarchy-launch-floating-terminal-with-presentation" <<'STUB'
+cat > "$scratch/bin/anarchy-launch-floating-terminal-with-presentation" <<'STUB'
 #!/bin/bash
 echo "terminal $*" >> "$CALL_LOG"
 STUB
-chmod +x "$scratch/bin/omarchy-shell" "$scratch/bin/omarchy-launch-floating-terminal-with-presentation"
+chmod +x "$scratch/bin/anarchy-shell" "$scratch/bin/anarchy-launch-floating-terminal-with-presentation"
 # The real PAM step skips sudo when it is already root, so a root run of this
 # test would edit the host's /etc/pam.d. Never the real one.
-cat > "$scratch/bin/omarchy-apply-fingerprint-pam" <<'STUB'
+cat > "$scratch/bin/anarchy-apply-fingerprint-pam" <<'STUB'
 #!/bin/bash
 echo "pam apply" >> "$CALL_LOG"
 STUB
-chmod +x "$scratch/bin/omarchy-apply-fingerprint-pam"
+chmod +x "$scratch/bin/anarchy-apply-fingerprint-pam"
 
-export TEST_LOCK_PAM="$scratch/omarchy-lock-fingerprint"
-setup_script="$scratch/omarchy-security-fingerprint"
-sed "s|/etc/pam.d/omarchy-lock-fingerprint|$TEST_LOCK_PAM|g" "$ROOT/bin/omarchy-security-fingerprint" > "$setup_script"
+export TEST_LOCK_PAM="$scratch/anarchy-lock-fingerprint"
+setup_script="$scratch/anarchy-security-fingerprint"
+sed "s|/etc/pam.d/anarchy-lock-fingerprint|$TEST_LOCK_PAM|g" "$ROOT/bin/anarchy-security-fingerprint" > "$setup_script"
 chmod +x "$setup_script"
 
 run_setup() {
@@ -254,7 +254,7 @@ pass "a failed verify fails setup, leaving PAM and the lock screen alone"
 # The verify step's results, in fprintd-verify's own format (each with " (done)"
 # or " (not done)"), through the functions setup uses.
 source <(sed -n '/^fprintd_chatter()/,/^}/p;/^enroll_progress()/,/^}/p;/^verify_progress()/,/^}/p' \
-  "$ROOT/bin/omarchy-security-fingerprint")
+  "$ROOT/bin/anarchy-security-fingerprint")
 [[ $(printf '%s\n' 'Using device /net/reactivated/Fprint/Device/0' 'Listing enrolled fingers:' ' - #0: right-index-finger' \
   'Verify started!' 'Verifying: right-index-finger' 'Verify result: verify-retry-scan (not done)' \
   'Verify result: verify-finger-not-centered (not done)' 'Verify result: verify-match (done)' |
@@ -350,7 +350,7 @@ pass "an existing libfprint-git still completes the package set"
 : > "$CALL_LOG"
 SHELL_ANSWER=ok ANARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1 ||
   fail "setup succeeds once the panel is summoned" "$(cat "$scratch/output")"
-[[ $(<"$CALL_LOG") == "shell shell summon omarchy.fingerprint" ]] ||
+[[ $(<"$CALL_LOG") == "shell shell summon anarchy.fingerprint" ]] ||
   fail "setup on the desktop only summons the panel" "$(cat "$CALL_LOG")"
 run_setup
 grep -q '^shell ' "$CALL_LOG" && fail "setup --terminal leaves the shell alone" "$(cat "$CALL_LOG")"
@@ -361,6 +361,6 @@ pass "setup summons the fingerprint panel on the desktop and runs in place with 
 : > "$CALL_LOG"
 ANARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1 < /dev/null ||
   fail "setup without the panel or a terminal succeeds by opening one" "$(cat "$scratch/output")"
-[[ $(<"$CALL_LOG") == $'shell shell summon omarchy.fingerprint\nterminal omarchy-security-fingerprint --terminal' ]] ||
+[[ $(<"$CALL_LOG") == $'shell shell summon anarchy.fingerprint\nterminal anarchy-security-fingerprint --terminal' ]] ||
   fail "setup without the panel or a terminal opens the terminal setup and nothing else" "$(cat "$CALL_LOG")"
 pass "setup opens a floating terminal when it has neither the panel nor a terminal"

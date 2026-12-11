@@ -1,6 +1,6 @@
-DROP_IN=/etc/systemd/system/omarchy-agent.service.d/override.conf
+DROP_IN=/etc/systemd/system/anarchy-agent.service.d/override.conf
 
 cat <<EOF | sudo tee "$DROP_IN" >/dev/null
 [Service]
-ExecStart=$ANARCHY_PATH/bin/omarchy-agent
+ExecStart=$ANARCHY_PATH/bin/anarchy-agent
 EOF

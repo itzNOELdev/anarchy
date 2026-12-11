@@ -50,14 +50,14 @@ ShellRoot {
     if (!dock) { finish(); return }
 
     library.beginLaunchFeedback("Agent")
-    dock.launches = { "omarchy-agent": { at: Date.now(), windows: 0 } }
+    dock.launches = { "anarchy-agent": { at: Date.now(), windows: 0 } }
 
     fakeBar.activePopout = null
     fakeBar.activePopoutChanged()
-    check(dock.isLaunching("omarchy-agent"), "a bar panel closing leaves the dock pulse alone")
+    check(dock.isLaunching("anarchy-agent"), "a bar panel closing leaves the dock pulse alone")
 
-    fakeBar.activePopout = { id: "omarchy.agents" }
-    check(!dock.isLaunching("omarchy-agent"), "a bar panel opening ends the dock pulse")
+    fakeBar.activePopout = { id: "anarchy.agents" }
+    check(!dock.isLaunching("anarchy-agent"), "a bar panel opening ends the dock pulse")
     afterDelay.start()
   }
 
@@ -65,14 +65,14 @@ ShellRoot {
     id: afterDelay
     interval: 2500
     onTriggered: {
-      root.check(root.summoned.indexOf("omarchy.osd") < 0, "the launch OSD never shows once the panel has opened: " + JSON.stringify(root.summoned))
+      root.check(root.summoned.indexOf("anarchy.osd") < 0, "the launch OSD never shows once the panel has opened: " + JSON.stringify(root.summoned))
 
       // An OSD already on screen when the panel opens is taken down.
       root.library.beginLaunchFeedback("Agent")
       root.library.launchOsdOpen = true
       fakeBar.activePopout = null
-      fakeBar.activePopout = { id: "omarchy.agents" }
-      root.check(!root.library.launchOsdOpen && root.hidden.indexOf("omarchy.osd") >= 0, "a bar panel opening takes down a launch OSD already on screen")
+      fakeBar.activePopout = { id: "anarchy.agents" }
+      root.check(!root.library.launchOsdOpen && root.hidden.indexOf("anarchy.osd") >= 0, "a bar panel opening takes down a launch OSD already on screen")
       root.finish()
     }
   }

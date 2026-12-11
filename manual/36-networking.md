@@ -2,7 +2,7 @@
 
 To get on Wi-Fi, click the network icon in the [top bar](09-the-top-bar.md) or press `Super + Ctrl + N`. That panel scans for Wi-Fi networks, shows signal strength, and connects. Ethernet needs nothing at all: plug it in and it works.
 
-If you'd rather stay in the terminal, `nmtui` gives you the same controls, and there's an `omarchy network` command group too, covered [below](#networking-from-the-terminal). Behind it all is NetworkManager, the standard Linux networking service.
+If you'd rather stay in the terminal, `nmtui` gives you the same controls, and there's an `anarchy network` command group too, covered [below](#networking-from-the-terminal). Behind it all is NetworkManager, the standard Linux networking service.
 
 ## Signing in to hotel and airport Wi-Fi
 
@@ -21,7 +21,7 @@ If the panel says _Limited internet access_ instead, the network has no sign-in 
 
 Rather than reading a long password out loud, run _Setup > Network > QR Code_ in the Omarchy menu (`Super + Space`) while you're on Wi-Fi. That puts a QR code on screen that any phone camera can scan to join. It's one of those things you'll use more than you'd expect once you know it's there.
 
-If you actually need the password itself, `omarchy network password <interface>` prints it.
+If you actually need the password itself, `anarchy network password <interface>` prints it.
 
 ## Work and university Wi-Fi
 
@@ -44,10 +44,10 @@ If prompted, enter the Wi-Fi password. NetworkManager saves the connection for n
 Ethernet gets its address automatically. If you need a fixed one, say for a server or a network without DHCP, set it from the terminal:
 
 ```
-omarchy network ethernet static 192.168.1.50/24 --gateway 192.168.1.1 --dns 1.1.1.1
+anarchy network ethernet static 192.168.1.50/24 --gateway 192.168.1.1 --dns 1.1.1.1
 ```
 
-`omarchy network ethernet dhcp` restores automatic addressing, and `omarchy network ethernet status` shows the link speed and current address. If you set DNS with `--dns`, the wired profile keeps that setting. To restore automatic DNS across the system, choose _Setup > Network > DNS > DHCP_.
+`anarchy network ethernet dhcp` restores automatic addressing, and `anarchy network ethernet status` shows the link speed and current address. If you set DNS with `--dns`, the wired profile keeps that setting. To restore automatic DNS across the system, choose _Setup > Network > DNS > DHCP_.
 
 ## Networking from the terminal
 
@@ -55,14 +55,14 @@ Everything the network panel does has a command, which is also what your agent u
 
 | Command | What it does |
 | --- | --- |
-| `omarchy network wifi status` | Radio, connection, signal, band, and IP |
-| `omarchy network wifi list --rescan` | Nearby networks (`--known` for saved ones) |
-| `omarchy network wifi connect <ssid>` | Join a network |
-| `omarchy network wifi disconnect` | Leave the current network |
-| `omarchy network wifi forget <ssid>` | Delete a saved network |
-| `omarchy network wifi on`, `off`, `toggle` | The Wi-Fi radio |
-| `omarchy network ethernet status` | Wired interfaces, link speed, and IP |
-| `omarchy network ethernet static`, `dhcp` | Fixed or automatic address |
+| `anarchy network wifi status` | Radio, connection, signal, band, and IP |
+| `anarchy network wifi list --rescan` | Nearby networks (`--known` for saved ones) |
+| `anarchy network wifi connect <ssid>` | Join a network |
+| `anarchy network wifi disconnect` | Leave the current network |
+| `anarchy network wifi forget <ssid>` | Delete a saved network |
+| `anarchy network wifi on`, `off`, `toggle` | The Wi-Fi radio |
+| `anarchy network ethernet status` | Wired interfaces, link speed, and IP |
+| `anarchy network ethernet static`, `dhcp` | Fixed or automatic address |
 
 Add `--json` to most of them for output a script can read.
 
@@ -70,21 +70,21 @@ Add `--json` to most of them for output a script can read.
 
 Omarchy uses whatever DNS your network hands out over DHCP. You can override that for the whole machine under _Setup > Network > DNS_, where Cloudflare and Google are one click away. Pick _Custom_ to type in your own servers.
 
-From the terminal, `omarchy dns` prints the current provider and `omarchy dns Cloudflare` sets one.
+From the terminal, `anarchy dns` prints the current provider and `anarchy dns Cloudflare` sets one.
 
 ## Pinning the Wi-Fi band
 
-If your router puts 2.4GHz, 5GHz, and 6GHz on the same network name, your laptop will sometimes cling to the slow one. `omarchy network band` shows which band you're on, and `omarchy network band 5` pins it. Use `auto` to let it choose again.
+If your router puts 2.4GHz, 5GHz, and 6GHz on the same network name, your laptop will sometimes cling to the slow one. `anarchy network band` shows which band you're on, and `anarchy network band 5` pins it. Use `auto` to let it choose again.
 
 This pins the band rather than a specific access point, so you keep roaming between APs normally.
 
 ## How fast is it?
 
-_Trigger > Speed Test > Network Speed Test_ measures your actual up and down speed with a pair of dials. From the terminal it's `omarchy network speedtest down` or `up`. It measures against Omarchy's own service and counts only its own test transfers, so other downloads running at the same time can slow the result down but aren't added to it. (There's a disk speed test sitting next to it in that menu, if you're benchmarking the other bottleneck.)
+_Trigger > Speed Test > Network Speed Test_ measures your actual up and down speed with a pair of dials. From the terminal it's `anarchy network speedtest down` or `up`. It measures against Omarchy's own service and counts only its own test transfers, so other downloads running at the same time can slow the result down but aren't added to it. (There's a disk speed test sitting next to it in that menu, if you're benchmarking the other bottleneck.)
 
 ## Renaming your computer
 
-Your computer's name is what other machines see on the network and in Tailscale. You picked it during setup, and you change it with _Setup > Network > Hostname_ in the Omarchy menu, or `omarchy setup hostname workshop` in a terminal.
+Your computer's name is what other machines see on the network and in Tailscale. You picked it during setup, and you change it with _Setup > Network > Hostname_ in the Omarchy menu, or `anarchy setup hostname workshop` in a terminal.
 
 A name can use letters, numbers, and hyphens, up to 63 characters, and can't start or end with a hyphen.
 
@@ -109,7 +109,7 @@ The panel also browses your machines, and that's where Taildrop, Tailscale's fil
 | `n` | Copy its name |
 | `d` | Copy its full DNS name |
 
-The terminal equivalent is `omarchy tailscale send <machine> [file...]`. Files sent to you land in `~/Downloads` automatically, and the notification announcing an arrival waits until you click it open or dismiss it, so a file that turns up while you're away is still there when you get back.
+The terminal equivalent is `anarchy tailscale send <machine> [file...]`. Files sent to you land in `~/Downloads` automatically, and the notification announcing an arrival waits until you click it open or dismiss it, so a file that turns up while you're away is still there when you get back.
 
 Installing it also adds a web app for the Tailscale admin console.
 
@@ -130,7 +130,7 @@ The connection is named after the file. NetworkManager enables automatic connect
 **OpenVPN** needs NetworkManager's plugin first, which isn't preinstalled:
 
 ```
-omarchy pkg add networkmanager-openvpn
+anarchy pkg add networkmanager-openvpn
 nmcli connection import type openvpn file ~/Downloads/work.ovpn
 nmcli --ask connection up work
 ```
@@ -141,4 +141,4 @@ nmcli --ask connection up work
 
 Before rebooting, try restarting the offending piece on its own: _Update > Hardware > Wi-Fi_ in the Omarchy menu. See [troubleshooting](50-troubleshooting.md#wi-fi-bluetooth-audio-or-the-trackpad-just-stopped-working).
 
-To check whether the Wi-Fi and Bluetooth hardware is working at all, run `omarchy rollcall`. See [is all my hardware working?](50-troubleshooting.md#is-all-my-hardware-working).
+To check whether the Wi-Fi and Bluetooth hardware is working at all, run `anarchy rollcall`. See [is all my hardware working?](50-troubleshooting.md#is-all-my-hardware-working).

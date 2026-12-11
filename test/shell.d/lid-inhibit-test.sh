@@ -7,7 +7,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 # The watcher half opens its event stream with {fd}> redirection.
 (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 401 )) || fail "this test runs under bash 4.1 or newer" "$BASH_VERSION"
 
-lid_inhibit="$ROOT/bin/omarchy-system-lid-inhibit"
+lid_inhibit="$ROOT/bin/anarchy-system-lid-inhibit"
 
 test_tmp=$(mktemp -d)
 watch_pid=""
@@ -88,10 +88,10 @@ cat >"$fake_bin/systemctl" <<'SH'
 #!/bin/bash
 
 case "$*" in
-  "--user is-active --quiet omarchy-lid-inhibit.service")
+  "--user is-active --quiet anarchy-lid-inhibit.service")
     [[ -e $ANARCHY_TEST_UNIT_STATE ]]
     ;;
-  "--user stop omarchy-lid-inhibit.service")
+  "--user stop anarchy-lid-inhibit.service")
     printf 'stop\n' >>"$ANARCHY_TEST_CALL_LOG"
     rm -f "$ANARCHY_TEST_UNIT_STATE"
     ;;
@@ -109,7 +109,7 @@ cat >"$fake_bin/busctl" <<'SH'
 printf 's "%s"\n' "$ANARCHY_TEST_DOCKED_ACTION"
 SH
 
-cat >"$fake_bin/omarchy-hw-laptop" <<'SH'
+cat >"$fake_bin/anarchy-hw-laptop" <<'SH'
 #!/bin/bash
 
 [[ $ANARCHY_TEST_LAPTOP == 1 ]]
@@ -194,13 +194,13 @@ pass "a caller outside the user manager binds the inhibitor to nothing"
 
 # The watcher runs in a scope of the user manager; the inhibitor stops with it.
 reset_unit
-watcher_scope='app-Hyprland-omarchy\x2dhyprland\x2dmonitor\x2dwatch-f1fda151.scope'
+watcher_scope='app-Hyprland-anarchy\x2dhyprland\x2dmonitor\x2dwatch-f1fda151.scope'
 printf '0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-graphical.slice/%s\n' "$watcher_scope" >"$cgroup"
 sync_inhibit
 start=$(grep '^start' "$call_log")
 # systemd-run unquotes property values: a single backslash would name a unit
 # that does not exist, and the inhibitor would never start.
-bound_scope='app-Hyprland-omarchy\\x2dhyprland\\x2dmonitor\\x2dwatch-f1fda151.scope'
+bound_scope='app-Hyprland-anarchy\\x2dhyprland\\x2dmonitor\\x2dwatch-f1fda151.scope'
 [[ $start == *"--property=BindsTo=$bound_scope --property=After=$bound_scope "* ]] ||
   fail "the inhibitor is bound to the watcher's unit" "$start"
 printf '0::/user.slice/user-1000.slice/session-3.scope\n' >"$cgroup"
@@ -358,7 +358,7 @@ fi
 exec /usr/bin/sleep "$(awk -v d="${1:-0}" 'BEGIN { printf "%g", d / 10 }')"
 SH
 
-cat >"$fake_bin/omarchy-hyprland-monitor-clamshell" <<'SH'
+cat >"$fake_bin/anarchy-hyprland-monitor-clamshell" <<'SH'
 #!/bin/bash
 
 if [[ -e ${ANARCHY_TEST_CLAMSHELL_HOLD:-} ]]; then
@@ -369,7 +369,7 @@ fi
 exit 0
 SH
 
-cat >"$fake_bin/omarchy-hyprland-monitor-external-active" <<'SH'
+cat >"$fake_bin/anarchy-hyprland-monitor-external-active" <<'SH'
 #!/bin/bash
 
 if [[ -e $ANARCHY_TEST_EXTERNAL_ACTIVE ]]; then
@@ -378,7 +378,7 @@ fi
 exit 1
 SH
 
-cat >"$fake_bin/omarchy-hyprland-monitor-modeless" <<'SH'
+cat >"$fake_bin/anarchy-hyprland-monitor-modeless" <<'SH'
 #!/bin/bash
 
 exit 1
@@ -386,7 +386,7 @@ SH
 
 # Each sync the watcher runs is logged, so the test can wait for its retries
 # and logind events to have run rather than for a time.
-cat >"$fake_bin/omarchy-system-lid-inhibit" <<'SH'
+cat >"$fake_bin/anarchy-system-lid-inhibit" <<'SH'
 #!/bin/bash
 
 printf 'sync\n' >>"$ANARCHY_TEST_SYNC_LOG"
@@ -412,7 +412,7 @@ start_watcher() {
   ANARCHY_TEST_CLAMSHELL_HOLD="$test_tmp/clamshell-hold" \
   ANARCHY_TEST_SYNC_LOG="$sync_log" \
   ANARCHY_TEST_LID_INHIBIT="$lid_inhibit" \
-    setsid "$ROOT/bin/omarchy-hyprland-monitor-watch" &
+    setsid "$ROOT/bin/anarchy-hyprland-monitor-watch" &
   watch_pid=$!
 
   exec {events_fd}<>"$events"
@@ -441,12 +441,12 @@ syncs_since() {
 }
 
 lock_free() {
-  flock -n "$test_tmp/omarchy-monitor-clamshell.lock" true
+  flock -n "$test_tmp/anarchy-monitor-clamshell.lock" true
 }
 
 watcher_procs_at_most() {
   local count
-  count=$(pgrep -s "$watch_pid" -f 'omarchy-hyprland-monitor-watch' | wc -l)
+  count=$(pgrep -s "$watch_pid" -f 'anarchy-hyprland-monitor-watch' | wc -l)
   (( count <= $1 ))
 }
 
@@ -620,15 +620,15 @@ held || fail "the inhibitor is still held right before contended undock"
 # Undocking while the clamshell lock stays busy past the entire 1/3/7s retry
 # window must still stop gdbus promptly, keep one coalesced waiter beyond the
 # retry window, and release the inhibitor as soon as the lock clears.
-rm -f "$test_tmp/omarchy-monitor-clamshell.lock.wait"
-exec {hold_fd}>"$test_tmp/omarchy-monitor-clamshell.lock"
+rm -f "$test_tmp/anarchy-monitor-clamshell.lock.wait"
+exec {hold_fd}>"$test_tmp/anarchy-monitor-clamshell.lock"
 flock "$hold_fd"
 write_connectors card2-eDP-1 connected card2-USB-2 disconnected
 write_monitors '[{"name":"eDP-1","disabled":false}]'
 rm -f "$external_active"
 printf 'monitorremovedv2>>2,USB-2,Display\n' >&"$events_fd"
 await gdbus_gone || fail "undocking stops the logind monitor promptly even while the clamshell lock is busy" "pid=$gdbus_pid"
-await test -e "$test_tmp/omarchy-monitor-clamshell.lock.wait" ||
+await test -e "$test_tmp/anarchy-monitor-clamshell.lock.wait" ||
   fail "contended undock queues one coalesced waiter beyond the retry window"
 exec {hold_fd}>&-
 hold_fd=""
@@ -758,7 +758,7 @@ ANARCHY_TEST_SLEEP_HOLD="$test_tmp/sleep-hold" \
 ANARCHY_TEST_CLAMSHELL_HOLD="$test_tmp/clamshell-hold" \
 ANARCHY_TEST_SYNC_LOG="$sync_log" \
 ANARCHY_TEST_LID_INHIBIT="$lid_inhibit" \
-  "$ROOT/bin/omarchy-hyprland-monitor-watch" &
+  "$ROOT/bin/anarchy-hyprland-monitor-watch" &
 watch_pid=$!
 exec {events_fd}<>"$events"
 exec {logind_fd}<>"$logind_events"

@@ -12,19 +12,19 @@ log_file="$test_tmp/keyring.log"
 mkdir -p "$stub_bin"
 
 # Behavior is driven by env vars so each case can pick its failure point:
-# KEYRING_TEST_PKG_MISSING     exit status of omarchy-pkg-missing (default 1: installed)
+# KEYRING_TEST_PKG_MISSING     exit status of anarchy-pkg-missing (default 1: installed)
 # KEYRING_TEST_LIST_FAIL_ON    which --list-keys call fails, counted per run (default: none)
-# KEYRING_TEST_WKD_STATUS      exit status of the WKD lookup of Omarchy's key (default 0)
+# KEYRING_TEST_WKD_STATUS      exit status of the WKD lookup of Anarchy's key (default 0)
 # KEYRING_TEST_REINSTALL_STATUS exit status of the archlinux-keyring refresh (default 0)
 # KEYRING_TEST_WARN=1          pacman prints --needed's notice and another warning
 # KEYRING_TEST_ALARM_TRUST     starting validity of the Arch Linux ARM key: f (trusted),
 #                              - (imported by pacman's prompt, untrusted) or empty (absent)
 # KEYRING_TEST_ALARM_FIX       validity populate/lsign leave behind (default f)
 # KEYRING_TEST_ALARM_ADD_STATUS exit status of adding the shipped Arch Linux ARM key (default 0)
-# KEYRING_TEST_ANARCHY_TRUST   starting validity of Omarchy's key: f (trusted), - (untrusted) or empty
+# KEYRING_TEST_ANARCHY_TRUST   starting validity of Anarchy's key: f (trusted), - (untrusted) or empty
 # KEYRING_TEST_ANARCHY_FIX     validity lsign leaves behind (default f)
 # KEYRING_TEST_MASTER_TRUST    validity of the default keyring's master key when pubring.kbx exists (u or empty)
-omarchy_key=40DFB630FF42BCFFB047046CF0134EE680CAC571
+anarchy_key=40DFB630FF42BCFFB047046CF0134EE680CAC571
 alarm_key=68B3537F39A313B3E574D06777193F152BDBE6A6
 gnupg_dir="$test_tmp/gnupg"
 keyrings_dir="$test_tmp/keyrings"
@@ -39,10 +39,10 @@ for arg in "$@"; do
 done
 printf '\n' >>"$KEYRING_TEST_LOG"
 
-omarchy_key=40DFB630FF42BCFFB047046CF0134EE680CAC571
+anarchy_key=40DFB630FF42BCFFB047046CF0134EE680CAC571
 alarm_key=68B3537F39A313B3E574D06777193F152BDBE6A6
 trust_file="$KEYRING_TEST_DIR/alarm-trust"
-omarchy_trust_file="$KEYRING_TEST_DIR/omarchy-trust"
+anarchy_trust_file="$KEYRING_TEST_DIR/anarchy-trust"
 gnupg_dir="$KEYRING_TEST_DIR/gnupg"
 
 if [[ $1 == "gpg" && " $* " == *" --export"* && " $* " != *" --export-ownertrust"* ]]; then
@@ -103,14 +103,14 @@ if [[ $1 == "gpg" && ${*: -1} == "--list-keys" ]]; then
   exit 0
 fi
 
-if [[ $1 == "gpg" && ${*: -1} == "$omarchy_key" ]]; then
+if [[ $1 == "gpg" && ${*: -1} == "$anarchy_key" ]]; then
   calls_file="$KEYRING_TEST_DIR/list-calls"
   calls=$(( $(cat "$calls_file" 2>/dev/null || echo 0) + 1 ))
   echo "$calls" >"$calls_file"
   if [[ ${KEYRING_TEST_LIST_FAIL_ON:-} == "$calls" ]]; then
     exit 2
   fi
-  trust=$(cat "$omarchy_trust_file" 2>/dev/null)
+  trust=$(cat "$anarchy_trust_file" 2>/dev/null)
   [[ -n $trust ]] || exit 2
   printf 'tru::1:0:0:3:1:5\npub:%s:255:22:F0134EE680CAC571:1756376098:::-:::scESC:::::ed25519:::0:\n' "$trust"
   exit 0
@@ -127,7 +127,7 @@ if [[ $1 == "mktemp" || $1 == "mv" || $1 == "rm" || $1 == "chmod" || $1 == "test
   "$@"
   rc=$?
   if [[ $1 == "mv" && ${*: -1} == "$gnupg_dir/trustdb.gpg" ]] && (( rc == 0 )); then
-    echo "f" >"$omarchy_trust_file"
+    echo "f" >"$anarchy_trust_file"
   fi
   exit "$rc"
 fi
@@ -154,8 +154,8 @@ if [[ $1 == "pacman-key" && $2 == "--lsign-key" && $3 == "$alarm_key" ]]; then
   exit 0
 fi
 
-if [[ $1 == "pacman-key" && $2 == "--lsign-key" && $3 == "$omarchy_key" ]]; then
-  echo "${KEYRING_TEST_ANARCHY_FIX:-f}" >"$omarchy_trust_file"
+if [[ $1 == "pacman-key" && $2 == "--lsign-key" && $3 == "$anarchy_key" ]]; then
+  echo "${KEYRING_TEST_ANARCHY_FIX:-f}" >"$anarchy_trust_file"
   exit 0
 fi
 
@@ -185,7 +185,7 @@ if [[ $1 == "pacman" && $* == *archlinux-keyring* ]]; then
   # warning that must still reach the person running the update.
   if [[ ${KEYRING_TEST_WARN:-0} == 1 ]]; then
     echo "warning: archlinux-keyring-20260909-1 is up to date -- skipping" >&2
-    echo "warning: omarchy-keyring-20251027-1 is up to date -- skipping" >&2
+    echo "warning: anarchy-keyring-20251027-1 is up to date -- skipping" >&2
     echo "warning: some other warning" >&2
     echo " there is nothing to do"
   fi
@@ -196,21 +196,21 @@ exit 0
 SH
 chmod +x "$stub_bin/sudo"
 
-cat >"$stub_bin/omarchy-pkg-missing" <<'SH'
+cat >"$stub_bin/anarchy-pkg-missing" <<'SH'
 #!/bin/bash
 
 exit "${KEYRING_TEST_PKG_MISSING:-1}"
 SH
-chmod +x "$stub_bin/omarchy-pkg-missing"
+chmod +x "$stub_bin/anarchy-pkg-missing"
 
 # KEYRING_TEST_ARM=1: Arch Linux ARM's keyring is installed.
 # KEYRING_TEST_PLATFORM: the platform (default x86).
-cat >"$stub_bin/omarchy-pkg-present" <<'SH'
+cat >"$stub_bin/anarchy-pkg-present" <<'SH'
 #!/bin/bash
 
 [[ ($* == "archlinuxarm-keyring" && ${KEYRING_TEST_ARM:-0} == 1) || " ${KEYRING_TEST_INSTALLED:-} " == *" $* "* ]]
 SH
-chmod +x "$stub_bin/omarchy-pkg-present"
+chmod +x "$stub_bin/anarchy-pkg-present"
 
 # KEYRING_TEST_SYNC: the keyrings the sync databases carry once synced (default:
 # the installed ones). Before a sync there are no databases to carry anything.
@@ -228,22 +228,22 @@ fi
 SH
 chmod +x "$stub_bin/pacman"
 
-cat >"$stub_bin/omarchy-hw-aarch64" <<'SH'
+cat >"$stub_bin/anarchy-hw-aarch64" <<'SH'
 #!/bin/bash
 
 [[ ${KEYRING_TEST_PLATFORM:-x86} == aarch64* ]]
 SH
-chmod +x "$stub_bin/omarchy-hw-aarch64"
+chmod +x "$stub_bin/anarchy-hw-aarch64"
 
-cat >"$stub_bin/omarchy-pkg-add" <<'SH'
+cat >"$stub_bin/anarchy-pkg-add" <<'SH'
 #!/bin/bash
 
 printf 'pkg-add\t%s\n' "$1" >>"$KEYRING_TEST_LOG"
 exit 0
 SH
-chmod +x "$stub_bin/omarchy-pkg-add"
+chmod +x "$stub_bin/anarchy-pkg-add"
 
-# Omarchy's key comes from its WKD, looked up by an unprivileged gpg.
+# Anarchy's key comes from its WKD, looked up by an unprivileged gpg.
 cat >"$stub_bin/gpg" <<'SH'
 #!/bin/bash
 
@@ -261,21 +261,21 @@ chmod +x "$stub_bin/gpg" "$stub_bin/gpgconf"
 # test runs a copy rewritten to read fixtures there.
 platform_keyrings="$test_tmp/platform-keyrings"
 sed \
-  -e "s|/usr/share/omarchy-platform/keyrings|$platform_keyrings|" \
+  -e "s|/usr/share/anarchy-platform/keyrings|$platform_keyrings|" \
   -e "s|/etc/pacman.d/gnupg|$gnupg_dir|g" \
   -e "s|/usr/share/pacman/keyrings|$keyrings_dir|g" \
-  "$ROOT/bin/omarchy-update-keyring" >"$test_tmp/omarchy-update-keyring"
-chmod +x "$test_tmp/omarchy-update-keyring"
+  "$ROOT/bin/anarchy-update-keyring" >"$test_tmp/anarchy-update-keyring"
+chmod +x "$test_tmp/anarchy-update-keyring"
 
 run_keyring() {
   printf '%s\n' "${KEYRING_TEST_ALARM_TRUST-f}" >"$test_tmp/alarm-trust"
-  printf '%s\n' "${KEYRING_TEST_ANARCHY_TRUST-f}" >"$test_tmp/omarchy-trust"
+  printf '%s\n' "${KEYRING_TEST_ANARCHY_TRUST-f}" >"$test_tmp/anarchy-trust"
   rm -f "$test_tmp/synced"
   KEYRING_TEST_LOG="$log_file" \
     KEYRING_TEST_DIR="$test_tmp" \
     ANARCHY_PATH="$ROOT" \
     PATH="$stub_bin:$PATH" \
-    "$test_tmp/omarchy-update-keyring" "$@"
+    "$test_tmp/anarchy-update-keyring" "$@"
 }
 
 # Everything healthy: the key and package are present, the reinstall works.
@@ -289,11 +289,11 @@ grep -F "Keys are correct" "$test_tmp/ok.out" >/dev/null ||
   fail "update-keyring reports success when the keyring is healthy" "$(cat "$test_tmp/ok.out")"
 pass "update-keyring reports success when the keyring is healthy"
 
-grep -Eq $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring$' "$log_file" ||
-  fail "update-keyring refreshes the Arch and Omarchy keyrings, installing only newer ones" "$(cat "$log_file")"
+grep -Eq $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring$' "$log_file" ||
+  fail "update-keyring refreshes the Arch and Anarchy keyrings, installing only newer ones" "$(cat "$log_file")"
 ! grep -Eq $'^(sudo\tpacman\t-Sy(\t--noconfirm)?$|pacman\t)' "$log_file" ||
   fail "update-keyring syncs and looks up nothing more without platform keyrings" "$(cat "$log_file")"
-pass "update-keyring refreshes the Arch and Omarchy keyrings, installing only newer ones"
+pass "update-keyring refreshes the Arch and Anarchy keyrings, installing only newer ones"
 
 if grep -F "is up to date" "$test_tmp/ok.err" >/dev/null || ! grep -Fx "warning: some other warning" "$test_tmp/ok.err" >/dev/null; then
   fail "update-keyring hides only the up-to-date notice of a current keyring" "$(cat "$test_tmp/ok.err")"
@@ -307,13 +307,13 @@ for platform in aarch64-apple aarch64; do
   : >"$log_file"
   rm -f "$test_tmp/list-calls"
   KEYRING_TEST_ARM=1 KEYRING_TEST_PLATFORM=$platform run_keyring >"$test_tmp/arm.out"
-  grep -Eq $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring\tarchlinuxarm-keyring$' "$log_file" ||
+  grep -Eq $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring\tarchlinuxarm-keyring$' "$log_file" ||
     fail "update-keyring also refreshes Arch Linux ARM's keyring on $platform" "$(cat "$log_file")"
 done
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
 KEYRING_TEST_ARM=1 run_keyring >"$test_tmp/x86.out"
-grep -Eq $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring$' "$log_file" ||
+grep -Eq $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring$' "$log_file" ||
   fail "x86 refreshes only Arch's keyring, even with Arch Linux ARM's installed" "$(cat "$log_file")"
 pass "aarch64 machines also refresh Arch Linux ARM's keyring where it is installed, x86 never"
 
@@ -324,7 +324,7 @@ printf 'final-keyring' >>"$platform_keyrings"
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
 KEYRING_TEST_ARM=1 KEYRING_TEST_PLATFORM=aarch64-apple KEYRING_TEST_INSTALLED="example-keyring final-keyring" KEYRING_TEST_SYNC="example-keyring final-keyring other-keyring archlinuxarm-keyring" run_keyring >"$test_tmp/platform.out"
-grep -Eq $'^sudo\tpacman\t-S\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring\tarchlinuxarm-keyring\texample-keyring\tfinal-keyring$' "$log_file" ||
+grep -Eq $'^sudo\tpacman\t-S\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring\tarchlinuxarm-keyring\texample-keyring\tfinal-keyring$' "$log_file" ||
   fail "update-keyring refreshes the installed keyrings the platform names, once each" "$(cat "$log_file")"
 pass "update-keyring refreshes the installed keyrings the platform names, once each"
 
@@ -336,7 +336,7 @@ for listed in 'example-keyring;reboot' '../example-keyring' 'example' '-Syu-keyr
     fail "update-keyring carries on past a platform list line naming $listed" "$(cat "$test_tmp/invalid.out")"
   grep -qF "skipping $listed" "$test_tmp/invalid.out" ||
     fail "update-keyring warns about $listed" "$(cat "$test_tmp/invalid.out")"
-  grep -Eq $'^sudo\tpacman\t-S\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring\texample-keyring$' "$log_file" ||
+  grep -Eq $'^sudo\tpacman\t-S\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring\texample-keyring$' "$log_file" ||
     fail "update-keyring skips $listed and still refreshes the valid keyrings, and nothing else" "$(cat "$log_file")"
 done
 pass "update-keyring skips a platform list line naming anything but a keyring package, with a warning"
@@ -350,7 +350,7 @@ KEYRING_TEST_INSTALLED="example-keyring retired-keyring" KEYRING_TEST_SYNC=examp
   fail "update-keyring carries on past an installed keyring no repository carries" "$(cat "$test_tmp/retired.out")"
 grep -qF "Warning: skipping retired-keyring in $platform_keyrings: no configured repository carries it" "$test_tmp/retired.out" ||
   fail "update-keyring warns about a keyring no repository carries" "$(cat "$test_tmp/retired.out")"
-grep -Eq $'^sudo\tpacman\t-S\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring\texample-keyring$' "$log_file" ||
+grep -Eq $'^sudo\tpacman\t-S\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring\texample-keyring$' "$log_file" ||
   fail "update-keyring refreshes only the platform keyrings a repository carries" "$(cat "$log_file")"
 sync_line=$(grep -m1 -n $'^sudo\tpacman\t-Sy\t--noconfirm$' "$log_file" | cut -d: -f1 || true)
 lookup_line=$(grep -m1 -n $'^pacman\t-Si' "$log_file" | cut -d: -f1 || true)
@@ -359,13 +359,13 @@ lookup_line=$(grep -m1 -n $'^pacman\t-Si' "$log_file" | cut -d: -f1 || true)
 (( $(grep -c $'^sudo\tpacman\t-Sy' "$log_file" || true) == 1 )) ||
   fail "update-keyring syncs the databases once when platform keyrings are checked" "$(cat "$log_file")"
 
-# Every platform keyring retired: only Arch's and Omarchy's are refreshed.
+# Every platform keyring retired: only Arch's and Anarchy's are refreshed.
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
 KEYRING_TEST_INSTALLED="example-keyring retired-keyring" KEYRING_TEST_SYNC="" run_keyring >"$test_tmp/retired-all.out" 2>&1 ||
   fail "update-keyring carries on when no repository carries any platform keyring" "$(cat "$test_tmp/retired-all.out")"
-grep -Eq $'^sudo\tpacman\t-S\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring$' "$log_file" ||
-  fail "update-keyring refreshes Arch's and Omarchy's keyrings when every platform keyring is retired" "$(cat "$log_file")"
+grep -Eq $'^sudo\tpacman\t-S\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring$' "$log_file" ||
+  fail "update-keyring refreshes Arch's and Anarchy's keyrings when every platform keyring is retired" "$(cat "$log_file")"
 
 # A failed pre-sync stops before any platform keyring lookup or install.
 : >"$log_file"
@@ -393,7 +393,7 @@ KEYRING_TEST_PKG_MISSING=0 KEYRING_TEST_GPGCONF_STATUS=1 run_keyring >"$test_tmp
 
 grep -F "Keys are correct" "$test_tmp/populate.out" >/dev/null ||
   fail "update-keyring populates a missing keyring and reports success" "$(cat "$test_tmp/populate.out")"
-for expected in $'^wkd\tpkgs@omarchy.org$' $'pacman-key\t--add' 'lsign-key' $'pkg-add\tomarchy-keyring'; do
+for expected in $'^wkd\tpkgs@omarchy.org$' $'pacman-key\t--add' 'lsign-key' $'pkg-add\tanarchy-keyring'; do
   grep -Eq "$expected" "$log_file" ||
     fail "update-keyring populates a missing keyring and reports success" "$(cat "$log_file")"
 done
@@ -465,13 +465,13 @@ KEYRING_TEST_ARM=1 KEYRING_TEST_PLATFORM=aarch64 KEYRING_TEST_ALARM_TRUST= run_k
 grep -F "Keys are correct" "$test_tmp/arm-populate.out" >/dev/null ||
   fail "update-keyring populates an installed Arch Linux ARM keyring" "$(cat "$test_tmp/arm-populate.out")"
 populate_line=$(grep -nE $'^sudo\tpacman-key\t--populate\tarchlinuxarm$' "$log_file" | cut -d: -f1 || true)
-refresh_line=$(grep -nE $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring\tarchlinuxarm-keyring$' "$log_file" | cut -d: -f1 || true)
+refresh_line=$(grep -nE $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring\tarchlinuxarm-keyring$' "$log_file" | cut -d: -f1 || true)
 [[ -n $populate_line && -n $refresh_line ]] && (( populate_line < refresh_line )) ||
   fail "update-keyring populates an installed Arch Linux ARM keyring before the refresh" "$(cat "$log_file")"
 pass "update-keyring populates an installed Arch Linux ARM keyring before the refresh"
 
 # aarch64, package missing and the key only imported by pacman's prompt: add
-# the copy Omarchy ships, sign it, then install the package with the refresh.
+# the copy Anarchy ships, sign it, then install the package with the refresh.
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
 KEYRING_TEST_PLATFORM=aarch64 KEYRING_TEST_ALARM_TRUST=- run_keyring >"$test_tmp/arm-recv.out"
@@ -479,7 +479,7 @@ grep -F "Keys are correct" "$test_tmp/arm-recv.out" >/dev/null ||
   fail "update-keyring bootstraps a missing Arch Linux ARM keyring" "$(cat "$test_tmp/arm-recv.out")"
 for expected in $'^sudo\tpacman-key\t--add\t'"$ROOT/default/pacman/keys/$alarm_key"'\.asc$' \
   $'^sudo\tpacman-key\t--lsign-key\t'"$alarm_key"'$' \
-  $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tomarchy-keyring\tarchlinuxarm-keyring$'; do
+  $'^sudo\tpacman\t-Sy\t--needed\t--noconfirm\tarchlinux-keyring\tanarchy-keyring\tarchlinuxarm-keyring$'; do
   grep -Eq "$expected" "$log_file" ||
     fail "update-keyring bootstraps a missing Arch Linux ARM keyring" "$(cat "$log_file")"
 done
@@ -514,16 +514,16 @@ pass "update-keyring fails while the Arch Linux ARM key is untrusted"
 [[ ! -s $test_tmp/unexpected ]] || fail "update-keyring calls pacman only to look up a platform keyring" "$(cat "$test_tmp/unexpected")"
 pass "update-keyring calls pacman only to look up a platform keyring, after a sync"
 
-# An untrusted Omarchy key (present as pub:-) must not pass as "Keys are correct".
+# An untrusted Anarchy key (present as pub:-) must not pass as "Keys are correct".
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
-if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_ANARCHY_FIX=- run_keyring >"$test_tmp/omarchy-untrusted.out" 2>&1; then
-  fail "update-keyring fails while Omarchy's key is untrusted"
+if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_ANARCHY_FIX=- run_keyring >"$test_tmp/anarchy-untrusted.out" 2>&1; then
+  fail "update-keyring fails while Anarchy's key is untrusted"
 fi
-if grep -F "Keys are correct" "$test_tmp/omarchy-untrusted.out" >/dev/null; then
-  fail "update-keyring does not report success while Omarchy's key is untrusted" "$(cat "$test_tmp/omarchy-untrusted.out")"
+if grep -F "Keys are correct" "$test_tmp/anarchy-untrusted.out" >/dev/null; then
+  fail "update-keyring does not report success while Anarchy's key is untrusted" "$(cat "$test_tmp/anarchy-untrusted.out")"
 fi
-pass "update-keyring fails while Omarchy's key is untrusted"
+pass "update-keyring fails while Anarchy's key is untrusted"
 
 # A stray pubring.kbx created alongside non-empty pubring.gpg drops the master
 # key (no pub:u:) and breaks pacman with unknown trust. If staging the new
@@ -532,7 +532,7 @@ pass "update-keyring fails while Omarchy's key is untrusted"
 printf 'legacy keyring\n' >"$gnupg_dir/pubring.gpg"
 printf 'stray keybox\n' >"$gnupg_dir/pubring.kbx"
 printf 'original trustdb\n' >"$gnupg_dir/trustdb.gpg"
-printf '%s:4:\n' "$omarchy_key" >"$keyrings_dir/omarchy-trusted"
+printf '%s:4:\n' "$anarchy_key" >"$keyrings_dir/anarchy-trusted"
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
 if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_REBUILD_STATUS=1 run_keyring >"$test_tmp/repair-fail.out" 2>&1; then
@@ -581,7 +581,7 @@ import_line=$(grep -m1 -nE $'^sudo\tgpg\t.*--no-default-keyring\t--keyring\t'"$g
 rm_kbx_line=$(grep -m1 -nE $'^sudo\trm\t-f\t'"$gnupg_dir"$'/pubring\.kbx\t' "$log_file" | cut -d: -f1 || true)
 [[ -n $import_line && -n $rm_kbx_line ]] && (( import_line < rm_kbx_line )) ||
   fail "repair imports keybox-only keys into pubring.gpg before removing pubring.kbx" "$(cat "$log_file")"
-grep -Eq $'^sudo\tgpg\t.*--import-ownertrust\t'"$keyrings_dir"'/omarchy-trusted$' "$log_file" ||
+grep -Eq $'^sudo\tgpg\t.*--import-ownertrust\t'"$keyrings_dir"'/anarchy-trusted$' "$log_file" ||
   fail "repair re-imports installed *-trusted ownertrust files" "$(cat "$log_file")"
 grep -Eq $'^sudo\tgpg\t.*--check-trustdb$' "$log_file" ||
   fail "repair validates the staged trustdb before replacing trustdb.gpg" "$(cat "$log_file")"
@@ -601,7 +601,7 @@ KEYRING_TEST_MASTER_TRUST=u run_keyring >"$test_tmp/keep-kbx.out" 2>&1 ||
 [[ -f $gnupg_dir/pubring.kbx ]] || fail "update-keyring must not delete a pubring.kbx with a trusted master key"
 ! grep -Eq $'^sudo\tgpg\t.*--check-trustdb$' "$log_file" ||
   fail "update-keyring must not rebuild trustdb when pubring.kbx is healthy" "$(cat "$log_file")"
-rm -f "$gnupg_dir/pubring.gpg" "$gnupg_dir/pubring.kbx" "$gnupg_dir/trustdb.gpg" "$keyrings_dir/omarchy-trusted"
+rm -f "$gnupg_dir/pubring.gpg" "$gnupg_dir/pubring.kbx" "$gnupg_dir/trustdb.gpg" "$keyrings_dir/anarchy-trusted"
 pass "update-keyring leaves a healthy pubring.kbx with an ultimately trusted master key alone"
 
 # If pacman-key --populate fails after pubring.kbx has been removed, the pending
@@ -609,14 +609,14 @@ pass "update-keyring leaves a healthy pubring.kbx with an ultimately trusted mas
 printf 'real keyring\n' >"$gnupg_dir/pubring.gpg"
 printf 'stray keybox\n' >"$gnupg_dir/pubring.kbx"
 printf 'original trustdb\n' >"$gnupg_dir/trustdb.gpg"
-printf '40DFB630FF42BCFFB047046CF0134EE680CAC571:4:\n' >"$keyrings_dir/omarchy-trusted"
+printf '40DFB630FF42BCFFB047046CF0134EE680CAC571:4:\n' >"$keyrings_dir/anarchy-trusted"
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
 if KEYRING_TEST_ANARCHY_TRUST=- KEYRING_TEST_POPULATE_STATUS=1 run_keyring >"$test_tmp/repair-pop-fail.out" 2>&1; then
   fail "update-keyring fails when pacman-key --populate fails during repair"
 fi
-[[ ! -e $gnupg_dir/pubring.kbx && -f $gnupg_dir/.omarchy-populate-pending ]] ||
-  fail "failed --populate leaves .omarchy-populate-pending behind for retry"
+[[ ! -e $gnupg_dir/pubring.kbx && -f $gnupg_dir/.anarchy-populate-pending ]] ||
+  fail "failed --populate leaves .anarchy-populate-pending behind for retry"
 
 : >"$log_file"
 rm -f "$test_tmp/list-calls"
@@ -624,7 +624,7 @@ run_keyring >"$test_tmp/repair-pop-retry.out" 2>&1 ||
   fail "retry finishes pending pacman-key --populate after pubring.kbx is gone" "$(cat "$test_tmp/repair-pop-retry.out")"
 grep -Eq $'^sudo\tpacman-key\t--populate$' "$log_file" ||
   fail "retry did not rerun pacman-key --populate" "$(cat "$log_file")"
-[[ ! -e $gnupg_dir/.omarchy-populate-pending ]] ||
-  fail "successful retry did not clear .omarchy-populate-pending"
-rm -f "$gnupg_dir/pubring.gpg" "$gnupg_dir/trustdb.gpg" "$keyrings_dir/omarchy-trusted"
+[[ ! -e $gnupg_dir/.anarchy-populate-pending ]] ||
+  fail "successful retry did not clear .anarchy-populate-pending"
+rm -f "$gnupg_dir/pubring.gpg" "$gnupg_dir/trustdb.gpg" "$keyrings_dir/anarchy-trusted"
 pass "update-keyring retries interrupted pacman-key --populate on the next run"

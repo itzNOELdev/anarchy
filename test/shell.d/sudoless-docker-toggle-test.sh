@@ -3,7 +3,7 @@
 # Toggling sudoless Docker changes the docker group, which only takes effect on a
 # reboot. The setup/remove commands must flag the reboot and offer to do it now
 # (gum confirm), but defer it when ANARCHY_DEFER_REBOOT is set (the migration
-# reuses them inside `omarchy update`, where omarchy-update-restart handles it).
+# reuses them inside `anarchy update`, where anarchy-update-restart handles it).
 
 set -euo pipefail
 
@@ -36,14 +36,14 @@ cat >"$stub_bin/gum" <<'STUB'
 touch "${GUM_CALLED:?}"
 exit "${GUM_ANSWER:-0}"
 STUB
-cat >"$stub_bin/omarchy-system" <<'STUB'
+cat >"$stub_bin/anarchy-system" <<'STUB'
 #!/bin/bash
 [[ $1 == "reboot" ]] || exit 2
 touch "${REBOOT_CALLED:?}"
 STUB
 chmod +x "$stub_bin"/*
 
-reboot_flag="$home/.local/state/omarchy/reboot-required"
+reboot_flag="$home/.local/state/anarchy/reboot-required"
 gum_called="$test_dir/gum-called"
 reboot_called="$test_dir/reboot-called"
 gpasswd_calls="$test_dir/gpasswd-calls"
@@ -58,7 +58,7 @@ run() { # setup|remove STUB_GROUPS GUM_ANSWER DEFER(0|1)
     GUM_CALLED="$gum_called" REBOOT_CALLED="$reboot_called" \
     GPASSWD_CALLS="$gpasswd_calls" USERMOD_CALLS="$usermod_calls" \
     PATH="$stub_bin:$ROOT/bin:$PATH" "${defer_env[@]}" \
-    bash "$ROOT/bin/omarchy-security-sudoless-docker" "${args[@]}" >/dev/null 2>&1
+    bash "$ROOT/bin/anarchy-security-sudoless-docker" "${args[@]}" >/dev/null 2>&1
 }
 
 # Remove, interactive, reboot confirmed -> group removed, flag set, reboot fired.

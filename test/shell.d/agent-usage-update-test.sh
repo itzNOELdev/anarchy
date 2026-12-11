@@ -10,33 +10,33 @@ trap 'rm -rf "$TEST_HOME" "$FAKE_ANARCHY"' EXIT
 
 mkdir -p "$FAKE_ANARCHY/bin"
 
-cat >"$FAKE_ANARCHY/bin/omarchy-agent-usage-good" <<'EOF'
+cat >"$FAKE_ANARCHY/bin/anarchy-agent-usage-good" <<'EOF'
 #!/bin/bash
 echo '{"schemaVersion":1,"id":"good","name":"Good Agent","totalPrompts":3}'
 EOF
 
-cat >"$FAKE_ANARCHY/bin/omarchy-agent-usage-noisy" <<'EOF'
+cat >"$FAKE_ANARCHY/bin/anarchy-agent-usage-noisy" <<'EOF'
 #!/bin/bash
 echo "this is not json"
 EOF
 
-cat >"$FAKE_ANARCHY/bin/omarchy-agent-usage-skipped" <<'EOF'
+cat >"$FAKE_ANARCHY/bin/anarchy-agent-usage-skipped" <<'EOF'
 #!/bin/bash
 echo '{"id":"skipped"}'
 EOF
 
 # The updater itself lives in the same namespace as the collectors it globs.
-cat >"$FAKE_ANARCHY/bin/omarchy-agent-usage-update" <<'EOF'
+cat >"$FAKE_ANARCHY/bin/anarchy-agent-usage-update" <<'EOF'
 #!/bin/bash
 echo '{"id":"update"}'
 EOF
 
-chmod +x "$FAKE_ANARCHY/bin/"omarchy-agent-usage-*
+chmod +x "$FAKE_ANARCHY/bin/"anarchy-agent-usage-*
 
-usage_dir="$TEST_HOME/.local/state/omarchy/agents/usage"
+usage_dir="$TEST_HOME/.local/state/anarchy/agents/usage"
 
 HOME="$TEST_HOME" ANARCHY_PATH="$FAKE_ANARCHY" XDG_STATE_HOME="" \
-  "$ROOT/bin/omarchy-agent-usage-update" --except skipped 2>/dev/null && fail "update reports a failing collector"
+  "$ROOT/bin/anarchy-agent-usage-update" --except skipped 2>/dev/null && fail "update reports a failing collector"
 pass "update reports a failing collector"
 
 [[ $(jq -r '.name' "$usage_dir/good.json") == "Good Agent" ]] ||
@@ -56,7 +56,7 @@ pass "update skips agents excluded with --except"
 pass "update does not treat itself as a collector"
 
 HOME="$TEST_HOME" ANARCHY_PATH="$FAKE_ANARCHY" XDG_STATE_HOME="" \
-  "$ROOT/bin/omarchy-agent-usage-update" skipped 2>/dev/null ||
+  "$ROOT/bin/anarchy-agent-usage-update" skipped 2>/dev/null ||
   fail "update succeeds when the requested collectors all pass"
 pass "update succeeds when the requested collectors all pass"
 
@@ -66,7 +66,7 @@ pass "update with agent arguments only runs the named collectors"
 
 rm -rf "$usage_dir"
 if output=$(HOME="$TEST_HOME" ANARCHY_PATH="$FAKE_ANARCHY" XDG_STATE_HOME="" \
-  "$ROOT/bin/omarchy-agent-usage-update" --except '' 2>&1); then
+  "$ROOT/bin/anarchy-agent-usage-update" --except '' 2>&1); then
   fail "update refuses an empty --except"
 fi
 [[ $output == "--except needs an agent" && ! -e $usage_dir/good.json ]] ||
@@ -78,7 +78,7 @@ pass "update refuses an empty --except before collecting anything"
 POOL="$TEST_HOME/pool"
 mkdir -p "$POOL/bin" "$POOL/running"
 for i in 1 2 3 4 5 6; do
-  cat >"$POOL/bin/omarchy-agent-usage-slow$i" <<COLLECTOR
+  cat >"$POOL/bin/anarchy-agent-usage-slow$i" <<COLLECTOR
 #!/bin/bash
 touch "$POOL/running/\$\$"
 ls "$POOL/running" | wc -l >>"$POOL/counts"
@@ -88,11 +88,11 @@ rm "$POOL/running/\$\$"
 echo '{"id":"slow$i"}'
 COLLECTOR
 done
-chmod +x "$POOL/bin/"omarchy-agent-usage-*
+chmod +x "$POOL/bin/"anarchy-agent-usage-*
 
 rm -rf "$usage_dir"
 HOME="$TEST_HOME" ANARCHY_PATH="$POOL" XDG_STATE_HOME="" \
-  "$ROOT/bin/omarchy-agent-usage-update" 2>/dev/null &&
+  "$ROOT/bin/anarchy-agent-usage-update" 2>/dev/null &&
   fail "update reports a collector that failed while others waited their turn"
 most=$(sort -n "$POOL/counts" | tail -1)
 written=$(find "$usage_dir" -name 'slow*.json' | wc -l)
@@ -101,7 +101,7 @@ written=$(find "$usage_dir" -name 'slow*.json' | wc -l)
 pass "update runs two collectors at a time and still runs them all"
 
 HOME="$TEST_HOME" ANARCHY_PATH="$POOL" XDG_STATE_HOME="" \
-  "$ROOT/bin/omarchy-agent-usage-update" --except slow1 2>/dev/null ||
+  "$ROOT/bin/anarchy-agent-usage-update" --except slow1 2>/dev/null ||
   fail "update succeeds when every collector that waited its turn passed"
 pass "update succeeds when every collector that waited its turn passed"
 
@@ -109,23 +109,23 @@ pass "update succeeds when every collector that waited its turn passed"
 # do the scanning, so they have to inherit that.
 IDLE="$TEST_HOME/idle"
 mkdir -p "$IDLE/bin"
-cat >"$IDLE/bin/omarchy-agent-usage-idle" <<COLLECTOR
+cat >"$IDLE/bin/anarchy-agent-usage-idle" <<COLLECTOR
 #!/bin/bash
 chrt -p \$\$ >"$IDLE/cpu"
 ionice -p \$\$ >"$IDLE/io"
 echo '{"id":"idle"}'
 COLLECTOR
 # The alert after them holds the lock account commands wait on, so it must not.
-cat >"$IDLE/bin/omarchy-agent-account-state" <<STATE
+cat >"$IDLE/bin/anarchy-agent-account-state" <<STATE
 #!/bin/bash
 chrt -p \$\$ >"$IDLE/\$1"
 STATE
 chmod +x "$IDLE/bin/"*
-mkdir -p "$TEST_HOME/.local/state/omarchy/agents/accounts"
-touch "$TEST_HOME/.local/state/omarchy/agents/accounts/claude.json"
+mkdir -p "$TEST_HOME/.local/state/anarchy/agents/accounts"
+touch "$TEST_HOME/.local/state/anarchy/agents/accounts/claude.json"
 
 HOME="$TEST_HOME" ANARCHY_PATH="$IDLE" XDG_STATE_HOME="" \
-  "$ROOT/bin/omarchy-agent-usage-update" 2>/dev/null ||
+  "$ROOT/bin/anarchy-agent-usage-update" 2>/dev/null ||
   fail "update runs a collector at idle priority"
 [[ $(<"$IDLE/cpu") == *SCHED_IDLE* && $(<"$IDLE/io") == idle* ]] ||
   fail "update runs its collectors at idle CPU and I/O priority" "$(<"$IDLE/cpu") / $(<"$IDLE/io")"

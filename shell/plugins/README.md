@@ -1,47 +1,47 @@
 # First-party plugins
 
-These plugins ship with Omarchy and are discovered by the shell at startup.
+These plugins ship with Anarchy and are discovered by the shell at startup.
 They use the same `manifest.json` contract as third-party plugins; the
 only difference is that the shell flags them with `__isFirstParty: true`.
 First-party non-bar plugins are enabled unless listed in `disabledPlugins[]`;
-`omarchy.bar` is the default bar option and becomes inactive only while another
+`anarchy.bar` is the default bar option and becomes inactive only while another
 `kind: "bar"` plugin is selected. Services and keep-loaded panels are mounted
 at startup; other panels, overlays, and menus are loaded on demand.
 
 User-installed plugins live alongside these conceptually but on disk under
-`~/.config/omarchy/plugins/<plugin-id>/` rather than in this directory.
+`~/.config/anarchy/plugins/<plugin-id>/` rather than in this directory.
 
 | Plugin        | id                        | kinds                   | entry point                           |
 |---------------|---------------------------|-------------------------|---------------------------------------|
-| Bar           | `omarchy.bar`             | `bar`                   | `bar/Bar.qml`                         |
-| Image picker  | `omarchy.image-picker`    | `overlay`               | `image-picker/ImagePicker.qml`        |
-| Emojis        | `omarchy.emojis`          | `overlay`               | `emojis/Emojis.qml`                   |
-| Clipboard mgr | `omarchy.clipboard`       | `overlay`               | `clipboard/Clipboard.qml`             |
-| Reminders     | `omarchy.reminders`       | `overlay`               | `reminders/ReminderFlow.qml`          |
-| Omarchy menu  | `omarchy.menu`            | `menu`, `bar-widget`    | `menu/Menu.qml`, `menu/BarWidget.qml` |
-| Notifications | `omarchy.notifications`   | `service`               | `notifications/Service.qml`           |
-| Audio         | `omarchy.audio`           | `bar-widget`            | `panels/audio/Panel.qml`              |
-| Shure MV7+    | `omarchy.mv7plus`         | `bar-widget`            | `panels/mv7plus/Panel.qml`            |
-| Bluetooth     | `omarchy.bluetooth`       | `bar-widget`            | `panels/bluetooth/Panel.qml`          |
-| Clock         | `omarchy.clock`           | `bar-widget`            | `panels/clock/BarWidget.qml`          |
-| Elsewhen      | `omarchy.elsewhen`        | `bar-widget`            | `panels/elsewhen/Panel.qml`           |
-| Monitor       | `omarchy.monitor`         | `bar-widget`            | `panels/monitor/Panel.qml`            |
-| Network       | `omarchy.network`         | `bar-widget`            | `panels/network/Panel.qml`            |
-| Power         | `omarchy.power`           | `bar-widget`            | `panels/power/Panel.qml`              |
-| Tailscale     | `omarchy.tailscale`       | `bar-widget`            | `panels/tailscale/Panel.qml`          |
-| Agents   | `omarchy.agents`     | `bar-widget`            | `agents/Panel.qml`               |
-| Local models | `omarchy.local-models` | `service`           | `local-models/Models.qml`             |
-| Weather       | `omarchy.weather`         | `bar-widget`            | `panels/weather/BarWidget.qml`        |
-| Media         | `omarchy.media`           | `service`, `bar-widget` | `services/media/Service.qml`, `services/media/BarWidget.qml` |
-| Battery       | `omarchy.battery`         | `service`               | `services/battery/Service.qml`        |
-| Idle          | `omarchy.idle`            | `service`               | `services/idle/Service.qml`           |
-| Night light   | `omarchy.nightlight`      | `service`               | `services/nightlight/Service.qml`     |
-| Remote session | `omarchy.remote-session` | `service`               | `services/remote-session/Service.qml` |
-| Lock screen   | `omarchy.lock`            | `service`               | `lock/Service.qml`                    |
-| Fingerprint   | `omarchy.fingerprint`     | `panel`                 | `panels/fingerprint/Panel.qml`        |
-| OSD           | `omarchy.osd`             | `panel`                 | `osd/Osd.qml`                         |
-| Polkit agent  | `omarchy.polkit`          | `service`               | `polkit/PolkitAgent.qml`              |
-| Dock          | `omarchy.dock`            | `service`               | `dock/Dock.qml`                       |
+| Bar           | `anarchy.bar`             | `bar`                   | `bar/Bar.qml`                         |
+| Image picker  | `anarchy.image-picker`    | `overlay`               | `image-picker/ImagePicker.qml`        |
+| Emojis        | `anarchy.emojis`          | `overlay`               | `emojis/Emojis.qml`                   |
+| Clipboard mgr | `anarchy.clipboard`       | `overlay`               | `clipboard/Clipboard.qml`             |
+| Reminders     | `anarchy.reminders`       | `overlay`               | `reminders/ReminderFlow.qml`          |
+| Anarchy menu  | `anarchy.menu`            | `menu`, `bar-widget`    | `menu/Menu.qml`, `menu/BarWidget.qml` |
+| Notifications | `anarchy.notifications`   | `service`               | `notifications/Service.qml`           |
+| Audio         | `anarchy.audio`           | `bar-widget`            | `panels/audio/Panel.qml`              |
+| Shure MV7+    | `anarchy.mv7plus`         | `bar-widget`            | `panels/mv7plus/Panel.qml`            |
+| Bluetooth     | `anarchy.bluetooth`       | `bar-widget`            | `panels/bluetooth/Panel.qml`          |
+| Clock         | `anarchy.clock`           | `bar-widget`            | `panels/clock/BarWidget.qml`          |
+| Elsewhen      | `anarchy.elsewhen`        | `bar-widget`            | `panels/elsewhen/Panel.qml`           |
+| Monitor       | `anarchy.monitor`         | `bar-widget`            | `panels/monitor/Panel.qml`            |
+| Network       | `anarchy.network`         | `bar-widget`            | `panels/network/Panel.qml`            |
+| Power         | `anarchy.power`           | `bar-widget`            | `panels/power/Panel.qml`              |
+| Tailscale     | `anarchy.tailscale`       | `bar-widget`            | `panels/tailscale/Panel.qml`          |
+| Agents   | `anarchy.agents`     | `bar-widget`            | `agents/Panel.qml`               |
+| Local models | `anarchy.local-models` | `service`           | `local-models/Models.qml`             |
+| Weather       | `anarchy.weather`         | `bar-widget`            | `panels/weather/BarWidget.qml`        |
+| Media         | `anarchy.media`           | `service`, `bar-widget` | `services/media/Service.qml`, `services/media/BarWidget.qml` |
+| Battery       | `anarchy.battery`         | `service`               | `services/battery/Service.qml`        |
+| Idle          | `anarchy.idle`            | `service`               | `services/idle/Service.qml`           |
+| Night light   | `anarchy.nightlight`      | `service`               | `services/nightlight/Service.qml`     |
+| Remote session | `anarchy.remote-session` | `service`               | `services/remote-session/Service.qml` |
+| Lock screen   | `anarchy.lock`            | `service`               | `lock/Service.qml`                    |
+| Fingerprint   | `anarchy.fingerprint`     | `panel`                 | `panels/fingerprint/Panel.qml`        |
+| OSD           | `anarchy.osd`             | `panel`                 | `osd/Osd.qml`                         |
+| Polkit agent  | `anarchy.polkit`          | `service`               | `polkit/PolkitAgent.qml`              |
+| Dock          | `anarchy.dock`            | `service`               | `dock/Dock.qml`                       |
 
 First-party bar-only widgets also carry manifests next to their QML files,
 e.g. `bar/widgets/Workspaces.manifest.json`. Rich popup widgets live in their
@@ -50,26 +50,26 @@ own plugin directories, each with its own `manifest.json`.
 ## Bar
 
 The built-in status bar and default full-bar option. Layout lives in the
-top-level `bar:` subtree of `~/.config/omarchy/shell.json` (with the shell
-providing [`config/omarchy/shell.json`](../../config/omarchy/shell.json) when
+top-level `bar:` subtree of `~/.config/anarchy/shell.json` (with the shell
+providing [`config/anarchy/shell.json`](../../config/anarchy/shell.json) when
 the user has no file). See [`bar/README.md`](bar/README.md) for the widget catalogue
 and customization schema.
 
 ## Image picker
 
-Fullscreen image-grid selector overlay. Used by `omarchy-menu-images`
-(wallpaper picker) and `omarchy-theme-switcher` (theme picker) and any
+Fullscreen image-grid selector overlay. Used by `anarchy-menu-images`
+(wallpaper picker) and `anarchy-theme-switcher` (theme picker) and any
 other caller that wants to present a directory of images with previews.
 
 Two ways to drive it:
 
-- Shell-level summon: `omarchy-shell shell summon omarchy.image-picker '<jsonPayload>'`.
+- Shell-level summon: `anarchy-shell shell summon anarchy.image-picker '<jsonPayload>'`.
   The payload can carry `imageDirs`, `imageRows`, `selectedImage`,
   `selectionFile`, `doneFile`, `showLabels`, `filterable`. Best for
   in-shell callers that already speak JSON.
-- Direct IPC target: `omarchy-shell image-selector open <imageDirs> <imageRowsB64> <selectedImage> <selectionFile> <doneFile> <showLabels> <filterable>`.
+- Direct IPC target: `anarchy-shell image-selector open <imageDirs> <imageRowsB64> <selectedImage> <selectionFile> <doneFile> <showLabels> <filterable>`.
   Positional args; `imageRowsB64` is base64-encoded so embedded newlines /
-  tabs survive the bash argv handoff. This is what `omarchy-menu-images`
+  tabs survive the bash argv handoff. This is what `anarchy-menu-images`
   uses. Colors come from the central shell theme singleton; there is no
   per-call override surface.
 
@@ -87,8 +87,8 @@ The carousel renders only the slices that fit on the screen plus one prefetch sl
 ## Lock screen
 
 Session-lock surface using Quickshell's native `WlSessionLock` and two
-separate PAM services: `omarchy-lock-password` for password auth and,
-only when fingerprints are enrolled, `omarchy-lock-fingerprint` for
+separate PAM services: `anarchy-lock-password` for password auth and,
+only when fingerprints are enrolled, `anarchy-lock-fingerprint` for
 fingerprint auth. It mirrors the previous lock screen field dimensions,
 colors, blurred wallpaper, placeholder, and Hyprland-driven corners.
 The plugin sets `keepLoaded: true` so a plugin hot-reload (for example
@@ -97,33 +97,33 @@ client while Hyprland still holds the session lock.
 
 ## Fingerprint
 
-Full-screen fingerprint setup, summoned by `omarchy-security-fingerprint`: a fingerprint on a darkened scrim whose ridges light up as the touches come in, over one status line. It opens and signs off on a scratchy transmission. The panel registers the next free finger by running `omarchy-setup-security-fingerprint-enroll` through `pkexec`, which installs the packages, enrolls, asks for a verifying touch and sets up PAM for sudo, polkit and the lock screen, printing one event per line; `EnrollmentModel.js` validates those lines. A failure one line can't explain closes the panel and opens the run's log (`~/.local/state/omarchy/fingerprint.log`) in a floating terminal, and a reader its platform keeps off hands over to `omarchy-security-fingerprint --terminal`. Summon it with `{"demo": true}` or `{"demo": "fail"}` to look at it without touching root or the reader.
+Full-screen fingerprint setup, summoned by `anarchy-security-fingerprint`: a fingerprint on a darkened scrim whose ridges light up as the touches come in, over one status line. It opens and signs off on a scratchy transmission. The panel registers the next free finger by running `anarchy-setup-security-fingerprint-enroll` through `pkexec`, which installs the packages, enrolls, asks for a verifying touch and sets up PAM for sudo, polkit and the lock screen, printing one event per line; `EnrollmentModel.js` validates those lines. A failure one line can't explain closes the panel and opens the run's log (`~/.local/state/anarchy/fingerprint.log`) in a floating terminal, and a reader its platform keeps off hands over to `anarchy-security-fingerprint --terminal`. Summon it with `{"demo": true}` or `{"demo": "fail"}` to look at it without touching root or the reader.
 
 ## Polkit agent
 
 Theme-aware authentication dialog for privileged actions. It uses
 Quickshell's native `Quickshell.Services.Polkit.PolkitAgent` backend and
-runs inside the long-lived `omarchy-shell` process, replacing the old
+runs inside the long-lived `anarchy-shell` process, replacing the old
 `polkit-gnome-authentication-agent-1` autostart.
 
 ## Dock
 
-App dock shown on floating workspaces, and hidden on tiled ones and behind a fullscreen window. Floating is not a Hyprland layout, so the dock reads each workspace's mode through `omarchy-hyprland-workspace-layout-current`, caches it, and is told to read again over `omarchy-shell omarchy.dock refresh` by the layout commands. `omarchy-shell omarchy.dock apps` toggles its grid of every app.
+App dock shown on floating workspaces, and hidden on tiled ones and behind a fullscreen window. Floating is not a Hyprland layout, so the dock reads each workspace's mode through `anarchy-hyprland-workspace-layout-current`, caches it, and is told to read again over `anarchy-shell anarchy.dock refresh` by the layout commands. `anarchy-shell anarchy.dock apps` toggles its grid of every app.
 
-Its settings live in the `dock:` subtree of `shell.json`: `position` (`top`, `bottom`, `left` or `right`) and `pinned` (desktop ids). A `shell.json` without pins uses the defaults. `omarchy dock` sets both.
+Its settings live in the `dock:` subtree of `shell.json`: `position` (`top`, `bottom`, `left` or `right`) and `pinned` (desktop ids). A `shell.json` without pins uses the defaults. `anarchy dock` sets both.
 
-## Omarchy menu
+## Anarchy menu
 
-Quickshell-powered Omarchy command menu.
+Quickshell-powered Anarchy command menu.
 The menu UI lives in `menu/Menu.qml` as a first-party `menu` plugin and is
-summoned through the shell (`omarchy-shell shell summon omarchy.menu ...`),
-so it shares the long-running `omarchy-shell` process instead of starting a
+summoned through the shell (`anarchy-shell shell summon anarchy.menu ...`),
+so it shares the long-running `anarchy-shell` process instead of starting a
 second Quickshell instance.
 
 The menu definition lives outside the shell host code:
 
-- defaults: `default/omarchy/omarchy-menu.jsonc`
-- user extensions: `~/.config/omarchy/extensions/omarchy-menu.jsonc`
+- defaults: `default/anarchy/anarchy-menu.jsonc`
+- user extensions: `~/.config/anarchy/extensions/anarchy-menu.jsonc`
 
 The shell parses both JSONC files at startup (with `watchChanges: true`
 so edits take effect without a restart), evaluates `when:` / `checked:`
@@ -134,4 +134,4 @@ keybind → IPC → visible path costs ~30ms cold.
 
 ## Coming soon
 
-- `omarchy.theme-switcher` — folds theme switching into the shell.
+- `anarchy.theme-switcher` — folds theme switching into the shell.

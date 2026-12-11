@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# anarchy:summary=Prompt for confirmation before starting an update
+
+gum style --border normal --padding "1 2" \
+  "$(anarchy-i18n update.ready)" \
+  "" \
+  "• $(anarchy-i18n update.cannotStop)" \
+  "• $(anarchy-i18n update.connectPower)" \
+  "" \
+  "$(anarchy-i18n update.whatsNew "https://github.com/omacom/omarchy/releases/latest")"
+
+echo
+
+if ! gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n update.continue)"; then
+  echo "$(anarchy-i18n update.cancelled)"
+  exit 1
+fi

@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# anarchy:summary=Toggle suspend availability in the system menu
+
+if anarchy-sleep-disabled; then
+  anarchy-notification-send -g 󰒲 "$(anarchy-i18n suspend.turnedOffOnMachine)"
+  exit 0
+fi
+
+anarchy-toggle suspend-off
+
+if anarchy-toggle-enabled suspend-off; then
+  anarchy-notification-send -g 󰒲 "$(anarchy-i18n suspend.removedFromMenu)"
+else
+  anarchy-notification-send -g 󰒲 "$(anarchy-i18n suspend.availableInMenu)"
+fi

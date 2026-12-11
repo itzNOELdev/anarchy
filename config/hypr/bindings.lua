@@ -2,12 +2,12 @@
 -- o.bind or replace defaults with o.rebind.
 
 -- See current bindings and descriptions:
---   omarchy menu keybindings --print
+--   anarchy menu keybindings --print
 
--- To disable every Omarchy default binding, set this in
--- ~/.config/hypr/hyprland.lua before require("default.hypr.omarchy"), then add
+-- To disable every Anarchy default binding, set this in
+-- ~/.config/hypr/hyprland.lua before require("default.hypr.anarchy"), then add
 -- only the bindings you want below:
---   omarchy_default_bindings = false
+--   anarchy_default_bindings = false
 
 -- Add a new binding. xdg-terminal-exec opens the default terminal.
 -- o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh your-server")
@@ -21,4 +21,4 @@
 
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
--- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
+-- o.bind("SUPER + PERIOD", nil, { panel = "anarchy.emojis" })

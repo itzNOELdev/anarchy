@@ -14,7 +14,7 @@
     <!-- Titlebar band. -->
     <path d="M77.5 114Q77.5 93.5 98 93.5H414Q434.5 93.5 434.5 114V162H77.5Z" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
     <path d="M77.5 114Q77.5 93.5 98 93.5H414Q434.5 93.5 434.5 114V162H77.5Z" fill="url(#main)"/>
-    <!-- Window buttons on the right, as Omarchy's titlebars. -->
+    <!-- Window buttons on the right, as Anarchy's titlebars. -->
     <circle cx="362" cy="128" r="11" fill="{{ icon_body }}" opacity=".75"/>
     <circle cx="398" cy="128" r="11" fill="{{ icon_mark }}"/>
     <!-- Centered app mark inside the window. -->

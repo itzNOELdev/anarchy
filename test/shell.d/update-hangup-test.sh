@@ -13,20 +13,20 @@ export XDG_RUNTIME_DIR="$boundary_tmp/runtime"
 mkdir -m 700 "$XDG_RUNTIME_DIR"
 export HOME="$SUDO_TEST_HOME"
 unset ANARCHY_UPDATE_LOGGED ANARCHY_UPDATE_LOCK_FD
-for command in omarchy-update omarchy-update-lock; do
+for command in anarchy-update anarchy-update-lock; do
   rm -f "$SUDO_TEST_ROOT/bin/$command"
   copy_boundary_file "bin/$command"
 done
-sed -i "s#/tmp/omarchy-update\.log#$boundary_tmp/transcript#" "$SUDO_TEST_ROOT/bin/omarchy-update"
-rm -f "$SUDO_TEST_ROOT/bin/omarchy-update-confirm"
-cat >"$SUDO_TEST_ROOT/bin/omarchy-update-confirm" <<'STUB'
+sed -i "s#/tmp/anarchy-update\.log#$boundary_tmp/transcript#" "$SUDO_TEST_ROOT/bin/anarchy-update"
+rm -f "$SUDO_TEST_ROOT/bin/anarchy-update-confirm"
+cat >"$SUDO_TEST_ROOT/bin/anarchy-update-confirm" <<'STUB'
 #!/bin/bash
 printf '%s\n' "$$" >"$PROMPT_PID_FILE"
 exec "$TEST_GUM" confirm 'Continue with update?'
 STUB
-chmod +x "$SUDO_TEST_ROOT/bin/omarchy-update-confirm"
+chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-confirm"
 
-python3 - "$SUDO_TEST_ROOT/bin/omarchy-update" "$boundary_tmp" <<'PY'
+python3 - "$SUDO_TEST_ROOT/bin/anarchy-update" "$boundary_tmp" <<'PY'
 import ctypes
 import fcntl
 import os
@@ -95,7 +95,7 @@ try:
             os.close(master)
         until(lambda _: not alive(prompt), mode + ': gum survived terminal loss')
         def lock_free(_):
-            lock = os.open(os.environ['XDG_RUNTIME_DIR'] + '/omarchy-update.lock', os.O_WRONLY)
+            lock = os.open(os.environ['XDG_RUNTIME_DIR'] + '/anarchy-update.lock', os.O_WRONLY)
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 return True
@@ -130,14 +130,14 @@ PY
 
 # The trusted logger shell must not change the shell seen by update steps,
 # and the added trailing command must preserve the update's exit status.
-rm -f "$SUDO_TEST_ROOT/bin/omarchy-update-requires-free-space"
-cat >"$SUDO_TEST_ROOT/bin/omarchy-update-requires-free-space" <<'STUB'
+rm -f "$SUDO_TEST_ROOT/bin/anarchy-update-requires-free-space"
+cat >"$SUDO_TEST_ROOT/bin/anarchy-update-requires-free-space" <<'STUB'
 #!/bin/bash
 actual_shell=$(/usr/bin/printenv SHELL) || actual_shell=unset
 [[ $actual_shell == "$EXPECTED_SHELL" ]] || exit 91
 exit 37
 STUB
-chmod +x "$SUDO_TEST_ROOT/bin/omarchy-update-requires-free-space"
+chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-requires-free-space"
 for shell_mode in exported unset; do
   (
     if [[ $shell_mode == "exported" ]]; then
@@ -147,7 +147,7 @@ for shell_mode in exported unset; do
       export EXPECTED_SHELL=unset
     fi
     status=0
-    "$SUDO_TEST_ROOT/bin/omarchy-update" >"$boundary_tmp/shell-$shell_mode.log" 2>&1 || status=$?
+    "$SUDO_TEST_ROOT/bin/anarchy-update" >"$boundary_tmp/shell-$shell_mode.log" 2>&1 || status=$?
     (( status == 37 )) || fail "logger preserves $shell_mode SHELL and exit status" "$(<"$boundary_tmp/shell-$shell_mode.log")"
   )
   pass "logger preserves $shell_mode SHELL and exit status"

@@ -1,5 +1,5 @@
 {
-  "name": "Omarchy",
+  "name": "Anarchy",
   "base": "{{ theme_type }}",
   "overrides": {
     "claude": "{{ accent }}",

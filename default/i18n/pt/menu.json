@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Atalhos"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Canal"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Reiniciar para o Tiny",
-    "description": "Apenas o Hyprland, para pouca memória ou como via de regresso. Sem bloqueio ao suspender. Até omarchy system tiny off"
+    "description": "Apenas o Hyprland, para pouca memória ou como via de regresso. Sem bloqueio ao suspender. Até anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

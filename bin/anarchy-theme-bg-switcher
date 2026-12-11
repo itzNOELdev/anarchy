@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# anarchy:summary=Open the Anarchy background switcher
+# anarchy:group=theme
+# anarchy:name=bg-switcher
+# anarchy:aliases=anarchy background
+
+print_rows=false
+if [[ ${1:-} == "--print-rows" ]]; then
+  print_rows=true
+  shift
+fi
+
+theme_name=$(cat "$HOME/.local/state/anarchy/current/theme.name" 2>/dev/null)
+current_background=$(readlink -f "$HOME/.local/state/anarchy/current/background" 2>/dev/null)
+
+if [[ $print_rows == "true" ]]; then
+  exec anarchy-menu-images \
+    --lazy-thumbnails \
+    --print-rows \
+    --selected "$current_background" \
+    "$HOME/.local/state/anarchy/current/theme/backgrounds" \
+    "$HOME/.config/anarchy/backgrounds/$theme_name"
+else
+  anarchy-menu-images \
+    --selected "$current_background" \
+    "$HOME/.local/state/anarchy/current/theme/backgrounds" \
+    "$HOME/.config/anarchy/backgrounds/$theme_name"
+  status=$?
+
+  if (( status == 3 )); then
+    anarchy-notification-send "$(anarchy-i18n theme.noBackground)" -t 2000
+  fi
+
+  exit "$status"
+fi

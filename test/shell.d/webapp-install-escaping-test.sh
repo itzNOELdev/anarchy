@@ -12,7 +12,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 mock_bin="$test_tmp/bin"
 mkdir -p "$mock_bin"
 
-cat >"$mock_bin/omarchy-launch-webapp" <<'SH'
+cat >"$mock_bin/anarchy-launch-webapp" <<'SH'
 #!/bin/bash
 printf '%s\n' "$@" >>"$ANARCHY_TEST_ARGV"
 SH
@@ -25,7 +25,7 @@ export ANARCHY_TEST_ARGV="$test_tmp/argv"
 applications="$HOME/.local/share/applications"
 
 install_webapp() {
-  bash "$ROOT/bin/omarchy-webapp-install" "$@" >/dev/null
+  bash "$ROOT/bin/anarchy-webapp-install" "$@" >/dev/null
 }
 
 desktop_value() {
@@ -55,7 +55,7 @@ dollar_file="$applications/Dollar App.desktop"
 
 [[ -f $dollar_file ]] || fail "web app install writes a desktop entry"
 
-[[ $(desktop_value "$dollar_file" Exec) == 'omarchy-launch-webapp "https://example.com/a\\$b"' ]] ||
+[[ $(desktop_value "$dollar_file" Exec) == 'anarchy-launch-webapp "https://example.com/a\\$b"' ]] ||
   fail "Exec escapes the backslash its own quoting introduced" "$(desktop_value "$dollar_file" Exec)"
 pass "Exec escapes the backslash its own quoting introduced"
 

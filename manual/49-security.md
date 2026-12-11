@@ -4,7 +4,7 @@ Omarchy takes security extremely seriously. This is meant to be an operating sys
 
 - **The current Omarchy ISO encrypts your system and files.** It uses LUKS, the standard Linux disk encryption. Your disk password protects your files if your computer is lost or stolen. Older installs may have been set up without encryption.
 - **The firewall is on.** All incoming traffic is blocked except the little a home network needs. See [the firewall](#the-firewall).
-- **Security fixes arrive quickly.** Arch, the distribution Omarchy is built on, is a rolling distribution, so a fix for any vulnerability is available as soon as it's packaged. Run `omarchy update` and you have it.
+- **Security fixes arrive quickly.** Arch, the distribution Omarchy is built on, is a rolling distribution, so a fix for any vulnerability is available as soon as it's packaged. Run `anarchy update` and you have it.
 - **Your software comes from a short list of sources.** See [where your software comes from](#where-your-software-comes-from).
 
 The rest of this chapter is what you can change: your passwords, when the machine asks for them, how to hand a machine on, and Secure Boot. For fingerprint and FIDO2 login, see [hardware authentication](38-hardware-authentication.md).
@@ -15,11 +15,11 @@ An encrypted install has two passwords: one unlocks the drive at boot, the other
 
 - On a machine without drive encryption, it changes just your login password.
 - If a change is interrupted, run _Update > Password_ again. It asks for the password that unlocks the drive now, finishes the change, and sets your login password to it.
-- To change the password of another encrypted drive, run `omarchy drive password` in a terminal.
+- To change the password of another encrypted drive, run `anarchy drive password` in a terminal.
 
 ## Passwordless sudo
 
-Sometimes you want `sudo` to stop asking, most often when an AI agent is doing a long stretch of system work for you. _Setup > Security > Passwordless Sudo_ asks how long to allow access: **15 minutes**, **1 Hour**, **1 Day**, or **Permanently**. A red warning icon appears beside the other indicators in the top bar while access is active. Click it or run the command again to turn access off. You can also pass your own number of minutes (from 1 to 1440) with `omarchy security passwordless sudo 30`, or use `omarchy security passwordless sudo permanent`.
+Sometimes you want `sudo` to stop asking, most often when an AI agent is doing a long stretch of system work for you. _Setup > Security > Passwordless Sudo_ asks how long to allow access: **15 minutes**, **1 Hour**, **1 Day**, or **Permanently**. A red warning icon appears beside the other indicators in the top bar while access is active. Click it or run the command again to turn access off. You can also pass your own number of minutes (from 1 to 1440) with `anarchy security passwordless sudo 30`, or use `anarchy security passwordless sudo permanent`.
 
 Timed access expires automatically, including immediately after resuming from a suspend that crossed the deadline. Restarting the computer ends it early. Permanent access survives reboots and stays enabled until you disable it.
 
@@ -35,7 +35,7 @@ While it's on, the encryption no longer protects the machine against someone who
 
 ## SSH keys
 
-Every computer with a TPM, the security chip built into most laptops since 2016, can have an SSH key of its own, bound to that chip. Nothing secret is ever copied between your computers, and losing a laptop means removing one key. Run `omarchy security ssh key` to see this computer's public key. The first time, it creates one.
+Every computer with a TPM, the security chip built into most laptops since 2016, can have an SSH key of its own, bound to that chip. Nothing secret is ever copied between your computers, and losing a laptop means removing one key. Run `anarchy security ssh key` to see this computer's public key. The first time, it creates one.
 
 The key works without a passphrase or a prompt, and its file is useless on any other machine, so it can't be copied off and used elsewhere. A program running as you on this computer can still use it while it runs. TPM keys are ECDSA, not Ed25519, which GitHub and OpenSSH both accept.
 
@@ -43,13 +43,13 @@ A computer without a TPM, such as an Apple Silicon Mac, gets no key from Omarchy
 
 To use the key between your computers, sign in with `gh auth login` to show Publish and Revoke in the SSH menu.
 
-1. Pick _Setup > Security > SSH > Publish SSH Key to GitHub_ on each computer, or run `omarchy security ssh publish`. It creates the key if there isn't one yet, copies it, and opens GitHub's page for adding it. Title it with the computer's name, so you can tell them apart. That's also what lets you `git push` over SSH.
+1. Pick _Setup > Security > SSH > Publish SSH Key to GitHub_ on each computer, or run `anarchy security ssh publish`. It creates the key if there isn't one yet, copies it, and opens GitHub's page for adding it. Title it with the computer's name, so you can tell them apart. That's also what lets you `git push` over SSH.
 2. On a computer you want to log in to, pick _Setup > Security > SSH > Allow SSH Logins_ and choose to grab your keys from GitHub.
-3. When you add or retire a computer, pick _Setup > Security > SSH > Sync SSH Keys from GitHub_ (or run `omarchy security ssh sync`) on the ones you log in to. It adds the keys published since and removes the ones you've deleted from GitHub. Keys you added by hand are left alone. Each account is pinned to its GitHub account ID, so if someone else ever takes over your username, sync refuses rather than let their keys in. After renaming your own account, sync the new name.
+3. When you add or retire a computer, pick _Setup > Security > SSH > Sync SSH Keys from GitHub_ (or run `anarchy security ssh sync`) on the ones you log in to. It adds the keys published since and removes the ones you've deleted from GitHub. Keys you added by hand are left alone. Each account is pinned to its GitHub account ID, so if someone else ever takes over your username, sync refuses rather than let their keys in. After renaming your own account, sync the new name.
 
-To retire a computer, or cut off one you've lost, pick _Setup > Security > SSH > Revoke SSH Key on GitHub_ (or run `omarchy security ssh revoke`). It opens GitHub's page of your keys and shows this computer's fingerprint, so you can delete the right one, then sync as in step 3. If you delete the last key on your GitHub account, sync refuses rather than lock you out, so remove its `github:` line from `~/.ssh/authorized_keys` by hand.
+To retire a computer, or cut off one you've lost, pick _Setup > Security > SSH > Revoke SSH Key on GitHub_ (or run `anarchy security ssh revoke`). It opens GitHub's page of your keys and shows this computer's fingerprint, so you can delete the right one, then sync as in step 3. If you delete the last key on your GitHub account, sync refuses rather than lock you out, so remove its `github:` line from `~/.ssh/authorized_keys` by hand.
 
-If every key on a synced account already has local SSH restrictions, sync records its GitHub account ID in a `# omarchy-ssh-sync` comment in `~/.ssh/authorized_keys`. Remove that comment to stop syncing while keeping your restricted keys.
+If every key on a synced account already has local SSH restrictions, sync records its GitHub account ID in a `# anarchy-ssh-sync` comment in `~/.ssh/authorized_keys`. Remove that comment to stop syncing while keeping your restricted keys.
 
 GitHub removes keys that haven't been used with it for a year. A computer that only ever logs in to your other computers will drop off that way, and the next sync removes its access.
 
@@ -59,7 +59,7 @@ On a computer with a TPM, Omarchy runs an SSH agent out of the box: the TPM agen
 
 If you set up the older gcr agent before, Omarchy left it alone. Pick _Setup > Security > SSH > Switch SSH to TPM_ to move over, then log out and back in. It creates this computer's key, and if `~/.ssh/config` sends ssh to gcr, it points that line at the TPM agent and keeps the old file as `~/.ssh/config.bak`. Run `ssh-add path/to/private-key` after each login to unlock a key that gcr used to unlock from your keyring.
 
-If you use 1Password for SSH, its `IdentityAgent` line in `~/.ssh/config` sends ssh past this computer's key, and `omarchy security ssh key` says so. Remove that line to use the TPM key, or keep both: `~/.config/systemd/user/ssh-tpm-agent.service.d/10-omarchy.conf` shows how to let the TPM agent reach 1Password's keys too.
+If you use 1Password for SSH, its `IdentityAgent` line in `~/.ssh/config` sends ssh past this computer's key, and `anarchy security ssh key` says so. Remove that line to use the TPM key, or keep both: `~/.config/systemd/user/ssh-tpm-agent.service.d/10-anarchy.conf` shows how to let the TPM agent reach 1Password's keys too.
 
 ## The firewall
 
@@ -97,15 +97,15 @@ Three things to know first:
 
 ## Signing Keys
 
-Every Omarchy ISO and package is signed, so you can check that what you downloaded is what Omarchy published. The public key for all ISO signatures and Omarchy repo packages is `40DFB630FF42BCFFB047046CF0134EE680CAC571` ([verify at openpgp.org](https://keys.openpgp.org/search?q=pkgs%40omarchy.org)). The `omarchy/omarchy-keyring` package contains it as well, and is how any future key change reaches your machine.
+Every Omarchy ISO and package is signed, so you can check that what you downloaded is what Omarchy published. The public key for all ISO signatures and Omarchy repo packages is `40DFB630FF42BCFFB047046CF0134EE680CAC571` ([verify at openpgp.org](https://keys.openpgp.org/search?q=pkgs%40omarchy.org)). The `anarchy/anarchy-keyring` package contains it as well, and is how any future key change reaches your machine.
 
-You can find the signature for any ISO release by adding `.sig` to its URL, like `https://iso.omarchy.org/omarchy-x.x.x-x86.iso.sig`, `https://iso.omarchy.org/omarchy-x.x.x-aarch64.iso.sig`, or `https://iso.omarchy.org/omarchy-x.x.x-snapdragon.iso.sig`. The China edition's ISOs start with `omarchy-cn` instead, like `https://iso.omarchy.cn/omarchy-cn-x.x.x-x86.iso.sig`.
+You can find the signature for any ISO release by adding `.sig` to its URL, like `https://iso.omarchy.org/omarchy-x.x.x-x86.iso.sig`, `https://iso.omarchy.org/omarchy-x.x.x-aarch64.iso.sig`, or `https://iso.omarchy.org/omarchy-x.x.x-snapdragon.iso.sig`. The China edition's ISOs start with `anarchy-cn` instead, like `https://iso.omarchy.cn/omarchy-cn-x.x.x-x86.iso.sig`.
 
 ## Secure Boot
 
 Secure Boot makes your computer check that the bootloader (the small program that starts Omarchy) and the kernel are signed before it starts them, so nothing tampered with can load at boot. You don't need it for everyday use, but some games do, like [Fortnite](23-gaming.md#fortnite).
 
-It works on most Intel and AMD PCs, and on UEFI ARM64 machines with TPM 2.0, ARM SMMU, and the signed ARM64 kernel (`linux-omarchy-efi-signed`, such as supported Snapdragon laptops). It isn't available on Macs, the Raspberry Pi, the Steam Deck, the HP ZBook Ultra G3a 16, or ARM machines without TPM 2.0 or UEFI Secure Boot key management. The ZBook needs a sleep workaround that conflicts with Secure Boot.
+It works on most Intel and AMD PCs, and on UEFI ARM64 machines with TPM 2.0, ARM SMMU, and the signed ARM64 kernel (`linux-anarchy-efi-signed`, such as supported Snapdragon laptops). It isn't available on Macs, the Raspberry Pi, the Steam Deck, the HP ZBook Ultra G3a 16, or ARM machines without TPM 2.0 or UEFI Secure Boot key management. The ZBook needs a sleep workaround that conflicts with Secure Boot.
 
 The easiest way to set it up is _Setup > Security > Secure Boot_ in the Omarchy menu (`Super + Space`), which walks you through everything below and reopens after each reboot. If that menu item isn't there, Secure Boot isn't available on this install. The steps below are the same thing done by hand.
 
@@ -121,18 +121,18 @@ Know what you give up:
 Then check each of these:
 
 - **Windows with BitLocker?** [Suspend BitLocker](#windows-and-bitlocker) before changing anything in your UEFI settings.
-- **Up to date?** Run `omarchy update` and reboot if it asks you to.
+- **Up to date?** Run `anarchy update` and reboot if it asks you to.
 - **TPM 2.0 and IOMMU on?** In your UEFI settings, turn on **TPM 2.0**, the security chip in your computer (often called Intel PTT or AMD fTPM), and **IOMMU**, which fences off what devices can reach in memory (Intel VT-d or AMD-Vi).
 - **Can you clear the Secure Boot keys?** Your UEFI settings must let you. Some laptops, like many Razer Blades, don't, and can't use Secure Boot yet.
 - **Still on Limine with an MBR disk?** Before Omarchy can switch to systemd-boot for Secure Boot, the disk holding your EFI system partition must use GPT. The switch stops before making changes if it finds MBR (`dos`).
-- **Which bootloader?** Run `omarchy boot backend`. If it says `limine`, you have to use the menu rather than the steps below, because it first moves your computer to systemd-boot, the bootloader Secure Boot needs. That takes two reboots and can't be undone. The move deletes your older snapshots, and Windows may drop off the boot menu, so make sure your computer's own boot menu can start Windows before you begin.
+- **Which bootloader?** Run `anarchy boot backend`. If it says `limine`, you have to use the menu rather than the steps below, because it first moves your computer to systemd-boot, the bootloader Secure Boot needs. That takes two reboots and can't be undone. The move deletes your older snapshots, and Windows may drop off the boot menu, so make sure your computer's own boot menu can start Windows before you begin.
 
 ### Turn on Secure Boot
 
 1. Check whether your computer is ready.
 
    ```bash
-   sudo omarchy boot secure --check
+   sudo anarchy boot secure --check
    ```
 
    If it prints nothing, you're ready. If it reports a problem, fix it (see [Troubleshooting](#troubleshooting)) and run the check again.
@@ -142,7 +142,7 @@ Then check each of these:
 3. Back in Omarchy, enroll the Secure Boot keys:
 
    ```bash
-   sudo omarchy boot secure enable
+   sudo anarchy boot secure enable
    ```
 
    On the Snapdragon X2 HP OmniBook Ultra 14, reboot straight into UEFI settings with `systemctl reboot --firmware-setup` and set **Secure Boot** to **Enabled** before booting Omarchy. On the first boot immediately after **Clear All Secure Boot Keys**, HP firmware can wipe newly enrolled keys once (even when entering UEFI directly); if UEFI still shows **Platform Key: Not Enrolled**, exit without saving, re-enroll once more, then enable **Secure Boot** in UEFI. On other models, reboot normally.
@@ -152,7 +152,7 @@ Then check each of these:
 5. Check that it's working. Every line should say `PASS`:
 
    ```bash
-   sudo omarchy boot secure status
+   sudo anarchy boot secure status
    ```
 
 6. If you suspended BitLocker, boot into Windows and [turn it back on](#windows-and-bitlocker).
@@ -195,7 +195,7 @@ manage-bde -protectors -enable C:
 3. Back in Omarchy, run:
 
    ```bash
-   sudo omarchy boot secure disable
+   sudo anarchy boot secure disable
    ```
 
 4. If you suspended BitLocker, boot into Windows and [turn it back on](#windows-and-bitlocker).
@@ -204,11 +204,11 @@ manage-bde -protectors -enable C:
 
 | Problem | Fix |
 |---|---|
-| The check mentions DKMS modules | DKMS modules are drivers your computer built itself, and Secure Boot can't load those. Remove the `-dkms` package it names and its leftover folder in `/var/lib/dkms`, or replace it with Omarchy's signed version, such as `linux-omarchy-nvidia-open` for `nvidia-open-dkms`. For Xbox controllers, run `omarchy install gaming xbox-controllers`. Signed drivers need `linux-omarchy` to be your only kernel, and not held back from updates. |
+| The check mentions DKMS modules | DKMS modules are drivers your computer built itself, and Secure Boot can't load those. Remove the `-dkms` package it names and its leftover folder in `/var/lib/dkms`, or replace it with Omarchy's signed version, such as `linux-anarchy-nvidia-open` for `nvidia-open-dkms`. For Xbox controllers, run `anarchy install gaming xbox-controllers`. Signed drivers need `linux-anarchy` to be your only kernel, and not held back from updates. |
 | TPM 2.0 is missing | Turn on **TPM 2.0** (Intel PTT or AMD fTPM) in your UEFI settings. If there's a PCR bank setting, choose **SHA-256**. |
 | IOMMU is unavailable | Turn on **Intel VT-d** or **AMD-Vi** in your UEFI settings. |
-| `iommu.passthrough=0 missing or overridden` | Run `sudo omarchy boot rebuild` and reboot. |
+| `iommu.passthrough=0 missing or overridden` | Run `sudo anarchy boot rebuild` and reboot. |
 | An `immutable` key error during enrollment | Your firmware may have cleared only one key. If you're setting up with new keys, use the option that clears **all** Secure Boot keys. |
 | `SecureBoot=0` after rebooting | Turn on **Secure Boot** in your UEFI settings. On ASUS boards, also set **OS Type** to **Windows UEFI Mode**. |
-| An `extra signature` error | Another tool, such as `sbctl sign`, re-signed Omarchy's boot files. Run `sudo omarchy boot secure status` and use `sudo sbctl remove-file <path>` for each path listed on the `sbctl tracking` line. If the error names the kernel, reinstall it with `sudo pacman -S linux-omarchy`. If it names the loader, run `sudo pacman -S systemd-boot-omarchy-signed`. Then run `sudo omarchy boot rebuild`. Don't use `sbctl sign` on Omarchy's files. |
+| An `extra signature` error | Another tool, such as `sbctl sign`, re-signed Omarchy's boot files. Run `sudo anarchy boot secure status` and use `sudo sbctl remove-file <path>` for each path listed on the `sbctl tracking` line. If the error names the kernel, reinstall it with `sudo pacman -S linux-anarchy`. If it names the loader, run `sudo pacman -S systemd-boot-anarchy-signed`. Then run `sudo anarchy boot rebuild`. Don't use `sbctl sign` on Omarchy's files. |
 | Factory reset or snapshot restore refuses to run | [Turn off Secure Boot](#turn-off-secure-boot) first. |

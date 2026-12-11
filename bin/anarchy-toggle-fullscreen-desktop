@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# anarchy:summary=Toggle a full screen desktop: hide the top bar and remove the window gaps together
+# anarchy:args=[toggle|on|off]
+# anarchy:examples=anarchy toggle fullscreen desktop | anarchy toggle fullscreen desktop off | anarchy toggle fullscreen desktop on
+
+ACTION="${1:-toggle}"
+
+case $ACTION in
+  toggle|"")
+    # Only leave full screen when both halves are already in it, so a lone bar
+    # or a lone gap toggle is pulled into line rather than flipped away.
+    if anarchy-toggle-enabled bar-off && anarchy-hyprland-toggle-enabled window-no-gaps; then
+      ACTION="off"
+    else
+      ACTION="on"
+    fi
+    ;;
+  on|off) ;;
+  *)
+    echo "Usage: anarchy-toggle-fullscreen-desktop [toggle|on|off]" >&2
+    exit 1
+    ;;
+esac
+
+anarchy-toggle-bar "$ACTION"
+anarchy-hyprland-toggle window-no-gaps "$ACTION"

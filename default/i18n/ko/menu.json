@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "단축키"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "채널"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Tiny로 재부팅",
-    "description": "Hyprland만 실행합니다. 메모리 부족 시나 복구용입니다. 절전 시 잠기지 않습니다. omarchy system tiny off 전까지 유지됩니다."
+    "description": "Hyprland만 실행합니다. 메모리 부족 시나 복구용입니다. 절전 시 잠기지 않습니다. anarchy system tiny off 전까지 유지됩니다."
   },
   "setup.security.ssh": {
     "label": "SSH"

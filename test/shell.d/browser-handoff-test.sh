@@ -56,7 +56,7 @@ for _ in $(seq 100); do
   sleep 0.02
 done
 
-(cd "$test_tmp" && "$ROOT/bin/omarchy-cmd-browser-handoff" "$browser" --app="https://example.test/a b") ||
+(cd "$test_tmp" && "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" --app="https://example.test/a b") ||
   fail "the running browser acknowledges a handed off command line"
 
 expected=$(printf 'START\0%s\0browser\0--app=https://example.test/a b' "$test_tmp" | od -c)
@@ -72,18 +72,18 @@ printf '%s\n' \
   '--enable-zero-copy' \
   '--enable-wayland-ime' \
   '--disable-features=UseChromeOSDirectVideoDecoder' >>"$flags_file"
-(cd "$test_tmp" && "$ROOT/bin/omarchy-cmd-browser-handoff" "$browser" https://example.test) ||
+(cd "$test_tmp" && "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" https://example.test) ||
   fail "process-wide GPU/Wayland flags still use the singleton handoff"
 pass "process-wide startup flags in the flags file keep the singleton handoff working"
 
-! "$ROOT/bin/omarchy-cmd-browser-handoff" "$browser" --user-data-dir=/elsewhere https://example.test ||
+! "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" --user-data-dir=/elsewhere https://example.test ||
   fail "another data directory is left to a browser of its own"
 mkdir -p "$test_tmp/wrapper"
 printf '#!/bin/bash\nexec /usr/bin/%s --profile-directory=Work "$@"\n' "$browser" >"$test_tmp/wrapper/$browser"
 chmod +x "$test_tmp/wrapper/$browser"
-! PATH="$test_tmp/wrapper:$PATH" "$ROOT/bin/omarchy-cmd-browser-handoff" "$browser" https://example.test ||
+! PATH="$test_tmp/wrapper:$PATH" "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" https://example.test ||
   fail "a wrapper standing in for the browser is left to run"
-! CHROME_USER_DATA_DIR=/elsewhere "$ROOT/bin/omarchy-cmd-browser-handoff" "$browser" https://example.test ||
+! CHROME_USER_DATA_DIR=/elsewhere "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" https://example.test ||
   fail "a data directory from the environment is left to a browser of its own"
 
 # The handoff forwards no flags file, so any flag beyond process-wide startup
@@ -91,15 +91,15 @@ chmod +x "$test_tmp/wrapper/$browser"
 for flag in '--new-window' '--enable-features=A --profile-directory="Profile 1"'; do
   cp "$ROOT/config/$flags_name" "$flags_file"
   echo "$flag" >>"$flags_file"
-  ! "$ROOT/bin/omarchy-cmd-browser-handoff" "$browser" https://example.test ||
+  ! "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" https://example.test ||
     fail "a flags file with $flag is left to the launcher"
 done
 
 # The browser is gone but its socket file is left, as after a crash.
 kill "$server"
 wait "$server" 2>/dev/null || true
-! "$ROOT/bin/omarchy-cmd-browser-handoff" "$browser" --app=https://example.test ||
+! "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" --app=https://example.test ||
   fail "a socket no browser answers on fails the handoff"
-! "$ROOT/bin/omarchy-cmd-browser-handoff" firefox https://example.test ||
+! "$ROOT/bin/anarchy-cmd-browser-handoff" firefox https://example.test ||
   fail "a browser without a singleton socket fails the handoff"
 pass "the handoff fails when no Chromium-based browser answers, so the caller launches one"

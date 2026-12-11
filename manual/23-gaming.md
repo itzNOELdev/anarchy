@@ -105,7 +105,7 @@ Install the [Moonlight client](https://github.com/moonlight-stream/moonlight-qt)
 
 If both machines are wired, the stream feels local. Set native resolution, 120Hz, and maximum bitrate, and you can play Windows-only games like Valorant or Call of Duty from your Omarchy desktop.
 
-You can also turn an Omarchy machine into the host by running `omarchy install service sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
+You can also turn an Omarchy machine into the host by running `anarchy install service sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
 
 ## Gaming Tools
 
@@ -128,7 +128,7 @@ Some gaming laptops, like the ASUS ROG Zephyrus G14, have both a power-sipping i
 
 Only the one you're not in is shown. Picking it asks you to confirm, then reboots, since the change only takes effect on a fresh start. The first time, it also installs the `supergfxctl` tool that does the switching.
 
-From a terminal, `omarchy device gpu hybrid` does the same. On a machine with one GPU, the entry isn't in the menu at all.
+From a terminal, `anarchy device gpu hybrid` does the same. On a machine with one GPU, the entry isn't in the menu at all.
 
 ## Xbox Controllers
 
@@ -136,4 +136,4 @@ Xbox controllers just work. Plug one in with a USB cable, or pair it over Blueto
 
 If a wireless controller keeps flashing after pairing, run _Install > Gaming > Xbox Controllers_ if it's there, then forget the controller and pair it again. Other Bluetooth devices may need pairing again too.
 
-If you've installed another kernel or held Omarchy's kernel back from updates, _Install > Gaming > Xbox Controllers_ adds Bluetooth support that only works with [Secure Boot](49-security.md#secure-boot) off. To switch to the signed driver, go back to just Omarchy's kernel, let it update, then run `omarchy install gaming xbox-controllers`.
+If you've installed another kernel or held Omarchy's kernel back from updates, _Install > Gaming > Xbox Controllers_ adds Bluetooth support that only works with [Secure Boot](49-security.md#secure-boot) off. To switch to the signed driver, go back to just Omarchy's kernel, let it update, then run `anarchy install gaming xbox-controllers`.

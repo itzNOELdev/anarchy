@@ -70,14 +70,14 @@ hl = setmetatable({
   end,
 })
 
-require("default.hypr.omarchy")
+require("default.hypr.anarchy")
 
 local epilogue = os.getenv("ANARCHY_BINDING_EPILOGUE") or ""
 if epilogue ~= "" then
   assert(load(epilogue))()
 end
 
--- X11 keycodes are evdev codes plus 8. Only the rows Omarchy binds by code
+-- X11 keycodes are evdev codes plus 8. Only the rows Anarchy binds by code
 -- need naming; anything else keeps its code: form and still compares exactly.
 local keycode_keysyms = {
   [10] = "1", [11] = "2", [12] = "3", [13] = "4", [14] = "5",
@@ -145,8 +145,8 @@ trap 'rm -rf "$tmpdir"' EXIT
 # A stub Voxtype adds its conditional bindings, so the check covers the largest set a user can get.
 home="$tmpdir/home"
 stub_bin="$tmpdir/bin"
-mkdir -p "$home/.config/omarchy/defaults" "$stub_bin"
-printf 'voxtype\n' > "$home/.config/omarchy/defaults/dictation"
+mkdir -p "$home/.config/anarchy/defaults" "$stub_bin"
+printf 'voxtype\n' > "$home/.config/anarchy/defaults/dictation"
 # The dictation keys are bound only once the selected backend is installed.
 printf '#!/bin/bash\nexit 0\n' > "$stub_bin/voxtype"
 chmod +x "$stub_bin/voxtype"

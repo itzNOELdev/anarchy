@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-script=$ROOT/bin/omarchy-disk-speedtest
+script=$ROOT/bin/anarchy-disk-speedtest
 
 tmp=$(mktemp -d)
 shm_before=$(mktemp)
@@ -86,7 +86,7 @@ STUB
 chmod +x "$tmp/bin/findmnt" "$tmp/bin/df" "$tmp/bin/lsblk" "$tmp/bin/dd"
 
 list_shm_files() {
-  find /dev/shm -maxdepth 1 -type f -name 'omarchy-disk-speedtest-*.src' 2>/dev/null | sort
+  find /dev/shm -maxdepth 1 -type f -name 'anarchy-disk-speedtest-*.src' 2>/dev/null | sort
 }
 
 run_and_kill() {

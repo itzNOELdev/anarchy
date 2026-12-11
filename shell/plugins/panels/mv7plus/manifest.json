@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.mv7plus",
+  "id": "anarchy.mv7plus",
   "name": "Shure MV7+",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Anarchy",
   "license": "MIT",
-  "description": "Control Shure MV7+ onboard DSP, gain, tone, reverb, and headphone monitor mix from the Omarchy bar.",
+  "description": "Control Shure MV7+ onboard DSP, gain, tone, reverb, and headphone monitor mix from the Anarchy bar.",
   "kinds": [
     "bar-widget"
   ],

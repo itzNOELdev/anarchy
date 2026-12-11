@@ -211,7 +211,7 @@ Item {
 
   function showOsd(actionLabel, iconName, player) {
     if (!shell) return
-    shell.summon("omarchy.osd", JSON.stringify({
+    shell.summon("anarchy.osd", JSON.stringify({
       icon: iconName || "media",
       message: osdMessage(player || activePlayer, actionLabel)
     }))
@@ -442,7 +442,7 @@ Item {
   //
   // The volume keys arrive as global shortcuts and change the volume here,
   // with no process per press, stepping, clamping, unmuting and debouncing the
-  // way omarchy-audio-output-volume does, so either path lands on the same
+  // way anarchy-audio-output-volume does, so either path lands on the same
   // volume and OSD. That script resolves a DSP sink through to the physical
   // An ALSA or Bluetooth sink is its own physical sink, so keys act here; any
   // other default sink (such as a DSP filter-chain) falls back to the script.
@@ -471,9 +471,9 @@ Item {
       audio.volume = step.percent / 100
     }
 
-    // The payload omarchy-osd builds, from the values just set: the node may
+    // The payload anarchy-osd builds, from the values just set: the node may
     // not report them back before the OSD draws.
-    shell.summon("omarchy.osd", JSON.stringify({
+    shell.summon("anarchy.osd", JSON.stringify({
       icon: MediaModel.volumeOsdIcon(step.percent, step.muted),
       message: "",
       value: String(step.percent),

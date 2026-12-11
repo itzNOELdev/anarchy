@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// The padlock from the Omarchy Plymouth theme (default/plymouth/lock.png),
+// The padlock from the Anarchy Plymouth theme (default/plymouth/lock.png),
 // drawn so it takes the theme's colors. Laid out on that image's 84x96 grid.
 Item {
   id: lock

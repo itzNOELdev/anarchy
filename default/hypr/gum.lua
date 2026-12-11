@@ -4,7 +4,7 @@
 -- environment being refreshed. No background is set except where a selection
 -- needs one, so gum draws on the terminal's own background.
 --
--- Omarchy's terminal templates map the palette as: 0 background, 4 blue,
+-- Anarchy's terminal templates map the palette as: 0 background, 4 blue,
 -- 6 cyan, 7 foreground, 8 muted, 15 bright foreground. Only values whose gum
 -- default is not already the terminal default are set here.
 local gum = {

@@ -13,7 +13,7 @@ local modules = {
   "jetbrains",
   "localsend",
   "moonlight",
-  "omarchy-shell",
+  "anarchy-shell",
   "pip",
   "retroarch",
   "screenshot-selection",

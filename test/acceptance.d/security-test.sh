@@ -6,7 +6,7 @@
 #
 # The sshd section reconfigures the machine (enables sshd, opens the firewall,
 # disables password logins), so it demands explicit opt-in: it only runs when
-# ANARCHY_ACCEPTANCE_SUDO_PASSWORD is set, which omarchy-iso-test does for its
+# ANARCHY_ACCEPTANCE_SUDO_PASSWORD is set, which anarchy-iso-test does for its
 # throwaway VMs. A cached sudo timestamp alone never triggers it, so running
 # the suite on a machine you care about cannot reconfigure sshd by accident.
 
@@ -43,35 +43,35 @@ sudo_available() {
 }
 
 verify_asdcontrol_sudoers() {
-  # Omarchy used to ship a passwordless sudoers grant for asdcontrol; that
+  # Anarchy used to ship a passwordless sudoers grant for asdcontrol; that
   # authorization now belongs to the package alone.
-  if sudo -n test -e /etc/sudoers.d/omarchy-asdcontrol; then
-    fail "no omarchy asdcontrol sudoers grant is shipped" "/etc/sudoers.d/omarchy-asdcontrol exists"
+  if sudo -n test -e /etc/sudoers.d/anarchy-asdcontrol; then
+    fail "no anarchy asdcontrol sudoers grant is shipped" "/etc/sudoers.d/anarchy-asdcontrol exists"
   fi
-  pass "no omarchy asdcontrol sudoers grant is shipped"
+  pass "no anarchy asdcontrol sudoers grant is shipped"
 }
 
 verify_sshd_hardening() {
-  local key_file=/tmp/omarchy-acceptance-sshd-key
+  local key_file=/tmp/anarchy-acceptance-sshd-key
   local effective_config
 
   rm -f "$key_file" "$key_file.pub"
-  ssh-keygen -t ed25519 -N "" -q -C "omarchy-acceptance" -f "$key_file"
+  ssh-keygen -t ed25519 -N "" -q -C "anarchy-acceptance" -f "$key_file"
 
   # sudo keys its cached credential on the calling terminal and, absent one, on
   # the caller's parent process alone, so a timestamp validated in this shell
   # never reaches the setup command's own sudo calls when the suite runs
-  # without a terminal (omarchy-iso-test drives it over ssh with no pty). Give
+  # without a terminal (anarchy-iso-test drives it over ssh with no pty). Give
   # the exercise a pseudo-terminal and validate the password on it first, so
   # every sudo underneath shares that terminal's credential.
   if ! ANARCHY_ACCEPTANCE_SUDO_PASSWORD="$ANARCHY_ACCEPTANCE_SUDO_PASSWORD" \
     ANARCHY_ACCEPTANCE_SSHD_KEY="$(cat "$key_file.pub")" SHELL=/bin/bash \
     script -qec 'printf "%s\n" "$ANARCHY_ACCEPTANCE_SUDO_PASSWORD" | sudo -S -v 2>/dev/null &&
-      omarchy-security-sshd --key="$ANARCHY_ACCEPTANCE_SSHD_KEY"' /dev/null \
+      anarchy-security-sshd --key="$ANARCHY_ACCEPTANCE_SSHD_KEY"' /dev/null \
     </dev/null >"$ARTIFACTS/security-sshd.log" 2>&1; then
-    fail "omarchy-security-sshd completes unattended" "$(tail -5 "$ARTIFACTS/security-sshd.log")"
+    fail "anarchy-security-sshd completes unattended" "$(tail -5 "$ARTIFACTS/security-sshd.log")"
   fi
-  pass "omarchy-security-sshd completes unattended"
+  pass "anarchy-security-sshd completes unattended"
 
   systemctl is-active sshd.service >/dev/null || fail "sshd is running after setup"
   pass "sshd is running after setup"
@@ -89,7 +89,7 @@ verify_sshd_hardening() {
   grep -qixF "kbdinteractiveauthentication no" <<<"$effective_config" || fail "keyboard-interactive authentication is off"
   pass "keyboard-interactive authentication is off"
 
-  if omarchy-cmd-present ufw; then
+  if anarchy-cmd-present ufw; then
     sudo -n ufw status | grep -qE '^22/tcp\s+LIMIT' || fail "the SSH port is rate limited in the firewall"
     pass "the SSH port is rate limited in the firewall"
   fi

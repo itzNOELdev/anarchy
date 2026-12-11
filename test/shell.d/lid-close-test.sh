@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-lid_close="$ROOT/bin/omarchy-system-lid-close"
+lid_close="$ROOT/bin/anarchy-system-lid-close"
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
@@ -19,15 +19,15 @@ setup_scenario() {
 
   local closed="$2" docked="$3"
 
-  cat >"$mock_bin/omarchy-hw-laptop-closed" <<SH
+  cat >"$mock_bin/anarchy-hw-laptop-closed" <<SH
 #!/bin/bash
 exit $closed
 SH
-  cat >"$mock_bin/omarchy-hw-external-monitors" <<SH
+  cat >"$mock_bin/anarchy-hw-external-monitors" <<SH
 #!/bin/bash
 exit $docked
 SH
-  for command in omarchy-system-lock omarchy-hyprland-monitor-clamshell; do
+  for command in anarchy-system-lock anarchy-hyprland-monitor-clamshell; do
     cat >"$mock_bin/$command" <<SH
 #!/bin/bash
 echo $command >>"\$CALL_LOG"
@@ -47,11 +47,11 @@ run_lid_close() {
 setup_scenario undocked 0 1
 run_lid_close
 
-[[ ${calls[0]} == "omarchy-system-lock" ]] ||
+[[ ${calls[0]} == "anarchy-system-lock" ]] ||
   fail "undocked lid close locks before anything else" "calls: ${calls[*]}"
 pass "undocked lid close locks before anything else"
 
-[[ ${calls[1]} == "omarchy-hyprland-monitor-clamshell" ]] ||
+[[ ${calls[1]} == "anarchy-hyprland-monitor-clamshell" ]] ||
   fail "undocked lid close still reconciles displays" "calls: ${calls[*]}"
 pass "undocked lid close still reconciles displays"
 
@@ -60,11 +60,11 @@ pass "undocked lid close still reconciles displays"
 setup_scenario docked 0 0
 run_lid_close
 
-[[ ${calls[*]} != *omarchy-system-lock* ]] ||
+[[ ${calls[*]} != *anarchy-system-lock* ]] ||
   fail "docked lid close does not lock the session" "calls: ${calls[*]}"
 pass "docked lid close does not lock the session"
 
-[[ ${calls[0]} == "omarchy-hyprland-monitor-clamshell" ]] ||
+[[ ${calls[0]} == "anarchy-hyprland-monitor-clamshell" ]] ||
   fail "docked lid close reconciles displays" "calls: ${calls[*]}"
 pass "docked lid close reconciles displays"
 
@@ -73,45 +73,45 @@ pass "docked lid close reconciles displays"
 setup_scenario open 1 1
 run_lid_close
 
-[[ ${calls[*]} != *omarchy-system-lock* ]] ||
+[[ ${calls[*]} != *anarchy-system-lock* ]] ||
   fail "an open lid never locks the session" "calls: ${calls[*]}"
 pass "an open lid never locks the session"
 
 # The lid handler runs from a Hyprland binding, so a lock that hangs or fails
 # must not stop the display reconciliation behind it.
 setup_scenario failing_lock 0 1
-cat >"$mock_bin/omarchy-system-lock" <<'SH'
+cat >"$mock_bin/anarchy-system-lock" <<'SH'
 #!/bin/bash
-echo omarchy-system-lock >>"$CALL_LOG"
+echo anarchy-system-lock >>"$CALL_LOG"
 exit 1
 SH
-chmod +x "$mock_bin/omarchy-system-lock"
+chmod +x "$mock_bin/anarchy-system-lock"
 run_lid_close
 
-[[ ${calls[1]} == "omarchy-hyprland-monitor-clamshell" ]] ||
+[[ ${calls[1]} == "anarchy-hyprland-monitor-clamshell" ]] ||
   fail "a failing lock still reconciles displays" "calls: ${calls[*]}"
 pass "a failing lock still reconciles displays"
 
 # Lid open: wakes via the lock service when locked, falls back to
-# omarchy-system-wake when unlocked or unreachable, retries a briefly stale
+# anarchy-system-wake when unlocked or unreachable, retries a briefly stale
 # closed reading (logind lag on non-ACPI laptops), and never wakes while closed.
-lid_open="$ROOT/bin/omarchy-system-lid-open"
+lid_open="$ROOT/bin/anarchy-system-lid-open"
 
 setup_lid_open() {
   setup_scenario "open_$1" "$2" 1
   local shell_reply="${3-ok}" shell_exit="${4:-0}"
 
-  cat >"$mock_bin/omarchy-shell" <<SH
+  cat >"$mock_bin/anarchy-shell" <<SH
 #!/bin/bash
-echo "omarchy-shell \$*" >>"\$CALL_LOG"
+echo "anarchy-shell \$*" >>"\$CALL_LOG"
 [[ -n "$shell_reply" ]] && printf '%s\n' "$shell_reply"
 exit $shell_exit
 SH
-  cat >"$mock_bin/omarchy-system-wake" <<'SH'
+  cat >"$mock_bin/anarchy-system-wake" <<'SH'
 #!/bin/bash
-echo omarchy-system-wake >>"$CALL_LOG"
+echo anarchy-system-wake >>"$CALL_LOG"
 SH
-  chmod +x "$mock_bin/omarchy-shell" "$mock_bin/omarchy-system-wake"
+  chmod +x "$mock_bin/anarchy-shell" "$mock_bin/anarchy-system-wake"
 }
 
 run_lid_open() {
@@ -121,24 +121,24 @@ run_lid_open() {
 
 setup_lid_open locked 1 ok 0
 run_lid_open
-[[ ${calls[0]:-} == "omarchy-shell lock wake" && ${calls[*]} != *omarchy-system-wake* ]] ||
+[[ ${calls[0]:-} == "anarchy-shell lock wake" && ${calls[*]} != *anarchy-system-wake* ]] ||
   fail "locked lid open wakes through the lock service" "calls: ${calls[*]}"
 pass "locked lid open wakes through the lock service"
 
 setup_lid_open unlocked 1 unlocked 0
 run_lid_open
-[[ ${calls[1]:-} == "omarchy-system-wake" ]] ||
-  fail "unlocked lid open falls back to omarchy-system-wake" "calls: ${calls[*]}"
-pass "unlocked lid open falls back to omarchy-system-wake"
+[[ ${calls[1]:-} == "anarchy-system-wake" ]] ||
+  fail "unlocked lid open falls back to anarchy-system-wake" "calls: ${calls[*]}"
+pass "unlocked lid open falls back to anarchy-system-wake"
 
 setup_lid_open unreachable 1 "" 1
 run_lid_open
-[[ ${calls[1]:-} == "omarchy-system-wake" ]] ||
-  fail "lid open falls back to omarchy-system-wake when omarchy-shell fails" "calls: ${calls[*]}"
-pass "lid open falls back to omarchy-system-wake when omarchy-shell fails"
+[[ ${calls[1]:-} == "anarchy-system-wake" ]] ||
+  fail "lid open falls back to anarchy-system-wake when anarchy-shell fails" "calls: ${calls[*]}"
+pass "lid open falls back to anarchy-system-wake when anarchy-shell fails"
 
 setup_lid_open stale_closed 0 ok 0
-cat >"$mock_bin/omarchy-hw-laptop-closed" <<SH
+cat >"$mock_bin/anarchy-hw-laptop-closed" <<SH
 #!/bin/bash
 if [[ ! -f "$scenario_dir/checked" ]]; then
   touch "$scenario_dir/checked"
@@ -146,14 +146,14 @@ if [[ ! -f "$scenario_dir/checked" ]]; then
 fi
 exit 1
 SH
-chmod +x "$mock_bin/omarchy-hw-laptop-closed"
+chmod +x "$mock_bin/anarchy-hw-laptop-closed"
 run_lid_open
-[[ ${calls[0]:-} == "omarchy-shell lock wake" ]] ||
+[[ ${calls[0]:-} == "anarchy-shell lock wake" ]] ||
   fail "lid open retries a briefly stale closed reading before skipping wake" "calls: ${calls[*]}"
 pass "lid open retries a briefly stale closed reading before skipping wake"
 
 setup_lid_open closed 0 ok 0
 run_lid_open
-[[ ${calls[0]:-} == "omarchy-hyprland-monitor-clamshell" && ${calls[*]} != *omarchy-shell* && ${calls[*]} != *omarchy-system-wake* ]] ||
+[[ ${calls[0]:-} == "anarchy-hyprland-monitor-clamshell" && ${calls[*]} != *anarchy-shell* && ${calls[*]} != *anarchy-system-wake* ]] ||
   fail "replayed lid-open while closed reconciles displays without waking" "calls: ${calls[*]}"
 pass "replayed lid-open while closed reconciles displays without waking"

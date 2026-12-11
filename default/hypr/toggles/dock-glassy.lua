@@ -3,7 +3,7 @@
 require("default.hypr.glass")()
 
 hl.layer_rule({
-  match = { namespace = "^omarchy-dock$" },
+  match = { namespace = "^anarchy-dock$" },
   blur = true,
   ignore_alpha = 0.3,
 })

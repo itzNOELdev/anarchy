@@ -178,10 +178,10 @@ def run():
 
   if context_menu_path:
     # Wine names its items wine-<window>-<icon>.
-    StatusNotifierItem(bus, "wine-omarchy-test-0", context_menu_path)
+    StatusNotifierItem(bus, "wine-anarchy-test-0", context_menu_path)
   else:
-    dbus.service.BusName("org.omarchy.TestStatusNotifier", bus)
-    StatusNotifierItem(bus, "omarchy-test-tray")
+    dbus.service.BusName("org.anarchy.TestStatusNotifier", bus)
+    StatusNotifierItem(bus, "anarchy-test-tray")
     DBusMenu(bus, os.environ["ANARCHY_TRAY_MENU_EVENT_RESULT"])
 
   for _ in range(50):

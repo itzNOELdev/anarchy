@@ -11,7 +11,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 refresh_bin="$test_tmp/refresh-bin"
 mkdir -p "$refresh_bin"
 printf '#!/bin/bash\nexit 0\n' >"$refresh_bin/update-desktop-database"
-printf '#!/bin/bash\nexit 1\n' >"$refresh_bin/omarchy-cmd-present"
+printf '#!/bin/bash\nexit 1\n' >"$refresh_bin/anarchy-cmd-present"
 chmod +x "$refresh_bin"/*
 echo cn >"$test_tmp/region"
 region_home="$test_tmp/region-home"
@@ -19,7 +19,7 @@ launchers="$region_home/.local/share/applications"
 mkdir -p "$launchers"
 printf '[Desktop Entry]\nName=Mine\n' >"$launchers/Mine.desktop"
 HOME="$region_home" PATH="$refresh_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" ANARCHY_REGION_FILE="$test_tmp/region" \
-  "$ROOT/bin/omarchy-refresh-applications"
+  "$ROOT/bin/anarchy-refresh-applications"
 listed() { sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$1" | sort; }
 while read -r name; do
   [[ -f "$launchers/$name.desktop" ]] || fail "a region installs the launchers on its list" "$name"

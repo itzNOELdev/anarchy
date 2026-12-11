@@ -47,11 +47,11 @@ hl.config({
 -- A monitor that took over the boot splash's last frame keeps it on screen
 -- until the greeter's window (ui/Splash.qml) is opaque, as the desktop session
 -- does for its startup cover (default/hypr/looknfeel.lua). A Hyprland without
--- the option, until Omarchy's lands, would show an error for it.
+-- the option, until Anarchy's lands, would show an error for it.
 if hl.get_config("misc.startup_hold_layer") ~= nil then
-  hl.config({ misc = { startup_hold_layer = "overlay:omarchy-splash" } })
+  hl.config({ misc = { startup_hold_layer = "overlay:anarchy-splash" } })
 end
 
 hl.on("hyprland.start", function()
-  hl.exec_cmd("quickshell --path /usr/share/omarchy/default/splash/ui/greeter.qml; hyprctl dispatch 'hl.dsp.exit()'")
+  hl.exec_cmd("quickshell --path /usr/share/anarchy/default/splash/ui/greeter.qml; hyprctl dispatch 'hl.dsp.exit()'")
 end)

@@ -56,7 +56,7 @@ cat >"$stub_bin/uname" <<'SH'
 if [[ $1 == "-n" ]]; then
   echo testhost.example.com
 else
-  echo 7.2.15-5-omarchy
+  echo 7.2.15-5-anarchy
 fi
 SH
 cat >"$stub_bin/id" <<'SH'
@@ -93,18 +93,18 @@ cat >"$stub_bin/pw-dump" <<'SH'
 printf '%s' "${PW_DUMP:-[]}"
 SH
 
-cat >"$stub_bin/omarchy-hw-software-rendering" <<'SH'
+cat >"$stub_bin/anarchy-hw-software-rendering" <<'SH'
 #!/bin/bash
 echo "${RENDERER:-Mesa Intel(R) Graphics}"
 exit "${RENDERING:-1}"
 SH
 
-cat >"$stub_bin/omarchy-hw-vm" <<'SH'
+cat >"$stub_bin/anarchy-hw-vm" <<'SH'
 #!/bin/bash
 [[ -n ${VM:-} ]]
 SH
 
-for name in omarchy-version omarchy-version-channel omarchy-hw-platform lscpu; do
+for name in anarchy-version anarchy-version-channel anarchy-hw-platform lscpu; do
   printf '#!/bin/bash\necho stub\n' >"$stub_bin/$name"
 done
 chmod +x "$stub_bin"/*
@@ -142,7 +142,7 @@ make_laptop() {
 
 # A German session, so a dropped LC_ALL=C shows.
 rollcall() {
-  LC_ALL=de_DE.UTF-8 ANARCHY_ROLLCALL_ROOT=$fake PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-rollcall" --json "$@" 2>/dev/null
+  LC_ALL=de_DE.UTF-8 ANARCHY_ROLLCALL_ROOT=$fake PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-rollcall" --json "$@" 2>/dev/null
 }
 
 # Prints "<result>: <detail>" for one check.
@@ -204,7 +204,7 @@ expect "an unblocked controller that never powered up fails" "fail: a controller
 mkdir -p "$fake/sys/class/rfkill/rfkill1"
 printf 'bluetooth\n' >"$fake/sys/class/rfkill/rfkill1/type"
 printf '1\n' >"$fake/sys/class/rfkill/rfkill1/soft"
-expect "Bluetooth blocked the way omarchy-bluetooth-power turns it off is skipped" "skip: turned off" "$(BT_POWERED=no outcome bluetooth)"
+expect "Bluetooth blocked the way anarchy-bluetooth-power turns it off is skipped" "skip: turned off" "$(BT_POWERED=no outcome bluetooth)"
 
 new_root
 mkdir -p "$fake/sys/bus/usb/devices/1-10" "$fake/sys/bus/usb/devices/1-10:1.0"
@@ -312,7 +312,7 @@ mkdir -p "$fake/sys/class/sound/card0" "$fake/sys/class/sound/card1"
 printf '00-00: hpai : High-Quality Microphone : capture 1\n01-01: Secondary (*) :  : playback 1\n01-02: Speaker Sense (*) :  : capture 1\n' >"$fake/proc/asound/pcm"
 printf ' 0 [AppleJ616HPAI  ]: aop_audio - MacBook Pro J616 HPAI\n 1 [AppleJ616      ]: macaudio - MacBook Pro J616\n' >"$fake/proc/asound/cards"
 dsp_sink='95\taudio_effect.j616-convolver\n'
-dsp_source='134\tomarchy_asahi_mic\n'
+dsp_source='134\tanarchy_asahi_mic\n'
 convolver_node=$(pw_node 88 audio_effect.j616-convolver)
 convolver_port=$(pw_port 97 input 88 audio_effect.j616-convolver:playback_0 "MacBook Speakers:playback_FL" null null)
 raw_speaker_0=$(pw_port 75 input 73 alsa:acp:AppleJ616:0:playback:playback_0 "RawSpeakers:playback_AUX0")
@@ -368,8 +368,8 @@ mv "$fake/proc/asound/cards.bak" "$fake/proc/asound/cards"
 
 raw_mic_0=$(pw_port 141 output 140 alsa:acp:AppleJ616HPAI:0:capture:capture_0 "RawMics:capture_AUX0")
 raw_mic_1=$(pw_port 142 output 140 alsa:acp:AppleJ616HPAI:0:capture:capture_1 "RawMics:capture_AUX1")
-mic_filter_node=$(pw_node 120 omarchy_asahi_mic)
-mic_filter_port=$(pw_port 124 output 120 omarchy_asahi_mic:capture_0 "MacBook Microphone:capture_FL" null null)
+mic_filter_node=$(pw_node 120 anarchy_asahi_mic)
+mic_filter_port=$(pw_port 124 output 120 anarchy_asahi_mic:capture_0 "MacBook Microphone:capture_FL" null null)
 expect "a microphone array only a DSP filter may use passes" "pass: 1 in PipeWire behind a DSP (aop_audio,macaudio)" \
   "$(PA_SOURCES=$dsp_source PW_DUMP=$(pw_graph "$mic_filter_node" "$mic_filter_port" "$raw_speaker_0" "$raw_speaker_mon" "$raw_mic_0" "$raw_mic_1") outcome audio-input)"
 expect "the speakers' ports and their capture PCM do not stand in for the microphone" "fail: PipeWire has not opened the built-in microphone (aop_audio,macaudio)" \
@@ -468,9 +468,9 @@ expect "units made on the machine are counted, not named" "fail: failed: 2 other
 expect "the hostname and username are redacted wherever they appear" "fail: failed: backup_<host>.service sync-<user>.service" \
   "$(SHIPPED='backup_TestHost.service sync-tester.service' FAILED_UNITS='backup_TestHost.service loaded failed failed\nsync-tester.service loaded failed failed\n' outcome services)"
 
-# An account named omarchy, as a stock worker's is, leaves the kernel's name alone.
-expect "a username of omarchy does not rewrite the kernel or Omarchy's own units" "7.2.15-5-omarchy failed: omarchy-seamless-login.service" \
-  "$(ID_USER=omarchy SHIPPED=omarchy-seamless-login.service FAILED_UNITS='omarchy-seamless-login.service loaded failed failed\n' rollcall services | jq -r '"\(.kernel) \(.checks[0].detail)"')"
+# An account named anarchy, as a stock worker's is, leaves the kernel's name alone.
+expect "a username of anarchy does not rewrite the kernel or Anarchy's own units" "7.2.15-5-anarchy failed: anarchy-seamless-login.service" \
+  "$(ID_USER=anarchy SHIPPED=anarchy-seamless-login.service FAILED_UNITS='anarchy-seamless-login.service loaded failed failed\n' rollcall services | jq -r '"\(.kernel) \(.checks[0].detail)"')"
 
 # A username that is also a result word leaves the result alone.
 status=0

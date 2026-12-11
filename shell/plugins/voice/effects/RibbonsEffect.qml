@@ -1,4 +1,4 @@
-// Omarchy Voice Effect · Harmonic Ribbons
+// Anarchy Voice Effect · Harmonic Ribbons
 //
 // Four subtle ribbons of light floating in the lower-right corner, pinched to
 // nothing at both ends so they start and stop nowhere. They lie together as
@@ -301,7 +301,7 @@ Item {
           scale: 1 / effect.stageScale
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onClicked: Quickshell.execDetached(["omarchy-voice", "stop"])
+          onClicked: Quickshell.execDetached(["anarchy-voice", "stop"])
         }
       }
     }

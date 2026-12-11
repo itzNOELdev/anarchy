@@ -4,12 +4,12 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# omarchy-hw-platform answers with the image-target manifest while a root is
+# anarchy-hw-platform answers with the image-target manifest while a root is
 # being built, and with the hardware once it boots. Each world below is what one
 # detector run sees: image/ is the root, proc/ its /proc (the host's device tree
 # and PID 1), bin/ a uname for the CPU it runs on.
 
-detector="$ROOT/bin/omarchy-hw-platform"
+detector="$ROOT/bin/anarchy-hw-platform"
 umask 022
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
@@ -56,7 +56,7 @@ systemd_runs() {
 
 # $1 world, $2 manifest body.
 manifest() {
-  local image_dir="$test_tmp/worlds/$1/image/var/lib/omarchy/image"
+  local image_dir="$test_tmp/worlds/$1/image/var/lib/anarchy/image"
   mkdir -p "$image_dir"
   chmod 0755 "$image_dir"
   printf '%s' "$2" >"$image_dir/target"
@@ -125,8 +125,8 @@ if (( EUID == 0 )) || unshare --user --map-root-user true 2>/dev/null; then
     'BASH_FUNC_stat%%=() { echo 0 644; }'
     'BASH_FUNC_dirname%%=() { echo '"$hostile_dir/bin"'; }'
   )
-  printf '#!/bin/bash\necho %s\n' "$hostile" >"$hostile_dir/bin/omarchy-hw-platform"
-  chmod +x "$hostile_dir/bin/omarchy-hw-platform"
+  printf '#!/bin/bash\necho %s\n' "$hostile" >"$hostile_dir/bin/anarchy-hw-platform"
+  chmod +x "$hostile_dir/bin/anarchy-hw-platform"
   for flag in "" --clean-environment; do
     args=()
     [[ -z $flag ]] || args=("$flag")
@@ -154,7 +154,7 @@ if (( EUID != 0 )) && "$test_tmp/init/bash" -c true 2>/dev/null &&
     local fixture=$1 init=$2 owner_file=${3:-}
     unshare --user --map-root-user --mount --pid --fork --mount-proc "$test_tmp/init/$init" -c '
       mount --bind "$1/var/lib" /var/lib && mount --bind "$1/run" /run || exit 99
-      if [[ -n $3 ]]; then mount --bind "$3" /var/lib/omarchy/image/target || exit 99; fi
+      if [[ -n $3 ]]; then mount --bind "$3" /var/lib/anarchy/image/target || exit 99; fi
       "$2"
       status=$?
       exit "$status"
@@ -167,8 +167,8 @@ if (( EUID != 0 )) && "$test_tmp/init/bash" -c true 2>/dev/null &&
   target=aarch64-apple
   [[ $baseline != "aarch64-apple" ]] || target=aarch64
   fixture="$test_tmp/live-root"
-  mkdir -p "$fixture/var/lib/omarchy/image" "$fixture/run"
-  printf 'format=1\nplatform=%s\n' "$target" >"$fixture/var/lib/omarchy/image/target"
+  mkdir -p "$fixture/var/lib/anarchy/image" "$fixture/run"
+  printf 'format=1\nplatform=%s\n' "$target" >"$fixture/var/lib/anarchy/image/target"
 
   expect_live_manifest() {
     local description=$1 actual
@@ -180,7 +180,7 @@ actual:   $actual"
       if live_root "$fixture" bash >/dev/null; then
         fail "$description, and a $target target on $(uname -m) contradicts it"
       fi
-      grep -Fq "/var/lib/omarchy/image/target names $target hardware but the CPU is" "$test_tmp/error" ||
+      grep -Fq "/var/lib/anarchy/image/target names $target hardware but the CPU is" "$test_tmp/error" ||
         fail "$description" "$(cat "$test_tmp/error")"
     fi
     pass "$description"
@@ -334,7 +334,7 @@ expect installer aarch64-apple "a chroot without a manifest uses the hardware"
 world retired aarch64 linux,dummy-virt
 pid1 retired chroot
 manifest retired "$apple_manifest"
-mv "$test_tmp/worlds/retired/image/var/lib/omarchy/image/target" "$test_tmp/worlds/retired/image/var/lib/omarchy/image/target.booted"
+mv "$test_tmp/worlds/retired/image/var/lib/anarchy/image/target" "$test_tmp/worlds/retired/image/var/lib/anarchy/image/target.booted"
 expect retired aarch64 "a retired manifest is not read"
 
 # --- Invalid manifests stop a build -------------------------------------------
@@ -367,32 +367,32 @@ untrusted="is not a root-owned regular file"
 world symlink aarch64
 pid1 symlink chroot
 manifest symlink "$apple_manifest"
-image_dir="$test_tmp/worlds/symlink/image/var/lib/omarchy/image"
+image_dir="$test_tmp/worlds/symlink/image/var/lib/anarchy/image"
 mv "$image_dir/target" "$image_dir/real-target"
 ln -s real-target "$image_dir/target"
 expect_refused symlink "$untrusted" "a symlinked manifest is refused"
 
 world dangling aarch64
 pid1 dangling chroot
-mkdir -p "$test_tmp/worlds/dangling/image/var/lib/omarchy/image"
-ln -s missing "$test_tmp/worlds/dangling/image/var/lib/omarchy/image/target"
+mkdir -p "$test_tmp/worlds/dangling/image/var/lib/anarchy/image"
+ln -s missing "$test_tmp/worlds/dangling/image/var/lib/anarchy/image/target"
 expect_refused dangling "$untrusted" "a dangling manifest symlink is refused"
 
 world directory aarch64
 pid1 directory chroot
-mkdir -p "$test_tmp/worlds/directory/image/var/lib/omarchy/image/target"
+mkdir -p "$test_tmp/worlds/directory/image/var/lib/anarchy/image/target"
 expect_refused directory "$untrusted" "a manifest that is a directory is refused"
 
 world writable aarch64
 pid1 writable chroot
 manifest writable "$apple_manifest"
-chmod 0664 "$test_tmp/worlds/writable/image/var/lib/omarchy/image/target"
+chmod 0664 "$test_tmp/worlds/writable/image/var/lib/anarchy/image/target"
 expect_refused writable "$untrusted" "a group-writable manifest is refused"
 
 world writable-dir aarch64
 pid1 writable-dir chroot
 manifest writable-dir "$apple_manifest"
-chmod 0777 "$test_tmp/worlds/writable-dir/image/var/lib/omarchy/image"
+chmod 0777 "$test_tmp/worlds/writable-dir/image/var/lib/anarchy/image"
 expect_refused writable-dir "$untrusted" "a manifest in a world-writable directory is refused"
 
 # Another owner: a fixture is trusted when the test's own user owns it, so a
@@ -403,7 +403,7 @@ manifest other-owner "$apple_manifest"
 real_stat=$(command -v stat)
 cat >"$test_tmp/worlds/other-owner/bin/stat" <<SH
 #!/bin/bash
-[[ \${!#} == */var/lib/omarchy/image/target ]] && { echo "0 644"; exit 0; }
+[[ \${!#} == */var/lib/anarchy/image/target ]] && { echo "0 644"; exit 0; }
 exec $real_stat "\$@"
 SH
 chmod +x "$test_tmp/worlds/other-owner/bin/stat"

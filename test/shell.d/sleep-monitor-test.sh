@@ -4,15 +4,15 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-sleep_monitor="$ROOT/bin/omarchy-system-sleep-monitor"
+sleep_monitor="$ROOT/bin/anarchy-system-sleep-monitor"
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
 mock_bin="$tmpdir/bin"
-mock_omarchy="$tmpdir/omarchy"
+mock_anarchy="$tmpdir/anarchy"
 producer_pid_file="$tmpdir/producer-pid"
 lock_log="$tmpdir/lock-log"
-mkdir -p "$mock_bin" "$mock_omarchy/bin"
+mkdir -p "$mock_bin" "$mock_anarchy/bin"
 
 cat >"$mock_bin/systemd-inhibit" <<'SH'
 #!/bin/bash
@@ -32,7 +32,7 @@ printf '   boolean true\n'
 exec sleep 30
 SH
 
-cat >"$mock_omarchy/bin/omarchy-system-sleep-lock" <<'SH'
+cat >"$mock_anarchy/bin/anarchy-system-sleep-lock" <<'SH'
 #!/bin/bash
 
 echo locked >>"$LOCK_LOG"
@@ -41,12 +41,12 @@ SH
 chmod +x \
   "$mock_bin/systemd-inhibit" \
   "$mock_bin/dbus-monitor" \
-  "$mock_omarchy/bin/omarchy-system-sleep-lock"
-ln -s "$sleep_monitor" "$mock_omarchy/bin/omarchy-system-sleep-monitor"
+  "$mock_anarchy/bin/anarchy-system-sleep-lock"
+ln -s "$sleep_monitor" "$mock_anarchy/bin/anarchy-system-sleep-monitor"
 
 read_monotonic_ms
 start_ms=$REPLY
-ANARCHY_PATH="$mock_omarchy" \
+ANARCHY_PATH="$mock_anarchy" \
   PATH="$mock_bin:$PATH" \
   PRODUCER_PID_FILE="$producer_pid_file" \
   LOCK_LOG="$lock_log" \
@@ -80,7 +80,7 @@ SH
 chmod +x "$mock_bin/dbus-monitor"
 rm -f "$producer_pid_file"
 
-ANARCHY_PATH="$mock_omarchy" \
+ANARCHY_PATH="$mock_anarchy" \
   PATH="$mock_bin:$PATH" \
   PRODUCER_PID_FILE="$producer_pid_file" \
   LOCK_LOG="$lock_log" \

@@ -6,14 +6,14 @@ import Quickshell.Services.Greetd
 // The login screen. greetd runs it as the greeter user under Hyprland
 // (default/splash/greeter) on the boot splash's own window: the logo and the
 // password field, for the one user greetd's configuration names
-// (omarchy-system-login writes it). greetd checks the password through PAM and
+// (anarchy-system-login writes it). greetd checks the password through PAM and
 // starts that user's session.
 ShellRoot {
   id: root
 
   readonly property string user: Quickshell.env("ANARCHY_GREETER_USER") ?? ""
   // default/splash/login-session, which autologin starts too.
-  readonly property var session: ["/usr/share/omarchy/default/splash/login-session"]
+  readonly property var session: ["/usr/share/anarchy/default/splash/login-session"]
 
   // password: the field. progress: while greetd checks it and starts the
   // session.
@@ -107,7 +107,7 @@ ShellRoot {
 
   SplashColors {
     id: theme
-    path: "/var/lib/omarchy/login/colors"
+    path: "/var/lib/anarchy/login/colors"
   }
 
   NumberAnimation {

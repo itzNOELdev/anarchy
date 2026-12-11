@@ -11,7 +11,7 @@ stub_bin="$test_tmp/bin"
 home_dir="$test_tmp/home"
 monitor_lua="$home_dir/.config/hypr/monitors.lua"
 eval_log="$test_tmp/hyprctl-eval.log"
-state_dir="$home_dir/.local/state/omarchy/toggles/hypr"
+state_dir="$home_dir/.local/state/anarchy/toggles/hypr"
 scale_state="$state_dir/internal-monitor-scale"
 
 mkdir -p "$stub_bin" "$home_dir/.config/hypr"
@@ -38,32 +38,32 @@ else
 fi
 SH
 
-cat >"$stub_bin/omarchy-hyprland-monitor-internal" <<'SH'
+cat >"$stub_bin/anarchy-hyprland-monitor-internal" <<'SH'
 #!/bin/bash
 exit 0
 SH
 
-cat >"$stub_bin/omarchy-hyprland-monitor-internal-mirror" <<'SH'
+cat >"$stub_bin/anarchy-hyprland-monitor-internal-mirror" <<'SH'
 #!/bin/bash
 exit 0
 SH
 
-cat >"$stub_bin/omarchy-hyprland-monitor-laptop" <<'SH'
+cat >"$stub_bin/anarchy-hyprland-monitor-laptop" <<'SH'
 #!/bin/bash
 echo eDP-1
 SH
 
-cat >"$stub_bin/omarchy-hyprland-monitor-external-active" <<'SH'
+cat >"$stub_bin/anarchy-hyprland-monitor-external-active" <<'SH'
 #!/bin/bash
 [[ ${ANARCHY_TEST_EXTERNAL_ACTIVE:-false} == "true" ]]
 SH
 
-cat >"$stub_bin/omarchy-hw-clamshell" <<'SH'
+cat >"$stub_bin/anarchy-hw-clamshell" <<'SH'
 #!/bin/bash
 [[ ${ANARCHY_TEST_CLAMSHELL:-false} == "true" ]]
 SH
 
-cat >"$stub_bin/omarchy-hw-external-monitors" <<'SH'
+cat >"$stub_bin/anarchy-hw-external-monitors" <<'SH'
 #!/bin/bash
 [[ ${ANARCHY_TEST_EXTERNAL_CONNECTED:-false} == "true" ]]
 SH
@@ -85,7 +85,7 @@ run_clamshell() {
     ANARCHY_TEST_CLAMSHELL="${ANARCHY_TEST_CLAMSHELL:-false}" \
     ANARCHY_TEST_EXTERNAL_CONNECTED="${ANARCHY_TEST_EXTERNAL_CONNECTED:-false}" \
     ANARCHY_TEST_OTHER_OUTPUT="${ANARCHY_TEST_OTHER_OUTPUT:-}" \
-    "$ROOT/bin/omarchy-hyprland-monitor-clamshell"
+    "$ROOT/bin/anarchy-hyprland-monitor-clamshell"
 }
 
 # Writes stdin as monitors.lua and runs a clamshell sync with the internal panel
@@ -116,15 +116,15 @@ expect_sync() {
   pass "$description"
 }
 
-auto_config='local omarchy_gdk_scale = 2
-local omarchy_monitor_scale = "auto"'
+auto_config='local anarchy_gdk_scale = 2
+local anarchy_monitor_scale = "auto"'
 
 internal_config='hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1.25 })
 hl.monitor({ output = "", mode = "preferred", position = "auto-right", scale = 1 })'
 
 # A local holding an expression rather than a scalar. Half of it is not a scale.
-expression_config='local omarchy_monitor_scale = 3 / 2
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })'
+expression_config='local anarchy_monitor_scale = 3 / 2
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = anarchy_monitor_scale })'
 
 # A local named after a quoted scale value. The quotes make the rule's "auto" a
 # string, so the local must not be substituted for it.
@@ -141,11 +141,11 @@ expect_sync "clamshell recovery leaves an auto-scaled panel alone" 3 - '!scale =
 # The shipped default, where "auto" reaches the panel via the catch-all rule's
 # bare-word reference to the local.
 expect_sync "clamshell recovery leaves the shipped auto default alone" 3 - '!scale = ' <<'LUA'
-local omarchy_gdk_scale = 2
-local omarchy_monitor_scale = "auto"
+local anarchy_gdk_scale = 2
+local anarchy_monitor_scale = "auto"
 
-hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
+hl.env("GDK_SCALE", tostring(anarchy_gdk_scale))
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = anarchy_monitor_scale })
 LUA
 
 # An expression or an explicit "auto" is Hyprland's to evaluate: it names no
@@ -179,17 +179,17 @@ expect_sync "clamshell recovery falls back to the default scale" off - 'scale = 
 expect_sync "clamshell recovery uses configured internal monitor rule" off - 'position = "0x0"' 'scale = 1.25' <<<"$internal_config"
 
 # A rule referencing a local resolves to the local's value, not the literal name.
-expect_sync "clamshell recovery resolves omarchy_monitor_scale variable reference" off - 'scale = 1.5' <<'LUA'
-local omarchy_gdk_scale = 1.5
-local omarchy_monitor_scale = 1.5
-hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
-hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
+expect_sync "clamshell recovery resolves anarchy_monitor_scale variable reference" off - 'scale = 1.5' <<'LUA'
+local anarchy_gdk_scale = 1.5
+local anarchy_monitor_scale = 1.5
+hl.env("GDK_SCALE", tostring(anarchy_gdk_scale))
+hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = anarchy_monitor_scale })
 LUA
 
 # An explicit "auto" on the internal rule is a value, not a variable reference,
-# so it must not pick up an unrelated omarchy_monitor_scale local.
-expect_sync "clamshell recovery keeps auto scale off the omarchy_monitor_scale local" off 1.75 'scale = 1.75' <<'LUA'
-local omarchy_monitor_scale = 2
+# so it must not pick up an unrelated anarchy_monitor_scale local.
+expect_sync "clamshell recovery keeps auto scale off the anarchy_monitor_scale local" off 1.75 'scale = 1.75' <<'LUA'
+local anarchy_monitor_scale = 2
 hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "auto" })
 LUA
 
@@ -203,18 +203,18 @@ LUA
 # No rule for the internal panel, and the catch-all references the local:
 # quoted here, and commented below.
 expect_sync "clamshell recovery resolves a quoted scale through the catch-all rule" off - 'scale = 1.5' <<'LUA'
-local omarchy_monitor_scale = "1.5"
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
+local anarchy_monitor_scale = "1.5"
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = anarchy_monitor_scale })
 LUA
 
 expect_sync "clamshell recovery ignores a trailing comment on the scale local" off - 'scale = 1.25' <<'LUA'
-local omarchy_monitor_scale = 1.25 -- HiDPI panel
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
+local anarchy_monitor_scale = 1.25 -- HiDPI panel
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = anarchy_monitor_scale })
 LUA
 
 expect_sync "clamshell recovery resolves a position variable reference" off - 'position = "0x0"' <<'LUA'
-local omarchy_monitor_position = "0x0"
-hl.monitor({ output = "eDP-1", mode = "preferred", position = omarchy_monitor_position, scale = 1.25 })
+local anarchy_monitor_position = "0x0"
+hl.monitor({ output = "eDP-1", mode = "preferred", position = anarchy_monitor_position, scale = 1.25 })
 LUA
 
 # An internal rule that names no scale leaves the catch-all to supply one. Only
@@ -270,7 +270,7 @@ ANARCHY_TEST_EXTERNAL_ACTIVE=true ANARCHY_TEST_OTHER_OUTPUT=HEADLESS-1 \
 # default/hypr/monitor-settings.lua applies them over it, so a scale chosen
 # there isn't corrected back to the catch-all's on every idle-wake, and the
 # panel comes back at its chosen mode and position.
-settings_file="$home_dir/.local/state/omarchy/monitors/settings"
+settings_file="$home_dir/.local/state/anarchy/monitors/settings"
 mkdir -p "${settings_file%/*}"
 printf '%s\t%s\t%s\t%s\n' "2560x1600@60" "640x1440" "1.6" "eDP-1" >"$settings_file"
 expect_sync "clamshell recovery keeps the scale chosen in the display panel" 1.6 - '!scale = ' <<<"$internal_config"
@@ -281,16 +281,16 @@ expect_sync "clamshell recovery brings the panel back as chosen in the display p
 # panel comes back, but a scale changed from the panel since lasts until reload
 # rather than being corrected on every sync.
 expect_sync "clamshell recovery follows monitors.lua when the panel's choices are off" off - \
-  'mode = "preferred", position = "0x0", scale = 1.25' <<<"omarchy_monitor_panel_settings = false
+  'mode = "preferred", position = "0x0", scale = 1.25' <<<"anarchy_monitor_panel_settings = false
 $internal_config"
 expect_sync "clamshell recovery leaves a panel-changed scale until reload when the panel's choices are off" 1.6 - \
-  '!scale = ' <<<"omarchy_monitor_panel_settings = false
+  '!scale = ' <<<"anarchy_monitor_panel_settings = false
 $internal_config"
 
 # A switch inside a block comment spanning lines is commented out.
 expect_sync "clamshell recovery ignores a switch inside a block comment" off - \
   'mode = "2560x1600@60", position = "640x1440", scale = 1.6' <<<"--[[
-omarchy_monitor_panel_settings = false
+anarchy_monitor_panel_settings = false
 ]]
 $internal_config"
 rm -f "$settings_file"

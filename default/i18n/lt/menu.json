@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Spartieji klavišai"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Kanalas"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Perkrauti į Tiny",
-    "description": "Vien Hyprland, kai mažai atminties arba kaip kelias atgal. Užmigdžius niekas neužsirakina. Iki omarchy system tiny off"
+    "description": "Vien Hyprland, kai mažai atminties arba kaip kelias atgal. Užmigdžius niekas neužsirakina. Iki anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

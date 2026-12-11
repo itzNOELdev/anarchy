@@ -16,7 +16,7 @@ An encrypted drive asks for its password when it's plugged in. To have one unloc
 
 1. Add a keyfile to it with `sudo cryptsetup luksAddKey /dev/sdX1 <keyfile>`.
 2. Find the UUID of the encrypted partition with `lsblk -dno UUID /dev/sdX1`.
-3. Put the keyfile at `~/.config/omarchy/drive-keys/<UUID>`, readable only by you (`chmod 600`).
+3. Put the keyfile at `~/.config/anarchy/drive-keys/<UUID>`, readable only by you (`chmod 600`).
 
 If that keyfile is missing or refused, you're asked for the password as usual.
 
@@ -163,7 +163,7 @@ You can open the Share menu on `Super + Ctrl + S` or under _Trigger > Share_ in 
 - **Folder** sends an entire directory.
 - **Receive** opens LocalSend proper so another device can send something to you.
 
-The same thing works from the terminal with `omarchy share clipboard`, `omarchy share file [path]`, and `omarchy share folder [path]`. Leave the path off and you get the picker.
+The same thing works from the terminal with `anarchy share clipboard`, `anarchy share file [path]`, and `anarchy share folder [path]`. Leave the path off and you get the picker.
 
 You can also send straight from the file manager: right-click any selection in Files and share it with LocalSend.
 

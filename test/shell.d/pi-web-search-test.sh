@@ -31,8 +31,8 @@ assert.throws(() => parseMcpResponse("", "application/json"), /empty response/i)
 console.log("ok - parseMcpResponse handles SSE, JSON, and empty responses");
 
 // 2. SearXNG URL validation and subpath preservation
-const searxUrl = buildSearxngUrl("https://search.example/searxng", "omarchy linux");
-assert.equal(searxUrl.href, "https://search.example/searxng/search?q=omarchy+linux&format=json");
+const searxUrl = buildSearxngUrl("https://search.example/searxng", "anarchy linux");
+assert.equal(searxUrl.href, "https://search.example/searxng/search?q=anarchy+linux&format=json");
 assert.throws(() => buildSearxngUrl("file:///etc/passwd", "x"), /http or https/i);
 assert.throws(() => buildSearxngUrl("not a url", "x"), /not a valid URL/i);
 console.log("ok - buildSearxngUrl preserves subpaths and rejects non-http(s) URLs");
@@ -144,7 +144,7 @@ const savedDirs = [];
 try {
   // Default keyless Exa MCP over SSE
   const exaFree = await runSearch({
-    query: "omarchy linux",
+    query: "anarchy linux",
     numResults: 5,
     signal: AbortSignal.timeout(5000),
     env: {},
@@ -154,8 +154,8 @@ try {
   assert.equal(exaFree.resultCount, 2);
   const rpc = JSON.parse(lastRequest.body);
   assert.equal(rpc.params.name, "web_search_exa");
-  assert.equal(rpc.params.arguments.query, "omarchy linux");
-  assert.equal(rpc.params.arguments.objective, "omarchy linux");
+  assert.equal(rpc.params.arguments.query, "anarchy linux");
+  assert.equal(rpc.params.arguments.objective, "anarchy linux");
   assert.equal(rpc.params.arguments.numResults, 5);
   console.log("ok - default backend queries Exa MCP keyless and parses SSE results");
 
@@ -163,7 +163,7 @@ try {
   await assert.rejects(
     () =>
       runSearch({
-        query: "omarchy",
+        query: "anarchy",
         signal: AbortSignal.timeout(5000),
         env: {},
         endpoints: { exa: `${base}/exa-ratelimit` },
@@ -175,7 +175,7 @@ try {
   // Exa with EXA_API_KEY passes exaApiKey and redacts it on errors
   const exaKey = "super-secret-exa-key";
   const exaPaid = await runSearch({
-    query: "omarchy",
+    query: "anarchy",
     signal: AbortSignal.timeout(5000),
     env: { EXA_API_KEY: exaKey },
     endpoints: { exa: `${base}/exa-sse` },
@@ -185,7 +185,7 @@ try {
   await assert.rejects(
     () =>
       runSearch({
-        query: "omarchy",
+        query: "anarchy",
         signal: AbortSignal.timeout(5000),
         env: { EXA_API_KEY: exaKey },
         endpoints: { exa: `${base}/exa-key-error` },
@@ -302,16 +302,16 @@ try {
   assert.ok(tool, "package.json extensions register the web_search tool");
 
   const theme = { fg: (_c, s) => s, bold: (s) => s };
-  assert.match(tool.renderCall({ query: "omarchy", num_results: 3 }, theme).text, /web_search omarchy \(3\)/);
+  assert.match(tool.renderCall({ query: "anarchy", num_results: 3 }, theme).text, /web_search anarchy \(3\)/);
 
   const prevSearx = process.env.SEARXNG_URL;
   try {
     process.env.SEARXNG_URL = `${base}/sub`;
-    const okResult = await tool.execute("id-1", { query: "omarchy", num_results: 2 });
+    const okResult = await tool.execute("id-1", { query: "anarchy", num_results: 2 });
     assert.ok(!okResult.isError);
     assert.equal(okResult.details.backend, "searxng");
     assert.equal(okResult.details.resultCount, 2);
-    assert.match(okResult.content[0].text, /Query: omarchy\nBackend: searxng/);
+    assert.match(okResult.content[0].text, /Query: anarchy\nBackend: searxng/);
     assert.match(tool.renderResult(okResult, { expanded: false }, theme).text, /searxng · 2 results/);
 
     const emptyResult = await tool.execute("id-2", { query: "   " });

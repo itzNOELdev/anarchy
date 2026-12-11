@@ -69,7 +69,7 @@ const peerTest = new Function(
   'peerHelper',
   'releaseHelper',
   `
-  var moduleName = 'omarchy.network'
+  var moduleName = 'anarchy.network'
   var opened = false
   var wifiDevice = trackedDevice
   var scannerDevice = trackedDevice
@@ -90,7 +90,7 @@ assert(peerTest.peerKept, 'deferred release on a closed panel does not stop a pe
 assert(peerTest.soloReleased, 'deferred release stops the scanner when no peer panel is open')
 
 // Launching the speed test from the network panel must release the periodic
-// scanner before summoning omarchy.speedtest so Quickshell cannot start a new
+// scanner before summoning anarchy.speedtest so Quickshell cannot start a new
 // sweep during the close fade after the launcher aborts the in-flight scan.
 const speedTestHelper = panelSource.match(/function summonSpeedTest\(\) \{[\s\S]*?\n {2}\}/)
 assert(speedTestHelper, 'network has a summonSpeedTest helper')
@@ -111,8 +111,8 @@ new Function(
 )(speedTestHelper[0], orderLog)
 assert(
   orderLog.indexOf('releaseScanner') !== -1 &&
-    orderLog.indexOf('releaseScanner') < orderLog.indexOf('summon:omarchy.speedtest'),
-  'summonSpeedTest releases the scanner before summoning omarchy.speedtest'
+    orderLog.indexOf('releaseScanner') < orderLog.indexOf('summon:anarchy.speedtest'),
+  'summonSpeedTest releases the scanner before summoning anarchy.speedtest'
 )
 
 assertDeepEqual(
@@ -348,15 +348,15 @@ if [[ $* == *"--output HARD"* ]]; then
 fi
 SH
 chmod +x "$tmpdir/bin/"*
-PATH="$tmpdir/bin:$PATH" HARD_BLOCKS=unblocked "$ROOT/bin/omarchy-restart-wifi" >"$tmpdir/output" 2>&1 ||
+PATH="$tmpdir/bin:$PATH" HARD_BLOCKS=unblocked "$ROOT/bin/anarchy-restart-wifi" >"$tmpdir/output" 2>&1 ||
   fail "Wi-Fi restart accepts radios without a hard block" "$(cat "$tmpdir/output")"
 status=0
-PATH="$tmpdir/bin:$PATH" HARD_BLOCKS=$'unblocked\nblocked' "$ROOT/bin/omarchy-restart-wifi" >"$tmpdir/output" 2>&1 || status=$?
+PATH="$tmpdir/bin:$PATH" HARD_BLOCKS=$'unblocked\nblocked' "$ROOT/bin/anarchy-restart-wifi" >"$tmpdir/output" 2>&1 || status=$?
 (( status == 1 )) && grep -q "still hardware-blocked" "$tmpdir/output" ||
   fail "Wi-Fi restart reports a remaining hardware block" "status=$status: $(cat "$tmpdir/output")"
 pass "Wi-Fi restart distinguishes unblocked and hardware-blocked radios"
 
-# CLI tests for `omarchy-network-wifi` and `omarchy-network-ethernet`.
+# CLI tests for `anarchy-network-wifi` and `anarchy-network-ethernet`.
 cli_tmp=$(mktemp -d)
 trap 'rm -rf "$tmpdir" "$cli_tmp"' EXIT
 
@@ -694,12 +694,12 @@ SH
 chmod +x "$cli_tmp/bin/nmcli" "$cli_tmp/bin/iw" "$cli_tmp/bin/ip"
 
 wifi_cli() {
-  PATH="$cli_tmp/bin:$PATH" TEST_STATE_DIR="$NET_STATE_DIR" "$ROOT/bin/omarchy-network-wifi" "$@"
+  PATH="$cli_tmp/bin:$PATH" TEST_STATE_DIR="$NET_STATE_DIR" "$ROOT/bin/anarchy-network-wifi" "$@"
 }
 
 eth_cli() {
   PATH="$cli_tmp/bin:$PATH" TEST_STATE_DIR="$NET_STATE_DIR" ANARCHY_NET_CLASS_PATH="$cli_tmp/sys" \
-    "$ROOT/bin/omarchy-network-ethernet" "$@"
+    "$ROOT/bin/anarchy-network-ethernet" "$@"
 }
 
 # 1. Wi-Fi status (unescaped MAC, decoded UTF-8 SSID, UUID, band, IPv4)
@@ -819,7 +819,7 @@ grep -q "connection delete uuid" "$NET_STATE_DIR/nmcli.log" || fail "failed ente
 
 : >"$NET_STATE_DIR/nmcli.log"
 PATH="$cli_tmp/bin:$PATH" TEST_STATE_DIR="$NET_STATE_DIR" TEST_SLEEP_UP=10 \
-  "$ROOT/bin/omarchy-network-wifi" connect SixOnly --password-stdin <<<"top-secret-psk" >/dev/null 2>&1 &
+  "$ROOT/bin/anarchy-network-wifi" connect SixOnly --password-stdin <<<"top-secret-psk" >/dev/null 2>&1 &
 wifi_pid=$!
 for _ in $(seq 1 40); do
   grep -q "connection up uuid" "$NET_STATE_DIR/nmcli.log" && break

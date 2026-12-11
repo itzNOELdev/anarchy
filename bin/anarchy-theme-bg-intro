@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# anarchy:summary=Enable or disable background intros
+# anarchy:args=<enable|disable|toggle|status>
+# anarchy:examples=anarchy theme bg intro toggle | anarchy theme bg intro disable
+
+set -euo pipefail
+
+toggle="$HOME/.local/state/anarchy/toggles/background-intros-off"
+case ${1:-} in
+  enable)
+    rm -f "$toggle"
+    anarchy-notification-send "$(anarchy-i18n theme.backgroundIntros)" "$(anarchy-i18n common.enabled)"
+    ;;
+  disable)
+    mkdir -p "$(dirname "$toggle")"
+    touch "$toggle"
+    anarchy-notification-send "$(anarchy-i18n theme.backgroundIntros)" "$(anarchy-i18n common.disabled)"
+    ;;
+  toggle)
+    if [[ -f $toggle ]]; then
+      anarchy-theme-bg-intro enable
+    else
+      anarchy-theme-bg-intro disable
+    fi
+    ;;
+  status)
+    [[ ! -f $toggle ]]
+    ;;
+  *)
+    echo "Usage: anarchy-theme-bg-intro <enable|disable|toggle|status>" >&2
+    exit 1
+    ;;
+esac

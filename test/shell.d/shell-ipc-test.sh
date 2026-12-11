@@ -56,20 +56,20 @@ shell_call() {
   local display_env=()
   [[ -n $display ]] && display_env=(WAYLAND_DISPLAY="$display")
   : >"$calls"
-  env -u WAYLAND_DISPLAY PATH="$stub_bin:$PATH" ANARCHY_PATH="$root_dir" ANARCHY_CONF_FILE="$test_tmp/no-omarchy.conf" XDG_RUNTIME_DIR="${runtime:-$run_dir}" \
+  env -u WAYLAND_DISPLAY PATH="$stub_bin:$PATH" ANARCHY_PATH="$root_dir" ANARCHY_CONF_FILE="$test_tmp/no-anarchy.conf" XDG_RUNTIME_DIR="${runtime:-$run_dir}" \
     "${display_env[@]}" QS_CALLS="$calls" QS_MODE="${qs_mode:-}" \
-    ANARCHY_SHELL_IPC_TIMEOUT="${IPC_TIMEOUT:-2s}" "$ROOT/bin/omarchy-shell" "$@"
+    ANARCHY_SHELL_IPC_TIMEOUT="${IPC_TIMEOUT:-2s}" "$ROOT/bin/anarchy-shell" "$@"
 }
 
 # qs ipc path: no shell socket in the runtime directory yet.
 
 output=$(IPC_TIMEOUT=0.1s qs_mode=hang shell_call shell ping 2>&1) && fail "hung shell IPC returns a failure"
-[[ $output == "omarchy-shell is not responding" ]] || fail "hung shell IPC reports that the shell is unresponsive" "$output"
+[[ $output == "anarchy-shell is not responding" ]] || fail "hung shell IPC reports that the shell is unresponsive" "$output"
 pass "shell IPC calls time out when Quickshell is unresponsive"
 
 # A starting shell answers on stdout and exits 0, so a ping reads it as up.
 output=$(qs_mode=starting shell_call shell ping 2>&1) && fail "a starting shell answers IPC calls with a failure"
-[[ $output == "omarchy-shell is not ready" ]] || fail "a starting shell reports that it is not ready" "$output"
+[[ $output == "anarchy-shell is not ready" ]] || fail "a starting shell reports that it is not ready" "$output"
 pass "shell IPC calls fail while Quickshell is still starting"
 
 qs_mode=starting shell_call -q shell ping >/dev/null 2>&1 || fail "quiet best-effort IPC calls tolerate a starting shell"
@@ -85,7 +85,7 @@ display_run="$test_tmp/display-run"
 mkdir -p "$display_run"
 
 output=$(runtime="$display_run" display="" shell_call lock status 2>&1) && fail "shell ipc fails when no Wayland display exists"
-[[ $output == "omarchy-shell is not running" && ! -s $calls ]] ||
+[[ $output == "anarchy-shell is not running" && ! -s $calls ]] ||
   fail "shell ipc fails without starting qs when no Wayland display exists" "output: $output, calls: $(<"$calls")"
 runtime="$display_run" display="" shell_call -q lock status && [[ ! -s $calls ]] ||
   fail "quiet shell ipc exits cleanly without starting qs when no Wayland display exists"
@@ -93,31 +93,31 @@ pass "shell ipc skips qs when no Wayland display exists"
 
 touch "$display_run/wayland-1" "$display_run/wayland-1.lock"
 
-output=$(runtime="$display_run" display="" shell_call omarchy.indicators refresh)
+output=$(runtime="$display_run" display="" shell_call anarchy.indicators refresh)
 [[ $output == "from-qs on wayland-1" ]] || fail "shell ipc recovers a missing display" "$output"
 pass "shell ipc recovers a missing display"
 
 touch "$display_run/wayland-9"
-output=$(runtime="$display_run" display=wayland-9 shell_call omarchy.indicators refresh)
+output=$(runtime="$display_run" display=wayland-9 shell_call anarchy.indicators refresh)
 [[ $output == "from-qs on wayland-9" ]] || fail "shell ipc keeps an existing display" "$output"
 pass "shell ipc keeps an existing display"
 rm "$display_run/wayland-9"
 
 # A second Hyprland session leaves its display in the systemd user environment
 # after it ends, and services started then must still reach the live shell.
-output=$(runtime="$display_run" display=wayland-2 shell_call omarchy.indicators refresh)
+output=$(runtime="$display_run" display=wayland-2 shell_call anarchy.indicators refresh)
 [[ $output == "from-qs on wayland-1" ]] || fail "shell ipc recovers from a display whose socket is gone" "$output"
 pass "shell ipc recovers from a display whose socket is gone"
 
 # A display may be an absolute path to a socket outside the runtime directory.
 mkdir -p "$test_tmp/elsewhere"
 touch "$test_tmp/elsewhere/wayland-5"
-output=$(runtime="$display_run" display="$test_tmp/elsewhere/wayland-5" shell_call omarchy.indicators refresh)
+output=$(runtime="$display_run" display="$test_tmp/elsewhere/wayland-5" shell_call anarchy.indicators refresh)
 [[ $output == "from-qs on $test_tmp/elsewhere/wayland-5" ]] || fail "shell ipc keeps a live absolute display" "$output"
 pass "shell ipc keeps a live absolute display"
 
 # Socket path: the shell names its socket after its config and display, as
-# omarchy-shell derives it.
+# anarchy-shell derives it.
 socket=$(XDG_RUNTIME_DIR="$run_dir" WAYLAND_DISPLAY="$display" shell_ipc_socket "$root_dir")
 
 # The fake shell replies as the mode file says, and logs each request with
@@ -169,19 +169,19 @@ pass "an argument holding a separator goes straight to qs ipc"
 
 printf 'hang' >"$mode"
 output=$(IPC_TIMEOUT=0.5s shell_call shell ping 2>&1) && fail "a shell that never replies fails the call"
-[[ $output == "omarchy-shell is not responding" && ! -s $calls ]] ||
+[[ $output == "anarchy-shell is not responding" && ! -s $calls ]] ||
   fail "a call that may have run is reported, not retried through qs ipc" "got: $output"
 pass "a call that may have run is reported as unresponsive, not retried"
 
 printf 'close' >"$mode"
 output=$(shell_call shell ping 2>&1) && fail "a shell that closes without answering fails the call"
-[[ $output == "omarchy-shell is not responding" && ! -s $calls ]] ||
+[[ $output == "anarchy-shell is not responding" && ! -s $calls ]] ||
   fail "a connection closed without an answer is reported, not retried" "got: $output"
 pass "a connection closed without an answer is reported, not retried"
 
 printf 'partial' >"$mode"
 output=$(shell_call shell listPlugins 2>&1) && fail "a reply cut off before its end fails the call"
-[[ $output == "omarchy-shell is not responding" && ! -s $calls ]] ||
+[[ $output == "anarchy-shell is not responding" && ! -s $calls ]] ||
   fail "a reply cut off before its end is reported, not taken or retried" "got: $output"
 pass "a reply cut off before its end is reported, not taken or retried"
 
@@ -207,13 +207,13 @@ output=$(display="other-display" shell_call shell ping)
 [[ $output == "from-qs on other-display" ]] || fail "a call for another display does not reach this shell's socket" "got: $output"
 pass "a call for another display does not reach this shell's socket"
 
-# After dev-link/dev-unlink (or omarchy channel set dev) before reboot, a
+# After dev-link/dev-unlink (or anarchy channel set dev) before reboot, a
 # caller using the configured install redirects to the running session shell
 # once qs exits 255 with its no-instance diagnostic for the caller's path.
 caller_root="$test_tmp/caller-root"
-session_root="$test_tmp/Omarchy Dev"
+session_root="$test_tmp/Anarchy Dev"
 scratch_root="$test_tmp/scratch-root"
-conf_file="$test_tmp/omarchy.conf"
+conf_file="$test_tmp/anarchy.conf"
 paths="$test_tmp/qs-paths"
 mkdir -p "$caller_root/shell" "$session_root/shell" "$scratch_root/shell"
 touch "$caller_root/shell/shell.qml" "$session_root/shell/shell.qml" "$scratch_root/shell/shell.qml"
@@ -238,7 +238,7 @@ session_call() {
     SESSION_ANARCHY_PATH="${SESSION_ANARCHY_PATH:-$session_root}" BUSCTL_MODE="${BUSCTL_MODE:-ok}" \
     XDG_RUNTIME_DIR="$run_dir" WAYLAND_DISPLAY="$display" QS_CALLS="$calls" QS_PATHS="$paths" QS_FAIL_PATH="${QS_FAIL_PATH:-}" \
     QS_MODE="${qs_mode:-}" ANARCHY_SHELL_IPC_TIMEOUT="${IPC_TIMEOUT:-2s}" \
-    "$ROOT/bin/omarchy-shell" "$@"
+    "$ROOT/bin/anarchy-shell" "$@"
 }
 
 session_socket=$(XDG_RUNTIME_DIR="$run_dir" WAYLAND_DISPLAY="$display" shell_ipc_socket "$session_root")
@@ -252,9 +252,9 @@ printf 'ok' >"$mode"
 output=$(QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" notifications ping)
 [[ $output == "answer to notifications ping" && $(<"$calls") == "ipc -n -p $caller_root/shell call -- notifications ping" ]] ||
   fail "configured caller redirects to session shell socket after caller qs misses" "output=$output calls=$(<"$calls")"
-quiet_out=$(QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" -q omarchy.system-update clear 2>&1) ||
+quiet_out=$(QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" -q anarchy.system-update clear 2>&1) ||
   fail "redirected quiet call succeeds"
-[[ -z $quiet_out && $(tail -n1 "$requests") == "omarchy.system-update|clear" ]] ||
+[[ -z $quiet_out && $(tail -n1 "$requests") == "anarchy.system-update|clear" ]] ||
   fail "redirected quiet call reaches the session shell silently" "out=$quiet_out req=$(tail -n1 "$requests")"
 for pair in \
   "lock lock" \
@@ -275,7 +275,7 @@ for entry in \
   [[ $output == "answer to $target $method $arg" && $(tail -n1 "$requests") == "$entry" ]] ||
     fail "$target $method forwards arguments as a single field" "output=$output req=$(tail -n1 "$requests")"
 done
-# A BASH_ENV that sources /etc/omarchy.conf (even when marked readonly) must not reset ANARCHY_PATH and loop on re-exec.
+# A BASH_ENV that sources /etc/anarchy.conf (even when marked readonly) must not reset ANARCHY_PATH and loop on re-exec.
 readonly_bash_env="$test_tmp/readonly-bash-env"
 printf 'readonly BASH_ENV\nexport ANARCHY_PATH="%s"\n' "$caller_root" >"$readonly_bash_env"
 output=$(BASH_ENV="$readonly_bash_env" QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" notifications ping)
@@ -292,14 +292,14 @@ pass "working caller qs ipc keeps precedence over session redirect"
 # 3) A killed qs client (status 143, even with matching stdout prefix) never replays on the session shell.
 : >"$requests"
 output=$(qs_mode=killed session_call "$caller_root" notifications ping 2>&1) && status=0 || status=$?
-(( status != 0 )) && [[ $output == "omarchy-shell is not running" && ! -s $requests ]] ||
+(( status != 0 )) && [[ $output == "anarchy-shell is not running" && ! -s $requests ]] ||
   fail "killed qs client never replays request on the session shell" "status=$status output=$output req=$(<"$requests")"
 pass "killed qs client never replays request on the session shell"
 
 # 3b) Other qs exit 255 errors (without "No running instances for") never replay on the session shell.
 : >"$requests"
 output=$(qs_mode=no-target session_call "$caller_root" notifications ping 2>&1) && status=0 || status=$?
-(( status != 0 )) && [[ $output == "omarchy-shell is not running" && ! -s $requests ]] ||
+(( status != 0 )) && [[ $output == "anarchy-shell is not running" && ! -s $requests ]] ||
   fail "other qs 255 errors never replay on the session shell" "status=$status output=$output req=$(<"$requests")"
 pass "other qs 255 errors never replay on the session shell"
 
@@ -320,30 +320,30 @@ pass "stale caller socket redirects to session shell socket"
 # 5) Unconfigured scratch/worktree paths and calls outside the allowlist never redirect while session listener is up.
 : >"$requests"
 output=$(QS_FAIL_PATH="$scratch_root/shell" session_call "$scratch_root" notifications ping 2>&1) && status=0 || status=$?
-(( status != 0 )) && [[ $output == "omarchy-shell is not running" && ! -s $requests ]] ||
+(( status != 0 )) && [[ $output == "anarchy-shell is not running" && ! -s $requests ]] ||
   fail "unconfigured scratch/worktree path stays isolated from the live session shell" "status=$status output=$output"
 for pair in \
   "shell putBarWidget" \
   "shell enablePlugin" \
   "shell toggleBarTransparency" \
   "shell summon" \
-  "omarchy.elsewhen refresh"; do
+  "anarchy.elsewhen refresh"; do
   read -r target method <<<"$pair"
   output=$(QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" "$target" "$method" 2>&1) && status=0 || status=$?
-  (( status != 0 )) && [[ $output == "omarchy-shell is not running" && ! -s $requests ]] ||
+  (( status != 0 )) && [[ $output == "anarchy-shell is not running" && ! -s $requests ]] ||
     fail "$target $method stays outside the cross-tree redirect allowlist" "status=$status output=$output"
 done
 for pair in \
   "notifications dismissAll" \
   "lock unlock" \
-  "omarchy.system-update check"; do
+  "anarchy.system-update check"; do
   read -r target method <<<"$pair"
   output=$(QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" "$target" "$method" 2>&1) && status=0 || status=$?
-  (( status != 0 )) && [[ $output == "omarchy-shell is not running" && ! -s $requests ]] ||
+  (( status != 0 )) && [[ $output == "anarchy-shell is not running" && ! -s $requests ]] ||
     fail "unlisted method $target $method never redirects to the session shell" "status=$status output=$output"
 done
 output=$(QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" "notifications ping" extra 2>&1) && status=0 || status=$?
-(( status != 0 )) && [[ $output == "omarchy-shell is not running" && ! -s $requests ]] ||
+(( status != 0 )) && [[ $output == "anarchy-shell is not running" && ! -s $requests ]] ||
   fail "space-containing target never spoofs the redirect allowlist" "status=$status output=$output"
 pass "unconfigured paths and non-allowlisted calls never redirect to the live session shell"
 
@@ -354,11 +354,11 @@ output=$(SESSION_ANARCHY_PATH="$caller_root" QS_FAIL_PATH="$caller_root//shell" 
 (( status != 0 )) && [[ $(<"$calls") == "ipc -n -p $caller_root//shell call -- notifications ping" && ! -s $requests ]] ||
   fail "matching paths with trailing slash fail once without looping" "status=$status calls=$(<"$calls")"
 output=$(BUSCTL_MODE=fail QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" notifications ping 2>&1) && status=0 || status=$?
-(( status != 0 )) && [[ $output == "omarchy-shell is not running" && ! -s $requests ]] ||
+(( status != 0 )) && [[ $output == "anarchy-shell is not running" && ! -s $requests ]] ||
   fail "failing busctl lookup falls back cleanly to not running" "status=$status output=$output"
 # IPC timeout is 4s and stub sleeps 30s, so a 1.5s watchdog proves the lookup is capped well below the IPC timeout.
 output=$(WATCHDOG=1.5 IPC_TIMEOUT=4s BUSCTL_MODE=hang QS_FAIL_PATH="$caller_root/shell" session_call "$caller_root" notifications ping 2>&1) && status=0 || status=$?
-(( status == 1 )) && [[ $output == "omarchy-shell is not running" && ! -s $requests ]] ||
+(( status == 1 )) && [[ $output == "anarchy-shell is not running" && ! -s $requests ]] ||
   fail "hung busctl lookup finishes without waiting on the bus" "status=$status output=$output"
 pass "matching paths and failed or hung busctl lookups finish cleanly without waiting on the bus"
 
@@ -381,7 +381,7 @@ exit 255
 SH2
 chmod +x "$stub_bin/qs"
 output=$(session_call "$caller_root" notifications ping 2>&1) && status=0 || status=$?
-(( status == 1 )) && [[ $output == "omarchy-shell is not running" && $(<"$calls") == "$expected_both" && $(<"$paths") == "$expected_paths" ]] ||
+(( status == 1 )) && [[ $output == "anarchy-shell is not running" && $(<"$calls") == "$expected_both" && $(<"$paths") == "$expected_paths" ]] ||
   fail "both shells down reports not running after trying each tree once" "status=$status output=$output calls=$(<"$calls") paths=$(<"$paths")"
 quiet_out=$(session_call "$caller_root" -q notifications ping 2>&1) ||
   fail "redirected quiet call exits 0 when both shells are down"
@@ -413,8 +413,8 @@ assert(
   'the socket answers only declared functions with their exact argument count'
 )
 assert(
-  shellQml.includes('+ Qt.md5(shell.omarchyPath + "/shell\\n" + Quickshell.env("WAYLAND_DISPLAY")).slice(0, 16) + ".sock"'),
-  'the shell names its socket after its config and display, as omarchy-shell does'
+  shellQml.includes('+ Qt.md5(shell.anarchyPath + "/shell\\n" + Quickshell.env("WAYLAND_DISPLAY")).slice(0, 16) + ".sock"'),
+  'the shell names its socket after its config and display, as anarchy-shell does'
 )
 
 // Each bar builds its own copy of a widget, so a target has a handler per
@@ -422,20 +422,20 @@ assert(
 // that one goes, as when its monitor is unplugged.
 const leadsSource = registry.match(/function leads\(handler, revision\) \{[\s\S]*?\n  \}/)[0]
 const leadsWith = (handlers) => new Function('handlers', `${leadsSource}; return leads`)(handlers)
-const first = { target: 'omarchy.monitor' }
-const second = { target: 'omarchy.monitor' }
-const other = { target: 'omarchy.audio' }
+const first = { target: 'anarchy.monitor' }
+const second = { target: 'anarchy.monitor' }
+const other = { target: 'anarchy.audio' }
 const handlers = [first, second, other]
 const leads = leadsWith(handlers)
 assert(leads(first, 0) && !leads(second, 0) && leads(other, 0), 'the first handler for each target leads')
 first.target = ''
 assert(!leads(first, 0) && leads(second, 0), 'a handler that gives up its target lets the next lead')
-first.target = 'omarchy.monitor'
+first.target = 'anarchy.monitor'
 handlers.splice(0, 1)
 assert(leads(second, 0), 'the next handler takes over when the leader goes')
 assert(!leads(first, 0), 'a handler the registry no longer knows does not lead')
 
-// omarchy-shell hands every argument over the socket as text, and a bool
+// anarchy-shell hands every argument over the socket as text, and a bool
 // parameter takes the text "false" as true, so no IPC function declares one:
 // a flag arrives as "true" or "false" and is compared as text.
 const qmlFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>

@@ -20,7 +20,7 @@ trap 'rm -rf "$TMPDIR"' EXIT
 
 mkdir -p "$TMPDIR/bin"
 STATE="$TMPDIR/hyprsunset-temp"
-SHELL_LOG="$TMPDIR/omarchy-shell-log"
+SHELL_LOG="$TMPDIR/anarchy-shell-log"
 
 cat >"$TMPDIR/bin/hyprctl" <<'SH'
 #!/bin/bash
@@ -48,18 +48,18 @@ cat >"$TMPDIR/bin/pgrep" <<'SH'
 exit 0
 SH
 
-cat >"$TMPDIR/bin/omarchy-shell" <<'SH'
+cat >"$TMPDIR/bin/anarchy-shell" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$ANARCHY_SHELL_LOG"
 SH
 
-chmod +x "$TMPDIR/bin/hyprctl" "$TMPDIR/bin/pgrep" "$TMPDIR/bin/omarchy-shell"
+chmod +x "$TMPDIR/bin/hyprctl" "$TMPDIR/bin/pgrep" "$TMPDIR/bin/anarchy-shell"
 
 nightlight_cli() {
   PATH="$TMPDIR/bin:$ROOT/bin:$PATH" \
   HYPRSUNSET_STATE="$STATE" \
   ANARCHY_SHELL_LOG="$SHELL_LOG" \
-    "$ROOT/bin/omarchy-toggle-nightlight" "$@"
+    "$ROOT/bin/anarchy-toggle-nightlight" "$@"
 }
 
 nightlight_status() {

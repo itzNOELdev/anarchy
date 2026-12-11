@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Kısayollar"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Kanal"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Tiny ile Yeniden Başlat",
-    "description": "Yalnızca Hyprland; az bellek için veya geri giriş yolu olarak. Uykuda kilit yok. omarchy system tiny off ile kapatılır."
+    "description": "Yalnızca Hyprland; az bellek için veya geri giriş yolu olarak. Uykuda kilit yok. anarchy system tiny off ile kapatılır."
   },
   "setup.security.ssh": {
     "label": "SSH"

@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# anarchy:summary=Overwrite the user herdr config with the Anarchy default and reload herdr.
+
+anarchy-refresh-config herdr/config.toml
+anarchy-restart-herdr

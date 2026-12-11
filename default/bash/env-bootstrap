@@ -1,24 +1,24 @@
 # Single source of truth for ANARCHY_PATH + PATH adjustments. Sourced by:
-#   /etc/profile.d/omarchy.sh                 (system login shells)
+#   /etc/profile.d/anarchy.sh                 (system login shells)
 #   /etc/skel/.bashrc                         (interactive shells)
-#   /usr/share/uwsm/env.d/10-omarchy          (Hyprland session via uwsm)
-#   /usr/share/omarchy/default/bash/envs      (bash rc chain; SSH/non-login)
+#   /usr/share/uwsm/env.d/10-anarchy          (Hyprland session via uwsm)
+#   /usr/share/anarchy/default/bash/envs      (bash rc chain; SSH/non-login)
 
-# /etc/omarchy.conf is written by omarchy-dev-link and reset by
-# omarchy-dev-unlink. When absent, force the packaged default instead of
+# /etc/anarchy.conf is written by anarchy-dev-link and reset by
+# anarchy-dev-unlink. When absent, force the packaged default instead of
 # preserving a stale inherited value.
-if [ -f /etc/omarchy.conf ]; then
-  . /etc/omarchy.conf
-  : "${ANARCHY_PATH:=/usr/share/omarchy}"
+if [ -f /etc/anarchy.conf ]; then
+  . /etc/anarchy.conf
+  : "${ANARCHY_PATH:=/usr/share/anarchy}"
 else
-  ANARCHY_PATH=/usr/share/omarchy
+  ANARCHY_PATH=/usr/share/anarchy
 fi
 export ANARCHY_PATH
 
 # Only prepend in dev-link mode. On a production install, the binaries are
-# already on PATH as /usr/bin/omarchy-* via the omarchy package — prepending
-# /usr/share/omarchy/bin would just be noise.
-if [ "$ANARCHY_PATH" != /usr/share/omarchy ]; then
+# already on PATH as /usr/bin/anarchy-* via the anarchy package — prepending
+# /usr/share/anarchy/bin would just be noise.
+if [ "$ANARCHY_PATH" != /usr/share/anarchy ]; then
   case ":$PATH:" in
     *":${ANARCHY_PATH%/}/bin:"*) ;;
     *) PATH="${ANARCHY_PATH%/}/bin${PATH:+:$PATH}" ;;
@@ -31,37 +31,37 @@ fi
 # directory is dropped wherever an older session left it. mise's shims go just
 # ahead of the system directories, as in the uwsm session, so a version pinned
 # with mise wins in login shells too while anything a parent put first stays first.
-omarchy_wrapper_dir="$HOME/.local/state/omarchy/agent-accounts/bin"
-omarchy_old_wrapper_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/command-wrappers/bin"
-omarchy_shims_dir="$HOME/.local/share/mise/shims"
-omarchy_wrapper_path=$omarchy_wrapper_dir
-omarchy_shims_placed=0
+anarchy_wrapper_dir="$HOME/.local/state/anarchy/agent-accounts/bin"
+anarchy_old_wrapper_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/command-wrappers/bin"
+anarchy_shims_dir="$HOME/.local/share/mise/shims"
+anarchy_wrapper_path=$anarchy_wrapper_dir
+anarchy_shims_placed=0
 if [ -n "${PATH:-}" ]; then
-  omarchy_remaining_path=$PATH
+  anarchy_remaining_path=$PATH
   while :; do
-    omarchy_path_entry=${omarchy_remaining_path%%:*}
-    case "$omarchy_path_entry" in
-      "$omarchy_wrapper_dir" | "$omarchy_old_wrapper_dir" | "$omarchy_shims_dir") ;;
+    anarchy_path_entry=${anarchy_remaining_path%%:*}
+    case "$anarchy_path_entry" in
+      "$anarchy_wrapper_dir" | "$anarchy_old_wrapper_dir" | "$anarchy_shims_dir") ;;
       /usr/local/sbin | /usr/local/bin | /usr/sbin | /usr/bin | /sbin | /bin)
-        if [ "$omarchy_shims_placed" = 0 ]; then
-          omarchy_wrapper_path="$omarchy_wrapper_path:$omarchy_shims_dir"
-          omarchy_shims_placed=1
+        if [ "$anarchy_shims_placed" = 0 ]; then
+          anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_shims_dir"
+          anarchy_shims_placed=1
         fi
-        omarchy_wrapper_path="$omarchy_wrapper_path:$omarchy_path_entry"
+        anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_path_entry"
         ;;
-      *) omarchy_wrapper_path="$omarchy_wrapper_path:$omarchy_path_entry" ;;
+      *) anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_path_entry" ;;
     esac
-    case "$omarchy_remaining_path" in
-      *:*) omarchy_remaining_path=${omarchy_remaining_path#*:} ;;
+    case "$anarchy_remaining_path" in
+      *:*) anarchy_remaining_path=${anarchy_remaining_path#*:} ;;
       *) break ;;
     esac
   done
 fi
-if [ "$omarchy_shims_placed" = 0 ]; then
-  omarchy_wrapper_path="$omarchy_wrapper_path:$omarchy_shims_dir"
+if [ "$anarchy_shims_placed" = 0 ]; then
+  anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_shims_dir"
 fi
-PATH=$omarchy_wrapper_path
-unset omarchy_wrapper_dir omarchy_old_wrapper_dir omarchy_shims_dir omarchy_wrapper_path omarchy_shims_placed omarchy_remaining_path omarchy_path_entry
+PATH=$anarchy_wrapper_path
+unset anarchy_wrapper_dir anarchy_old_wrapper_dir anarchy_shims_dir anarchy_wrapper_path anarchy_shims_placed anarchy_remaining_path anarchy_path_entry
 
 # Arch's ROCm packages keep their commands in /opt/rocm/bin, which rocm-core's
 # /etc/profile.d/rocm.sh adds only for login shells.

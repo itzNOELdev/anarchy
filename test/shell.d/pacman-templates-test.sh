@@ -22,21 +22,21 @@ channels_for() {
 
 # ── the templates ────────────────────────────────────────────────────────────
 
-[[ $(omarchy_pacman_templates x86) == "$ROOT/default/pacman" ]] || fail "x86 keeps its templates where they were"
-[[ $(omarchy_pacman_templates aarch64) == "$ROOT/default/pacman/aarch64" ]] || fail "plain aarch64 uses the aarch64 templates"
-[[ $(omarchy_pacman_templates aarch64-apple) == "$ROOT/default/pacman/aarch64-apple" ]] || fail "Apple Silicon uses its own templates"
+[[ $(anarchy_pacman_templates x86) == "$ROOT/default/pacman" ]] || fail "x86 keeps its templates where they were"
+[[ $(anarchy_pacman_templates aarch64) == "$ROOT/default/pacman/aarch64" ]] || fail "plain aarch64 uses the aarch64 templates"
+[[ $(anarchy_pacman_templates aarch64-apple) == "$ROOT/default/pacman/aarch64-apple" ]] || fail "Apple Silicon uses its own templates"
 for platform in aarch64-qualcomm aarch64-n1x aarch64-gb10; do
-  [[ $(omarchy_pacman_templates "$platform") == "$ROOT/default/pacman/aarch64" ]] || fail "$platform shares the aarch64 templates"
-  [[ $(omarchy_pacman_default_channel "$platform") == stable ]] || fail "$platform defaults to stable"
+  [[ $(anarchy_pacman_templates "$platform") == "$ROOT/default/pacman/aarch64" ]] || fail "$platform shares the aarch64 templates"
+  [[ $(anarchy_pacman_default_channel "$platform") == stable ]] || fail "$platform defaults to stable"
 done
-! omarchy_pacman_templates riscv 2>/dev/null || fail "an unknown platform has no templates"
+! anarchy_pacman_templates riscv 2>/dev/null || fail "an unknown platform has no templates"
 pass "each platform's templates sit in a directory of their own, x86_64's where they always were"
 
 for platform in x86 aarch64; do
-  [[ $(omarchy_pacman_default_channel "$platform") == stable ]] || fail "$platform defaults to stable"
+  [[ $(anarchy_pacman_default_channel "$platform") == stable ]] || fail "$platform defaults to stable"
 done
-[[ $(omarchy_pacman_default_channel aarch64-apple) == edge ]] || fail "aarch64-apple defaults to edge"
-! omarchy_pacman_default_channel riscv 2>/dev/null || fail "an unknown platform has no default channel"
+[[ $(anarchy_pacman_default_channel aarch64-apple) == edge ]] || fail "aarch64-apple defaults to edge"
+! anarchy_pacman_default_channel riscv 2>/dev/null || fail "an unknown platform has no default channel"
 pass "every platform defaults to stable but Apple Silicon, which defaults to edge"
 
 # pacman reads each repository list from the template, with its mirrorlist
@@ -47,21 +47,21 @@ repos() {
   pacman-conf --config "$work/pacman.conf" --repo-list | tr '\n' ' '
 }
 for platform in $platforms; do
-  templates=$(omarchy_pacman_templates "$platform")
+  templates=$(anarchy_pacman_templates "$platform")
   for channel in $(channels_for "$platform"); do
     [[ -f $templates/pacman-$channel.conf && -f $templates/mirrorlist-$channel ]] ||
       fail "$platform has a $channel template and mirrorlist"
     list=$(repos "$templates" "$channel") || fail "$platform $channel: pacman reads the template"
     case $platform in
-      x86) expected="omarchy core extra multilib " ;;
-      aarch64) expected="omarchy core extra alarm " ;;
-      aarch64-apple) expected="omarchy core extra alarm " ;;
+      x86) expected="anarchy core extra multilib " ;;
+      aarch64) expected="anarchy core extra alarm " ;;
+      aarch64-apple) expected="anarchy core extra alarm " ;;
     esac
     [[ $list == "$expected" ]] || fail "$platform $channel: repositories in order" "$list"
     # $arch stays literal: pacman fills it in on the machine.
-    server=$(sed -n '/^\[omarchy\]/,/^\[/s/^Server = //p' "$templates/pacman-$channel.conf")
+    server=$(sed -n '/^\[anarchy\]/,/^\[/s/^Server = //p' "$templates/pacman-$channel.conf")
     [[ $server == "https://pkgs.omarchy.org/$channel/\$arch" ]] ||
-      fail "$platform $channel: Omarchy's $channel repository" "$server"
+      fail "$platform $channel: Anarchy's $channel repository" "$server"
     # The Arch mirror is the same channel's: x86's at <channel>-mirror, Arch
     # Linux ARM's at arm-<channel>-mirror, edge without the channel.
     case $platform in
@@ -75,26 +75,26 @@ for platform in $platforms; do
 done
 pass "every platform has templates for stable, rc and edge, each with its repositories in order and its channel's mirrors"
 
-# omarchy-version-channel names each template pair's channel: the menu's
+# anarchy-version-channel names each template pair's channel: the menu's
 # checkmarks and a refresh with no channel go by it.
 sed -e "s|/etc/pacman.d/mirrorlist|$work/mirrorlist|g" -e "s|/etc/pacman.conf|$work/pacman.conf|g" \
-  "$ROOT/bin/omarchy-version-channel" >"$work/version-channel"
+  "$ROOT/bin/anarchy-version-channel" >"$work/version-channel"
 for platform in $platforms; do
-  templates=$(omarchy_pacman_templates "$platform")
+  templates=$(anarchy_pacman_templates "$platform")
   for channel in $(channels_for "$platform"); do
     cp "$templates/pacman-$channel.conf" "$work/pacman.conf"
     cp "$templates/mirrorlist-$channel" "$work/mirrorlist"
     said=$(bash "$work/version-channel")
-    [[ $said == "$channel" ]] || fail "$platform $channel: omarchy-version-channel names it" "$said"
+    [[ $said == "$channel" ]] || fail "$platform $channel: anarchy-version-channel names it" "$said"
   done
 done
-pass "omarchy-version-channel names the channel of every platform's templates"
+pass "anarchy-version-channel names the channel of every platform's templates"
 
 printf '# Server = https://stable-mirror.omarchy.org/$repo/os/$arch\nServer = https://mirror.omarchy.org/$repo/os/$arch\n' >"$work/mirrorlist"
-printf '[omarchy]\n# Server = https://pkgs.omarchy.org/stable/$arch\nServer = https://pkgs.omarchy.org/edge/$arch\n' >"$work/pacman.conf"
+printf '[anarchy]\n# Server = https://pkgs.omarchy.org/stable/$arch\nServer = https://pkgs.omarchy.org/edge/$arch\n' >"$work/pacman.conf"
 said=$(bash "$work/version-channel")
-[[ $said == "edge" ]] || fail "omarchy-version-channel ignores commented-out mirror and repo lines" "$said"
-pass "omarchy-version-channel ignores commented-out mirror and repo lines"
+[[ $said == "edge" ]] || fail "anarchy-version-channel ignores commented-out mirror and repo lines" "$said"
+pass "anarchy-version-channel ignores commented-out mirror and repo lines"
 
 # ── install finalization ─────────────────────────────────────────────────────
 
@@ -102,17 +102,17 @@ pass "omarchy-version-channel ignores commented-out mirror and repo lines"
 
 rm -rf "$work"
 source "$SHELL_TEST_DIR/fixtures/sudo-boundary-test.sh"
-copy_boundary_file bin/omarchy-refresh-pacman
-copy_boundary_file bin/omarchy-apply-pacman
-cat >"$SUDO_TEST_ROOT/bin/omarchy-channel-current" <<'STUB'
+copy_boundary_file bin/anarchy-refresh-pacman
+copy_boundary_file bin/anarchy-apply-pacman
+cat >"$SUDO_TEST_ROOT/bin/anarchy-channel-current" <<'STUB'
 #!/bin/bash
 [[ ${SUDO_TEST_CHANNEL_FAIL:-0} != "1" ]] || exit 1
 echo "${SUDO_TEST_CHANNEL:-unknown}"
 STUB
-chmod +x "$SUDO_TEST_ROOT/bin/omarchy-channel-current"
+chmod +x "$SUDO_TEST_ROOT/bin/anarchy-channel-current"
 
 refresh() {
-  "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" "$@" >"$boundary_tmp/output" 2>&1
+  "$SUDO_TEST_ROOT/bin/anarchy-refresh-pacman" "$@" >"$boundary_tmp/output" 2>&1
 }
 events() {
   grep -vE '^sudo (-h|-k)$' "$SUDO_TEST_LOG" || true
@@ -128,7 +128,7 @@ for platform in $platforms; do
   for channel in $(channels_for "$platform") ""; do
     reset_boundary
     SUDO_TEST_PLATFORM=$platform refresh $channel || fail "$platform refreshes to '$channel'" "$(cat "$boundary_tmp/output")"
-    [[ -n $channel ]] || channel=$(omarchy_pacman_default_channel "$platform")
+    [[ -n $channel ]] || channel=$(anarchy_pacman_default_channel "$platform")
     python3 - "$SUDO_TEST_LOG" "$templates" "$channel" <<'PY'
 import sys
 events = open(sys.argv[1]).read().splitlines()
@@ -147,12 +147,12 @@ expected = [
   f'step:cp -f {rendered}/mirrorlist /etc/pacman.d/mirrorlist',
 ]
 assert copies == expected, events
-hook = events.index('step:omarchy-hook pre-refresh-pacman')
+hook = events.index('step:anarchy-hook pre-refresh-pacman')
 upgrade = 'step:pacman -Syyuu --noconfirm'
 if channel in ('stable', 'rc'):
   # The -dev pair is edge's: an old build of it in a stable or rc repository is
   # left to the channel switch's swap.
-  upgrade += ' --ignore omarchy-dev,omarchy-settings-dev'
+  upgrade += ' --ignore anarchy-dev,anarchy-settings-dev'
 transaction = events.index(upgrade)
 assert events.index(expected[-1]) < hook < transaction, events
 PY
@@ -209,11 +209,11 @@ for platform in aarch64-apple; do
     reset_boundary
     if SUDO_TEST_PLATFORM=$platform refresh "$channel"; then fail "$platform: $channel is refused"; fi
     [[ -z $(events) ]] || fail "$platform: $channel stops before anything" "$(events)"
-    grep -q "Omarchy has no $channel channel for $platform" "$boundary_tmp/output" || fail "the refusal says why" "$(cat "$boundary_tmp/output")"
+    grep -q "Anarchy has no $channel channel for $platform" "$boundary_tmp/output" || fail "the refusal says why" "$(cat "$boundary_tmp/output")"
   done
 done
 mv "$boundary_tmp/saved-template" "$SUDO_TEST_ROOT/default/pacman/aarch64-apple/pacman-stable.conf"
-cat >"$SUDO_TEST_ROOT/bin/omarchy-hw-platform" <<'STUB'
+cat >"$SUDO_TEST_ROOT/bin/anarchy-hw-platform" <<'STUB'
 #!/bin/bash
 exit 1
 STUB

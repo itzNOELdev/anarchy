@@ -53,8 +53,8 @@
   "learn.keybindings": {
     "label": "Flýtilyklar"
   },
-  "learn.omarchy": {
-    "label": "Omarchy"
+  "learn.anarchy": {
+    "label": "Anarchy"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -899,8 +899,8 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
-    "label": "Omarchy"
+  "update.anarchy": {
+    "label": "Anarchy"
   },
   "update.channel": {
     "label": "Rás"
@@ -1451,7 +1451,7 @@
   },
   "system.tiny": {
     "label": "Endurræsa í Tiny",
-    "description": "Hyprland eitt og sér, fyrir lítið vinnsluminni eða sem leið til baka inn. Ekkert læsist í svefni. Þar til omarchy system tiny off"
+    "description": "Hyprland eitt og sér, fyrir lítið vinnsluminni eða sem leið til baka inn. Ekkert læsist í svefni. Þar til anarchy system tiny off"
   },
   "setup.security.ssh": {
     "label": "SSH"

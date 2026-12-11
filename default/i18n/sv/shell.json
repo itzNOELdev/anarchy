@@ -164,7 +164,7 @@
   "bar.nightLight": "Nattljus",
   "bar.passwordlessSudoDisableFailed": "Kunde inte inaktivera lösenordsfri sudo",
   "bar.passwordlessSudoDisableFailedBody": "Kontrollera sudo-konfigurationen och försök igen.",
-  "bar.pendingUpdates": "Väntande Omarchy-uppdateringar",
+  "bar.pendingUpdates": "Väntande Anarchy-uppdateringar",
   "bar.remoteSession": "Fjärrsession",
   "bar.remoteSessionFrom": "Fjärrsession från %1",
   "bar.screenRecording": "Skärminspelning",

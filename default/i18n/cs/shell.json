@@ -172,7 +172,7 @@
   "bar.nightLight": "Noční světlo",
   "bar.passwordlessSudoDisableFailed": "Nepodařilo se vypnout sudo bez hesla",
   "bar.passwordlessSudoDisableFailedBody": "Zkontrolujte nastavení sudo a zkuste to znovu.",
-  "bar.pendingUpdates": "Čekající aktualizace Omarchy",
+  "bar.pendingUpdates": "Čekající aktualizace Anarchy",
   "bar.remoteSession": "Vzdálená relace",
   "bar.remoteSessionFrom": "Vzdálená relace z %1",
   "bar.screenRecording": "Nahrávání obrazovky",

@@ -6,23 +6,23 @@ set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 if (( EUID == 0 )); then
-  skip "running as root, where omarchy-update-firmware ignores its fixture"
+  skip "running as root, where anarchy-update-firmware ignores its fixture"
   exit 0
 fi
 
-script="$ROOT/bin/omarchy-update-firmware"
+script="$ROOT/bin/anarchy-update-firmware"
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 
 stub_bin="$test_tmp/bin"
 mkdir -p "$stub_bin"
 
-cat >"$stub_bin/omarchy-pkg-add" <<'SH'
+cat >"$stub_bin/anarchy-pkg-add" <<'SH'
 #!/bin/bash
-printf 'omarchy-pkg-add %s\n' "$*" >>"$TEST_LOG"
+printf 'anarchy-pkg-add %s\n' "$*" >>"$TEST_LOG"
 SH
 
-cat >"$stub_bin/omarchy-cmd-missing" <<'SH'
+cat >"$stub_bin/anarchy-cmd-missing" <<'SH'
 #!/bin/bash
 [[ ${TEST_FWUPDMGR_MISSING:-0} == "1" ]]
 SH
@@ -58,12 +58,12 @@ run_fw() {
 
 # 1. Non-Secure-Boot install: skips signed helper, shim config, and legacy /boot copy.
 r1="$test_tmp/r1"
-mkdir -p "$r1/var/lib/omarchy/boot"
-printf 'secure_boot=off\n' >"$r1/var/lib/omarchy/boot/state"
+mkdir -p "$r1/var/lib/anarchy/boot"
+printf 'secure_boot=off\n' >"$r1/var/lib/anarchy/boot/state"
 
 run_fw "$r1" env TEST_FWUPDMGR_MISSING=0 || fail "non-SB run exits 0"
-if grep -Fq 'fwupd-efi-omarchy-signed' "$test_tmp/log"; then
-  fail "non-SB must not install fwupd-efi-omarchy-signed" "$(cat "$test_tmp/log")"
+if grep -Fq 'fwupd-efi-anarchy-signed' "$test_tmp/log"; then
+  fail "non-SB must not install fwupd-efi-anarchy-signed" "$(cat "$test_tmp/log")"
 fi
 if grep -Fq 'modify-config' "$test_tmp/log"; then
   fail "non-SB must not call fwupdmgr modify-config" "$(cat "$test_tmp/log")"
@@ -81,31 +81,31 @@ pass "non-Secure-Boot path leaves fwupd config untouched and skips /boot copy"
 r_missing="$test_tmp/r_missing"
 mkdir -p "$r_missing"
 run_fw "$r_missing" env TEST_FWUPDMGR_MISSING=0 || fail "missing boot state exits 0"
-if grep -Fq 'fwupd-efi-omarchy-signed' "$test_tmp/log"; then
-  fail "missing boot state must not install fwupd-efi-omarchy-signed" "$(cat "$test_tmp/log")"
+if grep -Fq 'fwupd-efi-anarchy-signed' "$test_tmp/log"; then
+  fail "missing boot state must not install fwupd-efi-anarchy-signed" "$(cat "$test_tmp/log")"
 fi
 pass "missing boot state file skips Secure Boot setup cleanly"
 
 # 3. Last-value-wins in boot state: secure_boot=enabled then secure_boot=off stays off.
 r_off="$test_tmp/r_off"
-mkdir -p "$r_off/var/lib/omarchy/boot"
-printf 'secure_boot=enabled\nsecure_boot=off\n' >"$r_off/var/lib/omarchy/boot/state"
+mkdir -p "$r_off/var/lib/anarchy/boot"
+printf 'secure_boot=enabled\nsecure_boot=off\n' >"$r_off/var/lib/anarchy/boot/state"
 run_fw "$r_off" env TEST_FWUPDMGR_MISSING=0 || fail "re-disabled boot state exits 0"
 if grep -Fq 'modify-config' "$test_tmp/log"; then
   fail "last-value-wins secure_boot=off must skip Secure Boot setup" "$(cat "$test_tmp/log")"
 fi
 pass "boot state uses last-value-wins semantics"
 
-# 4. Omarchy Secure Boot enabled: installs fwupd + fwupd-efi-omarchy-signed and disables shim via fwupdmgr.
+# 4. Anarchy Secure Boot enabled: installs fwupd + fwupd-efi-anarchy-signed and disables shim via fwupdmgr.
 r2="$test_tmp/r2"
-mkdir -p "$r2/var/lib/omarchy/boot"
-printf 'secure_boot=enabled\n' >"$r2/var/lib/omarchy/boot/state"
+mkdir -p "$r2/var/lib/anarchy/boot"
+printf 'secure_boot=enabled\n' >"$r2/var/lib/anarchy/boot/state"
 
 run_fw "$r2" env TEST_FWUPDMGR_MISSING=1 || fail "SB run exits 0"
-grep -Fxq 'omarchy-pkg-add fwupd' "$test_tmp/log" ||
+grep -Fxq 'anarchy-pkg-add fwupd' "$test_tmp/log" ||
   fail "SB installs missing fwupd" "$(cat "$test_tmp/log")"
-grep -Fxq 'omarchy-pkg-add fwupd-efi-omarchy-signed' "$test_tmp/log" ||
-  fail "SB installs fwupd-efi-omarchy-signed" "$(cat "$test_tmp/log")"
+grep -Fxq 'anarchy-pkg-add fwupd-efi-anarchy-signed' "$test_tmp/log" ||
+  fail "SB installs fwupd-efi-anarchy-signed" "$(cat "$test_tmp/log")"
 grep -Fq 'sudo fwupdmgr modify-config -y uefi_capsule DisableShimForSecureBoot true' "$test_tmp/log" ||
   fail "SB disables shim via fwupdmgr modify-config" "$(cat "$test_tmp/log")"
 grep -Fq 'fwupdmgr refresh --force' "$test_tmp/log" ||

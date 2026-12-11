@@ -67,20 +67,20 @@ case "$1" in
 esac
 SH
 
-cat >"$stub_bin/omarchy-menu-select" <<'SH'
+cat >"$stub_bin/anarchy-menu-select" <<'SH'
 #!/bin/bash
 
 printf '%s\n' "$@" >"$ANARCHY_TEST_MENU_ARGS"
 printf '%s\n' "$3"
 SH
 
-cat >"$stub_bin/omarchy-capture-screenrecording" <<'SH'
+cat >"$stub_bin/anarchy-capture-screenrecording" <<'SH'
 #!/bin/bash
 
 printf '%s\n' "$@" >"$ANARCHY_TEST_RECORDER_ARGS"
 SH
 
-cat >"$stub_bin/omarchy-notification-send" <<'SH'
+cat >"$stub_bin/anarchy-notification-send" <<'SH'
 #!/bin/bash
 
 printf '%s\n' "$@" >"$ANARCHY_TEST_NOTIFICATION_ARGS"
@@ -95,7 +95,7 @@ export ANARCHY_TEST_MENU_ARGS="$tmp_dir/menu-args"
 export ANARCHY_TEST_RECORDER_ARGS="$tmp_dir/recorder-args"
 export ANARCHY_TEST_NOTIFICATION_ARGS="$tmp_dir/notification-args"
 
-mapfile -t capture_devices < <(omarchy-capture-webcam-list)
+mapfile -t capture_devices < <(anarchy-capture-webcam-list)
 expected_capture_devices=(
   "/dev/video42  Built-in Webcam: Integrated Camera"
   "/dev/video2  USB Capture Card: External Camera"
@@ -107,7 +107,7 @@ if [[ ${capture_devices[*]} != "${expected_capture_devices[*]}" ]]; then
 fi
 pass "webcam detection filters output-only devices and collapses each capture group"
 
-dual_node=$(ANARCHY_TEST_DUAL_NODE_WEBCAM=true omarchy-capture-webcam-list) ||
+dual_node=$(ANARCHY_TEST_DUAL_NODE_WEBCAM=true anarchy-capture-webcam-list) ||
   fail "webcam listing exits zero when the trailing device is filtered"
 pass "webcam listing exits zero when the trailing device is filtered"
 
@@ -126,19 +126,19 @@ echo 81:0 >"$fallback_v4l/video0/dev"
 export ANARCHY_V4L_CLASS_PATH="$fallback_v4l"
 export ANARCHY_UDEV_DATA_PATH="$tmp_dir/udev-empty"
 
-if "$ROOT/bin/omarchy-hw-webcam"; then
+if "$ROOT/bin/anarchy-hw-webcam"; then
   pass "webcam hardware detection succeeds when a capture device is available"
 else
   fail "webcam hardware detection succeeds when a capture device is available"
 fi
 
-if ANARCHY_TEST_RAW_WEBCAM=true "$ROOT/bin/omarchy-hw-webcam"; then
+if ANARCHY_TEST_RAW_WEBCAM=true "$ROOT/bin/anarchy-hw-webcam"; then
   fail "webcam hardware detection rejects output-only video devices"
 else
   pass "webcam hardware detection rejects output-only video devices"
 fi
 
-if ANARCHY_TEST_NO_WEBCAM=true "$ROOT/bin/omarchy-hw-webcam"; then
+if ANARCHY_TEST_NO_WEBCAM=true "$ROOT/bin/anarchy-hw-webcam"; then
   fail "webcam hardware detection fails when no video device is available"
 else
   pass "webcam hardware detection fails when no video device is available"
@@ -155,7 +155,7 @@ ln -s "../../../../bus/platform/drivers/qcom-camss" "$raw_v4l/video20/device/dri
 touch "$raw_dev/video20"
 printf '%s\n' "E:ID_V4L_CAPABILITIES=:capture:" >"$raw_udev/c81:20"
 
-if ANARCHY_TEST_NO_WEBCAM=true ANARCHY_V4L_CLASS_PATH="$raw_v4l" ANARCHY_UDEV_DATA_PATH="$raw_udev" ANARCHY_DEV_PATH="$raw_dev" "$ROOT/bin/omarchy-hw-webcam"; then
+if ANARCHY_TEST_NO_WEBCAM=true ANARCHY_V4L_CLASS_PATH="$raw_v4l" ANARCHY_UDEV_DATA_PATH="$raw_udev" ANARCHY_DEV_PATH="$raw_dev" "$ROOT/bin/anarchy-hw-webcam"; then
   fail "webcam hardware detection ignores a camera subsystem's raw capture nodes"
 else
   pass "webcam hardware detection ignores a camera subsystem's raw capture nodes"
@@ -163,7 +163,7 @@ fi
 
 rm "$raw_v4l/video20/device/driver"
 ln -s "../../../../bus/usb/drivers/uvcvideo" "$raw_v4l/video20/device/driver"
-if ANARCHY_TEST_NO_WEBCAM=true ANARCHY_V4L_CLASS_PATH="$raw_v4l" ANARCHY_UDEV_DATA_PATH="$raw_udev" ANARCHY_DEV_PATH="$raw_dev" "$ROOT/bin/omarchy-hw-webcam"; then
+if ANARCHY_TEST_NO_WEBCAM=true ANARCHY_V4L_CLASS_PATH="$raw_v4l" ANARCHY_UDEV_DATA_PATH="$raw_udev" ANARCHY_DEV_PATH="$raw_dev" "$ROOT/bin/anarchy-hw-webcam"; then
   pass "webcam hardware detection still takes a recorded capture node of another driver"
 else
   fail "webcam hardware detection still takes a recorded capture node of another driver"
@@ -183,7 +183,7 @@ printf '%s\n' 'E:ID_V4L_CAPABILITIES=:capture:' >"$udev_data/c81:1"
 v4l2_log="$tmp_dir/v4l2-log"
 
 ANARCHY_TEST_V4L2_LOG="$v4l2_log" ANARCHY_V4L_CLASS_PATH="$udev_v4l" ANARCHY_UDEV_DATA_PATH="$udev_data" \
-  "$ROOT/bin/omarchy-hw-webcam" ||
+  "$ROOT/bin/anarchy-hw-webcam" ||
   fail "webcam hardware detection reads a capture node from udev"
 [[ ! -s $v4l2_log ]] ||
   fail "webcam hardware detection opens no video device when udev answers" "$(cat "$v4l2_log")"
@@ -198,7 +198,7 @@ echo 81:0 >"$mixed_v4l/video0/dev"
 echo 81:1 >"$mixed_v4l/video1/dev"
 printf '%s\n' 'E:ID_V4L_CAPABILITIES=:capture:' >"$mixed_data/c81:1"
 ANARCHY_TEST_V4L2_LOG="$v4l2_log" ANARCHY_V4L_CLASS_PATH="$mixed_v4l" ANARCHY_UDEV_DATA_PATH="$mixed_data" \
-  "$ROOT/bin/omarchy-hw-webcam" ||
+  "$ROOT/bin/anarchy-hw-webcam" ||
   fail "webcam hardware detection finds a recorded capture node after an unrecorded one"
 [[ ! -s $v4l2_log ]] ||
   fail "webcam hardware detection opens no device when a later node's record answers" "$(cat "$v4l2_log")"
@@ -207,7 +207,7 @@ pass "webcam hardware detection answers from a later node's record before asking
 # A recorded capture node this user cannot open is not one the picker would list.
 rm "$udev_dev/video1"
 if ANARCHY_TEST_RAW_WEBCAM=true ANARCHY_TEST_V4L2_LOG="$v4l2_log" ANARCHY_V4L_CLASS_PATH="$udev_v4l" ANARCHY_UDEV_DATA_PATH="$udev_data" \
-  "$ROOT/bin/omarchy-hw-webcam"; then
+  "$ROOT/bin/anarchy-hw-webcam"; then
   fail "webcam hardware detection rejects a recorded capture node the user cannot open"
 fi
 [[ -s $v4l2_log ]] ||
@@ -220,7 +220,7 @@ touch "$udev_dev/video1"
 # producer, after udev recorded either, so neither record is taken as the answer.
 printf '%s\n' 'E:ID_V4L_CAPABILITIES=:video_output:' >"$udev_data/c81:1"
 ANARCHY_TEST_V4L2_LOG="$v4l2_log" ANARCHY_V4L_CLASS_PATH="$udev_v4l" ANARCHY_UDEV_DATA_PATH="$udev_data" \
-  "$ROOT/bin/omarchy-hw-webcam" ||
+  "$ROOT/bin/anarchy-hw-webcam" ||
   fail "webcam hardware detection asks a node udev recorded as output-only, which can capture by now"
 [[ -s $v4l2_log ]] ||
   fail "webcam hardware detection asks the devices when udev records no capture node"
@@ -228,7 +228,7 @@ pass "webcam hardware detection asks a node udev recorded as output-only, which 
 : >"$v4l2_log"
 
 if ANARCHY_TEST_RAW_WEBCAM=true ANARCHY_TEST_V4L2_LOG="$v4l2_log" ANARCHY_V4L_CLASS_PATH="$udev_v4l" ANARCHY_UDEV_DATA_PATH="$udev_data" \
-  "$ROOT/bin/omarchy-hw-webcam"; then
+  "$ROOT/bin/anarchy-hw-webcam"; then
   fail "webcam hardware detection rejects nodes that are output-only both in udev and live"
 fi
 pass "webcam hardware detection rejects nodes that are output-only both in udev and live"
@@ -239,7 +239,7 @@ mkdir -p "$virtual_v4l/video0"
 echo 81:1 >"$virtual_v4l/video0/dev"
 printf '%s\n' 'E:ID_V4L_CAPABILITIES=:capture:' >"$udev_data/c81:1"
 if ANARCHY_TEST_RAW_WEBCAM=true ANARCHY_TEST_V4L2_LOG="$v4l2_log" ANARCHY_V4L_CLASS_PATH="$virtual_v4l" ANARCHY_UDEV_DATA_PATH="$udev_data" \
-  "$ROOT/bin/omarchy-hw-webcam"; then
+  "$ROOT/bin/anarchy-hw-webcam"; then
   fail "webcam hardware detection asks a virtual camera udev recorded as capture, which may have stopped"
 fi
 [[ -s $v4l2_log ]] ||
@@ -247,21 +247,21 @@ fi
 pass "webcam hardware detection asks a virtual camera udev recorded as capture, which may have stopped"
 : >"$v4l2_log"
 
-if ANARCHY_TEST_V4L2_LOG="$v4l2_log" ANARCHY_V4L_CLASS_PATH="$tmp_dir/no-v4l" "$ROOT/bin/omarchy-hw-webcam"; then
+if ANARCHY_TEST_V4L2_LOG="$v4l2_log" ANARCHY_V4L_CLASS_PATH="$tmp_dir/no-v4l" "$ROOT/bin/anarchy-hw-webcam"; then
   fail "webcam hardware detection fails without any video node"
 fi
 [[ ! -s $v4l2_log ]] ||
   fail "webcam hardware detection runs nothing without any video node" "$(cat "$v4l2_log")"
 pass "webcam hardware detection fails without any video node"
 
-if ANARCHY_TEST_RAW_WEBCAM=true "$ROOT/bin/omarchy-capture-screenrecording-with-webcam"; then
+if ANARCHY_TEST_RAW_WEBCAM=true "$ROOT/bin/anarchy-capture-screenrecording-with-webcam"; then
   fail "screenrecording webcam picker rejects output-only video devices"
 fi
 grep -Fx 'No webcam devices found' "$ANARCHY_TEST_NOTIFICATION_ARGS" >/dev/null || \
   fail "screenrecording webcam picker reports no capture-capable device"
 pass "screenrecording webcam picker rejects output-only video devices"
 
-"$ROOT/bin/omarchy-capture-screenrecording-with-webcam"
+"$ROOT/bin/anarchy-capture-screenrecording-with-webcam"
 
 expected_menu_args="$tmp_dir/expected-menu-args"
 printf '%s\n' \
@@ -316,7 +316,7 @@ chmod +x "$stub_bin/hyprctl"
 
 export ANARCHY_TEST_HYPRCTL_ARGS="$tmp_dir/hyprctl-args"
 
-"$ROOT/bin/omarchy-capture-webcam-resize" smaller
+"$ROOT/bin/anarchy-capture-webcam-resize" smaller
 
 expected_hyprctl_args="$tmp_dir/expected-hyprctl-args"
 printf '%s\n' \
@@ -334,7 +334,7 @@ ANARCHY_TEST_MONITOR_WIDTH=1920 \
   ANARCHY_TEST_MONITOR_SCALE=1 \
   ANARCHY_TEST_CLIENT_WIDTH=128 \
   ANARCHY_TEST_CLIENT_HEIGHT=144 \
-  "$ROOT/bin/omarchy-capture-webcam-resize" reset
+  "$ROOT/bin/anarchy-capture-webcam-resize" reset
 
 printf '%s\n' \
   'dispatch hl.dsp.window.resize({ window = "address:0xabc", x = 240, y = 270 })' \
@@ -346,18 +346,18 @@ fi
 pass "webcam default size adapts to monitor resolution"
 
 : >"$ANARCHY_TEST_HYPRCTL_ARGS"
-ANARCHY_TEST_CLIENT_TITLE="Other Window" "$ROOT/bin/omarchy-capture-webcam-resize" larger
+ANARCHY_TEST_CLIENT_TITLE="Other Window" "$ROOT/bin/anarchy-capture-webcam-resize" larger
 
 if [[ -s $ANARCHY_TEST_HYPRCTL_ARGS ]]; then
   fail "webcam resize ignores other windows" "$(cat "$ANARCHY_TEST_HYPRCTL_ARGS")"
 fi
 pass "webcam resize ignores other windows"
 
-region_file="$XDG_RUNTIME_DIR/omarchy-screenrecord-region"
+region_file="$XDG_RUNTIME_DIR/anarchy-screenrecord-region"
 
 : >"$ANARCHY_TEST_HYPRCTL_ARGS"
 echo "800x600+100+100" >"$region_file"
-"$ROOT/bin/omarchy-capture-webcam-resize" reset
+"$ROOT/bin/anarchy-capture-webcam-resize" reset
 
 printf '%s\n' \
   'dispatch hl.dsp.window.resize({ window = "address:0xabc", x = 133, y = 150 })' \
@@ -375,7 +375,7 @@ printf '%s\n' \
 for region in "not-a-region" ""; do
   : >"$ANARCHY_TEST_HYPRCTL_ARGS"
   printf '%s' "$region" >"$region_file"
-  "$ROOT/bin/omarchy-capture-webcam-resize" reset
+  "$ROOT/bin/anarchy-capture-webcam-resize" reset
 
   if ! cmp -s "$ANARCHY_TEST_HYPRCTL_ARGS" "$expected_hyprctl_args"; then
     fail "webcam falls back to the monitor for an unusable region" "$(diff -u "$expected_hyprctl_args" "$ANARCHY_TEST_HYPRCTL_ARGS")"
@@ -388,7 +388,7 @@ pass "webcam falls back to the monitor for an unusable region"
 : >"$ANARCHY_TEST_HYPRCTL_ARGS"
 echo "200x1200+0+0" >"$region_file"
 for size in small medium large; do
-  "$ROOT/bin/omarchy-capture-webcam-resize" "$size"
+  "$ROOT/bin/anarchy-capture-webcam-resize" "$size"
 done
 
 printf '%s\n' \
@@ -414,12 +414,12 @@ recording_dir="$tmp_dir/recordings"
 mkdir -p "$recording_dir"
 
 # Nothing is recording yet, whatever else runs on the machine.
-cat >"$stub_bin/omarchy-capture-screenrecording-process" <<'SH'
+cat >"$stub_bin/anarchy-capture-screenrecording-process" <<'SH'
 #!/bin/bash
 exit 1
 SH
 
-cat >"$stub_bin/omarchy-hyprland-monitor-focused" <<'SH'
+cat >"$stub_bin/anarchy-hyprland-monitor-focused" <<'SH'
 #!/bin/bash
 printf 'DP-1\n'
 SH
@@ -433,22 +433,22 @@ done
 sleep 5
 SH
 
-cat >"$stub_bin/omarchy-shell" <<'SH'
+cat >"$stub_bin/anarchy-shell" <<'SH'
 #!/bin/bash
 exit 0
 SH
 
-chmod +x "$stub_bin"/omarchy-capture-screenrecording-process "$stub_bin"/omarchy-hyprland-monitor-focused \
-  "$stub_bin"/gpu-screen-recorder "$stub_bin"/omarchy-shell
+chmod +x "$stub_bin"/anarchy-capture-screenrecording-process "$stub_bin"/anarchy-hyprland-monitor-focused \
+  "$stub_bin"/gpu-screen-recorder "$stub_bin"/anarchy-shell
 
 # Compare that name across the run rather than demanding it be absent: the
 # whole point of the finding is that anyone can own it already, and a leftover
 # from a pre-fix recording would red-light the fixed script.
-tmp_state="/tmp/omarchy-screenrecord-filename"
+tmp_state="/tmp/anarchy-screenrecord-filename"
 tmp_state_before=$(stat -c '%y %s' "$tmp_state" 2>/dev/null || true)
 
 ANARCHY_SCREENRECORD_DIR="$recording_dir" \
-  "$ROOT/bin/omarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
+  "$ROOT/bin/anarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
 
 pkill -f "$stub_bin/gpu-screen-recorder" 2>/dev/null || true
 
@@ -456,28 +456,28 @@ pkill -f "$stub_bin/gpu-screen-recorder" 2>/dev/null || true
   fail "screen recording keeps no state under a fixed /tmp name"
 pass "screen recording keeps no state under a fixed /tmp name"
 
-[[ -s $XDG_RUNTIME_DIR/omarchy-screenrecord-filename ]] ||
+[[ -s $XDG_RUNTIME_DIR/anarchy-screenrecord-filename ]] ||
   fail "the recording state file lives in the per-user runtime directory" \
     "$(ls -a "$XDG_RUNTIME_DIR")"
 pass "the recording state file lives in the per-user runtime directory"
 
-[[ $(<"$XDG_RUNTIME_DIR/omarchy-screenrecord-filename") == "$recording_dir"/* ]] ||
+[[ $(<"$XDG_RUNTIME_DIR/anarchy-screenrecord-filename") == "$recording_dir"/* ]] ||
   fail "the recording state file names the recording that was started" \
-    "$(<"$XDG_RUNTIME_DIR/omarchy-screenrecord-filename")"
+    "$(<"$XDG_RUNTIME_DIR/anarchy-screenrecord-filename")"
 pass "the recording state file names the recording that was started"
 
 # The :-/tmp fallback would reopen the hole this PR closes. A recording
 # started without a session runtime dir has to land under the state directory.
 state_home="$tmp_dir/state-home"
-mkdir -p "$state_home/omarchy" "$tmp_dir/home-fallback"
-chmod 755 "$state_home/omarchy"
+mkdir -p "$state_home/anarchy" "$tmp_dir/home-fallback"
+chmod 755 "$state_home/anarchy"
 tmp_state_before=$(stat -c '%y %s' "$tmp_state" 2>/dev/null || true)
 
 env -u XDG_RUNTIME_DIR \
   HOME="$tmp_dir/home-fallback" \
   XDG_STATE_HOME="$state_home" \
   ANARCHY_SCREENRECORD_DIR="$recording_dir" \
-  "$ROOT/bin/omarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
+  "$ROOT/bin/anarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
 
 pkill -f "$stub_bin/gpu-screen-recorder" 2>/dev/null || true
 
@@ -485,10 +485,10 @@ pkill -f "$stub_bin/gpu-screen-recorder" 2>/dev/null || true
   fail "without a runtime dir, screen recording still keeps no state under a fixed /tmp name"
 pass "without a runtime dir, screen recording still keeps no state under a fixed /tmp name"
 
-fallback_file="$state_home/omarchy/omarchy-screenrecord-filename"
+fallback_file="$state_home/anarchy/anarchy-screenrecord-filename"
 [[ -s $fallback_file ]] ||
   fail "without a runtime dir the recording state file lives in the state directory" \
-    "$(ls -la "$state_home/omarchy" 2>/dev/null || true)"
+    "$(ls -la "$state_home/anarchy" 2>/dev/null || true)"
 pass "without a runtime dir the recording state file lives in the state directory"
 
 [[ $(<"$fallback_file") == "$recording_dir"/* ]] ||
@@ -499,11 +499,11 @@ pass "the fallback state file names the recording that was started"
 # The overlay resizer reads the region file the recorder writes, so the two
 # have to resolve the same fallback as well as the same runtime dir.
 : >"$ANARCHY_TEST_HYPRCTL_ARGS"
-echo "800x600+100+100" >"$state_home/omarchy/omarchy-screenrecord-region"
+echo "800x600+100+100" >"$state_home/anarchy/anarchy-screenrecord-region"
 env -u XDG_RUNTIME_DIR \
   HOME="$tmp_dir/home-fallback" \
   XDG_STATE_HOME="$state_home" \
-  "$ROOT/bin/omarchy-capture-webcam-resize" reset
+  "$ROOT/bin/anarchy-capture-webcam-resize" reset
 
 printf '%s\n' \
   'dispatch hl.dsp.window.resize({ window = "address:0xabc", x = 133, y = 150 })' \
@@ -514,7 +514,7 @@ if ! cmp -s "$ANARCHY_TEST_HYPRCTL_ARGS" "$expected_hyprctl_args"; then
 fi
 pass "without a runtime dir the webcam anchors to the recorded region"
 
-mode=$(stat -c '%a' "$state_home/omarchy" 2>/dev/null || stat -f '%Lp' "$state_home/omarchy")
+mode=$(stat -c '%a' "$state_home/anarchy" 2>/dev/null || stat -f '%Lp' "$state_home/anarchy")
 [[ $mode == "700" ]] || fail "fallback directory is private even when it already existed" "mode: $mode"
 pass "fallback directory is private even when it already existed"
 
@@ -537,7 +537,7 @@ recorder_args_for_amd_gpu() {
   echo 0x1002 >"$run/pci/0000:01:00.0/vendor"
   echo "0x$1" >"$run/pci/0000:01:00.0/device"
   XDG_RUNTIME_DIR="$run" ANARCHY_PCI_DEVICES_PATH="$run/pci" ANARCHY_SCREENRECORD_DIR="$run/recordings" ANARCHY_TEST_GSR_ARGS="$run/args" \
-    "$ROOT/bin/omarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
+    "$ROOT/bin/anarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
   pkill -f "$stub_bin/gpu-screen-recorder" 2>/dev/null || true
   cat "$run/args" 2>/dev/null || true
 }
@@ -553,7 +553,7 @@ pass "only a Polaris GPU records on the CPU"
 # regions at native pixels without upscaling.
 multi_bin="$tmp_dir/multi-bin"
 mkdir -p "$multi_bin"
-cat >"$stub_bin/omarchy-capture-region" <<'SH'
+cat >"$stub_bin/anarchy-capture-region" <<'SH'
 #!/bin/bash
 printf '%s\n' "$ANARCHY_TEST_CAPTURE_TARGET"
 SH
@@ -568,7 +568,7 @@ if [[ $1 == "monitors" ]]; then
 JSON
 fi
 SH
-chmod +x "$stub_bin/omarchy-capture-region" "$multi_bin/hyprctl"
+chmod +x "$stub_bin/anarchy-capture-region" "$multi_bin/hyprctl"
 
 recorder_args_for_target() {
   local run="$tmp_dir/res-$1"
@@ -577,7 +577,7 @@ recorder_args_for_target() {
   mkdir -p "$run/recordings"
   PATH="$multi_bin:$PATH" XDG_RUNTIME_DIR="$run" ANARCHY_SCREENRECORD_DIR="$run/recordings" \
     ANARCHY_TEST_CAPTURE_TARGET="$target" ANARCHY_TEST_GSR_ARGS="$run/args" \
-    "$ROOT/bin/omarchy-capture-screenrecording" "$@" >/dev/null 2>&1
+    "$ROOT/bin/anarchy-capture-screenrecording" "$@" >/dev/null 2>&1
   pkill -f "$stub_bin/gpu-screen-recorder" 2>/dev/null || true
   cat "$run/args" 2>/dev/null || true
 }
@@ -632,16 +632,16 @@ wf_args="$tmp_dir/wf-args"
 wf_pid="$tmp_dir/wf-pid"
 XDG_RUNTIME_DIR="$wf_runtime" ANARCHY_TEST_WF_ARGS="$wf_args" ANARCHY_TEST_WF_PID="$wf_pid" \
   ANARCHY_SCREENRECORD_DIR="$wf_recordings" \
-  "$ROOT/bin/omarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
+  "$ROOT/bin/anarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
 
 pkill -f "$stub_bin/wf-recorder" 2>/dev/null || true
 
 [[ -s $wf_args ]] || fail "wf-recorder records when gpu-screen-recorder cannot start"
 grep -Fxq -- '-o' "$wf_args" && grep -Fxq DP-1 "$wf_args" && grep -Fxq 48000 "$wf_args" ||
   fail "wf-recorder records the focused monitor at 48 kHz" "$(<"$wf_args")"
-[[ $(<"$wf_runtime/omarchy-screenrecord-pid") == "$(<"$wf_pid")" ]] ||
+[[ $(<"$wf_runtime/anarchy-screenrecord-pid") == "$(<"$wf_pid")" ]] ||
   fail "the recorder pid is the wf-recorder that is recording" "$(ls -a "$wf_runtime")"
-[[ $(<"$wf_runtime/omarchy-screenrecord-filename") == "$wf_recordings"/* ]] ||
+[[ $(<"$wf_runtime/anarchy-screenrecord-filename") == "$wf_recordings"/* ]] ||
   fail "the wf-recorder recording is the one recorded as started"
 pass "wf-recorder records when gpu-screen-recorder cannot start"
 
@@ -650,10 +650,10 @@ rm "$stub_bin/wf-recorder"
 none_runtime="$tmp_dir/none-runtime"
 none_recordings="$tmp_dir/none-recordings"
 mkdir -p "$none_runtime" "$none_recordings"
-echo 424242 >"$none_runtime/omarchy-screenrecord-pid"
+echo 424242 >"$none_runtime/anarchy-screenrecord-pid"
 XDG_RUNTIME_DIR="$none_runtime" ANARCHY_SCREENRECORD_DIR="$none_recordings" \
-  "$ROOT/bin/omarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1 || true
-[[ ! -e $none_runtime/omarchy-screenrecord-pid && ! -e $none_runtime/omarchy-screenrecord-filename ]] ||
+  "$ROOT/bin/anarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1 || true
+[[ ! -e $none_runtime/anarchy-screenrecord-pid && ! -e $none_runtime/anarchy-screenrecord-filename ]] ||
   fail "a recorder that cannot start records no state, and clears a stale pid" "$(ls -a "$none_runtime")"
 pass "a recorder that cannot start records no state, and clears a stale pid"
 
@@ -661,7 +661,7 @@ pass "a recorder that cannot start records no state, and clears a stale pid"
 # selection but a pid, and a stop by name ends it.
 helper_calls="$tmp_dir/helper-calls"
 recording_flag="$tmp_dir/recording"
-cat >"$stub_bin/omarchy-capture-screenrecording-process" <<'SH'
+cat >"$stub_bin/anarchy-capture-screenrecording-process" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$ANARCHY_TEST_HELPER_CALLS"
 if [[ $1 == "--pid" ]]; then
@@ -674,19 +674,19 @@ if [[ $* == *"--signal INT" ]]; then
 fi
 [[ -e $ANARCHY_TEST_RECORDING ]]
 SH
-chmod +x "$stub_bin/omarchy-capture-screenrecording-process"
+chmod +x "$stub_bin/anarchy-capture-screenrecording-process"
 
 # A saved pid that is no longer a recorder is a recording that ended without a
 # stop: nothing of ours records, so stop has nothing to do and signals no other
 # recorder the user runs.
 stale_runtime="$tmp_dir/stale-runtime"
 mkdir -p "$stale_runtime"
-echo 424242 >"$stale_runtime/omarchy-screenrecord-pid"
+echo 424242 >"$stale_runtime/anarchy-screenrecord-pid"
 touch "$recording_flag"
 : >"$helper_calls"
 if XDG_RUNTIME_DIR="$stale_runtime" ANARCHY_TEST_HELPER_CALLS="$helper_calls" ANARCHY_TEST_RECORDING="$recording_flag" \
   ANARCHY_SCREENRECORD_DIR="$recording_dir" \
-  "$ROOT/bin/omarchy-capture-screenrecording" --stop-recording >/dev/null 2>&1; then
+  "$ROOT/bin/anarchy-capture-screenrecording" --stop-recording >/dev/null 2>&1; then
   fail "stop finds no recording of ours behind a stale pid" "$(<"$helper_calls")"
 fi
 ! grep -q -- '--signal' "$helper_calls" ||
@@ -703,7 +703,7 @@ touch "$recording_flag"
 rm -f "$ANARCHY_TEST_NOTIFICATION_ARGS"
 XDG_RUNTIME_DIR="$legacy_runtime" ANARCHY_TEST_HELPER_CALLS="$helper_calls" ANARCHY_TEST_RECORDING="$recording_flag" \
   ANARCHY_SCREENRECORD_DIR="$recording_dir" \
-  "$ROOT/bin/omarchy-capture-screenrecording" --stop-recording >/dev/null 2>&1 ||
+  "$ROOT/bin/anarchy-capture-screenrecording" --stop-recording >/dev/null 2>&1 ||
   fail "stop finds a recording started before the pid was saved" "$(<"$helper_calls")"
 grep -Fxq -- '--signal INT' "$helper_calls" ||
   fail "stop signals the user's recorders when no pid was saved" "$(<"$helper_calls")"
@@ -719,12 +719,12 @@ pass "without a saved pid, status and stop select the user's recorders"
 status() {
   XDG_RUNTIME_DIR="$1" ANARCHY_TEST_HELPER_CALLS="$helper_calls" ANARCHY_TEST_RECORDING="$recording_flag" \
     ANARCHY_TEST_LIVE_PID="${2:-}" ANARCHY_SCREENRECORD_DIR="$tmp_dir/no-such-recordings" \
-    "$ROOT/bin/omarchy-capture-screenrecording" --status >/dev/null 2>&1
+    "$ROOT/bin/anarchy-capture-screenrecording" --status >/dev/null 2>&1
 }
 touch "$recording_flag"
 : >"$helper_calls"
 rm -f "$ANARCHY_TEST_NOTIFICATION_ARGS"
-echo 424242 >"$stale_runtime/omarchy-screenrecord-pid"
+echo 424242 >"$stale_runtime/anarchy-screenrecord-pid"
 if status "$stale_runtime"; then fail "--status reports nothing of ours behind a stale pid"; fi
 status "$legacy_runtime" || fail "--status reports a recording started before the pid was saved"
 status "$stale_runtime" 424242 || fail "--status reports the recorder its saved pid names"
@@ -745,15 +745,15 @@ chmod +x "$stub_bin/pactl"
 
 audio_runtime="$tmp_dir/audio-runtime"
 audio_calls="$tmp_dir/audio-calls"
-audio_modules="$audio_runtime/omarchy-screenrecord-pa-modules"
+audio_modules="$audio_runtime/anarchy-screenrecord-pa-modules"
 mkdir -p "$audio_runtime"
-echo 123 >"$audio_runtime/omarchy-screenrecord-pid"
+echo 123 >"$audio_runtime/anarchy-screenrecord-pid"
 rm -f "$recording_flag"
 
 recorder() {
   XDG_RUNTIME_DIR="$audio_runtime" ANARCHY_TEST_HELPER_CALLS="$helper_calls" ANARCHY_TEST_RECORDING="$recording_flag" \
     ANARCHY_TEST_LIVE_PID="${2:-}" ANARCHY_TEST_AUDIO_CALLS="$audio_calls" ANARCHY_SCREENRECORD_DIR="$recording_dir" \
-    "$ROOT/bin/omarchy-capture-screenrecording" "$1" >/dev/null 2>&1
+    "$ROOT/bin/anarchy-capture-screenrecording" "$1" >/dev/null 2>&1
 }
 
 for action in --status --stop-recording; do
@@ -776,7 +776,7 @@ recorder --status 123 || fail "status recognizes the active recorder"
 [[ ! -s $audio_calls && -e $audio_modules ]] || fail "status leaves an active recording's audio modules loaded"
 pass "status preserves the active recorder's audio capture"
 
-rm "$audio_runtime/omarchy-screenrecord-pid"
+rm "$audio_runtime/anarchy-screenrecord-pid"
 : >"$audio_calls"
 status=0
 recorder --status || status=$?
@@ -784,7 +784,7 @@ recorder --status || status=$?
 [[ ! -s $audio_calls && -e $audio_modules ]] || fail "status preserves the audio mix created before the recorder starts"
 pass "status leaves the starting recorder's audio mix alone"
 
-# omarchy-capture-screenrecording-process inspects ANARCHY_PROC_ROOT directly
+# anarchy-capture-screenrecording-process inspects ANARCHY_PROC_ROOT directly
 # without pgrep, both for explicit --pid lookups and full scans.
 fake_proc="$tmp_dir/fake-proc"
 mkdir -p "$fake_proc/101" "$fake_proc/102" "$fake_proc/103"
@@ -795,16 +795,16 @@ ln -s '/usr/bin/wf-recorder (deleted)' "$fake_proc/102/exe"
 printf 'gpu-screen-reco\n' >"$fake_proc/103/comm"
 ln -s /usr/bin/impostor "$fake_proc/103/exe"
 
-ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/omarchy-capture-screenrecording-process" ||
+ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/anarchy-capture-screenrecording-process" ||
   fail "process helper finds recorders in ANARCHY_PROC_ROOT"
-ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/omarchy-capture-screenrecording-process" --pid 101 ||
+ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/anarchy-capture-screenrecording-process" --pid 101 ||
   fail "process helper matches gpu-screen-recorder by --pid"
-ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/omarchy-capture-screenrecording-process" --pid 102 ||
+ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/anarchy-capture-screenrecording-process" --pid 102 ||
   fail "process helper matches unlinked wf-recorder by --pid"
-if ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/omarchy-capture-screenrecording-process" --pid 103; then
+if ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/anarchy-capture-screenrecording-process" --pid 103; then
   fail "process helper rejects impostor process whose exe is not a recorder"
 fi
-if ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/omarchy-capture-screenrecording-process" --pid 999999; then
+if ANARCHY_PROC_ROOT="$fake_proc" "$ROOT/bin/anarchy-capture-screenrecording-process" --pid 999999; then
   fail "process helper rejects missing --pid"
 fi
 pass "process helper verifies recorders directly via ANARCHY_PROC_ROOT"

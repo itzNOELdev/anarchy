@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.camera",
+  "id": "anarchy.camera",
   "name": "Camera",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Anarchy",
   "license": "MIT",
   "description": "Live webcam gamma, contrast, and saturation controls that appear only while a tuned camera is active.",
   "kinds": [

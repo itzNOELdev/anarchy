@@ -40,7 +40,7 @@ chmod +x "$test_dir/bin/systemctl"
 auto() {
   : >"$CALL_LOG"
   PATH="$test_dir/bin:$PATH" GCR_STATE=$1 TPM_STATE=$2 ANARCHY_TPM_DEVICE=$3 SSH_AGENT_STATE=${4:-disabled} \
-    bash "$ROOT/bin/omarchy-security-ssh-agent" --auto >/dev/null
+    bash "$ROOT/bin/anarchy-security-ssh-agent" --auto >/dev/null
 }
 
 set_up() {
@@ -70,7 +70,7 @@ pass "--auto sets up nothing without a TPM"
 env_file="$HOME/.config/environment.d/95-ssh-tpm-agent.conf"
 : >"$CALL_LOG"
 if START_STATUS=1 PATH="$test_dir/bin:$PATH" GCR_STATE=enabled ANARCHY_TPM_DEVICE="$test_dir/tpm" \
-  bash "$ROOT/bin/omarchy-security-ssh-agent" >/dev/null; then
+  bash "$ROOT/bin/anarchy-security-ssh-agent" >/dev/null; then
   fail "manual setup reports a socket activation failure"
 fi
 [[ ! -e $env_file ]] || fail "failed setup leaves the login SSH agent alone"
@@ -95,7 +95,7 @@ CONFIG
 cp "$HOME/dotfiles/ssh_config" "$test_dir/ssh_config.orig"
 ln -s "$HOME/dotfiles/ssh_config" "$HOME/.ssh/config"
 PATH="$test_dir/bin:$PATH" GCR_STATE=enabled ANARCHY_TPM_DEVICE="$test_dir/tpm" \
-  bash "$ROOT/bin/omarchy-security-ssh-agent" >/dev/null
+  bash "$ROOT/bin/anarchy-security-ssh-agent" >/dev/null
 expected=$(sed 's#IdentityAgent ${XDG_RUNTIME_DIR}/gcr/ssh#IdentityAgent ${XDG_RUNTIME_DIR}/ssh-tpm-agent.sock#' "$test_dir/ssh_config.orig")
 [[ $(<"$HOME/.ssh/config") == "$expected" ]] || fail "switching points only gcr's IdentityAgent at the TPM agent" "$(<"$HOME/.ssh/config")"
 [[ -L $HOME/.ssh/config ]] || fail "switching keeps a symlinked ssh config linked"
@@ -106,7 +106,7 @@ cp "$test_dir/ssh_config.orig" "$HOME/dotfiles/ssh_config"
 rm "$env_file"
 : >"$CALL_LOG"
 if ENABLE_STATUS=1 PATH="$test_dir/bin:$PATH" GCR_STATE=enabled ANARCHY_TPM_DEVICE="$test_dir/tpm" \
-  bash "$ROOT/bin/omarchy-security-ssh-agent" >/dev/null 2>&1; then
+  bash "$ROOT/bin/anarchy-security-ssh-agent" >/dev/null 2>&1; then
   fail "switching reports an enable failure"
 fi
 cmp -s "$HOME/.ssh/config" "$test_dir/ssh_config.orig" || fail "an enable failure keeps the previous IdentityAgent"
@@ -115,7 +115,7 @@ cmp -s "$HOME/.ssh/config" "$test_dir/ssh_config.orig" || fail "an enable failur
 chmod u-w "$HOME/dotfiles/ssh_config"
 : >"$CALL_LOG"
 if PATH="$test_dir/bin:$PATH" GCR_STATE=enabled ANARCHY_TPM_DEVICE="$test_dir/tpm" \
-  bash "$ROOT/bin/omarchy-security-ssh-agent" >/dev/null 2>&1; then
+  bash "$ROOT/bin/anarchy-security-ssh-agent" >/dev/null 2>&1; then
   fail "switching reports a read-only gcr IdentityAgent config"
 fi
 [[ ! -e $env_file ]] || fail "a read-only config keeps the login agent unchanged"
@@ -128,20 +128,20 @@ touch "$test_dir/locked-tpm"
 chmod 000 "$test_dir/locked-tpm"
 : >"$CALL_LOG"
 if PATH="$test_dir/bin:$PATH" GCR_STATE=enabled ANARCHY_TPM_DEVICE="$test_dir/locked-tpm" \
-  bash "$ROOT/bin/omarchy-security-ssh-agent" >/dev/null 2>&1; then
+  bash "$ROOT/bin/anarchy-security-ssh-agent" >/dev/null 2>&1; then
   fail "switching refuses a TPM this session can't open"
 fi
 ! grep -q "gcr-ssh-agent" "$CALL_LOG" || fail "switching keeps gcr when the TPM can't be opened" "$(<"$CALL_LOG")"
-cat >"$test_dir/bin/omarchy-provision-next-boot" <<'STUB'
+cat >"$test_dir/bin/anarchy-provision-next-boot" <<'STUB'
 #!/bin/bash
 printf 'queue %s\n' "$*" >>"$CALL_LOG"
 STUB
-chmod +x "$test_dir/bin/omarchy-provision-next-boot"
+chmod +x "$test_dir/bin/anarchy-provision-next-boot"
 auto disabled disabled "$test_dir/locked-tpm"
 ! set_up || fail "--auto skips a TPM this session can't open"
-grep -qx "queue add omarchy-security-ssh-agent-auto" "$CALL_LOG" || fail "--auto queues setup for the next login when the TPM can't be opened" "$(<"$CALL_LOG")"
+grep -qx "queue add anarchy-security-ssh-agent-auto" "$CALL_LOG" || fail "--auto queues setup for the next login when the TPM can't be opened" "$(<"$CALL_LOG")"
 if PATH="$test_dir/bin:$PATH" ANARCHY_TPM_DEVICE="$test_dir/locked-tpm" \
-  bash "$ROOT/bin/omarchy-security-ssh-agent-auto" >/dev/null 2>&1; then
+  bash "$ROOT/bin/anarchy-security-ssh-agent-auto" >/dev/null 2>&1; then
   fail "the queued setup stays queued while the TPM can't be opened"
 fi
 pass "a TPM this session can't open leaves SSH as it is until the next login"

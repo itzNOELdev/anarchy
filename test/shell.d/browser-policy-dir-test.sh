@@ -103,7 +103,7 @@ browser_policy_setup_dir "$planted_dir"
 [[ -d $planted_dir ]] || fail "policy setup leaves the managed directory in place"
 mode=$(stat -c '%a' "$planted_dir")
 [[ $mode == "755" ]] || fail "policy setup leaves the managed directory 0755" "mode=$mode"
-[[ $(jq '.DefaultBrowserSettingEnabled' "$planted_dir/omarchy.json") == "false" ]] ||
+[[ $(jq '.DefaultBrowserSettingEnabled' "$planted_dir/anarchy.json") == "false" ]] ||
   fail "policy setup hides the default browser setting"
 pass "policy setup drops non-root files and non-empty subdirectories"
 
@@ -116,9 +116,9 @@ ln -s "$test_tmp/recommended-attacker" "$recommended_root/recommended"
 browser_policy_setup_dir "$recommended_root/managed"
 [[ -d $recommended_root/recommended && ! -L $recommended_root/recommended ]] ||
   fail "policy setup replaces a planted recommended symlink with a directory"
-[[ ! -e $test_tmp/recommended-attacker/omarchy.json ]] ||
+[[ ! -e $test_tmp/recommended-attacker/anarchy.json ]] ||
   fail "policy setup does not write through a planted recommended symlink"
-[[ $(jq '.RestoreOnStartup' "$recommended_root/recommended/omarchy.json") == "5" ]] ||
+[[ $(jq '.RestoreOnStartup' "$recommended_root/recommended/anarchy.json") == "5" ]] ||
   fail "policy setup recommends opening the New Tab page, not the last session"
 for managed_policy in "$recommended_root"/managed/*.json; do
   if jq -e 'has("RestoreOnStartup")' "$managed_policy" >/dev/null; then
@@ -253,14 +253,14 @@ for theme in "$ROOT"/themes/*/chromium.theme; do
 done
 pass "shipped chromium.theme files parse as RGB triples"
 
-grep -F 'browser_policy_theme_hex' "$ROOT/bin/omarchy-theme-set-browser" >/dev/null ||
-  fail "omarchy-theme-set-browser parses chromium.theme through browser_policy_theme_hex"
-grep -F 'omarchy-theme-set-browser-policy' "$ROOT/bin/omarchy-theme-set-browser" >/dev/null ||
-  fail "omarchy-theme-set-browser writes colour through omarchy-theme-set-browser-policy"
-if grep -E 'printf.*THEME_RGB_COLOR' "$ROOT/bin/omarchy-theme-set-browser" >/dev/null; then
-  fail "omarchy-theme-set-browser does not hand unvetted theme words to printf"
+grep -F 'browser_policy_theme_hex' "$ROOT/bin/anarchy-theme-set-browser" >/dev/null ||
+  fail "anarchy-theme-set-browser parses chromium.theme through browser_policy_theme_hex"
+grep -F 'anarchy-theme-set-browser-policy' "$ROOT/bin/anarchy-theme-set-browser" >/dev/null ||
+  fail "anarchy-theme-set-browser writes colour through anarchy-theme-set-browser-policy"
+if grep -E 'printf.*THEME_RGB_COLOR' "$ROOT/bin/anarchy-theme-set-browser" >/dev/null; then
+  fail "anarchy-theme-set-browser does not hand unvetted theme words to printf"
 fi
-pass "omarchy-theme-set-browser validates the theme colour"
+pass "anarchy-theme-set-browser validates the theme colour"
 
 fx_policy=$test_tmp/policies.json
 printf '%s\n' '{"policies":{}}' >"$fx_policy"
@@ -297,33 +297,33 @@ fi
 [[ -d $dir_dist/policies.json ]] || fail "Firefox policy install leaves a planted policies.json directory in place"
 pass "Firefox policy install does not write into a planted policies.json directory"
 
-grep -F 'exit "$failed"' "$ROOT/bin/omarchy-theme-set-browser" >/dev/null ||
-  fail "omarchy-theme-set-browser exits non-zero when a policy write fails"
-pass "omarchy-theme-set-browser exits non-zero when a policy write fails"
+grep -F 'exit "$failed"' "$ROOT/bin/anarchy-theme-set-browser" >/dev/null ||
+  fail "anarchy-theme-set-browser exits non-zero when a policy write fails"
+pass "anarchy-theme-set-browser exits non-zero when a policy write fails"
 
 # Bash 5.3 adopts the EXIT trap's last status as the script's exit status, so a
 # handler ending on a false test turns a clean run into a failure and aborts the
-# migration that calls this through omarchy-theme-set-browser.
-policy_cleanup=$(sed -n '/^cleanup() {/,/^}/p' "$ROOT/bin/omarchy-theme-set-browser-policy")
-[[ -n $policy_cleanup ]] || fail "omarchy-theme-set-browser-policy defines an EXIT cleanup handler"
+# migration that calls this through anarchy-theme-set-browser.
+policy_cleanup=$(sed -n '/^cleanup() {/,/^}/p' "$ROOT/bin/anarchy-theme-set-browser-policy")
+[[ -n $policy_cleanup ]] || fail "anarchy-theme-set-browser-policy defines an EXIT cleanup handler"
 eval "$policy_cleanup"
 staged=""
-cleanup || fail "omarchy-theme-set-browser-policy's EXIT trap succeeds with nothing staged"
+cleanup || fail "anarchy-theme-set-browser-policy's EXIT trap succeeds with nothing staged"
 staged=$test_tmp/staged-policy
 : >"$staged"
-cleanup || fail "omarchy-theme-set-browser-policy's EXIT trap succeeds with a staged file"
-[[ ! -e $staged ]] || fail "omarchy-theme-set-browser-policy's EXIT trap removes the staged file"
+cleanup || fail "anarchy-theme-set-browser-policy's EXIT trap succeeds with a staged file"
+[[ ! -e $staged ]] || fail "anarchy-theme-set-browser-policy's EXIT trap removes the staged file"
 unset -f cleanup
-pass "omarchy-theme-set-browser-policy's EXIT trap never leaks a failure status"
+pass "anarchy-theme-set-browser-policy's EXIT trap never leaks a failure status"
 
 policy_files=(
-  "$ROOT/bin/omarchy-install-browser"
-  "$ROOT/bin/omarchy-theme-set-browser"
-  "$ROOT/bin/omarchy-theme-set-browser-policy"
+  "$ROOT/bin/anarchy-install-browser"
+  "$ROOT/bin/anarchy-theme-set-browser"
+  "$ROOT/bin/anarchy-theme-set-browser-policy"
   "$ROOT/default/helpers/browser-policy.sh"
 )
-if grep -nE 'chmod a\+rwx\b|chmod a\+rw\b|chmod a\+w\b|chmod o\+w|chmod ugo\+w|chmod 2775\b|chmod 2777\b|chmod 0777\b|chmod 777\b|install -d -m 0?[27]?777|omarchy-browser-policy' "${policy_files[@]}" >/dev/null; then
-  fail "browser policy setup is not world-writable and does not use omarchy-browser-policy"
+if grep -nE 'chmod a\+rwx\b|chmod a\+rw\b|chmod a\+w\b|chmod o\+w|chmod ugo\+w|chmod 2775\b|chmod 2777\b|chmod 0777\b|chmod 777\b|install -d -m 0?[27]?777|anarchy-browser-policy' "${policy_files[@]}" >/dev/null; then
+  fail "browser policy setup is not world-writable and does not use anarchy-browser-policy"
 fi
 pass "browser policy setup is not world-writable"
 
@@ -365,30 +365,30 @@ pass "Firefox's updater is turned off in existing policies"
 low_mem_dir=$test_tmp/low-mem-policy
 low_mem_info=$test_tmp/meminfo
 fake_image_root=$test_tmp/image-root
-mkdir -p "$low_mem_dir" "$fake_image_root/var/lib/omarchy/image"
+mkdir -p "$low_mem_dir" "$fake_image_root/var/lib/anarchy/image"
 as_root() { unprivileged_as_root "$@"; }
 
 printf 'MemTotal:        8000000 kB\n' >"$low_mem_info"
 ANARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
-[[ -f $low_mem_dir/omarchy-low-memory.json ]] ||
+[[ -f $low_mem_dir/anarchy-low-memory.json ]] ||
   fail "8 GiB machines install the low-memory browser policy"
 pass "8 GiB machines install the low-memory browser policy"
 
 printf 'MemTotal:       12000000 kB\n' >"$low_mem_info"
 ANARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
-[[ ! -e $low_mem_dir/omarchy-low-memory.json ]] ||
+[[ ! -e $low_mem_dir/anarchy-low-memory.json ]] ||
   fail "12 GiB and larger machines omit and clean up the low-memory browser policy"
 pass "12 GiB and larger machines omit the low-memory browser policy"
 
 printf 'MemTotal:        8000000 kB\n' >"$low_mem_info"
-: >"$fake_image_root/var/lib/omarchy/image/target"
+: >"$fake_image_root/var/lib/anarchy/image/target"
 ANARCHY_MEMINFO="$low_mem_info" ANARCHY_IMAGE_ROOT="$fake_image_root" browser_policy_install_defaults "$low_mem_dir"
-[[ ! -e $low_mem_dir/omarchy-low-memory.json ]] ||
+[[ ! -e $low_mem_dir/anarchy-low-memory.json ]] ||
   fail "image builds do not bake the build host's RAM into browser policies"
 pass "image builds defer low-memory browser policy to target first boot"
 
 printf 'corrupt\n' >"$low_mem_info"
 ANARCHY_MEMINFO="$low_mem_info" browser_policy_install_defaults "$low_mem_dir"
-[[ ! -e $low_mem_dir/omarchy-low-memory.json ]] ||
+[[ ! -e $low_mem_dir/anarchy-low-memory.json ]] ||
   fail "unreadable MemTotal does not install the low-memory browser policy"
 pass "unreadable MemTotal skips the low-memory browser policy"

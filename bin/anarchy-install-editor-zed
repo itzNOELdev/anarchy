@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# anarchy:summary=Install Zed Editor and configure it with the current Anarchy theme
+
+echo "Installing Zed Editor..."
+anarchy-pkg-add zed omazed
+
+# Apply Anarchy theme to Zed
+omazed setup
+
+setsid uwsm-app -- gtk-launch dev.zed.Zed >/dev/null 2>&1 &

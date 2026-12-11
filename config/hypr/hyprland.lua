@@ -1,18 +1,18 @@
 -- Learn how to configure Hyprland: https://wiki.hypr.land/Configuring/Start/
 
--- Omarchy's bootstrap keeps path setup out of this user config.
-dofile((os.getenv("ANARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
+-- Anarchy's bootstrap keeps path setup out of this user config.
+dofile((os.getenv("ANARCHY_PATH") or "/usr/share/anarchy") .. "/default/hypr/bootstrap.lua")
 
--- Disable all Omarchy default bindings. Add your own in hypr/bindings.lua.
--- omarchy_default_bindings = false
+-- Disable all Anarchy default bindings. Add your own in hypr/bindings.lua.
+-- anarchy_default_bindings = false
 --
--- Disable Omarchy's default touchpad gestures. Add your own in hypr/input.lua.
--- omarchy_default_gestures = false
+-- Disable Anarchy's default touchpad gestures. Add your own in hypr/input.lua.
+-- anarchy_default_gestures = false
 
--- Load Omarchy defaults.
-require("default.hypr.omarchy")
+-- Load Anarchy defaults.
+require("default.hypr.anarchy")
 
--- Put your personal overrides in these files. They're loaded after Omarchy's
+-- Put your personal overrides in these files. They're loaded after Anarchy's
 -- defaults so package updates can improve the defaults without rewriting your
 -- ~/.config/hypr files.
 require("hypr.monitors")

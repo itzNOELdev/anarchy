@@ -33,14 +33,14 @@ JSON
 
 stub_dir="$TMPDIR/stubs"
 mkdir -p "$stub_dir"
-cat >"$stub_dir/omarchy-shell" <<'STUB'
+cat >"$stub_dir/anarchy-shell" <<'STUB'
 #!/bin/bash
 exit 0
 STUB
-chmod +x "$stub_dir/omarchy-shell"
+chmod +x "$stub_dir/anarchy-shell"
 
 test_home="$TMPDIR/home"
-write_plugin "$test_home/.config/omarchy/plugins/different-folder" "acme.same" "Installed"
+write_plugin "$test_home/.config/anarchy/plugins/different-folder" "acme.same" "Installed"
 
 incoming="$TMPDIR/incoming"
 write_plugin "$incoming" "acme.same" "Incoming"
@@ -49,11 +49,11 @@ git -C "$incoming" add .
 git -C "$incoming" -c user.name=Test -c user.email=test@example.com commit -qm "Initial"
 
 output=$(HOME="$test_home" ANARCHY_PATH="$ROOT" PATH="$stub_dir:$ROOT/bin:$PATH" \
-  omarchy-plugin-add "$incoming" --yes 2>&1) &&
+  anarchy-plugin-add "$incoming" --yes 2>&1) &&
   fail "plugin add accepts an id already installed under another directory" "$output"
 grep -qF "plugin id 'acme.same' is already used by" <<<"$output" ||
   fail "plugin add explains the installed id collision" "$output"
-[[ ! -e $test_home/.config/omarchy/plugins/acme.same ]] ||
+[[ ! -e $test_home/.config/anarchy/plugins/acme.same ]] ||
   fail "plugin add leaves a target behind after refusing a duplicate id"
 pass "plugin add refuses an installed manifest id regardless of directory name"
 
@@ -65,13 +65,13 @@ pass "plugin add refuses an installed manifest id regardless of directory name"
 
 placement_stubs="$TMPDIR/placement-stubs"
 mkdir -p "$placement_stubs"
-cp "$stub_dir/omarchy-shell" "$placement_stubs/omarchy-shell"
-cat >"$placement_stubs/omarchy-plugin-list" <<'STUB'
+cp "$stub_dir/anarchy-shell" "$placement_stubs/anarchy-shell"
+cat >"$placement_stubs/anarchy-plugin-list" <<'STUB'
 #!/bin/bash
 echo '[{"id":"acme.placed"}]'
 STUB
 enable_log="$TMPDIR/enable-args"
-cat >"$placement_stubs/omarchy-plugin-enable" <<STUB
+cat >"$placement_stubs/anarchy-plugin-enable" <<STUB
 #!/bin/bash
 printf '%s\n' "\$*" >"$enable_log"
 STUB
@@ -87,7 +87,7 @@ placement_home="$TMPDIR/placement-home"
 add_placed() {
   rm -rf "$placement_home" "$enable_log"
   HOME="$placement_home" ANARCHY_PATH="$ROOT" PATH="$placement_stubs:$ROOT/bin:$PATH" \
-    omarchy-plugin-add "$placed" "$@" 2>&1
+    anarchy-plugin-add "$placed" "$@" 2>&1
 }
 
 output=$(add_placed --section tray --yes) ||
@@ -96,9 +96,9 @@ output=$(add_placed --section tray --yes) ||
   fail "plugin add passes --section to enable, implying --enable" "$(<"$enable_log")"
 pass "plugin add --section enables the plugin in that section"
 
-output=$(add_placed --enable --after omarchy.clock --yes) ||
+output=$(add_placed --enable --after anarchy.clock --yes) ||
   fail "plugin add enables a plugin beside a widget" "$output"
-[[ $(<"$enable_log") == "acme.placed --after omarchy.clock" ]] ||
+[[ $(<"$enable_log") == "acme.placed --after anarchy.clock" ]] ||
   fail "plugin add passes --after to enable" "$(<"$enable_log")"
 pass "plugin add passes a relative placement to enable"
 
@@ -110,7 +110,7 @@ for bad in "--section nowhere" "--index first" "--before a --after b" "--section
   # shellcheck disable=SC2086 # each case is a list of arguments
   output=$(add_placed $bad --yes) &&
     fail "plugin add refuses a bad placement: $bad" "$output"
-  [[ ! -e $placement_home/.config/omarchy/plugins/acme.placed ]] ||
+  [[ ! -e $placement_home/.config/anarchy/plugins/acme.placed ]] ||
     fail "plugin add cloned before refusing a bad placement: $bad"
 done
 pass "plugin add refuses a bad placement before cloning"
@@ -118,18 +118,18 @@ pass "plugin add refuses a bad placement before cloning"
 # --- URL transport-helper guard -------------------------------------------
 #
 # The guard refuses git transport helpers (`<name>::…`) and option-shaped URLs
-# before `git clone` runs, matching omarchy-theme-install. A git stub records
+# before `git clone` runs, matching anarchy-theme-install. A git stub records
 # whether clone was reached, so the guard is exercised with no network: reaching
 # the stub proves a URL passed the guard; not reaching it proves the guard
 # rejected the URL first.
 
 guard_stubs="$TMPDIR/guard-stubs"
 mkdir -p "$guard_stubs"
-cat >"$guard_stubs/omarchy-shell" <<'STUB'
+cat >"$guard_stubs/anarchy-shell" <<'STUB'
 #!/bin/bash
 exit 0
 STUB
-chmod +x "$guard_stubs/omarchy-shell"
+chmod +x "$guard_stubs/anarchy-shell"
 
 clone_marker="$TMPDIR/git-clone-reached"
 cat >"$guard_stubs/git" <<STUB
@@ -154,11 +154,11 @@ chmod +x "$guard_stubs/gum"
 
 add_url() {
   HOME="$test_home" ANARCHY_PATH="$ROOT" PATH="$guard_stubs:$ROOT/bin:$PATH" \
-    omarchy-plugin-add "$1" --yes 2>&1
+    anarchy-plugin-add "$1" --yes 2>&1
 }
 
 # Transport helpers reach the guard, are named as such, and never reach clone.
-for bad in "ext::sh -c touch /tmp/omarchy-guard-test" "fd::17"; do
+for bad in "ext::sh -c touch /tmp/anarchy-guard-test" "fd::17"; do
   rm -f "$clone_marker"
   output=$(add_url "$bad") &&
     fail "plugin add rejects a transport-helper URL: $bad" "$output"
@@ -176,7 +176,7 @@ for bad in "ext://sh -c id" "gcrypt://example.com/x"; do
   rm -f "$clone_marker"
   output=$(add_url "$bad") &&
     fail "plugin add rejects a transport-scheme URL: $bad" "$output"
-  grep -qF "which Omarchy does not clone from" <<<"$output" ||
+  grep -qF "which Anarchy does not clone from" <<<"$output" ||
     fail "plugin add names the transport-scheme rejection: $bad" "$output"
   [[ ! -e $clone_marker ]] ||
     fail "plugin add reached git clone for a transport-scheme URL: $bad"
@@ -206,7 +206,7 @@ if script -qec true /dev/null >/dev/null 2>&1; then
   status=0
   raw=$(GUM_INPUT_VALUE="-oProxyCommand=x" HOME="$test_home" ANARCHY_PATH="$ROOT" \
     PATH="$guard_stubs:$ROOT/bin:$PATH" \
-    script -qec "omarchy-plugin-add --yes" /dev/null) || status=$?
+    script -qec "anarchy-plugin-add --yes" /dev/null) || status=$?
   output=$(tr -d '\r' <<<"$raw")
   (( status != 0 )) ||
     fail "plugin add rejects an option-shaped URL from the gum prompt" "$output"
@@ -221,7 +221,7 @@ fi
 
 # Legitimate URL forms pass the guard and reach git clone (stubbed, no network).
 for good in \
-  "https://github.com/acme/omarchy-weather.git" \
+  "https://github.com/acme/anarchy-weather.git" \
   "git@github.com:acme/repo.git" \
   "ssh://git@github.com/acme/repo.git" \
   "git@[2001:db8::1]:org/repo.git"; do

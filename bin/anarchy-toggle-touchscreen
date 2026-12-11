@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# anarchy:summary=Enable, disable, or toggle the touchscreen (the old name of anarchy-device-touchscreen).
+# anarchy:hidden=true
+
+# Kept for bindings, menus and scripts that still call it by this name.
+exec anarchy-device-touchscreen "$@"
