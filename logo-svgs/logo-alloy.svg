@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Anarchy logo — Aged Alloy">
+  <defs>
+    <linearGradient id="anarchy-metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D5C8B4"/>
+<stop offset="48%" stop-color="#A66B50"/>
+<stop offset="100%" stop-color="#778087"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#anarchy-metal)" fill-rule="evenodd" d="M42 6L42 21.03L48 19.41L48 0L33.58 0L35.08 6ZM18.4 0L0 0L0 32.41L6 30.78L6 6L16.65 6ZM9.5 39.43L7 48L16 48L18.52 36.98L28.84 34.19L32 48L43 48L38.87 31.47L48 29L48 22L37.23 24.92L31 0L27 0L21 0L11.72 31.83L0 35L0 42ZM27.32 27.6L20.24 29.52L24 13.09ZM42 33.69L45.58 48L48 48L48 31.59L42 33.22ZM29.44 48L28.06 42L19.94 42L18.56 48ZM0 48L4.4 48L5.85 43L0 44.59Z"/>
+</svg>
