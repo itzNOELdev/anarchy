@@ -1,12 +1,12 @@
 # Coming From Mac or Windows
 
-If you've spent years on macOS or Windows, your fingers know a hundred things your brain has forgotten it ever learned. This chapter is the translation layer: where those instincts go in Omarchy. The features themselves are covered in depth elsewhere. This is just the map.
+If you've spent years on macOS or Windows, your fingers know a hundred things your brain has forgotten it ever learned. This chapter is the translation layer: where those instincts go in Anarchy. The features themselves are covered in depth elsewhere. This is just the map.
 
 ### Super is the center of everything
 
-All the muscle memory you've built around Cmd or the Windows key transfers to one key: Super. That's the Windows key on a PC keyboard, and it's the anchor for nearly every hotkey in Omarchy.
+All the muscle memory you've built around Cmd or the Windows key transfers to one key: Super. That's the Windows key on a PC keyboard, and it's the anchor for nearly every hotkey in Anarchy.
 
-Your Spotlight or Raycast or Start-menu reflex becomes `Super + Space`. That opens the Omarchy menu, which launches apps, changes settings, installs software, captures the screen, and just about everything else. Start typing to filter. `Super + Alt + Space` shows every app on one grid, the way Launchpad does. See [windows & workspaces](08-navigation.md).
+Your Spotlight or Raycast or Start-menu reflex becomes `Super + Space`. That opens the Anarchy menu, which launches apps, changes settings, installs software, captures the screen, and just about everything else. Start typing to filter. `Super + Alt + Space` shows every app on one grid, the way Launchpad does. See [windows & workspaces](08-navigation.md).
 
 ### No desktop icons, and the dock stays out of the way
 
@@ -26,15 +26,15 @@ Workspaces will feel familiar: they're macOS Spaces or Windows virtual desktops,
 
 ### Copy and paste just work
 
-On the Mac you had Cmd + C everywhere. On Windows you had Ctrl + C everywhere, except the terminal, where it kills your program. Omarchy gives you `Super + C`, `Super + X`, and `Super + V`, and they work everywhere, including the terminal. No separate reflex to learn for the shell.
+On the Mac you had Cmd + C everywhere. On Windows you had Ctrl + C everywhere, except the terminal, where it kills your program. Anarchy gives you `Super + C`, `Super + X`, and `Super + V`, and they work everywhere, including the terminal. No separate reflex to learn for the shell.
 
 Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and it holds images as well as text. See [clipboard](11-unified-clipboard-history.md).
 
 ### The translation table
 
-| You reach for | In Omarchy |
+| You reach for | In Anarchy |
 | ------------- | ---------- |
-| Spotlight / Raycast / Start menu | `Super + Space`, the Omarchy menu |
+| Spotlight / Raycast / Start menu | `Super + Space`, the Anarchy menu |
 | AirDrop | LocalSend, via `Super + Ctrl + S`. See [desktop apps](20-guis.md#localsend) |
 | Cmd + Shift + 4 / Win + Shift + S | `Super + Ctrl + Alt + C` or `Print Screen`. See [screenshots & recording](14-screenshots-recording.md) |
 | Share screen in a call | Start it from the call, then pick a screen, window, or region. See [screen sharing](14-screenshots-recording.md#sharing-your-screen-in-a-call) |
@@ -52,7 +52,7 @@ Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and i
 
 A lot of settings live in text files you edit, not panels you click through. That sounds primitive until you realize it means every tweak can be seen, copied to your next machine, and put in version control. The _Setup_ menu drops you straight into the right file and restarts whatever needs restarting when you're done.
 
-Updates come through one command, _Update > Omarchy_, that updates Omarchy itself and every package on the system, taking a snapshot first. No per-app updaters nagging you at random. See [updates](47-updates.md).
+Updates come through one command, _Update > Anarchy_, that updates Anarchy itself and every package on the system, taking a snapshot first. No per-app updaters nagging you at random. See [updates](47-updates.md).
 
 Software comes from a package manager, not from downloaded installers. See [other packages](17-other-packages.md).
 
@@ -60,7 +60,7 @@ And when you close a window, the app actually quits. There's no macOS limbo wher
 
 ### On Mac hardware
 
-Omarchy runs well on Intel Macs, and on M1, M2 and M3 Macs with Omarchy for Apple Silicon. See [Mac support](05-mac-support.md). And the keyboard is kind to you: Omarchy doesn't remap anything, and Linux treats the Command key as Super, so Super sits right where Cmd always was. Your thumb won't notice the move.
+Anarchy runs well on Intel Macs, and on M1, M2 and M3 Macs with Anarchy for Apple Silicon. See [Mac support](05-mac-support.md). And the keyboard is kind to you: Anarchy doesn't remap anything, and Linux treats the Command key as Super, so Super sits right where Cmd always was. Your thumb won't notice the move.
 
 ### Give it two weeks
 

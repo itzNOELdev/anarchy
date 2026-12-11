@@ -4,7 +4,7 @@ Deeper instructions for specific kinds of work live in `agents/skills/`. Read th
 matching guide before starting:
 
 - [`agents/skills/command-metadata.md`](agents/skills/command-metadata.md) - adding or changing commands in `bin/`
-- [`agents/skills/mise-tools.md`](agents/skills/mise-tools.md) - adding a tool to Omarchy, and what Omarchy still uses mise for
+- [`agents/skills/mise-tools.md`](agents/skills/mise-tools.md) - adding a tool to Anarchy, and what Anarchy still uses mise for
 - [`agents/skills/shell-dev.md`](agents/skills/shell-dev.md) - editing the Quickshell desktop under `shell/`
 - [`agents/skills/icon-font.md`](agents/skills/icon-font.md) - adding branded glyphs to `default/fonts/anarchy/anarchy.ttf`
 - [`agents/skills/acceptance-tests.md`](agents/skills/acceptance-tests.md) - writing or running graphical acceptance tests under `test/acceptance.d/`
@@ -18,7 +18,7 @@ Three documentation trees, split by genre and audience:
 
 - `agents/skills/` - task procedure ("do this when doing X"), for anyone working on the codebase
 - `docs/` - reference on how the system is shaped (file layout, update pipeline, theming, shell architecture), for anyone working on the codebase; skills link here for depth
-- `manual/` - end-user documentation for using Omarchy, published; never codebase internals
+- `manual/` - end-user documentation for using Anarchy, published; never codebase internals
 
 # Style
 
@@ -60,7 +60,7 @@ guidance does not drift from the router.
 
 # Runtime Environment
 
-- `$ANARCHY_PATH` is set at the top level by the uwsm session environment and is always available to Omarchy runtime code.
+- `$ANARCHY_PATH` is set at the top level by the uwsm session environment and is always available to Anarchy runtime code.
 - Commands in `bin/` and Quickshell QML should rely on `$ANARCHY_PATH` / `Quickshell.env("ANARCHY_PATH")`; do not derive fallback paths from `HOME`, `Quickshell.shellDir`, or re-export/default `ANARCHY_PATH` manually.
 
 # Platforms
@@ -81,7 +81,9 @@ When a package or feature is missing or broken, the default is to get it fixed u
 
 # Git
 
-- Commits should be atomic: include only one coherent change or fix, and do not mix unrelated work.
+- All work is committed on `main`.
+- Commits should be atomic: include only one coherent change or fix, and do not mix unrelated work. Each one is complete on its own and leaves the repo working (tests no worse than before). Many small commits are fine; a commit that does too much is not; commits are neither made for their own sake nor merged to keep the count down.
+- History is never rewritten: no amending, rebasing or force-pushing. Fixes are new commits.
 - Commit messages should be succinct and describe the change being made.
 
 # Helper Commands
@@ -90,12 +92,12 @@ Use these instead of raw shell commands:
 
 - `anarchy-cmd-missing` / `anarchy-cmd-present` - check for commands
 - `anarchy-pkg-missing` / `anarchy-pkg-present` - check for packages (don't use these if you can just use `anarchy-pkg-add`/`anarchy-pkg-drop`)
-- `anarchy-pkg-add` - install packages from the configured pacman repos, Omarchy's included; use `anarchy-pkg-aur-add` for AUR packages
+- `anarchy-pkg-add` - install packages from the configured pacman repos, Anarchy's included; use `anarchy-pkg-aur-add` for AUR packages
 - `anarchy-pkg-drop` - remove packages; use this instead of raw `pacman -R*`
 - `anarchy-notification-send` - send desktop notifications; do not call `notify-send` directly
 - `anarchy-hw-asus-rog` - detect ASUS ROG hardware (and similar `hw-*` commands)
 
-Commands installed by Omarchy's default package set are runtime invariants. Invoke them directly; do not add defensive `anarchy-cmd-present` / `anarchy-cmd-missing` checks around them. Use command-presence helpers only for genuinely optional dependencies or code that can run before the default package set is installed.
+Commands installed by Anarchy's default package set are runtime invariants. Invoke them directly; do not add defensive `anarchy-cmd-present` / `anarchy-cmd-missing` checks around them. Use command-presence helpers only for genuinely optional dependencies or code that can run before the default package set is installed.
 
 Exceptions are allowed for package-helper scripts where the helper may not be available yet, where the helper itself is being implemented, or where direct package-manager behavior is required.
 
@@ -129,7 +131,7 @@ test entry points:
 
 - `./test/all` - aggregate runner for CLI and shell tests; it intentionally does not run graphical acceptance tests
 - `./test/cli` - CLI routing, command metadata, theme helpers, and safe dispatch coverage
-- `./test/shell` - all Omarchy shell tests under `test/shell.d/`
+- `./test/shell` - all Anarchy shell tests under `test/shell.d/`
 
 How to run them without wasting runs:
 
@@ -151,7 +153,7 @@ When to add a test. A test earns its place only by catching a regression nothing
 - Keep tests in proportion to the change. A few lines of change rarely justify more than a few lines of test, and usually none.
 - Do test real logic: parsing, routing, a guard on hardware without the feature, the edge case a fix handles. A bug fix with logic in it gets the one test that fails on the base branch and passes with the fix.
 
-New Omarchy shell tests should live in `test/shell.d/*-test.sh` so `./test/shell` picks them up automatically. Source `test/shell.d/base-test.sh` for shared root-path discovery, assertions, and Node test helpers.
+New Anarchy shell tests should live in `test/shell.d/*-test.sh` so `./test/shell` picks them up automatically. Source `test/shell.d/base-test.sh` for shared root-path discovery, assertions, and Node test helpers.
 
 The graphical acceptance suite runs in a disposable VM, not in the active
 development session; see [`agents/skills/acceptance-tests.md`](agents/skills/acceptance-tests.md).

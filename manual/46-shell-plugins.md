@@ -1,12 +1,12 @@
 # Shell Plugins
 
-Almost everything you see on the Omarchy desktop is a plugin: the top bar and each widget on it, the panels that drop down from it, the full-screen overlays like the emoji picker and the clipboard manager, the Omarchy menu itself, the lock screen, and the background services that watch your battery and warm your screen up at night. They all run inside one long-lived program called `anarchy-shell`, built on Quickshell.
+Almost everything you see on the Anarchy desktop is a plugin: the top bar and each widget on it, the panels that drop down from it, the full-screen overlays like the emoji picker and the clipboard manager, the Anarchy menu itself, the lock screen, and the background services that watch your battery and warm your screen up at night. They all run inside one long-lived program called `anarchy-shell`, built on Quickshell.
 
-That matters to you because it means you can turn pieces of the desktop off, swap them out, add ones other people have made, or write your own, without touching a line of Omarchy's source.
+That matters to you because it means you can turn pieces of the desktop off, swap them out, add ones other people have made, or write your own, without touching a line of Anarchy's source.
 
 There are two kinds:
 
-- **Built-in plugins** ship with Omarchy and live in `$ANARCHY_PATH/shell/plugins/`. Their ids all start with `anarchy.`, like `anarchy.clock`, `anarchy.network`, and `anarchy.notifications`. That prefix is reserved, so nobody else's plugin can claim it.
+- **Built-in plugins** ship with Anarchy and live in `$ANARCHY_PATH/shell/plugins/`. Their ids all start with `anarchy.`, like `anarchy.clock`, `anarchy.network`, and `anarchy.notifications`. That prefix is reserved, so nobody else's plugin can claim it.
 - **Third-party plugins** are anything you add yourself, your own experiments or something you found online. They live in `~/.config/anarchy/plugins/`, and get a more limited view of the shell than the built-ins do.
 
 ## Seeing what you have
@@ -19,7 +19,7 @@ That prints every plugin with its id, whether it's enabled, whether it's built-i
 
 ## Turning them on and off
 
-Use _Setup > Plugins_ in the Omarchy menu (`Super + Space`), which has Enable, Disable, Add, Clone, and Remove, each with a picker that only offers the plugins that make sense for that action. Or from the terminal:
+Use _Setup > Plugins_ in the Anarchy menu (`Super + Space`), which has Enable, Disable, Add, Clone, and Remove, each with a picker that only offers the plugins that make sense for that action. Or from the terminal:
 
 ```
 anarchy plugin enable anarchy.tailscale
@@ -30,13 +30,13 @@ The bar itself is a plugin with no off state. There's always exactly one bar, so
 
 ## Adding a plugin someone else made
 
-Start at [plugins.omarchy.org](https://plugins.omarchy.org), the marketplace for Omarchy shell plugins. A third-party plugin is just a git repo with a `manifest.json` at its root, so you add one with its URL, from _Setup > Plugins > Add Plugin_ or the terminal:
+Start at [plugins.omarchy.org](https://plugins.omarchy.org), the marketplace for Anarchy shell plugins. A third-party plugin is just a git repo with a `manifest.json` at its root, so you add one with its URL, from _Setup > Plugins > Add Plugin_ or the terminal:
 
 ```
 anarchy plugin add https://github.com/acme/anarchy-weather.git --enable
 ```
 
-Before it does anything, it shows you the URL and asks you to confirm. Take that seriously: a plugin is unsandboxed code running inside your desktop, with everything your user account can reach. Omarchy keeps its authentication services out of a third-party plugin's reach, but that's the only wall. Only add repos you're willing to run, and read them before you enable them.
+Before it does anything, it shows you the URL and asks you to confirm. Take that seriously: a plugin is unsandboxed code running inside your desktop, with everything your user account can reach. Anarchy keeps its authentication services out of a third-party plugin's reach, but that's the only wall. Only add repos you're willing to run, and read them before you enable them.
 
 Adding a plugin only copies files. It downloads the repo, checks that it's a valid plugin, refuses if another plugin already claims the same id, and moves it into `~/.config/anarchy/plugins/<id>/`. It never runs anything from the plugin, never executes an install hook, and never asks for sudo. Without `--enable` it asks whether you want it on now, and you can say no and go read the code first.
 

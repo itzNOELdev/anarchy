@@ -28,7 +28,7 @@ the end and exits non-zero.
   Deliberately excluded from `./test/all`; it runs in a VM, not the
   development session.
 
-Every pull request runs `./test/all` on a real Omarchy install (`.github/workflows/test.yml`), sharded across four parallel VMs (`noncomp-1`, `noncomp-2`, `comp` with `test/cli`, and `exclusive`): `test/ci-vm` boots the VM image of the current stable release using a prebuilt Arch QEMU container (`ghcr.io/omacom/omarchy-ci-qemu:latest`, refreshed by `.github/workflows/ci-qemu-image.yml`), copies the checkout and anarchy-pkgs in, and runs its shard in the desktop session with `ANARCHY_PATH` at the checkout and its `bin/` first on `PATH`. Same-repo branches and pushes to `quattro` run on Namespace `16x32` runners with the release VM image cached in `$NSC_CACHE_PATH`; fork pull requests run the same four shards on GitHub's `ubuntu-26.04` runners, fetching the image into `/dev/shm`. When a run fails, the job log shows the output of every test file that failed or did not finish, and the job uploads every file's log as an artifact. `./test/shell` also prints the ten slowest test files in each run (`--group all|noncomp|comp|exclusive` and `--shard K/N` select subsets locally the same way CI does).
+Every pull request runs `./test/all` on a real Anarchy install (`.github/workflows/test.yml`), sharded across four parallel VMs (`noncomp-1`, `noncomp-2`, `comp` with `test/cli`, and `exclusive`): `test/ci-vm` boots the VM image of the current stable release using a prebuilt Arch QEMU container (`ghcr.io/omacom/omarchy-ci-qemu:latest`, refreshed by `.github/workflows/ci-qemu-image.yml`), copies the checkout and anarchy-pkgs in, and runs its shard in the desktop session with `ANARCHY_PATH` at the checkout and its `bin/` first on `PATH`. Same-repo branches and pushes to `quattro` run on Namespace `16x32` runners with the release VM image cached in `$NSC_CACHE_PATH`; fork pull requests run the same four shards on GitHub's `ubuntu-26.04` runners, fetching the image into `/dev/shm`. When a run fails, the job log shows the output of every test file that failed or did not finish, and the job uploads every file's log as an artifact. `./test/shell` also prints the ten slowest test files in each run (`--group all|noncomp|comp|exclusive` and `--shard K/N` select subsets locally the same way CI does).
 
 A new shell test only needs the right name: drop `<area>-test.sh` into
 `test/shell.d/` and `./test/shell` picks it up automatically. Shared fixtures
@@ -49,7 +49,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 `base-test.sh` refuses to be executed directly — it is a library. It discovers
 the repo root from its own location and exports it as `ROOT`, so tests
 reference files as `$ROOT/bin/...` and never depend on the caller's working
-directory or an installed Omarchy.
+directory or an installed Anarchy.
 
 Assertions are TAP-flavored and blunt:
 
@@ -69,7 +69,7 @@ Each file's output is kept in a fresh directory under `$TMPDIR` (`anarchy-test-s
 Two harnesses cover tests that start Quickshell. Both sit behind `require_quickshell "description"`, which needs a compositor, `quickshell` and `jq`, and skips the file without the first two.
 
 - `run_qml_fixture <fixture> <description> [Ui|Commons|services ...]` runs `fixtures/<fixture>/*.qml` as a Quickshell config, with those `shell/` directories linked in and a scratch `HOME`, and passes when the fixture writes `{"ok": true}` to `$ANARCHY_QML_TEST_RESULT`. Otherwise it fails with the fixture's result and log. Extra environment goes before the call (`FOO=bar run_qml_fixture ...`); stubs go in `$QML_FIXTURE_TMP/bin` after `qml_fixture_scratch`; the log stays at `$QML_FIXTURE_LOG` for checks after it.
-- `setup_scratch_shell` builds a second Omarchy shell on a scratch copy of `shell/` and a scratch `HOME`, with stay-awake set and stubs that keep it off the real session's watchers, power profile and login-shell `PATH` reset. `start_scratch_shell`, `wait_scratch_shell`, `scratch_ipc` and `wait_scratch_layer <namespace> mapped|absent` drive it; `reset_scratch_home` empties `HOME` for a cold start; on exit it is stopped along with every process it left behind.
+- `setup_scratch_shell` builds a second Anarchy shell on a scratch copy of `shell/` and a scratch `HOME`, with stay-awake set and stubs that keep it off the real session's watchers, power profile and login-shell `PATH` reset. `start_scratch_shell`, `wait_scratch_shell`, `scratch_ipc` and `wait_scratch_layer <namespace> mapped|absent` drive it; `reset_scratch_home` empties `HOME` for a cold start; on exit it is stopped along with every process it left behind.
 
 `base-test.sh` unsets `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME`, so a test that points `HOME` at a scratch directory cannot reach the real home through them; a desktop session exports all four. A test that needs one sets it itself.
 
@@ -116,7 +116,7 @@ Override a budget through the environment variable named at the top of each file
 
 ## Companion checkouts
 
-Some checks hold Omarchy's scripts against the packages in the separate anarchy-pkgs repository. `find_anarchy_pkgs` sets `ANARCHY_PKGS_ROOT` to that checkout's `pkgbuilds/` directory. When `ANARCHY_PKGS_PATH` is set, only it (the checkout or its `pkgbuilds/`) is tried, and an override that doesn't resolve fails the test, so a typo never turns package checks into skips. Without the override, the usual places beside this checkout and `~/Work/omacom` are tried; finding none returns 1, and the test skips only the checks that need it, the same way a missing compositor is handled, so the suite stays green on a machine with just this repository. Point `ANARCHY_PKGS_PATH` at the checkout when running from a worktree or an unusual location.
+Some checks hold Anarchy's scripts against the packages in the separate anarchy-pkgs repository. `find_anarchy_pkgs` sets `ANARCHY_PKGS_ROOT` to that checkout's `pkgbuilds/` directory. When `ANARCHY_PKGS_PATH` is set, only it (the checkout or its `pkgbuilds/`) is tried, and an override that doesn't resolve fails the test, so a typo never turns package checks into skips. Without the override, the usual places beside this checkout and `~/Work/omacom` are tried; finding none returns 1, and the test skips only the checks that need it, the same way a missing compositor is handled, so the suite stays green on a machine with just this repository. Point `ANARCHY_PKGS_PATH` at the checkout when running from a worktree or an unusual location.
 
 ## Unit-testing shell JavaScript from bash
 

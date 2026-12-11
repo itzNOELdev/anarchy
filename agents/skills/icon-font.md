@@ -1,9 +1,9 @@
-# Omarchy Icon Font
+# Anarchy Icon Font
 
 Read this before adding a branded glyph to `default/fonts/anarchy/anarchy.ttf`.
 
-The Omarchy icon font is a small private-use font carrying the marks Nerd
-Fonts does not have: the Omarchy logo and the agent and app brand marks. The
+The Anarchy icon font is a small private-use font carrying the marks Nerd
+Fonts does not have: the Anarchy logo and the agent and app brand marks. The
 menu draws one by naming the font on an entry:
 
 ```jsonc

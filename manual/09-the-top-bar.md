@@ -2,17 +2,17 @@
 
 The strip along the top of your screen is the top bar. It shows your workspaces, the clock, and the state of sound, network, battery and the rest, and every icon on it opens a panel where you change those things. It's the one piece of the desktop that's always on screen, so it's worth knowing what all those little glyphs do.
 
-The top bar is part of the Omarchy shell, the single program that also draws the menu, the notifications, the volume and brightness popups, and the lock screen. That's why it themes perfectly with everything else and why a panel opens instantly instead of starting a new app.
+The top bar is part of the Anarchy shell, the single program that also draws the menu, the notifications, the volume and brightness popups, and the lock screen. That's why it themes perfectly with everything else and why a panel opens instantly instead of starting a new app.
 
 ## What's on it by default
 
 The top bar has three sections:
 
-- **Left:** the Omarchy logo (which opens the Omarchy menu) and the workspace indicators.
-- **Center:** the status [indicators](#indicators), the clock, Elsewhen (a world clock), the weather, and an Omarchy update badge.
+- **Left:** the Anarchy logo (which opens the Anarchy menu) and the workspace indicators.
+- **Center:** the status [indicators](#indicators), the clock, Elsewhen (a world clock), the weather, and an Anarchy update badge.
 - **Right:** the system tray (icons from running apps), the keyboard layout, agents, bluetooth, audio, network, display, and power.
 
-![The left of the top bar: the Omarchy logo and the workspace numbers](images/top-bar-left.webp)
+![The left of the top bar: the Anarchy logo and the workspace numbers](images/top-bar-left.webp)
 ![The center of the top bar: status indicators, the clock, the world clock, and the weather](images/top-bar-center.webp)
 
 ![The right of the top bar: the tray, then agents, bluetooth, audio, display, network, and power](images/top-bar-right.webp)
@@ -20,7 +20,7 @@ The top bar has three sections:
 A few of those only show up when they have something to say:
 
 - The keyboard layout appears only if you've configured more than one layout or input method.
-- The update badge appears only when there's an Omarchy update waiting.
+- The update badge appears only when there's an Anarchy update waiting.
 - A camera widget appears on the right while your webcam is in use, with gamma, contrast, and saturation for its picture.
 - A Shure MV7+ widget appears on the right while that microphone is plugged in.
 
@@ -30,7 +30,7 @@ Nearly every widget does something on left, right, and middle click, and several
 
 | Widget | Left | Right | Middle / scroll |
 | --- | --- | --- | --- |
-| Menu | Omarchy menu | New terminal | — |
+| Menu | Anarchy menu | New terminal | — |
 | Workspaces | Focus that workspace on this monitor | — | Scroll: next/previous workspace |
 | Clock | Calendar popup | Cycle the label format | Middle: timezone picker |
 | World clock | World clock panel | Refresh | Middle: refresh |
@@ -44,7 +44,7 @@ Nearly every widget does something on left, right, and middle click, and several
 | Media | Play/pause | Cover-art popup | Middle: next · scroll: prev/next |
 | Agents | Agents panel | Launch your agent | Middle: refresh usage |
 | Tray | Hover to reveal the drawer | Right on the chevron to manage | — |
-| Omarchy update | Run the update | — | — |
+| Anarchy update | Run the update | — | — |
 
 Not everything in that table is on your top bar out of the box. The media widget (what's playing now, with a scrolling track and artist) and the microphone widget are both built in but off by default. Add them if you want them, as described under [rearranging the bar](#rearranging-the-bar).
 
@@ -196,6 +196,6 @@ Every widget is one entry in one of the five layout arrays, and its settings sit
 
 `center` is the box in the middle of the bar: everything in it is centered on the screen as one group. `centerBegin` and `centerEnd` hang off either side of the box, which is how the clock stays dead center even as the weather and update badge come and go. Put more than one widget in `center` and they're centered together; leave it empty and `centerBegin` and `centerEnd` meet in the middle of the bar.
 
-One rule worth internalizing: **once you have your own `shell.json`, it's the one that counts**. Until you customize anything, the shell reads Omarchy's default file. The moment you drag a widget, run `anarchy bar`, or edit the file yourself, you own it. Omarchy doesn't merge its defaults into your file, so new default widgets in future Omarchy releases won't appear on your bar automatically. `anarchy bar defaults` puts the shipped layout back whenever you want a clean slate.
+One rule worth internalizing: **once you have your own `shell.json`, it's the one that counts**. Until you customize anything, the shell reads Anarchy's default file. The moment you drag a widget, run `anarchy bar`, or edit the file yourself, you own it. Anarchy doesn't merge its defaults into your file, so new default widgets in future Anarchy releases won't appear on your bar automatically. `anarchy bar defaults` puts the shipped layout back whenever you want a clean slate.
 
 The same file also holds your idle timings at the top level, outside the `bar` key. See [idle](16-toggles-idle-screensaver.md#idle).

@@ -1,6 +1,6 @@
 # Shell Tools
 
-In addition to the standard Linux tools, Omarchy also ships with a bunch of enhanced tools for the shell, the command line you type at in the terminal. Here are the key ones.
+In addition to the standard Linux tools, Anarchy also ships with a bunch of enhanced tools for the shell, the command line you type at in the terminal. Here are the key ones.
 
 | Tool | What it does |
 | --- | --- |
@@ -72,4 +72,4 @@ The full manual can be found via `man yt-dlp`.
 
 ## Project bin directories
 
-Omarchy does not add a project's `bin/` directory to `PATH` automatically. Run trusted project-local tools with an explicit relative path, such as `bin/rails` or `./bin/dev`.
+Anarchy does not add a project's `bin/` directory to `PATH` automatically. Run trusted project-local tools with an explicit relative path, such as `bin/rails` or `./bin/dev`.

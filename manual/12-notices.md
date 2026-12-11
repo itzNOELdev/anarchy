@@ -1,6 +1,6 @@
 # Notifications & Notices
 
-Notifications from apps and from Omarchy itself land in the top-right corner of the focused display. Notices are notifications you ask for with a hotkey: the date and time, battery status, and current weather.
+Notifications from apps and from Anarchy itself land in the top-right corner of the focused display. Notices are notifications you ask for with a hotkey: the date and time, battery status, and current weather.
 
 ## Notifications
 
@@ -23,9 +23,9 @@ Cards offer what they carry: _Copy code_ for verification codes (kept out of [cl
 
 ### Silencing notifications
 
-`Super + Ctrl + Alt + ,` silences notifications (do not disturb). Nothing pops up while it's on, and the crossed-out bell indicator sits in the top bar to remind you why the desktop has gone quiet. It's also under _Trigger > Toggle_ in the Omarchy menu, with the other [toggles](16-toggles-idle-screensaver.md).
+`Super + Ctrl + Alt + ,` silences notifications (do not disturb). Nothing pops up while it's on, and the crossed-out bell indicator sits in the top bar to remind you why the desktop has gone quiet. It's also under _Trigger > Toggle_ in the Anarchy menu, with the other [toggles](16-toggles-idle-screensaver.md).
 
-Three kinds of message still get through: Omarchy's own confirmations for something you just did ("Theme changed", "Screenshot saved"), critical alerts sent from the command line, and verification codes. Chat apps that mark everything critical to force their way in front of you don't qualify.
+Three kinds of message still get through: Anarchy's own confirmations for something you just did ("Theme changed", "Screenshot saved"), critical alerts sent from the command line, and verification codes. Chat apps that mark everything critical to force their way in front of you don't qualify.
 
 Notifications are held back the same way while a window is fullscreen on that display, so a game or a video isn't interrupted.
 

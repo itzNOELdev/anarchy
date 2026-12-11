@@ -1,8 +1,8 @@
 # Gaming
 
-Omarchy isn't just for _pRoDUcTiVItY_, it's also for having fun, and what's more fun than gaming? Thanks to Valve's incredible work on [the Proton compatibility layer](https://en.wikipedia.org/wiki/Proton_(software)), which lets Windows games run on Linux, there are now tens of thousands of playable modern games here. Oh, and did you know that the [Steam Deck](https://store.steampowered.com/steamdeck/) actually runs Arch!
+Anarchy isn't just for _pRoDUcTiVItY_, it's also for having fun, and what's more fun than gaming? Thanks to Valve's incredible work on [the Proton compatibility layer](https://en.wikipedia.org/wiki/Proton_(software)), which lets Windows games run on Linux, there are now tens of thousands of playable modern games here. Oh, and did you know that the [Steam Deck](https://store.steampowered.com/steamdeck/) actually runs Arch!
 
-Every gaming installer lives under _Install > Gaming_ in the Omarchy menu (`Super + Space`), and _Remove > Gaming_ undoes any of them. Once installed, you start each one by typing its name there, like any other app.
+Every gaming installer lives under _Install > Gaming_ in the Anarchy menu (`Super + Space`), and _Remove > Gaming_ undoes any of them. Once installed, you start each one by typing its name there, like any other app.
 
 | Installer | What it's for | Machines |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Install [Steam](https://store.steampowered.com/) with _Install > Gaming > Steam_
 
 Note that Steam can take 10-20 seconds to start up, and it's not going to provide any visual feedback that it's loading.
 
-![The Steam store running on Omarchy](images/gaming-steam.webp)
+![The Steam store running on Anarchy](images/gaming-steam.webp)
 
 ## Epic Games
 
@@ -35,7 +35,7 @@ Install the [Epic Games Launcher](https://launcher.epicgames.com/) with _Install
 
 ### Fortnite
 
-Fortnite runs on Omarchy in Epic's Linux beta, on Intel and AMD PCs with Secure Boot set up:
+Fortnite runs on Anarchy in Epic's Linux beta, on Intel and AMD PCs with Secure Boot set up:
 
 1. Set up [Secure Boot](49-security.md#secure-boot).
 2. Install the Epic Games Launcher, sign in, and install Fortnite.
@@ -73,7 +73,7 @@ To get going:
 2. Launch RetroArch by pressing `Super + Space` and typing `retro`.
 3. Scan the `~/Games/roms` directory and you're ready to play.
 
-You can also give a favorite game its own entry in the Omarchy menu with _Install > Gaming > RetroArch Game Launcher_, which lets you pick a core and a ROM, and jump straight into the game from `Super + Space`.
+You can also give a favorite game its own entry in the Anarchy menu with _Install > Gaming > RetroArch Game Launcher_, which lets you pick a core and a ROM, and jump straight into the game from `Super + Space`.
 
 ![An arcade game running in RetroArch with a CRT filter](images/gaming-retroarch.webp)
 
@@ -103,9 +103,9 @@ Install the cloud-gaming service [NVIDIA GeForce NOW](https://www.nvidia.com/en-
 
 Install the [Moonlight client](https://github.com/moonlight-stream/moonlight-qt) with _Install > Gaming > Moonlight_, and you can stream games from a Windows PC running [Sunshine](https://app.lizardbyte.dev/Sunshine/).
 
-If both machines are wired, the stream feels local. Set native resolution, 120Hz, and maximum bitrate, and you can play Windows-only games like Valorant or Call of Duty from your Omarchy desktop.
+If both machines are wired, the stream feels local. Set native resolution, 120Hz, and maximum bitrate, and you can play Windows-only games like Valorant or Call of Duty from your Anarchy desktop.
 
-You can also turn an Omarchy machine into the host by running `anarchy install service sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
+You can also turn an Anarchy machine into the host by running `anarchy install service sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
 
 ## Gaming Tools
 
@@ -121,7 +121,7 @@ Log out and back in after installing so GameMode can apply its priority boosts.
 
 ## Laptops with two GPUs
 
-Some gaming laptops, like the ASUS ROG Zephyrus G14, have both a power-sipping integrated GPU and a dedicated one for games. On those, the Omarchy menu has a switch under _Trigger > Hardware_ (`Super + Ctrl + H`):
+Some gaming laptops, like the ASUS ROG Zephyrus G14, have both a power-sipping integrated GPU and a dedicated one for games. On those, the Anarchy menu has a switch under _Trigger > Hardware_ (`Super + Ctrl + H`):
 
 - _Switch to iGPU_ uses the integrated GPU only, and keeps the dedicated one off. That's the one for battery life.
 - _Switch to dGPU_ goes back to hybrid mode, where the dedicated GPU is available for games.
@@ -136,4 +136,4 @@ Xbox controllers just work. Plug one in with a USB cable, or pair it over Blueto
 
 If a wireless controller keeps flashing after pairing, run _Install > Gaming > Xbox Controllers_ if it's there, then forget the controller and pair it again. Other Bluetooth devices may need pairing again too.
 
-If you've installed another kernel or held Omarchy's kernel back from updates, _Install > Gaming > Xbox Controllers_ adds Bluetooth support that only works with [Secure Boot](49-security.md#secure-boot) off. To switch to the signed driver, go back to just Omarchy's kernel, let it update, then run `anarchy install gaming xbox-controllers`.
+If you've installed another kernel or held Anarchy's kernel back from updates, _Install > Gaming > Xbox Controllers_ adds Bluetooth support that only works with [Secure Boot](49-security.md#secure-boot) off. To switch to the signed driver, go back to just Anarchy's kernel, let it update, then run `anarchy install gaming xbox-controllers`.

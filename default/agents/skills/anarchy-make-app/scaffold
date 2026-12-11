@@ -81,8 +81,8 @@ with open("LICENSE", "w", encoding="utf-8") as f:
 
 Copyright (c) {datetime.date.today().year} {author}
 
-Starter files from the Omarchy app templates (Omacut, Monologue, and the other
-Omarchy apps), Copyright (c) David Heinemeier Hansson, under the same license.
+Starter files from the Anarchy app templates (Omacut, Monologue, and the other
+Anarchy apps), Copyright (c) David Heinemeier Hansson, under the same license.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -6,7 +6,7 @@ Short answers to the questions people ask in their first weeks, with a link to t
 
 ### How do I open the menu or start an app?
 
-Press `Super + Space`. That opens the Omarchy menu, which is also the app launcher: start typing the name of an app and hit `Enter`. `Super + Alt + Space` shows every app as a grid. See [windows and workspaces](08-navigation.md).
+Press `Super + Space`. That opens the Anarchy menu, which is also the app launcher: start typing the name of an app and hit `Enter`. `Super + Alt + Space` shows every app as a grid. See [windows and workspaces](08-navigation.md).
 
 ### How do I close a window?
 
@@ -18,7 +18,7 @@ Press `Super + Space`. That opens the Omarchy menu, which is also the app launch
 
 ### How do I install an app?
 
-Pick _Install > Package_ in the Omarchy menu and type its name. If it isn't there, try _Install > AUR_. See [installing and removing software](17-other-packages.md).
+Pick _Install > Package_ in the Anarchy menu and type its name. If it isn't there, try _Install > AUR_. See [installing and removing software](17-other-packages.md).
 
 ### How do I get rid of all the extra software?
 
@@ -29,13 +29,13 @@ If you don't want some of the software that's installed, you can very easily rem
 
 ### How do I undo an update that went wrong?
 
-Boot back into the snapshot Omarchy took before the update. See [system snapshots](48-system-snapshots.md).
+Boot back into the snapshot Anarchy took before the update. See [system snapshots](48-system-snapshots.md).
 
 ### How do I change my password?
 
-_Update > Password_ in the Omarchy menu changes your login password and the disk password together. See [security](49-security.md#changing-your-passwords).
+_Update > Password_ in the Anarchy menu changes your login password and the disk password together. See [security](49-security.md#changing-your-passwords).
 
-### How do I run Omarchy next to Windows?
+### How do I run Anarchy next to Windows?
 
 See [dual boot with Windows](04-dual-boot-install.md).
 
@@ -43,7 +43,7 @@ See [dual boot with Windows](04-dual-boot-install.md).
 
 ### How do I switch between keyboard layouts?
 
-Pick the layouts you want under _Setup > Keyboard > Keyboard Inputs_ in the Omarchy menu, then press `Super + I` to cycle through them, and `Super + Shift + I` to go back. The top bar shows your current layout once you have more than one, and you can click it to switch too. See [Keyboard, Mouse, Trackpad](35-keyboard-mouse-trackpad.md).
+Pick the layouts you want under _Setup > Keyboard > Keyboard Inputs_ in the Anarchy menu, then press `Super + I` to cycle through them, and `Super + Shift + I` to go back. The top bar shows your current layout once you have more than one, and you can click it to switch too. See [Keyboard, Mouse, Trackpad](35-keyboard-mouse-trackpad.md).
 
 ### How do I change the clock format to 12-hour?
 
@@ -57,7 +57,7 @@ This will display Sunday 10:55 AM.
 
 ### How do I change my timezone?
 
-Run _Setup > Region > Timezone_ in the Omarchy menu and pick from the list. If the timezone is right but the clock itself has drifted, _Update > Time_ restarts the time synchronization for you.
+Run _Setup > Region > Timezone_ in the Anarchy menu and pick from the list. If the timezone is right but the clock itself has drifted, _Update > Time_ restarts the time synchronization for you.
 
 ## Network and disks
 
@@ -102,4 +102,4 @@ export OMASNAP_SCREENSHOT_DIR="$HOME/Pictures/Captures"
 
 You can do the same for screenrecordings using `ANARCHY_SCREENRECORD_DIR`.
 
-Omasnap, the screenshot tool, creates its screenshot directory automatically. Create the screenrecording directory yourself, then restart Omarchy for either change to take effect.
+Omasnap, the screenshot tool, creates its screenshot directory automatically. Create the screenrecording directory yourself, then restart Anarchy for either change to take effect.

@@ -1,6 +1,6 @@
 # Shell Functions
 
-Omarchy comes with a set of shell functions: short commands you type in the terminal that simplify common tasks and wrap up convoluted parameter calls.
+Anarchy comes with a set of shell functions: short commands you type in the terminal that simplify common tasks and wrap up convoluted parameter calls.
 
 ## Compression
 

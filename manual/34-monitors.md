@@ -6,7 +6,7 @@ Almost everything about your screens is set in one place: the display panel in t
 
 ### Scaling
 
-Scale is how big everything is drawn. Omarchy lets Hyprland pick a scale for each monitor, so a lower-density display isn't forced to 2x. If the pick isn't to your taste, say on a 27" or 32" 4K, change it:
+Scale is how big everything is drawn. Anarchy lets Hyprland pick a scale for each monitor, so a lower-density display isn't forced to 2x. If the pick isn't to your taste, say on a 27" or 32" 4K, change it:
 
 - Pick a scale in the display panel (`Super + Ctrl + D`), or
 - Step through the major ones (1x, 1.25x, 1.6x, 2x, 3x, 4x) with `Super + /` to go higher and `Super + Alt + /` to go lower.
@@ -31,7 +31,7 @@ Monitor scaling changes the size of everything. If all you want is bigger or sma
 anarchy display text size 14
 ```
 
-That takes a pixel size between 9 and 20, and moves the Omarchy shell, GTK applications, and your terminal together, so the whole desktop stays in proportion. Run it without an argument to see where you're at, and `anarchy display text size reset` to go back to the default. Foot is the one straggler: it has no way to reload its config, so running terminals keep their old size until you open a new one.
+That takes a pixel size between 9 and 20, and moves the Anarchy shell, GTK applications, and your terminal together, so the whole desktop stays in proportion. Run it without an argument to see where you're at, and `anarchy display text size reset` to go back to the default. Foot is the one straggler: it has no way to reload its config, so running terminals keep their old size until you open a new one.
 
 ### Controlling brightness
 
@@ -39,9 +39,9 @@ Monitor brightness is controlled by the dedicated function keys for brightness u
 
 ### Extending and mirroring laptop displays
 
-When you connect an external screen to your laptop, the display is automatically extended. You can change that to mirroring instead with _Extend_ | _Mirror_ in the display panel, _Trigger > Hardware_ in the Omarchy menu, or `Super + Ctrl + Alt + Delete`. This is especially helpful if that external screen is a projector, and you want to show something while working.
+When you connect an external screen to your laptop, the display is automatically extended. You can change that to mirroring instead with _Extend_ | _Mirror_ in the display panel, _Trigger > Hardware_ in the Anarchy menu, or `Super + Ctrl + Alt + Delete`. This is especially helpful if that external screen is a projector, and you want to show something while working.
 
-When you're extending, closing the lid on the laptop automatically turns off the internal screen, and opening the lid turns it back on. You can also control this manually using _Trigger > Hardware_ in the Omarchy menu or `Super + Ctrl + Delete`.
+When you're extending, closing the lid on the laptop automatically turns off the internal screen, and opening the lid turns it back on. You can also control this manually using _Trigger > Hardware_ in the Anarchy menu or `Super + Ctrl + Delete`.
 
 What closing the lid does depends on power and screens:
 
@@ -57,7 +57,7 @@ The display panel draws your screens where they sit: drag one against the side o
 
 For anything the panel doesn't cover, add `hl.monitor` entries to `~/.config/hypr/monitors.lua`. The file ships with commented examples for keeping a monitor off, modes the panel doesn't offer, 10-bit color, and variable refresh rate, and [the Hyprland monitor documentation](https://wiki.hypr.land/Configuring/Basics/Monitors/) has the rest. You can also check out [Hyprmon](https://github.com/erans/hyprmon/), if you'd like a TUI to help you with the positioning of multiple screens.
 
-Omarchy never edits `monitors.lua`, and choices made in the panel take precedence over any rule for the same monitor in it. If you'd rather set your monitors entirely in that file, add `anarchy_monitor_panel_settings = false` to it, and the panel's changes will last only until Hyprland reloads.
+Anarchy never edits `monitors.lua`, and choices made in the panel take precedence over any rule for the same monitor in it. If you'd rather set your monitors entirely in that file, add `anarchy_monitor_panel_settings = false` to it, and the panel's changes will last only until Hyprland reloads.
 
 ### Moving between screens
 
@@ -89,4 +89,4 @@ If you're using an Apple 6K XDR display, you may see a phantom screen in your `h
 
 ### Which monitor to buy
 
-Omarchy is at its best on a 2x-capable retina-class display. This is what you need to get those nice, crisp programmer fonts, and it's what almost all new premium laptops with high-resolution screens are optimized for. On the desktop, that means a 27" 5K [Apple Studio Display](https://www.apple.com/studio-display/)/[ProArt PA27JCV](https://www.asus.com/us/displays-desktops/monitors/proart/proart-display-5k-pa27jcv/)/[Samsung S9](https://www.samsung.com/us/computing/monitors/5k/27-viewfinity-s9-5k-monitor-with-thunderbolt-4-matte-display-and-smart-features-ls27c900panxza/)/[Kuycon G27P](https://kuycon.us/monitors/G27P/) or a 32" 6K [Apple XDR](https://www.apple.com/pro-display-xdr/)/[ProArt PA32QCV](https://www.asus.com/displays-desktops/monitors/proart/proart-display-6k-pa32qcv/)/[Kuycon G32P](https://kuycon.us/monitors/G32P/).
+Anarchy is at its best on a 2x-capable retina-class display. This is what you need to get those nice, crisp programmer fonts, and it's what almost all new premium laptops with high-resolution screens are optimized for. On the desktop, that means a 27" 5K [Apple Studio Display](https://www.apple.com/studio-display/)/[ProArt PA27JCV](https://www.asus.com/us/displays-desktops/monitors/proart/proart-display-5k-pa27jcv/)/[Samsung S9](https://www.samsung.com/us/computing/monitors/5k/27-viewfinity-s9-5k-monitor-with-thunderbolt-4-matte-display-and-smart-features-ls27c900panxza/)/[Kuycon G27P](https://kuycon.us/monitors/G27P/) or a 32" 6K [Apple XDR](https://www.apple.com/pro-display-xdr/)/[ProArt PA32QCV](https://www.asus.com/displays-desktops/monitors/proart/proart-display-6k-pa32qcv/)/[Kuycon G32P](https://kuycon.us/monitors/G32P/).

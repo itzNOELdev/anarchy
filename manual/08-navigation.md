@@ -1,12 +1,12 @@
 # Windows & Workspaces
 
-Omarchy is a tiling desktop: windows arrange themselves to fill the screen instead of overlapping, and you move between them, and between workspaces (virtual desktops), from the keyboard. Everything in Omarchy happens via the keyboard. _EVERYTHING!_
+Anarchy is a tiling desktop: windows arrange themselves to fill the screen instead of overlapping, and you move between them, and between workspaces (virtual desktops), from the keyboard. Everything in Anarchy happens via the keyboard. _EVERYTHING!_
 
-When the system first starts, you get an empty workspace with the top bar and the dock, and you can click an app in the dock or the Omarchy logo in the top bar. But the fast way is to hit `Super + Space` to reveal the Omarchy menu, and from here you can do just about everything.
+When the system first starts, you get an empty workspace with the top bar and the dock, and you can click an app in the dock or the Anarchy logo in the top bar. But the fast way is to hit `Super + Space` to reveal the Anarchy menu, and from here you can do just about everything.
 
 ![An empty workspace with the top bar above and the dock of pinned apps below](images/navigation-dock.webp)
 
-But the Omarchy menu is not even intended to be the main way to operate the system most of the time. You can get faster than that! All the most important apps are bound directly to individual hotkeys. You start the terminal with `Super + Return` and a browser with `Super + Shift + Return`. Try doing one after the other, and you'll see the magic of Hyprland's tiling in action:
+But the Anarchy menu is not even intended to be the main way to operate the system most of the time. You can get faster than that! All the most important apps are bound directly to individual hotkeys. You start the terminal with `Super + Return` and a browser with `Super + Shift + Return`. Try doing one after the other, and you'll see the magic of Hyprland's tiling in action:
 
 ![A browser and a terminal tiled side by side](images/navigation-browser-terminal.webp)
 
@@ -52,7 +52,7 @@ A monitor keeps its workspaces when you unplug it: they join another screen's, n
 
 ### Dwindle vs scrolling layout
 
-Omarchy's default layout is called dwindle. It keeps all the windows you open on a single workspace visible at all times, even if it has to shrink them down.
+Anarchy's default layout is called dwindle. It keeps all the windows you open on a single workspace visible at all times, even if it has to shrink them down.
 
 ![The dwindle layout with three windows sharing one workspace](images/navigation-dwindle-layout.webp)
 
@@ -85,11 +85,11 @@ A floating workspace works like a traditional desktop: windows overlap, and you 
 - Double-click a titlebar to maximize the window while keeping the top bar in view, and again to get its old size back.
 - `Super + M` minimizes the focused window too. A minimized window waits in the dock; click its app to bring it back.
 
-Chrome and other Chromium-based browsers get the same titlebar, because Omarchy sets them to use the system title bar. A browser you've switched back to its own frame skips the titlebar and uses its own header instead; `Super + Alt + F` maximizes it, and `Super + M` minimizes it.
+Chrome and other Chromium-based browsers get the same titlebar, because Anarchy sets them to use the system title bar. A browser you've switched back to its own frame skips the titlebar and uses its own header instead; `Super + Alt + F` maximizes it, and `Super + M` minimizes it.
 
 ### The dock
 
-Every workspace has a dock, with your pinned apps, everything that's running, and an apps button that opens a grid of every app. `Super + Alt + Space` and _Apps_ in the Omarchy menu open that grid too. The dock stays out while a workspace is empty, and once the workspace has a window it hides until the pointer reaches its edge. A fullscreen window hides it altogether.
+Every workspace has a dock, with your pinned apps, everything that's running, and an apps button that opens a grid of every app. `Super + Alt + Space` and _Apps_ in the Anarchy menu open that grid too. The dock stays out while a workspace is empty, and once the workspace has a window it hides until the pointer reaches its edge. A fullscreen window hides it altogether.
 
 ![The dock shown over two tiled windows, the file manager and Neovim](images/navigation-dock-windows.webp)
 
@@ -107,9 +107,9 @@ Every workspace has a dock, with your pinned apps, everything that's running, an
 
 A few apps answer a click differently. Files only brings back a window from the workspace you're on and otherwise opens a new one. Terminal and Agent always start another window, though a minimized window comes back first. Apps you keep in the dock are faded while they aren't running.
 
-The apps button's menu, _Appearance_ in the Omarchy menu, and commands in a terminal all change the same settings:
+The apps button's menu, _Appearance_ in the Anarchy menu, and commands in a terminal all change the same settings:
 
-| Setting | What it does | In the Omarchy menu | From a terminal |
+| Setting | What it does | In the Anarchy menu | From a terminal |
 | --- | --- | --- | --- |
 | _Position_ | Picks the edge of the screen the dock sits on | _Appearance > Dock > Dock Position_ | `anarchy dock position left` |
 | _Layout_ | Sets [the default layout](#the-default-layout) | _Appearance > Workspace Layout_ | `anarchy hyprland workspace layout default scrolling` |

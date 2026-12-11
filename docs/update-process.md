@@ -1,11 +1,11 @@
-# Omarchy update process
+# Anarchy update process
 
-This document describes the intended update behavior now that Omarchy is
+This document describes the intended update behavior now that Anarchy is
 package-backed. It covers the blessed update path plus what happens when a user attempts to
 bypass it:
 
-1. `anarchy update` — the blessed interactive Omarchy update flow.
-2. `sudo pacman -Syu` — guarded by Omarchy and aborted with instructions unless
+1. `anarchy update` — the blessed interactive Anarchy update flow.
+2. `sudo pacman -Syu` — guarded by Anarchy and aborted with instructions unless
    the user explicitly bypasses the guard.
 
 The design goal is:
@@ -81,7 +81,7 @@ anarchy-update-pacman-guard
 
 The guard detects direct pacman system-upgrade commands like `pacman -Syu` or
 `pacman --sync --refresh --sysupgrade`. If the upgrade was not launched by an
-Omarchy update command, the hook exits non-zero with `AbortOnFail`, which stops
+Anarchy update command, the hook exits non-zero with `AbortOnFail`, which stops
 the transaction before packages are changed.
 
 `anarchy-update-system-pkgs`, `anarchy-refresh-pacman`, `anarchy-reinstall-pkgs`,
@@ -92,7 +92,7 @@ helper (the v4 upgrader sets `ANARCHY_UPDATE_PACMAN=1` directly):
 sudo env ANARCHY_UPDATE_PACMAN=1 systemd-run --scope --quiet --collect pacman ...
 ```
 
-so the guard allows Omarchy-owned update flows. The `systemd-run --scope`
+so the guard allows Anarchy-owned update flows. The `systemd-run --scope`
 wrapper registers the transaction as a PID 1 scope: upgrading systemd reexecs
 the system and user managers mid-transaction, and a pacman left inside a
 user-session scope can be SIGKILLed by that reexec. On unbooted systems (such
@@ -141,11 +141,11 @@ Important behavior:
 
 - `anarchy update`, `anarchy-refresh-pacman` and `anarchy-channel-set` are ordinary scripts that run with the caller's environment, so hooks and mise see the user's own PATH. They gain no privilege of their own beyond the `sudo` calls they make.
 - In dev-link mode, `anarchy update` fast-forwards the active checkout from its configured upstream before changing system packages.
-- Sudo behaves as it does everywhere else: one password is good for 10 minutes in the same terminal (`etc/sudoers.d/anarchy-sudo-timeout`), and no Omarchy command invalidates it. The update asks once right after confirmation (it runs inside `script`'s own pseudo-terminal, so a password typed in the calling terminal does not carry in), then a background keepalive refreshes the timestamp every minute so long downloads, hooks, AUR builds, and mise never outlast it. If the keepalive cannot refresh (for example after an NTP clock step or a revoked temporary passwordless sudo grant invalidates sudo's timestamp), it warns, sends a critical sticky desktop notification, and records the loss so the next privileged step boundary re-authenticates before starting work, clearing the notification once re-authenticated or when the update exits. Failed re-authentication stops a required step. If authorization fails for AUR updates, the updater skips them and continues to the reboot prompt. Every step shares that authorization, and the keepalive stops after the AUR step. The authorization runs a command rather than `sudo -v`, so passwordless sudo still needs no prompt. Stay-awake reuses a cached authorization non-interactively when it has no terminal, rather than asking through polkit.
+- Sudo behaves as it does everywhere else: one password is good for 10 minutes in the same terminal (`etc/sudoers.d/anarchy-sudo-timeout`), and no Anarchy command invalidates it. The update asks once right after confirmation (it runs inside `script`'s own pseudo-terminal, so a password typed in the calling terminal does not carry in), then a background keepalive refreshes the timestamp every minute so long downloads, hooks, AUR builds, and mise never outlast it. If the keepalive cannot refresh (for example after an NTP clock step or a revoked temporary passwordless sudo grant invalidates sudo's timestamp), it warns, sends a critical sticky desktop notification, and records the loss so the next privileged step boundary re-authenticates before starting work, clearing the notification once re-authenticated or when the update exits. Failed re-authentication stops a required step. If authorization fails for AUR updates, the updater skips them and continues to the reboot prompt. Every step shares that authorization, and the keepalive stops after the AUR step. The authorization runs a command rather than `sudo -v`, so passwordless sudo still needs no prompt. Stay-awake reuses a cached authorization non-interactively when it has no terminal, rather than asking through polkit.
 - AUR packages build against the upgraded system, so they run after it, under the same authorization as everything else.
 - Sleep inhibition authenticates before detaching, drops the held command back to the caller, and closes both update lock descriptors before the persistent process starts. Cleanup accepts only caller-owned, mode-0600, single-link state and revalidates the recorded PID, process start time, owner, and random token immediately before every signal.
 - Channel switching swaps the `anarchy`/`anarchy-dev` pair with a direct `pacman -S`, since the refresh before it can already have installed an older release without this tree's helpers, then hands off to the destination's own `anarchy update`.
-- `-y` exports `ANARCHY_UPDATE_UNATTENDED=1` and suppresses Omarchy confirmation prompts. Conflict handoff reports and skips instead of blocking. Orphan packages are automatically removed during every update. Privileged commands still require the one sudo authorization.
+- `-y` exports `ANARCHY_UPDATE_UNATTENDED=1` and suppresses Anarchy confirmation prompts. Conflict handoff reports and skips instead of blocking. Orphan packages are automatically removed during every update. Privileged commands still require the one sudo authorization.
 - The free-space requirement uses a 10 GiB threshold and stops the update before
   confirmation when it is not met. If free space cannot be determined, the
   check is silently skipped. Set `ANARCHY_UPDATE_FORCE=1` to bypass the check.
@@ -225,12 +225,12 @@ The bar widget `anarchy.system-update` runs:
 anarchy-update-available
 ```
 
-`anarchy-update-available` checks the active Omarchy sources for updates:
+`anarchy-update-available` checks the active Anarchy sources for updates:
 
 - new upstream commits for the active dev-linked checkout
 - `anarchy-dev`, when installed
 - otherwise `anarchy`, when installed
-- any repository package, until this user's first `anarchy update` has upgraded the system (the `first-update` done marker). A machine installed from older media needs that first update even when Omarchy's own package is current, so this is how first boot prompts for it instead of a toast.
+- any repository package, until this user's first `anarchy update` has upgraded the system (the `first-update` done marker). A machine installed from older media needs that first update even when Anarchy's own package is current, so this is how first boot prompts for it instead of a toast.
 
 The dev check fetches the checkout's configured upstream before comparing it
 with `HEAD`. A failed fetch is quiet and falls back to the existing remote-
@@ -238,8 +238,8 @@ tracking state.
 
 Exit codes:
 
-- `0` — Omarchy updates are available; stdout is the update list.
-- non-zero — no Omarchy updates are available; stdout says Omarchy is up to date.
+- `0` — Anarchy updates are available; stdout is the update list.
+- non-zero — no Anarchy updates are available; stdout says Anarchy is up to date.
 
 The widget runs this check on shell startup and every six hours. Clicking the
 update icon launches `anarchy-update` in a floating terminal.
@@ -256,7 +256,7 @@ The refresh before that swap ignores `anarchy-dev` and `anarchy-settings-dev` on
 Channel switching runs the `pre-refresh-pacman` hook once, during its refresh
 step, after the package config is re-synced and before the refresh transaction. It does not run if the switch fails earlier.
 
-Every platform has its own pacman.conf and mirrorlist for each channel it offers (x86_64 and aarch64 stable, rc and edge; Apple Silicon too, below), and a channel change or install finalization copies them into place whole, the same way on every platform (`default/helpers/pacman.sh`); a channel change backs up the old pair first. x86_64's are `default/pacman/pacman-<channel>.conf` and `mirrorlist-<channel>`; Snapdragon and other aarch64 machines use `default/pacman/aarch64/`, the same files with Arch Linux ARM's repositories and Omarchy's mirror of them for that channel (`arm-mirror.omarchy.org`, `arm-rc-mirror.omarchy.org`, `arm-stable-mirror.omarchy.org`), Omarchy's repository ahead of Arch Linux ARM's, as x86_64 puts it ahead of Arch's (migration 1791403252 reorders existing machines the same way, and a refresh can then move a package Omarchy also publishes to Omarchy's build, downgrading it if that build is older); Apple Silicon uses `default/pacman/aarch64-apple/`, which puts Omarchy ahead of Arch Linux ARM. Apple Silicon has stable, rc and edge templates (its rc and stable use `pkgs.omarchy.org/<channel>` and `arm-<channel>-mirror.omarchy.org`); its packages reach rc by promotion from edge, and stable by promotion from rc. A channel change refuses a channel without both files for the platform before anything changes. On aarch64, `anarchy-channel-set` refuses to link a dev checkout without `bin/anarchy-hw-platform` and `default/helpers/pacman.sh`, whose own refresh would write the x86_64 templates. `anarchy-reinstall-pkgs` resets to the platform's default channel (`anarchy_pacman_default_channel`: stable, or edge on Apple Silicon) and installs its default packages; install finalization does the same when the install's channel has no templates for the platform.
+Every platform has its own pacman.conf and mirrorlist for each channel it offers (x86_64 and aarch64 stable, rc and edge; Apple Silicon too, below), and a channel change or install finalization copies them into place whole, the same way on every platform (`default/helpers/pacman.sh`); a channel change backs up the old pair first. x86_64's are `default/pacman/pacman-<channel>.conf` and `mirrorlist-<channel>`; Snapdragon and other aarch64 machines use `default/pacman/aarch64/`, the same files with Arch Linux ARM's repositories and Anarchy's mirror of them for that channel (`arm-mirror.omarchy.org`, `arm-rc-mirror.omarchy.org`, `arm-stable-mirror.omarchy.org`), Anarchy's repository ahead of Arch Linux ARM's, as x86_64 puts it ahead of Arch's (migration 1791403252 reorders existing machines the same way, and a refresh can then move a package Anarchy also publishes to Anarchy's build, downgrading it if that build is older); Apple Silicon uses `default/pacman/aarch64-apple/`, which puts Anarchy ahead of Arch Linux ARM. Apple Silicon has stable, rc and edge templates (its rc and stable use `pkgs.omarchy.org/<channel>` and `arm-<channel>-mirror.omarchy.org`); its packages reach rc by promotion from edge, and stable by promotion from rc. A channel change refuses a channel without both files for the platform before anything changes. On aarch64, `anarchy-channel-set` refuses to link a dev checkout without `bin/anarchy-hw-platform` and `default/helpers/pacman.sh`, whose own refresh would write the x86_64 templates. `anarchy-reinstall-pkgs` resets to the platform's default channel (`anarchy_pacman_default_channel`: stable, or edge on Apple Silicon) and installs its default packages; install finalization does the same when the install's channel has no templates for the platform.
 
 There is no version file at runtime. `anarchy-version` derives the version from
 `pacman -Q` on whichever package is installed, or reports `dev (<hash>)` for a
@@ -277,17 +277,17 @@ scripts.
 | `anarchy-update-status` | Hidden compatibility helper that clears the shell update indicator. `anarchy-update` clears it directly now; an update started by an older `anarchy-update` still calls this after its upgrade. | **Temporary.** Keep only for updates started before the change. |
 | `anarchy-update-confirm` | Gum confirmation copy for `anarchy update`. | **Question.** Could be inlined into `anarchy-update`; separate file only helps keep copy isolated. |
 | `anarchy-update-dev` | Fast-forwards the active dev-linked checkout from its configured upstream; no-ops for package-backed installs. | **Keep.** Runs before package updates so a checkout conflict stops the update before system mutation. |
-| `anarchy-update-keyring` | Ensures Omarchy keyring and Arch keyring (and Arch Linux ARM keyring on aarch64, where installed) are current before the main transaction. | **Keep, but review.** It uses targeted `pacman -Sy` for keyring bootstrapping; acceptable for this special case but should remain tightly scoped. |
+| `anarchy-update-keyring` | Ensures Anarchy keyring and Arch keyring (and Arch Linux ARM keyring on aarch64, where installed) are current before the main transaction. | **Keep, but review.** It uses targeted `pacman -Sy` for keyring bootstrapping; acceptable for this special case but should remain tightly scoped. |
 | `anarchy-update-system-pkgs` | Runs `anarchy-update-pacman -Syu --noconfirm` with `--overwrite '/usr/share/anarchy/*'`, capturing stderr to a report file; on failure it execs `anarchy-update-system-pkgs-when-conflicted`. | **Keep for now.** Small leaf command, clear/testable. |
 | `anarchy-update-system-pkgs-when-conflicted` | Hidden conflict handler: quarantines unowned conflicting files under `/var/lib/anarchy/replaced`, retries the upgrade once, restores files the upgrade didn't claim, and hands package-vs-package conflicts to an interactive pacman run (never under `-y`). | **Keep internal/hidden.** Keeps conflict recovery out of the happy path. |
 | `anarchy-update-pkg-prune` | Trims the pacman cache to two versions per package (`paccache -rk2`) before the snapshot, keeping the offline downgrade path while capping snapshot growth. | **Keep internal/hidden.** |
 | `anarchy-update-requires-free-space` | Aborts the update below a 10 GiB free-space threshold on `/`; silently skipped when free space cannot be determined; `ANARCHY_UPDATE_FORCE=1` bypasses. | **Keep internal/hidden.** |
 | `anarchy-migrate` | Public migration command. Waits for pacman, then runs all pending migrations for the current user. Supports `--pending`. | **Keep.** This replaces the discarded `anarchy-update-user-finalize` name and no longer needs `--force`. |
-| `anarchy-update-pacman-guard` | ALPM pre-transaction guard that aborts direct `pacman -Syu` style upgrades unless Omarchy set `ANARCHY_UPDATE_PACMAN=1` or the user explicitly set `ANARCHY_ALLOW_DIRECT_PACMAN=1`. | **Keep internal/hidden.** This is what nudges users back to `anarchy update`. |
-| `anarchy-update-pacman` | Hidden helper that runs a guard-approved pacman transaction as a PID 1 scope (`systemd-run --scope`) so a mid-transaction systemd reexec cannot kill it; runs pacman directly when not booted under systemd. | **Keep internal/hidden.** Single place that owns how Omarchy invokes pacman for system mutation. |
+| `anarchy-update-pacman-guard` | ALPM pre-transaction guard that aborts direct `pacman -Syu` style upgrades unless Anarchy set `ANARCHY_UPDATE_PACMAN=1` or the user explicitly set `ANARCHY_ALLOW_DIRECT_PACMAN=1`. | **Keep internal/hidden.** This is what nudges users back to `anarchy update`. |
+| `anarchy-update-pacman` | Hidden helper that runs a guard-approved pacman transaction as a PID 1 scope (`systemd-run --scope`) so a mid-transaction systemd reexec cannot kill it; runs pacman directly when not booted under systemd. | **Keep internal/hidden.** Single place that owns how Anarchy invokes pacman for system mutation. |
 | `anarchy-migrate-notify` | Internal login-time notification helper. Uses `anarchy-migrate --pending` and shows a notification only when this user has pending migrations. | **Keep internal/hidden.** Clear name now that the public command is `anarchy-migrate`. |
 | `anarchy-update-available` | Update checker for the shell widget. The update itself clears the widget instead of rechecking. | **Keep.** Could eventually be renamed `anarchy-update-check`, but current name matches widget semantics. |
-| `anarchy-update-aur-pkgs` | Updates AUR packages with `yay -Sua` if foreign packages exist and AUR is reachable. | **Question.** Omarchy is package-backed now, but users may still install AUR packages. Keep for now. |
+| `anarchy-update-aur-pkgs` | Updates AUR packages with `yay -Sua` if foreign packages exist and AUR is reachable. | **Question.** Anarchy is package-backed now, but users may still install AUR packages. Keep for now. |
 | `anarchy-update-mise` | Runs `MISE_MINIMUM_RELEASE_AGE=0 mise up` for mise-managed tools — the override of mise's release-age cooldown is the point. | **Keep.** Mise-managed tools are intentionally part of the blessed update path. |
 | `anarchy-update-orphan-pkgs` | Lists orphans and prompts before removal unless passed `-y`, as the update pipeline does; standalone noninteractive mode only reports. | **Keep for now.** Automates cleanup during updates and supports standalone review. |
 | `anarchy-update-analyze-logs` | Scans `/tmp/anarchy-update.log` for known failure patterns, currently initramfs generation. | **Keep/expand.** Useful safety net; should grow only for high-signal checks. |
@@ -325,12 +325,12 @@ scripts.
 ## Remaining concerns
 
 1. **Pacman guard scope**
-   - The guard detects direct pacman sysupgrade invocations and allows Omarchy
+   - The guard detects direct pacman sysupgrade invocations and allows Anarchy
      commands that set `ANARCHY_UPDATE_PACMAN=1`.
    - We may regret blocking some legitimate package-manager frontends or
      maintenance flows. Keep an eye on what should be allowed versus redirected
      to `anarchy update`.
 
 2. **Pacnew/pacsave handling is still missing**
-   - Package-backed Omarchy should warn about or help process `.pacnew` and
+   - Package-backed Anarchy should warn about or help process `.pacnew` and
      `.pacsave` files after updates.

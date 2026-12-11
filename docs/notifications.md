@@ -57,7 +57,7 @@ Icons are resolved in the shell, the way the dock resolves its own, by each card
 1. The sender's image: an in-memory `image-data` picture (`image://qsimage/…`), or a local file named by the `image-path` hint.
 2. The icon theme (`Quickshell.iconPath`): for a browser notification the site's own names first (`app.slack.com`, then `slack`), then the app's icon hint (or its `desktop-entry` hint), source and name. An icon of your own under one of those names in `~/.local/share/icons/hicolor/` is found here, unless the active theme has its own by that name.
 3. The icon of a desktop entry matching the hint, source or app (`DesktopEntries.heuristicLookup`); for a site, only the browser's, since a fuzzy match on a domain label would put Google Contacts on `mail.google.com`.
-4. The glyph an Omarchy sender asked for, else the first letter of the source.
+4. The glyph an Anarchy sender asked for, else the first letter of the source.
 
 When Qt's themed lookup misses a name, the card also checks the app library's file index, which refreshes when desktop entries change. This picks up newly installed app icons without restarting the shell, including names whose earlier lookup failed. The index contains app and device icons across installed themes and `/usr/share/pixmaps`; it is checked only when the active theme misses. Copying an icon file alone does not trigger a rescan. A missing name still falls through to the glyph or letter.
 
@@ -73,7 +73,7 @@ Do Not Disturb is a boolean in `quiet.json`, toggled via `anarchy-shell notifica
 
 Three kinds of notification get through Do Not Disturb and fullscreen silencing:
 
-- `app_name` = `anarchy-action`: Omarchy's own confirmation toasts for something the user just did.
+- `app_name` = `anarchy-action`: Anarchy's own confirmation toasts for something the user just did.
 - urgency critical *and* `app_name` = `notify-send`: bare-CLI emergency alerts. Critical alone is not enough, because chat apps use it to force visibility under their own app name.
 - a detected verification code: it was asked for a moment ago and expires in minutes.
 
@@ -85,7 +85,7 @@ Notifications have no settings of their own. A new deck lands on the focused dis
 
 ## The sender contract
 
-`bin/anarchy-notification-send` is the one way Omarchy code sends
+`bin/anarchy-notification-send` is the one way Anarchy code sends
 notifications — never raw `notify-send`. It calls
 `org.freedesktop.Notifications.Notify` directly over the session bus (via
 `busctl --user`), so each value is one typed D-Bus parameter and there is no

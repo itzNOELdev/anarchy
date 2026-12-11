@@ -1,10 +1,10 @@
 # Terminal
 
-The terminal is where you type commands, and in Omarchy you'll use it a lot. You start a new one using `Super + Return`.
+The terminal is where you type commands, and in Anarchy you'll use it a lot. You start a new one using `Super + Return`.
 
-[Foot](https://codeberg.org/dnkl/foot) is the default terminal for Omarchy. It's fast, lightweight, and compatible with even old computers. It does not, however, support native tabs or splits.
+[Foot](https://codeberg.org/dnkl/foot) is the default terminal for Anarchy. It's fast, lightweight, and compatible with even old computers. It does not, however, support native tabs or splits.
 
-If you use [Tmux](#tmux), you may not mind, but if not, Omarchy fully supports _Alacritty_, _Ghostty_, and _Kitty_ as options as well. Pick your preference under _Install > Terminal_ in the Omarchy menu. `Super + Return` will automatically point to whichever terminal you've installed that way, and you can switch between installed terminals under _Setup > Defaults > Terminal_.
+If you use [Tmux](#tmux), you may not mind, but if not, Anarchy fully supports _Alacritty_, _Ghostty_, and _Kitty_ as options as well. Pick your preference under _Install > Terminal_ in the Anarchy menu. `Super + Return` will automatically point to whichever terminal you've installed that way, and you can switch between installed terminals under _Setup > Defaults > Terminal_.
 
 ## Tmux
 
@@ -14,11 +14,11 @@ Tmux splits one terminal into panes and windows (aka tabs), and keeps them runni
 
 Most Tmux hotkeys start with the prefix key: press `Ctrl + Space`, let go, then press the next key. So `Ctrl + Space` then `s` shows all your active sessions.
 
-Omarchy ships with an ergonomically-optimized Tmux configuration, which has a lot of hotkeys to learn, so keep [the cheatsheet handy](10-hotkeys.md#tmux) (`Super + Alt + K` shows it on screen).
+Anarchy ships with an ergonomically-optimized Tmux configuration, which has a lot of hotkeys to learn, so keep [the cheatsheet handy](10-hotkeys.md#tmux) (`Super + Alt + K` shows it on screen).
 
 ## Tmux layout functions
 
-Because Tmux is programmable, a single command can build a whole layout. Omarchy ships with four functions for common developer layouts. Run them inside a Tmux session. The short list is in [shell functions](28-shell-functions.md#dev-layouts).
+Because Tmux is programmable, a single command can build a whole layout. Anarchy ships with four functions for common developer layouts. Run them inside a Tmux session. The short list is in [shell functions](28-shell-functions.md#dev-layouts).
 
 `tdl [agent]` starts a three-way split IDE-like interface with your editor on the left, your chosen [AI agent](32-ai.md) on the right (like `c` for opencode or `cx` for Claude or `codex` for OpenAI), and then a terminal at the bottom.
 

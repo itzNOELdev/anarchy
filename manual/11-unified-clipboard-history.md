@@ -1,6 +1,6 @@
 # Clipboard
 
-Omarchy gives you one set of clipboard hotkeys that work (almost) everywhere, including the terminal, plus a clipboard history that holds both text and images.
+Anarchy gives you one set of clipboard hotkeys that work (almost) everywhere, including the terminal, plus a clipboard history that holds both text and images.
 
 | Hotkey | Function |
 | ------- | ----------- |
@@ -18,7 +18,7 @@ _Note that most [coding agents](32-ai.md) will use `Ctrl + V` for pasting images
 
 ### Clipboard history
 
-`Super + Ctrl + V` opens the clipboard history, which is provided by the Omarchy shell and works for both text and images.
+`Super + Ctrl + V` opens the clipboard history, which is provided by the Anarchy shell and works for both text and images.
 
 | Key | Function |
 | --- | --- |

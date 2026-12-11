@@ -6,20 +6,20 @@ If you'd rather stay in the terminal, `nmtui` gives you the same controls, and t
 
 ## Signing in to hotel and airport Wi-Fi
 
-Hotels, airports, and coffee shops often let you join their Wi-Fi but block the internet until you've signed in or accepted their terms on a web page. Omarchy notices when a network does this.
+Hotels, airports, and coffee shops often let you join their Wi-Fi but block the internet until you've signed in or accepted their terms on a web page. Anarchy notices when a network does this.
 
 1. Connect to the network as usual from the network panel (`Super + Ctrl + N`).
 2. The network is marked _Sign-in required_, and the panel shows a _Sign into network_ button. Click it.
 3. The network's sign-in page opens in a small floating window. Sign in or accept the terms.
 4. The window closes by itself once you're online.
 
-If you use a [Tailscale](#tailscale) exit node, Omarchy pauses it while you sign in, since the sign-in page can't be reached through the tunnel, and turns the same exit node back on once you're online. A notification tells you when it does both.
+If you use a [Tailscale](#tailscale) exit node, Anarchy pauses it while you sign in, since the sign-in page can't be reached through the tunnel, and turns the same exit node back on once you're online. A notification tells you when it does both.
 
 If the panel says _Limited internet access_ instead, the network has no sign-in page to offer. It's connected, but the internet behind it isn't answering.
 
 ## Sharing your Wi-Fi
 
-Rather than reading a long password out loud, run _Setup > Network > QR Code_ in the Omarchy menu (`Super + Space`) while you're on Wi-Fi. That puts a QR code on screen that any phone camera can scan to join. It's one of those things you'll use more than you'd expect once you know it's there.
+Rather than reading a long password out loud, run _Setup > Network > QR Code_ in the Anarchy menu (`Super + Space`) while you're on Wi-Fi. That puts a QR code on screen that any phone camera can scan to join. It's one of those things you'll use more than you'd expect once you know it's there.
 
 If you actually need the password itself, `anarchy network password <interface>` prints it.
 
@@ -27,7 +27,7 @@ If you actually need the password itself, `anarchy network password <interface>`
 
 For eduroam or work Wi-Fi, follow your institution's Linux setup instructions. Use the connection profile it provides, or configure the authentication method, trusted certificate, and server name it specifies in NetworkManager.
 
-The Omarchy network panel and its Wi-Fi command can create a PEAP/MSCHAPv2 profile from a username and passphrase. Both leave the server certificate settings blank, so your computer cannot verify the network belongs to your institution.
+The Anarchy network panel and its Wi-Fi command can create a PEAP/MSCHAPv2 profile from a username and passphrase. Both leave the server certificate settings blank, so your computer cannot verify the network belongs to your institution.
 
 ## Hidden networks
 
@@ -68,7 +68,7 @@ Add `--json` to most of them for output a script can read.
 
 ## DNS
 
-Omarchy uses whatever DNS your network hands out over DHCP. You can override that for the whole machine under _Setup > Network > DNS_, where Cloudflare and Google are one click away. Pick _Custom_ to type in your own servers.
+Anarchy uses whatever DNS your network hands out over DHCP. You can override that for the whole machine under _Setup > Network > DNS_, where Cloudflare and Google are one click away. Pick _Custom_ to type in your own servers.
 
 From the terminal, `anarchy dns` prints the current provider and `anarchy dns Cloudflare` sets one.
 
@@ -80,11 +80,11 @@ This pins the band rather than a specific access point, so you keep roaming betw
 
 ## How fast is it?
 
-_Trigger > Speed Test > Network Speed Test_ measures your actual up and down speed with a pair of dials. From the terminal it's `anarchy network speedtest down` or `up`. It measures against Omarchy's own service and counts only its own test transfers, so other downloads running at the same time can slow the result down but aren't added to it. (There's a disk speed test sitting next to it in that menu, if you're benchmarking the other bottleneck.)
+_Trigger > Speed Test > Network Speed Test_ measures your actual up and down speed with a pair of dials. From the terminal it's `anarchy network speedtest down` or `up`. It measures against Anarchy's own service and counts only its own test transfers, so other downloads running at the same time can slow the result down but aren't added to it. (There's a disk speed test sitting next to it in that menu, if you're benchmarking the other bottleneck.)
 
 ## Renaming your computer
 
-Your computer's name is what other machines see on the network and in Tailscale. You picked it during setup, and you change it with _Setup > Network > Hostname_ in the Omarchy menu, or `anarchy setup hostname workshop` in a terminal.
+Your computer's name is what other machines see on the network and in Tailscale. You picked it during setup, and you change it with _Setup > Network > Hostname_ in the Anarchy menu, or `anarchy setup hostname workshop` in a terminal.
 
 A name can use letters, numbers, and hyphens, up to 63 characters, and can't start or end with a hyphen.
 
@@ -139,6 +139,6 @@ nmcli --ask connection up work
 
 ## When it stops working
 
-Before rebooting, try restarting the offending piece on its own: _Update > Hardware > Wi-Fi_ in the Omarchy menu. See [troubleshooting](50-troubleshooting.md#wi-fi-bluetooth-audio-or-the-trackpad-just-stopped-working).
+Before rebooting, try restarting the offending piece on its own: _Update > Hardware > Wi-Fi_ in the Anarchy menu. See [troubleshooting](50-troubleshooting.md#wi-fi-bluetooth-audio-or-the-trackpad-just-stopped-working).
 
 To check whether the Wi-Fi and Bluetooth hardware is working at all, run `anarchy rollcall`. See [is all my hardware working?](50-troubleshooting.md#is-all-my-hardware-working).

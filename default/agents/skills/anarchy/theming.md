@@ -22,9 +22,9 @@ A theme installed from a git repo keeps everything but what runs code: its
 `*.lua`, terminal configs, and `vscode.json` are regenerated from its
 `colors.toml` instead, and named on stderr.
 
-To change how Omarchy themes an app for every theme, write the template rather
+To change how Anarchy themes an app for every theme, write the template rather
 than the theme: `~/.config/anarchy/themed/<config-name>.tpl` overrides the
-built-in one. See `docs/theming.md` in the Omarchy repo.
+built-in one. See `docs/theming.md` in the Anarchy repo.
 
 ## Customizing a Stock Theme
 

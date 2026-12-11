@@ -1,6 +1,6 @@
 # Visual Verification
 
-Read this before finishing any change with a visual effect: Omarchy shell
+Read this before finishing any change with a visual effect: Anarchy shell
 styling and layout, panels, menus, notifications, desktop appearance,
 animations, transitions, screenshots, and screen recording flows.
 
@@ -38,7 +38,7 @@ Motion goes wrong in a frame or two, too fast to see at full speed: two texts sh
 
 Run the branch's shell, not the installed one. The running shell loads plugins from `$ANARCHY_PATH`, and its launcher relaunches it if killed, so stop it and start the worktree's through Hyprland. This takes over the desktop, so tell whoever is at it first with `anarchy-notification-send` and wait a few seconds.
 
-Put their shell back with `anarchy-restart-shell` as soon as the check is done, before you turn to anything else, and never end a turn with the worktree's shell running. While it runs, `anarchy-shell` cannot reach the desktop, so theme switches and updates fail without a word, and the user cannot tell why. `anarchy-restart-shell` stops every Omarchy shell, the worktree's included, and starts the session's own. A check usually spans several tool calls, so a `trap` in one of them does not cover it; relaunching between edits is fine, but the restore is yours to run.
+Put their shell back with `anarchy-restart-shell` as soon as the check is done, before you turn to anything else, and never end a turn with the worktree's shell running. While it runs, `anarchy-shell` cannot reach the desktop, so theme switches and updates fail without a word, and the user cannot tell why. `anarchy-restart-shell` stops every Anarchy shell, the worktree's included, and starts the session's own. A check usually spans several tool calls, so a `trap` in one of them does not cover it; relaunching between edits is fine, but the restore is yours to run.
 
 ```bash
 WT=/path/to/worktree

@@ -1,6 +1,6 @@
 # Terminal Apps
 
-A TUI (terminal user interface) is a full-screen app that runs inside the terminal and is driven from the keyboard. Omarchy leans on them because they're fast, they follow your theme, and they work the same over SSH. These are the ones that come installed.
+A TUI (terminal user interface) is a full-screen app that runs inside the terminal and is driven from the keyboard. Anarchy leans on them because they're fast, they follow your theme, and they work the same over SSH. These are the ones that come installed.
 
 ## Lazygit
 
@@ -14,23 +14,23 @@ You hop between the different panes using `Tab`. In the Files pane, you select f
 
 [Btop](https://github.com/aristocratos/btop) is a beautiful resource manager that shows memory, CPU, disk, and network usage. It also lists all active processes, and allows you to manage them.
 
-Omarchy calls it Activity Monitor (the Task Manager, if you're coming from Windows), and you start it from the app launcher or by hitting `Super + Shift + T`. It opens as a floating window, which you can tile with `Super + T`.
+Anarchy calls it Activity Monitor (the Task Manager, if you're coming from Windows), and you start it from the app launcher or by hitting `Super + Shift + T`. It opens as a floating window, which you can tile with `Super + T`.
 
 ## Herdr
 
 [Herdr](https://herdr.dev) is a terminal workspace manager made for running coding [agents](32-ai.md). It gives you workspaces, tabs, and panes, and keeps them all running in a persistent session you can detach from and come back to later, much like [Tmux](25-terminal.md#tmux).
 
-You start it (or reattach to your existing session) from the app launcher or with `Super + Ctrl + Return`. Omarchy ships a Herdr configuration that mirrors its Tmux config, so the prefix key is `Ctrl + Space` here too. You can browse all the hotkeys with `Super + Ctrl + K`.
+You start it (or reattach to your existing session) from the app launcher or with `Super + Ctrl + Return`. Anarchy ships a Herdr configuration that mirrors its Tmux config, so the prefix key is `Ctrl + Space` here too. You can browse all the hotkeys with `Super + Ctrl + K`.
 
 ## Fastfetch
 
 [Fastfetch](https://github.com/fastfetch-cli/fastfetch) shows system information, like kernel version, uptime, theme, CPU, memory, and more. It's a successor to the popular neofetch tool.
 
-Omarchy has packaged this as _System > About_ in the Omarchy menu (`Super + Space`).
+Anarchy has packaged this as _System > About_ in the Anarchy menu (`Super + Space`).
 
 ## Cliamp
 
-[Cliamp](https://www.cliamp.stream/) is a retro terminal music player inspired by Winamp 2.x, complete with built-in radio stations for lo-fi beats. Launch it with `Super + Shift + Alt + M`, or from the Omarchy menu under _Apps_. Press `?` for the full list of keys.
+[Cliamp](https://www.cliamp.stream/) is a retro terminal music player inspired by Winamp 2.x, complete with built-in radio stations for lo-fi beats. Launch it with `Super + Shift + Alt + M`, or from the Anarchy menu under _Apps_. Press `?` for the full list of keys.
 
 ## What about Wi-Fi and Bluetooth?
 
@@ -38,4 +38,4 @@ You won't find TUIs for Wi-Fi and Bluetooth. Those jobs belong to the panels in 
 
 ## Adding your own
 
-Any terminal program can get the full app treatment. Go to _Install > TUI_ in the Omarchy menu (`Super + Space`), give it a name, a launch command, a window style, and an icon, and it'll show up in the app launcher like any other application. You can remove it again under _Remove > TUI_.
+Any terminal program can get the full app treatment. Go to _Install > TUI_ in the Anarchy menu (`Super + Space`), give it a name, a launch command, a window style, and an icon, and it'll show up in the app launcher like any other application. You can remove it again under _Remove > TUI_.

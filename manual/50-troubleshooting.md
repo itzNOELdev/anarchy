@@ -8,11 +8,11 @@ If your problem isn't here, run `anarchy debug` in a terminal. Choose _Upload lo
 
 ### The USB stick won't boot
 
-Turn off **Secure Boot** in your UEFI settings (the firmware setup screen, also called the BIOS) before booting the stick, but leave **TPM 2.0** on. The installer can't start with Secure Boot on. You [set Secure Boot up](49-security.md#secure-boot) again once Omarchy is installed. See [Installing Omarchy](02-getting-started.md).
+Turn off **Secure Boot** in your UEFI settings (the firmware setup screen, also called the BIOS) before booting the stick, but leave **TPM 2.0** on. The installer can't start with Secure Boot on. You [set Secure Boot up](49-security.md#secure-boot) again once Anarchy is installed. See [Installing Anarchy](02-getting-started.md).
 
 ### I can't type the disk password at startup
 
-You're probably on a Bluetooth keyboard. The disk password can't be entered from one at startup, just like you can't use a Bluetooth keyboard to enter the BIOS on a PC. Use a keyboard with a cable or a 2.4GHz dongle. See [Installing Omarchy](02-getting-started.md).
+You're probably on a Bluetooth keyboard. The disk password can't be entered from one at startup, just like you can't use a Bluetooth keyboard to enter the BIOS on a PC. Use a keyboard with a cable or a 2.4GHz dongle. See [Installing Anarchy](02-getting-started.md).
 
 ### Windows is gone from the boot menu
 
@@ -20,7 +20,7 @@ Run `anarchy boot backend` to see which bootloader you have. With `systemd-boot`
 
 ### Windows asks for a BitLocker recovery key
 
-That happens when Windows with BitLocker is started from Omarchy's boot menu. Start it from your computer's own boot menu instead. See [dual boot](04-dual-boot-install.md#turning-bitlocker-back-on).
+That happens when Windows with BitLocker is started from Anarchy's boot menu. Start it from your computer's own boot menu instead. See [dual boot](04-dual-boot-install.md#turning-bitlocker-back-on).
 
 ### Secure Boot setup fails or reports an error
 
@@ -63,14 +63,14 @@ Once you can log in, fix the saved copy before moving it back. `sh -n` catches s
 
 ### The desktop won't start, or the machine has too little memory for it
 
-Tiny is Omarchy with everything but the window manager taken away. You get Hyprland with your hotkeys and real windows, a small status bar with the workspaces, clock, and battery, and a small launcher on `Super + Space` that opens apps and reboots or shuts down. The top bar, panels, notifications, and animations stay off.
+Tiny is Anarchy with everything but the window manager taken away. You get Hyprland with your hotkeys and real windows, a small status bar with the workspaces, clock, and battery, and a small launcher on `Super + Space` that opens apps and reboots or shuts down. The top bar, panels, notifications, and animations stay off.
 
 You'd want it in two cases: as a way back in when the full desktop won't come up, or to run a machine with very little memory (a 2 GB laptop, a Raspberry Pi) or one that should give all its memory to one job, like a local model.
 
 To get in for one boot, when the desktop is broken:
 
 1. Bring up the boot menu as the computer starts. On systemd-boot, hold `Space`. On Limine, press any key as soon as it appears. (`anarchy boot backend` told you which one you have, back when things worked; if you don't know, try both.)
-2. On systemd-boot, pick _Tiny Omarchy_. On Limine, press `e` on the Omarchy entry and add `anarchy.tiny` to the end of the kernel command line.
+2. On systemd-boot, pick _Tiny Anarchy_. On Limine, press `e` on the Anarchy entry and add `anarchy.tiny` to the end of the kernel command line.
 3. Log in, open a terminal, and fix what's broken. The next boot is the full desktop again.
 
 To stay in Tiny until you say otherwise:
@@ -92,7 +92,7 @@ A few things work differently in Tiny, because the parts that normally do them a
 
 ### All my Super hotkeys stopped working
 
-On some ASUS ROG and TUF laptops, `Fn + Super` is an easy-to-miss chord that toggles a firmware Windows-key lock (meant for gaming so you don't leave a game by accident). Nothing on screen tells you it happened. While the lock is on, Super emits nothing at all, so every Omarchy hotkey that uses Super just stops, and it looks like Hyprland broke.
+On some ASUS ROG and TUF laptops, `Fn + Super` is an easy-to-miss chord that toggles a firmware Windows-key lock (meant for gaming so you don't leave a game by accident). Nothing on screen tells you it happened. While the lock is on, Super emits nothing at all, so every Anarchy hotkey that uses Super just stops, and it looks like Hyprland broke.
 
 Press `Fn + Super` once before you dig into `~/.config/hypr/`, and if that doesn't bring Super back, press it again so you don't leave the lock on. This is not Fn-lock, which only changes what the F-key row does.
 
@@ -129,7 +129,7 @@ The report leaves out anything personal, like network names, serial numbers, and
 
 ### Wi-Fi, Bluetooth, audio, or the trackpad just stopped working
 
-Before you reboot, try restarting the offending piece on its own. _Update > Hardware_ in the Omarchy menu (`Super + Space`) has Wi-Fi, Bluetooth, Audio, and Trackpad, and reloading one of those clears up the majority of "it worked five minutes ago" situations: a Bluetooth headset that won't reconnect, a trackpad that went dead after a suspend, sound that vanished when you unplugged a monitor.
+Before you reboot, try restarting the offending piece on its own. _Update > Hardware_ in the Anarchy menu (`Super + Space`) has Wi-Fi, Bluetooth, Audio, and Trackpad, and reloading one of those clears up the majority of "it worked five minutes ago" situations: a Bluetooth headset that won't reconnect, a trackpad that went dead after a suspend, sound that vanished when you unplugged a monitor.
 
 ### My external speakers aren't playing
 
@@ -137,7 +137,7 @@ Probably because they're not set as the primary output. Click the speaker icon o
 
 ### My laptop speakers sound off
 
-On some laptops, Omarchy automatically applies a speaker tuning that corrects the built-in speakers' frequency response. `anarchy audio tuning status` tells you whether one is active on your machine, and `anarchy audio tuning off` turns it off if you'd rather hear the speakers raw.
+On some laptops, Anarchy automatically applies a speaker tuning that corrects the built-in speakers' frequency response. `anarchy audio tuning status` tells you whether one is active on your machine, and `anarchy audio tuning off` turns it off if you'd rather hear the speakers raw.
 
 ### Suspend or hibernation doesn't work reliably
 

@@ -1,4 +1,4 @@
-// A large, faint Omarchy mark in braille dots, centered in the empty screen of
+// A large, faint Anarchy mark in braille dots, centered in the empty screen of
 // a new session, as Codex draws its own. It sizes itself to the terminal and
 // goes once the conversation has its first message.
 

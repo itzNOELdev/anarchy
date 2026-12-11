@@ -1,18 +1,16 @@
-# Omarchy
+# Anarchy
 
-Omarchy is a beautiful, fun & agentic Linux distribution by DHH.
+Anarchy is a beautiful, fun & agentic Linux desktop, shipped as a Fedora bootc image in the Ferret Linux family and built on [Mink OS](https://github.com/ferret-linux). It began as a fork of [Omarchy](https://github.com/omacom/omarchy) by DHH, whose design, shell and tooling it carries forward.
 
-Read more at [omarchy.org](https://omarchy.org).
-
-## The Omarchy Manual
+## The Anarchy Manual
 
 The manual lives in [`manual/`](manual/), which is its authoritative source.
 
-- [Welcome to Omarchy!](manual/01-welcome-to-anarchy.md)
+- [Welcome to Anarchy!](manual/01-welcome-to-anarchy.md)
 
 **Installing**
 
-- [Installing Omarchy](manual/02-getting-started.md)
+- [Installing Anarchy](manual/02-getting-started.md)
 - [Supported Hardware & Virtual Machines](manual/03-anarchy-on.md)
 - [Dual Boot with Windows](manual/04-dual-boot-install.md)
 - [Mac Support](manual/05-mac-support.md)
@@ -85,4 +83,4 @@ The manual lives in [`manual/`](manual/), which is its authoritative source.
 
 ## License
 
-Omarchy is released under the [MIT License](https://opensource.org/licenses/MIT).
+Anarchy is released under the [MIT License](https://opensource.org/licenses/MIT), as Omarchy is; the original copyright notice is kept in [`LICENSE`](LICENSE).

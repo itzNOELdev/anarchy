@@ -1,6 +1,6 @@
 # Keyboard, Mouse, Trackpad
 
-Keyboard layouts and input languages are picked from the Omarchy menu (`Super + Space`), under _Setup > Keyboard_. Everything finer, like key repeat speed, pointer sensitivity, natural scrolling, and trackpad gestures, is set under _Setup > Input_, which opens your input settings in your editor. Anything you set there replaces Omarchy's defaults.
+Keyboard layouts and input languages are picked from the Anarchy menu (`Super + Space`), under _Setup > Keyboard_. Everything finer, like key repeat speed, pointer sensitivity, natural scrolling, and trackpad gestures, is set under _Setup > Input_, which opens your input settings in your editor. Anything you set there replaces Anarchy's defaults.
 
 ## Keyboard layouts
 
@@ -81,7 +81,7 @@ Swipe on the trackpad to move around the desktop:
 | --- | --- |
 | Three fingers left / right | Previous / next workspace, including empty ones |
 | Three fingers up | Toggle the AI console |
-| Three fingers down | Open the Omarchy menu |
+| Three fingers down | Open the Anarchy menu |
 | Four fingers left / right | Move the active window to the previous / next workspace |
 | Four fingers down | Toggle fullscreen |
 
@@ -92,17 +92,17 @@ hl.gesture({ fingers = 3, direction = "up", action = "unset" })
 hl.gesture({ fingers = 3, direction = "up", action = "fullscreen" })
 ```
 
-To turn all of Omarchy's gestures off, set `anarchy_default_gestures = false` near the top of `~/.config/hypr/hyprland.lua`, before Omarchy's defaults load.
+To turn all of Anarchy's gestures off, set `anarchy_default_gestures = false` near the top of `~/.config/hypr/hyprland.lua`, before Anarchy's defaults load.
 
 On Dell XPS laptops with a haptic touchpad, you can also set the click strength to low, mid, or high under _Trigger > Hardware > Touchpad Haptics_.
 
 ## Typing in Chinese, Japanese, and Korean
 
-These languages are typed through an input method: you type sounds or strokes on a regular keyboard, and the input method turns them into characters. Omarchy sets one up for you and gives every language the same switching hotkeys.
+These languages are typed through an input method: you type sounds or strokes on a regular keyboard, and the input method turns them into characters. Anarchy sets one up for you and gives every language the same switching hotkeys.
 
 ### Setting it up
 
-At install, select Japanese, Korean, Chinese (Simplified, Pinyin), Taiwan (Zhuyin), or Hong Kong (Cangjie) when the installer asks for your keyboard. Omarchy configures the keyboard and the matching input method automatically, including during offline first-boot setup.
+At install, select Japanese, Korean, Chinese (Simplified, Pinyin), Taiwan (Zhuyin), or Hong Kong (Cangjie) when the installer asks for your keyboard. Anarchy configures the keyboard and the matching input method automatically, including during offline first-boot setup.
 
 | Installer choice | Input method |
 | --- | --- |
@@ -113,7 +113,7 @@ At install, select Japanese, Korean, Chinese (Simplified, Pinyin), Taiwan (Zhuyi
 | Taiwan (Zhuyin) | Chewing, in its standard Zhuyin arrangement |
 | Hong Kong (Cangjie) | Cangjie, with Hong Kong character forms |
 
-After install, add or remove input methods under _Setup > Keyboard > Input Methods_. Like _Keyboard Inputs_, the picker opens inside the Omarchy menu with your current selections checked. Click or press `Enter` to toggle a choice, and each change applies immediately. Deselecting an input method removes it from the cycle without uninstalling it, and the keyboard layout remains available.
+After install, add or remove input methods under _Setup > Keyboard > Input Methods_. Like _Keyboard Inputs_, the picker opens inside the Anarchy menu with your current selections checked. Click or press `Enter` to toggle a choice, and each change applies immediately. Deselecting an input method removes it from the cycle without uninstalling it, and the keyboard layout remains available.
 
 Selecting an input language does not change the desktop language. The other way round, choosing Japanese, Korean, or Chinese under _Setup > Region > Language_ adds its input method when you have none yet.
 
@@ -139,7 +139,7 @@ To pick between Japanese character choices, switch to Japanese, type a word such
 
 ### Good to know
 
-- Hangul, Zhuyin, and Cangjie keys stay in their standard positions even when you type Latin letters with Dvorak, Colemak, or AZERTY. If yours don't, because you added Hangul or Chewing on an older version of Omarchy, deselect and reselect it under _Setup > Keyboard > Input Methods_ to move its keys there. Omarchy leaves an engine you already type with alone.
+- Hangul, Zhuyin, and Cangjie keys stay in their standard positions even when you type Latin letters with Dvorak, Colemak, or AZERTY. If yours don't, because you added Hangul or Chewing on an older version of Anarchy, deselect and reselect it under _Setup > Keyboard > Input Methods_ to move its keys there. Anarchy leaves an engine you already type with alone.
 - `Ctrl + Space` stays available for Tmux and Herdr, and `Shift + CapsLock` stays the compose key.
 - `Super + I` works alongside any Fcitx switching keys you already use, and your custom switching keys are preserved. You can override the hotkey under _Setup > Keyboard > Keybindings_.
 - Quick, Boshiamy, and Array come in the same package as Cangjie and appear in the _Input Methods_ picker.

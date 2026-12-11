@@ -1,6 +1,6 @@
 # Hotkeys
 
-This is the reference for every hotkey Omarchy sets up. You don't need to learn it by heart: `Super + K` shows all the main hotkeys on screen (`Super + Alt + K` for the Tmux ones and `Super + Ctrl + K` for the Herdr ones). If you're just starting out, read [windows & workspaces](08-navigation.md) first.
+This is the reference for every hotkey Anarchy sets up. You don't need to learn it by heart: `Super + K` shows all the main hotkeys on screen (`Super + Alt + K` for the Tmux ones and `Super + Ctrl + K` for the Herdr ones). If you're just starting out, read [windows & workspaces](08-navigation.md) first.
 
 Super is the Windows key on a PC keyboard and Command on a Mac one.
 
@@ -10,7 +10,7 @@ Every hotkey sits on a plane, set by its modifiers, and each plane has one job. 
 
 | Plane | What lives there | Examples |
 | --- | --- | --- |
-| `Super + key` | The system: windows, workspaces, layouts, and core menus | `Super + Space` Omarchy menu, `Super + W` close window, `Super + F` full screen |
+| `Super + key` | The system: windows, workspaces, layouts, and core menus | `Super + Space` Anarchy menu, `Super + W` close window, `Super + F` full screen |
 | `Super + Shift + key` | Apps | `Super + Shift + B` browser, `Super + Shift + E` email, `Super + Shift + N` editor |
 | `Super + Ctrl + key` | Panels and system menus | `Super + Ctrl + A` audio, `Super + Ctrl + N` network, `Super + Ctrl + C` capture menu |
 | `Super + Ctrl + Alt + key` | Quick actions and notices | `Super + Ctrl + Alt + T` show time, `Super + Ctrl + Alt + B` battery, `Super + Ctrl + Alt + C` screenshot |
@@ -30,7 +30,7 @@ When adding a hotkey:
 
 A few hotkeys break these rules because they're convenient. `Shift` with an arrow or `Tab` moves or reverses instead of opening an app, and `Print`, the media keys, `Alt + Tab`, and `Ctrl + Alt + Del` work the way they do everywhere else. They're exceptions, not patterns to copy.
 
-If a default doesn't suit you (say you want `Super + Shift + S` for screenshots like on Windows), rebind it under _Setup > Keyboard > Keybindings_ in the Omarchy menu.
+If a default doesn't suit you (say you want `Super + Shift + S` for screenshots like on Windows), rebind it under _Setup > Keyboard > Keybindings_ in the Anarchy menu.
 
 ## Navigating
 
@@ -40,7 +40,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 
 | Hotkey | Function |
 | --- | --- |
-| `Super + Space` | Omarchy menu (apps and everything else) |
+| `Super + Space` | Anarchy menu (apps and everything else) |
 | `Super + Alt + Space` | Apps grid |
 | `Super + D` | Start or stop agent dialogue (say "stop" to end) |
 | `Super + Escape` | System menu (suspend, restart, etc) |
@@ -158,7 +158,7 @@ Resizing uses the two keys right of 0, whatever your keyboard prints on them: `-
 | `Super + Ctrl + .` | Transcode media |
 | `Super + Shift + Ctrl + A` | Start your default agent |
 | `Power` key | System menu |
-| `Super + Shift + Copilot` key | Omarchy menu |
+| `Super + Shift + Copilot` key | Anarchy menu |
 
 ## Adjustments
 
@@ -227,7 +227,7 @@ These work everywhere, including the terminal. See [clipboard](11-unified-clipbo
 
 With screenrecordings, the hotkey first asks which audio you want, then starts recording. Hit it again to stop. See [screenshots and recording](14-screenshots-recording.md) for the details.
 
-All capture options are also accessible under _Trigger > Capture_ in the Omarchy menu (`Super + Space`).
+All capture options are also accessible under _Trigger > Capture_ in the Anarchy menu (`Super + Space`).
 
 ## Notifications
 
@@ -249,9 +249,9 @@ All capture options are also accessible under _Trigger > Capture_ in the Omarchy
 | `Super + Backspace` | Toggle transparency on a window |
 | `Super + Ctrl + Backspace` | Toggle single-window square aspect |
 
-Add your own background images with _Install > Style > Background_ in the Omarchy menu.
+Add your own background images with _Install > Style > Background_ in the Anarchy menu.
 
-All style options are also accessible under _Appearance_ in the Omarchy menu (`Super + Space`).
+All style options are also accessible under _Appearance_ in the Anarchy menu (`Super + Space`).
 
 ## Toggles
 
@@ -352,7 +352,7 @@ These functions must be run inside a Tmux session. See [Tmux layout functions](2
 
 ## Ghostty Terminal
 
-Ghostty is one of the [terminals](25-terminal.md) you can install using _Install > Terminal_ in the Omarchy menu.
+Ghostty is one of the [terminals](25-terminal.md) you can install using _Install > Terminal_ in the Anarchy menu.
 
 | Hotkey                  | Function              |
 | ----------------------- | --------------------- |

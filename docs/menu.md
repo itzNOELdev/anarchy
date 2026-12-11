@@ -1,4 +1,4 @@
-# The Omarchy menu
+# The Anarchy menu
 
 The menu is the `anarchy.menu` plugin of the Quickshell desktop, with its
 content defined as data in `default/anarchy/anarchy-menu.jsonc` (read at
@@ -41,7 +41,7 @@ submenu. The fields:
 | `provider` | Runtime row source for this submenu (see Providers) |
 | `aliases` | Alternate `anarchy menu summon <name>` routes; also searchable |
 | `description` | Subtitle shown while searching, and extra search text matched by whole word |
-| `important` | `true` ranks the entry above others that match a search equally well, so `omar` finds Update > Omarchy before Learn > Omarchy. A better match still wins |
+| `important` | `true` ranks the entry above others that match a search equally well, so `omar` finds Update > Anarchy before Learn > Anarchy. A better match still wins |
 | `when` / `checked` / `disabled` | Shell conditions (see Guards) |
 | `alt` | Id of another action entry that stands in for this row while Alt is held |
 | `ctrl` | Id of another action entry that stands in for this row while Ctrl is held |
@@ -107,7 +107,7 @@ The three guards differ in what failure means:
   unselectable: cursor, pointer, and Enter all step over it, and search omits
   it. The Install submenus use it so software already on the machine reads as
   installed rather than vanishing from the list it was installed from — the
-  list stays a catalog of what Omarchy can install. Since a dimmed row means
+  list stays a catalog of what Anarchy can install. Since a dimmed row means
   "you already have this", it earns the same ✓ as `checked` does elsewhere.
 
 Install rows should therefore carry `disabled:` with the presence check, not

@@ -1,8 +1,8 @@
 # Themes
 
-A theme sets the colors and background of the whole system at once. Omarchy comes with twenty-three beautiful themes. You can select between them via _Appearance > Theme_ in the Omarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
+A theme sets the colors and background of the whole system at once. Anarchy comes with twenty-three beautiful themes. You can select between them via _Appearance > Theme_ in the Anarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
 
-Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), your browser (Chrome, Chromium, Edge or Brave), and the entire Omarchy shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Omarchy theme via _Appearance > Themes_ inside the app.
+Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), your browser (Chrome, Chromium, Edge or Brave), and the entire Anarchy shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Anarchy theme via _Appearance > Themes_ inside the app.
 
 Themes have a set of background images that you can pick between using `Super + Ctrl + W`. See [backgrounds](40-backgrounds.md) for adding your own.
 
@@ -24,15 +24,15 @@ To make your own, put your icons in `~/.config/anarchy/icons/<name>/`, one file 
 
 - A file ending in `.svg` is shown as it is.
 - A file ending in `.svg.tpl` is drawn in the theme's colors: write `{{ icon_main }}`, `{{ icon_mark }}`, `{{ icon_paper }}`, `{{ icon_body }}`, `{{ icon_edge }}`, `{{ icon_ink }}`, `{{ icon_shadow }}`, `{{ icon_red }}` or `{{ icon_orange }}` where a color goes.
-- Add a `preview.png` to show your set in the picker. Without one, Omarchy draws a preview from your icons.
+- Add a `preview.png` to show your set in the picker. Without one, Anarchy draws a preview from your icons.
 
 The default set in `/usr/share/anarchy/icons/papercraft/` is a good place to start from. To change a single icon of the default set, put your version in `~/.config/anarchy/icons/papercraft/`.
 
 ### Boot and login
 
-The screen that asks for your drive password when the computer starts, and the login screen, follow the theme too. Every time you switch themes, they pick up its background, text, accent, and red colors, so there's no separate unlock design to pick. On Apple Silicon Macs, the drive password screen keeps Omarchy's default look whatever the theme.
+The screen that asks for your drive password when the computer starts, and the login screen, follow the theme too. Every time you switch themes, they pick up its background, text, accent, and red colors, so there's no separate unlock design to pick. On Apple Silicon Macs, the drive password screen keeps Anarchy's default look whatever the theme.
 
-![The drive password screen in three themes, each with the Omarchy logo and password field in that theme's colors](images/themes-login.webp)
+![The drive password screen in three themes, each with the Anarchy logo and password field in that theme's colors](images/themes-login.webp)
 
 ### The themes
 

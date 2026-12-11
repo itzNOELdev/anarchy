@@ -1,6 +1,6 @@
 # The anarchy Command
 
-Omarchy is usually controlled through the hotkeys and the Omarchy menu (`Super + Space`). But everything they do is also a command you can type in the terminal: `anarchy`, Omarchy's CLI (command-line interface). This is particularly helpful for scripts, for your own hotkeys, and when you're having an AI agent work with you on customization or configuration.
+Anarchy is usually controlled through the hotkeys and the Anarchy menu (`Super + Space`). But everything they do is also a command you can type in the terminal: `anarchy`, Anarchy's CLI (command-line interface). This is particularly helpful for scripts, for your own hotkeys, and when you're having an AI agent work with you on customization or configuration.
 
 You can see everything that's available by running `anarchy` in the terminal.
 
@@ -8,7 +8,7 @@ It looks something like this:
 
 ```
 ~ ❯ anarchy
-Omarchy command center
+Anarchy command center
 
 Usage:
   anarchy <command> [args...]
@@ -17,7 +17,7 @@ Usage:
   anarchy <group> <command> --help
 
 Common commands:
-  anarchy update              Update Omarchy and system packages
+  anarchy update              Update Anarchy and system packages
   anarchy theme list          List available themes
   anarchy theme set <name>    Apply a theme
   anarchy font list           List available fonts
@@ -28,7 +28,7 @@ Groups:
   agent          AI coding agents, their usage, and subscription accounts
   ascii          Text drawn as ASCII art
   audio          Audio input and output controls
-  bar            Omarchy shell bar layout and settings
+  bar            Anarchy shell bar layout and settings
   battery        Battery status helpers
   bluetooth      Bluetooth device controls
   boot           Boot loader, boot images and snapshot boot entries
@@ -36,7 +36,7 @@ Groups:
   brightness     Display and keyboard brightness
   camera         Webcam relay and image tuning
   capture        Screenshots and screen recording
-  channel        Omarchy release channel management
+  channel        Anarchy release channel management
   cmd            Command and shortcut helpers
   crash          Crash notification controls
   ...
@@ -62,7 +62,7 @@ Every command takes `--help` too, whether you ask a whole group (`anarchy captur
 
 ### Opening the menu from the terminal
 
-The Omarchy menu is scriptable as well, which is handy for your own hotkeys. `anarchy menu` opens it at the root, and you can jump straight to any point in the tree by naming it: `anarchy menu summon appearance.theme` goes right to the theme picker, `anarchy menu toggle system` opens the system menu and closes it again if it's already up, and `anarchy menu close` puts it away.
+The Anarchy menu is scriptable as well, which is handy for your own hotkeys. `anarchy menu` opens it at the root, and you can jump straight to any point in the tree by naming it: `anarchy menu summon appearance.theme` goes right to the theme picker, `anarchy menu toggle system` opens the system menu and closes it again if it's already up, and `anarchy menu close` puts it away.
 
 ### Diagnostics
 

@@ -1,8 +1,8 @@
 # Filling Out and Signing PDFs
 
-Double-click a PDF and it opens in Document Viewer, the basic PDF reader Omarchy ships with. Document Viewer can fill out PDFs that have been set up as forms, but nothing else.
+Double-click a PDF and it opens in Document Viewer, the basic PDF reader Anarchy ships with. Document Viewer can fill out PDFs that have been set up as forms, but nothing else.
 
-For a PDF that isn't a form, or one you need to sign, use [Signed](https://github.com/omacom/signed). Start it from the Omarchy menu (`Super + Space`), or right-click the file, select _Open With..._, and pick Signed.
+For a PDF that isn't a form, or one you need to sign, use [Signed](https://github.com/omacom/signed). Start it from the Anarchy menu (`Super + Space`), or right-click the file, select _Open With..._, and pick Signed.
 
 ## Adding text and dates
 

@@ -3,12 +3,12 @@
 Read this before changing keybindings, monitors, window rules, or any other
 Hyprland (window manager) configuration.
 
-Omarchy configures Hyprland in Lua. User files are loaded after Omarchy's
+Anarchy configures Hyprland in Lua. User files are loaded after Anarchy's
 defaults, so overrides go here:
 
 ```
 ~/.config/hypr/
-├── hyprland.lua       # Main config (loads Omarchy defaults, then user files)
+├── hyprland.lua       # Main config (loads Anarchy defaults, then user files)
 ├── bindings.lua       # Keybindings
 ├── monitors.lua       # Display configuration
 ├── input.lua          # Keyboard/mouse settings
@@ -40,7 +40,7 @@ o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian" })    -- launch wr
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })  -- focus the window if it's already open
 o.bind("SUPER + SHIFT + E", "Email", { webapp = "https://app.hey.com" })  -- open a URL as a web app (add focus = true to reuse its window)
 o.bind("SUPER + SHIFT + D", "Docker", { tui = "lazydocker" })       -- run a TUI in the default terminal (add focus = true to reuse its window)
-o.bind("SUPER + M", "Theme menu", { menu = "theme" })              -- toggle an Omarchy menu route
+o.bind("SUPER + M", "Theme menu", { menu = "theme" })              -- toggle an Anarchy menu route
 o.bind("SUPER + N", "Network", { panel = "anarchy.network" })      -- toggle a shell panel
 ```
 
@@ -62,7 +62,7 @@ Example - rebinding SUPER+F (which is bound to fullscreen by default):
 o.rebind("SUPER + F", "File manager", { anarchy = "files" })
 ```
 
-Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. `anarchy_default_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.anarchy")` line, or it's read too late) drops every Omarchy binding.
+Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. `anarchy_default_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.anarchy")` line, or it's read too late) drops every Anarchy binding.
 
 ## Look and Feel
 
@@ -96,7 +96,7 @@ hl.config({
 - `anarchy setup keyboard` picks the layouts interactively, and `anarchy setup input [mozc|hangul|pinyin|chewing|cangjie5]` adds a Japanese, Korean or Chinese input method (fcitx5, configured in `~/.config/fcitx5/`).
 - Compose sequences go in `~/.XCompose`; apply with `anarchy restart xcompose`.
 - `anarchy device keyboard toprow [mediakeys|fnkeys]` picks what the top row sends; `anarchy device touchpad|touchscreen [on|off|toggle]` turns those off.
-- To drop Omarchy's touchpad gestures, uncomment `anarchy_default_gestures = false` in `~/.config/hypr/hyprland.lua`, above the line that loads Omarchy's defaults.
+- To drop Anarchy's touchpad gestures, uncomment `anarchy_default_gestures = false` in `~/.config/hypr/hyprland.lua`, above the line that loads Anarchy's defaults.
 
 ## Display/Monitors
 
@@ -127,4 +127,4 @@ Before writing ANY window rules, you MUST fetch the current documentation from t
 
 DO NOT rely on cached or memorized window rule syntax. The format has changed multiple times and using outdated syntax will cause errors or unexpected behavior.
 
-Window rules go in `~/.config/hypr/hyprland.lua` or a required Lua module. Prefer Omarchy's `o.window(match, rules)` helper — see examples in `$ANARCHY_PATH/default/hypr/windows.lua`.
+Window rules go in `~/.config/hypr/hyprland.lua` or a required Lua module. Prefer Anarchy's `o.window(match, rules)` helper — see examples in `$ANARCHY_PATH/default/hypr/windows.lua`.

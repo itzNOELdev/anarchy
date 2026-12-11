@@ -1,10 +1,10 @@
 # mise and where tools go
 
-Read this before adding a tool to Omarchy, or before changing how Omarchy uses mise.
+Read this before adding a tool to Anarchy, or before changing how Anarchy uses mise.
 
-## Omarchy declares no mise tools
+## Anarchy declares no mise tools
 
-mise manages the language runtimes a user sets up from _Install > Development_ (`anarchy-install-dev-env`), each one written to the user's own config with `mise use --global`. Omarchy installs nothing through mise on its own, and ships no tool declarations, lazy tools or auto-install stubs.
+mise manages the language runtimes a user sets up from _Install > Development_ (`anarchy-install-dev-env`), each one written to the user's own config with `mise use --global`. Anarchy installs nothing through mise on its own, and ships no tool declarations, lazy tools or auto-install stubs.
 
 Every other tool is a package in omacom/omarchy-pkgs, updated by `anarchy update` like the rest of the system:
 
@@ -15,13 +15,13 @@ Every other tool is a package in omacom/omarchy-pkgs, updated by `anarchy update
 
 Don't split a kind of tool between mise and packages, and don't add a mise declaration to get a tool installed.
 
-## What Omarchy still asks of mise
+## What Anarchy still asks of mise
 
 - `etc/mise/conf.d/anarchy.toml` holds settings, such as keeping the version a running process uses when `mise up` upgrades it.
 - `anarchy update` runs `anarchy-update-mise` for the runtimes the user set up.
 
-Account switching for `claude`, `codex` and `grok` is Omarchy's own, not mise's: `anarchy-agent-account-dispatch` writes a dispatcher into `~/.local/state/anarchy/agent-accounts/bin` for each of them that is installed, running `anarchy-agent-account-exec`, and `default/bash/env-bootstrap` puts that directory first on PATH, so every session, script and editor runs as the selected subscription account. There is no dispatcher for a CLI that isn't installed: installing or removing an agent through Omarchy rewrites them, and one whose CLI was removed some other way takes itself away the next time it runs.
+Account switching for `claude`, `codex` and `grok` is Anarchy's own, not mise's: `anarchy-agent-account-dispatch` writes a dispatcher into `~/.local/state/anarchy/agent-accounts/bin` for each of them that is installed, running `anarchy-agent-account-exec`, and `default/bash/env-bootstrap` puts that directory first on PATH, so every session, script and editor runs as the selected subscription account. There is no dispatcher for a CLI that isn't installed: installing or removing an agent through Anarchy rewrites them, and one whose CLI was removed some other way takes itself away the next time it runs.
 
 ## Leave the user's config alone
 
-`~/.config/mise/config.toml` is the user's. Omarchy writes to it only when the user asks for a runtime from _Install > Development_, and a migration may hand a tool Omarchy no longer ships to it, so the tool keeps working as the user's own.
+`~/.config/mise/config.toml` is the user's. Anarchy writes to it only when the user asks for a runtime from _Install > Development_, and a migration may hand a tool Anarchy no longer ships to it, so the tool keeps working as the user's own.

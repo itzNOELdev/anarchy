@@ -1,12 +1,12 @@
 # Toggles, Idle & the Screensaver
 
-A lot of what you change day to day isn't really a setting. It's a mode you flip on for an hour and off again: night light while you're working late, do not disturb while you're presenting, stay awake while you're watching something. Omarchy calls those toggles, and they all work the same way: a hotkey, a menu entry, and a command, all hitting the same switch.
+A lot of what you change day to day isn't really a setting. It's a mode you flip on for an hour and off again: night light while you're working late, do not disturb while you're presenting, stay awake while you're watching something. Anarchy calls those toggles, and they all work the same way: a hotkey, a menu entry, and a command, all hitting the same switch.
 
 This chapter also covers what happens when you step away: the screensaver, the idle lock, and the lock screen.
 
 ### The toggle menu
 
-`Super + Ctrl + O` opens _Trigger > Toggle_ directly, or you can walk there from the Omarchy menu (`Super + Space`). Switches for how the desktop looks sit next to it, under _Appearance_.
+`Super + Ctrl + O` opens _Trigger > Toggle_ directly, or you can walk there from the Anarchy menu (`Super + Space`). Switches for how the desktop looks sit next to it, under _Appearance_.
 
 From the terminal, the same switches are `anarchy toggle <thing>`. Run `anarchy toggle` on its own to see the whole group.
 
@@ -30,7 +30,7 @@ The touchpad, touchscreen, and hybrid GPU switches live under _Trigger > Hardwar
 
 _Appearance_ holds the top bar (under _Menu Bar_) and animations, plus a few things that aren't `anarchy toggle` commands but behave the same: battery percentage in the top bar, the default workspace layout, and under _Windows_, window gaps (`Super + Shift + Backspace`) and the 1-window square aspect (`Super + Ctrl + Backspace`).
 
-When the desktop has no GPU to draw with and has to draw on the CPU instead, as on Macs whose GPU isn't supported yet, in most virtual machines, or when a graphics driver fails to load, Omarchy turns off animations, blur and shadows for that session and tells you so once with a notification. _Appearance > Animations On_ brings them back, and Omarchy remembers that for later sessions too.
+When the desktop has no GPU to draw with and has to draw on the CPU instead, as on Macs whose GPU isn't supported yet, in most virtual machines, or when a graphics driver fails to load, Anarchy turns off animations, blur and shadows for that session and tells you so once with a notification. _Appearance > Animations On_ brings them back, and Anarchy remembers that for later sessions too.
 
 To check a toggle from a script, use `anarchy toggle enabled`, which answers with its exit code:
 
@@ -87,16 +87,16 @@ This is about locking and the screensaver, not power. Suspend and hibernation ha
 
 ### The screensaver
 
-Omarchy's screensaver is ASCII art running through random text effects, one instance per monitor. Any key, click, scroll or mouse movement closes it.
+Anarchy's screensaver is ASCII art running through random text effects, one instance per monitor. Any key, click, scroll or mouse movement closes it.
 
 You can start it on demand from _System > Screensaver_ (`Super + Esc` opens the System menu), which forces it up even if you've turned the idle screensaver off. It has no hotkey of its own by default.
 
 `anarchy toggle screensaver` is what turns the idle one off, if you'd rather go straight from working to locked.
 
-The logo it draws is yours to change, under _Appearance > Branding > Screensaver_. Upload a png or svg and Omarchy converts it to ASCII. See [branding](42-branding.md).
+The logo it draws is yours to change, under _Appearance > Branding > Screensaver_. Upload a png or svg and Anarchy converts it to ASCII. See [branding](42-branding.md).
 
 ### The lock screen
 
-`Super + Ctrl + L` locks the machine. That runs the lock screen from the Omarchy shell, blanks the display, resets your keyboard layout to the first one so you're not typing your password in the wrong alphabet, and, if you have it running, locks 1Password on the way out.
+`Super + Ctrl + L` locks the machine. That runs the lock screen from the Anarchy shell, blanks the display, resets your keyboard layout to the first one so you're not typing your password in the wrong alphabet, and, if you have it running, locks 1Password on the way out.
 
 The lock screen takes a password, and it'll take a fingerprint too once you've set one up. That, and the other ways to authenticate, are covered in [hardware authentication](38-hardware-authentication.md).

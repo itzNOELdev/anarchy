@@ -1,23 +1,23 @@
 # Configuration Files (Dotfiles)
 
-Nearly everything about Omarchy is set in plain text files, and changing your setup means editing one of them. On Linux these are called dotfiles, because they live in hidden folders whose names start with a dot. There are two places to know:
+Nearly everything about Anarchy is set in plain text files, and changing your setup means editing one of them. On Linux these are called dotfiles, because they live in hidden folders whose names start with a dot. There are two places to know:
 
 - `~/.config` holds your files, for your changes. Updates leave them alone, except on the rare occasion an update has to restore a config to its original, and then your version is kept next to it as a `.bak.<timestamp>` file.
-- `/usr/share/anarchy` holds Omarchy's own defaults. Don't edit these: they belong to the Omarchy package, so your changes are simply overwritten on the next update. To change a default, override its value in `~/.config` instead.
+- `/usr/share/anarchy` holds Anarchy's own defaults. Don't edit these: they belong to the Anarchy package, so your changes are simply overwritten on the next update. To change a default, override its value in `~/.config` instead.
 
-The easiest way in is the Omarchy menu (`Super + Space`): _Setup > Keyboard > Keybindings_, _Setup > Input_, and _Setup > Config > [file]_ open the key configs in your editor (Plain on new installs, Neovim on machines installed before 4.6; change it under _Setup > Defaults > Editor_). When you edit a file this way, anything that needs restarting is restarted for you when you close the editor.
+The easiest way in is the Anarchy menu (`Super + Space`): _Setup > Keyboard > Keybindings_, _Setup > Input_, and _Setup > Config > [file]_ open the key configs in your editor (Plain on new installs, Neovim on machines installed before 4.6; change it under _Setup > Defaults > Editor_). When you edit a file this way, anything that needs restarting is restarted for you when you close the editor.
 
 ### The key files
 
 | File                  | Purpose              |
 | ----------------------- | --------------------- |
-| `~/.config/hypr/hyprland.lua` | The main Hyprland config. Loads the Omarchy defaults plus your override files below. [Learn more about Hyprland configs](https://wiki.hypr.land/Configuring/).  |
+| `~/.config/hypr/hyprland.lua` | The main Hyprland config. Loads the Anarchy defaults plus your override files below. [Learn more about Hyprland configs](https://wiki.hypr.land/Configuring/).  |
 | `~/.config/hypr/bindings.lua` | Your own hotkeys and overrides of the defaults. |
 | `~/.config/hypr/monitors.lua` | Monitor settings the monitor panel doesn't cover, like rotation, extra modes, or keeping a monitor off. |
 | `~/.config/hypr/input.lua` | Controls your keyboard layout, mouse, and trackpad settings. |
 | `~/.config/hypr/looknfeel.lua` | Controls gaps, borders, animations, and the rest of the look. |
 | `~/.config/hypr/autostart.lua` | Controls extra processes started with the session. |
-| `~/.config/anarchy/shell.json` | Controls the Omarchy shell: bar position, layout, and widgets, plus screensaver, lock, and idle timings. |
+| `~/.config/anarchy/shell.json` | Controls the Anarchy shell: bar position, layout, and widgets, plus screensaver, lock, and idle timings. |
 | `~/.config/foot/foot.ini` | Controls your terminal (foot is the default). |
 | `~/.XCompose` | Defines your quick-access emoji and name/email autocomplete. Make sure to run `anarchy restart xcompose` after making changes. |
 
@@ -29,9 +29,9 @@ If you make a mess of your configuration, there are three levels of undo, from m
 
 | What | How | What it does |
 | --- | --- | --- |
-| One config | _Update > Config_ in the Omarchy menu | Resets the config you pick to Omarchy's default |
+| One config | _Update > Config_ in the Anarchy menu | Resets the config you pick to Anarchy's default |
 | All configs | `anarchy reinstall configs` | Resets every config to the default |
-| Configs and packages | `anarchy reinstall` | Reinstalls all the default Omarchy packages, puts you on the stable channel (edge on Apple Silicon), downgrades any packages that are too new, and resets all the configuration files |
+| Configs and packages | `anarchy reinstall` | Reinstalls all the default Anarchy packages, puts you on the stable channel (edge on Apple Silicon), downgrades any packages that are too new, and resets all the configuration files |
 
 All three overwrite your own changes to the configs they reset, so copy anything you want to keep first.
 
@@ -59,7 +59,7 @@ That starts the command as part of the session, so it's properly cleaned up when
 
 ### Adding your own shell exports, functions, and aliases
 
-Omarchy ships with a bunch of ergonomic aliases and helpful functions, but it's very common to want to add your own. Add aliases, functions, and exports in `~/.bashrc`. This file will not be overwritten on updates. If you want to change any of the Omarchy defaults, you can also safely do it here.
+Anarchy ships with a bunch of ergonomic aliases and helpful functions, but it's very common to want to add your own. Add aliases, functions, and exports in `~/.bashrc`. This file will not be overwritten on updates. If you want to change any of the Anarchy defaults, you can also safely do it here.
 
 ### Setting environment variables for the desktop
 
@@ -67,7 +67,7 @@ Variables that the whole desktop should see, not just your terminal, belong in f
 
 ### Adding your own menu entries
 
-The Omarchy menu (`Super + Space`) can be extended with your own rows by editing `~/.config/anarchy/extensions/anarchy-menu.jsonc`. Entries are keyed by a dotted id, and the id is what places them in the tree, so `personal` shows up on the root menu and `personal.notes` shows up inside it:
+The Anarchy menu (`Super + Space`) can be extended with your own rows by editing `~/.config/anarchy/extensions/anarchy-menu.jsonc`. Entries are keyed by a dotted id, and the id is what places them in the tree, so `personal` shows up on the root menu and `personal.notes` shows up inside it:
 
 ```jsonc
 "personal": {"icon":"","label":"Personal"},
@@ -78,7 +78,7 @@ Reuse an existing id and you override that row instead of adding a new one. The 
 
 ### Running scripts on system events
 
-Omarchy fires hooks at a handful of moments, and you can hang your own scripts off them. They live in `~/.config/anarchy/hooks/<event>.d/`, one directory per event, and every file in there that doesn't end in `.sample` runs with bash, as your user, when the event happens:
+Anarchy fires hooks at a handful of moments, and you can hang your own scripts off them. They live in `~/.config/anarchy/hooks/<event>.d/`, one directory per event, and every file in there that doesn't end in `.sample` runs with bash, as your user, when the event happens:
 
 | Event | When it runs |
 | ----- | ------------ |
@@ -96,6 +96,6 @@ Two notes for the package hooks:
 - `pre-refresh-pacman` is where custom repositories or `IgnorePkg` lines belong, since it runs before the package transaction.
 - A hook that uses `sudo` won't ask for your password again: `post-update` runs while `anarchy update`'s sudo authorization is still fresh, and `pre-refresh-pacman` runs right after `anarchy refresh pacman` has used sudo itself.
 
-### Hacking on Omarchy itself
+### Hacking on Anarchy itself
 
-Look, this is your computer. You can do whatever you want with it. But if you insist on changing the internal Omarchy files, don't edit `/usr/share/anarchy`. Switch to the dev channel via _Update > Channel > Dev_ instead. That links Omarchy to a git checkout of the source code in `~/anarchy`, which you're free to change to your heart's content. Ain't nobody here to tell you what to do!
+Look, this is your computer. You can do whatever you want with it. But if you insist on changing the internal Anarchy files, don't edit `/usr/share/anarchy`. Switch to the dev channel via _Update > Channel > Dev_ instead. That links Anarchy to a git checkout of the source code in `~/anarchy`, which you're free to change to your heart's content. Ain't nobody here to tell you what to do!

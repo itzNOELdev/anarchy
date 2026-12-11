@@ -1,6 +1,6 @@
 # Desktop Apps
 
-These are the graphical apps that come with Omarchy, for the things you'd rather not do in a terminal. Most start from the Omarchy menu (`Super + Space`, then type the name), and the ones you'll use daily have a hotkey of their own. Browsers have [their own chapter](18-browsers.md), as do [web apps](19-web-apps.md) and [terminal apps](29-tuis.md).
+These are the graphical apps that come with Anarchy, for the things you'd rather not do in a terminal. Most start from the Anarchy menu (`Super + Space`, then type the name), and the ones you'll use daily have a hotkey of their own. Browsers have [their own chapter](18-browsers.md), as do [web apps](19-web-apps.md) and [terminal apps](29-tuis.md).
 
 ## Files and disks
 
@@ -10,7 +10,7 @@ Files (Folio) is the graphical file manager. `Super + Shift + F` opens it, and `
 
 ![Files showing the Pictures folder in columns with a preview and details of the selected image](images/guis-folio.webp)
 
-Plug in a USB stick or an SD card and it's mounted automatically, so it just shows up in the sidebar. For anything more involved — formatting a drive, checking SMART health, creating partitions — launch _Disks_ from the Omarchy menu (`Super + Space`). SMART is the drive's own health report.
+Plug in a USB stick or an SD card and it's mounted automatically, so it just shows up in the sidebar. For anything more involved — formatting a drive, checking SMART health, creating partitions — launch _Disks_ from the Anarchy menu (`Super + Space`). SMART is the drive's own health report.
 
 An encrypted drive asks for its password when it's plugged in. To have one unlock on its own:
 
@@ -26,7 +26,7 @@ Double-clicking follows sensible defaults: pictures, videos, and music open in O
 
 Machines on your [Tailscale](36-networking.md#tailscale) network show up in the sidebar of Files by themselves, and open over SFTP. That's the easiest way to reach your own computers.
 
-A Windows share or a NAS takes one command in a terminal first. Omarchy ships with what's needed to mount them, but Files has no button for it:
+A Windows share or a NAS takes one command in a terminal first. Anarchy ships with what's needed to mount them, but Files has no button for it:
 
 ```
 gio mount smb://nas.local/photos
@@ -42,7 +42,7 @@ iPhones aren't supported over a cable. Use [LocalSend](#localsend) instead, whic
 
 To open one file in something other than the default, right-click it in Files (or press `Alt + Enter`) and choose to open it with another app.
 
-Your browser, terminal, and editor are picked under _Setup > Defaults_ in the Omarchy menu, and every app follows that choice.
+Your browser, terminal, and editor are picked under _Setup > Defaults_ in the Anarchy menu, and every app follows that choice.
 
 For any other kind of file, you change the default from a terminal. Say you want PDFs to open in Chrome instead of Document Viewer:
 
@@ -54,21 +54,21 @@ For any other kind of file, you change the default from a terminal. Say you want
 
 ### Disktree
 
-When the drive fills up and you have no idea what's eating it, launch [Disktree](https://github.com/tobi/disktree) from the Omarchy menu (`Super + Space`). It shows a graphical treemap of your home directory. Larger blocks take up more space; walk into directories with the keyboard or mouse, mark what should go, and review your selections before removing anything. Run `disktree --disk` to scan the whole disk.
+When the drive fills up and you have no idea what's eating it, launch [Disktree](https://github.com/tobi/disktree) from the Anarchy menu (`Super + Space`). It shows a graphical treemap of your home directory. Larger blocks take up more space; walk into directories with the keyboard or mouse, mark what should go, and review your selections before removing anything. Run `disktree --disk` to scan the whole disk.
 
 ## Writing and office
 
 ### Plain
 
-[Plain](https://github.com/omacom/plain) is Omarchy's own dead-simple text editor for config files, with regular keys like `Ctrl + S`, `Ctrl + Z`, and `Ctrl + F`. It's the default editor on new installs, so it's what opens config and text files unless you pick another under _Setup > Defaults > Editor_.
+[Plain](https://github.com/omacom/plain) is Anarchy's own dead-simple text editor for config files, with regular keys like `Ctrl + S`, `Ctrl + Z`, and `Ctrl + F`. It's the default editor on new installs, so it's what opens config and text files unless you pick another under _Setup > Defaults > Editor_.
 
 ![Plain editing a Lua config file with a file list in the sidebar](images/guis-plain.webp)
 
-You start Plain with `Super + Shift + N`, or as _Text Editor_ via the Omarchy menu (`Super + Space`).
+You start Plain with `Super + Shift + N`, or as _Text Editor_ via the Anarchy menu (`Super + Space`).
 
 ### Omawrite
 
-[Omawrite](https://github.com/omacom-io/omawrite) is Omarchy's own dead-simple Markdown writing app. No vaults, no plugins, just you and the words.
+[Omawrite](https://github.com/omacom-io/omawrite) is Anarchy's own dead-simple Markdown writing app. No vaults, no plugins, just you and the words.
 
 You start Omawrite with `Super + Shift + W`.
 
@@ -78,69 +78,69 @@ You start Omawrite with `Super + Shift + W`.
 
 Obsidian is free for all purposes, including personal, commercial, and non-profit use. It also offers a [commercial add-on for syncing](https://obsidian.md/sync) with mobile apps on iOS and Android (see [pricing](https://obsidian.md/pricing)).
 
-You start Obsidian with `Super + Shift + O`. To have it follow your Omarchy theme, select the Omarchy theme via _Appearance > Themes_ inside the app.
+You start Obsidian with `Super + Shift + O`. To have it follow your Anarchy theme, select the Anarchy theme via _Appearance > Themes_ inside the app.
 
 ### LibreOffice
 
 [LibreOffice](https://www.libreoffice.org/) is a complete office package with word processor, spreadsheet, presentations, drawing application, and more. It's compatible with files from Microsoft Office, so this is a great way to be able to open those Word documents.
 
-You start LibreOffice via the Omarchy menu (`Super + Space`).
+You start LibreOffice via the Anarchy menu (`Super + Space`).
 
 ### Hype
 
-[Hype](https://github.com/omacom/hype) is Omarchy's own presentation app. Your deck is a single Markdown file with its images and videos beside it: write each slide below a live preview, drag slides into order, then present fullscreen or export to PDF and PowerPoint. It even picks up your Omarchy theme.
+[Hype](https://github.com/omacom/hype) is Anarchy's own presentation app. Your deck is a single Markdown file with its images and videos beside it: write each slide below a live preview, drag slides into order, then present fullscreen or export to PDF and PowerPoint. It even picks up your Anarchy theme.
 
 ![Hype editing a slide, with slide thumbnails on the left and the slide's Markdown below the preview](images/guis-hype.webp)
 
-You start Hype via the Omarchy menu (`Super + Space`). Press `?` inside it to see every hotkey.
+You start Hype via the Anarchy menu (`Super + Space`). Press `?` inside it to see every hotkey.
 
 ### Signed
 
-[Signed](https://github.com/omacom/signed) is Omarchy's own way to sign PDFs and fill them in. Put your saved signature, text, and today's date anywhere on a page, then save a signed copy beside the original. See [Filling out PDFs](21-filling-out-pdfs.md) for how.
+[Signed](https://github.com/omacom/signed) is Anarchy's own way to sign PDFs and fill them in. Put your saved signature, text, and today's date anywhere on a page, then save a signed copy beside the original. See [Filling out PDFs](21-filling-out-pdfs.md) for how.
 
 ![Signed with a rental agreement filled in with dates and a signature](images/guis-signed.webp)
 
-You start Signed via the Omarchy menu (`Super + Space`), or open a PDF with it from the file manager.
+You start Signed via the Anarchy menu (`Super + Space`), or open a PDF with it from the file manager.
 
 ## Pictures, video and music
 
 ### Omaview
 
-[Omaview](https://github.com/omacom/omaview) is Omarchy's own picture viewer and media player: one window for your photos, videos, and music. Open a photo and the arrow keys step through the rest of its folder, `N` and `P` do it for anything, and `Ctrl + M` shows the whole folder as a grid. It shows HEIC, AVIF, and JPEG XL photos too, and picks up where you left off in anything long.
+[Omaview](https://github.com/omacom/omaview) is Anarchy's own picture viewer and media player: one window for your photos, videos, and music. Open a photo and the arrow keys step through the rest of its folder, `N` and `P` do it for anything, and `Ctrl + M` shows the whole folder as a grid. It shows HEIC, AVIF, and JPEG XL photos too, and picks up where you left off in anything long.
 
 ![Omaview showing a folder of pictures as a grid of thumbnails](images/guis-omaview.webp)
 
 Press `F` for fullscreen, `E` to edit a picture in Omasnap or trim a video in Omacut, `Ctrl + P` to print a picture, and `Delete` to move a file to the Trash (`Ctrl + Z` brings it back). Press `?` inside it to see every hotkey.
 
-You start Omaview as _Media Viewer_ via the Omarchy menu (`Super + Space`), or just double-click a picture, video, or song in the file manager.
+You start Omaview as _Media Viewer_ via the Anarchy menu (`Super + Space`), or just double-click a picture, video, or song in the file manager.
 
 ### Omacut
 
-[Omacut](https://github.com/omacom-io/omacut) is Omarchy's own video trimmer. When all you need is to cut the start and end off a clip, it beats firing up a full video editor.
+[Omacut](https://github.com/omacom-io/omacut) is Anarchy's own video trimmer. When all you need is to cut the start and end off a clip, it beats firing up a full video editor.
 
-You start Omacut via the Omarchy menu (`Super + Space`).
+You start Omacut via the Anarchy menu (`Super + Space`).
 
 ### Monologue
 
-[Monologue](https://github.com/omacom/monologue) is Omarchy's own webcam recorder. Choose your camera and microphone once, then press `Space` to record, and again to pause and resume the same take. It always records at your camera's highest resolution, with a live microphone meter so you can check your levels before you start.
+[Monologue](https://github.com/omacom/monologue) is Anarchy's own webcam recorder. Choose your camera and microphone once, then press `Space` to record, and again to pause and resume the same take. It always records at your camera's highest resolution, with a live microphone meter so you can check your levels before you start.
 
 Stop the take and it opens right away in a built-in editor. Double-click a clip to split it, drag the handles to trim each piece, and remove the parts you don't want. Then save it as an MP4. Your original recording is kept until you discard it, so you can always come back and cut it differently.
 
-You start Monologue via the Omarchy menu (`Super + Space`).
+You start Monologue via the Anarchy menu (`Super + Space`).
 
 ### Pinta
 
 [Pinta](https://www.pinta-project.com/) is a basic image editing tool that's great for cropping, resizing, and other basic manipulations. Just don't expect a Photoshop alternative. But it's still got a Magic Wand and layers!
 
-You start Pinta via the Omarchy menu (`Super + Space`).
+You start Pinta via the Anarchy menu (`Super + Space`).
 
 ### Fantasi
 
-[Fantasi](https://github.com/omacom/fantasi) makes pictures, video clips, and songs on your own machine with Omarchy's [local models](32-ai.md#local-models). Describe a picture and watch it appear, then change it by saying what should change.
+[Fantasi](https://github.com/omacom/fantasi) makes pictures, video clips, and songs on your own machine with Anarchy's [local models](32-ai.md#local-models). Describe a picture and watch it appear, then change it by saying what should change.
 
 ![Fantasi showing a generated image with earlier results down the side](images/guis-fantasi.webp)
 
-You start Fantasi via the Omarchy menu (`Super + Space`).
+You start Fantasi via the Anarchy menu (`Super + Space`).
 
 ### Flowtunes
 
@@ -148,7 +148,7 @@ You start Fantasi via the Omarchy menu (`Super + Space`).
 
 ![Flowtunes playing a lo-fi tune with a waveform and playback controls](images/guis-flowtunes.webp)
 
-You start Flowtunes via the Omarchy menu (`Super + Space`).
+You start Flowtunes via the Anarchy menu (`Super + Space`).
 
 ## Sharing and messaging
 
@@ -156,7 +156,7 @@ You start Flowtunes via the Omarchy menu (`Super + Space`).
 
 [LocalSend](https://localsend.org/) lets you send files to other devices on the same network running the app, like Apple's AirDrop. It's cross-platform, though, so you can send files to and from Windows, macOS, Android, iOS, and of course Linux.
 
-You can open the Share menu on `Super + Ctrl + S` or under _Trigger > Share_ in the Omarchy menu. It gives you four options:
+You can open the Share menu on `Super + Ctrl + S` or under _Trigger > Share_ in the Anarchy menu. It gives you four options:
 
 - **Clipboard** sends whatever you've copied as a text file. Great for getting a link or a snippet onto your phone without emailing yourself.
 - **File** opens a file picker where you can select several at once.
@@ -167,19 +167,19 @@ The same thing works from the terminal with `anarchy share clipboard`, `anarchy 
 
 You can also send straight from the file manager: right-click any selection in Files and share it with LocalSend.
 
-Omarchy's firewall is closed by default except for LocalSend's port, so this works out of the box on a fresh install. See [security](49-security.md).
+Anarchy's firewall is closed by default except for LocalSend's port, so this works out of the box on a fresh install. See [security](49-security.md).
 
 ### Signal
 
 [Signal](https://signal.org/) is the pioneer of end-to-end encrypted messaging, and a great communication option for anyone who'd prefer not to go through one of the big tech conglomerates.
 
-You start Signal with `Super + Shift + G`. It's not part of the base install, so the first time you hit that, Omarchy will offer to install it for you (it's also under _Install > Service_ in the Omarchy menu).
+You start Signal with `Super + Shift + G`. It's not part of the base install, so the first time you hit that, Anarchy will offer to install it for you (it's also under _Install > Service_ in the Anarchy menu).
 
 ## Utilities and games
 
 ### Omacalc
 
-[Omacalc](https://github.com/omacom-io/omacalc) is Omarchy's own calculator, which opens in a floating window.
+[Omacalc](https://github.com/omacom-io/omacalc) is Anarchy's own calculator, which opens in a floating window.
 
 You start Omacalc with `Super + Shift + Q` (or the calculator key, if your keyboard has one).
 
@@ -187,4 +187,4 @@ You start Omacalc with `Super + Shift + Q` (or the calculator key, if your keybo
 
 [Aether](https://github.com/bjarneo/aether) is a theming application that can extract colors from a background image and turn them into a complete, cohesive theme. It's the easiest way to [make your own theme](43-making-your-own-theme.md).
 
-You start Aether via the Omarchy menu (`Super + Space`).
+You start Aether via the Anarchy menu (`Super + Space`).

@@ -1,14 +1,14 @@
 ---
 name: anarchy-make-theme
 description: >
-  Make a new Omarchy theme from a look, mood, or inspiration: a colors.toml palette that every app's colors are generated from, and two to four wallpapers downloaded (never drawn), in ~/.config/anarchy/themes/<slug>/, checked with anarchy agent look theme and then applied. Also covers what a theme shared as a git repo may ship. Use when asked to make, create, or design a theme or color scheme. Switching to, tweaking, or forking an existing theme, backgrounds for one, and fonts belong to the anarchy skill. Triggers: make a theme, new theme, custom theme, color scheme, palette, theme inspired by, publish a theme.
+  Make a new Anarchy theme from a look, mood, or inspiration: a colors.toml palette that every app's colors are generated from, and two to four wallpapers downloaded (never drawn), in ~/.config/anarchy/themes/<slug>/, checked with anarchy agent look theme and then applied. Also covers what a theme shared as a git repo may ship. Use when asked to make, create, or design a theme or color scheme. Switching to, tweaking, or forking an existing theme, backgrounds for one, and fonts belong to the anarchy skill. Triggers: make a theme, new theme, custom theme, color scheme, palette, theme inspired by, publish a theme.
 ---
 
-# Making an Omarchy Theme
+# Making an Anarchy Theme
 
 A theme is a directory in `~/.config/anarchy/themes/<slug>/` (the slug becomes the name: `tea-house` shows as "Tea House") with two things in it:
 
-- `colors.toml`, the palette. Omarchy generates every app's colors from it when the theme is applied: terminals, btop, Hyprland borders, Neovim, VS Code, the shell, the keyboard backlight, and the rest (from `$ANARCHY_PATH/default/themed/*.tpl`). Don't write those files; a file the theme ships replaces the generated one, so write one only to override it. (Stock themes ship `neovim.lua` and `vscode.json` because each names a published Neovim or VS Code color scheme of the same name, and `preview.png`, a screenshot taken when a theme is published. A new theme has none of them, so it leaves them all out. The boot splash and the login screen take their colors from `colors.toml`, with nothing to ship.)
+- `colors.toml`, the palette. Anarchy generates every app's colors from it when the theme is applied: terminals, btop, Hyprland borders, Neovim, VS Code, the shell, the keyboard backlight, and the rest (from `$ANARCHY_PATH/default/themed/*.tpl`). Don't write those files; a file the theme ships replaces the generated one, so write one only to override it. (Stock themes ship `neovim.lua` and `vscode.json` because each names a published Neovim or VS Code color scheme of the same name, and `preview.png`, a screenshot taken when a theme is published. A new theme has none of them, so it leaves them all out. The boot splash and the login screen take their colors from `colors.toml`, with nothing to ship.)
 - `backgrounds/`, two to four wallpapers named `1-<name>.jpg`, `2-<name>.jpg`, and so on, each at least 1920x1080.
 
 1. Copy the `colors.toml` of a stock theme with the same `mode` (dark or light) from `/usr/share/anarchy/themes/` and change its values. It must keep every key: `mode`, `accent`, `selection`, `muted`, `background`, `dark_background`, `darker_background`, `lighter_background`, `foreground`, `dark_foreground`, `light_foreground`, `bright_foreground`, `red`, `yellow`, `green`, `cyan`, `blue`, `magenta`, `orange`, `brown`, and `bright_` versions of red through magenta. Keep body text readable: `foreground` on `background` at 7:1 contrast or more, `accent` and the colors at 3:1 or more.
@@ -35,7 +35,7 @@ A theme is a directory in `~/.config/anarchy/themes/<slug>/` (the slug becomes t
 ## What a Theme Installed From a Repo May Not Contain
 
 A theme the user wrote by hand in `~/.config/anarchy/themes` is unrestricted, as
-are Omarchy's own themes. From a theme cloned by `anarchy theme install`, Omarchy
+are Anarchy's own themes. From a theme cloned by `anarchy theme install`, Anarchy
 drops only what runs code: any `*.lua` (Hyprland requires a theme's
 `hyprland.lua` at login, Neovim loads `neovim.lua` at startup),
 the terminal configs `alacritty.toml`, `foot.ini`, `ghostty.conf` and
@@ -45,5 +45,5 @@ through `$ANARCHY_PATH/default/themed/*.tpl`, and named on stderr.
 
 Everything else a cloned theme ships is kept, including `btop.theme`,
 `chromium.theme`, `helix.toml`, `keyboard.rgb` and `shell.toml`.
-Omarchy tells a cloned theme from the user's own by the `.git` directory a clone
+Anarchy tells a cloned theme from the user's own by the `.git` directory a clone
 leaves behind.

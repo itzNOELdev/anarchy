@@ -1,17 +1,17 @@
 # Security
 
-Omarchy takes security extremely seriously. This is meant to be an operating system that you can use to do _Real Work_ in the _Real World_, where losing a laptop can't lead to a security emergency. Out of the box, with nothing for you to set up:
+Anarchy takes security extremely seriously. This is meant to be an operating system that you can use to do _Real Work_ in the _Real World_, where losing a laptop can't lead to a security emergency. Out of the box, with nothing for you to set up:
 
-- **The current Omarchy ISO encrypts your system and files.** It uses LUKS, the standard Linux disk encryption. Your disk password protects your files if your computer is lost or stolen. Older installs may have been set up without encryption.
+- **The current Anarchy ISO encrypts your system and files.** It uses LUKS, the standard Linux disk encryption. Your disk password protects your files if your computer is lost or stolen. Older installs may have been set up without encryption.
 - **The firewall is on.** All incoming traffic is blocked except the little a home network needs. See [the firewall](#the-firewall).
-- **Security fixes arrive quickly.** Arch, the distribution Omarchy is built on, is a rolling distribution, so a fix for any vulnerability is available as soon as it's packaged. Run `anarchy update` and you have it.
+- **Security fixes arrive quickly.** Arch, the distribution Anarchy is built on, is a rolling distribution, so a fix for any vulnerability is available as soon as it's packaged. Run `anarchy update` and you have it.
 - **Your software comes from a short list of sources.** See [where your software comes from](#where-your-software-comes-from).
 
 The rest of this chapter is what you can change: your passwords, when the machine asks for them, how to hand a machine on, and Secure Boot. For fingerprint and FIDO2 login, see [hardware authentication](38-hardware-authentication.md).
 
 ## Changing your passwords
 
-An encrypted install has two passwords: one unlocks the drive at boot, the other is for login and `sudo`. Setup makes them the same, and _Update > Password_ in the Omarchy menu (`Super + Space`) changes both together, so they stay the same. It asks for the current drive password, then the new one, changes the drive's, and then sets your login password to match.
+An encrypted install has two passwords: one unlocks the drive at boot, the other is for login and `sudo`. Setup makes them the same, and _Update > Password_ in the Anarchy menu (`Super + Space`) changes both together, so they stay the same. It asks for the current drive password, then the new one, changes the drive's, and then sets your login password to match.
 
 - On a machine without drive encryption, it changes just your login password.
 - If a change is interrupted, run _Update > Password_ again. It asks for the password that unlocks the drive now, finishes the change, and sets your login password to it.
@@ -23,7 +23,7 @@ Sometimes you want `sudo` to stop asking, most often when an AI agent is doing a
 
 Timed access expires automatically, including immediately after resuming from a suspend that crossed the deadline. Restarting the computer ends it early. Permanent access survives reboots and stays enabled until you disable it.
 
-An Omarchy update can end timed access early. And if the command reports an authorization or cleanup error, resolve it before trying again: an error does not mean passwordless access is off.
+An Anarchy update can end timed access early. And if the command reports an authorization or cleanup error, resolve it before trying again: an error does not mean passwordless access is off.
 
 Be clear-eyed about this one: while it's on, anything running as your user can do anything as root without being asked. That's the whole point, and it's also the whole risk.
 
@@ -39,7 +39,7 @@ Every computer with a TPM, the security chip built into most laptops since 2016,
 
 The key works without a passphrase or a prompt, and its file is useless on any other machine, so it can't be copied off and used elsewhere. A program running as you on this computer can still use it while it runs. TPM keys are ECDSA, not Ed25519, which GitHub and OpenSSH both accept.
 
-A computer without a TPM, such as an Apple Silicon Mac, gets no key from Omarchy. Bring your own, with a passphrase.
+A computer without a TPM, such as an Apple Silicon Mac, gets no key from Anarchy. Bring your own, with a passphrase.
 
 To use the key between your computers, sign in with `gh auth login` to show Publish and Revoke in the SSH menu.
 
@@ -55,9 +55,9 @@ GitHub removes keys that haven't been used with it for a year. A computer that o
 
 ## SSH agent
 
-On a computer with a TPM, Omarchy runs an SSH agent out of the box: the TPM agent, which holds this computer's key. Other keys you add with `ssh-add` go on to OpenSSH's own agent behind it, so one agent serves both, and you type a key's passphrase once per login.
+On a computer with a TPM, Anarchy runs an SSH agent out of the box: the TPM agent, which holds this computer's key. Other keys you add with `ssh-add` go on to OpenSSH's own agent behind it, so one agent serves both, and you type a key's passphrase once per login.
 
-If you set up the older gcr agent before, Omarchy left it alone. Pick _Setup > Security > SSH > Switch SSH to TPM_ to move over, then log out and back in. It creates this computer's key, and if `~/.ssh/config` sends ssh to gcr, it points that line at the TPM agent and keeps the old file as `~/.ssh/config.bak`. Run `ssh-add path/to/private-key` after each login to unlock a key that gcr used to unlock from your keyring.
+If you set up the older gcr agent before, Anarchy left it alone. Pick _Setup > Security > SSH > Switch SSH to TPM_ to move over, then log out and back in. It creates this computer's key, and if `~/.ssh/config` sends ssh to gcr, it points that line at the TPM agent and keeps the old file as `~/.ssh/config.bak`. Run `ssh-add path/to/private-key` after each login to unlock a key that gcr used to unlock from your keyring.
 
 If you use 1Password for SSH, its `IdentityAgent` line in `~/.ssh/config` sends ssh past this computer's key, and `anarchy security ssh key` says so. Remove that line to use the TPM key, or keep both: `~/.config/systemd/user/ssh-tpm-agent.service.d/10-anarchy.conf` shows how to let the TPM agent reach 1Password's keys too.
 
@@ -75,39 +75,39 @@ The firewall is on by default and blocks all incoming traffic, with a few except
 Two more things are locked down that you might expect to be open:
 
 - **SSH is off** until you turn it on via _Setup > Security > SSH > Allow SSH Logins_, which authorizes your SSH key, turns off password logins, and only then opens port 22 (rate limited against brute force). _Stop SSH Logins_ in the same menu turns it off again.
-- **Docker can't open ports to the world by accident.** Omarchy uses the [ufw-docker](https://github.com/chaifeng/ufw-docker) setup to keep your containers from being exposed.
+- **Docker can't open ports to the world by accident.** Anarchy uses the [ufw-docker](https://github.com/chaifeng/ufw-docker) setup to keep your containers from being exposed.
 
 ## Where your software comes from
 
-By default, Omarchy only relies on packages from Arch's own core/extra/multilib repositories (Arch Linux ARM's on ARM machines) and its own Omarchy Package Repository. You can install software from the AUR, but the base install doesn't. Only a few optional installs, like the third-party browsers, pull from the AUR.
+By default, Anarchy only relies on packages from Arch's own core/extra/multilib repositories (Arch Linux ARM's on ARM machines) and its own Anarchy Package Repository. You can install software from the AUR, but the base install doesn't. Only a few optional installs, like the third-party browsers, pull from the AUR.
 
-Omarchy's distribution infrastructure (the ISOs, the Omarchy packages, the Arch mirror) is hosted on Cloudflare's CDN, behind its DDoS protection, which keeps it available. Everything is signed, see [signing keys](#signing-keys).
+Anarchy's distribution infrastructure (the ISOs, the Anarchy packages, the Arch mirror) is hosted on Cloudflare's CDN, behind its DDoS protection, which keeps it available. Everything is signed, see [signing keys](#signing-keys).
 
 ## Passing on a machine you've already used
 
-If you're handing your machine over to someone else, you don't have to reinstall it. Run _Remove > Factory Reset_ in the Omarchy menu, type `reset` to confirm, enter your drive encryption password if asked, and reboot.
+If you're handing your machine over to someone else, you don't have to reinstall it. Run _Remove > Factory Reset_ in the Anarchy menu, type `reset` to confirm, enter your drive encryption password if asked, and reboot.
 
 That wipes every user account and everything in `/home`, throws away all the packages and system changes you made since installation, and clears the machine's identity: network connections, host keys, and all. What comes back up is the setup wizard from the first boot, ready for its new owner to enter their own name and a password, which also unlocks the drive if it's encrypted.
 
 Three things to know first:
 
-- It works by restoring the baseline [snapshot](48-system-snapshots.md) the installer takes, so it's only available on machines installed from the Omarchy ISO.
+- It works by restoring the baseline [snapshot](48-system-snapshots.md) the installer takes, so it's only available on machines installed from the Anarchy ISO.
 - Factory reset is not a secure erase. On an unencrypted drive it deletes your files, and on an encrypted one it changes the password without re-encrypting what was there. If the data was sensitive, use the drive manufacturer's secure erase procedure before reinstalling and handing the machine over.
 - If you turned on Secure Boot, [turn it off](#turn-off-secure-boot) before the reset. A machine that was moved to systemd-boot for Secure Boot goes back to its original bootloader, so its next owner sets Secure Boot up from the start.
 
 ## Signing Keys
 
-Every Omarchy ISO and package is signed, so you can check that what you downloaded is what Omarchy published. The public key for all ISO signatures and Omarchy repo packages is `40DFB630FF42BCFFB047046CF0134EE680CAC571` ([verify at openpgp.org](https://keys.openpgp.org/search?q=pkgs%40omarchy.org)). The `anarchy/anarchy-keyring` package contains it as well, and is how any future key change reaches your machine.
+Every Anarchy ISO and package is signed, so you can check that what you downloaded is what Anarchy published. The public key for all ISO signatures and Anarchy repo packages is `40DFB630FF42BCFFB047046CF0134EE680CAC571` ([verify at openpgp.org](https://keys.openpgp.org/search?q=pkgs%40omarchy.org)). The `anarchy/anarchy-keyring` package contains it as well, and is how any future key change reaches your machine.
 
 You can find the signature for any ISO release by adding `.sig` to its URL, like `https://iso.omarchy.org/omarchy-x.x.x-x86.iso.sig`, `https://iso.omarchy.org/omarchy-x.x.x-aarch64.iso.sig`, or `https://iso.omarchy.org/omarchy-x.x.x-snapdragon.iso.sig`. The China edition's ISOs start with `anarchy-cn` instead, like `https://iso.omarchy.cn/omarchy-cn-x.x.x-x86.iso.sig`.
 
 ## Secure Boot
 
-Secure Boot makes your computer check that the bootloader (the small program that starts Omarchy) and the kernel are signed before it starts them, so nothing tampered with can load at boot. You don't need it for everyday use, but some games do, like [Fortnite](23-gaming.md#fortnite).
+Secure Boot makes your computer check that the bootloader (the small program that starts Anarchy) and the kernel are signed before it starts them, so nothing tampered with can load at boot. You don't need it for everyday use, but some games do, like [Fortnite](23-gaming.md#fortnite).
 
 It works on most Intel and AMD PCs, and on UEFI ARM64 machines with TPM 2.0, ARM SMMU, and the signed ARM64 kernel (`linux-anarchy-efi-signed`, such as supported Snapdragon laptops). It isn't available on Macs, the Raspberry Pi, the Steam Deck, the HP ZBook Ultra G3a 16, or ARM machines without TPM 2.0 or UEFI Secure Boot key management. The ZBook needs a sleep workaround that conflicts with Secure Boot.
 
-The easiest way to set it up is _Setup > Security > Secure Boot_ in the Omarchy menu (`Super + Space`), which walks you through everything below and reopens after each reboot. If that menu item isn't there, Secure Boot isn't available on this install. The steps below are the same thing done by hand.
+The easiest way to set it up is _Setup > Security > Secure Boot_ in the Anarchy menu (`Super + Space`), which walks you through everything below and reopens after each reboot. If that menu item isn't there, Secure Boot isn't available on this install. The steps below are the same thing done by hand.
 
 Several steps happen in your UEFI settings, the firmware setup screen that used to be called the BIOS. `systemctl reboot --firmware-setup` restarts straight into it.
 
@@ -124,7 +124,7 @@ Then check each of these:
 - **Up to date?** Run `anarchy update` and reboot if it asks you to.
 - **TPM 2.0 and IOMMU on?** In your UEFI settings, turn on **TPM 2.0**, the security chip in your computer (often called Intel PTT or AMD fTPM), and **IOMMU**, which fences off what devices can reach in memory (Intel VT-d or AMD-Vi).
 - **Can you clear the Secure Boot keys?** Your UEFI settings must let you. Some laptops, like many Razer Blades, don't, and can't use Secure Boot yet.
-- **Still on Limine with an MBR disk?** Before Omarchy can switch to systemd-boot for Secure Boot, the disk holding your EFI system partition must use GPT. The switch stops before making changes if it finds MBR (`dos`).
+- **Still on Limine with an MBR disk?** Before Anarchy can switch to systemd-boot for Secure Boot, the disk holding your EFI system partition must use GPT. The switch stops before making changes if it finds MBR (`dos`).
 - **Which bootloader?** Run `anarchy boot backend`. If it says `limine`, you have to use the menu rather than the steps below, because it first moves your computer to systemd-boot, the bootloader Secure Boot needs. That takes two reboots and can't be undone. The move deletes your older snapshots, and Windows may drop off the boot menu, so make sure your computer's own boot menu can start Windows before you begin.
 
 ### Turn on Secure Boot
@@ -137,15 +137,15 @@ Then check each of these:
 
    If it prints nothing, you're ready. If it reports a problem, fix it (see [Troubleshooting](#troubleshooting)) and run the check again.
 
-2. If you've already set up Omarchy Secure Boot and kept its keys, or you manage your keys with `sbctl`, skip to step 3. If you rely on other custom Secure Boot keys, stop here and check with whoever manages those keys. Clearing them can stop another operating system from booting. Otherwise, reboot into your UEFI settings with `systemctl reboot --firmware-setup`, clear all Secure Boot keys as shown in the table below, then save and exit.
+2. If you've already set up Anarchy Secure Boot and kept its keys, or you manage your keys with `sbctl`, skip to step 3. If you rely on other custom Secure Boot keys, stop here and check with whoever manages those keys. Clearing them can stop another operating system from booting. Otherwise, reboot into your UEFI settings with `systemctl reboot --firmware-setup`, clear all Secure Boot keys as shown in the table below, then save and exit.
 
-3. Back in Omarchy, enroll the Secure Boot keys:
+3. Back in Anarchy, enroll the Secure Boot keys:
 
    ```bash
    sudo anarchy boot secure enable
    ```
 
-   On the Snapdragon X2 HP OmniBook Ultra 14, reboot straight into UEFI settings with `systemctl reboot --firmware-setup` and set **Secure Boot** to **Enabled** before booting Omarchy. On the first boot immediately after **Clear All Secure Boot Keys**, HP firmware can wipe newly enrolled keys once (even when entering UEFI directly); if UEFI still shows **Platform Key: Not Enrolled**, exit without saving, re-enroll once more, then enable **Secure Boot** in UEFI. On other models, reboot normally.
+   On the Snapdragon X2 HP OmniBook Ultra 14, reboot straight into UEFI settings with `systemctl reboot --firmware-setup` and set **Secure Boot** to **Enabled** before booting Anarchy. On the first boot immediately after **Clear All Secure Boot Keys**, HP firmware can wipe newly enrolled keys once (even when entering UEFI directly); if UEFI still shows **Platform Key: Not Enrolled**, exit without saving, re-enroll once more, then enable **Secure Boot** in UEFI. On other models, reboot normally.
 
 4. Most computers switch Secure Boot on by themselves after this. If yours doesn't, turn it on in your UEFI settings. On ASUS boards, also set **OS Type** to **Windows UEFI Mode**.
 
@@ -174,7 +174,7 @@ Choose the option that clears **all** keys. Don't choose **Restore Factory Keys*
 
 ### Windows and BitLocker
 
-BitLocker is Windows' disk encryption, and it can demand its recovery key when the boot setup changes. So if you also use Windows with BitLocker, suspend it while you set up Secure Boot. (Suspending is enough here. Installing Omarchy next to Windows is different: for that, BitLocker has to be [turned off completely](04-dual-boot-install.md#bitlocker).)
+BitLocker is Windows' disk encryption, and it can demand its recovery key when the boot setup changes. So if you also use Windows with BitLocker, suspend it while you set up Secure Boot. (Suspending is enough here. Installing Anarchy next to Windows is different: for that, BitLocker has to be [turned off completely](04-dual-boot-install.md#bitlocker).)
 
 First, save your 48-digit recovery key somewhere other than this computer. Then, before changing any UEFI settings, open a terminal as administrator in Windows and run:
 
@@ -192,7 +192,7 @@ manage-bde -protectors -enable C:
 
 1. If you use Windows with BitLocker, [suspend it](#windows-and-bitlocker) first.
 2. Reboot into your UEFI settings with `systemctl reboot --firmware-setup` and set **Secure Boot** to **Disabled**.
-3. Back in Omarchy, run:
+3. Back in Anarchy, run:
 
    ```bash
    sudo anarchy boot secure disable
@@ -204,11 +204,11 @@ manage-bde -protectors -enable C:
 
 | Problem | Fix |
 |---|---|
-| The check mentions DKMS modules | DKMS modules are drivers your computer built itself, and Secure Boot can't load those. Remove the `-dkms` package it names and its leftover folder in `/var/lib/dkms`, or replace it with Omarchy's signed version, such as `linux-anarchy-nvidia-open` for `nvidia-open-dkms`. For Xbox controllers, run `anarchy install gaming xbox-controllers`. Signed drivers need `linux-anarchy` to be your only kernel, and not held back from updates. |
+| The check mentions DKMS modules | DKMS modules are drivers your computer built itself, and Secure Boot can't load those. Remove the `-dkms` package it names and its leftover folder in `/var/lib/dkms`, or replace it with Anarchy's signed version, such as `linux-anarchy-nvidia-open` for `nvidia-open-dkms`. For Xbox controllers, run `anarchy install gaming xbox-controllers`. Signed drivers need `linux-anarchy` to be your only kernel, and not held back from updates. |
 | TPM 2.0 is missing | Turn on **TPM 2.0** (Intel PTT or AMD fTPM) in your UEFI settings. If there's a PCR bank setting, choose **SHA-256**. |
 | IOMMU is unavailable | Turn on **Intel VT-d** or **AMD-Vi** in your UEFI settings. |
 | `iommu.passthrough=0 missing or overridden` | Run `sudo anarchy boot rebuild` and reboot. |
 | An `immutable` key error during enrollment | Your firmware may have cleared only one key. If you're setting up with new keys, use the option that clears **all** Secure Boot keys. |
 | `SecureBoot=0` after rebooting | Turn on **Secure Boot** in your UEFI settings. On ASUS boards, also set **OS Type** to **Windows UEFI Mode**. |
-| An `extra signature` error | Another tool, such as `sbctl sign`, re-signed Omarchy's boot files. Run `sudo anarchy boot secure status` and use `sudo sbctl remove-file <path>` for each path listed on the `sbctl tracking` line. If the error names the kernel, reinstall it with `sudo pacman -S linux-anarchy`. If it names the loader, run `sudo pacman -S systemd-boot-anarchy-signed`. Then run `sudo anarchy boot rebuild`. Don't use `sbctl sign` on Omarchy's files. |
+| An `extra signature` error | Another tool, such as `sbctl sign`, re-signed Anarchy's boot files. Run `sudo anarchy boot secure status` and use `sudo sbctl remove-file <path>` for each path listed on the `sbctl tracking` line. If the error names the kernel, reinstall it with `sudo pacman -S linux-anarchy`. If it names the loader, run `sudo pacman -S systemd-boot-anarchy-signed`. Then run `sudo anarchy boot rebuild`. Don't use `sbctl sign` on Anarchy's files. |
 | Factory reset or snapshot restore refuses to run | [Turn off Secure Boot](#turn-off-secure-boot) first. |

@@ -6,7 +6,7 @@ Read this before setting environment variables or changing idle, power, language
 
 - Shell aliases, functions, and exports for terminals go in `~/.bashrc`. Updates never overwrite it.
 - Variables the whole desktop should see go in a file in `~/.config/uwsm/env.d/` (e.g. `~/.config/uwsm/env.d/20-mine`, with `export NAME=value` lines). They take effect at the next login. These files run before the desktop starts, so a shell error in one sends the user back to the login screen: keep the syntax plain, and tell the user that moving the file out of `env.d` undoes it.
-- Omarchy's own session defaults (`TERMINAL=xdg-terminal-exec`, `EDITOR="anarchy-launch-editor --inline"`, and so on) are in `$ANARCHY_PATH/default/uwsm/default`; override them in `env.d` rather than editing `~/.config/uwsm/default`.
+- Anarchy's own session defaults (`TERMINAL=xdg-terminal-exec`, `EDITOR="anarchy-launch-editor --inline"`, and so on) are in `$ANARCHY_PATH/default/uwsm/default`; override them in `env.d` rather than editing `~/.config/uwsm/default`.
 
 ## Toggles
 
@@ -25,7 +25,7 @@ A scheduled night light needs hyprsunset running from login: set the profiles in
 ## Language, Region, and Time
 
 ```bash
-anarchy language [<code>|list]     # Display language of Omarchy and its apps
+anarchy language [<code>|list]     # Display language of Anarchy and its apps
 anarchy region formats [<code>|list|default]  # How dates, times, numbers, and units are written
 anarchy menu timezone              # Pick the timezone
 anarchy weather location --set <place>
@@ -82,11 +82,11 @@ These are interactive: run them in a terminal the user can see.
 
 ## Updates, Snapshots, and Recovery
 
-Always update with `anarchy update`, never `pacman -Syu` or `yay -Syu`: Omarchy's update takes a snapshot first and runs its migrations and config updates with the new packages, and Omarchy blocks a direct system upgrade.
+Always update with `anarchy update`, never `pacman -Syu` or `yay -Syu`: Anarchy's update takes a snapshot first and runs its migrations and config updates with the new packages, and Anarchy blocks a direct system upgrade.
 
 ```bash
 anarchy update                        # Snapshot, packages, migrations, config updates
-anarchy channel set <stable|rc|edge>  # Which Omarchy release stream to follow
+anarchy channel set <stable|rc|edge>  # Which Anarchy release stream to follow
 anarchy update firmware
 anarchy setup factory reset           # Back to a fresh install (destructive; confirm with the user first)
 ```

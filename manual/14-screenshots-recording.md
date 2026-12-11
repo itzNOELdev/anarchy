@@ -15,7 +15,7 @@ Everything you can grab off the screen hangs off the `Print Screen` key. One key
 
 ## Screenshots
 
-Hit `Print Screen` (or `Super + Ctrl + Alt + C`) and Omasnap, Omarchy's screenshot tool, captures the focused monitor before its overlay appears, so nothing shifts under you while you aim. Drag a freeform region, click a window to capture it, or click open space to capture the whole monitor. Press `S` before drawing to capture a scrolling region. Changed your mind? Hit the same key again to dismiss Omasnap.
+Hit `Print Screen` (or `Super + Ctrl + Alt + C`) and Omasnap, Anarchy's screenshot tool, captures the focused monitor before its overlay appears, so nothing shifts under you while you aim. Drag a freeform region, click a window to capture it, or click open space to capture the whole monitor. Press `S` before drawing to capture a scrolling region. Changed your mind? Hit the same key again to dismiss Omasnap.
 
 After you select an area, Omasnap saves the capture, copies it to the clipboard, and shows a notification with its thumbnail, like a saved screen recording does. Choose Open to view the saved shot in your image viewer, or Edit to annotate it.
 
@@ -42,11 +42,11 @@ These bindings only exist while Omasnap is open, so they can't collide with anyt
 
 ## Screen recording
 
-`Alt + Print Screen` opens _Trigger > Capture > Screenrecord_, which asks what you want on the soundtrack: no audio, desktop audio, desktop plus microphone, or desktop plus microphone plus webcam. That last one only shows up if you actually have a camera plugged in. Pick one and Omarchy's recording picker lets you drag a region or click a window or monitor. To skip the menu and record with no audio right away, hit `Super + Shift + Ctrl + Alt + C`.
+`Alt + Print Screen` opens _Trigger > Capture > Screenrecord_, which asks what you want on the soundtrack: no audio, desktop audio, desktop plus microphone, or desktop plus microphone plus webcam. That last one only shows up if you actually have a camera plugged in. Pick one and Anarchy's recording picker lets you drag a region or click a window or monitor. To skip the menu and record with no audio right away, hit `Super + Shift + Ctrl + Alt + C`.
 
 The result is an MP4 in `~/Videos`, named `screenrecording-2026-08-13_14-22-05.mp4`. Set `ANARCHY_SCREENRECORD_DIR` to change that, but note that unlike the screenshot directory, this one has to exist already, or the recording refuses to start.
 
-Recording runs on gpu-screen-recorder, which encodes on the GPU at 60fps and falls back to the CPU if it has to. Anything larger than 4K is recorded at 4K, so the file plays everywhere. On GPUs it doesn't support, such as Apple Silicon's, Omarchy records with wf-recorder instead.
+Recording runs on gpu-screen-recorder, which encodes on the GPU at 60fps and falls back to the CPU if it has to. Anything larger than 4K is recorded at 4K, so the file plays everywhere. On GPUs it doesn't support, such as Apple Silicon's, Anarchy records with wf-recorder instead.
 
 While you're recording, a little indicator shows up in the top bar. Click it to stop. You can also stop with `Alt + Print Screen` again, or with the _Stop Screenrecording_ entry under _Trigger > Capture > Screenrecord_, which only appears while something is actually recording.
 
@@ -67,7 +67,7 @@ You can also call it directly with `anarchy capture webcam resize small`, or `re
 
 ## Sharing your screen in a call
 
-When you hit the share button in a video call, whether that's in Google Meet, Zoom, Teams, or Slack in the browser or as a web app, Omarchy opens its own picker and asks what the other side should see. It follows your theme, and shows a preview of every choice.
+When you hit the share button in a video call, whether that's in Google Meet, Zoom, Teams, or Slack in the browser or as a web app, Anarchy opens its own picker and asks what the other side should see. It follows your theme, and shows a preview of every choice.
 
 1. Start sharing from the call, the same way you would on any other system.
 2. Pick what to share: one of your screens (that's the tab the picker opens on), a single window, or a region you drag out.

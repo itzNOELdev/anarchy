@@ -1,23 +1,23 @@
 ---
 name: anarchy
 description: >
-  REQUIRED for end-user customization of an Omarchy desktop, and when editing ANY file in ~/.config/
+  REQUIRED for end-user customization of an Anarchy desktop, and when editing ANY file in ~/.config/
   (hypr, anarchy, alacritty, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
   rules, gaps, borders, blur, opacity, animations, workspaces, the bar, dock and widgets, themes, fonts,
   backgrounds, terminal config, default apps (browser, terminal, editor), web apps, installing software,
   environment variables, keyboard layouts, language, power profiles, night light, idle, lock screen,
-  screenshots, screen recording, reminders, and user-facing anarchy commands. Not for Omarchy source
+  screenshots, screen recording, reminders, and user-facing anarchy commands. Not for Anarchy source
   development (`anarchy dev link`). Making a new theme, shell plugin, or app follows
   anarchy-make-theme, anarchy-make-plugin, or anarchy-make-app instead, and
   reporting a bug or contributing upstream follows anarchy-contribute.
 ---
 
-# Omarchy Skill
+# Anarchy Skill
 
-Manage [Omarchy](https://omarchy.org/) Linux systems - a beautiful, fun, agentic Arch Linux distribution with Hyprland.
+Manage [Anarchy](https://omarchy.org/) Linux systems - a beautiful, fun, agentic Arch Linux distribution with Hyprland.
 
 This skill is for end-user customization on installed systems.
-It is not for contributing to Omarchy source code.
+It is not for contributing to Anarchy source code.
 
 ## Topic Guides
 
@@ -25,7 +25,7 @@ Deeper instructions for common areas live next to this file. Read the
 matching guide before starting:
 
 - [`hyprland.md`](hyprland.md) - keybindings, monitors, window look and feel, keyboard and touchpad, window rules
-- [`shell.md`](shell.md) - the Omarchy shell: bar layout, dock, built-in widgets, idle behavior
+- [`shell.md`](shell.md) - the Anarchy shell: bar layout, dock, built-in widgets, idle behavior
 - [`theming.md`](theming.md) - switching and tweaking themes, backgrounds, fonts, icons, and the boot screen
 - [`apps.md`](apps.md) - default apps, web app and TUI launchers, installing and removing software
 - [`system.md`](system.md) - environment variables, toggles, language, power, network, audio, security, updates
@@ -49,7 +49,7 @@ overwritten on the next `anarchy update`.
 ├── config/                 # Default config templates
 ├── themes/                 # Stock themes
 ├── default/                # System defaults
-├── shell/                  # Omarchy shell source and defaults
+├── shell/                  # Anarchy shell source and defaults
 └── install/                # Installation scripts
 ```
 
@@ -64,12 +64,12 @@ overwritten on the next `anarchy update`.
 - `~/.config/anarchy/themes/<custom-name>/` - Custom themes
 - `~/.config/anarchy/hooks/` - Custom automation hooks
 
-If the request is to develop Omarchy itself, this skill is out of scope. Follow repository development instructions instead of this skill.
+If the request is to develop Anarchy itself, this skill is out of scope. Follow repository development instructions instead of this skill.
 
 ## Privilege Escalation
 
 For an interactive script or command run in a visible terminal, use `sudo` for
-privileged work. Omarchy may grant passwordless `sudo` access to particular
+privileged work. Anarchy may grant passwordless `sudo` access to particular
 commands, and the terminal is the appropriate place to request a password
 when one is needed.
 
@@ -78,7 +78,7 @@ enter a password there, such as a command launched by an agent or a graphical
 background process. Do not replace `sudo` with `pkexec` merely because a
 command changes system state.
 
-The one exception is installing an app Omarchy curates (a coding agent, an
+The one exception is installing an app Anarchy curates (a coding agent, an
 _Install > CLI_ tool, `gh`, an AI desktop app): use `anarchy-pkg-add-curated`,
 from a terminal or not. Its polkit action is what lets the machine's own
 session install without a password while SSH still asks, which `sudo` can't
@@ -96,13 +96,13 @@ The reason appears only on a prompt whose command line matches the one you gave 
 
 ## System Architecture
 
-Omarchy is built on:
+Anarchy is built on:
 
 | Component | Purpose | Config Location |
 |-----------|---------|-----------------|
 | **Arch Linux** | Base OS | `/etc/`, `~/.config/` |
 | **Hyprland** | Wayland compositor/WM | `~/.config/hypr/` |
-| **Omarchy shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/anarchy/shell.json` |
+| **Anarchy shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/anarchy/shell.json` |
 | **Launcher/menus** | Quickshell menu | `~/.config/anarchy/extensions/anarchy-menu.jsonc` |
 | **foot** (default), Alacritty, Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
@@ -111,7 +111,7 @@ The default apps are foot, Google Chrome, Plain (editor), Folio (files), and Oma
 
 ## Command Discovery
 
-Omarchy ships a single `anarchy` CLI that dispatches to all `anarchy-*` binaries via `anarchy <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `anarchy-*` binaries still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `anarchy-debug --no-sudo --print` directly. On a package install it lives outside the directory the `anarchy` router searches, so `anarchy debug` can fail there with "Unknown Omarchy command".
+Anarchy ships a single `anarchy` CLI that dispatches to all `anarchy-*` binaries via `anarchy <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `anarchy-*` binaries still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `anarchy-debug --no-sudo --print` directly. On a package install it lives outside the directory the `anarchy` router searches, so `anarchy debug` can fail there with "Unknown Anarchy command".
 
 ```bash
 # List every documented command and its summary (--all includes hidden commands)
@@ -166,7 +166,7 @@ Run `anarchy --help` for the full list. The most common groups:
 ## Configuration Locations
 
 Hyprland config lives in `~/.config/hypr/` — see [`hyprland.md`](hyprland.md).
-The Omarchy shell (bar, notifications, plugins, idle) is configured in
+The Anarchy shell (bar, notifications, plugins, idle) is configured in
 `~/.config/anarchy/shell.json` — see [`shell.md`](shell.md).
 
 ### Terminals
@@ -211,7 +211,7 @@ cp ~/.config/hypr/bindings.lua ~/.config/hypr/bindings.lua.bak.$(date +%s)
 
 # 4. Apply changes
 # - Hyprland: auto-reloads on save, but MUST validate with `hyprctl reload` and `hyprctl configerrors`
-# - Omarchy shell: shell.json and user plugin code under ~/.config/anarchy/plugins/ hot-reload on save
+# - Anarchy shell: shell.json and user plugin code under ~/.config/anarchy/plugins/ hot-reload on save
 # - Menus/launcher: ~/.config/anarchy/extensions/anarchy-menu.jsonc hot-reloads on save
 # - Terminals: apply with `anarchy restart terminal` (reloads running terminals; foot picks changes up in new windows)
 ```
@@ -235,7 +235,7 @@ anarchy refresh hyprland
 
 ```bash
 anarchy update                  # Full system update
-anarchy version                 # Show Omarchy version
+anarchy version                 # Show Anarchy version
 anarchy-debug --no-sudo --print # Debug info (ALWAYS use these flags)
 anarchy system lock             # Lock screen
 anarchy system shutdown         # Shutdown
@@ -261,10 +261,10 @@ anarchy refresh <app>
 # eg. `anarchy refresh config hypr/hyprland.lua` will refresh ~/.config/hypr/hyprland.lua
 anarchy refresh config <config-file>
 
-# Reset every Omarchy config in $HOME to defaults (destructive)
+# Reset every Anarchy config in $HOME to defaults (destructive)
 anarchy reinstall configs
 
-# Reinstall all Omarchy packages and reset every config (nuclear option;
+# Reinstall all Anarchy packages and reset every config (nuclear option;
 # interactive, needs sudo and a visible terminal, offers a reboot)
 anarchy reinstall
 ```
@@ -298,7 +298,7 @@ anarchy reminder clear
 
 ## Out of Scope
 
-This skill intentionally does not cover Omarchy source development. Do not use this skill for:
+This skill intentionally does not cover Anarchy source development. Do not use this skill for:
 - Editing files in `/usr/share/anarchy/` (`bin/`, `config/`, `default/`, `shell/`, `themes/`, etc.)
 - Creating or editing migrations
 - Running `anarchy dev ...` commands
@@ -330,4 +330,4 @@ This skill intentionally does not cover Omarchy source development. Do not use t
 - "Lock after ten minutes" -> Set `idle.lock` to `600` in `~/.config/anarchy/shell.json`
 - "Reset shell/bar to defaults" -> `anarchy refresh shell`
 - "Record my screen" -> `anarchy screenrecord --fullscreen`, then `anarchy screenrecord --stop-recording` (see `capture.md`)
-- "Report this bug to Omarchy" -> Follow the anarchy-contribute skill
+- "Report this bug to Anarchy" -> Follow the anarchy-contribute skill

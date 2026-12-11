@@ -2,7 +2,7 @@
 
 Read this before authoring or modifying laptop speaker tunings under `default/audio/tunings/`. Architecture details live in [`docs/audio-tuning.md`](../../docs/audio-tuning.md).
 
-## Author in Omarchy's Native Format
+## Author in Anarchy's Native Format
 
 Always build and test tunings directly through `anarchy-audio-tuning` rather than dropping a standalone config into `~/.config/pipewire/filter-chain.conf.d/` or registering a WirePlumber smart filter.
 

@@ -1,22 +1,22 @@
 ---
 name: anarchy-contribute
 description: >
-  Report an Omarchy bug, suggest a feature, or submit a fix upstream to omacom/omarchy: deciding whether it is Omarchy's bug at all, where it belongs (issue, Discussions, Discord), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Omarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Omarchy.
+  Report an Anarchy bug, suggest a feature, or submit a fix upstream to omacom/omarchy: deciding whether it is Anarchy's bug at all, where it belongs (issue, Discussions, Discord), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Anarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Anarchy.
 ---
 
-# Contributing to Omarchy
+# Contributing to Anarchy
 
-Omarchy lives at https://github.com/omacom/omarchy. Route each request to the right place:
+Anarchy lives at https://github.com/omacom/omarchy. Route each request to the right place:
 
 - **Verified bugs** -> GitHub issues. Issues are for validated bugs only, not support requests.
 - **Feature ideas and suggestions** -> https://github.com/omacom/omarchy/discussions/categories/suggestions
-- **Support and "is this a bug?" questions** -> the Discord community at https://omarchy.org/discord. Start here when the problem isn't clearly a bug in Omarchy itself.
+- **Support and "is this a bug?" questions** -> the Discord community at https://omarchy.org/discord. Start here when the problem isn't clearly a bug in Anarchy itself.
 
-## Is It Even Omarchy's Bug?
+## Is It Even Anarchy's Bug?
 
-Be strict here. Omarchy is a configuration layer over Arch Linux, so a bug inside a third-party application — a file manager, a browser, a GNOME or Qt library — is almost always an upstream bug in **that** project, not in Omarchy.
+Be strict here. Anarchy is a configuration layer over Arch Linux, so a bug inside a third-party application — a file manager, a browser, a GNOME or Qt library — is almost always an upstream bug in **that** project, not in Anarchy.
 
-Omarchy's sphere of control is roughly:
+Anarchy's sphere of control is roughly:
 
 - the `anarchy-*` commands
 - the Quickshell shell and its plugins
@@ -25,17 +25,17 @@ Omarchy's sphere of control is roughly:
 - its install and migration scripts
 - how it packages and configures what it installs
 
-A bug in a program Omarchy merely installs is **not** an Omarchy bug unless Omarchy's own packaging or configuration is implicated. If it is not Omarchy's, say so and stop. Suggesting the right upstream project is useful; filing there yourself is not part of this.
+A bug in a program Anarchy merely installs is **not** an Anarchy bug unless Anarchy's own packaging or configuration is implicated. If it is not Anarchy's, say so and stop. Suggesting the right upstream project is useful; filing there yourself is not part of this.
 
 ## Three Conditions, All Required
 
-1. **It is a verified bug in Omarchy's sphere**, established on evidence.
+1. **It is a verified bug in Anarchy's sphere**, established on evidence.
 2. **The user has explicitly agreed.** Show them the exact title and body you propose, and wait for a yes. Never file unprompted.
 3. **The machine can file it** — `gh auth status` must succeed. If `gh` is missing or unauthenticated, do not install or authenticate it. Say so, and hand the user the finished text to submit themselves.
 
 ## Gather the Details
 
-The bug template asks for system details (CPU, GPU, Omarchy version), a description with steps to reproduce, and diagnostics:
+The bug template asks for system details (CPU, GPU, Anarchy version), a description with steps to reproduce, and diagnostics:
 
 ```bash
 anarchy version

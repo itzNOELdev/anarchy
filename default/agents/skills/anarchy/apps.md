@@ -19,9 +19,9 @@ Read this before changing which app opens something, adding a web app or TUI lau
 
 Each `anarchy default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. `anarchy install terminal <name>` installs a terminal and switches to it; `anarchy install browser <name>` only installs, so change the browser with `anarchy default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `anarchy-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.
 
-`xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Omarchy's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `anarchy-browser.desktop`, which opens them in whichever browser is the default.
+`xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Anarchy's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `anarchy-browser.desktop`, which opens them in whichever browser is the default.
 
-Omarchy also ships Omacalc, Omacut (video trimming), Hype (presentations), Monologue (webcam recording), Signed (PDF signing), Obsidian, LibreOffice, Pinta, LocalSend, Fantasi (image and media models), Flowtunes (endless music from the local music model), btop (Activity), and the HEY, ChatGPT and Grok web apps. `anarchy menu keybindings --print` shows which of them have hotkeys.
+Anarchy also ships Omacalc, Omacut (video trimming), Hype (presentations), Monologue (webcam recording), Signed (PDF signing), Obsidian, LibreOffice, Pinta, LocalSend, Fantasi (image and media models), Flowtunes (endless music from the local music model), btop (Activity), and the HEY, ChatGPT and Grok web apps. `anarchy menu keybindings --print` shows which of them have hotkeys.
 
 ## Web Apps and TUIs
 
@@ -39,13 +39,13 @@ Run either without arguments for an interactive prompt. To put one on a key, use
 ## Installing and Removing Software
 
 ```bash
-anarchy pkg add <pkg...>          # From the Arch and Omarchy repos
+anarchy pkg add <pkg...>          # From the Arch and Anarchy repos
 anarchy pkg aur add <pkg...>      # From the AUR
 anarchy pkg drop <pkg...>         # Remove packages
 anarchy pkg install / pkg remove  # Fuzzy pickers for browsing what to add or remove
 ```
 
-Curated installers set an app up the Omarchy way (theme, defaults, launcher), and most have a matching `anarchy remove ...`:
+Curated installers set an app up the Anarchy way (theme, defaults, launcher), and most have a matching `anarchy remove ...`:
 
 ```bash
 anarchy install browser firefox

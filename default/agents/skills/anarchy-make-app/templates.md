@@ -1,8 +1,8 @@
-# Omarchy App Templates
+# Anarchy App Templates
 
-Read this when starting an app from the anarchy-make-app skill. Replace `<name>` with the app's name and `<Name>` with its display name. These come from Omacut, Monologue, and the other Omarchy apps (MIT, David Heinemeier Hansson); keep that attribution in the LICENSE of any app that copies them.
+Read this when starting an app from the anarchy-make-app skill. Replace `<name>` with the app's name and `<Name>` with its display name. These come from Omacut, Monologue, and the other Anarchy apps (MIT, David Heinemeier Hansson); keep that attribution in the LICENSE of any app that copies them.
 
-The files marked **shared** are identical in every Omarchy app, byte for byte: copy them as they are, with nothing to replace, and put what is particular to the app in `CMakeLists.txt` and its recipe in anarchy-pkgs instead. A fix to one goes here first, then to every app.
+The files marked **shared** are identical in every Anarchy app, byte for byte: copy them as they are, with nothing to replace, and put what is particular to the app in `CMakeLists.txt` and its recipe in anarchy-pkgs instead. A fix to one goes here first, then to every app.
 
 ## `CMakeLists.txt`
 
@@ -166,7 +166,7 @@ int main(int argc, char *argv[]) {
     QQuickStyle::setStyle("Material");
 
     // Installed before anything is translated, and every qsTr() binding is
-    // re-evaluated when the Omarchy language changes.
+    // re-evaluated when the Anarchy language changes.
     Translator translator;
     app.installTranslator(&translator);
 
@@ -217,7 +217,7 @@ int main(int argc, char *argv[]) {
 
 ## `src/theme.h` and `src/theme.cpp`
 
-Follows the Omarchy theme live: the whole palette, light or dark, a readable color to put on the accent, and Hyprland's window rounding as `radius`, asked for on start and again only when Hyprland's event socket says its config reloaded, with no timer polling it. Tests construct it with a temp directory, a fake `hyprctl`, and their own event socket.
+Follows the Anarchy theme live: the whole palette, light or dark, a readable color to put on the accent, and Hyprland's window rounding as `radius`, asked for on start and again only when Hyprland's event socket says its config reloaded, with no timer polling it. Tests construct it with a temp directory, a fake `hyprctl`, and their own event socket.
 
 ```cpp
 #pragma once
@@ -231,7 +231,7 @@ Follows the Omarchy theme live: the whole palette, light or dark, a readable col
 #include <QTimer>
 #include <QVariantMap>
 
-// Follows the Omarchy theme live: its whole palette, whether it is light or
+// Follows the Anarchy theme live: its whole palette, whether it is light or
 // dark, and Hyprland's window rounding as radius.
 class Theme : public QObject {
     Q_OBJECT
@@ -301,7 +301,7 @@ private:
 
 namespace {
 
-// Without Omarchy: a dark surface and Omarchy's fallback yellow.
+// Without Anarchy: a dark surface and Anarchy's fallback yellow.
 const QHash<QString, QColor> &fallbackColors() {
     static const QHash<QString, QColor> colors{
         {"accent", QColor("#FFD60A")},  {"background", QColor("#0e0e10")}, {"foreground", QColor("#e6e6e9")},
@@ -314,7 +314,7 @@ const QHash<QString, QColor> &fallbackColors() {
 
 // Older and hand-made themes name some colors differently. Each key takes the
 // first of its other names the theme has, in the order anarchy-theme-color
-// (Omarchy's full resolver) tries them.
+// (Anarchy's full resolver) tries them.
 const QList<QStringList> &aliases() {
     static const QList<QStringList> aliases{
         {"background", "bg", "color0"}, {"foreground", "fg", "color7"}, {"red", "color1"},
@@ -343,7 +343,7 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, 
 
     // Corners follow Hyprland's effective rounding, which themes and personal
     // overrides can both set, so ask hyprctl rather than reading its config.
-    // Without Hyprland the corners stay sharp, like Omarchy's default.
+    // Without Hyprland the corners stay sharp, like Anarchy's default.
     const bool hyprland = directory.isEmpty() && !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE");
     m_hyprctl = !hyprctl.isEmpty() ? hyprctl : hyprland ? QStandardPaths::findExecutable("hyprctl") : QString();
     m_roundingTimeout.setSingleShot(true);
@@ -421,7 +421,7 @@ void Theme::refreshRounding() {
 
 // Every `key = "#rrggbb"` in a colors.toml, quoted or bare, with or without a
 // trailing comment, and whether the theme is light: its `mode`, a light.mode
-// file beside it, or failing both a light background, as Omarchy decides it.
+// file beside it, or failing both a light background, as Anarchy decides it.
 Theme::Palette Theme::readThemeColors(const QString &path) {
     Palette palette;
     QFile file(path);
@@ -482,7 +482,7 @@ void Theme::reload() {
 
     // A theme switch replaces symlinks and files, so watch the parents too and
     // re-arm after every change. Watching the nearest existing ancestor means
-    // installing Omarchy later works without restarting the app.
+    // installing Anarchy later works without restarting the app.
     QString ancestor = m_directory;
     while (!QFileInfo::exists(ancestor) && ancestor != "/")
         ancestor = QFileInfo(ancestor).absolutePath();
@@ -505,7 +505,7 @@ void Theme::reload() {
 
 ## `src/translator.h` and `src/translator.cpp`
 
-Shared. Follows the language picked under Omarchy's Setup > Region > Language, live. QML writes `qsTr("Save")` and C++ writes `tr("Save")`; the English text is the key, so an untranslated string simply shows in English. A counted string is `qsTr("%Ln clips", "", count)`, its forms picked by the plural rules of the catalog that supplied it, so an English fallback in Russian takes English's forms. It also sets the default locale and layout direction, so numbers, dates, and right-to-left mirroring follow the language. Apps translate on worker threads too, so a lock guards the catalog; it unregisters itself before it goes, since a worker can still be translating while the app shuts down; and it watches the nearest directory that exists, so a first pick that creates `~/.config/anarchy` is still seen. Tests construct it with a temp language file and catalog directory.
+Shared. Follows the language picked under Anarchy's Setup > Region > Language, live. QML writes `qsTr("Save")` and C++ writes `tr("Save")`; the English text is the key, so an untranslated string simply shows in English. A counted string is `qsTr("%Ln clips", "", count)`, its forms picked by the plural rules of the catalog that supplied it, so an English fallback in Russian takes English's forms. It also sets the default locale and layout direction, so numbers, dates, and right-to-left mirroring follow the language. Apps translate on worker threads too, so a lock guards the catalog; it unregisters itself before it goes, since a worker can still be translating while the app shuts down; and it watches the nearest directory that exists, so a first pick that creates `~/.config/anarchy` is still seen. Tests construct it with a temp language file and catalog directory.
 
 ```cpp
 #pragma once
@@ -518,8 +518,8 @@ Shared. Follows the language picked under Omarchy's Setup > Region > Language, l
 #include <QTimer>
 #include <QTranslator>
 
-// Follows the language picked under Omarchy's Setup > Region > Language. Catalogs are
-// flat JSON objects from English source text to translation, one per Omarchy
+// Follows the language picked under Anarchy's Setup > Region > Language. Catalogs are
+// flat JSON objects from English source text to translation, one per Anarchy
 // language code (i18n/da.json, i18n/pt-BR.json), so QML keeps plain
 // qsTr("Save") and C++ keeps tr("Save"). A counted string,
 // qsTr("%n clips", "", count), maps to an object of plural forms keyed by
@@ -620,8 +620,8 @@ QString Translator::readLanguage(const QString &path) {
     return valid.match(code).hasMatch() ? code : "en";
 }
 
-// CLDR cardinal plural categories for whole counts, for Omarchy's languages
-// (the same rules as Omarchy's shell/Commons/Plural.js).
+// CLDR cardinal plural categories for whole counts, for Anarchy's languages
+// (the same rules as Anarchy's shell/Commons/Plural.js).
 QString Translator::pluralCategory(const QString &language, long long count) {
     const long long n = count < 0 ? -count : count, n10 = n % 10, n100 = n % 100;
     const bool millions = n != 0 && n % 1000000 == 0;
@@ -654,9 +654,9 @@ QString Translator::pluralCategory(const QString &language, long long count) {
     return n == 1 ? "one" : "other";
 }
 
-// The locale Omarchy formats this language with, from its registry, so the
+// The locale Anarchy formats this language with, from its registry, so the
 // app's numbers and dates match the desktop's (Arabic there uses Western
-// digits); without Omarchy, Qt's own locale for the code.
+// digits); without Anarchy, Qt's own locale for the code.
 QLocale Translator::formatLocale(const QString &language) {
     QFile registry(qEnvironmentVariable("ANARCHY_PATH") + "/default/i18n/locales.json");
     if (registry.open(QIODevice::ReadOnly)) {
@@ -904,7 +904,7 @@ List one `<file>` line per catalog in `src/i18n/`.
 
 ## `src/i18n/en.json` and `src/i18n/<code>.json`
 
-One flat JSON object per language, keyed by the English exactly as it appears in `qsTr()`, with Omarchy's language codes as file names (`$ANARCHY_PATH/default/i18n/locales.json` lists all 50: `da`, `de`, `pt-BR`, `zh-CN`, ...). `en.json` lists every string the app translates, each as itself, which is what translators and the tests work from. Keep `%1` placeholders, which `.arg()` fills, so a translation can reorder them. A counted string's value is an object of plural forms keyed by CLDR category: English gives `one` and `other`, and each language the categories it uses (Russian `one`, `few`, `many`, `other`; Arabic six; Japanese only `other`; `Translator::pluralCategory` lists them).
+One flat JSON object per language, keyed by the English exactly as it appears in `qsTr()`, with Anarchy's language codes as file names (`$ANARCHY_PATH/default/i18n/locales.json` lists all 50: `da`, `de`, `pt-BR`, `zh-CN`, ...). `en.json` lists every string the app translates, each as itself, which is what translators and the tests work from. Keep `%1` placeholders, which `.arg()` fills, so a translation can reorder them. A counted string's value is an object of plural forms keyed by CLDR category: English gives `one` and `other`, and each language the categories it uses (Russian `one`, `few`, `many`, `other`; Arabic six; Japanese only `other`; `Translator::pluralCategory` lists them).
 
 ```json
 {
@@ -1366,7 +1366,7 @@ StartupWMClass=<name>
 
 Add `Name[<code>]=` and `Comment[<code>]=` lines for each language the app ships, so the launcher shows the translated name (`Name[da]=…`, `Comment[pt_BR]=…`; desktop files spell regions with an underscore).
 
-A click on a running app in Omarchy's dock brings its window forward. An app whose windows are each wanted fresh says so with `X-Omarchy-Dock-Click=new`, and the dock opens a new window on every click (Terminal, Agent). `X-Omarchy-Dock-Click=workspace` brings back a window only from the workspace in front of the user and opens a new one otherwise (Files). With either, a minimized window comes back first. Leave it out for the usual behavior.
+A click on a running app in Anarchy's dock brings its window forward. An app whose windows are each wanted fresh says so with `X-Anarchy-Dock-Click=new`, and the dock opens a new window on every click (Terminal, Agent). `X-Anarchy-Dock-Click=workspace` brings back a window only from the workspace in front of the user and opens a new one otherwise (Files). With either, a minimized window comes back first. Leave it out for the usual behavior.
 
 ## `share/<name>.svg`
 
