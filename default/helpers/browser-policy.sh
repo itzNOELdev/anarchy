@@ -102,12 +102,6 @@ browser_policy_install_defaults() {
 
   as_root install -m 644 -o root -g root -T "$policies" "$policy_dir/anarchy.json"
 
-  # Google Chrome ignores --load-extension, so its policy installs the bundled
-  # extensions from the CRXs Anarchy ships instead.
-  if [[ $policy_dir == "/etc/opt/chrome/policies/managed" ]]; then
-    as_root install -m 644 -o root -g root -T "$ANARCHY_PATH/default/chromium/policies/chrome-extensions.json" "$policy_dir/anarchy-extensions.json"
-  fi
-
   # On <=8 GiB machines, enforce Memory Saver in Balanced mode for Chrome,
   # Chromium, and Brave (Edge ignores these keys). Upstream Chromium marks
   # HighEfficiencyModeEnabled and MemorySaverModeSavings mandatory-only, so

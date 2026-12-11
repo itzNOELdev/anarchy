@@ -335,29 +335,22 @@ anarchy-default-editor nvim
 pass "installed defaults are selected immediately"
 
 # The bundled extensions reach each browser through copies taken at setup that
-# go stale when an extension or its id changes. Picking an installed Chrome
-# repairs its root-owned policy in a terminal where sudo can prompt; the other
-# browsers repair their own files on the spot; current ones are left alone.
+# go stale when an extension or its id changes. Picking an installed browser
+# repairs its own files on the spot; current ones are left alone, and Google
+# Chrome, which takes no bundled extensions, is selected at once.
 touch "$installed_dir/google-chrome-stable" "$installed_dir/chromium"
 : >"$terminal_log"
 : >"$setup_log"
 ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser chrome
-mapfile -d '' -t terminal_args <"$terminal_log"
-[[ ${terminal_args[*]} == "anarchy-default-browser --install chrome" ]] ||
-  fail "an installed Chrome with stale extensions opens its repair in a terminal"
-ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser --install chrome
-grep -Fxq 'anarchy-install-browser-extensions:chrome' "$setup_log" ||
-  fail "an installed Chrome with stale extensions reinstalls them"
-[[ $(anarchy-default-browser) == "chrome" ]] || fail "Chrome becomes the default after its extensions are repaired"
-: >"$terminal_log"
-: >"$setup_log"
+[[ ! -s $terminal_log && ! -s $setup_log ]] || fail "Chrome is selected without touching extensions"
+[[ $(anarchy-default-browser) == "chrome" ]] || fail "Chrome becomes the default"
 ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser chromium
 [[ ! -s $terminal_log ]] || fail "an installed Chromium with stale extensions repairs them without a terminal"
 grep -Fxq 'anarchy-install-browser-extensions:chromium' "$setup_log" ||
   fail "an installed Chromium with stale extensions reinstalls them"
 [[ $(anarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its extensions are repaired"
 : >"$setup_log"
-anarchy-default-browser chrome
+anarchy-default-browser chromium
 [[ ! -s $terminal_log && ! -s $setup_log ]] || fail "an installed browser with current extensions is selected immediately"
 pass "picking a Chromium-based browser repairs its bundled extensions when they are stale"
 

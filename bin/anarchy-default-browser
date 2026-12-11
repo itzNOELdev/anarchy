@@ -47,16 +47,12 @@ if anarchy-cmd-missing "$command"; then
   else
     anarchy-install-browser "$browser" || exit 1
   fi
-elif [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" ]] && ! anarchy-install-browser-extensions --check "$browser"; then
+elif [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" && $browser != "chrome" ]] && ! anarchy-install-browser-extensions --check "$browser"; then
   # The bundled extensions reach each browser through copies taken at setup,
-  # which go stale when an extension or its id changes. Chrome's copy is a
-  # root-owned policy, so repair it where a sudo prompt can be answered.
-  if [[ $installing == "false" && $browser == "chrome" ]]; then
-    exec anarchy-launch-floating-terminal-with-presentation anarchy-default-browser --install "$browser"
-  else
-    [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
-    anarchy-install-browser-extensions "$browser" || exit 1
-  fi
+  # which go stale when an extension or its id changes. Google Chrome only
+  # takes signed extensions, so it gets none.
+  [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
+  anarchy-install-browser-extensions "$browser" || exit 1
 fi
 
 # xdg-settings checks what it set by reading the handler back, which the

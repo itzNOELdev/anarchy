@@ -22,7 +22,7 @@ Run it with no argument and it tells you the current default. This sets the defa
 
 ## Copy URL and Download Video
 
-The Chromium-family browsers (Chromium itself, Chrome, Edge, Brave, and Brave Origin) come with three Anarchy extensions: two that reach out of the browser and into the rest of your system, and one that tidies up WhatsApp.
+Chromium, Edge, Brave, and Brave Origin come with three Anarchy extensions (Google Chrome takes only extensions signed for its store, so it gets none): two that reach out of the browser and into the rest of your system, and one that tidies up WhatsApp.
 
 **Copy URL** puts the current tab's address on your clipboard with `Alt + Shift + L`. That's faster than clicking into the address bar and copying, and because it goes through the system clipboard rather than the browser's, you get an Anarchy notification confirming it and the URL is immediately available in [clipboard history](11-unified-clipboard-history.md) and every other app. There's a toolbar button too, if you prefer clicking.
 
