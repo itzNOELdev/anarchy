@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "工場出荷時リセット"
-  },
   "install.package": {
     "label": "パッケージ"
   },

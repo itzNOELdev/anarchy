@@ -119,19 +119,3 @@ printf '#!/bin/bash\necho %s\n' "'{\"bool\": true}'" >"$stub_bin/hyprctl"
 ! cpu_session omarchy-hyprland-animations-off || fail "animations the user's looknfeel.lua kept on in a CPU session count as on"
 printf '#!/bin/bash\nexit 0\n' >"$stub_bin/hyprctl"
 pass "the animations toggle works in a session that renders on the CPU"
-
-# A VM install starts without animations; other machines keep them.
-for virt in vm none; do
-  rm -rf "$test_home/.local/state/omarchy/toggles/hypr"
-  printf '#!/bin/bash\n[[ %s == vm ]]\n' "$virt" >"$stub_bin/omarchy-hw-vm"
-  chmod +x "$stub_bin/omarchy-hw-vm"
-  HOME="$test_home" OMARCHY_PATH="$ROOT" bash "$ROOT/install/user/hardware/vm-no-animations.sh" >/dev/null
-  if [[ $virt == "vm" ]]; then
-    [[ -f $animations_flag ]] || fail "a VM install turns animations off"
-    [[ -f ${animations_flag%/*}/window-opaque.lua ]] || fail "a VM install starts with opaque windows"
-  else
-    [[ ! -f $animations_flag ]] || fail "a machine that is not a VM keeps its animations"
-    [[ ! -f ${animations_flag%/*}/window-opaque.lua ]] || fail "a machine that is not a VM keeps transparent windows"
-  fi
-done
-pass "a VM install starts without animations and with opaque windows"

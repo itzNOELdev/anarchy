@@ -6,7 +6,7 @@
 
 set -e
 
-source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
+source "$OMARCHY_PATH/default/helpers/browser-policy.sh"
 
 opt_path="${OMARCHY_OPT_PATH:-/opt}"
 

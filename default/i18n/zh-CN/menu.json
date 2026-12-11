@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "恢复出厂设置"
-  },
   "install.package": {
     "label": "软件包"
   },

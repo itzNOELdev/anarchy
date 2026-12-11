@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "කර්මාන්තශාලා යළි පිහිටුවීම"
-  },
   "install.package": {
     "label": "පැකේජය"
   },

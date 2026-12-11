@@ -92,7 +92,7 @@ link_dev_checkout() {
   # On aarch64 one from before it had platform templates would replace this
   # machine's repositories with x86's.
   if [[ $platform != "x86" ]]; then
-    for required in bin/omarchy-hw-platform install/helpers/pacman.sh; do
+    for required in bin/omarchy-hw-platform default/helpers/pacman.sh; do
       if [[ ! -f $checkout/$required || ! -r $checkout/$required ||
         ( $required == "bin/omarchy-hw-platform" && ! -x $checkout/$required ) ]]; then
         fail "Update the checkout before switching to dev; on $platform it needs $required for this machine's repositories."
@@ -134,8 +134,8 @@ case "$channel" in
 esac
 
 # A channel this machine's platform has no templates for is refused before
-# anything changes (install/helpers/pacman.sh).
-source "$OMARCHY_PATH/install/helpers/pacman.sh"
+# anything changes (default/helpers/pacman.sh).
+source "$OMARCHY_PATH/default/helpers/pacman.sh"
 platform=$(omarchy-hw-platform) || fail "Cannot tell this machine's platform; nothing changed."
 templates=$(omarchy_pacman_templates "$platform") || exit 1
 [[ -f $templates/pacman-$pacman_channel.conf && -f $templates/mirrorlist-$pacman_channel ]] ||

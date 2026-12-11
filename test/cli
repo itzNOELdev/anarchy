@@ -255,7 +255,7 @@ jq -e --arg help "$output" '
 ' "$commands_json_file" >/dev/null || fail "every group advertised in main help has a visible command"
 pass "every group advertised in main help has a visible command"
 
-for internal in omarchy-apply-system omarchy-apply-hardware omarchy-apply-lock; do
+for internal in omarchy-apply-lock; do
   if jq -e --arg binary "$internal" '.commands[] | select(.binary == $binary)' "$commands_json_file" >/dev/null; then
     fail "$internal stays out of the default command listing"
   fi
@@ -263,10 +263,10 @@ for internal in omarchy-apply-system omarchy-apply-hardware omarchy-apply-lock; 
   jq -e --arg binary "$internal" '.commands[] | select(.binary == $binary) | select(.hidden)' "$commands_all_json_file" >/dev/null ||
     fail "$internal is still listed by commands --all"
 done
-pass "install-time setup plumbing is hidden from the setup wizards"
+pass "setup plumbing is hidden from the setup wizards"
 
-output=$(timeout 5 "$CLI" apply hardware --help)
-assert_output_contains "hidden setup plumbing still routes" "$output" "omarchy-apply-hardware"
+output=$(timeout 5 "$CLI" apply lock --help)
+assert_output_contains "hidden setup plumbing still routes" "$output" "omarchy-apply-lock"
 
 output=$("$CLI" screenshot --help)
 assert_output_contains "root alias resolves to command help" "$output" "omarchy-capture-screenshot"

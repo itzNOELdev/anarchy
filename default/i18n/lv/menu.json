@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "Rūpnīcas atiestatīšana"
-  },
   "install.package": {
     "label": "Pakotne"
   },

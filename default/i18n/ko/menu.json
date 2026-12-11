@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "공장 초기화"
-  },
   "install.package": {
     "label": "패키지"
   },

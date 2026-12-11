@@ -23,7 +23,7 @@ a start/stop of one small process, and contains failure: a malformed tuning brea
 only that service instead of stopping PipeWire from starting at all.
 
 Tunings apply automatically: `install/hardware/speaker-tuning.sh` installs the
-LV2 dependency and `install/user/first-run/audio-tuning.sh` applies the tuning,
+LV2 dependency and `default/first-run/audio-tuning.sh` applies the tuning,
 both gated on the match. Machines without a matching tuning are untouched.
 
 Switching it on happens at first-run, not at finalize-user time, because finalize-user

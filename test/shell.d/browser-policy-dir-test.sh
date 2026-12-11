@@ -10,7 +10,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 export OMARCHY_PATH="$ROOT"
 export OMARCHY_PROVISIONING_DIR="$test_tmp/provisioning"
 
-source "$ROOT/install/helpers/browser-policy.sh"
+source "$ROOT/default/helpers/browser-policy.sh"
 
 # Temp dirs are user-owned; drop -o/-g so install(1) can run unprivileged.
 unprivileged_as_root() {
@@ -318,20 +318,16 @@ pass "omarchy-theme-set-browser-policy's EXIT trap never leaks a failure status"
 
 policy_files=(
   "$ROOT/bin/omarchy-install-browser"
-  "$ROOT/bin/omarchy-provision-owner"
   "$ROOT/bin/omarchy-theme-set-browser"
   "$ROOT/bin/omarchy-theme-set-browser-policy"
-  "$ROOT/bin/omarchy-upgrade-to-quattro"
-  "$ROOT/install/config/theme-system.sh"
-  "$ROOT/install/config/browser-policy.sh"
-  "$ROOT/install/helpers/browser-policy.sh"
+  "$ROOT/default/helpers/browser-policy.sh"
 )
 if grep -nE 'chmod a\+rwx\b|chmod a\+rw\b|chmod a\+w\b|chmod o\+w|chmod ugo\+w|chmod 2775\b|chmod 2777\b|chmod 0777\b|chmod 777\b|install -d -m 0?[27]?777|omarchy-browser-policy' "${policy_files[@]}" >/dev/null; then
   fail "browser policy setup is not world-writable and does not use omarchy-browser-policy"
 fi
 pass "browser policy setup is not world-writable"
 
-grep -F '/opt/zen-browser/distribution' "$ROOT/install/helpers/browser-policy.sh" >/dev/null ||
+grep -F '/opt/zen-browser/distribution' "$ROOT/default/helpers/browser-policy.sh" >/dev/null ||
   fail "the shared helper names the Zen distribution directory"
 pass "the shared helper names the Zen distribution directory"
 

@@ -108,7 +108,7 @@ run_tuning() {
 bash -n "$ROOT/bin/omarchy-camera-tuning" || fail "omarchy-camera-tuning has valid syntax"
 bash -n "$ROOT/bin/omarchy-camera-relay" || fail "omarchy-camera-relay has valid syntax"
 bash -n "$ROOT/bin/omarchy-camera-guard" || fail "omarchy-camera-guard has valid syntax"
-bash -n "$ROOT/install/user/first-run/camera-tuning.sh" || fail "camera-tuning first-run has valid syntax"
+bash -n "$ROOT/default/first-run/camera-tuning.sh" || fail "camera-tuning first-run has valid syntax"
 bash -n "$ROOT/migrations/1795705800.sh" || fail "camera-tuning migration has valid syntax"
 python3 -m py_compile "$ROOT/bin/omarchy-camera" || fail "omarchy-camera has valid syntax"
 python3 -m py_compile "$ROOT/bin/omarchy-camera-relay-daemon" || fail "omarchy-camera-relay-daemon has valid syntax"

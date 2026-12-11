@@ -66,10 +66,7 @@ mkdir -p "$(dirname "$miserc")"
 printf 'env = ["work"]' >"$miserc"
 export OMARCHY_TEST_PKG_LOG="$pkg_log"
 
-# Both scripts restore and remove the same set, and every package in it has to be
-# one Omarchy actually ships, or Remove Preinstalls takes out an app the user
-# chose from the menu and Install Preinstalls puts back one we retired.
-mapfile -t shipped < <(sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' "$ROOT/install/omarchy-base.packages")
+# Both scripts restore and remove the same set.
 
 "$ROOT/bin/omarchy-install-preinstalls" >/dev/null
 mapfile -t restored <"$pkg_log"
@@ -112,12 +109,6 @@ pass "a commented-out opt-out does not count"
     "restored: ${restored[*]}
 dropped:  ${dropped[*]}"
 pass "Install and Remove Preinstalls cover the same packages"
-
-for package in "${restored[@]}"; do
-  grep -qxF "$package" <<<"$(printf '%s\n' "${shipped[@]}")" ||
-    fail "every preinstall is shipped in omarchy-base.packages" "$package is not shipped"
-done
-pass "every preinstall is shipped in omarchy-base.packages"
 
 for package in omacut monologue omacalc omawrite hype signed; do
   grep -qxF "$package" <<<"$(printf '%s\n' "${restored[@]}")" ||

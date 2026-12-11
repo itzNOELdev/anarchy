@@ -32,7 +32,7 @@
 # OMARCHY_CHILD_QT_QPA_PLATFORMTHEME so Util.execDetached/execArgv restore it
 # for child GUI apps launched from the shell.
 run_shell() {
-  local startup_background cover_image="" no_intro=""
+  local startup_background no_intro=""
   local saved_platformtheme="${QT_QPA_PLATFORMTHEME:-}"
   startup_background=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null)
 
@@ -58,13 +58,7 @@ run_shell() {
     fi
   fi
 
-  if [[ -n $setup_picture ]]; then
-    cover_image=$setup_picture
-    setup_picture=""
-  fi
-
   OMARCHY_STARTUP_BACKGROUND="$startup_background" \
-    OMARCHY_STARTUP_COVER_IMAGE="$cover_image" \
     OMARCHY_STARTUP_NO_INTRO="$no_intro" \
     OMARCHY_CHILD_QT_QPA_PLATFORMTHEME="$saved_platformtheme" \
     QT_QPA_PLATFORMTHEME="" \
@@ -119,20 +113,6 @@ trap stop HUP INT TERM
 # avoiding a second Qt6/Quickshell process competing for CPU, memory, and Wayland
 # during login while Hyprland holds the adopted boot splash frame via
 # misc:startup_hold_layer until the shell maps its overlay.
-#
-# The first login after first-boot setup covers it with the picture setup left
-# on screen in place of the boot logo (omarchy-provision-owner), in the boot
-# that ran setup, as only then is it what was on screen. It is taken here
-# whether or not this is the session's first shell, so no later login shows it.
-session_marker=$HOME/.local/state/omarchy/background-intro.session-id
-setup_cover=$HOME/.local/state/omarchy/setup-cover.png
-setup_picture=""
-if [[ -f $setup_cover && -d /run/omarchy-provision-owner ]]; then
-  if [[ ! -f $session_marker || $(<"$session_marker") != "${OMARCHY_SESSION_ID:-$HYPRLAND_INSTANCE_SIGNATURE}" ]]; then
-    mv -f "$setup_cover" "$XDG_RUNTIME_DIR/omarchy-setup-cover.png" && setup_picture=$XDG_RUNTIME_DIR/omarchy-setup-cover.png
-  fi
-fi
-rm -f "$setup_cover"
 
 attempts=0
 window_started=$SECONDS

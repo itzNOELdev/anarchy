@@ -431,38 +431,7 @@ if in_world on-a-mac "$ROOT/bin/omarchy-hw-apple-silicon"; then
 fi
 pass "the old Apple predicate name answers as omarchy-hw-aarch64-apple"
 
-packages=$(in_world x86-host env OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy-pkg-defaults") || fail "an Apple image build composes its packages"
-[[ $packages == "$(OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy-pkg-defaults" aarch64-apple)" ]] ||
-  fail "an Apple image build installs the Apple Silicon package set"
-packages=$(in_world on-a-mac env OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy-pkg-defaults") || fail "a plain aarch64 image build composes its packages"
-[[ $packages == "$(OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy-pkg-defaults" aarch64)" ]] ||
-  fail "a plain aarch64 image built on a Mac installs the plain aarch64 package set"
-packages=$(in_world odd-host env OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy-pkg-defaults") || fail "an image built on a contradictory host composes its packages"
-[[ $packages == "$(OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy-pkg-defaults" aarch64)" ]] ||
-  fail "an image built on a contradictory host installs its target's package set"
-pass "the default package set follows the image target"
-
 # A caller in a private PID namespace looks like a build, so no unit may use one.
 units=$(grep -rlE '^[[:space:]]*PrivatePIDs=' "$ROOT" --include='*.service' --include='*.conf' --exclude-dir=.git || true)
 [[ -z $units ]] || fail "no unit runs in a private PID namespace" "$units"
 pass "no unit runs in a private PID namespace"
-
-# The image setup that defers hardware steps reads the same platform names.
-# Root never reads a fixture root, so this runs unprivileged only.
-if (( EUID == 0 )); then
-  skip "running as root, where image setup ignores fixture roots; skipping the manifest names"
-else
-  for platform in x86 aarch64 aarch64-apple aarch64-qualcomm aarch64-n1x aarch64-gb10; do
-    image_root="$test_tmp/image-names/$platform"
-    mkdir -p "$image_root/var/lib/omarchy/image"
-    chmod 755 "$image_root/var/lib/omarchy/image"
-    printf 'format=1\nplatform=%s\n' "$platform" >"$image_root/var/lib/omarchy/image/target"
-    chmod 644 "$image_root/var/lib/omarchy/image/target"
-    (
-      source "$ROOT/install/helpers/image-target.sh"
-      OMARCHY_IMAGE_ROOT=$image_root
-      omarchy_image_init && omarchy_image_read_manifest && [[ $omarchy_image_platform == "$platform" ]]
-    ) 2>"$test_tmp/error" || fail "the image setup reads platform=$platform from a manifest" "$(cat "$test_tmp/error")"
-  done
-  pass "the image setup reads every platform name"
-fi

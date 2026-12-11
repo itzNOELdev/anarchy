@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "தொழிற்சாலை மீட்டமைப்பு"
-  },
   "install.package": {
     "label": "தொகுப்பு"
   },

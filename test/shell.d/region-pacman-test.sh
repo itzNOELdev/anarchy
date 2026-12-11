@@ -15,8 +15,8 @@ printf '#!/bin/bash\necho "${REGION_TEST_PLATFORM:-x86}"\n' > "$scratch/bin/omar
 chmod +x "$scratch/bin/omarchy-hw-platform"
 export PATH="$scratch/bin:$PATH"
 fixture_root() {
-  mkdir -p "$1/install/helpers"
-  cp "$ROOT/install/helpers/pacman.sh" "$1/install/helpers/"
+  mkdir -p "$1/default/helpers"
+  cp "$ROOT/default/helpers/pacman.sh" "$1/default/helpers/"
 }
 export OMARCHY_PATH="$scratch/root"
 fixture_root "$OMARCHY_PATH"

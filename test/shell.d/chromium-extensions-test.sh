@@ -117,34 +117,6 @@ for id in "${!extension_manifest[@]}"; do
 done
 pass "each native messaging host admits exactly the bundled extension that talks to it"
 
-# Chromium ships in the base packages, so fresh installs do not go through
-# omarchy-install-browser and mark every migration as already applied. The user
-# install has to register the hosts itself.
-home="$test_tmp/home"
-HOME="$home" XDG_CONFIG_HOME="$home/.config" OMARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" \
-  bash -euo pipefail -c 'source "$ROOT/install/user/chromium.sh"' ||
-  fail "the user install registers the Chromium native messaging hosts"
-
-for template in "$ROOT"/default/chromium/native-messaging-hosts/*.json; do
-  host=$(basename "$template" .json)
-  for profile in chromium BraveSoftware/Brave-Origin; do
-    installed="$home/.config/$profile/NativeMessagingHosts/$host.json"
-    [[ -f $installed ]] || fail "a fresh install registers native host $host for $profile"
-    path=$(jq -r .path "$installed")
-    [[ $path == "$ROOT/bin/"* && -x $path ]] ||
-      fail "native host $host for $profile runs an Omarchy host command" "path: $path"
-    [[ $(jq -c .allowed_origins "$installed") == "$(jq -c .allowed_origins "$template")" ]] ||
-      fail "native host $host for $profile admits the bundled extension"
-  done
-done
-pass "a fresh install registers every native messaging host for Chromium and Brave Origin"
-
-# Chrome has no profile on a fresh install, and would make its first on a frame
-# of its own, so the user install gives it one on the system title bar.
-jq -e '.browser.custom_chrome_frame == false' "$home/.config/google-chrome/Default/Preferences" >/dev/null ||
-  fail "a fresh install starts Chrome on the system title bar"
-pass "a fresh install starts a browser that has no profile yet on the system title bar"
-
 # Switching to a browser repairs its copies of the bundled extensions: the
 # flags file gains the extensions it lacks without losing the user's own flags
 # and extensions, and its native hosts admit the current ids.

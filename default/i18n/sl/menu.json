@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "Tovarniška ponastavitev"
-  },
   "install.package": {
     "label": "Paket"
   },

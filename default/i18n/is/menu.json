@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "Verksmiðjuendurstilling"
-  },
   "install.package": {
     "label": "Pakki"
   },

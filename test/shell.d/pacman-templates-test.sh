@@ -13,7 +13,7 @@ require_command pacman-conf
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export OMARCHY_PATH="$ROOT"
-source "$ROOT/install/helpers/pacman.sh"
+source "$ROOT/default/helpers/pacman.sh"
 
 platforms="x86 aarch64 aarch64-apple"
 channels_for() {
@@ -97,49 +97,6 @@ said=$(bash "$work/version-channel")
 pass "omarchy-version-channel ignores commented-out mirror and repo lines"
 
 # ── install finalization ─────────────────────────────────────────────────────
-
-finalize_bin=$work/finalize-bin
-mkdir -p "$finalize_bin"
-printf '#!/bin/bash\necho "$PLATFORM"\n' >"$finalize_bin/omarchy-hw-platform"
-for command in omarchy-pkg-add pacman-key; do
-  printf '#!/bin/bash\nexit 0\n' >"$finalize_bin/$command"
-done
-chmod +x "$finalize_bin"/*
-# Finalization restores the templates through omarchy-apply-pacman, whose copy
-# here writes into the test's etc rather than the host's.
-finalize_root=$work/finalize-root
-mkdir -p "$finalize_root/bin" "$finalize_root/install/post-install" "$finalize_root/default"
-cp -r "$ROOT/install/helpers" "$finalize_root/install/"
-cp -r "$ROOT/default/pacman" "$ROOT/default/regions" "$finalize_root/default/"
-cp "$ROOT/install/post-install/pacman.sh" "$work/finalize.sh"
-target_etc='etc="${2:-/}/etc"'
-grep -Fqx "  $target_etc" "$ROOT/bin/omarchy-apply-pacman" || fail "omarchy-apply-pacman still names its target etc"
-sed "s|^  $target_etc\$|  etc=\"\${2:-$work}/etc\"|" "$ROOT/bin/omarchy-apply-pacman" >"$finalize_root/bin/omarchy-apply-pacman"
-chmod +x "$finalize_root/bin/omarchy-apply-pacman"
-
-# Finalization asks the image helper whether this is an image build, which root
-# answers from the real /var/lib/omarchy; everyone else from the test's root.
-if (( EUID == 0 )); then
-  skip "install finalization copies the platform's channel template and mirrorlist (refuses to run as root)"
-else
-for platform in $platforms; do
-  templates=$(omarchy_pacman_templates "$platform")
-  # An install built for a channel the platform has no templates for, or for
-  # none, gets the platform's default channel.
-  for channel in stable rc edge ""; do
-    expected=$channel
-    [[ -n $expected && -f $templates/pacman-$expected.conf ]] || expected=$(omarchy_pacman_default_channel "$platform")
-    rm -rf "$work/etc"
-    mkdir -p "$work/etc/pacman.d"
-    printf 'offline\n' | tee "$work/etc/pacman.conf" >"$work/etc/pacman.d/mirrorlist"
-    OMARCHY_PATH=$finalize_root OMARCHY_IMAGE_ROOT=$work OMARCHY_MIRROR=$channel PLATFORM=$platform OMARCHY_INSTALL="$work/install" PATH="$finalize_bin:$PATH" \
-      bash -e -c 'source "$1"' bash "$work/finalize.sh" >/dev/null || fail "$platform finalization on '$channel'"
-    cmp -s "$work/etc/pacman.conf" "$templates/pacman-$expected.conf" || fail "$platform '$channel': finalization copies the $expected template"
-    cmp -s "$work/etc/pacman.d/mirrorlist" "$templates/mirrorlist-$expected" || fail "$platform '$channel': finalization copies the $expected mirrorlist"
-  done
-done
-pass "install finalization copies the platform's channel template and mirrorlist, or its default channel's when it has none for that channel"
-fi
 
 # ── refresh through the command, with every privileged step a stand-in ───────
 

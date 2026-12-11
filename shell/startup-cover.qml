@@ -13,14 +13,10 @@ import qs.Commons as Commons
 // load. The shell (BackgroundIntro.qml) says over the socket below when to
 // reveal the desktop; this fills its bar and fades out then, and quits, which
 // tells the shell the reveal is over. It fades out after 10 seconds whatever
-// the shell does. After first-boot setup it shows setup's last picture instead.
+// the shell does.
 ShellRoot {
   id: root
 
-  // The first login after first-boot setup comes from setup's last frame, not
-  // from the splash: the picture setup painted as it finished, which this shows
-  // in place of the logo (omarchy-provision-owner, omarchy-launch-shell).
-  readonly property string setupPicture: Quickshell.env("OMARCHY_STARTUP_COVER_IMAGE") || ""
   property real logoOpacity: 1
   property real coverOpacity: 1
 
@@ -89,12 +85,12 @@ ShellRoot {
       target: root
       property: "logoOpacity"
       to: 0
-      duration: root.setupPicture ? 0 : Style.duration(160)
+      duration: Style.duration(160)
       easing.type: Easing.OutCubic
     }
 
     PauseAnimation {
-      duration: root.setupPicture ? 0 : Style.duration(40)
+      duration: Style.duration(40)
     }
 
     ScriptAction {
@@ -162,20 +158,8 @@ ShellRoot {
         color: Commons.Color.splashBackground
         opacity: root.coverOpacity
 
-        // The console's size, which is this monitor's mode wherever setup
-        // painted it, so its pixels land on the screen's own.
-        Image {
-          anchors.fill: parent
-          visible: !!root.setupPicture
-          source: root.setupPicture ? Util.fileUrl(root.setupPicture) : ""
-          fillMode: Image.PreserveAspectFit
-          smooth: false
-          cache: false
-        }
-
         Loader {
           id: logo
-          active: !root.setupPicture
           anchors.centerIn: parent
           opacity: root.logoOpacity
           layer.enabled: true

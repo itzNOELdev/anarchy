@@ -62,7 +62,7 @@ wifi_bin="$test_tmp/wifi-bin"
 wifi_root="$test_tmp/wifi-root"
 wifi_log="$test_tmp/wifi.log"
 wifi_attempts="$test_tmp/wifi-attempts"
-mkdir -p "$wifi_bin" "$wifi_root/install/user/first-run"
+mkdir -p "$wifi_bin" "$wifi_root/default/first-run"
 echo 0 >"$wifi_attempts"
 
 cat >"$wifi_bin/nm-online" <<'SH'
@@ -93,12 +93,12 @@ cat >"$wifi_bin/omarchy-i18n" <<'SH'
 printf '%s\n' "$1"
 SH
 chmod +x "$wifi_bin"/*
-printf 'printf "setup-agent\\n" >>"$WIFI_LOG"\n' >"$wifi_root/install/user/first-run/setup-agent.hook"
-printf 'printf "setup-fingerprint\\n" >>"$WIFI_LOG"\n' >"$wifi_root/install/user/first-run/setup-fingerprint.hook"
+printf 'printf "setup-agent\\n" >>"$WIFI_LOG"\n' >"$wifi_root/default/first-run/setup-agent.hook"
+printf 'printf "setup-fingerprint\\n" >>"$WIFI_LOG"\n' >"$wifi_root/default/first-run/setup-fingerprint.hook"
 
 (
   export PATH="$wifi_bin:$PATH" OMARCHY_PATH="$wifi_root" WIFI_LOG="$wifi_log" WIFI_ATTEMPTS="$wifi_attempts"
-  source "$ROOT/install/user/first-run/wifi.sh"
+  source "$ROOT/default/first-run/wifi.sh"
   wait
 )
 

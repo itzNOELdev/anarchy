@@ -800,7 +800,7 @@ shell_sources() {
     if [[ $first =~ ^#!.*[[:space:]/](bash|sh)$ ]]; then
       printf '%s\0' "$file"
     fi
-  done < <(grep -IlZr '<<' "$ROOT/bin" "$ROOT/install" "$ROOT/migrations" "$ROOT/default" 2>/dev/null | sort -z)
+  done < <(grep -IlZr '<<' "$ROOT/bin" "$ROOT/migrations" "$ROOT/default" 2>/dev/null | sort -z)
 }
 
 require_command grep

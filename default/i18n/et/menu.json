@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "Tehaseseadete taastamine"
-  },
   "install.package": {
     "label": "Pakett"
   },

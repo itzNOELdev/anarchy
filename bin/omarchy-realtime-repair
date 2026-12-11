@@ -242,8 +242,8 @@ raise_own_zero_budgets() {
 
 # The caller's own session: its zeros, its portal, and its audio units. A
 # caller with no session bus is not logged in and has none of the last two;
-# omarchy-upgrade-to-quattro runs its migrations without the user's session
-# environment, so the bus is looked for where the session puts it.
+# a caller run outside the user's session environment still has one, so the
+# bus is looked for where the session puts it.
 repair_own_session() {
   local pipewire portal_failed=0
 
@@ -275,8 +275,8 @@ if omarchy-pkg-missing rtkit || [[ -e $pending ]] || [[ $(id -u) == "0" ]]; then
   repair_machine
 fi
 
-# Root has no desktop session of its own; omarchy-upgrade-to-quattro runs
-# this as root for the machine-wide repair alone.
+# Root has no desktop session of its own; run as root, this does the
+# machine-wide repair alone.
 if [[ $(id -u) != "0" ]]; then
   repair_own_session
 fi

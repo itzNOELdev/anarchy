@@ -106,8 +106,6 @@ share=$(complete_words omarchy share "")
 for word in clipboard file folder; do
   grep -qx "$word" <<<"$share" || fail "omarchy share completes $word" "$share"
 done
-grep -qx "factory" <<<"$(complete_words omarchy setup "")" || fail "omarchy setup completes group-moved factory"
-grep -qx "reset" <<<"$(complete_words omarchy setup factory "")" || fail "omarchy setup factory completes reset"
 grep -qx "region" <<<"$(complete_words omarchy screenshot "")" || fail "omarchy screenshot alias completes its arguments"
 grep -qx "copy" <<<"$(complete_words omarchy screenshot region "")" || fail "omarchy screenshot alias completes second arguments"
 pass "group-moved commands and aliases complete their routes and arguments"

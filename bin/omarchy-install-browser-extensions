@@ -15,7 +15,7 @@
 
 set -euo pipefail
 
-source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
+source "$OMARCHY_PATH/default/helpers/browser-policy.sh"
 
 check=false
 if [[ ${1:-} == "--check" ]]; then

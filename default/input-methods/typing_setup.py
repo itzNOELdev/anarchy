@@ -21,15 +21,14 @@ def xkb_choice(layout, variant):
 
 
 def keyboard_catalog():
-  # Read the same choices as the ISO and first-boot form. Each row comes with the
-  # XKB layout that the form gives a console keymap that systemd's table lacks,
-  # which the ISO and first-boot setup write to /etc/vconsole.conf.
+  # Read the layouts in keyboard-layouts.sh. Each row comes with the XKB layout
+  # it gives a console keymap that systemd's table lacks.
   rows = setup.run(["bash", "-c", '''source "$1"
 while IFS= read -r choice; do
   IFS="|" read -r _ keymap _ <<<"$choice"
   printf "%s\\t" "$choice"
   omarchy_keymap_xkb_extra "$keymap" || echo
-done <<<"$OMARCHY_KEYBOARD_LAYOUTS"''', "bash", str(setup.ROOT / "install/provisioning/setup-form.sh")])
+done <<<"$OMARCHY_KEYBOARD_LAYOUTS"''', "bash", str(setup.ROOT / "default/input-methods/keyboard-layouts.sh")])
   # Convert every other keymap through systemd's mapping, as localectl does
   # during install.
   mappings = {}

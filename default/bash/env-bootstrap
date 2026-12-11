@@ -74,8 +74,8 @@ if [ -d /opt/rocm/bin ]; then
 fi
 
 # ~/.local/bin is appended, so system binaries keep precedence over it. Keep
-# this order in sync with the PAM PATH line from install/config/ssh-command-path.sh,
-# which covers SSH commands that run no shell setup at all.
+# this order in sync with the PAM PATH line (docs/porting/system-setup.md), which
+# covers SSH commands that run no shell setup at all.
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;
   *) PATH="${PATH:+$PATH:}$HOME/.local/bin" ;;

@@ -494,9 +494,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "remove.factory-reset": {
-    "label": "Gamyklinis atstatymas"
-  },
   "install.package": {
     "label": "Paketas"
   },

@@ -6,24 +6,6 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 status=0
 
-verify_core_packages() {
-  local package defaults
-  local -a missing=()
-
-  # Without this, a missing manifest or failing lookup reads as an empty
-  # package list and the audit passes having checked nothing.
-  defaults=$(omarchy-pkg-defaults) || fail "all Omarchy core packages are installed" "omarchy-pkg-defaults failed"
-  [[ -n $defaults ]] || fail "all Omarchy core packages are installed" "omarchy-pkg-defaults returned no packages"
-
-  while IFS= read -r package; do
-    [[ -z $package ]] && continue
-    pacman -Q "$package" >/dev/null 2>&1 || missing+=("$package")
-  done <<<"$defaults"
-
-  (( ${#missing[@]} == 0 )) || fail "all Omarchy core packages are installed" "missing packages: ${missing[*]}"
-  pass "all Omarchy core packages are installed (${#missing[@]} missing)"
-}
-
 verify_kernel_headers() {
   local kernel=linux-omarchy
   local release
@@ -126,7 +108,7 @@ verify_user_setup() {
   pass "Omarchy user state and shell configuration exist"
 }
 
-for check in verify_core_packages verify_kernel_headers verify_defaults verify_services verify_runtime_tools verify_user_setup; do
+for check in verify_kernel_headers verify_defaults verify_services verify_runtime_tools verify_user_setup; do
   if ! ("$check"); then
     status=1
   fi
