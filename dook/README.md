@@ -1,15 +1,15 @@
-# ttfx
+# dook
 
 Terminal text effects as a single static binary. Pipe text in, pick an effect:
 
 ```sh
-ls -la | ttfx decrypt
-cat banner.txt | ttfx beams
-fortune | ttfx --random-effect
-git log --oneline -10 | ttfx matrix
+ls -la | dook decrypt
+cat banner.txt | dook beams
+fortune | dook --random-effect
+git log --oneline -10 | dook matrix
 ```
 
-<img src="docs/effects/decrypt.gif" width="588" alt="the decrypt effect resolving the Omarchy logo">
+<img src="docs/effects/decrypt.gif" width="588" alt="the decrypt effect resolving the Anarchy logo">
 
 ## Credit where it's due
 
@@ -25,14 +25,14 @@ TTE is MIT licensed and so is this port; the original copyright is preserved in
 
 TTE is a Python package. That's the right call for a library, but for a shell toy that lives in
 your prompt pipeline it means an interpreter, an install step, and ~65 ms of import before the
-first frame. ttfx is one dependency-free binary that starts in under a millisecond.
+first frame. dook is one dependency-free binary that starts in under a millisecond.
 
-That difference is the whole reason this exists, and it compounds: once running, ttfx renders
+That difference is the whole reason this exists, and it compounds: once running, dook renders
 every effect hundreds of times faster than Python TTE. Time to render each whole animation at
 200×50 cells (46 lines of 190 characters), pacing disabled so this measures throughput rather
 than `sleep()`:
 
-| Effect | Frames | Python TTE | ttfx | Faster |
+| Effect | Frames | Python TTE | dook | Faster |
 |---|---:|---:|---:|---:|
 | beams | 754 | 7,193 ms | 8.2 ms | **876×** |
 | binarypath | 2,003 | 19,489 ms | 57.3 ms | **340×** |
@@ -72,15 +72,15 @@ than `sleep()`:
 | waves | 635 | 10,656 ms | 11.7 ms | **914×** |
 | wipe | 138 | 1,346 ms | 2.4 ms | **552×** |
 
-**ttfx is 423× faster than Python TTE** (geometric mean over the 35 effects that run to
+**dook is 423× faster than Python TTE** (geometric mean over the 35 effects that run to
 completion; median 439×, range 174×–1,387×). Starting up to draw a single character takes 0.8 ms
 against 66 ms.
 
-¹ `matrix` and `thunderstorm` run for a fixed wall-clock duration, so Python and ttfx finish at the
-same moment; what ttfx buys there is a far higher frame rate inside that window.
+¹ `matrix` and `thunderstorm` run for a fixed wall-clock duration, so Python and dook finish at the
+same moment; what dook buys there is a far higher frame rate inside that window.
 
-Measured on an AMD Ryzen 9 9955HX with ttfx 0.5.0 against TerminalTextEffects 0.15.0 on CPython
-3.14.7, both pinned to two cores, output to `/dev/null`: ttfx best of five runs, Python best of
+Measured on an AMD Ryzen 9 9955HX with dook 0.5.0 against TerminalTextEffects 0.15.0 on CPython
+3.14.7, both pinned to two cores, output to `/dev/null`: dook best of five runs, Python best of
 two. Reproduce it with `tools/fx/speed.py --python` (see `tools/fx/speed.py --help` for installing
 Python TTE).
 
@@ -89,7 +89,7 @@ joules one paced run costs, read from the CPU's RAPL counters (Linux, needs root
 
 ## The effects
 
-All 37, each animating the Omarchy logo. Every frame below came out of the Rust binary — and is
+All 37, each animating the Anarchy logo. Every frame below came out of the Rust binary — and is
 byte-identical to what the Python original produces from the same input and seed.
 
 |     |     |
@@ -114,7 +114,7 @@ byte-identical to what the Python original produces from the same input and seed
 | <b>vhstape</b><br><img src="docs/effects/vhstape.gif" width="400" alt="vhstape"><br><sub>Lines of characters glitch left and right and lose detail like an old VHS tape</sub> | <b>waves</b><br><img src="docs/effects/waves.gif" width="400" alt="waves"><br><sub>Waves travel across the terminal leaving behind the characters</sub> |
 | <b>wipe</b><br><img src="docs/effects/wipe.gif" width="400" alt="wipe"><br><sub>Wipes the text across the terminal to reveal characters</sub> |  |
 
-Every effect takes its own options — `ttfx <effect> --help`. A few of the GIFs above shorten a
+Every effect takes its own options — `dook <effect> --help`. A few of the GIFs above shorten a
 timed phase so the loop stays watchable (`matrix --rain-time 3`, `thunderstorm --storm-time 3`,
 `vhstape --total-glitch-time 250`, `spotlights --search-duration 80`, `errorcorrect
 --error-pairs 0.5`); everything else is stock.
@@ -126,13 +126,13 @@ Redirected output and parity dumps retain their full frames. Runs containing
 wide or zero-width cells fall back to full output.
 
 The optional screen comparison test requires `pyte`:
-`python3 tools/tests/differential_output.py target/release/ttfx`.
+`python3 tools/tests/differential_output.py target/release/dook`.
 It compares rendered frames, styles and cursor positions for both engines.
 
 ## Fidelity
 
 This is a *parity port*, not a reimplementation-in-spirit. Given the same input, config, and
-random draws, ttfx produces **byte-identical frames** to the Python original — verified
+random draws, dook produces **byte-identical frames** to the Python original — verified
 mechanically in CI against a pinned upstream checkout (v0.15.0), not by eyeballing.
 
 | Suite | Checks | What it proves |
@@ -153,7 +153,7 @@ scenes that report themselves complete on every tick. They're catalogued in
 in [`docs/ordering-inventory.md`](docs/ordering-inventory.md).
 
 **Two deliberate differences.** Random number generation is not bit-compatible with CPython —
-ttfx uses xoshiro256++, so `--seed` is reproducible within ttfx but won't match Python's
+dook uses xoshiro256++, so `--seed` is reproducible within dook but won't match Python's
 Mersenne Twister. (The parity harness swaps a shared PRNG into both sides, which is what makes
 frame comparison possible at all.) And Python plugin effects aren't supported, since there's
 no interpreter to load them.
@@ -161,12 +161,12 @@ no interpreter to load them.
 ## Usage
 
 ```
-<producer> | ttfx [terminal options] <effect> [effect options]
+<producer> | dook [terminal options] <effect> [effect options]
 
-ttfx --help                 # all 37 effects and the terminal options
-ttfx <effect> --help        # options for one effect
-ttfx --random-effect        # surprise me (--include-effects / --exclude-effects to filter)
-ttfx --print-completion bash|zsh
+dook --help                 # all 37 effects and the terminal options
+dook <effect> --help        # options for one effect
+dook --random-effect        # surprise me (--include-effects / --exclude-effects to filter)
+dook --print-completion bash|zsh
 ```
 
 Terminal options (canvas size and anchoring, color handling, frame rate, text wrapping) go
@@ -191,7 +191,7 @@ Upstream is not vendored here — the harness fetches it, because it's their cod
 
 ## Scope
 
-Linux and macOS. Built for [Omarchy](https://omarchy.org) originally; nothing targets a
+Linux and macOS. Built for [Anarchy](https://anarchy.org) originally; nothing targets a
 specific libc, and CI runs the tests and CLI corpus on both platforms. The byte-exact
 parity suites stay pinned to Linux/glibc — Apple's libm rounds a few transcendentals a
 last-ulp differently, which quantization hides in real frames but a bit-exact comparison

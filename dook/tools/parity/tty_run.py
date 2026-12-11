@@ -2,7 +2,7 @@
 `with effect.terminal_output() as terminal: for frame in effect: terminal.print(frame)`
 with the shim installed, so the COMPLETE output byte stream (canvas prep, DEC
 save/restore, per-frame cursor moves, teardown) can be compared against a real
-`ttfx --seed N <effect>` run. Use --frame-rate 0 so pacing is disabled on both
+`dook --seed N <effect>` run. Use --frame-rate 0 so pacing is disabled on both
 sides.
 
 Usage: tty_run.py --seed N [terminal args] <effect> [effect args] < input > bytes

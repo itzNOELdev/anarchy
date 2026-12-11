@@ -6,7 +6,7 @@
 //! replays frame N's change log, formats and writes it. Frames pass through
 //! a ring of RING packets; each side spins briefly, then parks only when
 //! idle. Every frame handed over is written before the teardown bytes.
-//! TTFX_THREADS=1 keeps every run on one thread.
+//! DOOK_THREADS=1 keeps every run on one thread.
 
 use std::cell::UnsafeCell;
 use std::io::Write;
@@ -56,11 +56,11 @@ impl Engine {
     }
 }
 
-/// Render on a second thread, unless the run is paced, TTFX_THREADS is 0 or 1,
+/// Render on a second thread, unless the run is paced, DOOK_THREADS is 0 or 1,
 /// or there is only one CPU.
 fn threaded(e: &Engine) -> bool {
     !e.paced()
-        && std::env::var_os("TTFX_THREADS").is_none_or(|v| v != "1" && v != "0")
+        && std::env::var_os("DOOK_THREADS").is_none_or(|v| v != "1" && v != "0")
         && cpus() >= 2
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # oracle-simd.sh - run tools/fx/oracle.sh for every effect with each of fx's
-# SIMD kernel choices: the widest the CPU runs, TTFX_NO_AVX512=1 and
-# TTFX_NO_AVX2=1 (the SSE2 and scalar paths), at most JOBS (default 4)
+# SIMD kernel choices: the widest the CPU runs, DOOK_NO_AVX512=1 and
+# DOOK_NO_AVX2=1 (the SSE2 and scalar paths), at most JOBS (default 4)
 # oracles at a time. Pass THREADS=1 to run fx single-threaded.
 #
 # Usage: tools/fx/oracle-simd.sh [quick|full]
@@ -18,10 +18,10 @@ status=0
 for kernel in widest no-avx512 no-avx2; do
     case "$kernel" in
     widest) env=() ;;
-    no-avx512) env=(TTFX_NO_AVX512=1) ;;
-    no-avx2) env=(TTFX_NO_AVX2=1) ;;
+    no-avx512) env=(DOOK_NO_AVX512=1) ;;
+    no-avx2) env=(DOOK_NO_AVX2=1) ;;
     esac
-    [ "${THREADS:-}" = 1 ] && env+=(TTFX_THREADS=1)
+    [ "${THREADS:-}" = 1 ] && env+=(DOOK_THREADS=1)
     for e in $effects; do echo "$e"; done |
         xargs -P "$JOBS" -I{} env "${env[@]}" "$ROOT/tools/fx/oracle.sh" {} "$MODE" > "$LOGS/$kernel.log" 2>&1
     total=$(grep -c '^oracle ' "$LOGS/$kernel.log")

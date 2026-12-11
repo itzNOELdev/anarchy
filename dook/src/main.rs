@@ -3,8 +3,8 @@ use std::process::ExitCode;
 
 use clap::Parser;
 
-use ttfx::engine::terminal::Terminal;
-use ttfx::{cli, engine};
+use dook::engine::terminal::Terminal;
+use dook::{cli, engine};
 
 fn get_piped_input() -> String {
     let stdin = std::io::stdin();
@@ -19,7 +19,7 @@ fn get_piped_input() -> String {
     match String::from_utf8(buf) {
         Ok(s) => s,
         Err(e) => {
-            ttfx::outln!("Error decoding input: {e}");
+            dook::outln!("Error decoding input: {e}");
             std::process::exit(1);
         }
     }
@@ -38,8 +38,8 @@ fn forget_engine<E, C>(effect: E, ctx: C) {
 }
 
 fn main() -> ExitCode {
-    ttfx::tune_allocator();
-    ttfx::restore_sigpipe();
+    dook::tune_allocator();
+    dook::restore_sigpipe();
     let cli = cli::Cli::parse();
 
     // upstream prints the completion script and returns before any input handling
@@ -50,7 +50,7 @@ fn main() -> ExitCode {
             _ => clap_complete::Shell::Zsh,
         };
         let mut command = cli::Cli::command();
-        clap_complete::generate(generator, &mut command, "ttfx", &mut std::io::stdout());
+        clap_complete::generate(generator, &mut command, "dook", &mut std::io::stdout());
         return ExitCode::SUCCESS;
     }
 
@@ -60,12 +60,12 @@ fn main() -> ExitCode {
                 Ok(s) => s,
                 Err(e) => {
                     // upstream prints runtime file errors to STDOUT and exits 1
-                    ttfx::outln!("Error reading input file: {e}");
+                    dook::outln!("Error reading input file: {e}");
                     return ExitCode::from(1);
                 }
             },
             Err(e) => {
-                ttfx::outln!("Error reading input file: {e}");
+                dook::outln!("Error reading input file: {e}");
                 return ExitCode::from(1);
             }
         },
@@ -73,7 +73,7 @@ fn main() -> ExitCode {
     };
 
     if input_data.trim().is_empty() {
-        ttfx::outln!("NO INPUT.");
+        dook::outln!("NO INPUT.");
         return ExitCode::from(1);
     }
 
@@ -82,8 +82,8 @@ fn main() -> ExitCode {
     }
 
     let mut rng = match cli.seed {
-        Some(seed) => ttfx::utils::rng::Rng::seeded(seed),
-        None => ttfx::utils::rng::Rng::from_entropy(),
+        Some(seed) => dook::utils::rng::Rng::seeded(seed),
+        None => dook::utils::rng::Rng::from_entropy(),
     };
 
     // --random-effect: pick from the registry (filtered), run with pure
@@ -100,17 +100,17 @@ fn main() -> ExitCode {
         }
         names.retain(|n| !cli.exclude_effects.contains(n));
         if names.is_empty() {
-            ttfx::errln!("Error: No effects available after filtering.");
+            dook::errln!("Error: No effects available after filtering.");
             return ExitCode::from(1);
         }
         let name = names[rng.choice_index(names.len())].clone();
-        chosen_effect = match clap::Parser::try_parse_from::<_, &str>(["ttfx", &name]) {
+        chosen_effect = match clap::Parser::try_parse_from::<_, &str>(["dook", &name]) {
             Ok(cli::Cli {
                 effect: Some(effect),
                 ..
             }) => effect,
             _ => {
-                ttfx::errln!("Error: failed to build effect '{name}'.");
+                dook::errln!("Error: failed to build effect '{name}'.");
                 return ExitCode::from(1);
             }
         };
@@ -119,7 +119,7 @@ fn main() -> ExitCode {
         match &cli.effect {
             Some(effect) => effect,
             None => {
-                ttfx::errln!("Error: No effect specified.");
+                dook::errln!("Error: No effect specified.");
                 return ExitCode::from(1);
             }
         }
@@ -134,43 +134,43 @@ fn main() -> ExitCode {
     // — the tty run re-raises afterwards, so both die from the signal.
     let tty_output = !cli.parity_dump && std::io::stdout().is_terminal();
     if !cli.parity_dump {
-        ttfx::install_sigint_handler();
+        dook::install_sigint_handler();
     }
     if tty_output {
-        ttfx::install_sigterm_handler();
-        ttfx::install_sigwinch_handler();
+        dook::install_sigterm_handler();
+        dook::install_sigwinch_handler();
     }
 
     // The engines in the order they are offered the run: fx, then the
     // original engine, which takes what fx declines (out-of-range duration
-    // options) and every run under TTFX_FX=0. The original engine is also the
+    // options) and every run under DOOK_FX=0. The original engine is also the
     // reference fx is checked against.
     let result = loop {
         let clock = if cli.parity_dump || cli.virtual_clock {
-            ttfx::engine::ctx::Clock::virtual_with_frame_rate(config.frame_rate)
+            dook::engine::ctx::Clock::virtual_with_frame_rate(config.frame_rate)
         } else {
-            ttfx::engine::ctx::Clock::real()
+            dook::engine::ctx::Clock::real()
         };
-        if let Some(mut effect) = ttfx::fx::effects::build(effect_command) {
-            let mut engine = match ttfx::fx::Engine::new(&input_data, config.clone(), rng, clock) {
+        if let Some(mut effect) = dook::fx::effects::build(effect_command) {
+            let mut engine = match dook::fx::Engine::new(&input_data, config.clone(), rng, clock) {
                 Ok(engine) => engine,
                 Err(engine::error::EngineError::UnsupportedAnsiSequence(seq)) => {
-                    ttfx::errln!("Error: Unsupported ANSI sequence in input data: {seq:?}");
+                    dook::errln!("Error: Unsupported ANSI sequence in input data: {seq:?}");
                     return ExitCode::from(1);
                 }
                 Err(e) => {
-                    ttfx::errln!("Error: {e}");
+                    dook::errln!("Error: {e}");
                     return ExitCode::from(1);
                 }
             };
             let outcome = if cli.parity_dump {
-                ttfx::fx::run::dump_effect(effect.as_mut(), &mut engine, cli.max_frames)
-                    .map(|_| ttfx::engine::effect::RunOutcome::Complete)
+                dook::fx::run::dump_effect(effect.as_mut(), &mut engine, cli.max_frames)
+                    .map(|_| dook::engine::effect::RunOutcome::Complete)
             } else {
-                ttfx::fx::run::run_effect(effect.as_mut(), &mut engine, tty_output)
+                dook::fx::run::run_effect(effect.as_mut(), &mut engine, tty_output)
             };
             match outcome {
-                Ok(ttfx::engine::effect::RunOutcome::TerminalResized) => {
+                Ok(dook::engine::effect::RunOutcome::TerminalResized) => {
                     config.reuse_canvas = false;
                     rng = engine.rng;
                     continue;
@@ -181,34 +181,34 @@ fn main() -> ExitCode {
                 }
             }
         }
-        // TTFX_FX=force: a run fx declines is an error, so comparisons can't
+        // DOOK_FX=force: a run fx declines is an error, so comparisons can't
         // quietly check the original engine against itself.
-        if std::env::var_os("TTFX_FX").is_some_and(|v| v == "force") {
-            ttfx::errln!("ttfx: TTFX_FX=force, but the fx engine declined this run");
+        if std::env::var_os("DOOK_FX").is_some_and(|v| v == "force") {
+            dook::errln!("dook: DOOK_FX=force, but the fx engine declined this run");
             return ExitCode::from(3);
         }
         let mut ctx =
-            match ttfx::engine::ctx::EngineCtx::new(&input_data, config.clone(), rng, clock) {
+            match dook::engine::ctx::EngineCtx::new(&input_data, config.clone(), rng, clock) {
                 Ok(ctx) => ctx,
                 Err(engine::error::EngineError::UnsupportedAnsiSequence(seq)) => {
-                    ttfx::errln!("Error: Unsupported ANSI sequence in input data: {seq:?}");
+                    dook::errln!("Error: Unsupported ANSI sequence in input data: {seq:?}");
                     return ExitCode::from(1);
                 }
                 Err(e) => {
-                    ttfx::errln!("Error: {e}");
+                    dook::errln!("Error: {e}");
                     return ExitCode::from(1);
                 }
             };
         let mut effect = effect_command.build_effect();
 
         let outcome = if cli.parity_dump {
-            ttfx::engine::effect::dump_effect(effect.as_mut(), &mut ctx, cli.max_frames)
-                .map(|_| ttfx::engine::effect::RunOutcome::Complete)
+            dook::engine::effect::dump_effect(effect.as_mut(), &mut ctx, cli.max_frames)
+                .map(|_| dook::engine::effect::RunOutcome::Complete)
         } else {
-            ttfx::engine::effect::run_effect(effect.as_mut(), &mut ctx, tty_output)
+            dook::engine::effect::run_effect(effect.as_mut(), &mut ctx, tty_output)
         };
         match outcome {
-            Ok(ttfx::engine::effect::RunOutcome::TerminalResized) => {
+            Ok(dook::engine::effect::RunOutcome::TerminalResized) => {
                 // run_effect wiped the old area and left the cursor at its top,
                 // so the rebuild lays out from here. --reuse-canvas would send
                 // prep_canvas to a DEC anchor that no longer applies, so it only
@@ -227,17 +227,17 @@ fn main() -> ExitCode {
 
     match result {
         Ok(()) => {
-            if ttfx::terminated() {
-                ttfx::die_from_sigterm();
+            if dook::terminated() {
+                dook::die_from_sigterm();
             }
-            if ttfx::interrupted() {
+            if dook::interrupted() {
                 ExitCode::from(1)
             } else {
                 ExitCode::SUCCESS
             }
         }
         Err(e) => {
-            ttfx::errln!("Error: {e}");
+            dook::errln!("Error: {e}");
             ExitCode::from(1)
         }
     }
@@ -250,11 +250,11 @@ fn m0_dump(input_data: &str, cli: &cli::Cli) -> ExitCode {
     let mut terminal = match Terminal::new(input_data, config) {
         Ok(t) => t,
         Err(engine::error::EngineError::UnsupportedAnsiSequence(seq)) => {
-            ttfx::errln!("Error: Unsupported ANSI sequence in input data: {seq:?}");
+            dook::errln!("Error: Unsupported ANSI sequence in input data: {seq:?}");
             return ExitCode::from(1);
         }
         Err(e) => {
-            ttfx::errln!("Error: {e}");
+            dook::errln!("Error: {e}");
             return ExitCode::from(1);
         }
     };

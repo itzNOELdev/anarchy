@@ -2,7 +2,7 @@
 # An unpaced tty run resized mid-way: whole frames of the uninterrupted run,
 # the resize wipe, then a complete rerun. Usage: resizetest.py effect [delays]
 import os, pty, struct, sys, fcntl, termios, time, re
-BIN = os.path.abspath(os.environ.get("BIN", "target/release/ttfx"))
+BIN = os.path.abspath(os.environ.get("BIN", "target/release/dook"))
 EFFECT = sys.argv[1]
 DELAYS = [float(x) for x in sys.argv[2:]] or [0.03, 0.1]
 # speed.py's input: 46 lines of 190 columns
@@ -17,7 +17,7 @@ def run(engine, resize_after=None, cols=220, rows=60):
         os.dup2(r_in, 0)
         os.close(w_in)
         env = {k: v for k, v in os.environ.items() if k not in ("COLUMNS", "LINES")}
-        env["TTFX_FX"] = engine
+        env["DOOK_FX"] = engine
         os.execve(BIN, [BIN, "--seed", "1", "--frame-rate", "0", EFFECT], env)
     fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
     os.close(r_in)

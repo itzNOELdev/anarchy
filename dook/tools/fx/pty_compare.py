@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Run the original Rust engine and fx on a real pty and compare what they do.
 
-Both run from the same ttfx binary: TTFX_FX=0 forces the original Rust
-engine and TTFX_FX=force the fx engine (exit 3 if it declines). Checks byte parity
+Both run from the same dook binary: DOOK_FX=0 forces the original Rust
+engine and DOOK_FX=force the fx engine (exit 3 if it declines). Checks byte parity
 on the tty path (canvas prep, per-frame cursor moves, teardown), plus the
 signal contract: SIGINT tears down and exits 1, SIGTERM tears down and dies
-from the signal. Usage: pty_compare.py [ttfx] [effect]
+from the signal. Usage: pty_compare.py [dook] [effect]
 """
 import os
 import pty
@@ -17,15 +17,15 @@ import termios
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-BINARY = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "target/release/ttfx")
+BINARY = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "target/release/dook")
 EFFECT = sys.argv[2] if len(sys.argv) > 2 else "decrypt"
 RUST = "0"
 FX = "force"
-INPUT = b"Hello, World!\nThis is ttfx.\n\tTabbed\n"
+INPUT = b"Hello, World!\nThis is dook.\n\tTabbed\n"
 
 
 def run(engine, args, cols=80, rows=24, send=None, after=0.0):
-    """Run with TTFX_FX=engine and stdout/stderr on a pty; returns (bytes,
+    """Run with DOOK_FX=engine and stdout/stderr on a pty; returns (bytes,
     wait status, seconds)."""
     r_in, w_in = os.pipe()
     pid, master = pty.fork()
@@ -33,7 +33,7 @@ def run(engine, args, cols=80, rows=24, send=None, after=0.0):
         os.dup2(r_in, 0)
         os.close(w_in)
         env = {k: v for k, v in os.environ.items() if k not in ("COLUMNS", "LINES")}
-        env["TTFX_FX"] = engine
+        env["DOOK_FX"] = engine
         os.execve(BINARY, [BINARY] + args, env)
     fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
     os.close(r_in)

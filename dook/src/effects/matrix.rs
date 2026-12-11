@@ -7,7 +7,7 @@
 //!
 //! The inner RainColumn class is the `RainColumn` struct. Columns migrate
 //! between pending/active/full lists and are compared by identity upstream
-//! (`column not in self.full_columns`), so ttfx keeps them in a Vec arena and
+//! (`column not in self.full_columns`), so dook keeps them in a Vec arena and
 //! the lists hold indices. No observable set iteration beyond the
 //! engine-canonical active_characters (docs/ordering-inventory.md).
 

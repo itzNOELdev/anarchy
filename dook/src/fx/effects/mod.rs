@@ -43,10 +43,10 @@ use crate::effects::EffectCommand;
 
 use super::run::Effect;
 
-/// The fx-engine effect for this command, if there is one. `TTFX_FX=0`
+/// The fx-engine effect for this command, if there is one. `DOOK_FX=0`
 /// skips the fx engine (for comparisons): the original engine takes the run.
 pub fn build(command: &EffectCommand) -> Option<Box<dyn Effect>> {
-    if std::env::var_os("TTFX_FX").is_some_and(|v| v == "0") || !durations_fit(command) {
+    if std::env::var_os("DOOK_FX").is_some_and(|v| v == "0") || !durations_fit(command) {
         return None;
     }
     match command {

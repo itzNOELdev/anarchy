@@ -355,7 +355,7 @@ fn step(s: &mut [u64; 4]) {
 fn avx512_available() -> bool {
     #[cfg(target_arch = "x86_64")]
     {
-        std::env::var_os("TTFX_NO_AVX512").is_none()
+        std::env::var_os("DOOK_NO_AVX512").is_none()
             && std::arch::is_x86_feature_detected!("avx512f")
     }
     #[cfg(not(target_arch = "x86_64"))]

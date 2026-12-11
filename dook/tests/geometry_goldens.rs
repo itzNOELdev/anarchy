@@ -1,7 +1,7 @@
 //! Regenerates the canonical geometry golden lines in Rust and diffs against
 //! the CPython-generated fixture (tools/goldens/gen_geometry.py).
 
-use ttfx::utils::geometry::{self, Coord};
+use dook::utils::geometry::{self, Coord};
 
 #[test]
 fn nonpositive_circle_diameters_are_empty() {

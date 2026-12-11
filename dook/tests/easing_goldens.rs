@@ -2,7 +2,7 @@
 //! goldens (tools/goldens/gen_easing.py). A mismatch prints the first diverging
 //! sample with both bit patterns.
 
-use ttfx::utils::easing::Easing;
+use dook::utils::easing::Easing;
 
 const EASING_GOLDEN_ORDER: &[Easing] = &[
     Easing::Linear,

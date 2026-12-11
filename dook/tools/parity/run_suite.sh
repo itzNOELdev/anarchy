@@ -4,7 +4,7 @@
 set -u
 cd "$(dirname "$0")/../.."
 
-RUST=${RUST:-./target/release/ttfx}
+RUST=${RUST:-./target/release/dook}
 PY="python3 tools/parity/dump.py"
 export COLUMNS=80 LINES=24
 FILTER="${1:-}"
@@ -15,7 +15,7 @@ trap 'rm -rf "$tmp"' EXIT
 # shared inputs
 inputs=tools/parity/inputs
 mkdir -p "$inputs"
-printf 'Hello, World!\nThis is ttfx.\nRust vs Python' > "$inputs/basic.txt"
+printf 'Hello, World!\nThis is dook.\nRust vs Python' > "$inputs/basic.txt"
 printf 'x' > "$inputs/single.txt"
 printf '\x1b[31mred\x1b[0m plain \x1b[1;32mboldgreen\x1b[0m\n\x1b[38;2;255;0;128mrgb\x1b[0m \x1b[48;5;42mbg8\x1b[0m\n' > "$inputs/colored.txt"
 python3 -c "

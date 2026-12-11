@@ -1,6 +1,6 @@
-use ttfx::engine::character::CharId;
-use ttfx::engine::terminal::{CharacterFilter, CharacterGroup, Terminal, TerminalConfig};
-use ttfx::utils::geometry::Coord;
+use dook::engine::character::CharId;
+use dook::engine::terminal::{CharacterFilter, CharacterGroup, Terminal, TerminalConfig};
+use dook::utils::geometry::Coord;
 
 const GROUPINGS: [CharacterGroup; 10] = [
     CharacterGroup::ColumnLeftToRight,

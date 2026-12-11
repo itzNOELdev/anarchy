@@ -15,8 +15,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// failed printing to stderr: Input/output error (os error 5)
 /// ```
 ///
-/// Nothing ttfx says is worth dying over, so messages go out through these two
-/// and a failed write is dropped (basecamp/omarchy#6762).
+/// Nothing dook says is worth dying over, so messages go out through these two
+/// and a failed write is dropped (basecamp/anarchy#6762).
 #[macro_export]
 macro_rules! outln {
     ($($arg:tt)*) => {{
@@ -111,7 +111,7 @@ pub fn take_terminal_resize() -> bool {
     TERMINAL_RESIZED.swap(false, Ordering::SeqCst)
 }
 
-/// Restore default SIGPIPE so `ttfx ... | head` dies quietly like any Unix
+/// Restore default SIGPIPE so `dook ... | head` dies quietly like any Unix
 /// tool instead of panicking on a broken pipe (Rust ignores SIGPIPE by default).
 pub fn restore_sigpipe() {
     unsafe {

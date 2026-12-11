@@ -1,12 +1,12 @@
-"""Compare two ttfx builds using identical, complete animations.
+"""Compare two dook builds using identical, complete animations.
 
 Runs the real CLI with pacing disabled and a virtual clock so timed effects do
 the same work. Verifies output before timing, alternates execution order, and
 reports medians. No third-party Python packages are required.
 
 Example:
-    python3 tools/tests/bench_compare.py /tmp/ttfx-before target/release/ttfx \
-        --size 200x50 --repeats 15 --json /tmp/ttfx-comparison.json
+    python3 tools/tests/bench_compare.py /tmp/dook-before target/release/dook \
+        --size 200x50 --repeats 15 --json /tmp/dook-comparison.json
 """
 
 from __future__ import annotations

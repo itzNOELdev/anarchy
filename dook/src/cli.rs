@@ -60,7 +60,7 @@ fn parse_existing_color_handling(s: &str) -> Result<ExistingColorHandling, Strin
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "ttfx",
+    name = "dook",
     version,
     about = "Terminal text effects (Rust port of terminaltexteffects)",
     // upstream tte exposes --version/-v, so replace clap's default -V flag
@@ -120,7 +120,7 @@ pub struct Cli {
     #[arg(long = "no-restore-cursor", default_value_t = false)]
     pub no_restore_cursor: bool,
 
-    /// Seed for the random number generator (deterministic within ttfx)
+    /// Seed for the random number generator (deterministic within dook)
     #[arg(long = "seed")]
     pub seed: Option<u64>,
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Full byte-stream parity: the tty escape dance (prep, per-frame cursor moves,
-# teardown) byte-compared between the shimmed reference and a real ttfx run.
+# teardown) byte-compared between the shimmed reference and a real dook run.
 # Runs a representative subset of cases with --frame-rate 0 plus the
 # reuse-canvas / no-eol / no-restore-cursor teardown variants.
 set -u
 cd "$(dirname "$0")/../.."
 
-RUST=${RUST:-./target/release/ttfx}
+RUST=${RUST:-./target/release/dook}
 PY="python3 tools/parity/tty_run.py"
 export COLUMNS=80 LINES=24
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT

@@ -1,4 +1,4 @@
-"""Fair ttfx vs upstream-TTE benchmark.
+"""Fair dook vs upstream-TTE benchmark.
 
 Both sides run their real user-facing command (no parity shim — the shim's
 pure-Python RNG would unfairly slow CPython, whose own random module is C).
@@ -21,15 +21,15 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RUST = ROOT / "target/release/ttfx"
+RUST = ROOT / "target/release/dook"
 REF = ROOT / "reference/tte"
 REPEATS = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 CLOCK_BOUND = {"matrix", "thunderstorm"}
 
 # Canvas geometry is overridable so the same harness covers a modest terminal and
 # a fullscreen one — the heavier effects only diverge once the canvas gets big.
-COLS = os.environ.get("TTFX_BENCH_COLS", "100")
-LINES = os.environ.get("TTFX_BENCH_LINES", "30")
+COLS = os.environ.get("DOOK_BENCH_COLS", "100")
+LINES = os.environ.get("DOOK_BENCH_LINES", "30")
 
 ENV = {**os.environ, "COLUMNS": COLS, "LINES": LINES, "PYTHONPATH": str(REF)}
 
@@ -69,10 +69,10 @@ def frames_of(effect: str, data: bytes) -> int:
 
 
 def main() -> int:
-    # Default input is a fixed small block; TTFX_BENCH_FILL=1 grows it to cover the
+    # Default input is a fixed small block; DOOK_BENCH_FILL=1 grows it to cover the
     # canvas instead, which is what the character-driven effects actually scale on.
     filler = "the quick brown fox jumps over the lazy dog"
-    if os.environ.get("TTFX_BENCH_FILL") == "1":
+    if os.environ.get("DOOK_BENCH_FILL") == "1":
         rows, width = max(1, int(LINES) - 4), max(20, int(COLS) - 10)
         lines = [f"benchmark line {i:03d} — {filler}" for i in range(rows)]
         lines = [(l * (width // len(l) + 1))[:width] for l in lines]

@@ -2,16 +2,16 @@
 
 When the terminal an animation is drawing on goes away — the screensaver's
 window killed at lock, an emulator exiting — every write from here on fails
-with EIO. That is the display ending, not a failure of the run: ttfx must stop
+with EIO. That is the display ending, not a failure of the run: dook must stop
 quietly, say nothing about it, and above all not abort. Reporting it was the
-whole bug (basecamp/omarchy#6762): `eprintln!` panics when stderr is the dead
+whole bug (basecamp/anarchy#6762): `eprintln!` panics when stderr is the dead
 terminal too, and a release build aborts on panic, so every idle lock left a
 core dump behind.
 
 Only a real pty shows this, so this spawns the built binary with its stdout on
 one and closes the master out from under it.
 
-Usage: terminal_close_behavior.py [path-to-ttfx]
+Usage: terminal_close_behavior.py [path-to-dook]
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BIN = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "target/release/ttfx")
+BIN = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "target/release/dook")
 HIDE = b"\x1b[?25l"
 # Long enough that the terminal always closes mid-animation.
 ARGS = ["--frame-rate", "30", "colorshift", "--cycles", "100"]

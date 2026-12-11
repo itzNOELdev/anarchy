@@ -1,6 +1,6 @@
 //! Gradient/color goldens vs CPython (tools/goldens/gen_graphics.py).
 
-use ttfx::utils::graphics::{shift_color_towards, Color, Gradient, GradientDirection};
+use dook::utils::graphics::{shift_color_towards, Color, Gradient, GradientDirection};
 
 fn generate_lines() -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();

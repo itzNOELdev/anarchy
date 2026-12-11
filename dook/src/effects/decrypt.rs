@@ -344,7 +344,7 @@ impl Effect for Decrypt {
             // Upstream iterates the decrypting_pending_chars set here to
             // activate "fast_decrypt" (effect_decrypt.py:263) — activation
             // only mutates each character itself (no handlers registered for
-            // SCENE_ACTIVATED), so order is unobservable; ttfx iterates the
+            // SCENE_ACTIVATED), so order is unobservable; dook iterates the
             // canonical ascending-id order.
             ctx.active_characters.clear();
             ctx.active_characters.extend(self.decrypting_pending_chars.iter().copied());

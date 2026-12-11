@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Byte-for-byte comparison of the fx engine against the original Rust engine
-# in the same binary: TTFX_FX=0 runs the original engine, the default runs fx
+# in the same binary: DOOK_FX=0 runs the original engine, the default runs fx
 # (which hands the original engine the few runs it declines: out-of-range
 # duration options). stdout, stderr and the exit status must all match.
 #
@@ -17,13 +17,13 @@
 # mistake can't quietly turn it into a comparison of two identical error
 # messages.
 #
-# fx's SIMD kernels are chosen at run time; TTFX_NO_AVX512=1 and
-# TTFX_NO_AVX2=1 in the environment reach the fx runs and check the narrower
+# fx's SIMD kernels are chosen at run time; DOOK_NO_AVX512=1 and
+# DOOK_NO_AVX2=1 in the environment reach the fx runs and check the narrower
 # kernels. tools/fx/oracle-simd.sh runs every effect with each.
 set -u
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
-BIN="${BIN:-$ROOT/target/release/ttfx}"
+BIN="${BIN:-$ROOT/target/release/dook}"
 EFFECT="${1:?usage: oracle.sh <effect> [quick|full]}"
 MODE="${2:-quick}"
 # Parity dumps get large and many oracles run at once: keep the scratch files
@@ -34,7 +34,7 @@ WORK="$(mktemp -d "$TMPROOT/run.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 # inputs
-printf 'Hello, World!\nThis is ttfx.' > "$WORK/basic"
+printf 'Hello, World!\nThis is dook.' > "$WORK/basic"
 printf '\tTabbed\tline\n  indented   \n\n\ntrailing blank lines\n\n' > "$WORK/tabs"
 printf 'abc\rX\nover\rwritten\r\n' > "$WORK/carriage"
 printf 'héllo wörld ▓▒░\n日本語テキスト\n😀 emoji\n' > "$WORK/unicode"
@@ -73,7 +73,7 @@ global=()
 check() {
     local name="$1"; shift
     local input="$1"; shift
-    TTFX_FX=0 "$BIN" "${global[@]}" "$@" < "$input" > "$WORK/r.out" 2> "$WORK/r.err"; local rs=$?
+    DOOK_FX=0 "$BIN" "${global[@]}" "$@" < "$input" > "$WORK/r.out" 2> "$WORK/r.err"; local rs=$?
     "$BIN" "${global[@]}" "$@" < "$input" > "$WORK/a.out" 2> "$WORK/a.err"; local as=$?
     if [ "$must_succeed" = 1 ] && [ $rs -ne 0 ]; then
         fail=$((fail + 1))
@@ -109,7 +109,7 @@ if [ -f "$ROOT/tools/fx/cases/$EFFECT.txt" ]; then
         expect_error=0
         case "$line" in '!'*) expect_error=1; line="${line#!}"; line="${line# }" ;; esac
         # shellcheck disable=SC2086
-        TTFX_FX=0 "$BIN" "${global[@]}" --seed 1 --frame-rate 0 "$EFFECT" $line < "$WORK/basic" > /dev/null 2> "$WORK/v.err"
+        DOOK_FX=0 "$BIN" "${global[@]}" --seed 1 --frame-rate 0 "$EFFECT" $line < "$WORK/basic" > /dev/null 2> "$WORK/v.err"
         vs=$?
         if [ $expect_error -eq 0 ] && [ $vs -ne 0 ]; then
             fail=$((fail + 1))

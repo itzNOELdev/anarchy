@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Original Rust engine vs fx wall time per effect, and their geometric-mean speedup.
 
-Both engines run from the same binary (TTFX_FX=0 / TTFX_FX=force) on a
+Both engines run from the same binary (DOOK_FX=0 / DOOK_FX=force) on a
 200x50 canvas with the oracle's 190x46 "big" text, --frame-rate 0, seed 1,
 output to /dev/null, pinned to one core, best of N runs.
 
@@ -32,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 CLOCKED = {"matrix", "thunderstorm"}  # read the clock: time them on the virtual one
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("--bin", default=os.path.join(ROOT, "target/release/ttfx"))
+p.add_argument("--bin", default=os.path.join(ROOT, "target/release/dook"))
 p.add_argument("--core", default=os.environ.get("SPEED_CORE", "8"))
 p.add_argument("--runs", type=int, default=5)
 p.add_argument("--fx-only", action="store_true", help="skip the original engine's runs")
@@ -69,7 +69,7 @@ def best(engine, effect):
         if effect in CLOCKED:
             args.append("--virtual-clock")
         args += ["--seed", "1"] + WORKLOAD + [effect]
-    env = dict(os.environ, TTFX_FX=engine)
+    env = dict(os.environ, DOOK_FX=engine)
     fastest = math.inf
     for _ in range(runs):
         with open(text) as stdin:
@@ -82,7 +82,7 @@ def best(engine, effect):
             elapsed = usage.ru_utime + usage.ru_stime
         code = os.waitstatus_to_exitcode(status)
         if code != 0:
-            sys.exit(f"{effect} TTFX_FX={engine} exited {code}: {stderr.decode()[:200]}")
+            sys.exit(f"{effect} DOOK_FX={engine} exited {code}: {stderr.decode()[:200]}")
         fastest = min(fastest, elapsed)
     return fastest * 1000
 

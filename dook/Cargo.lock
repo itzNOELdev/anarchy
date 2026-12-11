@@ -212,7 +212,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ttfx"
+name = "dook"
 version = "0.5.1"
 dependencies = [
  "clap",

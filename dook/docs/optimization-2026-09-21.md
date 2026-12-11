@@ -1,6 +1,6 @@
 # Optimization experiments, 2026-09-21
 
-Comparison against commit `7203e35` (ttfx 0.3.2), rebuilt with the same Rust
+Comparison against commit `7203e35` (dook 0.3.2), rebuilt with the same Rust
 1.98.1 toolchain and locked dependencies. Measurements use an AMD Ryzen 9
 9955HX on Linux, release defaults, and CPU affinity. No native-CPU compiler
 flags or dependency changes were used.
@@ -69,12 +69,12 @@ terminal emulator's drawing speed are separate concerns.
 
 ```sh
 cargo build --release --locked
-python3 tools/tests/bench_compare.py /tmp/ttfx-before target/release/ttfx \
+python3 tools/tests/bench_compare.py /tmp/dook-before target/release/dook \
   --size 200x50 --repeats 11 --warmups 2 --cpu 8 \
-  --json /tmp/ttfx-comparison.json
+  --json /tmp/dook-comparison.json
 ```
 
-Build `/tmp/ttfx-before` from the baseline commit with the same toolchain and
+Build `/tmp/dook-before` from the baseline commit with the same toolchain and
 release settings. Omit `--cpu` where CPU affinity is unavailable. The JSON
 records executable and input hashes, output hashes, and every timing sample.
 Use `--terminal-options=--no-color` or `--terminal-options=--xterm-colors` to
@@ -151,7 +151,7 @@ A subsequent comparison of the optimized glibc build against unmodified Python
 TTE 0.15.0 on CPython 3.14.7 measures a **33.0x median speedup** across the 35
 effects without fixed wall-clock durations. Individual speedups range from
 20.9x to 54.6x. Summing the best timings for each effect gives 238.05 seconds
-for Python and 7.73 seconds for ttfx, a 30.8x aggregate speedup.
+for Python and 7.73 seconds for dook, a 30.8x aggregate speedup.
 
 This uses the README's 200x50 workload (46 lines of 190 characters), best of
 three runs per implementation, alternating execution order, and CPU 8 affinity.

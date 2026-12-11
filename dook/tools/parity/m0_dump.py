@@ -1,6 +1,6 @@
 """M0 parity dump: build a Terminal from CLI args, set every character in
 character_by_input_coord visible, print the first frame. The Rust equivalent is
-`ttfx --m0-dump`. Run with the pinned reference on PYTHONPATH.
+`dook --m0-dump`. Run with the pinned reference on PYTHONPATH.
 """
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 {
-  description = "ttfx — Terminal text effects (Rust port of TTE)";
+  description = "dook — Terminal text effects (Rust port of TTE)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -22,7 +22,7 @@
         pkgs = nixpkgsFor.${system};
         version = (fromTOML (builtins.readFile ./Cargo.toml)).package.version;
         common = {
-          pname = "ttfx";
+          pname = "dook";
           inherit version;
           src = ./.;
           cargoLock = {
@@ -30,21 +30,21 @@
           };
           nativeBuildInputs = [pkgs.installShellFiles];
           postInstall = ''
-            installShellCompletion --cmd ttfx \
-              --bash <($out/bin/ttfx --print-completion bash) \
-              --zsh <($out/bin/ttfx --print-completion zsh)
+            installShellCompletion --cmd dook \
+              --bash <($out/bin/dook --print-completion bash) \
+              --zsh <($out/bin/dook --print-completion zsh)
           '';
           meta = with pkgs.lib; {
             description = "Terminal text effects — a Rust port of terminaltexteffects (TTE)";
             homepage = "https://github.com/omacom/ttfx";
             license = licenses.mit;
-            mainProgram = "ttfx";
+            mainProgram = "dook";
           };
         };
-        ttfx = pkgs.rustPlatform.buildRustPackage common;
+        dook = pkgs.rustPlatform.buildRustPackage common;
       in {
-        default = ttfx;
-        ttfx = ttfx;
+        default = dook;
+        dook = dook;
       }
     );
 
@@ -74,7 +74,7 @@
     apps = forAllSystems (system: {
       default = {
         type = "app";
-        program = "${self.packages.${system}.default}/bin/ttfx";
+        program = "${self.packages.${system}.default}/bin/dook";
       };
     });
   };

@@ -7,7 +7,7 @@ drives TIOCSWINSZ, and asserts on the emitted byte stream.
 
 Each prep_canvas emits exactly one hide-cursor, so counting those counts runs.
 
-Usage: resize_behavior.py [path-to-ttfx]
+Usage: resize_behavior.py [path-to-dook]
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BIN = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "target/release/ttfx")
+BIN = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "target/release/dook")
 HIDE, SHOW = b"\x1b[?25l", b"\x1b[?25h"
 MAX_BYTES = 8 << 20
 TEXT = b"hello world\nsecond line"

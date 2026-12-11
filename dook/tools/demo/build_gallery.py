@@ -42,19 +42,19 @@ cards = []
 for name in effects:
     b64 = base64.b64encode((gif_dir / f"{name}.gif").read_bytes()).decode()
     desc = helps.get(name, "")
-    cmd = f"ttfx {name}" + (f" {extra_args[name]}" if name in extra_args else "")
+    cmd = f"dook {name}" + (f" {extra_args[name]}" if name in extra_args else "")
     cards.append(f"""      <figure class="card">
-        <div class="screen"><img src="data:image/gif;base64,{b64}" alt="{name} effect animating the Omarchy logo" loading="lazy" width="588" height="169" /></div>
+        <div class="screen"><img src="data:image/gif;base64,{b64}" alt="{name} effect animating the Anarchy logo" loading="lazy" width="588" height="169" /></div>
         <figcaption>
           <h2>{name}</h2>
           <p class="desc">{desc}</p>
-          <code class="cmd"><span class="prompt">$</span> omarchy-show-logo | {cmd}</code>
+          <code class="cmd"><span class="prompt">$</span> anarchy-show-logo | {cmd}</code>
         </figcaption>
       </figure>""")
 
 total_kb = sum((gif_dir / f"{n}.gif").stat().st_size for n in effects) // 1024
 
-html = f"""<title>ttfx — all 37 effects</title>
+html = f"""<title>dook — all 37 effects</title>
 <style>
   /* Committed to a single dark world: every asset here is a terminal screen,
      so a light ground would frame dark rectangles against white. All colors
@@ -257,10 +257,10 @@ html = f"""<title>ttfx — all 37 effects</title>
 
 <div class="wrap">
   <header>
-    <p class="eyebrow">ttfx · rust port of terminaltexteffects</p>
+    <p class="eyebrow">dook · rust port of terminaltexteffects</p>
     <h1>All 37 effects<span class="caret">_</span></h1>
-    <p class="lede">Every effect in the library, animating the <strong>Omarchy</strong> logo straight
-      from <code class="inline">/usr/share/omarchy/logo.txt</code>. These frames come out of the Rust
+    <p class="lede">Every effect in the library, animating the <strong>Anarchy</strong> logo straight
+      from <code class="inline">/usr/share/anarchy/logo.txt</code>. These frames come out of the Rust
       binary — and each one is <strong>byte-identical</strong> to what the original Python produces
       from the same input and seed.</p>
     <div class="stats">

@@ -1,5 +1,5 @@
 [package]
-name = "ttfx"
+name = "dook"
 version = "0.5.1"
 edition = "2021"
 description = "Terminal text effects — a Rust port of terminaltexteffects (TTE)"

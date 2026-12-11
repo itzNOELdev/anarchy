@@ -1,6 +1,6 @@
-# ttfx — Rust port of TerminalTextEffects
+# dook — Rust port of TerminalTextEffects
 
-> Name: `ttfx` (checked clean against Arch repos, AUR, and Debian; `ttx` was rejected —
+> Name: `dook` (checked clean against Arch repos, AUR, and Debian; `ttx` was rejected —
 > taken by fonttools).
 
 A pixel-perfect reimplementation of [terminaltexteffects](https://github.com/ChrisBuilds/terminaltexteffects)
@@ -11,20 +11,20 @@ dependencies.
 
 **Goals**
 
-- Visual parity: given the same input, config, and random decisions, ttfx produces
+- Visual parity: given the same input, config, and random decisions, dook produces
   byte-identical frames to Python TTE. "Pixel-perfect" is verified mechanically, not by eyeball
   (see §7).
 - CLI compatibility: same effect names, option names, defaults, metavars, and choices as
-  `tte`, so existing invocations (`ls | tte decrypt --typing-speed 2`) work with `ttfx`
+  `tte`, so existing invocations (`ls | tte decrypt --typing-speed 2`) work with `dook`
   substituted.
 - Single static binary (musl), no runtime deps, fast startup.
 - All 37 effects.
-- Linux only, targeted exclusively at Omarchy (Arch). No macOS/Windows/BSD support.
+- Linux only, targeted exclusively at Anarchy (Arch). No macOS/Windows/BSD support.
 
 **Non-goals**
 
 - Bit-identical randomness with Python. TTE uses the module-global Mersenne Twister; we use our
-  own PRNG. `--seed` remains supported and is deterministic *within ttfx*.
+  own PRNG. `--seed` remains supported and is deterministic *within dook*.
 - The Python library API (embedding TTE in Python programs).
 - Python plugin effects (`~/.config/terminaltexteffects/effects/*.py`). Out of scope for v1;
   the effect registry is static.
@@ -46,7 +46,7 @@ roughly the same order of magnitude in Rust.
 Single crate, lib + bin:
 
 ```
-ttfx/
+dook/
   Cargo.toml
   src/
     main.rs              # arg dispatch, stdin/file input, effect selection, run loop
@@ -371,9 +371,9 @@ checkout is the letter.
   clap model, mirroring upstream's completion behavior), `--version`, `--random-effect`
   filtering, error paths/exit codes, README.
 - **M7 — release engineering.** `x86_64-unknown-linux-musl` static build (add
-  `aarch64-unknown-linux-musl` only if Omarchy grows an ARM target), LTO + strip, CI running
+  `aarch64-unknown-linux-musl` only if Anarchy grows an ARM target), LTO + strip, CI running
   the full parity suite against the pinned checkout, benchmark vs Python (startup + big-input
-  throughput), release artifacts + Arch packaging (PKGBUILD) for Omarchy.
+  throughput), release artifacts + Arch packaging (PKGBUILD) for Anarchy.
 
 Each effect PR ships: the ported effect, its clap config struct, and its parity-suite entry.
 
@@ -474,7 +474,7 @@ input parser on an ANSI corpus.
 ## 10. Open questions — all resolved
 
 1. Ship a `tte` alias/symlink in packaging? → **No.** It would collide with a real
-   `terminaltexteffects` install, and the whole point is that `ttfx` stands alone. Users who
+   `terminaltexteffects` install, and the whole point is that `dook` stands alone. Users who
    want the alias can add a shell alias themselves.
 2. Vendor upstream as git submodule vs plain checked-in snapshot? → **Plain snapshot**
    (`reference/tte/`, docs stripped, 2.4MB), simplest for CI and immune to upstream retagging.

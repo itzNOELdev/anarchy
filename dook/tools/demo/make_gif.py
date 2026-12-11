@@ -1,6 +1,6 @@
 """Render an effect's frame dump to an animated GIF.
 
-Parses ttfx --parity-dump output (length-prefixed frames), converts each
+Parses dook --parity-dump output (length-prefixed frames), converts each
 frame's ANSI grid into an SVG, and pipes the sequence through ImageMagick.
 No Python dependencies beyond the stdlib.
 
@@ -15,19 +15,19 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BIN = ROOT / "target/release/ttfx"
+BIN = ROOT / "target/release/dook"
 
 import os
 
 # Overridable so the same renderer handles a short word or the full ASCII logo.
-TEXT_FILE = os.environ.get("TTFX_DEMO_TEXT_FILE")
-TEXT = Path(TEXT_FILE).read_text().rstrip("\n") if TEXT_FILE else "Omarchy"
-COLS = int(os.environ.get("TTFX_DEMO_COLS", 44))
-ROWS = int(os.environ.get("TTFX_DEMO_ROWS", 13))
-CELL_W = float(os.environ.get("TTFX_DEMO_CELL_W", 11))
-CELL_H = float(os.environ.get("TTFX_DEMO_CELL_H", 20))
-FONT_SIZE = float(os.environ.get("TTFX_DEMO_FONT_SIZE", 16))
-MAX_FRAMES = int(os.environ.get("TTFX_DEMO_MAX_FRAMES", 70))
+TEXT_FILE = os.environ.get("DOOK_DEMO_TEXT_FILE")
+TEXT = Path(TEXT_FILE).read_text().rstrip("\n") if TEXT_FILE else "Anarchy"
+COLS = int(os.environ.get("DOOK_DEMO_COLS", 44))
+ROWS = int(os.environ.get("DOOK_DEMO_ROWS", 13))
+CELL_W = float(os.environ.get("DOOK_DEMO_CELL_W", 11))
+CELL_H = float(os.environ.get("DOOK_DEMO_CELL_H", 20))
+FONT_SIZE = float(os.environ.get("DOOK_DEMO_FONT_SIZE", 16))
+MAX_FRAMES = int(os.environ.get("DOOK_DEMO_MAX_FRAMES", 70))
 BG = "#12121a"
 
 SGR = re.compile(r"\x1b\[([0-9;]*)m")

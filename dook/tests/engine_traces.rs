@@ -4,15 +4,15 @@
 
 use std::collections::BTreeSet;
 
-use ttfx::engine::animation::{SyncMetric, VisualParams};
-use ttfx::engine::character::CharId;
-use ttfx::engine::ctx::{Clock, EngineCtx, NoopHooks};
-use ttfx::engine::events::{CallerKey, Event, EventAction};
-use ttfx::engine::terminal::{CharacterFilter, CharacterSort, TerminalConfig};
-use ttfx::utils::easing::Easing;
-use ttfx::utils::geometry::Coord;
-use ttfx::utils::graphics::{Color, ColorPair, Gradient};
-use ttfx::utils::rng::Rng;
+use dook::engine::animation::{SyncMetric, VisualParams};
+use dook::engine::character::CharId;
+use dook::engine::ctx::{Clock, EngineCtx, NoopHooks};
+use dook::engine::events::{CallerKey, Event, EventAction};
+use dook::engine::terminal::{CharacterFilter, CharacterSort, TerminalConfig};
+use dook::utils::easing::Easing;
+use dook::utils::geometry::Coord;
+use dook::utils::graphics::{Color, ColorPair, Gradient};
+use dook::utils::rng::Rng;
 
 fn make_ctx() -> EngineCtx {
     let config = TerminalConfig {

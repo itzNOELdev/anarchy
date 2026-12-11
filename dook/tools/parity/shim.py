@@ -1,4 +1,4 @@
-"""Parity shim: makes the reference TTE deterministic and RNG-compatible with ttfx.
+"""Parity shim: makes the reference TTE deterministic and RNG-compatible with dook.
 
 Install BEFORE importing terminaltexteffects:
     import shim; shim.install(seed)

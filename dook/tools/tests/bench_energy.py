@@ -2,7 +2,7 @@
 
 Reads the CPU package energy counters (RAPL, via /sys/class/powercap) before
 and after each run. The counters cover the whole package, so the figure is
-everything the machine did in that window — ttfx, and with --sink tty the
+everything the machine did in that window — dook, and with --sink tty the
 terminal emulator and compositor drawing its output too. An idle baseline is
 sampled on both sides of every run and subtracted to give the net cost of the
 run itself; sampling it around each run keeps drift in the background load
@@ -12,7 +12,7 @@ A CPU without RAPL (anything before Sandy Bridge) falls back to the battery's
 discharge rate, which covers the whole machine, screen included. That only
 reads anything while running on battery, so unplug the charger first.
 
-Next to the energy, perf counts the instructions and cycles ttfx executed
+Next to the energy, perf counts the instructions and cycles dook executed
 (user space only, unless perf_event_paranoid allows more). Instructions repeat
 almost exactly from run to run, so they are the figure to compare two builds
 by; cycles follow the energy more closely, since a stalled core still draws
@@ -21,7 +21,7 @@ power. The columns stay empty when perf is not installed.
 Unlike bench_full.py, frame pacing stays ON: energy is power over wall time,
 so an effect has to run at the rate it is really used at.
 
-The counters are readable by root only. Either run this under sudo (ttfx is
+The counters are readable by root only. Either run this under sudo (dook is
 still run as the invoking user), or open them up until the next reboot:
 
     sudo chmod a+r /sys/class/powercap/intel-rapl:*/energy_uj
@@ -43,11 +43,11 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RUST = ROOT / "target/release/ttfx"
+RUST = ROOT / "target/release/dook"
 
 # Same canvas knobs as bench_full.py, so the two harnesses describe the same run.
-COLS = os.environ.get("TTFX_BENCH_COLS", "100")
-LINES = os.environ.get("TTFX_BENCH_LINES", "30")
+COLS = os.environ.get("DOOK_BENCH_COLS", "100")
+LINES = os.environ.get("DOOK_BENCH_LINES", "30")
 
 ENV = {**os.environ, "COLUMNS": COLS, "LINES": LINES}
 
@@ -146,12 +146,12 @@ def meter(powercap: Path, supply: Path):
 def renamed(scratch: str) -> Path:
     """A copy of the binary under a name nothing else is looking for.
 
-    Omarchy's lock and screensaver scripts `pkill -x ttfx` to stop the
+    Anarchy's lock and screensaver scripts `pkill -x dook` to stop the
     screensaver, which also ends a benchmark run that an idle machine locks
     in the middle of.
     """
     os.chmod(scratch, 0o755)
-    return Path(shutil.copy(RUST, Path(scratch) / "ttfx-bench"))
+    return Path(shutil.copy(RUST, Path(scratch) / "dook-bench"))
 
 
 def effects() -> list[str]:
@@ -172,7 +172,7 @@ def effects() -> list[str]:
 
 def bench_input() -> bytes:
     filler = "the quick brown fox jumps over the lazy dog"
-    if os.environ.get("TTFX_BENCH_FILL") == "1":
+    if os.environ.get("DOOK_BENCH_FILL") == "1":
         rows, width = max(1, int(LINES) - 4), max(20, int(COLS) - 10)
         lines = [f"benchmark line {i:03d} — {filler}" for i in range(rows)]
         lines = [(l * (width // len(l) + 1))[:width] for l in lines]
@@ -229,7 +229,7 @@ def main() -> int:
     ap.add_argument("--idle-seconds", type=float, default=3,
                     help="length of each baseline sample; one is taken between every two runs")
     ap.add_argument("--sink", choices=["null", "tty"], default="null",
-                    help="null measures ttfx alone; tty draws on this terminal, so the "
+                    help="null measures dook alone; tty draws on this terminal, so the "
                          "emulator and compositor are in the figure as well")
     ap.add_argument("--no-energy", action="store_true",
                     help="skip the energy meter and report the perf counts only")

@@ -82,7 +82,7 @@ pub struct Batch {
 /// rest of the cycle. (Votes, not summed times: a pair's two updates have
 /// nearly the same work, and one slow outlier moves one vote.) The run's
 /// first update, which pays for cold caches, is not timed. Either way the
-/// output is the same. TTFX_NEON=on/off/flip (flip: switch every update, for
+/// output is the same. DOOK_NEON=on/off/flip (flip: switch every update, for
 /// testing) overrides.
 struct Adapt {
     policy: u8,
@@ -106,7 +106,7 @@ impl Adapt {
     fn new(tier: u8) -> Self {
         let policy = match tier {
             0 => POLICY_OFF,
-            2 => match std::env::var("TTFX_NEON").ok().as_deref() {
+            2 => match std::env::var("DOOK_NEON").ok().as_deref() {
                 Some("on") => POLICY_ON,
                 Some("off") => POLICY_OFF,
                 Some("flip") => POLICY_FLIP,
@@ -164,17 +164,17 @@ fn sync_index(key: u32, step: f64, max: f64, total: f64, d: f64) -> u32 {
     index.min(last).max(0) as u32
 }
 
-/// The widest kernel the CPU runs. TTFX_NO_AVX512 and TTFX_NO_AVX2 (for
+/// The widest kernel the CPU runs. DOOK_NO_AVX512 and DOOK_NO_AVX2 (for
 /// testing) leave out the kernels that need them.
 fn tier() -> u8 {
     #[cfg(target_arch = "x86_64")]
     {
         use std::arch::is_x86_feature_detected as has;
         let off = |name: &str| std::env::var_os(name).is_some();
-        if off("TTFX_NO_AVX2") {
+        if off("DOOK_NO_AVX2") {
             return 0;
         }
-        if !off("TTFX_NO_AVX512") && has!("avx512f") && has!("avx512vl") && has!("avx2") {
+        if !off("DOOK_NO_AVX512") && has!("avx512f") && has!("avx512vl") && has!("avx2") {
             return 4;
         }
         if has!("avx2") {
@@ -182,7 +182,7 @@ fn tier() -> u8 {
         }
     }
     #[cfg(target_arch = "aarch64")]
-    if std::env::var_os("TTFX_NO_NEON").is_none() {
+    if std::env::var_os("DOOK_NO_NEON").is_none() {
         return 2;
     }
     0

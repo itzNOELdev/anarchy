@@ -1,8 +1,8 @@
-use ttfx::engine::animation::{
+use dook::engine::animation::{
     Animation, CharacterVisual, ExistingColorHandling, Scene, VisualParams,
 };
-use ttfx::utils::ansi::ColorCode;
-use ttfx::utils::graphics::{Color, ColorPair, Gradient};
+use dook::utils::ansi::ColorCode;
+use dook::utils::graphics::{Color, ColorPair, Gradient};
 
 fn scene(looping: bool) -> Scene {
     Scene::new("test", looping, None, None, false, false)

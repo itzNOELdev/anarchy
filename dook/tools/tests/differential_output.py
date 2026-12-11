@@ -1,6 +1,6 @@
 """Compare every visible frame in full and differential output. Requires pyte.
 
-Usage: python3 tools/tests/differential_output.py [path-to-ttfx] [baseline-binary]
+Usage: python3 tools/tests/differential_output.py [path-to-dook] [baseline-binary]
 """
 import fcntl
 import json
@@ -17,15 +17,15 @@ import time
 import pyte
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
-binary = sys.argv[1] if len(sys.argv) > 1 else str(root / 'target/release/ttfx')
+binary = sys.argv[1] if len(sys.argv) > 1 else str(root / 'target/release/dook')
 baseline_binary = sys.argv[2] if len(sys.argv) > 2 else None
-artifacts = Path(tempfile.mkdtemp(prefix='ttfx-differential-test-'))
+artifacts = Path(tempfile.mkdtemp(prefix='dook-differential-test-'))
 pattern = re.compile(b'\x1b8\x1b7\x1b\\[[0-9]+A')
 
 def run(args, engine='force', rows=8, cols=32, text='Hello, World!\nTerminal effects', tty_output=True):
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
-    env = {**os.environ, 'TTFX_FX': engine, 'COLUMNS': str(cols), 'LINES': str(rows)}
+    env = {**os.environ, 'DOOK_FX': engine, 'COLUMNS': str(cols), 'LINES': str(rows)}
     p = subprocess.Popen([binary, *args], stdin=subprocess.PIPE, stdout=slave if tty_output else subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     os.close(slave)
     source = master if tty_output else p.stdout.fileno()
@@ -108,7 +108,7 @@ for engine in ['force', '0']:
 (artifacts / 'results.json').write_text(json.dumps(results, indent=2) + '\n')
 if baseline_binary:
     for engine in ['force', '0']:
-        env = {**os.environ, 'TTFX_FX': engine, 'COLUMNS': '32', 'LINES': '8'}
+        env = {**os.environ, 'DOOK_FX': engine, 'COLUMNS': '32', 'LINES': '8'}
         for extra in [[], ['--parity-dump', '--max-frames', '10']]:
             args = ['--frame-rate', '0', '--virtual-clock', '--seed', '42', *extra, 'decrypt']
             full = subprocess.check_output([baseline_binary, *args], input=b'Hello', env=env)

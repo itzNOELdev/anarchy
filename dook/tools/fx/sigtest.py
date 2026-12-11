@@ -3,7 +3,7 @@
 # frames of the uninterrupted run, in order, then the teardown; the exit must
 # match the Rust engine's. Usage: sigtest.py effect [delays...]
 import os, pty, signal, struct, sys, fcntl, termios, time
-BIN = os.path.abspath(os.environ.get("BIN", "target/release/ttfx"))
+BIN = os.path.abspath(os.environ.get("BIN", "target/release/dook"))
 EFFECT = sys.argv[1]
 DELAYS = [float(x) for x in sys.argv[2:]] or [0.02, 0.05, 0.1, 0.2]
 # speed.py's input: 46 lines of 190 columns
@@ -18,7 +18,7 @@ def run(engine, args, send=None, after=0.0, cols=220, rows=60):
         os.dup2(r_in, 0)
         os.close(w_in)
         env = {k: v for k, v in os.environ.items() if k not in ("COLUMNS", "LINES")}
-        env["TTFX_FX"] = engine
+        env["DOOK_FX"] = engine
         os.execve(BIN, [BIN] + args, env)
     fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
     os.close(r_in)

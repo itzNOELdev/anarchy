@@ -1,12 +1,12 @@
 """SIGTERM teardown behavior, driven on a real pty.
 
 A supervisor killing an animation must not leave the cursor hidden. On a tty
-ttfx restores it and then dies from the signal; a redirected stream keeps the
+dook restores it and then dies from the signal; a redirected stream keeps the
 default action and gains no teardown bytes. Either way the parent sees a child
 terminated by SIGTERM. Only a real tty shows any of this, so this spawns the
 built binary on a pty and asserts on the emitted byte stream.
 
-Usage: sigterm_behavior.py [path-to-ttfx]
+Usage: sigterm_behavior.py [path-to-dook]
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BIN = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "target/release/ttfx")
+BIN = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "target/release/dook")
 HIDE, SHOW = b"\x1b[?25l", b"\x1b[?25h"
 # Long enough that the signal always lands mid-animation.
 ARGS = ["--frame-rate", "30", "colorshift", "--cycles", "100"]

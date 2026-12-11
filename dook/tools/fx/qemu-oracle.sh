@@ -13,7 +13,7 @@
 set -u
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
-BIN="${BIN:-$ROOT/target/release/ttfx}"
+BIN="${BIN:-$ROOT/target/release/dook}"
 JOBS="${JOBS:-6}"
 CPUS=("$@")
 [ ${#CPUS[@]} -eq 0 ] && CPUS=(qemu64 Nehalem Haswell)
@@ -24,7 +24,7 @@ mkdir -p "$TMPROOT"
 WORK="$(mktemp -d "$TMPROOT/qemu.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
-printf 'Hello, World!\nThis is ttfx.' > "$WORK/basic"
+printf 'Hello, World!\nThis is dook.' > "$WORK/basic"
 printf 'héllo wörld ▓▒░\n日本語テキスト\n😀 emoji\n' > "$WORK/unicode"
 printf '\e[31mred\e[0m plain \e[1;92mbright\e[0m\n\e[38;5;208morange\e[48;5;17m navy\e[0m\n\e[38;2;10;200;30mtrue\e[m end\n' > "$WORK/ansi"
 python3 - "$WORK/medium" <<'PY'
@@ -46,7 +46,7 @@ run_effect() {
     local w="$WORK/$cpu.$effect"
     check() {
         local input="$1"; shift
-        TTFX_FX=0 "${q[@]}" "$BIN" "${global[@]}" "$@" < "$WORK/$input" > "$w.r" 2> "$w.re"; local rs=$?
+        DOOK_FX=0 "${q[@]}" "$BIN" "${global[@]}" "$@" < "$WORK/$input" > "$w.r" 2> "$w.re"; local rs=$?
         "${q[@]}" "$BIN" "${global[@]}" "$@" < "$WORK/$input" > "$w.a" 2> "$w.ae"; local as=$?
         grep -v '^qemu-x86_64: warning' "$w.re" > "$w.re2"; grep -v '^qemu-x86_64: warning' "$w.ae" > "$w.ae2"
         if [ $rs -eq $as ] && cmp -s "$w.r" "$w.a" && cmp -s "$w.re2" "$w.ae2"; then

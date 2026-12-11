@@ -2,7 +2,7 @@
 # The reader goes away mid-run: a pipe (SIGPIPE) and a pty (EIO). Status and
 # the bytes read before must match the Rust engine's. Usage: closetest.py effect
 import os, pty, struct, sys, fcntl, termios, signal, subprocess
-BIN = os.path.abspath(os.environ.get("BIN", "target/release/ttfx"))
+BIN = os.path.abspath(os.environ.get("BIN", "target/release/dook"))
 EFFECT = sys.argv[1]
 # speed.py's input: 46 lines of 190 columns
 INPUT = "\n".join([("The quick brown fox jumps over the lazy dog 0123456789 " * 4)[:190]] * 46).encode()
@@ -11,7 +11,7 @@ ARGS = [BIN, "--seed", "1", "--frame-rate", "0", "--canvas-width", "200", "--can
 
 
 def pipe_run(engine, keep):
-    env = dict(os.environ, TTFX_FX=engine)
+    env = dict(os.environ, DOOK_FX=engine)
     p = subprocess.Popen(ARGS, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     p.stdin.write(INPUT)
     p.stdin.close()
@@ -27,7 +27,7 @@ def pty_run(engine, keep):
     if pid == 0:
         os.dup2(r_in, 0)
         os.close(w_in)
-        env = dict(os.environ, TTFX_FX=engine)
+        env = dict(os.environ, DOOK_FX=engine)
         os.execve(BIN, ARGS, env)
     fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 60, 220, 0, 0))
     os.close(r_in)
