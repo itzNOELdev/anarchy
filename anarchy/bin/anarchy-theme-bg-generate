@@ -1,16 +1,23 @@
 #!/bin/bash
 
-# anarchy:summary=Draw a theme background from its colors and the Anarchy wordmark
+# anarchy:summary=Draw a theme's backgrounds from its colors and the Anarchy wordmark
 # anarchy:args=<theme-dir>
 # anarchy:hidden=true
 
-# Every built-in theme ships one background drawn by this, and a theme with no
-# backgrounds of its own gets one the same way: the wordmark from logo.svg,
-# centered on the theme's background color and shaded from its accent in the
-# five bands the splash and lock screen draw (anarchy-theme-logo-colors, split
-# on the wordmark's 18-row grid at rows 5, 7, 11 and 14), as
-# backgrounds/anarchy.webp. The wordmark's pixels are doubled exactly, so its
-# 10px grid stays crisp at 20px on a 3840x2160 canvas.
+# Every built-in theme ships the three stills drawn by this, and a theme with no
+# backgrounds of its own gets them the same way. Each centers the wordmark from
+# logo.svg on a 3840x2160 canvas, and each uses the five bands the splash and
+# lock screen draw (anarchy-theme-logo-colors, split on the wordmark's 18-row
+# grid at rows 5, 7, 11 and 14):
+#
+#   1-anarchy.webp          the banded wordmark on the theme's background color
+#   2-anarchy-striped.webp  the wordmark in plain accent on striped background
+#   3-anarchy-all-striped.webp  the banded wordmark on striped background
+#
+# The stripes repeat the bands across the whole screen in the same proportions,
+# each band mixed into the background color so the wordmark stays the focus.
+# The numbers keep the plain still first, where a theme starts. The wordmark's
+# pixels are doubled exactly, so its 10px grid stays crisp at 20px.
 
 theme=${1:?Usage: anarchy-theme-bg-generate <theme-dir>}
 
@@ -25,11 +32,45 @@ fi
 mapfile -t rows < <(anarchy-theme-logo-colors "${accent#\#}")
 bands=("${rows[0]}" "${rows[4]}" "${rows[6]}" "${rows[9]}" "${rows[11]}")
 
+# Mixes percent $3 of color $2 into color $1.
+mix() {
+  local base=${1#\#} tint=${2#\#} percent=$3 out="" i
+  for i in 0 2 4; do
+    out+=$(printf '%02x' $(( (16#${base:i:2} * (100 - percent) + 16#${tint:i:2} * percent + 50) / 100 )))
+  done
+  echo "#$out"
+}
+
+stripes=()
+for band in "${bands[@]}"; do
+  stripes+=("$(mix "$background" "$band" 18)")
+done
+
+# The band heights, in wordmark pixels (sum 180) and screen pixels (sum 2160).
+heights=(50 20 40 30 40)
+mask=( \( +size -background none -density 96 "$ANARCHY_PATH/logo.svg" -trim +repage -alpha extract -threshold 50% \) )
+
+banded_mark=( \( )
+for i in "${!heights[@]}"; do
+  banded_mark+=(-size "840x${heights[i]}" "xc:${bands[i]}")
+done
+banded_mark+=(-append +repage "${mask[@]}" -alpha off -compose CopyOpacity -composite -sample 200% \))
+
+plain_mark=( \( -size 840x180 "xc:$accent" "${mask[@]}" -alpha off -compose CopyOpacity -composite -sample 200% \) )
+
+striped=( \( )
+for i in "${!heights[@]}"; do
+  striped+=(-size "3840x$(( heights[i] * 12 ))" "xc:${stripes[i]}")
+done
+striped+=(-append +repage \))
+
+draw() {
+  local out=$1
+  shift
+  magick "$@" -gravity center -compose over -composite -define webp:lossless=true "$theme/backgrounds/$out"
+}
+
 mkdir -p "$theme/backgrounds"
-magick -size 3840x2160 "xc:$background" \
-  \( -size 840x50 "xc:${bands[0]}" -size 840x20 "xc:${bands[1]}" -size 840x40 "xc:${bands[2]}" \
-     -size 840x30 "xc:${bands[3]}" -size 840x40 "xc:${bands[4]}" -append +repage \
-     \( +size -background none -density 96 "$ANARCHY_PATH/logo.svg" -trim +repage -alpha extract -threshold 50% \) \
-     -alpha off -compose CopyOpacity -composite -sample 200% \) \
-  -gravity center -compose over -composite \
-  -define webp:lossless=true "$theme/backgrounds/anarchy.webp"
+draw 1-anarchy.webp -size 3840x2160 "xc:$background" "${banded_mark[@]}" &&
+  draw 2-anarchy-striped.webp "${striped[@]}" "${plain_mark[@]}" &&
+  draw 3-anarchy-all-striped.webp "${striped[@]}" "${banded_mark[@]}"
