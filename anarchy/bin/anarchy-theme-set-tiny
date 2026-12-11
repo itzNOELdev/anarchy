@@ -3,7 +3,7 @@
 # anarchy:summary=Show Tiny's background in the current theme's colors
 # anarchy:hidden=true
 
-# Tiny's background (anarchy-tiny-background) fills every output with its
+# Tiny's background (kit-background) fills every output with its
 # image's top-left color and centers the image on it. This draws tiny.pam's
 # logo and TINY onto the theme's background, the logo in the shutdown icon's
 # five accent bands and TINY in the foreground, and starts a background on that
@@ -78,11 +78,11 @@ def main() -> int:
 
   # The new background goes up before the old one goes, so the screen never
   # shows bare between them.
-  old = subprocess.run(["pgrep", "-f", r"^(\S*/)?anarchy-tiny-background "], capture_output=True, text=True).stdout.split()
+  old = subprocess.run(["pgrep", "-f", r"^(\S*/)?kit-background "], capture_output=True, text=True).stdout.split()
   subprocess.Popen(
       [
           "systemd-run", "--user", "--scope", "--slice=app-graphical.slice",
-          "--collect", "--quiet", "--same-dir", "--", "anarchy-tiny-background", image,
+          "--collect", "--quiet", "--same-dir", "--", "kit-background", image,
       ],
       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
   )

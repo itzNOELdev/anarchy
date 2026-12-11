@@ -1,13 +1,13 @@
-# omarchy-tiny-status
+# kit-status
 
-A status bar that costs next to nothing, for Omarchy's Tiny (`omarchy system reboot tiny`), where Hyprland runs without the shell. It is the Omarchy bar cut down to what Tiny needs: the logo and, once two are in use, the workspaces on the left, the time in the middle (`18:26`), and the battery percentage on the right on machines that have one, in the current theme's colors.
+A status bar that costs next to nothing, for Anarchy's Tiny (`anarchy system reboot tiny`), where Hyprland runs without the shell. It is the Anarchy bar cut down to what Tiny needs: the logo and, once two are in use, the workspaces on the left, the time in the middle (`18:26`), and the battery percentage on the right on machines that have one, in the current theme's colors.
 
 It is a plain Wayland client with no toolkit: a layer-shell surface on every monitor, text drawn with FreeType into shared memory. It takes about 70 KB on disk and about 1 MB of memory of its own, and wakes only when something it shows changes: Hyprland's event socket for the workspaces, the turn of each minute for the time and the battery, and inotify for a theme switch or a workspace's layout.
 
 ```
-omarchy-tiny-status
+kit-status
 ```
 
-Clicking a workspace focuses it, and clicking the one shown cycles its layout, as on the Omarchy bar. Tiny has no menu, so the logo opens the default terminal, or the default browser on a right click.
+Clicking a workspace focuses it, and clicking the one shown cycles its layout, as on the Anarchy bar. Tiny has no menu, so the logo opens the default terminal, or the default browser on a right click.
 
 Build with `make` (needs `wayland`, `wayland-protocols`, `freetype2`, `pixman` and a C compiler) and install with `make install`.

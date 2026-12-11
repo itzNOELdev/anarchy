@@ -1,7 +1,7 @@
 // A tiny Wayland background: one color over every output, with one image in
-// the middle. Omarchy's Tiny shows the logo and "TINY" with it.
+// the middle. Anarchy's Tiny shows the logo and "TINY" with it.
 //
-// Usage: omarchy-tiny-background <image.pam>
+// Usage: kit-background <image.pam>
 //
 // The image is an 8-bit PAM file (magick in.png -depth 8 PAM:out.pam), shown
 // centered at half its pixel size so it stays sharp on a 2x display. Its
@@ -46,7 +46,7 @@ struct output {
 static struct wl_buffer *shm_buffer(int width, int height, const uint32_t *pixels) {
   size_t size = (size_t)width * height * 4;
   struct wl_buffer *buffer = NULL;
-  int fd = memfd_create("omarchy-tiny-background", MFD_CLOEXEC);
+  int fd = memfd_create("kit-background", MFD_CLOEXEC);
   if (fd < 0)
     return NULL;
   void *data = ftruncate(fd, size) == 0 ? mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0) : MAP_FAILED;
@@ -125,7 +125,7 @@ static void show_on(struct output *o) {
   }
   wl_region_destroy(empty);
   o->layer_surface = zwlr_layer_shell_v1_get_layer_surface(layer_shell, o->surface, o->wl_output,
-                                                           ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND, "omarchy-tiny-background");
+                                                           ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND, "kit-background");
   zwlr_layer_surface_v1_set_anchor(o->layer_surface, ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM |
                                                          ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT);
   zwlr_layer_surface_v1_set_exclusive_zone(o->layer_surface, -1);

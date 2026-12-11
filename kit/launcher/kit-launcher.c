@@ -1,16 +1,16 @@
-// A tiny launcher for Omarchy's Tiny: one bar laid over the status bar, where
-// typing picks an app or an omarchy command, its name completes in faint text,
+// A tiny launcher for Anarchy's Tiny: one bar laid over the status bar, where
+// typing picks an app or an anarchy command, its name completes in faint text,
 // and the other matches follow.
 // Tab completes, Enter starts or runs it, Esc closes.
 //
-// Usage: omarchy-tiny-launcher
+// Usage: kit-launcher
 //
 // Run again while it's open, it closes it, so one key both opens and closes.
 //
 // A plain Wayland client with no toolkit: one layer-shell surface on the
 // focused monitor, text drawn with FreeType into shared memory, keys read with
 // xkbcommon. It lives only while it's open. The apps are the desktop entries
-// the Omarchy launcher lists, started the way it starts them.
+// the Anarchy launcher lists, started the way it starts them.
 #define _GNU_SOURCE
 #include <dirent.h>
 #include <errno.h>
@@ -42,7 +42,7 @@
 #include "viewporter-client-protocol.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
-// The Omarchy bar's measures, in logical pixels, as omarchy-tiny-status uses.
+// The Anarchy bar's measures, in logical pixels, as kit-status uses.
 #define BAR_HEIGHT 26
 #define TEXT_SIZE 12
 #define LOGO_SIZE 13
@@ -54,7 +54,7 @@
 #define LOGO 0xe900
 
 #define TEXT_FONT "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf"
-#define LOGO_FONT "/usr/share/fonts/omarchy/omarchy.ttf"
+#define LOGO_FONT "/usr/share/fonts/anarchy/anarchy.ttf"
 
 static struct wl_display *display;
 static struct wl_compositor *compositor;
@@ -146,7 +146,7 @@ static uint32_t next_char(const char **s) {
 static void read_colors(void) {
   const char *home = getenv("HOME");
   char path[PATH_MAX];
-  snprintf(path, sizeof path, "%s/.local/state/omarchy/current/theme/colors.toml", home ? home : "");
+  snprintf(path, sizeof path, "%s/.local/state/anarchy/current/theme/colors.toml", home ? home : "");
   char *text = read_file(path);
   if (!text)
     return;
@@ -165,7 +165,7 @@ static void read_colors(void) {
 
 // --- Apps --------------------------------------------------------------------
 
-// A desktop entry, read as the Omarchy launcher reads it
+// A desktop entry, read as the Anarchy launcher reads it
 // (shell/services/AppLibrary.qml and desktop-entries.sh).
 struct app {
   char *id;      // the desktop file id, without .desktop
@@ -173,7 +173,7 @@ struct app {
   char *search;  // name, generic name, keywords and id, lowercased
   char *exec;    // only for entries run in a terminal
   bool hidden;
-  bool word;     // a word of an omarchy command, completed rather than run
+  bool word;     // a word of an anarchy command, completed rather than run
   int score;
 };
 
@@ -346,10 +346,10 @@ static void read_apps(void) {
   }
   free(dirs);
 
-  // The ids Omarchy keeps out of its launcher.
-  const char *omarchy = getenv("OMARCHY_PATH");
-  if (omarchy) {
-    snprintf(dir, sizeof dir, "%s/default/omarchy/launcher.hides", omarchy);
+  // The ids Anarchy keeps out of its launcher.
+  const char *anarchy = getenv("ANARCHY_PATH");
+  if (anarchy) {
+    snprintf(dir, sizeof dir, "%s/default/anarchy/launcher.hides", anarchy);
     char *text = read_file(dir);
     for (char *line = text ? strtok(text, "\n") : NULL; line; line = strtok(NULL, "\n")) {
       size_t length = strlen(line);
@@ -371,7 +371,7 @@ static int match_cap, match_count, selected, first_shown, last_shown;
 // Where the word being completed starts in the query: its last word in a
 // command, the whole query for an app.
 static char *completing = query;
-static bool command;  // the query is an omarchy command: a top word, a space
+static bool command;  // the query is an anarchy command: a top word, a space
 static bool stepped;  // the selection was moved with the arrows or Shift+Tab
 
 // Whether Enter takes the selected match. In a command, only one the word
@@ -381,10 +381,10 @@ static bool picking(void) {
   return match_count && (!command || *completing || stepped);
 }
 
-// --- Omarchy commands --------------------------------------------------------
+// --- Anarchy commands --------------------------------------------------------
 
-// What Tab offers after some words of an omarchy command line, as the
-// terminal offers it: omarchy-cmd-complete runs the same completion. Two lists
+// What Tab offers after some words of an anarchy command line, as the
+// terminal offers it: anarchy-cmd-complete runs the same completion. Two lists
 // are kept, the top words (theme, system, ...) and those after the words
 // typed so far, asked again only when those words change.
 struct words {
@@ -407,7 +407,7 @@ static void load_words(struct words *w, const char *context) {
   *w = (struct words){.loaded = true};
   snprintf(w->context, sizeof w->context, "%s", context);
 
-  char copy[sizeof query], *argv[64] = {"omarchy-cmd-complete"};
+  char copy[sizeof query], *argv[64] = {"anarchy-cmd-complete"};
   int argc = 1;
   snprintf(copy, sizeof copy, "%s", context);
   for (char *word = strtok(copy, " "); word && argc < 62; word = strtok(NULL, " "))
@@ -508,7 +508,7 @@ static void find_matches(void) {
   load_words(&top, "");
   char *space = strrchr(query, ' ');
   if (space && is_top_word(query, strcspn(query, " "))) {
-    // An omarchy command: complete its last word from what Tab offers after
+    // An anarchy command: complete its last word from what Tab offers after
     // the words before it, in the order it offers them.
     command = true;
     completing = space + 1;
@@ -530,7 +530,7 @@ static void find_matches(void) {
       if (!apps[i].hidden && (apps[i].score = score(&apps[i], q)) >= 0)
         add_match(&apps[i]);
     }
-    // The top words of omarchy commands, by how they begin.
+    // The top words of anarchy commands, by how they begin.
     for (int i = 0; !space && i < top.count; i++) {
       if (strncmp(top.list[i].search, q, strlen(q)) == 0) {
         top.list[i].score = 4000 - (int)strlen(top.list[i].name);
@@ -552,21 +552,21 @@ static void complete(bool space) {
   find_matches();
 }
 
-// Runs what's typed as an omarchy command, opening a terminal only if it
+// Runs what's typed as an anarchy command, opening a terminal only if it
 // writes output, asks for input, or fails.
 static void run_command(void) {
   char line[sizeof query + 128];
   snprintf(line, sizeof line,
-           "if command -v omarchy-cmd-run >/dev/null; then set -- omarchy-cmd-run --; else set --; fi; exec \"$@\" omarchy %s",
+           "if command -v anarchy-cmd-run >/dev/null; then set -- anarchy-cmd-run --; else set --; fi; exec \"$@\" anarchy %s",
            query);
   run((char *[]){"sh", "-c", line, NULL});
 }
 
 static void launch(const struct app *a) {
   if (a->exec) {
-    // A terminal app goes through Omarchy's TUI launcher, as from the Omarchy
+    // A terminal app goes through Anarchy's TUI launcher, as from the Anarchy
     // launcher, with the field codes left for a launcher dropped.
-    char command[4096] = "exec omarchy-launch-tui";
+    char command[4096] = "exec anarchy-launch-tui";
     size_t n = strlen(command);
     command[n++] = ' ';
     for (const char *p = a->exec; *p && n < sizeof command - 1; p++) {
@@ -665,7 +665,7 @@ static void draw(void) {
   size_t size = (size_t)stride * height;
   int text_size = (int)lround(TEXT_SIZE * s), gap = (int)lround(MATCH_GAP * s);
 
-  int fd = memfd_create("omarchy-tiny-launcher", MFD_CLOEXEC);
+  int fd = memfd_create("kit-launcher", MFD_CLOEXEC);
   if (fd < 0)
     return;
   uint32_t *pixels = ftruncate(fd, size) == 0 ? mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0) : MAP_FAILED;
@@ -781,12 +781,12 @@ static bool history_path(char *out, size_t size, bool create_dirs) {
   const char *state = getenv("XDG_STATE_HOME");
   char dir[PATH_MAX];
   if (state && state[0]) {
-    snprintf(dir, sizeof dir, "%s/omarchy", state);
+    snprintf(dir, sizeof dir, "%s/anarchy", state);
   } else {
     const char *home = getenv("HOME");
     if (!home || !home[0])
       return false;
-    snprintf(dir, sizeof dir, "%s/.local/state/omarchy", home);
+    snprintf(dir, sizeof dir, "%s/.local/state/anarchy", home);
   }
   if (create_dirs)
     mkdir_p(dir, 0755);
@@ -962,7 +962,7 @@ static void press(uint32_t key) {
     return;
   case XKB_KEY_Return:
   case XKB_KEY_KP_Enter:
-    // An omarchy command runs as typed, its last word completed; an app starts.
+    // An anarchy command runs as typed, its last word completed; an app starts.
     if (command || (match_count && matches[selected]->word)) {
       if (picking())
         complete(false);
@@ -1055,7 +1055,7 @@ static void keyboard_keymap(void *data, struct wl_keyboard *k, uint32_t format, 
 static void keyboard_enter(void *data, struct wl_keyboard *k, uint32_t serial, struct wl_surface *s, struct wl_array *keys) {}
 
 // Focus taken away, by a click elsewhere or another window: close, as the
-// Omarchy launcher does.
+// Anarchy launcher does.
 static void keyboard_leave(void *data, struct wl_keyboard *k, uint32_t serial, struct wl_surface *s) {
   running = false;
 }
@@ -1151,7 +1151,7 @@ static const struct wl_registry_listener registry_listener = {registry_global, r
 // finds it taken, connects to say close, and goes; returns -1 then.
 static int claim_instance(void) {
   struct sockaddr_un addr = {.sun_family = AF_UNIX};
-  int length = snprintf(addr.sun_path + 1, sizeof addr.sun_path - 1, "omarchy-tiny-launcher-%u", getuid()) + 1;
+  int length = snprintf(addr.sun_path + 1, sizeof addr.sun_path - 1, "kit-launcher-%u", getuid()) + 1;
   socklen_t size = offsetof(struct sockaddr_un, sun_path) + length;
   int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
   if (fd < 0)
@@ -1200,7 +1200,7 @@ int main(void) {
   viewport = wp_viewporter_get_viewport(viewporter, surface);
   struct wp_fractional_scale_v1 *fractional = wp_fractional_scale_manager_v1_get_fractional_scale(fractional_manager, surface);
   wp_fractional_scale_v1_add_listener(fractional, &fractional_listener, NULL);
-  layer_surface = zwlr_layer_shell_v1_get_layer_surface(layer_shell, surface, NULL, ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY, "omarchy-tiny-launcher");
+  layer_surface = zwlr_layer_shell_v1_get_layer_surface(layer_shell, surface, NULL, ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY, "kit-launcher");
   zwlr_layer_surface_v1_set_anchor(layer_surface, ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT);
   zwlr_layer_surface_v1_set_size(layer_surface, 0, BAR_HEIGHT);
   zwlr_layer_surface_v1_set_exclusive_zone(layer_surface, -1);

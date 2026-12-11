@@ -5,11 +5,11 @@
 -- Anarchy's apps and agents' tools are all Wayland. At start it shows its
 -- background, the logo with TINY beneath it in the theme's colors
 -- (anarchy-theme-set-tiny, from tiny.pam, made with ImageMagick from the
--- Anarchy font's logo glyph) and a status bar (anarchy-tiny-status: workspaces,
+-- Anarchy font's logo glyph) and a status bar (kit-status: workspaces,
 -- clock and battery), plus queued next-boot work and the power profile for AC
 -- or battery (anarchy-powerprofiles-monitor); drive automount and user
 -- start-ups stay off. On a laptop the display turns off after ten idle minutes.
--- Super+Space opens anarchy-tiny-launcher, a bar typed into over the status bar
+-- Super+Space opens kit-launcher, a bar typed into over the status bar
 -- that starts apps, runs anarchy commands, reboots, shuts down, logs out and
 -- leaves Tiny.
 
@@ -79,7 +79,7 @@ if o.tiny() then
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     hl.exec_cmd("anarchy-provision-next-boot")
     hl.exec_cmd("anarchy-theme-set-tiny")
-    hl.exec_cmd(o.launch("anarchy-tiny-status"))
+    hl.exec_cmd(o.launch("kit-status"))
     -- The shell switches the power profile between AC and battery; Tiny has
     -- no shell, so a small UPower watcher does it.
     hl.exec_cmd(o.launch("anarchy-powerprofiles-monitor"))
@@ -92,8 +92,8 @@ function M.apply()
     -- The menu and the app launcher are the shell's; Tiny's launcher takes
     -- their keys. Run again while open, it closes.
     if _G.anarchy_default_bindings ~= false then
-      o.rebind("SUPER + SPACE", "Apps", "anarchy-tiny-launcher")
-      o.rebind("SUPER + ALT + SPACE", "Apps", "anarchy-tiny-launcher")
+      o.rebind("SUPER + SPACE", "Apps", "kit-launcher")
+      o.rebind("SUPER + ALT + SPACE", "Apps", "kit-launcher")
     end
     require("default.hypr.toggles.no-animations")
     -- Tiny starts no shell, so its startup cover never appears; don't hold the

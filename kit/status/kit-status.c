@@ -1,8 +1,8 @@
-// A tiny status bar for Omarchy's Tiny: the logo and the workspaces on the
+// A tiny status bar for Anarchy's Tiny: the logo and the workspaces on the
 // left, the time in the middle, and the battery on the right, drawn like the
-// Omarchy bar in the current theme's colors.
+// Anarchy bar in the current theme's colors.
 //
-// Usage: omarchy-tiny-status
+// Usage: kit-status
 //
 // A plain Wayland client with no toolkit: a layer-shell surface per monitor,
 // text drawn with FreeType into shared memory. It wakes only when something it
@@ -41,7 +41,7 @@
 #include "viewporter-client-protocol.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
-// The Omarchy bar's measures, in logical pixels (shell/Commons/Style.qml).
+// The Anarchy bar's measures, in logical pixels (shell/Commons/Style.qml).
 #define BAR_HEIGHT 26
 #define TEXT_SIZE 12      // Style.font.body
 #define LOGO_SIZE 13      // Style.bar.iconFont
@@ -52,7 +52,7 @@
 #define LABEL_MARGIN 8.5  // either side of a text label
 #define SLOTS 10          // workspaces per monitor, numbered in blocks of ten
 
-#define LOGO 0xe900  // the Omarchy font's logo
+#define LOGO 0xe900  // the Anarchy font's logo
 #define GLYPH_DWINDLE 0xf14fb
 #define GLYPH_SCROLLING 0xf0765
 #define GLYPH_FLOATING 0xf0536
@@ -67,7 +67,7 @@ static struct wl_seat *seat;
 static struct wl_pointer *pointer;
 
 // state_dir follows XDG_STATE_HOME, like Hyprland's workspace state;
-// omarchy-theme-set writes the current theme under ~/.local/state whatever
+// anarchy-theme-set writes the current theme under ~/.local/state whatever
 // XDG_STATE_HOME says.
 static char state_dir[PATH_MAX], theme_dir[PATH_MAX], hypr_dir[PATH_MAX], battery[PATH_MAX];
 static uint32_t background = 0xff000000, foreground = 0xffffffff;
@@ -339,7 +339,7 @@ static struct workspace *workspace_by_id(int id) {
   return NULL;
 }
 
-// A workspace's mode: the file omarchy-hyprland-workspace-layout-toggle
+// A workspace's mode: the file anarchy-hyprland-workspace-layout-toggle
 // keeps, else the default, else the layout Hyprland tiles it with. Floating
 // is only ever in the files, since it isn't one of Hyprland's layouts.
 static uint32_t mode_glyph(int id) {
@@ -429,10 +429,10 @@ static int workspace_ids(const char *connector, int block, int *ids, int *count)
 
 // --- Drawing -----------------------------------------------------------------
 
-// One font for the text and the workspace glyphs, and the Omarchy font for
+// One font for the text and the workspace glyphs, and the Anarchy font for
 // the logo, opened by path: no fontconfig, and so no font list in memory.
 #define TEXT_FONT "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf"
-#define LOGO_FONT "/usr/share/fonts/omarchy/omarchy.ttf"
+#define LOGO_FONT "/usr/share/fonts/anarchy/anarchy.ttf"
 
 static FT_Library freetype;
 static FT_Face text_face, logo_face;
@@ -528,7 +528,7 @@ static void draw(struct output *o) {
   size_t size = (size_t)stride * height;
   int text_size = (int)lround(TEXT_SIZE * s), logo_size = (int)lround(LOGO_SIZE * s);
 
-  int fd = memfd_create("omarchy-tiny-status", MFD_CLOEXEC);
+  int fd = memfd_create("kit-status", MFD_CLOEXEC);
   if (fd < 0)
     return;
   uint32_t *pixels = ftruncate(fd, size) == 0 ? mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0) : MAP_FAILED;
@@ -676,7 +676,7 @@ static void show_on(struct output *o) {
   o->fractional = wp_fractional_scale_manager_v1_get_fractional_scale(fractional_manager, o->surface);
   wp_fractional_scale_v1_add_listener(o->fractional, &fractional_listener, o);
   o->layer_surface = zwlr_layer_shell_v1_get_layer_surface(layer_shell, o->surface, o->wl_output, ZWLR_LAYER_SHELL_V1_LAYER_TOP,
-                                                           "omarchy-tiny-status");
+                                                           "kit-status");
   zwlr_layer_surface_v1_set_anchor(o->layer_surface, ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT |
                                                          ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT);
   zwlr_layer_surface_v1_set_size(o->layer_surface, 0, BAR_HEIGHT);
@@ -705,7 +705,7 @@ static const struct wl_output_listener output_listener = {output_geometry, outpu
 
 // Clicks: the logo opens the default terminal, or the default browser on a
 // right click (Tiny has no menu); a workspace is focused, and the shown one
-// cycles its layout, as on the Omarchy bar.
+// cycles its layout, as on the Anarchy bar.
 static void pointer_enter(void *data, struct wl_pointer *p, uint32_t serial, struct wl_surface *surface, wl_fixed_t x, wl_fixed_t y) {
   pointer_output = NULL;
   for (struct output *o = outputs; o; o = o->next)
@@ -731,10 +731,10 @@ static void pointer_button(void *data, struct wl_pointer *p, uint32_t serial, ui
     char command[512];
     struct monitor *m = monitor_named(o->connector);
     if (h->id == 0) {
-      run(button == BTN_RIGHT ? "omarchy-launch-browser" : "omarchy-launch-terminal");
+      run(button == BTN_RIGHT ? "anarchy-launch-browser" : "anarchy-launch-terminal");
     } else if (h->shown) {
       // The layout commands act on the focused monitor's workspace.
-      snprintf(command, sizeof command, "hyprctl dispatch 'hl.dsp.focus({ monitor = \"%s\" })' >/dev/null && omarchy-hyprland-workspace-layout-toggle", o->connector);
+      snprintf(command, sizeof command, "hyprctl dispatch 'hl.dsp.focus({ monitor = \"%s\" })' >/dev/null && anarchy-hyprland-workspace-layout-toggle", o->connector);
       run(command);
     } else {
       if (block_of(h->id) == monitor_block(o->connector, m))
@@ -850,10 +850,10 @@ int main(void) {
 
   const char *state = getenv("XDG_STATE_HOME"), *home = getenv("HOME");
   if (state && state[0])
-    snprintf(state_dir, sizeof state_dir, "%s/omarchy", state);
+    snprintf(state_dir, sizeof state_dir, "%s/anarchy", state);
   else
-    snprintf(state_dir, sizeof state_dir, "%s/.local/state/omarchy", home ? home : "");
-  snprintf(theme_dir, sizeof theme_dir, "%s/.local/state/omarchy/current", home ? home : "");
+    snprintf(state_dir, sizeof state_dir, "%s/.local/state/anarchy", home ? home : "");
+  snprintf(theme_dir, sizeof theme_dir, "%s/.local/state/anarchy/current", home ? home : "");
   const char *runtime = getenv("XDG_RUNTIME_DIR"), *signature = getenv("HYPRLAND_INSTANCE_SIGNATURE");
   if (runtime && signature)
     snprintf(hypr_dir, sizeof hypr_dir, "%s/hypr/%s", runtime, signature);

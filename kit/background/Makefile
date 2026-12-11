@@ -1,4 +1,4 @@
-# Builds omarchy-tiny-background: one C file and the Wayland protocols it speaks.
+# Builds kit-background: one C file and the Wayland protocols it speaks.
 PREFIX ?= /usr
 CFLAGS ?= -Os
 PROTOCOLS_DIR := $(shell pkg-config --variable=pkgdatadir wayland-protocols)
@@ -8,7 +8,7 @@ PROTOCOLS := protocols/wlr-layer-shell-unstable-v1.xml \
 	$(PROTOCOLS_DIR)/stable/xdg-shell/xdg-shell.xml
 GENERATED := $(foreach p,$(PROTOCOLS),build/$(basename $(notdir $(p)))-client-protocol.h build/$(basename $(notdir $(p)))-protocol.c)
 
-omarchy-tiny-background: omarchy-tiny-background.c $(GENERATED)
+kit-background: kit-background.c $(GENERATED)
 	$(CC) $(CFLAGS) $(CPPFLAGS) -Wall -Ibuild -o $@ $< build/*-protocol.c $(LDFLAGS) $(shell pkg-config --cflags --libs wayland-client)
 
 build/%-client-protocol.h:
@@ -19,10 +19,10 @@ build/%-protocol.c:
 	@mkdir -p build
 	wayland-scanner private-code $(filter %/$*.xml,$(PROTOCOLS)) $@
 
-install: omarchy-tiny-background
-	install -Dm755 omarchy-tiny-background $(DESTDIR)$(PREFIX)/bin/omarchy-tiny-background
+install: kit-background
+	install -Dm755 kit-background $(DESTDIR)$(PREFIX)/bin/kit-background
 
 clean:
-	rm -rf build omarchy-tiny-background
+	rm -rf build kit-background
 
 .PHONY: install clean
