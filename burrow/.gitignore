@@ -1,0 +1,23 @@
+# Rust build trees
+/build/
+/target/
+
+# Local experiments
+/scraps/
+
+# Secrets / keys
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519
+id_ecdsa
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
