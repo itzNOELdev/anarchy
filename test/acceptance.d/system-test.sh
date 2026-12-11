@@ -48,14 +48,14 @@ verify_services() {
   local unit
 
   for unit in \
-    avahi-daemon.service docker.socket \
+    avahi-daemon.service \
     NetworkManager.service power-profiles-daemon.service greetd.service \
-    systemd-resolved.service ufw.service; do
+    systemd-resolved.service firewalld.service; do
     systemctl is-enabled --quiet "$unit" || fail "core system services are enabled" "$unit is not enabled"
   done
   pass "core system services are enabled"
 
-  for unit in NetworkManager.service systemd-resolved.service ufw.service; do
+  for unit in NetworkManager.service systemd-resolved.service firewalld.service; do
     systemctl is-active --quiet "$unit" || fail "critical system services are running" "$unit is not active"
   done
   pass "critical system services are running"

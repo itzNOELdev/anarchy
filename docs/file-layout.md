@@ -107,7 +107,7 @@ etc/**                         ──►  omarchy-settings    /etc/**           
   ├─ mise/conf.d/{omarchy,omarchy-tools}.toml
   ├─ NetworkManager/, sudoers.d/, sysctl.d/, tmpfiles.d/,
   │  profile.d/omarchy.sh, …                            (a summary — `ls etc/` for the full ~17-entry tree)
-  └─ security/faillock.conf, nsswitch.conf,
+  └─ security/faillock.conf,
      cups/cups-browsed.conf, plymouth/plymouthd.conf    /usr/share/omarchy/etc-overrides/
                                                           → /etc/* (post_install cp -f, see below)
 
@@ -197,7 +197,7 @@ A virtual source (an `Audio/Source/Virtual`, such as EasyEffects' or a platform'
 
 ### Why `etc-overrides/` exists
 
-Some files under `/etc/` (`.bashrc` in `/etc/skel`, `nsswitch.conf`,
+Some files under `/etc/` (`.bashrc` in `/etc/skel`,
 `security/faillock.conf`, `cups/cups-browsed.conf`, `plymouth/plymouthd.conf`)
 are owned by upstream Arch packages, so we can't install over them via pacman
 without a file conflict. Instead their sources (under `etc/` in the repo;
