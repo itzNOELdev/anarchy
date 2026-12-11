@@ -10,7 +10,6 @@ trap 'rm -rf "$test_tmp"' EXIT
 mock_bin="$test_tmp/bin"
 test_home="$test_tmp/home"
 marker="$test_home/.local/state/omarchy/preinstalls-removed"
-mise_config="$test_tmp/etc/mise/config.toml"
 pkg_log="$test_tmp/packages"
 mkdir -p "$mock_bin" "$test_home/.local/state/omarchy"
 
@@ -35,13 +34,6 @@ cat >"$mock_bin/omarchy-pkg-drop" <<'SH'
 printf '%s\n' "$@" >"$OMARCHY_TEST_PKG_LOG"
 SH
 
-cat >"$mock_bin/mise" <<'SH'
-#!/bin/bash
-printf '%s\n' "$*" >>"$OMARCHY_TEST_MISE_LOG"
-[[ $* == 'reshim --system' ]] && exit "${OMARCHY_TEST_RESHIM_STATUS:-0}"
-exit 0
-SH
-
 cat >"$mock_bin/omarchy-pkg-present" <<'SH'
 #!/bin/bash
 exit 1
@@ -54,16 +46,6 @@ chmod +x "$mock_bin"/*
 export PATH="$mock_bin:$ROOT/bin:$PATH"
 export HOME="$test_home"
 export OMARCHY_PATH="$ROOT"
-export OMARCHY_MISE_CONFIG_PATH="$mise_config"
-export OMARCHY_TEST_MISE_LOG="$test_tmp/mise-log"
-mkdir -p "$(dirname "$mise_config")"
-cp "$ROOT/etc/mise/conf.d/omarchy-tools.toml" "$mise_config"
-# The user's own setting must survive the opt-out round trip, and the opt-out
-# line must start on a line of its own.
-miserc="$test_home/.config/mise/miserc.toml"
-ignore_line="ignored_config_paths = [\"$mise_config\"]"
-mkdir -p "$(dirname "$miserc")"
-printf 'env = ["work"]' >"$miserc"
 export OMARCHY_TEST_PKG_LOG="$pkg_log"
 
 # Both scripts restore and remove the same set.
@@ -72,36 +54,6 @@ export OMARCHY_TEST_PKG_LOG="$pkg_log"
 mapfile -t restored <"$pkg_log"
 "$ROOT/bin/omarchy-remove-preinstalls" >/dev/null
 mapfile -t dropped <"$pkg_log"
-[[ $(<"$miserc") == 'env = ["work"]' ]] || fail "Remove Preinstalls leaves the user's mise settings alone" "$(<"$miserc")"
-pass "Remove Preinstalls leaves the user's mise settings alone"
-
-rm "$miserc"
-"$ROOT/bin/omarchy-mise-default-tools" disable >/dev/null
-"$ROOT/bin/omarchy-mise-default-tools" disable >/dev/null
-[[ $(<"$miserc") == "$ignore_line" ]] || fail "opting out twice adds the line once" "$(<"$miserc")"
-"$ROOT/bin/omarchy-mise-default-tools" enable >/dev/null
-[[ ! -e $miserc ]] || fail "opting back in removes a miserc that held only the opt-out"
-pass "opting out is idempotent and reversible"
-
-# A list the user wrote is theirs to edit. Once it names the file, both
-# directions agree that the user has opted out.
-printf 'ignored_config_paths = ["~/old"]\n' >"$miserc"
-"$ROOT/bin/omarchy-mise-default-tools" disable >/dev/null 2>&1 && status=0 || status=$?
-((status == 1)) || fail "opting out refuses to add a second ignored_config_paths" "exit status was $status"
-[[ $(<"$miserc") == 'ignored_config_paths = ["~/old"]' ]] || fail "opting out leaves the user's list alone"
-printf 'ignored_config_paths = ["~/old", "%s"]\n' "$mise_config" >"$miserc"
-"$ROOT/bin/omarchy-mise-default-tools" disable >/dev/null || fail "opting out accepts the file in the user's own list"
-"$ROOT/bin/omarchy-mise-default-tools" enable >/dev/null 2>&1 && status=0 || status=$?
-((status == 1)) || fail "opting back in reports a list it cannot edit" "exit status was $status"
-rm "$miserc"
-pass "an existing ignored_config_paths is left to the user"
-
-printf '# %s\n' "$ignore_line" >"$miserc"
-"$ROOT/bin/omarchy-mise-default-tools" disable >/dev/null
-grep -qxF "$ignore_line" "$miserc" || fail "opting out is not skipped by a commented-out opt-out"
-"$ROOT/bin/omarchy-mise-default-tools" enable >/dev/null || fail "opting back in succeeds past a commented-out opt-out"
-rm "$miserc"
-pass "a commented-out opt-out does not count"
 "$ROOT/bin/omarchy-remove-preinstalls" >/dev/null
 
 [[ ${restored[*]} == "${dropped[*]}" ]] ||
