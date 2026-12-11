@@ -112,7 +112,6 @@ package_defaults = [
   ("default/systemd/user/anarchy-clock-resync.timer", "/usr/lib/systemd/user/anarchy-clock-resync.timer", "systemd/user/anarchy-clock-resync.timer"),
   ("default/systemd/user/wireplumber.service.d/20-anarchy-soundwire.conf", "/usr/lib/systemd/user/wireplumber.service.d/20-anarchy-soundwire.conf", "systemd/user/wireplumber.service.d/20-anarchy-soundwire.conf"),
   ("default/systemd/zram-generator.conf.d/90-anarchy.conf", "/usr/lib/systemd/zram-generator.conf.d/90-anarchy.conf", "systemd/zram-generator.conf.d/90-anarchy.conf"),
-  ("default/systemd/timesyncd.conf.d/10-anarchy.conf", "/usr/lib/systemd/timesyncd.conf.d/10-anarchy.conf", "systemd/timesyncd.conf.d/10-anarchy.conf"),
   ("default/systemd/system/plocate-updatedb.service.d/10-anarchy.conf", "/usr/lib/systemd/system/plocate-updatedb.service.d/10-anarchy.conf", "systemd/system/plocate-updatedb.service.d/10-anarchy.conf"),
   ("default/fonts/anarchy/anarchy.ttf", "/usr/share/fonts/anarchy/anarchy.ttf", "anarchy.ttf"),
 ]

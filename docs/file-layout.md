@@ -132,7 +132,6 @@ default/**                     ──►  anarchy-settings    /usr/share/anarchy
   ├─ systemd/system-sleep/anarchy-sleep-stats           /usr/lib/systemd/system-sleep/
   ├─ systemd/system-sleep/unmount-fuse                  /usr/lib/systemd/system-sleep/
   ├─ systemd/zram-generator.conf.d/90-anarchy.conf      /usr/lib/systemd/zram-generator.conf.d/
-  ├─ systemd/timesyncd.conf.d/10-anarchy.conf          /usr/lib/systemd/timesyncd.conf.d/
   ├─ fonts/anarchy/anarchy.ttf                          /usr/share/fonts/anarchy/
   ├─ splash/                                            /usr/share/anarchy/default/splash/
   │                                                       (boot splash, built into the initramfs by

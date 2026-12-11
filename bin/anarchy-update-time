@@ -1,7 +1,13 @@
 #!/bin/bash
 
-# anarchy:summary=Restart system time synchronization
+# anarchy:summary=Resynchronize the system clock now
 # anarchy:requires-sudo=true
 
+# chronyd keeps the clock in step on its own and resyncs when NetworkManager
+# brings a connection up. This is for when it is wrong right now: poll the
+# servers at once, wait briefly for an answer, then step to it.
 echo "Updating time..."
-sudo systemctl restart systemd-timesyncd
+sudo chronyc burst 4/4 >/dev/null
+chronyc waitsync 10 >/dev/null
+sudo chronyc makestep >/dev/null
+chronyc tracking | grep -E '^(Reference ID|System time)'
