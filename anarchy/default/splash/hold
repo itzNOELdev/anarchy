@@ -41,7 +41,7 @@ has_open() {
 # cleanly before Hyprland modesets.
 splash_devices() {
   local pid cgroup card driver
-  for pid in $(pidof anarchy-splashd sway); do
+  for pid in $(pidof rouse sway); do
     cgroup=$(sed -n 's/^0:://p' "$proc/$pid/cgroup" 2>/dev/null)
     [[ $cgroup == "/" || $cgroup == "/init.scope" ]] || continue
     for card in "$dri"/card*; do

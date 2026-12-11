@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the native Anarchy boot splash (anarchy-splashd) into the initramfs in
+# Builds the native Anarchy boot splash (rouse) into the initramfs in
 # place of Plymouth and the heavy Sway + Qt6 + Quickshell stack: a single small
 # DRM/KMS binary drawing directly to dumb buffers with FreeType2, libinput and
 # libxkbcommon.
@@ -9,7 +9,7 @@
 
 build() {
   local source=/usr/share/anarchy/default/splash
-  local splashd=/usr/lib/anarchy-splash/anarchy-splashd
+  local splashd=/usr/lib/anarchy-splash/rouse
   local font=/usr/share/fonts/noto/NotoSansMono-Regular.ttf
   local script keyboard
 

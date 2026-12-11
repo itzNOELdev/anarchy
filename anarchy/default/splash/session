@@ -1,5 +1,5 @@
 #!/usr/bin/ash
-# Starts the native Anarchy boot splash (anarchy-splashd) on the displays.
+# Starts the native Anarchy boot splash (rouse) on the displays.
 # The anarchy-splash hook runs this in the background and records its pid.
 
 run=/run/anarchy-splash
@@ -115,7 +115,7 @@ unset LANG LC_ALL LC_CTYPE
 # simpledrm reports no EDID, so pick scale 2 from the framebuffer's shorter
 # side and chassis type while on firmware, and record "W H SCALE" for
 # shell/startup-cover.qml so the handoff matches only monitors at that mode.
-# Clear both on native KMS so anarchy-splashd uses each output's EDID.
+# Clear both on native KMS so rouse uses each output's EDID.
 write_scale_hint() {
   local card=${devices%%:*} modes mode="" w="" h="" short=0 chassis="" scale=1
   unset ANARCHY_SPLASH_SCALE
@@ -167,7 +167,7 @@ write_scale_hint() {
 while :; do
   write_scale_hint
   export ANARCHY_SPLASH_DRM_DEVICES="$devices"
-  /usr/lib/anarchy-splash/anarchy-splashd
+  /usr/lib/anarchy-splash/rouse
   status=$?
   [ -d "$run" ] && [ ! -e "$run/stopping" ] || exit "$status"
   rm -f "$run/ready"
