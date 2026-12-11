@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# The measurement is tested with the client, which is packaged on its own. This
+# The client's measurement is tested against a local server below. This
 # covers the launcher: the client must replace it, so closing the panel ends
 # the test, and must be told which process launched it.
 tmp=$(mktemp -d)
@@ -25,8 +25,8 @@ done
 
 status=0
 out=$(ANARCHY_SPEEDTEST_BINARY=$tmp/missing "$launcher" down 2>&1) || status=$?
-(( status == 1 )) && [[ $out == *anarchy-speedtest* ]] || fail "names the package when the client is missing" "status $status: $out"
-pass "names the package when the client is missing"
+(( status == 1 )) && [[ $out == *"$tmp/missing"* ]] || fail "names the client when it is missing" "status $status: $out"
+pass "names the client when it is missing"
 
 if (( EUID == 0 )); then
   skip "running as root; skipping launcher and mocked sysfs checks because root ignores caller overrides"
@@ -85,3 +85,63 @@ caller=${out##*caller=}
 [[ $out == "args=up ppid=$caller parent=$caller"$'\n'* ]] ||
   fail "continues measuring cleanly when scan abort fails" "$out"
 pass "ignores scan abort failures without polluting output"
+
+# The client, against a local server with Cloudflare's two endpoints.
+client=$ROOT/default/speedtest/speedtest
+cat > "$tmp/server.py" <<'PY'
+import http.server, sys, urllib.parse
+class Handler(http.server.BaseHTTPRequestHandler):
+  def log_message(self, *args): pass
+  def do_GET(self):
+    size = int(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)["bytes"][0])
+    self.send_response(200)
+    self.send_header("Content-Length", str(size))
+    self.end_headers()
+    block = b"\0" * 65536
+    try:
+      while size > 0:
+        self.wfile.write(block[:size])
+        size -= min(size, len(block))
+    except OSError:
+      pass
+  def do_POST(self):
+    size = int(self.headers["Content-Length"])
+    while size > 0:
+      data = self.rfile.read(min(size, 65536))
+      if not data:
+        return
+      size -= len(data)
+    self.send_response(200)
+    self.send_header("Content-Length", "0")
+    self.end_headers()
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+server.daemon_threads = True
+open(sys.argv[1], "w").write(str(server.server_address[1]))
+server.serve_forever()
+PY
+python3 -I "$tmp/server.py" "$tmp/port" &
+server_pid=$!
+trap 'kill "$server_pid" 2>/dev/null; rm -rf "$tmp"' EXIT
+for (( i = 0; i < 50; i++ )); do [[ -s $tmp/port ]] && break; /usr/bin/sleep 0.1; done
+export ANARCHY_SPEEDTEST_URL=http://127.0.0.1:$(<"$tmp/port") ANARCHY_SPEEDTEST_SECONDS=2
+unset ANARCHY_SPEEDTEST_PARENT_PID
+
+for direction in down up; do
+  status=0
+  out=$("$client" "$direction" 2>&1) || status=$?
+  numbers=$(grep -cE '^[0-9]+\.[0-9]$' <<<"$out" || true)
+  (( status == 0 && numbers >= 3 && numbers == $(wc -l <<<"$out") )) && [[ ${out##*$'\n'} != 0.0 ]] ||
+    fail "measures $direction as one Mbps figure a line" "status $status: $out"
+  pass "measures $direction as one Mbps figure a line"
+done
+
+status=0
+out=$(ANARCHY_SPEEDTEST_URL=http://127.0.0.1:1 "$client" down 2>&1) || status=$?
+(( status == 1 )) && [[ $out == "Could not reach 127.0.0.1:1" ]] ||
+  fail "reports a server it cannot reach" "status $status: $out"
+pass "reports a server it cannot reach"
+
+status=0
+out=$(ANARCHY_SPEEDTEST_PARENT_PID=1 ANARCHY_SPEEDTEST_SECONDS=30 timeout 5 "$client" down 2>&1) || status=$?
+(( status == 1 )) && [[ -z $out ]] || fail "stops once the panel that launched it is gone" "status $status: $out"
+pass "stops once the panel that launched it is gone"

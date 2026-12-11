@@ -4,7 +4,7 @@
 # anarchy:group=network
 # anarchy:args=[down|up]
 
-client=${ANARCHY_SPEEDTEST_BINARY:-/usr/lib/anarchy/speedtest}
+client=${ANARCHY_SPEEDTEST_BINARY:-$ANARCHY_PATH/default/speedtest/speedtest}
 
 # Opening the network panel triggers a multi-band hardware scan that can run
 # for 15+ seconds on tri-band Wi-Fi 7 radios. Turning scannerEnabled off only
@@ -41,7 +41,7 @@ if (( $# != 1 )) || [[ $1 != "down" && $1 != "up" ]]; then
   echo "Usage: anarchy-network-speedtest [down|up]" >&2
   exit 2
 elif [[ ! -x $client ]]; then
-  echo "The speed test client is missing: install the anarchy-speedtest package" >&2
+  echo "The speed test client is missing: $client" >&2
   exit 1
 else
   abort_wifi_scans

@@ -1,0 +1,157 @@
+#!/usr/bin/python3 -I
+"""Measure internet speed in one direction against speed.cloudflare.com.
+
+Usage: speedtest down|up
+
+Prints the current rate in Mbps, one number per line, every half second for
+the length of the test, then the rate over the whole test as the last line.
+Several connections run at once, as one would underuse a fast link.
+
+ANARCHY_SPEEDTEST_PARENT_PID names the process that launched the test: when
+it is gone, so is the reason to keep loading the link, and the test stops.
+ANARCHY_SPEEDTEST_URL points at another server with the same __down and __up
+endpoints, and ANARCHY_SPEEDTEST_SECONDS sets the length of the test.
+"""
+
+import http.client
+import os
+import sys
+import threading
+import time
+import urllib.parse
+
+SERVER = os.environ.get("ANARCHY_SPEEDTEST_URL", "https://speed.cloudflare.com")
+SECONDS = float(os.environ.get("ANARCHY_SPEEDTEST_SECONDS", "10"))
+STREAMS = 4
+REPORT_EVERY = 0.5
+WINDOW = 2.0
+DOWN_BYTES = 25_000_000
+UP_BYTES = 10_000_000
+CHUNK = 64 * 1024
+HEADERS = {"User-Agent": "anarchy-speedtest"}
+
+
+class Counter:
+  def __init__(self):
+    self.lock = threading.Lock()
+    self.total = 0
+    self.failures = 0
+
+  def add(self, count):
+    with self.lock:
+      self.total += count
+
+  def fail(self):
+    with self.lock:
+      self.failures += 1
+
+  def read(self):
+    with self.lock:
+      return self.total, self.failures
+
+
+def connect(server):
+  url = urllib.parse.urlsplit(server)
+  if url.scheme == "https":
+    return http.client.HTTPSConnection(url.netloc, timeout=10)
+  return http.client.HTTPConnection(url.netloc, timeout=10)
+
+
+def download(server, counter, deadline):
+  while time.monotonic() < deadline:
+    try:
+      conn = connect(server)
+      conn.request("GET", f"/__down?bytes={DOWN_BYTES}", headers=HEADERS)
+      response = conn.getresponse()
+      if response.status != 200:
+        raise OSError(f"HTTP {response.status}")
+      while time.monotonic() < deadline:
+        data = response.read(CHUNK)
+        if not data:
+          break
+        counter.add(len(data))
+      conn.close()
+    except (OSError, http.client.HTTPException):
+      counter.fail()
+      time.sleep(0.5)
+
+
+def upload(server, counter, deadline):
+  block = os.urandom(CHUNK)
+  while time.monotonic() < deadline:
+    try:
+      conn = connect(server)
+      conn.putrequest("POST", "/__up")
+      for name, value in HEADERS.items():
+        conn.putheader(name, value)
+      conn.putheader("Content-Type", "application/octet-stream")
+      conn.putheader("Content-Length", str(UP_BYTES))
+      conn.endheaders()
+      sent = 0
+      while sent < UP_BYTES and time.monotonic() < deadline:
+        piece = block[: min(CHUNK, UP_BYTES - sent)]
+        conn.send(piece)
+        sent += len(piece)
+        counter.add(len(piece))
+      if sent < UP_BYTES:
+        break
+      conn.getresponse().read()
+      conn.close()
+    except (OSError, http.client.HTTPException):
+      counter.fail()
+      time.sleep(0.5)
+
+
+def mbps(count, seconds):
+  return count * 8 / seconds / 1_000_000
+
+
+def parent_gone():
+  parent = os.environ.get("ANARCHY_SPEEDTEST_PARENT_PID", "")
+  return parent.isdigit() and os.getppid() != int(parent)
+
+
+def main():
+  if len(sys.argv) != 2 or sys.argv[1] not in ("down", "up"):
+    print("Usage: speedtest down|up", file=sys.stderr)
+    return 2
+
+  worker = download if sys.argv[1] == "down" else upload
+  counter = Counter()
+  start = time.monotonic()
+  deadline = start + SECONDS
+  for _ in range(STREAMS):
+    threading.Thread(target=worker, args=(SERVER, counter, deadline), daemon=True).start()
+
+  samples = [(start, 0)]
+  while time.monotonic() < deadline:
+    time.sleep(REPORT_EVERY)
+    if parent_gone():
+      return 1
+    now = time.monotonic()
+    total, failures = counter.read()
+    samples.append((now, total))
+    if total == 0 and failures >= STREAMS:
+      host = urllib.parse.urlsplit(SERVER).netloc
+      print(f"Could not reach {host}", file=sys.stderr)
+      return 1
+    while len(samples) > 2 and now - samples[1][0] >= WINDOW:
+      samples.pop(0)
+    then, before = samples[0]
+    if now > then:
+      print(f"{mbps(total - before, now - then):.1f}", flush=True)
+
+  total, _ = counter.read()
+  if total == 0:
+    host = urllib.parse.urlsplit(SERVER).netloc
+    print(f"Could not reach {host}", file=sys.stderr)
+    return 1
+  print(f"{mbps(total, time.monotonic() - start):.1f}", flush=True)
+  return 0
+
+
+if __name__ == "__main__":
+  try:
+    sys.exit(main())
+  except KeyboardInterrupt:
+    sys.exit(130)
