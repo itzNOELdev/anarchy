@@ -7,14 +7,14 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 run_node_test <<'JS'
 const weather = requireFromRoot('shell/plugins/panels/weather/Model.js')
 
-// 1. geo.omarchy.org auto-detect keeps country code; missing/invalid values drop cleanly.
+// 1. A stored weather.json keeps its country code; missing/invalid values drop cleanly.
 const detectedNL = weather.parseLocationFile(JSON.stringify({
   name: 'Heemserveen', latitude: 52.58167, longitude: 6.56667, country: 'NL', timezone: 'Europe/Amsterdam'
 }))
 assertDeepEqual(
   detectedNL,
   { name: 'Heemserveen', latitude: 52.58167, longitude: 6.56667, country: 'NL' },
-  'weather keeps geo.omarchy.org country code'
+  'weather keeps the stored country code'
 )
 assertEqual(weather.parseLocationFile('{"name":"Malibu","latitude":34.02577,"longitude":-118.7804,"country":"us"}').country, 'US', 'weather upper-cases stored ISO country codes')
 assertEqual(weather.parseLocationFile('{"name":"Malibu","country":"United States"}').country, '', 'weather ignores non-ISO country strings in weather.json')
@@ -48,14 +48,14 @@ assertDeepEqual(
   'weather commits bare typed location with empty country'
 )
 
-// 3. Broken-path unit matrix: wttr.in down/500 while geo.omarchy.org or Open-Meteo answers.
-assertEqual(weather.shouldUseImperial('', 'en_US', detectedNL.country), false, 'auto-detected NL stays metric on en_US when wttr.in is down')
+// 3. Broken-path unit matrix: wttr.in down/500 while weather.json or Open-Meteo still names the country.
+assertEqual(weather.shouldUseImperial('', 'en_US', detectedNL.country), false, 'pinned NL stays metric on en_US when wttr.in is down')
 assertEqual(weather.shouldUseImperial('', 'en_US', 'AU'), false, 'pinned AU stays metric on en_US when wttr.in is down')
 assertEqual(weather.shouldUseImperial('', 'nl_NL', 'US'), true, 'pinned US stays imperial on nl_NL when wttr.in is down')
 assertEqual(weather.shouldUseImperial('', 'en_GB', 'LR'), true, 'Liberia ISO code LR reads imperial')
 assertEqual(weather.shouldUseImperial('', 'en_GB', 'MM'), true, 'Myanmar ISO code MM reads imperial')
 
-// 4. Country unknown (geo.omarchy.org and wttr.in both down, or legacy weather.json):
+// 4. Country unknown (nothing pinned and wttr.in down, or legacy weather.json):
 //    POSIX locale precedence (LC_ALL > LC_MEASUREMENT > fallback LANG).
 assertEqual(weather.measurementLocale('', 'nl_NL.UTF-8', 'en_US'), 'nl_NL.UTF-8', 'weather prefers LC_MEASUREMENT over LANG')
 assertEqual(weather.measurementLocale('en_US.UTF-8', 'nl_NL.UTF-8', 'en_GB'), 'en_US.UTF-8', 'weather lets LC_ALL override LC_MEASUREMENT')
@@ -71,8 +71,8 @@ assertEqual(
   'LC_ALL=en_US.UTF-8 overrides LC_MEASUREMENT when no country is known'
 )
 
-// 5. Fallback to wttr.in full country name when geo.omarchy.org failed, and explicit user overrides.
-assertEqual(weather.shouldUseImperial('', 'en_US', 'Netherlands'), false, 'wttr.in full country name overrides en_US when geo.omarchy.org failed')
+// 5. Fallback to wttr.in full country name when nothing is pinned, and explicit user overrides.
+assertEqual(weather.shouldUseImperial('', 'en_US', 'Netherlands'), false, 'wttr.in full country name overrides en_US when nothing is pinned')
 assertEqual(weather.shouldUseImperial('', 'nl_NL', 'United States of America'), true, 'wttr.in US country name overrides nl_NL')
 assertEqual(weather.shouldUseImperial('metric', 'en_US', 'US'), false, 'explicit metric unit overrides country and locale')
 assertEqual(weather.shouldUseImperial('imperial', 'nl_NL', 'NL'), true, 'explicit imperial unit overrides country and locale')

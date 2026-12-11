@@ -70,17 +70,10 @@ Panel {
   property var configuredLocationState: ({ name: "", latitude: null, longitude: null, country: "" })
   readonly property string configuredLocation: configuredLocationState.name
 
-  // With nothing configured, where geo.omarchy.org places this network, in the
-  // same shape. Kept when a later lookup fails.
-  property var detectedLocationState: ({ name: "", latitude: null, longitude: null, country: "" })
-  property bool detectingLocation: false
-  readonly property bool autoLocation: Model.isAutoLocation(configuredLocationState)
-  onAutoLocationChanged: if (autoLocation) detectLocation()
-
   // The query is the wttr.in path segment (coordinates when known, else the
-  // encoded name); empty means wttr.in's own IP auto-detect, used only when
-  // geo.omarchy.org could not answer.
-  readonly property var locationState: Model.effectiveLocation(configuredLocationState, detectedLocationState)
+  // encoded name); empty means wttr.in's own IP auto-detect, whose report then
+  // names the area and its coordinates.
+  readonly property var locationState: configuredLocationState
   readonly property string locationQuery: Model.wttrLocationQuery(locationState.name, locationState.latitude, locationState.longitude)
 
   // Keep the previous report visible while the new location loads. The
@@ -140,8 +133,8 @@ Panel {
   readonly property string reportCountry: areaInfo && areaInfo.country && areaInfo.country[0] ? areaInfo.country[0].value : ""
 
   // The country the units follow: the pinned place's own, which weather.json
-  // and geo.omarchy.org both carry, so a wttr.in failure cannot flip a foreign
-  // location to US units. wttr.in's report answers next, then the locale.
+  // carries, so a wttr.in failure cannot flip a foreign location to US units.
+  // wttr.in's report answers next, then the locale.
   readonly property string unitCountry: String(locationState.country || "") || reportCountry
   readonly property string unitLocale: Model.measurementLocale(Quickshell.env("LC_ALL"), Quickshell.env("LC_MEASUREMENT"), Quickshell.env("LANG") || Qt.locale().name)
 
@@ -150,7 +143,7 @@ Panel {
   // Auto-refresh interval in minutes; clamped to a sane minimum.
   readonly property int refreshMinutes: Math.max(1, parseInt(setting("refreshMinutes", 15), 10) || 15)
 
-  readonly property string reportLocation:  configuredLocation || (autoLocation ? detectedLocationState.name : "") || (areaInfo && areaInfo.areaName && areaInfo.areaName[0] ? areaInfo.areaName[0].value : "")
+  readonly property string reportLocation:  configuredLocation || (areaInfo && areaInfo.areaName && areaInfo.areaName[0] ? areaInfo.areaName[0].value : "")
   readonly property string reportTempNum:   current ? displayNumber(useImperial ? current.temp_F : current.temp_C) : ""
   readonly property string tempUnit:        "°" + (useImperial ? "F" : "C")
   readonly property string reportFeels:     current ? formatTemp(useImperial ? current.FeelsLikeF : current.FeelsLikeC) : ""
@@ -169,21 +162,11 @@ Panel {
     // starve retries for the rest of the session.
     forecastRetries = 0
     dailyForecastRetries = 0
-    // Until geo.omarchy.org answers there is nothing to ask for: wait for it
-    // rather than have wttr.in look this machine up. Its answer, or its
-    // failure, refreshes again.
-    if (detectingLocation && locationQuery === "") return
     startForecast()
     // With coordinates this fetches open-meteo right away — no need to wait
     // for the slow wttr response. Without them it's a no-op until wttr
     // reports the area.
     refreshDailyForecast(null)
-  }
-
-  function detectLocation() {
-    if (locationProc.running) return
-    detectingLocation = true
-    locationProc.running = true
   }
 
   function refreshDailyForecast(sourceReport) {
@@ -506,27 +489,6 @@ Panel {
     }
   }
 
-  // Anarchy's own lookup: city and coordinates from Cloudflare's view of
-  // this network, in weather.json's shape.
-  Process {
-    id: locationProc
-    command: ["curl", "-fsS", "--max-time", "4", "https://geo.omarchy.org/"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: {
-        root.detectingLocation = false
-        var detected = Model.parseLocationFile(text)
-        var query = Model.wttrLocationQuery(detected.name, detected.latitude, detected.longitude)
-        // A new place changes locationQuery, which refreshes. An unchanged
-        // one was already fetched; a failure keeps the last place, or with
-        // none falls back to wttr.in's own lookup.
-        if (query !== "" && query !== root.locationQuery)
-          root.detectedLocationState = detected
-        else if (root.locationQuery === "")
-          root.refresh()
-      }
-    }
-  }
 
   // Refetch the moment NetworkManager reports full internet connectivity, so a
   // slow Wi-Fi join at boot or wake doesn't leave the bar empty until the next
@@ -541,10 +503,7 @@ Panel {
     running: true
     repeat: true
     triggeredOnStart: true
-    onTriggered: {
-      if (root.autoLocation) root.detectLocation()
-      root.refresh()
-    }
+    onTriggered: root.refresh()
   }
 
   ShellIpc {
