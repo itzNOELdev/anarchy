@@ -1,7 +1,5 @@
 #!/bin/bash
 
-# anarchy:summary=Open the Anarchy manual in the current language
+# anarchy:summary=Open the Anarchy manual
 
-# Each language's manual lives on that language's own site (locales.json).
-site=$(jq -r --arg code "$(anarchy-language)" '.[$code].site // empty' "$ANARCHY_PATH/default/i18n/locales.json")
-exec anarchy-launch-webapp "${site:-https://omarchy.org/}manual/"
+exec anarchy-launch-webapp "https://github.com/itzNOELdev/anarchy#the-anarchy-manual"
