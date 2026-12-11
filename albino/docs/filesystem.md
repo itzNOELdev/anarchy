@@ -1,13 +1,13 @@
 # File System Layout
 
-Aether stores files in three standard XDG directories.
+Albino stores files in three standard XDG directories.
 
-## Configuration (`~/.config/aether/`)
+## Configuration (`~/.config/albino/`)
 
 User settings and persistent data.
 
 ```
-~/.config/aether/
+~/.config/albino/
 ├── blueprints/              # Saved theme blueprints
 │   └── *.json               # Individual blueprint files
 ├── custom/                  # Custom app templates
@@ -30,12 +30,12 @@ User settings and persistent data.
 | `wallhaven.json` | API key for NSFW content access |
 | `favorites.json` | List of favorited wallpaper paths/URLs |
 
-## Cache (`~/.cache/aether/`)
+## Cache (`~/.cache/albino/`)
 
 Temporary and regeneratable files.
 
 ```
-~/.cache/aether/
+~/.cache/albino/
 ├── thumbnails/              # Local wallpaper thumbnails
 ├── wallhaven-thumbs/        # Wallhaven preview images
 ├── color-cache/             # Extracted color palettes
@@ -44,51 +44,51 @@ Temporary and regeneratable files.
 
 These files can be safely deleted to free disk space.
 
-## Data (`~/.local/share/aether/`)
+## Data (`~/.local/share/albino/`)
 
 Permanent user data.
 
 ```
-~/.local/share/aether/
+~/.local/share/albino/
 └── wallpapers/          # Downloaded wallhaven wallpapers
 ```
 
 Downloaded wallpapers are kept permanently for offline access.
 
-## Omarchy Integration
+## Anarchy Integration
 
-On Omarchy, Aether writes a native, managed theme instead of linking its standalone output:
+On Anarchy, Albino writes a native, managed theme instead of linking its standalone output:
 
 ```text
-~/.config/omarchy/themes/aether/
-|-- .aether-managed
+~/.config/anarchy/themes/albino/
+|-- .albino-managed
 |-- colors.toml
 |-- backgrounds/
 |-- preview.png
 `-- supported per-app overrides
 ```
 
-Theme activation runs through `omarchy theme set aether`. Omarchy remains responsible for its authoritative runtime state in `~/.local/state/omarchy/current/`, generating application configs, changing the background, reloading applications, and running hooks.
+Theme activation runs through `anarchy theme set albino`. Anarchy remains responsible for its authoritative runtime state in `~/.local/state/anarchy/current/`, generating application configs, changing the background, reloading applications, and running hooks.
 
 The optional shell selectors are installed in:
 
 ```text
-~/.config/omarchy/plugins/aether.wallpapers/
-~/.config/omarchy/plugins/aether.blueprints/
+~/.config/anarchy/plugins/albino.wallpapers/
+~/.config/anarchy/plugins/albino.blueprints/
 ```
 
-Aether only replaces theme and plugin directories containing its ownership marker. Existing third-party directories are left untouched.
+Albino only replaces theme and plugin directories containing its ownership marker. Existing third-party directories are left untouched.
 
 ## Cleaning Up
 
 **Safe to delete:**
-- `~/.cache/aether/` - Thumbnails and processed images
+- `~/.cache/albino/` - Thumbnails and processed images
 
 **Keep:**
-- `~/.config/aether/blueprints/` - Your saved themes
-- `~/.local/share/aether/wallpapers/` - Downloaded wallpapers
+- `~/.config/albino/blueprints/` - Your saved themes
+- `~/.local/share/albino/wallpapers/` - Downloaded wallpapers
 
 **Reset all settings:**
 ```bash
-rm -rf ~/.config/aether ~/.cache/aether ~/.local/share/aether
+rm -rf ~/.config/albino ~/.cache/albino ~/.local/share/albino
 ```

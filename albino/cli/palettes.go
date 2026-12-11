@@ -6,8 +6,8 @@ import (
 	"os"
 	"strconv"
 
-	"aether/internal/color"
-	"aether/internal/extraction"
+	"albino/internal/color"
+	"albino/internal/extraction"
 )
 
 func runExtractPalette(args []string) int {
@@ -19,7 +19,7 @@ func runExtractPalette(args []string) int {
 	lightMode, args := hasFlag(args, "--light-mode")
 
 	if len(args) == 0 {
-		msg := "Usage: aether --extract-palette <wallpaper> [--extract-mode <mode>] [--light-mode]"
+		msg := "Usage: albino --extract-palette <wallpaper> [--extract-mode <mode>] [--light-mode]"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -75,7 +75,7 @@ func runExtractPalette(args []string) int {
 func runPaletteFromColor(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --palette-from-color <hex>"
+		msg := "Usage: albino --palette-from-color <hex>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -112,7 +112,7 @@ func runGradient(args []string) int {
 	}
 
 	if len(args) < 2 {
-		msg := "Usage: aether --gradient <start-color> <end-color> [--steps N]"
+		msg := "Usage: albino --gradient <start-color> <end-color> [--steps N]"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -161,7 +161,7 @@ func runAdjustPalette(args []string) int {
 	adj, args := parseAdjustmentFlags(args)
 
 	if len(args) == 0 {
-		msg := "Usage: aether --adjust-palette <json-array|blueprint-name> [--vibrance X] ..."
+		msg := "Usage: albino --adjust-palette <json-array|blueprint-name> [--vibrance X] ..."
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -202,7 +202,7 @@ func runAdjustPalette(args []string) int {
 func runPaletteInfo(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --palette-info <json-array|blueprint-name>"
+		msg := "Usage: albino --palette-info <json-array|blueprint-name>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}

@@ -39,10 +39,10 @@ import {
 } from '$lib/stores/history.svelte';
 import {STORAGE_KEYS} from '$lib/constants/storage';
 import {
-    getOmarchyCapabilities,
-    getOmarchyAvailable,
-    initOmarchyCapabilities,
-} from '$lib/stores/omarchy.svelte';
+    getAnarchyCapabilities,
+    getAnarchyAvailable,
+    initAnarchyCapabilities,
+} from '$lib/stores/anarchy.svelte';
 
 export function getNativeAppOverrides(): Record<
     string,
@@ -55,7 +55,7 @@ export function getNativeAppOverrides(): Record<
 function filterNativeAppOverrides(
     overrides: Record<string, Record<string, string>>
 ) {
-    const supported = new Set(getOmarchyCapabilities().overrideApps);
+    const supported = new Set(getAnarchyCapabilities().overrideApps);
     return Object.fromEntries(
         Object.entries(overrides).filter(([app]) => supported.has(app))
     );
@@ -73,7 +73,7 @@ function countTargetedApps(
     settings: Settings,
     appOverrides: Record<string, Record<string, string>>
 ): number {
-    if (getOmarchyAvailable()) {
+    if (getAnarchyAvailable()) {
         return Object.values(appOverrides).filter(
             overrides => Object.keys(overrides).length > 0
         ).length;
@@ -98,12 +98,12 @@ async function runApply(
     } = {}
 ): Promise<{success: boolean; count: number} | null> {
     const signature = getThemeSignature(request);
-    await initOmarchyCapabilities();
+    await initAnarchyCapabilities();
     const {ApplyTheme, SaveAndApplyTheme} = await import(
         '../../../wailsjs/go/main/App'
     );
     if (options.isCurrent && !options.isCurrent()) return null;
-    const appOverrides = getOmarchyAvailable()
+    const appOverrides = getAnarchyAvailable()
         ? filterNativeAppOverrides(request.appOverrides)
         : request.appOverrides;
     const payload = {...request, appOverrides};
@@ -219,7 +219,7 @@ export async function saveAndApplyTheme(
     }
 }
 
-// Change the background without replacing the active Omarchy theme.
+// Change the background without replacing the active Anarchy theme.
 export async function applyWallpaperOnly(originalPath: string): Promise<void> {
     if (getIsApplying() || !originalPath) return;
     const originalRevision = getWallpaperRevision();

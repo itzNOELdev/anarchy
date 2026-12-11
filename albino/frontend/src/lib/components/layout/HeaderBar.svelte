@@ -10,17 +10,17 @@
     import SearchIcon from '$lib/components/shared/SearchIcon.svelte';
     import Kbd from '$lib/components/shared/Kbd.svelte';
     import ReleaseIndicator from '$lib/components/layout/ReleaseIndicator.svelte';
-    import aetherLogo from '../../../assets/aether-logo.png';
+    import albinoLogo from '../../../assets/albino-logo.png';
     import {
-        getOmarchyAvailable,
-        initOmarchyCapabilities,
-    } from '$lib/stores/omarchy.svelte';
+        getAnarchyAvailable,
+        initAnarchyCapabilities,
+    } from '$lib/stores/anarchy.svelte';
 
     let activeTab = $derived(getActiveTab());
     let isMac = $state(false);
-    let omarchyAvailable = $derived(getOmarchyAvailable());
+    let anarchyAvailable = $derived(getAnarchyAvailable());
 
-    initOmarchyCapabilities();
+    initAnarchyCapabilities();
 
     onMount(async () => {
         try {
@@ -67,13 +67,13 @@
         },
         {
             id: 'system',
-            label: 'Omarchy',
+            label: 'Anarchy',
             // Paintbrush / Brush
             icon: '<path d="M18.37 2.63a2.12 2.12 0 0 1 3 3L14 13l-4 1 1-4z"/><path d="M9 14.5A3.5 3.5 0 0 0 5.5 18c-1.2 0-2.5.7-2.5 2 2 0 4.5-1 5.5-3.5"/>',
         },
     ];
     let visibleTabs = $derived(
-        tabs.filter(tab => tab.id !== 'system' || omarchyAvailable)
+        tabs.filter(tab => tab.id !== 'system' || anarchyAvailable)
     );
 </script>
 
@@ -115,8 +115,8 @@
         onclick={() => setActiveTab('editor')}
         title="Editor"
     >
-        <img src={aetherLogo} alt="" class="h-[18px] w-[18px] object-contain" />
-        <span>AETHER</span>
+        <img src={albinoLogo} alt="" class="h-[18px] w-[18px] object-contain" />
+        <span>ALBINO</span>
     </button>
     <div class="bg-border my-3 mr-1 w-px shrink-0" aria-hidden="true"></div>
     <nav

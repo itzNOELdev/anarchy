@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# Aether Installer
-# Installs Aether from the AUR
+# Albino Installer
+# Installs Albino from the AUR
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/omacom/aether/main/install.sh | bash
@@ -19,7 +19,7 @@ NC='\033[0m' # No Color
 BOLD='\033[1m'
 
 # AUR package details
-AUR_PACKAGE="aether"
+AUR_PACKAGE="albino"
 AUR_GIT_URL="https://aur.archlinux.org/${AUR_PACKAGE}.git"
 
 print_header() {
@@ -125,7 +125,7 @@ install_from_aur() {
     fi
 
     echo ""
-    log_info "Building and installing Aether..."
+    log_info "Building and installing Albino..."
     echo -e "${YELLOW}This will prompt for your sudo password to install${NC}"
     echo ""
 
@@ -135,7 +135,7 @@ install_from_aur() {
         exit 1
     fi
 
-    log_success "Aether installed successfully!"
+    log_success "Albino installed successfully!"
 }
 
 print_post_install() {
@@ -145,14 +145,14 @@ print_post_install() {
     echo -e "${GREEN}╚══════════════════════════════════════════════════════════════╝${NC}"
     echo ""
     echo -e "${BOLD}Quick Start:${NC}"
-    echo -e "  ${CYAN}aether${NC}                                  # Launch GUI"
-    echo -e "  ${CYAN}aether --generate wallpaper.jpg${NC}         # CLI theme generation"
-    echo -e "  ${CYAN}aether-install-omarchy-plugins${NC}       # Install Omarchy shell selectors"
-    echo -e "  ${CYAN}aether --list-blueprints${NC}                # List saved themes"
-    echo -e "  ${CYAN}aether --help${NC}                           # Show all commands"
+    echo -e "  ${CYAN}albino${NC}                                  # Launch GUI"
+    echo -e "  ${CYAN}albino --generate wallpaper.jpg${NC}         # CLI theme generation"
+    echo -e "  ${CYAN}albino-install-anarchy-plugins${NC}       # Install Anarchy shell selectors"
+    echo -e "  ${CYAN}albino --list-blueprints${NC}                # List saved themes"
+    echo -e "  ${CYAN}albino --help${NC}                           # Show all commands"
     echo ""
     echo -e "${BOLD}Desktop Entry:${NC}"
-    echo -e "  Search for 'Aether' in your application launcher."
+    echo -e "  Search for 'Albino' in your application launcher."
     echo ""
     echo -e "${BOLD}Documentation:${NC}"
     echo -e "  ${CYAN}https://github.com/omacom/aether${NC}"
@@ -162,7 +162,7 @@ print_post_install() {
 main() {
     print_header
 
-    log_info "Starting Aether installation from AUR..."
+    log_info "Starting Albino installation from AUR..."
     echo ""
 
     check_arch

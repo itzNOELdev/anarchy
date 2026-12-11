@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // ReplaceVariable replaces all variants of a variable in content:

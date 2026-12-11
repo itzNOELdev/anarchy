@@ -11,7 +11,7 @@ Item {
 
     readonly property string pluginId: manifest && manifest.id
         ? String(manifest.id)
-        : "aether.wallpapers"
+        : "albino.wallpapers"
 
     function open(payloadJson) {
         root.opened = true
@@ -43,7 +43,7 @@ Item {
         WlrLayershell.keyboardFocus: root.opened
             ? WlrKeyboardFocus.Exclusive
             : WlrKeyboardFocus.None
-        WlrLayershell.namespace: "aether-slider"
+        WlrLayershell.namespace: "albino-slider"
 
         WallpaperSlider {
             id: picker

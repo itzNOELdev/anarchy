@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"aether/internal/wallhaven"
-	"aether/internal/wallpaper"
+	"albino/internal/wallhaven"
+	"albino/internal/wallpaper"
 )
 
 func runSearchWallhaven(args []string) int {
@@ -24,7 +24,7 @@ func runSearchWallhaven(args []string) int {
 	colors, args := parseFlag(args, "--colors")
 
 	if len(args) == 0 {
-		msg := "Usage: aether --search-wallhaven <query> [--categories 111] [--purity 100] [--sorting relevance] [--page 1]"
+		msg := "Usage: albino --search-wallhaven <query> [--categories 111] [--purity 100] [--sorting relevance] [--page 1]"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -189,7 +189,7 @@ func runWallhavenThumbs(args []string) int {
 
 	for i, wp := range result.Data {
 		// Prefer "large" (~800px wide) over "original" (~300px) or "small"
-		// (300x200). The downstream omarchy-menu-images thumbnailer rescales
+		// (300x200). The downstream anarchy-menu-images thumbnailer rescales
 		// to 1536x864, so feeding it a small source produces visibly blurry
 		// cards; "large" gives it enough pixels to look sharp.
 		thumbURL := wp.Thumbs["large"]
@@ -259,7 +259,7 @@ func resolveWallhavenArg(arg string) string {
 func runDownloadWallhaven(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --wallhaven-download <id-or-url>"
+		msg := "Usage: albino --wallhaven-download <id-or-url>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -289,7 +289,7 @@ func runDownloadWallhaven(args []string) int {
 func runWallhavenInfo(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --wallhaven-info <id-or-url>"
+		msg := "Usage: albino --wallhaven-info <id-or-url>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -363,7 +363,7 @@ func runListWallpapers(args []string) int {
 
 // wallpaperWithPreview adds a previewPath field to the standard listing.
 // previewPath is populated by GetPreview, which writes an 800 px PNG to
-// ~/.cache/aether/thumbnails/ keyed by md5(path + "-preview"). Once cached
+// ~/.cache/albino/thumbnails/ keyed by md5(path + "-preview"). Once cached
 // the call is a stat(); the first call per wallpaper takes a few hundred ms.
 type wallpaperWithPreview struct {
 	wallpaper.WallpaperInfo

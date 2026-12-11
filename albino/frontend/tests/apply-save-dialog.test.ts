@@ -12,10 +12,10 @@ vi.mock('../wailsjs/go/main/App', () => ({
     GetSettings: vi.fn().mockResolvedValue({}),
     SaveSettings: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../src/lib/stores/omarchy.svelte', () => ({
-    initOmarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getOmarchyAvailable: () => true,
-    getOmarchyCapabilities: () => ({overrideApps: ['kitty']}),
+vi.mock('../src/lib/stores/anarchy.svelte', () => ({
+    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+    getAnarchyAvailable: () => true,
+    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
 }));
 
 beforeEach(() => {
@@ -25,7 +25,7 @@ beforeEach(() => {
     vi.mocked(ThemeFolderExists).mockReset().mockResolvedValue(false);
     vi.mocked(SaveAndApplyTheme).mockReset().mockResolvedValue({
         success: true,
-        isOmarchy: true,
+        isAnarchy: true,
         themePath: '/theme',
     });
 });

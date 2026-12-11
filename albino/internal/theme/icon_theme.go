@@ -3,8 +3,8 @@ package theme
 import (
 	"fmt"
 
-	"aether/internal/icontheme"
-	"aether/internal/platform"
+	"albino/internal/icontheme"
+	"albino/internal/platform"
 )
 
 func validateIconTheme(selection icontheme.Selection, enabled bool) error {

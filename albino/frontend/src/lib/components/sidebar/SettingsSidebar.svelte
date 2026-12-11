@@ -12,19 +12,19 @@
     import Segmented from '$lib/components/shared/Segmented.svelte';
     import {getLightMode, setLightMode} from '$lib/stores/theme.svelte';
     import {
-        getOmarchyAvailable,
-        initOmarchyCapabilities,
-    } from '$lib/stores/omarchy.svelte';
+        getAnarchyAvailable,
+        initAnarchyCapabilities,
+    } from '$lib/stores/anarchy.svelte';
 
     let lightMode = $derived(getLightMode());
-    let isOmarchy = $derived(getOmarchyAvailable());
+    let isAnarchy = $derived(getAnarchyAvailable());
 
     const paletteModes = [
         {value: 'dark', label: 'Dark', title: 'Generate a dark palette'},
         {value: 'light', label: 'Light', title: 'Generate a light palette'},
     ] as const;
 
-    void initOmarchyCapabilities();
+    void initAnarchyCapabilities();
 </script>
 
 <!-- Each section component renders its own bordered <section>. -->
@@ -56,7 +56,7 @@
 
     <SectionLabel label="Targets" />
     <NeovimThemes />
-    {#if !isOmarchy}
+    {#if !isAnarchy}
         <TemplateToggles />
     {/if}
 </div>

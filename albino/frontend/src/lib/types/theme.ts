@@ -91,7 +91,7 @@ export interface Settings {
     includeVscode: boolean;
     includeNeovim: boolean;
     selectedNeovimConfig: string;
-    // App templates explicitly included as overrides. Omarchy generates its
+    // App templates explicitly included as overrides. Anarchy generates its
     // standard app configs from colors.toml when an app is not included here.
     includedApps?: Record<string, boolean>;
 }

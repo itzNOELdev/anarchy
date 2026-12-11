@@ -18,11 +18,11 @@
     let release = $state<ReleaseStatus | null>(null);
     let title = $derived(
         status === 'checking'
-            ? 'Checking for Aether updates'
+            ? 'Checking for Albino updates'
             : status === 'available'
-              ? `Aether ${release?.latestVersion} is available. Click to upgrade`
+              ? `Albino ${release?.latestVersion} is available. Click to upgrade`
               : status === 'current'
-                ? `Aether ${release?.currentVersion} is up to date. Click to check again`
+                ? `Albino ${release?.currentVersion} is up to date. Click to check again`
                 : 'Could not check for updates. Click to try again'
     );
     let signalClass = $derived(
@@ -66,11 +66,11 @@
             );
             await StartUpgrade();
             showToast(
-                'Upgrade opened in a terminal. Restart Aether when it completes.',
+                'Upgrade opened in a terminal. Restart Albino when it completes.',
                 6000
             );
         } catch {
-            showToast('Could not open a terminal. Run: aether upgrade', 6000);
+            showToast('Could not open a terminal. Run: albino upgrade', 6000);
         }
     }
 

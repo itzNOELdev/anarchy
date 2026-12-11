@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 // cacheData represents the JSON structure stored in cache files.
@@ -27,7 +27,7 @@ func getCacheDir() string {
 	if err != nil {
 		homeDir = os.Getenv("HOME")
 	}
-	return filepath.Join(homeDir, ".cache", "aether", "color-cache")
+	return filepath.Join(homeDir, ".cache", "albino", "color-cache")
 }
 
 // GetCacheKey generates a cache key based on image path, modification time, and light mode.

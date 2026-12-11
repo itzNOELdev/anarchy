@@ -1,4 +1,4 @@
-package omarchy
+package anarchy
 
 import (
 	"io"
@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"aether/internal/icontheme"
+	"albino/internal/icontheme"
 )
 
 // slugInvalid matches anything that isn't a lowercase letter, digit, hyphen,
@@ -19,7 +19,7 @@ var slugInvalid = regexp.MustCompile(`[^a-z0-9_-]+`)
 var slugCollapse = regexp.MustCompile(`-+`)
 
 // SlugifyThemeName normalises a user-typed theme name into a value that's
-// safe to use as a directory/symlink name and that omarchy's menu can
+// safe to use as a directory/symlink name and that anarchy's menu can
 // select without quoting issues. Spaces and punctuation become hyphens;
 // the result is lowercase. Returns "" if the input has no usable
 // characters, so callers can reject empty slugs.
@@ -30,7 +30,7 @@ func SlugifyThemeName(name string) string {
 	return strings.Trim(s, "-_")
 }
 
-// Theme represents a discovered Omarchy theme.
+// Theme represents a discovered Anarchy theme.
 type Theme struct {
 	Name              string              `json:"name"`
 	Path              string              `json:"path"`
@@ -49,16 +49,16 @@ type Theme struct {
 	IsUserTheme       bool                `json:"isUserTheme"`
 	CanApply          bool                `json:"canApply"`
 	IsCurrentTheme    bool                `json:"isCurrentTheme"`
-	IsAetherGenerated bool                `json:"isAetherGenerated"`
+	IsAlbinoGenerated bool                `json:"isAlbinoGenerated"`
 }
 
-// AETHER_EXTRA_THEME_DIRS is a colon-separated list of additional
-// directories to scan for system themes, prepended to the omarchy
+// ALBINO_EXTRA_THEME_DIRS is a colon-separated list of additional
+// directories to scan for system themes, prepended to the anarchy
 // defaults. Empty entries are ignored.
-const extraThemeDirsEnv = "AETHER_EXTRA_THEME_DIRS"
+const extraThemeDirsEnv = "ALBINO_EXTRA_THEME_DIRS"
 
-// themeSearchDirs returns theme roots in overlay precedence order. Aether
-// extension roots come first, followed by Omarchy user themes, stock themes,
+// themeSearchDirs returns theme roots in overlay precedence order. Albino
+// extension roots come first, followed by Anarchy user themes, stock themes,
 // and the standalone fallback.
 func themeSearchDirs() []string {
 	home, err := os.UserHomeDir()
@@ -91,9 +91,9 @@ func themeSearchDirs() []string {
 }
 
 func stockThemesDir() string {
-	root := os.Getenv("OMARCHY_PATH")
+	root := os.Getenv("ANARCHY_PATH")
 	if root == "" {
-		root = "/usr/share/omarchy"
+		root = "/usr/share/anarchy"
 	}
 	return filepath.Join(root, "themes")
 }
@@ -130,7 +130,7 @@ func mergedBackgrounds(name string, sources []string) []string {
 		}
 	}
 	home, _ := os.UserHomeDir()
-	for _, image := range listBackgrounds(filepath.Join(home, ".config", "omarchy", "backgrounds", name)) {
+	for _, image := range listBackgrounds(filepath.Join(home, ".config", "anarchy", "backgrounds", name)) {
 		byName[filepath.Base(image)] = image
 	}
 
@@ -203,7 +203,7 @@ func LoadAllThemes() ([]Theme, error) {
 			IsOverlay:         len(sources) > 1,
 			IsUserTheme:       filepath.Clean(filepath.Dir(primary)) == userRoot,
 			IsCurrentTheme:    name == currentName,
-			IsAetherGenerated: IsManagedThemeDir(primary),
+			IsAlbinoGenerated: IsManagedThemeDir(primary),
 			IconTheme:         readThemeIconSelection(sources),
 		}
 		theme.CanApply = len(sources) > 0
@@ -264,8 +264,8 @@ func readThemeIconSelection(sources []string) icontheme.Selection {
 }
 
 // TokyoNightDefaults loads the tokyo-night palette and its first
-// wallpaper (the "0-" file, by omarchy's naming convention) from a
-// local omarchy install. Returns ok=false on standalone systems where
+// wallpaper (the "0-" file, by anarchy's naming convention) from a
+// local anarchy install. Returns ok=false on standalone systems where
 // the theme isn't present.
 func TokyoNightDefaults() (palette [16]string, wallpaper string, ok bool) {
 	themes, err := LoadAllThemes()

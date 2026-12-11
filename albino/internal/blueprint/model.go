@@ -3,7 +3,7 @@ package blueprint
 import (
 	"encoding/json"
 
-	"aether/internal/icontheme"
+	"albino/internal/icontheme"
 )
 
 // Blueprint represents a saved theme configuration.
@@ -44,7 +44,7 @@ func (b *Blueprint) SetIconThemeSelection(selection icontheme.Selection) error {
 	return nil
 }
 
-// UnmarshalJSON removes state for integrations no longer supported by Aether.
+// UnmarshalJSON removes state for integrations no longer supported by Albino.
 func (b *Blueprint) UnmarshalJSON(data []byte) error {
 	type Alias Blueprint
 	var decoded Alias

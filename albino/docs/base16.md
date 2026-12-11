@@ -1,6 +1,6 @@
 # Base16 Color Schemes
 
-Aether supports importing [Base16](https://github.com/chriskempson/base16) color schemes, a popular format for terminal and editor themes.
+Albino supports importing [Base16](https://github.com/chriskempson/base16) color schemes, a popular format for terminal and editor themes.
 
 ## What is Base16?
 
@@ -38,13 +38,13 @@ Base16 is a standardized color scheme format that defines 16 colors for consiste
 
 ```bash
 # Import and apply Base16 scheme
-aether --import-base16 /path/to/scheme.yaml
+albino --import-base16 /path/to/scheme.yaml
 
 # With optional wallpaper
-aether --import-base16 /path/to/scheme.yaml --wallpaper ~/wallpaper.jpg
+albino --import-base16 /path/to/scheme.yaml --wallpaper ~/wallpaper.jpg
 
 # Light mode variant
-aether --import-base16 /path/to/scheme.yaml --light-mode
+albino --import-base16 /path/to/scheme.yaml --light-mode
 ```
 
 ## File Format
@@ -80,7 +80,7 @@ base0F: "00f769"
 
 ## Color Mapping
 
-Aether maps Base16 colors to ANSI terminal colors following the [base16-shell](https://github.com/chriskempson/base16-shell) standard:
+Albino maps Base16 colors to ANSI terminal colors following the [base16-shell](https://github.com/chriskempson/base16-shell) standard:
 
 | ANSI Color | Base16 Source |
 |------------|---------------|
@@ -103,7 +103,7 @@ Aether maps Base16 colors to ANSI terminal colors following the [base16-shell](h
 
 ### Extended Colors
 
-When importing a Base16 scheme, Aether automatically derives extended colors from the palette:
+When importing a Base16 scheme, Albino automatically derives extended colors from the palette:
 
 | Extended Color | Derived From |
 |----------------|--------------|

@@ -456,7 +456,7 @@ const applyPendingAdjustment = debounce(
     75
 );
 
-// Snapshot of the fields mirrored into Go for IPC reads (aether status) and
+// Snapshot of the fields mirrored into Go for IPC reads (albino status) and
 // for constructing ApplyThemeRequest/SaveBlueprintRequest payloads.
 export function getThemeSnapshot(): {
     palette: string[];

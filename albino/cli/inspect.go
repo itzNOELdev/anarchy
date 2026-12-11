@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"sort"
 
-	"aether/internal/extraction"
-	"aether/internal/omarchy"
-	"aether/internal/platform"
-	"aether/internal/template"
-	"aether/internal/theme"
+	"albino/internal/extraction"
+	"albino/internal/anarchy"
+	"albino/internal/platform"
+	"albino/internal/template"
+	"albino/internal/theme"
 )
 
 // resolvePalette tries source as inline palette JSON first, then as a wallpaper
@@ -131,7 +131,7 @@ func runShowVariables(args []string, templatesFS embed.FS) int {
 	lightMode, args := hasFlag(args, "--light-mode")
 
 	if len(args) == 0 {
-		msg := "Usage: aether --show-variables <wallpaper|blueprint-name> [--light-mode]"
+		msg := "Usage: albino --show-variables <wallpaper|blueprint-name> [--light-mode]"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -183,7 +183,7 @@ func runCurrentTheme(args []string) int {
 		return 1
 	}
 
-	colors, bg, fg, _ := omarchy.ParseColorsToml(string(data))
+	colors, bg, fg, _ := anarchy.ParseColorsToml(string(data))
 
 	if jsonOut {
 		colorSlice := colors[:]
@@ -215,7 +215,7 @@ func runPreviewTemplate(args []string, templatesFS embed.FS) int {
 	lightMode, args := hasFlag(args, "--light-mode")
 
 	if len(args) < 2 {
-		msg := "Usage: aether --preview-template <app> <wallpaper|blueprint-name> [--light-mode]"
+		msg := "Usage: albino --preview-template <app> <wallpaper|blueprint-name> [--light-mode]"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}

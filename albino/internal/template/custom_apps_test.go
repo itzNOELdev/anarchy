@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 func TestProcessCustomApps_NoDir(t *testing.T) {
@@ -25,7 +25,7 @@ func TestProcessCustomApps_NoDir(t *testing.T) {
 
 func TestProcessCustomApps_EmptyDir(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	if err := os.MkdirAll(customDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func TestProcessCustomApps_EmptyDir(t *testing.T) {
 
 func TestProcessCustomApps_SkipsFiles(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	if err := os.MkdirAll(customDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestProcessCustomApps_SkipsFiles(t *testing.T) {
 
 func TestProcessCustomApps_FullWorkflow(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	appDir := filepath.Join(customDir, "testapp")
 	if err := os.MkdirAll(appDir, 0755); err != nil {
 		t.Fatal(err)
@@ -147,7 +147,7 @@ rgba = {blue.rgba:0.7}
 
 func TestProcessCustomApps_MissingConfigJSON(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	appDir := filepath.Join(customDir, "noconfigapp")
 	if err := os.MkdirAll(appDir, 0755); err != nil {
 		t.Fatal(err)
@@ -164,7 +164,7 @@ func TestProcessCustomApps_MissingConfigJSON(t *testing.T) {
 
 func TestProcessCustomApps_EmptyTemplateField(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	appDir := filepath.Join(customDir, "emptytemplate")
 	if err := os.MkdirAll(appDir, 0755); err != nil {
 		t.Fatal(err)
@@ -186,7 +186,7 @@ func TestProcessCustomApps_EmptyTemplateField(t *testing.T) {
 
 func TestProcessCustomApps_MissingTemplateFile(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	appDir := filepath.Join(customDir, "missingfile")
 	if err := os.MkdirAll(appDir, 0755); err != nil {
 		t.Fatal(err)
@@ -357,10 +357,10 @@ func setupCustomAppsTest(t *testing.T) (customDir, themeDir, hookLog string) {
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	binDir := t.TempDir()
 	hookLog = filepath.Join(home, "hooks.log")
-	t.Setenv("AETHER_TEST_HOOK_LOG", hookLog)
+	t.Setenv("ALBINO_TEST_HOOK_LOG", hookLog)
 	t.Setenv("PATH", binDir)
 	// The fake interpreter only records invocations; it never runs an app hook.
-	if err := os.WriteFile(filepath.Join(binDir, "bash"), []byte("#!/bin/sh\nprintf '%s\\n' \"$1\" >> \"$AETHER_TEST_HOOK_LOG\"\n"), 0755); err != nil {
+	if err := os.WriteFile(filepath.Join(binDir, "bash"), []byte("#!/bin/sh\nprintf '%s\\n' \"$1\" >> \"$ALBINO_TEST_HOOK_LOG\"\n"), 0755); err != nil {
 		t.Fatal(err)
 	}
 	return platform.CustomDir(), t.TempDir(), hookLog
@@ -390,7 +390,7 @@ func writeCustomApp(t *testing.T, customDir, name, destination string, hook bool
 
 func TestProcessCustomApps_NoDestination(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	appDir := filepath.Join(customDir, "nodest")
 	if err := os.MkdirAll(appDir, 0755); err != nil {
 		t.Fatal(err)
@@ -425,7 +425,7 @@ func TestProcessCustomApps_NoDestination(t *testing.T) {
 
 func TestProcessCustomApps_MultipleApps(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
 
 	// Create two custom apps
@@ -461,7 +461,7 @@ func TestProcessCustomApps_MultipleApps(t *testing.T) {
 
 func TestReadCustomOverride_Found(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	if err := os.MkdirAll(customDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -484,7 +484,7 @@ func TestReadCustomOverride_Found(t *testing.T) {
 
 func TestReadCustomOverride_NotFound(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	if err := os.MkdirAll(customDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -498,7 +498,7 @@ func TestReadCustomOverride_NotFound(t *testing.T) {
 
 func TestReadCustomOverride_IgnoresDirectories(t *testing.T) {
 	xdgConfig := t.TempDir()
-	customDir := filepath.Join(xdgConfig, "aether", "custom")
+	customDir := filepath.Join(xdgConfig, "albino", "custom")
 	// Create a directory with the same name as a template file
 	if err := os.MkdirAll(filepath.Join(customDir, "kitty.conf"), 0755); err != nil {
 		t.Fatal(err)

@@ -1,6 +1,6 @@
 package extraction
 
-import "aether/internal/color"
+import "albino/internal/color"
 
 // NormalizeBrightness ensures every ANSI color (slots 1-6) meets WCAG AA contrast
 // against the background, boosting lightness in OKLCH where needed. It does NOT

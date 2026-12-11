@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"aether/internal/extraction"
+	"albino/internal/extraction"
 
 	wailsrt "github.com/wailsapp/wails/v2/pkg/runtime"
 )

@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"aether/internal/platform"
-	"aether/internal/wallpaper"
+	"albino/internal/platform"
+	"albino/internal/wallpaper"
 )
 
 const (
@@ -200,7 +200,7 @@ func (c *Client) DownloadFromURL(wallpaperURL string) (string, error) {
 }
 
 // DownloadThumb downloads a wallhaven thumbnail URL into the dedicated cache
-// dir under ~/.cache/aether/wallhaven-thumbs and returns the local path. Cached
+// dir under ~/.cache/albino/wallhaven-thumbs and returns the local path. Cached
 // hits skip the HTTP round-trip.
 func (c *Client) DownloadThumb(thumbURL string) (string, error) {
 	destDir := filepath.Join(platform.CacheDir(), "wallhaven-thumbs")

@@ -3,7 +3,7 @@ package extraction
 import (
 	"math"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // GenerateHighContrastPalette: image-aware hue assignment with WCAG AAA contrast against

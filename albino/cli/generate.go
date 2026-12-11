@@ -6,9 +6,9 @@ import (
 	"os"
 	"strings"
 
-	"aether/internal/extraction"
-	"aether/internal/icontheme"
-	"aether/internal/theme"
+	"albino/internal/extraction"
+	"albino/internal/icontheme"
+	"albino/internal/theme"
 )
 
 func parseIconThemeOption(args []string) (icontheme.Selection, []string, error) {
@@ -77,7 +77,7 @@ func runGenerate(args []string, templatesFS embed.FS) int {
 
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: Wallpaper path is required")
-		fmt.Fprintln(os.Stderr, "Usage: aether --generate <wallpaper> [--extract-mode <mode>] [--light-mode] [--no-apply] [--output <path>] [--icon-theme automatic|<ID>] [--no-zed] [--no-vscode] [--no-neovim]")
+		fmt.Fprintln(os.Stderr, "Usage: albino --generate <wallpaper> [--extract-mode <mode>] [--light-mode] [--no-apply] [--output <path>] [--icon-theme automatic|<ID>] [--no-zed] [--no-vscode] [--no-neovim]")
 		return 1
 	}
 	wallpaperPath := args[0]
@@ -102,7 +102,7 @@ func runGenerate(args []string, templatesFS embed.FS) int {
 	}
 	if !theme.IsImageFile(wallpaperPath) {
 		fmt.Fprintf(os.Stderr, "Error: Unsupported wallpaper file: %s\n", wallpaperPath)
-		fmt.Fprintln(os.Stderr, "Aether can extract colors from image files only")
+		fmt.Fprintln(os.Stderr, "Albino can extract colors from image files only")
 		return 1
 	}
 

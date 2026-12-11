@@ -11,20 +11,20 @@ import (
 
 func TestManagedUpgradeGuards(t *testing.T) {
 	previousCommand := packageUpdateCommand
-	packageUpdateCommand = "omarchy-update"
+	packageUpdateCommand = "anarchy-update"
 	t.Cleanup(func() { packageUpdateCommand = previousCommand })
 	t.Setenv("PATH", t.TempDir())
 	for _, available := range []bool{false, true} {
 		var stdout, stderr bytes.Buffer
 		err := Upgrade(context.Background(), Release{CurrentVersion: "4.30.0", UpdateAvailable: available}, &stdout, &stderr)
-		if err == nil || !strings.Contains(err.Error(), "run: omarchy-update") {
+		if err == nil || !strings.Contains(err.Error(), "run: anarchy-update") {
 			t.Errorf("Upgrade(available=%t) error = %v", available, err)
 		}
 		if stdout.Len() != 0 || stderr.Len() != 0 {
 			t.Errorf("Upgrade(available=%t) wrote output", available)
 		}
 	}
-	if err := OpenUpgradeTerminal("/missing/aether"); err == nil || !strings.Contains(err.Error(), "run: omarchy-update") {
+	if err := OpenUpgradeTerminal("/missing/albino"); err == nil || !strings.Contains(err.Error(), "run: anarchy-update") {
 		t.Errorf("OpenUpgradeTerminal error = %v", err)
 	}
 }
@@ -49,10 +49,10 @@ func TestRegisterURLHandler(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := string(args), "default\nli.oever.aether.url-handler.desktop\nx-scheme-handler/aether\n"; got != want {
+	if got, want := string(args), "default\norg.anarchy.albino.url-handler.desktop\nx-scheme-handler/albino\n"; got != want {
 		t.Errorf("xdg-mime arguments = %q; want %q", got, want)
 	}
-	if got, want := stdout.String(), "Registered aether:// as the default protocol handler.\n"; got != want {
+	if got, want := stdout.String(), "Registered albino:// as the default protocol handler.\n"; got != want {
 		t.Errorf("stdout = %q; want %q", got, want)
 	}
 }

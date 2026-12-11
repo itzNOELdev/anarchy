@@ -6,9 +6,9 @@ import (
 	"os"
 	"strings"
 
-	"aether/internal/blueprint"
-	"aether/internal/theme"
-	"aether/internal/wallpaper"
+	"albino/internal/blueprint"
+	"albino/internal/theme"
+	"albino/internal/wallpaper"
 )
 
 // isURL reports whether the source string is an http or https URL.
@@ -68,7 +68,7 @@ func runImportBlueprint(args []string, templatesFS embed.FS) int {
 
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: Blueprint source (URL or file path) is required")
-		fmt.Fprintln(os.Stderr, "Usage: aether --import-blueprint <url|path> [--auto-apply]")
+		fmt.Fprintln(os.Stderr, "Usage: albino --import-blueprint <url|path> [--auto-apply]")
 		return 1
 	}
 
@@ -118,7 +118,7 @@ func runImportBase16(args []string, templatesFS embed.FS) int {
 
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: Base16 source (URL or file path) is required")
-		fmt.Fprintln(os.Stderr, "Usage: aether --import-base16 <url|file.yaml> [--wallpaper <url|path>] [--light-mode]")
+		fmt.Fprintln(os.Stderr, "Usage: albino --import-base16 <url|file.yaml> [--wallpaper <url|path>] [--light-mode]")
 		return 1
 	}
 
@@ -178,7 +178,7 @@ func runImportColorsToml(args []string, templatesFS embed.FS) int {
 
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: colors.toml source (URL or file path) is required")
-		fmt.Fprintln(os.Stderr, "Usage: aether --import-colors-toml <url|file.toml> [--wallpaper <url|path>] [--light-mode]")
+		fmt.Fprintln(os.Stderr, "Usage: albino --import-colors-toml <url|file.toml> [--wallpaper <url|path>] [--light-mode]")
 		return 1
 	}
 

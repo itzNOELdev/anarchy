@@ -1,10 +1,10 @@
 {
   "$schema": "https://zed.dev/schema/themes/v0.2.0.json",
-  "name": "aether",
-  "author": "Aether",
+  "name": "albino",
+  "author": "Albino",
   "themes": [
     {
-      "name": "Aether",
+      "name": "Albino",
       "appearance": "{theme_type}",
       "style": {
         "background": "{background}",

@@ -8,8 +8,8 @@ import (
 )
 
 func TestPortalRequestPath(t *testing.T) {
-	got := portalRequestPath(":1.42", "aether7")
-	want := dbus.ObjectPath("/org/freedesktop/portal/desktop/request/1_42/aether7")
+	got := portalRequestPath(":1.42", "albino7")
+	want := dbus.ObjectPath("/org/freedesktop/portal/desktop/request/1_42/albino7")
 	if got != want {
 		t.Fatalf("portalRequestPath = %q, want %q", got, want)
 	}

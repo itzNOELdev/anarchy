@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aether/internal/icontheme"
+	"albino/internal/icontheme"
 )
 
 func TestGenerateIconThemeMatrix(t *testing.T) {
@@ -13,10 +13,10 @@ func TestGenerateIconThemeMatrix(t *testing.T) {
 
 	generators := map[string]func(*ThemeState, Settings, string) error{
 		"standalone": func(state *ThemeState, settings Settings, output string) error {
-			return NewWriter(omarchyV4TestTemplates, "testdata/v4").GenerateOnly(state, settings, output)
+			return NewWriter(anarchyV4TestTemplates, "testdata/v4").GenerateOnly(state, settings, output)
 		},
-		"omarchy v4": func(state *ThemeState, settings Settings, output string) error {
-			return NewWriter(omarchyV4TestTemplates, "testdata/v4").GenerateOmarchyV4Only(state, settings, output)
+		"anarchy v4": func(state *ThemeState, settings Settings, output string) error {
+			return NewWriter(anarchyV4TestTemplates, "testdata/v4").GenerateAnarchyV4Only(state, settings, output)
 		},
 	}
 
@@ -107,7 +107,7 @@ func TestGenerateOnlyRejectsUnsafeExplicitIconThemeWithoutOutput(t *testing.T) {
 	state := NewThemeState()
 	state.IconTheme = icontheme.Selection{Mode: icontheme.SelectionExplicit, ID: "../escape"}
 	output := t.TempDir()
-	err := NewWriter(omarchyV4TestTemplates, "testdata/v4").GenerateOnly(
+	err := NewWriter(anarchyV4TestTemplates, "testdata/v4").GenerateOnly(
 		state,
 		Settings{IncludedApps: map[string]bool{"icons": true}},
 		output,
@@ -124,7 +124,7 @@ func TestGenerateOnlyRejectsUnsafeExplicitIconThemeWithoutOutput(t *testing.T) {
 	}
 }
 
-func TestGenerateOmarchyV4OnlyUsesLegacyDefaultIconTarget(t *testing.T) {
+func TestGenerateAnarchyV4OnlyUsesLegacyDefaultIconTarget(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	state := NewThemeState()
@@ -134,7 +134,7 @@ func TestGenerateOmarchyV4OnlyUsesLegacyDefaultIconTarget(t *testing.T) {
 		ID:   "Missing-But-Safe",
 	}
 	output := t.TempDir()
-	if err := NewWriter(omarchyV4TestTemplates, "testdata/v4").GenerateOmarchyV4Only(
+	if err := NewWriter(anarchyV4TestTemplates, "testdata/v4").GenerateAnarchyV4Only(
 		state,
 		DefaultApplySettings(),
 		output,
@@ -156,10 +156,10 @@ func TestDisabledIconTargetCannotBeReenabledByTemplateOverrides(t *testing.T) {
 
 	generators := map[string]func(*ThemeState, Settings, string) error{
 		"standalone": func(state *ThemeState, settings Settings, output string) error {
-			return NewWriter(omarchyV4TestTemplates, "testdata/v4").GenerateOnly(state, settings, output)
+			return NewWriter(anarchyV4TestTemplates, "testdata/v4").GenerateOnly(state, settings, output)
 		},
-		"omarchy v4": func(state *ThemeState, settings Settings, output string) error {
-			return NewWriter(omarchyV4TestTemplates, "testdata/v4").GenerateOmarchyV4Only(state, settings, output)
+		"anarchy v4": func(state *ThemeState, settings Settings, output string) error {
+			return NewWriter(anarchyV4TestTemplates, "testdata/v4").GenerateAnarchyV4Only(state, settings, output)
 		},
 	}
 

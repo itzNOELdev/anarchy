@@ -1,17 +1,17 @@
-package omarchy
+package anarchy
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 // SetBackground changes the native background without activating another theme.
 func SetBackground(path string) error {
 	if !IsInstalled() {
-		return fmt.Errorf("a background-only change requires Omarchy")
+		return fmt.Errorf("a background-only change requires Anarchy")
 	}
 	abs, err := filepath.Abs(path)
 	if err != nil {
@@ -24,8 +24,8 @@ func SetBackground(path string) error {
 	if !info.Mode().IsRegular() {
 		return fmt.Errorf("wallpaper is not a regular file")
 	}
-	if _, err := platform.RunSync("omarchy", "theme", "bg", "set", abs); err != nil {
-		return fmt.Errorf("set Omarchy background: %w", err)
+	if _, err := platform.RunSync("anarchy", "theme", "bg", "set", abs); err != nil {
+		return fmt.Errorf("set Anarchy background: %w", err)
 	}
 	return nil
 }

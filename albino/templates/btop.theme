@@ -11,7 +11,7 @@ theme[title]="{foreground}"
 theme[hi_fg]="{accent}"
 
 # Background color of selected item in processes box. {selection} maps to
-# the foreground role in aether (terminal selection wants inverted contrast),
+# the foreground role in albino (terminal selection wants inverted contrast),
 # which renders as plain white on dark themes - indistinguishable from the
 # main text. {lighter_bg} gives a subtle highlight that still reads on a
 # dark background and is invisible-but-harmless on light backgrounds.

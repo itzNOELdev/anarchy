@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestCandidatePathsPrefersOmarchyStateTheme(t *testing.T) {
+func TestCandidatePathsPrefersAnarchyStateTheme(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 
@@ -14,12 +14,12 @@ func TestCandidatePathsPrefersOmarchyStateTheme(t *testing.T) {
 		t.Fatalf("candidatePaths() returned %d paths, want at least 2", len(paths))
 	}
 
-	wantState := filepath.Join(home, ".local", "state", "omarchy", "current", "theme", "colors.toml")
+	wantState := filepath.Join(home, ".local", "state", "anarchy", "current", "theme", "colors.toml")
 	if paths[0] != wantState {
 		t.Fatalf("candidatePaths()[0] = %q, want %q", paths[0], wantState)
 	}
 
-	wantLegacy := filepath.Join(home, ".config", "omarchy", "current", "theme", "colors.toml")
+	wantLegacy := filepath.Join(home, ".config", "anarchy", "current", "theme", "colors.toml")
 	if paths[1] != wantLegacy {
 		t.Fatalf("candidatePaths()[1] = %q, want %q", paths[1], wantLegacy)
 	}

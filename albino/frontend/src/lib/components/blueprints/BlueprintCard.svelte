@@ -2,7 +2,7 @@
     import type {CardSize} from '$lib/stores/cardsize.svelte';
 
     // Minimum column width (px) per card size for theme grids (Blueprints,
-    // Omarchy themes). Theme cards carry a text body, so they stay narrower
+    // Anarchy themes). Theme cards carry a text body, so they stay narrower
     // than wallpaper cards at M and L.
     export const THEME_CARD_MIN_WIDTH: Record<CardSize, number> = {
         small: 220,

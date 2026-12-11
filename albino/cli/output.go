@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aether/internal/blueprint"
-	"aether/internal/color"
+	"albino/internal/blueprint"
+	"albino/internal/color"
 )
 
 // stripJSON removes the --json flag from args and returns whether it was present.

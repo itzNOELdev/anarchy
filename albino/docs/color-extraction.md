@@ -1,6 +1,6 @@
 # Color Extraction Algorithm
 
-Aether uses a pure Go median-cut algorithm to extract 16 ANSI-compatible colors from any wallpaper.
+Albino uses a pure Go median-cut algorithm to extract 16 ANSI-compatible colors from any wallpaper.
 
 ## How It Works
 
@@ -55,7 +55,7 @@ Toggle light mode to swap darkest/lightest anchors:
 
 ## Caching
 
-Extracted palettes are cached at `~/.cache/aether/color-cache/`:
+Extracted palettes are cached at `~/.cache/albino/color-cache/`:
 
 - Cache key = MD5(path + mtime + mode)
 - Instant re-extraction for unchanged images

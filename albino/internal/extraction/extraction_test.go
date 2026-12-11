@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 func TestNormalizeCounts(t *testing.T) {

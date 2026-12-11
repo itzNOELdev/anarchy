@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"aether/internal/omarchy"
-	"aether/internal/platform"
-	"aether/internal/wallpaper"
+	"albino/internal/anarchy"
+	"albino/internal/platform"
+	"albino/internal/wallpaper"
 )
 
 // ImportJSON imports a blueprint from a local JSON file.
@@ -184,12 +184,12 @@ func ImportColorsTomlFromURL(url string) (*Blueprint, error) {
 	return bp, nil
 }
 
-// ImportCurrentColorsToml loads the active Omarchy palette when available,
-// falling back to Aether's standalone output.
+// ImportCurrentColorsToml loads the active Anarchy palette when available,
+// falling back to Albino's standalone output.
 func ImportCurrentColorsToml() (*Blueprint, error) {
 	var nativeErr error
-	if omarchy.IsInstalled() {
-		bp, err := ImportColorsToml(omarchy.CurrentThemeColorsPath())
+	if anarchy.IsInstalled() {
+		bp, err := ImportColorsToml(anarchy.CurrentThemeColorsPath())
 		if err == nil {
 			return bp, nil
 		}
@@ -201,7 +201,7 @@ func ImportCurrentColorsToml() (*Blueprint, error) {
 		return bp, nil
 	}
 	if nativeErr != nil {
-		return nil, fmt.Errorf("load active Omarchy palette: %v; load standalone palette: %w", nativeErr, err)
+		return nil, fmt.Errorf("load active Anarchy palette: %v; load standalone palette: %w", nativeErr, err)
 	}
 	return nil, err
 }
@@ -213,7 +213,7 @@ func ImportColorsToml(filePath string) (*Blueprint, error) {
 		return nil, fmt.Errorf("read file: %w", err)
 	}
 
-	colors, bg, fg, parsedMode, extended := omarchy.ParseColorsTomlFull(string(data))
+	colors, bg, fg, parsedMode, extended := anarchy.ParseColorsTomlFull(string(data))
 
 	// Fill empty slots: use bg for dark colors (0,8), fg for light colors (7,15)
 	if bg == "" {
@@ -256,7 +256,7 @@ func ImportColorsToml(filePath string) (*Blueprint, error) {
 		Palette: PaletteData{
 			Colors:         colors[:],
 			ExtendedColors: ext,
-			NativeColors:   omarchy.ParseNativeColors(string(data)),
+			NativeColors:   anarchy.ParseNativeColors(string(data)),
 			LightMode:      parsedMode == "light",
 			Mode:           parsedMode,
 		},

@@ -3,7 +3,7 @@ package extraction
 import (
 	"math"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // extractChromaticHues fills slots 0 (bg), 7 (fg), and 1-6 (ANSI) using image-derived

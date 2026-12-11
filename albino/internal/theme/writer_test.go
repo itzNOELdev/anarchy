@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"aether/internal/omarchy"
-	"aether/internal/platform"
+	"albino/internal/anarchy"
+	"albino/internal/platform"
 )
 
 //go:embed testdata/v4
-var omarchyV4TestTemplates embed.FS
+var anarchyV4TestTemplates embed.FS
 
 // TestPrepareThemeDirCopiesWallpaperVariants covers the blur pair: the
 // applied variant (WallpaperPath) and the unblurred source
@@ -111,12 +111,12 @@ func TestPrepareThemeDirPreservesUnownedGTKStylesheet(t *testing.T) {
 	}
 }
 
-func TestProcessOmarchyV4TemplatesKeepsIconsTheme(t *testing.T) {
+func TestProcessAnarchyV4TemplatesKeepsIconsTheme(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
-	writer.processOmarchyV4Templates(themeDir, map[string]string{
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer.processAnarchyV4Templates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"magenta":    "#ff0000",
 		"mode":       "dark",
@@ -139,7 +139,7 @@ func TestProcessOmarchyV4TemplatesKeepsIconsTheme(t *testing.T) {
 	}
 }
 
-func TestProcessOmarchyV4TemplatesDefaultsToColorsOnly(t *testing.T) {
+func TestProcessAnarchyV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	for name, settings := range map[string]Settings{
@@ -148,8 +148,8 @@ func TestProcessOmarchyV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			themeDir := t.TempDir()
-			writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
-			writer.processOmarchyV4Templates(themeDir, map[string]string{
+			writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+			writer.processAnarchyV4Templates(themeDir, map[string]string{
 				"background": "#1e1e2e",
 				"foreground": "#cdd6f4",
 				"magenta":    "#cba6f7",
@@ -171,12 +171,12 @@ func TestProcessOmarchyV4TemplatesDefaultsToColorsOnly(t *testing.T) {
 	}
 }
 
-func TestProcessOmarchyV4TemplatesIncludesColorOverrideApp(t *testing.T) {
+func TestProcessAnarchyV4TemplatesIncludesColorOverrideApp(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
-	writer.processOmarchyV4Templates(themeDir, map[string]string{
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer.processAnarchyV4Templates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -194,12 +194,12 @@ func TestProcessOmarchyV4TemplatesIncludesColorOverrideApp(t *testing.T) {
 	}
 }
 
-func TestProcessOmarchyV4TemplatesAppliesOverrideInsteadOfNeovimPreset(t *testing.T) {
+func TestProcessAnarchyV4TemplatesAppliesOverrideInsteadOfNeovimPreset(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
-	writer.processOmarchyV4Templates(themeDir, map[string]string{
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer.processAnarchyV4Templates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -220,12 +220,12 @@ func TestProcessOmarchyV4TemplatesAppliesOverrideInsteadOfNeovimPreset(t *testin
 	}
 }
 
-func TestProcessOmarchyV4TemplatesWritesVSCodeThemeOverride(t *testing.T) {
+func TestProcessAnarchyV4TemplatesWritesVSCodeThemeOverride(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
-	writer.processOmarchyV4Templates(themeDir, map[string]string{
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	writer.processAnarchyV4Templates(themeDir, map[string]string{
 		"background": "#1e1e2e",
 		"foreground": "#cdd6f4",
 		"magenta":    "#cba6f7",
@@ -247,7 +247,7 @@ func TestProcessOmarchyV4TemplatesWritesVSCodeThemeOverride(t *testing.T) {
 }
 
 func TestGetAppNameFromFileNameMapsZedTemplate(t *testing.T) {
-	if got, want := getAppNameFromFileName("aether.zed.json"), "zed"; got != want {
+	if got, want := getAppNameFromFileName("albino.zed.json"), "zed"; got != want {
 		t.Errorf("getAppNameFromFileName() = %q, want %q", got, want)
 	}
 }
@@ -259,7 +259,7 @@ func TestProcessTemplatesRemovesDisabledTarget(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 	writer.processTemplates(nil, themeDir, Settings{IncludedApps: map[string]bool{}}, nil, nil)
 
 	if _, err := os.Stat(stale); !os.IsNotExist(err) {
@@ -267,7 +267,7 @@ func TestProcessTemplatesRemovesDisabledTarget(t *testing.T) {
 	}
 }
 
-func TestGenerateOmarchyV4OnlyRemovesLegacyFiles(t *testing.T) {
+func TestGenerateAnarchyV4OnlyRemovesLegacyFiles(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	themeDir := t.TempDir()
@@ -275,15 +275,15 @@ func TestGenerateOmarchyV4OnlyRemovesLegacyFiles(t *testing.T) {
 	if err := os.WriteFile(legacyFile, []byte("legacy"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := omarchy.MarkManagedTheme(themeDir); err != nil {
+	if err := anarchy.MarkManagedTheme(themeDir); err != nil {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 	state := NewThemeState()
 	state.ColorRoles.Background = "#1e1e2e"
 	state.ColorRoles.Magenta = "#ff0000"
-	if err := writer.GenerateOmarchyV4Only(state, Settings{IncludedApps: map[string]bool{"icons": true}}, themeDir); err != nil {
+	if err := writer.GenerateAnarchyV4Only(state, Settings{IncludedApps: map[string]bool{"icons": true}}, themeDir); err != nil {
 		t.Fatal(err)
 	}
 
@@ -297,17 +297,17 @@ func TestGenerateOmarchyV4OnlyRemovesLegacyFiles(t *testing.T) {
 	}
 }
 
-func TestGenerateOmarchyV4OnlyRefusesUnmanagedTheme(t *testing.T) {
+func TestGenerateAnarchyV4OnlyRefusesUnmanagedTheme(t *testing.T) {
 	themeDir := t.TempDir()
 	userFile := filepath.Join(themeDir, "notes.txt")
 	if err := os.WriteFile(userFile, []byte("keep me"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
-	err := writer.GenerateOmarchyV4Only(NewThemeState(), Settings{}, themeDir)
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	err := writer.GenerateAnarchyV4Only(NewThemeState(), Settings{}, themeDir)
 	if err == nil || !strings.Contains(err.Error(), "unmanaged") {
-		t.Fatalf("GenerateOmarchyV4Only() error = %v, want unmanaged-theme refusal", err)
+		t.Fatalf("GenerateAnarchyV4Only() error = %v, want unmanaged-theme refusal", err)
 	}
 	if data, err := os.ReadFile(userFile); err != nil || string(data) != "keep me" {
 		t.Fatalf("foreign theme content changed: data=%q err=%v", data, err)
@@ -316,8 +316,8 @@ func TestGenerateOmarchyV4OnlyRefusesUnmanagedTheme(t *testing.T) {
 
 func TestReplaceThemeDirRestoresTargetChangedDuringGeneration(t *testing.T) {
 	parent := t.TempDir()
-	target := filepath.Join(parent, "aether")
-	staging := filepath.Join(parent, ".aether-staging")
+	target := filepath.Join(parent, "albino")
+	staging := filepath.Join(parent, ".albino-staging")
 	if err := os.Mkdir(staging, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -345,7 +345,7 @@ func TestReplaceThemeDirRestoresTargetChangedDuringGeneration(t *testing.T) {
 	}
 }
 
-func TestGenerateOmarchyV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T) {
+func TestGenerateAnarchyV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	themeDir := t.TempDir()
 	background := filepath.Join(themeDir, "backgrounds", "current.jpg")
@@ -355,15 +355,15 @@ func TestGenerateOmarchyV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T)
 	if err := os.WriteFile(background, []byte("original"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := omarchy.MarkManagedTheme(themeDir); err != nil {
+	if err := anarchy.MarkManagedTheme(themeDir); err != nil {
 		t.Fatal(err)
 	}
 
 	state := NewThemeState()
 	state.WallpaperPath = filepath.Join(t.TempDir(), "missing.jpg")
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
-	if err := writer.GenerateOmarchyV4Only(state, Settings{}, themeDir); err == nil {
-		t.Fatal("GenerateOmarchyV4Only() succeeded with a missing wallpaper")
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	if err := writer.GenerateAnarchyV4Only(state, Settings{}, themeDir); err == nil {
+		t.Fatal("GenerateAnarchyV4Only() succeeded with a missing wallpaper")
 	}
 	data, err := os.ReadFile(background)
 	if err != nil || string(data) != "original" {
@@ -371,20 +371,20 @@ func TestGenerateOmarchyV4OnlyPreservesThemeWhenWallpaperCopyFails(t *testing.T)
 	}
 }
 
-func TestGenerateOmarchyV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
+func TestGenerateAnarchyV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	themeDir := t.TempDir()
 	colorsPath := filepath.Join(themeDir, "colors.toml")
 	if err := os.WriteFile(colorsPath, []byte("original"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := omarchy.MarkManagedTheme(themeDir); err != nil {
+	if err := anarchy.MarkManagedTheme(themeDir); err != nil {
 		t.Fatal(err)
 	}
 
-	writer := NewWriter(omarchyV4TestTemplates, "missing")
-	if err := writer.GenerateOmarchyV4Only(NewThemeState(), Settings{}, themeDir); err == nil {
-		t.Fatal("GenerateOmarchyV4Only() succeeded without templates")
+	writer := NewWriter(anarchyV4TestTemplates, "missing")
+	if err := writer.GenerateAnarchyV4Only(NewThemeState(), Settings{}, themeDir); err == nil {
+		t.Fatal("GenerateAnarchyV4Only() succeeded without templates")
 	}
 	data, err := os.ReadFile(colorsPath)
 	if err != nil || string(data) != "original" {
@@ -393,7 +393,7 @@ func TestGenerateOmarchyV4OnlyPreservesThemeWhenTemplatesFail(t *testing.T) {
 }
 
 func TestGenerateOnlyRejectsTemplateInjection(t *testing.T) {
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 	state := NewThemeState()
 	state.SetColor(1, `#ff0000"; os.execute("touch /tmp/pwned"); --`)
 
@@ -412,7 +412,7 @@ func setupWriterTestEnv(t *testing.T) string {
 		"XDG_STATE_HOME":  ".local/state",
 		"XDG_CACHE_HOME":  ".cache",
 		"XDG_RUNTIME_DIR": "run",
-		"OMARCHY_PATH":    "omarchy",
+		"ANARCHY_PATH":    "anarchy",
 		"PATH":            "bin",
 	} {
 		path := filepath.Join(home, dir)
@@ -421,8 +421,8 @@ func setupWriterTestEnv(t *testing.T) string {
 		}
 		t.Setenv(key, path)
 	}
-	t.Setenv("OMARCHY_THEME_SKIP_BACKGROUND", "")
-	t.Setenv("AETHER_EXTRA_THEME_DIRS", "")
+	t.Setenv("ANARCHY_THEME_SKIP_BACKGROUND", "")
+	t.Setenv("ALBINO_EXTRA_THEME_DIRS", "")
 	return home
 }
 
@@ -620,11 +620,11 @@ func TestStandaloneWriterReturnsGenerationErrors(t *testing.T) {
 				writeWriterTestFile(t, filepath.Join(custom, "theme.ini"), "{background}")
 				writeWriterTestFile(t, filepath.Join(custom, "post-apply.sh"), "exit 0\n")
 				hookLog := filepath.Join(home, "hook-ran")
-				t.Setenv("AETHER_TEST_HOOK", hookLog)
-				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "bash"), []byte("#!/bin/sh\nprintf hook > \"$AETHER_TEST_HOOK\"\n"), 0o755); err != nil {
+				t.Setenv("ALBINO_TEST_HOOK", hookLog)
+				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "bash"), []byte("#!/bin/sh\nprintf hook > \"$ALBINO_TEST_HOOK\"\n"), 0o755); err != nil {
 					t.Fatal(err)
 				}
-				writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+				writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 				if tc.name == "missing templates" {
 					writer.templatesDir = "missing"
 				}
@@ -634,7 +634,7 @@ func TestStandaloneWriterReturnsGenerationErrors(t *testing.T) {
 				if apply {
 					var result *ApplyResult
 					result, err = writer.ApplyTheme(state, tc.settings)
-					if result == nil || result.Success || result.IsOmarchy || result.ThemePath != target {
+					if result == nil || result.Success || result.IsAnarchy || result.ThemePath != target {
 						t.Fatalf("unexpected failure result: %+v", result)
 					}
 				} else {
@@ -670,7 +670,7 @@ func TestApplyThemeReturnsEditorErrorsBeforeCustomApps(t *testing.T) {
 			writeWriterTestFile(t, filepath.Join(custom, "config.json"), `{"template":"theme.ini"}`)
 			writeWriterTestFile(t, filepath.Join(custom, "theme.ini"), "{background}")
 
-			writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+			writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 			result, err := writer.ApplyTheme(NewThemeState(), Settings{IncludedApps: map[string]bool{editor: true}})
 			if err == nil || !strings.Contains(err.Error(), wantError) || result == nil || result.Success {
 				t.Fatalf("ApplyTheme() = %+v, %v; want %q error", result, err, wantError)
@@ -685,7 +685,7 @@ func TestApplyThemeReturnsEditorErrorsBeforeCustomApps(t *testing.T) {
 func TestApplyThemeReturnsCustomAppError(t *testing.T) {
 	setupWriterTestEnv(t)
 	writeWriterTestFile(t, filepath.Join(platform.CustomDir(), "broken", "config.json"), "invalid json")
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 	result, err := writer.ApplyTheme(NewThemeState(), Settings{})
 	if err == nil || !strings.Contains(err.Error(), "process custom apps") || !strings.Contains(err.Error(), "broken") || result == nil || result.Success {
 		t.Fatalf("ApplyTheme() = %+v, %v; want custom app error", result, err)
@@ -696,16 +696,16 @@ func TestGenerateOnlyReturnsVSCodeExportError(t *testing.T) {
 	setupWriterTestEnv(t)
 	target := platform.ThemeDir()
 	writeWriterTestFile(t, filepath.Join(target, "vscode-extension"), "not a directory")
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 	err := writer.GenerateOnly(NewThemeState(), Settings{IncludeVscode: true}, target)
 	if err == nil || !strings.Contains(err.Error(), "export VSCode extension") {
 		t.Fatalf("GenerateOnly() error = %v, want VSCode export error", err)
 	}
 }
 
-func TestGenerateOmarchyV4OnlyCopiesSelfSourceMedia(t *testing.T) {
+func TestGenerateAnarchyV4OnlyCopiesSelfSourceMedia(t *testing.T) {
 	setupWriterTestEnv(t)
-	target := platform.OmarchyThemeDir()
+	target := platform.AnarchyThemeDir()
 	state := NewThemeState()
 	state.WallpaperPath = filepath.Join(target, "backgrounds", "wall.png")
 	state.AdditionalImages = []string{filepath.Join(target, "backgrounds", "extra.png")}
@@ -713,70 +713,70 @@ func TestGenerateOmarchyV4OnlyCopiesSelfSourceMedia(t *testing.T) {
 	writeWriterTestFile(t, state.AdditionalImages[0], "extra")
 	archive := filepath.Join(target, "backgrounds", "archive", "keep.jpg")
 	writeWriterTestFile(t, archive, "archived wallpaper")
-	if err := omarchy.MarkManagedTheme(target); err != nil {
+	if err := anarchy.MarkManagedTheme(target); err != nil {
 		t.Fatal(err)
 	}
-	writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
-	if err := writer.GenerateOmarchyV4Only(state, Settings{}, target); err != nil {
+	writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
+	if err := writer.GenerateAnarchyV4Only(state, Settings{}, target); err != nil {
 		t.Fatal(err)
 	}
 	assertWriterTestFile(t, state.WallpaperPath, "wallpaper")
 	assertWriterTestFile(t, state.AdditionalImages[0], "extra")
 	assertWriterTestFile(t, filepath.Join(target, "preview.png"), "wallpaper")
 	assertWriterTestFile(t, archive, "archived wallpaper")
-	if err := writer.GenerateOmarchyV4Only(NewThemeState(), Settings{}, target); err != nil {
+	if err := writer.GenerateAnarchyV4Only(NewThemeState(), Settings{}, target); err != nil {
 		t.Fatal(err)
 	}
 	assertWriterTestFile(t, archive, "archived wallpaper")
 	assertWriterTestFile(t, state.WallpaperPath, "wallpaper")
 }
 
-func TestApplyOmarchyThemeKeepsBundleTransactionThroughActivation(t *testing.T) {
+func TestApplyAnarchyThemeKeepsBundleTransactionThroughActivation(t *testing.T) {
 	for _, basename := range []string{"wall.png", "different.png"} {
 		for _, failure := range []string{"success", "background", "theme", "color only"} {
 			t.Run(basename+"/"+failure, func(t *testing.T) {
 				home := setupWriterTestEnv(t)
-				target := platform.OmarchyThemeDir()
+				target := platform.AnarchyThemeDir()
 				oldBackground := filepath.Join(target, "backgrounds", "wall.png")
 				writeWriterTestFile(t, oldBackground, "old wallpaper\n")
 				writeWriterTestFile(t, filepath.Join(target, "backgrounds", "extra.png"), "old extra\n")
 				writeWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors\n")
 				writeWriterTestFile(t, filepath.Join(target, "preview.png"), "old preview\n")
-				if err := omarchy.MarkManagedTheme(target); err != nil {
+				if err := anarchy.MarkManagedTheme(target); err != nil {
 					t.Fatal(err)
 				}
-				writeWriterTestFile(t, filepath.Join(omarchy.CurrentStateDir(), "theme.name"), "aether\n")
-				backgroundLink := filepath.Join(omarchy.CurrentStateDir(), "background")
+				writeWriterTestFile(t, filepath.Join(anarchy.CurrentStateDir(), "theme.name"), "albino\n")
+				backgroundLink := filepath.Join(anarchy.CurrentStateDir(), "background")
 				if err := os.Symlink(oldBackground, backgroundLink); err != nil {
 					t.Fatal(err)
 				}
 				commandLog := filepath.Join(home, "commands")
 				mediaLog := filepath.Join(home, "selected-media")
-				t.Setenv("AETHER_COMMAND_LOG", commandLog)
-				t.Setenv("AETHER_MEDIA_LOG", mediaLog)
-				t.Setenv("AETHER_BACKGROUND_LINK", backgroundLink)
-				t.Setenv("AETHER_TEST_FAILURE", failure)
+				t.Setenv("ALBINO_COMMAND_LOG", commandLog)
+				t.Setenv("ALBINO_MEDIA_LOG", mediaLog)
+				t.Setenv("ALBINO_BACKGROUND_LINK", backgroundLink)
+				t.Setenv("ALBINO_TEST_FAILURE", failure)
 				script := `#!/bin/sh
-printf '%s|%s\n' "$OMARCHY_THEME_SKIP_BACKGROUND" "$*" >> "$AETHER_COMMAND_LOG"
+printf '%s|%s\n' "$ANARCHY_THEME_SKIP_BACKGROUND" "$*" >> "$ALBINO_COMMAND_LOG"
 if [ "$1 $2 $3" = "theme bg set" ]; then
     if [ ! -f "$4" ]; then
         printf 'missing background: %s\n' "$4" >&2
         exit 8
     fi
     IFS= read -r content < "$4"
-    printf '%s\n' "$content" >> "$AETHER_MEDIA_LOG"
-    /bin/ln -sfn "$4" "$AETHER_BACKGROUND_LINK" || exit 9
-    if [ "$AETHER_TEST_FAILURE" = "background" ] && [ "$content" = "new wallpaper" ]; then
+    printf '%s\n' "$content" >> "$ALBINO_MEDIA_LOG"
+    /bin/ln -sfn "$4" "$ALBINO_BACKGROUND_LINK" || exit 9
+    if [ "$ALBINO_TEST_FAILURE" = "background" ] && [ "$content" = "new wallpaper" ]; then
         printf 'background failed\n' >&2
         exit 7
     fi
 fi
-if [ "$1 $2" = "theme set" ] && [ "$AETHER_TEST_FAILURE" != "success" ]; then
+if [ "$1 $2" = "theme set" ] && [ "$ALBINO_TEST_FAILURE" != "success" ]; then
     printf 'theme failed\n' >&2
     exit 7
 fi
 `
-				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "omarchy"), []byte(script), 0o755); err != nil {
+				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "anarchy"), []byte(script), 0o755); err != nil {
 					t.Fatal(err)
 				}
 				state := NewThemeState()
@@ -786,12 +786,12 @@ fi
 				if failure == "color only" {
 					state.WallpaperPath = ""
 				}
-				writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+				writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 				result, err := writer.ApplyTheme(state, DefaultApplySettings())
-				if result == nil || !result.IsOmarchy || result.ThemePath != target || result.Success != (failure == "success") {
+				if result == nil || !result.IsAnarchy || result.ThemePath != target || result.Success != (failure == "success") {
 					t.Fatalf("unexpected result: %+v, err = %v", result, err)
 				}
-				wantCommands := "|theme bg set " + wallpaperDest + "\n1|theme set aether\n"
+				wantCommands := "|theme bg set " + wallpaperDest + "\n1|theme set albino\n"
 				wantMedia := "new wallpaper\n"
 				wantBackground := wallpaperDest
 				if failure == "success" {
@@ -809,7 +809,7 @@ fi
 						wantError = "background failed"
 						wantCommands = "|theme bg set " + wallpaperDest + "\n"
 					} else if failure == "color only" {
-						wantCommands = "|theme set aether\n"
+						wantCommands = "|theme set albino\n"
 						wantMedia = ""
 					}
 					if err == nil || !strings.Contains(err.Error(), wantError) || strings.Contains(err.Error(), "restore previous background") {
@@ -833,7 +833,7 @@ fi
 					t.Fatalf("unneeded snapshots remain after restoring the bundle path: %v, %v", snapshots, err)
 				}
 				entries, err := os.ReadDir(filepath.Dir(target))
-				if err != nil || len(entries) != 1 || entries[0].Name() != "aether" {
+				if err != nil || len(entries) != 1 || entries[0].Name() != "albino" {
 					t.Fatalf("unexpected transaction leftovers: %v, %v", entries, err)
 				}
 				for _, path := range []string{platform.ThemeDir(), filepath.Join(home, ".vscode"), filepath.Join(home, ".config", "zed")} {
@@ -846,40 +846,40 @@ fi
 	}
 }
 
-func TestApplyOmarchyThemeRestoresCopiedRuntimeBackground(t *testing.T) {
+func TestApplyAnarchyThemeRestoresCopiedRuntimeBackground(t *testing.T) {
 	for _, basename := range []string{"wall.png", "different.png"} {
 		for _, failure := range []string{"theme", "background", "color only"} {
 			t.Run(basename+"/"+failure, func(t *testing.T) {
 				home := setupWriterTestEnv(t)
-				target := platform.OmarchyThemeDir()
+				target := platform.AnarchyThemeDir()
 				sourceBackground := filepath.Join(target, "backgrounds", "wall.png")
 				writeWriterTestFile(t, sourceBackground, "bundle wallpaper\n")
 				writeWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors\n")
-				if err := omarchy.MarkManagedTheme(target); err != nil {
+				if err := anarchy.MarkManagedTheme(target); err != nil {
 					t.Fatal(err)
 				}
-				runtimeTheme := filepath.Join(omarchy.CurrentStateDir(), "theme")
+				runtimeTheme := filepath.Join(anarchy.CurrentStateDir(), "theme")
 				runtimeBackground := filepath.Join(runtimeTheme, "backgrounds", "wall.png")
 				writeWriterTestFile(t, runtimeBackground, "runtime wallpaper\n")
-				writeWriterTestFile(t, filepath.Join(omarchy.CurrentStateDir(), "theme.name"), "aether\n")
-				backgroundLink := filepath.Join(omarchy.CurrentStateDir(), "background")
+				writeWriterTestFile(t, filepath.Join(anarchy.CurrentStateDir(), "theme.name"), "albino\n")
+				backgroundLink := filepath.Join(anarchy.CurrentStateDir(), "background")
 				if err := os.Symlink(runtimeBackground, backgroundLink); err != nil {
 					t.Fatal(err)
 				}
 				commandLog, mediaLog := filepath.Join(home, "commands"), filepath.Join(home, "selected-media")
-				t.Setenv("AETHER_COMMAND_LOG", commandLog)
-				t.Setenv("AETHER_MEDIA_LOG", mediaLog)
-				t.Setenv("AETHER_RUNTIME_THEME", runtimeTheme)
-				t.Setenv("AETHER_RUNTIME_FILENAME", basename)
-				t.Setenv("AETHER_BACKGROUND_LINK", backgroundLink)
-				t.Setenv("AETHER_TEST_FAILURE", failure)
+				t.Setenv("ALBINO_COMMAND_LOG", commandLog)
+				t.Setenv("ALBINO_MEDIA_LOG", mediaLog)
+				t.Setenv("ALBINO_RUNTIME_THEME", runtimeTheme)
+				t.Setenv("ALBINO_RUNTIME_FILENAME", basename)
+				t.Setenv("ALBINO_BACKGROUND_LINK", backgroundLink)
+				t.Setenv("ALBINO_TEST_FAILURE", failure)
 				script := `#!/bin/sh
 replace_runtime_theme() {
-    /bin/rm -rf "$AETHER_RUNTIME_THEME" || exit 9
-    /bin/mkdir -p "$AETHER_RUNTIME_THEME/backgrounds" || exit 9
-    printf 'replacement wallpaper\n' > "$AETHER_RUNTIME_THEME/backgrounds/$AETHER_RUNTIME_FILENAME"
+    /bin/rm -rf "$ALBINO_RUNTIME_THEME" || exit 9
+    /bin/mkdir -p "$ALBINO_RUNTIME_THEME/backgrounds" || exit 9
+    printf 'replacement wallpaper\n' > "$ALBINO_RUNTIME_THEME/backgrounds/$ALBINO_RUNTIME_FILENAME"
 }
-printf '%s|%s\n' "$OMARCHY_THEME_SKIP_BACKGROUND" "$*" >> "$AETHER_COMMAND_LOG"
+printf '%s|%s\n' "$ANARCHY_THEME_SKIP_BACKGROUND" "$*" >> "$ALBINO_COMMAND_LOG"
 if [ "$1 $2" = "theme set" ]; then
     replace_runtime_theme
     printf 'activation failed\n' >&2
@@ -888,36 +888,36 @@ fi
 if [ "$1 $2 $3" = "theme bg set" ]; then
     [ -f "$4" ] || exit 8
     IFS= read -r content < "$4"
-    printf '%s\n' "$content" >> "$AETHER_MEDIA_LOG"
-    /bin/ln -sfn "$4" "$AETHER_BACKGROUND_LINK" || exit 9
-    if [ "$AETHER_TEST_FAILURE" = "background" ] && [ "$content" = "new wallpaper" ]; then
+    printf '%s\n' "$content" >> "$ALBINO_MEDIA_LOG"
+    /bin/ln -sfn "$4" "$ALBINO_BACKGROUND_LINK" || exit 9
+    if [ "$ALBINO_TEST_FAILURE" = "background" ] && [ "$content" = "new wallpaper" ]; then
         replace_runtime_theme
         printf 'background failed\n' >&2
         exit 7
     fi
 fi
 `
-				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "omarchy"), []byte(script), 0o755); err != nil {
+				if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "anarchy"), []byte(script), 0o755); err != nil {
 					t.Fatal(err)
 				}
 				state := NewThemeState()
 				state.WallpaperPath = filepath.Join(home, "incoming", basename)
 				writeWriterTestFile(t, state.WallpaperPath, "new wallpaper\n")
 				wallpaperDest := filepath.Join(target, "backgrounds", basename)
-				wantCommands := "|theme bg set " + wallpaperDest + "\n1|theme set aether\n"
+				wantCommands := "|theme bg set " + wallpaperDest + "\n1|theme set albino\n"
 				wantMedia := "new wallpaper\nruntime wallpaper\n"
 				wantError := "activation failed"
 				if failure == "color only" {
 					state.WallpaperPath = ""
-					wantCommands = "|theme set aether\n"
+					wantCommands = "|theme set albino\n"
 					wantMedia = "runtime wallpaper\n"
 				} else if failure == "background" {
 					wantCommands = "|theme bg set " + wallpaperDest + "\n"
 					wantError = "background failed"
 				}
-				writer := NewWriter(omarchyV4TestTemplates, "testdata/v4")
+				writer := NewWriter(anarchyV4TestTemplates, "testdata/v4")
 				result, err := writer.ApplyTheme(state, Settings{})
-				if result == nil || result.Success || !result.IsOmarchy || err == nil || !strings.Contains(err.Error(), wantError) {
+				if result == nil || result.Success || !result.IsAnarchy || err == nil || !strings.Contains(err.Error(), wantError) {
 					t.Fatalf("ApplyTheme() = %+v, %v; want %q", result, err, wantError)
 				}
 				if strings.Contains(err.Error(), "restore previous background") {
@@ -939,7 +939,7 @@ fi
 				assertWriterTestFile(t, filepath.Join(runtimeTheme, "backgrounds", basename), "replacement wallpaper\n")
 				if basename != "wall.png" {
 					if _, err := os.Stat(runtimeBackground); !os.IsNotExist(err) {
-						t.Fatalf("Aether wrote the old wallpaper into Omarchy runtime state: %v", err)
+						t.Fatalf("Albino wrote the old wallpaper into Anarchy runtime state: %v", err)
 					}
 				}
 				entries, err := os.ReadDir(recoveryRoot)
@@ -951,46 +951,46 @@ fi
 	}
 }
 
-func TestApplyOmarchyThemeDoesNotActivateAfterGenerationFailure(t *testing.T) {
+func TestApplyAnarchyThemeDoesNotActivateAfterGenerationFailure(t *testing.T) {
 	home := setupWriterTestEnv(t)
 	commandLog := filepath.Join(home, "commands")
-	t.Setenv("AETHER_COMMAND_LOG", commandLog)
-	if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "omarchy"), []byte("#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$AETHER_COMMAND_LOG\"\n"), 0o755); err != nil {
+	t.Setenv("ALBINO_COMMAND_LOG", commandLog)
+	if err := os.WriteFile(filepath.Join(os.Getenv("PATH"), "anarchy"), []byte("#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$ALBINO_COMMAND_LOG\"\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	target := platform.OmarchyThemeDir()
+	target := platform.AnarchyThemeDir()
 	writeWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors")
-	if err := omarchy.MarkManagedTheme(target); err != nil {
+	if err := anarchy.MarkManagedTheme(target); err != nil {
 		t.Fatal(err)
 	}
-	writer := NewWriter(omarchyV4TestTemplates, "missing")
+	writer := NewWriter(anarchyV4TestTemplates, "missing")
 	result, err := writer.ApplyTheme(NewThemeState(), Settings{})
 	if err == nil || result == nil || result.Success {
 		t.Fatalf("ApplyTheme() = %+v, %v; want generation failure", result, err)
 	}
 	assertWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors")
 	if _, err := os.Stat(commandLog); !os.IsNotExist(err) {
-		t.Fatalf("Omarchy ran after generation failed: %v", err)
+		t.Fatalf("Anarchy ran after generation failed: %v", err)
 	}
 }
 
 func TestReplaceThemeDirRetainsBackupWhenRollbackFails(t *testing.T) {
 	root := setupWriterTestEnv(t)
-	target := filepath.Join(root, "aether")
-	staging := filepath.Join(root, ".aether-staging")
+	target := filepath.Join(root, "albino")
+	staging := filepath.Join(root, ".albino-staging")
 	writeWriterTestFile(t, filepath.Join(target, "colors.toml"), "old colors")
 	writeWriterTestFile(t, filepath.Join(staging, "colors.toml"), "new colors")
-	if err := omarchy.MarkManagedTheme(target); err != nil {
+	if err := anarchy.MarkManagedTheme(target); err != nil {
 		t.Fatal(err)
 	}
 	err := replaceThemeDir(staging, target, func() error {
 		writeWriterTestFile(t, filepath.Join(staging, "block"), "cannot move installed theme here")
 		return os.ErrPermission
 	})
-	if err == nil || !strings.Contains(err.Error(), "move failed Omarchy theme aside") {
+	if err == nil || !strings.Contains(err.Error(), "move failed Anarchy theme aside") {
 		t.Fatalf("replaceThemeDir() error = %v, want rollback failure", err)
 	}
-	backups, globErr := filepath.Glob(filepath.Join(root, ".aether.backup-*"))
+	backups, globErr := filepath.Glob(filepath.Join(root, ".albino.backup-*"))
 	if globErr != nil || len(backups) != 1 {
 		t.Fatalf("backup lost: %v, %v", backups, globErr)
 	}

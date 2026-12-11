@@ -6,8 +6,8 @@ import (
 	"math"
 	"os"
 
-	"aether/internal/color"
-	"aether/internal/wallpaper"
+	"albino/internal/color"
+	"albino/internal/wallpaper"
 
 	"golang.org/x/image/draw"
 )

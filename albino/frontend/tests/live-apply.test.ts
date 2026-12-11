@@ -9,12 +9,12 @@ import {
 } from '../src/lib/stores/ui.svelte';
 import {applyTheme, applyThemeLive} from '../src/lib/actions/themeActions';
 import {loadBlueprintIntoEditor} from '../src/lib/actions/blueprintActions';
-import {initOmarchyCapabilities} from '../src/lib/stores/omarchy.svelte';
+import {initAnarchyCapabilities} from '../src/lib/stores/anarchy.svelte';
 import {ApplyTheme, GetInitialState} from '../wailsjs/go/main/App';
 import {theme as backendTheme} from '../wailsjs/go/models';
 import {deferred, render, settle} from './setup';
 
-const success = {success: true, isOmarchy: false, themePath: '/theme'};
+const success = {success: true, isAnarchy: false, themePath: '/theme'};
 
 // Keep the real App effects and stores; unrelated panels and all Wails IO are mocked.
 vi.mock(
@@ -50,7 +50,7 @@ vi.mock(
     () => import('./Empty.svelte')
 );
 vi.mock(
-    '../src/lib/components/blueprints/OmarchyThemes.svelte',
+    '../src/lib/components/blueprints/AnarchyThemes.svelte',
     () => import('./Empty.svelte')
 );
 vi.mock(
@@ -89,10 +89,10 @@ vi.mock('../src/lib/utils/keyboard', () => ({
     initKeyboardShortcuts: vi.fn(),
     registerShortcut: vi.fn(),
 }));
-vi.mock('../src/lib/stores/omarchy.svelte', () => ({
-    initOmarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getOmarchyAvailable: () => false,
-    getOmarchyCapabilities: () => ({overrideApps: []}),
+vi.mock('../src/lib/stores/anarchy.svelte', () => ({
+    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+    getAnarchyAvailable: () => false,
+    getAnarchyCapabilities: () => ({overrideApps: []}),
 }));
 vi.mock('../wailsjs/go/main/App', () => ({
     GetInitialState: vi.fn().mockResolvedValue({}),
@@ -120,7 +120,7 @@ beforeEach(() => {
     vi.mocked(GetInitialState)
         .mockReset()
         .mockResolvedValue(new backendTheme.StateSnapshot());
-    vi.mocked(initOmarchyCapabilities).mockReset().mockResolvedValue();
+    vi.mocked(initAnarchyCapabilities).mockReset().mockResolvedValue();
 });
 
 async function queueLiveApply() {
@@ -170,7 +170,7 @@ test('destroying App cancels pending Live Apply', async () => {
 test('the live action itself refuses to apply when disabled', async () => {
     await applyThemeLive();
     expect(ApplyTheme).not.toHaveBeenCalled();
-    expect(initOmarchyCapabilities).not.toHaveBeenCalled();
+    expect(initAnarchyCapabilities).not.toHaveBeenCalled();
 });
 
 test('mounting with Live Apply already enabled records the hydrated state without applying', async () => {
@@ -217,7 +217,7 @@ test.each(['disable', 'load blueprint'] as const)(
     async change => {
         await queueLiveApply();
         const preflight = deferred<void>();
-        vi.mocked(initOmarchyCapabilities).mockReturnValueOnce(
+        vi.mocked(initAnarchyCapabilities).mockReturnValueOnce(
             preflight.promise
         );
         await vi.advanceTimersByTimeAsync(1500);
@@ -245,7 +245,7 @@ test.each(['disable', 'load blueprint'] as const)(
 test('OFF/ON during preflight rejects the old session but retries the unchanged edit', async () => {
     await queueLiveApply();
     const preflight = deferred<void>();
-    vi.mocked(initOmarchyCapabilities).mockReturnValueOnce(preflight.promise);
+    vi.mocked(initAnarchyCapabilities).mockReturnValueOnce(preflight.promise);
     await vi.advanceTimersByTimeAsync(1500);
     await settle();
     setLiveApply(false);
@@ -330,7 +330,7 @@ test('failed live applies do not loop, and OFF/ON explicitly retries the unsent 
 test('destroying App also invalidates live preflight without changing the saved toggle preference', async () => {
     const view = await queueLiveApply();
     const preflight = deferred<void>();
-    vi.mocked(initOmarchyCapabilities).mockReturnValueOnce(preflight.promise);
+    vi.mocked(initAnarchyCapabilities).mockReturnValueOnce(preflight.promise);
     await vi.advanceTimersByTimeAsync(1500);
     await settle();
     await view.destroy();

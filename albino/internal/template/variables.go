@@ -3,7 +3,7 @@ package template
 import (
 	"fmt"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // ColorRoles holds the semantic color assignments used for template variable
@@ -82,7 +82,7 @@ func rolesMap(roles ColorRoles) map[string]string {
 }
 
 func selectionColor(vars map[string]string, lightMode bool) string {
-	// The legacy default is an inverted selection pair. Omarchy v4 only has a
+	// The legacy default is an inverted selection pair. Anarchy v4 only has a
 	// selection background token and supplies its own foreground, so derive a
 	// nearby surface color instead of exporting the normal foreground as a fill.
 	if vars["selection_foreground"] == vars["background"] &&
@@ -126,7 +126,7 @@ func BuildVariables(roles ColorRoles, lightMode bool, overrides map[string]strin
 		vars[fmt.Sprintf("color%d", i)] = vars[name]
 	}
 
-	// Theme type for VSCode and other templates. `mode` is the name omarchy's
+	// Theme type for VSCode and other templates. `mode` is the name anarchy's
 	// colors.toml uses; `theme_type` is kept as an alias for existing templates.
 	if lightMode {
 		vars["theme_type"] = "light"
@@ -135,7 +135,7 @@ func BuildVariables(roles ColorRoles, lightMode bool, overrides map[string]strin
 	}
 	vars["mode"] = vars["theme_type"]
 
-	// Derived shade variables (matches omarchy-theme-set-templates)
+	// Derived shade variables (matches anarchy-theme-set-templates)
 	vars["bg"] = vars["background"]
 	vars["fg"] = vars["foreground"]
 	vars["dark_bg"] = color.DarkenRGB(vars["background"], 75)

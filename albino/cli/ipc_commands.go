@@ -7,15 +7,15 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"aether/ipc"
+	"albino/ipc"
 )
 
-// RunIPC dispatches bare subcommands to a running Aether instance via IPC.
-// These commands require a running Aether GUI.
+// RunIPC dispatches bare subcommands to a running Albino instance via IPC.
+// These commands require a running Albino GUI.
 func RunIPC(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		return ipcError(jsonOut, "Usage: aether <command> [--json]")
+		return ipcError(jsonOut, "Usage: albino <command> [--json]")
 	}
 
 	cmd := args[0]
@@ -26,7 +26,7 @@ func RunIPC(args []string) int {
 	switch cmd {
 	case "extract":
 		if len(rest) == 0 {
-			return ipcError(jsonOut, "Usage: aether extract <wallpaper> [--mode X] [--light-mode]")
+			return ipcError(jsonOut, "Usage: albino extract <wallpaper> [--mode X] [--light-mode]")
 		}
 		req.Path = expandHome(rest[0])
 		modeProvided, _ := hasFlag(rest[1:], "--mode")
@@ -44,7 +44,7 @@ func RunIPC(args []string) int {
 
 	case "set-color":
 		if len(rest) < 2 {
-			return ipcError(jsonOut, "Usage: aether set-color <index> <hex>")
+			return ipcError(jsonOut, "Usage: albino set-color <index> <hex>")
 		}
 		idx, err := strconv.Atoi(rest[0])
 		if err != nil {
@@ -55,7 +55,7 @@ func RunIPC(args []string) int {
 
 	case "set-palette":
 		if len(rest) == 0 {
-			return ipcError(jsonOut, "Usage: aether set-palette <json-array>")
+			return ipcError(jsonOut, "Usage: albino set-palette <json-array>")
 		}
 		var colors []string
 		if err := json.Unmarshal([]byte(rest[0]), &colors); err != nil {
@@ -105,7 +105,7 @@ func RunIPC(args []string) int {
 
 	case "set-mode":
 		if len(rest) == 0 {
-			return ipcError(jsonOut, "Usage: aether set-mode <mode>")
+			return ipcError(jsonOut, "Usage: albino set-mode <mode>")
 		}
 		if !validModes[rest[0]] {
 			return ipcError(jsonOut, "Invalid extraction mode: "+rest[0])
@@ -114,13 +114,13 @@ func RunIPC(args []string) int {
 
 	case "load-blueprint", "apply-blueprint":
 		if len(rest) == 0 {
-			return ipcError(jsonOut, "Usage: aether "+cmd+" <name>")
+			return ipcError(jsonOut, "Usage: albino "+cmd+" <name>")
 		}
 		req.Name = rest[0]
 
 	case "set-wallpaper":
 		if len(rest) == 0 {
-			return ipcError(jsonOut, "Usage: aether set-wallpaper <path>")
+			return ipcError(jsonOut, "Usage: albino set-wallpaper <path>")
 		}
 		req.Path = expandHome(rest[0])
 

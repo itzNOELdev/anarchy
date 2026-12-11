@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"aether/internal/favorites"
+	"albino/internal/favorites"
 )
 
 func runListFavorites(args []string) int {
@@ -40,7 +40,7 @@ func runToggleFavorite(args []string) int {
 	}
 
 	if len(args) == 0 {
-		msg := "Usage: aether --toggle-favorite <path> [--type local|wallhaven]"
+		msg := "Usage: albino --toggle-favorite <path> [--type local|wallhaven]"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -70,7 +70,7 @@ func runToggleFavorite(args []string) int {
 func runIsFavorite(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --is-favorite <path>"
+		msg := "Usage: albino --is-favorite <path>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}

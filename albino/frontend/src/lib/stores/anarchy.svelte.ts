@@ -1,4 +1,4 @@
-export interface OmarchyCapabilities {
+export interface AnarchyCapabilities {
     available: boolean;
     version: string;
     themesDir: string;
@@ -7,7 +7,7 @@ export interface OmarchyCapabilities {
     overrideApps: string[];
 }
 
-const EMPTY_CAPABILITIES: OmarchyCapabilities = {
+const EMPTY_CAPABILITIES: AnarchyCapabilities = {
     available: false,
     version: '',
     themesDir: '',
@@ -16,34 +16,34 @@ const EMPTY_CAPABILITIES: OmarchyCapabilities = {
     overrideApps: [],
 };
 
-let capabilities = $state<OmarchyCapabilities>({...EMPTY_CAPABILITIES});
+let capabilities = $state<AnarchyCapabilities>({...EMPTY_CAPABILITIES});
 let initialized = false;
 let initialization: Promise<void> | null = null;
 
-export function getOmarchyCapabilities(): OmarchyCapabilities {
+export function getAnarchyCapabilities(): AnarchyCapabilities {
     return capabilities;
 }
 
-export function getOmarchyAvailable(): boolean {
+export function getAnarchyAvailable(): boolean {
     return capabilities.available;
 }
 
-export async function refreshOmarchyCapabilities(): Promise<void> {
+export async function refreshAnarchyCapabilities(): Promise<void> {
     try {
-        const {GetOmarchyCapabilities} = await import(
+        const {GetAnarchyCapabilities} = await import(
             '../../../wailsjs/go/main/App'
         );
-        capabilities = await GetOmarchyCapabilities();
+        capabilities = await GetAnarchyCapabilities();
     } catch {
         capabilities = {...EMPTY_CAPABILITIES};
     }
     initialized = true;
 }
 
-export function initOmarchyCapabilities(): Promise<void> {
+export function initAnarchyCapabilities(): Promise<void> {
     if (initialized) return Promise.resolve();
     if (!initialization) {
-        initialization = refreshOmarchyCapabilities().finally(() => {
+        initialization = refreshAnarchyCapabilities().finally(() => {
             initialization = null;
         });
     }

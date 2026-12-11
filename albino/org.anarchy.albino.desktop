@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Albino
+Comment=Anarchy theming application
+Exec=albino
+Icon=albino
+Terminal=false
+Type=Application
+Categories=GTK;Settings;DesktopSettings;Utility;
+Keywords=theme;color;hyprland;waybar;customization;desktop;palette;anarchy;
+StartupNotify=true
+X-GNOME-UsesNotifications=true

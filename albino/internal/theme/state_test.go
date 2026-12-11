@@ -3,7 +3,7 @@ package theme
 import (
 	"testing"
 
-	"aether/internal/icontheme"
+	"albino/internal/icontheme"
 )
 
 func TestThemeStateIconThemeDefaultsAndSnapshots(t *testing.T) {

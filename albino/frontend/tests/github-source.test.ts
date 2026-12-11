@@ -18,10 +18,10 @@ import {deferred, render, settle} from './setup';
 vi.mock('../src/lib/components/layout/ReleaseIndicator.svelte', async () => ({
     default: (await import('./Empty.svelte')).default,
 }));
-vi.mock('../src/lib/stores/omarchy.svelte', () => ({
-    getOmarchyAvailable: () => true,
-    getOmarchyCapabilities: () => ({overrideApps: ['kitty']}),
-    initOmarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+vi.mock('../src/lib/stores/anarchy.svelte', () => ({
+    getAnarchyAvailable: () => true,
+    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
+    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../wailsjs/go/main/App', () => ({
     ListGitHubImages: vi.fn(),
@@ -172,7 +172,7 @@ test('GitHub navigation remains a standard focusable button', async () => {
 });
 
 test('malformed saved repository preferences do not break the browser', () => {
-    localStorage.setItem('aether-saved-repos', '{"invalid":true}');
+    localStorage.setItem('albino-saved-repos', '{"invalid":true}');
     const {target} = render(GitHubBrowser, {});
     expect(
         target.querySelector('[aria-label="GitHub repository URL"]')

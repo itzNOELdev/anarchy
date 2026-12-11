@@ -28,15 +28,15 @@ func TestEnsureURLHandlerRegistersMissingDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := string(args), "default\nli.oever.aether.url-handler.desktop\nx-scheme-handler/aether\n"; got != want {
+	if got, want := string(args), "default\norg.anarchy.albino.url-handler.desktop\nx-scheme-handler/albino\n"; got != want {
 		t.Errorf("xdg-mime arguments = %q; want %q", got, want)
 	}
 	entry, err := os.ReadFile(filepath.Join(dir, "data", "applications", urlHandlerDesktopFile))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(entry), "MimeType=x-scheme-handler/aether;") {
-		t.Error("desktop entry does not register the aether URL scheme")
+	if !strings.Contains(string(entry), "MimeType=x-scheme-handler/albino;") {
+		t.Error("desktop entry does not register the albino URL scheme")
 	}
 }
 

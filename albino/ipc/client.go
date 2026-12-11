@@ -11,12 +11,12 @@ import (
 	"time"
 )
 
-// Send connects to a running Aether instance and sends a command.
+// Send connects to a running Albino instance and sends a command.
 func Send(sockPath string, req Request) (Response, error) {
 	conn, err := net.DialTimeout("unix", sockPath, 3*time.Second)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ECONNREFUSED) {
-			return Response{}, fmt.Errorf("aether is not running (no socket at %s)", sockPath)
+			return Response{}, fmt.Errorf("albino is not running (no socket at %s)", sockPath)
 		}
 		return Response{}, fmt.Errorf("connect: %w", err)
 	}
@@ -48,7 +48,7 @@ func Send(sockPath string, req Request) (Response, error) {
 	return resp, nil
 }
 
-// IsRunning checks if an Aether instance is listening on the default socket.
+// IsRunning checks if an Albino instance is listening on the default socket.
 func IsRunning() bool {
 	sockPath := DefaultSocketPath()
 	conn, err := net.DialTimeout("unix", sockPath, 500*time.Millisecond)

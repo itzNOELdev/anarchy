@@ -41,7 +41,7 @@
                 Settings
             </h1>
             <p class="text-fg-secondary mt-2 text-[13px] leading-relaxed">
-                Configure where Aether finds local wallpapers.
+                Configure where Albino finds local wallpapers.
             </p>
         </header>
 

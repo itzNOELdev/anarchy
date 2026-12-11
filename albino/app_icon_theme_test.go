@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"aether/internal/blueprint"
-	"aether/internal/icontheme"
-	"aether/internal/pending"
-	"aether/internal/theme"
+	"albino/internal/blueprint"
+	"albino/internal/icontheme"
+	"albino/internal/pending"
+	"albino/internal/theme"
 )
 
 func TestInstalledIconThemeWailsBoundary(t *testing.T) {
@@ -148,8 +148,8 @@ func TestStageExternalBlueprintPreservesExplicitIconTheme(t *testing.T) {
 		t.Fatal(err)
 	}
 	app := NewApp()
-	app.pending.curr = &pending.Import{SourceURL: "aether://test", ExternalTheme: path}
-	if _, err := app.stageImportIntoState("aether://test"); err != nil {
+	app.pending.curr = &pending.Import{SourceURL: "albino://test", ExternalTheme: path}
+	if _, err := app.stageImportIntoState("albino://test"); err != nil {
 		t.Fatal(err)
 	}
 	want := icontheme.Selection{Mode: icontheme.SelectionExplicit, ID: "Missing-But-Safe"}

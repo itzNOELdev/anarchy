@@ -3,8 +3,8 @@ package extraction
 import (
 	"fmt"
 
-	"aether/internal/color"
-	"aether/internal/theme"
+	"albino/internal/color"
+	"albino/internal/theme"
 )
 
 // ExtractColorsFromImages blends multiple images into a single 16-color palette

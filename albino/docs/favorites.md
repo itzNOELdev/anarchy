@@ -12,7 +12,7 @@ The favorite state stays in sync across the three views.
 5. Review the export result.
 
 The export includes the wallpapers in the current filtered list.
-Aether downloads remote wallpapers before it creates the archive.
+Albino downloads remote wallpapers before it creates the archive.
 The progress panel remains available when you change tabs.
 Use `Cancel` to stop an active export.
 
@@ -20,7 +20,7 @@ The archive contains the wallpaper files and a `favorites.json` source manifest.
 The manifest records each archive filename, original source, and available wallpaper metadata.
 Duplicate filenames receive a numeric suffix.
 
-The result lists files that Aether cannot find or download.
+The result lists files that Albino cannot find or download.
 Use `Open folder` to locate the completed archive.
 Use `Dismiss` to close the result.
 

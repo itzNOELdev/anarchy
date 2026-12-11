@@ -1,17 +1,17 @@
-package omarchy
+package anarchy
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
 
-	"aether/internal/icontheme"
+	"albino/internal/icontheme"
 )
 
 func TestThemeDiscoveryPreservesIconOverlaySelection(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	t.Setenv("OMARCHY_PATH", t.TempDir())
+	t.Setenv("ANARCHY_PATH", t.TempDir())
 	user, stock := t.TempDir(), t.TempDir()
 	t.Setenv(extraThemeDirsEnv, user+string(os.PathListSeparator)+stock)
 	for _, root := range []string{user, stock} {

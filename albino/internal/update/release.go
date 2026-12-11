@@ -1,4 +1,4 @@
-// Package update checks for and installs Aether releases.
+// Package update checks for and installs Albino releases.
 package update
 
 import (
@@ -13,7 +13,7 @@ import (
 
 const latestReleaseURL = "https://api.github.com/repos/omacom/aether/releases/latest"
 
-// Release describes the newest published Aether release and its relation to
+// Release describes the newest published Albino release and its relation to
 // the version currently running.
 type Release struct {
 	CurrentVersion  string `json:"currentVersion"`
@@ -52,7 +52,7 @@ func check(ctx context.Context, currentVersion, url string, client *http.Client)
 		return Release{}, fmt.Errorf("create release request: %w", err)
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "Aether")
+	req.Header.Set("User-Agent", "Albino")
 
 	resp, err := client.Do(req)
 	if err != nil {

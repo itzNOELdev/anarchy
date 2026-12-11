@@ -1,7 +1,7 @@
 package extraction
 
 import (
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // Mood-based palette generators. Each preserves the image's per-slot ANSI hue assignment

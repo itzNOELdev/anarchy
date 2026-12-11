@@ -10,7 +10,7 @@
     import LocalBrowser from '$lib/components/local/LocalBrowser.svelte';
     import FavoritesView from '$lib/components/favorites/FavoritesView.svelte';
     import BlueprintsView from '$lib/components/blueprints/BlueprintsView.svelte';
-    import OmarchyThemes from '$lib/components/blueprints/OmarchyThemes.svelte';
+    import AnarchyThemes from '$lib/components/blueprints/AnarchyThemes.svelte';
     import SettingsView from '$lib/components/settings/SettingsView.svelte';
     import AboutView from '$lib/components/layout/AboutView.svelte';
     import ExportProgress from '$lib/components/favorites/ExportProgress.svelte';
@@ -110,15 +110,15 @@
     import {buildCommands} from '$lib/commands/commands.svelte';
     import type {main} from '../wailsjs/go/models';
     import {
-        getOmarchyAvailable,
-        initOmarchyCapabilities,
-    } from '$lib/stores/omarchy.svelte';
+        getAnarchyAvailable,
+        initAnarchyCapabilities,
+    } from '$lib/stores/anarchy.svelte';
 
     let activeTab = $derived(getActiveTab());
     let commands = $derived(buildCommands());
-    let omarchyAvailable = $derived(getOmarchyAvailable());
+    let anarchyAvailable = $derived(getAnarchyAvailable());
 
-    void initOmarchyCapabilities();
+    void initAnarchyCapabilities();
 
     const TAB_FADE_DURATION = prefersReducedMotion() ? 0 : 100;
 
@@ -143,7 +143,7 @@
     const WCAG_AA_RATIO = 4.5;
     const WCAG_AA_LARGE_RATIO = 3;
 
-    // Mirror editor state into Go (debounced) so `aether status` and other IPC
+    // Mirror editor state into Go (debounced) so `albino status` and other IPC
     // readers reflect live edits without waiting for an Apply. Long enough
     // to cover slider drags; first sync on mount posts the initial snapshot.
     const STATE_SYNC_DEBOUNCE_MS = 300;
@@ -299,7 +299,7 @@
             WindowShow();
         } catch {}
 
-        await initOmarchyCapabilities();
+        await initAnarchyCapabilities();
 
         // Focus a specific tab if requested via --tab flag
         try {
@@ -307,7 +307,7 @@
             const tab = await GetFocusTab();
             if (tab && isValidTab(tab)) {
                 setActiveTab(
-                    tab === 'system' && !getOmarchyAvailable() ? 'editor' : tab
+                    tab === 'system' && !getAnarchyAvailable() ? 'editor' : tab
                 );
             }
         } catch {}
@@ -432,7 +432,7 @@
                 const applyThemeColors = (colors: Record<string, string>) => {
                     const root = document.documentElement;
                     for (const [name, value] of Object.entries(colors)) {
-                        root.style.setProperty(`--aether-${name}`, value);
+                        root.style.setProperty(`--albino-${name}`, value);
                     }
                     if (colors.background) {
                         const bg = hexToRgb(colors.background);
@@ -584,7 +584,7 @@
                 {:else if activeTab === 'blueprints'}
                     <BlueprintsView />
                 {:else if activeTab === 'system'}
-                    <OmarchyThemes />
+                    <AnarchyThemes />
                 {:else if activeTab === 'settings'}
                     <SettingsView />
                 {:else if activeTab === 'about'}
@@ -593,7 +593,7 @@
             </div>
         {/key}
     </main>
-    {#if activeTab === 'editor' && getTargetsVisible() && !omarchyAvailable}
+    {#if activeTab === 'editor' && getTargetsVisible() && !anarchyAvailable}
         <TargetAppsStrip />
     {/if}
     <ActionBar />

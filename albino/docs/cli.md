@@ -1,24 +1,24 @@
 # Command Line Interface
 
-Aether provides a full CLI for scripting, automation, and headless theme management.
+Albino provides a full CLI for scripting, automation, and headless theme management.
 
 ## Quick Reference
 
 ```bash
 # List saved themes
-aether --list-blueprints
+albino --list-blueprints
 
 # Apply a saved theme
-aether --apply-blueprint "my-theme"
+albino --apply-blueprint "my-theme"
 
 # Generate theme from an image wallpaper
-aether --generate ~/Wallpapers/sunset.jpg
+albino --generate ~/Wallpapers/sunset.jpg
 
 # Import Base16 color scheme
-aether --import-base16 ~/themes/dracula.yaml
+albino --import-base16 ~/themes/dracula.yaml
 
-# Import colors.toml (omarchy/ethereal format)
-aether --import-colors-toml ~/themes/colors.toml
+# Import colors.toml (anarchy/ethereal format)
+albino --import-colors-toml ~/themes/colors.toml
 ```
 
 ## Commands
@@ -28,7 +28,7 @@ aether --import-colors-toml ~/themes/colors.toml
 List all saved blueprint themes:
 
 ```bash
-aether --list-blueprints
+albino --list-blueprints
 ```
 
 Output shows theme names and timestamps.
@@ -38,7 +38,7 @@ Output shows theme names and timestamps.
 Apply a saved theme by name:
 
 ```bash
-aether --apply-blueprint "theme-name"
+albino --apply-blueprint "theme-name"
 ```
 
 This loads the blueprint and applies all configurations without opening the GUI.
@@ -48,7 +48,7 @@ This loads the blueprint and applies all configurations without opening the GUI.
 Extract colors from a wallpaper and apply as theme:
 
 ```bash
-aether --generate /path/to/wallpaper.jpg
+albino --generate /path/to/wallpaper.jpg
 ```
 
 **Options:**
@@ -76,30 +76,30 @@ aether --generate /path/to/wallpaper.jpg
 
 ```bash
 # Light theme with pastel colors
-aether --generate ~/wallpaper.jpg --light-mode --extract-mode pastel
+albino --generate ~/wallpaper.jpg --light-mode --extract-mode pastel
 
 # Vibrant colorful theme
-aether --generate ~/wallpaper.jpg --extract-mode colorful
+albino --generate ~/wallpaper.jpg --extract-mode colorful
 
 # Generate templates without applying (no symlinks, no theme activation)
-aether --generate ~/wallpaper.jpg --no-apply
+albino --generate ~/wallpaper.jpg --no-apply
 
 # Generate to custom directory for use with external scripts
-aether --generate ~/wallpaper.jpg --no-apply --output ~/my-themes/generated
+albino --generate ~/wallpaper.jpg --no-apply --output ~/my-themes/generated
 
 # Generate with a specific installed icon theme (installation is not required on this machine)
-aether --generate ~/wallpaper.jpg --no-apply --icon-theme Papirus-Dark
+albino --generate ~/wallpaper.jpg --no-apply --icon-theme Papirus-Dark
 ```
 
-Omitting `--icon-theme`, or passing `--icon-theme automatic`, preserves Aether's existing palette-derived Yaru behavior. A safe explicit ID is written exactly even when it is not installed locally, so portable blueprints keep their intent. Excluding the Icons target still takes precedence and omits `icons.theme`.
+Omitting `--icon-theme`, or passing `--icon-theme automatic`, preserves Albino's existing palette-derived Yaru behavior. A safe explicit ID is written exactly even when it is not installed locally, so portable blueprints keep their intent. Excluding the Icons target still takes precedence and omits `icons.theme`.
 
 ### Import Blueprint
 
 Import a theme from URL or local file:
 
 ```bash
-aether --import-blueprint "https://example.com/blueprint.json"
-aether --import-blueprint "/path/to/theme.json"
+albino --import-blueprint "https://example.com/blueprint.json"
+albino --import-blueprint "/path/to/theme.json"
 ```
 
 **Options:**
@@ -112,7 +112,7 @@ aether --import-blueprint "/path/to/theme.json"
 
 ```bash
 # Import and apply in one command
-aether --import-blueprint "https://example.com/blueprint.json" --auto-apply
+albino --import-blueprint "https://example.com/blueprint.json" --auto-apply
 ```
 
 ### Import Base16 Scheme
@@ -120,7 +120,7 @@ aether --import-blueprint "https://example.com/blueprint.json" --auto-apply
 Import a [Base16](https://github.com/chriskempson/base16) color scheme:
 
 ```bash
-aether --import-base16 /path/to/scheme.yaml
+albino --import-base16 /path/to/scheme.yaml
 ```
 
 **Options:**
@@ -134,13 +134,13 @@ aether --import-base16 /path/to/scheme.yaml
 
 ```bash
 # Import Base16 scheme
-aether --import-base16 ~/themes/dracula.yaml
+albino --import-base16 ~/themes/dracula.yaml
 
 # Import with wallpaper
-aether --import-base16 ~/themes/nord.yaml --wallpaper ~/wallpaper.jpg
+albino --import-base16 ~/themes/nord.yaml --wallpaper ~/wallpaper.jpg
 
 # Import as light theme
-aether --import-base16 ~/themes/solarized.yaml --light-mode
+albino --import-base16 ~/themes/solarized.yaml --light-mode
 ```
 
 Base16 schemes are available from [tinted-theming/schemes](https://github.com/tinted-theming/schemes) (250+ schemes).
@@ -149,10 +149,10 @@ See [Base16 documentation](base16.md) for format details and color mapping.
 
 ### Import Colors.toml
 
-Import a flat colors.toml file (compatible with omarchy/ethereal themes):
+Import a flat colors.toml file (compatible with anarchy/ethereal themes):
 
 ```bash
-aether --import-colors-toml /path/to/colors.toml
+albino --import-colors-toml /path/to/colors.toml
 ```
 
 **Options:**
@@ -166,10 +166,10 @@ aether --import-colors-toml /path/to/colors.toml
 
 ```bash
 # Import colors.toml
-aether --import-colors-toml /usr/share/omarchy/themes/ethereal/colors.toml
+albino --import-colors-toml /usr/share/anarchy/themes/ethereal/colors.toml
 
 # Import with wallpaper
-aether --import-colors-toml ~/themes/colors.toml --wallpaper ~/wallpaper.jpg
+albino --import-colors-toml ~/themes/colors.toml --wallpaper ~/wallpaper.jpg
 ```
 
 The colors.toml format uses a flat structure with color0-color15, plus extended colors:
@@ -187,23 +187,23 @@ color1 = "#ff6188"
 color15 = "#ffcead"
 ```
 
-### Omarchy Shell Selectors
+### Anarchy Shell Selectors
 
-Wallpaper and blueprint selectors run as native `omarchy-shell` plugins rather than CLI widget modes:
+Wallpaper and blueprint selectors run as native `anarchy-shell` plugins rather than CLI widget modes:
 
 ```bash
-omarchy-shell shell toggle aether.wallpapers '{}'
-omarchy-shell shell toggle aether.blueprints '{}'
+anarchy-shell shell toggle albino.wallpapers '{}'
+anarchy-shell shell toggle albino.blueprints '{}'
 ```
 
-See [Omarchy shell plugins](quickshell.md) for installation and controls.
+See [Anarchy shell plugins](quickshell.md) for installation and controls.
 
 ### Open with Tab
 
 Launch GUI with a specific tab focused:
 
 ```bash
-aether --tab <name>
+albino --tab <name>
 ```
 
 ## Color Utilities
@@ -215,8 +215,8 @@ Standalone commands for working with colors. No running GUI needed.
 Show all representations of a hex color:
 
 ```bash
-aether --color-info "#7cd480"
-aether --color-info "#7cd480" --json
+albino --color-info "#7cd480"
+albino --color-info "#7cd480" --json
 ```
 
 ### Color Convert
@@ -224,10 +224,10 @@ aether --color-info "#7cd480" --json
 Convert a color between formats:
 
 ```bash
-aether --color-convert "#7cd480" --to rgb
-aether --color-convert "#7cd480" --to hsl
-aether --color-convert "#7cd480" --to oklab
-aether --color-convert "#7cd480" --to oklch
+albino --color-convert "#7cd480" --to rgb
+albino --color-convert "#7cd480" --to hsl
+albino --color-convert "#7cd480" --to oklab
+albino --color-convert "#7cd480" --to oklch
 ```
 
 ### Contrast
@@ -235,7 +235,7 @@ aether --color-convert "#7cd480" --to oklch
 Check WCAG contrast ratio between two colors:
 
 ```bash
-aether --contrast "#0a180a" "#a5baa7"
+albino --contrast "#0a180a" "#a5baa7"
 ```
 
 Returns the ratio and AA/AAA pass/fail for normal and large text.
@@ -245,7 +245,7 @@ Returns the ratio and AA/AAA pass/fail for normal and large text.
 Apply the 12-step adjustment pipeline to a single color:
 
 ```bash
-aether --adjust-color "#7cd480" --vibrance 20 --saturation -10
+albino --adjust-color "#7cd480" --vibrance 20 --saturation -10
 ```
 
 Supports all adjustment flags: `--vibrance`, `--saturation`, `--contrast`, `--brightness`, `--shadows`, `--highlights`, `--hue-shift`, `--temperature`, `--tint`, `--gamma`, `--black-point`, `--white-point`.
@@ -253,8 +253,8 @@ Supports all adjustment flags: `--vibrance`, `--saturation`, `--contrast`, `--br
 ### Darken / Lighten
 
 ```bash
-aether --darken "#7cd480" 70    # 0 = black, 100 = unchanged
-aether --lighten "#7cd480" 20   # 0 = unchanged, 100 = white
+albino --darken "#7cd480" 70    # 0 = black, 100 = unchanged
+albino --lighten "#7cd480" 20   # 0 = unchanged, 100 = white
 ```
 
 ## Palette Operations
@@ -264,8 +264,8 @@ aether --lighten "#7cd480" 20   # 0 = unchanged, 100 = white
 Extract a 16-color palette from a wallpaper without applying it (read-only):
 
 ```bash
-aether --extract-palette ~/wallpaper.jpg
-aether --extract-palette ~/wallpaper.jpg --extract-mode pastel --light-mode --json
+albino --extract-palette ~/wallpaper.jpg
+albino --extract-palette ~/wallpaper.jpg --extract-mode pastel --light-mode --json
 ```
 
 ### Palette from Color
@@ -273,7 +273,7 @@ aether --extract-palette ~/wallpaper.jpg --extract-mode pastel --light-mode --js
 Generate a full 16-color ANSI palette from a single base color:
 
 ```bash
-aether --palette-from-color "#7cd480"
+albino --palette-from-color "#7cd480"
 ```
 
 ### Gradient
@@ -281,8 +281,8 @@ aether --palette-from-color "#7cd480"
 Generate a color gradient between two colors:
 
 ```bash
-aether --gradient "#0a180a" "#bed3c0"
-aether --gradient "#0a180a" "#bed3c0" --steps 8
+albino --gradient "#0a180a" "#bed3c0"
+albino --gradient "#0a180a" "#bed3c0" --steps 8
 ```
 
 Defaults to 16 steps. Use `--steps` for a custom count.
@@ -292,8 +292,8 @@ Defaults to 16 steps. Use `--steps` for a custom count.
 Apply adjustments to an entire palette (JSON array or blueprint name):
 
 ```bash
-aether --adjust-palette '["#0a180a","#a8ad42","#7cd480"]' --vibrance 20
-aether --adjust-palette "Nord" --temperature 15
+albino --adjust-palette '["#0a180a","#a8ad42","#7cd480"]' --vibrance 20
+albino --adjust-palette "Nord" --temperature 15
 ```
 
 ### Palette Info
@@ -301,8 +301,8 @@ aether --adjust-palette "Nord" --temperature 15
 Analyze a palette for contrast, dark/light detection, and monochrome detection:
 
 ```bash
-aether --palette-info '["#0a180a","#a8ad42","#7cd480","#a0c877","#53ba97","#7cc094","#8fd7b0","#a5baa7","#39513c","#a8ad42","#7cd480","#a0c877","#53ba97","#7cc094","#8fd7b0","#bed3c0"]'
-aether --palette-info "Nord" --json
+albino --palette-info '["#0a180a","#a8ad42","#7cd480","#a0c877","#53ba97","#7cc094","#8fd7b0","#a5baa7","#39513c","#a8ad42","#7cd480","#a0c877","#53ba97","#7cc094","#8fd7b0","#bed3c0"]'
+albino --palette-info "Nord" --json
 ```
 
 ## Blueprint Management
@@ -312,14 +312,14 @@ aether --palette-info "Nord" --json
 Display full details of a saved blueprint:
 
 ```bash
-aether --show-blueprint "Nord"
-aether --show-blueprint "Nord" --json
+albino --show-blueprint "Nord"
+albino --show-blueprint "Nord" --json
 ```
 
 ### Delete Blueprint
 
 ```bash
-aether --delete-blueprint "Old Theme"
+albino --delete-blueprint "Old Theme"
 ```
 
 ### Export Blueprint
@@ -327,19 +327,19 @@ aether --delete-blueprint "Old Theme"
 Export a blueprint to a JSON file:
 
 ```bash
-aether --export-blueprint "Nord"
-aether --export-blueprint "Nord" --output ~/themes/nord.json
+albino --export-blueprint "Nord"
+albino --export-blueprint "Nord" --output ~/themes/nord.json
 ```
 
 ## Inspection
 
 ### List Apps
 
-List all applications that Aether can generate themes for:
+List all applications that Albino can generate themes for:
 
 ```bash
-aether --list-apps
-aether --list-apps --json
+albino --list-apps
+albino --list-apps --json
 ```
 
 ### List Modes
@@ -347,7 +347,7 @@ aether --list-apps --json
 List available extraction modes with descriptions:
 
 ```bash
-aether --list-modes
+albino --list-modes
 ```
 
 ### Show Variables
@@ -355,17 +355,17 @@ aether --list-modes
 Show all template variables that would be generated for a source (wallpaper or blueprint):
 
 ```bash
-aether --show-variables ~/wallpaper.jpg
-aether --show-variables "Nord" --json
+albino --show-variables ~/wallpaper.jpg
+albino --show-variables "Nord" --json
 ```
 
 ### Current Theme
 
-Show the currently applied theme colors (reads from `~/.config/aether/theme/colors.toml`):
+Show the currently applied theme colors (reads from `~/.config/albino/theme/colors.toml`):
 
 ```bash
-aether --current-theme
-aether --current-theme --json
+albino --current-theme
+albino --current-theme --json
 ```
 
 ### Preview Template
@@ -373,8 +373,8 @@ aether --current-theme --json
 Preview the rendered output of a specific app template:
 
 ```bash
-aether --preview-template kitty ~/wallpaper.jpg
-aether --preview-template alacritty "Nord" --json
+albino --preview-template kitty ~/wallpaper.jpg
+albino --preview-template alacritty "Nord" --json
 ```
 
 ## Wallpapers
@@ -384,8 +384,8 @@ aether --preview-template alacritty "Nord" --json
 Search wallhaven.cc from the command line:
 
 ```bash
-aether --search-wallhaven "dark forest"
-aether --search-wallhaven "mountains" --sorting relevance --purity 100 --page 2 --json
+albino --search-wallhaven "dark forest"
+albino --search-wallhaven "mountains" --sorting relevance --purity 100 --page 2 --json
 ```
 
 **Options:**
@@ -405,8 +405,8 @@ aether --search-wallhaven "mountains" --sorting relevance --purity 100 --page 2 
 List local wallpapers from `~/Wallpapers`:
 
 ```bash
-aether --list-wallpapers
-aether --list-wallpapers --json
+albino --list-wallpapers
+albino --list-wallpapers --json
 ```
 
 ### Random Wallpaper
@@ -414,7 +414,7 @@ aether --list-wallpapers --json
 Pick a random wallpaper from the local directory:
 
 ```bash
-aether --random-wallpaper
+albino --random-wallpaper
 ```
 
 ## Favorites
@@ -422,38 +422,38 @@ aether --random-wallpaper
 ### List Favorites
 
 ```bash
-aether --list-favorites
-aether --list-favorites --json
+albino --list-favorites
+albino --list-favorites --json
 ```
 
 ### Toggle Favorite
 
 ```bash
-aether --toggle-favorite ~/Wallpapers/forest.jpg
-aether --toggle-favorite ~/Wallpapers/forest.jpg --type wallhaven
+albino --toggle-favorite ~/Wallpapers/forest.jpg
+albino --toggle-favorite ~/Wallpapers/forest.jpg --type wallhaven
 ```
 
 ### Is Favorite
 
 ```bash
-aether --is-favorite ~/Wallpapers/forest.jpg
+albino --is-favorite ~/Wallpapers/forest.jpg
 ```
 
 ## Remote Control
 
-When Aether is running, you can control the editor in real time using bare subcommands (no `--` prefix). These connect to the running instance via a Unix domain socket.
+When Albino is running, you can control the editor in real time using bare subcommands (no `--` prefix). These connect to the running instance via a Unix domain socket.
 
 ```bash
-aether status                      # show editor state
-aether extract ~/wallpaper.jpg     # load wallpaper into editor
-aether set-color 4 "#53ba97"       # change a palette color
-aether adjust --vibrance 20        # move sidebar sliders
-aether set-mode pastel             # change extraction mode
-aether toggle-light-mode           # flip light/dark
-aether apply                       # apply current theme
-aether load-blueprint "Nord"       # load blueprint into editor
-aether apply-blueprint "Nord"      # apply blueprint directly
-aether set-wallpaper ~/wall.jpg    # set wallpaper path
+albino status                      # show editor state
+albino extract ~/wallpaper.jpg     # load wallpaper into editor
+albino set-color 4 "#53ba97"       # change a palette color
+albino adjust --vibrance 20        # move sidebar sliders
+albino set-mode pastel             # change extraction mode
+albino toggle-light-mode           # flip light/dark
+albino apply                       # apply current theme
+albino load-blueprint "Nord"       # load blueprint into editor
+albino apply-blueprint "Nord"      # apply blueprint directly
+albino set-wallpaper ~/wall.jpg    # set wallpaper path
 ```
 
 See [Remote Control](remote-control.md) for the full IPC reference and AI integration guide.
@@ -463,9 +463,9 @@ See [Remote Control](remote-control.md) for the full IPC reference and AI integr
 All commands support `--json` for machine-readable output:
 
 ```bash
-aether --color-info "#7cd480" --json
-aether --extract-palette ~/wallpaper.jpg --json
-aether status --json
+albino --color-info "#7cd480" --json
+albino --extract-palette ~/wallpaper.jpg --json
+albino status --json
 ```
 
 ## Scripting Examples
@@ -480,13 +480,13 @@ themes=("morning" "afternoon" "evening" "night")
 hour=$(date +%H)
 
 if [ $hour -lt 6 ]; then
-    aether --apply-blueprint "${themes[3]}"
+    albino --apply-blueprint "${themes[3]}"
 elif [ $hour -lt 12 ]; then
-    aether --apply-blueprint "${themes[0]}"
+    albino --apply-blueprint "${themes[0]}"
 elif [ $hour -lt 18 ]; then
-    aether --apply-blueprint "${themes[1]}"
+    albino --apply-blueprint "${themes[1]}"
 else
-    aether --apply-blueprint "${themes[2]}"
+    albino --apply-blueprint "${themes[2]}"
 fi
 ```
 
@@ -497,7 +497,7 @@ fi
 # Generate theme from random wallpaper
 
 wallpaper=$(find ~/Wallpapers -type f \( -name "*.jpg" -o -name "*.png" \) | shuf -n 1)
-aether --generate "$wallpaper"
+albino --generate "$wallpaper"
 ```
 
 ### Hyprland Keybind
@@ -505,12 +505,12 @@ aether --generate "$wallpaper"
 Add to `~/.config/hypr/hyprland.conf`:
 
 ```conf
-# Native Omarchy shell selectors
-bind = SUPER ALT, W, exec, omarchy-shell shell toggle aether.wallpapers '{}'
-bind = SUPER ALT, B, exec, omarchy-shell shell toggle aether.blueprints '{}'
+# Native Anarchy shell selectors
+bind = SUPER ALT, W, exec, anarchy-shell shell toggle albino.wallpapers '{}'
+bind = SUPER ALT, B, exec, anarchy-shell shell toggle albino.blueprints '{}'
 
 # Generate theme from current wallpaper
-bind = $mainMod ALT, T, exec, aether --generate $(hyprctl hyprpaper listactive | head -1 | cut -d' ' -f2)
+bind = $mainMod ALT, T, exec, albino --generate $(hyprctl hyprpaper listactive | head -1 | cut -d' ' -f2)
 ```
 
 ## Exit Codes
@@ -522,24 +522,24 @@ bind = $mainMod ALT, T, exec, aether --generate $(hyprctl hyprpaper listactive |
 
 ## Environment Variables
 
-Aether respects standard XDG directories:
+Albino respects standard XDG directories:
 
-- `~/.config/aether/` - Configuration and blueprints
-- `~/.cache/aether/` - Thumbnails and temporary files
-- `~/.local/share/aether/` - Downloaded wallpapers
+- `~/.config/albino/` - Configuration and blueprints
+- `~/.cache/albino/` - Thumbnails and temporary files
+- `~/.local/share/albino/` - Downloaded wallpapers
 
-### `AETHER_EXTRA_THEME_DIRS`
+### `ALBINO_EXTRA_THEME_DIRS`
 
 Colon-separated list of additional directories to scan for themes shown
-in the **System Themes** tab. These are searched **before** the omarchy
-defaults (`~/.config/omarchy/themes`, `$OMARCHY_PATH/themes` or
-`/usr/share/omarchy/themes`,
+in the **System Themes** tab. These are searched **before** the anarchy
+defaults (`~/.config/anarchy/themes`, `$ANARCHY_PATH/themes` or
+`/usr/share/anarchy/themes`,
 `~/.config/themes`), so a theme with the same name in a custom directory
 wins.
 
 ```bash
-AETHER_EXTRA_THEME_DIRS="$HOME/dotfiles/themes:$HOME/work/themes" aether
+ALBINO_EXTRA_THEME_DIRS="$HOME/dotfiles/themes:$HOME/work/themes" albino
 ```
 
-Useful if you keep themes in a non-omarchy location (e.g. your dotfiles
+Useful if you keep themes in a non-anarchy location (e.g. your dotfiles
 repo) or run a distro that puts themes elsewhere.

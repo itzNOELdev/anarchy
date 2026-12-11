@@ -3,7 +3,7 @@ package extraction
 import (
 	"math"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // schemeBackground synthesizes near-extreme bg/fg colors with a subtle hue tint.

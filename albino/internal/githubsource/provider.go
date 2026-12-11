@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"aether/internal/wallpaper"
+	"albino/internal/wallpaper"
 )
 
 const githubAPIBase = "https://api.github.com"
@@ -89,7 +89,7 @@ func (c *Client) listContents(owner, repo, filePath, branch string) ([]githubCon
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "Aether")
+	req.Header.Set("User-Agent", "Albino")
 	response, err := c.http.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("GitHub request: %w", err)

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 // WallpaperInfo describes a local wallpaper image file.

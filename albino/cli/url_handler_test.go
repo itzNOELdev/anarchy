@@ -8,18 +8,18 @@ import (
 	"strings"
 	"testing"
 
-	"aether/internal/pending"
+	"albino/internal/pending"
 )
 
 func TestRunHandleURLDoesNotLetSilentBypassURLValidation(t *testing.T) {
-	url := "aether://apply?colors=https%3A%2F%2F127.0.0.1%2Ftheme.json&silent=true"
+	url := "albino://apply?colors=https%3A%2F%2F127.0.0.1%2Ftheme.json&silent=true"
 	if code := runHandleURL([]string{url}, embed.FS{}); code != 1 {
 		t.Fatalf("runHandleURL() = %d; want 1", code)
 	}
 }
 
 func TestRunHandleURLRejectsConflictingPaletteSources(t *testing.T) {
-	url := "aether://apply?external_theme=https%3A%2F%2Fexample.com%2Ftheme.json&colors=https%3A%2F%2Fexample.com%2Fcolors.toml"
+	url := "albino://apply?external_theme=https%3A%2F%2Fexample.com%2Ftheme.json&colors=https%3A%2F%2Fexample.com%2Fcolors.toml"
 	if code := runHandleURL([]string{url}, embed.FS{}); code != 1 {
 		t.Fatalf("runHandleURL() = %d; want 1", code)
 	}

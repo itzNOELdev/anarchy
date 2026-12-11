@@ -6,11 +6,11 @@ import (
 	"os"
 	"sort"
 
-	"aether/internal/blueprint"
-	"aether/internal/icontheme"
-	"aether/internal/platform"
-	"aether/internal/theme"
-	"aether/internal/wallhaven"
+	"albino/internal/blueprint"
+	"albino/internal/icontheme"
+	"albino/internal/platform"
+	"albino/internal/theme"
+	"albino/internal/wallhaven"
 )
 
 func runListBlueprints(args []string) int {
@@ -78,7 +78,7 @@ func runListBlueprints(args []string) int {
 func runApplyBlueprint(args []string, templatesFS embed.FS) int {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: Blueprint name is required")
-		fmt.Fprintln(os.Stderr, "Usage: aether --apply-blueprint <name>")
+		fmt.Fprintln(os.Stderr, "Usage: albino --apply-blueprint <name>")
 		return 1
 	}
 

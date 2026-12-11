@@ -21,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 
 	wailsrt "github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -448,7 +448,7 @@ func uniqueEntryName(name string, used map[string]bool) string {
 
 // archiveBaseName is the date-stamped stem for a favorites archive.
 func archiveBaseName() string {
-	return "aether-favorites-" + time.Now().Format("2006-01-02")
+	return "albino-favorites-" + time.Now().Format("2006-01-02")
 }
 
 // uniquePath selects an unused name. Archive publication checks the destination again.

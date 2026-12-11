@@ -8,7 +8,7 @@ import {loadBlueprintIntoEditor} from '../src/lib/actions/blueprintActions';
 import * as theme from '../src/lib/stores/theme.svelte';
 import {setLiveApply} from '../src/lib/stores/ui.svelte';
 import {getSettings, updateSettings} from '../src/lib/stores/settings.svelte';
-import {initOmarchyCapabilities} from '../src/lib/stores/omarchy.svelte';
+import {initAnarchyCapabilities} from '../src/lib/stores/anarchy.svelte';
 import {STORAGE_KEYS} from '../src/lib/constants/storage';
 import {
     ApplyTheme,
@@ -18,7 +18,7 @@ import {
 } from '../wailsjs/go/main/App';
 import {deferred, settle} from './setup';
 
-const success = {success: true, isOmarchy: false, themePath: '/theme'};
+const success = {success: true, isAnarchy: false, themePath: '/theme'};
 
 vi.mock('../wailsjs/go/main/App', () => ({
     ApplyTheme: vi.fn(),
@@ -28,10 +28,10 @@ vi.mock('../wailsjs/go/main/App', () => ({
     GetSettings: vi.fn().mockResolvedValue({}),
     SaveSettings: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../src/lib/stores/omarchy.svelte', () => ({
-    initOmarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getOmarchyAvailable: () => false,
-    getOmarchyCapabilities: () => ({overrideApps: ['kitty']}),
+vi.mock('../src/lib/stores/anarchy.svelte', () => ({
+    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+    getAnarchyAvailable: () => false,
+    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
 }));
 
 beforeEach(async () => {
@@ -45,7 +45,7 @@ beforeEach(async () => {
     vi.mocked(ApplyWallpaperOnly).mockReset().mockResolvedValue(undefined);
     vi.mocked(SaveAndApplyTheme).mockReset().mockResolvedValue(success);
     vi.mocked(DownloadWallpaper).mockReset();
-    vi.mocked(initOmarchyCapabilities).mockReset().mockResolvedValue();
+    vi.mocked(initAnarchyCapabilities).mockReset().mockResolvedValue();
 });
 
 test.each(['apply', 'save'] as const)(
@@ -64,7 +64,7 @@ test.each(['apply', 'save'] as const)(
         const signature = theme.getThemeSignature(original);
         const preflight = deferred<void>();
         const issued = deferred<typeof success>();
-        vi.mocked(initOmarchyCapabilities).mockReturnValueOnce(
+        vi.mocked(initAnarchyCapabilities).mockReturnValueOnce(
             preflight.promise
         );
         const backend = action === 'apply' ? ApplyTheme : SaveAndApplyTheme;

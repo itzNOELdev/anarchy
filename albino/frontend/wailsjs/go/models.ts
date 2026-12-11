@@ -367,7 +367,7 @@ export namespace main {
 	    additionalImages: string[];
 	    extendedColors: Record<string, string>;
 	    nativeColors: Record<string, string>;
-	    installToOmarchy: boolean;
+	    installToAnarchy: boolean;
 	    appOverrides: Record<string, any>;
 	    iconTheme: icontheme.Selection;
 	
@@ -386,7 +386,7 @@ export namespace main {
 	        this.additionalImages = source["additionalImages"];
 	        this.extendedColors = source["extendedColors"];
 	        this.nativeColors = source["nativeColors"];
-	        this.installToOmarchy = source["installToOmarchy"];
+	        this.installToAnarchy = source["installToAnarchy"];
 	        this.appOverrides = source["appOverrides"];
 	        this.iconTheme = this.convertValues(source["iconTheme"], icontheme.Selection);
 	    }
@@ -419,7 +419,7 @@ export namespace main {
 	    theme_name?: string;
 	    mode?: string;
 	    edit: boolean;
-	    omarchy_theme_name?: string;
+	    anarchy_theme_name?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ExternalImportPreview(source);
@@ -436,7 +436,7 @@ export namespace main {
 	        this.theme_name = source["theme_name"];
 	        this.mode = source["mode"];
 	        this.edit = source["edit"];
-	        this.omarchy_theme_name = source["omarchy_theme_name"];
+	        this.anarchy_theme_name = source["anarchy_theme_name"];
 	    }
 	}
 	export class ExtractFromImagesResult {
@@ -652,7 +652,7 @@ export namespace main {
 
 }
 
-export namespace omarchy {
+export namespace anarchy {
 	
 	export class Capabilities {
 	    available: boolean;
@@ -694,7 +694,7 @@ export namespace omarchy {
 	    isUserTheme: boolean;
 	    canApply: boolean;
 	    isCurrentTheme: boolean;
-	    isAetherGenerated: boolean;
+	    isAlbinoGenerated: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Theme(source);
@@ -719,7 +719,7 @@ export namespace omarchy {
 	        this.isUserTheme = source["isUserTheme"];
 	        this.canApply = source["canApply"];
 	        this.isCurrentTheme = source["isCurrentTheme"];
-	        this.isAetherGenerated = source["isAetherGenerated"];
+	        this.isAlbinoGenerated = source["isAlbinoGenerated"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -806,7 +806,7 @@ export namespace theme {
 	
 	export class ApplyResult {
 	    success: boolean;
-	    isOmarchy: boolean;
+	    isAnarchy: boolean;
 	    themePath: string;
 	
 	    static createFrom(source: any = {}) {
@@ -816,7 +816,7 @@ export namespace theme {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.success = source["success"];
-	        this.isOmarchy = source["isOmarchy"];
+	        this.isAnarchy = source["isAnarchy"];
 	        this.themePath = source["themePath"];
 	    }
 	}

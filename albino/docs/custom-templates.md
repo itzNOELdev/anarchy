@@ -5,10 +5,10 @@ Override default templates or add support for new applications.
 ## Quick Start
 
 ```bash
-mkdir -p ~/.config/aether/custom
+mkdir -p ~/.config/albino/custom
 ```
 
-Place your templates here. Aether prioritizes custom templates over defaults.
+Place your templates here. Albino prioritizes custom templates over defaults.
 
 ## Template Variables
 
@@ -37,7 +37,7 @@ Place your templates here. Aether prioritizes custom templates over defaults.
 For apps not included by default, create a folder:
 
 ```
-~/.config/aether/custom/myapp/
+~/.config/albino/custom/myapp/
 ├── config.json      # Required
 ├── theme.conf       # Your template
 └── post-apply.sh    # Optional script

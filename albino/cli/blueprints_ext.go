@@ -6,13 +6,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"aether/internal/blueprint"
+	"albino/internal/blueprint"
 )
 
 func runShowBlueprint(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --show-blueprint <name>"
+		msg := "Usage: albino --show-blueprint <name>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -81,7 +81,7 @@ func runShowBlueprint(args []string) int {
 func runDeleteBlueprint(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --delete-blueprint <name>"
+		msg := "Usage: albino --delete-blueprint <name>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -116,7 +116,7 @@ func runExportBlueprint(args []string) int {
 	outputPath, args := parseFlag(args, "--output")
 
 	if len(args) == 0 {
-		msg := "Usage: aether --export-blueprint <name> [--output <path>]"
+		msg := "Usage: albino --export-blueprint <name> [--output <path>]"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}

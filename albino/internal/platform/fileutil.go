@@ -106,7 +106,7 @@ func writeFileAtomic(path string, content io.Reader, perm os.FileMode) (err erro
 		if _, err := rand.Read(suffix[:]); err != nil {
 			return err
 		}
-		tempPath := filepath.Join(filepath.Dir(path), fmt.Sprintf(".aether-%x.tmp", suffix))
+		tempPath := filepath.Join(filepath.Dir(path), fmt.Sprintf(".albino-%x.tmp", suffix))
 		// O_EXCL prevents collisions; creation with perm also respects the umask.
 		temp, err = os.OpenFile(tempPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, perm)
 		if !os.IsExist(err) {

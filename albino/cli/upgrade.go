@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"aether/internal/update"
+	"albino/internal/update"
 )
 
 func runUpgrade(args []string) int {
@@ -14,7 +14,7 @@ func runUpgrade(args []string) int {
 		return 1
 	}
 	if len(args) > 0 {
-		fmt.Fprintln(os.Stderr, "Usage: aether upgrade")
+		fmt.Fprintln(os.Stderr, "Usage: albino upgrade")
 		return 1
 	}
 	if Version == "dev" {
@@ -28,15 +28,15 @@ func runUpgrade(args []string) int {
 		return 1
 	}
 	if !release.UpdateAvailable {
-		fmt.Printf("Aether %s is already up to date.\n", release.CurrentVersion)
+		fmt.Printf("Albino %s is already up to date.\n", release.CurrentVersion)
 		return 0
 	}
 
-	fmt.Printf("Upgrading Aether %s to %s...\n", release.CurrentVersion, release.LatestVersion)
+	fmt.Printf("Upgrading Albino %s to %s...\n", release.CurrentVersion, release.LatestVersion)
 	if err := update.Upgrade(context.Background(), release, os.Stdout, os.Stderr); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return 1
 	}
-	fmt.Printf("Aether %s installed. Restart Aether to use the new version.\n", release.LatestVersion)
+	fmt.Printf("Albino %s installed. Restart Albino to use the new version.\n", release.LatestVersion)
 	return 0
 }

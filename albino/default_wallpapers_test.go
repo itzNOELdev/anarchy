@@ -15,7 +15,7 @@ func TestInstallDefaultWallpapers(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	dir := filepath.Join(home, "Wallpapers", "Aether")
+	dir := filepath.Join(home, "Wallpapers", "Albino")
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -24,7 +24,7 @@ func TestInstallDefaultWallpapers(t *testing.T) {
 		t.Fatalf("bundled wallpaper count = %d; want %d", got, want)
 	}
 
-	path := filepath.Join(dir, "aether-dark-2k.jpg")
+	path := filepath.Join(dir, "albino-dark-2k.jpg")
 	if err := os.WriteFile(path, []byte("custom"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestInstallDefaultWallpapersUsesConfiguredFolder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	entries, err := os.ReadDir(filepath.Join(folder, "Aether"))
+	entries, err := os.ReadDir(filepath.Join(folder, "Albino"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -3,7 +3,7 @@ package extraction
 import (
 	"math"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // oklchRule shapes an OKLCH color into a mode-specific output.

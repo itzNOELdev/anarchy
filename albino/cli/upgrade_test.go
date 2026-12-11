@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"aether/internal/update"
+	"albino/internal/update"
 )
 
-// Run with -ldflags '-X aether/internal/update.packageUpdateCommand=omarchy-update'.
+// Run with -ldflags '-X albino/internal/update.packageUpdateCommand=anarchy-update'.
 func TestManagedUpgradeBeforeDevVersion(t *testing.T) {
 	if update.UpdateCommand() == "" {
 		t.Skip("run with the package update linker flag")

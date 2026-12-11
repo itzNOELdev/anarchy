@@ -14,7 +14,7 @@ beforeEach(() => {
         latestVersion: '',
         releaseURL: '',
         updateAvailable: false,
-        updateCommand: 'omarchy-update',
+        updateCommand: 'anarchy-update',
     });
     vi.mocked(StartUpgrade).mockReset();
 });

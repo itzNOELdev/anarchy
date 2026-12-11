@@ -17,7 +17,7 @@ func TestRetireLegacyGTKStylesheetsHandlesLinkToGeneratedFile(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", configDir)
 
-	generatedPath := filepath.Join(configDir, "aether", "theme", "gtk.css")
+	generatedPath := filepath.Join(configDir, "albino", "theme", "gtk.css")
 	installedPath := filepath.Join(configDir, "gtk-3.0", "gtk.css")
 	legacyCSS := []byte("/* " + legacyGTKMarker + " */\n")
 	userCSS := []byte("window { color: red; }\n")
@@ -45,7 +45,7 @@ func TestRetireLegacyGTKStylesheetsHandlesLinkToGeneratedFile(t *testing.T) {
 	}
 	assertTestFileContents(t, generatedPath, userCSS)
 	assertTestFileContents(t, installedPath+".backup", userCSS)
-	assertTestFileContents(t, installedPath+".aether-legacy", legacyCSS)
+	assertTestFileContents(t, installedPath+".albino-legacy", legacyCSS)
 }
 
 func TestRetireLegacyGTKStylesheetRestoresUserBackup(t *testing.T) {
@@ -67,7 +67,7 @@ func TestRetireLegacyGTKStylesheetRestoresUserBackup(t *testing.T) {
 	}
 	assertTestFileContents(t, path, userCSS)
 	assertTestFileContents(t, backupPath, userCSS)
-	assertTestFileContents(t, path+".aether-legacy", legacyCSS)
+	assertTestFileContents(t, path+".albino-legacy", legacyCSS)
 }
 
 func TestRetireLegacyGTKStylesheetLeavesUnownedFile(t *testing.T) {
@@ -85,7 +85,7 @@ func TestRetireLegacyGTKStylesheetLeavesUnownedFile(t *testing.T) {
 	assertTestFileContents(t, path, userCSS)
 }
 
-func TestRetireLegacyGTKStylesheetDoesNotRestoreAetherBackup(t *testing.T) {
+func TestRetireLegacyGTKStylesheetDoesNotRestoreAlbinoBackup(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "gtk.css")
 	legacyCSS := []byte("/* " + legacyGTKMarker + " */\n")
@@ -103,7 +103,7 @@ func TestRetireLegacyGTKStylesheetDoesNotRestoreAetherBackup(t *testing.T) {
 		t.Fatalf("active stylesheet still exists: %v", err)
 	}
 	assertTestFileContents(t, path+".backup", legacyCSS)
-	assertTestFileContents(t, path+".aether-legacy", legacyCSS)
+	assertTestFileContents(t, path+".albino-legacy", legacyCSS)
 }
 
 func TestRetireLegacyGTKStylesheetDoesNotFollowBackupSymlink(t *testing.T) {
@@ -129,7 +129,7 @@ func TestRetireLegacyGTKStylesheetDoesNotFollowBackupSymlink(t *testing.T) {
 		t.Fatalf("active stylesheet still exists: %v", err)
 	}
 	assertTestFileContents(t, target, userCSS)
-	assertTestFileContents(t, path+".aether-legacy", legacyCSS)
+	assertTestFileContents(t, path+".albino-legacy", legacyCSS)
 }
 
 func TestRetireLegacyGTKSymlinkRestoresTarget(t *testing.T) {
@@ -160,7 +160,7 @@ func TestRetireLegacyGTKSymlinkRestoresTarget(t *testing.T) {
 	}
 	assertTestFileContents(t, target, userCSS)
 	assertTestFileContents(t, path+".backup", userCSS)
-	assertTestFileContents(t, path+".aether-legacy", legacyCSS)
+	assertTestFileContents(t, path+".albino-legacy", legacyCSS)
 }
 
 func writeTestFile(t *testing.T, path string, data []byte) {

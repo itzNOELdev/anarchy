@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"aether/internal/blueprint"
-	"aether/internal/icontheme"
-	"aether/internal/pending"
+	"albino/internal/blueprint"
+	"albino/internal/icontheme"
+	"albino/internal/pending"
 )
 
 func TestShowBlueprintPrintsIconTheme(t *testing.T) {

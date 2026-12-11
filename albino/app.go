@@ -11,22 +11,22 @@ import (
 	"runtime"
 	"strings"
 
-	"aether/internal/batch"
-	"aether/internal/blueprint"
-	"aether/internal/color"
-	"aether/internal/extraction"
-	"aether/internal/favexport"
-	"aether/internal/favorites"
-	"aether/internal/githubsource"
-	"aether/internal/icontheme"
-	"aether/internal/omarchy"
-	"aether/internal/platform"
-	"aether/internal/template"
-	"aether/internal/theme"
-	"aether/internal/update"
-	"aether/internal/wallhaven"
-	"aether/internal/wallpaper"
-	"aether/ipc"
+	"albino/internal/batch"
+	"albino/internal/blueprint"
+	"albino/internal/color"
+	"albino/internal/extraction"
+	"albino/internal/favexport"
+	"albino/internal/favorites"
+	"albino/internal/githubsource"
+	"albino/internal/icontheme"
+	"albino/internal/anarchy"
+	"albino/internal/platform"
+	"albino/internal/template"
+	"albino/internal/theme"
+	"albino/internal/update"
+	"albino/internal/wallhaven"
+	"albino/internal/wallpaper"
+	"albino/ipc"
 
 	wailsrt "github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -144,7 +144,7 @@ func (a *App) startup(ctx context.Context) {
 		log.Printf("install default wallpapers: %v", err)
 	}
 	if err := platform.EnsureURLHandler(ctx); err != nil {
-		log.Printf("register aether:// handler: %v", err)
+		log.Printf("register albino:// handler: %v", err)
 	}
 	a.themeWatcher.Start(ctx)
 
@@ -157,7 +157,7 @@ func (a *App) startup(ctx context.Context) {
 	}
 
 	// Pick up a one-click import that was staged before the GUI started
-	// (e.g. browser clicked aether:// while Aether was closed).
+	// (e.g. browser clicked albino:// while Albino was closed).
 	a.loadPendingImport()
 }
 
@@ -249,7 +249,7 @@ func (a *App) SetExtractionMode(mode string) {
 }
 
 // SyncStateRequest mirrors the frontend editor state into Go so IPC readers
-// (`aether status`, etc.) reflect live edits without requiring Apply.
+// (`albino status`, etc.) reflect live edits without requiring Apply.
 type SyncStateRequest struct {
 	Palette          []string                     `json:"palette"`
 	WallpaperPath    string                       `json:"wallpaperPath"`
@@ -446,12 +446,12 @@ func (a *App) SaveAndApplyTheme(req SaveAndApplyThemeRequest) (*theme.ApplyResul
 		state.AppOverrides = make(map[string]map[string]string)
 	}
 
-	isOmarchy := theme.IsOmarchyInstalled()
+	isAnarchy := theme.IsAnarchyInstalled()
 	targetDir := filepath.Join(platform.SavedThemesDir(), name)
-	if isOmarchy {
-		targetDir = filepath.Join(omarchy.UserThemesDir(), name)
-		if !req.UpdateExisting && omarchy.ThemeExists(name) {
-			return nil, fmt.Errorf("Omarchy theme %q already exists", name)
+	if isAnarchy {
+		targetDir = filepath.Join(anarchy.UserThemesDir(), name)
+		if !req.UpdateExisting && anarchy.ThemeExists(name) {
+			return nil, fmt.Errorf("Anarchy theme %q already exists", name)
 		}
 	}
 	if _, err := os.Stat(targetDir); err == nil {
@@ -461,8 +461,8 @@ func (a *App) SaveAndApplyTheme(req SaveAndApplyThemeRequest) (*theme.ApplyResul
 	} else if !os.IsNotExist(err) {
 		return nil, fmt.Errorf("check theme folder: %w", err)
 	}
-	if isOmarchy {
-		return a.writer.SaveAndApplyOmarchyTheme(state, req.Settings, name)
+	if isAnarchy {
+		return a.writer.SaveAndApplyAnarchyTheme(state, req.Settings, name)
 	}
 	if err := a.writer.GenerateOnly(state, req.Settings, targetDir); err != nil {
 		return nil, fmt.Errorf("save theme: %w", err)
@@ -473,12 +473,12 @@ func (a *App) SaveAndApplyTheme(req SaveAndApplyThemeRequest) (*theme.ApplyResul
 // ThemeFolderExists checks the output adapter's destination for a saved theme.
 func (a *App) ThemeFolderExists(name string) bool {
 	name = strings.ToLower(strings.TrimSpace(name))
-	if !theme.ValidOmarchyThemeName(name) {
+	if !theme.ValidAnarchyThemeName(name) {
 		return false
 	}
 	root := platform.SavedThemesDir()
-	if omarchy.IsInstalled() {
-		root = omarchy.UserThemesDir()
+	if anarchy.IsInstalled() {
+		root = anarchy.UserThemesDir()
 	}
 	info, err := os.Stat(filepath.Join(root, name))
 	return err == nil && info.IsDir()
@@ -508,10 +508,10 @@ func (a *App) ApplyWallpaperOnly(path string) error {
 	if err := wallpaper.ValidateImageFile(path); err != nil {
 		return err
 	}
-	return omarchy.SetBackground(path)
+	return anarchy.SetBackground(path)
 }
 
-// ClearTheme removes the Aether theme and reverts to the default.
+// ClearTheme removes the Albino theme and reverts to the default.
 func (a *App) ClearTheme() error {
 	return theme.ClearTheme()
 }
@@ -857,7 +857,7 @@ func (a *App) favoriteItems(paths []string) []favexport.Item {
 
 const wallpaperFolderSetting = "wallpaperFolder"
 
-// GetSettings reads saved app settings from ~/.config/aether/settings.json.
+// GetSettings reads saved app settings from ~/.config/albino/settings.json.
 func (a *App) GetSettings() map[string]interface{} {
 	config := readConfigJSON("settings.json")
 	if config == nil {
@@ -867,7 +867,7 @@ func (a *App) GetSettings() map[string]interface{} {
 	return config
 }
 
-// SaveSettings writes app settings to ~/.config/aether/settings.json.
+// SaveSettings writes app settings to ~/.config/albino/settings.json.
 func (a *App) SaveSettings(config map[string]interface{}) error {
 	return writeConfigJSON("settings.json", config)
 }
@@ -907,12 +907,12 @@ func (a *App) ChooseWallpaperFolder() (string, error) {
 // Wallpaper Tags
 // ---------------------------------------------------------------------------
 
-// GetWallpaperTags reads wallpaper tags from ~/.config/aether/tags.json.
+// GetWallpaperTags reads wallpaper tags from ~/.config/albino/tags.json.
 func (a *App) GetWallpaperTags() map[string]interface{} {
 	return readConfigJSON("tags.json")
 }
 
-// SaveWallpaperTags writes wallpaper tags to ~/.config/aether/tags.json.
+// SaveWallpaperTags writes wallpaper tags to ~/.config/albino/tags.json.
 func (a *App) SaveWallpaperTags(tags map[string]interface{}) error {
 	return writeConfigJSON("tags.json", tags)
 }
@@ -945,12 +945,12 @@ func (a *App) SetWallhavenAPIKey(key string) {
 	a.wallhaven.SetAPIKey(key)
 }
 
-// GetWallhavenConfig reads the saved wallhaven settings from ~/.config/aether/wallhaven.json.
+// GetWallhavenConfig reads the saved wallhaven settings from ~/.config/albino/wallhaven.json.
 func (a *App) GetWallhavenConfig() map[string]interface{} {
 	return readConfigJSON("wallhaven.json")
 }
 
-// SaveWallhavenConfig writes wallhaven settings to ~/.config/aether/wallhaven.json.
+// SaveWallhavenConfig writes wallhaven settings to ~/.config/albino/wallhaven.json.
 func (a *App) SaveWallhavenConfig(config map[string]interface{}) error {
 	return writeConfigJSON("wallhaven.json", config)
 }
@@ -1001,31 +1001,31 @@ func (a *App) IsPreviewCached(path string) bool {
 }
 
 // ---------------------------------------------------------------------------
-// Omarchy Themes
+// Anarchy Themes
 // ---------------------------------------------------------------------------
 
-// LoadOmarchyThemes discovers all installed Omarchy themes.
-func (a *App) LoadOmarchyThemes() ([]omarchy.Theme, error) {
-	return omarchy.LoadAllThemes()
+// LoadAnarchyThemes discovers all installed Anarchy themes.
+func (a *App) LoadAnarchyThemes() ([]anarchy.Theme, error) {
+	return anarchy.LoadAllThemes()
 }
 
-// ApplyOmarchyThemeByName activates an existing theme through Omarchy without
-// processing it through Aether templates.
-func (a *App) ApplyOmarchyThemeByName(name string) error {
-	if !omarchy.ThemeExists(name) {
-		return fmt.Errorf("Omarchy theme %q is available for editing only", name)
+// ApplyAnarchyThemeByName activates an existing theme through Anarchy without
+// processing it through Albino templates.
+func (a *App) ApplyAnarchyThemeByName(name string) error {
+	if !anarchy.ThemeExists(name) {
+		return fmt.Errorf("Anarchy theme %q is available for editing only", name)
 	}
-	return omarchy.ActivateTheme(name, "")
+	return anarchy.ActivateTheme(name, "")
 }
 
-// IsOmarchyInstalled returns true if the current system has Omarchy.
-func (a *App) IsOmarchyInstalled() bool {
-	return omarchy.IsInstalled()
+// IsAnarchyInstalled returns true if the current system has Anarchy.
+func (a *App) IsAnarchyInstalled() bool {
+	return anarchy.IsInstalled()
 }
 
-// GetOmarchyCapabilities returns native Omarchy availability and state.
-func (a *App) GetOmarchyCapabilities() omarchy.Capabilities {
-	return omarchy.DetectCapabilities()
+// GetAnarchyCapabilities returns native Anarchy availability and state.
+func (a *App) GetAnarchyCapabilities() anarchy.Capabilities {
+	return anarchy.DetectCapabilities()
 }
 
 // ---------------------------------------------------------------------------
@@ -1156,7 +1156,7 @@ type ExportThemeRequest struct {
 	AdditionalImages []string                     `json:"additionalImages"`
 	ExtendedColors   map[string]string            `json:"extendedColors"`
 	NativeColors     map[string]string            `json:"nativeColors"`
-	InstallToOmarchy bool                         `json:"installToOmarchy"`
+	InstallToAnarchy bool                         `json:"installToAnarchy"`
 	AppOverrides     map[string]map[string]string `json:"appOverrides"`
 	IconTheme        icontheme.Selection          `json:"iconTheme"`
 }
@@ -1172,11 +1172,11 @@ var allExportableApps = map[string]bool{
 
 // ExportTheme exports the current theme to a user-chosen directory.
 func (a *App) ExportTheme(req ExportThemeRequest) (string, error) {
-	// Sanitize the user-typed name. Omarchy's menu chokes on spaces and
+	// Sanitize the user-typed name. Anarchy's menu chokes on spaces and
 	// punctuation when selecting an entry, so the directory and symlink
-	// names need to be a slug regardless of installToOmarchy — the
+	// names need to be a slug regardless of installToAnarchy — the
 	// resulting export folder is also more portable that way.
-	slug := omarchy.SlugifyThemeName(req.Name)
+	slug := anarchy.SlugifyThemeName(req.Name)
 	if slug == "" {
 		return "", fmt.Errorf("theme name must contain letters or digits")
 	}
@@ -1187,17 +1187,17 @@ func (a *App) ExportTheme(req ExportThemeRequest) (string, error) {
 	if err != nil || dir == "" {
 		return "", fmt.Errorf("export cancelled")
 	}
-	isOmarchy := theme.IsOmarchyInstalled()
+	isAnarchy := theme.IsAnarchyInstalled()
 	linkPath := ""
-	if req.InstallToOmarchy && isOmarchy {
-		if omarchy.ThemeExists(slug) {
-			return "", fmt.Errorf("Omarchy theme %q already exists", slug)
+	if req.InstallToAnarchy && isAnarchy {
+		if anarchy.ThemeExists(slug) {
+			return "", fmt.Errorf("Anarchy theme %q already exists", slug)
 		}
-		linkPath = filepath.Join(platform.OmarchyThemesDir(), slug)
+		linkPath = filepath.Join(platform.AnarchyThemesDir(), slug)
 		if _, err := os.Lstat(linkPath); err == nil {
-			return "", fmt.Errorf("Omarchy theme %q already exists", slug)
+			return "", fmt.Errorf("Anarchy theme %q already exists", slug)
 		} else if !os.IsNotExist(err) {
-			return "", fmt.Errorf("inspect Omarchy theme %q: %w", slug, err)
+			return "", fmt.Errorf("inspect Anarchy theme %q: %w", slug, err)
 		}
 	}
 
@@ -1243,10 +1243,10 @@ func (a *App) ExportTheme(req ExportThemeRequest) (string, error) {
 		ExcludedApps:  excluded,
 	}
 
-	exportDir := filepath.Join(dir, "omarchy-"+slug+"-theme")
+	exportDir := filepath.Join(dir, "anarchy-"+slug+"-theme")
 	var exportErr error
-	if isOmarchy {
-		exportErr = a.writer.GenerateOmarchyV4Only(state, settings, exportDir)
+	if isAnarchy {
+		exportErr = a.writer.GenerateAnarchyV4Only(state, settings, exportDir)
 	} else {
 		exportErr = a.writer.GenerateOnly(state, settings, exportDir)
 	}
@@ -1254,14 +1254,14 @@ func (a *App) ExportTheme(req ExportThemeRequest) (string, error) {
 		return "", fmt.Errorf("export failed: %w", exportErr)
 	}
 
-	if req.InstallToOmarchy && isOmarchy {
+	if req.InstallToAnarchy && isAnarchy {
 		if err := platform.EnsureDir(filepath.Dir(linkPath)); err != nil {
-			return "", fmt.Errorf("create Omarchy themes directory: %w", err)
+			return "", fmt.Errorf("create Anarchy themes directory: %w", err)
 		}
 		if err := os.Symlink(exportDir, linkPath); err != nil {
-			return "", fmt.Errorf("install Omarchy theme: %w", err)
+			return "", fmt.Errorf("install Anarchy theme: %w", err)
 		}
-		log.Printf("Installed as Omarchy theme: %s -> %s", linkPath, exportDir)
+		log.Printf("Installed as Anarchy theme: %s -> %s", linkPath, exportDir)
 	}
 
 	return exportDir, nil
@@ -1412,7 +1412,7 @@ func (a *App) GetTemplateColors() map[string][]string {
 
 	for _, f := range files {
 		appName := theme.GetAppNameFromFileName(f)
-		if omarchy.IsInstalled() && !theme.SupportsOmarchyOverride(appName) {
+		if anarchy.IsInstalled() && !theme.SupportsAnarchyOverride(appName) {
 			continue
 		}
 		content, err := template.ReadTemplate(EmbeddedTemplates, "templates", f)
@@ -1430,8 +1430,8 @@ func (a *App) GetTemplateColors() map[string][]string {
 		}
 	}
 
-	// Aether's own templates are internal and should not be user-overridable
-	delete(appColorSets, "aether")
+	// Albino's own templates are internal and should not be user-overridable
+	delete(appColorSets, "albino")
 
 	result := make(map[string][]string, len(appColorSets))
 	for app, colorSet := range appColorSets {

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"aether/internal/platform"
-	"aether/internal/wallpaper"
+	"albino/internal/platform"
+	"albino/internal/wallpaper"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

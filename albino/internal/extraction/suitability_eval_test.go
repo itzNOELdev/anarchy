@@ -3,12 +3,12 @@ package extraction
 // Suitability evaluation harness. Not a unit test in the usual sense: it samples
 // real wallpapers, runs the (cache-bypassed) extraction pipeline, scores how well
 // each palette suits its source image, and renders contact sheets for visual
-// inspection. Guarded behind AETHER_EVAL=1 so `make test` stays fast/clean.
+// inspection. Guarded behind ALBINO_EVAL=1 so `make test` stays fast/clean.
 //
-//	AETHER_EVAL=1 AETHER_EVAL_LIST=/tmp/all_wp.txt AETHER_EVAL_N=100 \
+//	ALBINO_EVAL=1 ALBINO_EVAL_LIST=/tmp/all_wp.txt ALBINO_EVAL_N=100 \
 //	  go test ./internal/extraction/ -run TestSuitabilityEval -v -timeout 600s
 //
-// Outputs to /tmp/aether-eval/: per-image composites, contact sheets (sheet_*.png),
+// Outputs to /tmp/albino-eval/: per-image composites, contact sheets (sheet_*.png),
 // and report.txt (worst-first) + report.csv.
 
 import (
@@ -24,7 +24,7 @@ import (
 	"strings"
 	"testing"
 
-	acolor "aether/internal/color"
+	acolor "albino/internal/color"
 
 	"golang.org/x/image/draw"
 	"golang.org/x/image/font"
@@ -58,14 +58,14 @@ type evalResult struct {
 }
 
 func TestSuitabilityEval(t *testing.T) {
-	if os.Getenv("AETHER_EVAL") != "1" {
-		t.Skip("set AETHER_EVAL=1 to run the suitability evaluation harness")
+	if os.Getenv("ALBINO_EVAL") != "1" {
+		t.Skip("set ALBINO_EVAL=1 to run the suitability evaluation harness")
 	}
-	listPath := envOr("AETHER_EVAL_LIST", "/tmp/all_wp.txt")
-	n := envInt("AETHER_EVAL_N", 100)
-	lightMode := os.Getenv("AETHER_EVAL_LIGHT") == "1"
-	outDir := envOr("AETHER_EVAL_OUT", "/tmp/aether-eval")
-	excludePath := os.Getenv("AETHER_EVAL_EXCLUDE") // optional: paths to skip (disjoint batches)
+	listPath := envOr("ALBINO_EVAL_LIST", "/tmp/all_wp.txt")
+	n := envInt("ALBINO_EVAL_N", 100)
+	lightMode := os.Getenv("ALBINO_EVAL_LIGHT") == "1"
+	outDir := envOr("ALBINO_EVAL_OUT", "/tmp/albino-eval")
+	excludePath := os.Getenv("ALBINO_EVAL_EXCLUDE") // optional: paths to skip (disjoint batches)
 	_ = os.MkdirAll(outDir, 0o755)
 
 	paths := sampleN(t, listPath, n, loadExclude(excludePath))

@@ -128,14 +128,14 @@ func TestAtomicWritesPreserveDestinationSymlink(t *testing.T) {
 }
 
 func TestAtomicWritePermissionsRespectUmask(t *testing.T) {
-	if os.Getenv("AETHER_TEST_UMASK") != "1" {
+	if os.Getenv("ALBINO_TEST_UMASK") != "1" {
 		// Umask is process-wide, so change it only in a dedicated subprocess.
 		shell, err := exec.LookPath("sh")
 		if err != nil {
 			t.Skip("requires a POSIX shell")
 		}
 		cmd := exec.Command(shell, "-c", `umask 027; exec "$1" -test.run '^TestAtomicWritePermissionsRespectUmask$'`, "sh", os.Args[0])
-		cmd.Env = append(os.Environ(), "AETHER_TEST_UMASK=1")
+		cmd.Env = append(os.Environ(), "ALBINO_TEST_UMASK=1")
 		if output, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("umask test failed: %v\n%s", err, output)
 		}
@@ -215,7 +215,7 @@ func TestWriteFileAtomicReportsCleanupFailure(t *testing.T) {
 	}
 	readErr := errors.New("source read failed")
 	reader := fileReaderFunc(func(p []byte) (int, error) {
-		paths, err := filepath.Glob(filepath.Join(dir, ".aether-*.tmp"))
+		paths, err := filepath.Glob(filepath.Join(dir, ".albino-*.tmp"))
 		if err != nil || len(paths) != 1 {
 			t.Fatalf("expected one same-directory temporary file: %v, %v", paths, err)
 		}
@@ -456,7 +456,7 @@ func assertFileContent(t *testing.T, path, want string) {
 
 func assertNoAtomicTemps(t *testing.T, dir string) {
 	t.Helper()
-	paths, err := filepath.Glob(filepath.Join(dir, ".aether-*.tmp"))
+	paths, err := filepath.Glob(filepath.Join(dir, ".albino-*.tmp"))
 	if err != nil {
 		t.Fatal(err)
 	}

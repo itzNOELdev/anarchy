@@ -24,7 +24,7 @@ import {
     extractColors,
     saveThemeAsNew,
 } from '$lib/actions/themeActions';
-import {getOmarchyAvailable} from '$lib/stores/omarchy.svelte';
+import {getAnarchyAvailable} from '$lib/stores/anarchy.svelte';
 
 export type Command = {
     id: string;
@@ -85,11 +85,11 @@ export function buildCommands(): Command[] {
         },
         {
             id: 'nav.system',
-            label: 'Go to Omarchy',
+            label: 'Go to Anarchy',
             category: 'Navigate',
-            keywords: 'themes omarchy',
+            keywords: 'themes anarchy',
             run: () => setActiveTab('system'),
-            visible: getOmarchyAvailable,
+            visible: getAnarchyAvailable,
         },
         {
             id: 'nav.settings',

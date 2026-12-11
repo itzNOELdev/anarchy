@@ -14,7 +14,7 @@ import (
 	xdraw "golang.org/x/image/draw"
 	_ "golang.org/x/image/webp" // register WebP decoder
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 // Heavy-blur variant generation. The blurred file is what gets applied as

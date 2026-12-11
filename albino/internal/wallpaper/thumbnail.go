@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/image/draw"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 const thumbnailSize = 300
@@ -27,7 +27,7 @@ func cachePath(imagePath, suffix string) string {
 
 // GetThumbnail returns a cached thumbnail path for the given image, generating
 // it if the cache entry is missing or stale. The thumbnail is a 300x300 PNG
-// stored in ~/.cache/aether/thumbnails/.
+// stored in ~/.cache/albino/thumbnails/.
 func GetThumbnail(imagePath string) (string, error) {
 	thumbPath := cachePath(imagePath, "")
 

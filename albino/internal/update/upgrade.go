@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 // Upgrade installs the latest GitHub release. It is intended for a terminal,
@@ -20,7 +20,7 @@ func Upgrade(ctx context.Context, release Release, stdout, stderr io.Writer) err
 		return err
 	}
 	if !release.UpdateAvailable {
-		fmt.Fprintf(stdout, "Aether %s is already up to date.\n", release.CurrentVersion)
+		fmt.Fprintf(stdout, "Albino %s is already up to date.\n", release.CurrentVersion)
 		return nil
 	}
 	if runtime.GOOS != "linux" {
@@ -85,12 +85,12 @@ func isDebianPackageInstalled(ctx context.Context) bool {
 	if !commandExists("dpkg-query") {
 		return false
 	}
-	cmd := exec.CommandContext(ctx, "dpkg-query", "-W", "-f=${Status}", "aether")
+	cmd := exec.CommandContext(ctx, "dpkg-query", "-W", "-f=${Status}", "albino")
 	return cmd.Run() == nil
 }
 
 func installDebianPackage(ctx context.Context, release Release, stdout, stderr io.Writer) error {
-	assetName := fmt.Sprintf("aether_%s_%s.deb", release.LatestVersion, debianArch())
+	assetName := fmt.Sprintf("albino_%s_%s.deb", release.LatestVersion, debianArch())
 	packageURL := release.assetURL(assetName)
 	if packageURL == "" {
 		return fmt.Errorf("release %s does not include %s", release.LatestVersion, assetName)
@@ -109,7 +109,7 @@ func installDebianPackage(ctx context.Context, release Release, stdout, stderr i
 }
 
 func installStandaloneBinary(ctx context.Context, release Release, stdout, stderr io.Writer) error {
-	assetName := fmt.Sprintf("aether-linux-%s", runtime.GOARCH)
+	assetName := fmt.Sprintf("albino-linux-%s", runtime.GOARCH)
 	binaryURL := release.assetURL(assetName)
 	if binaryURL == "" {
 		return fmt.Errorf("release %s does not include %s", release.LatestVersion, assetName)
@@ -139,9 +139,9 @@ func installStandaloneBinary(ctx context.Context, release Release, stdout, stder
 
 func registerURLHandler(ctx context.Context, stdout, stderr io.Writer) error {
 	if err := platform.EnsureURLHandler(ctx); err != nil {
-		return fmt.Errorf("register aether:// handler: %w", err)
+		return fmt.Errorf("register albino:// handler: %w", err)
 	}
-	fmt.Fprintln(stdout, "Registered aether:// as the default protocol handler.")
+	fmt.Fprintln(stdout, "Registered albino:// as the default protocol handler.")
 	return nil
 }
 
@@ -166,7 +166,7 @@ func downloadAsset(ctx context.Context, url, name string) (string, func(), error
 		return "", nil, fmt.Errorf("download %s: GitHub returned %s", name, response.Status)
 	}
 
-	dir, err := os.MkdirTemp("", "aether-upgrade-*")
+	dir, err := os.MkdirTemp("", "albino-upgrade-*")
 	if err != nil {
 		return "", nil, fmt.Errorf("create temporary directory: %w", err)
 	}

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 // customAppConfig represents the config.json structure inside a custom app folder.
@@ -18,16 +18,16 @@ type customAppConfig struct {
 	Destination string `json:"destination"`
 }
 
-// ProcessCustomApps scans ~/.config/aether/custom/ for app-specific templates,
+// ProcessCustomApps scans ~/.config/albino/custom/ for app-specific templates,
 // processes each template with variable substitution, writes the output to
 // themeDir, creates destination symlinks, and runs any post-apply.sh scripts.
 // App failures are collected and returned; failed installs never run their hook.
 //
 // Directory structure expected:
 //
-//	~/.config/aether/custom/
+//	~/.config/albino/custom/
 //	  cava/
-//	    config.json      -> {"template": "theme.ini", "destination": "~/.config/cava/themes/aether"}
+//	    config.json      -> {"template": "theme.ini", "destination": "~/.config/cava/themes/albino"}
 //	    theme.ini        -> Template file with {color} variables
 //	    post-apply.sh    -> Optional script to run after apply
 func ProcessCustomApps(themeDir string, variables map[string]string) error {
@@ -123,7 +123,7 @@ func processCustomApp(appPath, appName, themeDir string, variables map[string]st
 }
 
 // ReadCustomOverride checks if a custom override template exists for the given
-// file name in ~/.config/aether/custom/. If found, returns its content and true.
+// file name in ~/.config/albino/custom/. If found, returns its content and true.
 // If not found, returns empty string and false.
 func ReadCustomOverride(fileName string) (string, bool) {
 	customPath := filepath.Join(platform.CustomDir(), fileName)

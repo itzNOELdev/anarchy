@@ -1,16 +1,16 @@
 
 
 <p align="center">
-  <img src="icon.png" alt="Aether Icon" width="256" height="256">
+  <img src="icon.png" alt="Albino Icon" width="256" height="256">
 </p>
 
 https://github.com/user-attachments/assets/58bb3de6-d425-4f8e-a01c-79da7a26a9f0
 
-# Aether
+# Albino
 
-A visual theming application for [Omarchy](https://omarchy.org). Extract colors from wallpapers and apply cohesive themes across your entire desktop.
+A visual theming application for [Anarchy](https://anarchy.org). Extract colors from wallpapers and apply cohesive themes across your entire desktop.
 
-> **Not using Omarchy?** Aether works standalone on any Linux desktop. See the [Standalone Guide](docs/standalone.md) for setup.
+> **Not using Anarchy?** Albino works standalone on any Linux desktop. See the [Standalone Guide](docs/standalone.md) for setup.
 
 ## Features
 
@@ -52,7 +52,7 @@ A visual theming application for [Omarchy](https://omarchy.org). Extract colors 
 ### Install (Arch Linux)
 
 ```bash
-yay -S aether
+yay -S albino
 ```
 
 ### Install (Debian / Ubuntu)
@@ -60,7 +60,7 @@ yay -S aether
 Download the `.deb` from the [latest release](https://github.com/omacom/aether/releases/latest):
 
 ```bash
-sudo dpkg -i aether_*.deb
+sudo dpkg -i albino_*.deb
 sudo apt-get install -f
 ```
 
@@ -74,17 +74,17 @@ sudo pacman -S go webkit2gtk
 sudo apt install golang libgtk-3-dev libwebkit2gtk-4.1-dev
 
 git clone https://github.com/omacom/aether.git
-cd aether && make build
+cd albino && make build
 ```
 
 ### Package-managed installs
 
-When pacman owns the `aether` binary, Aether does not check for releases or upgrade itself. `aether upgrade` prints the update command instead: `omarchy-update`, `yay -Syu`, `paru -Syu` or `sudo pacman -Syu`.
+When pacman owns the `albino` binary, Albino does not check for releases or upgrade itself. `albino upgrade` prints the update command instead: `anarchy-update`, `yay -Syu`, `paru -Syu` or `sudo pacman -Syu`.
 
 To set this behavior in other packages, give the update command at build time:
 
 ```bash
-wails build -tags webkit2_41 -ldflags "-X 'aether/internal/update.packageUpdateCommand=sudo dnf upgrade aether'"
+wails build -tags webkit2_41 -ldflags "-X 'albino/internal/update.packageUpdateCommand=sudo dnf upgrade albino'"
 ```
 
 ### Basic Usage
@@ -96,25 +96,25 @@ wails build -tags webkit2_41 -ldflags "-X 'aether/internal/update.packageUpdateC
 
 ### Desktop Icon Themes
 
-Use the compact **Icons** control directly above **Accessibility** in the editor sidebar. Its switch enables or disables the existing Icons target, while the selection opens the installed-theme chooser. **Automatic** preserves Aether's color-matched Yaru output. An explicit choice writes the installed theme's directory ID; if that theme is later uninstalled, Aether keeps the saved ID and marks it as missing instead of silently replacing it. Disabling Icons omits `icons.theme` without erasing the choice.
+Use the compact **Icons** control directly above **Accessibility** in the editor sidebar. Its switch enables or disables the existing Icons target, while the selection opens the installed-theme chooser. **Automatic** preserves Albino's color-matched Yaru output. An explicit choice writes the installed theme's directory ID; if that theme is later uninstalled, Albino keeps the saved ID and marks it as missing instead of silently replacing it. Disabling Icons omits `icons.theme` without erasing the choice.
 
-The picker searches the standard user and system XDG icon roots and the legacy `~/.icons` root. **Refresh** rescans after you install a theme. Aether does not download or install icon themes.
+The picker searches the standard user and system XDG icon roots and the legacy `~/.icons` root. **Refresh** rescans after you install a theme. Albino does not download or install icon themes.
 
 ## CLI
 
 ```bash
-aether --generate ~/wallpaper.jpg
-aether --apply-blueprint "My Theme"
-aether --list-blueprints
+albino --generate ~/wallpaper.jpg
+albino --apply-blueprint "My Theme"
+albino --list-blueprints
 ```
 
-See `aether --help` for all options.
+See `albino --help` for all options.
 
 ## Local Development
 
 ```bash
 git clone https://github.com/omacom/aether.git
-cd aether
+cd albino
 
 # Install frontend dependencies
 cd frontend && npm install && cd ..
@@ -149,16 +149,16 @@ From `frontend/`, run `npm ci`, `npm run check`, `npm test`, and `npm run build`
 | [Blueprints](docs/blueprints.md) | Save and restore themes |
 | [Custom Templates](docs/custom-templates.md) | Add support for your apps |
 | [Custom Apps](docs/custom-apps.md) | Per-app template system |
-| [File System](docs/filesystem.md) | Where Aether stores files |
+| [File System](docs/filesystem.md) | Where Albino stores files |
 | [Remote Control](docs/remote-control.md) | IPC commands and AI integration |
-| [Protocol Handler](docs/protocol-handler.md) | Register `aether://` links |
-| [Omarchy Shell Plugins](docs/quickshell.md) | Native wallpaper and blueprint selectors |
-| [Standalone](docs/standalone.md) | Using Aether without Omarchy |
+| [Protocol Handler](docs/protocol-handler.md) | Register `albino://` links |
+| [Anarchy Shell Plugins](docs/quickshell.md) | Native wallpaper and blueprint selectors |
+| [Standalone](docs/standalone.md) | Using Albino without Anarchy |
 | [Troubleshooting](docs/troubleshooting.md) | Common issues |
 
 ## Complementary Projects
 
-- [omarchy-theme-hook](https://github.com/OldJobobo/thpm) - A clean solution to extend your Omarchy theme to other apps.
+- [anarchy-theme-hook](https://github.com/OldJobobo/thpm) - A clean solution to extend your Anarchy theme to other apps.
 - [waybar-themes](https://github.com/HANCORE-linux/waybar-themes) - Waybar themes by HANCORE.
 
 ## Contributing

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"aether/ipc"
+	"albino/ipc"
 )
 
 func TestRunIPCWallpaperPaths(t *testing.T) {
@@ -83,7 +83,7 @@ func TestRunIPCRejectsInvalidArgsBeforeSend(t *testing.T) {
 		args []string
 		want string
 	}{
-		{"no command", nil, "Usage: aether <command> [--json]"},
+		{"no command", nil, "Usage: albino <command> [--json]"},
 		{"extract mode", []string{"extract", "wallpaper.jpg", "--mode", "invalid"}, "Invalid extraction mode: invalid"},
 		{"extract empty mode", []string{"extract", "wallpaper.jpg", "--mode", ""}, "Invalid extraction mode: "},
 		{"extract missing mode", []string{"extract", "wallpaper.jpg", "--mode"}, "Invalid extraction mode: "},

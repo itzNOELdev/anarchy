@@ -44,7 +44,7 @@ func (transport *failingTransport) RoundTrip(*http.Request) (*http.Response, err
 
 func TestManagedCheckSkipsHTTP(t *testing.T) {
 	previousCommand := packageUpdateCommand
-	packageUpdateCommand = "omarchy-update"
+	packageUpdateCommand = "anarchy-update"
 	t.Cleanup(func() { packageUpdateCommand = previousCommand })
 	transport := &failingTransport{}
 	previous := http.DefaultTransport
@@ -58,7 +58,7 @@ func TestManagedCheckSkipsHTTP(t *testing.T) {
 	if transport.called {
 		t.Fatal("managed check made an HTTP request")
 	}
-	if release.CurrentVersion != "4.30.0" || release.UpdateCommand != "omarchy-update" || release.UpdateAvailable || release.LatestVersion != "" {
+	if release.CurrentVersion != "4.30.0" || release.UpdateCommand != "anarchy-update" || release.UpdateAvailable || release.LatestVersion != "" {
 		t.Errorf("managed release = %+v", release)
 	}
 }
@@ -71,7 +71,7 @@ func TestCheck(t *testing.T) {
 		_, _ = w.Write([]byte(`{
 			"tag_name": "v3.1.0",
 			"html_url": "https://github.com/omacom/aether/releases/tag/v3.1.0",
-			"assets": [{"name": "aether-linux-amd64", "browser_download_url": "https://example.com/aether"}]
+			"assets": [{"name": "albino-linux-amd64", "browser_download_url": "https://example.com/albino"}]
 		}`))
 	}))
 	defer server.Close()
@@ -86,7 +86,7 @@ func TestCheck(t *testing.T) {
 	if release.CurrentVersion != "3.0.0" || release.LatestVersion != "3.1.0" {
 		t.Errorf("versions = %q -> %q; want 3.0.0 -> 3.1.0", release.CurrentVersion, release.LatestVersion)
 	}
-	if got := release.assetURL("aether-linux-amd64"); got != "https://example.com/aether" {
+	if got := release.assetURL("albino-linux-amd64"); got != "https://example.com/albino" {
 		t.Errorf("assetURL() = %q; want download URL", got)
 	}
 }

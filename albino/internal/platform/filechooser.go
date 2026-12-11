@@ -62,7 +62,7 @@ func PortalOpenFile(ctx context.Context, opts FileChooserOptions) (string, error
 		return "", fmt.Errorf("connect to session bus: %w", err)
 	}
 
-	token := fmt.Sprintf("aether%d", portalRequestCounter.Add(1))
+	token := fmt.Sprintf("albino%d", portalRequestCounter.Add(1))
 	expected := portalRequestPath(conn.Names()[0], token)
 
 	// Subscribe before calling: the portal may answer before OpenFile returns.

@@ -1,8 +1,8 @@
-// Aether blueprint selector for the Omarchy shell overlay.
+// Albino blueprint selector for the Anarchy shell overlay.
 //
-// Reads `aether --list-blueprints --json`, shows a vertical list of
+// Reads `albino --list-blueprints --json`, shows a vertical list of
 // (name + 8-color palette swatch row) entries in a centered card, lets the
-// user filter by typing and apply via `aether --apply-blueprint <name>`.
+// user filter by typing and apply via `albino --apply-blueprint <name>`.
 // Closes itself on apply.
 //
 // Keyboard:
@@ -83,7 +83,7 @@ Item {
 
     Process {
         id: listProc
-        command: ["aether", "--list-blueprints", "--json"]
+        command: ["albino", "--list-blueprints", "--json"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -96,7 +96,7 @@ Item {
                         root.statusMsg = String(data.error);
                     }
                 } catch (e) {
-                    root.statusMsg = "aether --list-blueprints failed";
+                    root.statusMsg = "albino --list-blueprints failed";
                     console.warn("list parse:", e);
                 }
             }
@@ -108,7 +108,7 @@ Item {
         property string bpName: ""
 		property int forSession: 0
         running: false
-        command: ["aether", "--apply-blueprint", bpName]
+        command: ["albino", "--apply-blueprint", bpName]
         onExited: (code) => {
             root.applying = false;
 			if (applyProc.forSession !== root.sessionId) {

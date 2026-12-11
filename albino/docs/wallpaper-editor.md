@@ -15,14 +15,14 @@ The wallpaper editor and color extraction continue to use the original image.
 Use `Remove blur` to select the original image again.
 
 Blueprints store the source path and the blur choice.
-Aether recreates the cached variant when needed.
+Albino recreates the cached variant when needed.
 Saved theme folders contain both the original image and the blurred variant.
 
 ## Wallpaper-only changes
 
-On Omarchy, use `Wallpaper only` in Local, Wallhaven, or Favorites to change the background.
+On Anarchy, use `Wallpaper only` in Local, Wallhaven, or Favorites to change the background.
 This action preserves the active theme and its colors.
-It requires Omarchy's public background command.
+It requires Anarchy's public background command.
 
 ## Filter Categories
 
@@ -91,7 +91,7 @@ Add a color cast to your image:
 
 1. Adjust filters to your liking
 2. Click **Apply** to save the edited wallpaper
-3. Edited image saves to `~/.cache/aether/`
+3. Edited image saves to `~/.cache/albino/`
 4. Color extraction runs on the edited version
 5. Click **Cancel** to discard changes
 

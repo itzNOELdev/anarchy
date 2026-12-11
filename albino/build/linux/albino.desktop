@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=Aether
+Name=Albino
 Comment=Desktop theming application
-Exec=aether
-Icon=aether
+Exec=albino
+Icon=albino
 Type=Application
 Categories=Utility;Settings;
 Keywords=theme;wallpaper;colors;

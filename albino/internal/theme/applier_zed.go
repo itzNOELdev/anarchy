@@ -5,17 +5,17 @@ import (
 	"os"
 	"path/filepath"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 // zedOutputFilename is the name used for the installed Zed theme file.
-const zedOutputFilename = "aether.json"
+const zedOutputFilename = "albino.json"
 
 // zedSourceFilename is the name of the Zed template file in the theme directory.
-const zedSourceFilename = "aether.zed.json"
+const zedSourceFilename = "albino.zed.json"
 
-// ApplyZedTheme copies the generated aether.zed.json from themeDir to
-// ~/.config/zed/themes/aether.json.
+// ApplyZedTheme copies the generated albino.zed.json from themeDir to
+// ~/.config/zed/themes/albino.json.
 func ApplyZedTheme(themeDir string) error {
 	sourcePath := filepath.Join(themeDir, zedSourceFilename)
 

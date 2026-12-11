@@ -12,14 +12,14 @@ import (
 )
 
 // packageUpdateCommand is set at build time with
-// -ldflags "-X aether/internal/update.packageUpdateCommand=<command>".
+// -ldflags "-X albino/internal/update.packageUpdateCommand=<command>".
 // It overrides the runtime package detection.
 var packageUpdateCommand string
 
 var detectedUpdateCommand = sync.OnceValue(detectPackageUpdateCommand)
 
-// UpdateCommand returns the command that updates a package-managed Aether.
-// It returns "" when Aether updates itself.
+// UpdateCommand returns the command that updates a package-managed Albino.
+// It returns "" when Albino updates itself.
 func UpdateCommand() string {
 	if packageUpdateCommand != "" {
 		return packageUpdateCommand
@@ -27,18 +27,18 @@ func UpdateCommand() string {
 	return detectedUpdateCommand()
 }
 
-// ManagedUpgradeError returns an error when a package manager owns Aether,
+// ManagedUpgradeError returns an error when a package manager owns Albino,
 // because a self-upgrade would overwrite a file that the package owns.
 func ManagedUpgradeError() error {
 	command := UpdateCommand()
 	if command == "" {
 		return nil
 	}
-	return fmt.Errorf("aether is managed by your package manager. To update it, run: %s", command)
+	return fmt.Errorf("albino is managed by your package manager. To update it, run: %s", command)
 }
 
 // detectPackageUpdateCommand returns an update command when pacman owns the
-// running executable. Omarchy and AUR helpers also update AUR packages, so
+// running executable. Anarchy and AUR helpers also update AUR packages, so
 // they come before plain pacman.
 func detectPackageUpdateCommand() string {
 	if runtime.GOOS != "linux" || !commandExists("pacman") {
@@ -56,8 +56,8 @@ func detectPackageUpdateCommand() string {
 	if exec.CommandContext(ctx, "pacman", "-Qqo", executable).Run() != nil {
 		return ""
 	}
-	if commandExists("omarchy-update") {
-		return "omarchy-update"
+	if commandExists("anarchy-update") {
+		return "anarchy-update"
 	}
 	for _, helper := range []string{"yay", "paru"} {
 		if commandExists(helper) {

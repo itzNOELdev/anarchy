@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // IsDarkColor determines if a color is considered "dark" using OKLab perceptual lightness.

@@ -3,8 +3,8 @@ package theme
 import (
 	"fmt"
 
-	"aether/internal/platform"
-	"aether/internal/wallpaper"
+	"albino/internal/platform"
+	"albino/internal/wallpaper"
 )
 
 // materializeWallpaper keeps the editor source intact and resolves a derived output copy.

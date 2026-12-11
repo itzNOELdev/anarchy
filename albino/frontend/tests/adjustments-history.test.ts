@@ -13,10 +13,10 @@ vi.mock('../wailsjs/go/main/App', () => ({
     AdjustPaletteColors: vi.fn(),
     GetWallhavenConfig: vi.fn().mockResolvedValue({}),
 }));
-vi.mock('../src/lib/stores/omarchy.svelte', () => ({
-    initOmarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    getOmarchyAvailable: () => false,
-    getOmarchyCapabilities: () => ({overrideApps: []}),
+vi.mock('../src/lib/stores/anarchy.svelte', () => ({
+    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+    getAnarchyAvailable: () => false,
+    getAnarchyCapabilities: () => ({overrideApps: []}),
 }));
 
 const base = Array(16).fill('#123456');

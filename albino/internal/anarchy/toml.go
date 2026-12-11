@@ -1,4 +1,4 @@
-package omarchy
+package anarchy
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 )
 
 // slotChains lists the native semantic key before legacy ANSI aliases. This
-// matches Omarchy's own resolver when a theme contains both forms.
+// matches Anarchy's own resolver when a theme contains both forms.
 var slotChains = [16][]string{
 	0:  {"background", "bg", "color0", "black"},
 	1:  {"red", "color1"},
@@ -27,7 +27,7 @@ var slotChains = [16][]string{
 	15: {"bright_foreground", "bright_fg", "color15", "bright_white", "foreground", "light_foreground", "light_fg"},
 }
 
-// editableColorKeys maps native palette names to Aether's internal template
+// editableColorKeys maps native palette names to Albino's internal template
 // names. These values stay editable and are preserved when a theme is saved.
 var editableColorKeys = map[string]string{
 	"accent":               "accent",
@@ -66,20 +66,20 @@ var ansiColorKeyPattern = regexp.MustCompile(`^color(?:[0-9]|1[0-5])$`)
 var nativeColorKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 var nativeColorValuePattern = regexp.MustCompile(`^[A-Za-z0-9#(),.%+/_ -]+$`)
 
-// ValidateNativeColors rejects malformed or Aether-owned native color keys.
+// ValidateNativeColors rejects malformed or Albino-owned native color keys.
 func ValidateNativeColors(colors map[string]string) error {
 	for key, value := range colors {
 		if !nativeColorKeyPattern.MatchString(key) {
-			return fmt.Errorf("native Omarchy color key %q is invalid", key)
+			return fmt.Errorf("native Anarchy color key %q is invalid", key)
 		}
 		if nativePaletteKeys[key] || ansiColorKeyPattern.MatchString(key) {
-			return fmt.Errorf("native Omarchy color key %q is reserved", key)
+			return fmt.Errorf("native Anarchy color key %q is reserved", key)
 		}
 		if _, editable := editableColorKeys[key]; editable {
-			return fmt.Errorf("native Omarchy color key %q is reserved", key)
+			return fmt.Errorf("native Anarchy color key %q is reserved", key)
 		}
 		if value == "" || !nativeColorValuePattern.MatchString(value) {
-			return fmt.Errorf("native Omarchy color %q has an invalid value", key)
+			return fmt.Errorf("native Anarchy color %q has an invalid value", key)
 		}
 	}
 	return nil
@@ -171,9 +171,9 @@ func ParseColorsToml(content string) (colors [16]string, bg, fg, mode string) {
 // selection_background) when present.
 //
 // It accepts the legacy color0-15 form, the standard semantic form (black,
-// red, …, bright_white) and omarchy's semantic form (bg, fg, muted,
+// red, …, bright_white) and anarchy's semantic form (bg, fg, muted,
 // the fg/bg shade ramp), falling back across them per slot via slotChains so a
-// colorN-free omarchy theme still reconstructs a full palette.
+// colorN-free anarchy theme still reconstructs a full palette.
 //
 // The `mode` return is "light" / "dark" when the file declares it; empty when
 // silent, so callers can distinguish "publisher didn't say" from an explicit
@@ -237,7 +237,7 @@ func ParseColorsTomlFull(content string) (colors [16]string, bg, fg, mode string
 	return
 }
 
-// ParseNativeColors returns valid theme-specific keys that Aether does not
+// ParseNativeColors returns valid theme-specific keys that Albino does not
 // edit directly. Keeping them separate avoids feeding gradients and other
 // non-hex values through the color-adjustment pipeline.
 func ParseNativeColors(content string) map[string]string {

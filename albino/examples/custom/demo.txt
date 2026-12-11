@@ -1,4 +1,4 @@
-# Aether Template Variables Demo
+# Albino Template Variables Demo
 # This file demonstrates all available template variables and modifiers
 
 # =====================================================

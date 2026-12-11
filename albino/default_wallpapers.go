@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 const defaultWallpapersDir = "assets/default-wallpapers"
@@ -15,7 +15,7 @@ const defaultWallpapersDir = "assets/default-wallpapers"
 //go:embed assets/default-wallpapers/*.jpg
 var defaultWallpapers embed.FS
 
-// installDefaultWallpapers copies bundled Aether artwork into the configured
+// installDefaultWallpapers copies bundled Albino artwork into the configured
 // wallpaper folder without overwriting user files. A configured folder that is
 // missing is not created, so an unmounted drive does not get a stub directory.
 func installDefaultWallpapers() error {
@@ -26,7 +26,7 @@ func installDefaultWallpapers() error {
 		}
 	}
 
-	destination := filepath.Join(folder, "Aether")
+	destination := filepath.Join(folder, "Albino")
 	if err := os.MkdirAll(destination, 0o755); err != nil {
 		return fmt.Errorf("create default wallpapers directory: %w", err)
 	}

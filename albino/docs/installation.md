@@ -9,9 +9,9 @@
 ## Arch Linux (AUR)
 
 ```bash
-yay -S aether
+yay -S albino
 # or
-paru -S aether
+paru -S albino
 ```
 
 ## Debian / Ubuntu
@@ -19,21 +19,21 @@ paru -S aether
 Download the `.deb` package from the [latest release](https://github.com/omacom/aether/releases/latest):
 
 ```bash
-sudo dpkg -i aether_*.deb
+sudo dpkg -i albino_*.deb
 sudo apt-get install -f
 ```
 
-The `.deb` package includes the `aether` binary and pulls in required runtime dependencies automatically.
+The `.deb` package includes the `albino` binary and pulls in required runtime dependencies automatically.
 
-## Omarchy Shell Selectors
+## Anarchy Shell Selectors
 
-On Omarchy, install the native wallpaper and blueprint selectors after installing Aether:
+On Anarchy, install the native wallpaper and blueprint selectors after installing Albino:
 
 ```bash
-aether-install-omarchy-plugins
+albino-install-anarchy-plugins
 ```
 
-Source builds install them automatically with `make install`, or separately with `make install-omarchy-plugins`. See [Omarchy shell plugins](quickshell.md) for keybinds and controls.
+Source builds install them automatically with `make install`, or separately with `make install-anarchy-plugins`. See [Anarchy shell plugins](quickshell.md) for keybinds and controls.
 
 ## macOS
 
@@ -48,10 +48,10 @@ Source builds install them automatically with `make install`, or separately with
 
 ```bash
 git clone https://github.com/omacom/aether.git
-cd aether && make build
+cd albino && make build
 ```
 
-This builds `aether` as a macOS app in `build/bin/`.
+This builds `albino` as a macOS app in `build/bin/`.
 
 ### Install
 
@@ -59,9 +59,9 @@ This builds `aether` as a macOS app in `build/bin/`.
 make install
 ```
 
-This copies the app to `/Applications/Aether.app` or the binary to `/usr/local/bin/aether`.
+This copies the app to `/Applications/Albino.app` or the binary to `/usr/local/bin/albino`.
 
-Aether runs in **standalone mode** on macOS — theme files are generated but not applied system-wide. See [Standalone Usage](standalone.md) for integration details.
+Albino runs in **standalone mode** on macOS — theme files are generated but not applied system-wide. See [Standalone Usage](standalone.md) for integration details.
 
 ## Build from Source
 
@@ -83,19 +83,19 @@ sudo apt install golang libgtk-3-dev libwebkit2gtk-4.1-dev nodejs npm pkg-config
 
 ```bash
 git clone https://github.com/omacom/aether.git
-cd aether && make build
+cd albino && make build
 ```
 
-This builds `aether` to `build/bin/`.
+This builds `albino` to `build/bin/`.
 
 ## Desktop Entry (Optional)
 
 ```bash
-cp li.oever.aether.desktop ~/.local/share/applications/
+cp org.anarchy.albino.desktop ~/.local/share/applications/
 ```
 
 ## Verify Installation
 
 ```bash
-./build/bin/aether
+./build/bin/albino
 ```

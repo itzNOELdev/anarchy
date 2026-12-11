@@ -23,7 +23,7 @@ import (
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/webp"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 const (
@@ -35,7 +35,7 @@ const (
 	maxImagePixels          = 40_000_000
 )
 
-// webImportsDir returns ~/.cache/aether/web-imports/, creating it if missing.
+// webImportsDir returns ~/.cache/albino/web-imports/, creating it if missing.
 func webImportsDir() (string, error) {
 	dir := filepath.Join(platform.CacheDir(), "web-imports")
 	if err := platform.EnsureDir(dir); err != nil {
@@ -44,7 +44,7 @@ func webImportsDir() (string, error) {
 	return dir, nil
 }
 
-// DownloadToCache fetches a remote URL into ~/.cache/aether/web-imports/ and
+// DownloadToCache fetches a remote URL into ~/.cache/albino/web-imports/ and
 // returns the local path. The filename is sha256(url)[:16] + the original
 // extension, so repeated clicks on the same link are idempotent and skip
 // re-downloading.

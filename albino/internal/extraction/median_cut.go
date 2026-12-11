@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // OKLabBucket represents a group of colors in OKLab perceptual space for median-cut.

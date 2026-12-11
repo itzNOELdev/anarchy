@@ -17,7 +17,7 @@
     import ContextMenu from '$lib/components/shared/ContextMenu.svelte';
     import {appLabel} from '$lib/constants/apps';
     import {getNativeAppOverrides} from '$lib/actions/themeActions';
-    import {getOmarchyAvailable} from '$lib/stores/omarchy.svelte';
+    import {getAnarchyAvailable} from '$lib/stores/anarchy.svelte';
 
     let selectedApp = $state('');
     let templateColors = $state<Record<string, string[]>>({});
@@ -43,7 +43,7 @@
     let extColors = $derived(getExtendedColors());
     let lightMode = $derived(getLightMode());
     let overrides = $derived(
-        getOmarchyAvailable() ? getNativeAppOverrides() : getAppOverrides()
+        getAnarchyAvailable() ? getNativeAppOverrides() : getAppOverrides()
     );
     let appOverrides = $derived(
         selectedApp ? overrides[selectedApp] || {} : {}

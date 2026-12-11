@@ -56,18 +56,18 @@ func TestValidateBlueprintRejectsReservedNativeColor(t *testing.T) {
 	}
 }
 
-func TestImportCurrentColorsTomlPrefersActiveOmarchyTheme(t *testing.T) {
+func TestImportCurrentColorsTomlPrefersActiveAnarchyTheme(t *testing.T) {
 	home := t.TempDir()
 	binDir := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("PATH", binDir)
-	if err := os.WriteFile(filepath.Join(binDir, "omarchy"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(binDir, "anarchy"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
-	writeTestColorsToml(t, filepath.Join(home, ".local", "state", "omarchy", "current", "theme", "colors.toml"), "#111111")
-	writeTestColorsToml(t, filepath.Join(home, ".config", "aether", "theme", "colors.toml"), "#eeeeee")
+	writeTestColorsToml(t, filepath.Join(home, ".local", "state", "anarchy", "current", "theme", "colors.toml"), "#111111")
+	writeTestColorsToml(t, filepath.Join(home, ".config", "albino", "theme", "colors.toml"), "#eeeeee")
 
 	bp, err := ImportCurrentColorsToml()
 	if err != nil {
@@ -153,9 +153,9 @@ color15 = "#c0caf5"
 }
 
 func TestImportColorsTomlFromThemeDir(t *testing.T) {
-	// Try importing from actual aether theme dir
+	// Try importing from actual albino theme dir
 	home, _ := os.UserHomeDir()
-	path := filepath.Join(home, ".config", "aether", "theme", "colors.toml")
+	path := filepath.Join(home, ".config", "albino", "theme", "colors.toml")
 
 	if _, err := os.Stat(path); os.IsNotExist(err) {
 		t.Skipf("No colors.toml at %s", path)

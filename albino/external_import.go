@@ -6,9 +6,9 @@ import (
 	"os"
 	"sync"
 
-	"aether/internal/blueprint"
-	"aether/internal/pending"
-	"aether/internal/theme"
+	"albino/internal/blueprint"
+	"albino/internal/pending"
+	"albino/internal/theme"
 
 	wailsrt "github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -33,8 +33,8 @@ type ExternalImportPreview struct {
 	Wallpaper        string   `json:"wallpaper,omitempty"`
 	ThemeName        string   `json:"theme_name,omitempty"`
 	Mode             string   `json:"mode,omitempty"` // "light" | "dark" | ""
-	Edit             bool     `json:"edit"`           // load into the editor without applying (aether://...&edit=true)
-	OmarchyThemeName string   `json:"omarchy_theme_name,omitempty"`
+	Edit             bool     `json:"edit"`           // load into the editor without applying (albino://...&edit=true)
+	AnarchyThemeName string   `json:"anarchy_theme_name,omitempty"`
 }
 
 // loadPendingImport reads the staged file, stores it in memory, and emits
@@ -73,7 +73,7 @@ func (a *App) buildPreview(imp *pending.Import) ExternalImportPreview {
 		Wallpaper:        imp.Wallpaper,
 		Mode:             imp.Mode,
 		Edit:             imp.Edit,
-		OmarchyThemeName: imp.OmarchyThemeName,
+		AnarchyThemeName: imp.AnarchyThemeName,
 	}
 
 	if imp.ExternalTheme != "" {
@@ -141,7 +141,7 @@ func (a *App) stageImportIntoState(expectedSourceURL string) (*pending.Import, e
 	if err != nil {
 		return nil, fmt.Errorf("parse import: %w", err)
 	}
-	if bp == nil && imp.OmarchyThemeName != "" {
+	if bp == nil && imp.AnarchyThemeName != "" {
 		if current, loadErr := blueprint.ImportCurrentColorsToml(); loadErr == nil {
 			bp = current
 		} else {
@@ -210,16 +210,16 @@ func (a *App) stageImportIntoState(expectedSourceURL string) (*pending.Import, e
 }
 
 // ConfirmExternalImport stages the pending assets, then applies them or installs
-// the requested named Omarchy theme. Used by the confirmation dialog.
+// the requested named Anarchy theme. Used by the confirmation dialog.
 func (a *App) ConfirmExternalImport(expectedSourceURL string) error {
 	imp, err := a.stageImportIntoState(expectedSourceURL)
 	if err != nil {
 		return err
 	}
 
-	if imp.OmarchyThemeName != "" {
-		if err := a.writer.InstallOmarchyTheme(a.state, theme.DefaultApplySettings(), imp.OmarchyThemeName); err != nil {
-			return fmt.Errorf("install Omarchy theme: %w", err)
+	if imp.AnarchyThemeName != "" {
+		if err := a.writer.InstallAnarchyTheme(a.state, theme.DefaultApplySettings(), imp.AnarchyThemeName); err != nil {
+			return fmt.Errorf("install Anarchy theme: %w", err)
 		}
 		a.emitIPCStateChanged()
 		return nil
@@ -239,7 +239,7 @@ func (a *App) ConfirmExternalImport(expectedSourceURL string) error {
 // OpenExternalImportInEditor loads the staged assets into the editor without
 // applying them: the palette, extended colors, wallpaper, and light/dark mode
 // become the current editing state and are pushed to the frontend, but nothing
-// is written to disk. Backs the aether://...&edit=true flow so a user can tweak
+// is written to disk. Backs the albino://...&edit=true flow so a user can tweak
 // an imported theme and apply it manually when ready.
 func (a *App) OpenExternalImportInEditor(expectedSourceURL string) error {
 	if _, err := a.stageImportIntoState(expectedSourceURL); err != nil {

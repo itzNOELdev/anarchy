@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	"aether/internal/color"
+	"albino/internal/color"
 )
 
 // synthesizeMonoBgIfMuddy is a more conservative variant of synthesizeBgIfTooMid for

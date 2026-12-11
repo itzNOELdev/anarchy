@@ -163,5 +163,5 @@ func cleanStaleSocket(sockPath string) error {
 	}
 
 	// Process is still running
-	return fmt.Errorf("ipc: aether is already running (pid %d)", pid)
+	return fmt.Errorf("ipc: albino is already running (pid %d)", pid)
 }

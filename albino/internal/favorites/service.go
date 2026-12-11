@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
 // Favorite represents a favorited wallpaper.

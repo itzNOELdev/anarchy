@@ -46,9 +46,9 @@
     import DialogFooter from '$lib/components/shared/DialogFooter.svelte';
     import Switch from '$lib/components/shared/Switch.svelte';
     import {
-        getOmarchyAvailable,
-        initOmarchyCapabilities,
-    } from '$lib/stores/omarchy.svelte';
+        getAnarchyAvailable,
+        initAnarchyCapabilities,
+    } from '$lib/stores/anarchy.svelte';
 
     let showImportMenu = $state(false);
     let showApplyMenu = $state(false);
@@ -72,11 +72,11 @@
         },
     } as const;
     let exportName = $state('');
-    let installToOmarchy = $state(false);
-    let isOmarchy = $derived(getOmarchyAvailable());
+    let installToAnarchy = $state(false);
+    let isAnarchy = $derived(getAnarchyAvailable());
     let exportNameInput = $state<HTMLInputElement | null>(null);
 
-    initOmarchyCapabilities();
+    initAnarchyCapabilities();
 
     $effect(() => {
         if (showExportDialog) exportNameInput?.focus();
@@ -169,7 +169,7 @@
     let menuOpen = $derived(showImportMenu || showApplyMenu || showMoreMenu);
     let overrideCount = $derived(
         Object.values(
-            isOmarchy ? getNativeAppOverrides() : getAppOverrides()
+            isAnarchy ? getNativeAppOverrides() : getAppOverrides()
         ).reduce((sum, o) => sum + Object.keys(o).length, 0)
     );
 
@@ -206,11 +206,11 @@
     async function handleExport() {
         if (!exportName.trim()) return;
         try {
-            await initOmarchyCapabilities();
+            await initAnarchyCapabilities();
             const {ExportTheme} = await import(
                 '../../../../wailsjs/go/main/App'
             );
-            const nativeExport = getOmarchyAvailable();
+            const nativeExport = getAnarchyAvailable();
             const includedApps = Object.entries(exportApps)
                 .filter(([, enabled]) => enabled)
                 .map(([key]) => key);
@@ -225,23 +225,23 @@
                 extendedColors: getExtendedColors(),
                 nativeColors: getNativeColors(),
                 iconTheme: {...getIconTheme()},
-                installToOmarchy,
+                installToAnarchy,
                 appOverrides: nativeExport
                     ? getNativeAppOverrides()
                     : getAppOverrides(),
             } as unknown as main.ExportThemeRequest);
-            // Path ends with .../omarchy-{slug}-theme — pull the slug so the
-            // user can see what name actually went into Omarchy's menu.
+            // Path ends with .../anarchy-{slug}-theme — pull the slug so the
+            // user can see what name actually went into Anarchy's menu.
             const slug =
-                path.match(/omarchy-(.+)-theme$/)?.[1] ?? exportName.trim();
+                path.match(/anarchy-(.+)-theme$/)?.[1] ?? exportName.trim();
             showToast(
-                installToOmarchy
-                    ? `Installed as Omarchy theme: ${slug}`
+                installToAnarchy
+                    ? `Installed as Anarchy theme: ${slug}`
                     : `Exported to ${path}`
             );
             showExportDialog = false;
             exportName = '';
-            installToOmarchy = false;
+            installToAnarchy = false;
         } catch (e: any) {
             showToast(e?.message || 'Export failed');
         }
@@ -493,7 +493,7 @@
                     {overrideCount} override{overrideCount === 1 ? '' : 's'}
                 </span>
             {/if}
-            {#if !isOmarchy}
+            {#if !isAnarchy}
                 <button
                     type="button"
                     class="hover:text-fg-primary transition-colors {targetsVisible
@@ -508,7 +508,7 @@
                     Targets
                 </button>
             {/if}
-            <span title="Aether version">v{__APP_VERSION__}</span>
+            <span title="Albino version">v{__APP_VERSION__}</span>
         </div>
 
         <div class="relative">
@@ -703,15 +703,15 @@
                 bind:value={exportName}
             />
         </label>
-        {#if isOmarchy}
+        {#if isAnarchy}
             <p class="text-fg-dimmed text-[12px] leading-relaxed">
-                Exports a native colors.toml theme. Omarchy generates and
+                Exports a native colors.toml theme. Anarchy generates and
                 reloads application themes when it is applied.
             </p>
             {@render checkbox(
-                'Install as Omarchy theme',
-                installToOmarchy,
-                () => (installToOmarchy = !installToOmarchy)
+                'Install as Anarchy theme',
+                installToAnarchy,
+                () => (installToAnarchy = !installToAnarchy)
             )}
         {:else}
             <div class="flex flex-col gap-3.5">

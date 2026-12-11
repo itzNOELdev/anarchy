@@ -1,6 +1,6 @@
 # GitHub Source
 
-Use GitHub as a wallpaper source for Aether themes.
+Use GitHub as a wallpaper source for Albino themes.
 The browser supports public repositories and the same still-image formats as Local.
 
 ## Browse a repository
@@ -13,7 +13,7 @@ The browser supports public repositories and the same still-image formats as Loc
 Use the name filter to narrow the current results.
 The heart saves an image in Favorites.
 The additional-image control adds it to the current theme's image set.
-On Omarchy, `Wallpaper only` changes the background and preserves the active theme.
+On Anarchy, `Wallpaper only` changes the background and preserves the active theme.
 
 The command palette also provides `Go to GitHub`.
 Saved repositories remain available between sessions.
@@ -34,7 +34,7 @@ Encode a slash inside a branch name as `%2F`.
 
 ## Downloads and previews
 
-Aether loads thumbnails when their cards approach the visible area.
+Albino loads thumbnails when their cards approach the visible area.
 Previews use the shared download and image limits.
 The metadata cache retains up to 32 responses for five minutes.
 

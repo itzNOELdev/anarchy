@@ -1,4 +1,4 @@
-package omarchy
+package anarchy
 
 import (
 	"testing"
@@ -64,7 +64,7 @@ color15 = "#c0caf5"
 	}
 }
 
-// A colors.toml in omarchy's semantic form: no color0-15 slots, slot 8 named
+// A colors.toml in anarchy's semantic form: no color0-15 slots, slot 8 named
 // "muted", and a fg/bg shade ramp. The parser must still reconstruct a full
 // 16-slot palette by falling back across the names.
 func TestParseColorsTomlSemantic(t *testing.T) {

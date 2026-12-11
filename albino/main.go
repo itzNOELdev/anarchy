@@ -7,9 +7,9 @@ import (
 	"runtime"
 	"strings"
 
-	"aether/cli"
-	"aether/internal/platform"
-	"aether/ipc"
+	"albino/cli"
+	"albino/internal/platform"
+	"albino/ipc"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -30,7 +30,7 @@ func main() {
 		os.Exit(cli.Run(os.Args[1:], EmbeddedTemplates))
 	}
 
-	// IPC subcommand mode: bare commands like "aether status" route to running instance
+	// IPC subcommand mode: bare commands like "albino status" route to running instance
 	ipcCommands := map[string]bool{
 		"status": true, "extract": true, "set-color": true, "set-palette": true,
 		"adjust": true, "set-mode": true, "apply": true, "toggle-light-mode": true,
@@ -45,7 +45,7 @@ func main() {
 	}
 
 	if ipc.IsRunning() {
-		fmt.Fprintln(os.Stderr, "Aether is already running. Use IPC commands to control it.")
+		fmt.Fprintln(os.Stderr, "Albino is already running. Use IPC commands to control it.")
 		os.Exit(1)
 	}
 
@@ -73,7 +73,7 @@ func main() {
 	app.focusTab = focusTab
 
 	err := wails.Run(&options.App{
-		Title:       "Aether",
+		Title:       "Albino",
 		Width:       900,
 		Height:      700,
 		StartHidden: true,
@@ -93,7 +93,7 @@ func main() {
 			app,
 		},
 		Linux: &wailslinux.Options{
-			ProgramName: "Aether",
+			ProgramName: "Albino",
 			// A non-nil Linux options struct bypasses Wails' GPU-safe default.
 			WebviewGpuPolicy: wailslinux.WebviewGpuPolicyNever,
 		},
@@ -102,7 +102,7 @@ func main() {
 			WebviewIsTransparent: true,
 			WindowIsTranslucent:  false,
 			About: &wailsmac.AboutInfo{
-				Title:   "Aether",
+				Title:   "Albino",
 				Message: "Desktop Theming Application",
 			},
 		},

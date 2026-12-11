@@ -9,26 +9,26 @@ import (
 	"strings"
 	"time"
 
-	"aether/internal/blueprint"
-	"aether/internal/pending"
-	"aether/internal/theme"
-	"aether/internal/wallpaper"
-	"aether/ipc"
+	"albino/internal/blueprint"
+	"albino/internal/pending"
+	"albino/internal/theme"
+	"albino/internal/wallpaper"
+	"albino/ipc"
 )
 
-// runHandleURL parses an aether:// URL, downloads any referenced HTTPS assets,
+// runHandleURL parses an albino:// URL, downloads any referenced HTTPS assets,
 // and either hands them to a running GUI (via IPC) or stages them in the
 // pending-import file and launches the GUI.
 //
 // Supported scheme:
 //
-//	aether://apply?external_theme=https://…/theme.json
-//	aether://apply?colors=https://…/colors.toml
-//	aether://apply?wallpaper=https://…/wp.jpg
-//	aether://apply?colors=…&wallpaper=…
+//	albino://apply?external_theme=https://…/theme.json
+//	albino://apply?colors=https://…/colors.toml
+//	albino://apply?wallpaper=https://…/wp.jpg
+//	albino://apply?colors=…&wallpaper=…
 func runHandleURL(args []string, templatesFS embed.FS) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "Usage: aether --handle-url <aether://...>")
+		fmt.Fprintln(os.Stderr, "Usage: albino --handle-url <albino://...>")
 		return 1
 	}
 
@@ -38,8 +38,8 @@ func runHandleURL(args []string, templatesFS embed.FS) int {
 		fmt.Fprintf(os.Stderr, "Error: invalid URL: %v\n", err)
 		return 1
 	}
-	if u.Scheme != "aether" {
-		fmt.Fprintf(os.Stderr, "Error: expected aether:// scheme, got %q\n", u.Scheme)
+	if u.Scheme != "albino" {
+		fmt.Fprintf(os.Stderr, "Error: expected albino:// scheme, got %q\n", u.Scheme)
 		return 1
 	}
 
@@ -69,12 +69,12 @@ func runHandleURL(args []string, templatesFS embed.FS) int {
 	if v := strings.ToLower(q.Get("edit")); v == "true" || v == "1" || v == "yes" {
 		imp.Edit = true
 	}
-	if v := q.Get("as_omarchy_theme"); v != "" {
-		if !theme.ValidOmarchyThemeName(v) {
-			fmt.Fprintf(os.Stderr, "Error: as_omarchy_theme must match [A-Za-z0-9][A-Za-z0-9_.-]* (got %q)\n", v)
+	if v := q.Get("as_anarchy_theme"); v != "" {
+		if !theme.ValidAnarchyThemeName(v) {
+			fmt.Fprintf(os.Stderr, "Error: as_anarchy_theme must match [A-Za-z0-9][A-Za-z0-9_.-]* (got %q)\n", v)
 			return 1
 		}
-		imp.OmarchyThemeName = strings.ToLower(v)
+		imp.AnarchyThemeName = strings.ToLower(v)
 	}
 	if q.Get("external_theme") != "" && q.Get("colors") != "" {
 		fmt.Fprintln(os.Stderr, "Error: external_theme and colors cannot be combined")
@@ -134,7 +134,7 @@ func runHandleURL(args []string, templatesFS embed.FS) int {
 	}
 
 	// If the GUI is already running, notify it. Otherwise spawn a detached
-	// aether process; its startup hook will pick the file up.
+	// albino process; its startup hook will pick the file up.
 	if ipc.IsRunning() {
 		resp, err := ipc.Send(ipc.DefaultSocketPath(), ipc.Request{Cmd: "pending-import"})
 		if err != nil {
@@ -145,24 +145,24 @@ func runHandleURL(args []string, templatesFS embed.FS) int {
 			fmt.Fprintf(os.Stderr, "Warning: GUI rejected pending import: %s\n", resp.Error)
 			return 1
 		}
-		fmt.Println("Sent to running Aether.")
+		fmt.Println("Sent to running Albino.")
 		return 0
 	}
 
 	exe, err := os.Executable()
 	if err != nil {
-		exe = "aether"
+		exe = "albino"
 	}
 	cmd := exec.Command(exe)
 	cmd.Stdin = nil
 	cmd.Stdout = nil
 	cmd.Stderr = nil
 	if err := cmd.Start(); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: launching Aether: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error: launching Albino: %v\n", err)
 		return 1
 	}
 	_ = cmd.Process.Release()
-	fmt.Println("Launching Aether.")
+	fmt.Println("Launching Albino.")
 	return 0
 }
 
@@ -174,12 +174,12 @@ func runSilentURLApply(imp *pending.Import, templatesFS embed.FS) int {
 	}
 
 	writer := theme.NewWriter(templatesFS, "templates")
-	if imp.OmarchyThemeName != "" {
-		if err := writer.InstallOmarchyTheme(state, theme.DefaultApplySettings(), imp.OmarchyThemeName); err != nil {
-			fmt.Fprintf(os.Stderr, "Error: install Omarchy theme: %v\n", err)
+	if imp.AnarchyThemeName != "" {
+		if err := writer.InstallAnarchyTheme(state, theme.DefaultApplySettings(), imp.AnarchyThemeName); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: install Anarchy theme: %v\n", err)
 			return 1
 		}
-		fmt.Printf("Installed and activated Omarchy theme %q\n", imp.OmarchyThemeName)
+		fmt.Printf("Installed and activated Anarchy theme %q\n", imp.AnarchyThemeName)
 		return 0
 	}
 

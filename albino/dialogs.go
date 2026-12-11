@@ -4,7 +4,7 @@ import (
 	"log"
 	"runtime"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 
 	wailsrt "github.com/wailsapp/wails/v2/pkg/runtime"
 )

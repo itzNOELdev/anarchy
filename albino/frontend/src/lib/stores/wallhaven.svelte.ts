@@ -1,5 +1,5 @@
 // Wallhaven search state
-// Loads defaults from ~/.config/aether/wallhaven.json (via Go),
+// Loads defaults from ~/.config/albino/wallhaven.json (via Go),
 // persists changes back to both localStorage and the config file.
 
 import type {wallhaven} from '../../../wailsjs/go/models';
@@ -27,7 +27,7 @@ let hasSearched = false;
 let searchRequest = 0;
 let lastSearchParams: wallhaven.SearchParams | null = null;
 
-// Load config from ~/.config/aether/wallhaven.json on startup
+// Load config from ~/.config/albino/wallhaven.json on startup
 const configReady = loadConfigFromFile();
 
 async function loadConfigFromFile() {

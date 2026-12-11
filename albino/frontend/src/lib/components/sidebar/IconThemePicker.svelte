@@ -214,7 +214,7 @@
                     >Automatic · Color-matched Yaru</span
                 >
                 <span class="text-fg-dimmed mt-0.5 block text-[11px]">
-                    Uses Aether’s palette-derived Yaru variant
+                    Uses Albino’s palette-derived Yaru variant
                 </span>
             </span>
         </button>
@@ -236,7 +236,7 @@
                         >{selection.id} · Missing</span
                     >
                     <span class="text-fg-dimmed mt-0.5 block text-[11px]">
-                        This icon theme is not installed. Aether preserves its
+                        This icon theme is not installed. Albino preserves its
                         ID.
                     </span>
                 </span>

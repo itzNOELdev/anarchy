@@ -13,7 +13,7 @@ import (
 // limit while permitting non-ASCII UTF-8 names.
 const MaxIDBytes = 255
 
-// SelectionMode identifies how Aether chooses the generated desktop icon theme.
+// SelectionMode identifies how Albino chooses the generated desktop icon theme.
 type SelectionMode string
 
 const (

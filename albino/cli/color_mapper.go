@@ -1,6 +1,6 @@
 package cli
 
-import "aether/internal/template"
+import "albino/internal/template"
 
 // MapColorsToRoles maps a 16-color ANSI palette to semantic color roles.
 func MapColorsToRoles(palette [16]string) template.ColorRoles {

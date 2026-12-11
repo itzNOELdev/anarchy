@@ -10,12 +10,12 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
-const legacyGTKMarker = "Aether Theme with Sharp Corners (Hyprland-inspired)"
+const legacyGTKMarker = "Albino Theme with Sharp Corners (Hyprland-inspired)"
 
-// RetireLegacyGTKStylesheets deactivates stylesheets installed by older Aether
+// RetireLegacyGTKStylesheets deactivates stylesheets installed by older Albino
 // versions without touching unrecognized files or existing backups.
 func RetireLegacyGTKStylesheets() error {
 	var errs []error
@@ -32,7 +32,7 @@ func RetireLegacyGTKStylesheets() error {
 					continue
 				}
 				if retired {
-					log.Printf("Retired legacy Aether GTK stylesheet: %s", path)
+					log.Printf("Retired legacy Albino GTK stylesheet: %s", path)
 				}
 			}
 		}
@@ -62,7 +62,7 @@ func retireLegacyGTKStylesheet(path string) (bool, error) {
 		return false, err
 	}
 
-	if _, err := archiveLegacyGTKFile(path, path+".aether-legacy"); err != nil {
+	if _, err := archiveLegacyGTKFile(path, path+".albino-legacy"); err != nil {
 		return false, err
 	}
 
@@ -107,7 +107,7 @@ func retireLegacyGTKSymlink(path, backupPath string, restoreBackup bool) (bool, 
 		if err != nil {
 			return false, err
 		}
-		if _, err := createLegacyGTKSymlink(linkTarget, path+".aether-legacy-link"); err != nil {
+		if _, err := createLegacyGTKSymlink(linkTarget, path+".albino-legacy-link"); err != nil {
 			return false, err
 		}
 		if err := verifyLegacyGTKSymlink(path, targetPath, linkTarget); err != nil {
@@ -288,7 +288,7 @@ func prepareLegacyGTKReplacement(sourcePath, destinationPath string) (string, er
 	}
 	defer source.Close()
 
-	temp, err := os.CreateTemp(filepath.Dir(destinationPath), ".aether-gtk-restore-*")
+	temp, err := os.CreateTemp(filepath.Dir(destinationPath), ".albino-gtk-restore-*")
 	if err != nil {
 		return "", err
 	}

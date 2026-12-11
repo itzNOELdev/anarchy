@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"aether/internal/icontheme"
+	"albino/internal/icontheme"
 )
 
 func TestRunGenerateRejectsRemovedGTKOptions(t *testing.T) {

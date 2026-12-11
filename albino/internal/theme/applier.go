@@ -6,14 +6,14 @@ import (
 	"os"
 	"path/filepath"
 
-	"aether/internal/omarchy"
-	"aether/internal/platform"
-	"aether/internal/wallpaper"
+	"albino/internal/anarchy"
+	"albino/internal/platform"
+	"albino/internal/wallpaper"
 )
 
-// IsOmarchyInstalled reports whether the public Omarchy CLI is available.
-func IsOmarchyInstalled() bool {
-	return omarchy.IsInstalled()
+// IsAnarchyInstalled reports whether the public Anarchy CLI is available.
+func IsAnarchyInstalled() bool {
+	return anarchy.IsInstalled()
 }
 
 // HandleLightModeMarker creates or removes the light.mode marker file in
@@ -51,21 +51,21 @@ func IsImageFile(path string) bool {
 	return wallpaper.IsImageFile(path)
 }
 
-// ClearTheme removes Aether's standalone override and restores the last native
-// Omarchy theme that was active before an Aether-managed theme.
+// ClearTheme removes Albino's standalone override and restores the last native
+// Anarchy theme that was active before an Albino-managed theme.
 func ClearTheme() error {
 	if err := RetireLegacyGTKStylesheets(); err != nil {
 		return fmt.Errorf("retire legacy GTK stylesheets: %w", err)
 	}
 
-	// Delete Aether override CSS file in theme dir (cross-platform)
-	overrideCss := filepath.Join(platform.ThemeDir(), "aether.override.css")
+	// Delete Albino override CSS file in theme dir (cross-platform)
+	overrideCss := filepath.Join(platform.ThemeDir(), "albino.override.css")
 	if err := platform.DeleteFile(overrideCss); err != nil {
 		log.Printf("Warning: could not delete theme override CSS: %v", err)
 	}
 
-	if !IsOmarchyInstalled() {
+	if !IsAnarchyInstalled() {
 		return nil
 	}
-	return omarchy.RevertTheme()
+	return anarchy.RevertTheme()
 }

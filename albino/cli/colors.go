@@ -5,8 +5,8 @@ import (
 	"os"
 	"strconv"
 
-	"aether/internal/color"
-	"aether/internal/extraction"
+	"albino/internal/color"
+	"albino/internal/extraction"
 )
 
 func runColorConvert(args []string) int {
@@ -16,7 +16,7 @@ func runColorConvert(args []string) int {
 		target = "rgb"
 	}
 	if len(args) == 0 {
-		msg := "Usage: aether --color-convert <hex> [--to rgb|hsl|oklab|oklch]"
+		msg := "Usage: albino --color-convert <hex> [--to rgb|hsl|oklab|oklch]"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -91,7 +91,7 @@ func runColorConvert(args []string) int {
 func runContrast(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) < 2 {
-		msg := "Usage: aether --contrast <color1> <color2>"
+		msg := "Usage: albino --contrast <color1> <color2>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -143,7 +143,7 @@ func runAdjustColor(args []string) int {
 	jsonOut, args := stripJSON(args)
 	adj, args := parseAdjustmentFlags(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --adjust-color <hex> [--vibrance X] [--saturation X] [--contrast X] ..."
+		msg := "Usage: albino --adjust-color <hex> [--vibrance X] [--saturation X] [--contrast X] ..."
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -167,7 +167,7 @@ func runAdjustColor(args []string) int {
 func runDarken(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) < 2 {
-		msg := "Usage: aether --darken <hex> <percent>"
+		msg := "Usage: albino --darken <hex> <percent>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -201,7 +201,7 @@ func runDarken(args []string) int {
 func runLighten(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) < 2 {
-		msg := "Usage: aether --lighten <hex> <percent>"
+		msg := "Usage: albino --lighten <hex> <percent>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}
@@ -235,7 +235,7 @@ func runLighten(args []string) int {
 func runColorInfo(args []string) int {
 	jsonOut, args := stripJSON(args)
 	if len(args) == 0 {
-		msg := "Usage: aether --color-info <hex>"
+		msg := "Usage: albino --color-info <hex>"
 		if jsonOut {
 			return printErrorJSON(msg)
 		}

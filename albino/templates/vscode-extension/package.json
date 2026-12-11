@@ -1,7 +1,7 @@
 {
-    "name": "theme-aether",
-    "displayName": "Aether Theme",
-    "description": "Aether color theme generated from wallpaper",
+    "name": "theme-albino",
+    "displayName": "Albino Theme",
+    "description": "Albino color theme generated from wallpaper",
     "publisher": "local",
     "version": "1.0.0",
     "engines": {
@@ -11,9 +11,9 @@
     "contributes": {
         "themes": [
             {
-                "label": "Aether",
+                "label": "Albino",
                 "uiTheme": "vs-{theme_type}",
-                "path": "./themes/aether-color-theme.json"
+                "path": "./themes/albino-color-theme.json"
             }
         ]
     }

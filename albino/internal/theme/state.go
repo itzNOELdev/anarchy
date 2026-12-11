@@ -1,9 +1,9 @@
 package theme
 
 import (
-	"aether/internal/color"
-	"aether/internal/icontheme"
-	"aether/internal/template"
+	"albino/internal/color"
+	"albino/internal/icontheme"
+	"albino/internal/template"
 )
 
 // ThemeState holds all mutable state for the current theme.

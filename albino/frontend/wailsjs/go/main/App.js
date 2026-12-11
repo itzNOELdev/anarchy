@@ -10,8 +10,8 @@ export function ApplyBlueprint(arg1) {
   return window['go']['main']['App']['ApplyBlueprint'](arg1);
 }
 
-export function ApplyOmarchyThemeByName(arg1) {
-  return window['go']['main']['App']['ApplyOmarchyThemeByName'](arg1);
+export function ApplyAnarchyThemeByName(arg1) {
+  return window['go']['main']['App']['ApplyAnarchyThemeByName'](arg1);
 }
 
 export function ApplyTheme(arg1) {
@@ -118,8 +118,8 @@ export function GetInitialState() {
   return window['go']['main']['App']['GetInitialState']();
 }
 
-export function GetOmarchyCapabilities() {
-  return window['go']['main']['App']['GetOmarchyCapabilities']();
+export function GetAnarchyCapabilities() {
+  return window['go']['main']['App']['GetAnarchyCapabilities']();
 }
 
 export function GetPendingExternalImport() {
@@ -182,8 +182,8 @@ export function IsMacOS() {
   return window['go']['main']['App']['IsMacOS']();
 }
 
-export function IsOmarchyInstalled() {
-  return window['go']['main']['App']['IsOmarchyInstalled']();
+export function IsAnarchyInstalled() {
+  return window['go']['main']['App']['IsAnarchyInstalled']();
 }
 
 export function IsPreviewCached(arg1) {
@@ -206,8 +206,8 @@ export function LoadBlueprint(arg1) {
   return window['go']['main']['App']['LoadBlueprint'](arg1);
 }
 
-export function LoadOmarchyThemes() {
-  return window['go']['main']['App']['LoadOmarchyThemes']();
+export function LoadAnarchyThemes() {
+  return window['go']['main']['App']['LoadAnarchyThemes']();
 }
 
 export function OpenExternalImportInEditor(arg1) {

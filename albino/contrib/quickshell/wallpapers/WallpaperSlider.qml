@@ -1,4 +1,4 @@
-// Aether wallpaper selector for the Omarchy shell overlay.
+// Albino wallpaper selector for the Anarchy shell overlay.
 // Horizontal ListView, cards sheared -5deg on the X-axis; each card un-shears
 // its image by +5deg (with a 1.15x scale to fill the parallelogram) so
 // wallpaper content stays upright while the silhouette leans. Cards farther
@@ -8,7 +8,7 @@
 //
 // Keyboard:
 //   left/right or shift+tab/tab   navigate
-//   enter                         apply theme via `aether --generate`
+//   enter                         apply theme via `albino --generate`
 //   ctrl+l                        toggle light mode (re-extracts current)
 //   a..z 0..9 ...                 type-to-search (filters by filename)
 //   backspace                     edit search
@@ -61,7 +61,7 @@ Item {
 	property int sessionId: 0
 
     // path -> [16 hex strings]. Subsequent visits to a wallpaper skip
-    // the aether subprocess. Cleared on light-mode toggle.
+    // the albino subprocess. Cleared on light-mode toggle.
     property var paletteCache: ({})
 
     function effectiveCount() {
@@ -196,10 +196,10 @@ Item {
     Process {
         id: listProc
         // --with-previews ensures every wallpaper has an 800 px PNG cached
-        // at ~/.cache/aether/thumbnails. The Image elements then load those
+        // at ~/.cache/albino/thumbnails. The Image elements then load those
         // tiny pre-scaled files instead of decoding the full wallpapers,
         // so cards appear sharp in one step with no decode flash.
-        command: ["aether", "--list-wallpapers", "--json", "--with-previews"]
+        command: ["albino", "--list-wallpapers", "--json", "--with-previews"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -219,7 +219,7 @@ Item {
                         root.statusMsg = "No wallpapers found";
                     }
                 } catch (e) {
-                    root.statusMsg = "aether --list-wallpapers failed";
+                    root.statusMsg = "albino --list-wallpapers failed";
                     console.warn("list parse:", e);
                 }
             }
@@ -240,7 +240,7 @@ Item {
 			root._drainPending(forPath, forLightMode, forSession);
 		}
         command: {
-            const cmd = ["aether", "--extract-palette", forPath,
+            const cmd = ["albino", "--extract-palette", forPath,
                           "--extract-mode", "material"];
             if (forLightMode) cmd.push("--light-mode");
             cmd.push("--json");
@@ -288,7 +288,7 @@ Item {
 		property int forSession: 0
         running: false
         command: {
-            const cmd = ["aether", "--generate", forPath,
+            const cmd = ["albino", "--generate", forPath,
                          "--extract-mode", "material"];
             if (root.lightMode) cmd.push("--light-mode");
             return cmd;
@@ -359,7 +359,7 @@ Item {
     }
 
     // Loading indicator: visible only during the gap between the panel
-    // first showing and `aether --list-wallpapers --json` returning.
+    // first showing and `albino --list-wallpapers --json` returning.
     Text {
         anchors.centerIn: parent
         visible: root.wallpapers.length === 0 && root.statusMsg === ""

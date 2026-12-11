@@ -4,15 +4,15 @@ import (
 	"encoding/json"
 	"path/filepath"
 
-	"aether/internal/platform"
+	"albino/internal/platform"
 )
 
-// DefaultSocketPath returns the path for the Aether IPC socket.
+// DefaultSocketPath returns the path for the Albino IPC socket.
 func DefaultSocketPath() string {
-	return filepath.Join(platform.ConfigDir(), "aether.sock")
+	return filepath.Join(platform.ConfigDir(), "albino.sock")
 }
 
-// Request is a JSON command sent from the CLI client to the running Aether GUI.
+// Request is a JSON command sent from the CLI client to the running Albino GUI.
 type Request struct {
 	Cmd  string `json:"cmd"`
 	Path string `json:"path,omitempty"` // wallpaper path for extract/set-wallpaper
@@ -44,7 +44,7 @@ type Request struct {
 	LightMode *bool `json:"light_mode,omitempty"`
 }
 
-// Response is the JSON reply from the Aether GUI back to the CLI client.
+// Response is the JSON reply from the Albino GUI back to the CLI client.
 type Response struct {
 	OK    bool   `json:"ok"`
 	Error string `json:"error,omitempty"`

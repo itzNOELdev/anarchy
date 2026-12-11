@@ -60,7 +60,7 @@ export const ADJUSTMENT_LIMITS: Record<
 };
 
 export const PRESET_THEMES: Record<string, string[]> = {
-    Aether: [
+    Albino: [
         '#141114',
         '#ff637e',
         '#b4e173',

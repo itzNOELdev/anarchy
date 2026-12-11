@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"aether/internal/wallpaper"
+	"albino/internal/wallpaper"
 )
 
 func TestParseRepositoryURLs(t *testing.T) {

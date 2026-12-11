@@ -1,4 +1,4 @@
-package omarchy
+package anarchy
 
 import (
 	"os"
@@ -8,14 +8,14 @@ import (
 )
 
 func TestThemeSearchDirsExtraDirsFirst(t *testing.T) {
-	t.Setenv(extraThemeDirsEnv, "/tmp/aether-test-themes:/opt/themes")
+	t.Setenv(extraThemeDirsEnv, "/tmp/albino-test-themes:/opt/themes")
 
 	dirs := themeSearchDirs()
 	if len(dirs) < 5 {
 		t.Fatalf("expected at least 5 dirs (2 extra + 3 default), got %d: %v", len(dirs), dirs)
 	}
-	if dirs[0] != "/tmp/aether-test-themes" {
-		t.Errorf("first dir = %q, want /tmp/aether-test-themes", dirs[0])
+	if dirs[0] != "/tmp/albino-test-themes" {
+		t.Errorf("first dir = %q, want /tmp/albino-test-themes", dirs[0])
 	}
 	if dirs[1] != "/opt/themes" {
 		t.Errorf("second dir = %q, want /opt/themes", dirs[1])
@@ -23,8 +23,8 @@ func TestThemeSearchDirsExtraDirsFirst(t *testing.T) {
 
 	home, _ := os.UserHomeDir()
 	expectedDefaults := []string{
-		filepath.Join(home, ".config", "omarchy", "themes"),
-		filepath.Join("/usr/share/omarchy", "themes"),
+		filepath.Join(home, ".config", "anarchy", "themes"),
+		filepath.Join("/usr/share/anarchy", "themes"),
 		filepath.Join(home, ".config", "themes"),
 	}
 	for i, want := range expectedDefaults {
@@ -112,13 +112,13 @@ bright_cyan = "#add8e6"
 
 func TestLoadAllThemesComposesNativeOverlay(t *testing.T) {
 	home := t.TempDir()
-	omarchyRoot := t.TempDir()
+	anarchyRoot := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("OMARCHY_PATH", omarchyRoot)
+	t.Setenv("ANARCHY_PATH", anarchyRoot)
 	t.Setenv(extraThemeDirsEnv, "")
 
-	stock := filepath.Join(omarchyRoot, "themes", "native")
-	user := filepath.Join(home, ".config", "omarchy", "themes", "native")
+	stock := filepath.Join(anarchyRoot, "themes", "native")
+	user := filepath.Join(home, ".config", "anarchy", "themes", "native")
 	for _, dir := range []string{filepath.Join(stock, "backgrounds"), filepath.Join(user, "backgrounds")} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
@@ -192,9 +192,9 @@ hyprland_active_border = "45deg #ff0000 #0000ff"
 func TestLoadAllThemesSkipsInvalidSymlinkTargets(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("OMARCHY_PATH", t.TempDir())
+	t.Setenv("ANARCHY_PATH", t.TempDir())
 	t.Setenv(extraThemeDirsEnv, "")
-	userRoot := filepath.Join(home, ".config", "omarchy", "themes")
+	userRoot := filepath.Join(home, ".config", "anarchy", "themes")
 	if err := os.MkdirAll(userRoot, 0o755); err != nil {
 		t.Fatal(err)
 	}

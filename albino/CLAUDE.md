@@ -1,25 +1,25 @@
-# Aether — agent notes
+# Albino — agent notes
 
-Desktop theming app. **Wails 2** (Go backend) + **Svelte 5** frontend (TypeScript, Tailwind v4). Extracts color palettes from wallpapers and applies cohesive themes across a Linux desktop (Omarchy-friendly, works standalone).
+Desktop theming app. **Wails 2** (Go backend) + **Svelte 5** frontend (TypeScript, Tailwind v4). Extracts color palettes from wallpapers and applies cohesive themes across a Linux desktop (Anarchy-friendly, works standalone).
 
 ## Detailed project docs (outside the repo)
 
 Architecture decisions, design rationale, flow diagrams, ADRs, feature specs, and historical context live at:
 
 ```
-~/Documents/bjarne/projects/Aether
+~/Documents/bjarne/projects/Albino
 ```
 
-**Read that folder** before making non-trivial changes or when the user asks "how does X work". **Write new detailed docs there** — the repo's `docs/` folder is reserved for user-facing documentation (CLI, installation, custom apps, templates). Content in `~/Documents/bjarne/projects/Aether` is deliberately outside git.
+**Read that folder** before making non-trivial changes or when the user asks "how does X work". **Write new detailed docs there** — the repo's `docs/` folder is reserved for user-facing documentation (CLI, installation, custom apps, templates). Content in `~/Documents/bjarne/projects/Albino` is deliberately outside git.
 
-See the `aether-docs` skill (`.claude/skills/aether-docs/SKILL.md`) for the full convention.
+See the `albino-docs` skill (`.claude/skills/albino-docs/SKILL.md`) for the full convention.
 
 ## Commands
 
 From repo root (requires Go + `wails` CLI + Node):
 
 - `make dev` — live-reload dev build
-- `make build` — production build (`build/bin/aether`)
+- `make build` — production build (`build/bin/albino`)
 - `make test` — `go test ./internal/... ./cli/...`
 - `make install` — system install (Linux: copies to `/usr/bin/`; macOS: `/Applications/`)
 
@@ -45,7 +45,7 @@ internal/
 ├── template/           # per-app template engine
 ├── wallhaven/          # wallhaven.cc API client
 ├── batch/              # batch palette generation
-├── favorites/, omarchy/, platform/
+├── favorites/, anarchy/, platform/
 frontend/
 ├── src/
 │   ├── App.svelte              # top-level router

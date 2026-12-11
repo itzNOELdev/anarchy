@@ -38,7 +38,7 @@ Saved palettes contain the final, already-adjusted colors, not the original extr
 Blueprints are JSON files at:
 
 ```
-~/.config/aether/blueprints/
+~/.config/albino/blueprints/
 ├── my-theme.json
 ├── dark-forest.json
 └── ocean-vibes.json
@@ -74,15 +74,15 @@ Blueprints are JSON files at:
 }
 ```
 
-## Import an Omarchy theme
+## Import an Anarchy theme
 
-Use `Import` on an Omarchy theme to load its colors, icon choice, and wallpapers into the editor.
-Aether creates its own managed output when you save the result.
+Use `Import` on an Anarchy theme to load its colors, icon choice, and wallpapers into the editor.
+Albino creates its own managed output when you save the result.
 The source theme remains available in the theme library.
 
 The theme-folder dialog checks the selected name before it saves.
 An existing folder requires `Update and Apply` confirmation.
-Aether refuses to replace a theme folder that it does not manage.
+Albino refuses to replace a theme folder that it does not manage.
 
 ## Tips
 

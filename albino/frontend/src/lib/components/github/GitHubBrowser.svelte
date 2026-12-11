@@ -24,7 +24,7 @@
 
     type ImageInfo = githubsource.ImageInfo;
 
-    const SAVED_REPOS_KEY = 'aether-saved-repos';
+    const SAVED_REPOS_KEY = 'albino-saved-repos';
 
     type SavedRepo = {name: string; url: string};
 

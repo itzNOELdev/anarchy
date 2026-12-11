@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Albino URL Handler
+Comment=Apply themes, colors, and wallpapers from albino:// web links
+Exec=albino --handle-url %u
+Icon=albino
+Terminal=false
+Type=Application
+NoDisplay=true
+MimeType=x-scheme-handler/albino;
+Categories=Utility;
+Keywords=theme;color;wallpaper;import;
+StartupNotify=false

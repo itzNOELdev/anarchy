@@ -1,6 +1,6 @@
 # Wallhaven Integration
 
-Aether integrates with [wallhaven.cc](https://wallhaven.cc) to browse and download high-quality wallpapers directly from the app.
+Albino integrates with [wallhaven.cc](https://wallhaven.cc) to browse and download high-quality wallpapers directly from the app.
 
 ## Features
 
@@ -26,7 +26,7 @@ An API key unlocks additional features:
 
 **Get your API key**: [wallhaven.cc/settings/account](https://wallhaven.cc/settings/account)
 
-The key is stored locally at `~/.config/aether/wallhaven.json`.
+The key is stored locally at `~/.config/albino/wallhaven.json`.
 
 ## Search Tips
 
@@ -46,6 +46,6 @@ The key is stored locally at `~/.config/aether/wallhaven.json`.
 
 1. Search or browse wallpapers
 2. Click a wallpaper to select it
-3. Wallpaper downloads to `~/.local/share/aether/wallpapers/`
+3. Wallpaper downloads to `~/.local/share/albino/wallpapers/`
 4. Switches to Palette Editor for color extraction
 5. Star icon adds to Favorites for quick access

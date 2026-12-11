@@ -3,19 +3,19 @@
     <head>
         <meta charset="UTF-8" />
         <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-        <title>Aether</title>
+        <title>Albino</title>
     </head>
     <body>
         <script>
             // Apply cached theme colors synchronously to prevent flash
             try {
-                var cached = localStorage.getItem('aether-theme-colors');
+                var cached = localStorage.getItem('albino-theme-colors');
                 if (cached) {
                     var colors = JSON.parse(cached);
                     var root = document.documentElement;
                     for (var name in colors) {
                         root.style.setProperty(
-                            '--aether-' + name,
+                            '--albino-' + name,
                             colors[name]
                         );
                     }

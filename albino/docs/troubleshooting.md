@@ -7,7 +7,7 @@
 sudo pacman -S webkit2gtk
 
 # Run from terminal to see errors
-./aether
+./albino
 ```
 
 ## Wallhaven Not Loading
@@ -15,31 +15,31 @@ sudo pacman -S webkit2gtk
 - Check internet connection
 - Rate limit: 45 req/min without API key
 - Add API key in Settings for higher limits
-- Clear cache: `rm -rf ~/.cache/aether/wallhaven-*`
+- Clear cache: `rm -rf ~/.cache/albino/wallhaven-*`
 
 ## Theme Not Applying
 
-On Omarchy:
+On Anarchy:
 
-1. Check `~/.config/omarchy/themes/aether/` for `.aether-managed` and `colors.toml`.
-2. Check the active theme with `cat ~/.local/state/omarchy/current/theme.name`.
-3. Run `omarchy theme set aether` and inspect the reported error.
+1. Check `~/.config/anarchy/themes/albino/` for `.albino-managed` and `colors.toml`.
+2. Check the active theme with `cat ~/.local/state/anarchy/current/theme.name`.
+3. Run `anarchy theme set albino` and inspect the reported error.
 
-Without Omarchy, check `~/.config/aether/theme/` and the integration steps in the [standalone guide](standalone.md).
+Without Anarchy, check `~/.config/albino/theme/` and the integration steps in the [standalone guide](standalone.md).
 
 ## Shell Selector Not Opening
 
 ```bash
-omarchy plugin list
-omarchy-shell shell rescanPlugins
-omarchy plugin enable aether.wallpapers
-omarchy plugin enable aether.blueprints
+anarchy plugin list
+anarchy-shell shell rescanPlugins
+anarchy plugin enable albino.wallpapers
+anarchy plugin enable albino.blueprints
 ```
 
-Reinstall missing plugins with `aether-install-omarchy-plugins`.
+Reinstall missing plugins with `albino-install-anarchy-plugins`.
 
 ## Colors Look Wrong
 
-- Try different extraction modes: `aether --generate wallpaper.jpg --extract-mode material`
+- Try different extraction modes: `albino --generate wallpaper.jpg --extract-mode material`
 - Check if image is too dark/bright for good extraction
 - Use color adjustments in the sidebar

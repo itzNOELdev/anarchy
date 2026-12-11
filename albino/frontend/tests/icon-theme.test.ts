@@ -1,6 +1,6 @@
 import {beforeEach, expect, test, vi} from 'vitest';
 import IconThemePicker from '../src/lib/components/sidebar/IconThemePicker.svelte';
-import OmarchyThemes from '../src/lib/components/blueprints/OmarchyThemes.svelte';
+import AnarchyThemes from '../src/lib/components/blueprints/AnarchyThemes.svelte';
 import * as theme from '../src/lib/stores/theme.svelte';
 import {isAppIncluded, setAppIncluded} from '../src/lib/stores/settings.svelte';
 import {
@@ -13,7 +13,7 @@ import {
     GetIconThemePreview,
     ListInstalledIconThemes,
     RefreshInstalledIconThemes,
-    LoadOmarchyThemes,
+    LoadAnarchyThemes,
 } from '../wailsjs/go/main/App';
 import {render, settle} from './setup';
 
@@ -23,13 +23,13 @@ vi.mock('../wailsjs/go/main/App', () => ({
     ListInstalledIconThemes: vi.fn(),
     RefreshInstalledIconThemes: vi.fn(),
     GetIconThemePreview: vi.fn().mockResolvedValue({samples: []}),
-    LoadOmarchyThemes: vi.fn().mockResolvedValue([]),
+    LoadAnarchyThemes: vi.fn().mockResolvedValue([]),
 }));
-vi.mock('../src/lib/stores/omarchy.svelte', () => ({
-    getOmarchyAvailable: () => true,
-    getOmarchyCapabilities: () => ({overrideApps: ['kitty']}),
-    initOmarchyCapabilities: vi.fn().mockResolvedValue(undefined),
-    refreshOmarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+vi.mock('../src/lib/stores/anarchy.svelte', () => ({
+    getAnarchyAvailable: () => true,
+    getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
+    initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
+    refreshAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
 }));
 
 const ocean = {id: 'Ocean', name: 'Ocean', origin: 'user', hasPreview: true};
@@ -46,7 +46,7 @@ beforeEach(async () => {
     vi.mocked(GetIconThemePreview)
         .mockReset()
         .mockResolvedValue({themeId: 'Ocean', samples: []});
-    vi.mocked(LoadOmarchyThemes).mockReset().mockResolvedValue([]);
+    vi.mocked(LoadAnarchyThemes).mockReset().mockResolvedValue([]);
     vi.stubGlobal(
         'IntersectionObserver',
         class {
@@ -113,9 +113,9 @@ test('extraction preserves the icon choice and reset restores automatic', () => 
     expect(theme.getIconTheme()).toEqual({mode: 'automatic'});
 });
 
-test('an Omarchy theme import replaces the previous icon selection', async () => {
+test('an Anarchy theme import replaces the previous icon selection', async () => {
     theme.setIconTheme({mode: 'explicit', id: 'Previous'}, true);
-    vi.mocked(LoadOmarchyThemes).mockResolvedValue([
+    vi.mocked(LoadAnarchyThemes).mockResolvedValue([
         {
             name: 'Native',
             colors: [...DEFAULT_PALETTE],
@@ -123,7 +123,7 @@ test('an Omarchy theme import replaces the previous icon selection', async () =>
             iconTheme: {mode: 'explicit', id: 'Native-Icons'},
         },
     ]);
-    const {target} = render(OmarchyThemes, {});
+    const {target} = render(AnarchyThemes, {});
     await settle();
     [...target.querySelectorAll('button')]
         .find(button => button.textContent?.trim() === 'Import')!
