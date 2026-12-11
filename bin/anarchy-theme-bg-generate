@@ -19,5 +19,5 @@ fi
 
 mkdir -p "$theme/backgrounds"
 magick -size 3840x2160 "xc:$background" \
-  -font anarchy -pointsize 432 -fill "$accent" -gravity center -annotate +0+0 $'' \
+  -font "$ANARCHY_PATH/default/fonts/anarchy/anarchy.ttf" -pointsize 432 -fill "$accent" -gravity center -annotate +0+0 $'' \
   "$theme/backgrounds/anarchy.png"
