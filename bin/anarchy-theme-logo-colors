@@ -1,12 +1,12 @@
 #!/usr/bin/python3 -I
 
-# anarchy:summary=Print the themed Anarchy logo's color for each of its 15 rows
+# anarchy:summary=Print the themed Anarchy logo's color for each of its 15 shading rows
 # anarchy:args=<accent>
 # anarchy:hidden=true
 
-# The Anarchy logo is a 15x15 pixel grid shaded from the accent in five
-# horizontal bands, light at the top to dark at the bottom. This prints one
-# #rrggbb per grid row, top to bottom, for the shutdown icon
+# The Anarchy logo is shaded from the accent in five horizontal bands, light
+# at the top to dark at the bottom, over 15 equal rows. This prints one
+# #rrggbb per row, top to bottom, for the shutdown icon
 # (anarchy-theme-set-splash-icon) and Tiny's background (anarchy-theme-set-tiny).
 # The login screen's Logo.qml draws the same bands from the same curve.
 
