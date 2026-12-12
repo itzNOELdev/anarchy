@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# anarchy:summary=Open the screen-share picker with the user's configuration.
+# anarchy:hidden=true
+
+if [[ -v ANARCHY_XDPH_CONFIG_HOME ]]; then
+  export XDG_CONFIG_HOME=$ANARCHY_XDPH_CONFIG_HOME
+  unset ANARCHY_XDPH_CONFIG_HOME
+fi
+exec hyprland-preview-share-picker "$@"

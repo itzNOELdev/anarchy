@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# XDPH reads only $XDG_CONFIG_HOME/hypr/xdph.conf. Give it the read-only
+# image config when no override exists, and keep the picker's user path.
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+config_file="$config_home/hypr/xdph.conf"
+if [[ ! -e $config_file && ! -L $config_file ]]; then
+  export ANARCHY_XDPH_CONFIG_HOME=$config_home
+  export XDG_CONFIG_HOME="$ANARCHY_PATH/config"
+fi
+exec /usr/libexec/xdg-desktop-portal-hyprland "$@"
