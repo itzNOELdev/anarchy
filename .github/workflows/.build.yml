@@ -1,0 +1,61 @@
+name: Build and test images
+
+on:
+  workflow_call:
+    inputs:
+      images:
+        type: string
+        default: '["anarchy","anarchy-gx","anarchy-dx","anarchy-vx","anarchy-nvidia","anarchy-gx-nvidia","anarchy-dx-nvidia","anarchy-vx-nvidia"]'
+      session-test:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(inputs.images) }}
+    env:
+      IMAGE_NAME: ${{ matrix.image }}
+    steps:
+      - uses: hastd/free-disk-space@v0.1.2
+        with:
+          skip-if-available: '64G'
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install VM build and test tools
+        if: inputs.session-test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf
+          sudo chmod a+rw /dev/kvm
+      - name: Build from the pinned Mink image
+        run: |
+          base="ghcr.io/ferret-linux/mink-os${IMAGE_NAME#anarchy}"
+          digest=$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://$base:latest")
+          sudo podman build --layers=false --retry 3 --file images/Containerfile \
+            --build-arg BASE_IMAGE="$base@$digest" \
+            --build-arg BASE_NAME="$base" \
+            --build-arg BASE_DIGEST="$digest" \
+            --build-arg ANARCHY_IMAGE_NAME="$IMAGE_NAME" \
+            --build-arg SOURCE_SHA="$GITHUB_SHA" \
+            --tag "localhost/$IMAGE_NAME:ci" .
+      - name: Test installed image contents
+        run: sudo images/test/image "localhost/$IMAGE_NAME:ci"
+      - name: Boot the image and test the desktop session
+        if: inputs.session-test
+        run: anarchy/test/bootc-vm "localhost/$IMAGE_NAME:ci" "$RUNNER_TEMP/bootc-vm" session
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ always() && inputs.session-test }}
+        with:
+          name: bootc-vm-${{ matrix.image }}
+          path: ${{ runner.temp }}/bootc-vm
+          retention-days: 7
