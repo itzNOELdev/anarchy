@@ -1,6 +1,6 @@
 # ==============================================================
 #  Anarchy container image build
-#  Base: ${BASE_IMAGE} (a Mink OS flavour, pinned by digest)
+#  Base: ${BASE_IMAGE} (resolved from the matching Mink OS flavour)
 #
 #  Built from the repository root:
 #    podman build -f images/Containerfile \
@@ -42,6 +42,10 @@ RUN dnf config-manager addrepo --from-repofile=https://ferret-linux.github.io/re
     dnf -y --refresh makecache
 
 # ── Packages ─────────────────────────────────────────────────
+# Mink locks its finished image. Resolve the child image's dependencies
+# against the current repos, then lock the results after installing them.
+RUN dnf versionlock clear
+
 RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=cache,dst=/var/log \
