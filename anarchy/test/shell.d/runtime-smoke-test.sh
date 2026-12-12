@@ -369,23 +369,6 @@ bar_background() {
   HOME="$SCRATCH_HOME" ANARCHY_PATH="$SCRATCH_ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/anarchy-bar" background "$@"
 }
 
-# Elsewhen saves its first-run cities once its probe returns, and that save
-# writes the shell's whole config back to shell.json. Landing after an edit
-# from outside the shell, it puts the old config back, so wait for it before
-# editing shell.json. A machine slower than a desktop returns the probe late.
-wait_for_elsewhen_cities() {
-  local saved='any(.bar.layout[][]; .id? == "anarchy.elsewhen" and .cities? != null)'
-  local config="$SCRATCH_HOME/.config/anarchy/shell.json"
-
-  for _ in {1..300}; do
-    jq -e "$saved" "$config" >/dev/null 2>&1 && return 0
-    kill -0 "$SCRATCH_PID" 2>/dev/null || fail_with_log "test shell exited before Elsewhen saved its cities"
-    sleep 0.1
-  done
-  fail_with_log "Elsewhen saves its first-run cities before shell.json is edited"
-}
-
-wait_for_elsewhen_cities
 for _ in {1..50}; do
   (( $(text_color_count) > 0 )) && break
   sleep 0.1
@@ -646,6 +629,20 @@ for panel_id in anarchy.audio anarchy.bluetooth anarchy.monitor anarchy.network 
 done
 pass "direct panel IPC opens and closes default panels"
 
+# Opening the world clock for the first time saves its city list.
+ANARCHY_SHELL_IPC_TIMEOUT=10s scratch_ipc anarchy.elsewhen open >/dev/null ||
+  fail_with_log "open Elsewhen for its first-run city list"
+saved='any(.bar.layout[][]; .id? == "anarchy.elsewhen" and .cities? != null)'
+config="$SCRATCH_HOME/.config/anarchy/shell.json"
+for (( attempt = 0; attempt < 300; attempt++ )); do
+  jq -e "$saved" "$config" >/dev/null 2>&1 && break
+  kill -0 "$SCRATCH_PID" 2>/dev/null || fail_with_log "test shell exited before Elsewhen saved its cities"
+  sleep 0.1
+done
+(( attempt < 300 )) || fail_with_log "Elsewhen saves its first-run cities after opening"
+ANARCHY_SHELL_IPC_TIMEOUT=10s scratch_ipc anarchy.elsewhen close >/dev/null ||
+  fail_with_log "close Elsewhen after saving cities"
+
 # Each widget registers its IPC handler once per bar, and the bar is
 # instantiated once per screen, so Quickshell reports one collision per screen
 # past the first. Anything beyond that is two instances on the same screen —
@@ -754,8 +751,6 @@ pass "bar put leaves a widget already on the bar alone"
 # A hand edit that drops the closing brace puts the shell on the defaults,
 # which have no anarchy.microphone. A bar change then applies for the session
 # only, leaving the file as the user left it until they fix it.
-config="$SCRATCH_HOME/.config/anarchy/shell.json"
-wait_for_elsewhen_cities
 sed -i '$ d' "$config"
 cp "$config" "$SCRATCH_DIR/broken.json"
 for _ in {1..80}; do
