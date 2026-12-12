@@ -1,0 +1,24 @@
+#!/bin/bash
+# Repack an installed bootc image using the same layout as candidate CI.
+
+set -euo pipefail
+
+if (( $# != 2 )); then
+  echo "Usage: images/rechunk <source-image> <rechunked-image>" >&2
+  exit 2
+fi
+
+source_image=$1
+target_image=$2
+chunkah=quay.io/coreos/chunkah@sha256:a2c6ef1cbf47f0c2360fd3c8e580ada5c809f17b2ffc4b0bff9fa5083b980769
+
+CHUNKAH_CONFIG_STR=$(podman image inspect "$source_image")
+export CHUNKAH_CONFIG_STR
+
+podman run --rm --pull=missing \
+  --mount "type=image,src=$source_image,target=/chunkah" \
+  --env CHUNKAH_CONFIG_STR --env CHUNKAH_THREADS "$chunkah" build \
+  --verbose --prune /sysroot/ --label containers.bootc=1 \
+  --label ostree.commit- --label ostree.final-diffid- \
+  --compressed --compression-level 9 --max-layers 128 --tag "$target_image" |
+  podman load

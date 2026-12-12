@@ -5,8 +5,11 @@ on:
     inputs:
       images:
         type: string
-        default: '["anarchy","anarchy-gx","anarchy-dx","anarchy-vx","anarchy-nvidia","anarchy-gx-nvidia","anarchy-dx-nvidia","anarchy-vx-nvidia"]'
+        required: true
       session-test:
+        type: boolean
+        default: false
+      upload-images:
         type: boolean
         default: false
 
@@ -50,6 +53,23 @@ jobs:
             --tag "localhost/$IMAGE_NAME:ci" .
       - name: Test installed image contents
         run: sudo images/test/image "localhost/$IMAGE_NAME:ci"
+      - name: Save image for rechunking
+        if: inputs.upload-images
+        working-directory: ${{ runner.temp }}
+        run: |
+          { sudo podman save --format oci-archive "localhost/$IMAGE_NAME:ci"; } >image.tar
+          sha256sum image.tar >image.tar.sha256
+      - uses: actions/upload-artifact@v7.0.2
+        if: inputs.upload-images
+        with:
+          name: image-${{ matrix.image }}
+          path: |
+            ${{ runner.temp }}/image.tar
+            ${{ runner.temp }}/image.tar.sha256
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 1
       - name: Boot the image and test the desktop session
         if: inputs.session-test
         run: anarchy/test/bootc-vm "localhost/$IMAGE_NAME:ci" "$RUNNER_TEMP/bootc-vm" session

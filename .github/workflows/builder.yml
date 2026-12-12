@@ -5,14 +5,48 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish-candidates:
+        description: Publish signed Anarchy candidates from main
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: images-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: images-${{ inputs.publish-candidates && 'candidate' || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !inputs.publish-candidates }}
 
 jobs:
   images:
     uses: ./.github/workflows/.build.yml
+    with:
+      images: &images '["anarchy","anarchy-gx","anarchy-dx","anarchy-vx","anarchy-nvidia","anarchy-gx-nvidia","anarchy-dx-nvidia","anarchy-vx-nvidia"]'
+      upload-images: &publish ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish-candidates }}
+
+  rechunk:
+    needs: images
+    if: *publish
+    uses: ./.github/workflows/.rechunk.yml
+    with:
+      images: *images
+
+  push:
+    needs: rechunk
+    uses: ./.github/workflows/.push.yml
+    permissions:
+      packages: write
+    with:
+      images: *images
+    secrets:
+      SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
+
+  verify:
+    needs: push
+    uses: ./.github/workflows/.verify.yml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      images: *images
