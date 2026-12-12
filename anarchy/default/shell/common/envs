@@ -12,9 +12,14 @@ export BAT_THEME=ansi
 export MANROFFOPT="-c"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
-# Leave an explicit Starship config or a config in the user's XDG directory in control.
+# Recheck XDG in child shells when Anarchy supplied the inherited value.
+if [[ -n ${_ANARCHY_STARSHIP_DEFAULT:-} && ${STARSHIP_CONFIG-} == "$_ANARCHY_STARSHIP_DEFAULT" ]]; then
+  unset STARSHIP_CONFIG
+fi
+unset _ANARCHY_STARSHIP_DEFAULT
 if [[ ! ${STARSHIP_CONFIG+x} && ! -e ${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml ]]; then
-  export STARSHIP_CONFIG="$ANARCHY_PATH/config/starship.toml"
+  export _ANARCHY_STARSHIP_DEFAULT="$ANARCHY_PATH/config/starship.toml"
+  export STARSHIP_CONFIG="$_ANARCHY_STARSHIP_DEFAULT"
 fi
 
 # /etc/profile.d/locale.sh is what puts /etc/locale.conf into the environment,

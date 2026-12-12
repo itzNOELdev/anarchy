@@ -37,6 +37,22 @@ else
   skip "shared shell setup in zsh (zsh unavailable)"
 fi
 
+(
+  unset STARSHIP_CONFIG
+  export XDG_CONFIG_HOME="$work/config"
+  source "$ROOT/default/shell/common/envs"
+  [[ $STARSHIP_CONFIG == "$ROOT/config/starship.toml" ]] || fail "Starship starts with the image default"
+  mkdir -p "$XDG_CONFIG_HOME"
+  printf 'add_newline = false\n' >"$XDG_CONFIG_HOME/starship.toml"
+  bash -c 'source "$ANARCHY_PATH/default/shell/common/envs"; [[ ! ${STARSHIP_CONFIG+x} ]]' ||
+    fail "a new shell picks up an XDG Starship config created after the parent started"
+  STARSHIP_CONFIG="$work/custom.toml" bash -c '
+    source "$ANARCHY_PATH/default/shell/common/envs"
+    [[ $STARSHIP_CONFIG == "$1" ]]
+  ' bash "$work/custom.toml" || fail "a new shell keeps an explicit Starship config"
+  pass "new shells pick up user Starship configs after the parent used the image default"
+)
+
 # Stub mise and gum so worktree tests stay self-contained
 mise_log="$work/mise.log"
 mise() { printf '%s\n' "$*" >>"$mise_log"; }
