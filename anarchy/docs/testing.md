@@ -28,7 +28,9 @@ the end and exits non-zero.
   Deliberately excluded from `./test/all`; it runs in a VM, not the
   development session.
 
-Every pull request runs `./test/all` on a real Anarchy install (`.github/workflows/test.yml`), sharded across four parallel VMs (`noncomp-1`, `noncomp-2`, `comp` with `test/cli`, and `exclusive`): `test/ci-vm` boots the VM image of the current stable release using a prebuilt Arch QEMU container (`ghcr.io/omacom/omarchy-ci-qemu:latest`, refreshed by `.github/workflows/ci-qemu-image.yml`), copies the checkout and anarchy-pkgs in, and runs its shard in the desktop session with `ANARCHY_PATH` at the checkout and its `bin/` first on `PATH`. Same-repo branches and pushes to `quattro` run on Namespace `16x32` runners with the release VM image cached in `$NSC_CACHE_PATH`; fork pull requests run the same four shards on GitHub's `ubuntu-26.04` runners, fetching the image into `/dev/shm`. When a run fails, the job log shows the output of every test file that failed or did not finish, and the job uploads every file's log as an artifact. `./test/shell` also prints the ten slowest test files in each run (`--group all|noncomp|comp|exclusive` and `--shard K/N` select subsets locally the same way CI does).
+[Image CI](../../.github/workflows/builder.yml) builds all eight Anarchy images against pinned Mink digests and checks their installed contents. The [session job](../../.github/workflows/test.yml) boots the base Anarchy image in QEMU and checks login, the desktop session, capture, lock and autologin. Run it locally from this directory with `./test/bootc-vm localhost/anarchy:dev /var/tmp/anarchy-vm-results session`. The runner needs KVM, QEMU with OVMF, and rootful Podman for bootc-image-builder. It saves the console, journal, test logs and screenshots to the output directory. CI uploads the same files as an artifact.
+
+`./test/shell` prints the ten slowest test files in each run. Use `--group all|noncomp|comp|exclusive` and `--shard K/N` to select a subset locally.
 
 A new shell test only needs the right name: drop `<area>-test.sh` into
 `test/shell.d/` and `./test/shell` picks it up automatically. Shared fixtures

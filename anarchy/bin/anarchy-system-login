@@ -31,6 +31,7 @@ elif (( EUID != 0 )); then
 fi
 
 config=$root/etc/greetd/config.toml
+bootc_image=$root/usr/share/anarchy/build-id
 splash=/usr/share/anarchy/default/splash
 username_pattern='^[a-z_][a-z0-9_-]*[$]?$'
 
@@ -179,11 +180,19 @@ mkdir -p "${config%/*}"
   else
     echo "command = \"$splash/greeter\""
   fi
-  echo "user = \"greeter\""
+  if [[ -f $bootc_image ]]; then
+    echo "user = \"greetd\""
+  else
+    echo "user = \"greeter\""
+  fi
   if $autologin && [[ -n $user ]]; then
     echo
     echo "[initial_session]"
-    echo "command = \"$splash/login-session\""
+    if [[ -f $bootc_image ]]; then
+      echo "command = \"$splash/login-session --passwordless\""
+    else
+      echo "command = \"$splash/login-session\""
+    fi
     echo "user = \"$user\""
   fi
 } >"$config.new"

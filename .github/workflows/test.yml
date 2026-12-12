@@ -1,8 +1,5 @@
 name: Tests
 
-# Checks the Actions lockfile. The bootc VM job that boots the image and runs
-# the suite inside it lands with the image (test/bootc-vm).
-
 on:
   pull_request:
   push:
@@ -16,6 +13,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  bootc-vm:
+    uses: ./.github/workflows/.build.yml
+    with:
+      images: '["anarchy"]'
+      session-test: true
+
   verify-lockfile:
     name: verify-lockfile
     runs-on: ubuntu-26.04

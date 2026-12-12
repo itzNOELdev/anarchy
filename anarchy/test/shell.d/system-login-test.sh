@@ -73,6 +73,16 @@ fi
 assert_login "a refused user leaves the configuration as it was" alice ""
 
 new_tree
+mkdir -p "$tree/usr/share/anarchy"
+touch "$tree/usr/share/anarchy/build-id"
+login alice --autologin
+assert_login "bootc autologin keeps the configured user" alice alice
+grep -Fxq 'user = "greetd"' "$config" &&
+  grep -Fxq "command = \"$splash/login-session --passwordless\"" "$config" ||
+  fail "bootc uses Fedora's greetd account and the passwordless session entry" "$(cat "$config")"
+pass "bootc uses Fedora's greetd account and the passwordless session entry"
+
+new_tree
 printf '[Autologin]\nUser=alice\nSession=anarchy.desktop\n' >"$tree/etc/sddm.conf.d/autologin.conf"
 printf '[Last]\nSession=anarchy.desktop\nUser=root\n' >"$tree/var/lib/sddm/state.conf"
 login --from-sddm

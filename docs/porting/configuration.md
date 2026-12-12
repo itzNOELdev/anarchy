@@ -58,7 +58,7 @@ Omarchy put user config in place three ways (`docs/file-layout.md`): `/etc/skel`
 | `xcompose.sh` | `~/.XCompose` with the user's name and email | Image default via the compose include; personal entries are a user action (menu) |
 | `language.sh`, `region.sh`, `input-method.sh` | Language, region files copied into home | Language and region read from system locale on first login; user changes are user actions |
 | `mise-work.sh` | `~/Work`, `~/Work/tries` | Drop; created when a tool needs it |
-| `default-keyring.sh` | Passwordless gnome-keyring keyring | oo7 via PAM; for passwordless logins, gnome-keyring 51.1 (still in Fedora 45) with this script's setup if oo7 cannot cover them (Task 7) |
+| `default-keyring.sh` | Passwordless gnome-keyring keyring | Password logins use oo7 via Fedora's greetd PAM stack. On explicit greetd autologin, GNOME Keyring opens the passwordless default collection. Anarchy provisions that collection only when the user's keyring directory has no collection or default alias. |
 | `platform-setup.sh` | Platform hook | Drop (Task 2 group E) |
 | `hardware/asus/fix-audio-mixer.sh` | User WirePlumber drop-in on ASUS ROG | System WirePlumber drop-in gated on the hardware (Task 8) |
 | `hardware/asus/fix-mic.sh`, `framework/fix-f13-amd-audio-input.sh` | Mixer and card profile set per user | Keep as login-time hardware steps or system defaults (Task 8) |

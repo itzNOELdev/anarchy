@@ -1,0 +1,10 @@
+#!/bin/bash
+
+user_config="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua"
+if [[ -e $user_config || -L $user_config ]]; then
+  config=$user_config
+else
+  config="$ANARCHY_PATH/default/hypr/hyprland.lua"
+fi
+
+exec /usr/bin/start-hyprland -- --config "$config"

@@ -1,0 +1,7 @@
+#%PAM-1.0
+# Set the display session type before Fedora's greetd stack runs pam_systemd.
+auth       include     /usr/lib/pam.d/greetd
+account    include     /usr/lib/pam.d/greetd
+password   include     /usr/lib/pam.d/greetd
+session    required    pam_env.so conffile=/usr/share/anarchy/default/splash/login-session.env readenv=0
+session    include     /usr/lib/pam.d/greetd

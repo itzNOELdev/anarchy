@@ -4,4 +4,15 @@
 #
 # greetd runs it on the login screen's console, so its output goes to the
 # journal instead of onto the screen while Hyprland starts.
-exec systemd-cat --identifier=anarchy-session uwsm start -g -1 -e -D Hyprland hyprland.desktop
+if [[ -x /usr/libexec/anarchy/start-hyprland ]]; then
+  compositor=/usr/libexec/anarchy/start-hyprland
+  if [[ ${1:-} == "--passwordless" ]]; then
+    systemctl --user start anarchy-passwordless-keyring.service
+  else
+    systemctl --user start oo7-daemon.service
+  fi
+else
+  compositor=hyprland.desktop
+fi
+
+exec systemd-cat --identifier=anarchy-session uwsm start -g -1 -e -D Hyprland "$compositor"

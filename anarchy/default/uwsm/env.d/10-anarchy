@@ -3,6 +3,16 @@
 # UWSM doesn't source /etc/profile.d, so pull the env bootstrap in directly.
 [ -r /usr/share/anarchy/default/bash/env-bootstrap ] && . /usr/share/anarchy/default/bash/env-bootstrap
 
+# The image installs its commands under ANARCHY_PATH and exposes the router
+# from /usr/bin. User services need the commands before Hyprland starts.
+case ":${PATH:-}:" in
+  *":${ANARCHY_PATH%/}/bin:"*) ;;
+  *)
+    PATH="${ANARCHY_PATH%/}/bin${PATH:+:$PATH}"
+    export PATH
+    ;;
+esac
+
 # Anarchy session defaults. Users can override these in ~/.config/uwsm/default
 # or, preferably, ~/.config/uwsm/env.d/*.
 if [ -f "${ANARCHY_PATH%/}/default/uwsm/default" ]; then
