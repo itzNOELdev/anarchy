@@ -6,7 +6,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 require_command script
 
-fns="$ROOT/default/bash/fns/ssh-reconnect"
+fns="$ROOT/default/shell/common/fns/ssh-reconnect"
 
 # The behavior tests patch the 30-second drop threshold down to 2 seconds so
 # they run quickly; make sure the marker they patch still exists. (Not 1:

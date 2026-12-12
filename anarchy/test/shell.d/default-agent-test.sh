@@ -201,7 +201,7 @@ grep -q "Choose an agent for this task" "$notification_history" || fail "choosin
 [[ ! -s $launch_log ]] || fail "a prompt starts nothing before an agent is chosen"
 pass "a prompt is kept on the clipboard while an agent is chosen"
 
-source "$ROOT/default/bash/aliases"
+source "$ROOT/default/shell/common/aliases"
 [[ $(alias a) == "alias a='anarchy-agent --inline'" ]] ||
   fail "terminal alias launches the default agent inline"
 pass "terminal alias launches the default agent inline"

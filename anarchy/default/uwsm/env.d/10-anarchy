@@ -1,7 +1,7 @@
 # Changes require a restart to take effect.
 
 # UWSM doesn't source /etc/profile.d, so pull the env bootstrap in directly.
-[ -r /usr/share/anarchy/default/bash/env-bootstrap ] && . /usr/share/anarchy/default/bash/env-bootstrap
+[ -r /usr/share/anarchy/default/shell/common/env-bootstrap ] && . /usr/share/anarchy/default/shell/common/env-bootstrap
 
 # The image installs its commands under ANARCHY_PATH and exposes the router
 # from /usr/bin. User services need the commands before Hyprland starts.

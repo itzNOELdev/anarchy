@@ -1,5 +1,5 @@
 # File system
-if command -v eza &> /dev/null; then
+if [[ -z ${ZSH_VERSION:-} || -z ${DISABLE_EZA_ALIASES:-} ]] && command -v eza &>/dev/null; then
   alias ls='eza -lh --group-directories-first --icons=auto'
   alias lsa='ls -a'
   alias lt='eza --tree --level=2 --long --icons --git'
@@ -12,10 +12,30 @@ else
   alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
 fi
 unalias eff 2>/dev/null || true
-eff() { local file; file=$(ff) && [[ -n $file ]] && $EDITOR "$file" "$@"; }
-sff() { if [ $# -eq 0 ]; then echo "Usage: sff <destination> (e.g. sff host:/tmp/)"; return 1; fi; local file; file=$(find . -type f -printf '%T@\t%p\n' | sort -rn | cut -f2- | ff) && [ -n "$file" ] && scp "$file" "$1"; }
+eff() {
+  local file
+  local -a editor
+  file=$(ff) && [[ -n $file ]] || return 1
+  if [[ -n ${ZSH_VERSION:-} ]]; then
+    editor=(${=EDITOR})
+  else
+    read -r -a editor <<<"$EDITOR"
+  fi
+  "${editor[@]}" "$file" "$@"
+}
 
-if command -v zoxide &> /dev/null; then
+sff() {
+  if (( $# == 0 )); then
+    echo "Usage: sff <destination> (e.g. sff host:/tmp/)"
+    return 1
+  fi
+  local file
+  file=$(command find . -type f -printf '%T@\t%p\n' | sort -rn | cut -f2- | ff) &&
+    [[ -n $file ]] && scp "$file" "$1"
+}
+
+# Mink sets up zoxide and directory navigation in zsh.
+if [[ -n ${BASH_VERSION:-} ]] && command -v zoxide &>/dev/null; then
   alias cd="zd"
   zd() {
     if (( $# == 0 )); then

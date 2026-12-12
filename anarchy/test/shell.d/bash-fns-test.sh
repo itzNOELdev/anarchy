@@ -3,8 +3,8 @@
 set -euo pipefail
 
 source "$(dirname "$0")/base-test.sh"
-source "$ROOT/default/bash/fns/worktrees"
-source "$ROOT/default/bash/fns/rsyncing"
+source "$ROOT/default/shell/common/fns/worktrees"
+source "$ROOT/default/shell/common/fns/rsyncing"
 
 work=$(mktemp -d)
 watch_pid=""
@@ -13,6 +13,29 @@ cleanup() {
   rm -rf -- "$work"
 }
 trap cleanup EXIT
+
+test_common_loads() {
+  local shell=$1
+  shift
+  local errors="$work/$shell-startup.err"
+  if ! HOME="$work" TERM=dumb "$shell" "$@" -ic '
+    source "$ANARCHY_PATH/default/shell/common/rc" &&
+      alias o >/dev/null && typeset -f ga >/dev/null
+  ' 2>"$errors"; then
+    fail "shared shell setup loads in $shell" "$(<"$errors")"
+  fi
+  local unexpected
+  unexpected=$(sed '/^bash: cannot set terminal process group /d; /^bash: no job control in this shell$/d' "$errors")
+  [[ -z $unexpected ]] || fail "shared shell setup loads without errors in $shell" "$unexpected"
+  pass "shared shell setup loads aliases and functions in $shell"
+}
+
+test_common_loads bash --norc
+if command -v zsh >/dev/null; then
+  test_common_loads zsh -f
+else
+  skip "shared shell setup in zsh (zsh unavailable)"
+fi
 
 # Stub mise and gum so worktree tests stay self-contained
 mise_log="$work/mise.log"
@@ -97,3 +120,9 @@ lsw_out=$(lsw)
 grep -Fq "$watch_pid: $work/my src dir -> host:/tmp/my dest dir" <<<"$lsw_out" ||
   fail "lsw parses paths with spaces accurately" "$lsw_out"
 pass "lsw parses paths with spaces accurately"
+if command -v zsh >/dev/null; then
+  lsw_out=$(zsh -fc 'source "$ANARCHY_PATH/default/shell/common/fns/rsyncing"; lsw')
+  grep -Fq "$watch_pid: $work/my src dir -> host:/tmp/my dest dir" <<<"$lsw_out" ||
+    fail "lsw parses paths with spaces in zsh" "$lsw_out"
+  pass "lsw parses paths with spaces in zsh"
+fi

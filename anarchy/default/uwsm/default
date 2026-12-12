@@ -5,7 +5,7 @@ export TERMINAL=xdg-terminal-exec
 
 # BROWSER is intentionally not exported here: session-wide, it makes xdg-settings
 # refuse to change the default browser, which breaks the browsers' own "Set as
-# default" buttons. Interactive shells get BROWSER from default/bash/envs instead.
+# default" buttons. Interactive shells get BROWSER from default/shell/common/envs instead.
 
 # Used by terminal programs to open files with the selected Anarchy default editor
 export EDITOR="anarchy-launch-editor --inline"

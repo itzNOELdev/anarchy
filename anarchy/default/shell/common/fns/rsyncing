@@ -11,17 +11,22 @@ rsw() {
 }
 
 lsw() {
-  local pid i found=0
+  local pid arg found=0
   local -a args
   while read -r pid; do
     [[ -r /proc/$pid/cmdline ]] || continue
-    mapfile -d '' -t args <"/proc/$pid/cmdline"
-    for ((i = 0; i < ${#args[@]}; i++)); do
-      if [[ ${args[i]} == "rsw-watch" ]] && (( i + 2 < ${#args[@]} )); then
-        echo "$pid: ${args[i + 1]} -> ${args[i + 2]}"
+    args=()
+    while IFS= read -r -d '' arg; do
+      args+=("$arg")
+    done <"/proc/$pid/cmdline"
+    set -- "${args[@]}"
+    while (( $# >= 3 )); do
+      if [[ $1 == "rsw-watch" ]]; then
+        printf '%s: %s -> %s\n' "$pid" "$2" "$3"
         found=1
         break
       fi
+      shift
     done
   done < <(pgrep -f 'rsw-watch ')
   (( found )) || echo "No active watches"

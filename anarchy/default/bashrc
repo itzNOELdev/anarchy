@@ -1,5 +1,7 @@
 # Anarchy environment (ANARCHY_PATH + PATH), needed even for non-interactive shells
-[[ -r /usr/share/anarchy/default/bash/env-bootstrap ]] && source /usr/share/anarchy/default/bash/env-bootstrap
+if [[ -z ${_ANARCHY_ENV_BOOTSTRAPPED:-} && -r /usr/share/anarchy/default/shell/common/env-bootstrap ]]; then
+  source /usr/share/anarchy/default/shell/common/env-bootstrap
+fi
 
 # If not running interactively, don't do anything else (leave this above the rc source)
 [[ $- != *i* ]] && return

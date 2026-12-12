@@ -12,10 +12,9 @@ export BAT_THEME=ansi
 export MANROFFOPT="-c"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
-# Idempotent — already sourced by /etc/skel/.bashrc; re-source here only when
-# this shell hasn't run it yet (e.g. SSH or non-interactive non-login bash).
-if [ -z "${_ANARCHY_ENV_BOOTSTRAPPED:-}" ] && [ -r /usr/share/anarchy/default/bash/env-bootstrap ]; then
-  . /usr/share/anarchy/default/bash/env-bootstrap
+# Leave an explicit Starship config or a config in the user's XDG directory in control.
+if [[ ! ${STARSHIP_CONFIG+x} && ! -e ${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml ]]; then
+  export STARSHIP_CONFIG="$ANARCHY_PATH/config/starship.toml"
 fi
 
 # /etc/profile.d/locale.sh is what puts /etc/locale.conf into the environment,

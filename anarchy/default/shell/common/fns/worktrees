@@ -12,7 +12,7 @@ ga() {
 
   git worktree add -b "$branch" "$wt_path" || return 1
   mise trust "$wt_path"
-  cd "$wt_path" || return 1
+  builtin cd "$wt_path" || return 1
 }
 
 # Remove worktree and branch from within active worktree directory.
@@ -29,7 +29,7 @@ gd() {
     # Protect against accidentally nuking a non-worktree directory
     if [[ $root != "$worktree" ]]; then
       branch=$(git branch --show-current 2>/dev/null)
-      cd "../$root" || return 1
+      builtin cd "../$root" || return 1
       git worktree remove "$cwd" --force || return 1
       if [[ -n $branch ]]; then
         git branch -D "$branch"

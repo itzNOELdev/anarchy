@@ -66,6 +66,8 @@ install -Dm644 "$SRC/etc/systemd/system/systemd-user-sessions.service" \
   /etc/systemd/system/systemd-user-sessions.service
 
 # Fixed /etc paths.
+# Load Anarchy's aliases after Fedora's colorls profile.
+install -Dm644 "$SRC/etc/profile.d/anarchy.sh" /etc/profile.d/zz-anarchy.sh
 install -d /etc/pam.d /etc/security /etc/sudoers.d /etc/mise/conf.d /etc/xdg/kitty /etc/xkb
 install -m644 "$SRC/etc/security/faillock.conf" /etc/security/faillock.conf
 install -m440 "$SRC"/etc/sudoers.d/* /etc/sudoers.d/

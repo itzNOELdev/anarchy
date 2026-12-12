@@ -1,0 +1,4 @@
+for _anarchy_function_file in "$ANARCHY_PATH"/default/shell/common/fns/*; do
+  source "$_anarchy_function_file"
+done
+unset _anarchy_function_file

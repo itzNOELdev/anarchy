@@ -48,7 +48,7 @@ mkdir -p "$tmpdir/active/bin" "$tmpdir/unrelated/bin"
 # Test against a copy so the test controls /etc/anarchy.conf and /opt/rocm without mutating
 # or reading the host's, since every AMD install has /opt/rocm/bin.
 bootstrap="$tmpdir/env-bootstrap"
-sed "s#/etc/anarchy.conf#$tmpdir/anarchy.conf#g; s#/opt/rocm#$tmpdir/rocm#g" "$ROOT/default/bash/env-bootstrap" >"$bootstrap"
+sed "s#/etc/anarchy.conf#$tmpdir/anarchy.conf#g; s#/opt/rocm#$tmpdir/rocm#g" "$ROOT/default/shell/common/env-bootstrap" >"$bootstrap"
 
 printf 'export ANARCHY_PATH="/usr/share/anarchy"\n' >"$tmpdir/anarchy.conf"
 mapfile -t default_result < <(run_bootstrap bash "$bootstrap" "$home" "$tmpdir/unrelated/bin:/usr/bin")
@@ -375,7 +375,7 @@ herdr_async_res=$(HOME="$home" XDG_STATE_HOME="$herdr_state_home" HERDR_TAB_ID="
   ANARCHY_TEST_HERDR_LABEL_FILE="$herdr_label_file" ANARCHY_TEST_HERDR_SLOW_MARKER="$herdr_slow_marker" \
   PATH="$herdr_async_bin:/usr/bin" \
   bash --norc -ic '
-    source "$1/default/bash/fns/herdr"
+    source "$1/default/shell/common/fns/herdr"
     builtin cd "$2"
     t0="${EPOCHREALTIME/[.,]/}"
     (exit 7)

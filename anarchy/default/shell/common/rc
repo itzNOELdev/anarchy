@@ -1,0 +1,3 @@
+source "$ANARCHY_PATH/default/shell/common/envs"
+source "$ANARCHY_PATH/default/shell/common/functions"
+source "$ANARCHY_PATH/default/shell/common/aliases"

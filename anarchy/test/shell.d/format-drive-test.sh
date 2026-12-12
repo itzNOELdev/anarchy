@@ -3,7 +3,7 @@
 set -euo pipefail
 
 source "$(dirname "$0")/base-test.sh"
-source "$ROOT/default/bash/fns/drives"
+source "$ROOT/default/shell/common/fns/drives"
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT

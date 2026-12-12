@@ -4,8 +4,8 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-envs_file="$ROOT/default/bash/envs"
-[[ -f $envs_file ]] || fail "default/bash/envs exists"
+envs_file="$ROOT/default/shell/common/envs"
+[[ -f $envs_file ]] || fail "default/shell/common/envs exists"
 
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
@@ -35,7 +35,7 @@ run_envs() {
   env -i \
     HOME="$test_tmp" \
     PATH="$stub_bin:/usr/bin:/bin" \
-    _ANARCHY_ENV_BOOTSTRAPPED=1 \
+    ANARCHY_PATH="$ROOT" \
     LANG=C.UTF-8 \
     TEST_CALLS="$calls" \
     "$@" \

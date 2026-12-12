@@ -129,7 +129,7 @@ fi
 
 # From the user manager: what an Anarchy terminal sees, with default signals.
 # A session whose ANARCHY_PATH is this checkout, with its bin/ first as
-# default/bash/env-bootstrap puts it: the tests call commands by name, and the
+# default/shell/common/env-bootstrap puts it: the tests call commands by name, and the
 # commands read their files from ANARCHY_PATH. The installed release has
 # neither the commands nor the files added since.
 # The exit status goes to a file of its own, renamed into place whole: the

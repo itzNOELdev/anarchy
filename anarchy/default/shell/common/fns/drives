@@ -41,7 +41,9 @@ format-drive() {
     return 1
   else
     echo "WARNING: This will completely erase all data on $1 and label it '$2'."
-    read -rp "Are you sure you want to continue? (y/N): " confirm
+    local confirm
+    printf 'Are you sure you want to continue? (y/N): ' >&2
+    read -r confirm
 
     if [[ $confirm =~ ^[Yy]$ ]]; then
       sudo wipefs -a "$1" || { echo "Error: failed to wipe $1."; return 1; }

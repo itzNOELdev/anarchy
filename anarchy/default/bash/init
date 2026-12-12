@@ -142,7 +142,7 @@ _anarchy_zoxide=""
 if [[ $- == *i* ]] && [[ ${TERM:-} != "dumb" ]]; then
   if _anarchy_starship=$(type -P starship); then
     _anarchy_init_paths+=("$_anarchy_starship")
-    _anarchy_starship_cfg="${STARSHIP_CONFIG:-$HOME/.config/starship.toml}"
+    _anarchy_starship_cfg="${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml}"
     if [[ -e $_anarchy_starship_cfg ]]; then
       _anarchy_init_paths+=("$_anarchy_starship_cfg")
     else

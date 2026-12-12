@@ -3,7 +3,7 @@
 set -euo pipefail
 
 source "$(dirname "$0")/base-test.sh"
-source "$ROOT/default/bash/fns/tmux"
+source "$ROOT/default/shell/common/fns/tmux"
 
 test_dir=$(mktemp -d)
 trap 'rm -rf -- "$test_dir"' EXIT

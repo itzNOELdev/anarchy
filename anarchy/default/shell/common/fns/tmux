@@ -69,6 +69,9 @@ tds() {
 tdlm() {
   [[ -z $1 ]] && { echo "Usage: tdlm <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
   [[ -z $TMUX ]] && { echo "You must start tmux to use tdlm."; return 1; }
+  if [[ -n ${ZSH_VERSION:-} ]]; then
+    setopt localoptions nullglob
+  fi
 
   local ai="$1"
   local ai2="${2:-}"
@@ -114,23 +117,22 @@ tsl() {
     cmd="${cmd% }"
   fi
   local current_dir="${PWD}"
-  local -a panes
+  local first_pane="$TMUX_PANE"
+  local -a panes=("$first_pane")
 
-  tmux rename-window -t "$TMUX_PANE" "$(basename "$current_dir")"
-
-  panes+=("$TMUX_PANE")
+  tmux rename-window -t "$first_pane" "$(basename "$current_dir")"
 
   while (( ${#panes[@]} < count )); do
     local new_pane
     local split_target="${panes[-1]}"
     new_pane=$(tmux split-window -h -t "$split_target" -c "$current_dir" -P -F '#{pane_id}')
     panes+=("$new_pane")
-    tmux select-layout -t "${panes[0]}" tiled
+    tmux select-layout -t "$first_pane" tiled
   done
 
   for pane in "${panes[@]}"; do
     tmux send-keys -t "$pane" "$cmd" C-m
   done
 
-  tmux select-pane -t "${panes[0]}"
+  tmux select-pane -t "$first_pane"
 }

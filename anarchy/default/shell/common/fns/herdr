@@ -54,7 +54,13 @@ if [[ -n $HERDR_TAB_ID ]]; then
     return "$rc"
   }
 
-  PROMPT_COMMAND="_herdr_tab_name${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+  if [[ -n ${ZSH_VERSION:-} ]]; then
+    _herdr_precmd() { _herdr_tab_name || true; }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook precmd _herdr_precmd
+  else
+    PROMPT_COMMAND="_herdr_tab_name${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+  fi
 fi
 
 # Create a Herdr Dev Layout with editor, ai, and terminal
@@ -120,6 +126,9 @@ hds() {
 hdlm() {
   [[ -z $1 ]] && { echo "Usage: hdlm <c|cx|codex|other_ai> [<second_ai>]"; return 1; }
   [[ -z $HERDR_PANE_ID ]] && { echo "You must start herdr to use hdlm."; return 1; }
+  if [[ -n ${ZSH_VERSION:-} ]]; then
+    setopt localoptions nullglob
+  fi
 
   local ai="$1"
   local ai2="${2:-}"
@@ -184,11 +193,11 @@ hsl() {
   done
 
   # Split each column into its share of rows, again evenly and top-to-bottom
-  local col index rows j last
-  for (( index = 0; index < cols; index++ )); do
-    col="${columns[index]}"
+  local col index=0 rows j last
+  for col in "${columns[@]}"; do
     rows=$(( count / cols ))
     (( index < count % cols )) && (( rows++ ))
+    (( ++index ))
     panes+=("$col")
     last="$col"
     for (( j = 1; j < rows; j++ )); do
