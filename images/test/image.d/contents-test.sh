@@ -1,0 +1,124 @@
+#!/bin/bash
+# What every Anarchy image must hold, whatever its flavour.
+set -uo pipefail
+
+failures=0
+pass() { echo "ok - $1"; }
+fail() { echo "not ok - $1${2:+: $2}"; failures=$((failures + 1)); }
+in_image() { podman run --pull=never --rm --entrypoint /bin/bash "$IMAGE" -o pipefail -c "$1"; }
+in_base() { podman run --pull=never --rm --entrypoint /bin/bash "$BASE_IMAGE" -o pipefail -c "$1"; }
+
+image_name=$(in_image 'printf %s "$IMAGE_NAME"') || exit 1
+source_sha=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$IMAGE") || exit 1
+base_name=${BASE_IMAGE%@*}
+base_name=${base_name##*/}
+base_name=${base_name%%:*}
+
+test_flavour_name() {
+  local expected="anarchy${base_name#mink-os}"
+  if [[ $image_name == "$expected" ]]; then
+    pass "image identifies its Anarchy flavour ($expected)"
+  else
+    fail "image identifies its Anarchy flavour" "expected $expected, got '$image_name'"
+  fi
+}
+
+test_os_release_names_anarchy() {
+  if in_image 'grep -qx "NAME=\"Anarchy\"" /usr/lib/os-release'; then pass "os-release names Anarchy"; else fail "os-release names Anarchy"; fi
+}
+
+test_desktop_installed() {
+  if in_image 'test -x /usr/share/anarchy/bin/anarchy &&
+               test -f /usr/share/anarchy/default/hypr/anarchy.lua &&
+               test -f /usr/share/anarchy/shell/shell.qml'; then
+    pass "the desktop is installed under /usr/share/anarchy"
+  else
+    fail "the desktop is installed under /usr/share/anarchy"
+  fi
+}
+
+test_router_runs() {
+  if in_image 'anarchy --help >/dev/null && anarchy system --help >/dev/null'; then
+    pass "the public router finds the installed commands"
+  else
+    fail "the public router finds the installed commands"
+  fi
+}
+
+test_build_id_matches_source() {
+  local id
+  id=$(in_image 'cat /usr/share/anarchy/build-id')
+  if [[ -n $source_sha && $id == "$source_sha "* ]]; then pass "build-id starts with the source commit"; else fail "build-id starts with the source commit" "build-id '$id', revision '$source_sha'"; fi
+}
+
+test_core_rpms_present() {
+  local versions
+  if versions=$(in_image 'rpm -q hyprland quickshell uwsm greetd ghostty helium-drm'); then
+    pass "core RPMs are installed"
+  else
+    fail "core RPMs are installed" "$versions"
+  fi
+}
+
+test_skel_unchanged_from_base() {
+  local list='cd /etc/skel && find . | sort' installed base
+  if installed=$(in_image "$list") && base=$(in_base "$list") && [[ $installed == "$base" ]]; then pass "/etc/skel is the base's"; else fail "/etc/skel is the base's"; fi
+}
+
+test_no_build_repos_left() {
+  local left
+  if left=$(in_image 'find /etc/yum.repos.d -maxdepth 1 \( -name "ferret-pkgs*" -o -name "fedora-multimedia*" \)') && [[ -z $left ]]; then
+    pass "no build-only repos are left"
+  else
+    fail "no build-only repos are left" "$left"
+  fi
+}
+
+test_plymouth_theme_is_anarchy() {
+  local theme
+  theme=$(in_image 'plymouth-set-default-theme')
+  if [[ $theme == "anarchy" ]]; then pass "the Plymouth theme is anarchy"; else fail "the Plymouth theme is anarchy" "got '$theme'"; fi
+}
+
+test_no_arch_tooling() {
+  local found
+  if found=$(in_image 'for f in /usr/bin/{pacman,makepkg,mkinitcpio,limine,snapper} /usr/share/anarchy/{default/pacman,default/libalpm,etc}; do
+                         if [[ -e $f || -L $f ]]; then echo "$f"; fi
+                       done') && [[ -z $found ]]; then
+    pass "no Arch tooling or its configs"
+  else
+    fail "no Arch tooling or its configs" "$found"
+  fi
+}
+
+test_steam_only_in_gx() {
+  local has_steam=0 want_steam=0
+  in_image 'rpm -q steam >/dev/null' && has_steam=1
+  case "$image_name" in *-gx|*-gx-*) want_steam=1 ;; esac
+  if (( has_steam == want_steam )); then pass "Steam is installed exactly in gx ($image_name)"; else fail "Steam is installed exactly in gx" "$image_name has steam=$has_steam"; fi
+}
+
+test_flavour_base_kept() {
+  local query='rpm -qa --qf "%{NAME}\n" | sort -u' missing installed base
+  if ! installed=$(in_image "$query") || ! base=$(in_base "$query"); then
+    fail "query base and image RPMs"
+    return
+  fi
+  missing=$(comm -23 <(printf '%s\n' "$base") <(printf '%s\n' "$installed") | tr '\n' ' ')
+  if [[ -z $missing ]]; then pass "every base RPM is still installed"; else fail "every base RPM is still installed" "missing $missing"; fi
+}
+
+test_os_release_names_anarchy
+test_flavour_name
+test_desktop_installed
+test_router_runs
+test_build_id_matches_source
+test_core_rpms_present
+test_skel_unchanged_from_base
+test_no_build_repos_left
+test_plymouth_theme_is_anarchy
+test_no_arch_tooling
+test_steam_only_in_gx
+test_flavour_base_kept
+
+(( failures == 0 ))

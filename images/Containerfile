@@ -1,0 +1,139 @@
+# ==============================================================
+#  Anarchy container image build
+#  Base: ${BASE_IMAGE} (a Mink OS flavour, pinned by digest)
+#
+#  Built from the repository root:
+#    podman build -f images/Containerfile \
+#      --build-arg BASE_IMAGE=ghcr.io/ferret-linux/mink-os@sha256:... \
+#      --build-arg BASE_NAME=ghcr.io/ferret-linux/mink-os \
+#      --build-arg BASE_DIGEST=sha256:... \
+#      --build-arg ANARCHY_IMAGE_NAME=anarchy --build-arg SOURCE_SHA=$(git rev-parse HEAD) .
+# ==============================================================
+
+ARG BASE_IMAGE
+
+# ── Build context ─────────────────────────────────────────────
+FROM scratch AS ctx
+COPY images/build_files /
+COPY images/system_files /system_files
+COPY anarchy /src/anarchy
+
+FROM scratch AS rpm-scripts
+COPY images/build_files/packages.sh images/build_files/gx-setup.sh /
+
+# ── Base image ───────────────────────────────────────────────
+FROM ${BASE_IMAGE}
+
+# ── OS release metadata ─────────────────────────────────────
+RUN sed -i 's/^NAME=.*/NAME="Anarchy"/' /usr/lib/os-release && \
+    sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Anarchy Linux"/' /usr/lib/os-release
+
+# Make /opt a real directory before package install (some packages
+# expect to write here directly).
+RUN rm -rf /opt && mkdir -p /opt
+
+# ── Repositories ─────────────────────────────────────────────
+RUN dnf config-manager addrepo --from-repofile=https://ferret-linux.github.io/repo/ferret-pkgs.repo && \
+    dnf config-manager addrepo --from-repofile=https://negativo17.org/repos/fedora-multimedia.repo && \
+    dnf config-manager setopt ferret-pkgs.enabled=1 && \
+    dnf config-manager setopt fedora-multimedia.enabled=1 && \
+    dnf config-manager setopt fedora-multimedia.priority=80 && \
+    dnf config-manager setopt ferret-pkgs.priority=60 && \
+    dnf -y --refresh makecache
+
+# ── Packages ─────────────────────────────────────────────────
+RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/packages.sh
+
+# Mink already sets IMAGE_NAME in its environment. Give the build argument
+# its own name so the inherited environment cannot override it.
+ARG ANARCHY_IMAGE_NAME
+ENV IMAGE_NAME=${ANARCHY_IMAGE_NAME}
+
+RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    case "${IMAGE_NAME}" in \
+        *-gx|*-gx-*) bash /ctx/gx-setup.sh ;; \
+        *) : ;; \
+    esac
+
+# ── The desktop ──────────────────────────────────────────────
+ARG SOURCE_SHA
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/tmp \
+    SOURCE_SHA="${SOURCE_SHA}" bash /ctx/install-desktop.sh
+
+# ── Package version lock ─────────────────────────────────────
+# Lock every installed package to its current version, so rebase and
+# upgrade behaviour is deterministic for this image.
+RUN dnf versionlock add $(rpm -qa --qf '%{NAME}\n')
+
+# ── System files ─────────────────────────────────────────────
+# `cp -a src/. /` merges directory contents onto root.
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    if [ -d /ctx/system_files/shared ]; then cp -a /ctx/system_files/shared/. /; fi
+
+RUN systemctl set-default graphical.target && \
+    systemctl enable greetd && \
+    systemctl --global enable gcr-ssh-agent.socket
+
+# ── /opt → immutable tree migration ───────────────────────────
+RUN mkdir -p /usr/lib/opt && \
+    for entry in /opt/* /opt/.[!.]* /opt/..?*; do \
+        if [ -e "$entry" ] || [ -L "$entry" ]; then mv "$entry" /usr/lib/opt/ || exit; fi; \
+    done && \
+    for dir in /usr/lib/opt/*/; do \
+        [ -d "$dir" ] || continue; \
+        opt=$(basename "$dir"); \
+        echo "L+?  \"/opt/${opt}\"  -  -  -  -  /usr/lib/opt/${opt}" > /usr/lib/tmpfiles.d/99-optfix-${opt}.conf; \
+    done
+
+# ── Directory fixes ──────────────────────────────────────────
+RUN rm -rf /opt && ln -s /var/opt /opt && \
+    mkdir -p /var/roothome && \
+    mkdir -p /var/tmp && \
+    chmod -R 1777 /var/tmp
+
+# ── Repository cleanup ───────────────────────────────────────
+# Build-only repos don't ship in the image.
+RUN dnf config-manager setopt ferret-pkgs.enabled=0 && \
+    dnf config-manager setopt fedora-multimedia.enabled=0 && \
+    rm -f /etc/yum.repos.d/ferret-pkgs.repo && \
+    rm -f /etc/yum.repos.d/fedora-multimedia.repo && \
+    dnf5 clean all
+
+# ── Installed package count ──────────────────────────────────
+RUN echo "Total installed packages: $(rpm -qa | wc -l)"
+
+# ── Boot splash and initramfs ────────────────────────────────
+RUN plymouth-set-default-theme anarchy
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/initramfs.sh
+
+# ── Image cleanup (for bootc) ────────────────────────────────
+RUN find /run -mindepth 1 -maxdepth 1 ! -name .containerenv ! -name systemd -exec rm -rf -- {} + && \
+    find /tmp /var/cache /var/log -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + && \
+    find /var -mindepth 1 -maxdepth 1 -type d ! -name cache ! -name log -exec rm -rf -- {} + && \
+    rm -rf /boot && mkdir -p /boot && \
+    rm -rf /usr/etc
+
+ARG BASE_NAME
+ARG BASE_DIGEST
+LABEL containers.bootc="1" \
+      org.opencontainers.image.title="${IMAGE_NAME}" \
+      org.opencontainers.image.revision="${SOURCE_SHA}" \
+      org.opencontainers.image.base.name="${BASE_NAME}" \
+      org.opencontainers.image.base.digest="${BASE_DIGEST}" \
+      org.opencontainers.image.source="https://github.com/itzNOELdev/anarchy"
+
+# ── Linting ──────────────────────────────────────────────────
+RUN bootc container lint

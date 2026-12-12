@@ -149,7 +149,7 @@ Work happens in `~/Projects/packages`, following that repo's own conventions and
 - Create: `Containerfile`, `build_files/packages.sh`, `build_files/gx-setup.sh`, `build_files/install-desktop.sh`, `build_files/initramfs.sh`, `system_files/shared/`, `.github/workflows/builder.yml`, `.github/workflows/.build.yml`, `test/image`, `test/image.d/contents-test.sh`
 
 **Interfaces:**
-- Produces: `podman build --build-arg BASE_IMAGE=<ref>@<digest> --build-arg IMAGE_NAME=<anarchy[-gx|-dx|-vx][-nvidia]> --build-arg SOURCE_SHA=<sha> -t localhost/<image>:dev .`; `/usr/share/anarchy/build-id` containing `<SOURCE_SHA> <UTC build time>`; `/usr/bin/anarchy`; `test/image <image-ref>` runs every `test/image.d/*-test.sh` with `IMAGE` set.
+- Produces: `podman build -f images/Containerfile --build-arg BASE_IMAGE=<ref>@<digest> --build-arg BASE_NAME=<ref> --build-arg BASE_DIGEST=<digest> --build-arg ANARCHY_IMAGE_NAME=<anarchy[-gx|-dx|-vx][-nvidia]> --build-arg SOURCE_SHA=<sha> -t localhost/<image>:dev .`; `/usr/share/anarchy/build-id` containing `<SOURCE_SHA> <UTC build time>`; `/usr/bin/anarchy`; `images/test/image <image-ref>` runs every `images/test/image.d/*-test.sh` with `IMAGE` set.
 
 Containerfile order (Norix's):
 1. `FROM scratch AS ctx`: `build_files`, `system_files`, and the desktop source directories under `/src`.
@@ -180,7 +180,7 @@ test_flavour_base_kept()           # every RPM of BASE_IMAGE is still installed
 ```
 
 - [ ] **Step 2: Run `test/image localhost/anarchy:dev`.** Expected: FAIL, no image.
-- [ ] **Step 3: Implement** the Containerfile and build scripts. `install-desktop.sh` follows the repo-to-system map in `docs/file-layout.md`: `bin/`, `default/`, `shell/`, `themes/`, `icons/`, `config/` (as examples) into `/usr/share/anarchy`; units into `/usr/lib/systemd`; environment, fontconfig, MIME and polkit files into their `/usr` paths; `etc/` files Task 1 marked "system file" into `/etc`; nothing into `/etc/skel`. It symlinks `/usr/bin/anarchy` and writes `build-id`.
+- [ ] **Step 3: Implement** the Containerfile and build scripts. `install-desktop.sh` follows the repo-to-system map in `docs/file-layout.md`: `bin/`, `default/`, `shell/`, `themes/`, `icons/`, `config/` (as examples) into `/usr/share/anarchy`; units into `/usr/lib/systemd`; environment, fontconfig, MIME and polkit files into their `/usr` paths; `etc/` files Task 1 marked "system file" into `/etc`; nothing into `/etc/skel`. It installs the `/usr/bin/anarchy` launcher and writes `build-id`.
 - [ ] **Step 4: Build `anarchy`, `anarchy-nvidia` and `anarchy-gx`** with the digests from `inventory.md` (resolve the gx base the same way) and run `test/image` on each. Expected: PASS. The other five differ from these only by base; CI builds them.
 - [ ] **Step 5: Commit.** `"Build the Anarchy images on Mink OS"` (Containerfile, build scripts, image tests).
 - [ ] **Step 6: CI.** `builder.yml` and `.build.yml` from Norix with an eight-row matrix (Norix's rows minus the two `mx` ones, renamed); resolve each base to a digest with `skopeo inspect` before building; labels `org.opencontainers.image.revision`, `org.opencontainers.image.base.digest`, `containers.bootc=1`; run `test/image` after the build; pull requests stop there. Commit: `"Build and test all eight images in CI"`.

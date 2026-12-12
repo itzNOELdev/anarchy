@@ -1,0 +1,13 @@
+# The image build reads only its recipe and the desktop.
+*
+!images/build_files
+!images/system_files
+!anarchy
+anarchy/test
+anarchy/docs
+anarchy/manual
+anarchy/agents
+anarchy/scripts
+anarchy/logo-pngs
+anarchy/logo-svgs
+**/__pycache__

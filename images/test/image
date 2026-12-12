@@ -1,0 +1,43 @@
+#!/bin/bash
+# Runs every images/test/image.d/*-test.sh against one built image.
+#
+#   images/test/image <image-ref> [base-image-ref]
+#
+# Each test reads IMAGE, the image under test, and BASE_IMAGE, the Mink image
+# it was built on (read from the image's base digest label when not given).
+set -uo pipefail
+
+if (( $# < 1 )); then
+  echo "usage: images/test/image <image-ref> [base-image-ref]" >&2
+  exit 2
+fi
+
+export IMAGE=$1
+if ! podman image exists "$IMAGE"; then
+  echo "not ok - image $IMAGE does not exist" >&2
+  exit 1
+fi
+
+if (( $# > 1 )); then
+  export BASE_IMAGE=$2
+else
+  base=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.base.name"}}' "$IMAGE") || exit 1
+  digest=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.base.digest"}}' "$IMAGE") || exit 1
+  if [[ -z $base || $digest != sha256:* ]]; then
+    echo "not ok - $IMAGE does not identify its Mink base" >&2
+    exit 1
+  fi
+  BASE_IMAGE="$base@$digest"
+  export BASE_IMAGE
+fi
+if ! podman image exists "$BASE_IMAGE"; then
+  echo "not ok - base image $BASE_IMAGE does not exist" >&2
+  exit 1
+fi
+
+failed=0
+for test in "$(dirname "$0")"/image.d/*-test.sh; do
+  echo "# ${test##*/}"
+  bash "$test" || failed=1
+done
+exit "$failed"
