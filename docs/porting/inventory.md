@@ -114,7 +114,7 @@ A bootc image takes its software from RPMs only, so none of these goes through M
 
 | Packages | Reason |
 | --- | --- |
-| `omarchy-themes-intros` `omarchy-themes-loops` | Theme video assets; each theme ships one generated wallpaper instead |
+| `omarchy-themes-intros` `omarchy-themes-loops` | Theme video assets. Anarchy ships the still wallpapers in each theme alongside its generated backgrounds. |
 | `cliamp` `fantasi` `flowtunes` `hype` `monologue` `omacalc` `omacut` `omaview` `omawrite` `plain` `signed` `obsidian` `libreoffice-fresh` `pinta` `localsend` `google-chrome` `superwhisper-bin` `maplemono-nf-cn-basic` | Bundled or preinstalled apps; installable through Install where a route exists |
 | `pacman-contrib` `expac` `yay` `base-devel` `kernel-modules-hook` `omarchy-boot-secure` | Arch tooling, bootloader, Secure Boot (Mink has `secureboot-enroll`) |
 | `docker` `docker-buildx` `docker-compose` `ufw` `ufw-docker` | Podman and firewalld from Mink |
