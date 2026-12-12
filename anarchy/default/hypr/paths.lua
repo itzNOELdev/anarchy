@@ -18,5 +18,5 @@ return {
   home = home,
   config_home = env_or("XDG_CONFIG_HOME", home .. "/.config"),
   state_home = env_or("XDG_STATE_HOME", home .. "/.local/state"),
-  anarchy_path = env_or("ANARCHY_PATH", "/usr/share/anarchy"),
+  anarchy_path = os.getenv("ANARCHY_PATH"),
 }

@@ -5,8 +5,7 @@
 --   anarchy menu keybindings --print
 
 -- To disable every Anarchy default binding, set this in
--- ~/.config/hypr/hyprland.lua before require("default.hypr.anarchy"), then add
--- only the bindings you want below:
+-- hypr/early.lua, then add only the bindings you want below:
 --   anarchy_default_bindings = false
 
 -- Add a new binding. xdg-terminal-exec opens the default terminal.

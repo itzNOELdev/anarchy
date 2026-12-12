@@ -75,8 +75,10 @@ LUA
 run_anarchy_bindings() {
   local home="$1"
   local prelude="${2:-}"
+  local entry="${3:-}"
+  local config_home="${4:-$home/.config}"
 
-  ANARCHY_REGION_FILE="${ANARCHY_REGION_FILE:-$tmpdir/no-region}" HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_STATE_HOME="$home/.local/state" ANARCHY_PATH="$ROOT" ANARCHY_BINDING_PRELUDE="$prelude" lua - <<'LUA'
+  ANARCHY_REGION_FILE="${ANARCHY_REGION_FILE:-$tmpdir/no-region}" HOME="$home" XDG_CONFIG_HOME="$config_home" XDG_STATE_HOME="$home/.local/state" ANARCHY_PATH="$ROOT" ANARCHY_BINDING_PRELUDE="$prelude" ANARCHY_TEST_ENTRY="$entry" lua - <<'LUA'
 package.path = os.getenv("HOME") .. "/.config/?.lua;" .. os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
 local function proxy()
@@ -97,6 +99,7 @@ if prelude ~= "" then
   assert(load(prelude))()
 end
 
+local gap
 hl = setmetatable({
   dsp = proxy(),
   bind = function(keys, dispatcher, opts)
@@ -105,7 +108,9 @@ hl = setmetatable({
       print(keys .. "\t" .. opts.description)
     end
   end,
-  config = function() end,
+  config = function(config)
+    if config.general and config.general.gaps_in ~= nil then gap = config.general.gaps_in end
+  end,
   env = function() end,
   monitor = function() end,
   window_rule = function() end,
@@ -128,7 +133,13 @@ hl = setmetatable({
   end,
 })
 
-require("default.hypr.anarchy")
+local entry = os.getenv("ANARCHY_TEST_ENTRY")
+if entry ~= "" then
+  dofile(os.getenv("ANARCHY_PATH") .. "/" .. entry)
+  print("gaps_in=" .. tostring(gap))
+else
+  require("default.hypr.anarchy")
+end
 LUA
 }
 
@@ -141,6 +152,46 @@ fresh_output=$(run_application_bindings "$fresh_home")
 grep -Fq $'SUPER + RETURN	Terminal' <<<"$fresh_output" || fail "default application bindings include essentials"
 grep -Fq $'SUPER + ALT + RETURN	Tmux' <<<"$fresh_output" || fail "default application bindings include Tmux"
 pass "default application bindings load from package defaults"
+
+image_entry=default/hypr/hyprland.lua
+output=$(run_anarchy_bindings "$fresh_home" "" "$image_entry") || fail "image entry works with an empty home"
+grep -Fxq 'gaps_in=5' <<<"$output" || fail "image entry applies the built-in gaps"
+[[ ! -e $fresh_home/.config ]] || fail "image entry does not seed user config"
+pass "image entry works with an empty home"
+
+user_config="$tmpdir/override configs"
+mkdir -p "$user_config/hypr"
+printf '%s\n' 'hl.config({ general = { gaps_in = 0 } })' >"$user_config/hypr/looknfeel.lua"
+printf '%s\n' 'anarchy_default_bindings = false' >"$user_config/hypr/early.lua"
+for entry in "$image_entry" config/hypr/hyprland.lua; do
+  output=$(run_anarchy_bindings "$fresh_home" "" "$entry" "$user_config") || fail "entry loads optional user modules"
+  [[ $output == "gaps_in=0" ]] || fail "XDG user config sets gaps and disables default bindings" "$output"
+done
+pass "image and example entries respect the early switch and XDG user overrides"
+
+printf '%s\n' 'this file has a Lua syntax error' >"$user_config/hypr/input.lua"
+if output=$(run_anarchy_bindings "$fresh_home" "" "$image_entry" "$user_config" 2>&1); then
+  fail "image entry reports a broken optional module"
+fi
+[[ $output == *"$user_config/hypr/input.lua"* ]] || fail "the error identifies the user's input module" "$output"
+pass "image entry reports a broken optional module"
+
+session_entry="$ROOT/../images/system_files/shared/usr/libexec/anarchy/start-hyprland"
+launch_config() {
+  HOME="$fresh_home" XDG_CONFIG_HOME="$user_config" ANARCHY_PATH="$ROOT" bash -c '
+    exec() { printf "%s\n" "$@"; }
+    source "$1"
+  ' bash "$session_entry" | tail -1
+}
+[[ $(launch_config) == "$ROOT/$image_entry" ]] || fail "launcher selects the image entry when the user entry is absent"
+user_entry="$user_config/hypr/hyprland.lua"
+ln -s "$tmpdir/dotfiles/hyprland.lua" "$user_entry"
+[[ $(launch_config) == "$user_entry" ]] || fail "the launcher keeps a dangling user entry visible to Hyprland"
+[[ -L $user_entry && ! -e $user_entry ]] || fail "the launcher leaves the dangling link alone"
+mkdir -p "$tmpdir/dotfiles"
+touch "$tmpdir/dotfiles/hyprland.lua"
+[[ $(launch_config) == "$user_entry" ]] || fail "the launcher prefers the user's custom entry"
+pass "launcher uses the image entry only when the user entry is absent"
 
 no_bindings_home="$tmpdir/no-bindings-home"
 mkdir -p "$no_bindings_home"

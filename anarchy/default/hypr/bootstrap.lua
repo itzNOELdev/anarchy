@@ -1,6 +1,6 @@
 -- Hyprland bootstrap for Anarchy's Lua module path.
 
-local home = os.getenv("HOME")
+local paths = dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/paths.lua")
 local reload_prefixes = {
   "default.hypr",
   "hypr",
@@ -28,12 +28,10 @@ for _, module in ipairs(modules_to_reload) do
   package.loaded[module] = nil
 end
 
--- Load generated state from ~/.local/state, user modules from ~/.config, and
--- Anarchy defaults from $ANARCHY_PATH.
-package.path = home
-  .. "/.local/state/?.lua;"
-  .. home
-  .. "/.config/?.lua;"
-  .. (os.getenv("ANARCHY_PATH") or "/usr/share/anarchy")
-  .. "/?.lua;"
-  .. package.path
+-- Follow the same XDG paths as the session launcher and config commands.
+package.path = table.concat({
+  paths.state_home .. "/?.lua",
+  paths.config_home .. "/?.lua",
+  paths.anarchy_path .. "/?.lua",
+  package.path,
+}, ";")
