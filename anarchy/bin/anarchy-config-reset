@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# anarchy:summary=Back up your override so the application uses its defaults.
+# anarchy:args=<surface>
+# anarchy:examples=anarchy config reset hypr/looknfeel | anarchy config reset tmux/tmux.conf
+
+set -euo pipefail
+
+source "$ANARCHY_PATH/default/anarchy/config-path.sh"
+anarchy_config_paths "$@"
+
+if [[ ! -e $user_config && ! -L $user_config ]]; then
+  printf 'Already using defaults for %s\n' "$1"
+elif [[ -f $user_config || -L $user_config ]]; then
+  backup="$user_config.bak.$(date +%s%N)"
+  mv -T --update=none-fail -- "$user_config" "$backup"
+  printf 'Saved override to %s\n' "$backup"
+else
+  printf 'Expected a configuration file: %s\n' "$user_config" >&2
+  exit 1
+fi

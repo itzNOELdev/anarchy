@@ -67,3 +67,45 @@ refuses hypr/..
 refuses /etc/passwd
 
 pass "refresh-config rejects paths escaping .config"
+
+editor_bin="$tmpdir/bin"
+user_config="$tmpdir/xdg config"
+mkdir -p "$editor_bin"
+cat >"$editor_bin/anarchy-launch-editor" <<'SH'
+#!/bin/bash
+printf '%s\n' "$@"
+SH
+chmod +x "$editor_bin/anarchy-launch-editor"
+
+run_config() {
+  HOME="$home" XDG_CONFIG_HOME="$user_config" ANARCHY_PATH="$ROOT" PATH="$editor_bin:$PATH" \
+    "$ROOT/bin/anarchy-config-$1" "${@:2}"
+}
+
+config="$user_config/hypr/looknfeel.lua"
+[[ $(run_config edit hypr/looknfeel) == "$config" ]] || fail "edit opens the XDG override"
+cmp -s "$ROOT/config/hypr/looknfeel.lua" "$config" || fail "edit creates an override from the example"
+[[ ! -e $home/.config/hypr/looknfeel.lua ]] || fail "edit leaves the default XDG location alone"
+
+printf '%s\n' 'personal settings' >"$config"
+run_config edit hypr/looknfeel >/dev/null || fail "edit opens an existing override"
+[[ $(cat "$config") == "personal settings" ]] || fail "edit preserves an existing override"
+run_config reset hypr/looknfeel >/dev/null || fail "reset saves a backup"
+backup=$(find "$user_config/hypr" -name 'looknfeel.lua.bak.*' -print -quit)
+[[ ! -e $config && $(cat "$backup") == "personal settings" ]] || fail "reset moves the override to its backup"
+pass "edit and reset preserve personal settings under XDG_CONFIG_HOME"
+
+dangling="$tmpdir/dotfiles/looknfeel.lua"
+ln -s "$dangling" "$config"
+run_config edit hypr/looknfeel >/dev/null || fail "edit opens a dangling config symlink"
+[[ -L $config && ! -e $dangling ]] || fail "edit does not fill or replace a dangling symlink"
+run_config reset hypr/looknfeel >/dev/null || fail "reset saves the symlink itself"
+link_backup=$(find "$user_config/hypr" -type l -name 'looknfeel.lua.bak.*' -print -quit)
+[[ ! -L $config && $(readlink "$link_backup") == "$dangling" ]] || fail "reset backs up a dangling symlink intact"
+pass "edit and reset preserve dotfiles symlinks"
+
+for operation in edit reset; do
+  if run_config "$operation" ../escape >"$tmpdir/out" 2>"$tmpdir/err"; then
+    fail "$operation rejects config paths escaping XDG_CONFIG_HOME"
+  fi
+done
