@@ -191,6 +191,22 @@ pass "Hyprland bootstrap reloads cached Anarchy config modules"
 
 TMPDIR=$(mktemp -d)
 mkdir -p "$TMPDIR/home/.config/anarchy"
+
+config_home="$TMPDIR/xdg config"
+effective_shell_config() {
+  HOME="$TMPDIR/home" XDG_CONFIG_HOME="$config_home" ANARCHY_PATH="$ROOT" bash -c '
+    source "$ANARCHY_PATH/bin/anarchy-shell-config"
+    source_file
+  '
+}
+[[ $(effective_shell_config) == "$ROOT/config/anarchy/shell.json" && ! -e $config_home ]] ||
+  fail "the shell CLI reads the image defaults without creating a user file"
+mkdir -p "$config_home/anarchy"
+printf '%s\n' '{ "version": 1 }' >"$config_home/anarchy/shell.json"
+[[ $(effective_shell_config) == "$config_home/anarchy/shell.json" ]] ||
+  fail "the shell CLI reads the override under XDG_CONFIG_HOME"
+pass "the shell CLI reads the XDG override and falls back to the image config"
+
 # The bar keeps its blur toggle where Hyprland reads it, under XDG_STATE_HOME,
 # so that points into the test home too.
 export XDG_STATE_HOME="$TMPDIR/home/.local/state"

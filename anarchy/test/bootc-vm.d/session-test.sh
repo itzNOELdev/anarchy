@@ -1,6 +1,8 @@
 #!/bin/bash
 # Sourced by test/bootc-vm after SSH starts. QMP sends input to the real seat.
 
+source "$(dirname -- "${BASH_SOURCE[0]}")/desktop.sh"
+
 expect() {
   local description=$1
   shift
@@ -15,19 +17,6 @@ expect() {
 session_failures=0
 check() {
   expect "$@" || session_failures=$((session_failures + 1))
-}
-
-greeter_visible() {
-  root_vm bash -ec '
-    systemctl is-active --quiet greetd
-    runtime=/run/user/$(id -u greetd)
-    runuser -u greetd -- env XDG_RUNTIME_DIR="$runtime" hyprctl -i 0 layers -j |
-      jq -e '\''any(.[] | .levels[][]; .namespace == "anarchy-splash" and .alpha == 1)'\'' >/dev/null
-  ' 2>/dev/null
-}
-
-shell_ready() {
-  session_vm anarchy-shell shell ping >/dev/null 2>&1
 }
 
 one_shell() {
