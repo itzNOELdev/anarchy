@@ -13,7 +13,7 @@ QtObject {
 
   // Set by shell.qml at startup so we can also scan bundled first-party plugins.
   property string firstPartyDir: ""
-  // Deferred during initial desktop startup so mkdir/pgrep/inotifywait do not
+  // Deferred during initial desktop startup so the plugin directory probe and watcher do not
   // compete with first-frame rendering.
   property bool deferWatcher: false
   property bool watcherStarted: false
@@ -692,17 +692,13 @@ QtObject {
       if (registry.rescanQueued && !registry.destroying) {
         registry.rescanQueued = false
         registry.rescan()
+      } else if (!registry.deferWatcher) {
+        registry.startWatcher()
       }
     }
     stdout: StdioCollector {
       id: scanStdout
       waitForEnd: true
-    }
-  }
-
-  property Process initProcess: Process {
-    onExited: {
-      registry.reapOrphanedPluginWatchers()
     }
   }
 
@@ -765,7 +761,10 @@ QtObject {
 
   property Timer localPluginWatcherRestart: Timer {
     interval: 1000
-    onTriggered: localPluginWatcher.running = true
+    onTriggered: {
+      registry.watcherStarted = false
+      registry.startWatcher()
+    }
   }
 
   property Timer deferredWatcherFallback: Timer {
@@ -779,10 +778,22 @@ QtObject {
   }
 
   function startWatcher() {
-    if (watcherStarted || destroying) return
-    watcherStarted = true
+    if (watcherStarted || userDirProbe.running || destroying) return
     deferredWatcherFallback.stop()
-    ensureUserDir()
+    // Only watch a plugin directory the user already has. Creating it here
+    // would leave an Anarchy directory in the home of every fresh account
+    // before that account ever chose to install a plugin; installing one
+    // creates it, and the rescan that follows starts the watcher.
+    userDirProbe.running = true
+  }
+
+  property Process userDirProbe: Process {
+    command: ["test", "-d", registry.pluginsDir]
+    onExited: function(code) {
+      if (code != 0 || registry.destroying) return
+      registry.watcherStarted = true
+      registry.reapOrphanedPluginWatchers()
+    }
   }
 
   function rescan() {
@@ -794,11 +805,6 @@ QtObject {
     registry.rescanQueued = false
     scanProcess.command = [registry.anarchyPath + "/shell/services/scan-plugins", registry.firstPartyDir, registry.pluginsDir]
     scanProcess.running = true
-  }
-
-  function ensureUserDir() {
-    initProcess.command = ["mkdir", "-p", registry.pluginsDir]
-    initProcess.running = true
   }
 
   function localPluginIdForPath(filePath) {

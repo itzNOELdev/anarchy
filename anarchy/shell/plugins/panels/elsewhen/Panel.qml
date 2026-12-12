@@ -740,6 +740,9 @@ Panel {
       focusKey = ""
       addSelected = false
       tick(); refresh(); refreshFacts(); loadCatalog(); fetchProfiles()
+      // Seed on first open, not at login: a fresh account keeps an empty
+      // config directory until the user asks for the world clock.
+      if (root.needsSeed && root.localZone !== "") root.seedFirstRun()
       startOpeningSpin()
     } else {
       if (citySearch) citySearch.stop()
@@ -762,7 +765,7 @@ Panel {
         root.probe = Model.parseProbe(text)
         var lz = Model.localZoneFromProbe(text)
         if (lz !== "") root.localZone = lz
-        if (root.needsSeed) root.seedFirstRun()
+        if (root.needsSeed && root.opened) root.seedFirstRun()
         root.tick()
         Qt.callLater(function() {
           if (!root.probeQueued) return

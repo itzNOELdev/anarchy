@@ -161,6 +161,10 @@ ShellRoot {
   function persistShellConfig(nextConfig) {
     var payload = JSON.parse(JSON.stringify(nextConfig))
     payload.version = 1
+    // A write that restates the config already in effect changes nothing for
+    // the user and would seed a file in a home that has none. Only a real
+    // change earns the write.
+    if (JSON.stringify(payload) === JSON.stringify(shellConfig)) return
     shellConfig = payload
     if (userConfigUnreadable) {
       console.warn("shell.json is unreadable, not overwriting it; fix it to save bar changes")

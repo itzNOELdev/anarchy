@@ -30,7 +30,7 @@ try {
 
   // Exercise the actual shell command assembled by QML, without a compositor.
   const qml = fs.readFileSync(path.join(root, 'shell/services/PluginRegistry.qml'), 'utf8')
-  const body = qml.split('  function rescan() {')[1].split('\n  function ensureUserDir()')[0].replace(/\n  }\s*$/, '')
+  const body = qml.split('  function rescan() {')[1].split('\n  function localPluginIdForPath(')[0].replace(/\n  }\s*$/, '')
   const scan = {}
   new Function('scanProcess', 'registry', 'scanning', body)(scan, { anarchyPath: root, firstPartyDir: first, pluginsDir: third }, false)
   const result = spawnSync(scan.command[0], scan.command.slice(1), { encoding: 'utf8' })

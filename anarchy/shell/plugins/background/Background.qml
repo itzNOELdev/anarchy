@@ -20,6 +20,7 @@ Item {
 
   property string currentBackground: ""
   property string displayedBackground: ""
+  property bool initialBackgroundResolved: false
   property string incomingBackground: ""
   property string oldBackground: ""
   // A theme switch names its next background before it has staged the rest of
@@ -55,10 +56,14 @@ Item {
     }
     return true
   }
-  // An unreadable wallpaper must not hold the boot cover after recovery fails.
-  readonly property bool startupReady: ready || (unreadableBackgroundVersion === backgroundVersion
-    && backgrounds.instances.length > 0
-    && backgrounds.instances.every(panel => panel.backgroundReady || panel.backgroundFailed))
+  // A new account has no wallpaper selection. Reveal the solid background
+  // once the initial lookup finishes, just as after an unreadable image.
+  readonly property bool startupReady: {
+    if (ready || (initialBackgroundResolved && displayedBackground === "")) return true
+    return unreadableBackgroundVersion === backgroundVersion
+      && backgrounds.instances.length > 0
+      && backgrounds.instances.every(panel => panel.backgroundReady || panel.backgroundFailed)
+  }
 
   function isVideo(path) {
     return Util.isVideoPath(path)
@@ -361,8 +366,10 @@ Item {
   Process {
     id: readlinkProc
     command: ["readlink", "-f", root.currentBackgroundLink]
-    stdout: StdioCollector {
-      onStreamFinished: root.setBackground(String(text || "").trim(), false)
+    stdout: StdioCollector { id: readlinkOut }
+    onExited: {
+      root.setBackground(String(readlinkOut.text || "").trim(), false)
+      root.initialBackgroundResolved = true
     }
   }
 
