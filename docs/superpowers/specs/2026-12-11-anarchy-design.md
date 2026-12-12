@@ -156,7 +156,7 @@ The build follows Norix exactly where Norix has an answer:
 
 Where Anarchy differs from Norix:
 
-- Bases are resolved to digests and recorded rather than used as `:latest`.
+- Each build pulls the matching Mink flavour at `:latest` and records the digest of the image it builds from.
 - Images are pushed to a `:candidate` tag, signed and verified, and only then tagged `:latest` and `:<YYYYMMDD>` (`.promote.yml`). Norix tags `:latest` first and rolls back on failure.
 - Pull requests build and test all eight images without pushing. Scheduled and manual runs publish.
 

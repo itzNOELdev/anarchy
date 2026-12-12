@@ -19,7 +19,9 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.image }}
-    runs-on: ubuntu-26.04
+    # osbuild cannot mount container storage on the Ubuntu 26.04 runner.
+    # https://github.com/osbuild/osbuild/issues/2579
+    runs-on: ${{ inputs.session-test && 'ubuntu-24.04' || 'ubuntu-latest' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -40,12 +42,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf
           sudo chmod a+rw /dev/kvm
-      - name: Build from the pinned Mink image
+      - name: Pull the current Mink base and build Anarchy
         run: |
           base="ghcr.io/ferret-linux/mink-os${IMAGE_NAME#anarchy}"
-          digest=$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://$base:latest")
-          sudo podman build --layers=false --retry 3 --file images/Containerfile \
-            --build-arg BASE_IMAGE="$base@$digest" \
+          sudo podman pull --retry 3 --policy always "$base:latest"
+          details=$(sudo podman image inspect --format '{{.Id}} {{.Digest}}' "$base:latest")
+          read -r base_id digest <<<"$details"
+          sudo podman build --layers=false --pull=never --file images/Containerfile \
+            --build-arg BASE_IMAGE="$base_id" \
             --build-arg BASE_NAME="$base" \
             --build-arg BASE_DIGEST="$digest" \
             --build-arg ANARCHY_IMAGE_NAME="$IMAGE_NAME" \
