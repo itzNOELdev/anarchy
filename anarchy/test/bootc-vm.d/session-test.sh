@@ -18,8 +18,12 @@ check() {
 }
 
 greeter_visible() {
-  root_vm systemctl is-active --quiet greetd &&
-    root_vm pgrep -u greetd -x quickshell >/dev/null
+  root_vm bash -ec '
+    systemctl is-active --quiet greetd
+    runtime=/run/user/$(id -u greetd)
+    runuser -u greetd -- env XDG_RUNTIME_DIR="$runtime" hyprctl -i 0 layers -j |
+      jq -e '\''any(.[] | .levels[][]; .namespace == "anarchy-splash" and .alpha == 1)'\'' >/dev/null
+  ' 2>/dev/null
 }
 
 shell_ready() {
