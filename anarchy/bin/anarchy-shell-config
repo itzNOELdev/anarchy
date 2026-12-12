@@ -3,7 +3,7 @@
 # anarchy:summary=Shared helpers for editing ~/.config/anarchy/shell.json (source this, don't run it).
 # anarchy:hidden=true
 
-CONFIG_FILE="$HOME/.config/anarchy/shell.json"
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/shell.json"
 DEFAULTS_FILE="$ANARCHY_PATH/config/anarchy/shell.json"
 
 fail() {

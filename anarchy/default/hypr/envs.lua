@@ -20,8 +20,17 @@ hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
--- Use XCompose file.
-hl.env("XCOMPOSEFILE", paths.home .. "/.XCompose")
+-- Keep an explicitly chosen Compose file. Otherwise prefer personal entries
+-- and use the image's definitions until the user creates their own file.
+local user_compose = paths.home .. "/.XCompose"
+local default_compose = paths.anarchy_path .. "/default/xcompose"
+local compose = os.getenv("XCOMPOSEFILE")
+if not compose or compose == "" or compose == default_compose or compose == user_compose then
+  local file = io.open(user_compose, "r")
+  compose = file and user_compose or default_compose
+  if file then file:close() end
+end
+hl.env("XCOMPOSEFILE", compose)
 
 -- hyprctl setenv doesn't reach keybind dispatcher env; use hl.env.
 hl.env("ANARCHY_PATH", paths.anarchy_path)
