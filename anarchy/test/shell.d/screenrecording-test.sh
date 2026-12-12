@@ -632,7 +632,9 @@ wf_args="$tmp_dir/wf-args"
 wf_pid="$tmp_dir/wf-pid"
 XDG_RUNTIME_DIR="$wf_runtime" ANARCHY_TEST_WF_ARGS="$wf_args" ANARCHY_TEST_WF_PID="$wf_pid" \
   ANARCHY_SCREENRECORD_DIR="$wf_recordings" \
-  "$ROOT/bin/anarchy-capture-screenrecording" --fullscreen >/dev/null 2>&1
+  timeout 3 bash -o pipefail -c '"$@" 2>&1 | cat' _ \
+    "$ROOT/bin/anarchy-capture-screenrecording" --fullscreen ||
+  fail "starting a recording closes the caller's output stream"
 
 pkill -f "$stub_bin/wf-recorder" 2>/dev/null || true
 

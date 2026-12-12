@@ -339,7 +339,7 @@ launch_wf_recorder() {
   # speaker DSPs, play as silence. -D captures every frame, not only changed
   # ones: wf-recorder reads a stop signal only when a frame arrives, so on a
   # still screen it would never exit and the stop would have to kill it.
-  wf-recorder "${geom_args[@]}" -D -r 60 -R 48000 "${audio_args[@]}" -f "$filename" 9>&- 2>>"$LOG_FILE" &
+  wf-recorder "${geom_args[@]}" -D -r 60 -R 48000 "${audio_args[@]}" -f "$filename" 9>&- >>"$LOG_FILE" 2>&1 &
   REC_PID=$!
 }
 
@@ -427,7 +427,7 @@ start_screenrecording() {
 
       [[ -n $audio_devices ]] && audio_args+=(-a "$audio_devices" -ac aac)
 
-      gpu-screen-recorder "${capture_args[@]}" "${encoder_args[@]}" -k auto -f 60 -fm cfr -fallback-cpu-encoding yes -o "$filename" "${audio_args[@]}" 9>&- 2>>"$LOG_FILE" &
+      gpu-screen-recorder "${capture_args[@]}" "${encoder_args[@]}" -k auto -f 60 -fm cfr -fallback-cpu-encoding yes -o "$filename" "${audio_args[@]}" 9>&- >>"$LOG_FILE" 2>&1 &
       pid=$!
     fi
 
@@ -536,7 +536,7 @@ stop_screenrecording() {
     (
       sleep 30
       rm -f "$preview"
-    ) 9>&- &
+    ) 9>&- >/dev/null 2>&1 &
   fi
 
   rm -f "$RECORDING_FILE" "$REC_PID_FILE"
