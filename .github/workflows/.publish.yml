@@ -1,0 +1,54 @@
+name: Publish an Anarchy image
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        type: string
+        required: true
+    secrets:
+      SIGNING_SECRET:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/.build.yml
+    with:
+      images: ${{ format('["{0}"]', inputs.image) }}
+      upload-images: true
+
+  rechunk:
+    needs: build
+    uses: ./.github/workflows/.rechunk.yml
+    with:
+      images: ${{ format('["{0}"]', inputs.image) }}
+
+  push:
+    needs: rechunk
+    uses: ./.github/workflows/.push.yml
+    permissions:
+      packages: write
+    with:
+      images: ${{ format('["{0}"]', inputs.image) }}
+    secrets:
+      SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
+
+  verify:
+    needs: push
+    uses: ./.github/workflows/.verify.yml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      images: ${{ format('["{0}"]', inputs.image) }}
+
+  promote:
+    needs: verify
+    uses: ./.github/workflows/.promote.yml
+    permissions:
+      packages: write
+    with:
+      image: ${{ inputs.image }}

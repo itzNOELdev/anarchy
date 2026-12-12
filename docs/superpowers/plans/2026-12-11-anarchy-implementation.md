@@ -419,7 +419,7 @@ test_available_uses_bootc_check()
 **Interfaces:**
 - Produces: `:candidate` (pushed and signed each publishing run), then `:latest` and `:<YYYYMMDD>` on the same digest after verification.
 
-- [ ] **Step 1: Promotion.** Extend the candidate pipeline from Task 7.5. `.promote.yml` promotes each image whose own verification passed, then tags the verified digest `:latest` and `:<YYYYMMDD>`. Enable scheduled publishing. Commit: `"Promote verified Anarchy candidates"`.
+- [x] **Step 1: Promotion.** Extend the candidate pipeline from Task 7.5. Each flavour publishes from `main` on Norix's schedule or by manual dispatch. Its release job copies the verified digest to `:latest` and `:<YYYYMMDD>`. The promotion was tested against a local registry before the hosted signing and release checks.
 - [ ] **Step 2: Hosted signing.** Run the pipeline with the existing `cosign.pub` and its private key in `SIGNING_SECRET`. Confirm that the signed candidates can be pulled and verified from GHCR.
 - [ ] **Step 3: Release check** on the published candidates, recorded in `docs/porting/release-check.md`:
   - `test/bootc-vm` on `anarchy`, switching from a stock Mink VM, every `test/bootc-vm.d` file with `fresh` and `seasoned`.

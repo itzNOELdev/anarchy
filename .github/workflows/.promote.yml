@@ -1,0 +1,39 @@
+name: Promote a verified Anarchy image
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        type: string
+        required: true
+
+permissions:
+  packages: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE_NAME: ${{ inputs.image }}
+      REGISTRY_OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: candidate-digest-${{ inputs.image }}
+          path: ${{ runner.temp }}
+      - name: Log in to GHCR
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' "$REGISTRY_TOKEN" | skopeo login \
+            --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+      - name: Publish the verified digest under the release tags
+        run: |
+          digest=$(<"$RUNNER_TEMP/candidate.digest")
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+          repository="ghcr.io/${REGISTRY_OWNER,,}/$IMAGE_NAME"
+          date_tag=$(date -u +%Y%m%d)
+          for tag in "$date_tag" latest; do
+            skopeo copy --retry-times 3 --preserve-digests "docker://$repository@$digest" "docker://$repository:$tag"
+          done

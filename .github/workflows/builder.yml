@@ -4,49 +4,47 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '10 00 * * *'
+    - cron: '20 05 * * *'
+    - cron: '30 10 * * *'
+    - cron: '40 15 * * *'
+    - cron: '50 20 * * *'
   workflow_dispatch:
     inputs:
-      publish-candidates:
-        description: Publish signed Anarchy candidates from main
+      publish:
+        description: Publish verified Anarchy images from main
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: images-${{ inputs.publish-candidates && 'candidate' || github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ !inputs.publish-candidates }}
+  group: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'images-release' || format('images-{0}', github.event.pull_request.number || github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
-  images:
+  build:
+    name: Build ${{ matrix.image }}
+    if: ${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/main' || !inputs.publish) }}
+    strategy: &variants
+      fail-fast: false
+      matrix:
+        image: [anarchy, anarchy-gx, anarchy-dx, anarchy-vx, anarchy-nvidia, anarchy-gx-nvidia, anarchy-dx-nvidia, anarchy-vx-nvidia]
     uses: ./.github/workflows/.build.yml
     with:
-      images: &images '["anarchy","anarchy-gx","anarchy-dx","anarchy-vx","anarchy-nvidia","anarchy-gx-nvidia","anarchy-dx-nvidia","anarchy-vx-nvidia"]'
-      upload-images: &publish ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish-candidates }}
+      images: ${{ format('["{0}"]', matrix.image) }}
 
-  rechunk:
-    needs: images
-    if: *publish
-    uses: ./.github/workflows/.rechunk.yml
-    with:
-      images: *images
-
-  push:
-    needs: rechunk
-    uses: ./.github/workflows/.push.yml
-    permissions:
-      packages: write
-    with:
-      images: *images
-    secrets:
-      SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
-
-  verify:
-    needs: push
-    uses: ./.github/workflows/.verify.yml
+  publish:
+    name: Publish ${{ matrix.image }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.publish) }}
+    strategy: *variants
+    uses: ./.github/workflows/.publish.yml
     permissions:
       contents: read
-      packages: read
+      packages: write
     with:
-      images: *images
+      image: ${{ matrix.image }}
+    secrets:
+      SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
