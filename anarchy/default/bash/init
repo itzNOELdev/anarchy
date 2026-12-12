@@ -1,16 +1,3 @@
-_anarchy_prioritize_agent_accounts_path() {
-  local rc=$?
-  local dir="$HOME/.local/state/anarchy/agent-accounts/bin"
-  if [[ $PATH != "$dir":* && $PATH != "$dir" ]]; then
-    local p=":$PATH:"
-    p="${p//":$dir:"/:}"
-    p="${p#:}"
-    p="${p%:}"
-    export PATH="$dir${p:+:$p}"
-  fi
-  return "$rc"
-}
-
 _anarchy_starship_now() {
   local t="${EPOCHREALTIME/[.,]/}"
   printf -v "$1" '%s' "${t%???}"
@@ -38,23 +25,6 @@ _anarchy_starship_ps2_is_static() {
     fi
   done <"$cfg"
   return 0
-}
-
-_anarchy_transform_mise_init() {
-  local output="$1"
-  local line
-  local -a lines=()
-
-  while IFS= read -r line; do
-    case "$line" in
-      *'eval "$(mise hook-env '* | *'eval "$(command '*' "$command" "$@")"'*)
-        lines+=("$line; _anarchy_prioritize_agent_accounts_path")
-        ;;
-      *) lines+=("$line") ;;
-    esac
-  done <<<"$output"
-
-  printf '%s\n' "${lines[@]}"
 }
 
 _anarchy_transform_starship_init() {
@@ -127,13 +97,7 @@ _anarchy_source_cached_init() {
   eval "$output"
 }
 
-if command -v mise &> /dev/null; then
-  if _anarchy_mise_init=$(mise activate bash 2>/dev/null); then
-    eval "$(_anarchy_transform_mise_init "$_anarchy_mise_init")"
-    _anarchy_prioritize_agent_accounts_path
-  fi
-  unset _anarchy_mise_init
-fi
+source "$ANARCHY_PATH/default/shell/common/mise" bash
 
 _anarchy_init_paths=()
 _anarchy_starship=""
@@ -174,7 +138,7 @@ if (( ${#_anarchy_init_paths[@]} > 0 )); then
   fi
 fi
 unset _anarchy_init_paths _anarchy_init_stamps _anarchy_stamp_idx _anarchy_starship _anarchy_starship_cfg _anarchy_starship_stamp _anarchy_zoxide
-unset -f _anarchy_source_cached_init _anarchy_transform_mise_init _anarchy_transform_starship_init _anarchy_transform_zoxide_init _anarchy_starship_ps2_is_static
+unset -f _anarchy_source_cached_init _anarchy_transform_starship_init _anarchy_transform_zoxide_init _anarchy_starship_ps2_is_static
 
 if command -v try &> /dev/null; then
   try() {

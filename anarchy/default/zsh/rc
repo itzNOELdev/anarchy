@@ -1,4 +1,5 @@
 source "$ANARCHY_PATH/default/shell/common/rc"
+source "$ANARCHY_PATH/default/shell/common/mise" zsh
 
 if [[ -z ${DISABLE_FERRET_ZSH_COMPLETION:-} ]]; then
   fpath=("$ANARCHY_PATH/default/zsh/completions" "${fpath[@]}")

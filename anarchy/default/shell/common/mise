@@ -1,0 +1,39 @@
+_anarchy_prioritize_agent_accounts_path() {
+  local rc=$?
+  local dir="$HOME/.local/state/anarchy/agent-accounts/bin"
+  if [[ $PATH != "$dir":* && $PATH != "$dir" ]]; then
+    local p=":$PATH:"
+    p="${p//":$dir:"/:}"
+    p="${p#:}"
+    p="${p%:}"
+    export PATH="$dir${p:+:$p}"
+  fi
+  return "$rc"
+}
+
+_anarchy_transform_mise_init() {
+  local line
+  local -a lines=()
+
+  while IFS= read -r line; do
+    case "$line" in
+      *'eval "$('*'mise hook-env '* | *'eval "$(command '*' "$command" "$@")"'*)
+        lines+=("${line%;}; _anarchy_prioritize_agent_accounts_path")
+        ;;
+      *) lines+=("$line") ;;
+    esac
+  done <<<"$1"
+
+  printf '%s\n' "${lines[@]}"
+}
+
+# Keep account dispatchers ahead of tool paths after initial activation and
+# whenever Mise applies a project's environment.
+if command -v mise &>/dev/null; then
+  if _anarchy_mise_init=$(mise activate "$1" 2>/dev/null); then
+    eval "$(_anarchy_transform_mise_init "$_anarchy_mise_init")"
+    _anarchy_prioritize_agent_accounts_path
+  fi
+  unset _anarchy_mise_init
+fi
+unset -f _anarchy_transform_mise_init

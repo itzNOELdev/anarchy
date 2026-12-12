@@ -72,9 +72,14 @@ HOME=$(mktemp -d) || exit 1
 export HOME TERM=dumb
 unset ANARCHY_PATH STARSHIP_CONFIG XDG_CONFIG_HOME
 cp /etc/skel/.bashrc /etc/skel/.zshrc "$HOME/" || exit 1
+cd "$HOME" || exit 1
+printf '[env]\nANARCHY_TEST_MISE = "project"\n' >mise.toml
+mise trust -q "$HOME/mise.toml" || exit 1
 
 check='alias o >/dev/null && typeset -f ga >/dev/null &&
-  [[ $STARSHIP_CONFIG == /usr/share/anarchy/config/starship.toml ]]'
+  [[ $STARSHIP_CONFIG == /usr/share/anarchy/config/starship.toml &&
+     $ANARCHY_TEST_MISE == "project" &&
+     :$PATH: == *":$HOME/.local/state/anarchy/agent-accounts/bin:"*":/usr/bin:"* ]]'
 bash -ic "$check && complete -p anarchy >/dev/null" &&
   zsh -ic "$check && "'[[ ${_comps[anarchy]} == _anarchy ]]'
 SHELL
