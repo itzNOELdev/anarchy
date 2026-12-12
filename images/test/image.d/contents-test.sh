@@ -80,6 +80,17 @@ test_plymouth_theme_is_anarchy() {
   if [[ $theme == "anarchy" ]]; then pass "the Plymouth theme is anarchy"; else fail "the Plymouth theme is anarchy" "got '$theme'"; fi
 }
 
+test_vendor_boot_units_present() {
+  if in_image 'cd /usr/lib/systemd/system &&
+               for unit in plymouth-{halt,kexec,poweroff,reboot}.service systemd-user-sessions.service; do
+                 [[ -f $unit ]] || { printf "missing vendor unit %s\n" "$unit"; exit 1; }
+               done'; then
+    pass "Fedora boot and shutdown units are installed"
+  else
+    fail "Fedora boot and shutdown units are installed"
+  fi
+}
+
 test_no_arch_tooling() {
   local found
   if found=$(in_image 'for f in /usr/bin/{pacman,makepkg,mkinitcpio,limine,snapper} /usr/share/anarchy/{default/pacman,default/libalpm,etc}; do
@@ -117,6 +128,7 @@ test_core_rpms_present
 test_skel_unchanged_from_base
 test_no_build_repos_left
 test_plymouth_theme_is_anarchy
+test_vendor_boot_units_present
 test_no_arch_tooling
 test_steam_only_in_gx
 test_flavour_base_kept

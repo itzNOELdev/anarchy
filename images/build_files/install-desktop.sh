@@ -45,25 +45,25 @@ place "$SRC/etc/sysusers.d" /usr/lib/sysusers.d
 for dir in "$SRC"/etc/systemd/*.conf.d; do
   place "$dir" "/usr/lib/systemd/${dir##*/}"
 done
-place "$SRC/etc/systemd/system" /usr/lib/systemd/system
 place "$SRC/etc/systemd/user" /usr/lib/systemd/user
 place "$SRC/etc/NetworkManager/conf.d" /usr/lib/NetworkManager/conf.d
 place "$SRC/etc/NetworkManager/dispatcher.d" /usr/lib/NetworkManager/dispatcher.d
 place "$SRC/etc/pipewire" /usr/share/pipewire
 
-# The boot splash's Plymouth replacement units wait for rouse to be in the
-# initramfs (the boot splash task); until then Plymouth draws boot and
-# shutdown.
-rm -f /usr/lib/systemd/system/plymouth-{halt,kexec,poweroff,reboot}.service \
-  /usr/lib/systemd/system/anarchy-shutdown-splash.service \
-  /usr/lib/systemd/system/anarchy-splash-hold.service \
-  /usr/lib/systemd/system/greetd.service.d/20-anarchy-shutdown-splash.conf \
-  /usr/lib/systemd/system/session-.scope.d/10-anarchy-shutdown-splash.conf \
-  /usr/lib/systemd/system/user@.service.d/30-anarchy-shutdown-splash.conf
+# Preserve Fedora's Plymouth units until Rouse is in the initramfs.
+tar -C "$SRC/etc/systemd/system" \
+  --exclude='./plymouth-*.service' \
+  --exclude='./anarchy-shutdown-splash.service' \
+  --exclude='./anarchy-splash-hold.service' \
+  --exclude='./greetd.service.d/20-anarchy-shutdown-splash.conf' \
+  --exclude='./session-.scope.d/10-anarchy-shutdown-splash.conf' \
+  --exclude='./user@.service.d/30-anarchy-shutdown-splash.conf' \
+  --exclude='./systemd-user-sessions.service' -cf - . |
+  tar -C /usr/lib/systemd/system --no-overwrite-dir -xf -
 # A whole-unit override (a drop-in can't clear After=) belongs in /etc, where
 # it overrides systemd's own unit instead of replacing a packaged file.
-install -d /etc/systemd/system
-mv /usr/lib/systemd/system/systemd-user-sessions.service /etc/systemd/system/
+install -Dm644 "$SRC/etc/systemd/system/systemd-user-sessions.service" \
+  /etc/systemd/system/systemd-user-sessions.service
 
 # Fixed /etc paths.
 install -d /etc/pam.d /etc/security /etc/sudoers.d /etc/mise/conf.d /etc/xdg/kitty /etc/xkb
