@@ -141,7 +141,7 @@ key = "$(cat "$state/id_ed25519.pub")"
 groups = ["wheel"]
 
 [customizations.kernel]
-append = "console=ttyS0,115200 console=tty0"
+append = "console=ttyS0,115200 console=tty0 plymouth.ignore-serial-consoles"
 CONFIG
 )
 

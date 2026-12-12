@@ -64,27 +64,43 @@ capture_and_clipboard() {
   session_vm bash -ec '
     for (( attempt = 0; attempt < 10; attempt++ )); do
       if [[ $(wl-paste --list-types) == *image/png* ]] &&
-        jq -e '\''any(.[]; .mime == "image/png")'\'' "$HOME/.local/state/anarchy/clipboard-history.json"; then
+        jq -e '\''any(.[]; .mime == "image/png")'\'' "$HOME/.local/state/anarchy/clipboard-history.json" >/dev/null; then
         break
       fi
       sleep 1
     done
     (( attempt < 10 ))
-    shopt -s globstar nullglob
-    files=("$HOME"/Pictures/**/*.png)
+    shopt -s nullglob
+    pictures=$(xdg-user-dir PICTURES)
+    files=("$pictures"/Screenshots/*.png)
+    printf "Screenshot directory: %s\n" "$pictures/Screenshots"
     (( ${#files[@]} > 0 ))
     test -s "${files[0]}"
-  ' || return
-  session_vm timeout 20 anarchy capture screenrecording --fullscreen || return
+  '
+}
+
+screen_recording() {
+  if ! session_vm timeout 40 env ANARCHY_SCREENRECORD_DEBUG=true anarchy capture screenrecording --fullscreen ||
+    ! session_vm anarchy capture screenrecording --status; then
+    session_vm bash -c 'cat "$XDG_RUNTIME_DIR/anarchy-screenrecord.log"' >&2 || true
+    return 1
+  fi
+  qmp keys meta_l-spc || return
   sleep 2
-  session_vm timeout 30 anarchy capture screenrecording --stop-recording || return
+  qmp keys esc || return
+  if ! session_vm timeout 30 anarchy capture screenrecording --stop-recording; then
+    session_vm bash -c 'cat "$XDG_RUNTIME_DIR/anarchy-screenrecord.log"' >&2 || true
+    return 1
+  fi
   session_vm bash -ec '
-    shopt -s globstar nullglob
-    recordings=("$HOME"/Videos/**/*.mp4)
+    videos=$(xdg-user-dir VIDEOS)
+    shopt -s nullglob
+    recordings=("$videos"/screenrecording-*.mp4)
     (( ${#recordings[@]} > 0 ))
     ffprobe -v error -select_streams v:0 -show_entries stream=codec_type \
-      -of default=nw=1:nk=1 "${recordings[0]}" | grep -Fx video
-  '
+      -of default=nw=1:nk=1 "${recordings[0]}" | grep -Fxq video
+    cat -- "${recordings[0]}"
+  ' >"$out/recording.mp4"
 }
 
 lock_status() {
@@ -92,9 +108,16 @@ lock_status() {
 }
 
 no_avc_denials() {
-  local status=0
-  root_vm ausearch --start boot -m AVC,USER_AVC >"$out/selinux.log" 2>&1 || status=$?
-  [[ $status == 1 ]] && grep -Fxq '<no matches>' "$out/selinux.log"
+  local prefix=$1 audit_status=0 journal_status=0
+  root_vm ausearch --start boot -m AVC,USER_AVC >"$out/$prefix-audit.log" 2>&1 || audit_status=$?
+  root_vm journalctl --boot --quiet --no-pager --grep 'avc: +denied.*permissive=0' \
+    >"$out/$prefix-journal.log" 2>&1 || journal_status=$?
+  if (( audit_status != 1 || journal_status > 1 )) ||
+    ! grep -Fxq '<no matches>' "$out/$prefix-audit.log" ||
+    [[ -s $out/$prefix-journal.log ]]; then
+    cat "$out/$prefix-audit.log" "$out/$prefix-journal.log" >&2
+    return 1
+  fi
 }
 
 expect "greetd shows the Anarchy greeter" wait_for 100 greeter_visible
@@ -104,15 +127,15 @@ type_password
 expect "fresh reaches the desktop" wait_for 100 shell_ready
 check "one Quickshell per login" one_shell
 check "UWSM publishes the Anarchy session environment" session_env
-sleep 2
-qmp screenshot "$out/desktop.png"
 check "FileChooser and ScreenCast portals answer" wait_for 30 portals_answer
 check "the password login unlocks Secret Service" keyring_unlocked
+expect "the desktop starts the notification service" wait_for 30 session_vm anarchy-notification-wait 2
+qmp screenshot "$out/desktop.png"
 
-qmp keys meta_l-space
+qmp keys meta_l-spc
 sleep 1
 qmp screenshot "$out/menu.png"
-qmp keys esc meta_l-alt-space
+qmp keys esc meta_l-alt-spc
 sleep 1
 qmp screenshot "$out/launcher.png"
 qmp keys esc
@@ -120,7 +143,8 @@ session_vm anarchy-notification-send "Anarchy VM test"
 sleep 1
 qmp screenshot "$out/notification.png"
 
-check "screenshots save and reach the clipboard, and recording produces video" capture_and_clipboard
+check "the screenshot binding saves a PNG and adds it to the clipboard history" capture_and_clipboard
+check "screen recording produces video" screen_recording
 qmp keys meta_l-ctrl-l
 expect "the lock binding secures the session" wait_for 10 lock_status '.secure'
 qmp screenshot "$out/lock.png"
@@ -132,7 +156,10 @@ expect "logout returns to greetd" wait_for 40 greeter_visible
 check "fresh's configuration remains unseeded" root_vm bash -ec '
   home=$(getent passwd fresh | cut -d: -f6)
   for path in anarchy hypr uwsm; do
-    [[ ! -e $home/.config/$path && ! -L $home/.config/$path ]]
+    if [[ -e $home/.config/$path || -L $home/.config/$path ]]; then
+      find "$home/.config/$path" -maxdepth 2 -print
+      exit 1
+    fi
   done
 '
 sleep 2
@@ -143,7 +170,7 @@ check "relogin has no failed user units" session_vm bash -ec '
   [[ -z $(systemctl --user --failed --no-legend) ]]
 '
 check "SELinux stays enforcing" root_vm bash -ec '[[ $(getenforce) == Enforcing ]]'
-check "the boot produced no SELinux denials" no_avc_denials
+check "the boot produced no SELinux denials" no_avc_denials selinux-password
 
 # greetd runs its initial session only once per boot. Reboot with autologin
 # assigned to an account that has never unlocked a keyring with a password.
@@ -159,5 +186,5 @@ expect "the guest reboots for the autologin check" wait_for 180 rebooted
 session_user=seasoned
 expect "greetd autologin starts the seasoned desktop" wait_for 100 shell_ready
 check "autologin can use Secret Service without a prompt" keyring_unlocked
-check "autologin boot produced no SELinux denials" no_avc_denials
+check "autologin boot produced no SELinux denials" no_avc_denials selinux-autologin
 (( session_failures == 0 ))
