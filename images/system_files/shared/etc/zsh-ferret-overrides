@@ -1,0 +1,5 @@
+# Mink sources this before compinit and before it initializes Starship and zoxide.
+if [[ -r /usr/share/anarchy/default/shell/common/env-bootstrap ]]; then
+  source /usr/share/anarchy/default/shell/common/env-bootstrap
+  source "$ANARCHY_PATH/default/zsh/rc"
+fi

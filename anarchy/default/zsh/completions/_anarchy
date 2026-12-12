@@ -1,0 +1,12 @@
+#compdef anarchy o
+
+# Use the same routes, options, and value providers as Bash. Zsh handles quoting
+# and falls back to its own file completion when the router offers no matches.
+local -a candidates
+candidates=("${(@f)$(BASH_ENV= ANARCHY_COMPLETION_FORMAT=raw "$ANARCHY_PATH/bin/anarchy-cmd-complete" \
+  "${(@Q)words[2,CURRENT-1]}" "${(Q)PREFIX}")}")
+if [[ -n ${candidates[1]} ]]; then
+  compadd -- "${candidates[@]}"
+else
+  _files
+fi

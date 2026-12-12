@@ -1,0 +1,14 @@
+source "$ANARCHY_PATH/default/shell/common/rc"
+
+if [[ -z ${DISABLE_FERRET_ZSH_COMPLETION:-} ]]; then
+  fpath=("$ANARCHY_PATH/default/zsh/completions" "${fpath[@]}")
+fi
+
+if [[ ${TERM:-dumb} == "dumb" ]]; then
+  : "${DISABLE_STARSHIP:=1}"
+fi
+
+# Mink controls these separately. Its cd alias needs the zoxide function.
+if [[ -n ${DISABLE_ZOXIDE:-} ]]; then
+  : "${DISABLE_ZOXIDE_CD:=1}"
+fi

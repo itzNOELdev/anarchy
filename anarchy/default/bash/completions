@@ -187,7 +187,7 @@ _anarchy_complete_from_usage() {
 }
 
 _anarchy_complete_dynamic() {
-  local bin_dir="$1" command_path="$2" cur="$3"
+  local bin_dir="$1" command_path="$2" cur="$3" format="$4"
   local complete_with=""
   [[ -x $command_path ]] || return 1
   complete_with=$(grep -m 1 '^# anarchy:complete=' "$command_path" 2>/dev/null) || true
@@ -196,12 +196,15 @@ _anarchy_complete_dynamic() {
 
   # Names with spaces, like fonts, are completed escaped, or as typed
   # after an opening quote, which readline then closes.
-  local complete_command candidate quoted typed="${cur//\\/}" quote=""
-  [[ $typed == [\"\']* ]] && quote=${typed:0:1} typed=${typed:1}
+  local complete_command candidate quoted typed="$cur" quote=""
+  if [[ $format != "raw" ]]; then
+    typed="${cur//\\/}"
+    [[ $typed == [\"\']* ]] && quote=${typed:0:1} typed=${typed:1}
+  fi
   read -r -a complete_command <<<"$complete_with"
   while IFS= read -r candidate; do
     [[ -n $candidate && $candidate == "$typed"* ]] || continue
-    if [[ -n $quote ]]; then
+    if [[ $format == "raw" || -n $quote ]]; then
       quoted=$candidate
     else
       printf -v quoted '%q' "$candidate"
@@ -242,7 +245,7 @@ _anarchy_complete_record_meta() {
 
 _anarchy_complete() {
   COMPREPLY=()
-  local cur="${COMP_WORDS[COMP_CWORD]}"
+  local cur="${COMP_WORDS[COMP_CWORD]}" format="${1:-}"
 
   local anarchy_path bin_dir
   anarchy_path=$(command -v anarchy 2>/dev/null) || return 0
@@ -263,7 +266,7 @@ _anarchy_complete() {
   done
 
   # Fast path for commands that declare a dynamic value completer (like themes or fonts).
-  if (( !has_flag )) && _anarchy_complete_dynamic "$bin_dir" "$bin_dir/$prefix" "$cur"; then
+  if (( !has_flag )) && _anarchy_complete_dynamic "$bin_dir" "$bin_dir/$prefix" "$cur" "$format"; then
     return 0
   fi
 
@@ -366,7 +369,7 @@ _anarchy_complete() {
     for ((j = first_arg_index; j < COMP_CWORD; j++)); do
       [[ ${COMP_WORDS[j]} == -* ]] || { dynamic_ok=0; break; }
     done
-    if (( dynamic_ok )) && _anarchy_complete_dynamic "$bin_dir" "$command_path" "$cur"; then
+    if (( dynamic_ok )) && _anarchy_complete_dynamic "$bin_dir" "$command_path" "$cur" "$format"; then
       return 0
     fi
   fi

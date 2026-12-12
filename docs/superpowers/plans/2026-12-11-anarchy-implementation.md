@@ -269,9 +269,9 @@ test_reset_backs_up()                     # anarchy-config-reset hypr/looknfeel 
 **Interfaces:**
 - Produces: in zsh and bash alike, the Anarchy aliases, functions (`default/bash/fns/*`), environment and prompt; tab completion for `anarchy` in both.
 
-- [ ] **Step 1: Write the failing tests:** `test_common_loads_in_bash`, `test_common_loads_in_zsh` (source `default/shell/common` under `bash -i` and `zsh -i`, check a known alias and function exist and no error is printed), `test_zsh_completes_anarchy_groups` (zsh completion lists the router's groups).
-- [ ] **Step 2: Run, expect FAIL. Step 3: Implement** the split: move shared code into `common/`, rewriting bash-only constructs in it (`[[ =~ ]]` is fine in both; `shopt`, `bind`, `complete`, `declare -A` patterns are not) and leaving true bash-only code in `default/bash/`. **Step 4: Run, expect PASS.**
-- [ ] **Step 5: Commit** in two: `"Share Anarchy's shell setup between bash and zsh"` and `"Load Anarchy's shell setup in zsh through Mink's hook"`.
+- [x] **Step 1: Write the failing tests.** Source `default/shell/common/rc` under both interactive shells and check a known alias and function exist without startup errors. Check zsh completion against the router's groups.
+- [x] **Steps 2–4: Run, implement and verify the split.** Bash retains its Readline setup and completion engine. Zsh registers through Mink's hook and uses the same completion candidates, with native quoting and file completion.
+- [x] **Step 5: Commit.** Share the setup between Bash and zsh, then load zsh through Mink's hook.
 
 ### Task 10: Theme on login and across image updates
 

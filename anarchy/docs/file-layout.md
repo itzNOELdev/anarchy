@@ -111,7 +111,7 @@ etc/**                         ──►  anarchy-settings    /etc/**           
                                                           → /etc/* (post_install cp -f, see below)
 
 default/**                     ──►  anarchy-settings    /usr/share/anarchy/default/
-  ├─ bash/env-bootstrap                                 /usr/share/anarchy/default/bash/env-bootstrap
+  ├─ shell/common/env-bootstrap                         /usr/share/anarchy/default/shell/common/env-bootstrap
   │                                                       (sourced by every shell/session entry point; see "Env bootstrap")
   ├─ bashrc                                             /usr/share/anarchy/etc-overrides/dot.bashrc
   │                                                       → /etc/skel/.bashrc (post_install cp -f)
@@ -214,7 +214,7 @@ upgrade. This is documented in the PKGBUILD.
 
 Arch's systemd package hook reloads units when the vendor drop-in is installed or upgraded. The settings package containing the drop-in must ship alongside the runtime package that removes the old configuration helper and migration. Pacman removes those retired files; no new state migration is needed. A running indexer finishes with its original options, and subsequent service starts use the drop-in. For an immediate local test after installing the packages, restart `plocate-updatedb.service` while connected to AC power.
 
-## Env bootstrap (`default/bash/env-bootstrap`)
+## Env bootstrap (`default/shell/common/env-bootstrap`)
 
 Single source of truth for `ANARCHY_PATH` and dev-link-aware `PATH`. It:
 
@@ -222,19 +222,17 @@ Single source of truth for `ANARCHY_PATH` and dev-link-aware `PATH`. It:
   package path by `anarchy-dev-unlink`) if present; otherwise forces
   `ANARCHY_PATH=/usr/share/anarchy` so a stale inherited value can't survive
   an `anarchy-dev-unlink`.
-- Prepends `$ANARCHY_PATH/bin` to `PATH` **only when** `ANARCHY_PATH` is
-  not `/usr/share/anarchy`. On a production install the binaries are
-  already on `PATH` as `/usr/bin/anarchy-*` via the `anarchy` package.
+- Prepends `$ANARCHY_PATH/bin` to `PATH` on bootc images and in dev-link sessions. Pacman installs already expose `/usr/bin/anarchy-*` through the `anarchy` package.
 - Prepends `~/.local/state/anarchy/agent-accounts/bin` so subscription account dispatch runs before inherited tool binaries (and drops mise's old `command-wrappers/bin` that did this once), puts mise's shims just ahead of the system directories, so login shells and SSH commands run the versions pinned with mise over system copies as the uwsm session does, while in a login shell directories a parent put first keep their place, and appends `~/.local/bin`. SSH commands that run no shell setup get the same order from the PAM PATH line `install/config/ssh-command-path.sh` writes. The directory holds a dispatcher for each of `claude`, `codex` and `grok` that is installed, which `anarchy-agent-account-dispatch` writes when an agent is installed or removed through Anarchy. Each invocation resolves the selected account through `anarchy-agent-account-exec`, while an explicit provider home takes precedence. Claude sessions all start in `~/.claude`, which holds the active account's login; the others wait in their own homes (Main's in `accounts/claude/.primary`), and switching moves logins between them under Claude Code's own lock directories, so running sessions re-read the new login on their next message. Codex and Grok credentials and running sessions remain in their original account homes.
 - Appends `/opt/rocm/bin` and sets `ROCM_PATH` when ROCm is installed, as rocm-core's `/etc/profile.d/rocm.sh` does for login shells only; AMD machines get its GPU tools (`rocminfo`, `amd-smi`, `rocm-smi`) by default.
 
 Sourced by every entry point that needs the env set:
 
 ```
-/etc/profile.d/anarchy.sh                      (system login shells)
-/etc/skel/.bashrc                              (interactive shells)
+/etc/profile.d/zz-anarchy.sh                   (Fedora Bash and login shells)
+/etc/zsh-ferret-overrides                      (interactive zsh on Mink)
 /usr/share/uwsm/env.d/10-anarchy               (Hyprland session via uwsm)
-/usr/share/anarchy/default/bash/envs           (SSH / non-login bash)
+/usr/share/anarchy/default/bash/env-bootstrap  (compatibility path for older ~/.bashrc files)
 ```
 
 Idempotent — safe to source more than once in the same shell.

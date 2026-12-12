@@ -21,7 +21,7 @@ Omarchy put user config in place three ways (`docs/file-layout.md`): `/etc/skel`
 | `git/config` | git reads `/etc/gitconfig`, then the user's | native: append an include to `/etc/gitconfig` so Mink's Git LFS filter stays in place | 8 |
 | `lazygit/config.yml` | Lazygit checks the user and system XDG directories. Paths set in `LG_CONFIG_FILE` must exist. | native: `/etc/xdg/lazygit/config.yml`; user config replaces the empty image example | 8 |
 | `tmux/tmux.conf` | tmux reads `/etc/tmux.conf`, then the user's | native: `/etc/tmux.conf` | 8 |
-| `starship.toml` | starship reads `STARSHIP_CONFIG`, else `$XDG_CONFIG_HOME/starship.toml` | launcher: shell setup sets `STARSHIP_CONFIG` to the image file only when the user has no `starship.toml` | 9 |
+| `starship.toml` | starship reads `STARSHIP_CONFIG`, else `$XDG_CONFIG_HOME/starship.toml` | Bash and zsh set `STARSHIP_CONFIG` to the image file when no explicit config or user `starship.toml` exists | 9 |
 | `fcitx5/config`, `fcitx5/conf/*.conf` | fcitx5 reads its config dirs including `$XDG_CONFIG_DIRS/fcitx5` and rewrites the user copy | native: `/etc/xdg/fcitx5/`; user changes written by fcitx5 itself | 8 |
 | `wireplumber/wireplumber.conf.d/*.conf` | WirePlumber reads `/usr/share/wireplumber/wireplumber.conf.d` and `/etc/wireplumber/...` | native: `/usr/share/wireplumber/wireplumber.conf.d/` | 8 |
 | `xdg-desktop-portal/hyprland-portals.conf` | xdg-desktop-portal reads `/usr/share/xdg-desktop-portal/` and `/etc/xdg-desktop-portal/` | native: `/usr/share/xdg-desktop-portal/hyprland-portals.conf`; the FileChooser entry points at stash's portal backend | 7 |
@@ -42,7 +42,7 @@ Omarchy put user config in place three ways (`docs/file-layout.md`): `/etc/skel`
 
 | Entry | Anarchy |
 | --- | --- |
-| `default/bashrc` → `~/.bashrc` | Replaced by `/etc/profile.d/anarchy.sh` (bash) and `/etc/zsh-ferret-overrides` (zsh) | 
+| `default/bashrc` → `~/.bashrc` | Bash loads `/etc/profile.d/zz-anarchy.sh` after Fedora's system aliases. Non-login Bash uses the existing `~/.bashrc` source of `/etc/bashrc`. zsh loads `/etc/zsh-ferret-overrides` before Mink initializes completion and the prompt. |
 | `applications/*.desktop` → `~/.local/share/applications/` | Anarchy-owned launchers go to `/usr/share/applications/`; web apps are dropped |
 | `default/hypr/toggles/*.lua` → `~/.local/state/omarchy/toggles/hypr/` | Toggles are state: absent means off; the toggle command creates them |
 | `default/nautilus-python/extensions/*.py` | Dropped with Nautilus (stash is the file manager) unless Task 12 keeps Nautilus |

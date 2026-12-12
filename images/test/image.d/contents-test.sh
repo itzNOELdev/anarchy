@@ -65,6 +65,27 @@ test_skel_unchanged_from_base() {
   if installed=$(in_image "$list") && base=$(in_base "$list") && [[ $installed == "$base" ]]; then pass "/etc/skel is the base's"; else fail "/etc/skel is the base's"; fi
 }
 
+test_interactive_shells_load_anarchy() {
+  local startup
+  startup=$(cat <<'SHELL'
+HOME=$(mktemp -d) || exit 1
+export HOME TERM=dumb
+unset ANARCHY_PATH STARSHIP_CONFIG XDG_CONFIG_HOME
+cp /etc/skel/.bashrc /etc/skel/.zshrc "$HOME/" || exit 1
+
+check='alias o >/dev/null && typeset -f ga >/dev/null &&
+  [[ $STARSHIP_CONFIG == /usr/share/anarchy/config/starship.toml ]]'
+bash -ic "$check && complete -p anarchy >/dev/null" &&
+  zsh -ic "$check && "'[[ ${_comps[anarchy]} == _anarchy ]]'
+SHELL
+)
+  if in_image "$startup"; then
+    pass "interactive Bash and zsh load the installed Anarchy defaults"
+  else
+    fail "interactive Bash and zsh load the installed Anarchy defaults"
+  fi
+}
+
 test_no_build_repos_left() {
   local left
   if left=$(in_image 'find /etc/yum.repos.d -maxdepth 1 \( -name "ferret-pkgs*" -o -name "fedora-multimedia*" \)') && [[ -z $left ]]; then
@@ -126,6 +147,7 @@ test_router_runs
 test_build_id_matches_source
 test_core_rpms_present
 test_skel_unchanged_from_base
+test_interactive_shells_load_anarchy
 test_no_build_repos_left
 test_plymouth_theme_is_anarchy
 test_vendor_boot_units_present

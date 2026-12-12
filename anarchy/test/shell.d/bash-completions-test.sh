@@ -17,6 +17,39 @@ complete_words() {
   ' bash "$ROOT/default/bash/completions" "$@"
 }
 
+complete_zsh_words() {
+  zsh -fc '
+    autoload -Uz "$ANARCHY_PATH/default/zsh/completions/_anarchy"
+    words=("$@")
+    CURRENT=$#
+    PREFIX=${words[CURRENT]}
+    compadd() {
+      [[ $1 == -- ]] && shift
+      printf "%s\n" "$@"
+    }
+    _files() { return 1; }
+    _anarchy
+  ' zsh "$@"
+}
+
+if command -v zsh >/dev/null; then
+  zsh_groups=$(complete_zsh_words anarchy "") || fail "zsh completes Anarchy groups"
+  router_groups=$(anarchy --help | sed -n '/^Groups:/,$s/^  \([a-z][a-z-]*\)  .*/\1/p')
+  [[ -n $router_groups ]] || fail "the Anarchy router lists its groups"
+  missing=$(comm -23 <(sort -u <<<"$router_groups") <(sort -u <<<"$zsh_groups"))
+  [[ -z $missing ]] || fail "zsh completion offers every router group" "$missing"
+  pass "zsh completion offers every router group"
+
+  theme_home=$(mktemp -d)
+  mkdir -p "$theme_home/.config/anarchy/themes/Two Words"
+  zsh_theme=$(HOME="$theme_home" complete_zsh_words anarchy theme set 'Two\ W') || true
+  rm -rf "$theme_home"
+  [[ $zsh_theme == "Two Words" ]] || fail "zsh completes a dynamic value with an escaped space" "$zsh_theme"
+  pass "zsh completes a dynamic value with an escaped space"
+else
+  skip "Anarchy completion in zsh (zsh unavailable)"
+fi
+
 # anarchy system has subcommands of its own (lock, stats, ...) and also takes
 # suspend, hibernate, logout, reboot, firmware, and shutdown as arguments.
 system=$(complete_words anarchy system "")
