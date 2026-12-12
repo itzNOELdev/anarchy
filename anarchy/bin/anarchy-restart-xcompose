@@ -28,4 +28,16 @@ if pgrep -u "$UID" -x fcitx5 >/dev/null; then
   echo "Fcitx did not stop; input service was not restarted." >&2
   exit 1
 fi
+
+user_compose="$HOME/.XCompose"
+image_compose="$ANARCHY_PATH/default/xcompose"
+compose=${XCOMPOSEFILE:-}
+if [[ -z $compose || $compose == "$user_compose" || $compose == "$image_compose" ]]; then
+  if [[ -r $user_compose ]]; then
+    compose=$user_compose
+  else
+    compose=$image_compose
+  fi
+  systemctl --user set-environment "XCOMPOSEFILE=$compose"
+fi
 systemctl --user start anarchy-fcitx5.service

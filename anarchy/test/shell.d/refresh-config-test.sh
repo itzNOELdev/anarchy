@@ -109,3 +109,28 @@ for operation in edit reset; do
     fail "$operation rejects config paths escaping XDG_CONFIG_HOME"
   fi
 done
+
+cat >"$editor_bin/systemctl" <<'SH'
+#!/bin/bash
+printf '%s\n' "$*" >>"$ANARCHY_TEST_COMPOSE_CALLS"
+SH
+printf '#!/bin/bash\nexit 0\n' >"$editor_bin/pkill"
+printf '#!/bin/bash\nexit 1\n' >"$editor_bin/pgrep"
+chmod +x "$editor_bin/systemctl" "$editor_bin/pkill" "$editor_bin/pgrep"
+
+compose_calls="$tmpdir/compose-calls"
+restart_compose() {
+  HOME="$home" ANARCHY_PATH="$ROOT" XCOMPOSEFILE="$1" PATH="$editor_bin:$PATH" \
+    ANARCHY_TEST_COMPOSE_CALLS="$compose_calls" "$ROOT/bin/anarchy-restart-xcompose"
+}
+
+run_config edit xcompose >/dev/null || fail "edit creates a personal Compose file"
+restart_compose "$ROOT/default/xcompose" || fail "Compose reload starts the input service"
+grep -Fxq -- "--user set-environment XCOMPOSEFILE=$home/.XCompose" "$compose_calls" ||
+  fail "Compose reload switches from the image to the newly created personal file"
+run_config reset xcompose >/dev/null || fail "reset backs up a personal Compose file"
+: >"$compose_calls"
+restart_compose "$home/.XCompose" || fail "Compose reset starts the input service"
+grep -Fxq -- "--user set-environment XCOMPOSEFILE=$ROOT/default/xcompose" "$compose_calls" ||
+  fail "Compose reload returns to the image after a reset"
+pass "Compose reload follows edits and resets in the running session"
