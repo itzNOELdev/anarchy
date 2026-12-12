@@ -1,6 +1,11 @@
 #!/bin/bash
 
 # anarchy:summary=Overwrite the user config for hyprsunset with the Anarchy default and restart the service.
+# anarchy:hidden=true
 
-anarchy-refresh-config hypr/hyprsunset.conf
+if [[ -f $ANARCHY_PATH/build-id ]]; then
+  anarchy-config-reset hypr/hyprsunset.conf || exit
+else
+  anarchy-refresh-config hypr/hyprsunset.conf || exit
+fi
 anarchy-restart-hyprsunset

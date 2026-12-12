@@ -1,11 +1,15 @@
 #!/bin/bash
 
 # anarchy:summary=Reset shell.json to Anarchy defaults
-# anarchy:examples=anarchy refresh shell
+# anarchy:hidden=true
 
 set -euo pipefail
 
-anarchy-refresh-config anarchy/shell.json
-anarchy-bar defaults
+if [[ -f $ANARCHY_PATH/build-id ]]; then
+  anarchy-config-reset anarchy/shell.json
+else
+  anarchy-refresh-config anarchy/shell.json
+  anarchy-bar defaults
+fi
 
 anarchy-restart-shell

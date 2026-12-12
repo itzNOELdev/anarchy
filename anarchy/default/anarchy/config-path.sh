@@ -15,6 +15,11 @@ anarchy_config_paths() {
   hypr/hyprland | hypr/early | hypr/monitors | hypr/input | hypr/bindings | hypr/looknfeel | hypr/autostart)
     surface+=.lua
     ;;
+  xcompose)
+    example_config="$ANARCHY_PATH/default/xcompose"
+    user_config="$HOME/.XCompose"
+    return
+    ;;
   esac
 
   example_config="$ANARCHY_PATH/config/$surface"

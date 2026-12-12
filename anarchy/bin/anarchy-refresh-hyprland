@@ -1,14 +1,19 @@
 #!/bin/bash
 
 # anarchy:summary=Overwrite all the user Hyprland Lua configs in ~/.config/hypr with the Anarchy defaults.
+# anarchy:hidden=true
 
-anarchy-refresh-config hypr/.luarc.json
-anarchy-refresh-config hypr/autostart.lua
-anarchy-refresh-config hypr/bindings.lua
-anarchy-refresh-config hypr/input.lua
-anarchy-refresh-config hypr/looknfeel.lua
-anarchy-refresh-config hypr/hyprland.lua
-anarchy-refresh-config hypr/monitors.lua
+if [[ -f $ANARCHY_PATH/build-id ]]; then
+  anarchy-config-reset hyprland
+else
+  anarchy-refresh-config hypr/.luarc.json
+  anarchy-refresh-config hypr/autostart.lua
+  anarchy-refresh-config hypr/bindings.lua
+  anarchy-refresh-config hypr/input.lua
+  anarchy-refresh-config hypr/looknfeel.lua
+  anarchy-refresh-config hypr/hyprland.lua
+  anarchy-refresh-config hypr/monitors.lua
 
-mkdir -p ~/.local/state/anarchy/toggles/hypr
-cp "$ANARCHY_PATH/default/hypr/toggles/flags.lua" ~/.local/state/anarchy/toggles/hypr/
+  mkdir -p ~/.local/state/anarchy/toggles/hypr
+  cp "$ANARCHY_PATH/default/hypr/toggles/flags.lua" ~/.local/state/anarchy/toggles/hypr/
+fi

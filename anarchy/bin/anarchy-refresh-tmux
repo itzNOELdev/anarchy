@@ -1,6 +1,10 @@
 #!/bin/bash
 
 # anarchy:summary=Overwrite the user tmux config with the Anarchy default and reload tmux.
+# anarchy:hidden=true
 
-anarchy-refresh-config tmux/tmux.conf
-anarchy-restart-tmux
+if [[ -f $ANARCHY_PATH/build-id ]]; then
+  anarchy-config-reset tmux/tmux.conf
+else
+  anarchy-refresh-config tmux/tmux.conf && anarchy-restart-tmux
+fi
