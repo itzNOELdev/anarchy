@@ -4,8 +4,6 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-require_command script
-
 fns="$ROOT/default/shell/common/fns/ssh-reconnect"
 
 # The behavior tests patch the 30-second drop threshold down to 2 seconds so
@@ -59,7 +57,18 @@ if run_interactive -p 2222; then
 fi
 pass "missing destination is not interactive"
 
+if command -v zsh >/dev/null; then
+  zsh -fc '
+    source "$1"
+    _ssh_interactive -F /dev/null -4p2222 host &&
+      ! _ssh_interactive -F /dev/null -o "RemoteCommand=uptime" host
+  ' zsh "$fns" || fail "zsh recognizes SSH options and configured remote commands"
+  pass "zsh recognizes SSH options and configured remote commands"
+fi
+
 # --- reconnect behavior, run on a pty with a fake ssh ---
+
+require_command script
 
 fake_dir=$(mktemp -d)
 worker_pids=()

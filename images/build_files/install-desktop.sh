@@ -66,8 +66,13 @@ install -Dm644 "$SRC/etc/systemd/system/systemd-user-sessions.service" \
   /etc/systemd/system/systemd-user-sessions.service
 
 # Fixed /etc paths.
-# Load Anarchy's aliases after Fedora's colorls profile.
-install -Dm644 "$SRC/etc/profile.d/anarchy.sh" /etc/profile.d/zz-anarchy.sh
+install -Dm644 "$SRC/etc/profile.d/anarchy.sh" /etc/profile.d/anarchy.sh
+# Keep Fedora's sshd PAM stack and add the environment rule at the end.
+[[ -f /etc/pam.d/sshd ]]
+ssh_pam_env="session    optional     pam_env.so conffile=/etc/security/anarchy-ssh-env.conf readenv=0"
+if ! grep -Fxq "$ssh_pam_env" /etc/pam.d/sshd; then
+  printf '\n%s\n' "$ssh_pam_env" >>/etc/pam.d/sshd
+fi
 install -d /etc/pam.d /etc/security /etc/sudoers.d /etc/mise/conf.d /etc/xdg/kitty /etc/xkb
 install -m644 "$SRC/etc/security/faillock.conf" /etc/security/faillock.conf
 install -m440 "$SRC"/etc/sudoers.d/* /etc/sudoers.d/

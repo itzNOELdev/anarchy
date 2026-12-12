@@ -11,7 +11,7 @@ Omarchy's installer (`install/`, removed in Task 2) ran system steps that an ima
 | `browser-policy.sh` | Created writable managed-policy dirs for Chrome and Chromium | Helium policy dir from the image (Task 12); the helper moved to `default/helpers/browser-policy.sh` |
 | `increase-lockout-limit.sh` | `pam_faillock` deny=10, unlock_time=120 | `/etc/security/faillock.conf` in the image (Task 7) |
 | `lockscreen-pam.sh` | `omarchy-apply-lock` (lock screen PAM stack) | PAM file shipped in the image (Task 7) |
-| `ssh-command-path.sh` | `PATH` default in `pam_env.conf` so SSH commands see agent, Mise and user bins | `/etc/security/pam_env.conf` drop-in or `/etc/environment.d` (Task 9) |
+| `ssh-command-path.sh` | `PATH` default in `pam_env.conf` so SSH commands see agent, Mise and user bins | The sshd PAM session reads `/etc/security/anarchy-ssh-env.conf` and supplies the Anarchy paths to remote commands (Task 9). |
 | `ssh-keepalive.sh` | `ServerAliveInterval 15`, `ServerAliveCountMax 3` | `/usr/etc/ssh/ssh_config.d/20-anarchy-keepalive.conf` in the image (Task 6) |
 | `ntsync.sh` | `modules-load.d/ntsync.conf` | Check Mink's kernel loads ntsync on demand; else `/usr/lib/modules-load.d/` (Task 6) |
 | `language.sh`, `locale.sh`, `region.sh` | Locale generation, `/etc/locale.conf`, region environment | Fedora ships all locales as langpacks; language and region become user actions on first login (configuration.md) |

@@ -42,7 +42,7 @@ Omarchy put user config in place three ways (`docs/file-layout.md`): `/etc/skel`
 
 | Entry | Anarchy |
 | --- | --- |
-| `default/bashrc` → `~/.bashrc` | Bash loads `/etc/profile.d/zz-anarchy.sh` after Fedora's system aliases. Non-login Bash uses the existing `~/.bashrc` source of `/etc/bashrc`. zsh loads `/etc/zsh-ferret-overrides` before Mink initializes completion and the prompt. |
+| `default/bashrc` → `~/.bashrc` | Bash loads the environment from `/etc/profile.d/anarchy.sh` and interactive setup from `/etc/profile.d/zz-anarchy.sh` after Fedora's system aliases. Non-login Bash uses the existing `~/.bashrc` source of `/etc/bashrc`. zsh loads `/etc/zsh-ferret-overrides` before Mink initializes completion and the prompt. |
 | `applications/*.desktop` → `~/.local/share/applications/` | Anarchy-owned launchers go to `/usr/share/applications/`; web apps are dropped |
 | `default/hypr/toggles/*.lua` → `~/.local/state/omarchy/toggles/hypr/` | Toggles are state: absent means off; the toggle command creates them |
 | `default/nautilus-python/extensions/*.py` | Dropped with Nautilus (stash is the file manager) unless Task 12 keeps Nautilus |

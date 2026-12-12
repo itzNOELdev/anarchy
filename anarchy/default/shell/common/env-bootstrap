@@ -1,5 +1,5 @@
 # Single source of truth for ANARCHY_PATH + PATH adjustments. Sourced by:
-#   /etc/profile.d/zz-anarchy.sh              (Fedora Bash and login shells)
+#   /etc/profile.d/anarchy.sh                 (Fedora Bash and login shells)
 #   /etc/zsh-ferret-overrides                 (interactive zsh)
 #   /usr/share/uwsm/env.d/10-anarchy          (Hyprland session via uwsm)
 #   legacy ~/.bashrc                          (via default/bash/env-bootstrap)
@@ -73,7 +73,7 @@ if [ -d /opt/rocm/bin ]; then
 fi
 
 # ~/.local/bin is appended, so system binaries keep precedence over it. Keep
-# this order in sync with the PAM PATH line (docs/porting/system-setup.md), which
+# this order in sync with the sshd PAM environment (docs/porting/system-setup.md), which
 # covers SSH commands that run no shell setup at all.
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;
