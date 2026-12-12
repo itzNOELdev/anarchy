@@ -81,7 +81,7 @@ Anarchy never patches an Omarchy project. Each one it depends on is soft-forked:
 | `collar` | `collar/` | `omacom/omarchy-hyprland-titlebars` 0.7.4, BSD-3-Clause/MIT | CMake against `hyprland-devel`. A Hyprland plugin must match its Hyprland build exactly, so it is built inside `wm-hyprland` and moves with it | `/usr/lib/collar/collar.so` |
 | `snare` | `snare/` | `omacom/omasnap` 1.27.0, MIT/OFL-1.1 | CMake, Qt 6, layer-shell-qt, libdeflate; runtime `tesseract` and `tesseract-langpack-eng` (its OCR check fails without the English data) | `/usr/bin/snare` |
 | `pelt` | `pelt/` | `omacom/owe` 0.2.21, MIT (declared in `meson.build`; upstream ships no license text) | Meson; mpv and ffmpeg (negativo17 multimedia in the build container); its QML plugin with CMake and Qt 6 | `pelt`, `peltd`, `pelt-render`; `peltd.service` as a user unit; the theme-set hook at `/usr/share/pelt/10-pelt-sync` |
-| `dook` | `dook/` | `omacom/ttfx` 0.5.1, MIT | Cargo | the `dook` binary; burrow links it as a crate |
+| Bundled in `burrow` | `dook/` | `omacom/ttfx` 0.5.1, MIT | Cargo, as a Burrow dependency | linked into the Burrow executable |
 | `burrow` | `burrow/` | `omacom/omarchy-screensaver` 1.3.1, MIT | Cargo, with `dook` as a path dependency; wayland-devel, libxkbcommon-devel | `/usr/bin/burrow` |
 | `kit` (three RPMs) | `kit/background`, `kit/launcher`, `kit/status` | `omacom/omarchy-tiny-background` 0.1.0, `-launcher` 0.1.2, `-status` 0.1.2, MIT | make; wayland-protocols, freetype, pixman, fontconfig | `kit-background`, `kit-launcher`, `kit-status` |
 | `warren` | `warren/` | `omacom/gliff` 0.5.1, MIT/BSD-2-Clause | Cargo; gtk4, libadwaita, libva, libdrm, vulkan-loader, nasm | `warren`, `warren-server`, `warren-probe` |
