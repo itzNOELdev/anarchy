@@ -242,7 +242,7 @@ test_no_selinux_denials()             # ausearch -m avc -ts boot is empty
 **Interfaces:**
 - Produces: `start-hyprland` execs `Hyprland --config "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua"` when that path exists (file or link, even dangling, so errors show instead of being bypassed), else `Hyprland --config /usr/share/anarchy/default/hypr/hyprland.lua`. The image entry point loads optional `hypr.early`, then `default.hypr.anarchy`, then optional `hypr.monitors`, `hypr.input`, `hypr.bindings`, `hypr.looknfeel`, `hypr.autostart` via `require_optional.module`, then `default.hypr.toggles`. `anarchy-config-edit <surface>` and `anarchy-config-reset <surface>` replace the `refresh-*` commands.
 
-- [ ] **Step 1: Write the failing tests** (stub `hl` table, as the existing Hyprland Lua tests do):
+- [x] **Step 1: Write the failing tests** (stub `hl` table, as the existing Hyprland Lua tests do):
 
 ```bash
 test_entry_loads_with_empty_home()
@@ -255,10 +255,10 @@ test_nondefault_xdg_config_home()         # XDG_CONFIG_HOME=/tmp/x: user modules
 test_reset_backs_up()                     # anarchy-config-reset hypr/looknfeel moves the file to looknfeel.lua.bak.<timestamp>
 ```
 
-- [ ] **Step 2: Run, expect FAIL. Step 3: Implement** the entry point, `start-hyprland`, the `bootstrap.lua` and `paths.lua` changes, and `anarchy-config-edit`/`-reset`. **Step 4: Run, expect PASS.** Commit: `"Load the image's Hyprland config with user modules on top"`.
-- [ ] **Step 5: Each other `config/` surface** (Ghostty, Alacritty, Kitty, Foot, btop, git, lazygit, tmux, starship, fcitx5, wireplumber, portals, `anarchy/shell.json` defaults, hooks and the rest in `configuration.md`): apply its recorded mechanism, add a test where there is logic (a link-when-absent helper, a merge), and commit each surface or small group of related surfaces on its own, e.g. `"Give Ghostty the image's config through its launcher"`.
-- [ ] **Step 6: Remove home seeding.** Delete what `configuration.md` marks `replace: vendor default` (seeding helpers, `refresh-*` commands replaced in Step 3, `reinstall-configs` leftovers), and switch menu "Refresh" entries to Edit and Reset. Commit: `"Stop copying default configs into home"`.
-- [ ] **Step 7: VM check** `test/bootc-vm.d/config-test.sh`: `test_vendor_change_reaches_fresh_user` and `test_override_survives_upgrade` (image B changes a default gap; `bootc switch` and reboot; `fresh` gets it, `seasoned` keeps its override). Commit with the checks: `"Check config layering across image upgrades"`.
+- [x] **Steps 2–4:** Run the failing tests, implement optional user modules, honor XDG paths, and add Edit and Reset. Verify the existing `start-hyprland` selector with missing, existing and dangling user entry points.
+- [x] **Step 5: Apply the Task 8 mechanisms in `configuration.md`.** Install the native workstation defaults and wire the portal and shell lookup paths. Starship is part of Task 9, theme activation is part of Task 10, and Ghostty's launcher is part of Task 12.
+- [x] **Step 6: Route the menu through Edit and Reset.** On bootc, the old Hyprland, Hyprsunset, shell and tmux refresh commands delegate to Reset. Keep their entry points for the packaged Den app until its commands are ported in Task 12.
+- [x] **Step 7: VM check** `test/bootc-vm.d/config-test.sh`. Image B changes the default gap from 5 to 9. After `bootc switch` and reboot, `fresh` uses 9 with no seeded Anarchy config. `seasoned` still uses 0 and its override has the original checksum.
 
 ### Task 9: Interactive shell for zsh and bash
 

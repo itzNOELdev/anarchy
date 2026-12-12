@@ -3,12 +3,12 @@
 Read this before changing keybindings, monitors, window rules, or any other
 Hyprland (window manager) configuration.
 
-Anarchy configures Hyprland in Lua. User files are loaded after Anarchy's
-defaults, so overrides go here:
+Anarchy configures Hyprland in Lua. The image entry point loads optional user overrides from `${XDG_CONFIG_HOME:-$HOME/.config}/hypr`. Use `anarchy config edit hypr/looknfeel` to open an override, creating it from the example if needed.
 
 ```
 ~/.config/hypr/
 ├── hyprland.lua       # Main config (loads Anarchy defaults, then user files)
+├── early.lua          # Switches read before Anarchy's defaults
 ├── bindings.lua       # Keybindings
 ├── monitors.lua       # Display configuration
 ├── input.lua          # Keyboard/mouse settings
@@ -23,11 +23,11 @@ defaults, so overrides go here:
 - Use `hyprctl reload` to force reload
 - After ANY Hyprland Lua config change, validate with `hyprctl reload` followed by `hyprctl configerrors`
 - If `hyprctl configerrors` reports errors, address them and rerun validation until clean or until a real blocker is identified
-- Use `anarchy refresh hyprland` to reset the Lua config files to defaults
+- Use `anarchy config reset hypr/looknfeel` to back up one override, or `anarchy config reset hyprland` for all the Lua overrides. Log in again if you reset the main entry point.
 
 The two `.conf` files are read by separate processes, so `hyprctl` neither
 applies nor validates them:
-- `hyprsunset.conf` (night light): apply changes with `anarchy restart hyprsunset`; reset with `anarchy refresh hyprsunset`
+- `hyprsunset.conf` (night light): apply changes with `anarchy restart hyprsunset`; reset with `anarchy config reset hypr/hyprsunset.conf`
 - `xdph.conf` (screen-sharing portal): applies when the portal restarts, e.g. on next login
 
 ## Keybindings
@@ -62,7 +62,7 @@ Example - rebinding SUPER+F (which is bound to fullscreen by default):
 o.rebind("SUPER + F", "File manager", { anarchy = "files" })
 ```
 
-Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. `anarchy_default_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.anarchy")` line, or it's read too late) drops every Anarchy binding.
+Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding. Run `anarchy config edit hypr/early` and set `anarchy_default_bindings = false` to drop every Anarchy binding.
 
 ## Look and Feel
 
@@ -96,7 +96,7 @@ hl.config({
 - `anarchy setup keyboard` picks the layouts interactively, and `anarchy setup input [mozc|hangul|pinyin|chewing|cangjie5]` adds a Japanese, Korean or Chinese input method (fcitx5, configured in `~/.config/fcitx5/`).
 - Compose sequences go in `~/.XCompose`; apply with `anarchy restart xcompose`.
 - `anarchy device keyboard toprow [mediakeys|fnkeys]` picks what the top row sends; `anarchy device touchpad|touchscreen [on|off|toggle]` turns those off.
-- To drop Anarchy's touchpad gestures, uncomment `anarchy_default_gestures = false` in `~/.config/hypr/hyprland.lua`, above the line that loads Anarchy's defaults.
+- To drop Anarchy's touchpad gestures, run `anarchy config edit hypr/early` and uncomment `anarchy_default_gestures = false`.
 
 ## Display/Monitors
 

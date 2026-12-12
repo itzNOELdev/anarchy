@@ -30,6 +30,8 @@ the end and exits non-zero.
 
 [Image CI](../../.github/workflows/builder.yml) builds all eight Anarchy images against pinned Mink digests and checks their installed contents. The [session job](../../.github/workflows/test.yml) boots the base Anarchy image in QEMU and checks login, the desktop session, capture, lock and autologin. Run it locally from this directory with `./test/bootc-vm localhost/anarchy:dev /var/tmp/anarchy-vm-results session`. The runner needs KVM, QEMU with OVMF, and rootful Podman for bootc-image-builder. It saves the console, journal, test logs and screenshots to the output directory. CI uploads the same files as an artifact.
 
+The `config` scenario boots an image with the stock Hyprland gap of 5 and switches to a second build with a different gap. Set `ANARCHY_VM_CONFIG_IMAGE` to a registry digest the guest can reach and `ANARCHY_VM_CONFIG_GAP` to the second build's gap (9 by default). For example, set `ANARCHY_VM_CONFIG_IMAGE=10.0.2.2:5000/anarchy:test-b` and run `./test/bootc-vm localhost/anarchy:test-a /var/tmp/anarchy-config config` from this directory. `10.0.2.2` reaches the host through QEMU's network, and the test permits HTTP for that endpoint in the disposable guest. It confirms that the fresh account takes the new default and the existing account keeps its original override.
+
 `./test/shell` prints the ten slowest test files in each run. Use `--group all|noncomp|comp|exclusive` and `--shard K/N` to select a subset locally.
 
 A new shell test only needs the right name: drop `<area>-test.sh` into
