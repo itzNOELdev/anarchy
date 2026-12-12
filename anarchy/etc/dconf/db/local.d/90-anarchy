@@ -1,0 +1,8 @@
+[org/gnome/desktop/interface]
+gtk-theme='Adwaita-dark'
+color-scheme='prefer-dark'
+icon-theme='Adwaita'
+gtk-enable-primary-paste=true
+
+[org/gnome/desktop/wm/preferences]
+button-layout=':'

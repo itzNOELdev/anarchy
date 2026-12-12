@@ -71,6 +71,19 @@ install -m644 "$SRC/etc/security/faillock.conf" /etc/security/faillock.conf
 install -m440 "$SRC"/etc/sudoers.d/* /etc/sudoers.d/
 install -m644 "$SRC"/etc/mise/conf.d/* /etc/mise/conf.d/
 install -m644 "$SRC/etc/xdg/kitty/kitty.conf" /etc/xdg/kitty/kitty.conf
+install -Dm644 "$SRC/config/alacritty/alacritty.toml" /etc/alacritty/alacritty.toml
+install -Dm644 "$SRC/config/foot/foot.ini" /etc/xdg/foot/foot.ini
+install -Dm644 "$SRC/config/tmux/tmux.conf" /etc/tmux.conf
+git config --system --add include.path "$DEST/config/git/config"
+install -Dm644 "$SRC/config/lazygit/config.yml" /etc/xdg/lazygit/config.yml
+install -Dm644 "$SRC/config/hypr/hyprsunset.conf" /etc/xdg/hypr/hyprsunset.conf
+install -Dm644 "$SRC/config/qtengine/config.json" /etc/xdg/qtengine/config.json
+place "$SRC/config/fcitx5" /etc/xdg/fcitx5
+place "$SRC/config/wireplumber/wireplumber.conf.d" /usr/share/wireplumber/wireplumber.conf.d
+place "$SRC/etc/dconf/db/local.d" /etc/dconf/db/local.d
+dconf update
+# The image uses the user unit for Fcitx and keeps the printer applet quiet.
+install -Dm644 -t /etc/xdg/autostart "$SRC/config/autostart/"{org.fcitx.Fcitx5,print-applet}.desktop
 cp -a "$SRC/etc/xkb/." /etc/xkb/
 install -Dm644 "$SRC/etc/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
 install -Dm644 "$SRC/etc/gnupg/dirmngr.conf" /etc/gnupg/dirmngr.conf
