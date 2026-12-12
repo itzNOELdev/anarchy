@@ -1,0 +1,163 @@
+#!/bin/bash
+# Sourced by test/bootc-vm after SSH starts. QMP sends input to the real seat.
+
+expect() {
+  local description=$1
+  shift
+  if "$@"; then
+    printf 'ok - %s\n' "$description"
+  else
+    printf 'not ok - %s\n' "$description" >&2
+    return 1
+  fi
+}
+
+session_failures=0
+check() {
+  expect "$@" || session_failures=$((session_failures + 1))
+}
+
+greeter_visible() {
+  root_vm systemctl is-active --quiet greetd &&
+    root_vm pgrep -u greetd -x quickshell >/dev/null
+}
+
+shell_ready() {
+  session_vm anarchy-shell shell ping >/dev/null 2>&1
+}
+
+one_shell() {
+  [[ $(root_vm pgrep -u fresh -cx quickshell) == 1 ]]
+}
+
+session_env() {
+  session_vm bash -ec '
+    [[ $ANARCHY_PATH == /usr/share/anarchy ]]
+    [[ $XDG_CURRENT_DESKTOP == Hyprland ]]
+    [[ -S $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ]]
+    errors=$(hyprctl configerrors)
+    [[ -z $errors ]] || { printf "%s\n" "$errors" >&2; exit 1; }
+  '
+}
+
+portals_answer() {
+  local interface
+  for interface in FileChooser ScreenCast; do
+    session_vm busctl --user get-property org.freedesktop.portal.Desktop \
+      /org/freedesktop/portal/desktop "org.freedesktop.portal.$interface" version >/dev/null || return
+  done
+}
+
+keyring_unlocked() {
+  session_vm timeout 15 bash -ec '
+    token="bootc-vm-$$"
+    trap '\''secret-tool clear test "$token"'\'' EXIT
+    printf %s anarchy | secret-tool store --label="Anarchy VM keyring test" test "$token"
+    [[ $(secret-tool lookup test "$token") == anarchy ]]
+  '
+}
+
+capture_and_clipboard() {
+  qmp keys meta_l-ctrl-alt-c || return
+  wait_for 15 session_vm bash -c 'hyprctl layers | grep -i snare >/dev/null' || return
+  qmp keys ctrl-a || return
+  session_vm bash -ec '
+    for (( attempt = 0; attempt < 10; attempt++ )); do
+      if [[ $(wl-paste --list-types) == *image/png* ]] &&
+        jq -e '\''any(.[]; .mime == "image/png")'\'' "$HOME/.local/state/anarchy/clipboard-history.json"; then
+        break
+      fi
+      sleep 1
+    done
+    (( attempt < 10 ))
+    shopt -s globstar nullglob
+    files=("$HOME"/Pictures/**/*.png)
+    (( ${#files[@]} > 0 ))
+    test -s "${files[0]}"
+  ' || return
+  session_vm timeout 20 anarchy capture screenrecording --fullscreen || return
+  sleep 2
+  session_vm timeout 30 anarchy capture screenrecording --stop-recording || return
+  session_vm bash -ec '
+    shopt -s globstar nullglob
+    recordings=("$HOME"/Videos/**/*.mp4)
+    (( ${#recordings[@]} > 0 ))
+    ffprobe -v error -select_streams v:0 -show_entries stream=codec_type \
+      -of default=nw=1:nk=1 "${recordings[0]}" | grep -Fx video
+  '
+}
+
+lock_status() {
+  session_vm anarchy-shell lock status | jq -e "$1" >/dev/null
+}
+
+no_avc_denials() {
+  local status=0
+  root_vm ausearch --start boot -m AVC,USER_AVC >"$out/selinux.log" 2>&1 || status=$?
+  [[ $status == 1 ]] && grep -Fxq '<no matches>' "$out/selinux.log"
+}
+
+expect "greetd shows the Anarchy greeter" wait_for 100 greeter_visible
+sleep 2
+qmp screenshot "$out/greeter.png"
+type_password
+expect "fresh reaches the desktop" wait_for 100 shell_ready
+check "one Quickshell per login" one_shell
+check "UWSM publishes the Anarchy session environment" session_env
+sleep 2
+qmp screenshot "$out/desktop.png"
+check "FileChooser and ScreenCast portals answer" wait_for 30 portals_answer
+check "the password login unlocks Secret Service" keyring_unlocked
+
+qmp keys meta_l-space
+sleep 1
+qmp screenshot "$out/menu.png"
+qmp keys esc meta_l-alt-space
+sleep 1
+qmp screenshot "$out/launcher.png"
+qmp keys esc
+session_vm anarchy-notification-send "Anarchy VM test"
+sleep 1
+qmp screenshot "$out/notification.png"
+
+check "screenshots save and reach the clipboard, and recording produces video" capture_and_clipboard
+qmp keys meta_l-ctrl-l
+expect "the lock binding secures the session" wait_for 10 lock_status '.secure'
+qmp screenshot "$out/lock.png"
+type_password
+expect "the account password unlocks the session" wait_for 15 lock_status '.locked == false'
+
+session_vm uwsm stop
+expect "logout returns to greetd" wait_for 40 greeter_visible
+check "fresh's configuration remains unseeded" root_vm bash -ec '
+  home=$(getent passwd fresh | cut -d: -f6)
+  for path in anarchy hypr uwsm; do
+    [[ ! -e $home/.config/$path && ! -L $home/.config/$path ]]
+  done
+'
+sleep 2
+type_password
+expect "fresh can log in again without duplicate shells" wait_for 100 shell_ready
+check "relogin runs exactly one shell" one_shell
+check "relogin has no failed user units" session_vm bash -ec '
+  [[ -z $(systemctl --user --failed --no-legend) ]]
+'
+check "SELinux stays enforcing" root_vm bash -ec '[[ $(getenforce) == Enforcing ]]'
+check "the boot produced no SELinux denials" no_avc_denials
+
+# greetd runs its initial session only once per boot. Reboot with autologin
+# assigned to an account that has never unlocked a keyring with a password.
+boot_id=$(ssh_vm cat /proc/sys/kernel/random/boot_id)
+root_vm /usr/share/anarchy/bin/anarchy-system-login seasoned --autologin
+root_vm systemctl --no-block reboot || true
+rebooted() {
+  local current
+  current=$(ssh_vm cat /proc/sys/kernel/random/boot_id 2>/dev/null) &&
+    [[ $current != "$boot_id" ]]
+}
+expect "the guest reboots for the autologin check" wait_for 180 rebooted
+session_user=seasoned
+expect "greetd autologin starts the seasoned desktop" wait_for 100 shell_ready
+check "autologin can use Secret Service without a prompt" keyring_unlocked
+check "autologin boot produced no SELinux denials" no_avc_denials
+(( session_failures == 0 ))

@@ -1,0 +1,284 @@
+#!/bin/bash
+# Boot an Anarchy container image in a disposable QEMU guest.
+# Usage: test/bootc-vm <image-ref> <out-dir> [test names, e.g. session]
+# The image may be in the caller's or root's Podman store. Image Builder
+# needs rootful Podman. Logs and screenshots are kept in out-dir.
+
+set -euo pipefail
+
+if (( $# < 2 )); then
+  echo "Usage: test/bootc-vm <image-ref> <out-dir> [test names]" >&2
+  exit 2
+fi
+
+image=$1
+mkdir -p "$2"
+out=$(realpath "$2")
+shift 2
+tests_dir=$(realpath "$(dirname -- "${BASH_SOURCE[0]}")/bootc-vm.d")
+tests=()
+for name in "$@"; do
+  if [[ $name == */* || ! -f $tests_dir/$name-test.sh ]]; then
+    echo "Unknown bootc VM test: $name" >&2
+    exit 2
+  fi
+  tests+=("$tests_dir/$name-test.sh")
+done
+if (( ${#tests[@]} == 0 )); then
+  tests=("$tests_dir"/*-test.sh)
+fi
+
+if (( EUID == 0 )); then
+  root_podman=(podman)
+else
+  root_podman=(sudo -n podman)
+fi
+if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+  echo "test/bootc-vm needs read/write access to /dev/kvm" >&2
+  exit 1
+fi
+
+firmware_dir=${OVMF_DIR:-}
+if [[ -z $firmware_dir ]]; then
+  for candidate in /usr/share/OVMF /usr/share/edk2/x64 /usr/share/OVMF/x64; do
+    if [[ -r $candidate/OVMF_CODE_4M.fd || -r $candidate/OVMF_CODE.4m.fd ]]; then
+      firmware_dir=$candidate
+      break
+    fi
+  done
+fi
+if [[ -r $firmware_dir/OVMF_CODE_4M.fd ]]; then
+  firmware_code=$firmware_dir/OVMF_CODE_4M.fd
+  firmware_vars=$firmware_dir/OVMF_VARS_4M.fd
+else
+  firmware_code=$firmware_dir/OVMF_CODE.4m.fd
+  firmware_vars=$firmware_dir/OVMF_VARS.4m.fd
+fi
+
+state=$(mktemp -d "${VM_STATE_DIR:-/var/tmp}/bootc-vm.XXXXXX")
+build_image=$image
+imported_image=
+qemu_pid=
+capture_pid=
+port=
+admin_password=$(openssl rand -hex 12)
+login_password=$(openssl rand -hex 12)
+
+ssh_vm() {
+  ssh -i "$state/id_ed25519" -p "$port" -o BatchMode=yes -o IdentitiesOnly=yes \
+    -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+    -o ConnectTimeout=3 -o LogLevel=ERROR -o ControlMaster=auto \
+    -o ControlPath="$state/ssh.sock" -o ControlPersist=60 vmadmin@127.0.0.1 "$@"
+}
+
+root_vm() {
+  local command
+  printf -v command '%q ' "$@"
+  printf '%s\n' "$admin_password" | ssh_vm "sudo -Sk -p '' -- $command"
+}
+
+session_vm() {
+  root_vm /var/tmp/anarchy-vm-session "${session_user:-fresh}" "$@"
+}
+
+cleanup() {
+  local result=$?
+  if [[ -n $capture_pid ]]; then
+    kill "$capture_pid" 2>/dev/null || true
+    wait "$capture_pid" 2>/dev/null || true
+  fi
+  if [[ -n $qemu_pid ]]; then
+    if [[ -S $state/ssh.sock ]]; then
+      root_vm journalctl -b --no-pager >"$out/journal.log" 2>&1 || true
+      root_vm journalctl -k -b --no-pager >"$out/kernel.log" 2>&1 || true
+      root_vm coredumpctl list --no-pager >"$out/coredumps.log" 2>&1 || true
+      ssh -O exit -S "$state/ssh.sock" -p "$port" vmadmin@127.0.0.1 2>/dev/null || true
+    fi
+    kill "$qemu_pid" 2>/dev/null || true
+    wait "$qemu_pid" 2>/dev/null || true
+  fi
+  if [[ -n $imported_image ]]; then
+    "${root_podman[@]}" image rm "$imported_image" >/dev/null 2>&1 || true
+  fi
+  rm -rf -- "$state"
+  exit "$result"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if podman image exists "$image"; then
+  local_id=$(podman image inspect --format '{{.Id}}' "$image")
+  root_id=$("${root_podman[@]}" image inspect --format '{{.Id}}' "$image" 2>/dev/null || true)
+  if [[ $local_id != "$root_id" ]]; then
+    build_image="localhost/anarchy-bootc-vm:${state##*.}"
+    skopeo copy "containers-storage:$image" "docker-archive:$state/image.tar:$build_image" >"$out/import.log" 2>&1
+    "${root_podman[@]}" load --input "$state/image.tar" >>"$out/import.log" 2>&1
+    imported_image=$build_image
+    rm -- "$state/image.tar"
+  fi
+elif ! "${root_podman[@]}" image exists "$image"; then
+  echo "test/bootc-vm: image $image is missing or rootful Podman is unavailable" >&2
+  exit 1
+fi
+
+ssh-keygen -q -t ed25519 -N '' -C bootc-vm -f "$state/id_ed25519"
+(
+  umask 077
+  cat >"$state/config.toml" <<CONFIG
+[[customizations.user]]
+name = "fresh"
+password = "$login_password"
+
+[[customizations.user]]
+name = "seasoned"
+password = "$login_password"
+
+[[customizations.user]]
+name = "vmadmin"
+password = "$admin_password"
+key = "$(cat "$state/id_ed25519.pub")"
+groups = ["wheel"]
+
+[customizations.kernel]
+append = "console=ttyS0,115200 console=tty0"
+CONFIG
+)
+
+echo "test/bootc-vm: building the VM disk (see $out/image-builder.log)"
+store=$("${root_podman[@]}" info --format '{{.Store.GraphRoot}}')
+mkdir "$state/output"
+"${root_podman[@]}" run --rm --privileged --pull=missing \
+  --security-opt label=type:unconfined_t \
+  -v "$state/config.toml:/config.toml:ro" \
+  -v "$state/output:/output" \
+  -v "$store:/var/lib/containers/storage" \
+  "${BOOTC_IMAGE_BUILDER:-quay.io/centos-bootc/bootc-image-builder:latest}" \
+  build --type qcow2 --rootfs btrfs --chown "$(id -u):$(id -g)" "$build_image" >"$out/image-builder.log" 2>&1
+
+cp -- "$firmware_vars" "$state/vars.fd"
+port=$(( 20000 + RANDOM % 10000 ))
+QEMU_AUDIO_DRV=none qemu-system-x86_64 -machine q35,accel=kvm -cpu host \
+  -smp "${SMP:-4}" -m "${MEM:-8G}" \
+  -drive "if=pflash,format=raw,readonly=on,file=$firmware_code" \
+  -drive "if=pflash,format=raw,file=$state/vars.fd" \
+  -drive "file=$state/output/qcow2/disk.qcow2,format=qcow2,if=virtio,discard=unmap" \
+  -device virtio-vga -device virtio-rng-pci -display none \
+  -qmp "unix:$state/qmp,server=on,wait=off" -serial "file:$out/serial.log" \
+  -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$port-:22" -device virtio-net-pci,netdev=n0 \
+  >"$out/qemu.log" 2>&1 &
+qemu_pid=$!
+
+qmp() {
+  python3 - "$state/qmp" "$@" <<'PYTHON'
+import json
+import socket
+import sys
+import time
+
+path, action, *args = sys.argv[1:]
+with socket.socket(socket.AF_UNIX) as client:
+    client.settimeout(15)
+    client.connect(path)
+    with client.makefile("rwb") as stream:
+        def call(command, arguments=None):
+            request = {"execute": command}
+            if arguments is not None:
+                request["arguments"] = arguments
+            stream.write(json.dumps(request).encode() + b"\n")
+            stream.flush()
+            for line in stream:
+                reply = json.loads(line)
+                if "error" in reply:
+                    raise RuntimeError(reply["error"])
+                if "return" in reply:
+                    return
+            raise RuntimeError("QEMU closed the monitor connection")
+
+        stream.readline()
+        call("qmp_capabilities")
+        if action == "screenshot":
+            call("screendump", {"filename": args[0], "format": "png"})
+        else:
+            for key in args:
+                call("send-key", {
+                    "keys": [{"type": "qcode", "data": code} for code in key.split("-")],
+                    "hold-time": 50,
+                })
+                time.sleep(0.10)
+PYTHON
+}
+
+type_password() {
+  local i keys=()
+  for (( i = 0; i < ${#login_password}; i++ )); do
+    keys+=("${login_password:i:1}")
+  done
+  qmp keys "${keys[@]}" ret
+}
+
+wait_for() {
+  local timeout=$1 started=$SECONDS
+  shift
+  until "$@"; do
+    if (( SECONDS - started >= timeout )) || ! kill -0 "$qemu_pid" 2>/dev/null; then
+      return 1
+    fi
+    sleep 1
+  done
+}
+
+wait_for 30 test -S "$state/qmp"
+(
+  for (( frame = 1; frame <= 12; frame++ )); do
+    [[ ! -S $state/ssh.sock ]] || break
+    qmp screenshot "$out/boot-$frame.png" || break
+    sleep 2
+  done
+) >"$out/boot-screenshots.log" 2>&1 &
+capture_pid=$!
+echo "test/bootc-vm: waiting for SSH"
+if ! wait_for 300 ssh_vm true; then
+  qmp screenshot "$out/boot-failure.png" || true
+  echo "test/bootc-vm: guest did not reach SSH (see $out/serial.log)" >&2
+  exit 1
+fi
+
+# The SSH administrator stays separate from the unprivileged desktop user.
+# Import the real UWSM session environment without running a login shell for fresh.
+ssh_vm 'umask 022; cat > /var/tmp/anarchy-vm-session; chmod 755 /var/tmp/anarchy-vm-session' <<'GUEST'
+#!/bin/bash
+set -euo pipefail
+
+user=$1
+shift
+runtime="/run/user/$(id -u "$user")"
+exec runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime" DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" bash -c '
+  session_env=$(systemctl --user show-environment) || exit
+  while IFS= read -r entry; do
+    if [[ $entry =~ ^(ANARCHY_PATH|PATH|WAYLAND_DISPLAY|HYPRLAND_INSTANCE_SIGNATURE|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE)= ]]; then
+      export "$entry"
+    fi
+  done <<< "$session_env"
+  exec "$@"
+' bash "$@"
+GUEST
+
+failed=0
+for test_file in "${tests[@]}"; do
+  log="$out/${test_file##*/}.log"
+  set +e
+  # shellcheck source=/dev/null
+  ( set -e; source "$test_file" ) >"$log" 2>&1
+  result=$?
+  set -e
+  if (( result == 0 )); then
+    cat "$log"
+  else
+    cat "$log" >&2
+    echo "not ok - ${test_file##*/}" >&2
+    qmp screenshot "$out/session-failure.png" || true
+    failed=1
+  fi
+done
+exit "$failed"
