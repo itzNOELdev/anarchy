@@ -225,6 +225,14 @@ test_no_selinux_denials()             # ausearch -m avc -ts boot is empty
 
 **Exit check:** a fresh user logs in on a freshly booted VM, the desktop works, and their home has no Anarchy files afterwards.
 
+### Task 7.5: Candidate image workflows
+
+- [x] **Step 1:** Extend `builder.yml` and `.build.yml` so an explicit manual run on `main` can supply checked image archives for the eight variants. PRs and branch pushes build and test the images.
+- [x] **Step 2:** Port Norix's `.rechunk.yml`, `.push.yml` and `.verify.yml`. Verify archive checksums between runners, rechunk with chunkah, push only `:candidate`, sign the digest returned by the push using cosign's legacy tag mode, and verify, pull and test that digest. Use Anarchy's existing public key and `SIGNING_SECRET` for hosted signing.
+- [x] **Step 3:** Check the workflows and action lock locally. Use a loopback registry and a disposable signing key to publish and verify two Anarchy builds, then boot image A in QEMU, switch to image B and reboot. Keep hosted publishing and promotion for Task 16.
+
+**Exit check:** the workflows pass local validation, and a guest boots both signed, rechunked builds across `bootc switch`.
+
 ### Task 8: Image defaults with user settings on top
 
 **Files:**
@@ -405,14 +413,14 @@ test_available_uses_bootc_check()
 ### Task 16: Release pipeline and release check
 
 **Files:**
-- Create: `.github/workflows/.rechunk.yml`, `.push.yml`, `.verify.yml`, `.promote.yml`, `cosign.pub`, `.github/renovate.json5`
+- Create: `.github/workflows/.promote.yml`, `.github/renovate.json5`
 - Modify: `builder.yml`
 
 **Interfaces:**
 - Produces: `:candidate` (pushed and signed each publishing run), then `:latest` and `:<YYYYMMDD>` on the same digest after verification.
 
-- [ ] **Step 1: Pipeline.** Copy Norix's rechunk, push and verify workflows with the eight-row matrix. `.push.yml` pushes `:candidate` and signs the pushed digest exactly as Norix does (`--registry-referrers-mode=legacy`). `.verify.yml` runs `cosign verify --key cosign.pub`, pulls, runs `echo ok`, and runs `test/image` on the rechunked image. `.promote.yml` promotes each image whose own verification passed, then tags the verified digest `:latest` and `:<YYYYMMDD>`. Scheduled and manual runs publish; pull requests and pushes only build. Commit: `"Publish verified Anarchy images"`.
-- [ ] **Step 2: Signing key.** `cosign generate-key-pair`; the project owner stores the private key as `SIGNING_SECRET`; commit `cosign.pub`: `"Add the image signing key"`.
+- [ ] **Step 1: Promotion.** Extend the candidate pipeline from Task 7.5. `.promote.yml` promotes each image whose own verification passed, then tags the verified digest `:latest` and `:<YYYYMMDD>`. Enable scheduled publishing. Commit: `"Promote verified Anarchy candidates"`.
+- [ ] **Step 2: Hosted signing.** Run the pipeline with the existing `cosign.pub` and its private key in `SIGNING_SECRET`. Confirm that the signed candidates can be pulled and verified from GHCR.
 - [ ] **Step 3: Release check** on the published candidates, recorded in `docs/porting/release-check.md`:
   - `test/bootc-vm` on `anarchy`, switching from a stock Mink VM, every `test/bootc-vm.d` file with `fresh` and `seasoned`.
   - Each other image in a VM: switch from its Mink base, reach the desktop, and check its flavour's additions (Steam on gx; Mink's dx and vx tools present).
@@ -438,4 +446,4 @@ test_available_uses_bootc_check()
 
 ## Order
 
-Task 1 → Task 2 → Task 3 → Task 4 (can wait for artwork; placeholders unblock the rest) → Task 5 (can start once Task 1 Step 2 lists the packages) → Task 6 → Task 7 → Tasks 8, 9, 11, 12 in any order, Task 10 after Task 8 → Task 13 → Task 14 → Task 15 → Task 16 → Task 17.
+Task 1 → Task 2 → Task 3 → Task 4 (can wait for artwork; placeholders unblock the rest) → Task 5 (can start once Task 1 Step 2 lists the packages) → Task 6 → Task 7 → Task 7.5 → Tasks 8, 9, 11, 12 in any order, Task 10 after Task 8 → Task 13 → Task 14 → Task 15 → Task 16 → Task 17.
