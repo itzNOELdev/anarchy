@@ -14,7 +14,7 @@ permissions:
 jobs:
   verify:
     name: ${{ matrix.image }}
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -34,9 +34,7 @@ jobs:
         with:
           name: candidate-digest-${{ matrix.image }}
           path: ${{ runner.temp }}
-      - uses: sigstore/cosign-installer@v4.1.3
-        with:
-          cosign-release: 'v2.6.3'
+      - uses: sigstore/cosign-installer@v4.1.4
       - name: Log in to GHCR
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
