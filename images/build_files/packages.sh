@@ -28,7 +28,7 @@ ANARCHY=(
 )
 
 # Default apps from ferret-pkgs.
-APPS=(ghostty satty)
+APPS=(ghostty helium-drm satty)
 
 # What the desktop's commands call.
 TOOLS=(
