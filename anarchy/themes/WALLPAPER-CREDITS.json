@@ -345,6 +345,83 @@
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
+      "path": "darkroom/backgrounds/4-contact-sheet.webp",
+      "title": "Contact Sheet",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "darkroom/backgrounds/5-red-staircase.webp",
+      "title": "Red Staircase",
+      "source": "https://unsplash.com/photos/a-person-walking-down-a-long-hallway-with-red-neon-lights-5SglxN4xJHc",
+      "credit": "wu yi",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "darkroom/backgrounds/6-safe-light.webp",
+      "title": "Safe Light",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "darkroom/backgrounds/7-distant-red-door.webp",
+      "title": "Distant Red Door",
+      "source": "https://unsplash.com/photos/a-long-hallway-with-red-walls-and-a-red-door-ftqAxkAqb9c",
+      "credit": "Soliman Cifuentes",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "darkroom/backgrounds/8-negative-register.webp",
+      "title": "Negative Register",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "darkroom/backgrounds/9-red-light-trace.webp",
+      "title": "Red Light Trace",
+      "source": "https://unsplash.com/photos/a-bright-red-neon-light-curve-on-a-dark-wall-81LgM1oIn8E",
+      "credit": "Julia Taubitz",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "darkroom/backgrounds/10-developer-tray.webp",
+      "title": "Developer Tray",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
       "path": "dragonfruit/backgrounds/4-split-pitaya.webp",
       "title": "Split Pitaya",
       "source": "Original artwork for Anarchy",
@@ -683,6 +760,83 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "glazed-lemon/backgrounds/4-lemon-crockery.webp",
+      "title": "Lemon Crockery",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "glazed-lemon/backgrounds/5-cobalt-lemon.webp",
+      "title": "Cobalt Lemon",
+      "source": "https://unsplash.com/photos/blue-lemon-sliced-into-two-halves-5E5N49RWtbA",
+      "credit": "davisuko",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "glazed-lemon/backgrounds/6-lemon-market-print.webp",
+      "title": "Lemon Market Print",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "glazed-lemon/backgrounds/7-lemon-sunburst.webp",
+      "title": "Lemon Sunburst",
+      "source": "https://unsplash.com/photos/sliced-lemons-arranged-on-a-yellow-background-Np2RoHxcwak",
+      "credit": "Natalie Kinnear",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "glazed-lemon/backgrounds/8-porcelain-rosette.webp",
+      "title": "Porcelain Rosette",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "glazed-lemon/backgrounds/9-glazed-florals.webp",
+      "title": "Glazed Florals",
+      "source": "https://unsplash.com/photos/intricate-blue-yellow-and-white-floral-ceramic-tiles-m2rtGgA-UFY",
+      "credit": "Ryan Waldman",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "glazed-lemon/backgrounds/10-citron-shadow.webp",
+      "title": "Citron Shadow",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "gruvbox/backgrounds/5-knight.webp",
@@ -1154,59 +1308,6 @@
       "edits": "Cropped away scan margins"
     },
     {
-      "path": "last-horizon/backgrounds/6-falling-star.webp",
-      "title": "Landscape night scenery impression",
-      "source": "https://commons.wikimedia.org/wiki/File:Landscape_night_scenery_impression.svg",
-      "credit": "Nevit Dilmen (talk)",
-      "license": {
-        "name": "CC BY-SA 3.0",
-        "url": "https://creativecommons.org/licenses/by-sa/3.0"
-      },
-      "edits": "Muted the colors for Last Horizon. Wallpaper under the same license"
-    },
-    {
-      "path": "last-horizon/backgrounds/7-sunset-reflection.webp",
-      "title": "Sunset",
-      "credit": "nicubunu",
-      "source": "https://openclipart.org/detail/3994/sunset",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Placed the original artwork on a dark field and recolored the linework"
-    },
-    {
-      "path": "last-horizon/backgrounds/8-twilight-span.webp",
-      "title": "Twilight span",
-      "source": "https://wordpress.org/photos/photo/4446a26603/",
-      "credit": "Pablo Jimenez",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Darkened and muted"
-    },
-    {
-      "path": "last-horizon/backgrounds/9-twilight-ridge.webp",
-      "title": "Mountain Silhouette Twilight.jpg",
-      "credit": "Jessie Eastland",
-      "source": "https://commons.wikimedia.org/wiki/File:Mountain_Silhouette_Twilight.jpg",
-      "license": {
-        "name": "CC BY-SA 4.0",
-        "url": "https://creativecommons.org/licenses/by-sa/4.0"
-      },
-      "edits": "Softened the sunset tones. Adapted wallpaper under the source license"
-    },
-    {
-      "path": "last-horizon/backgrounds/10-earthrise.webp",
-      "title": "Apollo 8 Mission image, Moon with Earth over horizon and T/O 28",
-      "source": "https://images.nasa.gov/details/as08-13-2329",
-      "credit": "NASA",
-      "license": {
-        "name": "U.S. public domain"
-      }
-    },
-    {
       "path": "lumon/backgrounds/5-bell-works.webp",
       "title": "Bell Works Exterior Closeup (December 2025)",
       "source": "https://commons.wikimedia.org/wiki/File:Bell_Works_Exterior_Closeup_%28December_2025%29.jpg",
@@ -1271,121 +1372,6 @@
         "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
       "edits": "Converted to slate-blue monochrome. Wallpaper under the same license"
-    },
-    {
-      "path": "lupine/backgrounds/6-alpine-meadow.webp",
-      "title": "Meadow of flowers (paintbrush, lupine, lousewort, etc) (d626cd50b586495d9f2afb79db72043f)",
-      "source": "https://commons.wikimedia.org/wiki/File:Meadow_of_flowers_%28paintbrush,_lupine,_lousewort,_etc%29_%28d626cd50b586495d9f2afb79db72043f%29.JPG",
-      "credit": "Steve Redman ( MORA )",
-      "license": {
-        "name": "Public domain"
-      },
-      "edits": "Softened saturation and lightened"
-    },
-    {
-      "path": "lupine/backgrounds/7-alta-vista-lupines.webp",
-      "title": "Lupine on Alta Vista (2432c60d197c47dbbe49635331f8d288)",
-      "source": "https://commons.wikimedia.org/wiki/File:Lupine_on_Alta_Vista_%282432c60d197c47dbbe49635331f8d288%29.JPG",
-      "credit": "Steve Redman ( MORA )",
-      "license": {
-        "name": "Public domain"
-      },
-      "edits": "Softened saturation and lightened"
-    },
-    {
-      "path": "lupine/backgrounds/8-blue-skies.webp",
-      "title": "Peaceful background image",
-      "credit": "anarres",
-      "source": "https://openclipart.org/detail/327266/peaceful-background-image",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Recolored the sky and hills to Lupine blue"
-    },
-    {
-      "path": "lupine/backgrounds/9-violet-meadow.webp",
-      "title": "Wildflower Meadow (6997737191)",
-      "source": "https://commons.wikimedia.org/wiki/File:Wildflower_Meadow_%286997737191%29.jpg",
-      "credit": "Mount Rainier National Park from Ashford, WA, United States",
-      "license": {
-        "name": "Public domain"
-      },
-      "edits": "Softened saturation and lightened"
-    },
-    {
-      "path": "lupine/backgrounds/10-rainier-wildflowers.webp",
-      "title": "Mount Rainier's wildflowers (6851616406)",
-      "source": "https://commons.wikimedia.org/wiki/File:Mount_Rainier%27s_wildflowers_%286851616406%29.jpg",
-      "credit": "Mount Rainier National Park from Ashford, WA, United States",
-      "license": {
-        "name": "Public domain"
-      },
-      "edits": "Softened saturation and lightened"
-    },
-    {
-      "path": "matte-black/backgrounds/5-lunar-shadows.webp",
-      "title": "Long Shadows on the Lunar Surface",
-      "source": "https://commons.wikimedia.org/wiki/File:Long_Shadows_on_the_Lunar_Surface_-_GPN-2000-001485.jpg",
-      "credit": "NASA Apollo",
-      "license": {
-        "name": "U.S. public domain"
-      },
-      "edits": "Converted to grayscale and darkened"
-    },
-    {
-      "path": "matte-black/backgrounds/6-little-black-peak.webp",
-      "title": "Little Black Peak WSA (9511803404)",
-      "source": "https://commons.wikimedia.org/wiki/File:Little_Black_Peak_WSA_%289511803404%29.jpg",
-      "credit": "Bureau of Land Management",
-      "license": {
-        "name": "Public domain"
-      },
-      "edits": "Converted to grayscale and darkened"
-    },
-    {
-      "path": "matte-black/backgrounds/7-black-spiral.webp",
-      "title": "Black and white pattern swirl",
-      "credit": "liftarn",
-      "source": "https://openclipart.org/detail/326174/black-and-white-pattern-swirl",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Recolored to matte charcoal"
-    },
-    {
-      "path": "matte-black/backgrounds/8-pillow-basalt.webp",
-      "title": "Pillow basalts & jasper (Franciscan Complex, Jurassic; Point Bonita, California, USA) 1 (40298109333)",
-      "source": "https://commons.wikimedia.org/w/index.php?curid=82969166",
-      "credit": "James St. John",
-      "license": {
-        "name": "CC BY 2.0",
-        "url": "https://creativecommons.org/licenses/by/2.0/"
-      },
-      "edits": "Converted to grayscale and darkened"
-    },
-    {
-      "path": "matte-black/backgrounds/9-sea-stacks.webp",
-      "title": "Reynisdrangar (45006958281)",
-      "source": "https://commons.wikimedia.org/wiki/File:Reynisdrangar_%2845006958281%29.jpg",
-      "credit": "Bernd Thaller from Graz, Austria",
-      "license": {
-        "name": "CC BY 2.0",
-        "url": "https://creativecommons.org/licenses/by/2.0"
-      },
-      "edits": "Converted to grayscale and darkened"
-    },
-    {
-      "path": "matte-black/backgrounds/10-moonlit-seceda.webp",
-      "title": "Moonlit Seceda (39159530445)",
-      "source": "https://commons.wikimedia.org/wiki/File:Moonlit_Seceda_%2839159530445%29.jpg",
-      "credit": "mendhak",
-      "license": {
-        "name": "CC BY-SA 2.0",
-        "url": "https://creativecommons.org/licenses/by-sa/2.0"
-      },
-      "edits": "Converted to grayscale and darkened. Wallpaper under the same license"
     },
     {
       "path": "miasma/backgrounds/6-cypress-water.webp",
@@ -1930,74 +1916,81 @@
       "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "oxide/backgrounds/4-ribbed-enamel.webp",
-      "title": "Ribbed Enamel",
-      "source": "Locally installed Omarchy Oxide theme",
+      "path": "papaya/backgrounds/4-papaya-woodcut.webp",
+      "title": "Papaya Woodcut",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "Unverified"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "oxide/backgrounds/5-rose-courtyard.webp",
-      "title": "Rose Courtyard",
-      "source": "Locally installed Omarchy Oxide theme",
+      "path": "papaya/backgrounds/5-papaya-pattern.webp",
+      "title": "Papaya Pattern",
+      "source": "https://unsplash.com/photos/sliced-papaya-fruit-N6ujBCCFv78",
+      "credit": "okeykat",
       "license": {
-        "name": "Unverified"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+      "edits": "Cropped to 16:9 and converted to WebP."
     },
     {
-      "path": "oxide/backgrounds/6-pink-lintel.webp",
-      "title": "Pink Lintel",
-      "source": "Locally installed Omarchy Oxide theme",
+      "path": "papaya/backgrounds/6-orchard-poster.webp",
+      "title": "Orchard Poster",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "Unverified"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "oxide/backgrounds/7-red-balloon.webp",
-      "title": "Red Balloon",
-      "credit": "Paul Klee",
-      "source": "https://commons.wikimedia.org/wiki/File:Red_Balloon.JPG",
+      "path": "papaya/backgrounds/7-tiled-still-life.webp",
+      "title": "Tiled Still Life",
+      "source": "https://unsplash.com/photos/halved-papayas-with-seeds-on-tiled-floor-DB36iqs_UUs",
+      "credit": "Jotavé Visual Culture",
       "license": {
-        "name": "Public domain"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Trimmed the scan margins and softened the colors for Oxide."
+      "edits": "Cropped to 16:9 and converted to WebP."
     },
     {
-      "path": "oxide/backgrounds/8-enamel-wave.webp",
-      "title": "Abstract shapes",
-      "credit": "leandrosciola",
-      "source": "https://openclipart.org/detail/345192/abstract-shapes",
+      "path": "papaya/backgrounds/8-orchard-screenprint.webp",
+      "title": "Orchard Screenprint",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Recolored the vector in muted enamel pink."
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "oxide/backgrounds/9-faceted-clay.webp",
-      "title": "Abstract Colorful Geometric Background",
-      "credit": "dominoc",
-      "source": "https://openclipart.org/detail/318138/abstract-colorful-geometric-background",
+      "path": "papaya/backgrounds/9-fruit-canopy.webp",
+      "title": "Fruit Canopy",
+      "source": "https://unsplash.com/photos/papayas-ripening-on-tree-901YAnuhD4A",
+      "credit": "vier",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Recolored the geometric pattern in muted clay pink."
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
-      "path": "oxide/backgrounds/10-sandstone-folds.webp",
-      "title": "Eroded sandstone in Antelope Canyon",
-      "credit": "Paul Van Cotthem paulvancotthem",
-      "source": "https://commons.wikimedia.org/wiki/File:Eroded_sandstone_in_the_Antelope_Canyon_(Unsplash).jpg",
+      "path": "papaya/backgrounds/10-sliced-sun.webp",
+      "title": "Sliced Sun",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Cropped and desaturated the sandstone toward Oxide pinks."
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "peach-fuzz/backgrounds/4-sherbet-sunset.webp",
@@ -2074,83 +2067,6 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
-    },
-    {
-      "path": "pistachio/backgrounds/4-enamel-counter.webp",
-      "title": "Enamel Counter",
-      "source": "Original artwork for Anarchy",
-      "credit": "Anarchy contributors",
-      "license": {
-        "name": "MIT",
-        "url": "https://opensource.org/license/mit"
-      },
-      "edits": "Rendered at 3840×2160 and encoded as WebP."
-    },
-    {
-      "path": "pistachio/backgrounds/5-roasted-pistachio.webp",
-      "title": "Roasted Pistachio",
-      "source": "Original artwork for Anarchy",
-      "credit": "Anarchy contributors",
-      "license": {
-        "name": "MIT",
-        "url": "https://opensource.org/license/mit"
-      },
-      "edits": "Rendered at 3840×2160 and encoded as WebP."
-    },
-    {
-      "path": "pistachio/backgrounds/6-pale-gold-damask.webp",
-      "title": "Pale Gold Damask",
-      "source": "https://clevelandart.org/art/1954.69",
-      "credit": "The Cleveland Museum of Art",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
-    },
-    {
-      "path": "pistachio/backgrounds/7-small-floral-textile.webp",
-      "title": "Small Floral Textile",
-      "source": "https://clevelandart.org/art/1926.22",
-      "credit": "The Cleveland Museum of Art",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
-    },
-    {
-      "path": "pistachio/backgrounds/8-green-velvet.webp",
-      "title": "Green Velvet",
-      "source": "https://clevelandart.org/art/1929.82",
-      "credit": "The Cleveland Museum of Art",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
-    },
-    {
-      "path": "pistachio/backgrounds/9-columbine-repeat.webp",
-      "title": "Columbine Repeat",
-      "source": "https://clevelandart.org/art/1953.329",
-      "credit": "The Cleveland Museum of Art",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
-    },
-    {
-      "path": "pistachio/backgrounds/10-green-woven-loops.webp",
-      "title": "Green Woven Loops",
-      "source": "https://clevelandart.org/art/1959.48",
-      "credit": "The Cleveland Museum of Art",
-      "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      },
-      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "poolside/backgrounds/4-pool-tile.webp",
@@ -2597,6 +2513,83 @@
       "edits": "Trimmed the print borders and softened the colors toward Sea Glass greens."
     },
     {
+      "path": "signal-paper/backgrounds/4-wayfinding-plate.webp",
+      "title": "Wayfinding Plate",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "signal-paper/backgrounds/5-terminal-directions.webp",
+      "title": "Terminal Directions",
+      "source": "https://unsplash.com/photos/modern-airport-ceiling-with-directional-signs-YcowKBBdO_Y",
+      "credit": "mdreza jalali",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "signal-paper/backgrounds/6-transfer-map.webp",
+      "title": "Transfer Map",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "signal-paper/backgrounds/7-platform-stencil.webp",
+      "title": "Platform Stencil",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "signal-paper/backgrounds/8-station-chevron.webp",
+      "title": "Station Chevron",
+      "source": "https://unsplash.com/photos/modern-subway-station-entrance-with-geometric-patterns-LDLMqsNOAus",
+      "credit": "Julia Taubitz",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "signal-paper/backgrounds/9-cut-sheet.webp",
+      "title": "Cut Sheet",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "signal-paper/backgrounds/10-exit-diagram.webp",
+      "title": "Exit Diagram",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
       "path": "solitude/backgrounds/6-moonlit-cabin.webp",
       "title": "Day & Night Mountain Scene",
       "source": "https://commons.wikimedia.org/wiki/File:Day_%26_Night_Mountain_Scene.svg",
@@ -2971,6 +2964,83 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "edits": "Recolored the skyline in indigo, dusty pink, and warm window lights"
+    },
+    {
+      "path": "ultramarine/backgrounds/4-cobalt-arches.webp",
+      "title": "Cobalt Arches",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "ultramarine/backgrounds/5-blue-cylinders.webp",
+      "title": "Blue Cylinders",
+      "source": "https://unsplash.com/photos/abstract-blue-cylindrical-forms-create-an-intriguing-composition-YaYRorKBqJI",
+      "credit": "ObjectType RAW",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "ultramarine/backgrounds/6-acoustic-blue.webp",
+      "title": "Acoustic Blue",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "ultramarine/backgrounds/7-cobalt-concrete.webp",
+      "title": "Cobalt Concrete",
+      "source": "https://unsplash.com/photos/blue-concrete-building-during-daytime-kGVSNgL6lb8",
+      "credit": "Carlos Torres",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "ultramarine/backgrounds/8-blue-glass-courtyard.webp",
+      "title": "Blue Glass Courtyard",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "ultramarine/backgrounds/9-diagonal-facade.webp",
+      "title": "Diagonal Facade",
+      "source": "https://unsplash.com/photos/diagonal-view-of-a-modern-building-facade-I5sxQpZBpAM",
+      "credit": "Marc Cordeau",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "ultramarine/backgrounds/10-lapis-and-foil.webp",
+      "title": "Lapis And Foil",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "vantablack/backgrounds/9-solar-edge.webp",

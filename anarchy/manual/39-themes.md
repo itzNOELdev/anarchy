@@ -68,9 +68,6 @@ _Kanagawa_
  ![nord](../themes/nord/preview.png)
 _Nord_
 
- ![matte-black](../themes/matte-black/preview.png)
-_Matte Black_
-
  ![vantablack](../themes/vantablack/preview.png)
 _Vantablack_
 
@@ -91,12 +88,6 @@ _Catppuccin Latte_
 
  ![white](../themes/white/preview.png)
 _White_
-
- ![last-horizon](../themes/last-horizon/preview.png)
-_Last Horizon_
-
- ![lupine](../themes/lupine/preview.png)
-_Lupine_
 
  ![solitude](../themes/solitude/preview.png)
 _Solitude_
