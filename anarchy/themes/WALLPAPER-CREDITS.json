@@ -1,0 +1,1463 @@
+{
+  "wallpapers": [
+    {
+      "path": "catppuccin/backgrounds/6-moonlit-peaks.webp",
+      "title": "mountains night landscape",
+      "credit": "OlKu",
+      "source": "https://openclipart.org/detail/205417",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Muted the blues and purples to match Catppuccin Mocha"
+    },
+    {
+      "path": "catppuccin/backgrounds/7-moonrise.webp",
+      "title": "Purple night sky",
+      "source": "https://commons.wikimedia.org/wiki/File:Purple_night_sky.jpg",
+      "credit": "AugustLam",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "path": "catppuccin/backgrounds/8-mocha-lines.webp",
+      "title": "Lines",
+      "source": "https://github.com/daylinmorgan/catppuccin-wallpapers/blob/main/src/lines/base.svg",
+      "credit": "daylin",
+      "license": {
+        "name": "MIT"
+      },
+      "edits": "Rendered the vector with Mocha lavender linework"
+    },
+    {
+      "path": "catppuccin/backgrounds/9-blue-jellies.webp",
+      "title": "Ozeaneum, Stralsund, Germany (Unsplash)",
+      "source": "https://commons.wikimedia.org/wiki/File:Ozeaneum,_Stralsund,_Germany_%28Unsplash%29.jpg",
+      "credit": "Sebastian Spindler kwerdenker",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "path": "catppuccin/backgrounds/10-flatppuccin.webp",
+      "title": "Flatppuccin",
+      "source": "https://github.com/sakkke/catppuccin-wallpapers/tree/main/flatppuccin",
+      "credit": "AdalZanabria",
+      "license": {
+        "name": "MIT"
+      },
+      "edits": "Adapted the Macchiato background to Mocha"
+    },
+    {
+      "path": "catppuccin-latte/backgrounds/4-caffeine.webp",
+      "title": "Caffeine",
+      "source": "https://github.com/daylinmorgan/catppuccin-wallpapers/blob/main/src/caffeine/base.svg",
+      "credit": "daylin",
+      "license": {
+        "name": "MIT"
+      },
+      "edits": "Rendered the vector in Latte colors"
+    },
+    {
+      "path": "catppuccin-latte/backgrounds/5-blossoms.webp",
+      "title": "Cherry Blossoms Digital Background – Trees",
+      "source": "https://commons.wikimedia.org/wiki/File:Cherry_Blossoms_Digital_Background_-_Trees_%286ad165fa-0a2b-4234-8297-e9bcbe51658c%29.jpg",
+      "credit": "Victoria Stauffenberg, National Park Service",
+      "license": {
+        "name": "U.S. public domain"
+      }
+    },
+    {
+      "path": "catppuccin-latte/backgrounds/6-spring-branch.webp",
+      "title": "Cherry blossoms with blue sky above",
+      "source": "https://commons.wikimedia.org/wiki/File:Cherry_blossoms_with_blue_sky_above.jpg",
+      "credit": "Dreamy Pixel",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0"
+      },
+      "edits": "Softened saturation and lightened"
+    },
+    {
+      "path": "catppuccin-latte/backgrounds/7-white-blossoms.webp",
+      "title": "White blossoms",
+      "source": "https://commons.wikimedia.org/wiki/File:Branches_of_blossoming_cherry_on_gentle_light_blue_sky_background_in_sunlight_with_copy_space._Beautiful_floral_image_of_spring_nature.jpg",
+      "credit": "focusonmore.com",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Softened saturation and lightened"
+    },
+    {
+      "path": "catppuccin-latte/backgrounds/8-hydrangea.webp",
+      "title": "DFC 6041 A vibrant blue hydrangea in full bloom its clustered petals contrasting with glossy green leaves",
+      "source": "https://commons.wikimedia.org/wiki/File:DFC_6041_A_vibrant_blue_hydrangea_in_full_bloom_its_clustered_petals_contrasting_with_glossy_green_leaves.jpg",
+      "credit": "PattayaPatrol",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Softened saturation and lightened. Wallpaper under the same license"
+    },
+    {
+      "path": "catppuccin-latte/backgrounds/9-pastel-countryside.webp",
+      "title": "landscape 250120191",
+      "credit": "Almeidah",
+      "source": "https://openclipart.org/detail/314262",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Softened the colors toward the Catppuccin Latte palette"
+    },
+    {
+      "path": "catppuccin-latte/backgrounds/10-pink-clouds.webp",
+      "title": "Pink clouds at sunset",
+      "source": "https://commons.wikimedia.org/wiki/File:Pink_clouds_at_sunset.jpg",
+      "credit": "rossomoto",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Softened saturation and lightened"
+    },
+    {
+      "path": "ethereal/backgrounds/5-pillars.webp",
+      "title": "Pillars of Creation (MIRI Image)",
+      "source": "https://esawebb.org/images/weic2218a/",
+      "credit": "NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI)",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "path": "ethereal/backgrounds/6-messier-78.webp",
+      "title": "Messier 78",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=13365630",
+      "credit": "ESO/Igor Chekalin",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "path": "ethereal/backgrounds/7-corona-australis.webp",
+      "title": "R Coronae Australis region",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=10831490",
+      "credit": "ESO",
+      "license": {
+        "name": "CC BY 3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    },
+    {
+      "path": "ethereal/backgrounds/8-blue-dust.webp",
+      "title": "VdB 105 and 106",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=63998114",
+      "credit": "Ivan Bok",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "path": "ethereal/backgrounds/9-orion.webp",
+      "title": "Orion Nebula (M42) – Brod, Dragash – Long-Exposure DSLR Astrophotography",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=179245924",
+      "credit": "Astroclubkosova",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/"
+      }
+    },
+    {
+      "path": "ethereal/backgrounds/10-ngc-1333.webp",
+      "title": "NGC 1333",
+      "source": "https://esahubble.org/images/heic2304a/",
+      "credit": "NASA, ESA, STScI",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "edits": "New Hubble exposure cropped to native 4K"
+    },
+    {
+      "path": "everforest/backgrounds/5-moss.webp",
+      "title": "Moss blankets everything in the Hoh Rain Forest",
+      "source": "https://commons.wikimedia.org/wiki/File:Moss_blankets_everything_in_the_Hoh_Rain_Forest._%28cef6b19b-1dd8-b71b-0b36-ef35522c3550%29.JPG",
+      "credit": "National Park Service",
+      "license": {
+        "name": "U.S. public domain"
+      },
+      "edits": "Darkened and desaturated with an Everforest tint"
+    },
+    {
+      "path": "everforest/backgrounds/6-maritime-pine.webp",
+      "title": "Maritime pine (Pinus pinaster) tree and leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Maritime_pine_%28Pinus_pinaster%29_tree_and_leaf.svg",
+      "credit": "Dorota Paczesniak Dpaczesniak",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Isolated the pine illustration and recolored it for Everforest. Wallpaper under the same license"
+    },
+    {
+      "path": "everforest/backgrounds/7-fern.webp",
+      "title": "Kodaikanal Bush Frog the metallic jewel hidden within the sacred mist of the Western Ghats 05",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=192734072",
+      "credit": "Shiv's fotografia",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "edits": "Muted and darkened with an Everforest tint. Wallpaper under the same license"
+    },
+    {
+      "path": "everforest/backgrounds/8-illustrated-grove.webp",
+      "title": "landscape030120195",
+      "credit": "Almeidah",
+      "source": "https://openclipart.org/detail/313083/landscape030120195",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored to muted Everforest greens"
+    },
+    {
+      "path": "everforest/backgrounds/9-moss-backed-sparrow.webp",
+      "title": "Moss-backed sparrow",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=169057119",
+      "credit": "Jake Shorty",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/"
+      },
+      "edits": "Muted and darkened with an Everforest tint"
+    },
+    {
+      "path": "everforest/backgrounds/10-woodland-frame.webp",
+      "title": "Woodland frame",
+      "source": "https://wordpress.org/photos/photo/70869e8285/",
+      "credit": "danimal2026",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Muted and darkened with an Everforest tint"
+    },
+    {
+      "path": "flexoki-light/backgrounds/5-sparrows.webp",
+      "title": "Sparrows",
+      "source": "https://www.metmuseum.org/art/collection/search/56178",
+      "credit": "Katsushika Hokusai, The Metropolitan Museum of Art",
+      "license": {
+        "name": "Public domain"
+      }
+    },
+    {
+      "path": "flexoki-light/backgrounds/6-ink-mountains.webp",
+      "title": "Ink mountains",
+      "source": "https://commons.wikimedia.org/wiki/File:Aoki_Shukuya_-_Double_Album_of_Landscape_Studies_after_Ikeno_Taiga,_Volume_1_%28leaf_22%29_-_1979.73.1.22_-_Cleveland_Museum_of_Art.tif",
+      "credit": "Aoki Shukuya",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "flexoki-light/backgrounds/7-travellers.webp",
+      "title": "Yoshitsugu Haizan - Album of Landscape Sketches - 1997.247 - Cleveland Museum of Art",
+      "source": "https://commons.wikimedia.org/wiki/File:Yoshitsugu_Haizan_-_Album_of_Landscape_Sketches_-_1997.247_-_Cleveland_Museum_of_Art.jpg",
+      "credit": "Yoshitsugu Haizan",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "path": "flexoki-light/backgrounds/8-mountain-mist.webp",
+      "title": "Landscape Album in Various Styles: Landscape after Mi Fei",
+      "source": "https://clevelandart.org/art/1955.37.8",
+      "credit": "Zha Shibiao (Chinese, 1615–1698), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "path": "flexoki-light/backgrounds/9-autumn-river.webp",
+      "title": "Landscape Album in Various Styles: Traveling in Autumn Mountains",
+      "source": "https://clevelandart.org/art/1955.37.6",
+      "credit": "Zha Shibiao (Chinese, 1615–1698), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "path": "flexoki-light/backgrounds/10-grasses-in-winter.webp",
+      "title": "Winter and Summer Flowers",
+      "source": "https://clevelandart.org/art/1987.40.1",
+      "credit": "Kaihō Yūshō (Japanese, 1533–1615), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "gruvbox/backgrounds/6-copper-kettle.webp",
+      "title": "Van Gogh - Stillleben mit Kupferkessel, Krug und Kartoffeln",
+      "source": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Stillleben_mit_Kupferkessel,_Krug_und_Kartoffeln.jpeg",
+      "credit": "Vincent van Gogh",
+      "license": {
+        "name": "Public domain"
+      }
+    },
+    {
+      "path": "gruvbox/backgrounds/7-copper-pans.webp",
+      "title": "Floris van Schooten - Still life with copper pans and utensils on a stone ledge with plums",
+      "source": "https://commons.wikimedia.org/wiki/File:Floris_van_Schooten_-_Still_life_with_copper_pans_and_utensils_on_a_stone_ledge_with_plums.jpg",
+      "credit": "Floris van Schooten",
+      "license": {
+        "name": "Public domain"
+      }
+    },
+    {
+      "path": "gruvbox/backgrounds/8-fruit-and-wine.webp",
+      "title": "Still Life with Fruit",
+      "source": "https://clevelandart.org/art/1915.723",
+      "credit": "Emilie Preyer (German, 1849–1930), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "path": "gruvbox/backgrounds/9-autumn-road.webp",
+      "title": "Road in the forest",
+      "source": "https://commons.wikimedia.org/wiki/File:Road_in_the_forest.jpg",
+      "credit": "Linda M Caldwell",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Warmed and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "gruvbox/backgrounds/10-the-mill.webp",
+      "title": "The Mill",
+      "source": "https://www.nga.gov/artworks/1201-mill",
+      "credit": "Rembrandt van Rijn, National Gallery of Art",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "High-resolution National Gallery of Art scan cropped to native 4K"
+    },
+    {
+      "path": "hackerman/backgrounds/4-circuit-board.webp",
+      "title": "Printed Circuit Board 9990",
+      "source": "https://commons.wikimedia.org/wiki/File:Printed_Circuit_Board_9990.jpg",
+      "credit": "Ashley Pomeroy",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "edits": "Converted to green-tinted monochrome and darkened"
+    },
+    {
+      "path": "hackerman/backgrounds/5-aurora.webp",
+      "title": "Northern Lights above Bear Lake",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Aurora_Borealis_or_Northern_Lights_shine_above_Bear_Lake_in_Alaska_050910-F-MS415-023.jpg",
+      "credit": "Staff Sgt. Joshua Strang, U.S. Air Force",
+      "license": {
+        "name": "U.S. public domain"
+      }
+    },
+    {
+      "path": "hackerman/backgrounds/6-waveform.webp",
+      "title": "Greengate DS3 Apple II software audio waveform display",
+      "source": "https://commons.wikimedia.org/wiki/File:Greengate_DS3_Apple_II_software_audio_waveform_display.jpg",
+      "credit": "Sébastien Pourcel",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Wallpaper under the same license"
+    },
+    {
+      "path": "hackerman/backgrounds/7-signal-grid.webp",
+      "title": "Green dotted pattern",
+      "credit": "liftarn",
+      "source": "https://openclipart.org/detail/325031/green-dotted-pattern",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored the dot field to dark green"
+    },
+    {
+      "path": "hackerman/backgrounds/8-console.webp",
+      "title": "CPC464",
+      "source": "https://commons.wikimedia.org/wiki/File:CPC464.jpg",
+      "credit": "MBlairMartin",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Converted to green-tinted monochrome and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "hackerman/backgrounds/9-motherboard.webp",
+      "title": "A computer motherboard is illuminated by a green light, showcasing intricate circuits, capacitors, and connections",
+      "source": "https://commons.wikimedia.org/wiki/File:A_computer_motherboard_is_illuminated_by_a_green_light,_showcasing_intricate_circuits,_capacitors,_and_connections.jpg",
+      "credit": "Shixart1985",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Converted to green-tinted monochrome and darkened"
+    },
+    {
+      "path": "hackerman/backgrounds/10-green-night.webp",
+      "title": "Tombs of the kings of Pontus at night in Amsaya, Turkey",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=12696363",
+      "credit": "Babbsack",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "edits": "Converted to green-tinted monochrome and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "jade-horse/backgrounds/6-karst-river.webp",
+      "title": "Karst peaks and bamboo forest",
+      "source": "https://commons.wikimedia.org/wiki/File:Karst_peaks_and_bamboo_forest.jpg",
+      "credit": "Bernt Rostad",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Muted and darkened with an Everforest tint"
+    },
+    {
+      "path": "jade-horse/backgrounds/7-jade-waterfall.webp",
+      "title": "长白山绿渊潭-2017-08-25 1.jpg",
+      "credit": "Antigng",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%95%BF%E7%99%BD%E5%B1%B1%E7%BB%BF%E6%B8%8A%E6%BD%AD-2017-08-25_1.jpg",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Muted and darkened the original photograph. Adapted wallpaper under the source license"
+    },
+    {
+      "path": "jade-horse/backgrounds/8-bamboo-edge.webp",
+      "title": "Green bamboo forest (52829436784)",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=135960940",
+      "credit": "Jernej Furman from Slovenia",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "edits": "Muted and darkened with an Everforest tint"
+    },
+    {
+      "path": "jade-horse/backgrounds/9-sagano.webp",
+      "title": "Sagano Bamboo Forest at Arashimaya",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=88175245",
+      "credit": "Ray in Manila",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "edits": "Muted and darkened with an Everforest tint"
+    },
+    {
+      "path": "jade-horse/backgrounds/10-liocichla.webp",
+      "title": "Red-faced Liocichla a living flame hidden within the emerald forests 01",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=192277922",
+      "credit": "Shiv's fotografia",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "edits": "Muted and darkened with an Everforest tint. Wallpaper under the same license"
+    },
+    {
+      "path": "kanagawa/backgrounds/5-lake-suwa.webp",
+      "title": "Lake Suwa in Shinano Province",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Suwa_in_the_Shinano_province.jpg",
+      "credit": "Katsushika Hokusai",
+      "license": {
+        "name": "Public domain"
+      }
+    },
+    {
+      "path": "kanagawa/backgrounds/6-kanazawa-moon.webp",
+      "title": "Eight Views of Kanazawa at Night",
+      "source": "https://clevelandart.org/art/1924.967",
+      "credit": "Utagawa Hiroshige (Japanese, 1797–1858), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "kanagawa/backgrounds/7-nihonbashi-sunshower.webp",
+      "title": "Sunshower at Nihonbashi (IA mma sunshower at nihonbashi 36977)",
+      "source": "https://commons.wikimedia.org/wiki/File:Sunshower_at_Nihonbashi_%28IA_mma_sunshower_at_nihonbashi_36977%29.jpg",
+      "credit": "Utagawa Hiroshige",
+      "license": {
+        "name": "Public domain"
+      }
+    },
+    {
+      "path": "kanagawa/backgrounds/8-night-travellers.webp",
+      "title": "Hiroshige Travellers on a mountain path at night",
+      "source": "https://commons.wikimedia.org/wiki/File:Hiroshige_Travellers_on_a_mountain_path_at_night.jpg",
+      "credit": "Utagawa Hiroshige",
+      "license": {
+        "name": "Public domain"
+      }
+    },
+    {
+      "path": "kanagawa/backgrounds/9-kiso-river.webp",
+      "title": "Mountain and River on the Kiso Road",
+      "source": "https://clevelandart.org/art/1930.180",
+      "credit": "Utagawa Hiroshige (Japanese, 1797–1858), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "kanagawa/backgrounds/10-snowy-garden.webp",
+      "title": "The Snowy Garden",
+      "source": "https://clevelandart.org/art/1940.989",
+      "credit": "Utagawa Hiroshige (Japanese, 1797–1858), Utagawa Kunisada (Japanese, 1786–1865), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "last-horizon/backgrounds/6-falling-star.webp",
+      "title": "Landscape night scenery impression",
+      "source": "https://commons.wikimedia.org/wiki/File:Landscape_night_scenery_impression.svg",
+      "credit": "Nevit Dilmen (talk)",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      "edits": "Muted the colors for Last Horizon. Wallpaper under the same license"
+    },
+    {
+      "path": "last-horizon/backgrounds/7-sunset-reflection.webp",
+      "title": "Sunset",
+      "credit": "nicubunu",
+      "source": "https://openclipart.org/detail/3994/sunset",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Placed the original artwork on a dark field and recolored the linework"
+    },
+    {
+      "path": "last-horizon/backgrounds/8-twilight-span.webp",
+      "title": "Twilight span",
+      "source": "https://wordpress.org/photos/photo/4446a26603/",
+      "credit": "Pablo Jimenez",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Darkened and muted"
+    },
+    {
+      "path": "last-horizon/backgrounds/9-twilight-ridge.webp",
+      "title": "Mountain Silhouette Twilight.jpg",
+      "credit": "Jessie Eastland",
+      "source": "https://commons.wikimedia.org/wiki/File:Mountain_Silhouette_Twilight.jpg",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Softened the sunset tones. Adapted wallpaper under the source license"
+    },
+    {
+      "path": "last-horizon/backgrounds/10-earthrise.webp",
+      "title": "Apollo 8 Mission image, Moon with Earth over horizon and T/O 28",
+      "source": "https://images.nasa.gov/details/as08-13-2329",
+      "credit": "NASA",
+      "license": {
+        "name": "U.S. public domain"
+      }
+    },
+    {
+      "path": "lumon/backgrounds/5-bell-works.webp",
+      "title": "Bell Works Exterior Closeup (December 2025)",
+      "source": "https://commons.wikimedia.org/wiki/File:Bell_Works_Exterior_Closeup_%28December_2025%29.jpg",
+      "credit": "MiracleMiles",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "edits": "Darkened"
+    },
+    {
+      "path": "lumon/backgrounds/6-bell-atrium.webp",
+      "title": "Bell Works Interior Elevated Walkways (December 2025)",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=179881622",
+      "credit": "MiracleMiles",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "edits": "Cooled and darkened"
+    },
+    {
+      "path": "lumon/backgrounds/7-bell-entrance.webp",
+      "title": "Bell Works East Entrance (110125)",
+      "source": "https://commons.wikimedia.org/wiki/Special:Redirect/page/177731171",
+      "credit": "Szeremeta",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "edits": "Cooled and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "lumon/backgrounds/8-megastructure.webp",
+      "title": "Bell Works first floor 20",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=124615099",
+      "credit": "Curlyrnd",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "edits": "Converted to slate-blue monochrome. Wallpaper under the same license"
+    },
+    {
+      "path": "lumon/backgrounds/9-concrete-library.webp",
+      "title": "EiABC Library View from NE to SW",
+      "source": "https://commons.wikimedia.org/wiki/File:EiABC_Library_View_from_NE_to_SW.jpg",
+      "credit": "The Chroniclers",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Converted to slate-blue monochrome. Wallpaper under the same license"
+    },
+    {
+      "path": "lumon/backgrounds/10-atrium-floor.webp",
+      "title": "Bell Works first floor 46",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=124615430",
+      "credit": "Curlyrnd",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "edits": "Converted to slate-blue monochrome. Wallpaper under the same license"
+    },
+    {
+      "path": "lupine/backgrounds/6-alpine-meadow.webp",
+      "title": "Meadow of flowers (paintbrush, lupine, lousewort, etc) (d626cd50b586495d9f2afb79db72043f)",
+      "source": "https://commons.wikimedia.org/wiki/File:Meadow_of_flowers_%28paintbrush,_lupine,_lousewort,_etc%29_%28d626cd50b586495d9f2afb79db72043f%29.JPG",
+      "credit": "Steve Redman ( MORA )",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Softened saturation and lightened"
+    },
+    {
+      "path": "lupine/backgrounds/7-alta-vista-lupines.webp",
+      "title": "Lupine on Alta Vista (2432c60d197c47dbbe49635331f8d288)",
+      "source": "https://commons.wikimedia.org/wiki/File:Lupine_on_Alta_Vista_%282432c60d197c47dbbe49635331f8d288%29.JPG",
+      "credit": "Steve Redman ( MORA )",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Softened saturation and lightened"
+    },
+    {
+      "path": "lupine/backgrounds/8-blue-skies.webp",
+      "title": "Peaceful background image",
+      "credit": "anarres",
+      "source": "https://openclipart.org/detail/327266/peaceful-background-image",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored the sky and hills to Lupine blue"
+    },
+    {
+      "path": "lupine/backgrounds/9-violet-meadow.webp",
+      "title": "Wildflower Meadow (6997737191)",
+      "source": "https://commons.wikimedia.org/wiki/File:Wildflower_Meadow_%286997737191%29.jpg",
+      "credit": "Mount Rainier National Park from Ashford, WA, United States",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Softened saturation and lightened"
+    },
+    {
+      "path": "lupine/backgrounds/10-rainier-wildflowers.webp",
+      "title": "Mount Rainier's wildflowers (6851616406)",
+      "source": "https://commons.wikimedia.org/wiki/File:Mount_Rainier%27s_wildflowers_%286851616406%29.jpg",
+      "credit": "Mount Rainier National Park from Ashford, WA, United States",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Softened saturation and lightened"
+    },
+    {
+      "path": "matte-black/backgrounds/5-lunar-shadows.webp",
+      "title": "Long Shadows on the Lunar Surface",
+      "source": "https://commons.wikimedia.org/wiki/File:Long_Shadows_on_the_Lunar_Surface_-_GPN-2000-001485.jpg",
+      "credit": "NASA Apollo",
+      "license": {
+        "name": "U.S. public domain"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "matte-black/backgrounds/6-little-black-peak.webp",
+      "title": "Little Black Peak WSA (9511803404)",
+      "source": "https://commons.wikimedia.org/wiki/File:Little_Black_Peak_WSA_%289511803404%29.jpg",
+      "credit": "Bureau of Land Management",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "matte-black/backgrounds/7-black-spiral.webp",
+      "title": "Black and white pattern swirl",
+      "credit": "liftarn",
+      "source": "https://openclipart.org/detail/326174/black-and-white-pattern-swirl",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored to matte charcoal"
+    },
+    {
+      "path": "matte-black/backgrounds/8-pillow-basalt.webp",
+      "title": "Pillow basalts & jasper (Franciscan Complex, Jurassic; Point Bonita, California, USA) 1 (40298109333)",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=82969166",
+      "credit": "James St. John",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "matte-black/backgrounds/9-sea-stacks.webp",
+      "title": "Reynisdrangar (45006958281)",
+      "source": "https://commons.wikimedia.org/wiki/File:Reynisdrangar_%2845006958281%29.jpg",
+      "credit": "Bernd Thaller from Graz, Austria",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "matte-black/backgrounds/10-moonlit-seceda.webp",
+      "title": "Moonlit Seceda (39159530445)",
+      "source": "https://commons.wikimedia.org/wiki/File:Moonlit_Seceda_%2839159530445%29.jpg",
+      "credit": "mendhak",
+      "license": {
+        "name": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0"
+      },
+      "edits": "Converted to grayscale and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "miasma/backgrounds/6-cypress-water.webp",
+      "title": "Cypress swamp - DPLA - ae1683b7d9e875bb021b837568df8e0c",
+      "source": "https://commons.wikimedia.org/wiki/File:Cypress_swamp_-_DPLA_-_ae1683b7d9e875bb021b837568df8e0c.jpg",
+      "credit": "Department of the Interior. U.S. Fish and Wildlife Service. National Conservation Training Center. 10/1997-8888",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Muted and darkened with an Everforest tint"
+    },
+    {
+      "path": "miasma/backgrounds/7-cypress-marsh.webp",
+      "title": "Cypress Swamp - DPLA - 70f198eb08a32ca3877f69faaf43004b",
+      "source": "https://commons.wikimedia.org/wiki/File:Cypress_Swamp_-_DPLA_-_70f198eb08a32ca3877f69faaf43004b.jpg",
+      "credit": "Department of the Interior. U.S. Fish and Wildlife Service. National Conservation Training Center. 10/1997-8888",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Muted and darkened with an Everforest tint"
+    },
+    {
+      "path": "miasma/backgrounds/8-congaree.webp",
+      "title": "Congaree",
+      "source": "https://commons.wikimedia.org/wiki/File:Congaree_National_Park_is_located_in_South_Carolina_and_was_added_to_the_Network_in_2020._During_the_Civil_War,_the_floodplain_%286697d8d3-80a5-4c87-8624-697c3c21ce72%29.jpg",
+      "credit": "NPS",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Muted and darkened with an Everforest tint"
+    },
+    {
+      "path": "miasma/backgrounds/9-cypress-floor.webp",
+      "title": "Bald Cypress swamp and Spanish Moss",
+      "source": "https://commons.wikimedia.org/wiki/File:Bald_Cypress_swamp_and_Spanish_Moss.jpg",
+      "credit": "Lago Mar",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      "edits": "Muted and darkened with an Everforest tint. Wallpaper under the same license"
+    },
+    {
+      "path": "miasma/backgrounds/10-gothic-forest.webp",
+      "title": "Gothic Forest",
+      "credit": "kuba",
+      "source": "https://openclipart.org/detail/132307/gothic-forest",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored to muted olive and charcoal"
+    },
+    {
+      "path": "nord/backgrounds/6-lofoten-ridge.webp",
+      "title": "Winter landscape on Lofoten, Norway",
+      "source": "https://commons.wikimedia.org/wiki/File:Winter_landscape_on_Lofoten,_Norway.jpg",
+      "credit": "Christoph Strässler",
+      "license": {
+        "name": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0"
+      },
+      "edits": "Cooled and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "nord/backgrounds/7-winter-ink.webp",
+      "title": "Winter",
+      "credit": "skinbus",
+      "source": "https://openclipart.org/detail/327419/winter",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored to Nord slate blue"
+    },
+    {
+      "path": "nord/backgrounds/8-winter-light.webp",
+      "title": "Vinter.jpg",
+      "credit": "Sondrekv",
+      "source": "https://commons.wikimedia.org/wiki/File:Vinter.jpg",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Cooled and softened the colors"
+    },
+    {
+      "path": "nord/backgrounds/9-sakrisoy.webp",
+      "title": "Sakrisøy village and mountains Lofoten Norway",
+      "source": "https://commons.wikimedia.org/wiki/File:Sakris%C3%B8y_village_and_mountains_Lofoten_Norway.jpg",
+      "credit": "Smtunli",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Cooled and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "nord/backgrounds/10-winter-trees.webp",
+      "title": "Cold-snowy-landscape",
+      "source": "https://commons.wikimedia.org/wiki/File:Cold-snowy-landscape.svg",
+      "credit": "publicdomainvectors.org",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      },
+      "edits": "Removed the transparent canvas margins and recolored to Nord blues"
+    },
+    {
+      "path": "retro-82/backgrounds/6-stardust.webp",
+      "title": "Stardust hotel at night (2006)",
+      "source": "https://commons.wikimedia.org/wiki/File:Stardust_hotel_at_night_%282006%29.jpg",
+      "credit": "billy kerr",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "path": "retro-82/backgrounds/7-neon-welcome.webp",
+      "title": "Back of Las Vegas Sign at Night",
+      "source": "https://commons.wikimedia.org/wiki/File:Back_of_Las_Vegas_Sign_at_Night.JPG",
+      "credit": "Simeon87",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      "edits": "Wallpaper under the same license"
+    },
+    {
+      "path": "retro-82/backgrounds/8-rosebud-diner.webp",
+      "title": "Rosebud Diner -17 366- (6718329763)",
+      "source": "https://commons.wikimedia.org/wiki/File:Rosebud_Diner_-17_366-_%286718329763%29.jpg",
+      "credit": "Tim Sackton from Somerville, MA",
+      "license": {
+        "name": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0"
+      },
+      "edits": "Wallpaper under the same license"
+    },
+    {
+      "path": "retro-82/backgrounds/9-lamys-diner.webp",
+      "title": "Lamy's Diner neon sign",
+      "source": "https://commons.wikimedia.org/wiki/File:Lamy%27s_Diner_neon_sign.jpg",
+      "credit": "PunkToad",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "path": "retro-82/backgrounds/10-synthwave.webp",
+      "title": "Synthwave",
+      "credit": "j4p4n",
+      "source": "https://openclipart.org/detail/301642/synthwave",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Removed the lettering and muted the original neon colors"
+    },
+    {
+      "path": "ristretto/backgrounds/6-espresso.webp",
+      "title": "Espresso shot in a cappuccino cup",
+      "source": "https://commons.wikimedia.org/wiki/File:Espresso_shot_in_a_cappuccino_cup.jpg",
+      "credit": "massage-techniques",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Warmed and darkened"
+    },
+    {
+      "path": "ristretto/backgrounds/7-barista.webp",
+      "title": "Barista prepares espresso at coffee shop",
+      "source": "https://commons.wikimedia.org/wiki/File:Barista_prepares_espresso_at_coffee_shop.jpg",
+      "credit": "Shixart1985",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Warmed and darkened"
+    },
+    {
+      "path": "ristretto/backgrounds/8-coffee-press.webp",
+      "title": "coffee",
+      "credit": "cactus_cowboy",
+      "source": "https://openclipart.org/detail/292347/coffee",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Placed the original linework on the Ristretto background and recolored it"
+    },
+    {
+      "path": "ristretto/backgrounds/9-roman-coffee-bar.webp",
+      "title": "Coffee bar in Rome",
+      "source": "https://commons.wikimedia.org/wiki/File:Espresso_machine_and_counter_of_a_coffee_bar_in_Rome.jpg",
+      "credit": "Wilfredo Rodríguez (Wilfredor)",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      },
+      "edits": "Warmed and darkened"
+    },
+    {
+      "path": "ristretto/backgrounds/10-rusted-chain.webp",
+      "title": "Rusty chains scattered on the ground in an industrial location during daylight hours",
+      "source": "https://commons.wikimedia.org/wiki/File:Rusty_chains_scattered_on_the_ground_in_an_industrial_location_during_daylight_hours.jpg",
+      "credit": "Shixart1985",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Tinted sepia"
+    },
+    {
+      "path": "ronin/backgrounds/6-vermilion-gates.webp",
+      "title": "Kyoto Fushimi Inari-taisha Sembon-Torii",
+      "source": "https://commons.wikimedia.org/wiki/File:Kyoto_Fushimi_Inari-taisha_Sembon-Torii.jpg",
+      "credit": "Zairon",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Darkened with red and charcoal tones. Wallpaper under the same license"
+    },
+    {
+      "path": "ronin/backgrounds/7-itsukushima.webp",
+      "title": "View of Torii of Itsukushima Shrine at dusk",
+      "source": "https://commons.wikimedia.org/wiki/File:View_of_Torii_of_Itsukushima_Shrine_at_dusk.JPG",
+      "credit": "そらみみ",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      "edits": "Darkened with red and charcoal tones. Wallpaper under the same license"
+    },
+    {
+      "path": "ronin/backgrounds/8-moon-over-the-pass.webp",
+      "title": "Hiroshige Moon over mountain landscape.jpg",
+      "credit": "Utagawa Hiroshige",
+      "source": "https://commons.wikimedia.org/wiki/File:Hiroshige_Moon_over_mountain_landscape.jpg",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Trimmed the scan margins and recolored to charcoal and crimson"
+    },
+    {
+      "path": "ronin/backgrounds/9-winter-torii.webp",
+      "title": "Hokkaido Jingu, small torii with heavy snow",
+      "source": "https://commons.wikimedia.org/wiki/File:Hokkaido_Jingu,_small_torii_with_heavy_snow.jpg",
+      "credit": "bryan...",
+      "license": {
+        "name": "CC BY-SA 2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0"
+      },
+      "edits": "Converted to grayscale and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "ronin/backgrounds/10-golden-restoration.webp",
+      "title": "Itsukushima-Shrine-Torii Night Under-renovation",
+      "source": "https://commons.wikimedia.org/wiki/File:Itsukushima-Shrine-Torii_Night_Under-renovation.jpg",
+      "credit": "MaedaAkihiko",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Darkened with red and charcoal tones. Wallpaper under the same license"
+    },
+    {
+      "path": "rose-pine/backgrounds/5-blush-rose.webp",
+      "title": "Vintage Flower illustration by Pierre-Joseph Redouté, digitally enhanced by rawpixel 38",
+      "source": "https://commons.wikimedia.org/wiki/File:Vintage_Flower_illustration_by_Pierre-Joseph_Redout%C3%A9,_digitally_enhanced_by_rawpixel_38.jpg",
+      "credit": "Rawpixel",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Softened and tinted. Wallpaper under the same license"
+    },
+    {
+      "path": "rose-pine/backgrounds/6-pastel-lake.webp",
+      "title": "Pastel world",
+      "source": "https://commons.wikimedia.org/wiki/File:Pastel_world.jpg",
+      "credit": "CAlbrecht94",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Softened and tinted. Wallpaper under the same license"
+    },
+    {
+      "path": "rose-pine/backgrounds/7-apple-blossoms.webp",
+      "title": "Apple Blossoms",
+      "source": "https://clevelandart.org/art/1915.687",
+      "credit": "Martin Johnson Heade (American, 1819–1904), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Softened and tinted"
+    },
+    {
+      "path": "rose-pine/backgrounds/8-roses-in-a-vase.webp",
+      "title": "Roses in a Vase",
+      "source": "https://clevelandart.org/art/1941.14",
+      "credit": "Pierre-Auguste Renoir (French, 1841–1919), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Softened and tinted"
+    },
+    {
+      "path": "rose-pine/backgrounds/9-flowers-and-fruit.webp",
+      "title": "Still Life with Flowers and Fruit by Claude Monet, 1869, Getty Center",
+      "source": "https://commons.wikimedia.org/wiki/File:Still_Life_with_Flowers_and_Fruit_by_Claude_Monet,_1869,_Getty_Center.JPG",
+      "credit": "Wmpearl",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Softened and tinted"
+    },
+    {
+      "path": "rose-pine/backgrounds/10-rose-lace.webp",
+      "title": "Floral Pattern",
+      "credit": "GDJ",
+      "source": "https://openclipart.org/detail/351830/floral-pattern",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored the botanical linework in muted rose"
+    },
+    {
+      "path": "solitude/backgrounds/6-moonlit-cabin.webp",
+      "title": "Day & Night Mountain Scene",
+      "source": "https://commons.wikimedia.org/wiki/File:Day_%26_Night_Mountain_Scene.svg",
+      "credit": "TJFREE",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Isolated the night illustration and muted its colors. Wallpaper under the same license"
+    },
+    {
+      "path": "solitude/backgrounds/7-peter-iredale.webp",
+      "title": "Bow of the Peter Iredale shipwreck in Fort Stevens State Park",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=190550185",
+      "credit": "Rick Obst",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "solitude/backgrounds/8-lone-tree.webp",
+      "title": "Lone tree in the mist",
+      "source": "https://commons.wikimedia.org/wiki/File:Lone_tree_in_the_mist.jpg",
+      "credit": "Mar Mkrtchyan",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "solitude/backgrounds/9-low-tide.webp",
+      "title": "1906 Peter Iredale shipwreck in Fort Stevens State Park",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=190549789",
+      "credit": "Rick Obst",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "solitude/backgrounds/10-lone-tree-at-night.webp",
+      "title": "Lone tree on the lonely road.jpg",
+      "credit": "BenjaminDriver1996",
+      "source": "https://commons.wikimedia.org/wiki/File:Lone_tree_on_the_lonely_road.jpg",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Converted the photo to cool monochrome. Adapted wallpaper under the source license"
+    },
+    {
+      "path": "starship/backgrounds/6-rocket-garden.webp",
+      "title": "Sunset in the Rocket Garden at SpaceX Starbase",
+      "source": "https://commons.wikimedia.org/wiki/File:Sunset_in_the_Rocket_Garden_at_SpaceX_Starbase.jpg",
+      "credit": "Steve Jurvetson",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "path": "starship/backgrounds/7-atlantis-liftoff.webp",
+      "title": "STS-38 Atlantis, OV-104, lifting off from KSC LC Pad during night launch",
+      "source": "https://images.nasa.gov/details/s38-s-027",
+      "credit": "NASA",
+      "license": {
+        "name": "U.S. public domain"
+      }
+    },
+    {
+      "path": "starship/backgrounds/8-pad-floodlights.webp",
+      "title": "ksc-81pc-137",
+      "source": "https://images.nasa.gov/details/ksc-81pc-137",
+      "credit": "NASA",
+      "license": {
+        "name": "U.S. public domain"
+      }
+    },
+    {
+      "path": "starship/backgrounds/9-crew-dragon-sunrise.webp",
+      "title": "Crew-10 Sunrise",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=161809345",
+      "credit": "SpaceX",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/"
+      }
+    },
+    {
+      "path": "starship/backgrounds/10-accretion-disk.webp",
+      "title": "Black Hole Accretion Disk Visualization",
+      "credit": "NASA’s Goddard Space Flight Center/Jeremy Schnittman",
+      "source": "https://svs.gsfc.nasa.gov/13326/",
+      "license": {
+        "name": "U.S. public domain"
+      },
+      "edits": "Extracted the first frame of the encoded loop as a lossless WebP fallback",
+      "companions": [
+        {
+          "path": "starship/backgrounds/loops/10-accretion-disk.mp4",
+          "kind": "loop",
+          "edits": "Encoded the original seamless motion in silent 1080p H.264 for Pelt"
+        }
+      ]
+    },
+    {
+      "path": "surveyor/backgrounds/6-us-survey.webp",
+      "title": "Map of United States, 1890 (14054006)",
+      "source": "https://commons.wikimedia.org/wiki/File:Map_of_United_States,_1890_%2814054006%29.jpg",
+      "credit": "John Wesley Powell / Henry Gannett",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "surveyor/backgrounds/7-geological-survey.webp",
+      "title": "United States Geological Survey Map Yosemite, Published 1958",
+      "source": "https://commons.wikimedia.org/wiki/File:United_States_Geological_Survey_Map_Yosemite,_Published_1958.jpg",
+      "credit": "United States Department of the Interior Geological Survey",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "surveyor/backgrounds/8-contour-sheet.webp",
+      "title": "Contour sheet",
+      "source": "https://commons.wikimedia.org/wiki/File:Department_of_the_Interior._U._S._Geological_Survey._Topographic_map_of_Yosemite_National_Park,_California_-_btv1b53189537b.jpg",
+      "credit": "Bibliothèque nationale de France",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "surveyor/backgrounds/9-engraving-progress.webp",
+      "title": "Map of the United States showing progress in preparation and engraving of topographic maps LOC 2017586275",
+      "source": "https://commons.wikimedia.org/wiki/File:Map_of_the_United_States_showing_progress_in_preparation_and_engraving_of_topographic_maps_LOC_2017586275.jpg",
+      "credit": "Geological Survey (U.S.); Gannett, Henry",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "surveyor/backgrounds/10-topographic-survey.webp",
+      "title": "1888 Topographic Survey Map of the United States - Geographicus - USA-topographcialsurvey-1888",
+      "source": "https://commons.wikimedia.org/wiki/File:1888_Topographic_Survey_Map_of_the_United_States_-_Geographicus_-_USA-topographcialsurvey-1888.jpg",
+      "credit": "United States Geological Survey",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "tokyo-night/backgrounds/4-rainy-crossing.webp",
+      "title": "Tokyo (16228516431)",
+      "source": "https://commons.wikimedia.org/wiki/File:Tokyo_%2816228516431%29.jpg",
+      "credit": "Moyan Brenn from Italy",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Cooled and darkened"
+    },
+    {
+      "path": "tokyo-night/backgrounds/6-shinjuku-street.webp",
+      "title": "A street of Shinjuku at night",
+      "source": "https://commons.wikimedia.org/wiki/File:A_street_of_Shinjuku_at_night.jpg",
+      "credit": "Carles Tomás Martí from Stockholm, Sverige",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Cooled and darkened"
+    },
+    {
+      "path": "tokyo-night/backgrounds/7-yasukuni-dori.webp",
+      "title": "Yasukuni-dori Avenue at night with vehicles and colorful neon street signs, Shinjuku, Tokyo, Japan",
+      "source": "https://commons.wikimedia.org/wiki/File:Yasukuni-dori_Avenue_at_night_with_vehicles_and_colorful_neon_street_signs,_Shinjuku,_Tokyo,_Japan.jpg",
+      "credit": "Basile Morin",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Cooled and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "tokyo-night/backgrounds/8-akihabara.webp",
+      "title": "Akihabara Night",
+      "source": "https://commons.wikimedia.org/wiki/File:Akihabara_Night.jpg",
+      "credit": "ElHeineken",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0"
+      },
+      "edits": "Cooled and darkened"
+    },
+    {
+      "path": "tokyo-night/backgrounds/9-shinjuku-blue-hour.webp",
+      "title": "Buildings with colorful neon street signs at blue hour, Shinjuku, Tokyo",
+      "source": "https://commons.wikimedia.org/wiki/File:Buildings_with_colorful_neon_street_signs_at_blue_hour,_Shinjuku,_Tokyo.jpg",
+      "credit": "Basile Morin",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Cooled and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "tokyo-night/backgrounds/10-city-at-dusk.webp",
+      "title": "City at sunset",
+      "credit": "anarres",
+      "source": "https://openclipart.org/detail/295553/city-at-sunset",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored the skyline in indigo, dusty pink, and warm window lights"
+    },
+    {
+      "path": "vantablack/backgrounds/6-totality.webp",
+      "title": "Total solar eclipse seen from behind the Moon, Artemis II HDR stack (Stefano Ivan Stinga)",
+      "source": "https://commons.wikimedia.org/wiki/File:Total_solar_eclipse_seen_from_behind_the_Moon,_Artemis_II_HDR_stack_%28Stefano_Ivan_Stinga%29.jpg",
+      "credit": "Images: NASA/Artemis II Crew. Processing: Stefano Ivan Stinga",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "vantablack/backgrounds/7-black-sheet.webp",
+      "title": "Sheet",
+      "source": "https://github.com/GNOME/gnome-backgrounds/blob/main/backgrounds/sheet-d.jxl",
+      "credit": "Jakub Steiner",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "edits": "Converted to dark grayscale. Wallpaper under the same license"
+    },
+    {
+      "path": "vantablack/backgrounds/8-solar-edge.webp",
+      "title": "Solar Eclipse Emergence from Orion",
+      "source": "https://images.nasa.gov/details/art002e009299",
+      "credit": "NASA",
+      "license": {
+        "name": "U.S. public domain"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "vantablack/backgrounds/9-lunar-terminator.webp",
+      "title": "Craters Along the Lunar Terminator",
+      "source": "https://images.nasa.gov/details/art002e014055",
+      "credit": "NASA",
+      "license": {
+        "name": "U.S. public domain"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "vantablack/backgrounds/10-crescent.webp",
+      "title": "Crescent Moon Ahead of Flyby",
+      "source": "https://images.nasa.gov/details/art002e019570",
+      "credit": "NASA",
+      "license": {
+        "name": "U.S. public domain"
+      },
+      "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "white/backgrounds/6-gypsum-ridge.webp",
+      "title": "Whitesands dune",
+      "source": "https://commons.wikimedia.org/wiki/File:Whitesands_dune.jpg",
+      "credit": "Ed Siasoco",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0"
+      },
+      "edits": "Converted to grayscale and brightened"
+    },
+    {
+      "path": "white/backgrounds/7-sand-ripples.webp",
+      "title": "Aerial view of dune field (fcae5621-155d-451f-67dc-d936ebc2e1bb)",
+      "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_dune_field_%28fcae5621-155d-451f-67dc-d936ebc2e1bb%29.jpg",
+      "credit": "NPS Photo",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Converted to grayscale and brightened"
+    },
+    {
+      "path": "white/backgrounds/8-footprints.webp",
+      "title": "Footprints",
+      "source": "https://commons.wikimedia.org/wiki/File:Fossilized_footprints_formed_in_the_gypsum_sand_are_very_fragile_and_require_careful_safeguarding_and_management_practices._More_%287ca78f86-8c1d-4762-9f32-f14c176a544b%29.jpg",
+      "credit": "NPS",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Converted to grayscale and brightened"
+    },
+    {
+      "path": "white/backgrounds/9-frozen-lake.webp",
+      "title": "Münster, Aasee -- 2019 -- 2817",
+      "source": "https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Aasee_--_2019_--_2817.jpg",
+      "credit": "Dietmar Rabich",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Converted to grayscale and brightened. Wallpaper under the same license"
+    },
+    {
+      "path": "white/backgrounds/10-white-concrete.webp",
+      "title": "Black & White Shapes of the ArtScience Museum (Unsplash)",
+      "source": "https://commons.wikimedia.org/wiki/File:Black_%26_White_Shapes_of_the_ArtScience_Museum_%28Unsplash%29.jpg",
+      "credit": "Friso Baaij boei",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      },
+      "edits": "Converted to grayscale and brightened"
+    }
+  ],
+  "licenseNotices": [
+    {
+      "license": "MIT",
+      "appliesTo": [
+        "catppuccin/backgrounds/8-mocha-lines.webp",
+        "catppuccin/backgrounds/10-flatppuccin.webp",
+        "catppuccin-latte/backgrounds/4-caffeine.webp"
+      ],
+      "text": "MIT License\n\nCopyright (c) 2022 daylin\nCopyright (c) 2021 Catppuccin\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    }
+  ]
+}
