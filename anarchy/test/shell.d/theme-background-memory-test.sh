@@ -102,6 +102,45 @@ set_theme "$theme_b"
 [[ ! -e $test_home/.local/state/anarchy/escaped ]] || fail "invalid theme names cannot escape the background state directory"
 pass "invalid theme names cannot escape the background state directory"
 
+# A custom theme that uses the same neutral for its accent and background
+# still gets distinct bands and a visible wordmark when set for the first time.
+if anarchy-cmd-present magick; then
+  probe="$test_home/.config/anarchy/themes/wallpaper-probe"
+  mkdir -p "$probe"
+  printf 'accent = "#767676"\nbackground = "#767676"\nforeground = "#ffffff"\n' >"$probe/colors.toml"
+  set_theme wallpaper-probe
+  python3 - "$current_state/theme/backgrounds/3-anarchy-all-striped.webp" <<'PY'
+from itertools import groupby
+from subprocess import check_output
+from sys import argv
+
+def gray_pixels(crop):
+  return check_output(["magick", argv[1], "-crop", crop, "-depth", "8", "gray:-"])
+
+def band_heights(pixels):
+  return [sum(1 for _ in band) for _, band in groupby(pixels)]
+
+edge = gray_pixels("1x2160+0+0")
+assert band_heights(edge) == [432] * 5, "canvas stripes have equal heights"
+background = edge[1080]
+mark = gray_pixels("1680x360+1080+900")
+rows = [set(mark[offset:offset + 1680]) - {background} for offset in range(0, len(mark), 1680)]
+assert all(len(row) == 1 for row in rows), "each wordmark row has one visible shade"
+shades = [row.pop() for row in rows]
+assert band_heights(shades) == [72] * 5, "wordmark bands have equal heights"
+
+# The center stripe and wordmark in this fixture are neutral sRGB colors.
+def luminance(gray):
+  channel = gray / 255
+  return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+for shade in set(shades):
+  low, high = sorted((luminance(shade), luminance(background)))
+  assert (high + 0.05) / (low + 0.05) >= 3, "each wordmark band contrasts with the stripe behind it"
+PY
+  pass "generated backgrounds have equal bands and a contrasting wordmark"
+fi
+
 # Interactive switches choose before swapping the staged theme into place.
 source <(awk '
   /^(theme_background_state_file|choose_theme_background|choose_staged_theme_background)\(\) \{/ { copying=1 }

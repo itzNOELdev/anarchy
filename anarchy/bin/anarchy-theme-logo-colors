@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 
-# anarchy:summary=Print the themed Anarchy logo's color for each of its 15 shading rows
-# anarchy:args=<accent>
+# anarchy:summary=Print the themed Anarchy logo or wallpaper colors
+# anarchy:args=<accent> | --wallpaper <accent> <background>
 # anarchy:hidden=true
 
 # The Anarchy logo is shaded from the accent in five horizontal bands, light
@@ -15,6 +15,9 @@ import re
 import sys
 
 BAND_FOR_ROW = (0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 4)
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+WALLPAPER_CONTRAST = 3.0
 
 
 def shade_bands(accent_hex: str) -> list[str]:
@@ -42,15 +45,73 @@ def shade_bands(accent_hex: str) -> list[str]:
   return bands
 
 
-def main() -> int:
-  accent_hex = sys.argv[1].lstrip("#").lower() if len(sys.argv) == 2 else ""
-  if not re.fullmatch(r"[0-9a-f]{6}", accent_hex):
-    print("Usage: anarchy-theme-logo-colors <accent as six hex digits>", file=sys.stderr)
-    return 1
+def mix(start, end, percent):
+  return tuple((a * (100 - percent) + b * percent + 50) // 100 for a, b in zip(start, end))
 
-  bands = shade_bands(accent_hex)
-  print("\n".join(bands[band] for band in BAND_FOR_ROW))
-  return 0
+
+def luminance(color):
+  def linear(channel):
+    channel /= 255
+    return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+  r, g, b = map(linear, color)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def wallpaper_colors(accent, background):
+  background_luminance = luminance(background) + 0.05
+  light_mark = 1.05 / background_luminance >= background_luminance / 0.05
+  ink, opposite = (WHITE, BLACK) if light_mark else (BLACK, WHITE)
+
+  # Bias the tint towards the ink so the stripes stay visible when a theme's
+  # accent and background are the same color.
+  tint = mix(accent, ink, 65)
+  weights = (24, 18, 12, 6, 0) if light_mark else (0, 6, 12, 18, 24)
+  stripes = [mix(background, tint, percent) for percent in weights]
+
+  # The 360px mark lies within the 432px center stripe. Its colors must also
+  # show on the solid canvas used by the first wallpaper.
+  center_luminance = luminance(stripes[2]) + 0.05
+  if light_mark:
+    limit = max(background_luminance, center_luminance) * WALLPAPER_CONTRAST
+  else:
+    limit = min(background_luminance, center_luminance) / WALLPAPER_CONTRAST
+
+  def visible(color):
+    value = luminance(color) + 0.05
+    return value >= limit if light_mark else value <= limit
+
+  def first_visible(start, end):
+    for percent in range(101):
+      color = mix(start, end, percent)
+      if visible(color):
+        return color
+    raise ValueError("wallpaper palette cannot reach the wordmark contrast target")
+
+  plain = first_visible(accent, ink)
+  softest = first_visible(opposite, plain)
+  strongest = mix(plain, ink, 65)
+  bands = [mix(softest, strongest, percent) for percent in (0, 25, 50, 75, 100)]
+  if light_mark:
+    bands.reverse()
+  return [f"#{bytes(color).hex()}" for color in (plain, *bands, *stripes)]
+
+
+def main() -> int:
+  args = sys.argv[1:]
+  wallpaper = len(args) == 3 and args[0] == "--wallpaper"
+  colors = [color.lstrip("#").lower() for color in (args[1:] if wallpaper else args)]
+  if len(colors) == (2 if wallpaper else 1) and all(re.fullmatch(r"[0-9a-f]{6}", color) for color in colors):
+    if wallpaper:
+      accent, background = map(bytes.fromhex, colors)
+      print("\n".join(wallpaper_colors(accent, background)))
+    else:
+      bands = shade_bands(colors[0])
+      print("\n".join(bands[band] for band in BAND_FOR_ROW))
+    return 0
+
+  print("Usage: anarchy-theme-logo-colors <accent> | --wallpaper <accent> <background>", file=sys.stderr)
+  return 1
 
 
 if __name__ == "__main__":
