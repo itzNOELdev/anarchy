@@ -109,31 +109,37 @@
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
-      "path": "brushed-steel/backgrounds/8-chrome-interior.webp",
-      "title": "Chrome Interior",
-      "source": "https://wallhaven.cc/w/k8jvm7",
+      "path": "brushed-steel/backgrounds/8-brushed-grain.webp",
+      "title": "Brushed Grain",
+      "source": "https://unsplash.com/photos/brushed-silver-metal-texture-with-horizontal-lines-u9enPDMCAVY",
+      "credit": "Logan Voss",
       "license": {
-        "name": "Unverified"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Cropped to 16:9 and converted to WebP. Original artist or publisher page listed by Wallhaven: https://x.com/aletiune/status/2099217550177677814"
+      "edits": "Cropped to 16:9 and converted to WebP."
     },
     {
-      "path": "brushed-steel/backgrounds/9-silver-assembly.webp",
-      "title": "Silver Assembly",
-      "source": "https://wallhaven.cc/w/rqwy9j",
+      "path": "brushed-steel/backgrounds/9-lathe-cut.webp",
+      "title": "Lathe Cut",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "Unverified"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "brushed-steel/backgrounds/10-blackened-steel.webp",
-      "title": "Blackened Steel",
-      "source": "https://wallhaven.cc/w/212ldx",
+      "path": "brushed-steel/backgrounds/10-folded-alloy.webp",
+      "title": "Folded Alloy",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "Unverified"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme. Original artist or publisher page listed by Wallhaven: https://www.behance.net/robinvanderwal1"
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "catppuccin/backgrounds/5-arcane.webp",
@@ -455,12 +461,13 @@
       "edits": "Fitted artwork to a 16:9 canvas; converted to WebP."
     },
     {
-      "path": "dragonfruit/backgrounds/7-pitaya-slice.webp",
-      "title": "Pitaya Slice",
-      "source": "https://commons.wikimedia.org/wiki/File:Dragon_fruit_deep_red_purple.jpg",
+      "path": "dragonfruit/backgrounds/7-pitaya-seed-macro.webp",
+      "title": "Pitaya Seed Macro",
+      "source": "https://unsplash.com/photos/dragon-fruit-in-close-up-photography-fbf1ELos8ek",
+      "credit": "Glen Carrie",
       "license": {
-        "name": "CC BY-SA 4.0",
-        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
@@ -1374,24 +1381,48 @@
       "edits": "Converted to slate-blue monochrome. Wallpaper under the same license"
     },
     {
-      "path": "miasma/backgrounds/6-cypress-water.webp",
-      "title": "Cypress swamp - DPLA - ae1683b7d9e875bb021b837568df8e0c",
-      "source": "https://commons.wikimedia.org/wiki/File:Cypress_swamp_-_DPLA_-_ae1683b7d9e875bb021b837568df8e0c.jpg",
-      "credit": "Department of the Interior. U.S. Fish and Wildlife Service. National Conservation Training Center. 10/1997-8888",
+      "path": "miasma/backgrounds/4-cypress-shallows.webp",
+      "title": "Cypress Shallows",
+      "source": "https://unsplash.com/photos/dense-swamp-with-cypress-trees-and-moss-covered-water-6lDL1hZ3gC0",
+      "credit": "Intricate Explorer",
       "license": {
-        "name": "Public domain"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Muted and darkened with an Everforest tint"
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
-      "path": "miasma/backgrounds/7-cypress-marsh.webp",
-      "title": "Cypress Swamp - DPLA - 70f198eb08a32ca3877f69faaf43004b",
-      "source": "https://commons.wikimedia.org/wiki/File:Cypress_Swamp_-_DPLA_-_70f198eb08a32ca3877f69faaf43004b.jpg",
-      "credit": "Department of the Interior. U.S. Fish and Wildlife Service. National Conservation Training Center. 10/1997-8888",
+      "path": "miasma/backgrounds/5-blackwater-reeds.webp",
+      "title": "Blackwater Reeds",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "Public domain"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Muted and darkened with an Everforest tint"
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "miasma/backgrounds/6-flooded-cypress.webp",
+      "title": "Flooded Cypress",
+      "source": "https://unsplash.com/photos/cypress-trees-reflected-in-dark-swamp-water-y56UBIvapFY",
+      "credit": "Valeriia Neganova",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "miasma/backgrounds/7-tangled-roots.webp",
+      "title": "Tangled Roots",
+      "source": "https://unsplash.com/photos/the-roots-of-a-tree-are-covered-in-moss-sKBPQFnKXh0",
+      "credit": "Eric Prouzet",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "miasma/backgrounds/8-congaree.webp",
@@ -1404,15 +1435,15 @@
       "edits": "Muted and darkened with an Everforest tint"
     },
     {
-      "path": "miasma/backgrounds/9-cypress-floor.webp",
-      "title": "Bald Cypress swamp and Spanish Moss",
-      "source": "https://commons.wikimedia.org/wiki/File:Bald_Cypress_swamp_and_Spanish_Moss.jpg",
-      "credit": "Lago Mar",
+      "path": "miasma/backgrounds/9-marsh-contours.webp",
+      "title": "Marsh Contours",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "CC BY-SA 3.0",
-        "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Muted and darkened with an Everforest tint. Wallpaper under the same license"
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "miasma/backgrounds/10-gothic-forest.webp",
@@ -2004,25 +2035,26 @@
       "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "peach-fuzz/backgrounds/5-peach-cumulus.webp",
-      "title": "Peach Cumulus",
-      "source": "https://commons.wikimedia.org/wiki/File:Pink-orange_sunset.jpg",
+      "path": "peach-fuzz/backgrounds/5-peach-cloud-streaks.webp",
+      "title": "Peach Cloud Streaks",
+      "source": "https://unsplash.com/photos/soft-pink-and-orange-clouds-in-a-pastel-sky-A3u8Ugv1EAw",
+      "credit": "Scott Goodwill",
       "license": {
-        "name": "CC BY 2.0",
-        "url": "https://creativecommons.org/licenses/by/2.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
-      "path": "peach-fuzz/backgrounds/6-evening-pastel.webp",
-      "title": "Evening Pastel",
-      "source": "https://clevelandart.org/art/2014.2",
-      "credit": "Claude-Emile Schuffenecker (French, 1851–1934), The Cleveland Museum of Art",
+      "path": "peach-fuzz/backgrounds/6-afterglow-print.webp",
+      "title": "Afterglow Print",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "peach-fuzz/backgrounds/7-ribbon-sky.webp",
@@ -2047,24 +2079,24 @@
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
-      "path": "peach-fuzz/backgrounds/9-warm-riverbank.webp",
-      "title": "Warm Riverbank",
-      "source": "https://clevelandart.org/art/1980.269",
-      "credit": "Léon Augustin Lhermitte (French, 1844–1925), The Cleveland Museum of Art",
+      "path": "peach-fuzz/backgrounds/9-satin-sky.webp",
+      "title": "Satin Sky",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "peach-fuzz/backgrounds/10-muted-landscape.webp",
-      "title": "Muted Landscape",
-      "source": "https://clevelandart.org/art/2016.269",
-      "credit": "Claude-Emile Schuffenecker (French, 1851–1934), The Cleveland Museum of Art",
+      "path": "peach-fuzz/backgrounds/10-pastel-glass.webp",
+      "title": "Pastel Glass",
+      "source": "https://unsplash.com/photos/abstract-pastel-curves-with-orange-and-purple-light-v9m4LaVHe7c",
+      "credit": "Micke Lindström",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
@@ -2590,6 +2622,28 @@
       "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
+      "path": "solitude/backgrounds/4-concrete-jetty.webp",
+      "title": "Concrete Jetty",
+      "source": "https://unsplash.com/photos/people-on-concrete-piers-at-sea-Mh0ICaPEqPo",
+      "credit": "E Vos",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "solitude/backgrounds/5-beneath-the-pier.webp",
+      "title": "Beneath The Pier",
+      "source": "https://unsplash.com/photos/underneath-a-wooden-pier-with-a-vanishing-point-PFFqWEdOIxo",
+      "credit": "the iop",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
       "path": "solitude/backgrounds/6-moonlit-cabin.webp",
       "title": "Day & Night Mountain Scene",
       "source": "https://commons.wikimedia.org/wiki/File:Day_%26_Night_Mountain_Scene.svg",
@@ -2623,15 +2677,15 @@
       "edits": "Converted to grayscale and darkened"
     },
     {
-      "path": "solitude/backgrounds/9-low-tide.webp",
-      "title": "1906 Peter Iredale shipwreck in Fort Stevens State Park",
-      "source": "https://commons.wikimedia.org/w/index.php?curid=190549789",
-      "credit": "Rick Obst",
+      "path": "solitude/backgrounds/9-bridge-silhouette.webp",
+      "title": "Bridge Silhouette",
+      "source": "https://unsplash.com/photos/silhouette-of-a-modern-bridge-over-water-at-dusk-_15oTeYz1t0",
+      "credit": "Sean Wang",
       "license": {
-        "name": "CC BY 4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Converted to grayscale and darkened"
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "solitude/backgrounds/10-lone-tree-at-night.webp",
@@ -2710,35 +2764,37 @@
       "credit": "A.Savin (embedded image credit)"
     },
     {
-      "path": "sulfur/backgrounds/5-mineral-pools.webp",
-      "title": "Mineral Pools",
-      "source": "Locally installed Omarchy Sulfur theme",
+      "path": "sulfur/backgrounds/5-sulfur-crystals.webp",
+      "title": "Sulfur Crystals",
+      "source": "https://unsplash.com/photos/bright-yellow-sulfur-crystals-909wZbUI0Vk",
+      "credit": "avansear",
       "license": {
-        "name": "Unverified"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+      "edits": "Cropped to 16:9 and converted to WebP."
     },
     {
-      "path": "sulfur/backgrounds/6-dallol-from-above.webp",
-      "title": "Dallol From Above",
-      "source": "https://commons.wikimedia.org/wiki/File:Ethiopia_-_Dallol.jpg",
+      "path": "sulfur/backgrounds/6-crystal-cleavage.webp",
+      "title": "Crystal Cleavage",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "CC BY-SA 4.0",
-        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP. Wallpaper under the same license.",
-      "credit": "Thomas Fuhrmann"
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "sulfur/backgrounds/7-mammoth-terraces.webp",
-      "title": "Mammoth Hot Springs at Yellowstone",
-      "credit": "Kecey Shen",
-      "source": "https://commons.wikimedia.org/wiki/File:Mammoth_Hot_Springs_at_Yellowstone.jpg",
+      "path": "sulfur/backgrounds/7-volcanic-deposits.webp",
+      "title": "Volcanic Deposits",
+      "source": "https://unsplash.com/photos/dark-rough-surface-covered-in-yellow-and-white-granular-deposits-7Ocj2fR2vHQ",
+      "credit": "Ahmet Yüksek ✪",
       "license": {
-        "name": "CC BY-SA 4.0",
-        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Cropped and softened the photograph toward pale sulfur yellow. Wallpaper under the same license."
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "sulfur/backgrounds/8-hot-springs-watercolor.webp",
@@ -2751,26 +2807,26 @@
       "edits": "Cropped the painting and warmed its yellow tones."
     },
     {
-      "path": "sulfur/backgrounds/9-dune-lines.webp",
-      "title": "Sand dunes",
-      "credit": "Firkin",
-      "source": "https://openclipart.org/detail/282503/sand-dunes",
+      "path": "sulfur/backgrounds/9-geothermal-edge.webp",
+      "title": "Geothermal Edge",
+      "source": "https://unsplash.com/photos/colorful-mineral-deposits-around-a-hot-spring-pool-2Cd5eG1O8X0",
+      "credit": "Dennis Zhang",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Rendered the dune vector in sandstone tones."
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
-      "path": "sulfur/backgrounds/10-ochre-sun.webp",
-      "title": "Landscape",
-      "credit": "klsgfx",
-      "source": "https://openclipart.org/detail/303084/landscape",
+      "path": "sulfur/backgrounds/10-sulfur-deposits.webp",
+      "title": "Sulfur Deposits",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
       },
-      "edits": "Trimmed the vector edges and recolored the scene in muted ochre."
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "surveyor/backgrounds/6-us-survey.webp",
