@@ -1,6 +1,76 @@
 {
   "wallpapers": [
     {
+      "path": "blueprint/backgrounds/4-folded-metal.webp",
+      "title": "Folded Metal",
+      "source": "Locally installed Omarchy Blueprint theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "blueprint/backgrounds/5-steel-trusses.webp",
+      "title": "Steel Trusses",
+      "source": "Locally installed Omarchy Blueprint theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "blueprint/backgrounds/6-geodesic-grid.webp",
+      "title": "Geodesic Grid",
+      "source": "Locally installed Omarchy Blueprint theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "blueprint/backgrounds/7-new-london-bridge.webp",
+      "title": "New London Bridge",
+      "credit": "Print made by: Robert Martin After: Sir John Rennie",
+      "source": "https://commons.wikimedia.org/wiki/File:New_London_Bridge_(BM_1880,1113.1586).jpg",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Trimmed the paper edges, tinted the engraving blue, and placed it on a light field."
+    },
+    {
+      "path": "blueprint/backgrounds/8-elementary-forms.webp",
+      "title": "Elementary forms in architecture",
+      "credit": "Firkin",
+      "source": "https://openclipart.org/detail/295851/elementary-forms-in-architecture",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Rendered the architectural vector in Blueprint blues."
+    },
+    {
+      "path": "blueprint/backgrounds/9-glass-and-steel.webp",
+      "title": "Glass and Steel",
+      "credit": "Martin Kopta",
+      "source": "https://commons.wikimedia.org/wiki/File:Glass_And_Steel_(221410203).jpeg",
+      "license": {
+        "name": "CC BY 3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0"
+      },
+      "edits": "Recolored the photograph in slate blue."
+    },
+    {
+      "path": "blueprint/backgrounds/10-faceted-blue.webp",
+      "title": "Blue low poly pattern",
+      "credit": "liftarn",
+      "source": "https://openclipart.org/detail/322691/blue-low-poly-pattern",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Rendered the vector in softer Blueprint blues."
+    },
+    {
       "path": "catppuccin/backgrounds/5-arcane.webp",
       "title": "Arcane",
       "source": "https://wallhaven.cc/",
@@ -852,6 +922,76 @@
       "edits": "Recolored to muted olive and charcoal"
     },
     {
+      "path": "night-bloom/backgrounds/4-iris-pond.webp",
+      "title": "Iris Pond",
+      "source": "Locally installed Omarchy Night Bloom theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "night-bloom/backgrounds/5-violet-dewdrop.webp",
+      "title": "Violet Dewdrop",
+      "source": "Locally installed Omarchy Night Bloom theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "night-bloom/backgrounds/6-iris-grove.webp",
+      "title": "Iris Grove",
+      "source": "Locally installed Omarchy Night Bloom theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "night-bloom/backgrounds/7-irises.webp",
+      "title": "Irises",
+      "credit": "Vincent van Gogh",
+      "source": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Irises_(1889).jpg",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Cropped the painting and softened the colors for Night Bloom."
+    },
+    {
+      "path": "night-bloom/backgrounds/8-purple-iris.webp",
+      "title": "Purple iris",
+      "credit": "Oleg Yunakov / CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Purple_iris_flower.JPG",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Cropped and darkened the photograph. Wallpaper under the same license."
+    },
+    {
+      "path": "night-bloom/backgrounds/9-floral-crescent.webp",
+      "title": "Floral Crescent Moon Mark II",
+      "credit": "GDJ",
+      "source": "https://openclipart.org/detail/251334/floral-crescent-moon-mark-ii",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored the floral vector in violet."
+    },
+    {
+      "path": "night-bloom/backgrounds/10-moon-garden.webp",
+      "title": "Landscape 10042019",
+      "credit": "Almeidah",
+      "source": "https://openclipart.org/detail/318194/landscape10042019",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Rendered the vector and shifted it toward a deeper plum."
+    },
+    {
       "path": "nord/backgrounds/6-lofoten-ridge.webp",
       "title": "Winter landscape on Lofoten, Norway",
       "source": "https://commons.wikimedia.org/wiki/File:Winter_landscape_on_Lofoten,_Norway.jpg",
@@ -899,6 +1039,76 @@
         "name": "Unverified"
       },
       "edits": "Converted from PNG to WebP and compressed."
+    },
+    {
+      "path": "oxide/backgrounds/4-ribbed-enamel.webp",
+      "title": "Ribbed Enamel",
+      "source": "Locally installed Omarchy Oxide theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "oxide/backgrounds/5-rose-courtyard.webp",
+      "title": "Rose Courtyard",
+      "source": "Locally installed Omarchy Oxide theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "oxide/backgrounds/6-pink-lintel.webp",
+      "title": "Pink Lintel",
+      "source": "Locally installed Omarchy Oxide theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "oxide/backgrounds/7-red-balloon.webp",
+      "title": "Red Balloon",
+      "credit": "Paul Klee",
+      "source": "https://commons.wikimedia.org/wiki/File:Red_Balloon.JPG",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Trimmed the scan margins and softened the colors for Oxide."
+    },
+    {
+      "path": "oxide/backgrounds/8-enamel-wave.webp",
+      "title": "Abstract shapes",
+      "credit": "leandrosciola",
+      "source": "https://openclipart.org/detail/345192/abstract-shapes",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored the vector in muted enamel pink."
+    },
+    {
+      "path": "oxide/backgrounds/9-faceted-clay.webp",
+      "title": "Abstract Colorful Geometric Background",
+      "credit": "dominoc",
+      "source": "https://openclipart.org/detail/318138/abstract-colorful-geometric-background",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored the geometric pattern in muted clay pink."
+    },
+    {
+      "path": "oxide/backgrounds/10-sandstone-folds.webp",
+      "title": "Eroded sandstone in Antelope Canyon",
+      "credit": "Paul Van Cotthem paulvancotthem",
+      "source": "https://commons.wikimedia.org/wiki/File:Eroded_sandstone_in_the_Antelope_Canyon_(Unsplash).jpg",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      },
+      "edits": "Cropped and desaturated the sandstone toward Oxide pinks."
     },
     {
       "path": "retro-82/backgrounds/6-stardust.webp",
@@ -1128,6 +1338,77 @@
       "edits": "Recolored the botanical linework in muted rose"
     },
     {
+      "path": "sea-glass/backgrounds/4-rippled-shallows.webp",
+      "title": "Rippled Shallows",
+      "source": "Locally installed Omarchy Sea Glass theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "sea-glass/backgrounds/5-turquoise-cove.webp",
+      "title": "Turquoise Cove",
+      "source": "Locally installed Omarchy Sea Glass theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "sea-glass/backgrounds/6-tidal-islands.webp",
+      "title": "Tidal Islands",
+      "source": "Locally installed Omarchy Sea Glass theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "sea-glass/backgrounds/7-providenciales.webp",
+      "title": "Turquoise shallows off Providenciales",
+      "credit": "Caicos Rentals (https://caicosrentals.com)",
+      "source": "https://commons.wikimedia.org/wiki/File:Turquoise_shallows_off_Providenciales,_Turks_and_Caicos_Islands,_2026_-_24.jpg",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0"
+      },
+      "edits": "Cropped and softened the original colors."
+    },
+    {
+      "path": "sea-glass/backgrounds/8-glass-wave.webp",
+      "title": "Ocean Wave 2",
+      "credit": "cgillis73",
+      "source": "https://openclipart.org/detail/120649/ocean-wave-2-by-cgillis73",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Rendered the vector in Sea Glass greens."
+    },
+    {
+      "path": "sea-glass/backgrounds/9-digital-islands.webp",
+      "title": "Digital Islands",
+      "credit": "j4p4n",
+      "source": "https://openclipart.org/detail/353656/digital-islands",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Recolored the vector in muted turquoise."
+    },
+    {
+      "path": "sea-glass/backgrounds/10-shellfish-at-low-tide.webp",
+      "title": "Gathering Shellfish at Low Tide at Susaki",
+      "credit": "Utagawa Hiroshige (Japanese, 1797–1858), The Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1985.315",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Trimmed the print borders and softened the colors toward Sea Glass greens."
+    },
+    {
       "path": "solitude/backgrounds/6-moonlit-cabin.webp",
       "title": "Day & Night Mountain Scene",
       "source": "https://commons.wikimedia.org/wiki/File:Day_%26_Night_Mountain_Scene.svg",
@@ -1236,6 +1517,79 @@
           "edits": "Encoded the original seamless motion in silent 1080p H.264 for Pelt"
         }
       ]
+    },
+    {
+      "path": "sulfur/backgrounds/4-dallol-terraces.webp",
+      "title": "Dallol Terraces",
+      "source": "Locally installed Omarchy Sulfur theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP.",
+      "credit": "A.Savin (embedded image credit)"
+    },
+    {
+      "path": "sulfur/backgrounds/5-mineral-pools.webp",
+      "title": "Mineral Pools",
+      "source": "Locally installed Omarchy Sulfur theme",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP."
+    },
+    {
+      "path": "sulfur/backgrounds/6-dallol-from-above.webp",
+      "title": "Dallol From Above",
+      "source": "https://commons.wikimedia.org/wiki/File:Ethiopia_-_Dallol.jpg",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Imported from the installed Omarchy theme and converted to 16:9 WebP. Wallpaper under the same license.",
+      "credit": "Thomas Fuhrmann"
+    },
+    {
+      "path": "sulfur/backgrounds/7-mammoth-terraces.webp",
+      "title": "Mammoth Hot Springs at Yellowstone",
+      "credit": "Kecey Shen",
+      "source": "https://commons.wikimedia.org/wiki/File:Mammoth_Hot_Springs_at_Yellowstone.jpg",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "edits": "Cropped and softened the photograph toward pale sulfur yellow. Wallpaper under the same license."
+    },
+    {
+      "path": "sulfur/backgrounds/8-hot-springs-watercolor.webp",
+      "title": "Great Blue Spring of the Lower Geyser Basin",
+      "credit": "Thomas Moran",
+      "source": "https://commons.wikimedia.org/wiki/File:Thomas_Moran_-_Great_Blue_Spring_of_the_Lower_Geyser_Basin,_Firehole_River,_Yellowstone_(1872).jpg",
+      "license": {
+        "name": "Public domain"
+      },
+      "edits": "Cropped the painting and warmed its yellow tones."
+    },
+    {
+      "path": "sulfur/backgrounds/9-dune-lines.webp",
+      "title": "Sand dunes",
+      "credit": "Firkin",
+      "source": "https://openclipart.org/detail/282503/sand-dunes",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Rendered the dune vector in sandstone tones."
+    },
+    {
+      "path": "sulfur/backgrounds/10-ochre-sun.webp",
+      "title": "Landscape",
+      "credit": "klsgfx",
+      "source": "https://openclipart.org/detail/303084/landscape",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Trimmed the vector edges and recolored the scene in muted ochre."
     },
     {
       "path": "surveyor/backgrounds/6-us-survey.webp",
