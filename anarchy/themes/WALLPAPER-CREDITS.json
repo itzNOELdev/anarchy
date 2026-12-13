@@ -71,6 +71,71 @@
       "edits": "Rendered the vector in softer Blueprint blues."
     },
     {
+      "path": "brushed-steel/backgrounds/4-brushed-segments.webp",
+      "title": "Brushed Segments",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "brushed-steel/backgrounds/5-facade-geometry.webp",
+      "title": "Facade Geometry",
+      "source": "https://wallhaven.cc/w/x6q913",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "brushed-steel/backgrounds/6-machined-ribbons.webp",
+      "title": "Machined Ribbons",
+      "source": "https://wallhaven.cc/w/yxz687",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "brushed-steel/backgrounds/7-steel-and-signal-red.webp",
+      "title": "Steel And Signal Red",
+      "source": "https://wallhaven.cc/w/83x7yo",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "brushed-steel/backgrounds/8-chrome-interior.webp",
+      "title": "Chrome Interior",
+      "source": "https://wallhaven.cc/w/k8jvm7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Original artist or publisher page listed by Wallhaven: https://x.com/aletiune/status/2099217550177677814"
+    },
+    {
+      "path": "brushed-steel/backgrounds/9-silver-assembly.webp",
+      "title": "Silver Assembly",
+      "source": "https://wallhaven.cc/w/rqwy9j",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "brushed-steel/backgrounds/10-blackened-steel.webp",
+      "title": "Blackened Steel",
+      "source": "https://wallhaven.cc/w/212ldx",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme. Original artist or publisher page listed by Wallhaven: https://www.behance.net/robinvanderwal1"
+    },
+    {
       "path": "catppuccin/backgrounds/5-arcane.webp",
       "title": "Arcane",
       "source": "https://wallhaven.cc/",
@@ -201,6 +266,159 @@
         "url": "https://creativecommons.org/licenses/by/2.0"
       },
       "edits": "Softened saturation and lightened"
+    },
+    {
+      "path": "crosswalk/backgrounds/4-zebra-stripes.webp",
+      "title": "Zebra Stripes",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "crosswalk/backgrounds/5-shibuya-pavement.webp",
+      "title": "Shibuya Pavement",
+      "source": "https://unsplash.com/photos/shibuya-crossing-intersection-in-tokyo-hxljyb0f47M",
+      "credit": "Stefan Szankowski",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "crosswalk/backgrounds/6-detour.webp",
+      "title": "Detour",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "crosswalk/backgrounds/7-pedestrian-diagonal.webp",
+      "title": "Pedestrian Diagonal",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "crosswalk/backgrounds/8-shibuya-at-street-level.webp",
+      "title": "Shibuya At Street Level",
+      "source": "https://unsplash.com/photos/crowded-shibuya-crossing-with-traffic-and-pedestrians-cakin5LRonI",
+      "credit": "Yosuke Ota",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "crosswalk/backgrounds/9-orange-lanes.webp",
+      "title": "Orange Lanes",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "crosswalk/backgrounds/10-street-grid-at-night.webp",
+      "title": "Street Grid At Night",
+      "source": "https://unsplash.com/photos/an-aerial-view-of-a-city-at-night-zr52gGznHiU",
+      "credit": "Jivan Garcha",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "dragonfruit/backgrounds/4-split-pitaya.webp",
+      "title": "Split Pitaya",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "dragonfruit/backgrounds/5-pitaya-harvest.webp",
+      "title": "Pitaya Harvest",
+      "source": "https://wordpress.org/photos/photo/28864bd3e2/",
+      "credit": "Nilo Velez",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "dragonfruit/backgrounds/6-pitaya-print.webp",
+      "title": "Pitaya Print",
+      "source": "https://openclipart.org/detail/170509/dragon-fruit",
+      "credit": "ycteo",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP."
+    },
+    {
+      "path": "dragonfruit/backgrounds/7-pitaya-slice.webp",
+      "title": "Pitaya Slice",
+      "source": "https://commons.wikimedia.org/wiki/File:Dragon_fruit_deep_red_purple.jpg",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "dragonfruit/backgrounds/8-magenta-seeds.webp",
+      "title": "Magenta Seeds",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "dragonfruit/backgrounds/9-pitaya-halftone.webp",
+      "title": "Pitaya Halftone",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "dragonfruit/backgrounds/10-raspberry-check.webp",
+      "title": "Raspberry Check",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "ethereal/backgrounds/5-pillars.webp",
@@ -390,6 +608,83 @@
       "edits": "Cropped away scan margins"
     },
     {
+      "path": "glacier/backgrounds/4-blue-crevasse.webp",
+      "title": "Blue Crevasse",
+      "source": "https://unsplash.com/photos/close-up-of-a-glacier-with-blue-ice-formations-DM4OBp2ROgU",
+      "credit": "Tomasz Kotarski",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "glacier/backgrounds/5-ice-facets.webp",
+      "title": "Ice Facets",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "glacier/backgrounds/6-glacial-moraine.webp",
+      "title": "Glacial Moraine",
+      "source": "https://wordpress.org/photos/photo/88969efab1/",
+      "credit": "Jos Velasco",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "glacier/backgrounds/7-ice-folds.webp",
+      "title": "Ice Folds",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "glacier/backgrounds/8-glacial-survey.webp",
+      "title": "Glacial Survey",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "glacier/backgrounds/9-grindelwald-snow.webp",
+      "title": "Grindelwald Snow",
+      "source": "https://clevelandart.org/art/1981.26",
+      "credit": "Joseph Anton Koch (Austrian, 1768–1839), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "glacier/backgrounds/10-nineteenth-century-glacier.webp",
+      "title": "Nineteenth Century Glacier",
+      "source": "https://clevelandart.org/art/2022.349",
+      "credit": "Adolphe Braun (French, 1812–1877), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
       "path": "gruvbox/backgrounds/5-knight.webp",
       "title": "Knight",
       "source": "https://wallhaven.cc/",
@@ -519,6 +814,229 @@
         "url": "https://creativecommons.org/licenses/by-sa/3.0/"
       },
       "edits": "Converted to green-tinted monochrome and darkened. Wallpaper under the same license"
+    },
+    {
+      "path": "hadal/backgrounds/4-coral-jellyfish.webp",
+      "title": "Coral Jellyfish",
+      "source": "https://unsplash.com/photos/pink-jellyfish-swimming-underwater-_E-LPDWTr_c",
+      "credit": "Chitbhanu Singh",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "hadal/backgrounds/5-submerged-wreck.webp",
+      "title": "Submerged Wreck",
+      "source": "https://wallhaven.cc/w/l83m1p",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Original artist or publisher page listed by Wallhaven: https://www.artstation.com/artwork/RnRbgv"
+    },
+    {
+      "path": "hadal/backgrounds/6-jellyfish-engraving.webp",
+      "title": "Jellyfish Engraving",
+      "source": "https://openclipart.org/detail/308828/classic-jellyfish",
+      "credit": "j4p4n",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "hadal/backgrounds/7-observation-port.webp",
+      "title": "Observation Port",
+      "source": "https://wallhaven.cc/w/6ll7k6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Original artist or publisher page listed by Wallhaven: https://x.com/Crain1Art/status/1916244369927016667?s=20"
+    },
+    {
+      "path": "hadal/backgrounds/8-blue-bioluminescence.webp",
+      "title": "Blue Bioluminescence",
+      "source": "https://unsplash.com/photos/blue-jellyfish-in-water-with-black-background-n7u7D_AgkOI",
+      "credit": "Florian Olivo",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "hadal/backgrounds/9-sonar-network.webp",
+      "title": "Sonar Network",
+      "source": "https://wallhaven.cc/w/ey6k28",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "hadal/backgrounds/10-jellyfish-drift.webp",
+      "title": "Jellyfish Drift",
+      "source": "https://wallhaven.cc/w/powqje",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme. Original artist or publisher page listed by Wallhaven: https://x.com/zzccwqjy/status/2034490980112671122?s=20"
+    },
+    {
+      "path": "hardcourt/backgrounds/4-court-lines.webp",
+      "title": "Court Lines",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "hardcourt/backgrounds/5-aerial-courts.webp",
+      "title": "Aerial Courts",
+      "source": "https://unsplash.com/photos/aerial-view-of-two-tennis-courts-surrounded-by-trees-TuHDlIYuKv0",
+      "credit": "Aleksandr Galichkin",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "hardcourt/backgrounds/6-match-ball.webp",
+      "title": "Match Ball",
+      "source": "https://openclipart.org/detail/21825/tennis-ball",
+      "credit": "Chrisdesign",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP."
+    },
+    {
+      "path": "hardcourt/backgrounds/7-dusk-courts.webp",
+      "title": "Dusk Courts",
+      "source": "https://unsplash.com/photos/aerial-view-of-multiple-tennis-courts-at-dusk-U3LuLrB4brU",
+      "credit": "Arthur Charles Pratt",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "hardcourt/backgrounds/8-grass-court-stripes.webp",
+      "title": "Grass Court Stripes",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "hardcourt/backgrounds/9-court-engraving.webp",
+      "title": "Court Engraving",
+      "source": "https://clevelandart.org/art/1937.508",
+      "credit": "George Bellows (American, 1882–1925), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "hardcourt/backgrounds/10-green-court.webp",
+      "title": "Green Court",
+      "source": "https://openclipart.org/detail/147127/tennis-court-by-netalloy",
+      "credit": "netalloy",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP."
+    },
+    {
+      "path": "herbarium/backgrounds/4-fern-study.webp",
+      "title": "Fern Study",
+      "source": "https://clevelandart.org/art/1988.238",
+      "credit": "Frank Meadow Sutcliffe (British, 1853–1941), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "herbarium/backgrounds/5-botanical-studies.webp",
+      "title": "Botanical Studies",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "herbarium/backgrounds/6-fern-cyanotype.webp",
+      "title": "Fern Cyanotype",
+      "source": "https://clevelandart.org/art/1995.26",
+      "credit": "Anna Atkins (British, 1799–1871), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "herbarium/backgrounds/7-american-cowslip.webp",
+      "title": "American Cowslip",
+      "source": "https://clevelandart.org/art/1952.213",
+      "credit": "Thomas Warner (English, active 1790–1828), Peter Charles Henderson (British, 1771–1829), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "herbarium/backgrounds/8-specimen-press.webp",
+      "title": "Specimen Press",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "herbarium/backgrounds/9-botanical-expedition.webp",
+      "title": "Botanical Expedition",
+      "source": "https://clevelandart.org/art/1955.479",
+      "credit": "Joseph Constantine Stadler (German, active 1780–1822), Philip Reinagle (British, 1749–1833), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "herbarium/backgrounds/10-fern-burners.webp",
+      "title": "Fern Burners",
+      "source": "https://clevelandart.org/art/2014.708.h",
+      "credit": "Auguste Louis Lepère (French, 1849–1918), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "jade-horse/backgrounds/6-karst-river.webp",
@@ -922,6 +1440,83 @@
       "edits": "Recolored to muted olive and charcoal"
     },
     {
+      "path": "newsprint/backgrounds/4-letterpress-grid.webp",
+      "title": "Letterpress Grid",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "newsprint/backgrounds/5-la-caricature.webp",
+      "title": "La Caricature",
+      "source": "https://clevelandart.org/art/2000.97",
+      "credit": "José Guadalupe Posada (Mexican, 1852–1913), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "newsprint/backgrounds/6-spot-red.webp",
+      "title": "Spot Red",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "newsprint/backgrounds/7-double-page.webp",
+      "title": "Double Page",
+      "source": "https://clevelandart.org/art/2016.247",
+      "credit": "Théophile Alexandre Steinlen (Swiss, 1859–1923), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "newsprint/backgrounds/8-broadsheet-satire.webp",
+      "title": "Broadsheet Satire",
+      "source": "https://clevelandart.org/art/2026.21",
+      "credit": "Romeyn de Hooghe (Dutch, 1645–1708), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "newsprint/backgrounds/9-engraved-sermon.webp",
+      "title": "Engraved Sermon",
+      "source": "https://clevelandart.org/art/1941.135",
+      "credit": "James McNeill Whistler (American, 1834–1903), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "newsprint/backgrounds/10-spot-color-frontispiece.webp",
+      "title": "Spot Color Frontispiece",
+      "source": "https://clevelandart.org/art/2017.275",
+      "credit": "Lucas Cranach the Younger (German, 1515–1586), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
       "path": "night-bloom/backgrounds/4-iris-pond.webp",
       "title": "Iris Pond",
       "source": "Locally installed Omarchy Night Bloom theme",
@@ -992,6 +1587,73 @@
       "edits": "Rendered the vector and shifted it toward a deeper plum."
     },
     {
+      "path": "nightwire/backgrounds/4-neon-market.webp",
+      "title": "Neon Market",
+      "source": "https://wallhaven.cc/w/o3ly8p",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Original artist or publisher page listed by Wallhaven: https://www.pixiv.net/users/6555095"
+    },
+    {
+      "path": "nightwire/backgrounds/5-neon-switchyard.webp",
+      "title": "Neon Switchyard",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "nightwire/backgrounds/6-ultraviolet-station.webp",
+      "title": "Ultraviolet Station",
+      "source": "https://wallhaven.cc/w/x6o5ro",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "nightwire/backgrounds/7-midnight-motel.webp",
+      "title": "Midnight Motel",
+      "source": "https://wallhaven.cc/w/73r8ze",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme. Original artist or publisher page listed by Wallhaven: https://www.artstation.com/lenafay"
+    },
+    {
+      "path": "nightwire/backgrounds/8-neon-drive.webp",
+      "title": "Neon Drive",
+      "source": "https://wallhaven.cc/w/83dpz2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Original artist or publisher page listed by Wallhaven: https://www.behance.net/romaintrystram"
+    },
+    {
+      "path": "nightwire/backgrounds/9-magenta-skyline.webp",
+      "title": "Magenta Skyline",
+      "source": "https://wallhaven.cc/w/vm777l",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "nightwire/backgrounds/10-night-transit.webp",
+      "title": "Night Transit",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
       "path": "nord/backgrounds/6-lofoten-ridge.webp",
       "title": "Winter landscape on Lofoten, Norway",
       "source": "https://commons.wikimedia.org/wiki/File:Winter_landscape_on_Lofoten,_Norway.jpg",
@@ -1039,6 +1701,233 @@
         "name": "Unverified"
       },
       "edits": "Converted from PNG to WebP and compressed."
+    },
+    {
+      "path": "null/backgrounds/4-empty-plinth.webp",
+      "title": "Empty Plinth",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "null/backgrounds/5-concrete-void.webp",
+      "title": "Concrete Void",
+      "source": "https://unsplash.com/photos/long-concrete-walkway-with-windows-and-a-distant-person-LpR5I1Iydys",
+      "credit": "Barney Goodman",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "null/backgrounds/6-broken-orbit.webp",
+      "title": "Broken Orbit",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "null/backgrounds/7-concrete-arcade.webp",
+      "title": "Concrete Arcade",
+      "source": "https://wallhaven.cc/w/96v8mx",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "null/backgrounds/8-black-steps.webp",
+      "title": "Black Steps",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "null/backgrounds/9-silent-transmission.webp",
+      "title": "Silent Transmission",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "null/backgrounds/10-gravity-well.webp",
+      "title": "Gravity Well",
+      "source": "https://wallhaven.cc/w/5gkgv8",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme. Original artist or publisher page listed by Wallhaven: https://www.artstation.com/samk_9632"
+    },
+    {
+      "path": "orchid/backgrounds/4-orchid-negative.webp",
+      "title": "Orchid Negative",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "orchid/backgrounds/5-orchid-painting.webp",
+      "title": "Orchid Painting",
+      "source": "https://clevelandart.org/art/1915.461",
+      "credit": "Martin Johnson Heade (American, 1819–1904), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "orchid/backgrounds/6-lilac-glass.webp",
+      "title": "Lilac Glass",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "orchid/backgrounds/7-orchid-screen.webp",
+      "title": "Orchid Screen",
+      "source": "https://clevelandart.org/art/2015.138",
+      "credit": "Yi Ha-eung (Korean, 1820–1898), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "orchid/backgrounds/8-cattleya.webp",
+      "title": "Cattleya",
+      "source": "https://openclipart.org/detail/303996",
+      "credit": "jpenrici",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "orchid/backgrounds/9-brush-orchid.webp",
+      "title": "Brush Orchid",
+      "source": "https://clevelandart.org/art/1941.283",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "orchid/backgrounds/10-iris-study.webp",
+      "title": "Iris Study",
+      "source": "https://openclipart.org/detail/196197/iris",
+      "credit": "jpenrici",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP."
+    },
+    {
+      "path": "overcast/backgrounds/4-big-sur.webp",
+      "title": "Big Sur",
+      "source": "https://unsplash.com/photos/rocky-coastline-with-misty-ocean-waves-7wL-HlNfi4Y",
+      "credit": "Venti Views",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "overcast/backgrounds/5-pressure-front.webp",
+      "title": "Pressure Front",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "overcast/backgrounds/6-rocky-inlet.webp",
+      "title": "Rocky Inlet",
+      "source": "https://unsplash.com/photos/gloomy-overcast-day-at-a-rocky-coastal-inlet-O0QOXGv6Nho",
+      "credit": "Howard Walsh",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "overcast/backgrounds/7-quiet-horizon.webp",
+      "title": "Quiet Horizon",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "overcast/backgrounds/8-low-tide.webp",
+      "title": "Low Tide",
+      "source": "https://unsplash.com/photos/ocean-water-under-gray-sky-DFJahLoBHK4",
+      "credit": "Jeremy Bishop",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "overcast/backgrounds/9-cloud-atlas.webp",
+      "title": "Cloud Atlas",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "overcast/backgrounds/10-coastal-squall.webp",
+      "title": "Coastal Squall",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "oxide/backgrounds/4-ribbed-enamel.webp",
@@ -1109,6 +1998,228 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
       },
       "edits": "Cropped and desaturated the sandstone toward Oxide pinks."
+    },
+    {
+      "path": "peach-fuzz/backgrounds/4-sherbet-sunset.webp",
+      "title": "Sherbet Sunset",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "peach-fuzz/backgrounds/5-peach-cumulus.webp",
+      "title": "Peach Cumulus",
+      "source": "https://commons.wikimedia.org/wiki/File:Pink-orange_sunset.jpg",
+      "license": {
+        "name": "CC BY 2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "peach-fuzz/backgrounds/6-evening-pastel.webp",
+      "title": "Evening Pastel",
+      "source": "https://clevelandart.org/art/2014.2",
+      "credit": "Claude-Emile Schuffenecker (French, 1851–1934), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "peach-fuzz/backgrounds/7-ribbon-sky.webp",
+      "title": "Ribbon Sky",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "peach-fuzz/backgrounds/8-violet-rainbow.webp",
+      "title": "Violet Rainbow",
+      "source": "https://unsplash.com/photos/a-colorful-rainbow-against-a-pastel-pink-and-purple-sky-c6VYu-PF-5g",
+      "credit": "Jesse Wilkens",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "peach-fuzz/backgrounds/9-warm-riverbank.webp",
+      "title": "Warm Riverbank",
+      "source": "https://clevelandart.org/art/1980.269",
+      "credit": "Léon Augustin Lhermitte (French, 1844–1925), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "peach-fuzz/backgrounds/10-muted-landscape.webp",
+      "title": "Muted Landscape",
+      "source": "https://clevelandart.org/art/2016.269",
+      "credit": "Claude-Emile Schuffenecker (French, 1851–1934), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "pistachio/backgrounds/4-enamel-counter.webp",
+      "title": "Enamel Counter",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "pistachio/backgrounds/5-roasted-pistachio.webp",
+      "title": "Roasted Pistachio",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "pistachio/backgrounds/6-pale-gold-damask.webp",
+      "title": "Pale Gold Damask",
+      "source": "https://clevelandart.org/art/1954.69",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "pistachio/backgrounds/7-small-floral-textile.webp",
+      "title": "Small Floral Textile",
+      "source": "https://clevelandart.org/art/1926.22",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "pistachio/backgrounds/8-green-velvet.webp",
+      "title": "Green Velvet",
+      "source": "https://clevelandart.org/art/1929.82",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "pistachio/backgrounds/9-columbine-repeat.webp",
+      "title": "Columbine Repeat",
+      "source": "https://clevelandart.org/art/1953.329",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "pistachio/backgrounds/10-green-woven-loops.webp",
+      "title": "Green Woven Loops",
+      "source": "https://clevelandart.org/art/1959.48",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "poolside/backgrounds/4-pool-tile.webp",
+      "title": "Pool Tile",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "poolside/backgrounds/5-travertine-pool.webp",
+      "title": "Travertine Pool",
+      "source": "https://unsplash.com/photos/a-pool-with-blue-water-is-shown-from-above-Ed0VVKliDsA",
+      "credit": "Dan Counsell",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "poolside/backgrounds/6-summer-terraces.webp",
+      "title": "Summer Terraces",
+      "source": "https://wallhaven.cc/w/e7kg3r",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Original artist or publisher page listed by Wallhaven: https://www.instagram.com/thomas_pomarelle/"
+    },
+    {
+      "path": "poolside/backgrounds/7-turquoise-float-rings.webp",
+      "title": "Turquoise Float Rings",
+      "source": "https://wallhaven.cc/w/kxjegq",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "poolside/backgrounds/8-water-caustics.webp",
+      "title": "Water Caustics",
+      "source": "https://unsplash.com/photos/a-pool-with-blue-water-and-ripples-of-water-44OWQNloQg8",
+      "credit": "Stuart Timms",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "poolside/backgrounds/9-pool-club-poster.webp",
+      "title": "Pool Club Poster",
+      "source": "https://wallhaven.cc/w/w88drp",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "poolside/backgrounds/10-waterline.webp",
+      "title": "Waterline",
+      "source": "https://wallhaven.cc/w/rd9gkm",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
     },
     {
       "path": "retro-82/backgrounds/6-stardust.webp",
@@ -1336,6 +2447,83 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "edits": "Recolored the botanical linework in muted rose"
+    },
+    {
+      "path": "saffron/backgrounds/4-orange-marigold.webp",
+      "title": "Orange Marigold",
+      "source": "https://unsplash.com/photos/close-up-of-a-vibrant-orange-marigold-flower-Qy4u8n0_Vew",
+      "credit": "Aleksandr Isaev",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "saffron/backgrounds/5-golden-and-teal-panel.webp",
+      "title": "Golden And Teal Panel",
+      "source": "https://clevelandart.org/art/2002.93",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "saffron/backgrounds/6-golden-wallcover.webp",
+      "title": "Golden Wallcover",
+      "source": "https://clevelandart.org/art/1916.1483",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "saffron/backgrounds/7-marigold-plate.webp",
+      "title": "Marigold Plate",
+      "source": "https://clevelandart.org/art/1939.278",
+      "credit": "Jean-Baptiste I Monnoyer (French, c. 1636–1699), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "saffron/backgrounds/8-embroidered-medallions.webp",
+      "title": "Embroidered Medallions",
+      "source": "https://clevelandart.org/art/1916.1359",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "saffron/backgrounds/9-paisley-border.webp",
+      "title": "Paisley Border",
+      "source": "https://clevelandart.org/art/1934.199",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "saffron/backgrounds/10-woven-botanical.webp",
+      "title": "Woven Botanical",
+      "source": "https://clevelandart.org/art/1915.618.b",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "sea-glass/backgrounds/4-rippled-shallows.webp",
@@ -1642,6 +2830,83 @@
       "edits": "Cropped away scan margins"
     },
     {
+      "path": "tilework/backgrounds/4-kiln-repeat.webp",
+      "title": "Kiln Repeat",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "tilework/backgrounds/5-azulejo-flowers.webp",
+      "title": "Azulejo Flowers",
+      "source": "https://unsplash.com/photos/azulejo-tiles-with-repeating-floral-pattern--zoDZ5gr6rU",
+      "credit": "Barney Goodman",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
+      "path": "tilework/backgrounds/6-tiled-facade.webp",
+      "title": "Tiled Facade",
+      "source": "https://unsplash.com/photos/building-facade-with-ornate-tilework-eJFxJyQD5Ng",
+      "credit": "Vincent Yap",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "tilework/backgrounds/7-enamel-niche.webp",
+      "title": "Enamel Niche",
+      "source": "https://clevelandart.org/art/1962.23",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "tilework/backgrounds/8-antique-azulejos.webp",
+      "title": "Antique Azulejos",
+      "source": "https://unsplash.com/photos/close-up-of-antique-blue-and-white-patterned-tiles-rXhP0WuzlWM",
+      "credit": "Bernd 📷 Dittrich",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "tilework/backgrounds/9-tile-drawing.webp",
+      "title": "Tile Drawing",
+      "source": "https://clevelandart.org/art/1970.333",
+      "credit": "Anonymous, Charles Percier (French, 1764–1838), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "tilework/backgrounds/10-floral-ceramic-panel.webp",
+      "title": "Floral Ceramic Panel",
+      "source": "https://clevelandart.org/art/1915.651",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
       "path": "tokyo-night/backgrounds/4-rainy-crossing.webp",
       "title": "Tokyo (16228516431)",
       "source": "https://commons.wikimedia.org/wiki/File:Tokyo_%2816228516431%29.jpg",
@@ -1716,6 +2981,237 @@
         "name": "U.S. public domain"
       },
       "edits": "Converted to grayscale and darkened"
+    },
+    {
+      "path": "velvet-hour/backgrounds/4-empty-auditorium.webp",
+      "title": "Empty Auditorium",
+      "source": "https://unsplash.com/photos/rows-of-empty-red-velvet-theater-seats-in-an-auditorium-_AvFzZWvdtI",
+      "credit": "Michael Starkie",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "velvet-hour/backgrounds/5-velvet-marquee.webp",
+      "title": "Velvet Marquee",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "velvet-hour/backgrounds/6-embroidered-roundel.webp",
+      "title": "Embroidered Roundel",
+      "source": "https://clevelandart.org/art/1946.412",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "velvet-hour/backgrounds/7-theatre-masks.webp",
+      "title": "Theatre Masks",
+      "source": "https://clevelandart.org/art/1981.106",
+      "credit": "Max Beckmann (German, 1884–1950), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "velvet-hour/backgrounds/8-theatre-balconies.webp",
+      "title": "Theatre Balconies",
+      "source": "https://unsplash.com/photos/an-empty-auditorium-with-red-seats-and-a-stage-l0SiVK5WBH0",
+      "credit": "Evan Jeung",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "velvet-hour/backgrounds/9-alhambra-curtain.webp",
+      "title": "Alhambra Curtain",
+      "source": "https://clevelandart.org/art/1982.16",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "velvet-hour/backgrounds/10-auditorium-noir.webp",
+      "title": "Auditorium Noir",
+      "source": "https://unsplash.com/photos/rows-of-empty-red-theater-seats-in-darkness-sxIgttmk0AY",
+      "credit": "Quentin Baret",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "verdigris/backgrounds/4-warehouse-reclamation.webp",
+      "title": "Warehouse Reclamation",
+      "source": "https://unsplash.com/photos/overgrown-vegetation-in-rusted-industrial-warehouse--hYzBopD5rA",
+      "credit": "Zoshua Colah",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "verdigris/backgrounds/5-oxidation-lines.webp",
+      "title": "Oxidation Lines",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "verdigris/backgrounds/6-verdigris-ring.webp",
+      "title": "Verdigris Ring",
+      "source": "https://unsplash.com/photos/a-rusty-ring-on-a-peeling-turquoise-wall-xwN3adNZi4g",
+      "credit": "Saifee Art",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "verdigris/backgrounds/7-weathered-paint.webp",
+      "title": "Weathered Paint",
+      "source": "https://unsplash.com/photos/weathered-metal-with-rust-and-paint-DrEuxal8VYo",
+      "credit": "Ryan Riggins",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "verdigris/backgrounds/8-copper-plates.webp",
+      "title": "Copper Plates",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "verdigris/backgrounds/9-exposed-rebar.webp",
+      "title": "Exposed Rebar",
+      "source": "https://unsplash.com/photos/damaged-green-wall-with-exposed-rebar-and-rust-qiHTb1BLM_8",
+      "credit": "Rob Dean",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "verdigris/backgrounds/10-salvage-mark.webp",
+      "title": "Salvage Mark",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "wax-seal/backgrounds/4-sealed-envelope.webp",
+      "title": "Sealed Envelope",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "wax-seal/backgrounds/5-armorial-print.webp",
+      "title": "Armorial Print",
+      "source": "https://clevelandart.org/art/1918.148",
+      "credit": "Joseph Callender (American, 1751–1821), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "wax-seal/backgrounds/6-marbled-vellum.webp",
+      "title": "Marbled Vellum",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "wax-seal/backgrounds/7-engraved-bookplate.webp",
+      "title": "Engraved Bookplate",
+      "source": "https://clevelandart.org/art/1920.1344",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "wax-seal/backgrounds/8-bookplate-with-fox.webp",
+      "title": "Bookplate With Fox",
+      "source": "https://clevelandart.org/art/1920.1318",
+      "credit": "The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "wax-seal/backgrounds/9-marbled-figure.webp",
+      "title": "Marbled Figure",
+      "source": "https://clevelandart.org/art/2013.286",
+      "credit": "Shafi (Indian, active about 1650), The Cleveland Museum of Art",
+      "license": {
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "wax-seal/backgrounds/10-seal-impressions.webp",
+      "title": "Seal Impressions",
+      "source": "Original artwork for Anarchy",
+      "credit": "Anarchy contributors",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
       "path": "white/backgrounds/6-gypsum-ridge.webp",
