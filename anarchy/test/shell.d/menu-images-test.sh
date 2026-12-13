@@ -97,7 +97,7 @@ PATH="$stub_bin:$PATH" XDG_CACHE_HOME="$cache_home" \
   fail "image menu recovers thumbnails from stranded locks"
 (( $(awk 'END { print NR }' "$cache_dir/$cache_key.rows") == 3 )) ||
   fail "image menu rebuilds every row after cache invalidation"
-[[ $(head -n 1 "$cache_dir/$cache_key.signature") == "v4" ]] ||
+[[ $(head -n 1 "$cache_dir/$cache_key.signature") == "v5" ]] ||
   fail "image menu invalidates stale row caches"
 [[ ! -e $stale_tmp ]] ||
   fail "image menu clears partial thumbnails left by killed generators"
@@ -179,6 +179,16 @@ while IFS=$'\t' read -r row_image row_thumbnail; do
     fail "image menu prints each image with its generated thumbnail"
 done <<<"$rows"
 pass "image menu prints its rows for the shell to hold"
+
+numbered="$tmp/numbered"
+mkdir -p "$numbered"
+touch "$numbered"/{1-logo,2-landscape,10-moon}.webp
+numbered_rows=$(PATH="$stub_bin:$PATH" XDG_CACHE_HOME="$cache_home" \
+  "$ROOT/bin/anarchy-menu-images" --print-rows "$numbered")
+expected=$(printf '%s\n' "$numbered"/{1-logo,2-landscape,10-moon}.webp)
+[[ $(cut -f1 <<<"$numbered_rows") == "$expected" ]] ||
+  fail "image menu places the tenth wallpaper after the second"
+pass "numbered wallpapers sort in numeric order"
 
 # An editor saving in place changes the file but not its directory's mtime.
 [[ -f $cache_dir/$cache_key.rows && -f $cache_dir/$cache_key.fast-signature ]] ||
