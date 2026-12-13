@@ -318,10 +318,10 @@
       "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "crosswalk/backgrounds/8-shibuya-at-street-level.webp",
-      "title": "Shibuya At Street Level",
-      "source": "https://unsplash.com/photos/crowded-shibuya-crossing-with-traffic-and-pedestrians-cakin5LRonI",
-      "credit": "Yosuke Ota",
+      "path": "crosswalk/backgrounds/8-painted-crossing.webp",
+      "title": "Painted Crossing",
+      "source": "https://unsplash.com/photos/a-street-with-a-crosswalk-and-a-building-in-the-background-ad-LxOljNic",
+      "credit": "Aasing Gwok",
       "license": {
         "name": "Unsplash License",
         "url": "https://unsplash.com/license"
@@ -503,6 +503,17 @@
         "url": "https://opensource.org/license/mit"
       },
       "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "ethereal/backgrounds/4-stellar-twilight.webp",
+      "title": "Stellar Twilight",
+      "source": "https://unsplash.com/photos/milky-way-galaxy-over-silhouetted-mountains-at-night-UeRIcbTthwE",
+      "credit": "Filip Kvasnak",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
     },
     {
       "path": "ethereal/backgrounds/5-pillars.webp",
@@ -755,7 +766,7 @@
         "name": "CC0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+      "edits": "Removed the scan backing, cropped to 16:9, and strengthened the blue ink and paper contrast."
     },
     {
       "path": "glacier/backgrounds/10-nineteenth-century-glacier.webp",
@@ -1025,7 +1036,7 @@
         "name": "Unsplash License",
         "url": "https://unsplash.com/license"
       },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+      "edits": "Reframed from the full-height original to keep the main jellyfish entirely within the 16:9 crop."
     },
     {
       "path": "hadal/backgrounds/9-sonar-network.webp",
@@ -1101,26 +1112,26 @@
       "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "hardcourt/backgrounds/9-court-engraving.webp",
-      "title": "Court Engraving",
-      "source": "https://clevelandart.org/art/1937.508",
-      "credit": "George Bellows (American, 1882–1925), The Cleveland Museum of Art",
+      "path": "hardcourt/backgrounds/9-net-shadow.webp",
+      "title": "Net Shadow",
+      "source": "https://unsplash.com/photos/tennis-court-net-casting-a-long-shadow-on-clay-KL9jqMvWIIs",
+      "credit": "Caroline Badran",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
-      "path": "hardcourt/backgrounds/10-green-court.webp",
-      "title": "Green Court",
-      "source": "https://openclipart.org/detail/147127/tennis-court-by-netalloy",
-      "credit": "netalloy",
+      "path": "hardcourt/backgrounds/10-court-color-blocks.webp",
+      "title": "Court Color Blocks",
+      "source": "https://unsplash.com/photos/a-close-up-of-a-tennis-court-with-a-white-line-Vj1haYYNlQs",
+      "credit": "Anas",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP."
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "herbarium/backgrounds/4-fern-study.webp",
@@ -1633,13 +1644,15 @@
       "edits": "Cropped to 16:9 and converted to WebP."
     },
     {
-      "path": "nightwire/backgrounds/7-midnight-motel.webp",
-      "title": "Midnight Motel",
-      "source": "https://wallhaven.cc/w/73r8ze",
+      "path": "nightwire/backgrounds/7-neon-reflections.webp",
+      "title": "Neon Reflections",
+      "source": "https://unsplash.com/photos/wet-street-at-night-in-tokyo-yVUQlyRlJSw",
+      "credit": "Valentin BEAUVAIS",
       "license": {
-        "name": "Unverified"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme. Original artist or publisher page listed by Wallhaven: https://www.artstation.com/lenafay"
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "nightwire/backgrounds/8-neon-drive.webp",
@@ -1859,15 +1872,15 @@
       "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
     },
     {
-      "path": "orchid/backgrounds/10-iris-study.webp",
-      "title": "Iris Study",
-      "source": "https://openclipart.org/detail/196197/iris",
-      "credit": "jpenrici",
+      "path": "orchid/backgrounds/10-orchid-macro.webp",
+      "title": "Orchid Macro",
+      "source": "https://unsplash.com/photos/purple-and-pink-orchids-bloom-in-soft-light-efdU2vdFcw0",
+      "credit": "Taylor Burnfield",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP."
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "overcast/backgrounds/4-big-sur.webp",
@@ -2209,7 +2222,8 @@
       "license": {
         "name": "CC BY 2.0",
         "url": "https://creativecommons.org/licenses/by/2.0"
-      }
+      },
+      "edits": "Reframed from the original to show all of the neon lettering and sign."
     },
     {
       "path": "retro-82/backgrounds/10-synthwave.webp",
@@ -2267,15 +2281,15 @@
       "edits": "Warmed and darkened"
     },
     {
-      "path": "ristretto/backgrounds/10-rusted-chain.webp",
-      "title": "Rusty chains scattered on the ground in an industrial location during daylight hours",
-      "source": "https://commons.wikimedia.org/wiki/File:Rusty_chains_scattered_on_the_ground_in_an_industrial_location_during_daylight_hours.jpg",
-      "credit": "Shixart1985",
+      "path": "ristretto/backgrounds/10-roasted-coffee.webp",
+      "title": "Roasted Coffee",
+      "source": "https://unsplash.com/photos/coffee-beans-in-close-up-photography-sWS8hISI-f4",
+      "credit": "Andreas *****",
       "license": {
-        "name": "CC BY 2.0",
-        "url": "https://creativecommons.org/licenses/by/2.0"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Tinted sepia"
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "ronin/backgrounds/6-vermilion-gates.webp",
@@ -2321,15 +2335,15 @@
       "edits": "Converted to grayscale and darkened. Wallpaper under the same license"
     },
     {
-      "path": "ronin/backgrounds/10-golden-restoration.webp",
-      "title": "Itsukushima-Shrine-Torii Night Under-renovation",
-      "source": "https://commons.wikimedia.org/wiki/File:Itsukushima-Shrine-Torii_Night_Under-renovation.jpg",
-      "credit": "MaedaAkihiko",
+      "path": "ronin/backgrounds/10-vermilion-after-dark.webp",
+      "title": "Vermilion After Dark",
+      "source": "https://unsplash.com/photos/a-dark-pathway-lined-with-glowing-red-torii-gates-D7l9QeyAW4I",
+      "credit": "Lx1",
       "license": {
-        "name": "CC BY-SA 4.0",
-        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Darkened with red and charcoal tones. Wallpaper under the same license"
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "rose-pine/backgrounds/5-blush-rose.webp",
@@ -2416,7 +2430,7 @@
         "name": "CC0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
-      "edits": "Cropped to 16:9 and converted to WebP."
+      "edits": "Removed the textile mounting strips and cropped the weave to 16:9."
     },
     {
       "path": "saffron/backgrounds/6-golden-wallcover.webp",
@@ -2967,6 +2981,17 @@
       "edits": "Cooled and darkened"
     },
     {
+      "path": "tokyo-night/backgrounds/5-tokyo-night-rail.webp",
+      "title": "Tokyo Night Rail",
+      "source": "https://unsplash.com/photos/a-train-traveling-over-a-bridge-in-a-city-at-night-r2iFOUQQnhw",
+      "credit": "Ivanna Vinnicsuk",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "edits": "Cropped to 16:9 and converted to WebP."
+    },
+    {
       "path": "tokyo-night/backgrounds/6-shinjuku-street.webp",
       "title": "A street of Shinjuku at night",
       "source": "https://commons.wikimedia.org/wiki/File:A_street_of_Shinjuku_at_night.jpg",
@@ -3131,15 +3156,15 @@
       "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
-      "path": "velvet-hour/backgrounds/6-embroidered-roundel.webp",
-      "title": "Embroidered Roundel",
-      "source": "https://clevelandart.org/art/1946.412",
-      "credit": "The Cleveland Museum of Art",
+      "path": "velvet-hour/backgrounds/6-stage-velvet.webp",
+      "title": "Stage Velvet",
+      "source": "https://unsplash.com/photos/rich-red-velvet-theater-curtains-with-stage-curtains-nxZ3CK5KTME",
+      "credit": "Liana S",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "velvet-hour/backgrounds/7-theatre-masks.webp",
@@ -3361,14 +3386,15 @@
       "edits": "Converted to grayscale and brightened"
     },
     {
-      "path": "white/backgrounds/8-footprints.webp",
-      "title": "Footprints",
-      "source": "https://commons.wikimedia.org/wiki/File:Fossilized_footprints_formed_in_the_gypsum_sand_are_very_fragile_and_require_careful_safeguarding_and_management_practices._More_%287ca78f86-8c1d-4762-9f32-f14c176a544b%29.jpg",
-      "credit": "NPS",
+      "path": "white/backgrounds/8-marble-veins.webp",
+      "title": "Marble Veins",
+      "source": "https://unsplash.com/photos/a-close-up-of-a-white-marble-surface-li0iC0rjvvg",
+      "credit": "Augustine Wong",
       "license": {
-        "name": "Public domain"
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
       },
-      "edits": "Converted to grayscale and brightened"
+      "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
       "path": "white/backgrounds/9-frozen-lake.webp",
