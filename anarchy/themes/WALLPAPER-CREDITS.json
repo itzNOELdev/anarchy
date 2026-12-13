@@ -1345,50 +1345,9 @@
       "edits": "Recolored the skyline in indigo, dusty pink, and warm window lights"
     },
     {
-      "path": "vantablack/backgrounds/6-totality.webp",
-      "title": "Total solar eclipse seen from behind the Moon, Artemis II HDR stack (Stefano Ivan Stinga)",
-      "source": "https://commons.wikimedia.org/wiki/File:Total_solar_eclipse_seen_from_behind_the_Moon,_Artemis_II_HDR_stack_%28Stefano_Ivan_Stinga%29.jpg",
-      "credit": "Images: NASA/Artemis II Crew. Processing: Stefano Ivan Stinga",
-      "license": {
-        "name": "Public domain"
-      },
-      "edits": "Converted to grayscale and darkened"
-    },
-    {
-      "path": "vantablack/backgrounds/7-black-sheet.webp",
-      "title": "Sheet",
-      "source": "https://github.com/GNOME/gnome-backgrounds/blob/main/backgrounds/sheet-d.jxl",
-      "credit": "Jakub Steiner",
-      "license": {
-        "name": "CC BY-SA 3.0",
-        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
-      },
-      "edits": "Converted to dark grayscale. Wallpaper under the same license"
-    },
-    {
-      "path": "vantablack/backgrounds/8-solar-edge.webp",
+      "path": "vantablack/backgrounds/9-solar-edge.webp",
       "title": "Solar Eclipse Emergence from Orion",
       "source": "https://images.nasa.gov/details/art002e009299",
-      "credit": "NASA",
-      "license": {
-        "name": "U.S. public domain"
-      },
-      "edits": "Converted to grayscale and darkened"
-    },
-    {
-      "path": "vantablack/backgrounds/9-lunar-terminator.webp",
-      "title": "Craters Along the Lunar Terminator",
-      "source": "https://images.nasa.gov/details/art002e014055",
-      "credit": "NASA",
-      "license": {
-        "name": "U.S. public domain"
-      },
-      "edits": "Converted to grayscale and darkened"
-    },
-    {
-      "path": "vantablack/backgrounds/10-crescent.webp",
-      "title": "Crescent Moon Ahead of Flyby",
-      "source": "https://images.nasa.gov/details/art002e019570",
       "credit": "NASA",
       "license": {
         "name": "U.S. public domain"
