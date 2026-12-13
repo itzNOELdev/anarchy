@@ -1,6 +1,15 @@
 {
   "wallpapers": [
     {
+      "path": "catppuccin/backgrounds/5-arcane.webp",
+      "title": "Arcane",
+      "source": "https://wallhaven.cc/",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted from PNG to WebP and compressed."
+    },
+    {
       "path": "catppuccin/backgrounds/6-moonlit-peaks.webp",
       "title": "mountains night landscape",
       "credit": "OlKu",
@@ -12,14 +21,13 @@
       "edits": "Muted the blues and purples to match Catppuccin Mocha"
     },
     {
-      "path": "catppuccin/backgrounds/7-moonrise.webp",
-      "title": "Purple night sky",
-      "source": "https://commons.wikimedia.org/wiki/File:Purple_night_sky.jpg",
-      "credit": "AugustLam",
+      "path": "catppuccin/backgrounds/7-solar-system.webp",
+      "title": "Solar System",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
-      }
+        "name": "Unverified"
+      },
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
       "path": "catppuccin/backgrounds/8-mocha-lines.webp",
@@ -32,14 +40,13 @@
       "edits": "Rendered the vector with Mocha lavender linework"
     },
     {
-      "path": "catppuccin/backgrounds/9-blue-jellies.webp",
-      "title": "Ozeaneum, Stralsund, Germany (Unsplash)",
-      "source": "https://commons.wikimedia.org/wiki/File:Ozeaneum,_Stralsund,_Germany_%28Unsplash%29.jpg",
-      "credit": "Sebastian Spindler kwerdenker",
+      "path": "catppuccin/backgrounds/9-miqmi.webp",
+      "title": "Miqmi",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
-      }
+        "name": "Unverified"
+      },
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
       "path": "catppuccin/backgrounds/10-flatppuccin.webp",
@@ -313,13 +320,22 @@
       "edits": "Cropped away scan margins"
     },
     {
-      "path": "gruvbox/backgrounds/6-copper-kettle.webp",
-      "title": "Van Gogh - Stillleben mit Kupferkessel, Krug und Kartoffeln",
-      "source": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Stillleben_mit_Kupferkessel,_Krug_und_Kartoffeln.jpeg",
-      "credit": "Vincent van Gogh",
+      "path": "gruvbox/backgrounds/5-knight.webp",
+      "title": "Knight",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "Public domain"
-      }
+        "name": "Unverified"
+      },
+      "edits": "Converted from PNG to WebP and compressed."
+    },
+    {
+      "path": "gruvbox/backgrounds/6-solar-system.webp",
+      "title": "Solar System",
+      "source": "https://wallhaven.cc/",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
       "path": "gruvbox/backgrounds/7-copper-pans.webp",
@@ -341,15 +357,13 @@
       }
     },
     {
-      "path": "gruvbox/backgrounds/9-autumn-road.webp",
-      "title": "Road in the forest",
-      "source": "https://commons.wikimedia.org/wiki/File:Road_in_the_forest.jpg",
-      "credit": "Linda M Caldwell",
+      "path": "gruvbox/backgrounds/9-earth.webp",
+      "title": "Earth",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "CC BY-SA 4.0",
-        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        "name": "Unverified"
       },
-      "edits": "Warmed and darkened. Wallpaper under the same license"
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
       "path": "gruvbox/backgrounds/10-the-mill.webp",
@@ -512,22 +526,22 @@
       "edits": "Cropped away scan margins"
     },
     {
-      "path": "kanagawa/backgrounds/7-nihonbashi-sunshower.webp",
-      "title": "Sunshower at Nihonbashi (IA mma sunshower at nihonbashi 36977)",
-      "source": "https://commons.wikimedia.org/wiki/File:Sunshower_at_Nihonbashi_%28IA_mma_sunshower_at_nihonbashi_36977%29.jpg",
-      "credit": "Utagawa Hiroshige",
+      "path": "kanagawa/backgrounds/7-ramen.webp",
+      "title": "Ramen",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "Public domain"
-      }
+        "name": "Unverified"
+      },
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
-      "path": "kanagawa/backgrounds/8-night-travellers.webp",
-      "title": "Hiroshige Travellers on a mountain path at night",
-      "source": "https://commons.wikimedia.org/wiki/File:Hiroshige_Travellers_on_a_mountain_path_at_night.jpg",
-      "credit": "Utagawa Hiroshige",
+      "path": "kanagawa/backgrounds/8-tsunami.webp",
+      "title": "Tsunami",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "Public domain"
-      }
+        "name": "Unverified"
+      },
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
       "path": "kanagawa/backgrounds/9-kiso-river.webp",
@@ -849,25 +863,22 @@
       "edits": "Cooled and darkened. Wallpaper under the same license"
     },
     {
-      "path": "nord/backgrounds/7-winter-ink.webp",
-      "title": "Winter",
-      "credit": "skinbus",
-      "source": "https://openclipart.org/detail/327419/winter",
+      "path": "nord/backgrounds/7-window.webp",
+      "title": "Window",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        "name": "Unverified"
       },
-      "edits": "Recolored to Nord slate blue"
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
-      "path": "nord/backgrounds/8-winter-light.webp",
-      "title": "Vinter.jpg",
-      "credit": "Sondrekv",
-      "source": "https://commons.wikimedia.org/wiki/File:Vinter.jpg",
+      "path": "nord/backgrounds/8-punk.webp",
+      "title": "Punk",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "Public domain"
+        "name": "Unverified"
       },
-      "edits": "Cooled and softened the colors"
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
       "path": "nord/backgrounds/9-sakrisoy.webp",
@@ -881,15 +892,13 @@
       "edits": "Cooled and darkened. Wallpaper under the same license"
     },
     {
-      "path": "nord/backgrounds/10-winter-trees.webp",
-      "title": "Cold-snowy-landscape",
-      "source": "https://commons.wikimedia.org/wiki/File:Cold-snowy-landscape.svg",
-      "credit": "publicdomainvectors.org",
+      "path": "nord/backgrounds/10-lord.webp",
+      "title": "Lord",
+      "source": "https://wallhaven.cc/",
       "license": {
-        "name": "CC0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        "name": "Unverified"
       },
-      "edits": "Removed the transparent canvas margins and recolored to Nord blues"
+      "edits": "Converted from PNG to WebP and compressed."
     },
     {
       "path": "retro-82/backgrounds/6-stardust.webp",
