@@ -94,9 +94,6 @@ public:
     QString writeSyncSnapshot(const QString &dir, const QStringList &skip, const QStringList &dotfiles);
     // What applying the local copy of the repository would change here.
     QVariantMap syncPlan();
-    // The packages the person added: explicit ones, less the excluded and
-    // those that come with the machine (kernels, firmware, drivers, Anarchy).
-    static QStringList syncPackages(const QStringList &explicitPackages, const QStringList &excluded);
     // The tools in a mise config's [tools] table, as tool@version.
     static QStringList miseTools(const QString &toml);
 

@@ -10,7 +10,7 @@
 //   settings.json        the same document Export writes, without its date
 //   desktop/             the Anarchy menu file, the dock and bar, file types, branding
 //   hypr/                ~/.config/hypr: keybindings, input, look and feel, ... not monitors
-//   apps/                Anarchy's apps, pacman, AUR, Flatpak, mise, web apps, AppImages
+//   apps/                Anarchy's apps, Flatpak, mise, web apps, AppImages
 //   themes.json          themes added by git URL
 //   icons.json           icon sets added by git URL
 //   wallpapers/          wallpapers added to themes
@@ -264,18 +264,6 @@ QJsonObject shellSubset(const QJsonObject &shell) {
     return out;
 }
 
-// Packages that come with the machine rather than the person: the base
-// system, kernels, firmware, microcode, the boot loader, graphics drivers
-// and GPU compute, laptop power and graphics switching, and Anarchy itself.
-const QRegularExpression &systemPackage() {
-    static const QRegularExpression re(
-        R"(^(base|base-devel|linux|linux-.+|.+-firmware|.+-firmware-.+|.+-ucode|limine.*|grub|efibootmgr|mkinitcpio.*|sudo|)"
-        R"(pipewire.*|wireplumber|anarchy.*|den.*|nvidia.*|lib32-nvidia.*|mesa.*|lib32-mesa.*|vulkan-.+|)"
-        R"(lib32-vulkan-.+|xf86-.+|intel-media-driver|libva-.+|broadcom-wl.*|.+-dkms|.+-headers|)"
-        R"(rocm.*|hip-runtime.*|cuda.*|opencl-.+|amdgpu.*|supergfxctl|asusctl|tlp.*|thermald|nvidia-.+)$)");
-    return re;
-}
-
 // A tool line from mise's [tools] table: `node = "22"`, `"npm:x" = "latest"`.
 QPair<QString, QString> miseLine(const QString &line) {
     static const QRegularExpression re(R"re(^\s*("([^"]+)"|'([^']+)'|([A-Za-z0-9_.:@/+-]+))\s*=\s*(.+?)\s*$)re");
@@ -290,16 +278,6 @@ QPair<QString, QString> miseLine(const QString &line) {
     return {name, value.isEmpty() ? QStringLiteral("latest") : value};
 }
 
-QStringList packageNames(const QString &text) {
-    QStringList out;
-    for (const QString &line : text.split('\n')) {
-        const QString t = line.section('#', 0, 0).trimmed();
-        if (!t.isEmpty())
-            out << t.section(' ', 0, 0);
-    }
-    return out;
-}
-
 QString hostName() {
     const QString host = QSysInfo::machineHostName();
     return host.isEmpty() ? QStringLiteral("this computer") : host;
@@ -308,20 +286,6 @@ QString hostName() {
 } // namespace
 
 // --- Pieces tests check --------------------------------------------------------------
-
-QStringList Store::syncPackages(const QStringList &explicitPackages, const QStringList &excluded) {
-    const QSet<QString> skip(excluded.begin(), excluded.end());
-    QStringList out;
-    for (const QString &p : explicitPackages) {
-        const QString name = p.trimmed();
-        if (name.isEmpty() || skip.contains(name) || systemPackage().match(name).hasMatch())
-            continue;
-        out << name;
-    }
-    out.removeDuplicates();
-    out.sort();
-    return out;
-}
 
 QStringList Store::miseTools(const QString &toml) {
     QStringList out;
@@ -489,27 +453,12 @@ QString Store::writeSyncSnapshot(const QString &dir, const QStringList &skip, co
     }
 
     if (wanted("apps")) {
-        QStringList anarchy, catalogPackages;
+        QStringList anarchy;
         for (const QVariantMap &item : softwareItems(true)) {
-            const QString package = item.value("package").toString();
-            if (!package.isEmpty())
-                catalogPackages << package;
             if (item.value("installed").toBool() && item.value("category") != "tools")
                 anarchy << item.value("key").toString();
         }
         note(saveLines(dir + "/apps/anarchy.txt", anarchy));
-
-        QStringList excluded = catalogPackages;
-        excluded << packageNames(readText(m_paths.anarchy + "/install/anarchy-other.packages"));
-        excluded << packageNames(output("pactree", {"-u", "anarchy"}, 15000));
-        const QStringList chosen = syncPackages(output("pacman", {"-Qqe"}, 15000).split('\n'), excluded);
-        const QStringList foreignList = output("pacman", {"-Qqm"}, 15000).split('\n', Qt::SkipEmptyParts);
-        const QSet<QString> foreign(foreignList.begin(), foreignList.end());
-        QStringList repo, aur;
-        for (const QString &p : chosen)
-            (foreign.contains(p) ? aur : repo) << p;
-        note(saveLines(dir + "/apps/pacman.txt", repo));
-        note(saveLines(dir + "/apps/aur.txt", aur));
 
         if (!QStandardPaths::findExecutable("flatpak").isEmpty())
             note(saveLines(dir + "/apps/flatpak.txt", output("flatpak", {"list", "--app", "--columns=application"}, 15000).split('\n', Qt::SkipEmptyParts)));
@@ -775,7 +724,7 @@ QString Store::syncUpload(bool force, bool automatic) {
                              "| settings.json | Settings, shortcuts, login items, window rules |\n"
                              "| desktop/ | Anarchy menu, dock and bar, file types, branding |\n"
                              "| hypr/ | ~/.config/hypr: keybindings, input, look and feel, autostart (not monitors) |\n"
-                             "| apps/ | Anarchy apps, pacman, AUR, Flatpak, mise, web apps, AppImages |\n"
+                             "| apps/ | Anarchy apps, Flatpak, mise, web apps, AppImages |\n"
                              "| themes.json, icons.json, wallpapers/ | Themes and icon sets added by URL, wallpapers you added |\n"
                              "| plugins.json | Shell plugins and whether they're on |\n"
                              "| git.json | Name and email on git commits |\n"
@@ -914,19 +863,6 @@ QVariantMap Store::syncPlan() {
             }
         }
         plan["anarchy"] = anarchy;
-
-        const QStringList installedList = output("pacman", {"-Qq"}, 15000).split('\n', Qt::SkipEmptyParts);
-        const QSet<QString> installed(installedList.begin(), installedList.end());
-        // Names go to installers as arguments; one that could be read as
-        // an option, or isn't a name at all, is left out.
-        static const QRegularExpression packageName(R"(^[a-z0-9@_+][a-z0-9@._+-]*$)");
-        for (const char *kind : {"pacman", "aur"}) {
-            QStringList missing;
-            for (const QString &p : loadLines(dir + "/apps/" + kind + ".txt"))
-                if (packageName.match(p).hasMatch() && !installed.contains(p))
-                    missing << p;
-            plan[kind] = missing;
-        }
 
         const QStringList theirFlatpaks = loadLines(dir + "/apps/flatpak.txt");
         QStringList flatpaks;
@@ -1077,8 +1013,6 @@ static QVariantList planGroups(const QVariantMap &plan) {
     QVariantList apps;
     for (const QVariant &v : plan.value("anarchy").toList())
         apps << QVariantMap{{"label", v.toMap().value("label")}, {"detail", "Anarchy"}};
-    apps += rows(plan.value("pacman").toStringList(), "pacman");
-    apps += rows(plan.value("aur").toStringList(), "AUR");
     apps += rows(plan.value("flatpak").toStringList(), "Flatpak");
     apps += rows(plan.value("mise").toStringList(), "mise");
     for (const QVariant &v : plan.value("webapps").toList())
@@ -1455,7 +1389,7 @@ QVariant Store::listSync() {
     // What the repository holds, part by part, as the page counts it.
     const QString dir = syncDir();
     int apps = 0;
-    for (const char *f : {"anarchy.txt", "pacman.txt", "aur.txt", "flatpak.txt", "mise.txt"})
+    for (const char *f : {"anarchy.txt", "flatpak.txt", "mise.txt"})
         apps += loadLines(dir + "/apps/" + f).size();
     apps += loadJson(dir + "/apps/webapps.json").toArray().size() + loadJson(dir + "/apps/appimages.json").toArray().size();
     out["counts"] = QVariantMap{

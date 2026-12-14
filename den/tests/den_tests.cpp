@@ -1227,9 +1227,6 @@ private slots:
 
     // ---- Sync -------------------------------------------------------------------
     void syncKeepsThePersonAndLeavesTheMachine() {
-        QCOMPARE(Store::syncPackages({"linux-lts", "amd-ucode", "sof-firmware", "anarchy-keyring", "nvidia-open-dkms",
-                                      "supergfxctl", "rocm-smi-lib", "htop", "btop", ""}, {"btop"}),
-                 QStringList{"htop"});
         QCOMPARE(Store::miseTools("[env]\nA = \"1\"\n[tools]\nnode = \"22\" # lts\n'cargo:x' = ['1', '2']\n"
                                   "python = { version = \"3.12\" }\n"),
                  (QStringList{"node@22", "cargo:x@latest", "python@latest"}));
@@ -1244,8 +1241,6 @@ private slots:
         FakeSystem sys;
         Paths p = pathsIn(dir);
         p.data = dir.path() + "/data";
-        sys.answer("pacman -Qqe", "base\nlinux\nnvidia-open-dkms\nripgrep\nslack-desktop\nzoom\n");
-        sys.answer("pacman -Qqm", "zoom\n");
         Store store(p, sys.exec());
         writeText(p.config + "/anarchy/shell.json", R"({"bar":{"position":"bottom"},"idle":{"lock":300},"dock":{"pinned":["a"]}})");
         writeText(p.config + "/anarchy/extensions/anarchy-menu.jsonc", "{\n  \"setup\": { \"when\": \"false\" }\n}\n");
@@ -1265,8 +1260,6 @@ private slots:
         QCOMPARE(shell.value("bar").toObject().value("position").toString(), QString("bottom"));
         QVERIFY(!shell.contains("idle"));
         QVERIFY(readText(out + "/desktop/menu.jsonc").contains("\"setup\""));
-        QCOMPARE(readText(out + "/apps/pacman.txt"), QString("ripgrep\nslack-desktop\n"));
-        QCOMPARE(readText(out + "/apps/aur.txt"), QString("zoom\n"));
         QCOMPARE(readText(out + "/apps/mise.txt"), QString("node@22\nnpm:x@latest\n"));
         // Hyprland's files travel, but not the displays, what Settings
         // generates, backups, or locks.
@@ -1468,10 +1461,8 @@ private slots:
         FakeSystem sys;
         Paths p = pathsIn(dir);
         p.data = dir.path() + "/data";
-        sys.answer("pacman -Qq", "ripgrep\nhtop\n");
         Store store(p, sys.exec());
         const QString repo = store.syncDir();
-        writeText(repo + "/apps/pacman.txt", "ripgrep\nfd\n");
         writeText(repo + "/apps/mise.txt", "node@22\ngo@latest\n");
         writeText(p.config + "/mise/config.toml", "[tools]\nnode = \"20\"\n");
         writeText(repo + "/dotfiles/.zshrc", "new");
@@ -1484,7 +1475,6 @@ private slots:
 
         const QVariantMap plan = store.syncPlan();
         QCOMPARE(plan.value("hypr").toStringList(), QStringList{"bindings.lua"});
-        QCOMPARE(plan.value("pacman").toStringList(), QStringList{"fd"});
         QCOMPARE(plan.value("mise").toStringList(), QStringList{"go@latest"});
         QCOMPARE(plan.value("dotfiles").toStringList(), QStringList{".zshrc"});
         QVERIFY(plan.value("desktop").toStringList().contains("mime"));

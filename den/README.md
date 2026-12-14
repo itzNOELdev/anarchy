@@ -18,7 +18,7 @@ monospace font.
   window rules, and the Anarchy menu.
 - **Every app Anarchy offers**, installed and removed from one list, plus
   AppImages added to the launcher with their icons and kept up to date.
-- **Sync**: keep your settings, apps (Anarchy's, pacman, AUR, Flatpak, mise,
+- **Sync**: keep your settings, apps (Anarchy's, Flatpak, mise,
   web apps, AppImages), themes, plugins, and chosen dotfiles in a private
   GitHub repository. Changes upload on their own; another computer matches
   it with one click, after showing what will change. Hardware stays behind.
@@ -42,7 +42,7 @@ monospace font.
 | --- | --- |
 | Wi-Fi | Networks, hidden networks, DNS servers, Wi-Fi band |
 | Bluetooth, VPN | Pairing; WireGuard and OpenVPN connections (import, sign in, install support) |
-| Power | Battery health, charge cycles, and charge limit; power mode now, on the adapter, and on battery; hibernation |
+| Power | Battery health, charge cycles, and charge limit; power mode now, on the adapter, and on battery |
 | General | About, updates and update channel, language, number and date formats, edition, time zone and clock, default apps and file types, where screenshots and recordings go, login items, web apps, hooks (your scripts that run after an update or a theme change), Sync, hardware check and troubleshooting, changes and backup |
 | Apps | Everything Anarchy's Install and Remove menus offer (browsers, AI apps, coding agents, CLI tools, services, editors, terminals, games, dev environments, dictation, package pickers), with what's installed, so those menus can stay hidden; AppImages, added to the app launcher with their own icons and updated from where their makers publish them |
 | Appearance | Theme gallery, icon sets, installing and removing themes and icon sets, corners or a radius of your own, transparency, animations, shadows, which apps follow the theme, text size, spacing, font |
@@ -151,7 +151,7 @@ holds plain files, so its history on GitHub reads like a changelog:
 | `settings.json` | Everything Export writes: settings, shortcuts, login items, window rules |
 | `desktop/` | The Anarchy menu file, the dock and bar layout, apps for file types, branding |
 | `hypr/` | `~/.config/hypr`: your keybindings, input, look and feel, autostart, `hyprland.lua`, and the rest, except `monitors.lua` (and backups) |
-| `apps/` | Anarchy's apps, the pacman and AUR packages you added, Flatpak apps, mise tools, web apps, AppImages that publish updates |
+| `apps/` | Anarchy's apps, Flatpak apps, mise tools, web apps, AppImages that publish updates |
 | `themes.json`, `icons.json`, `wallpapers/` | Themes and icon sets added by git URL, wallpapers you added |
 | `plugins.json` | Shell plugins by git URL, and which are on |
 | `git.json` | The name and email on your commits |
@@ -189,30 +189,21 @@ Settings runs as you. It never runs as root, and `plugin/install` and
 
 - **pkexec**, which shows the system's password prompt: turning the
   firewall on and off and opening or closing a port (`ufw enable`,
-  `ufw disable`, `ufw allow`, `ufw delete`), removing a printer
-  (`lpadmin -x`), and listing and taking snapshots (`snapper list`,
-  `snapper create`).
+  `ufw disable`, `ufw allow`, `ufw delete`) and removing a printer
+  (`lpadmin -x`).
 - **sudo in a terminal**: these run Anarchy's own script in a floating
   terminal, and sudo asks for your password there: sudo without a
   password, Docker without sudo (the docker group; the change takes effect
-  after a restart), switching the kernel, factory reset,
-  Secure Boot, passwordless login, switching editions, top row keys, booting or restoring snapshots,
-  setting up and removing hibernation, and installing a font.
+  after a restart), switching editions, top row keys, and installing a font.
   The other setup that opens a terminal (the SSH server, fingerprint and
-  security keys, updates, firmware, the drive password, hybrid graphics,
+  security keys, updates, firmware, the drive password,
   and adding printing, firewall, or VPN tools) works the same way.
 - **Sync's Apply**: after you review the list, missing apps install in one
-  terminal through Anarchy's scripts, which ask for sudo once: pacman
-  packages with `anarchy-pkg-add` (`sudo pacman -S`), AUR packages with
-  `anarchy-pkg-aur-add` (`yay -S --noconfirm`), and Anarchy's apps with the
-  install action from Anarchy's menu.
+  terminal through Anarchy's installers (`flatpak`, `mise`, AppImages, and
+  Anarchy's menu install actions), asking once if elevated permissions are
+  needed.
 - **The plugin** builds and installs under `~/.local` without a password.
-  Only when a build tool is missing does it add it with `anarchy-pkg-add`,
-  in a terminal.
-- **`bin/install`** is for working on Settings, not used by the plugin: it
-  builds the working tree with `makepkg` and installs the package with
-  `sudo pacman -U` (makepkg's `-si`, which also installs missing build
-  tools with sudo).
+- **`bin/install`** builds and installs the working tree into `~/.local`.
 
 ## Keyboard
 
