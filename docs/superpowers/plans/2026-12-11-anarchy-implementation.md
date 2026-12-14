@@ -334,9 +334,9 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 **Interfaces:**
 - Consumes: desktop IDs from `inventory.md` (Ghostty `com.mitchellh.ghostty.desktop`; Helium, Stash, Neovim as recorded) and `anarchy-nvim` from Task 5.
 
-- [ ] **Step 1: Write the failing tests:** `test_browser_launches_helium`, `test_files_launches_stash`, `test_files_cwd_opens_stash_in_dir`, `test_editor_launches_packaged_nvim`, `test_terminal_launches_ghostty`, `test_user_default_browser_wins` (a user `mimeapps.list` naming another browser is used).
-- [ ] **Step 2: Run, expect FAIL. Step 3: Implement**, keeping every binding on its current key and plane. **Step 4: Run, expect PASS.** Commit per app: `"Make Ghostty the default terminal"`, `"Make Helium the default browser"`, `"Make Stash the default file manager"`, `"Make the packaged Neovim the default editor"`.
-- [ ] **Step 5: VM check** `test/bootc-vm.d/apps-test.sh`: each hotkey opens its app; `xdg-open` with an HTTPS URL, a directory, a `.txt` and a `.pdf` opens the right app; Neovim edits offline with empty caches; a private browser window opens; the browser's file chooser comes from the portal. Commit: `"Check the default apps in a real session"`.
+- [x] **Step 1: Write the failing tests:** `test_browser_launches_helium`, `test_files_launches_stash`, `test_files_cwd_opens_stash_in_dir`, `test_editor_launches_packaged_nvim`, `test_terminal_launches_ghostty`, `test_user_default_browser_wins` (a user `mimeapps.list` naming another browser is used).
+- [x] **Step 2: Run, expect FAIL. Step 3: Implement**, keeping every binding on its current key and plane. **Step 4: Run, expect PASS.** Commit per app: `"Make Ghostty the default terminal"`, `"Make Helium the default browser"`, `"Make Stash the default file manager"`, `"Make the packaged Neovim the default editor"`.
+- [x] **Step 5: VM check** `test/bootc-vm.d/apps-test.sh`: each hotkey opens its app; `xdg-open` with an HTTPS URL, a directory, a `.txt` and a `.pdf` opens the right app; Neovim edits offline with empty caches; a private browser window opens; the browser's file chooser comes from the portal. Commit: `"Check the default apps in a real session"`.
 - [ ] **Step 6: Gaps.** Check image preview, archives, USB drives and printing; record results in `inventory.md`; any addition is its own commit with its reason in the message.
 - [ ] **Step 7: Fit den to Anarchy.** Den still calls the `setup-security-*` commands Omarchy folded into `security` on 2026-12-06 (#21459); it calls Anarchy's `security-*` commands instead. It drops the panes for what Anarchy removed for bootc (kernels, snapshots, boot backend, hibernation, factory reset, `pkg-defaults`), and its Software pane goes through Task 13's routes. Den runs as an RPM app, so its Omarchy plugin wrapper (`plugin/`, `manifest.json`, per-user install) goes. One commit per change, each with den's own tests.
 
@@ -354,7 +354,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 **Interfaces:**
 - Produces: `anarchy software list | status <id> | install <id> | remove <id>`. Entry: `{"id", "name", "manager": "flatpak|mise|brew|installer|otter", "ref", "scope": "user|system" (Flatpak), "operations": ["install","remove","update"]}`. Installer scripts provide `detect`, `install`, `remove` and optionally `update`. Exit codes: 0 done, 1 failed, 2 operation not supported, 3 manager unavailable.
 
-- [ ] **Step 1: Write the failing tests** with recording fakes of `flatpak`, `mise`, `brew` and `otter` on `PATH` (they test the routing, not the managers):
+- [x] **Step 1: Write the failing tests** with recording fakes of `flatpak`, `mise`, `brew` and `otter` on `PATH` (they test the routing, not the managers):
 
 ```bash
 test_install_flatpak_user_scope()       # flatpak install --user -y flathub <ref>
@@ -367,10 +367,10 @@ test_missing_manager_exits_3()
 test_menu_ids_exist_in_catalog()        # every menu software action names an id in software.json
 ```
 
-- [ ] **Step 2: Run, expect FAIL. Step 3: Implement** `anarchy-software` with argument arrays (no `eval`); Brew without an initialized prefix offers Mink's `brew-helpers` setup. **Step 4: Run, expect PASS.** Commit: `"Add the anarchy software catalog and router"`.
-- [ ] **Step 5: Convert options by category**, following `software-routes.md`: one commit per category (`"Move AI tool installs to the software catalog"`, browsers, editors, terminals, dev environments, services, dictation, gaming launchers that remain, fonts), each replacing its `install-*`/`remove-*` commands and menu entries. Options with no route are listed for the project owner before they are removed.
-- [ ] **Step 6: Delete `anarchy-pkg-*`** once nothing calls them. Commit: `"Remove the pacman package helpers"`.
-- [ ] **Step 7: VM check:** one real install and removal each through Flatpak, Mise, Brew and one official installer, as `seasoned`. Commit the check: `"Check software installs in a real session"`.
+- [x] **Step 2: Run, expect FAIL. Step 3: Implement** `anarchy-software` with argument arrays (no `eval`); Brew without an initialized prefix offers Mink's `brew-helpers` setup. **Step 4: Run, expect PASS.** Commit: `"Add the anarchy software catalog and router"`.
+- [x] **Step 5: Convert options by category**, following `software-routes.md`: one commit per category (`"Move AI tool installs to the software catalog"`, browsers, editors, terminals, dev environments, services, dictation, gaming launchers that remain, fonts), each replacing its `install-*`/`remove-*` commands and menu entries. Options with no route are listed for the project owner before they are removed.
+- [x] **Step 6: Delete `anarchy-pkg-*`** once nothing calls them. Commit: `"Remove the pacman package helpers"`.
+- [x] **Step 7: VM check:** one real install and removal each through Flatpak, Mise, Brew and one official installer, as `seasoned`. Commit the check: `"Check software installs in a real session"`.
 
 ### Task 14: The updater on bootc
 
@@ -382,7 +382,7 @@ test_menu_ids_exist_in_catalog()        # every menu software action names an id
 **Interfaces:**
 - Produces: `anarchy update [-y]`: lock, stay-awake, confirm, `anarchy-update-image` (`sudo bootc upgrade`), `anarchy-update-flatpak`, `anarchy-update-brew`, `anarchy-update-mise`, `anarchy-update-firmware`, `anarchy-hook post-update`, summary, `anarchy-update-restart` (offers a reboot only when `bootc status --format json` shows a staged image). One result line per step: updated, current, skipped or failed. Later steps run after a failure; exit status is non-zero if any step failed. `anarchy-update-available` uses `bootc upgrade --check`.
 
-- [ ] **Step 1: Write the failing tests** with fakes of `bootc`, `flatpak`, `brew`, `mise`, `fwupdmgr`:
+- [x] **Step 1: Write the failing tests** with fakes of `bootc`, `flatpak`, `brew`, `mise`, `fwupdmgr`:
 
 ```bash
 test_all_current_exits_0()
@@ -394,9 +394,9 @@ test_concurrent_run_refused()           # existing lock behaviour
 test_available_uses_bootc_check()
 ```
 
-- [ ] **Step 2: Run, expect FAIL. Step 3: Implement** the new steps and rewire `anarchy-update`. **Step 4: Run, expect PASS.** Commit: `"Update the image and user software from anarchy update"`.
-- [ ] **Step 5: Delete the pacman steps and plumbing** listed above once nothing calls them. Commit: `"Remove the pacman update steps"`.
-- [ ] **Step 6: VM check:** with image B available, `anarchy update` stages it while the shell keeps running; reboot lands on B; `bootc rollback` and reboot return to A with user software intact. Commit the check: `"Check updates and rollback in a real session"`.
+- [x] **Step 2: Run, expect FAIL. Step 3: Implement** the new steps and rewire `anarchy-update`. **Step 4: Run, expect PASS.** Commit: `"Update the image and user software from anarchy update"`.
+- [x] **Step 5: Delete the pacman steps and plumbing** listed above once nothing calls them. Commit: `"Remove the pacman update steps"`.
+- [x] **Step 6: VM check:** with image B available, `anarchy update` stages it while the shell keeps running; reboot lands on B; `bootc rollback` and reboot return to A with user software intact. Commit the check: `"Check updates and rollback in a real session"`.
 
 ---
 
