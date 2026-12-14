@@ -1,18 +1,15 @@
 #!/bin/bash
 
 # anarchy:summary=Set the default terminal used by xdg-terminal-exec
-# anarchy:args=[alacritty|foot|ghostty|kitty]
+# anarchy:args=[foot|ghostty|kitty]
 # anarchy:examples=anarchy default terminal ghostty | anarchy default terminal kitty
 
-installing=false
 if [[ ${1:-} == "--install" ]]; then
-  installing=true
   shift
 fi
 
 terminal_binary_for_desktop_id() {
   case "$1" in
-  Alacritty.desktop) TERMINAL_BINARY="alacritty" ;;
   foot.desktop) TERMINAL_BINARY="foot" ;;
   com.mitchellh.ghostty.desktop) TERMINAL_BINARY="ghostty" ;;
   kitty.desktop) TERMINAL_BINARY="kitty" ;;
@@ -68,22 +65,18 @@ if (($# == 0)); then
 fi
 
 case "$1" in
-alacritty) terminal="alacritty"; desktop_id="Alacritty.desktop"; name="Alacritty"; glyph= ;;
 foot) terminal="foot"; desktop_id="foot.desktop"; name="Foot"; glyph= ;;
 ghostty) terminal="ghostty"; desktop_id="com.mitchellh.ghostty.desktop"; name="Ghostty"; glyph= ;;
 kitty) terminal="kitty"; desktop_id="kitty.desktop"; name="Kitty"; glyph= ;;
 *)
-  echo "Usage: anarchy-default-terminal <alacritty|foot|ghostty|kitty>"
+  echo "Usage: anarchy-default-terminal <foot|ghostty|kitty>"
   exit 1
   ;;
 esac
 
 if anarchy-cmd-missing "$terminal"; then
-  if [[ $installing == "false" ]]; then
-    exec anarchy-launch-floating-terminal-with-presentation anarchy-default-terminal --install "$terminal"
-  else
-    anarchy-install-terminal "$terminal" || exit 1
-  fi
+  echo "$name is not packaged on this system." >&2
+  exit 2
 fi
 
 cat >~/.config/xdg-terminals.list <<EOF

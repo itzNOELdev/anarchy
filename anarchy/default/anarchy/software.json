@@ -7,6 +7,20 @@
     "operations": []
   },
   {
+    "id": "foot",
+    "name": "Foot",
+    "manager": "image",
+    "ref": "foot",
+    "operations": []
+  },
+  {
+    "id": "kitty",
+    "name": "Kitty",
+    "manager": "image",
+    "ref": "kitty",
+    "operations": []
+  },
+  {
     "id": "helium",
     "name": "Helium",
     "manager": "image",

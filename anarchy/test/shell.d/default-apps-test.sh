@@ -94,10 +94,6 @@ anarchy-install-browser)
   ladybird) command=ladybird ;;
   esac
   ;;
-anarchy-install-terminal)
-  command=$1
-  printf 'terminal:%s\n' "$command" >>"$ANARCHY_TEST_INSTALL_LOG"
-  ;;
 anarchy-software)
   [[ ${1:-} == "install" ]] || exit 1
   software_id=$2
@@ -123,7 +119,6 @@ for installer in \
   anarchy-pkg-add \
   anarchy-pkg-aur-add \
   anarchy-install-browser \
-  anarchy-install-terminal \
   anarchy-software; do
   ln -s anarchy-test-installer "$mock_bin/$installer"
 done
@@ -183,7 +178,6 @@ browser_cases=(
 )
 
 terminal_cases=(
-  'alacritty Alacritty.desktop'
   'foot foot.desktop'
   'ghostty com.mitchellh.ghostty.desktop'
   'kitty kitty.desktop'
@@ -203,10 +197,6 @@ editor_cases=(
 for entry in "${browser_cases[@]}"; do
   read -r selection command installer <<<"$entry"
   assert_missing_opens_installer browser "$selection"
-done
-for entry in "${terminal_cases[@]}"; do
-  read -r selection desktop_id <<<"$entry"
-  assert_missing_opens_installer terminal "$selection"
 done
 for entry in "${editor_cases[@]}"; do
   read -r selection command installer <<<"$entry"
@@ -302,14 +292,17 @@ pass "failed Chromium setup preserves the current default"
 
 for entry in "${terminal_cases[@]}"; do
   read -r selection desktop_id <<<"$entry"
-  rm -f "$installed_dir/$selection"
-  : >"$install_log"
-  anarchy-default-terminal --install "$selection"
-  [[ $(<"$install_log") == "terminal:$selection" ]] || fail "$selection uses the terminal installer"
+  : >"$installed_dir/$selection"
+  anarchy-default-terminal "$selection"
   [[ $(tail -n 1 "$test_home/.config/xdg-terminals.list") == "$desktop_id" ]] ||
-    fail "$selection becomes the default terminal after installation"
+    fail "$selection becomes the default terminal when installed"
+  rm -f "$installed_dir/$selection"
+  if anarchy-default-terminal "$selection" >/dev/null 2>&1; then
+    fail "$selection errors cleanly when its image binary is missing"
+  fi
+  : >"$installed_dir/$selection"
 done
-pass "terminal defaults install every missing terminal before selection"
+pass "terminal defaults select packaged terminals and reject missing ones"
 
 for entry in "${editor_cases[@]}"; do
   read -r selection command installer <<<"$entry"
@@ -473,7 +466,7 @@ pass "failed installation preserves the current default"
 cat >"$mock_bin/xdg-terminal-exec" <<SH
 #!/bin/bash
 printf 'called\n' >>"$test_tmp/xdg-term-calls"
-printf 'Alacritty.desktop\n'
+printf 'foot.desktop\n'
 SH
 printf '#!/bin/bash\nexit 0\n' >"$mock_bin/kitty"
 chmod +x "$mock_bin/xdg-terminal-exec" "$mock_bin/kitty"
@@ -484,7 +477,7 @@ printf '# comment\nkitty.desktop\n' >"$test_home/.config/xdg-terminals.list"
 [[ ! -s $test_tmp/xdg-term-calls ]] ||
   fail "default terminal fast path avoids spawning xdg-terminal-exec"
 printf 'custom.desktop\n' >"$test_home/.config/hyprland-xdg-terminals.list"
-[[ $(XDG_CURRENT_DESKTOP=Hyprland anarchy-default-terminal) == "alacritty" ]] ||
+[[ $(XDG_CURRENT_DESKTOP=Hyprland anarchy-default-terminal) == "foot" ]] ||
   fail "default terminal falls back to xdg-terminal-exec for desktop-specific lists"
 [[ -s $test_tmp/xdg-term-calls ]] ||
   fail "default terminal invokes xdg-terminal-exec when a desktop-specific list exists"
