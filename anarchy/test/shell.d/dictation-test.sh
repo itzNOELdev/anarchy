@@ -107,7 +107,9 @@ fi
 [[ ! -e $DICTATION_LOG ]] || fail "recording never configures or installs a backend"
 pass "dictation requires explicit configuration"
 anarchy-default-dictation voxtype
-[[ $(cat "$DICTATION_INSTALL_LOG") == "anarchy-install-dictation-voxtype" ]] || fail "Defaults launches backend installer"
+[[ $(cat "$DICTATION_INSTALL_LOG") == "anarchy-software install voxtype" ]] || fail "Defaults delegates catalog backend to anarchy-software"
+[[ $(anarchy-software status voxtype) == "wip" ]] || fail "Voxtype status reports wip until packaged"
+[[ $(anarchy-software status hex) == "wip" ]] || fail "Hex status reports wip until packaged"
 [[ ! -e $config ]] || fail "Defaults does not select before setup succeeds"
 if anarchy-default-dictation unknown > "$test_tmp/output" 2>&1; then fail "missing installer must fail"; fi
 if anarchy-default-dictation '../invalid' > "$test_tmp/output" 2>&1; then fail "invalid backend must fail"; fi
@@ -176,29 +178,7 @@ printf '%s\n' '../invalid' > "$config"
 if anarchy-dictation start 2> "$test_tmp/error"; then fail "invalid backend must fail"; fi
 pass "external adapters follow the same protocol and errors propagate"
 
-printf '%s\n' hex > "$config"
-DICTATION_INSTALLED=hex
-CONFIRM_EXIT=1 anarchy-install-dictation-voxtype
-[[ $(cat "$config") == "hex" ]] || fail "cancelled installation preserves selection"
-anarchy-install-dictation-voxtype
-[[ $(anarchy-default-dictation) == "voxtype" ]] || fail "installer selects Voxtype"
-DICTATION_INSTALLED="voxtype hex"
-: > "$DICTATION_LOG"
-anarchy-install-dictation-voxtype
-grep -q 'voxtype setup --download --no-post-install' "$DICTATION_LOG" || fail "installed Voxtype retries model setup"
-printf '%s\n' 'custom model configuration' > "$XDG_CONFIG_HOME/voxtype/config.toml"
-printf '%s\n' hex > "$config"
-for step in 'setup --download --no-post-install' 'setup systemd'; do
-  if FAIL_SETUP_STEP="$step" anarchy-install-dictation-voxtype > "$test_tmp/output" 2>&1; then fail "incomplete setup must fail"; fi
-  [[ $(cat "$config") == "hex" ]] || fail "incomplete setup preserves selection"
-done
-if SERVICE_EXIT=1 anarchy-install-dictation-voxtype > "$test_tmp/output" 2>&1; then fail "service failure must fail"; fi
-[[ $(cat "$config") == "hex" ]] || fail "service failure preserves selection"
-anarchy-install-dictation-voxtype
-[[ $(cat "$config") == "voxtype" ]] || fail "retry finishes installed Voxtype setup"
-[[ $(cat "$XDG_CONFIG_HOME/voxtype/config.toml") == "custom model configuration" ]] || fail "retry preserves custom configuration"
-pass "Voxtype retries incomplete model and service setup without replacing configuration"
-
+printf '%s\n' voxtype > "$config"
 : > "$DICTATION_LOG"
 if DICTATION_EXIT=7 anarchy-dictation-use hex > "$test_tmp/output" 2>&1; then fail "failed stop must prevent switching"; fi
 [[ $(cat "$config") == "voxtype" ]] || fail "failed stop preserves selection"
@@ -369,31 +349,3 @@ assert(#loaded == 2, "no installed backend must leave configuration usable")
 io.open, dofile = real_open, real_dofile
 LUA
 pass "desktop integration follows the selected backend without personal Hyprland config"
-
-cat > "$test_tmp/bin/systemctl" <<'SH'
-#!/bin/bash
-exit 0
-SH
-cat > "$test_tmp/bin/anarchy-pkg-drop" <<'SH'
-#!/bin/bash
-printf '%s\n' "$*" >> "$DICTATION_LOG"
-exit "${REMOVE_EXIT:-0}"
-SH
-chmod +x "$test_tmp/bin/systemctl" "$test_tmp/bin/anarchy-pkg-drop"
-printf '%s\n' voxtype > "$config"
-anarchy-remove-dictation-voxtype
-[[ ! -e $config ]] || fail "removing Voxtype clears selection"
-if anarchy-default-dictation 2> "$test_tmp/error"; then fail "removal must not auto-select another backend"; fi
-pass "removal clears selection without automatic fallback"
-
-printf '%s\n' voxtype > "$config"
-if HEX_MODEL_EXIT=1 anarchy-install-dictation-hex > "$test_tmp/output" 2>&1; then fail "failed Hex model download must fail"; fi
-[[ $(cat "$config") == "voxtype" ]] || fail "failed Hex setup preserves selection"
-anarchy-install-dictation-hex > "$test_tmp/output" 2>&1
-[[ $(cat "$config") == "hex" ]] || fail "installer selects Hex"
-anarchy-remove-dictation-hex
-[[ ! -e $config ]] || fail "Hex removal clears its selection"
-printf '%s\n' voxtype > "$config"
-anarchy-remove-dictation-hex
-[[ $(cat "$config") == "voxtype" ]] || fail "removing Hex preserves another selected backend"
-pass "Hex installer selects Hex only after setup succeeds, and removal clears only its own selection"

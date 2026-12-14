@@ -542,13 +542,13 @@
     "label": "Microsoft"
   },
   "install.service.nordvpn": {
-    "label": "NordVPN"
+    "label": "NordVPN (WIP)"
   },
   "install.service.notion": {
     "label": "Notion"
   },
   "install.service.once": {
-    "label": "ONCE"
+    "label": "ONCE (WIP)"
   },
   "install.service.signal": {
     "label": "Signal"
@@ -998,10 +998,10 @@
     "title": "Default Dictation"
   },
   "setup.default.dictation.hex": {
-    "label": "Hex"
+    "label": "Hex (WIP)"
   },
   "setup.default.dictation.voxtype": {
-    "label": "Voxtype"
+    "label": "Voxtype (WIP)"
   },
   "setup.default.editor": {
     "label": "Editor",

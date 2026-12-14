@@ -34,7 +34,7 @@ APPS=(ghostty foot kitty helium-drm brave-origin satty)
 TOOLS=(
   grim slurp wtype pamixer ffmpegthumbnailer ImageMagick qrencode zbar
   tesseract yt-dlp fastfetch inxi plocate tldr tree-sitter-cli whois lazygit
-  tmux luarocks uv nodejs ruby cmake fakeroot bluez-tools
+  tmux luarocks uv nodejs ruby cmake fakeroot bluez-tools tailscale
   gvfs-mtp gvfs-nfs gvfs-smb bsdtar libheif-tools
   vips vips-tools xrandr mariadb-connector-c libpq compat-lua
   herdr usage playwright-cli disktree try ssh-tpm-agent pi-coding-agent

@@ -560,5 +560,146 @@
     "name": "Hermes Desktop",
     "manager": "wip",
     "operations": []
+  },
+  {
+    "id": "1password",
+    "name": "1Password",
+    "manager": "installer",
+    "ref": "service-1password",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "bitwarden",
+    "name": "Bitwarden",
+    "manager": "flatpak",
+    "ref": "com.bitwarden.desktop",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "dropbox",
+    "name": "Dropbox",
+    "manager": "installer",
+    "ref": "service-dropbox",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "dingtalk",
+    "name": "DingTalk",
+    "manager": "flatpak",
+    "ref": "com.dingtalk.DingTalk",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "manager": "installer",
+    "ref": "service-microsoft",
+    "operations": ["install", "remove"]
+  },
+  {
+    "id": "nordvpn",
+    "name": "NordVPN",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "notion",
+    "name": "Notion",
+    "manager": "installer",
+    "ref": "service-notion",
+    "operations": ["install", "remove"]
+  },
+  {
+    "id": "once",
+    "name": "ONCE",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "signal",
+    "name": "Signal",
+    "manager": "flatpak",
+    "ref": "org.signal.Signal",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "manager": "flatpak",
+    "ref": "com.slack.Slack",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "sunshine",
+    "name": "Sunshine",
+    "manager": "installer",
+    "ref": "service-sunshine",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "tailscale",
+    "name": "Tailscale",
+    "manager": "installer",
+    "ref": "service-tailscale",
+    "operations": ["install", "remove"]
+  },
+  {
+    "id": "wechat",
+    "name": "WeChat",
+    "manager": "flatpak",
+    "ref": "com.tencent.WeChat",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "basecamp",
+    "name": "Basecamp CLI",
+    "manager": "installer",
+    "ref": "cli-basecamp",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "cloudflared",
+    "name": "Cloudflare",
+    "manager": "brew",
+    "ref": "cloudflared",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "gh",
+    "name": "GitHub CLI",
+    "manager": "brew",
+    "ref": "gh",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "hey",
+    "name": "HEY CLI",
+    "manager": "installer",
+    "ref": "cli-hey",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "hunk",
+    "name": "Hunk",
+    "manager": "brew",
+    "ref": "hunk",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "hex",
+    "name": "Hex",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "voxtype",
+    "name": "Voxtype",
+    "manager": "wip",
+    "operations": []
   }
 ]

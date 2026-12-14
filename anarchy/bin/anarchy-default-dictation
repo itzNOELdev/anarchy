@@ -29,9 +29,12 @@ if (($# == 0)); then
   echo "$backend"
 else
   installer="anarchy-install-dictation-$backend"
-  if anarchy-cmd-missing "$installer"; then
+  if ! anarchy-cmd-missing "$installer"; then
+    anarchy-launch-floating-terminal-with-presentation "$installer"
+  elif anarchy-software status "$backend" >/dev/null 2>&1; then
+    anarchy-launch-floating-terminal-with-presentation "anarchy-software install $backend"
+  else
     echo "No installer available for dictation backend: $backend" >&2
     exit 1
   fi
-  anarchy-launch-floating-terminal-with-presentation "$installer"
 fi

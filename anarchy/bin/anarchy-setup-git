@@ -96,7 +96,9 @@ github_sign_in() {
   local url="https://github.com/settings/tokens/new?description=$(uname -n)&scopes=repo,workflow,write:packages,read:org&default_expires_at=none"
   local token
 
-  anarchy-pkg-add-curated github-cli
+  if anarchy-cmd-missing gh; then
+    anarchy-software install gh
+  fi
 
   echo
   anarchy-i18n gitSetup.ghTokenIntro
