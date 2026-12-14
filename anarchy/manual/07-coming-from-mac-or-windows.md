@@ -4,7 +4,7 @@ If you've spent years on macOS or Windows, your fingers know a hundred things yo
 
 ### Super is the center of everything
 
-All the muscle memory you've built around Cmd or the Windows key transfers to one key: Super. That's the Windows key on a PC keyboard, and it's the anchor for nearly every hotkey in Anarchy.
+All the muscle memory you've built around Cmd or the Windows key transfers to one key: Super. That's the Windows key (or Command key on an Apple keyboard) and it's the anchor for nearly every hotkey in Anarchy.
 
 Your Spotlight or Raycast or Start-menu reflex becomes `Super + Space`. That opens the Anarchy menu, which launches apps, changes settings, installs software, captures the screen, and just about everything else. Start typing to filter. `Super + Alt + Space` shows every app on one grid, the way Launchpad does. See [windows & workspaces](08-navigation.md).
 
@@ -22,7 +22,7 @@ The biggest mindset shift: you don't drag windows around or snap them to screen 
 
 When you genuinely need a floating window, `Super + T` toggles the active one out of the tiling (and back). But give the tiling a real chance first. It's the heart of the whole thing. [Windows & workspaces](08-navigation.md) walks you through it.
 
-Workspaces will feel familiar: they're macOS Spaces or Windows virtual desktops, except you'll actually use them, because `Super + 1/2/3/4` jumps straight to one and `Super + Shift + 1/2/3/4` sends the active window there. No animation delay, just instant jumps. This means that you might not even need multiple monitors, if you were used to that before.
+Workspaces will feel familiar: they're macOS Spaces or Windows virtual desktops, except you'll actually use them, because `Super + 1/2/3/4` jumps straight to one and `Super + Shift + 1/2/3/4` sends the active window there. No animation delay, just instant jumps.
 
 ### Copy and paste just work
 
@@ -35,32 +35,28 @@ Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and i
 | You reach for | In Anarchy |
 | ------------- | ---------- |
 | Spotlight / Raycast / Start menu | `Super + Space`, the Anarchy menu |
-| AirDrop | LocalSend, via `Super + Ctrl + S`. See [desktop apps](20-guis.md#localsend) |
+| AirDrop | LocalSend, via `Super + Ctrl + S` (once installed). See [desktop apps](20-guis.md#localsend) |
 | Cmd + Shift + 4 / Win + Shift + S | `Super + Ctrl + Alt + C` or `Print Screen`. See [screenshots & recording](14-screenshots-recording.md) |
 | Share screen in a call | Start it from the call, then pick a screen, window, or region. See [screen sharing](14-screenshots-recording.md#sharing-your-screen-in-a-call) |
 | Printers & Scanners | _Print Settings_ in the apps grid (`Super + Alt + Space`). See [how do I add a printer?](51-faq.md#how-do-i-add-a-printer) |
 | Notification Center | Notification history on `Super + Shift + Alt + ,` |
-| Time Machine (for the system) | Automatic [system snapshots](48-system-snapshots.md) on every update |
-| App Store / downloading an installer | _Install_ in the menu, or `anarchy pkg add`. See [other packages](17-other-packages.md) |
-| System Settings / Control Panel | _Setup_ in the menu, which edits plain config files. See [dotfiles](44-dotfiles.md) |
-| Finder / File Explorer | Files, on `Super + Shift + F`. See [desktop apps](20-guis.md#files) |
-| Safari / Edge | Chromium on `Super + Shift + Return`; pick another under _Setup > Defaults > Browser_. See [browsers](18-browsers.md) |
-| Preview / Photos | Omaview for pictures, video and music, Document Viewer for PDFs. See [desktop apps](20-guis.md#omaview) |
-| TextEdit / Notepad | Plain, on `Super + Shift + N`; pick another under _Setup > Defaults > Editor_ |
+| Time Machine (for the system) | Atomic `bootc` deployments with instant rollback (`sudo bootc rollback`). See [updates](47-updates.md) |
+| App Store / downloading an installer | _Install_ in the menu, or `anarchy software install <id>`. See [installing and removing software](17-other-packages.md) |
+| System Settings / Control Panel | _Settings_ (`den`) or _Setup_ in the menu, editing `~/.config/`. See [dotfiles](44-dotfiles.md) |
+| Finder / File Explorer | Stash, on `Super + Shift + F`. See [desktop apps](20-guis.md#stash) |
+| Safari / Edge | Helium on `Super + Shift + Return`; pick another under _Setup > Defaults > Browser_. See [browsers](18-browsers.md) |
+| Preview / Photos | Stash built-in previews (and Helium for PDFs). See [desktop apps](20-guis.md) |
+| TextEdit / Notepad | Neovim, on `Super + Shift + N`; pick another under _Setup > Defaults > Editor_ |
 
 ### Some things really are different
 
-A lot of settings live in text files you edit, not panels you click through. That sounds primitive until you realize it means every tweak can be seen, copied to your next machine, and put in version control. The _Setup_ menu drops you straight into the right file and restarts whatever needs restarting when you're done.
+Configuration defaults ship read-only with the image under `/usr/share/anarchy/`, while your personal tweaks live as plain text files under `~/.config/`. That means you always have a clean baseline to fall back on (`anarchy config reset`) and can keep your overrides in git.
 
-Updates come through one command, _Update > Anarchy_, that updates Anarchy itself and every package on the system, taking a snapshot first. No per-app updaters nagging you at random. See [updates](47-updates.md).
+Updates come through one command, _Update > Anarchy_ (`anarchy update`), which stages the next OS image in the background via `bootc upgrade` alongside your user Flatpak, Mise, Homebrew, and firmware updates. See [updates](47-updates.md).
 
-Software comes from a package manager, not from downloaded installers. See [other packages](17-other-packages.md).
+Extra software comes through `anarchy software` (Flatpak, Mise, Homebrew, and upstream self-contained installers) instead of random system packages. See [installing and removing software](17-other-packages.md).
 
 And when you close a window, the app actually quits. There's no macOS limbo where the program keeps running with no windows. `Super + W` (or `Super + Q`, if that's the finger memory you arrived with) means gone.
-
-### On Mac hardware
-
-Anarchy runs well on Intel Macs, and on M1, M2 and M3 Macs with Anarchy for Apple Silicon. See [Mac support](05-mac-support.md). And the keyboard is kind to you: Anarchy doesn't remap anything, and Linux treats the Command key as Super, so Super sits right where Cmd always was. Your thumb won't notice the move.
 
 ### Give it two weeks
 

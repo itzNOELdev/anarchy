@@ -1,76 +1,54 @@
-# Installing Anarchy
+# Getting Started with Anarchy
 
-On an Apple Silicon Mac, you install from macOS instead, with no ISO or USB stick. See [Anarchy for Apple Silicon](05-mac-support.md#anarchy-for-apple-silicon).
+Anarchy ships as atomic `x86_64` OCI images built on Mink OS, rather than a traditional Arch ISO installer. You switch to an Anarchy image from an existing Mink OS or Fedora bootc installation, then reboot into the new deployment.
 
-On other supported machines, Anarchy installs from a USB stick in under a minute on the fastest modern machines and no more than 5 minutes even on an older computer. The installation is always fully encrypted, and a full-disk install wipes the selected drive, so be sure to take a backup before using an existing one!
+## Picking an image
 
-1. [Download the Anarchy ISO](https://omarchy.org/) for your machine (see [which ISO](#which-iso) below).
-2. Put it on a USB stick. Use [Rufus](https://rufus.ie/) on Windows, [balenaEtcher](https://etcher.balena.io/) on Mac, or [caligula](https://github.com/ifd3f/caligula) on Linux.
-3. Turn off **Secure Boot** in your UEFI settings (the firmware screen older PCs call the BIOS), but leave **TPM 2.0** on. Anarchy supports Secure Boot, but the USB stick itself can't start with it on yet, so you [set it up](49-security.md#secure-boot) once Anarchy is installed.
-4. Boot off the stick.
-5. Answer the configuration questions, and confirm them like this:
+Four desktop flavours exist, each with an optional `-nvidia` variant for dedicated NVIDIA GPUs:
 
-![The installer's review table of your answers, with Yes and "No, change it" below](images/install-config.webp)
+| Image | Best for |
+| --- | --- |
+| `ghcr.io/itznoeldev/anarchy:latest` (`-nvidia`) | Standard desktop with Hyprland, Quickshell, Ghostty, Helium, Stash, and Neovim |
+| `ghcr.io/itznoeldev/anarchy-gx:latest` (`-nvidia`) | Gaming setups (adds Steam and Mink gaming tools) |
+| `ghcr.io/itznoeldev/anarchy-dx:latest` (`-nvidia`) | Development workstations with Mink's `-dx` package set |
+| `ghcr.io/itznoeldev/anarchy-vx:latest` (`-nvidia`) | Development plus local virtualization (`-vx`) |
 
-6. Select a drive for your installation, and sit back and watch the installation show go.
+Pick the standard image for Intel/AMD graphics or hybrid laptops that run the desktop on the integrated GPU, and the `-nvidia` build when driving displays directly with an NVIDIA card.
 
-![The installer reporting that Anarchy was installed in 2.51 seconds, with a Reboot Now button](images/install-done.webp)
+## Switching to Anarchy
 
-Now you're ready to Anarchy!
+1. Ensure your machine is running Mink OS or a compatible Fedora bootc deployment (LUKS disk encryption and user creation belong to the initial Mink OS installation).
+2. Verify the signed image tag or digest if you want to check provenance against [`cosign.pub`](../../cosign.pub):
 
-Not ready to install? Press `Space` on the installer's welcome screen to try the full Anarchy desktop without touching your disks. Your machine's hardware and drivers are set up for the session, so you can test Wi-Fi, sound, themes, and apps for real.
+```bash
+cosign verify --key https://raw.githubusercontent.com/itzNOELdev/anarchy/main/cosign.pub ghcr.io/itznoeldev/anarchy:latest
+```
 
-### Which ISO
+3. Switch deployments and reboot:
 
-There are three ISOs, so pick the one for your machine:
+```bash
+sudo bootc switch ghcr.io/itznoeldev/anarchy:latest
+sudo systemctl reboot
+```
 
-- **x86** for PCs with an Intel or AMD processor.
-- **ARM** for the NVIDIA DGX Spark, RTX Spark laptops from ASUS and Dell, and the Raspberry Pi 4.
-- **Snapdragon** for laptops with a Qualcomm Snapdragon processor.
+Switching between flavours later works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) without touching your home directory.
 
-In mainland China, download the China edition's ISOs from [omarchy.cn](https://omarchy.cn/) instead.
+## Use a wired or 2.4 GHz keyboard for disk unlock
 
-### Full disk or dual boot
+If your drive uses full-disk LUKS encryption, unlock happens before Bluetooth initializes. You will need a built-in keyboard, a wired keyboard, or a 2.4 GHz wireless dongle at the LUKS unlock prompt.
 
-The installer offers two kinds of install:
+## Encryption and passwordless login
 
-- A **full-disk install** takes over the entire drive and wipes it.
-- A **free-space install** puts Anarchy in the unallocated space on a drive. That's how you dual boot alongside Windows or another OS. You'll need to turn off BitLocker in Windows first. See [dual-boot install](04-dual-boot-install.md).
+Anarchy relies on Mink OS's encrypted LUKS root layout configured when the machine is provisioned. For a headless or dedicated agent workstation that must boot straight to a desktop without typing a disk password or login prompt, see [Passwordless login](49-security.md#passwordless-login).
 
-### Use a wired or 2.4ghz keyboard!
+## Language and region
 
-The full-disk encryption won't allow you to enter the password from a Bluetooth keyboard at startup, just like you can't use a Bluetooth keyboard to enter the BIOS on a PC. You'll need a keyboard that either uses a 2.4ghz dongle or a cable (which is much nicer for latency anyway!). I personally love the [Lofree Flow84](https://www.lofree.co/products/lofree-flow-the-smoothest-mechanical-keyboard)!
+Anarchy translates its shell, menus, keybinding cheatsheet, and CLI prompts across 50 languages, with English as the default.
 
-### Installing for another owner
+To switch languages, open the Anarchy menu (`Super + Space`) and go to _Setup > Region > Language_, or run `anarchy language <code>` (`anarchy language list` shows all codes). The shell, menu, and Anarchy notifications update immediately, and newly launched apps follow suit.
 
-If you're setting up a machine for someone else (a family member, a new employee, a buyer), you shouldn't be answering the personal questions on their behalf. Hit `Ctrl + C` on the very first screen of the installer (the keyboard selection), and Anarchy will offer to prepare the machine for another owner instead.
+To keep English while changing dates, numbers, and clock formats for another region, choose a locale under _Setup > Region > Formats_ (`anarchy region formats <code>`). To switch global vs China app options and mirrors, open _Setup > Region > Edition_ (`anarchy region set cn` or `anarchy region set global`).
 
-The system installs right away, but all the personal setup (keyboard layout, username, password) is deferred until the machine boots for the first time. The drive is still encrypted, and the password the new owner picks on that first boot becomes the encryption password too.
+## Help if you're stuck
 
-A machine you've already been using can be handed over without a reinstall too. See [resetting the computer](49-security.md).
-
-### Unattended installs
-
-The ISO can also install completely on its own, with no keyboard and no wizard, when it's handed its configuration on a second drive. That's the way to treat Anarchy as a base image for VMs and fleet machines. See [unattended installs](06-unattended-installs.md).
-
-### Encryption
-
-There's no option to install without encryption. It's the safe, responsible choice for any computer that can possibly be lost or stolen. You don't want anyone with access to your hardware to be able to get your data!
-
-For a machine that has to boot with nobody there to type the disk password, like a remote machine or one you've handed to an agent, turn on [Passwordless login](49-security.md#passwordless-login) instead.
-
-### Language
-
-Anarchy speaks 50 languages, the same set as omarchy.org, and English is the default. To switch, open the Anarchy menu and go to _Setup > Region > Language_, or run `anarchy language <code>` in a terminal (`anarchy language list` shows the codes). The menu, desktop, and Anarchy's own notifications change language immediately, and every app you open afterwards follows too. Apps that were already open switch once you restart them.
-
-![The Anarchy menu switching between English, Catalan, Greek, Polish, and Sinhala](images/language-menu.webp)
-
-To keep the language but write dates, times, numbers, money, units and paper sizes the way another region does (English with European dates and a 24-hour clock, say), pick a region under _Setup > Region > Formats_, where each choice shows a sample, or run `anarchy region formats <code>` (`anarchy region formats list` shows the codes). _Same as language_ goes back to the language's own formats. Like a language switch, it reaches the apps you open afterwards.
-
-Anarchy comes in two editions. The China edition has Anarchy's China mirrors (the servers updates download from), and apps that work in mainland China in place of blocked ones, with their hotkeys. The global edition is everything else. The installer picks the China edition from a mainland China timezone.
-
-To switch, pick _China_ or _Global_ under _Setup > Region > Edition_, or run `anarchy region set cn` or `anarchy region set global`. It adds the edition's apps and hotkeys and updates the system from its mirrors straight away; developer tools such as npm, pip and Go follow after your next restart.
-
-### Help if you're stuck
-
-If you get stuck, [open an issue](https://github.com/itzNOELdev/anarchy/issues) describing what you tried.
+If you run into trouble, [open an issue](https://github.com/itzNOELdev/anarchy/issues) describing your hardware, image flavour, and what you tried.

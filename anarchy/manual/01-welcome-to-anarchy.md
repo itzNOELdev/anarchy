@@ -1,11 +1,9 @@
 # Welcome to Anarchy!
 
-Anarchy is an [omakase](https://manuals.omamix.org/3/omacom/76/omakase-computing) Linux distribution based on [Arch](https://archlinux.org/), the tiling window manager [Hyprland](https://hypr.land/) (windows arrange themselves side by side instead of overlapping), and the desktop construction-kit [Quickshell](https://quickshell.org/). It ships with everything a modern, savvy computer user needs to be productive immediately. From [Neovim](https://neovim.io/) (btw) to Google Chrome, [Obsidian](https://obsidian.md/) to LibreOffice, and [Hype](https://github.com/omacom/hype) to [Monologue](https://github.com/omacom/monologue). Hell, even a retro Winamp-style music player is there!
+Anarchy is a Fedora-based [bootc](https://github.com/bootc-dev/bootc) desktop image built on [Mink OS](https://github.com/ferret-linux), running the tiling window manager [Hyprland](https://hypr.land/) (windows arrange themselves side by side instead of overlapping) and the desktop shell [Quickshell](https://quickshell.org/). Derived from [Omarchy](https://github.com/omacom/omarchy) by DHH, it comes ready to use with Ghostty (alongside Foot and Kitty), Helium, the Stash file manager, and Neovim.
 
-This isn't just a grab bag of preinstalled packages, though. It's a complete system designed with both aesthetics and productivity in mind. Because a _beautiful_ system is a _motivating_ system, and productivity has always been [downstream from motivation](https://world.hey.com/dhh/beautiful-motivations-6fef7c73). There's zero bloat here: Just everything I use.
+This isn't a grab bag of loose packages. It's a coherent image-based desktop built around aesthetics, keyboard-driven navigation, and atomic OS updates, where the base system under `/usr/share/anarchy/` is immutable and your personal configuration stays cleanly under `~/.config/`.
 
-It's true that developing an eye for the beauty of a system that's heavy on TUIs (apps that run inside the terminal), theme-delighted, and tiling-window-managed like Anarchy can be an acquired taste. But that's why you're here, isn't it? To experience something a little outside of your comfort zone? To embark on a little bit of an adventure into a new way of working with computers? I hope so.
-
-Anarchy isn't like Windows and it's not like macOS either. It's not trying to be as familiar as possible. It's trying to be beautiful and _better_. Embrace the Linux-ness of it all. Manually editing some config files, sure. Heavy on the terminal, definitely.
+Developing an eye for a system heavy on TUIs, keyboard shortcuts, and tiling windows can be an acquired taste. Embrace the workflow: plain configuration files under `~/.config/`, terminal tooling in your path, and instant rollback at the OS level if an upgrade ever gets in the way.
 
 Let's get started with the basics.
