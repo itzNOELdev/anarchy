@@ -118,11 +118,18 @@ ensure_manager() {
     return 2
     ;;
   brew)
+    local brew_prefix=${ANARCHY_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}
+    if ! type -P brew >/dev/null 2>&1 && [[ -x $brew_prefix/bin/brew ]]; then
+      PATH="$brew_prefix/bin:$PATH"
+    fi
     if type -P brew >/dev/null 2>&1; then
       return 0
     fi
     if [[ $op == "install" && -t 0 ]] && type -P brew-install >/dev/null 2>&1; then
       brew-install || return 1
+      if ! type -P brew >/dev/null 2>&1 && [[ -x $brew_prefix/bin/brew ]]; then
+        PATH="$brew_prefix/bin:$PATH"
+      fi
       type -P brew >/dev/null 2>&1 && return 0
     fi
     echo "anarchy-software: brew is unavailable (run 'brew-install' first)" >&2
@@ -218,6 +225,9 @@ run_install() {
   local -a cmd=()
   case "$ENTRY_MANAGER" in
   flatpak)
+    if [[ ${ENTRY_SCOPE:-user} == "user" && $(type -P flatpak) == "/usr/bin/flatpak" ]]; then
+      flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+    fi
     cmd=(flatpak install "--${ENTRY_SCOPE:-user}" -y flathub "$ENTRY_REF")
     ;;
   mise)

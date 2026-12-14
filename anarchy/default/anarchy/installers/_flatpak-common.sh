@@ -12,6 +12,9 @@ flatpak_install() {
     echo "flatpak is unavailable" >&2
     return 3
   }
+  if [[ $(type -P flatpak) == "/usr/bin/flatpak" ]]; then
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+  fi
   flatpak install --user -y flathub "$app_id"
 }
 
