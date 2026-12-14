@@ -415,3 +415,29 @@ stop_prewarm "$browser"
 ! kill -0 "$browser" 2>/dev/null || fail "a browser the service started straight into is asked to quit"
 stop_fixtures
 pass "stopping the hidden browser's service asks the browser itself to quit"
+
+cat >"$mock_bin/flatpak" <<'SH'
+#!/bin/bash
+exit 0
+SH
+chmod +x "$mock_bin/flatpak"
+cat >"$test_home/.local/share/applications/org.chromium.Chromium.desktop" <<EOF
+[Desktop Entry]
+Exec=$mock_bin/flatpak run --branch=stable --arch=x86_64 --command=chromium --file-forwarding org.chromium.Chromium @@u %U @@
+StartupWMClass=org.chromium.Chromium
+EOF
+: >"$launch_log"
+: >"$focus_log"
+cat >"$XDG_CONFIG_HOME/mimeapps.list" <<'EOF'
+[Default Applications]
+x-scheme-handler/http=org.chromium.Chromium.desktop
+EOF
+HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" HYPRLAND_INSTANCE_SIGNATURE=test \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" ANARCHY_TEST_BROWSER_FOCUS="$focus_log" \
+  ANARCHY_TEST_BROWSER_NOTIFY="$notify_log" \
+  bash "$ROOT/bin/anarchy-launch-browser" --private "https://example.test/flatpak"
+grep -F 'run org.chromium.Chromium --incognito https://example.test/flatpak' "$launch_log" >/dev/null ||
+  fail "browser launcher runs Flatpak desktop entries with the browser private flag"
+grep -Fx '^org.chromium.Chromium$' "$focus_log" >/dev/null ||
+  fail "browser launcher focuses the Flatpak browser window"
+pass "browser launcher runs Flatpak desktop entries with private flags"

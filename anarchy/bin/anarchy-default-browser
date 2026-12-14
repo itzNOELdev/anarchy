@@ -14,42 +14,62 @@ if (($# == 0)); then
   current_browser=$(anarchy-cmd-default-browser)
   case "$current_browser" in
   helium.desktop) echo "helium" ;;
-  chromium.desktop) echo "chromium" ;;
-  brave-browser.desktop) echo "brave" ;;
   brave-origin.desktop) echo "brave-origin" ;;
-  microsoft-edge.desktop) echo "edge" ;;
-  firefox.desktop) echo "firefox" ;;
-  zen.desktop) echo "zen" ;;
+  chromium.desktop | org.chromium.Chromium.desktop) echo "chromium" ;;
+  google-chrome.desktop | com.google.Chrome.desktop) echo "chrome" ;;
+  brave-browser.desktop | com.brave.Browser.desktop) echo "brave" ;;
+  microsoft-edge.desktop | com.microsoft.Edge.desktop) echo "edge" ;;
+  firefox.desktop | org.mozilla.firefox.desktop) echo "firefox" ;;
+  zen.desktop | app.zen_browser.zen.desktop) echo "zen" ;;
   org.ladybird.Ladybird.desktop) echo "ladybird" ;;
   *) echo "$current_browser" ;;
   esac
   exit 0
 fi
 
+flatpak_id=""
+image_browser=false
 case "$1" in
-helium) browser="helium"; command="helium"; desktop_id="helium.desktop"; name="Helium"; glyph=󰖟 ;;
-chromium) browser="chromium"; command="chromium"; desktop_id="chromium.desktop"; name="Chromium"; glyph= ;;
-brave) browser="brave"; command="brave"; desktop_id="brave-browser.desktop"; name="Brave"; glyph=󰖟 ;;
-brave-origin) browser="brave-origin"; command="brave-origin"; desktop_id="brave-origin.desktop"; name="Brave Origin"; glyph=󰖟 ;;
-edge) browser="edge"; command="microsoft-edge-stable"; desktop_id="microsoft-edge.desktop"; name="Edge"; glyph=󰇩 ;;
-firefox) browser="firefox"; command="firefox"; desktop_id="firefox.desktop"; name="Firefox"; glyph=󰈹 ;;
-zen) browser="zen"; command="zen-browser"; desktop_id="zen.desktop"; name="Zen"; glyph=󰖟 ;;
-ladybird) browser="ladybird"; command="ladybird"; desktop_id="org.ladybird.Ladybird.desktop"; name="Ladybird"; glyph= ;;
+helium) browser="helium"; command="helium"; desktop_id="helium.desktop"; name="Helium"; glyph=󰖟; image_browser=true ;;
+brave-origin) browser="brave-origin"; command="brave-origin"; desktop_id="brave-origin.desktop"; name="Brave Origin"; glyph=󰖟; image_browser=true ;;
+chromium) browser="chromium"; command="chromium"; flatpak_id="org.chromium.Chromium"; desktop_id="org.chromium.Chromium.desktop"; name="Chromium"; glyph= ;;
+chrome) browser="chrome"; command="google-chrome-stable"; flatpak_id="com.google.Chrome"; desktop_id="com.google.Chrome.desktop"; name="Chrome"; glyph= ;;
+brave) browser="brave"; command="brave"; flatpak_id="com.brave.Browser"; desktop_id="com.brave.Browser.desktop"; name="Brave"; glyph=󰖟 ;;
+edge) browser="edge"; command="microsoft-edge-stable"; flatpak_id="com.microsoft.Edge"; desktop_id="com.microsoft.Edge.desktop"; name="Edge"; glyph=󰇩 ;;
+firefox) browser="firefox"; command="firefox"; flatpak_id="org.mozilla.firefox"; desktop_id="org.mozilla.firefox.desktop"; name="Firefox"; glyph=󰈹 ;;
+zen) browser="zen"; command="zen-browser"; flatpak_id="app.zen_browser.zen"; desktop_id="app.zen_browser.zen.desktop"; name="Zen"; glyph=󰖟 ;;
+ladybird) browser="ladybird"; command="ladybird"; flatpak_id="org.ladybird.Ladybird"; desktop_id="org.ladybird.Ladybird.desktop"; name="Ladybird"; glyph= ;;
 *)
-  echo "Usage: anarchy-default-browser <helium|chromium|brave|brave-origin|edge|firefox|zen|ladybird>"
+  echo "Usage: anarchy-default-browser <helium|chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird>"
   exit 1
   ;;
 esac
 
-if anarchy-cmd-missing "$command"; then
-  if [[ $installing == "false" ]]; then
+browser_installed() {
+  if [[ -n $flatpak_id ]] && {
+    [[ -d ${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/app/$flatpak_id ]] ||
+      [[ -d /var/lib/flatpak/app/$flatpak_id ]]
+  }; then
+    return 0
+  fi
+  ! anarchy-cmd-missing "$command"
+}
+
+if ! browser_installed; then
+  if [[ $image_browser == "true" ]]; then
+    echo "$name is not packaged on this system." >&2
+    exit 2
+  elif [[ $installing == "false" ]]; then
     exec anarchy-launch-floating-terminal-with-presentation anarchy-default-browser --install "$browser"
   else
-    anarchy-install-browser "$browser" || exit 1
+    anarchy-software install "$browser" || exit 1
   fi
-elif [[ $browser != "helium" && $browser != "firefox" && $browser != "zen" && $browser != "ladybird" ]] && ! anarchy-install-browser-extensions --check "$browser"; then
+elif [[ $browser == "brave-origin" ]] && ! anarchy-install-browser-extensions --check "$browser"; then
   # The bundled extensions reach each browser through copies taken at setup,
   # which go stale when an extension or its id changes.
+  [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
+  anarchy-install-browser-extensions "$browser" || exit 1
+elif [[ $browser == "chromium" || $browser == "brave" || $browser == "edge" ]] && ! anarchy-cmd-missing "$command" && ! anarchy-install-browser-extensions --check "$browser"; then
   [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
   anarchy-install-browser-extensions "$browser" || exit 1
 fi

@@ -28,11 +28,65 @@
     "operations": []
   },
   {
+    "id": "brave-origin",
+    "name": "Brave Origin",
+    "manager": "image",
+    "ref": "brave-origin",
+    "operations": []
+  },
+  {
+    "id": "chromium",
+    "name": "Chromium",
+    "manager": "flatpak",
+    "ref": "org.chromium.Chromium",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "chrome",
+    "name": "Google Chrome",
+    "manager": "flatpak",
+    "ref": "com.google.Chrome",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "brave",
+    "name": "Brave",
+    "manager": "flatpak",
+    "ref": "com.brave.Browser",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "edge",
+    "name": "Edge",
+    "manager": "flatpak",
+    "ref": "com.microsoft.Edge",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "firefox",
+    "name": "Firefox",
+    "manager": "flatpak",
+    "ref": "org.mozilla.firefox",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "zen",
     "name": "Zen Browser",
     "manager": "flatpak",
     "ref": "app.zen_browser.zen",
     "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ladybird",
+    "name": "Ladybird",
+    "manager": "installer",
+    "ref": "browser-ladybird",
     "operations": ["install", "remove", "update"]
   },
   {

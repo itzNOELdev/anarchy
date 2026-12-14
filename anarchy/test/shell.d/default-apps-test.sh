@@ -62,18 +62,11 @@ cat >"$mock_bin/anarchy-test-installer" <<'SH'
 #!/bin/bash
 installer=${0##*/}
 
-if [[ $installer == "anarchy-install-browser" && ${ANARCHY_TEST_REAL_BROWSER_INSTALL:-false} == "true" ]]; then
-  exec "$ROOT/bin/anarchy-install-browser" "$@"
-fi
-
 case $installer in
 anarchy-pkg-add|anarchy-pkg-aur-add)
   package=$1
   printf 'pkg:%s\n' "$package" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $package in
-  chromium) command=chromium ;;
-  firefox) command=firefox ;;
-  zen-browser-bin) command=zen-browser ;;
   cursor-bin) command=cursor ;;
   sublime-text-4) command=subl ;;
   vim) command=vim ;;
@@ -81,24 +74,17 @@ anarchy-pkg-add|anarchy-pkg-aur-add)
   plain) command=plain ;;
   esac
   ;;
-anarchy-install-browser)
-  selection=$1
-  printf 'browser:%s\n' "$selection" >>"$ANARCHY_TEST_INSTALL_LOG"
-  case $selection in
-  chromium) command=chromium ;;
-  brave) command=brave ;;
-  brave-origin) command=brave-origin ;;
-  edge) command=microsoft-edge-stable ;;
-  firefox) command=firefox ;;
-  zen) command=zen-browser ;;
-  ladybird) command=ladybird ;;
-  esac
-  ;;
 anarchy-software)
   [[ ${1:-} == "install" ]] || exit 1
   software_id=$2
   printf 'software:%s\n' "$software_id" >>"$ANARCHY_TEST_INSTALL_LOG"
   case $software_id in
+  chromium) command=chromium ;;
+  brave) command=brave ;;
+  edge) command=microsoft-edge-stable ;;
+  firefox) command=firefox ;;
+  zen) command=zen-browser ;;
+  ladybird) command=ladybird ;;
   vscode) command=code ;;
   cursor) command=cursor ;;
   zed) command=zeditor ;;
@@ -118,7 +104,6 @@ SH
 for installer in \
   anarchy-pkg-add \
   anarchy-pkg-aur-add \
-  anarchy-install-browser \
   anarchy-software; do
   ln -s anarchy-test-installer "$mock_bin/$installer"
 done
@@ -168,13 +153,12 @@ assert_missing_opens_installer() {
 }
 
 browser_cases=(
-  'chromium chromium browser:chromium'
-  'brave brave browser:brave'
-  'brave-origin brave-origin browser:brave-origin'
-  'edge microsoft-edge-stable browser:edge'
-  'firefox firefox browser:firefox'
-  'zen zen-browser browser:zen'
-  'ladybird ladybird browser:ladybird'
+  'chromium chromium software:chromium'
+  'brave brave software:brave'
+  'edge microsoft-edge-stable software:edge'
+  'firefox firefox software:firefox'
+  'zen zen-browser software:zen'
+  'ladybird ladybird software:ladybird'
 )
 
 terminal_cases=(
@@ -214,81 +198,30 @@ for entry in "${browser_cases[@]}"; do
 done
 pass "browser defaults install every missing browser before selection"
 
-: >"$install_log"
-: >"$setup_log"
-rm -f "$installed_dir/chromium"
-ANARCHY_TEST_REAL_BROWSER_INSTALL=true anarchy-default-browser --install chromium >/dev/null
-[[ $(<"$install_log") == "pkg:chromium" ]] || fail "Chromium browser installer installs the package"
-[[ $(anarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its full installer succeeds"
-cmp -s "$ROOT/config/chromium-flags.conf" "$test_home/.config/chromium-flags.conf" ||
-  fail "Chromium browser installer copies the default flags"
-grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium' "$setup_log" ||
-  fail "Chromium browser installer creates a root-owned Chromium policy parent"
-grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium/policies' "$setup_log" ||
-  fail "Chromium browser installer creates a root-owned Chromium policies parent"
-grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium/policies/managed' "$setup_log" ||
-  fail "Chromium browser installer creates a root-owned managed policy directory"
-grep -Fxq 'sudo:find /etc/chromium/policies/managed -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
-  fail "Chromium browser installer drops non-root files from its policy directory"
-if grep -E 'groupadd|usermod|anarchy-browser-policy' "$setup_log" >/dev/null; then
-  fail "Chromium browser installer does not create a browser-policy group" "$(cat "$setup_log")"
-fi
-grep -Fxq 'anarchy-install-chromium-copy-url:' "$setup_log" ||
-  fail "Chromium browser installer registers the Copy URL host"
-grep -Fxq 'anarchy-install-chromium-ytdlp:' "$setup_log" ||
-  fail "Chromium browser installer registers the yt-dlp host"
-grep -Fxq 'anarchy-theme-set-browser:' "$setup_log" ||
-  fail "Chromium browser installer applies the current theme"
-pass "Chromium browser installer restores the complete Anarchy setup"
-
-: >"$install_log"
-: >"$setup_log"
-rm -f "$installed_dir/firefox"
-ANARCHY_TEST_REAL_BROWSER_INSTALL=true anarchy-default-browser --install firefox >/dev/null
-[[ $(<"$install_log") == "pkg:firefox" ]] || fail "Firefox browser installer installs the package"
-[[ $(anarchy-default-browser) == "firefox" ]] || fail "Firefox becomes the default after its full installer succeeds"
-grep -Fxq 'sudo:install -d -m 0755 -o root -g root /usr/lib/firefox/distribution' "$setup_log" ||
-  fail "Firefox browser installer creates its distribution directory"
-grep -Fxq 'sudo:find /usr/lib/firefox/distribution -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
-  fail "Firefox browser installer drops non-root files from its distribution directory"
-grep -Fxq "sudo:install -m 644 -o root -g root -T $ROOT/default/firefox/policies.json /usr/lib/firefox/distribution/policies.json" "$setup_log" ||
-  fail "Firefox browser installer copies policies.json without following a destination symlink"
-[[ -e $installed_dir/firefox ]] || fail "Firefox browser installer marks firefox installed"
-pass "Firefox browser installer restores the complete Anarchy setup"
-
-: >"$install_log"
-: >"$setup_log"
-rm -f "$installed_dir/zen-browser"
-ANARCHY_TEST_REAL_BROWSER_INSTALL=true anarchy-default-browser --install zen >/dev/null
-[[ $(<"$install_log") == "pkg:zen-browser-bin" ]] || fail "Zen browser installer installs the package"
-[[ $(anarchy-default-browser) == "zen" ]] || fail "Zen becomes the default after its full installer succeeds"
-grep -Fxq 'sudo:install -d -m 0755 -o root -g root /opt/zen-browser/distribution' "$setup_log" ||
-  fail "Zen browser installer creates its distribution directory"
-grep -Fxq 'sudo:find /opt/zen-browser/distribution -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
-  fail "Zen browser installer drops non-root files from its distribution directory"
-grep -Fxq "sudo:install -m 644 -o root -g root -T $ROOT/default/firefox/policies.json /opt/zen-browser/distribution/policies.json" "$setup_log" ||
-  fail "Zen browser installer copies policies.json without following a destination symlink"
-[[ -e $installed_dir/zen-browser ]] || fail "Zen browser installer marks zen-browser installed"
-pass "Zen browser installer restores the complete Anarchy setup"
+for image_browser in helium brave-origin; do
+  : >"$install_log"
+  : >"$terminal_log"
+  : >"$installed_dir/$image_browser"
+  anarchy-default-browser "$image_browser"
+  [[ $(anarchy-default-browser) == "$image_browser" ]] || fail "$image_browser becomes default when packaged"
+  [[ ! -s $install_log && ! -s $terminal_log ]] || fail "$image_browser skips package installation"
+  rm -f "$installed_dir/$image_browser"
+  if anarchy-default-browser "$image_browser" >/dev/null 2>&1; then
+    fail "$image_browser errors cleanly when its image binary is missing"
+  fi
+  : >"$installed_dir/$image_browser"
+done
+pass "image-owned default browsers select packaged binaries and reject missing ones"
 
 anarchy-default-browser zen
 rm -f "$installed_dir/chromium"
-if ANARCHY_TEST_REAL_BROWSER_INSTALL=true ANARCHY_TEST_INSTALL_FAIL=true \
+if ANARCHY_TEST_INSTALL_FAIL=true \
   anarchy-default-browser --install chromium >"$test_tmp/browser-package-failure" 2>&1; then
-  fail "failed Chromium package installation returns an error"
+  fail "failed Chromium installation returns an error"
 fi
-[[ $(anarchy-default-browser) == "zen" ]] || fail "failed Chromium package installation preserves the default browser"
-[[ ! -e $installed_dir/chromium ]] || fail "failed Chromium package installation does not mark it installed"
-pass "failed Chromium package installation preserves the current default"
-
-if ANARCHY_TEST_REAL_BROWSER_INSTALL=true ANARCHY_TEST_SETUP_FAIL=sudo \
-  anarchy-default-browser --install chromium >"$test_tmp/browser-install-failure" 2>&1; then
-  fail "failed Chromium setup returns an error"
-fi
-[[ $(anarchy-default-browser) == "zen" ]] || fail "failed Chromium setup preserves the default browser"
-grep -Fq 'Installing Chromium' "$test_tmp/browser-install-failure" ||
-  fail "failed Chromium setup keeps progress visible in the terminal"
-pass "failed Chromium setup preserves the current default"
+[[ $(anarchy-default-browser) == "zen" ]] || fail "failed Chromium installation preserves the default browser"
+[[ ! -e $installed_dir/chromium ]] || fail "failed Chromium installation does not mark it installed"
+pass "failed Chromium installation preserves the current default"
 
 for entry in "${terminal_cases[@]}"; do
   read -r selection desktop_id <<<"$entry"

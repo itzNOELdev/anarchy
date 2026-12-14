@@ -10,19 +10,28 @@ default_browser=$(anarchy-cmd-default-browser)
 IFS=: read -ra data_dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 browser_exec=""
 browser_class=""
+flatpak_app_id=""
 for data_dir in "${data_dirs[@]}"; do
   entry="$data_dir/applications/$default_browser"
   [[ -f $entry ]] || continue
+  exec_line=""
   while IFS= read -r line || [[ -n $line ]]; do
     line=${line%$'\r'}
     if [[ -z $browser_exec && $line == Exec=* ]]; then
-      browser_exec=${line#Exec=}
-      browser_exec=${browser_exec%% *}
+      exec_line=${line#Exec=}
+      browser_exec=${exec_line%% *}
     elif [[ -z $browser_class && $line == StartupWMClass=* ]]; then
       browser_class=${line#StartupWMClass=}
     fi
     [[ -n $browser_exec && -n $browser_class ]] && break
   done <"$entry"
+  if [[ ${browser_exec##*/} == "flatpak" && $exec_line == *" run "* ]]; then
+    for token in $exec_line; do
+      if [[ $token != -* && $token != *@* && $token != %* && $token == *.*.* ]]; then
+        flatpak_app_id=$token
+      fi
+    done
+  fi
   break
 done
 
@@ -47,13 +56,14 @@ done
 
 private_flag="--private"
 if [[ $has_private == "true" ]]; then
-  if [[ $browser_exec =~ [Ll]adybird ]]; then
+  if [[ $flatpak_app_id == "org.ladybird.Ladybird" || $browser_exec =~ [Ll]adybird ]]; then
     # Ladybird has no private window and refuses to start on a flag it doesn't
     # know. A profile that is deleted when it closes is its nearest equivalent.
     private_flag="--temporary-profile"
-  elif $browser_exec --help 2>/dev/null | grep -q MOZ_LOG; then
+  elif [[ $flatpak_app_id == "org.mozilla.firefox" || $flatpak_app_id == "app.zen_browser.zen" ]] ||
+    { [[ -z $flatpak_app_id ]] && $browser_exec --help 2>/dev/null | grep -q MOZ_LOG; }; then
     private_flag="--private-window"
-  elif [[ $browser_exec =~ edge ]]; then
+  elif [[ $flatpak_app_id == "com.microsoft.Edge" || $browser_exec =~ edge ]]; then
     private_flag="--inprivate"
   else
     private_flag="--incognito"
@@ -69,7 +79,11 @@ for argument in "$@"; do
   fi
 done
 
-if ! anarchy-cmd-browser-handoff "$browser_exec" "${launch_args[@]}"; then
+if [[ -n $flatpak_app_id ]]; then
+  systemd-run --user --quiet --collect --unit="anarchy-browser-$(date +%s%N)" \
+    --property=StandardOutput=null --property=StandardError=null \
+    uwsm-app -- "$browser_exec" run "$flatpak_app_id" "${launch_args[@]}"
+elif ! anarchy-cmd-browser-handoff "$browser_exec" "${launch_args[@]}"; then
   systemd-run --user --quiet --collect --unit="anarchy-browser-$(date +%s%N)" \
     --property=StandardOutput=null --property=StandardError=null \
     uwsm-app -- "$browser_exec" "${launch_args[@]}"
@@ -86,7 +100,11 @@ done
 if [[ -n $url && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
   # The binary name is only a guess at the window class (Zen runs zen-bin as
   # class zen), so prefer the class the desktop entry declares, then the guess.
-  guessed_pattern="^$(basename "$browser_exec" -stable).*$"
+  if [[ -n $flatpak_app_id ]]; then
+    guessed_pattern="^${flatpak_app_id}$"
+  else
+    guessed_pattern="^$(basename "$browser_exec" -stable).*$"
+  fi
   if [[ -n $browser_class ]]; then
     anarchy-hyprland-focus-app "^$browser_class$" ||
       anarchy-hyprland-focus-app "$guessed_pattern" || true

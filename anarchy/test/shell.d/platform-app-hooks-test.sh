@@ -46,21 +46,6 @@ run() {
     PATH="$stub_bin:$tmp/$platform/bin:$ROOT/bin:$PATH" bash "$@" >"$tmp/output" 2>&1
 }
 
-# ── browsers ─────────────────────────────────────────────────────────────────
-
-declare -A flags=(
-  [chromium]=chromium-flags.conf [edge]=microsoft-edge-stable-flags.conf
-  [brave]=brave-flags.conf [brave-origin]=brave-origin-flags.conf [firefox]="" [zen]="" [ladybird]=""
-)
-# It writes a fresh flags file from the shipped one.
-for browser in chromium; do
-  run x86 "$ROOT/bin/anarchy-install-browser" "$browser" ||
-    fail "x86: $browser installs" "$(cat "$tmp/output")"
-  cmp -s "$ROOT/config/chromium-flags.conf" "$tmp/home/.config/${flags[$browser]}" ||
-    fail "x86: $browser keeps the shipped flags" "$(cat "$tmp/home/.config/${flags[$browser]}")"
-done
-pass "Chromium installs with the shipped flags"
-
 # ── Steam ────────────────────────────────────────────────────────────────────
 
 run x86 "$ROOT/bin/anarchy-install-gaming-steam" || fail "x86: Steam installs" "$(cat "$tmp/output")"

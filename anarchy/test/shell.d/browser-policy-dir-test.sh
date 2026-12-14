@@ -317,7 +317,6 @@ unset -f cleanup
 pass "anarchy-theme-set-browser-policy's EXIT trap never leaks a failure status"
 
 policy_files=(
-  "$ROOT/bin/anarchy-install-browser"
   "$ROOT/bin/anarchy-theme-set-browser"
   "$ROOT/bin/anarchy-theme-set-browser-policy"
   "$ROOT/default/helpers/browser-policy.sh"
