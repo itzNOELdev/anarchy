@@ -43,7 +43,7 @@ Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and i
 | Time Machine (for the system) | Atomic `bootc` deployments with instant rollback (`sudo bootc rollback`). See [updates](47-updates.md) |
 | App Store / downloading an installer | _Install_ in the menu, or `anarchy software install <id>`. See [installing and removing software](17-other-packages.md) |
 | System Settings / Control Panel | _Settings_ (`den`) or _Setup_ in the menu, editing `~/.config/`. See [dotfiles](44-dotfiles.md) |
-| Finder / File Explorer | Stash, on `Super + Shift + F`. See [desktop apps](20-guis.md#stash) |
+| Finder / File Explorer | Stash, on `Super + Shift + F`. See [desktop apps](20-guis.md#stash-files) |
 | Safari / Edge | Helium on `Super + Shift + Return`; pick another under _Setup > Defaults > Browser_. See [browsers](18-browsers.md) |
 | Preview / Photos | Stash built-in previews (and Helium for PDFs). See [desktop apps](20-guis.md) |
 | TextEdit / Notepad | Neovim, on `Super + Shift + N`; pick another under _Setup > Defaults > Editor_ |

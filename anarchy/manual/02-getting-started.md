@@ -39,7 +39,7 @@ If your drive uses full-disk LUKS encryption, unlock happens before Bluetooth in
 
 ## Encryption and passwordless login
 
-Anarchy relies on Mink OS's encrypted LUKS root layout configured when the machine is provisioned. For a headless or dedicated agent workstation that must boot straight to a desktop without typing a disk password or login prompt, see [Passwordless login](49-security.md#passwordless-login).
+Anarchy relies on Mink OS's encrypted LUKS root layout configured when the machine is provisioned. For remote SSH unlock or unattended deployments, keep host provisioning and key management on your Mink OS base setup.
 
 ## Language and region
 

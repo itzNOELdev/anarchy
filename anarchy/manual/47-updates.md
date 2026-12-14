@@ -1,57 +1,47 @@
 # Updates
 
-One menu entry keeps everything current: _Update > Anarchy_ in the Anarchy menu (`Super + Space`), or `anarchy update` in the terminal. It updates Anarchy itself and every package on the system, and takes a [snapshot](48-system-snapshots.md) first, so a bad update is never more than a restart away from being undone.
+One menu entry keeps everything current: _Update > Anarchy_ in the Anarchy menu (`Super + Space`), or `anarchy update` in the terminal. It stages the next OS image in the background via `bootc` and updates your user-installed software without touching your home directory.
 
-When a new release is out, a circle arrow icon appears to the right of your clock. Click it and the update process will start.
+When a new update is waiting, an update indicator appears beside the clock on the top bar.
 
 ![The update icon next to the clock in the top bar](images/update-available.webp)
 
 ### What an update does
 
-Anarchy itself is installed as regular pacman packages (pacman is Arch's package manager) from the [Anarchy Package Repository](https://github.com/omacom-io/omarchy-pkgs). An update:
+Because Anarchy ships as immutable OCI images rather than mutable Arch packages, an update:
 
-1. Takes a snapshot of the system as it is.
-2. Installs [the latest Anarchy release](https://github.com/omacom/omarchy/releases) and updates all system packages from the [Anarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror).
-3. Runs any pending migrations, the small scripts that bring your existing setup in line with the new release.
-4. Updates packages from the [AUR](https://aur.archlinux.org/), if you've installed any.
+1. Downloads and stages the next Anarchy image deployment (`sudo bootc upgrade --quiet`) while your current desktop continues running normally.
+2. Updates your user Flatpaks (`flatpak update`), Mise tools (`mise upgrade`), Homebrew packages (`brew upgrade`), and firmware (`fwupdmgr`), and re-renders your active theme when rebooting into the new deployment.
+3. Prompts you to reboot into the staged image when finished.
 
-### Don't update with pacman or yay directly
-
-If you're already familiar with Arch, you might be tempted to just run `pacman -Syu` or `yay -Syu` yourself. But then you'd miss the snapshot, migrations, and configuration updates that Anarchy runs together with new packages. That's why Anarchy stops a direct system upgrade and points you to `anarchy update` instead. (If you really know what you're doing, the guard will tell you how to bypass it for a single transaction.)
+Your personal files and overrides under `~/.config/` are left untouched.
 
 ### Rolling back bad updates
 
-If you have a problem after an update, roll the system back to the snapshot taken just before it. Pick _System > Snapshots_ in the Anarchy menu, or hold `Space` while the machine starts, and choose the snapshot from before the update. On older installs that boot with Limine, press any key as Limine starts and pick the snapshot there. See [system snapshots](48-system-snapshots.md) for the full procedure, including what to do when the machine won't start at all.
+If anything misbehaves after booting into a new image, return to your previous deployment:
 
-If it's your configuration files that are broken rather than the update, see [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
+```bash
+sudo bootc rollback
+sudo systemctl reboot
+```
+
+You can also pick the previous boot entry directly at startup if the desktop fails to start. User software under `$HOME` and `/var` stays intact across rollbacks.
+
+If the problem comes from an edit in `~/.config/` rather than the OS image, see [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
 
 ### Firmware updates
 
-Your packages aren't the only thing that goes stale. Many laptops and peripherals ship BIOS, SSD, and dock firmware through the Linux Vendor Firmware Service, and _Update > Firmware_ in the Anarchy menu will fetch and install whatever your hardware has waiting. It installs `fwupd` the first time you run it. Plenty of firmware can only be written during a reboot, so don't be surprised to be asked for one.
+Many laptops and peripherals receive BIOS, SSD, and dock firmware through the Linux Vendor Firmware Service (`fwupd`). Run _Update > Firmware_ (`anarchy update firmware`) to refresh and apply available firmware updates.
 
-When you need to change a setting in the BIOS itself, hold `Alt` in the system menu (`Super + Escape`) and _Reboot_ turns into _Reboot to BIOS_, which restarts straight into the firmware setup without having to catch the right key at boot. From the terminal, it's `anarchy system firmware`.
+When you need to enter UEFI settings directly, hold `Alt` in the system menu (`Super + Escape`) so _Reboot_ becomes _Reboot to BIOS_, or run `anarchy system firmware`.
 
-### Four channels
+### Channels
 
-A channel decides how fresh your updates are. Most people should stay on stable.
+Anarchy provides two channels via _Update > Channel_ (`anarchy channel set <stable|dev>`):
 
-| Channel | What you get | Who it's for |
+| Channel | What it does | Who it's for |
 | --- | --- | --- |
-| stable | The [official releases](https://github.com/omacom/omarchy/releases/), plus the [stable Anarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror), which runs one month behind the latest Arch packages so new incompatibilities are caught before they cause you problems | Everyone. New installations start here (edge on Apple Silicon, where you can pick stable under _Update > Channel_). |
-| RC | The release candidate of the next major release, for final validation | Anyone who wants to help with final polishing. Come hang out in #anarchy-release-candidates on the Discord. |
-| edge | The latest Anarchy development builds, and the latest Arch packages as soon as they're available | People experienced with Linux who know how to recover a system that has problems, and want to help spot issues early. |
-| dev | Anarchy linked directly to a git checkout of the source code in `~/anarchy`, combined with the edge packages | Experienced Linux users working directly on Anarchy, and willing to tolerate breakage. |
+| `stable` | Uses the read-only `/usr/share/anarchy` tree shipped inside your bootc image | Everyone |
+| `dev` | Links `ANARCHY_PATH` to a git checkout in `~/anarchy` so local edits take effect across reboots | Contributors testing changes to Anarchy itself |
 
-Switch between channels using _Update > Channel_ from the Anarchy menu, or `anarchy channel set <stable|rc|edge|dev>` in the terminal, with `anarchy channel current` to see where you are.
-
-### Switching kernels
-
-The kernel is the core of Linux, the part that talks to your hardware. Anarchy boots its own `linux-anarchy` kernel, but you can keep others installed next to it, like the stock Arch `linux` kernel or an experimental build you're testing.
-
-When there's more than one, _Update > Kernel_ in the Anarchy menu lists them with a check next to the one that boots by default. Pick another, enter your password once, and it'll boot after the next restart. The other kernels stay in the boot menu, so you can still pick one by hand if the new default gives you trouble.
-
-In the terminal:
-
-- `anarchy kernel` shows the current default.
-- `anarchy kernel list` shows what's installed.
-- `anarchy kernel set <kernel>` switches.
+To move between OS image streams (such as `anarchy`, `anarchy-gx`, `anarchy-dx`, `anarchy-vx`, or `-nvidia` builds, or pinned dated tags), use `sudo bootc switch <image-ref>` instead. Check your active channel with `anarchy channel current`.
