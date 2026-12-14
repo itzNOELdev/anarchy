@@ -450,9 +450,14 @@ private slots:
         writeText(dir.path() + "/config/anarchy/hooks/theme-set.d/mine", "echo mine\n");
         Store store(pathsIn(dir), sys.exec());
         QVariantList items;
-        for (const QVariant &t : store.list("hooks").toList())
-            if (t.toMap().value("type") == "theme-set")
+        QStringList types;
+        for (const QVariant &t : store.list("hooks").toList()) {
+            const QString type = t.toMap().value("type").toString();
+            types.append(type);
+            if (type == "theme-set")
                 items = t.toMap().value("items").toList();
+        }
+        QVERIFY(!types.contains("pre-refresh-pacman"));
         QCOMPARE(items.size(), 2);
         QCOMPARE(store.act("hook.use", {"theme-set", "notify.sample"}), QString());
         QVERIFY(QFileInfo(dir.path() + "/config/anarchy/hooks/theme-set.d/notify").isExecutable());

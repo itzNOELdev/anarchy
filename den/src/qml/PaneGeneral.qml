@@ -76,7 +76,7 @@ SettingsPage {
         }
         NavRow {
             label: qsTr("Troubleshooting")
-            sublabel: qsTr("Restart parts of the desktop, reset configs, kernel, start over")
+            sublabel: qsTr("Restart parts of the desktop, reset configs")
             glyph: "\u{F0BC6}"
             onOpen: win.openSub("GeneralTroubleshooting", qsTr("Troubleshooting"))
         }

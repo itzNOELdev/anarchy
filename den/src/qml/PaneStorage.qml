@@ -1,15 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 
-// How full the disks are, what in your home folder takes the room, and the
-// system's snapshots.
+// How full the disks are, and what in your home folder takes the room.
 SettingsPage {
     id: page
     pane: "storage"
     title: qsTr("Storage")
     tagline: page.system ? qsTr("%1 free").arg(page.size(page.system.free)) : ""
     glyph: "\u{F02CA}"
-    description: qsTr("How full your disks are, what takes up the room, and the system's snapshots.")
+    description: qsTr("How full your disks are, and what takes up the room.")
     lists: ["storage"]
 
     readonly property var storage: backend.lists.storage || ({})

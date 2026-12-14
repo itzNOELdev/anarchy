@@ -13,8 +13,7 @@ SettingsPage {
         "post-update": qsTr("After Anarchy updates"),
         "theme-set": qsTr("After the theme changes"),
         "font-set": qsTr("After the font changes"),
-        "battery-low": qsTr("When the battery runs low"),
-        "pre-refresh-pacman": qsTr("Before package sources are reset")
+        "battery-low": qsTr("When the battery runs low")
     })
     readonly property bool working: ["hook.add", "hook.remove", "hook.use", "hook.stopUsing"].some(a => backend.busy.indexOf(a) >= 0)
 

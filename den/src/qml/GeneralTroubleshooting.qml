@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-// When something misbehaves: restart a part of the desktop, put a config
-// back to Anarchy's, change the kernel, or start over.
+// When something misbehaves: restart a part of the desktop, or put a config
+// back to Anarchy's.
 SettingsPage {
     id: page
     pane: ""

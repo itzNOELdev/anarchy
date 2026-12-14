@@ -386,7 +386,7 @@ QString Store::setSessionVariable(const QString &name, const QString &value) {
 
 // --- Lists ----------------------------------------------------------------------------
 
-static const QStringList hookTypes = {"post-boot", "post-update", "theme-set", "font-set", "battery-low", "pre-refresh-pacman"};
+static const QStringList hookTypes = {"post-boot", "post-update", "theme-set", "font-set", "battery-low"};
 
 static bool validHookFile(const QString &name) {
     static const QRegularExpression valid("^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$");
