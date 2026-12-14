@@ -513,10 +513,6 @@
   "install.gaming.steam": {
     "label": "Steam"
   },
-  "install.gaming.tools": {
-    "description": "MangoHud, Gamescope, GameMode",
-    "label": "Gaming Tools"
-  },
   "install.gaming.xbox-cloud": {
     "label": "Xbox Cloud Gaming"
   },
@@ -895,10 +891,6 @@
   },
   "remove.gaming.steam": {
     "label": "Steam"
-  },
-  "remove.gaming.tools": {
-    "description": "MangoHud, Gamescope, GameMode",
-    "label": "Gaming Tools"
   },
   "remove.gaming.xbox-cloud": {
     "label": "Xbox Cloud Gaming"

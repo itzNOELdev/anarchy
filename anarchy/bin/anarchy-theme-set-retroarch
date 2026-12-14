@@ -3,8 +3,8 @@
 # anarchy:hidden=true
 """Draw RetroArch's menu in the colors of the current Anarchy theme.
 
-The menu is RGUI, RetroArch's 240-line pixel menu, set up by
-anarchy-install-gaming-retroarch. RGUI takes its look from a preset file: text
+The menu is RGUI, RetroArch's 240-line pixel menu, set up by the RetroArch
+installer. RGUI takes its look from a preset file: text
 colors plus one wallpaper per menu aspect ratio. This writes both to
 ~/.config/retroarch/anarchy/: a pixel-art sunset over a perspective grid, with
 the sun kept below the box art RGUI shows top-right in a playlist. RetroArch

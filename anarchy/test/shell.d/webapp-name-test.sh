@@ -118,7 +118,7 @@ run_remove "127.0.0.1:4000" >/dev/null
 pass "webapp remove reaches a nested legacy launcher"
 
 # Removing by name on a machine with no applications directory yet must stay
-# quiet: anarchy-remove-gaming-xbox-cloud calls it without hiding stderr.
+# quiet: gaming-xbox-cloud.sh calls it without hiding stderr.
 noise=$(HOME="$tmp_dir/empty" PATH="$tmp_dir/bin:$PATH" ANARCHY_REMOVE_NOTIFY=false \
   "$ROOT/bin/anarchy-webapp-remove" "Xbox Cloud Gaming" 2>&1 >/dev/null)
 [[ -n $noise ]] &&

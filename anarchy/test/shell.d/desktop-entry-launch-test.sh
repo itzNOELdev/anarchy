@@ -22,7 +22,7 @@ cat >"$mock_bin/anarchy-font-set" <<'SH'
 printf 'font:%s\n' "$*" >>"$ANARCHY_TEST_LOG"
 SH
 
-for command in anarchy-pkg-aur-add anarchy-install-emacs omazed anarchy-theme-set-vscode anarchy-install-gaming-gpu-lib32; do
+for command in anarchy-pkg-aur-add flatpak; do
   cat >"$mock_bin/$command" <<'SH'
 #!/bin/bash
 exit 0
@@ -59,21 +59,21 @@ wait_for_launch() {
   return 1
 }
 
-assert_detached_installer_launch() {
-  local script="$1"
+assert_detached_software_launch() {
+  local id="$1"
   local desktop_id="$2"
 
   : >"$ANARCHY_TEST_LOG"
-  bash "$ROOT/bin/$script"
+  ANARCHY_PATH="$ROOT" bash "$ROOT/bin/anarchy-software" install "$id"
 
   wait_for_launch "launch:uwsm-app -- gtk-launch $desktop_id" ||
-    fail "$script launches its desktop entry through setsid and gtk-launch in a UWSM scope"
-  pass "$script detaches its scoped desktop-entry launch"
+    fail "$id launches its desktop entry through setsid and gtk-launch in a UWSM scope"
+  pass "$id detaches its scoped desktop-entry launch"
 }
 
-assert_detached_installer_launch anarchy-install-gaming-epic epic-games-launcher
-assert_detached_installer_launch anarchy-install-gaming-heroic heroic
-assert_detached_installer_launch anarchy-install-gaming-steam steam
+assert_detached_software_launch epic com.heroicgameslauncher.hgl
+assert_detached_software_launch heroic com.heroicgameslauncher.hgl
+assert_detached_software_launch steam com.valvesoftware.Steam
 
 bash "$ROOT/bin/anarchy-install-and-launch" "Example App" "alpha beta" "Disk Usage"
 presentation_command=$(<"$ANARCHY_TEST_PRESENTATION")
@@ -184,30 +184,4 @@ grep -Fxq 'pkg:alpha; echo PWNED' "$ANARCHY_TEST_LOG" ||
 wait_for_launch 'launch:uwsm-app -- gtk-launch Disk Usage' ||
   fail "install-and-launch launches after installing a hostile package list" "$(<"$ANARCHY_TEST_LOG")"
 pass "install-and-launch does not run extra commands from a package list"
-
-# anarchy-install-gaming-epic seeds minimizeToTray=false without overwriting
-# an existing user choice, and merges through a symlinked settings file.
-epic_settings="$test_home/.local/share/com.epicgames.eglv2/settings/app-settings.json"
-[[ $(jq -c '.minimizeToTray' "$epic_settings") == "false" ]] ||
-  fail "anarchy-install-gaming-epic disables minimizeToTray by default" "$(cat "$epic_settings" 2>/dev/null || true)"
-
-mkdir -p "$test_tmp/epic-theirs/.local/share/com.epicgames.eglv2/settings" \
-  "$test_tmp/epic-linked/.local/share/com.epicgames.eglv2/settings" \
-  "$test_tmp/epic-linked/dotfiles"
-printf '{"defaultInstallDir": "/games", "minimizeToTray": true}\n' >"$test_tmp/epic-theirs/.local/share/com.epicgames.eglv2/settings/app-settings.json"
-printf '{"defaultInstallDir": "/games"}\n' >"$test_tmp/epic-linked/dotfiles/epic-settings.json"
-ln -s "$test_tmp/epic-linked/dotfiles/epic-settings.json" "$test_tmp/epic-linked/.local/share/com.epicgames.eglv2/settings/app-settings.json"
-
-for home in "$test_tmp/epic-theirs" "$test_tmp/epic-linked"; do
-  : >"$ANARCHY_TEST_LOG"
-  HOME="$home" bash "$ROOT/bin/anarchy-install-gaming-epic"
-  wait_for_launch "launch:uwsm-app -- gtk-launch epic-games-launcher" ||
-    fail "anarchy-install-gaming-epic launches after updating settings in $home"
-done
-
-[[ $(jq -c '[.defaultInstallDir, .minimizeToTray]' "$test_tmp/epic-theirs/.local/share/com.epicgames.eglv2/settings/app-settings.json") == '["/games",true]' ]] ||
-  fail "anarchy-install-gaming-epic keeps a user's own minimizeToTray choice"
-[[ -L $test_tmp/epic-linked/.local/share/com.epicgames.eglv2/settings/app-settings.json && $(jq -c '[.defaultInstallDir, .minimizeToTray]' "$test_tmp/epic-linked/dotfiles/epic-settings.json") == '["/games",false]' ]] ||
-  fail "anarchy-install-gaming-epic merges defaults through a symlinked settings file"
-pass "anarchy-install-gaming-epic disables minimizeToTray by default without overwriting user choices"
 

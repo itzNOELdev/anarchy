@@ -701,5 +701,77 @@
     "name": "Voxtype",
     "manager": "wip",
     "operations": []
+  },
+  {
+    "id": "steam",
+    "name": "Steam",
+    "manager": "installer",
+    "ref": "gaming-steam",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "heroic",
+    "name": "Heroic Launcher",
+    "manager": "installer",
+    "ref": "gaming-heroic",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "epic",
+    "name": "Epic Games",
+    "manager": "installer",
+    "ref": "gaming-epic",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "lutris",
+    "name": "Lutris",
+    "manager": "installer",
+    "ref": "gaming-lutris",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "battlenet",
+    "name": "Battle.net",
+    "manager": "installer",
+    "ref": "gaming-battlenet",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "retroarch",
+    "name": "RetroArch",
+    "manager": "installer",
+    "ref": "gaming-retroarch",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "minecraft",
+    "name": "Minecraft",
+    "manager": "flatpak",
+    "ref": "com.mojang.Minecraft",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "moonlight",
+    "name": "Moonlight",
+    "manager": "flatpak",
+    "ref": "com.moonlight_stream.Moonlight",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "geforce-now",
+    "name": "NVIDIA GeForce NOW",
+    "manager": "installer",
+    "ref": "gaming-geforce-now",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "xbox-cloud",
+    "name": "Xbox Cloud Gaming",
+    "manager": "installer",
+    "ref": "gaming-xbox-cloud",
+    "operations": ["install", "remove"]
   }
 ]

@@ -33,7 +33,7 @@ EOF
 done
 
 if [[ ! -f $LAUNCHER ]]; then
-  echo "Battle.net is not installed. Run anarchy-install-gaming-battlenet first." >&2
+  echo "Battle.net is not installed. Install it via anarchy software install battlenet first." >&2
   exit 1
 fi
 
