@@ -19,7 +19,6 @@ SettingsPage {
 
     readonly property var sec: backend.lists.security || ({})
     readonly property var hw: backend.lists.hardware || ({})
-    readonly property bool switchPending: ["trial", "promoted", "trial-failed"].indexOf(sec.bootSwitchPhase || "") >= 0
     function status(on) { return on ? qsTr("Set up") : qsTr("Not set up") }
 
     // A thing that is set up or not, with the command to do each.
@@ -72,15 +71,6 @@ SettingsPage {
             on: page.sec.fido2 === true
             setup: "fido2"
             remove: "fido2Remove"
-        }
-        SetupRow {
-            label: qsTr("Passwordless login")
-            sublabel: page.sec.passwordlessLogin ? qsTr("On: disk unlocks and wakes from sleep without a password")
-                                                 : qsTr("Off")
-            glyph: "\u{F033F}"
-            on: page.sec.passwordlessLogin === true
-            setup: "passwordlessLogin"
-            remove: "passwordlessLoginOff"
         }
     }
 
@@ -167,29 +157,6 @@ SettingsPage {
             label: qsTr("GitHub")
             text: qsTr("Sign In…")
             onClicked: backend.act("launch", ["gitSetup"])
-        }
-    }
-
-    SettingsGroup {
-        visible: page.sec.secureBootAvailable === true || page.sec.secureBoot === true || page.switchPending
-        title: qsTr("Booting")
-        footer: qsTr("Secure Boot checks that only signed kernels and boot images can start this computer. Setting it up walks you through enrolling keys in a terminal.")
-        SettingRow {
-            label: qsTr("Secure Boot")
-            sublabel: page.sec.bootSwitchPhase === "trial"
-                      ? qsTr("Reboot to test systemd-boot before finishing setup")
-                      : page.sec.bootSwitchPhase === "promoted"
-                      ? qsTr("Reboot once more to finish switching to systemd-boot")
-                      : page.sec.bootSwitchPhase === "trial-failed"
-                      ? qsTr("The switch to systemd-boot did not take; open setup to try again or revert")
-                      : page.sec.secureBoot ? qsTr("On") : qsTr("Off")
-            glyph: "\u{F0483}"
-            tint: page.sec.secureBoot ? ui.accent : ui.fg
-            OmaButton {
-                text: page.sec.secureBoot || page.switchPending ? qsTr("Manage…") : qsTr("Set Up…")
-                bordered: !page.sec.secureBoot
-                onClicked: backend.act("launch", ["secureBoot"], ["security"])
-            }
         }
     }
 }

@@ -90,17 +90,6 @@ SettingsPage {
     }
 
     SettingsGroup {
-        title: qsTr("Hibernation")
-        footer: qsTr("Hibernating saves everything to disk and turns the computer off, so it uses no power and resumes where you left off.")
-        ButtonRow {
-            label: (backend.lists.power || {}).hibernation ? qsTr("Hibernation is set up") : qsTr("Hibernation is not set up")
-            sublabel: (backend.lists.power || {}).hibernation ? qsTr("It shows in the system menu") : qsTr("Sets up a swap file and asks for your password")
-            text: (backend.lists.power || {}).hibernation ? qsTr("Remove…") : qsTr("Set Up…")
-            onClicked: backend.act("launch", [(backend.lists.power || {}).hibernation ? "hibernationRemove" : "hibernationSetup"])
-        }
-    }
-
-    SettingsGroup {
         footer: qsTr("Keeping the computer awake stops the screensaver and the lock screen until you turn this off.")
         ToggleRow {
             setting: "lock.stayAwake"

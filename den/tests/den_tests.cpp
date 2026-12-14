@@ -1239,8 +1239,7 @@ private slots:
         FakeSystem sys;
         Paths p = pathsIn(dir);
         p.data = dir.path() + "/data";
-        sys.answer("pacman -Qqe", "base\nlinux\nnvidia-open-dkms\nripgrep\nslack-desktop\nchromium\nzoom\n");
-        sys.answer("anarchy-pkg-defaults", "chromium\n");
+        sys.answer("pacman -Qqe", "base\nlinux\nnvidia-open-dkms\nripgrep\nslack-desktop\nzoom\n");
         sys.answer("pacman -Qqm", "zoom\n");
         Store store(p, sys.exec());
         writeText(p.config + "/anarchy/shell.json", R"({"bar":{"position":"bottom"},"idle":{"lock":300},"dock":{"pinned":["a"]}})");
@@ -1525,9 +1524,8 @@ private slots:
     void terminalCommandsOnlyTakeKnownArguments() {
         QTemporaryDir dir;
         FakeSystem sys;
-        sys.answer("anarchy-kernel list", "linux\nlinux-anarchy\n");
         Store store(pathsIn(dir), sys.exec());
-        QCOMPARE(store.terminalCommand("kernel:linux"), (QStringList{"anarchy-kernel", "set", "linux"}));
+        QVERIFY(store.terminalCommand("kernel:linux").isEmpty());
         QVERIFY(store.terminalCommand("kernel:linux; reboot").isEmpty());
         QCOMPARE(store.terminalCommand("region:cn"), (QStringList{"anarchy-region-set", "cn"}));
         QCOMPARE(store.terminalCommand("region:global"), (QStringList{"anarchy-region-set", "global"}));
@@ -1535,17 +1533,24 @@ private slots:
         QCOMPARE(store.terminalCommand("topRow:fnkeys"), (QStringList{"anarchy-device-keyboard-toprow", "fnkeys"}));
         QCOMPARE(store.terminalCommand("topRow:mediakeys"), (QStringList{"anarchy-device-keyboard-toprow", "mediakeys"}));
         QVERIFY(store.terminalCommand("topRow:other").isEmpty());
-        QCOMPARE(store.terminalCommand("snapshotBoot:42"), (QStringList{"anarchy-snapshot", "boot", "42"}));
-        QCOMPARE(store.terminalCommand("snapshotRestore:42"), (QStringList{"anarchy-snapshot", "restore", "42"}));
-        QCOMPARE(store.terminalCommand("snapshotRestoreCurrent"), (QStringList{"anarchy-snapshot", "restore"}));
+        QVERIFY(store.terminalCommand("snapshotBoot:42").isEmpty());
+        QVERIFY(store.terminalCommand("snapshotRestore:42").isEmpty());
+        QVERIFY(store.terminalCommand("snapshotRestoreCurrent").isEmpty());
         QVERIFY(store.terminalCommand("snapshotBoot:42;rm").isEmpty());
+        QVERIFY(store.terminalCommand("factoryReset").isEmpty());
         QCOMPARE(store.terminalCommand("font:maple"),
                  (QStringList{"anarchy-install-font", "Maple Mono CN", "maplemono-nf-cn-basic", "Maple Mono NF CN"}));
-        QCOMPARE(store.terminalCommand("sshdRemove"), (QStringList{"anarchy-remove-security-sshd"}));
+        QCOMPARE(store.terminalCommand("sshdSetup"), (QStringList{"anarchy-security-sshd"}));
+        QCOMPARE(store.terminalCommand("sshdRemove"), (QStringList{"anarchy-security-sshd", "--disable"}));
+        QCOMPARE(store.terminalCommand("fingerprintRemove"), (QStringList{"anarchy-security-fingerprint", "--disable"}));
+        QCOMPARE(store.terminalCommand("fido2Remove"), (QStringList{"anarchy-security-fido2", "--disable"}));
+        QCOMPARE(store.terminalCommand("dockerSetup"), (QStringList{"anarchy-security-sudoless-docker"}));
+        QCOMPARE(store.terminalCommand("dockerRemove"), (QStringList{"anarchy-security-sudoless-docker", "--disable"}));
+        QCOMPARE(store.terminalCommand("sshAgentRemove"), (QStringList{"anarchy-security-ssh-agent", "--disable"}));
         QCOMPARE(store.terminalCommand("sudoPasswordlessOff"), (QStringList{"anarchy-sudo-passwordless", "--disable"}));
-        QCOMPARE(store.terminalCommand("passwordlessLogin"), (QStringList{"anarchy-setup-security-passwordless-login"}));
-        QCOMPARE(store.terminalCommand("passwordlessLoginOff"), (QStringList{"anarchy-setup-security-passwordless-login", "--disable"}));
-        QCOMPARE(store.terminalCommand("secureBoot"), (QStringList{"anarchy-setup-security-secure-boot"}));
+        QVERIFY(store.terminalCommand("passwordlessLogin").isEmpty());
+        QVERIFY(store.terminalCommand("passwordlessLoginOff").isEmpty());
+        QVERIFY(store.terminalCommand("secureBoot").isEmpty());
         QCOMPARE(store.terminalCommand("iconsUpdate"), (QStringList{"anarchy-icons-update"}));
         QCOMPARE(store.terminalCommand("gamesUpdate"), (QStringList{"anarchy-games-vibes-update"}));
         QCOMPARE(store.terminalCommand("refreshDock"), (QStringList{"anarchy-refresh-dock"}));
@@ -1556,6 +1561,8 @@ private slots:
         QVERIFY(store.terminalCommand("refreshPlymouth").isEmpty());
         QVERIFY(store.terminalCommand("rm").isEmpty());
         QVERIFY(store.act("launch", {"kernel:evil"}).contains("Unknown command"));
+        QVERIFY(store.act("launch", {"hibernationSetup"}).contains("Unknown command"));
+        QVERIFY(store.act("launch", {"pkgPrune"}).contains("Unknown command"));
     }
 
     void onlyPlainFontNamesReachAnarchy() {
@@ -1608,7 +1615,6 @@ private slots:
         sys.answers.insert("anarchy-pkg-present fprintd", ProcResult{true, 1, {}, {}});
         sys.answers.insert("anarchy-sudo-docker --configured", ProcResult{true, 1, {}, {}});
         sys.answers.insert("anarchy-sudo-passwordless --active", ProcResult{true, 1, {}, {}});
-        sys.answer("anarchy-boot-backend", "systemd-boot");
         Store store(pathsIn(dir), sys.exec());
         const QVariantMap sec = store.list("security").toMap();
         QVERIFY(sec.value("sshd").toBool());
@@ -1617,9 +1623,9 @@ private slots:
         QVERIFY(sec.value("fido2").toBool());
         QVERIFY(sec.value("dockerSudoless").toBool());
         QVERIFY(!sec.value("passwordlessSudo").toBool());
-        QVERIFY(sec.value("passwordlessLogin").toBool());
-        QCOMPARE(sec.value("bootBackend").toString(), QString("systemd-boot"));
-        QVERIFY(sec.value("secureBootAvailable").toBool());
+        QVERIFY(!sec.contains("passwordlessLogin"));
+        QVERIFY(!sec.contains("bootBackend"));
+        QVERIFY(!sec.contains("secureBootAvailable"));
         // Added to the docker group, but this session started without it.
         QVERIFY(sec.value("dockerAfterRestart").toBool());
     }
@@ -2742,7 +2748,7 @@ private slots:
         // Stub executables so Store::launch finds them in m_paths.anarchy/bin.
         for (const char *bin : {"anarchy-launch-editor", "anarchy-system", "anarchy-restart-browser",
                                 "anarchy-launch-floating-terminal-with-presentation",
-                                "anarchy-setup-security-fingerprint"}) {
+                                "anarchy-security-fingerprint"}) {
             const QString p = dir.path() + "/anarchy/bin/" + QString::fromUtf8(bin);
             writeText(p, "#!/bin/sh\n");
             QFile::setPermissions(p, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
@@ -2836,18 +2842,15 @@ private slots:
         QVERIFY(launched.last().contains("anarchy-drive-password"));
         QVERIFY(launched.last().contains("--login"));
         QCOMPARE(store.act("launch", {"fingerprint"}), QString());
-        QCOMPARE(launched.last(), QString("anarchy-setup-security-fingerprint"));
+        QCOMPARE(launched.last(), QString("anarchy-security-fingerprint"));
     }
 
-    void anarchy46BatteryChargeLimitGesturesAndSnapshots() {
+    void anarchy46BatteryChargeLimitAndGestures() {
         QTemporaryDir dir;
         FakeSystem sys;
         sys.answer("anarchy-battery-limit status", "on\n");
         sys.answer("anarchy-battery-limit status --shell",
                    "state\ton\nsupported\t1\nmode\tthreshold\nend\t80\nstart\t75\n");
-        sys.answer("anarchy-boot-backend", "systemd-boot\n");
-        sys.answer("anarchy-snapshot list",
-                   "12\tSnapshot 12 (4.6.0 · 2026-12-04 23:00)\n11\tPlain snapshot\n");
         Store store(pathsIn(dir), sys.exec());
 
         // Charge limit read/write, mixed/unsupported states, battery list parsing & machine-specific guard.
@@ -2884,22 +2887,9 @@ private slots:
         QVERIFY(foundManaged);
         QCOMPARE(store.resetPane("pointer"), QString());
         QCOMPARE(store.read("trackpad.gestures"), QVariant(true));
-
-        // systemd-boot snapshots list without pkexec, splitting Anarchy's title format cleanly.
-        QCOMPARE(store.list("storage").toMap().value("bootBackend").toString(), QString("systemd-boot"));
-        const QVariantMap snaps = store.list("snapshots").toMap();
-        QVERIFY(snaps.value("ok").toBool());
-        QVERIFY(snaps.value("systemdBoot").toBool());
-        QCOMPARE(snaps.value("snapshots").toList().size(), 2);
-        const QVariantMap s0 = snaps.value("snapshots").toList()[0].toMap();
-        QCOMPARE(s0.value("number").toInt(), 12);
-        QCOMPARE(s0.value("description").toString(), QString("Snapshot 12"));
-        QCOMPARE(s0.value("date").toString(), QString("2026-12-04 23:00 · 4.6.0"));
-        QVERIFY(s0.value("bootable").toBool());
-        const QVariantMap s1 = snaps.value("snapshots").toList()[1].toMap();
-        QCOMPARE(s1.value("description").toString(), QString("Plain snapshot"));
-        QCOMPARE(s1.value("date").toString(), QString());
-        QVERIFY(!sys.calls.join("|").contains("pkexec"));
+        QVERIFY(!store.list("storage").toMap().contains("bootBackend"));
+        QVERIFY(!store.list("storage").toMap().contains("snapper"));
+        QVERIFY(!store.list("power").toMap().contains("hibernation"));
     }
 
     void anarchy46SoftwareCatalogAndDefaultApps() {

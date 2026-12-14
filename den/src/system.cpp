@@ -130,15 +130,6 @@ void Store::buildSystem() {
     }
 }
 
-// A single-byte UEFI global boolean variable (4-byte attributes header + value).
-static bool readEfiBool(const QString &name) {
-    QFile f("/sys/firmware/efi/efivars/" + name + "-8be4df61-93ca-11d2-aa0d-00e098032b8c");
-    if (!f.open(QIODevice::ReadOnly))
-        return false;
-    const QByteArray bytes = f.read(5);
-    return bytes.size() == 5 && static_cast<unsigned char>(bytes[4]) == 1;
-}
-
 // The Nerd Fonts Anarchy's menu offers to install: name, package, and
 // the family it switches to.
 static const QList<QStringList> &fontCatalog() {
@@ -162,13 +153,6 @@ QVariant Store::listSystem(const QString &name) {
         // `id -Gn` with no user names the groups of this process.
         const bool dockerSudoless = !run("anarchy-sudo-docker", {"--configured"}).ok();
         const bool sessionHasDocker = output("id", {"-Gn"}).split(' ', Qt::SkipEmptyParts).contains("docker");
-        const QString bootBackend = output("anarchy-boot-backend", {});
-        const bool secureBootAvailable = run("anarchy-pkg-present", {"anarchy-boot-secure"}).ok()
-            && (bootBackend == "systemd-boot" || run("anarchy-boot-switch", {"--available"}).ok());
-        QString bootSwitchPhase;
-        for (const QString &line : readText("/var/lib/anarchy/boot/state").split('\n'))
-            if (line.startsWith("phase="))
-                bootSwitchPhase = line.mid(6).trimmed();
         return QVariantMap{
             {"sshd", output("systemctl", {"is-enabled", "sshd"}) == "enabled"},
             {"fingerprint", run("anarchy-pkg-present", {"fprintd"}).ok()},
@@ -177,12 +161,7 @@ QVariant Store::listSystem(const QString &name) {
             {"docker", !QStandardPaths::findExecutable("docker").isEmpty()},
             {"dockerSudoless", dockerSudoless},
             {"dockerAfterRestart", dockerSudoless != sessionHasDocker},
-            {"passwordlessSudo", run("anarchy-sudo-passwordless", {"--active"}, 5000).ok()},
-            {"passwordlessLogin", run("anarchy-setup-security-passwordless-login", {"--active"}, 5000).ok()},
-            {"bootBackend", bootBackend},
-            {"secureBootAvailable", secureBootAvailable},
-            {"secureBoot", readEfiBool("SecureBoot")},
-            {"bootSwitchPhase", bootSwitchPhase}};
+            {"passwordlessSudo", run("anarchy-sudo-passwordless", {"--active"}, 5000).ok()}};
     }
     if (name == "system") {
         bool gameExtras = false;
@@ -199,9 +178,7 @@ QVariant Store::listSystem(const QString &name) {
             {"themeExtras", run("anarchy-theme-extras", {}).ok()},
             {"iconExtras", run("anarchy-icons-extras", {}).ok()},
             {"gameExtras", gameExtras},
-            {"region", region.isEmpty() ? QStringLiteral("global") : region},
-            {"kernel", output("anarchy-kernel", {"get"})},
-            {"kernels", output("anarchy-kernel", {"list"}).split('\n', Qt::SkipEmptyParts)}};
+            {"region", region.isEmpty() ? QStringLiteral("global") : region}};
     }
     if (name == "hardware") {
         return QVariantMap{
@@ -295,17 +272,14 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
 // known set.
 QStringList Store::terminalCommand(const QString &id) {
     static const QMap<QString, QStringList> commands{
-        {"sshdSetup", {"anarchy-setup-security-sshd"}},
-        {"sshdRemove", {"anarchy-remove-security-sshd"}},
-        {"fingerprintRemove", {"anarchy-remove-security-fingerprint"}},
-        {"fido2Remove", {"anarchy-remove-security-fido2"}},
-        {"dockerSetup", {"anarchy-setup-security-sudoless-docker"}},
-        {"dockerRemove", {"anarchy-remove-security-sudoless-docker"}},
+        {"sshdSetup", {"anarchy-security-sshd"}},
+        {"sshdRemove", {"anarchy-security-sshd", "--disable"}},
+        {"fingerprintRemove", {"anarchy-security-fingerprint", "--disable"}},
+        {"fido2Remove", {"anarchy-security-fido2", "--disable"}},
+        {"dockerSetup", {"anarchy-security-sudoless-docker"}},
+        {"dockerRemove", {"anarchy-security-sudoless-docker", "--disable"}},
         {"sudoPasswordless", {"anarchy-sudo-passwordless"}},
         {"sudoPasswordlessOff", {"anarchy-sudo-passwordless", "--disable"}},
-        {"passwordlessLogin", {"anarchy-setup-security-passwordless-login"}},
-        {"passwordlessLoginOff", {"anarchy-setup-security-passwordless-login", "--disable"}},
-        {"secureBoot", {"anarchy-setup-security-secure-boot"}},
         {"gitSetup", {"anarchy-setup-git"}},
         {"githubLogin", {"gh", "auth", "login", "--web", "--git-protocol", "https"}},
         {"themeUpdate", {"anarchy-theme-update"}},
@@ -322,25 +296,16 @@ QStringList Store::terminalCommand(const QString &id) {
         {"refreshHyprsunset", {"anarchy-refresh-hyprsunset"}},
         {"refreshTmux", {"anarchy-refresh-tmux"}},
         {"rollcall", {"anarchy-rollcall"}},
-        {"snapshotRestoreCurrent", {"anarchy-snapshot", "restore"}},
-        {"factoryReset", {"anarchy-system-factory-reset"}},
         {"hybridGpu", {"anarchy-toggle-hybrid-gpu"}},
-        {"sshAgentRemove", {"anarchy-remove-service-ssh-agent"}},
+        {"sshAgentRemove", {"anarchy-security-ssh-agent", "--disable"}},
     };
     if (commands.contains(id))
         return commands.value(id);
     const QString kind = id.section(':', 0, 0), value = id.section(':', 1);
-    if (kind == "kernel" && output("anarchy-kernel", {"list"}).split('\n').contains(value))
-        return {"anarchy-kernel", "set", value};
     if (kind == "region" && (value == "global" || value == "cn"))
         return {"anarchy-region-set", value};
     if (kind == "topRow" && (value == "mediakeys" || value == "fnkeys"))
         return {"anarchy-device-keyboard-toprow", value};
-    static const QRegularExpression digits("^[0-9]+$");
-    if (kind == "snapshotBoot" && digits.match(value).hasMatch())
-        return {"anarchy-snapshot", "boot", value};
-    if (kind == "snapshotRestore" && digits.match(value).hasMatch())
-        return {"anarchy-snapshot", "restore", value};
     if (kind == "font")
         for (const QStringList &f : fontCatalog())
             if (f[0] == value)

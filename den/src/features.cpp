@@ -739,8 +739,7 @@ QVariant Store::listMore(const QString &name) {
         return out;
     }
     if (name == "power") {
-        return QVariantMap{{"hibernation", run("anarchy-hibernation-available", {}, 5000).ok()},
-                           {"keyboardBacklight", !keyboardBacklight().isEmpty()},
+        return QVariantMap{{"keyboardBacklight", !keyboardBacklight().isEmpty()},
                            {"touchscreen", !output("anarchy-hw-touchscreen", {}).isEmpty()}};
     }
     if (name == "crashMutes") {
@@ -863,10 +862,7 @@ QVariant Store::listMore(const QString &name) {
             volumes << QVariantMap{{"name", v.rootPath() == "/" ? tr("System") : v.displayName()}, {"path", v.rootPath()},
                                    {"total", double(v.bytesTotal())}, {"free", double(v.bytesAvailable())}, {"fs", fs}};
         }
-        static const QRegularExpression bootedSnap(R"(/\.snapshots/(\d+)/snapshot)");
-        const QString booted = bootedSnap.match(readText("/proc/cmdline")).captured(1);
-        return QVariantMap{{"volumes", volumes}, {"snapper", !QStandardPaths::findExecutable("snapper").isEmpty()},
-                           {"bootBackend", output("anarchy-boot-backend", {})}, {"bootedSnapshot", booted}};
+        return QVariantMap{{"volumes", volumes}};
     }
     if (name == "homeUsage") {
         // On request only: adding up a home folder can take a while.
@@ -884,45 +880,7 @@ QVariant Store::listMore(const QString &name) {
         std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
             return a.toMap().value("bytes").toDouble() > b.toMap().value("bytes").toDouble();
         });
-        const double cache = output("du", {"-sb", "/var/cache/pacman/pkg"}, 60000).section('\t', 0, 0).toDouble();
-        return QVariantMap{{"folders", out.mid(0, 12)}, {"packageCache", cache}};
-    }
-    if (name == "snapshots") {
-        // On systemd-boot, anarchy-snapshot lists bootable snapshots without
-        // asking for a password; on Limine, snapper's list needs root.
-        if (output("anarchy-boot-backend", {}) == "systemd-boot") {
-            const ProcResult r = run("anarchy-snapshot", {"list"}, 15000);
-            static const QRegularExpression snapTitle(R"(^(Snapshot [0-9]+) \((.+)\)$)");
-            QVariantList out;
-            for (const QString &line : QString::fromUtf8(r.out).split('\n', Qt::SkipEmptyParts)) {
-                const QString number = line.section('\t', 0, 0).trimmed();
-                const QString title = line.section('\t', 1).trimmed();
-                if (number.isEmpty())
-                    continue;
-                QString desc = title, date;
-                const auto m = snapTitle.match(title);
-                if (m.hasMatch()) {
-                    desc = m.captured(1);
-                    const QString inside = m.captured(2);
-                    const int sep = inside.lastIndexOf(QStringLiteral(" · "));
-                    date = sep >= 0 ? inside.mid(sep + 3) + QStringLiteral(" · ") + inside.left(sep) : inside;
-                }
-                out << QVariantMap{{"number", number}, {"date", date}, {"description", desc}, {"bootable", true}};
-            }
-            return QVariantMap{{"ok", r.ok()}, {"error", r.ok() ? QString() : r.failure("anarchy-snapshot")},
-                               {"snapshots", out}, {"systemdBoot", true}};
-        }
-        // snapper keeps its list for root; asking shows the polkit prompt.
-        const ProcResult r = run("pkexec", {"snapper", "--csvout", "-c", "root", "list", "--columns", "number,date,description"}, 120000);
-        QVariantList out;
-        const QStringList lines = QString::fromUtf8(r.out).split('\n', Qt::SkipEmptyParts);
-        for (int i = 1; i < lines.size(); ++i) {
-            const QStringList f = lines[i].split(',');
-            if (f.size() >= 3 && f[0] != "0")
-                out.prepend(QVariantMap{{"number", f[0]}, {"date", f[1]}, {"description", f.mid(2).join(',')}, {"bootable", false}});
-        }
-        return QVariantMap{{"ok", r.ok()}, {"error", r.ok() ? QString() : r.failure("snapper")},
-                           {"snapshots", out}, {"systemdBoot", false}};
+        return QVariantMap{{"folders", out.mid(0, 12)}};
     }
     if (name == "managed") {
         // Everything Settings has changed, so it can be seen and undone.
@@ -1215,9 +1173,6 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         if (action == "printer.remove")
             return runOk("pkexec", {"lpadmin", "-x", a0}, 120000);
     }
-
-    if (action == "snapshot.create")
-        return runOk("pkexec", {"snapper", "-c", "root", "create", "-d", "Made in Settings"}, 120000);
 
     if (action == "managed.reset") {
         // args: kind, key

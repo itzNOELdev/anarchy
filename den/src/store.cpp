@@ -951,7 +951,7 @@ QStringList Store::listNames() const {
             "themes", "iconSets", "backgrounds", "fonts", "languages", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "windowRules", "firewall", "printers",
-            "storage", "homeUsage", "snapshots", "managed", "menuSearch",
+            "storage", "homeUsage", "managed", "menuSearch",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "editors"};
 }
@@ -1327,7 +1327,7 @@ QVariant Store::list(const QString &name) {
         return parseKeybindings(output("anarchy-menu-keybindings", {"--print"}, 10000));
     static const QStringList more{"apps", "fileTypes", "webapps", "dock", "wifiBand", "power", "crashMutes", "shortcuts",
                                   "loginItems", "windowRules", "firewall", "printers", "storage", "homeUsage",
-                                  "snapshots", "managed", "menuSearch"};
+                                  "managed", "menuSearch"};
     if (more.contains(name))
         return listMore(name);
     if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog"}.contains(name))
@@ -1379,13 +1379,13 @@ QString Store::launchInTerminal(const QString &id) {
     // Fingerprint setup opens its own full-screen shell panel in Anarchy 4.6,
     // and opens a floating terminal itself if the panel isn't available.
     if (id == "fingerprint")
-        return launch("anarchy-setup-security-fingerprint", {});
+        return launch("anarchy-security-fingerprint", {});
     // Interactive setup runs in a floating terminal, the way Anarchy's own
     // menus do it, so prompts and passwords stay in a real terminal.
     static const QMap<QString, QStringList> commands{
         {"update", {"anarchy-update"}},
-        {"fido2", {"anarchy-setup-security-fido2"}},
-        {"sshAgent", {"anarchy-setup-security-ssh-agent"}},
+        {"fido2", {"anarchy-security-fido2"}},
+        {"sshAgent", {"anarchy-security-ssh-agent"}},
         {"password", {"anarchy-drive-password", "--login"}},
         {"drivePassword", {"anarchy-drive-password"}},
         {"inputMethods", {"anarchy-setup-input"}},
@@ -1393,9 +1393,6 @@ QString Store::launchInTerminal(const QString &id) {
         // VPN support, installed the way Anarchy installs packages.
         {"installWireguard", {"anarchy-pkg-add", "wireguard-tools"}},
         {"installOpenvpn", {"anarchy-pkg-add", "networkmanager-openvpn"}},
-        {"hibernationSetup", {"anarchy-hibernation-setup"}},
-        {"hibernationRemove", {"anarchy-hibernation-remove"}},
-        {"pkgPrune", {"anarchy-update-pkg-prune"}},
         {"installCups", {"anarchy-pkg-add", "cups", "cups-browsed", "cups-pdf"}},
         {"installUfw", {"anarchy-pkg-add", "ufw"}},
     };

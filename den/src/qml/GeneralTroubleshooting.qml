@@ -81,26 +81,6 @@ SettingsPage {
     }
 
     SettingsGroup {
-        visible: (page.sys.kernels || []).length > 1
-        title: qsTr("Kernel")
-        footer: qsTr("The kernel the computer starts with. Change it only to work around a problem; the others stay in the boot menu either way.")
-        SettingRow {
-            label: qsTr("Start with")
-            ChoiceBox {
-                id: kernel
-                maxWidth: Math.round(240 * ui.scale)
-                model: page.sys.kernels || []
-                currentIndex: (page.sys.kernels || []).indexOf(page.sys.kernel)
-                onActivated: {
-                    if (currentText !== page.sys.kernel) { kernelDialog.target = currentText; kernelDialog.open() }
-                    currentIndex = Qt.binding(() => (page.sys.kernels || []).indexOf(page.sys.kernel))
-                }
-                Accessible.name: qsTr("Kernel")
-            }
-        }
-    }
-
-    SettingsGroup {
         title: qsTr("Diagnostics")
         ButtonRow {
             label: qsTr("Hardware check")
@@ -119,18 +99,6 @@ SettingsPage {
         }
     }
 
-    SettingsGroup {
-        title: qsTr("Start Over")
-        footer: qsTr("Erases your files, apps, and settings and puts the computer back to a fresh Anarchy install.")
-        ButtonRow {
-            label: qsTr("Reset this computer")
-            glyph: "\u{F0026}"
-            tint: ui.urgent
-            text: qsTr("Reset Computer…")
-            onClicked: { factory.typed = ""; factory.open() }
-        }
-    }
-
     OmaDialog {
         id: reset
         property var item: ({ label: "", launch: "" })
@@ -140,24 +108,6 @@ SettingsPage {
         Text {
             Layout.fillWidth: true
             text: qsTr("Your current config is kept as a backup beside the new one, so you can copy anything back.")
-            horizontalAlignment: Text.AlignLeft
-            color: ui.muted
-            font.family: ui.font
-            font.pixelSize: ui.small
-            wrapMode: Text.Wrap
-            textFormat: Text.PlainText
-        }
-    }
-
-    OmaDialog {
-        id: kernelDialog
-        property string target
-        title: qsTr("Start with %1?").arg(target)
-        acceptText: qsTr("Switch Kernel")
-        onAccepted: backend.act("launch", ["kernel:" + target], ["system"])
-        Text {
-            Layout.fillWidth: true
-            text: qsTr("A terminal opens to rebuild the boot entries and asks for your password. The new kernel is used after you restart; if it gives trouble, pick the old one from the boot menu.")
             horizontalAlignment: Text.AlignLeft
             color: ui.muted
             font.family: ui.font
@@ -181,32 +131,6 @@ SettingsPage {
             font.pixelSize: ui.small
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
-        }
-    }
-
-    // Typing the word is the point: this can't be undone.
-    OmaDialog {
-        id: factory
-        property string typed
-        title: qsTr("Erase everything on this computer?")
-        acceptText: qsTr("Erase and Reset")
-        canAccept: typed.trim().toUpperCase() === "RESET"
-        onAccepted: backend.act("launch", ["factoryReset"])
-        Text {
-            Layout.fillWidth: true
-            text: qsTr("Your files, apps, and settings are deleted and Anarchy starts fresh. Back up anything you want to keep first. Type RESET to continue; a terminal then asks once more.")
-            horizontalAlignment: Text.AlignLeft
-            color: ui.urgent
-            font.family: ui.font
-            font.pixelSize: ui.small
-            wrapMode: Text.Wrap
-            textFormat: Text.PlainText
-        }
-        OmaField {
-            Layout.fillWidth: true
-            placeholderText: "RESET"
-            text: factory.typed
-            onTextChanged: factory.typed = text
         }
     }
 }

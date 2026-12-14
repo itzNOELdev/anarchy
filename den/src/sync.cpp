@@ -500,7 +500,6 @@ QString Store::writeSyncSnapshot(const QString &dir, const QStringList &skip, co
         note(saveLines(dir + "/apps/anarchy.txt", anarchy));
 
         QStringList excluded = catalogPackages;
-        excluded << packageNames(output("anarchy-pkg-defaults", {}, 15000));
         excluded << packageNames(readText(m_paths.anarchy + "/install/anarchy-other.packages"));
         excluded << packageNames(output("pactree", {"-u", "anarchy"}, 15000));
         const QStringList chosen = syncPackages(output("pacman", {"-Qqe"}, 15000).split('\n'), excluded);
