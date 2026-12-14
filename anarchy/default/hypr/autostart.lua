@@ -18,7 +18,9 @@ hl.on("hyprland.start", function()
 
   local home = os.getenv("HOME")
   local bootc = regular_file_exists(os.getenv("ANARCHY_PATH") .. "/build-id")
-  if not bootc and (not home or not regular_file_exists(home .. "/.local/state/anarchy/done/first-run-user")) then
+  if bootc then
+    hl.exec_cmd("anarchy-theme-ensure --notify")
+  elseif not home or not regular_file_exists(home .. "/.local/state/anarchy/done/first-run-user") then
     hl.exec_cmd("anarchy-provision-first-run")
   end
 

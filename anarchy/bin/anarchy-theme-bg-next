@@ -3,7 +3,7 @@
 # anarchy:summary=Cycle to the next background for the current theme
 # anarchy:examples=anarchy theme bg next
 
-THEME_NAME=$(cat "$HOME/.local/state/anarchy/current/theme.name" 2>/dev/null)
+THEME_NAME=$(anarchy-theme-current --folder 2>/dev/null)
 THEME_BACKGROUNDS_PATH="$HOME/.local/state/anarchy/current/theme/backgrounds/"
 USER_BACKGROUNDS_PATH="$HOME/.config/anarchy/backgrounds/$THEME_NAME/"
 CURRENT_BACKGROUND_LINK="$HOME/.local/state/anarchy/current/background"

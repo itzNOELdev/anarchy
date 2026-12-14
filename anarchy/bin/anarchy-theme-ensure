@@ -1,0 +1,134 @@
+#!/bin/bash
+
+# anarchy:summary=Ensure the active theme is rendered for the running image
+# anarchy:args=[--notify]
+# anarchy:hidden=true
+
+set -euo pipefail
+
+CURRENT_DIR="$HOME/.local/state/anarchy/current"
+THEME_PATH="$CURRENT_DIR/theme"
+THEME_NAME_PATH="$CURRENT_DIR/theme.name"
+THEME_STAMP_PATH="$CURRENT_DIR/theme.stamp"
+THEME_FALLBACK_PATH="$CURRENT_DIR/theme.fallback"
+FALLBACK_NOTICE_PATH="$CURRENT_DIR/theme.fallback-notice"
+BUILD_ID_PATH="$ANARCHY_PATH/build-id"
+USER_THEMES_PATH="$HOME/.config/anarchy/themes"
+ANARCHY_THEMES_PATH="$ANARCHY_PATH/themes"
+
+normalize_theme_name() {
+  local raw="$1"
+  local cleaned
+
+  cleaned=$(sed -E 's/<[^>]+>//g' <<<"$raw")
+  if [[ ! -d $ANARCHY_THEMES_PATH/$cleaned && ! -d $USER_THEMES_PATH/$cleaned ]]; then
+    cleaned=$(tr '[:upper:]' '[:lower:]' <<<"$cleaned" | tr ' ' '-')
+  fi
+
+  printf '%s\n' "$cleaned"
+}
+
+theme_exists() {
+  local name="$1"
+
+  [[ -n $name && $name != .* && $name != */* ]] || return 1
+  [[ -d $ANARCHY_THEMES_PATH/$name || -d $USER_THEMES_PATH/$name ]]
+}
+
+send_fallback_notification() {
+  local missing="$1"
+  local fallback_label="$2"
+
+  anarchy-notification-send -u normal \
+    "Theme '$missing' is unavailable" \
+    "Using $fallback_label instead. Your selection was kept." >/dev/null 2>&1
+}
+
+if [[ ${1:-} == "--notify" ]]; then
+  if [[ -s $FALLBACK_NOTICE_PATH ]]; then
+    IFS= read -r missing_theme <"$FALLBACK_NOTICE_PATH" || true
+    anarchy-notification-wait 15 >/dev/null 2>&1 || true
+    default_label=$(anarchy-theme-default)
+    if [[ -z $missing_theme ]] || send_fallback_notification "$missing_theme" "$default_label"; then
+      rm -f "$FALLBACK_NOTICE_PATH"
+    fi
+  fi
+  exit 0
+fi
+
+build_id=""
+if [[ -f $BUILD_ID_PATH ]]; then
+  IFS= read -r build_id <"$BUILD_ID_PATH" || true
+fi
+
+has_selection=false
+selected_raw=""
+selected_theme=""
+if [[ -s $THEME_NAME_PATH ]]; then
+  has_selection=true
+  IFS= read -r selected_raw <"$THEME_NAME_PATH" || true
+  selected_theme=$(normalize_theme_name "$selected_raw")
+fi
+
+default_label=$(anarchy-theme-default)
+default_theme=$(normalize_theme_name "$default_label")
+
+if [[ $has_selection == "true" ]]; then
+  target_theme=$selected_theme
+else
+  target_theme=$default_theme
+fi
+
+expected_stamp="${build_id:+$build_id }$target_theme"
+current_stamp=""
+[[ -f $THEME_STAMP_PATH ]] && IFS= read -r current_stamp <"$THEME_STAMP_PATH" || true
+fallback_stamp=""
+[[ -f $THEME_FALLBACK_PATH ]] && IFS= read -r fallback_stamp <"$THEME_FALLBACK_PATH" || true
+
+if [[ -d $THEME_PATH ]] && { [[ $current_stamp == "$expected_stamp" ]] || [[ $fallback_stamp == "$expected_stamp" ]]; }; then
+  exit 0
+fi
+
+render_theme=$target_theme
+missing_selected=""
+if ! theme_exists "$render_theme"; then
+  if theme_exists "$default_theme"; then
+    render_theme=$default_theme
+    missing_selected=${selected_raw:-$target_theme}
+  else
+    echo "anarchy-theme-ensure: neither '$target_theme' nor default '$default_theme' exists" >&2
+    exit 1
+  fi
+fi
+
+no_record=0
+if [[ $has_selection == "false" || -n $missing_selected ]]; then
+  no_record=1
+fi
+
+ANARCHY_THEME_WAIT=1 \
+  ANARCHY_THEME_KEEP_BACKGROUND=1 \
+  ANARCHY_THEME_NO_RECORD=$no_record \
+  anarchy-theme-set "$render_theme"
+
+if [[ -n $missing_selected ]]; then
+  printf '%s\n' "$expected_stamp" >"$THEME_FALLBACK_PATH"
+  if ! send_fallback_notification "$missing_selected" "$default_label"; then
+    mkdir -p "$CURRENT_DIR"
+    printf '%s\n' "$missing_selected" >"$FALLBACK_NOTICE_PATH"
+  else
+    rm -f "$FALLBACK_NOTICE_PATH"
+  fi
+fi
+
+if ! anarchy-done check theme-activation; then
+  anarchy-theme-set-pi --activate >/dev/null 2>&1 || true
+  anarchy-theme-set-fcitx5 --activate >/dev/null 2>&1 || true
+  anarchy-theme-set-qt >/dev/null 2>&1 || true
+
+  btop_themes_dir="${XDG_CONFIG_HOME:-$HOME/.config}/btop/themes"
+  mkdir -p "$btop_themes_dir"
+  ln -snf "$THEME_PATH/btop.theme" "$btop_themes_dir/current.theme"
+
+  anarchy-done mark theme-activation
+fi

@@ -2,7 +2,7 @@
 
 # anarchy:summary=Cache background switcher thumbnails for the current theme
 
-theme_name=$(cat "$HOME/.local/state/anarchy/current/theme.name" 2>/dev/null)
+theme_name=$(anarchy-theme-current --folder 2>/dev/null)
 
 anarchy-menu-images \
   --cache-only \

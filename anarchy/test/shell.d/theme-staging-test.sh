@@ -237,3 +237,193 @@ for tpl in "$ROOT"/default/themed/*.tpl; do
 done
 
 pass "every file Anarchy generates is classified as code or colour"
+
+# --- anarchy-theme-ensure: login rendering, image updates, and fallbacks ---
+
+ensure_tmp=$(mktemp -d)
+trap 'rm -rf "$test_tmp" "$ensure_tmp"' EXIT
+
+ensure_root="$ensure_tmp/anarchy"
+ensure_home="$ensure_tmp/home"
+ensure_state="$ensure_home/.local/state/anarchy/current"
+ensure_stubs="$ensure_tmp/stubs"
+ensure_log="$ensure_tmp/calls.log"
+mkdir -p "$ensure_root/default/regions/global" "$ensure_root/themes" "$ensure_home" "$ensure_stubs"
+
+ln -s "$ROOT/bin" "$ensure_root/bin"
+ln -s "$ROOT/default/themed" "$ensure_root/default/themed"
+ln -s "$ROOT/default/helpers" "$ensure_root/default/helpers"
+ln -s "$ROOT/icons" "$ensure_root/icons"
+printf 'Tokyo Night\n' >"$ensure_root/default/regions/global/theme"
+printf 'img-a 2026-12-14T00:00:00Z\n' >"$ensure_root/build-id"
+
+write_ensure_theme() {
+  local dir="$1" accent="$2"
+  mkdir -p "$dir/backgrounds"
+  write_colors "$dir/colors.toml"
+  sed -i "s/#7aa2f7/$accent/" "$dir/colors.toml"
+  printf 'still-1-%s\n' "$accent" >"$dir/backgrounds/1-first.webp"
+  printf 'still-2-%s\n' "$accent" >"$dir/backgrounds/2-second.webp"
+}
+
+write_ensure_theme "$ensure_root/themes/tokyo-night" "#112233"
+write_ensure_theme "$ensure_root/themes/nord" "#445566"
+
+mkdir -p "$ensure_tmp/fcitx-packaged"
+printf '<svg/>\n' >"$ensure_tmp/fcitx-packaged/arrow.svg"
+
+cat >"$ensure_stubs/noop" <<'STUB'
+#!/bin/bash
+printf '%s\n' "${0##*/}" >>"$ENSURE_LOG"
+exit 0
+STUB
+chmod +x "$ensure_stubs/noop"
+
+for cmd in \
+  anarchy-theme-set-icons anarchy-theme-set-gnome anarchy-theme-set-browser \
+  anarchy-theme-set-splash anarchy-theme-set-vscode anarchy-theme-set-obsidian \
+  anarchy-theme-set-retroarch anarchy-theme-set-keyboard anarchy-theme-set-claude \
+  anarchy-theme-set-hermes anarchy-theme-set-t3code anarchy-theme-set-herdr-app \
+  anarchy-theme-set-herdr-machines anarchy-theme-bg-cache anarchy-hook \
+  anarchy-restart-terminal anarchy-restart-btop anarchy-restart-opencode \
+  anarchy-restart-helix anarchy-restart-hyprctl anarchy-theme-set-foot \
+  anarchy-theme-set-tmux anarchy-theme-set-hunk anarchy-theme-set-tiny busctl pelt; do
+  ln -sf noop "$ensure_stubs/$cmd"
+done
+
+cat >"$ensure_stubs/hyprctl" <<'STUB'
+#!/bin/bash
+printf '{"bool":false}\n'
+STUB
+cat >"$ensure_stubs/anarchy-shell" <<'STUB'
+#!/bin/bash
+published=$(grep -E '^accent[[:space:]]*=' "$ENSURE_STATE/theme/colors.toml" 2>/dev/null || true)
+printf 'shell:%s:%s\n' "$*" "$published" >>"$ENSURE_LOG"
+exit 0
+STUB
+cat >"$ensure_stubs/anarchy-notification-send" <<'STUB'
+#!/bin/bash
+if [[ ${TEST_NOTIFY_FAIL:-0} == "1" ]]; then
+  exit 1
+fi
+printf 'notify:%s\n' "$*" >>"$ENSURE_LOG"
+exit 0
+STUB
+chmod +x "$ensure_stubs/hyprctl" "$ensure_stubs/anarchy-shell" "$ensure_stubs/anarchy-notification-send"
+
+run_ensure() {
+  : >"$ensure_log"
+  HOME="$ensure_home" \
+    XDG_CONFIG_HOME="$ensure_home/.config" \
+    XDG_DATA_HOME="$ensure_home/.local/share" \
+    XDG_STATE_HOME="$ensure_home/.local/state" \
+    XDG_RUNTIME_DIR="$ensure_tmp" \
+    ANARCHY_PATH="$ensure_root" \
+    ANARCHY_REGION_FILE="$ensure_tmp/no-region" \
+    ANARCHY_FCITX5_PACKAGED_THEME="$ensure_tmp/fcitx-packaged" \
+    ENSURE_LOG="$ensure_log" \
+    ENSURE_STATE="$ensure_state" \
+    PATH="$ensure_stubs:$ensure_root/bin:$PATH" \
+    bash "$ensure_root/bin/anarchy-theme-ensure" "$@"
+}
+
+# 1. First login renders default without writing theme.name and runs activations.
+mkdir -p "$ensure_home/.config/qtengine"
+printf '{"theme":{"iconTheme":"Breeze"}}\n' >"$ensure_home/.config/qtengine/config.json"
+
+run_ensure || fail "anarchy-theme-ensure succeeds on first login"
+[[ ! -e $ensure_state/theme.name ]] || fail "first login renders default without writing theme.name"
+grep -q '#112233' "$ensure_state/theme/colors.toml" || fail "first login stages the default theme"
+[[ $(<"$ensure_state/theme.stamp") == "img-a 2026-12-14T00:00:00Z tokyo-night" ]] ||
+  fail "first login stamps the rendered image and theme" "$(cat "$ensure_state/theme.stamp" 2>/dev/null || true)"
+[[ $(readlink -f "$ensure_state/background") == "$ensure_state/theme/backgrounds/1-first.webp" ]] ||
+  fail "first login links the first background"
+[[ ! -e $ensure_home/.config/anarchy && ! -e $ensure_home/.config/hypr && ! -e $ensure_home/.config/uwsm ]] ||
+  fail "first login does not create Anarchy config directories in ~/.config"
+[[ $(readlink "$ensure_home/.config/btop/themes/current.theme") == "$ensure_state/theme/btop.theme" ]] ||
+  fail "first login links btop current.theme"
+grep -q '^Theme=anarchy$' "$ensure_home/.config/fcitx5/conf/classicui.conf" ||
+  fail "first login activates fcitx5 classicui theme"
+grep -q '"anarchy-system"' "$ensure_home/.pi/agent/settings.json" ||
+  fail "first login activates pi theme"
+grep -q '"Adwaita"' "$ensure_home/.config/qtengine/config.json" ||
+  fail "first login sets qtengine icon theme"
+[[ $(HOME="$ensure_home" ANARCHY_PATH="$ensure_root" ANARCHY_REGION_FILE="$ensure_tmp/no-region" "$ensure_root/bin/anarchy-theme-current") == "Tokyo Night" ]] ||
+  fail "anarchy-theme-current reports the default theme when theme.name is absent"
+pass "first login renders default without recording theme.name"
+
+# 2. Matching stamp does nothing (no render, no signal).
+before_inode=$(stat -c '%i' "$ensure_state/theme")
+run_ensure || fail "anarchy-theme-ensure succeeds when stamp matches"
+[[ $(stat -c '%i' "$ensure_state/theme") == "$before_inode" ]] || fail "matching stamp keeps existing staged theme"
+[[ ! -s $ensure_log ]] || fail "matching stamp emits no IPC, retint, or notification calls" "$(cat "$ensure_log")"
+pass "matching stamp does nothing"
+
+# 3. Stale generation (build-id changed) re-renders, keeps background & selection, signals only after publishing.
+printf 'tokyo-night\n' >"$ensure_state/theme.name"
+ln -nsf "$ensure_state/theme/backgrounds/2-second.webp" "$ensure_state/background"
+write_ensure_theme "$ensure_root/themes/tokyo-night" "#778899"
+printf 'img-b 2026-12-14T01:00:00Z\n' >"$ensure_root/build-id"
+printf 'user-custom-pi\n' >"$ensure_home/.pi/agent/custom-marker"
+sed -i 's/"anarchy-system"/"custom-pi"/' "$ensure_home/.pi/agent/settings.json"
+
+run_ensure || fail "anarchy-theme-ensure re-renders on changed build-id"
+grep -q '#778899' "$ensure_state/theme/colors.toml" || fail "stale generation re-renders from the running image"
+[[ $(<"$ensure_state/theme.name") == "tokyo-night" ]] || fail "stale generation keeps theme.name"
+[[ $(<"$ensure_state/theme.stamp") == "img-b 2026-12-14T01:00:00Z tokyo-night" ]] ||
+  fail "stale generation updates theme.stamp"
+[[ $(readlink -f "$ensure_state/background") == "$ensure_state/theme/backgrounds/2-second.webp" ]] ||
+  fail "stale generation preserves the active wallpaper instead of cycling"
+grep -q 'shell:.*#778899' "$ensure_log" ||
+  fail "subscribers are signaled only after the new theme is published" "$(cat "$ensure_log")"
+grep -q '"custom-pi"' "$ensure_home/.pi/agent/settings.json" ||
+  fail "re-rendering on update does not overwrite existing user pi theme choice"
+pass "stale generation re-renders and signals only after publishing"
+
+# 4. Missing built-in theme falls back visibly while keeping theme.name.
+printf 'retired-theme\n' >"$ensure_state/theme.name"
+printf 'img-c 2026-12-14T02:00:00Z\n' >"$ensure_root/build-id"
+
+run_ensure || fail "anarchy-theme-ensure falls back when selected theme is missing"
+[[ $(<"$ensure_state/theme.name") == "retired-theme" ]] || fail "missing theme fallback preserves theme.name"
+grep -q '#778899' "$ensure_state/theme/colors.toml" || fail "missing theme fallback renders the default theme"
+grep -q 'notify:.*retired-theme' "$ensure_log" || fail "missing theme fallback sends a notification" "$(cat "$ensure_log")"
+# Second run on the same image should be a no-op once fallback was handled.
+run_ensure || fail "repeat run after fallback succeeds"
+[[ ! -s $ensure_log ]] || fail "repeat run on same image does not re-render or spam notifications" "$(cat "$ensure_log")"
+pass "missing built-in theme falls back visibly and keeps theme.name"
+
+# 4b. When no notification daemon is up yet (pre-session), fallback defers notice to --notify.
+printf 'also-missing\n' >"$ensure_state/theme.name"
+printf 'img-c2 2026-12-14T02:30:00Z\n' >"$ensure_root/build-id"
+TEST_NOTIFY_FAIL=1 run_ensure || fail "anarchy-theme-ensure succeeds when notification daemon is not running yet"
+[[ -s $ensure_state/theme.fallback-notice ]] || fail "pre-session fallback records pending notification"
+TEST_NOTIFY_FAIL=0 run_ensure --notify || fail "anarchy-theme-ensure --notify delivers deferred notification"
+[[ ! -e $ensure_state/theme.fallback-notice ]] || fail "deferred notification marker is removed once delivered"
+grep -q 'notify:.*also-missing' "$ensure_log" || fail "deferred notification names the missing theme"
+pass "pre-session fallback defers notification until session startup"
+
+# 4c. User without theme.name follows a changed image default on update.
+rm -f "$ensure_state/theme.name"
+printf 'Nord\n' >"$ensure_root/default/regions/global/theme"
+printf 'img-c3 2026-12-14T02:45:00Z\n' >"$ensure_root/build-id"
+run_ensure || fail "anarchy-theme-ensure switches unpinned user to new image default"
+[[ ! -e $ensure_state/theme.name ]] || fail "following new image default does not create theme.name"
+grep -q '#445566' "$ensure_state/theme/colors.toml" || fail "unpinned user receives the new image default palette"
+pass "unpinned user follows changed image default across updates"
+
+# 5. Custom theme sources stay untouched across image updates.
+custom_dir="$ensure_home/.config/anarchy/themes/custom-user"
+write_ensure_theme "$custom_dir" "#abcdef"
+printf '%s\n' '-- user custom hyprland' >"$custom_dir/hyprland.lua"
+custom_hash=$(sha256sum "$custom_dir/colors.toml" "$custom_dir/hyprland.lua")
+printf 'custom-user\n' >"$ensure_state/theme.name"
+printf 'img-d 2026-12-14T03:00:00Z\n' >"$ensure_root/build-id"
+
+run_ensure || fail "anarchy-theme-ensure updates a custom theme on new build-id"
+[[ $(sha256sum "$custom_dir/colors.toml" "$custom_dir/hyprland.lua") == "$custom_hash" ]] ||
+  fail "custom theme sources remain untouched"
+grep -q '#abcdef' "$ensure_state/theme/colors.toml" || fail "custom theme palette stays active"
+[[ $(<"$ensure_state/theme.stamp") == "img-d 2026-12-14T03:00:00Z custom-user" ]] ||
+  fail "custom theme updates theme.stamp"
+pass "custom theme sources remain untouched"

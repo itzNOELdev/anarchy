@@ -1,5 +1,9 @@
 #!/bin/bash
 
+if [[ -f $ANARCHY_PATH/build-id && -x $ANARCHY_PATH/bin/anarchy-theme-ensure ]]; then
+  PATH="$ANARCHY_PATH/bin:$PATH" "$ANARCHY_PATH/bin/anarchy-theme-ensure" || true
+fi
+
 user_config="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua"
 if [[ -e $user_config || -L $user_config ]]; then
   config=$user_config
