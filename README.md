@@ -101,7 +101,6 @@ The manual lives in [`anarchy/manual/`](anarchy/manual/), which is its authorita
 - [Browsers](anarchy/manual/18-browsers.md)
 - [Web Apps](anarchy/manual/19-web-apps.md)
 - [Desktop Apps](anarchy/manual/20-guis.md)
-- [Filling Out and Signing PDFs](anarchy/manual/21-filling-out-pdfs.md)
 - [Commercial Apps & Services](anarchy/manual/22-commercial-apps-services.md)
 - [Gaming](anarchy/manual/23-gaming.md)
 

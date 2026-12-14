@@ -1,45 +1,37 @@
 # Browsers
 
-Anarchy ships with [Chromium](https://www.chromium.org/) as the default browser. `Super + Shift + Return` (or `Super + Shift + B`) opens it, and `Super + Shift + Alt + B` opens a private window. It's themed to match the rest of your system, and it's what every [web app](19-web-apps.md) runs inside.
+Anarchy ships with [Helium](https://helium.computer/) as the default browser (`brave-origin` is preinstalled alongside it). `Super + Shift + Return` (or `Super + Shift + B`) opens Helium, and `Super + Shift + Alt + B` opens a private window. Web pages and [web apps](19-web-apps.md) follow your Chromium-family managed policies and extensions when running in Chromium-based browsers.
 
-If Chromium isn't your taste, you're not stuck with it. Under _Install > Browser_ in the Anarchy menu you'll find Edge, Brave, Brave Origin, Firefox, [Zen](https://zen-browser.app/), and [Ladybird](https://ladybird.org/) (Edge on x86 machines only). Pick one and Anarchy installs it, sets it up with sensible defaults, and applies your current theme to it.
+If you prefer another browser, open _Install > Browser_ in the Anarchy menu (`Super + Space`) to install Chromium, Edge, Brave, Firefox, [Zen](https://zen-browser.app/), or [Ladybird](https://ladybird.org/) via Flatpak.
 
 ## Making one the default
 
-Installing a browser doesn't promote it. To switch, go to _Setup > Defaults > Browser_ and pick one. The current default is marked with a check, and picking a browser you don't have yet installs it first.
-
-From the terminal it's:
+Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Defaults > Browser_ and pick one (Helium, Brave Origin, Chromium, Brave, Edge, Firefox, Zen, or Ladybird), or run:
 
 ```bash
 anarchy default browser firefox
 ```
 
-Run it with no argument and it tells you the current default. This sets the default for the whole system, so it's not just Anarchy's hotkeys that follow along. Anything that opens a link, from a chat app to a terminal command, goes to the browser you picked.
+Run `anarchy default browser` with no argument to print the current default. This updates the system default across hotkeys, XDG MIME handlers, and links clicked inside apps or terminals.
 
 ## Copy URL and Download Video
 
-Chromium, Edge, Brave, and Brave Origin come with three Anarchy extensions: two that reach out of the browser and into the rest of your system, and one that tidies up WhatsApp.
+Helium, Chromium, Edge, Brave, and Brave Origin work with Anarchy's Chromium-family extensions and policies:
 
-**Copy URL** puts the current tab's address on your clipboard with `Alt + Shift + L`. That's faster than clicking into the address bar and copying, and because it goes through the system clipboard rather than the browser's, you get an Anarchy notification confirming it and the URL is immediately available in [clipboard history](11-unified-clipboard-history.md) and every other app. There's a toolbar button too, if you prefer clicking.
+**Copy URL** puts the current tab's address on your clipboard with `Alt + Shift + L` and triggers an Anarchy notification so it lands in [clipboard history](11-unified-clipboard-history.md).
 
-**Download Video** grabs the video playing on the page you're looking at with `Alt + Shift + D`. It hands the URL to [yt-dlp](https://github.com/yt-dlp/yt-dlp), so it works on far more than YouTube, and the download lands in `~/Videos`. Progress shows up in the same on-screen display that volume and brightness use, updating in place rather than stacking up notifications. Set `ANARCHY_YTDLP_DIR` if you'd rather the files went somewhere else. See the [FAQ](51-faq.md) for where to put environment variables.
+**Download Video** grabs the video playing on the active page with `Alt + Shift + D` via [yt-dlp](https://github.com/yt-dlp/yt-dlp) into `~/Videos` (override with `ANARCHY_YTDLP_DIR`).
 
-Both extensions talk to Anarchy through a small helper that gets installed for you along with the browser. That's the piece that lets a web page's video end up in your home directory and a URL end up in your clipboard history, which a normal extension can't do on its own.
-
-**WhatsApp Slim** makes WhatsApp Web follow your system theme and collapses its chat list when the window is narrow.
-
-These are Chromium-family only. Firefox and Zen don't get them.
+**WhatsApp Slim** styles WhatsApp Web to follow your Anarchy theme and collapses its sidebar when narrow.
 
 ## Firefox and Zen
 
-Firefox and Zen are a different family, so they get different treatment: Anarchy sets them up with sensible defaults and switches them into native Wayland mode (Wayland is the display system Anarchy runs on), which you want for fractional scaling and smooth trackpad scrolling.
-
-They don't get the Chromium extensions above, and they're not themed by Anarchy, so those parts of the experience are yours to set up.
+Firefox and Zen run natively on Wayland for crisp fractional scaling and smooth trackpad scrolling, without the Chromium extensions above.
 
 ## Ladybird
 
-Ladybird is a browser written from scratch, with its own engine rather than Chromium's or Firefox's. It's still in alpha, so expect sites that don't work yet, and Anarchy installs it as it comes: no extensions, no theme, no policies. It has no private window either, so `Super + Shift + Alt + B` opens it with a temporary profile that's deleted when you close it. [Web apps](19-web-apps.md) keep running in Chrome or Chromium.
+Ladybird is an experimental browser written from scratch, installed via Flatpak (`org.ladybird.Ladybird`) without extensions or policies. `Super + Shift + Alt + B` launches it with a temporary profile deleted on exit.
 
-## Removing one again
+## Removing optional browsers
 
-Any of these browsers, Chromium included, can be taken back off under _Remove > Browser_. Links then go to Chromium if it is still installed.
+Any browser installed via _Install > Browser_ (Chromium, Brave, Edge, Firefox, Zen, Ladybird) can be removed under _Remove > Browser_ (`anarchy software remove <id>`). Image-preinstalled Helium and Brave Origin remain part of the base OS image.

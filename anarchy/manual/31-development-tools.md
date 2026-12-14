@@ -4,9 +4,9 @@ Anarchy is made for programming. This chapter covers the editors, language envir
 
 ## Alternative Editors
 
-Anarchy ships with [Plain](20-guis.md#plain) as the default editor on new installs and [Neovim](30-neovim.md) preinstalled, but if you'd like something a bit more mainstream and familiar, open the Anarchy menu (`Super + Space`) and see the options under _Install > Editor_: VSCode, Grok Build (formerly Cursor), Zed, Sublime Text, Helix, Vim, and Emacs.
+Anarchy ships with [Neovim](30-neovim.md) preinstalled and configured as the default editor. If you prefer another editor, open the Anarchy menu (`Super + Space`) and pick from _Install > Editor_: VSCode, Grok Build, Zed, Sublime Text, Helix, Vim, and Emacs.
 
-If you don't find what you're looking for, check _Install > Package_ to see if there's an Arch package for it, and if not, try _Install > AUR_ to check the AUR, the Arch User Repository of community-made packages. See [other packages](17-other-packages.md).
+For additional CLI tools not preinstalled or listed in _Install_, use [Homebrew](https://brew.sh/) (`brew install <formula>`), [Mise](https://mise.jdx.dev/), or Flatpak. See [installing and removing software](17-other-packages.md).
 
 The original `vi` editor is also available out of the box. Run `vi filename` to edit a file in the terminal.
 
