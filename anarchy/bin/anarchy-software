@@ -181,7 +181,7 @@ run_status() {
   mise)
     local tool
     tool=$(mise_tool_key "$ENTRY_REF")
-    if mise ls --installed "$tool" >/dev/null 2>&1; then
+    if [[ -n $(mise ls --installed "$tool" 2>/dev/null) ]]; then
       echo "installed (mise)"
     else
       echo "not installed"

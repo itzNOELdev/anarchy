@@ -37,6 +37,12 @@ SH
 cat >"$fake_bin/mise" <<'SH'
 #!/bin/bash
 printf 'mise:%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
+if [[ ${1:-} == "ls" && ${2:-} == "--installed" ]]; then
+  if [[ ${ANARCHY_TEST_MISE_INSTALLED:-} == *" ${3:-} "* ]]; then
+    printf '%s  1.0.0\n' "${3:-}"
+  fi
+  exit 0
+fi
 exit 0
 SH
 
@@ -229,10 +235,25 @@ NODE
   pass "test_menu_ids_exist_in_catalog"
 }
 
+test_mise_status_requires_output() {
+  local absent_status present_status
+  absent_status=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" ANARCHY_TEST_MISE_INSTALLED=" " \
+    anarchy-software status go)
+  [[ $absent_status == "not installed" ]] ||
+    fail "test_mise_status_requires_output: empty mise output must read not installed" "$absent_status"
+
+  present_status=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" ANARCHY_TEST_MISE_INSTALLED=" go " \
+    anarchy-software status go)
+  [[ $present_status == "installed (mise)" ]] ||
+    fail "test_mise_status_requires_output: non-empty mise output must read installed (mise)" "$present_status"
+  pass "test_mise_status_requires_output"
+}
+
 test_install_flatpak_user_scope
 test_remove_keeps_data
 test_status_names_other_scope
 test_mise_respects_pins
+test_mise_status_requires_output
 test_unsupported_remove_exits_2
 test_image_owned_app_not_removable
 test_missing_manager_exits_3
