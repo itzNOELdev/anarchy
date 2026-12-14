@@ -138,4 +138,9 @@ A bootc image takes its software from RPMs only, so none of these goes through M
 
 - Hyprland loads `default/hypr/hyprland.lua` with `--config` (Task 7, once the Ferret build exists).
 - Quickshell 0.3 provides every module the shell imports: `QtQuick`, `QtQuick.Controls`, `QtQuick.Effects`, `QtQuick.Layouts`, `QtQuick.Shapes`, `QtQuick.Window`, `QtQml.Models`, `Quickshell`, `Quickshell.Io`, `Quickshell.Wayland`, `Quickshell.Hyprland`, `Quickshell.I3`, `Quickshell.Networking`, `Quickshell.Bluetooth`, `Quickshell.Services.Pipewire`, `.UPower`, `.Mpris`, `.SystemTray`, `.Polkit`, `.Pam`, `.Notifications`, `.Greetd`.
-- Image preview, archives, removable drives and printing with the shipped apps (Task 12).
+- Default-app gap check (Task 12):
+  - **Image preview**: `stash` renders Qt-supported formats (`qt6-qtimageformats`) and PDFs (`pdftoppm`) natively, and uses `ffmpegthumbnailer` for video; added `libheif-tools` (`heif-thumbnailer`) because `/usr/share/thumbnailers/heif.thumbnailer` lacked its binary, and added `vips-tools` (`vipsthumbnail`) because Fedora's `vips` ships only shared libraries (`anarchy-menu-images` calls `vipsthumbnail`). Direct `xdg-open` on images falls back to `helium.desktop` for PNG/JPEG/GIF/WebP when `omaview` is absent.
+  - **Archives**: `stash` requires `bsdtar` to list, extract, and compress archives; Fedora separates `bsdtar` from `libarchive`, so `bsdtar` was added to `packages.sh`.
+  - **Removable drives**: `udisks2` (`udisks2.service` enabled) and `gvfs` / `gvfs-mtp` / `gvfs-smb` / `gvfs-nfs` are present in the image and used directly by `stash`.
+  - **Printing**: `cups` (`cups.socket` and `cups.path` enabled), `cups-filters`, `cups-pk-helper`, and `system-config-printer` are installed.
+  - **PDF / Helium**: `org.gnome.Papers.desktop` is not in the base image (installable later), so `xdg-open` on `.pdf` falls back to `helium.desktop`. Helium reads `/etc/chromium/policies/managed/` (populated with `anarchy.json` and `anarchy-recommended.json`) and ignores `chromium-flags.conf`.
