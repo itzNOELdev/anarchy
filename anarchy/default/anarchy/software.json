@@ -618,6 +618,14 @@
     "operations": []
   },
   {
+    "id": "localsend",
+    "name": "LocalSend",
+    "manager": "flatpak",
+    "ref": "org.localsend.localsend_app",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "signal",
     "name": "Signal",
     "manager": "flatpak",

@@ -525,6 +525,9 @@
   "install.service.dropbox": {
     "label": "Dropbox"
   },
+  "install.service.localsend": {
+    "label": "LocalSend"
+  },
   "install.service.microsoft": {
     "label": "Microsoft"
   },
@@ -875,6 +878,9 @@
   },
   "remove.service.dropbox": {
     "label": "Dropbox"
+  },
+  "remove.service.localsend": {
+    "label": "LocalSend"
   },
   "remove.service.microsoft": {
     "label": "Microsoft"
