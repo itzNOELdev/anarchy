@@ -35,7 +35,7 @@ TOOLS=(
   grim slurp wtype pamixer ffmpegthumbnailer ImageMagick qrencode zbar
   tesseract yt-dlp fastfetch inxi plocate tldr tree-sitter-cli whois lazygit
   tmux luarocks uv nodejs ruby cmake fakeroot bluez-tools
-  gvfs-mtp gvfs-nfs gvfs-smb
+  gvfs-mtp gvfs-nfs gvfs-smb bsdtar
   vips xrandr mariadb-connector-c libpq compat-lua
   herdr usage playwright-cli disktree try ssh-tpm-agent pi-coding-agent
 )
