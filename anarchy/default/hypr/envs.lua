@@ -1,4 +1,5 @@
 local paths = require("default.hypr.paths")
+local require_optional = require("default.hypr.require_optional")
 
 -- Gum styling in ANSI palette colors, so it follows the terminal's theme.
 require("default.hypr.gum")
@@ -43,8 +44,8 @@ end
 table.insert(kept, 1, bin_dir)
 hl.env("PATH", table.concat(kept, ":"))
 
--- Hardware-specific environment.
-require("default.hypr.nvidia")
+-- Hardware-specific environment (present only in *-nvidia images).
+require_optional.module("default.hypr.nvidia")
 
 hl.config({
   xwayland = {

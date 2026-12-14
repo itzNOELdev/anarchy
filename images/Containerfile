@@ -80,7 +80,11 @@ RUN dnf versionlock add $(rpm -qa --qf '%{NAME}\n')
 # ── System files ─────────────────────────────────────────────
 # `cp -a src/. /` merges directory contents onto root.
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    if [ -d /ctx/system_files/shared ]; then cp -a /ctx/system_files/shared/. /; fi
+    if [ -d /ctx/system_files/shared ]; then cp -a /ctx/system_files/shared/. /; fi && \
+    case "${IMAGE_NAME}" in \
+        *-nvidia) cp -a /ctx/system_files/nvidia/. / ;; \
+        *) : ;; \
+    esac
 
 RUN systemctl set-default graphical.target && \
     systemctl enable greetd && \

@@ -382,3 +382,88 @@ focus(other)
 assert(cursor_timeout == 5, "a user's own cursor timeout should survive leaving a game")
 LUA
 pass "touchpad stays live while typing and an idle cursor hides only while a game has focus"
+
+# ── NVIDIA overlay configuration ─────────────────────────────────────────────
+
+nvidia_root="$tmpdir/nvidia-anarchy"
+plain_root="$tmpdir/plain-anarchy"
+mkdir -p "$nvidia_root/default/hypr" "$plain_root/default/hypr"
+ln -s "$ROOT/default/hypr"/*.lua "$plain_root/default/hypr/"
+rm -f "$plain_root/default/hypr/nvidia.lua"
+ln -s "$ROOT/default/hypr"/*.lua "$nvidia_root/default/hypr/"
+rm -f "$nvidia_root/default/hypr/nvidia.lua"
+nvidia_overlay="$ROOT/../images/system_files/nvidia"
+[[ -f $nvidia_overlay/usr/share/anarchy/default/hypr/nvidia.lua ]] ||
+  fail "NVIDIA overlay ships default/hypr/nvidia.lua"
+[[ -x $nvidia_overlay/usr/libexec/anarchy/hw-nvidia-display ]] ||
+  fail "NVIDIA overlay ships executable hw-nvidia-display"
+cp "$nvidia_overlay/usr/share/anarchy/default/hypr/nvidia.lua" "$nvidia_root/default/hypr/nvidia.lua"
+for sub in bin; do
+  ln -s "$ROOT/$sub" "$nvidia_root/$sub"
+  ln -s "$ROOT/$sub" "$plain_root/$sub"
+done
+
+make_pci_fixture() {
+  local dir="$1" igpu_boot="$2" dgpu_boot="$3"
+  mkdir -p "$dir/0000:00:02.0" "$dir/0000:01:00.0"
+  printf '0x030000\n' >"$dir/0000:00:02.0/class"
+  printf '0x8086\n' >"$dir/0000:00:02.0/vendor"
+  printf '%s\n' "$igpu_boot" >"$dir/0000:00:02.0/boot_vga"
+  printf '0x030200\n' >"$dir/0000:01:00.0/class"
+  printf '0x10de\n' >"$dir/0000:01:00.0/vendor"
+  printf '%s\n' "$dgpu_boot" >"$dir/0000:01:00.0/boot_vga"
+}
+
+run_envs_lua() {
+  local tree="$1" pci="$2" user_override="${3:-}"
+  HOME="$fresh_home" XDG_CONFIG_HOME="$fresh_home/.config" XDG_STATE_HOME="$fresh_home/.local/state" \
+    ANARCHY_PATH="$tree" ANARCHY_PCI_DEVICES_PATH="$pci" \
+    ANARCHY_HW_NVIDIA_DISPLAY="$nvidia_overlay/usr/libexec/anarchy/hw-nvidia-display" \
+    USER_ENV_OVERRIDE="$user_override" lua - <<'LUA'
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
+local env_vars = {}
+hl = setmetatable({
+  env = function(k, v) env_vars[k] = v end,
+  config = function() end,
+  exec_cmd = function() end,
+  on = function() end,
+}, {
+  __index = function() return function() return {} end end,
+})
+require("default.hypr.helpers")
+require("default.hypr.envs")
+local extra = os.getenv("USER_ENV_OVERRIDE") or ""
+if extra ~= "" then
+  assert(load(extra))()
+end
+for _, key in ipairs({ "GSK_RENDERER", "NVD_BACKEND", "LIBVA_DRIVER_NAME", "__GLX_VENDOR_LIBRARY_NAME" }) do
+  if env_vars[key] ~= nil then
+    print(key .. "=" .. env_vars[key])
+  end
+end
+LUA
+}
+
+pci_dgpu="$tmpdir/pci-dgpu"
+pci_hybrid="$tmpdir/pci-hybrid"
+make_pci_fixture "$pci_dgpu" 0 1
+make_pci_fixture "$pci_hybrid" 1 0
+
+dgpu_out=$(run_envs_lua "$nvidia_root" "$pci_dgpu")
+[[ $dgpu_out == $'GSK_RENDERER=gl\nNVD_BACKEND=direct\nLIBVA_DRIVER_NAME=nvidia\n__GLX_VENDOR_LIBRARY_NAME=nvidia' ]] ||
+  fail "NVIDIA display sets all four environment variables" "$dgpu_out"
+pass "NVIDIA display sets all four environment variables"
+
+hybrid_out=$(run_envs_lua "$nvidia_root" "$pci_hybrid")
+[[ $hybrid_out == $'GSK_RENDERER=gl\nNVD_BACKEND=direct' ]] ||
+  fail "hybrid laptop leaves LIBVA_DRIVER_NAME and __GLX_VENDOR_LIBRARY_NAME unset" "$hybrid_out"
+pass "hybrid laptop leaves LIBVA_DRIVER_NAME and __GLX_VENDOR_LIBRARY_NAME unset"
+
+plain_out=$(run_envs_lua "$plain_root" "$pci_dgpu")
+[[ -z $plain_out ]] || fail "standard image without nvidia.lua sets no NVIDIA variables" "$plain_out"
+pass "standard image without nvidia.lua sets no NVIDIA variables"
+
+override_out=$(run_envs_lua "$nvidia_root" "$pci_dgpu" 'hl.env("GSK_RENDERER", "vulkan")')
+grep -Fxq 'GSK_RENDERER=vulkan' <<<"$override_out" ||
+  fail "user hl.env overrides NVIDIA defaults" "$override_out"
+pass "user hl.env overrides NVIDIA defaults"

@@ -135,6 +135,17 @@ test_steam_only_in_gx() {
   if (( has_steam == want_steam )); then pass "Steam is installed exactly in gx ($image_name)"; else fail "Steam is installed exactly in gx" "$image_name has steam=$has_steam"; fi
 }
 
+test_nvidia_overlay_only_in_nvidia_image() {
+  local has_overlay=0 want_overlay=0
+  in_image '[[ -f /usr/share/anarchy/default/hypr/nvidia.lua && -x /usr/libexec/anarchy/hw-nvidia-display ]]' && has_overlay=1
+  case "$image_name" in *-nvidia) want_overlay=1 ;; esac
+  if (( has_overlay == want_overlay )); then
+    pass "NVIDIA session overlay matches image flavour ($image_name)"
+  else
+    fail "NVIDIA session overlay matches image flavour" "$image_name has overlay=$has_overlay"
+  fi
+}
+
 test_flavour_base_kept() {
   local query='rpm -qa --qf "%{NAME}\n" | sort -u' missing installed base
   if ! installed=$(in_image "$query") || ! base=$(in_base "$query"); then
@@ -158,6 +169,7 @@ test_plymouth_theme_is_anarchy
 test_vendor_boot_units_present
 test_no_arch_tooling
 test_steam_only_in_gx
+test_nvidia_overlay_only_in_nvidia_image
 test_flavour_base_kept
 
 (( failures == 0 ))

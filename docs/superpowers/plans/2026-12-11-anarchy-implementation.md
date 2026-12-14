@@ -303,7 +303,7 @@ test_custom_theme_sources_untouched()
 - Delete: `default/hypr/nvidia.lua`, `bin/anarchy-hw-nvidia`, `bin/anarchy-hw-nvidia-gsp`, `bin/anarchy-hw-nvidia-without-gsp` once `git grep` shows no other caller
 - Modify: `default/hypr/envs.lua` (`require_optional.module("default.hypr.nvidia")`), `Containerfile` overlay step, the existing NVIDIA detector test, `test/image.d/contents-test.sh`
 
-- [ ] **Step 1: Write the failing tests** (stub `hl`, sysfs fixtures via `ANARCHY_PCI_DEVICES_PATH`):
+- [x] **Step 1: Write the failing tests** (stub `hl`, sysfs fixtures via `ANARCHY_PCI_DEVICES_PATH`):
 
 ```bash
 test_nvidia_display_sets_all_four()
@@ -313,7 +313,7 @@ test_user_env_wins()                  # user hl.env("GSK_RENDERER","vulkan") aft
 test_nvidia_overlay_only_in_nvidia_image()   # image test: file in anarchy-nvidia and anarchy-gx-nvidia, absent in anarchy and anarchy-gx
 ```
 
-- [ ] **Step 2: Run, expect FAIL. Step 3: Implement** the trimmed `nvidia.lua` (no GSP branches) and the overlay step:
+- [x] **Step 2: Run, expect FAIL. Step 3: Implement** the trimmed `nvidia.lua` (no GSP branches) and the overlay step:
 
 ```dockerfile
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
@@ -324,7 +324,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     esac
 ```
 
-- [ ] **Step 4: Run tests and `test/image` on the local images.** Expected: PASS. Commit: `"Ship NVIDIA session config only in the NVIDIA images"`.
+- [x] **Step 4: Run tests and `test/image` on the local images.** Expected: PASS. Commit: `"Ship NVIDIA session config only in the NVIDIA images"`.
 
 ### Task 12: Default apps
 
