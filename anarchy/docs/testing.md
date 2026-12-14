@@ -28,9 +28,8 @@ the end and exits non-zero.
   Deliberately excluded from `./test/all`; it runs in a VM, not the
   development session.
 
-[Image CI](../../.github/workflows/builder.yml) builds all eight Anarchy images against pinned Mink digests and checks their installed contents. The [session job](../../.github/workflows/test.yml) boots the base Anarchy image in QEMU and checks login, the desktop session, capture, lock and autologin. Run it locally from this directory with `./test/bootc-vm localhost/anarchy:dev /var/tmp/anarchy-vm-results session`. The runner needs KVM, QEMU with OVMF, and rootful Podman for bootc-image-builder. It saves the console, journal, test logs and screenshots to the output directory. CI uploads the same files as an artifact.
-
-The `config` scenario boots an image with the stock Hyprland gap of 5 and switches to a second build with a different gap. Set `ANARCHY_VM_CONFIG_IMAGE` to a registry digest the guest can reach and `ANARCHY_VM_CONFIG_GAP` to the second build's gap (9 by default). For example, set `ANARCHY_VM_CONFIG_IMAGE=10.0.2.2:5000/anarchy:test-b` and run `./test/bootc-vm localhost/anarchy:test-a /var/tmp/anarchy-config config` from this directory. `10.0.2.2` reaches the host through QEMU's network, and the test permits HTTP for that endpoint in the disposable guest. It confirms that the fresh account takes the new default and the existing account keeps its original override.
+- **[Image checks](../../images/test/image)** (`../images/test/image <image-ref>`) run [`images/test/image.d/contents-test.sh`](../../images/test/image.d/contents-test.sh) inside the built container image: flavour name, `/usr/lib/os-release`, installed `/usr/share/anarchy/` tree, interactive Bash/zsh bootstrap, Plymouth/initramfs (`rouse`), NVIDIA overlay placement, base RPM retention, and menu/binding command reachability.
+- **[Bootc VM scenarios](./test/bootc-vm)** (`./test/bootc-vm <image-ref> <out-dir> <scenario>`) boot the image in QEMU with KVM, OVMF, and rootful Podman (`bootc-image-builder`), covering `session`, `config`, `apps`, `software`, `update`, and `splash` (plus CI [`builder.yml`](../../.github/workflows/builder.yml) and [`test.yml`](../../.github/workflows/test.yml)). Run `config` against an alternate registry image via `ANARCHY_VM_CONFIG_IMAGE` (e.g. `10.0.2.2:5000/...`) and `ANARCHY_VM_CONFIG_GAP`.
 
 `./test/shell` prints the ten slowest test files in each run. Use `--group all|noncomp|comp|exclusive` and `--shard K/N` to select a subset locally.
 
@@ -120,7 +119,7 @@ Override a budget through the environment variable named at the top of each file
 
 ## Companion checkouts
 
-Some checks hold Anarchy's scripts against the packages in the separate anarchy-pkgs repository. `find_anarchy_pkgs` sets `ANARCHY_PKGS_ROOT` to that checkout's `pkgbuilds/` directory. When `ANARCHY_PKGS_PATH` is set, only it (the checkout or its `pkgbuilds/`) is tried, and an override that doesn't resolve fails the test, so a typo never turns package checks into skips. Without the override, the usual places beside this checkout and `~/Work/omacom` are tried; finding none returns 1, and the test skips only the checks that need it, the same way a missing compositor is handled, so the suite stays green on a machine with just this repository. Point `ANARCHY_PKGS_PATH` at the checkout when running from a worktree or an unusual location.
+Legacy checks that inspect upstream `anarchy-pkgs` PKGBUILDs use `find_anarchy_pkgs` in `test/shell.d/base-test.sh` and skip automatically when no `anarchy-pkgs` checkout is present alongside this repository. Setting `ANARCHY_PKGS_PATH` strictly requires that path to resolve so a typo fails rather than silently skipping.
 
 ## Unit-testing shell JavaScript from bash
 
@@ -190,7 +189,6 @@ A test whose fixtures are dated today calls `freeze_today()` (and stamps rows wi
   with `HOME` pointed at a `mktemp -d` directory (cleaned up via
   `trap ... EXIT`) and `ANARCHY_PATH="$ROOT"`, so tests exercise the checkout
   without touching the developer's machine.
-- **Migrations get no suite test.** A migration runs once per machine and is frozen once it ships, so a test of it guards nothing for long. Check it by hand against a scratch `$HOME` while writing it (see [`agents/skills/migrations.md`](../agents/skills/migrations.md)). When a migration needs logic worth a test, put that logic in a `bin/` command and test the command. Tests of `anarchy-migrate`, the login notifier, and `anarchy-upgrade-to-quattro` stay.
 - **Assert the invariant, not the snapshot.** Config tests pin the property a
   test is named for (this widget stays adjacent to that one) rather than whole
   structures, so unrelated churn does not fail them.
