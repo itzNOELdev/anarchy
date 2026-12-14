@@ -24,8 +24,59 @@
   {
     "id": "helix",
     "name": "Helix",
+    "manager": "installer",
+    "ref": "editor-helix",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "nvim",
+    "name": "Neovim",
+    "manager": "image",
+    "ref": "neovim",
+    "operations": []
+  },
+  {
+    "id": "vscode",
+    "name": "VSCode",
+    "manager": "installer",
+    "ref": "editor-vscode",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "manager": "installer",
+    "ref": "editor-cursor",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "zed",
+    "name": "Zed",
+    "manager": "installer",
+    "ref": "editor-zed",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "sublime",
+    "name": "Sublime Text",
+    "manager": "flatpak",
+    "ref": "com.sublimetext.three",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "vim",
+    "name": "Vim",
     "manager": "brew",
-    "ref": "helix",
+    "ref": "vim",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "emacs",
+    "name": "Emacs",
+    "manager": "flatpak",
+    "ref": "org.gnu.emacs",
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {

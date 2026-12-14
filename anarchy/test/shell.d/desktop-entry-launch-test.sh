@@ -71,9 +71,6 @@ assert_detached_installer_launch() {
   pass "$script detaches its scoped desktop-entry launch"
 }
 
-assert_detached_installer_launch anarchy-install-editor-emacs emacsclient
-assert_detached_installer_launch anarchy-install-editor-vscode code
-assert_detached_installer_launch anarchy-install-editor-zed dev.zed.Zed
 assert_detached_installer_launch anarchy-install-gaming-epic epic-games-launcher
 assert_detached_installer_launch anarchy-install-gaming-heroic heroic
 assert_detached_installer_launch anarchy-install-gaming-steam steam

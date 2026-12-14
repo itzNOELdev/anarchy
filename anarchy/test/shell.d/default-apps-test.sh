@@ -98,14 +98,19 @@ anarchy-install-terminal)
   command=$1
   printf 'terminal:%s\n' "$command" >>"$ANARCHY_TEST_INSTALL_LOG"
   ;;
-anarchy-install-editor-*)
-  editor=${installer#anarchy-install-editor-}
-  printf 'editor:%s\n' "$editor" >>"$ANARCHY_TEST_INSTALL_LOG"
-  case $editor in
+anarchy-software)
+  [[ ${1:-} == "install" ]] || exit 1
+  software_id=$2
+  printf 'software:%s\n' "$software_id" >>"$ANARCHY_TEST_INSTALL_LOG"
+  case $software_id in
   vscode) command=code ;;
+  cursor) command=cursor ;;
   zed) command=zeditor ;;
+  sublime) command=subl ;;
   helix) command=helix ;;
+  vim) command=vim ;;
   emacs) command=emacs ;;
+  nvim) command=nvim ;;
   esac
   ;;
 esac
@@ -119,10 +124,7 @@ for installer in \
   anarchy-pkg-aur-add \
   anarchy-install-browser \
   anarchy-install-terminal \
-  anarchy-install-editor-vscode \
-  anarchy-install-editor-zed \
-  anarchy-install-editor-helix \
-  anarchy-install-editor-emacs; do
+  anarchy-software; do
   ln -s anarchy-test-installer "$mock_bin/$installer"
 done
 # anarchy-install-camera adds a flag on Intel IPU7 hardware, so the real one
@@ -188,15 +190,14 @@ terminal_cases=(
 )
 
 editor_cases=(
-  'plain plain pkg:plain'
-  'code code editor:vscode'
-  'cursor cursor pkg:cursor-bin'
-  'zed zeditor editor:zed'
-  'sublime_text subl pkg:sublime-text-4'
-  'helix helix editor:helix'
-  'vim vim pkg:vim'
-  'emacs emacs editor:emacs'
-  'nvim nvim pkg:neovim'
+  'code code software:vscode'
+  'cursor cursor software:cursor'
+  'zed zeditor software:zed'
+  'sublime_text subl software:sublime'
+  'helix helix software:helix'
+  'vim vim software:vim'
+  'emacs emacs software:emacs'
+  'nvim nvim software:nvim'
 )
 
 for entry in "${browser_cases[@]}"; do

@@ -45,15 +45,15 @@ if anarchy-cmd-missing "$editor"; then
     exec anarchy-launch-floating-terminal-with-presentation anarchy-default-editor --install "$selection"
   else
     case "$selection" in
-    plain) echo "Installing $name..."; anarchy-pkg-add plain ;;
-    code) anarchy-install-editor-vscode ;;
-    cursor) echo "Installing $name..."; anarchy-pkg-add cursor-bin ;;
-    zed) anarchy-install-editor-zed ;;
-    sublime_text) echo "Installing $name..."; anarchy-pkg-add sublime-text-4 ;;
-    helix) anarchy-install-editor-helix ;;
-    vim) echo "Installing $name..."; anarchy-pkg-add vim ;;
-    emacs) anarchy-install-editor-emacs ;;
-    nvim) echo "Installing $name..."; anarchy-pkg-add neovim ;;
+    plain) echo "Plain is not packaged on this system." >&2; exit 2 ;;
+    code) anarchy-software install vscode ;;
+    cursor) echo "Installing $name..."; anarchy-software install cursor ;;
+    zed) anarchy-software install zed ;;
+    sublime_text) echo "Installing $name..."; anarchy-software install sublime ;;
+    helix) anarchy-software install helix ;;
+    vim) echo "Installing $name..."; anarchy-software install vim ;;
+    emacs) anarchy-software install emacs ;;
+    nvim) anarchy-software install nvim ;;
     esac || exit 1
   fi
 fi
