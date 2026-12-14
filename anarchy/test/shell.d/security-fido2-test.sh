@@ -209,10 +209,6 @@ cat >"$stub_bin/fido2-token" <<'SH'
 echo '/dev/hidraw0: vendor=0x1050, product=0x0407 (Yubico YubiKey)'
 SH
 
-cat >"$stub_bin/anarchy-pkg-add" <<'SH'
-#!/bin/bash
-SH
-
 # Record what pamu2fcfg's stdout actually targets. The fixed implementation
 # gives it a pipe to privileged tee; refusing a regular-file descriptor keeps a
 # regression from writing credential bytes into a caller-owned named file.
@@ -242,8 +238,7 @@ case "$TEST_PAMU_MODE" in
 esac
 SH
 
-chmod +x "$stub_bin/mktemp" "$stub_bin/sudo" "$stub_bin/fido2-token" \
-  "$stub_bin/anarchy-pkg-add" "$stub_bin/pamu2fcfg"
+chmod +x "$stub_bin/mktemp" "$stub_bin/sudo" "$stub_bin/fido2-token" "$stub_bin/pamu2fcfg"
 
 reset_run() {
   : >"$calls"

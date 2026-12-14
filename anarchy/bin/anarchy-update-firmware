@@ -22,11 +22,11 @@ run_as_root() {
 }
 
 if anarchy-cmd-missing fwupdmgr; then
-  anarchy-pkg-add fwupd
+  echo "fwupd is not installed in this image." >&2
+  exit 1
 fi
 
 if [[ -f $BOOT_STATE ]] && [[ $(awk -F= '$1 == "secure_boot" { v = $2 } END { print v }' "$BOOT_STATE") == "enabled" ]]; then
-  anarchy-pkg-add fwupd-efi-anarchy-signed
   run_as_root fwupdmgr modify-config -y uefi_capsule DisableShimForSecureBoot true
 fi
 

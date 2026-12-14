@@ -187,24 +187,7 @@ repair_machine() {
   users=$(awk '$1 >= 1000' <<<"$users")
   uids=" $(awk '{ printf "%s ", $1 }' <<<"$users")"
 
-  if anarchy-pkg-missing rtkit; then
-    sudo -n install -Dm644 /dev/null "$pending" || fail "Could not record the realtime repair"
-    raise_zero_budgets 200000
-
-    # dbus-broker reloads its service directories as soon as pacman extracts
-    # rtkit, so any client could activate it mid-transaction: before the
-    # portals are repaired, and before the rtkit user exists, which makes it
-    # fail into systemd's start limit. Keep it masked until the transaction is
-    # done; a client that asks meanwhile stays at normal priority.
-    # Left masked, as when sudo expires mid-install, nothing is made realtime
-    # and nothing is killed; the next run with sudo, or a reboot, releases it.
-    trap 'sudo -n systemctl unmask --runtime rtkit-daemon.service >/dev/null 2>&1 ||
-      echo "rtkit stays masked until the next anarchy update or a reboot" >&2' EXIT
-    sudo -n systemctl mask --runtime rtkit-daemon.service >/dev/null || fail "Could not hold rtkit back during its install"
-    sudo -n pacman -S --needed --noconfirm -- rtkit || fail "Could not install rtkit"
-    raise_zero_budgets 200000
-  fi
-
+  sudo -n install -Dm644 /dev/null "$pending" || fail "Could not record the realtime repair"
   sudo -n systemctl unmask --runtime rtkit-daemon.service >/dev/null || fail "Could not release rtkit"
   sudo -n systemctl reset-failed rtkit-daemon.service >/dev/null 2>&1
   for _ in {1..20}; do
@@ -271,7 +254,7 @@ repair_own_session() {
 
 # Root needs no prompt, so it always does the machine-wide part, and the
 # users' own runs then find nothing that needs sudo.
-if anarchy-pkg-missing rtkit || [[ -e $pending ]] || [[ $(id -u) == "0" ]]; then
+if [[ -e $pending ]] || [[ $(id -u) == "0" ]]; then
   repair_machine
 fi
 

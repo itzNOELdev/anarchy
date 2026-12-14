@@ -310,25 +310,25 @@
     "label": "Desktop"
   },
   "install.ai.desktop.amp": {
-    "label": "Amp Desktop"
+    "label": "Amp Desktop (WIP)"
   },
   "install.ai.desktop.antigravity": {
-    "label": "Antigravity Desktop"
+    "label": "Antigravity Desktop (WIP)"
   },
   "install.ai.desktop.chatgpt": {
-    "label": "ChatGPT Desktop"
+    "label": "ChatGPT Desktop (WIP)"
   },
   "install.ai.desktop.claude": {
-    "label": "Claude Desktop"
+    "label": "Claude Desktop (WIP)"
   },
   "install.ai.desktop.grok-bot": {
-    "label": "Grok Bot"
+    "label": "Grok Bot (WIP)"
   },
   "install.ai.desktop.herdr": {
     "label": "Herdr Desktop"
   },
   "install.ai.desktop.hermes": {
-    "label": "Hermes Desktop"
+    "label": "Hermes Desktop (WIP)"
   },
   "install.ai.desktop.lm-studio": {
     "label": "LM Studio"
@@ -340,22 +340,16 @@
     "label": "OpenCode Desktop"
   },
   "install.ai.desktop.perplexity": {
-    "label": "Perplexity"
+    "label": "Perplexity (WIP)"
   },
   "install.ai.desktop.t3-code": {
     "label": "T3 Code"
-  },
-  "install.aur": {
-    "label": "AUR"
   },
   "install.browser": {
     "label": "Browser"
   },
   "install.browser.brave": {
     "label": "Brave"
-  },
-  "install.browser.brave-origin": {
-    "label": "Brave Origin"
   },
   "install.browser.chromium": {
     "label": "Chromium"
@@ -516,9 +510,6 @@
   "install.gaming.xbox-cloud": {
     "label": "Xbox Cloud Gaming"
   },
-  "install.package": {
-    "label": "Package"
-  },
   "install.service": {
     "label": "Service"
   },
@@ -593,21 +584,6 @@
   },
   "install.style.theme": {
     "label": "Theme"
-  },
-  "install.terminal": {
-    "label": "Terminal"
-  },
-  "install.terminal.alacritty": {
-    "label": "Alacritty"
-  },
-  "install.terminal.foot": {
-    "label": "Foot"
-  },
-  "install.terminal.ghostty": {
-    "label": "Ghostty"
-  },
-  "install.terminal.kitty": {
-    "label": "Kitty"
   },
   "install.tui": {
     "label": "TUI"
@@ -705,23 +681,8 @@
     "label": "Desktop",
     "title": "Remove"
   },
-  "remove.ai.desktop.amp": {
-    "label": "Amp Desktop"
-  },
-  "remove.ai.desktop.antigravity": {
-    "label": "Antigravity Desktop"
-  },
-  "remove.ai.desktop.chatgpt": {
-    "label": "ChatGPT Desktop"
-  },
-  "remove.ai.desktop.claude": {
-    "label": "Claude Desktop"
-  },
-  "remove.ai.desktop.grok-bot": {
-    "label": "Grok Bot"
-  },
-  "remove.ai.desktop.hermes": {
-    "label": "Hermes Desktop"
+  "remove.ai.desktop.herdr": {
+    "label": "Herdr Desktop"
   },
   "remove.ai.desktop.lm-studio": {
     "label": "LM Studio"
@@ -732,9 +693,6 @@
   "remove.ai.desktop.opencode": {
     "label": "OpenCode Desktop"
   },
-  "remove.ai.desktop.perplexity": {
-    "label": "Perplexity"
-  },
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
@@ -744,9 +702,6 @@
   },
   "remove.browser.brave": {
     "label": "Brave"
-  },
-  "remove.browser.brave-origin": {
-    "label": "Brave Origin"
   },
   "remove.browser.chromium": {
     "label": "Chromium"
@@ -898,9 +853,6 @@
   "remove.icons": {
     "label": "Icons"
   },
-  "remove.package": {
-    "label": "Package"
-  },
   "remove.security": {
     "label": "Security",
     "title": "Remove"
@@ -979,6 +931,9 @@
   "setup.default.browser.firefox": {
     "label": "Firefox"
   },
+  "setup.default.browser.helium": {
+    "label": "Helium"
+  },
   "setup.default.browser.ladybird": {
     "label": "Ladybird"
   },
@@ -1029,9 +984,6 @@
   "setup.default.terminal": {
     "label": "Terminal",
     "title": "Default Terminal"
-  },
-  "setup.default.terminal.alacritty": {
-    "label": "Alacritty"
   },
   "setup.default.terminal.foot": {
     "label": "Foot"

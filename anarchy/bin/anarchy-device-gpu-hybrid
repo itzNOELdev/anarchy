@@ -33,9 +33,11 @@ safe_stage_path() {
 }
 
 if anarchy-cmd-missing supergfxctl; then
-  echo "Installing supergfxctl..."
-  anarchy-pkg-add supergfxctl
+  echo "supergfxctl is not installed in this image." >&2
+  exit 1
+fi
 
+if [[ ! -f /etc/supergfxd.conf ]]; then
   # Create config before starting service to prevent hang on first boot
   sudo tee /etc/supergfxd.conf >/dev/null <<'CONF'
 {

@@ -182,7 +182,7 @@ demo() {
 
 enroll() {
   local finger=$1 user device hook
-  local packages=(libfprint-git fprintd usbutils) libfprint_owner duplicate_check=0 attempt status
+  local duplicate_check=0 attempt status
 
   (( EUID == 0 )) || fail not-root
   # pkexec clears the environment, ANARCHY_PATH with it, and root runs only
@@ -197,14 +197,8 @@ enroll() {
   emit "step packages"
   # Only events go to stdout: anything a command prints there would be read as one.
   anarchy-hw-fingerprint >&2 || fail no-reader
-  # libfprint-git conflicts with stock libfprint, which --ask 4 replaces in one
-  # transaction. A reader on a vendor's TOD fork keeps that fork instead.
-  libfprint_owner=$(pacman -Qqo /usr/lib/libfprint-2.so.2 2>/dev/null || true)
-  if [[ -n $libfprint_owner && $libfprint_owner != "libfprint" && $libfprint_owner != "libfprint-git" ]]; then
-    packages=(fprintd usbutils)
-  fi
-  if anarchy-pkg-missing "${packages[@]}" >&2; then
-    pacman -S --needed --noconfirm --ask 4 -- "${packages[@]}" </dev/null >&2 || fail packages
+  if ! command -v fprintd-enroll >/dev/null 2>&1; then
+    fail packages
   fi
 
   emit "step sensor"

@@ -123,7 +123,7 @@ def configure_inputs():
 def load_engines(names, catalog):
   packages = sorted({package for name in names for package in setup.PRESETS.get(name, {}).get("packages", [])})
   absent = [package for package in packages
-            if subprocess.run(["anarchy-pkg-present", package], capture_output=True).returncode]
+            if subprocess.run(["rpm", "-q", "--", package], capture_output=True).returncode]
   if absent or any(name not in setup.PRESETS for name in names):
     labels = ", ".join(catalog.get(name, name) for name in names)
     missing = " ".join(absent) or "its engine"

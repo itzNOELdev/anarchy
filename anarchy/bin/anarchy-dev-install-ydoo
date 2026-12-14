@@ -17,8 +17,9 @@ if ! id -nG "$USER" | tr ' ' '\n' | grep -x input >/dev/null; then
   pkexec usermod -aG input "$USER"
 fi
 
-if anarchy-cmd-missing ydotool || anarchy-pkg-missing ydotool; then
-  anarchy-pkg-add ydotool
+if anarchy-cmd-missing ydotool; then
+  echo "anarchy-dev-install-ydoo: ydotool must be installed in the image" >&2
+  exit 1
 fi
 
 pkexec /bin/bash -c '

@@ -260,7 +260,6 @@
   "setup.network.qr": {"icon":"󰐲","label":"QR Code","aliases":["wifi-qr"],"when":"anarchy-network-wifi-connected","action":"anarchy-shell shell summon anarchy.wifiqr"},
 
   // Install
-  "install.package": {"icon":"󰣇","label":"Package","action":"xdg-terminal-exec --app-id=org.anarchy.terminal anarchy-pkg-install"},
   "install.ai": {"icon":"󱚤","label":"AI"},
   "install.cli": {"icon":"","label":"CLI"},
   "install.ai.desktop": {"icon":"󰍹","label":"Desktop"},
@@ -284,7 +283,6 @@
   "install.browser": {"icon":"","label":"Browser"},
   "install.webapp": {"icon":"","label":"Web App","action":"anarchy-launch-floating-terminal-with-presentation anarchy-webapp-install"},
   "install.tui": {"icon":"","label":"TUI","action":"anarchy-launch-floating-terminal-with-presentation anarchy-tui-install"},
-  "install.aur": {"icon":"󰣇","label":"AUR","action":"xdg-terminal-exec --app-id=org.anarchy.terminal anarchy-pkg-aur-install"},
   "install.browser.chromium": {"icon":"","label":"Chromium","disabled":"[[ -d $HOME/.local/share/flatpak/app/org.chromium.Chromium || -d /var/lib/flatpak/app/org.chromium.Chromium ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software install chromium'"},
   "install.browser.edge": {"icon":"󰇩","label":"Edge","when":"anarchy-hw-x86","disabled":"[[ -d $HOME/.local/share/flatpak/app/com.microsoft.Edge || -d /var/lib/flatpak/app/com.microsoft.Edge ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software install edge'"},
   "install.browser.brave": {"icon":"","label":"Brave","disabled":"[[ -d $HOME/.local/share/flatpak/app/com.brave.Browser || -d /var/lib/flatpak/app/com.brave.Browser ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software install brave'"},
@@ -381,7 +379,6 @@
   "install.development.elixir.phoenix": {"icon":"","label":"Phoenix","disabled":"compgen -G \"$HOME/.mix/archives/phx_new*\"","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software install phoenix'"},
 
   // Remove
-  "remove.package": {"icon":"󰣇","label":"Package","action":"xdg-terminal-exec --app-id=org.anarchy.terminal anarchy-pkg-remove"},
   "remove.ai": {"icon":"󱚤","label":"AI","title":"Remove"},
   "remove.cli": {"icon":"","label":"CLI","title":"Remove"},
   "remove.ai.desktop": {"icon":"󰍹","label":"Desktop","title":"Remove"},
@@ -396,8 +393,8 @@
   "remove.webapp": {"icon":"","label":"Web App","when":"grep -qE '^Exec=.*(anarchy-launch-webapp|anarchy-webapp-handler)' $HOME/.local/share/applications/*.desktop","action":"anarchy-webapp-remove"},
   "remove.tui": {"icon":"","label":"TUI","when":"grep -qE '^Exec=.*(\\$TERMINAL|xdg-terminal-exec).*-e' $HOME/.local/share/applications/*.desktop","action":"anarchy-tui-remove"},
   "remove.security": {"icon":"","label":"Security","title":"Remove"},
-  "remove.security.fingerprint": {"icon":"󰈷","label":"Fingerprint","when":"anarchy-pkg-present fprintd","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-security-fingerprint --disable'"},
-  "remove.security.fido2": {"icon":"","label":"Security Key","when":"anarchy-pkg-present pam-u2f","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-security-fido2 --disable'"},
+  "remove.security.fingerprint": {"icon":"󰈷","label":"Fingerprint","when":"anarchy-security-fingerprint --active","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-security-fingerprint --disable'"},
+  "remove.security.fido2": {"icon":"","label":"Security Key","when":"anarchy-security-fido2 --active","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-security-fido2 --disable'"},
   "remove.security.sudoless-docker": {"icon":"󰡨","label":"Sudoless Docker","when":"! anarchy-sudo-docker --configured","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-security-sudoless-docker --disable'"},
   "remove.browser.chromium": {"icon":"","label":"Chromium","when":"[[ -d $HOME/.local/share/flatpak/app/org.chromium.Chromium || -d /var/lib/flatpak/app/org.chromium.Chromium ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove chromium'"},
   "remove.browser.edge": {"icon":"󰇩","label":"Edge","when":"[[ -d $HOME/.local/share/flatpak/app/com.microsoft.Edge || -d /var/lib/flatpak/app/com.microsoft.Edge ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove edge'"},

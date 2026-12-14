@@ -46,9 +46,10 @@ EOF
 setup_fido2() {
   echo -e "\e[32mSetting up FIDO2 device for authentication.\n\e[0m"
 
-  # Install required packages
-  echo "Installing required packages..."
-  anarchy-pkg-add libfido2 pam-u2f
+  if anarchy-cmd-missing pamu2fcfg; then
+    echo -e "\e[31mFIDO2 authentication support (pam-u2f) is not installed in this image.\e[0m" >&2
+    exit 1
+  fi
 
   if ! check_fido2_hardware; then
     exit 1
@@ -174,9 +175,6 @@ remove_fido2() {
     echo "Removing FIDO2 configuration..."
     sudo rm -rf "$authdir"
   fi
-
-  echo "Removing FIDO2 packages..."
-  anarchy-pkg-drop libfido2 pam-u2f
 
   echo -e "\e[32mFIDO2 authentication has been completely removed.\e[0m"
 }

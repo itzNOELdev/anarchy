@@ -10,10 +10,6 @@ trap 'rm -rf "$test_dir"' EXIT
 stub_bin="$test_dir/bin"
 mkdir -p "$stub_bin"
 
-cat >"$stub_bin/anarchy-pkg-add" <<'STUB'
-#!/bin/bash
-printf 'pkg %s\n' "$*" >>"${CALL_LOG:?}"
-STUB
 cat >"$stub_bin/anarchy-cmd-missing" <<'STUB'
 #!/bin/bash
 exit 1

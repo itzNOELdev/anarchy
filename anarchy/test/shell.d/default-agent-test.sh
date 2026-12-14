@@ -835,12 +835,10 @@ for agent in "${bun_agents[@]}"; do
 done
 pass "Ivy Bridge, Haswell+, and non-x86 hosts allow all packaged Bun agents"
 
-printf '#!/bin/bash\necho "$@" >>"%s"\n' "$cpu_pkg_log" >"$cpu_mock/anarchy-pkg-add-curated"
 printf '#!/bin/bash\necho "$@" >>"%s"\n' "$cpu_term_log" >"$cpu_mock/anarchy-launch-floating-terminal-with-presentation"
 printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/anarchy-agent-launcher"
 printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/anarchy-agent-account-dispatch"
 printf '#!/bin/bash\nexit 0\n' >"$cpu_mock/anarchy-agent-instructions"
-printf '#!/bin/bash\nexit 1\n' >"$cpu_mock/anarchy-pkg-present"
 chmod +x "$cpu_mock"/*
 
 run_penryn() {

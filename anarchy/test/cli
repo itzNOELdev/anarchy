@@ -62,7 +62,7 @@ trap cleanup EXIT
 output=$("$CLI" --help)
 assert_output_contains "main help renders" "$output" "Anarchy command center"
 assert_output_contains "main help includes hardware group" "$output" "hw"
-assert_output_contains "main help includes package group" "$output" "pkg"
+assert_output_contains "main help includes software group" "$output" "software"
 if grep -Eq '^  [a-z0-9-]+[[:space:]].*\([0-9]+\)$' <<<"$output"; then
   fail "main help does not show group counts"
 fi
@@ -105,9 +105,6 @@ pass "fallback commands are inferred and documented"
 jq -e '.commands[] | select(.route == "anarchy dev benchmark cli")' "$commands_all_json_file" >/dev/null
 pass "benchmark command is discoverable in all commands"
 
-jq -e '.commands[] | select(.binary == "anarchy-pkg-add" and .route == "anarchy pkg add" and .filename_route == "anarchy pkg add" and (.routes | index("anarchy pkg add")))' "$commands_json_file" >/dev/null
-pass "JSON exposes direct pkg add route"
-
 jq -e '.commands[] | select(.binary == "anarchy-theme-bg-switcher" and .route == "anarchy theme bg-switcher" and .filename_route == "anarchy theme bg switcher" and (.routes | index("anarchy theme bg switcher")))' "$commands_json_file" >/dev/null
 pass "hyphenated command keeps hyphenated canonical route and spaced route"
 
@@ -128,9 +125,6 @@ assert_output_contains "bare group includes chromium route" "$output" "anarchy i
 output=$("$CLI" toggle)
 assert_output_contains "bare root command with children renders help" "$output" "Toggle commands"
 assert_output_contains "bare toggle help includes child route" "$output" "anarchy toggle nightlight"
-
-output=$("$CLI" pkg --help)
-assert_output_contains "package group includes pkg add fallback route" "$output" "anarchy pkg add <packages...>"
 
 output=$("$CLI" restart --help)
 assert_output_contains "restart group includes inferred commands" "$output" "anarchy restart btop"
@@ -259,9 +253,9 @@ assert_output_contains "root alias resolves to command help" "$output" "anarchy-
 jq -e '.commands[] | select(.binary == "anarchy-capture-screenshot") | .aliases | index("anarchy screenshot")' "$commands_json_file" >/dev/null
 pass "aliases are included in JSON metadata"
 
-output=$("$CLI" pkg add --help)
-assert_output_contains "pkg add help resolves" "$output" "anarchy-pkg-add"
-assert_output_contains "pkg add help shows direct route" "$output" "anarchy pkg add <packages...>"
+output=$("$CLI" software --help)
+assert_output_contains "software help resolves" "$output" "anarchy-software"
+assert_output_contains "software help shows direct route" "$output" "anarchy software install <id>"
 
 output=$("$CLI" system reboot --help)
 assert_output_contains "system command help is safe" "$output" "anarchy-system"

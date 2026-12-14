@@ -25,8 +25,6 @@ pkg_bin="$test_tmp/pkg-bin"
 export ANARCHY_TEST_PKG_LOG="$test_tmp/pkg-log"
 mkdir -p "$pkg_bin"
 printf '#!/bin/bash\necho "pkexec $*" >>"$ANARCHY_TEST_PKG_LOG"\n' >"$pkg_bin/pkexec"
-printf '#!/bin/bash\necho "pkg-add $*" >>"$ANARCHY_TEST_PKG_LOG"\n' >"$pkg_bin/anarchy-pkg-add"
-printf '#!/bin/bash\nexit 1\n' >"$pkg_bin/anarchy-pkg-present"
 printf '#!/bin/bash\nexit 0\n' >"$pkg_bin/anarchy-region-global"
 chmod +x "$pkg_bin"/*
 

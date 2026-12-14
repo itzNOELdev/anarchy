@@ -86,8 +86,10 @@ if [[ $ACTION != "setup" && ( -n $KEY || -n $GITHUB_USER ) ]]; then
 fi
 
 install_openssh() {
-  echo "Installing the OpenSSH server..."
-  anarchy-pkg-add openssh
+  if anarchy-cmd-missing sshd; then
+    echo "OpenSSH server is not installed in this image." >&2
+    exit 1
+  fi
 
   # sshd validates no config without host keys, and the server is not started
   # until its config has been validated.

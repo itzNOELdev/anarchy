@@ -63,50 +63,34 @@ cat >"$mock_bin/anarchy-test-installer" <<'SH'
 installer=${0##*/}
 
 case $installer in
-anarchy-pkg-add|anarchy-pkg-aur-add)
-  package=$1
-  printf 'pkg:%s\n' "$package" >>"$ANARCHY_TEST_INSTALL_LOG"
-  case $package in
-  cursor-bin) command=cursor ;;
-  sublime-text-4) command=subl ;;
-  vim) command=vim ;;
-  neovim) command=nvim ;;
-  plain) command=plain ;;
-  esac
-  ;;
-anarchy-software)
-  [[ ${1:-} == "install" ]] || exit 1
-  software_id=$2
-  printf 'software:%s\n' "$software_id" >>"$ANARCHY_TEST_INSTALL_LOG"
-  case $software_id in
-  chromium) command=chromium ;;
-  brave) command=brave ;;
-  edge) command=microsoft-edge-stable ;;
-  firefox) command=firefox ;;
-  zen) command=zen-browser ;;
-  ladybird) command=ladybird ;;
-  vscode) command=code ;;
-  cursor) command=cursor ;;
-  zed) command=zeditor ;;
-  sublime) command=subl ;;
-  helix) command=helix ;;
-  vim) command=vim ;;
-  emacs) command=emacs ;;
-  nvim) command=nvim ;;
-  esac
-  ;;
+  anarchy-software)
+    [[ ${1:-} == "install" ]] || exit 1
+    software_id=$2
+    printf 'software:%s\n' "$software_id" >>"$ANARCHY_TEST_INSTALL_LOG"
+    case $software_id in
+    chromium) command=chromium ;;
+    brave) command=brave ;;
+    edge) command=microsoft-edge-stable ;;
+    firefox) command=firefox ;;
+    zen) command=zen-browser ;;
+    ladybird) command=ladybird ;;
+    vscode) command=code ;;
+    cursor) command=cursor ;;
+    zed) command=zeditor ;;
+    sublime) command=subl ;;
+    helix) command=helix ;;
+    vim) command=vim ;;
+    emacs) command=emacs ;;
+    nvim) command=nvim ;;
+    esac
+    ;;
 esac
 
 [[ ${ANARCHY_TEST_INSTALL_FAIL:-false} != "true" ]] || exit 1
 touch "$ANARCHY_TEST_INSTALLED_DIR/$command"
 SH
 
-for installer in \
-  anarchy-pkg-add \
-  anarchy-pkg-aur-add \
-  anarchy-software; do
-  ln -s anarchy-test-installer "$mock_bin/$installer"
-done
+ln -s anarchy-test-installer "$mock_bin/anarchy-software"
 # anarchy-install-camera adds a flag on Intel IPU7 hardware, so the real one
 # would make the copied flags file depend on the machine running the test.
 for setup_command in \

@@ -572,14 +572,17 @@ function guardPackageSnapshot() {
     + 'fi\n'
 }
 
-function guardHelpers() {
-  return 'declare -A __anarchy_pkgs=()\n'
-    + guardPackageSnapshot()
-    + 'for __anarchy_pkg in "${__anarchy_pkg_names[@]}"; do __anarchy_pkgs[$__anarchy_pkg]=1; done\n'
-    + '__anarchy_pkg_has() { [[ -n ${__anarchy_pkgs[$1]-} ]] && return 0; '
-    + '[[ $1 == *[\\<\\>=]* ]] && { pacman -Q "$1" &>/dev/null; return; }; return 1; }\n'
-    + 'anarchy-pkg-present() { local p; for p in "$@"; do __anarchy_pkg_has "$p" || return 1; done; return 0; }\n'
-    + 'anarchy-pkg-missing() { local p; for p in "$@"; do __anarchy_pkg_has "$p" || return 0; done; return 1; }\n'
+function guardHelpers(guards) {
+  var pkgSnapshot = guards && guards.indexOf("anarchy-pkg-") >= 0
+    ? 'declare -A __anarchy_pkgs=()\n'
+      + guardPackageSnapshot()
+      + 'for __anarchy_pkg in "${__anarchy_pkg_names[@]}"; do __anarchy_pkgs[$__anarchy_pkg]=1; done\n'
+      + '__anarchy_pkg_has() { [[ -n ${__anarchy_pkgs[$1]-} ]] && return 0; '
+      + '[[ $1 == *[\\<\\>=]* ]] && { pacman -Q "$1" &>/dev/null; return; }; return 1; }\n'
+      + 'anarchy-pkg-present() { local p; for p in "$@"; do __anarchy_pkg_has "$p" || return 1; done; return 0; }\n'
+      + 'anarchy-pkg-missing() { local p; for p in "$@"; do __anarchy_pkg_has "$p" || return 0; done; return 1; }\n'
+    : ""
+  return pkgSnapshot
     + 'anarchy-cmd-present() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 1; done; return 0; }\n'
     + 'anarchy-cmd-missing() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 0; done; return 1; }\n'
 }
@@ -614,7 +617,7 @@ function guardPrelude(guards) {
       + value + "=${" + value + "%\"${" + value + "##*[!$'\\n']}\"}\n"
   }
 
-  return start + guardHelpers() + collect
+  return start + guardHelpers(guards) + collect
 }
 
 function guardReaderSlot(index) {

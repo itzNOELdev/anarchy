@@ -55,11 +55,6 @@ cat >"$test_tmp/bin/anarchy-cmd-present" <<'SH'
 #!/bin/bash
 [[ $1 == fprintd-delete && ${TEST_FPRINTD:-1} == 1 ]]
 SH
-cat >"$test_tmp/bin/anarchy-pkg-drop" <<'SH'
-#!/bin/bash
-printf 'package %s\n' "$*" >>"$TEST_LOG"
-[[ ${TEST_PACKAGE_FAIL:-0} == 0 ]]
-SH
 chmod +x "$test_tmp/bin/"* "$test_tmp/trusted-id"
 
 # Root test runs still exercise the ordinary caller branch as a real user.
@@ -108,8 +103,7 @@ run_remove || fail "direct user removal succeeds" "$(cat "$output")"
 [[ ! -e $test_tmp/fprint/alice && -f $test_tmp/fprint/bob/print ]] ||
   fail "only the invoking user's local files are deleted"
 grep -Fxq 'id -un' "$log" || fail "direct user is resolved through id"
-grep -Fq "sudo rm -rf -- $test_tmp/fprint/alice" "$log" || fail "deletion precedes package drop"
-[[ $(tail -n 1 "$log") == 'package fprintd libfprint libfprint-git' ]] || fail "packages drop after deletion"
+grep -Fq "sudo rm -rf -- $test_tmp/fprint/alice" "$log" || fail "fingerprint directory is deleted"
 grep -Fq "alice's local saved fingerprints have been removed" "$output" || fail "success describes local saved files"
 pass "direct user ignores spoofed USER and leaves other accounts alone"
 
@@ -143,7 +137,7 @@ sudo_v_fail=1
 if run_remove; then
   fail "removal stops when sudo won't authenticate"
 fi
-! grep -Eq '^sudo [^-]|^package ' "$log" && grep -Fq pam_fprintd.so "$test_tmp/etc/pam.d/sudo" && [[ -d $test_tmp/fprint/alice ]] &&
+! grep -Eq '^sudo [^-]' "$log" && grep -Fq pam_fprintd.so "$test_tmp/etc/pam.d/sudo" && [[ -d $test_tmp/fprint/alice ]] &&
   grep -q 'needs administrator rights' "$output" || fail "a refused sudo changes nothing, and removal says why" "$(cat "$log"; cat "$output")"
 : >"$test_tmp/etc/pam.d/sudo"
 unset sudo_cached sudo_v_fail
@@ -169,21 +163,14 @@ pass "missing user directory succeeds"
 
 delete_fail=1
 run_remove && fail "deletion failure must fail removal"
-! grep -Fq 'package ' "$log" || fail "deletion failure must stop package removal"
 ! grep -Fq 'have been removed' "$output" || fail "deletion failure must suppress success"
 unset delete_fail
-pass "deletion failure stops package removal and success"
-
-package_fail=1
-run_remove && fail "package failure must fail removal"
-! grep -Fq 'have been removed' "$output" || fail "package failure must suppress success"
-unset package_fail
-pass "package failure suppresses success"
+pass "deletion failure stops removal and suppresses success"
 
 for direct_user in '' . .. 'other/name'; do
   printf 'auth required pam_fprintd.so\n' >"$test_tmp/etc/pam.d/sudo"
   run_remove && fail "unsafe identity must fail: $direct_user"
-  ! grep -Eq '^sudo |^package ' "$log" || fail "unsafe identity changed host state: $direct_user"
+  ! grep -Eq '^sudo ' "$log" || fail "unsafe identity changed host state: $direct_user"
 done
 : >"$test_tmp/etc/pam.d/sudo"
 pass "unsafe direct identities fail before any mutation"
@@ -191,7 +178,7 @@ pass "unsafe direct identities fail before any mutation"
 printf 'auth required pam_fprintd.so\n' >"$test_tmp/etc/pam.d/sudo"
 id_fail=1
 run_remove && fail "failed id lookup must abort"
-! grep -Eq '^sudo |^package ' "$log" || fail "failed id lookup changed state"
+! grep -Eq '^sudo ' "$log" || fail "failed id lookup changed state"
 grep -Fq 'pam_fprintd.so' "$test_tmp/etc/pam.d/sudo" || fail "failed id lookup changed PAM"
 unset id_fail
 : >"$test_tmp/etc/pam.d/sudo"
@@ -243,7 +230,7 @@ if unshare -Ur true >/dev/null 2>&1; then
   done
   SUDO_UID=1000 sudo_user='../bob'
   run_root && fail "unsafe resolved sudo identity must fail"
-  ! grep -Eq '^sudo |^package ' "$log" || fail "unsafe sudo identity changed state"
+  ! grep -Eq '^sudo ' "$log" || fail "unsafe sudo identity changed state"
   pass "invalid sudo UID and unsafe resolved name fail before mutation"
 
   unset SUDO_UID

@@ -92,7 +92,7 @@ class TypingSetupTest(unittest.TestCase):
 
   def test_an_uninstalled_engine_names_its_package_without_restarting(self):
     real_run = subprocess.run
-    absent = lambda command, *args, **kwargs: subprocess.CompletedProcess(command, 1) if command[0] == "anarchy-pkg-present" else real_run(command, *args, **kwargs)
+    absent = lambda command, *args, **kwargs: subprocess.CompletedProcess(command, 1) if command[0] == "rpm" else real_run(command, *args, **kwargs)
     with patch.object(typing.setup, "live_group", return_value=("Default", "us", [["keyboard-us", ""]])), patch.object(typing.setup, "available_methods", return_value=[]), patch.object(typing.subprocess, "run", side_effect=absent), patch.object(typing.setup, "run") as run, patch.object(typing, "set_inputs") as save:
       with self.assertRaisesRegex(RuntimeError, "Install fcitx5-mozc to use Japanese"):
         typing.save_inputs(["mozc"])

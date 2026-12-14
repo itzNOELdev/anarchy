@@ -71,11 +71,7 @@ case "${1:-}" in
 esac
 SH
 
-cat >"$stub_bin/anarchy-pkg-drop" <<'SH'
-#!/bin/bash
-SH
-
-chmod +x "$stub_bin/sudo" "$stub_bin/anarchy-pkg-drop"
+chmod +x "$stub_bin/sudo"
 
 invoke_remove() {
   : >"$calls"
