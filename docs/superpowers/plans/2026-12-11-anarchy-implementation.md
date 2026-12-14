@@ -437,10 +437,10 @@ test_available_uses_bootc_check()
 - Create: `system_files/shared/usr/lib/dracut/modules.d/90anarchy-splash/` (`module-setup.sh` and hooks porting `etc/initcpio/install/anarchy-splash` and `hooks/anarchy-splash`)
 - Delete afterwards: `etc/initcpio/`, the Plymouth stand-in role of `default/splash/plymouth` if dracut needs another shape
 
-- [ ] **Step 1:** Confirm the `rouse` RPM installs from `ferret-pkgs`.
-- [ ] **Step 2:** Write the dracut module: same files and behaviour as the mkinitcpio hook (keyboard layouts, disk unlock prompt, hand-off to the greeter), replacing Plymouth in the initramfs.
-- [ ] **Step 3: VM check** `test_boot_splash_hands_off`: boot shows the native splash, an encrypted VM disk unlocks through it, and the greeter appears without a blank gap.
-- [ ] **Step 4: Commits:** `"Build the Anarchy boot splash into the initramfs"`, then `"Remove the mkinitcpio splash hook"`.
+- [x] **Step 1:** Confirm the `rouse` RPM installs from `ferret-pkgs`.
+- [x] **Step 2:** Write the dracut module: same files and behaviour as the mkinitcpio hook (keyboard layouts, disk unlock prompt, hand-off to the greeter), replacing Plymouth in the initramfs.
+- [x] **Step 3: VM check** `test_boot_splash_hands_off`: boot shows the native splash, an encrypted VM disk unlocks through it, and the greeter appears without a blank gap.
+- [x] **Step 4: Commits:** `"Build the Anarchy boot splash into the initramfs"`, then `"Remove the mkinitcpio splash hook"`.
 
 ---
 
