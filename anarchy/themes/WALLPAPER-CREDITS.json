@@ -1,6 +1,69 @@
 {
   "wallpapers": [
     {
+      "path": "berserk-eclipse/backgrounds/4-berserk-eclipse.webp",
+      "title": "Berserk Eclipse wallpaper 1",
+      "source": "Locally installed Omarchy berserk-eclipse theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "berserk-eclipse/backgrounds/5-berserk-eclipse.webp",
+      "title": "Berserk Eclipse wallpaper 2",
+      "source": "Locally installed Omarchy berserk-eclipse theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "berserk-eclipse/backgrounds/6-berserk-eclipse.webp",
+      "title": "Berserk Eclipse wallpaper 3",
+      "source": "Locally installed Omarchy berserk-eclipse theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "berserk-eclipse/backgrounds/7-berserk-eclipse.webp",
+      "title": "Berserk Eclipse wallpaper 4",
+      "source": "Locally installed Omarchy berserk-eclipse theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "berserk-eclipse/backgrounds/8-berserk-eclipse.webp",
+      "title": "Berserk Eclipse wallpaper 5",
+      "source": "Locally installed Omarchy berserk-eclipse theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "berserk-eclipse/backgrounds/9-berserk-eclipse.webp",
+      "title": "Berserk Eclipse wallpaper 6",
+      "source": "Locally installed Omarchy berserk-eclipse theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "berserk-eclipse/backgrounds/10-berserk-eclipse.webp",
+      "title": "Berserk Eclipse wallpaper 7",
+      "source": "Locally installed Omarchy berserk-eclipse theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "blueprint/backgrounds/4-folded-metal.webp",
       "title": "Folded Metal",
       "source": "Locally installed Omarchy Blueprint theme",
@@ -69,6 +132,69 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "edits": "Rendered the vector in softer Blueprint blues."
+    },
+    {
+      "path": "bocchi-sakura/backgrounds/4-bocchi-sakura.webp",
+      "title": "Bocchi Sakura wallpaper 1",
+      "source": "Locally installed Omarchy bocchi-sakura theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "bocchi-sakura/backgrounds/5-bocchi-sakura.webp",
+      "title": "Bocchi Sakura wallpaper 2",
+      "source": "Locally installed Omarchy bocchi-sakura theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "bocchi-sakura/backgrounds/6-bocchi-sakura.webp",
+      "title": "Bocchi Sakura wallpaper 3",
+      "source": "Locally installed Omarchy bocchi-sakura theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "bocchi-sakura/backgrounds/7-bocchi-sakura.webp",
+      "title": "Bocchi Sakura wallpaper 4",
+      "source": "Locally installed Omarchy bocchi-sakura theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "bocchi-sakura/backgrounds/8-bocchi-sakura.webp",
+      "title": "Bocchi Sakura wallpaper 5",
+      "source": "Locally installed Omarchy bocchi-sakura theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "bocchi-sakura/backgrounds/9-bocchi-sakura.webp",
+      "title": "Bocchi Sakura wallpaper 6",
+      "source": "Locally installed Omarchy bocchi-sakura theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "bocchi-sakura/backgrounds/10-bocchi-sakura.webp",
+      "title": "Bocchi Sakura wallpaper 7",
+      "source": "Locally installed Omarchy bocchi-sakura theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
     },
     {
       "path": "brushed-steel/backgrounds/4-brushed-segments.webp",
@@ -274,6 +400,132 @@
       "edits": "Softened saturation and lightened"
     },
     {
+      "path": "chainsaw-man/backgrounds/4-chainsaw-man.webp",
+      "title": "Chainsaw Man wallpaper 1",
+      "source": "Locally installed Omarchy chainsaw-man theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "chainsaw-man/backgrounds/5-chainsaw-man.webp",
+      "title": "Chainsaw Man wallpaper 2",
+      "source": "Locally installed Omarchy chainsaw-man theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "chainsaw-man/backgrounds/6-chainsaw-man.webp",
+      "title": "Chainsaw Man wallpaper 3",
+      "source": "Locally installed Omarchy chainsaw-man theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "chainsaw-man/backgrounds/7-chainsaw-man.webp",
+      "title": "Chainsaw Man wallpaper 4",
+      "source": "Locally installed Omarchy chainsaw-man theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "chainsaw-man/backgrounds/8-chainsaw-man.webp",
+      "title": "Chainsaw Man wallpaper 5",
+      "source": "Locally installed Omarchy chainsaw-man theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "chainsaw-man/backgrounds/9-chainsaw-man.webp",
+      "title": "Chainsaw Man wallpaper 6",
+      "source": "Locally installed Omarchy chainsaw-man theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "chainsaw-man/backgrounds/10-chainsaw-man.webp",
+      "title": "Chainsaw Man wallpaper 7",
+      "source": "Locally installed Omarchy chainsaw-man theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cowboy-bebop/backgrounds/4-cowboy-bebop.webp",
+      "title": "Cowboy Bebop wallpaper 1",
+      "source": "Locally installed Omarchy cowboy-bebop theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cowboy-bebop/backgrounds/5-cowboy-bebop.webp",
+      "title": "Cowboy Bebop wallpaper 2",
+      "source": "Locally installed Omarchy cowboy-bebop theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cowboy-bebop/backgrounds/6-cowboy-bebop.webp",
+      "title": "Cowboy Bebop wallpaper 3",
+      "source": "Locally installed Omarchy cowboy-bebop theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cowboy-bebop/backgrounds/7-cowboy-bebop.webp",
+      "title": "Cowboy Bebop wallpaper 4",
+      "source": "Locally installed Omarchy cowboy-bebop theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cowboy-bebop/backgrounds/8-cowboy-bebop.webp",
+      "title": "Cowboy Bebop wallpaper 5",
+      "source": "Locally installed Omarchy cowboy-bebop theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cowboy-bebop/backgrounds/9-cowboy-bebop.webp",
+      "title": "Cowboy Bebop wallpaper 6",
+      "source": "Locally installed Omarchy cowboy-bebop theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cowboy-bebop/backgrounds/10-cowboy-bebop.webp",
+      "title": "Cowboy Bebop wallpaper 7",
+      "source": "Locally installed Omarchy cowboy-bebop theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "crosswalk/backgrounds/4-zebra-stripes.webp",
       "title": "Zebra Stripes",
       "source": "Original artwork for Anarchy",
@@ -351,6 +603,69 @@
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
     },
     {
+      "path": "cyberpunk-edgerunners/backgrounds/4-cyberpunk-edgerunners.webp",
+      "title": "Cyberpunk Edgerunners wallpaper 1",
+      "source": "Locally installed Omarchy cyberpunk-edgerunners theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cyberpunk-edgerunners/backgrounds/5-cyberpunk-edgerunners.webp",
+      "title": "Cyberpunk Edgerunners wallpaper 2",
+      "source": "Locally installed Omarchy cyberpunk-edgerunners theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cyberpunk-edgerunners/backgrounds/6-cyberpunk-edgerunners.webp",
+      "title": "Cyberpunk Edgerunners wallpaper 3",
+      "source": "Locally installed Omarchy cyberpunk-edgerunners theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cyberpunk-edgerunners/backgrounds/7-cyberpunk-edgerunners.webp",
+      "title": "Cyberpunk Edgerunners wallpaper 4",
+      "source": "Locally installed Omarchy cyberpunk-edgerunners theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cyberpunk-edgerunners/backgrounds/8-cyberpunk-edgerunners.webp",
+      "title": "Cyberpunk Edgerunners wallpaper 5",
+      "source": "Locally installed Omarchy cyberpunk-edgerunners theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cyberpunk-edgerunners/backgrounds/9-cyberpunk-edgerunners.webp",
+      "title": "Cyberpunk Edgerunners wallpaper 6",
+      "source": "Locally installed Omarchy cyberpunk-edgerunners theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "cyberpunk-edgerunners/backgrounds/10-cyberpunk-edgerunners.webp",
+      "title": "Cyberpunk Edgerunners wallpaper 7",
+      "source": "Locally installed Omarchy cyberpunk-edgerunners theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "darkroom/backgrounds/4-contact-sheet.webp",
       "title": "Contact Sheet",
       "source": "Original artwork for Anarchy",
@@ -426,6 +741,69 @@
         "url": "https://opensource.org/license/mit"
       },
       "edits": "Rendered at 3840×2160 and encoded as WebP."
+    },
+    {
+      "path": "demon-slayer/backgrounds/4-demon-slayer.webp",
+      "title": "Demon Slayer wallpaper 1",
+      "source": "Locally installed Omarchy demon-slayer theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "demon-slayer/backgrounds/5-demon-slayer.webp",
+      "title": "Demon Slayer wallpaper 2",
+      "source": "Locally installed Omarchy demon-slayer theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "demon-slayer/backgrounds/6-demon-slayer.webp",
+      "title": "Demon Slayer wallpaper 3",
+      "source": "Locally installed Omarchy demon-slayer theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "demon-slayer/backgrounds/7-demon-slayer.webp",
+      "title": "Demon Slayer wallpaper 4",
+      "source": "Locally installed Omarchy demon-slayer theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "demon-slayer/backgrounds/8-demon-slayer.webp",
+      "title": "Demon Slayer wallpaper 5",
+      "source": "Locally installed Omarchy demon-slayer theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "demon-slayer/backgrounds/9-demon-slayer.webp",
+      "title": "Demon Slayer wallpaper 6",
+      "source": "Locally installed Omarchy demon-slayer theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "demon-slayer/backgrounds/10-demon-slayer.webp",
+      "title": "Demon Slayer wallpaper 7",
+      "source": "Locally installed Omarchy demon-slayer theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
     },
     {
       "path": "dragonfruit/backgrounds/4-split-pitaya.webp",
@@ -577,6 +955,69 @@
       "edits": "New Hubble exposure cropped to native 4K"
     },
     {
+      "path": "evangelion-unit01/backgrounds/4-evangelion-unit01.webp",
+      "title": "Evangelion Unit01 wallpaper 1",
+      "source": "Locally installed Omarchy evangelion-unit01 theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "evangelion-unit01/backgrounds/5-evangelion-unit01.webp",
+      "title": "Evangelion Unit01 wallpaper 2",
+      "source": "Locally installed Omarchy evangelion-unit01 theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "evangelion-unit01/backgrounds/6-evangelion-unit01.webp",
+      "title": "Evangelion Unit01 wallpaper 3",
+      "source": "Locally installed Omarchy evangelion-unit01 theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "evangelion-unit01/backgrounds/7-evangelion-unit01.webp",
+      "title": "Evangelion Unit01 wallpaper 4",
+      "source": "Locally installed Omarchy evangelion-unit01 theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "evangelion-unit01/backgrounds/8-evangelion-unit01.webp",
+      "title": "Evangelion Unit01 wallpaper 5",
+      "source": "Locally installed Omarchy evangelion-unit01 theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "evangelion-unit01/backgrounds/9-evangelion-unit01.webp",
+      "title": "Evangelion Unit01 wallpaper 6",
+      "source": "Locally installed Omarchy evangelion-unit01 theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "evangelion-unit01/backgrounds/10-evangelion-unit01.webp",
+      "title": "Evangelion Unit01 wallpaper 7",
+      "source": "Locally installed Omarchy evangelion-unit01 theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "everforest/backgrounds/5-moss.webp",
       "title": "Moss blankets everything in the Hoh Rain Forest",
       "source": "https://commons.wikimedia.org/wiki/File:Moss_blankets_everything_in_the_Hoh_Rain_Forest._%28cef6b19b-1dd8-b71b-0b36-ef35522c3550%29.JPG",
@@ -701,6 +1142,132 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "edits": "Cropped away scan margins"
+    },
+    {
+      "path": "fullmetal-alchemist/backgrounds/4-fullmetal-alchemist.webp",
+      "title": "Fullmetal Alchemist wallpaper 1",
+      "source": "Locally installed Omarchy fullmetal-alchemist theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "fullmetal-alchemist/backgrounds/5-fullmetal-alchemist.webp",
+      "title": "Fullmetal Alchemist wallpaper 2",
+      "source": "Locally installed Omarchy fullmetal-alchemist theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "fullmetal-alchemist/backgrounds/6-fullmetal-alchemist.webp",
+      "title": "Fullmetal Alchemist wallpaper 3",
+      "source": "Locally installed Omarchy fullmetal-alchemist theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "fullmetal-alchemist/backgrounds/7-fullmetal-alchemist.webp",
+      "title": "Fullmetal Alchemist wallpaper 4",
+      "source": "Locally installed Omarchy fullmetal-alchemist theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "fullmetal-alchemist/backgrounds/8-fullmetal-alchemist.webp",
+      "title": "Fullmetal Alchemist wallpaper 5",
+      "source": "Locally installed Omarchy fullmetal-alchemist theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "fullmetal-alchemist/backgrounds/9-fullmetal-alchemist.webp",
+      "title": "Fullmetal Alchemist wallpaper 6",
+      "source": "Locally installed Omarchy fullmetal-alchemist theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "fullmetal-alchemist/backgrounds/10-fullmetal-alchemist.webp",
+      "title": "Fullmetal Alchemist wallpaper 7",
+      "source": "Locally installed Omarchy fullmetal-alchemist theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "gachiakuta/backgrounds/4-gachiakuta.webp",
+      "title": "Gachiakuta wallpaper 1",
+      "source": "Locally installed Omarchy gachiakuta theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "gachiakuta/backgrounds/5-gachiakuta.webp",
+      "title": "Gachiakuta wallpaper 2",
+      "source": "Locally installed Omarchy gachiakuta theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "gachiakuta/backgrounds/6-gachiakuta.webp",
+      "title": "Gachiakuta wallpaper 3",
+      "source": "Locally installed Omarchy gachiakuta theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "gachiakuta/backgrounds/7-gachiakuta.webp",
+      "title": "Gachiakuta wallpaper 4",
+      "source": "Locally installed Omarchy gachiakuta theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "gachiakuta/backgrounds/8-gachiakuta.webp",
+      "title": "Gachiakuta wallpaper 5",
+      "source": "Locally installed Omarchy gachiakuta theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "gachiakuta/backgrounds/9-gachiakuta.webp",
+      "title": "Gachiakuta wallpaper 6",
+      "source": "Locally installed Omarchy gachiakuta theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "gachiakuta/backgrounds/10-gachiakuta.webp",
+      "title": "Gachiakuta wallpaper 7",
+      "source": "Locally installed Omarchy gachiakuta theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
     },
     {
       "path": "glacier/backgrounds/4-blue-crevasse.webp",
@@ -1057,6 +1624,69 @@
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme. Original artist or publisher page listed by Wallhaven: https://x.com/zzccwqjy/status/2034490980112671122?s=20"
     },
     {
+      "path": "haikyuu-karasuno/backgrounds/4-haikyuu-karasuno.webp",
+      "title": "Haikyuu Karasuno wallpaper 1",
+      "source": "Locally installed Omarchy haikyuu-karasuno theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "haikyuu-karasuno/backgrounds/5-haikyuu-karasuno.webp",
+      "title": "Haikyuu Karasuno wallpaper 2",
+      "source": "Locally installed Omarchy haikyuu-karasuno theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "haikyuu-karasuno/backgrounds/6-haikyuu-karasuno.webp",
+      "title": "Haikyuu Karasuno wallpaper 3",
+      "source": "Locally installed Omarchy haikyuu-karasuno theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "haikyuu-karasuno/backgrounds/7-haikyuu-karasuno.webp",
+      "title": "Haikyuu Karasuno wallpaper 4",
+      "source": "Locally installed Omarchy haikyuu-karasuno theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "haikyuu-karasuno/backgrounds/8-haikyuu-karasuno.webp",
+      "title": "Haikyuu Karasuno wallpaper 5",
+      "source": "Locally installed Omarchy haikyuu-karasuno theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "haikyuu-karasuno/backgrounds/9-haikyuu-karasuno.webp",
+      "title": "Haikyuu Karasuno wallpaper 6",
+      "source": "Locally installed Omarchy haikyuu-karasuno theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "haikyuu-karasuno/backgrounds/10-haikyuu-karasuno.webp",
+      "title": "Haikyuu Karasuno wallpaper 7",
+      "source": "Locally installed Omarchy haikyuu-karasuno theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "hardcourt/backgrounds/4-court-lines.webp",
       "title": "Court Lines",
       "source": "Original artwork for Anarchy",
@@ -1392,6 +2022,69 @@
       "edits": "Converted to slate-blue monochrome. Wallpaper under the same license"
     },
     {
+      "path": "made-in-abyss/backgrounds/4-made-in-abyss.webp",
+      "title": "Made In Abyss wallpaper 1",
+      "source": "Locally installed Omarchy made-in-abyss theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "made-in-abyss/backgrounds/5-made-in-abyss.webp",
+      "title": "Made In Abyss wallpaper 2",
+      "source": "Locally installed Omarchy made-in-abyss theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "made-in-abyss/backgrounds/6-made-in-abyss.webp",
+      "title": "Made In Abyss wallpaper 3",
+      "source": "Locally installed Omarchy made-in-abyss theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "made-in-abyss/backgrounds/7-made-in-abyss.webp",
+      "title": "Made In Abyss wallpaper 4",
+      "source": "Locally installed Omarchy made-in-abyss theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "made-in-abyss/backgrounds/8-made-in-abyss.webp",
+      "title": "Made In Abyss wallpaper 5",
+      "source": "Locally installed Omarchy made-in-abyss theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "made-in-abyss/backgrounds/9-made-in-abyss.webp",
+      "title": "Made In Abyss wallpaper 6",
+      "source": "Locally installed Omarchy made-in-abyss theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "made-in-abyss/backgrounds/10-made-in-abyss.webp",
+      "title": "Made In Abyss wallpaper 7",
+      "source": "Locally installed Omarchy made-in-abyss theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "miasma/backgrounds/4-cypress-shallows.webp",
       "title": "Cypress Shallows",
       "source": "https://unsplash.com/photos/dense-swamp-with-cypress-trees-and-moss-covered-water-6lDL1hZ3gC0",
@@ -1466,6 +2159,69 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "edits": "Recolored to muted olive and charcoal"
+    },
+    {
+      "path": "mushishi-frieren/backgrounds/4-mushishi-frieren.webp",
+      "title": "Mushishi Frieren wallpaper 1",
+      "source": "Locally installed Omarchy mushishi-frieren theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "mushishi-frieren/backgrounds/5-mushishi-frieren.webp",
+      "title": "Mushishi Frieren wallpaper 2",
+      "source": "Locally installed Omarchy mushishi-frieren theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "mushishi-frieren/backgrounds/6-mushishi-frieren.webp",
+      "title": "Mushishi Frieren wallpaper 3",
+      "source": "Locally installed Omarchy mushishi-frieren theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "mushishi-frieren/backgrounds/7-mushishi-frieren.webp",
+      "title": "Mushishi Frieren wallpaper 4",
+      "source": "Locally installed Omarchy mushishi-frieren theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "mushishi-frieren/backgrounds/8-mushishi-frieren.webp",
+      "title": "Mushishi Frieren wallpaper 5",
+      "source": "Locally installed Omarchy mushishi-frieren theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "mushishi-frieren/backgrounds/9-mushishi-frieren.webp",
+      "title": "Mushishi Frieren wallpaper 6",
+      "source": "Locally installed Omarchy mushishi-frieren theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "mushishi-frieren/backgrounds/10-mushishi-frieren.webp",
+      "title": "Mushishi Frieren wallpaper 7",
+      "source": "Locally installed Omarchy mushishi-frieren theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
     },
     {
       "path": "newsprint/backgrounds/4-letterpress-grid.webp",
@@ -1806,6 +2562,69 @@
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme. Original artist or publisher page listed by Wallhaven: https://www.artstation.com/samk_9632"
     },
     {
+      "path": "one-piece/backgrounds/4-one-piece.webp",
+      "title": "One Piece wallpaper 1",
+      "source": "Locally installed Omarchy one-piece theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "one-piece/backgrounds/5-one-piece.webp",
+      "title": "One Piece wallpaper 2",
+      "source": "Locally installed Omarchy one-piece theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "one-piece/backgrounds/6-one-piece.webp",
+      "title": "One Piece wallpaper 3",
+      "source": "Locally installed Omarchy one-piece theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "one-piece/backgrounds/7-one-piece.webp",
+      "title": "One Piece wallpaper 4",
+      "source": "Locally installed Omarchy one-piece theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "one-piece/backgrounds/8-one-piece.webp",
+      "title": "One Piece wallpaper 5",
+      "source": "Locally installed Omarchy one-piece theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "one-piece/backgrounds/9-one-piece.webp",
+      "title": "One Piece wallpaper 6",
+      "source": "Locally installed Omarchy one-piece theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "one-piece/backgrounds/10-one-piece.webp",
+      "title": "One Piece wallpaper 7",
+      "source": "Locally installed Omarchy one-piece theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "orchid/backgrounds/4-orchid-negative.webp",
       "title": "Orchid Negative",
       "source": "Original artwork for Anarchy",
@@ -2112,6 +2931,69 @@
         "url": "https://unsplash.com/license"
       },
       "edits": "Cropped to 16:9 and converted to WebP. Adjusted tones to fit the theme."
+    },
+    {
+      "path": "pokemon-kanto/backgrounds/4-pokemon-kanto.webp",
+      "title": "Pokemon Kanto wallpaper 1",
+      "source": "Locally installed Omarchy pokemon-kanto theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "pokemon-kanto/backgrounds/5-pokemon-kanto.webp",
+      "title": "Pokemon Kanto wallpaper 2",
+      "source": "Locally installed Omarchy pokemon-kanto theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "pokemon-kanto/backgrounds/6-pokemon-kanto.webp",
+      "title": "Pokemon Kanto wallpaper 3",
+      "source": "Locally installed Omarchy pokemon-kanto theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "pokemon-kanto/backgrounds/7-pokemon-kanto.webp",
+      "title": "Pokemon Kanto wallpaper 4",
+      "source": "Locally installed Omarchy pokemon-kanto theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "pokemon-kanto/backgrounds/8-pokemon-kanto.webp",
+      "title": "Pokemon Kanto wallpaper 5",
+      "source": "Locally installed Omarchy pokemon-kanto theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "pokemon-kanto/backgrounds/9-pokemon-kanto.webp",
+      "title": "Pokemon Kanto wallpaper 6",
+      "source": "Locally installed Omarchy pokemon-kanto theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "pokemon-kanto/backgrounds/10-pokemon-kanto.webp",
+      "title": "Pokemon Kanto wallpaper 7",
+      "source": "Locally installed Omarchy pokemon-kanto theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
     },
     {
       "path": "poolside/backgrounds/4-pool-tile.webp",
@@ -2488,6 +3370,69 @@
       "edits": "Fitted artwork to a 16:9 canvas; converted to WebP. Adjusted tones to fit the theme."
     },
     {
+      "path": "sailor-moon/backgrounds/4-sailor-moon.webp",
+      "title": "Sailor Moon wallpaper 1",
+      "source": "Locally installed Omarchy sailor-moon theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "sailor-moon/backgrounds/5-sailor-moon.webp",
+      "title": "Sailor Moon wallpaper 2",
+      "source": "Locally installed Omarchy sailor-moon theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "sailor-moon/backgrounds/6-sailor-moon.webp",
+      "title": "Sailor Moon wallpaper 3",
+      "source": "Locally installed Omarchy sailor-moon theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "sailor-moon/backgrounds/7-sailor-moon.webp",
+      "title": "Sailor Moon wallpaper 4",
+      "source": "Locally installed Omarchy sailor-moon theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "sailor-moon/backgrounds/8-sailor-moon.webp",
+      "title": "Sailor Moon wallpaper 5",
+      "source": "Locally installed Omarchy sailor-moon theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "sailor-moon/backgrounds/9-sailor-moon.webp",
+      "title": "Sailor Moon wallpaper 6",
+      "source": "Locally installed Omarchy sailor-moon theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "sailor-moon/backgrounds/10-sailor-moon.webp",
+      "title": "Sailor Moon wallpaper 7",
+      "source": "Locally installed Omarchy sailor-moon theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "sea-glass/backgrounds/4-rippled-shallows.webp",
       "title": "Rippled Shallows",
       "source": "Locally installed Omarchy Sea Glass theme",
@@ -2711,6 +3656,195 @@
         "url": "https://creativecommons.org/licenses/by-sa/4.0"
       },
       "edits": "Converted the photo to cool monochrome. Adapted wallpaper under the source license"
+    },
+    {
+      "path": "solo-leveling/backgrounds/4-solo-leveling.webp",
+      "title": "Solo Leveling wallpaper 1",
+      "source": "Locally installed Omarchy solo-leveling theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "solo-leveling/backgrounds/5-solo-leveling.webp",
+      "title": "Solo Leveling wallpaper 2",
+      "source": "Locally installed Omarchy solo-leveling theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "solo-leveling/backgrounds/6-solo-leveling.webp",
+      "title": "Solo Leveling wallpaper 3",
+      "source": "Locally installed Omarchy solo-leveling theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "solo-leveling/backgrounds/7-solo-leveling.webp",
+      "title": "Solo Leveling wallpaper 4",
+      "source": "Locally installed Omarchy solo-leveling theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "solo-leveling/backgrounds/8-solo-leveling.webp",
+      "title": "Solo Leveling wallpaper 5",
+      "source": "Locally installed Omarchy solo-leveling theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "solo-leveling/backgrounds/9-solo-leveling.webp",
+      "title": "Solo Leveling wallpaper 6",
+      "source": "Locally installed Omarchy solo-leveling theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "solo-leveling/backgrounds/10-solo-leveling.webp",
+      "title": "Solo Leveling wallpaper 7",
+      "source": "Locally installed Omarchy solo-leveling theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spirited-away/backgrounds/4-spirited-away.webp",
+      "title": "Spirited Away wallpaper 1",
+      "source": "Locally installed Omarchy spirited-away theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spirited-away/backgrounds/5-spirited-away.webp",
+      "title": "Spirited Away wallpaper 2",
+      "source": "Locally installed Omarchy spirited-away theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spirited-away/backgrounds/6-spirited-away.webp",
+      "title": "Spirited Away wallpaper 3",
+      "source": "Locally installed Omarchy spirited-away theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spirited-away/backgrounds/7-spirited-away.webp",
+      "title": "Spirited Away wallpaper 4",
+      "source": "Locally installed Omarchy spirited-away theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spirited-away/backgrounds/8-spirited-away.webp",
+      "title": "Spirited Away wallpaper 5",
+      "source": "Locally installed Omarchy spirited-away theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spirited-away/backgrounds/9-spirited-away.webp",
+      "title": "Spirited Away wallpaper 6",
+      "source": "Locally installed Omarchy spirited-away theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spirited-away/backgrounds/10-spirited-away.webp",
+      "title": "Spirited Away wallpaper 7",
+      "source": "Locally installed Omarchy spirited-away theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spy-x-family/backgrounds/4-spy-x-family.webp",
+      "title": "Spy X Family wallpaper 1",
+      "source": "Locally installed Omarchy spy-x-family theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spy-x-family/backgrounds/5-spy-x-family.webp",
+      "title": "Spy X Family wallpaper 2",
+      "source": "Locally installed Omarchy spy-x-family theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spy-x-family/backgrounds/6-spy-x-family.webp",
+      "title": "Spy X Family wallpaper 3",
+      "source": "Locally installed Omarchy spy-x-family theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spy-x-family/backgrounds/7-spy-x-family.webp",
+      "title": "Spy X Family wallpaper 4",
+      "source": "Locally installed Omarchy spy-x-family theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spy-x-family/backgrounds/8-spy-x-family.webp",
+      "title": "Spy X Family wallpaper 5",
+      "source": "Locally installed Omarchy spy-x-family theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spy-x-family/backgrounds/9-spy-x-family.webp",
+      "title": "Spy X Family wallpaper 6",
+      "source": "Locally installed Omarchy spy-x-family theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "spy-x-family/backgrounds/10-spy-x-family.webp",
+      "title": "Spy X Family wallpaper 7",
+      "source": "Locally installed Omarchy spy-x-family theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
     },
     {
       "path": "starship/backgrounds/6-rocket-garden.webp",
@@ -3288,6 +4422,69 @@
       "edits": "Rendered at 3840×2160 and encoded as WebP."
     },
     {
+      "path": "violet-evergarden/backgrounds/4-violet-evergarden.webp",
+      "title": "Violet Evergarden wallpaper 1",
+      "source": "Locally installed Omarchy violet-evergarden theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "violet-evergarden/backgrounds/5-violet-evergarden.webp",
+      "title": "Violet Evergarden wallpaper 2",
+      "source": "Locally installed Omarchy violet-evergarden theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "violet-evergarden/backgrounds/6-violet-evergarden.webp",
+      "title": "Violet Evergarden wallpaper 3",
+      "source": "Locally installed Omarchy violet-evergarden theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "violet-evergarden/backgrounds/7-violet-evergarden.webp",
+      "title": "Violet Evergarden wallpaper 4",
+      "source": "Locally installed Omarchy violet-evergarden theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "violet-evergarden/backgrounds/8-violet-evergarden.webp",
+      "title": "Violet Evergarden wallpaper 5",
+      "source": "Locally installed Omarchy violet-evergarden theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "violet-evergarden/backgrounds/9-violet-evergarden.webp",
+      "title": "Violet Evergarden wallpaper 6",
+      "source": "Locally installed Omarchy violet-evergarden theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "violet-evergarden/backgrounds/10-violet-evergarden.webp",
+      "title": "Violet Evergarden wallpaper 7",
+      "source": "Locally installed Omarchy violet-evergarden theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
       "path": "wax-seal/backgrounds/4-sealed-envelope.webp",
       "title": "Sealed Envelope",
       "source": "Original artwork for Anarchy",
@@ -3417,6 +4614,69 @@
         "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
       },
       "edits": "Converted to grayscale and brightened"
+    },
+    {
+      "path": "your-name/backgrounds/4-your-name.webp",
+      "title": "Your Name wallpaper 1",
+      "source": "Locally installed Omarchy your-name theme, wallpaper 1",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "your-name/backgrounds/5-your-name.webp",
+      "title": "Your Name wallpaper 2",
+      "source": "Locally installed Omarchy your-name theme, wallpaper 2",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "your-name/backgrounds/6-your-name.webp",
+      "title": "Your Name wallpaper 3",
+      "source": "Locally installed Omarchy your-name theme, wallpaper 3",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "your-name/backgrounds/7-your-name.webp",
+      "title": "Your Name wallpaper 4",
+      "source": "Locally installed Omarchy your-name theme, wallpaper 4",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "your-name/backgrounds/8-your-name.webp",
+      "title": "Your Name wallpaper 5",
+      "source": "Locally installed Omarchy your-name theme, wallpaper 5",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "your-name/backgrounds/9-your-name.webp",
+      "title": "Your Name wallpaper 6",
+      "source": "Locally installed Omarchy your-name theme, wallpaper 6",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
+    },
+    {
+      "path": "your-name/backgrounds/10-your-name.webp",
+      "title": "Your Name wallpaper 7",
+      "source": "Locally installed Omarchy your-name theme, wallpaper 7",
+      "license": {
+        "name": "Unverified"
+      },
+      "edits": "Converted to WebP with original framing, sized to fit within 3840×2160."
     }
   ],
   "licenseNotices": [
