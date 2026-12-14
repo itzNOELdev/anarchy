@@ -1,4 +1,4 @@
-#!/usr/bin/ash
+#!/bin/bash
 # One unlock attempt from the splash, run the way Plymouth's client ran
 # --command: the password is on stdin, and the arguments after the request id
 # are the command, already split on spaces. The exit status goes back to the
@@ -18,7 +18,15 @@
 # answer still arrives.
 
 run=/run/anarchy-splash
-tpm_token_plugin=${ANARCHY_TPM2_TOKEN_PLUGIN:-/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so}
+tpm_token_plugin=${ANARCHY_TPM2_TOKEN_PLUGIN:-}
+if [ -z "$tpm_token_plugin" ]; then
+  for candidate in /usr/lib64/cryptsetup/libcryptsetup-token-systemd-tpm2.so /usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so; do
+    if [ -e "$candidate" ]; then
+      tpm_token_plugin=$candidate
+      break
+    fi
+  done
+fi
 console_mode=0
 if [ "${1:-}" = "--console" ]; then
   console_mode=1

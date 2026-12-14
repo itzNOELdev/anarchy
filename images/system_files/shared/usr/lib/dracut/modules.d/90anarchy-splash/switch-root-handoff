@@ -1,0 +1,87 @@
+#!/bin/bash
+# Keeps the boot splash alive across initrd-switch-root when appropriate, and
+# writes the real-root stop/hold units that hand the display to greetd.
+
+set -uo pipefail
+
+run=/run/anarchy-splash
+
+alive() {
+  local pid
+  pid=$(cat "$1" 2>/dev/null || true)
+  [[ -n $pid ]] && kill -0 "$pid" 2>/dev/null
+}
+
+asks_passphrase() {
+  local crypttab=$1 name dev key opts _rest opt asks
+  [[ -f $crypttab ]] || return 1
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%%#*}
+    [[ -n ${line//[[:space:]]/} ]] || continue
+    read -r name dev key opts _rest <<<"$line"
+    [[ -n $name && ! -e /dev/mapper/$name ]] || continue
+    case $key in
+      "" | none | -) ;;
+      *) continue ;;
+    esac
+    asks=0
+    IFS=, read -ra opt_list <<<"${opts:-}"
+    for opt in "${opt_list[@]}"; do
+      case $opt in
+        noauto | nofail | *keyfile* | tpm2-device=* | fido2-device=* | pkcs11-uri=*) asks=0; break ;;
+      esac
+      asks=1
+    done
+    if [[ -z ${opts:-} ]] || (( asks )); then
+      return 0
+    fi
+  done <"$crypttab"
+  return 1
+}
+
+for (( i = 0; i < 50; i++ )); do
+  [[ -e $run/starting ]] || break
+  [[ -e $run/ready || -e $run/console-keys || -e $run/dismissed || -e $run/stopping ]] && break
+  alive "$run/session.pid" || break
+  sleep 0.1
+done
+
+mkdir -p /run/systemd/system/emergency.service.d \
+  /run/systemd/system/rescue.target.wants \
+  /run/systemd/system/emergency.target.wants \
+  /run/systemd/system/multi-user.target.wants \
+  /run/systemd/system/graphical.target.wants
+
+cat >/run/systemd/system/anarchy-splash-stop.service <<'EOF'
+[Unit]
+Description=Stop Anarchy Boot Splash
+DefaultDependencies=no
+After=anarchy-splash-hold.service systemd-user-sessions.service
+Before=getty@tty1.service display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/anarchy/default/splash/stop
+EOF
+
+cat >/run/systemd/system/emergency.service.d/anarchy-splash.conf <<'EOF'
+[Service]
+ExecStartPre=-/usr/share/anarchy/default/splash/stop
+EOF
+
+for target in emergency.target rescue.target multi-user.target graphical.target; do
+  ln -sf ../anarchy-splash-stop.service "/run/systemd/system/$target.wants/anarchy-splash-stop.service"
+done
+
+if asks_passphrase /sysroot/etc/crypttab; then
+  /usr/lib/anarchy-splash/stop || true
+else
+  # Keep the initrd splash unit visible to real-root systemd across
+  # switch-root so it does not tear down /system.slice/anarchy-splash.service
+  # before anarchy-splash-hold takes over DRM.
+  cp /usr/lib/systemd/system/anarchy-splash.service /run/systemd/system/anarchy-splash.service
+  ln -sf ../anarchy-splash.service /run/systemd/system/multi-user.target.wants/anarchy-splash.service
+  ln -sf ../anarchy-splash.service /run/systemd/system/graphical.target.wants/anarchy-splash.service
+  ln -sf /usr/lib/systemd/system/anarchy-splash-hold.service \
+    /run/systemd/system/graphical.target.wants/anarchy-splash-hold.service
+fi

@@ -17,11 +17,13 @@ out=$(realpath "$2")
 shift 2
 tests_dir=$(realpath "$(dirname -- "${BASH_SOURCE[0]}")/bootc-vm.d")
 tests=()
+run_luks=${VM_LUKS:-0}
 for name in "$@"; do
   if [[ $name == */* || ! -f $tests_dir/$name-test.sh ]]; then
     echo "Unknown bootc VM test: $name" >&2
     exit 2
   fi
+  [[ $name == "splash" ]] && run_luks=1
   tests+=("$tests_dir/$name-test.sh")
 done
 if (( ${#tests[@]} == 0 )); then
@@ -63,6 +65,16 @@ capture_pid=
 port=
 admin_password=$(openssl rand -hex 12)
 login_password=$(openssl rand -hex 12)
+luks_password="anarchyluks"
+luks_uuid=""
+export LUKS_UUID=""
+if (( run_luks )); then
+  truncate -s 32M "$state/luks.img"
+  printf '%s' "$luks_password" |
+    cryptsetup luksFormat --type luks2 --pbkdf pbkdf2 --pbkdf-force-iterations 1000 --batch-mode "$state/luks.img" - >/dev/null
+  luks_uuid=$(cryptsetup luksUUID "$state/luks.img")
+  export LUKS_UUID="$luks_uuid"
+fi
 
 ssh_vm() {
   ssh -i "$state/id_ed25519" -p "$port" -o BatchMode=yes -o IdentitiesOnly=yes \
@@ -125,7 +137,11 @@ fi
 ssh-keygen -q -t ed25519 -N '' -C bootc-vm -f "$state/id_ed25519"
 (
   umask 077
-  cat >"$state/config.toml" <<CONFIG
+  kernel_append="console=ttyS0,115200 console=tty0 plymouth.ignore-serial-consoles"
+if (( run_luks )); then
+  kernel_append+=" rd.luks.uuid=$luks_uuid rd.luks.options=timeout=0"
+fi
+cat >"$state/config.toml" <<CONFIG
 [[customizations.user]]
 name = "fresh"
 password = "$login_password"
@@ -141,7 +157,7 @@ key = "$(cat "$state/id_ed25519.pub")"
 groups = ["wheel"]
 
 [customizations.kernel]
-append = "console=ttyS0,115200 console=tty0 plymouth.ignore-serial-consoles"
+append = "$kernel_append"
 CONFIG
 )
 
@@ -158,11 +174,15 @@ mkdir "$state/output"
 
 cp -- "$firmware_vars" "$state/vars.fd"
 port=$(( 20000 + RANDOM % 10000 ))
+qemu_drives=(-drive "file=$state/output/qcow2/disk.qcow2,format=qcow2,if=virtio,discard=unmap")
+if (( run_luks )); then
+  qemu_drives+=(-drive "file=$state/luks.img,format=raw,if=virtio")
+fi
 QEMU_AUDIO_DRV=none qemu-system-x86_64 -machine q35,accel=kvm -cpu host \
   -smp "${SMP:-4}" -m "${MEM:-8G}" \
   -drive "if=pflash,format=raw,readonly=on,file=$firmware_code" \
   -drive "if=pflash,format=raw,file=$state/vars.fd" \
-  -drive "file=$state/output/qcow2/disk.qcow2,format=qcow2,if=virtio,discard=unmap" \
+  "${qemu_drives[@]}" \
   -device virtio-vga -device virtio-rng-pci -display none \
   -qmp "unix:$state/qmp,server=on,wait=off" -serial "file:$out/serial.log" \
   -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$port-:22" -device virtio-net-pci,netdev=n0 \
@@ -210,9 +230,13 @@ PYTHON
 }
 
 type_password() {
-  local i keys=()
-  for (( i = 0; i < ${#login_password}; i++ )); do
-    keys+=("${login_password:i:1}")
+  type_text "$login_password"
+}
+
+type_text() {
+  local text=$1 i keys=()
+  for (( i = 0; i < ${#text}; i++ )); do
+    keys+=("${text:i:1}")
   done
   qmp keys "${keys[@]}" ret
 }
@@ -229,15 +253,41 @@ wait_for() {
 }
 
 wait_for 30 test -S "$state/qmp"
-(
-  for (( frame = 1; frame <= 12; frame++ )); do
-    [[ ! -S $state/ssh.sock ]] || break
-    qmp screenshot "$out/boot-$frame.png" || break
-    sleep 2
-  done
-) >"$out/boot-screenshots.log" 2>&1 &
-capture_pid=$!
-echo "test/bootc-vm: waiting for SSH"
+if (( run_luks )); then
+  (
+    for (( frame = 1; frame <= 20; frame++ )); do
+      [[ ! -S $state/ssh.sock ]] || break
+      qmp screenshot "$out/boot-$frame.png" || break
+      sleep 1
+    done
+  ) >"$out/boot-screenshots.log" 2>&1 &
+  capture_pid=$!
+  echo "test/bootc-vm: waiting for LUKS splash prompt"
+  # Wait past EFI/GRUB into initramfs rouse prompt, then test wrong + valid passphrases.
+  sleep 14
+  qmp screenshot "$out/luks-prompt.png" || true
+  type_text "wrongpass"
+  sleep 2
+  qmp screenshot "$out/luks-wrong.png" || true
+  type_text "$luks_password"
+  sleep 2
+  qmp screenshot "$out/luks-unlocking.png" || true
+  if ! wait_for 45 ssh_vm true; then
+    qmp screenshot "$out/luks-retry.png" || true
+    type_text "$luks_password"
+  fi
+  echo "test/bootc-vm: waiting for SSH"
+else
+  (
+    for (( frame = 1; frame <= 12; frame++ )); do
+      [[ ! -S $state/ssh.sock ]] || break
+      qmp screenshot "$out/boot-$frame.png" || break
+      sleep 2
+    done
+  ) >"$out/boot-screenshots.log" 2>&1 &
+  capture_pid=$!
+  echo "test/bootc-vm: waiting for SSH"
+fi
 if ! wait_for 300 ssh_vm true; then
   qmp screenshot "$out/boot-failure.png" || true
   echo "test/bootc-vm: guest did not reach SSH (see $out/serial.log)" >&2

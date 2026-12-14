@@ -1,0 +1,11 @@
+#!/bin/bash
+# Starts the splash session in the background and records its PID atomically.
+
+set -euo pipefail
+
+run=/run/anarchy-splash
+mkdir -p "$run"
+: >"$run/starting"
+
+/usr/lib/anarchy-splash/session </dev/null >/dev/kmsg 2>&1 &
+echo "$!" >"$run/session.pid"

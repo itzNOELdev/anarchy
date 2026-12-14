@@ -43,7 +43,7 @@ splash_devices() {
   local pid cgroup card driver
   for pid in $(pidof rouse sway); do
     cgroup=$(sed -n 's/^0:://p' "$proc/$pid/cgroup" 2>/dev/null)
-    [[ $cgroup == "/" || $cgroup == "/init.scope" ]] || continue
+    [[ $cgroup == "/" || $cgroup == "/init.scope" || $cgroup == "/system.slice/anarchy-splash.service" ]] || continue
     for card in "$dri"/card*; do
       has_open "$pid" "$card" || continue
       driver=$(readlink "$drm/${card##*/}/device/driver" 2>/dev/null || true)

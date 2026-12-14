@@ -1,0 +1,46 @@
+#!/bin/bash
+# Enables the Anarchy initrd splash when splash or rhgb is on the kernel
+# command line (unless disabled) and keeps real-root Plymouth boot units masked.
+
+set -euo pipefail
+
+normal_dir=${1:?}
+early_dir=${2:?}
+
+[[ -e /etc/initrd-release ]] || exit 0
+
+want_splash=0
+disabled=0
+if [[ -r /proc/cmdline ]]; then
+  read -r cmdline </proc/cmdline
+  for token in $cmdline; do
+    case $token in
+      splash | rhgb) want_splash=1 ;;
+      plymouth.enable=0 | rd.plymouth=0 | rd.anarchy.splash=0) disabled=1 ;;
+    esac
+  done
+fi
+(( ! disabled )) || want_splash=0
+
+# Always suppress boot-time Plymouth units into the real root; shutdown Plymouth
+# units remain unmasked for anarchy-shutdown-splash.
+mkdir -p /run/systemd/system
+for unit in plymouth-start.service plymouth-quit.service plymouth-quit-wait.service plymouth-read-write.service; do
+  ln -sf /dev/null "/run/systemd/system/$unit"
+done
+
+(( want_splash )) || exit 0
+
+mkdir -p "$early_dir" "$normal_dir/sysinit.target.wants" "$normal_dir/initrd-switch-root.target.wants"
+
+for unit in \
+  systemd-ask-password-console.path \
+  systemd-ask-password-console.service \
+  systemd-ask-password-plymouth.path \
+  systemd-ask-password-plymouth.service; do
+  ln -sf /dev/null "$early_dir/$unit"
+done
+
+ln -sf /usr/lib/systemd/system/anarchy-splash.service "$normal_dir/sysinit.target.wants/anarchy-splash.service"
+ln -sf /usr/lib/systemd/system/anarchy-splash-ask-password.path "$normal_dir/sysinit.target.wants/anarchy-splash-ask-password.path"
+ln -sf /usr/lib/systemd/system/anarchy-splash-switch-root.service "$normal_dir/initrd-switch-root.target.wants/anarchy-splash-switch-root.service"

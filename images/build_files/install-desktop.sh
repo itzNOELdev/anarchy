@@ -50,20 +50,17 @@ place "$SRC/etc/NetworkManager/conf.d" /usr/lib/NetworkManager/conf.d
 place "$SRC/etc/NetworkManager/dispatcher.d" /usr/lib/NetworkManager/dispatcher.d
 place "$SRC/etc/pipewire" /usr/share/pipewire
 
-# Preserve Fedora's Plymouth units until Rouse is in the initramfs.
+# Install vendor units under /usr/lib/systemd/system, keeping full overrides of
+# packaged units (which drop-ins cannot clear After= on) under /etc/systemd/system.
 tar -C "$SRC/etc/systemd/system" \
   --exclude='./plymouth-*.service' \
-  --exclude='./anarchy-shutdown-splash.service' \
-  --exclude='./anarchy-splash-hold.service' \
-  --exclude='./greetd.service.d/20-anarchy-shutdown-splash.conf' \
-  --exclude='./session-.scope.d/10-anarchy-shutdown-splash.conf' \
-  --exclude='./user@.service.d/30-anarchy-shutdown-splash.conf' \
   --exclude='./systemd-user-sessions.service' -cf - . |
   tar -C /usr/lib/systemd/system --no-overwrite-dir -xf -
-# A whole-unit override (a drop-in can't clear After=) belongs in /etc, where
-# it overrides systemd's own unit instead of replacing a packaged file.
 install -Dm644 "$SRC/etc/systemd/system/systemd-user-sessions.service" \
   /etc/systemd/system/systemd-user-sessions.service
+for unit in "$SRC"/etc/systemd/system/plymouth-*.service; do
+  install -Dm644 "$unit" "/etc/systemd/system/${unit##*/}"
+done
 
 # Fixed /etc paths.
 install -Dm644 "$SRC/etc/profile.d/anarchy.sh" /etc/profile.d/anarchy.sh

@@ -1,0 +1,15 @@
+[Unit]
+Description=Anarchy Boot Splash
+DefaultDependencies=no
+Wants=anarchy-splash-ask-password.path systemd-vconsole-setup.service
+After=systemd-vconsole-setup.service systemd-udev-trigger.service systemd-udevd.service
+Before=cryptsetup-pre.target systemd-ask-password-console.path
+IgnoreOnIsolate=yes
+SurviveFinalKillSignal=yes
+
+[Service]
+Type=forking
+RemainAfterExit=yes
+KillMode=mixed
+SendSIGKILL=no
+ExecStart=/usr/lib/anarchy-splash/start

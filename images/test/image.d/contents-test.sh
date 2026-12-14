@@ -106,6 +106,22 @@ test_plymouth_theme_is_anarchy() {
   if [[ $theme == "anarchy" ]]; then pass "the Plymouth theme is anarchy"; else fail "the Plymouth theme is anarchy" "got '$theme'"; fi
 }
 
+test_initramfs_has_anarchy_splash() {
+  local listing
+  listing=$(in_image 'lsinitrd /usr/lib/modules/*/initramfs.img') || {
+    fail "initramfs carries the Anarchy splash module" "lsinitrd failed"
+    return
+  }
+  if grep -q 'usr/lib/anarchy-splash/rouse' <<<"$listing" &&
+     grep -q 'usr/lib/systemd/system/anarchy-splash.service' <<<"$listing" &&
+     grep -q 'NotoSansMono-Regular.ttf' <<<"$listing" &&
+     ! grep -q 'usr/bin/plymouthd' <<<"$listing"; then
+    pass "initramfs carries rouse and omits plymouth"
+  else
+    fail "initramfs carries rouse and omits plymouth"
+  fi
+}
+
 test_vendor_boot_units_present() {
   if in_image 'cd /usr/lib/systemd/system &&
                for unit in plymouth-{halt,kexec,poweroff,reboot}.service systemd-user-sessions.service; do
@@ -166,6 +182,7 @@ test_skel_unchanged_from_base
 test_interactive_shells_load_anarchy
 test_no_build_repos_left
 test_plymouth_theme_is_anarchy
+test_initramfs_has_anarchy_splash
 test_vendor_boot_units_present
 test_no_arch_tooling
 test_steam_only_in_gx

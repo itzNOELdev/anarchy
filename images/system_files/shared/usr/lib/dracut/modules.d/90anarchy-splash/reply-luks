@@ -1,0 +1,45 @@
+#!/bin/bash
+# Sends a passphrase from rouse to systemd-cryptsetup via systemd-reply-password
+# and reports whether the same cryptsetup process asked again (wrong passphrase).
+
+set -uo pipefail
+
+run=/run/anarchy-splash
+id=${1:?}
+ask_file=${2:?}
+pid=${3:?}
+socket=${4:?}
+
+has_ask_for_pid() {
+  local target_pid=$1 f p
+  for f in /run/systemd/ask-password/ask.*; do
+    [[ -f $f && $f != "$ask_file" ]] || continue
+    p=$(sed -n 's/^PID=//p' "$f" 2>/dev/null | head -n 1)
+    if [[ $p == "$target_pid" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+if [[ ! -S $socket ]]; then
+  exit 1
+fi
+
+if ! /usr/lib/systemd/systemd-reply-password 1 "$socket"; then
+  exit 1
+fi
+
+for (( i = 0; i < 300; i++ )); do
+  if has_ask_for_pid "$pid"; then
+    exit 1
+  fi
+  if ! kill -0 "$pid" 2>/dev/null; then
+    printf '%s\n' "$id" >"$run/unlocked.new"
+    mv "$run/unlocked.new" "$run/unlocked"
+    exit 0
+  fi
+  sleep 0.05
+done
+
+exit 0

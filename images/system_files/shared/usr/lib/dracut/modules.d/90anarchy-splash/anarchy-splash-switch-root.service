@@ -1,0 +1,11 @@
+[Unit]
+Description=Prepare Anarchy Boot Splash Handoff Across Switch Root
+DefaultDependencies=no
+ConditionPathExists=/etc/initrd-release
+Before=initrd-switch-root.service
+After=anarchy-splash.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/anarchy-splash/switch-root-handoff

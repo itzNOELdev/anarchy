@@ -1,4 +1,4 @@
-#!/usr/bin/ash
+#!/bin/bash
 # Starts the native Anarchy boot splash (rouse) on the displays.
 # The anarchy-splash hook runs this in the background and records its pid.
 
@@ -95,7 +95,12 @@ keep_awake() {
 keep_awake
 
 setting() {
-  sed -n "s/^$1=//p" /usr/lib/anarchy-splash/vconsole.conf 2>/dev/null
+  local val=""
+  val=$(sed -n "s/^$1=//p" /usr/lib/anarchy-splash/vconsole.conf 2>/dev/null)
+  if [ -z "$val" ] && [ -r /etc/vconsole.conf ]; then
+    val=$(sed -n "s/^$1=//p" /etc/vconsole.conf 2>/dev/null)
+  fi
+  printf '%s\n' "$val"
 }
 
 layout=$(setting XKBLAYOUT)

@@ -34,7 +34,8 @@ for kernel_path in /usr/lib/modules/*/; do
     --nolvmconf \
     --nomdadmconf \
     --no-hostonly \
-    --add 'ostree' \
+    --omit 'plymouth' \
+    --add 'ostree anarchy-splash' \
     --reproducible \
     --aggressive-strip \
     --no-hostonly-i18n \
