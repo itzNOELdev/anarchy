@@ -27,6 +27,8 @@ fi
 
 echo -e "\e[32m\n$(anarchy-i18n update.brew)\e[0m"
 
+[[ -r . ]] || cd "$HOME"
+
 if ! "$brew_bin" update; then
   record_status failed
   exit 1

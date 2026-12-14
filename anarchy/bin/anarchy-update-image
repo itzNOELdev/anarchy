@@ -24,7 +24,7 @@ staged_revision() {
   status_json=$(bootc status --format json 2>/dev/null) || {
     (( EUID != 0 )) && status_json=$(sudo -n bootc status --format json 2>/dev/null) || return 0
   }
-  jq -r '.status.staged.image.image.imageDigest // .status.staged.image.image.image // empty' <<<"$status_json" 2>/dev/null || true
+  jq -r '.status.staged.image.imageDigest // .status.staged.image.image.imageDigest // .status.staged.image.image.image // empty' <<<"$status_json" 2>/dev/null || true
 }
 
 if ! anarchy-cmd-present bootc; then

@@ -38,9 +38,13 @@ if [[ -f $BOOT_STATE ]] && [[ $(awk -F= '$1 == "secure_boot" { v = $2 } END { pr
   run_as_root fwupdmgr modify-config -y uefi_capsule DisableShimForSecureBoot true
 fi
 
-if ! fwupdmgr refresh --force; then
+set +e
+fwupdmgr refresh --force
+refresh_status=$?
+set -e
+if (( refresh_status != 0 && refresh_status != 2 )); then
   record_status failed
-  exit 1
+  exit "$refresh_status"
 fi
 
 log_file=$(mktemp)

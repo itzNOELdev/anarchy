@@ -118,6 +118,7 @@ ensure_manager() {
     return 2
     ;;
   brew)
+    [[ -r . ]] || cd "$HOME"
     local brew_prefix=${ANARCHY_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}
     if ! type -P brew >/dev/null 2>&1 && [[ -x $brew_prefix/bin/brew ]]; then
       PATH="$brew_prefix/bin:$PATH"
