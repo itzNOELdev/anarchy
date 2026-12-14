@@ -16,7 +16,7 @@ cleanup_grant_fixture() {
 }
 trap cleanup_grant_fixture EXIT
 export TEST_GRANT_ROOT=$test_tmp
-mkdir -p "$test_tmp/bin" "$test_tmp/etc/sudoers.d" "$test_tmp/etc/tmpfiles.d" "$test_tmp/run/lock" "$test_tmp/var/lib" "$test_tmp/hooks"
+mkdir -p "$test_tmp/bin" "$test_tmp/etc/sudoers.d" "$test_tmp/usr/lib/tmpfiles.d" "$test_tmp/run/lock" "$test_tmp/var/lib"
 cat >"$test_tmp/bin/mock" <<'STUB'
 #!/bin/bash
 set -euo pipefail
@@ -55,7 +55,7 @@ case "$name" in
     [[ ${TEST_REQUIRE_EXISTING_TARGET:-0} != 1 || -f ${@: -1} ]] || exit 1
     /usr/bin/mv "$@"
     [[ ${TEST_KILL_AFTER_PUBLISH:-0} != 1 ]] || /usr/bin/kill -KILL "$PPID"
-    [[ ${TEST_POST_PUBLISH_FAIL:-0} != 1 ]] || : >"$TEST_GRANT_ROOT/run/anarchy-sudo-passwordless-package-removing"
+    [[ ${TEST_POST_PUBLISH_FAIL:-0} != 1 ]] || /usr/bin/rm -f "$TEST_GRANT_ROOT/usr/lib/tmpfiles.d/anarchy-nopasswd-sudo.conf"
     ;;
   systemd-run)
     # The indicator's user refresh timer is not the root expiry timer.
@@ -107,12 +107,12 @@ import sys
 root, temp = map(Path, sys.argv[1:])
 for name in ('anarchy-sudo-passwordless', 'anarchy-security-functions'):
     text = (root/'bin'/name).read_text()
-    for path in ('/etc/', '/var/lib', '/run/', '/usr/share/libalpm/hooks'):
-        target = str(temp/'hooks') if path == '/usr/share/libalpm/hooks' else str(temp) + path
-        text = text.replace(path, target)
+    for path in ('/etc/', '/var/lib', '/run/', '/usr/lib/tmpfiles.d/'):
+        text = text.replace(path, str(temp) + path)
     text = text.replace('((EUID == 0))', '((${TEST_EUID:-1} == 0))')
-    for command in ('stat', 'chown', 'install', 'rm', 'mv', 'systemd-run', 'systemctl', 'date', 'getent', 'sudo', 'gum', 'anarchy-shell'):
+    for command in ('stat', 'chown', 'install', 'rm', 'mv', 'systemd-run', 'systemctl', 'date', 'getent', 'sudo', 'gum'):
         text = text.replace('/usr/bin/' + command, str(temp/'bin'/command))
+    text = text.replace('/usr/share/anarchy/bin/anarchy-shell', str(temp/'bin/anarchy-shell'))
     (temp/name).write_text(text)
     (temp/name).chmod(0o755)
 PY
@@ -121,8 +121,10 @@ library="$test_tmp/functions.sh"
   printf 'source %q\n' "$test_tmp/anarchy-security-functions"
   awk '/^set -euo pipefail$/ { functions=1 } /^case "\$\{1:-\}" in$/ { exit } functions { print }' "$test_tmp/anarchy-sudo-passwordless"
 } >"$library"
-cp "$ROOT/default/libalpm/hooks/05-anarchy-passwordless-revoke.hook" "$test_tmp/hooks/"
-sed "s|/etc/|$test_tmp/etc/|g" "$ROOT/etc/tmpfiles.d/anarchy-nopasswd-sudo.conf" >"$test_tmp/etc/tmpfiles.d/anarchy-nopasswd-sudo.conf"
+seed_boot_cleanup() {
+  sed "s|/etc/|$test_tmp/etc/|g" "$ROOT/etc/tmpfiles.d/anarchy-nopasswd-sudo.conf" >"$test_tmp/usr/lib/tmpfiles.d/anarchy-nopasswd-sudo.conf"
+}
+seed_boot_cleanup
 : >"$test_tmp/commands"
 
 # New subshell per case prevents one test's overrides and readonly constants
@@ -134,6 +136,7 @@ assert_status() {
   (( actual == expected )) || fail "expected status $expected, got $actual from $*"
 }
 reset_grant() {
-  rm -f "$test_tmp/etc/sudoers.d/99-anarchy-permanent-nopasswd-1000" "$test_tmp/etc/sudoers.d/99-anarchy-nopasswd-1000" "$test_tmp/run/anarchy-sudo-passwordless-package-removing"
+  rm -f "$test_tmp/etc/sudoers.d/99-anarchy-permanent-nopasswd-1000" "$test_tmp/etc/sudoers.d/99-anarchy-nopasswd-1000"
+  seed_boot_cleanup
   : >"$test_tmp/commands"
 }

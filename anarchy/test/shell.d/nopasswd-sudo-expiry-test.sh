@@ -144,13 +144,12 @@ reset_grant
   source "$library"
   TEST_BAD_PATH="$test_tmp/etc/sudoers.d" assert_status 1 enable_locked 1000 15
   [[ ! -e $(rule_file 1000) ]]
-  rm "$PACKAGE_HOOK"
+  rm "$BOOT_CLEANUP_FILE"
   assert_status 1 enable_locked 1000 15
 )
-pass "publication requires trusted paths and the packaged cleanup hook"
+pass "publication requires trusted paths and the boot cleanup rule"
 
 reset_grant
-cp "$ROOT/default/libalpm/hooks/05-anarchy-passwordless-revoke.hook" "$test_tmp/hooks/"
 (
   source "$library"
   TEST_ACCOUNT='buildbot$' enable_locked 1000 15
