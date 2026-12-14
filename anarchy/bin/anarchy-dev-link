@@ -34,8 +34,7 @@ systemd, shell, or app-launcher environment; reboot to make every layer agree.
 Affects only \$ANARCHY_PATH-resolved trees: bin/, default/, shell/,
 themes/, applications/, config/. Files installed at fixed system paths
 (/etc/, /usr/lib/systemd/, udev rule bodies, /etc/skel after user
-creation) are NOT covered — for those, use anarchy-dev-pkg-test to build
-and install the package from the checkout.
+creation) are baked into the container image and are NOT covered.
 
 Also writes $sudoers_file so sudo resolves anarchy-*
 from the checkout instead of the packaged copies, and links every agent

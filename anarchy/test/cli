@@ -108,7 +108,7 @@ pass "benchmark command is discoverable in all commands"
 jq -e '.commands[] | select(.binary == "anarchy-theme-bg-switcher" and .route == "anarchy theme bg-switcher" and .filename_route == "anarchy theme bg switcher" and (.routes | index("anarchy theme bg switcher")))' "$commands_json_file" >/dev/null
 pass "hyphenated command keeps hyphenated canonical route and spaced route"
 
-jq -e '.commands[] | select(.binary == "anarchy-refresh-pacman" and .requires_sudo == true)' "$commands_json_file" >/dev/null
+jq -e '.commands[] | select(.binary == "anarchy-update-image" and .requires_sudo == true)' "$commands_json_file" >/dev/null
 pass "sudo metadata marks sudo commands"
 
 output=$("$CLI" theme --help)

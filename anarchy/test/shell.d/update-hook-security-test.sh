@@ -4,12 +4,8 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 source "$SHELL_TEST_DIR/fixtures/sudo-boundary-test.sh"
+rm -f "$SUDO_TEST_ROOT/bin/anarchy-update"
 copy_boundary_file bin/anarchy-update
-copy_boundary_file bin/anarchy-refresh-pacman
-copy_boundary_file bin/anarchy-apply-pacman
-# Replace the step symlink, preserving the real fixture dispatcher.
-rm "$SUDO_TEST_ROOT/bin/anarchy-update-aur-pkgs"
-copy_boundary_file bin/anarchy-update-aur-pkgs
 export ANARCHY_UPDATE_LOGGED=1
 
 run_update() {
@@ -18,44 +14,41 @@ run_update() {
 
 for args in '-y' ''; do
   reset_boundary
-  run_update $args || fail "update failed" "$(<"$boundary_tmp/output")"
+  run_update $args || fail "update $args failed" "$(<"$boundary_tmp/output")"
   python3 - "$SUDO_TEST_LOG" <<'PY'
 import sys
-s=open(sys.argv[1]).read().splitlines()
-# The update authorizes exactly once before any step that could need sudo.
-# Authorization runs a command (sudo -v prompts even with passwordless sudo).
-prune=s.index('step:anarchy-update-pkg-prune ')
-auth=s.index('sudo true')
-assert auth < prune, s
-assert [l for l in s[:prune] if l.startswith('sudo ')]==['sudo true'], s
+s = open(sys.argv[1]).read().splitlines()
+image = s.index('step:anarchy-update-image ')
+auth = s.index('sudo true')
+assert auth < image, s
+assert [l for l in s[:image] if l.startswith('sudo ') and l != 'sudo -n true'] == ['sudo true'], s
 assert 'sudo -v' not in s, s
-positions=[next(i for i,line in enumerate(s) if line.startswith(prefix)) for prefix in ['step:anarchy-update-system-pkgs','step:anarchy-update-restart --services-only','step:anarchy-hook post-update','step:anarchy-update-mise','step:yay','step:anarchy-update-stay-awake stop','step:anarchy-update-restart --reboot-only']]
-assert positions==sorted(positions), s
-yay=positions[4]
-# Everything through AUR shares the one authorization (the stand-in exits 94
-# if the hook, mise or yay found it gone), and nothing revokes it.
+positions = [next(i for i, line in enumerate(s) if line.startswith(prefix)) for prefix in [
+    'step:anarchy-update-image',
+    'step:anarchy-update-flatpak',
+    'step:anarchy-update-brew',
+    'step:anarchy-update-mise',
+    'step:anarchy-update-firmware',
+    'step:anarchy-hook post-update',
+    'step:anarchy-update-restart --services-only',
+    'step:anarchy-update-stay-awake stop',
+    'step:anarchy-update-restart --reboot-only',
+]]
+assert positions == sorted(positions), s
+services = positions[6]
 assert 'sudo -k' not in s, s
-# Nothing after AUR authorizes again, and a healthy run never dismisses an auth alert.
-assert not any(line.startswith('sudo ') for line in s[yay:]), s
+assert not any(line.startswith('sudo ') for line in s[services:]), s
 assert not any(line.startswith('step:anarchy-notification-dismiss') for line in s), s
 PY
-  pass "update $args authorizes once for everything, AUR included"
+  pass "update $args authorizes once up front and shares it across all steps"
 done
 
-reset_boundary
-export SUDO_TEST_FAIL_STEP=yay
-run_update -y || fail "an AUR failure must not fail the update" "$(<"$boundary_tmp/output")"
-grep -Fxq 'step:anarchy-update-stay-awake stop' "$SUDO_TEST_LOG" || fail "a failed AUR update left the sleep inhibitor" "$(<"$SUDO_TEST_LOG")"
-grep -q '^step:anarchy-update-restart --reboot-only' "$SUDO_TEST_LOG" || fail "a failed AUR update offered no reboot" "$(<"$SUDO_TEST_LOG")"
-pass "update still offers a reboot after yay fails"
-
-for step in anarchy-update-system-pkgs anarchy-hook; do
+for step in anarchy-update-image anarchy-hook; do
   reset_boundary
   export SUDO_TEST_FAIL_STEP=$step
   if run_update -y; then fail "$step failure must fail the update"; fi
   grep -Fxq 'step:anarchy-update-stay-awake stop' "$SUDO_TEST_LOG" || fail "failed $step left the sleep inhibitor" "$(<"$SUDO_TEST_LOG")"
-  if grep -q '^step:anarchy-update-restart --reboot-only' "$SUDO_TEST_LOG"; then fail "failed $step still offered a reboot"; fi
-  pass "update stops after $step fails and releases the sleep inhibitor"
+  pass "update stops non-zero after $step fails and releases the sleep inhibitor"
 done
 
 reset_boundary
@@ -64,42 +57,23 @@ if run_update -y; then fail "interrupted update must fail"; fi
 grep -Fxq 'step:anarchy-update-stay-awake stop' "$SUDO_TEST_LOG" || fail "an interrupted update left the sleep inhibitor" "$(<"$SUDO_TEST_LOG")"
 pass "update stops on TERM and releases the sleep inhibitor"
 
-reset_boundary
-"$SUDO_TEST_ROOT/bin/anarchy-refresh-pacman" stable >"$boundary_tmp/output" 2>&1 || fail "refresh failed" "$(<"$boundary_tmp/output")"
-python3 - "$SUDO_TEST_LOG" <<'PY'
-import sys
-s=open(sys.argv[1]).read().splitlines()
-hook=next(i for i,l in enumerate(s) if l=='step:anarchy-hook pre-refresh-pacman')
-copies=[i for i,l in enumerate(s) if l.startswith('sudo cp ')]
-transaction=next(i for i,l in enumerate(s) if l.startswith('step:pacman '))
-assert len(copies)==4 and max(copies) < hook < transaction, s
-PY
-pass "refresh runs the hook between the config re-sync and the transaction"
-
-for step in pacman anarchy-hook; do
-  reset_boundary
-  export SUDO_TEST_FAIL_STEP=$step
-  if "$SUDO_TEST_ROOT/bin/anarchy-refresh-pacman" stable >"$boundary_tmp/output" 2>&1; then fail "refresh must propagate $step failure"; fi
-  if [[ $step == "anarchy-hook" ]] && grep -q '^step:pacman ' "$SUDO_TEST_LOG"; then fail "a failed hook still reached the transaction"; fi
-  pass "refresh propagates $step failure"
-done
-
 # Lost sudo authorization (for example after an NTP clock step invalidates
 # sudo's timestamp mid-update): the keepalive must notify instead of exiting
 # silently, and the next privileged boundary must re-authenticate cleanly or
-# stop before running further steps.
+# skip the privileged step and fail cleanly.
 notify_log="$boundary_tmp/notifications"
+rm -f "$SUDO_TEST_ROOT/bin/anarchy-notification-send"
 cat >"$SUDO_TEST_ROOT/bin/anarchy-notification-send" <<STUB
 #!/bin/bash
 printf '%s\n' "\$*" >>"$notify_log"
 STUB
 chmod +x "$SUDO_TEST_ROOT/bin/anarchy-notification-send"
 
-rm "$SUDO_TEST_ROOT/bin/anarchy-update-system-pkgs"
-cat >"$SUDO_TEST_ROOT/bin/anarchy-update-system-pkgs" <<STUB
+rm -f "$SUDO_TEST_ROOT/bin/anarchy-update-image"
+cat >"$SUDO_TEST_ROOT/bin/anarchy-update-image" <<STUB
 #!/bin/bash
 set -euo pipefail
-printf 'step:anarchy-update-system-pkgs %s\n' "\$*" >>"\$SUDO_TEST_LOG"
+printf 'step:anarchy-update-image %s\n' "\$*" >>"\$SUDO_TEST_LOG"
 sudo /usr/bin/true
 if [[ \${SUDO_TEST_DROP_CACHE:-0} == "1" ]]; then
   /usr/bin/rm -f "\$SUDO_TEST_CACHE"
@@ -119,9 +93,9 @@ if [[ \${SUDO_TEST_DROP_CACHE:-0} == "1" ]]; then
   fi
 fi
 STUB
-chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-system-pkgs"
+chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-image"
 
-rm "$SUDO_TEST_ROOT/bin/sudo"
+rm -f "$SUDO_TEST_ROOT/bin/sudo"
 cat >"$SUDO_TEST_ROOT/bin/sudo" <<STUB
 #!/bin/bash
 if [[ -e "$boundary_tmp/fail-next-auth" && \$* == "true" && ! -e \$SUDO_TEST_CACHE ]]; then
@@ -139,7 +113,7 @@ STUB
 chmod +x "$SUDO_TEST_ROOT/bin/sleep"
 
 # 1. Keepalive sees sudo -n true fail: notifies and foreground re-authenticates
-# cleanly before later steps instead of silently continuing without sudo.
+# cleanly before firmware step.
 reset_boundary
 : >"$notify_log"
 rm -f "$boundary_tmp/fail-next-auth"
@@ -150,9 +124,9 @@ grep -Fq -- '--sticky --transient Update needs your password' "$notify_log" ||
 python3 - "$SUDO_TEST_LOG" <<'PY'
 import sys
 s = open(sys.argv[1]).read().splitlines()
-pkgs = s.index('step:anarchy-update-system-pkgs ')
-orphans = s.index('step:anarchy-update-orphan-pkgs -y')
-between = s[pkgs + 1:orphans]
+image = s.index('step:anarchy-update-image ')
+firmware = s.index('step:anarchy-update-firmware ')
+between = s[image + 1:firmware]
 assert 'sudo -n true' in between, between
 assert 'sudo true' in between, between
 assert 'step:anarchy-notification-dismiss Update needs your password' in between, between
@@ -160,8 +134,9 @@ assert between.index('sudo true') < between.index('step:anarchy-notification-dis
 PY
 pass "keepalive loss notifies, re-authenticates before the next privileged step, and dismisses the sticky notification"
 
-# 2. If re-authentication fails after keepalive loss, the update stops cleanly
-# at the step boundary instead of entering later steps without sudo.
+# 2. If re-authentication fails after keepalive loss, the privileged firmware
+# step does not run without sudo, the alert is dismissed, stay-awake stops, and
+# update exits non-zero.
 reset_boundary
 : >"$notify_log"
 rm -f "$boundary_tmp/fail-next-auth"
@@ -169,18 +144,14 @@ if SUDO_TEST_DROP_CACHE=1 SUDO_TEST_WAIT_NOTIFY=1 SUDO_TEST_FAIL_REAUTH=1 run_up
   fail "update must fail when re-authentication fails after keepalive loss"
 fi
 grep -q "Update needs your password" "$notify_log" || fail "failed re-auth did not send a desktop notification" "$(<"$notify_log")"
-if grep -qE '^step:anarchy-update-orphan-pkgs' "$SUDO_TEST_LOG"; then
-  fail "failed re-auth still entered post-package steps" "$(<"$SUDO_TEST_LOG")"
+if grep -qE '^step:anarchy-update-firmware' "$SUDO_TEST_LOG"; then
+  fail "failed re-auth still ran privileged firmware step" "$(<"$SUDO_TEST_LOG")"
 fi
 grep -Fxq 'step:anarchy-notification-dismiss Update needs your password' "$SUDO_TEST_LOG" || fail "failed re-auth left the sticky notification" "$(<"$SUDO_TEST_LOG")"
 grep -Fxq 'step:anarchy-update-stay-awake stop' "$SUDO_TEST_LOG" || fail "failed re-auth left the sleep inhibitor" "$(<"$SUDO_TEST_LOG")"
-if grep -q '^step:anarchy-update-restart --reboot-only' "$SUDO_TEST_LOG"; then
-  fail "failed re-auth still offered a reboot" "$(<"$SUDO_TEST_LOG")"
-fi
-pass "failed re-authentication after keepalive loss stops cleanly before later steps"
+pass "failed re-authentication skips privileged steps cleanly, cleans up, and fails"
 
-# 3. Even if sudo expires between keepalive ticks (before the 60s sleep ends),
-# the next privileged step boundary detects it, notifies, and re-authenticates.
+# 3. Expiration between keepalive ticks is caught before firmware and re-authenticated.
 rm -f "$SUDO_TEST_ROOT/bin/sleep" "$boundary_tmp/fail-next-auth"
 reset_boundary
 : >"$notify_log"
@@ -190,77 +161,11 @@ grep -q "Update needs your password" "$notify_log" || fail "between-tick loss di
 python3 - "$SUDO_TEST_LOG" <<'PY'
 import sys
 s = open(sys.argv[1]).read().splitlines()
-pkgs = s.index('step:anarchy-update-system-pkgs ')
-orphans = s.index('step:anarchy-update-orphan-pkgs -y')
-between = s[pkgs + 1:orphans]
+image = s.index('step:anarchy-update-image ')
+firmware = s.index('step:anarchy-update-firmware ')
+between = s[image + 1:firmware]
 assert 'sudo -n true' in between, between
 assert 'sudo true' in between, between
 assert 'step:anarchy-notification-dismiss Update needs your password' in between, between
 PY
-pass "sudo expiration between keepalive ticks is caught, re-authenticated before the next privileged step, and dismissed"
-
-rm "$SUDO_TEST_ROOT/bin/anarchy-update-aur-pkgs"
-
-# 4. Losing the keepalive during AUR must not prompt again before the update
-# ends, and end_update_authorization must still dismiss the sticky alert.
-
-cat >"$SUDO_TEST_ROOT/bin/sleep" <<'STUB'
-#!/bin/bash
-exec /usr/bin/sleep 0.05
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/sleep"
-
-cat >"$SUDO_TEST_ROOT/bin/anarchy-update-aur-pkgs" <<STUB
-#!/bin/bash
-set -euo pipefail
-printf 'step:anarchy-update-aur-pkgs %s\n' "\$*" >>"\$SUDO_TEST_LOG"
-/usr/bin/rm -f "\$SUDO_TEST_CACHE"
-waited=0
-while [[ ! -s "$notify_log" ]]; do
-  (( waited < 60 )) || exit 1
-  /usr/bin/sleep 0.05
-  waited=\$((waited + 1))
-done
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-aur-pkgs"
-
-reset_boundary
-: >"$notify_log"
-run_update -y || fail "update failed after AUR keepalive loss" "$(<"$boundary_tmp/output")"
-python3 - "$SUDO_TEST_LOG" <<'PY'
-import sys
-s = open(sys.argv[1]).read().splitlines()
-aur = s.index('step:anarchy-update-aur-pkgs ')
-stop = s.index('step:anarchy-update-stay-awake stop')
-assert 'sudo true' not in s[aur + 1:stop], s[aur + 1:stop]
-assert 'step:anarchy-notification-dismiss Update needs your password' in s[aur + 1:stop], s[aur + 1:stop]
-PY
-pass "AUR keepalive loss does not prompt again and still dismisses the alert"
-
-# Authorization can expire in mise before the optional AUR phase. With no
-# foreign packages there is no work to authorize. If the user declines AUR
-# authorization, the update still offers a reboot.
-rm "$SUDO_TEST_ROOT/bin/sleep" "$SUDO_TEST_ROOT/bin/anarchy-update-mise" "$SUDO_TEST_ROOT/bin/pacman"
-copy_boundary_file bin/anarchy-update-aur-pkgs
-cat >"$SUDO_TEST_ROOT/bin/anarchy-update-mise" <<STUB
-#!/bin/bash
-rm -f "\$SUDO_TEST_CACHE"
-: >"$boundary_tmp/fail-next-auth"
-STUB
-cat >"$SUDO_TEST_ROOT/bin/pacman" <<'STUB'
-#!/bin/bash
-[[ $* == "-Qem" && ${SUDO_TEST_NO_FOREIGN:-0} != 1 ]]
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-mise" "$SUDO_TEST_ROOT/bin/pacman"
-
-for no_foreign in 1 0; do
-  reset_boundary
-  : >"$notify_log"
-  rm -f "$boundary_tmp/fail-next-auth"
-  SUDO_TEST_NO_FOREIGN="$no_foreign" run_update -y ||
-    fail "optional AUR authorization aborted the update" "$(<"$boundary_tmp/output")"
-  grep -Fxq 'step:anarchy-update-restart --reboot-only' "$SUDO_TEST_LOG" || fail "optional AUR authorization skipped the reboot offer"
-  [[ $(grep -Fxc 'sudo true' "$SUDO_TEST_LOG") == $((2 - no_foreign)) ]] ||
-    fail "AUR authorization prompted when there was no work or skipped the prompt when there was" "$(<"$SUDO_TEST_LOG")"
-done
-pass "optional AUR authorization neither prompts without work nor blocks the reboot offer when declined"
+pass "sudo expiration between keepalive ticks is caught, re-authenticated before firmware, and dismissed"

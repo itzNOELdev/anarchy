@@ -1,30 +1,20 @@
 #!/bin/bash
 
-# anarchy:summary=Print the active Anarchy package channel
+# anarchy:summary=Print the active Anarchy channel
 
 set -euo pipefail
 
-# Dev is a linked source checkout: ANARCHY_PATH points somewhere other than
-# the package-backed install at /usr/share/anarchy. This takes precedence over
-# the package channels, since the checkout overrides whatever is installed.
 if [[ $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
   echo dev
   exit 0
 fi
 
-# anarchy-dev / anarchy-settings-dev are only shipped from the edge package
-# repo, so their presence alone means edge. anarchy / anarchy-settings come
-# from either the stable or rc mirror, distinguished by anarchy-version-channel
-# (which reports the mirror as its first token).
-if pacman -Q anarchy-dev anarchy-settings-dev >/dev/null 2>&1; then
-  echo edge
-elif pacman -Q anarchy anarchy-settings >/dev/null 2>&1; then
-  channel=$(anarchy-version-channel 2>/dev/null | awk '{ print $1 }')
+channel_file=${ANARCHY_CHANNEL_FILE:-/etc/anarchy/channel}
+if [[ -r $channel_file ]]; then
+  channel=$(<"$channel_file")
   case "$channel" in
-    stable) echo stable ;;
-    rc) echo rc ;;
-    *) echo unknown ;;
+    stable | rc | edge) echo "$channel"; exit 0 ;;
   esac
-else
-  echo unknown
 fi
+
+echo stable

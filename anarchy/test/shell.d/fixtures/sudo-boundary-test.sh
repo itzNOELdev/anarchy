@@ -25,23 +25,15 @@ source, target, name = map(Path,sys.argv[1:])
 p=target/name
 p.parent.mkdir(parents=True,exist_ok=True)
 s=(source/name).read_text().replace('$HOME', '$SUDO_TEST_HOME')
-for command in ['sudo','pkexec','pacman','anarchy-pkg-missing','systemd-inhibit','setpriv']:
+for command in ['sudo','pkexec','systemd-inhibit','setpriv']:
  s=s.replace('/usr/bin/'+command, str(target/'mock'/command))
 s=s.replace('PATH=/usr/bin:/usr/sbin:/bin:/sbin', 'PATH="'+str(target/'bin')+':/usr/bin:/usr/sbin:/bin:/sbin"')
-if name.name == 'anarchy-apply-pacman':
- render_etc='etc="${4:-/}/etc"'
- assert s.count(render_etc)==1, 'render target lookup moved'
- s=s.replace(render_etc, 'etc="${4:-$SUDO_TEST_TARGET}/etc"')
 p.write_text(s)
 p.chmod((source/name).stat().st_mode & 0o777)
 PY
 }
 
 copy_boundary_file bin/anarchy-security-functions
-copy_boundary_file bin/anarchy-update-pacman
-copy_boundary_file default/helpers/pacman.sh
-# Channel changes copy the platform's templates; the copy itself is a stand-in.
-cp -r "$ROOT/default/pacman" "$SUDO_TEST_ROOT/default/"
 
 # The update prints its messages through anarchy-i18n, in English here.
 copy_boundary_file bin/anarchy-i18n
@@ -109,9 +101,8 @@ if [[ $step == "systemd-run" ]]; then
   while (( $# )) && [[ $1 == -* ]]; do shift; done
   exec "$@"
 fi
-# anarchy update shares one authorization with its post-update hook, mise and
-# AUR builds, so none of them prompts again.
-if [[ $step == "anarchy-hook" && ${1:-} == "post-update" ]] || [[ $step == "anarchy-update-mise" || $step == "yay" ]]; then
+# anarchy update shares one authorization with its post-update hook.
+if [[ $step == "anarchy-hook" && ${1:-} == "post-update" ]]; then
   [[ -e $SUDO_TEST_CACHE ]] || exit 94
 fi
 if [[ ${SUDO_TEST_FAIL_STEP:-} == "$step" ]]; then
@@ -123,16 +114,15 @@ if [[ ${SUDO_TEST_SIGNAL_STEP:-} == "$step" ]]; then
   exit 0
 fi
 case "$step" in
-  anarchy-update-system-pkgs|anarchy-update-keyring)
+  anarchy-update-image|anarchy-update-firmware)
     sudo /usr/bin/true
     ;;
 esac
 STUB
 chmod +x "$SUDO_TEST_ROOT/bin/test-step"
-for step in anarchy-update-lock anarchy-update-requires-free-space anarchy-update-confirm anarchy-update-pkg-prune anarchy-update-stay-awake anarchy-update-dev anarchy-update-keyring anarchy-update-system-pkgs anarchy-hook anarchy-update-aur-pkgs anarchy-restart-browser anarchy-update-mise anarchy-update-orphan-pkgs anarchy-update-analyze-logs anarchy-shell anarchy-update-restart anarchy-pkg-aur-accessible anarchy-notification-dismiss anarchy-restart-shell pacman systemd-run cp yay; do
+for step in anarchy-update-lock anarchy-update-confirm anarchy-update-stay-awake anarchy-update-image anarchy-update-flatpak anarchy-update-brew anarchy-update-mise anarchy-update-firmware anarchy-hook anarchy-restart-browser anarchy-shell anarchy-update-restart anarchy-notification-dismiss anarchy-restart-shell systemd-run cp; do
   ln -s test-step "$SUDO_TEST_ROOT/bin/$step"
 done
-ln -s ../bin/test-step "$SUDO_TEST_ROOT/mock/pacman"
 
 # Default systemctl stub so tests that run bin/anarchy-update never touch the
 # host's real archlinux-keyring-wkd-sync units. Tests that exercise the timer
