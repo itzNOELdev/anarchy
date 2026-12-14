@@ -95,10 +95,11 @@ RUN mkdir -p /usr/lib/opt && \
     for entry in /opt/* /opt/.[!.]* /opt/..?*; do \
         if [ -e "$entry" ] || [ -L "$entry" ]; then mv "$entry" /usr/lib/opt/ || exit; fi; \
     done && \
+    rm -f /usr/lib/tmpfiles.d/99-optfix-*.conf && \
     for dir in /usr/lib/opt/*/; do \
         [ -d "$dir" ] || continue; \
         opt=$(basename "$dir"); \
-        echo "L+?  \"/opt/${opt}\"  -  -  -  -  /usr/lib/opt/${opt}" > /usr/lib/tmpfiles.d/99-optfix-${opt}.conf; \
+        echo "L+?  \"/var/opt/${opt}\"  -  -  -  -  /usr/lib/opt/${opt}" > "/usr/lib/tmpfiles.d/zz-optfix-${opt}.conf"; \
     done
 
 # ── Directory fixes ──────────────────────────────────────────
