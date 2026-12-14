@@ -172,6 +172,156 @@ test_flavour_base_kept() {
   if [[ -z $missing ]]; then pass "every base RPM is still installed"; else fail "every base RPM is still installed" "missing $missing"; fi
 }
 
+test_menu_commands_exist() {
+  local missing
+  if missing=$(in_image 'PATH=/usr/share/anarchy/bin:$PATH python3 - <<'\''PY'\''
+import glob, json, os, re, shutil, sys
+
+def strip_jsonc(text):
+    out, i, in_str, esc = [], 0, False, False
+    while i < len(text):
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == "\"":
+                in_str = False
+            i += 1
+        elif c == "\"":
+            in_str = True
+            out.append(c)
+            i += 1
+        elif text[i:i+2] == "//":
+            j = text.find("\n", i)
+            i = len(text) if j == -1 else j
+        else:
+            out.append(c)
+            i += 1
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+
+def missing_cmds(cmd_str):
+    missing = []
+    for seg in re.split(r"(?:;|&&|\|\||\n)", cmd_str):
+        seg = seg.strip()
+        if not seg:
+            continue
+        for sub in re.findall(r"\$\(([^)]+)\)", seg):
+            missing.extend(missing_cmds(sub))
+        if seg.startswith("[[") or seg.startswith("["):
+            continue
+        while re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", seg):
+            m = re.match(r"^[A-Za-z_][A-Za-z0-9_]*=(?:\"[^\"]*\"|\x27[^\x27]*\x27|\$\([^)]*\)|[^\s]+)\s*(.*)$", seg)
+            if not m:
+                break
+            seg = m.group(1).strip()
+        if not seg:
+            continue
+        words = seg.split()
+        head = words[0].strip("\x27\"")
+        if not shutil.which(head):
+            missing.append(head)
+        if head in ("uwsm-app", "anarchy-launch-tui", "anarchy-launch-or-focus-tui", "anarchy-launch-floating-terminal-with-presentation"):
+            rest = seg[len(words[0]):].strip()
+            if rest.startswith("-- "):
+                rest = rest[3:].strip()
+            if (rest.startswith("\x27") and rest.endswith("\x27")) or (rest.startswith("\"") and rest.endswith("\"")):
+                missing.extend(missing_cmds(rest[1:-1]))
+            elif rest:
+                sub = rest.split()[0].strip("\x27\"")
+                if sub and not shutil.which(sub):
+                    missing.append(sub)
+    return missing
+
+failures = []
+menu = json.loads(strip_jsonc(open("/usr/share/anarchy/default/anarchy/anarchy-menu.jsonc").read()))
+for key, entry in menu.items():
+    if not isinstance(entry, dict) or "action" not in entry:
+        continue
+    gated = set(re.findall(r"anarchy-cmd-present\s+([A-Za-z0-9._-]+)", entry.get("when", "")))
+    for cmd in missing_cmds(entry["action"]):
+        if cmd not in gated:
+            failures.append(f"menu:{key}:{cmd}")
+
+for path in sorted(glob.glob("/usr/share/anarchy/default/hypr/bindings/*.lua")):
+    txt = re.sub(r"--[^\n]*", "", open(path).read())
+    i = 0
+    while True:
+        m = re.search(r"\b(o\.bind|o\.bind_hold|o\.bind_toggle|o\.rebind|hl\.dsp\.exec_cmd)\s*\(", txt[i:])
+        if not m:
+            break
+        fn = m.group(1)
+        start = i + m.end()
+        depth, j, in_str, args, arg_start = 1, start, None, [], start
+        while j < len(txt) and depth > 0:
+            c = txt[j]
+            if in_str:
+                if c == "\\":
+                    j += 2
+                    continue
+                if c == in_str:
+                    in_str = None
+            else:
+                if c in ("\"", "\x27"):
+                    in_str = c
+                elif c in ("(", "{", "["):
+                    depth += 1
+                elif c in (")", "}", "]"):
+                    depth -= 1
+                    if depth == 0:
+                        args.append(txt[arg_start:j].strip())
+                        break
+                elif c == "," and depth == 1:
+                    args.append(txt[arg_start:j].strip())
+                    arg_start = j + 1
+            j += 1
+        i = j + 1
+        targets = []
+        if fn in ("o.bind", "o.rebind") and len(args) >= 3:
+            targets.append(args[2])
+        elif fn == "o.bind_toggle" and len(args) >= 3:
+            val = args[2].strip()
+            if val.startswith("\"") and val.endswith("\""):
+                cmd = "anarchy-toggle-" + val[1:-1]
+                if not shutil.which(cmd):
+                    failures.append(f"bind:{os.path.basename(path)}:{cmd}")
+        elif fn == "o.bind_hold" and len(args) >= 5:
+            targets.extend([args[2], args[4]])
+        elif fn == "hl.dsp.exec_cmd" and args:
+            targets.append(args[0])
+        for target in targets:
+            target = target.strip()
+            if target.startswith("\"") and target.endswith("\""):
+                for cmd in missing_cmds(target[1:-1]):
+                    failures.append(f"bind:{os.path.basename(path)}:{cmd}")
+            elif target.startswith("{"):
+                for kind, val in re.findall(r"\b(anarchy|tui|panel|panel_at|menu|audio|brightness|ipc)\s*=\s*\"([^\"]+)\"", target):
+                    cmds = {
+                        "anarchy": ["anarchy-launch-" + val.split()[0]],
+                        "tui": ["anarchy-launch-tui", val.split()[0]],
+                        "panel": ["anarchy-shell"],
+                        "panel_at": ["anarchy-shell"],
+                        "menu": ["anarchy-menu"],
+                        "audio": ["anarchy-audio-output-volume"],
+                        "brightness": ["anarchy-brightness-display"],
+                        "ipc": ["anarchy-shell"],
+                    }[kind]
+                    for cmd in cmds:
+                        if not shutil.which(cmd):
+                            failures.append(f"bind:{os.path.basename(path)}:{cmd}")
+
+if failures:
+    print(" ".join(sorted(set(failures))))
+    sys.exit(1)
+PY'); then
+    pass "every menu action and binding command exists in the image"
+  else
+    fail "every menu action and binding command exists in the image" "$missing"
+  fi
+}
+
 test_os_release_names_anarchy
 test_flavour_name
 test_desktop_installed
@@ -188,5 +338,6 @@ test_no_arch_tooling
 test_steam_only_in_gx
 test_nvidia_overlay_only_in_nvidia_image
 test_flavour_base_kept
+test_menu_commands_exist
 
 (( failures == 0 ))
