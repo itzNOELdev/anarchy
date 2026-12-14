@@ -1539,7 +1539,7 @@ private slots:
         QVERIFY(store.terminalCommand("snapshotBoot:42;rm").isEmpty());
         QVERIFY(store.terminalCommand("factoryReset").isEmpty());
         QCOMPARE(store.terminalCommand("font:maple"),
-                 (QStringList{"anarchy-install-font", "Maple Mono CN", "maplemono-nf-cn-basic", "Maple Mono NF CN"}));
+                 (QStringList{"anarchy-software", "install", "font-maple"}));
         QCOMPARE(store.terminalCommand("sshdSetup"), (QStringList{"anarchy-security-sshd"}));
         QCOMPARE(store.terminalCommand("sshdRemove"), (QStringList{"anarchy-security-sshd", "--disable"}));
         QCOMPARE(store.terminalCommand("fingerprintRemove"), (QStringList{"anarchy-security-fingerprint", "--disable"}));
@@ -2312,7 +2312,7 @@ private slots:
         QVERIFY(sys.calls.contains("anarchy-bar set anarchy.clock verticalFormat HH\nmm"));
         // Fonts and terminals only from the menu's own list.
         QCOMPARE(store.terminalCommand("font:iosevka"),
-                 (QStringList{"anarchy-install-font", "Iosevka", "ttf-iosevka-nerd", "Iosevka Nerd Font Mono"}));
+                 (QStringList{"anarchy-software", "install", "font-iosevka"}));
         QVERIFY(store.terminalCommand("font:../evil").isEmpty());
         QCOMPARE(store.terminalCommand("hybridGpu"), (QStringList{"anarchy-toggle-hybrid-gpu"}));
         // Reminders, panels, and plugin copies are checked.

@@ -147,39 +147,6 @@ grep -Fxq 'pkg:alpha' "$ANARCHY_TEST_LOG" ||
   fail "install-app still installs after quoting a hostile display name"
 pass "install-app does not run extra commands from a quote in the display name"
 
-bash "$ROOT/bin/anarchy-install-font" "Cascadia Mono" "ttf-cascadia-mono-nerd" "CaskaydiaMono Nerd Font"
-presentation_command=$(<"$ANARCHY_TEST_PRESENTATION")
-[[ $presentation_command == *'echo Installing\ Cascadia\ Mono...;'* ]] ||
-  fail "install-font shell-quotes the display name" "$presentation_command"
-[[ $presentation_command == *'anarchy-font-set CaskaydiaMono\ Nerd\ Font'* ]] ||
-  fail "install-font shell-quotes a font family with spaces" "$presentation_command"
-: >"$ANARCHY_TEST_LOG"
-run_presentation
-grep -Fxq 'pkg:ttf-cascadia-mono-nerd' "$ANARCHY_TEST_LOG" ||
-  fail "install-font installs the font package"
-grep -Fxq 'font:CaskaydiaMono Nerd Font' "$ANARCHY_TEST_LOG" ||
-  fail "install-font passes the family name through as one argument"
-pass "install-font shell-quotes the display name and family"
-
-bash "$ROOT/bin/anarchy-install-font" "Foo's App" "alpha" "Foo's Font"
-: >"$ANARCHY_TEST_LOG"
-run_presentation >"$test_tmp/font-apostrophe.out"
-grep -Fxq 'pkg:alpha' "$ANARCHY_TEST_LOG" ||
-  fail "install-font still installs when the display name has an apostrophe"
-grep -Fxq "font:Foo's Font" "$ANARCHY_TEST_LOG" ||
-  fail "install-font still sets the family when it has an apostrophe"
-pass "install-font still installs when the name or family has an apostrophe"
-
-bash "$ROOT/bin/anarchy-install-font" "a'; echo PWNED; echo '" "alpha" "a'; echo PWNED; echo '"
-: >"$ANARCHY_TEST_LOG"
-run_presentation >"$test_tmp/font-inject.out"
-if grep -Fxq 'PWNED' "$test_tmp/font-inject.out"; then
-  fail "install-font does not run extra commands from a quote in the name or family" "$(<"$test_tmp/font-inject.out")"
-fi
-grep -Fxq 'pkg:alpha' "$ANARCHY_TEST_LOG" ||
-  fail "install-font still installs after quoting a hostile display name"
-pass "install-font does not run extra commands from a quote in the name or family"
-
 bash "$ROOT/bin/anarchy-install-app" "Example App" "alpha; echo PWNED"
 : >"$ANARCHY_TEST_LOG"
 run_presentation >"$test_tmp/app-pkg-inject.out"
@@ -206,26 +173,6 @@ env SHELLOPTS=errexit bash "$ROOT/bin/anarchy-install-and-launch" "Example App" 
 grep -Fq 'anarchy-pkg-add-curated alpha beta' "$ANARCHY_TEST_PRESENTATION" ||
   fail "install-and-launch keeps its package list under an inherited errexit" "$(<"$ANARCHY_TEST_PRESENTATION")"
 pass "the installers build their command under an inherited errexit"
-
-bash "$ROOT/bin/anarchy-install-font" "Example Font" "alpha; echo PWNED" "Example Family"
-: >"$ANARCHY_TEST_LOG"
-run_presentation >"$test_tmp/font-pkg-inject.out"
-if grep -Fxq 'PWNED' "$test_tmp/font-pkg-inject.out"; then
-  fail "install-font does not run extra commands from its package" "$(<"$test_tmp/font-pkg-inject.out")"
-fi
-grep -Fxq 'pkg:alpha; echo PWNED' "$ANARCHY_TEST_LOG" ||
-  fail "install-font hands a hostile package to the package helper as one argument" "$(<"$ANARCHY_TEST_LOG")"
-pass "install-font does not run extra commands from its package"
-
-bash "$ROOT/bin/anarchy-install-font" "Example Font" "alpha" "Example Family"
-: >"$ANARCHY_TEST_LOG"
-if ANARCHY_TEST_PKG_STATUS=1 run_presentation; then
-  fail "install-font propagates package installation failure"
-fi
-if grep -q '^font:' "$ANARCHY_TEST_LOG"; then
-  fail "install-font does not set the family after package installation failure" "$(<"$ANARCHY_TEST_LOG")"
-fi
-pass "install-font does not set the family after package installation failure"
 
 bash "$ROOT/bin/anarchy-install-and-launch" "Example App" "alpha; echo PWNED" "Disk Usage"
 : >"$ANARCHY_TEST_LOG"

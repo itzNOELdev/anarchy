@@ -26,11 +26,18 @@ assert(badRegistry.length === 0, 'every registry entry is complete with a UTF-8 
 const enMenu = readJson('en/menu.json')
 const menuItems = MenuModel.parseMenuJsonc(fs.readFileSync(path.join(root, 'default/anarchy/anarchy-menu.jsonc'), 'utf8'))
 // A language's font must be one Install > Style > Font offers.
-const fontRows = menuItems.filter((item) => item.id.startsWith('install.style.font.') && /^anarchy-install-font /.test(item.action || ''))
-  .map((item) => [...item.action.matchAll(/'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2]).slice(1))
+const softwareCatalog = JSON.parse(fs.readFileSync(path.join(root, 'default/anarchy/software.json'), 'utf8'))
+const softwareFamilies = new Map(softwareCatalog.filter((e) => e.family).map((e) => [e.id, e.family]))
+const fontFamilies = menuItems
+  .filter((item) => item.id.startsWith('install.style.font.'))
+  .map((item) => {
+    const m = (item.action || '').match(/\banarchy-software\s+install\s+(font-[a-z0-9-]+)/)
+    return m ? softwareFamilies.get(m[1]) : null
+  })
+  .filter(Boolean)
 const languageFonts = codes.filter((code) => registry[code].font)
 assert(languageFonts.length > 0, 'some language names a font of its own')
-const unshipped = languageFonts.filter((code) => !fontRows.some(([, , family]) => family === registry[code].font))
+const unshipped = languageFonts.filter((code) => !fontFamilies.includes(registry[code].font))
 assert(unshipped.length === 0, 'every language font is one Install > Style > Font offers', JSON.stringify(unshipped))
 assertEqual(enMenu.root.label, 'Go', 'English menu catalog carries the injected root label')
 assert(menuItems.some((item) => item.id === 'setup.region.language' && item.provider === 'languages'), 'Setup > Region > Language row uses the languages provider')

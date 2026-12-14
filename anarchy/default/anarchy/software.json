@@ -34,5 +34,61 @@
     "manager": "mise",
     "ref": "go@latest",
     "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-cascadia",
+    "name": "Cascadia Mono",
+    "family": "CaskaydiaMono Nerd Font",
+    "manager": "installer",
+    "ref": "font-cascadia",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-meslo",
+    "name": "Meslo LG Mono",
+    "family": "MesloLGL Nerd Font",
+    "manager": "installer",
+    "ref": "font-meslo",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-fira",
+    "name": "Fira Code",
+    "family": "FiraCode Nerd Font",
+    "manager": "installer",
+    "ref": "font-fira",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-victor",
+    "name": "Victor Code",
+    "family": "VictorMono Nerd Font",
+    "manager": "installer",
+    "ref": "font-victor",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-bitstream",
+    "name": "Bitstream Vera Mono",
+    "family": "BitstromWera Nerd Font",
+    "manager": "installer",
+    "ref": "font-bitstream",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-iosevka",
+    "name": "Iosevka",
+    "family": "Iosevka Nerd Font Mono",
+    "manager": "installer",
+    "ref": "font-iosevka",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "font-maple",
+    "name": "Maple Mono CN",
+    "family": "Maple Mono NF CN",
+    "manager": "installer",
+    "ref": "font-maple",
+    "operations": ["install", "remove", "update"]
   }
 ]
