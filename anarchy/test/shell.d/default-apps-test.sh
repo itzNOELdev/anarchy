@@ -490,3 +490,218 @@ printf 'custom.desktop\n' >"$test_home/.config/hyprland-xdg-terminals.list"
 rm -f "$test_home/.config/hyprland-xdg-terminals.list"
 pass "default terminal fast path answers standard configs and falls back cleanly"
 
+t12_bin="$test_tmp/t12-bin"
+t12_log="$test_tmp/t12-launch-log"
+mkdir -p "$t12_bin" "$test_tmp/system/applications" "$test_tmp/system/xdg-terminal-exec"
+
+cat >"$t12_bin/uwsm-app" <<'SH'
+#!/bin/bash
+while (($# > 0)); do
+  case "$1" in
+    --) shift; break ;;
+    -p) shift 2 ;;
+    *) shift ;;
+  esac
+done
+printf 'uwsm:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+exec "$@"
+SH
+
+cat >"$t12_bin/setsid" <<'SH'
+#!/bin/bash
+exec "$@"
+SH
+
+cat >"$t12_bin/systemd-run" <<'SH'
+#!/bin/bash
+while (($# > 0)); do
+  case "$1" in
+    uwsm-app) break ;;
+    --) shift; break ;;
+    *) shift ;;
+  esac
+done
+exec "$@"
+SH
+
+cat >"$t12_bin/anarchy-cmd-browser-handoff" <<'SH'
+#!/bin/bash
+exit 1
+SH
+
+cat >"$t12_bin/anarchy-cmd-terminal-cwd" <<'SH'
+#!/bin/bash
+printf '%s\n' "$ANARCHY_TEST_CWD"
+SH
+
+cat >"$t12_bin/anarchy-cmd-present" <<'SH'
+#!/bin/bash
+[[ -e $ANARCHY_TEST_INSTALLED_DIR/$1 ]]
+SH
+
+cat >"$t12_bin/stash" <<'SH'
+#!/bin/bash
+printf 'stash:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+SH
+
+cat >"$t12_bin/nvim" <<'SH'
+#!/bin/bash
+printf 'nvim:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+SH
+
+cat >"$t12_bin/plain" <<'SH'
+#!/bin/bash
+printf 'plain:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+SH
+
+cat >"$t12_bin/helium" <<'SH'
+#!/bin/bash
+printf 'helium:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+SH
+
+cat >"$t12_bin/firefox" <<'SH'
+#!/bin/bash
+printf 'firefox:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+SH
+
+cat >"$t12_bin/ghostty" <<'SH'
+#!/bin/bash
+printf 'ghostty:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+SH
+
+cat >"$t12_bin/xdg-terminal-exec" <<'SH'
+#!/bin/bash
+printf 'xdg-terminal-exec:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+SH
+
+chmod +x "$t12_bin"/*
+export ANARCHY_TEST_T12_LOG="$t12_log"
+
+test_browser_launches_helium() {
+  rm -f "$test_home/.config/mimeapps.list" "$test_home/.config/hyprland-mimeapps.list" "$browser_file" \
+    "$test_home/.local/share/applications/helium.desktop"
+  cp "$ROOT/default/applications/mimeapps.list" "$test_tmp/system/applications/mimeapps.list"
+  printf '[Desktop Entry]\nExec=helium %%U\n' >"$test_tmp/system/applications/helium.desktop"
+  : >"$t12_log"
+  local old_path=$PATH
+  PATH="$t12_bin:$PATH"
+  [[ $(XDG_CURRENT_DESKTOP=Hyprland anarchy-cmd-default-browser) == "helium.desktop" ]] || {
+    PATH=$old_path
+    fail "test_browser_launches_helium: expected default browser helium.desktop"
+  }
+  [[ $(XDG_CURRENT_DESKTOP=Hyprland anarchy-default-browser) == "helium" ]] || {
+    PATH=$old_path
+    fail "test_browser_launches_helium: expected anarchy-default-browser to report helium"
+  }
+  XDG_CURRENT_DESKTOP=Hyprland anarchy-launch-browser "https://example.com"
+  PATH=$old_path
+  grep -Fxq 'helium:https://example.com' "$t12_log" ||
+    fail "test_browser_launches_helium: expected helium launch" "$(cat "$t12_log")"
+  pass "test_browser_launches_helium"
+}
+
+test_user_default_browser_wins() {
+  rm -f "$test_home/.config/hyprland-mimeapps.list" "$browser_file" \
+    "$test_home/.local/share/applications/firefox.desktop" \
+    "$test_home/.local/share/applications/helium.desktop"
+  cp "$ROOT/default/applications/mimeapps.list" "$test_tmp/system/applications/mimeapps.list"
+  printf '[Desktop Entry]\nExec=helium %%U\n' >"$test_tmp/system/applications/helium.desktop"
+  printf '[Desktop Entry]\nExec=firefox %%u\n' >"$test_tmp/system/applications/firefox.desktop"
+  printf '[Default Applications]\nx-scheme-handler/http=firefox.desktop\nx-scheme-handler/https=firefox.desktop\n' \
+    >"$test_home/.config/mimeapps.list"
+  : >"$t12_log"
+  local old_path=$PATH
+  PATH="$t12_bin:$PATH"
+  [[ $(XDG_CURRENT_DESKTOP=Hyprland anarchy-cmd-default-browser) == "firefox.desktop" ]] || {
+    PATH=$old_path
+    fail "test_user_default_browser_wins: expected firefox.desktop"
+  }
+  XDG_CURRENT_DESKTOP=Hyprland anarchy-launch-browser "https://example.com"
+  PATH=$old_path
+  grep -Fxq 'firefox:https://example.com' "$t12_log" ||
+    fail "test_user_default_browser_wins: expected firefox launch" "$(cat "$t12_log")"
+  rm -f "$test_home/.config/mimeapps.list"
+  pass "test_user_default_browser_wins"
+}
+
+test_files_launches_stash() {
+  grep -qxF 'inode/directory=stash.desktop' "$ROOT/default/applications/mimeapps.list" ||
+    fail "test_files_launches_stash: mimeapps.list should map directories to stash.desktop"
+  : >"$t12_log"
+  local old_path=$PATH
+  PATH="$t12_bin:$PATH"
+  anarchy-launch-files
+  PATH=$old_path
+  grep -Fxq 'stash:' "$t12_log" ||
+    fail "test_files_launches_stash: expected stash launch" "$(cat "$t12_log")"
+  pass "test_files_launches_stash"
+}
+
+test_files_cwd_opens_stash_in_dir() {
+  : >"$t12_log"
+  local old_path=$PATH
+  PATH="$t12_bin:$PATH"
+  ANARCHY_TEST_CWD="$test_tmp/cwd" anarchy-launch-files-cwd
+  PATH=$old_path
+  grep -Fxq "stash:$test_tmp/cwd" "$t12_log" ||
+    fail "test_files_cwd_opens_stash_in_dir: expected stash in active cwd" "$(cat "$t12_log")"
+  pass "test_files_cwd_opens_stash_in_dir"
+}
+
+test_editor_launches_packaged_nvim() {
+  rm -f "$test_home/.local/state/anarchy/defaults/editor"
+  touch "$installed_dir/nvim" "$installed_dir/plain"
+  : >"$t12_log"
+  local old_path=$PATH
+  PATH="$t12_bin:$PATH"
+  [[ $(anarchy-default-editor) == "nvim" ]] || {
+    PATH=$old_path
+    fail "test_editor_launches_packaged_nvim: expected unconfigured default editor to be nvim"
+  }
+  anarchy-launch-editor --inline "$test_tmp/note.txt"
+  PATH=$old_path
+  grep -Fxq "nvim:-- $test_tmp/note.txt" "$t12_log" ||
+    fail "test_editor_launches_packaged_nvim: expected nvim launch" "$(cat "$t12_log")"
+  pass "test_editor_launches_packaged_nvim"
+}
+
+test_terminal_launches_ghostty() {
+  rm -f "$test_home/.config/xdg-terminals.list" "$test_home/.config/hyprland-xdg-terminals.list"
+  cp "$ROOT/default/xdg-terminal-exec/hyprland-xdg-terminals.list" \
+    "$test_tmp/system/xdg-terminal-exec/hyprland-xdg-terminals.list"
+  grep -qxF 'com.mitchellh.ghostty.desktop' "$test_tmp/system/xdg-terminal-exec/hyprland-xdg-terminals.list" ||
+    fail "test_terminal_launches_ghostty: hyprland-xdg-terminals.list should select com.mitchellh.ghostty.desktop"
+
+  local repo_root launch_ghostty desktop_override dbus_override unit_override
+  repo_root=$(dirname "$ROOT")
+  launch_ghostty="$repo_root/images/system_files/shared/usr/libexec/anarchy/launch-ghostty"
+  desktop_override="$repo_root/images/system_files/shared/usr/share/applications/com.mitchellh.ghostty.desktop"
+  dbus_override="$repo_root/images/system_files/shared/usr/share/dbus-1/services/com.mitchellh.ghostty.service"
+  unit_override="$repo_root/images/system_files/shared/usr/share/systemd/user/app-com.mitchellh.ghostty.service"
+
+  [[ -x $launch_ghostty ]] || fail "test_terminal_launches_ghostty: missing executable launch-ghostty"
+  [[ -f $desktop_override ]] || fail "test_terminal_launches_ghostty: missing desktop override"
+  [[ -f $dbus_override ]] || fail "test_terminal_launches_ghostty: missing D-Bus override"
+  [[ -f $unit_override ]] || fail "test_terminal_launches_ghostty: missing systemd user unit override"
+
+  cp "$desktop_override" "$test_tmp/system/applications/com.mitchellh.ghostty.desktop"
+  : >"$t12_log"
+  local old_path=$PATH
+  PATH="$t12_bin:$PATH"
+  ANARCHY_TEST_CWD="$test_tmp/cwd" XDG_CURRENT_DESKTOP=Hyprland anarchy-launch-terminal --title=demo
+  "$launch_ghostty" --gtk-single-instance=true --title=demo
+  PATH=$old_path
+  grep -Fxq "xdg-terminal-exec:--dir=$test_tmp/cwd --title=demo" "$t12_log" ||
+    fail "test_terminal_launches_ghostty: expected launch-terminal to dispatch via xdg-terminal-exec" "$(cat "$t12_log")"
+  grep -Fxq "ghostty:--config-default-files=false --config-file=$ROOT/config/ghostty/config --config-file=?$test_home/.config/ghostty/config --config-file=?$test_home/.config/ghostty/config.ghostty --gtk-single-instance=true --title=demo" "$t12_log" ||
+    fail "test_terminal_launches_ghostty: expected layered ghostty config arguments" "$(cat "$t12_log")"
+  pass "test_terminal_launches_ghostty"
+}
+
+test_browser_launches_helium
+test_user_default_browser_wins
+test_files_launches_stash
+test_files_cwd_opens_stash_in_dir
+test_editor_launches_packaged_nvim
+test_terminal_launches_ghostty
+
