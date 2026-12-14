@@ -404,11 +404,11 @@ test_available_uses_bootc_check()
 
 ### Task 15: Docs and final audit
 
-- [ ] **Step 1: Reachability.** Add `test_menu_commands_exist` to `test/image.d/contents-test.sh`: every command a menu entry or binding runs exists in the image. Fix what it finds, one commit per cause. Commit the test: `"Check that every menu action exists in the image"`.
-- [ ] **Step 2: README.** What Anarchy is, the four flavours and their NVIDIA builds (which to pick), `sudo bootc switch`, switching between flavours, cosign verification (and what it does and does not enforce), where user overrides go, installing software, `anarchy update`, `bootc rollback`, credit to Omarchy. Commit: `"Write the Anarchy README"`.
-- [ ] **Step 3: Manual.** Rewrite English pages that describe Arch, pacman, the ISO, Limine, Snapper or removed features; delete pages for removed features. One commit per page group.
-- [ ] **Step 4: `docs/`.** Rewrite `file-layout.md`, `update-process.md`, `theming.md`, `testing.md` for the image. One commit each.
-- [ ] **Step 5: `./test/all` once.** No failures beyond the baseline.
+- [x] **Step 1: Reachability.** Add `test_menu_commands_exist` to `test/image.d/contents-test.sh`: every command a menu entry or binding runs exists in the image. Fix what it finds, one commit per cause. Commit the test: `"Check that every menu action exists in the image"`.
+- [x] **Step 2: README.** What Anarchy is, the four flavours and their NVIDIA builds (which to pick), `sudo bootc switch`, switching between flavours, cosign verification (and what it does and does not enforce), where user overrides go, installing software, `anarchy update`, `bootc rollback`, credit to Omarchy. Commit: `"Write the Anarchy README"`.
+- [x] **Step 3: Manual.** Rewrite English pages that describe Arch, pacman, the ISO, Limine, Snapper or removed features; delete pages for removed features. One commit per page group.
+- [x] **Step 4: `docs/`.** Rewrite `file-layout.md`, `update-process.md`, `theming.md`, `testing.md` for the image. One commit each.
+- [x] **Step 5: `./test/all` once.** No failures beyond the baseline.
 
 ### Task 16: Release pipeline and release check
 
