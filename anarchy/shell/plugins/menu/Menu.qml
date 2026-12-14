@@ -193,13 +193,8 @@ Item {
     Util.execDetached(command)
   }
 
-  function isSnapshotRow(itemId) {
-    var entry = root.item(itemId)
-    return !!(entry && entry.snapshotTitle)
-  }
-
   function showsDetail(itemId, detail) {
-    return !!detail && (root.filterText || root.dmenuActive || root.isSnapshotRow(itemId))
+    return !!detail && (root.filterText || root.dmenuActive)
   }
 
   function rowHeightForDetail(itemId, detail) {
@@ -464,8 +459,7 @@ Item {
       if (!line) continue
       var parts = line.split("\t")
       var rawLabel = parts[0] || ""
-      var titleParts = providerKey === "snapshots" ? MenuModel.snapshotTitleParts(rawLabel) : [rawLabel, ""]
-      var label = spec.labelFor ? spec.labelFor(titleParts[0]) : titleParts[0]
+      var label = spec.labelFor ? spec.labelFor(rawLabel) : rawLabel
       var value = parts[1] || parts[0] || ""
       var current = parts[2] || ""
       if (!label) continue
@@ -484,8 +478,7 @@ Item {
         label: label,
         title: "",
         target: "",
-        description: titleParts[1],
-        snapshotTitle: providerKey === "snapshots" ? rawLabel : "",
+        description: "",
         action: spec.actionFor(value),
         provider: "",
         aliases: [],
@@ -763,7 +756,7 @@ Item {
         if (!root.isDescendantOf(entry.id, active)) continue
         if (!root.matchesQuery(entry, query)) continue
 
-        var detail = root.isSnapshotRow(entry.id) && entry.description ? entry.description : root.parentPathFor(entry.id)
+        var detail = root.parentPathFor(entry.id)
         var row = root.displayRow(entry, detail, root.searchScore(entry, query))
         if (entry.parent === active) currentRows.push(row)
         else drilldownRows.push(row)
@@ -1784,8 +1777,8 @@ Item {
                 id: contentColumn
                 anchors.left: row.hasIcon ? iconText.right : parent.left
                 anchors.leftMargin: row.hasIcon ? Style.space(6) : root.rowReservedBorderLeft + Style.space(18)
-                anchors.right: row.isApp ? uninstallButton.left : (root.isSnapshotRow(row.itemId) ? parent.right : trail.left)
-                anchors.rightMargin: root.isSnapshotRow(row.itemId) ? root.rowReservedBorderRight + Style.space(8) : Style.space(6)
+                anchors.right: row.isApp ? uninstallButton.left : trail.left
+                anchors.rightMargin: Style.space(6)
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.space(3)
 
@@ -1808,7 +1801,7 @@ Item {
                   text: Commons.I18n.rightToLeft && row.kind !== "dmenu" ? row.detail.replace(/ › /g, " ‹ ") : row.detail
                   visible: root.showsDetail(row.itemId, row.detail)
                   color: root.foreground
-                  opacity: root.isSnapshotRow(row.itemId) ? 0.85 : 0.52
+                  opacity: 0.52
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.bodySmall
                   elide: Text.ElideRight

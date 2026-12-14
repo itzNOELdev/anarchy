@@ -55,10 +55,8 @@ NOTIFICATIONS = [
        body="seriously, you are going to want to see this one"),
   dict(app="Anarchy", icon="system-software-update", summary="Updates available",
        body="14 packages, including linux 7.2.8 and hyprland 0.56.2"),
-  dict(app="Snapshots", icon="LimineSnapperSync", summary="Snapshot complete",
-       body="pre-update root snapshot written in 4s"),
-  dict(app="ApexShot", icon="apexshot", summary="Screenshot saved",
-       body="~/Screenshots/ApexShot-2026-09-03_22-41-08.png"),
+  dict(app="Snare", icon="snare", summary="Screenshot saved",
+       body="~/Screenshots/snare-2026-09-03_22-41-08.png"),
 ]
 
 
