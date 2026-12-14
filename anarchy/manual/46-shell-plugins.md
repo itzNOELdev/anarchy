@@ -30,7 +30,7 @@ The bar itself is a plugin with no off state. There's always exactly one bar, so
 
 ## Adding a plugin someone else made
 
-Start at [plugins.omarchy.org](https://plugins.omarchy.org), the marketplace for Anarchy shell plugins. A third-party plugin is just a git repo with a `manifest.json` at its root, so you add one with its URL, from _Setup > Plugins > Add Plugin_ or the terminal:
+Start by looking for community plugins tagged for Anarchy/Omarchy shell (`manifest.json` at the repo root) and install from a git URL via _Setup > Plugins > Add Plugin_ or the terminal:
 
 ```
 anarchy plugin add https://github.com/acme/anarchy-weather.git --enable
@@ -96,7 +96,7 @@ anarchy plugin validate ./my-plugin
 
 That runs the same checks the shell does at load time: the schema version, the required fields, an id that isn't reserved, entry points that are safe relative paths and actually exist, an entry point for every kind you claimed, and no symlinks anywhere inside the folder.
 
-For plugin development, see the [shell reference](https://github.com/omacom/omarchy/blob/quattro/docs/omarchy-shell.md) and [first-party plugin catalog](https://github.com/omacom/omarchy/blob/quattro/shell/plugins/README.md).
+For plugin development, see [`docs/anarchy-shell.md`](../docs/anarchy-shell.md) and [`shell/plugins/README.md`](../shell/plugins/README.md).
 
 ### What third-party plugins can and can't do
 
@@ -110,6 +110,4 @@ Enabled state lives in `~/.config/anarchy/shell.json`. A third-party plugin is e
 
 ## Sharing yours with the world
 
-Once you've made something you like, put it in a public git repo. That's the whole distribution mechanism: anyone can then run `anarchy plugin add` against your URL and have it running in seconds.
-
-To help people actually find it, list it at [plugins.omarchy.org](https://plugins.omarchy.org). It's also the first place to look when you're wondering whether someone has already built the widget you're about to write. Browse it before you start!
+Once you've made something you like, put it in a public git repo with `manifest.json` at its root. Anyone can then run `anarchy plugin add` against your URL and have it running in seconds.

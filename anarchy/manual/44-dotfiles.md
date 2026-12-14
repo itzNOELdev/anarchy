@@ -2,100 +2,90 @@
 
 Nearly everything about Anarchy is set in plain text files, and changing your setup means editing one of them. On Linux these are called dotfiles, because they live in hidden folders whose names start with a dot. There are two places to know:
 
-- `~/.config` holds your files, for your changes. Updates leave them alone, except on the rare occasion an update has to restore a config to its original, and then your version is kept next to it as a `.bak.<timestamp>` file.
-- `/usr/share/anarchy` holds Anarchy's own defaults. Don't edit these: they belong to the Anarchy package, so your changes are simply overwritten on the next update. To change a default, override its value in `~/.config` instead.
+- `/usr/share/anarchy` holds the read-only image defaults shipped with Anarchy. You never edit these directly — updates replace the OS tree atomically.
+- `~/.config` holds your personal overrides. Hyprland and Anarchy load image defaults first, then apply your override files on top, and upgrades never clobber `~/.config`.
 
-The easiest way in is the Anarchy menu (`Super + Space`): _Setup > Keyboard > Keybindings_, _Setup > Input_, and _Setup > Config > [file]_ open the key configs in your editor (Plain on new installs, Neovim on machines installed before 4.6; change it under _Setup > Defaults > Editor_). When you edit a file this way, anything that needs restarting is restarted for you when you close the editor.
+The easiest way in is the Anarchy menu (`Super + Space`): _Setup > Keyboard > Keybindings_, _Setup > Input_, and _Setup > Config > [file]_ (`anarchy config edit <surface>`) seed `~/.config/` from the image example if absent and open it in your editor (Neovim by default; change it under _Setup > Defaults > Editor_). When you finish editing, components that need a reload restart automatically.
 
 ### The key files
 
-| File                  | Purpose              |
-| ----------------------- | --------------------- |
-| `~/.config/hypr/hyprland.lua` | The main Hyprland config. Loads the Anarchy defaults plus your override files below. [Learn more about Hyprland configs](https://wiki.hypr.land/Configuring/).  |
+| File | Purpose |
+| --- | --- |
+| `~/.config/hypr/hyprland.lua` | Optional full override entry point; normally Hyprland starts directly from `/usr/share/anarchy/default/hypr/anarchy.lua`. [Learn more about Hyprland configs](https://wiki.hypr.land/Configuring/). |
 | `~/.config/hypr/bindings.lua` | Your own hotkeys and overrides of the defaults. |
 | `~/.config/hypr/monitors.lua` | Monitor settings the monitor panel doesn't cover, like rotation, extra modes, or keeping a monitor off. |
 | `~/.config/hypr/input.lua` | Controls your keyboard layout, mouse, and trackpad settings. |
 | `~/.config/hypr/looknfeel.lua` | Controls gaps, borders, animations, and the rest of the look. |
 | `~/.config/hypr/autostart.lua` | Controls extra processes started with the session. |
 | `~/.config/anarchy/shell.json` | Controls the Anarchy shell: bar position, layout, and widgets, plus screensaver, lock, and idle timings. |
-| `~/.config/foot/foot.ini` | Controls your terminal (foot is the default). |
+| `~/.config/ghostty/config` | Controls your terminal (Ghostty is the default; Foot and Kitty configs live under `foot/foot.ini` and `kitty/kitty.conf`). |
 | `~/.XCompose` | Defines your quick-access emoji and name/email autocomplete. Make sure to run `anarchy restart xcompose` after making changes. |
 
-If you end up making a lot of changes to tweak your own setup, it's a good idea to back up all these dotfiles. [Stow is a great way to do that](https://www.youtube.com/watch?v=NoFiYOqnC4o).
+If you end up making a lot of tweaks, backing up `~/.config` with [GNU Stow](https://www.gnu.org/software/stow/) or Anarchy Settings (`den`) Sync makes moving machines easy.
 
 ### Resetting to the defaults
 
-If you make a mess of your configuration, there are three levels of undo, from mild to drastic:
+If you make a mess of a configuration override, back it up and return cleanly to the image default:
 
 | What | How | What it does |
 | --- | --- | --- |
-| One config | _Update > Config_ in the Anarchy menu | Resets the config you pick to Anarchy's default |
-| All configs | `anarchy reinstall configs` | Resets every config to the default |
-| Configs and packages | `anarchy reinstall` | Reinstalls all the default Anarchy packages, puts you on the stable channel (edge on Apple Silicon), downgrades any packages that are too new, and resets all the configuration files |
-
-All three overwrite your own changes to the configs they reset, so copy anything you want to keep first.
-
-If the problem came from an update rather than your own edits, [roll back to a snapshot](48-system-snapshots.md) instead.
+| One config surface | _Update > Config_ in the menu or `anarchy config reset <surface>` | Moves `~/.config/...` aside as `.bak.<timestamp>` so the image default applies again |
+| All Hyprland modules | `anarchy config reset hyprland` | Backs up your `~/.config/hypr/*.lua` overrides cleanly |
+| Whole OS tree | `sudo bootc rollback` + reboot | Returns `/usr` to the previous image deployment without altering `~/.config` |
 
 ### Changing a hotkey
 
-You can change just about every default from `~/.config`, like the default hotkeys. Edit `~/.config/hypr/bindings.lua` to, say, replace [Obsidian](https://obsidian.md/) with [Joplin](https://joplinapp.org/) (install with `anarchy pkg add joplin-bin`):
+You can override any default binding from `~/.config/hypr/bindings.lua`. For example, to install and bind Joplin (`anarchy software install` or Flatpak):
 
 ```lua
-o.rebind("SUPER + SHIFT + O", "Joplin", "joplin-desktop")
+o.rebind("SUPER + SHIFT + O", "Joplin", "flatpak run net.cozic.joplin_desktop")
 ```
 
 `o.rebind` removes the existing binding before adding its replacement. It takes the same arguments as `o.bind`, including launch helpers and binding options. Use `o.bind` to add a binding, or `hl.unbind` to remove one without replacing it.
 
 ### Starting your own apps with the session
 
-If you want something to run every time you log in, like a sync daemon, a chat app, or your own script, put it in `~/.config/hypr/autostart.lua`:
+If you want something to run every time you log in, put it in `~/.config/hypr/autostart.lua`:
 
 ```lua
 o.launch_on_start("my-service")
 ```
 
-That starts the command as part of the session, so it's properly cleaned up when you log out again.
+That starts the command inside the UWSM session, so it is cleaned up when you log out.
 
 ### Adding your own shell exports, functions, and aliases
 
-Anarchy ships with a bunch of ergonomic aliases and helpful functions, but it's very common to want to add your own. Add aliases, functions, and exports in `~/.bashrc`. This file will not be overwritten on updates. If you want to change any of the Anarchy defaults, you can also safely do it here.
+Mink loads Anarchy's shared shell configuration for both interactive Bash and zsh sessions. Add personal aliases, functions, and exports in `~/.bashrc` or `~/.zshrc`; neither file is overwritten by OS updates.
 
 ### Setting environment variables for the desktop
 
-Variables that the whole desktop should see, not just your terminal, belong in files under `~/.config/uwsm/env.d/` (UWSM is the session manager that starts the desktop). These files run before your desktop starts, so a shell error in one can send you back to the login screen. Keep a working terminal open while editing them. To disable an override, move it out of `env.d`. See [login recovery](50-troubleshooting.md#my-password-is-accepted-but-i-return-to-the-login-screen) if a change prevents login.
+Variables that the whole desktop session should see belong under `~/.config/uwsm/env.d/`. These files are sourced before Hyprland starts, so keep a working terminal handy when editing them. To disable a variable, remove or rename its file out of `env.d`.
 
 ### Adding your own menu entries
 
-The Anarchy menu (`Super + Space`) can be extended with your own rows by editing `~/.config/anarchy/extensions/anarchy-menu.jsonc`. Entries are keyed by a dotted id, and the id is what places them in the tree, so `personal` shows up on the root menu and `personal.notes` shows up inside it:
+The Anarchy menu (`Super + Space`) can be extended with your own rows in `~/.config/anarchy/extensions/anarchy-menu.jsonc`:
 
 ```jsonc
 "personal": {"icon":"","label":"Personal"},
 "personal.notes": {"icon":"󰎞","label":"Notes","action":"anarchy-launch-editor ~/notes"},
 ```
 
-Reuse an existing id and you override that row instead of adding a new one. The file ships with all the available fields documented as comments.
+Reuse an existing dotted id to override a built-in row.
 
 ### Running scripts on system events
 
-Anarchy fires hooks at a handful of moments, and you can hang your own scripts off them. They live in `~/.config/anarchy/hooks/<event>.d/`, one directory per event, and every file in there that doesn't end in `.sample` runs with bash, as your user, when the event happens:
+Anarchy fires hooks at system events. Scripts live in `~/.config/anarchy/hooks/<event>.d/`, one directory per event, and any executable file without `.sample` runs as your user when that event occurs:
 
 | Event | When it runs |
-| ----- | ------------ |
+| --- | --- |
 | `post-boot` | Right after the desktop has started |
-| `post-update` | Near the end of `anarchy update`, after packages, migrations, and service restarts, before mise tools are updated |
-| `pre-refresh-pacman` | After `anarchy refresh pacman` re-syncs the package config, before it updates packages; a channel switch runs it during that same refresh step |
+| `post-update` | Near the end of `anarchy update`, after user software updates finish |
 | `theme-set` | After a theme change (theme name in `$1`) |
 | `font-set` | After a font change (font name in `$1`) |
 | `battery-low` | When the battery gets low (percentage in `$1`) |
 
-Each of those directories already holds a `.sample` file showing the shape of a hook. Drop the `.sample` from the name to put it to work. To install a script you've written elsewhere, use `anarchy hook install post-boot ~/my-hook`, which copies it in and makes it executable.
-
-Two notes for the package hooks:
-
-- `pre-refresh-pacman` is where custom repositories or `IgnorePkg` lines belong, since it runs before the package transaction.
-- A hook that uses `sudo` won't ask for your password again: `post-update` runs while `anarchy update`'s sudo authorization is still fresh, and `pre-refresh-pacman` runs right after `anarchy refresh pacman` has used sudo itself.
+Drop `.sample` from an example file to enable it, or install a script with `anarchy hook install post-boot ~/my-hook`.
 
 ### Hacking on Anarchy itself
 
-Look, this is your computer. You can do whatever you want with it. But if you insist on changing the internal Anarchy files, don't edit `/usr/share/anarchy`. Switch to the dev channel via _Update > Channel > Dev_ instead. That links Anarchy to a git checkout of the source code in `~/anarchy`, which you're free to change to your heart's content. Ain't nobody here to tell you what to do!
+Don't modify files under `/usr/share/anarchy` (they belong to the read-only image). Switch to the `dev` channel via _Update > Channel > Dev_ (`anarchy channel set dev`) instead to overlay your session onto a git checkout in `~/anarchy`. Switch back with `anarchy channel set stable`.

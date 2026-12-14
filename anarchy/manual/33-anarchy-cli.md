@@ -31,13 +31,13 @@ Groups:
   bar            Anarchy shell bar layout and settings
   battery        Battery status helpers
   bluetooth      Bluetooth device controls
-  boot           Boot loader, boot images and snapshot boot entries
   branding       About and screensaver branding
   brightness     Display and keyboard brightness
   camera         Webcam relay and image tuning
   capture        Screenshots and screen recording
-  channel        Anarchy release channel management
+  channel        Anarchy channel management (`stable` / `dev`)
   cmd            Command and shortcut helpers
+  config         Edit and reset user configuration overrides
   crash          Crash notification controls
   ...
 ```

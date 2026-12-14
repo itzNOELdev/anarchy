@@ -12,7 +12,7 @@ There are two ways to make one:
 The main file you have to tweak is `colors.toml`. It defines the color set that's used to generate configurations for:
 
 - The entire Anarchy shell (top bar, menu, notifications, OSD, and lock screen) and Hyprland
-- The terminal (Foot/Alacritty/Ghostty/Kitty) and btop
+- The terminal (Ghostty, Foot, Kitty) and btop
 - Chromium-based browsers
 - Neovim, Helix, VSCode, and Obsidian
 - Qt apps, the app icons, the input method, and the screen-share picker
@@ -25,13 +25,13 @@ If you're making a light mode theme, set `mode = "light"` at the top of your `co
 
 ### Boot and login screens
 
-The screen that asks for the drive password at boot, and the login screen, draw the Anarchy logo in your theme's `accent` color on its `background`, with the password field in its `foreground` and `red` for a wrong password. There's nothing extra to ship for them, and a theme's `unlock.png` or `preview-unlock.png` isn't used. On Apple Silicon Macs, the drive password screen keeps Anarchy's default look whatever the theme.
+The unlock screen that asks for the drive password at boot, and the login greeter, draw the Anarchy logo in your theme's `accent` color on its `background`, with the prompt styled from `foreground` and `red` for a wrong password. Nothing extra needs to be shipped per theme, and any `unlock.png` or `preview-unlock.png` is ignored.
 
 ### Theming apps Anarchy doesn't cover
 
 If you use an app that isn't in the list above, you can teach Anarchy to theme it yourself with a template. Drop a file in `~/.config/anarchy/themed/` named after the config it generates plus a `.tpl` extension, and write the config with `{{ background }}`, `{{ foreground }}`, `{{ accent }}`, `{{ red }}`, `{{ color0 }}` through `{{ color15 }}`, and the rest of the palette as placeholders. Every time you switch themes, the file is regenerated with that theme's colors.
 
-There's a fully commented `alacritty.toml.tpl.sample` in that folder to copy from. It lists every variable you can use, plus the `_strip` and `_rgb` modifiers for apps that want their colors without the `#` or as decimal RGB. Your templates take priority over Anarchy's own, so you can also use this to override how a built-in app gets themed.
+Look at the built-in templates under `/usr/share/anarchy/default/themed/` to see every available placeholder (`_strip` and `_rgb` modifiers included). Your custom templates under `~/.config/anarchy/themed/` take priority over Anarchy's own so you can also override how a built-in app gets themed.
 
 ### Distributing your theme
 
@@ -58,7 +58,7 @@ What gets dropped from an installed theme, and why:
 | File | Why it's dropped |
 | --- | --- |
 | Any `.lua` file | A theme's `hyprland.lua` is Lua your compositor runs at login |
-| The terminal configs (`alacritty.toml`, `foot.ini`, `ghostty.conf`, `kitty.conf`) | A terminal config names the program your terminal starts |
+| The terminal configs (`foot.ini`, `ghostty.conf`, `kitty.conf`) | A terminal config names the program your terminal starts |
 | `vscode.json` | It names a VSCode extension to install |
 
 Everything else still works exactly as the theme author wrote it: `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, the backgrounds and the previews are all kept. Only what was dropped gets regenerated from `colors.toml` on your machine. So if you're distributing a theme, don't build it around those files.

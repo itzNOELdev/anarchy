@@ -1,6 +1,6 @@
-# Power, Sleep & Hibernation
+# Power & Sleep
 
-This chapter covers how your machine saves power: the power profile it runs in, suspend (sleep, with your session kept in memory), and hibernation (your session saved to disk and the machine powered off). Suspend is on by default. Hibernation takes one command to set up. If either misbehaves on your hardware, you can turn it off.
+This chapter covers how your machine saves power: the power profile it runs in and suspend (sleep, with your session kept in memory). Suspend is on by default, and if it misbehaves on your hardware, you can turn it off in the system menu. (Hibernate-to-disk swap volumes are not used on bootc images.)
 
 ### Power profiles
 
@@ -27,21 +27,3 @@ On a machine with very little memory, or one that should give everything it has 
 Suspend is in the system menu, under _System_ in the Anarchy menu or on `Super + Esc`. Closing a laptop's lid on battery suspends too (see [monitors](34-monitors.md#extending-and-mirroring-laptop-displays) for what the lid does when you're plugged in).
 
 If suspend doesn't work consistently on your machine, run `anarchy toggle suspend` in the terminal to hide the option from the system menu. The same command brings it back.
-
-### Toggle hibernation
-
-Hibernation isn't set up until you ask for it:
-
-1. Make sure you have the disk space. Hibernation creates a `/swap` volume on your boot drive the size of your RAM, so on a 32GB machine, you'll always need 32GB+ free for it.
-2. Run `anarchy hibernation setup` in the terminal.
-3. Look for the hibernate option in the system menu (_System_ or `Super + Esc`), and see if it works consistently on your system.
-
-If it doesn't, remove it again with `anarchy hibernation remove`.
-
-Hibernation works with either bootloader (systemd-boot or Limine), but not while [Secure Boot](49-security.md#secure-boot) is on, and it isn't available on Apple Silicon Macs.
-
-### NVIDIA DGX Spark and other GB10 machines
-
-On NVIDIA GB10 machines, such as the DGX Spark and the ASUS Ascent GX10, suspend and hibernation are turned off, as they are in NVIDIA's DGX OS, because sleep hasn't been shown to work on that hardware yet. The suspend toggle and hibernation setup don't apply there.
-
-To turn sleep back on anyway, remove `/etc/systemd/sleep.conf.d/anarchy-sleep-disabled.conf` with `sudo rm`. Suspend then returns to the menu, and hibernation can be set up as on other machines. Running `sudo anarchy apply hardware --install-user "$USER"` puts the file back.

@@ -38,7 +38,7 @@ hl.config({
 })
 
 -- Scroll faster in the terminal
-o.window("(Alacritty|kitty|foot)", { scroll_touchpad = 1.5 })
+o.window("(com\\.mitchellh\\.ghostty|kitty|foot)", { scroll_touchpad = 1.5 })
 ```
 
 You can [see all the input options](https://wiki.hypr.land/Configuring/Basics/Variables/#input) on the Hyprland wiki.
