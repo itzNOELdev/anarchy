@@ -27,8 +27,8 @@ ANARCHY=(
   stash albino den rouse anarchy-nvim
 )
 
-# Default apps from ferret-pkgs.
-APPS=(ghostty helium-drm satty)
+# Default apps from ferret-pkgs and vendor repos.
+APPS=(ghostty foot kitty helium-drm brave-origin satty)
 
 # What the desktop's commands call.
 TOOLS=(
