@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# anarchy:summary=Upgrade the booted Anarchy image with bootc
+# anarchy:requires-sudo=true
+
+set -e
+
+record_status() {
+  if [[ -n ${ANARCHY_UPDATE_STATUS_DIR:-} && -d $ANARCHY_UPDATE_STATUS_DIR ]]; then
+    printf '%s\n' "$1" >"$ANARCHY_UPDATE_STATUS_DIR/image"
+  fi
+}
+
+run_as_root() {
+  if (( EUID == 0 )); then
+    "$@"
+  else
+    sudo "$@"
+  fi
+}
+
+staged_revision() {
+  local status_json
+  status_json=$(bootc status --format json 2>/dev/null) || {
+    (( EUID != 0 )) && status_json=$(sudo -n bootc status --format json 2>/dev/null) || return 0
+  }
+  jq -r '.status.staged.image.image.imageDigest // .status.staged.image.image.image // empty' <<<"$status_json" 2>/dev/null || true
+}
+
+if ! anarchy-cmd-present bootc; then
+  echo "bootc is not available; skipping image update."
+  record_status skipped
+  exit 0
+fi
+
+echo -e "\e[32m\n$(anarchy-i18n update.image)\e[0m"
+
+staged_before=$(staged_revision)
+if ! run_as_root bootc upgrade; then
+  record_status failed
+  exit 1
+fi
+staged_after=$(staged_revision)
+
+if [[ -n $staged_after && $staged_after != "$staged_before" ]]; then
+  record_status updated
+else
+  record_status current
+fi

@@ -1,0 +1,53 @@
+#!/bin/bash
+
+# anarchy:summary=Update Homebrew formulas and casks
+
+set -e
+
+record_status() {
+  if [[ -n ${ANARCHY_UPDATE_STATUS_DIR:-} && -d $ANARCHY_UPDATE_STATUS_DIR ]]; then
+    printf '%s\n' "$1" >"$ANARCHY_UPDATE_STATUS_DIR/brew"
+  fi
+}
+
+find_brew() {
+  if command -v brew >/dev/null 2>&1; then
+    command -v brew
+  elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+    printf '%s\n' /home/linuxbrew/.linuxbrew/bin/brew
+  fi
+}
+
+brew_bin=$(find_brew)
+if [[ -z $brew_bin ]]; then
+  echo "Homebrew is not installed; skipping Brew update."
+  record_status skipped
+  exit 0
+fi
+
+echo -e "\e[32m\n$(anarchy-i18n update.brew)\e[0m"
+
+if ! "$brew_bin" update; then
+  record_status failed
+  exit 1
+fi
+
+outdated=$("$brew_bin" outdated --quiet 2>/dev/null || true)
+log_file=$(mktemp)
+trap 'rm -f "$log_file"' EXIT
+
+set +e
+"$brew_bin" upgrade 2>&1 | tee "$log_file"
+status=${PIPESTATUS[0]}
+set -e
+
+if (( status != 0 )); then
+  record_status failed
+  exit "$status"
+fi
+
+if [[ -n $outdated ]] || grep -qiE 'upgrading|installing|pouring' "$log_file"; then
+  record_status updated
+else
+  record_status current
+fi

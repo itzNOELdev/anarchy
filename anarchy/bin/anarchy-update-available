@@ -20,21 +20,15 @@ if [[ $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
   fi
 fi
 
-package=""
-if pacman -Qq anarchy-dev >/dev/null 2>&1; then
-  package=anarchy-dev
-elif pacman -Qq anarchy >/dev/null 2>&1; then
-  package=anarchy
-fi
-
-# Until the first anarchy update, any package counts: a machine installed from
-# older media needs one even when Anarchy's own package is current.
-if ! anarchy-done check first-update; then
-  mapfile -t pending < <(checkupdates --nocolor 2>/dev/null || true)
-  updates+=("${pending[@]}")
-elif [[ -n $package ]]; then
-  update=$(checkupdates --nocolor 2>/dev/null | awk -v package="$package" '$1 == package { print; exit }' || true)
-  [[ -z $update ]] || updates+=("$update")
+if anarchy-cmd-present bootc; then
+  check_out=$(bootc upgrade --check 2>/dev/null) || {
+    (( EUID != 0 )) && check_out=$(sudo -n bootc upgrade --check 2>/dev/null) || check_out=""
+  }
+  if [[ -n $check_out ]] && ! grep -qi '^no changes in ' <<<"$check_out"; then
+    while IFS= read -r line; do
+      [[ -z $line ]] || updates+=("$line")
+    done <<<"$check_out"
+  fi
 fi
 
 if (( ${#updates[@]} > 0 )); then

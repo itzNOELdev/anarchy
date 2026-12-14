@@ -2,11 +2,40 @@
 
 # anarchy:summary=Update mise-managed tools
 
-if anarchy-cmd-present mise; then
-  echo -e "\e[32m\n$(anarchy-i18n update.mise)\e[0m"
+set -e
 
-  # mise withholds releases younger than its cooldown, so tools stay behind for
-  # days after they ship. Running anarchy update is the user asking for current
-  # versions now, which is the same call the mup alias makes by hand.
-  MISE_MINIMUM_RELEASE_AGE=0 mise up
+record_status() {
+  if [[ -n ${ANARCHY_UPDATE_STATUS_DIR:-} && -d $ANARCHY_UPDATE_STATUS_DIR ]]; then
+    printf '%s\n' "$1" >"$ANARCHY_UPDATE_STATUS_DIR/mise"
+  fi
+}
+
+if ! anarchy-cmd-present mise; then
+  echo "mise is not installed; skipping mise update."
+  record_status skipped
+  exit 0
+fi
+
+echo -e "\e[32m\n$(anarchy-i18n update.mise)\e[0m"
+
+log_file=$(mktemp)
+trap 'rm -f "$log_file"' EXIT
+
+# mise withholds releases younger than its cooldown, so tools stay behind for
+# days after they ship. Running anarchy update is the user asking for current
+# versions now, which is the same call the mup alias makes by hand.
+set +e
+MISE_MINIMUM_RELEASE_AGE=0 mise up 2>&1 | tee "$log_file"
+status=${PIPESTATUS[0]}
+set -e
+
+if (( status != 0 )); then
+  record_status failed
+  exit "$status"
+fi
+
+if [[ -s $log_file ]] && ! grep -qiE 'all tools are up to date|nothing to do' "$log_file"; then
+  record_status updated
+else
+  record_status current
 fi

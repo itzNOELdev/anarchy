@@ -130,14 +130,20 @@ PY
 
 # The trusted logger shell must not change the shell seen by update steps,
 # and the added trailing command must preserve the update's exit status.
-rm -f "$SUDO_TEST_ROOT/bin/anarchy-update-requires-free-space"
-cat >"$SUDO_TEST_ROOT/bin/anarchy-update-requires-free-space" <<'STUB'
+rm -f "$SUDO_TEST_ROOT/bin/anarchy-update-stay-awake"
+cat >"$SUDO_TEST_ROOT/bin/anarchy-update-stay-awake" <<'STUB'
 #!/bin/bash
+[[ ${1:-} == "start" ]] || exit 0
 actual_shell=$(/usr/bin/printenv SHELL) || actual_shell=unset
 [[ $actual_shell == "$EXPECTED_SHELL" ]] || exit 91
 exit 37
 STUB
-chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-requires-free-space"
+chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-stay-awake"
+cat >"$SUDO_TEST_ROOT/bin/sudo" <<'STUB'
+#!/bin/bash
+exit 0
+STUB
+chmod +x "$SUDO_TEST_ROOT/bin/sudo"
 for shell_mode in exported unset; do
   (
     if [[ $shell_mode == "exported" ]]; then
@@ -147,7 +153,7 @@ for shell_mode in exported unset; do
       export EXPECTED_SHELL=unset
     fi
     status=0
-    "$SUDO_TEST_ROOT/bin/anarchy-update" >"$boundary_tmp/shell-$shell_mode.log" 2>&1 || status=$?
+    "$SUDO_TEST_ROOT/bin/anarchy-update" -y >"$boundary_tmp/shell-$shell_mode.log" 2>&1 || status=$?
     (( status == 37 )) || fail "logger preserves $shell_mode SHELL and exit status" "$(<"$boundary_tmp/shell-$shell_mode.log")"
   )
   pass "logger preserves $shell_mode SHELL and exit status"

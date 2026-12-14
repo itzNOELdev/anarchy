@@ -4,6 +4,13 @@
 # anarchy:requires-sudo=true
 
 set -e
+
+record_status() {
+  if [[ -n ${ANARCHY_UPDATE_STATUS_DIR:-} && -d $ANARCHY_UPDATE_STATUS_DIR ]]; then
+    printf '%s\n' "$1" >"$ANARCHY_UPDATE_STATUS_DIR/firmware"
+  fi
+}
+
 echo -e "\e[32mUpdate Firmware\e[0m"
 
 TEST_ROOT=""
@@ -23,6 +30,7 @@ run_as_root() {
 
 if anarchy-cmd-missing fwupdmgr; then
   echo "fwupd is not installed in this image." >&2
+  record_status failed
   exit 1
 fi
 
@@ -30,5 +38,30 @@ if [[ -f $BOOT_STATE ]] && [[ $(awk -F= '$1 == "secure_boot" { v = $2 } END { pr
   run_as_root fwupdmgr modify-config -y uefi_capsule DisableShimForSecureBoot true
 fi
 
-fwupdmgr refresh --force
-run_as_root fwupdmgr update
+if ! fwupdmgr refresh --force; then
+  record_status failed
+  exit 1
+fi
+
+log_file=$(mktemp)
+trap 'rm -f "$log_file"' EXIT
+
+set +e
+run_as_root fwupdmgr update 2>&1 | tee "$log_file"
+status=${PIPESTATUS[0]}
+set -e
+
+# fwupdmgr exits 2 when every device already runs current firmware.
+if (( status == 2 )); then
+  record_status current
+  exit 0
+elif (( status != 0 )); then
+  record_status failed
+  exit "$status"
+fi
+
+if [[ -s $log_file ]] && ! grep -qiE 'no upgrades|no updates available|up to date' "$log_file"; then
+  record_status updated
+else
+  record_status current
+fi

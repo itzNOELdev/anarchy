@@ -3,16 +3,14 @@
 # anarchy:summary=Prompt for required reboot or service restarts after updates
 # anarchy:args=[--services-only|--reboot-only]
 
-kernel_modules_path="${ANARCHY_KERNEL_MODULES_PATH:-/usr/lib/modules}"
-
 mode="${1:-all}"
 case "$mode" in
   all|--services-only|--reboot-only) ;;
   *) echo "Unknown restart phase: $mode" >&2; exit 2 ;;
 esac
 
-echo
 confirm_reboot() {
+  echo
   if [[ ${ANARCHY_UPDATE_UNATTENDED:-0} == "1" ]]; then
     echo "$(anarchy-i18n update.rebootLater "$1" "anarchy-system reboot")"
   elif gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$1"; then
@@ -21,32 +19,20 @@ confirm_reboot() {
   fi
 }
 
+staged_image_present() {
+  anarchy-cmd-present bootc || return 1
+
+  local status_json
+  status_json=$(bootc status --format json 2>/dev/null) || {
+    (( EUID != 0 )) && status_json=$(sudo -n bootc status --format json 2>/dev/null) || return 1
+  }
+
+  jq -e '.status.staged != null' <<<"$status_json" >/dev/null 2>&1
+}
+
 if [[ $mode != "--services-only" ]]; then
-  running_kernel=$(uname -r)
-  kernel_updated=true
-
-  # Every kernel package owns modules.builtin; Arch Linux ARM's ships no vmlinuz here (#12440).
-  if [[ -f $kernel_modules_path/$running_kernel/modules.builtin ]] &&
-    pacman -Qo -- "$kernel_modules_path/$running_kernel/modules.builtin" &>/dev/null; then
-    kernel_updated=false
-  fi
-
-  if [[ $kernel_updated == "true" ]]; then
-    confirm_reboot "$(anarchy-i18n update.kernelReboot)"
-  elif [[ -f $HOME/.local/state/anarchy/reboot-required ]]; then
+  if staged_image_present || [[ -f $HOME/.local/state/anarchy/reboot-required ]]; then
     confirm_reboot "$(anarchy-i18n update.rebootRequired)"
-  fi
-
-  hyprland_updated=false
-  while IFS= read -r hyprland_pid; do
-    [[ -n $hyprland_pid ]] || continue
-    if [[ $(readlink "/proc/$hyprland_pid/exe" 2>/dev/null) == *"(deleted)"* ]]; then
-      hyprland_updated=true
-      break
-    fi
-  done < <(pgrep -x Hyprland 2>/dev/null)
-  if [[ $hyprland_updated == "true" ]]; then
-    confirm_reboot "$(anarchy-i18n update.hyprlandReboot)"
   fi
 fi
 

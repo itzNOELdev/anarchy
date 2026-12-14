@@ -9,95 +9,73 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 stub_bin="$test_tmp/bin"
 git_log="$test_tmp/git.log"
-mkdir -p "$stub_bin"
+bootc_log="$test_tmp/bootc.log"
+mkdir -p "$stub_bin" "$test_tmp/home"
 
-cat >"$stub_bin/checkupdates" <<'SH'
+cat >"$stub_bin/bootc" <<'SH'
 #!/bin/bash
-case "${TEST_CHECKUPDATES:-updates}" in
-  updates)
-    printf 'linux 6.1-1 -> 6.1-2\nanarchy 4.0.0-1 -> 4.0.1-1\nanarchy-settings 4.0.0-1 -> 4.0.1-1\nanarchy-dev 4.1.0-1 -> 4.1.1-1\nanarchy-settings-dev 4.1.0-1 -> 4.1.1-1\n'
+printf '%s\n' "$*" >>"$TEST_BOOTC_LOG"
+[[ $1 == "upgrade" && ${2:-} == "--check" ]] || exit 2
+case "${TEST_BOOTC_CHECK:-current}" in
+  update)
+    printf 'Update available: ostree-image-signed:docker://ghcr.io/ferret-linux/anarchy:latest\n'
     exit 0
     ;;
-  none)
-    exit 2
+  current)
+    printf 'No changes in ostree-image-signed:docker://ghcr.io/ferret-linux/anarchy:latest\n'
+    exit 0
     ;;
   fail)
-    echo "check failed" >&2
+    echo "error: network unreachable" >&2
     exit 1
     ;;
 esac
 SH
-chmod +x "$stub_bin/checkupdates"
+chmod +x "$stub_bin/bootc"
 
-cat >"$stub_bin/pacman" <<'SH'
+cat >"$stub_bin/sudo" <<'SH'
 #!/bin/bash
-case "$1" in
-  -Qq)
-    case "${TEST_INSTALLED_PACKAGE:-anarchy}" in
-      anarchy)
-        [[ $2 == "anarchy" ]]; exit $?
-        ;;
-      anarchy-dev)
-        [[ $2 == "anarchy-dev" ]]; exit $?
-        ;;
-      both)
-        [[ $2 == "anarchy" || $2 == "anarchy-dev" ]]; exit $?
-        ;;
-      none)
-        exit 1
-        ;;
-    esac
-    ;;
-esac
-exit 0
+[[ ${1:-} == "-n" ]] && shift
+if [[ ${1:-} == "bootc" ]]; then
+  shift
+  exec "$STUB_BIN/bootc" "$@"
+fi
+exit 1
 SH
-chmod +x "$stub_bin/pacman"
+chmod +x "$stub_bin/sudo"
 
 cat >"$stub_bin/git" <<'SH'
 #!/bin/bash
-
 printf '%s\n' "$*" >>"$TEST_GIT_LOG"
-
 [[ $1 == "-C" ]] || exit 1
 shift 2
-
 case "$1" in
   fetch)
     [[ ${TEST_GIT_FETCH:-ok} == "ok" ]]
     ;;
   rev-parse)
     case "$2" in
-      --is-inside-work-tree)
-        [[ ${TEST_GIT_CHECKOUT:-yes} == "yes" ]] || exit 1
-        echo true
-        ;;
       --abbrev-ref)
-        [[ ${TEST_GIT_UPSTREAM:-origin/quattro} != "none" ]] || exit 1
-        echo "${TEST_GIT_UPSTREAM:-origin/quattro}"
+        [[ ${TEST_GIT_UPSTREAM:-origin/main} != "none" ]] || exit 1
+        echo "${TEST_GIT_UPSTREAM:-origin/main}"
         ;;
-      *)
-        exit 1
-        ;;
+      *) exit 1 ;;
     esac
     ;;
   rev-list)
     echo "${TEST_GIT_BEHIND:-0}"
     ;;
-  *)
-    exit 1
-    ;;
+  *) exit 1 ;;
 esac
 SH
 chmod +x "$stub_bin/git"
 
-# Most cases describe a system that has been through anarchy update once.
-mkdir -p "$test_tmp/home/.local/state/anarchy/done"
-touch "$test_tmp/home/.local/state/anarchy/done/first-update"
-
 run_checker() {
   ANARCHY_PATH="${TEST_ANARCHY_PATH:-/usr/share/anarchy}" \
     HOME="${TEST_HOME:-$test_tmp/home}" \
+    STUB_BIN="$stub_bin" \
     TEST_GIT_LOG="$git_log" \
+    TEST_BOOTC_LOG="$bootc_log" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     "$ROOT/bin/anarchy-update-available"
 }
@@ -120,111 +98,52 @@ capture_checker() {
 stdout="$test_tmp/stdout"
 stderr="$test_tmp/stderr"
 
-if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=anarchy; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 0 ]] || fail "update checker exits successfully when anarchy update is available"
-grep -q '^anarchy ' "$stdout" || fail "update checker prints anarchy updates"
-! grep -q '^anarchy-settings ' "$stdout" || fail "update checker ignores anarchy-settings updates"
-! grep -q '^linux ' "$stdout" || fail "update checker ignores non-Anarchy package updates"
-! grep -q '^anarchy-dev ' "$stdout" || fail "update checker ignores anarchy-dev when anarchy is installed"
-pass "update checker detects installed anarchy package updates"
+# 1. bootc upgrade --check reports an available image update.
+: >"$bootc_log"
+if capture_checker "$stdout" "$stderr" TEST_BOOTC_CHECK=update; then status=0; else status=$?; fi
+[[ $status -eq 0 ]] || fail "update checker exits 0 when bootc upgrade --check sees an update"
+grep -q '^Update available:' "$stdout" || fail "update checker prints bootc update line" "$(cat "$stdout")"
+grep -Fx 'upgrade --check' "$bootc_log" >/dev/null || fail "update checker calls bootc upgrade --check"
+pass "update checker uses bootc upgrade --check to detect image updates"
 
-if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=anarchy-dev; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 0 ]] || fail "update checker exits successfully when anarchy-dev update is available"
-grep -q '^anarchy-dev ' "$stdout" || fail "update checker prints anarchy-dev updates"
-! grep -q '^anarchy-settings-dev ' "$stdout" || fail "update checker ignores anarchy-settings-dev updates"
-! grep -q '^anarchy ' "$stdout" || fail "update checker ignores anarchy when anarchy-dev is installed"
-pass "update checker detects installed anarchy-dev package updates"
+# 2. bootc upgrade --check reports up-to-date when no changes exist.
+if capture_checker "$stdout" "$stderr" TEST_BOOTC_CHECK=current; then status=0; else status=$?; fi
+[[ $status -eq 1 ]] || fail "update checker exits 1 when image is current"
+grep -q '^Anarchy is up to date$' "$stdout" || fail "update checker reports up to date" "$(cat "$stdout")"
+pass "update checker exits non-zero when bootc reports no changes"
 
-if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=both; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 0 ]] || fail "update checker prefers anarchy-dev when both packages are installed"
-grep -q '^anarchy-dev ' "$stdout" || fail "update checker prints anarchy-dev when both packages are installed"
-! grep -q '^anarchy ' "$stdout" || fail "update checker ignores anarchy when anarchy-dev is installed"
-pass "update checker prefers anarchy-dev over anarchy"
+# 3. Failing bootc check does not falsely report available updates.
+if capture_checker "$stdout" "$stderr" TEST_BOOTC_CHECK=fail; then status=0; else status=$?; fi
+[[ $status -eq 1 ]] || fail "update checker exits 1 when bootc upgrade --check fails"
+pass "update checker exits non-zero when bootc check fails"
 
-if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=none; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 1 ]] || fail "update checker exits non-zero when no Anarchy package is installed"
-[[ ! -s $stderr ]] || fail "update checker is quiet when no Anarchy package is installed"
-pass "update checker ignores systems without anarchy or anarchy-dev installed"
-
-if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=anarchy; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 1 ]] || fail "update checker exits non-zero when no updates are available"
-grep -q '^Anarchy is up to date$' "$stdout" || fail "update checker prints up-to-date message"
-pass "update checker reports up-to-date Anarchy packages"
-
+# 4. Dev checkout commits still report via git when ANARCHY_PATH != /usr/share/anarchy.
 : >"$git_log"
 if capture_checker "$stdout" "$stderr" \
-  TEST_CHECKUPDATES=none \
-  TEST_INSTALLED_PACKAGE=none \
+  TEST_BOOTC_CHECK=current \
   TEST_ANARCHY_PATH="$test_tmp/checkout" \
-  TEST_GIT_BEHIND=2; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 0 ]] || fail "update checker exits successfully when dev commits are available"
-grep -Fx 'anarchy-dev-checkout 2 new commits on origin/quattro' "$stdout" >/dev/null ||
+  TEST_GIT_BEHIND=2; then status=0; else status=$?; fi
+[[ $status -eq 0 ]] || fail "update checker exits 0 when dev checkout has new commits"
+grep -Fx 'anarchy-dev-checkout 2 new commits on origin/main' "$stdout" >/dev/null ||
   fail "update checker reports available dev commits" "$(cat "$stdout")"
 grep -Fx -- "-C $test_tmp/checkout fetch --quiet" "$git_log" >/dev/null ||
-  fail "update checker fetches the dev checkout upstream" "$(cat "$git_log")"
+  fail "update checker fetches dev checkout upstream"
 pass "update checker detects new commits in the dev checkout"
 
 if capture_checker "$stdout" "$stderr" \
-  TEST_CHECKUPDATES=none \
-  TEST_INSTALLED_PACKAGE=none \
+  TEST_BOOTC_CHECK=current \
   TEST_ANARCHY_PATH="$test_tmp/checkout" \
-  TEST_GIT_BEHIND=0; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 1 ]] || fail "update checker exits non-zero when the dev checkout is current"
-grep -q '^Anarchy is up to date$' "$stdout" || fail "update checker reports a current dev checkout"
+  TEST_GIT_BEHIND=0; then status=0; else status=$?; fi
+[[ $status -eq 1 ]] || fail "update checker exits 1 when dev checkout and image are current"
 pass "update checker ignores a current dev checkout"
 
 if capture_checker "$stdout" "$stderr" \
-  TEST_CHECKUPDATES=none \
-  TEST_INSTALLED_PACKAGE=none \
+  TEST_BOOTC_CHECK=current \
   TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=1 \
-  TEST_GIT_FETCH=fail; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 0 ]] || fail "update checker uses cached upstream state when fetch fails"
-grep -Fx 'anarchy-dev-checkout 1 new commit on origin/quattro' "$stdout" >/dev/null ||
-  fail "update checker reports cached dev commits after a fetch failure" "$(cat "$stdout")"
-[[ ! -s $stderr ]] || fail "update checker keeps dev fetch failures quiet" "$(cat "$stderr")"
+  TEST_GIT_FETCH=fail; then status=0; else status=$?; fi
+[[ $status -eq 0 ]] || fail "update checker uses cached state on git fetch failure"
+grep -Fx 'anarchy-dev-checkout 1 new commit on origin/main' "$stdout" >/dev/null ||
+  fail "update checker reports cached dev commits after fetch failure" "$(cat "$stdout")"
+[[ ! -s $stderr ]] || fail "update checker keeps git fetch failure quiet" "$(cat "$stderr")"
 pass "update checker uses cached dev state when fetching is unavailable"
-
-if capture_checker "$stdout" "$stderr" \
-  TEST_CHECKUPDATES=updates \
-  TEST_INSTALLED_PACKAGE=anarchy \
-  TEST_HOME="$test_tmp/fresh-home"; then
-  status=0
-else
-  status=$?
-fi
-[[ $status -eq 0 ]] || fail "update checker reports package updates before the first anarchy update"
-grep -q '^linux ' "$stdout" || fail "update checker counts any package before the first anarchy update" "$(cat "$stdout")"
-pass "update checker counts any package update before the first anarchy update"

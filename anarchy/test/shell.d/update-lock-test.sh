@@ -60,16 +60,13 @@ for command in \
   anarchy-toggle-idle \
   pkexec \
   systemd-inhibit \
-  anarchy-update-pkg-prune \
-  anarchy-update-dev \
-  anarchy-update-keyring \
-  anarchy-update-system-pkgs \
-  anarchy-update-aur-pkgs \
-  anarchy-restart-browser \
+  anarchy-update-image \
+  anarchy-update-flatpak \
+  anarchy-update-brew \
   anarchy-update-mise \
-  anarchy-update-orphan-pkgs \
+  anarchy-update-firmware \
+  anarchy-restart-browser \
   anarchy-hook \
-  anarchy-update-analyze-logs \
   anarchy-restart-shell \
   anarchy-shell \
   anarchy-update-restart; do
@@ -85,7 +82,7 @@ ln -s ../bin/systemd-inhibit "$SUDO_TEST_ROOT/mock/systemd-inhibit"
 # anarchy-update should hold the lock before its first step, so a second update
 # cannot even enter it.
 update_started_marker="$test_tmp/update-first-step-started"
-write_stub anarchy-update-pkg-prune 'echo started >"$TEST_MARKER"; sleep 0.8; exit 0'
+write_stub anarchy-update-image 'echo started >"$TEST_MARKER"; sleep 0.8; exit 0'
 
 ANARCHY_UPDATE_LOGGED=1 TEST_MARKER="$update_started_marker" run_with_lock_env "$SUDO_TEST_ROOT/bin/anarchy-update" -y >"$test_tmp/update-first.out" 2>&1 &
 update_pid=$!
@@ -127,9 +124,9 @@ pass "update lock PID is diagnostic and survives rejected contenders"
 # later update.
 inhibit_pid_file="$test_tmp/inhibit-pid"
 keyring_marker="$test_tmp/keyring-started"
-write_stub anarchy-update-pkg-prune 'exit 0'
+write_stub anarchy-update-image 'exit 0'
 write_stub systemd-inhibit '[[ -z ${INHIBIT_PID_FILE:-} ]] || echo "$$" >"$INHIBIT_PID_FILE"; while [[ $1 == --* ]]; do shift; done; exec "$@"'
-write_stub anarchy-update-keyring 'echo started >"$TEST_MARKER"; sleep 1; exit 0'
+write_stub anarchy-update-flatpak 'echo started >"$TEST_MARKER"; sleep 1; exit 0'
 
 ANARCHY_UPDATE_LOGGED=1 TEST_MARKER="$keyring_marker" INHIBIT_PID_FILE="$inhibit_pid_file" \
   run_with_lock_env "$SUDO_TEST_ROOT/bin/anarchy-update" -y >"$test_tmp/update-inhibit.out" 2>&1 &
@@ -296,8 +293,8 @@ fi
 
 # Update-owned Stay Awake state must be cleared before the restart helper can
 # reboot the machine, rather than relying on an EXIT trap during shutdown.
-write_stub anarchy-update-pkg-prune 'exit 0'
-write_stub anarchy-update-keyring 'exit 0'
+write_stub anarchy-update-image 'exit 0'
+write_stub anarchy-update-flatpak 'exit 0'
 write_stub anarchy-toggle-idle '
 state_file="$SUDO_TEST_HOME/.local/state/anarchy/indicators/stay-awake"
 case "$1" in
@@ -342,7 +339,7 @@ pid=$!
 printf "%s %s\n" "$pid" "$(awk '\''{ print $22 }'\'' /proc/$pid/stat)" >"$state/inhibit-pid"
 printf "%s:1:1\n" "$$" >"$state/idle-owner"
 /usr/bin/cp "$state/idle-owner" "$SUDO_TEST_HOME/.local/state/anarchy/indicators/stay-awake"'
-write_stub anarchy-update-system-pkgs '
+write_stub anarchy-update-image '
 /usr/bin/cp "$INHIBITOR_AFTER_UPGRADE" "$ANARCHY_PATH/bin/anarchy-update-stay-awake"'
 write_stub anarchy-update-restart '
 if [[ $1 == "--reboot-only" ]]; then

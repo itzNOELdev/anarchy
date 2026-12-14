@@ -4,314 +4,249 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 source "$SHELL_TEST_DIR/fixtures/sudo-boundary-test.sh"
-copy_boundary_file bin/anarchy-update
-test_tmp="$boundary_tmp"
-mkdir -p "$test_tmp/run/systemd/system"
-sed -i \
-  -e "s#/tmp/anarchy-update\.log#$test_tmp/update.log#" \
-  -e "s#/run/systemd/system#$test_tmp/run/systemd/system#g" \
-  "$SUDO_TEST_ROOT/bin/anarchy-update"
-stub_bin="$SUDO_TEST_ROOT/bin"
 
-# Every step anarchy-update runs, recorded in order with the unattended flag it
-# was handed. One of them can be told to fail. anarchy-update-available is here
-# so a recheck after the update would show up as an unexpected step.
-steps=(
-  anarchy-update-lock
-  anarchy-update-requires-free-space
-  anarchy-update-confirm
-  anarchy-update-pkg-prune
-  anarchy-update-stay-awake
-  anarchy-update-dev
-  anarchy-update-keyring
-  anarchy-update-system-pkgs
-  anarchy-hook
-  anarchy-update-aur-pkgs
-  anarchy-restart-browser
-  anarchy-update-mise
-  anarchy-update-orphan-pkgs
-  anarchy-update-analyze-logs
-  anarchy-done
-  anarchy-shell
-  anarchy-update-available
-  anarchy-update-restart
-)
-
-for step in "${steps[@]}"; do
-  rm -f "$stub_bin/$step"
-  cat >"$stub_bin/$step" <<'STUB'
-#!/bin/bash
-step=${0##*/}
-printf '%s unattended=%s\n' "$step" "${ANARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
-if [[ ${0##*/} == "anarchy-update-orphan-pkgs" ]]; then
-  printf '%s\n' "$@" >"$STEP_LOG.orphan-args"
-fi
-if [[ ${0##*/} == "anarchy-shell" ]]; then
-  printf '%s\n' "$*" >"$STEP_LOG.shell-args"
-fi
-if [[ ${0##*/} == "anarchy-update-analyze-logs" ]]; then
-  printf '%s\n' "$*" >"$STEP_LOG.analyze-args"
-fi
-[[ ${FAILING_STEP:-} != "${0##*/}" ]] || exit 1
-STUB
-  chmod +x "$stub_bin/$step"
+for cmd in \
+  anarchy-cmd-present \
+  anarchy-cmd-missing \
+  anarchy-update \
+  anarchy-update-image \
+  anarchy-update-flatpak \
+  anarchy-update-brew \
+  anarchy-update-mise \
+  anarchy-update-firmware \
+  anarchy-update-restart \
+  anarchy-update-lock \
+  anarchy-update-confirm; do
+  rm -f "$SUDO_TEST_ROOT/bin/$cmd"
+  copy_boundary_file "bin/$cmd"
 done
 
-# ANARCHY_UPDATE_LOGGED stands in for the script(1) wrapper the update re-execs
-# itself under; the stubbed lock reports itself already held.
+test_tmp="$boundary_tmp"
+export XDG_RUNTIME_DIR="$test_tmp/runtime"
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+unset ANARCHY_UPDATE_LOGGED ANARCHY_UPDATE_LOCK_FD
+stub_bin="$SUDO_TEST_ROOT/bin"
+state_flag_dir="$test_tmp/flags"
+mkdir -p "$state_flag_dir"
+
+for helper in anarchy-hook anarchy-restart-browser anarchy-restart-shell anarchy-done anarchy-shell anarchy-state anarchy-system; do
+  rm -f "$stub_bin/$helper"
+  cat >"$stub_bin/$helper" <<'SH'
+#!/bin/bash
+printf '%s %s\n' "${0##*/}" "$*" >>"$CALL_LOG"
+exit 0
+SH
+  chmod +x "$stub_bin/$helper"
+done
+
+rm -f "$stub_bin/anarchy-update-confirm"
+cat >"$stub_bin/anarchy-update-confirm" <<'SH'
+#!/bin/bash
+printf 'confirm\n' >>"$CALL_LOG"
+[[ ${TEST_CONFIRM:-yes} == "yes" ]]
+SH
+chmod +x "$stub_bin/anarchy-update-confirm"
+
+rm -f "$stub_bin/anarchy-update-stay-awake"
+cat >"$stub_bin/anarchy-update-stay-awake" <<'SH'
+#!/bin/bash
+printf 'stay-awake %s\n' "$*" >>"$CALL_LOG"
+exit 0
+SH
+chmod +x "$stub_bin/anarchy-update-stay-awake"
+
+rm -f "$stub_bin/gum"
+cat >"$stub_bin/gum" <<'SH'
+#!/bin/bash
+printf 'gum %s\n' "$*" >>"$CALL_LOG"
+[[ ${TEST_GUM_CONFIRM:-no} == "yes" ]]
+SH
+chmod +x "$stub_bin/gum"
+
+# Fake external package/image managers: bootc, flatpak, brew, mise, fwupdmgr.
+cat >"$stub_bin/bootc" <<'SH'
+#!/bin/bash
+printf 'bootc %s\n' "$*" >>"$CALL_LOG"
+case "$1" in
+  upgrade)
+    if [[ ${TEST_BOOTC_FAIL:-0} == "1" ]]; then
+      exit 1
+    fi
+    if [[ ${TEST_BOOTC_STAGE:-0} == "1" ]]; then
+      : >"$FLAG_DIR/bootc-staged"
+      printf 'Staged update\n'
+    else
+      printf 'No changes in current image\n'
+    fi
+    ;;
+  status)
+    if [[ -e $FLAG_DIR/bootc-staged ]] || [[ ${TEST_BOOTC_ALREADY_STAGED:-0} == "1" ]]; then
+      printf '{"status":{"staged":{"image":{"image":{"imageDigest":"sha256:new"}}}}}\n'
+    else
+      printf '{"status":{"staged":null}}\n'
+    fi
+    ;;
+  *)
+    exit 1
+    ;;
+esac
+SH
+
+cat >"$stub_bin/flatpak" <<'SH'
+#!/bin/bash
+printf 'flatpak %s\n' "$*" >>"$CALL_LOG"
+case "$1" in
+  list)
+    if [[ -e $FLAG_DIR/flatpak-updated ]]; then
+      printf 'app.One\tcommit2\n'
+    else
+      printf 'app.One\tcommit1\n'
+    fi
+    ;;
+  update)
+    [[ ${TEST_FLATPAK_FAIL:-0} != "1" ]] || exit 1
+    if [[ ${TEST_FLATPAK_UPDATE:-0} == "1" ]]; then
+      : >"$FLAG_DIR/flatpak-updated"
+      printf 'Updating app.One\n'
+    else
+      printf 'Nothing to do.\n'
+    fi
+    ;;
+esac
+SH
+
+cat >"$stub_bin/brew" <<'SH'
+#!/bin/bash
+printf 'brew %s\n' "$*" >>"$CALL_LOG"
+case "$1" in
+  update)
+    [[ ${TEST_BREW_FAIL:-0} != "1" ]]
+    ;;
+  outdated)
+    [[ ${TEST_BREW_UPDATE:-0} == "1" ]] && printf 'cloudflared\n' || true
+    ;;
+  upgrade)
+    [[ ${TEST_BREW_FAIL:-0} != "1" ]] || exit 1
+    if [[ ${TEST_BREW_UPDATE:-0} == "1" ]]; then
+      printf '==> Upgrading cloudflared\n'
+    fi
+    ;;
+esac
+SH
+
+cat >"$stub_bin/mise" <<'SH'
+#!/bin/bash
+printf 'mise %s\n' "$*" >>"$CALL_LOG"
+[[ ${TEST_MISE_FAIL:-0} != "1" ]] || exit 1
+if [[ ${TEST_MISE_UPDATE:-0} == "1" ]]; then
+  printf 'mise bun@latest installed\n'
+else
+  printf 'mise all tools are up to date\n'
+fi
+SH
+
+cat >"$stub_bin/fwupdmgr" <<'SH'
+#!/bin/bash
+printf 'fwupdmgr %s\n' "$*" >>"$CALL_LOG"
+case "$1" in
+  refresh)
+    [[ ${TEST_FWUPD_FAIL:-0} != "1" ]]
+    ;;
+  update)
+    if [[ ${TEST_FWUPD_FAIL:-0} == "1" ]]; then
+      exit 1
+    elif [[ ${TEST_FWUPD_UPDATE:-0} == "1" ]]; then
+      printf 'Successfully installed firmware update\n'
+      exit 0
+    else
+      printf 'No upgrades\n'
+      exit 2
+    fi
+    ;;
+esac
+SH
+
+chmod +x "$stub_bin"/{bootc,flatpak,brew,mise,fwupdmgr}
+
+# Keep optional brew out unless tests put fake brew first on PATH.
+alt_no_brew="$test_tmp/alt-bin"
+mkdir -p "$alt_no_brew"
+for cmd in "$stub_bin"/*; do
+  name=${cmd##*/}
+  [[ $name == "brew" ]] && continue
+  ln -sf "$cmd" "$alt_no_brew/$name"
+done
+
 run_update() {
-  : >"$test_tmp/steps"
-  STEP_LOG="$test_tmp/steps" \
-    FAILING_STEP="${FAILING_STEP:-}" \
+  rm -rf "$state_flag_dir" && mkdir -p "$state_flag_dir"
+  : >"$test_tmp/calls"
+  CALL_LOG="$test_tmp/calls" \
+    FLAG_DIR="$state_flag_dir" \
+    ANARCHY_BREW_PREFIX="$test_tmp/no-brew" \
     ANARCHY_UPDATE_LOGGED=1 \
-    PATH="$stub_bin:$PATH" \
+    HOME="$SUDO_TEST_HOME" \
+    PATH="${TEST_PATH_PREFIX:-$stub_bin}:/usr/bin:/bin" \
     "$SUDO_TEST_ROOT/bin/anarchy-update" "$@" >"$test_tmp/out" 2>"$test_tmp/err"
 }
 
-steps_run() {
-  cut -d' ' -f1 "$test_tmp/steps"
-}
-
-# Every step of a whole update, in order. $1 asks for the one a person confirms.
-# Stay Awake bookends the work, so it is here twice.
-expected_steps() {
-  printf '%s\n' \
-    anarchy-update-lock \
-    anarchy-update-requires-free-space \
-    ${1:+anarchy-update-confirm} \
-    anarchy-update-pkg-prune \
-    anarchy-update-stay-awake \
-    anarchy-update-dev \
-    anarchy-update-keyring \
-    anarchy-update-system-pkgs \
-    anarchy-update-orphan-pkgs \
-    anarchy-update-analyze-logs \
-    anarchy-done \
-    anarchy-shell \
-    anarchy-update-restart \
-    anarchy-hook \
-    anarchy-update-mise \
-    anarchy-update-aur-pkgs \
-    anarchy-restart-browser \
-    anarchy-update-stay-awake \
-    anarchy-update-restart
-}
-
-run_update -y || fail "an update where everything works reports a failure"
-diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
-  fail "an update where everything works does not run every step in order" "$(cat "$test_tmp/order")"
-pass "an update where every step works runs all of them, in order"
-[[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "an unattended update approves orphan removal"
-pass "an unattended update approves orphan removal"
-[[ $(cat "$test_tmp/steps.shell-args") == "-q anarchy.system-update clear" ]] ||
-  fail "a finished update clears the shell update indicator" "$(cat "$test_tmp/steps.shell-args")"
-pass "a finished update clears the shell update indicator without rechecking"
-
-# A channel switch logs its own package transactions first; the log check reads
-# only what came after them.
-printf 'channel switch output\n' >"$test_tmp/update.log"
-run_update -y || fail "an update after a channel switch reports a failure"
-[[ $(cat "$test_tmp/steps.analyze-args") == "$(stat -c %s "$test_tmp/update.log")" ]] ||
-  fail "the log check starts where the update's own output does" "$(cat "$test_tmp/steps.analyze-args")"
-rm "$test_tmp/update.log"
-run_update -y || fail "an update without a log reports a failure"
-[[ $(cat "$test_tmp/steps.analyze-args") == "0" ]] || fail "without a log the check reads from the start"
-pass "the update hands the log check the offset its own output starts at"
-
-analyzer_bin="$test_tmp/analyzer-bin"
-mkdir -p "$analyzer_bin"
-sed "s#/tmp/anarchy-update\.log#$test_tmp/analyze.log#" "$ROOT/bin/anarchy-update-analyze-logs" >"$analyzer_bin/anarchy-update-analyze-logs"
-grep -qF "$test_tmp/analyze.log" "$analyzer_bin/anarchy-update-analyze-logs" && ! grep -qF /tmp/anarchy-update.log "$analyzer_bin/anarchy-update-analyze-logs" ||
-  fail "the log check under test reads the test's log"
-chmod +x "$analyzer_bin/"*
-analyze() { PATH="$analyzer_bin:$PATH" anarchy-update-analyze-logs "$@"; }
-build="(4/9) Updating linux initcpios..."
-printf '%s\n' "$build" "==> Initcpio image generation successful" >"$test_tmp/analyze.log"
-switch_end=$(stat -c %s "$test_tmp/analyze.log")
-printf '%s\n' "$build" "==> ERROR: module not found" >>"$test_tmp/analyze.log"
-[[ $(analyze "$switch_end") == *"may have failed"* ]] || fail "a channel switch's successful build hides the update's failed one"
-printf '%s\n' "$build" "==> ERROR: module not found" >"$test_tmp/analyze.log"
-for start in "" 999999 "a[0]"; do
-  [[ $(analyze "$start") == *"may have failed"* ]] || fail "an unusable offset (${start:-none}) does not read the whole log"
+# 1. test_all_current_exits_0
+run_update -y || fail "all-current update should exit 0" "out=$(cat "$test_tmp/out") err=$(cat "$test_tmp/err")"
+for line in \
+  "  image: current" \
+  "  flatpak: current" \
+  "  brew: current" \
+  "  mise: current" \
+  "  firmware: current"; do
+  grep -Fx "$line" "$test_tmp/out" >/dev/null || fail "missing summary line '$line'" "$(cat "$test_tmp/out")"
 done
-pass "the log check reads only the update's own output, or all of it without a usable offset"
+! grep -q '^gum ' "$test_tmp/calls" || fail "all-current update must not prompt for reboot"
+! grep -q 'update\.rebootLater' "$test_tmp/out" || fail "all-current update must not print reboot notice"
+pass "all-current update reports every step current, skips reboot prompt, and exits 0"
 
-grep -q '^anarchy-update-system-pkgs unattended=1$' "$test_tmp/steps" ||
-  fail "-y does not mark the update unattended"
-run_update </dev/null || fail "a confirmed update reports a failure"
-diff <(expected_steps confirmed) <(steps_run) >"$test_tmp/order" ||
-  fail "a confirmed update runs a different set of steps" "$(cat "$test_tmp/order")"
-grep -q '^anarchy-update-system-pkgs unattended=$' "$test_tmp/steps" ||
-  fail "an update a person confirmed is treated as unattended"
-pass "-y is what marks an update unattended, not the update itself"
-[[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "a confirmed update approves orphan removal"
-pass "a confirmed update approves orphan removal"
-
-# Later steps assume the upgraded packages, so the update stops where the
-# packages did.
-if FAILING_STEP=anarchy-update-system-pkgs run_update -y; then
-  fail "an update whose packages did not upgrade passes for a whole one"
+# 2. test_partial_failure_reports_both
+if TEST_FLATPAK_FAIL=1 TEST_BOOTC_STAGE=1 run_update; then
+  fail "partial failure must exit non-zero"
 fi
-for step in anarchy-hook anarchy-update-aur-pkgs anarchy-update-restart; do
-  if grep -q "^$step " "$test_tmp/steps"; then
-    fail "a blocked package upgrade still runs $step"
-  fi
-done
-pass "a blocked package upgrade stops the update before later steps"
+grep -Fx '  image: updated' "$test_tmp/out" >/dev/null || fail "partial failure must report staged image" "$(cat "$test_tmp/out")"
+grep -Fx '  flatpak: failed' "$test_tmp/out" >/dev/null || fail "partial failure must report failed flatpak" "$(cat "$test_tmp/out")"
+grep -Fx '  brew: current' "$test_tmp/out" >/dev/null || fail "later steps must still run after flatpak failure" "$(cat "$test_tmp/calls")"
+grep -Fx '  mise: current' "$test_tmp/out" >/dev/null || fail "mise must still run after flatpak failure"
+grep -Fx '  firmware: current' "$test_tmp/out" >/dev/null || fail "firmware must still run after flatpak failure"
+grep -q '^gum confirm' "$test_tmp/calls" || fail "staged image still offers reboot even when flatpak fails" "$(cat "$test_tmp/calls")"
+grep -Fx 'anarchy-shell -q anarchy.system-update clear' "$test_tmp/calls" >/dev/null ||
+  fail "succeeded image step clears shell update indicator"
+pass "partial failure continues later steps, reports both image updated and flatpak failed, offers reboot, and exits non-zero"
 
-# Optional tools may fail after system packages have already changed. Finish
-# AUR work and release Stay Awake before offering a reboot.
-FAILING_STEP=anarchy-update-mise run_update -y || fail "a failed mise update prevents system update completion"
-diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
-  fail "a failed mise update skips later update steps" "$(cat "$test_tmp/order")"
-grep -q "anarchy update mise" "$test_tmp/err" || fail "the tool update failure has no retry guidance"
-pass "a mise failure still finishes the update, offers a reboot and explains how to retry"
+# 3. Bootc failure still runs user tools and does not clear update indicator.
+if TEST_BOOTC_FAIL=1 TEST_MISE_UPDATE=1 run_update -y; then
+  fail "bootc failure must exit non-zero"
+fi
+grep -Fx '  image: failed' "$test_tmp/out" >/dev/null || fail "image failure must be reported"
+grep -Fx '  mise: updated' "$test_tmp/out" >/dev/null || fail "later steps must still run when image fails"
+! grep -q '^anarchy-shell -q anarchy\.system-update clear$' "$test_tmp/calls" ||
+  fail "failed image step must not clear shell update indicator"
+pass "image failure skips clearing indicator, still runs remaining steps, and exits non-zero"
 
-FAILING_STEP=anarchy-update-aur-pkgs run_update -y || fail "a failed AUR update prevents system update completion"
-diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
-  fail "a failed AUR update skips later update steps" "$(cat "$test_tmp/order")"
-grep -q "anarchy update aur pkgs" "$test_tmp/err" || fail "the AUR update failure has no retry guidance"
-pass "an AUR failure still finishes the update, offers a reboot and explains how to retry"
+# 4. test_missing_brew_is_skipped
+TEST_PATH_PREFIX="$alt_no_brew" run_update -y || fail "update with missing brew should exit 0"
+grep -Fx '  brew: skipped' "$test_tmp/out" >/dev/null || fail "missing brew must be reported skipped" "$(cat "$test_tmp/out")"
+pass "missing brew is skipped and update succeeds"
 
-# Multiple Hyprland PIDs must not break the deleted-executable reboot check.
-restart_bin="$test_tmp/restart-bin"
-restart_home="$test_tmp/restart-home"
-mkdir -p "$restart_bin" "$restart_home" "$test_tmp/modules/6.14.0-test"
-: >"$test_tmp/modules/6.14.0-test/modules.builtin"
+# 5. test_staged_image_offers_reboot / test_no_staged_image_no_reboot_prompt
+: >"$test_tmp/calls"
+CALL_LOG="$test_tmp/calls" FLAG_DIR="$state_flag_dir" \
+  HOME="$SUDO_TEST_HOME" PATH="$stub_bin:/usr/bin:/bin" \
+  TEST_BOOTC_ALREADY_STAGED=1 \
+  "$SUDO_TEST_ROOT/bin/anarchy-update-restart" --reboot-only >"$test_tmp/restart.out" 2>"$test_tmp/restart.err"
+grep -q '^gum confirm ' "$test_tmp/calls" ||
+  fail "anarchy-update-restart must prompt for reboot when bootc status has staged image" "$(cat "$test_tmp/calls")"
+pass "staged image triggers reboot prompt"
 
-cat >"$restart_bin/uname" <<'SH'
-#!/bin/bash
-printf '6.14.0-test\n'
-SH
-cat >"$restart_bin/pacman" <<'SH'
-#!/bin/bash
-exit 0
-SH
-cat >"$restart_bin/pgrep" <<'SH'
-#!/bin/bash
-printf '101\n202\n'
-SH
-cat >"$restart_bin/readlink" <<'SH'
-#!/bin/bash
-case "$*" in
-  /proc/101/exe) printf '/usr/bin/Hyprland\n' ;;
-  /proc/202/exe) printf '/usr/bin/Hyprland (deleted)\n' ;;
-  *) exit 1 ;;
-esac
-SH
-cat >"$restart_bin/anarchy-i18n" <<'SH'
-#!/bin/bash
-printf '%s\n' "$1"
-SH
-cat >"$restart_bin/gum" <<'SH'
-#!/bin/bash
-printf '%s\n' "$*" >>"$RESTART_PROMPTS"
-exit 1
-SH
-chmod +x "$restart_bin"/*
-
-: >"$test_tmp/restart-prompts"
-HOME="$restart_home" \
-  ANARCHY_KERNEL_MODULES_PATH="$test_tmp/modules" \
-  RESTART_PROMPTS="$test_tmp/restart-prompts" \
-  PATH="$restart_bin:$ROOT/bin:$PATH" \
-  "$ROOT/bin/anarchy-update-restart" --reboot-only >/dev/null
-grep -q "update.hyprlandReboot" "$test_tmp/restart-prompts" ||
-  fail "anarchy-update-restart offers a reboot when a later Hyprland PID runs a deleted binary" "$(cat "$test_tmp/restart-prompts")"
-pass "anarchy-update-restart checks every Hyprland PID for a deleted executable"
-
-# Pause archlinux-keyring-wkd-sync.timer around package operations, wait for an
-# in-flight Type=oneshot run (ActiveState=activating SubState=start) or queued
-# start Job, cancel a pending auto-restart, and restore the timer only when it
-# was active before.
-wkd_log="$test_tmp/wkd-systemctl.log"
-wkd_state="$test_tmp/wkd-state"
-cat >"$stub_bin/systemctl" <<'SH'
-#!/bin/bash
-printf 'systemctl %s\n' "$*" >>"$WKD_LOG"
-case "${1:-}" in
-  is-active)
-    [[ ${WKD_TIMER_ACTIVE:-0} == 1 ]]
-    ;;
-  show)
-    step=0
-    [[ ! -f $WKD_STATE ]] || step=$(<"$WKD_STATE")
-    echo $((step + 1)) >"$WKD_STATE"
-    case "${WKD_SERVICE_MODE:-inactive}" in
-      oneshot-then-done)
-        if (( step == 0 )); then
-          printf 'ActiveState=activating\nSubState=start\nJob=\n'
-        elif (( step == 1 )); then
-          printf 'ActiveState=inactive\nSubState=dead\nJob=42\n'
-        else
-          printf 'ActiveState=inactive\nSubState=dead\nJob=\n'
-        fi
-        ;;
-      auto-restart)
-        printf 'ActiveState=activating\nSubState=auto-restart\nJob=\n'
-        ;;
-      *)
-        printf 'ActiveState=inactive\nSubState=dead\nJob=\n'
-        ;;
-    esac
-    ;;
-  stop|start)
-    printf 'systemctl:%s %s\n' "$1" "$2" >>"$STEP_LOG"
-    if [[ $1 == "start" && ${WKD_START_FAIL_FIRST:-0} == 1 && ! -f $WKD_STATE.started ]]; then
-      touch "$WKD_STATE.started"
-      exit 1
-    fi
-    exit 0
-    ;;
-esac
-SH
-cat >"$stub_bin/sleep" <<'SH'
-#!/bin/bash
-[[ ${1:-} == "1" ]] && exit 0
-exec /usr/bin/sleep "$@"
-SH
-chmod +x "$stub_bin/systemctl" "$stub_bin/sleep"
-
-: >"$wkd_log"
-rm -f "$wkd_state"
-WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=oneshot-then-done \
-  run_update -y || fail "update succeeds after waiting for an active wkd-sync oneshot run"
-stop_line=$(grep -n '^systemctl:stop archlinux-keyring-wkd-sync.timer$' "$test_tmp/steps" | cut -d: -f1 || true)
-keyring_line=$(grep -n '^anarchy-update-keyring ' "$test_tmp/steps" | cut -d: -f1 || true)
-aur_line=$(grep -n '^anarchy-update-aur-pkgs ' "$test_tmp/steps" | cut -d: -f1 || true)
-start_line=$(grep -n '^systemctl:start archlinux-keyring-wkd-sync.timer$' "$test_tmp/steps" | cut -d: -f1 || true)
-[[ -n $stop_line && -n $keyring_line && -n $aur_line && -n $start_line ]] &&
-  (( stop_line < keyring_line && aur_line < start_line )) ||
-  fail "update pauses wkd-sync timer before keyring/package steps and restarts it after AUR" "$(cat "$test_tmp/steps")"
-! grep -qx 'systemctl stop archlinux-keyring-wkd-sync.service' "$wkd_log" ||
-  fail "update waits for an in-flight wkd-sync oneshot run instead of killing it" "$(cat "$wkd_log")"
-(( $(<"$wkd_state") >= 3 )) ||
-  fail "update polled until activating oneshot and queued Job finished" "polls=$(<"$wkd_state")"
-pass "update pauses active wkd-sync timer around package steps, waits for oneshot/job, and restarts timer"
-
-: >"$wkd_log"
-rm -f "$wkd_state"
-WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=0 WKD_SERVICE_MODE=auto-restart \
-  run_update -y || fail "update cancels a pending wkd-sync auto-restart safely"
-grep -qx 'systemctl stop archlinux-keyring-wkd-sync.service' "$wkd_log" ||
-  fail "update stops wkd-sync service when queued in auto-restart" "$(cat "$wkd_log")"
-! grep -qx 'systemctl start archlinux-keyring-wkd-sync.timer' "$wkd_log" ||
-  fail "update never starts wkd-sync timer when it was inactive beforehand" "$(cat "$wkd_log")"
-pass "update cancels pending wkd-sync auto-restart and leaves an inactive timer stopped"
-
-: >"$wkd_log"
-rm -f "$wkd_state" "$wkd_state.started"
-WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=inactive \
-  WKD_START_FAIL_FIRST=1 run_update -y || fail "update still finishes if first timer restart fails"
-(( $(grep -cx 'systemctl start archlinux-keyring-wkd-sync.timer' "$wkd_log") == 2 )) ||
-  fail "cleanup retries restarting wkd-sync timer when the first restart fails" "$(cat "$wkd_log")"
-pass "update retries restarting wkd-sync timer in cleanup if the first restart fails"
-
-: >"$wkd_log"
-rm -f "$wkd_state"
-WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=inactive \
-  FAILING_STEP=anarchy-update-system-pkgs run_update -y && fail "failed system-pkgs should fail update"
-grep -qx 'systemctl start archlinux-keyring-wkd-sync.timer' "$wkd_log" ||
-  fail "update restores a paused wkd-sync timer even when the update fails" "$(cat "$wkd_log")"
-pass "update restores a paused wkd-sync timer on failure"
-
+: >"$test_tmp/calls"
+CALL_LOG="$test_tmp/calls" FLAG_DIR="$state_flag_dir" \
+  HOME="$SUDO_TEST_HOME" PATH="$stub_bin:/usr/bin:/bin" \
+  TEST_BOOTC_ALREADY_STAGED=0 \
+  "$SUDO_TEST_ROOT/bin/anarchy-update-restart" --reboot-only >"$test_tmp/restart.out" 2>"$test_tmp/restart.err"
+! grep -q '^gum ' "$test_tmp/calls" ||
+  fail "anarchy-update-restart must not prompt for reboot when no image is staged" "$(cat "$test_tmp/calls")"
+pass "no staged image leaves reboot unprompted"
