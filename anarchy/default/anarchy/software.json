@@ -90,5 +90,131 @@
     "manager": "installer",
     "ref": "font-maple",
     "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ruby",
+    "name": "Ruby on Rails",
+    "manager": "installer",
+    "ref": "dev-ruby",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "docker-dbs",
+    "name": "Docker DB",
+    "manager": "installer",
+    "ref": "dev-dbs",
+    "operations": ["install"]
+  },
+  {
+    "id": "node",
+    "name": "Node.js",
+    "manager": "mise",
+    "ref": "node@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "bun",
+    "name": "Bun",
+    "manager": "mise",
+    "ref": "bun@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "deno",
+    "name": "Deno",
+    "manager": "mise",
+    "ref": "deno@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "manager": "mise",
+    "ref": "python@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "zig",
+    "name": "Zig",
+    "manager": "installer",
+    "ref": "dev-zig",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "rust",
+    "name": "Rust",
+    "manager": "installer",
+    "ref": "dev-rust",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "java",
+    "name": "Java",
+    "manager": "mise",
+    "ref": "java@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "dotnet",
+    "name": ".NET",
+    "manager": "mise",
+    "ref": "dotnet@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ocaml",
+    "name": "OCaml",
+    "manager": "mise",
+    "ref": "ocaml@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "clojure",
+    "name": "Clojure",
+    "manager": "mise",
+    "ref": "clojure@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "scala",
+    "name": "Scala",
+    "manager": "installer",
+    "ref": "dev-scala",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "php",
+    "name": "PHP",
+    "manager": "installer",
+    "ref": "dev-php",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "laravel",
+    "name": "Laravel",
+    "manager": "installer",
+    "ref": "dev-laravel",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "symfony",
+    "name": "Symfony",
+    "manager": "brew",
+    "ref": "symfony-cli",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "elixir",
+    "name": "Elixir",
+    "manager": "installer",
+    "ref": "dev-elixir",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "manager": "installer",
+    "ref": "dev-phoenix",
+    "operations": ["install", "remove", "update"]
   }
 ]

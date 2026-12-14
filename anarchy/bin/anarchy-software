@@ -91,9 +91,8 @@ mise_tool_pinned() {
 }
 
 is_image_owned() {
-  local pkg=${ENTRY_PACKAGE:-$ENTRY_REF}
   [[ $ENTRY_MANAGER == "image" ]] && return 0
-  if [[ -n $pkg ]] && type -P rpm >/dev/null 2>&1 && rpm -q "$pkg" >/dev/null 2>&1; then
+  if [[ -n $ENTRY_PACKAGE ]] && type -P rpm >/dev/null 2>&1 && rpm -q "$ENTRY_PACKAGE" >/dev/null 2>&1; then
     return 0
   fi
   return 1
@@ -258,8 +257,8 @@ run_remove() {
   mise)
     local tool
     tool=$(mise_tool_key "$ENTRY_REF")
+    cmd=(mise uninstall "$tool" --all)
     mise rm -g "$tool" >/dev/null 2>&1 || true
-    cmd=(mise uninstall --all "$tool")
     ;;
   brew)
     cmd=(brew uninstall "$ENTRY_REF")
