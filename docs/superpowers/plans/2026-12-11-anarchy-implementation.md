@@ -283,7 +283,7 @@ test_reset_backs_up()                     # anarchy-config-reset hypr/looknfeel 
 - Consumes: `/usr/share/anarchy/build-id`.
 - Produces: `anarchy-theme-ensure`: no `~/.local/state/anarchy/current/theme.name` → render `anarchy-theme-default` without writing `theme.name`, and run the activation steps Omarchy's `install/user/theme.sh` ran (fcitx5, Qt, btop link, pi); stamp `current/theme.stamp` differs from `"<build-id> <theme>"` → re-render; selected theme missing from the image and from `~/.config/anarchy/themes` → render the default, notify, keep `theme.name`. Publishes through `anarchy-theme-set`'s staged generation and signals subscribers only after publishing.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
 
 ```bash
 test_first_login_renders_default_without_selection()
@@ -293,8 +293,8 @@ test_missing_builtin_theme_falls_back_visibly()    # notification sent, theme.na
 test_custom_theme_sources_untouched()
 ```
 
-- [ ] **Step 2: Run, expect FAIL. Step 3: Implement. Step 4: Run, expect PASS.** Commit: `"Render the theme for the running image on login"`.
-- [ ] **Step 5: VM check** `test_theme_follows_deployment` in `config-test.sh`: image B changes a built-in theme's colour; upgrade, then `bootc rollback`; the rendered theme matches the running image both ways and `theme.name` survives. Commit: `"Check theme rendering across upgrade and rollback"`.
+- [x] **Step 2: Run, expect FAIL. Step 3: Implement. Step 4: Run, expect PASS.** Commit: `"Render the theme for the running image on login"`.
+- [x] **Step 5: VM check** `test_theme_follows_deployment` in `config-test.sh`: image B changes a built-in theme's colour; upgrade, then `bootc rollback`; the rendered theme matches the running image both ways and `theme.name` survives. Commit: `"Check theme rendering across upgrade and rollback"`.
 
 ### Task 11: NVIDIA config in the -nvidia images
 
