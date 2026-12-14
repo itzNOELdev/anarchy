@@ -63,8 +63,8 @@ fi
 if grep -Fq '/boot/EFI/arch/fwupdx64.efi' "$test_tmp/log"; then
   fail "must not copy unsigned fwupdx64.efi to /boot/EFI/arch" "$(cat "$test_tmp/log")"
 fi
-grep -Fq 'fwupdmgr refresh --force' "$test_tmp/log" ||
-  fail "non-SB refreshes firmware metadata" "$(cat "$test_tmp/log")"
+grep -Fq 'sudo fwupdmgr refresh --force' "$test_tmp/log" ||
+  fail "non-SB refreshes firmware metadata via sudo" "$(cat "$test_tmp/log")"
 grep -Fq 'sudo fwupdmgr update' "$test_tmp/log" ||
   fail "non-SB runs sudo fwupdmgr update" "$(cat "$test_tmp/log")"
 pass "non-Secure-Boot path leaves fwupd config untouched and skips /boot copy"

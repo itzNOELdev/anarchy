@@ -109,7 +109,7 @@ case "$1" in
       : >"$FLAG_DIR/flatpak-updated"
       printf 'Updating app.One\n'
     else
-      printf 'Nothing to do.\n'
+      printf 'Nothing to do.\nUpdating appstream data for remote flathub\n'
     fi
     ;;
 esac

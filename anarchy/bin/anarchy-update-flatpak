@@ -22,9 +22,14 @@ before=$(flatpak list --columns=application,commit 2>/dev/null || true)
 log_file=$(mktemp)
 trap 'rm -f "$log_file"' EXIT
 
+status=0
 set +e
-flatpak update -y 2>&1 | tee "$log_file"
+flatpak update --user -y 2>&1 | tee "$log_file"
 status=${PIPESTATUS[0]}
+if (( status == 0 )) && [[ -n $(flatpak list --system --columns=application 2>/dev/null || true) ]]; then
+  flatpak update --system -y 2>&1 | tee -a "$log_file"
+  status=${PIPESTATUS[0]}
+fi
 set -e
 
 if (( status != 0 )); then
@@ -33,7 +38,7 @@ if (( status != 0 )); then
 fi
 
 after=$(flatpak list --columns=application,commit 2>/dev/null || true)
-if [[ $after != "$before" ]] || grep -qiE '(^|[[:space:]])(updating|installing)[[:space:]]' "$log_file"; then
+if [[ $after != "$before" ]] || grep -qiE '^[[:space:]]*(Updating|Installing)[[:space:]]+(app|runtime)/' "$log_file"; then
   record_status updated
 else
   record_status current

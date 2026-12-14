@@ -39,7 +39,7 @@ if [[ -f $BOOT_STATE ]] && [[ $(awk -F= '$1 == "secure_boot" { v = $2 } END { pr
 fi
 
 set +e
-fwupdmgr refresh --force
+run_as_root fwupdmgr refresh --force
 refresh_status=$?
 set -e
 if (( refresh_status != 0 && refresh_status != 2 )); then
