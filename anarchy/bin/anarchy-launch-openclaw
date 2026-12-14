@@ -16,18 +16,15 @@ if [[ ${1:-} == "--tui" ]]; then
   fi
 fi
 
-# With the package installed and no openclaw command, the package became the
-# seed before this user's OpenClaw moved, as for one installed while waiting
-# for the seed by a route that never ran the migration again. --now sets it up.
-if ! anarchy-cmd-present openclaw && anarchy-pkg-present openclaw; then
+if ! anarchy-cmd-present openclaw; then
   if [[ $tui == "true" ]]; then
     # The agent's terminal closes when this exits, so a failure waits to be read.
-    if ! anarchy-install-openclaw-cli --now; then
+    if ! anarchy-software install openclaw; then
       anarchy-show-done 1
       exit 1
     fi
   else
-    exec anarchy-launch-floating-terminal-with-presentation 'anarchy-install-openclaw-cli --now && anarchy-launch-openclaw'
+    exec anarchy-launch-floating-terminal-with-presentation 'anarchy-software install openclaw && anarchy-launch-openclaw'
   fi
 fi
 

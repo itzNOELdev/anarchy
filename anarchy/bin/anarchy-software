@@ -112,6 +112,11 @@ ensure_manager() {
     }
     return 0
     ;;
+  wip)
+    [[ $op == "status" ]] && return 0
+    echo "anarchy-software: '$ENTRY_NAME' is marked WIP (awaiting ayy repository)" >&2
+    return 2
+    ;;
   brew)
     if type -P brew >/dev/null 2>&1; then
       return 0
@@ -197,6 +202,9 @@ run_status() {
       (( status == 3 )) && return 3
       echo "not installed"
     fi
+    ;;
+  wip)
+    echo "wip"
     ;;
   esac
 }
@@ -307,6 +315,12 @@ status | install | remove)
   op=$1
   lookup_entry "$2" || exit $?
   "run_$op"
+  ;;
+detect)
+  (( $# == 2 )) || { usage; exit 1; }
+  lookup_entry "$2" || exit $?
+  state=$(run_status) || exit $?
+  [[ $state == installed* ]]
   ;;
 *)
   usage

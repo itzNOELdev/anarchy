@@ -67,17 +67,42 @@ cat >"$mock_bin/pi" <<'SH'
 printf '%s\0' pi "$@" >"$ANARCHY_TEST_AGENT_INLINE_LOG"
 SH
 
-cat >"$mock_bin/anarchy-install-ai-cli" <<'SH'
+cat >"$mock_bin/anarchy-software" <<'SH'
 #!/bin/bash
-# Which agents are packages is the real installer's to say.
-[[ $1 == "--package" ]] && exec "$ANARCHY_PATH/bin/anarchy-install-ai-cli" "$@"
+op=${1:-}
+agent=${2:-}
 printf '%s\n' "$*" >>"$ANARCHY_TEST_INSTALL_HISTORY"
-if [[ $1 == "--check" ]]; then
+case "$op" in
+detect)
+  if [[ $agent == "openclaw" ]]; then
+    [[ ${ANARCHY_TEST_OPENCLAW_INSTALLED:-false} == "true" ]]
+    exit
+  fi
   [[ ${ANARCHY_TEST_AGENT_INSTALLED:-false} == "true" ]]
-  exit
-fi
-printf '%s\0' "$@" >"$ANARCHY_TEST_INSTALL_LOG"
-[[ ${ANARCHY_TEST_INSTALL_FAIL:-false} != "true" ]]
+  ;;
+status)
+  jq -e --arg id "$agent" 'any(.[]; .id == $id)' "$ANARCHY_PATH/default/anarchy/software.json" >/dev/null || exit 1
+  if [[ $agent == "openclaw" ]]; then
+    [[ ${ANARCHY_TEST_OPENCLAW_INSTALLED:-false} == "true" ]] && echo "installed (installer)" || echo "not installed"
+  else
+    [[ ${ANARCHY_TEST_AGENT_INSTALLED:-false} == "true" ]] && echo "installed (installer)" || echo "not installed"
+  fi
+  ;;
+install)
+  if [[ $agent == "openclaw" ]]; then
+    printf 'software install openclaw\n' >>"$ANARCHY_TEST_STUB_LOG"
+  else
+    printf '%s\0' "$agent" >"$ANARCHY_TEST_INSTALL_LOG"
+  fi
+  [[ ${ANARCHY_TEST_INSTALL_FAIL:-false} != "true" ]]
+  ;;
+remove)
+  exec "$ANARCHY_PATH/bin/anarchy-software" "$@"
+  ;;
+*)
+  exit 1
+  ;;
+esac
 SH
 
 cat >"$mock_bin/anarchy-menu" <<'SH'
@@ -87,7 +112,7 @@ SH
 
 cat >"$mock_bin/anarchy-pkg-add" <<'SH'
 #!/bin/bash
-echo "Agents install through anarchy-install-ai-cli" >&2
+echo "Agents install through anarchy-software" >&2
 exit 1
 SH
 ln -s anarchy-pkg-add "$mock_bin/anarchy-pkg-aur-add"
@@ -304,7 +329,7 @@ pass "--select makes an installed agent the default without opening it"
 # terminal first; the default changes only once it's there.
 : >"$terminal_log"
 ANARCHY_TEST_AGENT_INSTALLED=false anarchy-default-agent --select claude
-[[ $(tr '\0' ' ' <"$terminal_log") == "anarchy-install-ai-cli claude && anarchy-default-agent --select claude " ]] ||
+[[ $(tr '\0' ' ' <"$terminal_log") == "anarchy-software install claude && anarchy-default-agent --select claude " ]] ||
   fail "--select installs a missing CLI in a terminal" "$(tr '\0' ' ' <"$terminal_log")"
 [[ $(anarchy-default-agent) == "codex" ]] || fail "--select leaves the default until the CLI is installed"
 pass "--select installs a missing CLI before making it the default"
@@ -647,17 +672,7 @@ grep -F "missing is not installed" "$test_tmp/missing-output" >/dev/null ||
   fail "agent launcher explains when the default command is missing"
 pass "agent launcher reports a missing default command"
 
-# OpenClaw is its own self-updating runtime, not a package: choosing it must
-# route through anarchy-install-openclaw-cli.
-# openclaw-cli-test.sh covers the installer itself.
-cat >"$mock_bin/anarchy-install-openclaw-cli" <<'SH'
-#!/bin/bash
-if [[ $1 == "--check" ]]; then
-  [[ ${ANARCHY_TEST_OPENCLAW_INSTALLED:-false} == "true" ]]
-else
-  printf '%s\n' "install-openclaw-cli $*" >>"$ANARCHY_TEST_STUB_LOG"
-fi
-SH
+# OpenClaw is its own self-updating runtime, managed through anarchy-software.
 cat >"$mock_bin/anarchy-launch-openclaw" <<'SH'
 #!/bin/bash
 printf '%s\0' anarchy-launch-openclaw "$@" >"$ANARCHY_TEST_AGENT_INLINE_LOG"
@@ -666,8 +681,7 @@ cat >"$mock_bin/openclaw" <<'SH'
 #!/bin/bash
 exit 0
 SH
-chmod +x "$mock_bin/anarchy-install-openclaw-cli" \
-  "$mock_bin/anarchy-launch-openclaw" "$mock_bin/openclaw"
+chmod +x "$mock_bin/anarchy-launch-openclaw" "$mock_bin/openclaw"
 
 : >"$launch_log"
 : >"$terminal_log"
@@ -679,7 +693,6 @@ mapfile -d '' -t launch_args <"$launch_log"
 [[ ${launch_args[*]} == "--app-id=org.anarchy.agent anarchy-launch-openclaw --tui" ]] ||
   fail "choosing OpenClaw launches its terminal UI"
 [[ ! -s $terminal_log ]] || fail "an installed OpenClaw needs no install terminal"
-[[ ! -s $install_history ]] || fail "OpenClaw never installs as a package"
 pass "choosing OpenClaw uses its runtime and launches its terminal UI"
 
 : >"$terminal_log"
@@ -692,7 +705,7 @@ pass "a missing OpenClaw routes through the install terminal"
 : >"$stub_log"
 : >"$inline_log"
 ANARCHY_TEST_OPENCLAW_INSTALLED=false anarchy-default-agent --install openclaw >/dev/null
-grep -Fx "install-openclaw-cli --now" "$stub_log" >/dev/null ||
+grep -Fx "software install openclaw" "$stub_log" >/dev/null ||
   fail "installing OpenClaw as default agent sets up its runtime"
 mapfile -d '' -t inline_args <"$inline_log"
 [[ ${inline_args[*]} == "anarchy-launch-openclaw --tui" ]] ||
@@ -713,37 +726,17 @@ mapfile -d '' -t launch_args <"$launch_log"
   fail "OpenClaw receives prompts through --message" "argv: ${launch_args[*]}"
 pass "OpenClaw receives prompts through --message"
 
-# With the package and no openclaw command, the launcher sets OpenClaw up, so
-# the agent hands over to it rather than calling OpenClaw missing.
-cat >"$mock_bin/anarchy-pkg-present" <<'SH'
-#!/bin/bash
-[[ " ${ANARCHY_TEST_PACKAGES:-} " == *" $1 "* ]]
-SH
-chmod +x "$mock_bin/anarchy-pkg-present"
-: >"$launch_log"
-ANARCHY_TEST_MISSING_COMMAND=openclaw ANARCHY_TEST_PACKAGES=openclaw anarchy-agent >/dev/null 2>&1 ||
-  fail "OpenClaw's agent launches with the package and no command yet"
-mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.anarchy.agent anarchy-launch-openclaw --tui" ]] ||
-  fail "OpenClaw's agent hands a missing command to its launcher when the package is there" "argv: ${launch_args[*]}"
-: >"$launch_log"
-if ANARCHY_TEST_MISSING_COMMAND=openclaw ANARCHY_TEST_PACKAGES= anarchy-agent >/dev/null 2>&1; then
-  fail "OpenClaw's agent without the package is still missing"
-fi
-[[ ! -s $launch_log ]] || fail "OpenClaw's agent without the package starts nothing"
-pass "OpenClaw's agent hands a missing command to its launcher only when the package is there"
-
 # Removing an agent's CLI leaves its sign-ins, but a default that's gone would
 # leave the AI hotkey with nothing to open, so it asks for a new one.
 applications="$HOME/.local/share/applications"
 mkdir -p "$applications"
 touch "$applications/anarchy-agent-codex.desktop"
 printf '%s\n' codex >"$agent_file"
-anarchy-remove-ai-cli codex
+"$ROOT/default/anarchy/installers/ai-cli-codex.sh" remove
 [[ ! -e $agent_file ]] || fail "removing the default agent's CLI clears the default"
 [[ ! -e $applications/anarchy-agent-codex.desktop ]] || fail "removing an agent's CLI removes its launcher"
 printf '%s\n' claude >"$agent_file"
-anarchy-remove-ai-cli codex
+"$ROOT/default/anarchy/installers/ai-cli-codex.sh" remove
 [[ $(<"$agent_file") == "claude" ]] || fail "removing another agent's CLI keeps the default"
 pass "removing an agent's CLI clears its launcher and a default it held"
 
@@ -753,28 +746,25 @@ pass "removing an agent's CLI clears its launcher and a default it held"
 : >"$terminal_log"
 printf '%s\n' claude >"$agent_file"
 ANARCHY_TEST_MISSING_COMMAND=claude anarchy-agent </dev/null >/dev/null 2>&1
-[[ $(tr '\0' ' ' <"$terminal_log") == "anarchy-install-ai-cli claude && anarchy-agent " ]] ||
+[[ $(tr '\0' ' ' <"$terminal_log") == "anarchy-software install claude && anarchy-agent " ]] ||
   fail "launching a claude that isn't installed installs it first" "$(tr '\0' ' ' <"$terminal_log")"
 [[ ! -s $launch_log ]] || fail "a claude that isn't installed opens no window before it is"
 pass "launching an agent whose CLI isn't installed installs it, then opens it"
 
-# Antigravity CLI's per-CLI installer runs via anarchy-install-ai-cli delegation
-# or directly, setting altScreenMode="always" without overwriting user choices
-# and writing through a symlinked dotfiles settings file.
+# Antigravity CLI's installer sets altScreenMode="always" without overwriting
+# user choices and writes through a symlinked dotfiles settings file.
 agy_bin="$test_tmp/agy-bin"
 mkdir -p "$agy_bin" "$test_tmp/agy-fresh" "$test_tmp/agy-theirs/.gemini/antigravity-cli" \
   "$test_tmp/agy-linked/.gemini/antigravity-cli" "$test_tmp/agy-linked/dotfiles"
 printf '#!/bin/bash\nexit 0\n' >"$agy_bin/agy"
-printf '#!/bin/bash\nexit 0\n' >"$agy_bin/anarchy-pkg-present"
-chmod +x "$agy_bin/agy" "$agy_bin/anarchy-pkg-present"
+printf '#!/bin/bash\nexit 0\n' >"$agy_bin/curl"
+chmod +x "$agy_bin/agy" "$agy_bin/curl"
 printf '{"trustedWorkspaces": ["/work"], "altScreenMode": "default"}\n' >"$test_tmp/agy-theirs/.gemini/antigravity-cli/settings.json"
 printf '{"trustedWorkspaces": ["/work"]}\n' >"$test_tmp/agy-linked/dotfiles/agy-settings.json"
 ln -s "$test_tmp/agy-linked/dotfiles/agy-settings.json" "$test_tmp/agy-linked/.gemini/antigravity-cli/settings.json"
-HOME="$test_tmp/agy-fresh" ANARCHY_PATH="$ROOT" PATH="$agy_bin:$ROOT/bin:/usr/bin:/bin" \
-  "$ROOT/bin/anarchy-install-ai-cli" agy || fail "anarchy-install-ai-cli delegates to anarchy-install-ai-cli-agy"
-for home in agy-theirs agy-linked; do
+for home in agy-fresh agy-theirs agy-linked; do
   HOME="$test_tmp/$home" ANARCHY_PATH="$ROOT" PATH="$agy_bin:$ROOT/bin:/usr/bin:/bin" \
-    "$ROOT/bin/anarchy-install-ai-cli-agy" || fail "anarchy-install-ai-cli-agy configures agy in $home"
+    "$ROOT/default/anarchy/installers/ai-cli-agy.sh" install || fail "ai-cli-agy.sh configures agy in $home"
 done
 [[ $(jq -c '.altScreenMode' "$test_tmp/agy-fresh/.gemini/antigravity-cli/settings.json") == '"always"' ]] ||
   fail "anarchy-install-ai-cli-agy enables altScreenMode by default"
@@ -858,10 +848,10 @@ run_penryn() {
     PATH="$x86_bin:$cpu_mock:$ROOT/bin:/usr/bin:/bin" "$@"
 }
 
-err=$(run_penryn "$ROOT/bin/anarchy-install-ai-cli" claude 2>&1) &&
-  fail "anarchy-install-ai-cli claude must fail on Penryn"
-[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "anarchy-install-ai-cli claude error mismatch" "$err"
-[[ ! -s $cpu_pkg_log ]] || fail "anarchy-install-ai-cli must not call anarchy-pkg-add-curated on unsupported CPU"
+err=$(run_penryn "$ROOT/default/anarchy/installers/ai-cli-claude.sh" install 2>&1) &&
+  fail "ai-cli-claude.sh install must fail on Penryn"
+[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "ai-cli-claude.sh error mismatch" "$err"
+[[ ! -s $cpu_pkg_log ]] || fail "ai-cli-claude.sh must not install on unsupported CPU"
 
 err=$(run_penryn "$ROOT/bin/anarchy-default-agent" --select claude 2>&1) &&
   fail "anarchy-default-agent --select claude must fail on Penryn"
@@ -872,7 +862,7 @@ err=$(run_penryn "$ROOT/bin/anarchy-agent" --agent opencode 2>&1) &&
   fail "anarchy-agent --agent opencode must fail on Penryn"
 [[ $err == *"SSE4.2 and POPCNT"* ]] || fail "anarchy-agent --agent opencode error mismatch" "$err"
 [[ ! -s $cpu_term_log ]] || fail "anarchy-agent must not open floating terminal on unsupported CPU"
-pass "install-ai-cli, default-agent, and agent fail cleanly on Penryn without installing"
+pass "ai-cli installer, default-agent, and agent fail cleanly on Penryn without installing"
 
 cpu_user_bin="$cpu_home/.local/bin"
 mkdir -p "$cpu_user_bin"
@@ -885,8 +875,8 @@ run_penryn_user() {
     PATH="$cpu_user_bin:$x86_bin:$cpu_mock:$ROOT/bin:/usr/bin:/bin" "$@"
 }
 
-run_penryn_user "$ROOT/bin/anarchy-install-ai-cli" --check claude ||
-  fail "user-installed claude in ~/.local/bin must pass --check on Penryn"
+run_penryn_user "$ROOT/default/anarchy/installers/ai-cli-claude.sh" detect ||
+  fail "user-installed claude in ~/.local/bin must pass detect on Penryn"
 run_penryn_user "$ROOT/bin/anarchy-default-agent" --installed pi ||
   fail "user-installed pi in ~/.local/bin must pass --installed on Penryn"
 run_penryn_user "$ROOT/bin/anarchy-default-agent" --select claude ||

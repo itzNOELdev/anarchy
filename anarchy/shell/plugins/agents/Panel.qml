@@ -631,14 +631,14 @@ Panel {
   function openOpenCodeLogin() {
     root.close()
     Util.execArgv(["anarchy-launch-floating-terminal-with-presentation",
-                   'anarchy-install-ai-cli opencode && opencode auth login && { [[ -n $(anarchy-default-agent) ]] || anarchy-default-agent --select opencode; }'])
+                   'anarchy-software install opencode && opencode auth login && { [[ -n $(anarchy-default-agent) ]] || anarchy-default-agent --select opencode; }'])
   }
 
   function openTerminalLogin(id) {
     root.close()
     if (id === "kimi") {
       Util.execArgv(["anarchy-launch-floating-terminal-with-presentation",
-                     'anarchy-install-ai-cli kimi && kimi login && { anarchy-shell anarchy.agents showAgent kimi true >/dev/null 2>&1 || true; } && { anarchy-agent-launcher kimi || true; } && { anarchy-agent-usage-update --force kimi || true; } && { [[ -n $(anarchy-default-agent) ]] || anarchy-default-agent --select kimi; }'])
+                     'anarchy-software install kimi && kimi login && { anarchy-shell anarchy.agents showAgent kimi true >/dev/null 2>&1 || true; } && { anarchy-agent-launcher kimi || true; } && { anarchy-agent-usage-update --force kimi || true; } && { [[ -n $(anarchy-default-agent) ]] || anarchy-default-agent --select kimi; }'])
     }
   }
 

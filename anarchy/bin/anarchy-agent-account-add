@@ -335,9 +335,9 @@ PY
   wait $!
 }
 
-if ! anarchy-install-ai-cli --check "$harness"; then
+if ! anarchy-software detect "$harness"; then
   say "$(anarchy-i18n agents.installingCli "$name")"
-  install_cli anarchy-install-ai-cli "$harness" || fail "$(anarchy-i18n agents.installCliFailed "$name")"
+  install_cli anarchy-software install "$harness" || fail "$(anarchy-i18n agents.installCliFailed "$name")"
 fi
 # A CLI installed outside Anarchy has no account dispatcher yet.
 anarchy-agent-account-dispatch "$harness"

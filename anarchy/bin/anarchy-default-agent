@@ -46,9 +46,9 @@ claude | claude-code) agent="claude"; name="Claude Code" ;;
 codex) agent="codex"; name="Codex" ;;
 crush) agent="crush"; name="Crush" ;;
 grok) agent="grok"; name="Grok" ;;
-openclaw) agent="openclaw"; name="OpenClaw"; agent_installer="anarchy-install-openclaw-cli" ;;
+openclaw) agent="openclaw"; name="OpenClaw"; agent_runtime=true ;;
 agy | antigravity | antigravity-cli | gemini | gemini-cli) agent="agy"; name="Antigravity" ;;
-hermes) agent="hermes"; name="Hermes"; agent_installer="anarchy-install-hermes-cli" ;;
+hermes) agent="hermes"; name="Hermes"; agent_runtime=true ;;
 copilot | github-copilot) agent="copilot"; name="GitHub Copilot" ;;
 muse | muse-code | musecode) agent="muse"; name="Muse Code" ;;
 cursor | cursor-agent) agent="cursor-agent"; name="Cursor CLI" ;;
@@ -66,20 +66,9 @@ amp | ampcode) agent="amp"; name="Amp" ;;
   ;;
 esac
 
-# Hermes and OpenClaw are self-updating runtimes in the user's home, Hermes the
-# desktop app's and OpenClaw the one its Control UI updates; see
-# anarchy-install-hermes-cli and anarchy-install-openclaw-cli. Every other agent
-# is a package that anarchy-install-ai-cli installs.
-if [[ -n ${agent_installer:-} ]]; then
-  # Not anarchy-cmd-present: a command on PATH says nothing about whether the
-  # install behind it finished or runs the sessions anarchy-agent starts.
-  # Treating it as installed would skip the floating terminal and run a
-  # minutes-long install inside the menu action instead.
-  agent_present() { "$agent_installer" --check; }
-  agent_install() { "$agent_installer" --now; }
-elif [[ $agent == "pi" ]]; then
-  # Pi is one of Anarchy's base packages, so there is nothing to install. Reject the packaged binary on CPUs without
-  # SSE4.2/POPCNT while allowing a user-installed pi on PATH.
+# Pi is one of Anarchy's base packages, so there is nothing to install. Reject the packaged binary on CPUs without
+# SSE4.2/POPCNT while allowing a user-installed pi on PATH. Other agents are managed by anarchy-software.
+if [[ $agent == "pi" ]]; then
   agent_present() {
     local location
     location=$(type -aP pi | grep -vFm1 /anarchy/agent-accounts/bin/) || return 1
@@ -87,8 +76,8 @@ elif [[ $agent == "pi" ]]; then
   }
   agent_install() { true; }
 else
-  agent_present() { anarchy-install-ai-cli --check "$agent"; }
-  agent_install() { anarchy-install-ai-cli "$agent"; }
+  agent_present() { anarchy-software detect "$agent"; }
+  agent_install() { anarchy-software install "$agent"; }
 fi
 
 if [[ $checking == "true" ]]; then
@@ -110,8 +99,8 @@ fi
 if [[ $selecting == "true" && $agent_is_present == "false" ]]; then
   # The agents panel's star on a subscription whose CLI isn't installed here
   # installs it in a terminal, then makes it the default.
-  if [[ -z ${agent_installer:-} ]]; then
-    exec anarchy-launch-floating-terminal-with-presentation "anarchy-install-ai-cli $agent && anarchy-default-agent --select $agent"
+  if [[ -z ${agent_runtime:-} && $agent != "pi" ]]; then
+    exec anarchy-launch-floating-terminal-with-presentation "anarchy-software install $agent && anarchy-default-agent --select $agent"
   fi
   echo "$name is not installed" >&2
   exit 1

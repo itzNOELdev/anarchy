@@ -184,7 +184,7 @@ active_config_path() {
 # only Hermes' default is ever replaced, so a config plainly naming another skin
 # ends it here without starting Hermes. Anything less plain is for Hermes to read.
 if (( HERMES_ACTIVATE == 0 )); then
-  anarchy-pkg-present hermes-desktop || exit 0
+  anarchy-software detect hermes || exit 0
 
   skin_line=$(grep -m1 -x '  skin: .*' "$(active_config_path)" 2>/dev/null || true)
   case "${skin_line#  skin: }" in
@@ -193,9 +193,8 @@ if (( HERMES_ACTIVATE == 0 )); then
   esac
 fi
 
-# The probe vets the command before anything here runs it: a wrapper that is
-# not a working Hermes, or the retired mise stub that would build one.
-if ! anarchy-install-hermes-cli --check 2>/dev/null; then
+# The probe vets the command before anything here runs it.
+if ! anarchy-software detect hermes 2>/dev/null; then
   note "Hermes is not ready, so the Anarchy skin is published but not active."
   note "Once Hermes runs, activate it with: hermes config set display.skin $HERMES_SKIN_NAME"
   exit 0

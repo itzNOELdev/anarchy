@@ -384,7 +384,7 @@ cp "$dispatchers"/{claude,grok} "$foreign/"
 [[ $(PATH="$foreign/:$foreign:$cli_only_path" timeout 10 "$foreign/claude" --version) == "claude home=default args=--version" ]] ||
   fail "another home's dispatcher runs the real CLI"
 mv "$mock_bin/grok" "$test_tmp/grok-aside"
-if PATH="$foreign/:$foreign:$cli_only_path" anarchy-install-ai-cli --check grok; then
+if PATH="$foreign/:$foreign:$cli_only_path" ANARCHY_PATH="$ROOT" "$ROOT/default/anarchy/installers/ai-cli-grok.sh" detect; then
   fail "another home's dispatcher doesn't make its CLI installed"
 fi
 PATH="$foreign/:$foreign:$cli_only_path" anarchy-agent-account-dispatch grok
@@ -764,30 +764,48 @@ for helper in anarchy-notification-send anarchy-agent-usage-update anarchy-defau
   ln -s "$mock_bin/$helper" "$lazy_bin/$helper"
 done
 ln -s /usr/bin/true "$lazy_bin/herdr"
-cat >"$lazy_bin/mise" <<SH
+cat >"$lazy_bin/codex-bin" <<SH
 #!/bin/bash
 echo "run codex \$1" >>"$test_tmp/lazy-log"
 exec "$mock_bin/codex" "\$@"
 SH
-cat >"$lazy_pkexec/pkexec" <<SH
+cat >"$lazy_bin/mise" <<SH
 #!/bin/bash
-echo "pkexec \$*" >>"$test_tmp/lazy-log"
 if [[ -n \${ANARCHY_TEST_INSTALL_HANGS:-} ]]; then
   echo \$\$ >"\$ANARCHY_TEST_INSTALL_HANGS"
   exec sleep 30
 fi
 [[ -z \${ANARCHY_TEST_INSTALL_FAILS:-} ]] || exit 1
-ln -s "$lazy_bin/mise" "$lazy_bin/codex"
+if [[ \${ANARCHY_TEST_INSTALL_PROGRESS:-} == 1 ]]; then
+  if [[ -t 0 || ! -t 1 ]]; then
+    echo "expected stdin non-tty and stdout tty" >&2
+    exit 2
+  fi
+  printf ':: Retrieving packages...\r\n'
+  printf ' openai-codex-0.172.0-1-x86_64.pkg.tar.zst.sig   119.0 B   1.2 KiB/s 00:00 [######] 100%%\r\n'
+  printf ' openai-codex-0.172.0-1-x86_64   45.0 MiB  18.0 MiB/s 00:05 [---C      ]  25%%\r'
+  sleep 0.1
+  printf ' openai-codex-0.172.0-1-x86_64  180.0 MiB  20.0 MiB/s 00:00 [##########] 100%%\r\n'
+  printf 'checking keys in keyring          [##########] 100%%\r\n'
+  printf 'checking package integrity        [#####-----]  50%%\r'
+  sleep 0.1
+  printf 'checking package integrity        [##########] 100%%\r\n'
+  printf ':: Processing package changes...\r\n'
+  printf '(1/1) installing openai-codex     [#####-----]  50%%\r'
+  sleep 0.1
+  printf '(1/1) installing openai-codex     [##########] 100%%\r\n'
+  printf ':: Running post-transaction hooks...\r\n'
+  printf '(1/2) Updating desktop file MIME type database...\r\n'
+  printf '(2/2) Updating icon theme caches...\r\n'
+else
+  echo "mise \$*" >>"$test_tmp/lazy-log"
+fi
+ln -sf "$lazy_bin/codex-bin" "$lazy_bin/codex"
 SH
-# The package is there once the mock install has put Codex on PATH.
-cat >"$lazy_pkexec/anarchy-pkg-present" <<SH
-#!/bin/bash
-[[ -e $lazy_bin/codex ]]
-SH
-chmod +x "$lazy_bin/mise" "$lazy_pkexec/pkexec" "$lazy_pkexec/anarchy-pkg-present"
+chmod +x "$lazy_bin/codex-bin" "$lazy_bin/mise"
 
 add_lazy() {
-  PATH="$lazy_path" MISE_DATA_DIR="$lazy_data" anarchy-agent-account-add --events codex "$@" </dev/null
+  ANARCHY_PATH="$ROOT" PATH="$lazy_path" MISE_DATA_DIR="$lazy_data" anarchy-agent-account-add --events codex "$@" </dev/null
 }
 
 if ANARCHY_TEST_INSTALL_FAILS=1 add_lazy Lazy >"$test_tmp/lazy-failed" 2>&1; then
@@ -797,15 +815,13 @@ grep -qx "@@anarchy error Installing the Codex CLI didn't finish." "$test_tmp/la
   fail "a failed CLI install is reported as a tagged error" "$(cat "$test_tmp/lazy-failed")"
 grep -q "^run codex" "$test_tmp/lazy-log" && fail "a failed CLI install never starts the login" "$(cat "$test_tmp/lazy-log")"
 
-ANARCHY_TEST_INSTALL_HANGS="$test_tmp/install.pid" PATH="$lazy_path" MISE_DATA_DIR="$lazy_data" \
+ANARCHY_TEST_INSTALL_HANGS="$test_tmp/install.pid" ANARCHY_PATH="$ROOT" PATH="$lazy_path" MISE_DATA_DIR="$lazy_data" \
   anarchy-agent-account-add --events codex Slow </dev/null >/dev/null 2>&1 &
 adding=$!
 for _ in {1..30}; do
   [[ -s $test_tmp/install.pid ]] && break
   sleep 0.1
 done
-# Cancel ends the add at once. The install itself runs as root once polkit
-# lets it, and pacman is left to finish rather than cut off mid-transaction.
 kill -TERM "$adding"
 for _ in {1..20}; do
   kill -0 "$adding" 2>/dev/null || break
@@ -813,7 +829,6 @@ for _ in {1..20}; do
 done
 cancelled=true
 kill -0 "$adding" 2>/dev/null && cancelled=false
-# Left running, the add would outlive the test and reach the real notifier.
 kill "$(cat "$test_tmp/install.pid")" "$adding" 2>/dev/null
 wait "$adding" 2>/dev/null || true
 [[ $cancelled == "true" ]] || fail "cancelling ends the add during a CLI install"
@@ -824,44 +839,15 @@ ANARCHY_TEST_LOGIN_UUID=u-lazy ANARCHY_TEST_LOGIN_EMAIL=lazy@example.com add_laz
   fail "adding an account installs its CLI first" "$(cat "$test_tmp/lazy-output")"
 [[ $(grep '^@@anarchy \(status\|progress\)' "$test_tmp/lazy-output" | head -3) == $'@@anarchy status Installing the Codex CLI…\n@@anarchy progress 0 0 0\n@@anarchy status Sign in as the account you\'re adding in the private window that opens.' ]] ||
   fail "a CLI install is reported before the sign-in" "$(cat "$test_tmp/lazy-output")"
-# Through the packaged helper when it's installed, pacman itself until then.
-[[ $(cat "$test_tmp/lazy-log") == @($'pkexec /usr/bin/anarchy-pkg-add-curated openai-codex\nrun codex login'|$'pkexec /usr/bin/pacman -S --noconfirm --needed -- openai-codex\nrun codex login') ]] ||
-  fail "the CLI's package is installed before its login runs" "$(cat "$test_tmp/lazy-log")"
+[[ $(cat "$test_tmp/lazy-log") == $'mise use --global npm:@openai/codex\nrun codex login' ]] ||
+  fail "the CLI is installed before its login runs" "$(cat "$test_tmp/lazy-log")"
 grep -qx "@@anarchy done Added Lazy (lazy@example.com)." "$test_tmp/lazy-output" ||
   fail "a sign-in after an install finishes as usual" "$(cat "$test_tmp/lazy-output")"
 
-# When pacman draws progress bars on the stdout PTY, install_cli translates
-# downloading, verification, extraction, and hooks into monotonic progress
-# events while keeping stdin off the terminal for graphical polkit.
 rm -f "$lazy_bin/codex"
-cat >"$lazy_pkexec/pkexec" <<SH
-#!/bin/bash
-if [[ -t 0 || ! -t 1 ]]; then
-  echo "expected stdin non-tty and stdout tty" >&2
-  exit 2
-fi
-printf ':: Retrieving packages...\r\n'
-printf ' openai-codex-0.172.0-1-x86_64.pkg.tar.zst.sig   119.0 B   1.2 KiB/s 00:00 [######] 100%%\r\n'
-printf ' openai-codex-0.172.0-1-x86_64   45.0 MiB  18.0 MiB/s 00:05 [---C      ]  25%%\r'
-sleep 0.1
-printf ' openai-codex-0.172.0-1-x86_64  180.0 MiB  20.0 MiB/s 00:00 [##########] 100%%\r\n'
-printf 'checking keys in keyring          [##########] 100%%\r\n'
-printf 'checking package integrity        [#####-----]  50%%\r'
-sleep 0.1
-printf 'checking package integrity        [##########] 100%%\r\n'
-printf ':: Processing package changes...\r\n'
-printf '(1/1) installing openai-codex     [#####-----]  50%%\r'
-sleep 0.1
-printf '(1/1) installing openai-codex     [##########] 100%%\r\n'
-printf ':: Running post-transaction hooks...\r\n'
-printf '(1/2) Updating desktop file MIME type database...\r\n'
-printf '(2/2) Updating icon theme caches...\r\n'
-ln -s "$lazy_bin/mise" "$lazy_bin/codex"
-SH
-chmod +x "$lazy_pkexec/pkexec"
-ANARCHY_TEST_LOGIN_UUID=u-prog ANARCHY_TEST_LOGIN_EMAIL=prog@example.com add_lazy Prog >"$test_tmp/lazy-progress" 2>&1 ||
-  fail "a CLI install streams pacman progress over a stdout PTY" "$(cat "$test_tmp/lazy-progress")"
-python3 - "$test_tmp/lazy-progress" <<'PY' || fail "pacman progress lines map to downloading, verifying, and installing events" "$(cat "$test_tmp/lazy-progress")"
+ANARCHY_TEST_INSTALL_PROGRESS=1 ANARCHY_TEST_LOGIN_UUID=u-prog ANARCHY_TEST_LOGIN_EMAIL=prog@example.com add_lazy Prog >"$test_tmp/lazy-progress" 2>&1 ||
+  fail "a CLI install streams progress over a stdout PTY" "$(cat "$test_tmp/lazy-progress")"
+python3 - "$test_tmp/lazy-progress" <<'PY' || fail "progress lines map to downloading, verifying, and installing events" "$(cat "$test_tmp/lazy-progress")"
 import sys
 events = []
 for line in open(sys.argv[1]):
@@ -886,13 +872,13 @@ ANARCHY_TEST_LOGIN_UUID=u-lazy-2 ANARCHY_TEST_LOGIN_EMAIL=lazy2@example.com add_
 rm "$lazy_bin/codex"
 # One the user's own mise config asks for counts too.
 mkdir -p "$lazy_data/shims"
-ln -s "$lazy_bin/mise" "$lazy_data/shims/codex"
+ln -s "$lazy_bin/codex-bin" "$lazy_data/shims/codex"
 ANARCHY_TEST_LOGIN_UUID=u-lazy-3 ANARCHY_TEST_LOGIN_EMAIL=lazy3@example.com \
-  PATH="$lazy_path:$lazy_data/shims" MISE_DATA_DIR="$lazy_data" anarchy-agent-account-add --events codex Mised </dev/null >>"$test_tmp/lazy-again" 2>&1 ||
+  ANARCHY_PATH="$ROOT" PATH="$lazy_path:$lazy_data/shims" MISE_DATA_DIR="$lazy_data" anarchy-agent-account-add --events codex Mised </dev/null >>"$test_tmp/lazy-again" 2>&1 ||
   fail "a CLI from the user's own mise signs in directly" "$(cat "$test_tmp/lazy-again")"
 rm "$lazy_data/shims/codex"
 grep -q "^@@anarchy progress" "$test_tmp/lazy-again" && fail "an installed CLI isn't installed again" "$(cat "$test_tmp/lazy-again")"
-grep -q "^pkexec" "$test_tmp/lazy-log" && fail "an installed CLI isn't installed again" "$(cat "$test_tmp/lazy-log")"
+grep -q "^mise use" "$test_tmp/lazy-log" && fail "an installed CLI isn't installed again" "$(cat "$test_tmp/lazy-log")"
 pass "a missing CLI is installed, with a way to cancel, before its sign-in"
 
 # ------------------------------------------------------------------- reauth

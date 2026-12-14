@@ -335,5 +335,230 @@
     "manager": "installer",
     "ref": "dev-phoenix",
     "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "claude",
+    "name": "Claude Code",
+    "manager": "installer",
+    "ref": "ai-cli-claude",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "codex",
+    "name": "Codex",
+    "manager": "installer",
+    "ref": "ai-cli-codex",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "manager": "installer",
+    "ref": "ai-cli-opencode",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "amp",
+    "name": "Amp",
+    "manager": "installer",
+    "ref": "ai-cli-amp",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "agy",
+    "name": "Antigravity CLI",
+    "manager": "installer",
+    "ref": "ai-cli-agy",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "copilot",
+    "name": "GitHub Copilot",
+    "manager": "installer",
+    "ref": "ai-cli-copilot",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "crush",
+    "name": "Crush",
+    "manager": "installer",
+    "ref": "ai-cli-crush",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "cursor-agent",
+    "name": "Cursor CLI",
+    "manager": "installer",
+    "ref": "ai-cli-cursor-agent",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "dsh",
+    "name": "DeepSeek Harness",
+    "manager": "installer",
+    "ref": "ai-cli-dsh",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "devin",
+    "name": "Devin",
+    "manager": "installer",
+    "ref": "ai-cli-devin",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "freebuff",
+    "name": "Freebuff",
+    "manager": "installer",
+    "ref": "ai-cli-freebuff",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "grok",
+    "name": "Grok Build",
+    "manager": "installer",
+    "ref": "ai-cli-grok",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "kilo",
+    "name": "Kilo",
+    "manager": "installer",
+    "ref": "ai-cli-kilo",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi Code",
+    "manager": "installer",
+    "ref": "ai-cli-kimi",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "mcode",
+    "name": "MiniMax Code",
+    "manager": "installer",
+    "ref": "ai-cli-mcode",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "muse",
+    "name": "Muse Code",
+    "manager": "installer",
+    "ref": "ai-cli-muse",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "omp",
+    "name": "Oh My Pi",
+    "manager": "installer",
+    "ref": "ai-cli-omp",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ori",
+    "name": "Ori",
+    "manager": "installer",
+    "ref": "ai-cli-ori",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen Code",
+    "manager": "installer",
+    "ref": "ai-cli-qwen",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama",
+    "manager": "installer",
+    "ref": "ai-ollama",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "herdr",
+    "name": "Herdr Desktop",
+    "manager": "installer",
+    "ref": "ai-herdr",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "t3-code",
+    "name": "T3 Code",
+    "manager": "installer",
+    "ref": "ai-t3-code",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "opencode-desktop",
+    "name": "OpenCode Desktop",
+    "manager": "flatpak",
+    "ref": "ai.opencode.opencode",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "lm-studio",
+    "name": "LM Studio",
+    "manager": "installer",
+    "ref": "ai-lm-studio",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "openclaw",
+    "name": "OpenClaw",
+    "manager": "installer",
+    "ref": "ai-openclaw",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "hermes",
+    "name": "Hermes CLI",
+    "manager": "installer",
+    "ref": "ai-hermes",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "amp-desktop",
+    "name": "Amp Desktop",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "antigravity-desktop",
+    "name": "Antigravity Desktop",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT Desktop",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "claude-desktop",
+    "name": "Claude Desktop",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "grok-bot",
+    "name": "Grok Bot",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "perplexity",
+    "name": "Perplexity",
+    "manager": "wip",
+    "operations": []
+  },
+  {
+    "id": "hermes-desktop",
+    "name": "Hermes Desktop",
+    "manager": "wip",
+    "operations": []
   }
 ]

@@ -116,18 +116,18 @@ if [[ -z $agent_location || $agent_location == "/usr/bin/$agent" || $agent_locat
   anarchy-agent-cpu-supported "$agent" || exit 1
 fi
 
-# OpenClaw's launcher sets OpenClaw up when the package became the seed before
-# this user's OpenClaw moved, so with the package a missing command is its to fix.
-if [[ $check_only != "true" ]] && anarchy-cmd-missing "$agent" && ! { [[ $agent == "openclaw" ]] && anarchy-pkg-present openclaw; }; then
+# OpenClaw's own onboarding/gateway starts after install; other catalog agents
+# install cleanly via anarchy-software when missing.
+if [[ $check_only != "true" ]] && anarchy-cmd-missing "$agent"; then
   # An agent you still have a sign-in for can be missing its CLI: removed, or
   # signed in to on another machine and copied over. Launching it installs the
   # CLI first and then opens as asked, in this terminal or a floating one.
-  if anarchy-install-ai-cli --package "$agent" &>/dev/null; then
+  if [[ $agent != "pi" ]] && anarchy-software status "$agent" >/dev/null 2>&1; then
     if [[ -t 0 ]]; then
-      anarchy-install-ai-cli "$agent" || exit 1
+      anarchy-software install "$agent" || exit 1
     else
       printf -v relaunch '%q ' anarchy-agent "${launch_args[@]}"
-      exec anarchy-launch-floating-terminal-with-presentation "anarchy-install-ai-cli $agent && ${relaunch% }"
+      exec anarchy-launch-floating-terminal-with-presentation "anarchy-software install $agent && ${relaunch% }"
     fi
   else
     echo "$agent is not installed. Choose an installed agent with: anarchy default agent <name>" >&2
