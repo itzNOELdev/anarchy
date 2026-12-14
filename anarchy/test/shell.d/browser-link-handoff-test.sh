@@ -25,9 +25,11 @@ for command in chromium firefox anarchy-notification-send update-desktop-databas
 done
 chmod +x "$mock_bin"/*
 
-for browser in chromium firefox; do
+for entry in "chromium:org.chromium.Chromium.desktop" "firefox:org.mozilla.firefox.desktop"; do
+  browser=${entry%%:*}
+  desktop=${entry#*:}
   printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s %%U\nMimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;\n' \
-    "$browser" "$browser" >"$test_tmp/system/applications/$browser.desktop"
+    "$browser" "$browser" >"$test_tmp/system/applications/$desktop"
 done
 
 cp "$ROOT/applications/anarchy-browser.desktop" "$applications/"
@@ -38,9 +40,9 @@ grep -qxF "Exec=anarchy-launch-browser %U" "$applications/anarchy-browser.deskto
 pass "the link entry opens links through anarchy-launch-browser"
 
 anarchy-default-browser firefox || fail "setting the default browser succeeds behind the link entry"
-grep -qxF "x-scheme-handler/https=firefox.desktop" "$XDG_CONFIG_HOME/mimeapps.list" ||
+grep -qxF "x-scheme-handler/https=org.mozilla.firefox.desktop" "$XDG_CONFIG_HOME/mimeapps.list" ||
   fail "setting the default browser records it in mimeapps.list" "$(cat "$XDG_CONFIG_HOME/mimeapps.list")"
-[[ $(anarchy-cmd-default-browser) == "firefox.desktop" ]] ||
+[[ $(anarchy-cmd-default-browser) == "org.mozilla.firefox.desktop" ]] ||
   fail "the default browser is the one behind the link entry" "actual: $(anarchy-cmd-default-browser)"
 [[ $(anarchy-default-browser) == "firefox" ]] || fail "the default browser reads back by name"
 pass "setting the default browser keeps the link entry in front of it"
@@ -56,7 +58,7 @@ fi
 pass "xdg-open and the desktop portal send links to the link entry"
 
 anarchy-default-browser chromium || fail "changing the default browser succeeds behind the link entry"
-[[ $(anarchy-cmd-default-browser) == "chromium.desktop" ]] || fail "a change of default browser takes effect"
+[[ $(anarchy-cmd-default-browser) == "org.chromium.Chromium.desktop" ]] || fail "a change of default browser takes effect"
 pass "a change of default browser takes effect"
 
 rm "$XDG_CONFIG_HOME/mimeapps.list"

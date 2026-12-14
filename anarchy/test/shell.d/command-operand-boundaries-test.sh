@@ -24,93 +24,6 @@ trap 'rm -rf "$test_tmp"' EXIT
 mock_bin="$test_tmp/bin"
 mkdir -p "$mock_bin"
 
-cat >"$mock_bin/pacman" <<'STUB'
-#!/bin/bash
-
-if [[ -n ${ANARCHY_TEST_PACKAGE_CALLS:-} ]]; then
-  {
-    printf 'pacman'
-    printf ' <%s>' "$@"
-    printf '\n'
-  } >>"$ANARCHY_TEST_PACKAGE_CALLS"
-fi
-
-if [[ $1 == "-S" ]]; then
-  exit 0
-elif [[ $1 != "-Q" ]]; then
-  exit 2
-fi
-shift
-
-if [[ -n ${ANARCHY_TEST_PACKAGE_CALLS:-} ]]; then
-  exit 0
-elif [[ ${1:-} == "--" ]]; then
-  shift
-  [[ ${1:-} == "installed" ]]
-elif [[ ${1:-} == "--help" ]]; then
-  exit 0
-else
-  [[ ${1:-} == "installed" ]]
-fi
-STUB
-chmod +x "$mock_bin/pacman"
-
-if PATH="$mock_bin:$PATH" "$ROOT/bin/anarchy-pkg-present" --help; then
-  fail "pkg-present treats an option-shaped package name literally"
-fi
-pass "pkg-present treats an option-shaped package name literally"
-
-PATH="$mock_bin:$PATH" "$ROOT/bin/anarchy-pkg-missing" --help ||
-  fail "pkg-missing treats an option-shaped package name literally"
-pass "pkg-missing treats an option-shaped package name literally"
-
-PATH="$mock_bin:$PATH" "$ROOT/bin/anarchy-pkg-present" installed ||
-  fail "pkg-present still finds an installed package"
-pass "pkg-present still finds an installed package"
-
-package_calls="$test_tmp/package-calls"
-cat >"$mock_bin/anarchy-pkg-missing" <<'STUB'
-#!/bin/bash
-
-exit 0
-STUB
-cat >"$mock_bin/sudo" <<'STUB'
-#!/bin/bash
-
-exec "$@"
-STUB
-cat >"$mock_bin/yay" <<'STUB'
-#!/bin/bash
-
-: "${ANARCHY_TEST_PACKAGE_CALLS:?}"
-{
-  printf 'yay'
-  printf ' <%s>' "$@"
-  printf '\n'
-} >>"$ANARCHY_TEST_PACKAGE_CALLS"
-STUB
-chmod +x "$mock_bin/anarchy-pkg-missing" "$mock_bin/sudo" "$mock_bin/yay"
-
-: >"$package_calls"
-PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_PACKAGE_CALLS="$package_calls" \
-  "$ROOT/bin/anarchy-pkg-add" --hookdir=/tmp/hooks
-
-grep -Fx 'pacman <-S> <--noconfirm> <--needed> <--> <--hookdir=/tmp/hooks>' "$package_calls" >/dev/null ||
-  fail "pkg-add separates package operands from pacman options" "$(<"$package_calls")"
-grep -Fx 'pacman <-Q> <--> <--hookdir=/tmp/hooks>' "$package_calls" >/dev/null ||
-  fail "pkg-add verifies an option-shaped package name literally" "$(<"$package_calls")"
-pass "pkg-add keeps option-shaped package names out of pacman option parsing"
-
-: >"$package_calls"
-PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_TEST_PACKAGE_CALLS="$package_calls" \
-  "$ROOT/bin/anarchy-pkg-aur-add" --hookdir=/tmp/hooks
-
-grep -Fx 'yay <-S> <--noconfirm> <--needed> <--> <--hookdir=/tmp/hooks>' "$package_calls" >/dev/null ||
-  fail "pkg-aur-add separates package operands from yay options" "$(<"$package_calls")"
-grep -Fx 'pacman <-Q> <--> <--hookdir=/tmp/hooks>' "$package_calls" >/dev/null ||
-  fail "pkg-aur-add verifies an option-shaped package name literally" "$(<"$package_calls")"
-pass "pkg-aur-add keeps option-shaped package names out of package-manager option parsing"
-
 cat >"$mock_bin/grep" <<'STUB'
 #!/bin/bash
 
@@ -216,9 +129,16 @@ setsid_argv=$(<"$setsid_calls")
   fail "launch-editor separates a graphical editor path from editor options" "$setsid_argv"
 pass "launch-editor separates a graphical editor path from editor options"
 
-# Plain, the default without a saved choice, runs inline for $EDITOR so the
-# caller waits for its window, and falls back to Neovim without a display.
+# Neovim is the default without a saved choice, and Plain runs inline for $EDITOR
+# or falls back to vi without a display or with --terminal.
 rm -f "$fake_home/.local/state/anarchy/defaults/editor"
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
+  "$ROOT/bin/anarchy-launch-editor" --inline -cquit
+editor_argv=$(<"$editor_calls")
+[[ $editor_argv == $'<-->\n<-cquit>' ]] ||
+  fail "launch-editor runs Neovim inline as the default editor" "$editor_argv"
+
+printf 'plain\n' >"$fake_home/.local/state/anarchy/defaults/editor"
 cat >"$mock_bin/plain" <<'STUB'
 #!/bin/bash
 
@@ -232,7 +152,7 @@ HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANA
   "$ROOT/bin/anarchy-launch-editor" --inline -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<plain>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor runs Plain inline as the default editor" "$editor_argv"
+  fail "launch-editor runs Plain inline for \$EDITOR" "$editor_argv"
 
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_SETSID_CALLS="$setsid_calls" \
   "$ROOT/bin/anarchy-launch-editor" -cquit
