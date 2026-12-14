@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-if [[ $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
+if [[ -n ${ANARCHY_PATH:-} && $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
   echo dev
   exit 0
 fi

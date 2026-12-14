@@ -147,3 +147,11 @@ grep -Fx 'anarchy-dev-checkout 1 new commit on origin/main' "$stdout" >/dev/null
   fail "update checker reports cached dev commits after fetch failure" "$(cat "$stdout")"
 [[ ! -s $stderr ]] || fail "update checker keeps git fetch failure quiet" "$(cat "$stderr")"
 pass "update checker uses cached dev state when fetching is unavailable"
+
+# 5. Unset ANARCHY_PATH does not trigger set -u unbound variable errors.
+status=0
+env -u ANARCHY_PATH HOME="${TEST_HOME:-$test_tmp/home}" STUB_BIN="$stub_bin" TEST_BOOTC_LOG="$bootc_log" \
+  TEST_BOOTC_CHECK=update PATH="$stub_bin:$ROOT/bin:$PATH" \
+  "$ROOT/bin/anarchy-update-available" >"$stdout" 2>"$stderr" || status=$?
+[[ $status -eq 0 ]] || fail "update checker fails with unset ANARCHY_PATH" "$(cat "$stderr")"
+pass "update checker runs cleanly when ANARCHY_PATH is unset"

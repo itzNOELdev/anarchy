@@ -65,7 +65,7 @@ if [[ $channel == "dev" ]]; then
 else
   anarchy-dev-unlink --no-reboot
   printf '%s\n' "$channel" | sudo install -D -m 644 /dev/stdin "$channel_file"
-  if [[ $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
+  if [[ -n ${ANARCHY_PATH:-} && $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
     anarchy-state set reboot-required
     anarchy-update-restart --reboot-only
   fi

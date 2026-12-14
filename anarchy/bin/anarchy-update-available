@@ -6,7 +6,7 @@ set -euo pipefail
 
 updates=()
 
-if [[ $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
+if [[ -n ${ANARCHY_PATH:-} && $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
   upstream=$(git -C "$ANARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
   if [[ -n $upstream ]]; then
     GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$ANARCHY_PATH" fetch --quiet 2>/dev/null || true
