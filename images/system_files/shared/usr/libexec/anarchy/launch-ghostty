@@ -1,10 +1,12 @@
 #!/bin/bash
 
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+state_home=${XDG_STATE_HOME:-$HOME/.local/state}
 
 exec ghostty \
   --config-default-files=false \
   --config-file="$ANARCHY_PATH/config/ghostty/config" \
+  "--config-file=?${state_home}/anarchy/current/theme/ghostty.conf" \
   "--config-file=?${config_home}/ghostty/config" \
   "--config-file=?${config_home}/ghostty/config.ghostty" \
   "$@"

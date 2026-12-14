@@ -693,7 +693,7 @@ test_terminal_launches_ghostty() {
   PATH=$old_path
   grep -Fxq "xdg-terminal-exec:--dir=$test_tmp/cwd --title=demo" "$t12_log" ||
     fail "test_terminal_launches_ghostty: expected launch-terminal to dispatch via xdg-terminal-exec" "$(cat "$t12_log")"
-  grep -Fxq "ghostty:--config-default-files=false --config-file=$ROOT/config/ghostty/config --config-file=?$test_home/.config/ghostty/config --config-file=?$test_home/.config/ghostty/config.ghostty --gtk-single-instance=true --title=demo" "$t12_log" ||
+  grep -Fxq "ghostty:--config-default-files=false --config-file=$ROOT/config/ghostty/config --config-file=?$test_home/.local/state/anarchy/current/theme/ghostty.conf --config-file=?$test_home/.config/ghostty/config --config-file=?$test_home/.config/ghostty/config.ghostty --gtk-single-instance=true --title=demo" "$t12_log" ||
     fail "test_terminal_launches_ghostty: expected layered ghostty config arguments" "$(cat "$t12_log")"
   pass "test_terminal_launches_ghostty"
 }
