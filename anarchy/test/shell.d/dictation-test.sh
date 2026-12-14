@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/base-test.sh"
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 export HOME="$test_tmp/home" XDG_CONFIG_HOME="$test_tmp/config" ANARCHY_PATH="$ROOT"
-export DICTATION_LOG="$test_tmp/calls" DICTATION_INSTALLED="voxtype superwhisper hex"
+export DICTATION_LOG="$test_tmp/calls" DICTATION_INSTALLED="voxtype hex"
 mkdir -p "$test_tmp/bin" "$XDG_CONFIG_HOME/anarchy/defaults"
 export PATH="$test_tmp/bin:$ROOT/bin:$PATH"
 config="$XDG_CONFIG_HOME/anarchy/defaults/dictation"
@@ -27,23 +27,12 @@ cat > "$test_tmp/bin/anarchy-launch-floating-terminal-with-presentation" <<'SH'
 printf '%s\n' "$*" > "$DICTATION_INSTALL_LOG"
 SH
 export DICTATION_INSTALL_LOG="$test_tmp/install"
-for backend in voxtype superwhisper; do
+for backend in voxtype; do
   cat > "$test_tmp/bin/$backend" <<'SH'
 #!/bin/bash
 printf '%s %s\n' "${0##*/}" "$*" >> "$DICTATION_LOG"
 if [[ $1 == "status" ]]; then echo "${VOXTYPE_STATUS:-idle}"; exit 0; fi
 if [[ -n ${FAIL_SETUP_STEP:-} && $* == "$FAIL_SETUP_STEP" ]]; then exit 7; fi
-if [[ ${0##*/} == "superwhisper" && $1 == "shortcuts" && ${DICTATION_EXIT:-0} == 0 ]]; then
-  if [[ $2 == "show" ]]; then
-    cat "$SHORTCUT_STATE"
-  elif [[ $2 == "set" ]]; then
-    chord=$4
-    [[ $chord != "none" ]] || chord=""
-    updated=$(jq --arg action "$3" --arg chord "$chord" '.shortcuts[$action] = $chord' "$SHORTCUT_STATE")
-    jq -e '.shortcuts | .hold != "RightAlt" and (.hold != "" or .toggle != "")' <<< "$updated" >/dev/null || exit 1
-    printf '%s\n' "$updated" > "$SHORTCUT_STATE"
-  fi
-fi
 exit "${DICTATION_EXIT:-0}"
 SH
 done
@@ -90,12 +79,8 @@ SH
 done
 cat > "$test_tmp/bin/systemctl" <<'SH'
 #!/bin/bash
-if [[ $* == "--user is-active --quiet superwhisper.service" ]]; then
-  [[ ${DICTATION_SERVICE_ACTIVE:-1} == 1 ]]
-else
-  printf '%s %s\n' "${0##*/}" "$*" >> "$DICTATION_LOG"
-  exit "${SERVICE_EXIT:-0}"
-fi
+printf '%s %s\n' "${0##*/}" "$*" >> "$DICTATION_LOG"
+exit "${SERVICE_EXIT:-0}"
 SH
 cat > "$test_tmp/bin/anarchy-hw-vulkan" <<'SH'
 #!/bin/bash
@@ -121,23 +106,20 @@ if anarchy-dictation start 2> "$test_tmp/error"; then
 fi
 [[ ! -e $DICTATION_LOG ]] || fail "recording never configures or installs a backend"
 pass "dictation requires explicit configuration"
-anarchy-default-dictation superwhisper
-[[ $(cat "$DICTATION_INSTALL_LOG") == "anarchy-install-dictation-superwhisper" ]] || fail "Defaults launches backend installer"
+anarchy-default-dictation voxtype
+[[ $(cat "$DICTATION_INSTALL_LOG") == "anarchy-install-dictation-voxtype" ]] || fail "Defaults launches backend installer"
 [[ ! -e $config ]] || fail "Defaults does not select before setup succeeds"
 if anarchy-default-dictation unknown > "$test_tmp/output" 2>&1; then fail "missing installer must fail"; fi
 if anarchy-default-dictation '../invalid' > "$test_tmp/output" 2>&1; then fail "invalid backend must fail"; fi
 pass "Defaults delegates setup without prematurely selecting a backend"
 
-
-for backend in voxtype superwhisper hex; do
+for backend in voxtype hex; do
   printf '%s\n' "$backend" > "$config"
   [[ $(anarchy-default-dictation) == "$backend" ]] || fail "configured backend is readable"
   : > "$DICTATION_LOG"
   for action in start stop toggle; do anarchy dictation "$action"; done
   if [[ $backend == "voxtype" ]]; then
     expected=$'voxtype record start\nvoxtype status\nvoxtype record stop\nvoxtype record toggle'
-  elif [[ $backend == "superwhisper" ]]; then
-    expected=$'superwhisper start\nsuperwhisper stop\nsuperwhisper record'
   else
     expected=$'hex dictation start\nhex dictation stop --print\nanarchy-clipboard-paste-text --universal hello\nhex dictation start'
   fi
@@ -194,65 +176,45 @@ printf '%s\n' '../invalid' > "$config"
 if anarchy-dictation start 2> "$test_tmp/error"; then fail "invalid backend must fail"; fi
 pass "external adapters follow the same protocol and errors propagate"
 
-printf '%s\n' voxtype > "$config"
-export SHORTCUT_STATE="$test_tmp/shortcuts.json"
-printf '%s\n' '{"shortcuts":{"hold":"RightAlt","toggle":"","cancel":"Escape"}}' > "$SHORTCUT_STATE"
-if SETUP_EXIT=1 anarchy-install-dictation-superwhisper > "$test_tmp/output" 2>&1; then fail "failed installation must fail"; fi
-[[ $(cat "$config") == "voxtype" ]] || fail "failed setup must preserve selection"
-if DICTATION_EXIT=7 anarchy-install-dictation-superwhisper > "$test_tmp/output" 2>&1; then fail "failed shortcut setup must fail"; fi
-[[ $(cat "$config") == "voxtype" ]] || fail "failed shortcuts must preserve selection"
-anarchy-install-dictation-superwhisper
-[[ $(anarchy-default-dictation) == "superwhisper" ]] || fail "installer selects Superwhisper"
-jq -e '.shortcuts | .hold == "" and .toggle == "Ctrl+Alt+Space"' "$SHORTCUT_STATE" >/dev/null || fail "installer repairs conflicting hold-only profiles"
-printf '%s\n' '{"shortcuts":{"hold":"RightAlt","toggle":"RightSuper","cancel":"Escape"}}' > "$SHORTCUT_STATE"
-anarchy-install-dictation-superwhisper
-jq -e '.shortcuts | .hold == "" and .toggle == "Ctrl+Alt+Space"' "$SHORTCUT_STATE" >/dev/null || fail "installer repairs conflicting profiles with an existing toggle"
-anarchy-install-dictation-superwhisper
-pass "Superwhisper installer owns setup and saves selection only after success"
-
-: > "$DICTATION_LOG"
-anarchy-install-dictation-superwhisper --background
-grep -qx setup-user "$DICTATION_LOG" || fail "background setup still configures Superwhisper"
-if grep -E '^(superwhisper settings|anarchy-notification-send)' "$DICTATION_LOG"; then fail "background setup opens no window and sends no toast"; fi
-pass "first-run Superwhisper setup stays in the background"
-
-DICTATION_INSTALLED=superwhisper
+printf '%s\n' hex > "$config"
+DICTATION_INSTALLED=hex
 CONFIRM_EXIT=1 anarchy-install-dictation-voxtype
-[[ $(cat "$config") == "superwhisper" ]] || fail "cancelled installation preserves selection"
+[[ $(cat "$config") == "hex" ]] || fail "cancelled installation preserves selection"
 anarchy-install-dictation-voxtype
 [[ $(anarchy-default-dictation) == "voxtype" ]] || fail "installer selects Voxtype"
-DICTATION_INSTALLED="voxtype superwhisper"
+DICTATION_INSTALLED="voxtype hex"
 : > "$DICTATION_LOG"
 anarchy-install-dictation-voxtype
 grep -q 'voxtype setup --download --no-post-install' "$DICTATION_LOG" || fail "installed Voxtype retries model setup"
 printf '%s\n' 'custom model configuration' > "$XDG_CONFIG_HOME/voxtype/config.toml"
-printf '%s\n' superwhisper > "$config"
+printf '%s\n' hex > "$config"
 for step in 'setup --download --no-post-install' 'setup systemd'; do
   if FAIL_SETUP_STEP="$step" anarchy-install-dictation-voxtype > "$test_tmp/output" 2>&1; then fail "incomplete setup must fail"; fi
-  [[ $(cat "$config") == "superwhisper" ]] || fail "incomplete setup preserves selection"
+  [[ $(cat "$config") == "hex" ]] || fail "incomplete setup preserves selection"
 done
 if SERVICE_EXIT=1 anarchy-install-dictation-voxtype > "$test_tmp/output" 2>&1; then fail "service failure must fail"; fi
-[[ $(cat "$config") == "superwhisper" ]] || fail "service failure preserves selection"
+[[ $(cat "$config") == "hex" ]] || fail "service failure preserves selection"
 anarchy-install-dictation-voxtype
 [[ $(cat "$config") == "voxtype" ]] || fail "retry finishes installed Voxtype setup"
 [[ $(cat "$XDG_CONFIG_HOME/voxtype/config.toml") == "custom model configuration" ]] || fail "retry preserves custom configuration"
 pass "Voxtype retries incomplete model and service setup without replacing configuration"
 
 : > "$DICTATION_LOG"
-if DICTATION_EXIT=7 anarchy-dictation-use superwhisper > "$test_tmp/output" 2>&1; then fail "failed stop must prevent switching"; fi
+if DICTATION_EXIT=7 anarchy-dictation-use hex > "$test_tmp/output" 2>&1; then fail "failed stop must prevent switching"; fi
 [[ $(cat "$config") == "voxtype" ]] || fail "failed stop preserves selection"
-anarchy-dictation-use superwhisper
+anarchy-dictation-use hex
 [[ $(cat "$DICTATION_LOG") == $'voxtype status\nvoxtype record stop\nvoxtype status\nvoxtype record stop' ]] || fail "switch stops the previous backend"
-[[ $(cat "$config") == "superwhisper" ]] || fail "successful stop permits switching"
+[[ $(cat "$config") == "hex" ]] || fail "successful stop permits switching"
 : > "$DICTATION_LOG"
-anarchy-dictation-use superwhisper
+anarchy-dictation-use hex
 [[ ! -s $DICTATION_LOG ]] || fail "reselecting does not interrupt recording"
 printf '%s\n' voxtype > "$config"
-VOXTYPE_STATUS=stopped anarchy-dictation-use superwhisper
-[[ $(cat "$config") == "superwhisper" ]] || fail "a stopped Voxtype daemon permits switching"
-printf '%s\n' superwhisper > "$config"
-DICTATION_SERVICE_ACTIVE=0 anarchy-dictation-use voxtype
-[[ $(cat "$config") == "voxtype" ]] || fail "a stopped Superwhisper service permits switching"
+VOXTYPE_STATUS=stopped anarchy-dictation-use hex
+[[ $(cat "$config") == "hex" ]] || fail "a stopped Voxtype daemon permits switching"
+rm -f "$HEX_STATE"
+anarchy-dictation-use voxtype
+[[ $(cat "$config") == "voxtype" ]] || fail "a stopped Hex service permits switching"
+echo idle > "$HEX_STATE"
 printf '%s\n' removed-backend > "$config"
 anarchy-dictation-use voxtype
 [[ $(cat "$config") == "voxtype" ]] || fail "a removed adapter permits recovery"
@@ -262,13 +224,13 @@ pass "switching stops recordings, preserves failed stops, and recovers unavailab
 (
   for ((i = 0; i < 200; i++)); do
     selection=$(cat "$config")
-    [[ $selection == "voxtype" || $selection == "superwhisper" ]] || exit 1
+    [[ $selection == "voxtype" || $selection == "hex" ]] || exit 1
   done
 ) &
 reader=$!
 for ((i = 0; i < 20; i++)); do
   anarchy-dictation-use voxtype
-  anarchy-dictation-use superwhisper
+  anarchy-dictation-use hex
 done
 wait "$reader" || fail "concurrent readers always see a complete selection"
 printf '%s\n' voxtype > "$config"
@@ -357,17 +319,15 @@ printf '[Groups/0/Items/0]\nName=keyboard-us\n[Groups/0/Items/1]\nName=keyboard-
 rm -r "$XDG_CONFIG_HOME/fcitx5" "$XDG_CONFIG_HOME/anarchy/keyboard-layouts"
 pass "Right Alt records at once on US and once held alone where it is AltGr"
 
-# Fresh users receive the backend choice through the settings package's skel.
-cp "$ROOT/config/anarchy/defaults/dictation" "$config"
-[[ $(anarchy-default-dictation) == "superwhisper" ]] || fail "fresh users default to Superwhisper"
-printf '%s\n' voxtype > "$config"
-pass "fresh users get Superwhisper as their default backend"
+# Fresh installs leave dictation unconfigured until a backend is selected.
+[[ ! -e "$ROOT/config/anarchy/defaults/dictation" ]] || fail "no default dictation backend is seeded in config skel"
+pass "fresh users start without a preselected dictation backend"
 
 lua - <<'LUA' || fail "desktop integration follows the selected backend without personal Hyprland config"
 local root = os.getenv("ROOT")
 package.path = root .. "/?.lua;" .. package.path
 package.loaded["default.hypr.paths"] = { config_home = "/config" }
-local selected, available, loaded = "superwhisper", true, {}
+local selected, available, loaded = "voxtype", true, {}
 local missing = false
 o = { tiny = function() return false end, cmd_missing = function() return missing end }
 local real_open, real_dofile = io.open, dofile
@@ -385,8 +345,8 @@ local function load_backend()
   require("default.hypr.dictation-backend")
 end
 load_backend()
-assert(loaded[1] == "/config/superwhisper/shortcuts.lua")
-selected, available = "voxtype", false
+assert(loaded[1] == "/config/voxtype/shortcuts.lua")
+selected, available = "hex", false
 load_backend()
 assert(#loaded == 1, "a backend with no integration should need no config")
 selected, available = "future-backend", true
@@ -420,40 +380,11 @@ printf '%s\n' "$*" >> "$DICTATION_LOG"
 exit "${REMOVE_EXIT:-0}"
 SH
 chmod +x "$test_tmp/bin/systemctl" "$test_tmp/bin/anarchy-pkg-drop"
+printf '%s\n' voxtype > "$config"
 anarchy-remove-dictation-voxtype
 [[ ! -e $config ]] || fail "removing Voxtype clears selection"
 if anarchy-default-dictation 2> "$test_tmp/error"; then fail "removal must not auto-select another backend"; fi
 pass "removal clears selection without automatic fallback"
-
-cat > "$test_tmp/bin/anarchy-shell" <<'SH'
-#!/bin/bash
-printf '%s\n' "$*" >> "$DICTATION_LOG"
-SH
-chmod +x "$test_tmp/bin/anarchy-shell"
-export XDG_DATA_HOME="$test_tmp/data"
-mkdir -p "$HOME/.local/bin" "$XDG_DATA_HOME/superwhisper/app" "$XDG_DATA_HOME/superwhisper/models" "$XDG_CONFIG_HOME/anarchy/plugins" "$HOME/.agents/skills" "$HOME/.claude/skills"
-ln -s /usr/bin/superwhisper "$HOME/.local/bin/superwhisper"
-ln -s /opt/superwhisper "$XDG_DATA_HOME/superwhisper/app/current"
-ln -s /opt/superwhisper/assets/anarchy-plugin/superwhisper-panel "$XDG_CONFIG_HOME/anarchy/plugins/superwhisper-panel"
-ln -s /opt/superwhisper/assets/agent-skill/superwhisper "$HOME/.agents/skills/superwhisper"
-ln -s /custom/skill "$HOME/.claude/skills/superwhisper"
-printf '%s\n' retained > "$XDG_DATA_HOME/superwhisper/models/model"
-printf '%s\n' superwhisper > "$config"
-if REMOVE_EXIT=1 anarchy-remove-dictation-superwhisper > "$test_tmp/output" 2>&1; then
-  fail "failed package removal must fail"
-fi
-[[ -L $HOME/.local/bin/superwhisper && $(cat "$config") == "superwhisper" ]] || fail "failed removal preserves selection and links"
-anarchy-remove-dictation-superwhisper
-[[ ! -e $config ]] || fail "Superwhisper removal clears its selection"
-for link in "$HOME/.local/bin/superwhisper" "$XDG_DATA_HOME/superwhisper/app/current" "$XDG_CONFIG_HOME/anarchy/plugins/superwhisper-panel" "$HOME/.agents/skills/superwhisper"; do
-  [[ ! -L $link ]] || fail "Superwhisper removal unlinks packaged integration"
-done
-[[ $(readlink "$HOME/.claude/skills/superwhisper") == "/custom/skill" ]] || fail "custom skills are preserved"
-[[ -f $XDG_DATA_HOME/superwhisper/models/model ]] || fail "downloaded models are retained"
-printf '%s\n' voxtype > "$config"
-anarchy-remove-dictation-superwhisper
-[[ $(cat "$config") == "voxtype" ]] || fail "removing Superwhisper preserves another selected backend"
-pass "Superwhisper removal clears its selection and owned links while preserving user data and other backends"
 
 printf '%s\n' voxtype > "$config"
 if HEX_MODEL_EXIT=1 anarchy-install-dictation-hex > "$test_tmp/output" 2>&1; then fail "failed Hex model download must fail"; fi

@@ -52,7 +52,7 @@ void Store::buildSystem() {
     {
         Setting s;
         s.id = "general.dictation"; s.pane = "general"; s.type = "choice"; s.label = "Dictation";
-        s.choices = asVariants({"hex", "superwhisper", "voxtype"});
+        s.choices = asVariants({"hex", "voxtype"});
         s.read = [this] { return QVariant(output("anarchy-default-dictation", {})); };
         // Choosing one runs its installer in a terminal, which outlives us.
         s.write = [this](const QVariant &v) { return launch("anarchy-default-dictation", {v.toString()}); };

@@ -862,9 +862,6 @@
   "remove.dictation.hex": {
     "label": "Hex"
   },
-  "remove.dictation.superwhisper": {
-    "label": "Superwhisper"
-  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
   },
@@ -1002,9 +999,6 @@
   },
   "setup.default.dictation.hex": {
     "label": "Hex"
-  },
-  "setup.default.dictation.superwhisper": {
-    "label": "Superwhisper"
   },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"

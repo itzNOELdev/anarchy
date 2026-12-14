@@ -79,8 +79,7 @@ Item {
 QML
 
 # An ordinary service (no keepLoaded) keeps its instance across a rescan that
-# only finds a new plugin, as on a first login whose setup links Superwhisper's
-# panel; only a full reload may recreate it.
+# only finds a new plugin, so an in-session link does not recreate existing services.
 plain_service_id="acme.plain-service"
 plain_service_dir="$SCRATCH_HOME/.config/anarchy/plugins/$plain_service_id"
 mkdir -p "$plain_service_dir"

@@ -2,7 +2,7 @@
 
 # anarchy:summary=Get or set the default dictation backend
 # anarchy:args=[backend]
-# anarchy:examples=anarchy default dictation | anarchy default dictation superwhisper
+# anarchy:examples=anarchy default dictation | anarchy default dictation voxtype
 
 if (($# > 1)); then
   echo "Usage: anarchy default dictation [backend]" >&2

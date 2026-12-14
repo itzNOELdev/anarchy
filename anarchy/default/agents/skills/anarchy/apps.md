@@ -9,7 +9,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Terminal | foot | `anarchy default terminal <alacritty\|foot\|ghostty\|kitty>` |
 | Browser | Chromium | `anarchy default browser <chromium\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
 | Editor (GUI and `$EDITOR`) | Plain | `anarchy default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
-| Dictation | Superwhisper | `anarchy default dictation <superwhisper\|voxtype\|hex>` |
+| Dictation | none (configured on setup) | `anarchy default dictation <voxtype\|hex>` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Stash | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Stash |
 | Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |

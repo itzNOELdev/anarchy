@@ -1,7 +1,7 @@
 -- Backends may supply their own desktop integration without editing the
 -- user's Hyprland config. Recording bindings remain owned by Anarchy.
--- Not in Tiny: the integration may start a process of its own (Superwhisper's
--- shortcut bridge) for a daemon that Tiny keeps off.
+-- Not in Tiny: the integration may start a process of its own
+-- for a daemon that Tiny keeps off.
 if o.tiny() then
   return
 end

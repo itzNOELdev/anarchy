@@ -23,8 +23,6 @@ assert(tray.ownedByAnarchy({ id: 'dropbox' }, layout), 'tray suppresses dropbox 
 assert(!tray.ownedByAnarchy({ id: 'dropbox' }, { left: [], center: [], right: [] }), 'tray keeps dropbox when dedicated widget is absent')
 assert(tray.ownedByAnarchy({ id: 'qlBCprNUqU', title: 'localsend' }, { left: [], center: [], right: [] }), 'tray suppresses localsend regardless of layout')
 assert(!tray.ownedByAnarchy({ id: 'nextcloud' }, layout), 'tray keeps unrelated tray items')
-assert(tray.ownedByAnarchy({ id: 'superwhisper' }, { left: [], center: [], right: [{ id: 'superwhisper.panel' }] }), 'tray suppresses superwhisper when its panel widget is in bar')
-assert(!tray.ownedByAnarchy({ id: 'superwhisper' }, { left: [], center: [], right: [] }), 'tray keeps superwhisper when its panel widget is absent')
 assert(tray.ownedByAnarchy({ id: 'dropbox' }, { left: [], center: [], right: [{ id: 'anarchy.tray' }], tray: [{ id: 'anarchy.dropbox' }] }), 'tray suppresses dropbox when its widget is in the tray section')
 
 // Wine needs a double-click's second activate to see a double-click; a native
