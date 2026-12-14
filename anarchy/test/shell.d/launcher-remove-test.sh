@@ -36,17 +36,33 @@ cat >"$tmp_dir/bin/update-desktop-database" <<'SCRIPT'
 SCRIPT
 chmod +x "$tmp_dir/bin/update-desktop-database"
 
-cat >"$tmp_dir/bin/pacman" <<'SCRIPT'
+cat >"$tmp_dir/bin/rpm" <<'SCRIPT'
 #!/bin/bash
-if [[ $1 == "-Qqo" ]]; then
+if [[ $1 == "-qf" ]]; then
   shift
-  [[ ${1:-} == "--" ]] && shift
+  while (($#)); do
+    case "$1" in
+      --qf) shift 2 ;;
+      --) shift; break ;;
+      *) shift ;;
+    esac
+  done
   if [[ ${1:-} == */native.desktop ]]; then
     printf 'native-pkg\n'
   fi
 fi
 SCRIPT
-chmod +x "$tmp_dir/bin/pacman"
+chmod +x "$tmp_dir/bin/rpm"
+
+cat >"$tmp_dir/bin/flatpak" <<'SCRIPT'
+#!/bin/bash
+if [[ ${1:-} == "info" ]]; then
+  [[ ${3:-} == "com.example.App" ]]
+  exit $?
+fi
+exit 1
+SCRIPT
+chmod +x "$tmp_dir/bin/flatpak"
 
 cat >"$tmp_dir/data/applications/Basecamp.desktop" <<'DESKTOP'
 [Desktop Entry]
@@ -66,6 +82,12 @@ Name=Native
 Exec=native
 DESKTOP
 
+cat >"$tmp_dir/system/applications/com.example.App.desktop" <<'DESKTOP'
+[Desktop Entry]
+Name=Example App
+Exec=flatpak run com.example.App
+DESKTOP
+
 cat >"$tmp_dir/data/applications/aliens.desktop" <<'DESKTOP'
 [Desktop Entry]
 Name=Aliens
@@ -79,7 +101,11 @@ export XDG_DATA_DIRS="$tmp_dir/system"
 
 "$ROOT/bin/anarchy-remove-launcher-entry" Basecamp.desktop Basecamp
 "$ROOT/bin/anarchy-remove-launcher-entry" Docker.desktop Docker
-native_output="$("$ROOT/bin/anarchy-remove-launcher-entry" native.desktop Native)"
+if "$ROOT/bin/anarchy-remove-launcher-entry" native.desktop Native >/dev/null 2>&1; then
+  fail "launcher remove refuses image-owned RPM packages"
+fi
+pass "launcher remove refuses image-owned RPM packages"
+flatpak_output="$("$ROOT/bin/anarchy-remove-launcher-entry" com.example.App.desktop "Example App")"
 aliens_output="$("$ROOT/bin/anarchy-remove-launcher-entry" aliens.desktop Aliens)"
 
 # The uninstall terminal is left running on its own, so its log line lands
@@ -97,11 +123,11 @@ pass "launcher remove routes web apps by desktop name"
 [[ ${lines[1]} == "tui:false:Docker" ]] || fail "launcher remove routes TUIs by desktop name" "${lines[1]}"
 pass "launcher remove routes TUIs by desktop name"
 
-[[ ${lines[2]} == "terminal::echo Uninstalling Native...; sudo pacman -Rns native-pkg" ]] || fail "launcher remove opens package uninstall flow" "${lines[2]}"
-pass "launcher remove opens package uninstall flow"
+[[ ${lines[2]} == "terminal::flatpak uninstall com.example.App" ]] || fail "launcher remove opens flatpak uninstall flow" "${lines[2]}"
+pass "launcher remove opens flatpak uninstall flow"
 
-[[ $native_output == "terminal" ]] || fail "launcher remove announces an uninstall that needs a terminal" "$native_output"
-pass "launcher remove announces an uninstall that needs a terminal"
+[[ $flatpak_output == "terminal" ]] || fail "launcher remove announces a flatpak uninstall that needs a terminal" "$flatpak_output"
+pass "launcher remove announces a flatpak uninstall that needs a terminal"
 
 [[ -z $aliens_output ]] || fail "launcher remove deletes user-owned desktop files without a terminal" "$aliens_output"
 pass "launcher remove deletes user-owned desktop files without a terminal"

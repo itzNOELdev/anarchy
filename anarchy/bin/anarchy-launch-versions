@@ -30,11 +30,15 @@ done
 
 (( ${#files[@]} )) || exit 0
 
-LC_ALL=C pacman -Qo "${files[@]}" 2>/dev/null | while IFS= read -r line; do
-  [[ $line =~ ^(.*)\ is\ owned\ by\ [^\ ]+\ ([^\ ]+)$ ]] || continue
-  file="${BASH_REMATCH[1]}"
-  version="${BASH_REMATCH[2]#*:}"
-  version="${version%-*}"
+declare -A file_versions
+while IFS=$'\t' read -r owned_file pkg_version; do
+  [[ -n $owned_file && -n ${file_ids[$owned_file]-} ]] || continue
+  file_versions[$owned_file]=$pkg_version
+done < <(LC_ALL=C rpm -qa --qf '[%{FILENAMES}\t%{=VERSION}\n]' 2>/dev/null)
+
+for file in "${files[@]}"; do
+  version=${file_versions[$file]-}
+  [[ -n $version ]] || continue
   id="${file_ids[$file]}"
   [[ -n ${seen_ids[$id]-} ]] && continue
   seen_ids[$id]=1

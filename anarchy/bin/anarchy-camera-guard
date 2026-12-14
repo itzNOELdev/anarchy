@@ -21,8 +21,11 @@ COOLDOWN=4
 log() { echo "camera-guard: $*"; }
 
 if [[ ${1-} == "--needed" ]]; then
-  v=$(pacman -Q libcamera 2>/dev/null) && (( $(vercmp "${v#* }" 0.8.0) >= 0 )) &&
-    { log "libcamera ${v#* } fixes both faults; standing down"; exit 1; }
+  v=$(rpm -q --qf '%{VERSION}\n' libcamera 2>/dev/null | head -n 1)
+  if [[ -n $v && $(printf '%s\n' 0.8.0 "$v" | sort -V | head -n 1) == "0.8.0" ]]; then
+    log "libcamera $v fixes both faults; standing down"
+    exit 1
+  fi
   exit 0
 fi
 

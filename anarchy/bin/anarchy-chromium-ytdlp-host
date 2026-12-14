@@ -209,12 +209,10 @@ download_url() {
     # Best-effort: the download already succeeded, and under `set -e` a failed
     # toast would exit before the thumbnail cleanup below is ever scheduled.
     # Open plays it; clicking the card plays it too.
-    # Omaview has no `--`, so the path it gets is always the absolute one
-    # resolve_download_file returned, which can't pass for an option; it is one
-    # discrete --with argument, so it never reaches a shell.
+    # The path is passed as one discrete --with argument so it never reaches a shell.
     anarchy-notification-send -g 󰄬 "$(anarchy-i18n download.complete)" "$title" \
       -t 10000 --image "${preview:-$filepath}" \
-      --action "$(anarchy-i18n download.open)" omaview open \
+      --action "$(anarchy-i18n download.open)" xdg-open \
       --with "$filepath" || true
 
     # The shell loads the thumbnail into memory when the toast appears and never

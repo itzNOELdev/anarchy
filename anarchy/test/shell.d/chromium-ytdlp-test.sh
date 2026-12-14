@@ -137,8 +137,7 @@ dash_title=$(host_fn title_from_file "$download_dir/--include.mp4")
 pass "yt-dlp native host does not pass a leading-dash title to the notifier"
 
 # The actions pass the path as a discrete --with argument (asserted
-# end-to-end below against the real download), and it is always absolute, so
-# Omaview never takes it for an option.
+# end-to-end below against the real download), and it is always absolute.
 
 parse_script="$TMPDIR/parse-ytdlp-lines.sh"
 cat >"$parse_script" <<'EOF'
@@ -265,9 +264,9 @@ grep -qF -- $'ANARCHY_FILE\t%(title)s' "$ytdlp_argv" &&
   fail "yt-dlp native host never prints the title into the file record" "$(cat "$ytdlp_argv")"
 pass "yt-dlp native host never prints the title into the file record"
 
-grep -qF -- "--action Open omaview open --with $fake_file" "$notify_argv" ||
-  fail "yt-dlp native host offers Open in Omaview for the download" "$(cat "$notify_argv")"
-pass "yt-dlp native host offers Open in Omaview for the download"
+grep -qF -- "--action Open xdg-open --with $fake_file" "$notify_argv" ||
+  fail "yt-dlp native host offers Open via xdg-open for the download" "$(cat "$notify_argv")"
+pass "yt-dlp native host offers Open via xdg-open for the download"
 
 grep -qF -- "Download complete My Great Clip" "$notify_argv" ||
   fail "yt-dlp native host toasts the page title, not the sanitised filename" "$(cat "$notify_argv")"
