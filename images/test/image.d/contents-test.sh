@@ -147,12 +147,12 @@ test_nvidia_overlay_only_in_nvidia_image() {
 }
 
 test_flavour_base_kept() {
-  local query='rpm -qa --qf "%{NAME}\n" | sort -u' missing installed base
+  local query='rpm -qa --qf "%{NAME}\n" | LC_ALL=C sort -u' missing installed base
   if ! installed=$(in_image "$query") || ! base=$(in_base "$query"); then
     fail "query base and image RPMs"
     return
   fi
-  missing=$(comm -23 <(printf '%s\n' "$base") <(printf '%s\n' "$installed") | tr '\n' ' ')
+  missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$base") <(printf '%s\n' "$installed") | tr '\n' ' ')
   if [[ -z $missing ]]; then pass "every base RPM is still installed"; else fail "every base RPM is still installed" "missing $missing"; fi
 }
 
