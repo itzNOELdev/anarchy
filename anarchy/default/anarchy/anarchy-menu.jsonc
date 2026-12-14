@@ -484,8 +484,6 @@
   "update.password": {"icon":"","label":"Password","action":"anarchy-launch-floating-terminal-with-presentation anarchy-security-password"},
   "update.time": {"icon":"","label":"Time","action":"anarchy-launch-floating-terminal-with-presentation anarchy-update-time"},
   "update.channel.stable": {"icon":"🟢","label":"Stable","checked":"[[ \"$(anarchy-channel-current)\" == \"stable\" ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-channel-set stable'"},
-  "update.channel.rc": {"icon":"🟡","label":"RC","checked":"[[ \"$(anarchy-channel-current)\" == \"rc\" ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-channel-set rc'"},
-  "update.channel.edge": {"icon":"🟠","label":"Edge","checked":"[[ \"$(anarchy-channel-current)\" == \"edge\" ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-channel-set edge'"},
   "update.channel.dev": {"icon":"🔴","label":"Dev","checked":"[[ \"$(anarchy-channel-current)\" == \"dev\" ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-channel-set dev'"},
   "update.process.browser": {"icon":"󰖟","label":"Browser","action":"anarchy-restart-browser"},
   "update.process.hyprsunset": {"icon":"","label":"Hyprsunset","action":"anarchy-restart-hyprsunset"},
