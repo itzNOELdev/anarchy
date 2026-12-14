@@ -24,7 +24,7 @@ namespace {
 // Sections of Install and Remove listed as apps, in the order shown.
 const QStringList categories{"browser", "ai", "agent", "cli", "service", "editor", "terminal", "gaming", "development", "dictation"};
 // Leaves at the top of Install and Remove that open a picker or a tool.
-const QStringList tools{"package", "aur", "tui", "windows", "preinstalls"};
+const QStringList tools{"tui", "windows", "preinstalls"};
 
 // Maps a menu name under install.ai.cli.<name> to anarchy-default-agent's id.
 QString agentId(const QString &menuName) {
@@ -137,7 +137,6 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
     const QString editor = read("general.editor").toString().toLower();
     const QString browser = evaluate ? read("general.browser").toString().toLower() : QString();
     const QString agent = evaluate ? read("general.agent").toString().toLower() : QString();
-    static const QRegularExpression pkgPresent(R"(^anarchy-pkg-present ([a-z0-9@._+-]+)$)");
 
     QList<QVariantMap> items;
     QStringList checks;
@@ -177,8 +176,8 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
         // Legacy setup.default.agent.* marks only the default; the script knows the rest.
         if (legacyAgent)
             installedIf = QStringList{agentPresent(name)};
-        const auto pkg = pkgPresent.match(in.value("disabled").toString().trimmed());
-        const QString package = pkg.hasMatch() ? pkg.captured(1) : QString();
+        const auto pkg = QString();
+        const QString package;
         // Items like Game Vibes can install another entry even when one is already present.
         const bool repeatable = !isTool && installId.startsWith("install.") && in.value("disabled").toString().isEmpty() && !removeId.isEmpty();
 
@@ -200,7 +199,7 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
                          {"icon", (installId.isEmpty() ? out : in).value("icon").toString()},
                          {"iconFont", (installId.isEmpty() ? out : in).value("iconFont").toString()},
                          {"installId", installId}, {"removeId", removeId}, {"package", package},
-                         {"dropRemove", agentDrop || (removeId.isEmpty() && !package.isEmpty() && !isDefault)},
+                         {"dropRemove", agentDrop},
                          {"repeatable", repeatable},
                          {"isDefault", isDefault}, {"defaultKind", defaultKind},
                          {"known", !installedIf.isEmpty()}, {"available", true}, {"installed", false}};
@@ -258,7 +257,7 @@ QVariant Store::listDefaultApps() {
         {"browser", {{"chromium", "chromium"}, {"chrome", "google-chrome-stable"}, {"brave", "brave"},
                      {"brave-origin", "brave-origin"}, {"edge", "microsoft-edge-stable"}, {"firefox", "firefox"},
                      {"zen", "zen-browser"}, {"ladybird", "ladybird"}}},
-        {"terminal", {{"alacritty", "alacritty"}, {"foot", "foot"}, {"ghostty", "ghostty"}, {"kitty", "kitty"}}},
+        {"terminal", {{"foot", "foot"}, {"ghostty", "ghostty"}, {"kitty", "kitty"}}},
         {"editor", {{"plain", "plain"}, {"nvim", "nvim"}, {"code", "code"}, {"cursor", "cursor"}, {"zed", "zeditor"},
                     {"sublime_text", "subl"}, {"helix", "helix"}, {"vim", "vim"}, {"emacs", "emacs"}}}};
     QVariantMap out;
@@ -319,8 +318,7 @@ QString Store::softwareCommand(const QString &action, const QString &arg, QStrin
                 command = {"anarchy-launch-floating-terminal-with-presentation", agentRemoval(arg.section('.', 1))};
                 return {};
             }
-            command = {"anarchy-launch-floating-terminal-with-presentation", "anarchy-pkg-drop " + shellQuote(item.value("package").toString())};
-            return {};
+            return tr("Settings can't remove %1").arg(item.value("label").toString());
         }
         return tr("Unknown app %1").arg(arg);
     }

@@ -155,9 +155,9 @@ QVariant Store::listSystem(const QString &name) {
         const bool sessionHasDocker = output("id", {"-Gn"}).split(' ', Qt::SkipEmptyParts).contains("docker");
         return QVariantMap{
             {"sshd", output("systemctl", {"is-enabled", "sshd"}) == "enabled"},
-            {"fingerprint", run("anarchy-pkg-present", {"fprintd"}).ok()},
+            {"fingerprint", !QStandardPaths::findExecutable("fprintd-enroll").isEmpty()},
             {"fingerprintHardware", run("anarchy-hw-fingerprint", {}).ok()},
-            {"fido2", run("anarchy-pkg-present", {"pam-u2f"}).ok()},
+            {"fido2", !QStandardPaths::findExecutable("pamu2fcfg").isEmpty()},
             {"docker", !QStandardPaths::findExecutable("docker").isEmpty()},
             {"dockerSudoless", dockerSudoless},
             {"dockerAfterRestart", dockerSudoless != sessionHasDocker},

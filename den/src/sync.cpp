@@ -1223,25 +1223,15 @@ QString Store::syncInstallScript(const QVariantMap &plan) {
     QStringList labels;
     auto quoteAll = [](const QStringList &l) { return shellWords(l); };
 
-    const QStringList pacman = plan.value("pacman").toStringList();
-    const QStringList aur = plan.value("aur").toStringList();
     const QVariantList anarchy = plan.value("anarchy").toList();
     const QStringList flatpaks = plan.value("flatpak").toStringList();
     const QStringList mise = plan.value("mise").toStringList();
     const QVariantList images = plan.value("appimages").toList();
-    if (pacman.isEmpty() && aur.isEmpty() && anarchy.isEmpty() && flatpaks.isEmpty() && mise.isEmpty() && images.isEmpty())
+    if (anarchy.isEmpty() && flatpaks.isEmpty() && mise.isEmpty() && images.isEmpty())
         return {};
 
-    if (!pacman.isEmpty() || !aur.isEmpty() || !anarchy.isEmpty() || !flatpaks.isEmpty())
+    if (!anarchy.isEmpty() || !flatpaks.isEmpty())
         body << "source anarchy-sudo-keepalive";
-    if (!pacman.isEmpty()) {
-        body << "step " + shellQuote(tr("Packages"));
-        body << QStringLiteral("anarchy-pkg-add %1 || for p in %1; do anarchy-pkg-add \"$p\" || failed+=(\"$p\"); done").arg(quoteAll(pacman));
-    }
-    if (!aur.isEmpty()) {
-        body << "step " + shellQuote(tr("Packages from the AUR"));
-        body << QStringLiteral("for p in %1; do anarchy-pkg-aur-add \"$p\" || failed+=(\"$p\"); done").arg(quoteAll(aur));
-    }
     if (!anarchy.isEmpty()) {
         body << "step " + shellQuote(tr("Anarchy apps"));
         const QJsonObject menu = defaultMenuItems();
@@ -1303,8 +1293,6 @@ QString Store::syncInstallScript(const QVariantMap &plan) {
         "printf '#!/bin/bash\\nbash -c \"$*\"\\n' > \"$shim/anarchy-launch-floating-terminal-with-presentation\"\n"
         "chmod +x \"$shim/anarchy-launch-floating-terminal-with-presentation\"\n"
         "export PATH=\"$shim:$PATH\"\n"
-        "anarchy-install-and-launch() { anarchy-pkg-add $2; }\n"
-        "anarchy-install-app() { anarchy-pkg-add $2; }\n"
         "failed=()\n"
         "step() { echo; echo \"== $1\"; }\n"
         "%1\n"

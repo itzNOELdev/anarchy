@@ -1390,11 +1390,6 @@ QString Store::launchInTerminal(const QString &id) {
         {"drivePassword", {"anarchy-drive-password"}},
         {"inputMethods", {"anarchy-setup-input"}},
         {"firmware", {"anarchy-update-firmware"}},
-        // VPN support, installed the way Anarchy installs packages.
-        {"installWireguard", {"anarchy-pkg-add", "wireguard-tools"}},
-        {"installOpenvpn", {"anarchy-pkg-add", "networkmanager-openvpn"}},
-        {"installCups", {"anarchy-pkg-add", "cups", "cups-browsed", "cups-pdf"}},
-        {"installUfw", {"anarchy-pkg-add", "ufw"}},
     };
     // The update channel takes the channel as an argument; dev is for
     // working on Anarchy itself and is left to the command line.

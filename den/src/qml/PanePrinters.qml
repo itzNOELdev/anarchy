@@ -18,12 +18,8 @@ SettingsPage {
 
     SettingsGroup {
         visible: page.info.installed === false || page.info.cups === false
-        ButtonRow {
+        SettingRow {
             label: page.info.installed === false ? qsTr("Printing isn't installed") : qsTr("The printing service isn't running")
-            sublabel: qsTr("Installs CUPS and turns it on")
-            text: qsTr("Install")
-            highlighted: true
-            onClicked: backend.act("launch", ["installCups"])
         }
     }
 

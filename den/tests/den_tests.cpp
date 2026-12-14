@@ -1611,12 +1611,17 @@ private slots:
     void securityStatusIsReadBack() {
         QTemporaryDir dir;
         FakeSystem sys;
+        const QString p = dir.path() + "/bin/pamu2fcfg";
+        writeText(p, "#!/bin/sh\n");
+        QFile::setPermissions(p, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        const QByteArray oldPath = qgetenv("PATH");
+        qputenv("PATH", (dir.path() + "/bin").toUtf8());
         sys.answer("systemctl is-enabled sshd", "enabled");
-        sys.answers.insert("anarchy-pkg-present fprintd", ProcResult{true, 1, {}, {}});
         sys.answers.insert("anarchy-sudo-docker --configured", ProcResult{true, 1, {}, {}});
         sys.answers.insert("anarchy-sudo-passwordless --active", ProcResult{true, 1, {}, {}});
         Store store(pathsIn(dir), sys.exec());
         const QVariantMap sec = store.list("security").toMap();
+        qputenv("PATH", oldPath);
         QVERIFY(sec.value("sshd").toBool());
         QVERIFY(!sec.value("fingerprint").toBool());
         QVERIFY(sec.value("fingerprintHardware").toBool());
@@ -1831,23 +1836,23 @@ private slots:
         writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
                   "{\n"
                   "  // Anarchy's menu\n"
-                  "  \"install.package\": {\"label\":\"Package\",\"action\":\"anarchy-pkg-install\"},\n"
+                  "  \"install.tui\": {\"label\":\"TUI\",\"action\":\"anarchy-tui-install\"},\n"
                   "  \"install.browser\": {\"label\":\"Browser\"},\n"
-                  "  \"install.browser.zen\": {\"label\":\"Zen\",\"icon\":\"Z\",\"action\":\"anarchy-install-browser zen\",\"disabled\":\"anarchy-pkg-present zen-browser-bin\"},\n"
-                  "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-remove-browser zen\",\"when\":\"anarchy-pkg-present zen-browser-bin\"},\n"
-                  "  \"install.editor.vscode\": {\"label\":\"VSCode\",\"action\":\"x\",\"disabled\":\"anarchy-pkg-present visual-studio-code-bin\"},\n"
-                  "  \"install.editor.zed\": {\"label\":\"Zed\",\"action\":\"y\",\"disabled\":\"anarchy-pkg-present zed\"},\n"
+                  "  \"install.browser.zen\": {\"label\":\"Zen\",\"icon\":\"Z\",\"action\":\"anarchy-software install zen\",\"disabled\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
+                  "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software remove zen\",\"when\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
+                  "  \"install.editor.vscode\": {\"label\":\"VSCode\",\"action\":\"x\",\"disabled\":\"anarchy-cmd-present code\"},\n"
+                  "  \"install.editor.zed\": {\"label\":\"Zed\",\"action\":\"y\",\"disabled\":\"anarchy-cmd-present zed\"},\n"
                   "  \"install.gaming.heroic\": {\"label\":\"Heroic\",\"action\":\"h\",\"when\":\"anarchy-hw-x86\"},\n"
                   "  \"install.development.javascript\": {\"label\":\"JavaScript\"},\n"
                   "  \"install.development.javascript.node\": {\"label\":\"Node.js\",\"action\":\"n\"},\n"
                   "  \"remove.development.javascript.node\": {\"label\":\"Node.js\",\"action\":\"rn\"},\n"
                   "  \"setup.default.dictation.voxtype\": {\"label\":\"Voxtype\",\"action\":\"anarchy-default-dictation voxtype\"},\n"
-                  "  \"remove.dictation.voxtype\": {\"label\":\"Voxtype\",\"action\":\"rv\",\"when\":\"anarchy-pkg-present voxtype-bin\"},\n"
+                  "  \"remove.dictation.voxtype\": {\"label\":\"Voxtype\",\"action\":\"rv\",\"when\":\"anarchy-cmd-present voxtype\"},\n"
                   "  \"remove.service.ssh-agent\": {\"label\":\"SSH Agent\",\"action\":\"s\"},\n"
                   "  \"setup.default.agent\": {\"label\":\"Agent\"},\n"
                   "  \"setup.default.agent.claude\": {\"label\":\"Claude\",\"action\":\"anarchy-default-agent claude\"},\n"
                   "  \"setup.default.agent.hermes\": {\"label\":\"Hermes\",\"action\":\"anarchy-default-agent hermes\"},\n"
-                  "  \"install.ai.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"anarchy-pkg-present claude-desktop\"},\n"
+                  "  \"install.ai.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"anarchy-cmd-present claude-desktop\"},\n"
                   "  \"remove.ai.claude\": {\"label\":\"Claude Desktop\",\"action\":\"rc\"},\n"
                   "  \"remove.ai.hermes\": {\"label\":\"Hermes Desktop\",\"action\":\"rh\"},\n"
                   "  \"install.style.theme\": {\"label\":\"Theme\",\"action\":\"t\"}\n"
@@ -1863,7 +1868,7 @@ private slots:
         // Apps, tools, dictation, and coding agents; not the SSH agent
         // switch or themes.
         QCOMPARE(QSet<QString>(all.keyBegin(), all.keyEnd()),
-                 (QSet<QString>{"package", "browser.zen", "editor.vscode", "editor.zed", "gaming.heroic",
+                 (QSet<QString>{"tui", "browser.zen", "editor.vscode", "editor.zed", "gaming.heroic",
                                 "development.javascript.node", "dictation.voxtype", "agent.claude", "agent.hermes",
                                 "ai.claude"}));
         QCOMPARE(all["agent.claude"].value("installId").toString(), QString("setup.default.agent.claude"));
@@ -1879,11 +1884,9 @@ private slots:
         QCOMPARE(all["browser.zen"].value("removeId").toString(), QString("remove.browser.zen"));
         QCOMPARE(all["development.javascript.node"].value("label").toString(), QString("Node.js (JavaScript)"));
         QCOMPARE(all["dictation.voxtype"].value("installId").toString(), QString("setup.default.dictation.voxtype"));
-        QCOMPARE(all["package"].value("category").toString(), QString("tools"));
-        QVERIFY(!all["package"].value("known").toBool());
-        // Without a removal in the menu, the package it checks for can go.
-        QCOMPARE(all["editor.zed"].value("package").toString(), QString("zed"));
-        QVERIFY(all["editor.zed"].value("dropRemove").toBool());
+        QCOMPARE(all["tui"].value("category").toString(), QString("tools"));
+        QVERIFY(!all["tui"].value("known").toBool());
+        QVERIFY(!all["editor.zed"].value("dropRemove").toBool());
         QVERIFY(!all["browser.zen"].value("dropRemove").toBool());
 
         // The menu's conditions decide what's installed and available.
@@ -2238,11 +2241,11 @@ private slots:
         FakeSystem sys;
         writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
                   "{\n"
-                  "  \"install.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-install-browser zen\",\"disabled\":\"anarchy-pkg-present zen-browser-bin\"},\n"
-                  "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-remove-browser zen\"},\n"
+                  "  \"install.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software install zen\",\"disabled\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
+                  "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software remove zen\"},\n"
                   "  \"setup.default.agent.codex\": {\"label\":\"Codex\",\"action\":\"anarchy-default-agent codex\"},\n"
-                  "  \"install.terminal.kitty\": {\"label\":\"Kitty\",\"action\":\"k\",\"disabled\":\"anarchy-pkg-present kitty\"},\n"
-                  "  \"install.terminal.foot\": {\"label\":\"Foot\",\"action\":\"f\",\"disabled\":\"anarchy-pkg-present foot\"},\n"
+                  "  \"install.terminal.kitty\": {\"label\":\"Kitty\",\"action\":\"k\",\"disabled\":\"anarchy-cmd-present kitty\"},\n"
+                  "  \"install.terminal.foot\": {\"label\":\"Foot\",\"action\":\"f\",\"disabled\":\"anarchy-cmd-present foot\"},\n"
                   "  \"install.browser\": {\"label\":\"Browser\"},\n"
                   "  \"learn.arch\": {\"label\":\"Arch\",\"action\":\"xdg-open https://wiki.archlinux.org\"}\n"
                   "}\n");
@@ -2251,10 +2254,10 @@ private slots:
         Store store(pathsIn(dir), sys.exec());
         QStringList command;
         QCOMPARE(store.softwareCommand("software.run", "install.browser.zen", command), QString());
-        QCOMPARE(command, (QStringList{"bash", "-c", "anarchy-install-browser zen"}));
+        QCOMPARE(command, (QStringList{"bash", "-c", "anarchy-software install zen"}));
         command.clear();
         QCOMPARE(store.softwareCommand("software.run", "remove.browser.zen", command), QString());
-        QCOMPARE(command.last(), QString("anarchy-remove-browser zen"));
+        QCOMPARE(command.last(), QString("anarchy-software remove zen"));
         command.clear();
         QCOMPARE(store.softwareCommand("software.run", "setup.default.agent.codex", command), QString());
         QCOMPARE(command.last(), QString("anarchy-default-agent codex"));
@@ -2270,8 +2273,7 @@ private slots:
         QVERIFY(!store.softwareCommand("software.run", "install.nothing", command).isEmpty());
 
         command.clear();
-        QCOMPARE(store.softwareCommand("software.drop", "terminal.foot", command), QString());
-        QCOMPARE(command, (QStringList{"anarchy-launch-floating-terminal-with-presentation", "anarchy-pkg-drop 'foot'"}));
+        QVERIFY(!store.softwareCommand("software.drop", "terminal.foot", command).isEmpty());
         // Not one the menu can remove itself, and never the terminal in use.
         QVERIFY(!store.softwareCommand("software.drop", "browser.zen", command).isEmpty());
         QVERIFY(!store.softwareCommand("software.drop", "nope", command).isEmpty());
@@ -2897,18 +2899,18 @@ private slots:
         FakeSystem sys;
         writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
                   "{\n"
-                  "  \"install.ai.desktop.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"anarchy-pkg-present claude-desktop\"},\n"
-                  "  \"remove.ai.desktop.claude\": {\"label\":\"Claude Desktop\",\"action\":\"rc\",\"when\":\"anarchy-pkg-present claude-desktop\"},\n"
-                  "  \"install.ai.cli.antigravity\": {\"label\":\"Antigravity\",\"action\":\"anarchy-install-ai-cli agy\",\"disabled\":\"anarchy-pkg-present antigravity-cli\"},\n"
-                  "  \"remove.ai.cli.antigravity\": {\"label\":\"Antigravity\",\"action\":\"anarchy-remove-ai-cli agy\",\"when\":\"anarchy-pkg-present antigravity-cli\"},\n"
-                  "  \"install.ai.cli.ollama\": {\"label\":\"Ollama\",\"action\":\"o\",\"disabled\":\"anarchy-pkg-present ollama\"},\n"
-                  "  \"remove.ai.cli.ollama\": {\"label\":\"Ollama\",\"action\":\"ro\",\"when\":\"anarchy-pkg-present ollama\"},\n"
-                  "  \"install.cli.github\": {\"label\":\"GitHub\",\"action\":\"g\",\"disabled\":\"anarchy-pkg-present github-cli\"},\n"
-                  "  \"remove.cli.github\": {\"label\":\"GitHub\",\"action\":\"rg\",\"when\":\"anarchy-pkg-present github-cli\"},\n"
+                  "  \"install.ai.desktop.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"anarchy-cmd-present claude-desktop\"},\n"
+                  "  \"remove.ai.desktop.claude\": {\"label\":\"Claude Desktop\",\"action\":\"rc\",\"when\":\"anarchy-cmd-present claude-desktop\"},\n"
+                  "  \"install.ai.cli.antigravity\": {\"label\":\"Antigravity\",\"action\":\"anarchy-software install agy\",\"disabled\":\"anarchy-cmd-present agy\"},\n"
+                  "  \"remove.ai.cli.antigravity\": {\"label\":\"Antigravity\",\"action\":\"anarchy-software remove agy\",\"when\":\"anarchy-cmd-present agy\"},\n"
+                  "  \"install.ai.cli.ollama\": {\"label\":\"Ollama\",\"action\":\"o\",\"disabled\":\"anarchy-cmd-present ollama\"},\n"
+                  "  \"remove.ai.cli.ollama\": {\"label\":\"Ollama\",\"action\":\"ro\",\"when\":\"anarchy-cmd-present ollama\"},\n"
+                  "  \"install.cli.github\": {\"label\":\"GitHub\",\"action\":\"g\",\"disabled\":\"anarchy-cmd-present gh\"},\n"
+                  "  \"remove.cli.github\": {\"label\":\"GitHub\",\"action\":\"rg\",\"when\":\"anarchy-cmd-present gh\"},\n"
                   "  \"install.gaming.vibes\": {\"label\":\"Game Vibes\",\"action\":\"gv\"},\n"
                   "  \"remove.gaming.vibes\": {\"label\":\"Game Vibes Game\",\"action\":\"rgv\",\"when\":\"true\"},\n"
                   "  \"setup.default.dictation.hex\": {\"label\":\"Hex\",\"action\":\"anarchy-default-dictation hex\"},\n"
-                  "  \"remove.dictation.hex\": {\"label\":\"Hex\",\"action\":\"rh\",\"when\":\"anarchy-pkg-present hex\"}\n"
+                  "  \"remove.dictation.hex\": {\"label\":\"Hex\",\"action\":\"rh\",\"when\":\"anarchy-cmd-present hex\"}\n"
                   "}\n");
         sys.answerPrefix("bash -c", "i:agent.agy\ni:gaming.vibes\nlocal\npi\nagy\n");
         for (const char *cmd : {"plain", "ladybird"}) {

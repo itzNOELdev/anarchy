@@ -20,11 +20,8 @@ SettingsPage {
 
     SettingsGroup {
         visible: page.fw.installed === false
-        ButtonRow {
+        SettingRow {
             label: qsTr("ufw isn't installed")
-            text: qsTr("Install")
-            highlighted: true
-            onClicked: backend.act("launch", ["installUfw"])
         }
     }
 

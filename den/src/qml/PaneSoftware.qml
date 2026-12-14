@@ -46,8 +46,6 @@ SettingsPage {
     ]
     // The menu's names for its top-level tools are terse; these say what they open.
     readonly property var toolText: ({
-        "package": { label: qsTr("Packages"), detail: qsTr("Pick packages from Arch's repositories") },
-        "aur": { label: qsTr("AUR packages"), detail: qsTr("Pick packages from the Arch User Repository") },
         "tui": { label: qsTr("Terminal apps"), detail: qsTr("Add a terminal app to the app launcher") },
         "windows": { label: qsTr("Windows", "operating system"), detail: qsTr("Windows in a virtual machine") },
         "preinstalls": { label: qsTr("Preinstalled apps"), detail: qsTr("The apps Anarchy comes with") }

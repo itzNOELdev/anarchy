@@ -39,7 +39,7 @@ SettingsPage {
             setting: "general.terminal"
             label: qsTr("Terminal")
             options: page.installedOf("terminal", [
-                { value: "alacritty", text: "Alacritty" }, { value: "foot", text: "Foot" },
+                { value: "foot", text: "Foot" },
                 { value: "ghostty", text: "Ghostty" }, { value: "kitty", text: "Kitty" }
             ])
         }

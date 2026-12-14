@@ -39,14 +39,11 @@ SettingsPage {
             footer: modelData.installed ? modelData.note
                   : qsTr("Installing opens a terminal and asks for your password.")
 
-            ButtonRow {
+            SettingRow {
                 visible: page.vpn.connections !== undefined && !group.modelData.installed
                 label: qsTr("%1 isn't installed").arg(group.modelData.name)
                 sublabel: qsTr("Needs the %1 package").arg(group.modelData.package)
                 glyph: "\u{F01DA}"
-                text: qsTr("Install")
-                highlighted: true
-                onClicked: backend.act("launch", [group.modelData.launch])
             }
 
             Repeater {
