@@ -1,0 +1,316 @@
+#!/bin/bash
+
+# anarchy:summary=Install, remove, and inspect optional software
+# anarchy:subcommand=list — List software catalog entries and status
+# anarchy:subcommand=status <id> — Show installation status for a software entry
+# anarchy:subcommand=install <id> — Install a software entry through its supported route
+# anarchy:subcommand=remove <id> — Remove a software entry while keeping user data
+
+set -uo pipefail
+
+catalog=${ANARCHY_SOFTWARE_CATALOG:-$ANARCHY_PATH/default/anarchy/software.json}
+installers_dir=${ANARCHY_SOFTWARE_INSTALLERS_DIR:-$ANARCHY_PATH/default/anarchy/installers}
+
+usage() {
+  echo "Usage: anarchy-software <list|status <id>|install <id>|remove <id>>" >&2
+}
+
+require_catalog() {
+  if [[ ! -f $catalog ]]; then
+    echo "anarchy-software: catalog not found at $catalog" >&2
+    return 1
+  fi
+}
+
+lookup_entry() {
+  local id=$1 line
+  require_catalog || return 1
+  line=$(jq -er --arg id "$id" '
+    (.[] | select(.id == $id)) // empty |
+    [
+      .id,
+      (.name // .id),
+      .manager,
+      (.ref // .id),
+      (.scope // "user"),
+      (.package // ""),
+      ((.operations // []) | join(","))
+    ] | join("\u001f")
+  ' "$catalog") || {
+    echo "anarchy-software: unknown software id '$id'" >&2
+    return 1
+  }
+  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_SCOPE ENTRY_PACKAGE ENTRY_OPS <<<"$line"
+}
+
+supports_op() {
+  local op=$1
+  [[ ,$ENTRY_OPS, == *,$op,* ]]
+}
+
+mise_tool_key() {
+  local ref=$1
+  if [[ $ref == *@* ]]; then
+    local prefix=${ref%@*}
+    local suffix=${ref##*@}
+    # Scoped npm/cargo refs like npm:@openai/codex carry '@' in the package scope.
+    if [[ -n $prefix && $suffix != */* && $prefix != *: ]]; then
+      printf '%s\n' "$prefix"
+      return 0
+    fi
+  fi
+  printf '%s\n' "$ref"
+}
+
+mise_tool_pinned() {
+  local tool=$1 file
+  local -a configs=(
+    "${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml"
+    "$PWD/mise.toml"
+    "$PWD/.mise.toml"
+  )
+  for file in "${configs[@]}"; do
+    [[ -f $file ]] || continue
+    if awk -v tool="$tool" '
+      /^\[tools\]/ { in_tools=1; next }
+      /^\[/ { in_tools=0 }
+      in_tools {
+        line=$0
+        sub(/#.*/, "", line)
+        if (match(line, /^[[:space:]]*"?([^"=[:space:]]+)"?[[:space:]]*=[[:space:]]*(.+)$/, m) && m[1] == tool) {
+          found=1
+          exit
+        }
+      }
+      END { exit !found }
+    ' "$file"; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+is_image_owned() {
+  local pkg=${ENTRY_PACKAGE:-$ENTRY_REF}
+  [[ $ENTRY_MANAGER == "image" ]] && return 0
+  if [[ -n $pkg ]] && type -P rpm >/dev/null 2>&1 && rpm -q "$pkg" >/dev/null 2>&1; then
+    return 0
+  fi
+  return 1
+}
+
+ensure_manager() {
+  local mgr=$1 op=${2:-}
+  case "$mgr" in
+  image)
+    return 0
+    ;;
+  installer)
+    local script="$installers_dir/$ENTRY_REF.sh"
+    [[ -x $script ]] || {
+      echo "anarchy-software: installer script missing for '$ENTRY_ID'" >&2
+      return 2
+    }
+    return 0
+    ;;
+  brew)
+    if type -P brew >/dev/null 2>&1; then
+      return 0
+    fi
+    if [[ $op == "install" && -t 0 ]] && type -P brew-install >/dev/null 2>&1; then
+      brew-install || return 1
+      type -P brew >/dev/null 2>&1 && return 0
+    fi
+    echo "anarchy-software: brew is unavailable (run 'brew-install' first)" >&2
+    return 3
+    ;;
+  flatpak | mise | otter)
+    if ! type -P "$mgr" >/dev/null 2>&1; then
+      echo "anarchy-software: manager '$mgr' is unavailable" >&2
+      return 3
+    fi
+    return 0
+    ;;
+  *)
+    echo "anarchy-software: unsupported manager '$mgr'" >&2
+    return 2
+    ;;
+  esac
+}
+
+status_flatpak() {
+  local scope=${ENTRY_SCOPE:-user} other_scope
+  other_scope=$([[ $scope == "user" ]] && echo system || echo user)
+  if flatpak info "--$scope" "$ENTRY_REF" >/dev/null 2>&1; then
+    echo "installed ($scope)"
+    return 0
+  fi
+  if flatpak info "--$other_scope" "$ENTRY_REF" >/dev/null 2>&1; then
+    echo "installed in $other_scope scope (catalog uses $scope scope)"
+    return 0
+  fi
+  echo "not installed"
+}
+
+run_status() {
+  local mgr=$ENTRY_MANAGER status=0
+  ensure_manager "$mgr" status || return $?
+  case "$mgr" in
+  image)
+    if type -P rpm >/dev/null 2>&1 && rpm -q "${ENTRY_PACKAGE:-$ENTRY_REF}" >/dev/null 2>&1; then
+      echo "installed (image)"
+    else
+      echo "image"
+    fi
+    ;;
+  flatpak)
+    status_flatpak
+    ;;
+  mise)
+    local tool
+    tool=$(mise_tool_key "$ENTRY_REF")
+    if mise ls --installed "$tool" >/dev/null 2>&1; then
+      echo "installed (mise)"
+    else
+      echo "not installed"
+    fi
+    ;;
+  brew)
+    if brew list --versions "$ENTRY_REF" >/dev/null 2>&1; then
+      echo "installed (brew)"
+    else
+      echo "not installed"
+    fi
+    ;;
+  otter)
+    if otter status "$ENTRY_REF" >/dev/null 2>&1; then
+      echo "installed (otter)"
+    else
+      echo "not installed"
+    fi
+    ;;
+  installer)
+    local script="$installers_dir/$ENTRY_REF.sh"
+    if "$script" detect >/dev/null 2>&1; then
+      echo "installed (installer)"
+    else
+      status=$?
+      (( status == 3 )) && return 3
+      echo "not installed"
+    fi
+    ;;
+  esac
+}
+
+run_install() {
+  supports_op install || {
+    echo "anarchy-software: '$ENTRY_ID' does not support install" >&2
+    return 2
+  }
+  ensure_manager "$ENTRY_MANAGER" install || return $?
+  local -a cmd=()
+  case "$ENTRY_MANAGER" in
+  flatpak)
+    cmd=(flatpak install "--${ENTRY_SCOPE:-user}" -y flathub "$ENTRY_REF")
+    ;;
+  mise)
+    local tool
+    tool=$(mise_tool_key "$ENTRY_REF")
+    if mise_tool_pinned "$tool"; then
+      cmd=(mise install "$tool")
+    else
+      cmd=(mise use --global "$ENTRY_REF")
+    fi
+    ;;
+  brew)
+    cmd=(brew install "$ENTRY_REF")
+    ;;
+  otter)
+    cmd=(otter install "$ENTRY_REF")
+    ;;
+  installer)
+    cmd=("$installers_dir/$ENTRY_REF.sh" install)
+    ;;
+  *)
+    echo "anarchy-software: cannot install '$ENTRY_ID' via '$ENTRY_MANAGER'" >&2
+    return 2
+    ;;
+  esac
+  "${cmd[@]}"
+}
+
+run_remove() {
+  if is_image_owned; then
+    echo "anarchy-software: cannot remove '$ENTRY_NAME'; it is managed as part of the system image" >&2
+    return 1
+  fi
+  supports_op remove || {
+    echo "anarchy-software: '$ENTRY_ID' does not support remove" >&2
+    return 2
+  }
+  ensure_manager "$ENTRY_MANAGER" remove || return $?
+  local -a cmd=()
+  case "$ENTRY_MANAGER" in
+  flatpak)
+    # Never pass --delete-data so user app data is preserved across removals.
+    cmd=(flatpak uninstall "--${ENTRY_SCOPE:-user}" -y "$ENTRY_REF")
+    ;;
+  mise)
+    local tool
+    tool=$(mise_tool_key "$ENTRY_REF")
+    mise rm -g "$tool" >/dev/null 2>&1 || true
+    cmd=(mise uninstall --all "$tool")
+    ;;
+  brew)
+    cmd=(brew uninstall "$ENTRY_REF")
+    ;;
+  otter)
+    cmd=(otter remove "$ENTRY_REF")
+    ;;
+  installer)
+    cmd=("$installers_dir/$ENTRY_REF.sh" remove)
+    ;;
+  *)
+    echo "anarchy-software: cannot remove '$ENTRY_ID' via '$ENTRY_MANAGER'" >&2
+    return 2
+    ;;
+  esac
+  "${cmd[@]}"
+}
+
+run_list() {
+  require_catalog || return 1
+  local id name manager ref scope package ops state
+  while IFS=$'\x1f' read -r id name manager ref scope package ops; do
+    ENTRY_ID=$id
+    ENTRY_NAME=$name
+    ENTRY_MANAGER=$manager
+    ENTRY_REF=$ref
+    ENTRY_SCOPE=$scope
+    ENTRY_PACKAGE=$package
+    ENTRY_OPS=$ops
+    state=$(run_status 2>/dev/null || echo "unavailable")
+    printf '%s\t%s\t%s\t%s\n' "$id" "$name" "$manager" "$state"
+  done < <(jq -r '.[] | [.id, (.name // .id), .manager, (.ref // .id), (.scope // "user"), (.package // ""), ((.operations // []) | join(","))] | join("\u001f")' "$catalog")
+}
+
+case "${1:-}" in
+-h | --help)
+  usage
+  exit 0
+  ;;
+list)
+  (( $# == 1 )) || { usage; exit 1; }
+  run_list
+  ;;
+status | install | remove)
+  (( $# == 2 )) || { usage; exit 1; }
+  op=$1
+  lookup_entry "$2" || exit $?
+  "run_$op"
+  ;;
+*)
+  usage
+  exit 1
+  ;;
+esac

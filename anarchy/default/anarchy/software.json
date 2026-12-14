@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ghostty",
+    "name": "Ghostty",
+    "manager": "image",
+    "ref": "ghostty",
+    "operations": []
+  },
+  {
+    "id": "helium",
+    "name": "Helium",
+    "manager": "image",
+    "ref": "helium-drm",
+    "operations": []
+  },
+  {
+    "id": "zen",
+    "name": "Zen Browser",
+    "manager": "flatpak",
+    "ref": "app.zen_browser.zen",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "helix",
+    "name": "Helix",
+    "manager": "brew",
+    "ref": "helix",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "manager": "mise",
+    "ref": "go@latest",
+    "operations": ["install", "remove", "update"]
+  }
+]

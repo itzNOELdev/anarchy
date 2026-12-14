@@ -1,0 +1,239 @@
+#!/bin/bash
+
+set -euo pipefail
+
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
+
+test_tmp=$(mktemp -d)
+trap 'rm -rf "$test_tmp"' EXIT
+
+fake_bin="$test_tmp/bin"
+bare_bin="$test_tmp/bare-bin"
+fake_home="$test_tmp/home"
+calls_log="$test_tmp/calls.log"
+catalog="$test_tmp/software.json"
+mkdir -p "$fake_bin" "$bare_bin" "$fake_home/.config/mise"
+
+# Minimal POSIX tools so missing-manager tests can drop flatpak/mise/brew/otter from PATH cleanly.
+for cmd in bash sh cat grep sed awk jq head tail tr dirname basename mkdir rm mv cp printf env; do
+  target=$(type -P "$cmd" || true)
+  [[ -n $target ]] && ln -sf "$target" "$bare_bin/$cmd"
+done
+
+cat >"$fake_bin/flatpak" <<'SH'
+#!/bin/bash
+printf 'flatpak:%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
+if [[ ${1:-} == "info" ]]; then
+  scope=${2:-}
+  app=${3:-}
+  if [[ ${ANARCHY_TEST_FLATPAK_INSTALLED:-} == "$scope:$app" ]]; then
+    exit 0
+  fi
+  exit 1
+fi
+exit 0
+SH
+
+cat >"$fake_bin/mise" <<'SH'
+#!/bin/bash
+printf 'mise:%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
+exit 0
+SH
+
+cat >"$fake_bin/brew" <<'SH'
+#!/bin/bash
+printf 'brew:%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
+if [[ ${1:-} == "--prefix" ]]; then
+  printf '/home/linuxbrew/.linuxbrew\n'
+  exit 0
+fi
+if [[ ${1:-} == "list" ]]; then
+  exit 1
+fi
+exit 0
+SH
+
+cat >"$fake_bin/otter" <<'SH'
+#!/bin/bash
+printf 'otter:%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
+exit 0
+SH
+
+cat >"$fake_bin/rpm" <<'SH'
+#!/bin/bash
+printf 'rpm:%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
+if [[ ${1:-} == "-q" && ${ANARCHY_TEST_RPM_OWNED:-} == *" ${2:-} "* ]]; then
+  exit 0
+fi
+exit 1
+SH
+
+chmod +x "$fake_bin"/*
+
+cat >"$catalog" <<'JSON'
+[
+  {
+    "id": "zen",
+    "name": "Zen",
+    "manager": "flatpak",
+    "ref": "app.zen_browser.zen",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "manager": "mise",
+    "ref": "go@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "cursor-install-only",
+    "name": "Cursor",
+    "manager": "installer",
+    "ref": "cursor",
+    "operations": ["install"]
+  },
+  {
+    "id": "ghostty",
+    "name": "Ghostty",
+    "manager": "image",
+    "ref": "ghostty",
+    "operations": []
+  },
+  {
+    "id": "helix",
+    "name": "Helix",
+    "manager": "brew",
+    "ref": "helix",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "otter-demo",
+    "name": "Otter Demo",
+    "manager": "otter",
+    "ref": "demo",
+    "operations": ["install", "remove", "update"]
+  }
+]
+JSON
+
+export HOME="$fake_home"
+export XDG_CONFIG_HOME="$fake_home/.config"
+export XDG_DATA_HOME="$fake_home/.local/share"
+export ANARCHY_PATH="$ROOT"
+export ANARCHY_SOFTWARE_CATALOG="$catalog"
+export ANARCHY_TEST_CALLS="$calls_log"
+
+test_install_flatpak_user_scope() {
+  : >"$calls_log"
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" ANARCHY_TEST_RPM_OWNED=" " \
+    anarchy-software install zen >/dev/null
+  grep -Fxq "flatpak:install --user -y flathub app.zen_browser.zen" "$calls_log" ||
+    fail "test_install_flatpak_user_scope: wrong flatpak install invocation" "$(cat "$calls_log")"
+  pass "test_install_flatpak_user_scope"
+}
+
+test_remove_keeps_data() {
+  : >"$calls_log"
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    ANARCHY_TEST_FLATPAK_INSTALLED="--user:app.zen_browser.zen" \
+    ANARCHY_TEST_RPM_OWNED=" " \
+    anarchy-software remove zen >/dev/null
+  grep -Fxq "flatpak:uninstall --user -y app.zen_browser.zen" "$calls_log" ||
+    fail "test_remove_keeps_data: wrong flatpak uninstall invocation" "$(cat "$calls_log")"
+  ! grep -Fq -- "--delete-data" "$calls_log" ||
+    fail "test_remove_keeps_data: flatpak uninstall must not pass --delete-data"
+  pass "test_remove_keeps_data"
+}
+
+test_status_names_other_scope() {
+  local output
+  output=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    ANARCHY_TEST_FLATPAK_INSTALLED="--system:app.zen_browser.zen" \
+    ANARCHY_TEST_RPM_OWNED=" " \
+    anarchy-software status zen)
+  grep -qi "system" <<<"$output" ||
+    fail "test_status_names_other_scope: expected system scope in status" "$output"
+  pass "test_status_names_other_scope"
+}
+
+test_mise_respects_pins() {
+  : >"$calls_log"
+  printf '[tools]\ngo = "1.22.5"\n' >"$XDG_CONFIG_HOME/mise/config.toml"
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" ANARCHY_TEST_RPM_OWNED=" " \
+    anarchy-software install go >/dev/null
+  grep -Fxq 'go = "1.22.5"' "$XDG_CONFIG_HOME/mise/config.toml" ||
+    fail "test_mise_respects_pins: clobbered pinned version in mise/config.toml"
+  grep -Fxq "mise:install go" "$calls_log" ||
+    fail "test_mise_respects_pins: expected mise install go for pinned tool" "$(cat "$calls_log")"
+  ! grep -q "mise:use --global go@latest" "$calls_log" ||
+    fail "test_mise_respects_pins: overwrote pinned version with latest"
+  pass "test_mise_respects_pins"
+}
+
+test_unsupported_remove_exits_2() {
+  local status=0
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" ANARCHY_TEST_RPM_OWNED=" " \
+    anarchy-software remove cursor-install-only >/dev/null 2>&1 || status=$?
+  (( status == 2 )) ||
+    fail "test_unsupported_remove_exits_2: expected exit 2, got $status"
+  pass "test_unsupported_remove_exits_2"
+}
+
+test_image_owned_app_not_removable() {
+  local output status=0
+  output=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" ANARCHY_TEST_RPM_OWNED=" ghostty " \
+    anarchy-software remove ghostty 2>&1) || status=$?
+  (( status != 0 )) || fail "test_image_owned_app_not_removable: expected non-zero exit"
+  grep -qi "image" <<<"$output" ||
+    fail "test_image_owned_app_not_removable: expected image ownership message" "$output"
+  pass "test_image_owned_app_not_removable"
+}
+
+test_missing_manager_exits_3() {
+  local status=0
+  # bare_bin has no flatpak binary
+  PATH="$ROOT/bin:$bare_bin" \
+    anarchy-software install zen >/dev/null 2>&1 || status=$?
+  (( status == 3 )) ||
+    fail "test_missing_manager_exits_3: expected exit 3 when manager missing, got $status"
+  pass "test_missing_manager_exits_3"
+}
+
+test_menu_ids_exist_in_catalog() {
+  local real_catalog="$ROOT/default/anarchy/software.json"
+  [[ -f $real_catalog ]] || fail "test_menu_ids_exist_in_catalog: missing $real_catalog"
+  node - "$ROOT/default/anarchy/anarchy-menu.jsonc" "$real_catalog" <<'NODE' || fail "test_menu_ids_exist_in_catalog"
+const fs = require("fs");
+const [menuPath, catalogPath] = process.argv.slice(2);
+const menuText = fs.readFileSync(menuPath, "utf8")
+  .replace(/^\s*\/\/.*$/gm, "")
+  .replace(/,\s*([}\]])/g, "$1");
+const menu = JSON.parse(menuText);
+const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+const ids = new Set(catalog.map((e) => e.id));
+const missing = [];
+for (const [k, v] of Object.entries(menu)) {
+  const action = v && v.action ? String(v.action) : "";
+  const m = action.match(/\b(?:anarchy-software|anarchy\s+software)\s+(?:install|remove|status)\s+([a-z0-9._-]+)/);
+  if (m && !ids.has(m[1])) {
+    missing.push(`${k}: ${m[1]}`);
+  }
+}
+if (missing.length > 0) {
+  console.error("Missing catalog ids:", missing.join(", "));
+  process.exit(1);
+}
+NODE
+  pass "test_menu_ids_exist_in_catalog"
+}
+
+test_install_flatpak_user_scope
+test_remove_keeps_data
+test_status_names_other_scope
+test_mise_respects_pins
+test_unsupported_remove_exits_2
+test_image_owned_app_not_removable
+test_missing_manager_exits_3
+test_menu_ids_exist_in_catalog
