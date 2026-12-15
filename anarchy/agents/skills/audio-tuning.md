@@ -8,7 +8,7 @@ Always build and test tunings directly through `anarchy-audio-tuning` rather tha
 
 - Standalone `filter-chain.conf.d/` fragments and WirePlumber smart filters appear as a second output in Quickshell's audio panel alongside the raw hardware sink, and bypass `anarchy-audio-sink-availability` and `anarchy-audio-output-sink`.
 - Each laptop tuning lives in `default/audio/tunings/<vendor>-<model>/` with two files: `tuning.conf` (metadata, hardware match, provenance, and electrical metrics) and `filter-chain.conf` (the PipeWire graph with `@SPEAKER_SINK@` as its target placeholder).
-- Install `lsp-plugins-lv2` and `anarchy-audio-tuner` with `anarchy-pkg-add lsp-plugins-lv2 anarchy-audio-tuner` before testing or verifying.
+- Every tuning ends in the LSP limiter from `lsp-plugins-lv2`, which the image does not ship. On a test machine, add it for the running boot with `sudo bootc usroverlay && sudo dnf install lsp-plugins-lv2`; the overlay is gone at the next reboot.
 - Apply and iterate locally with `anarchy-audio-tuning on --force`, then verify `anarchy-audio-tuning status` and confirm `anarchy-audio-sink-availability` reports the physical speaker sink as `0` (hidden) and `anarchy_speaker_tuning` as `1`.
 
 ## Required Graph Contract
@@ -39,5 +39,5 @@ Every `tuning.conf` must record four measured electrical metrics before review: 
 
 ## Shipping and Tests
 
-- Add a SKU-gated migration with `anarchy-dev-add-migration --no-edit` following [`agents/skills/migrations.md`](migrations.md): exit `0` when the hardware does not match, exit `75` if `$ANARCHY_PATH/default/audio/tunings/<slug>/tuning.conf` is not installed yet, run `anarchy-pkg-add lsp-plugins-lv2`, check `pactl info >/dev/null 2>&1` and exit `75` if no audio session is running (so TTY/SSH updates defer cleanly to the next graphical login), skip with exit `0` if EasyEffects is active (preserving the user's existing DSP setup instead of blocking updates), and apply `anarchy-audio-tuning on`.
-- Run the focused audio and migration tests before opening a PR: `test/shell.d/audio-test.sh`, `test/shell.d/audio-output-sink-test.sh`, `test/shell.d/audio-pactl-test.sh`, `test/shell.d/migrate-notify-test.sh`, and `test/shell.d/migrate-scope-test.sh`.
+- A new install applies its laptop's tuning at first login (`default/first-run/audio-tuning.sh`). A machine set up before the tuning shipped gets it with `anarchy-audio-tuning on`, so say so in the release notes.
+- Run the focused audio tests: `test/shell.d/audio-test.sh`, `test/shell.d/audio-output-sink-test.sh`, and `test/shell.d/audio-pactl-test.sh`.

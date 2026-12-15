@@ -22,16 +22,11 @@ drops every PulseAudio client's connection, and applications that do not reconne
 a start/stop of one small process, and contains failure: a malformed tuning breaks
 only that service instead of stopping PipeWire from starting at all.
 
-Tunings apply automatically: `install/hardware/speaker-tuning.sh` installs the
-LV2 dependency and `default/first-run/audio-tuning.sh` applies the tuning,
-both gated on the match. Machines without a matching tuning are untouched.
-
-Switching it on happens at first-run, not at finalize-user time, because finalize-user
-also runs in the ISO chroot where there is no audio server: the sink a tuning has
-to target does not exist there, so nothing could be written — and nothing would
-retry, since the finalizer marks all shipped migrations complete on a fresh
-install. Matching itself deliberately does not consult the audio graph, so the
-LV2 dependency is still installed in the chroot.
+`default/first-run/audio-tuning.sh` applies the matching tuning at a user's
+first login, once the audio server is up and the speaker sink exists; machines
+without a matching tuning are untouched. Every tuning ends in the LSP limiter
+from `lsp-plugins-lv2`, which the image does not ship yet, so until it does a
+tuning refuses to apply and says why.
 
 ```bash
 anarchy audio tuning on        # install the matching tuning
@@ -94,13 +89,8 @@ Two hard requirements:
 ## Building one
 
 Measuring a laptop and fitting a filter-chain to it is a separate job with its own
-tools, in Omarchy's [omarchy-audio-tuner](https://github.com/omacom-io/omarchy-audio-tuner).
-It is not installed by default — almost nobody authoring a tuning, and it needs
-python, ffmpeg and mpv.
-
-```bash
-anarchy pkg add anarchy-audio-tuner
-```
+tools, in Omarchy's [omarchy-audio-tuner](https://github.com/omacom-io/omarchy-audio-tuner),
+which Anarchy does not package: run it from a clone. It needs python, ffmpeg and mpv.
 
 Its README is the walkthrough, and covers both cases: copying a reference that
 already sounds right (how the XPS 14 tuning was made, no microphone needed), and
