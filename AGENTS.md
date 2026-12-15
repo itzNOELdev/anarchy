@@ -95,7 +95,6 @@ Anarchy is x86_64 only. It ships as eight bootc images built from Mink OS, each 
 
 - A single model's quirk in one of Anarchy's own features stays behind `anarchy-hw-match` on its DMI name.
 - NVIDIA configuration lives in the `*-nvidia` images' overlay and keeps the guards that leave hybrid laptops on their integrated GPU.
-- `anarchy-hw-platform` and `anarchy-hw-aarch64` remain only for the pacman update steps, and go with them.
 
 When a package or feature is missing or broken, the default is to get it fixed upstream (Fedora, Mink or the maintainer) and leave the gap visible meanwhile, not to paper over it. When asked for a workaround, say so and propose the upstream fix first.
 

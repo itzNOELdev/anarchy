@@ -428,10 +428,10 @@ scratch_shell_cleanup() {
   return 0
 }
 
-# Fake the hardware identity anarchy-hw-platform reads: a device tree under
-# $1/proc and a uname in $1/bin reporting the platform's CPU. Run the code under
-# test with ANARCHY_PROC_ROOT="$1/proc" and PATH="$1/bin:$ROOT/bin:...", so the
-# real detector and its wrappers answer from the fixture.
+# Fake a machine's hardware identity: a device tree under $1/proc and a uname in
+# $1/bin reporting the platform's CPU. Run the code under test with
+# ANARCHY_PROC_ROOT="$1/proc" and PATH="$1/bin:$ROOT/bin:...", so it answers
+# from the fixture.
 fake_platform() {
   local dir="$1" platform="$2" machine=aarch64
   local -a compatible=()
@@ -459,11 +459,11 @@ SH
   chmod +x "$dir/bin/uname"
 }
 
-# anarchy-hw-platform ignores fixture roots when it runs as root, so a root run
-# cannot fake a platform. Skip the rest of the file there.
+# Code that refuses fixture roots when it runs as root cannot be faked in a
+# root run. Skip the rest of the file there.
 require_platform_fixtures() {
   (( EUID != 0 )) && return 0
-  skip "running as root, where anarchy-hw-platform ignores fixtures; skipping $1"
+  skip "running as root, where fixtures are ignored; skipping $1"
   exit 0
 }
 

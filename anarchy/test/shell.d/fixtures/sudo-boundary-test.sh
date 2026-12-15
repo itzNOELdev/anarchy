@@ -41,14 +41,6 @@ mkdir -p "$SUDO_TEST_ROOT/default/i18n/en"
 cp "$ROOT/default/i18n/en/cli.json" "$SUDO_TEST_ROOT/default/i18n/en/"
 cp "$ROOT/default/i18n/plural.jq" "$ROOT/default/i18n/locales.json" "$SUDO_TEST_ROOT/default/i18n/"
 
-# Channel changes ask for the platform. x86 unless a test says otherwise, so no
-# test reads the host's hardware.
-cat >"$SUDO_TEST_ROOT/bin/anarchy-hw-platform" <<'STUB'
-#!/bin/bash
-echo "${SUDO_TEST_PLATFORM:-x86}"
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/anarchy-hw-platform"
-
 cat >"$SUDO_TEST_ROOT/mock/sudo" <<'STUB'
 #!/bin/bash
 set -euo pipefail
@@ -139,5 +131,5 @@ chmod +x "$SUDO_TEST_ROOT/bin/systemctl"
 reset_boundary() {
   : >"$SUDO_TEST_LOG"
   /usr/bin/rm -f "$SUDO_TEST_CACHE"
-  unset SUDO_TEST_FAIL_STEP SUDO_TEST_SIGNAL_STEP SUDO_TEST_SUDO_FAIL SUDO_TEST_PLATFORM
+  unset SUDO_TEST_FAIL_STEP SUDO_TEST_SIGNAL_STEP SUDO_TEST_SUDO_FAIL
 }

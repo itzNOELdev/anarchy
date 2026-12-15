@@ -909,7 +909,7 @@ else
     --arg anarchy "$(anarchy-version 2>/dev/null)" \
     --arg channel "$(anarchy-version-channel 2>/dev/null)" \
     --arg kernel "$(uname -r)" \
-    --arg platform "$(anarchy-hw-platform 2>/dev/null)" \
+    --arg platform "$(uname -m)" \
     --argjson machine "$(machine_json)" \
     --argjson checks "$(run_checks | jq -sc .)" \
     '{version: 1, anarchy: $anarchy, channel: $channel, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')

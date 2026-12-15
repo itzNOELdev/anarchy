@@ -104,7 +104,7 @@ cat >"$stub_bin/anarchy-hw-vm" <<'SH'
 [[ -n ${VM:-} ]]
 SH
 
-for name in anarchy-version anarchy-version-channel anarchy-hw-platform lscpu; do
+for name in anarchy-version anarchy-version-channel lscpu; do
   printf '#!/bin/bash\necho stub\n' >"$stub_bin/$name"
 done
 chmod +x "$stub_bin"/*
