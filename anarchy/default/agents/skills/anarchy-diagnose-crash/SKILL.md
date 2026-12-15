@@ -53,16 +53,27 @@ that it is actually implicated.
 
 ## Symbolize when you can
 
-This is Arch, which runs a public debuginfod server:
+Anarchy is Fedora, which runs a public debuginfod server
+(`https://debuginfod.fedoraproject.org/`). gdb is not part of the image, so run
+Fedora's own gdb in a throwaway container of the same release, with the host's
+root mounted read-only so it reads the exact binaries and libraries that
+crashed:
 
 ```bash
 core=$(mktemp -t crash-XXXXXX.core)
 trap 'rm -f "$core"' EXIT
 coredumpctl dump <pid> --output="$core"
-DEBUGINFOD_URLS="https://debuginfod.archlinux.org" \
-  gdb -q <executable> "$core" \
-  -batch -ex 'set debuginfod enabled on' -ex 'bt'
+podman run --rm --security-opt label=disable \
+  -v /:/host:ro -v "$core":/core:ro \
+  "registry.fedoraproject.org/fedora:$(rpm -E %fedora)" bash -c '
+    dnf -yq install gdb >/dev/null 2>&1 &&
+    DEBUGINFOD_URLS=https://debuginfod.fedoraproject.org/ gdb -q -batch \
+      -ex "set sysroot /host" -ex "set debuginfod enabled on" \
+      -ex "file /host<executable>" -ex "core-file /core" -ex bt'
 ```
+
+Packages from outside Fedora (Flatpaks, Homebrew, mise tools and vendor
+installers) have no symbols on that server.
 
 A core is a verbatim copy of the process's memory and can hold passwords, tokens,
 and private documents. Write it to a fresh `mktemp` path rather than a predictable
