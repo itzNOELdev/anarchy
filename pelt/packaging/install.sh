@@ -55,7 +55,11 @@ else
 fi
 
 echo "==> install systemd unit"
-install -Dm644 "${ROOT}/systemd/peltd.service" "${HOME}/.config/systemd/user/peltd.service"
+# The shipped unit runs the packaged daemon; this user unit, which overrides
+# it, runs the one just built.
+mkdir -p "${HOME}/.config/systemd/user"
+sed "s|/usr/bin/peltd|${PREFIX}/bin/peltd|" "${ROOT}/systemd/peltd.service" \
+  > "${HOME}/.config/systemd/user/peltd.service"
 systemctl --user daemon-reload
 
 echo "==> install theme-set hook"
