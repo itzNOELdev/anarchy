@@ -7,10 +7,9 @@ var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 // Display words. QML passes `words` built from the shell's catalog (`t`, and
-// `tn` for counted strings), its number writer (`fmt`, so digits and decimal
-// separators follow the language) and format locale (`am`, `pm`,
-// `date(parts)`); without it, as under the Node tests, everything reads in
-// English.
+// `tn` for counted strings), its number writer (`fmt`) and format locale
+// (`am`, `pm`, `date(parts)`); without it, as under the Node tests, the
+// built-in English below stands in.
 var ENGLISH_WORDS = {
   t: function(key, english) { return english },
   tn: function(key, count, english) { return count === 1 ? english.one : english.other },
@@ -29,13 +28,6 @@ function word(words, name) {
 // Fills a catalog string's %1.
 function fill(text, value) {
   return String(text).replace("%1", value)
-}
-
-// A string's ASCII digits in the language's own ("14:05" is "۱۴:۰۵" in
-// Persian), for numbers assembled here rather than by Qt.
-function digits(text, words) {
-  var fmt = word(words, "fmt")
-  return String(text).replace(/[0-9]/g, function(digit) { return fmt(Number(digit)) })
 }
 
 // Keeps the list free of entries that could never name a zone.
@@ -182,8 +174,8 @@ function utcOffsetLabel(minutes, words) {
   var abs = Math.abs(total)
   var hours = Math.floor(abs / 60)
   var mins = abs % 60
-  return "UTC" + (total < 0 ? "-" : "+") + digits(hours
-       + (mins === 0 ? "" : ":" + (mins < 10 ? "0" : "") + mins), words)
+  return "UTC" + (total < 0 ? "-" : "+") + hours
+       + (mins === 0 ? "" : ":" + (mins < 10 ? "0" : "") + mins)
 }
 
 // ---- clock faces
@@ -236,10 +228,10 @@ function pad2(n) {
 }
 
 function formatTime(parts, hour24, words) {
-  if (hour24) return digits(pad2(parts.hour) + ":" + pad2(parts.minute), words)
+  if (hour24) return pad2(parts.hour) + ":" + pad2(parts.minute)
   var h = parts.hour % 12
   if (h === 0) h = 12
-  return digits(h + ":" + pad2(parts.minute), words)
+  return h + ":" + pad2(parts.minute)
 }
 
 function meridiem(parts, words) {

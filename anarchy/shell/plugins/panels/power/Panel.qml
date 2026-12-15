@@ -615,7 +615,7 @@ Panel {
             width: Math.max(2, Style.space(2))
             height: barTrack.height + Style.space(4)
             radius: 1
-            x: Math.round(barTrack.width * (LayoutMirroring.enabled ? 1 - root.chargeLimitFraction : root.chargeLimitFraction)) - width / 2
+            x: Math.round(barTrack.width * root.chargeLimitFraction) - width / 2
             anchors.verticalCenter: barTrack.verticalCenter
             color: root.bar.foreground
             opacity: root.chargeLimitFraction > 0 && root.activeChargeLimit === "on" ? 0.65 : 0

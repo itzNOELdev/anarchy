@@ -107,8 +107,6 @@ function bandLabel(band, tr, fmt) {
   var t = typeof tr === "function" ? tr : function(key, english) { return english }
   if (band === "auto") return t("network.bandAuto", "Auto")
   if (!band) return ""
-  // The band stays the script's "2.4" everywhere else; only the label is
-  // written in the language's digits.
   var number = Number(band)
   return (isFinite(number) ? formatter(fmt)(number) : band) + "ghz"
 }

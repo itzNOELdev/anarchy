@@ -582,9 +582,6 @@ Panel {
           Row {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.space(2)
-            // A reading and its unit ("13 °C") stay in that order in a
-            // right-to-left layout too, the way bidi text keeps them.
-            LayoutMirroring.enabled: false
 
             Text {
               id: tempBig

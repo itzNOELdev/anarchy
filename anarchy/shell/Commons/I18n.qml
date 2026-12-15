@@ -15,7 +15,6 @@ QtObject {
   // The locale the shell writes dates and times in, so day and month names
   // read in English like the text around them.
   readonly property string formatLocale: "en-US"
-  readonly property bool rightToLeft: false
 
   // Reading text loads the catalog on the first lookup.
   readonly property var strings: parseCatalog(catalogFile.text)

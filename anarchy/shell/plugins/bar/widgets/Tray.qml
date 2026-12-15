@@ -695,7 +695,7 @@ BarWidget {
             horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
             // Back points against the reading direction.
-            text: Commons.I18n.rightToLeft ? "\u203a" : "\u2039"
+            text: "\u2039"
             color: root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.bodySmall
@@ -862,7 +862,7 @@ BarWidget {
                 anchors.right: parent.right
                 anchors.rightMargin: Style.space(10)
                 textFormat: Text.PlainText
-                text: Commons.I18n.rightToLeft ? "\u2039" : "\u203a"
+                text: "\u203a"
                 color: root.foreground
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.bodySmall

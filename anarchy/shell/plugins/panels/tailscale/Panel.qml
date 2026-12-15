@@ -152,8 +152,8 @@ Panel {
     clampCopyIndex()
     var anchor = row || peerList
     var point = anchor.mapToItem(peerList, 0, anchor.height)
-    // Opens toward the row, from whichever end its copy button sits at.
-    var x = peerList.LayoutMirroring.enabled ? point.x : point.x + anchor.width - sharedCopyPopup.width
+    // Opens toward the row, from the end its copy button sits at.
+    var x = point.x + anchor.width - sharedCopyPopup.width
     sharedCopyPopup.x = Math.max(0, Math.min(peerList.width - sharedCopyPopup.width, x))
     sharedCopyPopup.y = point.y + Style.space(4)
     sharedCopyPopup.open()

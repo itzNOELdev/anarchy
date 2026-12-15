@@ -190,7 +190,7 @@ Item {
   function handlePointerMove(pos) {
     if (matchingImageIndices.length === 0 || !pointerGate.moved(scrubBand, pos)) return
 
-    var readingX = carousel.mirrored ? scrubBand.width - pos.x : pos.x
+    var readingX = pos.x
     var currentPos = matchingImageIndices.indexOf(selectedIndex)
     if (!scrubAnchor) {
       scrubAnchor = ImagePickerModel.createScrubAnchor(matchingImageIndices.length, currentPos, readingX, scrubBand.width)
@@ -859,7 +859,6 @@ Item {
 
           readonly property real itemStep: root.sliceWidth + root.sliceSpacing
           readonly property real previewX: (width - root.expandedWidth) / 2
-          readonly property bool mirrored: LayoutMirroring.enabled
 
           Keys.priority: Keys.BeforeItem
           Keys.onPressed: function(event) {
@@ -928,9 +927,7 @@ Item {
               onSelectedChanged: if (selected && previewReady) root.neighborImagesEnabled = true
 
               readonly property real readingX: selected ? carousel.previewX : (relativeIndex < 0 ? carousel.previewX + relativeIndex * carousel.itemStep : carousel.previewX + root.expandedWidth + root.sliceSpacing + (relativeIndex - 1) * carousel.itemStep)
-              // A mirrored (right-to-left) layout runs the carousel from the
-              // right, so the next image sits where the reading continues.
-              x: carousel.mirrored ? carousel.width - readingX - width : readingX
+              x: readingX
               width: selected ? root.expandedWidth : root.sliceWidth
               height: selected ? root.expandedHeight : root.sliceHeight
               y: selected ? 0 : (root.expandedHeight - root.sliceHeight) / 2

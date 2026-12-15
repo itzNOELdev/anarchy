@@ -472,7 +472,6 @@ Panel {
     font.family: root.fontFamily
     font.pixelSize: Style.font.heading
     font.weight: Font.DemiBold
-    // In the language's digits, which are not all as wide as ASCII ones.
     text: Model.formatTime({ hour: 0, minute: 0 }, true, root.words)
   }
 

@@ -197,9 +197,6 @@ Item {
   width: drawnWidth > 0 ? drawnWidth : targetWidth
   height: body.height
 
-  LayoutMirroring.enabled: Commons.I18n.rightToLeft
-  LayoutMirroring.childrenInherit: true
-
   // ---------------------------------------------------- what the scene reads
   //
   // Summed explicitly rather than taken from the laid-out height minus the
@@ -459,11 +456,8 @@ Item {
             id: titleMarks
             visible: card.marks.length > 0
             anchors.verticalCenter: title.verticalCenter
-            // Placed by arithmetic, so it follows a right-to-left card itself.
             readonly property real titleInk: Math.min(title.implicitWidth, title.width)
-            x: card.LayoutMirroring.enabled
-               ? title.x + title.width - titleInk - Style.space(7) - width
-               : title.x + titleInk + Style.space(7)
+            x: title.x + titleInk + Style.space(7)
             spacing: Style.space(5)
 
             Repeater {
@@ -612,8 +606,7 @@ Item {
             readonly property int slot: index % deedArea.columns
             readonly property int perLine: line < deedArea.rows - 1 ? deedArea.columns
                                            : card.allDeeds.length - line * deedArea.columns
-            // Where the segment starts in reading order; the first action
-            // sits on the right in a right-to-left language.
+            // Where the segment starts.
             readonly property real start: Math.round(slot * deedRow.width / perLine)
             deed: modelData
             toast: card
@@ -622,7 +615,7 @@ Item {
             ruleColor: deedArea.ruleColor
             leftRule: slot > 0
             width: Math.round((slot + 1) * deedRow.width / perLine) - start
-            x: card.LayoutMirroring.enabled ? deedRow.width - start - width : start
+            x: start
             y: line * (deedArea.rule + deedArea.segmentHeight)
             height: deedArea.rule + deedArea.segmentHeight
           }

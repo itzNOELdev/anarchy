@@ -56,8 +56,8 @@ TextField {
   placeholderTextColor: Qt.darker(foreground, 1.6)
 
   readonly property real _trailingPadding: Math.max(horizontalPadding, trailingPadding)
-  leftPadding: (LayoutMirroring.enabled ? _trailingPadding : horizontalPadding) + Border.left(_borderSpec)
-  rightPadding: (LayoutMirroring.enabled ? horizontalPadding : _trailingPadding) + Border.right(_borderSpec)
+  leftPadding: horizontalPadding + Border.left(_borderSpec)
+  rightPadding: _trailingPadding + Border.right(_borderSpec)
   topPadding: verticalPadding + Border.top(_borderSpec)
   bottomPadding: verticalPadding + Border.bottom(_borderSpec)
 

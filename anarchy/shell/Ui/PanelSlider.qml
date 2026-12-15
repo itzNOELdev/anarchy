@@ -41,11 +41,8 @@ Item {
   readonly property real range: Math.max(0.0001, maximum - minimum)
   readonly property real progress: Math.max(0, Math.min(1, (liveValue - minimum) / range))
   readonly property bool _hot: mouseArea.containsMouse || root.dragging
-  // In a mirrored (right-to-left) layout the anchored fill already starts at
-  // the right; the knob, ticks, and pointer are placed by x, so they flip here.
-  readonly property bool mirrored: LayoutMirroring.enabled
   function trackX(fraction) {
-    return track.x + track.width * (root.mirrored ? 1 - fraction : fraction)
+    return track.x + track.width * fraction
   }
 
   Rectangle {
@@ -119,7 +116,6 @@ Item {
     function valueFromX(x) {
       if (track.width <= 0) return root.minimum
       var fraction = Math.max(0, Math.min(1, (x - track.x) / track.width))
-      if (root.mirrored) fraction = 1 - fraction
       var raw = root.minimum + fraction * root.range
       if (root.integer) raw = Math.round(raw)
       return Math.max(root.minimum, Math.min(root.maximum, raw))

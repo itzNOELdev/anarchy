@@ -81,9 +81,6 @@ Item {
 
   PanelWindow {
     id: window
-    // Right-to-left languages read this window mirrored.
-    Binding { target: window.contentItem; property: "LayoutMirroring.enabled"; value: Commons.I18n.rightToLeft }
-    Binding { target: window.contentItem; property: "LayoutMirroring.childrenInherit"; value: true }
 
     // The authorization prompt comes first, on its own: the panel only maps
     // once the helper is running, or there is something else to say.

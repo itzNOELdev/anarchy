@@ -30,10 +30,6 @@ Item {
 
   property bool checked: false
   property bool busy: false
-  // The knob is placed by x, so a mirrored (right-to-left) layout throws it
-  // toward the left when on.
-  readonly property bool mirrored: LayoutMirroring.enabled
-
   // Off when the surrounding row owns the click, as in `Toggle`.
   property bool interactive: true
 
@@ -100,7 +96,7 @@ Item {
       width: root.knobSize
       height: root.knobSize
       radius: root.rounded ? height / 2 : 0
-      x: root.checked !== root.mirrored ? track.width - width - root.knobInset : root.knobInset
+      x: root.checked ? track.width - width - root.knobInset : root.knobInset
       y: root.knobInset
       color: root.checked ? Style.selectedStateColor(root.foreground, root.accent) : Qt.darker(root.foreground, 1.25)
 

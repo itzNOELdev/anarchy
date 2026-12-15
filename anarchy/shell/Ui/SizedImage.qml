@@ -30,12 +30,8 @@ Item {
   property bool crop: false
   property int horizontalAlignment: Image.AlignHCenter
   property int verticalAlignment: Image.AlignVCenter
-  // Left and right swap in a mirrored (right-to-left) layout, as they do for
-  // a plain Image.
-  readonly property int effectiveHorizontalAlignment: !LayoutMirroring.enabled ? horizontalAlignment
-    : horizontalAlignment === Image.AlignLeft ? Image.AlignRight
-    : horizontalAlignment === Image.AlignRight ? Image.AlignLeft
-    : horizontalAlignment
+  // Named as on a plain Image, which IconContentBounds reads.
+  readonly property int effectiveHorizontalAlignment: horizontalAlignment
   property bool asynchronous: true
   property bool cache: true
   readonly property alias status: image.status

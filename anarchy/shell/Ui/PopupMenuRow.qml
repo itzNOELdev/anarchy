@@ -15,7 +15,7 @@ Rectangle {
   property bool highlighted: false
   property bool submenu: false
   // The side the submenu opens on, for its mark to point there.
-  property bool submenuBefore: Commons.I18n.rightToLeft
+  property bool submenuBefore: false
   readonly property bool hovered: rowMouse.containsMouse
   // The width the label needs with room kept for a mark after it, for a menu
   // to size itself to its widest row.

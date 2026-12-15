@@ -15,9 +15,6 @@ import qs.Ui
 // track the live readings. Callers name the dials, the unit, and the scale.
 PanelWindow {
   id: root
-  // Right-to-left languages read this window mirrored.
-  Binding { target: root.contentItem; property: "LayoutMirroring.enabled"; value: Commons.I18n.rightToLeft }
-  Binding { target: root.contentItem; property: "LayoutMirroring.childrenInherit"; value: true }
 
 
   required property string fontFamily

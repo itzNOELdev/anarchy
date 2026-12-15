@@ -84,9 +84,8 @@ Item {
       }
     }
     if (reorderableSideways && (event.modifiers & Qt.ControlModifier)) {
-      // In a mirrored (right-to-left) panel, Left moves forward along a row.
-      var forward = event.key === (LayoutMirroring.enabled ? Qt.Key_Left : Qt.Key_Right) || event.key === (LayoutMirroring.enabled ? Qt.Key_H : Qt.Key_L)
-      var back = event.key === (LayoutMirroring.enabled ? Qt.Key_Right : Qt.Key_Left) || event.key === (LayoutMirroring.enabled ? Qt.Key_L : Qt.Key_H)
+      var forward = event.key === Qt.Key_Right || event.key === Qt.Key_L
+      var back = event.key === Qt.Key_Left || event.key === Qt.Key_H
       if (forward || back) {
         reorderSidewaysRequested(forward ? 1 : -1); event.accepted = true; return
       }
@@ -97,13 +96,10 @@ Item {
     if (event.key === Qt.Key_Up || event.text === "k") {
       moveRequested(0, -1); event.accepted = true; return
     }
-    // In a mirrored (right-to-left) panel, Left moves forward along a row.
-    var right = event.key === Qt.Key_Right || event.text === "l"
-    var left = event.key === Qt.Key_Left || event.text === "h"
-    if (LayoutMirroring.enabled ? left : right) {
+    if (event.key === Qt.Key_Right || event.text === "l") {
       moveRequested(1, 0); event.accepted = true; return
     }
-    if (LayoutMirroring.enabled ? right : left) {
+    if (event.key === Qt.Key_Left || event.text === "h") {
       moveRequested(-1, 0); event.accepted = true; return
     }
     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {

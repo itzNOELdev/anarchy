@@ -1700,9 +1700,7 @@ Panel {
 
         Column {
           id: column
-          // The overhang sits on the start side, which is the right when
-          // mirrored; there the scroll bar takes the left instead.
-          x: LayoutMirroring.enabled ? panelFlick.reach : panelFlick.overhang
+          x: panelFlick.overhang
           width: panelFlick.width - panelFlick.overhang - panelFlick.reach
           spacing: Style.space(16)
 
@@ -2758,8 +2756,8 @@ Panel {
         readonly property real gap: Style.space(2)
         readonly property real stub: Math.max(Style.space(2), Math.round(Style.spacing.controlHeight * 0.07))
         // The day under the pointer: its bar lights up, and the tooltip says
-        // what it cost. A mirrored row counts from the other end.
-        readonly property real hoverX: LayoutMirroring.enabled ? width - dayHover.point.position.x : dayHover.point.position.x
+        // what it cost.
+        readonly property real hoverX: dayHover.point.position.x
         readonly property int hoveredDay: dayHover.hovered && days.length > 0
           ? root.clamp(Math.floor(hoverX / width * days.length), 0, days.length - 1) : -1
 
@@ -3096,7 +3094,7 @@ Panel {
         // Explicit x doesn't mirror, so the tick measures from the end the
         // fill grows from.
         readonly property real along: root.clamp(meterTrack.width * root.clamp(Number(modelData.percent), 0, 1) - width / 2, 0, meterTrack.width - width)
-        x: LayoutMirroring.enabled ? meterTrack.width - width - along : along
+        x: along
         color: meter.alarming ? root.urgent : root.foreground
       }
     }

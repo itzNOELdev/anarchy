@@ -1751,8 +1751,6 @@ Item {
               required property var model
               row: model
               scene: service
-              // Positioned explicitly rather than anchored right: Toast mirrors
-              // its own subtree in RTL locales, which would flip anchors.right.
               x: deck.width - width
               baseWidth: service.notificationWidth
               maxWidth: surface.maxCardWidth

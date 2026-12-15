@@ -570,10 +570,6 @@ PanelWindow {
       anchors.left: parent.left
       width: root.contentWidth - card.contentLeftInset - card.contentRightInset
       height: root.contentHeight - card.contentTopInset - card.contentBottomInset
-      // Right-to-left languages read the card mirrored; the card itself
-      // stays where the bar puts it.
-      LayoutMirroring.enabled: Commons.I18n.rightToLeft
-      LayoutMirroring.childrenInherit: true
       anchors.topMargin: card.contentTopInset
       anchors.leftMargin: card.contentLeftInset
       // Fades in with the morph, done by the time the card has mostly landed.

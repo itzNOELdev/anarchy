@@ -29,11 +29,6 @@ Item {
       field.trailingPadding = 2
       compare(field.leftPadding, baseLeft, "trailingPadding below horizontalPadding keeps leftPadding")
       compare(field.rightPadding, baseRight, "trailingPadding below horizontalPadding never shrinks rightPadding")
-
-      field.trailingPadding = 34
-      field.LayoutMirroring.enabled = true
-      compare(field.leftPadding, baseLeft - field.horizontalPadding + 34, "RTL mirrors trailingPadding onto leftPadding")
-      compare(field.rightPadding, baseRight, "RTL keeps normal rightPadding")
     }
   }
 }

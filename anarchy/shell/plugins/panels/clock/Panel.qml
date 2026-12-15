@@ -704,9 +704,7 @@ Panel {
             // by x, so it follows the rows to the right edge when mirrored.
             Rectangle {
               readonly property real gutterOffset: root.weekColumnWidth + root.cellSpacing + Math.round((root.gutterWidth - width) / 2)
-              x: LayoutMirroring.enabled
-                ? gridColumn.x + gridColumn.width - gutterOffset - width
-                : gridColumn.x + gutterOffset
+              x: gridColumn.x + gutterOffset
               y: gridColumn.y + headerRow.height + gridColumn.spacing
               width: Style.spacing.hairline
               height: gridColumn.height - headerRow.height - gridColumn.spacing
@@ -754,7 +752,7 @@ Panel {
                 anchors.leftMargin: -Style.space(8)
                 anchors.verticalCenter: parent.verticalCenter
                 // Previous points back along the reading direction.
-                iconText: Commons.I18n.rightToLeft ? "󰅂" : "󰅁"
+                iconText: "󰅁"
                 tooltipText: Commons.I18n.t("clock.previousMonth")
                 foreground: root.contentForeground
                 fontFamily: root.contentFontFamily
@@ -765,7 +763,7 @@ Panel {
                 anchors.right: parent.right
                 anchors.rightMargin: -Style.space(8)
                 anchors.verticalCenter: parent.verticalCenter
-                iconText: Commons.I18n.rightToLeft ? "󰅁" : "󰅂"
+                iconText: "󰅂"
                 tooltipText: Commons.I18n.t("clock.nextMonth")
                 foreground: root.contentForeground
                 fontFamily: root.contentFontFamily

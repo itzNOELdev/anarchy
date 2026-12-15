@@ -16,9 +16,6 @@ import "DockModel.js" as DockModel
 PanelWindow {
   id: window
   visible: window.present
-  // Right-to-left languages read this window mirrored.
-  Binding { target: window.contentItem; property: "LayoutMirroring.enabled"; value: Commons.I18n.rightToLeft }
-  Binding { target: window.contentItem; property: "LayoutMirroring.childrenInherit"; value: true }
 
 
   property var dock: null
@@ -308,7 +305,6 @@ PanelWindow {
     var before = menu.x - popup.width + Style.normalBorderWidth
     if (window.position === "left") return after
     if (window.position === "right") return before
-    if (Commons.I18n.rightToLeft) return before >= window.gap ? before : after
     return after + popup.width <= window.width - window.gap ? after : before
   }
 
@@ -453,10 +449,6 @@ PanelWindow {
     opacity: window.movingDock ? 0.45 : 1
     Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
 
-    // The strip keeps its order in every language, like the bar: drags and
-    // drops reckon slots along x from the first app. Only the menu mirrors.
-    LayoutMirroring.enabled: false
-    LayoutMirroring.childrenInherit: true
 
     width: slots.implicitWidth
     height: slots.implicitHeight

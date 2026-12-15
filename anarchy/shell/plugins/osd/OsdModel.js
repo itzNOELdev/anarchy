@@ -34,8 +34,8 @@ function iconFor(name, percent) {
   return ""
 }
 
-// fmt(value) writes the percentage in the display language; QML passes
-// I18n.formatNumber, and without it the digits stay as they are.
+// fmt(value) writes the percentage; QML passes I18n.formatNumber, and without
+// it the number is written as it is.
 function stateForShow(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration, fmt) {
   var number = typeof fmt === "function" ? fmt : function(v) { return String(v) }
   var maxValue = Math.max(1, parseInt(rawMax || "100", 10))

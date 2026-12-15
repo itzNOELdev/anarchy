@@ -1537,7 +1537,7 @@ Item {
             enabled: !root.deleteConfirmOpen
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            iconText: Commons.I18n.rightToLeft ? "→" : "←"
+            iconText: "←"
             tooltipText: Commons.I18n.t("common.back")
             foreground: Util.alpha(root.foreground, 0.55)
             hoverColor: root.selectedText
@@ -1731,7 +1731,7 @@ Item {
                   textFormat: Text.PlainText
                   width: parent.width
                   // A parent path's separator points along the reading direction.
-                  text: Commons.I18n.rightToLeft && row.kind !== "dmenu" ? row.detail.replace(/ › /g, " ‹ ") : row.detail
+                  text: row.detail
                   visible: root.showsDetail(row.itemId, row.detail)
                   color: root.foreground
                   opacity: 0.52
@@ -1762,7 +1762,7 @@ Item {
 
                 Text {
                   textFormat: Text.PlainText
-                  text: row.kind === "menu" || row.kind === "link" ? (Commons.I18n.rightToLeft ? "‹" : "›") : ""
+                  text: row.kind === "menu" || row.kind === "link" ? "›" : ""
                   color: row.hasCursor ? root.selectedText : root.foreground
                   opacity: row.kind === "menu" || row.kind === "link" ? 0.36 : 0
                   font.family: root.fontFamily

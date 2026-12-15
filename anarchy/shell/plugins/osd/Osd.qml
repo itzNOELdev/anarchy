@@ -172,7 +172,6 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           color: Util.alpha(Commons.Color.popups.text, 0.45)
           Rectangle {
-            // Anchored so a right-to-left layout fills from the right.
             anchors.left: parent.left
             height: parent.height
             width: parent.width * (root.hasProgress ? root.value / root.maxValue : 0)

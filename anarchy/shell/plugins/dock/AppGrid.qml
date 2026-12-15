@@ -496,10 +496,7 @@ Item {
       visible: !!entry && !root.dragging
       width: Math.max(Style.space(160), menuColumn.implicitWidth) + padding * 2
       height: menuColumn.implicitHeight + padding * 2
-      // Opens along the reading direction from the pointer.
-      x: LayoutMirroring.enabled
-        ? Math.max(Style.gapsOut, root.menuPoint.x - width)
-        : Math.min(root.menuPoint.x, panel.width - width - Style.gapsOut)
+      x: Math.min(root.menuPoint.x, panel.width - width - Style.gapsOut)
       y: Math.min(root.menuPoint.y, panel.height - height - Style.gapsOut)
       radius: Style.cornerRadius
       color: Commons.Color.popups.background
