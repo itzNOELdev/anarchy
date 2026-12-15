@@ -141,8 +141,8 @@ launch_shell '0' || fail "a clean launch succeeds"
 grep -F -- "-n -p $shell_root/shell" "$qs_log" >/dev/null || fail "the shell launches from ANARCHY_PATH"
 pass "a shell that exits cleanly is left alone"
 
-# A misspelled variable would leave Quickshell hot-reloading the tree pacman
-# rewrites underneath it, which is what crashes the restart that follows.
+# A misspelled variable would leave Quickshell hot-reloading the tree an image
+# update replaces underneath it, which is what crashes the restart that follows.
 [[ $(<"$qs_env_log") == "watcher=1 popup=1 crash-handler-off=1 theme= portal=1 "* ]] ||
   fail "the shell launches with Quickshell's own reloading, crash handler, and portal theme off" "$(<"$qs_env_log")"
 pass "the shell launches with Quickshell's config watcher, reload popup, crash handler, and portal stall off"

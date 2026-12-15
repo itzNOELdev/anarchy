@@ -152,8 +152,8 @@ setup_fingerprint() {
   # fprintd runs a duplicate check before enrolling on a reader that identifies,
   # which D-Bus doesn't say. Touch ID does, and its check needs no touch while
   # nothing is enrolled; any other reader's first stage counts, touched or not.
-  # The name is the driver's full_name in libfprint/drivers/aurora/aurora.c, which
-  # anarchy-pkgs adds to libfprint-git in pkgbuilds/libfprint-git/aurora-apple-sep.patch.
+  # The name is the full_name of the out-of-tree aurora driver for T2 Macs
+  # (libfprint/drivers/aurora/aurora.c); Fedora's libfprint does not carry it.
   # If it changes there, Touch ID shows one step early.
   duplicate_check=0
   if [[ $(fingerprint_reader name) == "Apple secure enclave fingerprint sensor" ]]; then

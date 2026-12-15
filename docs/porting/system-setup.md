@@ -30,7 +30,7 @@ Tied to Anarchy's own desktop features, revisit in Task 8:
 - `low-memory.sh` and `gpu-memory.sh` (memory profiles for local AI). `gpu-memory.sh` called `omarchy-apply-gpu-memory`, removed with the boot tools (`git show 0bb5a6770:bin/omarchy-apply-gpu-memory`); it set `ttm.pages_limit` on unified-memory AMD and Intel GPUs through the bootloader, which on bootc is `rpm-ostree kargs` or a DMI-matched `kargs.d` entry.
 - `framework/qmk-hid.sh` (Framework 16 keyboard lighting from the theme).
 
-Generic x86 support, candidates for Mink:
+Generic x86 support, candidates for Mink. The unit, udev, UCM and LPMD files the Cam Link, MT7925, Zenbook A16, HP ZBook, ASUS mixer and Intel LPMD fixes used were removed from Anarchy in 974894746; take them from its parent when porting one:
 
 - Intel: `thermald.sh`, `lpmd.sh`, `sof-firmware.sh`, `video-acceleration.sh`, `ipu7-camera.sh`, `fred.sh`, `fix-wifi7-eht.sh`.
 - AMD: `rocm.sh` (btop GPU panel).

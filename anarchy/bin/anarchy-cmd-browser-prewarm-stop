@@ -21,8 +21,8 @@ left_unit() {
 
 browsers=()
 if left_unit "$main"; then
-  # Started straight into the browser, as Arch's chromium script does with
-  # exec. Its own children, like an extension's native messaging host, quit
+  # Started straight into the browser, as a launcher script that ends in exec
+  # does. Its own children, like an extension's native messaging host, quit
   # with it.
   browsers=("$main")
 else

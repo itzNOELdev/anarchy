@@ -87,8 +87,8 @@ set -euo pipefail
 step=${0##*/}
 printf 'step:%s %s\n' "$step" "$*" >>"$SUDO_TEST_LOG"
 if [[ $step == "systemd-run" ]]; then
-  # anarchy-update-pacman registers the transaction as a PID 1 scope on booted
-  # hosts. Run the wrapped command in place so the pacman step still executes.
+  # Run the wrapped command in place, as systemd-run would in a transient unit,
+  # so the step behind it still executes.
   while (( $# )) && [[ $1 == -* ]]; do shift; done
   exec "$@"
 fi
@@ -116,7 +116,7 @@ for step in anarchy-update-lock anarchy-update-confirm anarchy-update-stay-awake
 done
 
 # Default systemctl stub so tests that run bin/anarchy-update never touch the
-# host's real archlinux-keyring-wkd-sync units. Tests that exercise the timer
+# host's real units. Tests that exercise the timer
 # pause/resume behavior replace this stub.
 cat >"$SUDO_TEST_ROOT/bin/systemctl" <<'STUB'
 #!/bin/bash
