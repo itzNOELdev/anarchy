@@ -33,15 +33,15 @@ has_open() {
   return 1
 }
 
-# The DRM devices the splash's sway draws on. systemd didn't start it, which
+# The DRM devices the splash's rouse draws on. systemd didn't start it, which
 # tells it apart as stop does: the initramfs started it in the root cgroup,
 # from which systemd moves it into init.scope as it starts, not a unit's. Only
 # the unified hierarchy's line counts, beside any cgroup v1 one.
-# Skip nvidia-drm cards so sway's exit runs drm_lastclose and resets CRTC state
+# Skip nvidia-drm cards so rouse's exit runs drm_lastclose and resets CRTC state
 # cleanly before Hyprland modesets.
 splash_devices() {
   local pid cgroup card driver
-  for pid in $(pidof rouse sway); do
+  for pid in $(pidof rouse); do
     cgroup=$(sed -n 's/^0:://p' "$proc/$pid/cgroup" 2>/dev/null)
     [[ $cgroup == "/" || $cgroup == "/init.scope" || $cgroup == "/system.slice/anarchy-splash.service" ]] || continue
     for card in "$dri"/card*; do
@@ -56,8 +56,8 @@ splash_devices() {
 }
 
 # Drops DRM master from each fd:device given. A device's first file to open is
-# its master, and logind could then not make the compositor master. sway is the
-# master while the splash is up, but it may just have gone.
+# its master, and logind could then not make the compositor master. rouse is
+# the master while the splash is up, but it may just have gone.
 drop_master() {
   perl -e '
     use Errno qw(EINVAL);

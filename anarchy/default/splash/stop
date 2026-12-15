@@ -1,18 +1,17 @@
 #!/bin/bash
-# Takes the splash down. In the initramfs (an emergency shell, or a passphrase
-# asked on the console), seatd hands the console back in text mode with its
-# keyboard on as sway goes. In the real root, whose anarchy-splash-stop.service
-# runs this with /bin/sh just before the login screen, seatd most likely can't:
-# its root is still the initramfs, whose /dev switch_root moved away, so the
-# console stays in graphics mode with its keyboard off ("The handoff to the
-# desktop" in docs/boot-splash.md).
+# Takes the splash down. rouse hands the console back in text mode with its
+# keyboard on as it exits (an emergency shell, or a passphrase asked on the
+# console), unless anarchy-splash-hold is adopting the display for the login
+# screen, when it stays in graphics mode ("The handoff to the desktop" in
+# docs/boot-splash.md). In the real root anarchy-splash-stop.service runs this
+# just before the login screen.
 
 run=/run/anarchy-splash
 
 # Sends signal $1 to the splash's own processes among those named in the rest:
 # those systemd didn't start. The initramfs started them in the root cgroup,
 # and in the real root systemd has moved them into init.scope as it started.
-# What systemd starts, such as a seatd.service of the system's own, is in a
+# What systemd starts, such as a service of the system's own, is in a
 # unit's cgroup. Only the unified hierarchy's line counts: a cgroup v1
 # hierarchy some service mounts (a VPN's net_cls, say) adds a line of its own.
 signal_splash() {
@@ -30,7 +29,6 @@ signal_splash() {
 session=$(cat "$run/session.pid" 2>/dev/null)
 rm -f "$run/session.pid"
 if [ -n "$session" ] && [ "$(cat "/proc/$session/comm" 2>/dev/null)" = session ]; then
-  # Where the progress bar is, for the startup cover's bar to start there
   # Tells the session not to start the splash again (see session).
   touch "$run/stopping"
   splashd=$(cat "$run/splashd.pid" 2>/dev/null)
@@ -42,20 +40,7 @@ if [ -n "$session" ] && [ "$(cat "/proc/$session/comm" 2>/dev/null)" = session ]
       fast_handoff=1
     fi
   else
-    # Fall back to Quickshell IPC + pidof only when stopping an older sway/quickshell image.
-    if ! pidof rouse >/dev/null 2>&1; then
-      if [ -e "$run/request" ]; then
-        for ui in $(pidof quickshell); do
-          progress=$(XDG_RUNTIME_DIR=$run/runtime timeout 1 quickshell ipc --pid "$ui" call splash progress 2>/dev/null) && break
-        done
-      else
-        progress=none
-      fi
-      case $progress in
-        none | [0-9]*) echo "$progress" >/run/anarchy-splash-progress ;;
-      esac
-    fi
-    signal_splash TERM rouse sway
+    signal_splash TERM rouse
   fi
   if [ "$fast_handoff" = 1 ]; then
     # Wait only until rouse writes $run/released right after CLOSEFB
@@ -79,7 +64,7 @@ if [ -n "$session" ] && [ "$(cat "/proc/$session/comm" 2>/dev/null)" = session ]
       done
     fi
     if kill -0 "$session" 2>/dev/null; then
-      signal_splash KILL rouse quickshell sway seatd seatd-launch
+      signal_splash KILL rouse
       kill -9 "$session" 2>/dev/null
       # A killed splash leaves the console keyboard off. Turn it back on in the
       # mode the keymap hook chose, so a prompt there can be typed into, even
@@ -89,15 +74,11 @@ if [ -n "$session" ] && [ "$(cat "/proc/$session/comm" 2>/dev/null)" = session ]
       else
         kbd_mode -u -C /dev/console
       fi
-    elif [ "$fast_handoff" != 1 ]; then
-      # On a legacy sway/seatd initramfs, seatd can still be releasing the seat
-      # after session exits; sweep any surviving splash helper processes.
-      signal_splash KILL rouse quickshell sway seatd seatd-launch
     fi
   fi
 else
   # Whatever of the splash outlived its session.
-  signal_splash KILL rouse quickshell sway seatd seatd-launch
+  signal_splash KILL rouse
 fi
 if [ -e "$run/shm" ]; then
   umount /dev/shm && rmdir /dev/shm
