@@ -9,7 +9,7 @@ exec 9>"$WARREN_ROOT/target/dev-build.lock"
 flock 9
 if ! "$WARREN_ROOT/bin/build" >"$WARREN_ROOT/target/dev-build.log" 2>&1; then
     printf 'Warren build failed. See %s\n' "$WARREN_ROOT/target/dev-build.log" >&2
-    notify-send --app-name="Warren (Development)" --icon="$WARREN_ROOT/pkgbuild/warren.svg" \
+    notify-send --app-name="Warren (Development)" --icon="$WARREN_ROOT/data/warren.svg" \
         --urgency=critical "Warren build failed" \
         "See $WARREN_ROOT/target/dev-build.log" || true
     exit 1

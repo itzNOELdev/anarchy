@@ -108,7 +108,7 @@ tiers independently, so every pairing can be tested on one machine.
 
 ## Packaging
 
-`pkgbuild/` holds the launcher entry and the icon. The RPM is built by `warren/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages) from this folder of the Anarchy repository at a pinned commit, and installs the launcher entry and the icon from `pkgbuild/`.
+`data/` holds the launcher entry and the icon. The RPM is built by `warren/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages) from this folder of the Anarchy repository at a pinned commit, and installs the launcher entry and the icon from `data/`.
 
 ## Release
 

@@ -25,7 +25,7 @@ applications = data_home / "applications"
 applications.mkdir(parents=True, exist_ok=True)
 # Launchers cache icons by path, so a changed icon at the same path keeps showing the old
 # one. Install a copy named after its contents and point the entry at that.
-source_icon = root / "pkgbuild/warren.svg"
+source_icon = root / "data/warren.svg"
 icons = data_home / "icons"
 icons.mkdir(parents=True, exist_ok=True)
 icon = icons / f"warren-dev-{hashlib.sha1(source_icon.read_bytes()).hexdigest()[:8]}.svg"
