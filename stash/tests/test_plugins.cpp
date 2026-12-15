@@ -23,7 +23,7 @@ static QStringList namesOf(const QVariantList &list)
 // One of the bundled plugins, read with PATH as it is.
 static Plugins::Manifest bundledPlugin(const QString &id)
 {
-    for (const auto &m : Plugins::read({bundled()}, "en"))
+    for (const auto &m : Plugins::read({bundled()}))
         if (m.id == id)
             return m;
     return {};
@@ -37,7 +37,6 @@ static Plugins::Run runBundled(const Plugins::Manifest &plugin, const QStringLis
     env.insert("PATH", bin);
     env.insert("HOME", home);
     env.insert("STASH_PLUGIN_DIR", plugin.dir);
-    env.insert("STASH_LANGUAGE", "en");
     for (auto it = more.begin(); it != more.end(); ++it)
         env.insert(it.key(), it.value());
     return Plugins::execute(plugin, command, env, 5000);
@@ -145,7 +144,7 @@ private slots:
         QFile::setPermissions(folder.filePath("open-manifest/manifest.json"),
                               QFile::permissions(folder.filePath("open-manifest/manifest.json")) | QFileDevice::WriteGroup);
         QStringList ids;
-        for (const auto &m : Plugins::read({folder.path(), folder.filePath("missing")}, "en"))
+        for (const auto &m : Plugins::read({folder.path(), folder.filePath("missing")}))
             ids << m.id;
         QCOMPARE(ids, QStringList({"good"}));
     }
@@ -156,7 +155,7 @@ private slots:
         writePlugin(folder.path(), "shared", R"({"stash": 1})",
                     {{"mine", "#!/bin/sh\necho '{}'\n"}, {"theirs", "#!/bin/sh\necho '{}'\n"},
                      {"bin/inside", "#!/bin/sh\necho '{}'\n"}});
-        const auto plugin = Plugins::read({folder.path()}, "en").value(0);
+        const auto plugin = Plugins::read({folder.path()}).value(0);
         QCOMPARE(plugin.id, QString("shared"));
         const auto env = QProcessEnvironment::systemEnvironment();
         QVERIFY(Plugins::execute(plugin, {"./mine"}, env, 5000).ok());
@@ -183,7 +182,7 @@ private slots:
         writePlugin(packaged.path(), "dropbox", R"({"stash": 1, "section": {"title": "Packaged"}})");
         writePlugin(packaged.path(), "tailscale", R"({"stash": 1})");
         writePlugin(user.path(), "dropbox", R"({"stash": 1, "section": {"title": "Mine"}})");
-        const auto plugins = Plugins::read({packaged.path(), user.path()}, "en");
+        const auto plugins = Plugins::read({packaged.path(), user.path()});
         QCOMPARE(plugins.size(), 2);
         QCOMPARE(plugins[0].id, QString("dropbox"));
         QCOMPARE(plugins[0].sectionTitle, QString("Mine"));
@@ -201,7 +200,7 @@ private slots:
         writePlugin(parent.filePath("rel"), "demo", R"({"stash": 1})");
         const QString before = QDir::currentPath();
         QDir::setCurrent(parent.path());
-        const auto plugins = Plugins::read({"rel"}, "en");
+        const auto plugins = Plugins::read({"rel"});
         QDir::setCurrent(before);
         QCOMPARE(plugins.size(), 1);
         QCOMPARE(plugins[0].dir, parent.filePath("rel/demo"));
@@ -212,16 +211,15 @@ private slots:
         QTemporaryDir folder;
         writePlugin(folder.path(), "slow", R"({"stash": 1})",
                     {{"where", "#!/bin/sh\necho \"{\\\"dir\\\": \\\"$PWD\\\", \\\"plugin\\\": \\\"$STASH_PLUGIN_DIR\\\", "
-                               "\\\"language\\\": \\\"$STASH_LANGUAGE\\\", \\\"args\\\": \\\"$*\\\"}\"\n"
+                               "\\\"args\\\": \\\"$*\\\"}\"\n"
                                "echo 'first' >&2\necho 'last words' >&2\nread line && echo stdin >&2\nexit 3\n"},
                      {"hang", "#!/bin/sh\nsleep 30 &\necho $! > \"$1\"\nwait\n"},
                      {"leave", "#!/bin/sh\nsleep 30 >/dev/null 2>&1 &\necho $! > \"$1\"\n"}});
-        const auto plugins = Plugins::read({folder.path()}, "da");
+        const auto plugins = Plugins::read({folder.path()});
         QCOMPARE(plugins.size(), 1);
         const auto &plugin = plugins[0];
         QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
         env.insert("STASH_PLUGIN_DIR", plugin.dir);
-        env.insert("STASH_LANGUAGE", "da");
 
         // In the plugin's folder, with its arguments intact and nothing on
         // standard input; standard error's last line is kept.
@@ -232,7 +230,6 @@ private slots:
         const QJsonObject said = QJsonDocument::fromJson(run.out).object();
         QCOMPARE(QFileInfo(said.value("dir").toString()).canonicalFilePath(), QFileInfo(plugin.dir).canonicalFilePath());
         QCOMPARE(said.value("plugin").toString(), plugin.dir);
-        QCOMPARE(said.value("language").toString(), QString("da"));
         QCOMPARE(said.value("args").toString(), QString("a b"));
         QCOMPARE(run.lastError, QString("last words"));
 
@@ -267,7 +264,7 @@ private slots:
     {
         QTemporaryDir folder;
         writePlugin(folder.path(), "floods", R"({"stash": 1})");
-        const auto plugin = Plugins::read({folder.path()}, "en").value(0);
+        const auto plugin = Plugins::read({folder.path()}).value(0);
         const auto env = QProcessEnvironment::systemEnvironment();
         auto peak = [] {
             rusage usage;
@@ -332,28 +329,19 @@ private slots:
         QVERIFY(!Plugins::parseOutput(""));
     }
 
-    void pluginsTranslateWithTheirOwnCatalog()
+    void pluginTextFillsTemplatesInOnePass()
     {
-        QTemporaryDir folder;
-        writePlugin(folder.path(), "servers", R"({"stash": 1})",
-                    {{"i18n/pt.json", R"({"Servers": "Servidores", "Sending to %1 failed: %2": "Falha ao enviar para %1: %2"})"},
-                     {"i18n/pt-BR.json", R"({"Servers": "Servidores BR"})"}});
-        const auto plugin = Plugins::read({folder.path()}, "pt-BR").value(0);
-        // The regional catalog first, then the base language's, then English.
-        QCOMPARE(Plugins::text(plugin, QJsonValue("Servers")), QString("Servidores BR"));
-        QCOMPARE(Plugins::text(plugin, QJsonValue("Upload")), QString("Upload"));
+        QCOMPARE(Plugins::text(QJsonValue("Servers")), QString("Servers"));
         // A template's values are filled in as they are, even ones that
         // look like a template's places.
-        QCOMPARE(Plugins::text(plugin, QJsonArray{"Sending to %1 failed: %2", "studio", "no %1 here"}),
-                 QString("Falha ao enviar para studio: no %1 here"));
-        QCOMPARE(Plugins::text(plugin, QJsonArray{"%1 of %2", 3, 7}), QString("3 of 7"));
+        QCOMPARE(Plugins::text(QJsonArray{"Sending to %1 failed: %2", "studio", "no %1 here"}),
+                 QString("Sending to studio failed: no %1 here"));
+        QCOMPARE(Plugins::text(QJsonArray{"%1 of %2", 3, 7}), QString("3 of 7"));
     }
 
     void pluginsFillTheirSectionMarksAndView()
     {
         QTemporaryDir folder, home;
-        // Text the plugin prints is translated as it's shown, so a change
-        // of language needs no new poll.
         writePlugin(folder.path(), "servers", R"({"stash": 1,
             "poll": {"command": ["./servers"]},
             "section": {"title": "Servers"},
@@ -364,19 +352,18 @@ private slots:
                                  " {\"id\": \"a\", \"name\": \"alpha\", \"icon\": \"missing.svg\", \"open\": {\"mount\": \"sftp://alpha/\"}}],"
                                  " \"places\": [{\"path\": \"" + home.path().toUtf8() + "/Dropbox\", \"icon\": \"server.svg\", \"status\": [\"%1 left\", 3], \"tone\": \"warning\"}]}\n"
                                  "EOF\n"},
-                     {"server.svg", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 4h16v16H4z'/></svg>"},
-                     {"i18n/da.json", R"({"Servers": "Servere", "Everything": "Alle", "Address": "Adresse", "%1 left": "%1 tilbage"})"}});
+                     {"server.svg", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 4h16v16H4z'/></svg>"}});
         // One that hangs and one that prints garbage don't hold up the
         // others, and show nothing.
         writePlugin(folder.path(), "hangs", R"({"stash": 1, "poll": {"command": ["sleep", "60"]}, "section": {"title": "Hangs"}})");
         writePlugin(folder.path(), "garbage", R"({"stash": 1, "poll": {"command": ["./poll"]}, "section": {"title": "Garbage"}})",
                     {{"poll", "#!/bin/sh\necho 'not json'\n"}});
 
-        Plugins plugins("da", {folder.path()}, home.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, home.filePath("stash.conf"));
         QTRY_COMPARE(plugins.sections().size(), 1);
         const QVariantMap section = plugins.sections().at(0).toMap();
         QCOMPARE(section.value("id").toString(), QString("servers"));
-        QCOMPARE(section.value("title").toString(), QString("Servere"));
+        QCOMPARE(section.value("title").toString(), QString("Servers"));
         // Every item, in the plugin's order, then the view's row with how
         // many there are.
         const QVariantList rows = section.value("rows").toList();
@@ -391,12 +378,12 @@ private slots:
         QVERIFY(rows[1].toMap().value("root").toString().endsWith("/gvfs/sftp:host=alpha"));
         QVERIFY(!rows[0].toMap().value("forgettable").toBool());
         const QVariantMap viewRow = section.value("view").toMap();
-        QCOMPARE(viewRow.value("name").toString(), QString("Alle"));
+        QCOMPARE(viewRow.value("name").toString(), QString("Everything"));
         QCOMPARE(viewRow.value("path").toString(), QString("plugin:servers"));
         QCOMPARE(viewRow.value("count").toInt(), 2);
 
         const QVariantMap mark = plugins.marks().value(home.path() + "/Dropbox").toMap();
-        QCOMPARE(mark.value("status").toString(), QString("3 tilbage"));
+        QCOMPARE(mark.value("status").toString(), QString("3 left"));
         QCOMPARE(mark.value("tone").toString(), QString("warning"));
         QCOMPARE(mark.value("icon").toString(), folder.filePath("servers/server.svg"));
 
@@ -407,21 +394,10 @@ private slots:
         QCOMPARE(view.value("empty").toString(), QString("No servers"));
         const QVariantMap beta = view.value("items").toList().at(0).toMap();
         QCOMPARE(beta.value("subtitle").toString(), QString("SFTP"));
-        QCOMPARE(beta.value("details").toList().at(0).toList(), QVariantList({"Adresse", "sftp://beta/"}));
+        QCOMPARE(beta.value("details").toList().at(0).toList(), QVariantList({"Address", "sftp://beta/"}));
         QCOMPARE(plugins.item("plugin:servers/a")->name, QString("alpha"));
         QVERIFY(!plugins.item("plugin:servers/nope"));
         QCOMPARE(plugins.nameForMount(rows[1].toMap().value("root").toString()), QString("alpha"));
-
-        // Switching language changes the text without polling again.
-        QFile polls(folder.filePath("servers/polls"));
-        QVERIFY(polls.open(QIODevice::ReadOnly));
-        const QByteArray before = polls.readAll();
-        polls.close();
-        QSignalSpy changed(&plugins, &Plugins::changed);
-        plugins.setLanguage("en");
-        QTRY_COMPARE(plugins.sections().value(0).toMap().value("title").toString(), QString("Servers"));
-        QVERIFY(polls.open(QIODevice::ReadOnly));
-        QCOMPARE(polls.readAll(), before);
     }
 
     void pluginSectionsRememberOpenedItems()
@@ -447,7 +423,7 @@ private slots:
             settings.setValue("when", "2026-11-01T09:00:00");
             settings.endArray();
         }
-        Plugins plugins("en", {folder.path()}, conf);
+        Plugins plugins({folder.path()}, conf);
         QCOMPARE(plugins.opened("tailscale"), QStringList({"m3", "gone"}));
         QVERIFY(!QSettings(conf, QSettings::IniFormat).contains("opened-machines/size"));
 
@@ -470,7 +446,7 @@ private slots:
         for (int i = 0; i < 25; ++i)
             plugins.remember(QString("plugin:tailscale/x%1").arg(i));
         QCOMPARE(plugins.opened("tailscale").size(), 20);
-        QCOMPARE(Plugins("en", {folder.filePath("none")}, conf).opened("tailscale").first(), QString("x24"));
+        QCOMPARE(Plugins({folder.filePath("none")}, conf).opened("tailscale").first(), QString("x24"));
         QCOMPARE(rows().size(), 0);
 
         // When the plugin goes away, its section goes but its ids stay.
@@ -502,7 +478,7 @@ private slots:
         writePlugin(folder.path(), "beta", R"({"stash": 1, "actions": [{"id": "copy", "label": "Copy It", "menu": "share", "command": ["./copy"]}]})",
                     {{"copy", "#!/bin/sh\necho '{\"copy\": \"https://example.com/x\", \"error\": [\"%1 is too big\", \"x\"]}'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, files.filePath("stash.conf"));
         auto labels = [&](const QStringList &paths) {
             QStringList list;
             for (const QVariant &v : plugins.actionsFor(paths))
@@ -566,7 +542,7 @@ private slots:
             "actions": [{"id": "copy", "label": "Copy To", "to": "items", "command": ["./link"]}]})",
                     {{"poll", "#!/bin/sh\necho '{\"items\": [{\"id\": \"nas\", \"name\": \"nas\"}]}'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, files.filePath("stash.conf"));
         // Each as menu:label, in the order they come.
         auto actions = [&](const QStringList &names) {
             QStringList paths, list;
@@ -604,11 +580,10 @@ private slots:
                     {{"describe", "#!/bin/sh\necho \"$1\" >> asked\ncase \"$1\" in\n"
                                   "  *slow*) exec sleep 5 ;;\n  *broken*) echo 'not json' ;;\n"
                                   "  *late*) sleep 1; echo '[[\"Late\", \"yes\"]]' ;;\n"
-                                  "  *) echo '[[\"Lines\", 3], [\"Kind\", \"Lines\"], \"not a row\"]' ;;\nesac\n"},
-                     {"i18n/da.json", R"({"Lines": "Linjer"})"}});
+                                  "  *) echo '[[\"Lines\", 3], [\"Kind\", \"Lines\"], \"not a row\"]' ;;\nesac\n"}});
         writePlugin(folder.path(), "alpha", R"({"stash": 1, "details": {"command": ["./describe"]}})",
                     {{"describe", "#!/bin/sh\necho '[[\"First\", \"yes\"]]'\n"}});
-        Plugins plugins("da", {folder.path()}, files.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, files.filePath("stash.conf"));
         QSignalSpy read(&plugins, &Plugins::detailsChanged);
         QVERIFY(read.wait(5000));
         auto asked = [&] {
@@ -623,12 +598,11 @@ private slots:
         };
 
         // Nothing's known until the commands answer, each with the path,
-        // and then their rows show in plugin id order: labels translated,
-        // values as they are, and what isn't a row left out.
+        // and then their rows show in plugin id order, values as they are, and what isn't a row left out.
         describe("a.txt", "text/plain", when);
         QVERIFY(plugins.details(files.filePath("a.txt"), when).isEmpty());
         QTRY_COMPARE(answered, 2);
-        const QVariantList rows{QVariantList{"First", "yes"}, QVariantList{"Linjer", "3"}, QVariantList{"Kind", "Lines"}};
+        const QVariantList rows{QVariantList{"First", "yes"}, QVariantList{"Lines", "3"}, QVariantList{"Kind", "Lines"}};
         QCOMPARE(plugins.details(files.filePath("a.txt"), when), rows);
         QCOMPARE(asked(), QStringList({files.filePath("a.txt")}));
 
@@ -709,7 +683,7 @@ private slots:
                     {{"poll", "#!/bin/sh\nprintf '{\"actions\": [\"bump\"], \"items\": [{\"id\": \"n\", \"name\": \"%s\"}]}' \"$(cat count 2>/dev/null || echo 0)\"\n"},
                      {"bump", "#!/bin/sh\necho $(( $(cat count 2>/dev/null || echo 0) + 1 )) > count\n"},
                      {"describe", "#!/bin/sh\necho '[]'\n"}});
-        Plugins plugins("en", {folder.path()}, files.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, files.filePath("stash.conf"));
         QSignalSpy changed(&plugins, &Plugins::detailsChanged);
         QVERIFY(changed.wait(5000));
         const QString path = files.filePath("late.txt");
@@ -738,7 +712,7 @@ private slots:
                      {"describe", "#!/bin/sh\ncase \"$1\" in *late*) sleep 1; echo '[[\"Late\", \"yes\"]]' ;;\n"
                                   "  *) echo \"[[\\\"State\\\", \\\"$(cat word 2>/dev/null || echo waiting)\\\"]]\" ;; esac\n"},
                      {"sync", "#!/bin/sh\necho synced > word\necho '{\"places\": []}' > state\n"}});
-        Plugins plugins("en", {folder.path()}, home.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, home.filePath("stash.conf"));
         QSignalSpy read(&plugins, &Plugins::detailsChanged);
         QVERIFY(read.wait(5000));
         Backend backend(home.path());
@@ -787,7 +761,7 @@ private slots:
                                  "{\"id\": \"z\", \"name\": \"zulu\", \"subtitle\": \"SMB\", \"icon\": \"drive\", \"open\": {\"path\": \"" + home.path().toUtf8() + "\"}},"
                                  "{\"id\": \"a/b\", \"name\": \"alpha\", \"details\": [[\"Host\", \"alpha.example\"]]},"
                                  "{\"id\": \"r\", \"name\": \"relative\", \"open\": {\"path\": \".\"}}]}\nEOF\n"}});
-        Plugins plugins("en", {folder.path()}, home.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, home.filePath("stash.conf"));
         QTRY_VERIFY(plugins.hasView("plugin:servers"));
         QTRY_COMPARE(plugins.views().value("plugin:servers").toMap().value("items").toList().size(), 3);
 
@@ -850,7 +824,7 @@ private slots:
             stuck << QString("stuck%1").arg(i);
         writePlugin(folder.path(), "acts", R"({"stash": 1, "poll": {"command": ["cat", "items.json"], "every": 86400},
             "view": {"title": "Acts"}})", {{"items.json", items({"quick"}, "true")}});
-        Plugins plugins("en", {folder.path()}, home.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, home.filePath("stash.conf"));
         auto names = [&] { return namesOf(plugins.views().value("plugin:acts").toMap().value("items").toList()); };
         QTRY_COMPARE(names(), QStringList({"quick"}));
 
@@ -881,7 +855,7 @@ private slots:
         const QByteArray fresh = "#!/bin/sh\necho '{\"items\": [{\"id\": \"new\", \"name\": \"new\"}]}'\n";
         writePlugin(folder.path(), "swap", R"({"stash": 1, "poll": {"command": ["./old"], "every": 86400},
             "view": {"title": "Swap"}})", {{"old", old}, {"new", fresh}});
-        Plugins plugins("en", {folder.path()}, home.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, home.filePath("stash.conf"));
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         backend.navigate(home.path());
@@ -912,7 +886,7 @@ private slots:
             {"id": "second", "label": "Second", "command": ["./act"], "busy": "Working on %1…"}]})",
                     {{"act", "#!/bin/sh\nprintf '%s' \"$1\" > ran\necho '{\"notice\": \"Done.\"}'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, files.filePath("stash.conf"));
         QTRY_COMPARE(plugins.actionsFor({targetFile}).size(), 2);
 
         // Executing a valid action reads from the manifest's actions list safely.
@@ -977,7 +951,7 @@ private slots:
         QVERIFY(QFile::link(dir + "/artwork", dir + "/alias.svg"));
         QVERIFY(QFile::link(dir + "/good", dir + "/internal-link"));
 
-        const auto plugin = Plugins::read({folder.path()}, "en").value(0);
+        const auto plugin = Plugins::read({folder.path()}).value(0);
         QCOMPARE(plugin.id, QString("confined"));
         const auto env = QProcessEnvironment::systemEnvironment();
 
@@ -1012,7 +986,7 @@ private slots:
 
         // SVG icon confinement rejects symlink escapes while keeping valid local icons
         // (including local symlinks whose target has no .svg suffix).
-        Plugins plugins("en", {folder.path()}, home.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, home.filePath("stash.conf"));
         QTRY_COMPARE(plugins.sections().size(), 1);
         const QVariantList rows = plugins.sections().at(0).toMap().value("rows").toList();
         QCOMPARE(rows.size(), 5);
@@ -1029,7 +1003,7 @@ private slots:
         writePlugin(folder.path(), "runner", R"({"stash": 1})",
                     {{"quick", "#!/bin/sh\necho ok\n"},
                      {"wait", "#!/bin/sh\ntouch \"$1\"\nsleep 30\n"}});
-        const auto plugin = Plugins::read({folder.path()}, "en").value(0);
+        const auto plugin = Plugins::read({folder.path()}).value(0);
         QCOMPARE(plugin.id, QString("runner"));
         const auto env = QProcessEnvironment::systemEnvironment();
 
@@ -1120,7 +1094,7 @@ private slots:
                                                {{"STASH_TARGET", "offline.example.ts.net"}, {"STASH_TARGET_NAME", "offline"}});
         QVERIFY(!failed.ok());
         const QJsonValue error = QJsonDocument::fromJson(failed.out).object().value("error");
-        QCOMPARE(Plugins::text(plugin, error), QString("Couldn't send to offline: no such peer: offline"));
+        QCOMPARE(Plugins::text(error), QString("Couldn't send to offline: no such peer: offline"));
     }
 
     void tailscalePluginFiltersTargetsAndRequiresOnlineTailnet()
@@ -1146,7 +1120,7 @@ private slots:
         const auto plugin = bundledPlugin("tailscale");
         QCOMPARE(plugin.id, QString("tailscale"));
 
-        Plugins plugins("en", {pluginsDir}, dir.filePath("stash.conf"));
+        Plugins plugins({pluginsDir}, dir.filePath("stash.conf"));
         auto viewNames = [&] {
             QStringList names;
             for (const QVariant &v : plugins.views().value("plugin:tailscale").toMap().value("items").toList())
@@ -1274,11 +1248,11 @@ private slots:
         QVERIFY(linked.ok());
         const QJsonObject said = QJsonDocument::fromJson(linked.out).object();
         QCOMPARE(said.value("copy").toString(), QString("https://www.dropbox.com/s/x/a \"b\".pdf"));
-        QCOMPARE(Plugins::text(plugin, said.value("notice")), QString("Dropbox link for a \"b\".pdf copied."));
+        QCOMPARE(Plugins::text(said.value("notice")), QString("Dropbox link for a \"b\".pdf copied."));
 
         const Plugins::Run failed = runBundled(plugin, plugin.actions[0].command + QStringList{"/home/me/Dropbox/nope.pdf"}, bin, dir.path());
         QVERIFY(!failed.ok());
-        QCOMPARE(Plugins::text(plugin, QJsonDocument::fromJson(failed.out).object().value("error")),
+        QCOMPARE(Plugins::text(QJsonDocument::fromJson(failed.out).object().value("error")),
                  QString("Couldn't get a Dropbox link for nope.pdf: Couldn't get link: not in Dropbox"));
     }
 
@@ -1321,7 +1295,7 @@ private slots:
         QVERIFY(plugin.actions[0].detach);
     }
 
-    void pluginActionsWithStaticTargetsTranslateAndPerform()
+    void pluginActionsWithStaticTargetsPerform()
     {
         QTemporaryDir folder, files;
         const QString photo = files.filePath("photo.png");
@@ -1331,40 +1305,38 @@ private slots:
             {"id": "export", "label": "Export", "command": ["./run"], "busy": "Exporting to %1…",
              "targets": [{"id": "jpg-low", "name": "JPG (Low)"}, {"id": "png-high", "name": "PNG (High)"}]}]})json",
                     {{"run", "#!/bin/sh\nprintf '%s|' \"$STASH_TARGET\" \"$STASH_TARGET_NAME\" \"$@\" > ran\n"
-                             "echo '{\"notice\": \"Exported.\"}'\n"},
-                     {"i18n/da.json", R"json({"Export": "Eksportér", "Exporting to %1…": "Eksporterer til %1…",
-                                              "JPG (Low)": "JPG (Lav)", "PNG (High)": "PNG (Høj)", "Exported.": "Eksporteret."})json"}});
+                             "echo '{\"notice\": \"Exported.\"}'\n"}});
 
-        Plugins plugins("da", {folder.path()}, files.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, files.filePath("stash.conf"));
         QTRY_COMPARE(plugins.actionsFor({photo}).size(), 2);
 
-        // Plain actions come before static-target submenus; label and target names are translated.
+        // Plain actions come before static-target submenus.
         const QVariantList list = plugins.actionsFor({photo});
         QCOMPARE(list[0].toMap().value("id").toString(), QString("plain"));
         QVERIFY(!list[0].toMap().contains("targets"));
 
         const QVariantMap menu = list[1].toMap();
         QCOMPARE(menu.value("id").toString(), QString("export"));
-        QCOMPARE(menu.value("label").toString(), QString("Eksportér"));
+        QCOMPARE(menu.value("label").toString(), QString("Export"));
         QCOMPARE(menu.value("menu").toString(), QString("main"));
         const QVariantList targets = menu.value("targets").toList();
         QCOMPARE(targets.size(), 2);
         QCOMPARE(targets[0].toMap().value("id").toString(), QString("jpg-low"));
-        QCOMPARE(targets[0].toMap().value("name").toString(), QString("JPG (Lav)"));
+        QCOMPARE(targets[0].toMap().value("name").toString(), QString("JPG (Low)"));
         QCOMPARE(targets[1].toMap().value("id").toString(), QString("png-high"));
-        QCOMPARE(targets[1].toMap().value("name").toString(), QString("PNG (Høj)"));
+        QCOMPARE(targets[1].toMap().value("name").toString(), QString("PNG (High)"));
 
-        // perform() passes STASH_TARGET and translated STASH_TARGET_NAME and fills busy with the target name.
+        // perform() passes STASH_TARGET and STASH_TARGET_NAME and fills busy with the target name.
         std::optional<Plugins::Result> result;
         const QString busy = plugins.perform("convert", "export", {photo}, "jpg-low",
                                              [&](const Plugins::Result &r) { result = r; });
-        QCOMPARE(busy, QString("Eksporterer til JPG (Lav)…"));
+        QCOMPARE(busy, QString("Exporting to JPG (Low)…"));
         QTRY_VERIFY(result);
-        QCOMPARE(result->notice, QString("Eksporteret."));
+        QCOMPARE(result->notice, QString("Exported."));
         QVERIFY(result->error.isEmpty());
         QFile ran(folder.filePath("convert/ran"));
         QVERIFY(ran.open(QIODevice::ReadOnly));
-        QCOMPARE(QString::fromUtf8(ran.readAll()), "jpg-low|JPG (Lav)|" + photo + "|");
+        QCOMPARE(QString::fromUtf8(ran.readAll()), "jpg-low|JPG (Low)|" + photo + "|");
 
         // Unknown or missing target for a static-target action finishes cleanly without running.
         result.reset();
@@ -1410,7 +1382,7 @@ private slots:
 
         {
             const auto path = pathAt(stubBin);
-            Plugins plugins("en", {pluginsDir}, dir.filePath("stash.conf"));
+            Plugins plugins({pluginsDir}, dir.filePath("stash.conf"));
             QTRY_COMPARE(plugins.actionsFor({pngPath}).size(), 1);
 
             const QVariantMap imgAction = plugins.actionsFor({pngPath}).first().toMap();
@@ -1439,7 +1411,7 @@ private slots:
         if (QStandardPaths::findExecutable("magick").isEmpty() || QStandardPaths::findExecutable("ffmpeg").isEmpty())
             QSKIP("magick or ffmpeg not installed");
 
-        Plugins realPlugins("en", {pluginsDir}, dir.filePath("stash-real.conf"));
+        Plugins realPlugins({pluginsDir}, dir.filePath("stash-real.conf"));
         QTRY_COMPARE(realPlugins.actionsFor({pngPath}).size(), 1);
 
         // Single-file transcode to jpg-low: produces photo-low.jpg scaled to width <= 1080.
@@ -1561,21 +1533,6 @@ private slots:
         }
     }
 
-    void bundledPluginsTranslateTheirText()
-    {
-        // Every text the bundled plugins show is English source text, to be
-        // looked up in their catalogs like any other plugin's.
-        QTemporaryDir copy;
-        QVERIFY(QProcess::execute("cp", {"-r", bundled() + "/tailscale", copy.path()}) == 0);
-        QDir(copy.filePath("tailscale")).mkpath("i18n");
-        write(copy.filePath("tailscale/i18n/da.json"), R"({"Machines": "Maskiner", "Sending to %1…": "Sender til %1…"})");
-        const QString bin = binWith(copy.filePath("bin"), {{"tailscale", "#!/bin/sh\n"}});
-        const auto path = pathAt(bin);
-        const auto plugin = Plugins::read({copy.path()}, "da").value(0);
-        QCOMPARE(Plugins::text(plugin, QJsonValue(plugin.viewLabel)), QString("Maskiner"));
-        QCOMPARE(Plugins::text(plugin, QJsonArray{plugin.actions[0].busy, "studio"}), QString("Sender til studio…"));
-    }
-
     void backendDestructionCancelsQueuedPluginDescribe()
     {
         QTemporaryDir folder, files;
@@ -1585,7 +1542,7 @@ private slots:
         writePlugin(folder.path(), "notes", R"({"stash": 1, "details": {"command": ["./describe"]}})",
                     {{"describe", "#!/bin/sh\necho \"$1\" >> asked\necho '[[\"Seen\", \"yes\"]]'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, files.filePath("stash.conf"));
         QSignalSpy ready(&plugins, &Plugins::detailsChanged);
         QVERIFY(ready.wait(5000));
 
@@ -1637,7 +1594,7 @@ private slots:
         writePlugin(folder.path(), "notes", R"({"stash": 1, "details": {"command": ["./describe"]}})",
                     {{"describe", "#!/bin/sh\necho '[[\"Mark\", \"v1\"]]'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, files.filePath("stash.conf"));
         QSignalSpy changed(&plugins, &Plugins::detailsChanged);
         QVERIFY(changed.wait(5000));
 
@@ -1659,12 +1616,12 @@ private slots:
             file, "text/plain", when, [] { return true; }, [&] { ++staleDone; }));
         QVERIFY(entered->tryAcquire(1, 5000));
 
-        // Remove the plugin and reload via setLanguage (which does not call
-        // refresh()'s global forgetDetails). The queued waiters must not leak
-        // or block future describe() calls once the plugin returns.
+        // Remove the plugin and read the plugins again. The queued waiters
+        // must not leak or block future describe() calls once the plugin
+        // returns.
         QVERIFY(QDir(folder.filePath("notes")).removeRecursively());
         changed.clear();
-        plugins.setLanguage("da");
+        plugins.refresh();
         QVERIFY(changed.wait(5000));
         release->release();
         QCoreApplication::processEvents();
@@ -1674,7 +1631,7 @@ private slots:
         writePlugin(folder.path(), "notes", R"({"stash": 1, "details": {"command": ["./describe"]}})",
                     {{"describe", "#!/bin/sh\necho '[[\"Mark\", \"v2\"]]'\n"}});
         changed.clear();
-        plugins.setLanguage("en");
+        plugins.refresh();
         QVERIFY(changed.wait(5000));
 
         int doneCount = 0;
@@ -1691,7 +1648,7 @@ private slots:
         writePlugin(folder.path(), "notes", R"({"stash": 1, "details": {"command": ["./describe_old"]}})",
                     {{"describe_old", "#!/bin/sh\necho ran > \"" + marker.toUtf8() + "\"\necho '[[\"Mark\", \"old\"]]'\n"}});
         changed.clear();
-        plugins.setLanguage("da");
+        plugins.refresh();
         QVERIFY(changed.wait(5000));
         QVERIFY(plugins.details(file, when).isEmpty());
 
@@ -1716,7 +1673,7 @@ private slots:
         writePlugin(folder.path(), "notes", R"({"stash": 1, "details": {"command": ["./describe2"]}})",
                     {{"describe2", "#!/bin/sh\necho '[[\"Mark\", \"v3\"]]'\n"}});
         changed.clear();
-        plugins.setLanguage("en");
+        plugins.refresh();
         QVERIFY(changed.wait(5000));
         QVERIFY(plugins.details(file, when).isEmpty());
         release2->release();
@@ -1744,14 +1701,14 @@ private slots:
                     R"({"stash": 1, "poll": {"command": ["./poll"]}, "section": {"title": "Snapshots"},
                         "view": {"title": "Snapshots", "label": "All", "empty": "No snapshots have been taken yet for <b>this</b> machine"}})",
                     {{"poll", "#!/bin/sh\necho '{\"items\": []}'\n"}});
-        Plugins plugins("en", {pluginDir.path()}, home.filePath("stash.conf"));
+        Plugins plugins({pluginDir.path()}, home.filePath("stash.conf"));
         QTRY_VERIFY(plugins.hasView(pluginPath));
 
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
 
         QQmlEngine engine;

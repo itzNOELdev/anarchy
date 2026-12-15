@@ -103,7 +103,6 @@ Item {
             id: pageLabel
             anchors.centerIn: parent
             text: {
-                translator.language
                 return qsTr("Page %1 of %2").arg(Format.integer(view.currentPage + 1))
                                             .arg(Format.integer(doc.pageCount))
             }

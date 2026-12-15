@@ -143,7 +143,7 @@ private slots:
         Backend backend(home.path());
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), sourceFolder() + "/i18n");
+        Translator translator(sourceFolder() + "/i18n");
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -204,7 +204,7 @@ private slots:
         Backend backend(home.path());
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), sourceFolder() + "/i18n");
+        Translator translator(sourceFolder() + "/i18n");
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -272,7 +272,7 @@ private slots:
         backend.navigate(home.filePath("one/two"));
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), sourceFolder() + "/i18n");
+        Translator translator(sourceFolder() + "/i18n");
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("theme", &theme);
@@ -427,7 +427,7 @@ private slots:
         QTRY_COMPARE(backend.folder()->rowCount(), 2);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), sourceFolder() + "/i18n");
+        Translator translator(sourceFolder() + "/i18n");
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -527,7 +527,7 @@ private slots:
         QTRY_VERIFY(!backend.folder()->loading());
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), sourceFolder() + "/i18n");
+        Translator translator(sourceFolder() + "/i18n");
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -599,7 +599,7 @@ private slots:
         Backend backend(home.path());
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), sourceFolder() + "/i18n");
+        Translator translator(sourceFolder() + "/i18n");
         std::unique_ptr<QQmlPropertyMap> plugins(QQmlPropertyMap::create());
         plugins->insert("views", QVariantMap{});
         QQmlEngine engine;
@@ -668,7 +668,7 @@ private slots:
         backend.goUp();
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -742,7 +742,7 @@ private slots:
         Backend backend(home.path());
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -866,7 +866,7 @@ private slots:
         backend.navigate(home.path());
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -914,7 +914,7 @@ private slots:
         backend.navigate(home.filePath("Work"));
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -976,7 +976,7 @@ private slots:
         backend.navigate(home.filePath("Documents"));
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -1040,7 +1040,7 @@ private slots:
         backend.navigate(home.path());
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -1204,8 +1204,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({plugins.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -1275,8 +1275,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({plugins.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
@@ -1369,7 +1369,7 @@ private slots:
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
         engine.rootContext()->setContextProperty("plugins", QVariantMap{{"views", QVariantMap()}});
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         QQmlComponent component(&engine);
         component.setData("import QtQuick\n"
                           "Window { width: 1000; height: 600; visible: true\n"
@@ -1471,7 +1471,7 @@ private slots:
         QVERIFY(QDir().mkpath(data.filePath("Trash/files/folder")));
         QVERIFY(QDir().mkpath(data.filePath("Trash/info")));
         write(data.filePath("Trash/files/notes.txt"), "x");
-        Plugins plugins("en", {}, home.filePath("stash.conf"));
+        Plugins plugins({}, home.filePath("stash.conf"));
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         Theme theme(home.filePath("theme"));
@@ -1483,7 +1483,7 @@ private slots:
         engine.rootContext()->setContextProperty("plugins", &plugins);
         Places places(home.path());
         engine.rootContext()->setContextProperty("places", &places);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         QQmlComponent component(&engine);
         // What shows, with a line as "-".
         component.setData("import QtQuick\n"
@@ -1531,7 +1531,7 @@ private slots:
         writePlugin(folder.path(), "hosts", R"({"stash": 1, "poll": {"command": ["./poll"], "every": 86400},
             "actions": [{"id": "copy", "label": "Copy To", "to": "items", "command": ["true"]}]})",
                     {{"poll", "#!/bin/sh\necho '{\"items\": [{\"id\": \"nas\", \"name\": \"nas\"}]}'\n"}});
-        Plugins plugins("en", {folder.path()}, home.filePath("stash.conf"));
+        Plugins plugins({folder.path()}, home.filePath("stash.conf"));
         QTRY_COMPARE(plugins.actionsFor({home.filePath("notes.txt")}).size(), 3);
         Backend backend(home.path());
         backend.setPlugins(&plugins);
@@ -1542,7 +1542,7 @@ private slots:
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
         engine.rootContext()->setContextProperty("plugins", &plugins);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         QQmlComponent component(&engine);
         component.setData("import QtQuick\n"
                           "Window {\n"
@@ -1609,7 +1609,7 @@ private slots:
         std::unique_ptr<QObject> mockTheme(themeComp.create());
         QVERIFY2(mockTheme, qPrintable(themeComp.errorString()));
         engine.rootContext()->setContextProperty("theme", mockTheme.get());
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}, {"dateLocale", ""}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         // What the machine has: the type's own default first, then the rest by name.
         const QJSValue ops = engine.evaluate(R"(
             (() => {
@@ -1769,7 +1769,7 @@ private slots:
         Theme theme(dir.filePath("theme"));
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}, {"dateLocale", ""}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         const QJSValue fileOps = engine.evaluate(R"(({
             inTrash: () => false,
             appsFor: (path, mime) => mime === "text/plain"
@@ -1869,8 +1869,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({plugins.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -1959,7 +1959,7 @@ private slots:
     {
         QTemporaryDir home, pluginsDir;
         write(home.filePath("alpha.txt"), "a");
-        Plugins plugins("en", {pluginsDir.path()}, home.filePath("stash.conf"));
+        Plugins plugins({pluginsDir.path()}, home.filePath("stash.conf"));
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         Theme theme(home.filePath("theme"));
@@ -1972,7 +1972,7 @@ private slots:
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
         engine.rootContext()->setContextProperty("plugins", &plugins);
         engine.rootContext()->setContextProperty("places", &places);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         QQmlComponent component(&engine);
         component.setData(R"(
             import QtQuick
@@ -2110,7 +2110,7 @@ private slots:
         QTRY_COMPARE(backend.folder()->rowCount(), 80);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -2267,8 +2267,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({plugins.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -2330,7 +2330,7 @@ private slots:
         QTRY_COMPARE(backend.folder()->rowCount(), 2);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -2460,8 +2460,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({plugins.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
@@ -2542,8 +2542,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({plugins.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
@@ -2720,7 +2720,7 @@ private slots:
         theme.followSystemFont();
         QCOMPARE(theme.textScale(), 2.0);
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("chooser", true);
@@ -2776,8 +2776,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({plugins.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -2861,7 +2861,7 @@ private slots:
         QTRY_COMPARE(backend.folder()->rowCount(), 80);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -2926,7 +2926,7 @@ private slots:
         QTRY_COMPARE(backend.folder()->rowCount(), 1);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -3024,7 +3024,7 @@ private slots:
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         QQmlComponent component(&engine);
@@ -3078,7 +3078,7 @@ private slots:
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         QQmlComponent component(&engine);
@@ -3162,7 +3162,7 @@ private slots:
         QTRY_COMPARE(backend.folder()->rowCount(), 1);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -3208,7 +3208,7 @@ private slots:
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         const QVariantMap item{{"index", 0}, {"name", "nightly"}, {"path", folder}, {"isDir", true}, {"kind", "folder"},
                                {"mime", "inode/directory"}, {"extension", QString()}, {"itemCount", 0}, {"icon", QString()},
                                {"size", 0}, {"modified", QDateTime::currentDateTime()}, {"selected", false},
@@ -3547,7 +3547,7 @@ private slots:
 
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -4028,7 +4028,7 @@ private slots:
         Theme theme(dir.filePath("theme"));
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("previewer", &previewer);
         QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewWindow.qml"));
         std::unique_ptr<QObject> root(component.create());
@@ -4085,7 +4085,7 @@ private slots:
             Theme theme(dir.filePath("theme"));
             FileOps fileOps;
             Places places(dir.path());
-            Plugins plugins("en", {}, dir.filePath("stash.conf"));
+            Plugins plugins({}, dir.filePath("stash.conf"));
             QQmlEngine engine;
             engine.rootContext()->setContextProperty("backend", &backend);
             engine.rootContext()->setContextProperty("theme", &theme);
@@ -4093,7 +4093,7 @@ private slots:
             engine.rootContext()->setContextProperty("places", &places);
             engine.rootContext()->setContextProperty("plugins", &plugins);
             engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
-            engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+            engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
             QQmlComponent component(&engine);
             component.setData("import QtQuick\n"
                               "Window {\n"
@@ -4156,7 +4156,7 @@ private slots:
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("previewer", &previewer);
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewWindow.qml"));
@@ -4303,7 +4303,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
         QQmlComponent component(&engine);
         component.setData(R"(
@@ -4710,7 +4710,7 @@ private slots:
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("places", &places);
         engine.rootContext()->setContextProperty("chooser", false);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}, {"dateLocale", "en_US"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", "en_US"}});
         QQmlComponent paneComp(&engine);
         paneComp.setData(R"qml(
             import QtQuick
@@ -4801,8 +4801,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps realFileOps;
-        Plugins bundled("en", {pluginsDir.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({pluginsDir.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QmlTestHost host(&thumbnails, false);
         host.setContextProperty("backend", &backend);
@@ -4930,7 +4930,7 @@ private slots:
         write(file, "x");
         Theme theme(home.filePath("theme"));
         Places places(home.path());
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         QmlTestHost host(nullptr, false);
         host.setContextProperty("theme", &theme);
         host.setContextProperty("places", &places);
@@ -5022,11 +5022,11 @@ private slots:
         QVERIFY(dir.isValid());
         write(dir.filePath("a.txt"), "x");
 
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         Theme theme(dir.filePath("theme"));
         Places places(dir.path());
         Thumbnails thumbnails(dir.filePath("cache"));
-        Plugins plugins(QStringLiteral("en"), {}, dir.filePath("stash.conf"));
+        Plugins plugins({}, dir.filePath("stash.conf"));
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.addImageProvider("plugin-icon", new PluginIconProvider);
@@ -5113,7 +5113,7 @@ private slots:
         backend.setPlaces(&places);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -5333,7 +5333,7 @@ private slots:
         QTRY_COMPARE(backend.folder()->rowCount(), 2);
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), sourceFolder() + "/i18n");
+        Translator translator(sourceFolder() + "/i18n");
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
 
         QQmlEngine engine;
@@ -6310,7 +6310,7 @@ private slots:
         FileOps fileOps;
         Theme theme(home.filePath("theme"));
         Places places(home.path());
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         std::unique_ptr<QQmlPropertyMap> pluginHost(QQmlPropertyMap::create());
         pluginHost->insert("views", QVariantMap{});
@@ -6501,7 +6501,7 @@ private slots:
 
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
 
         QmlTestHost host(&thumbnails);
@@ -6669,8 +6669,8 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("stash.conf"));
-        Translator translator(home.filePath("language"), home.path());
+        Plugins bundled({plugins.path()}, home.filePath("stash.conf"));
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
 
         QQmlEngine engine;
@@ -6779,7 +6779,7 @@ private slots:
 
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QmlTestHost host(&thumbnails);
         host.setContextProperty("backend", &backend);
@@ -6873,7 +6873,7 @@ private slots:
 
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QmlTestHost host(&thumbnails);
         host.setContextProperty("backend", &backend);
@@ -6941,7 +6941,7 @@ private slots:
         Backend backend(home.path());
         Theme theme(home.filePath("theme"));
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QmlTestHost host(&thumbnails);
         host.setContextProperty("backend", &backend);
@@ -7003,8 +7003,8 @@ private slots:
         Backend backend(dir.path());
         Places places(dir.path());
         FileOps fileOps;
-        Plugins bundled("en", {}, dir.filePath("stash.conf"));
-        Translator translator(dir.filePath("language"), dir.path());
+        Plugins bundled({}, dir.filePath("stash.conf"));
+        Translator translator(dir.path());
 
         QmlTestHost host;
         host.setContextProperty("theme", &theme);
@@ -7119,7 +7119,7 @@ private slots:
             Theme theme(home.filePath("theme"));
             theme.followSystemFont();
             QCOMPARE(theme.textScale(), 1.0);
-            Translator translator(home.filePath("language"), home.path());
+            Translator translator(home.path());
             FileOps fileOps;
 
             QmlTestHost host;
@@ -7361,7 +7361,7 @@ private slots:
         theme.followSystemFont();
         QCOMPARE(theme.textScale(), 1.0);
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -7612,7 +7612,7 @@ private slots:
         write(home.filePath("a/b/c/sub/deep.txt"), "d");
 
         Theme theme(home.filePath("theme"));
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         FileOps fileOps;
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         Backend backend(home.path());
@@ -8034,7 +8034,7 @@ private slots:
         Translator translator;
         Theme theme(state.filePath("theme"));
         Places places(home.path());
-        Plugins plugins("en", {}, state.filePath("stash.conf"));
+        Plugins plugins({}, state.filePath("stash.conf"));
         Thumbnails thumbnails(state.filePath("cache"), {state.filePath("none")});
 
         QQmlEngine engine;

@@ -112,7 +112,6 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width - 28
         text: {
-            translator.language // Re-read when the language (and so the default locale) changes.
             if (tile.kind === "item")
                 return tile.extension
             const size = tile.isDir ? Format.count(tile.itemCount) : Format.size(tile.size)

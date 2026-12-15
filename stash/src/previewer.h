@@ -57,8 +57,7 @@ public:
     void receive(const QString &line);
     // Shows another file; one in the same folder keeps the list.
     void show(const QString &path);
-    // Lists the folder again, keeping the file shown: after a language
-    // switch, names sort by the new alphabet.
+    // Lists the folder again, keeping the file shown.
     void relist();
 
     int count() const { return m_entries.size(); }

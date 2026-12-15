@@ -68,8 +68,6 @@ public:
         // The command giving rows for the details column, and the files and
         // folders it's run for.
         QStringList details, detailsUnder, detailsTypes;
-        // The plugin's catalog for the language Stash shows.
-        QHash<QString, QPair<QString, QJsonValue>> strings;
     };
     // Text a person reads is kept as the plugin printed it (a string, or a
     // template and its values) and translated when it's shown.
@@ -110,7 +108,7 @@ public:
     // the same id in an earlier one; empty means the packaged plugins and
     // then the user's. `settingsFile` keeps the opened items; empty means
     // Stash's own settings.
-    explicit Plugins(const QString &language, const QStringList &folders = {}, const QString &settingsFile = {},
+    explicit Plugins(const QStringList &folders = {}, const QString &settingsFile = {},
                      QObject *parent = nullptr);
     ~Plugins() override;
 
@@ -120,8 +118,6 @@ public:
 
     // Reads the plugins again and polls every one, as F5 does.
     Q_INVOKABLE void refresh();
-    // Stash's language changed: the plugins' text follows, without polling.
-    void setLanguage(const QString &language);
 
     // The actions that apply to these paths: plain entries first, then
     // submenus, each in plugin id order. Each is {plugin, id, label, menu},
@@ -165,16 +161,16 @@ public:
     // Building blocks, kept static for tests.
     static QStringList defaultFolders();
     static std::optional<Manifest> parseManifest(const QByteArray &json, QString *error);
-    // Every usable plugin in `folders`, in id order, with its catalog for
-    // `language`. What's skipped is said on standard error.
-    static QList<Manifest> read(const QStringList &folders, const QString &language);
+    // Every usable plugin in `folders`, in id order. What's skipped is said
+    // on standard error.
+    static QList<Manifest> read(const QStringList &folders);
     static std::optional<Output> parseOutput(const QByteArray &json);
     // Runs a command of the plugin's, with `timeout` milliseconds (or none
     // when negative), stopping early once `stop` is set.
     static Run execute(const Manifest &plugin, const QStringList &command, const QProcessEnvironment &environment,
                        int timeout, const std::atomic<bool> *stop = nullptr);
-    // A plugin's text in Stash's language: a string, or [template, values...].
-    static QString text(const Manifest &plugin, const QJsonValue &value);
+    // A plugin's text: a string, or [template, values...].
+    static QString text(const QJsonValue &value);
     // ~ and ~/… as the home folder.
     static QString expand(const QString &path);
     // A plugin:<id>/<item> path, split into the plugin and the item.
@@ -194,13 +190,12 @@ public:
 
 signals:
     void changed();
-    // What plugins say about files may have changed (F5, another language,
-    // or a plugin's poll saying something new), so the details column asks
-    // again.
+    // What plugins say about files may have changed (F5, or a plugin's poll
+    // saying something new), so the details column asks again.
     void detailsChanged();
 
 private:
-    void reload(bool pollAll);
+    void reload();
     void apply(const QList<Manifest> &manifests);
     void poll(const QString &plugin);
     void rebuild();
@@ -225,7 +220,6 @@ private:
     void writeOpened(const QString &plugin, const QStringList &ids);
     void migrate();
 
-    QString m_language;
     QStringList m_folders;
     QString m_settingsFile;
     QList<Manifest> m_manifests;
@@ -254,7 +248,6 @@ private:
     std::shared_ptr<std::atomic<bool>> m_stop = std::make_shared<std::atomic<bool>>(false);
     quint64 m_reading = 0;
     // The next reading polls every plugin, not just new ones (F5).
-    bool m_pollAll = false;
 };
 
 // A plugin's SVG icon in one color, drawn by its shape whatever colors it

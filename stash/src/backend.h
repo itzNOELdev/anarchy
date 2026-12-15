@@ -25,7 +25,7 @@ class Backend : public QObject {
     Q_PROPERTY(Mounter *mounter READ mounter CONSTANT)
     Q_PROPERTY(QString path READ path NOTIFY pathChanged)
     // What the place is called: changes with the path, and with a plugin's
-    // labels (a poll, a language switch) while its view is shown.
+    // labels (a poll) while its view is shown.
     Q_PROPERTY(QString title READ title NOTIFY placeChanged)
     Q_PROPERTY(QVariantList crumbs READ crumbs NOTIFY placeChanged)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)

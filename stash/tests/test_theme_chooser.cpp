@@ -758,13 +758,12 @@ private slots:
             write(home.filePath(name), "x");
         Theme theme(home.filePath("theme"));
         Places places(home.path());
-        Plugins plugged("en", {plugins.path()}, home.filePath("stash.conf"));
+        Plugins plugged({plugins.path()}, home.filePath("stash.conf"));
         Thumbnails thumbnails(plugins.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.addImageProvider("plugin-icon", new PluginIconProvider);
-        write(home.filePath("language"), "en\n");
-        Translator translator(home.filePath("language"));
+        Translator translator;
         engine.rootContext()->setContextProperty("translator", &translator);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("places", &places);
@@ -1168,12 +1167,12 @@ private slots:
         QVERIFY(QDir(configHome).mkpath("anarchy"));
         write(configHome + "/anarchy/shell.toml", "[font]\nbase-size = " + QByteArray::number(textPixels) + '\n');
 
-        Translator translator(dir.filePath("language"));
+        Translator translator;
         Theme theme(dir.filePath("theme"));
         theme.followSystemFont();
         QCOMPARE(theme.textScale(), textPixels / 12.0);
         Places places(dir.path());
-        Plugins plugins("en", {}, dir.filePath("stash.conf"));
+        Plugins plugins({}, dir.filePath("stash.conf"));
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -1279,7 +1278,7 @@ private slots:
         backend.navigate(home.filePath("Pictures"));
         QTRY_COMPARE(backend.folder()->rowCount(), 1);
         FileOps fileOps;
-        Translator translator(home.filePath("language"), home.path());
+        Translator translator(home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -1694,10 +1693,9 @@ private slots:
 
         Theme theme(home.filePath("theme"));
         Places places(home.path());
-        Plugins plugins("en", {pluginsDir.path()}, home.filePath("stash.conf"));
+        Plugins plugins({pluginsDir.path()}, home.filePath("stash.conf"));
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
-        write(home.filePath("language"), "en\n");
-        Translator translator(home.filePath("language"));
+        Translator translator;
 
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -2117,7 +2115,7 @@ private slots:
         theme.followSystemFont();
         QCOMPARE(theme.textScale(), 1.0);
 
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         FileOps fileOps;
         Backend backend(dir.path());
 
@@ -2408,7 +2406,7 @@ private slots:
         theme.followSystemFont();
         QCOMPARE(theme.textScale(), 1.0);
 
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         Backend backend(dir.path());
         backend.navigate(dir.filePath("folder"));
         QTRY_COMPARE(backend.folder()->count(), 1);
@@ -3002,7 +3000,7 @@ private slots:
         // 1. ConfirmDialog, StashToolTip, StashText, and MediaPreview all render dynamic text as PlainText.
         {
             Theme theme(home.filePath("theme"));
-            Translator translator(home.filePath("language"), home.path());
+            Translator translator(home.path());
             QQmlEngine engine;
             engine.rootContext()->setContextProperty("theme", &theme);
             engine.rootContext()->setContextProperty("translator", &translator);
@@ -3099,11 +3097,11 @@ private slots:
         // 2. ChooserBar SaveFiles folder clash reports a persistent error via backend.showMessage,
         //    not an ephemeral backend.showNotice.
         {
-            Translator translator(home.filePath("language"), home.path());
+            Translator translator(home.path());
             Theme theme(home.filePath("theme"));
             Places places(home.path());
             Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
-            Plugins plugins("en", {});
+            Plugins plugins(QStringList{});
             QQmlEngine engine;
             engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
             engine.addImageProvider("plugin-icon", new PluginIconProvider);
@@ -3162,7 +3160,7 @@ private slots:
         Theme theme(support.filePath("theme"));
         Places places(dir.path());
         Thumbnails thumbnails(support.filePath("cache"));
-        Plugins plugins(QStringLiteral("en"), {});
+        Plugins plugins(QStringList{});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.addImageProvider("plugin-icon", new PluginIconProvider);

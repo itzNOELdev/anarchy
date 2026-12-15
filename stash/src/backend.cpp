@@ -846,8 +846,7 @@ void Backend::describe(const QVariantMap &item, bool inTrash) {
                 size = reader.size();
             } catch (...) {
             }
-            // Numbers, not text: the pane writes them in the language's
-            // digits, and again when the language changes.
+            // Numbers, not text: the pane writes them.
             if (size.isValid()) {
                 read.insert("width", size.width());
                 read.insert("height", size.height());

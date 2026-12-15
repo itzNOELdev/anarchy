@@ -1,6 +1,5 @@
 #include "plugins.h"
 #include "mounter.h"
-#include "translator.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -170,15 +169,15 @@ QVariantList rowsOf(const Plugins::Manifest &plugin, const QJsonArray &rows) {
     for (const QJsonValue &row : rows) {
         const QJsonArray pair = row.toArray();
         if (pair.size() == 2)
-            shown << QVariant(QVariantList{Plugins::text(plugin, pair.at(0)), pair.at(1).toVariant().toString()});
+            shown << QVariant(QVariantList{Plugins::text(pair.at(0)), pair.at(1).toVariant().toString()});
     }
     return shown;
 }
 
 } // namespace
 
-Plugins::Plugins(const QString &language, const QStringList &folders, const QString &settingsFile, QObject *parent)
-    : QObject(parent), m_language(language), m_folders(folders.isEmpty() ? defaultFolders() : folders),
+Plugins::Plugins(const QStringList &folders, const QString &settingsFile, QObject *parent)
+    : QObject(parent), m_folders(folders.isEmpty() ? defaultFolders() : folders),
       m_settingsFile(settingsFile.isEmpty() ? QSettings().fileName() : settingsFile) {
     // Actions wait for their command for as long as it takes (sending a
     // big file), in a pool of their own, so polls and reading the plugins
@@ -188,7 +187,7 @@ Plugins::Plugins(const QString &language, const QStringList &folders, const QStr
     m_actions.setMaxThreadCount(32);
     m_pool.setMaxThreadCount(32);
     migrate();
-    reload(true);
+    reload();
 }
 
 Plugins::~Plugins() {
@@ -332,7 +331,7 @@ std::optional<Plugins::Manifest> Plugins::parseManifest(const QByteArray &json, 
     return m;
 }
 
-QList<Plugins::Manifest> Plugins::read(const QStringList &folders, const QString &language) {
+QList<Plugins::Manifest> Plugins::read(const QStringList &folders) {
     // Each id's folder, a later one replacing an earlier one, and in id
     // order, which is the order sections, marks and entries go in.
     static const QRegularExpression validId("^[a-z0-9][a-z0-9-]*$");
@@ -374,7 +373,6 @@ QList<Plugins::Manifest> Plugins::read(const QStringList &folders, const QString
         }
         manifest->id = it.key();
         manifest->dir = it.value();
-        manifest->strings = Translator::catalog(it.value() + "/i18n", language);
         manifests << *manifest;
     }
     return manifests;
@@ -499,18 +497,14 @@ Plugins::Run Plugins::execute(const Manifest &plugin, const QStringList &command
     return run;
 }
 
-QString Plugins::text(const Manifest &plugin, const QJsonValue &value) {
-    auto translated = [&](const QString &english) {
-        const QJsonValue t = plugin.strings.value(english).second;
-        return t.isString() ? t.toString() : english;
-    };
+QString Plugins::text(const QJsonValue &value) {
     if (value.isString())
-        return translated(value.toString());
+        return value.toString();
     const QJsonArray parts = value.toArray();
     if (parts.isEmpty() || !parts.first().isString())
         return {};
     // Filled in one pass, so a value holding "%1" stays as it is.
-    const QString pattern = translated(parts.first().toString());
+    const QString pattern = parts.first().toString();
     static const QRegularExpression place("%(\\d+)");
     QString filled;
     qsizetype at = 0;
@@ -543,31 +537,19 @@ std::pair<QString, QString> Plugins::split(const QString &itemPath) {
 void Plugins::refresh() {
     // F5 asks again about files too, for whatever changed without them.
     forgetDetails({});
-    reload(true);
+    reload();
 }
 
-void Plugins::setLanguage(const QString &language) {
-    if (language == m_language)
-        return;
-    m_language = language;
-    // The catalogs are read again; the text kept from the last polls is
-    // translated anew, with nothing run.
-    reload(false);
-}
-
-void Plugins::reload(bool pollAll) {
-    m_pollAll = m_pollAll || pollAll;
+void Plugins::reload() {
     const quint64 reading = ++m_reading;
     auto *watcher = new QFutureWatcher<QList<Manifest>>(this);
     connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, reading] {
         watcher->deleteLater();
-        // A newer reading (a second F5, or another language) wins.
+        // A newer reading (a second F5) wins.
         if (reading == m_reading)
             apply(watcher->result());
     });
-    watcher->setFuture(QtConcurrent::run(&m_pool, [folders = m_folders, language = m_language] {
-        return read(folders, language);
-    }));
+    watcher->setFuture(QtConcurrent::run(&m_pool, [folders = m_folders] { return read(folders); }));
 }
 
 void Plugins::apply(const QList<Manifest> &manifests) {
@@ -601,11 +583,9 @@ void Plugins::apply(const QList<Manifest> &manifests) {
     // What plugins that went away printed goes with them.
     m_outputs.removeIf([&](const auto &it) { return !polled.contains(it.key()); });
     for (const QString &id : polled)
-        if (m_pollAll || !before.contains(id))
-            poll(id);
-    m_pollAll = false;
+        poll(id);
     rebuild();
-    // Read anew, the plugins' details commands and catalogs may be others.
+    // Read anew, the plugins' details commands may be others.
     emit detailsChanged();
 }
 
@@ -619,7 +599,6 @@ const Plugins::Manifest *Plugins::manifest(const QString &plugin) const {
 QProcessEnvironment Plugins::environment(const Manifest &plugin) const {
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     environment.insert("STASH_PLUGIN_DIR", plugin.dir);
-    environment.insert("STASH_LANGUAGE", m_language);
     return environment;
 }
 
@@ -695,7 +674,7 @@ QVariantMap Plugins::itemMap(const Manifest &plugin, const Item &item) const {
         folder.clear();
     const QString root = item.open.contains("mount") ? Mounter::folderFor(item.open.value("mount").toString()) : folder;
     return {{"plugin", plugin.id}, {"id", item.id}, {"path", pathOf(plugin.id, item.id)}, {"name", item.name},
-            {"icon", icon(plugin, item.icon)}, {"subtitle", item.subtitle.isUndefined() ? QString() : text(plugin, item.subtitle)},
+            {"icon", icon(plugin, item.icon)}, {"subtitle", item.subtitle.isUndefined() ? QString() : text(item.subtitle)},
             {"details", rowsOf(plugin, item.details)}, {"root", root}, {"folder", folder}, {"forgettable", plugin.opened}};
 }
 
@@ -709,8 +688,8 @@ void Plugins::rebuild() {
             items << itemMap(m, item);
 
         if (m.view)
-            views.insert("plugin:" + m.id, QVariantMap{{"title", text(m, m.viewTitle)},
-                                                       {"empty", m.viewEmpty.isEmpty() ? QString() : text(m, m.viewEmpty)},
+            views.insert("plugin:" + m.id, QVariantMap{{"title", text(m.viewTitle)},
+                                                       {"empty", m.viewEmpty.isEmpty() ? QString() : text(m.viewEmpty)},
                                                        {"items", items}});
 
         if (m.section && !items.isEmpty()) {
@@ -727,16 +706,16 @@ void Plugins::rebuild() {
             }
             QVariant view;
             if (m.view)
-                view = QVariantMap{{"path", "plugin:" + m.id}, {"root", "plugin:" + m.id}, {"name", text(m, m.viewLabel)},
+                view = QVariantMap{{"path", "plugin:" + m.id}, {"root", "plugin:" + m.id}, {"name", text(m.viewLabel)},
                                    {"icon", icon(m, m.viewIcon)}, {"count", items.size()}};
-            sections << QVariantMap{{"id", m.id}, {"title", text(m, m.sectionTitle)}, {"rows", rows}, {"view", view}};
+            sections << QVariantMap{{"id", m.id}, {"title", text(m.sectionTitle)}, {"rows", rows}, {"view", view}};
         }
 
         // Where two plugins mark one row, the first by id is shown.
         for (const Mark &mark : output.places) {
             const QString path = QDir::cleanPath(expand(mark.path));
             if (!marks.contains(path))
-                marks.insert(path, QVariantMap{{"status", mark.status.isUndefined() ? QString() : text(m, mark.status)},
+                marks.insert(path, QVariantMap{{"status", mark.status.isUndefined() ? QString() : text(mark.status)},
                                                {"tone", mark.tone},
                                                {"icon", mark.icon.isEmpty() ? QString() : icon(m, mark.icon)}});
         }
@@ -799,7 +778,7 @@ QVariantList Plugins::actionsFor(const QStringList &paths) const {
             if (!available(m, entry.id) || (entry.single && paths.size() > 1) || (entry.files && folders)
                 || !applies(entry))
                 continue;
-            QVariantMap shown{{"plugin", m.id}, {"id", entry.id}, {"label", text(m, entry.label)},
+            QVariantMap shown{{"plugin", m.id}, {"id", entry.id}, {"label", text(entry.label)},
                               {"menu", entry.share ? "share" : "main"}};
             if (!entry.toItems && entry.targets.isEmpty()) {
                 plain << shown;
@@ -811,7 +790,7 @@ QVariantList Plugins::actionsFor(const QStringList &paths) const {
                     targets << QVariantMap{{"id", item.id}, {"name", item.name}};
             } else {
                 for (const Action::Target &target : entry.targets)
-                    targets << QVariantMap{{"id", target.id}, {"name", text(m, target.name)}};
+                    targets << QVariantMap{{"id", target.id}, {"name", text(target.name)}};
             }
             if (targets.isEmpty())
                 continue;
@@ -855,13 +834,13 @@ QString Plugins::perform(const QString &plugin, const QString &action, const QSt
         environment.insert("STASH_TARGET_NAME", chosen->name);
         name = chosen->name;
     } else if (fixed) {
-        const QString targetName = text(*m, fixed->name);
+        const QString targetName = text(fixed->name);
         environment.insert("STASH_TARGET", fixed->id);
         environment.insert("STASH_TARGET_NAME", targetName);
         name = targetName;
     }
-    act(*m, plugin + "/" + action, text(*m, picked->label), picked->command + paths, environment, picked->detach, done);
-    return picked->busy.isEmpty() ? QString() : text(*m, QJsonArray{picked->busy, name});
+    act(*m, plugin + "/" + action, text(picked->label), picked->command + paths, environment, picked->detach, done);
+    return picked->busy.isEmpty() ? QString() : text(QJsonArray{picked->busy, name});
 }
 
 QVariantList Plugins::details(const QString &path, const QDateTime &modified) const {
@@ -1036,9 +1015,9 @@ Plugins::Result Plugins::interpret(const Manifest &plugin, const QString &label,
     const QJsonObject said = run.tooLong ? QJsonObject() : QJsonDocument::fromJson(run.out).object();
     Result result;
     if (said.contains("error"))
-        result.error = text(plugin, said.value("error"));
+        result.error = text(said.value("error"));
     if (said.contains("notice"))
-        result.notice = text(plugin, said.value("notice"));
+        result.notice = text(said.value("notice"));
     result.copy = said.value("copy").toString();
     result.path = said.value("path").toString();
     if (!run.ok() && result.error.isEmpty()) {

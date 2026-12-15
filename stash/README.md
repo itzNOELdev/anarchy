@@ -2,7 +2,7 @@
 
 ![Files showing a folder of photos in the grid](docs/grid.png)
 
-Files (`stash`) is Anarchy's file manager. It's one quiet window that follows your Anarchy theme and language, works from the keyboard, and never crawls your home folder in the background: folders are read when you open them, and thumbnails are made when a tile needs one, shared with every other app through `~/.cache/thumbnails`.
+Files (`stash`) is Anarchy's file manager. It's one quiet window that follows your Anarchy theme, works from the keyboard, and never crawls your home folder in the background: folders are read when you open them, and thumbnails are made when a tile needs one, shared with every other app through `~/.cache/thumbnails`.
 
 - **Three views**: Finder-style columns, a list that opens folders in place as a tree, and a grid with real previews. Ctrl+1/2/3 switches.
 - **Space previews** pictures, video, audio, PDFs, text and Markdown at full size, and the names inside archives, in their own window.

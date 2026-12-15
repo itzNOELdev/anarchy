@@ -503,11 +503,6 @@ FocusScope {
                                 onLoaded: column.revealNext()
                             }
                         }
-                        // Names sort by the language's alphabet.
-                        Connections {
-                            target: translator
-                            function onChanged() { if (column.model) column.model.reload() }
-                        }
                         Connections {
                             target: view
                             function onRowHeightChanged() { Qt.callLater(column.revealNext) }
@@ -630,10 +625,6 @@ FocusScope {
                     sortMode: { backend.sortsRevision; return backend.sortOf(insideFolder.path) }
                     foldersFirst: backend.folder.foldersFirst
                     filter: backend.folder.filter
-                }
-                Connections {
-                    target: translator
-                    function onChanged() { insideFolder.reload() }
                 }
                 Band {
                     view: inside

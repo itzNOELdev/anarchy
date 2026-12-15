@@ -750,7 +750,7 @@ private slots:
             {"sections", QVariantList{}},
             {"marks", QVariantMap{}},
         });
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
 
         QQmlComponent component(&engine);
         component.setData(R"(
@@ -879,7 +879,7 @@ private slots:
             {"sections", QVariantList{}},
             {"marks", QVariantMap{}},
         });
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
 
         QQmlComponent placesComponent(&engine);
         placesComponent.setData(R"(
@@ -2240,7 +2240,7 @@ private slots:
         QCOMPARE(notice.count(), 0);
     }
 
-    void drivesSayWhatsFreeInTheLanguagesDigits()
+    void drivesSayWhatsFree()
     {
         QQmlEngine engine;
         QQmlComponent component(&engine);
@@ -2256,11 +2256,6 @@ private slots:
         };
         QCOMPARE(free(120'000'000'000), QString("120.0 GB free"));
         QCOMPARE(free(512), QString("512 B free"));
-
-        const QLocale before;
-        const auto restore = qScopeGuard([before] { QLocale::setDefault(before); });
-        QLocale::setDefault(QLocale("ar_EG"));
-        QCOMPARE(free(120'000'000'000), QLocale("ar_EG").toString(120.0, 'f', 1) + " GB free");
     }
 
     void lazyMountPromptInitializesAndFocuses()
@@ -2370,7 +2365,7 @@ private slots:
     {
         QTemporaryDir dir;
         Theme theme(dir.filePath("theme"));
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("translator", &translator);
@@ -2580,7 +2575,7 @@ private slots:
         //    not the left pane's context fileOps; falls back to context fileOps when pane is null.
         {
             Theme theme(dir.filePath("theme"));
-            Translator translator(dir.filePath("language"), dir.path());
+            Translator translator(dir.path());
             QQmlEngine engine;
             engine.rootContext()->setContextProperty("theme", &theme);
             engine.rootContext()->setContextProperty("translator", &translator);
@@ -2778,7 +2773,7 @@ private slots:
             {"sections", QVariantList{}},
             {"marks", QVariantMap{}},
         });
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
 
         QQmlComponent placesComponent(&engine);
         placesComponent.setData(R"(
@@ -3509,7 +3504,7 @@ private slots:
     {
         QTemporaryDir dir;
         Theme theme(dir.filePath("theme"));
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("translator", &translator);

@@ -167,12 +167,7 @@ Rectangle {
             // nothing below them.
             StashText {
                 id: scope
-                // Recents, Trash and plugins' views are named in C++, which
-                // retranslating QML doesn't redo.
-                readonly property string here: {
-                    translator.language
-                    return backend.crumbs.length > 0 ? backend.crumbs[backend.crumbs.length - 1].name : ""
-                }
+                readonly property string here: backend.crumbs.length > 0 ? backend.crumbs[backend.crumbs.length - 1].name : ""
                 // Reserve at least half the field for the typed query, eliding
                 // or hiding the scope label in narrow split panes at large text scales.
                 readonly property real maxRoom: Math.max(0, Math.floor(searchField.width * 0.5) - 24 - searchingSpinner.room)
@@ -266,9 +261,7 @@ Rectangle {
                 spacing: 10
 
                 Repeater {
-                    // Recents, Trash and plugins' views are named in C++, which
-                    // retranslating QML doesn't redo.
-                    model: { translator.language; return backend.crumbs }
+                    model: backend.crumbs
                     Row {
                         id: crumb
                         required property var modelData

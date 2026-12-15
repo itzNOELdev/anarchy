@@ -541,11 +541,10 @@ struct StashWindowFixture {
 
     StashWindowFixture(const QString &homeDir, const QString &startDir, const QString &viewMode,
                        const QSize &size, int expectedCount, int minRightWidth = 0)
-        : translator(config.filePath("language")),
-          theme(config.filePath("theme")),
+        : theme(config.filePath("theme")),
           places(homeDir),
           thumbnails(config.filePath("cache")),
-          plugins(QStringLiteral("en"), {}, config.filePath("stash.conf"))
+          plugins({}, config.filePath("stash.conf"))
     {
         if (!config.isValid())
             return;

@@ -26,9 +26,9 @@ ApplicationWindow {
     Material.background: theme.background
     Material.roundedScale: theme.radius
 
-    // Right-to-left languages mirror the window, its menus and tooltips
-    // included: they live in the window's overlay, outside its other items.
-    // The Translator sets the application's layout direction.
+    // A right-to-left layout direction mirrors the window, its menus and
+    // tooltips included: they live in the window's overlay, outside its other
+    // items.
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
@@ -127,7 +127,6 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignLeft
                             text: {
-                                translator.language // Re-read when the language (and so its units, digits, and type name) changes.
                                 return Format.summary(win.item, previewer.type)
                             }
                             color: theme.secondaryForeground
@@ -142,7 +141,6 @@ ApplicationWindow {
                         visible: previewer.count > 1
                             && implicitWidth + 4 * openButton.implicitWidth + 5 * headerRow.spacing + 100 <= headerRow.width
                         text: {
-                            translator.language
                             return qsTr("%1 of %2").arg(Format.integer(previewer.index + 1))
                                                    .arg(Format.integer(previewer.count))
                         }
@@ -451,7 +449,6 @@ ApplicationWindow {
             StashText {
                 Layout.alignment: Qt.AlignHCenter
                 text: {
-                    translator.language
                     return Format.count(win.item.itemCount)
                 }
                 color: theme.secondaryForeground
@@ -492,7 +489,6 @@ ApplicationWindow {
                 StashText {
                     Layout.alignment: Qt.AlignHCenter
                     text: {
-                        translator.language
                         return win.invalidLink ? Format.summary(win.item, previewer.type) : (win.item.extension || "")
                     }
                     visible: text.length > 0

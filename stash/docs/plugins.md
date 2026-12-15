@@ -44,9 +44,7 @@ with one entry per server.
 ├── manifest.json
 ├── servers          (executable)
 ├── upload           (executable)
-├── server.svg
-└── i18n/
-    └── da.json
+└── server.svg
 ```
 
 `manifest.json`:
@@ -120,24 +118,12 @@ colors it to match the theme):
 </svg>
 ```
 
-`i18n/da.json`:
-
-```json
-{
-  "Servers": "Servere",
-  "Upload To": "Upload til",
-  "Uploading to %1…": "Uploader til %1…",
-  "Address": "Adresse",
-  "Uploaded.": "Uploadet."
-}
-```
-
 Try the commands yourself before Stash does; what they print is all Stash
 sees:
 
 ```sh
 cd ~/.local/share/stash/plugins/servers
-STASH_PLUGIN_DIR=$PWD STASH_LANGUAGE=en ./servers | jq .
+STASH_PLUGIN_DIR=$PWD ./servers | jq .
 ```
 
 ## An example with menu entries and details
@@ -151,9 +137,7 @@ what it offers is worked out for the file at hand.
 ~/.local/share/stash/plugins/git/
 ├── manifest.json
 ├── link       (executable)
-├── details    (executable)
-└── i18n/
-    └── da.json
+└── details    (executable)
 ```
 
 `manifest.json`:
@@ -206,19 +190,6 @@ jq -cn --arg base "$repo/blob/$(git rev-parse HEAD)/" --arg file "$file" \
   '{copy: ($base + ($file | split("/") | map(@uri) | join("/"))), notice: "Git link copied."}'
 ```
 
-`i18n/da.json`:
-
-```json
-{
-  "Copy Git Link": "Kopiér Git-link",
-  "Branch": "Gren",
-  "Last commit": "Seneste commit",
-  "Git link copied.": "Git-link kopieret.",
-  "Not tracked by Git.": "Ikke sporet af Git.",
-  "Not a GitHub repository.": "Ikke et GitHub-repository."
-}
-```
-
 ## The manifest
 
 Every key but `stash` is optional; a plugin uses only the hooks it needs.
@@ -247,7 +218,6 @@ Every command runs in the plugin's folder, with no input, and with:
 | Variable | Value |
 | --- | --- |
 | `STASH_PLUGIN_DIR` | The plugin's folder. |
-| `STASH_LANGUAGE` | The language Stash is showing, as Anarchy's code: `en`, `da`, `pt-BR`. Stash translates the text you print itself (see [Translations](#translations)); this is for anything else that should follow the language. |
 | `STASH_TARGET`, `STASH_TARGET_NAME` | For an action in a submenu, the chosen target's `id` and `name`. |
 
 Each command starts in a process group of its own, and when it finishes or
@@ -275,17 +245,15 @@ How long a command may take depends on what it's for:
 ### Text
 
 Wherever a command prints text a person reads (a status, a subtitle, a
-notice, an error), it can be a string, or an array of an English template
-and the values for its `%1`, `%2`…:
+notice, an error), it can be a string, or an array of a template and the
+values for its `%1`, `%2`…:
 
 ```json
 {"error": ["Couldn't send to %1: %2", "studio", "no such peer"]}
 ```
 
-Stash looks the template up in the plugin's catalog and fills in the values,
-which it doesn't translate. That way a shell script never handles languages,
-and switching language in Anarchy changes the text at once, without running
-anything again.
+Stash fills in the values in one pass, so a value that itself holds `%1`
+stays as it is.
 
 ## Polling
 
@@ -329,15 +297,15 @@ listed. They fill its section, its view and its submenus.
 | Key | Meaning |
 | --- | --- |
 | `id` | Required, unique and stable across polls: it's what Stash remembers an opened item by, and what `STASH_TARGET` carries. |
-| `name` | Required. Shown as it is, never translated. |
+| `name` | Required. Shown as it is. |
 | `icon` | See [Icons](#icons). Defaults to `file`. |
-| `subtitle` | One short line: under the name on a tile, in the size column of the list, and in the details. Translated. |
-| `details` | Rows for the details column, each `[label, value]`; the label is translated, the value isn't. |
+| `subtitle` | One short line: under the name on a tile, in the size column of the list, and in the details. |
+| `details` | Rows for the details column, each `[label, value]`. |
 | `open` | What opening it does (see [Opening an item](#opening-an-item)). An item without one is only a target in its plugin's submenus. |
 
 **`places`** puts a status, or another icon, on sidebar rows Stash already
 has: Home's folders, pinned folders and drives. `path` may start with `~`.
-`status` is a word or two, shown quietly at the row's end and translated;
+`status` is a word or two, shown quietly at the row's end;
 `tone` colors it: `quiet` (the default), `warning` (the theme's yellow) or
 `error` (its red). Leave `status` out when there's nothing worth saying; up
 to date is the normal state and says nothing. When two plugins mark the same
@@ -429,16 +397,16 @@ and `STASH_TARGET_NAME`.
 | Key | Meaning |
 | --- | --- |
 | `id` | Required, unique in the plugin; what the poll's `actions` names. |
-| `label` | Required. The entry, or the submenu's title, in Title Case as Stash's own entries are. Translated. |
+| `label` | Required. The entry, or the submenu's title, in Title Case as Stash's own entries are. |
 | `command` | Required. |
 | `menu` | `"main"` (the default) for an entry in the menu itself, `"share"` for one under Share. |
 | `to` | `"items"` for a submenu of the plugin's items. It only shows while there are items. |
-| `targets` | A non-empty list of `{"id", "name"}` objects for a fixed submenu (mutually exclusive with `"to": "items"`). Each `id` is unique in the action; each `name` is translated. |
+| `targets` | A non-empty list of `{"id", "name"}` objects for a fixed submenu (mutually exclusive with `"to": "items"`). Each `id` is unique in the action. |
 | `under` | Folders the selection must be inside, every item of it. `~` works. |
 | `types` | Types the selection must be of, every item of it, as MIME types: `application/pdf`, or `image/*` for every kind of picture. A type takes the types that are kinds of it, so `text/plain` takes source code too, and a folder is `inode/directory`. Stash tells a file's type by its name. |
 | `files` | `true` when the entry can't take folders: it doesn't show while a folder is selected. |
 | `single` | `true` when the entry takes one item: it doesn't show for several. |
-| `busy` | What the status bar says while it runs; `%1` is the chosen target's name in a submenu, or the first file's name. Translated. |
+| `busy` | What the status bar says while it runs; `%1` is the chosen target's name in a submenu, or the first file's name. |
 | `detach` | `true` to start it and not wait (see [Running commands](#running-commands)). |
 
 Actions show on files and folders wherever Stash lists real ones, never in a
@@ -455,7 +423,7 @@ next; printing nothing is fine.
 | Key | What Stash does |
 | --- | --- |
 | `notice` | Shows it in the status bar for a moment. Text. |
-| `copy` | Puts it on the clipboard. Not translated. |
+| `copy` | Puts it on the clipboard. |
 | `path` | Goes to that folder, an absolute path or one starting with `~`. |
 | `error` | Shows it as a failure, even with a zero exit, and does none of the above. Text. |
 
@@ -474,7 +442,7 @@ When that column shows a file (a real one: not in the trash,
 nor a plugin's item) that's inside `under` and of one of the `types`, both
 as for [actions](#actions) and both optional, Stash runs `command` with its
 path as the last argument. The command prints a JSON array of rows, each
-`[label, value]`; the label is translated and the value isn't. Printing `[]`
+`[label, value]`. Printing `[]`
 is fine when there's nothing to say.
 
 ```json
@@ -508,19 +476,6 @@ or the name of an SVG file in the plugin's folder, ending in `.svg`
 colors, whatever colors it was drawn in, so it matches the glyphs around it;
 draw it on a 24-unit square with strokes about 1.6 wide, as they are. An
 unknown name or a missing file shows `file`.
-
-## Translations
-
-A plugin ships its translations as `i18n/<code>.json`, one per Anarchy
-language code (`da.json`, `pt-BR.json`), in the same format as Stash's own:
-an object from the English text to its translation. Stash uses the catalog
-for the manifest's labels and titles and the text its commands print, as
-marked above, falling back from `pt-BR` to `pt` to the English. Names, ids,
-values and anything to copy are never looked up.
-
-An `i18n/en.json` listing every English text the plugin shows, each as
-itself, gives translators the whole of it to work from; the plugins that
-come with Stash have one.
 
 ## When something's wrong
 

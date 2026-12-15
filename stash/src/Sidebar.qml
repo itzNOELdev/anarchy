@@ -651,7 +651,6 @@ Rectangle {
                     dimmed: unmounted && !eject.hovered && !mounting
                     onClicked: sidebar.openDrive(modelData)
                     detail: {
-                        translator.language // Re-read when the language (and so its digits) changes.
                         return modelData.free < 0 ? "" : Format.free(modelData.free)
                     }
                     TapHandler {
@@ -719,11 +718,8 @@ Rectangle {
                         text: section.modelData.view ? section.modelData.view.name : ""
                         glyph: section.modelData.view ? section.modelData.view.icon : ""
                         active: sidebar.activePath === (section.modelData.view ? section.modelData.view.path : "")
-                        // How many there are, quietly, in the language's digits.
-                        status: {
-                            translator.language // Re-read when the language (and so its digits) changes.
-                            return section.modelData.view ? section.modelData.view.count.toLocaleString(Qt.locale(), "f", 0) : ""
-                        }
+                        // How many there are, quietly.
+                        status: section.modelData.view ? section.modelData.view.count.toLocaleString(Qt.locale(), "f", 0) : ""
                         statusColor: theme.secondaryForeground
                         onClicked: sidebar.go(section.modelData.view.path)
                     }

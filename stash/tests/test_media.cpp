@@ -694,7 +694,7 @@ private slots:
         QTemporaryDir dir;
         write(dir.filePath("notes.txt"), "hello\n");
         Theme theme(dir.filePath("theme"));
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         Previewer previewer;
         previewer.start(dir.filePath("notes.txt"), false, "name");
@@ -731,7 +731,7 @@ private slots:
         QQmlEngine engine;
         QSignalSpy quit(&engine, &QQmlEngine::quit);
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("previewer", &previewer);
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         QQmlComponent component(&engine, QUrl::fromLocalFile(sourceFolder() + "/PreviewWindow.qml"));
@@ -804,7 +804,7 @@ private slots:
         QTemporaryDir dir;
         write(dir.filePath("x.<b>ty"), QByteArray("abc\0def", 7));
         Theme theme(dir.filePath("theme"));
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         Previewer previewer;
         previewer.start(dir.filePath("x.<b>ty"), false, "name");
@@ -950,7 +950,7 @@ private slots:
             {"size", QFileInfo(path).size()}, {"modified", QFileInfo(path).lastModified()}
         }));
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("previewer", preview.get());
         QQmlComponent component(&engine, QUrl("qrc:/StashUI/PreviewWindow.qml"));
         std::unique_ptr<QObject> root(component.create());
@@ -1357,7 +1357,7 @@ private slots:
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("previewer", &previewer);
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         QQmlComponent pdf(&engine);
@@ -1416,7 +1416,7 @@ private slots:
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("previewer", &previewer);
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         QQmlComponent pdf(&engine);
@@ -1576,7 +1576,7 @@ private slots:
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
 
         QQmlComponent tileComp(&engine);
@@ -1668,7 +1668,7 @@ private slots:
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("backend", &backend);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         QQmlComponent component(&engine);
         component.setData("import QtQuick\n"
@@ -1713,7 +1713,7 @@ private slots:
     {
         QTemporaryDir dir;
         write(dir.filePath("note.txt"), "hello\n");
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         Theme theme(dir.filePath("theme"));
         Thumbnails thumbnails(dir.filePath("cache"));
         Previewer previewer;
@@ -1778,7 +1778,7 @@ private slots:
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}, {"dateLocale", ""}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("places", QVariantMap{{"devices", QVariantList()}, {"home", dir.path()}});
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
@@ -1948,7 +1948,7 @@ private slots:
         engine.rootContext()->setContextProperty("fileOps", &fileOps);
         engine.rootContext()->setContextProperty("places", &places);
         engine.rootContext()->setContextProperty("chooser", false);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}, {"dateLocale", "en_US"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", "en_US"}});
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
 
         // 1. FileRow resolves the right glyph for every expanded kind and skips thumbnails for code.
@@ -2119,7 +2119,7 @@ private slots:
         QTRY_COMPARE(previewer.index(), 1);
 
         Theme theme(dir.filePath("theme"));
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         QmlTestHost host(&thumbnails, false);
         QSignalSpy quitSpy(&host.engine, &QQmlEngine::quit);
@@ -2284,7 +2284,7 @@ private slots:
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}, {"dateLocale", ""}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("places", QVariantMap{{"devices", QVariantList()}, {"home", dir.path()}});
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
@@ -2614,224 +2614,6 @@ private slots:
         QVERIFY(!ops.canBurn(fifoIso));
     }
 
-    void previewWindowLiveRetranslatesFormatBindings()
-    {
-        QTemporaryDir dir;
-        QVERIFY(QDir(dir.path()).mkpath("sub"));
-        write(dir.filePath("notes.txt"), QByteArray(1500, 'a'));
-        write(dir.filePath("sub/one.txt"), "1");
-        write(dir.filePath("sub/two.txt"), "2");
-        const QString dangling = dir.filePath("dangling");
-        QCOMPARE(::symlink("/nonexistent/missing", QFile::encodeName(dangling).constData()), 0);
-
-        write(dir.filePath("language"), "en\n");
-        write(dir.filePath("en.json"),
-              R"({"%1 KB": "%1 KB", "%1 · %2": "%1 · %2",
-                  "%Ln items": {"one": "%Ln item", "other": "%Ln items"},
-                  "Folder · %Ln items": {"one": "Folder · %Ln item", "other": "Folder · %Ln items"},
-                  "Broken link": "Broken link"})");
-        write(dir.filePath("fr.json"),
-              R"({"%1 KB": "%1\u00a0Ko", "%1 · %2": "%1 ・ %2",
-                  "%Ln items": {"one": "%Ln élément", "many": "%Ln éléments", "other": "%Ln éléments"},
-                  "Folder · %Ln items": {"one": "Dossier · %Ln élément", "many": "Dossier · %Ln éléments", "other": "Dossier · %Ln éléments"},
-                  "Broken link": "Lien cassé"})");
-
-        const QLocale wasLocale;
-        const Qt::LayoutDirection wasDirection = QGuiApplication::layoutDirection();
-        Translator translator(dir.filePath("language"), dir.path());
-        QCoreApplication::installTranslator(&translator);
-        const auto restore = qScopeGuard([&] {
-            QCoreApplication::removeTranslator(&translator);
-            QLocale::setDefault(wasLocale);
-            QGuiApplication::setLayoutDirection(wasDirection);
-        });
-
-        Theme theme(dir.filePath("theme"));
-        Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
-        Previewer previewer;
-        previewer.start(dir.filePath("notes.txt"), false, "name");
-
-        QmlTestHost host(&thumbnails, false);
-        QObject::connect(&translator, &Translator::changed, &host.engine, &QQmlEngine::retranslate);
-        host.setContextProperty("translator", &translator);
-        host.setContextProperty("theme", &theme);
-        host.setContextProperty("previewer", &previewer);
-        QVERIFY2(host.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")), qPrintable(host.lastError));
-        QQuickWindow *window = host.window;
-        QVERIFY(window);
-
-        const auto allTexts = [&] {
-            QStringList result;
-            std::function<void(QQuickItem *)> walk = [&](QQuickItem *item) {
-                if (item->isVisible() && item->property("text").isValid()) {
-                    const QString t = item->property("text").toString();
-                    if (!t.isEmpty())
-                        result << t;
-                }
-                for (QQuickItem *child : item->childItems())
-                    walk(child);
-            };
-            walk(window->contentItem());
-            return result;
-        };
-        const auto hasTextContaining = [&](const QString &needle) {
-            for (const QString &t : allTexts())
-                if (t.contains(needle))
-                    return true;
-            return false;
-        };
-        const auto switchLanguage = [&](const QByteArray &code) {
-            const QString tmp = dir.filePath("language.tmp");
-            write(tmp, code + "\n");
-            QCOMPARE(::rename(QFile::encodeName(tmp).constData(),
-                              QFile::encodeName(dir.filePath("language")).constData()), 0);
-            QTRY_COMPARE_WITH_TIMEOUT(translator.language(), QString::fromLatin1(code), 2000);
-        };
-
-        // 1. File summary (Format.summary) retranslates live when language switches.
-        QTRY_VERIFY(hasTextContaining("1.5 KB"));
-        switchLanguage("fr");
-        QTRY_VERIFY(hasTextContaining(QStringLiteral("・ 1,5\u00a0Ko")));
-
-        // 2. Folder view count (Format.count) and header summary retranslate live.
-        switchLanguage("en");
-        previewer.show(dir.filePath("sub"));
-        QTRY_VERIFY(hasTextContaining("Folder · 2 items"));
-        QTRY_VERIFY(allTexts().contains("2 items"));
-        switchLanguage("fr");
-        QTRY_VERIFY(hasTextContaining(QStringLiteral("Dossier · 2 éléments")));
-        QTRY_VERIFY(allTexts().contains(QStringLiteral("2 éléments")));
-
-        // 3. Invalid link view (Format.summary in header and body) retranslates live.
-        switchLanguage("en");
-        previewer.show(dangling);
-        QTRY_COMPARE(allTexts().count("Broken link"), 2);
-        switchLanguage("fr");
-        QTRY_COMPARE(allTexts().count(QStringLiteral("Lien cassé")), 2);
-
-        QVERIFY2(host.warnings.isEmpty(), qPrintable(host.warnings.join('\n')));
-    }
-
-    void previewLocalizedIntegersRetranslateLive()
-    {
-        QTemporaryDir dir;
-        QVERIFY(QDir(dir.path()).mkpath("files"));
-        const QString notePath = dir.filePath("files/a.txt");
-        write(notePath, "hello");
-        const QString imgPath = dir.filePath("files/b.png");
-        QImage img(320, 240, QImage::Format_RGB32);
-        img.fill(Qt::red);
-        QVERIFY(img.save(imgPath, "PNG"));
-
-        write(dir.filePath("language"), "en\n");
-        write(dir.filePath("en.json"), R"({"%1 of %2": "%1 of %2", "%1 × %2": "%1 × %2"})");
-        write(dir.filePath("fa.json"), R"({"%1 of %2": "%1 از %2", "%1 × %2": "%1 × %2"})");
-
-        Translator translator(dir.filePath("language"), dir.path());
-        QCoreApplication::installTranslator(&translator);
-        const auto restore = qScopeGuard([&] {
-            QCoreApplication::removeTranslator(&translator);
-        });
-
-        Theme theme(dir.filePath("theme"));
-        Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
-        Previewer previewer;
-        previewer.start(notePath, false, "name");
-        Backend backend(dir.filePath("files"));
-
-        // Deliberately do not connect engine.retranslate() so this verifies
-        // translator.language itself drives live digit reformatting.
-        QmlTestHost previewHost(&thumbnails, false);
-        previewHost.setContextProperty("translator", &translator);
-        previewHost.setContextProperty("theme", &theme);
-        previewHost.setContextProperty("previewer", &previewer);
-        previewHost.setContextProperty("backend", &backend);
-        previewHost.setContextProperty("places", QVariantMap{{"devices", QVariantList()}, {"home", dir.path()}});
-        previewHost.setContextProperty("chooser", static_cast<QObject *>(nullptr));
-        QVERIFY2(previewHost.loadUrl(QUrl("qrc:/StashUI/PreviewWindow.qml")), qPrintable(previewHost.lastError));
-        QQuickWindow *previewWin = previewHost.window;
-        QVERIFY(previewWin);
-
-        QmlTestHost paneHost(&thumbnails, false);
-        paneHost.setContextProperty("translator", &translator);
-        paneHost.setContextProperty("theme", &theme);
-        paneHost.setContextProperty("backend", &backend);
-        paneHost.setContextProperty("places", QVariantMap{{"devices", QVariantList()}, {"home", dir.path()}});
-        paneHost.setContextProperty("chooser", static_cast<QObject *>(nullptr));
-        QVERIFY2(paneHost.loadData(R"qml(
-            import QtQuick
-            Window {
-                id: win
-                width: 480; height: 640; visible: true
-                property var currentItem: ({})
-                QtObject {
-                    id: mockPane
-                    property var current: win.currentItem
-                    property bool inTrash: false
-                    property int currentIndex: 0
-                    property var paneBackend: backend
-                    property var paneFileOps: QtObject {
-                        signal modesChanged(var paths)
-                        function appsFor() { return [] }
-                        function defaultAppName() { return "" }
-                    }
-                }
-                PreviewPane {
-                    anchors.fill: parent
-                    folderPane: mockPane
-                }
-            }
-        )qml", QUrl("qrc:/StashUI/PreviewPaneLocalizedIntTest.qml")), qPrintable(paneHost.lastError));
-        QQuickWindow *paneWin = paneHost.window;
-        QVERIFY(paneWin);
-
-        const QFileInfo fi(imgPath);
-        paneHost.root->setProperty("currentItem", QVariantMap{
-            {"path", imgPath}, {"name", fi.fileName()}, {"isDir", false},
-            {"kind", "image"}, {"mime", "image/png"}, {"size", fi.size()}, {"modified", fi.lastModified()}
-        });
-
-        const auto allTexts = [](QQuickWindow *w) {
-            QStringList result;
-            std::function<void(QQuickItem *)> walk = [&](QQuickItem *item) {
-                if (item->isVisible() && item->property("text").isValid()) {
-                    const QString t = item->property("text").toString();
-                    if (!t.isEmpty())
-                        result << t;
-                }
-                for (QQuickItem *child : item->childItems())
-                    walk(child);
-            };
-            walk(w->contentItem());
-            return result;
-        };
-        const auto switchLanguage = [&](const QByteArray &code) {
-            const QString tmp = dir.filePath("language.tmp");
-            write(tmp, code + "\n");
-            QCOMPARE(::rename(QFile::encodeName(tmp).constData(),
-                              QFile::encodeName(dir.filePath("language")).constData()), 0);
-            QTRY_COMPARE_WITH_TIMEOUT(translator.language(), QString::fromLatin1(code), 2000);
-        };
-
-        QTRY_VERIFY(allTexts(previewWin).contains("1 of 2"));
-        QTRY_VERIFY(allTexts(paneWin).contains(QStringLiteral("320 × 240")));
-
-        switchLanguage("fa");
-        const QLocale faLocale;
-        const QString faOne = faLocale.toString(1), faTwo = faLocale.toString(2);
-        const QString faW = faLocale.toString(320), faH = faLocale.toString(240);
-        QVERIFY2(faW != QStringLiteral("320"), qPrintable(faW));
-        QTRY_VERIFY(allTexts(previewWin).contains(QStringLiteral("%1 از %2").arg(faOne, faTwo)));
-        QTRY_VERIFY(allTexts(paneWin).contains(QStringLiteral("%1 × %2").arg(faW, faH)));
-
-        switchLanguage("en");
-        QTRY_VERIFY(allTexts(previewWin).contains("1 of 2"));
-        QTRY_VERIFY(allTexts(paneWin).contains(QStringLiteral("320 × 240")));
-
-        QVERIFY2(previewHost.warnings.isEmpty(), qPrintable(previewHost.warnings.join('\n')));
-        QVERIFY2(paneHost.warnings.isEmpty(), qPrintable(paneHost.warnings.join('\n')));
-    }
-
     void deduplicatedReadsAsTextAndLinkKindHelpers()
     {
         // Backend::readsAsText delegates to Previewer::readsAsText consistently.
@@ -2886,7 +2668,7 @@ private slots:
         Backend backend(dir.path());
         backend.setFileOps(&fileOps);
         Theme theme(dir.filePath("theme"));
-        Translator translator(dir.filePath("language"), dir.path());
+        Translator translator(dir.path());
 
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);

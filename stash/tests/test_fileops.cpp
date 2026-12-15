@@ -5326,7 +5326,7 @@ private slots:
         Theme theme(dir.filePath("theme"));
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("places", QVariantMap{{"devices", QVariantList()}, {"home", dir.path()}});
         engine.rootContext()->setContextProperty("backend", &backend);
         QQmlComponent component(&engine);
@@ -5611,7 +5611,7 @@ private slots:
         Theme theme(dir.filePath("theme"));
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("translator", QVariantMap{{"language", "en"}, {"dateLocale", ""}});
+        engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
         engine.rootContext()->setContextProperty("places", QVariantMap{{"devices", QVariantList()}, {"home", dir.path()}});
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("chooser", static_cast<QObject *>(nullptr));
@@ -5789,7 +5789,7 @@ private slots:
         Theme theme(dir.filePath("theme"));
         Places places(dir.path());
         Thumbnails thumbnails(dir.filePath("cache"));
-        Plugins plugins(QStringLiteral("en"), {});
+        Plugins plugins(QStringList{});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.addImageProvider("plugin-icon", new PluginIconProvider);

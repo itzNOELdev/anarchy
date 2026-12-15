@@ -16,10 +16,7 @@ ApplicationWindow {
     minimumWidth: 720
     minimumHeight: 460
     visible: true
-    // The backend's title (Home, Trash) is translated in C++, which
-    // retranslating QML doesn't redo, so the language is read here too.
     title: {
-        translator.language
         if (chooser && chooser.title.length > 0)
             return chooser.title
         return activePane && activePane.paneBackend.title.length > 0 ? activePane.paneBackend.title : qsTr("Files")
@@ -36,9 +33,9 @@ ApplicationWindow {
     Material.background: theme.background
     Material.roundedScale: theme.radius
 
-    // Right-to-left languages mirror the window, its menus and tooltips
-    // included: they live in the window's overlay, outside its other items.
-    // The Translator sets the application's layout direction.
+    // A right-to-left layout direction mirrors the window, its menus and
+    // tooltips included: they live in the window's overlay, outside its other
+    // items.
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 

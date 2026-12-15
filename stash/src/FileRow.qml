@@ -181,7 +181,6 @@ Item {
             Layout.preferredWidth: row.metaWidth
             horizontalAlignment: Text.AlignRight
             text: {
-                translator.language // Re-read when the language (and so the default locale) changes.
                 return row.kind === "item" ? row.extension : row.isDir ? Format.count(row.itemCount) : Format.size(row.size)
             }
             color: theme.secondaryForeground

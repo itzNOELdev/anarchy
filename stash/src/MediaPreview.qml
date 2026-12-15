@@ -15,7 +15,6 @@ Item {
     function toggle() { media.playing ? player.pause() : player.play() }
     function seek(seconds) { player.position = Math.max(0, Math.min(player.duration, player.position + seconds * 1000)) }
 
-    // In the language's digits, so its labels read the language too.
     function clock(ms) {
         const total = Math.floor(ms / 1000)
         const h = Math.floor(total / 3600)
@@ -124,7 +123,7 @@ Item {
                     onClicked: media.toggle()
                 }
                 StashText {
-                    text: { translator.language; return media.clock(player.position) }
+                    text: media.clock(player.position)
                     color: theme.foreground
                     size: 12
                 }
@@ -138,7 +137,7 @@ Item {
                     onMoved: player.position = value
                 }
                 StashText {
-                    text: { translator.language; return media.clock(player.duration) }
+                    text: media.clock(player.duration)
                     color: theme.secondaryForeground
                     size: 12
                 }

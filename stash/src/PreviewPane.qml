@@ -302,7 +302,6 @@ Rectangle {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignLeft
                 text: {
-                    translator.language // The type's name comes from the system, in the language of the moment.
                     return Format.summary(pane.item, backend.typeName(pane.type), pane.kind)
                 }
                 color: theme.secondaryForeground
@@ -377,7 +376,6 @@ Rectangle {
             FactValue {
                 visible: !!pane.drive
                 text: {
-                    translator.language // Re-read when the language (and so its digits) changes.
                     return pane.drive ? Format.size(pane.drive.free) : ""
                 }
             }
@@ -441,7 +439,6 @@ Rectangle {
             FactValue {
                 visible: facts.dimensionsShown
                 text: {
-                    translator.language
                     return pane.info.width ? qsTr("%1 × %2").arg(Format.integer(pane.info.width))
                                                             .arg(Format.integer(pane.info.height)) : ""
                 }

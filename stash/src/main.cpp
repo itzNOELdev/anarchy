@@ -254,8 +254,6 @@ static int preview(QGuiApplication &app) {
         previewer.connectToStash();
 
     QQmlApplicationEngine engine;
-    QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
-    QObject::connect(&translator, &Translator::changed, &previewer, &Previewer::relist);
     engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
@@ -277,14 +275,10 @@ struct Session {
     QQmlEngine engine;
     Windows windows;
 
-    Session() : plugins(translator.language()), windows(&engine, &plugins, &places) {
-        // Installed before anything is translated, and every qsTr() binding is
-        // re-evaluated when the Anarchy language changes.
+    Session() : windows(&engine, &plugins, &places) {
+        // Installed before anything is translated, for the English plural forms.
         QCoreApplication::installTranslator(&translator);
         theme.followSystemFont();
-        // Plugins' text follows the language too.
-        QObject::connect(&translator, &Translator::changed, &plugins, [this] { plugins.setLanguage(translator.language()); });
-        QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.addImageProvider("plugin-icon", new PluginIconProvider);
         engine.rootContext()->setContextProperty("translator", &translator);

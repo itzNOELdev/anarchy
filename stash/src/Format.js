@@ -3,9 +3,7 @@
 
 // Sizes, dates, counts and thumbnail URLs as the views show them, in one
 // copy that every tile and row shares. A library can't see context
-// properties, so callers pass translator.dateLocale for dates to follow
-// a language switch; whatever goes through qsTr here is
-// refreshed with the rest of the strings.
+// properties, so callers pass translator.dateLocale for the dates.
 
 var _locales = {}
 function localeFor(name) {
