@@ -101,7 +101,7 @@ Anarchy is built on:
 | **foot** (default), Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 
-The default apps are foot, Helium (browser), Plain (editor), and Stash (files); [`apps.md`](apps.md) has the full list and how to change each.
+The default apps are foot, Helium (browser), Neovim (editor), and Stash (files); [`apps.md`](apps.md) has the full list and how to change each.
 
 ## Command Discovery
 

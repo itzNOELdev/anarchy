@@ -1,6 +1,6 @@
 # Web Apps
 
-A web app is a website in its own frameless window, with its own entry in the Anarchy menu and apps grid and, if you like, its own hotkey. It feels like an app, but it's your browser underneath. Anarchy ships with a set of them, and you can add any site.
+A web app is a website in its own frameless window, with its own entry in the Anarchy menu and apps grid and, if you like, its own hotkey. It feels like an app, but it's your browser underneath. Add any site you like; Anarchy doesn't install any for you.
 
 ## Adding your own
 
@@ -15,27 +15,9 @@ Two things to know:
 - It's best to log into all your accounts using a regular browser before using the web apps. The frameless window doesn't work well with 1Password, so it's easier to be logged in already.
 - When you're in a web app, you can copy the current URL to the clipboard using `Alt + Shift + L`.
 
-## The web apps that come installed
+## Good candidates
 
-| Web app | Hotkey | What it is |
-| --- | --- | --- |
-| [HEY](https://www.hey.com/) Email | `Super + Shift + E` (`Super + Shift + Alt + E` for a new email) | An email service that's a great alternative for people tired of Gmail, Outlook, or Apple Mail. It's made by [37signals](https://37signals.com/), where Anarchy originated |
-| HEY Calendar | `Super + Shift + C` | The calendar that comes with HEY |
-| [Basecamp](https://basecamp.com/) | Anarchy menu | A project management service that helps small teams move faster, with everything in one place instead of a mishmash of Trello, Slack, Asana, Notion, or whatever. Also made by 37signals |
-| [ChatGPT](https://chatgpt.com) | `Super + Shift + A` | The most popular AI chat bot in the world |
-| [Grok](https://grok.com) | `Super + Shift + Alt + A` | xAI's chat bot |
-| [WhatsApp](https://www.whatsapp.com/) | `Super + Shift + Alt + G` | One of the most popular messaging services in the world. It opens with Anarchy's WhatsApp Slim extension, which makes it follow your theme and collapses the chat list when the window is narrow |
-| Google Messages | `Super + Shift + Ctrl + G` | |
-| Google Photos | `Super + Shift + P` | |
-| Google Maps | `Super + Shift + S` | |
-| Google Contacts | Anarchy menu | |
-| X | `Super + Shift + X` (`Super + Shift + Alt + X` for a new post) | Where news breaks |
-| [YouTube](https://youtube.com/) | `Super + Shift + Y` | The most popular video platform in the world |
-| [Netflix](https://www.netflix.com/) | Anarchy menu | Included on new installs |
-| [Zoom](https://zoom.us/) | Anarchy menu | The most popular video chat system used in the US. Anarchy wraps Zoom's web client, and Zoom meeting links open straight into it. 40-minute meetings can be held without a paying account |
-| [Discord](https://discord.com/) | Anarchy menu | Where most gaming and open source communities hang out |
-
-[Spotify](22-commercial-apps-services.md#spotify) is a web app too, on `Super + Shift + M`. The China edition swaps the services that don't work in mainland China for local ones; see [launching apps](10-hotkeys.md#launching-apps).
+Sites that work well as web apps include [ChatGPT](https://chatgpt.com), [Grok](https://grok.com), [WhatsApp](https://web.whatsapp.com), [Google Messages](https://messages.google.com/web), [Google Photos](https://photos.google.com), [YouTube](https://youtube.com), [Discord](https://discord.com/app), [Zoom](https://app.zoom.us/wc), and [Spotify](https://open.spotify.com). Add them under _Install > Web App_ and give the ones you use most a hotkey under _Setup > Keyboard > Keybindings_.
 
 ## Microsoft apps
 

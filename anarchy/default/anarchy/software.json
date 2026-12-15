@@ -612,12 +612,6 @@
     "operations": ["install", "remove"]
   },
   {
-    "id": "once",
-    "name": "ONCE",
-    "manager": "wip",
-    "operations": []
-  },
-  {
     "id": "localsend",
     "name": "LocalSend",
     "manager": "flatpak",
@@ -664,13 +658,6 @@
     "operations": ["install", "remove", "update"]
   },
   {
-    "id": "basecamp",
-    "name": "Basecamp CLI",
-    "manager": "installer",
-    "ref": "cli-basecamp",
-    "operations": ["install", "remove", "update"]
-  },
-  {
     "id": "cloudflared",
     "name": "Cloudflare",
     "manager": "brew",
@@ -682,13 +669,6 @@
     "name": "GitHub CLI",
     "manager": "brew",
     "ref": "gh",
-    "operations": ["install", "remove", "update"]
-  },
-  {
-    "id": "hey",
-    "name": "HEY CLI",
-    "manager": "installer",
-    "ref": "cli-hey",
     "operations": ["install", "remove", "update"]
   },
   {

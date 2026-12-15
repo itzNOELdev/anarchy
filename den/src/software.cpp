@@ -277,7 +277,7 @@ QVariant Store::listDefaultApps() {
                      {"brave", "brave"}, {"brave-origin", "brave-origin"}, {"edge", "microsoft-edge-stable"},
                      {"firefox", "firefox"}, {"zen", "zen-browser"}, {"ladybird", "ladybird"}}},
         {"terminal", {{"foot", "foot"}, {"ghostty", "ghostty"}, {"kitty", "kitty"}}},
-        {"editor", {{"plain", "plain"}, {"nvim", "nvim"}, {"code", "code"}, {"cursor", "cursor"}, {"zed", "zeditor"},
+        {"editor", {{"nvim", "nvim"}, {"code", "code"}, {"cursor", "cursor"}, {"zed", "zeditor"},
                     {"sublime_text", "subl"}, {"helix", "helix"}, {"vim", "vim"}, {"emacs", "emacs"}}}};
     QVariantMap out;
     for (const auto &[kind, choices] : kinds) {

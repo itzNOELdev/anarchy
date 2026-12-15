@@ -369,17 +369,11 @@
   "install.cli": {
     "label": "CLI"
   },
-  "install.cli.basecamp": {
-    "label": "Basecamp"
-  },
   "install.cli.cloudflare": {
     "label": "Cloudflare"
   },
   "install.cli.github": {
     "label": "GitHub"
-  },
-  "install.cli.hey": {
-    "label": "HEY"
   },
   "install.cli.hunk": {
     "label": "Hunk"
@@ -536,9 +530,6 @@
   },
   "install.service.notion": {
     "label": "Notion"
-  },
-  "install.service.once": {
-    "label": "ONCE (WIP)"
   },
   "install.service.signal": {
     "label": "Signal"
@@ -725,17 +716,11 @@
     "label": "CLI",
     "title": "Remove"
   },
-  "remove.cli.basecamp": {
-    "label": "Basecamp"
-  },
   "remove.cli.cloudflare": {
     "label": "Cloudflare"
   },
   "remove.cli.github": {
     "label": "GitHub"
-  },
-  "remove.cli.hey": {
-    "label": "HEY"
   },
   "remove.cli.hunk": {
     "label": "Hunk"
@@ -971,9 +956,6 @@
   },
   "setup.default.editor.neovim": {
     "label": "Neovim"
-  },
-  "setup.default.editor.plain": {
-    "label": "Plain"
   },
   "setup.default.editor.sublime": {
     "label": "Sublime Text"

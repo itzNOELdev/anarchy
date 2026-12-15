@@ -34,15 +34,6 @@ if [[ $terminal == "true" || -z ${WAYLAND_DISPLAY:-} ]] && [[ " $terminal_editor
 fi
 
 case "${editor##*/}" in
-plain)
-  # Plain runs until its window closes, so $EDITOR (git commit, sudoedit)
-  # waits for it inline.
-  if [[ $inline == "true" ]]; then
-    exec "$editor" -- "$@"
-  else
-    exec setsid uwsm-app -- "$editor" -- "$@"
-  fi
-  ;;
 nvim | vim | vi | nano | micro | hx | helix | fresh)
   if [[ $inline == "true" ]]; then
     exec "$editor" -- "$@"

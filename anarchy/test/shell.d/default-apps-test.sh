@@ -259,7 +259,7 @@ pass "picking a Chromium-based browser repairs its bundled extensions when they 
 # user's mimeapps.list, replacing what was there and keeping everything else.
 mimeapps="$test_home/.config/mimeapps.list"
 dotfiles_list="$test_tmp/dotfiles-mimeapps.list"
-printf '[Added Associations]\ntext/plain=nvim.desktop;\n\n[Default Applications]\nimage/png=omaview.desktop\ntext/plain=nvim.desktop\ntext/x-tex=code.desktop\n' >"$dotfiles_list"
+printf '[Added Associations]\ntext/plain=nvim.desktop;\n\n[Default Applications]\nimage/png=imv.desktop\ntext/plain=nvim.desktop\ntext/x-tex=code.desktop\n' >"$dotfiles_list"
 ln -sf "$dotfiles_list" "$mimeapps"
 anarchy-default-editor vim
 handler_types=$(sed -n 's/^MimeType=//p' "$ROOT/applications/anarchy-launch-editor.desktop" | tr ';' '\n' | sed '/^$/d')
@@ -268,7 +268,7 @@ while read -r type; do
 done <<<"$handler_types"
 ! grep -qxF "text/plain=nvim.desktop" "$mimeapps" || fail "picking an editor replaces the old text/plain default"
 ! grep -qxF "text/x-tex=code.desktop" "$mimeapps" || fail "picking an editor replaces an app chosen for a text type"
-grep -qxF "image/png=omaview.desktop" "$mimeapps" || fail "picking an editor keeps other types' defaults"
+grep -qxF "image/png=imv.desktop" "$mimeapps" || fail "picking an editor keeps other types' defaults"
 grep -qxF "text/plain=nvim.desktop;" "$mimeapps" || fail "picking an editor leaves added associations alone"
 [[ -L $mimeapps ]] || fail "picking an editor keeps a symlinked mimeapps.list a symlink"
 [[ -f $test_home/.local/share/applications/anarchy-launch-editor.desktop ]] || fail "picking an editor installs the editor handler"
@@ -277,10 +277,9 @@ pass "picking an editor opens text files in it from every app"
 # The migration keeps a type the user pointed elsewhere themselves, and
 # replaces Anarchy's own past defaults.
 rm -f "$mimeapps"
-printf '[Default Applications]\ntext/plain=nvim.desktop\ntext/xml=plain.desktop\ntext/x-tex=code.desktop\n' >"$mimeapps"
+printf '[Default Applications]\ntext/plain=nvim.desktop\ntext/x-tex=code.desktop\n' >"$mimeapps"
 anarchy-cmd-editor-mimetypes --unless-chosen
 grep -qxF "text/plain=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Neovim, the old default"
-grep -qxF "text/xml=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Plain, the newer default"
 grep -qxF "text/x-tex=code.desktop" "$mimeapps" || fail "the migration keeps a type the user chose"
 ! grep -qxF "text/x-tex=anarchy-launch-editor.desktop" "$mimeapps" || fail "the migration doesn't add a second default for a chosen type"
 mkdir -p "$test_home/.local/share/applications"
@@ -338,7 +337,7 @@ grep -qxF "application/x-yaml=anarchy-launch-editor.desktop" "$mimeapps" || fail
 pass "the migration treats a type and its aliases as one"
 
 # Among a type's names, the one listed first decides, as GLib reads it.
-printf '[Default Applications]\napplication/xml=code.desktop\ntext/xml=plain.desktop\n' >"$mimeapps"
+printf '[Default Applications]\napplication/xml=code.desktop\ntext/xml=nvim.desktop\n' >"$mimeapps"
 anarchy-cmd-editor-mimetypes --unless-chosen
 grep -qxF "application/xml=code.desktop" "$mimeapps" || fail "the first-listed name's choice is kept"
 ! grep -qxF "text/xml=anarchy-launch-editor.desktop" "$mimeapps" || fail "no handler line over the first-listed choice"

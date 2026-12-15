@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # anarchy:summary=Set the default editor used by anarchy-launch-editor
-# anarchy:args=[plain|code|cursor|zed|sublime_text|helix|vim|emacs|nvim]
-# anarchy:examples=anarchy default editor | anarchy default editor plain | anarchy default editor helix
+# anarchy:args=[code|cursor|zed|sublime_text|helix|vim|emacs|nvim]
+# anarchy:examples=anarchy default editor | anarchy default editor nvim | anarchy default editor helix
 
 installing=false
 if [[ ${1:-} == "--install" ]]; then
@@ -25,7 +25,6 @@ if (($# == 0)); then
 fi
 
 case "$1" in
-plain) selection="plain"; editor="plain"; name="Plain"; glyph= ;;
 code) selection="code"; editor="code"; name="VSCode"; glyph= ;;
 cursor) selection="cursor"; editor="cursor"; name="Grok Build"; glyph= ;;
 zed | zeditor) selection="zed"; editor="zeditor"; name="Zed"; glyph= ;;
@@ -35,7 +34,7 @@ vim) selection="vim"; editor="vim"; name="Vim"; glyph= ;;
 emacs) selection="emacs"; editor="emacs"; name="Emacs"; glyph= ;;
 nvim) selection="nvim"; editor="nvim"; name="Neovim"; glyph= ;;
 *)
-  echo "Usage: anarchy-default-editor <plain|code|cursor|zed|sublime_text|helix|vim|emacs|nvim>"
+  echo "Usage: anarchy-default-editor <code|cursor|zed|sublime_text|helix|vim|emacs|nvim>"
   exit 1
   ;;
 esac
@@ -45,7 +44,6 @@ if anarchy-cmd-missing "$editor"; then
     exec anarchy-launch-floating-terminal-with-presentation anarchy-default-editor --install "$selection"
   else
     case "$selection" in
-    plain) echo "Plain is not packaged on this system." >&2; exit 2 ;;
     code) anarchy-software install vscode ;;
     cursor) echo "Installing $name..."; anarchy-software install cursor ;;
     zed) anarchy-software install zed ;;

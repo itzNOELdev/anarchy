@@ -10,7 +10,7 @@ Stash is the graphical file manager. `Super + Shift + F` opens it, and `Super + 
 
 ![Files showing the Pictures folder in columns with a preview and details of the selected image](images/guis-stash.webp)
 
-Plug in a USB stick or an SD card and `udisks2` mounts it automatically in the sidebar. Double-clicking opens common file types in your defaults: text and code in your default editor, PDFs and web links in Helium (or your chosen default browser), and images in your viewer/browser.
+Plug in a USB stick or an SD card and `udisks2` mounts it automatically in the sidebar. Double-clicking opens common file types in your defaults: text and code in your default editor, images in imv, video and audio in mpv, PDFs in Papers, and web links in Helium (or your chosen default browser).
 
 An encrypted drive asks for its password when plugged in. To have one unlock automatically:
 
@@ -33,6 +33,10 @@ The share mounts under `/run/user/$UID/gvfs/` and can be pinned in Stash. Discon
 #### Opening a file in a different app
 
 Right-click a file in Stash (or press `Alt + Enter`) to open it with another application, or change system defaults with `xdg-mime default <desktop-id> <mime-type>`. Your default browser, terminal, and editor are picked under _Setup > Defaults_.
+
+### Viewers
+
+imv shows images (`n` and `p` step through the folder, `+` and `-` zoom), mpv plays video and audio (`Space` pauses, arrows seek, `q` quits), and Papers reads PDFs. All three come installed and open from Stash or `xdg-open`; pick other apps with `xdg-mime default`.
 
 ### Disktree
 

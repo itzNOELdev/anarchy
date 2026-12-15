@@ -8,7 +8,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 |------|---------|----------------|
 | Terminal | foot | `anarchy default terminal <foot\|ghostty\|kitty>` |
 | Browser | Helium | `anarchy default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
-| Editor (GUI and `$EDITOR`) | Plain | `anarchy default editor <plain\|nvim\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs>` |
+| Editor (GUI and `$EDITOR`) | Neovim | `anarchy default editor <nvim\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs>` |
 | Dictation | none (configured on setup) | `anarchy default dictation <voxtype\|hex>` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Stash | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Stash |
@@ -22,7 +22,7 @@ Each `anarchy default` command prints the current choice when run without an arg
 
 `xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Anarchy's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `anarchy-browser.desktop`, which opens them in whichever browser is the default.
 
-Anarchy also ships Plain, Stash, Den, Snare, Albino, Obsidian, LibreOffice, Pinta, LocalSend, btop (Activity), and the HEY, ChatGPT and Grok web apps. `anarchy menu keybindings --print` shows which of them have hotkeys.
+Anarchy also ships Stash, Den, Snare, Albino, imv, mpv, Papers and btop (Activity); other apps come from `anarchy software`. `anarchy menu keybindings --print` shows which of them have hotkeys.
 
 ## Web Apps and TUIs
 

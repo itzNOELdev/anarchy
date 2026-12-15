@@ -102,15 +102,15 @@ if layer_present "anarchy-dock-apps" >/dev/null 2>&1; then
   fail "app launch test starts with app grid closed" "anarchy-dock-apps is already open"
 fi
 
-if window_present "(?i)omawrite" >/dev/null 2>&1; then
-  fail "app launch test starts with no Omawrite window" "an Omawrite window is already open"
+if window_present "^stash$" >/dev/null 2>&1; then
+  fail "app launch test starts with no Files window" "a Files window is already open"
 fi
 
 cleanup_app_grid() {
   if layer_on_overlay "anarchy-dock-apps" >/dev/null 2>&1; then
     wtype -k Escape -k Escape >/dev/null 2>&1 || true
   fi
-  close_windows "(?i)omawrite"
+  close_windows "^stash$"
 }
 trap cleanup_app_grid EXIT
 
@@ -119,14 +119,14 @@ wait_until "app grid opens" 15 layer_on_overlay "anarchy-dock-apps"
 sleep 1
 screenshot "success-app-grid-open"
 
-wtype "omawrite"
+wtype "files"
 sleep 1
 screenshot "success-app-grid-search"
 wtype -k Return
 
-wait_until "app grid launches the top search hit" 60 window_present "(?i)omawrite"
+wait_until "app grid launches the top search hit" 60 window_present "^stash$"
 wait_until "app grid closes after launching" 15 layer_absent "anarchy-dock-apps"
 
-close_windows "(?i)omawrite"
-wait_until "Omawrite window closes" 30 window_absent "(?i)omawrite"
+close_windows "^stash$"
+wait_until "Files window closes" 30 window_absent "^stash$"
 trap - EXIT

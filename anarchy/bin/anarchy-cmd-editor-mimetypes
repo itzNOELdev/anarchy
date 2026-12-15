@@ -10,7 +10,7 @@ set -euo pipefail
 # the user's ~/.config/mimeapps.list, so every app opens text files in the
 # editor picked under Setup > Default > Editor. --unless-chosen leaves a type
 # alone when the user picked an app for it themselves, keeping only Anarchy's
-# own past defaults (Neovim, then Plain) to replace.
+# own past default (Neovim) to replace.
 
 handler=anarchy-launch-editor.desktop
 unless_chosen=false
@@ -48,7 +48,7 @@ aliases=/usr/share/mime/aliases
 
 updated=$(awk -v types="$types" -v handler="$handler" -v unless_chosen="$unless_chosen" -v older="$older" -v aliases="$aliases" '
   function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
-  function ours(app) { return app == "nvim.desktop" || app == "plain.desktop" || app == handler }
+  function ours(app) { return app == "nvim.desktop" || app == handler }
   function canon(t) { return (t in alias) ? alias[t] : t }
   BEGIN {
     while ((getline pair < aliases) > 0) { split(pair, part, " "); alias[part[1]] = part[2] }

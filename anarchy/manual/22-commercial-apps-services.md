@@ -14,7 +14,7 @@ You start 1Password with `Super + Shift + /`. If it isn't installed yet, that ho
 
 ## Spotify
 
-[Spotify](https://spotify.com/) is the world's most popular streaming music service. Anarchy ships it as a [web app](19-web-apps.md), which gives you the full player, media keys, and Spotify Connect, but not offline downloads. Start it with `Super + Shift + M`.
+[Spotify](https://spotify.com/) is the world's most popular streaming music service. Add `https://open.spotify.com` as a [web app](19-web-apps.md) for the full player, media keys, and Spotify Connect, or install the desktop client from Flathub (`flatpak install --user flathub com.spotify.Client`) for offline downloads too.
 
 ## Slack
 
@@ -37,10 +37,6 @@ You start 1Password with `Super + Shift + /`. If it isn't installed yet, that ho
 [Tailscale](https://tailscale.com/) is a mesh VPN: it joins all your computers and servers into one private network, your tailnet, so they can reach each other securely over the internet. To set it up, select _Install > Service > Tailscale_ from the Anarchy menu.
 
 It gets a [panel in the top bar](09-the-top-bar.md#tailscale-and-dropbox), a web app for the admin console, and Taildrop for sending files between your machines. See [networking](36-networking.md).
-
-## ONCE
-
-[ONCE](https://once.com/) is 37signals' line of software you buy once and run on your own server, like the Campfire chat system. Select _Install > Service > ONCE_ from the Anarchy menu to install it, which enables its background service and drops you into the ONCE terminal interface to take it from there.
 
 ## NordVPN
 

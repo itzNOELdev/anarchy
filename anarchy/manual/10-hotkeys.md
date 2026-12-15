@@ -190,7 +190,7 @@ Resizing uses the two keys right of 0, whatever your keyboard prints on them: `-
 | `Super + Shift + Alt + F`           | File manager in cwd of terminal    |
 | `Super + Shift + D`           | Docker (lazydocker, once installed)    |
 | `Super + Shift + T`           | Activity (btop)    |
-| `Super + Shift + N`           | Editor (Plain, or your chosen default)  |
+| `Super + Shift + N`           | Editor (Neovim, or your chosen default) |
 
 Change or add hotkeys under _Setup > Keyboard > Keybindings_.
 

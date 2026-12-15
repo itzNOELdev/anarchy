@@ -2931,7 +2931,7 @@ private slots:
                   "  \"remove.dictation.hex\": {\"label\":\"Hex\",\"action\":\"rh\",\"when\":\"anarchy-cmd-present hex\"}\n"
                   "}\n");
         sys.answerPrefix("bash -c", "i:agent.agy\ni:gaming.vibes\nlocal\npi\nagy\n");
-        for (const char *cmd : {"plain", "ladybird"}) {
+        for (const char *cmd : {"nvim", "ladybird"}) {
             const QString p = dir.path() + "/bin/" + QString::fromUtf8(cmd);
             writeText(p, "#!/bin/sh\n");
             QFile::setPermissions(p, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
@@ -2960,7 +2960,7 @@ private slots:
         QCOMPARE(items["cli.github"].value("category").toString(), QString("cli"));
         QVERIFY(items["gaming.vibes"].value("repeatable").toBool());
         QVERIFY(!items["dictation.hex"].value("repeatable").toBool());
-        QCOMPARE(defaults.value("editor").toStringList(), QStringList{"plain"});
+        QCOMPARE(defaults.value("editor").toStringList(), QStringList{"nvim"});
         QCOMPARE(defaults.value("browser").toStringList(), (QStringList{"firefox", "ladybird"}));
         QCOMPARE(defaults.value("agent").toStringList(), (QStringList{"local", "pi", "agy"}));
     }
