@@ -9,10 +9,6 @@ while read -r name; do
   launchers+=("$ANARCHY_PATH/applications/$name.desktop")
 done < <(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$ANARCHY_PATH/default/regions/$(anarchy-region)/applications")
 
-if anarchy-cmd-present alacritty; then
-  launchers+=("$ANARCHY_PATH/default/alacritty/Alacritty.desktop")
-fi
-
 if (( ${#launchers[@]} > 0 )); then
   cp -t ~/.local/share/applications -- "${launchers[@]}"
 fi

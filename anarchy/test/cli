@@ -305,7 +305,7 @@ pass "a hostname change re-points only the browser locks naming the old host"
 
 make_tmpdir FONT_TMPDIR
 mkdir -p "$FONT_TMPDIR/.config/foot" "$FONT_TMPDIR/.config/kitty" \
-  "$FONT_TMPDIR/.config/alacritty" "$FONT_TMPDIR/.config/ghostty" \
+  "$FONT_TMPDIR/.config/ghostty" \
   "$FONT_TMPDIR/.config/fontconfig" "$FONT_TMPDIR/fake-bin"
 cat >"$FONT_TMPDIR/.config/foot/foot.ini" <<'EOF'
 font=JetBrainsMono Nerd Font:size=12, Noto Color Emoji:size=10
@@ -313,9 +313,6 @@ EOF
 cat >"$FONT_TMPDIR/.config/kitty/kitty.conf" <<'EOF'
 font_family JetBrainsMono Nerd Font
 font_size 12.0
-EOF
-cat >"$FONT_TMPDIR/.config/alacritty/alacritty.toml" <<'EOF'
-size = 12
 EOF
 cat >"$FONT_TMPDIR/.config/ghostty/config" <<'EOF'
 font-size = 12
@@ -338,8 +335,6 @@ grep -qx 'font=Test Font:size=12' "$FONT_TMPDIR/.config/foot/foot.ini" || fail "
 pass "font set preserves the Foot size set by anarchy display text size"
 grep -qx 'font_size 12.0' "$FONT_TMPDIR/.config/kitty/kitty.conf" || fail "font set preserves kitty size"
 pass "font set preserves kitty size"
-grep -qx 'size = 12' "$FONT_TMPDIR/.config/alacritty/alacritty.toml" || fail "font set preserves alacritty size"
-pass "font set preserves alacritty size"
 grep -qx 'font-size = 12' "$FONT_TMPDIR/.config/ghostty/config" || fail "font set preserves ghostty size"
 pass "font set preserves ghostty size"
 

@@ -140,10 +140,6 @@ term_pt_for() {
 set_terminal_size() {
   local pt="$1"
 
-  if [[ -f ~/.config/alacritty/alacritty.toml ]]; then
-    sed --follow-symlinks -i -E "s/^size[[:space:]]*=.*/size = $pt/" ~/.config/alacritty/alacritty.toml
-  fi
-
   if [[ -f ~/.config/kitty/kitty.conf ]] || anarchy-cmd-present kitty; then
     mkdir -p ~/.config/kitty
     if grep -qE '^[[:space:]]*font_size[[:space:]]+' ~/.config/kitty/kitty.conf 2>/dev/null; then
@@ -184,8 +180,6 @@ set_terminal_size() {
 term_current_pt() {
   if [[ -f ~/.config/ghostty/config ]]; then
     grep -oP '^font-size = \K[0-9.]+' ~/.config/ghostty/config | head -1
-  elif [[ -f ~/.config/alacritty/alacritty.toml ]]; then
-    grep -oP '^size[[:space:]]*=[[:space:]]*\K[0-9.]+' ~/.config/alacritty/alacritty.toml | head -1
   elif [[ -f ~/.config/kitty/kitty.conf ]]; then
     local pt
     pt=$(grep -oP '^[[:space:]]*font_size[[:space:]]+\K[0-9.]+' ~/.config/kitty/kitty.conf | tail -1)

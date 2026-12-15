@@ -75,7 +75,6 @@ install -m644 "$SRC/etc/security/faillock.conf" /etc/security/faillock.conf
 install -m440 "$SRC"/etc/sudoers.d/* /etc/sudoers.d/
 install -m644 "$SRC"/etc/mise/conf.d/* /etc/mise/conf.d/
 install -m644 "$SRC/etc/xdg/kitty/kitty.conf" /etc/xdg/kitty/kitty.conf
-install -Dm644 "$SRC/config/alacritty/alacritty.toml" /etc/alacritty/alacritty.toml
 install -Dm644 "$SRC/config/foot/foot.ini" /etc/xdg/foot/foot.ini
 install -Dm644 "$SRC/config/tmux/tmux.conf" /etc/tmux.conf
 git config --system --add include.path "$DEST/config/git/config"

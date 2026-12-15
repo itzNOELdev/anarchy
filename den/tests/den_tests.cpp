@@ -755,7 +755,7 @@ private slots:
         // Every key a page names is in the table.
         for (const QString &key : QStringList{"bindings", "input", "looknfeel", "monitors", "hyprsunset", "autostart", "hyprland",
                                    "managed", "shell", "shelltoml", "menu", "screensaver", "about", "mimeapps",
-                                   "terminals", "fontconfig", "alacritty", "kitty", "ghostty", "foot", "gitconfig",
+                                   "terminals", "fontconfig", "kitty", "ghostty", "foot", "gitconfig",
                                    "xcompose"})
             QVERIFY2(byKey.contains(key), qPrintable(key));
         QCOMPARE(byKey["bindings"].value("name").toString(), QString("bindings.lua"));

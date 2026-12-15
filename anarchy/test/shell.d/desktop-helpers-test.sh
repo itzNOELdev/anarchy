@@ -7,7 +7,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-mkdir -p "$tmp/bin" "$tmp/home/.config/alacritty" "$tmp/home/.config/ghostty" \
+mkdir -p "$tmp/bin" "$tmp/home/.config/ghostty" \
   "$tmp/home/.config/foot" "$tmp/home/.config/kitty" "$tmp/home/.config/anarchy" "$tmp/dots"
 
 # Stub external commands for anarchy-font-set.
@@ -20,11 +20,9 @@ for cmd in pkill anarchy-restart-shell pgrep anarchy-hook anarchy-notification-s
 done
 chmod +x "$tmp/bin/"*
 
-printf 'family = "Old"\nsize = 9\n' >"$tmp/dots/alacritty.toml"
 printf 'font-family = "Old"\nfont-size = 9\n' >"$tmp/dots/ghostty.conf"
 printf 'font=Old:size=11\n' >"$tmp/dots/foot.ini"
 printf '[font]\nbase-size = 12\n' >"$tmp/dots/shell.toml"
-ln -s "$tmp/dots/alacritty.toml" "$tmp/home/.config/alacritty/alacritty.toml"
 ln -s "$tmp/dots/ghostty.conf" "$tmp/home/.config/ghostty/config"
 ln -s "$tmp/dots/foot.ini" "$tmp/home/.config/foot/foot.ini"
 ln -s "$tmp/dots/shell.toml" "$tmp/home/.config/anarchy/shell.toml"
@@ -32,10 +30,8 @@ ln -s "$tmp/dots/shell.toml" "$tmp/home/.config/anarchy/shell.toml"
 font_name='B&H <Mono> "Pro" / 1'\''s'
 HOME="$tmp/home" PATH="$tmp/bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-font-set" "$font_name"
 
-[[ -L "$tmp/home/.config/alacritty/alacritty.toml" && -L "$tmp/home/.config/ghostty/config" && -L "$tmp/home/.config/foot/foot.ini" ]] ||
+[[ -L "$tmp/home/.config/ghostty/config" && -L "$tmp/home/.config/foot/foot.ini" ]] ||
   fail "anarchy-font-set preserves symlinked terminal configs"
-grep -Fxq 'family = "B&H <Mono> \"Pro\" / 1'\''s"' "$tmp/dots/alacritty.toml" ||
-  fail "anarchy-font-set escapes sed and quote chars in alacritty.toml" "$(<"$tmp/dots/alacritty.toml")"
 grep -Fxq 'font-family = "B&H <Mono> \"Pro\" / 1'\''s"' "$tmp/dots/ghostty.conf" ||
   fail "anarchy-font-set escapes sed and quote chars in ghostty config" "$(<"$tmp/dots/ghostty.conf")"
 grep -Fxq 'font=B&H <Mono> "Pro" / 1'\''s:size=11' "$tmp/dots/foot.ini" ||
@@ -85,12 +81,10 @@ printf '#!/bin/bash\nexit 1\n' >"$tmp/bin/pgrep"
 chmod +x "$tmp/bin/gsettings" "$tmp/bin/pgrep"
 
 HOME="$tmp/home" XDG_RUNTIME_DIR="$tmp" PATH="$tmp/bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-display-text-size" 16 >/dev/null
-[[ -L "$tmp/home/.config/anarchy/shell.toml" && -L "$tmp/home/.config/alacritty/alacritty.toml" && -L "$tmp/home/.config/ghostty/config" && -L "$tmp/home/.config/foot/foot.ini" ]] ||
+[[ -L "$tmp/home/.config/anarchy/shell.toml" && -L "$tmp/home/.config/ghostty/config" && -L "$tmp/home/.config/foot/foot.ini" ]] ||
   fail "anarchy-display-text-size preserves symlinked configs"
 grep -Fxq 'base-size = 16' "$tmp/dots/shell.toml" ||
   fail "anarchy-display-text-size writes through symlinked shell.toml" "$(<"$tmp/dots/shell.toml")"
-grep -Fxq 'size = 12' "$tmp/dots/alacritty.toml" ||
-  fail "anarchy-display-text-size writes through symlinked alacritty.toml" "$(<"$tmp/dots/alacritty.toml")"
 grep -Fxq 'font-size = 12' "$tmp/dots/ghostty.conf" ||
   fail "anarchy-display-text-size writes through symlinked ghostty config" "$(<"$tmp/dots/ghostty.conf")"
 grep -Fxq 'font=B&H <Mono> "Pro" / 1'\''s:size=12' "$tmp/dots/foot.ini" ||

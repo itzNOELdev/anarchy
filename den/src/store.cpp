@@ -626,7 +626,7 @@ void Store::build() {
         [this] { return output("anarchy-default-browser", {}); },
         [this](const QString &v) { return runOk("anarchy-default-browser", {v}, 15000); }));
     add(commandSetting("general.terminal", "general", "Terminal",
-        strings({"alacritty", "foot", "ghostty", "kitty"}),
+        strings({"foot", "ghostty", "kitty"}),
         [this] { return output("anarchy-default-terminal", {}); },
         [this](const QString &v) { return runOk("anarchy-default-terminal", {v}, 15000); }));
     add(commandSetting("general.editor", "general", "Text editor",
@@ -999,7 +999,6 @@ const ConfigFile configFiles[] = {
     {"mimeapps", false, "mimeapps.list"},
     {"terminals", false, "xdg-terminals.list"},
     {"fontconfig", false, "fontconfig/fonts.conf"},
-    {"alacritty", false, "alacritty/alacritty.toml"},
     {"kitty", false, "kitty/kitty.conf"},
     {"ghostty", false, "ghostty/config"},
     {"foot", false, "foot/foot.ini"},
