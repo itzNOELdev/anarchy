@@ -173,6 +173,22 @@ test_root_hooks_name_installed_commands() {
   fi
 }
 
+# A Wants= or Requires= on a unit the image lacks is skipped without a word,
+# so a feature pulled in that way just never runs.
+test_anarchy_unit_dependencies_installed() {
+  local missing
+  if missing=$(in_image 'cd /usr/lib/systemd &&
+                         grep -rhoE "^(Wants|Requires|BindsTo|Upholds)=.*" system user |
+                           grep -oE "anarchy-[A-Za-z0-9@_.-]+\.(service|socket|timer|path|target)" | sort -u |
+                           while read -r unit; do
+                             [[ -e system/$unit || -e user/$unit ]] || echo "$unit"
+                           done') && [[ -z $missing ]]; then
+    pass "every Anarchy unit another unit pulls in is installed"
+  else
+    fail "every Anarchy unit another unit pulls in is installed" "$missing"
+  fi
+}
+
 # Every default in the image's mimeapps.list names a desktop file the image
 # installs, so opening a file never falls through to nothing.
 test_default_apps_installed() {
@@ -380,6 +396,7 @@ test_vendor_boot_units_present
 test_no_arch_tooling
 test_cups_filters_run_as_lp
 test_root_hooks_name_installed_commands
+test_anarchy_unit_dependencies_installed
 test_default_apps_installed
 test_steam_only_in_gx
 test_nvidia_overlay_only_in_nvidia_image
