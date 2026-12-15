@@ -168,7 +168,7 @@ check_wifi() {
     fi
   fi
 
-  driver=$(printf '%s\n' "${drivers[@]}" | sort -u | paste -sd, -)
+  driver=$(printf '%s\n' "${drivers[@]}" | LC_ALL=C sort -u | paste -sd, -)
 
   # nmcli translates its state words; parse them in the C locale.
   radios=$(LC_ALL=C timeout 5s nmcli -e no -g WIFI,NETWORKING general 2>/dev/null)
@@ -266,7 +266,7 @@ check_bluetooth() {
     fi
   fi
 
-  driver=$(for hci in "${hcis[@]}"; do driver_of "$hci/device" || echo unknown; done | sort -u | paste -sd, -)
+  driver=$(for hci in "${hcis[@]}"; do driver_of "$hci/device" || echo unknown; done | LC_ALL=C sort -u | paste -sd, -)
 
   if ! systemctl is-active --quiet bluetooth.service 2>/dev/null; then
     echo "bluetooth.service is not running ($driver)"
@@ -379,7 +379,7 @@ alsa_pcms() {
 # The drivers behind the sound cards, as /proc/asound/cards names them.
 alsa_drivers() {
   [[ -r $proc/asound/cards ]] || return 0
-  sed -nE 's/^ *[0-9]+ \[[^]]*\]: ([^ ]+) - .*/\1/p' "$proc/asound/cards" | sort -u | paste -sd, -
+  sed -nE 's/^ *[0-9]+ \[[^]]*\]: ([^ ]+) - .*/\1/p' "$proc/asound/cards" | LC_ALL=C sort -u | paste -sd, -
 }
 
 # The card numbers and ALSA IDs (from sysfs or /proc/asound/cards) behind the
@@ -780,7 +780,7 @@ check_services() {
   done
   (( others == 0 )) || shown+=("$others other")
 
-  echo "failed: $(printf '%s\n' "${shown[@]}" | sort -u | paste -sd' ' -)"
+  echo "failed: $(printf '%s\n' "${shown[@]}" | LC_ALL=C sort -u | paste -sd' ' -)"
   return $FAIL
 }
 
@@ -813,7 +813,7 @@ machine_json() {
   compatible=$(tr '\0' ' ' 2>/dev/null <"$dt/compatible")
   # One "Model name" per core cluster on big.LITTLE ARM; "-" when lscpu does
   # not know the core.
-  cpu=$(LC_ALL=C lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | grep -vx -- '-' | sort -u | paste -sd, - | sed 's/,/, /g')
+  cpu=$(LC_ALL=C lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | grep -vx -- '-' | LC_ALL=C sort -u | paste -sd, - | sed 's/,/, /g')
 
   # GPUs from DRM rather than lspci, which wakes a sleeping discrete GPU.
   gpus=$(for card in "$sys"/class/drm/card[0-9]*; do
@@ -821,7 +821,7 @@ machine_json() {
     driver=$(driver_of "$card/device") || continue
     id=$(pci_id "$card/device") || id=""
     echo "${id:+$id }$driver"
-  done | sort -u | jq -R . | jq -sc .)
+  done | LC_ALL=C sort -u | jq -R . | jq -sc .)
 
   jq -nc \
     --arg vendor "$(read_file "$dmi/sys_vendor")" \
