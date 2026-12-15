@@ -17,7 +17,7 @@ failures raise a notification and are logged to `target/dev-build.log`. The
 remote end of an SSH session still runs the `warren-server` installed there.
 
 Needs Rust, a C++ toolchain (the vendored OpenH264 build; nasm speeds it up),
-and the runtime libraries in the `pkgbuild/PKGBUILD` `depends`. The GPU tier
+and the runtime libraries: GTK 4, libadwaita, libva, libdrm, libxkbcommon, Wayland, the Vulkan loader and Mesa (`dnf install gtk4-devel libadwaita-devel libva-devel libdrm-devel libxkbcommon-devel wayland-devel vulkan-loader-devel nasm` on Fedora). The GPU tier
 needs a Vulkan driver for compute (Mesa RADV or ANV) and a VA-API H.264
 driver on the same GPU (`mesa` on AMD, `intel-media-driver` on Intel);
 without both, warren uses the CPU tier. The compute shaders are committed as SPIR-V
@@ -108,36 +108,16 @@ tiers independently, so every pairing can be tested on one machine.
 
 ## Packaging
 
-`pkgbuild/` holds the launcher entry, the icon, and a `PKGBUILD` that builds
-the checkout with `bin/build`; `bin/install` builds and installs that
-package. The package in the [Anarchy Package
-Repository](https://github.com/omacom/omarchy-pkgs) has its own recipe,
-`pkgbuilds/warren`, which builds a release tag and installs the launcher
-entry and the icon from `pkgbuild/`.
+`pkgbuild/` holds the launcher entry and the icon. The RPM is built by `warren/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages) from this folder of the Anarchy repository at a pinned commit, and installs the launcher entry and the icon from `pkgbuild/`.
 
 ## Release
 
-The version is set in one place, `[workspace.package]` in `Cargo.toml`;
-`pkgbuild/PKGBUILD` reads it from there.
+The version is set in one place, `[workspace.package]` in `Cargo.toml`; the package build reads it from there.
 
 1. Set the next version in `Cargo.toml`, then run `cargo check --workspace`
    to update `Cargo.lock`.
 2. Run `scripts/check.sh`. For video changes, also run `scripts/e2e.sh`
    inside a Hyprland session before releasing.
-3. Commit `Cargo.toml` and `Cargo.lock` as "Release warren X.Y.Z", tag that
-   commit `vX.Y.Z`, and push the commit and tag to `origin`.
+3. Commit `Cargo.toml` and `Cargo.lock` as "Release warren X.Y.Z", then move `ANARCHY_COMMIT` in `warren/build.sh` in ferret-linux/packages to that commit. The next image carries the new package.
 
-The tag starts `.github/workflows/ci.yml`. Only after formatting, Clippy,
-and tests pass does CI check that the tag matches the workspace version and
-publish a GitHub release with generated notes. Review and edit those notes
-on GitHub to describe the changes users will notice.
-
-The Anarchy Package Repository watches Warren's `v*` tags. Its hourly
-unattended update workflow opens a package update PR, builds and tests the
-package for x86_64 and aarch64, and auto-merges it after the required checks
-pass. That merge starts package publishing. No manual version bump in
-`omarchy-pkgs` is needed for a normal release.
-
-Verify that the tagged CI run and GitHub release succeeded, then check the
-package update PR and publishing run in `omacom/omarchy-pkgs`. A green
-source release alone does not mean the package has finished publishing.
+Check that the packages workflow in ferret-linux/packages built and published the new RPM before expecting it in an image.

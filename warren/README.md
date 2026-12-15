@@ -33,25 +33,7 @@ both ends, and falls back to the CPU on machines where it cannot.
 Install warren on both machines: your machine runs `warren`, the remote one
 runs `warren-server`.
 
-Warren is currently available on the **edge** channel of the [Anarchy Package
-Repository (OPR)](https://github.com/omacom/omarchy-pkgs):
-
-```
-anarchy pkg add warren
-```
-
-Then open **Remote Anarchy** from the app launcher, or run `warren` in a terminal.
-
-If your channel reports `target not found: warren`, or you use Arch without
-OPR, build and install the package from source:
-
-```
-git clone https://github.com/omacom/gliff.git
-cd warren
-bin/install
-```
-
-This uses the current checkout, including fixes newer than the last release.
+Warren is part of every Anarchy image. Open **Remote Anarchy** from the app launcher, or run `warren` in a terminal.
 
 To build from source, see [docs/development.md](docs/development.md).
 
