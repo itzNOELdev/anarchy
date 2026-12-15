@@ -217,4 +217,4 @@ cp -r examples/custom/apps/* ~/.config/albino/custom/
 
 ## See Also
 
-- [anarchy-theme-hook](https://github.com/imbypass/anarchy-theme-hook/) - A clean solution to extend your Anarchy theme to other apps.
+- [omarchy-theme-hook](https://github.com/imbypass/omarchy-theme-hook/) - A clean solution to extend your Anarchy theme to other apps.
