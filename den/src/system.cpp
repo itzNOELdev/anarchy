@@ -130,17 +130,17 @@ void Store::buildSystem() {
     }
 }
 
-// The Nerd Fonts Anarchy's menu offers to install: name, package, and
+// The Nerd Fonts Anarchy's menu offers to install: key, label, and
 // the family it switches to.
 static const QList<QStringList> &fontCatalog() {
     static const QList<QStringList> fonts{
-        {"cascadia", "Cascadia Mono", "ttf-cascadia-mono-nerd", "CaskaydiaMono Nerd Font"},
-        {"meslo", "Meslo LG Mono", "ttf-meslo-nerd", "MesloLGL Nerd Font"},
-        {"fira", "Fira Code", "ttf-firacode-nerd", "FiraCode Nerd Font"},
-        {"victor", "Victor Code", "ttf-victor-mono-nerd", "VictorMono Nerd Font"},
-        {"bitstream", "Bitstream Vera Code", "ttf-bitstream-vera-mono-nerd", "BitstromWera Nerd Font"},
-        {"iosevka", "Iosevka", "ttf-iosevka-nerd", "Iosevka Nerd Font Mono"},
-        {"maple", "Maple Mono CN", "maplemono-nf-cn-basic", "Maple Mono NF CN"},
+        {"cascadia", "Cascadia Mono", "CaskaydiaMono Nerd Font"},
+        {"meslo", "Meslo LG Mono", "MesloLGL Nerd Font"},
+        {"fira", "Fira Code", "FiraCode Nerd Font"},
+        {"victor", "Victor Code", "VictorMono Nerd Font"},
+        {"bitstream", "Bitstream Vera Code", "BitstromWera Nerd Font"},
+        {"iosevka", "Iosevka", "Iosevka Nerd Font Mono"},
+        {"maple", "Maple Mono CN", "Maple Mono NF CN"},
     };
     return fonts;
 }
@@ -196,7 +196,7 @@ QVariant Store::listSystem(const QString &name) {
         const QStringList installed = output("anarchy-font-list", {}, 10000).split('\n');
         QVariantList out;
         for (const QStringList &f : fontCatalog())
-            out << QVariantMap{{"key", f[0]}, {"name", f[1]}, {"family", f[3]}, {"installed", installed.contains(f[3])}};
+            out << QVariantMap{{"key", f[0]}, {"name", f[1]}, {"family", f[2]}, {"installed", installed.contains(f[2])}};
         return out;
     }
     if (name == "branding") {

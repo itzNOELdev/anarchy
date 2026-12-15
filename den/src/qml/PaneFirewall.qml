@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// The firewall (ufw): whether it is on, and which ports it lets in. Reading
+// The firewall (firewalld): whether it is on, and which ports it lets in. Reading
 // needs nothing; every change asks for your password through polkit.
 SettingsPage {
     id: page
@@ -21,7 +21,7 @@ SettingsPage {
     SettingsGroup {
         visible: page.fw.installed === false
         SettingRow {
-            label: qsTr("ufw isn't installed")
+            label: qsTr("firewalld isn't installed")
         }
     }
 
@@ -52,7 +52,7 @@ SettingsPage {
             model: page.fw.rules || []
             delegate: SettingRow {
                 required property var modelData
-                label: modelData.port === "any" ? qsTr("Any port") : qsTr("Port %1").arg(modelData.port.replace(":", "–"))
+                label: modelData.port === "any" ? qsTr("Any port") : qsTr("Port %1").arg(modelData.port.replace(/[:-]/, "–"))
                 sublabel: [modelData.proto === "any" ? qsTr("TCP and UDP") : modelData.proto.toUpperCase(),
                            page.actionNames[modelData.action] || modelData.action,
                            modelData.from === "0.0.0.0/0" || modelData.from === "::/0" ? qsTr("from anywhere")
@@ -61,8 +61,7 @@ SettingsPage {
                 OmaButton {
                     glyph: "\u{F01B4}"
                     bordered: false
-                    // ufw deletes a rule by repeating it; rules limited to
-                    // certain addresses are left to the command line.
+                    // Delete by repeating the port rule; address-specific rich rules are left to the CLI.
                     enabled: !page.working && (modelData.from === "0.0.0.0/0" || modelData.from === "::/0")
                     tooltip: qsTr("Delete")
                     onClicked: backend.act("firewall.delete", [modelData.port, modelData.proto, modelData.action], ["firewall"])
@@ -75,7 +74,7 @@ SettingsPage {
                 id: port
                 width: Math.round(110 * ui.scale)
                 placeholderText: qsTr("e.g. 22")
-                validator: RegularExpressionValidator { regularExpression: /^\d{1,5}(:\d{0,5})?$/ }
+                validator: RegularExpressionValidator { regularExpression: /^\d{1,5}([:-]\d{0,5})?$/ }
             }
             ChoiceBox {
                 id: proto

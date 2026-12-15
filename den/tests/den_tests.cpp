@@ -1165,11 +1165,36 @@ private slots:
     void privilegedActionsAreChecked() {
         QTemporaryDir dir;
         FakeSystem sys;
+        const QString fakeFw = dir.path() + "/bin/firewall-cmd";
+        writeText(fakeFw, "#!/bin/sh\n");
+        QFile::setPermissions(fakeFw, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        const QByteArray oldPath = qgetenv("PATH");
+        qputenv("PATH", (dir.path() + "/bin").toUtf8() + ":" + oldPath);
+        sys.answer("systemctl is-active firewalld", "active");
+        sys.answer("firewall-cmd --list-ports", "22/tcp 6000-6010/udp");
+
         Store store(pathsIn(dir), sys.exec());
+        const QVariantMap fw = store.list("firewall").toMap();
+        QCOMPARE(fw.value("installed"), QVariant(true));
+        QCOMPARE(fw.value("enabled"), QVariant(true));
+        const QVariantList fwRules = fw.value("rules").toList();
+        QCOMPARE(fwRules.size(), 2);
+        QCOMPARE(fwRules[0].toMap().value("port"), QVariant("22"));
+        QCOMPARE(fwRules[0].toMap().value("proto"), QVariant("tcp"));
+        QCOMPARE(fwRules[1].toMap().value("port"), QVariant("6000-6010"));
+        QCOMPARE(fwRules[1].toMap().value("proto"), QVariant("udp"));
+        qputenv("PATH", oldPath);
+
+        QCOMPARE(store.act("firewall.enable", {}), QString());
+        QVERIFY(sys.calls.contains("pkexec systemctl enable --now firewalld"));
+        QCOMPARE(store.act("firewall.disable", {}), QString());
+        QVERIFY(sys.calls.contains("pkexec systemctl disable --now firewalld"));
         QCOMPARE(store.act("firewall.allow", {"22", "tcp"}), QString());
-        QVERIFY(sys.calls.contains("pkexec ufw allow 22/tcp"));
+        QVERIFY(sys.calls.last().endsWith(" den-firewall 22/tcp"));
+        QCOMPARE(store.act("firewall.allow", {"6000:6010", "any"}), QString());
+        QVERIFY(sys.calls.last().endsWith(" den-firewall 6000-6010/tcp 6000-6010/udp"));
         QCOMPARE(store.act("firewall.delete", {"6000:6010", "udp", "allow"}), QString());
-        QVERIFY(sys.calls.contains("pkexec ufw delete allow 6000:6010/udp"));
+        QVERIFY(sys.calls.last().endsWith(" den-firewall 6000-6010/udp"));
         QVERIFY(store.act("firewall.allow", {"22; reboot", "tcp"}).contains("port"));
         QVERIFY(store.act("firewall.delete", {"22", "tcp", "--force"}).contains("Unknown rule"));
         QVERIFY(store.act("printer.remove", {"-x everything"}).contains("Unknown printer"));

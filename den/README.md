@@ -3,7 +3,7 @@
 ![Settings for Anarchy: the Displays pane arranging two monitors, the theme gallery, and more panes, in the current theme](docs/screenshot.png)
 
 One window for the things you would otherwise change by hand in config files
-on [Anarchy](https://anarchy.org), laid out like a desktop settings app and
+on [Anarchy](https://github.com/itzNOELdev/anarchy), laid out like a desktop settings app and
 drawn like the Anarchy shell's own panels, in the current theme's colors and
 monospace font.
 
@@ -43,13 +43,13 @@ monospace font.
 | Wi-Fi | Networks, hidden networks, DNS servers, Wi-Fi band |
 | Bluetooth, VPN | Pairing; WireGuard and OpenVPN connections (import, sign in, install support) |
 | Power | Battery health, charge cycles, and charge limit; power mode now, on the adapter, and on battery |
-| General | About, updates and update channel, language, number and date formats, edition, time zone and clock, default apps and file types, where screenshots and recordings go, login items, web apps, hooks (your scripts that run after an update or a theme change), Sync, hardware check and troubleshooting, changes and backup |
+| General | About and software updates, language, number and date formats, edition, time zone and clock, default apps and file types, where screenshots and recordings go, login items, web apps, hooks (your scripts that run after an update or a theme change), Sync, hardware check and troubleshooting, changes and backup |
 | Apps | Everything Anarchy's Install and Remove menus offer (browsers, AI apps, coding agents, CLI tools, services, editors, terminals, games, dev environments, dictation, package pickers), with what's installed, so those menus can stay hidden; AppImages, added to the app launcher with their own icons and updated from where their makers publish them |
 | Appearance | Theme gallery, icon sets, installing and removing themes and icon sets, corners or a radius of your own, transparency, animations, shadows, which apps follow the theme, text size, spacing, font |
 | Desktop & Dock, Bar, Anarchy Menu, Plugins | Dock visibility, background, position, and pinned apps, window layout and gaps, full screen desktop, window rules, focus and the pointer; the bar's widgets, their order, and each widget's own options (the clock, weather and its place, indicators, agents, and any plugin's), the bar's size and opacity; hiding parts of the Anarchy menu, your own menu items, and every Settings page as a submenu under Settings in the menu (and in its search); shell plugins and updates |
 | Displays, Wallpaper | Arranging displays by dragging them edge to edge, identifying which is which, the main display, mirroring, which workspaces open on which display; resolution, refresh, scale, rotation, adaptive sync, 10-bit color and HDR, remembered per monitor whichever port it is plugged into; Night Shift and its schedule; wallpapers and adding your own |
 | Notifications, Sound | Do Not Disturb, crash reports; output and input devices and volume |
-| Lock Screen, Login & Security, Firewall | Idle times; password, fingerprint, security keys, passwordless login, Secure Boot; ufw on/off and open ports |
+| Lock Screen, Login & Security, Firewall | Idle times; password, fingerprint, security keys, passwordless login, Secure Boot; firewalld on/off and open ports |
 | Keyboard, Mouse, Printers | Repeat, layouts and their variants, keyboard model, special keys, top row keys, backlight, a shortcut editor; pointer and trackpad gestures; printers |
 
 ## Getting to a page
@@ -84,13 +84,13 @@ build tool is missing, a notification offers to add it in a terminal.
 
 ### Requirements
 
-Anarchy with shell plugins (Quattro). Building needs `gcc`, `make`, and Qt 6
-(`qt6-base`, `qt6-declarative`, `qt6-wayland`, `qt6-imageformats`); Anarchy
-has them already, and the plugin offers to add any that are missing. Panes
-use the tools Anarchy ships for them and say so when one is missing:
-NetworkManager for Wi-Fi, `bluez-utils` for Bluetooth, `pactl` for sound,
+Anarchy with its Quickshell desktop. Building needs `gcc`, `make`, and Qt 6
+(`qt6-qtbase-devel`, `qt6-qtdeclarative-devel`); Anarchy carries Settings as a
+system package. Panes use the tools Anarchy ships for them and say so when one
+is missing:
+NetworkManager for Wi-Fi, BlueZ for Bluetooth, `pactl` for sound,
 `power-profiles-daemon` for power modes, `brightnessctl` for laptop
-brightness, `ufw` for the firewall, CUPS for printers, and `squashfs-tools`
+brightness, `firewalld` for the firewall, CUPS for printers, and `squashfs-tools`
 for reading an AppImage's name and icon without running it.
 
 Settings changes your own config files (under `~/.config`) only when you
@@ -99,8 +99,8 @@ it changed under General › Changes & Backup. On first start it adds a small
 theme hook (`~/.config/anarchy/hooks/theme-set.d/den-icon`) that
 redraws its icon in the new theme's colors.
 
-The plugin does nothing else in the shell. If the Arch package from
-`bin/install` is installed, the plugin leaves it be.
+The plugin does nothing else in the shell. If the system package is installed,
+the plugin leaves it be.
 
 To remove the app as well as the plugin:
 
@@ -188,8 +188,9 @@ Settings runs as you. It never runs as root, and `plugin/install` and
 `plugin/uninstall` refuse to. These are the only places it asks for more:
 
 - **pkexec**, which shows the system's password prompt: turning the
-  firewall on and off and opening or closing a port (`ufw enable`,
-  `ufw disable`, `ufw allow`, `ufw delete`) and removing a printer
+  firewall on and off (`systemctl enable --now firewalld`,
+  `systemctl disable --now firewalld`) and opening or closing a port
+  (`firewall-cmd` / `firewall-offline-cmd`) and removing a printer
   (`lpadmin -x`).
 - **sudo in a terminal**: these run Anarchy's own script in a floating
   terminal, and sudo asks for your password there: sudo without a
@@ -203,7 +204,7 @@ Settings runs as you. It never runs as root, and `plugin/install` and
   Anarchy's menu install actions), asking once if elevated permissions are
   needed.
 - **The plugin** builds and installs under `~/.local` without a password.
-- **`bin/install`** builds and installs the working tree into `~/.local`.
+- **The local build** builds with `./bin/build`.
 
 ## Keyboard
 

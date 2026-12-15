@@ -1390,11 +1390,10 @@ QString Store::launchInTerminal(const QString &id) {
         {"inputMethods", {"anarchy-setup-input"}},
         {"firmware", {"anarchy-update-firmware"}},
     };
-    // The update channel takes the channel as an argument; dev is for
-    // working on Anarchy itself and is left to the command line.
+    // The dev channel is for working on Anarchy itself and is left to the CLI.
     if (id.startsWith("channel:")) {
         const QString channel = id.section(':', 1);
-        if (!QStringList{"stable", "rc", "edge"}.contains(channel))
+        if (channel != "stable")
             return tr("Unknown channel %1").arg(channel);
         return launchTerminal({"anarchy-channel-set", channel});
     }

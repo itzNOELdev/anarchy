@@ -188,7 +188,7 @@ void Store::buildAnarchy() {
     }
     anarchyFlag("appearance.themeSync", "appearance", "Send theme changes to your herdr machines", "herdr-theme-sync", false);
     anarchyFlag("appearance.themeVscode", "appearance", "Theme VS Code", "skip-vscode-theme-changes", true);
-    anarchyFlag("appearance.themeCursor", "appearance", "Theme Grok Build", "skip-cursor-theme-changes", true);
+    anarchyFlag("appearance.themeCursor", "appearance", "Theme Cursor", "skip-cursor-theme-changes", true);
     anarchyFlag("appearance.themeCodium", "appearance", "Theme VSCodium", "skip-codium-theme-changes", true);
 
     // ---- The shell's look (shell.toml) ----------------------------------------------

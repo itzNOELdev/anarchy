@@ -804,29 +804,22 @@ QVariant Store::listMore(const QString &name) {
         return QVariantMap{{"rules", own}, {"windows", classes}, {"others", otherWindowRules()}};
     }
     if (name == "firewall") {
-        // ufw keeps its rules world-readable, so showing them needs no
-        // password; changing them does.
+        // firewalld allows unprivileged users in an active seat to read runtime
+        // state and open ports; changing rules asks for a password via pkexec.
         QVariantList rules;
-        static const QRegularExpression tuple(R"(^### tuple ### (\S+) (\S+) (\S+) (\S+) (\S+) (\S+) (\S+))");
-        for (const QString &file : {QStringLiteral("/etc/ufw/user.rules"), QStringLiteral("/etc/ufw/user6.rules")})
-            for (const QString &line : readText(file).split('\n')) {
-                const auto m = tuple.match(line);
-                if (!m.hasMatch())
-                    continue;
-                const QVariantMap rule{{"action", m.captured(1)}, {"proto", m.captured(2)}, {"port", m.captured(3)},
-                                       {"from", m.captured(6)}, {"direction", m.captured(7)}, {"v6", file.endsWith("6.rules")}};
-                // The same rule for IPv4 and IPv6 is one rule to a person.
-                if (std::none_of(rules.begin(), rules.end(), [&](const QVariant &r) {
-                        const QVariantMap x = r.toMap();
-                        return x["action"] == rule["action"] && x["proto"] == rule["proto"] && x["port"] == rule["port"]
-                               && x["direction"] == rule["direction"];
-                    }))
-                    rules << rule;
+        const bool installed = !QStandardPaths::findExecutable("firewall-cmd").isEmpty();
+        const bool enabled = installed && output("systemctl", {"is-active", "firewalld"}).trimmed() == "active";
+        if (enabled) {
+            for (const QString &token : output("firewall-cmd", {"--list-ports"}).split(QRegularExpression("\\s+"), Qt::SkipEmptyParts)) {
+                const QString port = token.section('/', 0, 0);
+                const QString proto = token.section('/', 1);
+                if (!port.isEmpty() && !proto.isEmpty())
+                    rules << QVariantMap{{"action", "allow"}, {"proto", proto}, {"port", port},
+                                         {"from", "0.0.0.0/0"}, {"direction", "in"}, {"v6", false}};
             }
-        const bool installed = !QStandardPaths::findExecutable("ufw").isEmpty();
-        const bool configured = readText("/etc/ufw/ufw.conf").contains(QRegularExpression("^ENABLED=yes", QRegularExpression::MultilineOption));
+        }
         return QVariantMap{{"installed", installed},
-                           {"enabled", configured && output("systemctl", {"is-active", "ufw"}) == "active"},
+                           {"enabled", enabled},
                            {"rules", rules}};
     }
     if (name == "printers") {
@@ -1140,23 +1133,40 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     }
 
     if (action.startsWith("firewall.")) {
-        // ufw needs root; pkexec puts the password prompt on screen.
+        // firewalld needs root; pkexec puts the password prompt on screen.
         if (action == "firewall.enable")
-            return runOk("pkexec", {"ufw", "--force", "enable"}, 120000);
+            return runOk("pkexec", {"systemctl", "enable", "--now", "firewalld"}, 120000);
         if (action == "firewall.disable")
-            return runOk("pkexec", {"ufw", "disable"}, 120000);
-        static const QRegularExpression port(R"(^\d{1,5}(:\d{1,5})?$)");
+            return runOk("pkexec", {"systemctl", "disable", "--now", "firewalld"}, 120000);
+        static const QRegularExpression port(R"(^\d{1,5}([:-]\d{1,5})?$)");
         const QString proto = args.value(1).toString();
         if (!port.match(a0).hasMatch() || !QStringList{"tcp", "udp", "any"}.contains(proto))
             return tr("A port is a number like 22, or a range like 6000:6010");
-        const QString rule = proto == "any" ? a0 : a0 + "/" + proto;
-        if (action == "firewall.allow")
-            return runOk("pkexec", {"ufw", "allow", rule}, 120000);
+        QString normalized = a0;
+        normalized.replace(':', '-');
+        const QStringList specs = proto == "any"
+            ? QStringList{normalized + "/tcp", normalized + "/udp"}
+            : QStringList{normalized + "/" + proto};
+        if (action == "firewall.allow") {
+            QStringList cmd{"/bin/sh", "-c",
+                            "if firewall-cmd --state >/dev/null 2>&1; then "
+                            "for p in \"$@\"; do firewall-cmd --add-port=\"$p\" && firewall-cmd --permanent --add-port=\"$p\"; done; "
+                            "else for p in \"$@\"; do firewall-offline-cmd --add-port=\"$p\"; done; fi",
+                            "den-firewall"};
+            cmd << specs;
+            return runOk("pkexec", cmd, 120000);
+        }
         if (action == "firewall.delete") {
             const QString verb = args.value(2).toString();
             if (!QStringList{"allow", "deny", "reject", "limit"}.contains(verb))
                 return tr("Unknown rule");
-            return runOk("pkexec", {"ufw", "delete", verb, rule}, 120000);
+            QStringList cmd{"/bin/sh", "-c",
+                            "if firewall-cmd --state >/dev/null 2>&1; then "
+                            "for p in \"$@\"; do firewall-cmd --remove-port=\"$p\" && firewall-cmd --permanent --remove-port=\"$p\"; done; "
+                            "else for p in \"$@\"; do firewall-offline-cmd --remove-port=\"$p\"; done; fi",
+                            "den-firewall"};
+            cmd << specs;
+            return runOk("pkexec", cmd, 120000);
         }
     }
 

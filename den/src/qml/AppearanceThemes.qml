@@ -93,7 +93,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Add a Theme")
-        footer: qsTr("Find themes at anarchy.org/themes. Paste the theme's git address; it is downloaded and applied.")
+        footer: qsTr("Paste the theme's git address; it is downloaded and applied.")
         SettingRow {
             id: themeUrlRow
             label: qsTr("From a git URL")

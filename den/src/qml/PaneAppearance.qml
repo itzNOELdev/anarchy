@@ -159,7 +159,7 @@ SettingsPage {
         title: qsTr("Other Apps")
         footer: qsTr("Turn one off to keep the theme you chose in that app.")
         ToggleRow { visible: !!page.editors.code; setting: "appearance.themeVscode"; label: qsTr("Theme VS Code") }
-        ToggleRow { visible: !!page.editors.cursor; setting: "appearance.themeCursor"; label: qsTr("Theme Grok Build") }
+        ToggleRow { visible: !!page.editors.cursor; setting: "appearance.themeCursor"; label: qsTr("Theme Cursor") }
         ToggleRow { visible: !!page.editors.codium; setting: "appearance.themeCodium"; label: qsTr("Theme VSCodium") }
         ToggleRow {
             visible: !!page.editors.herdr

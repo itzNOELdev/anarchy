@@ -717,7 +717,7 @@ QString Store::syncUpload(bool force, bool automatic) {
                                                    {"settings", QCoreApplication::applicationVersion()}});
     saveBytes(syncDir() + "/README.md",
               QStringLiteral("# Anarchy Sync\n\n"
-                             "Settings, apps, and desktop files kept by [Settings](https://github.com/ipkalid/omarchy-settings) "
+                             "Settings, apps, and desktop files kept by [Settings](https://github.com/itzNOELdev/anarchy) "
                              "for Anarchy. Open General › Sync on another computer and connect this repository to bring it to match.\n\n"
                              "Last uploaded from **%1** on %2.\n\n"
                              "| Path | What it is |\n| --- | --- |\n"

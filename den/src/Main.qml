@@ -109,7 +109,7 @@ ApplicationWindow {
         { id: "security", group: 5, title: qsTr("Login & Security"), glyph: "\u{F0237}", show: true,
           keywords: qsTr("password passwordless login secure boot fingerprint security key ssh encryption") },
         { id: "firewall", group: 5, title: qsTr("Firewall"), glyph: "\u{F0498}", show: true,
-          keywords: qsTr("firewall ufw ports block allow incoming security") },
+          keywords: qsTr("firewall firewalld ports block allow incoming security") },
     ]
 
     function paneById(id) { return panes.find(p => p.id === id) }
