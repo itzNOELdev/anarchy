@@ -125,6 +125,8 @@ hl = setmetatable({
   timer = function() end,
   get_config = function() return nil end,
   get_active_window = function() return nil end,
+  -- The image installs collar, so the titlebars load its plugin.
+  plugin = { load = function() end },
 }, {
   __index = function()
     return function()
