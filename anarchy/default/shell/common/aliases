@@ -65,7 +65,7 @@ alias ....='cd ../../..'
 
 # Tools
 alias o='anarchy'
-alias a='anarchy-agent --inline'
+alias a='"$ANARCHY_PATH/bin/anarchy-agent" --inline'
 alias c='opencode --auto'
 alias cx='printf "\033[2J\033[3J\033[H" && claude --permission-mode auto'
 alias cy='codex --approve-for-me'

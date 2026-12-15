@@ -12,6 +12,14 @@ if [[ -n $ANARCHY_SYSTEM_BIN_DIR && -d $ANARCHY_SYSTEM_BIN_DIR && ! $ANARCHY_SYS
 fi
 METADATA_SCAN_LIMIT=80
 
+# Commands call one another by name, but an interactive shell keeps only this
+# router on PATH (default/shell/common/rc), so whatever it runs gets its
+# command directory back.
+case ":$PATH:" in
+  *":$ANARCHY_BIN_DIR:"*) ;;
+  *) export PATH="$ANARCHY_BIN_DIR${PATH:+:$PATH}" ;;
+esac
+
 COMMAND_KEYS=()
 ROUTE_COLLISIONS=()
 declare -A COMMAND_ROUTE
@@ -894,7 +902,7 @@ Common commands:
   anarchy theme set <name>    Apply a theme
   anarchy font list           List available fonts
   anarchy screenshot          Take a screenshot
-  anarchy-debug               Print debugging information
+  anarchy debug               Print debugging information
 
 Groups:
 EOF

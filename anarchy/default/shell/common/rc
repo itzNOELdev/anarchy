@@ -1,3 +1,21 @@
 source "$ANARCHY_PATH/default/shell/common/envs"
 source "$ANARCHY_PATH/default/shell/common/functions"
 source "$ANARCHY_PATH/default/shell/common/aliases"
+
+# At a prompt, `anarchy` is the one way in: `anarchy <group> <command>`. The
+# session keeps Anarchy's command directory on PATH for the desktop and the
+# commands themselves, and the router puts it back for whatever it runs, so an
+# interactive shell drops it rather than listing hundreds of anarchy-* names.
+anarchy_bin_dir="${ANARCHY_PATH%/}/bin"
+anarchy_rest="$PATH:"
+anarchy_kept=""
+while [ -n "$anarchy_rest" ]; do
+  anarchy_entry=${anarchy_rest%%:*}
+  anarchy_rest=${anarchy_rest#*:}
+  if [ "$anarchy_entry" != "$anarchy_bin_dir" ] && [ "$anarchy_entry" != "$anarchy_bin_dir/" ]; then
+    anarchy_kept="${anarchy_kept:+$anarchy_kept:}$anarchy_entry"
+  fi
+done
+PATH=$anarchy_kept
+export PATH
+unset anarchy_bin_dir anarchy_rest anarchy_kept anarchy_entry

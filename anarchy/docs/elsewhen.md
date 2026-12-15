@@ -443,12 +443,12 @@ Inline on the widget's `shell.json` entry:
 ## IPC
 
 ```bash
-anarchy-shell anarchy.elsewhen toggle
-anarchy-shell anarchy.elsewhen globe                            # switch between list and globe
-anarchy-shell anarchy.elsewhen times                            # JSON, one entry per row
-anarchy-shell anarchy.elsewhen add America/New_York Miami
-anarchy-shell anarchy.elsewhen remove America/New_York
-anarchy-shell anarchy.elsewhen who Cincinnati "Ann, @octocat"   # the people in a city, by name; "" clears
-anarchy-shell anarchy.elsewhen here "Fort Lauderdale"            # where you are, on this machine's zone
-anarchy-shell anarchy.elsewhen refresh                          # re-probe offsets
+anarchy shell anarchy.elsewhen toggle
+anarchy shell anarchy.elsewhen globe                            # switch between list and globe
+anarchy shell anarchy.elsewhen times                            # JSON, one entry per row
+anarchy shell anarchy.elsewhen add America/New_York Miami
+anarchy shell anarchy.elsewhen remove America/New_York
+anarchy shell anarchy.elsewhen who Cincinnati "Ann, @octocat"   # the people in a city, by name; "" clears
+anarchy shell anarchy.elsewhen here "Fort Lauderdale"            # where you are, on this machine's zone
+anarchy shell anarchy.elsewhen refresh                          # re-probe offsets
 ```

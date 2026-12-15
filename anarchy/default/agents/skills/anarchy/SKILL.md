@@ -45,7 +45,7 @@ overwritten on the next `anarchy update`.
 
 ```
 /usr/share/anarchy/     # READ-ONLY - NEVER EDIT (reading is OK)
-├── bin/                    # Command source (packaged binaries are on PATH)
+├── bin/                    # Command source (run them through `anarchy`)
 ├── config/                 # Default config templates
 ├── themes/                 # Stock themes
 ├── default/                # System defaults
@@ -54,7 +54,7 @@ overwritten on the next `anarchy update`.
 ```
 
 **Reading `/usr/share/anarchy/` is SAFE and useful** - do it freely to:
-- Understand how anarchy commands work: `anarchy theme set --help` or `cat $(which anarchy-theme-set)`
+- Understand how anarchy commands work: `anarchy theme set --help` or `cat "$ANARCHY_PATH/bin/anarchy-theme-set"`
 - See default configs before customizing: `cat "$ANARCHY_PATH/config/anarchy/shell.json"`
 - Check stock theme files to copy for customization
 - Reference default hyprland settings: `cat /usr/share/anarchy/default/hypr/*`
@@ -82,7 +82,7 @@ When you run `pkexec` yourself, give the password dialog a reason. Without one, 
 
 ```bash
 cmd=(install -d -m 0755 /etc/myapp)
-anarchy-shell -q anarchy.polkit expect "${cmd[*]}" "Claude needs a system configuration directory for MyApp"
+anarchy shell -q anarchy.polkit expect "${cmd[*]}" "Claude needs a system configuration directory for MyApp"
 pkexec "${cmd[@]}"
 ```
 
@@ -105,7 +105,7 @@ The default apps are foot, Helium (browser), Plain (editor), and Stash (files); 
 
 ## Command Discovery
 
-Anarchy ships a single `anarchy` CLI that dispatches to all `anarchy-*` binaries via `anarchy <group> <action>`. Always prefer this form — it is self-documenting and stable. The underlying `anarchy-*` binaries still exist on `PATH` and remain safe to read for source. The one exception is diagnostics: run `anarchy-debug --no-sudo --print` directly. On a package install it lives outside the directory the `anarchy` router searches, so `anarchy debug` can fail there with "Unknown Anarchy command".
+Anarchy ships a single `anarchy` CLI that dispatches to all `anarchy-*` binaries via `anarchy <group> <action>`. Always use this form — it is self-documenting and stable. The `anarchy-*` binaries live in `$ANARCHY_PATH/bin`, which an interactive shell keeps off `PATH`, so `anarchy-theme-set` typed at a prompt is not found; read their source there.
 
 ```bash
 # List every documented command and its summary (--all includes hidden commands)
@@ -123,7 +123,7 @@ anarchy theme set --help
 anarchy commands --json
 
 # Read a command's source to understand it
-cat $(which anarchy-theme-set)
+cat "$ANARCHY_PATH/bin/anarchy-theme-set"
 ```
 
 ### Command Groups
@@ -228,7 +228,7 @@ anarchy refresh hyprland
 ```bash
 anarchy update                  # Full system update
 anarchy version                 # Show Anarchy version
-anarchy-debug --no-sudo --print # Debug info (ALWAYS use these flags)
+anarchy debug --no-sudo --print # Debug info (ALWAYS use these flags)
 anarchy system lock             # Lock screen
 anarchy system shutdown         # Shutdown
 anarchy system reboot           # Reboot
@@ -237,13 +237,13 @@ anarchy system firmware         # Reboot into the BIOS/UEFI setup
 anarchy system tiny on          # Reboot into Tiny (until: anarchy system tiny off)
 ```
 
-**IMPORTANT:** Always run `anarchy-debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
+**IMPORTANT:** Always run `anarchy debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
 
 ## Troubleshooting
 
 ```bash
 # Get debug information (ALWAYS use these flags to avoid interactive prompts)
-anarchy-debug --no-sudo --print
+anarchy debug --no-sudo --print
 
 # Reset specific config to defaults
 anarchy refresh <app>

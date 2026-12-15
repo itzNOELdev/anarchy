@@ -87,6 +87,8 @@ Single source of truth for `ANARCHY_PATH` and dev-link-aware `PATH`. It:
 
 Sourced by `/etc/profile.d/anarchy.sh` (Bash login shells, after `/etc/profile.d/zz-anarchy.sh`), `/etc/zsh-ferret-overrides` (interactive zsh on Mink OS), `/usr/share/uwsm/env.d/10-anarchy` (Hyprland session via UWSM), and `default/shell/common/rc`.
 
+Interactive shells then take `$ANARCHY_PATH/bin` back off `PATH` (`default/shell/common/rc`): at a prompt only `anarchy` is there, and `/usr/bin/anarchy` runs the router of `$ANARCHY_PATH`, which puts its command directory back on `PATH` for the command it runs. The session, the shell, Hyprland and the commands themselves keep calling each other by name.
+
 `anarchy-dev-link` also writes `/etc/sudoers.d/anarchy-dev-path` (validated with `visudo -c` and removed by `anarchy-dev-unlink`) so `sudo anarchy-*` resolves commands in the linked checkout.
 
 ## First-run (`anarchy-provision-first-run`)

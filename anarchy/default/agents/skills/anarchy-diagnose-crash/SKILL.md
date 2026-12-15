@@ -108,9 +108,9 @@ silence notifications for **that one program**, and never run it unprompted. Say
 how to lift it in the same breath, so it is not a one-way door.
 
 ```bash
-anarchy-crash-mute '<program>'        # silence it
-anarchy-crash-mute '<program>' off    # let it speak again
-anarchy-crash-mute                    # list what is muted
+anarchy crash mute '<program>'        # silence it
+anarchy crash mute '<program>' off    # let it speak again
+anarchy crash mute                    # list what is muted
 ```
 
 Pass the `binary:` path from the crash facts, or the `process:` name where no

@@ -22,7 +22,7 @@ Common commands:
   anarchy theme set <name>    Apply a theme
   anarchy font list           List available fonts
   anarchy screenshot          Take a screenshot
-  anarchy-debug               Print debugging information
+  anarchy debug               Print debugging information
 
 Groups:
   agent          AI coding agents, their usage, and subscription accounts

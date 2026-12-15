@@ -20,7 +20,11 @@ install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,anarchy-logo.svg} "$DES
 rm -f /usr/bin/anarchy
 cat >/usr/bin/anarchy <<'ROUTER'
 #!/bin/bash
-exec /usr/share/anarchy/bin/anarchy "$@"
+# A checkout linked with `anarchy dev link` is the session's ANARCHY_PATH;
+# interactive shells keep its bin directory off PATH, so this is the way in.
+router="${ANARCHY_PATH:-/usr/share/anarchy}/bin/anarchy"
+[[ -x $router ]] || router=/usr/share/anarchy/bin/anarchy
+exec "$router" "$@"
 ROUTER
 chmod 0755 /usr/bin/anarchy
 printf '%s %s\n' "${SOURCE_SHA:-unknown}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$DEST/build-id"

@@ -42,9 +42,9 @@ The bug template asks for system details (CPU, GPU, Anarchy version), a descript
 anarchy version
 
 # Generate the diagnostic log (also written to /tmp/anarchy-debug.log)
-anarchy-debug --no-sudo --print
+anarchy debug --no-sudo --print
 
-# Interactive variant: with gh logged in, `anarchy-debug` offers to upload
+# Interactive variant: with gh logged in, `anarchy debug` offers to upload
 # the log as a secret gist and prints a shareable URL to include in the
 # issue.
 ```

@@ -30,9 +30,31 @@ test_common_loads() {
   pass "shared shell setup loads aliases and functions in $shell"
 }
 
+# At a prompt only the router is on PATH: the shared setup drops the command
+# directory, and the router hands it back to what it runs.
+test_prompt_path() {
+  local shell=$1
+  shift
+  local result
+  result=$(HOME="$work" TERM=dumb PATH="$ANARCHY_PATH/bin:/usr/bin:/bin" EDITOR="anarchy-launch-editor --inline" \
+    "$shell" "$@" -ic '
+    source "$ANARCHY_PATH/default/shell/common/rc"
+    command -v anarchy-theme-set >/dev/null && echo "listed"
+    echo "editor=$EDITOR"
+    "$ANARCHY_PATH/bin/anarchy" cmd present anarchy-theme-set && echo "router"
+  ' 2>/dev/null)
+  [[ $result != *listed* ]] || fail "$shell at a prompt has no anarchy-* commands on PATH" "$result"
+  [[ $result == *"editor=$ANARCHY_PATH/bin/anarchy-launch-editor --inline"* ]] ||
+    fail "$shell at a prompt names the editor launcher by path" "$result"
+  [[ $result == *router* ]] || fail "the router puts its commands back on PATH in $shell" "$result"
+  pass "$shell at a prompt keeps only the router on PATH"
+}
+
 test_common_loads bash --norc
+test_prompt_path bash --norc
 if command -v zsh >/dev/null; then
   test_common_loads zsh -f
+  test_prompt_path zsh -f
 else
   skip "shared shell setup in zsh (zsh unavailable)"
 fi

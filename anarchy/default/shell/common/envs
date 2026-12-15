@@ -1,11 +1,18 @@
-# Editor used by CLI
-export EDITOR="${EDITOR:-anarchy-launch-editor --inline}"
+# Editor used by CLI. The session names Anarchy's launcher by bare name, which
+# an interactive shell's PATH no longer finds (common/rc), so it is spelled out.
+case ${EDITOR:-} in
+  "" | "anarchy-launch-editor --inline") EDITOR="$ANARCHY_PATH/bin/anarchy-launch-editor --inline" ;;
+esac
+export EDITOR
 export SUDO_EDITOR="$EDITOR"
 
 # Used by terminal programs (like gh) to open URLs detached from the terminal
 # process tree. Shell-scoped on purpose: exporting BROWSER session-wide makes
 # xdg-settings refuse to change the default browser.
-export BROWSER="${BROWSER:-anarchy-launch-browser}"
+case ${BROWSER:-} in
+  "" | anarchy-launch-browser) BROWSER="$ANARCHY_PATH/bin/anarchy-launch-browser" ;;
+esac
+export BROWSER
 export BAT_THEME=ansi
 
 # Color man pages with bat
