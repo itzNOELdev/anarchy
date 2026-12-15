@@ -497,85 +497,13 @@ var GUARD_READERS = [
   "anarchy-toggle-nightlight --status"
 ]
 
-// Package and command presence account for most of what the guards ask, and
-// asked one at a time they are almost all fork: the shipped menu spends over
-// a second on them. Answer them inside the guard process instead. These
-// shadow the real commands for the batch only, so they have to agree with
-// them everywhere, including for no arguments at all (present is true of
+// Command presence accounts for most of what the guards ask, and asked one at
+// a time it is almost all fork. Answer it inside the guard process instead.
+// These shadow the real commands for the batch only, so they have to agree
+// with them everywhere, including for no arguments at all (present is true of
 // nothing, missing is not).
-//
-// `pacman -Q` resolves a name through what installed packages provide, not
-// just what they are called -- with gvim installed it reports `vim` as
-// present -- so the set has to carry provides too, or `install.editor.vim`
-// comes back and offers to install what is already there. A version
-// constraint (`bash>=1`) is not a name any set can answer, so it goes to
-// pacman itself; no shipped guard writes one.
-//
-// `pacman -Qi` wraps a long list across continuation lines whenever COLUMNS
-// is set in the environment, which a login shell may well have done, so the
-// parser follows the indented lines rather than reading the first one and
-// dropping half of what is installed.
-//
-// Building the set is most of the batch's runtime (~75ms of `-Qi` over a
-// thousand packages), yet it only changes when a transaction does. So it is
-// kept in $XDG_RUNTIME_DIR, stamped with the local database directory's
-// identity and change times: every install, removal and upgrade adds, removes
-// or renames a `name-version` entry there, which moves them. A set is stored
-// only from a build no transaction can have overlapped -- the same stamp
-// before and after, and no db.lck at either end -- so a half-written database
-// is never what gets remembered. The stamp and the set are read through one
-// descriptor, so a writer replacing the file mid-read cannot pair one stamp
-// with another set.
-//
-// A build that failed is used for this run, as before, but never stored:
-// only when both queries succeed does it end with a `/` line, which no
-// package name can contain.
-//
-// The database is wherever pacman.conf's DBPath puts it, so pacman-conf
-// names the directory the stamp and lock are read from; one that cannot be
-// named is never cached.
-function guardPackageSnapshot() {
-  var build = '{ set -o pipefail; pacman -Qq && LC_ALL=C pacman -Qi'
-    + " | awk '/^[A-Za-z]/ { provides = ($0 ~ /^Provides/); sub(/^[^:]*: /, \"\") }"
-    + ' provides && $0 != "None" { n = split($0, p, " ");'
-    + ' for (i = 1; i <= n; i++) { sub(/[<>=].*/, "", p[i]); print p[i] } }\' && echo /; } 2>/dev/null'
-  var stamp = 'stat -c "%d:%i:%.9Y:%.9Z" -- "$__anarchy_pkg_db/local" 2>/dev/null'
-
-  return '__anarchy_pkg_db=${ANARCHY_PACMAN_DB_PATH:-$(pacman-conf DBPath 2>/dev/null)} || __anarchy_pkg_db=""\n'
-    + '__anarchy_pkg_db=${__anarchy_pkg_db%/}\n'
-    + '__anarchy_pkg_cache=${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/anarchy-menu-packages}\n'
-    + '__anarchy_pkg_stamp=""\n'
-    + '[[ -z $__anarchy_pkg_db ]] || __anarchy_pkg_stamp=$(' + stamp + ') || __anarchy_pkg_stamp=""\n'
-    + '__anarchy_pkg_names=()\n'
-    + 'if [[ -n $__anarchy_pkg_cache && -n $__anarchy_pkg_stamp ]]'
-    + ' && { IFS= read -r __anarchy_pkg_line && [[ $__anarchy_pkg_line == "$__anarchy_pkg_stamp" ]]'
-    + ' && mapfile -t __anarchy_pkg_names; } 2>/dev/null <"$__anarchy_pkg_cache"; then :\n'
-    + 'else\n'
-    + '  __anarchy_pkg_names=()\n'
-    + '  [[ ! -e $__anarchy_pkg_db/db.lck ]] || __anarchy_pkg_stamp=""\n'
-    + '  mapfile -t __anarchy_pkg_names < <(' + build + ')\n'
-    + '  if ((${#__anarchy_pkg_names[@]})) && [[ ${__anarchy_pkg_names[-1]} == "/" ]]; then unset "__anarchy_pkg_names[-1]"; else __anarchy_pkg_stamp=""; fi\n'
-    + '  if [[ -n $__anarchy_pkg_cache && -n $__anarchy_pkg_stamp && ! -e $__anarchy_pkg_db/db.lck ]]'
-    + ' && [[ $(' + stamp + ') == "$__anarchy_pkg_stamp" ]]; then\n'
-    + '    { printf "%s\\n" "$__anarchy_pkg_stamp" "${__anarchy_pkg_names[@]}" >"$__anarchy_pkg_cache.$$"'
-    + ' && mv -f -- "$__anarchy_pkg_cache.$$" "$__anarchy_pkg_cache"; } 2>/dev/null'
-    + ' || rm -f -- "$__anarchy_pkg_cache.$$" 2>/dev/null || :\n'
-    + '  fi\n'
-    + 'fi\n'
-}
-
-function guardHelpers(guards) {
-  var pkgSnapshot = guards && guards.indexOf("anarchy-pkg-") >= 0
-    ? 'declare -A __anarchy_pkgs=()\n'
-      + guardPackageSnapshot()
-      + 'for __anarchy_pkg in "${__anarchy_pkg_names[@]}"; do __anarchy_pkgs[$__anarchy_pkg]=1; done\n'
-      + '__anarchy_pkg_has() { [[ -n ${__anarchy_pkgs[$1]-} ]] && return 0; '
-      + '[[ $1 == *[\\<\\>=]* ]] && { pacman -Q "$1" &>/dev/null; return; }; return 1; }\n'
-      + 'anarchy-pkg-present() { local p; for p in "$@"; do __anarchy_pkg_has "$p" || return 1; done; return 0; }\n'
-      + 'anarchy-pkg-missing() { local p; for p in "$@"; do __anarchy_pkg_has "$p" || return 0; done; return 1; }\n'
-    : ""
-  return pkgSnapshot
-    + 'anarchy-cmd-present() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 1; done; return 0; }\n'
+function guardHelpers() {
+  return 'anarchy-cmd-present() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 1; done; return 0; }\n'
     + 'anarchy-cmd-missing() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 0; done; return 1; }\n'
 }
 
@@ -587,7 +515,7 @@ function guardHelpers(guards) {
 // the plain substitution is left alone to run the real command.
 //
 // The readers are separate programs with nothing to share, so they all start
-// at once, before the package set is built, each on a process substitution
+// at once, each on a process substitution
 // of its own; the batch then reads each one's output in turn. Run one after
 // another they were a quarter of the batch. Reading to EOF and dropping the
 // trailing newlines is what `$(...)` does with the same output.
@@ -609,7 +537,7 @@ function guardPrelude(guards) {
       + value + "=${" + value + "%\"${" + value + "##*[!$'\\n']}\"}\n"
   }
 
-  return start + guardHelpers(guards) + collect
+  return start + guardHelpers() + collect
 }
 
 function guardReaderSlot(index) {

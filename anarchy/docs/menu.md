@@ -76,14 +76,8 @@ lines. The menu opens immediately on the previous evaluation's answers, so
 the batch's runtime is exactly how long a row can contradict the state it
 describes — which is why the batch works hard to be fast:
 
-- Package and command presence (`anarchy-pkg-present` and friends) are
-  answered in-process from one `pacman -Q` snapshot instead of a fork per
-  row. The snapshot resolves provides too, so gvim answers for vim. It is
-  stored in `$XDG_RUNTIME_DIR/anarchy-menu-packages`, stamped with the
-  pacman local database directory (under `pacman-conf DBPath`), and rebuilt by the first batch after any
-  install, removal, or upgrade moves that stamp; a build that overlapped a
-  transaction (`db.lck`) or whose queries failed is used once and never
-  stored.
+- Command presence (`anarchy-cmd-present` and `anarchy-cmd-missing`) is
+  answered in-process with `command -v` instead of a fork per row.
 - Commands that several rows read a value from — every Defaults > Browser row
   compares against `$(anarchy-default-browser)` — run once, with the captured
   answer substituted into each expression. The reader list is
