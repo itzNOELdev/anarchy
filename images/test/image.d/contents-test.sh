@@ -144,6 +144,20 @@ test_no_arch_tooling() {
   fi
 }
 
+# Every default in the image's mimeapps.list names a desktop file the image
+# installs, so opening a file never falls through to nothing.
+test_default_apps_installed() {
+  local missing
+  if missing=$(in_image 'sed -n "s/^[a-z][^=]*\/[^=]*=//p" /usr/share/applications/mimeapps.list |
+                           tr ";" "\n" | sort -u | while read -r app; do
+                             [[ -z $app || -f /usr/share/applications/$app ]] || echo "$app"
+                           done') && [[ -z $missing ]]; then
+    pass "every default app is installed"
+  else
+    fail "every default app is installed" "$missing"
+  fi
+}
+
 test_steam_only_in_gx() {
   local has_steam=0 want_steam=0
   in_image 'rpm -q steam >/dev/null' && has_steam=1
@@ -335,6 +349,7 @@ test_plymouth_theme_is_anarchy
 test_initramfs_has_anarchy_splash
 test_vendor_boot_units_present
 test_no_arch_tooling
+test_default_apps_installed
 test_steam_only_in_gx
 test_nvidia_overlay_only_in_nvidia_image
 test_flavour_base_kept

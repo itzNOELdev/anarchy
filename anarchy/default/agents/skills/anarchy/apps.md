@@ -12,8 +12,10 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Dictation | none (configured on setup) | `anarchy default dictation <voxtype\|hex>` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Stash | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Stash |
+| Images | imv | `xdg-mime default <app>.desktop image/png` (and the other image types) |
+| Video and audio | mpv | `xdg-mime default <app>.desktop video/mp4` (and the other media types) |
 | PDF | Papers | `xdg-mime default <app>.desktop application/pdf` |
-| Markdown | Typora / editor | `xdg-mime default <app>.desktop text/markdown` |
+| Markdown | the editor | `xdg-mime default <app>.desktop text/markdown` |
 | Email links | HEY web app | `xdg-mime default <app>.desktop x-scheme-handler/mailto` |
 
 Each `anarchy default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. `anarchy install terminal <name>` installs a terminal and switches to it; `anarchy install browser <name>` only installs, so change the browser with `anarchy default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `anarchy-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.

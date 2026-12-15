@@ -27,8 +27,9 @@ ANARCHY=(
   stash albino den rouse anarchy-nvim
 )
 
-# Default apps from ferret-pkgs and vendor repos.
-APPS=(ghostty foot kitty helium-drm brave-origin satty)
+# Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
+# mpv plays video and audio, Papers reads PDFs.
+APPS=(ghostty foot kitty helium-drm brave-origin satty imv mpv papers)
 
 # What the desktop's commands call.
 TOOLS=(
