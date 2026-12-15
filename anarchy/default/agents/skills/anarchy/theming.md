@@ -60,7 +60,7 @@ anarchy font set <name>         # Change the monospace font used everywhere
 anarchy font cjk [jp|kr|sc|tc|hk|default]  # Glyph forms for Chinese, Japanese, and Korean text
 ```
 
-`anarchy font list` shows installed Nerd Fonts; a new one comes from the menu's Install > Style > Font, or `anarchy install font <display-name> <package> <family>`.
+`anarchy font list` shows installed Nerd Fonts; a new one comes from the menu's Install > Style > Font, or `anarchy software install font-<name>` (`anarchy software list` names them).
 
 ## App Icons
 

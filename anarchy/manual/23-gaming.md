@@ -105,7 +105,7 @@ Install the [Moonlight client](https://github.com/moonlight-stream/moonlight-qt)
 
 If both machines are wired, the stream feels local. Set native resolution, 120Hz, and maximum bitrate, and you can play Windows-only games like Valorant or Call of Duty from your Anarchy desktop.
 
-You can also turn an Anarchy machine into the host by running `anarchy install service sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
+You can also turn an Anarchy machine into the host by running `anarchy software install sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
 
 ## Gaming Tools
 

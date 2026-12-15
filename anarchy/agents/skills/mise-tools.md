@@ -2,18 +2,15 @@
 
 Read this before adding a tool to Anarchy, or before changing how Anarchy uses mise.
 
-## Anarchy declares no mise tools
+## Where a tool goes
 
-mise manages the language runtimes a user sets up from _Install > Development_ (`anarchy-install-dev-env`), each one written to the user's own config with `mise use --global`. Anarchy installs nothing through mise on its own, and ships no tool declarations, lazy tools or auto-install stubs.
+The system image is read-only, so a tool is either part of the image or installed for the user. Pick by who needs it:
 
-Every other tool is a package in omacom/omarchy-pkgs, updated by `anarchy update` like the rest of the system:
+- A tool every user gets is part of the image: a Fedora or Mink package, or one built in `ferret-linux/packages`, added to `images/build_files/packages.sh` at the repository root. `anarchy update` updates it with the image, so the package turns off the tool's own updater (the mise RPM's `self-update` points at `bootc upgrade`).
+- Anything optional is an entry in `default/anarchy/software.json`, installed and removed by `anarchy-software` for the user who asks. The entry's `manager` picks the route: `mise` for language runtimes, `brew` for command-line tools, `flatpak` for desktop apps, and `installer` for a script under `default/anarchy/installers/`. [`docs/porting/software-routes.md`](../../../docs/porting/software-routes.md) says which route each kind of software takes.
+- A coding agent is an `installer` entry handled by `default/anarchy/installers/_ai-cli-common.sh`, which maps the agent's command to its source: an npm package through mise (`mise use --global npm:<package>`), a Homebrew formula, or the vendor's own installer. Add a new agent there and in `software.json`, under `install.ai.cli` and `remove.ai.cli` in the menu, in `anarchy-default-agent`, and in `anarchy-agent`.
 
-- A tool everyone gets goes in `install/anarchy-base.packages` (`uv`, `nodejs`, `playwright-cli`).
-- A coding agent is a package on the fast ring, which publishes each upstream release to every channel within the hour. It is installed explicitly, from _Install > AI > CLI_ or by picking it in the agents panel, through `anarchy-install-ai-cli`, which maps the agent's command to its package. Add a new agent there, under `install.ai.cli` and `remove.ai.cli` in the menu, in `anarchy-default-agent`, and in `anarchy-agent`.
-- Any other optional CLI goes under _Install > CLI_ and _Remove > CLI_ (GitHub, Hunk, Basecamp, Cloudflare, HEY); gh also comes with _Setup > Git_.
-- A package turns off the tool's own updater, since pacman owns updates.
-
-Don't split a kind of tool between mise and packages, and don't add a mise declaration to get a tool installed.
+mise writes only to the user's global config (`mise use --global`), so every tool it installs is the user's own. Anarchy ships no mise tool declarations, lazy tools or auto-install stubs, and doesn't split a kind of tool between mise and another route.
 
 ## What Anarchy still asks of mise
 
@@ -24,4 +21,4 @@ Account switching for `claude`, `codex` and `grok` is Anarchy's own, not mise's:
 
 ## Leave the user's config alone
 
-`~/.config/mise/config.toml` is the user's. Anarchy writes to it only when the user asks for a runtime from _Install > Development_, and a migration may hand a tool Anarchy no longer ships to it, so the tool keeps working as the user's own.
+`~/.config/mise/config.toml` is the user's. Anarchy writes to it only when the user installs a runtime or agent through `anarchy software` or the menu's Install section.

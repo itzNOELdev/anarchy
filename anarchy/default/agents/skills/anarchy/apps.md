@@ -37,22 +37,15 @@ Run either without arguments for an interactive prompt. To put one on a key, use
 
 ## Installing and Removing Software
 
-```bash
-anarchy pkg add <pkg...>          # From the Arch and Anarchy repos
-anarchy pkg aur add <pkg...>      # From the AUR
-anarchy pkg drop <pkg...>         # Remove packages
-anarchy pkg install / pkg remove  # Fuzzy pickers for browsing what to add or remove
-```
-
-Curated installers set an app up the Anarchy way (theme, defaults, launcher), and most have a matching `anarchy remove ...`:
+The system image is read-only and updated as a whole by `anarchy update`, so software outside it goes where the user owns it. `anarchy software` installs and removes the curated catalog through each entry's supported route, setting the app up the Anarchy way (theme, defaults, launcher):
 
 ```bash
-anarchy install browser firefox
-anarchy install editor vscode          # Also helix, zed, emacs
-anarchy install dev-env ruby           # node, python, go, rust, elixir, ... (via mise)
-anarchy install service tailscale      # Also 1password, dropbox, signal, nordvpn, sunshine, ...
-anarchy install gaming steam           # Also epic, lutris, heroic, retroarch, geforce-now, xbox-cloud, ...
-anarchy install docker dbs             # A database in Docker
+anarchy software list                  # Every entry and whether it is installed
+anarchy software install firefox       # Flatpak from Flathub, in user scope
+anarchy software install ruby          # Runtimes through mise; also node, python, go, rust, ...
+anarchy software install gh            # Command-line tools through Homebrew
+anarchy software install tailscale     # Upstream installers; also 1password, steam, sunshine, ...
+anarchy software remove firefox        # Removes the app and keeps its data
 ```
 
-`anarchy install --help` and `anarchy remove --help` list them all; the menu's Install and Remove sections hold the same.
+The menu's Install and Remove sections hold the same entries. Software the catalog lacks comes from the same places directly: `flatpak install --user flathub <app-id>` for desktop apps, `brew install <formula>` for command-line tools, and `mise use -g <tool>` for runtimes. Never `dnf install`: it cannot change the image, and `rpm-ostree install` layering is not how Anarchy adds software.

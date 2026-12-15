@@ -144,8 +144,7 @@ Run `anarchy --help` for the full list. The most common groups:
 | `anarchy device` | Touchpad, touchscreen, keyboard top row | `anarchy device touchpad off` |
 | `anarchy plugin` | Manage/clone shell plugins | `anarchy plugin clone anarchy.clock` |
 | `anarchy hook` | Install automation hooks | `anarchy hook install theme-set <script>` |
-| `anarchy install` / `remove` | Curated software installers | `anarchy install browser firefox` |
-| `anarchy pkg` | Package management | `anarchy pkg add <pkg>` |
+| `anarchy software` | Optional software through Flatpak, Mise, Homebrew or upstream installers | `anarchy software install firefox` |
 | `anarchy webapp` / `tui` | Launchers for web apps and terminal apps | `anarchy webapp install` |
 | `anarchy launch` | Launch apps | `anarchy launch browser` |
 | `anarchy capture` | Screenshots, recordings, OCR, QR | `anarchy capture screenshot` |
@@ -272,7 +271,7 @@ When user requests system changes:
 2. **Is it a config edit?** Edit in `~/.config/`, never `/usr/share/anarchy/`
 3. **Is it a theme customization?** Follow [`theming.md`](theming.md); overlay or fork into `~/.config/anarchy/themes/`, never edit a stock theme
 4. **Is it automation?** Follow [`hooks.md`](hooks.md); use `anarchy hook install` and the hook `.d` directories
-5. **Is it a package install?** Prefer a curated `anarchy install ...` when one exists, else `anarchy pkg add <pkgs...>` (or `anarchy pkg aur add <pkgs...>` for AUR-only packages); see [`apps.md`](apps.md)
+5. **Is it a software install?** Use `anarchy software install <id>` when the catalog has it (`anarchy software list`), else Flatpak for desktop apps, Homebrew for command-line tools or Mise for runtimes. The system image is read-only, so never `dnf install`; see [`apps.md`](apps.md)
 6. **Is it which app opens something?** Use `anarchy default ...` or `xdg-mime`; see [`apps.md`](apps.md)
 7. **Is it an environment variable?** `~/.bashrc` for terminals, `~/.config/uwsm/env.d/` for the desktop; see [`system.md`](system.md)
 8. **Is it built-in shell/plugin code?** Follow [`shell.md`](shell.md); clone it with `anarchy plugin clone`, never edit the packaged copy
@@ -304,7 +303,7 @@ This skill intentionally does not cover Anarchy source development. Do not use t
 - "Make windows square" -> `anarchy hyprland corners sharp`
 - "Turn on night light" -> `anarchy toggle nightlight` (for a schedule, see `system.md`: hyprsunset must also be started from `autostart.lua`)
 - "Make Firefox my default browser" -> `anarchy default browser firefox` (installs it first if it's missing)
-- "Use Ghostty instead of foot" -> `anarchy install terminal ghostty` (installs it and makes it the default)
+- "Use Ghostty instead of foot" -> `anarchy default terminal ghostty` (Ghostty is part of the image)
 - "Open PDFs in another app" -> `xdg-mime default <app>.desktop application/pdf`
 - "Add YouTube as an app" -> `anarchy webapp install "YouTube" https://youtube.com <icon-url>`
 - "Show a 12-hour clock" -> `anarchy bar set anarchy.clock format "h:mm AP"`

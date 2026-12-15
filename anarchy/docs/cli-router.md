@@ -21,10 +21,10 @@ group `theme` and name `set`, with remaining hyphens becoming spaces
 Every command registers two routes: the canonical route `anarchy <group>
 <name>` after metadata overrides, and the filename route with *all* hyphens
 turned to spaces. When metadata moves nothing, they are the same route. When it
-does, both keep working — `# anarchy:name=gaming xbox-cloud` on
-`anarchy-install-gaming-xbox-cloud` keeps the hyphen inside the name, so
-`anarchy install gaming xbox-cloud` is canonical while the filename route
-`anarchy install gaming xbox cloud` still resolves. An explicitly *empty* `#
+does, both keep working — `# anarchy:name=about-animation` on
+`anarchy-branding-about-animation` keeps the hyphen inside the name, so
+`anarchy branding about-animation` is canonical while the filename route
+`anarchy branding about animation` still resolves. An explicitly *empty* `#
 anarchy:name=` makes a command the root of its group: `anarchy-menu-share` sets
 `group=share` and an empty name, so its canonical route is `anarchy share`
 while `anarchy menu share` remains as the filename route. Alias routes register
