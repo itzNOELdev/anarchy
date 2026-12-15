@@ -129,8 +129,8 @@ setsid_argv=$(<"$setsid_calls")
   fail "launch-editor separates a graphical editor path from editor options" "$setsid_argv"
 pass "launch-editor separates a graphical editor path from editor options"
 
-# Neovim is the default without a saved choice, and Plain runs inline for $EDITOR
-# or falls back to vi without a display or with --terminal.
+# Neovim is the default without a saved choice, and a window editor opens as
+# an app, or falls back to vi without a display or with --terminal.
 rm -f "$fake_home/.local/state/anarchy/defaults/editor"
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/anarchy-launch-editor" --inline -cquit
@@ -138,27 +138,15 @@ editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<-->\n<-cquit>' ]] ||
   fail "launch-editor runs Neovim inline as the default editor" "$editor_argv"
 
-printf 'plain\n' >"$fake_home/.local/state/anarchy/defaults/editor"
-cat >"$mock_bin/plain" <<'STUB'
-#!/bin/bash
-
-: "${ANARCHY_TEST_EDITOR_CALLS:?}"
-printf '<plain>\n' >"$ANARCHY_TEST_EDITOR_CALLS"
-printf '<%s>\n' "$@" >>"$ANARCHY_TEST_EDITOR_CALLS"
-STUB
-chmod +x "$mock_bin/plain"
-
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
-  "$ROOT/bin/anarchy-launch-editor" --inline -cquit
-editor_argv=$(<"$editor_calls")
-[[ $editor_argv == $'<plain>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor runs Plain inline for \$EDITOR" "$editor_argv"
+printf 'zed\n' >"$fake_home/.local/state/anarchy/defaults/editor"
+printf '#!/bin/bash\n' >"$mock_bin/zed"
+chmod +x "$mock_bin/zed"
 
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_SETSID_CALLS="$setsid_calls" \
   "$ROOT/bin/anarchy-launch-editor" -cquit
 setsid_argv=$(<"$setsid_calls")
-[[ $setsid_argv == $'<uwsm-app>\n<-->\n<plain>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor opens Plain as an app when not inline" "$setsid_argv"
+[[ $setsid_argv == $'<uwsm-app>\n<-->\n<zed>\n<-->\n<-cquit>' ]] ||
+  fail "launch-editor opens a window editor as an app" "$setsid_argv"
 
 cat >"$mock_bin/vi" <<'STUB'
 #!/bin/bash
@@ -173,7 +161,7 @@ env -u WAYLAND_DISPLAY HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCH
   "$ROOT/bin/anarchy-launch-editor" --inline -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<vi>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor uses vi for Plain without a display" "$editor_argv"
+  fail "launch-editor uses vi for a window editor without a display" "$editor_argv"
 
 # --terminal keeps the edit in the calling terminal: a window editor gives way
 # to vi, while a terminal editor is kept.
@@ -181,7 +169,7 @@ HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANA
   "$ROOT/bin/anarchy-launch-editor" --terminal -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<vi>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor --terminal uses vi in place of Plain" "$editor_argv"
+  fail "launch-editor --terminal uses vi in place of a window editor" "$editor_argv"
 
 printf 'nvim\n' >"$fake_home/.local/state/anarchy/defaults/editor"
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
@@ -190,7 +178,7 @@ editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<-->\n<-cquit>' ]] ||
   fail "launch-editor --terminal keeps a terminal editor inline" "$editor_argv"
 rm -f "$mock_bin/vi" "$fake_home/.local/state/anarchy/defaults/editor"
-pass "launch-editor defaults to Plain, inline for \$EDITOR, and vi without a display or with --terminal"
+pass "launch-editor defaults to Neovim, opens a window editor as an app, and uses vi without a display or with --terminal"
 
 hook_calls="$test_tmp/hook-calls"
 hook_home="$test_tmp/hook-home"
