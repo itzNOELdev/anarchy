@@ -70,19 +70,19 @@ assertEqual(
 
 // A command that knows what its pkexec is for labels the prompt for that
 // program once, within its minute; any other prompt keeps its own.
-const pacman = "Authentication is needed to run `/usr/bin/pacman' as the super user"
-const expected = { program: '/usr/bin/pacman', label: 'Authorize installing ChatGPT Desktop', until: 1000 }
-assertEqual(polkit.expectedLabel(pacman, expected, 500), 'Authorize installing ChatGPT Desktop', 'a prompt for the program a command expected says what it asked')
+const dnf = "Authentication is needed to run `/usr/bin/dnf' as the super user"
+const expected = { program: '/usr/bin/dnf', label: 'Authorize installing ChatGPT Desktop', until: 1000 }
+assertEqual(polkit.expectedLabel(dnf, expected, 500), 'Authorize installing ChatGPT Desktop', 'a prompt for the program a command expected says what it asked')
 assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/true' as the super user", expected, 500), '', 'a prompt for another program keeps its own label')
 assertEqual(polkit.expectedLabel('Authentication is required to change system settings', expected, 500), '', 'a prompt that names no program keeps its own label')
-assertEqual(polkit.expectedLabel(pacman, expected, 1001), '', 'a label not used within its minute is dropped')
-assertEqual(polkit.expectedLabel(pacman, null, 500), '', 'with nothing expected a prompt keeps its own label')
-const longLine = '/usr/bin/pacman -S --noconfirm valkey redis-cli sidekiq-dashboard postgresql-libs'
+assertEqual(polkit.expectedLabel(dnf, expected, 1001), '', 'a label not used within its minute is dropped')
+assertEqual(polkit.expectedLabel(dnf, null, 500), '', 'with nothing expected a prompt keeps its own label')
+const longLine = '/usr/bin/dnf install -y valkey redis-cli sidekiq-dashboard postgresql-libs libpq-devel'
 const cutPrompt = "Authentication is needed to run `" + longLine.slice(0, 38) + ' ... ' + longLine.slice(-37) + "' as the super user"
 assertEqual(polkit.expectedLabel(cutPrompt, { program: longLine, label: 'Claude needs to install Valkey', until: 1000 }, 500), 'Claude needs to install Valkey', 'a long command line expected whole matches the prompt that cuts it')
-assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/pacman -S valkey' as the super user", { program: 'pacman -S valkey', label: 'Install Valkey', until: 1000 }, 500), 'Install Valkey', 'a bare program name matches the resolved path in the prompt')
-assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/unpacman -S valkey' as the super user", { program: 'pacman -S valkey', label: 'Install Valkey', until: 1000 }, 500), '', 'a bare program name does not match a different program suffix')
-assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/echo /usr/bin/pacman -S valkey' as the super user", { program: 'pacman -S valkey', label: 'Install Valkey', until: 1000 }, 500), '', 'a bare program name does not match when appearing inside arguments')
+assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/dnf install valkey' as the super user", { program: 'dnf install valkey', label: 'Install Valkey', until: 1000 }, 500), 'Install Valkey', 'a bare program name matches the resolved path in the prompt')
+assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/undnf install valkey' as the super user", { program: 'dnf install valkey', label: 'Install Valkey', until: 1000 }, 500), '', 'a bare program name does not match a different program suffix')
+assertEqual(polkit.expectedLabel("Authentication is needed to run `/usr/bin/echo /usr/bin/dnf install valkey' as the super user", { program: 'dnf install valkey', label: 'Install Valkey', until: 1000 }, 500), '', 'a bare program name does not match when appearing inside arguments')
 const longExe = '/usr/share/anarchy/bin/anarchy-setup-security-fingerprint-enroll enroll right-index-finger'
 const cutExePrompt = "Authentication is needed to run `" + longExe.slice(0, 38) + ' ... ' + longExe.slice(-37) + "' as the super user"
 assertEqual(
@@ -97,7 +97,7 @@ assertEqual(
   '',
   'a bare program name cut inside the executable still rejects a different program prefix'
 )
-assertEqual(polkit.promptProgram(pacman), '/usr/bin/pacman', 'a pkexec prompt names the program it runs, which a label never hides')
+assertEqual(polkit.promptProgram(dnf), '/usr/bin/dnf', 'a pkexec prompt names the program it runs, which a label never hides')
 assertEqual(polkit.promptProgram("Authentication is needed to run `/usr/bin/sh -c echo it's' as the super user"), "/usr/bin/sh -c echo it's", 'a command line holding a quote is read up to the quote that closes it')
 assertEqual(JSON.stringify(polkit.parseRequester('claude\tClaude\t0\n')), JSON.stringify({ mark: 'claude', name: 'Claude', light: false }), 'parseRequester reads mark, display name, and light flag')
 assertEqual(JSON.stringify(polkit.parseRequester('codex\tCodex\t1\n')), JSON.stringify({ mark: 'codex', name: 'Codex', light: true }), 'parseRequester preserves the light-variant flag')
@@ -221,8 +221,8 @@ const makeScope = () => {
   // syncing on isActive must not consume expected before beginFlow takes it.
   const s = makeScope()
   s.currentLabel = ''
-  s.polkitAgent.flow.message = pacman
-  s.expected = { program: '/usr/bin/pacman', label: 'Install Valkey', until: Date.now() + 60000 }
+  s.polkitAgent.flow.message = dnf
+  s.expected = { program: '/usr/bin/dnf', label: 'Install Valkey', until: Date.now() + 60000 }
   s.onAgentActiveChanged(true)
   s.beginFlow()
   assertEqual(s.currentLabel, 'Install Valkey', 'beginFlow preserves an expected label even after isActive fires first')
@@ -312,7 +312,7 @@ requester() {
   ANARCHY_PROC_ROOT="$proc_dir" python3 "$ROOT/shell/plugins/polkit/requester.py" "$1"
 }
 
-long=(/usr/bin/pacman -S --noconfirm valkey redis-cli sidekiq-dashboard postgresql-libs)
+long=(/usr/bin/dnf install -y valkey redis-cli sidekiq-dashboard postgresql-libs libpq-devel)
 fake_process 100 1 claude "$uid"
 fake_process 101 100 bash "$uid"
 fake_process 102 101 pkexec "$uid" --disable-internal-agent "${long[@]}"
@@ -330,7 +330,7 @@ pass "polkit names no agent for a pkexec from a terminal"
 
 rm -rf "${proc_dir:?}"/*
 fake_process 100 1 claude "$uid"
-fake_process 101 100 pkexec "$uid" /usr/bin/pacman -Syu
+fake_process 101 100 pkexec "$uid" /usr/bin/dnf upgrade
 [[ -z $(requester "/usr/bin/rm -rf /srv") ]] || fail "polkit names no agent when no pkexec runs the prompt's command line"
 pass "polkit names no agent when no pkexec runs the prompt's command line"
 
@@ -361,10 +361,10 @@ rm -rf "${proc_dir:?}"/*
 fake_process 100 1 claude "$uid"
 fake_process 101 100 pkexec "$uid" /usr/bin/true
 fake_process 200 1 codex "$uid"
-fake_process 201 200 pkexec "$uid" /usr/bin/pacman -Syu
+fake_process 201 200 pkexec "$uid" /usr/bin/dnf upgrade
 fake_process 300 1 grok 4242
-fake_process 301 300 pkexec 4242 /usr/bin/pacman -Syu
-[[ $(requester "/usr/bin/pacman -Syu") == $'codex\tCodex\t1' ]] || fail "polkit picks the pkexec that runs the prompt's command line, of this user"
+fake_process 301 300 pkexec 4242 /usr/bin/dnf upgrade
+[[ $(requester "/usr/bin/dnf upgrade") == $'codex\tCodex\t1' ]] || fail "polkit picks the pkexec that runs the prompt's command line, of this user"
 pass "polkit picks the pkexec that runs the prompt's command line, of this user"
 
 rm -rf "${proc_dir:?}"/*
