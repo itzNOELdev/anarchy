@@ -117,7 +117,7 @@ Use these instead of raw shell commands:
 - `anarchy-cmd-missing` / `anarchy-cmd-present` - check for commands
 - `anarchy-software` - install and remove optional software through the catalog in `default/anarchy/software.json` (Flatpak, Homebrew, mise or an installer, as each entry says); the image's own packages are changed in `images/`, never at runtime
 - `anarchy-notification-send` - send desktop notifications; do not call `notify-send` directly
-- `anarchy-hw-asus-rog` - detect ASUS ROG hardware (and similar `hw-*` commands)
+- `anarchy-hw-laptop` - detect a laptop (and similar `hw-*` commands)
 
 Commands installed by Anarchy's default package set are runtime invariants. Invoke them directly; do not add defensive `anarchy-cmd-present` / `anarchy-cmd-missing` checks around them. Use command-presence helpers only for genuinely optional dependencies or code that can run before the default package set is installed.
 

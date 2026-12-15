@@ -82,10 +82,6 @@ cat > "$test_tmp/bin/systemctl" <<'SH'
 printf '%s %s\n' "${0##*/}" "$*" >> "$DICTATION_LOG"
 exit "${SERVICE_EXIT:-0}"
 SH
-cat > "$test_tmp/bin/anarchy-hw-vulkan" <<'SH'
-#!/bin/bash
-exit 1
-SH
 cat > "$test_tmp/bin/gum" <<'SH'
 #!/bin/bash
 exit "${CONFIRM_EXIT:-0}"

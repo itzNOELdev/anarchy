@@ -131,12 +131,11 @@ assert_output_contains "restart group includes inferred commands" "$output" "ana
 assert_output_contains "restart group includes all restart commands" "$output" "anarchy restart wifi"
 
 output=$("$CLI" hw --help)
-assert_output_contains "hardware group help renders" "$output" "anarchy hw asus rog"
+assert_output_contains "hardware group help renders" "$output" "anarchy hw dell xps haptic touchpad"
 assert_output_contains "hardware group includes touchpad" "$output" "anarchy hw touchpad"
 
-output=$("$CLI" hw asus)
-assert_output_contains "partial hardware prefix renders matching commands" "$output" "anarchy hw asus rog"
-assert_output_contains "partial hardware prefix includes nested match" "$output" "anarchy hw asus zenbook ux5406aa"
+output=$("$CLI" hw dell)
+assert_output_contains "partial hardware prefix renders nested matching commands" "$output" "anarchy hw dell xps haptic touchpad"
 
 # anarchy-agent takes only flags, so a word after it names the account
 # commands rather than reaching the agent launcher.

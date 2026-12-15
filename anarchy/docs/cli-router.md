@@ -15,7 +15,7 @@ When `bin/anarchy` runs outside `/usr/bin` (for example, in a dev-linked checkou
 
 The stem after `anarchy-` splits at the first hyphen: `anarchy-theme-set` gets
 group `theme` and name `set`, with remaining hyphens becoming spaces
-(`anarchy-hw-asus-rog` → group `hw`, name `asus rog`). A single-segment stem
+(`anarchy-hw-laptop-closed` → group `hw`, name `laptop closed`). A single-segment stem
 (`anarchy-update`) is the root command of its own group, with an empty name.
 
 Every command registers two routes: the canonical route `anarchy <group>
@@ -80,7 +80,7 @@ with child commands shows the group help.
 
 Dispatch is `exec`: the router process is replaced, the binary sees only the leftover arguments, and the exit code is the binary's own. The router itself exits 127 for unknown routes or missing binaries, and 1 for a bare command missing its required arguments, after showing its help. A bare group showing its help, and an explicit `--help`, exit 0.
 
-When nothing resolves, the router tries a prefix listing — `anarchy hw asus`
+When nothing resolves, the router tries a prefix listing — `anarchy hw dell`
 prints every command whose usage starts with that prefix — and otherwise
 errors with a "did you mean" suggestion (a known route extending the first
 word) and a pointer to `anarchy commands --all`.
