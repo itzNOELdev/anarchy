@@ -21,10 +21,10 @@ fi
 # Get basic disk information
 size=$(lsblk -dno SIZE "$drive" 2>/dev/null | tr -d '[:space:]')
 
-# lsblk glues the unit to the number ("476.9G"); write the number with the
-# language's decimal separator and digits.
-if [[ $size =~ ^([0-9]+([.,][0-9]+)?)([A-Za-z]*)$ ]] && number=$(anarchy-i18n --number "${BASH_REMATCH[1]/,/.}"); then
-  size="$number${BASH_REMATCH[3]}"
+# lsblk glues the unit to the number ("476.9G") and may write a decimal
+# comma under the session's locale; the text around it is English.
+if [[ $size =~ ^([0-9]+([.,][0-9]+)?)([A-Za-z]*)$ ]]; then
+  size="${BASH_REMATCH[1]/,/.}${BASH_REMATCH[3]}"
 fi
 
 vendor=$(lsblk -dno VENDOR "$root_drive" 2>/dev/null | sed 's/ *$//')

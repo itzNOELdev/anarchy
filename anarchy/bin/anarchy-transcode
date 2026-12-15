@@ -182,8 +182,8 @@ main() {
     fi
   fi
 
-  # Picture qualities are words, so the menu shows them in the Anarchy language
-  # and maps the pick back to the value the transcoder takes.
+  # Picture qualities are words, so the menu shows them from the catalog and
+  # maps the pick back to the value the transcoder takes.
   local high medium low choice
   high=$(anarchy-i18n transcode.qualityHigh)
   medium=$(anarchy-i18n transcode.qualityMedium)

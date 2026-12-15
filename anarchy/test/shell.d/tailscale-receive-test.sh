@@ -137,13 +137,6 @@ pass "taildrop receive ignores downloads that arrive while it waits"
   fail "taildrop receive empties its staging directory" "$(ls -A "$downloads/.anarchy-taildrop")"
 pass "taildrop receive empties its staging directory"
 
-# Keep upstream's localized title and save location.
-printf 'da\n' >"$WORKDIR/language"
-printf 'png' >"$WORKDIR/outbox/Translated Image.png"
-receive 1 env ANARCHY_LANGUAGE_FILE="$WORKDIR/language"
-assert_notification "$downloads/Translated Image.png" "Modtaget Translated Image.png" "Gemt til $downloads"
-pass "taildrop receive preserves localized notifications"
-
 # A save location under HOME reads as ~, not the expanded path.
 printf 'png' >"$WORKDIR/outbox/home.png"
 receive 1 env HOME="$WORKDIR"

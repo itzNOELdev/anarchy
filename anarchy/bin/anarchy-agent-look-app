@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # anarchy:summary=Screenshot a desktop program an agent built, then close it
-# anarchy:args=[--keys "Down Return"] [--theme <name|dir>] [--language <code>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]
-# anarchy:examples=anarchy agent look app -- ./build/tally | anarchy agent look app --keys "N" -- ./build/tally | anarchy agent look app --theme catppuccin-latte --language ar -- ./build/tally
+# anarchy:args=[--keys "Down Return"] [--theme <name|dir>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]
+# anarchy:examples=anarchy agent look app -- ./build/tally | anarchy agent look app --keys "N" -- ./build/tally | anarchy agent look app --theme catppuccin-latte -- ./build/tally
 
 # An Anarchy app started from the anarchy-make-app scaffold draws itself offscreen
 # when ANARCHY_LOOK_SCREENSHOT names a file: it presses the keys in
@@ -14,19 +14,17 @@
 # blocking its shell forever. Prints the screenshot's path and whatever the
 # program printed.
 #
-# --theme and --language show a scaffolded app in another theme or language
-# without changing the user's: it runs in a throwaway home holding only the
-# theme's colors.toml and the language file, which is all the template's
-# Theme and Translator read from the home.
+# --theme shows a scaffolded app in another theme without changing the
+# user's: it runs in a throwaway home holding only the theme's colors.toml,
+# which is all the template's Theme reads from the home.
 
 set -uo pipefail
 
-keys="" after=2 size="" out="" theme="" language=""
+keys="" after=2 size="" out="" theme=""
 while (( $# )) && [[ $1 != "--" ]]; do
   case $1 in
     --keys) keys=$2; shift 2 ;;
     --theme) theme=$2; shift 2 ;;
-    --language) language=$2; shift 2 ;;
     --after) after=$2; shift 2 ;;
     --size) size=$2; shift 2 ;;
     --out) out=$2; shift 2 ;;
@@ -43,7 +41,7 @@ if [[ -n $size && ! $size =~ ^[0-9]+x[0-9]+$ ]]; then
   exit 2
 fi
 if (( $# == 0 )); then
-  echo "Usage: anarchy agent look app [--keys \"Down Return\"] [--theme <name|dir>] [--language <code>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]" >&2
+  echo "Usage: anarchy agent look app [--keys \"Down Return\"] [--theme <name|dir>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]" >&2
   exit 2
 fi
 
@@ -62,10 +60,6 @@ if [[ -n $theme ]]; then
     echo "No theme $theme with a colors.toml: pass a theme's name or its directory." >&2
     exit 2
   fi
-fi
-if [[ -n $language && ! $language =~ ^[a-z]{2,3}(-[A-Za-z0-9]+)?$ ]]; then
-  echo "--language takes a language code, like da or pt-BR" >&2
-  exit 2
 fi
 [[ -n $out ]] || out=$(mktemp --suffix=.png -p "${TMPDIR:-/tmp}" look-XXXXXX)
 rm -f "$out"
@@ -95,16 +89,10 @@ fi
 # open a focused window on the user's desktop.
 if grep -qa ANARCHY_LOOK_SCREENSHOT "$(type -P -- "$1")" 2>/dev/null; then
   home=$HOME
-  if [[ -n $theme || -n $language ]]; then
-    # What isn't asked for comes from the user's own theme and language.
+  if [[ -n $theme ]]; then
     home=$(mktemp -d)
-    mkdir -p "$home/.local/state/anarchy/current/theme" "$home/.config/anarchy"
-    cp "${colors:-$HOME/.local/state/anarchy/current/theme/colors.toml}" "$home/.local/state/anarchy/current/theme/colors.toml" 2>/dev/null
-    if [[ -n $language ]]; then
-      echo "$language" >"$home/.config/anarchy/language"
-    else
-      cp "$HOME/.config/anarchy/language" "$home/.config/anarchy/language" 2>/dev/null
-    fi
+    mkdir -p "$home/.local/state/anarchy/current/theme"
+    cp "$colors" "$home/.local/state/anarchy/current/theme/colors.toml" 2>/dev/null
   fi
   # The program is resolved before HOME changes, so a command found through
   # the user's PATH still runs.
@@ -123,8 +111,8 @@ if grep -qa ANARCHY_LOOK_SCREENSHOT "$(type -P -- "$1")" 2>/dev/null; then
 fi
 
 # Not a scaffolded app, or one without the hook: capture its window on screen.
-if [[ -n $theme || -n $language ]]; then
-  echo "This program can't be shown in another theme or language: --theme and --language need the ANARCHY_LOOK_SCREENSHOT handling in the anarchy-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
+if [[ -n $theme ]]; then
+  echo "This program can't be shown in another theme: --theme needs the ANARCHY_LOOK_SCREENSHOT handling in the anarchy-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
   rm -f "$log"
   exit 2
 fi

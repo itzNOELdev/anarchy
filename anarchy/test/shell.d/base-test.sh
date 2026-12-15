@@ -19,12 +19,6 @@ export ROOT
 export ANARCHY_PATH=$ROOT
 export PATH="$ROOT/bin:$PATH"
 
-# Commands print user-facing text in the language picked under Setup >
-# Language, so pin tests to English (a missing file means English) rather than
-# whatever the machine running them is set to. Tests of other languages point
-# this at a file of their own.
-export ANARCHY_LANGUAGE_FILE=$ROOT/test/.no-language
-
 # Tests point HOME at a scratch directory, but a desktop session also exports
 # the XDG base directories, which would keep pointing at the real home: a
 # migration under test would then edit or delete the user's own files. Unset,

@@ -161,14 +161,6 @@ unlimited_output=$(ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/b
 grep -Fx $'time\t1h 30m' <<<"$unlimited_output" >/dev/null || fail "time to full ignores another battery's charge limit" "$unlimited_output"
 pass "battery status times charging to its own battery's limit"
 
-# The status line and its durations follow the Anarchy language.
-echo "da" >"$tmp_dir/language"
-danish_output=$(ANARCHY_LANGUAGE_FILE="$tmp_dir/language" ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/anarchy-battery-status")
-[[ $danish_output == "Batteri 40%  ·  1 t 30 min til fuld  ·  "* ]] || fail "battery status reads in the Anarchy language" "$danish_output"
-danish_time=$(ANARCHY_LANGUAGE_FILE="$tmp_dir/language" ANARCHY_POWER_SUPPLY_PATH="$hold_dir/power" PATH="$hold_dir/bin:$PATH" "$ROOT/bin/anarchy-battery-status" --shell)
-grep -Fx $'time\t1 t 30 min' <<<"$danish_time" >/dev/null || fail "battery status durations follow the Anarchy language" "$danish_time"
-pass "battery status reads in the Anarchy language"
-
 # A full battery says so, with no time to count and no 0W draw.
 cat >"$hold_dir/bin/upower" <<'STUB'
 #!/bin/bash

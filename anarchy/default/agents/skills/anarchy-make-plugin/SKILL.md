@@ -1,7 +1,7 @@
 ---
 name: anarchy-make-plugin
 description: >
-  Make a new plugin for the Anarchy shell: a bar widget, a popup card, or a keyboard-driven panel, written in QML in ~/.config/anarchy/plugins/<username>.<name>/, following the theme, the language and the shell's motion, checked with anarchy agent look plugin, and put on the bar. Also for writing QML in a cloned built-in plugin. Use when asked to make, build, or write a plugin, widget, bar indicator, or panel. Moving, adding, or removing existing widgets on the bar, and idle or lock settings, belong to the anarchy skill. Triggers: make a plugin, new widget, bar widget, show X in the bar, Quickshell, QML plugin, popup, panel.
+  Make a new plugin for the Anarchy shell: a bar widget, a popup card, or a keyboard-driven panel, written in QML in ~/.config/anarchy/plugins/<username>.<name>/, following the theme and the shell's motion, checked with anarchy agent look plugin, and put on the bar. Also for writing QML in a cloned built-in plugin. Use when asked to make, build, or write a plugin, widget, bar indicator, or panel. Moving, adding, or removing existing widgets on the bar, and idle or lock settings, belong to the anarchy skill. Triggers: make a plugin, new widget, bar widget, show X in the bar, Quickshell, QML plugin, popup, panel.
 ---
 
 # Making an Anarchy Shell Plugin
@@ -41,14 +41,12 @@ BarWidget {
 
   property int count: 0
 
-  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
-
   WidgetButton {
     id: button
     anchors.fill: parent
     bar: root.bar
     text: String(root.count)
-    tooltipText: strings.t("tooltip")
+    tooltipText: "Click to count, right-click to reset"
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.RightButton) { root.count = 0 } else { root.count++ }
     }
@@ -95,7 +93,7 @@ BarWidget {
 
       Text {
         textFormat: Text.PlainText
-        text: strings.t("title")
+        text: "Counter"
         color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: Style.font.subtitle
@@ -103,7 +101,7 @@ BarWidget {
       }
       Text {
         textFormat: Text.PlainText
-        text: Commons.I18n.formatNumber(root.count)
+        text: root.count === 1 ? "1 click" : root.count + " clicks"
         color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: Style.font.body
@@ -170,33 +168,11 @@ Item {
 }
 ```
 
-## Translations
+## Text
 
-Anarchy runs in 50 languages, and a plugin should follow the one picked under Setup > Region > Language the way the built-in plugins do: live, without a shell restart. Ship the plugin's strings as flat JSON catalogs in an `i18n/` directory beside its QML, one file per Anarchy language code (`en.json`, `da.json`, `pt-BR.json`; `$ANARCHY_PATH/default/i18n/locales.json` lists all 50), and read them through `Commons.Translations`:
+Write a plugin's text in English, straight in the QML, as the built-in plugins do. Set `textFormat: Text.PlainText` on any `Text` showing something from outside (a title, a file name), so markup in it is shown rather than run.
 
-```qml
-import qs.Commons as Commons
-
-Item {
-  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
-
-  Text {
-    textFormat: Text.PlainText
-    text: strings.tn("panel.items", count).arg(Commons.I18n.formatNumber(count))
-  }
-}
-```
-
-```json
-{ "panel.items": { "one": "%1 item", "other": "%1 items" } }
-```
-
-- A string missing from the current language falls back to its base language (`pt-BR` to `pt`), then to `en.json`, then to the key, so a plugin can ship English alone and add languages one file at a time.
-- Keep each string whole with `%1` placeholders filled by `.arg()`; never glue translated fragments into a sentence, since other languages reorder words.
-- A string that counts something is a plural entry, an object keyed by CLDR category, read with `strings.tn(key, count)`. English needs `one` and `other`; each translation supplies the categories its language uses (Russian `one`, `few`, `many`, `other`; Arabic six; Japanese only `other`; the rules are in `$ANARCHY_PATH/shell/Commons/Plural.js`).
-- Write displayed numbers with `Commons.I18n.formatNumber(value, decimals)` so they take the language's decimal separator and digits (`13,1` in Danish).
-- Arabic, Hebrew, Persian, and Urdu mirror the layout. A plugin built on `KeyboardPanel` or `PopupCard` is mirrored for free; anything it positions by explicit `x` should follow `LayoutMirroring.enabled`, glyphs that mean back or forward should swap with `Commons.I18n.rightToLeft`, and Left/Right keys should go through `Util.readingKey(event)`.
-- Keep calls to `strings.t(...)` inside bindings so a language switch re-renders them. Text built once when something happens keeps the old language until it is rebuilt.
-- Format dates with `Qt.locale(Commons.I18n.formatLocale)`, not `Qt.formatDate` or a bare `Qt.locale()`: those follow the locale the shell started with, which changes only when it restarts.
-- Keep brand names, units, and keyboard keys as they are, and leave log and diagnostic output in English.
-- Use `strings.t()` only for the plugin's own text. `Commons.I18n` holds Anarchy's catalog, which can rename or drop its keys in any update.
+- Keep each sentence whole, with the values filled in by `.arg()` or concatenation, and say counts right: `count === 1 ? "1 file" : count + " files"`.
+- Format dates and times with `Qt.locale(Commons.I18n.formatLocale)`, not `Qt.formatDate` or a bare `Qt.locale()`, so day and month names are in English like the rest of the shell.
+- Keep brand names, units, and keyboard keys as they are.
+- Don't borrow keys from `Commons.I18n`: it holds Anarchy's own strings, which can be renamed or dropped in any update.

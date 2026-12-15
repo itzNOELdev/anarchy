@@ -5,7 +5,7 @@ description: >
   (hypr, anarchy, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
   rules, gaps, borders, blur, opacity, animations, workspaces, the bar, dock and widgets, themes, fonts,
   backgrounds, terminal config, default apps (browser, terminal, editor), web apps, installing software,
-  environment variables, keyboard layouts, language, power profiles, night light, idle, lock screen,
+  environment variables, keyboard layouts, region formats, power profiles, night light, idle, lock screen,
   screenshots, screen recording, reminders, and user-facing anarchy commands. Not for Anarchy source
   development (`anarchy dev link`). Making a new theme, shell plugin, or app follows
   anarchy-make-theme, anarchy-make-plugin, or anarchy-make-app instead, and
@@ -28,7 +28,7 @@ matching guide before starting:
 - [`shell.md`](shell.md) - the Anarchy shell: bar layout, dock, built-in widgets, idle behavior
 - [`theming.md`](theming.md) - switching and tweaking themes, backgrounds, fonts, icons, and the boot screen
 - [`apps.md`](apps.md) - default apps, web app and TUI launchers, installing and removing software
-- [`system.md`](system.md) - environment variables, toggles, language, power, network, audio, security, updates
+- [`system.md`](system.md) - environment variables, toggles, region, power, network, audio, security, updates
 - [`hooks.md`](hooks.md) - automation hooks that run on system events
 - [`capture.md`](capture.md) - screenshots, screen recordings, OCR and QR capture, and file sharing
 
@@ -148,7 +148,7 @@ Run `anarchy --help` for the full list. The most common groups:
 | `anarchy webapp` / `tui` | Launchers for web apps and terminal apps | `anarchy webapp install` |
 | `anarchy launch` | Launch apps | `anarchy launch browser` |
 | `anarchy capture` | Screenshots, recordings, OCR, QR | `anarchy capture screenshot` |
-| `anarchy language` / `region` | Display language, date and number formats | `anarchy language da` |
+| `anarchy region` | Date and number formats, China edition | `anarchy region formats da` |
 | `anarchy powerprofiles` | Power profile per power source | `anarchy powerprofiles set battery power-saver` |
 | `anarchy setup` | Interactive setup wizards | `anarchy setup hostname` |
 | `anarchy security` | Passwords, login, sudo, remote access, and Secure Boot | `anarchy security fingerprint` |

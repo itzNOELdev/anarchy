@@ -18,8 +18,8 @@ mark() {
   fi
 }
 
-same_label=$(anarchy-i18n region.sameAsLanguage)
-same_sample=$(jq -r --arg locale "$(anarchy-language locale)" '.[$locale] // empty' "$ANARCHY_PATH/default/i18n/format-samples.json")
+same_label=$(anarchy-i18n region.systemDefault)
+same_sample=$(jq -r --arg locale "${LANG:-}" '.[$locale] // empty' "$ANARCHY_PATH/default/i18n/format-samples.json")
 
 rows=("$(mark default)"$'\t'"$same_label"$'\t'"$same_sample")
 declare -A codes

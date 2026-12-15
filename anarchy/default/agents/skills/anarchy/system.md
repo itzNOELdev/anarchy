@@ -1,6 +1,6 @@
 # System: Environment, Toggles, Hardware, and Updates
 
-Read this before setting environment variables or changing idle, power, language, network, audio, security, or update behavior.
+Read this before setting environment variables or changing idle, power, region, network, audio, security, or update behavior.
 
 ## Environment Variables and Shell Setup
 
@@ -22,10 +22,9 @@ anarchy crash mute <program> [on|off]                # ...for one program only
 
 A scheduled night light needs hyprsunset running from login: set the profiles in `~/.config/hypr/hyprsunset.conf`, add `o.launch_on_start("hyprsunset")` to `~/.config/hypr/autostart.lua`, then `anarchy restart hyprsunset` to start it now.
 
-## Language, Region, and Time
+## Region and Time
 
 ```bash
-anarchy language [<code>|list]     # Display language of Anarchy and its apps
 anarchy region formats [<code>|list|default]  # How dates, times, numbers, and units are written
 anarchy menu timezone              # Pick the timezone
 anarchy weather location --set <place>

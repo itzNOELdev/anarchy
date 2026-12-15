@@ -106,9 +106,9 @@ formats=$(complete_words anarchy region formats "" | sort)
   fail "a choice group completes literals and skips placeholders" "$formats"
 pass "a choice group completes literals and skips placeholders"
 
-language=$(complete_words anarchy language "")
-grep -qx list <<<"$language" && grep -qx locale <<<"$language" ||
-  fail "a choice group that goes on past its first word still completes its literals" "$language"
+input_method=$(complete_words anarchy input method "")
+grep -qx status <<<"$input_method" && grep -qx cycle <<<"$input_method" ||
+  fail "a choice group that goes on past its first word still completes its literals" "$input_method"
 pass "a choice group that goes on past its first word still completes its literals"
 
 font=$(complete_words anarchy dev font list --font "")

@@ -80,8 +80,8 @@ remove)
   state_removed=false
   if [[ -d $HOME/.openclaw && -t 0 ]]; then
     size=$(du -sh "$HOME/.openclaw" 2>/dev/null | cut -f1)
-    if [[ $size =~ ^([0-9]+([.,][0-9]+)?)([A-Za-z]*)$ ]] && number=$(anarchy-i18n --number "${BASH_REMATCH[1]/,/.}"); then
-      size="$number${BASH_REMATCH[3]}"
+    if [[ $size =~ ^([0-9]+([.,][0-9]+)?)([A-Za-z]*)$ ]]; then
+      size="${BASH_REMATCH[1]/,/.}${BASH_REMATCH[3]}"
     fi
     if gum confirm --default=false --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n openclaw.deleteData "$size")"; then
       rm -rf "$HOME/.openclaw" "$HOME/.openclaw.update-captures"

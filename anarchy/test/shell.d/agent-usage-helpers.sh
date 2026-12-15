@@ -135,7 +135,6 @@ run_collector() {
     LANG=C.UTF-8 \
     ${TZ+TZ="$TZ"} \
     ANARCHY_PATH="$ROOT" \
-    ANARCHY_LANGUAGE_FILE="$ANARCHY_LANGUAGE_FILE" \
     XDG_CONFIG_HOME="$home/.config" \
     XDG_DATA_HOME="$home/.local/share" \
     XDG_STATE_HOME="$home/.local/state" \

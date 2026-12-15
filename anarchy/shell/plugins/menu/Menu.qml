@@ -45,8 +45,6 @@ Item {
   function refresh() {
     defaultMenuFile.reload()
     userMenuFile.reload()
-    languageFile.reload()
-    menuCatalogFile.reload()
     root.refreshKeybindings()
     return "ok"
   }
@@ -59,14 +57,6 @@ Item {
   // path doesn't have to shell out to bash + jq on every open.
   property string defaultMenuPath: anarchyPath + "/default/anarchy/anarchy-menu.jsonc"
   property string userMenuPath: Quickshell.env("HOME") + "/.config/anarchy/extensions/anarchy-menu.jsonc"
-  // Display language for the shipped rows. The code lives in
-  // ~/.config/anarchy/language (anarchy-language owns it); a missing file
-  // means English. The catalog at default/i18n/<code>/menu.json is applied
-  // to the default items before the user extension merges on top, so a
-  // user's own rows and retitles always win.
-  property string language: "en"
-  property var menuCatalog: ({})
-  readonly property string languagePath: Quickshell.env("ANARCHY_LANGUAGE_FILE") || ((Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/anarchy/language")
   property var defaultMenuItems: []
   property var userMenuItems: []
   // Whether each file has answered once, loaded or (the user's) missing. At
@@ -296,44 +286,18 @@ Item {
     return MenuModel.parseMenuJsonc(raw)
   }
 
-  function parseCatalog(raw) {
-    try {
-      var parsed = JSON.parse(raw || "{}")
-      return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : ({})
-    } catch (e) {
-      return ({})
-    }
-  }
-
-  function setLanguage(raw) {
-    var code = String(raw || "").trim()
-    if (!/^[a-z]{2,3}(-[A-Za-z]{2})?$/.test(code)) code = "en"
-    if (root.language === code) return
-    root.language = code
-    menuCatalogFile.reload()
-    keybindingsPreloadTimer.stop()
-    keybindingsRefreshTimer.restart()
-  }
-
   // Merge defaults + user extension. Later entries override earlier ones
   // on a per-key basis (so the user can tweak label/icon/action without
   // re-declaring the whole row).
-  // Catalog-only rebuilds pass skipGuards: retitling rows cannot change any
-  // when/checked answer, so re-running the guard batch would be pure waste.
-  function rebuildItemsFromSources(skipGuards) {
-    var translatedDefaults = MenuModel.applyTranslations(root.defaultMenuItems, root.menuCatalog)
-    // The root row is injected by the merge (it has no JSONC entry), so its
-    // "Go" label comes from the catalog's root entry; the merge only uses
-    // it for the injected row, never over a user-supplied heading.
-    var rootCatalog = root.menuCatalog.root
-    var mergedMenu = MenuModel.mergeMenuSources(translatedDefaults, root.userMenuItems, rootCatalog && rootCatalog.label)
+  function rebuildItemsFromSources() {
+    var mergedMenu = MenuModel.mergeMenuSources(root.defaultMenuItems, root.userMenuItems)
     root.providerRevision += 1
     root.providersLoaded = ({})
     root.providerQueue = []
     root.items = mergedMenu.items
     root.itemOrder = mergedMenu.itemOrder
     root.rowsLoaded = true
-    if (!skipGuards && root.defaultMenuSettled && root.userMenuSettled) root.evaluateGuards()
+    if (root.defaultMenuSettled && root.userMenuSettled) root.evaluateGuards()
     if (root.opened) {
       root.rebuildDisplay()
       if (!root.dmenuActive) {
@@ -367,15 +331,6 @@ Item {
         return value
       },
       actionFor: function(value) { return "anarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
-    },
-    // Rows carry a fourth field (the English name) so searching "danish"
-    // finds the row labeled with its native name; mergeProviderRows turns
-    // it into an alias.
-    "languages": {
-      script: "current=$(anarchy-language 2>/dev/null); anarchy-language list 2>/dev/null | while IFS=$'\\t' read -r name code english; do [[ -z $code ]] && continue; printf '%s\\t%s\\t%s\\t%s\\n' \"$name\" \"$code\" \"$current\" \"$english\"; done",
-      icon: "\uf1ab",
-      volatile: true,
-      actionFor: function(value) { return "anarchy-language " + Util.shellQuote(value) }
     }
   })
 
@@ -1249,7 +1204,7 @@ Item {
 
   // Keep keybinding records warm in memory so SUPER+K opens on the first frame
   // with no subprocess in the open path. Preloaded once after startup settles
-  // and refreshed on Hyprland config/layout changes or language switches.
+  // and refreshed on Hyprland config/layout changes.
   Process {
     id: keybindingsProc
     property string collected: ""
@@ -1343,28 +1298,6 @@ Item {
     printErrors: false
     onLoaded: { root.userMenuItems = MenuModel.keepMenuRows(root.userMenuItems, text(), false); root.userMenuSettled = true; root.rebuildItemsFromSources() }
     onLoadFailed: { root.userMenuItems = []; root.userMenuSettled = true; root.rebuildItemsFromSources() }
-    onFileChanged: reload()
-  }
-
-  // The language choice and its catalog are watched the same way, so
-  // picking a language under Setup retitles the menu with no shell restart.
-  FileView {
-    id: languageFile
-    path: root.languagePath
-    watchChanges: true
-    printErrors: false
-    onLoaded: root.setLanguage(text())
-    onLoadFailed: root.setLanguage("")
-    onFileChanged: reload()
-  }
-
-  FileView {
-    id: menuCatalogFile
-    path: root.anarchyPath + "/default/i18n/" + root.language + "/menu.json"
-    watchChanges: true
-    printErrors: false
-    onLoaded: { root.menuCatalog = root.parseCatalog(text()); root.rebuildItemsFromSources(true) }
-    onLoadFailed: { root.menuCatalog = ({}); root.rebuildItemsFromSources(true) }
     onFileChanged: reload()
   }
 

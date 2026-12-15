@@ -115,7 +115,7 @@ At install, select Japanese, Korean, Chinese (Simplified, Pinyin), Taiwan (Zhuyi
 
 After install, add or remove input methods under _Setup > Keyboard > Input Methods_. Like _Keyboard Inputs_, the picker opens inside the Anarchy menu with your current selections checked. Click or press `Enter` to toggle a choice, and each change applies immediately. Deselecting an input method removes it from the cycle without uninstalling it, and the keyboard layout remains available.
 
-Selecting an input language does not change the desktop language. The other way round, choosing Japanese, Korean, or Chinese under _Setup > Region > Language_ adds its input method when you have none yet.
+Selecting an input language changes only what you type, not the desktop's language or your region formats.
 
 ### Switching while you type
 

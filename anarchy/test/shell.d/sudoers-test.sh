@@ -5,7 +5,6 @@ set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 sudoers_dir="$ROOT/etc/sudoers.d"
-registry="$ROOT/default/i18n/locales.json"
 
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
@@ -19,7 +18,6 @@ declare -A expected=(
   [anarchy-bluetooth]='%wheel ALL=(root) NOPASSWD: /usr/bin/systemctl start bluetooth.service, /usr/bin/systemctl stop bluetooth.service'
   [anarchy-chromium-claude]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-install-chromium-claude ""'
   [anarchy-dns]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-dns Cloudflare, /usr/share/anarchy/bin/anarchy-dns Google, /usr/share/anarchy/bin/anarchy-dns AliDNS, /usr/share/anarchy/bin/anarchy-dns DHCP'
-  [anarchy-locale-generate]="%wheel ALL=(root) NOPASSWD: $(jq -rs 'add | keys | map("/usr/share/anarchy/bin/anarchy-locale-generate " + .) | join(", ")' "$registry" "$ROOT/default/i18n/regions.json")"
   [anarchy-network-speedtest]='%wheel ALL=(root) NOPASSWD: /usr/bin/iw ^dev [A-Za-z0-9_][A-Za-z0-9_.-]* scan abort$'
   [anarchy-passwd-tries]='Defaults passwd_tries=10'
   [anarchy-sudo-no-lecture]='Defaults lecture=never'
@@ -149,7 +147,7 @@ if unshare --user --map-root-user --mount true 2>/dev/null; then
   poison_dir="$test_tmp/poison"
   poison_ran="$test_tmp/poison-ran"
   mkdir -p "$poison_dir"
-  for helper in awk dirname grep install jq localedef mktemp rm sed tee tr; do
+  for helper in awk dirname grep install jq mktemp rm sed tee tr; do
     cat >"$poison_dir/$helper" <<SH
 #!/bin/bash
 printf '%s\n' "$helper" >>"$poison_ran"
@@ -185,35 +183,6 @@ SH
   as_root "$etc" "$ROOT/bin/anarchy-dns" </dev/null >/dev/null 2>&1 ||
     fail "root anarchy-dns runs its read-only trusted-PATH probe"
   assert_trusted_path anarchy-dns
-
-  # anarchy-locale-generate reads only the packaged registry and the real
-  # locale.gen as root: the test overrides below would otherwise enable
-  # sv_SE for a code the packaged registry does not know.
-  etc=$(scratch_etc locale)
-  printf '#sv_SE.UTF-8 UTF-8\n' >"$etc/locale.gen"
-  printf '#sv_SE.UTF-8 UTF-8\n' >"$test_tmp/override.gen"
-  printf '{"zz": {"locale": "sv_SE.UTF-8"}}\n' >"$test_tmp/override.json"
-  if ANARCHY_LOCALE_REGISTRY="$test_tmp/override.json" ANARCHY_LOCALE_GEN="$test_tmp/override.gen" \
-    as_root "$etc" "$ROOT/bin/anarchy-locale-generate" zz </dev/null >/dev/null 2>&1; then
-    fail "root anarchy-locale-generate ignores a caller's registry override"
-  fi
-  [[ $(<"$test_tmp/override.gen") == "#sv_SE.UTF-8 UTF-8" && $(<"$etc/locale.gen") == "#sv_SE.UTF-8 UTF-8" ]] ||
-    fail "root anarchy-locale-generate ignores the caller's locale.gen and registry overrides"
-  assert_trusted_path anarchy-locale-generate
-
-  # A code the packaged registry knows gets as far as locale.gen, which has to
-  # be /etc's, not the caller's. localedef then fails to add to the
-  # host's locale archive, which it could do if the test ran as real root.
-  if (( EUID == 0 )); then
-    skip "running as root; skipping the root locale.gen override probe, whose localedef would add to this machine's locale archive"
-  elif [[ $(jq -r '.sv.locale // empty' /usr/share/anarchy/default/i18n/locales.json 2>/dev/null) == "sv_SE.UTF-8" ]]; then
-    ANARCHY_LOCALE_GEN="$test_tmp/override.gen" \
-      as_root "$etc" "$ROOT/bin/anarchy-locale-generate" sv </dev/null >/dev/null 2>&1 || true
-    [[ $(<"$test_tmp/override.gen") == "#sv_SE.UTF-8 UTF-8" && $(<"$etc/locale.gen") == "sv_SE.UTF-8 UTF-8" ]] ||
-      fail "root anarchy-locale-generate enables the locale in /etc/locale.gen, not the caller's" "$(<"$etc/locale.gen")"
-  else
-    skip "Anarchy's packaged locale registry is not installed; skipping the root locale.gen override probe"
-  fi
 
   # anarchy-theme-set-browser-policy writes its fixed policy directories: a
   # planted color.json directory or symlink is replaced, a planted managed

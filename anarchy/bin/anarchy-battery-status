@@ -21,10 +21,10 @@ case "${1:-}" in
     ;;
 esac
 
-# Durations and the status line read in the Anarchy language; the --shell
-# time feeds the power panel, which shows it as-is.
-# The power reading is joined with no-break spaces so a longer language wraps
-# the line between its parts rather than inside "13.1W / 53Wh".
+# Durations and the status line come from the catalog; the --shell time feeds
+# the power panel, which shows it as-is. The power reading is joined with
+# no-break spaces so a narrow notification wraps the line between its parts
+# rather than inside "13.1W / 53Wh".
 format_duration() {
   local minutes=$1
   if [[ -z $minutes ]] || (( minutes <= 0 )); then
@@ -374,9 +374,9 @@ parts=("$(anarchy-i18n battery.statusLabel "$percentage")")
 
 if [[ $charge_holding == "true" ]]; then
   if [[ -n $threshold_start && $threshold_start != $threshold_end ]]; then
-    threshold_label="$(anarchy-i18n --number "$threshold_start")-$(anarchy-i18n --number "$threshold_end")%"
+    threshold_label="${threshold_start}-${threshold_end}%"
   else
-    threshold_label="$(anarchy-i18n --number "$threshold_end")%"
+    threshold_label="${threshold_end}%"
   fi
 
   parts+=("$(anarchy-i18n battery.holdingAt "$threshold_label")")
@@ -388,15 +388,14 @@ elif [[ -n $time_remaining ]]; then
   parts+=("$(anarchy-i18n battery.timeLeft "$time_remaining")")
 fi
 
-# The power reading shows its numbers in the language's own way, with an arrow
-# for the direction of a live draw.
+# The power reading, with an arrow for the direction of a live draw.
 capacity_reading=""
-(( ${capacity:-0} > 0 )) && capacity_reading="$(anarchy-i18n --number "$capacity")Wh"
+(( ${capacity:-0} > 0 )) && capacity_reading="${capacity}Wh"
 if [[ $charge_holding == "false" && $battery_full == "false" && $charge_idle == "false" ]]; then
   if [[ $state == "charging" ]]; then
-    draw=" $(anarchy-i18n --number "$power_rate")W"
+    draw=" ${power_rate}W"
   else
-    draw=" $(anarchy-i18n --number "$power_rate")W"
+    draw=" ${power_rate}W"
   fi
 
   if [[ -n $capacity_reading ]]; then

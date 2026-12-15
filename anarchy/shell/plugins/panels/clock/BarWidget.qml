@@ -64,8 +64,7 @@ BarWidget {
       root.bar.shell.updateEntryInline(root.moduleName, entry)
   }
 
-  // Day and month names follow the Anarchy language, not the system locale,
-  // which only catches up at the next login.
+  // Day and month names in English, like the rest of the shell.
   readonly property var formatLocale: Qt.locale(I18n.formatLocale)
 
   // The ISO week goes in as a literal, so its digits are localized here the

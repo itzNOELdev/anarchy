@@ -186,8 +186,7 @@ int main(int argc, char *argv[]) {
 
     QQuickStyle::setStyle("Material");
 
-    // Installed before anything is translated, and every qsTr() binding is
-    // re-evaluated when the Anarchy language changes.
+    // Supplies the English plural forms of counted strings.
     Translator translator;
     app.installTranslator(&translator);
 
@@ -195,8 +194,6 @@ int main(int argc, char *argv[]) {
     Backend backend;
 
     QQmlApplicationEngine engine;
-    QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
-    engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
     engine.load(QUrl("qrc:/Main.qml"));
@@ -526,231 +523,59 @@ void Theme::reload() {
 
 ## `src/translator.h` and `src/translator.cpp`
 
-Shared. Follows the language picked under Anarchy's Setup > Region > Language, live. QML writes `qsTr("Save")` and C++ writes `tr("Save")`; the English text is the key, so an untranslated string simply shows in English. A counted string is `qsTr("%Ln clips", "", count)`, its forms picked by the plural rules of the catalog that supplied it, so an English fallback in Russian takes English's forms. It also sets the default locale and layout direction, so numbers, dates, and right-to-left mirroring follow the language. Apps translate on worker threads too, so a lock guards the catalog; it unregisters itself before it goes, since a worker can still be translating while the app shuts down; and it watches the nearest directory that exists, so a first pick that creates `~/.config/anarchy` is still seen. Tests construct it with a temp language file and catalog directory.
+Shared. Anarchy speaks English, and QML writes `qsTr("Save")` and C++ writes `tr("Save")`, so a string needs no catalog entry at all. A counted string, `qsTr("%Ln presses", "", count)`, needs its English singular, which is what this supplies from `i18n/en.json`. Tests construct it with a temp catalog.
 
 ```cpp
 #pragma once
 
-#include <QFileSystemWatcher>
 #include <QHash>
 #include <QJsonValue>
-#include <QLocale>
-#include <QReadWriteLock>
-#include <QTimer>
 #include <QTranslator>
 
-// Follows the language picked under Anarchy's Setup > Region > Language. Catalogs are
-// flat JSON objects from English source text to translation, one per Anarchy
-// language code (i18n/da.json, i18n/pt-BR.json), so QML keeps plain
-// qsTr("Save") and C++ keeps tr("Save"). A counted string,
-// qsTr("%n clips", "", count), maps to an object of plural forms keyed by
-// CLDR category ({"one": "%n klip", "other": "%n klip"}).
+// QML keeps plain qsTr("Save") and C++ keeps tr("Save"). This supplies what
+// the source text alone can't say: the English plural forms of a counted
+// string, qsTr("%n clips", "", count), kept in i18n/en.json as
+// {"one": "%n clip", "other": "%n clips"}.
 class Translator : public QTranslator {
     Q_OBJECT
-    Q_PROPERTY(QString language READ language NOTIFY changed)
 
 public:
-    explicit Translator(const QString &languageFile = {}, const QString &catalogDirectory = ":/i18n",
-                        QObject *parent = nullptr);
-    ~Translator() override;
+    explicit Translator(const QString &catalog = ":/i18n/en.json", QObject *parent = nullptr);
 
-    QString language() const;
-    bool isEmpty() const override;
+    bool isEmpty() const override { return m_strings.isEmpty(); }
     QString translate(const char *context, const char *sourceText, const char *disambiguation = nullptr,
                       int n = -1) const override;
 
-    static QString readLanguage(const QString &path);
-    static QString pluralCategory(const QString &language, long long count);
-    static QLocale formatLocale(const QString &language);
-
-signals:
-    void changed();
-
 private:
-    void reload();
-
-    QString m_languageFile;
-    QString m_catalogDirectory;
-    // A translation, and the language whose catalog it came from, so a
-    // counted string falling back to English takes English plural rules.
-    struct Entry {
-        QJsonValue value;
-        QString language;
-    };
-
-    // translate() also runs on worker threads (an app's background errors),
-    // while a language switch replaces the catalog on the GUI thread.
-    mutable QReadWriteLock m_lock;
-    QString m_language;
-    QHash<QString, Entry> m_strings;
-    QFileSystemWatcher m_watcher;
-    QTimer m_debounce;
+    QHash<QString, QJsonValue> m_strings;
 };
 ```
 
 ```cpp
 #include "translator.h"
 
-#include <QCoreApplication>
-#include <QDir>
 #include <QFile>
-#include <QFileInfo>
-#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QLocale>
-#include <QRegularExpression>
 
-Translator::Translator(const QString &languageFile, const QString &catalogDirectory, QObject *parent)
-    : QTranslator(parent),
-      m_languageFile(languageFile.isEmpty() ? QDir::homePath() + "/.config/anarchy/language" : languageFile),
-      m_catalogDirectory(catalogDirectory) {
-    m_debounce.setSingleShot(true);
-    m_debounce.setInterval(80);
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_debounce.start(); });
-    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this] { m_debounce.start(); });
-    connect(&m_debounce, &QTimer::timeout, this, &Translator::reload);
-    reload();
-}
-
-QString Translator::language() const {
-    QReadLocker locker(&m_lock);
-    return m_language;
-}
-
-bool Translator::isEmpty() const {
-    QReadLocker locker(&m_lock);
-    return m_strings.isEmpty();
-}
-
-// Unregistered before the catalog and its lock go, since a worker thread can
-// still be translating through QCoreApplication while the app shuts down;
-// one outliving the application (a test's) has nothing to unregister from.
-Translator::~Translator() {
-    if (QCoreApplication::instance())
-        QCoreApplication::removeTranslator(this);
-}
-
-// One registry code on the first line; anything else, or no file, is English.
-QString Translator::readLanguage(const QString &path) {
-    QFile file(path);
+Translator::Translator(const QString &catalog, QObject *parent) : QTranslator(parent) {
+    QFile file(catalog);
     if (!file.open(QIODevice::ReadOnly))
-        return "en";
-    const QString code = QString::fromUtf8(file.readLine()).trimmed();
-    static const QRegularExpression valid("^[a-z]{2,3}(-[A-Za-z]{2})?$");
-    return valid.match(code).hasMatch() ? code : "en";
-}
-
-// CLDR cardinal plural categories for whole counts, for Anarchy's languages
-// (the same rules as Anarchy's shell/Commons/Plural.js).
-QString Translator::pluralCategory(const QString &language, long long count) {
-    const long long n = count < 0 ? -count : count, n10 = n % 10, n100 = n % 100;
-    const bool millions = n != 0 && n % 1000000 == 0;
-    const bool teens = n100 >= 12 && n100 <= 14;
-    const QString code = language;
-    auto in = [&](std::initializer_list<const char *> codes) {
-        for (const char *c : codes) if (code == QLatin1String(c)) return true;
-        return false;
-    };
-    if (in({"ja", "ko", "zh-CN", "zh-TW", "th", "vi", "id", "ms"})) return "other";
-    if (in({"hi", "bn", "fa", "si"})) return n <= 1 ? "one" : "other";
-    if (in({"fr", "pt-BR"})) return n <= 1 ? "one" : millions ? "many" : "other";
-    if (in({"ca", "es-MX", "it", "pt"})) return n == 1 ? "one" : millions ? "many" : "other";
-    if (code == "fil") return (n10 == 4 || n10 == 6 || n10 == 9) ? "other" : "one";
-    if (code == "is") return n10 == 1 && n100 != 11 ? "one" : "other";
-    if (in({"cs", "sk"})) return n == 1 ? "one" : n >= 2 && n <= 4 ? "few" : "other";
-    if (code == "pl") return n == 1 ? "one" : n10 >= 2 && n10 <= 4 && !teens ? "few" : "many";
-    if (in({"ru", "uk"})) return n10 == 1 && n100 != 11 ? "one" : n10 >= 2 && n10 <= 4 && !teens ? "few" : "many";
-    if (in({"hr", "sr"})) return n10 == 1 && n100 != 11 ? "one" : n10 >= 2 && n10 <= 4 && !teens ? "few" : "other";
-    if (code == "sl") return n100 == 1 ? "one" : n100 == 2 ? "two" : n100 >= 3 && n100 <= 4 ? "few" : "other";
-    if (code == "lt") return n100 >= 11 && n100 <= 19 ? "other" : n10 == 1 ? "one" : n10 >= 2 ? "few" : "other";
-    if (code == "lv") return n10 == 0 || (n100 >= 11 && n100 <= 19) ? "zero" : n10 == 1 ? "one" : "other";
-    if (code == "ro") return n == 1 ? "one" : n == 0 || (n100 >= 1 && n100 <= 19) ? "few" : "other";
-    if (code == "ar") {
-        if (n <= 2) return n == 0 ? "zero" : n == 1 ? "one" : "two";
-        return n100 >= 3 && n100 <= 10 ? "few" : n100 >= 11 ? "many" : "other";
-    }
-    if (code == "he") return n == 1 ? "one" : n == 2 ? "two" : "other";
-    if (code == "ga") return n == 1 ? "one" : n == 2 ? "two" : n >= 3 && n <= 6 ? "few" : n >= 7 && n <= 10 ? "many" : "other";
-    return n == 1 ? "one" : "other";
-}
-
-// The locale Anarchy formats this language with, from its registry, so the
-// app's numbers and dates match the desktop's (Arabic there uses Western
-// digits); without Anarchy, Qt's own locale for the code.
-QLocale Translator::formatLocale(const QString &language) {
-    QFile registry(qEnvironmentVariable("ANARCHY_PATH") + "/default/i18n/locales.json");
-    if (registry.open(QIODevice::ReadOnly)) {
-        const QString name = QJsonDocument::fromJson(registry.readAll()).object()
-                                 .value(language).toObject().value("formatLocale").toString();
-        if (!name.isEmpty())
-            return QLocale(name);
-    }
-    return QLocale(language);
+        return;
+    const QJsonObject object = QJsonDocument::fromJson(file.readAll()).object();
+    for (auto it = object.begin(); it != object.end(); ++it)
+        if (it.value().isObject())
+            m_strings.insert(it.key(), it.value());
 }
 
 QString Translator::translate(const char *, const char *sourceText, const char *, int n) const {
-    // A null string tells Qt there is no translation, so it shows the English.
-    QReadLocker locker(&m_lock);
-    const Entry entry = m_strings.value(QString::fromUtf8(sourceText));
-    const QJsonValue &value = entry.value;
-    if (value.isString())
-        return value.toString();
-    if (value.isObject()) {
-        const QJsonObject forms = value.toObject();
-        const QString form = forms.value(n < 0 ? "other" : pluralCategory(entry.language, n)).toString();
-        return form.isEmpty() ? forms.value("other").toString() : form;
-    }
-    return {};
-}
-
-void Translator::reload() {
-    const auto paths = m_watcher.files() + m_watcher.directories();
-    if (!paths.isEmpty())
-        m_watcher.removePaths(paths);
-
-    // anarchy-language replaces the file, which drops it from the watch, and a
-    // first pick creates it, and maybe its directory; watch the nearest
-    // existing directory too and re-arm every time.
-    QString directory = QFileInfo(m_languageFile).absolutePath();
-    while (!QFileInfo::exists(directory) && directory != "/")
-        directory = QFileInfo(directory).absolutePath();
-    m_watcher.addPath(directory);
-    if (QFileInfo::exists(m_languageFile))
-        m_watcher.addPath(m_languageFile);
-
-    // Catalogs are compiled in, so only a different language needs a reload.
-    const QString language = readLanguage(m_languageFile);
-    if (language == this->language())
-        return;
-
-    // English first (it carries the plural forms of counted strings), then
-    // the base language and the regional file over it (pt, then pt-BR), so a
-    // missing string falls back toward English one step at a time.
-    QHash<QString, Entry> strings;
-    QStringList codes{"en", language.section('-', 0, 0), language};
-    codes.removeDuplicates();
-    for (const auto &code : codes) {
-        QFile catalog(m_catalogDirectory + "/" + code + ".json");
-        if (!catalog.open(QIODevice::ReadOnly))
-            continue;
-        const QJsonObject object = QJsonDocument::fromJson(catalog.readAll()).object();
-        for (auto it = object.begin(); it != object.end(); ++it)
-            if ((it.value().isString() && !it.value().toString().isEmpty()) || it.value().isObject())
-                strings.insert(it.key(), {it.value(), code});
-    }
-
-    {
-        QWriteLocker locker(&m_lock);
-        m_language = language;
-        m_strings = strings;
-    }
-    // Dates, numbers, and Qt's own day and month names follow the language
-    // too, and right-to-left languages mirror the window.
-    const QLocale locale = formatLocale(language);
-    QLocale::setDefault(locale);
-    QGuiApplication::setLayoutDirection(locale.textDirection());
-    emit changed();
+    const QJsonValue value = m_strings.value(QString::fromUtf8(sourceText));
+    // A null string tells Qt there is nothing to replace, so it shows the source.
+    if (!value.isObject())
+        return {};
+    const QJsonObject forms = value.toObject();
+    const QString form = forms.value(n == 1 ? "one" : "other").toString();
+    return form.isEmpty() ? forms.value("other").toString() : form;
 }
 ```
 
@@ -815,51 +640,41 @@ ApplicationWindow {
     Material.background: theme.background
     Material.foreground: theme.foreground
 
-    readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
-
     Shortcut { sequence: "?"; onActivated: help.opened ? help.close() : help.open() }
     Shortcut { sequence: "Q"; onActivated: Qt.quit() }
     Shortcut { sequence: "Space"; onActivated: backend.primaryAction() }
 
-    // Right-to-left languages mirror the window; the Translator sets the
-    // application's layout direction.
-    Item {
-        anchors.fill: parent
-        LayoutMirroring.enabled: win.rightToLeft
-        LayoutMirroring.childrenInherit: true
+    // The app's one job goes here.
+    ColumnLayout {
+        anchors.centerIn: parent
+        spacing: 24
 
-        // The app's one job goes here.
-        ColumnLayout {
-            anchors.centerIn: parent
-            spacing: 24
+        Label {
+            objectName: "count"
+            Layout.alignment: Qt.AlignHCenter
+            text: qsTr("%Ln presses", "", backend.count)
+            font.pixelSize: 32
+        }
 
-            Label {
-                objectName: "count"
-                Layout.alignment: Qt.AlignHCenter
-                text: qsTr("%Ln presses", "", backend.count)
-                font.pixelSize: 32
-            }
-
-            Button {
-                id: countButton
-                objectName: "countButton"
-                Layout.alignment: Qt.AlignHCenter
-                text: qsTr("Count")
-                highlighted: true
-                // Material.roundedScale isn't inherited, and takes a binding,
-                // not a literal number.
-                Material.roundedScale: theme.radius
-                focusPolicy: Qt.NoFocus
-                onClicked: backend.primaryAction()
-                // A highlighted button colors its caption by Material's own
-                // rule, not Material.foreground, so it can't read on every accent.
-                contentItem: Label {
-                    text: countButton.text
-                    font: countButton.font
-                    color: theme.accentForeground
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
+        Button {
+            id: countButton
+            objectName: "countButton"
+            Layout.alignment: Qt.AlignHCenter
+            text: qsTr("Count")
+            highlighted: true
+            // Material.roundedScale isn't inherited, and takes a binding,
+            // not a literal number.
+            Material.roundedScale: theme.radius
+            focusPolicy: Qt.NoFocus
+            onClicked: backend.primaryAction()
+            // A highlighted button colors its caption by Material's own
+            // rule, not Material.foreground, so it can't read on every accent.
+            contentItem: Label {
+                text: countButton.text
+                font: countButton.font
+                color: theme.accentForeground
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
         }
     }
@@ -879,10 +694,6 @@ ApplicationWindow {
 
         ColumnLayout {
             spacing: 8
-            // A popup is not an Item and doesn't inherit the window's
-            // mirroring, so its content opts in.
-            LayoutMirroring.enabled: win.rightToLeft
-            LayoutMirroring.childrenInherit: true
 
             Repeater {
                 model: [
@@ -910,46 +721,29 @@ ApplicationWindow {
 
 ## `src/resources.qrc`
 
-List one `<file>` line per catalog in `src/i18n/`.
-
 ```xml
 <RCC>
     <qresource prefix="/">
         <file alias="Main.qml">Main.qml</file>
         <file alias="<name>.svg">../share/<name>.svg</file>
         <file alias="i18n/en.json">i18n/en.json</file>
-        <file alias="i18n/da.json">i18n/da.json</file>
     </qresource>
 </RCC>
 ```
 
-## `src/i18n/en.json` and `src/i18n/<code>.json`
+## `src/i18n/en.json`
 
-One flat JSON object per language, keyed by the English exactly as it appears in `qsTr()`, with Anarchy's language codes as file names (`$ANARCHY_PATH/default/i18n/locales.json` lists all 50: `da`, `de`, `pt-BR`, `zh-CN`, ...). `en.json` lists every string the app translates, each as itself, which is what translators and the tests work from. Keep `%1` placeholders, which `.arg()` fills, so a translation can reorder them. A counted string's value is an object of plural forms keyed by CLDR category: English gives `one` and `other`, and each language the categories it uses (Russian `one`, `few`, `many`, `other`; Arabic six; Japanese only `other`; `Translator::pluralCategory` lists them).
-
-```json
-{
-  "%Ln presses": { "one": "%Ln press", "other": "%Ln presses" },
-  "Count": "Count",
-  "Count one more": "Count one more",
-  "Quit": "Quit",
-  "Show or hide the shortcuts": "Show or hide the shortcuts"
-}
-```
+The English forms of every counted string, keyed by the text exactly as it appears in `qsTr()`: `one` for a count of 1 and `other` for the rest. Strings that don't count need no entry; a test checks the catalog against the sources.
 
 ```json
 {
-  "%Ln presses": { "one": "%Ln tryk", "other": "%Ln tryk" },
-  "Count": "Tæl",
-  "Count one more": "Tæl en mere",
-  "Quit": "Afslut",
-  "Show or hide the shortcuts": "Vis eller skjul genvejene"
+  "%Ln presses": { "one": "%Ln press", "other": "%Ln presses" }
 }
 ```
 
 ## `tests/<name>_tests.cpp`
 
-One `private slots:` case per behavior. These cover the backend, the theme's palette and rounding, the translator's language file, fallbacks, and plurals, the catalogs against the sources, and the real window answering the keyboard, so a broken theme, catalog, or binding shows up in `bin/test`. The catalog tests read the sources beside the test file through `QFINDTESTDATA`.
+One `private slots:` case per behavior. These cover the backend, the theme's palette and rounding, the translator's plural forms, the catalog against the sources, and the real window answering the keyboard, so a broken theme, catalog, or binding shows up in `bin/test`. The catalog test reads the sources beside the test file through `QFINDTESTDATA`.
 
 ```cpp
 #include <QDir>
@@ -963,7 +757,6 @@ One `private slots:` case per behavior. These cover the backend, the theme's pal
 #include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWindow>
-#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -1008,16 +801,6 @@ QString fakeHyprctl(const QString &directory) {
 QJsonObject readCatalog(const QString &path) {
     QFile file(path);
     return file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll()).object() : QJsonObject();
-}
-
-// The placeholders in a text, sorted: %1 to %99, and the count (%n, %Ln).
-QStringList placeholders(const QString &text) {
-    static const QRegularExpression placeholder("%L?(?:[1-9][0-9]?|n)");
-    QStringList found;
-    for (auto it = placeholder.globalMatch(text); it.hasNext();)
-        found << it.next().captured();
-    found.sort();
-    return found;
 }
 
 // Every text the sources hand to qsTr() or tr(), and whether a call passes it
@@ -1200,126 +983,38 @@ private slots:
         QTRY_COMPARE(theme.radius(), 8);
     }
 
-    void translatorFallsBackToEnglish() {
+    void translatorShowsEnglishPluralForms() {
         QTemporaryDir dir;
-        Translator translator(dir.path() + "/language", dir.path());
-        QCOMPARE(translator.language(), QString("en"));
+        QVERIFY(write(dir.path() + "/en.json", R"({"%n clips": {"one": "%n clip", "other": "%n clips"}})"));
+        Translator translator(dir.path() + "/en.json");
+        QCOMPARE(translator.translate("Main", "%n clips", nullptr, 1), QString("%n clip"));
+        QCOMPARE(translator.translate("Main", "%n clips", nullptr, 2), QString("%n clips"));
+        QCOMPARE(translator.translate("Main", "%n clips", nullptr, 0), QString("%n clips"));
         QVERIFY(translator.translate("Main", "Save").isNull());
     }
 
-    void translatorFollowsTheLanguageFile() {
-        QTemporaryDir dir;
-        QVERIFY(write(dir.path() + "/language", "pt-BR\n"));
-        QVERIFY(write(dir.path() + "/pt.json", R"({"Save": "Guardar", "Open": "Abrir"})"));
-        QVERIFY(write(dir.path() + "/pt-BR.json", R"({"Save": "Salvar"})"));
-
-        Translator translator(dir.path() + "/language", dir.path());
-        QCOMPARE(translator.language(), QString("pt-BR"));
-        QCOMPARE(translator.translate("Main", "Save"), QString("Salvar"));
-        QCOMPARE(translator.translate("Main", "Open"), QString("Abrir"));
-        QVERIFY(translator.translate("Main", "Quit").isNull());
-    }
-
-    void translatorSeesAFirstPick() {
-        // Before the first pick there is no ~/.config/anarchy to watch.
-        QTemporaryDir dir;
-        QVERIFY(write(dir.path() + "/da.json", R"({"Save": "Gem"})"));
-        Translator translator(dir.path() + "/anarchy/language", dir.path());
-        QVERIFY(QDir(dir.path()).mkpath("anarchy"));
-        QVERIFY(write(dir.path() + "/anarchy/language", "da\n"));
-        QTRY_COMPARE(translator.translate("Main", "Save"), QString("Gem"));
-    }
-
-    void translatorPicksPluralForms() {
-        QTemporaryDir dir;
-        QVERIFY(write(dir.path() + "/language", "ru\n"));
-        QVERIFY(write(dir.path() + "/en.json", R"({"%n clips": {"one": "%n clip", "other": "%n clips"},
-                                                   "%n files": {"one": "%n file", "other": "%n files"}})"));
-        QVERIFY(write(dir.path() + "/ru.json", R"({"%n clips": {"one": "%n клип", "few": "%n клипа", "many": "%n клипов", "other": "%n клипа"}})"));
-
-        Translator translator(dir.path() + "/language", dir.path());
-        QCOMPARE(translator.translate("Main", "%n clips", nullptr, 21), QString("%n клип"));
-        QCOMPARE(translator.translate("Main", "%n clips", nullptr, 22), QString("%n клипа"));
-        QCOMPARE(translator.translate("Main", "%n clips", nullptr, 25), QString("%n клипов"));
-        // An untranslated counted string falls back to English, with English rules.
-        QCOMPARE(translator.translate("Main", "%n files", nullptr, 21), QString("%n files"));
-    }
-
     void englishCatalogListsEveryString() {
-        // en.json is what translators work from: every text the sources
-        // translate is in it, as itself or, when counted, as its English
-        // plural forms, and nothing else is.
+        // Every counted text the sources translate has its English forms in
+        // en.json, and nothing else is there.
         const QString sources = QFileInfo(QFINDTESTDATA("../src/Main.qml")).absolutePath();
         QStringList problems;
         const QMap<QString, bool> used = translatables(sources, &problems);
         const QJsonObject english = readCatalog(sources + "/i18n/en.json");
         for (auto it = used.begin(); it != used.end(); ++it) {
-            const QJsonValue value = english.value(it.key());
-            if (value.isUndefined())
-                problems << "missing from en.json: " + it.key();
-            else if (it.value() && (value.toObject().keys() != QStringList{"one", "other"}
-                                    || value.toObject().value("other").toString() != it.key()))
-                problems << "counted, so needs its one and other forms: " + it.key();
-            else if (!it.value() && value.toString() != it.key())
-                problems << "should be itself: " + it.key();
+            const QJsonObject forms = english.value(it.key()).toObject();
+            if (it.value() && (forms.keys() != QStringList{"one", "other"} || forms.value("other").toString() != it.key()))
+                problems << "counted, so needs its one and other forms in en.json: " + it.key();
         }
         for (const QString &key : english.keys())
-            if (!used.contains(key))
-                problems << "in en.json but no source translates it: " + key;
-        QVERIFY2(problems.isEmpty(), qPrintable(problems.join('\n')));
-    }
-
-    void catalogsMatchTheEnglishOne() {
-        // A catalog may lack a string (it shows in English meanwhile), but what
-        // it has translates something in en.json, with the same placeholders,
-        // and a counted string has every form its language uses.
-        const QString folder = QFileInfo(QFINDTESTDATA("../src/i18n/en.json")).absolutePath();
-        const QJsonObject english = readCatalog(folder + "/en.json");
-        QStringList problems;
-        for (const QFileInfo &file : QDir(folder).entryInfoList({"*.json"}, QDir::Files)) {
-            const QString code = file.completeBaseName();
-            const QJsonObject catalog = readCatalog(file.filePath());
-            if (catalog.isEmpty())
-                problems << code + ": not a JSON object, or empty";
-            // Some languages reach a form only at a million ("many" in French).
-            QSet<QString> categories{"other", Translator::pluralCategory(code, 1000000)};
-            for (long long n = 0; n <= 1000; ++n)
-                categories << Translator::pluralCategory(code, n);
-            for (auto it = catalog.begin(); it != catalog.end(); ++it) {
-                const QString where = code + ": " + it.key() + ": ";
-                const QJsonValue source = english.value(it.key());
-                if (source.isUndefined()) {
-                    problems << where + "not in en.json";
-                } else if (source.isString()) {
-                    if (!it.value().isString() || it.value().toString().isEmpty())
-                        problems << where + "needs a translation";
-                    else if (placeholders(it.value().toString()) != placeholders(it.key()))
-                        problems << where + "has other placeholders than the English";
-                } else {
-                    const QJsonObject forms = it.value().toObject();
-                    const QStringList wanted = placeholders(source.toObject().value("other").toString());
-                    for (const QString &category : categories)
-                        if (forms.value(category).toString().isEmpty())
-                            problems << where + "needs its " + category + " form";
-                    // A form other than "other" may say its number in words.
-                    for (auto form = forms.begin(); form != forms.end(); ++form) {
-                        const QStringList has = placeholders(form.value().toString());
-                        QStringList needed = wanted;
-                        if (form.key() != "other")
-                            needed.removeIf([&](const QString &p) { return p.endsWith('n') && !has.contains(p); });
-                        if (has != needed)
-                            problems << where + form.key() + " has other placeholders than the English";
-                    }
-                }
-            }
-        }
+            if (!used.value(key))
+                problems << "in en.json but no source counts it: " + key;
         QVERIFY2(problems.isEmpty(), qPrintable(problems.join('\n')));
     }
 
     void windowLoadsAndAnswersTheKeyboard() {
-        // A temp language and theme, so the test never depends on the desktop's.
+        // A temp theme, so the test never depends on the desktop's.
         QTemporaryDir dir;
-        Translator translator(dir.path() + "/language");
+        Translator translator;
         QCoreApplication::installTranslator(&translator);
         Theme theme(dir.path());
         Backend backend;
@@ -1330,7 +1025,6 @@ private slots:
             for (const auto &error : errors)
                 warnings << error.toString();
         });
-        engine.rootContext()->setContextProperty("translator", &translator);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.load(QUrl("qrc:/Main.qml"));
@@ -1384,8 +1078,6 @@ Terminal=false
 Categories=Utility;
 StartupWMClass=<name>
 ```
-
-Add `Name[<code>]=` and `Comment[<code>]=` lines for each language the app ships, so the launcher shows the translated name (`Name[da]=…`, `Comment[pt_BR]=…`; desktop files spell regions with an underscore).
 
 A click on a running app in Anarchy's dock brings its window forward. An app whose windows are each wanted fresh says so with `X-Anarchy-Dock-Click=new`, and the dock opens a new window on every click (Terminal, Agent). `X-Anarchy-Dock-Click=workspace` brings back a window only from the workspace in front of the user and opens a new one otherwise (Files). With either, a minimized window comes back first. Leave it out for the usual behavior.
 

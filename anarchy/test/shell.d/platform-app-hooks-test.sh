@@ -95,7 +95,7 @@ mkdir -p "$bnet_home/Games/battlenet/drive_c/Program Files (x86)/Battle.net"
 printf '{\n  "mode": "Integrated"\n}\n' >"$tmp/supergfxd-integrated.conf"
 printf '{\n  "mode": "Hybrid"\n}\n' >"$tmp/supergfxd-hybrid.conf"
 rm -f "$tmp/notify" "$tmp/umu"
-HOME="$bnet_home" ANARCHY_PATH="$ROOT" ANARCHY_LANGUAGE_FILE="$tmp/no-lang" \
+HOME="$bnet_home" ANARCHY_PATH="$ROOT" \
   ANARCHY_SUPERGFXD_CONF="$tmp/supergfxd-integrated.conf" \
   PATH="$hint_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/anarchy-launch-battlenet" >"$tmp/bnet.out" 2>&1 ||
   fail "Battle.net launches in Integrated mode" "$(cat "$tmp/bnet.out")"
@@ -109,7 +109,7 @@ grep -Fxq -- "--transient" "$tmp/notify" &&
 printf '{\n  "mode": "Integrated"\n}\n' >"$tmp/supergfxd-integrated.conf"
 printf '{\n  "mode": "Hybrid"\n}\n' >"$tmp/supergfxd-hybrid.conf"
 rm -f "$tmp/notify" "$tmp/umu"
-HOME="$bnet_home" ANARCHY_PATH="$ROOT" ANARCHY_LANGUAGE_FILE="$tmp/no-lang" \
+HOME="$bnet_home" ANARCHY_PATH="$ROOT" \
   ANARCHY_SUPERGFXD_CONF="$tmp/supergfxd-hybrid.conf" \
   PATH="$hint_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/anarchy-launch-battlenet" >"$tmp/bnet.out" 2>&1 ||
   fail "Battle.net launches in Hybrid mode" "$(cat "$tmp/bnet.out")"

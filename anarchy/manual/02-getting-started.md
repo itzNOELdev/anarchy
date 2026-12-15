@@ -41,13 +41,9 @@ If your drive uses full-disk LUKS encryption, unlock happens before Bluetooth in
 
 Anarchy relies on Mink OS's encrypted LUKS root layout configured when the machine is provisioned. For remote SSH unlock or unattended deployments, keep host provisioning and key management on your Mink OS base setup.
 
-## Language and region
+## Region
 
-Anarchy translates its shell, menus, keybinding cheatsheet, and CLI prompts across 50 languages, with English as the default.
-
-To switch languages, open the Anarchy menu (`Super + Space`) and go to _Setup > Region > Language_, or run `anarchy language <code>` (`anarchy language list` shows all codes). The shell, menu, and Anarchy notifications update immediately, and newly launched apps follow suit.
-
-To keep English while changing dates, numbers, and clock formats for another region, choose a locale under _Setup > Region > Formats_ (`anarchy region formats <code>`). To switch global vs China app options and mirrors, open _Setup > Region > Edition_ (`anarchy region set cn` or `anarchy region set global`).
+Anarchy's desktop is in English. To write dates, numbers, and units in apps the way another region does, choose a locale under _Setup > Region > Formats_ (`anarchy region formats <code>`; `anarchy region formats list` shows them all). To switch global vs China app options and mirrors, open _Setup > Region > Edition_ (`anarchy region set cn` or `anarchy region set global`).
 
 ## Help if you're stuck
 
