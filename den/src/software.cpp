@@ -9,6 +9,8 @@
 #include "store.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QHash>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -249,14 +251,31 @@ QVariant Store::listSoftware() {
     return out;
 }
 
+namespace {
+const QHash<QString, QString> kBrowserFlatpaks{
+    {"chromium", "org.chromium.Chromium"}, {"chrome", "com.google.Chrome"}, {"brave", "com.brave.Browser"},
+    {"edge", "com.microsoft.Edge"}, {"firefox", "org.mozilla.firefox"}, {"zen", "app.zen_browser.zen"},
+    {"ladybird", "org.ladybird.Ladybird"}};
+
+bool flatpakInstalled(const QString &id) {
+    if (id.isEmpty())
+        return false;
+    QString data = qEnvironmentVariable("XDG_DATA_HOME");
+    if (data.isEmpty())
+        data = QDir::homePath() + "/.local/share";
+    return QFileInfo(data + "/flatpak/app/" + id).isDir() || QFileInfo("/var/lib/flatpak/app/" + id).isDir();
+}
+} // namespace
+
 QVariant Store::listDefaultApps() {
     // Each choice and the command anarchy-default-browser, -terminal, and
-    // -editor look for to decide whether it's installed.
+    // -editor look for to decide whether it's installed. Browsers also count
+    // when their Flatpak is installed, as anarchy-default-browser checks.
     using Choices = QList<QPair<QString, QString>>;
     static const QList<QPair<QString, Choices>> kinds{
-        {"browser", {{"chromium", "chromium"}, {"chrome", "google-chrome-stable"}, {"brave", "brave"},
-                     {"brave-origin", "brave-origin"}, {"edge", "microsoft-edge-stable"}, {"firefox", "firefox"},
-                     {"zen", "zen-browser"}, {"ladybird", "ladybird"}}},
+        {"browser", {{"helium", "helium"}, {"chromium", "chromium"}, {"chrome", "google-chrome-stable"},
+                     {"brave", "brave"}, {"brave-origin", "brave-origin"}, {"edge", "microsoft-edge-stable"},
+                     {"firefox", "firefox"}, {"zen", "zen-browser"}, {"ladybird", "ladybird"}}},
         {"terminal", {{"foot", "foot"}, {"ghostty", "ghostty"}, {"kitty", "kitty"}}},
         {"editor", {{"plain", "plain"}, {"nvim", "nvim"}, {"code", "code"}, {"cursor", "cursor"}, {"zed", "zeditor"},
                     {"sublime_text", "subl"}, {"helix", "helix"}, {"vim", "vim"}, {"emacs", "emacs"}}}};
@@ -264,7 +283,7 @@ QVariant Store::listDefaultApps() {
     for (const auto &[kind, choices] : kinds) {
         QVariantList installed;
         for (const auto &[value, command] : choices)
-            if (!QStandardPaths::findExecutable(command).isEmpty())
+            if (!QStandardPaths::findExecutable(command).isEmpty() || flatpakInstalled(kBrowserFlatpaks.value(value)))
                 installed << value;
         out.insert(kind, installed);
     }

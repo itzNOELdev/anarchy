@@ -622,7 +622,7 @@ void Store::build() {
         [this] { return output("anarchy-bar", {"get", "anarchy.clock", "format"}); },
         [this](const QString &v) { return runOk("anarchy-bar", {"set", "anarchy.clock", "format", v}); }));
     add(commandSetting("general.browser", "general", "Web browser",
-        strings({"chromium", "chrome", "brave", "brave-origin", "edge", "firefox", "zen", "ladybird"}),
+        strings({"helium", "chromium", "chrome", "brave", "brave-origin", "edge", "firefox", "zen", "ladybird"}),
         [this] { return output("anarchy-default-browser", {}); },
         [this](const QString &v) { return runOk("anarchy-default-browser", {v}, 15000); }));
     add(commandSetting("general.terminal", "general", "Terminal",

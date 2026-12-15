@@ -29,6 +29,7 @@ SettingsPage {
             setting: "general.browser"
             label: qsTr("Web browser")
             options: page.installedOf("browser", [
+                { value: "helium", text: "Helium" },
                 { value: "chromium", text: "Chromium" }, { value: "chrome", text: "Google Chrome" },
                 { value: "brave", text: "Brave" }, { value: "brave-origin", text: "Brave Origin" },
                 { value: "edge", text: "Microsoft Edge" }, { value: "firefox", text: "Firefox" },

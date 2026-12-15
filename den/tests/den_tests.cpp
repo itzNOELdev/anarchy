@@ -2938,14 +2938,21 @@ private slots:
             writeText(p, "#!/bin/sh\n");
             QFile::setPermissions(p, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
         }
-        const QByteArray oldPath = qgetenv("PATH");
+        // A browser installed as a user Flatpak has no command on PATH.
+        QDir().mkpath(dir.path() + "/data/flatpak/app/org.mozilla.firefox");
+        const QByteArray oldPath = qgetenv("PATH"), oldData = qgetenv("XDG_DATA_HOME");
         qputenv("PATH", (dir.path() + "/bin").toUtf8());
+        qputenv("XDG_DATA_HOME", (dir.path() + "/data").toUtf8());
         Store store(pathsIn(dir), sys.exec());
         QHash<QString, QVariantMap> items;
         for (const QVariant &v : store.list("software").toList())
             items.insert(v.toMap().value("key").toString(), v.toMap());
         const QVariantMap defaults = store.list("defaultApps").toMap();
         qputenv("PATH", oldPath);
+        if (oldData.isNull())
+            qunsetenv("XDG_DATA_HOME");
+        else
+            qputenv("XDG_DATA_HOME", oldData);
 
         QCOMPARE(QSet<QString>(items.keyBegin(), items.keyEnd()),
                  (QSet<QString>{"ai.claude", "ai.ollama", "agent.agy", "cli.github", "gaming.vibes", "dictation.hex"}));
@@ -2956,7 +2963,7 @@ private slots:
         QVERIFY(items["gaming.vibes"].value("repeatable").toBool());
         QVERIFY(!items["dictation.hex"].value("repeatable").toBool());
         QCOMPARE(defaults.value("editor").toStringList(), QStringList{"plain"});
-        QCOMPARE(defaults.value("browser").toStringList(), QStringList{"ladybird"});
+        QCOMPARE(defaults.value("browser").toStringList(), (QStringList{"firefox", "ladybird"}));
         QCOMPARE(defaults.value("agent").toStringList(), (QStringList{"local", "pi", "agy"}));
     }
 
