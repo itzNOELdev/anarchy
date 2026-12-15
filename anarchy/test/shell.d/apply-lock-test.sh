@@ -151,7 +151,7 @@ prepare_helper() {
         print "resume_hook_src=\"" hook_src "\""
         next
       }
-      if (line == "resume_hook_dst=/usr/lib/systemd/system-sleep/fprintd-resume") {
+      if (line == "resume_hook_dst=/etc/systemd/system-sleep/fprintd-resume") {
         print "resume_hook_dst=\"" hook_dst "\""
         next
       }
@@ -186,7 +186,7 @@ prepare_helper "$unprotected_helper" 0 0
 for helper in "$patched_helper" "$absolute_only_helper" "$root_path_only_helper" "$unprotected_helper"; do
   if grep -F '/etc/pam.d/' "$helper" >/dev/null ||
     grep -F '/usr/bin/fprintd-list' "$helper" >/dev/null ||
-    grep -F '/usr/lib/systemd/system-sleep' "$helper" >/dev/null ||
+    grep -F '/etc/systemd/system-sleep' "$helper" >/dev/null ||
     grep -F '/etc/systemd/system/' "$helper" >/dev/null ||
     grep -F 'systemctl daemon-reload' "$helper" >/dev/null ||
     grep -F 'anarchy-shell lock status' "$helper" >/dev/null; then

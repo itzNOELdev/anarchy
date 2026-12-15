@@ -43,7 +43,7 @@ EOF
 # Install resume recovery alongside fingerprint PAM, so setup and upgrades
 # cannot leave one configured without the other.
 resume_hook_src="$ANARCHY_PATH/default/systemd/system-sleep/fprintd-resume"
-resume_hook_dst=/usr/lib/systemd/system-sleep/fprintd-resume
+resume_hook_dst=/etc/systemd/system-sleep/fprintd-resume
 stop_timeout_src="$ANARCHY_PATH/default/systemd/system/fprintd.service.d/10-stop-timeout.conf"
 stop_timeout_dst=/etc/systemd/system/fprintd.service.d/10-stop-timeout.conf
 
