@@ -12,7 +12,7 @@ Anarchy ships as immutable `bootc` OCI images with user-managed software alongsi
 | --- | --- | --- |
 | `${XDG_RUNTIME_DIR}/anarchy-update.lock` | user | Prevents overlapping update runs (`anarchy-update-lock`; falls back to validated mode-0700 `/tmp/anarchy-$UID/`). |
 | `${XDG_RUNTIME_DIR}/anarchy-update-stay-awake/` | user | Inhibitor coordination while `anarchy-update-stay-awake` keeps the session awake during an update. |
-| `/tmp/anarchy-update.log` | user | `script(1)` transcript of `anarchy update`, inspected by `anarchy-update-analyze-logs`. |
+| `/tmp/anarchy-update.log` | user | `script(1)` transcript of `anarchy update`, kept for reading after a failed update. |
 | `~/.local/state/anarchy/current/` | user | Active theme name, rendered theme outputs, and background symlink (checked by `anarchy-theme-ensure` at login so rendered theme outputs follow the running image deployment across upgrades and rollbacks). |
 | `~/.local/state/anarchy/reboot-required` | user | Explicit reboot marker checked alongside `bootc status` `.status.staged != null` by `anarchy-update-restart`. |
 | `~/.local/state/anarchy/restart-*-required` | user | Optional per-service restart markers handled by `anarchy-update-restart --services-only`. |
