@@ -428,46 +428,6 @@ scratch_shell_cleanup() {
   return 0
 }
 
-# Finds the pkgbuilds/ directory of the anarchy-pkgs checkout, which some tests
-# hold Anarchy's scripts against, and sets ANARCHY_PKGS_ROOT to it. The checkout
-# lives in its own repository, wherever this machine keeps it.
-#
-# ANARCHY_PKGS_PATH names it outright (the checkout or its pkgbuilds/), and then
-# nothing else is tried: an override that doesn't resolve fails the test, so a
-# typo can't quietly turn the package checks into skips. Without the override,
-# the usual places beside this checkout are tried, and finding none returns 1 so
-# the test can skip what needs one.
-find_anarchy_pkgs() {
-  local candidate
-  local -a candidates pkgbuilds
-
-  if [[ -n ${ANARCHY_PKGS_PATH:-} ]]; then
-    candidates=("$ANARCHY_PKGS_PATH/pkgbuilds" "$ANARCHY_PKGS_PATH")
-  else
-    candidates=(
-      "$ROOT/../anarchy-pkgs/pkgbuilds"
-      "$ROOT/../anarchy/anarchy-pkgs/pkgbuilds"
-      "$ROOT/../../anarchy-pkgs/pkgbuilds"
-      "$ROOT/../omacom/omarchy-pkgs/pkgbuilds"
-      "$ROOT/../../omacom/omarchy-pkgs/pkgbuilds"
-      "$HOME/Work/omacom/omarchy-pkgs/pkgbuilds"
-    )
-  fi
-
-  for candidate in "${candidates[@]}"; do
-    # Only */PKGBUILD is a pattern; the checkout's own path stays literal.
-    pkgbuilds=("$candidate"/*/PKGBUILD)
-    if [[ -f ${pkgbuilds[0]:-} ]]; then
-      ANARCHY_PKGS_ROOT=$(CDPATH= cd -- "$candidate" && pwd)
-      return 0
-    fi
-  done
-
-  [[ -z ${ANARCHY_PKGS_PATH:-} ]] ||
-    fail "ANARCHY_PKGS_PATH names an anarchy-pkgs checkout" "no */PKGBUILD under $ANARCHY_PKGS_PATH or its pkgbuilds/"
-  return 1
-}
-
 # Fake the hardware identity anarchy-hw-platform reads: a device tree under
 # $1/proc and a uname in $1/bin reporting the platform's CPU. Run the code under
 # test with ANARCHY_PROC_ROOT="$1/proc" and PATH="$1/bin:$ROOT/bin:...", so the

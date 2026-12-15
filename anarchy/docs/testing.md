@@ -117,10 +117,6 @@ A handful of tests fail when a fast path gets slow again. Each prefers a count t
 
 Override a budget through the environment variable named at the top of each file when measuring something slower on purpose.
 
-## Companion checkouts
-
-Legacy checks that inspect upstream `anarchy-pkgs` PKGBUILDs use `find_anarchy_pkgs` in `test/shell.d/base-test.sh` and skip automatically when no `anarchy-pkgs` checkout is present alongside this repository. Setting `ANARCHY_PKGS_PATH` strictly requires that path to resolve so a typo fails rather than silently skipping.
-
 ## Unit-testing shell JavaScript from bash
 
 The Quickshell plugins keep their logic in plain `.js` modules
