@@ -36,7 +36,7 @@
           '';
           meta = with pkgs.lib; {
             description = "Terminal text effects — a Rust port of terminaltexteffects (TTE)";
-            homepage = "https://github.com/omacom/ttfx";
+            homepage = "https://github.com/itzNOELdev/anarchy/tree/main/dook";
             license = licenses.mit;
             mainProgram = "dook";
           };

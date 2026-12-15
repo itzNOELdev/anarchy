@@ -2,7 +2,7 @@
 
 A native Hyprland plugin that gives Anarchy's floating workspace mode its window titlebars. It draws theme-neutral titlebars on floating windows; dragging one moves the window, and a maximized window dragged by its titlebar comes back to its floating size under the pointer.
 
-Anarchy core has no build step, so the plugin ships as its own package, `collar`, which [omarchy-pkgs](https://github.com/omacom/omarchy-pkgs) builds from this repository's GitHub releases. Anarchy loads it from its Lua config only while a workspace floats, from a fixed path:
+Anarchy core has no build step, so the plugin ships as its own RPM package, `collar`, which [ferret-linux/packages](https://github.com/ferret-linux/packages) builds from this folder. Anarchy loads it from its Lua config only while a workspace floats, from a fixed path:
 
 ```lua
 hl.plugin.load("/usr/lib/collar/collar.so")
@@ -90,7 +90,7 @@ The replacement contains only `0x` and hexadecimal digits; no window title or ot
 
 ## Hyprland ABI
 
-A Hyprland plugin is only compatible with the exact Hyprland build whose headers it was compiled against, and Hyprland refuses to load a mismatched build. The package in omarchy-pkgs is rebuilt whenever `hyprland` changes, and the same automated bump moves its `hyprland=` dependency to the version it was rebuilt against, so the package always demands the Hyprland it loads into.
+A Hyprland plugin is only compatible with the exact Hyprland build whose headers it was compiled against, and Hyprland refuses to load a mismatched build. The RPM package is rebuilt whenever `hyprland` changes so it always matches the compositor it loads into.
 
 Plugin-owned C++ symbols have an `AnarchyFloating` prefix and the library is built with `-fno-gnu-unique`, so it can be unloaded and reloaded cleanly alongside other hyprbars forks such as the Windows XP theme's. Do not use whole-library hidden visibility: Hyprland shares inline state through its headers.
 
@@ -107,7 +107,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-To release, make a GitHub release tagged `vX.Y.Z` with notes on what changed. omarchy-pkgs watches this repository's releases and turns each new one into a package update within the hour, built from the tag's source tarball.
+To build an RPM release for Anarchy's images, update `collar/build.sh` in `ferret-linux/packages`.
 
 ## Verifying
 

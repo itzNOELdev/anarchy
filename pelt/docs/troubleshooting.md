@@ -32,7 +32,7 @@ For NVIDIA reports, include these results:
 ```bash
 nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
 uname -sr
-pacman -Q mpv ffmpeg libglvnd egl-wayland nvidia-utils
+rpm -q mpv ffmpeg libglvnd egl-wayland nvidia-driver
 ```
 
 To compare DRM connector state with Hyprland monitor state, run:
@@ -128,6 +128,6 @@ To remove this diagnostic override:
 
 ## Submit the report
 
-Open [a new Pelt issue](https://github.com/omacom/owe/issues/new).
+Open a new issue in [itzNOELdev/anarchy](https://github.com/itzNOELdev/anarchy/issues/new).
 Include the hardware details, commands tried, and diagnostic output.
 If GitHub rejects the issue, provide its exact error message through the current support channel.

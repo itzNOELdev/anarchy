@@ -1,20 +1,12 @@
 # Releasing
 
-One tag push builds, tests, and publishes the GitHub source release. Arch packages are maintained in the [Anarchy Package Repository (OPR)](https://github.com/omacom/omarchy-pkgs/tree/master/pkgbuilds/pelt).
+Pelt RPMs for Anarchy are built by [ferret-linux/packages](https://github.com/ferret-linux/packages) from the `pelt/` folder of `itzNOELdev/anarchy`.
 
-## Release steps
+## Build steps
 
 1. Update the version in `meson.build` and `qml-plugin/CMakeLists.txt`.
-2. Commit and push the verified changes to `main`.
-3. Tag the commit and push the tag:
-
-   ```bash
-   git tag -a vX.Y.Z -m vX.Y.Z
-   git push origin vX.Y.Z
-   ```
-
-4. The release workflow builds and tests on Arch, checks that the tag matches `meson.build`, and runs `meson dist` to attach the source archive and `SHA256SUMS` to the GitHub release.
-5. OPR watches GitHub releases for version and checksum updates. Review and merge the Pelt package update there; changes to dependencies, build steps, or installed files belong in its PKGBUILD. OPR builds, signs, and publishes the packages.
+2. Commit and push verified changes to `main`.
+3. Update `ANARCHY_COMMIT` in `pelt/build.sh` in `ferret-linux/packages` and rebuild the RPM.
 
 To run the flow without a tag, dispatch it with the version:
 

@@ -17,7 +17,7 @@ BIN="${BIN:-$ROOT/target/release/dook}"
 JOBS="${JOBS:-6}"
 CPUS=("$@")
 [ ${#CPUS[@]} -eq 0 ] && CPUS=(qemu64 Nehalem Haswell)
-command -v qemu-x86_64 >/dev/null || { echo "qemu-x86_64 not found (pacman -S qemu-user)" >&2; exit 2; }
+command -v qemu-x86_64 >/dev/null || { echo "qemu-x86_64 not found (install qemu-user)" >&2; exit 2; }
 
 TMPROOT="${ORACLE_TMP:-$ROOT/target/oracle-tmp}"
 mkdir -p "$TMPROOT"

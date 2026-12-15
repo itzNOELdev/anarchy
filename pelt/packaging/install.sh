@@ -12,16 +12,15 @@ done
 if ((${#missing[@]})); then
   printf 'missing: %s\n' "${missing[@]}" >&2
   printf '%s\n' \
-    'On Anarchy, install the prerequisites with:' \
-    '  anarchy pkg add meson ninja gcc pkgconf wayland wayland-protocols libglvnd libepoxy mpv ffmpeg systemd-libs socat python cmake qt6-declarative' >&2
+    'On Fedora, install the prerequisites with:' \
+    '  sudo dnf install meson ninja-build gcc pkgconf-pkg-config wayland-devel wayland-protocols-devel libglvnd-devel libepoxy-devel mpv-devel ffmpeg-devel systemd-devel socat python3 cmake qt6-qtdeclarative-devel' >&2
   exit 1
 fi
 
 if ! pkg-config --print-errors --exists wayland-client wayland-egl egl glesv2 gl epoxy \
     'mpv >= 0.35' libavformat libavcodec libavutil libswscale libsystemd Qt6Quick Qt6Test; then
   printf '%s\n' \
-    'Install the required libraries:' \
-    '  anarchy pkg add wayland libglvnd libepoxy mpv ffmpeg systemd-libs qt6-declarative' >&2
+    'Install the required libraries (wayland, libglvnd, libepoxy, mpv, ffmpeg, systemd, qt6-qtdeclarative).' >&2
   exit 1
 fi
 

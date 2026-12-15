@@ -38,7 +38,7 @@ make benchmark                        # render benchmark, checked byte-for-byte 
 make install PREFIX="$HOME/.local"    # as $PREFIX/bin/burrow, outside Anarchy's package
 ```
 
-To release, bump the version in `Cargo.toml`, run `cargo update -p burrow` so `Cargo.lock` agrees, commit both, tag `v<version>`, and publish a GitHub release for the tag that is neither a draft nor a prerelease. omarchy-pkgs picks up new releases and builds the package from source. [LEARNINGS.md](LEARNINGS.md) explains how rendering and presentation work.
+To release, bump the version in `Cargo.toml`, run `cargo update -p burrow` so `Cargo.lock` agrees, commit both, tag `v<version>`, and publish a GitHub release for the tag that is neither a draft nor a prerelease. [ferret-linux/packages](https://github.com/ferret-linux/packages) builds the RPM for Anarchy's images. [LEARNINGS.md](LEARNINGS.md) explains how rendering and presentation work.
 
 ## Credits
 

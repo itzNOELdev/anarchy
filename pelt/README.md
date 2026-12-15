@@ -22,12 +22,7 @@ It changes no packaged Anarchy file.
 
 ## Install
 
-From the Anarchy Package Repository (OPR):
-
-```bash
-anarchy pkg add pelt
-systemctl --user enable --now peltd.service
-```
+`pelt` is included in Anarchy's base image and managed by `peltd.service` in the user session.
 
 To install the optional theme hook, run:
 
@@ -43,13 +38,7 @@ Or build from source, as below.
 
 ## Quick start
 
-Install the build and runtime packages on Anarchy first. Packages already
-installed are skipped:
-
-```bash
-anarchy pkg add meson ninja gcc pkgconf wayland wayland-protocols libglvnd \
-  libepoxy mpv ffmpeg systemd-libs socat python cmake qt6-declarative
-```
+Install the build and runtime dependencies (`meson`, `ninja-build`, `gcc`, `pkgconf-pkg-config`, `wayland-devel`, `wayland-protocols-devel`, `libglvnd-devel`, `libepoxy-devel`, `mpv-devel`, `ffmpeg-devel`, `systemd-devel`, `socat`, `python3`, `cmake`, `qt6-qtdeclarative-devel`), then build and install `pelt`:
 
 Then build and install `pelt`:
 
