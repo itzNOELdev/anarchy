@@ -78,12 +78,6 @@ elif [[ ${1:-} == "reload" ]]; then
 fi
 SH
 
-cat >"$fake_bin/anarchy-hyprland-reload-guard" <<'SH'
-#!/bin/bash
-
-[[ ${1:-} == "paused" && ${ANARCHY_TEST_GUARD_PAUSED:-0} == 1 ]]
-SH
-
 cat >"$fake_bin/socat" <<'SH'
 #!/bin/bash
 
@@ -178,7 +172,6 @@ start_watcher() {
   ANARCHY_TEST_MONITORS_FILE="$monitors_file" \
   ANARCHY_TEST_RELOAD_LOG="$reload_log" \
   ANARCHY_TEST_RECOVERED_MONITORS="$recovered" \
-  ANARCHY_TEST_GUARD_PAUSED="${1:-0}" \
   ANARCHY_TEST_HYPRCTL_FAIL_FLAG="$hyprctl_fail" \
     setsid "$ROOT/bin/anarchy-hyprland-monitor-watch" &
   watch_pid=$!
@@ -227,17 +220,6 @@ sleep 1
 (( $(reloads) - before <= 2 )) ||
   fail "an echoed configreloaded does not stack a second recovery loop" "$before -> $(reloads)"
 pass "an echoed configreloaded does not stack a second recovery loop"
-
-stop_watcher
-
-# A package transaction has config half-replaced; reloading into that is exactly
-# what the reload guard exists to prevent.
-printf '%s' '[{"name":"DP-1","width":0,"height":0,"disabled":false}]' >"$monitors_file"
-start_watcher 1
-
-sleep 0.6
-[[ ! -s $reload_log ]] || fail "recovery holds off while the reload guard is paused" "$(<"$reload_log")"
-pass "recovery holds off while the reload guard is paused"
 
 stop_watcher
 

@@ -5,12 +5,10 @@
 THEME_NAME_PATH="$HOME/.local/state/anarchy/current/theme.name"
 CURRENT_THEME_PATH="$HOME/.local/state/anarchy/current/theme"
 
-# Installers and migrations refresh the theme and then read the app configs it
-# writes, so this waits for every retint rather than leaving some running.
-# Skip Hyprland reloads while the compositor binary was replaced by an update,
-# so this refresh does not bypass anarchy-hyprland-reload-guard.
+# Installers refresh the theme and then read the app configs it writes, so
+# this waits for every retint rather than leaving some running.
 if [[ -s $THEME_NAME_PATH ]]; then
-  ANARCHY_THEME_WAIT=1 ANARCHY_THEME_SKIP_BACKGROUND=1 ANARCHY_RELOAD_SKIP_REPLACED=1 anarchy-theme-set "$(cat "$THEME_NAME_PATH")"
+  ANARCHY_THEME_WAIT=1 ANARCHY_THEME_SKIP_BACKGROUND=1 anarchy-theme-set "$(cat "$THEME_NAME_PATH")"
 elif [[ -d $CURRENT_THEME_PATH ]]; then
-  ANARCHY_THEME_NO_RECORD=1 ANARCHY_THEME_WAIT=1 ANARCHY_THEME_SKIP_BACKGROUND=1 ANARCHY_RELOAD_SKIP_REPLACED=1 anarchy-theme-set "$(anarchy-theme-default)"
+  ANARCHY_THEME_NO_RECORD=1 ANARCHY_THEME_WAIT=1 ANARCHY_THEME_SKIP_BACKGROUND=1 anarchy-theme-set "$(anarchy-theme-default)"
 fi

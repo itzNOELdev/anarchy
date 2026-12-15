@@ -110,8 +110,7 @@ recover_modeless() {
       (( state == 0 )) && unanswered=0
 
       reloaded=0
-      # Reloading into half-replaced package config is what the guard prevents.
-      if (( state == 0 )) && ! anarchy-hyprland-reload-guard paused 9>&-; then
+      if (( state == 0 )); then
         anarchy-restart-hyprctl 9>&-
         reloaded=1
       fi

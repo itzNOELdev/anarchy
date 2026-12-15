@@ -138,9 +138,7 @@ sync_glass() {
     rm -f "$flag" || return 1
   fi
 
-  # The shell syncs as it starts, which an update does right after replacing
-  # Hyprland's binary; that session picks the toggle up when it next reloads.
-  ANARCHY_RELOAD_SKIP_REPLACED=1 anarchy-restart-hyprctl
+  anarchy-restart-hyprctl
 }
 
 # The dock background is auto, glassy or none, and auto when never
