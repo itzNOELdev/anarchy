@@ -1,6 +1,6 @@
 # Getting Started with Anarchy
 
-Anarchy ships as atomic `x86_64` OCI images built on Mink OS, rather than a traditional Arch ISO installer. You switch to an Anarchy image from an existing Mink OS or Fedora bootc installation, then reboot into the new deployment.
+Anarchy ships as atomic `x86_64` OCI images built on Mink OS. You switch to an Anarchy image from an existing Mink OS or Fedora bootc installation, then reboot into the new deployment.
 
 ## Picking an image
 

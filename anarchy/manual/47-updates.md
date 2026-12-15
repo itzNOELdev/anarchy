@@ -8,7 +8,7 @@ When a new update is waiting, an update indicator appears beside the clock on th
 
 ### What an update does
 
-Because Anarchy ships as immutable OCI images rather than mutable Arch packages, an update:
+Because Anarchy ships as immutable OCI images rather than packages updated one by one, an update:
 
 1. Downloads and stages the next Anarchy image deployment (`sudo bootc upgrade --quiet`) while your current desktop continues running normally.
 2. Updates your user Flatpaks (`flatpak update`), Mise tools (`mise upgrade`), Homebrew packages (`brew upgrade`), and firmware (`fwupdmgr`), and re-renders your active theme when rebooting into the new deployment.
