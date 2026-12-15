@@ -39,7 +39,7 @@ SettingsPage {
         ],
         "anarchy.weather": [
             { key: "unit", type: "enum", label: qsTr("Units"), defaultValue: "",
-              options: [{ value: "", label: qsTr("As your language uses") }, { value: "metric", label: qsTr("Metric (°C)") },
+              options: [{ value: "", label: qsTr("As your region uses") }, { value: "metric", label: qsTr("Metric (°C)") },
                         { value: "imperial", label: qsTr("Imperial (°F)") }] },
             { key: "refreshMinutes", type: "integer", label: qsTr("Check for new weather every"), min: 5, max: 120, step: 5,
               defaultValue: 15, unit: "minutes" }

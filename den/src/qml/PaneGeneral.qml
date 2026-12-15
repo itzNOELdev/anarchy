@@ -6,11 +6,11 @@ SettingsPage {
     title: qsTr("General")
     tagline: backend.values["general.hostname"] || page.about.hostname || ""
     glyph: "\u{F0493}"
-    description: qsTr("Manage how this computer is named, updated, and set up for your language and time zone.")
-    lists: ["about", "languages", "sync"]
+    description: qsTr("Manage how this computer is named, updated, and set up for your region and time zone.")
+    lists: ["about", "regionFormats", "sync"]
 
     readonly property var about: backend.lists.about || ({})
-    readonly property var language: (backend.lists.languages || []).find(l => l.code === backend.values["general.language"])
+    readonly property var formats: (backend.lists.regionFormats || []).find(f => f.code === backend.values["general.formats"])
 
     SettingsGroup {
         NavRow {
@@ -29,10 +29,10 @@ SettingsPage {
 
     SettingsGroup {
         NavRow {
-            label: qsTr("Language & Region")
+            label: qsTr("Region")
             glyph: "\u{F05CA}"
-            detail: page.language ? page.language.name : ""
-            onOpen: win.openSub("GeneralLanguage", qsTr("Language & Region"))
+            detail: page.formats ? page.formats.name : ""
+            onOpen: win.openSub("GeneralRegion", qsTr("Region"))
         }
         NavRow {
             label: qsTr("Date & Time")

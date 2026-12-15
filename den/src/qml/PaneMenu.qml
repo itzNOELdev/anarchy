@@ -300,7 +300,7 @@ SettingsPage {
                         expandable: (page.insideCount[modelData.id] || 0) > 0
                         open: page.isOpen(modelData.id)
                         onExpand: page.toggleOpen(modelData.id)
-                        x: Qt.application.layoutDirection === Qt.RightToLeft ? 0 : ui.s(24) * modelData.depth
+                        x: ui.s(24) * modelData.depth
                         width: parent.width - ui.s(24) * modelData.depth
                     }
                 }

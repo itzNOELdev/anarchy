@@ -1,51 +1,23 @@
 #pragma once
 
-#include <QFileSystemWatcher>
 #include <QHash>
 #include <QJsonValue>
-#include <QLocale>
-#include <QTimer>
 #include <QTranslator>
 
-// Follows the language picked under Anarchy's Setup > Language. Catalogs are
-// flat JSON objects from English source text to translation, one per Anarchy
-// language code (i18n/da.json, i18n/pt-BR.json), so QML keeps plain
-// qsTr("Save") and C++ keeps tr("Save"). A counted string,
-// qsTr("%n clips", "", count), maps to an object of plural forms keyed by
-// CLDR category ({"one": "%n klip", "other": "%n klip"}).
+// Settings speaks English, and QML keeps plain qsTr("Save") and C++ keeps
+// tr("Save"). This supplies what the source text alone can't say: the
+// English plural forms of a counted string, qsTr("%n clips", "", count),
+// kept in i18n/en.json as {"one": "%n clip", "other": "%n clips"}.
 class Translator : public QTranslator {
     Q_OBJECT
-    Q_PROPERTY(QString language READ language NOTIFY changed)
 
 public:
-    explicit Translator(const QString &languageFile = {}, const QString &catalogDirectory = ":/i18n",
-                        QObject *parent = nullptr);
+    explicit Translator(const QString &catalog = ":/i18n/en.json", QObject *parent = nullptr);
 
-    QString language() const { return m_language; }
     bool isEmpty() const override { return m_strings.isEmpty(); }
     QString translate(const char *context, const char *sourceText, const char *disambiguation = nullptr,
                       int n = -1) const override;
 
-    // The English a translation came from ("Anzeigen" gives "Displays"), so
-    // what's written for other programs can carry both; text with no
-    // translation comes back as it is.
-    Q_INVOKABLE QString english(const QString &translated) const { return m_english.value(translated, translated); }
-
-    static QString readLanguage(const QString &path);
-    static QString pluralCategory(const QString &language, long long count);
-    static QLocale formatLocale(const QString &language);
-
-signals:
-    void changed();
-
 private:
-    void reload();
-
-    QString m_languageFile;
-    QString m_catalogDirectory;
-    QString m_language;
     QHash<QString, QJsonValue> m_strings;
-    QHash<QString, QString> m_english;
-    QFileSystemWatcher m_watcher;
-    QTimer m_debounce;
 };

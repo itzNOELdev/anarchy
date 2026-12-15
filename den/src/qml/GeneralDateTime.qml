@@ -38,7 +38,6 @@ SettingsPage {
             label: qsTr("Clock in the bar")
             menuWidth: Math.round(260 * ui.scale)
             options: {
-                const _ = translator.language
                 return (backend.meta("general.clockFormat").choices || []).map(f => ({ value: f, text: Qt.locale().toString(page.now, f) }))
             }
         }
@@ -48,7 +47,6 @@ SettingsPage {
             label: qsTr("Clock in the bar")
             menuWidth: Math.round(260 * ui.scale)
             options: {
-                const _ = translator.language
                 return (backend.meta("general.clockVerticalFormat").choices || [])
                     .map(f => ({ value: f, text: Qt.locale().toString(page.now, f).split("\n").join(" / ") }))
             }

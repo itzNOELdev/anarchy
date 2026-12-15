@@ -30,11 +30,8 @@ monospace font.
 - **Safe changes**: a backup before every rewrite, Ctrl+Z for everything,
   Hyprland changes rolled back if Hyprland rejects them, and display changes
   undone unless you keep them.
-- **14 languages**: Arabic, Chinese (Simplified and Traditional), English,
-  French, German, Italian, Japanese, Korean, Polish, Portuguese (Brazil),
-  Russian, Spanish (Mexico), and Turkish, right to left included. Anarchy's
-  other languages get their number and date formats and English text.
-  Theme, text size, corner, and language changes show up live.
+- **Live**: theme, text size, and corner changes show up right away, and
+  numbers and dates follow the region's formats.
 - **Scriptable**: every setting can be read and changed with the
   `den` command, for scripts and AI agents.
 
@@ -43,7 +40,7 @@ monospace font.
 | Wi-Fi | Networks, hidden networks, DNS servers, Wi-Fi band |
 | Bluetooth, VPN | Pairing; WireGuard and OpenVPN connections (import, sign in, install support) |
 | Power | Battery health, charge cycles, and charge limit; power mode now, on the adapter, and on battery |
-| General | About and software updates, language, number and date formats, edition, time zone and clock, default apps and file types, where screenshots and recordings go, login items, web apps, hooks (your scripts that run after an update or a theme change), Sync, hardware check and troubleshooting, changes and backup |
+| General | About and software updates, number and date formats, edition, time zone and clock, default apps and file types, where screenshots and recordings go, login items, web apps, hooks (your scripts that run after an update or a theme change), Sync, hardware check and troubleshooting, changes and backup |
 | Apps | Everything Anarchy's Install and Remove menus offer (browsers, AI apps, coding agents, CLI tools, services, editors, terminals, games, dev environments, dictation, package pickers), with what's installed, so those menus can stay hidden; AppImages, added to the app launcher with their own icons and updated from where their makers publish them |
 | Appearance | Theme gallery, icon sets, installing and removing themes and icon sets, corners or a radius of your own, transparency, animations, shadows, which apps follow the theme, text size, spacing, font |
 | Desktop & Dock, Bar, Anarchy Menu, Plugins | Dock visibility, background, position, and pinned apps, window layout and gaps, full screen desktop, window rules, focus and the pointer; the bar's widgets, their order, and each widget's own options (the clock, weather and its place, indicators, agents, and any plugin's), the bar's size and opacity; hiding parts of the Anarchy menu, your own menu items, and every Settings page as a submenu under Settings in the menu (and in its search); shell plugins and updates |
@@ -56,13 +53,13 @@ monospace font.
 
 - **From the Anarchy menu.** Turn on *Find Settings' pages in the menu
   search* in Settings › Anarchy Menu, then press Super + Space and type
-  `vpn`, `monitor`, or `date`: every pane and page is there, in your
-  language and in English, and opens right where you asked. The entries are
+  `vpn`, `monitor`, or `date`: every pane and page is there, and opens
+  right where you asked. The entries are
   a hidden group in `anarchy-menu.jsonc`, so they show only in search, never
   while browsing the menu.
 - **From a terminal or a keybinding.** `den open vpn` opens a pane,
   and `den open general/datetime` a page inside one (the pages:
-  `general/about`, `update`, `language`, `datetime`, `loginitems`,
+  `general/about`, `update`, `region`, `datetime`, `loginitems`,
   `webapps`, `apps`, `hooks`, `troubleshooting`, `sync`, `settingsapp`; `appearance/themes`,
   `appearance/icons`, `desktop/rules`, `keyboard/shortcuts`).
 - **One window.** If Settings is already open, any of these switches that
@@ -236,25 +233,11 @@ bin/build      # build/den
 bin/test       # the Qt Test suite, offscreen
 ```
 
-## Translations
+## Strings
 
-Catalogs are `src/i18n/<code>.json`, one per Anarchy language code, mapping
-English text to its translation; counted strings map to their plural forms.
-`ar.json` holds every string Settings shows, and the test suite fails if any
-other catalog misses one, changes a placeholder, or lacks a plural form its
-language uses.
-
-```sh
-tools/i18n.py extract        # strings in the source that ar.json lacks
-tools/i18n.py check          # every catalog complete and well formed
-tools/i18n.py todo de        # what de.json still needs, as JSON
-DEN_LANGUAGE_FILE=/tmp/lang build/den   # /tmp/lang holds a code, e.g. de
-```
-
-A new catalog also needs a line in `src/resources.qrc`. Use Anarchy's own
-terms for the language, from `$ANARCHY_PATH/default/i18n/<code>/`.
+Settings speaks English. `src/i18n/en.json` holds only the English plural forms of counted strings (`qsTr("%n apps", "", n)`), and the test suite fails when a counted string has none.
 
 ## License
 
-MIT. The theme and translator code follows Omacut and Monologue by David
-Heinemeier Hansson.
+MIT. The theme and translator code is adapted from Omarchy's apps (Omacut and
+Monologue) by David Heinemeier Hansson.

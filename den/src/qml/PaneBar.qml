@@ -89,12 +89,9 @@ SettingsPage {
         }
     }
 
-    // A small picture of the bar as it is laid out now. The bar itself is
-    // never mirrored, so neither is its picture.
+    // A small picture of the bar as it is laid out now.
     Rectangle {
         Layout.fillWidth: true
-        LayoutMirroring.enabled: false
-        LayoutMirroring.childrenInherit: true
         implicitHeight: preview.implicitHeight + ui.s(12)
         radius: theme.radius
         color: ui.normalFill

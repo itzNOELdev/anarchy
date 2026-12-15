@@ -32,7 +32,7 @@ SettingRow {
         textFormat: Text.PlainText
     }
     Text {
-        text: Qt.application.layoutDirection === Qt.RightToLeft ? "\u{F0141}" : "\u{F0142}"
+        text: "\u{F0142}"
         color: ui.muted
         font.family: ui.iconFont
         font.pixelSize: ui.body

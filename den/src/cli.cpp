@@ -104,7 +104,7 @@ den export ~/Documents        # import <file> applies one
   zone, computer name); tell the user to watch for it.
 - `den open <pane>` opens the window on a pane for the user, and
   `den open <pane>/<page>` on a page inside one: general/about,
-  general/update, general/language, general/datetime, general/loginitems,
+  general/update, general/region, general/datetime, general/loginitems,
   general/webapps, general/apps, general/troubleshooting,
   general/settingsapp, general/hooks, appearance/themes, appearance/icons,
   desktop/rules, keyboard/shortcuts, general/sync. If Settings is open, that

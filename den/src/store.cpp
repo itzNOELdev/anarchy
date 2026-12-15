@@ -576,15 +576,6 @@ void Store::build() {
         };
         add(s);
     }
-    add(commandSetting("general.language", "general", "Language", {},
-        [this] { return output("anarchy-language", {}); },
-        [this](const QString &v) {
-            static const QRegularExpression valid("^[a-z]{2,3}(-[A-Za-z]{2})?$");
-            if (!valid.match(v).hasMatch())
-                return tr("Unknown language %1").arg(v);
-            return runOk("anarchy-language", {v}, 180000);
-        }));
-    m_settings.last().choicesList = "languages";
     add(commandSetting("general.formats", "general", "Number and date formats", {},
         [this] {
             const QString v = output("anarchy-region-formats", {});
@@ -948,7 +939,7 @@ void Store::build() {
 
 QStringList Store::listNames() const {
     return {"capabilities", "about", "battery", "updates", "wifi", "wifiScan", "bluetooth", "sinks", "sources", "monitors",
-            "themes", "iconSets", "backgrounds", "fonts", "languages", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
+            "themes", "iconSets", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "menuSearch",
@@ -1292,15 +1283,6 @@ QVariant Store::list(const QString &name) {
         for (const QString &f : output("anarchy-font-list", {}, 10000).split('\n', Qt::SkipEmptyParts))
             if (safeFontName(f))
                 out << f;
-        return out;
-    }
-    if (name == "languages") {
-        QVariantList out;
-        for (const QString &line : output("anarchy-language", {"list"}).split('\n', Qt::SkipEmptyParts)) {
-            const QStringList f = line.split('\t');
-            if (f.size() >= 3)
-                out << entry({{"name", f[0]}, {"code", f[1]}, {"englishName", f[2]}});
-        }
         return out;
     }
     if (name == "regionFormats") {

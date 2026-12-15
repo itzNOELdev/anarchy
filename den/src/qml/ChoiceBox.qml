@@ -36,7 +36,7 @@ ComboBox {
 
     indicator: Text {
         id: arrow
-        x: Qt.application.layoutDirection === Qt.RightToLeft ? ui.s(10) : box.width - width - ui.s(10)
+        x: box.width - width - ui.s(10)
         anchors.verticalCenter: parent.verticalCenter
         text: box.popup.visible ? "\u{F0143}" : "\u{F0140}"
         color: Qt.darker(ui.fg, 1.2)
@@ -87,7 +87,7 @@ ComboBox {
         id: menu
         // Grows from the box's far edge back toward the page, since boxes
         // sit at the end of their rows, and stays inside the window.
-        x: Qt.application.layoutDirection === Qt.RightToLeft ? 0 : box.width - width
+        x: box.width - width
         y: box.height + ui.s(2)
         margins: ui.s(8)
         width: Math.max(box.width, Math.min(box.maxWidth + ui.s(60), Math.round(380 * ui.scale)))

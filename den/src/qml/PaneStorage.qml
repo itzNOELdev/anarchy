@@ -15,7 +15,6 @@ SettingsPage {
     readonly property var system: (storage.volumes || []).find(v => v.path === "/")
     readonly property var home: backend.lists.homeUsage
     function size(bytes) {
-        const _ = translator.language
         if (bytes >= 1e12) return qsTr("%1 TB").arg((bytes / 1e12).toLocaleString(Qt.locale(), 'f', 1))
         if (bytes >= 1e9) return qsTr("%1 GB").arg((bytes / 1e9).toLocaleString(Qt.locale(), 'f', bytes >= 1e11 ? 0 : 1))
         return qsTr("%1 MB").arg((bytes / 1e6).toLocaleString(Qt.locale(), 'f', 0))
@@ -53,7 +52,7 @@ SettingsPage {
                     color: ui.selectedFill
                     Rectangle {
                         readonly property real used: 1 - modelData.free / modelData.total
-                        x: Qt.application.layoutDirection === Qt.RightToLeft ? parent.width - width : 0
+                        x: 0
                         width: parent.width * used
                         height: parent.height
                         radius: height / 2

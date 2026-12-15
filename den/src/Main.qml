@@ -71,7 +71,7 @@ ApplicationWindow {
         { id: "vpn", group: 0, title: qsTr("VPN"), glyph: "\u{F0582}", show: true,
           keywords: qsTr("vpn wireguard openvpn private network tunnel") },
         { id: "general", group: 1, title: qsTr("General"), glyph: "\u{F0493}", show: true,
-          keywords: qsTr("about update language region formats edition date time zone clock default apps browser terminal editor name login items startup web apps file types backup export import") },
+          keywords: qsTr("about update region formats edition date time zone clock default apps browser terminal editor name login items startup web apps file types backup export import") },
         { id: "notifications", group: 1, title: qsTr("Notifications"), glyph: "\u{F009A}", show: true,
           keywords: qsTr("do not disturb focus alerts") },
         { id: "power", group: 1, title: caps.battery ? qsTr("Battery") : qsTr("Power"), glyph: caps.battery ? "\u{F0079}" : "\u{F0241}",
@@ -121,9 +121,9 @@ ApplicationWindow {
           keywords: qsTr("computer name hostname model processor memory graphics disk version"), settings: ["general.hostname"] },
         { pane: "general", page: "GeneralUpdate", title: qsTr("Software Update"), glyph: "\u{F06B0}",
           keywords: qsTr("update upgrade channel firmware themes icons games clock sync") },
-        { pane: "general", page: "GeneralLanguage", title: qsTr("Language & Region"), glyph: "\u{F05CA}",
-          keywords: qsTr("language region formats edition china global keyboard input methods"),
-          settings: ["general.language", "general.formats"] },
+        { pane: "general", page: "GeneralRegion", title: qsTr("Region"), glyph: "\u{F05CA}",
+          keywords: qsTr("region formats edition china global keyboard input methods"),
+          settings: ["general.formats"] },
         { pane: "general", page: "GeneralDateTime", title: qsTr("Date & Time"), glyph: "\u{F0954}",
           keywords: qsTr("date time zone clock 24-hour automatic"),
           settings: ["general.timezone", "general.autoTime", "general.clockFormat", "general.clockVerticalFormat"] },
@@ -153,13 +153,12 @@ ApplicationWindow {
           keywords: qsTr("shortcuts keybindings bindings hotkeys keys") },
     ]
 
-    // Labels of every setting by pane, in the current language, so searching
-    // for "repeat" or "night" finds the pane that has it.
+    // Labels of every setting by pane, so searching for "repeat" or "night"
+    // finds the pane that has it.
     readonly property var settingLabels: {
-        const _ = translator.language
         const byPane = {}
         for (const s of backend.index)
-            byPane[s.pane] = (byPane[s.pane] || "") + " " + qsTranslate("Setting", s.label) + " " + s.label
+            byPane[s.pane] = (byPane[s.pane] || "") + " " + qsTranslate("Setting", s.label)
         return byPane
     }
 
@@ -167,7 +166,7 @@ ApplicationWindow {
     readonly property string needle: query.trim().toLowerCase()
     function found(text) { return text.toLowerCase().indexOf(needle) >= 0 }
     function labelsOf(ids) {
-        return (ids || []).map(id => { const s = backend.index.find(x => x.id === id); return s ? qsTranslate("Setting", s.label) + " " + s.label : "" }).join(" ")
+        return (ids || []).map(id => { const s = backend.index.find(x => x.id === id); return s ? qsTranslate("Setting", s.label) : "" }).join(" ")
     }
     // What the Apps pane offers, once someone searches, so "steam" finds it.
     onNeedleChanged: {
@@ -181,7 +180,6 @@ ApplicationWindow {
     // The sidebar: every pane, or while searching, the panes that match and
     // under each the pages and apps inside it that do.
     readonly property var visiblePanes: {
-        const _ = translator.language
         const out = []
         for (const p of panes) {
             if (!p.show) continue
@@ -299,14 +297,9 @@ ApplicationWindow {
 
     // Every pane and page as an entry under Settings in the Anarchy menu, and
     // for its search (off until switched on in Anarchy Menu): its title and
-    // keywords in the language in use, and in English too, so either finds it.
+    // keywords.
     function menuSearchEntries() {
-        const terms = (title, keywords) => {
-            const out = []
-            for (const t of [translator.english(title), keywords || "", translator.english(keywords || "")])
-                if (t && t !== title && out.indexOf(t) < 0) out.push(t)
-            return out
-        }
+        const terms = (title, keywords) => keywords ? [keywords] : []
         const out = []
         for (const p of panes) {
             if (!p.show) continue
@@ -321,8 +314,8 @@ ApplicationWindow {
     function setMenuSearch(on) {
         backend.act("menu.searchEntries", [on ? menuSearchEntries() : [], qsTr("Settings")], ["menuSearch", "menuCustom"])
     }
-    // While it's on, the entries follow the language and what this computer
-    // has (Battery or Power); writing the same entries again changes nothing.
+    // While it's on, the entries follow what this computer has (Battery or
+    // Power); writing the same entries again changes nothing.
     Timer {
         id: menuSearchSync
         interval: 1500
@@ -330,10 +323,6 @@ ApplicationWindow {
     }
     onMenuSearchOnChanged: if (menuSearchOn) menuSearchSync.restart()
     onCapsChanged: menuSearchSync.restart()
-    Connections {
-        target: translator
-        function onChanged() { menuSearchSync.restart() }
-    }
 
     Component.onCompleted: {
         backend.load("capabilities")
@@ -370,12 +359,8 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+Down"; context: Qt.ApplicationShortcut; onActivated: sidebar.step(1) }
     Shortcut { sequence: "Ctrl+Up"; context: Qt.ApplicationShortcut; onActivated: sidebar.step(-1) }
 
-    // Right-to-left languages mirror the window; the Translator sets the
-    // application's layout direction.
     Item {
         anchors.fill: parent
-        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
-        LayoutMirroring.childrenInherit: true
 
         RowLayout {
             anchors.fill: parent
@@ -599,14 +584,14 @@ ApplicationWindow {
                     spacing: ui.s(4)
 
                     DenButton {
-                        glyph: Qt.application.layoutDirection === Qt.RightToLeft ? "\u{F0142}" : "\u{F0141}"
+                        glyph: "\u{F0141}"
                         bordered: false
                         enabled: win.backStack.length > 0
                         onClicked: win.back()
                         tooltip: qsTr("Back")
                     }
                     DenButton {
-                        glyph: Qt.application.layoutDirection === Qt.RightToLeft ? "\u{F0141}" : "\u{F0142}"
+                        glyph: "\u{F0142}"
                         bordered: false
                         enabled: win.forwardStack.length > 0
                         onClicked: win.forward()

@@ -62,7 +62,7 @@ ColumnLayout {
             font.pixelSize: ui.caption
             font.bold: true
             // Spacing letters apart breaks up joined scripts like Arabic.
-            font.letterSpacing: Qt.application.layoutDirection === Qt.RightToLeft ? 0 : 0.5
+            font.letterSpacing: 0.5
             Layout.fillWidth: !group.collapsible
             elide: Text.ElideRight
             textFormat: Text.PlainText
@@ -83,7 +83,7 @@ ColumnLayout {
         PaneIcon {
             visible: group.collapsible
             glyph: group.expanded ? "\u{F0140}"
-                   : Qt.application.layoutDirection === Qt.RightToLeft ? "\u{F0141}" : "\u{F0142}"
+                   : "\u{F0142}"
             tint: header.activeFocus || hover.hovered ? ui.fg : ui.muted
             size: ui.s(16)
         }

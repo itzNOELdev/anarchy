@@ -10,7 +10,6 @@ SettingsPage {
 
     readonly property var about: backend.lists.about || ({})
     function gigabytes(bytes) {
-        const _ = translator.language
         return qsTr("%1 GB").arg((bytes / 1e9).toLocaleString(Qt.locale(), 'f', 0))
     }
     function duration(seconds) {

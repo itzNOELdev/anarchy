@@ -13,7 +13,6 @@ SettingsPage {
     lists: ["branding"]
 
     readonly property var idleOptions: {
-        const _ = translator.language
         return [0, 60, 120, 150, 300, 600, 900, 1200, 1800, 3600].map(s => ({ value: s, text: page.idleText(s) }))
     }
     function idleText(seconds) {

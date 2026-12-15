@@ -7,7 +7,6 @@ Item {
     property bool checked: false
     property bool interactive: true
     readonly property bool rounded: theme.radius > 0
-    readonly property bool mirrored: LayoutMirroring.enabled
     readonly property bool hot: mouse.containsMouse || activeFocus
     signal toggled()
 
@@ -47,7 +46,7 @@ Item {
             width: root.knobSize
             height: root.knobSize
             radius: root.rounded ? height / 2 : 0
-            x: root.checked !== root.mirrored ? track.width - width - root.knobInset : root.knobInset
+            x: root.checked ? track.width - width - root.knobInset : root.knobInset
             anchors.verticalCenter: parent.verticalCenter
             color: root.checked ? ui.fg : Qt.darker(ui.fg, 1.25)
             Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }

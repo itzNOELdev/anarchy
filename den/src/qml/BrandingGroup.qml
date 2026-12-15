@@ -41,7 +41,6 @@ SettingsGroup {
                 font.pixelSize: Math.max(5, Math.min(ui.small, Math.floor(artView.width / Math.max(1, group.longest) / 0.6)))
                 lineHeight: 1.0
                 textFormat: Text.PlainText
-                LayoutMirroring.enabled: false
             }
         }
     }

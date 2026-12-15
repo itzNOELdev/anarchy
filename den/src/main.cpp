@@ -121,11 +121,8 @@ int main(int argc, char *argv[]) {
     // the window does too, down to text that sets no font of its own.
     app.setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
 
-    // Installed before anything is translated, and every qsTr() binding is
-    // re-evaluated when the Anarchy language changes. DEN_LANGUAGE_FILE
-    // points it at another language file, to check a translation without
-    // changing the desktop's language.
-    Translator translator(qEnvironmentVariable("DEN_LANGUAGE_FILE"));
+    // Installed before anything is translated, for the English plural forms.
+    Translator translator;
     app.installTranslator(&translator);
 
     Theme theme;
@@ -138,8 +135,6 @@ int main(int argc, char *argv[]) {
     backend.watch();
 
     QQmlApplicationEngine engine;
-    QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
-    engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
     engine.rootContext()->setContextProperty("initialPane", target);

@@ -4,21 +4,9 @@ import QtQuick.Layouts
 SettingsPage {
     id: page
     pane: "general"
-    lists: ["languages", "regionFormats", "system"]
+    lists: ["regionFormats", "system"]
 
     readonly property string region: (backend.lists.system || {}).region || "global"
-
-    SettingsGroup {
-        title: qsTr("Language")
-        footer: qsTr("Anarchy and apps that follow it switch right away. Other apps switch the next time you log in.")
-        ChoiceRow {
-            setting: "general.language"
-            label: qsTr("Preferred language")
-            menuWidth: 260
-            options: (backend.lists.languages || []).map(l => ({
-                value: l.code, text: l.name === l.englishName ? l.name : l.name + " — " + l.englishName }))
-        }
-    }
 
     SettingsGroup {
         title: qsTr("Region")
@@ -27,7 +15,7 @@ SettingsPage {
             setting: "general.formats"
             label: qsTr("Number and date formats")
             menuWidth: Math.round(280 * ui.scale)
-            options: [{ value: "default", text: qsTr("Follow language") }].concat(
+            options: [{ value: "default", text: qsTr("System default") }].concat(
                 (backend.lists.regionFormats || []).map(f => ({
                     value: f.code, text: f.sample ? f.name + " · " + f.sample : f.name })))
         }

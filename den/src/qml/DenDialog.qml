@@ -39,8 +39,6 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: ui.s(14)
-        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
-        LayoutMirroring.childrenInherit: true
 
         Text {
             id: titleText

@@ -224,7 +224,7 @@ ScrollView {
                     font.pixelSize: ui.caption
                     font.bold: true
                     // Spacing letters apart breaks up joined scripts like Arabic.
-                    font.letterSpacing: Qt.application.layoutDirection === Qt.RightToLeft ? 0 : 1
+                    font.letterSpacing: 1
                     Layout.fillWidth: true
                     textFormat: Text.PlainText
                 }

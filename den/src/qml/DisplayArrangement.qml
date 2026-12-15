@@ -3,8 +3,7 @@ import QtQuick
 // The displays drawn where they sit, to scale. Drag one to move it: while
 // dragging, an outline shows where it will land (its edges snap to the
 // others', and it always ends up touching one), and dropping it sends the
-// whole new layout. The picture is never mirrored for right-to-left
-// languages, since it shows the desk.
+// whole new layout.
 Item {
     id: canvas
     // [{key, x, y, w, h, label, detail, number, primary, mirrors: "names"}],
@@ -14,9 +13,6 @@ Item {
     signal picked(string key)
     // [{key, x, y}] for every display, when a drop moved anything.
     signal arranged(var positions)
-
-    LayoutMirroring.enabled: false
-    LayoutMirroring.childrenInherit: true
 
     // Where each display shows after a drop, until the real layout comes
     // back from Hyprland.
