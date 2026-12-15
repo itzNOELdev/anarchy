@@ -69,7 +69,6 @@ Common prefixes include:
 
 - `cmd-` - check if commands exist, misc utility commands
 - `capture-` - screenshots, screen recordings, and other capture tools
-- `pkg-` - package management helpers
 - `hw-` - hardware detection (return exit codes for use in conditionals)
 - `refresh-` - copy default config to user's `~/.config/`
 - `restart-` - restart a component
@@ -116,15 +115,13 @@ When a package or feature is missing or broken, the default is to get it fixed u
 Use these instead of raw shell commands:
 
 - `anarchy-cmd-missing` / `anarchy-cmd-present` - check for commands
-- `anarchy-pkg-missing` / `anarchy-pkg-present` - check for packages (don't use these if you can just use `anarchy-pkg-add`/`anarchy-pkg-drop`)
-- `anarchy-pkg-add` - install packages from the configured pacman repos, Anarchy's included; use `anarchy-pkg-aur-add` for AUR packages
-- `anarchy-pkg-drop` - remove packages; use this instead of raw `pacman -R*`
+- `anarchy-software` - install and remove optional software through the catalog in `default/anarchy/software.json` (Flatpak, Homebrew, mise or an installer, as each entry says); the image's own packages are changed in `images/`, never at runtime
 - `anarchy-notification-send` - send desktop notifications; do not call `notify-send` directly
 - `anarchy-hw-asus-rog` - detect ASUS ROG hardware (and similar `hw-*` commands)
 
 Commands installed by Anarchy's default package set are runtime invariants. Invoke them directly; do not add defensive `anarchy-cmd-present` / `anarchy-cmd-missing` checks around them. Use command-presence helpers only for genuinely optional dependencies or code that can run before the default package set is installed.
 
-Exceptions are allowed for package-helper scripts where the helper may not be available yet, where the helper itself is being implemented, or where direct package-manager behavior is required.
+Exceptions are allowed where the helper itself is being implemented.
 
 # Background Work
 
