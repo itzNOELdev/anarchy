@@ -246,12 +246,11 @@ Commands exit 0 on success and 1 on failure, with the reason on stderr.
 
 ## Build
 
-Everything it needs is part of Anarchy.
+Building needs `make`, `gcc-c++`, `qt6-qtbase-devel` and `qt6-qtdeclarative-devel`, which the read-only image doesn't carry: build in an Otter container of the same Fedora release.
 
 ```sh
 bin/build      # build/den
 bin/test       # the Qt Test suite, offscreen
-bin/install    # makepkg -fsi, so it shows up in the app launcher (Super + Space)
 ```
 
 ## Translations

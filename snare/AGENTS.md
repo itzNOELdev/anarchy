@@ -119,24 +119,13 @@ custom build's executable). Direct smoke runs use that default too; use
 `--output-dir <directory>` for an explicit alternative. Keep generated test
 screenshots and other debugging artifacts out of the repository root.
 
-Always run `bin/test` after behavioral changes. CI (`.github/workflows/test.yml`) runs the same `bin/build` and `bin/test` on every push and PR.
+Always run `bin/test` after behavioral changes.
 
-Dependencies (Arch) are the `depends`, `makedepends` and `checkdepends` in `pkgbuilds/snare/PKGBUILD` in omacom/omarchy-pkgs, which packages Snare and which CI installs from. See [docs/dependencies.md](docs/dependencies.md) before adding to that list.
+Dependencies (Fedora) are the packages `snare/build.sh` in ferret-linux/packages installs, which packages Snare for the Anarchy image. See [docs/dependencies.md](docs/dependencies.md) before adding to that list.
 
 ## Release process
 
-The release tag is the version; nothing in the tree records it, so a release
-needs no commit. CMake reads it from `git describe` in a checkout, or from
-the `snare-<version>` directory of a GitHub release tarball.
-
-1. Build and run the smoke test (above) on `main`.
-2. `gh release create v<version> --target main --generate-notes`, then edit
-   the notes into a short list of user-facing changes. The GitHub workflow
-   attaches the build artifact to the release.
-3. omarchy-pkgs picks up the new GitHub release on its own: the hourly
-   Sync Upstream run watches `omacom/omasnap` releases, bumps
-   `pkgbuilds/snare/` (`pkgver` and checksum), and auto-merges once the
-   build passes. No manual omarchy-pkgs PR is needed.
+`VERSION` names the upstream Omasnap release this copy is at, and CMake reports it. To ship a change, commit it, then move `ANARCHY_COMMIT` in `snare/build.sh` in ferret-linux/packages to that commit; the next image carries it. When merging a newer upstream release, set `VERSION` to it.
 
 See `README.md` for user-facing features, keybindings, and install
 instructions — keep it in sync when behavior changes.

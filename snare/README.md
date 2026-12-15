@@ -111,7 +111,7 @@ Runtime commands used by the application:
 
 ## Install on Anarchy
 
-Anarchy installs Snare as a package, built by `pkgbuilds/snare` in [omacom/omarchy-pkgs](https://github.com/omacom/omarchy-pkgs) from each release. Installing it does not modify Hyprland configuration.
+Snare is part of every Anarchy image, packaged by `snare/build.sh` in [ferret-linux/packages](https://github.com/ferret-linux/packages) from this folder of the Anarchy repository. Installing it does not modify Hyprland configuration.
 
 Pinned-window placement uses the Lua dispatcher on Anarchy’s Hyprland.
 
@@ -158,7 +158,7 @@ extensions; they do not install native executables or system packages.
 
 ### Building by hand
 
-The dependencies are the `depends` and `makedepends` in that PKGBUILD. `bin/build` builds into `build/`, so `build/snare` runs without installing, and `cmake --install build --prefix ~/.local` installs the binary, desktop entry, icon and font licenses under `~/.local`.
+On Fedora the build needs `cmake`, `ninja-build`, `gcc-c++`, `pkgconf-pkg-config`, `qt6-qtbase-devel`, `qt6-qtbase-private-devel`, `layer-shell-qt-devel`, `wayland-devel`, `wayland-protocols-devel` and `libdeflate-devel`, the same list the package build installs. `bin/build` builds into `build/`, so `build/snare` runs without installing, and `cmake --install build --prefix ~/.local` installs the binary, desktop entry, icon and font licenses under `~/.local`.
 
 ## CLI capture modes
 
@@ -632,7 +632,7 @@ The trace also breaks native capture into Wayland registry, buffer allocation, f
 and pixel handoff stages, and marks output readiness separately from subsequent
 recent-history persistence. It is completely silent by default.
 
-`.github/workflows/test.yml` runs `bin/build` and `bin/test` in an Arch Linux container on every push and pull request, with the dependencies read from omarchy-pkgs' PKGBUILD. A `v*` tag runs `.github/workflows/release.yml`, which attaches a staged Linux build to the GitHub release.
+`bin/build` and `bin/test` are the checks to run before a change; the package build in ferret-linux/packages builds the same tree for the image.
 
 ## Acknowledgements
 
