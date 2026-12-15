@@ -223,13 +223,13 @@ interruptible() {
   wait $!
 }
 
-# Each agent's CLI is a package installed the first time it's needed. Signing
-# in is often that time, so the install happens here, where the panel can show
-# it, rather than looking like the login hanging. pacman only draws progress
-# bars on a terminal, so the installer runs with a PTY on stdout while stdin
-# stays on /dev/null (keeping polkit graphical and non-terminal). The runner
-# sits behind a `wait`, like a login, so Cancel ends the add at once without
-# waiting on a privileged pacman transaction.
+# Each agent's CLI is installed through `anarchy software` the first time it's
+# needed. Signing in is often that time, so the install happens here, where the
+# panel can show it, rather than looking like the login hanging. Installers
+# only draw progress bars on a terminal, so the installer runs with a PTY on
+# stdout while stdin stays on /dev/null (keeping polkit graphical and
+# non-terminal). The runner sits behind a `wait`, like a login, so Cancel ends
+# the add at once without waiting on the install.
 install_cli() {
   if [[ $events != "true" ]]; then
     "$@"

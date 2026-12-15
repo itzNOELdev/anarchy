@@ -229,7 +229,8 @@ browser_policy_firefox_skip_default_check() {
   browser_policy_firefox_enable "$1" DontCheckDefaultBrowser
 }
 
-# pacman updates Firefox and Zen; a vendor build's own updater can only nag.
+# The image or Flatpak updates Firefox and Zen; a vendor build's own updater
+# can only nag.
 browser_policy_firefox_disable_app_update() {
   browser_policy_firefox_enable "$1" DisableAppUpdate
 }

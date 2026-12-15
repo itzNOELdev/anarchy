@@ -16,7 +16,6 @@ fi
 export ANARCHY_PATH
 
 # The image and dev checkout keep their commands under ANARCHY_PATH.
-# Pacman installs already expose the commands directly in /usr/bin.
 if [ "$ANARCHY_PATH" != /usr/share/anarchy ] || [ -r "$ANARCHY_PATH/build-id" ]; then
   case ":$PATH:" in
     *":${ANARCHY_PATH%/}/bin:"*) ;;
@@ -62,8 +61,8 @@ fi
 PATH=$anarchy_wrapper_path
 unset anarchy_wrapper_dir anarchy_old_wrapper_dir anarchy_shims_dir anarchy_wrapper_path anarchy_shims_placed anarchy_remaining_path anarchy_path_entry
 
-# Arch's ROCm packages keep their commands in /opt/rocm/bin, which rocm-core's
-# /etc/profile.d/rocm.sh adds only for login shells.
+# ROCm installs that keep their commands in /opt/rocm/bin add it only for
+# login shells.
 if [ -d /opt/rocm/bin ]; then
   export ROCM_PATH="${ROCM_PATH:-/opt/rocm}"
   case ":$PATH:" in

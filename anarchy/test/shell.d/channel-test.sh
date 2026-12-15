@@ -51,7 +51,7 @@ run_channel dev
 grep -q '^link	.* --no-reboot$' "$log_file" || fail "dev channel links ~/anarchy" "$(cat "$log_file")"
 grep -q '^state	set reboot-required$' "$log_file" || fail "dev channel sets reboot-required"
 grep -q '^restart	--reboot-only$' "$log_file" || fail "dev channel offers reboot"
-pass "switching to dev clones and links ~/anarchy without pacman"
+pass "switching to dev clones and links ~/anarchy"
 
 : >"$log_file"
 TEST_ANARCHY_PATH="$test_tmp/home/anarchy" run_channel stable
@@ -60,6 +60,6 @@ grep -q '^unlink	--no-reboot$' "$log_file" || fail "stable channel unlinks dev c
 pass "switching back to stable unlinks the dev checkout"
 
 if run_channel rc >/dev/null 2>&1; then
-  fail "deprecated pacman channel rc should be rejected"
+  fail "the retired rc channel should be rejected"
 fi
-pass "legacy pacman channels fail clearly without touching pacman"
+pass "retired channels are rejected"

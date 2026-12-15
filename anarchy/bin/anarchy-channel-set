@@ -44,7 +44,7 @@ channel_file=${ANARCHY_CHANNEL_FILE:-/etc/anarchy/channel}
 case "$channel" in
   stable | dev) ;;
   rc | edge)
-    fail "The '$channel' pacman channel is not supported on bootc images; switch tags with 'sudo bootc switch'."
+    fail "Anarchy images have no '$channel' channel; use stable or dev."
     ;;
   *)
     echo "Unknown channel: $channel" >&2
