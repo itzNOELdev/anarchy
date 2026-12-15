@@ -53,3 +53,12 @@ panel_uri=$(sed -n 's/^var captivePortalUrl = "\(.*\)"$/\1/p' "$ROOT/shell/plugi
 pass "NetworkManager probes the URL the panel opens"
 [[ $(sed -n 's/^response=\(.*\)$/[\1]/p' "$nm_conf") == "[success]" ]] || fail "NetworkManager expects the endpoint's answer"
 pass "NetworkManager expects the endpoint's answer"
+
+# Chromium names the sign-in window after the URL's host and path, and the
+# window rule has to match that name, or the window opens as a full tab.
+rule=$(sed -n 's/^local captive_portal = "\(.*\)"$/\1/p' "$ROOT/default/hypr/apps/captive-portal.lua")
+rule=${rule//\\\\/\\}
+host_path=${panel_uri#http://}
+class="chrome-${host_path%%/*}__${host_path#*/}-Default"
+grep -Eq -- "$rule" <<<"$class" || fail "the captive portal window rule matches the window the panel opens" "$rule vs $class"
+pass "the captive portal window rule matches the window the panel opens"
