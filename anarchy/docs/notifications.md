@@ -213,10 +213,6 @@ Everything goes through the same sender contract, so the pieces are small:
   hostile process name stays a discrete argument). It waits for the
   server first: a shell crash takes the notification server down with it, and
   that crash is the one most worth reporting.
-- **Pending migrations** — `anarchy-migrate-notify` (from its user service
-  after `graphical-session.target`) waits for the server, then sends a
-  critical toast whose click opens a terminal running `anarchy-migrate`,
-  falling back to printing in the terminal if the hand-off fails.
 
 ## Reminders
 

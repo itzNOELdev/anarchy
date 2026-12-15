@@ -52,10 +52,9 @@ The command prints these, and all of them matter:
 - Check the README line the command added, and give it a proper display name
   with `--label` if the glyph name is not the brand's name.
 
-The font is package-owned: `anarchy-settings` installs it to
-`/usr/share/fonts/anarchy/anarchy.ttf`, so a new glyph reaches the desktop
-through a settings release, not through `anarchy update`. Between the merge and
-that release, a pulled checkout renders the new entry with no icon.
+The image build installs the font to `/usr/share/fonts/anarchy/anarchy.ttf`,
+so a new glyph reaches the desktop with the next image. Until then, a pulled
+checkout renders the new entry with no icon.
 
 ## Verifying
 
