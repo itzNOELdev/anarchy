@@ -4,7 +4,7 @@ When the terminal an animation is drawing on goes away — the screensaver's
 window killed at lock, an emulator exiting — every write from here on fails
 with EIO. That is the display ending, not a failure of the run: dook must stop
 quietly, say nothing about it, and above all not abort. Reporting it was the
-whole bug (basecamp/anarchy#6762): `eprintln!` panics when stderr is the dead
+whole bug (omacom/omarchy#6762): `eprintln!` panics when stderr is the dead
 terminal too, and a release build aborts on panic, so every idle lock left a
 core dump behind.
 

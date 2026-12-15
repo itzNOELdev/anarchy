@@ -30,7 +30,7 @@ The bar itself is a plugin with no off state. There's always exactly one bar, so
 
 ## Adding a plugin someone else made
 
-Start by looking for community plugins tagged for Anarchy/Omarchy shell (`manifest.json` at the repo root) and install from a git URL via _Setup > Plugins > Add Plugin_ or the terminal:
+Start by looking for community plugins made for the Anarchy shell (`manifest.json` at the repo root) and install from a git URL via _Setup > Plugins > Add Plugin_ or the terminal:
 
 ```
 anarchy plugin add https://github.com/acme/anarchy-weather.git --enable
