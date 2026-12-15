@@ -6,28 +6,7 @@
 - **webkit2gtk** (GUI runtime)
 - **Node.js** 18+ (build only)
 
-## Arch Linux (AUR)
-
-```bash
-yay -S albino
-# or
-paru -S albino
-```
-
-## Debian / Ubuntu
-
-Download the `.deb` package from the [latest release](https://github.com/omacom/aether/releases/latest):
-
-```bash
-sudo dpkg -i albino_*.deb
-sudo apt-get install -f
-```
-
-The `.deb` package includes the `albino` binary and pulls in required runtime dependencies automatically.
-
-## Anarchy Shell Selectors
-
-On Anarchy, install the native wallpaper and blueprint selectors after installing Albino:
+Albino is part of the Anarchy image. Add its wallpaper and blueprint selectors to the shell with:
 
 ```bash
 albino-install-anarchy-plugins
@@ -47,8 +26,8 @@ Source builds install them automatically with `make install`, or separately with
 ### Build
 
 ```bash
-git clone https://github.com/omacom/aether.git
-cd albino && make build
+git clone https://github.com/itzNOELdev/anarchy.git
+cd anarchy/albino && make build
 ```
 
 This builds `albino` as a macOS app in `build/bin/`.
@@ -65,10 +44,10 @@ Albino runs in **standalone mode** on macOS — theme files are generated but no
 
 ## Build from Source
 
-### Arch Linux
+### Fedora
 
 ```bash
-sudo pacman -S go webkit2gtk
+sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk3-devel webkit2gtk4.1-devel
 ```
 
 ### Debian / Ubuntu
@@ -82,8 +61,8 @@ sudo apt install golang libgtk-3-dev libwebkit2gtk-4.1-dev nodejs npm pkg-config
 ### Build
 
 ```bash
-git clone https://github.com/omacom/aether.git
-cd albino && make build
+git clone https://github.com/itzNOELdev/anarchy.git
+cd anarchy/albino && make build
 ```
 
 This builds `albino` to `build/bin/`.

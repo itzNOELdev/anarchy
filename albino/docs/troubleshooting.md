@@ -3,9 +3,7 @@
 ## App Won't Start
 
 ```bash
-# Ensure webkit2gtk is installed
-sudo pacman -S webkit2gtk
-
+# Ensure WebKitGTK 4.1 is installed (included in Anarchy)
 # Run from terminal to see errors
 ./albino
 ```

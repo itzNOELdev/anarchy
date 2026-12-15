@@ -15,9 +15,6 @@ import {
 } from '../wailsjs/go/main/App';
 import {deferred, render, settle} from './setup';
 
-vi.mock('../src/lib/components/layout/ReleaseIndicator.svelte', async () => ({
-    default: (await import('./Empty.svelte')).default,
-}));
 vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     getAnarchyAvailable: () => true,
     getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),

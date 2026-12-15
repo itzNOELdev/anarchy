@@ -30,7 +30,6 @@ dev:
 
 test:
 	go test ./internal/... ./cli/...
-	go test -ldflags "-X albino/internal/update.packageUpdateCommand=anarchy-update" ./internal/update ./cli
 
 clean:
 	rm -rf build/bin

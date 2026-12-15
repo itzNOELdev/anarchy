@@ -7,23 +7,13 @@
     const links: Link[] = [
         {
             label: 'GitHub',
-            url: 'https://github.com/omacom/aether',
+            url: 'https://github.com/itzNOELdev/anarchy',
             description: 'Source code and issues',
         },
         {
             label: 'Documentation',
-            url: 'https://github.com/omacom/aether/tree/master/docs',
+            url: 'https://github.com/itzNOELdev/anarchy/tree/main/albino/docs',
             description: 'CLI, installation, custom apps, and templates',
-        },
-        {
-            label: 'Releases',
-            url: 'https://github.com/omacom/aether/releases/latest',
-            description: 'Latest release notes and downloads',
-        },
-        {
-            label: 'Anarchy',
-            url: 'https://anarchy.org',
-            description: 'The Linux desktop Albino is built for',
         },
     ];
     const AUTHOR_URL = 'https://x.com/iamdothash';

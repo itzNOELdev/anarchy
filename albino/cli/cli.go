@@ -104,8 +104,6 @@ func Run(args []string, templatesFS embed.FS) int {
 		return runIsFavorite(args[1:])
 
 	// --- Meta ---
-	case "upgrade":
-		return runUpgrade(args[1:])
 	case "--help", "-h":
 		printUsage()
 		return 0
@@ -124,7 +122,6 @@ func printUsage() {
 
 Usage:
   albino                                    Launch GUI
-  albino upgrade                            Upgrade to the latest release
   albino --help                             Show this help
   albino --version                          Show version
 

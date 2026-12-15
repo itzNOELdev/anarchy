@@ -130,10 +130,6 @@ export function GetPreview(arg1) {
   return window['go']['main']['App']['GetPreview'](arg1);
 }
 
-export function GetReleaseStatus(arg1) {
-  return window['go']['main']['App']['GetReleaseStatus'](arg1);
-}
-
 export function GetSettings() {
   return window['go']['main']['App']['GetSettings']();
 }
@@ -276,10 +272,6 @@ export function SetWallhavenAPIKey(arg1) {
 
 export function StartBatchProcessing(arg1, arg2) {
   return window['go']['main']['App']['StartBatchProcessing'](arg1, arg2);
-}
-
-export function StartUpgrade() {
-  return window['go']['main']['App']['StartUpgrade']();
 }
 
 export function SyncState(arg1) {

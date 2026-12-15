@@ -49,42 +49,16 @@ A visual theming application for [Anarchy](https://anarchy.org). Extract colors 
 
 ## Quick Start
 
-### Install (Arch Linux)
-
-```bash
-yay -S albino
-```
-
-### Install (Debian / Ubuntu)
-
-Download the `.deb` from the [latest release](https://github.com/omacom/aether/releases/latest):
-
-```bash
-sudo dpkg -i albino_*.deb
-sudo apt-get install -f
-```
+Albino is included preinstalled on Anarchy.
 
 ### Build from Source
 
 ```bash
-# Arch
-sudo pacman -S go webkit2gtk
+# Fedora
+sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk3-devel webkit2gtk4.1-devel
 
-# Debian/Ubuntu
-sudo apt install golang libgtk-3-dev libwebkit2gtk-4.1-dev
-
-git clone https://github.com/omacom/aether.git
-cd albino && make build
-```
-
-### Package-managed installs
-
-When pacman owns the `albino` binary, Albino does not check for releases or upgrade itself. `albino upgrade` prints the update command instead: `anarchy-update`, `yay -Syu`, `paru -Syu` or `sudo pacman -Syu`.
-
-To set this behavior in other packages, give the update command at build time:
-
-```bash
-wails build -tags webkit2_41 -ldflags "-X 'albino/internal/update.packageUpdateCommand=sudo dnf upgrade albino'"
+git clone https://github.com/itzNOELdev/anarchy.git
+cd anarchy/albino && make build
 ```
 
 ### Basic Usage
@@ -113,8 +87,8 @@ See `albino --help` for all options.
 ## Local Development
 
 ```bash
-git clone https://github.com/omacom/aether.git
-cd albino
+git clone https://github.com/itzNOELdev/anarchy.git
+cd anarchy/albino
 
 # Install frontend dependencies
 cd frontend && npm install && cd ..
@@ -158,7 +132,7 @@ From `frontend/`, run `npm ci`, `npm run check`, `npm test`, and `npm run build`
 
 ## Complementary Projects
 
-- [anarchy-theme-hook](https://github.com/OldJobobo/thpm) - A clean solution to extend your Anarchy theme to other apps.
+- [thpm](https://github.com/OldJobobo/thpm) - A clean solution to extend your Anarchy theme to other apps.
 - [waybar-themes](https://github.com/HANCORE-linux/waybar-themes) - Waybar themes by HANCORE.
 
 ## Contributing
