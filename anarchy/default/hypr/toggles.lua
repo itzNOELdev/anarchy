@@ -5,9 +5,9 @@ local toggles_dir = paths.state_home .. "/anarchy/toggles/hypr"
 package.path = toggles_dir .. "/?.lua;" .. package.path
 
 -- touchpad-disabled.lua / touchscreen-disabled.lua were generated Lua in older
--- versions and could carry an injected USB device name. They must never be loaded
--- as code again: exclude them so a not-yet-migrated install cannot execute a
--- leftover payload on reload. The migration recovers the name and deletes them.
+-- versions and could carry an injected USB device name. Exclude them so a
+-- leftover file on disk cannot execute on reload; disabled-input-device reads
+-- the plain state files instead.
 require_all.files(toggles_dir, nil, {
   reload = true,
   exclude = {

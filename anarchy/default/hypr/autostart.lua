@@ -27,8 +27,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("anarchy-hyprland-software-rendering")
   hl.exec_cmd(o.launch("anarchy-hyprland-monitor-watch"))
 
-  -- Queued next-boot repairs (such as browser settings migrations) must land
-  -- before the user opens affected apps; with nothing queued this returns
+  -- Queued next-boot repairs must land before the user opens affected apps; with nothing queued this returns
   -- immediately. Defer background daemons and browser prewarm so anarchy-shell
   -- brings up the desktop without competing for CPU and I/O, and prewarm still
   -- starts after next-boot.

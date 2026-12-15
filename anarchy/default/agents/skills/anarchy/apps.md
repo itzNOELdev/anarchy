@@ -6,22 +6,21 @@ Read this before changing which app opens something, adding a web app or TUI lau
 
 | Role | Default | Change it with |
 |------|---------|----------------|
-| Terminal | foot | `anarchy default terminal <alacritty\|foot\|ghostty\|kitty>` |
-| Browser | Chromium | `anarchy default browser <chromium\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
-| Editor (GUI and `$EDITOR`) | Plain | `anarchy default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
+| Terminal | foot | `anarchy default terminal <foot\|ghostty\|kitty>` |
+| Browser | Helium | `anarchy default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
+| Editor (GUI and `$EDITOR`) | Plain | `anarchy default editor <plain\|nvim\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs>` |
 | Dictation | none (configured on setup) | `anarchy default dictation <voxtype\|hex>` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Stash | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Stash |
-| Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |
 | PDF | Papers | `xdg-mime default <app>.desktop application/pdf` |
-| Markdown | Omawrite | `xdg-mime default <app>.desktop text/markdown` |
+| Markdown | Typora / editor | `xdg-mime default <app>.desktop text/markdown` |
 | Email links | HEY web app | `xdg-mime default <app>.desktop x-scheme-handler/mailto` |
 
 Each `anarchy default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. `anarchy install terminal <name>` installs a terminal and switches to it; `anarchy install browser <name>` only installs, so change the browser with `anarchy default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `anarchy-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.
 
 `xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Anarchy's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `anarchy-browser.desktop`, which opens them in whichever browser is the default.
 
-Anarchy also ships Omacalc, Omacut (video trimming), Hype (presentations), Monologue (webcam recording), Signed (PDF signing), Obsidian, LibreOffice, Pinta, LocalSend, btop (Activity), and the HEY, ChatGPT and Grok web apps. `anarchy menu keybindings --print` shows which of them have hotkeys.
+Anarchy also ships Plain, Stash, Den, Snare, Albino, Obsidian, LibreOffice, Pinta, LocalSend, btop (Activity), and the HEY, ChatGPT and Grok web apps. `anarchy menu keybindings --print` shows which of them have hotkeys.
 
 ## Web Apps and TUIs
 

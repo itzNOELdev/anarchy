@@ -2,7 +2,7 @@
 name: anarchy
 description: >
   REQUIRED for end-user customization of an Anarchy desktop, and when editing ANY file in ~/.config/
-  (hypr, anarchy, alacritty, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
+  (hypr, anarchy, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
   rules, gaps, borders, blur, opacity, animations, workspaces, the bar, dock and widgets, themes, fonts,
   backgrounds, terminal config, default apps (browser, terminal, editor), web apps, installing software,
   environment variables, keyboard layouts, language, power profiles, night light, idle, lock screen,
@@ -14,7 +14,7 @@ description: >
 
 # Anarchy Skill
 
-Manage [Anarchy](https://omarchy.org/) Linux systems - a beautiful, fun, agentic Arch Linux distribution with Hyprland.
+Manage Anarchy Linux systems - an atomic Fedora-based desktop with Hyprland.
 
 This skill is for end-user customization on installed systems.
 It is not for contributing to Anarchy source code.
@@ -94,14 +94,14 @@ Anarchy is built on:
 
 | Component | Purpose | Config Location |
 |-----------|---------|-----------------|
-| **Arch Linux** | Base OS | `/etc/`, `~/.config/` |
+| **Fedora bootc** | Base OS | `/etc/`, `~/.config/` |
 | **Hyprland** | Wayland compositor/WM | `~/.config/hypr/` |
 | **Anarchy shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/anarchy/shell.json` |
 | **Launcher/menus** | Quickshell menu | `~/.config/anarchy/extensions/anarchy-menu.jsonc` |
-| **foot** (default), Alacritty, Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
+| **foot** (default), Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 
-The default apps are foot, Chromium, Plain (editor), Stash (files), and Omaview (images, video, music); [`apps.md`](apps.md) has the full list and how to change each.
+The default apps are foot, Helium (browser), Plain (editor), and Stash (files); [`apps.md`](apps.md) has the full list and how to change each.
 
 ## Command Discovery
 
@@ -155,7 +155,7 @@ Run `anarchy --help` for the full list. The most common groups:
 | `anarchy security` | Passwords, login, sudo, remote access, and Secure Boot | `anarchy security fingerprint` |
 | `anarchy agent` | Coding agents and accounts | `anarchy agent account list` |
 | `anarchy reminder` | Desktop notification reminders | `anarchy reminder 15 "Pickup Jack"` |
-| `anarchy update` / `snapshot` | System updates and snapshots | `anarchy update` |
+| `anarchy update` | System image, Flatpak, mise, and Brew updates | `anarchy update` |
 
 ## Configuration Locations
 
@@ -166,7 +166,6 @@ The Anarchy shell (bar, notifications, plugins, idle) is configured in
 ### Terminals
 
 ```
-~/.config/alacritty/alacritty.toml
 ~/.config/foot/foot.ini
 ~/.config/kitty/kitty.conf
 ~/.config/ghostty/config
@@ -294,7 +293,6 @@ anarchy reminder clear
 
 This skill intentionally does not cover Anarchy source development. Do not use this skill for:
 - Editing files in `/usr/share/anarchy/` (`bin/`, `config/`, `default/`, `shell/`, `themes/`, etc.)
-- Creating or editing migrations
 - Running `anarchy dev ...` commands
 
 ## Example Requests

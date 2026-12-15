@@ -80,13 +80,13 @@ anarchy drive password                 # Change another encrypted drive's passwo
 
 These are interactive: run them in a terminal the user can see.
 
-## Updates, Snapshots, and Recovery
+## Updates and Recovery
 
-Always update with `anarchy update`, never `pacman -Syu` or `yay -Syu`: Anarchy's update takes a snapshot first and runs its migrations and config updates with the new packages, and Anarchy blocks a direct system upgrade.
+Always update with `anarchy update`, which updates the bootc system image, Flatpak apps, Brew formulas, mise tools, and shell plugins together and reboots when a new image deployment is staged.
 
 ```bash
-anarchy update                        # Snapshot, packages, migrations, config updates
-anarchy channel set <stable|rc|edge>  # Which Anarchy release stream to follow
+anarchy update                        # Image, Flatpak, Brew, mise, and config updates
+anarchy channel set <stable|dev>      # Which Anarchy release stream to follow
 anarchy update firmware
 anarchy setup factory reset           # Back to a fresh install (destructive; confirm with the user first)
 ```
