@@ -33,7 +33,7 @@ SettingsPage {
             sublabel: page.fw.enabled ? qsTr("Incoming connections are blocked unless allowed below")
                                       : qsTr("Anything on the network can try to connect")
             busy: page.working
-            OmaToggle {
+            DenToggle {
                 checked: page.fw.enabled === true
                 interactive: !page.working
                 onToggled: backend.act(page.fw.enabled ? "firewall.disable" : "firewall.enable", [], ["firewall"])
@@ -58,7 +58,7 @@ SettingsPage {
                            modelData.from === "0.0.0.0/0" || modelData.from === "::/0" ? qsTr("from anywhere")
                                                                                      : qsTr("from %1").arg(modelData.from)].join(" · ")
                 glyph: modelData.action === "allow" || modelData.action === "limit" ? "\u{F012C}" : "\u{F0498}"
-                OmaButton {
+                DenButton {
                     glyph: "\u{F01B4}"
                     bordered: false
                     // Delete by repeating the port rule; address-specific rich rules are left to the CLI.
@@ -70,7 +70,7 @@ SettingsPage {
         }
         SettingRow {
             label: qsTr("Allow a port")
-            OmaField {
+            DenField {
                 id: port
                 width: Math.round(110 * ui.scale)
                 placeholderText: qsTr("e.g. 22")
@@ -85,7 +85,7 @@ SettingsPage {
                 currentIndex: 0
                 Accessible.name: qsTr("Protocol")
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Allow")
                 enabled: port.text.length > 0 && !page.working
                 onClicked: { backend.act("firewall.allow", [port.text, proto.currentValue], ["firewall"]); port.text = "" }

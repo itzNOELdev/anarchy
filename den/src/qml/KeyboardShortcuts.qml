@@ -60,12 +60,12 @@ SettingsPage {
     RowLayout {
         Layout.fillWidth: true
         spacing: ui.s(8)
-        OmaField {
+        DenField {
             id: filter
             Layout.fillWidth: true
             placeholderText: qsTr("Filter %n shortcuts", "", page.listed.length)
         }
-        OmaButton {
+        DenButton {
             text: qsTr("Add Shortcut…")
             highlighted: true
             onClicked: editor.openFor("")
@@ -89,7 +89,7 @@ SettingsPage {
                     anchors.verticalCenter: parent.verticalCenter
                     textFormat: Text.PlainText
                 }
-                OmaButton {
+                DenButton {
                     glyph: "\u{F01B4}"
                     bordered: false
                     tooltip: qsTr("Delete")
@@ -108,7 +108,7 @@ SettingsPage {
                 required property string modelData
                 label: modelData
                 dimmed: true
-                OmaButton {
+                DenButton {
                     text: qsTr("Turn On")
                     onClicked: backend.act("shortcut.enable", [modelData], ["shortcuts"])
                 }
@@ -134,7 +134,7 @@ SettingsPage {
                     anchors.verticalCenter: parent.verticalCenter
                     textFormat: Text.PlainText
                 }
-                OmaButton {
+                DenButton {
                     text: qsTr("Turn Off")
                     bordered: false
                     opacity: rowHover.hovered || activeFocus ? 1 : 0
@@ -145,7 +145,7 @@ SettingsPage {
     }
 
     // ---- New shortcut -------------------------------------------------------
-    OmaDialog {
+    DenDialog {
         id: editor
         title: qsTr("New Shortcut")
         acceptText: qsTr("Save")
@@ -251,7 +251,7 @@ SettingsPage {
             spacing: ui.s(6)
             Repeater {
                 model: [{ p: "superKey", t: "Super" }, { p: "ctrl", t: "Ctrl" }, { p: "alt", t: "Alt" }, { p: "shift", t: "Shift" }]
-                delegate: OmaButton {
+                delegate: DenButton {
                     required property var modelData
                     text: modelData.t
                     selected: editor[modelData.p]
@@ -265,7 +265,7 @@ SettingsPage {
                 Layout.leftMargin: ui.s(4)
                 Layout.rightMargin: ui.s(4)
             }
-            OmaField {
+            DenField {
                 Layout.fillWidth: true
                 placeholderText: qsTr("Key")
                 text: editor.key
@@ -321,13 +321,13 @@ SettingsPage {
             onCountChanged: Qt.callLater(() => currentIndex = model.findIndex(a => a.id === editor.presetApp))
             Accessible.name: qsTr("App")
         }
-        OmaField {
+        DenField {
             id: command
             visible: kind.currentValue !== "launch"
             Layout.fillWidth: true
             placeholderText: kind.currentValue === "webapp" ? "https://…" : qsTr("Command, e.g. anarchy-launch-browser")
         }
-        OmaField {
+        DenField {
             id: description
             Layout.fillWidth: true
             placeholderText: qsTr("Name it (shown in the shortcut list)")

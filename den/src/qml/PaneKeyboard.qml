@@ -81,7 +81,7 @@ SettingsPage {
                     onActivated: page.setVariant(layoutRow.index, currentValue)
                     Accessible.name: qsTr("Variant of %1").arg(layoutRow.label)
                 }
-                OmaButton {
+                DenButton {
                     glyph: "\u{F0143}"
                     bordered: false
                     enabled: index > 0
@@ -92,7 +92,7 @@ SettingsPage {
                     }
                     tooltip: qsTr("Move up")
                 }
-                OmaButton {
+                DenButton {
                     glyph: "\u{F0156}"
                     bordered: false
                     enabled: page.layouts.length > 1
@@ -116,7 +116,7 @@ SettingsPage {
                 valueRole: "code"
                 Accessible.name: qsTr("Layout to add")
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Add")
                 enabled: addLayout.currentIndex >= 0
                 onClicked: page.setLayouts(page.layouts.concat([addLayout.currentValue]))

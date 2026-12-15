@@ -70,7 +70,7 @@ SettingsPage {
                 required property var modelData
                 label: modelData.name
                 sublabel: modelData.installed ? qsTr("Installed", "status") : ""
-                OmaButton {
+                DenButton {
                     text: modelData.installed ? qsTr("Use") : qsTr("Install…")
                     selected: modelData.installed && backend.values["appearance.font"] === modelData.family
                     enabled: !(modelData.installed && backend.values["appearance.font"] === modelData.family)

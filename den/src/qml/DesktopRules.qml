@@ -219,7 +219,7 @@ SettingsPage {
                 clickable: true
                 selected: page.editing === index
                 onActivated: if (!page.ignoreTap) page.edit(index)
-                OmaButton {
+                DenButton {
                     glyph: "\u{F01B4}"
                     bordered: false
                     tooltip: qsTr("Delete")
@@ -260,7 +260,7 @@ SettingsPage {
                 onActivated: { appClass.pattern = ""; appClass.text = currentValue }
                 Accessible.name: qsTr("App")
             }
-            OmaField {
+            DenField {
                 id: appClass
                 // The pattern the field was filled with, kept while unchanged.
                 property string pattern: ""
@@ -271,7 +271,7 @@ SettingsPage {
         SettingRow {
             label: qsTr("Window title")
             sublabel: qsTr("Leave empty for all of the app's windows")
-            OmaField {
+            DenField {
                 id: windowTitle
                 property string pattern: ""
                 width: Math.round(200 * ui.scale)
@@ -290,7 +290,7 @@ SettingsPage {
         }
         SettingRow {
             label: qsTr("Center it")
-            OmaToggle { id: centered; onToggled: checked = !checked }
+            DenToggle { id: centered; onToggled: checked = !checked }
         }
         SettingRow {
             label: qsTr("On workspace")
@@ -305,12 +305,12 @@ SettingsPage {
         SettingRow {
             label: qsTr("Size")
             sublabel: qsTr("For floating windows; leave empty to let the app decide")
-            OmaField { id: sizeWidth; width: Math.round(90 * ui.scale); placeholderText: qsTr("Width"); validator: IntValidator { bottom: 100; top: 10000 } }
-            OmaField { id: sizeHeight; width: Math.round(90 * ui.scale); placeholderText: qsTr("Height"); validator: IntValidator { bottom: 100; top: 10000 } }
+            DenField { id: sizeWidth; width: Math.round(90 * ui.scale); placeholderText: qsTr("Width"); validator: IntValidator { bottom: 100; top: 10000 } }
+            DenField { id: sizeHeight; width: Math.round(90 * ui.scale); placeholderText: qsTr("Height"); validator: IntValidator { bottom: 100; top: 10000 } }
         }
         SettingRow {
             label: qsTr("Opacity")
-            OmaSlider {
+            DenSlider {
                 id: opacitySlider
                 width: Math.round(200 * ui.scale)
                 from: 0.3; to: 1; stepSize: 0.05; value: 1
@@ -326,20 +326,20 @@ SettingsPage {
         }
         SettingRow {
             label: qsTr("Show on every workspace")
-            OmaToggle { id: pinned; onToggled: checked = !checked }
+            DenToggle { id: pinned; onToggled: checked = !checked }
         }
         SettingRow {
             label: qsTr("Open it full screen")
-            OmaToggle { id: fullscreen; onToggled: checked = !checked }
+            DenToggle { id: fullscreen; onToggled: checked = !checked }
         }
         SettingRow {
             label: ""
-            OmaButton {
+            DenButton {
                 visible: page.editing >= 0 || !!page.basedOn
                 text: qsTr("Cancel")
                 onClicked: page.clearForm()
             }
-            OmaButton {
+            DenButton {
                 text: page.editing >= 0 ? qsTr("Save") : qsTr("Add Rule")
                 highlighted: true
                 enabled: (appClass.text.trim().length > 0 || windowTitle.text.trim().length > 0) && page.formHasEffect

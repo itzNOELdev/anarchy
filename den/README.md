@@ -70,17 +70,10 @@ monospace font.
 
 ## Install
 
-Settings ships as an Anarchy plugin. Add it and enable it:
-
-```sh
-anarchy plugin add https://github.com/ipkalid/omarchy-settings.git --enable
-```
-
-Enabling it builds the app (a minute or so) and installs it for you alone,
-under `~/.local`, so no password is needed. A notification says when it's
-ready, and Settings is then in the app launcher (Super + Space). After
-`anarchy plugin update ipkalid.settings`, it is rebuilt the same way. If a
-build tool is missing, a notification offers to add it in a terminal.
+Settings is part of Anarchy: every image ships it as `/usr/bin/den`, built by
+[ferret-linux/packages](https://github.com/ferret-linux/packages) from this
+folder, and `anarchy update` updates it with the image. It is in the app
+launcher (Super + Space).
 
 ### Requirements
 
@@ -98,16 +91,6 @@ change a setting, keeps a backup before rewriting one, and lists everything
 it changed under General › Changes & Backup. On first start it adds a small
 theme hook (`~/.config/anarchy/hooks/theme-set.d/den-icon`) that
 redraws its icon in the new theme's colors.
-
-The plugin does nothing else in the shell. If the system package is installed,
-the plugin leaves it be.
-
-To remove the app as well as the plugin:
-
-```sh
-~/.local/share/den/uninstall
-anarchy plugin remove ipkalid.settings
-```
 
 ## How it changes things
 

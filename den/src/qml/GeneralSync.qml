@@ -88,13 +88,13 @@ SettingsPage {
             id: connectRow
             label: qsTr("Or connect one you have")
             glyph: "\u{F0337}"
-            OmaField {
+            DenField {
                 id: repoUrl
                 width: Math.max(ui.s(120), Math.min(Math.round(260 * ui.scale), connectRow.controlRoom - connectButton.width - ui.s(8)))
                 placeholderText: "https://github.com/you/anarchy-sync"
                 onAccepted: connectButton.clicked()
             }
-            OmaButton {
+            DenButton {
                 id: connectButton
                 text: qsTr("Connect")
                 spinning: page.busy("sync.connect")
@@ -121,7 +121,7 @@ SettingsPage {
             glyph: page.sync.pending ? "\u{F0162}" : "\u{F05E1}"
             tint: page.sync.pending ? ui.accent : ui.fg
             busy: page.working || page.busy("sync.check")
-            OmaButton {
+            DenButton {
                 text: page.sync.pending ? qsTr("Review & Apply…") : qsTr("Apply…")
                 highlighted: !!page.sync.pending
                 bordered: !!page.sync.pending
@@ -135,7 +135,7 @@ SettingsPage {
             sublabel: page.sync.lastError || ""
             glyph: "\u{F0026}"
             tint: ui.urgent
-            OmaButton {
+            DenButton {
                 text: qsTr("Try Again")
                 bordered: false
                 enabled: !page.working
@@ -161,7 +161,7 @@ SettingsPage {
             sublabel: page.sync.pending ? qsTr("Waiting until the newer settings are applied, so they aren't overwritten")
                                         : qsTr("Half a minute after a change, and every 15 minutes")
             glyph: "\u{F0552}"
-            OmaToggle {
+            DenToggle {
                 checked: page.sync.auto !== false
                 onToggled: backend.act("sync.auto", [!checked], ["sync"])
                 Accessible.name: qsTr("Upload changes automatically")
@@ -197,7 +197,7 @@ SettingsPage {
                           ? " · " + qsTr("%n in the repository", "", page.counts[modelData.key]) : "")
                 glyph: modelData.glyph
                 dimmed: !on
-                OmaToggle {
+                DenToggle {
                     checked: partRow.on
                     onToggled: backend.act("sync.skip", [modelData.key, !checked], ["sync"])
                     Accessible.name: modelData.title
@@ -216,7 +216,7 @@ SettingsPage {
                 required property var modelData
                 label: "~/" + modelData
                 glyph: "\u{F0214}"
-                OmaButton {
+                DenButton {
                     glyph: "\u{F01B4}"
                     bordered: false
                     tooltip: qsTr("Stop syncing")
@@ -251,7 +251,7 @@ SettingsPage {
 
     // --- Dialogs -------------------------------------------------------------------
 
-    OmaDialog {
+    DenDialog {
         id: applyDialog
         objectName: "syncApplyDialog"
         readonly property var preview: backend.lists.syncPreview || ({})
@@ -325,7 +325,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: forceDialog
         title: qsTr("Upload over the newer settings?")
         acceptText: qsTr("Upload Anyway")
@@ -342,7 +342,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: disconnectDialog
         title: qsTr("Stop syncing this computer?")
         acceptText: qsTr("Disconnect")

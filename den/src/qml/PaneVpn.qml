@@ -56,20 +56,20 @@ SettingsPage {
                     glyph: modelData.active ? "\u{F0582}" : "\u{F0317}"
                     tint: modelData.active ? ui.accent : ui.fg
                     selected: modelData.active
-                    OmaButton {
+                    DenButton {
                         text: vpnRow.modelData.active ? qsTr("Disconnect") : qsTr("Connect")
                         enabled: !page.working
                         onClicked: backend.act(vpnRow.modelData.active ? "vpn.disconnect" : "vpn.connect",
                                                [vpnRow.modelData.uuid], ["vpn"])
                     }
-                    OmaButton {
+                    DenButton {
                         visible: vpnRow.modelData.kind === "openvpn"
                         glyph: "\u{F0306}"
                         bordered: false
                         tooltip: qsTr("Username and password")
                         onClicked: { credentials.connection = vpnRow.modelData; credentials.open() }
                     }
-                    OmaButton {
+                    DenButton {
                         glyph: "\u{F01B4}"
                         bordered: false
                         tooltip: qsTr("Delete")
@@ -90,7 +90,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: credentials
         property var connection: ({ name: "", uuid: "" })
         title: qsTr("Sign in to “%1”").arg(connection.name)
@@ -107,13 +107,13 @@ SettingsPage {
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
         }
-        OmaField {
+        DenField {
             id: user
             Layout.fillWidth: true
             placeholderText: qsTr("Username")
             onAccepted: password.forceActiveFocus()
         }
-        OmaField {
+        DenField {
             id: password
             Layout.fillWidth: true
             placeholderText: qsTr("Password")
@@ -122,7 +122,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: deleteDialog
         property var connection: ({ name: "", uuid: "" })
         title: qsTr("Delete “%1”?").arg(connection.name)

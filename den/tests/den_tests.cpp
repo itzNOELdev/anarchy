@@ -457,7 +457,6 @@ private slots:
             if (type == "theme-set")
                 items = t.toMap().value("items").toList();
         }
-        QVERIFY(!types.contains("pre-refresh-pacman"));
         QCOMPARE(items.size(), 2);
         QCOMPARE(store.act("hook.use", {"theme-set", "notify.sample"}), QString());
         QVERIFY(QFileInfo(dir.path() + "/config/anarchy/hooks/theme-set.d/notify").isExecutable());
@@ -1725,9 +1724,9 @@ private slots:
         FakeSystem sys;
         writeText(dir.path() + "/anarchy/default/anarchy/anarchy-menu.jsonc",
                   "{\n  \"learn\": {\"label\":\"Learn\"},\n  \"learn.bash\": {\"label\":\"Bash\"},\n"
-                  "  \"learn.arch\": {\"label\":\"Arch\"},\n  \"learn.arch.wiki\": {\"label\":\"Wiki\"}\n}\n");
+                  "  \"learn.hyprland\": {\"label\":\"Hyprland\"},\n  \"learn.hyprland.wiki\": {\"label\":\"Wiki\"}\n}\n");
         const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
-        const QByteArray original = "{\n  \"learn.arch\": {\"when\": \"false\"}\n}\n";
+        const QByteArray original = "{\n  \"learn.hyprland\": {\"when\": \"false\"}\n}\n";
         writeText(menu, original);
         Store store(pathsIn(dir), sys.exec());
         auto hidden = [&](const QString &id) {
@@ -1735,23 +1734,23 @@ private slots:
                 if (i.toMap().value("id") == id) return i.toMap().value("hidden").toBool();
             return false;
         };
-        // Arch was hidden by hand, but its wiki item still shows in search.
-        QVERIFY(!hidden("learn.arch.wiki"));
+        // Hyprland was hidden by hand, but its wiki item still shows in search.
+        QVERIFY(!hidden("learn.hyprland.wiki"));
         QCOMPARE(store.act("menu.hideInside", {""}), QString());
-        QVERIFY(hidden("learn.arch.wiki"));
+        QVERIFY(hidden("learn.hyprland.wiki"));
 
         // Hiding Learn hides everything in it.
         QCOMPARE(store.act("menu.hide", {"learn"}), QString());
-        QVERIFY(hidden("learn") && hidden("learn.bash") && hidden("learn.arch") && hidden("learn.arch.wiki"));
-        // Showing it brings back what it hid, and leaves Arch, which was
+        QVERIFY(hidden("learn") && hidden("learn.bash") && hidden("learn.hyprland") && hidden("learn.hyprland.wiki"));
+        // Showing it brings back what it hid, and leaves Hyprland, which was
         // hidden by hand, hidden.
         QCOMPARE(store.act("menu.show", {"learn"}), QString());
         QVERIFY(!hidden("learn") && !hidden("learn.bash"));
-        QVERIFY(hidden("learn.arch") && hidden("learn.arch.wiki"));
-        // And showing Arch brings back its wiki item; the file is as it was
-        // before any of this, less the line for Arch itself.
-        QCOMPARE(store.act("menu.show", {"learn.arch"}), QString());
-        QVERIFY(!hidden("learn.arch.wiki"));
+        QVERIFY(hidden("learn.hyprland") && hidden("learn.hyprland.wiki"));
+        // And showing Hyprland brings back its wiki item; the file is as it was
+        // before any of this, less the line for Hyprland itself.
+        QCOMPARE(store.act("menu.show", {"learn.hyprland"}), QString());
+        QVERIFY(!hidden("learn.hyprland.wiki"));
         QVERIFY(!readText(menu).contains("when"));
     }
 
@@ -2267,7 +2266,7 @@ private slots:
                   "  \"install.terminal.kitty\": {\"label\":\"Kitty\",\"action\":\"k\",\"disabled\":\"anarchy-cmd-present kitty\"},\n"
                   "  \"install.terminal.foot\": {\"label\":\"Foot\",\"action\":\"f\",\"disabled\":\"anarchy-cmd-present foot\"},\n"
                   "  \"install.browser\": {\"label\":\"Browser\"},\n"
-                  "  \"learn.arch\": {\"label\":\"Arch\",\"action\":\"xdg-open https://wiki.archlinux.org\"}\n"
+                  "  \"learn.hyprland\": {\"label\":\"Hyprland\",\"action\":\"xdg-open https://wiki.hypr.land\"}\n"
                   "}\n");
         // Kitty is the terminal in use.
         sys.answer("anarchy-default-terminal", "kitty\n");
@@ -2288,7 +2287,7 @@ private slots:
         QVERIFY(command.last().contains("mise uninstall --all \"$agent_tool\""));
         QVERIFY(command.last().contains("set -- 'codex'"));
         // Only install and remove items, and only ones that do something.
-        QVERIFY(!store.softwareCommand("software.run", "learn.arch", command).isEmpty());
+        QVERIFY(!store.softwareCommand("software.run", "learn.hyprland", command).isEmpty());
         QVERIFY(!store.softwareCommand("software.run", "install.browser", command).isEmpty());
         QVERIFY(!store.softwareCommand("software.run", "install.nothing", command).isEmpty());
 
@@ -2910,7 +2909,6 @@ private slots:
         QCOMPARE(store.resetPane("pointer"), QString());
         QCOMPARE(store.read("trackpad.gestures"), QVariant(true));
         QVERIFY(!store.list("storage").toMap().contains("bootBackend"));
-        QVERIFY(!store.list("storage").toMap().contains("snapper"));
         QVERIFY(!store.list("power").toMap().contains("hibernation"));
     }
 

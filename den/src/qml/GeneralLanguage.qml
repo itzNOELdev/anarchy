@@ -69,7 +69,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: editionDialog
         property string target: "global"
         title: target === "cn" ? qsTr("Switch to the China edition?") : qsTr("Switch to the Global edition?")

@@ -140,12 +140,12 @@ SettingsPage {
                 sublabel: value.length > 0 ? value : qsTr("%1, as Anarchy picks").arg(modelData.fallback)
                 glyph: "\u{F024B}"
                 busy: backend.busy.indexOf(modelData.setting) >= 0 || backend.busy.indexOf("folder.choose") >= 0
-                OmaButton {
+                DenButton {
                     text: qsTr("Choose…")
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: backend.act("folder.choose", [folderRow.modelData.setting], [], "general")
                 }
-                OmaButton {
+                DenButton {
                     visible: folderRow.value.length > 0
                     glyph: "\u{F0156}"
                     bordered: false

@@ -21,7 +21,7 @@ SettingsPage {
                 label: modelData.title || modelData.name
                 sublabel: modelData.url
                 glyph: "\u{F059F}"
-                OmaButton {
+                DenButton {
                     glyph: "\u{F01B4}"
                     bordered: false
                     tooltip: qsTr("Remove")
@@ -36,15 +36,15 @@ SettingsPage {
         footer: qsTr("The icon is the web address of a PNG; dashboardicons.com has most sites. Leave it empty for a plain globe.")
         SettingRow {
             label: qsTr("Name")
-            OmaField { id: name; width: Math.round(280 * ui.scale); placeholderText: qsTr("Calendar") }
+            DenField { id: name; width: Math.round(280 * ui.scale); placeholderText: qsTr("Calendar") }
         }
         SettingRow {
             label: qsTr("Address")
-            OmaField { id: url; width: Math.round(280 * ui.scale); placeholderText: "https://…" }
+            DenField { id: url; width: Math.round(280 * ui.scale); placeholderText: "https://…" }
         }
         SettingRow {
             label: qsTr("Icon")
-            OmaField { id: icon; width: Math.round(280 * ui.scale); placeholderText: "https://…/icon.png" }
+            DenField { id: icon; width: Math.round(280 * ui.scale); placeholderText: "https://…/icon.png" }
         }
         ButtonRow {
             label: ""

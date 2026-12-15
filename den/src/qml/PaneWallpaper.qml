@@ -59,15 +59,15 @@ SettingsPage {
             Flow {
                 Layout.fillWidth: true
                 spacing: ui.s(8)
-                OmaButton {
+                DenButton {
                     text: qsTr("Next Wallpaper")
                     onClicked: backend.act("background.next", [], ["backgrounds"])
                 }
-                OmaButton {
+                DenButton {
                     text: qsTr("Add Pictures…")
                     onClicked: backend.act("wallpaper.add", [], ["backgrounds"])
                 }
-                OmaButton {
+                DenButton {
                     glyph: "\u{F024B}"
                     bordered: false
                     tooltip: qsTr("Open the folder")
@@ -131,7 +131,7 @@ SettingsPage {
                         }
                         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: page.choose(wall.modelData) }
-                        OmaToolTip { visible: hover.hovered; text: wall.modelData.name }
+                        DenToolTip { visible: hover.hovered; text: wall.modelData.name }
                     }
                 }
             }

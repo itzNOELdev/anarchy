@@ -397,7 +397,7 @@ ApplicationWindow {
                     Item {
                         Layout.fillWidth: true
                         implicitHeight: search.implicitHeight
-                        OmaField {
+                        DenField {
                             id: search
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -445,7 +445,7 @@ ApplicationWindow {
                         boundsBehavior: Flickable.StopAtBounds
                         // 23 panes are more than a window's height shows, so
                         // the list says it scrolls, and keeps the pane in view.
-                        ScrollBar.vertical: OmaScrollBar {}
+                        ScrollBar.vertical: DenScrollBar {}
                         onCurrentIndexChanged: if (currentIndex >= 0) Qt.callLater(() => positionViewAtIndex(currentIndex, ListView.Contain))
                         Keys.onPressed: event => {
                             const page = Math.max(1, Math.floor(height / ui.s(30)) - 1)
@@ -598,14 +598,14 @@ ApplicationWindow {
                     Layout.rightMargin: ui.s(12)
                     spacing: ui.s(4)
 
-                    OmaButton {
+                    DenButton {
                         glyph: Qt.application.layoutDirection === Qt.RightToLeft ? "\u{F0142}" : "\u{F0141}"
                         bordered: false
                         enabled: win.backStack.length > 0
                         onClicked: win.back()
                         tooltip: qsTr("Back")
                     }
-                    OmaButton {
+                    DenButton {
                         glyph: Qt.application.layoutDirection === Qt.RightToLeft ? "\u{F0141}" : "\u{F0142}"
                         bordered: false
                         enabled: win.forwardStack.length > 0
@@ -624,21 +624,21 @@ ApplicationWindow {
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
                     }
-                    OmaButton {
+                    DenButton {
                         glyph: "\u{F054C}"
                         bordered: false
                         visible: backend.canUndo
                         onClicked: backend.undo()
                         tooltip: qsTr("Undo the last change (Ctrl+Z)")
                     }
-                    OmaButton {
+                    DenButton {
                         text: "?"
                         bordered: false
                         onClicked: win.helpVisible = true
                         tooltip: qsTr("Keyboard shortcuts (?)")
                     }
                     // Closes the app with the mouse, the same as Q.
-                    OmaButton {
+                    DenButton {
                         glyph: "\u{F0156}"
                         bordered: false
                         onClicked: Qt.quit()
@@ -689,7 +689,7 @@ ApplicationWindow {
                             wrapMode: Text.Wrap
                             textFormat: Text.PlainText
                         }
-                        OmaButton {
+                        DenButton {
                             glyph: "\u{F0156}"
                             bordered: false
                             onClicked: backend.dismissMessage()

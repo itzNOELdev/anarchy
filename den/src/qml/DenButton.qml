@@ -76,7 +76,7 @@ Rectangle {
         onClicked: root.clicked()
     }
 
-    OmaToolTip {
+    DenToolTip {
         visible: root.tooltip.length > 0 && mouse.containsMouse
         text: root.tooltip
     }

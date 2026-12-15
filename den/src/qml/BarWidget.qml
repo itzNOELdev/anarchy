@@ -108,7 +108,7 @@ SettingsPage {
                 sublabel: field.description || ""
                 busy: page.working
 
-                OmaToggle {
+                DenToggle {
                     visible: frow.field.type === "boolean"
                     checked: !!frow.value
                     interactive: !page.working
@@ -142,7 +142,7 @@ SettingsPage {
                     visible: frow.bounded
                     spacing: ui.s(8)
                     anchors.verticalCenter: parent.verticalCenter
-                    OmaSlider {
+                    DenSlider {
                         id: slider
                         width: ui.s(180)
                         anchors.verticalCenter: parent.verticalCenter
@@ -150,7 +150,7 @@ SettingsPage {
                         from: frow.field.min || 0
                         to: frow.field.max || 100
                         stepSize: frow.field.step || (frow.field.type === "integer" ? 1 : 0.1)
-                        snapMode: OmaSlider.SnapAlways
+                        snapMode: DenSlider.SnapAlways
                         value: Number(frow.value) || from
                         onPressedChanged: if (!pressed) {
                             page.set(frow.field, frow.field.type === "integer" ? Math.round(value) : value)
@@ -169,7 +169,7 @@ SettingsPage {
                         textFormat: Text.PlainText
                     }
                 }
-                OmaField {
+                DenField {
                     id: textField
                     visible: frow.field.type === "string" || frow.field.type === "path"
                              || ((frow.field.type === "integer" || frow.field.type === "number") && !frow.bounded)
@@ -212,7 +212,7 @@ SettingsPage {
                     sublabel: option.description || ""
                     clickable: !page.working
                     onActivated: toggle.toggled()
-                    OmaToggle {
+                    DenToggle {
                         id: toggle
                         checked: orow.on
                         interactive: !page.working
@@ -239,13 +239,13 @@ SettingsPage {
             readonly property var weather: backend.lists.weather || ({})
             sublabel: weather.set ? weather.name : qsTr("Found from your internet connection")
             busy: backend.busy.indexOf("weather.location") >= 0
-            OmaField {
+            DenField {
                 id: place
                 width: Math.max(ui.s(110), Math.min(ui.s(200), placeRow.controlRoom - setPlace.width - ui.s(8)))
                 placeholderText: qsTr("City")
                 onAccepted: setPlace.clicked()
             }
-            OmaButton {
+            DenButton {
                 id: setPlace
                 text: qsTr("Set")
                 enabled: place.text.trim().length > 0

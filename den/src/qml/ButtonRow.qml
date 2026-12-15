@@ -7,7 +7,7 @@ SettingRow {
     property bool highlighted: false
     signal clicked()
 
-    OmaButton {
+    DenButton {
         text: row.text
         highlighted: row.highlighted
         enabled: !row.busy

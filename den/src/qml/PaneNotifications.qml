@@ -45,14 +45,14 @@ SettingsPage {
                 currentIndex: 2
                 Accessible.name: qsTr("When")
             }
-            OmaField {
+            DenField {
                 id: reminderText
                 width: Math.max(ui.s(100), Math.min(Math.round(200 * ui.scale),
                                                     remindRow.controlRoom - inMinutes.width - setReminder.width - ui.s(16)))
                 placeholderText: qsTr("What about?")
                 onAccepted: setReminder.clicked()
             }
-            OmaButton {
+            DenButton {
                 id: setReminder
                 text: qsTr("Set")
                 onClicked: { backend.act("reminder.set", [inMinutes.currentValue, reminderText.text], ["reminders"]); reminderText.text = "" }
@@ -76,7 +76,7 @@ SettingsPage {
                 required property string modelData
                 label: modelData
                 sublabel: qsTr("Crashes are silent")
-                OmaButton {
+                DenButton {
                     text: qsTr("Notify Again")
                     onClicked: backend.act("crash.unmute", [modelData], ["crashMutes"])
                 }

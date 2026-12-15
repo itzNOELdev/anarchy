@@ -98,13 +98,13 @@ SettingsPage {
             id: themeUrlRow
             label: qsTr("From a git URL")
             busy: page.installing
-            OmaField {
+            DenField {
                 id: themeUrl
                 width: Math.max(ui.s(120), Math.min(Math.round(280 * ui.scale), themeUrlRow.controlRoom - installTheme.width - ui.s(8)))
                 placeholderText: "https://github.com/…"
                 onAccepted: installTheme.clicked()
             }
-            OmaButton {
+            DenButton {
                 id: installTheme
                 text: qsTr("Install")
                 enabled: themeUrl.text.trim().length > 0 && !page.installing
@@ -122,7 +122,7 @@ SettingsPage {
                 required property var modelData
                 label: modelData.name
                 sublabel: modelData.stock ? qsTr("Your changes to a built-in theme") : qsTr("Installed by you")
-                OmaButton {
+                DenButton {
                     text: modelData.stock ? qsTr("Remove Changes") : qsTr("Remove")
                     enabled: !modelData.current
                     tooltip: modelData.current ? qsTr("Switch to another theme first") : ""
@@ -137,7 +137,7 @@ SettingsPage {
         function onActionFinished(action, error) { if (action === "theme.install" && error.length === 0) themeUrl.text = "" }
     }
 
-    OmaDialog {
+    DenDialog {
         id: removeTheme
         property var target: ({ name: "", slug: "", stock: false })
         title: qsTr("Remove “%1”?").arg(target.name)

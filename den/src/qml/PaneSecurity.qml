@@ -29,7 +29,7 @@ SettingsPage {
         property string remove
         sublabel: page.status(on)
         tint: on ? ui.accent : ui.fg
-        OmaButton {
+        DenButton {
             text: srow.on ? qsTr("Remove…") : qsTr("Set Up…")
             bordered: !srow.on
             visible: srow.on ? srow.remove.length > 0 : srow.setup.length > 0
@@ -130,7 +130,7 @@ SettingsPage {
         SettingRow {
             label: qsTr("Name")
             busy: backend.busy.indexOf("security.gitName") >= 0
-            OmaField {
+            DenField {
                 id: gitName
                 width: Math.round(260 * ui.scale)
                 placeholderText: qsTr("Your Name")
@@ -143,7 +143,7 @@ SettingsPage {
         SettingRow {
             label: qsTr("Email")
             busy: backend.busy.indexOf("security.gitEmail") >= 0
-            OmaField {
+            DenField {
                 id: gitEmail
                 width: Math.round(260 * ui.scale)
                 placeholderText: "you@example.com"

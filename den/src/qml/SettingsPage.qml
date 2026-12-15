@@ -136,7 +136,7 @@ ScrollView {
 
     // Always there when the page is longer than the window, so it says
     // there is more below; it sits in the page's margin, clear of the rows.
-    ScrollBar.vertical: OmaScrollBar {
+    ScrollBar.vertical: DenScrollBar {
         parent: page
         x: page.mirrored ? 0 : page.width - width
         y: page.topPadding
@@ -230,7 +230,7 @@ ScrollView {
                 }
             }
             Spinner { running: page.heroSetting.length > 0 && backend.busy.indexOf(page.heroSetting) >= 0 }
-            OmaToggle {
+            DenToggle {
                 visible: page.heroSetting.length > 0
                 checked: !!backend.values[page.heroSetting]
                 interactive: backend.values[page.heroSetting] !== undefined
@@ -303,7 +303,7 @@ ScrollView {
       }
     }
 
-    OmaDialog {
+    DenDialog {
         id: restoreDialog
         objectName: "restoreDialog"
         readonly property var changes: backend.lists["defaults:" + page.resetPane] || []

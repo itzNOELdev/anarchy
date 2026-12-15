@@ -67,7 +67,7 @@ SettingsPage {
                 required property var modelData
                 label: qsTranslate("Setting", modelData.label)
                 sublabel: page.kindNames[modelData.kind] + (String(modelData.value).length > 0 ? " · " + page.shown(modelData.value) : "")
-                OmaButton {
+                DenButton {
                     text: qsTr("Reset")
                     bordered: false
                     onClicked: backend.act("managed.reset", [modelData.kind, modelData.key], ["managed"], "general")
@@ -82,7 +82,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: resetAll
         title: qsTr("Reset all %n changes?", "", page.changes.length)
         acceptText: qsTr("Reset All")

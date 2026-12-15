@@ -11,7 +11,7 @@ SettingRow {
     dimmed: value === undefined
     onActivated: if (value !== undefined) backend.set(setting, !value)
 
-    OmaToggle {
+    DenToggle {
         checked: !!row.value
         interactive: row.value !== undefined
         onToggled: backend.set(row.setting, !row.value)

@@ -26,14 +26,14 @@ SettingRow {
         RowLayout {
             Layout.fillWidth: true
             spacing: ui.s(8)
-            OmaSlider {
+            DenSlider {
                 id: slider
                 Layout.fillWidth: true
                 enabled: row.value !== undefined
                 from: row.from
                 to: row.to
                 stepSize: row.stepSize
-                snapMode: OmaSlider.SnapAlways
+                snapMode: DenSlider.SnapAlways
                 value: row.value === undefined ? row.from : row.value
                 onMoved: if (row.live) backend.set(row.setting, value)
                 onPressedChanged: {

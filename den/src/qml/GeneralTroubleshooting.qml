@@ -99,7 +99,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: reset
         property var item: ({ label: "", launch: "" })
         title: qsTr("Reset %1 to Anarchy's defaults?").arg(item.label)
@@ -117,7 +117,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: firmwareDialog
         title: qsTr("Reboot to BIOS?")
         acceptText: qsTr("Reboot")

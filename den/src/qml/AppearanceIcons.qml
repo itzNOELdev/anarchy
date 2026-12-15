@@ -105,13 +105,13 @@ SettingsPage {
             id: iconUrlRow
             label: qsTr("From a git URL")
             busy: page.installing
-            OmaField {
+            DenField {
                 id: iconUrl
                 width: Math.max(ui.s(120), Math.min(Math.round(280 * ui.scale), iconUrlRow.controlRoom - installIcons.width - ui.s(8)))
                 placeholderText: "https://github.com/…"
                 onAccepted: installIcons.clicked()
             }
-            OmaButton {
+            DenButton {
                 id: installIcons
                 text: qsTr("Install")
                 enabled: iconUrl.text.trim().length > 0 && !page.installing
@@ -129,7 +129,7 @@ SettingsPage {
                 required property var modelData
                 label: modelData.name
                 sublabel: modelData.stock ? qsTr("Your changes to a built-in icon set") : qsTr("Installed by you")
-                OmaButton {
+                DenButton {
                     text: modelData.stock ? qsTr("Remove Changes") : qsTr("Remove")
                     enabled: !modelData.current
                     tooltip: modelData.current ? qsTr("Switch to another icon set first") : ""
@@ -144,7 +144,7 @@ SettingsPage {
         function onActionFinished(action, error) { if (action === "icons.install" && error.length === 0) iconUrl.text = "" }
     }
 
-    OmaDialog {
+    DenDialog {
         id: removeIcons
         property var target: ({ name: "", slug: "", stock: false })
         title: qsTr("Remove “%1”?").arg(target.name)

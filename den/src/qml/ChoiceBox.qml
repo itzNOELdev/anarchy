@@ -101,7 +101,7 @@ ComboBox {
         }
         contentItem: Column {
             id: menuColumn
-            OmaField {
+            DenField {
                 id: filter
                 visible: box.filterable
                 width: parent.width
@@ -132,7 +132,7 @@ ComboBox {
                 currentIndex: box.highlightedIndex
                 highlightMoveDuration: 0
                 boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: OmaScrollBar {}
+                ScrollBar.vertical: DenScrollBar {}
             }
         }
         background: Rectangle {

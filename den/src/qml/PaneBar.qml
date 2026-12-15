@@ -163,7 +163,7 @@ SettingsPage {
                     label: modelData.name
                     sublabel: modelData.description || modelData.id
                     // Its own options, on a page of their own.
-                    OmaButton {
+                    DenButton {
                         visible: page.hasOptions(wrow.modelData)
                         glyph: "\u{F0493}"
                         bordered: false
@@ -172,7 +172,7 @@ SettingsPage {
                         onClicked: win.openSub("BarWidget", wrow.modelData.name,
                                                { id: wrow.modelData.id, section: group.modelData, index: wrow.modelData.index })
                     }
-                    OmaButton {
+                    DenButton {
                         glyph: "\u{F0143}"
                         bordered: false
                         enabled: !page.working && wrow.modelData.index > 0
@@ -180,7 +180,7 @@ SettingsPage {
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: page.move(wrow.modelData, group.modelData, group.modelData, wrow.modelData.index - 1)
                     }
-                    OmaButton {
+                    DenButton {
                         glyph: "\u{F0140}"
                         bordered: false
                         enabled: !page.working && wrow.modelData.index < group.widgets.length - 1
@@ -202,7 +202,7 @@ SettingsPage {
                         }
                         Accessible.name: qsTr("Section")
                     }
-                    OmaButton {
+                    DenButton {
                         glyph: "\u{F0156}"
                         bordered: false
                         enabled: !page.working
@@ -242,7 +242,7 @@ SettingsPage {
                 currentIndex: page.order.indexOf("right")
                 Accessible.name: qsTr("Section")
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Add")
                 enabled: widget.currentIndex >= 0 && !page.working
                 anchors.verticalCenter: parent.verticalCenter

@@ -140,7 +140,7 @@ SettingsPage {
         property bool expandable: false
         property bool open: false
         signal expand()
-        OmaButton {
+        DenButton {
             visible: mrow.expandable
             glyph: mrow.open ? "\u{F0143}" : "\u{F0140}"
             bordered: false
@@ -148,7 +148,7 @@ SettingsPage {
             anchors.verticalCenter: parent.verticalCenter
             onClicked: mrow.expand()
         }
-        OmaToggle {
+        DenToggle {
             checked: !mrow.item.hidden
             interactive: mrow.item.editable && !mrow.coveredBy && !page.working
             opacity: interactive ? 1 : 0.5
@@ -159,7 +159,7 @@ SettingsPage {
         }
     }
 
-    OmaField {
+    DenField {
         id: filter
         objectName: "menuFilter"
         Layout.fillWidth: true
@@ -197,7 +197,7 @@ SettingsPage {
             sublabel: qsTr("List every page under Settings in the Anarchy menu, and find one by typing “vpn” or “date”")
             glyph: "\u{F0349}"
             busy: backend.busy.indexOf("menu.searchEntries") >= 0
-            OmaToggle {
+            DenToggle {
                 checked: win.menuSearchOn
                 onToggled: win.setMenuSearch(!win.menuSearchOn)
                 Accessible.name: qsTr("Show Settings' pages in the menu")
@@ -231,14 +231,14 @@ SettingsPage {
                            modelData.hidden ? qsTr("hidden") : ""].filter(x => !!x).join(" · ")
                 glyph: modelData.icon
                 dimmed: modelData.hidden
-                OmaButton {
+                DenButton {
                     visible: !crow.modelData.managed
                     glyph: "\u{F03EB}"
                     bordered: false
                     tooltip: qsTr("Edit")
                     onClicked: itemDialog.openFor(crow.modelData)
                 }
-                OmaButton {
+                DenButton {
                     visible: !crow.modelData.managed
                     glyph: "\u{F01B4}"
                     bordered: false
@@ -320,7 +320,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: restoreDialog
         title: qsTr("Show all %n hidden items?", "", page.items.filter(i => i.hidden).length)
         acceptText: qsTr("Restore Default")
@@ -337,7 +337,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: itemDialog
         objectName: "itemDialog"
         property var editing: null
@@ -364,7 +364,7 @@ SettingsPage {
             else { item.parent = place.currentValue; backend.act("menu.addItem", [item], ["menu", "menuCustom"]) }
         }
 
-        OmaField { id: name; Layout.fillWidth: true; placeholderText: qsTr("Name, as the menu shows it") }
+        DenField { id: name; Layout.fillWidth: true; placeholderText: qsTr("Name, as the menu shows it") }
         ChoiceBox {
             id: place
             Layout.fillWidth: true
@@ -382,7 +382,7 @@ SettingsPage {
             model: [qsTr("Runs a command"), qsTr("Opens a submenu for more items")]
             Accessible.name: qsTr("What it does")
         }
-        OmaField {
+        DenField {
             id: command
             visible: itemDialog.isCommand
             Layout.fillWidth: true
@@ -391,7 +391,7 @@ SettingsPage {
         RowLayout {
             Layout.fillWidth: true
             spacing: ui.s(6)
-            OmaField {
+            DenField {
                 id: icon
                 Layout.preferredWidth: ui.s(56)
                 horizontalAlignment: TextInput.AlignHCenter
@@ -403,7 +403,7 @@ SettingsPage {
             // A few Nerd Font glyphs to pick from; any glyph can be pasted.
             Repeater {
                 model: ["\u{F0415}", "\u{F0493}", "\u{F018D}", "\u{F0379}", "\u{F059F}", "\u{F024B}", "\u{F0463}", "\u{F05B7}", "\u{F0174}"]
-                delegate: OmaButton {
+                delegate: DenButton {
                     required property string modelData
                     glyph: modelData
                     bordered: false
@@ -412,10 +412,10 @@ SettingsPage {
                 }
             }
         }
-        OmaField { id: description; Layout.fillWidth: true; placeholderText: qsTr("Description (optional; shown under it and searched)") }
+        DenField { id: description; Layout.fillWidth: true; placeholderText: qsTr("Description (optional; shown under it and searched)") }
     }
 
-    OmaDialog {
+    DenDialog {
         id: deleteItem
         property var item: ({ id: "", label: "" })
         title: qsTr("Delete “%1”?").arg(item.label)

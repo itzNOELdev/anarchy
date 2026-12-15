@@ -54,7 +54,7 @@ SettingsPage {
         busy: page.busyWith(plugin.id)
         readonly property var widget: plugin.enabled ? page.widgetOf(plugin) : null
 
-        OmaButton {
+        DenButton {
             visible: !!prow.widget
             glyph: "\u{F0493}"
             bordered: false
@@ -63,7 +63,7 @@ SettingsPage {
             onClicked: win.openSub("BarWidget", prow.plugin.name,
                                    { id: prow.widget.id, section: prow.widget.section, index: prow.widget.index })
         }
-        OmaButton {
+        DenButton {
             visible: page.updates[prow.plugin.id] === "available"
             text: qsTr("Update")
             highlighted: true
@@ -71,7 +71,7 @@ SettingsPage {
             anchors.verticalCenter: parent.verticalCenter
             onClicked: backend.act("plugin.update", [prow.plugin.id], ["plugins", "pluginUpdates"])
         }
-        OmaButton {
+        DenButton {
             visible: !!prow.plugin.firstParty
             glyph: "\u{F018F}"
             bordered: false
@@ -79,7 +79,7 @@ SettingsPage {
             anchors.verticalCenter: parent.verticalCenter
             onClicked: backend.act("plugin.clone", [prow.plugin.id], ["plugins", "bar"])
         }
-        OmaButton {
+        DenButton {
             visible: !!prow.plugin.removable
             glyph: "\u{F01B4}"
             bordered: false
@@ -87,7 +87,7 @@ SettingsPage {
             anchors.verticalCenter: parent.verticalCenter
             onClicked: { removeDialog.plugin = prow.plugin; removeDialog.open() }
         }
-        OmaToggle {
+        DenToggle {
             checked: !!prow.plugin.enabled
             interactive: prow.plugin.canDisable !== false && !prow.busy
             opacity: interactive ? 1 : 0.5
@@ -120,7 +120,7 @@ SettingsPage {
         }
     }
 
-    OmaField {
+    DenField {
         id: filter
         Layout.fillWidth: true
         placeholderText: qsTr("Filter %n plugins", "", page.plugins.length)
@@ -149,13 +149,13 @@ SettingsPage {
         SettingRow {
             id: urlRow
             label: qsTr("From a git URL")
-            OmaField {
+            DenField {
                 id: url
                 width: Math.max(ui.s(120), Math.min(Math.round(280 * ui.scale), urlRow.controlRoom - add.width - ui.s(8)))
                 placeholderText: "https://github.com/…"
                 onAccepted: add.clicked()
             }
-            OmaButton {
+            DenButton {
                 id: add
                 text: qsTr("Add")
                 enabled: url.text.trim().length > 0 && backend.busy.indexOf("plugin.add") < 0
@@ -171,7 +171,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: removeDialog
         property var plugin: ({ name: "", id: "" })
         title: qsTr("Remove “%1”?").arg(plugin.name)

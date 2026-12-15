@@ -39,17 +39,17 @@ SettingsPage {
                 glyph: "\u{F042A}"
                 tint: modelData.isDefault ? ui.accent : ui.fg
                 selected: modelData.isDefault
-                OmaButton {
+                DenButton {
                     visible: !modelData.isDefault
                     text: qsTr("Make Default")
                     onClicked: backend.act("printer.default", [modelData.name], ["printers"])
                 }
-                OmaButton {
+                DenButton {
                     text: qsTr("Test Page")
                     bordered: false
                     onClicked: backend.act("printer.test", [modelData.name])
                 }
-                OmaButton {
+                DenButton {
                     visible: modelData.added
                     glyph: "\u{F01B4}"
                     bordered: false

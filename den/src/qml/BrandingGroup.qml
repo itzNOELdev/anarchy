@@ -29,7 +29,7 @@ SettingsGroup {
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
             clip: true
-            ScrollBar.vertical: OmaScrollBar {}
+            ScrollBar.vertical: DenScrollBar {}
             Text {
                 id: artText
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -49,15 +49,15 @@ SettingsGroup {
 
     SettingRow {
         label: ""
-        OmaButton {
+        DenButton {
             text: qsTr("Edit Text…")
             onClicked: backend.act("branding.edit", [group.which])
         }
-        OmaButton {
+        DenButton {
             text: qsTr("From a Picture…")
             onClicked: backend.act("branding.image", [group.which])
         }
-        OmaButton {
+        DenButton {
             text: qsTr("Restore Anarchy's")
             bordered: false
             onClicked: backend.act("branding.reset", [group.which], ["branding"])

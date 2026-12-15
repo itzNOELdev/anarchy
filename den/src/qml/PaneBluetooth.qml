@@ -51,13 +51,13 @@ SettingsPage {
                 tint: modelData.connected ? ui.accent : ui.fg
                 selected: modelData.connected
                 busy: page.busyWith()
-                OmaButton {
+                DenButton {
                     enabled: !deviceRow.busy
                     text: modelData.connected ? qsTr("Disconnect") : qsTr("Connect")
                     onClicked: backend.act(modelData.connected ? "bluetooth.disconnect" : "bluetooth.connect",
                                            [modelData.address], ["bluetooth"])
                 }
-                OmaButton {
+                DenButton {
                     text: qsTr("Forget")
                     bordered: false
                     onClicked: { forgetDialog.device = modelData; forgetDialog.open() }
@@ -78,7 +78,7 @@ SettingsPage {
                 glyph: page.deviceGlyph(modelData.icon)
                 clickable: true
                 onActivated: backend.act("bluetooth.pair", [modelData.address], ["bluetooth"])
-                OmaButton {
+                DenButton {
                     text: qsTr("Pair")
                     onClicked: backend.act("bluetooth.pair", [modelData.address], ["bluetooth"])
                 }
@@ -92,7 +92,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: forgetDialog
         property var device: ({ name: "", address: "" })
         title: qsTr("Forget “%1”?").arg(device.name)

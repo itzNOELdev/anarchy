@@ -56,7 +56,7 @@ SettingsPage {
                     asynchronous: true
                 }
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Browse Themes")
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: themeRow.activated()
@@ -104,7 +104,7 @@ SettingsPage {
                     size: ui.display
                 }
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Browse Icon Sets")
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: iconRow.activated()

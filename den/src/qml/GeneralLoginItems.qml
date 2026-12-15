@@ -23,7 +23,7 @@ SettingsPage {
                 label: modelData.name || modelData.command
                 sublabel: modelData.name && modelData.name !== modelData.command ? modelData.command : ""
                 glyph: "\u{F0463}"
-                OmaButton {
+                DenButton {
                     glyph: "\u{F01B4}"
                     bordered: false
                     tooltip: qsTr("Remove")
@@ -48,7 +48,7 @@ SettingsPage {
                 onCountChanged: Qt.callLater(() => currentIndex = -1)
                 Accessible.name: qsTr("App to open at login")
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Add")
                 enabled: app.currentIndex >= 0
                 // uwsm starts an app from its desktop entry by id.
@@ -57,8 +57,8 @@ SettingsPage {
         }
         SettingRow {
             label: qsTr("A command")
-            OmaField { id: command; width: Math.round(240 * ui.scale); placeholderText: qsTr("e.g. syncthing") }
-            OmaButton {
+            DenField { id: command; width: Math.round(240 * ui.scale); placeholderText: qsTr("e.g. syncthing") }
+            DenButton {
                 text: qsTr("Add")
                 enabled: command.text.trim().length > 0
                 onClicked: { backend.act("autostart.add", [command.text.trim(), ""], ["loginItems"]); command.text = "" }

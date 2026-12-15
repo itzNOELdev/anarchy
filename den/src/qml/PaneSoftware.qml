@@ -133,19 +133,19 @@ SettingsPage {
             return parts.join(" · ")
         }
 
-        OmaButton {
+        DenButton {
             visible: irow.replaceable
             text: qsTr("Replace")
             anchors.verticalCenter: parent.verticalCenter
             onClicked: { replaceDialog.image = irow.image; replaceDialog.open() }
         }
-        OmaButton {
+        DenButton {
             visible: irow.loose && !irow.another
             text: qsTr("Add")
             anchors.verticalCenter: parent.verticalCenter
             onClicked: backend.act("appimage.add", [irow.image.path], ["appimages"])
         }
-        OmaButton {
+        DenButton {
             visible: !irow.loose && irow.update.status === "available"
             text: qsTr("Update…")
             highlighted: true
@@ -156,13 +156,13 @@ SettingsPage {
                 stopWatching.restart()
             }
         }
-        OmaButton {
+        DenButton {
             visible: !irow.loose && !irow.image.integrated
             text: qsTr("Add to Launcher")
             anchors.verticalCenter: parent.verticalCenter
             onClicked: backend.act("appimage.integrate", [irow.image.path], ["appimages"])
         }
-        OmaButton {
+        DenButton {
             visible: !irow.loose
             text: qsTr("Remove…")
             bordered: false
@@ -203,13 +203,13 @@ SettingsPage {
             return known ? qsTr("Not installed", "status") : ""
         }
 
-        OmaButton {
+        DenButton {
             visible: arow.canInstall
             text: qsTr("Install…")
             anchors.verticalCenter: parent.verticalCenter
             onClicked: page.run(arow.item.installId)
         }
-        OmaButton {
+        DenButton {
             visible: arow.canRemove
             text: qsTr("Remove…")
             bordered: false
@@ -221,7 +221,7 @@ SettingsPage {
     RowLayout {
         Layout.fillWidth: true
         spacing: ui.s(12)
-        OmaField {
+        DenField {
             id: filter
             Layout.fillWidth: true
             placeholderText: qsTr("Filter %n apps", "", page.items.filter(i => i.category !== "tools").length)
@@ -233,7 +233,7 @@ SettingsPage {
             font.pixelSize: ui.small
             textFormat: Text.PlainText
         }
-        OmaToggle {
+        DenToggle {
             checked: page.installedOnly
             onToggled: page.installedOnly = !page.installedOnly
             Accessible.role: Accessible.CheckBox
@@ -280,12 +280,12 @@ SettingsPage {
                    : page.imageUpdates > 0 ? qsTr("%n updates available", "", page.imageUpdates)
                    : qsTr("Add an AppImage, or look for updates")
             glyph: "\u{F0D9C}"
-            OmaButton {
+            DenButton {
                 text: qsTr("Add AppImage…")
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: backend.act("appimage.add", [], ["appimages"])
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Check for Updates")
                 enabled: !page.checkingImages
                 anchors.verticalCenter: parent.verticalCenter
@@ -391,7 +391,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: replaceDialog
         objectName: "appImageReplace"
         property var image: ({ replacesName: "", path: "" })
@@ -421,7 +421,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: removeDialog
         objectName: "softwareRemove"
         property var item: ({ label: "", key: "" })

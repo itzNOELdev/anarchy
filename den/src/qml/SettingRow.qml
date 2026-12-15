@@ -153,7 +153,7 @@ Item {
 
     HoverHandler { id: hover; cursorShape: row.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor }
     // The whole label, when even two lines cut it short.
-    OmaToolTip {
+    DenToolTip {
         visible: hover.hovered && labelText.truncated
         text: row.label
     }

@@ -65,7 +65,7 @@ Popup {
             clip: contentHeight > height
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: OmaScrollBar {}
+            ScrollBar.vertical: DenScrollBar {}
 
             ColumnLayout {
                 id: body
@@ -93,12 +93,12 @@ Popup {
             id: buttons
             Layout.alignment: Qt.AlignRight
             spacing: ui.s(8)
-            OmaButton {
+            DenButton {
                 visible: dialog.showReject
                 text: dialog.rejectText
                 onClicked: dialog.reject()
             }
-            OmaButton {
+            DenButton {
                 text: dialog.acceptText
                 highlighted: true
                 enabled: dialog.canAccept

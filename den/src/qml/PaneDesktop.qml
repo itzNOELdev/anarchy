@@ -58,7 +58,7 @@ SettingsPage {
                 required property int index
                 label: modelData.name
                 sublabel: qsTr("Pinned")
-                OmaButton {
+                DenButton {
                     glyph: "\u{F0143}"
                     bordered: false
                     enabled: index > 0
@@ -69,7 +69,7 @@ SettingsPage {
                         backend.act("dock.order", ids, ["dock"])
                     }
                 }
-                OmaButton {
+                DenButton {
                     glyph: "\u{F0156}"
                     bordered: false
                     tooltip: qsTr("Unpin")
@@ -90,7 +90,7 @@ SettingsPage {
                 onCountChanged: Qt.callLater(() => currentIndex = -1)
                 Accessible.name: qsTr("App to pin")
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Pin")
                 enabled: pinApp.currentIndex >= 0
                 onClicked: backend.act("dock.pin", [pinApp.currentValue], ["dock"])

@@ -85,12 +85,12 @@ SettingsPage {
             delegate: NetworkRow {
                 required property var modelData
                 network: modelData
-                OmaButton {
+                DenButton {
                     visible: !!modelData.active
                     text: qsTr("Disconnect")
                     onClicked: backend.act("wifi.disconnect", [], ["wifi"], "wifi")
                 }
-                OmaButton {
+                DenButton {
                     text: qsTr("Forget")
                     bordered: false
                     onClicked: { forgetDialog.ssid = modelData.ssid; forgetDialog.open() }
@@ -175,14 +175,14 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: passwordDialog
         property string ssid
         title: qsTr("Join “%1”").arg(ssid)
         acceptText: qsTr("Join")
         onOpened: { password.text = ""; password.forceActiveFocus() }
         onAccepted: backend.act("wifi.connect", [ssid, password.text], ["wifi"], "wifi")
-        OmaField {
+        DenField {
             id: password
             Layout.fillWidth: true
             placeholderText: qsTr("Password")
@@ -191,14 +191,14 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: hiddenDialog
         title: qsTr("Join a hidden network")
         acceptText: qsTr("Join")
         readonly property bool secured: security.currentIndex > 0
         onOpened: { hiddenName.text = ""; hiddenPassword.text = ""; security.currentIndex = 1; hiddenName.forceActiveFocus() }
         onAccepted: backend.act("wifi.connectHidden", [hiddenName.text.trim(), secured ? hiddenPassword.text : ""], ["wifi"], "wifi")
-        OmaField {
+        DenField {
             id: hiddenName
             Layout.fillWidth: true
             placeholderText: qsTr("Network name (SSID)")
@@ -212,7 +212,7 @@ SettingsPage {
             model: [qsTr("No password"), qsTr("WPA, WPA2, or WPA3 Personal")]
             Accessible.name: qsTr("Security")
         }
-        OmaField {
+        DenField {
             id: hiddenPassword
             visible: hiddenDialog.secured
             Layout.fillWidth: true
@@ -222,7 +222,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: forgetDialog
         property string ssid
         title: qsTr("Forget “%1”?").arg(ssid)

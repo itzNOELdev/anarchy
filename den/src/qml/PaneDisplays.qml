@@ -195,7 +195,7 @@ SettingsPage {
                 horizontalAlignment: Text.AlignLeft
                 textFormat: Text.PlainText
             }
-            OmaButton {
+            DenButton {
                 visible: page.arrangementUndo !== null
                 text: qsTr("Undo")
                 onClicked: {
@@ -205,14 +205,14 @@ SettingsPage {
                     backend.act("monitors.restore", [previous], ["monitors"])
                 }
             }
-            OmaButton {
+            DenButton {
                 text: qsTr("Identify")
                 glyph: "\u{F0379}"
                 tooltip: qsTr("Show each display's number on the display itself")
                 onClicked: identify.show()
             }
         }
-        OmaButton {
+        DenButton {
             visible: !page.multiple && page.enabled.length > 0
             anchors { right: parent.right; bottom: parent.bottom; margins: ui.s(8) }
             flat: true
@@ -233,7 +233,7 @@ SettingsPage {
             visible: page.multiple && !page.selected.mirrorOf
             label: qsTr("Main display")
             sublabel: qsTr("The pointer starts here, and workspace 1 opens here")
-            OmaToggle {
+            DenToggle {
                 checked: !!page.selected && page.selected.primary === true
                 onToggled: backend.act("monitors.primary", [checked ? "" : page.selected.key], ["monitors"])
                 Accessible.name: qsTr("Main display")
@@ -354,7 +354,7 @@ SettingsPage {
                 spacing: ui.s(4)
                 Repeater {
                     model: 10
-                    delegate: OmaButton {
+                    delegate: DenButton {
                         required property int index
                         readonly property int workspace: index + 1
                         readonly property var owner: page.monitors.find(m => (m.workspaces || []).indexOf(workspace) >= 0)
@@ -408,7 +408,7 @@ SettingsPage {
             visible: advanced.open
             label: qsTr("10-bit color")
             sublabel: qsTr("Smoother gradients, on displays and cables that carry it")
-            OmaToggle {
+            DenToggle {
                 checked: advanced.saved.bitdepth === 10 || (!!page.selected && page.selected.tenBit === true)
                 interactive: !page.applying
                 onToggled: page.apply({ bitdepth: checked ? null : 10 })
@@ -442,11 +442,11 @@ SettingsPage {
                 label: modelData.label
                 RowLayout {
                     spacing: ui.s(8)
-                    OmaSlider {
+                    DenSlider {
                         id: sdr
                         Layout.preferredWidth: ui.s(190)
                         from: modelData.from; to: modelData.to; stepSize: 0.05
-                        snapMode: OmaSlider.SnapAlways
+                        snapMode: DenSlider.SnapAlways
                         enabled: !page.applying
                         value: advanced.saved[modelData.key] !== undefined ? advanced.saved[modelData.key]
                              : page.selected ? page.selected[modelData.live] : 1
@@ -552,7 +552,7 @@ SettingsPage {
         }
     }
 
-    OmaDialog {
+    DenDialog {
         id: confirm
         title: qsTr("Keep these display settings?")
         acceptText: qsTr("Keep Changes")

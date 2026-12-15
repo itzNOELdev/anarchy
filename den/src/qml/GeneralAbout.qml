@@ -50,7 +50,7 @@ SettingsPage {
         SettingRow {
             label: qsTr("Name")
             busy: backend.busy.indexOf("general.hostname") >= 0
-            OmaField {
+            DenField {
                 id: name
                 width: ui.s(220)
                 text: backend.values["general.hostname"] || ""

@@ -76,7 +76,7 @@ SettingsPage {
             label: qsTr("Click strength")
             Repeater {
                 model: [{ v: "low", t: qsTr("Light") }, { v: "mid", t: qsTr("Medium") }, { v: "high", t: qsTr("Firm") }]
-                delegate: OmaButton {
+                delegate: DenButton {
                     required property var modelData
                     text: modelData.t
                     selected: page.haptics === modelData.v

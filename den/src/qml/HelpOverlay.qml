@@ -51,7 +51,7 @@ Rectangle {
             contentHeight: content.implicitHeight
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: OmaScrollBar {}
+            ScrollBar.vertical: DenScrollBar {}
 
         ColumnLayout {
             id: content
@@ -71,7 +71,7 @@ Rectangle {
                     font.bold: true
                     textFormat: Text.PlainText
                 }
-                OmaButton {
+                DenButton {
                     glyph: "\u{F0156}"
                     bordered: false
                     tooltip: qsTr("Dismiss")

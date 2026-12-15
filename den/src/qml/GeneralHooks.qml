@@ -40,7 +40,7 @@ SettingsPage {
                     label: modelData.title
                     sublabel: modelData.sample ? qsTr("An example from Anarchy") : ""
                     glyph: "\u{F0BA3}"
-                    OmaToggle {
+                    DenToggle {
                         visible: hrow.modelData.sample
                         checked: hrow.modelData.enabled
                         interactive: !page.working
@@ -50,12 +50,12 @@ SettingsPage {
                         Accessible.name: hrow.label
                         Accessible.checked: checked
                     }
-                    OmaButton {
+                    DenButton {
                         text: qsTr("Open…")
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: backend.act("hook.edit", [hookGroup.modelData.type, hrow.modelData.name])
                     }
-                    OmaButton {
+                    DenButton {
                         visible: !hrow.modelData.sample
                         glyph: "\u{F0A7A}"
                         bordered: false
