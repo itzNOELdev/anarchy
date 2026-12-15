@@ -14,8 +14,6 @@ DEST=/usr/share/anarchy
 install -d "$DEST"
 cp -a "$SRC"/{bin,default,shell,themes,icons,config,applications} "$DEST/"
 install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,anarchy-logo.svg} "$DEST/"
-# pacman and mkinitcpio configs have no place on a bootc image.
-rm -rf "$DEST/default/pacman" "$DEST/default/libalpm"
 # Start the router in its installed bin directory so it can discover its
 # commands. The router also supports symlinks that deliberately select another
 # command directory.
