@@ -79,7 +79,7 @@ ApplicationWindow {
         { id: "storage", group: 1, title: qsTr("Storage"), glyph: "\u{F02CA}", show: true,
           keywords: qsTr("storage disk space free full folders") },
         { id: "software", group: 1, title: qsTr("Apps"), glyph: "\u{F003B}", show: true,
-          keywords: qsTr("apps install remove uninstall software packages aur cli browser editor terminal gaming steam development ai coding agents dictation appimage appimages") },
+          keywords: qsTr("apps install remove uninstall software packages cli browser editor terminal gaming steam development ai coding agents dictation appimage appimages") },
         { id: "plugins", group: 1, title: qsTr("Plugins"), glyph: "\u{F0431}", show: true,
           keywords: qsTr("plugins extensions widgets enable disable update install") },
         { id: "appearance", group: 2, title: qsTr("Appearance"), glyph: "\u{F03D8}", show: true,

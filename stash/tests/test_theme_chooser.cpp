@@ -1385,7 +1385,7 @@ private slots:
         QVERIFY2(bottomRight.y() <= detailsItem()->height(),
                  qPrintable(QString("openButton bottom %1 exceeds pane height %2")
                                 .arg(bottomRight.y()).arg(detailsItem()->height())));
-        // Container fallback fonts (e.g. bare archlinux CI) can have much wider
+        // Container fallback fonts (e.g. a bare CI container) can have much wider
         // glyphs than Anarchy's monospace font; widen details to accommodate
         // the installed font's label widths before asserting zero elision.
         const int neededDetails = qMax(expectedMinDetails,
