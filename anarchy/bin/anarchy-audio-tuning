@@ -104,10 +104,8 @@ tuning_match() {
     # shellcheck disable=SC1090
     source "$dir/tuning.conf"
 
-    # Deliberately does not look at the live audio graph. The install hooks run in
-    # the ISO chroot with no audio server, and a match that depended on a present
-    # sink would come back empty there -- so the machine would get neither the LV2
-    # dependency nor the tuning, and nothing would retry.
+    # Deliberately does not look at the live audio graph: a laptop matches its
+    # tuning whether or not its speaker sink is up at the moment.
     # A tuning may list several models it has been validated on. match_dmi and
     # match_sku are arrays, so a plain string still works as a single entry.
     if [[ -n ${match_command:-} ]]; then
@@ -342,7 +340,7 @@ EOF
 
     # Every tuning ends in a limiter, which is an LV2 plugin. Without it the graph
     # fails to instantiate and the tuning sink never appears.
-    ls /usr/lib/lv2/lsp-plugins.lv2/limiter_stereo.ttl >/dev/null 2>&1 || {
+    ls /usr/lib64/lv2/lsp-plugins.lv2/limiter_stereo.ttl >/dev/null 2>&1 || {
       echo "lsp-plugins-lv2 is required for the tuning limiter." >&2
       exit 1
     }

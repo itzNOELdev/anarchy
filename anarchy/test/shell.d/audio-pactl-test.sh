@@ -320,7 +320,7 @@ printf 'target = "@SPEAKER_SINK@"\n' >"$tuning_root/default/audio/tunings/test-l
 
 cat >"$tuning_bin/ls" <<'SH'
 #!/bin/bash
-[[ ${1:-} == "/usr/lib/lv2/lsp-plugins.lv2/limiter_stereo.ttl" ]] && exit 0
+[[ ${1:-} == "/usr/lib64/lv2/lsp-plugins.lv2/limiter_stereo.ttl" ]] && exit 0
 command -p ls "$@"
 SH
 
