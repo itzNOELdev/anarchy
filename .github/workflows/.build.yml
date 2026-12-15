@@ -45,7 +45,12 @@ jobs:
       - name: Pull the current Mink base and build Anarchy
         run: |
           base="ghcr.io/ferret-linux/mink-os${IMAGE_NAME#anarchy}"
-          sudo podman pull --retry 3 --policy always "$base:latest"
+          # Ubuntu 24.04's podman (the session-test runner) has no --retry.
+          for attempt in 1 2 3; do
+            sudo podman pull --policy always "$base:latest" && break
+            (( attempt < 3 )) || exit 1
+            sleep 15
+          done
           details=$(sudo podman image inspect --format '{{.Id}} {{.Digest}}' "$base:latest")
           read -r base_id digest <<<"$details"
           sudo podman build --layers=false --pull=never --file images/Containerfile \
