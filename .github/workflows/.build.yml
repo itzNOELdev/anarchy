@@ -45,9 +45,10 @@ jobs:
       - name: Pull the current Mink base and build Anarchy
         run: |
           base="ghcr.io/ferret-linux/mink-os${IMAGE_NAME#anarchy}"
-          # Ubuntu 24.04's podman (the session-test runner) has no --retry.
+          # Ubuntu 24.04's podman 4.9 (the session-test runner) has neither
+          # --retry nor --policy; pull always asks the registry.
           for attempt in 1 2 3; do
-            sudo podman pull --policy always "$base:latest" && break
+            sudo podman pull "$base:latest" && break
             (( attempt < 3 )) || exit 1
             sleep 15
           done
