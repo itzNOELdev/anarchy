@@ -65,7 +65,7 @@ These would make it a failure even if it worked:
 ### Anarchy side
 
 - **`packaging/pins`** at the monorepo root holds one line per app: `<app> <40-hex commit>`. `#` starts a comment.
-  - The apps: albino, anarchy-nvim (folder `nvim`), burrow, collar, den, kit, pelt, rouse, snare, stash and warren.
+  - The apps: albino, anarchy-nvim (folder `nvim`), burrow, collar, den, kit, pelt, rouse, snare, stash and warren, plus the screen-share picker.
   - collar comes out of the packages repo's `wm-hyprland` recipe, which keeps only the Copr republish.
 - **Recipes:** each app's recipe moves from `packages/<app>/build.sh` to `<folder>/packaging/build.sh` in anarchy. The builder reads it at the pinned commit, so the recipe always matches the code it builds, and a pin bump carries both.
   - A recipe that needs other folders lists them; burrow, for example, needs `dook`. The builder sparse-checks-out the app's folder plus those.
@@ -148,7 +148,14 @@ These five become upstream lookups through the latest-release helper:
 - disktree, herdr, try, qtengine: GitHub releases;
 - playwright-cli: its release tags.
 
-hyprland-preview-share-picker keeps its pinned fix commit as a floor. Its reason is already written in the recipe, and it moves to the next release tag automatically once there is one.
+### The screen-share picker becomes an Anarchy app
+
+hyprland-preview-share-picker becomes a soft fork in the monorepo, like the other apps, because Anarchy plans its own changes to it. The fork:
+- is imported at upstream's latest `main`, which includes #33 and #35, the crash fixes the current pin lacks;
+- is mirrored untouched as `itzNOELdev/hyprland-preview-share-picker-fork`;
+- gets its own folder, recipe and pin.
+
+Its packages-repo folder goes with the other apps' folders in step 3. Renaming it the way den and stash were renamed is a separate change.
 
 ### Tests
 
@@ -159,7 +166,8 @@ The resolve logic (fingerprint diff, release numbering, closure reasons, manifes
 1. **Helpers, contract and manifest** in packages. Convert its own recipes to `describe`/`build`, and adopt fingerprints, counting releases and content-named assets.
 2. **Dynamic versions** for the five, and the floor for hyprland-preview-share-picker.
 3. **Anarchy side:**
-   - move the eleven recipes into their folders;
+   - import the screen-share picker as a fork;
+   - move the twelve recipes into their folders;
    - add `packaging/pins`, `packaging/pin` and the CI check;
    - the packages repo reads them, and its `<app>/` folders and `wm-hyprland`'s collar half go.
 4. **Closure gate, run summary and image dispatch.**
