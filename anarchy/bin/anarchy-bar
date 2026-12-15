@@ -351,9 +351,8 @@ ask_to_put() {
     fi
     sleep 0.1
   done
-  # Never a definitive answer. Carried on like an absent shell — the update
-  # finishes and the migration marks done — rather than wedging every
-  # subsequent update on a shell that keeps timing out.
+  # Never a definitive answer. Carried on like an absent shell rather than
+  # wedging the caller on a shell that keeps timing out.
   echo "anarchy-shell did not become ready; $id was not put on the bar" >&2
   return 1
 }
@@ -383,8 +382,8 @@ cmd_put() {
   placement=$(placement_json)
   ask_to_put "$id" "$placement" || return 0
 
-  # An update runs migrations before it restarts the shell, so this one can
-  # predate the fallback. Ask it again without the neighbour it cannot find.
+  # A shell still running from before an update can predate the fallback. Ask
+  # it again without the neighbour it cannot find.
   if [[ $PUT_RESULT == "could not find target widget"* ]]; then
     PLACEMENT_BEFORE=""
     PLACEMENT_AFTER=""

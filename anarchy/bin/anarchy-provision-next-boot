@@ -4,12 +4,10 @@
 # anarchy:args=[add <anarchy-command>]
 # anarchy:hidden=true
 
-# Some updates can only finish once the session is gone: a running browser
-# writes its own settings back over a change when it exits, so that change has
-# to land before the browser is open again. A migration queues the command that
-# finishes it here and asks for a reboot; Hyprland's start runs this, like
-# first-run, before anything the user opens. With nothing queued it does
-# nothing.
+# Some setup can only finish at a login at the computer: the TPM, say, opens
+# only to a local session. A command queues what finishes it here, and
+# Hyprland's start runs this, like first-run, before anything the user opens.
+# With nothing queued it does nothing.
 #
 # Each queued command runs once. It leaves the queue when it succeeds and stays
 # for the next login when it fails, which is how a command that still finds its

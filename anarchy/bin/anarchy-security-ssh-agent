@@ -100,7 +100,7 @@ EOF
   echo "SSH now uses the TPM agent. Log out and back in so every app picks it up."
 )
 
-# Keep gcr and skip masked units that would keep the migration pending.
+# Keep gcr, and leave units the user masked alone.
 auto_setup() {
   local state unit
 
@@ -118,8 +118,8 @@ auto_setup() {
     fi
   done
 
-  # Only a login at the computer can open the TPM, so an update over SSH leaves
-  # the setup queued for the next one instead of holding up later migrations.
+  # Only a login at the computer can open the TPM, so setup over SSH is queued
+  # for the next one.
   if [[ ! -r $TPM_DEVICE || ! -w $TPM_DEVICE ]]; then
     anarchy-provision-next-boot add anarchy-security-ssh-agent-auto
     echo "The TPM SSH agent will be set up at the next login at this computer."

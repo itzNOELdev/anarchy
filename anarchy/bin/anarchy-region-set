@@ -82,7 +82,7 @@ if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
   hyprctl reload >/dev/null || true
 fi
 
-# The update runs the migrations and shell restart the refreshed setup needs.
+# The update applies the refreshed setup and restarts the shell.
 # The switch is done by now, so a failure there gives only the update's advice.
 trap - ERR
 ANARCHY_UPDATE_UNATTENDED=0 anarchy-update -y

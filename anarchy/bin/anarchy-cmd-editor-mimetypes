@@ -105,8 +105,8 @@ updated=$(awk -v types="$types" -v handler="$handler" -v unless_chosen="$unless_
 printf '%s\n' "$updated" >"$list"
 
 # Apps read the desktop's own list before mimeapps.list, so a text type set
-# there would still win. Picking an editor clears those; the migration leaves
-# them, since a type set there is one the user chose. A desktop list that is
+# there would still win. Picking an editor clears those; otherwise they stay,
+# since a type set there is one the user chose. A desktop list that is
 # mimeapps.list itself (both linked to one file) already has the handler.
 desktop_list="${XDG_CONFIG_HOME:-$HOME/.config}/hyprland-mimeapps.list"
 if [[ $unless_chosen == false && -f $desktop_list && ! $desktop_list -ef $list ]]; then

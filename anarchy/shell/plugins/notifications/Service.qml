@@ -1432,8 +1432,7 @@ Item {
     onLoadFailed: service.loadQuiet("")
   }
 
-  // Once at startup: the private directory and its files. Older layouts'
-  // leftovers are removed by a migration.
+  // Once at startup: the private directory and its files.
   Process {
     id: storePrepare
     command: ["bash", "-c",

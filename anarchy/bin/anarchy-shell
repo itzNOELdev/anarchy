@@ -41,7 +41,7 @@ fi
 [[ -f $ANARCHY_PATH/shell/shell.qml ]] || fail "anarchy-shell config not found: $ANARCHY_PATH/shell/shell.qml"
 
 # qs matches instances by display, and a caller from outside the session (an
-# ssh or TTY anarchy-restart-shell, and the migrations it runs for) has none,
+# ssh or TTY anarchy-restart-shell) has none,
 # so recover it from the compositor socket. A display whose socket is gone is
 # no better: a second Hyprland session, say one started from a TTY, leaves its
 # own in the systemd user environment, and services started after it would
