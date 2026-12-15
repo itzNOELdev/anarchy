@@ -2,11 +2,11 @@
 
 Read this when starting an app from the anarchy-make-app skill. Replace `<name>` with the app's name and `<Name>` with its display name. These come from Omacut, Monologue, and the other Anarchy apps (MIT, David Heinemeier Hansson); keep that attribution in the LICENSE of any app that copies them.
 
-The files marked **shared** are identical in every Anarchy app, byte for byte: copy them as they are, with nothing to replace, and put what is particular to the app in `CMakeLists.txt` and its recipe in anarchy-pkgs instead. A fix to one goes here first, then to every app.
+The files marked **shared** are identical in every Anarchy app, byte for byte: copy them as they are, with nothing to replace, and put what is particular to the app in `CMakeLists.txt` and `packaging/` instead. A fix to one goes here first, then to every app.
 
 ## `CMakeLists.txt`
 
-Add `Multimedia`, `Concurrent`, `Svg`, or other modules only when the app uses them, in both `find_package` and `target_link_libraries`. An app with several test binaries adds an `add_executable`, `add_test`, and `set_tests_properties` for each; the offscreen property is what lets a bare `ctest` (the package's `check()`, an IDE) run them without `bin/test`. The install rules are what `cmake --install` and the package both use.
+Add `Multimedia`, `Concurrent`, `Svg`, or other modules only when the app uses them, in both `find_package` and `target_link_libraries`. An app with several test binaries adds an `add_executable`, `add_test`, and `set_tests_properties` for each; the offscreen property is what lets a bare `ctest` (the package build, an IDE) run them without `bin/test`. The install rules are what `cmake --install` and the package both use.
 
 ```cmake
 cmake_minimum_required(VERSION 3.21)
@@ -80,7 +80,7 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir "$root/build" --output-on-failure --n
 
 ## `.github/workflows/test.yml`
 
-Shared. It builds and tests on Arch, as an ordinary user with a desktop's locale, installing what the app's recipe in anarchy-pkgs lists, so it goes green once that recipe has landed.
+Shared. It builds and tests in Fedora, which Anarchy is, as an ordinary user with a desktop's locale, installing what `packaging/build-requires` lists.
 
 ```yaml
 name: Test
@@ -97,40 +97,61 @@ jobs:
   test:
     name: Build and test
     runs-on: ubuntu-latest
-    # The app ships as an Arch package built against Arch's Qt, so it's tested there.
-    container: archlinux:latest
+    # Anarchy is Fedora, so the app is built and tested against Fedora's Qt.
+    container: registry.fedoraproject.org/fedora:latest
     defaults:
       run:
         shell: bash
     steps:
       - name: Install git for the checkout
-        run: pacman -Syu --noconfirm --needed git
+        run: dnf -y install git
 
       - uses: actions/checkout@v4
 
-      - name: Install the package's dependencies
-        # The package lives in anarchy-pkgs, so its PKGBUILD is the one list of what the app needs and CI reads it rather than keeping a copy.
+      - name: Install the app's build and test dependencies
+        # packaging/build-requires is the one list of them; the package build in ferret-linux/packages reads it too.
         run: |
-          curl -fsSL "https://raw.githubusercontent.com/omacom/omarchy-pkgs/master/pkgbuilds/${{ github.event.repository.name }}/PKGBUILD" -o "$RUNNER_TEMP/PKGBUILD"
-          source "$RUNNER_TEMP/PKGBUILD"
-          deps=("${depends[@]}" "${makedepends[@]}" "${checkdepends[@]}")
-          pacman -S --noconfirm --needed base-devel cmake dbus "${deps[@]%%[<>=]*}"
+          mapfile -t deps < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' packaging/build-requires)
+          dnf -y install dbus-daemon glibc-langpack-en shadow-utils util-linux "${deps[@]}"
 
-      - name: Set up a user and a locale like a desktop's
-        # Root can read any file, so tests about unreadable ones need an ordinary user, with a second group for tests that change a file's group; and the container generates no locale.
+      - name: Set up a user like a desktop's
+        # Root can read any file, so tests about unreadable ones need an ordinary user, with a second group for tests that change a file's group.
         run: |
           useradd -m tester
           groupadd other
           usermod -aG other tester
           chown -R tester .
-          sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
-          locale-gen
 
       - name: Build
         run: su tester -c bin/build
 
       - name: Test
         run: su tester -c 'LANG=en_US.UTF-8 dbus-run-session -- bin/test'
+```
+
+## `packaging/build-requires`
+
+The Fedora packages that build and test the app, one per line, with blank lines and `#` comments allowed. CI installs them, and so does the app's package build. Add the `-devel` package along with a Qt module the app starts using (`qt6-qtmultimedia-devel` for `Multimedia`, `qt6-qtsvg-devel` for `Svg`), and whatever only the tests need.
+
+```text
+cmake
+make
+gcc-c++
+qt6-qtbase-devel
+qt6-qtdeclarative-devel
+qt6-qtwayland
+```
+
+## `packaging/requires`
+
+The packages the app needs at run time beyond the libraries it links, one per line, which its package lists as `Requires:`. QML modules, Qt plugins and the SVG icon engine load at run time, where the package build's library scan never sees them; add `qt6-qtmultimedia` and the like here as the app starts using them.
+
+```text
+qt6-qtdeclarative
+qt6-qtsvg
+qt6-qtwayland
+hicolor-icon-theme
+xdg-desktop-portal
 ```
 
 ## `src/main.cpp`
@@ -1388,52 +1409,83 @@ The icon is a single square SVG. Start from a rounded square in the accent and d
 
 The MIT license, with the user's name and the year, keeping the attribution above for the files that came from here. The install rules ship it, so it must exist.
 
-## The recipe in anarchy-pkgs: `pkgbuilds/<name>/PKGBUILD`
+## The package build in ferret-linux/packages: `<name>/build.sh`
 
-This lives in `omacom/omarchy-pkgs`, not in the app, and is added once the app has a release (the skill's *README and release*). It builds from the release tarball, runs the tests, and installs through the same rules as `cmake --install`. Add `ffmpeg`, `qt6-multimedia`, or other packages to `depends` when the app uses them, and whatever only the tests need (fonts, codecs, tools) to `checkdepends`. Run `updpkgsums` to fill the checksum.
+This lives in `ferret-linux/packages`, not in the app, and is added once the app has a release (the skill's *README and release*). It builds the release tarball with the packages `packaging/build-requires` lists, runs the tests, installs through the same rules as `cmake --install`, and wraps the result in an RPM that requires what `packaging/requires` lists. A new release is a new `VERSION`.
 
 ```bash
-pkgname=<name>
-pkgver=0.1.0
-pkgrel=1
-pkgdesc='One line on what it does'
-arch=('x86_64' 'aarch64')
-url='https://github.com/<owner>/<name>'
-license=('MIT')
-options=('!debug')
-depends=('hicolor-icon-theme' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland' 'xdg-desktop-portal')
-makedepends=('cmake' 'gcc' 'make')
-checkdepends=()
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=()
+#!/bin/bash
+# =============================================================================
+#  <name>/build.sh  —  one line on what it does
+#
+#  Built from upstream's release tag unchanged.
+# =============================================================================
+set -euo pipefail
 
-build() {
-  cd "$srcdir/$pkgname-$pkgver"
-  ./bin/build
-}
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/../.github/scripts/nvr.sh"
 
-check() {
-  cd "$srcdir/$pkgname-$pkgver"
-  ctest --test-dir build --output-on-failure
-}
+VERSION=0.1.0
+RELEASE=1.mink
+URL=https://github.com/<owner>/<name>
 
-package() {
-  cd "$srcdir/$pkgname-$pkgver"
-  DESTDIR="$pkgdir" cmake --install build --prefix /usr
-}
-```
+info() { echo "[•] $*"; }
+die()  { echo "[✗] $*" >&2; exit 1; }
 
-And `pkgbuilds/<name>/.anarchy/package.json`, so each new release becomes a package update on its own:
+emit_nvr <name> "$VERSION" "$RELEASE" "$NVR_ARCH"
+nvr_done
 
-```json
-{
-  "source": "local",
-  "auto_merge": true,
-  "upstream": {
-    "watch": {
-      "github": "<owner>/<name>",
-      "pattern": "v(?P<version>[0-9]+(?:\\.[0-9]+)*)"
-    }
-  }
-}
+WORKDIR=$(mktemp -d)
+trap 'rm -rf "$WORKDIR"' EXIT
+
+info "Downloading <name> ${VERSION}..."
+curl -fsSL "$URL/archive/refs/tags/v${VERSION}.tar.gz" -o "$WORKDIR/src.tar.gz"
+tar -xf "$WORKDIR/src.tar.gz" -C "$WORKDIR"
+SRC="$WORKDIR/<name>-${VERSION}"
+list() { sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$SRC/packaging/$1"; }
+
+info "Building and testing <name>..."
+mapfile -t build_requires < <(list build-requires)
+dnf install -y -q --setopt=install_weak_deps=False rpm-build dbus-daemon "${build_requires[@]}"
+(cd "$SRC" && ./bin/build && QT_QPA_PLATFORM=offscreen dbus-run-session -- ctest --test-dir build --output-on-failure)
+STAGE="$WORKDIR/stage"
+DESTDIR="$STAGE" cmake --install "$SRC/build" --prefix /usr
+[[ -x "$STAGE/usr/bin/<name>" ]] || die "<name> was not installed"
+
+# Every staged file, and the directories no installed package already owns.
+FILES=$(cd "$STAGE" && find . \( -type f -o -type l \) | sed 's|^\.||' | sort)
+DIRS=$(cd "$STAGE" && find . -mindepth 1 -type d | sed 's|^\.||' | sort \
+    | while read -r d; do rpm -qf "$d" >/dev/null 2>&1 || echo "%dir $d"; done)
+REQUIRES=$(list requires | sed 's/^/Requires: /')
+
+RPMBUILD="$WORKDIR/rpmbuild"
+mkdir -p "$RPMBUILD"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+cat > "$RPMBUILD/SPECS/<name>.spec" <<SPEC
+%global debug_package %{nil}
+
+Name:           <name>
+Version:        ${VERSION}
+Release:        ${RELEASE}%{?dist}
+Summary:        One line on what it does
+License:        MIT
+URL:            ${URL}
+${REQUIRES}
+
+%description
+One line on what it does.
+
+%install
+cp -a "$STAGE/." %{buildroot}/
+
+%files
+${DIRS}
+${FILES}
+
+%changelog
+* $(date '+%a %b %d %Y') packages <actions@github.com> - ${VERSION}-${RELEASE}
+- Automated build
+SPEC
+
+rpmbuild --define "_topdir $RPMBUILD" -bb "$RPMBUILD/SPECS/<name>.spec"
+cp "$RPMBUILD"/RPMS/*/<name>-*.rpm /output/
 ```

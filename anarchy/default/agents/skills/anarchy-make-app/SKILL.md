@@ -1,7 +1,7 @@
 ---
 name: anarchy-make-app
 description: >
-  Build a new desktop app for Anarchy the way Anarchy's own apps are built (Omacut, Monologue, Hype, Signed, Stash, Plain, Omawrite, Omacalc): C++ and Qt Quick, built with CMake into a single binary, following the Anarchy theme and language live, tested offscreen on every push, and packaged in anarchy-pkgs so it shows up in the app launcher. Use when asked to make, build, or scaffold an app, tool, utility, or GUI program for the desktop. Triggers: new app, make me an app, desktop app, GUI, Qt, QML, Qt Quick, C++ app, CMake, app launcher entry, PKGBUILD for my app.
+  Build a new desktop app for Anarchy the way Anarchy's own apps are built (Omacut, Monologue, Hype, Signed, Stash, Plain, Omawrite, Omacalc): C++ and Qt Quick, built with CMake into a single binary, following the Anarchy theme and language live, tested offscreen on every push, and packaged in ferret-linux/packages so it ships in the Anarchy image. Use when asked to make, build, or scaffold an app, tool, utility, or GUI program for the desktop. Triggers: new app, make me an app, desktop app, GUI, Qt, QML, Qt Quick, C++ app, CMake, app launcher entry, RPM for my app.
 ---
 
 # Building an Anarchy App
@@ -24,7 +24,15 @@ Ask what the app should do if it isn't clear, and settle the one job it does. Pi
 
 Start every app from the scaffold, never by retyping the templates: in the empty project directory, run `scaffold <name> "<Display Name>"` from this skill's directory. It writes every file in `templates.md` with the name filled in, the LICENSE, and `git init`, then builds and runs the tests, which pass. The starter is a working counter app: change it into the app one piece at a time (the backend's state and actions, then `Main.qml`, then the tests), running `bin/test` after each piece so it stays green. Read the template for a file in `templates.md` only when you change that file. Before laying out a window with more than one thing in it (a list and a detail pane, modes, a dialog), read `patterns.md`: a working two-pane window and the layout traps it avoids.
 
-Everything an app needs is part of Anarchy: `cmake`, `make`, a C++ compiler, Qt's base, declarative, multimedia, SVG, and Wayland modules, and `ffmpeg`. If `cmake` is missing, install the set with `anarchy-pkg-add base-devel cmake qt6-base qt6-declarative qt6-multimedia qt6-svg qt6-wayland ffmpeg`.
+Anarchy's image runs Qt apps but carries no Qt development files, and its system is read-only, so build in an Otter container of the same Fedora release, which shares the user's home and display. Create it once with what `packaging/build-requires` lists, and run the scaffold, `bin/build` and `bin/test` inside it:
+
+```bash
+otter create app-dev --image "fedora:$(rpm -E %fedora)" \
+  --additional-packages "python3 git cmake make gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtwayland"
+otter enter app-dev -- bash -lc 'cd ~/Work/<name> && bin/test'
+```
+
+To use the app before it ships, install it inside the container and put it on the host's launcher: `otter enter app-dev -- bash -lc 'cd ~/Work/<name> && sudo cmake --install build && otter export --app <name>'`. A module the app adds goes into the container with `sudo dnf install` and into `packaging/build-requires`.
 
 ## Shape
 
@@ -32,7 +40,9 @@ Everything an app needs is part of Anarchy: `cmake`, `make`, a C++ compiler, Qt'
 CMakeLists.txt               src/ as a library, the app, the tests, warnings, install rules
 bin/build                    shared: cmake into build/
 bin/test                     shared: builds, then runs ctest offscreen
-.github/workflows/test.yml   shared: builds and tests on Arch on every push
+.github/workflows/test.yml   shared: builds and tests in Fedora on every push
+packaging/build-requires     the Fedora packages that build and test it
+packaging/requires           what it needs at run time beyond the libraries it links
 src/main.cpp                 app setup; hands C++ objects to QML
 src/backend.{h,cpp}          the app's state and work, as a QObject
 src/theme.{h,cpp}            the Anarchy palette, light or dark, and Hyprland's rounding
@@ -45,7 +55,7 @@ share/<name>.desktop  share/<name>.svg
 README.md  LICENSE  .gitignore
 ```
 
-`src/` stays flat, and a new file there needs no change to `CMakeLists.txt`. No build directories checked in, no generated files committed. No `PKGBUILD` and no `bin/install` in the app's repository: the package lives in `omacom/omarchy-pkgs` (see *README and release*), and `cmake --install` covers trying the app in the launcher before then.
+`src/` stays flat, and a new file there needs no change to `CMakeLists.txt`. No build directories checked in, no generated files committed. No package build and no `bin/install` in the app's repository: the package lives in `ferret-linux/packages` (see *README and release*), and `cmake --install` with `otter export` covers trying the app in the launcher before then.
 
 ## How the pieces split
 
@@ -85,7 +95,7 @@ QML only reports a property that doesn't exist (`padding` on a `Rectangle`, `wra
 
 Tests can't tell a cramped or clipped layout from a good one, so look at the window after every change to `Main.qml`, in each of its modes: `anarchy agent look app -- ./build/<name>` has the app draw itself offscreen (the template's `main.cpp` does this when `ANARCHY_LOOK_SCREENSHOT` is set) and prints the image's path and what the app logged, and `--keys "Space 3"` presses those keys through the window's `Shortcut`s first. `--theme catppuccin-latte` and `--language da` show it in another theme or language without changing the user's. Open the image and fix anything cut off, overlapping, empty, or hard to read before moving on. Never run the app itself from your shell: its window never closes, and the command never returns.
 
-A test binary that isn't registered with `add_test` never runs, and `ctest` with nothing to run passes, so register each one. A test that needs a tool CI may lack fails without it rather than skipping, or a green run proves nothing. Whatever a test needs beyond the app's own dependencies (a font, a codec, a tool) is a `checkdepends` in the app's recipe in anarchy-pkgs, which is where CI reads it from: the CI container has no fonts at all until one is listed.
+A test binary that isn't registered with `add_test` never runs, and `ctest` with nothing to run passes, so register each one. A test that needs a tool CI may lack fails without it rather than skipping, or a green run proves nothing. Whatever a test needs beyond the app's own dependencies (a font, a codec, a tool) goes in `packaging/build-requires`, which is where CI reads it from: the CI container has no fonts at all until one is listed.
 
 ## Loop
 
@@ -122,6 +132,6 @@ Done is the app doing its one job: `bin/test` green, each look above checked onc
 ## README and release
 
 - The README opens with a screenshot of the app doing its job. Grab it from the offscreen harness, with the default accent so it doesn't depend on the current theme, and with made-up content: never the user's name, signature, files, or other personal data.
-- The package lives in `omacom/omarchy-pkgs`, never in the app's repository. To ship: tag `v<version>` and make a GitHub release, then add the recipe under `pkgbuilds/<name>/` as `templates.md` shows, building from the release tarball, with `.anarchy/package.json` set to `"source": "local"`, `"auto_merge": true`, and an `upstream.watch` on the GitHub repo so later releases sync on their own. anarchy-pkgs merges a collaborator's package pull request by itself once its build is green, so open one as a draft when it isn't meant to land yet.
-- That recipe is the app's one list of dependencies: the app's CI reads `depends`, `makedepends`, and `checkdepends` from it rather than keeping a copy. Until the recipe has landed, CI fails at installing them and `bin/test` is the check. A new dependency, a test-only one included, goes into the recipe along with the code that needs it.
-- Only once that package is published can Anarchy install it: `install/anarchy-base.packages`, the preinstall scripts, and a migration for existing machines.
+- The package lives in `ferret-linux/packages`, never in the app's repository. To ship: tag `v<version>` and make a GitHub release, then add `<name>/build.sh` there as `templates.md` shows, building from the release tarball. Each later release is a pull request that bumps its `VERSION`.
+- `packaging/build-requires` and `packaging/requires` are the app's one list of dependencies: CI and the package build both read them rather than keeping a copy, so a new dependency, a test-only one included, goes into them along with the code that needs it.
+- Only once that package is published can Anarchy ship it: add it to `images/build_files/packages.sh` in the Anarchy repository, and every machine gets it with its next image.

@@ -31,8 +31,8 @@ heading_paths, blocks, in_block, block = [], [], False, []
 
 
 def flush():
-    # The packaging recipe lives in omacom/omarchy-pkgs, not in the app.
-    if heading_paths and not any(p.startswith("pkgbuilds/") for p in heading_paths):
+    # The package build lives in ferret-linux/packages, not in the app.
+    if heading_paths and not any(p.endswith("/build.sh") for p in heading_paths):
         for path, content in zip(heading_paths, blocks):
             files[path] = content
 
