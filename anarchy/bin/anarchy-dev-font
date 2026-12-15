@@ -655,8 +655,8 @@ def main():
     if readme:
         print('  - check the new line in %s' % os.path.relpath(readme))
     print('  - point a menu entry at it: "icon":"%s","iconFont":"anarchy"' % chr(cp))
-    print('  - the font is package-owned, so it reaches the desktop through an')
-    print('    anarchy-settings release, not through anarchy update')
+    print('  - the image build installs the font, so it reaches the desktop')
+    print('    with the next image')
 
 
 if __name__ == '__main__':

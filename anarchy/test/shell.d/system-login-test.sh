@@ -16,7 +16,7 @@ splash=/usr/share/anarchy/default/splash
 
 new_tree() {
   rm -rf "$tree"
-  mkdir -p "$tree/etc/sddm.conf.d" "$tree/var/lib/sddm"
+  mkdir -p "$tree/etc"
   printf 'root:x:0:0::/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\n' >"$tree/etc/passwd"
 }
 
@@ -42,24 +42,14 @@ assert_login() {
 new_tree
 login alice --autologin
 assert_login "a user with autologin gets the login screen and the initial session" alice alice
-[[ $(sed -n '/^\[initial_session\]/,$ s/^command = //p' "$config") == "\"$splash/login-session\"" ]] ||
-  fail "autologin starts the Anarchy session" "$(cat "$config")"
-pass "autologin starts the Anarchy session"
+[[ $(sed -n '/^\[initial_session\]/,$ s/^command = //p' "$config") == "\"$splash/login-session --passwordless\"" ]] ||
+  fail "autologin starts the Anarchy session with the passwordless keyring" "$(cat "$config")"
+pass "autologin starts the Anarchy session with the passwordless keyring"
+grep -Fxq 'user = "greetd"' "$config" || fail "the login screen runs as Fedora's greetd account" "$(cat "$config")"
+pass "the login screen runs as Fedora's greetd account"
 [[ $(sed -n '/^\[terminal\]/,/^\[/ s/^text_mode = //p' "$config") == "false" ]] ||
   fail "greetd leaves the console in the boot splash's graphics mode" "$(cat "$config")"
 pass "greetd leaves the console in the boot splash's graphics mode"
-
-# The sessions run under Anarchy's PAM service once anarchy-settings has
-# installed it, and under greetd's own until then.
-session_service() {
-  sed -n '/^\[general\]/,/^\[/ s/^service = //p' "$config"
-}
-[[ -z $(session_service) ]] || fail "greetd keeps its own PAM service until Anarchy's is installed" "$(cat "$config")"
-mkdir -p "$tree/etc/pam.d"
-touch "$tree/etc/pam.d/anarchy-login"
-login alice --autologin
-[[ $(session_service) == '"anarchy-login"' ]] || fail "sessions run under Anarchy's PAM service once it is installed" "$(cat "$config")"
-pass "sessions run under Anarchy's PAM service only once it is installed"
 
 login --no-autologin
 assert_login "--no-autologin keeps the user and drops the initial session" alice ""
@@ -73,79 +63,6 @@ fi
 assert_login "a refused user leaves the configuration as it was" alice ""
 
 new_tree
-mkdir -p "$tree/usr/share/anarchy"
-touch "$tree/usr/share/anarchy/build-id"
-login alice --autologin
-assert_login "bootc autologin keeps the configured user" alice alice
-grep -Fxq 'user = "greetd"' "$config" &&
-  grep -Fxq "command = \"$splash/login-session --passwordless\"" "$config" ||
-  fail "bootc uses Fedora's greetd account and the passwordless session entry" "$(cat "$config")"
-pass "bootc uses Fedora's greetd account and the passwordless session entry"
-
-new_tree
-printf '[Autologin]\nUser=alice\nSession=anarchy.desktop\n' >"$tree/etc/sddm.conf.d/autologin.conf"
-printf '[Last]\nSession=anarchy.desktop\nUser=root\n' >"$tree/var/lib/sddm/state.conf"
-login --from-sddm
-assert_login "SDDM's autologin user carries over with autologin" alice alice
-
-cleanup=anarchy-provision-autologin-once.service
-mkdir -p "$tree/etc/systemd/system/graphical.target.wants"
-printf '[Service]\nExecStart=/usr/bin/rm -f /etc/sddm.conf.d/autologin.conf\n' >"$tree/etc/systemd/system/$cleanup"
-ln -s "../$cleanup" "$tree/etc/systemd/system/graphical.target.wants/$cleanup"
-login --from-sddm
-assert_login "SDDM's pending one-boot autologin does not become permanent" alice ""
-
-rm "$tree/etc/systemd/system/graphical.target.wants/$cleanup"
-login --from-sddm
-assert_login "a disabled one-boot cleanup does not suppress permanent autologin" alice alice
-
-rm "$tree/etc/sddm.conf.d/autologin.conf"
-printf '[Last]\nSession=anarchy.desktop\nUser=alice\n' >"$tree/var/lib/sddm/state.conf"
-login --from-sddm
-assert_login "SDDM's last user carries over without autologin" alice ""
-
-printf '[Autologin]\nUser=carol\n' >"$tree/etc/sddm.conf.d/autologin.conf"
-login --from-sddm
-assert_login "an SDDM user whose account is gone leaves the login screen to nobody in particular" "" ""
-
-new_tree
-login --from-sddm
-assert_login "nothing from SDDM leaves the login screen to nobody in particular" "" ""
-
 login alice --autologin
 login --reset
 assert_login "--reset forgets the user and the autologin" "" ""
-
-new_tree
-printf 'root:x:0:0::/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\nbob:x:1001:1001::/home/bob:/bin/bash\n' >"$tree/etc/passwd"
-printf '[Autologin]\nUser=alice\nSession=anarchy.desktop\n' >"$tree/etc/sddm.conf.d/10-autologin.conf"
-login --from-sddm
-assert_login "SDDM autologin in a custom sddm.conf.d drop-in carries over" alice alice
-
-printf '[Autologin]\r\nUser = bob # TV box\r\n' >"$tree/etc/sddm.conf.d/20-override.conf"
-login --from-sddm
-assert_login "a later sddm.conf.d drop-in overrides an earlier autologin user (CRLF and comments)" bob bob
-
-printf '\357\273\277[Autologin]\nUser=alice\n\n[Users]\nUser=bob\n' >"$tree/etc/sddm.conf"
-login --from-sddm
-assert_login "/etc/sddm.conf overrides sddm.conf.d, handles UTF-8 BOM, and ignores User= outside [Autologin]" alice alice
-
-printf '[Autologin]\nUser=\n' >"$tree/etc/sddm.conf"
-printf '[Last]\nSession=anarchy.desktop\nUser=alice\n' >"$tree/var/lib/sddm/state.conf"
-login --from-sddm
-assert_login "an empty User= in /etc/sddm.conf clears drop-in autologin" alice ""
-
-new_tree
-printf 'root:x:0:0::/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\nbob:x:1001:1001::/home/bob:/bin/bash\n' >"$tree/etc/passwd"
-printf '[Autologin]\nUser=bob\n' >"$tree/etc/sddm.conf.d/Z-override.conf"
-printf '[Autologin]\nUser=alice\n' >"$tree/etc/sddm.conf.d/autologin.conf"
-env -u LC_ALL LC_COLLATE=en_US.UTF-8 "$ROOT/bin/anarchy-system-login" --root "$tree" --from-sddm
-assert_login "drop-ins follow locale-aware ordering like SDDM (Z-override.conf after autologin.conf)" bob bob
-
-new_tree
-printf 'root:x:0:0::/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\nbob:x:1001:1001::/home/bob:/bin/bash\n' >"$tree/etc/passwd"
-mkdir -p "$tree/usr/lib/sddm/sddm.conf.d"
-printf '[Autologin]\nUser=alice\n' >"$tree/usr/lib/sddm/sddm.conf.d/00-vendor.conf"
-printf 'User=bob\n' >"$tree/etc/sddm.conf.d/10-headerless.conf"
-login --from-sddm
-assert_login "vendor sddm.conf.d autologin carries over and section resets per file" alice alice

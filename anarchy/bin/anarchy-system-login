@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # anarchy:summary=Set who the login screen signs in, and whether boot signs them in by itself
-# anarchy:args=[--root <dir>] (<user> [--autologin] | --no-autologin | --from-sddm | --reset)
+# anarchy:args=[--root <dir>] (<user> [--autologin] | --no-autologin | --reset)
 # anarchy:examples=anarchy system login alice --autologin | anarchy system login --no-autologin
 # anarchy:requires-sudo=true
 # anarchy:hidden=true
@@ -15,11 +15,10 @@ set -euo pipefail
 #
 #   <user> [--autologin]  the user the login screen signs in, and autologin
 #   --no-autologin        keep the user, stop signing them in by itself
-#   --from-sddm           carry over the user and autologin SDDM had
 #   --reset               nobody in particular, as before setup creates a user
 #
-# --root writes the configuration of the system tree at <dir> (a snapshot a
-# factory reset prepares, or a test's) instead of this one.
+# --root writes the configuration of the system tree at <dir> (a test's)
+# instead of this one.
 
 root=""
 if [[ ${1:-} == "--root" ]]; then
@@ -31,60 +30,13 @@ elif (( EUID != 0 )); then
 fi
 
 config=$root/etc/greetd/config.toml
-bootc_image=$root/usr/share/anarchy/build-id
 splash=/usr/share/anarchy/default/splash
 username_pattern='^[a-z_][a-z0-9_-]*[$]?$'
 
 usage() {
-  echo "Usage: anarchy-system-login [--root <dir>] (<user> [--autologin] | --no-autologin | --from-sddm | --reset)" >&2
+  echo "Usage: anarchy-system-login [--root <dir>] (<user> [--autologin] | --no-autologin | --reset)" >&2
   exit 1
 }
-
-# The value of key= under [section] across one or more SDDM ini files, with
-# later files and later lines winning as SDDM's ConfigReader reads them
-# (including an empty key= clearing an earlier value).
-sddm_ini_value() {
-  local section=$1 key=$2 file files=()
-  shift 2
-  for file in "$@"; do
-    [[ -f $file ]] && files+=("$file")
-  done
-  (( ${#files[@]} > 0 )) || return 0
-
-  LC_ALL=C awk -v target_section="$section" -v target_key="$key" -- '
-    FNR == 1 { current = "General"; sub(/^\xef\xbb\xbf/, "") }
-    {
-      sub(/#.*/, "")
-      gsub(/^[[:space:]]+|[[:space:]]+$/, "")
-      if ($0 == "") next
-      if (substr($0, 1, 1) == "[" && substr($0, length($0), 1) == "]") {
-        current = substr($0, 2, length($0) - 2)
-        next
-      }
-      sep = index($0, "=")
-      if (sep > 0) {
-        name = substr($0, 1, sep - 1)
-        val = substr($0, sep + 1)
-        gsub(/^[[:space:]]+|[[:space:]]+$/, "", name)
-        gsub(/^[[:space:]]+|[[:space:]]+$/, "", val)
-        if (current == target_section && name == target_key) {
-          result = val
-        }
-      }
-    }
-    END { if (result != "") print result }
-  ' "${files[@]}"
-}
-
-# The user SDDM would autologin, reading its drop-in directories and main
-# config in SDDM's own precedence order (lowest to highest).
-sddm_autologin_user() (
-  shopt -s nullglob
-  sddm_ini_value Autologin User \
-    "$root/usr/lib/sddm/sddm.conf.d"/* \
-    "$root/etc/sddm.conf.d"/* \
-    "$root/etc/sddm.conf"
-)
 
 # The user the current configuration's login screen names, if any.
 configured_user() {
@@ -105,26 +57,6 @@ case ${1:-} in
   --no-autologin)
     (( $# == 1 )) || usage
     user=$(configured_user)
-    carried=true
-    ;;
-  --from-sddm)
-    (( $# == 1 )) || usage
-    # SDDM autologged in whoever [Autologin] User= named across its config
-    # files, and otherwise remembered who logged in last.
-    user=$(sddm_autologin_user)
-    if [[ -n $user ]]; then
-      # A deferred install's first boot can still have temporary SDDM
-      # autologin. Its pending cleanup only removes SDDM's file; importing
-      # that exception here would make greetd keep it on every later boot.
-      cleanup=$root/etc/systemd/system/graphical.target.wants/anarchy-provision-autologin-once.service
-      if [[ -e $cleanup || -L $cleanup ]]; then
-        autologin=false
-      else
-        autologin=true
-      fi
-    else
-      user=$(sddm_ini_value Last User "$root/var/lib/sddm/state.conf")
-    fi
     carried=true
     ;;
   --reset)
@@ -157,10 +89,9 @@ fi
 mkdir -p "${config%/*}"
 # text_mode = false: Anarchy's greetd leaves the console in the graphics mode
 # the boot splash left it in, for the greeter and every session ("The handoff
-# to the desktop" in docs/boot-splash.md). A greetd without the key ignores it.
-# The sessions' PAM service ships in anarchy-settings, and greetd won't start
-# if the service it names is missing, so this names it only once
-# anarchy-settings has installed it.
+# to the desktop" in docs/boot-splash.md). Sessions run under greetd's own PAM
+# service, which the image extends with the session type. The login screen
+# runs as Fedora's greetd account.
 {
   echo "# The login screen and autologin, written by anarchy-system-login: run it"
   echo "# again to change them rather than editing this file."
@@ -168,11 +99,6 @@ mkdir -p "${config%/*}"
   echo "[terminal]"
   echo "vt = 1"
   echo "text_mode = false"
-  if [[ -f $root/etc/pam.d/anarchy-login ]]; then
-    echo
-    echo "[general]"
-    echo "service = \"anarchy-login\""
-  fi
   echo
   echo "[default_session]"
   if [[ -n $user ]]; then
@@ -180,19 +106,11 @@ mkdir -p "${config%/*}"
   else
     echo "command = \"$splash/greeter\""
   fi
-  if [[ -f $bootc_image ]]; then
-    echo "user = \"greetd\""
-  else
-    echo "user = \"greeter\""
-  fi
+  echo "user = \"greetd\""
   if $autologin && [[ -n $user ]]; then
     echo
     echo "[initial_session]"
-    if [[ -f $bootc_image ]]; then
-      echo "command = \"$splash/login-session --passwordless\""
-    else
-      echo "command = \"$splash/login-session\""
-    fi
+    echo "command = \"$splash/login-session --passwordless\""
     echo "user = \"$user\""
   fi
 } >"$config.new"
