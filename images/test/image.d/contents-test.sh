@@ -159,6 +159,20 @@ test_cups_filters_run_as_lp() {
   fi
 }
 
+# udev and NetworkManager run Anarchy's hooks as root with no PATH of
+# Anarchy's, and the hooks skip quietly when their command is missing.
+test_root_hooks_name_installed_commands() {
+  local missing
+  if missing=$(in_image 'grep -ohE "/usr/[A-Za-z0-9_./-]+" /usr/lib/udev/rules.d/*anarchy* /usr/lib/NetworkManager/dispatcher.d/*anarchy* |
+                           sort -u | while read -r path; do
+                             [[ -e $path ]] || echo "$path"
+                           done') && [[ -z $missing ]]; then
+    pass "Anarchy's udev and NetworkManager hooks name installed commands"
+  else
+    fail "Anarchy's udev and NetworkManager hooks name installed commands" "$missing"
+  fi
+}
+
 # Every default in the image's mimeapps.list names a desktop file the image
 # installs, so opening a file never falls through to nothing.
 test_default_apps_installed() {
@@ -365,6 +379,7 @@ test_initramfs_has_anarchy_splash
 test_vendor_boot_units_present
 test_no_arch_tooling
 test_cups_filters_run_as_lp
+test_root_hooks_name_installed_commands
 test_default_apps_installed
 test_steam_only_in_gx
 test_nvidia_overlay_only_in_nvidia_image
