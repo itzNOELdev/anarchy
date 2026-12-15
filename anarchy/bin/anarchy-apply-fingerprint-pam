@@ -23,10 +23,10 @@ as_root() {
 # until it times out. Lid open → fingerprint, then password as the fallback.
 #
 # pam_exec needs a literal absolute path (no env expansion). Point at the
-# fixed /usr/bin path the anarchy package always provides, so the gate keeps
+# fixed /usr/share/anarchy/bin path the desktop install always provides, so the gate keeps
 # working across package installs and dev-link — the latter overlays
-# $ANARCHY_PATH trees but leaves /usr/bin untouched.
-fprintd_gate="auth      [success=1 default=ignore] pam_exec.so quiet /usr/bin/anarchy-hw-laptop-closed"
+# $ANARCHY_PATH trees but leaves /usr/share/anarchy/bin untouched.
+fprintd_gate="auth      [success=1 default=ignore] pam_exec.so quiet /usr/share/anarchy/bin/anarchy-hw-laptop-closed"
 
 # Configure sudo
 if ! grep -q pam_fprintd.so /etc/pam.d/sudo; then
@@ -53,7 +53,7 @@ else
   echo "Creating polkit configuration with fingerprint authentication..."
   # anarchy:heredoc-expands paths=none -- $fprintd_gate is the literal PAM
   # line defined above, shared with the sed insertions so the gate cannot
-  # drift between files. The only path in it is the fixed /usr/bin one.
+  # drift between files. The only path in it is the fixed /usr/share/anarchy/bin one.
   as_root tee /etc/pam.d/polkit-1 >/dev/null <<EOF
 $fprintd_gate
 auth      sufficient pam_fprintd.so

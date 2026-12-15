@@ -114,7 +114,7 @@ auth include system-auth
 )
 assert(
   polkit.fingerprintConfiguredFromPamConfig(`
-auth [success=1 default=ignore] pam_exec.so quiet /usr/bin/anarchy-hw-laptop-closed
+auth [success=1 default=ignore] pam_exec.so quiet /usr/share/anarchy/bin/anarchy-hw-laptop-closed
 auth sufficient pam_fprintd.so
 auth required pam_unix.so
 `),

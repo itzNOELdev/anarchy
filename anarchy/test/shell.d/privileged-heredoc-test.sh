@@ -341,7 +341,7 @@ classify_expansion() {
   # When the token itself is not a path and the shape came only from the
   # assigned value, a variable holding root-owned absolute paths is not baking
   # anything user-writable in: that is how $fprintd_gate carries
-  # /usr/bin/anarchy-hw-laptop-closed. This rescue deliberately does not apply
+  # /usr/share/anarchy/bin/anarchy-hw-laptop-closed. This rescue deliberately does not apply
   # when the token is a path, so "$storage:/storage" stays flagged.
   #
   # It also does not apply to a value this scan could not finish resolving whose

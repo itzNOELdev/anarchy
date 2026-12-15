@@ -17,15 +17,15 @@ trap 'rm -rf "$test_tmp"' EXIT
 # drop-in needs a row: the grant it carries is reviewed here or nowhere.
 declare -A expected=(
   [anarchy-bluetooth]='%wheel ALL=(root) NOPASSWD: /usr/bin/systemctl start bluetooth.service, /usr/bin/systemctl stop bluetooth.service'
-  [anarchy-chromium-claude]='%wheel ALL=(root) NOPASSWD: /usr/bin/anarchy-install-chromium-claude ""'
-  [anarchy-dns]='%wheel ALL=(root) NOPASSWD: /usr/bin/anarchy-dns Cloudflare, /usr/bin/anarchy-dns Google, /usr/bin/anarchy-dns AliDNS, /usr/bin/anarchy-dns DHCP'
-  [anarchy-locale-generate]="%wheel ALL=(root) NOPASSWD: $(jq -rs 'add | keys | map("/usr/bin/anarchy-locale-generate " + .) | join(", ")' "$registry" "$ROOT/default/i18n/regions.json")"
+  [anarchy-chromium-claude]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-install-chromium-claude ""'
+  [anarchy-dns]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-dns Cloudflare, /usr/share/anarchy/bin/anarchy-dns Google, /usr/share/anarchy/bin/anarchy-dns AliDNS, /usr/share/anarchy/bin/anarchy-dns DHCP'
+  [anarchy-locale-generate]="%wheel ALL=(root) NOPASSWD: $(jq -rs 'add | keys | map("/usr/share/anarchy/bin/anarchy-locale-generate " + .) | join(", ")' "$registry" "$ROOT/default/i18n/regions.json")"
   [anarchy-network-speedtest]='%wheel ALL=(root) NOPASSWD: /usr/bin/iw ^dev [A-Za-z0-9_][A-Za-z0-9_.-]* scan abort$'
   [anarchy-passwd-tries]='Defaults passwd_tries=10'
   [anarchy-sudo-no-lecture]='Defaults lecture=never'
   [anarchy-sudo-timeout]='Defaults timestamp_timeout=10'
-  [anarchy-theme-browser]='%wheel ALL=(root) NOPASSWD: /usr/bin/anarchy-theme-set-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
-  [anarchy-theme-splash]='%wheel ALL=(root) NOPASSWD: /usr/bin/anarchy-theme-set-splash-colors [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+  [anarchy-theme-browser]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+  [anarchy-theme-splash]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-splash-colors [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
   [anarchy-tzupdate]='%wheel ALL=(root) NOPASSWD: /usr/bin/timedatectl ^set-timezone [A-Za-z0-9_+][A-Za-z0-9_+.-]*(/[A-Za-z0-9_+][A-Za-z0-9_+.-]*)*$'
 )
 
@@ -109,9 +109,9 @@ anarchy-tzupdate|refuse|/usr/bin/timedatectl|set-timezone /etc/localtime
 anarchy-tzupdate|refuse|/usr/bin/timedatectl|set-timezone America//New_York
 anarchy-tzupdate|refuse|/usr/bin/timedatectl|set-ntp false
 anarchy-tzupdate|refuse|/usr/bin/tzupdate|
-anarchy-chromium-claude|permit|/usr/bin/anarchy-install-chromium-claude|
-anarchy-chromium-claude|refuse|/usr/bin/anarchy-install-chromium-claude|--anything
-anarchy-chromium-claude|refuse|/usr/bin/anarchy-install-chromium-claude|/etc/shadow
+anarchy-chromium-claude|permit|/usr/share/anarchy/bin/anarchy-install-chromium-claude|
+anarchy-chromium-claude|refuse|/usr/share/anarchy/bin/anarchy-install-chromium-claude|--anything
+anarchy-chromium-claude|refuse|/usr/share/anarchy/bin/anarchy-install-chromium-claude|/etc/shadow
 anarchy-bluetooth|permit|/usr/bin/systemctl|start bluetooth.service
 anarchy-bluetooth|permit|/usr/bin/systemctl|stop bluetooth.service
 anarchy-bluetooth|refuse|/usr/bin/systemctl|restart bluetooth.service
@@ -325,13 +325,13 @@ while IFS='|' read -r dropin command arg want; do
       fail "$command $arg falls back to polkit where the sudoers grant is not installed" "got: $got"
   fi
 done <<'ROWS'
-anarchy-dns|anarchy-dns|Cloudflare|sudo /usr/bin/anarchy-dns Cloudflare
-anarchy-dns|anarchy-dns|Google|sudo /usr/bin/anarchy-dns Google
-anarchy-dns|anarchy-dns|AliDNS|sudo /usr/bin/anarchy-dns AliDNS
-anarchy-dns|anarchy-dns|DHCP|sudo /usr/bin/anarchy-dns DHCP
-anarchy-dns|anarchy-dns|cloudflare|sudo /usr/bin/anarchy-dns Cloudflare
-anarchy-dns|anarchy-dns|Custom|pkexec /usr/bin/anarchy-dns Custom
-anarchy-theme-browser|anarchy-theme-set-browser-policy|1c2027|sudo /usr/bin/anarchy-theme-set-browser-policy 1c2027
+anarchy-dns|anarchy-dns|Cloudflare|sudo /usr/share/anarchy/bin/anarchy-dns Cloudflare
+anarchy-dns|anarchy-dns|Google|sudo /usr/share/anarchy/bin/anarchy-dns Google
+anarchy-dns|anarchy-dns|AliDNS|sudo /usr/share/anarchy/bin/anarchy-dns AliDNS
+anarchy-dns|anarchy-dns|DHCP|sudo /usr/share/anarchy/bin/anarchy-dns DHCP
+anarchy-dns|anarchy-dns|cloudflare|sudo /usr/share/anarchy/bin/anarchy-dns Cloudflare
+anarchy-dns|anarchy-dns|Custom|pkexec /usr/share/anarchy/bin/anarchy-dns Custom
+anarchy-theme-browser|anarchy-theme-set-browser-policy|1c2027|sudo /usr/share/anarchy/bin/anarchy-theme-set-browser-policy 1c2027
 ROWS
 pass "helpers take the passwordless sudo grant where it reaches and polkit elsewhere"
 
@@ -349,10 +349,10 @@ if [[ -f /usr/share/chromium/extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn.json &&
   skip "the Claude extension is already seeded here; skipping its elevation check"
 else
   got=$(claude_extension_elevation anarchy-chromium-claude)
-  [[ $got == "sudo /usr/bin/anarchy-install-chromium-claude" ]] ||
+  [[ $got == "sudo /usr/share/anarchy/bin/anarchy-install-chromium-claude" ]] ||
     fail "the Claude extension installer takes the passwordless grant without a terminal" "got: $got"
   got=$(claude_extension_elevation "")
-  [[ $got == "pkexec /usr/bin/anarchy-install-chromium-claude" ]] ||
+  [[ $got == "pkexec /usr/share/anarchy/bin/anarchy-install-chromium-claude" ]] ||
     fail "the Claude extension installer falls back to polkit without the grant" "got: $got"
   pass "the Claude extension installer takes the passwordless grant and polkit elsewhere"
 fi

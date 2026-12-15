@@ -19,7 +19,7 @@ locale_generated() {
 # names, so the passwordless rule matches even where $ANARCHY_PATH points at a
 # checkout; without the package (a bare dev checkout) the checkout's own copy
 # runs, behind a password prompt.
-generator=/usr/bin/anarchy-locale-generate
+generator=/usr/share/anarchy/bin/anarchy-locale-generate
 [[ -x $generator ]] || generator=$ANARCHY_PATH/bin/anarchy-locale-generate
 
 # True when sudo would run the helper for this code without a password. `sudo

@@ -15,7 +15,7 @@ fi
 
 # The path etc/sudoers.d/anarchy-theme-splash names. The privileged half always
 # runs from there, so the rule matches even where $ANARCHY_PATH is a checkout.
-PACKAGED_PATH=/usr/bin/anarchy-theme-set-splash-colors
+PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-theme-set-splash-colors
 
 # The login screen's copy, which the greeter user reads. The path is fixed
 # here: the caller chooses colors, never a path.

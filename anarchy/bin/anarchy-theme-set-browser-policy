@@ -29,7 +29,7 @@ POLICY_DIRS=(
 # The path etc/sudoers.d/anarchy-theme-browser names. The privileged half always
 # runs from there rather than from whichever copy was invoked, so the rule
 # matches even where $ANARCHY_PATH points at a checkout.
-PACKAGED_PATH=/usr/bin/anarchy-theme-set-browser-policy
+PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-theme-set-browser-policy
 
 usage() {
   echo "Usage: anarchy-theme-set-browser-policy <rrggbb>" >&2

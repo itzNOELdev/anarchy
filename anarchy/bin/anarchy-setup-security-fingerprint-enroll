@@ -188,7 +188,7 @@ enroll() {
   # pkexec clears the environment, ANARCHY_PATH with it, and root runs only
   # the packaged Anarchy: its commands on a PATH of system directories, and
   # the files anarchy-apply-lock installs from the packaged tree.
-  export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+  export PATH=/usr/share/anarchy/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
   export ANARCHY_PATH=/usr/share/anarchy
   cd /
   [[ ${PKEXEC_UID:-} =~ ^[0-9]+$ ]] || fail not-root

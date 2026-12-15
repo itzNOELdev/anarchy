@@ -2,4 +2,4 @@
 # panel, so it must not stop for a password. Custom is deliberately absent: it
 # points the machine at servers the caller supplies, and it already runs in a
 # terminal that can ask.
-%wheel ALL=(root) NOPASSWD: /usr/bin/anarchy-dns Cloudflare, /usr/bin/anarchy-dns Google, /usr/bin/anarchy-dns AliDNS, /usr/bin/anarchy-dns DHCP
+%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-dns Cloudflare, /usr/share/anarchy/bin/anarchy-dns Google, /usr/share/anarchy/bin/anarchy-dns AliDNS, /usr/share/anarchy/bin/anarchy-dns DHCP
