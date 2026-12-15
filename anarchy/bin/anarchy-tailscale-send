@@ -2,7 +2,7 @@
 
 # anarchy:summary=Send files to a machine on your tailnet with Taildrop
 # anarchy:args=<machine> [file...]
-# anarchy:examples=anarchy tailscale send dhh-fd | anarchy tailscale send dhh-fd ~/Downloads/notes.pdf
+# anarchy:examples=anarchy tailscale send alice-laptop | anarchy tailscale send alice-laptop ~/Downloads/notes.pdf
 
 set -euo pipefail
 

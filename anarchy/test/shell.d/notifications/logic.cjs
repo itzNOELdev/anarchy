@@ -106,7 +106,7 @@ for (let i = 0; i < 1000; i++) {
   assert.equal(real.groupKey, 'web:app.slack.com')
   assert.equal(real.source, 'app.slack.com')
   assert.equal(id('Chromium', '<a href="https://evil.example/">bank.example</a>hi').source, 'evil.example', 'the href is the origin')
-  assert.equal(id('Brave Origin', '<a href="https://app.basecamp.com/">app.basecamp.com</a>\n\nKendall: hi').groupKey, 'web:app.basecamp.com')
+  assert.equal(id('Brave Origin', '<a href="https://app.slack.com/">app.slack.com</a>\n\nKendall: hi').groupKey, 'web:app.slack.com')
   // A restored row cannot claim a site either unless it came from a browser.
   assert.equal(Store.restored({ key: 'r', app: 'Chat', source: 'bank.example' }).groupKey, 'app:chat')
   assert.equal(Store.restored({ key: 'r', app: 'Chromium', source: 'app.slack.com' }).groupKey, 'web:app.slack.com')
@@ -1264,7 +1264,7 @@ const eq = (actual, expected, message) => assert.deepEqual(plain(actual), plain(
   // in the same moment, each with its own id and its own copy of the picture.
   // It is one card: the copy takes over the slot, like a replaces_id update.
   const s = newCapacityScope()
-  const reminder = (id, site = 'app.hey.com') => Object.assign(s.fakeNotification(id, 'Træning', 2), { appName: 'Chromium',
+  const reminder = (id, site = 'mail.google.com') => Object.assign(s.fakeNotification(id, 'Træning', 2), { appName: 'Chromium',
     body: '<a href="https://' + site + '/">' + site + '</a>\n\nToday, 10:00 AM', image: '/tmp/.org.chromium.Chromium.' + id + '/icon.png' })
   const first = reminder(9), second = reminder(10), third = reminder(11)
   // The second lands while the first still waits to be shown; the third, on the shown card.

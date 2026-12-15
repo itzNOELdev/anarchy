@@ -432,7 +432,7 @@ anarchy-agent-account-rename claude main Personal >/dev/null
   fail "the primary account can be renamed and keeps its login where it is"
 anarchy-agent-account-rename claude personal Main >/dev/null
 # `primary` reaches the first login whatever it's called, as the manual says.
-anarchy-agent-account-rename claude primary Hey >/dev/null ||
+anarchy-agent-account-rename claude primary Personal >/dev/null ||
   fail "primary names the primary account"
 anarchy-agent-account-rename claude primary Main >/dev/null
 [[ $(anarchy-agent-account-list claude --json | jq -r '.[0].accounts[] | select(.primary) | .id') == "main" ]] ||

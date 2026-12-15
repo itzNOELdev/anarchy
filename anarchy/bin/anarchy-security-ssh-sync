@@ -2,7 +2,7 @@
 
 # anarchy:summary=Let the SSH keys on a GitHub account log in to this machine, and drop the ones removed there
 # anarchy:args=[<github-username>...|--active]
-# anarchy:examples=anarchy security ssh sync dhh | anarchy security ssh sync
+# anarchy:examples=anarchy security ssh sync alice | anarchy security ssh sync
 
 set -e
 

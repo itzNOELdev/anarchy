@@ -64,9 +64,9 @@ exit 1
 SCRIPT
 chmod +x "$tmp_dir/bin/flatpak"
 
-cat >"$tmp_dir/data/applications/Basecamp.desktop" <<'DESKTOP'
+cat >"$tmp_dir/data/applications/Discord.desktop" <<'DESKTOP'
 [Desktop Entry]
-Name=Basecamp
+Name=Discord
 Exec=anarchy-launch-webapp https://example.com
 DESKTOP
 
@@ -99,7 +99,7 @@ export PATH="$tmp_dir/bin:$PATH"
 export XDG_DATA_HOME="$tmp_dir/data"
 export XDG_DATA_DIRS="$tmp_dir/system"
 
-"$ROOT/bin/anarchy-remove-launcher-entry" Basecamp.desktop Basecamp
+"$ROOT/bin/anarchy-remove-launcher-entry" Discord.desktop Discord
 "$ROOT/bin/anarchy-remove-launcher-entry" Docker.desktop Docker
 if "$ROOT/bin/anarchy-remove-launcher-entry" native.desktop Native >/dev/null 2>&1; then
   fail "launcher remove refuses image-owned RPM packages"
@@ -117,7 +117,7 @@ done
 
 mapfile -t lines <"$TEST_LOG"
 
-[[ ${lines[0]} == "web:false:Basecamp" ]] || fail "launcher remove routes web apps by desktop name" "${lines[0]}"
+[[ ${lines[0]} == "web:false:Discord" ]] || fail "launcher remove routes web apps by desktop name" "${lines[0]}"
 pass "launcher remove routes web apps by desktop name"
 
 [[ ${lines[1]} == "tui:false:Docker" ]] || fail "launcher remove routes TUIs by desktop name" "${lines[1]}"

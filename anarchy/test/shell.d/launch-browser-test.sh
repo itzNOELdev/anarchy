@@ -326,7 +326,7 @@ restart_prewarm '[{"pid": 1, "class": "Alacritty"}]'
   fail "a browser with no windows, hidden or not, is closed and the hidden one restarted after an update" "$(cat "$systemctl_log" 2>/dev/null)"
 ANARCHY_TEST_STUCK=1 restart_prewarm '[{"pid": 1, "class": "Alacritty"}]' && fail "a browser that won't close fails the restart"
 grep -q -- '--user restart' "$systemctl_log" && fail "a browser that won't close isn't restarted over"
-restart_prewarm '[{"pid": 4242, "class": "chrome-app.hey.com__-Default"}]'
+restart_prewarm '[{"pid": 4242, "class": "chrome-mail.google.com__-Default"}]'
 [[ ! -e $systemctl_log ]] || fail "a hidden browser showing a web app is not restarted under it"
 [[ ! -e $notify_restart_log ]] || fail "an update says nothing about the browser it leaves running"
 restart_prewarm ''

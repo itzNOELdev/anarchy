@@ -203,7 +203,7 @@ namespace {
   // The entry whose StartupWMClass, or else whose file name, is the class. A
   // web app's window is named after the address it opened at, and its entry
   // names only the window the app starts at, so one opened further into the
-  // app (chrome-app.hey.com__messages_new-Default) goes to the entry whose own
+  // app (chrome-mail.google.com__mail_u_0-Default) goes to the entry whose own
   // window is on the same host.
   const SEntry* entryFor(const std::string& windowClass) {
     if (windowClass.empty())

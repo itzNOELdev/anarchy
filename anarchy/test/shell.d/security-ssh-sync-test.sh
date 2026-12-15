@@ -40,11 +40,11 @@ manual=$(new_key manual)
 
 # One key imported before syncing marked its lines, one added by hand, and one
 # from a machine since removed from the account.
-printf '%s\n' "$laptop" "$manual by-hand" "$retired github:dhh" >"$authorized_keys"
+printf '%s\n' "$laptop" "$manual by-hand" "$retired github:alice" >"$authorized_keys"
 
-GITHUB_KEYS="$laptop"$'\n'"$desktop" sync dhh >/dev/null
+GITHUB_KEYS="$laptop"$'\n'"$desktop" sync alice >/dev/null
 
-[[ $(sort "$authorized_keys") == "$(printf '%s\n' "$desktop github:dhh:1" "$laptop github:dhh:1" "$manual by-hand" | sort)" ]] ||
+[[ $(sort "$authorized_keys") == "$(printf '%s\n' "$desktop github:alice:1" "$laptop github:alice:1" "$manual by-hand" | sort)" ]] ||
   fail "sync adds new keys, takes over unmarked copies, drops removed keys and leaves hand-added keys" "$(<"$authorized_keys")"
 pass "sync adds new keys, takes over unmarked copies, drops removed keys and leaves hand-added keys"
 
@@ -62,16 +62,16 @@ pass "a failed fetch removes no authorized keys"
 
 # A hand-added last line without a newline survives, and so does a hand-added
 # copy of an account key: only a bare copy, as sshd's old import wrote, is taken over.
-printf '%s\n%s' "$desktop github:dhh" "$manual by-hand" >"$authorized_keys"
-GITHUB_KEYS="$desktop"$'\n'"$manual" sync dhh >/dev/null
+printf '%s\n%s' "$desktop github:alice" "$manual by-hand" >"$authorized_keys"
+GITHUB_KEYS="$desktop"$'\n'"$manual" sync alice >/dev/null
 grep -qxF "$manual by-hand" "$authorized_keys" || fail "sync keeps a hand-added key on the last line and one also on the account" "$(<"$authorized_keys")"
-GITHUB_KEYS="$desktop" sync dhh >/dev/null
+GITHUB_KEYS="$desktop" sync alice >/dev/null
 grep -qxF "$manual by-hand" "$authorized_keys" || fail "a hand-added key stays after it leaves the account" "$(<"$authorized_keys")"
 pass "sync keeps hand-added keys, even ones that are also on the account"
 
 restricted="restrict,command=\"echo test fixture\" $manual by-hand"
 printf '%s\n' "$restricted" >"$authorized_keys"
-GITHUB_KEYS="$manual" sync dhh >/dev/null
+GITHUB_KEYS="$manual" sync alice >/dev/null
 [[ $(grep -v '^#' "$authorized_keys") == "$restricted" ]] ||
   fail "sync preserves the options on an existing key without adding another copy" "$(<"$authorized_keys")"
 pass "sync preserves options on hand-added keys"
@@ -80,52 +80,52 @@ sync --active || fail "sync keeps an account enrolled when all of its keys are a
 if GITHUB_ID=2 GITHUB_KEYS="$desktop" sync >/dev/null 2>&1; then
   fail "a restricted-key enrollment refuses a username that now has a different account ID"
 fi
-GITHUB_KEYS="$manual"$'\n'"$desktop" sync dhh-renamed >/dev/null
-[[ $(sort "$authorized_keys") == "$(printf '%s\n' "$restricted" "$desktop github:dhh-renamed:1" | sort)" ]] ||
+GITHUB_KEYS="$manual"$'\n'"$desktop" sync alice-renamed >/dev/null
+[[ $(sort "$authorized_keys") == "$(printf '%s\n' "$restricted" "$desktop github:alice-renamed:1" | sort)" ]] ||
   fail "a renamed account with only restricted keys can sync a newly published key" "$(<"$authorized_keys")"
 pass "a restricted-key account remains pinned and can sync keys again after a rename"
 
 # GitHub usernames are case-insensitive, so a key marked under one spelling is
 # still removed when the account is synced under another.
-printf '%s\n' "$retired github:DHH" "$desktop github:DHH" >"$authorized_keys"
-GITHUB_KEYS="$desktop" sync dhh >/dev/null
+printf '%s\n' "$retired github:ALICE" "$desktop github:ALICE" >"$authorized_keys"
+GITHUB_KEYS="$desktop" sync alice >/dev/null
 ! grep -qF "$retired" "$authorized_keys" || fail "sync removes a key marked under another spelling of the username" "$(<"$authorized_keys")"
 pass "sync matches GitHub usernames case-insensitively"
 
 # Keys commented out to cut an account off don't bring it back on the next sync.
-printf '%s\n' "# $desktop github:dhh" >"$authorized_keys"
+printf '%s\n' "# $desktop github:alice" >"$authorized_keys"
 GITHUB_KEYS="$desktop" sync >/dev/null 2>&1 || true
-! grep -qxF "$desktop github:dhh:1" "$authorized_keys" || fail "sync doesn't reauthorize an account whose keys are commented out" "$(<"$authorized_keys")"
+! grep -qxF "$desktop github:alice:1" "$authorized_keys" || fail "sync doesn't reauthorize an account whose keys are commented out" "$(<"$authorized_keys")"
 pass "sync doesn't reauthorize an account whose keys are commented out"
 
 # A hand-written comment that ends in github:<user> isn't an enrollment.
-printf '%s\n' "$manual from github:dhh" >"$authorized_keys"
+printf '%s\n' "$manual from github:alice" >"$authorized_keys"
 GITHUB_KEYS="$desktop" sync >/dev/null 2>&1 || true
 ! grep -qF "$desktop" "$authorized_keys" || fail "sync doesn't enroll an account named only in a comment" "$(<"$authorized_keys")"
 pass "sync doesn't enroll an account named only in a comment"
 
-printf '  # %s github:dhh\n' "$desktop" >>"$authorized_keys"
+printf '  # %s github:alice\n' "$desktop" >>"$authorized_keys"
 ! sync --active || fail "the menu status ignores hand-written comments and disabled entries"
-printf '%s github:dhh\n' "$desktop" >>"$authorized_keys"
+printf '%s github:alice\n' "$desktop" >>"$authorized_keys"
 sync --active || fail "the menu status detects an enrolled account without fetching its keys"
 pass "the menu status uses the same managed accounts as sync"
 
 # A key commented out without a space after # stays commented out, and stays.
-printf '#%s github:dhh\n' "$retired" >"$authorized_keys"
-GITHUB_KEYS="$desktop" sync dhh >/dev/null
-grep -qxF "#$retired github:dhh" "$authorized_keys" || fail "sync keeps a commented-out key however it's spaced" "$(<"$authorized_keys")"
+printf '#%s github:alice\n' "$retired" >"$authorized_keys"
+GITHUB_KEYS="$desktop" sync alice >/dev/null
+grep -qxF "#$retired github:alice" "$authorized_keys" || fail "sync keeps a commented-out key however it's spaced" "$(<"$authorized_keys")"
 pass "sync keeps a commented-out key however it's spaced"
 
 # A username pinned to one account is refused once it names another, and the
 # keys stay; after a rename, syncing the new name replaces the old name's lines.
-printf '%s\n' "$laptop github:dhh:1" "$manual by-hand" >"$authorized_keys"
+printf '%s\n' "$laptop github:alice:1" "$manual by-hand" >"$authorized_keys"
 before=$(<"$authorized_keys")
 if GITHUB_ID=2 GITHUB_KEYS="$desktop" sync >/dev/null 2>&1; then
   fail "sync refuses a username that now belongs to a different account"
 fi
 [[ $(<"$authorized_keys") == "$before" ]] || fail "a username taken over by another account keeps its keys here" "$(<"$authorized_keys")"
-GITHUB_KEYS="$desktop" sync dhh-renamed >/dev/null
-[[ $(sort "$authorized_keys") == "$(printf '%s\n' "$desktop github:dhh-renamed:1" "$manual by-hand" | sort)" ]] ||
+GITHUB_KEYS="$desktop" sync alice-renamed >/dev/null
+[[ $(sort "$authorized_keys") == "$(printf '%s\n' "$desktop github:alice-renamed:1" "$manual by-hand" | sort)" ]] ||
   fail "syncing a renamed account's new name replaces its old lines" "$(<"$authorized_keys")"
 pass "sync pins each username to its GitHub account ID"
 
@@ -135,7 +135,7 @@ exit 1
 STUB
 chmod +x "$test_dir/bin/mv"
 before=$(<"$authorized_keys")
-if GITHUB_KEYS="$laptop" sync dhh >/dev/null 2>&1; then
+if GITHUB_KEYS="$laptop" sync alice >/dev/null 2>&1; then
   fail "sync must fail when it can't replace authorized_keys"
 fi
 [[ $(<"$authorized_keys") == "$before" ]] || fail "a failed replacement preserves authorized_keys"

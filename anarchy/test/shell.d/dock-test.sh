@@ -94,7 +94,7 @@ assertDeepEqual(
 
 const terminalEntries = [
   { id: 'nvim', execString: 'nvim %F', command: ['nvim', '%F'], runInTerminal: true },
-  { id: 'HEY TUI', execString: 'xdg-terminal-exec --app-id=org.anarchy.hey -e hey tui', command: ['xdg-terminal-exec', '--app-id=org.anarchy.hey', '-e', 'hey', 'tui'], runInTerminal: false },
+  { id: 'aerc', execString: 'xdg-terminal-exec --app-id=org.anarchy.aerc -e aerc', command: ['xdg-terminal-exec', '--app-id=org.anarchy.aerc', '-e', 'aerc'], runInTerminal: false },
   { id: 'btop', execString: '/usr/bin/btop', command: ['/usr/bin/btop'], runInTerminal: true }
 ]
 assertEqual(dock.claimingEntryId('org.anarchy.nvim', terminalEntries), 'nvim', 'dock gives Neovim launched by the TUI launcher its own entry')
@@ -106,17 +106,17 @@ assertEqual(dock.standInKey('google-chrome', ['Network', 'WebBrowser'], standIns
 assertEqual(dock.standInKey('foot', ['TerminalEmulator'], ['foot', 'anarchy-terminal']), 'foot', 'a terminal pinned itself keeps its own windows')
 assertEqual(dock.standInKey('foot', ['TerminalEmulator'], []), 'foot', 'an unpinned Terminal claims nothing')
 assertEqual(dock.standInKey('YouTube', ['Network'], standIns), 'YouTube', 'a web app keeps its own windows')
-assertEqual(dock.claimingEntryId('org.anarchy.hey', terminalEntries), 'HEY TUI', 'dock matches an entry that hands the terminal its app id')
+assertEqual(dock.claimingEntryId('org.anarchy.aerc', terminalEntries), 'aerc', 'dock matches an entry that hands the terminal its app id')
 assertEqual(dock.claimingEntryId('org.anarchy.agent', terminalEntries), '', 'dock leaves an app id no entry claims unclaimed')
 assertEqual(dock.claimingEntryId('Alacritty', terminalEntries), '', 'dock leaves a terminal of its own to its own entry')
 
 const webAppEntries = [
   { id: 'Zoom', startupClass: 'chrome-app.zoom.us__wc_home-Default' },
-  { id: 'HEY', startupClass: 'chrome-app.hey.com__-Default' }
+  { id: 'Gmail', startupClass: 'chrome-mail.google.com__-Default' }
 ]
-assertEqual(dock.webAppEntryId('chrome-app.hey.com__messages_new-Default', webAppEntries), 'HEY', 'dock gives a window opened further into a web app to that app')
+assertEqual(dock.webAppEntryId('chrome-mail.google.com__mail_u_0-Default', webAppEntries), 'Gmail', 'dock gives a window opened further into a web app to that app')
 assertEqual(dock.webAppEntryId('chrome-app.zoom.us__wc_join_123-Default', webAppEntries), 'Zoom', 'dock gives a web app window on another path to the app on its host')
-assertEqual(dock.webAppEntryId('chrome-hey.com__-Default', webAppEntries), '', 'dock leaves a web app on another host unclaimed')
+assertEqual(dock.webAppEntryId('chrome-google.com__-Default', webAppEntries), '', 'dock leaves a web app on another host unclaimed')
 assertEqual(dock.webAppEntryId('google-chrome', webAppEntries), '', 'dock leaves a browser window to the browser')
 
 assertDeepEqual(dock.iconCandidates('anarchy-agent', 'anarchy-agent'), ['anarchy-agent'], 'dock uses the claiming entry icon when it has one')

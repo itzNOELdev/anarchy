@@ -26,8 +26,8 @@ const status = tailscale.parseStatus(JSON.stringify({
   AuthURL: '',
   TailscaleIPs: ['100.74.97.73', 'fd7a:115c:a1e0::ff32:6149'],
   Self: {
-    HostName: 'dhh-fd',
-    DNSName: 'dhh-fd.tail32f559.ts.net.',
+    HostName: 'alice-laptop',
+    DNSName: 'alice-laptop.tail32f559.ts.net.',
     TailscaleIPs: ['100.74.97.73'],
     UserID: 1001,
     CapMap: { 'https://tailscale.com/cap/file-sharing': null }
@@ -158,15 +158,15 @@ const accounts = tailscale.parseAccounts(JSON.stringify([
   {
     id: 'db1b',
     nickname: 'Home',
-    tailnet: 'dhh.github',
-    account: 'dhh@github',
+    tailnet: 'alice.github',
+    account: 'alice@github',
     selected: true
   },
   {
     id: '1785',
     nickname: 'Work',
-    tailnet: '37signals.com',
-    account: 'david@37signals.com',
+    tailnet: 'example.com',
+    account: 'alice@example.com',
     selected: false
   }
 ]))
@@ -185,8 +185,8 @@ assertEqual(
   'tailscale labels connections by tailnet when nickname is missing'
 )
 assertEqual(
-  tailscale.accountLabel({ nickname: 'dhh@github', tailnet: 'Omacom', account: 'dhh@github', id: 'dd30' }),
-  'Omacom',
+  tailscale.accountLabel({ nickname: 'alice@github', tailnet: 'Example Co', account: 'alice@github', id: 'dd30' }),
+  'Example Co',
   'tailscale labels connections by tailnet when nickname mirrors the account'
 )
 
@@ -324,7 +324,7 @@ function makeServiceCtx(overrides) {
     _mullvadExitNodesOutput: '', _mullvadExitNodesError: '',
     _accountsOutput: '', _accountsError: '', _lastAccountsRefreshMs: 0,
     _operatorOutput: '', _operatorError: '', actionStatus: '',
-    userName: 'dhh',
+    userName: 'alice',
     I18n: { t: k => k },
     statusProcess: { running: false, command: [] },
     mullvadExitNodesProcess: { running: false, command: [] },

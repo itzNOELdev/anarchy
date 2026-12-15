@@ -323,14 +323,14 @@ while i < len(args):
 
 if cmd == ["list"]:
     if os.environ.get("TEST_NO_CTRL") != "1":
-        print("Controller 50:2E:66:58:2A:60 dhh-bc [default]")
+        print("Controller 50:2E:66:58:2A:60 alice-bc [default]")
     raise SystemExit(0)
 
 if cmd[:1] == ["show"]:
     powered = read_s("powered", "yes")
     print("Controller 50:2E:66:58:2A:60 (public)")
-    print("\tName: dhh-bc")
-    print("\tAlias: dhh-bc")
+    print("\tName: alice-bc")
+    print("\tAlias: alice-bc")
     print(f"\tPowered: {powered}")
     print("\tDiscoverable: no")
     print("\tPairable: yes")

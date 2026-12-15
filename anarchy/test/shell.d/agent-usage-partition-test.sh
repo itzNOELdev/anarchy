@@ -1587,7 +1587,7 @@ for n, (model, bare, routed) in enumerate(MODELS):
                             "stop_reason": "end_turn", "usage": {"input_tokens": tokens, "cache_creation_input_tokens": 31, "cache_read_input_tokens": 71,
                                                                  "output_tokens": 51, "service_tier": "standard"}}})
   cells.append({"tag": f"zs{900 + n}", "tokens": tokens + 31 + 71 + 51, "owners": [bare, routed]})
-projects = home / ".claude/projects/-home-dhh-proj"
+projects = home / ".claude/projects/-home-alice-proj"
 projects.mkdir(parents=True)
 (projects / f"{session}.jsonl").write_text("".join(json.dumps(line) + "\n" for line in lines))
 

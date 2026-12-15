@@ -2,12 +2,12 @@
 
 # anarchy:summary=Rename a Claude, Codex, or Grok subscription account
 # anarchy:args=[claude|codex|grok] <account> <name>
-# anarchy:examples=anarchy agent account rename primary Hey | anarchy agent account rename codex side Side project
+# anarchy:examples=anarchy agent account rename primary Personal | anarchy agent account rename codex side Side project
 
 set -uo pipefail
 
 # The provider can be left out when it's your default agent:
-# `anarchy agent account rename primary Hey`.
+# `anarchy agent account rename primary Personal`.
 if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" ]]; then
   default=$(anarchy-default-agent)
   [[ $default == "claude" || $default == "codex" || $default == "grok" ]] && set -- "$default" "$@"
