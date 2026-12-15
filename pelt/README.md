@@ -386,7 +386,7 @@ cmake --build build-qml
 ctest --test-dir build-qml --output-on-failure
 ```
 
-The OPR package installs the plugin to `/usr/lib/qt6/qml/Pelt/LockFeed`.
+Anarchy's RPM does not ship the plugin, since its shell does not use it.
 The local installer uses `~/.local/lib/qt6/qml/Pelt/LockFeed`; add
 `~/.local/lib/qt6/qml` to the consuming application's `QML_IMPORT_PATH`.
 Installing the module does not change the lock screen's QML layout.

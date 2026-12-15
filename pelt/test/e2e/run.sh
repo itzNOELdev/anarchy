@@ -25,7 +25,7 @@ if [ "$(uname -m)" != "$qemu" ]; then
     emulated=1
     if [ ! -e "/proc/sys/fs/binfmt_misc/qemu-$qemu" ]; then
         echo "No binfmt rule for $qemu. Install one, then run this script again:" >&2
-        echo "  Arch Linux:   sudo pacman -S qemu-user-static-binfmt" >&2
+        echo "  Fedora:       sudo dnf install qemu-user-static-aarch64 qemu-user-static-arm qemu-user-static-x86" >&2
         echo "  Other hosts:  docker run --privileged --rm tonistiigi/binfmt --install $target" >&2
         exit 1
     fi
