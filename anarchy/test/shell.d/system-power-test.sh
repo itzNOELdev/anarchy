@@ -81,7 +81,7 @@ case $command in
     exit "$status"
     ;;
   uwsm | systemctl)
-    if [[ $1 != "suspend" && $1 != "hibernate" ]]; then
+    if [[ $1 != "suspend" ]]; then
       [[ -f $CALL_LOG.grace ]] || exit 2
       if [[ ${SHUTDOWN_COVER_MS:-0} =~ ^[1-9][0-9]*$ ]]; then
         [[ -f $CALL_LOG.fade ]] || exit 2
@@ -240,7 +240,7 @@ done
 "$ROOT/bin/anarchy" system lock --help | grep -q 'anarchy-system-lock' || fail "system lock remains routed to its own command"
 pass "existing system subcommands keep their routes"
 
-for action in suspend hibernate; do
+for action in suspend; do
   for route in "$action" "system $action"; do
     : >"$call_log"
     read -ra args <<<"$route"
@@ -248,7 +248,7 @@ for action in suspend hibernate; do
     [[ $(<"$call_log") == "systemctl $action" ]] || fail "$route runs systemctl $action directly without closing windows" "$(<"$call_log")"
     : >"$call_log"
     "$ROOT/bin/anarchy" "${args[@]}" --help >/dev/null || fail "$route help succeeds"
-    [[ ! -s $call_log ]] || fail "$route help never suspends or hibernates"
+    [[ ! -s $call_log ]] || fail "$route help never suspends"
   done
   : >"$call_log"
   if "$ROOT/bin/anarchy-system" "$action" unexpected >/dev/null 2>&1; then

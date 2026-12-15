@@ -51,9 +51,9 @@ else
 fi
 
 # anarchy system has subcommands of its own (lock, stats, ...) and also takes
-# suspend, hibernate, logout, reboot, firmware, and shutdown as arguments.
+# suspend, logout, reboot, firmware, and shutdown as arguments.
 system=$(complete_words anarchy system "")
-for word in lock suspend hibernate logout reboot firmware shutdown; do
+for word in lock suspend logout reboot firmware shutdown; do
   grep -qx "$word" <<<"$system" || fail "anarchy system completes $word" "$system"
 done
 [[ -z $(complete_words anarchy reboot "") && -z $(complete_words anarchy suspend "") ]] ||

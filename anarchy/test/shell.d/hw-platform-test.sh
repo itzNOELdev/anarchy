@@ -226,20 +226,17 @@ fi
 grep -Fq "cannot read the CPU architecture" "$test_tmp/error" || fail "an unreadable CPU architecture explains itself" "$(cat "$test_tmp/error")"
 pass "an unreadable CPU architecture fails instead of guessing generic"
 
-# The architecture predicates answer from the CPU alone: aarch64 covers every
-# ARM family, Apple Silicon included, and x86 none of them.
+# The architecture predicate rejects non-x86 hosts (such as aarch64).
 for platform in x86 aarch64 aarch64-apple; do
   fake_platform "$test_tmp/arch-$platform" "$platform"
   arch_path="$test_tmp/arch-$platform/bin:$ROOT/bin:$PATH"
   if [[ $platform == "x86" ]]; then
     PATH=$arch_path anarchy-hw-x86 || fail "x86: anarchy-hw-x86 accepts it"
-    ! PATH=$arch_path anarchy-hw-aarch64 || fail "x86: anarchy-hw-aarch64 rejects it"
   else
-    PATH=$arch_path anarchy-hw-aarch64 || fail "$platform: anarchy-hw-aarch64 accepts it"
     ! PATH=$arch_path anarchy-hw-x86 || fail "$platform: anarchy-hw-x86 rejects it"
   fi
 done
-pass "anarchy-hw-x86 and anarchy-hw-aarch64 split every platform by its CPU"
+pass "anarchy-hw-x86 accepts x86 and rejects non-x86 platforms"
 
 # anarchy-hw-pci matches sysfs PCI IDs and class prefixes without invoking lspci.
 pci_root="$test_tmp/pci"

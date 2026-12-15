@@ -1,15 +1,14 @@
 #!/bin/bash
 
-# anarchy:summary=Suspend, hibernate, log out, reboot, reboot to the BIOS, or shut down
+# anarchy:summary=Suspend, log out, reboot, reboot to the BIOS, or shut down
 # anarchy:subcommand=suspend — Suspend the machine to RAM
-# anarchy:subcommand=hibernate — Hibernate the machine to disk
 # anarchy:subcommand=logout — Log out after closing applications
 # anarchy:subcommand=reboot — Reboot after closing applications
 # anarchy:subcommand=firmware — Reboot into UEFI firmware setup after closing applications
 # anarchy:subcommand=shutdown — Shut down after closing applications
-# anarchy:aliases=anarchy suspend | anarchy hibernate | anarchy logout | anarchy reboot | anarchy shutdown
+# anarchy:aliases=anarchy suspend | anarchy logout | anarchy reboot | anarchy shutdown
 
-usage="Usage: anarchy-system <suspend|hibernate|logout|reboot|firmware|shutdown>"
+usage="Usage: anarchy-system <suspend|logout|reboot|firmware|shutdown>"
 for arg in "$@"; do
   case $arg in
     -h | --help) echo "$usage"; exit 0 ;;
@@ -22,7 +21,7 @@ fi
 
 action=${1:-}
 case $action in
-  suspend | hibernate)
+  suspend)
     if (( $# != 1 )); then
       echo "$usage" >&2
       exit 2
