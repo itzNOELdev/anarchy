@@ -92,7 +92,9 @@ install -Dm644 -t /etc/xdg/autostart "$SRC/config/autostart/"{org.fcitx.Fcitx5,p
 cp -a "$SRC/etc/xkb/." /etc/xkb/
 install -Dm644 "$SRC/etc/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
 install -Dm644 "$SRC/etc/gnupg/dirmngr.conf" /etc/gnupg/dirmngr.conf
-install -m644 "$SRC"/etc/cups/* /etc/cups/
+# cupsd reads cups-files.conf as lp, which owns it in Fedora's package.
+install -m640 -g lp "$SRC/etc/cups/cups-files.conf" /etc/cups/cups-files.conf
+install -m644 "$SRC/etc/cups/cups-browsed.conf" /etc/cups/cups-browsed.conf
 for rule in "$SRC"/etc/sudoers.d/*; do
   visudo -c -q -f "/etc/sudoers.d/${rule##*/}"
 done

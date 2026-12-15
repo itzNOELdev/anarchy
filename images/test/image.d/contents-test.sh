@@ -144,6 +144,21 @@ test_no_arch_tooling() {
   fi
 }
 
+# cupsd runs filters as the User and Group in cups-files.conf, and Fedora's
+# spool and cache belong to lp: any other account fails every print job.
+test_cups_filters_run_as_lp() {
+  local found
+  if found=$(in_image 'conf=/etc/cups/cups-files.conf
+                       user=$(awk "\$1 == \"User\" { print \$2 }" $conf)
+                       group=$(awk "\$1 == \"Group\" { print \$2 }" $conf)
+                       echo "${user:-lp}:${group:-lp} $(stat -c "%U:%G %a" $conf)"') &&
+     [[ $found == "lp:lp root:lp 640" ]]; then
+    pass "CUPS runs filters as lp and its config is lp's to read"
+  else
+    fail "CUPS runs filters as lp and its config is lp's to read" "$found"
+  fi
+}
+
 # Every default in the image's mimeapps.list names a desktop file the image
 # installs, so opening a file never falls through to nothing.
 test_default_apps_installed() {
@@ -349,6 +364,7 @@ test_plymouth_theme_is_anarchy
 test_initramfs_has_anarchy_splash
 test_vendor_boot_units_present
 test_no_arch_tooling
+test_cups_filters_run_as_lp
 test_default_apps_installed
 test_steam_only_in_gx
 test_nvidia_overlay_only_in_nvidia_image
