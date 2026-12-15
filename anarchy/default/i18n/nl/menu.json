@@ -389,18 +389,12 @@
     "label": "Dicteren",
     "title": "Standaarddicteren"
   },
-  "setup.default.dictation.superwhisper": {
-    "label": "Superwhisper"
-  },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"
   },
   "setup.default.terminal": {
     "label": "Terminal",
     "title": "Standaardterminal"
-  },
-  "setup.default.terminal.alacritty": {
-    "label": "Alacritty"
   },
   "setup.default.terminal.foot": {
     "label": "Foot"
@@ -485,9 +479,6 @@
   "setup.config.xcompose": {
     "label": "XCompose"
   },
-  "install.package": {
-    "label": "Pakket"
-  },
   "install.ai": {
     "label": "AI"
   },
@@ -539,23 +530,14 @@
   "install.webapp": {
     "label": "Webapp"
   },
-  "install.terminal": {
-    "label": "Terminal"
-  },
   "install.tui": {
     "label": "TUI"
-  },
-  "install.aur": {
-    "label": "AUR"
   },
   "install.browser.edge": {
     "label": "Edge"
   },
   "install.browser.brave": {
     "label": "Brave"
-  },
-  "install.browser.brave-origin": {
-    "label": "Brave Origin"
   },
   "install.browser.firefox": {
     "label": "Firefox"
@@ -610,18 +592,6 @@
   },
   "install.editor.emacs": {
     "label": "Emacs"
-  },
-  "install.terminal.alacritty": {
-    "label": "Alacritty"
-  },
-  "install.terminal.foot": {
-    "label": "Foot"
-  },
-  "install.terminal.ghostty": {
-    "label": "Ghostty"
-  },
-  "install.terminal.kitty": {
-    "label": "Kitty"
   },
   "install.gaming.steam": {
     "label": "Steam"
@@ -713,9 +683,6 @@
   "install.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "remove.package": {
-    "label": "Pakket"
-  },
   "remove.ai": {
     "label": "AI",
     "title": "Verwijderen"
@@ -767,9 +734,6 @@
   "remove.browser.brave": {
     "label": "Brave"
   },
-  "remove.browser.brave-origin": {
-    "label": "Brave Origin"
-  },
   "remove.browser.firefox": {
     "label": "Firefox"
   },
@@ -784,9 +748,6 @@
   },
   "remove.service.microsoft": {
     "label": "Microsoft"
-  },
-  "remove.dictation.superwhisper": {
-    "label": "Superwhisper"
   },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
@@ -913,12 +874,6 @@
   },
   "update.channel.stable": {
     "label": "Stabiel"
-  },
-  "update.channel.rc": {
-    "label": "RC"
-  },
-  "update.channel.edge": {
-    "label": "Edge"
   },
   "update.channel.dev": {
     "label": "Dev"
@@ -1314,24 +1269,6 @@
     "label": "CLI",
     "title": "Verwijderen"
   },
-  "remove.ai.desktop.hermes": {
-    "label": "Hermes Desktop"
-  },
-  "remove.ai.desktop.amp": {
-    "label": "Amp Desktop"
-  },
-  "remove.ai.desktop.antigravity": {
-    "label": "Antigravity Desktop"
-  },
-  "remove.ai.desktop.chatgpt": {
-    "label": "ChatGPT Desktop"
-  },
-  "remove.ai.desktop.claude": {
-    "label": "Claude Desktop"
-  },
-  "remove.ai.desktop.grok-bot": {
-    "label": "Grok Bot"
-  },
   "remove.ai.desktop.lm-studio": {
     "label": "LM Studio"
   },
@@ -1356,9 +1293,6 @@
   "remove.ai.cli.claude": {
     "label": "Claude Code"
   },
-  "remove.ai.desktop.perplexity": {
-    "label": "Perplexity"
-  },
   "remove.ai.desktop.t3-code": {
     "label": "T3 Code"
   },
@@ -1382,14 +1316,6 @@
   },
   "appearance.dock.visibility.hidden": {
     "label": "Dock verbergen"
-  },
-  "install.gaming.tools": {
-    "label": "Gamingtools",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Gamingtools",
-    "description": "MangoHud, Gamescope, GameMode"
   },
   "update.config.dock": {
     "label": "Dock"
