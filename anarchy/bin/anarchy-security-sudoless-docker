@@ -41,9 +41,7 @@ enable_sudoless_docker() {
     echo "Sudoless Docker ENABLED. It takes effect after a reboot."
     echo "To disable it again: Setup > Security > Sudoless Docker."
     echo ""
-    # The migration reuses this command during 'anarchy update' and defers the
-    # reboot to anarchy-update-restart, so it doesn't cut the update short.
-    if [[ -z ${ANARCHY_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n docker.rebootToApply)"; then
+    if gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n docker.rebootToApply)"; then
       anarchy-system reboot
     fi
   else
@@ -74,9 +72,7 @@ disable_sudoless_docker() {
   echo "again: the Docker TUI (Super + Shift + D) asks when it needs it, and the"
   echo "plain 'docker' CLI runs under sudo. It takes effect after a reboot."
   echo ""
-  # The migration reuses this command during 'anarchy update' and defers the
-  # reboot to anarchy-update-restart, so it doesn't cut the update short.
-  if [[ -z ${ANARCHY_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n docker.rebootToApply)"; then
+  if gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n docker.rebootToApply)"; then
     anarchy-system reboot
   fi
 }
