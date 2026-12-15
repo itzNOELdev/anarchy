@@ -212,7 +212,7 @@ with tempfile.TemporaryDirectory() as lock_tmp:
             raise PermissionError("denied")
         ctl.MV7Plus = deny_open
         rc, _, err = invoke(["status"])
-        assert rc == 1 and "62-shure-mv7plus.rules" in err
+        assert rc == 1 and "/usr/lib/udev/rules.d/62-anarchy-shure-mv7plus.rules" in err
         rc, out, err = invoke(["--json", "status"])
         assert rc == 1 and json.loads(out)["error"] == "permission" and err == ""
 

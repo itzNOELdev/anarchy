@@ -619,7 +619,7 @@ def run(argv) -> int:
             return emit_error(
                 json_mode,
                 {"connected": True, "device": dev, "error": "permission"},
-                "Cannot open MV7+ HID device. Check /etc/udev/rules.d/62-shure-mv7plus.rules.",
+                "Cannot open MV7+ HID device. Check /usr/lib/udev/rules.d/62-anarchy-shure-mv7plus.rules.",
             )
         except OSError as exc:
             return emit_error(json_mode, {"connected": False, "error": str(exc)}, str(exc))
