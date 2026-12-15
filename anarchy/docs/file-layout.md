@@ -28,7 +28,7 @@ Keep `~/.config/anarchy/` for user-managed state worth backing up in dotfiles (c
 repo path                                        installed in image
 ─────────────────────────────────────────────    ───────────────────────────────────────────────
 anarchy/bin/, default/, shell/, themes/,
-  icons/, config/, applications/, *.svg, *.txt ─► /usr/share/anarchy/  (without default/pacman or default/libalpm)
+  icons/, config/, applications/, *.svg, *.txt ─► /usr/share/anarchy/
 /usr/bin/anarchy wrapper                       ─► /usr/bin/anarchy     (execs /usr/share/anarchy/bin/anarchy)
 source commit + UTC timestamp                  ─► /usr/share/anarchy/build-id
 

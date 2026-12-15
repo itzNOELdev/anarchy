@@ -7,11 +7,11 @@ import Quickshell.Wayland
 // left, and the progress bar where the field was. Clicking the eye inside the
 // field's right edge (or pressing Tab) toggles showing the password instead of
 // dots, and the keyboard in the bottom-right corner (or Shift+Tab) switches
-// the layout it is typed in. The boot splash (shell.qml) and the login screen
-// (greeter.qml) both draw it, each as its `shell`, which all its screens share:
+// the layout it is typed in. The login screen (greeter.qml) draws it as its
+// `shell`, which all its screens share:
 // `phase`, `progress`, `colors`, `password` (Password.qml), `layouts`
-// (Layouts.qml), `submit()`, `dismiss()` and `showPointer()`, and the boot
-// splash's `message` too.
+// (Layouts.qml), `submit()`, `dismiss()` and `showPointer()`, and optionally
+// a `message`.
 PanelWindow {
   id: window
 
@@ -32,7 +32,7 @@ PanelWindow {
   WlrLayershell.namespace: "anarchy-splash"
   color: colors.background
 
-  // The one font the boot image carries (etc/initcpio/install/anarchy-splash),
+  // The one font the boot image carries (the image's 90anarchy-splash dracut module),
   // at the same path in the real root for the login screen.
   FontLoader {
     id: mono
@@ -41,7 +41,7 @@ PanelWindow {
 
   // No cursor over the splash, as over Plymouth's, until the pointer moves
   // while the field is up, for the eye. The compositor hides it again once it
-  // rests or a key is typed (shell.qml, greeter.lua). A compositor entering
+  // rests or a key is typed (greeter.lua). A compositor entering
   // the window under a pointer that stays put doesn't count as a move, nor
   // does one from before the field last came up.
   MouseArea {
@@ -238,7 +238,7 @@ PanelWindow {
     }
   }
 
-  // A boot hook's message, under the field or the bar.
+  // A message from the shell, under the field or the bar.
   Text {
     x: (parent.width - width) / 2
     y: field.y + field.height + 24
