@@ -19,12 +19,9 @@ ln -s "$ROOT/shell/Commons" "$work/config/Commons"
 HOME="$work/home" XDG_RUNTIME_DIR="$work/runtime" \
   ANARCHY_PATH="$ROOT" QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= \
   QT_STYLE_OVERRIDE= QT_QUICK_BACKEND=software \
-  timeout 15 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 || {
-    cat "$work/log" >&2
-    fail "lock poster QML lifecycle runs"
-  }
-if ! grep -q 'LOCK_POSTER_TEST_PASS' "$work/log" || grep -q 'LOCK_POSTER_TEST_FAIL' "$work/log"; then
+  timeout 15 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 || status=$?
+if (( ${status:-0} != 0 )); then
   cat "$work/log" >&2
-  fail "the lock shows a video wallpaper's poster and releases it on unlock"
+  fail "the lock shows a video wallpaper's poster and releases it on unlock" "exit ${status}"
 fi
 pass "the lock shows a video wallpaper's poster and releases it on unlock"

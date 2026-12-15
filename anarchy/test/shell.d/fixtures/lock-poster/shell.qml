@@ -45,13 +45,14 @@ ShellRoot {
           root.view.loadBackground = false
         } else {
           check(root.wallpaper.path === "", "unlock releases the poster image")
-          console.log("LOCK_POSTER_TEST_PASS")
-          Qt.quit()
+          // The exit code is the verdict: Quickshell can drop a log line
+          // written just before it quits.
+          Qt.exit(0)
         }
         root.step++
       } catch (error) {
         console.error("LOCK_POSTER_TEST_FAIL: " + error)
-        Qt.quit()
+        Qt.exit(1)
       }
     }
   }
