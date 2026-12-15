@@ -3,6 +3,7 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+source "$ROOT/test/anarchy-only"
 CLI="$ROOT/bin/anarchy"
 TMPDIRS=()
 
@@ -714,8 +715,11 @@ EOF
 chmod +x "$FAKE_BIN/gsettings"
 
 # Every theme gets the Adwaita icons, whatever an old theme's icons.theme names.
+# The profile leaves out the system's dconf defaults (the image's already name
+# Adwaita), so the command sees an account that has set nothing.
 printf 'Yaru-blue\n' >"$CURRENT_THEME/icons.theme"
-GSETTINGS_LOG="$PI_TMPDIR/gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-gnome"
+printf 'user-db:user\n' >"$PI_TMPDIR/dconf-profile"
+DCONF_PROFILE="$PI_TMPDIR/dconf-profile" GSETTINGS_LOG="$PI_TMPDIR/gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-gnome"
 rm "$CURRENT_THEME/icons.theme"
 grep -q 'org.gnome.desktop.interface color-scheme prefer-light' "$PI_TMPDIR/gsettings.log" || fail "gnome sync reads mode from colors.toml"
 pass "gnome sync reads mode from colors.toml"
