@@ -10,7 +10,7 @@
 # =============================================================================
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 STARTER_COMMIT=803bc181d7c0d6d5eeba9274d9be49b287294d99

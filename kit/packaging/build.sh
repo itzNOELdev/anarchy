@@ -8,7 +8,7 @@
 # =============================================================================
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 PROGRAMS=(background launcher status)

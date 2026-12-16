@@ -10,7 +10,7 @@
 # =============================================================================
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
 if [[ $MODE == "build" ]]; then
@@ -31,7 +31,7 @@ dnf copr enable -y lionheartp/Hyprland
 COLLAR_VERSION=$(< "$SRC/VERSION")
 HYPRLAND_EVR=$(dnf repoquery -q --latest-limit=1 --arch x86_64 --qf '%{version}-%{release}\n' hyprland | tail -1)
 [[ -n "$HYPRLAND_EVR" ]] || die "Could not resolve hyprland in the COPR"
-HYPRLAND_VR="${HYPRLAND_EVR%$NVR_DIST}"
+HYPRLAND_VR="${HYPRLAND_EVR%"$NVR_DIST"}"
 COLLAR_INFO="hypr${HYPRLAND_VR//-/_}.${ANARCHY_SNAPSHOT}"
 ok "collar ${COLLAR_VERSION} (${COLLAR_INFO}) for hyprland ${HYPRLAND_EVR}"
 

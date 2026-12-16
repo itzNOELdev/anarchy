@@ -20,6 +20,11 @@ expect() {
   shift
   if "$@" >"$WORK/out" 2>&1; then ok "$name"; else not_ok "$name"; sed 's/^/# /' "$WORK/out"; fi
 }
+assert() {
+  local name=$1
+  shift
+  if "$@"; then ok "$name"; else not_ok "$name"; fi
+}
 refuse() {
   local name=$1
   shift
@@ -44,25 +49,25 @@ git commit -qam two
 head=$(git rev-parse HEAD)
 
 expect "pin a writes HEAD for a" packaging/pin a
-[[ $(grep -c . packaging/pins) == 2 && $(grep '^a ' packaging/pins) == "a $head" ]] &&
-  ok "pins holds the header and a's line only" || not_ok "pins holds the header and a's line only"
+assert "pins holds the header and a's line only" \
+  test "$(grep -c . packaging/pins) $(grep '^a ' packaging/pins)" = "2 a $head"
 
 echo dirty >> a/file
 cp packaging/pins "$WORK/before"
 refuse "pin refuses a folder with uncommitted changes" packaging/pin a
-cmp -s packaging/pins "$WORK/before" && ok "a refused pin leaves pins unchanged" || not_ok "a refused pin leaves pins unchanged"
+assert "a refused pin leaves pins unchanged" cmp -s packaging/pins "$WORK/before"
 rm a/file
 
 expect "pin --all pins every folder with a recipe" packaging/pin --all
-[[ $(grep '^b ' packaging/pins) == "b $head" && $(head -1 packaging/pins) == "# header" ]] &&
-  ok "pin --all keeps the header and adds b" || not_ok "pin --all keeps the header and adds b"
+assert "pin --all keeps the header and adds b" \
+  test "$(head -1 packaging/pins) $(grep '^b ' packaging/pins)" = "# header b $head"
 git commit -qam pins
 expect "check passes on a good file" packaging/check
 
 good=$(cat packaging/pins)
 printf '%s\nb nothex\n' "$(grep -v '^b ' <<<"$good")" > packaging/pins
 refuse "check fails on a malformed line" packaging/check
-grep -q "line 3" "$WORK/out" && ok "the failure names the line" || not_ok "the failure names the line"
+assert "the failure names the line" grep -q "line 3" "$WORK/out"
 
 git checkout -q -- packaging/pins
 git checkout -q -b other "$first"
