@@ -36,7 +36,7 @@ validate_dev_checkout() {
   fi
 }
 
-(( $# > 0 )) || { usage; exit 1; }
+(( $# == 1 )) || { usage; exit 1; }
 
 channel="$1"
 channel_file=${ANARCHY_CHANNEL_FILE:-/etc/anarchy/channel}

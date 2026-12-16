@@ -63,3 +63,22 @@ if run_channel rc >/dev/null 2>&1; then
   fail "the retired rc channel should be rejected"
 fi
 pass "retired channels are rejected"
+
+assert_usage_rejected() {
+  local description="$1"
+  shift
+
+  : >"$log_file"
+  if run_channel "$@" >"$test_tmp/usage.out" 2>&1; then
+    fail "$description"
+  fi
+  [[ $(<"$test_tmp/usage.out") == "Usage: anarchy-channel-set <stable|dev>" ]] ||
+    fail "$description (usage output)" "$(cat "$test_tmp/usage.out")"
+  if [[ -s $log_file ]]; then
+    fail "$description (invoked helpers)" "$(cat "$log_file")"
+  fi
+  pass "$description"
+}
+
+assert_usage_rejected "missing channel argument exits non-zero, prints usage, and invokes no helpers"
+assert_usage_rejected "extra channel arguments exit non-zero, print usage, and invoke no helpers" stable extra
