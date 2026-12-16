@@ -87,9 +87,14 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     esac && \
     semodule -i /usr/share/selinux/packages/anarchy-splash-hold.cil
 
+# The user services every session runs. Opt-in ones (speaker and camera
+# tuning, Tailscale receive) are enabled per user by the commands that turn
+# them on.
 RUN systemctl set-default graphical.target && \
     systemctl enable greetd && \
-    systemctl --global enable gcr-ssh-agent.socket
+    systemctl --global enable gcr-ssh-agent.socket bt-agent.service peltd.service \
+        anarchy-recover-internal-monitor.service anarchy-sleep-lock.service \
+        anarchy-fcitx5.service anarchy-crash-watch.service anarchy-clock-resync.timer
 
 # ── /opt → immutable tree migration ───────────────────────────
 RUN mkdir -p /usr/lib/opt && \
