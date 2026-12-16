@@ -15,6 +15,7 @@ o.bind("XF86KbdBrightnessDown", "Keyboard brightness down", "anarchy-brightness-
 o.bind("CTRL + XF86MonBrightnessDown", "Keyboard brightness down", "anarchy-brightness-keyboard down", { locked = true, repeating = true })
 o.bind("CTRL + XF86MonBrightnessUp", "Keyboard brightness up", "anarchy-brightness-keyboard up", { locked = true, repeating = true })
 o.bind("XF86KbdLightOnOff", "Keyboard backlight cycle", "anarchy-brightness-keyboard cycle", { locked = true })
+o.bind("XF86PerformanceMode", "Cycle power profile", "anarchy-powerprofiles-cycle", { locked = true })
 o.bind("XF86TouchpadToggle", "Toggle touchpad", "anarchy-device-touchpad", { locked = true })
 o.bind("XF86TouchpadOn", "Enable touchpad", "anarchy-device-touchpad on", { locked = true })
 o.bind("XF86TouchpadOff", "Disable touchpad", "anarchy-device-touchpad off", { locked = true })
