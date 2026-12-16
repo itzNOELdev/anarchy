@@ -20,10 +20,18 @@ if [[ -n ${ANARCHY_PATH:-} && $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
   fi
 fi
 
+# A check that could not run is not "up to date": it exits 2, so the bar keeps
+# what it last knew.
+check_failed=0
 if anarchy-cmd-present bootc; then
-  check_out=$(bootc upgrade --check 2>/dev/null) || {
-    (( EUID != 0 )) && check_out=$(sudo -n bootc upgrade --check 2>/dev/null) || check_out=""
-  }
+  if check_out=$(bootc upgrade --check 2>/dev/null); then
+    :
+  elif (( EUID != 0 )) && check_out=$(sudo -n bootc upgrade --check 2>/dev/null); then
+    :
+  else
+    check_out=""
+    check_failed=1
+  fi
   if [[ -n $check_out ]] && ! grep -qi '^no changes in ' <<<"$check_out"; then
     while IFS= read -r line; do
       [[ -z $line ]] || updates+=("$line")
@@ -34,6 +42,9 @@ fi
 if (( ${#updates[@]} > 0 )); then
   printf '%s\n' "${updates[@]}"
   exit 0
+elif (( check_failed )); then
+  echo "Could not check for Anarchy updates" >&2
+  exit 2
 else
   echo "Anarchy is up to date"
   exit 1

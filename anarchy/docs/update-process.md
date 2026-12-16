@@ -19,7 +19,7 @@ Anarchy ships as immutable `bootc` OCI images with user-managed software alongsi
 
 ## Update availability and channels
 
-- `anarchy-update-available` checks `bootc upgrade --check` (and git upstream behind counts when `ANARCHY_PATH` points to a dev checkout) so the bar's `anarchy.system-update` indicator lights up only when an update is pending.
+- `anarchy-update-available` checks `bootc upgrade --check` (and git upstream behind counts when `ANARCHY_PATH` points to a dev checkout) so the bar's `anarchy.system-update` indicator lights up only when an update is pending. It exits `0` with the list when updates are available, `1` when Anarchy is up to date, and `2` when the check could not run (stderr says so), which leaves the indicator as it was.
 - `anarchy-channel-current` and `anarchy-channel-set <stable|dev>` switch only between the image-baked `/usr/share/anarchy` tree (`stable`) and an editable git checkout in `~/anarchy` linked via `anarchy-dev-link` (`dev`). Legacy Arch `rc` and `edge` channels are rejected; changing image streams or dated tags uses `sudo bootc switch <image-ref>`.
 
 ## Detailed flow: `anarchy update`

@@ -112,10 +112,22 @@ if capture_checker "$stdout" "$stderr" TEST_BOOTC_CHECK=current; then status=0; 
 grep -q '^Anarchy is up to date$' "$stdout" || fail "update checker reports up to date" "$(cat "$stdout")"
 pass "update checker exits non-zero when bootc reports no changes"
 
-# 3. Failing bootc check does not falsely report available updates.
+# 3. A failed bootc check is not reported as up to date, so the bar keeps
+# what it last knew.
 if capture_checker "$stdout" "$stderr" TEST_BOOTC_CHECK=fail; then status=0; else status=$?; fi
-[[ $status -eq 1 ]] || fail "update checker exits 1 when bootc upgrade --check fails"
-pass "update checker exits non-zero when bootc check fails"
+(( status == 2 )) || fail "update checker exits 2 when bootc upgrade --check fails" "got exit $status"
+[[ ! -s $stdout ]] || fail "update checker does not report up to date when the check fails" "$(cat "$stdout")"
+[[ -s $stderr ]] || fail "update checker says on stderr that the check failed"
+pass "update checker distinguishes a failed bootc check from up to date"
+
+if capture_checker "$stdout" "$stderr" \
+  TEST_BOOTC_CHECK=fail \
+  TEST_ANARCHY_PATH="$test_tmp/checkout" \
+  TEST_GIT_BEHIND=1; then status=0; else status=$?; fi
+(( status == 0 )) || fail "update checker still reports dev commits when the bootc check fails" "got exit $status"
+grep -Fx 'anarchy-dev-checkout 1 new commit on origin/main' "$stdout" >/dev/null ||
+  fail "update checker prints dev commits when the bootc check fails" "$(cat "$stdout")"
+pass "update checker keeps dev checkout updates when the bootc check fails"
 
 # 4. Dev checkout commits still report via git when ANARCHY_PATH != /usr/share/anarchy.
 : >"$git_log"
