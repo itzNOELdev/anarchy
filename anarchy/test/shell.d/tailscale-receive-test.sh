@@ -43,7 +43,9 @@ receive() {
   shift
 
   rm -f "$WORKDIR/notifications/"*
-  ANARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" "$@" "$ROOT/bin/anarchy-tailscale-receive" --once "$downloads"
+  # A HOME beside the save location, so it reads as a full path unless a
+  # check moves HOME above it; the test's own folder may sit under the real one.
+  HOME="$WORKDIR/home" ANARCHY_PATH="$ROOT" PATH="$WORKDIR/bin:$ROOT/bin:$PATH" "$@" "$ROOT/bin/anarchy-tailscale-receive" --once "$downloads"
 
   for _ in {1..50}; do
     (($(find "$WORKDIR/notifications" -type f | wc -l) >= expected)) && break
