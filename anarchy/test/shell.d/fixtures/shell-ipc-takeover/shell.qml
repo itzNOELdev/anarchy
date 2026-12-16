@@ -12,7 +12,7 @@ ShellRoot {
   function check(ok, message) {
     if (!ok) {
       failed = true
-      console.log("RESULT fail " + message)
+      console.info("RESULT fail " + message)
     }
   }
 
@@ -54,7 +54,7 @@ ShellRoot {
     function() {
       test.check(standbyLoader.item.enabled, "the second handler takes over when the first goes")
       test.check(test.answer() === "standby", "a call reaches the handler that took over")
-      console.log(test.failed ? "RESULT done" : "RESULT pass")
+      console.info(test.failed ? "RESULT done" : "RESULT pass")
       Qt.quit()
     }
   ]

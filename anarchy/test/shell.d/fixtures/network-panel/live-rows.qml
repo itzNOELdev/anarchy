@@ -16,7 +16,7 @@ ShellRoot {
   function check(ok, message) {
     if (!ok) {
       failed = true
-      console.log("RESULT fail " + message)
+      console.info("RESULT fail " + message)
     }
   }
 
@@ -181,7 +181,7 @@ ShellRoot {
         cancelBtn.clicked()
         check(panel.passwordSsid === "" && rowMouse.cursorShape === Qt.PointingHandCursor, "clicking Cancel closes the password prompt cleanly")
       }
-      if (!test.failed) console.log("RESULT pass")
+      if (!test.failed) console.info("RESULT pass")
       Qt.quit()
     }
   ]

@@ -45,8 +45,8 @@ ShellRoot {
           root.view.loadBackground = false
         } else {
           check(root.wallpaper.path === "", "unlock releases the poster image")
-          // The exit code is the verdict: Quickshell can drop a log line
-          // written just before it quits.
+          // The exit code is the verdict: Quickshell hides console.log, which
+          // is debug level, unless run verbose.
           Qt.exit(0)
         }
         root.step++

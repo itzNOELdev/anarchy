@@ -12,7 +12,7 @@ ShellRoot {
   function check(ok, message) {
     if (!ok) {
       failed = true
-      console.log("RESULT fail " + message)
+      console.info("RESULT fail " + message)
     }
   }
 
@@ -145,7 +145,7 @@ ShellRoot {
     check(panel.kind === "disconnected" && !panel.hasCaptivePortal, "disconnect clears stale portal")
     check(!panel.testButton.visible && panel.icon === "󰤮", "disconnected icon not portal icon")
     if (failed) { Qt.quit(); return }
-    console.log("RESULT pass")
+    console.info("RESULT pass")
     var preview = Quickshell.env("NETWORK_TEST_PREVIEW")
     if (preview === "portal" || preview === "full") {
       NetworkMock.network.connected = true

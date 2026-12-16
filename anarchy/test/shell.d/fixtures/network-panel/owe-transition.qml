@@ -18,7 +18,7 @@ ShellRoot {
   function check(ok, message) {
     if (!ok) {
       failed = true
-      console.log("RESULT fail " + message)
+      console.info("RESULT fail " + message)
     }
   }
 
@@ -110,7 +110,7 @@ ShellRoot {
 
   function finalChecks() {
     check(panel.activeApSignal === -1 && !panel.testApPoll.running, "final disconnect clears the reading")
-    if (!failed) console.log("RESULT pass")
+    if (!failed) console.info("RESULT pass")
     done.start()
   }
 
