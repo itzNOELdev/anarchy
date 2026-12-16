@@ -7,4 +7,4 @@ if [[ -v ANARCHY_XDPH_CONFIG_HOME ]]; then
   export XDG_CONFIG_HOME=$ANARCHY_XDPH_CONFIG_HOME
   unset ANARCHY_XDPH_CONFIG_HOME
 fi
-exec hyprland-preview-share-picker "$@"
+exec lure "$@"

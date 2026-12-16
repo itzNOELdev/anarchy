@@ -9,7 +9,7 @@ DESKTOP=(
   hyprtoolkit hyprland-guiutils xdg-desktop-portal-hyprland hyprpicker
   hyprsunset uwsm quickshell gpu-screen-recorder wf-recorder collar
   qt6-qtdeclarative qt6-qtmultimedia qt6-qtsvg qt6-qtwayland qt6-qtimageformats
-  qtengine qtengine-qt5 hyprland-preview-share-picker
+  qtengine qtengine-qt5 lure
   xdg-desktop-portal-gtk xdg-terminal-exec xdg-user-dirs adw-gtk3-theme
 )
 
