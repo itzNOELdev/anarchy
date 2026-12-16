@@ -154,7 +154,7 @@ for method in mozc hangul pinyin chewing cangjie5; do
   unit_pid=$(systemctl --user show anarchy-fcitx5.service --property MainPID --value)
   [[ $owner_pid == "$unit_pid" ]] || fail "Fcitx bus owner is the supervised process"
 
-  launch_app "foot --app-id=org.anarchy.ime-test $work/reader $work/result"
+  launch_app "uwsm app -- foot --app-id=org.anarchy.ime-test $work/reader $work/result"
   wait_until "$method test terminal opens" 15 window_present '^org\.anarchy\.ime-test$'
   [[ $(fcitx5-remote) == "1" ]] || fail "$method setup starts in Latin mode"
   compose
