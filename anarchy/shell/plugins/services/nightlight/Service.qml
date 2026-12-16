@@ -114,5 +114,12 @@ Item {
       root.setNightlight(enabling)
       return enabling ? "enabled" : "disabled"
     }
+    // A warmth of the caller's choosing, such as a slider's.
+    function setTemperature(temp: string): string {
+      var applied = NightlightModel.requestedTemperature(temp)
+      if (applied === null) return "invalid"
+      root.applyTemperature(applied)
+      return String(applied)
+    }
   }
 }

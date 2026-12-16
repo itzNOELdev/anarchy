@@ -13,6 +13,10 @@ assertEqual(nightlight.isNightlight(4000), true, 'nightlight reports warm temper
 assertEqual(nightlight.isNightlight(5999), true, 'nightlight reports warmer-than-identity values as enabled')
 assertEqual(nightlight.isNightlight(6000), false, 'nightlight reports identity temperature as disabled')
 assertEqual(nightlight.isNightlight(null), false, 'nightlight reports unknown temperature as disabled')
+assertEqual(nightlight.requestedTemperature('4321.6'), 4322, 'a requested warmth is rounded to whole kelvin')
+assertEqual(nightlight.requestedTemperature(6200), 6500, 'a requested warmth at or above identity turns night light off')
+assertEqual(nightlight.requestedTemperature(200), 1000, 'a requested warmth is held to what hyprsunset accepts')
+assertEqual(nightlight.requestedTemperature('warm'), null, 'a requested warmth that is not a number is refused')
 JS
 
 TMPDIR=$(mktemp -d)
