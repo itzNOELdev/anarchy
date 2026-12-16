@@ -83,7 +83,7 @@ run_suite all
   fail "the aggregate runner preserves shell failures and skip reporting" "$output"
 pass "the aggregate runner preserves shell failures and skip reporting"
 
-# test/ci-vm prints a failed run's logs from that run's own directory: its
+# The suites VM scenario prints a failed run's logs from that run's own directory: its
 # failed and unfinished files, not its passing ones, and nothing from a
 # nested test/shell run, whose announcement lands later in run.log.
 out=$test_dir/out

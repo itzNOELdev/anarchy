@@ -9,38 +9,30 @@ including session health, shell surfaces, panels, keyboard navigation,
 representative applications, and system setup. Source
 `test/acceptance.d/base-test.sh` for the shared helpers.
 
-Run acceptance tests in a disposable VM through the sibling `anarchy-iso`
-repository, not in the active development session. The suite opens and closes
-applications and temporarily changes desktop configuration.
-
-For acceptance-test-only changes, reuse an installed base and sync the suite:
-
-```bash
-cd ../anarchy-iso
-./bin/anarchy-iso-test release/<iso>.iso --reuse-base --sync-anarchy ../anarchy --no-preview
-```
-
-Use `--sync-all ../anarchy` instead of `--sync-anarchy ../anarchy` when the
-acceptance run must exercise local `bin/`, `config/`, or `shell/` source too.
-Changes to package manifests, installation, finalization, or shipped defaults
-require a fresh ISO built from the local checkouts and a run without
-`--reuse-base`:
+Run acceptance tests in a disposable VM, not in the active development
+session: the suite opens and closes applications and temporarily changes
+desktop configuration. The `acceptance` scenario of `test/bootc-vm` boots an
+image, logs the desktop user in, copies `test/acceptance` and
+`test/acceptance.d` from this checkout into the guest, and runs them in that
+session:
 
 ```bash
-cd ../anarchy-iso
-./bin/anarchy-iso-make --no-boot-offer --local-source ../anarchy ../anarchy-pkgs
-./bin/anarchy-iso-test release/<generated-iso>.iso --no-preview
+test/bootc-vm <image-ref> <out-dir> acceptance
 ```
+
+The suite tests the image's installed desktop under `/usr/share/anarchy`, so
+a change to `bin/`, `config/`, `default/` or `shell/` needs an image built
+from this checkout first (`images/`); a change to the tests alone runs against
+any image.
 
 Keep unrelated acceptance workflows in separate test files. The runner records
 a failed file and continues with the remaining files, which preserves as much
 diagnostic coverage as possible. Restore modified user state with traps, close
 anything the test opens, and capture every visually distinct state (including
 entered input where relevant) as `success-<step>.png`; failure helpers capture
-`failure-<step>.png`. The ISO harness collects the screenshots and logs under
-its timestamped `test-runs/` directory and opens the screenshots after the run
-unless `--no-preview` is passed.
+`failure-<step>.png`. The harness copies the screenshots and logs back to
+`<out-dir>/acceptance/`.
 
-The ISO harness exercises compositor-level shortcuts with QMP virtual keyboard
-input. In-guest `wtype` is suitable for typing into focused controls, but it
-does not reliably prove that a global Hyprland keybinding works.
+In-guest `wtype` is suitable for typing into focused controls, but it does
+not reliably prove that a global Hyprland keybinding works; the other
+`test/bootc-vm` scenarios press those through QMP, the VM's own keyboard.

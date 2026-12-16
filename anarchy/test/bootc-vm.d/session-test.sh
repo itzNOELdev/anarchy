@@ -134,6 +134,8 @@ check "one Quickshell per login" one_shell
 check "UWSM publishes the Anarchy session environment" session_env
 check "FileChooser and ScreenCast portals answer" wait_for 30 portals_answer
 check "the password login unlocks Secret Service" keyring_unlocked
+# foot, Qt and others need it; the image sets no locale of its own.
+check "the session has a UTF-8 locale" session_vm bash -c '[[ $(locale charmap) == "UTF-8" ]]'
 check "first login finishes Anarchy's first-run" wait_for 90 session_vm \
   bash -c 'test -e "$HOME/.local/state/anarchy/done/first-run-user"'
 check "the session runs Anarchy's always-on user services" wait_for 30 session_vm \
@@ -196,4 +198,12 @@ session_user=seasoned
 expect "greetd autologin starts the seasoned desktop" wait_for 100 shell_ready
 check "autologin can use Secret Service without a prompt" keyring_unlocked
 check "autologin boot produced no SELinux denials" no_avc_denials selinux-autologin
+
+# Later scenarios start from the login screen, signing in fresh.
+boot_id=$(ssh_vm cat /proc/sys/kernel/random/boot_id)
+root_vm /usr/share/anarchy/bin/anarchy-system-login fresh
+root_vm systemctl --no-block reboot || true
+expect "the guest reboots to the login screen" wait_for 180 rebooted
+session_user=fresh
+expect "greetd shows the login screen again" wait_for 100 greeter_visible
 (( session_failures == 0 ))

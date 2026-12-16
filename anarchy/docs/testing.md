@@ -8,10 +8,11 @@ that drives a live session in a disposable VM; see
 
 ## Where the tests run
 
-The tests check this checkout against Anarchy's own system: its Fedora tools, its packages and its session. So they run on Anarchy only. `test/anarchy-only`, which the runners and `base-test.sh` source, refuses any system without `/usr/share/anarchy/build-id` and prints the command that runs the same thing in the image. There are two places to run them:
+The tests check this checkout against Anarchy's own system: its Fedora tools, its packages and its session. So they run on Anarchy only. `test/anarchy-only`, which the runners and `base-test.sh` source, refuses any system without `/usr/share/anarchy/build-id` and prints the command that runs the same thing in the image. There are three places to run them:
 
 - **An Anarchy machine,** directly from a checkout.
 - **The Anarchy image:** `test/in-image <command>` runs a command inside it with podman, with the repository mounted at `/src` and the calling user's identity. There is no desktop session there, so compositor tests skip. `ANARCHY_TEST_IMAGE` picks the image; it defaults to `ghcr.io/itznoeldev/anarchy:latest`.
+- **A booted Anarchy desktop:** the `suites` VM scenario copies the checkout into the VM and runs `./test/all` in fresh's session, compositor tests included.
 
 ## Suite map
 
@@ -36,7 +37,7 @@ the end and exits non-zero.
   development session.
 
 - **[Image checks](../../images/test/image)** (`../images/test/image <image-ref>`) run [`images/test/image.d/contents-test.sh`](../../images/test/image.d/contents-test.sh) inside the built container image: flavour name, `/usr/lib/os-release`, installed `/usr/share/anarchy/` tree, interactive Bash/zsh bootstrap, Plymouth/initramfs (`rouse`), NVIDIA overlay placement, base RPM retention, and menu/binding command reachability.
-- **[Bootc VM scenarios](./test/bootc-vm)** (`./test/bootc-vm <image-ref> <out-dir> <scenario>`) boot the image in QEMU with KVM, OVMF, and rootful Podman (`bootc-image-builder`), covering `session`, `config`, `apps`, `software`, `update`, and `splash` (plus CI [`builder.yml`](../../.github/workflows/builder.yml) and [`test.yml`](../../.github/workflows/test.yml)). Run `config` against an alternate registry image via `ANARCHY_VM_CONFIG_IMAGE` (e.g. `10.0.2.2:5000/...`) and `ANARCHY_VM_CONFIG_GAP`.
+- **[Bootc VM scenarios](./test/bootc-vm)** (`./test/bootc-vm <image-ref> <out-dir> <scenario>`) boot the image in QEMU with KVM, OVMF, and rootful Podman (`bootc-image-builder`), covering `session`, `config`, `apps`, `software`, `update`, `splash`, `acceptance` (the in-guest suite under `test/acceptance.d`) and `suites` (`./test/all` in the desktop session). Scenarios share one VM: each one that logs in logs out again before it ends, and `session`, which checks accounts no other scenario has used yet, runs first and leaves the VM at the login screen (plus CI [`builder.yml`](../../.github/workflows/builder.yml) and [`test.yml`](../../.github/workflows/test.yml)). Run `config` against an alternate registry image via `ANARCHY_VM_CONFIG_IMAGE` (e.g. `10.0.2.2:5000/...`) and `ANARCHY_VM_CONFIG_GAP`.
 
 `./test/shell` prints the ten slowest test files in each run. Use `--group all|noncomp|comp|exclusive` and `--shard K/N` to select a subset locally.
 

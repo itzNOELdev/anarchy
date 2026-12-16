@@ -29,6 +29,16 @@ done
 if (( ${#tests[@]} == 0 )); then
   tests=("$tests_dir"/*-test.sh)
 fi
+# session checks fresh's first login, so it goes before any test that logs in
+# as fresh and changes its settings.
+ordered=()
+for test_file in "${tests[@]}"; do
+  [[ ${test_file##*/} == "session-test.sh" ]] && ordered+=("$test_file")
+done
+for test_file in "${tests[@]}"; do
+  [[ ${test_file##*/} == "session-test.sh" ]] || ordered+=("$test_file")
+done
+tests=("${ordered[@]}")
 
 if (( EUID == 0 )); then
   root_podman=(podman)
@@ -306,7 +316,7 @@ runtime="/run/user/$(id -u "$user")"
 exec runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime" DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" bash -c '
   session_env=$(systemctl --user show-environment) || exit
   while IFS= read -r entry; do
-    if [[ $entry =~ ^(ANARCHY_PATH|PATH|WAYLAND_DISPLAY|HYPRLAND_INSTANCE_SIGNATURE|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE)= ]]; then
+    if [[ $entry =~ ^(ANARCHY_PATH|PATH|WAYLAND_DISPLAY|HYPRLAND_INSTANCE_SIGNATURE|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE|LANG|LC_[A-Z_]+)= ]]; then
       export "$entry"
     fi
   done <<< "$session_env"

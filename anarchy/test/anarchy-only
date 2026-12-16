@@ -5,7 +5,8 @@
 # that use the desktop would act on someone else's session, so they refuse.
 #
 # Anarchy's image marks itself with /usr/share/anarchy/build-id. test/in-image
-# runs a command inside the image.
+# runs a command inside the image; test/bootc-vm's suites scenario runs the
+# suites in a booted Anarchy desktop.
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   echo "source test/anarchy-only from a test runner; do not run it directly" >&2
