@@ -294,6 +294,8 @@
   "t3code.nightly": "Nightly",
   "t3code.selectChannel": "Install T3 Code from which channel?",
   "t3code.stable": "Stable",
+  "tailscale.dnsRestoreFailed": "Couldn't restore Tailscale DNS",
+  "tailscale.dnsRestoreHint": "Re-enable MagicDNS in Tailscale",
   "tailscale.exitNodePaused": "Tailscale exit node paused",
   "tailscale.exitNodePausedForSignIn": "It comes back once you're signed in",
   "tailscale.exitNodeRestoreFailed": "Couldn't restore the Tailscale exit node",
