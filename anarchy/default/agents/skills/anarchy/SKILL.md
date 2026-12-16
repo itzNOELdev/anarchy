@@ -192,11 +192,11 @@ The Anarchy shell (bar, notifications, plugins, idle) is configured in
 
 ### Edit User Config Directly
 
-For simple changes, edit the live config in `~/.config/`. Before reading it, check that it resolves to a regular file. If it is a symlink, use its resolved target for the backup, edit, and undo so the link stays in place. Keep the backup in a private, timestamped directory under `${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/agent-backups/`. If the backup fails, stop before editing.
+For simple changes, edit the live path in `~/.config/`. Before editing an existing config, record the file's identity and make a copy in a private, timestamped directory under `${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/agent-backups/`. If the backup fails, stop before editing.
 
 ```bash
 # 1. Read and back up the current config
-config="$HOME/.config/hypr/bindings.lua"  # Use the resolved target if this is a symlink
+config="$HOME/.config/hypr/bindings.lua"
 backup_root="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/agent-backups"
 [[ -f $config ]] &&
   cat -- "$config" &&
@@ -204,7 +204,7 @@ backup_root="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/agent-backups"
   backup_dir=$(mktemp -d -- "$backup_root/$(date +%Y%m%d-%H%M%S).XXXXXX") &&
   cp -- "$config" "$backup_dir/bindings.lua"
 
-# 2. Edit the same config path
+# 2. Edit the live config path
 
 # 3. Apply changes
 # - Hyprland: auto-reloads on save, but MUST validate with `hyprctl reload` and `hyprctl configerrors`
@@ -213,7 +213,7 @@ backup_root="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/agent-backups"
 # - Terminals: apply with `anarchy restart terminal` (reloads running terminals; foot picks changes up in new windows)
 ```
 
-After the edit, give the user the exact copy command to undo it, with the actual backup and config paths. Restore only when requested. If the file has changed since the edit or you cannot verify it is still the same file with the same contents, show what the restore would change and wait for confirmation.
+After editing the backed-up file, give the user the exact copy command with the actual paths, guarded by the file's post-edit identity and checksum. Restore only when requested. If the live path or the contents have changed, show what the restore would replace and ask before proceeding.
 
 ### Reset to Defaults -- ALWAYS SEEK USER CONFIRMATION BEFORE RUNNING
 
