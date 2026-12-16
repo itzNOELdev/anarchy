@@ -27,7 +27,7 @@ After changing the config the portal needs to be restarted.
 
 ## Configuration
 
-The default configuration path is `~/.config/lure/config.yaml`.
+The default configuration path is `$XDG_CONFIG_HOME/lure/config.yaml`, or `~/.config/lure/config.yaml` when `XDG_CONFIG_HOME` is unset.
 The configuration path can be overwritten using the `-c/--config` cli argument.
 
 Below is a configuration file with all fields and their default values:

@@ -2,7 +2,7 @@ use std::path::Path;
 
 use clap::{Parser, Subcommand};
 
-const CONFIG_PATH: &str = ".config/lure/config.yaml";
+const CONFIG_PATH: &str = "lure/config.yaml";
 const LOG_PATH: &str = "lure.log";
 
 #[derive(Parser)]
@@ -39,9 +39,10 @@ pub enum Command {
     Schema,
 }
 
+/// $XDG_CONFIG_HOME/lure/config.yaml, or ~/.config/lure/config.yaml without it
 fn get_default_config_path() -> String {
-    let home_dir = dirs::home_dir().unwrap_or_default();
-    let path = home_dir.join(Path::new(CONFIG_PATH));
+    let config_dir = dirs::config_dir().unwrap_or_default();
+    let path = config_dir.join(Path::new(CONFIG_PATH));
     String::from(path.to_str().unwrap_or_default())
 }
 
