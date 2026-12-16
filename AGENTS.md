@@ -4,7 +4,7 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 
 | Path | What it holds |
 | --- | --- |
-| `anarchy/` | The desktop: commands (`bin/`), configs, the Quickshell shell, themes, icons, the manual and its tests. It is what `$ANARCHY_PATH` points at |
+| `anarchy/` | The desktop: commands (`bin/`), configs, the Quickshell shell, themes, icons, the manual and its tests, soft fork of `omacom/omarchy`. It is what `$ANARCHY_PATH` points at |
 | `albino/` | The theme maker (Go, Wails), soft fork of `omacom/aether` |
 | `burrow/` | The screensaver (Rust), soft fork of `omacom/omarchy-screensaver` |
 | `collar/` | The Hyprland plugin that draws floating windows' titlebars (C++), soft fork of `omacom/omarchy-hyprland-titlebars` |
@@ -24,7 +24,9 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 
 Every path in the rest of this guide is relative to `anarchy/` unless it starts at the repository root. Run the tests from there (`cd anarchy && ./test/all`).
 
-Each forked project's upstream is mirrored, untouched, as `itzNOELdev/<upstream-name>-fork` on GitHub, so its page shows how far Anarchy's copy is behind; the mirrors are never committed to. Changes are made in the project's folder here. Each app's package recipe sits beside its code as `<folder>/packaging/build.sh`, and `ferret-linux/packages` builds the RPM from the commit `packaging/pins` names for that folder.
+Each forked project's upstream is mirrored, untouched, as `itzNOELdev/<upstream-name>-fork` on GitHub, so its page shows how far Anarchy's copy is behind; the mirrors are never committed to. Changes are made in the project's folder here.
+
+The desktop is tracked differently: this repository is itself a GitHub fork of `omacom/omarchy`, whose root maps to `anarchy/`. Its new commits are ported one by one as "Ported from Omarchy" commits, and once all of them up to a commit have been reviewed, `git merge -s ours <commit>` records them as taken without changing any file, with what was left out listed in the merge message. GitHub's "behind omacom/omarchy" count is then the commits nobody has reviewed yet. Each app's package recipe sits beside its code as `<folder>/packaging/build.sh`, and `ferret-linux/packages` builds the RPM from the commit `packaging/pins` names for that folder.
 
 To ship an app, commit the change, run `packaging/pin <folder>`, then commit `packaging/pins` and push. The push starts the package build, which rebuilds only apps whose folder changed since the last pin.
 
