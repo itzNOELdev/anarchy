@@ -27,10 +27,12 @@ trap 'rm -rf "$WORKDIR"' EXIT
 # 1 — Source and version: the pinned commit's date, and its hash
 # =============================================================================
 NVIM_SRC=$SRC
-# The pinned commit's date, from the snapshot the runner passes (20261216git…).
+# The date and hash of the last commit that changed nvim/, which the runner
+# passes as the snapshot (20261216git…): a pin moved past commits that leave
+# nvim/ alone keeps the same version.
 DAY=${ANARCHY_SNAPSHOT%%git*}
 VERSION="${DAY:0:4}.${DAY:4:2}.${DAY:6:2}"
-SNAPSHOT="git${ANARCHY_COMMIT:0:7}"
+SNAPSHOT="git${ANARCHY_SNAPSHOT#*git}"
 ok "anarchy-nvim ${VERSION} (${SNAPSHOT})"
 
 describe_rpm anarchy-nvim "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
