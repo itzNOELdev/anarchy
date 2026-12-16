@@ -2,5 +2,15 @@
 
 # anarchy:summary=Toggle notification do-not-disturb mode
 
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: anarchy-toggle-notification-silencing"
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  echo "Usage: anarchy-toggle-notification-silencing" >&2
+  exit 1
+fi
+
 state=$(anarchy-shell notifications toggleDnd 2>/dev/null || echo "")
 anarchy-shell -q anarchy.indicators refresh

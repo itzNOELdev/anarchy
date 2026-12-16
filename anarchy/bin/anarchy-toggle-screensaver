@@ -2,6 +2,16 @@
 
 # anarchy:summary=Toggle screensaver availability
 
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: anarchy-toggle-screensaver"
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  echo "Usage: anarchy-toggle-screensaver" >&2
+  exit 1
+fi
+
 anarchy-toggle screensaver-off
 
 if anarchy-toggle-enabled screensaver-off; then
