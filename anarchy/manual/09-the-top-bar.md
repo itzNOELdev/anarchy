@@ -10,7 +10,7 @@ The top bar has three sections:
 
 - **Left:** the Anarchy logo (which opens the Anarchy menu) and the workspace indicators.
 - **Center:** the status [indicators](#indicators), the clock, Elsewhen (a world clock), the weather, and an Anarchy update badge.
-- **Right:** the system tray (icons from running apps), the keyboard layout, agents, bluetooth, audio, network, display, and power.
+- **Right:** the system tray (icons from running apps), the keyboard layout, agents, bluetooth, audio, network, display, Sniff (a task manager), and power.
 
 ![The left of the top bar: the Anarchy logo and the workspace numbers](images/top-bar-left.webp)
 ![The center of the top bar: status indicators, the clock, the world clock, and the weather](images/top-bar-center.webp)
@@ -59,6 +59,7 @@ Clicking an icon on the top bar opens a panel, which is a proper popup with slid
 | `Super + Ctrl + B` | Bluetooth |
 | `Super + Ctrl + D` | Display |
 | `Super + Ctrl + P` | Power |
+| `Super + Ctrl + U` | Sniff |
 | `Super + Ctrl + Alt + D` | Calendar |
 | `Super + Ctrl + Alt + E` | World clock |
 | `Super + Ctrl + X` | Agents |
@@ -71,6 +72,7 @@ The panels aren't read-outs. They're where you actually do the thing:
 - **Bluetooth** lists your devices with connect/disconnect and battery levels. Pairing a new one is covered under [sound and Bluetooth](#sound-and-bluetooth).
 - **Power** shows your battery's charge, size, and health, and how much battery the last sleep used. It charts the last 24 hours of battery level and time on power (hover an hour to see what it used) alongside your screen-on time. It also limits charging to spare the battery (with a one-time top-up to 100% for when you travel), and switches power profiles (it remembers a separate choice for battery and AC).
 - **Display** shows one display at a time, with its brightness, text size, scale, resolution, and refresh rate. With more than one screen, a map below shows them all at their relative sizes: drag one next to another to arrange them, right-click one to rotate it, or switch the whole setup between Extend and Mirror. See [monitors](34-monitors.md) for more.
+- **Sniff** is a task manager. Its quick view (a click) shows CPU, GPU, memory, network and disk use at a glance; right-click, or `Super + Ctrl + U`, opens the full manager. There you can find a process across workspaces and end it, watch each part of the machine on its own page with a history graph, and turn apps and services that start at sign-in on or off.
 - **Clock** opens a month grid with ISO week numbers and month stepping.
 - **World clock** keeps a row per city, with its weather and how its day is going. Search finds towns as well as time zones, so Fort Lauderdale is Fort Lauderdale and not New York. If the line at the top names the wrong city, click it and say where you are. Pick somewhere on another time zone and the system clock moves there too, which is handy when you travel. Hover a city and click the person button to say who lives there: plain names, or `@` GitHub handles to bring their faces along.
 

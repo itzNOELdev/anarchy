@@ -129,6 +129,7 @@ o.bind("SUPER + CTRL + ALT + D", "Calendar", { panel = "anarchy.clock" })
 o.bind("SUPER + CTRL + ALT + E", "World clock", { panel = "anarchy.elsewhen" })
 o.bind("SUPER + CTRL + N", "Network", { panel = "anarchy.network" })
 o.bind("SUPER + CTRL + P", "Power", { panel = "anarchy.power" })
+o.bind("SUPER + CTRL + U", "Sniff", { panel = "anarchy.sniff" })
 o.bind("SUPER + CTRL + X", "Agents", { panel = "anarchy.agents" })
 o.bind("SUPER + SHIFT + T", "Activity", { tui = "btop" })
 
