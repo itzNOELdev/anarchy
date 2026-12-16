@@ -51,7 +51,10 @@ anarchy network speedtest [down|up]
 anarchy bluetooth power <on|off|toggle>
 anarchy audio output switch                  # Next output, keeping mute
 anarchy audio input mute
-anarchy restart audio|bluetooth|wifi|trackpad   # When one gets stuck
+anarchy restart audio                        # Restarts audio services and interrupts playback
+anarchy restart bluetooth                    # Unblocks Bluetooth via rfkill
+anarchy restart wifi                         # Re-enables Wi-Fi and may drop the current connection
+anarchy restart trackpad                     # Rebinds supported drivers with sudo and can briefly interrupt input
 ```
 
 ## Security

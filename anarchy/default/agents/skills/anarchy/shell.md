@@ -17,7 +17,7 @@ $ANARCHY_PATH/config/anarchy/shell.json  # Canonical defaults
 The shell hot-reloads `shell.json` on save — no restart needed for layout
 changes. `idle.screensaver` and `idle.lock` are seconds since user idle began.
 
-**Commands:** `anarchy restart shell`, `anarchy refresh shell`
+If the shell stops after a config edit, inspect `journalctl --user -t anarchy-shell -n 50` and check `jq empty ~/.config/anarchy/shell.json`. Repair the file in place and check `anarchy-shell shell ping`. If the ping still fails, read `anarchy system tiny status`. In Tiny, `anarchy system tiny off` reboots into the full desktop, so get authorization first. On the full desktop, check the journal for startup before running `anarchy restart shell` and checking the ping again. The restart interrupts the bar, panels, and notifications and can resize windows around the bar.
 
 ## Bar Layout
 
@@ -36,6 +36,8 @@ anarchy toggle bar [on|off]                                     # Hide or show i
 
 For layout edits beyond what the commands cover, edit the bar configuration
 in `~/.config/anarchy/shell.json`; it hot-reloads on save.
+
+For scripts that combine toggles, read each command's help for what `on` means. `anarchy toggle bar on` hides the bar. The script's two directions may need different arguments for the features it controls. Check the requested end state after applying it.
 
 `bar.layout` has five sections, in the order they run along the bar: `left`,
 `centerBegin`, `center`, `centerEnd`, and `right`, plus `tray`, drawn inside

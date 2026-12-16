@@ -38,6 +38,8 @@ Making something new has a skill of its own: `anarchy-make-theme`, `anarchy-make
 
 For privileged commands, follow the Privilege Escalation rules below: `sudo` when a terminal is available for the password prompt, `pkexec` with a reason for its dialog when it is not. Do not wrap commands that already manage privilege elevation themselves.
 
+Run lock, logout, shutdown, reboot, firmware reboot, or a Tiny switch that reboots only when the user authorizes the interruption. Use `anarchy system tiny status` for diagnosis.
+
 **For end-user customization tasks, NEVER modify anything in `/usr/share/anarchy/`** - but READING is safe and encouraged.
 
 This directory is owned by the anarchy package. Any local changes will be
@@ -229,12 +231,14 @@ anarchy refresh hyprland
 anarchy update                  # Full system update
 anarchy version                 # Show Anarchy version
 anarchy debug --no-sudo --print # Debug info (ALWAYS use these flags)
-anarchy system lock             # Lock screen
+anarchy system lock             # Lock screen, or log out when running Tiny
 anarchy system shutdown         # Shutdown
 anarchy system reboot           # Reboot
 anarchy system logout           # Log out
 anarchy system firmware         # Reboot into the BIOS/UEFI setup
-anarchy system tiny on          # Reboot into Tiny (until: anarchy system tiny off)
+anarchy system tiny status      # Read whether Tiny is active or armed
+anarchy system tiny on          # Enable Tiny and reboot immediately
+anarchy system tiny off         # Disable Tiny and reboot if Tiny is active
 ```
 
 **IMPORTANT:** Always run `anarchy debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
