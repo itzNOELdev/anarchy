@@ -108,12 +108,4 @@ JS
 
 require_quickshell "lock fingerprint service test"
 
-# The real idle monitor can call runWake or runBlank while the fixture runs;
-# keep both display commands inside the scratch HOME.
-qml_fixture_scratch
-printf '#!/bin/bash\nexit 0\n' >"$QML_FIXTURE_TMP/bin/anarchy-system-wake"
-printf '#!/bin/bash\nexit 0\n' >"$QML_FIXTURE_TMP/bin/anarchy-brightness-display"
-printf '#!/bin/bash\nexit 0\n' >"$QML_FIXTURE_TMP/bin/anarchy-brightness-keyboard"
-chmod +x "$QML_FIXTURE_TMP/bin/"anarchy-*
-
 run_qml_fixture lock-fingerprint-service "fingerprint service handles enrollment, failures and recovery" Ui Commons
