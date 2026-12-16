@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "anarchy.hob",
+  "name": "Hob",
+  "version": "1.0.0",
+  "author": "Anarchy",
+  "license": "MIT",
+  "description": "A control center in one panel: Wi-Fi, Bluetooth, sound, display and night light, system usage, and quick actions, with a layout you can rearrange.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "ControlCenter.qml"
+  },
+  "barWidget": {
+    "displayName": "Hob",
+    "description": "Control center: connectivity, sound, display, system usage and quick actions",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

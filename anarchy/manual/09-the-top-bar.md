@@ -92,6 +92,10 @@ The **Dropbox** panel handles login, shows how much storage you've used, and lis
 
 Removing either service takes its widget back off the top bar.
 
+### Hob, everything in one panel
+
+If you'd rather have one icon than a row of them, Hob gathers Wi-Fi, Bluetooth, sound, display and night light, system usage, and a few quick actions (screenshot, recording, appearance, lock) into a single panel, with a page for each. It isn't on the bar to begin with. Add it with `anarchy plugin enable anarchy.hob --section right`, and remove the separate panels you no longer want with `anarchy plugin disable`. Right-click its icon to choose which sections and tiles it shows and in what order.
+
 ## Sound and Bluetooth
 
 Two panels cover everything about what you hear and what hears you: Audio on `Super + Ctrl + A` and Bluetooth on `Super + Ctrl + B`. Both also open from their icons in the top bar.
