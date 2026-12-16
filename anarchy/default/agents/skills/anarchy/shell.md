@@ -19,7 +19,7 @@ changes. `idle.screensaver` and `idle.lock` are seconds since user idle began.
 
 If a shell config edit is ignored or the shell stops responding, run `anarchy-shell shell ping` and inspect `journalctl --user -t anarchy-shell -n 50`. If ping fails, run `anarchy system tiny status` before choosing a recovery action. Tiny has no Anarchy shell. If the user wants the full desktop, explain that `anarchy system tiny off` disarms Tiny for future logins and reboots an active Tiny session, then get authorization.
 
-On the full desktop, repair `~/.config/anarchy/shell.json` only if the file or journal shows a config problem. For example, the shell falls back to defaults unless the file is a JSON object with `"version": 1`. If the shell still fails to respond, run `anarchy restart shell`. The restart interrupts the bar, panels, and notifications and can resize windows around the bar. If it refuses because the session is locked, ask the user to unlock it. After recovery, verify that the affected feature works.
+On the full desktop, record the time before any repair or restart. Repair `~/.config/anarchy/shell.json` only if the file or journal shows a config problem. For example, the shell falls back to defaults unless the file is a JSON object with `"version": 1`. If the shell still fails to respond, run `anarchy restart shell`. The restart interrupts the bar, panels, and notifications and can resize windows around the bar. If it refuses because the session is locked, ask the user to unlock it. After recovery, repeat `anarchy-shell shell ping` and check `journalctl --user -t anarchy-shell --since "<recorded time>"` for config errors or a fallback to defaults. Verify the affected feature matches the saved configuration.
 
 ## Bar Layout
 
