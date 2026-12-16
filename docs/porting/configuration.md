@@ -26,7 +26,7 @@ Omarchy put user config in place three ways (`docs/file-layout.md`): `/etc/skel`
 | `wireplumber/wireplumber.conf.d/*.conf` | WirePlumber reads `/usr/share/wireplumber/wireplumber.conf.d` and `/etc/wireplumber/...` | native: `/usr/share/wireplumber/wireplumber.conf.d/` | 8 |
 | `xdg-desktop-portal/hyprland-portals.conf` | xdg-desktop-portal reads `/usr/share/xdg-desktop-portal/` and `/etc/xdg-desktop-portal/` | native: `/usr/share/xdg-desktop-portal/hyprland-portals.conf`; the FileChooser entry points at stash's portal backend | 7 |
 | `hyprland-mimeapps.list` | XDG MIME reads desktop-specific lists in `$XDG_CONFIG_DIRS` | native: `/etc/xdg/hyprland-mimeapps.list`; the user's own list wins | 12 |
-| `lure/config.yaml` | lure reads `$XDG_CONFIG_HOME/lure/config.yaml`, or the file `--config` names | native if supported, else link | 7 |
+| `lure/config.yaml` | lure reads `$XDG_CONFIG_HOME/lure/config.yaml`, or the file `--config` names | the launcher passes the image's `config/lure/config.yaml` when the user has none | 7 |
 | `autostart/org.fcitx.Fcitx5.desktop`, `print-applet.desktop` | XDG autostart reads `/etc/xdg/autostart` | native: `/etc/xdg/autostart/` | 8 |
 | `autostart/limine-snapper-notify.desktop` | Limine/Snapper | drop (Task 2 group D) | 2 |
 | `chrome-flags.conf`, `chromium-flags.conf` | Arch's Chrome and Chromium launchers read these user files | replace with Helium launcher flags and policy | 12 |

@@ -1,7 +1,8 @@
 # paths to stylesheets on the filesystem which should be applied to the application
 #
-# relative paths are resolved relative to the location of the config file
-stylesheets: ["../../.local/state/anarchy/current/theme/lure.css"]
+# relative paths are resolved relative to the location of the config file;
+# ~ is the user's home, so this file works from the image or a copy in ~/.config
+stylesheets: ["~/.local/state/anarchy/current/theme/lure.css"]
 # default page selected when the picker is opened
 default_page: outputs
 

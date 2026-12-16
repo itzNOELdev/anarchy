@@ -7,4 +7,12 @@ if [[ -v ANARCHY_XDPH_CONFIG_HOME ]]; then
   export XDG_CONFIG_HOME=$ANARCHY_XDPH_CONFIG_HOME
   unset ANARCHY_XDPH_CONFIG_HOME
 fi
-exec lure "$@"
+# lure reads the user's own config. A user without one gets the image's, so
+# the picker follows the theme from the first login.
+config="${XDG_CONFIG_HOME:-$HOME/.config}/lure/config.yaml"
+if [[ -f $config ]]; then
+  args=()
+else
+  args=(--config "$ANARCHY_PATH/config/lure/config.yaml")
+fi
+exec lure "${args[@]}" "$@"
