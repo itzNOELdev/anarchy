@@ -100,16 +100,28 @@ lock_status() {
   session_vm anarchy-shell lock status | jq -e "$1" >/dev/null
 }
 
+# Fedora's own policy denies systemd-hostnamed these two on every boot, an
+# unmodified fedora-bootc image included (docs/porting/upstream-reports.md).
+# They are reported, not failed, so the check still catches anything new.
+KNOWN_FEDORA_AVC='comm="systemd-hostnam".*(name="dbus".*tcontext=system_u:object_r:system_dbusd_var_run_t:s0 tclass=dir|name="default-hostname".*tcontext=system_u:object_r:init_var_run_t:s0 tclass=file)'
+
 no_avc_denials() {
-  local prefix=$1 audit_status=0 journal_status=0
+  local prefix=$1 audit_status=0 journal_status=0 denials unexpected
   root_vm ausearch --start boot -m AVC,USER_AVC >"$out/$prefix-audit.log" 2>&1 || audit_status=$?
   root_vm journalctl --boot --quiet --no-pager --grep 'avc: +denied.*permissive=0' \
     >"$out/$prefix-journal.log" 2>&1 || journal_status=$?
-  if (( audit_status != 1 || journal_status > 1 )) ||
-    ! grep -Fxq '<no matches>' "$out/$prefix-audit.log" ||
-    [[ -s $out/$prefix-journal.log ]]; then
+  if (( audit_status > 1 || journal_status > 1 )); then
     cat "$out/$prefix-audit.log" "$out/$prefix-journal.log" >&2
     return 1
+  fi
+  denials=$(grep -hE 'type=(USER_)?AVC|avc: +denied' "$out/$prefix-audit.log" "$out/$prefix-journal.log" || true)
+  unexpected=$(grep -Ev "$KNOWN_FEDORA_AVC" <<<"$denials" || true)
+  if [[ -n $unexpected ]]; then
+    printf '%s\n' "$unexpected" >&2
+    return 1
+  fi
+  if [[ -n $denials ]]; then
+    echo "# known Fedora hostnamed denials (docs/porting/upstream-reports.md)"
   fi
 }
 
