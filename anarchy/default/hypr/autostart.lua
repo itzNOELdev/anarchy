@@ -24,6 +24,12 @@ hl.on("hyprland.start", function()
 
   hl.exec_cmd("anarchy-hyprland-software-rendering")
   hl.exec_cmd(o.launch("anarchy-hyprland-monitor-watch"))
+  if
+    regular_file_exists("/sys/class/leds/asus::camera/brightness")
+    or regular_file_exists("/sys/class/leds/platform::camera/brightness")
+  then
+    hl.exec_cmd("anarchy-camera-privacy sync")
+  end
 
   -- Queued next-boot repairs must land before the user opens affected apps; with nothing queued this returns
   -- immediately. Defer background daemons and browser prewarm so anarchy-shell
