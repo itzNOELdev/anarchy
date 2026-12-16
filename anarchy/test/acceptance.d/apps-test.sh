@@ -34,8 +34,8 @@ launch_and_verify() {
 # Keep launch coverage to the primary daily-use paths. The system acceptance
 # test separately verifies the complete core package manifest.
 # name|command|window class regex|launch timeout
-apps='terminal|foot|^foot$
-browser|chromium --new-window|(?i)chromium
+apps='terminal|ghostty|^com\.mitchellh\.ghostty$
+browser|helium --new-window|^helium$
 neovim|xdg-terminal-exec --app-id=org.anarchy.nvim nvim|org.anarchy.nvim
 files|stash|^stash$'
 

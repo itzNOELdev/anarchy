@@ -141,6 +141,9 @@ close_windows() {
   done < <(hyprctl -j clients | jq -r --arg class "$class" '.[] | select(.class | test($class)) | .address')
 }
 
+# Starts an app detached; its output is kept in launched-apps.log for when a
+# window never appears.
 launch_app() {
-  setsid -f bash -c "$1" >/dev/null 2>&1
+  printf '==> %s\n' "$1" >> "$ARTIFACTS/launched-apps.log"
+  setsid -f bash -c "$1" >> "$ARTIFACTS/launched-apps.log" 2>&1
 }

@@ -47,8 +47,8 @@ trap - EXIT
 # Audio stack is up
 wait_until "pipewire is running" 30 wpctl status
 
-# Root filesystem is btrfs as installed
-[[ $(findmnt -no FSTYPE /) == "btrfs" ]] || fail "root filesystem is btrfs"
+# The deployment's physical root is btrfs as installed (/ is its composefs view)
+[[ $(findmnt -no FSTYPE /sysroot) == "btrfs" ]] || fail "root filesystem is btrfs"
 pass "root filesystem is btrfs"
 
 # Anarchy reports its version

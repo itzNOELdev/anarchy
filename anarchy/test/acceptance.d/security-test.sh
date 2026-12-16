@@ -19,7 +19,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 # may grant it.
 verify_input_group() {
   if id -nG | grep -qw input; then
-    if pacman -Q ydotool &>/dev/null; then
+    if rpm -q ydotool &>/dev/null; then
       pass "input group membership is backed by an opt-in feature"
     else
       fail "user is not in the input group" "no controller or ydotool support installed to justify it"
