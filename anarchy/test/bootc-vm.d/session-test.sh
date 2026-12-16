@@ -168,7 +168,10 @@ check "fresh's configuration remains unseeded" root_vm bash -ec '
   home=$(getent passwd fresh | cut -d: -f6)
   for path in anarchy hypr uwsm; do
     if [[ -e $home/.config/$path || -L $home/.config/$path ]]; then
-      find "$home/.config/$path" -maxdepth 2 -print
+      # What wrote it, and when, against the first-run log beside it.
+      find "$home/.config/$path" -maxdepth 2 -printf "%TT %p\n"
+      find "$home/.config/$path" -maxdepth 2 -type f -size -16k -exec sh -c "echo \"--- \$1\"; cat \"\$1\"" sh {} \;
+      tail -n 20 "$home/.local/state/anarchy/first-run.log" 2>/dev/null || true
       exit 1
     fi
   done
