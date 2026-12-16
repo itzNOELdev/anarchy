@@ -35,6 +35,7 @@ User-installed plugins live alongside these conceptually but on disk under
 | Battery       | `anarchy.battery`         | `service`               | `services/battery/Service.qml`        |
 | Idle          | `anarchy.idle`            | `service`               | `services/idle/Service.qml`           |
 | Night light   | `anarchy.nightlight`      | `service`               | `services/nightlight/Service.qml`     |
+| System update | `anarchy.system-update`   | `service`, `bar-widget` | `services/system-update/Service.qml`, `services/system-update/BarWidget.qml` |
 | Remote session | `anarchy.remote-session` | `service`               | `services/remote-session/Service.qml` |
 | Lock screen   | `anarchy.lock`            | `service`               | `lock/Service.qml`                    |
 | Fingerprint   | `anarchy.fingerprint`     | `panel`                 | `panels/fingerprint/Panel.qml`        |

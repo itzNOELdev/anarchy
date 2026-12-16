@@ -5,11 +5,16 @@
 set -euo pipefail
 
 updates=()
+# A check that could not run is not "up to date": it exits 2, so the bar keeps
+# what it last knew.
+check_failed=0
 
 if [[ -n ${ANARCHY_PATH:-} && $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
   upstream=$(git -C "$ANARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
   if [[ -n $upstream ]]; then
-    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$ANARCHY_PATH" fetch --quiet 2>/dev/null || true
+    if ! GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$ANARCHY_PATH" fetch --quiet 2>/dev/null; then
+      check_failed=1
+    fi
 
     behind=$(git -C "$ANARCHY_PATH" rev-list --count "HEAD..$upstream" 2>/dev/null || echo 0)
     if (( behind > 0 )); then
@@ -20,9 +25,6 @@ if [[ -n ${ANARCHY_PATH:-} && $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
   fi
 fi
 
-# A check that could not run is not "up to date": it exits 2, so the bar keeps
-# what it last knew.
-check_failed=0
 if anarchy-cmd-present bootc; then
   if check_out=$(bootc upgrade --check 2>/dev/null); then
     :

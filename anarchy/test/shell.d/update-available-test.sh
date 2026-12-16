@@ -152,6 +152,19 @@ pass "update checker ignores a current dev checkout"
 if capture_checker "$stdout" "$stderr" \
   TEST_BOOTC_CHECK=current \
   TEST_ANARCHY_PATH="$test_tmp/checkout" \
+  TEST_GIT_FETCH=fail \
+  TEST_GIT_BEHIND=0; then
+  status=0
+else
+  status=$?
+fi
+[[ $status -eq 2 ]] || fail "a failed fetch with no known updates needs a retry"
+[[ ! -s $stdout ]] || fail "a cached ref alone cannot establish that a dev checkout is up to date" "$(cat "$stdout")"
+pass "update checker distinguishes a failed dev fetch from a current checkout"
+
+if capture_checker "$stdout" "$stderr" \
+  TEST_BOOTC_CHECK=current \
+  TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=1 \
   TEST_GIT_FETCH=fail; then status=0; else status=$?; fi
 [[ $status -eq 0 ]] || fail "update checker uses cached state on git fetch failure"
