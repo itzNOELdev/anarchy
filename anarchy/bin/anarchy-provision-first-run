@@ -64,16 +64,15 @@ run_first_run_step() {
   fi
 }
 
-run_first_run_step "enable user systemd units" \
-  bash "$ANARCHY_PATH/default/first-run/enable-user-units.sh"
+# The image enables the always-on user services and sets the GNOME and GTK
+# defaults (dconf) for every account; these are the steps that depend on the
+# user or their hardware.
+# Not a step: without it the keyboard still types, and anarchy setup input
+# sets it up later.
+anarchy-input-method configure --defaults ||
+  log_first_run "Input method defaults deferred; run anarchy setup input after login"
 run_first_run_step "set up the TPM SSH agent" \
   bash "$ANARCHY_PATH/default/first-run/ssh-agent.sh"
-run_first_run_step "set GNOME theme" \
-  bash "$ANARCHY_PATH/default/first-run/gnome-theme.sh"
-run_first_run_step "set GTK primary paste" \
-  bash "$ANARCHY_PATH/default/first-run/gtk-primary-paste.sh"
-run_first_run_step "hide GTK window buttons" \
-  bash "$ANARCHY_PATH/default/first-run/gtk-window-buttons.sh"
 run_first_run_step "apply speaker tuning" \
   bash "$ANARCHY_PATH/default/first-run/audio-tuning.sh"
 run_first_run_step "apply camera tuning" \

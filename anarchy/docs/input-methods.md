@@ -1,6 +1,6 @@
 # Input methods
 
-The desktop's keyboard starts from the system's console keymap (`/etc/vconsole.conf`, set when the system is installed). At first login `default/first-run/enable-user-units.sh` runs `anarchy-input-method configure --defaults`, which adds the Fcitx engine that keymap implies (Mozc for a Japanese one) and Anarchy's input defaults.
+The desktop's keyboard starts from the system's console keymap (`/etc/vconsole.conf`, set when the system is installed). At first login `anarchy-provision-first-run` runs `anarchy-input-method configure --defaults`, which adds the Fcitx engine that keymap implies (Mozc for a Japanese one) and Anarchy's input defaults.
 
 An `/etc/anarchy/input-method` file, parsed as data and never sourced, can preselect an engine (`INPUT_METHOD`) and a desktop layout (`XKB_LAYOUT`); nothing on the image writes one. Korean and Lao have a real US console keymap and a `kr:kr104` or `la` desktop override (Lao is non-Latin, so US still leads on the desktop). Korean takes `kr104`, carried as layout and variant, so 한/영 and 한자 work both as dedicated keys and on keyboards that send Right Alt and Right Ctrl for them; plain `kr` is accepted too; Japanese uses `jp106`. Console and disk-unlock input remain ordinary keymaps.
 

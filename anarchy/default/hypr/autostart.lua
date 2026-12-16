@@ -17,10 +17,8 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("dbus-update-activation-environment --systemd --all")
 
   local home = os.getenv("HOME")
-  local bootc = regular_file_exists(os.getenv("ANARCHY_PATH") .. "/build-id")
-  if bootc then
-    hl.exec_cmd("anarchy-theme-ensure --notify")
-  elseif not home or not regular_file_exists(home .. "/.local/state/anarchy/done/first-run-user") then
+  hl.exec_cmd("anarchy-theme-ensure --notify")
+  if not home or not regular_file_exists(home .. "/.local/state/anarchy/done/first-run-user") then
     hl.exec_cmd("anarchy-provision-first-run")
   end
 

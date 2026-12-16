@@ -134,6 +134,8 @@ check "one Quickshell per login" one_shell
 check "UWSM publishes the Anarchy session environment" session_env
 check "FileChooser and ScreenCast portals answer" wait_for 30 portals_answer
 check "the password login unlocks Secret Service" keyring_unlocked
+check "first login finishes Anarchy's first-run" wait_for 90 session_vm \
+  bash -c 'test -e "$HOME/.local/state/anarchy/done/first-run-user"'
 check "the session runs Anarchy's always-on user services" wait_for 30 session_vm \
   systemctl --user is-active --quiet anarchy-sleep-lock.service anarchy-fcitx5.service anarchy-crash-watch.service
 expect "the desktop starts the notification service" wait_for 30 session_vm anarchy-notification-wait 2

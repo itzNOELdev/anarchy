@@ -95,10 +95,12 @@ Interactive shells then take `$ANARCHY_PATH/bin` back off `PATH` (`default/shell
 
 Triggered once per user on first graphical login (`default/hypr/autostart.lua` + `anarchy-provision-next-boot`) until `~/.local/state/anarchy/done/first-run-user` is recorded by `anarchy-done`:
 
-- `default/first-run/enable-user-units.sh` — enables and starts shipped user units (`bt-agent`, `peltd`, `anarchy-sleep-lock`, `anarchy-recover-internal-monitor`, `anarchy-fcitx5.service`, `anarchy-crash-watch.service`, `anarchy-clock-resync.timer`).
-- `default/first-run/ssh-agent.sh`, `gnome-theme.sh`, `gtk-primary-paste.sh`, `gtk-window-buttons.sh`, `audio-tuning.sh`, `camera-tuning.sh` — user desktop settings and hardware tuning that require an active session or D-Bus/dconf.
+- `anarchy-input-method configure --defaults` — the Fcitx engine the console keymap implies, and Anarchy's input defaults.
+- `default/first-run/ssh-agent.sh`, `audio-tuning.sh`, `camera-tuning.sh` — the TPM SSH agent where there is a TPM, and hardware tuning that needs a running session.
 - `anarchy-theme-set-splash` — updates splash colors cleanly when permitted.
 - `default/first-run/welcome.sh`, `wifi.sh` — welcome toast and online setup prompts (`setup-agent.hook`, `setup-fingerprint.hook`).
+
+The image enables the always-on user units for every account (`images/Containerfile`) and sets the GNOME and GTK defaults through dconf (`etc/dconf/db/local.d/`), so first-run doesn't.
 
 Completion markers live under `~/.local/state/anarchy/done/` (`anarchy-done check|mark|ensure <name>`).
 
