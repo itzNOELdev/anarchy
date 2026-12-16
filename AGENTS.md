@@ -162,7 +162,7 @@ test entry points:
 The tests run on Anarchy only, and always test this checkout: the runners and `base-test.sh` refuse to start anywhere else. On another machine, run them in the Anarchy image or in an Anarchy VM:
 
 - `test/in-image <command>` runs a command inside the Anarchy image with podman, e.g. `test/in-image test/all` or `test/in-image bash test/shell.d/<area>-test.sh`. There is no desktop session there, so the tests that need one skip.
-- `test/bootc-vm <image> <out-dir> suites` runs `./test/all` in a booted Anarchy desktop, the tests that need a compositor included.
+- `test/bootc-vm <image> <out-dir> suites` runs `./test/all` in a booted Anarchy desktop, the tests that need a compositor included. CI runs it on every push.
 
 How to run them without wasting runs:
 
