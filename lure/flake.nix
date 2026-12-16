@@ -16,13 +16,13 @@
     in
     {
       packages = eachSystem (system: {
-        hyprland-preview-share-picker = pkgsFor.${system}.callPackage ./package.nix { inherit rev; };
-        default = self.packages.${system}.hyprland-preview-share-picker;
+        lure = pkgsFor.${system}.callPackage ./package.nix { inherit rev; };
+        default = self.packages.${system}.lure;
       });
 
       devShells = eachSystem (system: {
         default = pkgsFor.${system}.callPackage ./shell.nix {
-          inherit (self.packages.${system}) hyprland-preview-share-picker;
+          inherit (self.packages.${system}) lure;
         };
       });
 
@@ -30,8 +30,8 @@
         default = {
           type = "app";
           program = "${
-            self.packages.${system}.hyprland-preview-share-picker
-          }/bin/hyprland-preview-share-picker";
+            self.packages.${system}.lure
+          }/bin/lure";
         };
       });
 

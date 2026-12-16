@@ -5,14 +5,14 @@
 #  The picker xdg-desktop-portal-hyprland opens in Anarchy, showing a preview
 #  of each window and monitor. Built from the lure folder of the Anarchy repo
 #  at the pinned commit; lure is Anarchy's copy of hyprland-preview-share-picker
-#  and keeps its package name.
+#  and replaces that package where it is installed.
 # =============================================================================
 set -euo pipefail
 
 # shellcheck source=/dev/null # lib.sh from ferret-linux/packages, which its runner passes in
 source "${FERRET_LIB:?}"
 
-NAME=hyprland-preview-share-picker
+NAME=lure
 
 if [[ $MODE == "build" ]]; then
     rm -rf /root
@@ -58,6 +58,8 @@ Summary:        Screen-share picker with window previews for Hyprland
 License:        MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/lure
 Requires:       xdg-desktop-portal-hyprland
+# Its name before Anarchy renamed it; no other release of that name follows.
+Obsoletes:      hyprland-preview-share-picker <= ${VERSION}
 
 %description
 A picker for xdg-desktop-portal-hyprland that shows a live preview of every

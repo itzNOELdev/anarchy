@@ -4,7 +4,7 @@ use app::App;
 use clap::Parser;
 use cli::Cli;
 use config::Config;
-use hyprland_preview_share_picker_lib::toplevel::Toplevel;
+use lure_lib::toplevel::Toplevel;
 use log::LevelFilter;
 use schemars::r#gen::SchemaSettings;
 

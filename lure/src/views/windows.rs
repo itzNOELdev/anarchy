@@ -4,9 +4,9 @@ use glib::clone;
 use glib::variant::ToVariant;
 use gtk4::prelude::{BoxExt, EventControllerExt, FlowBoxChildExt, WidgetExt};
 use gtk4::{Box, FlowBox, FlowBoxChild, GestureClick, Label, Picture, ScrolledWindow};
-use hyprland_preview_share_picker_lib::frame::FrameManager;
-use hyprland_preview_share_picker_lib::image::Image;
-use hyprland_preview_share_picker_lib::toplevel::Toplevel;
+use lure_lib::frame::FrameManager;
+use lure_lib::image::Image;
+use lure_lib::toplevel::Toplevel;
 use tokio::sync::oneshot::{Receiver, Sender};
 use wayland_client::Connection;
 

@@ -5,8 +5,8 @@ use glib::clone;
 use glib::variant::ToVariant;
 use gtk4::prelude::{BoxExt, ButtonExt, EventControllerExt, FixedExt, WidgetExt, WidgetExtManual};
 use gtk4::{Box, Button, Fixed, GestureClick, Label, Picture, ScrolledWindow};
-use hyprland_preview_share_picker_lib::image::Image;
-use hyprland_preview_share_picker_lib::output::{Output, OutputManager};
+use lure_lib::image::Image;
+use lure_lib::output::{Output, OutputManager};
 use tokio::sync::oneshot::{Receiver, Sender};
 use wayland_client::Connection;
 

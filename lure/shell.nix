@@ -5,12 +5,12 @@
   rustfmt,
   clippy,
   rust-analyzer-unwrapped,
-  hyprland-preview-share-picker,
+  lure,
   rustPlatform,
 }:
 mkShell {
   name = "rust";
-  inputsFrom = [ hyprland-preview-share-picker ];
+  inputsFrom = [ lure ];
 
   packages = [
     rustc

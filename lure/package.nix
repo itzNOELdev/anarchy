@@ -12,7 +12,7 @@ let
   cargoToml = lib.importTOML ./Cargo.toml;
 in
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "hyprland-preview-share-picker";
+  pname = "lure";
 
   version = "${cargoToml.package.version}-${rev}";
 
@@ -44,7 +44,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoLock.lockFile = ./Cargo.lock;
 
   meta = {
-    homepage = "https://github.com/WhySoBad/hyprland-preview-share-picker";
+    homepage = "https://github.com/itzNOELdev/anarchy/tree/main/lure";
     license = lib.licenses.mit;
     maintainers = lib.maintainers.faukah;
   };

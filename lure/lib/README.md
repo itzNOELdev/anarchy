@@ -1,4 +1,4 @@
-# hyprland-preview-share-picker-lib
+# lure-lib
 
 This project contains the code for everything related to communication with the hyprland server.
 
@@ -7,7 +7,7 @@ This project contains the code for everything related to communication with the 
 You can add the library to your project using the following line in the `Cargo.toml` file:
 ```toml
 [dependencies]
-hyprland-preview-share-picker-lib = { git = "https://github.com/WhySoBad/hyprland-preview-share-picker" }
+lure-lib = { path = "../lib" }
 ```
 
 If you want to use monitor transformations it's recommended to enable the `hyprland-rs` feature flag which is disabled by default.
@@ -18,7 +18,7 @@ Using this library it's very easy to capture frames using the `hyprland-toplevel
 
 ```rust
 use wayland_client::Connection;
-use hyprland_preview_share_picker_lib::*;
+use lure_lib::*;
 
 // window handle as returned by `hyprctl clients -j` in the `address` field
 const WINDOW_HANDLE: u64 = 0x5713073a6a20;

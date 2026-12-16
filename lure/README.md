@@ -1,149 +1,25 @@
-# hyprland-preview-share-picker
+# lure
 
-<div align="center" justify="center">
-  <img width="90%" src="https://github.com/user-attachments/assets/0172f531-08b5-48c7-b167-32c6ce6535e8" />
-</div>
-<div align="center">
-    <i>the screenshot was made using a custom stylesheet, the widgets use the gtk theme per default <sup><a href="#customization">[1]</a></sup></i>
-</div>
+lure is Anarchy's screen-share picker. When an app asks to share your screen, xdg-desktop-portal-hyprland opens it to show a live preview of every window and monitor, and you pick what to share.
 
-## Installation
+It is a soft fork of [WhySoBad/hyprland-preview-share-picker](https://github.com/WhySoBad/hyprland-preview-share-picker), mirrored untouched as `itzNOELdev/hyprland-preview-share-picker-fork`. Anarchy builds it into the `lure` RPM from the commit `packaging/pins` names; its recipe is `packaging/build.sh`.
 
-### Using pacman
-
-On Arch-based systems, the easiest and recommended way to install the share picker is using the offical [hyprland-preview-share-picker-git](https://aur.archlinux.org/packages/hyprland-preview-share-picker-git) AUR-package.
-
-Alternatively, the following `PKGBUILD` can be used to build and install the package locally. Simply copy the `PKGBUILD` source to an empty directory on your system and install the package and all it's dependencies using `makepkg -si`
-
-<details>
-<summary><b>PKGBUILD source</b></summary>
+## Building
 
 ```bash
-pkgname="hyprland-preview-share-picker-git"
-pkgver=v0.1.0
-pkgrel=1
-pkgdesc="An alternative share picker for hyprland with window and monitor previews"
-arch=('x86_64' 'aarch64')
-url="https://github.com/WhySoBad/hyprland-preview-share-picker"
-license=(MIT)
-depends=('gtk4' 'gtk4-layer-shell' 'xdg-desktop-portal-hyprland' 'hyprland')
-makedepends=('cargo' 'git')
-optdepends=(
-  'slurp: default tool for selecting share regions'
-)
-source=("$pkgname::git+https://github.com/WhySoBad/hyprland-preview-share-picker")
-md5sums=('SKIP')
-
-pkgver() {
-    cd "$pkgname"
-    git describe --long --abbrev=7 --tags | sed -E 's/^[^0-9]*//;s/([^-]*-g)/r\1/;s/-/./g'
-}
-
-prepare() {
-    cd "$pkgname"
-    git submodule init
-    git config submodule.subprojects/lib.url "$srcdir/lib"
-    git -c protocol.file.allow=always submodule update
-
-    export RUSTUP_TOOLCHAIN=nightly
-    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
-}
-
-build() {
-    cd "$pkgname"
-
-    export RUSTUP_TOOLCHAIN=stable
-    export CARGO_TARGET_DIR=target
-
-    cargo build --frozen --release
-
-    ./target/release/hyprland-preview-share-picker schema > schema.json
-}
-
-package() {
-    cd "$pkgname"
-
-    install -Dm0755 -T "target/release/hyprland-preview-share-picker" "$pkgdir/usr/bin/hyprland-preview-share-picker"
-
-    install -dm0755 "$pkgdir/usr/share/hyprland-preview-share-picker"
-    install -Dm0644 "schema.json" "$pkgdir/usr/share/hyprland-preview-share-picker"
-}
-```
-
-</details>
-
-### Using Nix
-
-To install this project using Nix:
-
-```nix
-inputs = {
-  hyprland-preview-share-picker = {
-    url = "github:WhySoBad/hyprland-preview-share-picker";
-    # You may optionally override the nixpkgs input to save space.
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-};
-```
-
-```nix
-{ inputs, ... }:
-{
-  environment.systemPackages = [
-    inputs.hyprland-preview-share-picker.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
-}
-```
-
-To build this project using Nix:
-
-```bash
-nix build .?submodules=1
-```
-
-To run this project using Nix:
-
-```bash
-nix run .?submodules=1
-```
-
-### Building yourself
-
-The following dependencies are needed:
-- gtk4
-- gtk4-layer-shell
-- xdg-desktop-portal-hyprland (xdg-desktop-portal-hyprland-git)
-- hyprland (hyprland-git)
-
-> Depending on your distribution the names may differ, the above names are for the Arch and AUR packages
-
-The project is built using the rust nightly toolchain, make sure you're using it for this build.
-
-```bash
-# clone the repository with it's submodules
-git clone --recursive https://github.com/WhySoBad/hyprland-preview-share-picker
-
-cd ./hyprland-preview-share-picker
-
-# build the optimized release binary
 cargo build --release
 ```
-The built binary is now available in the `target/release/hyprland-preview-share-picker` directory. If you want to install it directly using
-cargo you can use the following command. However, make sure the cargo binary directory is added to your path:
 
-```bash
-# install the package into your cargo binary directory
-cargo install --path .
-```
+The binary is `target/release/lure`.
 
 ## Usage
 
-Once installed, you need to change the [xdg-desktop-portal-hyprland screencopy configuration](https://wiki.hyprland.org/Hypr-Ecosystem/xdg-desktop-portal-hyprland/#category-screencopy) to use the `hyprland-preview-share-picker` binary as picker:
+Once installed, you need to change the [xdg-desktop-portal-hyprland screencopy configuration](https://wiki.hyprland.org/Hypr-Ecosystem/xdg-desktop-portal-hyprland/#category-screencopy) to use the `lure` binary as picker:
 
 ```ini
 # ~/.config/hypr/xdph.conf
 screencopy {
-  custom_picker_binary = hyprland-preview-share-picker
+  custom_picker_binary = lure
 }
 ```
 
@@ -151,7 +27,7 @@ After changing the config the portal needs to be restarted.
 
 ## Configuration
 
-The default configuration path is `$XDG_CONFIG_DIR/hyprland-preview-share-picker/config.yaml` with a fallback to `~/.config/hyprland-preview-share-picker/config.yaml`.
+The default configuration path is `~/.config/lure/config.yaml`.
 The configuration path can be overwritten using the `-c/--config` cli argument.
 
 Below is a configuration file with all fields and their default values:

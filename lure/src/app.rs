@@ -14,7 +14,7 @@ use gtk4::{
     STYLE_PROVIDER_PRIORITY_APPLICATION, Widget,
 };
 use gtk4_layer_shell::*;
-use hyprland_preview_share_picker_lib::toplevel::Toplevel;
+use lure_lib::toplevel::Toplevel;
 use rsass::{compile_scss, output};
 use wayland_client::Connection;
 
@@ -24,7 +24,7 @@ use crate::views::outputs::OutputsView;
 use crate::views::region::RegionView;
 use crate::views::windows::WindowsView;
 
-const APP_ID: &str = "ch.wysbd.hyprland-preview-share-picker";
+const APP_ID: &str = "org.anarchy.lure";
 
 pub struct App {
     gtk_app: Application,

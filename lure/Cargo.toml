@@ -1,8 +1,8 @@
 [package]
-name = "hyprland-preview-share-picker"
+name = "lure"
 version = "0.3.1"
 edition = "2024"
-description = "An alternative share picker for hyprland with window and monitor previews"
+description = "Anarchy's screen-share picker for Hyprland, with window and monitor previews"
 
 [dependencies]
 chrono = "0.4.39"
@@ -12,7 +12,7 @@ env_logger = "0.11.6"
 glib = "0.20.7"
 gtk4 = { version = "0.9.5", features = ["v4_8"] }
 gtk4-layer-shell = "0.4.0"
-hyprland-preview-share-picker-lib = { path = "./lib" }
+lure-lib = { path = "./lib" }
 image = "0.25.5"
 log = "0.4.25"
 regex = "1.11.1"
