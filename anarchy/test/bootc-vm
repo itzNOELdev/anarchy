@@ -3,6 +3,10 @@
 # Usage: test/bootc-vm <image-ref> <out-dir> [test names, e.g. session]
 # The image may be in the caller's or root's Podman store. Image Builder
 # needs rootful Podman. Logs and screenshots are kept in out-dir.
+# With VM_SWITCH_FROM set to another image (a stock Mink image), the disk is
+# built from that one instead, and the guest runs `bootc switch <image-ref>`
+# and reboots into it before the tests: image-ref must then be a registry
+# reference the guest can pull.
 
 set -euo pipefail
 
@@ -67,8 +71,11 @@ else
   firmware_vars=$firmware_dir/OVMF_VARS.4m.fd
 fi
 
+switch_from=${VM_SWITCH_FROM:-}
+disk_image=${switch_from:-$image}
+
 state=$(mktemp -d "${VM_STATE_DIR:-/var/tmp}/bootc-vm.XXXXXX")
-build_image=$image
+build_image=$disk_image
 imported_image=
 qemu_pid=
 capture_pid=
@@ -129,18 +136,18 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if podman image exists "$image"; then
-  local_id=$(podman image inspect --format '{{.Id}}' "$image")
-  root_id=$("${root_podman[@]}" image inspect --format '{{.Id}}' "$image" 2>/dev/null || true)
+if podman image exists "$disk_image"; then
+  local_id=$(podman image inspect --format '{{.Id}}' "$disk_image")
+  root_id=$("${root_podman[@]}" image inspect --format '{{.Id}}' "$disk_image" 2>/dev/null || true)
   if [[ $local_id != "$root_id" ]]; then
     build_image="localhost/anarchy-bootc-vm:${state##*.}"
-    skopeo copy "containers-storage:$image" "docker-archive:$state/image.tar:$build_image" >"$out/import.log" 2>&1
+    skopeo copy "containers-storage:$disk_image" "docker-archive:$state/image.tar:$build_image" >"$out/import.log" 2>&1
     "${root_podman[@]}" load --input "$state/image.tar" >>"$out/import.log" 2>&1
     imported_image=$build_image
     rm -- "$state/image.tar"
   fi
-elif ! "${root_podman[@]}" image exists "$image"; then
-  echo "test/bootc-vm: image $image is missing or rootful Podman is unavailable" >&2
+elif ! "${root_podman[@]}" image exists "$disk_image"; then
+  echo "test/bootc-vm: image $disk_image is missing or rootful Podman is unavailable" >&2
   exit 1
 fi
 
@@ -302,6 +309,31 @@ if ! wait_for 300 ssh_vm true; then
   qmp screenshot "$out/boot-failure.png" || true
   echo "test/bootc-vm: guest did not reach SSH (see $out/serial.log)" >&2
   exit 1
+fi
+
+if [[ -n $switch_from ]]; then
+  echo "test/bootc-vm: switching from $switch_from to $image (see $out/switch.log)"
+  if ! root_vm bootc switch "$image" >"$out/switch.log" 2>&1; then
+    echo "test/bootc-vm: bootc switch failed (see $out/switch.log)" >&2
+    exit 1
+  fi
+  old_boot=$(ssh_vm cat /proc/sys/kernel/random/boot_id)
+  root_vm systemctl --no-block reboot || true
+  booted_again() {
+    local boot
+    boot=$(ssh_vm cat /proc/sys/kernel/random/boot_id 2>/dev/null) && [[ $boot != "$old_boot" ]]
+  }
+  if ! wait_for 600 booted_again; then
+    qmp screenshot "$out/switch-failure.png" || true
+    echo "test/bootc-vm: guest did not come back after the switch (see $out/serial.log)" >&2
+    exit 1
+  fi
+  booted=$(root_vm bootc status --format json | jq -r .status.booted.image.image.image)
+  if [[ $booted != "$image" ]]; then
+    echo "test/bootc-vm: guest booted $booted after the switch, not $image" >&2
+    exit 1
+  fi
+  echo "ok - switched from $switch_from to $image"
 fi
 
 # The SSH administrator stays separate from the unprivileged desktop user.
