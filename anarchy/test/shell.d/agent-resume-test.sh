@@ -57,6 +57,8 @@ SH
 
 cat >"$mock_bin/anarchy-launch-tui" <<'SH'
 #!/bin/bash
+# %q spells ◆ as $'\342...' outside a UTF-8 locale; record it the same anywhere.
+export LC_ALL=C.UTF-8
 {
   printf 'PWD=%s\n' "$PWD"
   printf 'ARGS='
