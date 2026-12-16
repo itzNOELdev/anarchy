@@ -120,7 +120,9 @@ hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "auto", scale =
 
 List monitors and supported modes: `hyprctl monitors all`
 
-For text size, read `anarchy display text size` before and after setting it with `anarchy display text size <size>`, then check the affected app. A running Foot instance picks up the change when relaunched. For whole-display scale, read the active output with `anarchy hyprland monitor scaling --monitor <name>`, add `up` for a supported step up, then query the same output again.
+For text size, read `anarchy display text size` before and after setting it with `anarchy display text size <size>`, then check the affected app. A running Foot instance picks up the change when relaunched.
+
+For whole-display scale, read the active output with `anarchy hyprland monitor scaling --monitor <name>`. With panel settings enabled, add `up` for a supported step up. The setter can apply the scale live even if the save failed. Match the last tab-separated field in `${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/monitors/settings` against `anarchy-hyprland-monitor-identity <name>` and confirm the third field on that line is the new scale. With `anarchy_monitor_panel_settings = false`, edit the output's rule directly in `monitors.lua` and skip the setter. In both cases, run `hyprctl reload` and query the same output again.
 
 ## Window Rules
 
