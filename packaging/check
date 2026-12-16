@@ -1,0 +1,53 @@
+#!/bin/bash
+#
+# packaging/check
+#
+# Checks packaging/pins: every line is `<folder> <40-hex commit>` or a
+# comment, no folder twice, every commit is in HEAD's history and has the
+# folder's packaging/build.sh, and every folder with a recipe at HEAD is
+# pinned.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+pins=packaging/pins
+
+errors=0
+fail() {
+  echo "packaging/check: $*" >&2
+  errors=$((errors + 1))
+}
+
+declare -A seen=()
+number=0
+while IFS= read -r line || [[ -n $line ]]; do
+  number=$((number + 1))
+  [[ $line =~ ^[[:space:]]*(#|$) ]] && continue
+  if ! [[ $line =~ ^([a-z0-9-]+)\ ([0-9a-f]{40})$ ]]; then
+    fail "$pins line $number is not '<folder> <40-hex commit>': $line"
+    continue
+  fi
+  folder=${BASH_REMATCH[1]}
+  commit=${BASH_REMATCH[2]}
+  if [[ -n ${seen[$folder]:-} ]]; then
+    fail "$pins line $number pins $folder again (first on line ${seen[$folder]})"
+    continue
+  fi
+  seen[$folder]=$number
+  if ! git merge-base --is-ancestor "$commit" HEAD 2>/dev/null; then
+    fail "$pins line $number: $commit is not in HEAD's history"
+  elif ! git cat-file -e "$commit:$folder/packaging/build.sh" 2>/dev/null; then
+    fail "$pins line $number: $folder/packaging/build.sh does not exist at $commit"
+  fi
+done < "$pins"
+
+for folder in $(git ls-tree --name-only -d HEAD); do
+  if git cat-file -e "HEAD:$folder/packaging/build.sh" 2>/dev/null && [[ -z ${seen[$folder]:-} ]]; then
+    fail "$folder has packaging/build.sh but no line in $pins; run packaging/pin $folder"
+  fi
+done
+
+if ((errors > 0)); then
+  exit 1
+fi
+echo "packaging/check: ${#seen[@]} pins ok"

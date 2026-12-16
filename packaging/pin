@@ -1,0 +1,72 @@
+#!/bin/bash
+#
+# packaging/pin <folder>... | --all
+#
+# Pins each named app folder (every folder with a packaging/build.sh, for
+# --all) to HEAD in packaging/pins, the list ferret-linux/packages builds
+# Anarchy's apps from. Commit the result and push to ship the apps.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+pins=packaging/pins
+
+usage() {
+  echo "usage: packaging/pin <folder>... | --all" >&2
+  exit 2
+}
+
+recipe_folders() {
+  local folder
+  for folder in $(git ls-tree --name-only -d HEAD); do
+    if git cat-file -e "HEAD:$folder/packaging/build.sh" 2>/dev/null; then
+      echo "$folder"
+    fi
+  done
+}
+
+(($# > 0)) || usage
+if [[ $1 == "--all" ]]; then
+  (($# == 1)) || usage
+  mapfile -t folders < <(recipe_folders)
+else
+  folders=("$@")
+fi
+
+head=$(git rev-parse HEAD)
+for folder in "${folders[@]}"; do
+  if ! git cat-file -e "HEAD:$folder/packaging/build.sh" 2>/dev/null; then
+    echo "packaging/pin: $folder has no committed packaging/build.sh" >&2
+    exit 1
+  fi
+  if [[ -n $(git status --porcelain -- "$folder") ]]; then
+    echo "packaging/pin: $folder has uncommitted changes; commit them first" >&2
+    exit 1
+  fi
+done
+
+declare -A pin=()
+comments=()
+if [[ -f $pins ]]; then
+  while IFS= read -r line; do
+    if [[ $line =~ ^([a-z0-9-]+)\ ([0-9a-f]{40})$ ]]; then
+      pin[${BASH_REMATCH[1]}]=${BASH_REMATCH[2]}
+    else
+      comments+=("$line")
+    fi
+  done < "$pins"
+fi
+for folder in "${folders[@]}"; do
+  pin[$folder]=$head
+done
+
+{
+  if ((${#comments[@]} > 0)); then
+    printf '%s\n' "${comments[@]}"
+  fi
+  for folder in "${!pin[@]}"; do
+    echo "$folder ${pin[$folder]}"
+  done | LC_ALL=C sort
+} > "$pins.new"
+mv "$pins.new" "$pins"
+echo "pinned ${folders[*]} at ${head:0:12}"

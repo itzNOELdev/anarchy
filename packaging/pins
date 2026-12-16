@@ -1,0 +1,17 @@
+# The commit each of Anarchy's apps is packaged from, one `<folder> <commit>`
+# line per folder with a packaging/build.sh. ferret-linux/packages builds
+# each app from its folder at that commit, and rebuilds it when the folder's
+# contents change. Update a line with `packaging/pin <folder>` (or `--all`)
+# after committing the app's change, then commit and push this file.
+albino 51350051eaa08600f9169464273a404d1c09753f
+burrow 51350051eaa08600f9169464273a404d1c09753f
+collar 51350051eaa08600f9169464273a404d1c09753f
+den 51350051eaa08600f9169464273a404d1c09753f
+kit 51350051eaa08600f9169464273a404d1c09753f
+lure 51350051eaa08600f9169464273a404d1c09753f
+nvim 51350051eaa08600f9169464273a404d1c09753f
+pelt 51350051eaa08600f9169464273a404d1c09753f
+rouse 51350051eaa08600f9169464273a404d1c09753f
+snare 51350051eaa08600f9169464273a404d1c09753f
+stash 51350051eaa08600f9169464273a404d1c09753f
+warren 51350051eaa08600f9169464273a404d1c09753f

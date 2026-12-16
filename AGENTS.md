@@ -18,12 +18,15 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | `stash/` | The file manager (C++/Qt), soft fork of `omacom/folio` |
 | `warren/` | Remote desktop for Hyprland (Rust), soft fork of `omacom/gliff` |
 | `nvim/` | Anarchy's Neovim setup (LazyVim), built into the `anarchy-nvim` RPM |
+| `packaging/` | The commit each app is packaged from (`pins`), and the `pin` and `check` commands for it |
 | `docs/` | Repository-wide documents: the plans and specs under `docs/superpowers/` and the Omarchy porting inventory |
 | `.github/` | CI |
 
 Every path in the rest of this guide is relative to `anarchy/` unless it starts at the repository root. Run the tests from there (`cd anarchy && ./test/all`).
 
-Each forked project's upstream is mirrored, untouched, as `itzNOELdev/<upstream-name>-fork` on GitHub, so its page shows how far Anarchy's copy is behind; the mirrors are never committed to. Changes are made in the project's folder here, and its RPM is built by `ferret-linux/packages`.
+Each forked project's upstream is mirrored, untouched, as `itzNOELdev/<upstream-name>-fork` on GitHub, so its page shows how far Anarchy's copy is behind; the mirrors are never committed to. Changes are made in the project's folder here. Each app's package recipe sits beside its code as `<folder>/packaging/build.sh`, and `ferret-linux/packages` builds the RPM from the commit `packaging/pins` names for that folder.
+
+To ship an app, commit the change, run `packaging/pin <folder>`, then commit `packaging/pins` and push. The push starts the package build, which rebuilds only apps whose folder changed since the last pin.
 
 # Task Guides
 

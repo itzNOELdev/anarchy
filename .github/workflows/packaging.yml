@@ -1,0 +1,52 @@
+name: Packaging
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test pin and check
+        run: packaging/test
+      - name: Check the pins
+        run: packaging/check
+
+  # A pushed pins change is what ships Anarchy's apps: start the package build
+  # rather than waiting for its schedule.
+  dispatch:
+    name: start the package build
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Dispatch ferret-linux/packages
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGES_DISPATCH_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # An unknown BEFORE (a new branch) counts as changed.
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
+            git diff --quiet "$BEFORE" HEAD -- packaging/pins; then
+            echo "packaging/pins did not change"
+          elif [[ -z $GH_TOKEN ]]; then
+            echo "::notice::PACKAGES_DISPATCH_TOKEN is not set; the package build picks the new pins up on its schedule"
+          else
+            gh workflow run build.yml -R ferret-linux/packages
+          fi

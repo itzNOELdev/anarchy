@@ -1,0 +1,95 @@
+#!/bin/bash
+#
+# Tests packaging/pin and packaging/check in a throwaway repository with two
+# app folders. Needs only git and bash.
+
+set -euo pipefail
+
+HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+failures=0
+ok() { echo "ok - $1"; }
+not_ok() {
+  echo "not ok - $1"
+  failures=$((failures + 1))
+}
+expect() {
+  local name=$1
+  shift
+  if "$@" >"$WORK/out" 2>&1; then ok "$name"; else not_ok "$name"; sed 's/^/# /' "$WORK/out"; fi
+}
+refuse() {
+  local name=$1
+  shift
+  if "$@" >"$WORK/out" 2>&1; then not_ok "$name"; else ok "$name"; fi
+}
+
+repo=$WORK/repo
+git init -q -b main "$repo"
+cd "$repo"
+git config user.email test@example.invalid
+git config user.name test
+mkdir -p packaging a/packaging b/packaging
+cp "$HERE/pin" "$HERE/check" packaging/
+printf '# header\n' > packaging/pins
+echo 'echo a' > a/packaging/build.sh
+echo 'echo b' > b/packaging/build.sh
+git add -A
+git commit -qm one
+first=$(git rev-parse HEAD)
+echo 'echo a2' > a/packaging/build.sh
+git commit -qam two
+head=$(git rev-parse HEAD)
+
+expect "pin a writes HEAD for a" packaging/pin a
+[[ $(grep -c . packaging/pins) == 2 && $(grep '^a ' packaging/pins) == "a $head" ]] &&
+  ok "pins holds the header and a's line only" || not_ok "pins holds the header and a's line only"
+
+echo dirty >> a/file
+cp packaging/pins "$WORK/before"
+refuse "pin refuses a folder with uncommitted changes" packaging/pin a
+cmp -s packaging/pins "$WORK/before" && ok "a refused pin leaves pins unchanged" || not_ok "a refused pin leaves pins unchanged"
+rm a/file
+
+expect "pin --all pins every folder with a recipe" packaging/pin --all
+[[ $(grep '^b ' packaging/pins) == "b $head" && $(head -1 packaging/pins) == "# header" ]] &&
+  ok "pin --all keeps the header and adds b" || not_ok "pin --all keeps the header and adds b"
+git commit -qam pins
+expect "check passes on a good file" packaging/check
+
+good=$(cat packaging/pins)
+printf '%s\nb nothex\n' "$(grep -v '^b ' <<<"$good")" > packaging/pins
+refuse "check fails on a malformed line" packaging/check
+grep -q "line 3" "$WORK/out" && ok "the failure names the line" || not_ok "the failure names the line"
+
+git checkout -q -- packaging/pins
+git checkout -q -b other "$first"
+echo 'echo other' > b/packaging/build.sh
+git commit -qam other
+other=$(git rev-parse HEAD)
+git checkout -q main
+sed "s/^b .*/b $other/" <<<"$good" > packaging/pins
+refuse "check fails on a commit HEAD does not contain" packaging/check
+
+git rm -q b/packaging/build.sh
+git commit -qm "drop b's recipe"
+gone=$(git rev-parse HEAD)
+mkdir -p b/packaging
+echo 'echo b' > b/packaging/build.sh
+git add b
+git commit -qm "b's recipe back"
+sed "s/^b .*/b $gone/" <<<"$good" > packaging/pins
+refuse "check fails on a pinned commit without the recipe" packaging/check
+
+grep -v '^b ' <<<"$good" > packaging/pins
+refuse "check fails on a recipe folder with no pin" packaging/check
+
+printf '%s\n%s\n' "$good" "$(grep '^a ' <<<"$good")" > packaging/pins
+refuse "check fails on a duplicated key" packaging/check
+
+if ((failures > 0)); then
+  echo "# $failures failed"
+  exit 1
+fi
