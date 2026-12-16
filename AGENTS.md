@@ -11,6 +11,7 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | `den/` | The Settings app (C++/Qt), soft fork of `ipkalid/omarchy-settings` |
 | `dook/` | Terminal text effects (Rust) that burrow draws with, soft fork of `omacom/ttfx` |
 | `kit/` | Tiny mode's background, launcher and status bar (C), soft forks of `omacom/omarchy-tiny-*` |
+| `lure/` | The screen-share picker (Rust), soft fork of `WhySoBad/hyprland-preview-share-picker` |
 | `pelt/` | The video wallpaper engine (C), soft fork of `omacom/owe` |
 | `rouse/` | The native boot splash and disk unlock (C), soft fork of `omacom/omarchy-splashd` |
 | `snare/` | Screenshots, annotation and text recognition (C++/Qt), soft fork of `omacom/omasnap` |
