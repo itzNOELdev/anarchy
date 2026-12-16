@@ -29,6 +29,7 @@ User-installed plugins live alongside these conceptually but on disk under
 | Network       | `anarchy.network`         | `bar-widget`            | `panels/network/Panel.qml`            |
 | Power         | `anarchy.power`           | `bar-widget`            | `panels/power/Panel.qml`              |
 | Tailscale     | `anarchy.tailscale`       | `bar-widget`            | `panels/tailscale/Panel.qml`          |
+| Sniff         | `anarchy.sniff`           | `bar-widget`            | `panels/sniff/BarWidget.qml`          |
 | Agents   | `anarchy.agents`     | `bar-widget`            | `agents/Panel.qml`               |
 | Weather       | `anarchy.weather`         | `bar-widget`            | `panels/weather/BarWidget.qml`        |
 | Media         | `anarchy.media`           | `service`, `bar-widget` | `services/media/Service.qml`, `services/media/BarWidget.qml` |

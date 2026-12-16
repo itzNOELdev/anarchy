@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "anarchy.sniff",
+  "name": "Sniff",
+  "version": "1.0.0",
+  "author": "Anarchy",
+  "license": "MIT",
+  "description": "Find apps across workspaces, manage startup apps and user services, and inspect system performance from the bar.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Sniff",
+    "description": "System usage and task manager",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
