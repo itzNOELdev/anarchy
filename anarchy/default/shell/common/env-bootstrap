@@ -29,9 +29,14 @@ fi
 # directory is dropped wherever an older session left it. mise's shims go just
 # ahead of the system directories, as in the uwsm session, so a version pinned
 # with mise wins in login shells too while anything a parent put first stays first.
+# ~/.local/bin follows the shims, so what a user installs for themselves wins over
+# the machine's copy in /usr/local/bin or /usr/bin. Keep this order in sync with the
+# PAM PATH line in /etc/security/anarchy-ssh-env.conf, which covers SSH commands
+# that run no shell setup at all.
 anarchy_wrapper_dir="$HOME/.local/state/anarchy/agent-accounts/bin"
 anarchy_old_wrapper_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/command-wrappers/bin"
 anarchy_shims_dir="$HOME/.local/share/mise/shims"
+anarchy_local_dir="$HOME/.local/bin"
 anarchy_wrapper_path=$anarchy_wrapper_dir
 anarchy_shims_placed=0
 if [ -n "${PATH:-}" ]; then
@@ -39,10 +44,10 @@ if [ -n "${PATH:-}" ]; then
   while :; do
     anarchy_path_entry=${anarchy_remaining_path%%:*}
     case "$anarchy_path_entry" in
-      "$anarchy_wrapper_dir" | "$anarchy_old_wrapper_dir" | "$anarchy_shims_dir") ;;
+      "$anarchy_wrapper_dir" | "$anarchy_old_wrapper_dir" | "$anarchy_shims_dir" | "$anarchy_local_dir") ;;
       /usr/local/sbin | /usr/local/bin | /usr/sbin | /usr/bin | /sbin | /bin)
         if [ "$anarchy_shims_placed" = 0 ]; then
-          anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_shims_dir"
+          anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_shims_dir:$anarchy_local_dir"
           anarchy_shims_placed=1
         fi
         anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_path_entry"
@@ -56,10 +61,10 @@ if [ -n "${PATH:-}" ]; then
   done
 fi
 if [ "$anarchy_shims_placed" = 0 ]; then
-  anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_shims_dir"
+  anarchy_wrapper_path="$anarchy_wrapper_path:$anarchy_shims_dir:$anarchy_local_dir"
 fi
 PATH=$anarchy_wrapper_path
-unset anarchy_wrapper_dir anarchy_old_wrapper_dir anarchy_shims_dir anarchy_wrapper_path anarchy_shims_placed anarchy_remaining_path anarchy_path_entry
+unset anarchy_wrapper_dir anarchy_old_wrapper_dir anarchy_shims_dir anarchy_local_dir anarchy_wrapper_path anarchy_shims_placed anarchy_remaining_path anarchy_path_entry
 
 # ROCm installs that keep their commands in /opt/rocm/bin add it only for
 # login shells.
@@ -71,12 +76,5 @@ if [ -d /opt/rocm/bin ]; then
   esac
 fi
 
-# ~/.local/bin is appended, so system binaries keep precedence over it. Keep
-# this order in sync with the sshd PAM environment (docs/porting/system-setup.md), which
-# covers SSH commands that run no shell setup at all.
-case ":$PATH:" in
-  *":$HOME/.local/bin:"*) ;;
-  *) PATH="${PATH:+$PATH:}$HOME/.local/bin" ;;
-esac
 export PATH
 _ANARCHY_ENV_BOOTSTRAPPED=1

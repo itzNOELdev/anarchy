@@ -82,7 +82,7 @@ Optional hardware/platform integration files live under `/usr/share/anarchy-plat
 Single source of truth for `ANARCHY_PATH` and dev-link-aware `PATH`. It:
 
 - Sources `/etc/anarchy.conf` (written by `anarchy-dev-link`, removed by `anarchy-dev-unlink`) if readable; otherwise sets `ANARCHY_PATH=/usr/share/anarchy` so a stale inherited value does not linger.
-- Prepends `~/.local/state/anarchy/agent-accounts/bin` (dispatchers written by `anarchy-agent-account-dispatch` for installed CLI agents), Homebrew / Mise shims where initialized, `$ANARCHY_PATH/bin`, and appends `~/.local/bin`. SSH sessions receive matching environment entries via `/etc/security/anarchy-ssh-env.conf`.
+- Prepends `~/.local/state/anarchy/agent-accounts/bin` (dispatchers written by `anarchy-agent-account-dispatch` for installed CLI agents), Homebrew / Mise shims where initialized, `$ANARCHY_PATH/bin`, then `~/.local/bin` just ahead of the system directories, so what a user installs for themselves wins over a copy in `/usr/local/bin` or `/usr/bin`. SSH sessions receive matching environment entries via `/etc/security/anarchy-ssh-env.conf`.
 - Appends `/opt/rocm/bin` and sets `ROCM_PATH` when ROCm is present.
 
 Sourced by `/etc/profile.d/anarchy.sh` (Bash login shells, after `/etc/profile.d/zz-anarchy.sh`), `/etc/zsh-ferret-overrides` (interactive zsh on Mink OS), `/usr/share/uwsm/env.d/10-anarchy` (Hyprland session via UWSM), and `default/shell/common/rc`.
