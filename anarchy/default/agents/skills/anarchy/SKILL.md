@@ -59,9 +59,9 @@ Making something new has a skill of its own: `anarchy-make-theme`, `anarchy-make
 
 ## Critical Safety Rules
 
-For privileged commands, follow the Privilege Escalation rules below: `sudo` when a terminal is available for the password prompt, `pkexec` with a reason for its dialog when it is not. Do not wrap commands that already manage privilege elevation themselves.
+Before any action that interrupts the session, including sleep, locking in Tiny (which signs out and closes apps), restarting the shell, or audio recovery, tell the user what will happen and wait for their go-ahead.
 
-Run lock, logout, suspend, hibernate, shutdown, reboot, firmware reboot, or a Tiny switch that reboots only when the user authorizes the interruption. Explain that sleep can lock the full desktop or sign out of Tiny. Before locking in Tiny, explain that locking signs the user out and closes their apps, then get their go-ahead. Use `anarchy system tiny status` for diagnosis.
+For privileged commands, follow the Privilege Escalation rules below: `sudo` when a terminal is available for the password prompt, `pkexec` with a reason for its dialog when it is not. Do not wrap commands that already manage privilege elevation themselves.
 
 **For end-user customization tasks, NEVER modify anything in `/usr/share/anarchy/`** - but READING is safe and encouraged.
 
@@ -230,6 +230,12 @@ anarchy refresh hyprland                 # Reset the shipped Hyprland configs
 Follow the [backup and undo steps above](#before-editing-user-config) before running a reset.
 
 Back up existing files whose originals the reset may discard. Before `anarchy refresh shell`, save `~/.config/anarchy/shell.json` even if it matches the shipped default. The refresh can discard its own backup before bar defaults rewrite the file. Record whether `bar-glassy.lua` and `dock-glassy.lua` exist under `${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/toggles/hypr/` and save each one that exists. The bar reset and shell restart can change these toggles. Before `anarchy refresh hyprland`, save `~/.local/state/anarchy/toggles/hypr/flags.lua` if present, since the refresh overwrites it. Keep the backup paths printed by the refresh command for undo.
+
+## Verify Desktop Changes
+
+- Read the running value or observe the requested behavior in the desktop.
+- Read the saved setting and check that it matches the running state and the user's request.
+- Report any mismatch or check you could not make.
 
 ## System Commands
 

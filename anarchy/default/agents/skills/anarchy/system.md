@@ -51,13 +51,8 @@ anarchy network speedtest [down|up]
 anarchy bluetooth power <on|off|toggle>
 anarchy audio output switch                  # Next output, keeping mute
 anarchy audio input mute
-anarchy restart audio                        # Restarts audio services and interrupts playback
-anarchy restart bluetooth                    # Unblocks Bluetooth via rfkill
-anarchy restart wifi                         # Re-enables Wi-Fi and may drop the current connection
-anarchy restart trackpad                     # Rebinds supported drivers with sudo and can briefly interrupt input
+anarchy restart audio|bluetooth|wifi|trackpad   # When one gets stuck
 ```
-
-Before restarting audio, warn the user that recovery can cancel other pending user systemd jobs, reset USB audio devices with `sudo`, or clear saved WirePlumber USB defaults and routes. These are fallbacks for a failed restart or unresponsive PipeWire. Use a terminal where the user can respond to a sudo prompt.
 
 ## Security
 
