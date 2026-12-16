@@ -1,0 +1,19 @@
+#!/bin/bash
+# Sourced by the test runners and test/shell.d/base-test.sh. The tests check
+# this checkout against Anarchy's own system: its Fedora tools, its packages,
+# its session. Run anywhere else they check the wrong system, and the ones
+# that use the desktop would act on someone else's session, so they refuse.
+#
+# Anarchy's image marks itself with /usr/share/anarchy/build-id. test/in-image
+# runs a command inside the image.
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+  echo "source test/anarchy-only from a test runner; do not run it directly" >&2
+  exit 1
+fi
+
+if [[ ! -f /usr/share/anarchy/build-id ]]; then
+  echo "These tests run on Anarchy only. Run them in the Anarchy image instead:" >&2
+  echo "  test/in-image $0${*:+ $*}" >&2
+  exit 1
+fi

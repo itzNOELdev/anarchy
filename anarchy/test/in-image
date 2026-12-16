@@ -1,0 +1,50 @@
+#!/bin/bash
+
+# Runs a test command from this checkout inside the Anarchy image, so the
+# tests see Anarchy's Fedora tools and packages wherever they are started.
+#
+#   test/in-image <command> [args...]      e.g. test/in-image test/all
+#
+# The repository is mounted at /src and the command runs from /src/anarchy as
+# the calling user. There is no desktop session in the image: tests that need
+# one skip, and run in a booted Anarchy desktop through test/bootc-vm's suites
+# scenario instead.
+#
+# Env: ANARCHY_TEST_IMAGE (default ghcr.io/itznoeldev/anarchy:latest; CI passes
+# the image it just built).
+
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+repo=$(dirname -- "$ROOT")
+image=${ANARCHY_TEST_IMAGE:-ghcr.io/itznoeldev/anarchy:latest}
+
+if (( $# == 0 )); then
+  echo "Usage: test/in-image <command> [args...]" >&2
+  exit 1
+fi
+
+# A command named by its path on this machine runs from the same place in /src.
+command=$1
+shift
+if [[ $command == "$ROOT/"* ]]; then
+  command=${command#"$ROOT/"}
+fi
+
+tty=()
+if [[ -t 0 && -t 1 ]]; then
+  tty=(-it)
+fi
+
+# A private runtime directory and a UTF-8 locale, as a login gives them, and
+# an init as PID 1, so the tests' processes have the parents they have in a
+# session (some walk up their parents and stop at PID 1).
+runtime=/run/user/$(id -u)
+
+exec podman run --rm "${tty[@]}" --pull=missing --init \
+  --userns=keep-id --security-opt label=disable \
+  --tmpfs /tmp --tmpfs "$runtime:mode=0700,U" \
+  --env HOME=/tmp --env XDG_RUNTIME_DIR="$runtime" --env TERM="${TERM:-dumb}" \
+  --env LANG=C.UTF-8 \
+  --volume "$repo:/src" --workdir /src/anarchy \
+  --entrypoint /bin/bash "$image" -c '"$@"' bash "$command" "$@"

@@ -1,10 +1,17 @@
 # Testing
 
 How the non-graphical test suites are organized: what each runner owns, the
-protocol test files speak, and the conventions that keep them runnable on any
-machine — including headless CI sandboxes with no compositor. The graphical
-acceptance suite is a separate thing that drives a live session in a disposable
-VM; see [`agents/skills/acceptance-tests.md`](../agents/skills/acceptance-tests.md).
+protocol test files speak, and the conventions that keep them runnable with or
+without a desktop session. The graphical acceptance suite is a separate thing
+that drives a live session in a disposable VM; see
+[`agents/skills/acceptance-tests.md`](../agents/skills/acceptance-tests.md).
+
+## Where the tests run
+
+The tests check this checkout against Anarchy's own system: its Fedora tools, its packages and its session. So they run on Anarchy only. `test/anarchy-only`, which the runners and `base-test.sh` source, refuses any system without `/usr/share/anarchy/build-id` and prints the command that runs the same thing in the image. There are two places to run them:
+
+- **An Anarchy machine,** directly from a checkout.
+- **The Anarchy image:** `test/in-image <command>` runs a command inside it with podman, with the repository mounted at `/src` and the calling user's identity. There is no desktop session there, so compositor tests skip. `ANARCHY_TEST_IMAGE` picks the image; it defaults to `ghcr.io/itznoeldev/anarchy:latest`.
 
 ## Suite map
 

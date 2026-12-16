@@ -9,6 +9,7 @@ fi
 # refuse a non-canonical source root.
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
 SHELL_TEST_DIR="$ROOT/test/shell.d"
+source "$ROOT/test/anarchy-only"
 
 export ROOT
 

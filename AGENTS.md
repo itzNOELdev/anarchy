@@ -159,6 +159,10 @@ test entry points:
 - `./test/cli` - CLI routing, command metadata, theme helpers, and safe dispatch coverage
 - `./test/shell` - all Anarchy shell tests under `test/shell.d/`
 
+The tests run on Anarchy only, and always test this checkout: the runners and `base-test.sh` refuse to start anywhere else. On another machine, run them in the Anarchy image:
+
+- `test/in-image <command>` runs a command inside the Anarchy image with podman, e.g. `test/in-image test/all` or `test/in-image bash test/shell.d/<area>-test.sh`. There is no desktop session there, so the tests that need one skip.
+
 How to run them without wasting runs:
 
 - Run the files for what you changed directly: `bash test/shell.d/<area>-test.sh`. A change inside one plugin or command runs that area's files (and `i18n-test.sh` when catalog strings changed), not `./test/shell`.
@@ -166,7 +170,7 @@ How to run them without wasting runs:
 - Always write the whole output to a log file and read it from there: `bash test/shell.d/<area>-test.sh >/tmp/<area>.log 2>&1`. Never pipe a test run straight through `grep`, `head` or `tail`: what they drop is gone, and getting it back costs a whole run. `./test/shell` keeps every file's log and prints the directory at the end; read a failure from its log.
 - Run a test again only after changing something it covers. Never rerun to see output, to confirm a pass, or in the hope that a failure goes away.
 - For a failure in a file you did not touch, run that one file once on the base branch (in a worktree, or with `git stash`). If it fails there too, it was already broken: report it and leave it out of this change.
-- Tests that use the live session (`require_compositor`, `shell-idle-spawn-test.sh`) read the real desktop, so the user working at it can fail them. One that fails in a full run and passes alone is session noise: say so; do not loop on it.
+- Tests that use the live session (`require_compositor`, `shell-idle-spawn-test.sh`) read the real desktop. On an Anarchy machine someone is working at, they can fail them: one that fails in a full run and passes alone is session noise, so say so and don't loop on it.
 
 When to add a test. A test earns its place only by catching a regression nothing else would; every one costs a maintainer to read and everyone a slower suite. Before writing one, name the breakage it would catch. If the answer is "someone edits the line I just added", don't write it.
 

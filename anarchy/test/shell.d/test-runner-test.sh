@@ -7,7 +7,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 test_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir"' EXIT
 mkdir -p "$test_dir/test/shell.d"
-cp "$ROOT/test/"{shell,all,headless} "$test_dir/test/"
+cp "$ROOT/test/"{shell,all,headless,anarchy-only} "$test_dir/test/"
 cp "$SHELL_TEST_DIR/base-test.sh" "$test_dir/test/shell.d/"
 
 # Run the real runners in a tiny fixture tree, without recursing into this test.
@@ -165,7 +165,7 @@ pass "test/headless retries the host probe and fails closed instead of touching 
 shard_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir" "$shard_dir"' EXIT
 mkdir -p "$shard_dir/test/shell.d"
-cp "$ROOT/test/"{shell,all,headless} "$shard_dir/test/"
+cp "$ROOT/test/"{shell,all,headless,anarchy-only} "$shard_dir/test/"
 cp "$SHELL_TEST_DIR/base-test.sh" "$shard_dir/test/shell.d/"
 printf '#!/bin/bash\necho "CLI ran"\n' >"$shard_dir/test/cli"
 chmod +x "$shard_dir/test/cli"
