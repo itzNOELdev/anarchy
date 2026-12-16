@@ -231,14 +231,14 @@ anarchy refresh hyprland
 anarchy update                  # Full system update
 anarchy version                 # Show Anarchy version
 anarchy debug --no-sudo --print # Debug info (ALWAYS use these flags)
-anarchy system lock             # Lock screen, or log out when running Tiny
+anarchy system lock             # Lock screen, or log out when run inside a Tiny session
 anarchy system shutdown         # Shutdown
 anarchy system reboot           # Reboot
 anarchy system logout           # Log out
 anarchy system firmware         # Reboot into the BIOS/UEFI setup
 anarchy system tiny status      # Read whether Tiny is active or armed
 anarchy system tiny on          # Enable Tiny and reboot immediately
-anarchy system tiny off         # Disable Tiny and reboot if Tiny is active
+anarchy system tiny off         # Disarm Tiny for future logins and reboot if Tiny is active
 ```
 
 **IMPORTANT:** Always run `anarchy debug` with `--no-sudo --print` flags to avoid interactive sudo prompts that will hang the terminal.
