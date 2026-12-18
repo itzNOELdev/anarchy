@@ -338,12 +338,17 @@ hl = setmetatable({
       local kind = ""
       local arg = ""
 
-      if type(bind_dispatcher) == "table" and bind_dispatcher.__anarchy_dispatcher then
-        kind = bind_dispatcher.kind or ""
-        arg = bind_dispatcher.arg or bind_dispatcher.expr or ""
-      elseif type(bind_dispatcher) == "string" and bind_dispatcher ~= "" then
+      local described = bind_dispatcher
+      if o and o.bind_dispatchers and o.bind_dispatchers[bind_dispatcher] then
+        described = o.bind_dispatchers[bind_dispatcher]
+      end
+
+      if type(described) == "table" and described.__anarchy_dispatcher then
+        kind = described.kind or ""
+        arg = described.arg or described.expr or ""
+      elseif type(described) == "string" and described ~= "" then
         kind = "exec"
-        arg = bind_dispatcher
+        arg = described
       elseif o and o.bind_commands and o.bind_commands[bind_dispatcher] then
         kind = "exec"
         arg = o.bind_commands[bind_dispatcher]

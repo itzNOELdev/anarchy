@@ -10,7 +10,11 @@ HOME="$(mktemp -d)" ANARCHY_PATH="$ROOT" lua - <<'LUA' || fail "hold bindings pa
 package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 
 local binds, ran = {}, {}
+local key_listener
 hl = setmetatable({
+  on = function(event, fn)
+    if event == "input.keyboard.key" then key_listener = fn end
+  end,
   dsp = setmetatable({}, {
     __index = function(_, name)
       return function(arg) return { dsp = name, arg = arg } end
@@ -67,6 +71,16 @@ o.bind_hold("SUPER + Z", "Start", hl.dsp.exec_cmd("start-dsp"), "Stop", function
 assert(ran_since(binds[3].dispatcher) == "exec_cmd start-dsp", "dispatchers are dispatched")
 assert(ran_since(binds[4].dispatcher) == "stop-fn", "functions are called")
 assert(ran_since(binds[2].dispatcher) == "", "each hold binding tracks its own press")
+
+o.bind_coalesced("XF86PowerOff", "Power menu", { menu = "system" })
+local power = binds[#binds]
+assert(key_listener, "the coalescing bind listens for key events")
+key_listener(124, 1000, 1)
+assert(ran_since(power.dispatcher) == "global anarchy:menu.system", "the first power press toggles the menu")
+key_listener(124, 1010, 1)
+assert(ran_since(power.dispatcher) == "", "a second power button in the same press does not toggle again")
+key_listener(124, 1200, 1)
+assert(ran_since(power.dispatcher) == "global anarchy:menu.system", "a later power press toggles again")
 LUA
 pass "hold bindings pair each release with its press"
 

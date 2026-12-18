@@ -15,7 +15,9 @@ o.bind("SUPER + ESCAPE", "System menu", { menu = "system" })
 -- Not locked: a locked session hides the menu until unlock, and the key
 -- doubles as the fingerprint reader on Macs and some laptops, so a press
 -- to wake the lock and unlock with a finger left the menu open behind it.
-o.bind("XF86PowerOff", "Power menu", { menu = "system" })
+-- Some laptops expose two power buttons, so one press runs this bind twice.
+-- Coalesce those events; a single-button system still toggles once per press.
+o.bind_coalesced("XF86PowerOff", "Power menu", { menu = "system" })
 o.bind("SUPER + K", "Keybindings", { menu = "learn.keybindings" })
 o.bind("SUPER + ALT + K", "Tmux keybindings", "anarchy-menu-tmux-keybindings")
 o.bind("SUPER + CTRL + K", "Herdr keybindings", "anarchy-menu-herdr-keybindings")

@@ -36,10 +36,14 @@ hl = setmetatable({
   dsp = dsp,
   bind = function(keys, dispatcher, opts)
     local kind, target = "other", ""
-    if type(dispatcher) == "table" and dispatcher.global then
-      kind, target = "global", dispatcher.global
-    elseif type(dispatcher) == "table" and dispatcher.exec then
-      kind, target = "exec", dispatcher.exec
+    local described = dispatcher
+    if o and o.bind_dispatchers and o.bind_dispatchers[dispatcher] then
+      described = o.bind_dispatchers[dispatcher]
+    end
+    if type(described) == "table" and described.global then
+      kind, target = "global", described.global
+    elseif type(described) == "table" and described.exec then
+      kind, target = "exec", described.exec
     end
     print(kind .. "\t" .. target .. "\t" .. ((opts or {}).description or ""))
   end,
@@ -94,6 +98,7 @@ expect_binding $'global\tanarchy:panelAt.right:1\tlisted panel_at' "a listed pos
 expect_binding $'exec\tanarchy-shell -q shell togglePanelAt \'left\' \'9\'\tunlisted panel_at' "an unlisted positional bar panel falls back to anarchy-shell"
 expect_binding $'global\tanarchy:ipc.notifications.keyboard\tControl notifications with the keyboard' "Super+Ctrl+comma reaches notifications.keyboard as a global shortcut"
 expect_binding $'global\tanarchy:ipc.notifications.toggleDnd\tToggle silencing notifications' "Super+Ctrl+Alt+comma reaches notifications.toggleDnd as a global shortcut"
+expect_binding $'global\tanarchy:menu.system\tPower menu' "the coalesced power key still reaches its global shortcut"
 pass "shell bindings use global shortcuts only for what the shell registers"
 
 # Every default binding that toggles a listed route or panel goes through its

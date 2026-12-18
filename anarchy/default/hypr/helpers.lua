@@ -148,6 +148,16 @@ local function command_from(value, description)
   return value
 end
 
+local function run_dispatcher(dispatcher)
+  if type(dispatcher) == "string" then
+    hl.exec_cmd(dispatcher)
+  elseif type(dispatcher) == "function" then
+    dispatcher()
+  else
+    hl.dispatch(dispatcher)
+  end
+end
+
 function o.bind(keys, description, dispatcher, options)
   local opts = options or {}
 
@@ -169,6 +179,41 @@ function o.rebind(keys, description, dispatcher, options)
   o.bind(keys, description, dispatcher, options)
 end
 
+-- Hyprland resolves keybinds for every keyboard before it merges keys pressed
+-- on several devices at once. Laptops with two ACPI power buttons therefore
+-- run a power-key bind twice for one press, which toggles the menu open and
+-- straight back shut. Key events arrive with a timestamp just before the bind
+-- runs, so a second press in the same burst can be ignored without waiting.
+local last_key_time
+if hl.on then
+  hl.on("input.keyboard.key", function(_, time)
+    if type(time) == "number" then
+      last_key_time = time
+    end
+  end)
+end
+
+function o.bind_coalesced(keys, description, dispatcher, options)
+  local action = command_from(dispatcher, description)
+  local last_press
+
+  local function on_press()
+    local now = last_key_time
+    if now and last_press and now - last_press < 100 then
+      return
+    end
+
+    last_press = now
+    run_dispatcher(action)
+  end
+
+  if type(action) == "string" then
+    o.bind_commands[on_press] = action
+  end
+  o.bind_dispatchers[on_press] = action
+  o.bind(keys, description, on_press, options)
+end
+
 function o.launch(command)
   return "uwsm-app -- " .. command
 end
@@ -180,6 +225,10 @@ o.bind_commands = {}
 -- The Lua expression each function bind stands for, for binds with no command
 -- to run instead. The menu dispatches it as `hyprctl dispatch <expression>`.
 o.bind_expressions = {}
+
+-- The original dispatcher behind a wrapped function bind, so config readers
+-- keep seeing what the bind does rather than an opaque Lua callback.
+o.bind_dispatchers = {}
 
 -- Hand the launcher the focused window's pid, which it would otherwise ask
 -- Hyprland for, to open the new terminal in that terminal's directory.
@@ -253,13 +302,7 @@ function o.bind_hold(keys, press_description, press, release_description, releas
   press, release = command_from(press, press_description), command_from(release, release_description)
 
   local function run(dispatcher)
-    if type(dispatcher) == "string" then
-      hl.exec_cmd(dispatcher)
-    elseif type(dispatcher) == "function" then
-      dispatcher()
-    else
-      hl.dispatch(dispatcher)
-    end
+    run_dispatcher(dispatcher)
   end
 
   if marker and os.remove(marker) then
@@ -293,6 +336,8 @@ function o.bind_hold(keys, press_description, press, release_description, releas
   if type(release) == "string" then
     o.bind_commands[on_release] = release
   end
+  o.bind_dispatchers[on_press] = press
+  o.bind_dispatchers[on_release] = release
 
   local press_options, release_options = {}, {}
   for key, value in pairs(options or {}) do
