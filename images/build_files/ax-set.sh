@@ -5,7 +5,7 @@ set -ouex pipefail
 
 # Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
 # mpv plays video and audio, Papers reads PDFs.
-APPS=(ollama voxtype)
+APPS=(herdr)
 
 
 dnf5 install -y --setopt=install_weak_deps=False --setopt=keepcache=True \

@@ -19,7 +19,7 @@ COPY images/system_files /system_files
 COPY anarchy /src/anarchy
 
 FROM scratch AS rpm-scripts
-COPY images/build_files/packages.sh images/build_files/gx-setup.sh /
+COPY images/build_files/packages.sh images/build_files/gx-set.sh images/build_files/ai-set.sh images/build_files/ax-set.sh images/build_files/dx-set.sh images/build_files/vx-set.sh /
 
 # ── Base image ───────────────────────────────────────────────
 FROM ${BASE_IMAGE}
@@ -42,9 +42,6 @@ RUN dnf config-manager addrepo --from-repofile=https://ferret-linux.github.io/re
     dnf -y --refresh makecache
 
 # ── Packages ─────────────────────────────────────────────────
-# Mink locks its finished image. Resolve the child image's dependencies
-# against the current repos, then lock the results after installing them.
-RUN dnf versionlock clear
 
 RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
@@ -57,12 +54,50 @@ RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
 ARG ANARCHY_IMAGE_NAME
 ENV IMAGE_NAME=${ANARCHY_IMAGE_NAME}
 
+# ── Install flavour specific packages ────────────────────────
+
 RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=cache,dst=/var/log \
     --mount=type=tmpfs,dst=/tmp \
     case "${IMAGE_NAME}" in \
-        *-gx|*-gx-*) bash /ctx/gx-setup.sh ;; \
+        *-gx|*-gx-*) bash /ctx/gx-set.sh ;; \
+        *) : ;; \
+    esac
+
+RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    case "${IMAGE_NAME}" in \
+        *-ai|*-ai-*|*-ax|*-ax-*) bash /ctx/ai-set.sh ;; \
+        *) : ;; \
+    esac
+
+RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    case "${IMAGE_NAME}" in \
+        *-dx|*-dx-*|*-vx|*-vx-*|*-ax|*-ax-*) bash /ctx/dx-set.sh ;; \
+        *) : ;; \
+    esac
+
+RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    case "${IMAGE_NAME}" in \
+        *-vx|*-vx-*|*-ax|*-ax-*) bash /ctx/vx-set.sh ;; \
+        *) : ;; \
+    esac
+
+RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
+    --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    case "${IMAGE_NAME}" in \
+        *-ax|*-ax-*) bash /ctx/ax-set.sh ;; \
         *) : ;; \
     esac
 
