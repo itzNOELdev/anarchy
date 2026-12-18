@@ -8,8 +8,9 @@ o.bind("SUPER + CTRL + O", "Toggle menu", { menu = "toggle" })
 o.bind("SUPER + CTRL + H", "Hardware menu", { menu = "hardware" })
 -- The Copilot key sends Super + Shift + F23. Binding F23's release makes a
 -- plain tap open the menu; holding it for another key shadows this bind, so
--- using the modifiers never opens the menu afterwards. Keep it consuming so
--- F23 never reaches apps during the hold.
+-- using the modifiers never opens the menu afterwards. The binding stays
+-- consuming so F23 never reaches apps during the hold. Hyprland sends a release
+-- bind's global shortcut as a deactivation, which the shell handles like a tap.
 o.bind("SUPER + SHIFT + code:201", "Anarchy menu", { menu = "root" }, { release = true })
 o.bind("SUPER + ESCAPE", "System menu", { menu = "system" })
 -- Not locked: a locked session hides the menu until unlock, and the key

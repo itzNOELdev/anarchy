@@ -1922,7 +1922,10 @@ ShellRoot {
       appid: "anarchy"
       name: modelData.name
       description: modelData.kind === "audio" || modelData.kind === "brightness" ? (modelData.kind === "audio" ? "Volume " : "Brightness ") + modelData.target : (modelData.kind === "ipc" ? "Run " + modelData.target : "Toggle the " + modelData.target + " " + modelData.kind)
+      // A release bind reaches the shortcut as a deactivation. Treat it like
+      // activation so a key held as a modifier can still tap an action.
       onPressed: shell.runShortcut(modelData)
+      onReleased: shell.runShortcut(modelData)
     }
   }
   // qmllint enable unresolved-type required

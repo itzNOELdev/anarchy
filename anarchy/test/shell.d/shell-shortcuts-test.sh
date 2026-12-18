@@ -45,6 +45,7 @@ hl = setmetatable({
     elseif type(described) == "table" and described.exec then
       kind, target = "exec", described.exec
     end
+    if (opts or {}).release then target = target .. "!release" end
     print(kind .. "\t" .. target .. "\t" .. ((opts or {}).description or ""))
   end,
 }, {
@@ -99,6 +100,7 @@ expect_binding $'exec\tanarchy-shell -q shell togglePanelAt \'left\' \'9\'\tunli
 expect_binding $'global\tanarchy:ipc.notifications.keyboard\tControl notifications with the keyboard' "Super+Ctrl+comma reaches notifications.keyboard as a global shortcut"
 expect_binding $'global\tanarchy:ipc.notifications.toggleDnd\tToggle silencing notifications' "Super+Ctrl+Alt+comma reaches notifications.toggleDnd as a global shortcut"
 expect_binding $'global\tanarchy:menu.system\tPower menu' "the coalesced power key still reaches its global shortcut"
+expect_binding $'global\tanarchy:menu.root!release\tAnarchy menu' "the Copilot key opens the menu when its F23 release is bound"
 pass "shell bindings use global shortcuts only for what the shell registers"
 
 # Every default binding that toggles a listed route or panel goes through its

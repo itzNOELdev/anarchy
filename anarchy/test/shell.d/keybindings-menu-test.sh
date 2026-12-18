@@ -63,6 +63,7 @@ $(lua_bind 64 "SUPER + F" "Full screen")
 $(lua_bind 64 "SUPER + I" "Switch input language")
 $(lua_bind 64 "SUPER + S" "Toggle scratchpad")
 $(lua_bind 64 "SUPER + grave" "Toggle Quake console")
+$(lua_bind 65 "SUPER SHIFT + code:201" "Copilot menu")
 $(exec_bind 64 "SUPER + comma" "Dismiss, invoke, or focus" "anarchy-notification-act")
 $(exec_bind 73 "SUPER SHIFT ALT + 0" "Move window silently to workspace 10" "true")
 BINDS
@@ -73,6 +74,9 @@ rendered=$(keybindings)
 grep -q 'SUPER + F  *→ Full screen' <<<"$rendered" ||
   fail "a chord with no alternative renders on its own" "$rendered"
 pass "the keybindings menu renders its entries"
+! grep -q 'Copilot menu' <<<"$rendered" ||
+  fail "the Copilot key's duplicate binding stays hidden" "$rendered"
+pass "the Copilot key's duplicate binding stays hidden"
 grep -q 'SUPER + I  *→ Switch input language' <<<"$rendered" ||
   fail "the input switch shortcut appears in the cheatsheet" "$rendered"
 pass "the input switch shortcut appears in the cheatsheet"
