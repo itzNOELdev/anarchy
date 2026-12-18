@@ -6,7 +6,10 @@ o.bind("SUPER + CTRL + E", "Emojis", { panel = "anarchy.emojis" })
 o.bind("SUPER + CTRL + C", "Capture menu", { menu = "capture" })
 o.bind("SUPER + CTRL + O", "Toggle menu", { menu = "toggle" })
 o.bind("SUPER + CTRL + H", "Hardware menu", { menu = "hardware" })
-o.bind("SUPER + SHIFT + code:201", "Anarchy menu", { menu = "root" })
+-- The Copilot key already sends Super + Shift. Binding its release makes a
+-- plain tap open the menu; holding it for another key shadows this bind, so
+-- using the modifiers never opens the menu afterwards.
+o.bind("SUPER + SHIFT + code:201", "Anarchy menu", { menu = "root" }, { release = true })
 o.bind("SUPER + ESCAPE", "System menu", { menu = "system" })
 -- Not locked: a locked session hides the menu until unlock, and the key
 -- doubles as the fingerprint reader on Macs and some laptops, so a press

@@ -158,7 +158,9 @@ Resizing uses the two keys right of 0, whatever your keyboard prints on them: `-
 | `Super + Ctrl + .` | Transcode media |
 | `Super + Shift + Ctrl + A` | Start your default agent |
 | `Power` key | System menu |
-| `Super + Shift + Copilot` key | Anarchy menu |
+| Copilot key (tap) | Anarchy menu; hold it for `Super + Shift` |
+
+The Copilot key opens the menu when you tap it on its own. Hold it with another key to use it as `Super + Shift`; the menu stays closed when the hold was part of a shortcut.
 
 ## Adjustments
 
