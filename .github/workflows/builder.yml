@@ -31,7 +31,7 @@ jobs:
     strategy: &variants
       fail-fast: false
       matrix:
-        image: [anarchy, anarchy-gx, anarchy-dx, anarchy-vx, anarchy-nvidia, anarchy-gx-nvidia, anarchy-dx-nvidia, anarchy-vx-nvidia]
+        image: [anarchy, anarchy-gx, anarchy-dx, anarchy-vx, anarchy-ai, anarchy-ax, anarchy-nvidia, anarchy-gx-nvidia, anarchy-dx-nvidia, anarchy-vx-nvidia, anarchy-ai-nvidia, anarchy-ax-nvidia]
     uses: ./.github/workflows/.build.yml
     with:
       images: ${{ format('["{0}"]', matrix.image) }}
