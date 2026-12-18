@@ -142,6 +142,13 @@ set_terminal_size() {
 
   if [[ -f ~/.config/kitty/kitty.conf ]] || anarchy-cmd-present kitty; then
     mkdir -p ~/.config/kitty
+    if [[ ! -f ~/.config/kitty/kitty.conf ]]; then
+      if [[ -f "$ANARCHY_PATH/config/kitty/kitty.conf" ]]; then
+        cp -f "$ANARCHY_PATH/config/kitty/kitty.conf" ~/.config/kitty/kitty.conf
+      else
+        printf 'include ~/.local/state/anarchy/current/theme/kitty.conf\n' >~/.config/kitty/kitty.conf
+      fi
+    fi
     if grep -qE '^[[:space:]]*font_size[[:space:]]+' ~/.config/kitty/kitty.conf 2>/dev/null; then
       sed --follow-symlinks -i -E "s/^[[:space:]]*font_size[[:space:]]+.*/font_size $pt.0/" ~/.config/kitty/kitty.conf
     else

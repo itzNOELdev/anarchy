@@ -58,6 +58,22 @@ grep -Fxq 'font-family = "Maple Mono NF CN"' "$tmp/headless-home/.config/ghostty
 [[ ! -e $tmp/headless-session.log ]] || fail "a headless font set signals no session" "$(<"$tmp/headless-session.log")"
 pass "anarchy-font-set headless writes the font and touches no session"
 
+# A headless font set on an account with no kitty config yet still seeds the
+# shipped config, so the theme include is never lost to a font-only file.
+mkdir -p "$tmp/seed-bin" "$tmp/seed-home"
+printf '#!/bin/bash\necho "Maple Mono NF CN"\n' >"$tmp/seed-bin/fc-list"
+for cmd in pkill anarchy-restart-shell anarchy-hook anarchy-notification-send; do
+  printf '#!/bin/bash\nexit 0\n' >"$tmp/seed-bin/$cmd"
+done
+chmod +x "$tmp/seed-bin/"*
+HOME="$tmp/seed-home" ANARCHY_FONT_HEADLESS=1 PATH="$tmp/seed-bin:$ROOT/bin:$PATH" \
+  "$ROOT/bin/anarchy-font-set" "Maple Mono NF CN"
+grep -Fxq 'include ~/.local/state/anarchy/current/theme/kitty.conf' "$tmp/seed-home/.config/kitty/kitty.conf" ||
+  fail "anarchy-font-set seeds the shipped kitty config when none exists" "$(<"$tmp/seed-home/.config/kitty/kitty.conf")"
+grep -Fxq 'font_family Maple Mono NF CN' "$tmp/seed-home/.config/kitty/kitty.conf" ||
+  fail "anarchy-font-set sets the font in a seeded kitty config" "$(<"$tmp/seed-home/.config/kitty/kitty.conf")"
+pass "anarchy-font-set seeds a themed kitty config on a fresh account"
+
 # The picker lists dual-width fonts (spacing 90), as Maple Mono NF CN reports,
 # beside single-width ones, each once.
 mkdir -p "$tmp/list-bin"
@@ -95,6 +111,16 @@ HOME="$tmp/home" XDG_RUNTIME_DIR="$tmp" PATH="$tmp/bin:$ROOT/bin:$PATH" "$ROOT/b
 ! grep -q 'base-size' "$tmp/dots/shell.toml" ||
   fail "anarchy-display-text-size reset clears base-size in symlinked shell.toml" "$(<"$tmp/dots/shell.toml")"
 pass "anarchy-display-text-size preserves symlinked shell and terminal configs"
+
+# A display size change on an account with no kitty config yet also seeds the
+# shipped config, so a font-only file never hides the theme.
+mkdir -p "$tmp/size-home"
+HOME="$tmp/size-home" XDG_RUNTIME_DIR="$tmp" PATH="$tmp/bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-display-text-size" 16 >/dev/null
+grep -Fxq 'include ~/.local/state/anarchy/current/theme/kitty.conf' "$tmp/size-home/.config/kitty/kitty.conf" ||
+  fail "anarchy-display-text-size seeds the shipped kitty config when none exists" "$(<"$tmp/size-home/.config/kitty/kitty.conf")"
+grep -Fxq 'font_size 12.0' "$tmp/size-home/.config/kitty/kitty.conf" ||
+  fail "anarchy-display-text-size sets the size in a seeded kitty config" "$(<"$tmp/size-home/.config/kitty/kitty.conf")"
+pass "anarchy-display-text-size seeds a themed kitty config on a fresh account"
 
 # Clipboard helpers fail cleanly on missing --history-index value instead of looping.
 for helper in anarchy-clipboard-open anarchy-clipboard-paste-text; do
