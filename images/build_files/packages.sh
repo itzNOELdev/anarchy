@@ -9,7 +9,7 @@ DESKTOP=(
   hyprtoolkit hyprland-guiutils xdg-desktop-portal-hyprland hyprpicker
   hyprsunset uwsm quickshell gpu-screen-recorder wf-recorder collar
   qt6-qtdeclarative qt6-qtmultimedia qt6-qtsvg qt6-qtwayland qt6-qtimageformats
-  qtengine qtengine-qt5 lure
+  qtengine qtengine-qt5 lure xdg-utils xdg-terminal-exec xdg-desktop-portal
   xdg-desktop-portal-gtk xdg-terminal-exec xdg-user-dirs adw-gtk3-theme
 )
 
@@ -29,15 +29,15 @@ ANARCHY=(
 
 # Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
 # mpv plays video and audio, Papers reads PDFs.
-APPS=(ghostty foot kitty helium-drm satty imv mpv papers)
+APPS=(ghostty foot kitty helium-drm satty imv mpv papers voxtype)
 
 # What the desktop's commands call.
 TOOLS=(
   grim slurp wtype pamixer ffmpegthumbnailer ImageMagick qrencode zbar
   tesseract yt-dlp fastfetch inxi plocate tldr tree-sitter-cli whois lazygit
-  tmux luarocks uv nodejs ruby cmake fakeroot bluez-tools tailscale
+  tmux luarocks uv nodejs26-bin ruby cmake fakeroot bluez-tools tailscale
   gvfs-mtp gvfs-nfs gvfs-smb bsdtar libheif-tools libxkbcommon-utils
-  util-linux-script perl-JSON-PP
+  util-linux-script perl-JSON-PP nodejs26-npm-bin pnpm rustup
   vips vips-tools xrandr mariadb-connector-c libpq compat-lua
   herdr usage playwright-cli disktree try ssh-tpm-agent pi-coding-agent
 )
