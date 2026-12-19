@@ -53,8 +53,11 @@ hide_application() {
 }
 
 for desktop in \
+  nvtop.desktop \
   helium.desktop \
-  zen-browser.desktop \
+  voxtype-meetings.desktop \
+  voxtype-configure.desktop \
+  app.zen_browser.zen.desktop \
   looking-glass-client.desktop \
   foot.desktop footclient.desktop foot-server.desktop \
   com.mitchellh.ghostty.desktop \
