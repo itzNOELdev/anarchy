@@ -29,7 +29,10 @@ ANARCHY=(
 
 # Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
 # mpv plays video and audio, Papers reads PDFs.
-APPS=(ghostty foot kitty helium-drm satty imv mpv papers voxtype kde-partitionmanager)
+APPS=(
+  ghostty foot kitty helium-drm satty imv mpv papers voxtype kde-partitionmanager
+  pika-backup pods voxtype-osd-gtk4 yazi zen-browser zfetch morewaita-icon-theme
+)
 
 # What the desktop's commands call.
 TOOLS=(
@@ -37,7 +40,7 @@ TOOLS=(
   tesseract yt-dlp fastfetch inxi plocate tldr tree-sitter-cli whois lazygit
   tmux luarocks uv nodejs26-bin ruby cmake fakeroot bluez-tools tailscale
   gvfs-mtp gvfs-nfs gvfs-smb bsdtar libheif-tools libxkbcommon-utils
-  util-linux-script perl-JSON-PP nodejs26-npm-bin pnpm rustup
+  util-linux-script perl-JSON-PP nodejs26-npm-bin pnpm rustup lazydocker
   vips vips-tools xrandr mariadb-connector-c libpq compat-lua
   herdr usage playwright-cli disktree try ssh-tpm-agent pi-coding-agent
 )
@@ -49,7 +52,7 @@ INPUT_METHODS=(
 
 FONTS=(
   jetbrainsmono-nerd-fonts google-noto-sans-mono-fonts terminus-fonts
-  fontawesome-fonts-all
+  fontawesome-fonts-all hack-nerd-fonts nerdfontssymbolsonly-nerd-fonts
 )
 
 dnf5 install -y --setopt=install_weak_deps=False --setopt=keepcache=True \
