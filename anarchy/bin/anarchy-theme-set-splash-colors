@@ -89,7 +89,9 @@ publish() {
 publish_shutdown_icon() {
   local accent=$1 dest=$2
   staged=$(mktemp "${dest%/*}/.${dest##*/}.XXXXXXXX") || return 1
-  anarchy-theme-set-splash-icon "$accent" "$staged" || { discard_staged; return 1; }
+  # Root's PATH is intentionally pinned away from Anarchy's bin directory, so
+  # call the renderer beside this trusted packaged entry point explicitly.
+  "${PACKAGED_PATH%/*}/anarchy-theme-set-splash-icon" "$accent" "$staged" || { discard_staged; return 1; }
   chmod 0644 "$staged" || { discard_staged; return 1; }
   mv -fT -- "$staged" "$dest" || { discard_staged; return 1; }
   staged=""

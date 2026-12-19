@@ -293,7 +293,7 @@ fi
 # symlink replacement without touching /var/lib/anarchy/login.
 if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; then
   ns_dir="$test_tmp/ns-login"
-  ns_bin="$test_tmp/ns-local-bin"
+  ns_bin="$test_tmp/ns-packaged-bin"
   ns_decoy="$test_tmp/decoy-target"
   mkdir -p "$ns_dir" "$ns_bin"
   ln -s "$ROOT/bin/anarchy-theme-set-splash-icon" "$ns_bin/anarchy-theme-set-splash-icon"
@@ -308,12 +308,12 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
     fi
     "${unshare_cmd[@]}" bash -euo pipefail -c '
       mount --bind "$1" /var/lib/anarchy/login
-      mount --bind "$2" /usr/local/bin
+      mount --bind "$2" /usr/share/anarchy/bin
       "$3" "$4" "$5" "$6" "$7"
     ' _ "$ns_dir" "$ns_bin" "$ROOT/bin/anarchy-theme-set-splash-colors" "$bg" "$fg" "$accent" "$err"
   }
 
-  if [[ -d /var/lib/anarchy/login && -d /usr/local/bin ]]; then
+  if [[ -d /var/lib/anarchy/login && -d /usr/share/anarchy/bin ]]; then
     run_in_ns 1a1b26 c0caf5 e68e0d f7768e
 
     [[ -f $ns_dir/shutdown.png && ! -L $ns_dir/shutdown.png ]] || fail "shutdown.png is a regular file replacing any symlink"
