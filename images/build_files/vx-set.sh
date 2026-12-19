@@ -10,3 +10,5 @@ APPS=(virt-manager)
 
 dnf5 install -y --setopt=install_weak_deps=False --setopt=keepcache=True \
      "${APPS[@]}"
+
+rm -rf /usr/share/applications/nvtop.desktop

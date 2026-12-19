@@ -240,7 +240,7 @@ test_redundant_application_entries_hidden() {
       fi
     }
     for desktop in helium.desktop app.zen_browser.zen.desktop looking-glass-client.desktop \
-                   voxtype-configure.desktop nvtop.desktop \
+                   voxtype-configure.desktop \
                    foot.desktop footclient.desktop foot-server.desktop voxtype-meetings.desktop \
                    com.mitchellh.ghostty.desktop kitty.desktop kitty-open.desktop; do
       hidden "$desktop" || exit 1

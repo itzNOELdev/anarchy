@@ -53,7 +53,6 @@ hide_application() {
 }
 
 for desktop in \
-  nvtop.desktop \
   helium.desktop \
   voxtype-meetings.desktop \
   voxtype-configure.desktop \
