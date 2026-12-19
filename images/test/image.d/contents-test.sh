@@ -203,6 +203,54 @@ test_default_apps_installed() {
   fi
 }
 
+test_redundant_application_entries_hidden() {
+  local result
+  if result=$(in_image '
+    hidden() {
+      local file="/usr/share/applications/$1"
+      [[ -f $file ]] || { echo "missing $1"; return 1; }
+      awk '\''
+        /^\[Desktop Entry\][[:space:]]*$/ { in_entry = 1; next }
+        /^\[/ { in_entry = 0 }
+        in_entry && /^NoDisplay=true[[:space:]]*$/ { found = 1 }
+        END { exit !found }
+      '\'' "$file" || { echo "not hidden: $1"; return 1; }
+    }
+    visible() {
+      local file="/usr/share/applications/$1"
+      [[ -f $file ]] || { echo "missing generic launcher $1"; return 1; }
+      if awk '\''
+        /^\[Desktop Entry\][[:space:]]*$/ { in_entry = 1; next }
+        /^\[/ { in_entry = 0 }
+        in_entry && /^NoDisplay=true[[:space:]]*$/ { found = 1 }
+        END { exit !found }
+      '\'' "$file"; then
+        echo "generic launcher is hidden: $1"
+        return 1
+      fi
+    }
+    for desktop in helium.desktop zen-browser.desktop looking-glass-client.desktop \
+                   foot.desktop footclient.desktop foot-server.desktop \
+                   com.mitchellh.ghostty.desktop kitty.desktop kitty-open.desktop; do
+      hidden "$desktop" || exit 1
+    done
+    visible anarchy-browser.desktop || exit 1
+    visible anarchy-terminal.desktop || exit 1
+    grep -qx "x-scheme-handler/http=helium.desktop" /usr/share/applications/mimeapps.list || {
+      echo "default browser MIME handler changed"
+      exit 1
+    }
+    grep -qx "com.mitchellh.ghostty.desktop" /usr/share/xdg-terminal-exec/hyprland-xdg-terminals.list || {
+      echo "default terminal entry changed"
+      exit 1
+    }
+  '); then
+    pass "redundant app entries are hidden while generic launchers and defaults remain usable"
+  else
+    fail "redundant app entries are hidden while generic launchers and defaults remain usable" "$result"
+  fi
+}
+
 test_steam_only_in_gx() {
   local has_steam=0 want_steam=0
   in_image 'rpm -q steam >/dev/null' && has_steam=1
@@ -398,6 +446,7 @@ test_cups_filters_run_as_lp
 test_root_hooks_name_installed_commands
 test_anarchy_unit_dependencies_installed
 test_default_apps_installed
+test_redundant_application_entries_hidden
 test_steam_only_in_gx
 test_nvidia_overlay_only_in_nvidia_image
 test_flavour_base_kept
