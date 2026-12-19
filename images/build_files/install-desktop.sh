@@ -107,6 +107,10 @@ ln -sf /usr/share/fontconfig/conf.avail/50-anarchy.conf /etc/fonts/conf.d/50-ana
 install -Dm644 -t /usr/share/xdg-terminal-exec "$SRC"/default/xdg-terminal-exec/*.list
 install -Dm644 "$SRC/default/applications/mimeapps.list" /usr/share/applications/mimeapps.list
 install -Dm644 -t /usr/share/fonts/anarchy "$SRC/default/fonts/anarchy/anarchy.ttf"
+# This font is copied after package transactions, so their fontconfig cache hooks
+# could not see it. Refresh the parent cache so Qt and Fontconfig resolve family
+# "anarchy" and its supplementary private-use glyphs in the built image.
+fc-cache -f /usr/share/fonts
 install -Dm644 -t /usr/share/plymouth/themes/anarchy "$SRC"/default/plymouth/*
 install -Dm644 -t /usr/share/wayland-sessions "$SRC/default/wayland-sessions/anarchy.desktop"
 install -Dm644 -t /usr/share/uwsm/env.d "$SRC/default/uwsm/env.d/10-anarchy"

@@ -452,6 +452,23 @@ const missingGlyphs = fontGlyphRows
   .map(({ id, code }) => `${id} U+${code.toString(16)}`)
 assertDeepEqual(missingGlyphs, [], 'every menu glyph drawn in the Anarchy font is one the font carries')
 
+const fontOs2Range = JSON.parse(require('child_process').execFileSync('python3', ['-I', '-c', `
+import json, runpy, shutil, struct, sys, tempfile, os
+font = runpy.run_path(sys.argv[1])
+path = tempfile.mktemp(suffix='.ttf')
+try:
+    shutil.copyfile(sys.argv[2], path)
+    contours = [[(64, 64, True), (960, 64, True), (960, 960, True), (64, 960, True)]]
+    font['add_glyph'](path, 0xF2024, 'test_icon', contours)
+    data = open(path, 'rb').read()
+    tables = font['read_tables'](data)
+    start = tables['OS/2'][0]
+    print(json.dumps(struct.unpack('>HH', data[start + 64:start + 68])))
+finally:
+    if os.path.exists(path): os.unlink(path)
+`, path.join(root, 'bin/anarchy-dev-font'), path.join(root, 'default/fonts/anarchy/anarchy.ttf')], { encoding: 'utf8' }))
+assertDeepEqual(fontOs2Range, [0xffff, 0xffff], 'supplementary-only icon fonts clear stale BMP OS/2 bounds when adding a glyph')
+
 // Minified SVGs run arc flags into the next number, in repeated arcs too.
 const arcTokens = JSON.parse(require('child_process').execFileSync('python3', ['-I', '-c', `
 import json, runpy, sys

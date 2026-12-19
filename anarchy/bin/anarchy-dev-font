@@ -555,6 +555,15 @@ def add_glyph(font_path, codepoint, name, contours):
     tables['hhea'] = bytes(hhea)
     tables['maxp'] = bytes(maxp)
     tables['cmap'] = build_cmap(cmap)
+    if 'OS/2' in tables and len(tables['OS/2']) >= 68:
+        os2 = bytearray(tables['OS/2'])
+        bmp_codepoints = [cp for cp in cmap if 0 <= cp < 0xFFFF]
+        if bmp_codepoints:
+            first_char, last_char = min(bmp_codepoints), max(bmp_codepoints)
+        else:
+            first_char, last_char = 0xFFFF, 0xFFFF
+        struct.pack_into('>HH', os2, 64, first_char, last_char)
+        tables['OS/2'] = bytes(os2)
     tables['post'] = build_post(d, t['post'][0], names)
     tables['head'] = bytes(head)
 

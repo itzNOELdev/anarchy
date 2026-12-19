@@ -37,6 +37,16 @@ test_desktop_installed() {
   fi
 }
 
+test_anarchy_icon_font_registered() {
+  local resolved
+  if resolved=$(in_image "fc-match --format='%{file}' 'anarchy:charset=f2000'") &&
+    [[ $resolved == "/usr/share/fonts/anarchy/anarchy.ttf" ]]; then
+    pass "Fontconfig resolves Anarchy's U+F2000 glyph to its installed icon font"
+  else
+    fail "Fontconfig resolves Anarchy's U+F2000 glyph to its installed icon font" "resolved '$resolved'"
+  fi
+}
+
 test_router_runs() {
   if in_image 'anarchy --help >/dev/null && anarchy system --help >/dev/null'; then
     pass "the public router finds the installed commands"
@@ -432,6 +442,7 @@ PY'); then
 test_os_release_names_anarchy
 test_flavour_name
 test_desktop_installed
+test_anarchy_icon_font_registered
 test_router_runs
 test_build_id_matches_source
 test_core_rpms_present
