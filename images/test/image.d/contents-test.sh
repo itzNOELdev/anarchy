@@ -239,8 +239,9 @@ test_redundant_application_entries_hidden() {
         return 1
       fi
     }
-    for desktop in helium.desktop zen-browser.desktop looking-glass-client.desktop \
-                   foot.desktop footclient.desktop foot-server.desktop \
+    for desktop in helium.desktop app.zen_browser.zen.desktop looking-glass-client.desktop \
+                   voxtype-configure.desktop nvtop.desktop \
+                   foot.desktop footclient.desktop foot-server.desktop voxtype-meetings.desktop \
                    com.mitchellh.ghostty.desktop kitty.desktop kitty-open.desktop; do
       hidden "$desktop" || exit 1
     done
