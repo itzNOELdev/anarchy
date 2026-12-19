@@ -35,13 +35,19 @@ Many laptops and peripherals receive BIOS, SSD, and dock firmware through the Li
 
 When you need to enter UEFI settings directly, hold `Alt` in the system menu (`Super + Escape`) so _Reboot_ becomes _Reboot to BIOS_, or run `anarchy system firmware`.
 
+### Image flavours
+
+_Update > Image_ switches which Anarchy image you boot. Pick Normal, Gaming (`gx`), Development (`dx`), Virtualization (`vx`), AI (`ai`) or AX (`ax`); Anarchy adds `-nvidia` automatically when it detects an NVIDIA GPU, so you get six choices rather than twelve. Your files and user-installed software stay where they are, but the machine reboots into the new image. From a terminal, run `anarchy update image switch <normal|gx|dx|vx|ai|ax>`, and check the current flavour with `anarchy update image current`.
+
+For a pinned dated tag or a custom registry, use `sudo bootc switch <image-ref>` yourself.
+
 ### Channels
 
-Anarchy provides two channels via _Update > Channel_ (`anarchy channel set <stable|dev>`):
+Anarchy also has two channels via _Update > Channel_ (`anarchy channel set <stable|dev>`). A channel is **not** an image flavour: any of the images above can run in either mode.
 
 | Channel | What it does | Who it's for |
 | --- | --- | --- |
 | `stable` | Uses the read-only `/usr/share/anarchy` tree shipped inside your bootc image | Everyone |
 | `dev` | Links `ANARCHY_PATH` to a git checkout in `~/anarchy` so local edits take effect across reboots | Contributors testing changes to Anarchy itself |
 
-To move between OS image streams (such as `anarchy`, `anarchy-gx`, `anarchy-dx`, `anarchy-vx`, or `-nvidia` builds, or pinned dated tags), use `sudo bootc switch <image-ref>` instead. Check your active channel with `anarchy channel current`.
+Check which mode you are in with `anarchy channel current`. Switching to `dev` needs a local git checkout and a reboot; it does not change the OS image.

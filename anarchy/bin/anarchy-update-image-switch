@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# anarchy:summary=Switch to a different Anarchy image flavour
+# anarchy:args=<normal|gx|dx|vx|ai|ax>
+# anarchy:requires-sudo=true
+
+set -euo pipefail
+
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() { echo "Usage: anarchy-update-image-switch <normal|gx|dx|vx|ai|ax>"; }
+fail() { echo "Error: $*" >&2; exit 1; }
+
+run_as_root() {
+  if (( EUID == 0 )); then
+    "$@"
+  else
+    sudo "$@"
+  fi
+}
+
+(( $# == 1 )) || { usage; exit 1; }
+
+flavour="$1"
+case "$flavour" in
+  normal | gx | dx | vx | ai | ax) ;;
+  *)
+    echo "Unknown image flavour: $flavour" >&2
+    usage >&2
+    exit 1
+    ;;
+esac
+
+suffix=""
+[[ $flavour == normal ]] || suffix="-$flavour"
+if anarchy-hw-nvidia; then
+  suffix+="-nvidia"
+fi
+
+ref="ghcr.io/itznoeldev/anarchy${suffix}:latest"
+
+echo "Switching to $ref. Your files stay where they are, but a reboot is required."
+gum confirm --default=false "Switch image?" || { echo "Cancelled."; exit 0; }
+
+run_as_root bootc switch "$ref"
+anarchy-state set reboot-required
+anarchy-update-restart --reboot-only

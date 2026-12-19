@@ -25,7 +25,7 @@ sudo bootc switch ghcr.io/itznoeldev/anarchy:latest
 sudo systemctl reboot
 ```
 
-Replace `anarchy` with any of the eight variants (`anarchy-gx`, `anarchy-dx`, `anarchy-vx`, or their `-nvidia` counterparts). Switching flavours on an already-installed system works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) and preserves your home directory and installed user software across the reboot.
+Replace `anarchy` with any of the six flavours (`anarchy-gx`, `anarchy-dx`, `anarchy-vx`, `anarchy-ai`, `anarchy-ax`, or their `-nvidia` counterparts). Switching flavours on an already-installed system works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Image_ does this for you and picks the `-nvidia` build when the hardware needs it.
 
 ## Image signing and cosign verification
 

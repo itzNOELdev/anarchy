@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# anarchy:summary=Detect whether this machine has an NVIDIA GPU
+
+# Read the cached sysfs IDs rather than lspci, which resumes a runtime-suspended
+# dGPU just to read its vendor. NVIDIA's PCI vendor is 0x10de.
+exec anarchy-hw-pci 10de:*

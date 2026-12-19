@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# anarchy:summary=Print the Anarchy image flavour this machine boots
+
+set -euo pipefail
+
+ref=${ANARCHY_IMAGE_REF:-}
+if [[ -z $ref ]]; then
+  status_json=$(bootc status --format json 2>/dev/null || true)
+  ref=$(jq -r '.status.booted.image.image.image // .status.booted.image.image // empty' <<<"$status_json" 2>/dev/null || true)
+fi
+
+name=${ref##*/}
+name=${name%%:*}
+
+case "$name" in
+  anarchy) echo normal ;;
+  anarchy-*)
+    flavour=${name#anarchy-}
+    echo "${flavour%-nvidia}"
+    ;;
+  *) echo unknown ;;
+esac

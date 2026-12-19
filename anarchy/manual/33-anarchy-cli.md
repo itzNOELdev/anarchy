@@ -35,7 +35,7 @@ Groups:
   brightness     Display and keyboard brightness
   camera         Webcam relay and image tuning
   capture        Screenshots and screen recording
-  channel        Anarchy channel management (`stable` / `dev`)
+  channel        Anarchy source-tree mode (`stable` / `dev`)
   cmd            Command and shortcut helpers
   config         Edit and reset user configuration overrides
   crash          Crash notification controls

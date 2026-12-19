@@ -491,7 +491,8 @@ var GUARD_READERS = [
   "anarchy-hyprland-workspace-layout-default",
   "anarchy-region",
   "anarchy-shell notifications isDnd",
-  "anarchy-toggle-nightlight --status"
+  "anarchy-toggle-nightlight --status",
+  "anarchy-update-image-current"
 ]
 
 // Command presence accounts for most of what the guards ask, and asked one at

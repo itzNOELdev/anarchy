@@ -4,7 +4,7 @@ Anarchy ships as atomic `x86_64` OCI images built on Mink OS. You switch to an A
 
 ## Picking an image
 
-Four desktop flavours exist, each with an optional `-nvidia` variant for dedicated NVIDIA GPUs:
+Six desktop flavours exist, each with an optional `-nvidia` variant for dedicated NVIDIA GPUs:
 
 | Image | Best for |
 | --- | --- |
@@ -12,8 +12,10 @@ Four desktop flavours exist, each with an optional `-nvidia` variant for dedicat
 | `ghcr.io/itznoeldev/anarchy-gx:latest` (`-nvidia`) | Gaming setups (adds Steam and Mink gaming tools) |
 | `ghcr.io/itznoeldev/anarchy-dx:latest` (`-nvidia`) | Development workstations with Mink's `-dx` package set |
 | `ghcr.io/itznoeldev/anarchy-vx:latest` (`-nvidia`) | Development plus local virtualization (`-vx`) |
+| `ghcr.io/itznoeldev/anarchy-ai:latest` (`-nvidia`) | AI work on local models (adds Ollama, Voxtype and Herdr) |
+| `ghcr.io/itznoeldev/anarchy-ax:latest` (`-nvidia`) | Everything: AI, development and virtualization stacks together |
 
-Pick the standard image for Intel/AMD graphics or hybrid laptops that run the desktop on the integrated GPU, and the `-nvidia` build when driving displays directly with an NVIDIA card.
+Pick the standard image for Intel/AMD graphics or hybrid laptops that run the desktop on the integrated GPU, and the `-nvidia` build when driving displays directly with an NVIDIA card. Once installed, _Update > Image_ switches flavours and picks the NVIDIA build for you when the hardware calls for it.
 
 ## Switching to Anarchy
 
