@@ -2,7 +2,7 @@
 set -euo pipefail
 
 app_id="com.nvidia.geforcenow"
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_flatpak-common.sh"
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/flatpak-common.sh"
 
 case "${1:-}" in
 detect)

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 app_id="org.libretro.RetroArch"
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_flatpak-common.sh"
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/flatpak-common.sh"
 
 set_cfg() {
   local cfg=$1 key=$2 value=$3

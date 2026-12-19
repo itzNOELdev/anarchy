@@ -13,7 +13,7 @@ SUNSHINE_ADMIN_EXEC="anarchy-launch-webapp $SUNSHINE_ADMIN_URL --ignore-certific
 HYPR_AUTOSTART_FILE="$HOME/.config/hypr/autostart.lua"
 HYPR_AUTOSTART_ENTRY='o.launch_on_start("gtk-launch dev.lizardbyte.app.Sunshine")'
 
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_flatpak-common.sh"
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/flatpak-common.sh"
 
 manage_ufw_proto() {
   local action=$1 proto=$2 port cidr

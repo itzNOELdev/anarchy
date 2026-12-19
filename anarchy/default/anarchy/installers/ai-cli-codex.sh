@@ -1,2 +1,2 @@
 #!/bin/bash
-exec "$(dirname -- "$0")/_ai-cli-common.sh" codex "$@"
+exec "$(dirname -- "$0")/ai-cli-common.sh" codex "$@"
