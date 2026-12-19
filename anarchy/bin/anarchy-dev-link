@@ -3,7 +3,7 @@
 # anarchy:summary=Point Anarchy at a local checkout after reboot
 # anarchy:group=dev
 # anarchy:args=<path-to-checkout> [--no-reboot]
-# anarchy:examples=anarchy dev link ~/anarchy
+# anarchy:examples=anarchy dev link ~/anarchy/anarchy
 
 set -euo pipefail
 

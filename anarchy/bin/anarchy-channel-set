@@ -16,8 +16,9 @@ fail() { echo "Error: $*" >&2; exit 1; }
 confirm_dev() {
   cat <<'WARNING'
 
-The dev channel links Anarchy directly to a checkout of the source in ~/anarchy.
-It's exclusively intended for developers working on Anarchy itself.
+The dev channel links Anarchy to the desktop source tree at ~/anarchy/anarchy
+inside a checkout of the Anarchy monorepo. It's exclusively intended for
+developers working on Anarchy itself.
 
 WARNING
 
@@ -26,13 +27,14 @@ WARNING
 
 validate_dev_checkout() {
   local checkout="$1"
+  local source="$checkout/anarchy"
 
   if [[ -e $checkout && ! -d $checkout/.git ]]; then
     fail "$checkout already exists and is not a git checkout."
   fi
 
-  if [[ -d $checkout/.git && ( ! -d $checkout/bin || ! -d $checkout/default || ! -d $checkout/shell ) ]]; then
-    fail "$checkout is a git checkout, but it does not look like Anarchy."
+  if [[ -d $checkout/.git && ( ! -d $source/bin || ! -d $source/default || ! -d $source/shell ) ]]; then
+    fail "$checkout is not a current Anarchy monorepo checkout; expected the desktop source tree at $source."
   fi
 }
 
@@ -58,7 +60,8 @@ if [[ $channel == "dev" ]]; then
   dev_checkout="$HOME/anarchy"
   validate_dev_checkout "$dev_checkout"
   [[ -d $dev_checkout/.git ]] || git clone --filter=blob:none https://github.com/itzNOELdev/anarchy.git "$dev_checkout"
-  anarchy-dev-link "$dev_checkout" --no-reboot
+  validate_dev_checkout "$dev_checkout"
+  anarchy-dev-link "$dev_checkout/anarchy" --no-reboot
   anarchy-state set reboot-required
   printf 'dev\n' | sudo install -D -m 644 /dev/stdin "$channel_file"
   anarchy-update-restart --reboot-only

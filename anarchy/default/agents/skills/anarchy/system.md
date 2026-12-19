@@ -86,7 +86,7 @@ Always update with `anarchy update`, which updates the bootc system image, Flatp
 ```bash
 anarchy update                        # Image, Flatpak, Brew, mise, and config updates
 anarchy update image switch <normal|gx|dx|vx|ai|ax>  # Boot another image flavour (NVIDIA variant chosen from the hardware)
-anarchy channel set <stable|dev>      # Image-baked tree or a local ~/anarchy checkout; not an image flavour
+anarchy channel set <stable|dev>      # Image-baked tree or ~/anarchy/anarchy in the monorepo; not an image flavour
 anarchy update firmware
 anarchy setup factory reset           # Back to a fresh install (destructive; confirm with the user first)
 ```

@@ -25,14 +25,14 @@ if [[ $1 == "install" ]]; then cat >"${@: -1}"; fi'
 write_stub gum 'printf "gum\n" >>"$LOG_FILE"; exit 0'
 write_stub git 'printf "git\t%s\n" "$*" >>"$LOG_FILE"
 dest="${@: -1}"
-mkdir -p "$dest/.git" "$dest/bin" "$dest/default" "$dest/shell"'
+mkdir -p "$dest/.git" "$dest/anarchy/bin" "$dest/anarchy/default" "$dest/anarchy/shell"'
 write_stub anarchy-dev-link 'printf "link\t%s\n" "$*" >>"$LOG_FILE"'
 write_stub anarchy-dev-unlink 'printf "unlink\t%s\n" "$*" >>"$LOG_FILE"'
 write_stub anarchy-state 'printf "state\t%s\n" "$*" >>"$LOG_FILE"'
 write_stub anarchy-update-restart 'printf "restart\t%s\n" "$*" >>"$LOG_FILE"'
 
 run_channel() {
-  HOME="$test_tmp/home" \
+  HOME="${TEST_HOME:-$test_tmp/home}" \
     ANARCHY_PATH="${TEST_ANARCHY_PATH:-/usr/share/anarchy}" \
     ANARCHY_CHANNEL_FILE="$channel_file" \
     LOG_FILE="$log_file" \
@@ -48,10 +48,23 @@ pass "channel-current distinguishes stable and dev"
 
 : >"$log_file"
 run_channel dev
-grep -q '^link	.* --no-reboot$' "$log_file" || fail "dev channel links ~/anarchy" "$(cat "$log_file")"
+expected_source="$test_tmp/home/anarchy/anarchy"
+grep -qF "link	$expected_source --no-reboot" "$log_file" ||
+  fail "dev channel links the nested desktop source tree" "$(cat "$log_file")"
 grep -q '^state	set reboot-required$' "$log_file" || fail "dev channel sets reboot-required"
 grep -q '^restart	--reboot-only$' "$log_file" || fail "dev channel offers reboot"
-pass "switching to dev clones and links ~/anarchy"
+pass "switching to dev clones the monorepo and links its desktop source tree"
+
+legacy_home="$test_tmp/legacy-home"
+mkdir -p "$legacy_home/anarchy/.git" "$legacy_home/anarchy/bin" "$legacy_home/anarchy/default" "$legacy_home/anarchy/shell"
+: >"$log_file"
+if TEST_HOME="$legacy_home" run_channel dev >"$test_tmp/legacy.out" 2>&1; then
+  fail "dev channel rejects a flat legacy checkout"
+fi
+grep -qF "expected the desktop source tree at $legacy_home/anarchy/anarchy" "$test_tmp/legacy.out" ||
+  fail "dev channel explains the required monorepo source path" "$(cat "$test_tmp/legacy.out")"
+! grep -q $'^link\t' "$log_file" || fail "dev channel does not link a legacy checkout" "$(cat "$log_file")"
+pass "dev channel clearly rejects a flat legacy checkout"
 
 : >"$log_file"
 TEST_ANARCHY_PATH="$test_tmp/home/anarchy" run_channel stable

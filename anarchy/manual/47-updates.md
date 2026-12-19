@@ -48,6 +48,6 @@ Anarchy also has two channels via _Update > Channel_ (`anarchy channel set <stab
 | Channel | What it does | Who it's for |
 | --- | --- | --- |
 | `stable` | Uses the read-only `/usr/share/anarchy` tree shipped inside your bootc image | Everyone |
-| `dev` | Links `ANARCHY_PATH` to a git checkout in `~/anarchy` so local edits take effect across reboots | Contributors testing changes to Anarchy itself |
+| `dev` | Links `ANARCHY_PATH` to the desktop source tree at `~/anarchy/anarchy` inside the monorepo checkout, so local edits take effect across reboots | Contributors testing changes to Anarchy itself |
 
 Check which mode you are in with `anarchy channel current`. Switching to `dev` needs a local git checkout and a reboot; it does not change the OS image.

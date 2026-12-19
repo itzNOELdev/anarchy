@@ -88,4 +88,4 @@ Drop `.sample` from an example file to enable it, or install a script with `anar
 
 ### Hacking on Anarchy itself
 
-Don't modify files under `/usr/share/anarchy` (they belong to the read-only image). Switch to the `dev` channel via _Update > Channel > Dev_ (`anarchy channel set dev`) instead to overlay your session onto a git checkout in `~/anarchy`. Switch back with `anarchy channel set stable`.
+Don't modify files under `/usr/share/anarchy` (they belong to the read-only image). Switch to the `dev` channel via _Update > Channel > Dev_ (`anarchy channel set dev`) instead to overlay your session onto the desktop source tree at `~/anarchy/anarchy` inside the monorepo checkout. Switch back with `anarchy channel set stable`.
