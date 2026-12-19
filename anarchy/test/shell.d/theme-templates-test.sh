@@ -143,6 +143,11 @@ for tpl in "$ROOT"/icons/papercraft/*.tpl; do
   [[ -f $state/icons/$name ]] || fail "every app icon template renders ($name)"
   [[ $(<"$state/icons/$name") != *"{{"* ]] || fail "every app icon template resolves all its colors ($name)"
 done
+while IFS= read -r flatpak_id; do
+  [[ -f $ROOT/icons/papercraft/$flatpak_id.svg.tpl ]] ||
+    fail "the Papercraft set covers this catalog Flatpak's icon name ($flatpak_id)"
+done < <(jq -r '.[] | select(.manager == "flatpak") | .ref' "$ROOT/default/anarchy/software.json" | sort -u)
+pass "every catalog Flatpak has a Papercraft icon-name alias"
 [[ $(<"$state/icons/albino.svg") != "shipped" && ! -e $apps/custom-app.svg ]] || fail "a theme supplies the icons' colors and no icons of its own"
 [[ $(<"$state/icons/kitty.svg") == "<svg>#"* && -L $apps/kitty.svg ]] || fail "a user's icon template lies over the built-in set's"
 [[ $(<"$state/icons/warren.svg") == "drawn" ]] || fail "a user's finished icon replaces the built-in set's template"

@@ -404,7 +404,7 @@ The icon theme lives in the config rather than the theme, so `anarchy-theme-set-
 
 The launcher and dock show an **icon set**: a directory of app icons, picked on its own with `anarchy icons set <name>` or _Appearance > Icons_, which opens the picker the theme switcher uses over one large preview per set (`anarchy-icons-switcher`). A set and a theme are separate choices. The set says what each icon looks like, the theme says which colors it is drawn in, and a theme ships no icons of its own.
 
-Each file in a set is named after the `Icon=` of the desktop entry it is for, so a set may draw any app:
+Each file in a set is named after the `Icon=` of the desktop entry it is for, so a set may draw any app. Flatpak exports can use the full app ID as `Icon=`, so Papercraft includes aliases for catalog apps whose Flatpak icon name differs from the native entry:
 
 - `<icon name>.svg.tpl` is a template, drawn in the current theme's colors and redrawn on every theme switch.
 - `<icon name>.svg` is a finished drawing, used as it is under every theme.
@@ -415,7 +415,7 @@ A titlebar shows the icon its window's desktop entry names in `X-Anarchy-Titleba
 
 | Set | Where | What it draws |
 |-----|-------|---------------|
-| `papercraft` (the default) | `icons/papercraft/` | Anarchy's desktop apps (`Stash`, `Snare`, `Albino`, `Warren`), the launcher's Terminal (`Ghostty`, `Foot`, `Kitty`), Browser (`Helium`, `Brave Origin`), Agent, Settings (`den`), and Activity Monitor (`btop`), the CLI and desktop AI launchers, system utilities (`Disks`, `Print Settings`, `CUPS`, `Fcitx`, `Neovim`, `LocalSend`, `disktree`), default web apps, and optional installs offered by `anarchy software` (`Firefox`, `Brave`, `Edge`, `Zen`, `Ladybird`, `VS Code`, `Zed`, `Sublime Text`, `Helix`, `Emacs`, `Signal`, `Slack`, `1Password`, `Dropbox`, `Bitwarden`, `Notion`, `Docker`, `Tailscale`, `Steam`, `RetroArch`, `Minecraft`, `Battle.net`, `Lutris`, `Heroic`, `Moonlight`, `GeForce NOW`, `Xbox Cloud Gaming`). A logo keeps its own shape and takes the theme's colors (`icon_main` and pale background highlights). |
+| `papercraft` (the default) | `icons/papercraft/` | Anarchy's desktop apps (`Stash`, `Snare`, `Albino`, `Warren`), the launcher's Terminal (`Ghostty`, `Foot`, `Kitty`), Browser (`Helium`, `Brave Origin`), Agent, Settings (`den`), and Activity Monitor (`btop`), the CLI and desktop AI launchers, system utilities (`Disks`, `Print Settings`, `CUPS`, `Fcitx`, `Neovim`, `LocalSend`, `Remote Viewer`, `Virtual Machine Manager`, `Waydroid`, `NVIDIA Settings`, `disktree`), default web apps, and optional installs offered by `anarchy software` (`Firefox`, `Brave`, `Edge`, `Zen`, `Ladybird`, `VS Code`, `Zed`, `Sublime Text`, `Helix`, `Emacs`, `Signal`, `Slack`, `1Password`, `Dropbox`, `Bitwarden`, `Notion`, `Docker`, `Tailscale`, `Steam`, `RetroArch`, `Minecraft`, `Battle.net`, `Lutris`, `Heroic`, `Moonlight`, `GeForce NOW`, `Xbox Cloud Gaming`). A logo keeps its own shape and takes the theme's colors (`icon_main` and pale background highlights). |
 | `original` | nowhere; it is the set with nothing in it | Nothing, so every app shows the icon its package installed. |
 | the user's own | `~/.config/anarchy/icons/<name>/` | Whatever it holds. Written by hand, or cloned by `anarchy icons install <git url>`, which names the set after the repo without a leading `anarchy-` and a trailing `-icons`. |
 
