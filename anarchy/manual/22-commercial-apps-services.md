@@ -18,7 +18,7 @@ You start 1Password with `Super + Shift + /`. If it isn't installed yet, that ho
 
 ## Slack
 
-[Slack](https://slack.com/) is where a lot of teams do their chatting, both inside the company and with outside collaborators. Install it with _Install > Service > Slack_ from the Anarchy menu, and it'll open as soon as it's ready.
+[Slack](https://slack.com/) is where a lot of teams do their chatting, both inside the company and with outside collaborators. Install it with _Install > Service > Slack_ from the Anarchy menu, then open it from the apps grid or dock.
 
 ## Notion
 
@@ -26,7 +26,7 @@ You start 1Password with `Super + Shift + /`. If it isn't installed yet, that ho
 
 ## WeChat
 
-[WeChat](https://www.wechat.com/) is the messaging app most of China runs on, for chatting, calls, and staying in touch with anyone who lives there. Install Tencent's official Linux client with _Install > Service > WeChat_ from the Anarchy menu, and it'll open as soon as it's ready. It's only available on x86 computers.
+[WeChat](https://www.wechat.com/) is the messaging app most of China runs on, for chatting, calls, and staying in touch with anyone who lives there. Install Tencent's official Linux client with _Install > Service > WeChat_ from the Anarchy menu, then open it from the apps grid or dock. It's only available on x86 computers.
 
 ## Dropbox
 

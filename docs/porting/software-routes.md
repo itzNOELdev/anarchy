@@ -1,25 +1,25 @@
 # Install and Remove routes
 
-Every Install and Remove option in Omarchy's menu, and the route Anarchy uses for it. Routes: **Flatpak** (Flathub app ID, user scope by default), **Mise** (including its `npm:`, `pipx:` and `cargo:` backends), **Brew**, **Installer** (the upstream's documented installer, run as the user), **Otter**, **Podman**, **Image** (already in the image), or **No route**. Flathub IDs were checked against Flathub's catalogue on 2026-12-11. Entries marked *verify* are checked against the upstream's current instructions when Task 13 converts them; a failed check moves the entry to "No route" for the project owner to review.
+Every Install and Remove option in Omarchy's menu, and the route Anarchy uses for it. `anarchy software` has four install routes: **Flatpak** (Flathub app ID, user scope by default), **Mise** (including its `npm:`, `pipx:` and `cargo:` backends), **Brew**, and **Installer** (a script under `default/anarchy/installers/`, run as the user). **Image** means the app ships in the base image: it can be selected as a default but has no install or remove route. **No route** means Anarchy does not offer it. Otter and Podman are not install routes: Podman appears only inside an Installer script that starts containers. Flathub IDs were checked against Flathub's catalogue on 2026-12-11. Entries marked *verify* still need checking against the upstream's current instructions; a failed check moves the entry to "No route" for the project owner to review.
 
 ## AI
 
 | Option | Today (Arch) | Route |
 | --- | --- | --- |
-| Claude Code CLI | `claude-code` | Installer: `https://claude.ai/install.sh` |
-| Codex CLI | `openai-codex` | Mise `npm:@openai/codex` |
-| OpenCode CLI | `opencode` | Installer: `https://opencode.ai/install` |
+| Claude Code CLI | `claude-code` | Installer: `ai-cli-claude.sh` → Mise `npm:@anthropic-ai/claude-code` |
+| Codex CLI | `openai-codex` | Installer: `ai-cli-codex.sh` → Mise `npm:@openai/codex` |
+| OpenCode CLI | `opencode` | Installer: `ai-cli-opencode.sh` → Mise `npm:opencode-ai` |
 | GitHub Copilot CLI | `github-copilot-cli` | Mise `npm:@github/copilot` |
 | Crush | `crush-bin` | Brew `charmbracelet/tap/crush` |
 | Cursor Agent | `cursor-cli` | Installer: `https://cursor.com/install` |
 | Amp CLI | `amp-cli` | Installer: `https://ampcode.com/install.sh` *verify* |
 | Qwen Code | `qwen-code` | Mise `npm:@qwen-code/qwen-code` |
-| Kilo Code CLI | `kilocode-cli` | Mise `npm:@kilocode/cli` *verify* |
-| Kimi Code | `kimi-code` | Mise `pipx:kimi-cli` *verify* |
+| Kilo Code CLI | `kilocode-cli` | Installer: `ai-cli-common.sh` → Mise `npm:@kilocode/cli` |
+| Kimi Code | `kimi-code` | Installer: `ai-cli-common.sh` → upstream script at `code.kimi.com` |
 | Grok CLI, Antigravity CLI (agy), Muse, Oh My Pi (omp), OpenRouter Ori, DeepSeek dsh, MiniMax Code, Freebuff, Devin CLI | Omarchy/AUR packages | Each upstream's npm package (Mise `npm:`) or installer *verify* |
 | ChatGPT/Codex desktop, Claude desktop, Hermes, Herdr, OpenClaw, T3 Code, Amp desktop, Antigravity desktop, OpenCode desktop, Perplexity, Grok Bot | AUR/Omarchy packages, AppImages, installers | Installer (upstream AppImage or script into `~/.local`) *verify*; OpenClaw as Mise `npm:openclaw` |
 | LM Studio | `lmstudio-bin` | Installer: official AppImage *verify* |
-| Ollama | `ollama` | Podman (Omarchy already runs local models in Podman), or Brew `ollama` |
+| Ollama | `ollama` | Installer: `ai-ollama.sh` → Brew `ollama` after `brew-install` |
 
 ## Browsers
 
@@ -41,7 +41,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | --- | --- |
 | Helix | Brew `helix` |
 | Emacs | Flatpak `org.gnu.emacs` (Omarchy's `omarchy-emacs` theme package becomes config shipped in the image) |
-| VS Code | Flatpak `com.visualstudio.code` |
+| VS Code | Flatpak `com.visualstudio.code` (default, launch, theme and extensions are Flatpak-aware) |
 | Zed | Installer: `https://zed.dev/install.sh` |
 | Sublime Text | Flatpak `com.sublimetext.three` |
 | Vim | Brew `vim` |
@@ -58,7 +58,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Rust | Installer: rustup |
 | PHP, Laravel, Symfony | Brew `php` and `composer`; Laravel installer and Symfony CLI through Composer / Brew `symfony-cli` *verify* |
 | Phoenix | Mise Elixir, then `mix archive.install hex phx_new` |
-| Docker databases | Podman containers (same images and options, `podman` instead of `docker`) |
+| Docker databases | Installer: `dev-dbs.sh` starts the same images and options as Podman containers, with `podman` instead of `docker` |
 
 ## Fonts
 
@@ -113,4 +113,4 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 
 ## Dropped (not software installs)
 
-`install-preinstalls`, `remove-preinstalls` (bundled apps), `install-gaming-gpu-lib32`, `install-video-decode` (Snapdragon), `install-app` and `install-and-launch` as generic pacman front ends (replaced by `anarchy software` and an "Other software" entry that opens Flatpak search, Brew search or Otter).
+`install-preinstalls`, `remove-preinstalls` (bundled apps), `install-gaming-gpu-lib32`, `install-video-decode` (Snapdragon), `install-app` and `install-and-launch` as generic pacman front ends (replaced by `anarchy software`). The `image`, `otter` and `wip` catalog managers were removed with them: image-owned apps stay selectable as defaults, and Otter has no install route.
