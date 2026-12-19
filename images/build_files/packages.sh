@@ -11,6 +11,7 @@ DESKTOP=(
   qt6-qtdeclarative qt6-qtmultimedia qt6-qtsvg qt6-qtwayland qt6-qtimageformats
   qtengine qtengine-qt5 lure xdg-utils xdg-terminal-exec xdg-desktop-portal
   xdg-desktop-portal-gtk xdg-terminal-exec xdg-user-dirs adw-gtk3-theme
+  flatpak mise jq ddcutil brightnessctl wl-clipboard fprintd nwg-looks
 )
 
 # Login: greetd runs the greeter in Hyprland and the Plymouth theme uses
