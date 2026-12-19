@@ -52,12 +52,12 @@ function quietReason(row, doNotDisturb, fullscreen) {
 
 // A summary that opens with its own glyph ("󰂚  Silenced": one code point, two
 // spaces) already carries its mark, so the card drops the icon slot.
-// Anarchy's own marks (default/fonts/anarchy) sit at U+E900 and up, where the
-// Nerd Font has devicons, so a glyph there must be drawn in the icon font by
-// name, as the menu does with iconFont, or it renders as a devicon.
+// Anarchy's own marks (default/fonts/anarchy) sit in the supplementary private
+// use area at U+F2000 and up, clear of Nerd Font's devicons, so a glyph there
+// must still be drawn in the icon font by name, as the menu does with iconFont.
 function anarchyGlyph(glyph) {
   var code = String(glyph || "").codePointAt(0)
-  return code >= 0xe900 && code <= 0xe9ff
+  return code >= 0xf2000 && code <= 0xf20ff
 }
 
 function summaryStartsWithGlyph(summary) {

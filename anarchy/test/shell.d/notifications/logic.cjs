@@ -310,9 +310,9 @@ for (const body of ['Your verification code is 938271', 'Your code is 938 271', 
   assert.ok(Delivery.summaryStartsWithGlyph('\u{f009b}  Silenced'))
   assert.ok(!Delivery.summaryStartsWithGlyph('Silenced  notifications'))
   assert.ok(!Delivery.summaryStartsWithGlyph(''))
-  // Anarchy's marks share code points with Nerd Font devicons.
-  assert.ok(Delivery.anarchyGlyph(''))
-  assert.ok(Delivery.anarchyGlyph(''))
+  // Anarchy's marks live in the supplementary private use area, clear of Nerd Font devicons.
+  assert.ok(Delivery.anarchyGlyph('\u{f200f}'))
+  assert.ok(Delivery.anarchyGlyph('\u{f2000}'))
   assert.ok(!Delivery.anarchyGlyph('\u{f048a}'))
   assert.ok(!Delivery.anarchyGlyph(''))
   assert.ok(!Delivery.anarchyGlyph(''))

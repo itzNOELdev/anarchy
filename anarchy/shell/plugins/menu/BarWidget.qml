@@ -12,7 +12,8 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\ue900"
+    // U+F2000, the Anarchy mark in the icon font (surrogate pair in UTF-16).
+    text: "\udb88\udc00"
     fontFamily: "anarchy"
     onPressed: function(button) {
       if (!root.bar) return

@@ -52,7 +52,7 @@
 #define LABEL_MARGIN 8.5  // either side of a text label
 #define SLOTS 10          // workspaces per monitor, numbered in blocks of ten
 
-#define LOGO 0xe900  // the Anarchy font's logo
+#define LOGO 0xf2000  // the Anarchy font's logo
 #define GLYPH_DWINDLE 0xf14fb
 #define GLYPH_SCROLLING 0xf0765
 #define GLYPH_FLOATING 0xf0536

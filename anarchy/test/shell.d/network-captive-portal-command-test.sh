@@ -137,7 +137,7 @@ run_portal '{"ExitNodeStatus":{"ID":"node","Online":true}}'
 portal_opened || fail "opens an isolated portal window" "$(cat "$stage/webapp" 2>/dev/null)"
 assert_log_order "$stage/log" "curl $toggle?enabled=false" "$close" "pauses exit node before closing portal"
 assert_log_order "$stage/log" "$close" "curl $toggle?enabled=true" "restores exit node after closing portal"
-grep -qF "notify -g  Tailscale exit node restored" "$stage/log" || fail "notifies when exit node is restored" "$(<"$stage/log")"
+grep -qF "notify -g 󲀏 Tailscale exit node restored" "$stage/log" || fail "notifies when exit node is restored" "$(<"$stage/log")"
 pass "pauses the exit node, opens an isolated portal window, then closes it and restores the node once online"
 ! compgen -G "$stage/anarchy-captive-portal.*" >/dev/null || fail "cleans up the ephemeral portal profile on exit"
 pass "cleans up the ephemeral portal profile on exit"
@@ -162,7 +162,7 @@ pass "pauses and restores Tailscale MagicDNS (CorpDNS) during sign-in"
 TEST_TAILSCALE_PREFS='{"CorpDNS":true,"WantRunning":true}' \
   TEST_CURL_FAIL_ON='"CorpDNS":true' \
   run_portal '{"BackendState":"Running","ExitNodeStatus":null}'
-grep -qF "notify -g  -u critical Couldn't restore Tailscale DNS Re-enable MagicDNS in Tailscale" "$stage/log" ||
+grep -qF "notify -g 󲀏 -u critical Couldn't restore Tailscale DNS Re-enable MagicDNS in Tailscale" "$stage/log" ||
   fail "notifies with DNS-specific advice when restoring CorpDNS fails" "$(<"$stage/log")"
 pass "notifies with DNS-specific advice when restoring CorpDNS fails"
 
@@ -195,7 +195,7 @@ pass "does not pause CorpDNS when profile lookup fails"
 # Profile lookup failure on cleanup: notify the user instead of silently skipping restore.
 TEST_TAILSCALE_PREFS='{"CorpDNS":true,"WantRunning":true}' TEST_PROFILE_FAIL_AFTER=1 \
   run_portal '{"BackendState":"Running","ExitNodeStatus":null}'
-grep -qF "notify -g  -u critical Couldn't restore Tailscale DNS Re-enable MagicDNS in Tailscale" "$stage/log" ||
+grep -qF "notify -g 󲀏 -u critical Couldn't restore Tailscale DNS Re-enable MagicDNS in Tailscale" "$stage/log" ||
   fail "notifies when cleanup cannot confirm the Tailscale profile" "$(<"$stage/log")"
 ! grep -qF "curl $prefs {\"CorpDNS\":true,\"CorpDNSSet\":true}" "$stage/log" ||
   fail "does not patch CorpDNS when cleanup cannot confirm the Tailscale profile" "$(<"$stage/log")"
@@ -217,7 +217,7 @@ pass "restores Tailscale and cleans up when the user closes the portal window ma
 
 TEST_NMCLI_PORTAL_CHECKS=400 run_portal '{"ExitNodeStatus":{"ID":"node","Online":true}}'
 [[ $(<"$stage/count") == 401 ]] || fail "keeps checking through a slow sign-in" "$(<"$stage/count")"
-grep -qF "notify -g  Tailscale exit node restored" "$stage/log" || fail "restores the exit node only once a slow sign-in completes" "$(<"$stage/log")"
+grep -qF "notify -g 󲀏 Tailscale exit node restored" "$stage/log" || fail "restores the exit node only once a slow sign-in completes" "$(<"$stage/log")"
 pass "keeps the exit node paused until a slow sign-in completes"
 
 wait_for_file() {
@@ -328,17 +328,17 @@ pass "closes a portal window that maps after the sign-in completed"
 
 TEST_WEBAPP_BLOCKS=1 run_portal '{"ExitNodeStatus":{"ID":"node","Online":true}}' || fail "does not wait on a launcher that stays in the foreground"
 pkill -f '^captive-portal-test-browser' || true
-portal_opened && grep -qF "notify -g  Tailscale exit node restored" "$stage/log" || fail "re-checks and restores the exit node while the browser is still open" "$(<"$stage/log")"
+portal_opened && grep -qF "notify -g 󲀏 Tailscale exit node restored" "$stage/log" || fail "re-checks and restores the exit node while the browser is still open" "$(<"$stage/log")"
 pass "does not wait on a launcher that stays in the foreground"
 
 status=0
 TEST_WEBAPP_STATUS=1 TEST_NMCLI_PORTAL_CHECKS=100000 run_portal '{"ExitNodeStatus":{"ID":"node","Online":true}}' || status=$?
 (( status == 1 )) || fail "gives up when the portal window fails to open" "exit status $status"
-grep -qF "notify -g  Tailscale exit node restored" "$stage/log" || fail "restores the exit node when the portal window fails to open" "$(<"$stage/log")"
+grep -qF "notify -g 󲀏 Tailscale exit node restored" "$stage/log" || fail "restores the exit node when the portal window fails to open" "$(<"$stage/log")"
 pass "gives up and restores the exit node when the portal window fails to open"
 
 status=0
 TEST_WEBAPP_FALLBACK_STATUS=1 TEST_NMCLI_PORTAL_CHECKS=100000 run_portal '{"ExitNodeStatus":{"ID":"node","Online":true}}' || status=$?
 (( status == 1 )) || fail "gives up when a freshly started browser fails" "exit status $status"
-grep -qF "notify -g  Tailscale exit node restored" "$stage/log" || fail "restores the exit node when a freshly started browser fails" "$(<"$stage/log")"
+grep -qF "notify -g 󲀏 Tailscale exit node restored" "$stage/log" || fail "restores the exit node when a freshly started browser fails" "$(<"$stage/log")"
 pass "gives up and restores the exit node when a freshly started browser fails"

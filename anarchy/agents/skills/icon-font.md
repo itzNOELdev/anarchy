@@ -3,7 +3,9 @@
 Read this before adding a branded glyph to `default/fonts/anarchy/anarchy.ttf`.
 
 The Anarchy icon font is a small private-use font carrying the marks Nerd
-Fonts does not have: the Anarchy logo and the agent and app brand marks. The
+Fonts does not have: the Anarchy logo and the agent and app brand marks. Its
+glyphs start at `U+F2000`, in the supplementary private use area clear of
+Nerd Font's devicons, so a named-family glyph cannot fall back to one. The
 menu draws one by naming the font on an entry:
 
 ```jsonc
@@ -62,7 +64,7 @@ Render the whole font and look at it, which catches inverted contours and
 filled counters that a glyph list cannot show:
 
 ```bash
-python3 -c "open('/tmp/row.txt','w').write(' '.join(chr(c) for c in range(0xE900, 0xE910)))"
+python3 -c "open('/tmp/row.txt','w').write(' '.join(chr(c) for c in range(0xF2000, 0xF2010)))"
 magick -background white -fill black -font default/fonts/anarchy/anarchy.ttf \
   -pointsize 110 label:@/tmp/row.txt /tmp/font-row.png
 ```

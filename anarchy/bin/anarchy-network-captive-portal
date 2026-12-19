@@ -67,7 +67,7 @@ pause_tailscale() {
 
   if exit_node_active && set_exit_node_enabled false; then
     paused_exit_node=1
-    anarchy-notification-send -g "" "$(anarchy-i18n tailscale.exitNodePaused)" "$(anarchy-i18n tailscale.exitNodePausedForSignIn)" 7>&- 8>&- 9>&-
+    anarchy-notification-send -g "󲀏" "$(anarchy-i18n tailscale.exitNodePaused)" "$(anarchy-i18n tailscale.exitNodePausedForSignIn)" 7>&- 8>&- 9>&-
   fi
 
   if tailscale_running && corp_dns_active; then
@@ -87,10 +87,10 @@ cleanup() {
     paused_corp_dns=0
     local current_profile=""
     if ! current_profile=$(tailscale_current_profile_id 2>/dev/null) || [[ -z $current_profile ]]; then
-      anarchy-notification-send -g "" -u critical "$(anarchy-i18n tailscale.dnsRestoreFailed)" "$(anarchy-i18n tailscale.dnsRestoreHint)" 7>&- 8>&- 9>&-
+      anarchy-notification-send -g "󲀏" -u critical "$(anarchy-i18n tailscale.dnsRestoreFailed)" "$(anarchy-i18n tailscale.dnsRestoreHint)" 7>&- 8>&- 9>&-
     elif [[ $current_profile == "$paused_profile_id" ]]; then
       if ! patch_tailscale_prefs '{"CorpDNS":true,"CorpDNSSet":true}'; then
-        anarchy-notification-send -g "" -u critical "$(anarchy-i18n tailscale.dnsRestoreFailed)" "$(anarchy-i18n tailscale.dnsRestoreHint)" 7>&- 8>&- 9>&-
+        anarchy-notification-send -g "󲀏" -u critical "$(anarchy-i18n tailscale.dnsRestoreFailed)" "$(anarchy-i18n tailscale.dnsRestoreHint)" 7>&- 8>&- 9>&-
       fi
     fi
   fi
@@ -98,9 +98,9 @@ cleanup() {
   if (( paused_exit_node )); then
     paused_exit_node=0
     if set_exit_node_enabled true; then
-      anarchy-notification-send -g "" "$(anarchy-i18n tailscale.exitNodeRestored)" 7>&- 8>&- 9>&-
+      anarchy-notification-send -g "󲀏" "$(anarchy-i18n tailscale.exitNodeRestored)" 7>&- 8>&- 9>&-
     else
-      anarchy-notification-send -g "" -u critical "$(anarchy-i18n tailscale.exitNodeRestoreFailed)" "$(anarchy-i18n tailscale.exitNodeRestoreHint)" 7>&- 8>&- 9>&-
+      anarchy-notification-send -g "󲀏" -u critical "$(anarchy-i18n tailscale.exitNodeRestoreFailed)" "$(anarchy-i18n tailscale.exitNodeRestoreHint)" 7>&- 8>&- 9>&-
     fi
   fi
 

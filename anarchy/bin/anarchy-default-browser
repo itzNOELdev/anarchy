@@ -38,7 +38,7 @@ brave) browser="brave"; command="brave"; flatpak_id="com.brave.Browser"; desktop
 edge) browser="edge"; command="microsoft-edge-stable"; flatpak_id="com.microsoft.Edge"; desktop_id="com.microsoft.Edge.desktop"; name="Edge"; glyph=󰇩 ;;
 firefox) browser="firefox"; command="firefox"; flatpak_id="org.mozilla.firefox"; desktop_id="org.mozilla.firefox.desktop"; name="Firefox"; glyph=󰈹 ;;
 zen) browser="zen"; command="zen-browser"; flatpak_id="app.zen_browser.zen"; desktop_id="app.zen_browser.zen.desktop"; name="Zen"; glyph=󰖟 ;;
-ladybird) browser="ladybird"; command="ladybird"; flatpak_id="org.ladybird.Ladybird"; desktop_id="org.ladybird.Ladybird.desktop"; name="Ladybird"; glyph= ;;
+ladybird) browser="ladybird"; command="ladybird"; flatpak_id="org.ladybird.Ladybird"; desktop_id="org.ladybird.Ladybird.desktop"; name="Ladybird"; glyph=󲀢 ;;
 *)
   echo "Usage: anarchy-default-browser <helium|chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird>"
   exit 1

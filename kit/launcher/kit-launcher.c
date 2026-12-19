@@ -51,7 +51,7 @@
 #define MATCH_GAP 24  // between the input and the matches, and between matches
 #define HISTORY_MAX 25
 
-#define LOGO 0xe900
+#define LOGO 0xf2000
 
 #define TEXT_FONT "/usr/share/fonts/nerd-fonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf"
 #define LOGO_FONT "/usr/share/fonts/anarchy/anarchy.ttf"

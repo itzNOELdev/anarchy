@@ -29,7 +29,7 @@ import urllib.request
 UPEM = 1024
 ART_BOX = (64, 64, 960, 960)  # the box every existing mark is drawn in
 TOL = 0.6  # cubic -> quadratic error tolerance, in font units
-PUA_FIRST = 0xE900
+PUA_FIRST = 0xF2000
 
 
 # --- SVG path parsing ------------------------------------------------------
