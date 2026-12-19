@@ -9,7 +9,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Terminal | foot | `anarchy default terminal <foot\|ghostty\|kitty>` |
 | Browser | Helium | `anarchy default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
 | Editor (GUI and `$EDITOR`) | Neovim | `anarchy default editor <nvim\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs>` |
-| Dictation | none (configured on setup) | `anarchy default dictation <voxtype\|hex>` |
+| Dictation | none (configured on setup) | `anarchy default dictation voxtype` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Stash | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Stash |
 | Images | imv | `xdg-mime default <app>.desktop image/png` (and the other image types) |

@@ -14,14 +14,7 @@ This is very helpful for grabbing addresses out of image footers or phone number
 
 Hold down `Right Alt` and talk, and the dictated text appears in the focused input area when you let go. Or press `Alt + Space` to start dictating and again to stop.
 
-Two dictation backends (the programs that do the transcribing) are supported, and the same hotkeys work with every one. Choose one through _Setup > Defaults > Dictation_ in the Anarchy menu. Selecting a backend installs it if needed and makes it the default for dictation.
-
-| Backend | How it works | Settings |
-| --- | --- | --- |
-| [Voxtype](https://voxtype.io/) | Runs on your machine. Loads a base English model that takes up 150MB | Change the model with `voxtype setup model`, and other settings in `~/.config/voxtype/config.toml` |
-| [Hex](https://anoma.ly/hex/) | Runs on your machine. Downloads its speech model during setup and runs as the `hex.service` user service | Open its window from the tray icon in the top bar or by running `hex` to change the model and other settings |
-
-Run `anarchy default dictation` to see which one is selected.
+Anarchy ships [Voxtype](https://voxtype.io/) as its dictation backend. It runs on your machine and loads a base English model that takes up 150MB. Select it through _Setup > Defaults > Dictation_ in the Anarchy menu, or with `anarchy default dictation voxtype`; it is already in the base image, so no install is needed. Change the model with `voxtype setup model`, and other settings in `~/.config/voxtype/config.toml`. Run `anarchy default dictation` to see the selected backend.
 
 A few things to know about the keys:
 

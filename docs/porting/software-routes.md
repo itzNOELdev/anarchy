@@ -108,8 +108,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 
 | Option | Route |
 | --- | --- |
-| Voxtype | Installer or release binary into `~/.local/bin` *verify* |
-| Hex | Installer *verify* |
+| Voxtype | Ships in the base image; no install route |
 | Superwhisper | Installer *verify* |
 
 ## Dropped (not software installs)

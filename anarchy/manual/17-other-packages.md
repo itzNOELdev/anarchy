@@ -10,7 +10,6 @@ Because Anarchy runs on an immutable Fedora bootc image, extra apps and develope
 
 The _Install_ menu provides curated installers set up for Anarchy: see [browsers](18-browsers.md), [development tools](31-development-tools.md), [AI](32-ai.md), [commercial apps and services](22-commercial-apps-services.md), [web apps](19-web-apps.md), and [gaming](23-gaming.md).
 
-Entries labelled `(WIP)` in the menu do not yet have an upstream Flatpak, Mise, Homebrew, or self-updating route on bootc images.
 
 ## Flatpak
 
