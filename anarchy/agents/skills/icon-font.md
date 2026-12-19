@@ -7,7 +7,7 @@ Fonts does not have: the Anarchy logo and the agent and app brand marks. The
 menu draws one by naming the font on an entry:
 
 ```jsonc
-"install.ai.desktop.grok-bot": {"icon":"","iconFont":"anarchy","label":"Grok Bot", ...}
+"install.editor.cursor": {"icon":"","iconFont":"anarchy","label":"Grok Build", ...}
 ```
 
 Without `iconFont`, an entry's `icon` is drawn in the menu font, so reach for

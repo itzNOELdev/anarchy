@@ -33,14 +33,13 @@ lookup_entry() {
       .manager,
       (.ref // .id),
       (.scope // "user"),
-      (.package // ""),
       ((.operations // []) | join(","))
     ] | join("\u001f")
   ' "$catalog") || {
     echo "anarchy-software: unknown software id '$id'" >&2
     return 1
   }
-  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_SCOPE ENTRY_PACKAGE ENTRY_OPS <<<"$line"
+  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_SCOPE ENTRY_OPS <<<"$line"
 }
 
 supports_op() {
@@ -90,20 +89,9 @@ mise_tool_pinned() {
   return 1
 }
 
-is_image_owned() {
-  [[ $ENTRY_MANAGER == "image" ]] && return 0
-  if [[ -n $ENTRY_PACKAGE ]] && type -P rpm >/dev/null 2>&1 && rpm -q "$ENTRY_PACKAGE" >/dev/null 2>&1; then
-    return 0
-  fi
-  return 1
-}
-
 ensure_manager() {
   local mgr=$1 op=${2:-}
   case "$mgr" in
-  image)
-    return 0
-    ;;
   installer)
     local script="$installers_dir/$ENTRY_REF.sh"
     [[ -x $script ]] || {
@@ -111,11 +99,6 @@ ensure_manager() {
       return 2
     }
     return 0
-    ;;
-  wip)
-    [[ $op == "status" ]] && return 0
-    echo "anarchy-software: '$ENTRY_NAME' is marked WIP (awaiting ayy repository)" >&2
-    return 2
     ;;
   brew)
     [[ -r . ]] || cd "$HOME"
@@ -136,7 +119,7 @@ ensure_manager() {
     echo "anarchy-software: brew is unavailable (run 'brew-install' first)" >&2
     return 3
     ;;
-  flatpak | mise | otter)
+  flatpak | mise)
     if ! type -P "$mgr" >/dev/null 2>&1; then
       echo "anarchy-software: manager '$mgr' is unavailable" >&2
       return 3
@@ -168,13 +151,6 @@ run_status() {
   local mgr=$ENTRY_MANAGER status=0
   ensure_manager "$mgr" status || return $?
   case "$mgr" in
-  image)
-    if type -P rpm >/dev/null 2>&1 && rpm -q "${ENTRY_PACKAGE:-$ENTRY_REF}" >/dev/null 2>&1; then
-      echo "installed (image)"
-    else
-      echo "image"
-    fi
-    ;;
   flatpak)
     status_flatpak
     ;;
@@ -194,13 +170,6 @@ run_status() {
       echo "not installed"
     fi
     ;;
-  otter)
-    if otter status "$ENTRY_REF" >/dev/null 2>&1; then
-      echo "installed (otter)"
-    else
-      echo "not installed"
-    fi
-    ;;
   installer)
     local script="$installers_dir/$ENTRY_REF.sh"
     if "$script" detect >/dev/null 2>&1; then
@@ -210,9 +179,6 @@ run_status() {
       (( status == 3 )) && return 3
       echo "not installed"
     fi
-    ;;
-  wip)
-    echo "wip"
     ;;
   esac
 }
@@ -243,9 +209,6 @@ run_install() {
   brew)
     cmd=(brew install "$ENTRY_REF")
     ;;
-  otter)
-    cmd=(otter install "$ENTRY_REF")
-    ;;
   installer)
     cmd=("$installers_dir/$ENTRY_REF.sh" install)
     ;;
@@ -258,10 +221,6 @@ run_install() {
 }
 
 run_remove() {
-  if is_image_owned; then
-    echo "anarchy-software: cannot remove '$ENTRY_NAME'; it is managed as part of the system image" >&2
-    return 1
-  fi
   supports_op remove || {
     echo "anarchy-software: '$ENTRY_ID' does not support remove" >&2
     return 2
@@ -282,9 +241,6 @@ run_remove() {
   brew)
     cmd=(brew uninstall "$ENTRY_REF")
     ;;
-  otter)
-    cmd=(otter remove "$ENTRY_REF")
-    ;;
   installer)
     cmd=("$installers_dir/$ENTRY_REF.sh" remove)
     ;;
@@ -298,18 +254,17 @@ run_remove() {
 
 run_list() {
   require_catalog || return 1
-  local id name manager ref scope package ops state
-  while IFS=$'\x1f' read -r id name manager ref scope package ops; do
+  local id name manager ref scope ops state
+  while IFS=$'\x1f' read -r id name manager ref scope ops; do
     ENTRY_ID=$id
     ENTRY_NAME=$name
     ENTRY_MANAGER=$manager
     ENTRY_REF=$ref
     ENTRY_SCOPE=$scope
-    ENTRY_PACKAGE=$package
     ENTRY_OPS=$ops
     state=$(run_status 2>/dev/null || echo "unavailable")
     printf '%s\t%s\t%s\t%s\n' "$id" "$name" "$manager" "$state"
-  done < <(jq -r '.[] | [.id, (.name // .id), .manager, (.ref // .id), (.scope // "user"), (.package // ""), ((.operations // []) | join(","))] | join("\u001f")' "$catalog")
+  done < <(jq -r '.[] | [.id, (.name // .id), .manager, (.ref // .id), (.scope // "user"), ((.operations // []) | join(","))] | join("\u001f")' "$catalog")
 }
 
 case "${1:-}" in

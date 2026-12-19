@@ -28,6 +28,15 @@ fi
 if (($# == 0)); then
   echo "$backend"
 else
+  if [[ $backend == "voxtype" ]]; then
+    # Voxtype ships in the base image. Select it directly; there is no catalog
+    # route to install or remove it.
+    if anarchy-cmd-missing voxtype; then
+      echo "Voxtype ships in the base image and is not installed on this system." >&2
+      exit 1
+    fi
+    exec anarchy-dictation-use voxtype
+  fi
   installer="anarchy-install-dictation-$backend"
   if ! anarchy-cmd-missing "$installer"; then
     anarchy-launch-floating-terminal-with-presentation "$installer"

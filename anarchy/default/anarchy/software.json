@@ -1,40 +1,5 @@
 [
   {
-    "id": "ghostty",
-    "name": "Ghostty",
-    "manager": "image",
-    "ref": "ghostty",
-    "operations": []
-  },
-  {
-    "id": "foot",
-    "name": "Foot",
-    "manager": "image",
-    "ref": "foot",
-    "operations": []
-  },
-  {
-    "id": "kitty",
-    "name": "Kitty",
-    "manager": "image",
-    "ref": "kitty",
-    "operations": []
-  },
-  {
-    "id": "helium",
-    "name": "Helium",
-    "manager": "image",
-    "ref": "helium-drm",
-    "operations": []
-  },
-  {
-    "id": "brave-origin",
-    "name": "Brave Origin",
-    "manager": "image",
-    "ref": "brave-origin",
-    "operations": []
-  },
-  {
     "id": "chromium",
     "name": "Chromium",
     "manager": "flatpak",
@@ -95,13 +60,6 @@
     "manager": "installer",
     "ref": "editor-helix",
     "operations": ["install", "remove", "update"]
-  },
-  {
-    "id": "nvim",
-    "name": "Neovim",
-    "manager": "image",
-    "ref": "neovim",
-    "operations": []
   },
   {
     "id": "vscode",
@@ -521,48 +479,6 @@
     "operations": ["install", "remove", "update"]
   },
   {
-    "id": "amp-desktop",
-    "name": "Amp Desktop",
-    "manager": "wip",
-    "operations": []
-  },
-  {
-    "id": "antigravity-desktop",
-    "name": "Antigravity Desktop",
-    "manager": "wip",
-    "operations": []
-  },
-  {
-    "id": "chatgpt",
-    "name": "ChatGPT Desktop",
-    "manager": "wip",
-    "operations": []
-  },
-  {
-    "id": "claude-desktop",
-    "name": "Claude Desktop",
-    "manager": "wip",
-    "operations": []
-  },
-  {
-    "id": "grok-bot",
-    "name": "Grok Bot",
-    "manager": "wip",
-    "operations": []
-  },
-  {
-    "id": "perplexity",
-    "name": "Perplexity",
-    "manager": "wip",
-    "operations": []
-  },
-  {
-    "id": "hermes-desktop",
-    "name": "Hermes Desktop",
-    "manager": "wip",
-    "operations": []
-  },
-  {
     "id": "1password",
     "name": "1Password",
     "manager": "flatpak",
@@ -599,12 +515,6 @@
     "manager": "installer",
     "ref": "service-microsoft",
     "operations": ["install", "remove"]
-  },
-  {
-    "id": "nordvpn",
-    "name": "NordVPN",
-    "manager": "wip",
-    "operations": []
   },
   {
     "id": "notion",
@@ -679,18 +589,6 @@
     "manager": "brew",
     "ref": "hunk",
     "operations": ["install", "remove", "update"]
-  },
-  {
-    "id": "hex",
-    "name": "Hex",
-    "manager": "wip",
-    "operations": []
-  },
-  {
-    "id": "voxtype",
-    "name": "Voxtype",
-    "manager": "wip",
-    "operations": []
   },
   {
     "id": "steam",

@@ -103,9 +103,10 @@ fi
 [[ ! -e $DICTATION_LOG ]] || fail "recording never configures or installs a backend"
 pass "dictation requires explicit configuration"
 anarchy-default-dictation voxtype
-[[ $(cat "$DICTATION_INSTALL_LOG") == "anarchy-software install voxtype" ]] || fail "Defaults delegates catalog backend to anarchy-software"
-[[ $(anarchy-software status voxtype) == "wip" ]] || fail "Voxtype status reports wip until packaged"
-[[ $(anarchy-software status hex) == "wip" ]] || fail "Hex status reports wip until packaged"
+[[ ! -e $DICTATION_INSTALL_LOG ]] || fail "Voxtype is selected without a catalog installer" "$(cat "$DICTATION_INSTALL_LOG")"
+[[ $(cat "$config") == "voxtype" ]] || fail "Voxtype ships in the base image and is selected directly"
+rm -f "$config"
+if anarchy-default-dictation hex > "$test_tmp/output" 2>&1; then fail "a backend with no installer must fail"; fi
 [[ ! -e $config ]] || fail "Defaults does not select before setup succeeds"
 if anarchy-default-dictation unknown > "$test_tmp/output" 2>&1; then fail "missing installer must fail"; fi
 if anarchy-default-dictation '../invalid' > "$test_tmp/output" 2>&1; then fail "invalid backend must fail"; fi
