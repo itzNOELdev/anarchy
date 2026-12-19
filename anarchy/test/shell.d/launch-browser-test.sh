@@ -441,3 +441,13 @@ grep -F 'run org.chromium.Chromium --incognito https://example.test/flatpak' "$l
 grep -Fx '^org.chromium.Chromium$' "$focus_log" >/dev/null ||
   fail "browser launcher focuses the Flatpak browser window"
 pass "browser launcher runs Flatpak desktop entries with private flags"
+
+# Web apps use the same Flatpak desktop entry: the launcher must run the app
+# id, not hand --app= to the bare `flatpak` command.
+: >"$launch_log"
+HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
+  ANARCHY_TEST_BROWSER_LAUNCH="$launch_log" \
+  bash "$ROOT/bin/anarchy-launch-webapp" "https://example.test/app"
+grep -F 'flatpak run org.chromium.Chromium --app=https://example.test/app' "$launch_log" >/dev/null ||
+  fail "webapp launcher runs Flatpak browsers through their app id" "$(cat "$launch_log")"
+pass "webapp launcher runs Flatpak desktop entries"

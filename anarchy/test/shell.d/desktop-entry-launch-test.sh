@@ -71,7 +71,16 @@ assert_detached_software_launch() {
   pass "$id detaches its scoped desktop-entry launch"
 }
 
-assert_detached_software_launch epic com.heroicgameslauncher.hgl
-assert_detached_software_launch heroic com.heroicgameslauncher.hgl
+# Epic and Heroic are plain Flathub catalog entries now: they install through
+# flatpak and leave the desktop alone instead of launching themselves.
+for id in epic heroic; do
+  : >"$ANARCHY_TEST_LOG"
+  ANARCHY_PATH="$ROOT" bash "$ROOT/bin/anarchy-software" install "$id" >/dev/null 2>&1 ||
+    fail "$id installs through its catalog route"
+  [[ ! -s $ANARCHY_TEST_LOG ]] ||
+    fail "$id installs without detaching a desktop-entry launch" "$(cat "$ANARCHY_TEST_LOG")"
+done
+pass "plain Flathub entries install without an automatic launch"
+
 assert_detached_software_launch steam com.valvesoftware.Steam
 

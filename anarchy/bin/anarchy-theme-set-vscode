@@ -117,7 +117,7 @@ extension_installed() {
   local relative
 
   if [[ ! -f $extensions_file ]]; then
-    "$editor_cmd" --list-extensions 2>/dev/null | grep -Fixq "$extension"
+    run_editor "$editor_cmd" --list-extensions 2>/dev/null | grep -Fixq "$extension"
     return
   fi
 
@@ -136,12 +136,51 @@ extension_installed() {
   return 1
 }
 
+flatpak_app_installed() {
+  local app_id="$1"
+  type -P flatpak >/dev/null 2>&1 || return 1
+  flatpak info --user "$app_id" >/dev/null 2>&1 || flatpak info --system "$app_id" >/dev/null 2>&1
+}
+
+run_editor() {
+  local editor_cmd="$1"
+  shift
+  if [[ $editor_cmd == flatpak:* ]]; then
+    flatpak run "${editor_cmd#flatpak:}" "$@"
+  else
+    "$editor_cmd" "$@"
+  fi
+}
+
+editor_available() {
+  local editor_cmd="$1"
+  case "$editor_cmd" in
+  flatpak:*)
+    flatpak_app_installed "${editor_cmd#flatpak:}"
+    ;;
+  *)
+    anarchy-cmd-present "$editor_cmd"
+    ;;
+  esac
+}
+
+# VS Code's runtime arguments live in ~/.vscode/argv.json (inside the Flatpak
+# sandbox for the Flatpak build). The gnome-libsecret backend is what lets
+# sign-in reuse the desktop keyring; only write the default when the user has
+# no argv.json yet, so an existing choice is never replaced.
+ensure_vscode_password_store() {
+  local argv_path="$1"
+  [[ -e $argv_path ]] && return 0
+  mkdir -p "$(dirname "$argv_path")" || return 0
+  printf '{\n  "password-store": "gnome-libsecret"\n}\n' >"$argv_path"
+}
+
 set_theme() {
   local editor_cmd="$1"
   local settings_path="$2"
   local ext_base="$3"
 
-  anarchy-cmd-present "$editor_cmd" || return 0
+  editor_available "$editor_cmd" || return 0
 
   local theme_name=""
 
@@ -160,7 +199,7 @@ set_theme() {
     # install without skipping the colorTheme write below.
     if [[ $extension =~ ^[a-zA-Z0-9._-]+$ ]] &&
       ! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
-      "$editor_cmd" --install-extension "$extension" >/dev/null 2>&1
+      run_editor "$editor_cmd" --install-extension "$extension" >/dev/null 2>&1
     fi
   elif [[ -f "$GENERATED_THEME" ]]; then
     # VS Code only discovers local color themes through an extension package.
@@ -191,7 +230,13 @@ set_theme() {
 }
 
 if ! anarchy-toggle-enabled skip-vscode-theme-changes; then
-  set_theme "code" "$HOME/.config/Code/User/settings.json" "$HOME/.vscode/extensions"
+  if anarchy-cmd-present code; then
+    set_theme "code" "$HOME/.config/Code/User/settings.json" "$HOME/.vscode/extensions"
+    ensure_vscode_password_store "$HOME/.vscode/argv.json"
+  elif flatpak_app_installed com.visualstudio.code; then
+    set_theme "flatpak:com.visualstudio.code" "$HOME/.var/app/com.visualstudio.code/config/Code/User/settings.json" "$HOME/.var/app/com.visualstudio.code/data/vscode/extensions"
+    ensure_vscode_password_store "$HOME/.var/app/com.visualstudio.code/.vscode/argv.json"
+  fi
 fi
 if ! anarchy-toggle-enabled skip-vscode-insiders-theme-changes; then
   set_theme "code-insiders" "$HOME/.config/Code - Insiders/User/settings.json" "$HOME/.vscode-insiders/extensions"

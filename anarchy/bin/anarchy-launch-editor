@@ -25,12 +25,34 @@ fi
 # sublime-text-4 ships `subl` on PATH, not `sublime_text`.
 [[ $editor == sublime_text ]] && editor=subl
 
-anarchy-cmd-present "$editor" || editor="nvim"
+flatpak_app_id=""
+case "$editor" in
+code)
+  if anarchy-cmd-missing code; then
+    flatpak_app_id="com.visualstudio.code"
+  fi
+  ;;
+subl)
+  if anarchy-cmd-missing subl; then
+    flatpak_app_id="com.sublimetext.three"
+  fi
+  ;;
+emacs)
+  if anarchy-cmd-missing emacs; then
+    flatpak_app_id="org.gnu.emacs"
+  fi
+  ;;
+esac
+
+if [[ -z $flatpak_app_id ]] && ! anarchy-cmd-present "$editor"; then
+  editor="nvim"
+fi
 
 # A window editor can't open in a terminal, nor in a session without a display
 # (SSH, a TTY), so those edit in vi, which works everywhere.
 if [[ $terminal == "true" || -z ${WAYLAND_DISPLAY:-} ]] && [[ " $terminal_editors " != *" ${editor##*/} "* ]]; then
   editor="vi"
+  flatpak_app_id=""
 fi
 
 case "${editor##*/}" in
@@ -42,6 +64,11 @@ nvim | vim | vi | nano | micro | hx | helix | fresh)
   fi
   ;;
 *)
+  if [[ -n $flatpak_app_id ]]; then
+    # Flatpak GUI apps can't be made to block on the current terminal; --inline
+    # is only meaningful for terminal editors.
+    exec setsid uwsm-app -- flatpak run "$flatpak_app_id" -- "$@"
+  fi
   exec setsid uwsm-app -- "$editor" -- "$@"
   ;;
 esac

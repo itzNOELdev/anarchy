@@ -106,8 +106,9 @@
   {
     "id": "vscode",
     "name": "VSCode",
-    "manager": "installer",
-    "ref": "editor-vscode",
+    "manager": "flatpak",
+    "ref": "com.visualstudio.code",
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -564,8 +565,9 @@
   {
     "id": "1password",
     "name": "1Password",
-    "manager": "installer",
-    "ref": "service-1password",
+    "manager": "flatpak",
+    "ref": "com.onepassword.OnePassword",
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -700,22 +702,25 @@
   {
     "id": "heroic",
     "name": "Heroic Launcher",
-    "manager": "installer",
-    "ref": "gaming-heroic",
+    "manager": "flatpak",
+    "ref": "com.heroicgameslauncher.hgl",
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "epic",
     "name": "Epic Games",
-    "manager": "installer",
-    "ref": "gaming-epic",
+    "manager": "flatpak",
+    "ref": "com.heroicgameslauncher.hgl",
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "lutris",
     "name": "Lutris",
-    "manager": "installer",
-    "ref": "gaming-lutris",
+    "manager": "flatpak",
+    "ref": "net.lutris.Lutris",
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {

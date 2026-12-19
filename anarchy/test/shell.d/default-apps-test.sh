@@ -64,6 +64,10 @@ installer=${0##*/}
 
 case $installer in
   anarchy-software)
+    if [[ ${1:-} == "detect" ]]; then
+      [[ ${ANARCHY_TEST_DETECT_ID:-} == "$2" ]]
+      exit $?
+    fi
     [[ ${1:-} == "install" ]] || exit 1
     software_id=$2
     printf 'software:%s\n' "$software_id" >>"$ANARCHY_TEST_INSTALL_LOG"
@@ -223,6 +227,7 @@ pass "terminal defaults select packaged terminals and reject missing ones"
 
 for entry in "${editor_cases[@]}"; do
   read -r selection command installer <<<"$entry"
+  [[ $selection == "nvim" ]] && continue
   rm -f "$installed_dir/$command"
   : >"$install_log"
   anarchy-default-editor --install "$selection"
@@ -230,6 +235,26 @@ for entry in "${editor_cases[@]}"; do
   [[ $(anarchy-default-editor) == "$command" ]] || fail "$selection becomes the default editor after installation"
 done
 pass "editor defaults install every missing editor before selection"
+
+# Neovim is part of the base image, not a package anarchy-software installs.
+rm -f "$installed_dir/nvim"
+: >"$install_log"
+if output=$(anarchy-default-editor --install nvim 2>&1); then
+  fail "a missing Neovim is not treated as an installable package"
+fi
+[[ $output == *"ships in the base image"* ]] ||
+  fail "a missing Neovim explains that it ships in the base image"
+[[ ! -s $install_log ]] || fail "a missing Neovim never reaches the software installer"
+: >"$installed_dir/nvim"
+
+# A Flatpak editor has no native command, but catalog detection still selects it.
+rm -f "$installed_dir/code"
+: >"$install_log"
+ANARCHY_TEST_DETECT_ID=vscode anarchy-default-editor --install code
+[[ ! -s $install_log ]] || fail "a detected Flatpak VS Code skips the installer"
+[[ $(anarchy-default-editor) == "code" ]] || fail "a detected Flatpak VS Code becomes the default"
+: >"$installed_dir/code"
+pass "a detected Flatpak editor is selected without a native command"
 
 : >"$install_log"
 : >"$terminal_log"
@@ -454,6 +479,11 @@ cat >"$t12_bin/stash" <<'SH'
 printf 'stash:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
 SH
 
+cat >"$t12_bin/flatpak" <<'SH'
+#!/bin/bash
+printf 'flatpak:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
+SH
+
 cat >"$t12_bin/nvim" <<'SH'
 #!/bin/bash
 printf 'nvim:%s\n' "$*" >>"$ANARCHY_TEST_T12_LOG"
@@ -575,6 +605,19 @@ test_editor_launches_packaged_nvim() {
   pass "test_editor_launches_packaged_nvim"
 }
 
+test_editor_launches_flatpak_vscode() {
+  printf 'code\n' >"$test_home/.local/state/anarchy/defaults/editor"
+  rm -f "$installed_dir/code"
+  : >"$t12_log"
+  local old_path=$PATH
+  PATH="$t12_bin:$PATH"
+  WAYLAND_DISPLAY=wayland-1 anarchy-launch-editor --inline "$test_tmp/note.txt"
+  PATH=$old_path
+  grep -Fxq "flatpak:run com.visualstudio.code -- $test_tmp/note.txt" "$t12_log" ||
+    fail "test_editor_launches_flatpak_vscode: expected Flatpak VS Code launch" "$(cat "$t12_log")"
+  pass "test_editor_launches_flatpak_vscode"
+}
+
 test_terminal_launches_ghostty() {
   rm -f "$test_home/.config/xdg-terminals.list" "$test_home/.config/hyprland-xdg-terminals.list"
   cp "$ROOT/default/xdg-terminal-exec/hyprland-xdg-terminals.list" \
@@ -613,5 +656,6 @@ test_user_default_browser_wins
 test_files_launches_stash
 test_files_cwd_opens_stash_in_dir
 test_editor_launches_packaged_nvim
+test_editor_launches_flatpak_vscode
 test_terminal_launches_ghostty
 

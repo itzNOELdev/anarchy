@@ -25,34 +25,48 @@ if (($# == 0)); then
 fi
 
 case "$1" in
-code) selection="code"; editor="code"; name="VSCode"; glyph= ;;
-cursor) selection="cursor"; editor="cursor"; name="Grok Build"; glyph= ;;
-zed | zeditor) selection="zed"; editor="zeditor"; name="Zed"; glyph= ;;
-sublime_text | subl) selection="sublime_text"; editor="subl"; name="Sublime Text"; glyph= ;;
-helix) selection="helix"; editor="helix"; name="Helix"; glyph= ;;
-vim) selection="vim"; editor="vim"; name="Vim"; glyph= ;;
-emacs) selection="emacs"; editor="emacs"; name="Emacs"; glyph= ;;
-nvim) selection="nvim"; editor="nvim"; name="Neovim"; glyph= ;;
+code) selection="code"; editor="code"; software_id="vscode"; name="VSCode"; glyph= ;;
+cursor) selection="cursor"; editor="cursor"; software_id="cursor"; name="Grok Build"; glyph= ;;
+zed | zeditor) selection="zed"; editor="zeditor"; software_id="zed"; name="Zed"; glyph= ;;
+sublime_text | subl) selection="sublime_text"; editor="subl"; software_id="sublime"; name="Sublime Text"; glyph= ;;
+helix) selection="helix"; editor="helix"; software_id="helix"; name="Helix"; glyph= ;;
+vim) selection="vim"; editor="vim"; software_id="vim"; name="Vim"; glyph= ;;
+emacs) selection="emacs"; editor="emacs"; software_id="emacs"; name="Emacs"; glyph= ;;
+nvim) selection="nvim"; editor="nvim"; software_id="nvim"; name="Neovim"; glyph= ;;
 *)
   echo "Usage: anarchy-default-editor <code|cursor|zed|sublime_text|helix|vim|emacs|nvim>"
   exit 1
   ;;
 esac
 
-if anarchy-cmd-missing "$editor"; then
+editor_installed() {
+  if ! anarchy-cmd-missing "$editor"; then
+    return 0
+  fi
+
+  case "$selection" in
+  code | sublime_text | emacs)
+    anarchy-software detect "$software_id" >/dev/null 2>&1
+    ;;
+  *)
+    return 1
+    ;;
+  esac
+}
+
+if ! editor_installed; then
   if [[ $installing == "false" ]]; then
     exec anarchy-launch-floating-terminal-with-presentation anarchy-default-editor --install "$selection"
   else
     case "$selection" in
-    code) anarchy-software install vscode ;;
-    cursor) echo "Installing $name..."; anarchy-software install cursor ;;
-    zed) anarchy-software install zed ;;
-    sublime_text) echo "Installing $name..."; anarchy-software install sublime ;;
-    helix) anarchy-software install helix ;;
-    vim) echo "Installing $name..."; anarchy-software install vim ;;
-    emacs) anarchy-software install emacs ;;
-    nvim) anarchy-software install nvim ;;
-    esac || exit 1
+    nvim)
+      echo "$name ships in the base image and is not installed on this system." >&2
+      exit 1
+      ;;
+    *)
+      anarchy-software install "$software_id" || exit 1
+      ;;
+    esac
   fi
 fi
 

@@ -120,3 +120,29 @@ chmod +x "$SKIP_BIN/anarchy-toggle-enabled"
 EDITOR_PROBE_LOG="$TEST_HOME/editor-probes.log" PATH="$SKIP_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-vscode" || fail "VS Code theme sync succeeds when the last editor is skipped by its toggle"
 pass "VS Code theme sync succeeds when the last editor is skipped by its toggle"
+
+# With no native `code` command, the Flatpak build gets themed inside its
+# sandbox and keeps the keyring backend in its own argv.json.
+FLATPAK_BIN="$TEST_HOME/flatpak-bin"
+mkdir -p "$FLATPAK_BIN"
+cat >"$FLATPAK_BIN/anarchy-cmd-present" <<'EOF3'
+#!/bin/bash
+exit 1
+EOF3
+cat >"$FLATPAK_BIN/anarchy-toggle-enabled" <<'EOF3'
+#!/bin/bash
+exit 1
+EOF3
+cat >"$FLATPAK_BIN/flatpak" <<'EOF3'
+#!/bin/bash
+[[ $1 == info && $2 == --user && $3 == com.visualstudio.code ]]
+EOF3
+chmod +x "$FLATPAK_BIN"/*
+PATH="$FLATPAK_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
+  "$ROOT/bin/anarchy-theme-set-vscode"
+SANDBOX="$TEST_HOME/.var/app/com.visualstudio.code"
+grep -q '"workbench.colorTheme"' "$SANDBOX/config/Code/User/settings.json" ||
+  fail "Flatpak VS Code gets the theme inside its sandbox"
+grep -q '"password-store"' "$SANDBOX/.vscode/argv.json" ||
+  fail "Flatpak VS Code gets its keyring runtime argument inside its sandbox"
+pass "VS Code theme sync handles the Flatpak build"

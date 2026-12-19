@@ -6,7 +6,8 @@
 browser=$(anarchy-cmd-default-browser)
 
 case $browser in
-chromium* | brave* | microsoft-edge* | opera* | vivaldi* | helium*) browsers=("$browser") ;;
+chromium* | org.chromium.Chromium* | brave* | com.brave.Browser* | \
+microsoft-edge* | com.microsoft.Edge* | opera* | vivaldi* | helium*) browsers=("$browser") ;;
 *) browsers=(chromium.desktop) ;;
 esac
 
@@ -14,18 +15,27 @@ esac
 # anarchy-launch-browser does, so a browser it resolved is one this can start.
 IFS=: read -ra data_dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 browser_exec=""
+flatpak_app_id=""
 for browser in "${browsers[@]}"; do
   for data_dir in "${data_dirs[@]}"; do
     entry="$data_dir/applications/$browser"
     [[ -f $entry ]] || continue
+    exec_line=""
     while IFS= read -r line || [[ -n $line ]]; do
       line=${line%$'\r'}
       if [[ $line == Exec=* ]]; then
-        browser_exec=${line#Exec=}
-        browser_exec=${browser_exec%% *}
+        exec_line=${line#Exec=}
+        browser_exec=${exec_line%% *}
         break
       fi
     done <"$entry"
+    if [[ ${browser_exec##*/} == "flatpak" && $exec_line == *" run "* ]]; then
+      for token in $exec_line; do
+        if [[ $token != -* && $token != *@* && $token != %* && $token == *.*.* ]]; then
+          flatpak_app_id=$token
+        fi
+      done
+    fi
     break 2
   done
 done
@@ -39,6 +49,9 @@ if [[ -z $browser_exec ]]; then
   exit 1
 fi
 
+if [[ -n $flatpak_app_id ]]; then
+  exec setsid uwsm-app -- "$browser_exec" run "$flatpak_app_id" --app="$1" "${@:2}"
+fi
 if ! anarchy-cmd-browser-handoff "$browser_exec" --app="$1" "${@:2}"; then
   exec setsid uwsm-app -- "$browser_exec" --app="$1" "${@:2}"
 fi
