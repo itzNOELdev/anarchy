@@ -16,7 +16,7 @@ There are three entries in that menu:
 
 ### About screen
 
-The same three options are under _Appearance > Branding > About_ for the _About_ screen you get from the Anarchy menu, and they work identically. The file is `~/.config/anarchy/branding/about.txt`, and the About window pops up after each change. The About art is converted to a smaller size than the screensaver's, since it has to fit in a window rather than fill your display.
+The same three options are under _Appearance > Branding > About_ for the _About_ screen you get from the Anarchy menu, and they work identically. The default Anarchy mark comes from the image itself; `~/.config/anarchy/branding/about.txt` only exists once you choose your own art, and _Restore Default_ removes it so fastfetch reads the image logo again. The About window pops up after each change. The About art is converted to a smaller size than the screensaver's, since it has to fit in a window rather than fill your display.
 
 While the window is open, a band of bright white light sweeps across the art every few seconds. Your own art gets it too, as long as every character in it is one column wide, which anything _Set From Image_ produces is. Art built from emoji or double-width characters stays still, and so does the screen if you keep a fastfetch config of your own. That's on purpose, not a bug.
 

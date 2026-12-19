@@ -9,6 +9,9 @@
 # blocks, so poll for size changes and re-render fastfetch whenever it is resized.
 
 LOGO_FILE="$HOME/.config/anarchy/branding/about.txt"
+# The default logo lives in the image; a home copy exists only once the user
+# changes it. Measure and animate whichever one fastfetch will actually print.
+[[ -f $LOGO_FILE ]] || LOGO_FILE="$ANARCHY_PATH/icon.txt"
 FIT_FILE="$HOME/.local/state/anarchy/windows/about.fit"
 ANARCHY_FASTFETCH_DIR=/etc/fastfetch
 

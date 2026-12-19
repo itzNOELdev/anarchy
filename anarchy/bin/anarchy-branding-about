@@ -19,7 +19,10 @@ text)
   anarchy-launch-editor ~/.config/anarchy/branding/about.txt >/dev/null 2>&1 && anarchy-launch-about >/dev/null 2>&1
   ;;
 reset)
-  cp "$ANARCHY_PATH/icon.txt" ~/.config/anarchy/branding/about.txt && anarchy-launch-about >/dev/null 2>&1
+  # The default comes from the image; the home file only exists once the user
+  # has replaced it. Removing the override restores the Anarchy mark.
+  rm -f ~/.config/anarchy/branding/about.txt
+  anarchy-launch-about >/dev/null 2>&1
   ;;
 *)
   echo "Usage: anarchy-branding-about <image|text|reset>" >&2
