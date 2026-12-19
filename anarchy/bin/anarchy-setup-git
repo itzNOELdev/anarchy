@@ -97,23 +97,33 @@ github_sign_in() {
   local token
 
   if anarchy-cmd-missing gh; then
-    anarchy-software install gh
+    if ! anarchy-software install gh; then
+      echo "Could not install the GitHub CLI (gh), which is needed to sign in. Install Homebrew with 'brew-install' first, then run 'anarchy setup git' again." >&2
+      exit 1
+    fi
   fi
 
   echo
   anarchy-i18n gitSetup.ghTokenIntro
   echo
-  # Only shown when there's no browser to open it in, as over SSH.
-  if [[ -z ${WAYLAND_DISPLAY:-} ]] || ! anarchy-launch-browser "$url" >/dev/null 2>&1; then
-    echo "$url"
-  fi
+  # Always show the URL: a browser may be absent or fail to start, and copying
+  # the token link by hand is the only way forward in either case.
+  echo "$url"
   echo
+  # Best effort only. Check for a default browser first so a headless sign-in
+  # doesn't raise the launcher's critical "no browser" notification.
+  if [[ -n ${WAYLAND_DISPLAY:-} ]] && anarchy-cmd-default-browser >/dev/null 2>&1; then
+    anarchy-launch-browser "$url" >/dev/null 2>&1 || true
+  fi
 
   token=$(gum input --no-show-help --password --placeholder "ghp_..." --prompt "$(anarchy-i18n gitSetup.ghTokenPrompt)" || true)
   token=${token//[[:space:]]/}
 
   if [[ -n $token ]]; then
-    gh auth login --hostname github.com --git-protocol https --with-token <<<"$token"
+    if ! gh auth login --hostname github.com --git-protocol https --with-token <<<"$token"; then
+      echo "GitHub did not accept that token. Create a new one at $url and try again." >&2
+      exit 1
+    fi
     # A pasted token only signs gh in; git needs telling to ask gh for it.
     gh auth setup-git --hostname github.com
   fi

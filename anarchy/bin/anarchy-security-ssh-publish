@@ -20,11 +20,12 @@ fi
 
 key=$(anarchy-security-ssh-key)
 
-# Printed too: signing in to GitHub on the way can replace the clipboard.
-if [[ -n ${WAYLAND_DISPLAY:-} ]] && wl-copy <<<"$key" && anarchy-launch-browser "$URL" >/dev/null 2>&1; then
-  echo "Your public key is on the clipboard. Paste it into the GitHub page that just opened:"
-else
-  echo "Add this key at $URL:"
+# Always print the URL: opening a browser is best effort, and signing in to
+# GitHub on the way can replace the clipboard.
+echo "Add this key at $URL:"
+if [[ -n ${WAYLAND_DISPLAY:-} ]] && anarchy-cmd-default-browser >/dev/null 2>&1 && wl-copy <<<"$key"; then
+  anarchy-launch-browser "$URL" >/dev/null 2>&1 || true
+  echo "Your public key is also on the clipboard; paste it into the page that opened."
 fi
 echo
 echo "$key"

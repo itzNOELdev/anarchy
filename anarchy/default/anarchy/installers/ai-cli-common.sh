@@ -41,7 +41,10 @@ qwen) method=mise; target="npm:@qwen-code/qwen-code" ;;
 esac
 
 require_mise() {
-  type -P mise >/dev/null 2>&1 || { echo "mise is unavailable" >&2; return 3; }
+  type -P mise >/dev/null 2>&1 || {
+    echo "mise is required to install $agent but is not on PATH. It ships in the Anarchy base image; reinstall the image or install mise from https://mise.jdx.dev first." >&2
+    return 3
+  }
 }
 
 require_brew() {
@@ -92,10 +95,11 @@ detect_cli() {
 post_install() {
   [[ $alt_screen_agy == "true" ]] && merge_agy_settings
   if type -P anarchy-agent-integrate-herdr >/dev/null 2>&1; then
-    anarchy-agent-integrate-herdr "$agent" || true
+    anarchy-agent-integrate-herdr "$agent" || echo "warning: Herdr integration failed for $agent" >&2
   fi
   if type -P anarchy-agent-account-dispatch >/dev/null 2>&1; then
-    anarchy-agent-account-dispatch "$agent" || true
+    anarchy-agent-account-dispatch "$agent" ||
+      echo "warning: account switching could not be set up for $agent; run 'anarchy-agent-account-dispatch $agent' to retry" >&2
   fi
 }
 
@@ -110,7 +114,10 @@ install)
   case "$method" in
   mise)
     require_mise || exit $?
-    mise use --global "$target"
+    if ! mise use --global "$target"; then
+      echo "Could not install $agent from $target with mise. Check your network and npm registry, then try 'anarchy software install $agent' again." >&2
+      exit 1
+    fi
     ;;
   brew)
     require_brew || exit $?
@@ -129,7 +136,10 @@ update)
   case "$method" in
   mise)
     require_mise || exit $?
-    mise upgrade "$target"
+    if ! mise upgrade "$target"; then
+      echo "Could not update $agent from $target with mise. Check your network and try again." >&2
+      exit 1
+    fi
     ;;
   brew)
     require_brew || exit $?

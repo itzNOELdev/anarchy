@@ -894,3 +894,35 @@ err=$(HOME="$cpu_home" ANARCHY_PATH="$ROOT" ANARCHY_CPUINFO_PATH="$ivybridge" \
 [[ $err == "Pi is not installed" && ! -s $cpu_term_log ]] ||
   fail "selecting missing Pi should explain why without opening a terminal" "$err"
 pass "missing Pi never opens an installation terminal"
+
+# Missing mise and a failed npm install must explain themselves instead of
+# leaving the user with a bare "unavailable" or a raw mise trace.
+cli_fail_bin="$test_tmp/cli-fail-bin"
+mkdir -p "$cli_fail_bin"
+ln -s "$(type -P bash)" "$cli_fail_bin/bash"
+ln -s "$(type -P dirname)" "$cli_fail_bin/dirname"
+printf '#!/bin/bash\nexit 0\n' >"$cli_fail_bin/anarchy-agent-cpu-supported"
+chmod +x "$cli_fail_bin/anarchy-agent-cpu-supported"
+
+err=$(HOME="$cpu_home" PATH="$cli_fail_bin" "$ROOT/default/anarchy/installers/ai-cli-claude.sh" install 2>&1) &&
+  fail "claude install must fail when mise is missing"
+[[ $err == *"mise is required"* && $err == *"mise.jdx.dev"* ]] ||
+  fail "a missing mise must explain how to get it" "$err"
+pass "a missing mise explains how to install the AI CLI"
+
+printf '#!/bin/bash\nexit 1\n' >"$cli_fail_bin/mise"
+chmod +x "$cli_fail_bin/mise"
+err=$(HOME="$cpu_home" PATH="$cli_fail_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/default/anarchy/installers/ai-cli-codex.sh" install 2>&1) &&
+  fail "codex install must fail when mise use fails"
+[[ $err == *"Could not install codex"* && $err == *"npm registry"* ]] ||
+  fail "a failed mise install must say what to check next" "$err"
+pass "a failed mise install explains the npm route"
+
+printf '#!/bin/bash\nexit 0\n' >"$cli_fail_bin/mise"
+printf '#!/bin/bash\nexit 1\n' >"$cli_fail_bin/anarchy-agent-account-dispatch"
+chmod +x "$cli_fail_bin/mise" "$cli_fail_bin/anarchy-agent-account-dispatch"
+err=$(HOME="$cpu_home" PATH="$cli_fail_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/default/anarchy/installers/ai-cli-codex.sh" install 2>&1) ||
+  fail "a failed account integration must not fail the install"
+[[ $err == *"account switching could not be set up"* ]] ||
+  fail "a failed account integration must be visible" "$err"
+pass "a failed account integration warns without failing the install"

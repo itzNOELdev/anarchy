@@ -21,10 +21,12 @@ if [[ -f $TPM_PUB ]]; then
   read -r _ fingerprint _ < <(ssh-keygen -lf "$TPM_PUB")
 fi
 
-if [[ -n ${WAYLAND_DISPLAY:-} ]] && anarchy-launch-browser "$URL" >/dev/null 2>&1; then
-  echo "Delete the key on the GitHub page that just opened."
-else
-  echo "Delete the key at $URL."
+# Always print the URL; opening the browser is best effort. Check for a default
+# browser first so a headless run doesn't raise the launcher's critical notice.
+echo "Delete the key at $URL:"
+if [[ -n ${WAYLAND_DISPLAY:-} ]] && anarchy-cmd-default-browser >/dev/null 2>&1; then
+  anarchy-launch-browser "$URL" >/dev/null 2>&1 || true
+  echo "The page was also opened in your browser."
 fi
 
 if [[ -n ${fingerprint:-} ]]; then
