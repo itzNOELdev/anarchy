@@ -1918,14 +1918,24 @@ ShellRoot {
 
     GlobalShortcut {
       required property var modelData
+      // Whether this shortcut's press already ran it. A normal bind sends a
+      // press and then a release; a release bind (the Copilot key) sends only
+      // the release. Running on both would toggle menus open and shut again
+      // on every tap, so the release runs the shortcut only when no press
+      // preceded it since the last release.
+      property bool activated: false
 
       appid: "anarchy"
       name: modelData.name
       description: modelData.kind === "audio" || modelData.kind === "brightness" ? (modelData.kind === "audio" ? "Volume " : "Brightness ") + modelData.target : (modelData.kind === "ipc" ? "Run " + modelData.target : "Toggle the " + modelData.target + " " + modelData.kind)
-      // A release bind reaches the shortcut as a deactivation. Treat it like
-      // activation so a key held as a modifier can still tap an action.
-      onPressed: shell.runShortcut(modelData)
-      onReleased: shell.runShortcut(modelData)
+      onPressed: {
+        activated = true
+        shell.runShortcut(modelData)
+      }
+      onReleased: {
+        if (!activated) shell.runShortcut(modelData)
+        activated = false
+      }
     }
   }
   // qmllint enable unresolved-type required

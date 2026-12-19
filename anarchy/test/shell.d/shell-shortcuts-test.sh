@@ -143,3 +143,38 @@ for (const line of lines) {
 }
 JS
 pass "every shortcut menu route resolves in the menu"
+
+# A normal bind reaches the shell as a press and then a release; a release
+# bind (the Copilot key) reaches it only as the release. The shortcut must run
+# exactly once for each: running on both events toggles menus open and shut
+# again on every tap.
+run_node_test <<'JS'
+const fs = require('fs')
+const shellQml = fs.readFileSync(path.join(root, 'shell/shell.qml'), 'utf8')
+const pressedBody = /onPressed: \{([\s\S]*?)\n      \}/.exec(shellQml)?.[1]
+const releasedBody = /onReleased: \{([\s\S]*?)\n      \}/.exec(shellQml)?.[1]
+assert(pressedBody && releasedBody, 'global shortcut handlers are braced blocks the test can simulate')
+
+const runPressed = new Function('state', `with (state) { ${pressedBody} }`)
+const runReleased = new Function('state', `with (state) { ${releasedBody} }`)
+
+function simulate(events) {
+  const state = {
+    activated: false,
+    calls: 0,
+    shell: { runShortcut: () => { state.calls++ } },
+    modelData: { kind: 'menu', target: 'root' },
+  }
+  for (const event of events) {
+    if (event === 'press') runPressed(state)
+    else runReleased(state)
+  }
+  return state.calls
+}
+
+assertEqual(simulate(['press', 'release']), 1, 'a normal press bind runs once, on the press')
+assertEqual(simulate(['release']), 1, 'a release bind runs once, on the release')
+assertEqual(simulate(['press', 'release', 'release']), 2, 'a release with no press still runs after a completed tap')
+assertEqual(simulate(['release', 'press', 'release']), 2, 'release-only and normal taps each run once')
+JS
+pass "global shortcuts run once per tap whether bound on press or release"
