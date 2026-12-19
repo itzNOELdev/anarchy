@@ -42,7 +42,6 @@ RUN dnf config-manager addrepo --from-repofile=https://ferret-linux.github.io/re
     dnf -y --refresh makecache
 
 # ── Packages ─────────────────────────────────────────────────
-
 RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=cache,dst=/var/log \
@@ -55,7 +54,6 @@ ARG ANARCHY_IMAGE_NAME
 ENV IMAGE_NAME=${ANARCHY_IMAGE_NAME}
 
 # ── Install flavour specific packages ────────────────────────
-
 RUN --mount=type=bind,from=rpm-scripts,source=/,target=/ctx \
     --mount=type=cache,id=anarchy-dnf,dst=/var/cache,sharing=locked \
     --mount=type=cache,dst=/var/log \
@@ -149,6 +147,10 @@ RUN rm -rf /opt && ln -s /var/opt /opt && \
     mkdir -p /var/roothome && \
     mkdir -p /var/tmp && \
     chmod -R 1777 /var/tmp
+
+# ── Remove Purge worthy desktop entires ──────────────────────
+RUN rm -rf /usr/share/applications/nvtop.desktop && \
+    rm -rf /usr/share/applications/looking-glass-client.desktop
 
 # ── Repository cleanup ───────────────────────────────────────
 # Build-only repos don't ship in the image.

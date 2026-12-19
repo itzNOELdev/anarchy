@@ -239,7 +239,7 @@ test_redundant_application_entries_hidden() {
         return 1
       fi
     }
-    for desktop in helium.desktop app.zen_browser.zen.desktop looking-glass-client.desktop \
+    for desktop in helium.desktop app.zen_browser.zen.desktop \
                    voxtype-configure.desktop \
                    foot.desktop footclient.desktop foot-server.desktop voxtype-meetings.desktop \
                    com.mitchellh.ghostty.desktop kitty.desktop kitty-open.desktop; do

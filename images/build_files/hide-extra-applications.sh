@@ -57,7 +57,6 @@ for desktop in \
   voxtype-meetings.desktop \
   voxtype-configure.desktop \
   app.zen_browser.zen.desktop \
-  looking-glass-client.desktop \
   foot.desktop footclient.desktop foot-server.desktop \
   com.mitchellh.ghostty.desktop \
   kitty.desktop kitty-open.desktop; do
