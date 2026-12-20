@@ -70,6 +70,27 @@ test_core_rpms_present() {
   fi
 }
 
+test_image_software_manifest() {
+  if in_image 'set -e
+manifest=/usr/share/anarchy/image-software.json
+jq -e . "$manifest" >/dev/null
+while IFS= read -r pkg; do
+  rpm -q --quiet "$pkg" || { echo "manifest lists uninstalled $pkg" >&2; exit 1; }
+done < <(jq -r ".[][]" "$manifest" | sort -u)
+check() {
+  rpm -q --quiet "$2" || return 0
+  jq -e --arg id "$1" --arg pkg "$2" ".[$id] | index($pkg)" "$manifest" >/dev/null
+}
+check vscode code
+check zen zen-browser
+check gh gh
+check tailscale tailscale'; then
+    pass "image software manifest lists installed RPMs only"
+  else
+    fail "image software manifest lists installed RPMs only"
+  fi
+}
+
 test_skel_unchanged_from_base() {
   local list='cd /etc/skel && find . | sort' installed base
   if installed=$(in_image "$list") && base=$(in_base "$list") && [[ $installed == "$base" ]]; then pass "/etc/skel is the base's"; else fail "/etc/skel is the base's"; fi
@@ -447,6 +468,7 @@ test_anarchy_icon_font_registered
 test_router_runs
 test_build_id_matches_source
 test_core_rpms_present
+test_image_software_manifest
 test_skel_unchanged_from_base
 test_interactive_shells_load_anarchy
 test_no_build_repos_left

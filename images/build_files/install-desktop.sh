@@ -134,3 +134,7 @@ for icon in "$SRC"/applications/icons/*.png; do
   install -Dm644 "$icon" "/usr/share/icons/hicolor/256x256/apps/${icon##*/}"
 done
 install -Dm644 "$SRC/default/plymouth/logo.png" /usr/share/pixmaps/anarchy.png
+
+# Which catalog software this image's RPMs already satisfy, for
+# anarchy-software's installed-(image) status. Packages are installed by now.
+bash "$(dirname "$0")/generate-image-software.sh"
