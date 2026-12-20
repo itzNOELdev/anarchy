@@ -14,9 +14,9 @@ cat >"$stub_bin/anarchy-cmd-missing" <<'STUB'
 #!/bin/bash
 exit 1
 STUB
-cat >"$stub_bin/ufw" <<'STUB'
+cat >"$stub_bin/firewall-cmd" <<'STUB'
 #!/bin/bash
-printf 'ufw %s\n' "$*" >>"${CALL_LOG:?}"
+printf 'firewall-cmd %s\n' "$*" >>"${CALL_LOG:?}"
 [[ -e ${TEST_ROOT:?}/etc/ssh/sshd_config.d/10-anarchy-hardening.conf ]] || echo "exposed before hardening" >>"$CALL_LOG"
 STUB
 cat >"$stub_bin/systemctl" <<'STUB'
@@ -100,7 +100,7 @@ assert_nothing_exposed() {
 
   ! grep -qE "^systemctl (enable|start|restart|reload)" "$test_dir/$scenario.calls" ||
     fail "SSH setup must not start sshd when $scenario"
-  ! grep -q "^ufw " "$test_dir/$scenario.calls" ||
+  ! grep -q "^firewall-cmd " "$test_dir/$scenario.calls" ||
     fail "SSH setup must not open the firewall when $scenario"
 }
 
@@ -109,7 +109,7 @@ config="$test_dir/success/root/etc/ssh/sshd_config.d/10-anarchy-hardening.conf"
 grep -qxF "PasswordAuthentication no" "$config" || fail "SSH setup disables password authentication"
 grep -qxF "KbdInteractiveAuthentication no" "$config" || fail "SSH setup disables keyboard-interactive authentication"
 grep -qxF "systemctl reload-or-restart sshd.service" "$test_dir/success.calls" || fail "SSH setup starts sshd with the validated config"
-grep -qxF "ufw limit 22/tcp comment anarchy-sshd" "$test_dir/success.calls" || fail "SSH setup opens the SSH port"
+grep -qxF "firewall-cmd --permanent --add-service=ssh" "$test_dir/success.calls" || fail "SSH setup opens the SSH port"
 ! grep -qxF "exposed before hardening" "$test_dir/success.calls" || fail "SSH setup starts sshd and opens the port only after passwords are off"
 grep -qxF "$public_key" "$test_dir/success/home/.ssh/authorized_keys" || fail "SSH setup writes the authorized key"
 grep -q "Password logins are off" <<<"$output" || fail "SSH setup reports hardening after it succeeds"

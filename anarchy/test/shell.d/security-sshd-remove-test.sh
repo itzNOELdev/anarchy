@@ -12,7 +12,7 @@ trap 'rm -rf "$test_dir"' EXIT
 
 cat >"$stub_bin/anarchy-cmd-present" <<'STUB'
 #!/bin/bash
-[[ $1 == "ufw" && ${UFW_PRESENT:-1} == 1 ]]
+[[ $1 == "firewall-cmd" && ${FIREWALLD_PRESENT:-1} == 1 ]]
 STUB
 
 cat >"$stub_bin/sudo" <<'STUB'
@@ -21,32 +21,30 @@ set -euo pipefail
 
 printf '%s\n' "$*" >>"${CALL_LOG:?}"
 [[ $1 == "systemctl" ]] && exit 0
-[[ $1 == "ufw" ]] || exit 97
+[[ $1 == "firewall-cmd" ]] || exit 97
 shift
 
 case "$*" in
-  "--force delete limit 22/tcp") failure=delete-limit; rule='limit 22/tcp' ;;
-  "--force delete allow 22/tcp") failure=delete-port; rule='allow 22/tcp' ;;
-  "--force delete allow ssh") failure=delete-service; rule='allow ssh' ;;
-  "--force delete limit ssh") failure=delete-service-limit; rule='limit ssh' ;;
-  "--force delete allow to any app SSH") failure=delete-app-allow; rule='allow app SSH' ;;
-  "--force delete limit to any app SSH") failure=delete-app-limit; rule='limit app SSH' ;;
-  reload) failure=reload ;;
+  "--permanent --query-service=ssh")
+    grep -qx "ssh" "$FIREWALLD_STATE"
+    ;;
+  "--permanent --remove-service=ssh")
+    if [[ ${FAIL_FIREWALLD:-} == "remove-service" ]]; then
+      printf 'injected firewalld failure: %s\n' "remove-service" >&2
+      exit 1
+    fi
+    next="${FIREWALLD_STATE:?}.next"
+    grep -vx "ssh" "$FIREWALLD_STATE" >"$next" || true
+    mv "$next" "$FIREWALLD_STATE"
+    ;;
+  "--reload")
+    if [[ ${FAIL_FIREWALLD:-} == "reload" ]]; then
+      printf 'injected firewalld failure: %s\n' "reload" >&2
+      exit 1
+    fi
+    ;;
   *) exit 97 ;;
 esac
-
-if [[ ${FAIL_UFW:-} == "$failure" ]]; then
-  printf 'injected ufw failure: %s\n' "$failure" >&2
-  exit 1
-fi
-[[ $failure == "reload" ]] && exit 0
-
-next="${UFW_STATE:?}.next"
-: >"$next"
-while IFS= read -r current || [[ -n $current ]]; do
-  [[ $current == "$rule" ]] || printf '%s\n' "$current" >>"$next"
-done <"$UFW_STATE"
-mv "$next" "$UFW_STATE"
 STUB
 
 cat >"$stub_bin/gum" <<'STUB'
@@ -61,18 +59,18 @@ prepare_case() {
   case_dir="$test_dir/$name"
   home="$case_dir/home"
   calls="$case_dir/calls"
-  state="$case_dir/ufw-state"
+  state="$case_dir/firewalld-state"
   mkdir -p "$home/.ssh"
   printf 'ssh-ed25519 fake-key test@example\n' >"$home/.ssh/authorized_keys"
   : >"$calls"
-  printf '%s\n' 'limit 22/tcp' 'allow 22/tcp' 'allow ssh' 'limit ssh' 'allow app SSH' 'limit app SSH' 'allow 443/tcp' >"$state"
+  printf '%s\n' 'ssh' 'https' >"$state"
 }
 
 run_remove() {
   local failure="${1:-}"
   set +e
   output=$(env HOME="$home" PATH="$stub_bin:$ROOT/bin:/usr/bin:/bin" \
-    CALL_LOG="$calls" UFW_STATE="$state" UFW_PRESENT="${UFW_PRESENT:-1}" FAIL_UFW="$failure" \
+    CALL_LOG="$calls" FIREWALLD_STATE="$state" FIREWALLD_PRESENT="${FIREWALLD_PRESENT:-1}" FAIL_FIREWALLD="$failure" \
     bash "$remove" --disable 2>&1)
   status=$?
   set -e
@@ -86,26 +84,26 @@ assert_no_success_claim() {
 
 prepare_case standard
 run_remove
-(( status == 0 )) || fail "removal succeeds with standard SSH rules" "$output"
-[[ $(<"$state") == 'allow 443/tcp' ]] || fail "removal deletes only standard SSH rules" "$(cat "$state")"
+(( status == 0 )) || fail "removal succeeds with the standard SSH service rule" "$output"
+[[ $(<"$state") == 'https' ]] || fail "removal deletes only the SSH service rule" "$(cat "$state")"
 [[ -s $home/.ssh/authorized_keys ]] || fail "declined key removal preserves authorized keys"
-pass "removal deletes all standard SSH rules"
+pass "removal deletes the SSH service rule"
 
-for failure in delete-limit delete-port delete-service delete-service-limit delete-app-allow delete-app-limit reload; do
+for failure in remove-service reload; do
   prepare_case "$failure"
   run_remove "$failure"
   (( status != 0 )) || fail "$failure failure makes removal fail" "$output"
-  grep -Fq "injected ufw failure: $failure" <<<"$output" ||
+  grep -Fq "injected firewalld failure: $failure" <<<"$output" ||
     fail "$failure stderr reaches the caller" "$output"
   assert_no_success_claim
   [[ -s $home/.ssh/authorized_keys ]] || fail "$failure preserves authorized keys"
 done
-pass "each UFW deletion and reload failure is returned without false success"
+pass "each firewalld removal and reload failure is returned without false success"
 
-prepare_case no-ufw
-UFW_PRESENT=0 run_remove
-(( status == 0 )) || fail "removal succeeds without UFW" "$output"
-! grep -q '^ufw ' "$calls" || fail "no-UFW removal does not invoke UFW" "$(cat "$calls")"
+prepare_case no-firewalld
+FIREWALLD_PRESENT=0 run_remove
+(( status == 0 )) || fail "removal succeeds without firewalld" "$output"
+! grep -q '^firewall-cmd ' "$calls" || fail "no-firewalld removal does not invoke firewall-cmd" "$(cat "$calls")"
 assert_no_success_claim
-[[ -s $home/.ssh/authorized_keys ]] || fail "no-UFW removal preserves authorized keys"
-pass "no-UFW removal does not claim firewall success"
+[[ -s $home/.ssh/authorized_keys ]] || fail "no-firewalld removal preserves authorized keys"
+pass "no-firewalld removal does not claim firewall success"

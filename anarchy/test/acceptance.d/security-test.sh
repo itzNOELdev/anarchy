@@ -89,9 +89,10 @@ verify_sshd_hardening() {
   grep -qixF "kbdinteractiveauthentication no" <<<"$effective_config" || fail "keyboard-interactive authentication is off"
   pass "keyboard-interactive authentication is off"
 
-  if anarchy-cmd-present ufw; then
-    sudo -n ufw status | grep -qE '^22/tcp\s+LIMIT' || fail "the SSH port is rate limited in the firewall"
-    pass "the SSH port is rate limited in the firewall"
+  if anarchy-cmd-present firewall-cmd; then
+    sudo -n firewall-cmd --permanent --query-service=ssh >/dev/null || fail "the SSH port is open in the firewall"
+    sudo -n firewall-cmd --query-service=ssh >/dev/null || fail "the SSH port is open in the firewall"
+    pass "the SSH port is open in the firewall"
   fi
 
   # Leave the machine as found where cheap: the throwaway key stays useless

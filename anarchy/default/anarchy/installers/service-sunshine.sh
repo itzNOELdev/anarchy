@@ -5,7 +5,6 @@ app_id="dev.lizardbyte.app.Sunshine"
 TCP_PORTS=(47984 47989 48010)
 UDP_PORTS=(5353 47998 47999 48000 48002 48010)
 PRIVATE_CIDRS=(10.0.0.0/8 172.16.0.0/12 192.168.0.0/16)
-UFW_COMMENT="anarchy-sunshine"
 SUNSHINE_ADMIN_APP="Sunshine Admin"
 SUNSHINE_ADMIN_URL="https://localhost:47990"
 SUNSHINE_ADMIN_ICON="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sunshine.png"
@@ -15,31 +14,35 @@ HYPR_AUTOSTART_ENTRY='o.launch_on_start("gtk-launch dev.lizardbyte.app.Sunshine"
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/flatpak-common.sh"
 
-manage_ufw_proto() {
-  local action=$1 proto=$2 port cidr
+manage_firewall_proto() {
+  local action=$1 proto=$2 port cidr rule
   shift 2
   for port in "$@"; do
     for cidr in "${PRIVATE_CIDRS[@]}"; do
+      rule="rule family=\"ipv4\" source address=\"$cidr\" port protocol=\"$proto\" port=\"$port\" accept"
       if [[ $action == "open" ]]; then
-        sudo ufw allow in proto "$proto" from "$cidr" to any port "$port" comment "$UFW_COMMENT" >/dev/null
+        sudo firewall-cmd --permanent --query-rich-rule="$rule" >/dev/null 2>&1 ||
+          sudo firewall-cmd --permanent --add-rich-rule="$rule" >/dev/null
       else
-        sudo ufw --force delete allow in proto "$proto" from "$cidr" to any port "$port" >/dev/null 2>&1 || true
+        sudo firewall-cmd --permanent --remove-rich-rule="$rule" >/dev/null 2>&1 || true
       fi
     done
-    if [[ $action == "open" ]] && ip link show tailscale0 >/dev/null 2>&1; then
-      sudo ufw allow in on tailscale0 to any port "$port" proto "$proto" comment "$UFW_COMMENT" >/dev/null
-    elif [[ $action == "close" ]]; then
-      sudo ufw --force delete allow in on tailscale0 to any port "$port" proto "$proto" >/dev/null 2>&1 || true
-    fi
   done
 }
 
-manage_ufw_ports() {
+manage_firewall_ports() {
   local action=$1
-  type -P ufw >/dev/null 2>&1 || return 0
-  manage_ufw_proto "$action" tcp "${TCP_PORTS[@]}"
-  manage_ufw_proto "$action" udp "${UDP_PORTS[@]}"
-  sudo ufw reload
+  type -P firewall-cmd >/dev/null 2>&1 || return 0
+  manage_firewall_proto "$action" tcp "${TCP_PORTS[@]}"
+  manage_firewall_proto "$action" udp "${UDP_PORTS[@]}"
+  if ip link show tailscale0 >/dev/null 2>&1; then
+    if [[ $action == "open" ]]; then
+      sudo firewall-cmd --permanent --zone=trusted --add-interface=tailscale0 >/dev/null 2>&1 || true
+    else
+      sudo firewall-cmd --permanent --zone=trusted --remove-interface=tailscale0 >/dev/null 2>&1 || true
+    fi
+  fi
+  sudo firewall-cmd --reload >/dev/null
 }
 
 case "${1:-}" in
@@ -50,7 +53,7 @@ install)
   echo "Installing Sunshine..."
   flatpak_install "$app_id"
   echo "Opening Sunshine firewall ports..."
-  manage_ufw_ports open
+  manage_firewall_ports open
   echo "Installing Sunshine admin web app..."
   anarchy-webapp-install "$SUNSHINE_ADMIN_APP" "$SUNSHINE_ADMIN_URL" "$SUNSHINE_ADMIN_ICON" "$SUNSHINE_ADMIN_EXEC"
   mkdir -p "$(dirname "$HYPR_AUTOSTART_FILE")"
@@ -75,7 +78,7 @@ remove)
     sed --follow-symlinks -i "\|^$HYPR_AUTOSTART_ENTRY$|d" "$HYPR_AUTOSTART_FILE"
     sed --follow-symlinks -i '\|^o\.launch_on_start("sunshine")$|d' "$HYPR_AUTOSTART_FILE"
   fi
-  manage_ufw_ports close
+  manage_firewall_ports close
   echo ""
   echo "Sunshine has been removed and its Anarchy-managed Moonlight streaming ports have been closed."
   ;;
