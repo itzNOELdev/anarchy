@@ -4,7 +4,7 @@
 # contents change. Update a line with `packaging/pin <folder>` (or `--all`)
 # after committing the app's change, then commit and push this file.
 albino 391450359d384cbcd3b681696fbd5606d2b20bd9
-burrow 391450359d384cbcd3b681696fbd5606d2b20bd9
+burrow 4b657cc21b594cb6f3965da1a2cf5e63e97c676c
 collar 391450359d384cbcd3b681696fbd5606d2b20bd9
 den 391450359d384cbcd3b681696fbd5606d2b20bd9
 kit 391450359d384cbcd3b681696fbd5606d2b20bd9
