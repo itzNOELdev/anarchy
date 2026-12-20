@@ -13,18 +13,24 @@ o.shell_quote = shell_quote
 -- Chromium-based browsers. Rule classes match the whole name, so their web apps
 -- (chrome-<host>_<path>-<profile>) aren't included.
 o.chromium_browsers = "((google-)?[cC]hrom(e|ium)|[bB]rave-(browser|origin)|[mM]icrosoft-edge|Vivaldi-stable|helium)"
+o.chromium_browsers_except_helium = "((google-)?[cC]hrom(e|ium)|[bB]rave-(browser|origin)|[mM]icrosoft-edge|Vivaldi-stable)"
 
--- Apps that draw their own header with a close button: those browsers.
+-- Apps that draw their own header with a close button: those browsers, Helium excepted below.
 -- Floating workspaces give them no titlebar, except a browser set to use the
 -- system title bar, which then has no frame of its own. Web apps keep theirs,
 -- having no tab strip to drag the window by. GTK apps with a header bar are not
 -- here: Anarchy's empty GTK button layout leaves them no close button, so they
 -- take the titlebar like any other window.
 --
+-- Helium is excluded: Anarchy updates atomically and never edits a browser
+-- profile to the system title bar, so Helium never asks the compositor to
+-- decorate it and would be left with no bar at all. It takes the titlebar
+-- like any other window.
+--
 -- Their maximize requests stay suppressed: Hyprland reports every app as
 -- maximized and takes any maximize request as a toggle, so Chrome's request to
 -- return to "maximized" after leaving fullscreen would maximize a normal window.
-o.self_framed_apps = o.chromium_browsers
+o.self_framed_apps = o.chromium_browsers_except_helium
 
 local function file_exists(path)
   local file = io.open(path, "r")
