@@ -1,0 +1,22 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+TryExec=helium
+Exec=helium --no-first-run --no-default-browser-check --enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoEncoder --password-store=gnome-libsecret %U
+Name=Helium
+GenericName=Web Browser
+Comment=Access the Internet
+Icon=helium
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xhtml_xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=true
+Actions=new-window;new-private-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=helium --no-first-run --no-default-browser-check --enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoEncoder --password-store=gnome-libsecret
+
+[Desktop Action new-private-window]
+Name=New Incognito Window
+Exec=helium --no-first-run --no-default-browser-check --enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoEncoder --password-store=gnome-libsecret --incognito
