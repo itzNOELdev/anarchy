@@ -3,7 +3,10 @@ set -euo pipefail
 
 case "${1:-}" in
 detect)
-  [[ -x $HOME/.local/bin/zed ]] || type -P zed >/dev/null 2>&1 || type -P zeditor >/dev/null 2>&1
+  # A bare `zed` command is the ZFS event daemon on Fedora images, not the
+  # editor. The editor binary is `zeditor`; ~/.local/bin/zed is the shim
+  # upstream's installer creates.
+  [[ -x $HOME/.local/bin/zed ]] || type -P zeditor >/dev/null 2>&1
   ;;
 install | update)
   echo "Installing Zed..."

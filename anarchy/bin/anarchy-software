@@ -89,6 +89,31 @@ mise_tool_pinned() {
   return 1
 }
 
+# The image manifest maps catalog ids to the RPMs satisfying them in this
+# image. It is generated at image build time (generate-image-software.sh);
+# the entry only counts while rpm still has the listed package, so a layered
+# image that dropped it stops claiming it.
+image_software_manifest() {
+  local candidate
+  for candidate in "${ANARCHY_IMAGE_SOFTWARE_MANIFEST:-}" "$ANARCHY_PATH/image-software.json" "/usr/share/anarchy/image-software.json"; do
+    if [[ -n $candidate && -f $candidate ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+image_installed() {
+  local manifest pkg
+  manifest=$(image_software_manifest) || return 1
+  while IFS= read -r pkg; do
+    [[ -n $pkg ]] || continue
+    rpm -q --quiet "$pkg" && return 0
+  done < <(jq -r --arg id "$ENTRY_ID" '.[$id][]?' "$manifest" 2>/dev/null)
+  return 1
+}
+
 ensure_manager() {
   local mgr=$1 op=${2:-}
   case "$mgr" in
@@ -147,7 +172,7 @@ status_flatpak() {
   echo "not installed"
 }
 
-run_status() {
+status_own() {
   local mgr=$ENTRY_MANAGER status=0
   ensure_manager "$mgr" status || return $?
   case "$mgr" in
@@ -183,11 +208,25 @@ run_status() {
   esac
 }
 
+run_status() {
+  if image_installed; then
+    echo "installed (image)"
+    return 0
+  fi
+  status_own
+}
+
 run_install() {
   supports_op install || {
     echo "anarchy-software: '$ENTRY_ID' does not support install" >&2
     return 2
   }
+  local state=""
+  state=$(run_status 2>/dev/null) || state=""
+  if [[ $state == installed* ]]; then
+    echo "anarchy-software: '$ENTRY_ID' is already $state"
+    return 0
+  fi
   ensure_manager "$ENTRY_MANAGER" install || return $?
   local -a cmd=()
   case "$ENTRY_MANAGER" in
@@ -225,7 +264,17 @@ run_remove() {
     echo "anarchy-software: '$ENTRY_ID' does not support remove" >&2
     return 2
   }
+  local in_image=false own_state=""
+  image_installed && in_image=true
+  own_state=$(status_own 2>/dev/null) || own_state=""
+  if $in_image && [[ $own_state != installed* ]]; then
+    echo "anarchy-software: '$ENTRY_ID' is installed by the Anarchy image and cannot be removed" >&2
+    return 2
+  fi
   ensure_manager "$ENTRY_MANAGER" remove || return $?
+  if $in_image; then
+    echo "anarchy-software: '$ENTRY_ID' is also installed by the Anarchy image; removing the $ENTRY_MANAGER copy leaves it in place" >&2
+  fi
   local -a cmd=()
   case "$ENTRY_MANAGER" in
   flatpak)

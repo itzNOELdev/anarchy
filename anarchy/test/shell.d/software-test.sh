@@ -59,6 +59,18 @@ fi
 exit 0
 SH
 
+cat >"$fake_bin/rpm" <<'SH'
+#!/bin/bash
+printf 'rpm:%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
+if [[ ${1:-} == "-q" && ${2:-} == "--quiet" ]]; then
+  if [[ ${ANARCHY_TEST_RPM_INSTALLED:-} == *" ${3:-} "* ]]; then
+    exit 0
+  fi
+  exit 1
+fi
+exit 0
+SH
+
 chmod +x "$fake_bin"/*
 
 cat >"$catalog" <<'JSON'
@@ -91,9 +103,19 @@ cat >"$catalog" <<'JSON'
     "manager": "brew",
     "ref": "helix",
     "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "zed",
+    "name": "Zed",
+    "manager": "installer",
+    "ref": "editor-zed",
+    "operations": ["install", "remove", "update"]
   }
 ]
 JSON
+
+manifest="$test_tmp/image-software.json"
+printf '%s\n' '{"zen": ["zen-browser"], "helix": ["helix"]}' >"$manifest"
 
 export HOME="$fake_home"
 export XDG_CONFIG_HOME="$fake_home/.config"
@@ -210,6 +232,95 @@ test_mise_status_requires_output() {
   pass "test_mise_status_requires_output"
 }
 
+test_image_status_and_install_short_circuit() {
+  : >"$calls_log"
+  local output
+  output=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    ANARCHY_IMAGE_SOFTWARE_MANIFEST="$manifest" \
+    ANARCHY_TEST_RPM_INSTALLED=" zen-browser " \
+    anarchy-software status zen)
+  [[ $output == "installed (image)" ]] ||
+    fail "test_image_status_and_install_short_circuit: expected image status" "$output"
+
+  output=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    ANARCHY_IMAGE_SOFTWARE_MANIFEST="$manifest" \
+    ANARCHY_TEST_RPM_INSTALLED=" zen-browser " \
+    anarchy-software install zen)
+  grep -qi "already installed (image)" <<<"$output" ||
+    fail "test_image_status_and_install_short_circuit: install must report the image copy" "$output"
+  ! grep -q "flatpak:install" "$calls_log" ||
+    fail "test_image_status_and_install_short_circuit: install must not run for an image copy" "$(cat "$calls_log")"
+  pass "test_image_status_and_install_short_circuit"
+}
+
+test_image_manifest_requires_rpm() {
+  local output
+  output=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    ANARCHY_IMAGE_SOFTWARE_MANIFEST="$manifest" \
+    anarchy-software status zen)
+  [[ $output == "not installed" ]] ||
+    fail "test_image_manifest_requires_rpm: a manifest entry without the RPM must not count" "$output"
+  pass "test_image_manifest_requires_rpm"
+}
+
+test_own_install_short_circuits() {
+  : >"$calls_log"
+  local output
+  output=$(PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    ANARCHY_IMAGE_SOFTWARE_MANIFEST="$manifest" \
+    ANARCHY_TEST_FLATPAK_INSTALLED="--user:app.zen_browser.zen" \
+    anarchy-software install zen)
+  grep -qi "already installed" <<<"$output" ||
+    fail "test_own_install_short_circuits: install must report the existing copy" "$output"
+  ! grep -q "flatpak:install" "$calls_log" ||
+    fail "test_own_install_short_circuits: install must not run when already installed" "$(cat "$calls_log")"
+  pass "test_own_install_short_circuits"
+}
+
+test_image_remove_refused() {
+  : >"$calls_log"
+  local status=0
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    ANARCHY_IMAGE_SOFTWARE_MANIFEST="$manifest" \
+    ANARCHY_TEST_RPM_INSTALLED=" zen-browser " \
+    anarchy-software remove zen >/dev/null 2>&1 || status=$?
+  (( status == 2 )) ||
+    fail "test_image_remove_refused: expected exit 2 for an image-only copy, got $status"
+  ! grep -q "flatpak:uninstall" "$calls_log" ||
+    fail "test_image_remove_refused: remove must not run for an image-only copy" "$(cat "$calls_log")"
+  pass "test_image_remove_refused"
+}
+
+test_image_and_own_remove_removes_own_only() {
+  : >"$calls_log"
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    ANARCHY_IMAGE_SOFTWARE_MANIFEST="$manifest" \
+    ANARCHY_TEST_RPM_INSTALLED=" zen-browser " \
+    ANARCHY_TEST_FLATPAK_INSTALLED="--user:app.zen_browser.zen" \
+    anarchy-software remove zen >/dev/null 2>&1 ||
+    fail "test_image_and_own_remove_removes_own_only: remove must proceed for the own-manager copy"
+  grep -Fxq "flatpak:uninstall --user -y app.zen_browser.zen" "$calls_log" ||
+    fail "test_image_and_own_remove_removes_own_only: expected the flatpak copy to be removed" "$(cat "$calls_log")"
+  pass "test_image_and_own_remove_removes_own_only"
+}
+
+test_zed_detect_ignores_bare_zed() {
+  # A bare `zed` on PATH is the ZFS event daemon in Fedora images, not the
+  # Zed editor, whose binary is `zeditor`.
+  printf '#!/bin/bash\nexit 0\n' >"$fake_bin/zed"
+  chmod +x "$fake_bin/zed"
+  if PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    anarchy-software detect zed >/dev/null 2>&1; then
+    fail "test_zed_detect_ignores_bare_zed: a bare zed command must not count as the editor"
+  fi
+  printf '#!/bin/bash\nexit 0\n' >"$fake_bin/zeditor"
+  chmod +x "$fake_bin/zeditor"
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    anarchy-software detect zed >/dev/null 2>&1 ||
+    fail "test_zed_detect_ignores_bare_zed: zeditor must count as the editor"
+  pass "test_zed_detect_ignores_bare_zed"
+}
+
 test_install_flatpak_user_scope
 test_remove_keeps_data
 test_status_names_other_scope
@@ -218,3 +329,9 @@ test_mise_status_requires_output
 test_unsupported_remove_exits_2
 test_missing_manager_exits_3
 test_menu_ids_exist_in_catalog
+test_image_status_and_install_short_circuit
+test_image_manifest_requires_rpm
+test_own_install_short_circuits
+test_image_remove_refused
+test_image_and_own_remove_removes_own_only
+test_zed_detect_ignores_bare_zed
