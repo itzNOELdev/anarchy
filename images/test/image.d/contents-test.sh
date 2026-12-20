@@ -84,10 +84,11 @@ check() {
 check vscode code
 check zen zen-browser
 check gh gh
-check tailscale tailscale'; then
-    pass "image software manifest lists installed RPMs only"
+check tailscale tailscale
+test -s /usr/share/voxtype/models/ggml-base.en.bin'; then
+    pass "image software manifest lists installed RPMs only and the voxtype model is present"
   else
-    fail "image software manifest lists installed RPMs only"
+    fail "image software manifest lists installed RPMs only and the voxtype model is present"
   fi
 }
 
