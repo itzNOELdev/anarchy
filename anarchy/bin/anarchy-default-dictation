@@ -12,6 +12,12 @@ fi
 if (($# == 0)); then
   config="${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/defaults/dictation"
   if [[ ! -s $config ]]; then
+    # Voxtype ships in the image and is the fallback backend: with nothing
+    # selected, dictation works out of the box until another backend is.
+    if ! anarchy-cmd-missing voxtype; then
+      echo "voxtype"
+      exit 0
+    fi
     echo "No dictation backend configured. Select one in Setup > Defaults > Dictation." >&2
     exit 1
   fi

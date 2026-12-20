@@ -31,3 +31,23 @@ temporary=$(mktemp "$config.XXXXXX")
 trap 'rm -f "$temporary"' EXIT
 printf '%s\n' "$1" > "$temporary"
 mv -f "$temporary" "$config"
+
+# A changed backend gets its daemon lifecycle and its Hyprland keys now, not
+# at next login: ensure makes each adapter's daemon match the selection (the
+# new backend starts, the previous backend's stops), and the reload binds or
+# unbinds the keys dictation.lua gates on the selection. An adapter without
+# an ensure verb answers with its usage line; that is not a failure. Neither
+# may strand the selection, so failures warn instead of failing the switch.
+if [[ $previous != "$1" ]]; then
+  ensure_adapter() {
+    local backend=$1 output="" status=0
+    anarchy-cmd-present "anarchy-dictation-$backend" || return 0
+    output=$("anarchy-dictation-$backend" ensure 9>&- 2>&1) || status=$?
+    if (( status != 0 )) && [[ $output != *"Usage:"* ]]; then
+      echo "Could not finish setting up $backend; run its setup or select it again." >&2
+    fi
+  }
+  ensure_adapter "$1"
+  [[ -n $previous ]] && ensure_adapter "$previous"
+  anarchy-restart-hyprctl || true
+fi

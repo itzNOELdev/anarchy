@@ -8,12 +8,15 @@ end
 
 local paths = require("default.hypr.paths")
 local file = io.open(paths.config_home .. "/anarchy/defaults/dictation", "r")
-if not file then
-  return
+local backend = nil
+if file then
+  backend = file:read("*l")
+  file:close()
 end
 
-local backend = file:read("*l")
-file:close()
+if (not backend or backend == "") and not o.cmd_missing("voxtype") then
+  backend = "voxtype"
+end
 
 if not backend or not backend:match("^[a-z0-9][a-z0-9-]*$") or o.cmd_missing("anarchy-dictation-" .. backend) then
   return

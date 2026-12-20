@@ -1,10 +1,72 @@
 #!/bin/bash
 
 # anarchy:summary=Record dictation using Voxtype
-# anarchy:args=<start|stop|toggle>
+# anarchy:args=<start|stop|toggle|ensure>
+
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+defaults_file="$config_home/anarchy/defaults/dictation"
+
+selected_backend() {
+  local backend=""
+  if [[ -f $defaults_file ]]; then
+    read -r backend <"$defaults_file" || true
+  fi
+  printf '%s' "$backend"
+}
+
+# The record verbs signal a running daemon; without one they do nothing, so
+# start it first and give it a moment to come up.
+ensure_daemon() {
+  local status
+  anarchy-cmd-missing voxtype && return 1
+  status=$(voxtype status 2>/dev/null || echo stopped)
+  if [[ $status == "stopped" ]]; then
+    systemctl --user start voxtype.service 2>/dev/null || return 1
+    for _ in {1..25}; do
+      sleep 0.2
+      status=$(voxtype status 2>/dev/null || echo stopped)
+      [[ $status != "stopped" ]] && return 0
+    done
+    return 1
+  fi
+  return 0
+}
+
+# Make the daemon match the selection: voxtype selected gets its config,
+# model link and service; anything else masks the service (the image enables
+# it globally, so a plain disable cannot remove the global symlink).
+ensure() {
+  local backend=""
+  backend=$(selected_backend)
+  if [[ $backend != "voxtype" ]]; then
+    systemctl --user mask --now voxtype.service 2>/dev/null || true
+    return 0
+  fi
+
+  local config_dest="$config_home/voxtype/config.toml"
+  if [[ ! -f $config_dest ]]; then
+    mkdir -p "${config_dest%/*}"
+    install -m644 "$ANARCHY_PATH/default/voxtype/config.toml" "$config_dest"
+  fi
+
+  local models_dir="${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models"
+  if [[ ! -e $models_dir/ggml-base.en.bin && ! -L $models_dir/ggml-base.en.bin && -f /usr/share/voxtype/models/ggml-base.en.bin ]]; then
+    mkdir -p "$models_dir"
+    ln -s /usr/share/voxtype/models/ggml-base.en.bin "$models_dir/ggml-base.en.bin"
+  fi
+
+  systemctl --user enable --now voxtype.service
+}
 
 case "${1:-}" in
-  start|toggle) voxtype record "$1" ;;
+  ensure) ensure ;;
+  start|toggle)
+    if ! ensure_daemon; then
+      anarchy-notification-send "Dictation unavailable" "Voxtype failed to start. Run voxtype doctor in a terminal for details."
+      exit 1
+    fi
+    voxtype record "$1"
+    ;;
   stop)
     if anarchy-cmd-missing voxtype || [[ $(voxtype status) == "stopped" ]]; then
       exit 0
@@ -12,5 +74,5 @@ case "${1:-}" in
       voxtype record stop
     fi
     ;;
-  *) echo "Usage: anarchy dictation voxtype <start|stop|toggle>" >&2; exit 1 ;;
+  *) echo "Usage: anarchy dictation voxtype <start|stop|toggle|ensure>" >&2; exit 1 ;;
 esac

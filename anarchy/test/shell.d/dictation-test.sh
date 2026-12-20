@@ -31,7 +31,12 @@ for backend in voxtype; do
   cat > "$test_tmp/bin/$backend" <<'SH'
 #!/bin/bash
 printf '%s %s\n' "${0##*/}" "$*" >> "$DICTATION_LOG"
-if [[ $1 == "status" ]]; then echo "${VOXTYPE_STATUS:-idle}"; exit 0; fi
+if [[ $1 == "status" ]]; then
+  if [[ -e $DICTATION_LOG.started ]]; then echo idle;
+  elif [[ -n ${VOXTYPE_STATUS:-} ]]; then echo "$VOXTYPE_STATUS";
+  else echo idle; fi
+  exit 0
+fi
 if [[ -n ${FAIL_SETUP_STEP:-} && $* == "$FAIL_SETUP_STEP" ]]; then exit 7; fi
 exit "${DICTATION_EXIT:-0}"
 SH
@@ -46,6 +51,7 @@ done
 cat > "$test_tmp/bin/systemctl" <<'SH'
 #!/bin/bash
 printf '%s %s\n' "${0##*/}" "$*" >> "$DICTATION_LOG"
+if [[ $* == *"voxtype.service"* ]]; then : > "$DICTATION_LOG.started"; fi
 exit "${SERVICE_EXIT:-0}"
 SH
 cat > "$test_tmp/bin/gum" <<'SH'
@@ -63,11 +69,11 @@ fi
 SH
 chmod +x "$test_tmp/bin/"*
 
-if anarchy-dictation start 2> "$test_tmp/error"; then
-  fail "unset backend must fail even when providers are installed"
-fi
-[[ ! -e $DICTATION_LOG ]] || fail "recording never configures or installs a backend"
-pass "dictation requires explicit configuration"
+anarchy-dictation start ||
+  fail "an unconfigured backend falls back to the preinstalled voxtype" "$(cat "$test_tmp/error" 2>/dev/null)"
+[[ $(cat "$DICTATION_LOG") == $'voxtype status\nvoxtype record start' ]] ||
+  fail "the fallback backend dispatches recording" "$(cat "$DICTATION_LOG")"
+pass "dictation falls back to voxtype when nothing is selected"
 anarchy-default-dictation voxtype
 [[ ! -e $DICTATION_INSTALL_LOG ]] || fail "Voxtype is selected without a catalog installer" "$(cat "$DICTATION_INSTALL_LOG")"
 [[ $(cat "$config") == "voxtype" ]] || fail "Voxtype ships in the base image and is selected directly"
@@ -82,9 +88,25 @@ printf '%s\n' voxtype > "$config"
 [[ $(anarchy-default-dictation) == "voxtype" ]] || fail "configured backend is readable"
 : > "$DICTATION_LOG"
 for action in start stop toggle; do anarchy dictation "$action"; done
-expected=$'voxtype record start\nvoxtype status\nvoxtype record stop\nvoxtype record toggle'
+expected=$'voxtype status\nvoxtype record start\nvoxtype status\nvoxtype record stop\nvoxtype status\nvoxtype record toggle'
 [[ $(cat "$DICTATION_LOG") == "$expected" ]] || fail "the Voxtype adapter dispatches recording"
 pass "the built-in adapter implements start stop and toggle"
+
+rm -f "$DICTATION_LOG.started"
+: > "$DICTATION_LOG"
+VOXTYPE_STATUS=stopped anarchy-dictation toggle ||
+  fail "a stopped daemon is started before toggling" "$(cat "$DICTATION_LOG")"
+expected=$'voxtype status\nsystemctl --user start voxtype.service\nvoxtype status\nvoxtype record toggle'
+[[ $(cat "$DICTATION_LOG") == "$expected" ]] ||
+  fail "toggle lazy-starts a stopped daemon" "$(cat "$DICTATION_LOG")"
+rm -f "$DICTATION_LOG.started"
+: > "$DICTATION_LOG"
+if SERVICE_EXIT=1 VOXTYPE_STATUS=stopped anarchy-dictation toggle 2>/dev/null; then
+  fail "a daemon that will not start must fail the toggle"
+fi
+grep -q "anarchy-notification-send Dictation unavailable" "$DICTATION_LOG" ||
+  fail "a failed daemon start is notified, not silent" "$(cat "$DICTATION_LOG")"
+pass "toggle lazy-starts a stopped daemon and reports failure honestly"
 
 
 cat > "$test_tmp/bin/anarchy-dictation-future-backend" <<'SH'
@@ -119,7 +141,7 @@ printf '%s\n' voxtype > "$config"
 if DICTATION_EXIT=7 anarchy-dictation-use future-backend > "$test_tmp/output" 2>&1; then fail "failed stop must prevent switching"; fi
 [[ $(cat "$config") == "voxtype" ]] || fail "failed stop preserves selection"
 anarchy-dictation-use future-backend
-[[ $(cat "$DICTATION_LOG") == $'voxtype status\nvoxtype record stop\nvoxtype status\nvoxtype record stop' ]] || fail "switch stops the previous backend"
+[[ $(cat "$DICTATION_LOG") == $'voxtype status\nvoxtype record stop\nvoxtype status\nvoxtype record stop\nensure\nsystemctl --user mask --now voxtype.service\nanarchy-restart-hyprctl ' ]] || fail "switch stops the previous backend, ensures both sides and reloads Hyprland" "$(cat "$DICTATION_LOG")"
 [[ $(cat "$config") == "future-backend" ]] || fail "successful stop permits switching"
 : > "$DICTATION_LOG"
 anarchy-dictation-use future-backend
@@ -171,6 +193,9 @@ end
 o = {
   tiny = function() return false end,
   cmd_missing = function(command)
+    if selected == nil and command == "voxtype" then
+      return not installed
+    end
     assert(command == selected)
     return not installed
   end,
@@ -180,8 +205,14 @@ o = {
     table.insert(bindings, { keys, false, release })
   end,
 }
+installed = false
 dofile(root .. "/default/hypr/bindings/dictation.lua")
-assert(#bindings == 0, "unconfigured dictation leaves application keys available")
+assert(#bindings == 0, "unconfigured dictation without voxtype leaves application keys available")
+installed = true
+dofile(root .. "/default/hypr/bindings/dictation.lua")
+assert(#bindings == 3, "the voxtype fallback binds the dictation keys when nothing is selected")
+assert(o.dictation_installed(), "the voxtype fallback counts as installed")
+bindings = {}
 set_selected("some-backend")
 dofile(root .. "/default/hypr/bindings/dictation.lua")
 local function binds(keys, command)
@@ -233,9 +264,9 @@ printf '[Groups/0/Items/0]\nName=keyboard-us\n[Groups/0/Items/1]\nName=keyboard-
 rm -r "$XDG_CONFIG_HOME/fcitx5" "$XDG_CONFIG_HOME/anarchy/keyboard-layouts"
 pass "Right Alt records at once on US and once held alone where it is AltGr"
 
-# Fresh installs leave dictation unconfigured until a backend is selected.
-[[ ! -e "$ROOT/config/anarchy/defaults/dictation" ]] || fail "no default dictation backend is seeded in config skel"
-pass "fresh users start without a preselected dictation backend"
+# Fresh installs preselect voxtype so the dictation keys work out of the box.
+[[ $(<"$ROOT/config/anarchy/defaults/dictation") == "voxtype" ]] || fail "fresh installs preselect voxtype dictation"
+pass "fresh users start with voxtype selected as the dictation backend"
 
 lua - <<'LUA' || fail "desktop integration follows the selected backend without personal Hyprland config"
 local root = os.getenv("ROOT")
@@ -250,7 +281,7 @@ io.open = function(path)
     if selected then return { read = function() return selected end, close = function() end } end
     return nil
   end
-  assert(path == "/config/" .. selected .. "/shortcuts.lua")
+  assert(path == "/config/" .. (selected or "voxtype") .. "/shortcuts.lua")
   if available then return { close = function() end } end
 end
 dofile = function(path) table.insert(loaded, path) end
@@ -279,7 +310,7 @@ load_backend()
 assert(#loaded == 2, "a backend must not escape the config directory")
 selected = nil
 load_backend()
-assert(#loaded == 2, "no installed backend must leave configuration usable")
+assert(loaded[3] == "/config/voxtype/shortcuts.lua", "an unselected backend falls back to the voxtype integration")
 io.open, dofile = real_open, real_dofile
 LUA
 pass "desktop integration follows the selected backend without personal Hyprland config"

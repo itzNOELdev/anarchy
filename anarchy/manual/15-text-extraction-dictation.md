@@ -14,7 +14,7 @@ This is very helpful for grabbing addresses out of image footers or phone number
 
 Hold down `Right Alt` and talk, and the dictated text appears in the focused input area when you let go. Or press `Alt + Space` to start dictating and again to stop.
 
-Anarchy ships [Voxtype](https://voxtype.io/) as its dictation backend. It runs on your machine and loads a base English model that takes up 150MB. Select it through _Setup > Defaults > Dictation_ in the Anarchy menu, or with `anarchy default dictation voxtype`; it is already in the base image, so no install is needed. Change the model with `voxtype setup model`, and other settings in `~/.config/voxtype/config.toml`. Run `anarchy default dictation` to see the selected backend.
+Anarchy ships [Voxtype](https://voxtype.io/) as its dictation backend, selected by default: it is already in the base image with its base English model (150MB, on-device) and its daemon starts with your session, so the keys above work out of the box. Change the model with `voxtype setup model`, and other settings in `~/.config/voxtype/config.toml`. You can pick another backend through _Setup > Defaults > Dictation_ in the Anarchy menu or `anarchy default dictation <backend>`; run `anarchy default dictation` to see the selected backend.
 
 A few things to know about the keys:
 
@@ -28,7 +28,7 @@ For your own hotkeys and scripts, use `anarchy dictation start`, `anarchy dictat
 
 Additional backends can integrate without changing Anarchy:
 
-- Provide an executable named `anarchy-dictation-<backend>` on `PATH` that accepts `start`, `stop`, and `toggle` and returns promptly, with a nonzero status on failure. `stop` must succeed when the provider is idle or unavailable.
+- Provide an executable named `anarchy-dictation-<backend>` on `PATH` that accepts `start`, `stop`, and `toggle` and returns promptly, with a nonzero status on failure. `stop` must succeed when the provider is idle or unavailable. Optionally accept `ensure`, called after switching to or from the backend so its daemon matches the selection; leave recording state alone.
 - Provide `anarchy-install-dictation-<backend>` for setup; `anarchy default dictation <backend>` launches it. It configures the provider and calls `anarchy-dictation-use <backend>` after successful setup, which stops the previous backend and saves the selection.
 - Backend names use lowercase letters, digits, and hyphens.
 - Add a Defaults menu entry through an Anarchy menu extension to call that selector.

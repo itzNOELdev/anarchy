@@ -8,6 +8,9 @@ local paths = require("default.hypr.paths")
 local function default_dictation()
   local file = io.open(paths.config_home .. "/anarchy/defaults/dictation", "r")
   if not file then
+    if not o.cmd_missing("voxtype") then
+      return "voxtype"
+    end
     return nil
   end
 
@@ -16,6 +19,10 @@ local function default_dictation()
 
   if backend and backend:match("^[a-z0-9][a-z0-9-]*$") then
     return backend
+  end
+
+  if not o.cmd_missing("voxtype") then
+    return "voxtype"
   end
 
   return nil
