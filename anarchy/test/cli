@@ -736,6 +736,9 @@ DCONF_PROFILE="$PI_TMPDIR/dconf-profile" GSETTINGS_LOG="$PI_TMPDIR/gsettings.log
 rm "$CURRENT_THEME/icons.theme"
 grep -q 'org.gnome.desktop.interface color-scheme prefer-light' "$PI_TMPDIR/gsettings.log" || fail "gnome sync reads mode from colors.toml"
 pass "gnome sync reads mode from colors.toml"
+grep -qx 'set org.gnome.desktop.interface gtk-theme adw-gtk3' "$PI_TMPDIR/gsettings.log" ||
+  fail "gnome sync names the GTK3 theme Fedora ships"
+pass "gnome sync names the GTK3 theme Fedora ships"
 grep -qx 'set org.gnome.desktop.interface icon-theme Adwaita' "$PI_TMPDIR/gsettings.log" ||
   fail "gnome sync gives every theme the Adwaita icons"
 pass "gnome sync gives every theme the Adwaita icons"
