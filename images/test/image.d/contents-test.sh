@@ -79,7 +79,7 @@ while IFS= read -r pkg; do
 done < <(jq -r ".[][]" "$manifest" | sort -u)
 check() {
   rpm -q --quiet "$2" || return 0
-  jq -e --arg id "$1" --arg pkg "$2" ".[$id] | index($pkg)" "$manifest" >/dev/null
+  jq -e --arg id "$1" --arg pkg "$2" ".[\$id] | index(\$pkg)" "$manifest" >/dev/null
 }
 check vscode code
 check zen zen-browser
