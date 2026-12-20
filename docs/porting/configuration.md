@@ -30,7 +30,7 @@ Omarchy put user config in place three ways (`docs/file-layout.md`): `/etc/skel`
 | `autostart/org.fcitx.Fcitx5.desktop`, `print-applet.desktop` | XDG autostart reads `/etc/xdg/autostart` | native: `/etc/xdg/autostart/` | 8 |
 | `autostart/limine-snapper-notify.desktop` | Limine/Snapper | drop (Task 2 group D) | 2 |
 | `chrome-flags.conf`, `chromium-flags.conf` | Arch's Chrome and Chromium launchers read these user files | replace with Helium launcher flags and policy | 12 |
-| `chromium/Default/Preferences` | Seeded Chromium profile | replace with Helium managed policy (`/etc/<helium>/policies/managed`, verify path) | 12 |
+| `chromium/Default/Preferences` | Seeded Chromium profile | dropped: browser profiles are not seeded or edited; Helium gets its launcher flags from the image desktop override and policy from `/etc/chromium/policies/managed/` | 12 |
 | `opencode/opencode.json`, `cli.json` | OpenCode reads the user config and merges a file named by `OPENCODE_CONFIG` (verify) | launcher: session sets `OPENCODE_CONFIG` to the image file | 13 |
 | `herdr/config.toml` | herdr reads the user path (verify) | link | 13 |
 | `qtengine/config.json` | QtEngine reads the user's file and searches `$XDG_CONFIG_DIRS` when absent | native: `/etc/xdg/qtengine/config.json` | 8 |
