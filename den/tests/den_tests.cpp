@@ -2390,6 +2390,8 @@ private slots:
         FakeSystem sys;
         sys.answer("hyprctl -j getoption decoration:rounding", R"({"int":6})");
         writeText(dir.path() + "/state/anarchy/current/theme/colors.toml", "foreground = \"#112233\"\n");
+        // No icon set draws den.svg, so the themed icon is ours to write.
+        writeText(dir.path() + "/state/anarchy/current/icons.name", "original\n");
         Paths paths = pathsIn(dir);
         paths.data = dir.path() + "/data";
         Store store(paths, sys.exec());
@@ -2412,6 +2414,42 @@ private slots:
         QVERIFY(!readText(dir.path() + "/data/icons/hicolor/scalable/apps/den.svg").contains("onload"));
         writeText(dir.path() + "/state/anarchy/current/theme/colors.toml", "foreground = \"red\"\n");
         QVERIFY(store.writeThemedIcon().contains("isn't a color"));
+    }
+
+    // An icon set in use owns the icon path by link, and the themed icon
+    // writes nothing over it; our own file from before is removed.
+    void iconSetOwnsTheThemedIcon() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        sys.answer("hyprctl -j getoption decoration:rounding", R"({"int":6})");
+        writeText(dir.path() + "/state/anarchy/current/theme/colors.toml", "foreground = \"#112233\"\n");
+        writeText(dir.path() + "/state/anarchy/current/icons.name", "papercraft\n");
+        Paths paths = pathsIn(dir);
+        paths.data = dir.path() + "/data";
+        Store store(paths, sys.exec());
+        const QString icon = dir.path() + "/data/icons/hicolor/scalable/apps/den.svg";
+        QDir().mkpath(QFileInfo(icon).absolutePath());
+
+        // The set's icon, linked in: untouched, and no redraw is triggered.
+        writeText(dir.path() + "/data/set-den.svg", "<svg>set</svg>");
+        QVERIFY(QFile::link(dir.path() + "/data/set-den.svg", icon));
+        QCOMPARE(store.writeThemedIcon(), QString());
+        QVERIFY(QFileInfo(icon).isSymLink());
+        QCOMPARE(readText(icon), QString("<svg>set</svg>"));
+        QVERIFY(!sys.calls.join("|").contains("anarchy-theme-set-icons"));
+        QVERIFY(QFile::remove(icon));
+
+        // Our generated icon from before the set owned the path: removed, and
+        // the set drawn again so its own icon can take the path.
+        writeText(icon, Store::iconSvg("#112233", 6).toUtf8());
+        QCOMPARE(store.writeThemedIcon(), QString());
+        QVERIFY(!QFile::exists(icon));
+        QVERIFY(sys.calls.contains("anarchy-theme-set-icons"));
+
+        // A user's own icon is kept as it is.
+        writeText(icon, "<svg>mine</svg>");
+        QCOMPARE(store.writeThemedIcon(), QString());
+        QCOMPARE(readText(icon), QString("<svg>mine</svg>"));
     }
 
     // ---- The window's backend -------------------------------------------------------------

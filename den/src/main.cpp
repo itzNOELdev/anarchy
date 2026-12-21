@@ -113,7 +113,6 @@ int main(int argc, char *argv[]) {
     // Matches the window to den.desktop, so the compositor (Wayland
     // app_id) and the launcher pick up the installed icon.
     app.setDesktopFileName("den");
-    app.setWindowIcon(QIcon::fromTheme("den"));
 
     QQuickStyle::setStyle("Material");
 
@@ -128,8 +127,10 @@ int main(int argc, char *argv[]) {
     Theme theme;
     auto store = std::make_shared<Store>();
     // The app icon follows the theme, like Anarchy's own menu entries: draw
-    // it now, and make sure theme switches redraw it while we are closed.
+    // it now, before naming the window's icon, and make sure theme switches
+    // redraw it while we are closed.
     store->writeThemedIcon();
+    app.setWindowIcon(QIcon::fromTheme("den"));
     store->ensureIconHook();
     Backend backend(store);
     backend.watch();

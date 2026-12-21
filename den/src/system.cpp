@@ -675,8 +675,27 @@ QString Store::iconPath() const {
 }
 
 // The icon in the current theme's text color and window rounding, in the
-// user's icon folder, which wins over the packaged one.
+// user's icon folder, which wins over the packaged one. An icon set in use
+// (Papercraft unless picked otherwise) owns that path instead: it links its
+// own den.svg there, and this writes nothing over it.
 QString Store::writeThemedIcon() {
+    const QString path = iconPath();
+    const QFileInfo info(path);
+    if (info.isSymLink())
+        return {};
+    QString set = readText(m_paths.state + "/anarchy/current/icons.name").trimmed();
+    if (set.isEmpty())
+        set = QStringLiteral("papercraft");
+    if (set != "original") {
+        // Ours from before the set owned the path keeps the set's icon from
+        // ever linking in; remove it and redraw the set once. A user's own
+        // icon, which never contains this glyph, is kept.
+        if (info.isFile() && readText(path).contains(QLatin1String(tuneGlyph))) {
+            QFile::remove(path);
+            runOk("anarchy-theme-set-icons", {}, 30000);
+        }
+        return {};
+    }
     const QVariantMap colors = Theme::readColors(m_paths.state + "/anarchy/current/theme/colors.toml");
     const QString foreground = colors.value("foreground", "#a9b1d6").toString();
     static const QRegularExpression hex("^#[0-9a-fA-F]{6}$");
@@ -687,12 +706,12 @@ QString Store::writeThemedIcon() {
         rounding = QJsonDocument::fromJson(run("hyprctl", {"-j", "getoption", "decoration:rounding"}, 2000).out)
                        .object().value("int").toInt(0);
     const QString svg = iconSvg(foreground, rounding);
-    if (readText(iconPath()) == svg)
+    if (readText(path) == svg)
         return {};
-    QDir().mkpath(QFileInfo(iconPath()).absolutePath());
-    QSaveFile out(iconPath());
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly) || out.write(svg.toUtf8()) < 0 || !out.commit())
-        return tr("Could not write %1").arg(iconPath());
+        return tr("Could not write %1").arg(path);
     return {};
 }
 
