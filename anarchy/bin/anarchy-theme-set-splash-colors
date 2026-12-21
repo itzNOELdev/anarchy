@@ -83,7 +83,7 @@ publish() {
   staged=""
 }
 
-# Renders the 180x180 Anarchy shutdown icon via anarchy-theme-set-splash-icon
+# Renders the 1080x1080 Anarchy shutdown icon via anarchy-theme-set-splash-icon
 # and publishes it atomically beside the login colors so both Plymouth and
 # ShutdownCover.qml display the exact same file.
 publish_shutdown_icon() {

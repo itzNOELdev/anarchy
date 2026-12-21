@@ -204,29 +204,29 @@ def decode_rgb(path):
                 ihdr = struct.unpack(">IIBB", data[:10])
             elif tag == b"IDAT":
                 idat.extend(data)
-    assert ihdr == (180, 180, 8, 2), f"unexpected IHDR: {ihdr}"
+    assert ihdr == (1080, 1080, 8, 2), f"unexpected IHDR: {ihdr}"
     return zlib.decompress(bytes(idat))
 
 def pixel(raw, x, y):
-    off = y * (1 + 180 * 3) + 1 + x * 3
+    off = y * (1 + 1080 * 3) + 1 + x * 3
     return tuple(raw[off:off + 3])
 
 amber = decode_rgb(sys.argv[1])
-bands = [pixel(amber, 6, y) for y in (6, 54, 78, 114, 138)]
+bands = [pixel(amber, 36, y) for y in (36, 324, 468, 684, 828)]
 lumas = [0.299 * r + 0.587 * g + 0.114 * b for r, g, b in bands]
 assert all(lumas[i] > lumas[i + 1] for i in range(4)), f"bands not monotonic: {bands}"
 assert lumas[-1] > 30 and all(r > g > b for r, g, b in bands), bands
-assert pixel(amber, 90, 90) == (0, 0, 0)
+assert pixel(amber, 540, 540) == (0, 0, 0)
 
 blue = decode_rgb(sys.argv[2])
 assert amber != blue
-r, g, b = pixel(blue, 6, 138)
+r, g, b = pixel(blue, 36, 828)
 assert b > r and b >= 50, f"dark accent bottom band too dim: {(r, g, b)}"
 
 print(" ".join(f"#{r:02x}{g:02x}{b:02x}" for r, g, b in bands))
 PY
 ) || fail "anarchy-theme-set-splash-icon output check failed"
-pass "anarchy-theme-set-splash-icon renders a crisp 180x180 five-band PNG and keeps dark accents legible"
+pass "anarchy-theme-set-splash-icon renders a crisp 1080x1080 five-band PNG and keeps dark accents legible"
 
 # Logo.qml shades the login/boot wordmark into the same five bands as the
 # shutdown icon, and handles achromatic accents (where hslHue is -1).

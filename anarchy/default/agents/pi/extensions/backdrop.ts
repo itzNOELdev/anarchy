@@ -4,8 +4,7 @@
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-// The mark from anarchy-logo.svg on the 45 by 45 grid the shutdown icon uses
-// (anarchy-theme-set-splash-icon).
+// The mark from anarchy-logo.svg, rasterized on a 45 by 45 grid.
 const MARK = [
   "#################...#########...#############",
   "#################..##########...#############",

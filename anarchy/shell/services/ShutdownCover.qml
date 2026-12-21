@@ -7,12 +7,11 @@ import qs.Commons
 // Fullscreen shutdown/reboot cover: fades straight from the desktop into the
 // exact Anarchy logo screen Plymouth renders (/var/lib/anarchy/login/shutdown.png,
 // falling back to default/plymouth/shutdown.png), matching Plymouth's
-// device-scale and integer-scale geometry so the handoff from Hyprland to
-// Plymouth has no black gap or icon jump.
+// device-scale geometry so the handoff from Hyprland to Plymouth has no
+// black gap or icon jump.
 Item {
   id: root
 
-  readonly property size referenceCanvasSize: Qt.size(3840, 2160)
   readonly property string themedImageUrl: Util.fileUrl("/var/lib/anarchy/login/shutdown.png")
   readonly property string fallbackImageUrl: {
     var path = Quickshell.env("ANARCHY_PATH")
@@ -47,19 +46,23 @@ Item {
     return (dpi / (diagInches < 20.0 ? 135.0 : 110.0)) > 1.625 ? 2 : 1
   }
 
-  // Mirror default/plymouth/anarchy.script: native size unless the window is
-  // larger than the 4K reference canvas, in which case scale up by the smallest
-  // whole factor.
-  function imageUnitFor(monitor, screen) {
+  // Mirror default/plymouth/anarchy.script: the themed icon shows at a third
+  // of the screen height, capped at native size; the packaged fallback
+  // canvas covers the screen.
+  function imageUnitFor(monitor, screen, imgWidth, imgHeight, useFallback) {
     var info = monitor ? monitor.lastIpcObject : null
     var dpr = screen && screen.devicePixelRatio > 0 ? screen.devicePixelRatio : 1
     var physW = info && info.width > 0 ? info.width : Math.round((screen ? screen.width : 0) * dpr)
     var physH = info && info.height > 0 ? info.height : Math.round((screen ? screen.height : 0) * dpr)
     var hyprScale = monitor && monitor.scale > 0 ? monitor.scale : dpr
     var plyScale = plymouthDeviceScale(physW, physH, info ? (info.physicalWidth || 0) : 0, info ? (info.physicalHeight || 0) : 0)
-    var scale = Math.max((physW / plyScale) / referenceCanvasSize.width, (physH / plyScale) / referenceCanvasSize.height)
-    var imgScale = scale <= 1 ? 1 : Math.ceil(scale)
-    return (imgScale * plyScale) / hyprScale
+    if (!(imgWidth > 0) || !(imgHeight > 0)) return plyScale / hyprScale
+    var plyW = physW / plyScale
+    var plyH = physH / plyScale
+    var plyUnit = useFallback
+      ? Math.max(plyW / imgWidth, plyH / imgHeight)
+      : Math.min(1, (plyH / 3) / imgHeight)
+    return (plyUnit * plyScale) / hyprScale
   }
 
   function show() {
@@ -124,7 +127,7 @@ Item {
     PanelWindow {
       id: panel
       required property var modelData
-      readonly property real imageUnit: root.imageUnitFor(Hyprland.monitorFor(modelData), modelData)
+      readonly property real imageUnit: root.imageUnitFor(Hyprland.monitorFor(modelData), modelData, shutdownImage.implicitWidth, shutdownImage.implicitHeight, root.useFallback)
       readonly property bool imageReady: shutdownImage.status === Image.Ready ||
         (shutdownImage.status === Image.Error && (root.useFallback || !root.fallbackImageUrl))
 
@@ -164,7 +167,7 @@ Item {
           height: implicitHeight * panel.imageUnit
           source: root.useFallback ? root.fallbackImageUrl : root.themedImageUrl
           cache: false
-          smooth: false
+          smooth: true
           asynchronous: true
           onStatusChanged: {
             if (status === Image.Error && !root.useFallback && root.fallbackImageUrl) {

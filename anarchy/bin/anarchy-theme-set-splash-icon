@@ -11,8 +11,14 @@ import subprocess
 import sys
 import zlib
 
+# The shutdown icon renders at 1080x1080 so Plymouth can show it at a third
+# of the screen height without upscaling on any display up to 4K.
+SIZE = 1080
+SUPERSAMPLE = 2
+
 # The mark from anarchy-logo.svg on a 45x45 grid, one cell a little over one
-# unit of its 48-unit canvas, drawn 4px a cell for a 180px icon.
+# unit of its 48-unit canvas, drawn 4px a cell for a 180px icon. Used only
+# if the SVG beside this script cannot be read or parsed.
 MASK = (
     "#################...#########...#############",
     "#################..##########...#############",
@@ -72,13 +78,17 @@ def png_chunk(tag: bytes, data: bytes) -> bytes:
   )
 
 
-def render_png(accent_hex: str) -> bytes:
+def logo_row_colors(accent_hex: str) -> list[str]:
   # The logo colors command beside this one: when sudo runs this from /usr/bin
   # with a pinned PATH, that is the packaged copy, and in a test the checkout's.
   logo_colors = os.path.join(os.path.dirname(os.path.realpath(__file__)), "anarchy-theme-logo-colors")
-  row_colors = subprocess.run(
+  return subprocess.run(
       [logo_colors, accent_hex], capture_output=True, text=True, check=True
   ).stdout.split()
+
+
+def render_mask_png(accent_hex: str) -> bytes:
+  row_colors = logo_row_colors(accent_hex)
   size = len(MASK) * BLOCK_SIZE
   black = b"\x00\x00\x00"
   rows = []
@@ -97,6 +107,173 @@ def render_png(accent_hex: str) -> bytes:
       + png_chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
       + png_chunk(b"IEND", b"")
   )
+
+
+def svg_polygons(path_data: str) -> list[list[tuple[float, float]]]:
+  # The logo's path is straight line segments (M/L/Z); relative and H/V
+  # forms are handled too, curves are not -- they fall back to the mask.
+  tokens = re.findall(r"[AaCcHhLlMmQqSsTtVvZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", path_data)
+  polygons = []
+  polygon = None
+  current = (0.0, 0.0)
+  start = (0.0, 0.0)
+  command = None
+  i = 0
+
+  def take(count: int) -> list[float]:
+    nonlocal i
+    if i + count > len(tokens):
+      raise ValueError("truncated path data")
+    values = [float(tokens[i + offset]) for offset in range(count)]
+    i += count
+    return values
+
+  while i < len(tokens):
+    token = tokens[i]
+    if token.isalpha():
+      command = token
+      i += 1
+      if command in "Zz":
+        if polygon:
+          polygons.append(polygon)
+        polygon = None
+        current = start
+        command = None
+      continue
+    if command is None:
+      raise ValueError("path data without a command")
+    relative = command.islower()
+    kind = command.upper()
+    if kind == "M":
+      x, y = take(2)
+      if relative:
+        x += current[0]
+        y += current[1]
+      if polygon:
+        polygons.append(polygon)
+      polygon = [(x, y)]
+      start = (x, y)
+      current = (x, y)
+      command = "l" if relative else "L"
+    elif kind == "L":
+      x, y = take(2)
+      if relative:
+        x += current[0]
+        y += current[1]
+      if polygon is None:
+        raise ValueError("lineto without a moveto")
+      polygon.append((x, y))
+      current = (x, y)
+    elif kind == "H":
+      (x,) = take(1)
+      if relative:
+        x += current[0]
+      if polygon is None:
+        raise ValueError("lineto without a moveto")
+      polygon.append((x, current[1]))
+      current = (x, current[1])
+    elif kind == "V":
+      (y,) = take(1)
+      if relative:
+        y += current[1]
+      if polygon is None:
+        raise ValueError("lineto without a moveto")
+      polygon.append((current[0], y))
+      current = (current[0], y)
+    else:
+      raise ValueError(f"unsupported path command {command!r}")
+  if polygon:
+    polygons.append(polygon)
+  if not polygons:
+    raise ValueError("no polygons in path data")
+  return polygons
+
+
+def load_svg() -> tuple[tuple[float, float, float, float], list[list[tuple[float, float]]]]:
+  # Packaged, this script is /usr/share/anarchy/bin/anarchy-theme-set-splash-icon
+  # and the SVG is installed beside bin/; a checkout has the same layout.
+  script_dir = os.path.dirname(os.path.realpath(__file__))
+  svg_path = os.path.join(os.path.dirname(script_dir), "anarchy-logo.svg")
+  with open(svg_path, encoding="utf-8") as fh:
+    svg = fh.read()
+  view_box_match = re.search(r'viewBox="([^"]+)"', svg)
+  path_matches = re.findall(r'<path\b[^>]*\bd="([^"]+)"', svg)
+  if not view_box_match or not path_matches:
+    raise ValueError(f"no viewBox or path in {svg_path}")
+  view_box_values = [float(value) for value in view_box_match.group(1).split()]
+  if len(view_box_values) != 4 or view_box_values[2] <= 0 or view_box_values[3] <= 0:
+    raise ValueError(f"bad viewBox in {svg_path}")
+  polygons = []
+  for path_data in path_matches:
+    polygons.extend(svg_polygons(path_data))
+  return tuple(view_box_values), polygons
+
+
+def render_svg_png(accent_hex: str) -> bytes:
+  row_colors = logo_row_colors(accent_hex)
+  (vb_x, vb_y, vb_w, vb_h), polygons = load_svg()
+
+  # Supersample on a square canvas at least the target size, centered.
+  sample_size = SIZE * SUPERSAMPLE
+  scale = sample_size / max(vb_w, vb_h)
+  off_x = (sample_size - vb_w * scale) / 2
+  off_y = (sample_size - vb_h * scale) / 2
+  edges = []
+  for polygon in polygons:
+    points = [((x - vb_x) * scale + off_x, (y - vb_y) * scale + off_y) for x, y in polygon]
+    for a, b in zip(points, points[1:] + points[:1]):
+      if a != b:
+        edges.append((a, b))
+
+  # Even-odd scanline fill at supersample resolution.
+  coverage = bytearray(sample_size * sample_size)
+  for py in range(sample_size):
+    sy = py + 0.5
+    intersections = []
+    for (x1, y1), (x2, y2) in edges:
+      if y1 == y2:
+        continue
+      if (y1 <= sy < y2) or (y2 <= sy < y1):
+        intersections.append(x1 + (sy - y1) * (x2 - x1) / (y2 - y1))
+    intersections.sort()
+    row_start = py * sample_size
+    for index in range(0, len(intersections) - 1, 2):
+      xa = max(0, int(intersections[index]))
+      xb = min(sample_size, int(intersections[index + 1]))
+      if xb > xa:
+        coverage[row_start + xa:row_start + xb] = b"\x01" * (xb - xa)
+
+  # Box-downsample to the target size, tinting each row with the shading
+  # color for that row, over black like the masked renderer.
+  rows = []
+  for oy in range(SIZE):
+    color = bytes.fromhex(row_colors[min(len(row_colors) - 1, oy * len(row_colors) // SIZE)].lstrip("#"))
+    scanline = bytearray(b"\x00")
+    for ox in range(SIZE):
+      total = 0
+      for dy in range(SUPERSAMPLE):
+        base = (oy * SUPERSAMPLE + dy) * sample_size + ox * SUPERSAMPLE
+        for dx in range(SUPERSAMPLE):
+          total += coverage[base + dx]
+      alpha = total / (SUPERSAMPLE * SUPERSAMPLE)
+      scanline += bytes((round(color[0] * alpha), round(color[1] * alpha), round(color[2] * alpha)))
+    rows.append(bytes(scanline))
+
+  ihdr = struct.pack(">IIBBBBB", SIZE, SIZE, 8, 2, 0, 0, 0)
+  return (
+      b"\x89PNG\r\n\x1a\n"
+      + png_chunk(b"IHDR", ihdr)
+      + png_chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
+      + png_chunk(b"IEND", b"")
+  )
+
+
+def render_png(accent_hex: str) -> bytes:
+  try:
+    return render_svg_png(accent_hex)
+  except Exception:
+    # A theme switch must never fail over the shutdown icon's artwork.
+    return render_mask_png(accent_hex)
 
 
 def main() -> int:
