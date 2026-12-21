@@ -40,7 +40,7 @@ grep -qx "anarchy-system reboot" "$log" || fail "Tiny reboots into itself"
 mkdir -p "$test_tmp/config/systemd/user/graphical-session.target.wants"
 touch "$test_tmp/config/systemd/user/graphical-session.target.wants/anarchy-speaker-tuning.service"
 tiny take || fail "take succeeds while Tiny is on"
-for unit in app-@autostart.service bt-agent.service anarchy-clock-resync.timer anarchy-crash-watch.service anarchy-fcitx5.service; do
+for unit in app-@autostart.service bt-agent.service anarchy-clock-resync.timer anarchy-crash-watch.service anarchy-fcitx5.service peltd.service voxtype.service; do
   grep -qx 'ConditionPathExists=!%t/anarchy-tiny' "$test_tmp/run/systemd/user/$unit.d/anarchy-tiny.conf" ||
     fail "Tiny keeps $unit off"
 done
