@@ -7,7 +7,7 @@ set -ouex pipefail
 DESKTOP=(
   hyprland hyprutils hyprlang hyprcursor hyprgraphics hyprwire aquamarine
   hyprtoolkit hyprland-guiutils xdg-desktop-portal-hyprland hyprpicker
-  hyprsunset uwsm quickshell gpu-screen-recorder wf-recorder collar switcheroo-control
+  hyprsunset uwsm quickshell gpu-screen-recorder wf-recorder collar cardwire
   qt6-qtdeclarative qt6-qtmultimedia qt6-qtsvg qt6-qtwayland qt6-qtimageformats
   qtengine qtengine-qt5 lure xdg-utils xdg-terminal-exec xdg-desktop-portal
   xdg-desktop-portal-gtk xdg-terminal-exec xdg-user-dirs adw-gtk3-theme
