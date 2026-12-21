@@ -1,10 +1,12 @@
 #!/bin/bash
 
-# anarchy:summary=Detect whether the system has an active hybrid GPU configuration
+# anarchy:summary=Detect whether the system has a hybrid GPU configuration
+# anarchy:args=[--mode]
+# anarchy:subcommand=--mode — Print the cardwire mode (integrated, hybrid or smart)
 
 # Count display controllers (PCI class 0x03) from the cached sysfs IDs rather
 # than lspci, which reads PCI config space and resumes a runtime-suspended
-# dGPU -- on every menu open, since the menu's Hybrid GPU row asks this.
+# dGPU -- on every menu open, since the menu's Hybrid GPU rows ask this.
 pci_devices_path="${ANARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
 
 multiple_gpus() {
@@ -17,19 +19,24 @@ multiple_gpus() {
   ((count >= 2))
 }
 
-if anarchy-cmd-present supergfxctl; then
-  # A wedged supergfxd blocks its clients forever, and this gate runs while
-  # the menu renders. Bound the query, and treat a daemon that cannot answer
-  # like a machine without supergfxctl: count GPUs instead of hiding hardware
-  # that is really there.
-  modes=$(timeout --kill-after=1s 1s supergfxctl -s 2>/dev/null)
-  status=$?
-
-  if ((status == 124 || status == 137)); then
-    multiple_gpus
-  else
-    grep -qw Hybrid <<<"$modes"
+# cardwire's current mode, lowercased. Anything unparsable -- cardwire
+# missing, daemon down, a format upstream changes -- reads as hybrid: the
+# discrete GPU is unblocked, which is the safe assumption for callers that
+# only ask to show a switch row or offer offload.
+gpu_mode() {
+  local out mode
+  if anarchy-cmd-present cardwire; then
+    out=$(timeout --kill-after=1s 2s cardwire get 2>/dev/null) || out=""
+    mode=$(sed -n 's/.*[Mm]ode:[[:space:]]*\([A-Za-z][A-Za-z]*\).*/\1/p' <<<"$out" | head -1 | tr '[:upper:]' '[:lower:]')
+    case "$mode" in
+      integrated|hybrid|smart|manual) printf '%s\n' "$mode"; return ;;
+    esac
   fi
-else
-  multiple_gpus
+  printf 'hybrid\n'
+}
+
+multiple_gpus || exit 1
+
+if [[ ${1:-} == "--mode" ]]; then
+  gpu_mode
 fi

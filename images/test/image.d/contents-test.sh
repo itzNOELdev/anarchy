@@ -63,7 +63,7 @@ test_build_id_matches_source() {
 
 test_core_rpms_present() {
   local versions
-  if versions=$(in_image 'rpm -q hyprland quickshell uwsm greetd ghostty helium-drm'); then
+  if versions=$(in_image 'rpm -q hyprland quickshell uwsm greetd ghostty helium-drm cardwire'); then
     pass "core RPMs are installed"
   else
     fail "core RPMs are installed" "$versions"

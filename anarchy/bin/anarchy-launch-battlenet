@@ -78,11 +78,13 @@ if ! prefix_running; then
   match_dpi_to_monitor_scale
 fi
 
-if grep -Eq '"mode"[[:space:]]*:[[:space:]]*"Integrated"' "${ANARCHY_SUPERGFXD_CONF:-/etc/supergfxd.conf}" 2>/dev/null && anarchy-hw-hybrid-gpu; then
-  anarchy-notification-send --transient -g "" \
-    "$(anarchy-i18n gpu.integratedActive)" \
-    "$(anarchy-i18n gpu.switchToDgpuHint)" </dev/null >/dev/null 2>&1 &
-fi
+case "$(anarchy-hw-hybrid-gpu --mode 2>/dev/null)" in
+  integrated|smart)
+    anarchy-notification-send --transient -g "" \
+      "$(anarchy-i18n gpu.integratedActive)" \
+      "$(anarchy-i18n gpu.switchToDgpuHint)" </dev/null >/dev/null 2>&1 &
+    ;;
+esac
 
 env_args=(
   WINEPREFIX="$PREFIX"

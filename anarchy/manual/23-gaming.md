@@ -121,14 +121,17 @@ Log out and back in after installing so GameMode can apply its priority boosts.
 
 ## Laptops with two GPUs
 
-Some gaming laptops, like the ASUS ROG Zephyrus G14, have both a power-sipping integrated GPU and a dedicated one for games. On those, the Anarchy menu has a switch under _Trigger > Hardware_ (`Super + Ctrl + H`):
+Some gaming laptops, like the ASUS ROG Zephyrus G14, have both a power-sipping integrated GPU and a dedicated one for games. On those, the Anarchy menu has switches under _Trigger > Hardware_ (`Super + Ctrl + H`), powered by Cardwire:
 
-- _Switch to iGPU_ uses the integrated GPU only, and keeps the dedicated one off. That's the one for battery life.
-- _Switch to dGPU_ goes back to hybrid mode, where the dedicated GPU is available for games.
+- _Switch to iGPU_ blocks the dedicated GPU completely, so it stays powered down. That's the one for battery life.
+- _Switch to dGPU_ unblocks it again: hybrid mode, where apps can use it whenever they need it.
+- _Smart GPU mode_ blocks it by default, but lets individual apps use it — launch a game with `CARDWIRE_FORCE_DGPU=1 %command%` in Steam's launch options, for example.
 
-Only the one you're not in is shown. Picking it asks you to confirm, then reboots, since the change only takes effect on a fresh start. The first time, it also installs the `supergfxctl` tool that does the switching.
+Only the modes you are not in are shown. Picking one asks you to confirm, and takes effect immediately — no restart and no logging out. The power panel has the same switch under _Graphics_, and so does Settings under _Displays_.
 
-From a terminal, `anarchy device gpu hybrid` does the same. On a machine with one GPU, the entry isn't in the menu at all.
+From a terminal, `anarchy device gpu hybrid` toggles between integrated and hybrid, and `anarchy device gpu hybrid smart` picks smart mode. On a machine with one GPU, the entries are not in the menu at all.
+
+If `nvidia-powerd` complains it cannot reach the GPU after switching on an NVIDIA laptop, restart it with `sudo systemctl restart nvidia-powerd`.
 
 ## Xbox Controllers
 

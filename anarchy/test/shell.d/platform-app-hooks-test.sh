@@ -80,7 +80,7 @@ pass "x86: Steam cleanup includes default and custom XDG directories"
 # Battle.net launch sends a transient notification in Integrated mode and still launches.
 hint_bin=$tmp/hint-bin
 mkdir -p "$hint_bin"
-printf '#!/bin/bash\nexit "${HYBRID_GPU:-0}"\n' >"$hint_bin/anarchy-hw-hybrid-gpu"
+printf '#!/bin/bash\nif [[ ${1:-} == "--mode" ]]; then printf "%%s\\n" "${GPU_MODE:-hybrid}"; exit 0; fi\nexit "${HYBRID_GPU:-0}"\n' >"$hint_bin/anarchy-hw-hybrid-gpu"
 printf '#!/bin/bash\nprintf "%%s\\n" "$@" >"%s"\n' "$tmp/notify" >"$hint_bin/anarchy-notification-send"
 printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"%s"\n' "$tmp/umu" >"$hint_bin/umu-run"
 printf '#!/bin/bash\nexit 1\n' >"$hint_bin/pgrep"
@@ -92,11 +92,9 @@ mkdir -p "$bnet_home/Games/battlenet/drive_c/Program Files (x86)/Battle.net"
 : >"$bnet_home/Games/battlenet/drive_c/Program Files (x86)/Battle.net/Battle.net Launcher.exe"
 : >"$bnet_home/Games/battlenet/user.reg"
 
-printf '{\n  "mode": "Integrated"\n}\n' >"$tmp/supergfxd-integrated.conf"
-printf '{\n  "mode": "Hybrid"\n}\n' >"$tmp/supergfxd-hybrid.conf"
 rm -f "$tmp/notify" "$tmp/umu"
 HOME="$bnet_home" ANARCHY_PATH="$ROOT" \
-  ANARCHY_SUPERGFXD_CONF="$tmp/supergfxd-integrated.conf" \
+  GPU_MODE=integrated \
   PATH="$hint_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/anarchy-launch-battlenet" >"$tmp/bnet.out" 2>&1 ||
   fail "Battle.net launches in Integrated mode" "$(cat "$tmp/bnet.out")"
 for _ in {1..40}; do [[ -s $tmp/notify ]] && break; sleep 0.05; done
@@ -106,11 +104,9 @@ grep -Fxq -- "--transient" "$tmp/notify" &&
   fail "Battle.net launch sends a transient Switch to dGPU hint in Integrated mode" "$(cat "$tmp/notify" 2>/dev/null)"
 [[ -s $tmp/umu ]] || fail "Battle.net still launches after sending the Integrated-mode hint"
 
-printf '{\n  "mode": "Integrated"\n}\n' >"$tmp/supergfxd-integrated.conf"
-printf '{\n  "mode": "Hybrid"\n}\n' >"$tmp/supergfxd-hybrid.conf"
 rm -f "$tmp/notify" "$tmp/umu"
 HOME="$bnet_home" ANARCHY_PATH="$ROOT" \
-  ANARCHY_SUPERGFXD_CONF="$tmp/supergfxd-hybrid.conf" \
+  GPU_MODE=hybrid \
   PATH="$hint_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/anarchy-launch-battlenet" >"$tmp/bnet.out" 2>&1 ||
   fail "Battle.net launches in Hybrid mode" "$(cat "$tmp/bnet.out")"
 [[ ! -e $tmp/notify ]] || fail "Battle.net sends no Integrated-mode hint in Hybrid mode" "$(cat "$tmp/notify")"

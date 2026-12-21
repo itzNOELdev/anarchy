@@ -174,11 +174,12 @@ function formatStandbyRemaining(batteryInfo, tr, fmt) {
   return t("power.durationDaysHours", "%1d %2h").replace("%1", f(days)).replace("%2", f(remHours))
 }
 
-function moveFocus(focusRow, profileIndex, dx, dy, hasLimit, hasTopUp, profileCount) {
+function moveFocus(focusRow, profileIndex, dx, dy, hasLimit, hasTopUp, profileCount, hasGpu) {
   var rows = []
   if (hasLimit) rows.push("limit")
   if (hasLimit && hasTopUp) rows.push("topup")
   rows.push("profile")
+  if (hasGpu) rows.push("gpu")
 
   var rowIdx = rows.indexOf(focusRow)
   if (rowIdx < 0) rowIdx = rows.length - 1

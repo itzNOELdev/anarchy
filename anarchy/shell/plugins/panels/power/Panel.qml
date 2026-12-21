@@ -20,6 +20,10 @@ Panel {
   property string activeChargeLimit: ""
   property string focusRow: "profile"
   property string chargeLimitError: ""
+  // Hybrid laptops only: "" until anarchy-hw-hybrid-gpu answers, then the
+  // cardwire mode (integrated, hybrid or smart).
+  property string gpuMode: ""
+  readonly property bool gpuHybrid: gpuMode !== ""
   property bool cursorActive: false
   readonly property var batteryService: bar && bar.shell && typeof bar.shell.firstPartyServiceFor === "function"
     ? bar.shell.firstPartyServiceFor("anarchy.battery") : null
@@ -60,7 +64,8 @@ Panel {
       dy,
       chargeLimitSupported,
       showTopUpButton,
-      profiles.length
+      profiles.length,
+      gpuHybrid
     )
     focusRow = next.focusRow
     profileIndex = next.profileIndex
@@ -73,6 +78,10 @@ Panel {
     }
     if (focusRow === "topup" && showTopUpButton) {
       toggleTopUpOnce()
+      return
+    }
+    if (focusRow === "gpu" && gpuHybrid) {
+      openGpuSettings()
       return
     }
     if (profileIndex < 0 || profileIndex >= profiles.length) return
@@ -244,6 +253,24 @@ Panel {
     refreshBatteryInfo()
     usage = Model.usageChart(batteryService ? batteryService.usage : null, Math.floor(Date.now() / 1000))
     if (profiles.length === 0 && !profilesProc.running) profilesProc.running = true
+    if (!gpuProc.running) gpuProc.running = true
+  }
+
+  function updateGpuMode(raw) {
+    var mode = String(raw || "").trim().toLowerCase()
+    if (mode !== "") gpuMode = mode
+  }
+
+  function gpuModeLabel() {
+    if (gpuMode === "integrated") return Commons.I18n.t("power.gpuIntegrated")
+    if (gpuMode === "smart") return Commons.I18n.t("power.gpuSmart")
+    return Commons.I18n.t("power.gpuHybrid")
+  }
+
+  function openGpuSettings() {
+    close()
+    gpuLaunchProc.command = ["anarchy-launch-floating-terminal-with-presentation", "anarchy-device-gpu-hybrid"]
+    gpuLaunchProc.running = true
   }
 
   function updateBatteryInfo(raw) {
@@ -255,7 +282,7 @@ Panel {
     if (!limitProc.running && next.limit_state) {
       activeChargeLimit = next.limit_state
     }
-    if (next.limit_supported !== "1" && focusRow !== "profile") {
+    if (next.limit_supported !== "1" && (focusRow === "limit" || focusRow === "topup")) {
       focusRow = "profile"
     } else if (focusRow === "topup" && !chargeLimitEnabled) {
       focusRow = "limit"
@@ -384,6 +411,16 @@ Panel {
     id: profilesProc
     command: ["anarchy-powerprofiles-list", "--active-state"]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateProfiles(text) }
+  }
+
+  Process {
+    id: gpuProc
+    command: ["anarchy-hw-hybrid-gpu", "--mode"]
+    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateGpuMode(text) }
+  }
+
+  Process {
+    id: gpuLaunchProc
   }
 
   Process {
@@ -1029,6 +1066,48 @@ Panel {
                     root.profileIndex = index
                   }
                 }
+              }
+            }
+          }
+        }
+
+        // ---------- Graphics (hybrid laptops) ----------
+        PanelSeparator {
+          visible: root.gpuHybrid
+          foreground: root.bar.foreground
+        }
+
+        Column {
+          visible: root.gpuHybrid
+          width: parent.width
+          spacing: Style.space(10)
+
+          PanelSectionHeader {
+            text: Commons.I18n.t("power.graphics")
+            foreground: root.bar.foreground
+            fontFamily: root.bar.fontFamily
+          }
+
+          InfoPair {
+            label: Commons.I18n.t("power.gpuMode")
+            value: root.gpuModeLabel()
+          }
+
+          Button {
+            width: parent.width
+            text: Commons.I18n.t("power.changeGpuMode")
+            fontSize: Style.font.bodySmall
+            foreground: root.bar.foreground
+            fontFamily: root.bar.fontFamily
+            horizontalPadding: Style.spacing.controlPaddingX
+            verticalPadding: Style.spacing.controlPaddingY + Style.space(2)
+            bordered: true
+            hasCursor: root.cursorActive && root.focusRow === "gpu"
+            onClicked: root.openGpuSettings()
+            onHovered: function(h) {
+              if (h) {
+                root.cursorActive = true
+                root.focusRow = "gpu"
               }
             }
           }
