@@ -147,10 +147,11 @@ test_initramfs_has_anarchy_splash() {
   if grep -q 'usr/lib/anarchy-splash/rouse' <<<"$listing" &&
      grep -q 'usr/lib/systemd/system/anarchy-splash.service' <<<"$listing" &&
      grep -q 'NotoSansMono-Regular.ttf' <<<"$listing" &&
+     grep -q 'usr/bin/mount' <<<"$listing" &&
      ! grep -q 'usr/bin/plymouthd' <<<"$listing"; then
-    pass "initramfs carries rouse and omits plymouth"
+    pass "initramfs carries rouse and mount, and omits plymouth"
   else
-    fail "initramfs carries rouse and omits plymouth"
+    fail "initramfs carries rouse and mount, and omits plymouth"
   fi
 }
 

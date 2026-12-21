@@ -37,7 +37,7 @@ The initramfs is part of the image: every image build runs dracut with the splas
 
 ### Colors
 
-The boot splash draws in `rouse`'s built-in colors. The theme's splash colors reach the login screen and the shutdown icon (below), but not the initramfs, which is the same for every machine and carries no per-machine settings.
+The boot splash draws in the theme's splash colors, copied into the initramfs at startup from `anarchy/splash-colors` on the ESP — the one place readable before the disk is unlocked, since the initramfs is the same for every machine and carries no per-machine settings. `anarchy-theme-set-splash-colors` publishes there on every theme change; where it cannot (no ESP mounted, or a read-only one, or before the first theme write), the splash keeps `rouse`'s built-in Tokyo Night colors.
 
 ### Multiple GPUs
 
@@ -81,7 +81,7 @@ After Enter, `rouse` hides the password field and leaves the centered Anarchy wo
 
 ## Colors
 
-The login screen and the shutdown icon take only their colors from the theme; the boot splash keeps `rouse`'s built-in ones (above). `anarchy-theme-set` runs `anarchy-theme-set-splash`, which resolves `splash_background`, `splash_foreground`, `splash_accent` and `splash_error` from `colors.toml` (falling back to `background`, `foreground`, `accent` and `red`) and hands them to `anarchy-theme-set-splash-colors`. That runs as root under a passwordless sudoers rule for `wheel` and exactly four six-digit hex arguments (`etc/sudoers.d/anarchy-theme-splash`), and writes `/var/lib/anarchy/login/shutdown.png` (rendered by `anarchy-theme-set-splash-icon` as the 180×180 Anarchy mark shaded in five horizontal bands from the accent on black), then `/var/lib/anarchy/login/colors` for the login screen. `anarchy-theme-set-splash` skips the write when that file already holds the colors and the shutdown icon is in place, so the writer adds a line to `colors` when the shutdown icon did not take them, and the next theme change tries again. A user outside `wheel` changes none of them. `anarchy-provision-first-run` writes the theme's colors at the first login.
+All three surfaces take only their colors from the theme. `anarchy-theme-set` runs `anarchy-theme-set-splash`, which resolves `splash_background`, `splash_foreground`, `splash_accent` and `splash_error` from `colors.toml` (falling back to `background`, `foreground`, `accent` and `red`) and hands them to `anarchy-theme-set-splash-colors`. That runs as root under a passwordless sudoers rule for `wheel` and exactly four six-digit hex arguments (`etc/sudoers.d/anarchy-theme-splash`), and writes `/var/lib/anarchy/login/shutdown.png` (rendered by `anarchy-theme-set-splash-icon` as the 1080×1080 Anarchy mark shaded in five horizontal bands from the accent on black), then `/var/lib/anarchy/login/colors` for the login screen, and the same colors to `anarchy/splash-colors` on the ESP for the boot splash (above). `anarchy-theme-set-splash` skips the write when that file already holds the colors and the shutdown icon is in place, so the writer adds a line to `colors` when the shutdown icon did not take them, and the next theme change tries again. A user outside `wheel` changes none of them. `anarchy-provision-first-run` writes the theme's colors at the first login.
 
 ## Where Plymouth still runs
 

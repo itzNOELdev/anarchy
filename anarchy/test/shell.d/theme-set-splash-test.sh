@@ -294,8 +294,9 @@ fi
 if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; then
   ns_dir="$test_tmp/ns-login"
   ns_bin="$test_tmp/ns-packaged-bin"
+  ns_esp="$test_tmp/ns-esp"
   ns_decoy="$test_tmp/decoy-target"
-  mkdir -p "$ns_dir" "$ns_bin"
+  mkdir -p "$ns_dir" "$ns_bin" "$ns_esp"
   ln -s "$ROOT/bin/anarchy-theme-set-splash-icon" "$ns_bin/anarchy-theme-set-splash-icon"
   printf 'untouched' >"$ns_decoy"
   ln -s "$ns_decoy" "$ns_dir/shutdown.png"
@@ -309,8 +310,10 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
     "${unshare_cmd[@]}" bash -euo pipefail -c '
       mount --bind "$1" /var/lib/anarchy/login
       mount --bind "$2" /usr/share/anarchy/bin
+      mkdir -p /boot/efi
+      mount --bind "$8" /boot/efi
       "$3" "$4" "$5" "$6" "$7"
-    ' _ "$ns_dir" "$ns_bin" "$ROOT/bin/anarchy-theme-set-splash-colors" "$bg" "$fg" "$accent" "$err"
+    ' _ "$ns_dir" "$ns_bin" "$ROOT/bin/anarchy-theme-set-splash-colors" "$bg" "$fg" "$accent" "$err" "$ns_esp"
   }
 
   if [[ -d /var/lib/anarchy/login && -d /usr/share/anarchy/bin ]]; then
@@ -321,6 +324,11 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
     [[ $(stat -c %a "$ns_dir/shutdown.png") == "644" ]] || fail "shutdown.png is mode 0644"
     cmp -s "$icon_amber" "$ns_dir/shutdown.png" || fail "anarchy-theme-set-splash-colors writes the icon from anarchy-theme-set-splash-icon"
     pass "anarchy-theme-set-splash-colors atomically publishes mode 0644 shutdown.png without following symlinks"
+
+    [[ -f $ns_esp/anarchy/splash-colors ]] || fail "theme colors are published to the ESP for the boot splash"
+    grep -qx 'accent=#e68e0d' "$ns_esp/anarchy/splash-colors" || fail "ESP splash colors hold the theme accent" "$(cat "$ns_esp/anarchy/splash-colors" 2>/dev/null)"
+    grep -qx 'background=#1a1b26' "$ns_esp/anarchy/splash-colors" || fail "ESP splash colors hold the theme background"
+    pass "anarchy-theme-set-splash-colors publishes the same colors to the ESP"
 
     # A failing icon render must return non-zero, remove its temp file, and mark
     # colors for retry so the next theme switch tries again.

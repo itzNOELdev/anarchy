@@ -115,4 +115,12 @@ fi
 
 publish "$SYSTEM_DIR/colors" || failed=1
 
+# The boot splash's copy, on the unencrypted ESP it can read before the
+# disk is unlocked. Best effort only: no ESP mounted, or a read-only one,
+# just leaves the splash on its built-in colors.
+if [[ -d /boot/efi ]]; then
+  install -d /boot/efi/anarchy 2>/dev/null &&
+    publish /boot/efi/anarchy/splash-colors || true
+fi
+
 exit "$failed"

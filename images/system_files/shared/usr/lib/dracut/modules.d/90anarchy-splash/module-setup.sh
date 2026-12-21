@@ -42,6 +42,7 @@ install() {
   inst_binary /usr/lib/anarchy-splash/rouse /usr/lib/anarchy-splash/rouse
   inst_binary /usr/lib/systemd/systemd-reply-password /usr/lib/systemd/systemd-reply-password
   inst_multiple -o pidof inotifywait kbd_mode tput setterm udevadm readlink
+  inst_multiple mount umount
 
   inst_dir /usr/lib/anarchy-splash
   inst_script /usr/share/anarchy/default/splash/session /usr/lib/anarchy-splash/session
