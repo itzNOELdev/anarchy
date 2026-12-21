@@ -2765,7 +2765,9 @@ private slots:
         QCOMPARE(sysInfo.value("region").toString(), QString("cn"));
         QVERIFY(sysInfo.value("iconExtras").toBool());
         QVERIFY(sysInfo.value("gameExtras").toBool());
+        sys.answer("anarchy-hw-hybrid-gpu --mode", "smart\n");
         QCOMPARE(store.list("hardware").toMap().value("keyboardTopRow").toString(), QString("fnkeys"));
+        QCOMPARE(store.list("hardware").toMap().value("hybridMode").toString(), QString("smart"));
 
         // Launches: anarchy-launch-editor, firmware, browser restart, password, fingerprint panel.
         QCOMPARE(store.act("edit", {"hyprland"}), QString());
