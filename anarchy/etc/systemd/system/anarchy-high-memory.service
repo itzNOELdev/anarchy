@@ -9,4 +9,4 @@ ConditionMemory=>=56G
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/anarchy-apply-high-memory
+ExecStart=/usr/share/anarchy/bin/anarchy-apply-high-memory

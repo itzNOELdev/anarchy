@@ -14,7 +14,7 @@ ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/anarchy-system-sleep-monitor
+ExecStart=/usr/share/anarchy/bin/anarchy-system-sleep-monitor
 Restart=always
 RestartSec=2
 

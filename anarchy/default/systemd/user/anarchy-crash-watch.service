@@ -11,7 +11,7 @@ ConditionPathExists=!%h/.local/state/anarchy/toggles/crash-capture-off
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/anarchy-crash-watch
+ExecStart=/usr/share/anarchy/bin/anarchy-crash-watch
 Restart=always
 RestartSec=5
 

@@ -10,7 +10,7 @@ ConditionEnvironment=ANARCHY_PATH
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/anarchy-tailscale-receive
+ExecStart=/usr/share/anarchy/bin/anarchy-tailscale-receive
 Restart=always
 RestartSec=5
 

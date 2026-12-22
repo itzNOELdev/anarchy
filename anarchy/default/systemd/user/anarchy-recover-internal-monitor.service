@@ -5,7 +5,7 @@ ConditionPathExists=%h/.local/state/anarchy/toggles/hypr/internal-monitor-disabl
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/anarchy-hw-recover-internal-monitor
+ExecStart=/usr/share/anarchy/bin/anarchy-hw-recover-internal-monitor
 
 [Install]
 WantedBy=graphical-session-pre.target

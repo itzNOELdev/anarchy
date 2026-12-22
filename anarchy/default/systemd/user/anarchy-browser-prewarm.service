@@ -12,10 +12,10 @@ ConditionMemory=>=5G
 [Service]
 Type=exec
 Slice=app-graphical.slice
-ExecStart=/usr/bin/anarchy-launch-browser-prewarm
+ExecStart=/usr/share/anarchy/bin/anarchy-launch-browser-prewarm
 # The browser leaves this cgroup at startup, so it is asked to quit before
 # systemd kills the helpers it needs to shut down cleanly.
-ExecStop=/usr/bin/anarchy-cmd-browser-prewarm-stop
+ExecStop=/usr/share/anarchy/bin/anarchy-cmd-browser-prewarm-stop
 StandardOutput=null
 StandardError=null
 Restart=on-failure

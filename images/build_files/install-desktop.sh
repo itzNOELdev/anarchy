@@ -14,19 +14,10 @@ DEST=/usr/share/anarchy
 install -d "$DEST"
 cp -a "$SRC"/{bin,default,shell,themes,icons,config,applications} "$DEST/"
 install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,anarchy-logo.svg} "$DEST/"
-# Start the router in its installed bin directory so it can discover its
-# commands. The router also supports symlinks that deliberately select another
-# command directory.
-rm -f /usr/bin/anarchy
-cat >/usr/bin/anarchy <<'ROUTER'
-#!/bin/bash
-# A checkout linked with `anarchy dev link` is the session's ANARCHY_PATH;
-# interactive shells keep its bin directory off PATH, so this is the way in.
-router="${ANARCHY_PATH:-/usr/share/anarchy}/bin/anarchy"
-[[ -x $router ]] || router=/usr/share/anarchy/bin/anarchy
-exec "$router" "$@"
-ROUTER
-chmod 0755 /usr/bin/anarchy
+# The /usr/bin/anarchy router stub ships in system_files (the overlay copy
+# in the Containerfile places it there, after this script runs): it starts
+# the router in its installed bin directory so it can discover its commands,
+# and also supports symlinks that deliberately select another directory.
 printf '%s %s\n' "${SOURCE_SHA:-unknown}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$DEST/build-id"
 
 # Copies every file under a source folder into a destination folder, keeping
@@ -79,7 +70,7 @@ install -m644 "$SRC"/etc/mise/conf.d/* /etc/mise/conf.d/
 install -m644 "$SRC/etc/xdg/kitty/kitty.conf" /etc/xdg/kitty/kitty.conf
 install -Dm644 "$SRC/config/foot/foot.ini" /etc/xdg/foot/foot.ini
 install -Dm644 "$SRC/config/tmux/tmux.conf" /etc/tmux.conf
-git config --system --add include.path "$DEST/config/git/config"
+install -Dm644 "$SRC/etc/gitconfig.d/anarchy.conf" /etc/gitconfig.d/anarchy.conf
 install -Dm644 "$SRC/config/lazygit/config.yml" /etc/xdg/lazygit/config.yml
 install -Dm644 "$SRC/config/hypr/hyprsunset.conf" /etc/xdg/hypr/hyprsunset.conf
 install -Dm644 "$SRC/config/qtengine/config.json" /etc/xdg/qtengine/config.json
@@ -115,17 +106,6 @@ install -Dm644 -t /usr/share/plymouth/themes/anarchy "$SRC"/default/plymouth/*
 install -Dm644 -t /usr/share/wayland-sessions "$SRC/default/wayland-sessions/anarchy.desktop"
 install -Dm644 -t /usr/share/uwsm/env.d "$SRC/default/uwsm/env.d/10-anarchy"
 place "$SRC/default/systemd/user" /usr/lib/systemd/user
-# Vendor units must resolve their commands before a user session sets PATH.
-find "$SRC/etc/systemd" "$SRC/default/systemd/user" -type f -print0 |
-  while IFS= read -r -d '' unit; do
-    case "$unit" in
-      "$SRC/etc/systemd/"*) installed="/usr/lib/systemd/${unit#"$SRC/etc/systemd/"}" ;;
-      *) installed="/usr/lib/systemd/user/${unit#"$SRC/default/systemd/user/"}" ;;
-    esac
-    if [[ -f $installed ]] && grep -q '/usr/bin/anarchy-' "$installed"; then
-      sed -i 's|/usr/bin/anarchy-|/usr/share/anarchy/bin/anarchy-|g' "$installed"
-    fi
-  done
 install -Dm755 -t /usr/lib/systemd/system-sleep "$SRC/default/systemd/system-sleep/anarchy-sleep-stats" "$SRC/default/systemd/system-sleep/unmount-fuse"
 
 # Anarchy's launchers and their icons.

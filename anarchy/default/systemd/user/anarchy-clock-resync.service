@@ -8,4 +8,4 @@ ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/anarchy-shell -q anarchy.clock resync
+ExecStart=/usr/share/anarchy/bin/anarchy-shell -q anarchy.clock resync
