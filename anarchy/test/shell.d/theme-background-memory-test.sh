@@ -109,7 +109,7 @@ if anarchy-cmd-present magick; then
   mkdir -p "$probe"
   printf 'accent = "#767676"\nbackground = "#767676"\nforeground = "#ffffff"\n' >"$probe/colors.toml"
   set_theme wallpaper-probe
-  python3 - "$current_state/theme/backgrounds/3-anarchy-all-striped.webp" <<'PY'
+  python3 - "$current_state/theme/backgrounds/2-anarchy.webp" <<'PY'
 from itertools import groupby
 from subprocess import check_output
 from sys import argv

@@ -8,7 +8,7 @@
 # centers the wordmark from logo.svg on a 3840x2160 canvas:
 #
 #   1-anarchy.webp          the banded wordmark on the theme's background color
-#   3-anarchy-all-striped.webp  the banded wordmark on striped background
+#   2-anarchy.webp          the banded wordmark on striped background
 #
 # The canvas and wordmark each have five equal bands. The wordmark's pixels
 # are doubled exactly, so its 10px grid stays crisp at 20px.
@@ -49,4 +49,4 @@ draw() {
 
 mkdir -p "$theme/backgrounds"
 draw 1-anarchy.webp -size 3840x2160 "xc:$background" "${banded_mark[@]}" &&
-  draw 3-anarchy-all-striped.webp "${striped[@]}" "${banded_mark[@]}"
+  draw 2-anarchy.webp "${striped[@]}" "${banded_mark[@]}"
