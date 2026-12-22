@@ -18,19 +18,11 @@ mkdir -p "$run"
 # scale rule.
 #
 # The ESP is found by trying each partition read-only as vfat: current udev
-# rules create no by-parttype symlink to key on by its GUID, and nothing here
-# mounts the boot device at bootmnt, so the partitions themselves are the
-# only reliable list. A partition that is not vfat simply fails to mount.
+# rules create no by-parttype symlink to key on by its GUID, so the partitions
+# themselves are the only reliable list. A partition that is not vfat simply
+# fails to mount.
 esp_files() {
   local file part dev mountpoint="$run/esp"
-  for file in colors scale; do
-    if [[ -f /run/initramfs/bootmnt/anarchy/splash-$file ]]; then
-      cp "/run/initramfs/bootmnt/anarchy/splash-$file" "$run/$file" || true
-    fi
-  done
-  if [[ -f $run/colors && -f $run/scale ]]; then
-    return 0
-  fi
   mkdir -p "$mountpoint"
   for part in /sys/class/block/*; do
     [[ -e $part/partition ]] || continue
