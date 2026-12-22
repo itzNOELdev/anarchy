@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
+import "Commons/SplashScale.js" as SplashScale
 
 // The startup cover: the boot splash's look (theme background, accent logo,
 // progress bar) at the splash's size, from Hyprland's first frame until the
@@ -22,55 +23,18 @@ ShellRoot {
 
   // The mode and scale ("W H SCALE") the boot splash used while drawing on a
   // firmware framebuffer (default/splash/session), or null on native KMS.
-  readonly property var firmwareSplash: {
-    const parts = String(splashScaleFile.text() || "").trim().split(/\s+/)
-    if (parts.length !== 3) return null
-    const width = Number(parts[0])
-    const height = Number(parts[1])
-    const scale = Number(parts[2])
-    if (!(width > 0) || !(height > 0) || (scale !== 1 && scale !== 2)) return null
-    return { width, height, scale }
-  }
+  readonly property var firmwareSplash: SplashScale.parseFirmwareSplash(splashScaleFile.text())
 
   // The scales rouse read from the ESP file the initramfs start script copied
   // to /run/anarchy-splash/scale (one "<mode> <scale>" line per monitor), keyed
   // by mode. Empty where no file was published.
-  readonly property var splashScales: {
-    const scales = {}
-    for (const line of String(splashScaleMapFile.text() || "").split("\n")) {
-      const parts = line.trim().split(/\s+/)
-      const scale = Number(parts[1])
-      if (parts[0] && scale > 0) scales[parts[0]] = scale
-    }
-    return scales
-  }
-
-  // The scale rouse gave a monitor, in rouse's order: its per-mode map first,
-  // then on firmware (simpledrm) the scale session wrote for a monitor at the
-  // firmware framebuffer's mode; every other monitor mirrors sway's default
-  // (compute_default_scale, sway/config/output.c): 2 for a mode at least
-  // 1200 px tall at over 192 DPI both ways, else 1.
-  function splashScale(monitor) {
-    const info = monitor.lastIpcObject
-    const mapped = splashScales[info.width + "x" + info.height]
-    if (mapped > 0) return mapped
-    if (firmwareSplash && info.width === firmwareSplash.width && info.height === firmwareSplash.height) {
-      return firmwareSplash.scale
-    }
-    const mmWidth = info.physicalWidth
-    const mmHeight = info.physicalHeight
-    // Sizes some panels report as their aspect ratio instead.
-    const ratios = [[1600, 900], [1600, 1000], [160, 90], [160, 100], [16, 9], [16, 10]]
-    if (info.height < 1200 || !mmWidth || !mmHeight || ratios.some(([w, h]) => w === mmWidth && h === mmHeight)) return 1
-    return info.width / (mmWidth / 25.4) > 192 && info.height / (mmHeight / 25.4) > 192 ? 2 : 1
-  }
+  readonly property var splashScales: SplashScale.parseSplashScales(splashScaleMapFile.text())
 
   // One of the splash's pixels in a window's, so the logo and bar are where
   // the splash drew them whatever scale Hyprland uses: 0 until Hyprland has
   // reported the monitor.
   function splashUnitFor(monitor) {
-    if (!monitor || !(monitor.lastIpcObject.width > 0) || !(monitor.scale > 0)) return 0
-    return splashScale(monitor) / monitor.scale
+    return SplashScale.splashUnitFor(monitor, firmwareSplash, splashScales)
   }
 
   FileView {

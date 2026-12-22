@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "../Commons/SplashScale.js" as SplashScale
 
 // Keep startup and theme covers alive across background service handoffs.
 Item {
@@ -171,47 +172,16 @@ Item {
         startupCoverReveal.start()
       }
 
-      readonly property var firmwareSplash: {
-        const parts = String(splashScaleFile.text() || "").trim().split(/\s+/)
-        if (parts.length !== 3) return null
-        const width = Number(parts[0])
-        const height = Number(parts[1])
-        const scale = Number(parts[2])
-        if (!(width > 0) || !(height > 0) || (scale !== 1 && scale !== 2)) return null
-        return { width, height, scale }
-      }
+      readonly property var firmwareSplash: SplashScale.parseFirmwareSplash(splashScaleFile.text())
 
       // The scales rouse read from the ESP file the initramfs start script
       // copied to /run/anarchy-splash/scale (one "<mode> <scale>" line per
       // monitor), keyed by mode, in rouse's order before the firmware hint
       // and the DPI rule below.
-      readonly property var splashScales: {
-        const scales = {}
-        for (const line of String(splashScaleMapFile.text() || "").split("\n")) {
-          const parts = line.trim().split(/\s+/)
-          const scale = Number(parts[1])
-          if (parts[0] && scale > 0) scales[parts[0]] = scale
-        }
-        return scales
-      }
-
-      function splashScale(monitor) {
-        const info = monitor.lastIpcObject
-        const mapped = splashScales[info.width + "x" + info.height]
-        if (mapped > 0) return mapped
-        if (firmwareSplash && info.width === firmwareSplash.width && info.height === firmwareSplash.height) {
-          return firmwareSplash.scale
-        }
-        const mmWidth = info.physicalWidth
-        const mmHeight = info.physicalHeight
-        const ratios = [[1600, 900], [1600, 1000], [160, 90], [160, 100], [16, 9], [16, 10]]
-        if (info.height < 1200 || !mmWidth || !mmHeight || ratios.some(([w, h]) => w === mmWidth && h === mmHeight)) return 1
-        return info.width / (mmWidth / 25.4) > 192 && info.height / (mmHeight / 25.4) > 192 ? 2 : 1
-      }
+      readonly property var splashScales: SplashScale.parseSplashScales(splashScaleMapFile.text())
 
       function splashUnitFor(monitor) {
-        if (!monitor || !(monitor.lastIpcObject.width > 0) || !(monitor.scale > 0)) return 0
-        return splashScale(monitor) / monitor.scale
+        return SplashScale.splashUnitFor(monitor, firmwareSplash, splashScales)
       }
 
       FileView {
