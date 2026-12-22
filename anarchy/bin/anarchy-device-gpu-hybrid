@@ -41,11 +41,6 @@ if [[ $target == "$current" ]]; then
   exit 0
 fi
 
-# Leftovers from the supergfxctl era, installed into /etc by the old toggle
-# at runtime. Removing them is idempotent and safe when they are absent.
-sudo rm -f /etc/supergfxd.conf
-sudo rm -rf /etc/systemd/system-sleep/force-igpu /etc/systemd/system/supergfxd.service.d
-
 if [[ $target == "hybrid" ]]; then
   confirm_text=$(anarchy-i18n gpu.enableDedicated)
 elif [[ $target == "smart" ]]; then

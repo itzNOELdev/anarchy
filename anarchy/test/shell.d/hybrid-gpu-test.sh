@@ -28,8 +28,7 @@ case "\${1:-}" in
 esac
 EOF
 
-# sudo stub: rm only records (the toggle cleans root-owned /etc paths),
-# everything else runs for real against the stubs above.
+# sudo stub: everything runs for real against the stubs above.
 cat >"$mock_bin/sudo" <<'EOF'
 #!/bin/bash
 if [[ $1 == rm ]]; then
@@ -65,9 +64,7 @@ printf 'Integrated\n' >"$mode_file"
 : >"$log"
 toggle || fail "toggle from integrated succeeds" "$(cat "$log")"
 grep -qx "set hybrid" "$log" || fail "toggle from integrated sets hybrid" "$(cat "$log")"
-grep -q "rm -f /etc/supergfxd.conf" "$log" || fail "toggle removes the legacy supergfxd config" "$(cat "$log")"
-grep -q "rm -rf /etc/systemd/system-sleep/force-igpu" "$log" || fail "toggle removes the legacy sleep hook" "$(cat "$log")"
-pass "bare toggle flips integrated to hybrid and cleans the supergfx leftovers"
+pass "bare toggle flips integrated to hybrid"
 
 # An explicit mode argument sets exactly that mode, once.
 toggle smart || fail "toggle to smart succeeds" "$(cat "$log")"
@@ -88,9 +85,24 @@ fi
 pass "declining and bogus modes change nothing"
 
 # Without cardwire the toggle explains itself, and --mode assumes hybrid.
-if LOG=$log ANARCHY_PATH="$ROOT" ANARCHY_PCI_DEVICES_PATH=$pci PATH="$ROOT/bin:$PATH" "$ROOT/bin/anarchy-device-gpu-hybrid" smart 2>/dev/null; then
+# Stub the presence helpers rather than narrowing PATH: hosts with cardwire
+# installed would otherwise leak the real binary into this case.
+no_cardwire_bin=$test_tmp/no-cardwire-bin
+mkdir -p "$no_cardwire_bin"
+cat >"$no_cardwire_bin/anarchy-cmd-missing" <<EOF
+#!/bin/bash
+if [[ \${1:-} == cardwire ]]; then exit 0; fi
+exec "$ROOT/bin/anarchy-cmd-missing" "\$@"
+EOF
+cat >"$no_cardwire_bin/anarchy-cmd-present" <<EOF
+#!/bin/bash
+if [[ \${1:-} == cardwire ]]; then exit 1; fi
+exec "$ROOT/bin/anarchy-cmd-present" "\$@"
+EOF
+chmod +x "$no_cardwire_bin"/*
+if LOG=$log ANARCHY_PATH="$ROOT" ANARCHY_PCI_DEVICES_PATH=$pci PATH="$no_cardwire_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-device-gpu-hybrid" smart 2>/dev/null; then
   fail "toggle refuses when cardwire is missing"
 fi
-[[ $(LOG=$log ANARCHY_PCI_DEVICES_PATH=$pci PATH="$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu" --mode) == "hybrid" ]] ||
+[[ $(LOG=$log ANARCHY_PATH="$ROOT" ANARCHY_PCI_DEVICES_PATH=$pci PATH="$no_cardwire_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu" --mode) == "hybrid" ]] ||
   fail "--mode without cardwire assumes hybrid"
 pass "missing cardwire fails the toggle cleanly and --mode falls back to hybrid"
