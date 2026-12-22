@@ -23,6 +23,7 @@ declare -A expected=(
   [anarchy-sudo-no-lecture]='Defaults lecture=never'
   [anarchy-sudo-timeout]='Defaults timestamp_timeout=10'
   [anarchy-theme-browser]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+  [anarchy-theme-set-splash-scale]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-splash-scale ""'
   [anarchy-theme-splash]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-splash-colors [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
   [anarchy-tzupdate]='%wheel ALL=(root) NOPASSWD: /usr/bin/timedatectl ^set-timezone [A-Za-z0-9_+][A-Za-z0-9_+.-]*(/[A-Za-z0-9_+][A-Za-z0-9_+.-]*)*$'
 )
@@ -110,6 +111,9 @@ anarchy-tzupdate|refuse|/usr/bin/tzupdate|
 anarchy-chromium-claude|permit|/usr/share/anarchy/bin/anarchy-install-chromium-claude|
 anarchy-chromium-claude|refuse|/usr/share/anarchy/bin/anarchy-install-chromium-claude|--anything
 anarchy-chromium-claude|refuse|/usr/share/anarchy/bin/anarchy-install-chromium-claude|/etc/shadow
+anarchy-theme-set-splash-scale|permit|/usr/share/anarchy/bin/anarchy-theme-set-splash-scale|
+anarchy-theme-set-splash-scale|refuse|/usr/share/anarchy/bin/anarchy-theme-set-splash-scale|--anything
+anarchy-theme-set-splash-scale|refuse|/usr/share/anarchy/bin/anarchy-theme-set-splash-scale|/etc/shadow
 anarchy-bluetooth|permit|/usr/bin/systemctl|start bluetooth.service
 anarchy-bluetooth|permit|/usr/bin/systemctl|stop bluetooth.service
 anarchy-bluetooth|refuse|/usr/bin/systemctl|restart bluetooth.service
@@ -132,6 +136,7 @@ anarchy-network-speedtest|refuse|/usr/bin/iw|
 ROWS
 pass "the timezone rule admits zone names and refuses everything else"
 pass "the Claude extension rule admits the helper with no arguments and nothing else"
+pass "the splash scale rule admits the helper with no arguments and nothing else"
 pass "the speed test rule admits only scan abort on valid interface names"
 
 # --- Root halves resolve helpers from a trusted PATH ---

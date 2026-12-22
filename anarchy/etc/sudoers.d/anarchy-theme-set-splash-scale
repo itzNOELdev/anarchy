@@ -1,0 +1,6 @@
+# The monitor settings persist writes the boot splash's scale file on the
+# unencrypted ESP, so the initramfs can read it before the disk is unlocked.
+# The helper takes no arguments and writes only that fixed file, so the empty
+# argument list ("") is the whole grant: sudoers refuses the command with any
+# argument added.
+%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-splash-scale ""

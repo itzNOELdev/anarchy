@@ -181,8 +181,24 @@ Item {
         return { width, height, scale }
       }
 
+      // The scales rouse read from the ESP file the initramfs start script
+      // copied to /run/anarchy-splash/scale (one "<mode> <scale>" line per
+      // monitor), keyed by mode, in rouse's order before the firmware hint
+      // and the DPI rule below.
+      readonly property var splashScales: {
+        const scales = {}
+        for (const line of String(splashScaleMapFile.text() || "").split("\n")) {
+          const parts = line.trim().split(/\s+/)
+          const scale = Number(parts[1])
+          if (parts[0] && scale > 0) scales[parts[0]] = scale
+        }
+        return scales
+      }
+
       function splashScale(monitor) {
         const info = monitor.lastIpcObject
+        const mapped = splashScales[info.width + "x" + info.height]
+        if (mapped > 0) return mapped
         if (firmwareSplash && info.width === firmwareSplash.width && info.height === firmwareSplash.height) {
           return firmwareSplash.scale
         }
@@ -201,6 +217,14 @@ Item {
       FileView {
         id: splashScaleFile
         path: "/run/anarchy-splash-scale"
+        blockLoading: true
+        watchChanges: false
+        printErrors: false
+      }
+
+      FileView {
+        id: splashScaleMapFile
+        path: "/run/anarchy-splash/scale"
         blockLoading: true
         watchChanges: false
         printErrors: false

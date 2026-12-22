@@ -39,6 +39,10 @@ The initramfs is part of the image: every image build runs dracut with the splas
 
 The boot splash draws in the theme's splash colors, copied into the initramfs at startup from `anarchy/splash-colors` on the ESP — the one place readable before the disk is unlocked, since the initramfs is the same for every machine and carries no per-machine settings. `anarchy-theme-set-splash-colors` publishes there on every theme change; where it cannot (no ESP mounted, or a read-only one, or before the first theme write), the splash keeps `rouse`'s built-in Tokyo Night colors.
 
+### Scales
+
+The boot splash's layout is defined in logical units (framebuffer divided by the scale), and the login screen's window logical size is the mode divided by the monitor's scale. The two only agree when rouse's scale is the monitor's, so the monitors' saved scales are published to the ESP as `anarchy/splash-scale` (one `<mode> <scale>` line per monitor, mode in `WxH` form), by `anarchy-theme-set-splash-scale` from the monitor settings state. The initramfs start script copies that file into `/run/anarchy-splash/scale`, which `rouse` reads to pick each output's scale, falling back to its built-in rule where no entry matches.
+
 ### Multiple GPUs
 
 `rouse` opens every DRM card listed in `ANARCHY_SPLASH_DRM_DEVICES`, allocates double-buffered dumb framebuffers on each connected output, and draws directly into each GPU's dumb buffers without needing Mesa, DMA-BUF imports, or a Wayland compositor.

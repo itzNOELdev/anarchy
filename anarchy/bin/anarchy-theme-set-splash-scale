@@ -1,0 +1,95 @@
+#!/bin/bash
+
+# anarchy:summary=Write the monitors' saved scales to the ESP for the boot splash
+# anarchy:hidden=true
+
+set -euo pipefail
+
+# Whenever this runs as root -- invoked directly through the passwordless
+# sudoers rule, or re-execed by require_root below -- pin PATH to trusted system
+# directories, so a dev link's checkout bin/ never supplies a tool to root.
+if (( EUID == 0 )); then
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+fi
+
+# The path etc/sudoers.d/anarchy-theme-set-splash-scale names.
+PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-theme-set-splash-scale
+
+usage() {
+  echo "Usage: anarchy-theme-set-splash-scale" >&2
+}
+
+if (( $# != 0 )); then
+  usage
+  exit 1
+fi
+
+# True when sudo would run this exact command without stopping for a password:
+# the long listing prints the matched entry's tags, so !authenticate is the
+# grant in etc/sudoers.d/anarchy-theme-set-splash-scale and not the blanket
+# %wheel rule.
+sudo_grants_passwordless() {
+  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
+}
+
+require_root() {
+  if (( EUID == 0 )); then
+    return
+  elif [[ -t 0 ]] || sudo_grants_passwordless "$@"; then
+    exec sudo "$PACKAGED_PATH" "$@"
+  else
+    exec pkexec "$PACKAGED_PATH" "$@"
+  fi
+}
+
+require_root "$@"
+
+# The monitor settings state file: $XDG_STATE_HOME/anarchy/monitors/settings,
+# falling back to ~/.local/state, like the commands that write it. Once
+# elevated, HOME may no longer name the invoking user's home (sudo and pkexec
+# point it at root), so resolve that user the way anarchy-apply-lock does.
+owner=${SUDO_USER:-}
+if [[ -z $owner && -n ${PKEXEC_UID:-} ]]; then
+  owner=$(id -nu "$PKEXEC_UID" 2>/dev/null || true)
+fi
+home_dir=${HOME:-/root}
+if [[ -n $owner && $owner != "root" ]]; then
+  home_dir=$(getent passwd "$owner" 2>/dev/null | cut -d: -f6) || true
+  [[ -n $home_dir ]] || home_dir=${HOME:-/root}
+fi
+settings="${XDG_STATE_HOME:-$home_dir/.local/state}/anarchy/monitors/settings"
+[[ -r $settings ]] || exit 0
+
+# /boot/efi/anarchy/splash-scale, one "<mode> <scale>" line per monitor, where
+# mode is the monitor's mode without its refresh (1920x1080@60.00 -> 1920x1080).
+dest=/boot/efi/anarchy/splash-scale
+install -d "${dest%/*}" 2>/dev/null || exit 0
+
+staged=""
+discard_staged() {
+  if [[ -n $staged ]]; then
+    rm -f "$staged"
+    staged=""
+  fi
+}
+trap discard_staged EXIT
+
+staged=$(mktemp "${dest%/*}/.${dest##*/}.XXXXXXXX") || exit 0
+: >"$staged"
+found=0
+while IFS=$'\t' read -r mode position scale transform identity; do
+  [[ -n ${mode:-} && -n ${scale:-} ]] || continue
+  mode=${mode%%@*}
+  # The same shapes anarchy-hyprland-monitor-persist saves, so a hand-edited
+  # settings line cannot put arbitrary text on the ESP.
+  [[ $mode =~ ^[0-9]+x[0-9]+$ && $scale =~ ^[0-9]+([.][0-9]+)?$ ]] || continue
+  printf '%s %s\n' "$mode" "$scale" >>"$staged"
+  found=1
+done <"$settings"
+if (( ! found )); then
+  rm -f "$staged"
+  exit 0
+fi
+chmod 0644 "$staged" 2>/dev/null || true
+mv -fT -- "$staged" "$dest" || { discard_staged; exit 0; }
+staged=""

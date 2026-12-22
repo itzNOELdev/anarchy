@@ -32,13 +32,28 @@ ShellRoot {
     return { width, height, scale }
   }
 
-  // The scale the boot splash's sway gave a monitor. On firmware (simpledrm),
-  // use the scale session wrote for a monitor at the firmware framebuffer's
-  // mode; every other monitor (and native KMS) mirrors sway's default
+  // The scales rouse read from the ESP file the initramfs start script copied
+  // to /run/anarchy-splash/scale (one "<mode> <scale>" line per monitor), keyed
+  // by mode. Empty where no file was published.
+  readonly property var splashScales: {
+    const scales = {}
+    for (const line of String(splashScaleMapFile.text() || "").split("\n")) {
+      const parts = line.trim().split(/\s+/)
+      const scale = Number(parts[1])
+      if (parts[0] && scale > 0) scales[parts[0]] = scale
+    }
+    return scales
+  }
+
+  // The scale rouse gave a monitor, in rouse's order: its per-mode map first,
+  // then on firmware (simpledrm) the scale session wrote for a monitor at the
+  // firmware framebuffer's mode; every other monitor mirrors sway's default
   // (compute_default_scale, sway/config/output.c): 2 for a mode at least
   // 1200 px tall at over 192 DPI both ways, else 1.
   function splashScale(monitor) {
     const info = monitor.lastIpcObject
+    const mapped = splashScales[info.width + "x" + info.height]
+    if (mapped > 0) return mapped
     if (firmwareSplash && info.width === firmwareSplash.width && info.height === firmwareSplash.height) {
       return firmwareSplash.scale
     }
@@ -61,6 +76,14 @@ ShellRoot {
   FileView {
     id: splashScaleFile
     path: "/run/anarchy-splash-scale"
+    blockLoading: true
+    watchChanges: false
+    printErrors: false
+  }
+
+  FileView {
+    id: splashScaleMapFile
+    path: "/run/anarchy-splash/scale"
     blockLoading: true
     watchChanges: false
     printErrors: false
