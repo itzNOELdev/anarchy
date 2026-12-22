@@ -40,36 +40,6 @@ QString shellQuote(const QString &s) {
     return "'" + QString(s).replace("'", "'\\''") + "'";
 }
 
-// A coding agent as anarchy-default-agent defines it: its definitions
-// (everything above its install check) are read from the script, which sets
-// $name and $agent_tool and defines agent_present. When the script no longer
-// has that check, nothing is run and this fails.
-QString agentDefinitions(const QString &name) {
-    return QStringLiteral(
-               "src=$(awk '/^if \\[\\[ \\$installing == \"false\" \\]\\] && ! agent_present/{found=1; exit} {print} "
-               "END{exit !found}' \"$(command -v anarchy-default-agent)\") && set -- %1 && eval \"$src\"")
-        .arg(shellQuote(name));
-}
-
-// Whether the agent is installed, as anarchy-default-agent decides it before
-// offering to install one.
-QString agentPresent(const QString &name) {
-    return agentDefinitions(name) + " && agent_present";
-}
-
-// Removing a mise-installed agent the way Anarchy retires a mise copy of
-// Hermes: out of the user's global config (where `mise use -g` put it), then
-// every installed version. Anarchy's own lazy declaration stays, as for any
-// tool it declares. A copy the user installed in ~/.local/bin is theirs.
-QString agentRemoval(const QString &name) {
-    return QStringLiteral(
-               "( %1 || exit 1; echo \"Removing $name\"; mise rm -g \"$agent_tool\" >/dev/null 2>&1; "
-               "mise uninstall --all \"$agent_tool\" >/dev/null 2>&1; "
-               "if agent_present; then echo \"$name is still installed, perhaps a copy of your own in ~/.local/bin.\"; exit 1; fi; "
-               "echo \"$name is removed.\" )")
-        .arg(agentDefinitions(name));
-}
-
 // The names a default-app setting uses for an item ("code" for VSCode).
 QStringList defaultNames(const QString &name) {
     static const QHash<QString, QStringList> aliases{
@@ -88,8 +58,7 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
 
     // Each item by its key: the path under install./remove. ("browser.zen"),
     // with install.ai.desktop.* flattened under ai.*, install.ai.cli.* split
-    // into agent.* (and ai.ollama), and setup.default.dictation.* (plus
-    // legacy setup.default.agent.* when present).
+    // into agent.* (and ai.ollama), and setup.default.dictation.*.
     QMap<QString, QPair<QString, QString>> found;  // key -> install id, remove id
     for (auto it = menu.begin(); it != menu.end(); ++it) {
         const QString id = it.key();
@@ -116,18 +85,14 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
             install = false;
         } else if (id.startsWith("setup.default.dictation.")) {
             key = "dictation." + id.mid(24);
-        } else if (id.startsWith("setup.default.agent.")) {
-            key = "agent." + id.mid(20);
         } else {
             continue;
         }
         if (!categories.contains(key.section('.', 0, 0)) && !tools.contains(key))
             continue;
         auto &pair = found[key];
-        // Prefer install.ai.cli.* over legacy setup.default.agent.* if both exist.
         if (install) {
-            if (pair.first.isEmpty() || !id.startsWith("setup.default.agent."))
-                pair.first = id;
+            pair.first = id;
         } else {
             pair.second = id;
         }
@@ -153,15 +118,6 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
         const bool isTool = tools.contains(key);
         const QString category = isTool ? QStringLiteral("tools") : key.section('.', 0, 0);
         const QString name = key.section('.', -1);
-        const bool legacyAgent = installId.startsWith("setup.default.agent.");
-        // Legacy setup.default.agent.* installs Hermes and OpenClaw with their
-        // desktop apps, and Settings removes the agents mise installed. Under
-        // Anarchy 4.6, install.ai.cli.* carries its own remove.ai.cli.* entry.
-        static const QStringList withApp{"hermes", "openclaw"};
-        if (legacyAgent && removeId.isEmpty() && withApp.contains(name) && hasAction("remove.ai." + name))
-            removeId = "remove.ai." + name;
-        const bool agentDrop = legacyAgent && removeId.isEmpty();
-
         QString label = (installId.isEmpty() ? out : in).value("label").toString();
         // Node.js sits under JavaScript in the menu; here the list is flat.
         if (key.count('.') == 2) {
@@ -175,9 +131,6 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
         for (const QString &c : {in.value("disabled").toString(), out.value("when").toString()})
             if (!c.isEmpty())
                 installedIf << c;
-        // Legacy setup.default.agent.* marks only the default; the script knows the rest.
-        if (legacyAgent)
-            installedIf = QStringList{agentPresent(name)};
         const auto pkg = QString();
         const QString package;
         // Items like Game Vibes can install another entry even when one is already present.
@@ -201,7 +154,7 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
                          {"icon", (installId.isEmpty() ? out : in).value("icon").toString()},
                          {"iconFont", (installId.isEmpty() ? out : in).value("iconFont").toString()},
                          {"installId", installId}, {"removeId", removeId}, {"package", package},
-                         {"dropRemove", agentDrop},
+                         {"dropRemove", false},
                          {"repeatable", repeatable},
                          {"isDefault", isDefault}, {"defaultKind", defaultKind},
                          {"known", !installedIf.isEmpty()}, {"available", true}, {"installed", false}};
@@ -310,9 +263,8 @@ QVariant Store::listDefaultApps() {
 QString Store::softwareCommand(const QString &action, const QString &arg, QStringList &command) {
     if (action == "software.run") {
         // Only an action from Anarchy's shipped menu, under Install, Remove,
-        // or the default dictation or agent, which install what they pick.
-        if (!arg.startsWith("install.") && !arg.startsWith("remove.") && !arg.startsWith("setup.default.dictation.")
-            && !arg.startsWith("setup.default.agent."))
+        // or the default dictation, which install what they pick.
+        if (!arg.startsWith("install.") && !arg.startsWith("remove.") && !arg.startsWith("setup.default.dictation."))
             return tr("Unknown menu item %1").arg(arg);
         const QString run = defaultMenuItems().value(arg).toObject().value("action").toString();
         if (run.isEmpty())
@@ -321,9 +273,8 @@ QString Store::softwareCommand(const QString &action, const QString &arg, QStrin
         return {};
     }
     if (action == "software.drop") {
-        // Apps Anarchy installs but has no removal for: drop the package it
-        // checks for, never the terminal or editor in use; or a coding agent
-        // mise installed.
+        // Apps Anarchy installs but has no removal for: never the terminal
+        // or editor in use.
         for (const QVariantMap &item : softwareItems(false)) {
             if (item.value("key") != arg)
                 continue;
@@ -333,10 +284,6 @@ QString Store::softwareCommand(const QString &action, const QString &arg, QStrin
                     : tr("%1 is your default editor; pick another under General › Default Apps first").arg(item.value("label").toString());
             if (!item.value("dropRemove").toBool())
                 return tr("Settings can't remove %1").arg(item.value("label").toString());
-            if (item.value("category") == "agent") {
-                command = {"anarchy-launch-floating-terminal-with-presentation", agentRemoval(arg.section('.', 1))};
-                return {};
-            }
             return tr("Settings can't remove %1").arg(item.value("label").toString());
         }
         return tr("Unknown app %1").arg(arg);

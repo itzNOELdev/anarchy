@@ -1869,9 +1869,10 @@ private slots:
                   "  \"setup.default.dictation.voxtype\": {\"label\":\"Voxtype\",\"action\":\"anarchy-default-dictation voxtype\"},\n"
                   "  \"remove.dictation.voxtype\": {\"label\":\"Voxtype\",\"action\":\"rv\",\"when\":\"anarchy-cmd-present voxtype\"},\n"
                   "  \"remove.service.ssh-agent\": {\"label\":\"SSH Agent\",\"action\":\"s\"},\n"
-                  "  \"setup.default.agent\": {\"label\":\"Agent\"},\n"
-                  "  \"setup.default.agent.claude\": {\"label\":\"Claude\",\"action\":\"anarchy-default-agent claude\"},\n"
-                  "  \"setup.default.agent.hermes\": {\"label\":\"Hermes\",\"action\":\"anarchy-default-agent hermes\"},\n"
+                  "  \"install.ai.cli.claude\": {\"label\":\"Claude Code\",\"action\":\"c\",\"disabled\":\"anarchy-cmd-present claude\"},\n"
+                  "  \"remove.ai.cli.claude\": {\"label\":\"Claude Code\",\"action\":\"rc\",\"when\":\"anarchy-cmd-present claude\"},\n"
+                  "  \"install.ai.cli.hermes\": {\"label\":\"Hermes\",\"action\":\"h\",\"disabled\":\"anarchy-cmd-present hermes\"},\n"
+                  "  \"remove.ai.cli.hermes\": {\"label\":\"Hermes\",\"action\":\"rh\",\"when\":\"anarchy-cmd-present hermes\"},\n"
                   "  \"install.ai.claude\": {\"label\":\"Claude Desktop\",\"action\":\"c\",\"disabled\":\"anarchy-cmd-present claude-desktop\"},\n"
                   "  \"remove.ai.claude\": {\"label\":\"Claude Desktop\",\"action\":\"rc\"},\n"
                   "  \"remove.ai.hermes\": {\"label\":\"Hermes Desktop\",\"action\":\"rh\"},\n"
@@ -1891,16 +1892,15 @@ private slots:
                  (QSet<QString>{"tui", "browser.zen", "editor.vscode", "editor.zed", "gaming.heroic",
                                 "development.javascript.node", "dictation.voxtype", "agent.claude", "agent.hermes",
                                 "ai.claude"}));
-        QCOMPARE(all["agent.claude"].value("installId").toString(), QString("setup.default.agent.claude"));
+        QCOMPARE(all["agent.claude"].value("installId").toString(), QString("install.ai.cli.claude"));
         QCOMPARE(all["agent.claude"].value("category").toString(), QString("agent"));
-        // The agent menu has no installed check; anarchy-default-agent's own is used.
         QVERIFY(all["agent.claude"].value("known").toBool());
-        // Hermes comes with its desktop app, so removing it is the app's
-        // removal; Claude Desktop's removal is not the Claude agent's.
-        QCOMPARE(all["agent.hermes"].value("removeId").toString(), QString("remove.ai.hermes"));
+        // Each agent pairs with its own remove.ai.cli.* entry; Claude
+        // Desktop's removal is not the Claude agent's.
+        QCOMPARE(all["agent.hermes"].value("removeId").toString(), QString("remove.ai.cli.hermes"));
         QVERIFY(!all["agent.hermes"].value("dropRemove").toBool());
-        QCOMPARE(all["agent.claude"].value("removeId").toString(), QString());
-        QVERIFY(all["agent.claude"].value("dropRemove").toBool());
+        QCOMPARE(all["agent.claude"].value("removeId").toString(), QString("remove.ai.cli.claude"));
+        QVERIFY(!all["agent.claude"].value("dropRemove").toBool());
         QCOMPARE(all["browser.zen"].value("removeId").toString(), QString("remove.browser.zen"));
         QCOMPARE(all["development.javascript.node"].value("label").toString(), QString("Node.js (JavaScript)"));
         QCOMPARE(all["dictation.voxtype"].value("installId").toString(), QString("setup.default.dictation.voxtype"));
@@ -2264,7 +2264,8 @@ private slots:
                   "{\n"
                   "  \"install.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software install zen\",\"disabled\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
                   "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software remove zen\"},\n"
-                  "  \"setup.default.agent.codex\": {\"label\":\"Codex\",\"action\":\"anarchy-default-agent codex\"},\n"
+                  "  \"install.ai.cli.codex\": {\"label\":\"Codex\",\"action\":\"anarchy-software install codex\",\"disabled\":\"anarchy-cmd-present codex\"},\n"
+                  "  \"remove.ai.cli.codex\": {\"label\":\"Codex\",\"action\":\"anarchy-software remove codex\",\"when\":\"anarchy-cmd-present codex\"},\n"
                   "  \"install.terminal.kitty\": {\"label\":\"Kitty\",\"action\":\"k\",\"disabled\":\"anarchy-cmd-present kitty\"},\n"
                   "  \"install.terminal.foot\": {\"label\":\"Foot\",\"action\":\"f\",\"disabled\":\"anarchy-cmd-present foot\"},\n"
                   "  \"install.browser\": {\"label\":\"Browser\"},\n"
@@ -2280,14 +2281,16 @@ private slots:
         QCOMPARE(store.softwareCommand("software.run", "remove.browser.zen", command), QString());
         QCOMPARE(command.last(), QString("anarchy-software remove zen"));
         command.clear();
-        QCOMPARE(store.softwareCommand("software.run", "setup.default.agent.codex", command), QString());
-        QCOMPARE(command.last(), QString("anarchy-default-agent codex"));
+        QCOMPARE(store.softwareCommand("software.run", "install.ai.cli.codex", command), QString());
+        QCOMPARE(command, (QStringList{"bash", "-c", "anarchy-software install codex"}));
         command.clear();
-        QCOMPARE(store.softwareCommand("software.drop", "agent.codex", command), QString());
-        // An agent mise installed comes out of mise, in a terminal.
-        QCOMPARE(command.first(), QString("anarchy-launch-floating-terminal-with-presentation"));
-        QVERIFY(command.last().contains("mise uninstall --all \"$agent_tool\""));
-        QVERIFY(command.last().contains("set -- 'codex'"));
+        QCOMPARE(store.softwareCommand("software.run", "remove.ai.cli.codex", command), QString());
+        QCOMPARE(command.last(), QString("anarchy-software remove codex"));
+        command.clear();
+        // Agents install and remove through their menu pairs; there is no
+        // Settings-side drop for them, and legacy setup items do not run.
+        QVERIFY(!store.softwareCommand("software.drop", "agent.codex", command).isEmpty());
+        QVERIFY(!store.softwareCommand("software.run", "setup.default.agent.codex", command).isEmpty());
         // Only install and remove items, and only ones that do something.
         QVERIFY(!store.softwareCommand("software.run", "learn.hyprland", command).isEmpty());
         QVERIFY(!store.softwareCommand("software.run", "install.browser", command).isEmpty());

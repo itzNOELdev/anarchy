@@ -198,8 +198,6 @@ SettingsPage {
                 return qsTr("Installed", "status")
             }
             if (item.category === "dictation") return qsTr("Installing it makes it your dictation")
-            if (item.category === "agent" && String(item.installId || "").indexOf("setup.default.agent.") === 0)
-                return qsTr("Installing it makes it your coding agent")
             return known ? qsTr("Not installed", "status") : ""
         }
 
