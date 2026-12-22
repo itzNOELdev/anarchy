@@ -2253,7 +2253,7 @@ private slots:
         const QVariantMap apps = store.list("defaultApps").toMap();
         qputenv("PATH", path);
         QCOMPARE(apps.value("terminal").toStringList(), QStringList{"kitty"});
-        QCOMPARE(apps.value("editor").toStringList(), (QStringList{"zed", "sublime_text"}));
+        QCOMPARE(apps.value("editor").toStringList(), (QStringList{"zed", "sublime"}));
         QCOMPARE(apps.value("browser").toStringList(), QStringList{"firefox"});
     }
 

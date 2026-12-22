@@ -43,7 +43,7 @@ QString shellQuote(const QString &s) {
 // The names a default-app setting uses for an item ("code" for VSCode).
 QStringList defaultNames(const QString &name) {
     static const QHash<QString, QStringList> aliases{
-        {"vscode", {"code", "visual-studio-code"}}, {"sublime", {"subl", "sublime_text", "sublime-text"}},
+        {"vscode", {"code", "visual-studio-code"}}, {"sublime", {"sublime"}},
         {"helix", {"hx", "helix"}}, {"vim", {"vim"}}, {"chrome", {"chrome", "google-chrome"}},
         {"edge", {"edge", "microsoft-edge"}}, {"zen", {"zen", "zen-browser"}}};
     return aliases.value(name, {name});
@@ -231,7 +231,7 @@ QVariant Store::listDefaultApps() {
                      {"firefox", "firefox"}, {"zen", "zen-browser"}, {"ladybird", "ladybird"}}},
         {"terminal", {{"foot", "foot"}, {"ghostty", "ghostty"}, {"kitty", "kitty"}}},
         {"editor", {{"nvim", "nvim"}, {"code", "code"}, {"cursor", "cursor"}, {"zed", "zeditor"},
-                    {"sublime_text", "subl"}, {"helix", "helix"}, {"vim", "vim"}, {"emacs", "emacs"}}}};
+                    {"sublime", "subl"}, {"helix", "helix"}, {"vim", "vim"}, {"emacs", "emacs"}}}};
     QVariantMap out;
     for (const auto &[kind, choices] : kinds) {
         QVariantList installed;

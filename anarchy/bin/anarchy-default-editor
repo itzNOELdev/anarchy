@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # anarchy:summary=Set the default editor used by anarchy-launch-editor
-# anarchy:args=[code|cursor|zed|sublime_text|helix|vim|emacs|nvim]
+# anarchy:args=[code|cursor|zed|sublime|helix|vim|emacs|nvim]
 # anarchy:examples=anarchy default editor | anarchy default editor nvim | anarchy default editor helix
 
 installing=false
@@ -17,9 +17,6 @@ if (($# == 0)); then
     read -r editor <"$editor_file"
   fi
 
-  # sublime-text-4 ships `subl`; older defaults stored `sublime_text`.
-  [[ $editor == sublime_text ]] && editor=subl
-
   [[ -n $editor ]] && echo "$editor" || echo "nvim"
   exit 0
 fi
@@ -27,25 +24,33 @@ fi
 case "$1" in
 code) selection="code"; editor="code"; software_id="vscode"; name="VSCode"; glyph= ;;
 cursor) selection="cursor"; editor="cursor"; software_id="cursor"; name="Grok Build"; glyph= ;;
-zed | zeditor) selection="zed"; editor="zeditor"; software_id="zed"; name="Zed"; glyph= ;;
-sublime_text | subl) selection="sublime_text"; editor="subl"; software_id="sublime"; name="Sublime Text"; glyph= ;;
+zed) selection="zed"; editor="zed"; software_id="zed"; name="Zed"; glyph= ;;
+sublime) selection="sublime"; editor="sublime"; software_id="sublime"; name="Sublime Text"; glyph= ;;
 helix) selection="helix"; editor="helix"; software_id="helix"; name="Helix"; glyph= ;;
 vim) selection="vim"; editor="vim"; software_id="vim"; name="Vim"; glyph= ;;
 emacs) selection="emacs"; editor="emacs"; software_id="emacs"; name="Emacs"; glyph= ;;
 nvim) selection="nvim"; editor="nvim"; software_id="nvim"; name="Neovim"; glyph= ;;
 *)
-  echo "Usage: anarchy-default-editor <code|cursor|zed|sublime_text|helix|vim|emacs|nvim>"
+  echo "Usage: anarchy-default-editor <code|cursor|zed|sublime|helix|vim|emacs|nvim>"
   exit 1
   ;;
 esac
 
+# The editor file stores canonical names (zed, sublime); the binaries are
+# zeditor and subl.
+case "$editor" in
+zed) binary="zeditor" ;;
+sublime) binary="subl" ;;
+*) binary="$editor" ;;
+esac
+
 editor_installed() {
-  if ! anarchy-cmd-missing "$editor"; then
+  if ! anarchy-cmd-missing "$binary"; then
     return 0
   fi
 
   case "$selection" in
-  code | sublime_text | emacs)
+  code | sublime | emacs)
     anarchy-software detect "$software_id" >/dev/null 2>&1
     ;;
   *)

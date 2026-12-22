@@ -49,7 +49,7 @@ SettingsPage {
             label: qsTr("Text editor")
             options: page.installedOf("editor", [
                 { value: "nvim", text: "Neovim" }, { value: "code", text: "VS Code" },
-                { value: "cursor", text: "Grok Build" }, { value: "zed", text: "Zed" }, { value: "sublime_text", text: "Sublime Text" },
+                { value: "cursor", text: "Grok Build" }, { value: "zed", text: "Zed" }, { value: "sublime", text: "Sublime Text" },
                 { value: "helix", text: "Helix" }, { value: "vim", text: "Vim" }, { value: "emacs", text: "Emacs" }
             ])
         }

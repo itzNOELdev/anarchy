@@ -621,11 +621,8 @@ void Store::build() {
         [this] { return output("anarchy-default-terminal", {}); },
         [this](const QString &v) { return runOk("anarchy-default-terminal", {v}, 15000); }));
     add(commandSetting("general.editor", "general", "Text editor",
-        strings({"nvim", "code", "cursor", "zed", "sublime_text", "helix", "vim", "emacs"}),
-        [this] {
-            const QString e = output("anarchy-default-editor", {});
-            return e == "subl" ? QStringLiteral("sublime_text") : e == "zeditor" ? QStringLiteral("zed") : e;
-        },
+        strings({"nvim", "code", "cursor", "zed", "sublime", "helix", "vim", "emacs"}),
+        [this] { return output("anarchy-default-editor", {}); },
         [this](const QString &v) { return runOk("anarchy-default-editor", {v}, 15000); }));
 
     // ---- Appearance --------------------------------------------------------------------

@@ -730,7 +730,7 @@ private slots:
         QTemporaryDir home, bin;
         const auto homeGuard = envGuard("HOME", home.path());
         const auto pathGuard = pathAt(bin.path());
-        for (const char *name : {"code", "subl"}) {
+        for (const char *name : {"code", "subl", "zeditor"}) {
             write(bin.filePath(name), "#!/bin/sh\n");
             QVERIFY(QFile::setPermissions(bin.filePath(name), QFile::ReadOwner | QFile::ExeOwner));
         }
@@ -746,10 +746,10 @@ private slots:
         QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
         write(setting, "code\n");
         QCOMPARE(FileOps::anarchyEditor(), QString("code"));
-        write(setting, "sublime_text\n");
+        write(setting, "sublime\n");
         QCOMPARE(FileOps::anarchyEditor(), QString("subl"));
-        write(setting, "zeditor\n");
-        QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
+        write(setting, "zed\n");
+        QCOMPARE(FileOps::anarchyEditor(), QString("zeditor"));
 
         // The handler is named after the app that runs the picked editor,
         // by its executable's name wherever it lives; with none, nothing,
@@ -761,7 +761,7 @@ private slots:
         QCOMPARE(FileOps::editorAppName(apps), QString("Plain"));
         write(setting, "code\n");
         QCOMPARE(FileOps::editorAppName(apps), QString("Visual Studio Code"));
-        write(setting, "zeditor\n");
+        write(setting, "helix\n");
         QCOMPARE(FileOps::editorAppName(apps), QString("Neovim"));
         write(setting, "subl\n");
         QCOMPARE(FileOps::editorAppName({apps.first()}), QString());

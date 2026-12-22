@@ -169,13 +169,13 @@ editor_argv=$(<"$editor_calls")
   fail "launch-editor runs Neovim inline as the default editor" "$editor_argv"
 
 printf 'zed\n' >"$fake_home/.local/state/anarchy/defaults/editor"
-printf '#!/bin/bash\n' >"$mock_bin/zed"
-chmod +x "$mock_bin/zed"
+printf '#!/bin/bash\n' >"$mock_bin/zeditor"
+chmod +x "$mock_bin/zeditor"
 
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_SETSID_CALLS="$setsid_calls" \
   "$ROOT/bin/anarchy-launch-editor" -cquit
 setsid_argv=$(<"$setsid_calls")
-[[ $setsid_argv == $'<uwsm-app>\n<-->\n<zed>\n<-->\n<-cquit>' ]] ||
+[[ $setsid_argv == $'<uwsm-app>\n<-->\n<zeditor>\n<-->\n<-cquit>' ]] ||
   fail "launch-editor opens a window editor as an app" "$setsid_argv"
 
 cat >"$mock_bin/vi" <<'STUB'

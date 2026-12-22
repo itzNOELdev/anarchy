@@ -159,7 +159,7 @@ editor_cases=(
   'code code software:vscode'
   'cursor cursor software:cursor'
   'zed zeditor software:zed'
-  'sublime_text subl software:sublime'
+  'sublime subl software:sublime'
   'helix helix software:helix'
   'vim vim software:vim'
   'emacs emacs software:emacs'
@@ -232,7 +232,7 @@ for entry in "${editor_cases[@]}"; do
   : >"$install_log"
   anarchy-default-editor --install "$selection"
   [[ $(<"$install_log") == "$installer" ]] || fail "$selection uses its editor installer"
-  [[ $(anarchy-default-editor) == "$command" ]] || fail "$selection becomes the default editor after installation"
+  [[ $(anarchy-default-editor) == "$selection" ]] || fail "$selection becomes the default editor after installation"
 done
 pass "editor defaults install every missing editor before selection"
 
