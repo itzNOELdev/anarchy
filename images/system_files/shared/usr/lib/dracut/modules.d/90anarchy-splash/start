@@ -7,32 +7,49 @@ run=/run/anarchy-splash
 mkdir -p "$run"
 : >"$run/starting"
 
-# The theme's splash colors, published to the ESP by
-# anarchy-theme-set-splash-colors on every theme change: before the disk
-# is unlocked the splash cannot read /var, and the initramfs carries no
-# per-machine settings. Anything unreadable leaves rouse on its built-in
-# colors.
-esp_colors() {
-  local source="" dev mountpoint
-  if [[ -f /run/initramfs/bootmnt/anarchy/splash-colors ]]; then
-    source=/run/initramfs/bootmnt/anarchy/splash-colors
-  else
-    mountpoint="$run/esp"
-    mkdir -p "$mountpoint"
-    for dev in /dev/disk/by-parttype/C12A7328-F81F-11D2-BA4B-00A0C93EC93B; do
-      [[ -b $dev ]] || continue
-      mount -t vfat -o ro "$dev" "$mountpoint" 2>/dev/null || continue
-      if [[ -f $mountpoint/anarchy/splash-colors ]]; then
-        source="$mountpoint/anarchy/splash-colors"
-      fi
-      umount "$mountpoint" 2>/dev/null || true
-      [[ -n $source ]] && break
-    done
+# The theme's splash colors and the monitors' scales, published to the ESP by
+# anarchy-theme-set-splash-colors (on every theme change) and
+# anarchy-theme-set-splash-scale (from the monitor settings persist command):
+# before the disk is unlocked the splash cannot read /var, and the initramfs
+# carries no per-machine settings. Rouse lays out in logical units
+# (framebuffer / scale), and the login screen's window logical size is
+# mode / monitor.scale, so the two only agree when rouse's scale is the
+# monitor's. Anything unreadable leaves rouse on its built-in colors and
+# scale rule.
+#
+# The ESP is found by trying each partition read-only as vfat: current udev
+# rules create no by-parttype symlink to key on by its GUID, and nothing here
+# mounts the boot device at bootmnt, so the partitions themselves are the
+# only reliable list. A partition that is not vfat simply fails to mount.
+esp_files() {
+  local file part dev mountpoint="$run/esp"
+  for file in colors scale; do
+    if [[ -f /run/initramfs/bootmnt/anarchy/splash-$file ]]; then
+      cp "/run/initramfs/bootmnt/anarchy/splash-$file" "$run/$file" || true
+    fi
+  done
+  if [[ -f $run/colors && -f $run/scale ]]; then
+    return 0
   fi
-  [[ -n $source ]] && cp "$source" "$run/colors"
+  mkdir -p "$mountpoint"
+  for part in /sys/class/block/*; do
+    [[ -e $part/partition ]] || continue
+    dev=/dev/${part##*/}
+    [[ -b $dev ]] || continue
+    mount -t vfat -o ro "$dev" "$mountpoint" 2>/dev/null || continue
+    for file in colors scale; do
+      if [[ ! -f $run/$file && -f $mountpoint/anarchy/splash-$file ]]; then
+        cp "$mountpoint/anarchy/splash-$file" "$run/$file" || true
+      fi
+    done
+    umount "$mountpoint" 2>/dev/null || true
+    if [[ -f $run/colors && -f $run/scale ]]; then
+      break
+    fi
+  done
 }
 
-esp_colors || true
+esp_files || true
 
 /usr/lib/anarchy-splash/session </dev/null >/dev/kmsg 2>&1 &
 echo "$!" >"$run/session.pid"
