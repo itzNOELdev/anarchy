@@ -4,12 +4,10 @@
 # anarchy:args=<theme-dir>
 # anarchy:hidden=true
 
-# Every built-in theme ships the three stills drawn by this, and a theme with no
-# backgrounds of its own gets them the same way. Each centers the wordmark from
-# logo.svg on a 3840x2160 canvas:
+# A theme with no backgrounds of its own gets these stills when it is set. Each
+# centers the wordmark from logo.svg on a 3840x2160 canvas:
 #
 #   1-anarchy.webp          the banded wordmark on the theme's background color
-#   2-anarchy-striped.webp  the solid-color wordmark on striped background
 #   3-anarchy-all-striped.webp  the banded wordmark on striped background
 #
 # The canvas and wordmark each have five equal bands. The wordmark's pixels
@@ -37,8 +35,6 @@ for color in "${colors[@]:1:5}"; do
 done
 banded_mark+=(-append +repage "${mask[@]}" -alpha off -compose CopyOpacity -composite -sample 200% \))
 
-plain_mark=( \( -size 840x180 "xc:${colors[0]}" "${mask[@]}" -alpha off -compose CopyOpacity -composite -sample 200% \) )
-
 striped=( \( )
 for color in "${colors[@]:6:5}"; do
   striped+=(-size 3840x432 "xc:$color")
@@ -53,5 +49,4 @@ draw() {
 
 mkdir -p "$theme/backgrounds"
 draw 1-anarchy.webp -size 3840x2160 "xc:$background" "${banded_mark[@]}" &&
-  draw 2-anarchy-striped.webp "${striped[@]}" "${plain_mark[@]}" &&
   draw 3-anarchy-all-striped.webp "${striped[@]}" "${banded_mark[@]}"
