@@ -516,7 +516,8 @@ static bool step_animations(App *app, uint64_t now) {
 }
 
 static int run_preview(int argc, char **argv) {
-  int w = 1280, h = 800, scale = 1;
+  int w = 1280, h = 800;
+  double scale = 1.0;
   const char *out_path = NULL;
   const char *phase_str = "splash";
   const char *pw = "";
@@ -531,7 +532,7 @@ static int run_preview(int argc, char **argv) {
     else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc) out_path = argv[++i];
     else if (strcmp(argv[i], "--width") == 0 && i + 1 < argc) w = atoi(argv[++i]);
     else if (strcmp(argv[i], "--height") == 0 && i + 1 < argc) h = atoi(argv[++i]);
-    else if (strcmp(argv[i], "--scale") == 0 && i + 1 < argc) scale = atoi(argv[++i]);
+    else if (strcmp(argv[i], "--scale") == 0 && i + 1 < argc) scale = strtod(argv[++i], NULL);
     else if (strcmp(argv[i], "--password") == 0 && i + 1 < argc) pw = argv[++i];
     else if (strcmp(argv[i], "--layouts") == 0 && i + 1 < argc) layouts = argv[++i];
     else if (strcmp(argv[i], "--variants") == 0 && i + 1 < argc) variants = argv[++i];
@@ -671,9 +672,9 @@ int main(int argc, char **argv) {
   if (!devices || !*devices) devices = getenv("WLR_DRM_DEVICES");
   if (!devices || !*devices) devices = "/dev/dri/card0";
 
-  int forced_scale = 0;
+  double forced_scale = 0.0;
   const char *scale_env = getenv("ANARCHY_SPLASH_SCALE");
-  if (scale_env && *scale_env) forced_scale = atoi(scale_env);
+  if (scale_env && *scale_env) forced_scale = strtod(scale_env, NULL);
 
   /* Block termination signals before drm_init() switches the VT to graphics mode
    * so an early TERM/INT/HUP still runs cleanup_app() and restores the console. */

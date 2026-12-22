@@ -84,7 +84,7 @@ typedef struct Renderer Renderer;
 Renderer *renderer_create(const char *font_path);
 void renderer_destroy(Renderer *r);
 void renderer_draw(Renderer *r, uint32_t *pixels, int width, int height,
-                   int stride_px, int scale, const SplashState *state,
+                   int stride_px, double scale, const SplashState *state,
                    bool draw_cursor, Rect *out_eye_rect, Rect *out_layout_rect);
 bool renderer_write_ppm(const char *path, const uint32_t *pixels, int width, int height);
 
@@ -96,7 +96,7 @@ typedef struct DrmOutput {
   uint32_t crtc_id;
   uint32_t mode_w;
   uint32_t mode_h;
-  int scale;
+  double scale;
   bool is_internal;
   uint32_t tile_group_id;
   bool tile_whole_panel;
@@ -120,7 +120,7 @@ typedef struct DrmState {
   dev_t card_rdevs[MAX_CARDS];
   char card_paths[MAX_CARDS][64];
   int card_count;
-  int forced_scale;
+  double forced_scale;
   DrmOutput outputs[MAX_OUTPUTS];
   int output_count;
   int tty_fd;
@@ -130,7 +130,7 @@ typedef struct DrmState {
   bool device_lost;
 } DrmState;
 
-bool drm_init(DrmState *drm, const char *devices_colon_list, int forced_scale);
+bool drm_init(DrmState *drm, const char *devices_colon_list, double forced_scale);
 bool drm_present(DrmState *drm, Renderer *r, const SplashState *state);
 bool drm_owns_card(const DrmState *drm, dev_t devnum, const char *devnode);
 bool drm_remove_card(DrmState *drm, dev_t devnum, const char *devnode);

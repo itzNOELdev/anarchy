@@ -429,11 +429,11 @@ static void draw_keyboard(Canvas *cv, double x, double y, double height, Color c
 }
 
 /* Simple crisp arrow cursor */
-static void draw_cursor_arrow(Canvas *cv, double x, double y, int scale) {
+static void draw_cursor_arrow(Canvas *cv, double x, double y, double scale) {
   static const double pts[7][2] = {
     { 0, 0 }, { 0, 17 }, { 4.2, 13.0 }, { 7.5, 19.5 }, { 10.2, 18.2 }, { 7.0, 11.8 }, { 12.2, 11.8 }
   };
-  double s = (double)scale;
+  double s = scale;
   double poly[7][2];
   double minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
   for (int i = 0; i < 7; i++) {
@@ -576,9 +576,9 @@ void renderer_destroy(Renderer *r) {
 }
 
 void renderer_draw(Renderer *r, uint32_t *pixels, int width, int height,
-                   int stride_px, int scale, const SplashState *state,
+                   int stride_px, double scale, const SplashState *state,
                    bool draw_cursor, Rect *out_eye_rect, Rect *out_layout_rect) {
-  if (scale < 1) scale = 1;
+  if (!(scale > 0.0)) scale = 1.0;
   Canvas cv = {
     .px = pixels,
     .w = width,
@@ -594,7 +594,7 @@ void renderer_draw(Renderer *r, uint32_t *pixels, int width, int height,
     for (int x = 0; x < width; x++) row[x] = bg_packed;
   }
 
-  double s = (double)scale;
+  double s = scale;
   double lw = width / s;
   double lh = height / s;
 

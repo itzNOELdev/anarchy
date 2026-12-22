@@ -71,19 +71,62 @@ static bool is_aspect_ratio_placeholder(uint32_t mm_w, uint32_t mm_h) {
   return false;
 }
 
-static int pick_scale(const drmModeConnector *conn, const drmModeModeInfo *mode, int forced_scale) {
-  if (forced_scale >= 1 && forced_scale <= 4) return forced_scale;
+/* Per-mode scale overrides from /run/anarchy-splash/scale (published by the
+ * initramfs start script from the ESP's anarchy/splash-scale file). Each
+ * line is "<mode> <scale>", with mode in "WxH" form. */
+#define MAX_SCALE_ENTRIES 16
+
+typedef struct {
+  char mode[32];
+  double scale;
+} ScaleEntry;
+
+static ScaleEntry scale_entries[MAX_SCALE_ENTRIES];
+static int scale_entry_count = 0;
+
+static void scale_map_load(void) {
+  scale_entry_count = 0;
+  FILE *f = fopen(SPLASH_RUN_DIR "/scale", "r");
+  if (!f) return;
+  char line[128];
+  while (fgets(line, sizeof(line), f)) {
+    char *nl = strpbrk(line, "\r\n");
+    if (nl) *nl = '\0';
+    double scale;
+    char mode[32];
+    if (sscanf(line, "%31s %lf", mode, &scale) != 2) continue;
+    if (scale_entry_count >= MAX_SCALE_ENTRIES) break;
+    snprintf(scale_entries[scale_entry_count].mode, sizeof(scale_entries[0].mode), "%s", mode);
+    scale_entries[scale_entry_count].scale = scale;
+    scale_entry_count++;
+  }
+  fclose(f);
+}
+
+static double scale_map_lookup(uint32_t w, uint32_t h) {
+  char key[32];
+  snprintf(key, sizeof(key), "%ux%u", (unsigned)w, (unsigned)h);
+  for (int i = 0; i < scale_entry_count; i++) {
+    if (strcmp(key, scale_entries[i].mode) == 0) return scale_entries[i].scale;
+  }
+  return -1.0;
+}
+
+static double pick_scale(const drmModeConnector *conn, const drmModeModeInfo *mode, double forced_scale) {
+  double s = scale_map_lookup(mode->hdisplay, mode->vdisplay);
+  if (s > 0.0) return s;
+  if (forced_scale > 0.0) return forced_scale;
   /* Mirror shell/startup-cover.qml splashScale() (and sway compute_default_scale):
    * 2 for a mode at least 1200 px tall at >192 DPI on both axes, else 1. */
   uint32_t w = mode->hdisplay;
   uint32_t h = mode->vdisplay;
   if (h < 1200 || conn->mmWidth == 0 || conn->mmHeight == 0 ||
       is_aspect_ratio_placeholder(conn->mmWidth, conn->mmHeight)) {
-    return 1;
+    return 1.0;
   }
   double dpi_x = (double)w / ((double)conn->mmWidth / 25.4);
   double dpi_y = (double)h / ((double)conn->mmHeight / 25.4);
-  return (dpi_x > 192.0 && dpi_y > 192.0) ? 2 : 1;
+  return (dpi_x > 192.0 && dpi_y > 192.0) ? 2.0 : 1.0;
 }
 
 static bool alloc_dumb_buf(int fd, uint32_t w, uint32_t h,
@@ -262,7 +305,7 @@ static bool crtc_augment(int ci, ProbeCandidate *cands, int n_cands, int n_crtcs
   return false;
 }
 
-static int probe_card_outputs(DrmState *drm, int card_idx, int fd, drmModeRes *res, int forced_scale) {
+static int probe_card_outputs(DrmState *drm, int card_idx, int fd, drmModeRes *res, double forced_scale) {
   int added = 0;
   if (res->count_connectors <= 0 || res->count_crtcs <= 0) return 0;
 
@@ -475,7 +518,7 @@ static int probe_card_outputs(DrmState *drm, int card_idx, int fd, drmModeRes *r
   return added;
 }
 
-static bool init_card(DrmState *drm, const char *path, int forced_scale) {
+static bool init_card(DrmState *drm, const char *path, double forced_scale) {
   if (drm->card_count >= MAX_CARDS) return false;
   int fd = open(path, O_RDWR | O_CLOEXEC);
   if (fd < 0) {
@@ -512,8 +555,9 @@ static bool init_card(DrmState *drm, const char *path, int forced_scale) {
   return true;
 }
 
-bool drm_init(DrmState *drm, const char *devices_colon_list, int forced_scale) {
+bool drm_init(DrmState *drm, const char *devices_colon_list, double forced_scale) {
   memset(drm, 0, sizeof(*drm));
+  scale_map_load();
   drm->tty_fd = -1;
   drm->forced_scale = forced_scale;
 
