@@ -1,6 +1,6 @@
 # Themes
 
-A theme sets the colors and background of the whole system at once. Anarchy comes with twenty-three beautiful themes. You can select between them via _Appearance > Theme_ in the Anarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
+A theme sets the colors and background of the whole system at once. Anarchy comes with fifty beautiful themes — twenty-five light and twenty-five dark. You can select between them via _Appearance > Theme_ in the Anarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
 
 Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), your browser (Chromium, Edge or Brave), and the entire Anarchy shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Anarchy theme via _Appearance > Themes_ inside the app.
 
@@ -35,62 +35,6 @@ The screen that asks for your drive password when the computer starts, and the l
 
 ### The themes
 
- ![tokyo-night](../themes/tokyo-night/preview.png)
-_Tokyo Night_
+Dark: Berserk Eclipse, Catppuccin, Cowboy Bebop, Cyberpunk, Darkroom, Demon Slayer, Ethereal, Evangelion, Everforest, Fullmetal Alchemist, Gruvbox, Hackerman, Kanagawa, Lumon, Miasma, Nightwire, Nord, Null, Ristretto, Ronin, Solitude, Solo Leveling, Starship, Tokyo Night, Vantablack.
 
- ![catppuccin](../themes/catppuccin/preview.png)
-_Catppuccin_
-
- ![lumon](../themes/lumon/preview.png)
-_Lumon_
-
- ![ethereal](../themes/ethereal/preview.png)
-_Ethereal_
-
- ![everforest](../themes/everforest/preview.png)
-_Everforest_
-
- ![gruvbox](../themes/gruvbox/preview.png)
-_Gruvbox_
-
- ![miasma](../themes/miasma/preview.png)
-_Miasma_
-
- ![hackerman](../themes/hackerman/preview.png)
-_Hackerman_
-
- ![jade-horse](../themes/jade-horse/preview.png)
-_Jade Horse_
-
- ![kanagawa](../themes/kanagawa/preview.png)
-_Kanagawa_
-
- ![nord](../themes/nord/preview.png)
-_Nord_
-
- ![vantablack](../themes/vantablack/preview.png)
-_Vantablack_
-
- ![ristretto](../themes/ristretto/preview.png)
-_Ristretto_
-
- ![retro-82](../themes/retro-82/preview.png)
-_Retro 82_
-
- ![flexoki-light](../themes/flexoki-light/preview.png)
-_Flexoki Light_
-
- ![rose-pine](../themes/rose-pine/preview.png)
-_Rose Pine_
-
- ![catppuccin-latte](../themes/catppuccin-latte/preview.png)
-_Catppuccin Latte_
-
- ![white](../themes/white/preview.png)
-_White_
-
- ![solitude](../themes/solitude/preview.png)
-_Solitude_
-
- ![starship](../themes/starship/preview.png)
-_Starship_
+Light: Catppuccin Latte, Dragonfruit, Flexoki, Frieren, Hardcourt, Herbarium, Lemon, Newsprint, One Piece, Overcast, Papaya, Peach Fuzz, Pokemon, Rose Pine, Saffron, Sailor Moon, Sea Glass, Signal Paper, Spirited Away, Spy X Family, Sulfur, Tilework, Violet Evergarden, White, Your Name.
