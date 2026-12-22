@@ -15,25 +15,25 @@ bin="$agent"
 alt_screen_agy=false
 
 case "$agent" in
-claude) method=mise; target="npm:@anthropic-ai/claude-code"; needs_cpu_check=true ;;
-codex) method=mise; target="npm:@openai/codex"; needs_cpu_check=true ;;
-opencode) method=mise; target="npm:opencode-ai"; needs_cpu_check=true ;;
-amp) method=curl; target="https://ampcode.com/install.sh"; needs_cpu_check=true ;;
-agy) method=curl; target="https://antigravity.google/cli/install.sh"; alt_screen_agy=true ;;
-copilot) method=mise; target="npm:@github/copilot" ;;
-crush) method=brew; target="charmbracelet/tap/crush" ;;
-cursor-agent) method=curl; target="https://cursor.com/install"; needs_cpu_check=true ;;
+claude) method=mise; target="claude@latest"; needs_cpu_check=true ;;
+codex) method=mise; target="codex@latest"; needs_cpu_check=true ;;
+opencode) method=mise; target="opencode@latest"; needs_cpu_check=true ;;
+amp) method=mise; target="amp@latest"; needs_cpu_check=true ;;
+agy) method=mise; target="agy@latest"; alt_screen_agy=true ;;
+copilot) method=mise; target="copilot@latest" ;;
+crush) method=mise; target="crush@latest" ;;
+cursor-agent) method=mise; target="cursor-agent@latest"; needs_cpu_check=true ;;
 dsh) method=mise; target="npm:@deepseek-ai/dsh" ;;
 devin) method=curl; target="https://cli.devin.ai/install.sh" ;;
 freebuff) method=mise; target="npm:freebuff" ;;
-grok) method=mise; target="npm:@vibe-kit/grok-cli" ;;
-kilo) method=mise; target="npm:@kilocode/cli" ;;
+grok) method=curl; target="https://x.ai/cli/install.sh" ;;
+kilo) method=curl; target="https://kilo.ai/cli/install" ;;
 kimi) method=curl; target="https://code.kimi.com/kimi-code/install.sh" ;;
-mcode) method=mise; target="npm:@minimax-ai/code" ;;
-muse) method=curl; target="https://dev.meta.ai/install.sh" ;;
-omp) method=mise; target="npm:@oh-my-pi/pi-coding-agent" ;;
+mcode) method=curl; target="https://filecdn.minimax.chat/public/install.sh" ;;
+muse) method=mise; target="muse@latest" ;;
+omp) method=mise; target="oh-my-pi@latest" ;;
 ori) method=curl; target="https://openrouter.ai/labs/ori/install.sh" ;;
-qwen) method=mise; target="npm:@qwen-code/qwen-code" ;;
+qwen) method=mise; target="qwen-code@latest" ;;
 *)
   echo "Unknown AI CLI agent: $agent" >&2
   exit 1
