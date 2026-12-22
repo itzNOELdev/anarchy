@@ -44,6 +44,12 @@ emacs)
   ;;
 esac
 
+# A flatpak-only editor whose app was removed falls back to nvim like a
+# missing native editor, instead of failing in flatpak run.
+if [[ -n $flatpak_app_id ]] && ! flatpak info "$flatpak_app_id" >/dev/null 2>&1; then
+  flatpak_app_id=""
+fi
+
 if [[ -z $flatpak_app_id ]] && ! anarchy-cmd-present "$editor"; then
   editor="nvim"
 fi

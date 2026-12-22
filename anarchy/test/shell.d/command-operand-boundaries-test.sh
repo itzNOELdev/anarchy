@@ -129,6 +129,36 @@ setsid_argv=$(<"$setsid_calls")
   fail "launch-editor separates a graphical editor path from editor options" "$setsid_argv"
 pass "launch-editor separates a graphical editor path from editor options"
 
+# A removed flatpak editor (code with no flatpak app either) falls back to
+# Neovim like a missing native editor, instead of failing in flatpak run.
+rm -f "$mock_bin/code"
+cat >"$mock_bin/anarchy-cmd-missing" <<'STUB'
+#!/bin/bash
+
+[[ ${1:-} == code ]]
+STUB
+cat >"$mock_bin/anarchy-cmd-present" <<'STUB'
+#!/bin/bash
+
+[[ ${1:-} == code ]] && exit 1
+command -v "$1" >/dev/null 2>&1
+STUB
+cat >"$mock_bin/flatpak" <<'STUB'
+#!/bin/bash
+
+exit 1
+STUB
+chmod +x "$mock_bin/anarchy-cmd-missing" "$mock_bin/anarchy-cmd-present" "$mock_bin/flatpak"
+
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 ANARCHY_TEST_EDITOR_CALLS="$editor_calls" \
+  "$ROOT/bin/anarchy-launch-editor" --inline -cquit
+
+editor_argv=$(<"$editor_calls")
+[[ $editor_argv == $'<-->\n<-cquit>' ]] ||
+  fail "launch-editor falls back to Neovim when the flatpak default editor was removed" "$editor_argv"
+pass "launch-editor falls back to Neovim when the flatpak default editor was removed"
+rm -f "$mock_bin/anarchy-cmd-missing" "$mock_bin/anarchy-cmd-present" "$mock_bin/flatpak"
+
 # Neovim is the default without a saved choice, and a window editor opens as
 # an app, or falls back to vi without a display or with --terminal.
 rm -f "$fake_home/.local/state/anarchy/defaults/editor"
