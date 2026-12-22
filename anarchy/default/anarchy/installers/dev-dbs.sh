@@ -30,8 +30,16 @@ install)
     esac
   done
   ;;
+remove)
+  if type -P podman >/dev/null 2>&1; then
+    echo "Removing Docker DB containers..."
+    for db in mysql8 postgres18 mariadb11 redis mongodb mssql; do
+      podman rm -f "$db" >/dev/null 2>&1 || true
+    done
+  fi
+  ;;
 *)
-  echo "Usage: $0 <detect|install>" >&2
+  echo "Usage: $0 <detect|install|remove>" >&2
   exit 1
   ;;
 esac

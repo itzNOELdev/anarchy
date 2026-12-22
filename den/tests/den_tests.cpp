@@ -1861,6 +1861,7 @@ private slots:
                   "  \"remove.browser.zen\": {\"label\":\"Zen\",\"action\":\"anarchy-software remove zen\",\"when\":\"[[ -d $HOME/.local/share/flatpak/app/app.zen_browser.zen ]]\"},\n"
                   "  \"install.editor.vscode\": {\"label\":\"VSCode\",\"action\":\"x\",\"disabled\":\"anarchy-cmd-present code\"},\n"
                   "  \"install.editor.zed\": {\"label\":\"Zed\",\"action\":\"y\",\"disabled\":\"anarchy-cmd-present zed\"},\n"
+                  "  \"remove.editor.zed\": {\"label\":\"Zed\",\"action\":\"yr\",\"when\":\"anarchy-cmd-present zed\"},\n"
                   "  \"install.gaming.heroic\": {\"label\":\"Heroic\",\"action\":\"h\",\"when\":\"anarchy-hw-x86\"},\n"
                   "  \"install.development.javascript\": {\"label\":\"JavaScript\"},\n"
                   "  \"install.development.javascript.node\": {\"label\":\"Node.js\",\"action\":\"n\"},\n"
@@ -1906,6 +1907,7 @@ private slots:
         QCOMPARE(all["tui"].value("category").toString(), QString("tools"));
         QVERIFY(!all["tui"].value("known").toBool());
         QVERIFY(!all["editor.zed"].value("dropRemove").toBool());
+        QCOMPARE(all["editor.zed"].value("removeId").toString(), QString("remove.editor.zed"));
         QVERIFY(!all["browser.zen"].value("dropRemove").toBool());
 
         // The menu's conditions decide what's installed and available.
