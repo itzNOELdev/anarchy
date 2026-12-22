@@ -348,11 +348,25 @@ assertDeepEqual(clockRowFormats('verticalFormat'), clockModel.clockFormats(true)
 // shows while the feature is off and turns it on, the -off row the reverse.
 {
   const pairs = defaultItems.filter(item => item.id.endsWith('-on') && defaultById[item.id.replace(/-on$/, '-off')])
-  assert(pairs.length >= 14, 'menu names every toggle by what picking it does', String(pairs.length))
+  assert(pairs.length >= 13, 'menu names every toggle by what picking it does', String(pairs.length))
   for (const on of pairs) {
     const off = defaultById[on.id.replace(/-on$/, '-off')]
     assertEqual(off.action, on.action, `${on.id} and its -off row flip the same toggle`)
     assert(on.when && off.when && on.when !== off.when, `${on.id} and its -off row show in opposite states`)
+  }
+}
+
+// GPU mode is a three-way choice, not a toggle pair: one submenu whose rows
+// always show on hybrid hardware, the active mode checked and disabled.
+{
+  const gpuParent = defaultById['trigger.hardware.gpu-mode']
+  assert(gpuParent && gpuParent.when && gpuParent.when.includes('anarchy-hw-hybrid-gpu'), 'GPU Mode parent shows on hybrid hardware')
+  for (const mode of ['integrated', 'hybrid', 'smart']) {
+    const row = defaultById[`trigger.hardware.gpu-mode.${mode}`]
+    assert(row, `GPU Mode has a ${mode} row`)
+    assert(row.checked && row.checked.includes(`--mode) == ${mode}`), `GPU Mode ${mode} row checks the active mode`)
+    assert(row.disabled && row.disabled.includes(`--mode) == ${mode}`), `GPU Mode ${mode} row disables the active mode`)
+    assert(row.action.endsWith(`anarchy-device-gpu-hybrid ${mode}`), `GPU Mode ${mode} row switches to ${mode}`)
   }
 }
 
