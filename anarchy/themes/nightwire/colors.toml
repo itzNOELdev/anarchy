@@ -1,6 +1,6 @@
 mode = "dark"
 
-accent = "#FF5DC8"
+accent = "#9a61ff"
 selection = "#4C224B"
 muted = "#928AA0"
 
@@ -20,7 +20,7 @@ orange = "#F8A687"
 green = "#ABE488"
 cyan = "#73E5F6"
 blue = "#A6AAFF"
-magenta = "#FF5DC8"
+magenta = "#985dff"
 brown = "#C99A92"
 
 bright_red = "#FFB4C1"
@@ -28,4 +28,4 @@ bright_yellow = "#FCE29D"
 bright_green = "#C7F3AC"
 bright_cyan = "#9DF2FF"
 bright_blue = "#D9DBFF"
-bright_magenta = "#FF90D9"
+bright_magenta = "#b990ff"
