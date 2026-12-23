@@ -158,6 +158,31 @@ tui_out=$(cat "$tui_log")
   fail "claude resume carries CLAUDE_CONFIG_DIR and pin and passes --resume" "$tui_out"
 pass "claude resume preserves account home and pin through uwsm launch"
 
+# The same set+run with bin/ off PATH, as in a systemd unit that inherited
+# only the session PATH: resume puts its own directory back, so its bare
+# calls (anarchy-agent above all) still resolve.
+rm -f "$tui_log"
+stripped_env() {
+  env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME \
+    -u ANARCHY_AGENT_CLAUDE_HOME -u ANARCHY_AGENT_CODEX_HOME -u ANARCHY_AGENT_GROK_HOME \
+    -u INVOCATION_ID \
+    HOME="$test_home" \
+    XDG_CONFIG_HOME="$test_home/.config" \
+    XDG_STATE_HOME="$test_home/.local/state" \
+    ANARCHY_PATH="$ROOT" \
+    PATH="$mock_bin:/usr/bin:/bin" \
+    ANARCHY_TEST_SYSTEMCTL_LOG="$systemctl_log" \
+    ANARCHY_TEST_TUI_LOG="$tui_log" \
+    ANARCHY_TEST_NOTIFY_LOG="$notify_log" \
+    ANARCHY_TEST_NM_ONLINE_LOG="$nm_online_log" \
+    "$ROOT/bin/anarchy-agent-resume" "$@"
+}
+stripped_env set --agent claude --session sess-789 --dir "$work_dir" --prompt "Inspect crash" >/dev/null
+stripped_env run >>"$tui_log" 2>&1 || true
+grep -q -- "--resume sess-789" "$tui_log" ||
+  fail "resume runs with bin/ off PATH" "$(cat "$tui_log" 2>/dev/null)"
+pass "resume works with the anarchy bin directory off PATH"
+
 # Main account (empty home) is preserved even if active account changes before login
 rm -f "$tui_log"
 ANARCHY_TEST_ACCOUNT_HOME="" run_resume set --agent codex --continue --dir "$work_dir" --prompt "Resume Main" >/dev/null

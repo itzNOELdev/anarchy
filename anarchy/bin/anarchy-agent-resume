@@ -9,6 +9,17 @@
 
 set -euo pipefail
 
+# Commands call one another by name, but an interactive shell keeps bin/ off
+# PATH (default/shell/common/rc) — and this script runs from a systemd unit
+# whose PATH is whatever the session had. Append its own directory when the
+# caller stripped it, without jumping ahead of tools the caller put first.
+anarchy_bin_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+case ":$PATH:" in
+  *":$anarchy_bin_dir:"*) ;;
+  *) export PATH="${PATH:+$PATH:}$anarchy_bin_dir" ;;
+esac
+unset anarchy_bin_dir
+
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy"
 state_file="$state_dir/agent-resume.json"
 lock_file="$state_dir/agent-resume.lock"

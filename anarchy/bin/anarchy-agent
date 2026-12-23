@@ -6,12 +6,12 @@
 
 # Commands call one another by name, but an interactive shell keeps bin/ off
 # PATH (default/shell/common/rc) — and this script is also launched from a
-# prompt by full path (the `a` alias). Put its own directory back, as the
-# router does for whatever it runs.
+# prompt by full path (the `a` alias). Append its own directory when the
+# caller stripped it, without jumping ahead of tools the caller put first.
 anarchy_bin_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
 case ":$PATH:" in
   *":$anarchy_bin_dir:"*) ;;
-  *) export PATH="$anarchy_bin_dir${PATH:+:$PATH}" ;;
+  *) export PATH="${PATH:+$PATH:}$anarchy_bin_dir" ;;
 esac
 unset anarchy_bin_dir
 
