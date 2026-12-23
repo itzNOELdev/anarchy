@@ -101,7 +101,7 @@ test_interactive_shells_load_anarchy() {
   local startup
   startup=$(cat <<'SHELL'
 HOME=$(mktemp -d) || exit 1
-export HOME TERM=dumb
+export HOME TERM=xterm-256color
 unset ANARCHY_PATH STARSHIP_CONFIG XDG_CONFIG_HOME
 cp /etc/skel/.bashrc /etc/skel/.zshrc "$HOME/" || exit 1
 cd "$HOME" || exit 1
@@ -112,8 +112,17 @@ check='alias o >/dev/null && typeset -f ga >/dev/null &&
   [[ $STARSHIP_CONFIG == /usr/share/anarchy/config/starship.toml &&
      $ANARCHY_TEST_MISE == "project" &&
      :$PATH: == *":$HOME/.local/state/anarchy/agent-accounts/bin:"*":/usr/bin:"* ]]'
-bash -ic "$check && complete -p anarchy >/dev/null" &&
-  zsh -ic "$check && "'[[ ${_comps[anarchy]} == _anarchy ]]'
+# Run each interactive shell under a pty (util-linux script, as in the
+# shell tests): without a controlling terminal bash warns that it cannot
+# set the terminal process group, and the prompt noise that follows is
+# indistinguishable from a real startup failure in the log. The check
+# strings travel through the environment so the shell script runs between
+# them cannot expand their $VARS before the interactive shell's own rc
+# has set them; -e propagates each check's exit status.
+export BASH_CHECK="$check && complete -p anarchy >/dev/null"
+export ZSH_CHECK="$check && "'[[ ${_comps[anarchy]} == _anarchy ]]'
+script -qec 'bash -ic "$BASH_CHECK"' /dev/null >/dev/null &&
+  script -qec 'zsh -ic "$ZSH_CHECK"' /dev/null >/dev/null
 SHELL
 )
   if in_image "$startup"; then
