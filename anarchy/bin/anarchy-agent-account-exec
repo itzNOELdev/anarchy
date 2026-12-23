@@ -6,7 +6,18 @@
 
 set -euo pipefail
 
+# The provider is the explicit argument when routed through `anarchy`, or
+# this script's own name when reached through a dispatcher's symlink.
+provider=""
 case "${1:-}" in
+  claude | codex | grok)
+    provider=$1
+    shift
+    ;;
+esac
+[[ -n $provider ]] || provider=$(basename -- "$0")
+
+case "$provider" in
   claude) account_env="CLAUDE_CONFIG_DIR" ;;
   codex) account_env="CODEX_HOME" ;;
   grok) account_env="GROK_HOME" ;;
@@ -16,13 +27,13 @@ case "${1:-}" in
     ;;
 esac
 
-provider=$1
-shift
-
 # Pin the resolved home for children, including an implicit Main account.
-# Explicit provider homes still take precedence.
+# Explicit provider homes still take precedence. The home lookup is a sibling
+# of this script, called by absolute path: callers (dispatchers, prompts)
+# keep bin/ off PATH, so no name here may rely on it.
 if [[ -z ${!account_env:-} ]]; then
-  account_home=$(anarchy-agent-account-home "$provider")
+  real_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+  account_home=$("$real_dir/anarchy-agent-account-home" "$provider")
   export "ANARCHY_AGENT_${provider^^}_HOME=$account_home"
   if [[ -n $account_home ]]; then
     export "$account_env=$account_home"

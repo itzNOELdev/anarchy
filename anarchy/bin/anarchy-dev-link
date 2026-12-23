@@ -123,6 +123,12 @@ fi
 if [[ -x $target/bin/anarchy-agent-pi-defaults ]]; then
   "$target/bin/anarchy-agent-pi-defaults" "$target"
 fi
+
+# The account dispatchers symlink into this tree's bin/ now, so rewrite them
+# at the checkout while the conf above already names it.
+if [[ -x $target/bin/anarchy-agent-account-dispatch ]]; then
+  "$target/bin/anarchy-agent-account-dispatch"
+fi
 echo
 
 if (( prompt_reboot )) && gum confirm "Reboot now to activate?"; then

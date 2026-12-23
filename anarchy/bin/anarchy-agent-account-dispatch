@@ -12,6 +12,17 @@
 
 dir="$HOME/.local/state/anarchy/agent-accounts/bin"
 
+# The dispatcher is a symlink to the packaged exec, so the kernel resolves it
+# whatever the caller's PATH looks like — interactive shells keep bin/ off
+# PATH, and the symlink needs no PATH at all. Its target follows the same
+# ANARCHY_PATH resolution as env-bootstrap: /etc/anarchy.conf (written by
+# dev-link) wins over an inherited value, then the packaged default.
+anarchy_conf="${ANARCHY_AGENT_CONF:-/etc/anarchy.conf}"
+if [[ -r $anarchy_conf ]]; then
+  . "$anarchy_conf"
+fi
+exec_path="${ANARCHY_PATH:-/usr/share/anarchy}/bin/anarchy-agent-account-exec"
+
 agents=("$@")
 (( ${#agents[@]} )) || agents=(claude codex grok)
 
@@ -22,13 +33,14 @@ for agent in "${agents[@]}"; do
   esac
 
   # The real CLI is whatever PATH finds past the dispatchers, this home's or not.
-  if type -aP "$agent" | grep -qvF /anarchy/agent-accounts/bin/; then
+  if type -aP "$agent" | grep -qvF /anarchy/agent-accounts/bin/ && [[ -x $exec_path ]]; then
     # Renamed into place, so a command starting while this runs never finds
     # the dispatcher half written.
     mkdir -p "$dir"
-    printf '#!/bin/bash\nexec anarchy-agent-account-exec %s "$@"\n' "$agent" >"$dir/.$agent.new"
-    chmod +x "$dir/.$agent.new"
-    mv -f "$dir/.$agent.new" "$dir/$agent"
+    link_tmp="$dir/.$agent.newlink"
+    rm -f "$link_tmp"
+    ln -s "$exec_path" "$link_tmp"
+    mv -f "$link_tmp" "$dir/$agent"
   else
     rm -f "$dir/$agent"
   fi

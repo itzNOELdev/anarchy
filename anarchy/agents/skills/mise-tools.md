@@ -17,7 +17,7 @@ mise writes only to the user's global config (`mise use --global`), so every too
 - `etc/mise/conf.d/anarchy.toml` holds settings, such as keeping the version a running process uses when `mise up` upgrades it.
 - `anarchy update` runs `anarchy-update-mise` for the runtimes the user set up.
 
-Account switching for `claude`, `codex` and `grok` is Anarchy's own, not mise's: `anarchy-agent-account-dispatch` writes a dispatcher into `~/.local/state/anarchy/agent-accounts/bin` for each of them that is installed, running `anarchy-agent-account-exec`, and `default/shell/common/env-bootstrap` puts that directory first on PATH, so every session, script and editor runs as the selected subscription account. There is no dispatcher for a CLI that isn't installed: installing or removing an agent through Anarchy rewrites them, and one whose CLI was removed some other way takes itself away the next time it runs.
+Account switching for `claude`, `codex` and `grok` is Anarchy's own, not mise's: `anarchy-agent-account-dispatch` symlinks a dispatcher into `~/.local/state/anarchy/agent-accounts/bin` for each of them that is installed, pointing at `anarchy-agent-account-exec` (which derives the provider from the name it was called by), and `default/shell/common/env-bootstrap` puts that directory first on PATH, so every session, script and editor runs as the selected subscription account. There is no dispatcher for a CLI that isn't installed: installing or removing an agent through Anarchy, switching the dev link, and every `anarchy update` rewrite them, and one whose CLI was removed some other way takes itself away the next time it runs.
 
 ## Leave the user's config alone
 

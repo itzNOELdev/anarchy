@@ -53,6 +53,6 @@ elif [[ -f $registry ]]; then
       printf '%s\n' "$resolved"
     fi
   else
-    exec anarchy-agent-account-state home "$1"
+    exec "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/anarchy-agent-account-state" home "$1"
   fi
 fi

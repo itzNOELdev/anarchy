@@ -4,6 +4,17 @@
 # anarchy:args=[--inline] [--pick] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai>] [--session <id>|--continue] [--app-id=<app-id>]
 # anarchy:examples=anarchy agent | anarchy agent --inline | anarchy agent --agent codex | anarchy agent --provider fireworks
 
+# Commands call one another by name, but an interactive shell keeps bin/ off
+# PATH (default/shell/common/rc) — and this script is also launched from a
+# prompt by full path (the `a` alias). Put its own directory back, as the
+# router does for whatever it runs.
+anarchy_bin_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+case ":$PATH:" in
+  *":$anarchy_bin_dir:"*) ;;
+  *) export PATH="$anarchy_bin_dir${PATH:+:$PATH}" ;;
+esac
+unset anarchy_bin_dir
+
 inline=false
 pick=false
 check_only=false

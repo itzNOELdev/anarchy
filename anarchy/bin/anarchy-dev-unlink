@@ -68,6 +68,13 @@ if [[ -d $default_target/default/agents/skills ]]; then
   "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/anarchy-agent-pi-defaults" "$default_target"
   echo "Agent skills now link to $default_target/default/agents/skills"
 fi
+
+# The account dispatchers symlink into the checkout's bin/ while linked;
+# point them back at the package's exec now that the conf above names it.
+dispatch="$(dirname "$(realpath "${BASH_SOURCE[0]}")")/anarchy-agent-account-dispatch"
+if [[ -x $dispatch ]]; then
+  "$dispatch"
+fi
 echo
 
 if (( prompt_reboot )) && gum confirm "Reboot now to activate?"; then

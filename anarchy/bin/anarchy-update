@@ -135,6 +135,9 @@ if [[ ${1:-} == "-y" ]] || anarchy-update-confirm; then
   if (( image_rc == 0 )); then
     anarchy-done mark first-update
     anarchy-shell -q anarchy.system-update clear
+    # Anything that changed what is installed, or which tree is linked, is
+    # re-synced into the account dispatchers here; never fail the update on it.
+    anarchy-agent-account-dispatch || true
   else
     any_failed=1
   fi

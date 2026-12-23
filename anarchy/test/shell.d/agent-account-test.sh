@@ -331,6 +331,9 @@ pass "use moves the chosen login into ~/.claude, so running sessions follow"
 # A dispatcher exists only while its CLI is installed: no claude command before
 # Claude Code is.
 dispatchers="$HOME/.local/state/anarchy/agent-accounts/bin"
+# Dispatch resolves its symlink target from /etc/anarchy.conf when present;
+# keep the test on the fixture tree instead of the test machine's.
+export ANARCHY_AGENT_CONF="$test_tmp/no-anarchy.conf"
 # Only the mocks, never a real agent CLI the machine running the test has: its
 # own commands come from a copy of /usr/bin without them.
 system_bin="$test_tmp/system-bin"
@@ -343,8 +346,7 @@ PATH=$cli_only_path anarchy-agent-account-dispatch
 [[ -x $dispatchers/claude && -x $dispatchers/codex && ! -e $dispatchers/grok ]] ||
   fail "only an installed CLI gets a dispatcher" "$(ls "$dispatchers")"
 # One left by a CLI removed outside Anarchy goes the first time it runs.
-printf '#!/bin/bash\nexec anarchy-agent-account-exec grok "$@"\n' >"$dispatchers/grok"
-chmod +x "$dispatchers/grok"
+ln -s "$ROOT/bin/anarchy-agent-account-exec" "$dispatchers/grok"
 if PATH="$dispatchers:$cli_only_path" "$dispatchers/grok" 2>"$test_tmp/grok-missing"; then
   fail "a dispatcher without its CLI fails"
 fi
@@ -374,11 +376,22 @@ agent_path=$(PATH="$dispatchers:$PATH:$dispatchers" ANARCHY_TEST_SHOW_PATH=1 "$d
   fail "an agent's own subprocesses dispatch too" "$agent_path"
 pass "account dispatch follows the active account"
 
+# A dispatcher is a symlink to the packaged exec: it needs no PATH at all, so
+# an interactive shell's stripped PATH (bin/ removed by common/rc) cannot
+# break it the way the old bare-name scripts broke.
+[[ -L $dispatchers/claude && $(readlink "$dispatchers/claude") == "$ROOT/bin/anarchy-agent-account-exec" ]] ||
+  fail "dispatchers symlink to the packaged exec" "$(ls -l "$dispatchers/claude")"
+[[ $(env -i HOME="$HOME" PATH="$dispatchers:$mock_bin:/usr/bin:/bin" "$dispatchers/claude" --version) == "claude home=default args=--version" ]] ||
+  fail "the claude dispatcher works with bin/ off PATH"
+[[ $(env -i HOME="$HOME" PATH="$dispatchers:$mock_bin:/usr/bin:/bin" "$dispatchers/codex") == "codex home=default args=" ]] ||
+  fail "the codex dispatcher derives its provider from its name"
+pass "dispatchers work with the anarchy bin directory off PATH"
+
 # Another home's dispatchers on PATH, its name ending in a slash or not, are
 # never taken for the CLI.
 foreign="$test_tmp/other-home/.local/share/anarchy/agent-accounts/bin"
 mkdir -p "$foreign"
-cp "$dispatchers"/{claude,grok} "$foreign/"
+cp -P "$dispatchers"/{claude,grok} "$foreign/"
 [[ $(PATH="$foreign/:$foreign:$cli_only_path" timeout 10 "$foreign/claude" --version) == "claude home=default args=--version" ]] ||
   fail "another home's dispatcher runs the real CLI"
 mv "$mock_bin/grok" "$test_tmp/grok-aside"
