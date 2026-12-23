@@ -341,6 +341,43 @@ if (( EUID == 0 )) || unshare --user --map-root-user --mount true 2>/dev/null; t
     [[ -z $(find "$ns_dir" -maxdepth 1 -name '.shutdown.png.*') ]] || fail "failed icon render removes its staged temp file"
     grep -q '^# ' "$ns_dir/colors" || fail "failed icon render adds a retry comment to colors"
     pass "failed icon render returns non-zero, cleans up staged temp file, and marks colors for retry"
+
+    # The scale writer derives splash-scale from the monitor settings
+    # state: exact lines for chosen modes, one wildcard line for a
+    # scale saved without a mode, nothing when no scale is saved.
+    ns_state="$test_tmp/ns-state"
+    ns_home="$test_tmp/ns-home"
+    mkdir -p "$ns_state/anarchy/monitors" "$ns_home"
+    scale_esp="$ns_esp/anarchy/splash-scale"
+    run_scale_writer() {
+      local -a unshare_cmd=(unshare --mount)
+      if (( EUID != 0 )); then
+        unshare_cmd=(unshare --user --map-root-user --mount)
+      fi
+      "${unshare_cmd[@]}" bash -euo pipefail -c '
+        mkdir -p /boot/efi
+        mount --bind "$1" /boot/efi
+        HOME="$3" XDG_STATE_HOME="$2" "$4"
+      ' _ "$ns_esp" "$ns_state" "$ns_home" "$ROOT/bin/anarchy-theme-set-splash-scale"
+    }
+
+    printf '\t\t1.6\t\tBOE test\n' >"$ns_state/anarchy/monitors/settings"
+    run_scale_writer
+    [[ $(cat "$scale_esp") == "* 1.6" ]] || fail "a scale saved without a mode publishes the wildcard scale" "$(cat "$scale_esp" 2>/dev/null)"
+    pass "anarchy-theme-set-splash-scale publishes a wildcard for a mode-less saved scale"
+
+    printf '2560x1600@240\t0x0\t1.6\t0\tBOE test\n\t\t2\t\tLG test\n' >"$ns_state/anarchy/monitors/settings"
+    run_scale_writer
+    [[ $(cat "$scale_esp") == $'2560x1600 1.6\n* 2' ]] || fail "mixed settings publish the exact mode and the wildcard" "$(cat "$scale_esp" 2>/dev/null)"
+    scale_inode=$(stat -c %i "$scale_esp")
+    run_scale_writer
+    [[ $(stat -c %i "$scale_esp") == "$scale_inode" ]] || fail "an identical scale file is not republished"
+    pass "anarchy-theme-set-splash-scale publishes exact and wildcard lines and skips an identical rewrite"
+
+    printf '\t\t\t\tBOE test\n' >"$ns_state/anarchy/monitors/settings"
+    run_scale_writer
+    [[ ! -e $scale_esp ]] || fail "settings without a saved scale unpublish the ESP file"
+    pass "anarchy-theme-set-splash-scale unpublishes when no scale is saved"
   else
     skip "/var/lib/anarchy/login missing; skipping real shutdown.png publishing test"
   fi

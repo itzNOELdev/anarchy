@@ -1,0 +1,9 @@
+[Unit]
+Description=Publish the monitors' scales to the ESP for the boot splash
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sudo -n /usr/share/anarchy/bin/anarchy-theme-set-splash-scale
+
+[Install]
+WantedBy=graphical-session.target

@@ -57,8 +57,10 @@ mv "$tmp" "$settings"
 # to date for apps launched from here on.
 hyprctl eval 'if o.monitor_settings and o.monitor_settings.update_gdk_scale then o.monitor_settings.update_gdk_scale() end' >/dev/null 2>&1 || true
 
-# Bring the boot splash's scale file on the ESP up to date with the settings
-# just saved. Best effort: the sudoers rule only exists for wheel, so a user
-# outside wheel does not get the ESP copy (the splash keeps its built-in
-# scale rule).
-sudo -n /usr/share/anarchy/bin/anarchy-theme-set-splash-scale 2>/dev/null || true
+# The boot splash's scale file on the ESP is refreshed by
+# anarchy-theme-set-splash-scale.path, which watches this settings file:
+# a save here is the only event that can change what it publishes, and
+# the watcher also catches hand edits and heals a missing ESP copy at
+# login. Best effort there too: the sudoers rule only exists for wheel,
+# so a user outside wheel does not get the ESP copy (the splash keeps
+# its built-in scale rule).

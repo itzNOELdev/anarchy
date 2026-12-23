@@ -58,11 +58,25 @@ if [[ -n $owner && $owner != "root" ]]; then
   [[ -n $home_dir ]] || home_dir=${HOME:-/root}
 fi
 settings="${XDG_STATE_HOME:-$home_dir/.local/state}/anarchy/monitors/settings"
-[[ -r $settings ]] || exit 0
 
 # /boot/efi/anarchy/splash-scale, one "<mode> <scale>" line per monitor, where
-# mode is the monitor's mode without its refresh (1920x1080@60.00 -> 1920x1080).
+# mode is the monitor's mode without its refresh (1920x1080@60.00 -> 1920x1080),
+# or "*" for a monitor with a saved scale but no chosen mode.
 dest=/boot/efi/anarchy/splash-scale
+
+# Without an ESP mounted there is nowhere pre-unlock readable to publish:
+# creating the directory would land the file on the /boot filesystem,
+# where the initramfs splash never looks.
+[[ -d /boot/efi ]] || exit 0
+
+unpublish() {
+  rm -f "$dest" 2>/dev/null || true
+}
+
+# No saved settings means no saved scales: unpublish any stale copy so
+# the ESP file always mirrors the settings state.
+[[ -r $settings ]] || { unpublish; exit 0; }
+
 install -d "${dest%/*}" 2>/dev/null || exit 0
 
 staged=""
@@ -77,19 +91,52 @@ trap discard_staged EXIT
 staged=$(mktemp "${dest%/*}/.${dest##*/}.XXXXXXXX") || exit 0
 : >"$staged"
 found=0
-while IFS=$'\t' read -r mode position scale transform identity; do
-  [[ -n ${mode:-} && -n ${scale:-} ]] || continue
-  mode=${mode%%@*}
+wildcard=0
+while IFS= read -r line || [[ -n $line ]]; do
+  # Split on tabs by hand: read's IFS splitting collapses empty fields,
+  # which would shift a mode-less line's scale out of its own field.
+  rest=$line
+  for field in mode position scale transform; do
+    if [[ $rest == *$'\t'* ]]; then
+      printf -v "$field" '%s' "${rest%%$'\t'*}"
+      rest=${rest#*$'\t'}
+    else
+      printf -v "$field" '%s' "$rest"
+      rest=""
+    fi
+  done
+  identity=$rest
   # The same shapes anarchy-hyprland-monitor-persist saves, so a hand-edited
   # settings line cannot put arbitrary text on the ESP.
-  [[ $mode =~ ^[0-9]+x[0-9]+$ && $scale =~ ^[0-9]+([.][0-9]+)?$ ]] || continue
-  printf '%s %s\n' "$mode" "$scale" >>"$staged"
+  [[ -n ${scale:-} && $scale =~ ^[0-9]+([.][0-9]+)?$ ]] || continue
+  if [[ -z ${mode:-} ]]; then
+    # A scale saved without a mode -- the panel's scaling slider is
+    # exactly that -- still names its monitor's scale at whatever mode
+    # runs it: publish it once as the wildcard entry rouse falls back
+    # to when no exact mode matches.
+    if (( wildcard )); then
+      continue
+    fi
+    printf '* %s\n' "$scale" >>"$staged"
+    wildcard=1
+  else
+    mode=${mode%%@*}
+    [[ $mode =~ ^[0-9]+x[0-9]+$ ]] || continue
+    printf '%s %s\n' "$mode" "$scale" >>"$staged"
+  fi
   found=1
 done <"$settings"
 if (( ! found )); then
-  rm -f "$staged"
+  discard_staged
+  unpublish
   exit 0
 fi
 chmod 0644 "$staged" 2>/dev/null || true
+# Already published identical: leave the ESP file untouched, so a
+# redundant trigger costs a comparison, not an ESP rewrite.
+if [[ -f $dest ]] && cmp -s "$staged" "$dest"; then
+  discard_staged
+  exit 0
+fi
 mv -fT -- "$staged" "$dest" || { discard_staged; exit 0; }
 staged=""
