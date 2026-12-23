@@ -19,24 +19,48 @@ multiple_gpus() {
   ((count >= 2))
 }
 
-# cardwire's current mode, lowercased. Anything unparsable -- cardwire
-# missing, daemon down, a format upstream changes -- reads as hybrid: the
-# discrete GPU is unblocked, which is the safe assumption for callers that
-# only ask to show a switch row or offer offload.
-gpu_mode() {
+# cardwire's current mode, lowercased, or nothing when cardwire cannot
+# answer -- missing, daemon down, a format upstream changes. The empty
+# answer must stay distinguishable from a real "hybrid": callers below
+# use a real non-hybrid mode as proof of hybrid hardware, which the
+# fallback could never be.
+cardwire_mode() {
   local out mode
-  if anarchy-cmd-present cardwire; then
-    out=$(timeout --kill-after=1s 2s cardwire get 2>/dev/null) || out=""
-    mode=$(sed -n 's/.*[Mm]ode:[[:space:]]*\([A-Za-z][A-Za-z]*\).*/\1/p' <<<"$out" | head -1 | tr '[:upper:]' '[:lower:]')
-    case "$mode" in
-      integrated|hybrid|smart|manual) printf '%s\n' "$mode"; return ;;
-    esac
-  fi
-  printf 'hybrid\n'
+  anarchy-cmd-present cardwire || return 0
+  out=$(timeout --kill-after=1s 2s cardwire get 2>/dev/null) || out=""
+  mode=$(sed -n 's/.*[Mm]ode:[[:space:]]*\([A-Za-z][A-Za-z]*\).*/\1/p' <<<"$out" | head -1 | tr '[:upper:]' '[:lower:]')
+  case "$mode" in
+    integrated|hybrid|smart|manual) printf '%s\n' "$mode" ;;
+  esac
 }
 
-multiple_gpus || exit 1
-
-if [[ ${1:-} == "--mode" ]]; then
-  gpu_mode
+# Two visible display controllers prove hybrid hardware on their own.
+if multiple_gpus; then
+  if [[ ${1:-} == "--mode" ]]; then
+    # No real answer still reads as hybrid here: with two GPUs present
+    # the discrete one is unblocked, the safe assumption for callers
+    # that only ask to show a switch row or offer offload.
+    mode=$(cardwire_mode)
+    printf '%s\n' "${mode:-hybrid}"
+  fi
+  exit 0
 fi
+
+# One visible controller does not prove a single-GPU machine: entering
+# cardwire's integrated mode can power the discrete GPU and its root
+# port off the PCI bus entirely, within a second or two. integrated,
+# smart and manual are only reachable on a machine with a discrete GPU
+# to block or manage, so cardwire reporting one proves hybrid hardware
+# on its own -- and is the only way back, since --mode and the toggle
+# both gate on this detector. A real hybrid is not proof: it is also
+# the answer on a genuine single-GPU machine.
+mode=$(cardwire_mode)
+case "$mode" in
+  integrated|smart|manual)
+    if [[ ${1:-} == "--mode" ]]; then
+      printf '%s\n' "$mode"
+    fi
+    ;;
+  *) exit 1 ;;
+esac
+exit 0

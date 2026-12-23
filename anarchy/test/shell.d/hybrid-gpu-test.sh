@@ -54,10 +54,30 @@ hw || fail "two display controllers count as hybrid"
 [[ $(hw --mode) == "integrated" ]] || fail "--mode prints cardwire's mode lowercased, got: $(hw --mode)"
 printf 'Smart\n' >"$mode_file"
 [[ $(hw --mode) == "smart" ]] || fail "--mode follows cardwire into smart mode, got: $(hw --mode)"
-if LOG=$log ANARCHY_PCI_DEVICES_PATH=$one_pci PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu" --mode; then
-  fail "a single GPU is not hybrid"
+# One visible controller is not the end of the story: in integrated mode
+# the discrete GPU can vanish from the PCI bus, and cardwire's own mode
+# is then the proof of hybrid hardware -- and the only way back.
+printf 'Integrated\n' >"$mode_file"
+LOG=$log ANARCHY_PCI_DEVICES_PATH=$one_pci PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu" ||
+  fail "integrated cardwire mode on one visible controller counts as hybrid"
+[[ $(LOG=$log ANARCHY_PCI_DEVICES_PATH=$one_pci PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu" --mode) == "integrated" ]] ||
+  fail "--mode reports integrated on one visible controller"
+: >"$log"
+LOG=$log ANARCHY_PATH="$ROOT" ANARCHY_PCI_DEVICES_PATH=$one_pci PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-device-gpu-hybrid" ||
+  fail "toggle from integrated succeeds on one visible controller" "$(cat "$log")"
+grep -qx "set hybrid" "$log" || fail "toggle from integrated sets hybrid on one visible controller" "$(cat "$log")"
+pass "one visible controller counts as hybrid when cardwire reports integrated, and the toggle flips back"
+
+# A real hybrid answer is not proof: it is also what a single-GPU machine
+# reports, so one visible controller reporting hybrid stays non-hybrid.
+printf 'Hybrid\n' >"$mode_file"
+if LOG=$log ANARCHY_PCI_DEVICES_PATH=$one_pci PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu"; then
+  fail "one visible controller reporting hybrid is not hybrid hardware"
 fi
-pass "hybrid detection counts GPUs and --mode reports cardwire's mode"
+if LOG=$log ANARCHY_PCI_DEVICES_PATH=$one_pci PATH="$mock_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu" --mode; then
+  fail "--mode stays silent for one visible controller reporting hybrid"
+fi
+pass "a hybrid cardwire answer alone does not fake hybrid hardware"
 
 # Bare toggle flips integrated to hybrid and clears the supergfx leftovers.
 printf 'Integrated\n' >"$mode_file"
@@ -105,4 +125,10 @@ if LOG=$log ANARCHY_PATH="$ROOT" ANARCHY_PCI_DEVICES_PATH=$pci PATH="$no_cardwir
 fi
 [[ $(LOG=$log ANARCHY_PATH="$ROOT" ANARCHY_PCI_DEVICES_PATH=$pci PATH="$no_cardwire_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu" --mode) == "hybrid" ]] ||
   fail "--mode without cardwire assumes hybrid"
-pass "missing cardwire fails the toggle cleanly and --mode falls back to hybrid"
+if LOG=$log ANARCHY_PCI_DEVICES_PATH=$one_pci PATH="$no_cardwire_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu"; then
+  fail "one visible controller without cardwire is not hybrid"
+fi
+if LOG=$log ANARCHY_PCI_DEVICES_PATH=$one_pci PATH="$no_cardwire_bin:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hw-hybrid-gpu" --mode; then
+  fail "--mode stays silent for one visible controller without cardwire"
+fi
+pass "missing cardwire fails the toggle cleanly, --mode falls back to hybrid on two controllers, and stays silent on one"
