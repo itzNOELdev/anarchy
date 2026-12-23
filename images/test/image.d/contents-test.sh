@@ -148,10 +148,13 @@ test_initramfs_has_anarchy_splash() {
      grep -q 'usr/lib/systemd/system/anarchy-splash.service' <<<"$listing" &&
      grep -q 'NotoSansMono-Regular.ttf' <<<"$listing" &&
      grep -q 'usr/bin/mount' <<<"$listing" &&
+     grep -q 'kernel/fs/fat/fat\.ko' <<<"$listing" &&
+     grep -q 'kernel/fs/fat/vfat\.ko' <<<"$listing" &&
+     grep -q 'usr/lib/anarchy-splash/start' <<<"$listing" &&
      ! grep -q 'usr/bin/plymouthd' <<<"$listing"; then
-    pass "initramfs carries rouse and mount, and omits plymouth"
+    pass "initramfs carries rouse, mount, the vfat driver and the start script, and omits plymouth"
   else
-    fail "initramfs carries rouse and mount, and omits plymouth"
+    fail "initramfs carries rouse, mount, the vfat driver and the start script, and omits plymouth"
   fi
 }
 

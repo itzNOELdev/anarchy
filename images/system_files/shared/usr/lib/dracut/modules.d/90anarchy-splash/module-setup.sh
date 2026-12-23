@@ -21,9 +21,14 @@ depends() {
   echo "drm systemd-initrd crypt"
 }
 
-# Include early input, HID, and TPM2 drivers for laptops during LUKS unlock.
+# Include early input, HID, and TPM2 drivers for laptops during LUKS unlock,
+# and the vfat driver the start script mounts the ESP with to read the
+# splash colors and scales: the image builds with --filesystems 'overlay',
+# which excludes every other filesystem module, vfat included, so the
+# splash module must bring its own.
 installkernel() {
   hostonly='' instmods -o \
+    fat vfat \
     atkbd i8042 serio libps2 \
     usbhid hid-generic hid-multitouch hid-apple \
     i2c-hid i2c-hid-acpi i2c-hid-of i2c-i801 i2c-piix4 \
