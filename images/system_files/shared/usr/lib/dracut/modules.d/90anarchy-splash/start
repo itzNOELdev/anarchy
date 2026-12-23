@@ -3,7 +3,8 @@
 
 set -euo pipefail
 
-run=/run/anarchy-splash
+run=${ANARCHY_SPLASH_RUN_DIR:-/run/anarchy-splash}
+kmsg_file=${ANARCHY_SPLASH_KMSG:-/dev/kmsg}
 mkdir -p "$run"
 : >"$run/starting"
 
@@ -18,30 +19,73 @@ mkdir -p "$run"
 # scale rule.
 #
 # The ESP is found by trying each partition read-only as vfat: current udev
-# rules create no by-parttype symlink to key on by its GUID, so the partitions
+# rules create no by-partition symlink to key on by its GUID, so the partitions
 # themselves are the only reliable list. A partition that is not vfat simply
 # fails to mount.
-esp_files() {
-  local file part dev mountpoint="$run/esp"
-  mkdir -p "$mountpoint"
-  for part in /sys/class/block/*; do
-    [[ -e $part/partition ]] || continue
-    dev=/dev/${part##*/}
-    [[ -b $dev ]] || continue
-    mount -t vfat -o ro "$dev" "$mountpoint" 2>/dev/null || continue
-    for file in colors scale; do
-      if [[ ! -f $run/$file && -f $mountpoint/anarchy/splash-$file ]]; then
-        cp "$mountpoint/anarchy/splash-$file" "$run/$file" || true
-      fi
-    done
-    umount "$mountpoint" 2>/dev/null || true
-    if [[ -f $run/colors && -f $run/scale ]]; then
-      break
+#
+# Block devices can appear after this script runs (udev settles late),
+# and the ESP can already be mounted (a vfat mount cannot be repeated),
+# so reuse any vfat mount already recorded in the mounts file and retry
+# for a bounded time until the files reach $run.
+blocks=${ANARCHY_SPLASH_BLOCKS:-/sys/class/block}
+mounts_file=${ANARCHY_SPLASH_MOUNTS:-/proc/mounts}
+
+# Each vfat mountpoint recorded in the mounts file.
+esp_mountpoints() {
+  local dev point fstype rest
+  while read -r dev point fstype rest; do
+    [[ $fstype == vfat || $fstype == fat ]] || continue
+    printf '%s\n' "$point"
+  done <"$mounts_file"
+}
+
+# Copy anarchy/splash-{colors,scale} from <dir> into $run, unless already copied.
+copy_esps() {
+  local file
+  for file in colors scale; do
+    if [[ ! -f $run/$file && -f $1/anarchy/splash-$file ]]; then
+      cp "$1/anarchy/splash-$file" "$run/$file" || true
     fi
   done
 }
 
+esp_files() {
+  local part dev mountpoint="$run/esp" point waited=0
+  # An ESP that is already mounted: read the files from its mountpoint.
+  for point in $(esp_mountpoints); do
+    copy_esps "$point"
+  done
+  # The image builds with --filesystems 'overlay', which excludes the vfat
+  # driver; the splash module's installkernel pulls fat/vfat in.
+  if command -v modprobe >/dev/null 2>&1; then
+    modprobe fat vfat 2>/dev/null || true
+  fi
+  # The block devices can appear after this script runs (udev settles
+  # late), so retry for a bounded time until the files are in.
+  mkdir -p "$mountpoint"
+  while [[ ! -f $run/colors || ! -f $run/scale ]] && (( waited < 50 )); do
+    for part in "$blocks"/*; do
+      [[ -e $part/partition ]] || continue
+      dev=/dev/${part##*/}
+      [[ -b $dev ]] || continue
+      mount -t vfat -o ro "$dev" "$mountpoint" 2>/dev/null || continue
+      copy_esps "$mountpoint"
+      umount "$mountpoint" 2>/dev/null || true
+    done
+    if [[ -f $run/colors && -f $run/scale ]]; then
+      break
+    fi
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  if [[ -f $run/colors && -f $run/scale ]]; then
+    echo "anarchy-splash: published splash colors and scale from the ESP" >"$kmsg_file"
+  else
+    echo "anarchy-splash: no ESP found; using built-in splash colors and scale" >"$kmsg_file"
+  fi
+}
+
 esp_files || true
 
-/usr/lib/anarchy-splash/session </dev/null >/dev/kmsg 2>&1 &
+/usr/lib/anarchy-splash/session </dev/null >>"$kmsg_file" 2>&1 &
 echo "$!" >"$run/session.pid"
