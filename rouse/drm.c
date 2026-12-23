@@ -73,7 +73,9 @@ static bool is_aspect_ratio_placeholder(uint32_t mm_w, uint32_t mm_h) {
 
 /* Per-mode scale overrides from /run/anarchy-splash/scale (published by the
  * initramfs start script from the ESP's anarchy/splash-scale file). Each
- * line is "<mode> <scale>", with mode in "WxH" form. */
+ * line is "<mode> <scale>", with mode in "WxH" form, or "*" for a monitor
+ * with a saved scale but no chosen mode: the wildcard matches any mode,
+ * so such a monitor keeps its scale at resolutions chosen elsewhere. */
 #define MAX_SCALE_ENTRIES 16
 
 typedef struct {
@@ -108,6 +110,9 @@ static double scale_map_lookup(uint32_t w, uint32_t h) {
   snprintf(key, sizeof(key), "%ux%u", (unsigned)w, (unsigned)h);
   for (int i = 0; i < scale_entry_count; i++) {
     if (strcmp(key, scale_entries[i].mode) == 0) return scale_entries[i].scale;
+  }
+  for (int i = 0; i < scale_entry_count; i++) {
+    if (strcmp("*", scale_entries[i].mode) == 0) return scale_entries[i].scale;
   }
   return -1.0;
 }
