@@ -91,7 +91,6 @@ session_vm bash -ec 'cd "$HOME" && ANARCHY_UPDATE_LOGGED=1 /usr/share/anarchy/bi
 }
 root_vm rm -f /etc/sudoers.d/99-vm-update-test
 
-expect "summary reports image: updated" grep -Fx '  image: updated' "$out/anarchy-update.log"
 expect "anarchy update stages Image B via bootc" root_vm bash -ec '
   [[ $(bootc status --format json | jq -er ".status.staged.image.imageDigest") == "$1" ]]
 ' bash "$digest_b"

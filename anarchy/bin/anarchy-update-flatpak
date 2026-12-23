@@ -4,42 +4,15 @@
 
 set -e
 
-record_status() {
-  if [[ -n ${ANARCHY_UPDATE_STATUS_DIR:-} && -d $ANARCHY_UPDATE_STATUS_DIR ]]; then
-    printf '%s\n' "$1" >"$ANARCHY_UPDATE_STATUS_DIR/flatpak"
-  fi
-}
-
 if ! anarchy-cmd-present flatpak; then
   echo "flatpak is not installed; skipping Flatpak update."
-  record_status skipped
   exit 0
 fi
 
 echo -e "\e[32m\n$(anarchy-i18n update.flatpak)\e[0m"
 
-before=$(flatpak list --columns=application,commit 2>/dev/null || true)
-log_file=$(mktemp)
-trap 'rm -f "$log_file"' EXIT
+flatpak update --user -y
 
-status=0
-set +e
-flatpak update --user -y 2>&1 | tee "$log_file"
-status=${PIPESTATUS[0]}
-if (( status == 0 )) && [[ -n $(flatpak list --system --columns=application 2>/dev/null || true) ]]; then
-  flatpak update --system -y 2>&1 | tee -a "$log_file"
-  status=${PIPESTATUS[0]}
-fi
-set -e
-
-if (( status != 0 )); then
-  record_status failed
-  exit "$status"
-fi
-
-after=$(flatpak list --columns=application,commit 2>/dev/null || true)
-if [[ $after != "$before" ]] || grep -qiE '^[[:space:]]*(Updating|Installing)[[:space:]]+(app|runtime)/' "$log_file"; then
-  record_status updated
-else
-  record_status current
+if [[ -n $(flatpak list --system --columns=application 2>/dev/null || true) ]]; then
+  flatpak update --system -y
 fi

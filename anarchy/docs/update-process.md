@@ -32,19 +32,20 @@ anarchy-update [-y]
   ├─ anarchy-update-confirm (skipped with -y)
   ├─ authorize_update (initial sudo auth + background keepalive checking sudo -n true)
   ├─ anarchy-update-stay-awake start
-  ├─ run_step image     anarchy-update-image      (bootc upgrade; compares staged digest before/after -> updated|current|skipped|failed)
+  ├─ anarchy-update-image      (bootc upgrade, output straight to the terminal)
   │    └─ if image step succeeded: anarchy-done mark first-update && anarchy-shell -q anarchy.system-update clear
-  ├─ run_step flatpak   anarchy-update-flatpak    (flatpak update --noninteractive for user/system remotes)
-  ├─ run_step brew      anarchy-update-brew       (brew update / upgrade when Homebrew is initialized)
-  ├─ run_step mise      anarchy-update-mise       (mise upgrade when Mise is present)
-  ├─ run_step firmware  anarchy-update-firmware   (fwupdmgr refresh --force && fwupdmgr update)
+  ├─ anarchy-update-flatpak    (flatpak update --noninteractive for user/system remotes)
+  ├─ anarchy-update-brew       (brew update / upgrade when Homebrew is initialized)
+  ├─ anarchy-update-mise       (mise upgrade when Mise is present)
+  ├─ anarchy-update-firmware   (fwupdmgr refresh --force && fwupdmgr update)
   ├─ anarchy-hook post-update
   ├─ anarchy-restart-browser --quiet
   ├─ anarchy-update-restart --services-only       (consumes restart-*-required markers + restarts Quickshell)
   ├─ end_update_authorization & anarchy-update-stay-awake stop
-  ├─ print per-step summary (image, flatpak, brew, mise, firmware: updated|current|skipped|failed)
   └─ anarchy-update-restart --reboot-only         (offers reboot when .status.staged != null or reboot-required is set)
 ```
+
+Each step runs its tool unpiped on the terminal, so progress stays live and the tool prints its own outcome; a failed step never stops the later ones and makes `anarchy update` exit non-zero.
 
 ### Non-interactive mode (`-y`)
 

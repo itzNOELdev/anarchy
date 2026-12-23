@@ -192,44 +192,42 @@ run_update() {
 # 1. test_all_current_exits_0
 run_update -y || fail "all-current update should exit 0" "out=$(cat "$test_tmp/out") err=$(cat "$test_tmp/err")"
 for line in \
-  "  image: current" \
-  "  flatpak: current" \
-  "  brew: current" \
-  "  mise: current" \
-  "  firmware: current"; do
-  grep -Fx "$line" "$test_tmp/out" >/dev/null || fail "missing summary line '$line'" "$(cat "$test_tmp/out")"
+  "No changes in current image" \
+  "Nothing to do." \
+  "mise all tools are up to date" \
+  "No upgrades"; do
+  grep -Fx "$line" "$test_tmp/out" >/dev/null || fail "missing step output '$line'" "$(cat "$test_tmp/out")"
 done
+grep -Fx 'brew upgrade' "$test_tmp/calls" >/dev/null || fail "all-current update must run the brew step" "$(cat "$test_tmp/calls")"
 ! grep -q '^gum ' "$test_tmp/calls" || fail "all-current update must not prompt for reboot"
 ! grep -q 'update\.rebootLater' "$test_tmp/out" || fail "all-current update must not print reboot notice"
-pass "all-current update reports every step current, skips reboot prompt, and exits 0"
+pass "all-current update runs every step, skips reboot prompt, and exits 0"
 
 # 2. test_partial_failure_reports_both
 if TEST_FLATPAK_FAIL=1 TEST_BOOTC_STAGE=1 run_update; then
   fail "partial failure must exit non-zero"
 fi
-grep -Fx '  image: updated' "$test_tmp/out" >/dev/null || fail "partial failure must report staged image" "$(cat "$test_tmp/out")"
-grep -Fx '  flatpak: failed' "$test_tmp/out" >/dev/null || fail "partial failure must report failed flatpak" "$(cat "$test_tmp/out")"
-grep -Fx '  brew: current' "$test_tmp/out" >/dev/null || fail "later steps must still run after flatpak failure" "$(cat "$test_tmp/calls")"
-grep -Fx '  mise: current' "$test_tmp/out" >/dev/null || fail "mise must still run after flatpak failure"
-grep -Fx '  firmware: current' "$test_tmp/out" >/dev/null || fail "firmware must still run after flatpak failure"
+grep -Fx 'Staged update' "$test_tmp/out" >/dev/null || fail "staged image must be visible in step output" "$(cat "$test_tmp/out")"
+grep -Fx 'brew upgrade' "$test_tmp/calls" >/dev/null || fail "later steps must still run after flatpak failure" "$(cat "$test_tmp/calls")"
+grep -Fx 'mise up' "$test_tmp/calls" >/dev/null || fail "mise must still run after flatpak failure"
+grep -Fx 'fwupdmgr update' "$test_tmp/calls" >/dev/null || fail "firmware must still run after flatpak failure"
 grep -q '^gum confirm' "$test_tmp/calls" || fail "staged image still offers reboot even when flatpak fails" "$(cat "$test_tmp/calls")"
 grep -Fx 'anarchy-shell -q anarchy.system-update clear' "$test_tmp/calls" >/dev/null ||
   fail "succeeded image step clears shell update indicator"
-pass "partial failure continues later steps, reports both image updated and flatpak failed, offers reboot, and exits non-zero"
+pass "partial failure continues later steps, offers reboot, and exits non-zero"
 
 # 3. Bootc failure still runs user tools and does not clear update indicator.
 if TEST_BOOTC_FAIL=1 TEST_MISE_UPDATE=1 run_update -y; then
   fail "bootc failure must exit non-zero"
 fi
-grep -Fx '  image: failed' "$test_tmp/out" >/dev/null || fail "image failure must be reported"
-grep -Fx '  mise: updated' "$test_tmp/out" >/dev/null || fail "later steps must still run when image fails"
+grep -Fx 'mise bun@latest installed' "$test_tmp/out" >/dev/null || fail "later steps must still run when image fails"
 ! grep -q '^anarchy-shell -q anarchy\.system-update clear$' "$test_tmp/calls" ||
   fail "failed image step must not clear shell update indicator"
 pass "image failure skips clearing indicator, still runs remaining steps, and exits non-zero"
 
 # 4. test_missing_brew_is_skipped
 TEST_PATH_PREFIX="$alt_no_brew" run_update -y || fail "update with missing brew should exit 0"
-grep -Fx '  brew: skipped' "$test_tmp/out" >/dev/null || fail "missing brew must be reported skipped" "$(cat "$test_tmp/out")"
+grep -Fx 'Homebrew is not installed; skipping Brew update.' "$test_tmp/out" >/dev/null || fail "missing brew must be reported skipped" "$(cat "$test_tmp/out")"
 pass "missing brew is skipped and update succeeds"
 
 # 5. test_staged_image_offers_reboot / test_no_staged_image_no_reboot_prompt
