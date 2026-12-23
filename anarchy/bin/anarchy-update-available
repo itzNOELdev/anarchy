@@ -25,20 +25,54 @@ if [[ -n ${ANARCHY_PATH:-} && $ANARCHY_PATH != "/usr/share/anarchy" ]]; then
   fi
 fi
 
-if anarchy-cmd-present bootc; then
-  if check_out=$(bootc upgrade --check 2>/dev/null); then
-    :
-  elif (( EUID != 0 )) && check_out=$(sudo -n bootc upgrade --check 2>/dev/null); then
-    :
+# The booted image's tracked ref, read rootlessly from its deployment origin,
+# checked against the registry with skopeo: if every layer of the published
+# image is already in the local ostree repo, nothing new is waiting. This
+# needs no sudo and no bootc; the images are public.
+ostree_root="${ANARCHY_OSTREE_ROOT:-/sysroot/ostree}"
+if anarchy-cmd-present ostree && anarchy-cmd-present skopeo; then
+  deployments=$(ostree admin status --json 2>/dev/null || true)
+  booted_checksum=$(jq -r '[.deployments[] | select(.booted == true)][0].checksum // empty' <<<"$deployments" 2>/dev/null || true)
+  stateroot=$(jq -r '[.deployments[] | select(.booted == true)][0].stateroot // empty' <<<"$deployments" 2>/dev/null || true)
+
+  ref=""
+  if [[ -n $booted_checksum && -n $stateroot ]]; then
+    origin_file=""
+    for candidate in "$ostree_root/deploy/$stateroot/deploy/$booted_checksum".*.origin; do
+      [[ -e $candidate ]] && { origin_file=$candidate; break; }
+    done
+    if [[ -n $origin_file && -r $origin_file ]]; then
+      raw_ref=$(sed -n 's/^container-image-reference=//p' "$origin_file" | head -n 1)
+      case "$raw_ref" in
+        ostree-unverified-registry:*) ref="docker://${raw_ref#ostree-unverified-registry:}" ;;
+        ostree-image-signed:docker://*) ref="${raw_ref#ostree-image-signed:}" ;;
+        ostree-unverified-image:docker://*) ref="${raw_ref#ostree-unverified-image:}" ;;
+      esac
+      if [[ -n $ref ]]; then
+        tail_part="${ref#docker://}"
+        tail_part="${tail_part##*/}"
+        [[ $tail_part == *:* || $tail_part == *@* ]] || ref="${ref}:latest"
+      fi
+    fi
+  fi
+
+  if [[ -n $ref ]]; then
+    if layers=$(timeout 20 skopeo inspect --raw "$ref" 2>/dev/null | jq -r '.layers[].digest' 2>/dev/null) && [[ -n $layers ]]; then
+      while IFS= read -r digest; do
+        hex="${digest#sha256:}"
+        if [[ ! -e $ostree_root/repo/refs/heads/ostree/container/blob/sha256_3A_$hex ]]; then
+          updates+=("Update available: $ref")
+          break
+        fi
+      done <<<"$layers"
+    else
+      check_failed=1
+    fi
   else
-    check_out=""
     check_failed=1
   fi
-  if [[ -n $check_out ]] && ! grep -qi '^no changes in ' <<<"$check_out"; then
-    while IFS= read -r line; do
-      [[ -z $line ]] || updates+=("$line")
-    done <<<"$check_out"
-  fi
+else
+  check_failed=1
 fi
 
 if (( ${#updates[@]} > 0 )); then

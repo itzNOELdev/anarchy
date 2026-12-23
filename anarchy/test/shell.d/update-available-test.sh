@@ -9,40 +9,33 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 stub_bin="$test_tmp/bin"
 git_log="$test_tmp/git.log"
-bootc_log="$test_tmp/bootc.log"
-mkdir -p "$stub_bin" "$test_tmp/home"
+skopeo_log="$test_tmp/skopeo.log"
+ostree_root="$test_tmp/ostree"
+deploy_dir="$ostree_root/deploy/default/deploy"
+blob_dir="$ostree_root/repo/refs/heads/ostree/container/blob"
+checksum="8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05"
+layer_a="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+layer_b="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+mkdir -p "$stub_bin" "$test_tmp/home" "$deploy_dir" "$blob_dir"
 
-cat >"$stub_bin/bootc" <<'SH'
+cat >"$stub_bin/ostree" <<'SH'
 #!/bin/bash
-printf '%s\n' "$*" >>"$TEST_BOOTC_LOG"
-[[ $1 == "upgrade" && ${2:-} == "--check" ]] || exit 2
-case "${TEST_BOOTC_CHECK:-current}" in
-  update)
-    printf 'Update available: ostree-image-signed:docker://ghcr.io/ferret-linux/anarchy:latest\n'
-    exit 0
-    ;;
-  current)
-    printf 'No changes in ostree-image-signed:docker://ghcr.io/ferret-linux/anarchy:latest\n'
-    exit 0
-    ;;
-  fail)
-    echo "error: network unreachable" >&2
-    exit 1
-    ;;
-esac
+[[ ${1:-} == "admin" && ${2:-} == "status" && ${3:-} == "--json" ]] || exit 1
+[[ ${TEST_OSTREE_STATUS:-ok} == "ok" ]] || exit 1
+printf '{"deployments":[{"checksum":"8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05","stateroot":"default","booted":true},{"checksum":"10b9fab65d11beeb3c307fdf091607b0f7cf4d03baf2aa7ab25fdaef71ec0806","stateroot":"default","booted":false,"rollback":true}]}\n'
 SH
-chmod +x "$stub_bin/bootc"
+chmod +x "$stub_bin/ostree"
 
-cat >"$stub_bin/sudo" <<'SH'
+cat >"$stub_bin/skopeo" <<'SH'
 #!/bin/bash
-[[ ${1:-} == "-n" ]] && shift
-if [[ ${1:-} == "bootc" ]]; then
-  shift
-  exec "$STUB_BIN/bootc" "$@"
-fi
-exit 1
+printf '%s\n' "$*" >>"$TEST_SKOPEO_LOG"
+[[ ${1:-} == "inspect" && ${2:-} == "--raw" ]] || exit 1
+[[ ${TEST_SKOPEO:-ok} == "ok" ]] || exit 1
+printf '{"layers":[{"digest":"sha256:%s"},{"digest":"sha256:%s"}]}\n' \
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" \
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 SH
-chmod +x "$stub_bin/sudo"
+chmod +x "$stub_bin/skopeo"
 
 cat >"$stub_bin/git" <<'SH'
 #!/bin/bash
@@ -70,13 +63,17 @@ esac
 SH
 chmod +x "$stub_bin/git"
 
+write_origin() {
+  printf '[origin]\ncontainer-image-reference=%s\n' "$1" >"$deploy_dir/$checksum.0.origin"
+}
+
 run_checker() {
   ANARCHY_PATH="${TEST_ANARCHY_PATH:-/usr/share/anarchy}" \
+    ANARCHY_OSTREE_ROOT="$ostree_root" \
     HOME="${TEST_HOME:-$test_tmp/home}" \
-    STUB_BIN="$stub_bin" \
+    TEST_SKOPEO_LOG="$skopeo_log" \
     TEST_GIT_LOG="$git_log" \
-    TEST_BOOTC_LOG="$bootc_log" \
-    PATH="$stub_bin:$ROOT/bin:$PATH" \
+    PATH="$stub_bin:$ROOT/bin:/usr/bin:/bin" \
     "$ROOT/bin/anarchy-update-available"
 }
 
@@ -98,41 +95,52 @@ capture_checker() {
 stdout="$test_tmp/stdout"
 stderr="$test_tmp/stderr"
 
-# 1. bootc upgrade --check reports an available image update.
-: >"$bootc_log"
-if capture_checker "$stdout" "$stderr" TEST_BOOTC_CHECK=update; then status=0; else status=$?; fi
-[[ $status -eq 0 ]] || fail "update checker exits 0 when bootc upgrade --check sees an update"
-grep -q '^Update available:' "$stdout" || fail "update checker prints bootc update line" "$(cat "$stdout")"
-grep -Fx 'upgrade --check' "$bootc_log" >/dev/null || fail "update checker calls bootc upgrade --check"
-pass "update checker uses bootc upgrade --check to detect image updates"
-
-# 2. bootc upgrade --check reports up-to-date when no changes exist.
-if capture_checker "$stdout" "$stderr" TEST_BOOTC_CHECK=current; then status=0; else status=$?; fi
-[[ $status -eq 1 ]] || fail "update checker exits 1 when image is current"
+# 1. Every layer of the published image is already in the local ostree repo.
+touch "$blob_dir/sha256_3A_$layer_a" "$blob_dir/sha256_3A_$layer_b"
+write_origin "ostree-unverified-registry:example.com/anarchy"
+if capture_checker "$stdout" "$stderr"; then status=0; else status=$?; fi
+[[ $status -eq 1 ]] || fail "update checker exits 1 when every published layer is present locally"
 grep -q '^Anarchy is up to date$' "$stdout" || fail "update checker reports up to date" "$(cat "$stdout")"
-pass "update checker exits non-zero when bootc reports no changes"
+grep -Fx 'inspect --raw docker://example.com/anarchy:latest' "$skopeo_log" >/dev/null ||
+  fail "update checker inspects the untagged ref as :latest" "$(cat "$skopeo_log")"
+pass "update checker is current when all published layers are present locally"
 
-# 3. A failed bootc check is not reported as up to date, so the bar keeps
+# 2. A layer of the published image is missing locally: an update is waiting.
+rm -f "$blob_dir/sha256_3A_$layer_b"
+if capture_checker "$stdout" "$stderr"; then status=0; else status=$?; fi
+[[ $status -eq 0 ]] || fail "update checker exits 0 when a published layer is missing locally"
+grep -Fx 'Update available: docker://example.com/anarchy:latest' "$stdout" >/dev/null ||
+  fail "update checker prints the update line" "$(cat "$stdout")"
+pass "update checker detects a published layer that is not present locally"
+
+# 3. A failed registry check is not reported as up to date, so the bar keeps
 # what it last knew.
-if capture_checker "$stdout" "$stderr" TEST_BOOTC_CHECK=fail; then status=0; else status=$?; fi
-(( status == 2 )) || fail "update checker exits 2 when bootc upgrade --check fails" "got exit $status"
+if capture_checker "$stdout" "$stderr" TEST_SKOPEO=fail; then status=0; else status=$?; fi
+(( status == 2 )) || fail "update checker exits 2 when the registry check fails" "got exit $status"
 [[ ! -s $stdout ]] || fail "update checker does not report up to date when the check fails" "$(cat "$stdout")"
 [[ -s $stderr ]] || fail "update checker says on stderr that the check failed"
-pass "update checker distinguishes a failed bootc check from up to date"
+pass "update checker distinguishes a failed registry check from up to date"
 
-if capture_checker "$stdout" "$stderr" \
-  TEST_BOOTC_CHECK=fail \
-  TEST_ANARCHY_PATH="$test_tmp/checkout" \
-  TEST_GIT_BEHIND=1; then status=0; else status=$?; fi
-(( status == 0 )) || fail "update checker still reports dev commits when the bootc check fails" "got exit $status"
-grep -Fx 'anarchy-dev-checkout 1 new commit on origin/main' "$stdout" >/dev/null ||
-  fail "update checker prints dev commits when the bootc check fails" "$(cat "$stdout")"
-pass "update checker keeps dev checkout updates when the bootc check fails"
+# 4. Signed-image origins keep their tag; local-storage origins are not
+# published updates and fail the check instead.
+write_origin "ostree-image-signed:docker://example.com/anarchy:v1"
+if capture_checker "$stdout" "$stderr"; then status=0; else status=$?; fi
+[[ $status -eq 0 ]] || fail "update checker exits 0 for a signed missing layer"
+grep -Fx 'Update available: docker://example.com/anarchy:v1' "$stdout" >/dev/null ||
+  fail "signed origin keeps its tag" "$(cat "$stdout")"
+pass "update checker handles signed-image origins"
 
-# 4. Dev checkout commits still report via git when ANARCHY_PATH != /usr/share/anarchy.
+write_origin "ostree-unverified-image:containers-storage:localhost/anarchy:v1"
+if capture_checker "$stdout" "$stderr"; then status=0; else status=$?; fi
+(( status == 2 )) || fail "containers-storage origin fails the check instead of reporting current" "got exit $status"
+pass "update checker fails closed on local-storage origins"
+
+# 5. Dev checkout commits still report via git when ANARCHY_PATH != /usr/share/anarchy,
+# and win even when the image check fails.
+write_origin "ostree-unverified-registry:example.com/anarchy"
 : >"$git_log"
+touch "$blob_dir/sha256_3A_$layer_b"
 if capture_checker "$stdout" "$stderr" \
-  TEST_BOOTC_CHECK=current \
   TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=2; then status=0; else status=$?; fi
 [[ $status -eq 0 ]] || fail "update checker exits 0 when dev checkout has new commits"
@@ -143,14 +151,12 @@ grep -Fx -- "-C $test_tmp/checkout fetch --quiet" "$git_log" >/dev/null ||
 pass "update checker detects new commits in the dev checkout"
 
 if capture_checker "$stdout" "$stderr" \
-  TEST_BOOTC_CHECK=current \
   TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=0; then status=0; else status=$?; fi
 [[ $status -eq 1 ]] || fail "update checker exits 1 when dev checkout and image are current"
 pass "update checker ignores a current dev checkout"
 
 if capture_checker "$stdout" "$stderr" \
-  TEST_BOOTC_CHECK=current \
   TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_FETCH=fail \
   TEST_GIT_BEHIND=0; then
@@ -163,7 +169,6 @@ fi
 pass "update checker distinguishes a failed dev fetch from a current checkout"
 
 if capture_checker "$stdout" "$stderr" \
-  TEST_BOOTC_CHECK=current \
   TEST_ANARCHY_PATH="$test_tmp/checkout" \
   TEST_GIT_BEHIND=1 \
   TEST_GIT_FETCH=fail; then status=0; else status=$?; fi
@@ -173,10 +178,12 @@ grep -Fx 'anarchy-dev-checkout 1 new commit on origin/main' "$stdout" >/dev/null
 [[ ! -s $stderr ]] || fail "update checker keeps git fetch failure quiet" "$(cat "$stderr")"
 pass "update checker uses cached dev state when fetching is unavailable"
 
-# 5. Unset ANARCHY_PATH does not trigger set -u unbound variable errors.
+# 6. Unset ANARCHY_PATH does not trigger set -u unbound variable errors.
+rm -f "$blob_dir/sha256_3A_$layer_b"
 status=0
-env -u ANARCHY_PATH HOME="${TEST_HOME:-$test_tmp/home}" STUB_BIN="$stub_bin" TEST_BOOTC_LOG="$bootc_log" \
-  TEST_BOOTC_CHECK=update PATH="$stub_bin:$ROOT/bin:$PATH" \
+env -u ANARCHY_PATH ANARCHY_OSTREE_ROOT="$ostree_root" HOME="${TEST_HOME:-$test_tmp/home}" \
+  TEST_SKOPEO_LOG="$skopeo_log" TEST_GIT_LOG="$git_log" \
+  PATH="$stub_bin:$ROOT/bin:/usr/bin:/bin" \
   "$ROOT/bin/anarchy-update-available" >"$stdout" 2>"$stderr" || status=$?
 [[ $status -eq 0 ]] || fail "update checker fails with unset ANARCHY_PATH" "$(cat "$stderr")"
 pass "update checker runs cleanly when ANARCHY_PATH is unset"
