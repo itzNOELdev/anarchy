@@ -52,7 +52,7 @@ mise_tool_key() {
   if [[ $ref == *@* ]]; then
     local prefix=${ref%@*}
     local suffix=${ref##*@}
-    # Scoped npm/cargo refs like npm:@openai/codex carry '@' in the package scope.
+    # Scoped npm/cargo refs like npm:@deepseek-ai/dsh carry '@' in the package scope.
     if [[ -n $prefix && $suffix != */* && $prefix != *: ]]; then
       printf '%s\n' "$prefix"
       return 0
