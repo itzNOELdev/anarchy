@@ -41,7 +41,7 @@ TOOLS=(
   tesseract yt-dlp fastfetch inxi plocate tldr tree-sitter-cli whois lazygit
   tmux luarocks uv nodejs26-bin ruby cmake fakeroot bluez-tools tailscale
   gvfs-mtp gvfs-nfs gvfs-smb bsdtar libheif-tools libxkbcommon-utils
-  util-linux-script perl-JSON-PP nodejs26-npm-bin pnpm rustup lazydocker
+  util-linux-script perl-JSON-PP nodejs26-npm-bin pnpm lazydocker
   vips vips-tools xrandr mariadb-connector-c libpq compat-lua
   herdr usage playwright-cli disktree try ssh-tpm-agent pi-coding-agent
 )
