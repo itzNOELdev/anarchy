@@ -1,11 +1,12 @@
 // The scale rouse gave a monitor, shared by the startup covers
 // (shell/startup-cover.qml and shell/services/BackgroundIntro.qml) so the
 // handoff always matches the splash. In rouse's order: its per-mode map
-// from /run/anarchy-splash/scale first, then on firmware (simpledrm) the
-// scale session wrote for a monitor at the firmware framebuffer's mode;
-// every other monitor mirrors sway's default (compute_default_scale,
-// sway/config/output.c): 2 for a mode at least 1200 px tall at over
-// 192 DPI both ways, else 1.
+// from /run/anarchy-splash/scale first (exact mode, then the "*" wildcard
+// for a monitor with a saved scale but no chosen mode), then on firmware
+// (simpledrm) the scale session wrote for a monitor at the firmware
+// framebuffer's mode; every other monitor mirrors sway's default
+// (compute_default_scale, sway/config/output.c): 2 for a mode at least
+// 1200 px tall at over 192 DPI both ways, else 1.
 
 // The mode and scale ("W H SCALE") the boot splash used while drawing on a
 // firmware framebuffer (default/splash/session), or null on native KMS.
@@ -36,6 +37,7 @@ function splashScale(monitor, firmwareSplash, scales) {
   const info = monitor.lastIpcObject
   const mapped = scales[info.width + "x" + info.height]
   if (mapped > 0) return mapped
+  if (scales["*"] > 0) return scales["*"]
   if (firmwareSplash && info.width === firmwareSplash.width && info.height === firmwareSplash.height) {
     return firmwareSplash.scale
   }
