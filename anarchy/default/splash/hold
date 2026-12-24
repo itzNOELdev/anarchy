@@ -1,22 +1,24 @@
 #!/bin/bash
 # Keeps the boot splash's last picture on its displays from the splash's stop
-# until the next compositor has taken them. A DRM device puts the console back
+# until a desktop session has taken them. A DRM device puts the console back
 # when its last file closes (drm_lastclose), which the stop would otherwise do;
 # holding a file across the gap leaves the picture for aquamarine to adopt
 # (AQ_SPLASH_ADOPT). anarchy-splash-hold.service runs this just before
 # anarchy-splash-stop.service, on a boot the anarchy-splash late hook leaves the
 # splash up for, and stops it with the display manager.
 #
-# /run/anarchy-splash-hold/adopt exists until a session takes a display: the
-# login screen and the desktop set AQ_SPLASH_ADOPT only while it does, so the
-# splash's last frame goes to whichever comes first. aquamarine adopts whatever
-# a display shows, and after the login screen that is the console
-# (docs/boot-splash.md).
+# /run/anarchy-splash-hold/adopt exists until a desktop session takes a
+# display: the login screen and the desktop set AQ_SPLASH_ADOPT only while it
+# does, so the splash's last frame goes to the login screen and then the
+# login screen's last frame to the desktop.
+# aquamarine adopts whatever a display shows (docs/boot-splash.md).
 
 set -uo pipefail
 
-# How long a compositor has from the stop to take the displays before the
-# console comes back. Hyprland takes them a second or two after it.
+# How long nobody holding the displays may pass before the console comes
+# back: from the stop until a desktop session, and from the login
+# screen's exit until the desktop session. While a session holds them
+# there is no deadline.
 cap=20
 adopt=/run/anarchy-splash-hold/adopt
 # boot-splash-hold-test.sh points these at fixtures.
@@ -73,28 +75,68 @@ drop_master() {
   ' -- "$@"
 }
 
-# Waits until logind holds every device in nodes for a session, whose
-# compositor then keeps them open, looking again on each line from fd $events,
-# for $cap seconds at most.
+# The logind pid, empty until logind starts: the holder can start in
+# parallel with it, and giving up early would silently unhold the picture.
+# Overridden by boot-splash-hold-test.sh fixtures.
+find_logind() {
+  pidof systemd-logind || true
+}
+
+# True when logind has every device in nodes open.
+logind_taken_all() {
+  local node
+  for node in "${nodes[@]}"; do
+    has_open "$logind" "$node" || return 1
+  done
+}
+
+# "<id> <class> <type>" for each logind session. Overridden by
+# boot-splash-hold-test.sh fixtures.
+session_classes() {
+  local id class type
+  for id in $(loginctl list-sessions --no-legend --no-pager 2>/dev/null | awk '{print $1}'); do
+    class=$(loginctl show-session "$id" -p Class --value 2>/dev/null)
+    type=$(loginctl show-session "$id" -p Type --value 2>/dev/null)
+    printf '%s %s %s\n' "$id" "$class" "$type"
+  done
+}
+
+# A desktop session is a user session on a graphical (wayland) seat: an
+# sshd login is class user too, but type tty, and must not count.
+desktop_session_present() {
+  session_classes | awk '$2 == "user" && $3 == "wayland" { found = 1 } END { exit !found }'
+}
+
+# Waits until a desktop session holds every device in nodes, looking again
+# on each line from fd $events (and every couple of seconds in between).
+# The login screen holding them is not enough to let go: keeping our files
+# open across its exit stops drm_lastclose from putting the blank console
+# back before the desktop session starts. The adopt file stays until the
+# desktop takes over, so both compositors adopt the picture they inherit.
 wait_for_session() {
-  local deadline=$((SECONDS + cap)) node taken
+  local grace_deadline=0 line rc
   while :; do
-    taken=()
-    for node in "${nodes[@]}"; do
-      has_open "$logind" "$node" && taken+=("$node")
-    done
-    if (( ${#taken[@]} > 0 )) && [[ -e $adopt ]]; then
-      rm -f "$adopt"
-      echo "a session has taken ${taken[*]}"
+    logind=$(find_logind)
+    if logind_taken_all; then
+      if desktop_session_present; then
+        rm -f "$adopt"
+        echo "letting go: a desktop session has every display"
+        return
+      fi
+      grace_deadline=0
+    else
+      (( grace_deadline == 0 )) && grace_deadline=$((SECONDS + cap))
+      if (( SECONDS >= grace_deadline )); then
+        rm -f "$adopt"
+        echo "letting go: no desktop session took ${nodes[*]} within $cap seconds"
+        return
+      fi
     fi
 
-    if (( ${#taken[@]} == ${#nodes[@]} )); then
-      echo "letting go: a session has every display"
-      return
-    elif (( SECONDS >= deadline )); then
-      echo "letting go: no session took ${nodes[*]} within $cap seconds"
-      return
-    elif ! read -r -t $((deadline - SECONDS)) -u "$events" _ && (( SECONDS < deadline )); then
+    rc=0
+    read -r -t 2 -u "$events" line || rc=$?
+    if (( rc == 1 )); then
+      rm -f "$adopt"
       echo "letting go: the watch on ${nodes[*]} ended"
       return
     fi
@@ -142,18 +184,11 @@ done
 drop_master "${opened[@]}" || exit 1
 
 touch "$adopt"
+# No path past here may leave the adopt file behind for a later session.
+trap 'rm -f "$adopt"' EXIT
 systemd-notify --ready
 echo "holding ${nodes[*]} for the next compositor"
 
-# anarchy-splash-hold can start in parallel with systemd-logind so it never
-# delays greetd; wait briefly here (after systemd-notify --ready) if logind
-# is still starting.
-logind=$(pidof systemd-logind || true)
-wait_i=0
-while [[ -z $logind ]] && (( wait_i < 100 )); do
-  sleep 0.05
-  logind=$(pidof systemd-logind || true)
-  wait_i=$((wait_i + 1))
-done
-[[ -n $logind ]] || exit 0
+# wait_for_session finds logind itself, bounded by the same grace cap, so
+# a slow logind start cannot silently unhold the picture.
 wait_for_session
