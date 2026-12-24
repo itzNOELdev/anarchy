@@ -32,7 +32,7 @@ ANARCHY=(
 # mpv plays video and audio, Papers reads PDFs.
 APPS=(
   ghostty foot kitty helium-drm satty imv mpv papers voxtype kde-partitionmanager
-  pika-backup voxtype-osd-gtk4 yazi zen-browser zfetch pulseaudio-utils
+  localsend_app voxtype-osd-gtk4 yazi zen-browser zfetch pulseaudio-utils
 )
 
 # What the desktop's commands call.
