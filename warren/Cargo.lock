@@ -821,7 +821,7 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "hypr-capture"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "calloop",
  "calloop-wayland-source",
@@ -837,7 +837,7 @@ dependencies = [
 
 [[package]]
 name = "hypr-input"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "calloop",
  "calloop-wayland-source",
@@ -854,7 +854,7 @@ dependencies = [
 
 [[package]]
 name = "hypr-ipc"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "rustix 1.1.4",
  "serde",
@@ -866,7 +866,7 @@ dependencies = [
 
 [[package]]
 name = "hypr-wl"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "calloop",
  "calloop-wayland-source",
@@ -1845,7 +1845,7 @@ dependencies = [
 
 [[package]]
 name = "warren"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1870,7 +1870,7 @@ dependencies = [
 
 [[package]]
 name = "warren-probe"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1894,7 +1894,7 @@ dependencies = [
 
 [[package]]
 name = "warren-proto"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "minicbor",
  "proptest",
@@ -1904,7 +1904,7 @@ dependencies = [
 
 [[package]]
 name = "warren-server"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1927,7 +1927,7 @@ dependencies = [
 
 [[package]]
 name = "warren-sw"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "openh264",
  "openh264-sys2",
@@ -1939,7 +1939,7 @@ dependencies = [
 
 [[package]]
 name = "warren-transport"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "bytes",
  "minicbor",
@@ -1952,7 +1952,7 @@ dependencies = [
 
 [[package]]
 name = "warren-va"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "pkg-config",
  "thiserror",
@@ -1961,7 +1961,7 @@ dependencies = [
 
 [[package]]
 name = "warren-vk"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "ash",
  "drm-fourcc",

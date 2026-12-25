@@ -1,5 +1,5 @@
 pelt is Anarchy's renamed copy of owe (https://github.com/omacom/owe), imported
-at v0.2.21.
+at v0.2.22.
 
 omacom licenses owe under the MIT License, as its meson.build and Arch package
 declare. Upstream ships no license file, so none is copied here; pelt is
