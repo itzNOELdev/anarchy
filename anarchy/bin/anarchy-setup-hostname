@@ -27,7 +27,12 @@ while true; do
 done
 
 old=$(uname -n)
-sudo hostnamectl set-hostname "$name"
+if [[ -t 0 ]]; then
+  sudo hostnamectl set-hostname "$name"
+else
+  # Without a terminal, hostnamectl puts polkit's password prompt on screen.
+  hostnamectl set-hostname "$name"
+fi
 new=$(uname -n)
 
 # A Chromium-based browser refuses to start on a profile whose SingletonLock, a
