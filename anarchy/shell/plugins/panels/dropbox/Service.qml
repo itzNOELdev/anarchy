@@ -42,6 +42,8 @@ Item {
   readonly property bool busy: statusProcess.running || loginProcess.running || controlProcess.running
   readonly property string helperPath: (anarchyPath || "") + "/shell/plugins/panels/dropbox/status.py"
 
+  readonly property var dropbox: ["flatpak", "run", "com.dropbox.Client"]
+
   property string _statusOutput: ""
   property string _statusError: ""
   property string _loginOutput: ""
@@ -114,16 +116,31 @@ Item {
     _loginError = ""
     _loginUrlOpened = false
     actionStatus = I18n.t("dropbox.startingLogin")
-    loginProcess.command = ["dropbox-cli", "start"]
-    loginProcess.running = true
+    if (running) {
+      // A running Dropbox that isn't linked yet prints the address to link it.
+      loginProcess.command = dropbox.concat("status")
+      loginProcess.running = true
+    } else {
+      start()
+      actionStatusTimer.restart()
+    }
+  }
+
+  // Stays in the foreground, and opens the sign-in page itself.
+  function start() {
+    Util.execArgv(["uwsm-app", "--"].concat(dropbox, "start"))
+    settleTimer.ticks = 0
+    settleTimer.restart()
   }
 
   function pause() {
-    runControl(["dropbox-cli", "stop"], 0)
+    runControl(dropbox.concat("stop"), 0)
   }
 
   function resume() {
-    runControl(["dropbox-cli", "start"], 1)
+    if (!installed || controlProcess.running) return
+    _desired = 1
+    start()
   }
 
   function toggleRunning() {

@@ -1,11 +1,13 @@
 import json
 import os
-import shutil
 import subprocess
 import sys
 import heapq
 from pathlib import Path
 
+
+APP = "com.dropbox.Client"
+APP_DIRS = (Path.home() / ".local/share/flatpak/app" / APP, Path("/var/lib/flatpak/app") / APP)
 
 PLAN_QUOTAS = {
   "basic": 2_000_000_000,
@@ -98,7 +100,7 @@ def main():
     except ValueError:
       limit = 25
 
-  dropbox_cli = shutil.which("dropbox-cli")
+  installed = any(path.is_dir() for path in APP_DIRS)
   info = read_info()
   account = dropbox_account(info)
   account_path = account.get("path") if isinstance(account.get("path"), str) else ""
@@ -108,12 +110,12 @@ def main():
 
   running = False
   status_text = "Not installed"
-  if dropbox_cli and not authenticated:
-    # `dropbox-cli status` asks an unlinked daemon for a link URL, and each ask voids the one Log in opened.
+  if installed and not authenticated:
+    # `status` asks an unlinked daemon for a link URL, and each ask voids the one Log in opened.
     running = daemon_running()
     status_text = "Waiting to be linked to a Dropbox account" if running else "Stopped"
-  elif dropbox_cli:
-    status_exit, status_output = command_output([dropbox_cli, "status"])
+  elif installed:
+    status_exit, status_output = command_output(["flatpak", "run", APP, "status"])
     status_text = status_output if status_exit == 0 and status_output else "Stopped"
     lowered = status_text.lower()
     stopped = "not running" in lowered or "isn't running" in lowered or lowered == "stopped"
@@ -126,7 +128,7 @@ def main():
   print(json.dumps({
     "ok": True,
     "statusOnly": status_only,
-    "installed": dropbox_cli is not None,
+    "installed": installed,
     "running": running,
     "authenticated": authenticated,
     "statusText": status_text,
