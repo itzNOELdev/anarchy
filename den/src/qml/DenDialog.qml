@@ -29,7 +29,21 @@ Popup {
     width: Math.min(parent ? parent.width - ui.s(48) : 400, Math.round(400 * ui.scale))
     closePolicy: Popup.CloseOnEscape
 
-    Overlay.modal: Rectangle { color: ui.alpha(ui.bg, 0.6) }
+    // Fields are reset and focused in onAboutToShow: onOpened waits for the
+    // fade, and would wipe the first letters typed into them.
+    enter: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ui.duration(150); easing.type: Easing.OutQuint }
+        NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: ui.duration(150); easing.type: Easing.OutQuint }
+    }
+    exit: Transition {
+        NumberAnimation { property: "opacity"; to: 0; duration: ui.duration(100); easing.type: Easing.OutQuint }
+        NumberAnimation { property: "scale"; to: 0.97; duration: ui.duration(100); easing.type: Easing.OutQuint }
+    }
+
+    Overlay.modal: Rectangle {
+        color: ui.alpha(ui.bg, 0.6)
+        Behavior on opacity { NumberAnimation { duration: ui.duration(120); easing.type: Easing.OutCubic } }
+    }
     background: Rectangle {
         color: ui.bg
         border.color: ui.accent
@@ -73,7 +87,7 @@ Popup {
         }
         // Tabbing to a field below the fold brings it into view.
         Connections {
-            target: dialog.opened ? win : null
+            target: dialog.visible ? win : null
             function onActiveFocusItemChanged() {
                 const item = win.activeFocusItem
                 if (!item || !bodyFlick.interactive) return

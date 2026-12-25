@@ -103,8 +103,8 @@ Item {
             border.width: chosen ? 2 : 1
             opacity: mouse.dragging ? 0.75 : 1
 
-            Behavior on x { enabled: canvas.gliding && !mouse.dragging; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-            Behavior on y { enabled: canvas.gliding && !mouse.dragging; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on x { enabled: canvas.gliding && !mouse.dragging; NumberAnimation { duration: ui.duration(180); easing.type: Easing.OutCubic } }
+            Behavior on y { enabled: canvas.gliding && !mouse.dragging; NumberAnimation { duration: ui.duration(180); easing.type: Easing.OutCubic } }
 
             Accessible.role: Accessible.Button
             Accessible.name: modelData.label

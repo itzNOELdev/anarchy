@@ -261,7 +261,7 @@ SettingsPage {
         title: preview.host ? qsTr("Apply from %1?").arg(preview.host) : qsTr("Apply from the repository?")
         acceptText: qsTr("Apply")
         canAccept: !loading && !preview.error && groups.length > 0
-        onOpened: backend.load("syncPreview")
+        onAboutToShow: backend.load("syncPreview")
         onAccepted: backend.act("sync.apply", [preview.commit || ""], ["sync", "software", "webapps", "themes", "iconSets", "plugins", "menu"])
 
         RowLayout {

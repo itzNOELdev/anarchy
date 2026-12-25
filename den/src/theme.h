@@ -11,6 +11,8 @@ class Theme : public QObject {
     Q_PROPERTY(QString accent READ accent NOTIFY changed)
     Q_PROPERTY(QString accentForeground READ accentForeground NOTIFY changed)
     Q_PROPERTY(int radius READ radius NOTIFY changed)
+    // Off with Hyprland's own animations, as Appearance turns them off.
+    Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY changed)
     Q_PROPERTY(QVariantMap colors READ colors NOTIFY changed)
     Q_PROPERTY(bool dark READ dark NOTIFY changed)
     Q_PROPERTY(int textSize READ textSize NOTIFY changed)
@@ -23,6 +25,7 @@ public:
     QString accent() const { return m_accent; }
     QString accentForeground() const;
     int radius() const { return m_radius; }
+    bool reduceMotion() const { return m_reduceMotion; }
     QVariantMap colors() const { return m_colors; }
     bool dark() const { return m_dark; }
     int textSize() const { return m_textSize; }
@@ -53,6 +56,7 @@ private:
     QTimer m_debounce;
     QString m_hyprctl;
     int m_radius = 0;
+    bool m_reduceMotion = false;
     QProcess m_roundingProcess;
     QTimer m_roundingPoll, m_roundingTimeout;
 };

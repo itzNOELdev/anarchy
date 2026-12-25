@@ -48,6 +48,8 @@ ApplicationWindow {
         // the text size picked in Anarchy.
         readonly property real scale: theme.textSize / 12
         function s(px) { return Math.round(px * scale) }
+        // Every animation runs for this long, so none do with animations off.
+        function duration(ms) { return theme.reduceMotion ? 0 : ms }
         readonly property int caption: Math.round(theme.textSize * 0.833)
         readonly property int small: Math.round(theme.textSize * 0.917)
         readonly property int body: theme.textSize

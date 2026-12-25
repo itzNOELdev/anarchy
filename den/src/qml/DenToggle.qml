@@ -40,7 +40,7 @@ Item {
         color: root.checked ? ui.selectedFill : ui.normalFill
         border.width: root.checked ? 0 : 1
         border.color: ui.normalBorder
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: ui.duration(120) } }
 
         Rectangle {
             width: root.knobSize
@@ -49,8 +49,8 @@ Item {
             x: root.checked ? track.width - width - root.knobInset : root.knobInset
             anchors.verticalCenter: parent.verticalCenter
             color: root.checked ? ui.fg : Qt.darker(ui.fg, 1.25)
-            Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on x { NumberAnimation { duration: ui.duration(120); easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: ui.duration(120) } }
         }
     }
 

@@ -27,7 +27,7 @@ Rectangle {
          : (bordered && !flat) ? ui.normalFill : "transparent"
     border.width: activeFocus || hot || (bordered && !flat) ? 1 : 0
     border.color: activeFocus ? ui.accent : hot ? ui.alpha(ui.fg, 0.25) : ui.normalBorder
-    Behavior on color { ColorAnimation { duration: 100 } }
+    Behavior on color { ColorAnimation { duration: ui.duration(100) } }
 
     activeFocusOnTab: enabled
     Keys.onReturnPressed: root.clicked()
@@ -49,9 +49,9 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             RotationAnimation on rotation {
-                running: root.spinning
+                running: root.spinning && !theme.reduceMotion
                 from: 0; to: 360
-                duration: 900
+                duration: ui.duration(900)
                 loops: Animation.Infinite
                 onRunningChanged: if (!running) icon.rotation = 0
             }

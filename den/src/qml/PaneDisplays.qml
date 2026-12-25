@@ -559,8 +559,8 @@ SettingsPage {
         rejectText: qsTr("Revert")
         closePolicy: Popup.NoAutoClose
         property int remaining: 15
-        onOpened: { remaining = 15; countdown.start() }
-        onClosed: countdown.stop()
+        onAboutToShow: { remaining = 15; countdown.start() }
+        onAboutToHide: countdown.stop()
         onAccepted: page.pending = null
         onRejected: confirm.revert()
         Timer {

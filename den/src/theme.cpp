@@ -35,11 +35,23 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl)
     connect(&m_roundingProcess, &QProcess::errorOccurred, this, [this] { m_roundingTimeout.stop(); });
     connect(&m_roundingProcess, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
         m_roundingTimeout.stop();
-        const auto value = QJsonDocument::fromJson(m_roundingProcess.readAllStandardOutput()).object().value("int");
-        if (code != 0 || status != QProcess::NormalExit || !value.isDouble() || value.toInt(-1) < 0)
+        if (code != 0 || status != QProcess::NormalExit)
             return;
-        if (value.toInt() != m_radius) {
-            m_radius = value.toInt();
+        // One JSON object per option. An answer that is missing or makes no
+        // sense leaves that option as it was.
+        int radius = m_radius;
+        bool reduceMotion = m_reduceMotion;
+        static const QRegularExpression object(R"(\{[^{}]*\})");
+        for (const auto &match : object.globalMatch(QString::fromUtf8(m_roundingProcess.readAllStandardOutput()))) {
+            const auto option = QJsonDocument::fromJson(match.captured().toUtf8()).object();
+            if (option.value("option").toString() == "animations:enabled")
+                reduceMotion = !option.value("bool").toBool(!reduceMotion);
+            else
+                radius = option.value("int").toInt(-1) < 0 ? radius : option.value("int").toInt();
+        }
+        if (radius != m_radius || reduceMotion != m_reduceMotion) {
+            m_radius = radius;
+            m_reduceMotion = reduceMotion;
             emit changed();
         }
     });
@@ -60,7 +72,7 @@ Theme::~Theme() {
 void Theme::refreshRounding() {
     if (m_hyprctl.isEmpty() || m_roundingProcess.state() != QProcess::NotRunning)
         return;
-    m_roundingProcess.start(m_hyprctl, {"-j", "getoption", "decoration:rounding"});
+    m_roundingProcess.start(m_hyprctl, {"-j", "--batch", "getoption decoration:rounding ; getoption animations:enabled"});
     m_roundingTimeout.start();
 }
 

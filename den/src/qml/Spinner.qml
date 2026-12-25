@@ -11,9 +11,9 @@ Text {
     font.pixelSize: ui.icon
     textFormat: Text.PlainText
     RotationAnimation on rotation {
-        running: spinner.running && spinner.visible
+        running: spinner.running && spinner.visible && !theme.reduceMotion
         from: 0; to: 360
-        duration: 900
+        duration: ui.duration(900)
         loops: Animation.Infinite
     }
 }

@@ -81,7 +81,7 @@ ScrollView {
         id: scrollAnimation
         target: page.flick
         property: "contentY"
-        duration: 160
+        duration: ui.duration(160)
         easing.type: Easing.OutCubic
     }
 

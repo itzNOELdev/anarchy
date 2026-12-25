@@ -95,7 +95,7 @@ SettingsPage {
         property var connection: ({ name: "", uuid: "" })
         title: qsTr("Sign in to “%1”").arg(connection.name)
         acceptText: qsTr("Save")
-        onOpened: { user.text = ""; password.text = ""; user.forceActiveFocus() }
+        onAboutToShow: { user.text = ""; password.text = ""; Qt.callLater(function() { user.forceActiveFocus() }) }
         onAccepted: backend.act("vpn.credentials", [connection.uuid, user.text, password.text], ["vpn"])
         Text {
             Layout.fillWidth: true

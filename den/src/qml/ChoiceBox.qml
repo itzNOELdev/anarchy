@@ -93,11 +93,23 @@ ComboBox {
         width: Math.max(box.width, Math.min(box.maxWidth + ui.s(60), Math.round(380 * ui.scale)))
         implicitHeight: menuColumn.implicitHeight + 2
         padding: 1
-        // Opens at the current choice, not at the top of a long list.
-        onOpened: {
+        transformOrigin: Popup.Top
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ui.duration(150); easing.type: Easing.OutQuint }
+            NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: ui.duration(150); easing.type: Easing.OutQuint }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; to: 0; duration: ui.duration(100); easing.type: Easing.OutQuint }
+            NumberAnimation { property: "scale"; to: 0.97; duration: ui.duration(100); easing.type: Easing.OutQuint }
+        }
+        // Opens at the current choice, not at the top of a long list, and takes
+        // the keyboard before the fade is over.
+        onAboutToShow: {
             filter.text = ""
-            if (box.currentIndex >= 0) list.positionViewAtIndex(box.currentIndex, ListView.Center)
-            if (box.filterable) filter.forceActiveFocus()
+            Qt.callLater(function() {
+                if (box.currentIndex >= 0) list.positionViewAtIndex(box.currentIndex, ListView.Center)
+                if (box.filterable) filter.forceActiveFocus()
+            })
         }
         contentItem: Column {
             id: menuColumn

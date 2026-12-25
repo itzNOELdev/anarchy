@@ -29,8 +29,8 @@ ScrollBar {
             height: bar.orientation === Qt.Vertical ? parent.height : (wide ? ui.s(8) : ui.s(4))
             radius: Math.min(width, height) / 2
             color: bar.pressed ? ui.alpha(ui.fg, 0.55) : wide ? ui.alpha(ui.fg, 0.4) : ui.alpha(ui.fg, 0.22)
-            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-            Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: ui.duration(120); easing.type: Easing.OutCubic } }
+            Behavior on height { NumberAnimation { duration: ui.duration(120); easing.type: Easing.OutCubic } }
         }
     }
     background: Item {}

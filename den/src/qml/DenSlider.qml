@@ -41,6 +41,6 @@ Slider {
         border.color: ui.bg
         border.width: Math.max(1, ui.s(2))
         scale: slider.hovered || slider.pressed || slider.activeFocus ? 1.15 : 1
-        Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: ui.duration(110); easing.type: Easing.OutCubic } }
     }
 }

@@ -180,7 +180,7 @@ SettingsPage {
         property string ssid
         title: qsTr("Join “%1”").arg(ssid)
         acceptText: qsTr("Join")
-        onOpened: { password.text = ""; password.forceActiveFocus() }
+        onAboutToShow: { password.text = ""; Qt.callLater(function() { password.forceActiveFocus() }) }
         onAccepted: backend.act("wifi.connect", [ssid, password.text], ["wifi"], "wifi")
         DenField {
             id: password
@@ -196,7 +196,7 @@ SettingsPage {
         title: qsTr("Join a hidden network")
         acceptText: qsTr("Join")
         readonly property bool secured: security.currentIndex > 0
-        onOpened: { hiddenName.text = ""; hiddenPassword.text = ""; security.currentIndex = 1; hiddenName.forceActiveFocus() }
+        onAboutToShow: { hiddenName.text = ""; hiddenPassword.text = ""; security.currentIndex = 1; Qt.callLater(function() { hiddenName.forceActiveFocus() }) }
         onAccepted: backend.act("wifi.connectHidden", [hiddenName.text.trim(), secured ? hiddenPassword.text : ""], ["wifi"], "wifi")
         DenField {
             id: hiddenName

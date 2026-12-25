@@ -2635,6 +2635,14 @@ private slots:
         QCOMPARE(theme.radius(), 0);
         writeText(response, "{\"int\":6}");
         QTRY_COMPARE(theme.radius(), 6);
+        QVERIFY(!theme.reduceMotion());
+        writeText(response, "{\"option\": \"decoration:rounding\", \"int\": 4}\n\n\n{\"option\": \"animations:enabled\", \"bool\": false}\n");
+        QTRY_COMPARE(theme.radius(), 4);
+        QVERIFY(theme.reduceMotion());
+        // An unreadable answer changes neither.
+        writeText(response, "{\"option\": \"decoration:rounding\", \"int\": 5}\nno such option\n");
+        QTRY_COMPARE(theme.radius(), 5);
+        QVERIFY(theme.reduceMotion());
     }
 
     void translatorShowsEnglishPluralForms() {
