@@ -10,6 +10,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/home" "$tmp/work"
 printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$LOG"\n' >"$tmp/bin/systemd-run"
 cp "$tmp/bin/systemd-run" "$tmp/bin/anarchy-notification-send"
+cp "$tmp/bin/systemd-run" "$tmp/bin/localsend"
 chmod +x "$tmp/bin/"*
 
 share() {
