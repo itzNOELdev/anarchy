@@ -1708,7 +1708,7 @@ Panel {
           PanelHero {
             id: hero
             width: parent.width
-            title: root.setupShown ? root.addProviderEntry.providerName
+            title: root.setupShown && root.addProviderEntry ? root.addProviderEntry.providerName
               : root.picking || root.addStage === "more" ? (root.blankSlate ? Commons.I18n.t("agents.setUpTitle") : Commons.I18n.t("agents.addTitle"))
               : Commons.I18n.t("agents.title")
             meta: root.heroPhrase
@@ -1892,7 +1892,7 @@ Panel {
       ProviderIcon {
         visible: !choice.entry.more
         anchors.horizontalCenter: parent.horizontalCenter
-        provider: choice.entry
+        provider: choice.entry.more ? null : choice.entry
         size: Style.font.display * 1.6
         scale: choice.hasCursor ? 1.08 : 1.0
         Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutQuad } }
@@ -2014,7 +2014,7 @@ Panel {
             anchors.left: parent.left
             anchors.leftMargin: Style.space(8)
             anchors.verticalCenter: parent.verticalCenter
-            provider: moreRow.modelData
+            provider: moreRow.modelData.opencode ? null : moreRow.modelData
           }
 
           Text {
