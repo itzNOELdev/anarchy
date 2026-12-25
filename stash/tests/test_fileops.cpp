@@ -958,6 +958,41 @@ private slots:
         QTRY_VERIFY(ops.busy().isEmpty());
     }
 
+    void runFileRunsExecutablesOnly()
+    {
+        QTemporaryDir dir;
+        const QString script = dir.filePath("hello.sh");
+        write(script, "#!/bin/sh\nprintf ran > ran.txt\n");
+        FileOps ops;
+        QSignalSpy failed(&ops, &FileOps::failed);
+
+        // Not executable, so nothing runs and the failure says why.
+        ops.runFile(script);
+        QCOMPARE(failed.count(), 1);
+        QVERIFY(failed.at(0).at(0).toString().contains("isn't executable"));
+        QVERIFY(!QFile::exists(dir.filePath("ran.txt")));
+
+        // Made executable, it runs in its own folder.
+        ops.setExecutable({script}, true);
+        ops.runFile(script);
+        QTRY_VERIFY(QFile::exists(dir.filePath("ran.txt")));
+        QCOMPARE(failed.count(), 1);
+
+        // In a terminal, xdg-terminal-exec is asked to hold the window open.
+        const QString bin = dir.filePath("bin");
+        QVERIFY(QDir().mkpath(bin));
+        const QString stub = bin + "/xdg-terminal-exec";
+        write(stub, ("#!/bin/sh\nprintf '%s\\n' \"$@\" > \"" + dir.filePath("term-args") + "\"\n").toUtf8());
+        QVERIFY(QFile(stub).setPermissions(QFileDevice::WriteOwner | QFileDevice::ExeOwner | QFileDevice::ReadOwner));
+        const auto path = pathAt(bin);
+        ops.runFileInTerminal(script);
+        QTRY_VERIFY(QFile::exists(dir.filePath("term-args")));
+        QFile args(dir.filePath("term-args"));
+        QVERIFY(args.open(QIODevice::ReadOnly));
+        QCOMPARE(QString::fromUtf8(args.readAll()).split('\n', Qt::SkipEmptyParts),
+                 QStringList({"--dir=" + dir.path(), "--hold", "--", script}));
+    }
+
     // Copies and moves asked for while one is under way wait their turn,
     // rather than being refused. What waits says what it will do, and is
     // let go of on its own or all at once; the work under way carries on.

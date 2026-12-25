@@ -1770,6 +1770,7 @@ private slots:
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
+        engine.evaluate("var runState = false; var entryCalls = []");
         const QJSValue fileOps = engine.evaluate(R"(({
             inTrash: () => false,
             appsFor: (path, mime) => mime === "text/plain"
@@ -1777,8 +1778,11 @@ private slots:
                 : [],
             undoName: "",
             canPaste: false, shiftHeld: () => false, canBurn: () => false,
-            burnTargets: () => [], canSetExecutable: () => false, executable: () => false,
-            canExtract: () => false, openWith: () => {}, defaultAppName: () => "", open: () => {}
+            burnTargets: () => [], canSetExecutable: () => runState, executable: () => runState,
+            canExtract: () => false, openWith: () => {}, defaultAppName: () => "", open: () => {},
+            openTerminal: p => entryCalls.push(["terminal", p]),
+            runFile: p => entryCalls.push(["run", p]),
+            runFileInTerminal: p => entryCalls.push(["run-terminal", p])
         }))");
         const QJSValue backend = engine.evaluate("({ path: '/home/x', details: {}, folder: { showHidden: false } })");
         const QJSValue plugins = engine.evaluate("({ actionsFor: () => [] })");
@@ -1815,6 +1819,10 @@ private slots:
                                 for (let j = 0; j < entry.subMenu.count; ++j)
                                     if (entry.subMenu.itemAt(j).text === "Other Application…")
                                         entry.subMenu.itemAt(j).triggered()
+                            if (target.triggerRun)
+                                for (let j = 0; j < entry.subMenu.count; ++j)
+                                    if (entry.subMenu.itemAt(j).text === "Run")
+                                        entry.subMenu.itemAt(j).triggered()
                         }
                     }
                     menu.close()
@@ -1827,19 +1835,33 @@ private slots:
         auto *window = qobject_cast<QQuickWindow *>(root.get());
         QVERIFY(window);
         QVERIFY(QTest::qWaitForWindowExposed(window));
-        const auto other = [&](const QString &path, bool isDir, const QString &mime, bool trigger) {
+        const auto other = [&](const QString &path, bool isDir, const QString &mime, bool trigger,
+                               bool run = false, bool triggerRun = false) {
+            engine.evaluate(run ? "runState = true" : "runState = false");
             QVariant found;
             const QVariant target = QVariantMap{{"path", path}, {"name", QFileInfo(path).fileName()},
-                                                {"isDir", isDir}, {"mime", mime}, {"trigger", trigger}};
+                                                {"isDir", isDir}, {"mime", mime}, {"trigger", trigger},
+                                                {"triggerRun", triggerRun}};
             QMetaObject::invokeMethod(root.get(), "other", Q_RETURN_ARG(QVariant, found), Q_ARG(QVariant, target));
             return found.toMap();
         };
 
-        // File with claiming apps: apps appear above the separator and Other Application….
+        // File with claiming apps: apps appear above the separator, then the
+        // terminal entry (a file does not run, so no Run), then Other Application….
         const QVariantMap textFound = other("/home/x/notes.txt", false, "text/plain", false);
         QVERIFY(textFound.value("shown").toBool());
         QCOMPARE(textFound.value("items").toStringList(),
-                 QStringList({"Alpha (default)", "Beta", "", "Other Application…"}));
+                 QStringList({"Alpha (default)", "Beta", "", "Open in Terminal", "", "Other Application…"}));
+
+        // An executable file also runs, in a terminal or plain; Run calls it.
+        const QVariantMap exeFound = other("/home/x/run.sh", false, "text/plain", false, true);
+        QCOMPARE(exeFound.value("items").toStringList(),
+                 QStringList({"Alpha (default)", "Beta", "", "Open in Terminal", "Run in Terminal", "Run", "",
+                              "Other Application…"}));
+        other("/home/x/run.sh", false, "text/plain", false, true, true);
+        const QVariantList calls = engine.evaluate("entryCalls").toVariant().toList();
+        QCOMPARE(calls.size(), 1);
+        QCOMPARE(calls.first().toList(), QVariantList({QString("run"), QString("/home/x/run.sh")}));
 
         // Folder with no claiming apps: separator stays hidden and Other Application… is offered.
         const QVariantMap dirFound = other("/home/x/project", true, "inode/directory", false);

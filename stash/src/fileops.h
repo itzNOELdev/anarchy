@@ -193,6 +193,12 @@ public:
     // Makes the app what the file's type opens with from now on.
     Q_INVOKABLE void setDefaultApp(const QString &path, const QString &appId);
     Q_INVOKABLE void openTerminal(const QString &folder);
+    // Runs `path` itself, detached in its folder: an executable's own entry,
+    // for files no installed app claims (a downloaded binary, a script).
+    Q_INVOKABLE void runFile(const QString &path);
+    // Runs `path` in the default terminal, held open when it ends so its
+    // output stays readable.
+    Q_INVOKABLE void runFileInTerminal(const QString &path);
 
     // Drives, through udisks (see Disks). The disk a drive mounted at
     // `root` is on, for its menu and the format dialog: {id, title, label},

@@ -2889,6 +2889,37 @@ void FileOps::openTerminal(const QString &folder) {
         emit failed(tr("Couldn't start a terminal: xdg-terminal-exec isn't installed."));
 }
 
+void FileOps::runFile(const QString &path) {
+    if (const QString problem = linkProblem(path); !problem.isEmpty()) {
+        emit failed(problem);
+        return;
+    }
+    const QFileInfo info(path);
+    if (info.isDir() || !info.isExecutable()) {
+        emit failed(tr("Couldn't run %1: it isn't executable.").arg(info.fileName()));
+        return;
+    }
+    if (!QProcess::startDetached(path, {}, info.absolutePath()))
+        emit failed(tr("Couldn't run %1.").arg(info.fileName()));
+}
+
+void FileOps::runFileInTerminal(const QString &path) {
+    if (const QString problem = linkProblem(path); !problem.isEmpty()) {
+        emit failed(problem);
+        return;
+    }
+    const QFileInfo info(path);
+    if (info.isDir() || !info.isExecutable()) {
+        emit failed(tr("Couldn't run %1: it isn't executable.").arg(info.fileName()));
+        return;
+    }
+    // --hold keeps the terminal (where it honours it) after the program
+    // ends, so a failure that prints and exits stays readable.
+    const QStringList args{"--dir=" + info.absolutePath(), "--hold", "--", path};
+    if (!QProcess::startDetached("xdg-terminal-exec", args, info.absolutePath()))
+        emit failed(tr("Couldn't start a terminal: xdg-terminal-exec isn't installed."));
+}
+
 QVariantMap FileOps::driveAt(const QString &root) const {
     for (const Disk &disk : Disks::instance()->list())
         if (disk.mounts.contains(root) && Disks::fit(disk, 0) == Disks::Fits)

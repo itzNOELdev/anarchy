@@ -1,7 +1,8 @@
 import QtQuick
 
-// The right-click menu. On an item: Open, Open With (each app that can, and
-// any other that takes a file or a folder), Preview, Rename, Duplicate,
+// The right-click menu. On an item: Open, Open With (each app that can,
+// terminal and running entries, and any other that takes a file or a
+// folder), Preview, Rename, Duplicate,
 // Copy, Cut, Paste Into, Copy Path, Compress, Extract (for archives), Make
 // Executable (for one's own files), Burn (for disk images), plugins' own
 // actions for it, Share (whatever plugins offer for it), Pin, Terminal,
@@ -65,6 +66,17 @@ StashMenu {
     // whether they all run now, asked as the menu opens.
     property bool canRun: false
     property bool runs: false
+    // Open With's terminal and running entries: a terminal in a file's
+    // folder, and running an executable itself (in a terminal, or plain).
+    // A folder already has Open Terminal Here in the menu itself, and
+    // terminals say they open nothing, so they stand here as plain entries
+    // rather than as apps. Running is only offered once a file runs.
+    readonly property bool canOpenInTerminal: forItem && forFiles && !forFolder && !trashView
+    readonly property bool canRunFile: canRun && runs && !forFolder
+    // The folder a file's terminal entries work in.
+    readonly property string targetFolder: !forItem ? folder
+        : forFolder ? target.path
+        : target.path.slice(0, target.path.lastIndexOf("/")) || "/"
 
     // Opens at the pointer (`at`, in the window), or (from the keyboard,
     // Alt+Return) beside the item it's about. When opened via Shift+F10,
@@ -148,9 +160,26 @@ StashMenu {
             onObjectAdded: (index, object) => openWithMenu.insertItem(index, object)
             onObjectRemoved: (index, object) => openWithMenu.removeItem(object)
         }
-        // The rest of what's installed, for a type an app doesn't claim but
-        // can still read, or one no app claims at all.
+        // Terminal and running entries, then the rest of what's installed,
+        // for a type an app doesn't claim but can still read, or one no app
+        // claims at all.
         MenuLine { shown: fileMenu.apps.length > 0 }
+        StashMenuItem {
+            shown: fileMenu.canOpenInTerminal
+            text: qsTr("Open in Terminal")
+            onTriggered: fileOps.openTerminal(fileMenu.targetFolder)
+        }
+        StashMenuItem {
+            shown: fileMenu.canRunFile
+            text: qsTr("Run in Terminal")
+            onTriggered: fileOps.runFileInTerminal(fileMenu.target.path)
+        }
+        StashMenuItem {
+            shown: fileMenu.canRunFile
+            text: qsTr("Run")
+            onTriggered: fileOps.runFile(fileMenu.target.path)
+        }
+        MenuLine { shown: fileMenu.canOpenInTerminal || fileMenu.canRunFile }
         StashMenuItem {
             text: qsTr("Other Application…")
             onTriggered: fileMenu.openWithRequested(fileMenu.target.path, fileMenu.targetMime)
