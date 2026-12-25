@@ -732,11 +732,11 @@ applications="$HOME/.local/share/applications"
 mkdir -p "$applications"
 touch "$applications/anarchy-agent-codex.desktop"
 printf '%s\n' codex >"$agent_file"
-"$ROOT/default/anarchy/installers/ai-cli-codex.sh" remove
+"$ROOT/bin/anarchy-software" remove codex >/dev/null
 [[ ! -e $agent_file ]] || fail "removing the default agent's CLI clears the default"
 [[ ! -e $applications/anarchy-agent-codex.desktop ]] || fail "removing an agent's CLI removes its launcher"
 printf '%s\n' claude >"$agent_file"
-"$ROOT/default/anarchy/installers/ai-cli-codex.sh" remove
+"$ROOT/bin/anarchy-software" remove codex >/dev/null
 [[ $(<"$agent_file") == "claude" ]] || fail "removing another agent's CLI keeps the default"
 pass "removing an agent's CLI clears its launcher and a default it held"
 
@@ -751,7 +751,7 @@ ANARCHY_TEST_MISSING_COMMAND=claude anarchy-agent </dev/null >/dev/null 2>&1
 [[ ! -s $launch_log ]] || fail "a claude that isn't installed opens no window before it is"
 pass "launching an agent whose CLI isn't installed installs it, then opens it"
 
-# Antigravity CLI's installer sets altScreenMode="always" without overwriting
+# Antigravity CLI's setup sets altScreenMode="always" without overwriting
 # user choices and writes through a symlinked dotfiles settings file.
 agy_bin="$test_tmp/agy-bin"
 mkdir -p "$agy_bin" "$test_tmp/agy-fresh" "$test_tmp/agy-theirs/.gemini/antigravity-cli" \
@@ -764,15 +764,15 @@ printf '{"trustedWorkspaces": ["/work"]}\n' >"$test_tmp/agy-linked/dotfiles/agy-
 ln -s "$test_tmp/agy-linked/dotfiles/agy-settings.json" "$test_tmp/agy-linked/.gemini/antigravity-cli/settings.json"
 for home in agy-fresh agy-theirs agy-linked; do
   HOME="$test_tmp/$home" ANARCHY_PATH="$ROOT" PATH="$agy_bin:$ROOT/bin:/usr/bin:/bin" \
-    "$ROOT/default/anarchy/installers/ai-cli-agy.sh" install || fail "ai-cli-agy.sh configures agy in $home"
+    "$ROOT/bin/anarchy-agent-settings-agy" || fail "anarchy-agent-settings-agy configures agy in $home"
 done
 [[ $(jq -c '.altScreenMode' "$test_tmp/agy-fresh/.gemini/antigravity-cli/settings.json") == '"always"' ]] ||
-  fail "anarchy-install-ai-cli-agy enables altScreenMode by default"
+  fail "anarchy-agent-settings-agy enables altScreenMode by default"
 [[ $(jq -c '[.trustedWorkspaces, .altScreenMode]' "$test_tmp/agy-theirs/.gemini/antigravity-cli/settings.json") == '[["/work"],"default"]' ]] ||
-  fail "anarchy-install-ai-cli-agy keeps a user's own altScreenMode choice"
+  fail "anarchy-agent-settings-agy keeps a user's own altScreenMode choice"
 [[ -L $test_tmp/agy-linked/.gemini/antigravity-cli/settings.json && $(jq -c '[.trustedWorkspaces, .altScreenMode]' "$test_tmp/agy-linked/dotfiles/agy-settings.json") == '[["/work"],"always"]' ]] ||
-  fail "anarchy-install-ai-cli-agy merges defaults through a symlinked settings file"
-pass "anarchy-install-ai-cli-agy sets altScreenMode without overwriting user choices"
+  fail "anarchy-agent-settings-agy merges defaults through a symlinked settings file"
+pass "anarchy-agent-settings-agy sets altScreenMode without overwriting user choices"
 
 # Packaged Bun x64 agents require SSE4.2 + POPCNT (Nehalem). Pre-SSE4.2 CPUs
 # fail cleanly before installing or launching, while Nehalem/Ivy Bridge,
@@ -846,10 +846,10 @@ run_penryn() {
     PATH="$x86_bin:$cpu_mock:$ROOT/bin:/usr/bin:/bin" "$@"
 }
 
-err=$(run_penryn "$ROOT/default/anarchy/installers/ai-cli-claude.sh" install 2>&1) &&
-  fail "ai-cli-claude.sh install must fail on Penryn"
-[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "ai-cli-claude.sh error mismatch" "$err"
-[[ ! -s $cpu_pkg_log ]] || fail "ai-cli-claude.sh must not install on unsupported CPU"
+err=$(run_penryn "$ROOT/bin/anarchy-software" install claude 2>&1) &&
+  fail "installing claude must fail on Penryn"
+[[ $err == *"SSE4.2 and POPCNT"* ]] || fail "installing claude on Penryn error mismatch" "$err"
+[[ ! -s $cpu_pkg_log ]] || fail "claude must not install on unsupported CPU"
 
 err=$(run_penryn "$ROOT/bin/anarchy-default-agent" --select claude 2>&1) &&
   fail "anarchy-default-agent --select claude must fail on Penryn"
@@ -860,7 +860,7 @@ err=$(run_penryn "$ROOT/bin/anarchy-agent" --agent opencode 2>&1) &&
   fail "anarchy-agent --agent opencode must fail on Penryn"
 [[ $err == *"SSE4.2 and POPCNT"* ]] || fail "anarchy-agent --agent opencode error mismatch" "$err"
 [[ ! -s $cpu_term_log ]] || fail "anarchy-agent must not open floating terminal on unsupported CPU"
-pass "ai-cli installer, default-agent, and agent fail cleanly on Penryn without installing"
+pass "anarchy-software, default-agent, and agent fail cleanly on Penryn without installing"
 
 cpu_user_bin="$cpu_home/.local/bin"
 mkdir -p "$cpu_user_bin"
@@ -873,7 +873,7 @@ run_penryn_user() {
     PATH="$cpu_user_bin:$x86_bin:$cpu_mock:$ROOT/bin:/usr/bin:/bin" "$@"
 }
 
-run_penryn_user "$ROOT/default/anarchy/installers/ai-cli-claude.sh" detect ||
+run_penryn_user "$ROOT/bin/anarchy-software" detect claude ||
   fail "user-installed claude in ~/.local/bin must pass detect on Penryn"
 run_penryn_user "$ROOT/bin/anarchy-default-agent" --installed pi ||
   fail "user-installed pi in ~/.local/bin must pass --installed on Penryn"
@@ -895,16 +895,18 @@ err=$(HOME="$cpu_home" ANARCHY_PATH="$ROOT" ANARCHY_CPUINFO_PATH="$ivybridge" \
   fail "selecting missing Pi should explain why without opening a terminal" "$err"
 pass "missing Pi never opens an installation terminal"
 
-# Missing mise and a failed npm install must explain themselves instead of
+# Missing mise and a failed mise install must explain themselves instead of
 # leaving the user with a bare "unavailable" or a raw mise trace.
 cli_fail_bin="$test_tmp/cli-fail-bin"
 mkdir -p "$cli_fail_bin"
 ln -s "$(type -P bash)" "$cli_fail_bin/bash"
-ln -s "$(type -P dirname)" "$cli_fail_bin/dirname"
+for command in jq grep; do
+  ln -s "$(type -P "$command")" "$cli_fail_bin/$command"
+done
 printf '#!/bin/bash\nexit 0\n' >"$cli_fail_bin/anarchy-agent-cpu-supported"
 chmod +x "$cli_fail_bin/anarchy-agent-cpu-supported"
 
-err=$(HOME="$cpu_home" PATH="$cli_fail_bin" "$ROOT/default/anarchy/installers/ai-cli-claude.sh" install 2>&1) &&
+err=$(HOME="$cpu_home" PATH="$cli_fail_bin" "$ROOT/bin/anarchy-software" install claude 2>&1) &&
   fail "claude install must fail when mise is missing"
 [[ $err == *"mise is required"* && $err == *"mise.jdx.dev"* ]] ||
   fail "a missing mise must explain how to get it" "$err"
@@ -912,16 +914,16 @@ pass "a missing mise explains how to install the AI CLI"
 
 printf '#!/bin/bash\nexit 1\n' >"$cli_fail_bin/mise"
 chmod +x "$cli_fail_bin/mise"
-err=$(HOME="$cpu_home" PATH="$cli_fail_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/default/anarchy/installers/ai-cli-codex.sh" install 2>&1) &&
+err=$(HOME="$cpu_home" PATH="$cli_fail_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/bin/anarchy-software" install codex 2>&1) &&
   fail "codex install must fail when mise use fails"
-[[ $err == *"Could not install codex"* && $err == *"npm registry"* ]] ||
+[[ $err == *"Could not install Codex"* && $err == *"Check your network"* ]] ||
   fail "a failed mise install must say what to check next" "$err"
-pass "a failed mise install explains the npm route"
+pass "a failed mise install says what to check next"
 
 printf '#!/bin/bash\nexit 0\n' >"$cli_fail_bin/mise"
 printf '#!/bin/bash\nexit 1\n' >"$cli_fail_bin/anarchy-agent-account-dispatch"
 chmod +x "$cli_fail_bin/mise" "$cli_fail_bin/anarchy-agent-account-dispatch"
-err=$(HOME="$cpu_home" PATH="$cli_fail_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/default/anarchy/installers/ai-cli-codex.sh" install 2>&1) ||
+err=$(HOME="$cpu_home" PATH="$cli_fail_bin:$ROOT/bin:/usr/bin:/bin" "$ROOT/bin/anarchy-software" install codex 2>&1) ||
   fail "a failed account integration must not fail the install"
 [[ $err == *"account switching could not be set up"* ]] ||
   fail "a failed account integration must be visible" "$err"

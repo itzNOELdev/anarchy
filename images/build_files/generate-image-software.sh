@@ -68,6 +68,8 @@ trap 'rm -f "$matched_file"' EXIT
 while IFS=$'\x1f' read -r id ref; do
   [[ -n ${skipped[$id]:-} ]] && continue
   declare -A found=()
+  # An entry made of several tools matches by its id alone: a runtime another
+  # package pulled in, such as erlang, doesn't make Elixir installed.
   # Candidate names from the catalog fields: the id, the ref, the ref with a
   # mise "@version" stripped, and that stripped ref's last dotted component
   # (the Flatpak app's short name, e.g. code in com.visualstudio.code).
@@ -88,7 +90,7 @@ while IFS=$'\x1f' read -r id ref; do
   (( ${#found[@]} > 0 )) || continue
   pkgs=$(printf '%s\n' "${!found[@]}" | sort | jq -R . | jq -sc .)
   jq -n --arg id "$id" --argjson pkgs "$pkgs" '{($id): $pkgs}' >>"$matched_file"
-done < <(jq -r '.[] | [.id, (.ref // .id)] | join("\u001f")' "$catalog")
+done < <(jq -r '.[] | .id as $id | [$id, (.ref // $id | if type == "array" then $id else . end)] | join("\u001f")' "$catalog")
 
 mkdir -p "$DEST"
 if [[ -s $matched_file ]]; then

@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# anarchy:summary=Point Helix at the current Anarchy theme
+# anarchy:hidden=true
+
+set -euo pipefail
+
+# The theme is a link to the current one, so a theme switch only has to reload
+# Helix (anarchy-restart-helix). Installing Helix runs this once.
+theme="$HOME/.local/state/anarchy/current/theme/helix.toml"
+config_dir="$HOME/.config/helix"
+
+mkdir -p "$config_dir/themes"
+ln -sf "$theme" "$config_dir/themes/anarchy.toml"
+if [[ ! -f $config_dir/config.toml ]]; then
+  printf 'theme = "anarchy"\n' >"$config_dir/config.toml"
+fi
+[[ -e $theme ]] || anarchy-theme-refresh || true

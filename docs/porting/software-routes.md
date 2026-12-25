@@ -6,17 +6,17 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 
 | Option | Today (Arch) | Route |
 | --- | --- | --- |
-| Claude Code CLI | `claude-code` | Installer: `ai-cli-claude.sh` → Mise `claude@latest` |
-| Codex CLI | `openai-codex` | Installer: `ai-cli-codex.sh` → Mise `codex@latest` |
-| OpenCode CLI | `opencode` | Installer: `ai-cli-opencode.sh` → Mise `opencode@latest` |
+| Claude Code CLI | `claude-code` | Mise `claude@latest` |
+| Codex CLI | `openai-codex` | Mise `codex@latest` |
+| OpenCode CLI | `opencode` | Mise `opencode@latest` |
 | GitHub Copilot CLI | `github-copilot-cli` | Mise `copilot@latest` |
 | Crush | `crush-bin` | Mise `crush@latest` |
-| Cursor Agent | `cursor-cli` | Installer: `ai-cli-common.sh` → Mise `cursor-agent@latest` |
-| Amp CLI | `amp-cli` | Installer: `ai-cli-common.sh` → Mise `amp@latest` |
+| Cursor Agent | `cursor-cli` | Mise `cursor-agent@latest` |
+| Amp CLI | `amp-cli` | Mise `amp@latest` |
 | Qwen Code | `qwen-code` | Mise `qwen-code@latest` |
-| Kilo Code CLI | `kilocode-cli` | Installer: `ai-cli-common.sh` → curl `https://kilo.ai/cli/install` |
-| Kimi Code | `kimi-code` | Installer: `ai-cli-common.sh` → curl `https://code.kimi.com/kimi-code/install.sh` |
-| Grok CLI, Antigravity CLI (agy), Muse, Oh My Pi (omp), OpenRouter Ori, DeepSeek dsh, MiniMax Code, Freebuff, Devin CLI | Omarchy/AUR packages | Installer: `ai-cli-common.sh` (each upstream's mise package or installer script) *verify* |
+| Kilo Code CLI | `kilocode-cli` | Installer: `ai-cli.sh` → curl `https://kilo.ai/cli/install` |
+| Kimi Code | `kimi-code` | Installer: `ai-cli.sh` → curl `https://code.kimi.com/kimi-code/install.sh` |
+| Grok CLI, Antigravity CLI (agy), Muse, Oh My Pi (omp), OpenRouter Ori, DeepSeek dsh, MiniMax Code, Freebuff, Devin CLI | Omarchy/AUR packages | Mise, or Installer: `ai-cli.sh` for Grok, Ori, MiniMax Code and Devin *verify* |
 | ChatGPT/Codex desktop, Claude desktop, Hermes, Herdr, OpenClaw, T3 Code, Amp desktop, Antigravity desktop, OpenCode desktop, Perplexity, Grok Bot | AUR/Omarchy packages, AppImages, installers | Installer (upstream AppImage or script into `~/.local`) *verify*; OpenClaw as Mise `npm:openclaw` |
 | LM Studio | `lmstudio-bin` | Installer: official AppImage *verify* |
 | Ollama | `ollama` | Installer: `ai-ollama.sh` → Brew `ollama` after `brew-install` |
@@ -39,7 +39,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 
 | Option | Route |
 | --- | --- |
-| Helix | Brew `helix` |
+| Helix | Mise `helix@latest` |
 | Emacs | Flatpak `org.gnu.emacs` (Omarchy's `omarchy-emacs` theme package becomes config shipped in the image) |
 | VS Code | Flatpak `com.visualstudio.code` (default, launch, theme and extensions are Flatpak-aware) |
 | Zed | Installer: `https://zed.dev/install.sh` |

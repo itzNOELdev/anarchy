@@ -395,7 +395,7 @@ cp -P "$dispatchers"/{claude,grok} "$foreign/"
 [[ $(PATH="$foreign/:$foreign:$cli_only_path" timeout 10 "$foreign/claude" --version) == "claude home=default args=--version" ]] ||
   fail "another home's dispatcher runs the real CLI"
 mv "$mock_bin/grok" "$test_tmp/grok-aside"
-if PATH="$foreign/:$foreign:$cli_only_path" ANARCHY_PATH="$ROOT" "$ROOT/default/anarchy/installers/ai-cli-grok.sh" detect; then
+if PATH="$foreign/:$foreign:$cli_only_path" ANARCHY_PATH="$ROOT" "$ROOT/bin/anarchy-software" detect grok; then
   fail "another home's dispatcher doesn't make its CLI installed"
 fi
 PATH="$foreign/:$foreign:$cli_only_path" anarchy-agent-account-dispatch grok

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sourced by test/bootc-vm after SSH starts. Tests real software installs and
-# removals as seasoned: one each via Flatpak, Mise, Brew, and an official installer.
+# removals as seasoned: one each via Flatpak, Mise, Brew, and an installer script.
 
 source "$(dirname -- "${BASH_SOURCE[0]}")/desktop.sh"
 
@@ -65,10 +65,10 @@ check "Brew installs cloudflared for seasoned" assert_status cloudflared "instal
 session_vm bash -ec 'cd "$HOME" && anarchy-software remove cloudflared'
 check "Brew removes cloudflared cleanly" assert_status cloudflared "not installed"
 
-# 4. Official installer (opencode)
-session_vm anarchy-software install opencode
-check "Official installer installs opencode for seasoned" assert_status opencode "installed (installer)"
-session_vm anarchy-software remove opencode
-check "Official installer removes opencode cleanly" assert_status opencode "not installed"
+# 4. Installer script (font-fira)
+session_vm anarchy-software install font-fira
+check "Installer script installs Fira Code for seasoned" assert_status font-fira "installed (installer)"
+session_vm anarchy-software remove font-fira
+check "Installer script removes Fira Code cleanly" assert_status font-fira "not installed"
 
 (( software_failures == 0 ))

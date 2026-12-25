@@ -57,8 +57,9 @@
   {
     "id": "helix",
     "name": "Helix",
-    "manager": "installer",
-    "ref": "editor-helix",
+    "manager": "mise",
+    "ref": "helix@latest",
+    "setup": ["anarchy-theme-set-helix"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -221,8 +222,8 @@
   {
     "id": "zig",
     "name": "Zig",
-    "manager": "installer",
-    "ref": "dev-zig",
+    "manager": "mise",
+    "ref": ["zig@latest", "zls@latest"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -263,8 +264,9 @@
   {
     "id": "scala",
     "name": "Scala",
-    "manager": "installer",
-    "ref": "dev-scala",
+    "manager": "mise",
+    "ref": ["scala@latest", "scala-cli@latest"],
+    "requires": ["java@latest"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -291,8 +293,9 @@
   {
     "id": "elixir",
     "name": "Elixir",
-    "manager": "installer",
-    "ref": "dev-elixir",
+    "manager": "mise",
+    "ref": ["erlang@latest", "elixir@latest"],
+    "setup": ["mise", "x", "elixir", "--", "mix", "local.hex", "--force"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -305,134 +308,154 @@
   {
     "id": "claude",
     "name": "Claude Code",
-    "manager": "installer",
-    "ref": "ai-cli-claude",
+    "manager": "mise",
+    "ref": "claude@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "codex",
     "name": "Codex",
-    "manager": "installer",
-    "ref": "ai-cli-codex",
+    "manager": "mise",
+    "ref": "codex@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "opencode",
     "name": "OpenCode",
-    "manager": "installer",
-    "ref": "ai-cli-opencode",
+    "manager": "mise",
+    "ref": "opencode@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "amp",
     "name": "Amp",
-    "manager": "installer",
-    "ref": "ai-cli-amp",
+    "manager": "mise",
+    "ref": "amp@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "agy",
     "name": "Antigravity CLI",
-    "manager": "installer",
-    "ref": "ai-cli-agy",
+    "manager": "mise",
+    "ref": "agy@latest",
+    "agent": true,
+    "setup": ["anarchy-agent-settings-agy"],
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "copilot",
     "name": "GitHub Copilot",
-    "manager": "installer",
-    "ref": "ai-cli-copilot",
+    "manager": "mise",
+    "ref": "copilot@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "crush",
     "name": "Crush",
-    "manager": "installer",
-    "ref": "ai-cli-crush",
+    "manager": "mise",
+    "ref": "crush@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "cursor-agent",
     "name": "Cursor CLI",
-    "manager": "installer",
-    "ref": "ai-cli-cursor-agent",
+    "manager": "mise",
+    "ref": "cursor-agent@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "dsh",
     "name": "DeepSeek Harness",
-    "manager": "installer",
-    "ref": "ai-cli-dsh",
+    "manager": "mise",
+    "ref": "npm:@deepseek-ai/dsh",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "devin",
     "name": "Devin",
     "manager": "installer",
-    "ref": "ai-cli-devin",
+    "ref": "ai-cli",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "freebuff",
     "name": "Freebuff",
-    "manager": "installer",
-    "ref": "ai-cli-freebuff",
+    "manager": "mise",
+    "ref": "npm:freebuff",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "grok",
     "name": "Grok Build",
     "manager": "installer",
-    "ref": "ai-cli-grok",
+    "ref": "ai-cli",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "kilo",
     "name": "Kilo",
     "manager": "installer",
-    "ref": "ai-cli-kilo",
+    "ref": "ai-cli",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "kimi",
     "name": "Kimi Code",
     "manager": "installer",
-    "ref": "ai-cli-kimi",
+    "ref": "ai-cli",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "mcode",
     "name": "MiniMax Code",
     "manager": "installer",
-    "ref": "ai-cli-mcode",
+    "ref": "ai-cli",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "muse",
     "name": "Muse Code",
-    "manager": "installer",
-    "ref": "ai-cli-muse",
+    "manager": "mise",
+    "ref": "muse@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "omp",
     "name": "Oh My Pi",
-    "manager": "installer",
-    "ref": "ai-cli-omp",
+    "manager": "mise",
+    "ref": "oh-my-pi@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "ori",
     "name": "Ori",
     "manager": "installer",
-    "ref": "ai-cli-ori",
+    "ref": "ai-cli",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "qwen",
     "name": "Qwen Code",
-    "manager": "installer",
-    "ref": "ai-cli-qwen",
+    "manager": "mise",
+    "ref": "qwen-code@latest",
+    "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {

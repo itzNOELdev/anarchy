@@ -11,6 +11,24 @@ set -uo pipefail
 catalog=${ANARCHY_SOFTWARE_CATALOG:-$ANARCHY_PATH/default/anarchy/software.json}
 installers_dir=${ANARCHY_SOFTWARE_INSTALLERS_DIR:-$ANARCHY_PATH/default/anarchy/installers}
 
+# One catalog entry as unit-separated fields, in read_entry's order. A mise
+# entry's ref may be a list of tools that make up the entry together, and
+# requires names tools it needs but that outlive it, such as Scala's Java.
+entry_fields='[
+  .id,
+  (.name // .id),
+  .manager,
+  ((.ref // .id) | if type == "array" then join(" ") else . end),
+  (.scope // "user"),
+  ((.operations // []) | join(",")),
+  ((.requires // []) | join(" ")),
+  (.agent // false | tostring)
+] | join("\u001f")'
+
+read_entry() {
+  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_SCOPE ENTRY_OPS ENTRY_REQUIRES ENTRY_AGENT
+}
+
 usage() {
   echo "Usage: anarchy-software <list|status <id>|install <id>|remove <id>>" >&2
 }
@@ -25,21 +43,11 @@ require_catalog() {
 lookup_entry() {
   local id=$1 line
   require_catalog || return 1
-  line=$(jq -er --arg id "$id" '
-    (.[] | select(.id == $id)) // empty |
-    [
-      .id,
-      (.name // .id),
-      .manager,
-      (.ref // .id),
-      (.scope // "user"),
-      ((.operations // []) | join(","))
-    ] | join("\u001f")
-  ' "$catalog") || {
+  line=$(jq -er --arg id "$id" ".[] | select(.id == \$id) | $entry_fields" "$catalog") || {
     echo "anarchy-software: unknown software id '$id'" >&2
     return 1
   }
-  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_SCOPE ENTRY_OPS <<<"$line"
+  read_entry <<<"$line"
 }
 
 supports_op() {
@@ -87,6 +95,91 @@ mise_tool_pinned() {
     fi
   done
   return 1
+}
+
+mise_installed() {
+  local ref
+  for ref in $ENTRY_REF; do
+    [[ -n $(mise ls --installed "$(mise_tool_key "$ref")" 2>/dev/null) ]] || return 1
+  done
+}
+
+# One tool at a time, in the entry's order: Elixir needs Erlang in place.
+mise_install() {
+  local ref tool
+  for ref in $ENTRY_REQUIRES $ENTRY_REF; do
+    tool=$(mise_tool_key "$ref")
+    if mise_tool_pinned "$tool"; then
+      mise install "$tool"
+    else
+      mise use --global "$ref"
+    fi || {
+      echo "Could not install $ENTRY_NAME from $ref with mise. Check your network, then try 'anarchy software install $ENTRY_ID' again." >&2
+      return 1
+    }
+  done
+}
+
+mise_remove() {
+  local ref tool status=0
+  for ref in $ENTRY_REF; do
+    tool=$(mise_tool_key "$ref")
+    mise rm -g "$tool" >/dev/null 2>&1 || true
+    mise uninstall "$tool" --all || status=1
+  done
+  return $status
+}
+
+# The entry's own setup command, for what an app needs beyond its files.
+entry_setup() {
+  local -a setup=()
+  mapfile -t setup < <(jq -r --arg id "$ENTRY_ID" '.[] | select(.id == $id) | .setup[]?' "$catalog")
+  (( ${#setup[@]} )) || return 0
+  "${setup[@]}" || {
+    echo "anarchy-software: $ENTRY_NAME is installed, but setting it up failed" >&2
+    return 1
+  }
+}
+
+# A coding agent counts as installed wherever it is on PATH, since people also
+# use the vendors' own installers. Account dispatchers aren't the agent, and a
+# packaged binary this CPU can't run doesn't count.
+agent_location() {
+  local location
+  location=$(type -aP "$ENTRY_ID" | grep -vFm1 /anarchy/agent-accounts/bin/) || return 1
+  if [[ $location == "/usr/bin/$ENTRY_ID" || $location == "/bin/$ENTRY_ID" ]]; then
+    anarchy-agent-cpu-supported "$ENTRY_ID" >/dev/null 2>&1 || return 1
+  fi
+  printf '%s\n' "$location"
+}
+
+agent_status() {
+  local location
+  if ! location=$(agent_location); then
+    echo "not installed"
+  elif [[ $location == */mise/* ]]; then
+    echo "installed (mise)"
+  elif [[ $ENTRY_MANAGER == "installer" ]]; then
+    echo "installed (installer)"
+  else
+    echo "installed ($location)"
+  fi
+}
+
+agent_installed() {
+  anarchy-agent-integrate-herdr "$ENTRY_ID" ||
+    echo "warning: Herdr integration failed for $ENTRY_ID" >&2
+  anarchy-agent-account-dispatch "$ENTRY_ID" ||
+    echo "warning: account switching could not be set up for $ENTRY_ID; run 'anarchy-agent-account-dispatch $ENTRY_ID' to retry" >&2
+}
+
+agent_removed() {
+  local agent_file="$HOME/.config/anarchy/defaults/agent"
+  rm -f "$HOME/.local/share/applications/anarchy-agent-$ENTRY_ID.desktop"
+  anarchy-agent-account-dispatch "$ENTRY_ID" || true
+  if [[ -f $agent_file ]] && grep -qx "$ENTRY_ID" "$agent_file"; then
+    rm -f "$agent_file"
+  fi
 }
 
 # The image manifest maps catalog ids to the RPMs satisfying them in this
@@ -144,12 +237,17 @@ ensure_manager() {
     echo "anarchy-software: brew is unavailable (run 'brew-install' first)" >&2
     return 3
     ;;
-  flatpak | mise)
-    if ! type -P "$mgr" >/dev/null 2>&1; then
-      echo "anarchy-software: manager '$mgr' is unavailable" >&2
+  mise)
+    type -P mise >/dev/null 2>&1 || {
+      echo "mise is required for $ENTRY_NAME but is not on PATH. It ships in the Anarchy base image; reinstall the image or install mise from https://mise.jdx.dev first." >&2
       return 3
-    fi
-    return 0
+    }
+    ;;
+  flatpak)
+    type -P flatpak >/dev/null 2>&1 || {
+      echo "anarchy-software: manager 'flatpak' is unavailable" >&2
+      return 3
+    }
     ;;
   *)
     echo "anarchy-software: unsupported manager '$mgr'" >&2
@@ -174,15 +272,17 @@ status_flatpak() {
 
 status_own() {
   local mgr=$ENTRY_MANAGER status=0
+  if [[ $ENTRY_AGENT == "true" ]]; then
+    agent_status
+    return 0
+  fi
   ensure_manager "$mgr" status || return $?
   case "$mgr" in
   flatpak)
     status_flatpak
     ;;
   mise)
-    local tool
-    tool=$(mise_tool_key "$ENTRY_REF")
-    if [[ -n $(mise ls --installed "$tool" 2>/dev/null) ]]; then
+    if mise_installed; then
       echo "installed (mise)"
     else
       echo "not installed"
@@ -227,6 +327,9 @@ run_install() {
     echo "anarchy-software: '$ENTRY_ID' is already $state"
     return 0
   fi
+  if [[ $ENTRY_AGENT == "true" ]]; then
+    anarchy-agent-cpu-supported "$ENTRY_ID" || return 1
+  fi
   ensure_manager "$ENTRY_MANAGER" install || return $?
   local -a cmd=()
   case "$ENTRY_MANAGER" in
@@ -237,26 +340,24 @@ run_install() {
     cmd=(flatpak install "--${ENTRY_SCOPE:-user}" -y flathub "$ENTRY_REF")
     ;;
   mise)
-    local tool
-    tool=$(mise_tool_key "$ENTRY_REF")
-    if mise_tool_pinned "$tool"; then
-      cmd=(mise install "$tool")
-    else
-      cmd=(mise use --global "$ENTRY_REF")
-    fi
+    cmd=(mise_install)
     ;;
   brew)
     cmd=(brew install "$ENTRY_REF")
     ;;
   installer)
-    cmd=("$installers_dir/$ENTRY_REF.sh" install)
+    cmd=("$installers_dir/$ENTRY_REF.sh" install "$ENTRY_ID")
     ;;
   *)
     echo "anarchy-software: cannot install '$ENTRY_ID' via '$ENTRY_MANAGER'" >&2
     return 2
     ;;
   esac
-  "${cmd[@]}"
+  "${cmd[@]}" || return $?
+  entry_setup || return $?
+  if [[ $ENTRY_AGENT == "true" ]]; then
+    agent_installed
+  fi
 }
 
 run_remove() {
@@ -282,38 +383,32 @@ run_remove() {
     cmd=(flatpak uninstall "--${ENTRY_SCOPE:-user}" -y "$ENTRY_REF")
     ;;
   mise)
-    local tool
-    tool=$(mise_tool_key "$ENTRY_REF")
-    cmd=(mise uninstall "$tool" --all)
-    mise rm -g "$tool" >/dev/null 2>&1 || true
+    cmd=(mise_remove)
     ;;
   brew)
     cmd=(brew uninstall "$ENTRY_REF")
     ;;
   installer)
-    cmd=("$installers_dir/$ENTRY_REF.sh" remove)
+    cmd=("$installers_dir/$ENTRY_REF.sh" remove "$ENTRY_ID")
     ;;
   *)
     echo "anarchy-software: cannot remove '$ENTRY_ID' via '$ENTRY_MANAGER'" >&2
     return 2
     ;;
   esac
-  "${cmd[@]}"
+  "${cmd[@]}" || return $?
+  if [[ $ENTRY_AGENT == "true" ]]; then
+    agent_removed
+  fi
 }
 
 run_list() {
   require_catalog || return 1
-  local id name manager ref scope ops state
-  while IFS=$'\x1f' read -r id name manager ref scope ops; do
-    ENTRY_ID=$id
-    ENTRY_NAME=$name
-    ENTRY_MANAGER=$manager
-    ENTRY_REF=$ref
-    ENTRY_SCOPE=$scope
-    ENTRY_OPS=$ops
+  local state
+  while read_entry; do
     state=$(run_status 2>/dev/null || echo "unavailable")
-    printf '%s\t%s\t%s\t%s\n' "$id" "$name" "$manager" "$state"
-  done < <(jq -r '.[] | [.id, (.name // .id), .manager, (.ref // .id), (.scope // "user"), ((.operations // []) | join(","))] | join("\u001f")' "$catalog")
+    printf '%s\t%s\t%s\t%s\n' "$ENTRY_ID" "$ENTRY_NAME" "$ENTRY_MANAGER" "$state"
+  done < <(jq -r ".[] | $entry_fields" "$catalog")
 }
 
 case "${1:-}" in

@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# anarchy:summary=Give Antigravity CLI Anarchy's default settings, keeping the user's own
+# anarchy:hidden=true
+
+set -euo pipefail
+
+settings_dir="$HOME/.gemini/antigravity-cli"
+settings="$settings_dir/settings.json"
+defaults='{"altScreenMode": "always"}'
+
+mkdir -p "$settings_dir"
+if [[ ! -e $settings && ! -L $settings ]]; then
+  jq -n "$defaults" >"$settings"
+elif jq -e --argjson defaults "$defaults" 'type == "object" and ($defaults | keys) - keys != []' "$settings" &>/dev/null; then
+  # Written through a symlink, so a dotfiles-managed file stays one.
+  target=$(realpath "$settings")
+  tmp=$(mktemp "$target.XXXXXX")
+  jq --argjson defaults "$defaults" '$defaults + .' "$target" >"$tmp" && mv "$tmp" "$target"
+fi

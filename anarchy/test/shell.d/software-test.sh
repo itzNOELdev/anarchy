@@ -171,6 +171,26 @@ test_mise_respects_pins() {
   pass "test_mise_respects_pins"
 }
 
+# Zig-like entries are several tools: installed only when all are, and what an
+# entry requires is installed with it but outlives it.
+test_mise_multiple_tools() {
+  local multi="$test_tmp/multi.json" status_output
+  printf '%s\n' '[{"id": "scala", "manager": "mise", "ref": ["scala@latest", "scala-cli@latest"], "requires": ["java@latest"], "setup": ["mise", "set up"], "operations": ["install", "remove"]}]' >"$multi"
+  : >"$calls_log"
+  ANARCHY_SOFTWARE_CATALOG="$multi" ANARCHY_TEST_MISE_INSTALLED=" scala " PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    anarchy-software install scala >/dev/null || fail "test_mise_multiple_tools: install failed"
+  [[ $(grep -v '^mise:ls' "$calls_log" | grep '^mise:') == $'mise:use --global java@latest\nmise:use --global scala@latest\nmise:use --global scala-cli@latest\nmise:set up' ]] ||
+    fail "test_mise_multiple_tools: installs what is required, each tool, then sets up" "$(cat "$calls_log")"
+  status_output=$(ANARCHY_SOFTWARE_CATALOG="$multi" ANARCHY_TEST_MISE_INSTALLED=" scala scala-cli " PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    anarchy-software status scala)
+  [[ $status_output == "installed (mise)" ]] || fail "test_mise_multiple_tools: status" "$status_output"
+  : >"$calls_log"
+  ANARCHY_SOFTWARE_CATALOG="$multi" PATH="$fake_bin:$ROOT/bin:$bare_bin" anarchy-software remove scala >/dev/null
+  grep -Fxq 'mise:uninstall scala --all' "$calls_log" && grep -Fxq 'mise:uninstall scala-cli --all' "$calls_log" &&
+    ! grep -q java "$calls_log" || fail "test_mise_multiple_tools: removes its tools and keeps Java" "$(cat "$calls_log")"
+  pass "test_mise_multiple_tools"
+}
+
 test_unsupported_remove_exits_2() {
   local status=0
   PATH="$fake_bin:$ROOT/bin:$bare_bin" \
@@ -326,6 +346,7 @@ test_remove_keeps_data
 test_status_names_other_scope
 test_mise_respects_pins
 test_mise_status_requires_output
+test_mise_multiple_tools
 test_unsupported_remove_exits_2
 test_missing_manager_exits_3
 test_menu_ids_exist_in_catalog
