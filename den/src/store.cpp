@@ -705,7 +705,7 @@ void Store::build() {
     add(commandSetting("desktop.dockPosition", "desktop", "Dock position", strings({"bottom", "left", "right", "top"}),
         [this] { return shellGet("dock.position", "bottom").toString(); },
         [this](const QString &v) { return runOk("anarchy-dock", {"position", v}); }));
-    add(commandSetting("desktop.dockVisibility", "desktop", "Dock visibility", strings({"always", "first-app", "hidden", "off"}),
+    add(commandSetting("desktop.dockVisibility", "desktop", "Dock visibility", strings({"always", "floating", "smart", "first-app", "hidden", "off"}),
         [this] {
             const QString live = output("anarchy-dock", {"visibility"});
             if (!live.isEmpty())

@@ -30,6 +30,8 @@ SettingsPage {
             menuWidth: ui.s(240)
             options: [
                 { value: "always", text: qsTr("Always") },
+                { value: "floating", text: qsTr("Floating over windows") },
+                { value: "smart", text: qsTr("Smart hide") },
                 { value: "first-app", text: qsTr("Until a window opens") },
                 { value: "hidden", text: qsTr("At the screen edge") },
                 { value: "off", text: qsTr("Off") }
