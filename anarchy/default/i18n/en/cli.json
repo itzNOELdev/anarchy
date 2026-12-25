@@ -35,6 +35,7 @@
   "agents.resumeDirMissingBody": "Saved directory does not exist: %1",
   "agents.runningCaughtUp": "Running sessions on %1 moved over too.",
   "agents.runningFollow": "Running sessions use it too.",
+  "agents.runningKeepTheirs": "Running sessions keep the account they started on until restarted.",
   "agents.runningStayOn": "Running sessions stay on %1.",
   "agents.sameAccount": "That's %1 (already added). Try again, and sign in as the other account in the private window.",
   "agents.sameAccountEmail": "That's %1 (%2). Try again, and sign in as the other account in the private window.",
