@@ -13,7 +13,7 @@ import {
     ListGitHubImages,
     GetGitHubThumbnail,
     DownloadWallpaper,
-    ToggleFavorite,
+    SetFavorite,
     GetFavorites,
 } from '../bindings/albino/app';
 import {button, deferred, render, settle} from './setup';
@@ -26,7 +26,7 @@ vi.mock('../bindings/albino/app', () => ({
     ListGitHubImages: vi.fn(),
     GetGitHubThumbnail: vi.fn(),
     DownloadWallpaper: vi.fn(),
-    ToggleFavorite: vi.fn(),
+    SetFavorite: vi.fn(),
     GetFavorites: vi.fn().mockResolvedValue([]),
     GetWallpaperTags: vi.fn().mockResolvedValue({labels: [], assignments: {}}),
 }));
@@ -55,7 +55,7 @@ beforeEach(async () => {
     vi.mocked(DownloadWallpaper)
         .mockReset()
         .mockResolvedValue('/downloaded.png');
-    vi.mocked(ToggleFavorite).mockReset().mockResolvedValue(true);
+    vi.mocked(SetFavorite).mockReset().mockResolvedValue();
     vi.mocked(GetFavorites).mockReset().mockResolvedValue([]);
     await favorites.refreshFavorites();
     vi.stubGlobal(
@@ -132,10 +132,11 @@ test('repository hearts use the shared favorites store', async () => {
         )!
         .click();
     await settle();
-    expect(ToggleFavorite).toHaveBeenCalledExactlyOnceWith(
+    expect(SetFavorite).toHaveBeenCalledExactlyOnceWith(
         image.url,
         'github',
-        {name: image.name}
+        {name: image.name},
+        true
     );
     expect(favorites.isFavorite(image.url)).toBe(true);
 });

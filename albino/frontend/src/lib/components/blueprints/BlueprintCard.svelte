@@ -40,7 +40,9 @@
             overrideCount,
         })
     );
-    let active = $derived(isActive('blueprint', blueprint.name));
+    let active = $derived(
+        isActive('blueprint', blueprint.name, blueprint.filename)
+    );
     let slug = $derived(
         blueprint.name
             .toLowerCase()

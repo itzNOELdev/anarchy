@@ -91,7 +91,7 @@ export async function toggleItemFavorite(item: WallpaperItem): Promise<void> {
                 nowFavorited ? 'Added to favorites' : 'Removed from favorites'
             );
     } catch (err) {
-        console.error('ToggleFavorite failed', err);
+        console.error('SetFavorite failed', err);
         showToast('Could not update favorites');
     }
 }
