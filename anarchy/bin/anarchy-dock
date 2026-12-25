@@ -3,7 +3,7 @@
 # anarchy:summary=Configure the app dock
 # anarchy:group=dock
 # anarchy:subcommand=position [top|bottom|left|right] — Set the dock position, or print it when given none
-# anarchy:subcommand=visibility [always|first-app|hidden|off] — Keep the dock out always, until the workspace has a window, or only while the pointer is at its edge, or turn it off; prints the setting when given none
+# anarchy:subcommand=visibility [always|floating|smart|first-app|hidden|off] — Keep the dock out in space of its own, floating over windows, floating but out of the active window's way, until the workspace has a window, or only while the pointer is at its edge, or turn it off; prints the setting when given none
 # anarchy:subcommand=background [auto|glassy|none] — Stand the dock's icons on a glassy shelf that blurs what is behind it: once the workspace has a window, always, or never; prints the setting when given none
 # anarchy:subcommand=pinned [<desktop-id>...] — Set the pinned apps in dock order, or print them
 # anarchy:subcommand=pin <desktop-id> — Keep an app in the dock
@@ -21,10 +21,13 @@ Usage: anarchy dock <command> [args...]
 
   position [top|bottom|left|right]     Dock position; prints the current one
                                        when given none
-  visibility [always|first-app|hidden|off]
-                                       When the dock is out: always, until the
-                                       workspace has a window, only while the
-                                       pointer is at its edge, or never; prints
+  visibility [always|floating|smart|first-app|hidden|off]
+                                       When the dock is out: always, in space
+                                       windows keep off; floating over windows;
+                                       smart, floating but hidden while the
+                                       active window is in its place; until the
+                                       workspace has a window; only while the
+                                       pointer is at its edge; or never; prints
                                        the setting when given none
   background [auto|glassy|none]        Dock background: glassy stands the
                                        icons on a shelf that blurs what is
@@ -78,7 +81,7 @@ cmd_visibility() {
 
   local visibility="$1"
   (( $# == 1 )) || fail "visibility takes a single value"
-  [[ $visibility =~ ^(always|first-app|hidden|off)$ ]] || fail "visibility must be always, first-app, hidden, or off"
+  [[ $visibility =~ ^(always|floating|smart|first-app|hidden|off)$ ]] || fail "visibility must be always, floating, smart, first-app, hidden, or off"
   commit "$NORMALIZE | .dock.visibility = \$visibility | del(.dock.autohide)" --arg visibility "$visibility"
   [[ $visibility != "off" ]] || restore_minimized
   sync_glass

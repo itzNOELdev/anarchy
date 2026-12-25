@@ -90,6 +90,8 @@
   "appearance.dock": {"icon":"󱂩","label":"Dock"},
   "appearance.dock.visibility": {"icon":"󰈈","label":"Dock Visibility"},
   "appearance.dock.visibility.always": {"icon":"󰈈","label":"Show Dock","checked":"[[ $(anarchy-dock visibility) == \"always\" ]]","action":"anarchy-dock visibility always"},
+  "appearance.dock.visibility.floating": {"icon":"󰌨","label":"Floating Dock","checked":"[[ $(anarchy-dock visibility) == \"floating\" ]]","action":"anarchy-dock visibility floating"},
+  "appearance.dock.visibility.smart": {"icon":"󰁨","label":"Smart Hide Dock","checked":"[[ $(anarchy-dock visibility) == \"smart\" ]]","action":"anarchy-dock visibility smart"},
   "appearance.dock.visibility.first-app": {"icon":"󰖯","label":"Hide Dock on App","checked":"[[ $(anarchy-dock visibility) == \"first-app\" ]]","action":"anarchy-dock visibility first-app"},
   "appearance.dock.visibility.hidden": {"icon":"󰈉","label":"Hide Dock","checked":"[[ $(anarchy-dock visibility) == \"hidden\" ]]","action":"anarchy-dock visibility hidden"},
   "appearance.dock.visibility.off": {"icon":"󰅖","label":"Disable Dock","checked":"[[ $(anarchy-dock visibility) == \"off\" ]]","action":"anarchy-dock visibility off"},

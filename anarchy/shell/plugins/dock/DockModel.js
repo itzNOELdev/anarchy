@@ -8,15 +8,48 @@ function normalizePosition(value) {
   return POSITIONS.indexOf(position) >= 0 ? position : "bottom"
 }
 
-// When the dock is out: always, until the workspace has a window, only while
-// the pointer is at its edge, or never. A config from before this setting said
-// autohide instead, which hid it always.
-var VISIBILITIES = ["always", "first-app", "hidden", "off"]
+// When the dock is out: always, with space of its own that windows keep off;
+// always, floating over the windows; floating until the active window is where
+// it stands; until the workspace has a window; only while the pointer is at its
+// edge; or never. A config from before this setting said autohide instead,
+// which hid it always.
+var VISIBILITIES = ["always", "floating", "smart", "first-app", "hidden", "off"]
 
 function normalizeVisibility(value, autohide) {
   var visibility = String(value || "").trim().toLowerCase()
   if (VISIBILITIES.indexOf(visibility) >= 0) return visibility
   return autohide === true ? "hidden" : "first-app"
+}
+
+// The space reserved along a screen's edges (left, top, right, bottom) by
+// everything but the dock, which reserves `zone` of its own at `position`. A
+// list read before the dock reserved it does not hold the zone yet.
+function reservedByOthers(reserved, position, zone) {
+  var out = [0, 0, 0, 0]
+  for (var i = 0; i < 4; i++) out[i] = Number(reserved && reserved[i]) || 0
+  var edge = ["left", "top", "right", "bottom"].indexOf(position)
+  if (edge >= 0 && out[edge] >= zone) out[edge] -= zone
+  return out
+}
+
+// The window a dock on workspaceId makes way for: the focused one when it is
+// on that workspace, or on the special one open over it, and otherwise the one
+// there focused last, which a switch of workspace is about to focus. A window
+// sent to a closed special workspace can still count as focused.
+function dodgeWindow(windows, workspaceId, openSpecial) {
+  var last = null
+  for (var i = 0; i < windows.length; i++) {
+    var window = windows[i]
+    var special = !!openSpecial && window.workspaceName === openSpecial
+    if (window.active && (window.workspaceId === workspaceId || special)) return window
+    if (window.workspaceId !== workspaceId) continue
+    if (!last || window.focusOrder < last.focusOrder) last = window
+  }
+  return last
+}
+
+function overlaps(a, b) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 }
 
 // The screen edge a point is closest to, for the dock dragged by its apps
@@ -287,6 +320,9 @@ if (typeof module !== "undefined") {
     normalizeVisibility: normalizeVisibility,
     isVertical: isVertical,
     nearestEdge: nearestEdge,
+    reservedByOthers: reservedByOthers,
+    dodgeWindow: dodgeWindow,
+    overlaps: overlaps,
     normalizeId: normalizeId,
     pinnedIds: pinnedIds,
     isDockWindow: isDockWindow,

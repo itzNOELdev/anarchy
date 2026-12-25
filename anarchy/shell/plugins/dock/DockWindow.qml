@@ -66,9 +66,74 @@ PanelWindow {
   // stays while the pointer, a menu, or a drag still needs it. As it comes, the
   // dock stays out on an empty workspace, where it is the way to start
   // something, and hides once the workspace has a window. It can also be set to
-  // stay out always or to hide always. A maximized window hides it either way,
-  // so it can still be called up.
-  readonly property bool autohide: !!dock && (dock.visibility === "hidden" || fullscreenMode === 1 || (dock.visibility === "first-app" && occupied))
+  // float over the windows, always or until the active one is where it stands,
+  // or to hide always. A maximized window hides a floating dock too, so it can
+  // still be called up. A dock with space of its own is never in the way.
+  readonly property bool reserves: !!dock && dock.visibility === "always"
+  readonly property bool autohide: {
+    if (!dock || reserves) return false
+    if (dock.visibility === "smart") return dodging
+    return dock.visibility === "hidden" || fullscreenMode === 1 || (dock.visibility === "first-app" && occupied)
+  }
+
+  // How far the dock stands into the screen, up to its shelf's inward edge.
+  readonly property int standingDepth: gap + slotSize - (vertical ? 0 : shelf.inset)
+
+  // Whether the active window is where a smart dock stands: 1 or 0, or -1
+  // while Hyprland has yet to say where a new window is, which changes nothing.
+  readonly property int dodgeState: currentDodgeState()
+  property bool dodging: false
+
+  function currentDodgeState() {
+    if (!dock || !dock.dodges || !monitor || !monitor.focused) return 0
+    var windows = []
+    var toplevels = Hyprland.toplevels.values
+    for (var i = 0; i < toplevels.length; i++) {
+      var toplevel = toplevels[i]
+      if (!toplevel.workspace) continue
+      var ipc = toplevel.lastIpcObject || {}
+      windows.push({
+        active: toplevel === Hyprland.activeToplevel,
+        workspaceId: toplevel.workspace.id,
+        workspaceName: toplevel.workspace.name,
+        focusOrder: ipc.focusHistoryID === undefined ? Infinity : ipc.focusHistoryID,
+        at: ipc.at,
+        size: ipc.size
+      })
+    }
+    var special = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null
+    var target = DockModel.dodgeWindow(windows, workspaceId, special ? special.name : "")
+    if (!target) return 0
+    if (!target.at || !target.size) return -1
+
+    var at = window.origin()
+    var length = (vertical ? body.height : body.width) + shelf.past * 2
+    var along = Math.round(((vertical ? window.height : window.width) - length) / 2)
+    var across = position === "right" ? window.width - standingDepth : position === "bottom" ? window.height - standingDepth : 0
+    return DockModel.overlaps({
+      x: monitor.x + at.x + (vertical ? across : along),
+      y: monitor.y + at.y + (vertical ? along : across),
+      width: vertical ? standingDepth : length,
+      height: vertical ? length : standingDepth
+    }, { x: target.at[0], y: target.at[1], width: target.size[0], height: target.size[1] }) ? 1 : 0
+  }
+
+  // The dock makes way at once, and comes back once the window has stayed clear
+  // a moment: focus passing from one window to the next is not a gap to show in.
+  onDodgeStateChanged: {
+    if (dodgeState === 1) {
+      dodgeTimer.stop()
+      window.dodging = true
+    } else if (dodgeState === 0 && window.dodging) {
+      dodgeTimer.restart()
+    }
+  }
+
+  Timer {
+    id: dodgeTimer
+    interval: 150
+    onTriggered: if (window.dodgeState === 0) window.dodging = false
+  }
   property bool revealed: false
   readonly property bool menuOpen: menuItem !== null || settingsMenu
   readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || movingDock || holdOpen || insertIndex >= 0)
@@ -159,6 +224,7 @@ PanelWindow {
     window.dock.moveScreen = window.screen
     window.dock.moveLength = window.vertical ? body.height : body.width
     window.dock.moveThickness = window.slotSize
+    window.dock.moveReserved = window.reservedByOthers()
     window.dock.moveEdge = DockModel.nearestEdge(point.x, point.y, window.screen.width, window.screen.height, window.barEdge)
   }
 
@@ -171,13 +237,18 @@ PanelWindow {
   // The bar's edge, which the dock keeps off. A hidden bar holds none.
   readonly property string barEdge: dock && dock.shell && dock.shell.bar && !dock.shell.bar.barHidden ? String(dock.shell.bar.position || "top") : ""
 
+  function reservedByOthers() {
+    var reserved = monitor && monitor.lastIpcObject ? monitor.lastIpcObject.reserved : null
+    return DockModel.reservedByOthers(reserved, window.position, window.exclusiveZone)
+  }
+
   // Where this window sits on its screen, which a point from the app grid's
   // fullscreen surface is given in: against its edge, clear of the space
   // other surfaces such as the bar reserve. Hyprland lists that space as
   // left, top, right, bottom.
   function origin() {
-    var reserved = monitor && monitor.lastIpcObject && monitor.lastIpcObject.reserved ? monitor.lastIpcObject.reserved : [0, 0, 0, 0]
-    var left = reserved[0] || 0, top = reserved[1] || 0, right = reserved[2] || 0, bottom = reserved[3] || 0
+    var reserved = window.reservedByOthers()
+    var left = reserved[0], top = reserved[1], right = reserved[2], bottom = reserved[3]
     var x = window.position === "right" ? screen.width - right - window.width : left
     var y = window.position === "bottom" ? screen.height - bottom - window.height : top
     return Qt.point(x, y)
@@ -229,7 +300,12 @@ PanelWindow {
   // marks to point that way.
   readonly property bool submenuBefore: submenu.x < menu.x
 
-  onWorkspaceIdChanged: if (dock) dock.readMode(workspaceId)
+  onWorkspaceIdChanged: {
+    if (dock) dock.readMode(workspaceId)
+    // Worked out afresh, so the dock is already where the workspace has it.
+    var state = currentDodgeState()
+    if (state >= 0) window.dodging = state === 1
+  }
   onShownChanged: {
     if (shown) return
     closeMenu()
@@ -328,10 +404,10 @@ PanelWindow {
   WlrLayershell.namespace: "anarchy-dock"
   WlrLayershell.layer: WlrLayer.Top
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-  // Kept clear of the bar's reserved edge, without reserving one of its own:
-  // floating windows go where they are put.
+  // Kept clear of the bar's reserved edge. Only a dock that is always out
+  // reserves its own; the others stand over the windows.
   exclusionMode: ExclusionMode.Normal
-  exclusiveZone: 0
+  exclusiveZone: window.reserves ? window.standingDepth : 0
 
   anchors {
     top: window.position !== "bottom"
@@ -351,7 +427,9 @@ PanelWindow {
     Region { item: submenu.visible ? submenu : null }
   }
 
-  onAutohideChanged: window.revealed = false
+  // A click on the dock can bring forward the very window it dodges. It stays
+  // out while the pointer is still on it.
+  onAutohideChanged: window.revealed = window.autohide && !!window.dock && window.dock.dodges && bodyHover.hovered
 
   Timer {
     id: hideTimer
@@ -1027,7 +1105,7 @@ PanelWindow {
       }
 
       Repeater {
-        model: [["always", Commons.I18n.t("dock.visibilityAlways")], ["first-app", Commons.I18n.t("dock.visibilityFirstApp")], ["hidden", Commons.I18n.t("dock.visibilityHidden")]]
+        model: [["always", Commons.I18n.t("dock.visibilityAlways")], ["floating", Commons.I18n.t("dock.visibilityFloating")], ["smart", Commons.I18n.t("dock.visibilitySmart")], ["first-app", Commons.I18n.t("dock.visibilityFirstApp")], ["hidden", Commons.I18n.t("dock.visibilityHidden")]]
 
         delegate: PopupMenuRow {
           required property var modelData

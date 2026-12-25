@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
@@ -20,10 +19,9 @@ PanelWindow {
 
   readonly property string edge: dock ? dock.moveEdge : ""
   readonly property bool vertical: edge === "left" || edge === "right"
-  readonly property var monitor: Hyprland.monitorFor(screen)
   // The space other surfaces, such as the bar, reserve: left, top, right,
   // bottom. The dock keeps clear of it, and so does its outline.
-  readonly property var reserved: monitor && monitor.lastIpcObject && monitor.lastIpcObject.reserved ? monitor.lastIpcObject.reserved : [0, 0, 0, 0]
+  readonly property var reserved: dock ? dock.moveReserved : [0, 0, 0, 0]
 
   visible: !!dock && dock.moveScreen === showOn && edge !== ""
   color: "transparent"

@@ -37,6 +37,29 @@ Item {
   property string moveEdge: ""
   property real moveLength: 0
   property real moveThickness: 0
+  // The space the bar and others reserve on that screen, without the dock's.
+  property var moveReserved: [0, 0, 0, 0]
+
+  // Hyprland says when a window opens, closes, or takes focus, but not when one
+  // is dragged or resized, so a dock that dodges the active window has to look.
+  // It looks only while there is a window to dodge, over Hyprland's socket
+  // rather than by starting anything, and less often at a tiled window, which
+  // seldom changes size without an event.
+  readonly property var dodgeEvents: ["activewindowv2", "openwindow", "closewindow", "movewindowv2", "changefloatingmode", "workspacev2", "focusedmonv2"]
+  readonly property bool dodges: visibility === "smart"
+  readonly property var activeWindow: dodges ? Hyprland.activeToplevel : null
+  onDodgesChanged: {
+    if (!dodges) return
+    Hyprland.refreshMonitors()
+    Hyprland.refreshToplevels()
+  }
+
+  Timer {
+    interval: root.activeWindow && root.activeWindow.lastIpcObject && root.activeWindow.lastIpcObject.floating ? 300 : 1000
+    repeat: true
+    running: root.activeWindow !== null
+    onTriggered: Hyprland.refreshToplevels()
+  }
 
   // The dock's order for the session, as desktop ids, set when the user moves
   // an app: a drag moves it, and keeping it in the dock puts it at the end. An
@@ -431,6 +454,9 @@ Item {
         Hyprland.refreshWorkspaces()
         Hyprland.refreshToplevels()
       }
+      // A monitor's open special workspace, such as the scratchpad.
+      else if (root.dodges && name === "activespecial") Hyprland.refreshMonitors()
+      else if (root.dodges && root.dodgeEvents.indexOf(name) >= 0) Hyprland.refreshToplevels()
     }
   }
 
