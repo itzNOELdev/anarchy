@@ -167,6 +167,17 @@ int pelt_config_path(char *buf, size_t len) {
     return 0;
 }
 
+int pelt_loops_config_path(char *buf, size_t len) {
+    char cfg[PATH_MAX];
+    if (pelt_xdg_config_home(cfg, sizeof(cfg)) != 0) {
+        return -1;
+    }
+    if (snprintf(buf, len, "%s/pelt/loops.toml", cfg) >= (int)len) {
+        return -1;
+    }
+    return 0;
+}
+
 int pelt_transcode_cache_dir(char *buf, size_t len) {
     char cache[PATH_MAX];
     if (pelt_xdg_cache_home(cache, sizeof(cache)) != 0) {

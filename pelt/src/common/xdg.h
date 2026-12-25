@@ -13,6 +13,7 @@ int pelt_socket_path_daemon(char *buf, size_t len);
 int pelt_socket_path_feed(char *buf, size_t len);
 int pelt_socket_path_sibling(const char *socket_path, const char *name, char *buf, size_t len);
 int pelt_config_path(char *buf, size_t len);
+int pelt_loops_config_path(char *buf, size_t len);
 int pelt_transcode_cache_dir(char *buf, size_t len);
 int pelt_anarchy_background_link(char *buf, size_t len);
 /* The theme loop beside a still: dir/<stem>.<ext> plays dir/loops/<stem>.mp4

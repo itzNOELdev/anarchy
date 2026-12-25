@@ -31,7 +31,7 @@ anarchy hook install theme-set /usr/share/pelt/10-pelt-sync
 ```
 
 The daemon also watches the background symlink directly.
-A still with a theme loop beside it, `loops/<stem>.mp4` next to `<stem>.<ext>`, plays the loop in its place while Hyprland's animations are on and the machine is on AC power; the symlink keeps naming the still, and turning animations off or unplugging goes back to it.
+A still with a theme loop beside it, `loops/<stem>.mp4` next to `<stem>.<ext>`, plays the loop in its place while Hyprland's animations are on and the machine is on AC power; the symlink keeps naming the still, and turning animations off or unplugging goes back to it. Set `[loops] mode` to `"on"` to keep playing on battery or `"off"` to stay on the still.
 The hook requests a refresh after the theme changes.
 
 Or build from source, as below.
@@ -322,6 +322,7 @@ Copy `config/config.toml` to `~/.config/pelt/config.toml` and run
 an existing file.
 
 The daemon uses `$XDG_CONFIG_HOME/pelt/config.toml` when `XDG_CONFIG_HOME` is set.
+An optional `$XDG_CONFIG_HOME/pelt/loops.toml` drop-in is loaded on top of `config.toml` when present.
 An invalid reload preserves the current configuration.
 The journal identifies the file and line of a syntax error.
 Unknown keys produce a warning.
@@ -333,6 +334,7 @@ Unknown keys produce a warning.
 | `pause` | `battery_poster` | `false` | Boolean |
 | `pause` | `battery_mode` | `"play"` | `"play"`, `"pause"`, `"poster"` |
 | `pause` | `blocklist` | `[]` | At most 16 process names, at most 63 bytes per name |
+| `loops` | `mode` | `"auto"` | `"auto"`, `"on"`, `"off"` |
 | `transcode` | `gif_fps` | `20` | 5 to 50 |
 | `transcode` | `gif_crf` | `20` | 0 to 51 |
 | `transcode` | `max_width` | `2560` | 320 to 16384 |
