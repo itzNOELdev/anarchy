@@ -3,6 +3,9 @@ set -euo pipefail
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
+# Where Homebrew puts composer, which may not be on PATH yet.
+PATH="$PATH:${ANARCHY_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}/bin"
+
 case "${1:-}" in
 detect)
   [[ -x $HOME/.local/bin/laravel || -x $HOME/.config/composer/vendor/bin/laravel ]]
