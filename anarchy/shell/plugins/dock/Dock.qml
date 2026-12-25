@@ -40,25 +40,33 @@ Item {
   // The space the bar and others reserve on that screen, without the dock's.
   property var moveReserved: [0, 0, 0, 0]
 
-  // Hyprland says when a window opens, closes, or takes focus, but not when one
-  // is dragged or resized, so a dock that dodges the active window has to look.
-  // It looks only while there is a window to dodge, over Hyprland's socket
-  // rather than by starting anything, and less often at a tiled window, which
-  // seldom changes size without an event.
-  readonly property var dodgeEvents: ["activewindowv2", "openwindow", "closewindow", "movewindowv2", "changefloatingmode", "workspacev2", "focusedmonv2"]
+  // A dock that dodges the active window leaves the watching to Hyprland
+  // (default/hypr/dock-dodge.lua): it is told where the dock stands on each
+  // monitor, and answers with an event when that window gets there or leaves.
   readonly property bool dodges: visibility === "smart"
-  readonly property var activeWindow: dodges ? Hyprland.activeToplevel : null
+  // By monitor name, whether to make way on the workspace it was asked about.
+  property var dodgeReports: ({})
   onDodgesChanged: {
-    if (!dodges) return
-    Hyprland.refreshMonitors()
-    Hyprland.refreshToplevels()
+    if (dodges) Hyprland.refreshMonitors()
+    else dodgeReports = ({})
+    Qt.callLater(root.watchDodge)
   }
 
-  Timer {
-    interval: root.activeWindow && root.activeWindow.lastIpcObject && root.activeWindow.lastIpcObject.floating ? 300 : 1000
-    repeat: true
-    running: root.activeWindow !== null
-    onTriggered: Hyprland.refreshToplevels()
+  function watchDodge() {
+    var areas = []
+    var windows = docks.instances
+    for (var i = 0; i < windows.length; i++) {
+      if (windows[i].dodgeArea) areas.push(windows[i].dodgeArea)
+    }
+    Hyprland.dispatch("function() o.dodge_dock({ " + areas.join(", ") + " }) end")
+  }
+
+  function readDodge(data) {
+    var parts = String(data).split(",")
+    if (parts[0] !== "anarchy-dock-dodge" || parts.length !== 4) return
+    var next = Object.assign({}, root.dodgeReports)
+    next[parts[1]] = { workspace: Number(parts[2]), dodge: parts[3] === "1" }
+    root.dodgeReports = next
   }
 
   // The dock's order for the session, as desktop ids, set when the user moves
@@ -278,7 +286,10 @@ Item {
 
   // If the dock is disabled or reloaded within 400ms of restoring a minimized
   // window, flush pending resets immediately so no_anim isn't left stuck on.
-  Component.onDestruction: flushNoAnimUnsets()
+  Component.onDestruction: {
+    flushNoAnimUnsets()
+    if (root.dodges) Hyprland.dispatch("function() o.dodge_dock({}) end")
+  }
 
   Timer {
     id: noAnimUnsetTimer
@@ -447,16 +458,17 @@ Item {
     target: Hyprland
     function onRawEvent(event) {
       var name = event ? String(event.name) : ""
-      if (name === "configreloaded") root.refresh()
+      if (name === "configreloaded") {
+        root.refresh()
+        if (root.dodges) root.watchDodge()
+      }
+      else if (name === "custom" && root.dodges) root.readDodge(event.data)
       // Hyprland's window and workspace lists do not follow fullscreen on
       // their own.
       else if (name === "fullscreen") {
         Hyprland.refreshWorkspaces()
         Hyprland.refreshToplevels()
       }
-      // A monitor's open special workspace, such as the scratchpad.
-      else if (root.dodges && name === "activespecial") Hyprland.refreshMonitors()
-      else if (root.dodges && root.dodgeEvents.indexOf(name) >= 0) Hyprland.refreshToplevels()
     }
   }
 

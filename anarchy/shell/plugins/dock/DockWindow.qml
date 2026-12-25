@@ -79,60 +79,48 @@ PanelWindow {
   // How far the dock stands into the screen, up to its shelf's inward edge.
   readonly property int standingDepth: gap + slotSize - (vertical ? 0 : shelf.inset)
 
-  // Whether the active window is where a smart dock stands: 1 or 0, or -1
-  // while Hyprland has yet to say where a new window is, which changes nothing.
-  readonly property int dodgeState: currentDodgeState()
-  property bool dodging: false
-
-  function currentDodgeState() {
-    if (!dock || !dock.dodges || !monitor || !monitor.focused) return 0
-    var windows = []
-    var toplevels = Hyprland.toplevels.values
-    for (var i = 0; i < toplevels.length; i++) {
-      var toplevel = toplevels[i]
-      if (!toplevel.workspace) continue
-      var ipc = toplevel.lastIpcObject || {}
-      windows.push({
-        active: toplevel === Hyprland.activeToplevel,
-        workspaceId: toplevel.workspace.id,
-        workspaceName: toplevel.workspace.name,
-        focusOrder: ipc.focusHistoryID === undefined ? Infinity : ipc.focusHistoryID,
-        at: ipc.at,
-        size: ipc.size
-      })
-    }
-    var special = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null
-    var target = DockModel.dodgeWindow(windows, workspaceId, special ? special.name : "")
-    if (!target) return 0
-    if (!target.at || !target.size) return -1
-
+  // Where a smart dock stands in the layout, as Hyprland is told it.
+  readonly property string dodgeArea: {
+    if (!dock || !dock.dodges || !monitor) return ""
     var at = window.origin()
     var length = (vertical ? body.height : body.width) + shelf.past * 2
     var along = Math.round(((vertical ? window.height : window.width) - length) / 2)
     var across = position === "right" ? window.width - standingDepth : position === "bottom" ? window.height - standingDepth : 0
-    return DockModel.overlaps({
-      x: monitor.x + at.x + (vertical ? across : along),
-      y: monitor.y + at.y + (vertical ? along : across),
-      width: vertical ? standingDepth : length,
-      height: vertical ? length : standingDepth
-    }, { x: target.at[0], y: target.at[1], width: target.size[0], height: target.size[1] }) ? 1 : 0
+    return "[" + JSON.stringify(monitor.name) + "] = { x = " + (monitor.x + at.x + (vertical ? across : along))
+      + ", y = " + (monitor.y + at.y + (vertical ? along : across))
+      + ", width = " + (vertical ? standingDepth : length)
+      + ", height = " + (vertical ? length : standingDepth) + " }"
   }
+  onDodgeAreaChanged: if (dock) Qt.callLater(dock.watchDodge)
 
-  // The dock makes way at once, and comes back once the window has stayed clear
-  // a moment: focus passing from one window to the next is not a gap to show in.
-  onDodgeStateChanged: {
-    if (dodgeState === 1) {
+  // Whether the active window is there. The dock makes way at once, and comes
+  // back once the window has stayed clear a moment: focus passing from one
+  // window to the next is not a gap to show in. On a workspace just switched to
+  // it is where it belongs at once. The answer can come before or after the
+  // switch itself, and counts once both are in.
+  readonly property var dodgeReport: dock && dock.dodges && monitor ? dock.dodgeReports[monitor.name] || null : null
+  property int dodgeWorkspace: -1
+  property bool dodging: false
+  onDodgeReportChanged: applyDodge()
+
+  function applyDodge() {
+    if (!dodgeReport || dodgeReport.workspace !== workspaceId) return
+    var arrived = dodgeWorkspace !== workspaceId
+    if (dodgeReport.dodge || arrived) {
       dodgeTimer.stop()
-      window.dodging = true
-    } else if (dodgeState === 0 && window.dodging) {
+      window.dodging = dodgeReport.dodge
+    } else if (window.dodging) {
       dodgeTimer.restart()
     }
+    if (!arrived) return
+    dodgeWorkspace = workspaceId
+    Qt.callLater(body.settleWorkspace)
   }
 
   Timer {
     id: dodgeTimer
     interval: 150
-    onTriggered: if (window.dodgeState === 0) window.dodging = false
+    onTriggered: window.dodging = false
   }
   property bool revealed: false
   readonly property bool menuOpen: menuItem !== null || settingsMenu
@@ -302,9 +290,7 @@ PanelWindow {
 
   onWorkspaceIdChanged: {
     if (dock) dock.readMode(workspaceId)
-    // Worked out afresh, so the dock is already where the workspace has it.
-    var state = currentDodgeState()
-    if (state >= 0) window.dodging = state === 1
+    applyDodge()
   }
   onShownChanged: {
     if (shown) return
@@ -565,6 +551,7 @@ PanelWindow {
     }
 
     function settleWorkspace() {
+      if (window.dock && window.dock.dodges && window.dodgeWorkspace !== window.workspaceId) return
       tuckWorkspace = window.workspaceId
     }
 

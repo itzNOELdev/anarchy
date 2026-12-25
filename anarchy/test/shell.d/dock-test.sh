@@ -28,16 +28,6 @@ assertEqual(dock.normalizeVisibility('always', true), 'always', 'a visibility wi
 assertDeepEqual(dock.reservedByOthers([0, 26, 0, 58], 'bottom', 58), [0, 26, 0, 0], 'the dock leaves its own space out of what others reserve')
 assertDeepEqual(dock.reservedByOthers([0, 26, 0, 0], 'bottom', 58), [0, 26, 0, 0], 'space read before the dock reserved its own is kept')
 
-const win = (workspaceId, focusOrder, extra) => Object.assign({ workspaceId, focusOrder, workspaceName: String(workspaceId) }, extra)
-const older = win(1, 4), newer = win(1, 2), elsewhere = win(2, 0, { active: true })
-assertEqual(dock.dodgeWindow([older, newer, elsewhere], 1), newer, 'a smart dock dodges the window a workspace switch is about to focus')
-assertEqual(dock.dodgeWindow([newer, win(1, 5, { active: true })], 1).focusOrder, 5, 'a smart dock dodges the focused window first')
-const scratch = win(-98, 0, { active: true, workspaceName: 'special:scratchpad' })
-assertEqual(dock.dodgeWindow([newer, scratch], 1, 'special:scratchpad'), scratch, 'a smart dock dodges the open scratchpad')
-assertEqual(dock.dodgeWindow([scratch], 1, ''), null, 'a smart dock ignores a closed scratchpad')
-const box = (x, y, width, height) => ({ x, y, width, height })
-assert(dock.overlaps(box(0, 0, 10, 10), box(9, 9, 5, 5)) && !dock.overlaps(box(0, 0, 10, 10), box(10, 0, 5, 5)), 'windows that only meet the dock edge do not overlap it')
-
 assertEqual(dock.nearestEdge(100, 500, 1600, 1000, 'top'), 'left', 'a dock dragged near the left edge moves there')
 assertEqual(dock.nearestEdge(800, 40, 1600, 1000, 'top'), 'left', "a dock dragged to the bar's edge goes to the next closest one")
 assertEqual(dock.nearestEdge(800, 40, 1600, 1000, ''), 'top', 'without a bar every edge is open to the dock')
@@ -479,3 +469,69 @@ qml_fixture_scratch
 trap 'qml_fixture_cleanup; rm -rf "$TMPDIR"' EXIT
 run_qml_fixture dock-menu "clicking another app dismisses the open context menu without launching" Ui Commons
 run_qml_fixture launch-panel "a bar panel opening ends the launch OSD and the dock pulse" Ui Commons
+
+# Smart hide: Hyprland tells the shell when the active window is where the dock
+# stands, only when that changes, and stops looking with nothing to dodge.
+(cd "$ROOT" && lua - <<'LUA') || fail "Hyprland tells a smart dock when to make way"
+local events, enabled, tick, timeout = {}, nil, nil, nil
+local ws = { id = 1, name = "1" }
+local pad = { id = -98, name = "special:scratchpad" }
+local monitor = { focused = true, active_workspace = ws }
+local active
+local function window(on, x, y)
+  return { address = "0x1", workspace = on, at = { x = x, y = y }, size = { x = 100, y = 100 } }
+end
+o = {}
+hl = {
+  on = function() end,
+  get_active_window = function() return active end,
+  get_monitor = function() return monitor end,
+  dsp = { event = function(text) return text end },
+  dispatch = function(text) events[#events + 1] = text end,
+  timer = function(callback, options)
+    tick = callback
+    timeout = options.timeout
+    return { set_enabled = function(_, on) enabled = on end, set_timeout = function(_, ms) timeout = ms end }
+  end,
+}
+dofile("default/hypr/dock-dodge.lua")
+local function expect(what, state)
+  local got = table.concat(events, " ")
+  events = {}
+  local want = state and "anarchy-dock-dodge,DP-1," .. state or ""
+  assert(got == want, what .. ": wanted '" .. want .. "', got '" .. got .. "'")
+end
+
+active = window(ws, 0, 0)
+o.dodge_dock({ ["DP-1"] = { x = 200, y = 200, width = 300, height = 50 } })
+expect("a window clear of the dock", "1,0")
+for _ = 1, 20 do tick() end
+local resting = timeout
+active.at = { x = 100, y = 150 }
+tick()
+assert(timeout < resting, "a moving window is looked at more often than one at rest")
+expect("a window that only meets the dock's edge", nil)
+active.at = { x = 150, y = 150 }
+tick()
+expect("a window dragged over the dock", "1,1")
+tick()
+expect("a window still over it", nil)
+active.workspace = pad
+tick()
+expect("a window sent to the closed scratchpad", "1,0")
+assert(not enabled, "nothing to dodge, nothing to look at")
+monitor.active_special_workspace = pad
+tick()
+expect("the scratchpad opened", "1,1")
+monitor.active_special_workspace = nil
+monitor.active_workspace = { id = 2, name = "2", last_window = window(nil, 200, 200) }
+tick()
+expect("a workspace about to focus its last window", "2,1")
+monitor.focused = false
+tick()
+expect("focus on another monitor", "2,0")
+o.dodge_dock({})
+tick()
+expect("a dock that no longer dodges", nil)
+LUA
+pass "Hyprland tells a smart dock when to make way"

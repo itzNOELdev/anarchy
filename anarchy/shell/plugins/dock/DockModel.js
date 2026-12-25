@@ -32,26 +32,6 @@ function reservedByOthers(reserved, position, zone) {
   return out
 }
 
-// The window a dock on workspaceId makes way for: the focused one when it is
-// on that workspace, or on the special one open over it, and otherwise the one
-// there focused last, which a switch of workspace is about to focus. A window
-// sent to a closed special workspace can still count as focused.
-function dodgeWindow(windows, workspaceId, openSpecial) {
-  var last = null
-  for (var i = 0; i < windows.length; i++) {
-    var window = windows[i]
-    var special = !!openSpecial && window.workspaceName === openSpecial
-    if (window.active && (window.workspaceId === workspaceId || special)) return window
-    if (window.workspaceId !== workspaceId) continue
-    if (!last || window.focusOrder < last.focusOrder) last = window
-  }
-  return last
-}
-
-function overlaps(a, b) {
-  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
-}
-
 // The screen edge a point is closest to, for the dock dragged by its apps
 // button. The bar's edge is left out: the dock would sit on top of the bar.
 function nearestEdge(x, y, width, height, excluded) {
@@ -321,8 +301,6 @@ if (typeof module !== "undefined") {
     isVertical: isVertical,
     nearestEdge: nearestEdge,
     reservedByOthers: reservedByOthers,
-    dodgeWindow: dodgeWindow,
-    overlaps: overlaps,
     normalizeId: normalizeId,
     pinnedIds: pinnedIds,
     isDockWindow: isDockWindow,
