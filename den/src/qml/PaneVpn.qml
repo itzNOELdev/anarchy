@@ -152,7 +152,7 @@ SettingsPage {
 
             ButtonRow {
                 visible: group.modelData.installed
-                label: qsTr("Add a %1 connection").arg(group.modelData.name)
+                label: qsTr("Add %1 connection").arg(group.modelData.name)
                 sublabel: qsTr("From a %1 file").arg(group.modelData.file)
                 glyph: "\u{F0220}"
                 text: qsTr("Import…")
