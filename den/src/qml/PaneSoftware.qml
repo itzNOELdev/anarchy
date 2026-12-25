@@ -195,6 +195,7 @@ SettingsPage {
                 if (item.defaultKind === "editor") return qsTr("Installed · your editor")
                 if (item.defaultKind === "browser") return qsTr("Installed · your browser")
                 if (item.defaultKind === "agent") return qsTr("Installed · your coding agent")
+                if (item.defaultKind === "files") return qsTr("Installed · your file manager")
                 return qsTr("Installed", "status")
             }
             if (item.category === "dictation") return qsTr("Installing it makes it your dictation")

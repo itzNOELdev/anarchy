@@ -2,4 +2,17 @@
 
 # anarchy:summary=Launch Files
 
+# The default file manager (anarchy-default-file-manager reports the one
+# that will launch): Yazi in the default terminal, or Stash, the shipped
+# fallback whose absence of choice needs no configuration.
+if [[ $(anarchy-default-file-manager) == "yazi" ]]; then
+  if (($# > 0)); then
+    exec anarchy-launch-tui --app-id=org.anarchy.yazi yazi "$1"
+  fi
+  exec anarchy-launch-tui --app-id=org.anarchy.yazi yazi
+fi
+
+if (($# > 0)); then
+  exec setsid uwsm-app -- stash "$1"
+fi
 exec setsid uwsm-app -- stash

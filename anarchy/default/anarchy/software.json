@@ -107,6 +107,13 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "yazi",
+    "name": "Yazi",
+    "manager": "installer",
+    "ref": "file-manager-yazi",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "go",
     "name": "Go",
     "manager": "mise",

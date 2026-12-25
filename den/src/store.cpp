@@ -624,6 +624,10 @@ void Store::build() {
         strings({"nvim", "code", "cursor", "zed", "sublime", "helix", "vim", "emacs"}),
         [this] { return output("anarchy-default-editor", {}); },
         [this](const QString &v) { return runOk("anarchy-default-editor", {v}, 15000); }));
+    add(commandSetting("general.files", "general", "File manager",
+        strings({"stash", "yazi"}),
+        [this] { return output("anarchy-default-file-manager", {}); },
+        [this](const QString &v) { return runOk("anarchy-default-file-manager", {v}, 15000); }));
 
     // ---- Appearance --------------------------------------------------------------------
     add(commandSetting("appearance.theme", "appearance", "Theme", {},

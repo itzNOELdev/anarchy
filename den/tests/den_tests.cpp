@@ -2242,7 +2242,7 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         // Installed is the command Anarchy's default-app scripts look for.
-        for (const char *command : {"kitty", "subl", "zeditor", "firefox"}) {
+        for (const char *command : {"kitty", "subl", "zeditor", "firefox", "stash"}) {
             const QString path = dir.path() + "/bin/" + QString::fromUtf8(command);
             writeText(path, "#!/bin/sh\n");
             QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
@@ -2261,6 +2261,7 @@ private slots:
         QCOMPARE(apps.value("terminal").toStringList(), QStringList{"kitty"});
         QCOMPARE(apps.value("editor").toStringList(), (QStringList{"code", "zed", "sublime"}));
         QCOMPARE(apps.value("browser").toStringList(), QStringList{"firefox"});
+        QCOMPARE(apps.value("files").toStringList(), QStringList{"stash"});
     }
 
     void appsAreInstalledAndRemovedOnlyTheMenusWay() {

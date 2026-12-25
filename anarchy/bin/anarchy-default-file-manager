@@ -1,0 +1,63 @@
+#!/bin/bash
+
+# anarchy:summary=Get or set the default file manager used by anarchy-launch-files
+# anarchy:args=[stash|yazi]
+# anarchy:examples=anarchy default file-manager | anarchy default file-manager yazi
+
+installing=false
+if [[ ${1:-} == "--install" ]]; then
+  installing=true
+  shift
+fi
+
+state_file="$HOME/.local/state/anarchy/defaults/file-manager"
+
+if (($# == 0)); then
+  manager="stash"
+  if [[ -f $state_file ]]; then
+    read -r manager <"$state_file"
+  fi
+
+  # Report the manager that will actually launch, as the launchers fall
+  # back: the stored choice while it is installed, Stash (which ships in
+  # the base image) once Yazi has been removed. Removing the default
+  # file manager is allowed precisely because this fallback exists.
+  if [[ $manager == "yazi" ]] && anarchy-cmd-missing yazi; then
+    echo "stash"
+  else
+    echo "$manager"
+  fi
+  exit 0
+fi
+
+case "$1" in
+stash)
+  if anarchy-cmd-missing stash; then
+    echo "Stash ships in the base image and is not installed on this system." >&2
+    exit 1
+  fi
+  ;;
+yazi)
+  if anarchy-cmd-missing yazi; then
+    if [[ $installing == "false" ]]; then
+      exec anarchy-launch-floating-terminal-with-presentation anarchy-default-file-manager --install yazi
+    fi
+    anarchy-software install yazi || exit 1
+  fi
+  ;;
+*)
+  echo "Usage: anarchy default file-manager [stash|yazi]" >&2
+  exit 1
+  ;;
+esac
+
+mkdir -p "$(dirname "$state_file")"
+printf '%s\n' "$1" >"$state_file"
+
+# Other apps open folders with what mimeapps.list names, so point them at
+# the chosen manager too: Stash's own entry, or the launcher the Yazi
+# installer writes (the launchers fall back to Stash either way).
+case "$1" in
+stash) xdg-mime default inode/directory stash.desktop ;;
+yazi) xdg-mime default inode/directory anarchy-yazi.desktop ;;
+esac

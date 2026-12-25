@@ -24,7 +24,7 @@ static QString tr(const char *text) { return QCoreApplication::translate("Store"
 namespace {
 
 // Sections of Install and Remove listed as apps, in the order shown.
-const QStringList categories{"browser", "ai", "agent", "cli", "service", "editor", "terminal", "gaming", "development", "dictation"};
+const QStringList categories{"browser", "ai", "agent", "cli", "service", "editor", "file-manager", "terminal", "gaming", "development", "dictation"};
 // Leaves at the top of Install and Remove that open a picker or a tool.
 const QStringList tools{"tui", "windows", "preinstalls"};
 
@@ -98,12 +98,14 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
         }
     }
 
-    // The terminal and editor in use are never removed; the browser only
-    // gets a warning, since Anarchy's own menu offers to remove it.
+    // The terminal and editor in use are never dropped; the browser and
+    // file manager only get a badge, since their launchers fall back to
+    // the shipped default when the chosen app is removed.
     const QString terminal = read("general.terminal").toString().toLower();
     const QString editor = read("general.editor").toString().toLower();
     const QString browser = evaluate ? read("general.browser").toString().toLower() : QString();
     const QString agent = evaluate ? read("general.agent").toString().toLower() : QString();
+    const QString fileManager = evaluate ? read("general.files").toString().toLower() : QString();
 
     QList<QVariantMap> items;
     QStringList checks;
@@ -148,6 +150,8 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
             defaultKind = "browser";
         } else if (category == "agent" && !agent.isEmpty() && name == agent) {
             defaultKind = "agent";
+        } else if (category == "file-manager" && !fileManager.isEmpty() && name == fileManager) {
+            defaultKind = "files";
         }
 
         QVariantMap item{{"key", key}, {"category", category}, {"label", label},
@@ -235,6 +239,7 @@ QVariant Store::listDefaultApps() {
                      {"brave", "brave"}, {"brave-origin", "brave-origin"}, {"edge", "microsoft-edge-stable"},
                      {"firefox", "firefox"}, {"zen", "zen-browser"}, {"ladybird", "ladybird"}}},
         {"terminal", {{"foot", "foot"}, {"ghostty", "ghostty"}, {"kitty", "kitty"}}},
+        {"files", {{"stash", "stash"}, {"yazi", "yazi"}}},
         {"editor", {{"nvim", "nvim"}, {"code", "code"}, {"cursor", "cursor"}, {"zed", "zeditor"},
                     {"sublime", "subl"}, {"helix", "helix"}, {"vim", "vim"}, {"emacs", "emacs"}}}};
     QVariantMap out;

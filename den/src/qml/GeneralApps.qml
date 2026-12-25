@@ -53,6 +53,13 @@ SettingsPage {
                 { value: "helix", text: "Helix" }, { value: "vim", text: "Vim" }, { value: "emacs", text: "Emacs" }
             ])
         }
+        ChoiceRow {
+            setting: "general.files"
+            label: qsTr("File manager")
+            options: page.installedOf("files", [
+                { value: "stash", text: "Stash" }, { value: "yazi", text: "Yazi" }
+            ])
+        }
     }
 
     SettingsGroup {

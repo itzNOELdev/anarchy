@@ -11,7 +11,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Editor (GUI and `$EDITOR`) | Neovim | `anarchy default editor <nvim\|code\|cursor\|zed\|sublime\|helix\|vim\|emacs>` |
 | Dictation | none (configured on setup) | `anarchy default dictation voxtype` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
-| Files | Stash | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Stash |
+| Files | Stash | `anarchy default file-manager <stash\|yazi>`; Super+Shift+F follows the choice, and removing Yazi falls back to Stash |
 | Images | imv | `xdg-mime default <app>.desktop image/png` (and the other image types) |
 | Video and audio | mpv | `xdg-mime default <app>.desktop video/mp4` (and the other media types) |
 | PDF | Papers | `xdg-mime default <app>.desktop application/pdf` |
