@@ -57,13 +57,16 @@
     let starterWallpapers = $derived.by(() => {
         const list = getLocalWallpapers();
         if (list.length === 0) return [];
+        // The scanner returns names relative to the wallpaper folder.
         const isBundled = (wp: {name: string; path: string}) =>
-            /^albino-/i.test(wp.name) || /[\\/]Albino[\\/]/i.test(wp.path);
+            /(^|[\\/])albino-/i.test(wp.name) ||
+            /[\\/]Albino[\\/]/i.test(wp.path);
         const sorted = [...list].sort(
             (a, b) => Number(isBundled(b)) - Number(isBundled(a))
         );
         const seen = new Set<string>();
         return sorted
+            .map(wp => ({...wp, name: wp.name.split(/[\\/]/).pop() || wp.name}))
             .filter(wp => {
                 const variant = wp.name
                     .match(/^albino-(dark|light)(?:-\d+k)?\./i)?.[1]

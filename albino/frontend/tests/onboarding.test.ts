@@ -53,12 +53,17 @@ const SAMPLE_LOCAL = [
     {name: 'forest.jpg', path: '/wallpapers/forest.jpg', size: 1024},
     {name: 'ocean.jpg', path: '/wallpapers/ocean.jpg', size: 2048},
     {
-        name: 'albino-dark-2k.jpg',
+        name: 'Albino/albino-dark-2k.jpg',
         path: '/wallpapers/Albino/albino-dark-2k.jpg',
         size: 3072,
     },
     {
-        name: 'albino-light-2k.jpg',
+        name: 'Albino/albino-dark-4k.jpg',
+        path: '/wallpapers/Albino/albino-dark-4k.jpg',
+        size: 4096,
+    },
+    {
+        name: 'Albino/albino-light-2k.jpg',
         path: '/wallpapers/Albino/albino-light-2k.jpg',
         size: 3072,
     },
@@ -106,10 +111,11 @@ test('first open shows onboarding with Skip, starter wallpapers and starter pres
             '[data-starter-wallpaper]'
         ),
     ].map(b => b.dataset.starterWallpaper);
-    expect(starters).toHaveLength(4);
-    expect(starters.slice(0, 2)).toEqual([
+    expect(starters).toEqual([
         'albino-dark-2k.jpg',
         'albino-light-2k.jpg',
+        'forest.jpg',
+        'ocean.jpg',
     ]);
 
     const presets = [
