@@ -84,3 +84,6 @@ application/yaml=anarchy-launch-editor.desktop
 text/x-ini=anarchy-launch-editor.desktop
 application/x-desktop=anarchy-launch-editor.desktop
 text/x-systemd-unit=anarchy-launch-editor.desktop
+inode/x-empty=anarchy-launch-editor.desktop
+application/x-empty=anarchy-launch-editor.desktop
+application/x-zerosize=anarchy-launch-editor.desktop
