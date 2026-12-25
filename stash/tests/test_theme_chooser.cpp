@@ -1508,6 +1508,8 @@ private slots:
             env.remove("QT_QPA_PLATFORMTHEME");
             env.insert("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent-stash-dbus");
             env.insert("QT_DEBUG_PLUGINS", "1");
+            // Fedora's qtlogging.ini turns every debug message off.
+            env.insert("QT_LOGGING_RULES", "qt.core.*.debug=true");
             env.insert("QT_FORCE_STDERR_LOGGING", "1");
             proc.setProcessEnvironment(env);
             proc.start(stash, chooserArgs);
