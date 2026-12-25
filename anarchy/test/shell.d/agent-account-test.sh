@@ -1161,8 +1161,8 @@ pass "any account can be removed, the primary handing its role on"
 # ------------------------------------------------------------- Gemini (agy)
 
 # Gemini keeps one sign-in per machine, in the keyring. An added account signs
-# in with HOME set to its own home and the keyring out of reach, through a
-# private window opened as the person; switching moves sign-ins in and out of
+# in with HOME set to its own home and the keyring out of reach, through the
+# normal browser opened as the person; switching moves sign-ins in and out of
 # the keyring and agy's file, and only while no agy runs.
 (
   export HOME="$test_tmp/agy-home" XDG_STATE_HOME="$test_tmp/agy-state" ANARCHY_TEST_KEYRING="$test_tmp/agy-keyring"
@@ -1181,8 +1181,8 @@ pass "any account can be removed, the primary handing its role on"
 
   ANARCHY_TEST_LOGIN_UUID=g-work ANARCHY_TEST_LOGIN_EMAIL=work@example.com anarchy-agent-account-add agy Work </dev/null >"$test_tmp/agy-add" 2>&1 ||
     fail "adding a second Gemini account" "$(cat "$test_tmp/agy-add")"
-  grep -qx -- "--private https://accounts.google.com/o/oauth2/auth" "$ANARCHY_TEST_BROWSER_LOG" && grep -qx "$HOME" "$ANARCHY_TEST_BROWSER_LOG.home" ||
-    fail "an added Gemini account signs in through a private window opened as the person" "$(cat "$ANARCHY_TEST_BROWSER_LOG" "$ANARCHY_TEST_BROWSER_LOG.home")"
+  grep -qx -- "https://accounts.google.com/o/oauth2/auth" "$ANARCHY_TEST_BROWSER_LOG" && grep -qx "$HOME" "$ANARCHY_TEST_BROWSER_LOG.home" ||
+    fail "an added Gemini account signs in through the normal browser opened as the person" "$(cat "$ANARCHY_TEST_BROWSER_LOG" "$ANARCHY_TEST_BROWSER_LOG.home")"
   # Like any added account, it's the one agy uses next.
   grep -q at-g-work "$keyring" && grep -q at-g-work "$live_file" || fail "the added Gemini account is seated in the keyring and agy's file"
   grep -q at-g-main "$accounts/agy/.primary/.gemini/antigravity-cli/antigravity-oauth-token" && ! compgen -G "$accounts/agy/work/.gemini/antigravity-cli/antigravity-oauth-token*" >/dev/null ||
@@ -1192,7 +1192,7 @@ pass "any account can be removed, the primary handing its role on"
     fail "both Gemini accounts are listed" "$(anarchy-agent-account-list agy --json)"
   [[ -z $(anarchy-agent-account-state home agy) && ! -e $ANARCHY_TEST_KEYRING.antigravity-unified ]] ||
     fail "agy still starts in the person's own HOME, and no keyring entry agy doesn't use appears"
-  pass "an added Gemini account signs in privately and becomes the one agy uses"
+  pass "an added Gemini account signs in through the normal browser and becomes the one agy uses"
 
   if ANARCHY_TEST_LOGIN_UUID=g-work ANARCHY_TEST_LOGIN_EMAIL=work@example.com anarchy-agent-account-add agy Again </dev/null >/dev/null 2>&1; then
     fail "the same Google account isn't added twice"

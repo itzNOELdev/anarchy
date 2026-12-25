@@ -608,7 +608,7 @@ Panel {
   }
 
   function startAdd(label) {
-    beginAdd(addProvider, (addChecks[addProvider] || "") === "additional", false,
+    beginAdd(addProvider, addProvider !== "agy" && (addChecks[addProvider] || "") === "additional", false,
       ["anarchy-agent-account-add", "--events", addProvider].concat(label !== "" ? [label] : []))
   }
 
@@ -934,7 +934,7 @@ Panel {
   // add view just like adding one.
   function signInAgain(p, account) {
     if (!supportsSignIn(p) || addStage === "running") return
-    beginAdd(p.providerId, !!account && account.primary !== true, true,
+    beginAdd(p.providerId, p.providerId !== "agy" && !!account && account.primary !== true, true,
       ["anarchy-agent-account-add", "--events", "--reauth",
         account && account.primary !== true ? String(account.id) : ":primary", p.providerId])
   }
