@@ -130,6 +130,8 @@
   "cursors.repoPlaceholder": "Cursor set git repository URL",
   "default.browserSet": "%1 is now the default browser",
   "default.editorSet": "%1 is now the default editor",
+  "default.shellSet": "%1 is now the default shell",
+  "default.shellSetHint": "New terminal windows open it",
   "default.terminalSet": "%1 is now the default terminal",
   "display.restartFootForFontSize": "Restart Foot to apply the new terminal font size",
   "dns.changed": "DNS servers changed",

@@ -14,6 +14,12 @@ In addition to the standard Linux tools, Anarchy also ships with a bunch of enha
 | `yt-dlp` | Download video |
 | `try` | Keep programming experiments in order |
 
+## Choosing your shell
+
+Terminals open zsh. Pick zsh, Bash, Fish or Nushell under _Setup > Defaults > Shell_, or with `anarchy default shell fish`. New windows open the shell you picked, while your login shell stays as it is, since the desktop and SSH start through it.
+
+Everything below works in all four. In Nushell, `ls` and `open` stay Nushell's own because they return data you can filter; `ll`, `lsa`, `lt` and `lta` list with eza.
+
 ## fzf
 
 [fzf](https://junegunn.github.io/fzf/) gives you fuzzy finding of files via the `ff` alias. Go to any directory, type `ff`, and you'll be able to fuzzy find your way to any file in that tree, while seeing a preview of the files you're narrowing down on the right-hand side.

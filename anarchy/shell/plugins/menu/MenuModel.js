@@ -599,6 +599,7 @@ var GUARD_READERS = [
   "anarchy-default-browser",
   "anarchy-default-editor",
   "anarchy-default-file-manager",
+  "anarchy-default-shell",
   "anarchy-default-terminal",
   "anarchy-default-dictation",
   "anarchy-dns",

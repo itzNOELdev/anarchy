@@ -1,0 +1,78 @@
+#!/bin/bash
+
+# anarchy:summary=Get or set the shell your terminals open
+# anarchy:args=[zsh|bash|fish|nushell]
+# anarchy:examples=anarchy default shell | anarchy default shell fish
+
+# The login shell stays as it is: the desktop session and SSH start through it,
+# and neither fish nor Nushell can stand in for a POSIX shell there. Terminals
+# are told which shell to open instead, and tmux and Herdr follow the terminal.
+
+state_file="$HOME/.local/state/anarchy/defaults/shell"
+
+login_shell=$(getent passwd "$UID" | cut -d: -f7)
+login_shell=${login_shell##*/}
+
+if (($# == 0)); then
+  shell=""
+  if [[ -f $state_file ]]; then
+    read -r shell <"$state_file"
+  fi
+  echo "${shell:-$login_shell}"
+  exit 0
+fi
+
+case "$1" in
+zsh) binary="zsh"; name="Zsh" ;;
+bash) binary="bash"; name="Bash" ;;
+fish) binary="fish"; name="Fish" ;;
+nushell) binary="nu"; name="Nushell" ;;
+*)
+  echo "Usage: anarchy default shell [zsh|bash|fish|nushell]" >&2
+  exit 1
+  ;;
+esac
+
+if anarchy-cmd-missing "$binary"; then
+  echo "$name is not packaged on this system." >&2
+  exit 2
+fi
+
+# The login shell is what terminals open when their config names none.
+path="/usr/bin/$binary"
+if [[ $1 == "$login_shell" ]]; then
+  path=""
+fi
+
+# Drops a terminal's shell lines from its config, then writes them back unless
+# it opens the login shell, which needs none.
+set_terminal_shell() {
+  local config="$1" pattern="$2" lines="$3" section="${4:-}"
+  local file="$HOME/.config/$config"
+
+  if [[ ! -f $file ]]; then
+    [[ -n $path ]] || return 0
+    mkdir -p "${file%/*}"
+    cp "$ANARCHY_PATH/config/$config" "$file"
+  fi
+
+  sed --follow-symlinks -i -E "/^[[:space:]]*($pattern)/d" "$file"
+  if [[ -n $path ]]; then
+    if [[ -n $section ]] && grep -Fxq "$section" "$file"; then
+      sed --follow-symlinks -i "0,/^\\$section\$/s|^\\$section\$|&\n$lines|" "$file"
+    else
+      sed --follow-symlinks -i "1i ${section:+$section\n}$lines" "$file"
+    fi
+  fi
+}
+
+# Foot sets SHELL to what it opens. The others are told to, for tmux and Herdr.
+set_terminal_shell foot/foot.ini 'shell[[:space:]]*=' "shell=$path" '[main]'
+set_terminal_shell kitty/kitty.conf 'shell[[:space:]]|env[[:space:]]+SHELL=' "shell $path\nenv SHELL=$path"
+set_terminal_shell ghostty/config 'command[[:space:]]*=|env[[:space:]]*=[[:space:]]*SHELL=' "command = $path\nenv = SHELL=$path"
+anarchy-restart-terminal
+
+mkdir -p "${state_file%/*}"
+printf '%s\n' "$1" >"$state_file"
+
+anarchy-notification-send -u low -g 󰆍 "$(anarchy-i18n default.shellSet "$name")" "$(anarchy-i18n default.shellSetHint)"

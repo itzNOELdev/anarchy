@@ -228,6 +228,23 @@ for entry in "${terminal_cases[@]}"; do
 done
 pass "terminal defaults select packaged terminals and reject missing ones"
 
+: >"$installed_dir/fish"
+mkdir -p "$test_home/.config/foot"
+printf '[main]\nfont=Mono\nshell=/old\n' >"$test_home/.config/foot/foot.ini"
+anarchy-default-shell fish
+[[ $(anarchy-default-shell) == "fish" ]] || fail "Fish becomes the default shell"
+[[ $(<"$test_home/.config/foot/foot.ini") == $'[main]\nshell=/usr/bin/fish\nfont=Mono' ]] ||
+  fail "Foot opens the chosen shell" "$(<"$test_home/.config/foot/foot.ini")"
+login_shell=$(getent passwd "$UID" | cut -d: -f7)
+: >"$installed_dir/${login_shell##*/}"
+anarchy-default-shell "${login_shell##*/}"
+[[ $(<"$test_home/.config/foot/foot.ini") == $'[main]\nfont=Mono' ]] ||
+  fail "the login shell needs no line in Foot's config" "$(<"$test_home/.config/foot/foot.ini")"
+if anarchy-default-shell nushell >/dev/null 2>&1; then
+  fail "a missing shell is not selected"
+fi
+pass "the default shell is written to the terminals and leaves with the login shell"
+
 for entry in "${editor_cases[@]}"; do
   read -r selection command installer <<<"$entry"
   [[ $selection == "nvim" ]] && continue
