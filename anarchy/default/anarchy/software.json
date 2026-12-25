@@ -628,6 +628,28 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "lazydocker",
+    "name": "Lazydocker",
+    "manager": "mise",
+    "ref": "lazydocker@latest",
+    "setup": ["anarchy-restart-hyprctl"],
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "lazygit",
+    "name": "Lazygit",
+    "manager": "mise",
+    "ref": "lazygit@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "podman-tui",
+    "name": "Podman TUI",
+    "manager": "mise",
+    "ref": "podman-tui@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "steam",
     "name": "Steam",
     "manager": "installer",

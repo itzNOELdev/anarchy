@@ -53,7 +53,7 @@ pass "--configured answers from the account's groups"
 
 # The window this split exists for: sudoless Docker has just been enabled, so the
 # account carries the group while the running session still cannot use it. The
-# menu must offer Remove (--configured says no sudo) while lazydocker must
+# menu must offer Remove (--configured says no sudo) while a rootful command must
 # still prompt (default says sudo).
 run "$blocked_socket" "wheel input docker" || fail "the session still needs sudo before the reboot"
 run "$blocked_socket" "wheel input docker" --configured && fail "the account is already configured for sudoless Docker"

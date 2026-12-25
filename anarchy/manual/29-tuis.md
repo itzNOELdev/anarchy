@@ -1,10 +1,12 @@
 # Terminal Apps
 
-A TUI (terminal user interface) is a full-screen app that runs inside the terminal and is driven from the keyboard. Anarchy leans on them because they're fast, they follow your theme, and they work the same over SSH. These are the ones that come installed.
+A TUI (terminal user interface) is a full-screen app that runs inside the terminal and is driven from the keyboard. Anarchy leans on them because they're fast, they follow your theme, and they work the same over SSH. Most of these come installed; the others are a pick away under _Install > CLI_.
 
 ## Lazygit
 
 [Lazygit](https://github.com/jesseduffield/lazygit) is a delightful alternative to something like the GitHub Desktop application, and it runs inside the terminal.
+
+Install it from _Install > CLI > Lazygit_ or with `anarchy software install lazygit`.
 
 You can run it directly, by going to any directory managed by Git and running `lazygit`. Or you can run it inside [Neovim](30-neovim.md) where it can be started with `Space G G`.
 
