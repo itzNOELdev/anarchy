@@ -82,14 +82,12 @@ digest_b=$(skopeo inspect --tls-verify=false "docker://$registry_host/anarchy:vm
 # 4. Run `anarchy update -y` while seasoned's shell keeps running.
 expect "anarchy-update-available detects Image B" root_vm /usr/share/anarchy/bin/anarchy-update-available
 
-# Grant temporary NOPASSWD sudo to seasoned for the non-interactive update test,
-# then remove it before rebooting.
-root_vm bash -ec 'printf "seasoned ALL=(ALL) NOPASSWD: ALL\n" >/etc/sudoers.d/99-vm-update-test && chmod 440 /etc/sudoers.d/99-vm-update-test'
+# An administrator updates without a password. Nothing here could type one.
+root_vm usermod -aG wheel seasoned
 session_vm bash -ec 'cd "$HOME" && ANARCHY_UPDATE_LOGGED=1 /usr/share/anarchy/bin/anarchy-update -y' >"$out/anarchy-update.log" 2>&1 || {
   cat "$out/anarchy-update.log" >&2
   false
 }
-root_vm rm -f /etc/sudoers.d/99-vm-update-test
 
 expect "anarchy update stages Image B via bootc" root_vm bash -ec '
   [[ $(bootc status --format json | jq -er ".status.staged.image.imageDigest") == "$1" ]]
