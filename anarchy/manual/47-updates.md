@@ -14,7 +14,7 @@ Because Anarchy ships as immutable OCI images rather than packages updated one b
 2. Updates your user Flatpaks (`flatpak update`), Mise tools (`mise upgrade`) and Homebrew packages (`brew upgrade`), and re-renders your active theme when rebooting into the new deployment.
 3. Prompts you to reboot into the staged image when finished.
 
-It doesn't ask for your password, and your personal files and overrides under `~/.config/` are left untouched.
+It doesn't ask for your password, unless a [`post-update` hook](44-dotfiles.md) of yours uses `sudo`; then it asks once at the start. Your personal files and overrides under `~/.config/` are left untouched.
 
 ### Rolling back bad updates
 

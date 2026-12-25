@@ -383,6 +383,7 @@
   "update.failedHelp": "If you need assistance, get help from the community at %1",
   "update.failedReview": "Please review the output above carefully, correct the error, and retry the update.",
   "update.flatpak": "Update Flatpak applications",
+  "update.hooksNeedPassword": "Your post-update hooks use sudo, so they need your password.",
   "update.image": "Update system image",
   "update.mise": "Update mise tools",
   "update.pluginsReloaded": "All plugins have been reloaded",

@@ -30,6 +30,7 @@ anarchy-update [-y]
   ├─ script(1) transcript logging → /tmp/anarchy-update.log
   ├─ anarchy-update-lock run ...
   ├─ anarchy-update-confirm (skipped with -y)
+  ├─ authorize_hooks (asks for the password only when a post-update hook calls sudo)
   ├─ anarchy-update-stay-awake start
   ├─ anarchy-update-image      (bootc upgrade, output straight to the terminal)
   │    └─ if image step succeeded: anarchy-done mark first-update && anarchy-shell -q anarchy.system-update clear
@@ -45,7 +46,7 @@ anarchy-update [-y]
 
 Each step runs its tool unpiped on the terminal, so progress stays live and the tool prints its own outcome; a failed step never stops the later ones and makes `anarchy update` exit non-zero.
 
-An administrator is not asked for a password: `etc/sudoers.d/anarchy-update-image` allows exactly `bootc upgrade`, which can only fetch the image already in use, and the `bootc status` query for a staged one. `bootc switch` and `bootc rollback` still ask, and so does a `post-update` hook that calls `sudo`.
+An administrator is not asked for a password: `etc/sudoers.d/anarchy-update-image` allows exactly `bootc upgrade`, which can only fetch the image already in use, and the `bootc status` query for a staged one. `bootc switch` and `bootc rollback` still ask, and a `post-update` hook that calls `sudo` has the update ask once at the start.
 
 ### Non-interactive mode (`-y`)
 

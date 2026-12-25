@@ -50,3 +50,18 @@ export SUDO_TEST_SIGNAL_STEP=anarchy-hook
 if run_update -y; then fail "interrupted update must fail"; fi
 grep -Fxq 'step:anarchy-update-stay-awake stop' "$SUDO_TEST_LOG" || fail "an interrupted update left the sleep inhibitor" "$(<"$SUDO_TEST_LOG")"
 pass "update stops on TERM and releases the sleep inhibitor"
+
+hooks="$SUDO_TEST_HOME/.config/anarchy/hooks/post-update.d"
+mkdir -p "$hooks"
+printf '# sudo is not needed here\ntrue\n' >"$hooks/plain"
+printf 'sudo true\n' >"$hooks/off.sample"
+reset_boundary
+run_update -y || fail "update with plain hooks failed" "$(<"$boundary_tmp/output")"
+! grep -Fxq 'sudo true' "$SUDO_TEST_LOG" || fail "hooks without sudo need no password" "$(<"$SUDO_TEST_LOG")"
+
+printf 'sudo systemctl restart example\n' >"$hooks/restart"
+reset_boundary
+run_update -y || fail "update with a sudo hook failed" "$(<"$boundary_tmp/output")"
+grep -Fxq 'sudo true' "$SUDO_TEST_LOG" && (( $(grep -nFx -m1 'sudo true' "$SUDO_TEST_LOG" | cut -d: -f1) < $(grep -n -m1 '^step:anarchy-update-image' "$SUDO_TEST_LOG" | cut -d: -f1) )) ||
+  fail "a hook that uses sudo is authorized before the downloads" "$(<"$SUDO_TEST_LOG")"
+pass "update asks for a password up front only when a post-update hook uses sudo"
