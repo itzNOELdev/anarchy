@@ -294,22 +294,31 @@ int main(int argc, char *argv[]) {
     // Handle `-h`/`--help` before constructing QGuiApplication (so help works
     // without a display server) and detect `stash chooser`: xdg-desktop-portal
     // waits for it as the portal starts, so it mustn't wait on the portal, as
-    // Anarchy's platform theme does; Stash sets its own look anyway. Strip
-    // explicit `-platformtheme` flags too, since CLI flags override
-    // `QT_QPA_PLATFORMTHEME`.
+    // Anarchy's platform theme does. Strip its explicit `-platformtheme` flags
+    // too, since CLI flags override `QT_QPA_PLATFORMTHEME`.
     PreQtArgs preQt = parsePreQtArgs(argc, argv);
     if (preQt.helpExit >= 0)
         return preQt.helpExit;
 
+    // Stash sets its own style, fonts and colors; the session's platform theme
+    // (qtengine on Anarchy) would only add KF6 libraries and a portal read.
+    const bool sessionThemeSet = qEnvironmentVariableIsSet("QT_QPA_PLATFORMTHEME");
+    const QByteArray sessionTheme = qgetenv("QT_QPA_PLATFORMTHEME");
+    qputenv("QT_QPA_PLATFORMTHEME", "generic");
+
     int appArgc = argc;
     char **appArgv = argv;
     if (preQt.chooser) {
-        qputenv("QT_QPA_PLATFORMTHEME", "generic");
         appArgc = int(preQt.chooserArgv.size());
         preQt.chooserArgv.push_back(nullptr);
         appArgv = preQt.chooserArgv.data();
     }
     QGuiApplication app(appArgc, appArgv);
+    // Apps opened from Stash keep the session's platform theme.
+    if (sessionThemeSet)
+        qputenv("QT_QPA_PLATFORMTHEME", sessionTheme);
+    else
+        qunsetenv("QT_QPA_PLATFORMTHEME");
 
     // Inspect arguments after QGuiApplication has stripped Qt's own flags
     // (`-platform`, `-reverse`, etc.).
