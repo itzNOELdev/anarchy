@@ -349,8 +349,15 @@ ApplicationWindow {
     Shortcut { sequences: ["Alt+Right", "Ctrl+]"]; context: Qt.ApplicationShortcut; onActivated: win.forward() }
     Shortcut { sequence: "Ctrl+E"; context: Qt.ApplicationShortcut; onActivated: if (pageLoader.item && pageLoader.item.openConfig) pageLoader.item.openConfig() }
     Shortcut { sequences: ["Ctrl+R", "F5"]; context: Qt.ApplicationShortcut; onActivated: { if (pageLoader.item) pageLoader.item.reload(); backend.load("capabilities") } }
+    // Off while the keyboard is in a dialog or menu, which Escape closes: an
+    // application shortcut would take the key first.
+    readonly property bool popupFocused: {
+        for (let p = win.activeFocusItem; p; p = p.parent) if (p === win.Overlay.overlay) return true
+        return false
+    }
     Shortcut {
         sequence: "Escape"
+        enabled: !win.popupFocused
         context: Qt.ApplicationShortcut
         onActivated: {
             if (win.helpVisible) win.helpVisible = false

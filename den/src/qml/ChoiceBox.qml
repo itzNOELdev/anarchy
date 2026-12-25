@@ -83,6 +83,10 @@ ComboBox {
         return first >= 0 ? first : find(needle, Qt.MatchContains)
     }
 
+    // The box keeps the keyboard while its menu is open, so Escape is claimed
+    // here before the window's shortcut takes it.
+    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape && menu.visible) event.accepted = true }
+
     popup: Popup {
         id: menu
         // Grows from the box's far edge back toward the page, since boxes
