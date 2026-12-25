@@ -1,10 +1,8 @@
 // One item model for the 4 wallpaper sources. Decision 006.
-import type {
-    favorites as favoritesNs,
-    githubsource,
-    wallhaven,
-    wallpaper,
-} from '../../../wailsjs/go/models';
+import type * as favoritesNs from '../../../bindings/albino/internal/favorites/models';
+import type * as githubsource from '../../../bindings/albino/internal/githubsource/models';
+import type * as wallhaven from '../../../bindings/albino/internal/wallhaven/models';
+import type * as wallpaper from '../../../bindings/albino/internal/wallpaper/models';
 import {formatFileSize} from './format';
 
 export type SourceId = 'wallhaven' | 'github' | 'local' | 'favorites';
@@ -94,7 +92,11 @@ export function fromWallhaven(wp: wallhaven.WallpaperInfo): WallpaperItem {
         remote: true,
         thumb: {
             kind: 'wallhaven',
-            url: wp.thumbs?.large || wp.thumbs?.original || wp.thumbs?.small,
+            url:
+                wp.thumbs?.large ||
+                wp.thumbs?.original ||
+                wp.thumbs?.small ||
+                '',
         },
         width: dims?.width,
         height: dims?.height,

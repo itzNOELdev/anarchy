@@ -2,7 +2,8 @@ import {setActiveTab, showToast} from '$lib/stores/ui.svelte';
 import {noteLoaded} from '$lib/stores/activeTheme.svelte';
 import {applyTheme} from '$lib/actions/themeActions';
 import {isLightColor, isValidHex} from '$lib/utils/color';
-import type {base16, anarchy} from '../../../wailsjs/go/models';
+import type * as base16 from '../../../bindings/albino/internal/base16/models';
+import type * as anarchy from '../../../bindings/albino/internal/anarchy/models';
 import {
     setPalette,
     setExtendedColors,
@@ -44,13 +45,13 @@ export async function importThemeFile(
     fileType: ImportFileType
 ): Promise<boolean> {
     try {
-        const {ImportFileDialog} = await import('../../../wailsjs/go/main/App');
+        const {ImportFileDialog} = await import('../../../bindings/albino/app');
         const result = await ImportFileDialog(fileType);
         if (!result?.colors?.some(isValidHex)) {
             showToast('Import returned no colors');
             return false;
         }
-        applyImportResult(result);
+        applyImportResult(result as ImportResultFields);
         showImportResult(`Imported: ${result.name || fileType}`, result.colors);
         return true;
     } catch (e: any) {
@@ -80,8 +81,8 @@ export function loadSystemThemeIntoEditor(theme: anarchy.Theme): boolean {
         return false;
     }
     setPalette(theme.colors);
-    setExtendedColors(theme.extendedColors ?? {});
-    setNativeColors(theme.nativeColors ?? {});
+    setExtendedColors((theme.extendedColors ?? {}) as Record<string, string>);
+    setNativeColors((theme.nativeColors ?? {}) as Record<string, string>);
     if (theme.mode) setLightMode(theme.mode === 'light');
     setWallpaperPath(theme.wallpapers?.[0] ?? '');
     setAdditionalImages(theme.wallpapers?.slice(1) ?? []);
@@ -95,7 +96,7 @@ export function loadSystemThemeIntoEditor(theme: anarchy.Theme): boolean {
 // native colors, the same wallpaper, blur off and
 // light mode for a light scheme. Nothing is written to a file.
 function loadBase16Preset(preset: base16.Preset): boolean {
-    if (!(preset.colors?.length >= 16)) return false;
+    if (!preset.colors || preset.colors.length < 16) return false;
     applyImportResult({
         colors: preset.colors,
         extendedColors: {},

@@ -18,7 +18,7 @@ vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
     getAnarchyCapabilities: () => ({overrideApps: []}),
 }));
-vi.mock('../wailsjs/go/main/App', () => ({}));
+vi.mock('../bindings/albino/app', () => ({}));
 
 beforeEach(() => {
     dismissOnboarding();

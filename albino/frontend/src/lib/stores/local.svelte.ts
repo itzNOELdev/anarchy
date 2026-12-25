@@ -1,6 +1,6 @@
 // The Local scan list. It lives in a store so that more than one view can
 // read it. The search text of the Local source lives here too.
-import type {wallpaper} from '../../../wailsjs/go/models';
+import type * as wallpaper from '../../../bindings/albino/internal/wallpaper/models';
 
 let wallpapers = $state.raw<wallpaper.WallpaperInfo[]>([]);
 let isLoading = $state(true);
@@ -33,7 +33,7 @@ export async function loadLocalWallpapers(): Promise<void> {
     loadError = '';
     try {
         const {ScanLocalWallpapers} = await import(
-            '../../../wailsjs/go/main/App'
+            '../../../bindings/albino/app'
         );
         const result = await ScanLocalWallpapers();
         wallpapers = Array.isArray(result) ? result : [];

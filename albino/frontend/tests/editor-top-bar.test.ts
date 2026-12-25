@@ -6,7 +6,7 @@ import * as ui from '../src/lib/stores/ui.svelte';
 import {DEFAULT_ADJUSTMENTS} from '../src/lib/types/theme';
 import {button, render, settle} from './setup';
 
-vi.mock('../wailsjs/go/main/App', () => ({}));
+vi.mock('../bindings/albino/app', () => ({}));
 vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
     getAnarchyCapabilities: () => ({overrideApps: []}),

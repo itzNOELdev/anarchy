@@ -83,7 +83,7 @@ vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
     getAnarchyCapabilities: () => ({overrideApps: []}),
 }));
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     GetInitialState: vi.fn().mockResolvedValue({}),
     GetFocusTab: vi.fn().mockResolvedValue(''),
     GetThemeColors: vi.fn().mockResolvedValue({}),
@@ -93,10 +93,9 @@ vi.mock('../wailsjs/go/main/App', () => ({
     ComputeVariables: vi.fn().mockResolvedValue({}),
     GeneratePaletteFromColor: vi.fn(),
 }));
-vi.mock('../wailsjs/runtime/runtime', () => ({
-    WindowShow: vi.fn(),
-    WindowSetBackgroundColour: vi.fn(),
-    EventsOn: vi.fn(),
+vi.mock('@wailsio/runtime', () => ({
+    Window: {Show: vi.fn(), SetBackgroundColour: vi.fn()},
+    Events: {On: vi.fn()},
 }));
 
 vi.mock('../src/lib/stores/imagecache.svelte', () => ({

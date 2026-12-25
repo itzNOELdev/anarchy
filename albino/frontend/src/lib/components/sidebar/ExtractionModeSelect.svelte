@@ -76,7 +76,7 @@
         const myToken = ++prefetchToken;
         try {
             const {PreviewExtractColors} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             for (const mode of prefetchOrder()) {
                 if (myToken !== prefetchToken) return;

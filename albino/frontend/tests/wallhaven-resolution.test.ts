@@ -3,11 +3,11 @@ import {
     GetWallhavenConfig,
     SaveWallhavenConfig,
     SearchWallhaven,
-} from '../wailsjs/go/main/App';
-import type {wallhaven} from '../wailsjs/go/models';
+} from '../bindings/albino/app';
+import type * as wallhaven from '../bindings/albino/internal/wallhaven/models';
 import {deferred, settle} from './setup';
 
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     GetWallhavenConfig: vi.fn(),
     SetWallhavenAPIKey: vi.fn(),
     SearchWallhaven: vi.fn(),

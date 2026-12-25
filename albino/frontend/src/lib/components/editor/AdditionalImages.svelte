@@ -20,7 +20,7 @@
     async function loadThumb(path: string) {
         try {
             const {GetThumbnail, ReadImageAsDataURL} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             const thumbPath = await GetThumbnail(path);
             const dataUrl = await ReadImageAsDataURL(thumbPath);
@@ -28,7 +28,7 @@
         } catch {
             try {
                 const {ReadImageAsDataURL} = await import(
-                    '../../../../wailsjs/go/main/App'
+                    '../../../../bindings/albino/app'
                 );
                 const dataUrl = await ReadImageAsDataURL(path);
                 thumbnails = {...thumbnails, [path]: dataUrl};
@@ -39,7 +39,7 @@
     async function handleAdd() {
         try {
             const {OpenFileDialog} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             const path = await OpenFileDialog();
             if (path) {

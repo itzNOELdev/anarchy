@@ -8,23 +8,16 @@ import (
 	"strings"
 
 	"albino/cli"
+	albinoevents "albino/internal/events"
 	"albino/internal/platform"
 	"albino/ipc"
 
-	"github.com/wailsapp/wails/v2"
-	"github.com/wailsapp/wails/v2/pkg/options"
-	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
-	wailslinux "github.com/wailsapp/wails/v2/pkg/options/linux"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 //go:embed all:frontend/dist
 var assets embed.FS
-
-// maxWindowSize is larger than any monitor. When MaxWidth and MaxHeight are
-// 0, Wails on Linux sets the max size to the monitor size that GTK reports at
-// startup. The window then cannot grow past that size, and a tiling
-// compositor leaves it smaller than its tile on a larger monitor.
-const maxWindowSize = 32767
 
 // ipcCommands are the bare subcommands that route to a running instance.
 var ipcCommands = map[string]bool{
@@ -82,39 +75,50 @@ func main() {
 
 	// GUI mode: launch Wails application
 	app := NewApp()
-	defer app.CloseIPC()
 	app.focusTab = focusTab
 
-	err := wails.Run(&options.App{
-		Title:       "Albino",
-		Width:       900,
-		Height:      700,
-		MaxWidth:    maxWindowSize,
-		MaxHeight:   maxWindowSize,
-		StartHidden: true,
-		AssetServer: &assetserver.Options{
-			Assets: assets,
+	if err := runGUI(app); err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		os.Exit(1)
+	}
+}
+
+// runGUI opens the window and blocks until the application quits.
+func runGUI(app *App) error {
+	wails := application.New(application.Options{
+		Name:     "Albino",
+		Services: []application.Service{application.NewService(app)},
+		Assets: application.AssetOptions{
+			Handler: application.AssetFileServerFS(assets),
 		},
-		BackgroundColour: &options.RGBA{R: 30, G: 30, B: 46, A: 1},
-		OnStartup:        app.startup,
-		// EnableFileDrop delivers absolute paths for files dropped on the
-		// window. Do not set DisableWebViewDrop on Linux: Wails needs the
-		// webview's GTK drag destination to receive the paths. The frontend
-		// calls preventDefault so WebKit does not navigate to the file.
-		DragAndDrop: &options.DragAndDrop{
-			EnableFileDrop: true,
-		},
-		Bind: []interface{}{
-			app,
-		},
-		Linux: &wailslinux.Options{
+		Linux: application.LinuxOptions{
 			ProgramName: "Albino",
-			// A non-nil Linux options struct bypasses Wails' GPU-safe default.
-			WebviewGpuPolicy: wailslinux.WebviewGpuPolicyNever,
+			// GTK4 uses this ID as the window's Wayland app_id. Keep it equal
+			// to StartupWMClass in the .desktop files.
+			ApplicationID: "org.anarchy.albino",
 		},
 	})
+	albinoevents.SetEmitter(func(name string, payload any) {
+		wails.Event.Emit(name, payload)
+	})
 
-	if err != nil {
-		println("Error:", err.Error())
-	}
+	window := wails.Window.NewWithOptions(application.WebviewWindowOptions{
+		Title:  "Albino",
+		Width:  900,
+		Height: 700,
+		// The frontend shows the window when its first screen is ready.
+		Hidden:           true,
+		BackgroundColour: application.NewRGB(30, 30, 46),
+		// Delivers absolute paths for files dropped on an element with the
+		// data-file-drop-target attribute. index.html sets it on the body.
+		EnableFileDrop: true,
+		Linux: application.LinuxWindow{
+			WebviewGpuPolicy: application.WebviewGpuPolicyNever,
+		},
+	})
+	window.OnWindowEvent(events.Common.WindowFilesDropped, func(e *application.WindowEvent) {
+		albinoevents.Emit("files-dropped", e.Context().DroppedFiles())
+	})
+
+	return wails.Run()
 }

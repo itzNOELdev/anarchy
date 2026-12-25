@@ -27,9 +27,10 @@ export function getAnarchyCapabilities(): AnarchyCapabilities {
 export async function refreshAnarchyCapabilities(): Promise<void> {
     try {
         const {GetAnarchyCapabilities} = await import(
-            '../../../wailsjs/go/main/App'
+            '../../../bindings/albino/app'
         );
-        capabilities = await GetAnarchyCapabilities();
+        const result = await GetAnarchyCapabilities();
+        capabilities = {...result, overrideApps: result.overrideApps ?? []};
     } catch {
         capabilities = {...EMPTY_CAPABILITIES};
     }

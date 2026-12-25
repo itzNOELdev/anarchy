@@ -182,7 +182,7 @@
     async function handleBrowse() {
         try {
             const {OpenFileDialog} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             const path = await OpenFileDialog();
             if (path) selectWallpaper(path);

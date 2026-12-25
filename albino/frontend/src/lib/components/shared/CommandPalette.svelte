@@ -86,7 +86,7 @@
         tick().then(() => {
             if (!cancelled) inputEl?.focus();
         });
-        import('../../../../wailsjs/go/main/App')
+        import('../../../../bindings/albino/app')
             .then(({ListBlueprints}) => ListBlueprints())
             .then(result => {
                 if (cancelled) return;

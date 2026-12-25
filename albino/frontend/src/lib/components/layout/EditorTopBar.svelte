@@ -102,7 +102,7 @@
     async function handleClear() {
         try {
             const {ClearTheme} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             await ClearTheme();
             clearActive();
@@ -115,7 +115,7 @@
     async function handleReset() {
         try {
             const {ResetState} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             await ResetState();
             resetTheme();

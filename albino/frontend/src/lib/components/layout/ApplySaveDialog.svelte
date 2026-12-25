@@ -79,7 +79,7 @@
         try {
             if (!updateExisting) {
                 const {ThemeFolderExists} = await import(
-                    '../../../../wailsjs/go/main/App'
+                    '../../../../bindings/albino/app'
                 );
                 const exists = await ThemeFolderExists(candidate.name);
                 if (!open || id !== revision) return;

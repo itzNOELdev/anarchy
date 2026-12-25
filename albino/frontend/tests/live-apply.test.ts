@@ -10,8 +10,8 @@ import {
 import {applyTheme, applyThemeLive} from '../src/lib/actions/themeActions';
 import {loadBlueprintIntoEditor} from '../src/lib/actions/blueprintActions';
 import {initAnarchyCapabilities} from '../src/lib/stores/anarchy.svelte';
-import {ApplyTheme, GetInitialState} from '../wailsjs/go/main/App';
-import {theme as backendTheme} from '../wailsjs/go/models';
+import {ApplyTheme, GetInitialState} from '../bindings/albino/app';
+import type {StateSnapshot} from '../bindings/albino/internal/theme/models';
 import {deferred, render, settle} from './setup';
 
 const success = {success: true, isAnarchy: false, themePath: '/theme'};
@@ -69,7 +69,7 @@ vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
     getAnarchyCapabilities: () => ({overrideApps: []}),
 }));
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     GetInitialState: vi.fn().mockResolvedValue({}),
     GetFocusTab: vi.fn().mockResolvedValue(''),
     GetThemeColors: vi.fn().mockResolvedValue({}),
@@ -78,10 +78,9 @@ vi.mock('../wailsjs/go/main/App', () => ({
     ApplyTheme: vi.fn(),
     SaveAndApplyTheme: vi.fn(),
 }));
-vi.mock('../wailsjs/runtime/runtime', () => ({
-    WindowShow: vi.fn(),
-    WindowSetBackgroundColour: vi.fn(),
-    EventsOn: vi.fn(),
+vi.mock('@wailsio/runtime', () => ({
+    Window: {Show: vi.fn(), SetBackgroundColour: vi.fn()},
+    Events: {On: vi.fn()},
 }));
 
 beforeEach(() => {
@@ -94,7 +93,7 @@ beforeEach(() => {
     vi.mocked(ApplyTheme).mockReset().mockResolvedValue(success);
     vi.mocked(GetInitialState)
         .mockReset()
-        .mockResolvedValue(new backendTheme.StateSnapshot());
+        .mockResolvedValue({} as StateSnapshot);
     vi.mocked(initAnarchyCapabilities).mockReset().mockResolvedValue();
 });
 
@@ -150,9 +149,9 @@ test('the live action itself refuses to apply when disabled', async () => {
 
 test('mounting with Live Apply already enabled records the hydrated state without applying', async () => {
     setLiveApply(true);
-    vi.mocked(GetInitialState).mockResolvedValue(
-        new backendTheme.StateSnapshot({palette: Array(16).fill('#456789')})
-    );
+    vi.mocked(GetInitialState).mockResolvedValue({
+        palette: Array(16).fill('#456789'),
+    } as unknown as StateSnapshot);
     render(App, {});
     await settle();
     await vi.advanceTimersByTimeAsync(3000);

@@ -1,14 +1,15 @@
 // The Library lists. The top bar, the tab counts, the cards and the Save
 // dialog share them, so a save or a delete shows everywhere at once.
 import type {Blueprint} from '$lib/types/theme';
-import type {base16, anarchy} from '../../../wailsjs/go/models';
+import type * as base16 from '../../../bindings/albino/internal/base16/models';
+import type * as anarchy from '../../../bindings/albino/internal/anarchy/models';
 
 // The 3 lists load together at the start of the Library. They share 1 import
 // of the bindings.
-let appModule: Promise<typeof import('../../../wailsjs/go/main/App')> | null =
+let appModule: Promise<typeof import('../../../bindings/albino/app')> | null =
     null;
 function loadApp() {
-    appModule ??= import('../../../wailsjs/go/main/App');
+    appModule ??= import('../../../bindings/albino/app');
     return appModule;
 }
 

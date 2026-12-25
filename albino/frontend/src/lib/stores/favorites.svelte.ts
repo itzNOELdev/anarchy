@@ -1,6 +1,6 @@
 // One shared list keeps favorite controls in sync without per-card IPC calls.
 
-import type {favorites as favoritesNs} from '../../../wailsjs/go/models';
+import type * as favoritesNs from '../../../bindings/albino/internal/favorites/models';
 
 export type Favorite = favoritesNs.Favorite;
 
@@ -19,7 +19,7 @@ export async function refreshFavorites(): Promise<void> {
     const sequence = ++refreshSequence;
     const revision = mutationRevision;
     try {
-        const {GetFavorites} = await import('../../../wailsjs/go/main/App');
+        const {GetFavorites} = await import('../../../bindings/albino/app');
         const result = await GetFavorites();
         if (sequence !== refreshSequence) return;
 
@@ -75,7 +75,7 @@ export function toggleFavorite(
         .catch(() => false)
         .then(async () => {
             const {ToggleFavorite} = await import(
-                '../../../wailsjs/go/main/App'
+                '../../../bindings/albino/app'
             );
             const nowFavorited = await ToggleFavorite(path, type, metadata);
             if (nowFavorited) {

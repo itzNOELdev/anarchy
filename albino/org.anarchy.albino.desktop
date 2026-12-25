@@ -3,6 +3,7 @@ Name=Albino
 Comment=Anarchy theming application
 Exec=albino
 Icon=albino
+StartupWMClass=org.anarchy.albino
 Terminal=false
 Type=Application
 Categories=GTK;Settings;DesktopSettings;Utility;

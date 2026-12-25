@@ -34,7 +34,7 @@ describe_rpm albino "$VERSION" "$NVR_ARCH" "$SNAPSHOT"
 info "Installing build dependencies..."
 build_deps \
     rpm-build golang gcc pkgconf-pkg-config nodejs-npm \
-    gtk3-devel webkit2gtk4.1-devel
+    gtk4-devel webkitgtk6.0-devel
 describe_done
 FULL_RELEASE=$(mink_release "$SNAPSHOT")
 
@@ -42,10 +42,9 @@ info "Building albino..."
 # The version the frontend shows, as upstream's release CI stamps it.
 (cd "$SRC/frontend" && npm version "$VERSION" --no-git-tag-version --allow-same-version >/dev/null \
     && npm ci --no-audit --no-fund && npm run build)
-# What the Wails CLI's build runs: the desktop, production build against
-# WebKitGTK 4.1.
+# What `make build` runs, with the bindings as committed.
 (cd "$SRC" && CGO_ENABLED=1 go build -trimpath -buildmode=pie \
-    -tags desktop,production,webkit2_41 \
+    -tags production \
     -ldflags "-s -w -X albino/cli.Version=${VERSION}" \
     -o "$WORKDIR/albino" .)
 STAGE="$WORKDIR/stage"

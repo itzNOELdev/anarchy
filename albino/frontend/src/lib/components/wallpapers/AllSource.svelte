@@ -150,7 +150,7 @@
     async function resolvePreviewSrc(item: WallpaperItem): Promise<string> {
         if (item.source === 'favorites' && item.favoriteType === 'wallhaven') {
             const {DownloadWallpaper} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             return loadFullImage(await DownloadWallpaper(item.path));
         }

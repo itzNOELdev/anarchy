@@ -2,7 +2,7 @@
 // Loads defaults from ~/.config/albino/wallhaven.json (via Go),
 // persists changes back to both localStorage and the config file.
 
-import type {wallhaven} from '../../../wailsjs/go/models';
+import type * as wallhaven from '../../../bindings/albino/internal/wallhaven/models';
 
 type WallpaperInfo = wallhaven.WallpaperInfo;
 
@@ -36,7 +36,7 @@ const configReady = loadConfigFromFile();
 async function loadConfigFromFile() {
     try {
         const {GetWallhavenConfig, SetWallhavenAPIKey} = await import(
-            '../../../wailsjs/go/main/App'
+            '../../../bindings/albino/app'
         );
         const config = await GetWallhavenConfig();
         if (config) {
@@ -66,7 +66,7 @@ async function loadConfigFromFile() {
 
 function persist() {
     // Save to Go config file
-    import('../../../wailsjs/go/main/App')
+    import('../../../bindings/albino/app')
         .then(({SaveWallhavenConfig}) => {
             return SaveWallhavenConfig({
                 apiKey,
@@ -159,7 +159,7 @@ export function setColorFilter(c: string): void {
 export function setApiKey(k: string): void {
     apiKey = k;
     persist();
-    import('../../../wailsjs/go/main/App')
+    import('../../../bindings/albino/app')
         .then(({SetWallhavenAPIKey}) => {
             return SetWallhavenAPIKey(k);
         })
@@ -234,19 +234,19 @@ async function doSearch(append: boolean): Promise<void> {
                       resolutions: exactResolution,
                       colors: colorFilter,
                   };
-        const {SearchWallhaven} = await import('../../../wailsjs/go/main/App');
+        const {SearchWallhaven} = await import('../../../bindings/albino/app');
         if (request !== searchRequest) return;
         const result = await SearchWallhaven(params);
         if (request !== searchRequest) return;
-        const data = result.data || [];
+        const data = result?.data || [];
         if (append) {
             const seen = new Set(results.map(r => r.id));
             results = [...results, ...data.filter(r => !seen.has(r.id))];
         } else {
             results = data;
         }
-        totalPages = result.meta?.last_page || 0;
-        totalResults = result.meta?.total || 0;
+        totalPages = result?.meta?.last_page || 0;
+        totalResults = result?.meta?.total || 0;
         page = params.page;
         lastSearchParams = params;
     } catch (e) {

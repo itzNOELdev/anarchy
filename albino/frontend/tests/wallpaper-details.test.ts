@@ -17,8 +17,9 @@ import {
     ApplyWallpaperOnly,
     DownloadWallpaper,
     ExtractColors,
-} from '../wailsjs/go/main/App';
-import type {wallhaven, wallpaper} from '../wailsjs/go/models';
+} from '../bindings/albino/app';
+import type * as wallhaven from '../bindings/albino/internal/wallhaven/models';
+import type * as wallpaper from '../bindings/albino/internal/wallpaper/models';
 import {button, render, settle as settleOnce} from './setup';
 
 // The action awaits a few dynamic imports in a row.
@@ -26,7 +27,7 @@ async function settle() {
     for (let i = 0; i < 4; i++) await settleOnce();
 }
 
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     DownloadWallpaper: vi.fn(),
     ExtractColors: vi.fn(),
     ExtractColorsFromImages: vi.fn(),

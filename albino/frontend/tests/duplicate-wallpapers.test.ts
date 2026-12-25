@@ -9,8 +9,8 @@ import {
 } from '../src/lib/stores/ui.svelte';
 import {loadBlueprintIntoEditor} from '../src/lib/actions/blueprintActions';
 import {initAnarchyCapabilities} from '$lib/stores/anarchy.svelte';
-import {ApplyTheme, GetInitialState, SyncState} from '../wailsjs/go/main/App';
-import {theme as backendTheme} from '../wailsjs/go/models';
+import {ApplyTheme, GetInitialState, SyncState} from '../bindings/albino/app';
+import type {StateSnapshot} from '../bindings/albino/internal/theme/models';
 import {render, settle} from './setup';
 
 const success = {success: true, isAnarchy: false, themePath: '/theme'};
@@ -74,7 +74,7 @@ vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
     getAnarchyCapabilities: () => ({overrideApps: []}),
 }));
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     GetInitialState: vi.fn().mockResolvedValue({}),
     GetFocusTab: vi.fn().mockResolvedValue(''),
     GetThemeColors: vi.fn().mockResolvedValue({}),
@@ -87,12 +87,13 @@ vi.mock('../src/lib/stores/ui.svelte', async importOriginal => ({
     ...(await importOriginal<typeof import('../src/lib/stores/ui.svelte')>()),
     showToast: vi.fn(),
 }));
-vi.mock('../wailsjs/runtime/runtime', () => ({
-    WindowShow: vi.fn(),
-    WindowSetBackgroundColour: vi.fn(),
-    EventsOn: vi.fn((name: string, handler: (payload: never) => void) => {
-        eventHandlers.set(name, handler);
-    }),
+vi.mock('@wailsio/runtime', () => ({
+    Window: {Show: vi.fn(), SetBackgroundColour: vi.fn()},
+    Events: {
+        On: vi.fn((name: string, handler: (event: {data: never}) => void) => {
+            eventHandlers.set(name, data => handler({data}));
+        }),
+    },
 }));
 
 beforeEach(() => {
@@ -108,7 +109,7 @@ beforeEach(() => {
     vi.mocked(SyncState).mockReset().mockResolvedValue(undefined);
     vi.mocked(GetInitialState)
         .mockReset()
-        .mockResolvedValue(new backendTheme.StateSnapshot());
+        .mockResolvedValue({} as StateSnapshot);
     vi.mocked(initAnarchyCapabilities).mockReset().mockResolvedValue();
 });
 

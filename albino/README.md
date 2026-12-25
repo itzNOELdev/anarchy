@@ -45,7 +45,7 @@ Albino is included preinstalled on Anarchy.
 
 ```bash
 # Fedora
-sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk3-devel webkit2gtk4.1-devel
+sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk4-devel webkitgtk6.0-devel
 
 git clone https://github.com/itzNOELdev/anarchy.git
 cd anarchy/albino && make build
@@ -87,12 +87,14 @@ make dev
 make build
 ```
 
-Prerequisites: Go 1.25+, Node.js 22.22.2+ or 24.15+ LTS, [Wails v2](https://wails.io), and `webkit2gtk-4.1`.
+Prerequisites: Go 1.26+, Node.js 22.22.2+ or 24.15+ LTS, `gtk4`, and `webkitgtk-6.0`. The Makefile runs the pinned [Wails v3](https://v3.wails.io) CLI through `go run`, so you do not install it.
+
+After you change an exported method of `App`, run `make bindings` and commit `frontend/bindings`.
 
 ### Verification
 
 - Run `make test` for Go package tests.
-- Run `go test -race -tags webkit2_41 ./...` to include root entry-point and golden bundle tests with the race detector.
+- Run `go test -race ./...` to include root entry-point and golden bundle tests with the race detector.
 - From `frontend/`, run `npm run check`, `npm test`, and `npm run build`. The frontend test suite uses mocked Wails calls and does not change your desktop.
 
 ## Documentation

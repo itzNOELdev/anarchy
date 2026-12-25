@@ -4,7 +4,7 @@ import App from '../src/App.svelte';
 import * as ui from '../src/lib/stores/ui.svelte';
 import * as theme from '../src/lib/stores/theme.svelte';
 import {buildCommands} from '../src/lib/commands/commands.svelte';
-import {GetFocusTab} from '../wailsjs/go/main/App';
+import {GetFocusTab} from '../bindings/albino/app';
 import {render, settle} from './setup';
 
 // The shell, the rail, the top bars and the source switch stay real. The
@@ -82,7 +82,7 @@ vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
     getAnarchyCapabilities: () => ({overrideApps: []}),
 }));
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     GetInitialState: vi.fn().mockResolvedValue({}),
     GetFocusTab: vi.fn().mockResolvedValue(''),
     GetThemeColors: vi.fn().mockResolvedValue({}),
@@ -90,10 +90,9 @@ vi.mock('../wailsjs/go/main/App', () => ({
     GetSettings: vi.fn().mockResolvedValue({}),
     ListBlueprints: vi.fn().mockResolvedValue([]),
 }));
-vi.mock('../wailsjs/runtime/runtime', () => ({
-    WindowShow: vi.fn(),
-    WindowSetBackgroundColour: vi.fn(),
-    EventsOn: vi.fn(),
+vi.mock('@wailsio/runtime', () => ({
+    Window: {Show: vi.fn(), SetBackgroundColour: vi.fn()},
+    Events: {On: vi.fn()},
 }));
 
 const scrollIntoView = vi.fn();

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type {main} from '../../../../wailsjs/go/models';
+    import type * as main from '../../../../bindings/albino/models';
     import {
         getPalette,
         getWallpaperPath,
@@ -35,7 +35,7 @@
         try {
             await initAnarchyCapabilities();
             const {ExportTheme} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             const path = await ExportTheme({
                 name: exportName.trim(),

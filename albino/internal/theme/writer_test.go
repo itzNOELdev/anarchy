@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"albino/internal/color"
 	"albino/internal/anarchy"
+	"albino/internal/color"
 	"albino/internal/platform"
 	"albino/internal/template"
 )

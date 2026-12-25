@@ -11,7 +11,7 @@
     async function generatePreview() {
         try {
             const {GenerateGradient} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             preview = await GenerateGradient(startColor, endColor);
         } catch {

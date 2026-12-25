@@ -5,7 +5,7 @@
         getCachedThumbnail,
         loadThumbnail,
     } from '$lib/stores/imagecache.svelte';
-    import type {anarchy} from '../../../../wailsjs/go/models';
+    import type * as anarchy from '../../../../bindings/albino/internal/anarchy/models';
     import EmptyState from '$lib/components/shared/EmptyState.svelte';
     import SearchIcon from '$lib/components/shared/SearchIcon.svelte';
     import ThemeCard from './ThemeCard.svelte';
@@ -63,7 +63,7 @@
         applyingName = theme.name;
         try {
             const {ApplyAnarchyThemeByName} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             await ApplyAnarchyThemeByName(theme.name);
             clearActive();

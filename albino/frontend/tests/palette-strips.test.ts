@@ -13,14 +13,14 @@ import {
     PreviewExtractColors,
     PreviewExtractColorsFromData,
     ScanLocalWallpapers,
-} from '../wailsjs/go/main/App';
+} from '../bindings/albino/app';
 import {render, settle as settleOnce} from './setup';
 
 async function settle() {
     for (let i = 0; i < 6; i++) await settleOnce();
 }
 
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     PreviewExtractColors: vi.fn(),
     PreviewExtractColorsFromData: vi.fn(),
     GetGitHubThumbnail: vi.fn(),

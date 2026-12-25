@@ -3,6 +3,7 @@ Name=Albino
 Comment=Desktop theming application
 Exec=albino
 Icon=albino
+StartupWMClass=org.anarchy.albino
 Type=Application
 Categories=Utility;Settings;
 Keywords=theme;wallpaper;colors;

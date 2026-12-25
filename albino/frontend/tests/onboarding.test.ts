@@ -14,10 +14,10 @@ import {
     OpenFileDialog,
     ScanLocalWallpapers,
     SaveSettings,
-} from '../wailsjs/go/main/App';
+} from '../bindings/albino/app';
 import {render, settle} from './setup';
 
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     ExtractColors: vi.fn(),
     ExtractColorsFromImages: vi.fn(),
     SetExtractionMode: vi.fn(),

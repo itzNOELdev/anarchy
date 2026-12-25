@@ -1,4 +1,4 @@
-import type {githubsource} from '../../../wailsjs/go/models';
+import type * as githubsource from '../../../bindings/albino/internal/githubsource/models';
 
 let url = $state('');
 let results = $state<githubsource.ImageInfo[]>([]);
@@ -129,7 +129,7 @@ export async function fetchImages(): Promise<void> {
     error = '';
     results = [];
     try {
-        const {ListGitHubImages} = await import('../../../wailsjs/go/main/App');
+        const {ListGitHubImages} = await import('../../../bindings/albino/app');
         if (sequence !== requestSequence) return;
         const result = await ListGitHubImages(source);
         if (sequence === requestSequence)

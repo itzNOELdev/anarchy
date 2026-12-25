@@ -8,14 +8,14 @@ import {
     ExtractColorsFromImages,
     PreviewExtractColors,
     SetExtractionMode,
-} from '../wailsjs/go/main/App';
+} from '../bindings/albino/app';
 import {
     EXTRACTION_MODES,
     EXTRACTION_MODE_GROUPS,
 } from '../src/lib/constants/colors';
 import {deferred, render, settle} from './setup';
 
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     ExtractColors: vi.fn(),
     ExtractColorsFromImages: vi.fn(),
     SetExtractionMode: vi.fn(),

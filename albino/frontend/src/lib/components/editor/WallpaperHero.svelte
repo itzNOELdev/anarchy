@@ -267,7 +267,7 @@
         void (async () => {
             try {
                 const {BlurWallpaper} = await import(
-                    '../../../../wailsjs/go/main/App'
+                    '../../../../bindings/albino/app'
                 );
                 if (!isCurrent()) return;
                 const path = await BlurWallpaper(source);

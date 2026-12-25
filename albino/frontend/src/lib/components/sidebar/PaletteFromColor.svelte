@@ -9,7 +9,7 @@
     async function generate() {
         try {
             const {GeneratePaletteFromColor} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             const result = await GeneratePaletteFromColor(baseColor);
             setGeneratedPalette(result);

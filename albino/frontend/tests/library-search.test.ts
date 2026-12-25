@@ -6,10 +6,10 @@ import {
     ListBase16Presets,
     ListBlueprints,
     LoadAnarchyThemes,
-} from '../wailsjs/go/main/App';
+} from '../bindings/albino/app';
 import {render, settle} from './setup';
 
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     ListBlueprints: vi.fn(),
     LoadAnarchyThemes: vi.fn(),
     ListBase16Presets: vi.fn(),

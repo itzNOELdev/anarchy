@@ -1,4 +1,4 @@
-import type {main} from '../../../wailsjs/go/models';
+import type * as main from '../../../bindings/albino/models';
 import {THEME_APPLIED} from '$lib/constants/messages';
 import {
     showToast,
@@ -94,7 +94,7 @@ async function runApply(
     const signature = getThemeSignature(request);
     await initAnarchyCapabilities();
     const {ApplyTheme, SaveAndApplyTheme} = await import(
-        '../../../wailsjs/go/main/App'
+        '../../../bindings/albino/app'
     );
     if (options.isCurrent && !options.isCurrent()) return null;
     const appOverrides = filterNativeAppOverrides(request.appOverrides);
@@ -108,7 +108,7 @@ async function runApply(
                   updateExisting: !!options.updateExisting,
               } as unknown as main.SaveAndApplyThemeRequest)
             : await ApplyTheme(payload as unknown as main.ApplyThemeRequest);
-    if (result.success) {
+    if (result?.success) {
         markApplied(signature);
         if (options.markActive !== false) {
             onApplySucceeded(signature);
@@ -118,7 +118,7 @@ async function runApply(
             request.lightMode
         );
     }
-    return {success: !!result.success, count};
+    return {success: !!result?.success, count};
 }
 
 export async function applyTheme(): Promise<void> {
@@ -205,13 +205,13 @@ export async function applyWallpaperOnly(originalPath: string): Promise<void> {
         ) {
             showToast('Downloading wallpaper…');
             const {DownloadWallpaper} = await import(
-                '../../../wailsjs/go/main/App'
+                '../../../bindings/albino/app'
             );
             path = await DownloadWallpaper(originalPath);
         }
         if (getWallpaperRevision() !== originalRevision) return;
         const {ApplyWallpaperOnly} = await import(
-            '../../../wailsjs/go/main/App'
+            '../../../bindings/albino/app'
         );
         if (getWallpaperRevision() !== originalRevision) return;
         await ApplyWallpaperOnly(path);
@@ -295,7 +295,7 @@ export function redoAction(): void {
 
 export async function changeWallpaper(): Promise<void> {
     try {
-        const {OpenFileDialog} = await import('../../../wailsjs/go/main/App');
+        const {OpenFileDialog} = await import('../../../bindings/albino/app');
         const path = await OpenFileDialog();
         if (path) {
             setWallpaperPath(path);
@@ -329,7 +329,7 @@ export async function extractColors(
     setIsExtracting(!!path);
     try {
         const {ExtractColors, ExtractColorsFromImages, SetExtractionMode} =
-            await import('../../../wailsjs/go/main/App');
+            await import('../../../bindings/albino/app');
         if (!isCurrent()) return;
         if (options.mode) {
             await SetExtractionMode(mode);

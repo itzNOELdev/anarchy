@@ -1,5 +1,5 @@
 import {showToast} from '$lib/stores/ui.svelte';
-import type {main} from '../../../wailsjs/go/models';
+import type * as main from '../../../bindings/albino/models';
 
 export type ExportPhase = 'download' | 'archive';
 export type ExportState = {
@@ -55,17 +55,17 @@ function folderURL(zipPath: string): string {
     return 'file://' + dir.split('/').map(encodeURIComponent).join('/');
 }
 
-export async function openExportFolder(): Promise<void> {
-    if (!result) return;
-    const url = folderURL(result.zipPath);
+async function openFolderOf(zipPath: string): Promise<void> {
     try {
-        const {BrowserOpenURL} = await import(
-            '../../../wailsjs/runtime/runtime'
-        );
-        BrowserOpenURL(url);
+        const {Browser} = await import('@wailsio/runtime');
+        await Browser.OpenURL(folderURL(zipPath));
     } catch {
         showToast('Could not open the export folder');
     }
+}
+
+export async function openExportFolder(): Promise<void> {
+    if (result) await openFolderOf(result.zipPath);
 }
 
 export async function startExport(paths: string[]): Promise<void> {
@@ -77,7 +77,7 @@ export async function startExport(paths: string[]): Promise<void> {
     result = null;
     try {
         await initExportEvents();
-        const {ExportFavorites} = await import('../../../wailsjs/go/main/App');
+        const {ExportFavorites} = await import('../../../bindings/albino/app');
         const zipPath = await ExportFavorites({
             paths: selected,
         } as unknown as main.ExportFavoritesRequest);
@@ -99,7 +99,7 @@ export async function cancelExport(): Promise<void> {
     if (!state.active) return;
     try {
         const {CancelFavoritesExport} = await import(
-            '../../../wailsjs/go/main/App'
+            '../../../bindings/albino/app'
         );
         await CancelFavoritesExport();
     } catch {
@@ -119,22 +119,19 @@ export function initExportEvents(): Promise<void> {
 }
 
 async function subscribeExportEvents(): Promise<void> {
-    const {EventsOn, BrowserOpenURL} = await import(
-        '../../../wailsjs/runtime/runtime'
-    );
-    EventsOn(
-        'favorites-export-progress',
-        (progress: {
+    const {Events} = await import('@wailsio/runtime');
+    Events.On('favorites-export-progress', event => {
+        const progress = event.data as {
             phase: ExportPhase;
             index: number;
             total: number;
             name: string;
-        }) => {
-            if (!acceptsProgress) return;
-            state = {...state, active: true, ...progress};
-        }
-    );
-    EventsOn('favorites-export-completed', (completed: ExportResult) => {
+        };
+        if (!acceptsProgress) return;
+        state = {...state, active: true, ...progress};
+    });
+    Events.On('favorites-export-completed', event => {
+        const completed = event.data as ExportResult;
         runSeq++;
         acceptsProgress = false;
         state = {...IDLE};
@@ -145,18 +142,19 @@ async function subscribeExportEvents(): Promise<void> {
                 duration: 8000,
                 action: {
                     label: 'Open folder',
-                    run: () => BrowserOpenURL(folderURL(completed.zipPath)),
+                    run: () => void openFolderOf(completed.zipPath),
                 },
             }
         );
     });
-    EventsOn('favorites-export-failed', (failure: {error: string}) => {
+    Events.On('favorites-export-failed', event => {
+        const failure = event.data as {error: string} | null;
         runSeq++;
         acceptsProgress = false;
         state = {...IDLE};
         showToast(failure?.error || 'Export failed');
     });
-    EventsOn('favorites-export-cancelled', () => {
+    Events.On('favorites-export-cancelled', () => {
         runSeq++;
         acceptsProgress = false;
         state = {...IDLE};
@@ -168,7 +166,7 @@ async function subscribeExportEvents(): Promise<void> {
 async function recoverExportState(sequence: number): Promise<void> {
     try {
         const {IsFavoritesExportRunning} = await import(
-            '../../../wailsjs/go/main/App'
+            '../../../bindings/albino/app'
         );
         const running = await IsFavoritesExportRunning();
         if (sequence === runSeq && running) state = {...state, active: true};

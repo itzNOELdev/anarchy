@@ -414,7 +414,7 @@
         try {
             const fullResDataUrl = applyFilters(imgEl, filters);
             const {SaveImageCopy} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             const savedPath = await SaveImageCopy(
                 fullResDataUrl,
@@ -444,7 +444,7 @@
             const fullResDataUrl = applyFilters(imgEl, filters);
 
             const {SaveDataURLToFile} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             const savedPath = await SaveDataURLToFile(
                 fullResDataUrl,

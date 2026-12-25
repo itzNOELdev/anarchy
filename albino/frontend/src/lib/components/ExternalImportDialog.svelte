@@ -11,8 +11,8 @@
         OpenExternalImportInEditor,
         CancelExternalImport,
         GetPendingExternalImport,
-    } from '../../../wailsjs/go/main/App';
-    import {EventsOn} from '../../../wailsjs/runtime/runtime';
+    } from '../../../bindings/albino/app';
+    import {Events} from '@wailsio/runtime';
     import {onMount} from 'svelte';
 
     type Preview = {
@@ -38,7 +38,8 @@
     onMount(() => {
         // The backend emits this on startup when a staged file is present,
         // and on each IPC pending-import while the GUI is already running.
-        const cleanup = EventsOn('external-import-requested', (p: Preview) => {
+        const cleanup = Events.On('external-import-requested', event => {
+            const p = event.data as Preview;
             preview = p;
             primeWallpaper(p);
         });

@@ -15,14 +15,14 @@ import {
     DownloadWallpaper,
     ToggleFavorite,
     GetFavorites,
-} from '../wailsjs/go/main/App';
+} from '../bindings/albino/app';
 import {button, deferred, render, settle} from './setup';
 
 vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../wailsjs/go/main/App', () => ({
+vi.mock('../bindings/albino/app', () => ({
     ListGitHubImages: vi.fn(),
     GetGitHubThumbnail: vi.fn(),
     DownloadWallpaper: vi.fn(),

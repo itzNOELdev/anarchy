@@ -60,7 +60,7 @@
     async function handleDelete(name: string) {
         try {
             const {DeleteBlueprint} = await import(
-                '../../../../wailsjs/go/main/App'
+                '../../../../bindings/albino/app'
             );
             await DeleteBlueprint(name);
             removeBlueprint(name);

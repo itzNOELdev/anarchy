@@ -5,7 +5,7 @@ import StatusBar from '../src/lib/components/layout/StatusBar.svelte';
 import * as theme from '../src/lib/stores/theme.svelte';
 import {render, settle} from './setup';
 
-vi.mock('../wailsjs/go/main/App', () => ({}));
+vi.mock('../bindings/albino/app', () => ({}));
 vi.mock('../src/lib/stores/anarchy.svelte', () => ({
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
     getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),

@@ -2,8 +2,8 @@
 
 ## Requirements
 
-- **Go** 1.25+
-- **webkit2gtk** (GUI runtime)
+- **Go** 1.26+
+- **gtk4** and **webkitgtk-6.0** (GUI runtime)
 - **Node.js** 18+ (build only)
 
 Albino is part of the Anarchy image. Add its wallpaper and blueprint selectors to the shell with:
@@ -17,7 +17,7 @@ albino-install-anarchy-plugins
 ### Build dependencies on Fedora
 
 ```bash
-sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk3-devel webkit2gtk4.1-devel
+sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk4-devel webkitgtk6.0-devel
 ```
 
 Clone and build Albino:
