@@ -66,14 +66,13 @@ anarchy security ssh publish           # Add that key to the user's GitHub accou
 anarchy security ssh revoke            # Open GitHub's key page to delete this or a lost machine's key
 anarchy security ssh sync [GITHUB-USER] # Authorize a GitHub account's keys to log in here, dropping ones removed there
 anarchy security sudoless docker
-anarchy security passwordless sudo [MINUTES|permanent]
-anarchy security passwordless login [1|3|always]
+anarchy security passwordless sudo    # On, or off when it is already on
 anarchy security password              # Change the login password, and the system disk's with it
 anarchy security secure boot           # Guide through enabling, checking, or disabling UEFI Secure Boot
 anarchy drive password                 # Change another encrypted drive's password
 ```
 
-`fingerprint`, `fido2`, `sshd`, `sudoless docker`, `passwordless sudo`, and `passwordless login` take `--disable` to turn them off and `--active` to check them (exit 0 when on).
+`fingerprint`, `fido2`, `sshd`, `sudoless docker`, and `passwordless sudo` take `--disable` to turn them off and `--active` to check them (exit 0 when on).
 
 `ssh agent --active` checks the TPM agent. Use `ssh agent --gcr` to check the older gcr agent and `ssh agent --disable-gcr` (or its legacy alias `--disable`) to disable it. `ssh sync --active` checks whether any GitHub accounts are managed.
 

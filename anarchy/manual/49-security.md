@@ -16,15 +16,9 @@ To change the passphrase of another encrypted drive, run `anarchy drive password
 
 ## Passwordless sudo
 
-When you want `sudo` to stop prompting temporarily — for example while an AI agent runs system maintenance — open _Setup > Security > Passwordless Sudo_. Choose **15 minutes**, **1 Hour**, **1 Day**, or **Permanently**. A warning indicator stays visible in the top bar while active; click it or run the menu entry again to turn access off.
+Sometimes you want `sudo` to stop asking, most often when an AI agent is doing a long stretch of system work for you. _Setup > Security > Passwordless Sudo_ turns that on, and it stays on, across reboots too, until you turn it off. A red warning icon sits beside the other indicators in the top bar the whole time. Click it, or run the command again, to turn passwordless sudo off. From a terminal, it's `anarchy security passwordless sudo`.
 
-From the terminal, pass minutes (`1` to `1440`) or `permanent`:
-
-```bash
-anarchy security passwordless sudo 30
-```
-
-Timed access expires automatically and clears on reboot. While enabled, any process running as your user can run commands as `root` without prompting, so only leave it on while needed.
+While it's on, any program running as you can run commands as `root` without asking, so only leave it on while you need it.
 
 ## SSH keys
 

@@ -31,8 +31,8 @@ BarIndicator {
   Component.onCompleted: refresh()
 
   // No polling: each probe is a hardened script plus sudo calls that can log.
-  // anarchy-sudo-passwordless refreshes anarchy.indicators on enable, disable
-  // and expiry instead.
+  // anarchy-sudo-passwordless refreshes anarchy.indicators on enable and
+  // disable instead.
   Connections {
     target: root.indicatorHost
     ignoreUnknownSignals: true
