@@ -1153,7 +1153,11 @@ private slots:
         sys.answer("systemctl is-active firewalld", "active");
         sys.answer("firewall-cmd --list-ports", "22/tcp 6000-6010/udp");
 
-        Store store(pathsIn(dir), sys.exec());
+        QStringList ports;
+        Store store(pathsIn(dir), sys.exec(), writeNmSecret, [&ports](bool open, const QStringList &specs) {
+            ports << (open ? "open " : "close ") + specs.join(' ');
+            return QString();
+        });
         const QVariantMap fw = store.list("firewall").toMap();
         QCOMPARE(fw.value("installed"), QVariant(true));
         QCOMPARE(fw.value("enabled"), QVariant(true));
@@ -1169,12 +1173,15 @@ private slots:
         QVERIFY(sys.calls.contains("pkexec systemctl enable --now firewalld"));
         QCOMPARE(store.act("firewall.disable", {}), QString());
         QVERIFY(sys.calls.contains("pkexec systemctl disable --now firewalld"));
-        QCOMPARE(store.act("firewall.allow", {"22", "tcp"}), QString());
-        QVERIFY(sys.calls.last().endsWith(" den-firewall 22/tcp"));
+        // Running, firewalld is asked itself; off, its saved rules are edited.
         QCOMPARE(store.act("firewall.allow", {"6000:6010", "any"}), QString());
-        QVERIFY(sys.calls.last().endsWith(" den-firewall 6000-6010/tcp 6000-6010/udp"));
+        QCOMPARE(ports, QStringList{"open 6000-6010/tcp 6000-6010/udp"});
         QCOMPARE(store.act("firewall.delete", {"6000:6010", "udp", "allow"}), QString());
-        QVERIFY(sys.calls.last().endsWith(" den-firewall 6000-6010/udp"));
+        QCOMPARE(ports.last(), QString("close 6000-6010/udp"));
+        sys.answer("systemctl is-active firewalld", "inactive");
+        QCOMPARE(store.act("firewall.allow", {"6000", "any"}), QString());
+        QVERIFY(sys.calls.contains("pkexec firewall-offline-cmd --add-port=6000/tcp --add-port=6000/udp"));
+        QCOMPARE(ports.size(), 2);
         QVERIFY(store.act("firewall.allow", {"22; reboot", "tcp"}).contains("port"));
         QVERIFY(store.act("firewall.delete", {"22", "tcp", "--force"}).contains("Unknown rule"));
         QVERIFY(store.act("printer.remove", {"-x everything"}).contains("Unknown printer"));

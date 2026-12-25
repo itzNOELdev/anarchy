@@ -170,9 +170,10 @@ Settings runs as you. It never runs as root, and `plugin/install` and
 
 - **pkexec**, which shows the system's password prompt: turning the
   firewall on and off (`systemctl enable --now firewalld`,
-  `systemctl disable --now firewalld`) and opening or closing a port
-  (`firewall-cmd` / `firewall-offline-cmd`) and removing a printer
-  (`lpadmin -x`).
+  `systemctl disable --now firewalld`), opening or closing a port while it
+  is off (`firewall-offline-cmd`) and removing a printer (`lpadmin -x`).
+- **firewalld's own password prompt**: opening or closing a port while the
+  firewall is on. It is remembered for a few minutes.
 - **sudo in a terminal**: these run Anarchy's own script in a floating
   terminal, and sudo asks for your password there: sudo without a
   password, Docker without sudo (the docker group; the change takes effect

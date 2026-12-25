@@ -69,8 +69,9 @@ static QVariantMap entry(std::initializer_list<std::pair<QString, QVariant>> ite
     return m;
 }
 
-Store::Store(Paths paths, Exec exec, SecretWriter secrets)
+Store::Store(Paths paths, Exec exec, SecretWriter secrets, PortWriter ports)
     : m_paths(std::move(paths)), m_exec(std::move(exec)), m_secrets(std::move(secrets)),
+      m_ports(std::move(ports)),
       m_launch([](const QString &program, const QStringList &args) { return QProcess::startDetached(program, args); }) {
     build();
 }

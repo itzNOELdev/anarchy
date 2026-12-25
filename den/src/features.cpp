@@ -807,7 +807,7 @@ QVariant Store::listMore(const QString &name) {
     }
     if (name == "firewall") {
         // firewalld allows unprivileged users in an active seat to read runtime
-        // state and open ports; changing rules asks for a password via pkexec.
+        // state and open ports; changing rules asks for a password.
         QVariantList rules;
         const bool installed = !QStandardPaths::findExecutable("firewall-cmd").isEmpty();
         const bool enabled = installed && output("systemctl", {"is-active", "firewalld"}).trimmed() == "active";
@@ -1137,7 +1137,8 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     }
 
     if (action.startsWith("firewall.")) {
-        // firewalld needs root; pkexec puts the password prompt on screen.
+        // Turning it on or off needs root; pkexec puts the password prompt on
+        // screen, once, where systemctl alone would ask for each step.
         if (action == "firewall.enable")
             return runOk("pkexec", {"systemctl", "enable", "--now", "firewalld"}, 120000);
         if (action == "firewall.disable")
@@ -1151,25 +1152,17 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         const QStringList specs = proto == "any"
             ? QStringList{normalized + "/tcp", normalized + "/udp"}
             : QStringList{normalized + "/" + proto};
-        if (action == "firewall.allow") {
-            QStringList cmd{"/bin/sh", "-c",
-                            "if firewall-cmd --state >/dev/null 2>&1; then "
-                            "for p in \"$@\"; do firewall-cmd --add-port=\"$p\" && firewall-cmd --permanent --add-port=\"$p\"; done; "
-                            "else for p in \"$@\"; do firewall-offline-cmd --add-port=\"$p\"; done; fi",
-                            "den-firewall"};
-            cmd << specs;
-            return runOk("pkexec", cmd, 120000);
-        }
-        if (action == "firewall.delete") {
-            const QString verb = args.value(2).toString();
-            if (!QStringList{"allow", "deny", "reject", "limit"}.contains(verb))
-                return tr("Unknown rule");
-            QStringList cmd{"/bin/sh", "-c",
-                            "if firewall-cmd --state >/dev/null 2>&1; then "
-                            "for p in \"$@\"; do firewall-cmd --remove-port=\"$p\" && firewall-cmd --permanent --remove-port=\"$p\"; done; "
-                            "else for p in \"$@\"; do firewall-offline-cmd --remove-port=\"$p\"; done; fi",
-                            "den-firewall"};
-            cmd << specs;
+        if (action == "firewall.delete"
+            && !QStringList{"allow", "deny", "reject", "limit"}.contains(args.value(2).toString()))
+            return tr("Unknown rule");
+        if (action == "firewall.allow" || action == "firewall.delete") {
+            const bool open = action == "firewall.allow";
+            if (output("systemctl", {"is-active", "firewalld"}).trimmed() == "active")
+                return m_ports(open, specs);
+            // Off, firewalld can't be asked: its saved rules are edited as root.
+            QStringList cmd{"firewall-offline-cmd"};
+            for (const QString &spec : specs)
+                cmd << (open ? "--add-port=" : "--remove-port=") + spec;
             return runOk("pkexec", cmd, 120000);
         }
     }

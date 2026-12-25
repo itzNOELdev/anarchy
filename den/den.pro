@@ -7,6 +7,7 @@ TEMPLATE = app
 HEADERS += \
     src/backend.h \
     src/cli.h \
+    src/firewall.h \
     src/hyprconf.h \
     src/monitorlayout.h \
     src/nmsecrets.h \
@@ -26,6 +27,7 @@ SOURCES += \
     src/cli.cpp \
     src/extras.cpp \
     src/features.cpp \
+    src/firewall.cpp \
     src/system.cpp \
     src/software.cpp \
     src/sync.cpp \

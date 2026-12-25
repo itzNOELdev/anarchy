@@ -12,6 +12,7 @@
 #include <QVariant>
 #include <functional>
 
+#include "firewall.h"
 #include "nmsecrets.h"
 #include "proc.h"
 
@@ -51,7 +52,8 @@ public:
     // The installed apps a window class pattern matches: one app's name and
     // icon (appName, appIcon), or the names of several (appNames).
     static QVariantMap appForPattern(const QVariantList &installed, const QString &pattern);
-    explicit Store(Paths paths = Paths::system(), Exec exec = runProcess, SecretWriter secrets = writeNmSecret);
+    explicit Store(Paths paths = Paths::system(), Exec exec = runProcess, SecretWriter secrets = writeNmSecret,
+                   PortWriter ports = writeFirewallPorts);
 
     const QList<Setting> &settings() const { return m_settings; }
     const Paths &paths() const { return m_paths; }
@@ -275,6 +277,7 @@ private:
     Paths m_paths;
     Exec m_exec;
     SecretWriter m_secrets;
+    PortWriter m_ports;
     std::function<bool(const QString &, const QStringList &)> m_launch;
     QList<Setting> m_settings;
     mutable QMutex m_stateLock;
