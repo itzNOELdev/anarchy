@@ -1262,12 +1262,24 @@ Panel {
   // days, or this month against the cap when its tier sets one, which fills
   // like a limit window.
 
+  // An agent with no limits, balance or spend shows its tokens on the same
+  // row: a bar for each of the last seven days.
+  function tokenSpend(p) {
+    var week = p ? usage.weekTokens(p) : 0
+    if (week <= 0 || p.balance || (p.limits || []).length > 0) return null
+    return {
+      tokens: true, amount: week, cap: 0, estimated: false, utc: false, through: "",
+      days: p.recentDays.map(function(day) { return Number(day.messageCount) || 0 })
+    }
+  }
+
   function spendAlarming(s) {
     return !!s && s.cap > 0 && s.amount / s.cap >= 0.9
   }
 
   function spendValueText(s) {
     if (!s) return ""
+    if (s.tokens) return usage.formatTokenCount(s.amount)
     var amount = formatMoney(s.amount, s.currency)
     // Added up from this machine's sessions, so only about what was billed.
     if (s.estimated) return Commons.I18n.t("agents.spendEstimated").arg(amount)
@@ -1288,6 +1300,7 @@ Panel {
     day.setDate(day.getDate() - (s.days.length - 1 - index))
     var date = Qt.formatDate(day, "yyyy-MM-dd")
     var label = day.toLocaleDateString(Qt.locale(Commons.I18n.formatLocale), "d MMM")
+    if (s.tokens) return Commons.I18n.tn("agents.tokensDay", s.days[index]).arg(label).arg(usage.formatTokenCount(s.days[index]))
     var cost = formatMoney(s.days[index], s.currency)
     if (s.estimated) cost = Commons.I18n.t("agents.spendEstimated").arg(cost)
     var tokens = 0
@@ -2314,7 +2327,7 @@ Panel {
     // left would, when that limit has none to show; else beside the name.
     readonly property bool noteInRow: windows.length > 0 && root.resetMsFor(windows[0]) <= 0
     readonly property var balance: provider ? (provider.balance || null) : null
-    readonly property var spend: provider ? (provider.spend || null) : null
+    readonly property var spend: provider ? (provider.spend || root.tokenSpend(provider)) : null
     spacing: Style.space(16)
     readonly property bool dragged: root.dragIndex === providerIndex
     // The pointer or the keyboard, whichever moved last, is on this agent.
@@ -2725,7 +2738,8 @@ Panel {
         textFormat: Text.PlainText
         width: parent.width * root.labelColumnRatio
         anchors.verticalCenter: parent.verticalCenter
-        text: section.spend && section.spend.cap > 0 ? Commons.I18n.t("agents.spendThisMonth") : Commons.I18n.t("agents.spendLast30Days")
+        text: section.spend && section.spend.tokens ? Commons.I18n.t("agents.tokensLast7Days")
+          : section.spend && section.spend.cap > 0 ? Commons.I18n.t("agents.spendThisMonth") : Commons.I18n.t("agents.spendLast30Days")
         color: root.foreground
         font.family: root.fontFamily
         font.pixelSize: Style.font.bodySmall
@@ -2780,7 +2794,7 @@ Panel {
               width: (spendDays.width - spendDays.gap * (spendDays.days.length - 1)) / spendDays.days.length
               height: cost > 0 && spendDays.busiest > 0 ? Math.max(spendDays.stub, spendDays.height * cost / spendDays.busiest) : spendDays.stub
               anchors.bottom: parent ? parent.bottom : undefined
-              radius: Math.min(width, height) / 2
+              radius: Math.min(width, height, spendDays.stub) / 2
               color: index === spendDays.hoveredDay ? Commons.Color.accent : cost > 0 ? root.foreground : root.track
             }
           }

@@ -247,10 +247,19 @@ Item {
     return orderedProviders(result)
   }
 
-  // The panel gives a section only to an agent with a subscription to show:
-  // limits, a balance, spend, a plan, or accounts. Local history alone still counts
-  // toward the summary, but would leave an empty section.
-  readonly property var subscribedProviders: enabledProviders.filter(providerHasSubscription)
+  // The panel gives a section to an agent with a subscription to show (limits,
+  // a balance, spend, a plan, or accounts) or with tokens used this week, which
+  // is all a free model leaves. Older history alone only feeds the summary.
+  readonly property var shownProviders: enabledProviders.filter(function(p) {
+    return providerHasSubscription(p) || weekTokens(p) > 0
+  })
+
+  function weekTokens(p) {
+    var days = p.recentDays || []
+    var total = 0
+    for (var i = 0; i < days.length; i++) total += numberValue(days[i].messageCount)
+    return total
+  }
 
   function providerHasSubscription(p) {
     return (p.limits && p.limits.length > 0) || (p.accounts && p.accounts.length > 0)
@@ -265,7 +274,7 @@ Item {
   readonly property string orderPath: (Quickshell.env("XDG_STATE_HOME") || home + "/.local/state") + "/anarchy/agents/order.json"
   property var providerOrder: []
 
-  readonly property var panelProviders: orderedProviders(accountLines(subscribedProviders))
+  readonly property var panelProviders: orderedProviders(accountLines(shownProviders))
 
   // The panel shows a line for each subscription account: an agent with
   // several is split into one per account, carrying that account's limits,

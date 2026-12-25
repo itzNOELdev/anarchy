@@ -110,6 +110,11 @@
   "agents.theme": "Theme",
   "agents.tierPrepaid": "Prepaid",
   "agents.title": "Agents",
+  "agents.tokensDay": {
+    "one": "%1: %2 token",
+    "other": "%1: %2 tokens"
+  },
+  "agents.tokensLast7Days": "Last 7 days",
   "agents.tokensThisWeek": {
     "one": "%1 token this week",
     "other": "%1 tokens this week"

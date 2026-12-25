@@ -33,11 +33,15 @@ assertEqual(signIn.usageNote({providerId: 'grok', usageStatusText: '', limitsSta
 assertEqual(signIn.usageNote({usageStatusText: '', stale: true, authHelpText: 'Endpoint returned 500.'}),
   'Endpoint returned 500.', 'an account whose refresh failed still says why')
 
-// Local history alone feeds the summary; a section needs a subscription to show.
+// A section needs a subscription or this week's tokens to show.
 const mainSource = fs.readFileSync(root + '/shell/plugins/agents/Main.qml', 'utf8')
 const subscribed = new Function(mainSource.match(/function providerHasSubscription\([^]*?\n  \}/)[0] + '\nreturn providerHasSubscription')()
 const historyOnly = { limits: [], accounts: [], balance: null, tierLabel: '', totalPrompts: 1 }
-assertEqual(subscribed(historyOnly), false, 'an agent with only local history gets no section')
+assertEqual(subscribed(historyOnly), false, 'local history is not a subscription')
+const shown = new Function('numberValue', 'providerHasSubscription', mainSource.match(/function weekTokens\([^]*?\n  \}/)[0] +
+  '\nreturn ' + mainSource.match(/shownProviders: enabledProviders\.filter\((function[^]*?\n  \})\)/)[1])(Number, subscribed)
+assertEqual(shown({ ...historyOnly, recentDays: [{ messageCount: 0 }, { messageCount: 12 }] }), true, 'tokens used this week earn a section without a plan')
+assertEqual(shown({ ...historyOnly, recentDays: [{ messageCount: 0 }] }), false, 'older local history alone gets no section')
 assertEqual(subscribed({ ...historyOnly, tierLabel: 'X Premium+' }), true, 'a plan earns a section before its limits arrive')
 assertEqual(subscribed({ ...historyOnly, limits: [{ label: 'Weekly', percent: 0.04 }] }), true, 'kept limits earn a section')
 assertEqual(subscribed({ ...historyOnly, spend: { amount: 1.25, days: [] } }), true, 'spend alone earns a section')
