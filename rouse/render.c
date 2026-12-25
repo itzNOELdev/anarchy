@@ -278,31 +278,41 @@ static void stroke_segment_round(Canvas *cv, double ax, double ay, double bx, do
   }
 }
 
-/* Draw Anarchy 5-band wordmark matching Logo.qml */
-static void draw_logo(Canvas *cv, double x, double y, double w, double h, Color accent) {
+/* The wordmark's five bands, shaded from one color as Logo.qml does */
+static void logo_bands(Color color, Color bands[5]) {
   double hh, ss, ll;
-  rgb_to_hsl(accent, &hh, &ss, &ll);
+  rgb_to_hsl(color, &hh, &ss, &ll);
   double mid = clampd(ll, 0.45, 0.72);
   double l0 = fmin(0.92, mid + (1.0 - mid) * 0.62);
   double l1 = fmin(0.84, mid + (1.0 - mid) * 0.30);
   double l3 = fmax(0.28, mid * 0.66);
   double l4 = fmax(0.18, mid * 0.38);
 
-  Color bands[5] = {
-    hsl_to_rgb(hh, ss, l0),
-    hsl_to_rgb(hh, ss, l1),
-    hsl_to_rgb(hh, ss, mid),
-    hsl_to_rgb(hh, ss * 0.65, l3),
-    hsl_to_rgb(hh, ss * 0.50, l4),
-  };
+  bands[0] = hsl_to_rgb(hh, ss, l0);
+  bands[1] = hsl_to_rgb(hh, ss, l1);
+  bands[2] = hsl_to_rgb(hh, ss, mid);
+  bands[3] = hsl_to_rgb(hh, ss * 0.65, l3);
+  bands[4] = hsl_to_rgb(hh, ss * 0.50, l4);
+}
+
+/* Which of the five bands a row of the 84x18 grid is in */
+static int logo_band(int row) {
+  if (row < 5) return 0;
+  if (row < 7) return 1;
+  if (row < 11) return 2;
+  if (row < 14) return 3;
+  return 4;
+}
+
+/* Draw Anarchy 5-band wordmark matching Logo.qml. Its bars roll down over it, a row a step, coming
+ * back in at the top, and roll_level fades between that and the bars at rest. */
+static void draw_logo(Canvas *cv, double x, double y, double w, double h, const SplashState *state) {
+  Color bands[5];
+  logo_bands(state->colors.accent, bands);
 
   for (int row = 0; row < 18; row++) {
-    int band = 4;
-    if (row < 5) band = 0;
-    else if (row < 7) band = 1;
-    else if (row < 11) band = 2;
-    else if (row < 14) band = 3;
-    Color col = bands[band];
+    Color rolled = bands[logo_band((row + ROLL_STEPS - state->roll_step) % ROLL_STEPS)];
+    Color col = blend_color(bands[logo_band(row)], rolled, (double)state->roll_level / ROLL_LEVEL_MAX);
 
     double ry0 = y + h * row / 18.0;
     double ry1 = y + h * (row + 1) / 18.0;
@@ -604,7 +614,7 @@ void renderer_draw(Renderer *r, uint32_t *pixels, int width, int height,
   double logo_h = logo_w * 18.0 / 84.0;
   double logo_x = (lw - logo_w) * 0.5;
   double logo_y = (lh - logo_h) * 0.5;
-  draw_logo(&cv, logo_x * s, logo_y * s, logo_w * s, logo_h * s, state->colors.accent);
+  draw_logo(&cv, logo_x * s, logo_y * s, logo_w * s, logo_h * s, state);
 
   /* Password field coordinates (shared with progress bar & message) */
   double field_w = 286.0;

@@ -20,6 +20,10 @@
 
 #define REVEAL_TIMEOUT_MS 15000
 #define POINTER_HIDE_MS 3000
+#define ROLL_FADE_MS 300
+/* On the way to the desktop, which waits for it */
+#define ROLL_SETTLE_MS 100
+#define ROLL_SETTLE_LIMIT_MS 250
 
 uint64_t now_ms(void) {
   struct timespec ts;
@@ -52,6 +56,13 @@ typedef struct {
   bool init_failed;
   bool ready_written;
   bool last_presented_revealed;
+
+  /* The wordmark's rolling bars: when they started (0 at rest), and its last fade */
+  uint64_t roll_start_ms;
+  uint64_t roll_fade_start_ms;
+  int roll_fade_ms;
+  int roll_fade_from;
+  int roll_target;
 } App;
 
 static void write_file_atomic(const char *path, const char *content) {
@@ -491,9 +502,56 @@ static void cb_power_button(void *ctx) {
   }
 }
 
+static void fade_roll(App *app, int target, int duration_ms, uint64_t now) {
+  if (app->roll_start_ms == 0) app->roll_start_ms = now;
+  app->roll_target = target;
+  app->roll_fade_from = app->ui.roll_level;
+  app->roll_fade_start_ms = now;
+  app->roll_fade_ms = duration_ms;
+}
+
+/* Whether the roll is fading, which changes every frame, unlike its steps */
+static bool step_roll(App *app, uint64_t now) {
+  if (app->roll_start_ms == 0) return false;
+
+  int level = app->roll_target;
+  uint64_t elapsed = now - app->roll_fade_start_ms;
+  bool fading = elapsed < (uint64_t)app->roll_fade_ms;
+  if (fading) {
+    level = app->roll_fade_from + (app->roll_target - app->roll_fade_from) * (int)elapsed / app->roll_fade_ms;
+  }
+  int step = (int)((now - app->roll_start_ms) / ROLL_STEP_MS % ROLL_STEPS);
+  if (level != app->ui.roll_level || step != app->ui.roll_step) app->dirty = true;
+  app->ui.roll_level = level;
+  app->ui.roll_step = step;
+
+  if (!fading && app->roll_target == 0) app->roll_start_ms = 0;
+  return fading;
+}
+
+/* Puts the wordmark at rest, as the desktop's startup cover draws it, before the last frame is left
+ * on screen for it */
+static void settle_roll(App *app) {
+  if (app->roll_start_ms == 0) return;
+
+  uint64_t start = now_ms();
+  fade_roll(app, 0, ROLL_SETTLE_MS, start);
+  for (uint64_t now = start; app->roll_start_ms != 0; now = now_ms()) {
+    /* Displays too slow for the fade get the frame at rest straight away */
+    if (now - start >= ROLL_SETTLE_LIMIT_MS) app->roll_fade_ms = 0;
+    step_roll(app, now);
+    if (!drm_present(&app->drm, app->renderer, &app->ui) && app->drm.device_lost) return;
+    if (app->roll_start_ms != 0) poll(NULL, 0, 8);
+  }
+}
+
 static bool step_animations(App *app, uint64_t now) {
-  bool animating = false;
   app->ui.now_ms = now;
+
+  /* The bars roll from the password's submission until the desktop takes over */
+  int target = app->ui.phase == PHASE_PROGRESS ? ROLL_LEVEL_MAX : 0;
+  if (target != app->roll_target) fade_roll(app, target, ROLL_FADE_MS, now);
+  bool animating = step_roll(app, now);
 
   if (app->ui.layout_flash_start_ms > 0) {
     if (now - app->ui.layout_flash_start_ms >= 450) {
@@ -526,6 +584,7 @@ static int run_preview(int argc, char **argv) {
   const char *msg = "";
   const char *colors_path = NULL;
   bool revealed = false, failed = false, cursor = false, flash = false;
+  int roll_ms = -1;
 
   for (int i = 2; i < argc; i++) {
     if (strcmp(argv[i], "--phase") == 0 && i + 1 < argc) phase_str = argv[++i];
@@ -539,6 +598,7 @@ static int run_preview(int argc, char **argv) {
     else if (strcmp(argv[i], "--message") == 0 && i + 1 < argc) msg = argv[++i];
     else if (strcmp(argv[i], "--colors") == 0 && i + 1 < argc) colors_path = argv[++i];
     else if (strcmp(argv[i], "--progress") == 0 && i + 1 < argc) i++;
+    else if (strcmp(argv[i], "--roll") == 0 && i + 1 < argc) roll_ms = atoi(argv[++i]);
     else if (strcmp(argv[i], "--revealed") == 0) revealed = true;
     else if (strcmp(argv[i], "--failed") == 0) failed = true;
     else if (strcmp(argv[i], "--cursor") == 0) cursor = true;
@@ -564,6 +624,10 @@ static int run_preview(int argc, char **argv) {
   snprintf(ui.message, sizeof(ui.message), "%s", msg);
   ui.now_ms = 1000;
   if (flash) ui.layout_flash_start_ms = 900;
+  if (roll_ms >= 0) {
+    ui.roll_step = roll_ms / ROLL_STEP_MS % ROLL_STEPS;
+    ui.roll_level = (roll_ms < ROLL_FADE_MS ? roll_ms : ROLL_FADE_MS) * ROLL_LEVEL_MAX / ROLL_FADE_MS;
+  }
   if (cursor) {
     ui.pointer_visible = true;
     ui.pointer_x = (double)w / scale * 0.5 + 115.0;
@@ -808,7 +872,7 @@ int main(int argc, char **argv) {
 
     int timeout_ms = -1;
     if (animating) {
-      timeout_ms = 16; /* ~60 fps while layout switch flash animates */
+      timeout_ms = 16; /* ~60 fps while the layout switch flashes or the roll fades */
     }
     uint64_t next_deadline = 0;
     uint64_t rep = input_next_repeat_ms(app.input);
@@ -818,6 +882,10 @@ int main(int argc, char **argv) {
     }
     if (app.ui.pointer_hide_ms > 0 && (next_deadline == 0 || app.ui.pointer_hide_ms < next_deadline)) {
       next_deadline = app.ui.pointer_hide_ms;
+    }
+    if (app.roll_start_ms > 0) {
+      uint64_t step = now + ROLL_STEP_MS - (now - app.roll_start_ms) % ROLL_STEP_MS;
+      if (next_deadline == 0 || step < next_deadline) next_deadline = step;
     }
     if (next_deadline > 0) {
       int delta = next_deadline > now ? (int)(next_deadline - now) : 0;
@@ -917,6 +985,7 @@ int main(int argc, char **argv) {
   bool adopting = (app.run_dirfd >= 0)
     ? (faccessat(app.run_dirfd, "anarchy-splash-hold/adopt", F_OK, 0) == 0)
     : (access(SPLASH_ADOPT_PATH, F_OK) == 0);
+  if (adopting && app.ready_written && !app.dismissed && !app.drm.device_lost && !app.init_failed) settle_roll(&app);
   bool restore_vt = app.dismissed || app.drm.device_lost || app.init_failed ||
                     !app.ready_written || !adopting || app.last_presented_revealed;
   if (!restore_vt) {

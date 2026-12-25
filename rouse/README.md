@@ -6,4 +6,6 @@ Renders the themed boot screen, centered five-band Anarchy wordmark, and passwor
 
 Supports multi-GPU outputs, HiDPI scaling, keyboard layout switching, password reveal toggle, relative and absolute pointer/touch input, live DRM hot-swap when a native GPU replaces `simpledrm`, and flicker-free `DRM_IOCTL_MODE_CLOSEFB` graphical handoff into Hyprland.
 
+From the password's submission until the desktop takes over, the wordmark's five bars roll down over it. They settle before the handoff, so the last frame is the wordmark at rest, as the desktop's startup cover draws it. `--render-preview --phase progress --roll <ms>` renders a frame of it.
+
 Build with `make` (needs `libdrm`, `freetype2`, `libinput`, `libxkbcommon`, `libudev`, `pkgconf`, and a C compiler) and install with `make install` (installs to `/usr/lib/anarchy-splash/rouse`).

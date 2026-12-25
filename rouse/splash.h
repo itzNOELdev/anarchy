@@ -18,6 +18,11 @@
 #define MAX_PASSWORD_BYTES 1024
 #define MAX_MESSAGE_BYTES 512
 
+/* The wordmark's bars roll down its 18 rows, one a step */
+#define ROLL_STEPS 18
+#define ROLL_STEP_MS 70
+#define ROLL_LEVEL_MAX 256
+
 typedef enum {
   PHASE_SPLASH = 0,
   PHASE_PASSWORD = 1,
@@ -56,6 +61,10 @@ typedef struct {
   int layout_index;
   char layout_labels[MAX_LAYOUTS][32];
   uint64_t layout_flash_start_ms; /* 0 if inactive */
+
+  /* The wordmark's rolling bars, which play while the drive unlocks and boots */
+  int roll_step;  /* 0 to ROLL_STEPS - 1 */
+  int roll_level; /* 0 (the wordmark at rest) to ROLL_LEVEL_MAX */
 
   /* Boot hook message */
   char message[MAX_MESSAGE_BYTES];
