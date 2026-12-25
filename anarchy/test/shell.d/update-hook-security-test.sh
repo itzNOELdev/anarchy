@@ -63,6 +63,11 @@ pass "update stops on TERM and releases the sleep inhibitor"
 # skip the privileged step and fail cleanly.
 notify_log="$boundary_tmp/notifications"
 rm -f "$SUDO_TEST_ROOT/bin/anarchy-notification-send"
+export SUDO_TEST_AUTH_TITLE
+catalog="$ROOT/default/i18n/en/cli.json"
+SUDO_TEST_AUTH_TITLE=$(jq -er '."update.authExpiredTitle"' "$catalog")
+auth_warning=$(jq -er '."update.authExpired"' "$catalog")
+auth_dismiss="step:anarchy-notification-dismiss $SUDO_TEST_AUTH_TITLE"
 cat >"$SUDO_TEST_ROOT/bin/anarchy-notification-send" <<STUB
 #!/bin/bash
 printf '%s\n' "\$*" >>"$notify_log"
@@ -82,8 +87,9 @@ if [[ \${SUDO_TEST_DROP_CACHE:-0} == "1" ]]; then
   fi
   if [[ \${SUDO_TEST_WAIT_NOTIFY:-0} == "1" ]]; then
     waited=0
-    while [[ ! -s "$notify_log" ]]; do
-      (( waited < 60 )) || {
+    while ! grep -Fq -- "\$SUDO_TEST_AUTH_TITLE" "$notify_log" 2>/dev/null; do
+      (( waited < 200 )) || {
+        : >"$boundary_tmp/wait-notify-timeout"
         echo "timed out waiting for background keepalive notification" >&2
         exit 1
       }
@@ -116,12 +122,12 @@ chmod +x "$SUDO_TEST_ROOT/bin/sleep"
 # cleanly before firmware step.
 reset_boundary
 : >"$notify_log"
-rm -f "$boundary_tmp/fail-next-auth"
+rm -f "$boundary_tmp/fail-next-auth" "$boundary_tmp/wait-notify-timeout"
 SUDO_TEST_DROP_CACHE=1 SUDO_TEST_WAIT_NOTIFY=1 run_update -y || fail "update with recoverable keepalive loss failed" "$(<"$boundary_tmp/output")"
-grep -q "Sudo authorization expired" "$boundary_tmp/output" || fail "keepalive loss did not warn on stderr" "$(<"$boundary_tmp/output")"
-grep -Fq -- '--sticky --transient Update needs your password' "$notify_log" ||
+grep -Fq -- "$auth_warning" "$boundary_tmp/output" || fail "keepalive loss did not warn on stderr" "$(<"$boundary_tmp/output")"
+grep -Fq -- "--sticky --transient $SUDO_TEST_AUTH_TITLE" "$notify_log" ||
   fail "keepalive loss did not send a transient password notification" "$(<"$notify_log")"
-python3 - "$SUDO_TEST_LOG" <<'PY'
+python3 - "$SUDO_TEST_LOG" "$auth_dismiss" <<'PY'
 import sys
 s = open(sys.argv[1]).read().splitlines()
 image = s.index('step:anarchy-update-image ')
@@ -129,8 +135,8 @@ firmware = s.index('step:anarchy-update-firmware ')
 between = s[image + 1:firmware]
 assert 'sudo -n true' in between, between
 assert 'sudo true' in between, between
-assert 'step:anarchy-notification-dismiss Update needs your password' in between, between
-assert between.index('sudo true') < between.index('step:anarchy-notification-dismiss Update needs your password'), between
+assert sys.argv[2] in between, between
+assert between.index('sudo true') < between.index(sys.argv[2]), between
 PY
 pass "keepalive loss notifies, re-authenticates before the next privileged step, and dismisses the sticky notification"
 
@@ -139,15 +145,17 @@ pass "keepalive loss notifies, re-authenticates before the next privileged step,
 # update exits non-zero.
 reset_boundary
 : >"$notify_log"
-rm -f "$boundary_tmp/fail-next-auth"
+rm -f "$boundary_tmp/fail-next-auth" "$boundary_tmp/wait-notify-timeout"
 if SUDO_TEST_DROP_CACHE=1 SUDO_TEST_WAIT_NOTIFY=1 SUDO_TEST_FAIL_REAUTH=1 run_update -y; then
   fail "update must fail when re-authentication fails after keepalive loss"
 fi
-grep -q "Update needs your password" "$notify_log" || fail "failed re-auth did not send a desktop notification" "$(<"$notify_log")"
+[[ ! -e $boundary_tmp/wait-notify-timeout ]] ||
+  fail "timed out waiting for background keepalive notification" "$(<"$boundary_tmp/output")"
+grep -Fq -- "$SUDO_TEST_AUTH_TITLE" "$notify_log" || fail "failed re-auth did not send a desktop notification" "$(<"$notify_log")"
 if grep -qE '^step:anarchy-update-firmware' "$SUDO_TEST_LOG"; then
   fail "failed re-auth still ran privileged firmware step" "$(<"$SUDO_TEST_LOG")"
 fi
-grep -Fxq 'step:anarchy-notification-dismiss Update needs your password' "$SUDO_TEST_LOG" || fail "failed re-auth left the sticky notification" "$(<"$SUDO_TEST_LOG")"
+grep -Fxq -- "$auth_dismiss" "$SUDO_TEST_LOG" || fail "failed re-auth left the sticky notification" "$(<"$SUDO_TEST_LOG")"
 grep -Fxq 'step:anarchy-update-stay-awake stop' "$SUDO_TEST_LOG" || fail "failed re-auth left the sleep inhibitor" "$(<"$SUDO_TEST_LOG")"
 pass "failed re-authentication skips privileged steps cleanly, cleans up, and fails"
 
@@ -156,9 +164,9 @@ rm -f "$SUDO_TEST_ROOT/bin/sleep" "$boundary_tmp/fail-next-auth"
 reset_boundary
 : >"$notify_log"
 SUDO_TEST_DROP_CACHE=1 run_update -y || fail "update with between-tick sudo loss failed" "$(<"$boundary_tmp/output")"
-grep -q "Sudo authorization expired" "$boundary_tmp/output" || fail "between-tick loss did not warn on stderr" "$(<"$boundary_tmp/output")"
-grep -q "Update needs your password" "$notify_log" || fail "between-tick loss did not send a desktop notification" "$(<"$notify_log")"
-python3 - "$SUDO_TEST_LOG" <<'PY'
+grep -Fq -- "$auth_warning" "$boundary_tmp/output" || fail "between-tick loss did not warn on stderr" "$(<"$boundary_tmp/output")"
+grep -Fq -- "$SUDO_TEST_AUTH_TITLE" "$notify_log" || fail "between-tick loss did not send a desktop notification" "$(<"$notify_log")"
+python3 - "$SUDO_TEST_LOG" "$auth_dismiss" <<'PY'
 import sys
 s = open(sys.argv[1]).read().splitlines()
 image = s.index('step:anarchy-update-image ')
@@ -166,6 +174,6 @@ firmware = s.index('step:anarchy-update-firmware ')
 between = s[image + 1:firmware]
 assert 'sudo -n true' in between, between
 assert 'sudo true' in between, between
-assert 'step:anarchy-notification-dismiss Update needs your password' in between, between
+assert sys.argv[2] in between, between
 PY
 pass "sudo expiration between keepalive ticks is caught, re-authenticated before firmware, and dismissed"
