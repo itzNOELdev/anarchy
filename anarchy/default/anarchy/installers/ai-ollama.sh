@@ -1,39 +1,76 @@
 #!/bin/bash
 set -euo pipefail
 
-require_brew() {
-  if type -P brew >/dev/null 2>&1; then
-    return 0
-  fi
-  if [[ -t 0 ]] && type -P brew-install >/dev/null 2>&1; then
-    brew-install || return 1
-    type -P brew >/dev/null 2>&1 && return 0
-  fi
-  echo "Homebrew is unavailable (run 'brew-install' first)" >&2
-  return 3
+# Ollama through mise, with a user service to serve on :11434. The Homebrew
+# formula on Linux is CPU-only, and mise ships in the base image; the
+# upstream bundle mise installs carries the CUDA/ROCm backends. Detect is
+# mise's own state rather than "ollama on PATH", which the image's RPM
+# (where one ships it) would satisfy on its own.
+
+unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+unit="$unit_dir/ollama.service"
+shim="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims/ollama"
+
+require_mise() {
+  type -P mise >/dev/null 2>&1 || {
+    echo "mise is required to install Ollama but is not on PATH. It ships in the Anarchy base image; reinstall the image or install mise from https://mise.jdx.dev first." >&2
+    return 3
+  }
+}
+
+mise_installed() {
+  [[ -n $(mise ls --installed ollama 2>/dev/null) ]]
+}
+
+write_unit() {
+  mkdir -p "$unit_dir"
+  cat >"$unit" <<EOF
+[Unit]
+Description=Ollama local model server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=$shim serve
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+EOF
 }
 
 case "${1:-}" in
 detect)
-  type -P ollama >/dev/null 2>&1
+  require_mise || exit $?
+  mise_installed
   ;;
 install)
   echo "Installing Ollama..."
-  require_brew || exit $?
-  brew install ollama
+  require_mise || exit $?
+  mise use --global ollama@latest
+  write_unit
+  systemctl --user daemon-reload
+  systemctl --user enable --now ollama.service
+  echo "Ollama is serving on http://127.0.0.1:11434. Models live in ~/.ollama."
   ;;
 update)
-  require_brew || exit $?
-  brew upgrade ollama
+  require_mise || exit $?
+  mise upgrade ollama
+  if [[ -f $unit ]]; then
+    systemctl --user restart ollama.service
+  fi
   ;;
 remove)
   echo "Removing Ollama..."
-  if type -P brew >/dev/null 2>&1; then
-    brew uninstall ollama || true
+  systemctl --user disable --now ollama.service 2>/dev/null || true
+  rm -f "$unit"
+  systemctl --user daemon-reload 2>/dev/null || true
+  if type -P mise >/dev/null 2>&1; then
+    mise uninstall ollama --all >/dev/null 2>&1 || true
+    mise rm -g ollama >/dev/null 2>&1 || true
   fi
-  rm -rf "$HOME/.ollama"
   echo ""
-  echo "Ollama and its models have been removed."
+  echo "Ollama has been removed. Your models in ~/.ollama are kept."
   ;;
 *)
   echo "Usage: $0 <detect|install|update|remove>" >&2
