@@ -47,10 +47,10 @@ Item {
   // dropdown owns keys (search field + result list are active) and
   // suspend its own keyCatcher so typing into the filter doesn't drive
   // the panel cursor.
-  readonly property bool popupOpen: popup.opened
+  readonly property bool popupOpen: popup.engaged
   function open() { popup.open() }
   function close() { popup.close() }
-  function toggle() { popup.opened ? popup.close() : popup.open() }
+  function toggle() { popup.engaged ? popup.close() : popup.open() }
 
   signal changed(string value)
   signal hovered(bool isHovered)
@@ -131,9 +131,9 @@ Item {
       Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter
             || event.key === Qt.Key_Space || event.key === Qt.Key_Down || event.text === "j") {
-          popup.opened ? popup.close() : popup.open()
+          popup.engaged ? popup.close() : popup.open()
           event.accepted = true
-        } else if (event.key === Qt.Key_Escape && popup.opened) {
+        } else if (event.key === Qt.Key_Escape && popup.engaged) {
           popup.close(); event.accepted = true
         }
       }
@@ -171,11 +171,11 @@ Item {
         // instead of reopening.
         onClicked: {
           trigger.forceActiveFocus()
-          popup.opened ? popup.close() : popup.open()
+          popup.engaged ? popup.close() : popup.open()
         }
       }
 
-      QQC.Popup {
+      PhasedPopup {
         id: popup
         x: 0
         y: trigger.height + Style.spacing.xxs
@@ -197,7 +197,7 @@ Item {
           radius: Style.cornerRadius
         }
 
-        onOpened: {
+        onEngagedChanged: if (engaged) {
           pointerGate.reset()
           searchField.text = ""
           root.recomputeFiltered()

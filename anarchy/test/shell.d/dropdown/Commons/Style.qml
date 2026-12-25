@@ -34,7 +34,9 @@ QtObject {
     property int body: 12
   }
   function space(px) { return px }
-  function duration(ms) { return 0 }
+  property var easeOut: [0.23, 1, 0.32, 1, 1, 1]
+  property bool reduceMotion: true
+  function duration(ms) { return reduceMotion ? 0 : ms }
   function normalStateColor(foreground, accent) { return foreground }
   function focusStateColor(foreground, accent) { return accent }
   function hoverStateColor(foreground, accent) { return accent }

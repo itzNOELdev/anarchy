@@ -561,7 +561,7 @@ Item {
       Item {
         id: keyCatcher
         anchors.fill: parent
-        z: root.clearConfirmOpen ? 20 : 0
+        z: clearConfirm.visible ? 20 : 0
         focus: true
 
         Keys.priority: Keys.BeforeItem

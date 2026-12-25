@@ -1029,7 +1029,7 @@ Panel {
         }
       }
 
-      Popup {
+      PhasedPopup {
         id: sharedCopyPopup
         parent: peerList
         width: Style.space(280)
@@ -1061,9 +1061,9 @@ Panel {
             event.accepted = true
           }
         }
-        onOpenedChanged: {
-          root.copyMenuOpen = opened
-          if (opened) {
+        onEngagedChanged: {
+          root.copyMenuOpen = engaged
+          if (engaged) {
             root.clampCopyIndex()
             Qt.callLater(function() { sharedCopyContent.forceActiveFocus() })
           } else if (root.opened) {

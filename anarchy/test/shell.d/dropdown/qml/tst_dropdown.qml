@@ -81,6 +81,29 @@ Item {
       mouseMove(scene, 0, 0)
     }
 
+    // The fade must not hold up the keyboard: Qt gives a popup focus, and
+    // hands it back, only once its transitions end.
+    function test_keyboard_during_fade_data() { return [{tag: "plain", searchable: false}, {tag: "searchable", searchable: true}] }
+    function test_keyboard_during_fade(data) {
+      if (data.searchable) scene.dropdown = createTemporaryObject(searchableDropdownComponent, scene)
+      dropdown.options = ["One", "Two"]
+      Style.reduceMotion = false
+      dropdown.forceActiveFocus()
+      var popup = findPopup(dropdown)
+      dropdown.open()
+      wait(20)
+      verify(popup.opacity < 1, "still fading in")
+      verify(popup.activeFocus, "the popup has the keyboard while fading in")
+      keyClick(Qt.Key_Escape)
+      wait(20)
+      verify(popup.visible && !dropdown.popupOpen, "closed, and still fading out")
+      verify(!popup.activeFocus, "the popup lets go of the keyboard while fading out")
+      dropdown.open()
+      wait(20)
+      verify(dropdown.popupOpen && popup.activeFocus, "reopens during the fade out")
+      Style.reduceMotion = true
+    }
+
     function test_viewport_data() {
       return [
         {tag: "default-0-28", border: {}, count: 0, rowHeight: 28},

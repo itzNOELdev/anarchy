@@ -39,7 +39,27 @@ Item {
     return false
   }
 
-  visible: opened
+  // Callers clear what they asked about as they answer it, so the question is
+  // kept until the dialog has faded out.
+  property string shownMessage: ""
+  function keepMessage() { if (opened) shownMessage = message }
+  onMessageChanged: Qt.callLater(keepMessage)
+  onOpenedChanged: Qt.callLater(keepMessage)
+  Component.onCompleted: keepMessage()
+
+  property real shown: opened ? 1 : 0
+  Behavior on shown {
+    id: showing
+    NumberAnimation {
+      duration: Style.duration(showing.targetValue > 0 ? 150 : 100)
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Style.easeOut
+    }
+  }
+
+  visible: shown > 0
+  enabled: opened
+  opacity: shown
 
   Rectangle {
     anchors.fill: parent
@@ -54,6 +74,7 @@ Item {
       // don't squeeze the text into the buttons.
       height: card.contentTopInset + card.contentBottomInset + messageText.implicitHeight + Style.space(20) + Style.space(34)
       anchors.centerIn: parent
+      scale: 0.97 + 0.03 * root.shown
       color: root.background
       borderSpec: Border.flat(root.selectedText, Style.normalBorderWidth)
       padding: Style.space(18)
@@ -74,7 +95,7 @@ Item {
           anchors.left: parent.left
           anchors.right: parent.right
           anchors.top: parent.top
-          text: root.message
+          text: root.shownMessage
           color: root.foreground
           font.family: root.fontFamily
           font.pixelSize: Style.font.title

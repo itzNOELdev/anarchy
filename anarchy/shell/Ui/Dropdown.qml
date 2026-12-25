@@ -43,10 +43,10 @@ Item {
   // dropdown owns keys (its embedded ListView is active) and suspend its
   // own keyCatcher so j/k inside the popup don't double-drive the panel
   // cursor.
-  readonly property bool popupOpen: popup.opened
+  readonly property bool popupOpen: popup.engaged
   function open() { popup.open() }
   function close() { popup.close() }
-  function toggle() { popup.opened ? popup.close() : popup.open() }
+  function toggle() { popup.engaged ? popup.close() : popup.open() }
 
   signal changed(string value)
   signal hovered(bool isHovered)
@@ -109,9 +109,9 @@ Item {
       Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter
             || event.key === Qt.Key_Space || event.key === Qt.Key_Down || event.text === "j") {
-          popup.opened ? popup.close() : popup.open()
+          popup.engaged ? popup.close() : popup.open()
           event.accepted = true
-        } else if (event.key === Qt.Key_Escape && popup.opened) {
+        } else if (event.key === Qt.Key_Escape && popup.engaged) {
           popup.close(); event.accepted = true
         }
       }
@@ -149,11 +149,11 @@ Item {
         // instead of reopening.
         onClicked: {
           trigger.forceActiveFocus()
-          popup.opened ? popup.close() : popup.open()
+          popup.engaged ? popup.close() : popup.open()
         }
       }
 
-      Popup {
+      PhasedPopup {
         id: popup
         x: 0
         y: trigger.height + Style.spacing.xxs
@@ -175,10 +175,10 @@ Item {
           radius: Style.cornerRadius
         }
 
-        onOpened: {
+        onEngagedChanged: if (engaged) {
           pointerGate.reset()
           optionList.currentIndex = Math.max(0, optionList.indexOfValue(root.value))
-          optionList.forceActiveFocus()
+          Qt.callLater(function() { optionList.forceActiveFocus() })
         }
 
         contentItem: ListView {

@@ -1450,7 +1450,7 @@ Item {
       Item {
         id: keyCatcher
         anchors.fill: parent
-        z: root.deleteConfirmOpen ? 20 : 0
+        z: deleteConfirm.visible ? 20 : 0
 
         // Focus is on filterInput, which forwards every key here first.
         Keys.onReleased: function(event) {

@@ -46,10 +46,10 @@ Item {
 
   property bool hasCursor: false
 
-  readonly property bool popupOpen: popup.opened
+  readonly property bool popupOpen: popup.engaged
   function open() { popup.open() }
   function close() { popup.close() }
-  function toggle() { popup.opened ? popup.close() : popup.open() }
+  function toggle() { popup.engaged ? popup.close() : popup.open() }
 
   signal changed(var values)
   signal hovered(bool isHovered)
@@ -339,9 +339,9 @@ Item {
       Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter
             || event.key === Qt.Key_Space || event.key === Qt.Key_Down || event.text === "j") {
-          popup.opened ? popup.close() : popup.open()
+          popup.engaged ? popup.close() : popup.open()
           event.accepted = true
-        } else if (event.key === Qt.Key_Escape && popup.opened) {
+        } else if (event.key === Qt.Key_Escape && popup.engaged) {
           popup.close(); event.accepted = true
         }
       }
@@ -379,11 +379,11 @@ Item {
         // instead of reopening.
         onClicked: {
           trigger.forceActiveFocus()
-          popup.opened ? popup.close() : popup.open()
+          popup.engaged ? popup.close() : popup.open()
         }
       }
 
-      QQC.Popup {
+      PhasedPopup {
         id: popup
         closePolicy: QQC.Popup.CloseOnPressOutsideParent | QQC.Popup.CloseOnEscape
         // Keep the trigger as the logical parent so CloseOnPressOutsideParent
@@ -440,7 +440,7 @@ Item {
           radius: Style.cornerRadius
         }
 
-        onOpened: {
+        onEngagedChanged: if (engaged) {
           pointerGate.reset()
           reposition()
           searchField.text = ""

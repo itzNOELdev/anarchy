@@ -22,7 +22,7 @@ trap 'rm -rf "$fixture"' EXIT
 mkdir -p "$fixture/qs/Commons" "$fixture/qs/Ui" "$fixture/home"
 cp "$SHELL_TEST_DIR/dropdown/Commons/"* "$fixture/qs/Commons/"
 cp "$ROOT/shell/Commons/Border.qml" "$ROOT/shell/Commons/BorderGeometry.js" "$fixture/qs/Commons/"
-cp "$ROOT/shell/Ui/Dropdown.qml" "$ROOT/shell/Ui/SearchableDropdown.qml" "$ROOT/shell/Ui/TextField.qml" \
+cp "$ROOT/shell/Ui/Dropdown.qml" "$ROOT/shell/Ui/PhasedPopup.qml" "$ROOT/shell/Ui/SearchableDropdown.qml" "$ROOT/shell/Ui/TextField.qml" \
   "$ROOT/shell/Ui/BorderSurface.qml" "$ROOT/shell/Ui/BorderOverlay.qml" \
   "$ROOT/shell/Ui/PanelSlider.qml" "$ROOT/shell/Ui/PointerMoveGate.qml" "$ROOT/shell/Ui/WheelScroll.qml" "$fixture/qs/Ui/"
 cp "$SHELL_TEST_DIR/dropdown/qml/"* "$fixture/"
