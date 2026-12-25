@@ -431,6 +431,14 @@ export function LoadBlueprint(name: string): $CancellablePromise<void> {
 }
 
 /**
+ * OpenContainingFolder shows the folder of a file in the file manager. The
+ * Wails runtime cannot do this, because Browser.OpenURL refuses file:// links.
+ */
+export function OpenContainingFolder(path: string): $CancellablePromise<void> {
+    return $Call.ByID(1988420025, path);
+}
+
+/**
  * OpenExternalImportInEditor loads the staged assets into the editor without
  * applying them: the palette, extended colors, wallpaper, and light/dark mode
  * become the current editing state and are pushed to the frontend, but nothing

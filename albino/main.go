@@ -92,7 +92,9 @@ func runGUI(app *App) error {
 			Handler: application.AssetFileServerFS(assets),
 		},
 		Linux: application.LinuxOptions{
-			ProgramName: "Albino",
+			// WebKit names its data folder after this. Lowercase is the folder
+			// that Albino 5.1 and earlier used.
+			ProgramName: "albino",
 			// GTK4 uses this ID as the window's Wayland app_id. Keep it equal
 			// to StartupWMClass in the .desktop files.
 			ApplicationID: "org.anarchy.albino",
@@ -104,6 +106,7 @@ func runGUI(app *App) error {
 
 	window := wails.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:  "Albino",
+		URL:    startURL(),
 		Width:  900,
 		Height: 700,
 		// The frontend shows the window when its first screen is ready.
@@ -121,4 +124,15 @@ func runGUI(app *App) error {
 	})
 
 	return wails.Run()
+}
+
+// startURL keeps the page on the origin that Albino 5.1 and earlier used. The
+// saved looks, GitHub repos and apply history are in localStorage, which WebKit
+// stores for each origin. Wails 3 uses wails://localhost by default. The dev
+// server needs that default, because Wails adds its port.
+func startURL() string {
+	if os.Getenv("FRONTEND_DEVSERVER_URL") != "" {
+		return ""
+	}
+	return "wails://wails/"
 }

@@ -61,6 +61,7 @@
         applyBackendState,
         getThemeSnapshot,
         getThemeSignature,
+        getThemeRevision,
         getLastAppliedSignature,
         getIsApplying,
         getIsAdjusting,
@@ -98,7 +99,7 @@
         wcagAlphaForContrast,
         bestInk,
     } from '$lib/utils/color';
-    import {prefersReducedMotion} from '$lib/utils/browser';
+    import {prefersReducedMotion, readClipboardText} from '$lib/utils/browser';
     import {buildCommands} from '$lib/commands/commands.svelte';
     import type * as main from '../bindings/albino/models';
     import {initAnarchyCapabilities} from '$lib/stores/anarchy.svelte';
@@ -248,6 +249,7 @@
     }
 
     onMount(async () => {
+        const startRevision = getThemeRevision();
         // Register file drops before showing the window. Importing the runtime
         // installs preventDefault handlers for file drags, which stops WebKit
         // from navigating to the dropped file instead of keeping the UI.
@@ -281,8 +283,11 @@
         // before any user interaction so history starts clean.
         try {
             const {GetInitialState} = await import('../bindings/albino/app');
-            const s = await GetInitialState();
-            if (s?.palette?.length >= 16) {
+            const state = await GetInitialState();
+            // The window is already visible. Keep the choice of a user who was
+            // faster, because setPalette cancels an extraction that runs.
+            const s = getThemeRevision() === startRevision ? state : null;
+            if (s?.palette && s.palette.length >= 16) {
                 setPalette(s.palette, true /* skipHistory */);
             }
             if (s?.extendedColors) {
@@ -307,7 +312,7 @@
                 // re-extract on the same image doesn't clear overrides.
                 setLastExtractedPath(s.wallpaperPath);
             }
-            setWallpaperBlur(!!s?.wallpaperBlur, true);
+            if (s) setWallpaperBlur(!!s.wallpaperBlur, true);
             if (s?.additionalImages) setAdditionalImages(s.additionalImages);
         } catch (e) {
             console.warn('GetInitialState failed:', e);
@@ -355,7 +360,7 @@
         // Shift+V - Paste hex into active swatch
         registerShortcut('shift+v', () => {
             if (getScreen() !== 'editor') return;
-            navigator.clipboard.readText().then(text => {
+            void readClipboardText().then(text => {
                 let hex = text.trim();
                 // Accept with or without # prefix
                 if (/^[0-9a-fA-F]{6}$/.test(hex)) {

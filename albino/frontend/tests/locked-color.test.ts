@@ -74,7 +74,11 @@ vi.mock(
     '../src/lib/components/ExternalImportDialog.svelte',
     () => import('./Empty.svelte')
 );
-vi.mock('../src/lib/utils/browser', () => ({prefersReducedMotion: () => true}));
+const readClipboardText = vi.hoisted(() => vi.fn());
+vi.mock('../src/lib/utils/browser', () => ({
+    prefersReducedMotion: () => true,
+    readClipboardText,
+}));
 vi.mock('../src/lib/utils/keyboard', () => ({
     initKeyboardShortcuts: vi.fn(),
     registerShortcut: vi.fn(),
@@ -117,10 +121,7 @@ beforeEach(() => {
 });
 
 test('T-1: Shift+V with a hex on the clipboard does not change a locked color', async () => {
-    Object.defineProperty(navigator, 'clipboard', {
-        configurable: true,
-        value: {readText: vi.fn().mockResolvedValue('#123456')},
-    });
+    readClipboardText.mockResolvedValue('#123456');
     render(App, {});
     await settle();
     const call = vi
