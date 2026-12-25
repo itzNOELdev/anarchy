@@ -24,9 +24,18 @@ To install, say, Ruby yourself, you'd run `mise use -g ruby`, which will both in
 
 Mise only manages the runtimes you set up from _Install > Development_ or with `mise use` yourself; Anarchy installs nothing through it on its own. `anarchy update` updates them with the rest of Anarchy, and the `mup` alias updates Mise-managed tools only.
 
+An environment comes ready to work in, not just as the bare runtime:
+
+- **Node.js** includes `pnpm`, set up to install commands globally (`pnpm add -g`) into `~/.local/bin`.
+- **Python** includes `uv`, for projects, virtual environments and packages.
+- **Rust** includes `rust-analyzer`, and **Zig** its language server.
+- **Elixir** includes Hex and Rebar, for fetching and building dependencies. It comes from Homebrew, as Mise has no build of Erlang for Fedora.
+- **OCaml** is set up through [opam](https://opam.ocaml.org/), its package manager. The compiler is built during the install.
+- **Clojure** and **Scala** bring Java with them.
+
 ## Preinstalled CLI tools
 
-`uv`, Node.js, and `playwright-cli` (for agents to drive a browser, using the installed Chromium) come installed as packages, and `anarchy update` keeps them current with the rest of the system. [Hunk](https://github.com/modem-dev/hunk) and the GitHub, Basecamp, Cloudflare and HEY CLIs are a pick away under _Install > CLI_, and [coding agents](32-ai.md) under _Install > AI > CLI_.
+Node.js and `playwright-cli` (for agents to drive a browser, using the installed Chromium) come installed as packages, and `anarchy update` keeps them current with the rest of the system. [Hunk](https://github.com/modem-dev/hunk) and the GitHub, Basecamp, Cloudflare and HEY CLIs are a pick away under _Install > CLI_, and [coding agents](32-ai.md) under _Install > AI > CLI_.
 
 ## Docker
 

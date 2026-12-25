@@ -12,7 +12,7 @@ install)
   installer=$(mktemp)
   trap 'rm -f "$installer"' EXIT
   curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o "$installer"
-  sh "$installer" -y
+  sh "$installer" -y --component rust-analyzer
   ;;
 update)
   echo "Updating Rust..."

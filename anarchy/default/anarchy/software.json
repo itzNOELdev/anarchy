@@ -67,6 +67,7 @@
     "name": "VSCode",
     "manager": "flatpak",
     "ref": "com.visualstudio.code",
+    "setup": ["anarchy-theme-set-vscode"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -75,6 +76,7 @@
     "name": "Cursor",
     "manager": "installer",
     "ref": "editor-cursor",
+    "setup": ["anarchy-theme-set-vscode"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -82,6 +84,7 @@
     "name": "Zed",
     "manager": "installer",
     "ref": "editor-zed",
+    "setup": ["anarchy-theme-set-zed"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -89,6 +92,7 @@
     "name": "Sublime Text",
     "manager": "flatpak",
     "ref": "com.sublimetext.three",
+    "setup": ["anarchy-theme-set-sublime"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
