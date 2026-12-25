@@ -362,7 +362,8 @@ exec runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime" DBUS_SESSION_BUS_ADDRE
       export "$entry"
     fi
   done <<< "$session_env"
-  # Not the SSH user's home, which this user cannot read.
+  # The SSH account has a home this user cannot read. No apostrophes here:
+  # the script is one single-quoted string.
   cd
   exec "$@"
 ' bash "$@"
