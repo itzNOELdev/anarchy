@@ -7,7 +7,8 @@ bin_link="$HOME/.local/bin/cursor"
 desktop_file="$HOME/.local/share/applications/cursor.desktop"
 download_url="https://api2.cursor.sh/updates/download/golden/linux-x64/cursor/latest"
 
-download_cursor() {
+# A subshell, so its EXIT trap runs while the path it removes is still set.
+download_cursor() (
   local tmp
   mkdir -p "$install_dir" "$HOME/.local/bin" "$HOME/.local/share/applications"
   tmp=$(mktemp "$install_dir/.cursor.XXXXXX")
@@ -25,7 +26,7 @@ Categories=Development;IDE;
 StartupNotify=true
 MimeType=text/plain;
 EOF
-}
+)
 
 case "${1:-}" in
 detect)

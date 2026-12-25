@@ -354,6 +354,34 @@ test_zed_detect_ignores_bare_zed() {
   pass "test_zed_detect_ignores_bare_zed"
 }
 
+# Both download to a temporary path that an EXIT trap removes.
+test_download_installers_finish_cleanly() {
+  local home="$test_tmp/download-home" stubs="$test_tmp/download-bin" tmp="$test_tmp/download-tmp" installer
+  mkdir -p "$home" "$stubs" "$tmp" "$test_tmp/font"
+  printf 'font\n' >"$test_tmp/font/Test.ttf"
+  tar -cf "$test_tmp/download" -C "$test_tmp/font" Test.ttf
+  cat >"$stubs/curl" <<'SH'
+#!/bin/bash
+while (( $# )); do
+  if [[ $1 == "-o" ]]; then
+    cp "$ANARCHY_TEST_DOWNLOAD" "$2"
+  fi
+  shift
+done
+SH
+  chmod +x "$stubs/curl"
+  for installer in font-fira editor-cursor; do
+    HOME="$home" XDG_DATA_HOME="$home/.local/share" TMPDIR="$tmp" PATH="$stubs:$PATH" ANARCHY_TEST_DOWNLOAD="$test_tmp/download" \
+      bash "$ROOT/default/anarchy/installers/$installer.sh" update >"$test_tmp/download.log" 2>&1 ||
+      fail "test_download_installers_finish_cleanly: $installer failed: $(<"$test_tmp/download.log")"
+  done
+  [[ -f $home/.local/share/fonts/anarchy-fira/Test.ttf ]] ||
+    fail "test_download_installers_finish_cleanly: the font was not installed"
+  [[ -z $(ls -A "$tmp") ]] ||
+    fail "test_download_installers_finish_cleanly: temporary files were left behind"
+  pass "test_download_installers_finish_cleanly"
+}
+
 test_install_flatpak_user_scope
 test_remove_keeps_data
 test_status_names_other_scope
@@ -369,3 +397,4 @@ test_own_install_short_circuits
 test_image_remove_refused
 test_image_and_own_remove_removes_own_only
 test_zed_detect_ignores_bare_zed
+test_download_installers_finish_cleanly

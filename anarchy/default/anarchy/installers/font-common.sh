@@ -11,7 +11,8 @@ font_present() {
   type -P fc-list >/dev/null 2>&1 && fc-list | grep -Fqi -- "$FONT_FAMILY"
 }
 
-install_archive() {
+# A subshell, so its EXIT trap runs while the paths it removes are still set.
+install_archive() (
   local archive tmp_stage
   archive=$(mktemp)
   tmp_stage=$(mktemp -d)
@@ -20,13 +21,13 @@ install_archive() {
   curl -fsSL --retry 3 -o "$archive" "$FONT_ARCHIVE_URL"
   bsdtar -xf "$archive" -C "$tmp_stage"
   mkdir -p "$font_root"
-  find "$tmp_stage" -type f \( -iname '*.ttf' -o -iname '*.otf' \) -exec cp -f -- {} "$font_root/" +
+  find "$tmp_stage" -type f \( -iname '*.ttf' -o -iname '*.otf' \) -exec cp -f -t "$font_root" -- {} +
   if ! compgen -G "$font_root/*" >/dev/null; then
     echo "No font files extracted for $FONT_FAMILY" >&2
     return 1
   fi
   type -P fc-cache >/dev/null 2>&1 && fc-cache -f "$font_root" || true
-}
+)
 
 case "${1:-}" in
 detect)
