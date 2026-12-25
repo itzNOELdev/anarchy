@@ -95,10 +95,6 @@ if [[ $step == "systemd-run" ]]; then
   while (( $# )) && [[ $1 == -* ]]; do shift; done
   exec "$@"
 fi
-# anarchy update shares one authorization with its post-update hook.
-if [[ $step == "anarchy-hook" && ${1:-} == "post-update" ]]; then
-  [[ -e $SUDO_TEST_CACHE ]] || exit 94
-fi
 if [[ ${SUDO_TEST_FAIL_STEP:-} == "$step" ]]; then
   # Model a misbehaving child failing. This never invokes real sudo.
   exit 17
@@ -108,13 +104,13 @@ if [[ ${SUDO_TEST_SIGNAL_STEP:-} == "$step" ]]; then
   exit 0
 fi
 case "$step" in
-  anarchy-update-image|anarchy-update-firmware)
+  anarchy-update-image)
     sudo /usr/bin/true
     ;;
 esac
 STUB
 chmod +x "$SUDO_TEST_ROOT/bin/test-step"
-for step in anarchy-update-lock anarchy-update-confirm anarchy-update-stay-awake anarchy-update-image anarchy-update-flatpak anarchy-update-brew anarchy-update-mise anarchy-update-firmware anarchy-hook anarchy-restart-browser anarchy-shell anarchy-update-restart anarchy-notification-dismiss anarchy-restart-shell systemd-run cp; do
+for step in anarchy-update-lock anarchy-update-confirm anarchy-update-stay-awake anarchy-update-image anarchy-update-flatpak anarchy-update-brew anarchy-update-mise anarchy-update-firmware anarchy-hook anarchy-restart-browser anarchy-shell anarchy-update-restart anarchy-restart-shell systemd-run cp; do
   ln -s test-step "$SUDO_TEST_ROOT/bin/$step"
 done
 

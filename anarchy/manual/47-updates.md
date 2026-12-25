@@ -11,10 +11,10 @@ When a new update is waiting, an update indicator appears beside the clock on th
 Because Anarchy ships as immutable OCI images rather than packages updated one by one, an update:
 
 1. Downloads and stages the next Anarchy image deployment (`sudo bootc upgrade --quiet`) while your current desktop continues running normally.
-2. Updates your user Flatpaks (`flatpak update`), Mise tools (`mise upgrade`), Homebrew packages (`brew upgrade`), and firmware (`fwupdmgr`), and re-renders your active theme when rebooting into the new deployment.
+2. Updates your user Flatpaks (`flatpak update`), Mise tools (`mise upgrade`) and Homebrew packages (`brew upgrade`), and re-renders your active theme when rebooting into the new deployment.
 3. Prompts you to reboot into the staged image when finished.
 
-Your personal files and overrides under `~/.config/` are left untouched.
+It doesn't ask for your password, and your personal files and overrides under `~/.config/` are left untouched.
 
 ### Rolling back bad updates
 
@@ -31,7 +31,7 @@ If the problem comes from an edit in `~/.config/` rather than the OS image, see 
 
 ### Firmware updates
 
-Many laptops and peripherals receive BIOS, SSD, and dock firmware through the Linux Vendor Firmware Service (`fwupd`). Run _Update > Firmware_ (`anarchy update firmware`) to refresh and apply available firmware updates.
+Firmware is not part of `anarchy update`. Many laptops and peripherals receive BIOS, SSD, and dock firmware through the Linux Vendor Firmware Service (`fwupd`). Run _Update > Firmware_ (`anarchy update firmware`) to refresh and apply available firmware updates.
 
 When you need to enter UEFI settings directly, hold `Alt` in the system menu (`Super + Escape`) so _Reboot_ becomes _Reboot to BIOS_, or run `anarchy system firmware`.
 

@@ -3,7 +3,7 @@
 Anarchy ships as immutable `bootc` OCI images with user-managed software alongside them, so `anarchy update` coordinates both layers in one visible pipeline:
 
 1. Staging the next OS deployment (`anarchy-update-image` via `bootc upgrade`) while the current desktop keeps running cleanly.
-2. Updating user-installed applications and toolchains (`anarchy-update-flatpak`, `anarchy-update-brew`, `anarchy-update-mise`), plus system firmware (`anarchy-update-firmware` via `fwupdmgr`).
+2. Updating user-installed applications and toolchains (`anarchy-update-flatpak`, `anarchy-update-brew`, `anarchy-update-mise`). Firmware is separate: _Update > Firmware_ runs `anarchy-update-firmware`.
 3. Running `anarchy-hook post-update`, restarting browser/services and Quickshell, printing the step summary, and prompting to reboot when a new deployment is staged.
 
 ## State and coordination files
@@ -30,22 +30,22 @@ anarchy-update [-y]
   ├─ script(1) transcript logging → /tmp/anarchy-update.log
   ├─ anarchy-update-lock run ...
   ├─ anarchy-update-confirm (skipped with -y)
-  ├─ authorize_update (initial sudo auth + background keepalive checking sudo -n true)
   ├─ anarchy-update-stay-awake start
   ├─ anarchy-update-image      (bootc upgrade, output straight to the terminal)
   │    └─ if image step succeeded: anarchy-done mark first-update && anarchy-shell -q anarchy.system-update clear
   ├─ anarchy-update-flatpak    (flatpak update --noninteractive for user/system remotes)
   ├─ anarchy-update-brew       (brew update / upgrade when Homebrew is initialized)
   ├─ anarchy-update-mise       (mise upgrade when Mise is present)
-  ├─ anarchy-update-firmware   (fwupdmgr refresh --force && fwupdmgr update)
   ├─ anarchy-hook post-update
   ├─ anarchy-restart-browser --quiet
   ├─ anarchy-update-restart --services-only       (consumes restart-*-required markers + restarts Quickshell)
-  ├─ end_update_authorization & anarchy-update-stay-awake stop
+  ├─ anarchy-update-stay-awake stop
   └─ anarchy-update-restart --reboot-only         (offers reboot when .status.staged != null or reboot-required is set)
 ```
 
 Each step runs its tool unpiped on the terminal, so progress stays live and the tool prints its own outcome; a failed step never stops the later ones and makes `anarchy update` exit non-zero.
+
+An administrator is not asked for a password: `etc/sudoers.d/anarchy-update-image` allows exactly `bootc upgrade`, which can only fetch the image already in use, and the `bootc status` query for a staged one. `bootc switch` and `bootc rollback` still ask, and so does a `post-update` hook that calls `sudo`.
 
 ### Non-interactive mode (`-y`)
 

@@ -62,7 +62,7 @@ Because the base system image is immutable, extra applications and developer run
 Run `anarchy update` (or **Update -> Anarchy** in the menu) to update everything cleanly:
 
 - Stages the next bootc OS image (`bootc upgrade --quiet`) in the background without disturbing your running session.
-- Updates user Flatpaks, Mise runtimes, Homebrew packages, and firmware (`fwupdmgr`), plus your active theme rendering if built-in defaults changed.
+- Updates user Flatpaks, Mise runtimes, and Homebrew packages, plus your active theme rendering if built-in defaults changed.
 
 Reboot when ready to enter the new deployment. If an update ever causes trouble, return to the previous working OS image at any time:
 

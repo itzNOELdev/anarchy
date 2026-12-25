@@ -64,7 +64,6 @@ for command in \
   anarchy-update-flatpak \
   anarchy-update-brew \
   anarchy-update-mise \
-  anarchy-update-firmware \
   anarchy-restart-browser \
   anarchy-hook \
   anarchy-restart-shell \
@@ -165,8 +164,7 @@ if (( EUID != 0 )); then
   write_stub pkexec '[[ -z ${PKEXEC_MARKER:-} ]] || touch "$PKEXEC_MARKER"; exec "$@"'
   write_stub systemd-inhibit 'sleep 0.2; while [[ $1 == --* ]]; do shift; done; exec "$@"'
 
-  # sudo -b returns before its child is ready. Require start to wait for the
-  # delayed child and succeed, then stop it before script tears down the PTY.
+  # Require start to wait for the delayed child and succeed, then stop it before script tears down the PTY.
   terminal_driver="$test_tmp/terminal-stay-awake"
   cat >"$terminal_driver" <<'SH'
 #!/bin/bash
@@ -182,10 +180,10 @@ SH
   SUDO_LOG="$sudo_log" PKEXEC_MARKER="$pkexec_marker" INHIBIT_PID_FILE="$terminal_inhibit_pid_file" \
     run_with_lock_env script -qefc "$terminal_driver" /dev/null >/dev/null
 
-  grep -q -- '^sudo -b -- ' "$sudo_log" || fail "terminal inhibition runs its background command through sudo -b" "$(<"$sudo_log")"
-  [[ ! -e $pkexec_marker ]] || fail "terminal sleep inhibition does not use pkexec"
+  [[ ! -s $sudo_log ]] || fail "sleep inhibition does not use sudo" "$(<"$sudo_log")"
+  [[ ! -e $pkexec_marker ]] || fail "sleep inhibition does not use pkexec"
   run_with_lock_env "$SUDO_TEST_ROOT/bin/anarchy-update-stay-awake" stop
-  pass "terminal updates use sudo instead of Polkit for sleep inhibition"
+  pass "updates hold off sleep without asking for a password"
 
   # A loaded CI VM can take seconds to spawn the helper's processes, so these
   # waits end on the event, with a long bound only for a run that hangs.
@@ -221,8 +219,8 @@ SH
   delayed_helper_pid_file="$test_tmp/delayed-helper-pid"
   write_stub systemd-inhibit 'echo "$$" >"$DELAYED_MARKER"; for _ in {1..1500}; do [[ -e $DELAYED_HOLD ]] || break; sleep 0.02; done; while [[ $1 == --* ]]; do shift; done; exec "$@"'
 
-  # Keep the start helper's stdin attached to the private PTY so it takes the
-  # sudo -b branch, then signal only that helper before the held child publishes.
+  # Signal only the start helper, on the private PTY, before the held child
+  # publishes.
   delayed_terminal_driver="$test_tmp/delayed-terminal-stay-awake"
   cat >"$delayed_terminal_driver" <<'SH'
 #!/bin/bash
@@ -260,7 +258,7 @@ SH
   [[ ! -e $runtime_dir/$stay_awake_dir_name ]] || fail "terminal cancellation leaves no launch state"
   pass "terminal cancellation rolls back delayed publication"
 
-  # With redirected stdin the same helper takes the graphical pkexec branch.
+  # The same without a terminal.
   : >"$delayed_marker"
   : >"$delayed_hold"
   delayed_graphical_helper_pid_file="$test_tmp/delayed-graphical-helper-pid"

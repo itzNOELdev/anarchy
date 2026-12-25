@@ -25,6 +25,7 @@ declare -A expected=(
   [anarchy-theme-browser]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
   [anarchy-theme-set-splash-scale]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-splash-scale ""'
   [anarchy-theme-splash]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-splash-colors [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+  [anarchy-update-image]='%wheel ALL=(root) NOPASSWD: /usr/bin/bootc upgrade, /usr/bin/bootc status --format json'
   [anarchy-tzupdate]='%wheel ALL=(root) NOPASSWD: /usr/bin/timedatectl ^set-timezone [A-Za-z0-9_+][A-Za-z0-9_+.-]*(/[A-Za-z0-9_+][A-Za-z0-9_+.-]*)*$'
 )
 

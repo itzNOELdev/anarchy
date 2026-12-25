@@ -1,0 +1,1 @@
+%wheel ALL=(root) NOPASSWD: /usr/bin/bootc upgrade, /usr/bin/bootc status --format json

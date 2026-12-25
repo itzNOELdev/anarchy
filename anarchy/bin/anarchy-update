@@ -4,88 +4,14 @@
 # anarchy:alias=anarchy up
 # anarchy:args=[-y]
 # anarchy:examples=anarchy update | anarchy update -y
-# anarchy:requires-sudo=true
 
 set -e
 
 update_stay_awake_stopped=0
-sudo_keepalive_pid=""
-sudo_keepalive_dir=""
-
-notify_authorization_lost() {
-  echo -e "\e[33m\n$(anarchy-i18n update.authExpired)\e[0m" >&2
-  anarchy-notification-send -u critical --sticky --transient \
-    "$(anarchy-i18n update.authExpiredTitle)" \
-    "$(anarchy-i18n update.authExpiredBody)" \
-    >/dev/null 2>&1 || true
-}
-
-# Ask for the password once, then keep sudo's timestamp fresh so long
-# downloads and updates never outlast it and prompt again.
-# Authorize by running a command rather than sudo -v: under the default
-# verifypw=all, -v prompts even when passwordless sudo is enabled.
-authorize_update() {
-  if [[ -n $sudo_keepalive_pid ]]; then
-    kill "$sudo_keepalive_pid" 2>/dev/null || true
-    wait "$sudo_keepalive_pid" 2>/dev/null || true
-    sudo_keepalive_pid=""
-  fi
-  sudo true || return 1
-  end_update_authorization
-
-  sudo_keepalive_dir=$(mktemp -d) || return 1
-  local lost_file="$sudo_keepalive_dir/lost"
-  local update_pid=$$
-  (
-    [[ -z ${ANARCHY_UPDATE_LOCK_FD:-} ]] || exec {ANARCHY_UPDATE_LOCK_FD}>&-
-    sleep_pid=""
-    trap - EXIT HUP INT
-    trap '[[ -z $sleep_pid ]] || kill "$sleep_pid" 2>/dev/null; exit 0' TERM
-    while :; do
-      sleep 60 &
-      sleep_pid=$!
-      wait "$sleep_pid"
-      kill -0 "$update_pid" 2>/dev/null || exit 0
-      if ! sudo -n true 2>/dev/null; then
-        kill -0 "$update_pid" 2>/dev/null || exit 0
-        : >"$lost_file" 2>/dev/null || true
-        notify_authorization_lost
-        exit 1
-      fi
-    done
-  ) &
-  sudo_keepalive_pid=$!
-}
-
-ensure_update_authorization() {
-  if [[ -n $sudo_keepalive_dir && -e $sudo_keepalive_dir/lost ]]; then
-    authorize_update
-  elif ! sudo -n true 2>/dev/null; then
-    [[ -z $sudo_keepalive_dir ]] || : >"$sudo_keepalive_dir/lost" 2>/dev/null || true
-    notify_authorization_lost
-    authorize_update
-  fi
-}
-
-end_update_authorization() {
-  if [[ -n $sudo_keepalive_pid ]]; then
-    kill "$sudo_keepalive_pid" 2>/dev/null || true
-    wait "$sudo_keepalive_pid" 2>/dev/null || true
-    sudo_keepalive_pid=""
-  fi
-  if [[ -n $sudo_keepalive_dir ]]; then
-    if [[ -e $sudo_keepalive_dir/lost ]]; then
-      anarchy-notification-dismiss "$(anarchy-i18n update.authExpiredTitle)" >/dev/null 2>&1 || true
-    fi
-    rm -rf "$sudo_keepalive_dir"
-    sudo_keepalive_dir=""
-  fi
-}
 
 cleanup_update() {
   local status=$?
   trap - EXIT HUP INT TERM
-  end_update_authorization
   if (( update_stay_awake_stopped == 0 )); then
     anarchy-update-stay-awake stop || status=1
   fi
@@ -118,19 +44,15 @@ trap 'exit 143' TERM
 [[ ${1:-} != "-y" ]] || export ANARCHY_UPDATE_UNATTENDED=${ANARCHY_UPDATE_UNATTENDED:-1}
 
 if [[ ${1:-} == "-y" ]] || anarchy-update-confirm; then
-  authorize_update
-  anarchy-update-stay-awake start
+  # Not allowed over SSH without a password; the update runs all the same.
+  anarchy-update-stay-awake start || true
 
   any_failed=0
 
   # Each step prints its own outcome on the terminal; nothing here re-reports
   # it. A failed step never stops the later ones.
   image_rc=0
-  if ensure_update_authorization; then
-    anarchy-update-image || image_rc=$?
-  else
-    image_rc=1
-  fi
+  anarchy-update-image || image_rc=$?
 
   if (( image_rc == 0 )); then
     anarchy-done mark first-update
@@ -146,21 +68,13 @@ if [[ ${1:-} == "-y" ]] || anarchy-update-confirm; then
   anarchy-update-brew || any_failed=1
   anarchy-update-mise || any_failed=1
 
-  if ensure_update_authorization; then
-    anarchy-update-firmware || any_failed=1
-  else
-    any_failed=1
-  fi
-
   set +e
   anarchy-hook post-update
   (( $? == 0 )) || any_failed=1
   anarchy-restart-browser --quiet || true
 
-  ensure_update_authorization && anarchy-update-restart --services-only
+  anarchy-update-restart --services-only
   set -e
-
-  end_update_authorization
 
   # Release Stay Awake before offering a reboot so an accepted reboot cannot
   # exit before cleanup removes the indicator.

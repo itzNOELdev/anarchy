@@ -52,7 +52,7 @@ Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and i
 
 Configuration defaults ship read-only with the image under `/usr/share/anarchy/`, while your personal tweaks live as plain text files under `~/.config/`. That means you always have a clean baseline to fall back on (`anarchy config reset`) and can keep your overrides in git.
 
-Updates come through one command, _Update > Anarchy_ (`anarchy update`), which stages the next OS image in the background via `bootc upgrade` alongside your user Flatpak, Mise, Homebrew, and firmware updates. See [updates](47-updates.md).
+Updates come through one command, _Update > Anarchy_ (`anarchy update`), which stages the next OS image in the background via `bootc upgrade` alongside your user Flatpak, Mise, and Homebrew updates. See [updates](47-updates.md).
 
 Extra software comes through `anarchy software` (Flatpak, Mise, Homebrew, and upstream self-contained installers) instead of random system packages. See [installing and removing software](17-other-packages.md).
 

@@ -13,7 +13,6 @@ for cmd in \
   anarchy-update-flatpak \
   anarchy-update-brew \
   anarchy-update-mise \
-  anarchy-update-firmware \
   anarchy-update-restart \
   anarchy-update-lock \
   anarchy-update-confirm; do
@@ -63,7 +62,7 @@ printf 'gum %s\n' "$*" >>"$CALL_LOG"
 SH
 chmod +x "$stub_bin/gum"
 
-# Fake external package/image managers: bootc, flatpak, brew, mise, fwupdmgr.
+# Fake external package/image managers: bootc, flatpak, brew, mise.
 cat >"$stub_bin/bootc" <<'SH'
 #!/bin/bash
 printf 'bootc %s\n' "$*" >>"$CALL_LOG"
@@ -145,28 +144,7 @@ else
 fi
 SH
 
-cat >"$stub_bin/fwupdmgr" <<'SH'
-#!/bin/bash
-printf 'fwupdmgr %s\n' "$*" >>"$CALL_LOG"
-case "$1" in
-  refresh)
-    [[ ${TEST_FWUPD_FAIL:-0} != "1" ]]
-    ;;
-  update)
-    if [[ ${TEST_FWUPD_FAIL:-0} == "1" ]]; then
-      exit 1
-    elif [[ ${TEST_FWUPD_UPDATE:-0} == "1" ]]; then
-      printf 'Successfully installed firmware update\n'
-      exit 0
-    else
-      printf 'No upgrades\n'
-      exit 2
-    fi
-    ;;
-esac
-SH
-
-chmod +x "$stub_bin"/{bootc,flatpak,brew,mise,fwupdmgr}
+chmod +x "$stub_bin"/{bootc,flatpak,brew,mise}
 
 # Keep optional brew out unless tests put fake brew first on PATH.
 alt_no_brew="$test_tmp/alt-bin"
@@ -194,8 +172,7 @@ run_update -y || fail "all-current update should exit 0" "out=$(cat "$test_tmp/o
 for line in \
   "No changes in current image" \
   "Nothing to do." \
-  "mise all tools are up to date" \
-  "No upgrades"; do
+  "mise all tools are up to date"; do
   grep -Fx "$line" "$test_tmp/out" >/dev/null || fail "missing step output '$line'" "$(cat "$test_tmp/out")"
 done
 grep -Fx 'brew upgrade' "$test_tmp/calls" >/dev/null || fail "all-current update must run the brew step" "$(cat "$test_tmp/calls")"
@@ -210,7 +187,6 @@ fi
 grep -Fx 'Staged update' "$test_tmp/out" >/dev/null || fail "staged image must be visible in step output" "$(cat "$test_tmp/out")"
 grep -Fx 'brew upgrade' "$test_tmp/calls" >/dev/null || fail "later steps must still run after flatpak failure" "$(cat "$test_tmp/calls")"
 grep -Fx 'mise up' "$test_tmp/calls" >/dev/null || fail "mise must still run after flatpak failure"
-grep -Fx 'fwupdmgr update' "$test_tmp/calls" >/dev/null || fail "firmware must still run after flatpak failure"
 grep -q '^gum confirm' "$test_tmp/calls" || fail "staged image still offers reboot even when flatpak fails" "$(cat "$test_tmp/calls")"
 grep -Fx 'anarchy-shell -q anarchy.system-update clear' "$test_tmp/calls" >/dev/null ||
   fail "succeeded image step clears shell update indicator"

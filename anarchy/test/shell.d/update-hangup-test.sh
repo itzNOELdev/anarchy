@@ -130,20 +130,15 @@ PY
 
 # The trusted logger shell must not change the shell seen by update steps,
 # and the added trailing command must preserve the update's exit status.
-rm -f "$SUDO_TEST_ROOT/bin/anarchy-update-stay-awake"
-cat >"$SUDO_TEST_ROOT/bin/anarchy-update-stay-awake" <<'STUB'
+rm -f "$SUDO_TEST_ROOT/bin/anarchy-update-restart"
+cat >"$SUDO_TEST_ROOT/bin/anarchy-update-restart" <<'STUB'
 #!/bin/bash
-[[ ${1:-} == "start" ]] || exit 0
+[[ ${1:-} == "--reboot-only" ]] || exit 0
 actual_shell=$(/usr/bin/printenv SHELL) || actual_shell=unset
 [[ $actual_shell == "$EXPECTED_SHELL" ]] || exit 91
 exit 37
 STUB
-chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-stay-awake"
-cat >"$SUDO_TEST_ROOT/bin/sudo" <<'STUB'
-#!/bin/bash
-exit 0
-STUB
-chmod +x "$SUDO_TEST_ROOT/bin/sudo"
+chmod +x "$SUDO_TEST_ROOT/bin/anarchy-update-restart"
 for shell_mode in exported unset; do
   (
     if [[ $shell_mode == "exported" ]]; then
