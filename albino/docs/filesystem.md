@@ -18,8 +18,7 @@ Persistent user settings, blueprints, custom templates, and IPC state:
 ├── tags.json                # User labels assigned to wallpapers
 ├── wallhaven.json           # Wallhaven API key and search filter settings
 ├── previous-anarchy-theme   # Last non-Albino Anarchy theme for Revert
-├── albino.sock              # Active GUI IPC socket, mode 0600
-└── albino.sock.pid          # PID of the running GUI instance
+└── albino.sock              # Active GUI IPC socket, mode 0600
 ```
 
 ### Key Files

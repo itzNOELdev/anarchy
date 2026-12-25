@@ -131,6 +131,5 @@ Example response:
 ## Socket Details
 
 - **Socket path:** `~/.config/albino/albino.sock`
-- **PID file:** `~/.config/albino/albino.sock.pid`
 - **Permissions:** `0600` owner-only
 - **Lifecycle:** Created when the GUI starts on a supported Anarchy system and removed on clean exit. Stale sockets from crashed instances are cleaned up automatically on the next start.
