@@ -34,7 +34,8 @@ SettingsPage {
     function scan() { if (page.on) backend.load("wifiScan") }
     Component.onCompleted: scan()
     onOnChanged: scan()
-    onScanningChanged: if (!scanning) backend.load("wifi")
+    // Later: loading changes busy, which scanning is still being read from.
+    onScanningChanged: if (!scanning) Qt.callLater(backend.load, "wifi")
     Timer {
         interval: 30000
         running: page.on && win.active
