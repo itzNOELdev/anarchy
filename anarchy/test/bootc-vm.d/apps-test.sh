@@ -41,10 +41,11 @@ close_windows() {
   local pattern=$1 address
   while read -r address; do
     [[ -n $address ]] || continue
-    session_vm hyprctl dispatch closewindow "address:$address" >/dev/null || true
+    session_vm hyprctl dispatch "hl.dsp.window.close({ window = \"address:$address\" })" >/dev/null || true
   done < <(session_vm hyprctl -j clients | jq -r --arg p "$pattern" \
     '.[] | select((.class | test($p; "i")) or (.initialClass | test($p; "i"))) | .address')
-  wait_for 10 no_windows "$pattern" || true
+  # A window left open would pass the next check for the same app.
+  check "$pattern closes" wait_for 10 no_windows "$pattern"
 }
 
 expect "greetd shows the Anarchy greeter" wait_for 100 greeter_visible
@@ -155,8 +156,8 @@ check "xdg-open opens .txt in Neovim" wait_for 20 window_exists '^org\.anarchy\.
 close_windows '^org\.anarchy\.nvim$'
 
 session_vm bash -ec 'nohup xdg-open "$HOME/sample.pdf" >/dev/null 2>&1 &'
-check "xdg-open opens .pdf in Helium" wait_for 25 window_exists '^helium$'
-close_windows '^helium$'
+check "xdg-open opens .pdf in Papers" wait_for 25 window_exists '^org\.gnome\.Papers$'
+close_windows '^org\.gnome\.Papers$'
 
 # 7. Neovim edits offline with empty user caches and fresh setup state.
 check "Neovim edits offline with empty caches" session_vm bash -ec '
