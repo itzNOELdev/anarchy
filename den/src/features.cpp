@@ -1277,7 +1277,7 @@ bool Store::isMachineSpecific(const QString &id) {
     static const QStringList ids{"security.gitName", "security.gitEmail", "general.dictation", "general.hostname", "general.timezone", "general.autoTime", "network.dns", "wifi.band",
                                  "wifi.enabled", "bluetooth.enabled", "display.brightness", "keyboard.backlight",
                                  "power.profile", "power.acProfile", "power.batteryProfile", "power.chargeLimit", "display.laptopScreen",
-                                 "display.mirror", "display.nightLight", "notifications.doNotDisturb",
+                                 "display.mirror", "display.nightLight", "display.gpuMode", "notifications.doNotDisturb",
                                  "pointer.touchpad", "pointer.touchscreen", "lock.stayAwake",
                                  "keyboard.model", "general.screenshotDir", "general.screenrecordDir"};
     return ids.contains(id) || id.startsWith("sound.") || id.startsWith("camera.");

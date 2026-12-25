@@ -790,6 +790,14 @@ void Store::build() {
     }
     {
         Setting s;
+        s.id = "display.gpuMode"; s.pane = "displays"; s.type = "choice"; s.label = "Graphics mode";
+        s.choices = {"integrated", "hybrid", "smart"};
+        s.read = [this] { return QVariant(output("anarchy-hw-hybrid-gpu", {"--mode"}).trimmed()); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-device-gpu-hybrid", {v.toString()}, 15000); };
+        add(s);
+    }
+    {
+        Setting s;
         s.id = "display.brightness"; s.pane = "displays"; s.type = "int"; s.label = "Brightness";
         s.min = 1; s.max = 100;
         s.read = [this] {

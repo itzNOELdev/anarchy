@@ -548,13 +548,16 @@ SettingsPage {
     SettingsGroup {
         visible: (backend.lists.hardware || {}).hybridGpu === true
         title: qsTr("Graphics")
-        footer: qsTr("Hybrid uses the dedicated graphics card when an app needs it; integrated saves power. Switching opens a terminal and takes effect at once.")
-        ButtonRow {
+        footer: qsTr("Hybrid lets apps use the dedicated graphics card. Integrated turns it off to save power, and Smart turns it off except for apps that ask for it. Switching takes effect at once.")
+        ChoiceRow {
+            setting: "display.gpuMode"
             label: qsTr("Graphics mode")
-            sublabel: (backend.lists.hardware || {}).hybridMode === "smart" ? qsTr("Smart") : (backend.lists.hardware || {}).hybridMode === "integrated" ? qsTr("Integrated only") : qsTr("Hybrid")
             glyph: "\u{F08AE}"
-            text: (backend.lists.hardware || {}).hybridMode === "hybrid" ? qsTr("Use Integrated Only…") : qsTr("Use Hybrid…")
-            onClicked: backend.act("launch", ["hybridGpu"], ["hardware"])
+            options: [
+                { value: "integrated", text: qsTr("Integrated") },
+                { value: "hybrid", text: qsTr("Hybrid") },
+                { value: "smart", text: qsTr("Smart") }
+            ]
         }
     }
 

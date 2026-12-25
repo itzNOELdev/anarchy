@@ -142,7 +142,7 @@ void Backend::refreshPane(const QString &pane) {
 }
 
 const QStringList &Backend::liveIds() {
-    static const QStringList ids = {"display.nightLight", "display.brightness", "keyboard.backlight",
+    static const QStringList ids = {"display.nightLight", "display.gpuMode", "display.brightness", "keyboard.backlight",
                                     "wifi.enabled", "bluetooth.enabled", "power.profile"};
     return ids;
 }

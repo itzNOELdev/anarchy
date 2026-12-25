@@ -2313,7 +2313,6 @@ private slots:
         QCOMPARE(store.terminalCommand("font:iosevka"),
                  (QStringList{"anarchy-software", "install", "font-iosevka"}));
         QVERIFY(store.terminalCommand("font:../evil").isEmpty());
-        QCOMPARE(store.terminalCommand("hybridGpu"), (QStringList{"anarchy-toggle-hybrid-gpu"}));
         // Reminders, panels, and plugin copies are checked.
         QCOMPARE(store.act("reminder.set", {30, "Tea"}), QString());
         QVERIFY(sys.calls.contains("anarchy-reminder 30 Tea"));
@@ -2753,7 +2752,10 @@ private slots:
         QVERIFY(sysInfo.value("gameExtras").toBool());
         sys.answer("anarchy-hw-hybrid-gpu --mode", "smart\n");
         QCOMPARE(store.list("hardware").toMap().value("keyboardTopRow").toString(), QString("fnkeys"));
-        QCOMPARE(store.list("hardware").toMap().value("hybridMode").toString(), QString("smart"));
+        QCOMPARE(store.read("display.gpuMode").toString(), QString("smart"));
+        QCOMPARE(store.write("display.gpuMode", "integrated"), QString());
+        QVERIFY(sys.calls.contains("anarchy-device-gpu-hybrid integrated"));
+        QVERIFY(!store.write("display.gpuMode", "bogus").isEmpty());
 
         // Launches: anarchy-launch-editor, firmware, browser restart, password, fingerprint panel.
         QCOMPARE(store.act("edit", {"hyprland"}), QString());

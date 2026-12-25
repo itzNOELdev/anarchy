@@ -190,7 +190,6 @@ QVariant Store::listSystem(const QString &name) {
         return QVariantMap{
             {"laptop", run("anarchy-hw-laptop", {}).ok()},
             {"hybridGpu", run("anarchy-hw-hybrid-gpu", {}).ok()},
-            {"hybridMode", output("anarchy-hw-hybrid-gpu", {"--mode"}).trimmed()},
             {"wifiConnected", run("anarchy-network-wifi-connected", {}).ok()},
             {"sshAgent", run("systemctl", {"--user", "-q", "is-enabled", "gcr-ssh-agent.socket"}).ok()},
             {"keyboardTopRow", output("anarchy-device-keyboard-toprow", {})},
@@ -312,7 +311,6 @@ QStringList Store::terminalCommand(const QString &id) {
         {"batteryUsage", {"anarchy-battery-usage"}},
         {"voxtypeConfig", {"anarchy-voxtype-config"}},
         {"voxtypeModel", {"anarchy-voxtype-model"}},
-        {"hybridGpu", {"anarchy-toggle-hybrid-gpu"}},
         {"sshAgentRemove", {"anarchy-security-ssh-agent", "--disable"}},
     };
     if (commands.contains(id))
