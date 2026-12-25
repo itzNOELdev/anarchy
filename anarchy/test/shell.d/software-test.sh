@@ -31,6 +31,9 @@ if [[ ${1:-} == "info" ]]; then
   fi
   exit 1
 fi
+if [[ ${1:-} == "list" ]]; then
+  printf '%s\n' "${ANARCHY_TEST_FLATPAK_INSTALLED#*:}"
+fi
 exit 0
 SH
 
@@ -67,6 +70,13 @@ if [[ ${1:-} == "-q" && ${2:-} == "--quiet" ]]; then
     exit 0
   fi
   exit 1
+fi
+if [[ ${1:-} == "-q" && ${2:-} == "--qf" ]]; then
+  for package in "${@:4}"; do
+    if [[ ${ANARCHY_TEST_RPM_INSTALLED:-} == *" $package "* ]]; then
+      printf '%s\n' "$package"
+    fi
+  done
 fi
 exit 0
 SH
@@ -337,6 +347,27 @@ test_image_and_own_remove_removes_own_only() {
   pass "test_image_and_own_remove_removes_own_only"
 }
 
+# The menu asks installed once where detect would be asked for each row, so the
+# two have to agree whichever way an entry is installed.
+test_installed_agrees_with_detect() {
+  local id one="" all
+  local -a ids=(zen go cursor-install-only chatgpt no-such-software)
+  local -x PATH="$fake_bin:$ROOT/bin:$bare_bin" ANARCHY_IMAGE_SOFTWARE_MANIFEST="$manifest"
+  local -x ANARCHY_TEST_RPM_INSTALLED=" zen-browser " ANARCHY_TEST_MISE_INSTALLED=" go "
+  local -x ANARCHY_TEST_FLATPAK_INSTALLED="--user:com.openai.ChatGPT"
+  for id in "${ids[@]}"; do
+    if anarchy-software detect "$id" >/dev/null 2>&1; then
+      one+="$id "
+    fi
+  done
+  all=$(anarchy-software installed "${ids[@]}")
+  [[ $one == "zen go chatgpt " ]] ||
+    fail "test_installed_agrees_with_detect: detect finds the image, Flatpak and mise entries" "$one"
+  [[ $(tr ' ' '\n' <<<"${one% }" | sort) == "$(sort <<<"$all")" ]] ||
+    fail "test_installed_agrees_with_detect: detect found $one, installed found:" "$all"
+  pass "test_installed_agrees_with_detect"
+}
+
 test_zed_detect_ignores_bare_zed() {
   # A bare `zed` on PATH is the ZFS event daemon in Fedora images, not the
   # Zed editor, whose binary is `zeditor`.
@@ -396,5 +427,6 @@ test_image_manifest_requires_rpm
 test_own_install_short_circuits
 test_image_remove_refused
 test_image_and_own_remove_removes_own_only
+test_installed_agrees_with_detect
 test_zed_detect_ignores_bare_zed
 test_download_installers_finish_cleanly

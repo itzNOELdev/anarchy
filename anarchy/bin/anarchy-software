@@ -3,6 +3,7 @@
 # anarchy:summary=Install, remove, and inspect optional software
 # anarchy:subcommand=list — List software catalog entries and status
 # anarchy:subcommand=status <id> — Show installation status for a software entry
+# anarchy:subcommand=installed <id>... — Print which of the given software entries are installed
 # anarchy:subcommand=install <id> — Install a software entry through its supported route
 # anarchy:subcommand=remove <id> — Remove a software entry while keeping user data
 
@@ -31,7 +32,7 @@ read_entry() {
 }
 
 usage() {
-  echo "Usage: anarchy-software <list|status <id>|install <id>|remove <id>>" >&2
+  echo "Usage: anarchy-software <list|status <id>|installed <id>...|install <id>|remove <id>>" >&2
 }
 
 require_catalog() {
@@ -412,6 +413,55 @@ run_remove() {
   fi
 }
 
+# What detect answers for each entry, reading the catalog, the image's packages
+# and Flatpak's apps once for all of them. The menu asks about dozens at a time.
+run_installed() {
+  require_catalog || return 1
+  local manifest id pkg running=0
+  local -A image_ids=() image_packages=() flatpak_apps=()
+  local -a packages=()
+
+  if manifest=$(image_software_manifest); then
+    while read -r id pkg; do
+      image_ids[$id]+=" $pkg"
+      packages+=("$pkg")
+    done < <(jq -r '$ARGS.positional[] as $id | .[$id][]? | "\($id) \(.)"' "$manifest" --args "$@" 2>/dev/null)
+    if (( ${#packages[@]} )); then
+      while read -r pkg; do
+        image_packages[$pkg]=1
+      done < <(rpm -q --qf '%{NAME}\n' "${packages[@]}" 2>/dev/null)
+    fi
+  fi
+  image_installed() {
+    local pkg
+    for pkg in ${image_ids[$ENTRY_ID]:-}; do
+      [[ -n ${image_packages[$pkg]:-} ]] && return 0
+    done
+    return 1
+  }
+
+  while read -r id; do
+    [[ -n $id ]] && flatpak_apps[$id]=1
+  done < <(flatpak list --columns=application 2>/dev/null)
+  status_flatpak() {
+    if [[ -n ${flatpak_apps[$ENTRY_REF]:-} ]]; then
+      echo "installed"
+    else
+      echo "not installed"
+    fi
+  }
+
+  while read_entry; do
+    if (( ++running > 8 )); then
+      wait -n
+    fi
+    {
+      [[ $(run_status 2>/dev/null) == installed* ]] && printf '%s\n' "$ENTRY_ID"
+    } </dev/null &
+  done < <(jq -r ".[] | select(.id | IN(\$ARGS.positional[])) | $entry_fields" "$catalog" --args "$@")
+  wait
+}
+
 run_list() {
   require_catalog || return 1
   local state
@@ -429,6 +479,10 @@ case "${1:-}" in
 list)
   (( $# == 1 )) || { usage; exit 1; }
   run_list
+  ;;
+installed)
+  shift
+  run_installed "$@"
   ;;
 status | install | remove)
   (( $# == 2 )) || { usage; exit 1; }

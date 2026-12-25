@@ -92,6 +92,7 @@ describes — which is why the batch works hard to be fast:
 
 - Command presence (`anarchy-cmd-present` and `anarchy-cmd-missing`) is
   answered in-process with `command -v` instead of a fork per row.
+- `anarchy-software detect <id>` is asked once for every row, through `anarchy-software installed <id>...`, which reads the catalog, the image's packages and Flatpak's apps a single time.
 - Commands that several rows read a value from — every Defaults > Browser row
   compares against `$(anarchy-default-browser)` — run once, with the captured
   answer substituted into each expression. The reader list is

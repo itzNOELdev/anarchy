@@ -620,6 +620,18 @@ function guardHelpers() {
     + 'anarchy-cmd-missing() { local c; for c in "$@"; do command -v "$c" &>/dev/null || return 0; done; return 1; }\n'
 }
 
+// Dozens of rows ask whether one piece of software is installed. The batch asks
+// about all of them at once and answers each row from that, leaving any other
+// use of the command to the real one.
+function guardSoftwareIds(guards) {
+  var ids = []
+  var pattern = /\banarchy-software detect ([a-z0-9][a-z0-9.-]*)/g
+  for (var match = pattern.exec(guards); match; match = pattern.exec(guards)) {
+    if (ids.indexOf(match[1]) < 0) ids.push(match[1])
+  }
+  return ids
+}
+
 // Substitute the captured answer into the expression rather than shadowing
 // the reader with a function. `$(reader)` and the variable holding what it
 // printed are interchangeable -- both strip trailing newlines, both split the
@@ -648,6 +660,15 @@ function guardPrelude(guards) {
     collect += "IFS= read -r -d '' " + value + " <&$" + fd + " || :\n"
       + "exec {" + fd + "}<&-\n"
       + value + "=${" + value + "%\"${" + value + "##*[!$'\\n']}\"}\n"
+  }
+
+  var software = guardSoftwareIds(guards)
+  if (software.length > 0) {
+    start += "exec {__anarchy_software_fd}< <(anarchy-software installed " + software.join(" ") + " 2>/dev/null)\n"
+    collect += "mapfile -t __anarchy_software <&$__anarchy_software_fd\n"
+      + "exec {__anarchy_software_fd}<&-\n"
+      + 'anarchy-software() { if [[ $# == 2 && $1 == detect && " ' + software.join(" ") + ' " == *" $2 "* ]]; then '
+      + '[[ " ${__anarchy_software[*]} " == *" $2 "* ]]; else command anarchy-software "$@"; fi; }\n'
   }
 
   return start + guardHelpers() + collect
