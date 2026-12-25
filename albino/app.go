@@ -121,9 +121,6 @@ func (a *App) ServiceShutdown() error {
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	_ = platform.EnsureAllDirs()
-	if err := theme.RetireLegacyGTKStylesheets(); err != nil {
-		log.Printf("retire legacy GTK stylesheets: %v", err)
-	}
 	if err := installDefaultWallpapers(); err != nil {
 		log.Printf("install default wallpapers: %v", err)
 	}

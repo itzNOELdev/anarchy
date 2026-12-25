@@ -19,8 +19,7 @@ type Blueprint struct {
 	Filename string `json:"-"`
 }
 
-// UnmarshalJSON removes state for integrations no longer supported by Albino.
-// It also writes each "#rgb" color as "#rrggbb", because templates read 6 digits.
+// UnmarshalJSON writes each "#rgb" color as "#rrggbb", because templates read 6 digits.
 // A load does not write the file.
 func (b *Blueprint) UnmarshalJSON(data []byte) error {
 	type Alias Blueprint
@@ -29,7 +28,6 @@ func (b *Blueprint) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*b = Blueprint(decoded)
-	delete(b.AppOverrides, "gtk")
 	for i, value := range b.Palette.Colors {
 		b.Palette.Colors[i] = color.ExpandShortHex(value)
 	}

@@ -1,7 +1,6 @@
 package theme
 
 import (
-	"fmt"
 	"log"
 	"os"
 	"path/filepath"
@@ -49,10 +48,6 @@ func IsImageFile(path string) bool {
 // ClearTheme removes Albino's override stylesheet and restores the last native
 // Anarchy theme that was active before an Albino-managed theme.
 func ClearTheme() error {
-	if err := RetireLegacyGTKStylesheets(); err != nil {
-		return fmt.Errorf("retire legacy GTK stylesheets: %w", err)
-	}
-
 	// Delete Albino override CSS file in theme dir (cross-platform)
 	overrideCss := filepath.Join(platform.ThemeDir(), "albino.override.css")
 	if err := platform.DeleteFile(overrideCss); err != nil {

@@ -51,7 +51,7 @@ func TestListBlueprintsIncludesExtendedColors(t *testing.T) {
 		t.Errorf("lockedColors = %v, want [0 15]", got)
 	}
 	if got, exists := palette["mode"]; !exists || got != "" {
-		t.Errorf("mode = %v, present = %v; want empty legacy mode", got, exists)
+		t.Errorf("mode = %v, present = %v; want empty mode", got, exists)
 	}
 }
 

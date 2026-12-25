@@ -82,17 +82,13 @@ type Settings struct {
 	IncludeNeovim        bool            `json:"includeNeovim"`
 	SelectedNeovimConfig string          `json:"selectedNeovimConfig"`
 	IncludedApps         map[string]bool `json:"includedApps,omitempty"`
-	ExcludedApps         map[string]bool `json:"excludedApps,omitempty"`
 }
 
-// includesApp supports explicit opt-in targets while preserving callers that
-// still use the legacy special flags and exclusion map.
+// includesApp reports whether an app's template is written. A caller that names
+// no apps gets them all, with the editors by their own flags.
 func (s Settings) includesApp(app string) bool {
 	if s.IncludedApps != nil {
 		return s.IncludedApps[app]
-	}
-	if s.ExcludedApps[app] {
-		return false
 	}
 
 	switch app {
@@ -103,7 +99,7 @@ func (s Settings) includesApp(app string) bool {
 	case "neovim":
 		return s.IncludeNeovim
 	default:
-		return !s.ExcludedApps[app]
+		return true
 	}
 }
 
@@ -148,10 +144,6 @@ func prepareThemeDir(targetDir string, state *ThemeState) (string, error) {
 	bgDir := filepath.Join(targetDir, "backgrounds")
 	if err := platform.EnsureDir(bgDir); err != nil {
 		return "", fmt.Errorf("create theme backgrounds directory: %w", err)
-	}
-	// Remove Albino-owned output left by versions that supported GTK styling.
-	if err := removeLegacyGTKStylesheet(filepath.Join(targetDir, "gtk.css")); err != nil {
-		return "", err
 	}
 
 	if state.WallpaperPath == "" && state.OriginalWallpaperPath == "" && len(state.AdditionalImages) == 0 {
@@ -413,9 +405,6 @@ func (w *Writer) ApplyTheme(state *ThemeState, settings Settings) (*ApplyResult,
 	themeDir := platform.AnarchyThemeDir()
 	if err := validateTemplateInputs(variables, state.AppOverrides); err != nil {
 		return &ApplyResult{Success: false, IsAnarchy: true, ThemePath: themeDir}, err
-	}
-	if err := RetireLegacyGTKStylesheets(); err != nil {
-		log.Printf("Warning: legacy GTK stylesheet cleanup failed: %v", err)
 	}
 
 	result, err := w.activateNativeTheme(state, settings, themeDir, "albino")

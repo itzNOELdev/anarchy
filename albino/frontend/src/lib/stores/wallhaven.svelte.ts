@@ -99,8 +99,8 @@ export function getOrder(): string {
     return order;
 }
 export function getResolutionSelection(): string {
-    // The <select> needs one value that encodes both controls; persistence
-    // keeps them separate for backwards compatibility.
+    // The <select> needs one value that encodes both controls; they are
+    // saved separately.
     return resolutionExact && atleast ? `exact:${atleast}` : atleast;
 }
 export function getDetectedResolution(): string {

@@ -82,7 +82,7 @@ func rolesMap(roles ColorRoles) map[string]string {
 }
 
 // alignSelection gives an untouched theme a readable selection pair while
-// keeping any explicit selection fill from overrides. The legacy default paints
+// keeping any explicit selection fill from overrides. The default pair paints
 // the background color onto a fill that is only slightly lighter or darker,
 // which Anarchy keeps because selection_foreground is set. Write a readable text
 // color and point selection_background at the active fill so the panel and file
@@ -176,7 +176,7 @@ func setEditorSelection(vars map[string]string) {
 }
 
 func selectionColor(vars map[string]string, lightMode bool) string {
-	// The legacy default is an inverted selection pair. Anarchy v4 only has a
+	// The default is an inverted selection pair. Anarchy v4 only has a
 	// selection background token and supplies its own foreground, so derive a
 	// nearby surface color instead of exporting the normal foreground as a fill.
 	if vars["selection_foreground"] == vars["background"] &&
@@ -215,13 +215,13 @@ func BuildVariables(roles ColorRoles, lightMode bool, overrides map[string]strin
 		vars["selection_background"] = vars["foreground"]
 	}
 
-	// Add color0-15 aliases (backwards compatibility with existing templates)
+	// Add color0-15 aliases (for templates that use the ANSI names)
 	for i, name := range semanticOrder {
 		vars[fmt.Sprintf("color%d", i)] = vars[name]
 	}
 
 	// Theme type for VSCode and other templates. `mode` is the name anarchy's
-	// colors.toml uses; `theme_type` is kept as an alias for existing templates.
+	// colors.toml uses; `theme_type` is its alias in templates.
 	if lightMode {
 		vars["theme_type"] = "light"
 	} else {
@@ -250,7 +250,7 @@ func BuildVariables(roles ColorRoles, lightMode bool, overrides map[string]strin
 			vars[k] = v
 		}
 	}
-	// The stored theme keeps the legacy selection pair as extended colors.
+	// The stored theme keeps the default selection pair as extended colors.
 	// Those land in overrides and would put the background color back on
 	// the fill, so align after they are applied. A custom pair or an explicit
 	// selection override is kept as written.

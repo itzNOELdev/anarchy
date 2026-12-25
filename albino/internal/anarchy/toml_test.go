@@ -176,8 +176,6 @@ func TestParseColorsTomlMode(t *testing.T) {
 	}{
 		"explicit light":        {`mode = "light"` + "\nbackground = \"#fff\"\n", "light"},
 		"explicit dark":         {`mode = "dark"` + "\nbackground = \"#000\"\n", "dark"},
-		"light_mode true":       {`light_mode = true` + "\nbackground = \"#fff\"\n", "light"},
-		"light_mode false":      {"light_mode = false\nbackground = \"#000\"\n", "dark"},
 		"unspecified":           {"background = \"#000\"\n", ""},
 		"invalid mode ignored":  {`mode = "sepia"` + "\nbackground = \"#aaa\"\n", ""},
 		"case-insensitive mode": {`mode = "LIGHT"` + "\n", "light"},

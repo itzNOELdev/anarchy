@@ -3,9 +3,7 @@ package ipc
 import (
 	"net"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strconv"
 	"syscall"
 	"testing"
 )
@@ -39,29 +37,7 @@ func leaveStaleSocket(t *testing.T, path string) {
 	ln.Close()
 }
 
-// otherProcess returns the ID of a live process that is not Albino.
-func otherProcess(t *testing.T) int {
-	t.Helper()
-	cmd := exec.Command("sleep", "60")
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		cmd.Process.Kill()
-		cmd.Wait()
-	})
-	return cmd.Process.Pid
-}
-
-// writePIDFile writes the PID file that an earlier version keeps.
-func writePIDFile(t *testing.T, path string, pid int) {
-	t.Helper()
-	if err := os.WriteFile(path+".pid", []byte(strconv.Itoa(pid)), 0600); err != nil {
-		t.Fatal(err)
-	}
-}
-
-// serve starts a server and checks that it answers and leaves no PID file.
+// serve starts a server and checks that it answers.
 func serve(t *testing.T, path string) *Server {
 	t.Helper()
 	srv, err := NewServer(path, answerOK)
@@ -70,9 +46,6 @@ func serve(t *testing.T, path string) *Server {
 	}
 	t.Cleanup(func() { srv.Close() })
 	answers(t, path)
-	if _, err := os.Lstat(path + ".pid"); !os.IsNotExist(err) {
-		t.Errorf("PID file: %v, want none", err)
-	}
 	return srv
 }
 
@@ -101,14 +74,7 @@ func refused(t *testing.T, path string) {
 }
 
 func TestNewServerAfterCrash(t *testing.T) {
-	// The ID in the PID file of a crashed window can belong to another process.
-	t.Run("PID of another process", func(t *testing.T) {
-		path := socketPath(t)
-		leaveStaleSocket(t, path)
-		writePIDFile(t, path, otherProcess(t))
-		serve(t, path)
-	})
-	t.Run("no PID file", func(t *testing.T) {
+	t.Run("stale socket", func(t *testing.T) {
 		path := socketPath(t)
 		leaveStaleSocket(t, path)
 		serve(t, path)
@@ -118,7 +84,6 @@ func TestNewServerAfterCrash(t *testing.T) {
 		if err := os.WriteFile(path, []byte("x"), 0600); err != nil {
 			t.Fatal(err)
 		}
-		writePIDFile(t, path, otherProcess(t))
 		serve(t, path)
 	})
 	// Root owns the socket after a crash of "sudo albino".

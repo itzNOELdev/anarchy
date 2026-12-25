@@ -454,7 +454,7 @@ func TestRecomputeDerivedRepairsDarkSelectionOnce(t *testing.T) {
 	}
 }
 
-func TestStoredLegacySelectionOverrideStillAligns(t *testing.T) {
+func TestStoredDefaultSelectionOverrideStillAligns(t *testing.T) {
 	roles := sampleRoles()
 	roles.SelectionForeground = roles.Background
 	roles.SelectionBackground = roles.Foreground
@@ -501,7 +501,7 @@ func TestExplicitSelectionOverrideIsPreserved(t *testing.T) {
 		}
 	})
 
-	t.Run("dark theme with legacy pair and pinned selection", func(t *testing.T) {
+	t.Run("dark theme with default pair and pinned selection", func(t *testing.T) {
 		vars := BuildVariables(roles, false, map[string]string{
 			"selection":            "#334455",
 			"selection_foreground": roles.Background,

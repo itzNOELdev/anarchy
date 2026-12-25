@@ -140,7 +140,7 @@ albino --import-colors-toml /usr/share/anarchy/themes/tokyo-night/colors.toml
 albino --import-colors-toml ~/themes/colors.toml --wallpaper ~/wallpaper.jpg --light-mode
 ```
 
-Albino accepts both Anarchy v4 semantic `colors.toml` files and legacy `color0` to `color15` files.
+Albino accepts `colors.toml` files with semantic color names and files with `color0` to `color15`.
 
 ### Handle `albino://` Links
 

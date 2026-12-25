@@ -20,7 +20,7 @@ export type WallpaperSource =
     | 'favorites';
 export type LibraryTab = 'blueprints' | 'system' | 'base16';
 export type SettingsAnchor = '' | 'about';
-// getActiveTab() names the current place with a legacy tab name. It adds the
+// getActiveTab() names the current place with a --tab name. It adds the
 // 2 places that have no --tab name.
 export type ActiveTabName = Tab | 'all' | 'base16';
 
@@ -174,7 +174,7 @@ export function setLibraryTab(tab: LibraryTab): void {
     libraryTab = tab;
 }
 
-// The single entry point for the 9 legacy tab names. It maps each name to a
+// The single entry point for the 9 --tab names. It maps each name to a
 // screen and a source, a Library tab or a Settings anchor.
 export function setActiveTab(tab: Tab): void {
     switch (tab) {

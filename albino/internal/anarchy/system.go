@@ -12,7 +12,6 @@ func GetCurrentThemeName() string {
 	paths := []string{
 		filepath.Join(home, ".local", "state", "anarchy", "current", "theme.name"),
 		filepath.Join(home, ".local", "state", "anarchy", "current", "theme"),
-		filepath.Join(home, ".config", "anarchy", "current", "theme.name"),
 	}
 	for _, path := range paths {
 		if name := readThemeName(path); name != "" {

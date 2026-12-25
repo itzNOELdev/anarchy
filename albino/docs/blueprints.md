@@ -12,8 +12,6 @@ Blueprints save full Albino themes so you can reopen, edit, and apply them later
 - Light or dark mode setting
 - Locked color indices
 
-Legacy `iconTheme` fields in older blueprint files are ignored safely on load.
-
 ## Saving a Blueprint
 
 1. Author your theme in the **Editor** screen.
@@ -22,7 +20,7 @@ Legacy `iconTheme` fields in older blueprint files are ignored safely on load.
 
 Albino asks before it replaces a blueprint. Names match in full, and the match ignores case. New imports get a number when the name is taken, such as `Ocean 2`.
 
-Older versions of Albino can leave 2 or more blueprints with the same name. A save under that name does not pick 1 of them. It writes the default file, such as `Ocean.json`:
+Blueprint files you copy in by hand can leave 2 or more blueprints with the same name. A save under that name does not pick 1 of them. It writes the default file, such as `Ocean.json`:
 
 - If that file has the same name, Albino asks and then replaces it.
 - If not, Albino makes a new copy and keeps the old files. When `Ocean.json` holds another blueprint or does not load, the copy is `Ocean_2.json`.

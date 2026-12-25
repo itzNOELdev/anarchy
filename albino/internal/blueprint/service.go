@@ -121,9 +121,9 @@ func holds(matches []*Blueprint, path string) bool {
 }
 
 // savePath returns the file that Save writes, and whether it replaces one of
-// the blueprints with this name. It replaces a single match in place. For legacy
-// duplicates, it uses the default filename so we never pick an arbitrary import
-// to overwrite.
+// the blueprints with this name. It replaces a single match in place. For
+// files copied in under a name that is taken, it uses the default filename so we
+// never pick an arbitrary one to overwrite.
 func (s *Service) savePath(name string, blueprints []Blueprint) (string, bool, error) {
 	matches := findNamed(blueprints, name)
 	if len(matches) == 1 {

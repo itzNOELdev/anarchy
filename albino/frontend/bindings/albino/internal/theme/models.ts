@@ -24,7 +24,6 @@ export interface Settings {
     "includeNeovim": boolean;
     "selectedNeovimConfig": string;
     "includedApps"?: { [_ in string]?: boolean } | null;
-    "excludedApps"?: { [_ in string]?: boolean } | null;
 }
 
 /**

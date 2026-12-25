@@ -107,7 +107,7 @@ func TestRevertThemeDoesNothingAfterExternalThemeChange(t *testing.T) {
 	}
 }
 
-func TestRevertThemeFallsBackForLegacyManagedTheme(t *testing.T) {
+func TestRevertThemeFallsBackWithoutAPreviousTheme(t *testing.T) {
 	home := t.TempDir()
 	binDir := t.TempDir()
 	logPath := filepath.Join(t.TempDir(), "commands")

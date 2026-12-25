@@ -92,7 +92,7 @@ Wallpaper-only `as_anarchy_theme` links read the active Anarchy theme palette fr
 A published `colors.toml` can set `mode = "light"` or `mode = "dark"`. Precedence order is:
 
 1. Explicit `mode=` query parameter in the URL
-2. `mode` or legacy `light_mode` field in `colors.toml`
+2. `mode` field in `colors.toml`
 3. Current Albino editor setting
 
 ### `edit=true`

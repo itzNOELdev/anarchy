@@ -170,7 +170,7 @@ func claimWindow(args []string, image string, stderr io.Writer) (lock *os.File, 
 	path := ipc.DefaultSocketPath() + ".lock"
 	deadline := time.Now().Add(windowWait)
 	for {
-		// Examine the socket first. A window of an earlier version holds no lock.
+		// Examine the socket first: a window that has loaded answers at once.
 		if ipc.IsRunning() {
 			return nil, handOff(args, image, stderr), true
 		}
@@ -253,8 +253,7 @@ func runGUI(app *App) error {
 			Handler: application.AssetFileServerFS(assets),
 		},
 		Linux: application.LinuxOptions{
-			// WebKit names its data folder after this. Lowercase is the folder
-			// that Albino 5.1 and earlier used.
+			// WebKit names its data folder after this.
 			ProgramName: "albino",
 			// GTK4 uses this ID as the window's Wayland app_id. Keep it equal
 			// to StartupWMClass in the .desktop files.
@@ -290,10 +289,9 @@ func runGUI(app *App) error {
 	return wails.Run()
 }
 
-// startURL keeps the page on the origin that Albino 5.1 and earlier used. The
-// saved looks, GitHub repos and apply history are in localStorage, which WebKit
-// stores for each origin. Wails 3 uses wails://localhost by default. The dev
-// server needs that default, because Wails adds its port.
+// startURL is the page's origin. The saved looks, GitHub repos and apply history
+// are in localStorage, which WebKit stores for each origin, so changing it loses
+// them. The dev server needs Wails' own default, because Wails adds its port.
 func startURL() string {
 	if os.Getenv("FRONTEND_DEVSERVER_URL") != "" {
 		return ""

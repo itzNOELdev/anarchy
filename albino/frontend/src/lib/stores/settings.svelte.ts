@@ -18,38 +18,13 @@ async function loadSettings() {
     try {
         const {GetSettings} = await import('../../../bindings/albino/app');
         const saved = await GetSettings();
-        let cleanedLegacySettings = false;
         if (saved && typeof saved === 'object') {
-            const cleaned = {...saved};
-            if ('includeGtk' in cleaned) {
-                delete cleaned.includeGtk;
-                cleanedLegacySettings = true;
-            }
-            if ('excludedApps' in cleaned) {
-                delete cleaned.excludedApps;
-                cleanedLegacySettings = true;
-            }
-            settings = {...defaults, ...cleaned};
             settings = {
-                ...settings,
-                includedApps: settings.includedApps ?? {},
+                ...defaults,
+                ...saved,
+                includedApps: saved.includedApps ?? {},
             };
-            if (
-                settings.selectedNeovimConfig &&
-                !settings.includedApps?.neovim
-            ) {
-                settings = {
-                    ...settings,
-                    includeNeovim: true,
-                    includedApps: {
-                        ...(settings.includedApps ?? {}),
-                        neovim: true,
-                    },
-                };
-                cleanedLegacySettings = true;
-            }
         }
-        if (cleanedLegacySettings) persist();
     } catch {}
 }
 

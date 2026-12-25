@@ -6,19 +6,7 @@ import (
 	"testing"
 )
 
-func TestGetCurrentThemeNamePrefersNativeStatePath(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-
-	writeThemeName(t, filepath.Join(home, ".config", "anarchy", "current", "theme.name"), "legacy\n")
-	writeThemeName(t, filepath.Join(home, ".local", "state", "anarchy", "current", "theme.name"), "state\n")
-
-	if got := GetCurrentThemeName(); got != "state" {
-		t.Fatalf("GetCurrentThemeName() = %q, want state", got)
-	}
-}
-
-func TestGetCurrentThemeNameFallsBackToStatePath(t *testing.T) {
+func TestGetCurrentThemeNameReadsState(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 

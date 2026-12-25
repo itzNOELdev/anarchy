@@ -50,9 +50,6 @@ func NewServer(sockPath string, disp Dispatcher) (*Server, error) {
 		return nil, fmt.Errorf("ipc: chmod: %w", err)
 	}
 
-	// An earlier version keeps a PID file next to the socket. Nothing reads it.
-	os.Remove(sockPath + ".pid")
-
 	s := &Server{
 		listener: ln,
 		sockPath: sockPath,

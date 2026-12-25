@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// slotChains lists the native semantic key before legacy ANSI aliases. This
+// slotChains lists the native semantic key before the ANSI aliases. This
 // matches Anarchy's own resolver when a theme contains both forms.
 var slotChains = [16][]string{
 	0:  {"background", "bg", "color0", "black"},
@@ -53,7 +53,7 @@ var editableColorKeys = map[string]string{
 }
 
 var nativePaletteKeys = map[string]bool{
-	"mode": true, "theme_type": true, "light_mode": true,
+	"mode": true, "theme_type": true,
 	"background": true, "bg": true, "foreground": true, "fg": true,
 	"black": true, "red": true, "green": true, "yellow": true,
 	"blue": true, "magenta": true, "purple": true, "cyan": true, "white": true,
@@ -134,8 +134,8 @@ func stripInlineComment(value string) string {
 }
 
 // resolveMode reads the light/dark mode from a parsed colors.toml map. It
-// returns "light"/"dark" only when the file declares it (via `mode` or the
-// legacy `light_mode` boolean); "" means the file was silent.
+// returns "light"/"dark" only when the file declares it; "" means the file was
+// silent.
 func resolveMode(kv map[string]string) string {
 	mode := kv["mode"]
 	if mode == "" {
@@ -145,12 +145,6 @@ func resolveMode(kv map[string]string) string {
 	case "light":
 		return "light"
 	case "dark":
-		return "dark"
-	}
-	switch strings.ToLower(kv["light_mode"]) {
-	case "true", "1", "yes":
-		return "light"
-	case "false", "0", "no":
 		return "dark"
 	}
 	return ""
@@ -170,7 +164,7 @@ func ParseColorsToml(content string) (colors [16]string, bg, fg, mode string) {
 // explicit extended colors (accent, cursor, selection_foreground,
 // selection_background) when present.
 //
-// It accepts the legacy color0-15 form, the standard semantic form (black,
+// It accepts the color0-15 form that many shared themes use, the standard semantic form (black,
 // red, …, bright_white) and anarchy's semantic form (bg, fg, muted,
 // the fg/bg shade ramp), falling back across them per slot via slotChains so a
 // colorN-free anarchy theme still reconstructs a full palette.
