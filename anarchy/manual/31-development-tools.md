@@ -45,7 +45,7 @@ On the DX and VX images, `docker` runs rootless: your user has its own Docker da
 
 The system-wide Docker daemon, which runs as root, is separate, with its own containers and images. Reach it with `sudo`: `sudo docker ps`. By default your user is *not* in the `docker` group, as that group is effectively passwordless root: anything in it can `docker run -v /:/host` and take over the machine, so a single rogue script or dependency running as you would otherwise be one command away from root.
 
-If you want to use the system-wide daemon without `sudo` and understand the tradeoff, enable it from _Setup > Security > Sudoless Docker_ (or run `anarchy security sudoless docker`), which adds you to the `docker` group after a warning. Then `docker --context default` reaches it without `sudo`.
+If you want to use the system-wide daemon without `sudo` and understand the tradeoff, enable it from _Setup > Security > Sudoless Docker_ (or run `anarchy security sudoless docker`), which adds you to the `docker` group after a warning. Then `docker --context default` reaches it without `sudo`. After a reboot, `Super + Shift + D` opens Lazydocker on it too, instead of on your rootless one.
 
 You can set up the common databases for local development in Docker using _Install > Development > Docker DB_ in the Anarchy menu.
 

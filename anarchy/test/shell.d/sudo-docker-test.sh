@@ -65,3 +65,17 @@ status=0
 run "$reachable_socket" "wheel input" --bogus >/dev/null 2>&1 || status=$?
 (( status == 2 )) || fail "an unknown flag exits 2, not the boolean 1"
 pass "an unknown flag is a usage error"
+
+# The Docker TUI opens the system daemon only when sudoless Docker lets it, and
+# otherwise leaves lazydocker to the rootless one, never asking for a password.
+printf '#!/bin/bash\nprintf "%%s\\n" "${DOCKER_HOST:-rootless}"\n' >"$TMPDIR/bin/lazydocker"
+printf '#!/bin/bash\necho pkexec\n' >"$TMPDIR/bin/pkexec"
+chmod +x "$TMPDIR/bin/lazydocker" "$TMPDIR/bin/pkexec"
+tui() { # SOCKET [DOCKER_HOST]
+  env PATH="$TMPDIR/bin:$ROOT/bin:$PATH" ANARCHY_DOCKER_SOCKET="$1" DOCKER_HOST="${2:-}" \
+    bash "$ROOT/bin/anarchy-launch-docker-tui"
+}
+[[ $(tui "$blocked_socket") == "rootless" ]] || fail "the Docker TUI defaults to rootless Docker"
+[[ $(tui "$reachable_socket") == "unix://$reachable_socket" ]] || fail "the Docker TUI opens the system daemon with sudoless Docker"
+[[ $(tui "$reachable_socket" "tcp://elsewhere") == "tcp://elsewhere" ]] || fail "the Docker TUI keeps the user's DOCKER_HOST"
+pass "the Docker TUI uses rootless Docker unless sudoless Docker is set up"

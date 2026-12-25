@@ -9,5 +9,5 @@ o.bind("SUPER + SHIFT + N", "Editor", { anarchy = "editor" })
 o.bind("SUPER + ALT + RETURN", "Tmux", { anarchy = "terminal-tmux" })
 o.bind("SUPER + CTRL + RETURN", "Herdr", { anarchy = "terminal-herdr" })
 if o.cmd_present("lazydocker") then
-  o.bind("SUPER + SHIFT + D", "Docker", { tui = "lazydocker" })
+  o.bind("SUPER + SHIFT + D", "Docker", { tui = "anarchy-launch-docker-tui" })
 end
