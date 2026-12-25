@@ -259,6 +259,52 @@ assertEqual(
   'dock falls back to Quickshell.iconPath when application-x-executable is not indexed yet'
 )
 
+// The root menu and the app grid never stack: opening one closes the other.
+const appGrid = { opened: false, open() { this.opened = true }, close() { this.opened = false } }
+const hidden = []
+const appsCtx = { appGrid, root: { shell: { hide(id) { hidden.push(id) } } } }
+vm.runInNewContext(['openApps', 'closeApps'].map(name =>
+  dockQml.match(new RegExp(`function ${name}\\(\\) \\{[\\s\\S]*?\\n  \\}`))[0]).join('\n'), appsCtx)
+appsCtx.openApps()
+assert(appGrid.opened && hidden[0] === 'anarchy.menu', 'opening the app grid hides the root menu')
+
+const shellQml = fs.readFileSync(path.join(root, 'shell/shell.qml'), 'utf8')
+const scopedHide = shellQml.match(/_hide: (function\(requestedId\) \{[\s\S]*?\n      \}),/)[1]
+const hideCtx = {
+  key: 'local.dock',
+  currentManifest: () => ({}),
+  shell: {
+    pluginRegistry: { resolveEnabledId: id => ({ 'anarchy.dock': 'local.dock', 'anarchy.menu': 'local.menu' })[id] || id },
+    barPluginMayControl: () => false,
+    hide(id) { hidden.push(id); return true }
+  }
+}
+vm.runInNewContext(shellQml.match(/  function pluginOwnsTarget\(pluginId, requestedId\) \{[\s\S]*?\n  \}/)[0], hideCtx)
+hideCtx.shell.pluginOwnsTarget = hideCtx.pluginOwnsTarget
+const hideFromPlugin = vm.runInNewContext(`(${scopedHide})`, hideCtx)
+assert(hideFromPlugin('anarchy.menu') && hidden.at(-1) === 'local.menu', 'the active dock clone dismisses the enabled menu clone')
+assert(!hideFromPlugin('anarchy.osd'), 'the active dock clone cannot dismiss another plugin')
+hideCtx.key = 'local.other'
+assert(!hideFromPlugin('anarchy.menu'), 'an unrelated plugin cannot dismiss the menu')
+
+const summonCtx = {
+  startupDeferring: false,
+  deferredStartupTimer: { running: false },
+  openPanelIds: {},
+  pendingPayloads: {},
+  deliverIfLoaded() {},
+  firstPartyServiceFor: id => id === 'anarchy.dock' ? appsCtx : null,
+  isBarWidgetPanelPlugin: () => false,
+  pluginRegistry: {
+    installedPlugins: { 'anarchy.menu': {} },
+    resolveEnabledId: id => id,
+    isEnabled: () => true
+  }
+}
+summonCtx.shell = summonCtx
+vm.runInNewContext(shellQml.match(/  function summon\(pluginId, payloadJson\) \{[\s\S]*?\n  \}/)[0], summonCtx)
+assert(summonCtx.summon('anarchy.menu', '{}') && !appGrid.opened, 'summoning the root menu closes the open app grid')
+
 JS
 
 home="$TMPDIR/home"

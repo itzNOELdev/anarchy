@@ -333,7 +333,12 @@ Item {
   }
 
   function openApps() {
+    if (root.shell) root.shell.hide("anarchy.menu")
     appGrid.open()
+  }
+
+  function closeApps() {
+    if (appGrid.opened) appGrid.close()
   }
 
   readonly property var pinnedKeys: root.pendingPins || DockModel.pinnedIds(root.dockConfig, root.defaultDockConfig)
@@ -477,7 +482,7 @@ Item {
 
     // The layout commands call this after changing a workspace's mode.
     function refresh(): void { root.refresh() }
-    function apps(): void { appGrid.toggle() }
+    function apps(): void { appGrid.opened ? appGrid.close() : root.openApps() }
   }
 
   // An app dragged out of the app grid: the grid holds the pointer and
