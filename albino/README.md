@@ -62,6 +62,8 @@ cd anarchy/albino && make build
 
 When you drop an image on the open editor, Albino keeps the current palette. To replace it, choose **Extract from wallpaper** in **Extract**.
 
+To choose a Neovim colorscheme, open **Editor → App color overrides → Neovim**. Custom Neovim colors take priority. To use a colorscheme again, choose **Reset Neovim**.
+
 Albino does not set the icon theme. Pick one in Anarchy's Settings.
 
 ## CLI
