@@ -98,6 +98,14 @@ if [[ -n $browser && $browser != "anarchy-browser.desktop" ]] && installed "$bro
   exit 0
 fi
 
+# The shipped browser is the pinned fallback ahead of the cache scan below
+# (whose order is not a choice): a removed default browser lands on Helium,
+# as a removed default editor lands on Neovim.
+if installed "helium.desktop"; then
+  echo "helium.desktop"
+  exit 0
+fi
+
 # With the listed handler gone, both tools settle on the routing entry, which
 # only hands links back to anarchy-launch-browser. Take the first installed
 # https handler the data dirs still list, so a stale list cannot leave every

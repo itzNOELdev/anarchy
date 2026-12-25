@@ -17,7 +17,28 @@ if (($# == 0)); then
     read -r editor <"$editor_file"
   fi
 
-  [[ -n $editor ]] && echo "$editor" || echo "nvim"
+  # Report the editor that will actually launch, as anarchy-launch-editor
+  # falls back: the stored choice while it is installed (native binary, or
+  # Flatpak detection for the editors that ship that way), nvim once it has
+  # been removed. The stored choice itself is left alone.
+  selection="${editor:-nvim}"
+  case "$selection" in
+  code) binary="code"; software_id="vscode" ;;
+  sublime) binary="subl"; software_id="sublime" ;;
+  emacs) binary="emacs"; software_id="emacs" ;;
+  cursor) binary="cursor" ;;
+  zed) binary="zeditor" ;;
+  helix) binary="helix" ;;
+  vim) binary="vim" ;;
+  *) binary="nvim" ;;
+  esac
+  if anarchy-cmd-missing "$binary"; then
+    if [[ -z ${software_id:-} ]] || ! anarchy-software detect "$software_id" >/dev/null 2>&1; then
+      echo "nvim"
+      exit 0
+    fi
+  fi
+  echo "$selection"
   exit 0
 fi
 

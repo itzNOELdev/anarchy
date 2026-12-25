@@ -252,9 +252,22 @@ rm -f "$installed_dir/code"
 : >"$install_log"
 ANARCHY_TEST_DETECT_ID=vscode anarchy-default-editor --install code
 [[ ! -s $install_log ]] || fail "a detected Flatpak VS Code skips the installer"
-[[ $(anarchy-default-editor) == "code" ]] || fail "a detected Flatpak VS Code becomes the default"
+ANARCHY_TEST_DETECT_ID=vscode anarchy-default-editor >"$test_tmp/editor-get"
+[[ $(<"$test_tmp/editor-get") == "code" ]] || fail "a detected Flatpak VS Code becomes the default"
 : >"$installed_dir/code"
 pass "a detected Flatpak editor is selected without a native command"
+
+# A stored editor that has been removed reports the fallback that launches,
+# without rewriting the stored choice.
+: >"$installed_dir/vim"
+anarchy-default-editor vim
+rm -f "$installed_dir/vim"
+[[ $(anarchy-default-editor) == "nvim" ]] ||
+  fail "a removed default editor reports nvim, the fallback that launches"
+[[ $(<"$test_home/.local/state/anarchy/defaults/editor") == "vim" ]] ||
+  fail "reporting the fallback leaves the stored editor choice alone"
+: >"$installed_dir/vim"
+pass "a removed default editor reports the fallback it launches"
 
 : >"$install_log"
 : >"$terminal_log"
@@ -393,12 +406,15 @@ shipped=$(sed -n 's/=anarchy-launch-editor\.desktop$//p' "$ROOT/default/applicat
 [[ $shipped == $(sort <<<"$handler_types") ]] || fail "the shipped mimeapps.list points the handler's types at it"
 pass "new installs open text files in the default editor"
 
-previous_editor=$(anarchy-default-editor)
+previous_editor=$(<"$test_home/.local/state/anarchy/defaults/editor")
 rm -f "$installed_dir/vim"
 if ANARCHY_TEST_INSTALL_FAIL=true anarchy-default-editor --install vim >"$test_tmp/install-failure" 2>&1; then
   fail "failed default installation returns an error"
 fi
-[[ $(anarchy-default-editor) == "$previous_editor" ]] || fail "failed installation preserves the default"
+[[ $(<"$test_home/.local/state/anarchy/defaults/editor") == "$previous_editor" ]] ||
+  fail "failed installation preserves the stored default"
+[[ $(anarchy-default-editor) == "nvim" ]] ||
+  fail "a removed default editor reports the fallback it launches"
 pass "failed installation preserves the current default"
 
 # Fast-path default terminal query answers directly from xdg-terminals.list

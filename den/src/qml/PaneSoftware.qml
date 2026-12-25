@@ -465,16 +465,5 @@ SettingsPage {
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
         }
-        Text {
-            visible: removeDialog.item.defaultKind === "browser"
-            Layout.fillWidth: true
-            text: qsTr("It's your default browser. Pick another under General › Default Apps so links still open.")
-            horizontalAlignment: Text.AlignLeft
-            color: ui.urgent
-            font.family: ui.font
-            font.pixelSize: ui.small
-            wrapMode: Text.Wrap
-            textFormat: Text.PlainText
-        }
     }
 }

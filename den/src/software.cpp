@@ -209,6 +209,10 @@ const QHash<QString, QString> kBrowserFlatpaks{
     {"chromium", "org.chromium.Chromium"}, {"chrome", "com.google.Chrome"}, {"brave", "com.brave.Browser"},
     {"edge", "com.microsoft.Edge"}, {"firefox", "org.mozilla.firefox"}, {"zen", "app.zen_browser.zen"},
     {"ladybird", "org.ladybird.Ladybird"}};
+// Editors anarchy-launch-editor also finds as Flatpaks when no native
+// command is there.
+const QHash<QString, QString> kEditorFlatpaks{
+    {"code", "com.visualstudio.code"}, {"sublime", "com.sublimetext.three"}, {"emacs", "org.gnu.emacs"}};
 
 bool flatpakInstalled(const QString &id) {
     if (id.isEmpty())
@@ -222,8 +226,9 @@ bool flatpakInstalled(const QString &id) {
 
 QVariant Store::listDefaultApps() {
     // Each choice and the command anarchy-default-browser, -terminal, and
-    // -editor look for to decide whether it's installed. Browsers also count
-    // when their Flatpak is installed, as anarchy-default-browser checks.
+    // -editor look for to decide whether it's installed. Browsers and the
+    // Flatpak editors also count when their Flatpak is installed, as the
+    // default and launcher commands check.
     using Choices = QList<QPair<QString, QString>>;
     static const QList<QPair<QString, Choices>> kinds{
         {"browser", {{"helium", "helium"}, {"chromium", "chromium"}, {"chrome", "google-chrome-stable"},
@@ -236,7 +241,8 @@ QVariant Store::listDefaultApps() {
     for (const auto &[kind, choices] : kinds) {
         QVariantList installed;
         for (const auto &[value, command] : choices)
-            if (!QStandardPaths::findExecutable(command).isEmpty() || flatpakInstalled(kBrowserFlatpaks.value(value)))
+            if (!QStandardPaths::findExecutable(command).isEmpty()
+                || flatpakInstalled(kBrowserFlatpaks.value(value)) || flatpakInstalled(kEditorFlatpaks.value(value)))
                 installed << value;
         out.insert(kind, installed);
     }

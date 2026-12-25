@@ -103,6 +103,19 @@ printf '[MIME Cache]\nx-scheme-handler/https=removed.desktop;brave-browser.deskt
 
 pass "default browser falls back to an installed browser when the listed one is gone"
 
+# The shipped browser is the pinned fallback ahead of the cache scan, whose
+# order is not a choice: a removed default lands on Helium even when the
+# cache lists another installed handler first.
+printf '#!/bin/bash\n' >"$mock_bin/helium"
+chmod +x "$mock_bin/helium"
+echo "Exec=helium %U" >"$XDG_DATA_DIRS/applications/helium.desktop"
+printf '[MIME Cache]\nx-scheme-handler/https=brave-browser.desktop;helium.desktop;\n' >"$XDG_DATA_DIRS/applications/mimeinfo.cache"
+
+[[ $(anarchy-cmd-default-browser) == "helium.desktop" ]] ||
+  fail "default browser falls back to Helium ahead of the mimeinfo.cache order" "$(anarchy-cmd-default-browser)"
+
+pass "default browser falls back to Helium when the listed one is gone"
+
 # An answer with no installed browser behind it is as useless as an empty one,
 # and xdg-mime may still have a working one.
 cat >"$mock_bin/xdg-settings" <<'SH'

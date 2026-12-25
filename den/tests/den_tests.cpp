@@ -2247,13 +2247,19 @@ private slots:
             writeText(path, "#!/bin/sh\n");
             QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
         }
+        // A Flatpak editor has no native command, but counts as installed,
+        // as the launcher finds it.
+        QVERIFY(QDir().mkpath(dir.path() + "/data/flatpak/app/com.visualstudio.code"));
         const QByteArray path = qgetenv("PATH");
+        const QByteArray dataHome = qgetenv("XDG_DATA_HOME");
         qputenv("PATH", (dir.path() + "/bin").toUtf8());
+        qputenv("XDG_DATA_HOME", (dir.path() + "/data").toUtf8());
         Store store(pathsIn(dir), sys.exec());
         const QVariantMap apps = store.list("defaultApps").toMap();
         qputenv("PATH", path);
+        qputenv("XDG_DATA_HOME", dataHome);
         QCOMPARE(apps.value("terminal").toStringList(), QStringList{"kitty"});
-        QCOMPARE(apps.value("editor").toStringList(), (QStringList{"zed", "sublime"}));
+        QCOMPARE(apps.value("editor").toStringList(), (QStringList{"code", "zed", "sublime"}));
         QCOMPARE(apps.value("browser").toStringList(), QStringList{"firefox"});
     }
 
