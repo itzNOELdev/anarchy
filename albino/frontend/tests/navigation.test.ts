@@ -103,6 +103,7 @@ vi.mock('../wailsjs/runtime/runtime', () => ({
 const scrollIntoView = vi.fn();
 
 beforeEach(() => {
+    ui.dismissOnboarding();
     vi.mocked(GetFocusTab).mockReset().mockResolvedValue('');
     ui.setActiveTab('editor');
     ui.setWallpaperSource('wallhaven');
