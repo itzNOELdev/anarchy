@@ -615,9 +615,10 @@ def home_users(provider: str, home: Path) -> list[int]:
 
 
 # The CLI's processes started as the primary, which name no home: they're
-# found by the program they run instead.
+# found by the program they run instead, and the HOME that program reads.
 def primary_users(provider: str) -> list[int]:
   wanted = f"{PROVIDERS[provider]['home_env']}=".encode()
+  home = Path.home().resolve()
   users = []
   for cmdline in Path("/proc").glob("[0-9]*/cmdline"):
     pid = int(cmdline.parent.name)
@@ -631,6 +632,8 @@ def primary_users(provider: str) -> list[int]:
     if not any(arg and Path(arg.decode(errors="replace")).stem == provider for arg in args):
       continue
     if any(entry.startswith(wanted) and len(entry) > len(wanted) for entry in entries):
+      continue
+    if any(entry.startswith(b"HOME=") and Path(entry[5:].decode(errors="replace")).resolve() != home for entry in entries):
       continue
     users.append(pid)
   return users
