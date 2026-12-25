@@ -59,11 +59,11 @@ check "Mise installs bun for seasoned" assert_status bun "installed (mise)"
 session_vm anarchy-software remove bun
 check "Mise removes bun cleanly" assert_status bun "not installed"
 
-# 3. Brew (cloudflared)
-session_vm bash -ec 'cd "$HOME" && anarchy-software install cloudflared'
-check "Brew installs cloudflared for seasoned" assert_status cloudflared "installed (brew)"
-session_vm bash -ec 'cd "$HOME" && anarchy-software remove cloudflared'
-check "Brew removes cloudflared cleanly" assert_status cloudflared "not installed"
+# 3. Brew (vim)
+session_vm bash -ec 'cd "$HOME" && anarchy-software install vim'
+check "Brew installs Vim for seasoned" assert_status vim "installed (brew)"
+session_vm bash -ec 'cd "$HOME" && anarchy-software remove vim'
+check "Brew removes Vim cleanly" assert_status vim "not installed"
 
 # 4. Installer script (font-fira)
 session_vm anarchy-software install font-fira
