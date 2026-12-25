@@ -146,9 +146,9 @@ Flickable {
               RotationAnimator on rotation {
                 from: 0
                 to: 360
-                duration: 850
+                duration: Style.duration(850)
                 loops: Animation.Infinite
-                running: root.btDiscovering && root.opened && root.currentPage === "bluetooth"
+                running: root.btDiscovering && root.opened && root.currentPage === "bluetooth" && !Style.reduceMotion
               }
             }
           }
