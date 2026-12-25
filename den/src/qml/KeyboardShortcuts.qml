@@ -21,7 +21,7 @@ SettingsPage {
     // Keys written one way, as the backend writes them: modifiers in a
     // fixed order, the key upper-case unless it is a keycode.
     function normalize(keys) {
-        const parts = keys.split("+").map(p => p.trim().toUpperCase())
+        const parts = keys.toUpperCase().split(/\+|(?<=SUPER|SHIFT|CTRL|ALT)\s+/).map(p => p.trim())
         const mods = ["SUPER", "CTRL", "ALT", "SHIFT"].filter(m => parts.indexOf(m) >= 0 || (m === "CTRL" && parts.indexOf("CONTROL") >= 0))
         let key = parts.filter(p => ["SUPER", "CTRL", "CONTROL", "ALT", "SHIFT"].indexOf(p) < 0).pop() || ""
         if (key.indexOf("CODE:") === 0) key = key.toLowerCase()

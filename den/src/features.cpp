@@ -516,7 +516,9 @@ static QString keysFor(int modmask, const QString &key) {
 // Keys as Hyprland reads them, in one spelling, so two ways of writing the
 // same chord compare equal: modifiers in a fixed order, the key upper-case.
 QString Store::normalizeKeys(const QString &keys) {
-    const QStringList parts = keys.split('+');
+    // The shortcut list puts only spaces between modifiers: SUPER SHIFT + F.
+    static const QRegularExpression separator(R"(\+|(?<=super|shift|ctrl|alt)\s+)", QRegularExpression::CaseInsensitiveOption);
+    const QStringList parts = keys.split(separator);
     int mask = 0;
     QString key;
     for (QString p : parts) {

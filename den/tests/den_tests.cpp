@@ -901,6 +901,8 @@ private slots:
         QCOMPARE(Store::normalizeKeys("shift + super + r"), QString("SUPER + SHIFT + R"));
         QCOMPARE(Store::normalizeKeys("ALT+CTRL+comma"), QString("SUPER + CTRL + ALT + COMMA").mid(8));
         QCOMPARE(Store::normalizeKeys("SUPER + code:20"), QString("SUPER + code:20"));
+        // As anarchy-menu-keybindings lists them.
+        QCOMPARE(Store::normalizeKeys("SUPER SHIFT + F"), QString("SUPER + SHIFT + F"));
         QVERIFY(Hypr::validKeys("SUPER + code:20"));
         QVERIFY(!Hypr::validKeys("SUPER + R\"); os.execute(\"x"));
     }
