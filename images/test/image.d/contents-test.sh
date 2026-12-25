@@ -70,6 +70,14 @@ test_ssh_is_off() {
   fi
 }
 
+test_container_ports_stay_behind_the_firewall() {
+  if in_image 'grep -qx "StrictForwardPorts=yes" /etc/firewalld/firewalld.conf'; then
+    pass "published container ports stay behind the firewall"
+  else
+    fail "published container ports stay behind the firewall"
+  fi
+}
+
 test_router_runs() {
   if in_image 'anarchy --help >/dev/null && anarchy system --help >/dev/null'; then
     pass "the public router finds the installed commands"
@@ -511,6 +519,7 @@ test_anarchy_icon_font_registered
 test_router_runs
 test_localsend_can_receive
 test_ssh_is_off
+test_container_ports_stay_behind_the_firewall
 test_build_id_matches_source
 test_core_rpms_present
 test_image_software_manifest

@@ -94,6 +94,17 @@ The firewall is on by default and blocks all incoming traffic, with one exceptio
 
 SSH, for logging in to this machine remotely, is off until you turn it on with _Setup > Security > SSH > Allow SSH Logins_, which authorizes a key, turns password logins off, starts the service and opens its port. The server makes an address that keeps failing to log in wait longer and longer. See [security](49-security.md#ssh-keys).
 
+### Sharing a container's port
+
+A port published by a container started with `sudo docker` or `sudo podman` answers on `localhost`, but the firewall keeps it from the rest of the network. To share one, forward another port to it. This makes a container published with `-p 8080:80` reachable from other computers on port 9000:
+
+```bash
+sudo firewall-cmd --permanent --add-forward-port=port=9000:proto=tcp:toport=8080
+sudo firewall-cmd --reload
+```
+
+Run the first command with `--remove-forward-port` instead, then reload, to stop sharing it.
+
 ## Tailscale
 
 [Tailscale](https://tailscale.com/) is a mesh VPN that makes reaching all your computers and servers over the internet simple and secure. Install it with _Install > Service > Tailscale_.
