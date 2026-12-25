@@ -25,7 +25,8 @@ static QString failure(const QDBusMessage &reply) {
     const QString text = reply.errorMessage();
     if (text.startsWith("ALREADY_ENABLED") || text.startsWith("NOT_ENABLED"))
         return QString();
-    if (reply.errorName().contains("NotAuthorized"))
+    // firewalld gives up on a password prompt left open for a minute.
+    if (reply.errorName().contains("NotAuthorized") || reply.errorName().endsWith(".NoReply"))
         return QCoreApplication::translate("Store", "The firewall wasn't changed: it needs an administrator's password");
     return text.isEmpty() ? reply.errorName() : text;
 }
