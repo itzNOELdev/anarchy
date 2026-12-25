@@ -36,7 +36,7 @@ rows=$(jq -r --arg icon "$PLUGIN_ICON" \
   ". as \$plugins
    | .[] | select($filter)
    | \$icon + \"\\t\" + .name + \"\\t\" + .id" <<<"$plugins")
-[[ -n $rows ]] || { anarchy-notification-send "$none"; exit 0; }
+[[ -n $rows ]] || { anarchy-notification-send -u low "$none"; exit 0; }
 
 selection=$(anarchy-menu-select "$title" <<<"$rows") || exit 0
 [[ -n $selection ]] || exit 0

@@ -15,7 +15,7 @@ fi
 anarchy-toggle herdr-theme-sync
 
 if anarchy-toggle-enabled herdr-theme-sync; then
-  anarchy-notification-send -g 󰸌 "$(anarchy-i18n themeSync.enabled)"
+  anarchy-notification-send -u low -g 󰸌 "$(anarchy-i18n themeSync.enabled)"
 else
-  anarchy-notification-send -g 󰸌 "$(anarchy-i18n themeSync.disabled)"
+  anarchy-notification-send -u low -g 󰸌 "$(anarchy-i18n themeSync.disabled)"
 fi

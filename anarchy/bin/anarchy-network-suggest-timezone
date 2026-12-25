@@ -32,9 +32,9 @@ if [[ ${1:-} == "switch" ]]; then
   if sudo -n timedatectl set-timezone "$4"; then
     rm -f "$stamp"
     anarchy-shell -q anarchy.clock refresh
-    anarchy-notification-send "$(anarchy-i18n timezone.changed "$4")"
+    anarchy-notification-send -u low "$(anarchy-i18n timezone.changed "$4")"
   else
-    anarchy-notification-send -u normal "$(anarchy-i18n timezone.failed "$4")"
+    anarchy-notification-send "$(anarchy-i18n timezone.failed "$4")"
   fi
 else
   # wttr.in, which the weather widget already asks, names the timezone of
@@ -55,7 +55,7 @@ else
   [[ ! -f $stamp || $(<"$stamp") != "$current $zone" ]] || exit 0
 
   city=${zone##*/}
-  anarchy-notification-send -g '󰴞' -t 30000 --transient \
+  anarchy-notification-send -g '󰴞' --transient \
     "$(anarchy-i18n timezone.suggest "${city//_/ }")" "$(anarchy-i18n timezone.preview "$here" "$there")" \
     --action "$(anarchy-i18n timezone.switch)" anarchy-network-suggest-timezone switch \
     --action "$(anarchy-i18n timezone.keep)" true --with "$network" "$current" "$zone"

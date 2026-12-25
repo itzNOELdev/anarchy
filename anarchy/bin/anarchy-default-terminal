@@ -85,4 +85,4 @@ cat >~/.config/xdg-terminals.list <<EOF
 $desktop_id
 EOF
 
-anarchy-notification-send -g $glyph "$(anarchy-i18n default.terminalSet "$name")"
+anarchy-notification-send -u low -g $glyph "$(anarchy-i18n default.terminalSet "$name")"

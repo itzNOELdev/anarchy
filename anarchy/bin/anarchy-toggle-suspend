@@ -13,14 +13,14 @@ if (( $# > 0 )); then
 fi
 
 if anarchy-sleep-disabled; then
-  anarchy-notification-send -g 󰒲 "$(anarchy-i18n suspend.turnedOffOnMachine)"
+  anarchy-notification-send -u low -g 󰒲 "$(anarchy-i18n suspend.turnedOffOnMachine)"
   exit 0
 fi
 
 anarchy-toggle suspend-off
 
 if anarchy-toggle-enabled suspend-off; then
-  anarchy-notification-send -g 󰒲 "$(anarchy-i18n suspend.removedFromMenu)"
+  anarchy-notification-send -u low -g 󰒲 "$(anarchy-i18n suspend.removedFromMenu)"
 else
-  anarchy-notification-send -g 󰒲 "$(anarchy-i18n suspend.availableInMenu)"
+  anarchy-notification-send -u low -g 󰒲 "$(anarchy-i18n suspend.availableInMenu)"
 fi

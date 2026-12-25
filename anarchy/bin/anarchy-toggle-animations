@@ -37,7 +37,7 @@ else
 fi
 
 if anarchy-hyprland-animations-off; then
-  anarchy-notification-send -g 󰗘 "$(anarchy-i18n animations.disabled)"
+  anarchy-notification-send -u low -g 󰗘 "$(anarchy-i18n animations.disabled)"
 else
-  anarchy-notification-send -g 󰗘 "$(anarchy-i18n animations.enabled)"
+  anarchy-notification-send -u low -g 󰗘 "$(anarchy-i18n animations.enabled)"
 fi

@@ -113,4 +113,4 @@ sublime) anarchy-theme-set-sublime ;;
 zed) anarchy-theme-set-zed ;;
 esac
 
-anarchy-notification-send -g $glyph "$(anarchy-i18n default.editorSet "$name")"
+anarchy-notification-send -u low -g $glyph "$(anarchy-i18n default.editorSet "$name")"

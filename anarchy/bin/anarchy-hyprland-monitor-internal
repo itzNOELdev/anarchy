@@ -16,7 +16,7 @@ wake() {
 on() {
   if anarchy-hyprland-toggle-enabled $TOGGLE; then
     anarchy-hyprland-toggle $TOGGLE off
-    anarchy-notification-send -g 󰍹 "$(anarchy-i18n monitor.laptopEnabled)"
+    anarchy-notification-send -u low -g 󰍹 "$(anarchy-i18n monitor.laptopEnabled)"
   fi
 
   wake
@@ -42,7 +42,7 @@ off() {
 
   if anarchy-hyprland-toggle-disabled $TOGGLE && anarchy-hyprland-toggle-disabled $MIRROR_TOGGLE; then
     printf 'hl.monitor({ output = "%s", disabled = true })\n' "$INTERNAL" >"$TOGGLE_FLAG"
-    anarchy-notification-send -g 󰍹 "$(anarchy-i18n monitor.laptopDisabled)"
+    anarchy-notification-send -u low -g 󰍹 "$(anarchy-i18n monitor.laptopDisabled)"
     anarchy-restart-hyprctl
   fi
 }

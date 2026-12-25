@@ -54,7 +54,7 @@ else
 fi
 
 if error=$(tailscale file cp --update-interval=0 -- "${files[@]}" "$machine:" 2>&1); then
-  anarchy-notification-send -g "󰒊" "$(anarchy-i18n tailscale.sent "$name")" "$what"
+  anarchy-notification-send -u low -g "󰒊" "$(anarchy-i18n tailscale.sent "$name")" "$what"
 else
   anarchy-notification-send -g "󰒊" -u critical "$(anarchy-i18n tailscale.sendFailed "$name")" "${error:-$(anarchy-i18n tailscale.transferFailed)}"
   exit 1

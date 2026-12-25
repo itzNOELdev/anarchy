@@ -15,7 +15,7 @@ fi
 anarchy-toggle screensaver-off
 
 if anarchy-toggle-enabled screensaver-off; then
-  anarchy-notification-send -g 󱄄 "$(anarchy-i18n screensaver.disabled)"
+  anarchy-notification-send -u low -g 󱄄 "$(anarchy-i18n screensaver.disabled)"
 else
-  anarchy-notification-send -g 󱄄 "$(anarchy-i18n screensaver.enabled)"
+  anarchy-notification-send -u low -g 󱄄 "$(anarchy-i18n screensaver.enabled)"
 fi

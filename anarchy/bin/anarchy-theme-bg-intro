@@ -10,12 +10,12 @@ toggle="$HOME/.local/state/anarchy/toggles/background-intros-off"
 case ${1:-} in
   enable)
     rm -f "$toggle"
-    anarchy-notification-send "$(anarchy-i18n theme.backgroundIntros)" "$(anarchy-i18n common.enabled)"
+    anarchy-notification-send -u low "$(anarchy-i18n theme.backgroundIntros)" "$(anarchy-i18n common.enabled)"
     ;;
   disable)
     mkdir -p "$(dirname "$toggle")"
     touch "$toggle"
-    anarchy-notification-send "$(anarchy-i18n theme.backgroundIntros)" "$(anarchy-i18n common.disabled)"
+    anarchy-notification-send -u low "$(anarchy-i18n theme.backgroundIntros)" "$(anarchy-i18n common.disabled)"
     ;;
   toggle)
     if [[ -f $toggle ]]; then

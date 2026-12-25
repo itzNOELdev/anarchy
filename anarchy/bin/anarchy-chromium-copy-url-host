@@ -18,7 +18,7 @@ copy_url() {
 
   [[ -n $url ]] || return 1
   printf '%s' "$url" | wl-copy --type text/plain
-  anarchy-notification-send -g 󰅍 "$(anarchy-i18n clipboard.urlCopied)"
+  anarchy-notification-send -u low -g 󰅍 "$(anarchy-i18n clipboard.urlCopied)"
 }
 
 reply_copied() {

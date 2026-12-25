@@ -40,4 +40,4 @@ done
 anarchy-restart-hyprctl
 # T3 Code reads the new rounding from Hyprland, so it follows after the reload.
 anarchy-theme-set-t3code || true
-anarchy-notification-send -g 󰘇 "$LABEL"
+anarchy-notification-send -u low -g 󰘇 "$LABEL"

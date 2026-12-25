@@ -212,7 +212,7 @@ main() {
   esac
 
   if [[ $type == "video" ]]; then
-    anarchy-notification-send -g  "$(anarchy-i18n transcode.working)" "$(anarchy-i18n transcode.workingBody "$(basename -- "$input")" "$format" "$resolution")"
+    anarchy-notification-send -u low -g  "$(anarchy-i18n transcode.working)" "$(anarchy-i18n transcode.workingBody "$(basename -- "$input")" "$format" "$resolution")"
     transcode_video "$input" "$format" "$resolution" "$output"
     copy_to_clipboard "$output"
     anarchy-notification-send -g  "$(anarchy-i18n transcode.done "$resolution" "$format")" "$(anarchy-i18n transcode.saved)"

@@ -13,5 +13,5 @@ fi
 
 level=$1
 
-anarchy-notification-send -g 󱐋 -u normal "$(anarchy-i18n battery.lowTitle)" "$(anarchy-i18n battery.lowBody "$level")" -i battery-caution -t 30000
+anarchy-notification-send -g 󱐋 "$(anarchy-i18n battery.lowTitle)" "$(anarchy-i18n battery.lowBody "$level")" -i battery-caution
 anarchy-hook battery-low "$level"

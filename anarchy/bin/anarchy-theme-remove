@@ -56,5 +56,5 @@ if [[ $CURRENT_THEME_NAME == "$THEME_NAME" ]]; then
   fi
 fi
 
-anarchy-notification-send "$(anarchy-i18n theme.removed)" "$THEME_NAME" || true
+anarchy-notification-send -u low "$(anarchy-i18n theme.removed)" "$THEME_NAME" || true
 echo "Removed $THEME_NAME"

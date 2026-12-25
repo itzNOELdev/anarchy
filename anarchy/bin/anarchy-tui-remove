@@ -72,6 +72,6 @@ if [[ $APP_NAME != */* && $APP_NAME != "." && $APP_NAME != ".." ]]; then
   rm -f "$ICON_DIR/$APP_NAME.png" "$OLD_ICON_DIR/$APP_NAME.png"
 fi
 if [[ ${ANARCHY_REMOVE_NOTIFY:-true} != "false" ]]; then
-  anarchy-notification-send -g  "$(anarchy-i18n tui.removed)" "$APP_NAME"
+  anarchy-notification-send -u low -g  "$(anarchy-i18n tui.removed)" "$APP_NAME"
 fi
 update-desktop-database "$DESKTOP_DIR" &>/dev/null || true

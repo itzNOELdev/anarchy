@@ -67,7 +67,7 @@ for i in "${!devices[@]}"; do
     target=${addresses[i]}
     [[ $target == *:* ]] && target="[$target]"
     if error=$(tailscale file cp --update-interval=0 --name="anarchy-clipboard-$(cat /proc/sys/kernel/random/uuid).$ext" -- "$payload" "$target:" 2>&1); then
-      anarchy-notification-send -g 󰒊 "$(anarchy-i18n clipboard.sent)" "$selection"
+      anarchy-notification-send -u low -g 󰒊 "$(anarchy-i18n clipboard.sent)" "$selection"
       exit 0
     else
       if anarchy-cmd-missing tailscale; then

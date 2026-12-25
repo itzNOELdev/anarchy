@@ -54,7 +54,7 @@ anarchy-restart-shell
 Drive it without touching the mouse:
 
 - A panel's own IPC target (`anarchy-shell anarchy.network open`) takes the same path as a click on its icon. `anarchy-shell shell toggle anarchy.network` takes the keybinding's path.
-- `anarchy-notification-send` raises notifications, and `anarchy-shell notifications dismiss <summary>` closes one the way a click does. Requested timeouts are raised to at least 8 seconds, so don't wait on a short `-t` to see an expiry.
+- `anarchy-notification-send` raises notifications, and `anarchy-shell notifications dismiss <summary>` closes one the way a click does. Requested timeouts are raised to at least 5 seconds (low) or 16 (normal), so don't wait on a short `-t` to see an expiry.
 - `hyprctl eval "hl.dispatch(hl.dsp.cursor.move({ x = 2810, y = 70 }))"` moves the pointer for hover.
 - A panel builds its content and maps its window on its first open, which can swallow the first frames of its motion. Open and close each panel once before recording unless the first open is what's being checked.
 

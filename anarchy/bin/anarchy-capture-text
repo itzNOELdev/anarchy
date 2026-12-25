@@ -23,4 +23,4 @@ TEXT=$(grim -g "$SELECTION" - | tesseract stdin stdout --oem 1 --psm 6 -l "${ANA
 [[ -z $TEXT ]] && exit 1
 
 printf "%s" "$TEXT" | wl-copy
-anarchy-notification-send -g 󰴑 "$(anarchy-i18n capture.textCopied)"
+anarchy-notification-send -u low -g 󰴑 "$(anarchy-i18n capture.textCopied)"

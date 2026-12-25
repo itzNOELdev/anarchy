@@ -65,9 +65,9 @@ show_reminders() {
   done < <(active_reminder_timers "$now")
 
   if [[ -z $body ]]; then
-    anarchy-notification-send -g 󰢌 "$(anarchy-i18n reminder.upcoming)" "$(anarchy-i18n reminder.none)"
+    anarchy-notification-send -u low -g 󰢌 "$(anarchy-i18n reminder.upcoming)" "$(anarchy-i18n reminder.none)"
   else
-    anarchy-notification-send -g 󰢌 "$(anarchy-i18n reminder.upcoming)" "${body%$'\n'}"
+    anarchy-notification-send -u low -g 󰢌 "$(anarchy-i18n reminder.upcoming)" "${body%$'\n'}"
   fi
 }
 
@@ -129,7 +129,7 @@ clear_reminders() {
 
   rm -f "$reminder_dir"/anarchy-reminder-*.message 2>/dev/null || true
   refresh_indicator
-  anarchy-notification-send -g 󰢌 "$(anarchy-i18n reminder.cleared)"
+  anarchy-notification-send -u low -g 󰢌 "$(anarchy-i18n reminder.cleared)"
 }
 
 usage() {
@@ -198,4 +198,4 @@ systemd-run --user --quiet --collect --on-active="${minutes}m" --unit="$unit" \
   bash -c 'anarchy-notification-send -g 󰢌 "$(anarchy-i18n reminder.title)" "$1"; rm -f "$2"; anarchy-shell -q anarchy.indicators refresh >/dev/null 2>&1 || true' bash "$message" "$message_file"
 
 refresh_indicator
-anarchy-notification-send -g 󰢌 "$confirmation_title" "$confirmation"
+anarchy-notification-send -u low -g 󰢌 "$confirmation_title" "$confirmation"

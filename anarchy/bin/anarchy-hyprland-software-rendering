@@ -70,7 +70,7 @@ if (( status == 0 )); then
       noticed="$HOME/.local/state/anarchy/software-rendering-noticed"
       if [[ ! -e $noticed ]] && ! anarchy-hyprland-toggle-enabled no-animations; then
         if anarchy-notification-wait 15; then
-          anarchy-notification-send --app-name "Software Rendering" -g 󰘚 -u normal -t 30000 "$(anarchy-i18n animations.softwareRendering)" "$(anarchy-i18n animations.softwareRenderingBody)"
+          anarchy-notification-send --app-name "Software Rendering" -g 󰘚 "$(anarchy-i18n animations.softwareRendering)" "$(anarchy-i18n animations.softwareRenderingBody)"
           mkdir -p "${noticed%/*}"
           touch "$noticed"
         else

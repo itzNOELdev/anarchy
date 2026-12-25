@@ -40,14 +40,14 @@ notify_missing_width() {
   local key="$1"
   local workspace="$2"
 
-  anarchy-notification-send -g  "$(anarchy-i18n window.noSavedWidth "$key" "$workspace")" "$(anarchy-i18n window.saveWidthHint)"
+  anarchy-notification-send -u low -g  "$(anarchy-i18n window.noSavedWidth "$key" "$workspace")" "$(anarchy-i18n window.saveWidthHint)"
 }
 
 notify_saved_width() {
   local key="$1"
   local workspace="$2"
 
-  anarchy-notification-send -g  "$(anarchy-i18n window.savedWidth "$key" "$workspace")" "$(anarchy-i18n window.restoreWidthHint)"
+  anarchy-notification-send -u low -g  "$(anarchy-i18n window.savedWidth "$key" "$workspace")" "$(anarchy-i18n window.restoreWidthHint)"
 }
 
 hypr_dispatch() {

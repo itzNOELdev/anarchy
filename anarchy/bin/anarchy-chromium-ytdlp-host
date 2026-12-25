@@ -213,7 +213,7 @@ download_url() {
     # Open plays it; clicking the card plays it too.
     # The path is passed as one discrete --with argument so it never reaches a shell.
     anarchy-notification-send -g 󰄬 "$(anarchy-i18n download.complete)" "$title" \
-      -t 10000 --image "${preview:-$filepath}" \
+      --image "${preview:-$filepath}" \
       --action "$(anarchy-i18n download.open)" xdg-open \
       --with "$filepath" || true
 
