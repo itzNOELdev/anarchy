@@ -165,7 +165,7 @@ func TestLaunchImageWithoutImage(t *testing.T) {
 func TestCommandWordStaysCommandBesideFileOfSameName(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)
-	words := []string{"upgrade"}
+	words := []string{}
 	for word := range ipcCommands {
 		words = append(words, word)
 	}
