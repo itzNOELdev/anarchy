@@ -105,4 +105,12 @@ printf '%s\n' "$editor" >"$editor_file"
 # the one every app follows.
 anarchy-cmd-editor-mimetypes
 
+# Theme the editor just picked now, not at the next theme switch: the
+# sync scripts skip themselves when their editor is not installed.
+case "$selection" in
+code | cursor) anarchy-theme-set-vscode ;;
+sublime) anarchy-theme-set-sublime ;;
+zed) anarchy-theme-set-zed ;;
+esac
+
 anarchy-notification-send -g $glyph "$(anarchy-i18n default.editorSet "$name")"

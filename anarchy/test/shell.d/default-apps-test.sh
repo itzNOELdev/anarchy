@@ -101,7 +101,10 @@ for setup_command in \
   anarchy-install-chromium-copy-url \
   anarchy-install-chromium-ytdlp \
   anarchy-install-camera \
-  anarchy-theme-set-browser; do
+  anarchy-theme-set-browser \
+  anarchy-theme-set-vscode \
+  anarchy-theme-set-sublime \
+  anarchy-theme-set-zed; do
   ln -s anarchy-test-setup-call "$mock_bin/$setup_command"
 done
 
@@ -254,6 +257,8 @@ ANARCHY_TEST_DETECT_ID=vscode anarchy-default-editor --install code
 [[ ! -s $install_log ]] || fail "a detected Flatpak VS Code skips the installer"
 ANARCHY_TEST_DETECT_ID=vscode anarchy-default-editor >"$test_tmp/editor-get"
 [[ $(<"$test_tmp/editor-get") == "code" ]] || fail "a detected Flatpak VS Code becomes the default"
+grep -Fxq 'anarchy-theme-set-vscode:' "$setup_log" ||
+  fail "picking VS Code themes it on selection"
 : >"$installed_dir/code"
 pass "a detected Flatpak editor is selected without a native command"
 
