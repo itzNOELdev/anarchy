@@ -24,7 +24,8 @@
 
 bool runPinExpirySmoke(QString &error) {
   PinExpiry timed(false), kept(true), pinnedLater(false), paused(false),
-      unpinned(true), keptDuringFade(false), hoveredDuringFade(false);
+      unpinned(true), keptDuringFade(false), hoveredDuringFade(false), still(false);
+  still.setReducedMotion(true);
   QSignalSpy timedClosed(&timed, &PinExpiry::expired);
   QSignalSpy keptClosed(&kept, &PinExpiry::expired);
   QSignalSpy pinnedClosed(&pinnedLater, &PinExpiry::expired);
@@ -32,6 +33,11 @@ bool runPinExpirySmoke(QString &error) {
   QSignalSpy unpinnedClosed(&unpinned, &PinExpiry::expired);
   QSignalSpy fadedKeptClosed(&keptDuringFade, &PinExpiry::expired);
   QSignalSpy fadedHoveredClosed(&hoveredDuringFade, &PinExpiry::expired);
+  QSignalSpy stillClosed(&still, &PinExpiry::expired);
+  bool stillFaded = false;
+  QObject::connect(&still, &PinExpiry::opacityChanged, &still, [&](qreal opacity) {
+    stillFaded = stillFaded || (opacity > 0.0 && opacity < 1.0);
+  });
   bool faded = false, pinnedInFade = false, pausedInFade = false;
   qreal keptOpacity = 1.0, hoveredOpacity = 1.0;
   QElapsedTimer elapsed, unpinnedElapsed;
@@ -57,7 +63,7 @@ bool runPinExpirySmoke(QString &error) {
   });
   elapsed.start();
   for (PinExpiry *expiry : {&timed, &kept, &pinnedLater, &paused, &unpinned,
-                            &keptDuringFade, &hoveredDuringFade})
+                            &keptDuringFade, &hoveredDuringFade, &still})
     expiry->start();
   QTest::qWait(200);
   pinnedLater.setKept(true);
@@ -69,6 +75,10 @@ bool runPinExpirySmoke(QString &error) {
   if (timedClosed.size() != 1 || unpinnedClosed.size() != 1 || !faded ||
       closedAt < 7000 || unpinnedAt < 7000) {
     error = QStringLiteral("A preview did not fade after seven seconds, or unpinning did not restart its lifetime");
+    return false;
+  }
+  if (stillClosed.size() != 1 || stillFaded) {
+    error = QStringLiteral("A preview did not leave without a fade while animations are off");
     return false;
   }
   if (!keptClosed.isEmpty() || !pinnedClosed.isEmpty() || !pausedClosed.isEmpty() ||

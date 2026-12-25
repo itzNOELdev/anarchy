@@ -628,6 +628,7 @@ public:
       updateCardMask();
       update();
     });
+    followDesktopMotion();
     stackStateReloadTimer_.setSingleShot(true);
     stackStateReloadTimer_.setInterval(20);
     connect(&stackStateReloadTimer_, &QTimer::timeout, this, [this] { reloadStackState(); });
@@ -1601,6 +1602,26 @@ private:
       const QPainterPath card = pinCardTransform(size(), tilt_).map(cardPath());
       handle->setMask(QRegion(card.toFillPolygon().toPolygon()));
     }
+  }
+
+  // Hyprland's animations are off when Appearance says so, and the preview
+  // then moves and leaves without any. Asked in the background: the preview
+  // is on screen before the answer, and nothing moves that early.
+  void followDesktopMotion() {
+    if (qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE"))
+      return;
+    auto *query = new QProcess(this);
+    connect(query, &QProcess::errorOccurred, query, &QObject::deleteLater);
+    connect(query, &QProcess::finished, this, [this, query] {
+      const auto option = QJsonDocument::fromJson(query->readAllStandardOutput()).object();
+      const bool reduced = !option.value(QStringLiteral("bool")).toBool(true);
+      tiltAnimation_.setDuration(reduced ? 0 : 150);
+      expiry_.setReducedMotion(reduced);
+      query->deleteLater();
+    });
+    query->start(QStringLiteral("hyprctl"),
+                 {QStringLiteral("-j"), QStringLiteral("getoption"),
+                  QStringLiteral("animations:enabled")});
   }
 
   void setTilt(qreal degrees, bool animate = true) {

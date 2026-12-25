@@ -14,6 +14,8 @@ public:
   void start();
   void setKept(bool kept);
   void setPaused(bool paused);
+  /// With the desktop's animations off, the preview goes without a fade.
+  void setReducedMotion(bool reduced);
 
 signals:
   void opacityChanged(qreal opacity);

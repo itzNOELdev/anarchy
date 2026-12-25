@@ -6,10 +6,14 @@
 
 #include <algorithm>
 
+namespace {
+constexpr int kFadeMs = 250;
+}
+
 PinExpiry::PinExpiry(bool kept, QObject *parent) : QObject(parent), kept_(kept) {
   timer_.setSingleShot(true);
   timer_.setTimerType(Qt::PreciseTimer);
-  fade_.setDuration(250);
+  fade_.setDuration(kFadeMs);
   fade_.setStartValue(1.0);
   fade_.setEndValue(0.0);
   connect(&timer_, &QTimer::timeout, this, [this] {
@@ -48,6 +52,10 @@ void PinExpiry::setPaused(bool paused) {
     return;
   paused_ = paused;
   updateCountdown();
+}
+
+void PinExpiry::setReducedMotion(bool reduced) {
+  fade_.setDuration(reduced ? 0 : kFadeMs);
 }
 
 void PinExpiry::updateCountdown() {
