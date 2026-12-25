@@ -60,5 +60,6 @@ if [[ $redraw == "true" ]]; then
   anarchy-theme-set-icons
 fi
 
-anarchy-notification-send -u low "$(anarchy-i18n icons.removed)" "$SET_NAME" || true
+DISPLAY_NAME=$(sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' <<<"$SET_NAME")
+anarchy-notification-send -u low -g 󰠱 "$(anarchy-i18n icons.removed)" "$DISPLAY_NAME" || true
 echo "Removed $SET_NAME"
