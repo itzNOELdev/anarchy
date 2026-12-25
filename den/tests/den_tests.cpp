@@ -1562,7 +1562,6 @@ private slots:
         QVERIFY(store.terminalCommand("secureBoot").isEmpty());
         QCOMPARE(store.terminalCommand("iconsUpdate"), (QStringList{"anarchy-icons-update"}));
         QCOMPARE(store.terminalCommand("gamesUpdate"), (QStringList{"anarchy-games-vibes-update"}));
-        QCOMPARE(store.terminalCommand("refreshDock"), (QStringList{"anarchy-refresh-dock"}));
         QCOMPARE(store.terminalCommand("rollcall"), (QStringList{"anarchy-rollcall"}));
         // Removed in Anarchy 4.6.
         QVERIFY(store.terminalCommand("bootScreen:nord").isEmpty());

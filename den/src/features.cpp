@@ -1260,6 +1260,13 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         // 126 and 127 are pkexec's: the password prompt was closed.
         return r.ok() || r.code == 126 || r.code == 127 ? QString() : r.failure("anarchy-dns");
     }
+    if (action == "config.reset") {
+        // It says how it went, and offers to undo it, in a notification.
+        static const QStringList configs{"chromium", "dock", "herdr", "hyprland", "hyprsunset", "shell", "tmux"};
+        if (!configs.contains(a0))
+            return tr("Unknown config %1").arg(a0);
+        return launch("anarchy-config-reset-notify", {a0});
+    }
     if (action.startsWith("branding.") || action.startsWith("haptics.") || action.startsWith("restart.")
         || action.startsWith("menu.") || action.startsWith("reminder.") || action == "summon"
         || action == "plugin.clone" || action == "xcompose.edit")

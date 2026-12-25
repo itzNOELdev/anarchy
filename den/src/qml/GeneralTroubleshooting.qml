@@ -64,13 +64,13 @@ SettingsPage {
         footer: qsTr("Puts a config back the way Anarchy ships it, after saving yours as a backup beside it. Settings' own changes come back on their own.")
         Repeater {
             model: [
-                { label: qsTr("Hyprland"), detail: qsTr("Keybindings, monitors, input, and look in ~/.config/hypr"), launch: "refreshHyprland", show: true },
-                { label: qsTr("The bar and shell"), detail: qsTr("shell.json: the bar's layout, plugins, and idle times"), launch: "refreshShell", show: true },
-                { label: qsTr("Dock"), detail: qsTr("Pinned apps, position, and visibility"), launch: "refreshDock", show: true },
-                { label: qsTr("Night Shift"), detail: qsTr("hyprsunset.conf"), launch: "refreshHyprsunset", show: true },
-                { label: qsTr("Tmux"), detail: qsTr("~/.config/tmux"), launch: "refreshTmux", show: true },
-                { label: "Herdr", detail: qsTr("~/.config/herdr"), launch: "refreshHerdr", show: page.sys.herdr === true },
-                { label: qsTr("Chromium flags"), detail: qsTr("~/.config/chromium-flags.conf"), launch: "refreshChromium", show: page.sys.chromium === true }
+                { label: qsTr("Hyprland"), detail: qsTr("Keybindings, monitors, input, and look in ~/.config/hypr"), config: "hyprland", show: true },
+                { label: qsTr("The bar and shell"), detail: qsTr("shell.json: the bar's layout, plugins, and idle times"), config: "shell", show: true },
+                { label: qsTr("Dock"), detail: qsTr("Pinned apps, position, and visibility"), config: "dock", show: true },
+                { label: qsTr("Night Shift"), detail: qsTr("hyprsunset.conf"), config: "hyprsunset", show: true },
+                { label: qsTr("Tmux"), detail: qsTr("~/.config/tmux"), config: "tmux", show: true },
+                { label: "Herdr", detail: qsTr("~/.config/herdr"), config: "herdr", show: page.sys.herdr === true },
+                { label: qsTr("Chromium flags"), detail: qsTr("~/.config/chromium-flags.conf"), config: "chromium", show: page.sys.chromium === true }
             ]
             delegate: ButtonRow {
                 required property var modelData
@@ -104,13 +104,13 @@ SettingsPage {
 
     DenDialog {
         id: reset
-        property var item: ({ label: "", launch: "" })
+        property var item: ({ label: "", config: "" })
         title: qsTr("Reset %1 to Anarchy's defaults?").arg(item.label)
         acceptText: qsTr("Reset")
-        onAccepted: backend.act("launch", [item.launch])
+        onAccepted: backend.act("config.reset", [item.config])
         Text {
             Layout.fillWidth: true
-            text: qsTr("Your current config is kept as a backup beside the new one, so you can copy anything back.")
+            text: qsTr("Your current config is kept as a backup, and the notification that follows can put it back.")
             horizontalAlignment: Text.AlignLeft
             color: ui.muted
             font.family: ui.font
