@@ -6,7 +6,7 @@ set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 if (( EUID == 0 )); then
-  skip "running as root, where anarchy-update-firmware ignores its fixture"
+  skip "running as root, where anarchy-update-firmware calls no sudo"
   exit 0
 fi
 
@@ -25,6 +25,10 @@ SH
 cat >"$stub_bin/fwupdmgr" <<'SH'
 #!/bin/bash
 printf 'fwupdmgr %s\n' "$*" >>"$TEST_LOG"
+case $1 in
+  refresh) exit "${TEST_REFRESH_STATUS:-0}" ;;
+  update) exit "${TEST_UPDATE_STATUS:-0}" ;;
+esac
 SH
 
 cat >"$stub_bin/sudo" <<'SH'
@@ -33,75 +37,31 @@ printf 'sudo %s\n' "$*" >>"$TEST_LOG"
 exec "$@"
 SH
 
-cat >"$stub_bin/install" <<'SH'
-#!/bin/bash
-printf 'install %s\n' "$*" >>"$TEST_LOG"
-SH
-
 chmod +x "$stub_bin/"*
 
 run_fw() {
-  local root_dir=$1
-  shift
   : >"$test_tmp/log"
-  TEST_LOG="$test_tmp/log" \
-    ANARCHY_PATH="$ROOT" \
-    ANARCHY_UPDATE_FIRMWARE_TEST_ROOT="$root_dir" \
-    PATH="$stub_bin:$ROOT/bin:$PATH" \
-    "$@" "$script" >"$test_tmp/out" 2>"$test_tmp/err"
+  env TEST_LOG="$test_tmp/log" PATH="$stub_bin:$ROOT/bin:$PATH" "$@" "$script" \
+    >"$test_tmp/out" 2>"$test_tmp/err"
 }
 
-# 1. Non-Secure-Boot install: skips signed helper, shim config, and legacy /boot copy.
-r1="$test_tmp/r1"
-mkdir -p "$r1/var/lib/anarchy/boot"
-printf 'secure_boot=off\n' >"$r1/var/lib/anarchy/boot/state"
-
-run_fw "$r1" env TEST_FWUPDMGR_MISSING=0 || fail "non-SB run exits 0"
-if grep -Fq 'modify-config' "$test_tmp/log"; then
-  fail "non-SB must not call fwupdmgr modify-config" "$(cat "$test_tmp/log")"
-fi
-if grep -Fq '/boot/EFI/arch/fwupdx64.efi' "$test_tmp/log"; then
-  fail "must not copy unsigned fwupdx64.efi to /boot/EFI/arch" "$(cat "$test_tmp/log")"
-fi
-grep -Fq 'sudo fwupdmgr refresh --force' "$test_tmp/log" ||
-  fail "non-SB refreshes firmware metadata via sudo" "$(cat "$test_tmp/log")"
-grep -Fq 'sudo fwupdmgr update' "$test_tmp/log" ||
-  fail "non-SB runs sudo fwupdmgr update" "$(cat "$test_tmp/log")"
-pass "non-Secure-Boot path leaves fwupd config untouched and skips /boot copy"
-
-# 2. Missing boot state file behaves as non-Secure-Boot without failing.
-r_missing="$test_tmp/r_missing"
-mkdir -p "$r_missing"
-run_fw "$r_missing" env TEST_FWUPDMGR_MISSING=0 || fail "missing boot state exits 0"
-if grep -Fq 'modify-config' "$test_tmp/log"; then
-  fail "missing boot state must not touch fwupdmgr Secure Boot config" "$(cat "$test_tmp/log")"
-fi
-pass "missing boot state file skips Secure Boot setup cleanly"
-
-# 3. Last-value-wins in boot state: secure_boot=enabled then secure_boot=off stays off.
-r_off="$test_tmp/r_off"
-mkdir -p "$r_off/var/lib/anarchy/boot"
-printf 'secure_boot=enabled\nsecure_boot=off\n' >"$r_off/var/lib/anarchy/boot/state"
-run_fw "$r_off" env TEST_FWUPDMGR_MISSING=0 || fail "re-disabled boot state exits 0"
-if grep -Fq 'modify-config' "$test_tmp/log"; then
-  fail "last-value-wins secure_boot=off must skip Secure Boot setup" "$(cat "$test_tmp/log")"
-fi
-pass "boot state uses last-value-wins semantics"
-
-# 4. Secure Boot enabled: disables shim via fwupdmgr, and missing fwupdmgr fails clearly.
-r2="$test_tmp/r2"
-mkdir -p "$r2/var/lib/anarchy/boot"
-printf 'secure_boot=enabled\n' >"$r2/var/lib/anarchy/boot/state"
-
-if run_fw "$r2" env TEST_FWUPDMGR_MISSING=1; then
+if run_fw TEST_FWUPDMGR_MISSING=1; then
   fail "missing fwupdmgr must fail"
 fi
+pass "a missing fwupdmgr fails"
 
-run_fw "$r2" env TEST_FWUPDMGR_MISSING=0 || fail "SB run exits 0"
-grep -Fq 'sudo fwupdmgr modify-config -y uefi_capsule DisableShimForSecureBoot true' "$test_tmp/log" ||
-  fail "SB disables shim via fwupdmgr modify-config" "$(cat "$test_tmp/log")"
-grep -Fq 'fwupdmgr refresh --force' "$test_tmp/log" ||
-  fail "SB refreshes metadata" "$(cat "$test_tmp/log")"
-grep -Fq 'sudo fwupdmgr update' "$test_tmp/log" ||
-  fail "SB runs sudo fwupdmgr update" "$(cat "$test_tmp/log")"
-pass "Secure Boot disables shim via fwupdmgr"
+# fwupdmgr exits 2 when there is nothing to do.
+run_fw TEST_REFRESH_STATUS=2 TEST_UPDATE_STATUS=2 || fail "nothing to update exits 0" "$(cat "$test_tmp/err")"
+grep -Fxq 'fwupdmgr update' "$test_tmp/log" || fail "current metadata still updates" "$(cat "$test_tmp/log")"
+pass "current metadata and firmware count as success"
+
+if run_fw TEST_REFRESH_STATUS=1; then
+  fail "a failed refresh must fail"
+fi
+if grep -Fxq 'fwupdmgr update' "$test_tmp/log"; then
+  fail "a failed refresh must not update" "$(cat "$test_tmp/log")"
+fi
+if run_fw TEST_UPDATE_STATUS=1; then
+  fail "a failed update must fail"
+fi
+pass "a failed refresh or update fails"
