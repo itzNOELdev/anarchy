@@ -530,18 +530,18 @@ stands.
 }
 ```
 
-It requires nothing, so the folder keeps its mark without `dropbox-cli`.
+It requires nothing, so the folder keeps its mark without Dropbox installed.
 `status` prints `{}` without a `~/Dropbox` folder; otherwise the mark (no
 status: Dropbox shows its own), and `"actions": ["link"]` while Dropbox runs
 (`"actions": []` otherwise, since leaving `actions` out would offer the link),
 and a `"state"` Stash ignores (`syncing`, `up to date` or `stopped`), there
 only so the poll prints something new when a sync finishes and files'
 details are asked again. `link`
-runs `dropbox-cli sharelink` and prints `{"copy": link, "notice": ["Dropbox
+runs `flatpak run com.dropbox.Client sharelink` and prints `{"copy": link, "notice": ["Dropbox
 link for %1 copied.", name]}`. `filestatus` prints `[["Dropbox", status]]`
-with what `dropbox-cli filestatus` says of the file (`up to date`, `syncing`
-or `unsyncable`), and `[]` when Dropbox isn't running or `dropbox-cli` isn't
-there.
+with what the Flatpak's `filestatus` says of the file (`up to date`, `syncing`
+or `unsyncable`), and `[]` when Dropbox isn't running or isn't
+installed.
 
 **localsend** sends to nearby devices.
 

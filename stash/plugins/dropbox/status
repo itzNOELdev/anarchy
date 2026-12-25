@@ -1,5 +1,5 @@
 #!/bin/sh
-# Marks the Dropbox folder with Dropbox's own mark, even without dropbox-cli.
+# Marks the Dropbox folder with Dropbox's own mark, even without Dropbox installed.
 # Its state isn't said on the row: Dropbox shows that itself, and a word
 # beside the folder only took room from its name. While Dropbox runs, its
 # files can be shared by link.
@@ -12,8 +12,9 @@ actions=', "actions": []'
 # Stash ignores "state", but a poll printing something new has it ask about
 # files again, so a file's "syncing" goes once Dropbox is up to date.
 state=
-if command -v dropbox-cli >/dev/null 2>&1; then
-  case "$(dropbox-cli status 2>/dev/null | tr 'A-Z' 'a-z')" in
+app=com.dropbox.Client
+if [ -d "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/app/$app" ] || [ -d "/var/lib/flatpak/app/$app" ]; then
+  case "$(flatpak run "$app" status 2>/dev/null | tr 'A-Z' 'a-z')" in
     "" | *"isn't running"*) state=stopped ;;
     "up to date"*) state="up to date"; actions=', "actions": ["link"]' ;;
     *) state=syncing; actions=', "actions": ["link"]' ;;

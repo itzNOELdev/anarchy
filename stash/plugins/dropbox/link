@@ -1,12 +1,12 @@
 #!/bin/sh
 # Asks Dropbox for a share link to the file, for Stash to put on the
-# clipboard. dropbox-cli prints the link, or a sentence saying why not.
+# clipboard. Its Flatpak prints the link, or a sentence saying why not.
 
 # A JSON string: quotes and backslashes escaped, lines joined.
 quote() { printf '"%s"' "$(printf '%s' "$1" | tr '\n\r\t' '   ' | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
 
 name=$(basename "$1")
-said=$(dropbox-cli sharelink "$1" 2>&1)
+said=$(flatpak run com.dropbox.Client sharelink "$1" 2>&1)
 link=$(printf '%s\n' "$said" | tail -n 1)
 case "$link" in
   https://*)

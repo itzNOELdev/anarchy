@@ -1201,8 +1201,13 @@ private slots:
         QCOMPARE(plugin.id, QString("dropbox"));
         auto run = [&](const QString &says, bool installed) {
             const QString bin = dir.filePath(installed ? "bin-" + QString::number(qHash(says)) : "bin-none");
-            binWith(bin, installed ? QHash<QString, QByteArray>{{"dropbox-cli", "#!/bin/sh\necho '" + says.toUtf8() + "'\n"}}
-                                   : QHash<QString, QByteArray>{});
+            binWith(bin, {{"flatpak", "#!/bin/sh\necho '" + says.toUtf8() + "'\n"}});
+            // The Flatpak installed for this user: its app directory is the check.
+            const QString app = home.filePath(".local/share/flatpak/app/com.dropbox.Client");
+            if (installed)
+                QDir().mkpath(app);
+            else
+                QDir(app).removeRecursively();
             const Plugins::Run r = runBundled(plugin, plugin.poll, bin, home.path());
             return r.ok() ? Plugins::parseOutput(r.out) : std::nullopt;
         };
@@ -1212,7 +1217,7 @@ private slots:
         QVERIFY(output && output->places.isEmpty());
 
         QDir(home.path()).mkpath("Dropbox");
-        // The mark, even without dropbox-cli, but no links.
+        // The mark, even without Dropbox installed, but no links.
         output = run({}, false);
         QCOMPARE(output->places.size(), 1);
         QCOMPARE(output->places[0].path, QString("~/Dropbox"));
@@ -1237,9 +1242,9 @@ private slots:
     void dropboxPluginCopiesLinks()
     {
         QTemporaryDir dir;
-        const QString bin = binWith(dir.filePath("bin"), {{"dropbox-cli",
-            "#!/bin/sh\ncase \"$2\" in *nope*) echo \"Couldn't get link: not in Dropbox\"; exit 1 ;; esac\n"
-            "echo 'https://www.dropbox.com/s/x/'\"$(basename \"$2\")\"\n"}});
+        const QString bin = binWith(dir.filePath("bin"), {{"flatpak",
+            "#!/bin/sh\nshift 3\ncase \"$1\" in *nope*) echo \"Couldn't get link: not in Dropbox\"; exit 1 ;; esac\n"
+            "echo 'https://www.dropbox.com/s/x/'\"$(basename \"$1\")\"\n"}});
         const auto plugin = bundledPlugin("dropbox");
         QCOMPARE(plugin.actions.size(), 1);
         QVERIFY(plugin.actions[0].single);
@@ -1262,10 +1267,10 @@ private slots:
         const auto plugin = bundledPlugin("dropbox");
         QCOMPARE(plugin.details, QStringList({"./filestatus"}));
         QCOMPARE(plugin.detailsUnder, QStringList({"~/Dropbox/"}));
-        // dropbox-cli filestatus prints "<path>: <status>", or why it can't.
-        const QString bin = binWith(dir.filePath("bin"), {{"dropbox-cli",
-            "#!/bin/sh\ncase \"$2\" in *stopped*) echo \"Dropbox isn't running!\" ;; *new*) echo \"$2: syncing\" ;;\n"
-            "  *ignored*) echo \"$2: unwatched\" ;; *) echo \"$2: up to date\" ;; esac\n"}});
+        // Its filestatus prints "<path>: <status>", or why it can't.
+        const QString bin = binWith(dir.filePath("bin"), {{"flatpak",
+            "#!/bin/sh\nshift 3\ncase \"$1\" in *stopped*) echo \"Dropbox isn't running!\" ;; *new*) echo \"$1: syncing\" ;;\n"
+            "  *ignored*) echo \"$1: unwatched\" ;; *) echo \"$1: up to date\" ;; esac\n"}});
         auto rows = [&](const QString &path, const QString &programs) {
             const Plugins::Run run = runBundled(plugin, plugin.details + QStringList{path}, programs, dir.path());
             return run.ok() ? QJsonDocument::fromJson(run.out).array() : QJsonArray{"failed"};
@@ -1273,7 +1278,7 @@ private slots:
         QCOMPARE(rows("/home/me/Dropbox/a: b.pdf", bin), QJsonArray({QJsonArray{"Dropbox", "up to date"}}));
         QCOMPARE(rows("/home/me/Dropbox/new.pdf", bin), QJsonArray({QJsonArray{"Dropbox", "syncing"}}));
         // Nothing when Dropbox isn't running, about what it doesn't watch,
-        // or without dropbox-cli.
+        // or without flatpak.
         QCOMPARE(rows("/home/me/Dropbox/stopped.pdf", bin), QJsonArray());
         QCOMPARE(rows("/home/me/Dropbox/ignored.pdf", bin), QJsonArray());
         QCOMPARE(rows("/home/me/Dropbox/a.pdf", binWith(dir.filePath("none"), {})), QJsonArray());
