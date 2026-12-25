@@ -251,6 +251,17 @@ run_camera reset warmth >/dev/null
 [[ $(run_camera warmth) == "0.00" ]] || fail "anarchy-camera reset warmth restores default warmth"
 [[ $(run_camera brightness) == "-0.15" ]] || fail "anarchy-camera reset warmth leaves brightness untouched"
 
+# Resolution preset toggling persists width/height and restarts relay
+[[ $(run_camera resolution) == "1080p (1920x1080)" ]] || fail "anarchy-camera resolution reports current preset"
+run_camera resolution 720p >/dev/null
+[[ $(run_camera resolution) == "720p (1280x720)" ]] || fail "anarchy-camera resolution 720p sets 1280x720"
+grep -qx "WIDTH=1280" "$work/config/anarchy/camera-relay.env" || fail "resolution 720p writes WIDTH=1280"
+grep -qx "HEIGHT=720" "$work/config/anarchy/camera-relay.env" || fail "resolution 720p writes HEIGHT=720"
+run_camera resolution 1080p >/dev/null
+[[ $(run_camera resolution) == "1080p (1920x1080)" ]] || fail "anarchy-camera resolution 1080p restores 1920x1080"
+! run_camera resolution 480p 2>/dev/null || fail "anarchy-camera resolution rejects unsupported presets"
+! run_camera resolution --live 720p 2>/dev/null || fail "anarchy-camera resolution rejects --live"
+
 # Range validation rejects out-of-bounds values
 ! run_camera brightness 2.0 2>/dev/null || fail "anarchy-camera rejects out-of-range brightness"
 ! run_camera gamma 0.1 2>/dev/null || fail "anarchy-camera rejects out-of-range gamma"
