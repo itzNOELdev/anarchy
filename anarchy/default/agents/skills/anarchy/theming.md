@@ -95,3 +95,16 @@ The boot splash, its disk-unlock prompt and the login screen follow the theme's 
 anarchy branding about <image|text|reset> # The logo shown by About (anarchy launch about)
 anarchy branding screensaver <image|text|reset>
 ```
+
+## Screensaver
+
+Terminal Effects, which animates the branding text, is the screensaver until another is picked. Anarchy ships one more, `medusa`, and others install from git repositories into `~/.config/anarchy/screensavers/`. Making a new one follows the `anarchy-make-screensaver` skill. Turning the idle screensaver off is `anarchy toggle screensaver`, and its timing is `idle.screensaver` in `shell.md`.
+
+```bash
+anarchy screensaver list
+anarchy screensaver current
+anarchy screensaver set <name>                # Pick it and show it; terminal-effects is the default
+anarchy screensaver install <git-repo-url>
+anarchy screensaver remove <name>
+anarchy screensaver update
+```

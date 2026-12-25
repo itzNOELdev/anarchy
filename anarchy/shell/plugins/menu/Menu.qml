@@ -341,6 +341,18 @@ Item {
         return value
       },
       actionFor: function(value) { return "anarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
+    },
+    // Terminal Effects is the screensaver Anarchy draws itself; the rest are
+    // named after their folders, as themes are.
+    "screensavers": {
+      script: "current=$(anarchy-screensaver-current); anarchy-screensaver-list | while read -r s; do printf '%s\\t%s\\t%s\\n' \"$s\" \"$s\" \"$current\"; done",
+      icon: "\udb84\udd04",
+      volatile: true,
+      labelFor: function(value) {
+        if (value === "terminal-effects") return Commons.I18n.t("menu.screensaverTerminalEffects")
+        return value.split("-").map(function(word) { return word.charAt(0).toUpperCase() + word.slice(1) }).join(" ")
+      },
+      actionFor: function(value) { return "anarchy-screensaver-set " + Util.shellQuote(value) }
     }
   })
 

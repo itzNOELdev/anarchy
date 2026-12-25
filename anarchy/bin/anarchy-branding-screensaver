@@ -8,18 +8,23 @@
 
 set -euo pipefail
 
+# Terminal Effects is what draws the branding, whichever screensaver is picked.
+preview() {
+  /usr/bin/burrow force >/dev/null 2>&1
+}
+
 case "${1:-}" in
 image)
   image=$(anarchy-file-select --title "$(anarchy-i18n branding.pickScreensaverImage)" --extensions "png svg")
   if anarchy-transcode-ascii "$image" ~/.config/anarchy/branding/screensaver.txt; then
-    anarchy-launch-screensaver force >/dev/null 2>&1
+    preview
   fi
   ;;
 text)
-  anarchy-launch-editor ~/.config/anarchy/branding/screensaver.txt >/dev/null 2>&1 && anarchy-launch-screensaver force >/dev/null 2>&1
+  anarchy-launch-editor ~/.config/anarchy/branding/screensaver.txt >/dev/null 2>&1 && preview
   ;;
 reset)
-  cp "$ANARCHY_PATH/logo.txt" ~/.config/anarchy/branding/screensaver.txt && anarchy-launch-screensaver force >/dev/null 2>&1
+  cp "$ANARCHY_PATH/logo.txt" ~/.config/anarchy/branding/screensaver.txt && preview
   ;;
 *)
   echo "Usage: anarchy-branding-screensaver <image|text|reset>" >&2

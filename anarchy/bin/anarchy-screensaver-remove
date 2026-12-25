@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# anarchy:summary=Remove a screensaver from ~/.config/anarchy/screensavers
+# anarchy:args=[screensaver]
+# anarchy:examples=anarchy screensaver remove night-drive
+
+SCREENSAVERS="$HOME/.config/anarchy/screensavers"
+
+if [[ -z $1 ]]; then
+  screensavers=()
+  for scene in "$SCREENSAVERS"/*/Screensaver.qml; do
+    [[ -f $scene ]] || continue
+    screensaver=${scene%/Screensaver.qml}
+    screensavers+=("${screensaver##*/}")
+  done
+
+  if (( ${#screensavers[@]} > 0 )); then
+    NAME=$(anarchy-menu-select "$(anarchy-i18n screensaver.removeTitle)" "${screensavers[@]}" -- --width 520 --maxheight 520)
+  else
+    echo "No screensavers of your own to remove."
+    exit 1
+  fi
+else
+  NAME="$1"
+fi
+
+# Ensure a screensaver was picked, and that the name cannot climb out of
+# ~/.config/anarchy/screensavers on its way into the rm below.
+if [[ ! $NAME =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+  exit 1
+fi
+
+if [[ ! -d $SCREENSAVERS/$NAME ]]; then
+  if [[ $NAME == "terminal-effects" || -d $ANARCHY_PATH/default/screensavers/$NAME ]]; then
+    echo "Error: $NAME comes with Anarchy and cannot be removed."
+  else
+    echo "Error: No screensaver called $NAME in ~/.config/anarchy/screensavers."
+  fi
+  exit 1
+fi
+
+# Once it is gone, anarchy-screensaver-current answers Terminal Effects, or the
+# shipped screensaver this one stood in for.
+rm -rf "${SCREENSAVERS:?}/$NAME"
+anarchy-notification-send "$(anarchy-i18n screensaver.removed)" "$NAME" || true
+echo "Removed $NAME"

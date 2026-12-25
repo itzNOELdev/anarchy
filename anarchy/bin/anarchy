@@ -89,6 +89,7 @@ GROUP_DESCRIPTIONS[region]="The region this machine was installed for, and how d
 GROUP_DESCRIPTIONS[reminder]="Desktop notification reminders"
 GROUP_DESCRIPTIONS[restart]="Restart Anarchy components"
 GROUP_DESCRIPTIONS[rollcall]="Hardware roll call: what answers, what is there but broken, what is absent"
+GROUP_DESCRIPTIONS[screensaver]="Screensaver selection, installation, and removal"
 GROUP_DESCRIPTIONS[security]="Passwords, login, sudo, and remote access"
 GROUP_DESCRIPTIONS[setup]="Interactive setup wizards"
 GROUP_DESCRIPTIONS[shell]="Anarchy shell IPC helpers"

@@ -35,6 +35,11 @@ o.window("stash-preview", { float = true })
 -- hyprland-portals.conf), and its dialogs float as the GTK ones did.
 o.window("stash-chooser", { tag = "+floating-window" })
 
+-- A screensaver being looked at (anarchy agent look screensaver) stays out of
+-- the way of whoever is working.
+o.window("org.anarchy.screensaver-look", { float = true })
+o.window("org.anarchy.screensaver-look", { no_initial_focus = true })
+
 -- Popped window rounding.
 o.window({ tag = "pop" }, { rounding = 8 })
 

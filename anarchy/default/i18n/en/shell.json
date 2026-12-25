@@ -742,6 +742,7 @@
     "one": "%1 selected",
     "other": "%1 selected"
   },
+  "menu.screensaverTerminalEffects": "Terminal Effects",
   "monitor.brightness": "BRIGHTNESS",
   "monitor.builtInDisplay": "Built-in Display",
   "monitor.display": "Display",

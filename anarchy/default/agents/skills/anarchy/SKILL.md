@@ -7,8 +7,9 @@ description: >
   backgrounds, terminal config, default apps (browser, terminal, editor), web apps, installing software,
   environment variables, keyboard layouts, region formats, power profiles, night light, idle, lock screen,
   screenshots, screen recording, reminders, and user-facing anarchy commands. Not for Anarchy source
-  development (`anarchy dev link`). Making a new theme, shell plugin, or app follows
-  anarchy-make-theme, anarchy-make-plugin, or anarchy-make-app instead, and
+  development (`anarchy dev link`). Making a new theme, shell plugin, app, or screensaver follows
+  anarchy-make-theme, anarchy-make-plugin, anarchy-make-app, or
+  anarchy-make-screensaver instead, and
   reporting a bug or contributing upstream follows anarchy-contribute.
 ---
 
@@ -32,7 +33,7 @@ matching guide before starting:
 - [`hooks.md`](hooks.md) - automation hooks that run on system events
 - [`capture.md`](capture.md) - screenshots, screen recordings, OCR and QR capture, and file sharing
 
-Making something new has a skill of its own: `anarchy-make-theme`, `anarchy-make-plugin`, and `anarchy-make-app`. Reporting a bug or contributing a fix upstream follows `anarchy-contribute`.
+Making something new has a skill of its own: `anarchy-make-theme`, `anarchy-make-plugin`, `anarchy-make-app`, and `anarchy-make-screensaver`. Reporting a bug or contributing a fix upstream follows `anarchy-contribute`.
 
 ## Critical Safety Rules
 
