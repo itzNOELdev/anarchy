@@ -1,0 +1,25 @@
+bindkey -e
+
+# Arrow keys match what you've typed so far against your command history
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+
+# Terminals send either form of these keys, depending on their mode.
+bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line
+bindkey '^[[F' end-of-line '^[OF' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^[[1;5C' forward-word '^[[1;5D' backward-word
+bindkey '^[[3;5~' kill-word
+bindkey '^[[Z' reverse-menu-complete
+bindkey ' ' magic-space
+bindkey '^X^E' edit-command-line
+autoload -Uz edit-command-line
+zle -N edit-command-line
+
+# Ctrl-R, Ctrl-T and Alt-C
+if [[ -r /usr/share/fzf/shell/key-bindings.zsh ]]; then
+  source /usr/share/fzf/shell/key-bindings.zsh
+fi

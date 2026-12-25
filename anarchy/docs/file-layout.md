@@ -85,7 +85,7 @@ Single source of truth for `ANARCHY_PATH` and dev-link-aware `PATH`. It:
 - Prepends `~/.local/state/anarchy/agent-accounts/bin` (dispatchers written by `anarchy-agent-account-dispatch` for installed CLI agents), Homebrew / Mise shims where initialized, `$ANARCHY_PATH/bin`, then `~/.local/bin` just ahead of the system directories, so what a user installs for themselves wins over a copy in `/usr/local/bin` or `/usr/bin`. SSH sessions receive matching environment entries via `/etc/security/anarchy-ssh-env.conf`.
 - Appends `/opt/rocm/bin` and sets `ROCM_PATH` when ROCm is present.
 
-Sourced by `/etc/profile.d/anarchy.sh` (Bash login shells, after `/etc/profile.d/zz-anarchy.sh`), `/etc/zsh-ferret-overrides` (interactive zsh on Mink OS), `/usr/share/uwsm/env.d/10-anarchy` (Hyprland session via UWSM), and `default/shell/common/rc`.
+Sourced by `/etc/profile.d/anarchy.sh` (Bash login shells, before `/etc/profile.d/zz-anarchy.sh`), `/etc/zsh-ferret-overrides` (interactive zsh), `/usr/share/uwsm/env.d/10-anarchy` (Hyprland session via UWSM), and `default/bash/rc`.
 
 Interactive shells then take `$ANARCHY_PATH/bin` back off `PATH` (`default/shell/common/rc`): at a prompt only `anarchy` is there, and `/usr/bin/anarchy` runs the router of `$ANARCHY_PATH`, which puts its command directory back on `PATH` for the command it runs. The session, the shell, Hyprland and the commands themselves keep calling each other by name.
 

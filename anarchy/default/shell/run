@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# Runs one of Anarchy's shell functions for fish and Nushell, which can't load
+# them: run <function> [arguments...]. The folder it ends in is written to
+# ANARCHY_SHELL_CWD, so functions that change folder do so in the calling shell.
+
+function_name=$1
+shift
+
+# fzf runs its previews, written for Bash, in SHELL.
+case $function_name in
+  ff | eff | sff) export SHELL=/bin/bash ;;
+esac
+
+shopt -s expand_aliases
+source "$ANARCHY_PATH/default/shell/common/envs"
+source "$ANARCHY_PATH/default/shell/common/functions"
+source "$ANARCHY_PATH/default/shell/common/aliases"
+
+"$function_name" "$@"
+result=$?
+
+if [[ -n ${ANARCHY_SHELL_CWD:-} ]]; then
+  printf '%s' "$PWD" >"$ANARCHY_SHELL_CWD"
+fi
+exit "$result"

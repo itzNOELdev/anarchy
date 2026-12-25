@@ -1,0 +1,21 @@
+# /etc/bashrc and /etc/zshrc read this for each /etc/profile.d script ($i) they
+# are about to run in a new terminal, and leave out the script when it succeeds.
+# Login shells read /etc/profile instead and always run them all.
+case "$i" in
+  # The session has these already, from its own login.
+  */flatpak.sh)
+    case ":${XDG_DATA_DIRS:-}:" in
+      *"/flatpak/exports/share:"*) return 0 ;;
+    esac
+    ;;
+  */lang.sh) [ -z "${LANG:-}" ] || return 0 ;;
+  # Anarchy's own setup covers these.
+  */colorls.sh | */colorgrep.sh | */colorzgrep.sh | */colorxzgrep.sh | */which2.sh | */bash_completion.sh | */ferret.sh)
+    case $- in
+      *i*) return 0 ;;
+    esac
+    ;;
+  # Failed units are reported at login, not in every terminal.
+  */console-login-helper-messages-profile.sh) return 0 ;;
+esac
+return 1

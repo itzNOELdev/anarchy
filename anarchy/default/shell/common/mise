@@ -27,13 +27,31 @@ _anarchy_transform_mise_init() {
   printf '%s\n' "${lines[@]}"
 }
 
+# The activation script also carries the PATH it was printed under, which must
+# not be kept: the env bootstrap has already ordered PATH. Outside a project,
+# Bash's first look at the tools moves to the first command, so the prompt
+# doesn't wait.
+_anarchy_transform_cached_mise_init() {
+  local line
+  _anarchy_transform_mise_init "$2" | while IFS= read -r line; do
+    case "$line" in
+      "export PATH='"* | "export __MISE_ORIG_PATH='"*) ;;
+      *[[:space:]]"_mise_hook --force"*) printf '%s\n' "if _anarchy_in_mise_project; then _mise_hook --force; else _anarchy_mise_waiting=1; fi" ;;
+      *) printf '%s\n' "$line" ;;
+    esac
+  done
+}
+
 # Keep account dispatchers ahead of tool paths after initial activation and
-# whenever Mise applies a project's environment.
-if command -v mise &>/dev/null; then
-  if _anarchy_mise_init=$(mise activate "$1" 2>/dev/null); then
+# whenever Mise applies a project's environment. A shell started inside another
+# inherits that one's tools, which only a fresh activation can undo.
+if [[ -n ${_anarchy_mise:-} ]]; then
+  if [[ -z ${__MISE_DIFF:-}${__MISE_ORIG_PATH:-} ]]; then
+    _anarchy_source_cached_init mise "$_anarchy_mise" "${_anarchy_stamps[$_anarchy_mise]:-}" _anarchy_transform_cached_mise_init activate "$1"
+  elif _anarchy_mise_init=$("$_anarchy_mise" activate "$1" 2>/dev/null); then
     eval "$(_anarchy_transform_mise_init "$_anarchy_mise_init")"
-    _anarchy_prioritize_agent_accounts_path
   fi
+  _anarchy_prioritize_agent_accounts_path
   unset _anarchy_mise_init
 fi
-unset -f _anarchy_transform_mise_init
+unset -f _anarchy_transform_mise_init _anarchy_transform_cached_mise_init

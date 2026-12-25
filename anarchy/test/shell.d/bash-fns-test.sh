@@ -209,3 +209,57 @@ if command -v zsh >/dev/null; then
     fail "lsw parses paths with spaces in zsh" "$lsw_out"
   pass "lsw parses paths with spaces in zsh"
 fi
+
+# Fish and Nushell run the shared functions through default/shell/run. Nushell
+# can't read their names from the files, so its list is written out.
+for name in $(sed -nE 's/^([a-z][a-z0-9_-]*)\(\).*/\1/p' "$ROOT"/default/shell/common/fns/*); do
+  grep -q "^def --env --wrapped $name \[" "$ROOT/default/nushell/rc.nu" || fail "Nushell offers $name"
+done
+pass "Nushell offers every shared shell function"
+
+mkdir -p "$work/run/app--topic"
+git -C "$work/run" init -q app
+git -C "$work/run/app" -c user.name=t -c user.email=t@t commit -q --allow-empty -m first
+(
+  cd "$work/run/app"
+  ANARCHY_SHELL_CWD="$work/cwd" "$ROOT/default/shell/run" ga new-branch >/dev/null 2>&1
+) || fail "a shared function runs for another shell"
+[[ $(<"$work/cwd") == "$work/run/app--new-branch" ]] ||
+  fail "a shared function hands its folder back to the calling shell" "$(<"$work/cwd")"
+pass "a shared function hands its folder back to the calling shell"
+
+# A new terminal's first prompt comes from the caches: it must not run the tools
+# that generate them again, and mise must still apply before the first command.
+if command -v zsh >/dev/null && command -v script >/dev/null; then
+  mkdir -p "$work/tools" "$work/home"
+  cat >"$work/tools/mise" <<'SH'
+#!/bin/bash
+echo "$*" >>"$MISE_LOG"
+case $1 in
+activate)
+  printf '%s\n' "export PATH='/stale'" "_mise_hook() { eval \"\$(mise hook-env)\"; }"
+  [[ $2 == "bash" ]] && printf '\t'
+  echo "_mise_hook --force"
+  ;;
+hook-env) echo "export FROM_MISE=yes" ;;
+esac
+SH
+  chmod +x "$work/tools/mise"
+  printf 'source "$ANARCHY_PATH/default/zsh/rc"\n' >"$work/home/.zshrc"
+  printf 'source "$ANARCHY_PATH/default/bash/rc"\n' >"$work/home/rcfile"
+  for shell in zsh bash; do
+    command=(zsh -d -i)
+    [[ $shell == "bash" ]] && command=(bash --rcfile "$work/home/rcfile" -i)
+    for run in 1 2; do
+      : >"$work/mise.log"
+      output=$({ sleep 1; printf 'echo "[$FROM_MISE:${PATH##*:}]"; exit\n'; sleep 0.5; } |
+        env -u __MISE_DIFF -u __MISE_ORIG_PATH HOME="$work/home" ZDOTDIR="$work/home" XDG_CACHE_HOME="$work/cache" \
+          MISE_LOG="$work/mise.log" TERM=xterm-256color PATH="$work/tools:/usr/bin:/bin" _ANARCHY_ENV_BOOTSTRAPPED=1 \
+          script -qec "${command[*]}" /dev/null 2>&1)
+    done
+    [[ $output == *"[yes:"* ]] || fail "$shell has the folder's mise tools for the first command" "$output"
+    [[ $output != *":/stale]"* ]] || fail "$shell keeps the PATH mise was cached under out of new shells" "$output"
+    ! grep -q '^activate' "$work/mise.log" || fail "$shell reuses mise's setup" "$(<"$work/mise.log")"
+    pass "$shell starts from its caches with mise ready for the first command"
+  done
+fi

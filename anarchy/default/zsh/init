@@ -1,0 +1,124 @@
+source "$ANARCHY_PATH/default/shell/common/init-cache"
+autoload -Uz add-zsh-hook
+
+# The generated script asks Starship for the continuation prompt in every shell.
+_anarchy_transform_starship_init() {
+  local continuation
+  continuation=$("$1" prompt --continuation 2>/dev/null)
+  print -r -- "${2/PROMPT2=*prompt --continuation)\"/PROMPT2=${(qq)continuation}}"
+}
+
+_anarchy_starship=${commands[starship]:-}
+_anarchy_starship_cfg=${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml}
+_anarchy_zoxide=${commands[zoxide]:-}
+_anarchy_mise=${commands[mise]:-}
+_anarchy_brew=/home/linuxbrew/.linuxbrew/bin/brew
+_anarchy_dircolors=$(_anarchy_dircolors_file)
+_anarchy_stamp_files "$_anarchy_starship" "$_anarchy_starship_cfg" "$_anarchy_zoxide" "$_anarchy_mise" "$_anarchy_brew" "$_anarchy_dircolors"
+
+# Homebrew first: it adds its completions to fpath.
+if [[ -x $_anarchy_brew ]]; then
+  _anarchy_source_cached_init brew "$_anarchy_brew" "${_anarchy_stamps[$_anarchy_brew]:-}" "" shellenv zsh
+fi
+if [[ -n $_anarchy_dircolors ]]; then
+  _anarchy_source_cached_init dircolors /usr/bin/dircolors "${_anarchy_stamps[$_anarchy_dircolors]:-}" "" --sh "$_anarchy_dircolors"
+  zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+fi
+
+# compinit reads every completion file to build its dump, and checks them all
+# again on each start. The dump is good until a completion folder changes. An
+# image update keeps the folders' mtimes, so the build is part of the stamp.
+_anarchy_compinit() {
+  emulate -L zsh
+  local dir dump="${XDG_CACHE_HOME:-$HOME/.cache}/anarchy/zsh/compdump" stamp="" saved=""
+  local -a info
+  zmodload -F zsh/stat b:zstat
+  for dir in "${fpath[@]}"; do
+    zstat -A info +inode "$dir" 2>/dev/null && stamp+="$dir:$info[1]"
+    zstat -A info +mtime "$dir" 2>/dev/null && stamp+=":$info[1] "
+  done
+  [[ -r $ANARCHY_PATH/build-id ]] && stamp+=$(<"$ANARCHY_PATH/build-id")
+
+  autoload -Uz compinit
+  [[ -r $dump.stamp ]] && saved=$(<"$dump.stamp")
+  if [[ -s $dump && $saved == "$stamp" ]]; then
+    compinit -C -d "$dump"
+  else
+    mkdir -p "${dump:h}"
+    rm -f "$dump" "$dump.zwc"
+    compinit -i -d "$dump"
+    zcompile "$dump" 2>/dev/null
+    print -r -- "$stamp" >"$dump.stamp"
+  fi
+}
+fpath=("$ANARCHY_PATH/default/zsh/completions" "${fpath[@]}")
+_anarchy_compinit
+unset -f _anarchy_compinit
+
+if _anarchy_in_mise_project; then
+  source "$ANARCHY_PATH/default/shell/common/mise" zsh
+  _anarchy_mise=""
+  if [[ -n ${STARSHIP_CONFIG:-} && $STARSHIP_CONFIG != "$_anarchy_starship_cfg" ]]; then
+    _anarchy_starship_cfg=$STARSHIP_CONFIG
+    _anarchy_stamp_files "$_anarchy_starship_cfg"
+  fi
+fi
+
+if [[ -n $_anarchy_starship && ${TERM:-dumb} != "dumb" ]]; then
+  _anarchy_source_cached_init starship "$_anarchy_starship" \
+    "${_anarchy_stamps[$_anarchy_starship]:-}:${_anarchy_stamps[$_anarchy_starship_cfg]:-none}:${NO_COLOR:+1}:${NO_COLOR+set}" \
+    _anarchy_transform_starship_init init zsh --print-full-init
+fi
+if [[ -n $_anarchy_zoxide ]]; then
+  _anarchy_source_cached_init zoxide "$_anarchy_zoxide" "${_anarchy_stamps[$_anarchy_zoxide]:-}" "" init zsh
+  compdef _cd zd
+fi
+
+if (( $+commands[try] )); then
+  try() {
+    unfunction try
+    eval "$(SHELL=/bin/zsh command try init ~/Work/tries)"
+    try "$@"
+  }
+fi
+
+# The window is named after the running command, then after the folder.
+if [[ ${TERM:-dumb} != (dumb|linux) ]]; then
+  _anarchy_title_command() { print -n "\e]2;${${1%%[[:space:]]*}:t}\a" }
+  _anarchy_title_folder() { print -Pn '\e]2;%n@%m:%~\a' }
+  add-zsh-hook preexec _anarchy_title_command
+  add-zsh-hook precmd _anarchy_title_folder
+fi
+
+# Suggestions, syntax colors and mise load as soon as the first prompt is on
+# screen, or before the first command if that comes sooner.
+_anarchy_finish_init() {
+  (( $+functions[_anarchy_finish_init] )) || return 0
+  add-zsh-hook -d preexec _anarchy_finish_init
+  unfunction _anarchy_finish_init
+  [[ -n $_anarchy_mise ]] && source "$ANARCHY_PATH/default/shell/common/mise" zsh
+  [[ -r /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+    source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+  [[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+    source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  unset _anarchy_mise _anarchy_stamps
+  unfunction _anarchy_source_cached_init _anarchy_stamp_files
+}
+_anarchy_finish_init_at_prompt() {
+  zle -F "$1"
+  exec {1}<&-
+  (( $+functions[_anarchy_finish_init] )) && _anarchy_finish_init
+  zle -R
+}
+_anarchy_first_prompt() {
+  add-zsh-hook -d precmd _anarchy_first_prompt
+  unfunction _anarchy_first_prompt
+  local fd
+  exec {fd}</dev/null
+  zle -F "$fd" _anarchy_finish_init_at_prompt
+}
+add-zsh-hook precmd _anarchy_first_prompt
+add-zsh-hook preexec _anarchy_finish_init
+
+unset _anarchy_starship _anarchy_starship_cfg _anarchy_zoxide _anarchy_brew _anarchy_dircolors
+unfunction _anarchy_transform_starship_init _anarchy_dircolors_file _anarchy_in_mise_project

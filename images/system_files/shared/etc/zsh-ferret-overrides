@@ -1,4 +1,7 @@
-# Mink sources this before compinit and before it initializes Starship and zoxide.
+# Mink's /etc/zshrc reads this before setting up zsh. Anarchy does all of that
+# itself, so Mink's own setup is turned off.
+FERRET_DISABLE_ALL=1
+
 if [[ -r /usr/share/anarchy/default/shell/common/env-bootstrap ]]; then
   source /usr/share/anarchy/default/shell/common/env-bootstrap
   source "$ANARCHY_PATH/default/zsh/rc"

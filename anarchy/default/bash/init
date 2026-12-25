@@ -61,84 +61,43 @@ _anarchy_transform_zoxide_init() {
   printf '%s\n' "$output"
 }
 
-_anarchy_source_cached_init() {
-  local name="$1" bin="$2" stamp="$3" transform="$4"
-  shift 4
-  local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/anarchy/bash"
-  local cache="$cache_dir/$name.bash"
-  local header="# anarchy-init:$bin:$stamp"
-  local first=""
+source "$ANARCHY_PATH/default/shell/common/init-cache"
 
-  if [[ -n $stamp && -s $cache ]]; then
-    IFS= read -r first <"$cache" 2>/dev/null || true
-    if [[ $first == "$header" ]]; then
-      source "$cache"
-      return
-    fi
-  fi
+_anarchy_starship=$(type -P starship)
+_anarchy_starship_cfg="${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml}"
+[[ -e $_anarchy_starship_cfg ]] || _anarchy_starship_cfg=""
+_anarchy_zoxide=$(type -P zoxide)
+_anarchy_mise=$(type -P mise)
+_anarchy_brew=/home/linuxbrew/.linuxbrew/bin/brew
+_anarchy_dircolors=$(_anarchy_dircolors_file)
+_anarchy_stamp_files "$_anarchy_starship" "$_anarchy_starship_cfg" "$_anarchy_zoxide" "$_anarchy_mise" "$_anarchy_brew" "$_anarchy_dircolors"
 
-  local output
-  output=$("$bin" "$@" 2>/dev/null) || return
-  [[ -n $output ]] || return
+# Homebrew first, so everything after it finds its tools.
+if [[ -x $_anarchy_brew ]]; then
+  _anarchy_source_cached_init brew "$_anarchy_brew" "${_anarchy_stamps[$_anarchy_brew]:-}" "" shellenv bash
+fi
+if [[ -n $_anarchy_dircolors ]]; then
+  _anarchy_source_cached_init dircolors /usr/bin/dircolors "${_anarchy_stamps[$_anarchy_dircolors]:-}" "" --sh "$_anarchy_dircolors"
+fi
 
-  if [[ -n $transform ]]; then
-    output=$("$transform" "$bin" "$output")
-  fi
-
-  if [[ -n $stamp ]] && mkdir -p "$cache_dir" 2>/dev/null; then
-    local tmp="$cache.$$"
-    if printf '%s\n%s\n' "$header" "$output" >"$tmp" 2>/dev/null && mv -f "$tmp" "$cache" 2>/dev/null; then
-      source "$cache"
-      return
-    fi
-    rm -f "$tmp"
-  fi
-
-  eval "$output"
-}
-
+# Outside a project, mise looks up its tools when the first command runs (PS0
+# below) rather than before the first prompt.
 source "$ANARCHY_PATH/default/shell/common/mise" bash
-
-_anarchy_init_paths=()
-_anarchy_starship=""
-_anarchy_starship_cfg=""
-_anarchy_zoxide=""
-if [[ $- == *i* ]] && [[ ${TERM:-} != "dumb" ]]; then
-  if _anarchy_starship=$(type -P starship); then
-    _anarchy_init_paths+=("$_anarchy_starship")
-    _anarchy_starship_cfg="${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml}"
-    if [[ -e $_anarchy_starship_cfg ]]; then
-      _anarchy_init_paths+=("$_anarchy_starship_cfg")
-    else
-      _anarchy_starship_cfg=""
-    fi
-  fi
-fi
-if _anarchy_zoxide=$(type -P zoxide); then
-  _anarchy_init_paths+=("$_anarchy_zoxide")
+if [[ -n ${STARSHIP_CONFIG:-} && $STARSHIP_CONFIG != "$_anarchy_starship_cfg" ]]; then
+  _anarchy_starship_cfg=$STARSHIP_CONFIG
+  _anarchy_stamp_files "$_anarchy_starship_cfg"
 fi
 
-if (( ${#_anarchy_init_paths[@]} > 0 )); then
-  mapfile -t _anarchy_init_stamps < <(stat -Lc '%d:%i:%s:%y' "${_anarchy_init_paths[@]}" 2>/dev/null)
-  _anarchy_stamp_idx=0
-  if [[ -n $_anarchy_starship ]]; then
-    _anarchy_starship_stamp="${_anarchy_init_stamps[$_anarchy_stamp_idx]:-}"
-    (( ++_anarchy_stamp_idx ))
-    if [[ -n $_anarchy_starship_cfg ]]; then
-      _anarchy_starship_stamp+=":${_anarchy_init_stamps[$_anarchy_stamp_idx]:-}"
-      (( ++_anarchy_stamp_idx ))
-    else
-      _anarchy_starship_stamp+=":none"
-    fi
-    _anarchy_starship_stamp+=":${NO_COLOR:+1}:${NO_COLOR+set}:v1"
-    _anarchy_source_cached_init starship "$_anarchy_starship" "$_anarchy_starship_stamp" _anarchy_transform_starship_init init bash --print-full-init
-  fi
-  if [[ -n $_anarchy_zoxide ]]; then
-    _anarchy_source_cached_init zoxide "$_anarchy_zoxide" "${_anarchy_init_stamps[$_anarchy_stamp_idx]:+${_anarchy_init_stamps[$_anarchy_stamp_idx]}:v1}" _anarchy_transform_zoxide_init init bash
-  fi
+if [[ -n $_anarchy_starship && ${TERM:-} != "dumb" ]]; then
+  _anarchy_source_cached_init starship "$_anarchy_starship" \
+    "${_anarchy_stamps[$_anarchy_starship]:-}:${_anarchy_stamps[$_anarchy_starship_cfg]:-none}:${NO_COLOR:+1}:${NO_COLOR+set}" \
+    _anarchy_transform_starship_init init bash --print-full-init
 fi
-unset _anarchy_init_paths _anarchy_init_stamps _anarchy_stamp_idx _anarchy_starship _anarchy_starship_cfg _anarchy_starship_stamp _anarchy_zoxide
-unset -f _anarchy_source_cached_init _anarchy_transform_starship_init _anarchy_transform_zoxide_init _anarchy_starship_ps2_is_static
+if [[ -n $_anarchy_zoxide ]]; then
+  _anarchy_source_cached_init zoxide "$_anarchy_zoxide" "${_anarchy_stamps[$_anarchy_zoxide]:-}" _anarchy_transform_zoxide_init init bash
+fi
+unset _anarchy_starship _anarchy_starship_cfg _anarchy_zoxide _anarchy_mise _anarchy_brew _anarchy_dircolors _anarchy_stamps
+unset -f _anarchy_source_cached_init _anarchy_in_mise_project _anarchy_stamp_files _anarchy_dircolors_file _anarchy_transform_starship_init _anarchy_transform_zoxide_init _anarchy_starship_ps2_is_static
 
 if command -v try &> /dev/null; then
   try() {
@@ -151,8 +110,8 @@ fi
 # Only the key bindings (Ctrl-R, Ctrl-T, Alt-C): fzf's completion.bash rewraps
 # ~76 commands' completions on every shell start, adding ~25ms before the prompt.
 if command -v fzf &> /dev/null; then
-  if [[ -f /usr/share/fzf/key-bindings.bash ]]; then
-    source /usr/share/fzf/key-bindings.bash
+  if [[ -f /usr/share/fzf/shell/key-bindings.bash ]]; then
+    source /usr/share/fzf/shell/key-bindings.bash
   fi
 fi
 
@@ -165,6 +124,19 @@ _anarchy_set_title() {
 
 if [[ $- == *i* && ${TERM:-} != "dumb" && ${TERM:-} != "linux" && ${PS0-} != *"_anarchy_set_title"* ]]; then
   PS0+='${| _anarchy_set_title; }'
+fi
+
+_anarchy_mise_first_look() {
+  REPLY=""
+  if [[ -n ${_anarchy_mise_waiting:-} ]]; then
+    unset _anarchy_mise_waiting
+    _mise_hook --force
+    _anarchy_prioritize_agent_accounts_path
+  fi
+}
+
+if [[ -n ${_anarchy_mise_waiting:-} ]]; then
+  PS0+='${| _anarchy_mise_first_look; }'
 fi
 
 source "$ANARCHY_PATH/default/bash/completions"

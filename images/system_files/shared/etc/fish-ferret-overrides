@@ -1,0 +1,5 @@
+# Mink's fish setup reads this first. Anarchy does all of that itself, so
+# Mink's own setup is turned off.
+set -g FERRET_DISABLE_ALL 1
+set -q ANARCHY_PATH; or set -gx ANARCHY_PATH /usr/share/anarchy
+source $ANARCHY_PATH/default/fish/rc.fish

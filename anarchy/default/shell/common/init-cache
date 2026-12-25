@@ -1,0 +1,95 @@
+# Tools print the same setup code on every shell start, so it is kept in
+# ~/.cache/anarchy/<shell> and printed again only when the tool or its config changes.
+
+typeset -A _anarchy_stamps
+
+# Records what identifies each file, in as few processes as the shell allows.
+# Every file in the image has the same mtime, so the inode and size are part of it.
+_anarchy_stamp_files() {
+  local file
+  local -a files
+  files=()
+  for file in "$@"; do
+    [[ -n $file && -e $file ]] && files+=("$file")
+  done
+  (( ${#files[@]} > 0 )) || return 0
+
+  if [[ -n ${ZSH_VERSION:-} ]]; then
+    local -a info
+    zmodload -F zsh/stat b:zstat
+    for file in "${files[@]}"; do
+      zstat -A info +device "$file" && _anarchy_stamps[$file]=$info[1]
+      zstat -A info +inode "$file" && _anarchy_stamps[$file]+=":$info[1]"
+      zstat -A info +size "$file" && _anarchy_stamps[$file]+=":$info[1]"
+      zstat -s -F '%s.%9.' -A info +mtime "$file" && _anarchy_stamps[$file]+=":$info[1]"
+    done
+  else
+    local stamp index=0
+    while IFS= read -r stamp; do
+      _anarchy_stamps[${files[index++]}]=$stamp
+    done < <(stat -Lc '%d:%i:%s:%y' "${files[@]}" 2>/dev/null)
+  fi
+}
+
+_anarchy_dircolors_file() {
+  local file
+  for file in "$HOME/.dir_colors" "$HOME/.dircolors" /etc/DIR_COLORS; do
+    if [[ -e $file ]]; then
+      printf '%s\n' "$file"
+      return
+    fi
+  done
+}
+
+# A project's mise config can change what the prompt itself shows, so only a
+# shell opened outside of one may ask mise after the prompt.
+_anarchy_in_mise_project() {
+  local dir="$PWD" name
+  while :; do
+    for name in mise.toml .mise.toml mise.local.toml .mise.local.toml .tool-versions .mise/config.toml mise/config.toml .config/mise.toml; do
+      [[ -e $dir/$name ]] && return 0
+    done
+    [[ $dir != "$HOME" && -e $dir/.config/mise/config.toml ]] && return 0
+    [[ $dir == */* && -n ${dir%/*} ]] || return 1
+    dir="${dir%/*}"
+  done
+}
+
+# _anarchy_source_cached_init <name> <binary> <stamp> <transform> <arguments...>
+_anarchy_source_cached_init() {
+  local name="$1" bin="$2" stamp="$3" transform="$4"
+  shift 4
+  local shell="bash"
+  [[ -n ${ZSH_VERSION:-} ]] && shell="zsh"
+  local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/anarchy/$shell"
+  local cache="$cache_dir/$name.$shell"
+  local header="# anarchy-init:$bin:$stamp:v2"
+  local first=""
+
+  if [[ -n $stamp && -s $cache ]]; then
+    IFS= read -r first <"$cache" 2>/dev/null || true
+    if [[ $first == "$header" ]]; then
+      source "$cache"
+      return
+    fi
+  fi
+
+  local output
+  output=$("$bin" "$@" 2>/dev/null) || return
+  [[ -n $output ]] || return
+
+  if [[ -n $transform ]]; then
+    output=$("$transform" "$bin" "$output")
+  fi
+
+  if [[ -n $stamp ]] && mkdir -p "$cache_dir" 2>/dev/null; then
+    local tmp="$cache.$$"
+    if printf '%s\n%s\n' "$header" "$output" >"$tmp" 2>/dev/null && mv -f "$tmp" "$cache" 2>/dev/null; then
+      source "$cache"
+      return
+    fi
+    rm -f "$tmp"
+  fi
+
+  eval "$output"
+}

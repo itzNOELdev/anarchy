@@ -1,0 +1,21 @@
+# History, shared between open terminals
+HISTFILE=~/.zsh_history
+HISTSIZE=32768
+SAVEHIST=$HISTSIZE
+setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
+
+# A folder's name alone enters it; `cd -<Tab>` lists the folders you came from.
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT
+
+# Comments work at the prompt, as in Bash.
+setopt INTERACTIVE_COMMENTS
+
+# Tab cycles through matches in a list you can move around in, ignoring case.
+zmodload zsh/complist
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}'
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{8}%d%f'
+
+# The unified `anarchy` command is the entry point, not the anarchy-* binaries.
+zstyle ':completion:*:*:-command-:*:*' ignored-patterns 'anarchy-*'

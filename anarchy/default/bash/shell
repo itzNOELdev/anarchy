@@ -21,5 +21,20 @@ if [[ $- == *i* && ! -v BASH_COMPLETION_VERSINFO && -f /usr/share/bash-completio
   complete -D -F _anarchy_lazy_bash_completion
 fi
 
+# A folder's name alone enters it, and open terminals share their history.
+shopt -s autocd
+_anarchy_share_history() {
+  local rc=$?
+  history -a
+  history -n
+  return "$rc"
+}
+if [[ ${PROMPT_COMMAND[*]:-} != *_anarchy_share_history* ]]; then
+  PROMPT_COMMAND=(_anarchy_share_history "${PROMPT_COMMAND[@]}")
+fi
+
+# `which` names aliases and functions too.
+alias which='(alias; declare -f) | /usr/bin/which --tty-only --read-alias --read-functions --show-tilde --show-dot'
+
 # Ensure command hashing is off for mise
 set +h

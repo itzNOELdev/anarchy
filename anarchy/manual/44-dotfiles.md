@@ -55,7 +55,16 @@ That starts the command inside the UWSM session, so it is cleaned up when you lo
 
 ### Adding your own shell exports, functions, and aliases
 
-Mink loads Anarchy's shared shell configuration for both interactive Bash and zsh sessions. Add personal aliases, functions, and exports in `~/.bashrc` or `~/.zshrc`; neither file is overwritten by OS updates.
+Anarchy sets up zsh, Bash, Fish and Nushell with the same aliases, functions and tools. Add your own in the file of the shell you use; none of them is overwritten by OS updates:
+
+| Shell | Your file |
+| --- | --- |
+| zsh | `~/.zshrc` |
+| Bash | `~/.bashrc` |
+| Fish | `~/.config/fish/config.fish` |
+| Nushell | a `.nu` file in `~/.local/share/nushell/vendor/autoload/` |
+
+To change which shell your terminals open, see [Shell Tools](27-shell-tools.md#choosing-your-shell).
 
 ### Setting environment variables for the desktop
 
