@@ -452,6 +452,18 @@ Item {
       radius: root.cornerRadius
       anchors.centerIn: parent
       anchors.horizontalCenterOffset: root.shakeOffset
+
+      // Grows while Hyprland fades the whole surface in, as OverlayWindow does.
+      scale: panel.backingWindowVisible ? 1 : 0.97
+      Behavior on scale {
+        id: growing
+        NumberAnimation {
+          duration: growing.targetValue === 1 ? Style.duration(200) : 0
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Style.easeOut
+        }
+      }
+
       color: root.background
       borderSpec: root.borderSpec
       padding: root.contentMargin
