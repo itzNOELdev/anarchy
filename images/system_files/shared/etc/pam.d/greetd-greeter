@@ -1,0 +1,7 @@
+#%PAM-1.0
+auth       include     /usr/lib/pam.d/greetd-greeter
+account    include     /usr/lib/pam.d/greetd-greeter
+password   include     /usr/lib/pam.d/greetd-greeter
+session    include     /usr/lib/pam.d/greetd-greeter
+# The boot splash goes here only after an autologin that failed.
+session    optional    pam_exec.so quiet quiet_log type=open_session /bin/sh /usr/share/anarchy/default/splash/stop --login

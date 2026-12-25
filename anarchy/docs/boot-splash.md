@@ -29,6 +29,8 @@ In the prompt:
 
 Before switch-root, `switch-root-handoff` writes `anarchy-splash-stop.service` into `/run/systemd/system`, wanted by the emergency, rescue, multi-user and graphical targets and ordered after `anarchy-splash-hold.service` and before the login screen and the console login, plus an `emergency.service` drop-in that stops the splash first. When `/sysroot/etc/crypttab` still has a volume that will ask for a passphrase in the real root, the splash stops there. Otherwise it stays up: the handoff keeps `anarchy-splash.service` known to the real root's systemd and enables `anarchy-splash-hold.service`, which holds the display until the login screen takes it.
 
+With autologin, `anarchy-splash-stop.service` leaves the splash running and the login takes it down, so the wordmark's bars keep rolling while the system and the user's services come up: the image's `/etc/pam.d/greetd` runs `default/splash/stop --login` after `pam_systemd`, just before the compositor starts. `/etc/pam.d/greetd-greeter` does the same for an autologin that failed, and `anarchy-splash-hold.service` takes the splash down when no login comes.
+
 The splash's output goes to the kernel log (`journalctl -b -k`).
 
 ### Updating the boot image

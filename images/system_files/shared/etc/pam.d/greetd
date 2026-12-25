@@ -5,3 +5,6 @@ account    include     /usr/lib/pam.d/greetd
 password   include     /usr/lib/pam.d/greetd
 session    required    pam_env.so conffile=/usr/share/anarchy/default/splash/login-session.env readenv=0
 session    include     /usr/lib/pam.d/greetd
+# The boot splash goes once pam_systemd has the user's services up, just before
+# the compositor starts (login_stops in default/splash/stop).
+session    optional    pam_exec.so quiet quiet_log type=open_session /bin/sh /usr/share/anarchy/default/splash/stop --login

@@ -20,5 +20,7 @@ NotifyAccess=all
 # The stop waits for it.
 TimeoutStartSec=5
 ExecStart=/usr/share/anarchy/default/splash/hold
+# The splash of a boot whose login never came to take it down.
+ExecStopPost=-/bin/sh /usr/share/anarchy/default/splash/stop --login
 RuntimeDirectory=anarchy-splash-hold
 SyslogIdentifier=anarchy-splash-hold
