@@ -87,7 +87,7 @@ You can narrow it to specific checks such as `anarchy rollcall wifi bluetooth`. 
 
 ### Wi-Fi, Bluetooth, audio, or the trackpad stopped working
 
-Open _Update > Hardware_ in the Anarchy menu (`Super + Space`) to restart Audio, Wi-Fi, Bluetooth, or the Trackpad module without rebooting.
+Open _Update > Hardware_ in the Anarchy menu (`Super + Space`) to restart Audio, Wi-Fi, Bluetooth, or the Trackpad module without rebooting. A notification says how it went.
 
 ### My external speakers aren't playing
 

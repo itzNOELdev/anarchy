@@ -553,7 +553,7 @@
   "update.hardware": {"icon":"󰇅","label":"Hardware","title":"Restart"},
   "update.firmware": {"icon":"","label":"Firmware","action":"anarchy-launch-floating-terminal-with-presentation anarchy-update-firmware"},
   "update.password": {"icon":"","label":"Password","searchTerms":["change"],"action":"anarchy-launch-floating-terminal-with-presentation anarchy-security-password"},
-  "update.time": {"icon":"","label":"Time","searchTerms":["date"],"action":"anarchy-launch-floating-terminal-with-presentation anarchy-update-time"},
+  "update.time": {"icon":"","label":"Time","searchTerms":["date"],"action":"anarchy-notification-run clock"},
   "update.channel.stable": {"icon":"󰓹","label":"Stable","checked":"[[ \"$(anarchy-channel-current)\" == \"stable\" ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-channel-set stable'"},
   "update.channel.dev": {"icon":"󰊠","label":"Dev","checked":"[[ \"$(anarchy-channel-current)\" == \"dev\" ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-channel-set dev'"},
   "update.image.standard": {"icon":"󰋜","label":"Standard","checked":"[[ \"$(anarchy-update-image-current)\" == \"normal\" ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-update-image-switch normal'"},
@@ -570,8 +570,8 @@
   "update.config.tmux": {"icon":"","label":"Tmux","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-config-reset tmux/tmux.conf'"},
   "update.config.shell": {"icon":"󰍜","label":"Shell","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-config-reset anarchy/shell.json && anarchy-restart-shell'"},
   "update.config.dock": {"icon":"󱂩","label":"Dock","action":"anarchy-launch-floating-terminal-with-presentation anarchy-refresh-dock"},
-  "update.hardware.audio": {"icon":"","label":"Audio","action":"anarchy-launch-floating-terminal-with-presentation anarchy-restart-audio"},
-  "update.hardware.wifi": {"icon":"󱚾","label":"Wi-Fi","action":"anarchy-launch-floating-terminal-with-presentation anarchy-restart-wifi"},
-  "update.hardware.bluetooth": {"icon":"󰂯","label":"Bluetooth","action":"anarchy-launch-floating-terminal-with-presentation anarchy-restart-bluetooth"},
-  "update.hardware.trackpad": {"icon":"󰟸","label":"Trackpad","action":"anarchy-launch-floating-terminal-with-presentation anarchy-restart-trackpad"}
+  "update.hardware.audio": {"icon":"","label":"Audio","action":"anarchy-notification-run audio"},
+  "update.hardware.wifi": {"icon":"󱚾","label":"Wi-Fi","action":"anarchy-notification-run wifi"},
+  "update.hardware.bluetooth": {"icon":"󰂯","label":"Bluetooth","action":"anarchy-notification-run bluetooth"},
+  "update.hardware.trackpad": {"icon":"󰟸","label":"Trackpad","action":"anarchy-notification-run trackpad"}
 }

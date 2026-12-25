@@ -1,0 +1,5 @@
+# Resetting a stuck trackpad is a menu action with no terminal to carry a
+# password prompt. The helper takes no arguments and only rebinds the
+# trackpad's own driver, so the empty argument list ("") is the whole grant:
+# sudoers refuses the command with any argument added.
+%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-restart-trackpad-driver ""

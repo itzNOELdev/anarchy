@@ -1,0 +1,71 @@
+#!/bin/bash
+
+# anarchy:summary=Rebind the trackpad's kernel driver, as root
+# anarchy:hidden=true
+
+set -euo pipefail
+
+# Whenever this runs as root -- invoked directly through the passwordless
+# sudoers rule, or re-execed by require_root below -- pin PATH to trusted system
+# directories, so a dev link's checkout bin/ never supplies a tool to root.
+if (( EUID == 0 )); then
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+fi
+
+# The path etc/sudoers.d/anarchy-restart-trackpad names.
+PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-restart-trackpad-driver
+
+if (( $# != 0 )); then
+  echo "Usage: anarchy-restart-trackpad-driver" >&2
+  exit 2
+fi
+
+# True when sudo would run this exact command without stopping for a password:
+# the long listing prints the matched entry's tags, so !authenticate is the
+# grant in etc/sudoers.d/anarchy-restart-trackpad and not the blanket %wheel
+# rule.
+sudo_grants_passwordless() {
+  sudo -n -l -l "$PACKAGED_PATH" 2>/dev/null | grep -q '!authenticate'
+}
+
+if (( EUID != 0 )); then
+  if [[ -t 0 ]] || sudo_grants_passwordless; then
+    exec sudo "$PACKAGED_PATH"
+  else
+    exec pkexec "$PACKAGED_PATH"
+  fi
+fi
+
+# Only reset I2C HID devices that udev marks as a touchpad, so the keyboard and
+# touchscreen sharing the i2c_hid_acpi driver are left alone.
+is_touchpad() {
+  local input
+
+  for input in "$1"/*/input/input*; do
+    if udevadm info --query=property "$input" 2>/dev/null | grep -x "ID_INPUT_TOUCHPAD=1" >/dev/null; then
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+driver=/sys/bus/i2c/drivers/i2c_hid_acpi
+
+for device in "$driver"/i2c-*; do
+  [[ -e $device ]] || continue
+  is_touchpad "$device" || continue
+
+  name=${device##*/}
+  echo "Resetting $name..."
+  echo "$name" >"$driver/unbind"
+  sleep 1
+  echo "$name" >"$driver/bind"
+done
+
+# Trackpads behind Intel's Touch Host Controller use another driver.
+if [[ -d /sys/module/intel_quicki2c ]]; then
+  echo "Reloading intel_quicki2c..."
+  modprobe -r intel_quicki2c
+  modprobe intel_quicki2c
+fi

@@ -1,0 +1,4 @@
+# Fixing the clock is a menu action with no terminal to carry a password
+# prompt. These two exact commands ask the configured time servers again and
+# step to their answer; no argument can name another server or time.
+%wheel ALL=(root) NOPASSWD: /usr/bin/chronyc burst 4/4, /usr/bin/chronyc makestep

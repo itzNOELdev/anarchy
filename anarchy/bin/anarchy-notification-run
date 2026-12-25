@@ -1,0 +1,44 @@
+#!/bin/bash
+
+# anarchy:summary=Run a menu action in the background and say how it went in a notification
+# anarchy:args=<audio|bluetooth|clock|trackpad|wifi>
+# anarchy:hidden=true
+
+set -euo pipefail
+
+case "${1:-}" in
+  audio)
+    command=anarchy-restart-audio glyph=$'\U000f057e'
+    finished=$(anarchy-i18n run.audioDone) failed=$(anarchy-i18n run.audioFailed)
+    ;;
+  bluetooth)
+    command=anarchy-restart-bluetooth glyph=$'\U000f00af'
+    finished=$(anarchy-i18n run.bluetoothDone) failed=$(anarchy-i18n run.bluetoothFailed)
+    ;;
+  clock)
+    command=anarchy-update-time glyph=$'\U000f0954'
+    finished=$(anarchy-i18n run.clockDone) failed=$(anarchy-i18n run.clockFailed)
+    ;;
+  trackpad)
+    command=anarchy-restart-trackpad glyph=$'\U000f07f8'
+    finished=$(anarchy-i18n run.trackpadDone) failed=$(anarchy-i18n run.trackpadFailed)
+    ;;
+  wifi)
+    command=anarchy-restart-wifi glyph=$'\U000f05a9'
+    finished=$(anarchy-i18n run.wifiDone) failed=$(anarchy-i18n run.wifiFailed)
+    ;;
+  *)
+    echo "Usage: anarchy-notification-run <audio|bluetooth|clock|trackpad|wifi>" >&2
+    exit 2
+    ;;
+esac
+
+if output=$("$command" </dev/null 2>&1); then
+  anarchy-notification-send -g "$glyph" "$finished"
+else
+  status=$?
+  # The last line the command printed is the reason it gave up.
+  reason=$(sed '/^[[:space:]]*$/d' <<<"$output" | tail -n 1)
+  anarchy-notification-send -g "$glyph" "$failed" --body-text "$reason"
+  exit "$status"
+fi

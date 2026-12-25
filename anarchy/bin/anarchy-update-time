@@ -1,13 +1,18 @@
 #!/bin/bash
 
 # anarchy:summary=Resynchronize the system clock now
-# anarchy:requires-sudo=true
+
+set -euo pipefail
 
 # chronyd keeps the clock in step on its own and resyncs when NetworkManager
 # brings a connection up. This is for when it is wrong right now: poll the
 # servers at once, wait briefly for an answer, then step to it.
+# etc/sudoers.d/anarchy-update-time allows both commands without a password.
 echo "Updating time..."
 sudo chronyc burst 4/4 >/dev/null
-chronyc waitsync 10 >/dev/null
+if ! chronyc waitsync 10 0 0 2 >/dev/null; then
+  echo "No time server answered. Check your internet connection." >&2
+  exit 1
+fi
 sudo chronyc makestep >/dev/null
 chronyc tracking | grep -E '^(Reference ID|System time)'

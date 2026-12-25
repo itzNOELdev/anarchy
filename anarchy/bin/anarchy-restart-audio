@@ -164,7 +164,12 @@ reset_usb_audio_device() {
 
   echo -e "\nResetting stuck USB audio device: $product ($bus_device)..."
 
-  if timeout 25s sudo usbreset "$bus_device"; then
+  local elevate=(timeout 25s sudo)
+  # Without a terminal the password prompt is polkit's, and takes a while to
+  # type into.
+  [[ -t 0 ]] || elevate=(timeout 120s pkexec)
+
+  if "${elevate[@]}" /usr/bin/usbreset "$bus_device"; then
     return 0
   fi
 
