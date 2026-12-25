@@ -896,6 +896,7 @@
   "polkit.authorizeFormatting": "Authorize formatting of %1",
   "polkit.checking": "Checking...",
   "polkit.enterPassword": "Enter password",
+  "polkit.enterPasswordFor": "Password for %1",
   "polkit.unlockDrive": "Unlock %1",
   "polkit.wrong": "Wrong",
   "power.battery": "Battery",

@@ -11,6 +11,10 @@ assert(polkit.promptLooksFingerprint('Swipe your finger'), 'polkit detects finge
 assert(polkit.promptLooksFingerprint('fprintd verification'), 'polkit detects fprint prompts')
 assert(!polkit.promptLooksFingerprint('Password:'), 'polkit ignores password prompts')
 
+const adminAccounts = [{ string: 'other', isGroup: false }, { string: 'me', isGroup: true }, { string: 'me', isGroup: false }]
+assert(polkit.ownIdentity(adminAccounts, 'me') === adminAccounts[2], 'polkit asks for the logged-in administrator\'s own password')
+assert(polkit.ownIdentity(adminAccounts, 'guest') === null, 'polkit leaves the account alone for a user who is no administrator')
+
 assertEqual(
   polkit.authorizationLabel("Authentication is needed to run `/usr/bin/true' as the super user"),
   'Authorize running command',
@@ -169,6 +173,7 @@ const makeScope = () => {
     requestSerial: 0,
     expected: null,
     PolkitModel: polkit,
+    chooseAccount: () => {},
     findRequester: () => {},
     currentPrompt: 'Password:',
     currentSupplementary: '',

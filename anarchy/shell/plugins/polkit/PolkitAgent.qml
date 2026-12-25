@@ -47,6 +47,8 @@ Item {
     var suffix = currentAgent.light && Util.luminance(background) >= 0.5 ? "-light.svg" : ".svg"
     return Qt.resolvedUrl("../agents/assets/" + currentAgent.mark + suffix)
   }
+  // Whose password is asked for, when it isn't the logged-in user's.
+  property string otherAccount: ""
   property string currentPrompt: ""
   property string currentSupplementary: ""
   property bool responseRequired: false
@@ -134,6 +136,7 @@ Item {
     currentMessage = ""
     currentLabel = ""
     clearRequester()
+    otherAccount = ""
     currentPrompt = ""
     currentSupplementary = ""
     responseRequired = false
@@ -207,6 +210,7 @@ Item {
     hideCancel()
     passwordInput.text = ""
     refreshLidState()
+    chooseAccount()
     syncFromFlow()
     // Each request takes the label it was expected with, or none, so one
     // arriving while the last dialog closes doesn't keep the last label. It is
@@ -216,6 +220,16 @@ Item {
     if (currentLabel !== "") expected = null
     findRequester()
     Qt.callLater(refocus)
+  }
+
+  // Polkit lists every administrator, in no useful order, and starts on the
+  // first: ask for the logged-in user's own password when they are one.
+  function chooseAccount() {
+    var flow = polkitAgent.flow
+    if (!flow) return
+    var own = PolkitModel.ownIdentity(flow.identities, Quickshell.env("USER"))
+    if (own && own !== flow.selectedIdentity) flow.selectedIdentity = own
+    otherAccount = own || !flow.selectedIdentity ? "" : String(flow.selectedIdentity.string || "")
   }
 
   // Only a pkexec prompt names the command line its process can be found by.
@@ -579,7 +593,8 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: root.errorFlash ? I18n.t("polkit.wrong") : (root.submitted ? I18n.t("polkit.checking") : I18n.t("polkit.enterPassword"))
+            text: root.errorFlash ? I18n.t("polkit.wrong") : (root.submitted ? I18n.t("polkit.checking")
+              : root.otherAccount ? I18n.t("polkit.enterPasswordFor").replace("%1", root.otherAccount) : I18n.t("polkit.enterPassword"))
             color: root.errorFlash ? Commons.Color.polkit.textError : root.foreground
             opacity: root.errorFlash ? 1 : 0.36
             font.family: root.fontFamily

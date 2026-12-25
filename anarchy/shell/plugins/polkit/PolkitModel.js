@@ -99,6 +99,14 @@ function authorizationLabel(message, tr, agentName) {
   return clean
 }
 
+// The logged-in user among the accounts polkit accepts, or null.
+function ownIdentity(identities, user) {
+  for (var i = 0; i < (identities ? identities.length : 0); i++) {
+    if (!identities[i].isGroup && identities[i].string === user) return identities[i]
+  }
+  return null
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     promptLooksFingerprint: promptLooksFingerprint,
@@ -107,6 +115,7 @@ if (typeof module !== "undefined") {
     authorizationLabel: authorizationLabel,
     promptProgram: promptProgram,
     expectedLabel: expectedLabel,
+    ownIdentity: ownIdentity,
     parseRequester: parseRequester
   }
 }
