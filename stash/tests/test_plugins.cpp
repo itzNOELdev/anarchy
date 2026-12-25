@@ -1282,16 +1282,19 @@ private slots:
     void localSendPluginNeedsLocalSend()
     {
         QTemporaryDir dir;
+        const QString dataHome = dir.filePath("data");
         {
-            const auto path = pathAt(dir.filePath("nothing"));
+            const auto data = dataHomeAt(dataHome);
             QVERIFY(bundledPlugin("localsend").id.isEmpty());
         }
-        const QString bin = binWith(dir.filePath("bin"), {{"localsend", "#!/bin/sh\n"}});
-        const auto path = pathAt(bin);
+        // The Flatpak installed for this user: its app directory is the check.
+        QVERIFY(QDir().mkpath(dataHome + "/flatpak/app/org.localsend.localsend_app"));
+        const auto data = dataHomeAt(dataHome);
         const auto plugin = bundledPlugin("localsend");
         QCOMPARE(plugin.actions.size(), 1);
         QCOMPARE(plugin.actions[0].label, QString("LocalSend…"));
-        QCOMPARE(plugin.actions[0].command, QStringList({"localsend", "--headless", "send"}));
+        QCOMPARE(plugin.actions[0].command,
+                 QStringList({"flatpak", "run", "org.localsend.localsend_app", "--headless", "send"}));
         QVERIFY(plugin.actions[0].detach);
     }
 

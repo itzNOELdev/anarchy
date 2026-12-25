@@ -56,6 +56,24 @@ std::optional<QStringList> commandOf(const QJsonValue &value) {
     return list;
 }
 
+// Whether one "requires" entry is met: a program on PATH, or a Flatpak app
+// by its id ("flatpak:<id>"), installed for this user or system-wide. A
+// Flatpak puts no program on PATH to find, but its app directory is there
+// whether the app is installed or not.
+bool requiredMet(const QString &entry)
+{
+    if (entry.startsWith("flatpak:")) {
+        const QString id = entry.mid(QStringLiteral("flatpak:").size());
+        // XDG_DATA_HOME read directly: QStandardPaths caches its answer.
+        QString dataHome = QString::fromLocal8Bit(qgetenv("XDG_DATA_HOME"));
+        if (dataHome.isEmpty())
+            dataHome = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+        return QFileInfo::exists(dataHome + "/flatpak/app/" + id)
+               || QFileInfo::exists("/var/lib/flatpak/app/" + id);
+    }
+    return !QStandardPaths::findExecutable(entry).isEmpty();
+}
+
 // A plugin's commands run as the user, so only the user (or root, for a
 // package's) may have put them there: owned by one of them, and writable by
 // no one else.
@@ -366,9 +384,10 @@ QList<Plugins::Manifest> Plugins::read(const QStringList &folders) {
             continue;
         }
         const auto missing = std::find_if(manifest->required.cbegin(), manifest->required.cend(),
-                                          [](const QString &p) { return QStandardPaths::findExecutable(p).isEmpty(); });
+                                          [](const QString &p) { return !requiredMet(p); });
         if (missing != manifest->required.cend()) {
-            complain(it.key(), "is off: it needs " + *missing + ", which isn't on PATH");
+            complain(it.key(), "is off: it needs " + *missing
+                               + (missing->startsWith("flatpak:") ? ", which isn't installed" : ", which isn't on PATH"));
             continue;
         }
         manifest->id = it.key();

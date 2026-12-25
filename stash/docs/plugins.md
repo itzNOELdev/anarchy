@@ -198,7 +198,7 @@ Unknown keys are ignored, so a manifest written for a later Stash still loads.
 | Key | Meaning |
 | --- | --- |
 | `stash` | The version of this interface the plugin is written for: `1`. A plugin asking for another is skipped. |
-| `requires` | Programs that must be on `PATH`, checked when plugins are read. Without them the plugin is off: no rows, no entries, no polling. |
+| `requires` | Programs that must be on `PATH`, checked when plugins are read. An entry of the form `flatpak:<app-id>` instead asks for that Flatpak app, installed for this user or system-wide. Without them the plugin is off: no rows, no entries, no polling. |
 | `poll` | `{"command": [...], "every": seconds}`: the command whose output gives the plugin's items, statuses and available actions (see [Polling](#polling)). `every` defaults to 15, and is at least 5 and at most 86400 (a day). |
 | `section` | A sidebar section of the plugin's items (see [The sidebar section](#the-sidebar-section)). |
 | `view` | A view of all the plugin's items in the main pane (see [The view](#the-view)). |
@@ -548,10 +548,10 @@ there.
 ```json
 {
   "stash": 1,
-  "requires": ["localsend"],
+  "requires": ["flatpak:org.localsend.localsend_app"],
   "actions": [
     { "id": "send", "label": "LocalSend…", "menu": "share",
-      "command": ["localsend", "--headless", "send"], "detach": true }
+      "command": ["flatpak", "run", "org.localsend.localsend_app", "--headless", "send"], "detach": true }
   ]
 }
 ```
