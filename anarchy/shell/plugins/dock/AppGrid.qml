@@ -492,10 +492,29 @@ Item {
       id: menu
       objectName: "appGridMenu"
 
-      readonly property var entry: root.menuEntry
+      // The app it was opened on, kept until it has faded out.
+      property var entry: null
+      readonly property bool open: !!root.menuEntry && !root.dragging
+      property real shown: open ? 1 : 0
+      Behavior on shown {
+        id: menuShowing
+        NumberAnimation {
+          duration: Style.duration(menuShowing.targetValue > 0 ? 150 : 100)
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Style.easeOut
+        }
+      }
+      Connections {
+        target: root
+        function onMenuEntryChanged() { if (root.menuEntry) menu.entry = root.menuEntry }
+      }
       readonly property bool pinned: !!entry && !!root.dock && root.dock.isPinned(String(entry.id || ""))
 
-      visible: !!entry && !root.dragging
+      visible: shown > 0
+      enabled: open
+      opacity: shown
+      scale: 0.97 + 0.03 * shown
+      transformOrigin: Item.TopLeft
       width: Math.max(Style.space(160), menuColumn.implicitWidth) + padding * 2
       height: menuColumn.implicitHeight + padding * 2
       x: Math.min(root.menuPoint.x, panel.width - width - Style.gapsOut)

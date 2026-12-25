@@ -123,7 +123,7 @@ PanelWindow {
     onTriggered: window.dodging = false
   }
   property bool revealed: false
-  readonly property bool menuOpen: menuItem !== null || settingsMenu
+  property bool menuOpen: false
   readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || movingDock || holdOpen || insertIndex >= 0)
   readonly property bool contentShown: shown && !tucked
 
@@ -304,6 +304,7 @@ PanelWindow {
     window.settingsMenu = false
     window.menuItem = item
     window.menuSlot = slot
+    window.menuOpen = true
   }
 
   function openSettingsMenu(slot) {
@@ -311,6 +312,7 @@ PanelWindow {
     window.openSubmenu = ""
     window.settingsMenu = true
     window.menuSlot = slot
+    window.menuOpen = true
   }
 
   // The layout picked here goes to the workspace the dock is on and becomes
@@ -341,15 +343,22 @@ PanelWindow {
     window.dragOffset = 0
   }
 
+  // What the menu was about stays until it has faded out.
   function closeMenu() {
-    window.menuItem = null
-    window.settingsMenu = false
-    window.openSubmenu = ""
-    window.menuSlot = null
+    window.menuOpen = false
+    if (menu.shown === 0) window.clearMenu()
     if (window.autohide) hideTimer.restart()
   }
 
   // Places the menu inward of the dock, centered on a slot.
+  function clearMenu() {
+    if (window.menuOpen) return
+    window.menuItem = null
+    window.settingsMenu = false
+    window.openSubmenu = ""
+    window.menuSlot = null
+  }
+
   function popupX(slot, popup) {
     if (!slot) return 0
     var center = slot.mapToItem(window.contentItem, slot.width / 2, 0).x
@@ -409,8 +418,8 @@ PanelWindow {
     item: window.contentShown ? body : null
 
     Region { item: window.shown && window.autohide ? edgeTrigger : null }
-    Region { item: menu.visible ? menu : null }
-    Region { item: submenu.visible ? submenu : null }
+    Region { item: window.menuOpen && menu.visible ? menu : null }
+    Region { item: window.menuOpen && submenu.visible ? submenu : null }
   }
 
   // A click on the dock can bring forward the very window it dodges. It stays
@@ -930,7 +939,25 @@ PanelWindow {
     readonly property bool hasEntry: !!item && !!window.dock && !!window.dock.entryFor(item)
     readonly property bool running: !!item && item.windows.length > 0
 
-    visible: window.contentShown && (!!item || window.settingsMenu)
+    // Grows out of the dock, and takes nothing more once it is closing.
+    property real shown: window.menuOpen ? 1 : 0
+    Behavior on shown {
+      id: menuShowing
+      NumberAnimation {
+        duration: Style.duration(menuShowing.targetValue > 0 ? 150 : 100)
+        easing.type: Easing.Bezier
+        easing.bezierCurve: Style.easeOut
+      }
+    }
+    onShownChanged: if (shown === 0) window.clearMenu()
+
+    visible: window.contentShown && shown > 0
+    enabled: window.menuOpen
+    opacity: shown
+    scale: 0.97 + 0.03 * shown
+    transformOrigin: window.position === "top" ? Item.Top
+      : window.position === "left" ? Item.Left
+      : window.position === "right" ? Item.Right : Item.Bottom
     width: Math.max(Style.space(140), menuColumn.implicitWidth) + padding * 2
     height: menuColumn.implicitHeight + padding * 2
     x: window.popupX(window.menuSlot, menu)
@@ -1039,7 +1066,21 @@ PanelWindow {
       : window.openSubmenu === "background" ? backgroundRow
       : null
 
-    visible: menu.visible && window.settingsMenu && !!row
+    property real shown: window.menuOpen && window.settingsMenu && !!row ? 1 : 0
+    Behavior on shown {
+      id: submenuShowing
+      NumberAnimation {
+        duration: Style.duration(submenuShowing.targetValue > 0 ? 150 : 100)
+        easing.type: Easing.Bezier
+        easing.bezierCurve: Style.easeOut
+      }
+    }
+
+    visible: menu.visible && shown > 0
+    enabled: window.menuOpen
+    opacity: shown
+    scale: 0.97 + 0.03 * shown
+    transformOrigin: window.submenuBefore ? Item.Right : Item.Left
     width: Math.max(Style.space(140), Math.ceil(widestOf(true))) + padding * 2
     height: submenuColumn.implicitHeight + padding * 2
     x: window.submenuX(submenu)
