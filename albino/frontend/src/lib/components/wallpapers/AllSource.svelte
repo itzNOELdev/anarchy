@@ -27,7 +27,9 @@
         getHasMore,
         getIsLoadingMore,
         getResults as getWallhavenResults,
+        getSearchError,
         loadMore,
+        search,
     } from '$lib/stores/wallhaven.svelte';
     import {
         getLocalError,
@@ -178,7 +180,19 @@
     let canLoadMore = $derived(
         getWallhavenResults().length > 0 && getHasMore()
     );
+    let wallhavenError = $derived(getSearchError());
 </script>
+
+{#snippet wallhavenFailure(retry: () => void)}
+    <div
+        class="text-fg-secondary flex h-12 items-center justify-center gap-3 text-[11.5px]"
+    >
+        <span>{wallhavenError}</span>
+        <button class="text-accent hover:text-accent-hover" onclick={retry}>
+            Retry
+        </button>
+    </div>
+{/snippet}
 
 <div class="flex h-full flex-col">
     <ViewHeader>
@@ -195,6 +209,10 @@
         bind:this={scrollContainer}
         onscroll={handleScroll}
     >
+        <!-- A failed search has no Wallhaven items, so the error leads. -->
+        {#if wallhavenError && getWallhavenResults().length === 0}
+            {@render wallhavenFailure(search)}
+        {/if}
         {#if items.length === 0 && isLoading}
             <LoadingState message="Loading wallpapers…" />
         {:else if items.length === 0}
@@ -256,7 +274,9 @@
                     style="height: {gridWindow.bottomSpacer}px"
                 ></div>
             {/if}
-            {#if canLoadMore}
+            {#if wallhavenError && getWallhavenResults().length > 0 && !getIsLoadingMore()}
+                {@render wallhavenFailure(loadMore)}
+            {:else if canLoadMore}
                 <div class="flex justify-center pb-1 pt-[22px]">
                     <button
                         type="button"
