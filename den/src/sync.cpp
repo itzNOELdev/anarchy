@@ -76,8 +76,7 @@ bool insideSnapshot(const QString &root, const QString &path) {
 
 // Takes out any link in the local copy. A link the repository holds would
 // make Sync read or write, or empty, whatever it points at; checked out as
-// the plain file core.symlinks=false makes of it, it's harmless, and copies
-// made by an earlier version of Settings are cleaned the same way.
+// the plain file core.symlinks=false makes of it, it's harmless.
 void dropLinks(const QString &root) {
     QDirIterator it(root, QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
     QStringList links;

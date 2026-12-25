@@ -16,8 +16,3 @@ using SecretWriter = std::function<QString(const QString &uuid, const QString &s
 // it runs or in the history file its editor keeps (~/.cache/nmcli-history);
 // a D-Bus message is neither.
 QString writeNmSecret(const QString &uuid, const QString &setting, const QString &key, const QString &value);
-
-// Settings 1.4.0 to 1.6.0 set secrets through nmcli's editor, which kept
-// them in its history file. Takes them out again and makes the file private.
-// Returns whether the file was changed.
-bool scrubNmcliHistory(const QString &path);

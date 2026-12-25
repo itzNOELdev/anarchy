@@ -85,9 +85,6 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < argc; ++i)
         args << QString::fromLocal8Bit(argv[i]);
 
-    // Passwords an earlier version left in nmcli's history come out of it.
-    scrubNmcliHistory(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/nmcli-history");
-
     // Commands for scripts and agents need no display at all.
     if (isCliCommand(args)) {
         QCoreApplication app(argc, argv);

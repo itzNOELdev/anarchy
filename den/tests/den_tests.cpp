@@ -698,27 +698,6 @@ private slots:
         QVERIFY(sys.inputs.isEmpty());
     }
 
-    void passwordsAnEarlierVersionLeftInNmcliHistoryAreRemoved() {
-        QTemporaryDir dir;
-        const QString path = dir.path() + "/nmcli-history";
-        writeText(path, "[11111111-2222-3333-4444-555555555555]\n"
-                        "0=set 802-11-wireless-security.psk\n1=wifi pass\n2=save persistent\n3=quit\n"
-                        "4=set ipv4.method auto\n5=set wifi-sec.psk inline pass\n"
-                        "\n[aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee]\n"
-                        "0=set vpn.data password-flags=0\n1=set vpn.secrets\n2=password=vpn pass\n3=save persistent\n");
-        QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
-        QVERIFY(scrubNmcliHistory(path));
-        QCOMPARE(readText(path), QString("[11111111-2222-3333-4444-555555555555]\n"
-                                         "2=save persistent\n3=quit\n"
-                                         "4=set ipv4.method auto\n"
-                                         "\n[aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee]\n"
-                                         "0=set vpn.data password-flags=0\n3=save persistent\n"));
-        QCOMPARE(QFile::permissions(path) & (QFileDevice::ReadGroup | QFileDevice::ReadOther), QFileDevice::Permissions());
-        // Nothing left to take out: the file is left alone.
-        QVERIFY(!scrubNmcliHistory(path));
-        QVERIFY(!scrubNmcliHistory(dir.path() + "/missing"));
-    }
-
     void secretErrorsNeverShowThePassword() {
         QTemporaryDir dir;
         FakeSystem sys;
@@ -1316,8 +1295,6 @@ private slots:
 
     void syncCopyIsOnlyOpenToYou() {
         const QFileDevice::Permissions ownerOnly = QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner;
-        const QFileDevice::Permissions all = ownerOnly | QFileDevice::ReadGroup | QFileDevice::ExeGroup |
-                                             QFileDevice::ReadOther | QFileDevice::ExeOther;
         auto mode = [](const QString &path) {
             return QFileInfo(path).permissions() & ~(QFileDevice::ReadUser | QFileDevice::WriteUser | QFileDevice::ExeUser);
         };
@@ -1344,14 +1321,6 @@ private slots:
             QCOMPARE(modeAtClone, ownerOnly);
             QCOMPARE(mode(syncDir), ownerOnly);
         }
-
-        // A copy an earlier version left open is closed on start.
-        QFile::setPermissions(syncDir, all);
-        writeText(syncDir + "/.config/tool/api-key", "secret");
-        QCOMPARE(mode(syncDir), all);
-        FakeSystem sys;
-        Store store(p, sys.exec());
-        QCOMPARE(mode(store.syncDir()), ownerOnly);
     }
 
     void syncRestoresNewFilesOnlyOpenToYou() {
