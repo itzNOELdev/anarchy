@@ -43,13 +43,10 @@ def command_output(command):
   return completed.returncode, (completed.stdout + completed.stderr).strip()
 
 
-# The same check `dropbox-cli running` makes, without the CLI's inverted exit code.
+# Dropbox runs in its Flatpak's own process namespace, so the pid it writes to
+# ~/.dropbox means nothing out here.
 def daemon_running():
-  try:
-    pid = int((Path.home() / ".dropbox" / "dropbox.pid").read_text())
-    return "dropbox" in Path(f"/proc/{pid}/cmdline").read_text().lower()
-  except (OSError, ValueError):
-    return False
+  return subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "dropbox"], check=False, capture_output=True).returncode == 0
 
 
 def scan_dropbox(path, limit):
