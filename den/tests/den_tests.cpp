@@ -3039,7 +3039,7 @@ private slots:
         QCOMPARE(store.act("agent.accountRename", {"codex", "main", "Work"}), QString());
         QVERIFY(sys.calls.contains("anarchy-agent-account-rename codex main Work"));
         QCOMPARE(store.act("agent.accountCopy", {"me@laptop"}), QString());
-        QVERIFY(launched.last().contains("anarchy-agent-account-copy me@laptop"));
+        QVERIFY(launched.last().contains("'anarchy-agent-account-copy' 'me@laptop'"));
         for (const char *host : {"", "-oProxyCommand=x", "laptop; reboot"})
             QVERIFY(!store.act("agent.accountCopy", {QString(host)}).isEmpty());
 
