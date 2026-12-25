@@ -111,6 +111,7 @@ ComboBox {
                 if (box.filterable) filter.forceActiveFocus()
             })
         }
+        onAboutToHide: if (box.filterable) Qt.callLater(function() { box.forceActiveFocus() })
         contentItem: Column {
             id: menuColumn
             DenField {
