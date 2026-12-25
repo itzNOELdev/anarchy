@@ -37,6 +37,7 @@ submenu. The fields:
 | `label` | Visible row title; defaults to the id |
 | `title` | Header text when the submenu is open; defaults to `label`. Lets a row read "Browser" under Defaults while the open menu says "Default Browser" |
 | `action` | Shell command to run, detached, when selected |
+| `confirm` | `{ "message": …, "button": … }` asks in the menu before the action runs, with Cancel selected. Use it for an action that throws something away |
 | `target` | Existing submenu id to open; makes the row a link |
 | `provider` | Runtime row source for this submenu (see Providers) |
 | `aliases` | Alternate `anarchy menu summon <name>` routes; also searchable |

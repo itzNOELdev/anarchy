@@ -8,6 +8,9 @@ TextInput {
 
   // Sees every key first; whatever it leaves unaccepted is typed here.
   property Item keyHandler: null
+  // An ordinary text box: a caret that shows and moves. Without it the input
+  // is append-only.
+  property bool editable: false
 
   focus: true
   clip: true
@@ -20,7 +23,14 @@ TextInput {
 
   // Append-only: the panel owns Left and Right, so the caret stays hidden at
   // the end. An empty delegate holds it hidden; cursorVisible returns on focus.
-  cursorDelegate: Item {}
-  onCursorPositionChanged: if (cursorPosition !== length) cursorPosition = length
-  onSelectedTextChanged: if (selectedText) deselect()
+  cursorDelegate: Item {
+    Rectangle {
+      visible: root.editable && root.cursorVisible
+      width: 1
+      height: parent.height
+      color: root.color
+    }
+  }
+  onCursorPositionChanged: if (!editable && cursorPosition !== length) cursorPosition = length
+  onSelectedTextChanged: if (!editable && selectedText) deselect()
 }

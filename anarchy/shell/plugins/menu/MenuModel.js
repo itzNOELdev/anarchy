@@ -31,6 +31,7 @@ function normalizeItem(id, raw) {
     target: value.target || "",
     description: value.description || "",
     action: value.action || "",
+    confirm: normalizeConfirm(value.confirm),
     provider: value.provider || "",
     aliases: aliases,
     // Search-only terms: matched by nameSearchText, never by resolveRoute.
@@ -45,6 +46,12 @@ function normalizeItem(id, raw) {
     belowList: value.belowList === true,
     experimental: value.experimental === true
   }
+}
+
+// What to ask before an action runs: { message, button }, or null.
+function normalizeConfirm(value) {
+  if (!value || typeof value.message !== "string" || !value.message) return null
+  return { message: value.message, button: typeof value.button === "string" ? value.button : "" }
 }
 
 function parseMenuJsonc(raw) {
@@ -113,7 +120,7 @@ function mergeMenuSources(defaultItems, userItems) {
   }
 
   if (!nextItems.root) {
-    nextItems.root = { id: "root", parent: "", kind: "menu", icon: "", iconFont: "", label: "Go", title: "", target: "", description: "", aliases: [], searchTerms: [], when: "", checked: "", disabled: "", action: "", provider: "", alt: "", ctrl: "", important: false, localSearch: false, belowList: false, experimental: false }
+    nextItems.root = { id: "root", parent: "", kind: "menu", icon: "", iconFont: "", label: "Go", title: "", target: "", description: "", aliases: [], searchTerms: [], when: "", checked: "", disabled: "", action: "", confirm: null, provider: "", alt: "", ctrl: "", important: false, localSearch: false, belowList: false, experimental: false }
     nextOrder.unshift("root")
   }
   for (var k3 = 0; k3 < nextOrder.length; k3++) nextItems[nextOrder[k3]].order = k3

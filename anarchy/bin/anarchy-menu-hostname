@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# anarchy:summary=Type a new name for this computer into the menu
+# anarchy:hidden=true
+
+set -euo pipefail
+
+glyph=$'\U000f0322'
+old=$(uname -n)
+value=$old
+note=$(anarchy-i18n hostname.hint)
+
+while value=$(anarchy-menu-input "$(anarchy-i18n hostname.title)" --value "$value" --note "$note" --width 420); do
+  [[ $value != "$old" ]] || exit 0
+  status=0
+  error=$(anarchy-setup-hostname "$value" </dev/null 2>&1 >/dev/null) || status=$?
+  if (( status == 0 )); then
+    anarchy-notification-send -g "$glyph" "$(anarchy-i18n hostname.changed "$value")"
+    exit 0
+  elif (( status == 2 )); then
+    note=$error
+  # The password prompt was closed.
+  elif [[ $(uname -n) == "$old" && $error == *[Aa]"uthentication"* || $error == *"Access denied"* ]]; then
+    exit 0
+  else
+    anarchy-notification-send -g "$glyph" "$(anarchy-i18n hostname.failed)" --body-text "$error"
+    exit "$status"
+  fi
+done

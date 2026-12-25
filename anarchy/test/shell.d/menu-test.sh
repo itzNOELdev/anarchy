@@ -33,7 +33,8 @@ const parsed = menu.parseMenuJsonc(`
       "label": "Themes",
       "aliases": "theme",
       "description": "appearance colors",
-      "action": "anarchy-theme-set"
+      "action": "anarchy-theme-set",
+      "confirm": { "message": "Sure?" }
     },
   },
 }
@@ -53,6 +54,7 @@ assertDeepEqual(
     target: '',
     description: 'appearance colors',
     action: 'anarchy-theme-set',
+    confirm: { message: 'Sure?', button: '' },
     provider: '',
     aliases: ['theme'],
     searchTerms: [],
@@ -744,11 +746,13 @@ jq -e '
 pass "anarchy-menu-select omits unset dimensions and keeps selected empty"
 
 input_answer=$(PATH="$select_tmp/bin:$PATH" PAYLOAD_OUT="$select_tmp/input.json" FAKE_ANSWER="15" \
-  "$ROOT/bin/anarchy-menu-input" "Reminder (æøå)" --width 0400)
+  "$ROOT/bin/anarchy-menu-input" "Reminder (æøå)" --value "1 \"2\"" --note "Minutes" --width 0400)
 [[ $input_answer == "15" ]] || fail "anarchy-menu-input returns the entered value" "$input_answer"
 jq -e '
   .mode == "input"
   and .prompt == "Reminder (æøå)"
+  and .value == "1 \"2\""
+  and .note == "Minutes"
   and .width == 400
 ' "$select_tmp/input.json" >/dev/null || fail "anarchy-menu-input builds the expected JSON payload" "$(cat "$select_tmp/input.json")"
 pass "anarchy-menu-input builds the expected JSON payload"

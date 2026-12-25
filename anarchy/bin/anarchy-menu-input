@@ -3,7 +3,7 @@
 # anarchy:summary=Prompt for text input from a menu
 # anarchy:group=menu
 # anarchy:name=input
-# anarchy:args=prompt [menu args...]
+# anarchy:args=prompt [--value <text>] [--note <text>] [--width <pixels>]
 # anarchy:examples=anarchy menu input Reminder|anarchy-menu-input "Reminder in minutes" --width 400
 
 set -euo pipefail
@@ -14,6 +14,8 @@ if (( $# > 0 )); then
 fi
 
 menu_width=""
+value=""
+note=""
 
 while (( $# > 0 )); do
   case "$1" in
@@ -28,6 +30,18 @@ while (( $# > 0 )); do
         exit 1
       fi
       menu_width="$1"
+      ;;
+    --value | --note)
+      if (( $# < 2 )); then
+        echo "anarchy-menu-input: $1 requires a value" >&2
+        exit 1
+      fi
+      if [[ $1 == "--value" ]]; then
+        value=$2
+      else
+        note=$2
+      fi
+      shift
       ;;
     *)
       echo "anarchy-menu-input: unknown option: $1" >&2
@@ -48,6 +62,8 @@ payload=$(jq -nc \
   --arg selectionFile "$selection_file" \
   --arg doneFile "$done_file" \
   --arg width "$menu_width" \
+  --arg value "$value" \
+  --arg note "$note" \
   '
     {
       mode: "input",
@@ -55,6 +71,8 @@ payload=$(jq -nc \
       selectionFile: $selectionFile,
       doneFile: $doneFile
     }
+    + (if ($value | length) > 0 then { value: $value } else {} end)
+    + (if ($note | length) > 0 then { note: $note } else {} end)
     + (if ($width | length) > 0 then { width: ($width | tonumber? // 0 | trunc) } else {} end)
   ')
 

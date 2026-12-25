@@ -68,6 +68,8 @@ Item {
   property string mode: "menu"
   readonly property bool dmenuActive: mode === "select" || mode === "input" || mode === "keybindings"
   property string dmenuPrompt: ""
+  // The line under a text box: what to type, or what was wrong with it.
+  property string dmenuNote: ""
   property var dmenuOptions: []
   property string keybindingsRaw: ""
   property var keybindingsEntries: []
@@ -107,11 +109,11 @@ Item {
   // Shared application engine (entries, hidden filters, icons, launch,
   // removal), owned by the shell and also used by the standalone launcher.
   readonly property var appLibrary: root.shell ? root.shell.appLibrary : null
-  property bool deleteConfirmOpen: false
-  property var deleteTarget: null
+  property bool confirmOpen: false
+  property var confirmTarget: null
   onOpenedChanged: {
     heldModifiers = 0
-    if (!opened) { deleteConfirmOpen = false; deleteTarget = null }
+    if (!opened) { confirmOpen = false; confirmTarget = null }
   }
   // Bound to the central [menu] section in shell.toml via Commons.Color.qml.
   // Each color already includes its alpha companion (composed in the
@@ -145,8 +147,9 @@ Item {
   // Once frozen, the card keeps its size whatever a search or a submenu holds.
   property int visibleRowsHeight: panel.frozenRowsHeight >= 0 ? panel.frozenRowsHeight
     : root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
+  readonly property int inputNoteHeight: mode === "input" && dmenuNote ? contentSpacing + inputNote.implicitHeight : 0
   property int cardHeight: root.dmenuActive
-    ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? 0 : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
+    ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? inputNoteHeight : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
     : Math.min(contentMargin * 2 + headerHeight + contentSpacing + visibleRowsHeight, panel.height - Style.gapsOut * 2)
 
   function finishRequest(selection) {
@@ -870,7 +873,7 @@ Item {
   }
 
   function activateIndex(index, fromPointer) {
-    if (root.deleteConfirmOpen) return
+    if (root.confirmOpen) return
     if (root.dmenuActive) {
       if (root.mode === "input") {
         root.applyDmenuSelection(root.filterText)
@@ -920,8 +923,11 @@ Item {
       if (root.appLibrary) root.appLibrary.launch(appId, label)
     } else {
       var variant = root.heldVariantFor(row.itemId)
-      if (variant) root.applySelected(variant.id, variant.action)
-      else root.applySelected(row.itemId, row.action)
+      var id = variant ? variant.id : row.itemId
+      var action = variant ? variant.action : row.action
+      var entry = root.item(id)
+      if (entry && entry.confirm) root.requestConfirm(entry)
+      else root.applySelected(id, action)
     }
   }
 
@@ -937,31 +943,42 @@ Item {
     return null
   }
 
+  // Cancel is what Enter picks, so a second press can't run the action.
+  function requestConfirm(entry) {
+    root.confirmTarget = { id: entry.id, action: entry.action, message: entry.confirm.message, button: entry.confirm.button }
+    confirmDialog.selectedIndex = 0
+    root.confirmOpen = true
+  }
+
   function requestDeleteSelected() {
     if (!root.cursorActive || root.selectedIndex < 0 || root.selectedIndex >= displayModel.count) return
     var row = displayModel.get(root.selectedIndex)
     if (!row || row.kind !== "app") return
-    root.deleteTarget = { appId: row.appId, label: row.label }
-    deleteConfirm.selectedIndex = 1
-    root.deleteConfirmOpen = true
+    root.confirmTarget = { appId: row.appId, label: row.label }
+    confirmDialog.selectedIndex = 1
+    root.confirmOpen = true
   }
 
-  function cancelDelete() {
-    root.deleteConfirmOpen = false
-    root.deleteTarget = null
-    deleteConfirm.selectedIndex = 1
+  function cancelConfirm() {
+    root.confirmOpen = false
+    root.confirmTarget = null
+    confirmDialog.selectedIndex = 1
     root.disarmPointer()
     Qt.callLater(function() { filterInput.forceActiveFocus() })
   }
 
-  function confirmDelete() {
-    var target = root.deleteTarget
-    root.deleteConfirmOpen = false
-    root.deleteTarget = null
+  function acceptConfirm() {
+    var target = root.confirmTarget
+    root.confirmOpen = false
+    root.confirmTarget = null
     if (!target) return
+    if (target.action) {
+      root.applySelected(target.id, target.action)
+      return
+    }
     // The menu stays open: the app drops out of the list once it is gone, and
     // only an uninstall that needs a terminal closes it.
-    deleteConfirm.selectedIndex = 1
+    confirmDialog.selectedIndex = 1
     root.disarmPointer()
     Qt.callLater(function() { filterInput.forceActiveFocus() })
     if (root.appLibrary) root.appLibrary.remove(target.appId, target.label)
@@ -1017,6 +1034,7 @@ Item {
     requestSerial += 1
     mode = payload.mode === "input" ? "input" : "select"
     dmenuPrompt = String(payload.prompt || (mode === "input" ? Commons.I18n.t("menu.inputPrompt") : Commons.I18n.t("menu.selectPrompt")))
+    dmenuNote = mode === "input" ? String(payload.note || "") : ""
     dmenuOptions = Array.isArray(payload.options) ? payload.options : []
     dmenuMultiple = mode === "select" && payload.multiple === true
     dmenuOnChange = dmenuMultiple && Array.isArray(payload.onChange)
@@ -1033,7 +1051,7 @@ Item {
     dmenuMaxHeight = Math.max(0, Number(payload.maxHeight || 0))
     activeMenu = "root"
     navStack = []
-    filterText = ""
+    filterText = mode === "input" ? String(payload.value || "") : ""
     selectedIndex = 0
     cursorActive = mode !== "input"
     root.disarmPointer()
@@ -1109,6 +1127,11 @@ Item {
     // a leaf, e.g. `anarchy menu summon screenrecord-stop`), run it directly
     // instead of opening an action with no children.
     if (entry && entry.kind === "action" && entry.action) {
+      if (entry.confirm) {
+        root.openExistingMenu(entry.parent)
+        root.requestConfirm(entry)
+        return "ok"
+      }
       root.cancel()
       root.runAction(entry.action)
       return "ok"
@@ -1454,7 +1477,7 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.BackButton
         onClicked: function(mouse) {
-          if (!root.deleteConfirmOpen && (mouse.button === Qt.RightButton || mouse.button === Qt.BackButton)) {
+          if (!root.confirmOpen && (mouse.button === Qt.RightButton || mouse.button === Qt.BackButton)) {
             root.goBack()
           }
         }
@@ -1463,7 +1486,7 @@ Item {
       Item {
         id: keyCatcher
         anchors.fill: parent
-        z: deleteConfirm.visible ? 20 : 0
+        z: confirmDialog.visible ? 20 : 0
 
         // Focus is on filterInput, which forwards every key here first.
         Keys.onReleased: function(event) {
@@ -1477,10 +1500,22 @@ Item {
             | (event.key === Qt.Key_Alt ? Qt.AltModifier : 0)
             | (event.key === Qt.Key_Control ? Qt.ControlModifier : 0)
 
-          if (root.deleteConfirmOpen) {
+          if (root.confirmOpen) {
             // Swallow the rest too, or it would type into the search line behind the dialog.
-            deleteConfirm.handleKey(event)
+            confirmDialog.handleKey(event)
             event.accepted = true
+            return
+          }
+
+          // A text box: every other key is the input's own.
+          if (root.mode === "input") {
+            if (event.key === Qt.Key_Escape) {
+              root.cancel()
+              event.accepted = true
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+              root.applyDmenuSelection(root.filterText)
+              event.accepted = true
+            }
             return
           }
 
@@ -1511,8 +1546,7 @@ Item {
             event.accepted = true
           } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || Util.readingKey(event) === Qt.Key_Right) {
             if (root.dmenuActive) {
-              if (root.mode === "input") root.applyDmenuSelection(root.filterText)
-              else if (displayModel.count > 0) root.activateIndex(root.cursorActive ? root.selectedIndex : 0)
+              if (displayModel.count > 0) root.activateIndex(root.cursorActive ? root.selectedIndex : 0)
             } else if (root.cursorActive) root.activateIndex(root.selectedIndex)
             else root.settleCursor()
             event.accepted = true
@@ -1520,13 +1554,15 @@ Item {
         }
 
         ConfirmDialog {
-          id: deleteConfirm
+          id: confirmDialog
 
           anchors.fill: parent
-          opened: root.deleteConfirmOpen
+          opened: root.confirmOpen
           z: 10
-          message: Commons.I18n.t("common.uninstallConfirm").arg((root.deleteTarget && root.deleteTarget.label) || "")
-          confirmText: Commons.I18n.t("common.uninstall")
+          message: (root.confirmTarget && root.confirmTarget.message)
+            || Commons.I18n.t("common.uninstallConfirm").arg((root.confirmTarget && root.confirmTarget.label) || "")
+          confirmText: root.confirmTarget && root.confirmTarget.action
+            ? (root.confirmTarget.button || Commons.I18n.t("common.confirm")) : Commons.I18n.t("common.uninstall")
           background: root.background
           foreground: root.foreground
           scrim: root.scrim
@@ -1534,8 +1570,8 @@ Item {
           selectedText: root.selectedText
           fontFamily: root.fontFamily
           cornerRadius: root.cornerRadius
-          onCanceled: root.cancelDelete()
-          onConfirmed: root.confirmDelete()
+          onCanceled: root.cancelConfirm()
+          onConfirmed: root.acceptConfirm()
         }
       }
 
@@ -1556,7 +1592,7 @@ Item {
           PanelActionButton {
             id: backButton
             visible: root.activeMenu !== "root"
-            enabled: !root.deleteConfirmOpen
+            enabled: !root.confirmOpen
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             iconText: "←"
@@ -1575,8 +1611,9 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             keyHandler: keyCatcher
+            editable: root.mode === "input"
             // Input-method commits bypass key handling, so the dialog has to refuse them here.
-            readOnly: root.deleteConfirmOpen
+            readOnly: root.confirmOpen
             color: root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.heading
@@ -1596,6 +1633,19 @@ Item {
             elide: Text.ElideRight
           }
 
+        }
+
+        Text {
+          id: inputNote
+          textFormat: Text.PlainText
+          visible: root.mode === "input" && text !== ""
+          width: parent.width
+          text: root.dmenuNote
+          color: root.foreground
+          opacity: 0.58
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.caption
+          wrapMode: Text.Wrap
         }
 
         Item {
@@ -1821,7 +1871,7 @@ Item {
 
               PanelActionButton {
                 id: uninstallButton
-                visible: row.isApp && !row.disabled && row.hasCursor && rowHover.hovered && !root.deleteConfirmOpen
+                visible: row.isApp && !row.disabled && row.hasCursor && rowHover.hovered && !root.confirmOpen
                 anchors.right: parent.right
                 anchors.rightMargin: root.rowReservedBorderRight + Style.space(8)
                 anchors.verticalCenter: parent.verticalCenter

@@ -308,8 +308,8 @@
   "setup.network.dns.cloudflare": {"icon":"󰅟","label":"Cloudflare","when":"anarchy-region-global","checked":"[[ \"$(anarchy-dns)\" == \"Cloudflare\" ]]","action":"anarchy-dns Cloudflare"},
   "setup.network.dns.google": {"icon":"󰊭","label":"Google","when":"anarchy-region-global","checked":"[[ \"$(anarchy-dns)\" == \"Google\" ]]","action":"anarchy-dns Google"},
   "setup.network.dns.alidns": {"icon":"󰖟","label":"AliDNS","when":"anarchy-region-cn","checked":"[[ \"$(anarchy-dns)\" == \"AliDNS\" ]]","action":"anarchy-dns AliDNS"},
-  "setup.network.dns.custom": {"icon":"","label":"Custom","checked":"[[ \"$(anarchy-dns)\" == \"Custom\" ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-dns Custom'"},
-  "setup.network.hostname": {"icon":"󰌢","label":"Hostname","action":"anarchy-launch-floating-terminal-with-presentation anarchy-setup-hostname"},
+  "setup.network.dns.custom": {"icon":"","label":"Custom","checked":"[[ \"$(anarchy-dns)\" == \"Custom\" ]]","action":"anarchy-menu-dns"},
+  "setup.network.hostname": {"icon":"󰌢","label":"Hostname","action":"anarchy-menu-hostname"},
   "setup.network.qr": {"icon":"󰐲","label":"QR Code","aliases":["wifi-qr"],"when":"anarchy-network-wifi-connected","action":"anarchy-shell shell summon anarchy.wifiqr"},
 
   // Install

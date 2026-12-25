@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# anarchy:summary=Type custom DNS servers into the menu
+# anarchy:hidden=true
+
+set -euo pipefail
+
+glyph=$'\U000f01d6'
+value=$(anarchy-dns --servers)
+note=$(anarchy-i18n dns.serversHint)
+
+while value=$(anarchy-menu-input "$(anarchy-i18n dns.servers)" --value "$value" --note "$note" --width 420); do
+  status=0
+  error=$(anarchy-dns Custom "$value" 2>&1 >/dev/null) || status=$?
+  case $status in
+    0)
+      anarchy-notification-send -g "$glyph" "$(anarchy-i18n dns.changed)" --body-text "$(anarchy-dns --servers)"
+      exit 0
+      ;;
+    # Something that isn't an address: ask again, with what was typed.
+    2) note=$error ;;
+    # The password prompt was closed.
+    126 | 127) exit 0 ;;
+    *)
+      anarchy-notification-send -g "$glyph" "$(anarchy-i18n dns.failed)" --body-text "$error"
+      exit "$status"
+      ;;
+  esac
+done
