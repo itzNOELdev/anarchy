@@ -1838,7 +1838,10 @@ Item {
               place: service.placements[model.key]
                      || ({ y: 0, scale: 1, opacity: 0, z: 1, front: false, hidden: true })
               hovered: service.keyboardMode ? service.keyboardKey === model.key : service.hoverKey === model.key
-              showActions: service.showActions(place.front, expanded, hovered)
+              // On its own, as showing the buttons resizes the card, which gives
+              // it a new place that is in front as before.
+              readonly property bool inFront: place.front
+              showActions: service.showActions(inFront, expanded, hovered)
               selected: service.keyboardMode && service.keyboardKey === model.key
               actions: service.actionsOf(model.key, service.refsRevision)
               hoverX: service.hoverX
