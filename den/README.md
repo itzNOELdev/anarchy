@@ -7,9 +7,9 @@ on [Anarchy](https://github.com/itzNOELdev/anarchy), laid out like a desktop set
 drawn like the Anarchy shell's own panels, in the current theme's colors and
 monospace font.
 
-- **23 panes**, from Wi-Fi, sound, and power to the keyboard, printers, and
-  the firewall, with a search that lists the matching pages and apps in every
-  pane and outlines the setting it found.
+- **26 panes**, from Wi-Fi, Ethernet, sound, and power to coding agents, the
+  camera, keyboard, printers, and the firewall, with a search that lists the
+  matching pages and apps in every pane and outlines the setting it found.
 - **Multiple displays**: drag displays into place edge to edge, identify
   which is which, pick the main display, mirror one onto another, choose
   which workspaces open where, and set adaptive sync, 10-bit color, and HDR.
@@ -37,16 +37,17 @@ monospace font.
 
 | Pane | What's in it |
 | --- | --- |
-| Wi-Fi | Networks, hidden networks, DNS servers, Wi-Fi band |
-| Bluetooth, VPN | Pairing; WireGuard and OpenVPN connections (import, sign in, install support) |
-| Power | Battery health, charge cycles, and charge limit; power mode now, on the adapter, and on battery |
+| Wi-Fi, Ethernet | Networks, hidden networks, DNS servers, Wi-Fi band; wired status, DHCP, a static IPv4 address, saved profiles |
+| Bluetooth, VPN | Pairing; Tailscale, WireGuard and OpenVPN connections (import, sign in) |
+| Power | Battery health, charge cycles, charge limit, and a usage test; power mode now, on the adapter, and on battery |
 | General | About and software updates, number and date formats, edition, time zone and clock, default apps and file types, where screenshots and recordings go, login items, web apps, hooks (your scripts that run after an update or a theme change), Sync, hardware check and troubleshooting, changes and backup |
 | Apps | Everything Anarchy's Install and Remove menus offer (browsers, AI apps, coding agents, CLI tools, services, editors, terminals, games, dev environments, dictation, package pickers), with what's installed, so those menus can stay hidden; AppImages, added to the app launcher with their own icons and updated from where their makers publish them |
+| Agents | Claude, Codex, Grok, and Gemini accounts: switching, adding, and copying them to another computer, and when to warn that one is running out; the `AGENTS.md` instructions they share |
 | Appearance | Theme gallery, icon sets, installing and removing themes and icon sets, corners or a radius of your own, transparency, animations, shadows, which apps follow the theme, text size, spacing, font |
-| Desktop & Dock, Bar, Anarchy Menu, Plugins | Dock visibility, background, position, and pinned apps, window layout and gaps, full screen desktop, window rules, focus and the pointer; the bar's widgets, their order, and each widget's own options (the clock, weather and its place, indicators, agents, and any plugin's), the bar's size and opacity; hiding parts of the Anarchy menu, your own menu items, and every Settings page as a submenu under Settings in the menu (and in its search); shell plugins and updates |
-| Displays, Wallpaper | Arranging displays by dragging them edge to edge, identifying which is which, the main display, mirroring, which workspaces open on which display; resolution, refresh, scale, rotation, adaptive sync, 10-bit color and HDR, remembered per monitor whichever port it is plugged into; Night Shift and its schedule; wallpapers and adding your own |
-| Notifications, Sound | Do Not Disturb, crash reports; output and input devices and volume |
-| Lock Screen, Login & Security, Firewall | Idle times; password, fingerprint, security keys, passwordless login, Secure Boot; firewalld on/off and open ports |
+| Desktop & Dock, Bar, Anarchy Menu, Plugins | Dock visibility, background, position, and pinned apps, window layout and gaps, full screen desktop, window rules, focus and the pointer; which bar is used, the bar's widgets, their order, and each widget's own options (the clock, weather and its place, indicators, agents, and any plugin's), the bar's size and opacity; hiding parts of the Anarchy menu, your own menu items, and every Settings page as a submenu under Settings in the menu (and in its search); shell plugins and updates |
+| Displays, Wallpaper | Arranging displays by dragging them edge to edge, identifying which is which, the main display, mirroring, which workspaces open on which display; resolution, refresh, scale, rotation, brightness, adaptive sync, 10-bit color and HDR, remembered per monitor whichever port it is plugged into; Night Shift and its schedule; wallpapers and adding your own |
+| Notifications, Sound, Camera | Do Not Disturb, crash reports; output and input devices and volume, laptop speaker tuning, the Shure MV7+ microphone's own settings; the webcam's privacy switch, laptop camera tuning, and its picture |
+| Lock Screen, Login & Security, Firewall | Idle times; password, fingerprint, security keys, the SSH server and agent, SSH keys on GitHub; firewalld on/off and open ports |
 | Keyboard, Mouse, Printers | Repeat, layouts and their variants, keyboard model, special keys, top row keys, backlight, a shortcut editor; pointer and trackpad gestures; printers |
 
 ## Getting to a page

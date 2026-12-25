@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -133,18 +134,28 @@ private:
 
     bool flag(const QString &relative) const;
 
-    // extras.cpp: VPN connections, shell plugins, the bar's layout.
+    // extras.cpp: VPN connections, Ethernet, Tailscale, shell plugins, the bar's layout.
     QVariant listConfigFiles() const;
     QVariant listVpn();
+    QVariant listEthernet();
     QVariant listPlugins();
     QVariant listPluginUpdates();
     QVariant listBar();
     QString actVpn(const QString &action, const QVariantList &args);
+    QString actTailscale(const QString &action, const QVariantList &args);
+    QString actEthernet(const QString &action, const QVariantList &args);
     QString actPlugin(const QString &action, const QVariantList &args);
     QString actBar(const QString &action, const QVariantList &args);
     QString pluginDir(const QString &id) const;
     QHash<QString, QJsonObject> manifests() const;
     void waitForShellWrite(const QDateTime &before);
+
+    // agents.cpp: coding agent accounts, camera, speaker tuning, and the MV7+.
+    QJsonObject deviceStatus(const QString &command);
+    QString deviceSet(const QString &command, const QStringList &args);
+    void buildAgents();
+    QVariant listAgents(const QString &name);
+    QString actAgents(const QString &action, const QVariantList &args);
 
     // features.cpp: apps, shortcuts, login items, rules, Night Shift, network
     // and power details, firewall, printers, storage, export and import.
@@ -267,6 +278,8 @@ private:
     std::function<bool(const QString &, const QStringList &)> m_launch;
     QList<Setting> m_settings;
     mutable QMutex m_stateLock;
+    QMutex m_deviceLock;
+    QHash<QString, std::pair<QElapsedTimer, QJsonObject>> m_deviceStatus;
     // The last update check's findings, for appimage.update.
     QMutex m_appImageLock;
     QHash<QString, QVariantMap> m_appImageUpdates;

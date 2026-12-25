@@ -79,6 +79,13 @@ SettingsPage {
         InfoRow { label: qsTr("Kernel"); value: page.about.kernel || "" }
         InfoRow { label: qsTr("Up for"); value: page.about.uptimeSeconds ? page.duration(page.about.uptimeSeconds) : "" }
         ButtonRow {
+            visible: page.about.hasWindowsKey === true
+            label: qsTr("Windows product key")
+            sublabel: qsTr("OEM key stored in this computer's firmware")
+            text: qsTr("Show Key…")
+            onClicked: backend.act("windows.key", [])
+        }
+        ButtonRow {
             label: qsTr("Anarchy's own About screen")
             text: qsTr("Open")
             onClicked: backend.act("about.open", [])

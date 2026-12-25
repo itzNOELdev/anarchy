@@ -161,7 +161,11 @@ QVariant Store::listSystem(const QString &name) {
             {"docker", !QStandardPaths::findExecutable("docker").isEmpty()},
             {"dockerSudoless", dockerSudoless},
             {"dockerAfterRestart", dockerSudoless != sessionHasDocker},
-            {"passwordlessSudo", run("anarchy-sudo-passwordless", {"--active"}, 5000).ok()}};
+            {"passwordlessSudo", run("anarchy-sudo-passwordless", {"--active"}, 5000).ok()},
+            {"tpmHardware", run("anarchy-hw-tpm2", {}).ok()},
+            {"sshTpmAgent", run("anarchy-security-ssh-agent", {"--active"}, 5000).ok()},
+            {"githubAuth", run("anarchy-authenticated-github", {}, 5000).ok()},
+            {"sshSyncActive", run("anarchy-security-ssh-sync", {"--active"}, 5000).ok()}};
     }
     if (name == "system") {
         bool gameExtras = false;
@@ -178,6 +182,8 @@ QVariant Store::listSystem(const QString &name) {
             {"themeExtras", run("anarchy-theme-extras", {}).ok()},
             {"iconExtras", run("anarchy-icons-extras", {}).ok()},
             {"gameExtras", gameExtras},
+            {"herdr", !QStandardPaths::findExecutable("herdr").isEmpty()},
+            {"chromium", !QStandardPaths::findExecutable("chromium").isEmpty()},
             {"region", region.isEmpty() ? QStringLiteral("global") : region}};
     }
     if (name == "hardware") {
@@ -280,11 +286,16 @@ QStringList Store::terminalCommand(const QString &id) {
         {"dockerRemove", {"anarchy-security-sudoless-docker", "--disable"}},
         {"sudoPasswordless", {"anarchy-sudo-passwordless"}},
         {"sudoPasswordlessOff", {"anarchy-sudo-passwordless", "--disable"}},
+        {"sshSwitchTpm", {"bash", "-c", "anarchy-security-ssh-agent && anarchy-security-ssh-key"}},
+        {"sshPublish", {"anarchy-security-ssh-publish"}},
+        {"sshRevoke", {"anarchy-security-ssh-revoke"}},
+        {"sshSync", {"anarchy-security-ssh-sync"}},
         {"gitSetup", {"anarchy-setup-git"}},
         {"githubLogin", {"gh", "auth", "login", "--web", "--git-protocol", "https"}},
         {"themeUpdate", {"anarchy-theme-update"}},
         {"iconsUpdate", {"anarchy-icons-update"}},
         {"gamesUpdate", {"anarchy-games-vibes-update"}},
+        {"miseUpdate", {"anarchy-update-mise"}},
         {"timeSync", {"anarchy-update-time"}},
         {"restartAudio", {"anarchy-restart-audio"}},
         {"restartWifi", {"anarchy-restart-wifi"}},
@@ -295,7 +306,12 @@ QStringList Store::terminalCommand(const QString &id) {
         {"refreshDock", {"anarchy-refresh-dock"}},
         {"refreshHyprsunset", {"anarchy-refresh-hyprsunset"}},
         {"refreshTmux", {"anarchy-refresh-tmux"}},
+        {"refreshHerdr", {"anarchy-refresh-herdr"}},
+        {"refreshChromium", {"anarchy-refresh-chromium"}},
         {"rollcall", {"anarchy-rollcall"}},
+        {"batteryUsage", {"anarchy-battery-usage"}},
+        {"voxtypeConfig", {"anarchy-voxtype-config"}},
+        {"voxtypeModel", {"anarchy-voxtype-model"}},
         {"hybridGpu", {"anarchy-toggle-hybrid-gpu"}},
         {"sshAgentRemove", {"anarchy-security-ssh-agent", "--disable"}},
     };

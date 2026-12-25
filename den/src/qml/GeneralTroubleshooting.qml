@@ -64,14 +64,17 @@ SettingsPage {
         footer: qsTr("Puts a config back the way Anarchy ships it, after saving yours as a backup beside it. Settings' own changes come back on their own.")
         Repeater {
             model: [
-                { label: qsTr("Hyprland"), detail: qsTr("Keybindings, monitors, input, and look in ~/.config/hypr"), launch: "refreshHyprland" },
-                { label: qsTr("The bar and shell"), detail: qsTr("shell.json: the bar's layout, plugins, and idle times"), launch: "refreshShell" },
-                { label: qsTr("Dock"), detail: qsTr("Pinned apps, position, and visibility"), launch: "refreshDock" },
-                { label: qsTr("Night Shift"), detail: qsTr("hyprsunset.conf"), launch: "refreshHyprsunset" },
-                { label: qsTr("Tmux"), detail: qsTr("~/.config/tmux"), launch: "refreshTmux" }
+                { label: qsTr("Hyprland"), detail: qsTr("Keybindings, monitors, input, and look in ~/.config/hypr"), launch: "refreshHyprland", show: true },
+                { label: qsTr("The bar and shell"), detail: qsTr("shell.json: the bar's layout, plugins, and idle times"), launch: "refreshShell", show: true },
+                { label: qsTr("Dock"), detail: qsTr("Pinned apps, position, and visibility"), launch: "refreshDock", show: true },
+                { label: qsTr("Night Shift"), detail: qsTr("hyprsunset.conf"), launch: "refreshHyprsunset", show: true },
+                { label: qsTr("Tmux"), detail: qsTr("~/.config/tmux"), launch: "refreshTmux", show: true },
+                { label: "Herdr", detail: qsTr("~/.config/herdr"), launch: "refreshHerdr", show: page.sys.herdr === true },
+                { label: qsTr("Chromium flags"), detail: qsTr("~/.config/chromium-flags.conf"), launch: "refreshChromium", show: page.sys.chromium === true }
             ]
             delegate: ButtonRow {
                 required property var modelData
+                visible: modelData.show
                 label: modelData.label
                 sublabel: modelData.detail
                 text: qsTr("Reset…")

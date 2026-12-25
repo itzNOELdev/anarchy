@@ -520,7 +520,21 @@ void Store::build() {
         d.label = out ? "Output device" : "Input device";
         d.choicesList = out ? "sinks" : "sources";
         d.read = [this, noun] { return QVariant(output("pactl", {"get-default-" + noun})); };
-        d.write = [this, noun](const QVariant &v) { return runOk("pactl", {"set-default-" + noun, v.toString()}); };
+        d.write = [this, kind, noun](const QVariant &v) {
+            const QString target = v.toString();
+            QString nodeId;
+            for (const QJsonValue &entry : QJsonDocument::fromJson(run("pactl", {"-f", "json", "list", noun + "s"}).out).array()) {
+                const QJsonObject o = entry.toObject();
+                if (o.value("name").toString() == target) {
+                    nodeId = o.value("properties").toObject().value("object.id").toString();
+                    break;
+                }
+            }
+            // Anarchy's helper also moves what is already playing.
+            if (!nodeId.isEmpty())
+                return runOk("anarchy-audio-" + kind + "-set-default", {nodeId, target}, 10000);
+            return runOk("pactl", {"set-default-" + noun, target});
+        };
         add(d);
 
         Setting vol;
@@ -934,18 +948,20 @@ void Store::build() {
 
     buildMore();
     buildAnarchy();
+    buildAgents();
 }
 
 // --- Lists --------------------------------------------------------------------------------
 
 QStringList Store::listNames() const {
-    return {"capabilities", "about", "battery", "updates", "wifi", "wifiScan", "bluetooth", "sinks", "sources", "monitors",
+    return {"capabilities", "about", "battery", "updates", "wifi", "wifiScan", "ethernet", "bluetooth", "sinks", "sources", "monitors",
             "themes", "iconSets", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "menuSearch",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles",
-            "hooks", "keyboardModels", "keyboardVariants", "weather", "editors"};
+            "hooks", "keyboardModels", "keyboardVariants", "weather", "editors",
+            "agentAccounts", "agentInfo", "camera", "audioExtras"};
 }
 
 static QVariantList pactlDevices(const QByteArray &json, const QString &defaultName, bool skipMonitors) {
@@ -996,6 +1012,8 @@ const ConfigFile configFiles[] = {
     {"foot", false, "foot/foot.ini"},
     {"gitconfig", true, ".gitconfig"},
     {"xcompose", true, ".XCompose"},
+    {"camera", false, "anarchy/camera.conf"},
+    {"agents", true, ".agents/AGENTS.md"},
 };
 } // namespace
 
@@ -1054,9 +1072,11 @@ QVariant Store::list(const QString &name) {
             }
         }
         return entry({{"wifi", devices.split('\n').contains("wifi")},
+                      {"ethernet", devices.split('\n').contains("ethernet")},
                       {"bluetooth", !QDir("/sys/class/bluetooth").entryList(QDir::NoDotAndDotDot | QDir::AllEntries).isEmpty()},
                       {"backlight", !QDir("/sys/class/backlight").entryList(QDir::NoDotAndDotDot | QDir::AllEntries).isEmpty()},
                       {"battery", !systemBatteryDir().isEmpty()},
+                      {"camera", run("anarchy-hw-webcam", {}).ok()},
                       {"touchpad", touchpad}, {"hyprland", m_paths.hyprland}});
     }
     if (name == "about") {
@@ -1086,6 +1106,7 @@ QVariant Store::list(const QString &name) {
         const QString product = readFile("/sys/class/dmi/id/product_name").trimmed();
         const double uptime = readFile("/proc/uptime").section(' ', 0, 0).toDouble();
         return entry({{"anarchy", output("anarchy-version", {})}, {"channel", output("anarchy-channel-current", {})},
+                      {"hasWindowsKey", QFileInfo::exists("/sys/firmware/acpi/tables/MSDM")},
                       {"hostname", QSysInfo::machineHostName()}, {"kernel", QSysInfo::kernelVersion()},
                       {"os", QSysInfo::prettyProductName()}, {"model", (vendor + " " + product).simplified()},
                       {"cpu", cpu}, {"gpu", gpus.join(", ")}, {"memoryGb", memoryGb},
@@ -1336,6 +1357,18 @@ QVariant Store::list(const QString &name) {
         return defaultsFor(name.section(':', 1));
     if (name == "vpn")
         return listVpn();
+    if (name == "ethernet")
+        return listEthernet();
+    if (QStringList{"agentAccounts", "agentInfo", "camera", "audioExtras"}.contains(name))
+        return listAgents(name);
+    if (name.startsWith("monitorBrightness:")) {
+        const QString mon = name.section(':', 1);
+        if (!Hypr::validMonitorName(mon))
+            return QVariantMap{{"supported", false}};
+        const ProcResult r = run("anarchy-brightness-display", {"--monitor", mon}, 5000);
+        const int pct = r.ok() ? parsePercent(r.text().contains('%') ? r.text() : r.text() + "%") : -1;
+        return QVariantMap{{"supported", pct >= 0}, {"value", pct}, {"monitor", mon}};
+    }
     if (name == "plugins")
         return listPlugins();
     if (name == "pluginUpdates")
@@ -1372,6 +1405,8 @@ QString Store::launchInTerminal(const QString &id) {
         {"drivePassword", {"anarchy-drive-password"}},
         {"inputMethods", {"anarchy-setup-input"}},
         {"firmware", {"anarchy-update-firmware"}},
+        {"installTailscale", {"anarchy-software", "install", "tailscale"}},
+        {"removeTailscale", {"anarchy-software", "remove", "tailscale"}},
     };
     // The dev channel is for working on Anarchy itself and is left to the CLI.
     if (id.startsWith("channel:")) {
@@ -1691,6 +1726,19 @@ QString Store::act(const QString &action, const QVariantList &args) {
     }
     if (action.startsWith("vpn."))
         return actVpn(action, args);
+    if (action.startsWith("tailscale."))
+        return actTailscale(action, args);
+    if (action.startsWith("ethernet."))
+        return actEthernet(action, args);
+    if (action.startsWith("agent.") || action.startsWith("camera."))
+        return actAgents(action, args);
+    if (action == "display.monitorBrightness") {
+        const QString mon = args.value(0).toString();
+        if (!Hypr::validMonitorName(mon))
+            return tr("Unknown display %1").arg(mon);
+        const int pct = qBound(1, args.value(1).toInt(), 100);
+        return runOk("anarchy-brightness-display", {"--no-osd", "--monitor", mon, QString::number(pct) + "%"}, 10000);
+    }
     if (action.startsWith("plugin.") && action != "plugin.clone")
         return actPlugin(action, args);
     if (action == "bar.setOption" || action == "weather.location" || action == "folder.choose"
@@ -1772,6 +1820,10 @@ QString Store::act(const QString &action, const QVariantList &args) {
         return runOk("anarchy-system-lock", {}, 5000);
     if (action == "system.firmware")
         return runOk("anarchy-system", {"firmware"}, 10000);
+    if (action == "theme.refresh")
+        return runOk("anarchy-theme-refresh", {}, 60000);
+    if (action == "windows.key")
+        return launchTerminal({"anarchy-windows-key"});
     if (action == "notifications.test")
         return runOk("anarchy-notification-send", {"-g", "󰂚", "Settings", "This is how notifications look."}, 5000);
     if (action == "about.open")

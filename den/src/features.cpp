@@ -947,6 +947,8 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             return tr("Unknown app %1").arg(a0);
         return runOk("anarchy-dock", {action == "dock.pin" ? "pin" : "unpin", a0});
     }
+    if (action == "dock.defaults")
+        return runOk("anarchy-dock", {"defaults"}, 15000);
     if (action == "dock.order") {
         QStringList ids;
         for (const QVariant &v : args) {
@@ -1278,7 +1280,7 @@ bool Store::isMachineSpecific(const QString &id) {
                                  "display.mirror", "display.nightLight", "notifications.doNotDisturb",
                                  "pointer.touchpad", "pointer.touchscreen", "lock.stayAwake",
                                  "keyboard.model", "general.screenshotDir", "general.screenrecordDir"};
-    return ids.contains(id) || id.startsWith("sound.");
+    return ids.contains(id) || id.startsWith("sound.") || id.startsWith("camera.");
 }
 
 QJsonObject Store::exportSettings() {

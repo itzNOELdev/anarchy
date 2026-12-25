@@ -59,6 +59,12 @@ SettingsPage {
             onClicked: backend.act("launch", ["gamesUpdate"])
         }
         ButtonRow {
+            label: qsTr("Mise tools")
+            sublabel: qsTr("Update runtimes and developer tools managed by mise")
+            text: qsTr("Update Tools")
+            onClicked: backend.act("launch", ["miseUpdate"])
+        }
+        ButtonRow {
             label: qsTr("Clock")
             sublabel: qsTr("If the time is off, sync it with the internet again")
             text: qsTr("Fix the Time")
