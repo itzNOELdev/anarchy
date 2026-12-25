@@ -16,10 +16,11 @@ DESKTOP=(
 
 # Login: greetd runs the greeter in Hyprland and the Plymouth theme uses
 # the script plugin. Secret Service uses oo7 for password logins and GNOME
-# Keyring for autologin.
+# Keyring for autologin. anarchy-security-fido2 sets security keys up.
 LOGIN=(
   greetd plymouth-plugin-script
   oo7-daemon oo7-portal pam_oo7 gcr gnome-keyring
+  pam-u2f pamu2fcfg fido2-tools
 )
 
 # Anarchy's own programs (soft forks in this repository) and the editor.
