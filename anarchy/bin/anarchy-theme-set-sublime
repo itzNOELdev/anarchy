@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# anarchy:summary=Sync Anarchy theme to Sublime Text
+# anarchy:hidden=true
+
+GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/sublime.tmTheme"
+
+flatpak_app_installed() {
+  local app_id="$1"
+  type -P flatpak >/dev/null 2>&1 || return 1
+  flatpak info --user "$app_id" >/dev/null 2>&1 || flatpak info --system "$app_id" >/dev/null 2>&1
+}
+
+set_theme() {
+  local config_dir="$1"
+  [[ -f $GENERATED_THEME ]] || return 0
+
+  local packages_dir="$config_dir/Packages/User"
+  mkdir -p "$packages_dir"
+  # A real file rather than a symlink into current/theme: theme switches
+  # swap that directory by rm + mv, which would leave a symlink dangling
+  # (the VS Code theme script does the same for the same reason).
+  cat "$GENERATED_THEME" >"$packages_dir/Anarchy.tmTheme"
+
+  local settings="$packages_dir/Preferences.sublime-settings"
+  [[ -f $settings ]] || printf '{\n}\n' >"$settings"
+
+  # Sublime settings allow comments, so edit in place rather than
+  # round-tripping through a strict JSON parser (the VS Code approach).
+  if ! grep -q '"color_scheme"' "$settings"; then
+    sed -i --follow-symlinks -E '0,/\{/{s/\{/{\ "color_scheme": "",/}' "$settings"
+  fi
+  sed -i --follow-symlinks -E \
+    's|("color_scheme"[[:space:]]*:[[:space:]]*")([^"]*)(")|\1Packages/User/Anarchy.tmTheme\3|' \
+    "$settings"
+}
+
+if ! anarchy-toggle-enabled skip-sublime-theme-changes; then
+  if anarchy-cmd-present subl; then
+    set_theme "$HOME/.config/sublime-text"
+  fi
+  if flatpak_app_installed com.sublimetext.three; then
+    set_theme "$HOME/.var/app/com.sublimetext.three/config/sublime-text"
+  fi
+fi

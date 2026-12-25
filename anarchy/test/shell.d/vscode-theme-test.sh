@@ -174,3 +174,83 @@ grep -q '"workbench.colorTheme": "Hackerman"' "$TEST_HOME/.config/Cursor/User/se
 grep -Fxq -- "--install-extension Bjarne.hackerman-anarchy" "$CURSOR_CALLS" ||
   fail "Cursor installed by the Anarchy installer gets its theme extension" "$(cat "$CURSOR_CALLS" 2>/dev/null)"
 pass "VS Code theme sync themes the installer Cursor"
+
+# Sublime gets the generated theme copied into its Packages/User (native
+# and Flatpak alike) and the colour scheme selected in its preferences.
+printf 'THEME\n' >"$CURRENT_THEME/sublime.tmTheme"
+SUBLIME_BIN="$TEST_HOME/sublime-bin"
+mkdir -p "$SUBLIME_BIN"
+cat >"$SUBLIME_BIN/anarchy-cmd-present" <<'EOF3'
+#!/bin/bash
+[[ $1 == "subl" ]]
+EOF3
+cat >"$SUBLIME_BIN/anarchy-toggle-enabled" <<'EOF3'
+#!/bin/bash
+exit 1
+EOF3
+cat >"$SUBLIME_BIN/flatpak" <<'EOF3'
+#!/bin/bash
+exit 1
+EOF3
+chmod +x "$SUBLIME_BIN"/*
+PATH="$SUBLIME_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
+  "$ROOT/bin/anarchy-theme-set-sublime"
+SUBLIME_PKG="$TEST_HOME/.config/sublime-text/Packages/User"
+[[ $(<"$SUBLIME_PKG/Anarchy.tmTheme") == "THEME" ]] ||
+  fail "Sublime gets the generated theme in Packages/User"
+grep -Fq '"color_scheme": "Packages/User/Anarchy.tmTheme"' "$SUBLIME_PKG/Preferences.sublime-settings" ||
+  fail "Sublime preferences select the Anarchy colour scheme"
+PATH="$SUBLIME_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
+  "$ROOT/bin/anarchy-theme-set-sublime"
+[[ $(grep -c '"color_scheme"' "$SUBLIME_PKG/Preferences.sublime-settings") == 1 ]] ||
+  fail "Syncing Sublime twice keeps one colour scheme choice"
+pass "Sublime theme sync writes the theme and selects it"
+
+cat >"$SUBLIME_BIN/anarchy-cmd-present" <<'EOF3'
+#!/bin/bash
+exit 1
+EOF3
+cat >"$SUBLIME_BIN/flatpak" <<'EOF3'
+#!/bin/bash
+[[ $1 == info && $3 == com.sublimetext.three ]]
+EOF3
+chmod +x "$SUBLIME_BIN"/*
+PATH="$SUBLIME_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
+  "$ROOT/bin/anarchy-theme-set-sublime"
+grep -Fq '"color_scheme": "Packages/User/Anarchy.tmTheme"' \
+  "$TEST_HOME/.var/app/com.sublimetext.three/config/sublime-text/Packages/User/Preferences.sublime-settings" ||
+  fail "Flatpak Sublime gets the theme inside its sandbox"
+pass "Sublime theme sync handles the Flatpak build"
+
+# Zed gets the generated theme with the palette's appearance, selected in
+# settings.json whatever form (string or object) the choice had there.
+printf '{"name":"Anarchy","themes":[{"name":"Anarchy","appearance":"dark","style":{}}]}\n' \
+  >"$CURRENT_THEME/zed.json"
+printf 'mode = "light"\nbackground = "#ffffff"\n' >"$CURRENT_THEME/colors.toml"
+ZED_BIN="$TEST_HOME/zed-bin"
+mkdir -p "$ZED_BIN" "$TEST_HOME/.config/zed"
+cat >"$ZED_BIN/anarchy-cmd-present" <<'EOF3'
+#!/bin/bash
+[[ $1 == "zeditor" ]]
+EOF3
+cat >"$ZED_BIN/anarchy-toggle-enabled" <<'EOF3'
+#!/bin/bash
+exit 1
+EOF3
+chmod +x "$ZED_BIN"/*
+cat >"$TEST_HOME/.config/zed/settings.json" <<'EOF3'
+{
+  // mine
+  "theme": {"mode": "system", "light": "One Dark", "dark": "One Dark"},
+  "font_size": 14
+}
+EOF3
+PATH="$ZED_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
+  "$ROOT/bin/anarchy-theme-set-zed"
+grep -Fq '"appearance": "light"' "$TEST_HOME/.config/zed/themes/anarchy.json" ||
+  fail "Zed theme takes the palette's light appearance"
+grep -Fq '"theme": "Anarchy"' "$TEST_HOME/.config/zed/settings.json" ||
+  fail "Zed settings select the Anarchy theme"
+grep -Fxq '  // mine' "$TEST_HOME/.config/zed/settings.json" ||
+  fail "Zed settings keep their comments"
+pass "Zed theme sync writes its theme and selects it in settings"
