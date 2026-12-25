@@ -28,7 +28,8 @@ root_vm install -d -o fresh -m 755 "$guest_dir/out"
 # The suite writes to a file in the guest: apps it opens outlive it and would
 # hold an SSH channel's output open, so the command would never seem to end.
 status=0
-session_vm bash -c 'ANARCHY_ACCEPTANCE_DIR=$1 "$2" >"$1/suite.log" 2>&1 </dev/null' bash \
+# From its own home: apps started from the SSH user's, which it cannot enter, fail.
+session_vm bash -c 'cd && ANARCHY_ACCEPTANCE_DIR=$1 "$2" >"$1/suite.log" 2>&1 </dev/null' bash \
   "$guest_dir/out" "$guest_dir/test/acceptance" || status=$?
 
 mkdir -p "$out/acceptance"
