@@ -98,6 +98,15 @@ cat >"$catalog" <<'JSON'
     "operations": ["install"]
   },
   {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.openai.ChatGPT",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "helix",
     "name": "Helix",
     "manager": "brew",
@@ -130,6 +139,10 @@ test_install_flatpak_user_scope() {
     anarchy-software install zen >/dev/null
   grep -Fxq "flatpak:install --user -y flathub app.zen_browser.zen" "$calls_log" ||
     fail "test_install_flatpak_user_scope: wrong flatpak install invocation" "$(cat "$calls_log")"
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+    anarchy-software install chatgpt >/dev/null
+  grep -Fxq "flatpak:install --user -y flatpark com.openai.ChatGPT" "$calls_log" ||
+    fail "test_install_flatpak_user_scope: an entry's own remote is ignored" "$(cat "$calls_log")"
   pass "test_install_flatpak_user_scope"
 }
 

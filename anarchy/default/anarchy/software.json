@@ -515,6 +515,42 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "claude-desktop",
+    "name": "Claude Desktop",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.anthropic.ClaudeDesktop",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.openai.ChatGPT",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "antigravity-desktop",
+    "name": "Antigravity",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.google.Antigravity",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "grok-bot",
+    "name": "Grok Bot",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "ai.x.GrokBot",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "lm-studio",
     "name": "LM Studio",
     "manager": "installer",

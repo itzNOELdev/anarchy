@@ -22,11 +22,12 @@ entry_fields='[
   (.scope // "user"),
   ((.operations // []) | join(",")),
   ((.requires // []) | join(" ")),
-  (.agent // false | tostring)
+  (.agent // false | tostring),
+  (.remote // "flathub")
 ] | join("\u001f")'
 
 read_entry() {
-  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_SCOPE ENTRY_OPS ENTRY_REQUIRES ENTRY_AGENT
+  IFS=$'\x1f' read -r ENTRY_ID ENTRY_NAME ENTRY_MANAGER ENTRY_REF ENTRY_SCOPE ENTRY_OPS ENTRY_REQUIRES ENTRY_AGENT ENTRY_REMOTE
 }
 
 usage() {
@@ -341,8 +342,12 @@ run_install() {
   flatpak)
     if [[ ${ENTRY_SCOPE:-user} == "user" && $(type -P flatpak) == "/usr/bin/flatpak" ]]; then
       flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+      # FlatPark's apps take their runtimes from Flathub.
+      if [[ $ENTRY_REMOTE == "flatpark" ]]; then
+        flatpak remote-add --user --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo || return 1
+      fi
     fi
-    cmd=(flatpak install "--${ENTRY_SCOPE:-user}" -y flathub "$ENTRY_REF")
+    cmd=(flatpak install "--${ENTRY_SCOPE:-user}" -y "$ENTRY_REMOTE" "$ENTRY_REF")
     ;;
   mise)
     cmd=(mise_install)
