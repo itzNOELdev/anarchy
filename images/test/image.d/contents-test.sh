@@ -251,16 +251,12 @@ test_default_apps_installed() {
 test_redundant_application_entries_hidden() {
   local result
   if result=$(in_image '
-    hidden() {
-      local file="/usr/share/applications/$1"
-      [[ -f $file ]] || { echo "missing $1"; return 1; }
-      awk '\''
-        /^\[Desktop Entry\][[:space:]]*$/ { in_entry = 1; next }
-        /^\[/ { in_entry = 0 }
-        in_entry && /^NoDisplay=true[[:space:]]*$/ { found = 1 }
-        END { exit !found }
-      '\'' "$file" || { echo "not hidden: $1"; return 1; }
-    }
+    hides=/usr/share/anarchy/default/anarchy/launcher.hides
+    for id in helium voxtype-configure voxtype-meetings \
+              foot footclient foot-server com.mitchellh.ghostty kitty kitty-open \
+              stash anarchy-yazi; do
+      grep -Fxq "$id" "$hides" || { echo "not hidden: $id"; exit 1; }
+    done
     visible() {
       local file="/usr/share/applications/$1"
       [[ -f $file ]] || { echo "missing generic launcher $1"; return 1; }
@@ -274,16 +270,15 @@ test_redundant_application_entries_hidden() {
         return 1
       fi
     }
-    for desktop in helium.desktop app.zen_browser.zen.desktop \
-                   voxtype-configure.desktop \
-                   foot.desktop footclient.desktop foot-server.desktop voxtype-meetings.desktop \
-                   com.mitchellh.ghostty.desktop kitty.desktop kitty-open.desktop; do
-      hidden "$desktop" || exit 1
-    done
     visible anarchy-browser.desktop || exit 1
     visible anarchy-terminal.desktop || exit 1
+    visible anarchy-files.desktop || exit 1
     grep -qx "x-scheme-handler/http=helium.desktop" /usr/share/applications/mimeapps.list || {
       echo "default browser MIME handler changed"
+      exit 1
+    }
+    grep -qx "inode/directory=anarchy-files.desktop" /usr/share/applications/mimeapps.list || {
+      echo "default file manager MIME handler changed"
       exit 1
     }
     grep -qx "com.mitchellh.ghostty.desktop" /usr/share/xdg-terminal-exec/hyprland-xdg-terminals.list || {

@@ -1,8 +1,10 @@
+anarchy-yazi
 avahi-discover
 bssh
 btop
 bvnc
 cmake-gui
+com.mitchellh.ghostty
 cups
 dropbox
 electron34
@@ -10,8 +12,10 @@ electron36
 electron37
 fcitx5-configtool
 fcitx5-wayland-launcher
+foot
 foot-server
 footclient
+helium
 hermes
 java-java-openjdk
 jconsole-java-openjdk
@@ -19,6 +23,8 @@ jshell-java-openjdk
 kbd-layout-viewer5
 kcm_fcitx5
 kcm_kaccounts
+kitty
+kitty-open
 kvantummanager
 lstopo
 mpv
@@ -29,7 +35,10 @@ org.fcitx.fcitx5-qt5-gui-wrapper
 org.fcitx.fcitx5-qt6-gui-wrapper
 qv4l2
 qvidcap
+stash
 uuctl
+voxtype-configure
+voxtype-meetings
 xgps
 xgpsspeed
 nwg-look

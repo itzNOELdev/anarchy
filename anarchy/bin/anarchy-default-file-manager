@@ -54,10 +54,7 @@ esac
 mkdir -p "$(dirname "$state_file")"
 printf '%s\n' "$1" >"$state_file"
 
-# Other apps open folders with what mimeapps.list names, so point them at
-# the chosen manager too: Stash's own entry, or the launcher the Yazi
-# installer writes (the launchers fall back to Stash either way).
-case "$1" in
-stash) xdg-mime default inode/directory stash.desktop ;;
-yazi) xdg-mime default inode/directory anarchy-yazi.desktop ;;
-esac
+# Other apps open folders with what mimeapps.list names. That always
+# names the generic Files entry, which dispatches on the choice above,
+# so picking here also repairs an older per-manager mime default.
+xdg-mime default inode/directory anarchy-files.desktop

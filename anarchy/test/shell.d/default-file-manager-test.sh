@@ -67,17 +67,17 @@ pass "Stash is the default file manager when nothing is chosen"
 
 anarchy-default-file-manager stash
 [[ $(<"$state_file") == "stash" ]] || fail "choosing Stash is stored"
-grep -Fxq "default inode/directory stash.desktop" "$mime_log" ||
-  fail "choosing Stash points folders at Stash"
-pass "choosing Stash stores it and points folders at it"
+grep -Fxq "default inode/directory anarchy-files.desktop" "$mime_log" ||
+  fail "choosing Stash points folders at the generic Files entry"
+pass "choosing Stash stores it and points folders at the generic entry"
 
 : >"$installed_dir/yazi"
 anarchy-default-file-manager yazi
 [[ $(anarchy-default-file-manager) == "yazi" ]] ||
   fail "an installed Yazi becomes the default file manager"
-grep -Fxq "default inode/directory anarchy-yazi.desktop" "$mime_log" ||
-  fail "choosing Yazi points folders at its launcher"
-pass "choosing an installed Yazi stores it and points folders at it"
+grep -Fxq "default inode/directory anarchy-files.desktop" "$mime_log" ||
+  fail "choosing Yazi points folders at the generic Files entry"
+pass "choosing an installed Yazi stores it and points folders at the generic entry"
 
 rm -f "$installed_dir/yazi"
 [[ $(anarchy-default-file-manager) == "stash" ]] ||
