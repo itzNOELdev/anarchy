@@ -706,8 +706,7 @@ export function setExtendedColor(key: string, hex: string): void {
             baseExtendedColors,
             lightMode
         );
-        // Anarchy uses the actual selection fill for the text, even in
-        // light mode where the template background has a different default.
+        // Anarchy uses the actual selection fill for the text.
         const companion =
             other === 'selection_background' && !extendedColors.selection
                 ? 'selection'
