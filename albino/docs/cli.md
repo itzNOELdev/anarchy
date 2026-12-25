@@ -23,6 +23,23 @@ albino --import-colors-toml ~/themes/colors.toml
 # Upgrade a non-package install
 ```
 
+## Open an Image in the Window
+
+To make a theme from an image that you have, give its path to `albino`:
+
+```bash
+albino ~/Pictures/sunset.jpg
+albino "photos/green hills.png"
+```
+
+The window opens on the Editor with that image as the wallpaper, the same as after a file drop. If Albino is open, the image opens in that window, and the window gets the focus. No second window opens.
+
+- Albino opens `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, and `.webp` files, 1 image at a time.
+- For a missing file, a file that you cannot read, a folder, or another file type, the command prints the reason and exits with code `1`.
+- A command word such as `status` is always a command, also when a file has the same name.
+- A file manager offers Albino in `Open With` for the 5 file types. The default app does not change on a standard Anarchy system.
+- `albino` with no argument gives the focus to the open window.
+
 ## Theme Generation
 
 ### Generate Theme
@@ -150,7 +167,7 @@ albino --tab <name>
 
 ## Color Utilities
 
-These commands work with colors and need no running GUI.
+These commands work with colors and need no running GUI. Each color is `#rrggbb` or `#rgb`, with an optional `#`. An invalid color stops the command with exit code `1`.
 
 ```bash
 # All representations of a hex color

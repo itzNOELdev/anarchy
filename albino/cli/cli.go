@@ -121,7 +121,8 @@ func printUsage() {
 	fmt.Println(`Albino - Desktop Theme Generator
 
 Usage:
-  albino                                    Launch GUI
+  albino                                    Launch GUI, or focus the open window
+  albino <image>                            Open an image in the editor
   albino --help                             Show this help
   albino --version                          Show version
 
