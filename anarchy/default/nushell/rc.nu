@@ -168,7 +168,6 @@ def t [] { try { ^tmux attach } catch { ^tmux new -s Work } }
 def --wrapped a [...args: string] { ^$"($env.ANARCHY_PATH)/bin/anarchy-agent" --inline ...$args }
 def --wrapped cx [...args: string] { print -n "\e[2J\e[3J\e[H"; ^claude --permission-mode auto ...$args }
 def --wrapped mup [...args: string] { with-env {MISE_MINIMUM_RELEASE_AGE: "0"} { ^mise up ...$args } }
-alias o = ^anarchy
 alias c = ^opencode --auto
 alias cy = ^codex --approve-for-me
 alias ca = ^agy --dangerously-skip-permissions
@@ -185,17 +184,12 @@ alias gcam = ^git commit -a -m
 alias gcad = ^git commit -a --amend
 
 # ---- Completion ----
-# Everything but `anarchy` keeps the completer it had, or Nushell's file names.
-let anarchy_other_completer = $env.config.completions.external.completer?
-$env.config.completions.external.enable = true
-$env.config.completions.external.completer = {|spans|
-    if $spans.0 in ["anarchy" "o"] {
-        with-env {ANARCHY_COMPLETION_FORMAT: "raw"} {
-            ^$"($env.ANARCHY_PATH)/bin/anarchy-cmd-complete" ...($spans | skip 1) | lines
-        }
-    } else if $anarchy_other_completer != null {
-        do $anarchy_other_completer $spans
-    } else {
-        null
+def anarchy-complete [place: record] {
+    with-env {ANARCHY_COMPLETION_FORMAT: "raw"} {
+        ^$"($env.ANARCHY_PATH)/bin/anarchy-cmd-complete" ...($place.command | skip 1) | lines
     }
 }
+
+@complete anarchy-complete
+extern anarchy [...args: string]
+alias o = anarchy
