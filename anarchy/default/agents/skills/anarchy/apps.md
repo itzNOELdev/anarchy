@@ -50,4 +50,4 @@ anarchy software install tailscale     # Upstream installers; also 1password, st
 anarchy software remove firefox        # Removes the app and keeps its data
 ```
 
-The menu's Install and Remove sections hold the same entries. Software the catalog lacks comes from the same places directly: `flatpak install --user flathub <app-id>` for desktop apps, `brew install <formula>` for command-line tools, and `mise use -g <tool>` for runtimes. Never `dnf install`: it cannot change the image, and `rpm-ostree install` layering is not how Anarchy adds software.
+The menu's Install and Remove sections hold the same entries. Software the catalog lacks comes from the same places directly, in preference order mise first, then brew, then the vendor's installer: `mise use -g <tool>` for runtimes and most tools, `brew install <formula>` for the few mise doesn't carry well (vim), `flatpak install --user flathub <app-id>` for desktop apps. Never `dnf install`: it cannot change the image, and `rpm-ostree install` layering is not how Anarchy adds software.

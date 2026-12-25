@@ -579,8 +579,8 @@
   {
     "id": "cloudflared",
     "name": "Cloudflare",
-    "manager": "brew",
-    "ref": "cloudflared",
+    "manager": "mise",
+    "ref": "cloudflared@latest",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -593,8 +593,8 @@
   {
     "id": "hunk",
     "name": "Hunk",
-    "manager": "brew",
-    "ref": "hunk",
+    "manager": "mise",
+    "ref": "hunk@latest",
     "operations": ["install", "remove", "update"]
   },
   {

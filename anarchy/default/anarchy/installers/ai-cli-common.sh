@@ -47,18 +47,6 @@ require_mise() {
   }
 }
 
-require_brew() {
-  if type -P brew >/dev/null 2>&1; then
-    return 0
-  fi
-  if [[ -t 0 ]] && type -P brew-install >/dev/null 2>&1; then
-    brew-install || return 1
-    type -P brew >/dev/null 2>&1 && return 0
-  fi
-  echo "Homebrew is unavailable (run 'brew-install' first)" >&2
-  return 3
-}
-
 run_curl_installer() {
   local installer
   installer=$(mktemp)
@@ -119,10 +107,6 @@ install)
       exit 1
     fi
     ;;
-  brew)
-    require_brew || exit $?
-    brew install "$target"
-    ;;
   curl)
     run_curl_installer
     ;;
@@ -141,10 +125,6 @@ update)
       exit 1
     fi
     ;;
-  brew)
-    require_brew || exit $?
-    brew upgrade "$target"
-    ;;
   curl)
     run_curl_installer
     post_install
@@ -157,11 +137,6 @@ remove)
     if type -P mise >/dev/null 2>&1; then
       mise uninstall "$target" --all || true
       mise rm -g "$target" >/dev/null 2>&1 || true
-    fi
-    ;;
-  brew)
-    if type -P brew >/dev/null 2>&1; then
-      brew uninstall "$target" || true
     fi
     ;;
   curl)
