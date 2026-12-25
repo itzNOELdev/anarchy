@@ -709,8 +709,8 @@ void renderer_draw(Renderer *r, uint32_t *pixels, int width, int height,
     }
   }
 
-  /* Boot hook message under field/logo */
-  if (state->message[0]) {
+  /* Message under the field or logo; the unlock prompt's goes once it is answered */
+  if (state->message[0] && state->phase != PHASE_PROGRESS) {
     int font_px = (int)lround(16.0 * s);
     double max_w = (lw - 80.0) * s;
     char buf[MAX_MESSAGE_BYTES];
