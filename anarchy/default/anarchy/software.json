@@ -261,12 +261,12 @@
     "name": "Clojure",
     "manager": "mise",
     "ref": "clojure@latest",
+    "requires": ["java@latest"],
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "scala",
     "name": "Scala",
-    "requires": ["java@latest"],
     "manager": "mise",
     "ref": ["scala@latest", "scala-cli@latest"],
     "requires": ["java@latest"],
