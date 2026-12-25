@@ -7,7 +7,7 @@ source "$(dirname "$0")/base-test.sh"
 # Completes the words given, with the last one being typed, against this
 # checkout's commands, and prints the candidates one per line.
 complete_words() {
-  PATH="$ROOT/bin:$PATH" bash -c '
+  PATH="/usr/bin:/bin" bash -c '
     source "$1"
     shift
     COMP_WORDS=("$@")

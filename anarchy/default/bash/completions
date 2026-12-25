@@ -210,7 +210,7 @@ _anarchy_complete_dynamic() {
       printf -v quoted '%q' "$candidate"
     fi
     COMPREPLY+=("$quoted")
-  done < <("$bin_dir/${complete_command[0]}" "${complete_command[@]:1}" 2>/dev/null)
+  done < <(PATH="$bin_dir:$PATH" "$bin_dir/${complete_command[0]}" "${complete_command[@]:1}" 2>/dev/null)
   return 0
 }
 
@@ -247,9 +247,8 @@ _anarchy_complete() {
   COMPREPLY=()
   local cur="${COMP_WORDS[COMP_CWORD]}" format="${1:-}"
 
-  local anarchy_path bin_dir
-  anarchy_path=$(command -v anarchy 2>/dev/null) || return 0
-  bin_dir=$(dirname -- "$(readlink -f -- "$anarchy_path" 2>/dev/null || printf '%s' "$anarchy_path")")
+  # Interactive shells keep this folder off PATH.
+  local bin_dir="${ANARCHY_PATH:-/usr/share/anarchy}/bin"
   [[ -d $bin_dir ]] || return 0
 
   local prefix="anarchy"
