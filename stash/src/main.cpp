@@ -21,6 +21,7 @@
 #include "filemanager1.h"
 #include "foldermodel.h"
 #include "helddrag.h"
+#include "inputmode.h"
 #include "kineticscroll.h"
 #include "places.h"
 #include "plugins.h"
@@ -161,6 +162,7 @@ static void setUp(QGuiApplication &app) {
     qmlRegisterType<DragPicture>("Stash", 1, 0, "DragPicture");
     qmlRegisterType<KineticScroll>("Stash", 1, 0, "KineticScroll");
     qmlRegisterType<HeldDrag>("Stash", 1, 0, "HeldDrag");
+    InputMode::registerQml();
 }
 
 // `stash preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE`:
