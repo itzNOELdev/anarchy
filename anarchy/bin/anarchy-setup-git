@@ -98,7 +98,7 @@ github_sign_in() {
 
   if anarchy-cmd-missing gh; then
     if ! anarchy-software install gh; then
-      echo "Could not install the GitHub CLI (gh), which is needed to sign in. Install Homebrew with 'brew-install' first, then run 'anarchy setup git' again." >&2
+      echo "Could not install the GitHub CLI (gh), which is needed to sign in. Check that mise is installed, then run 'anarchy setup git' again." >&2
       exit 1
     fi
   fi

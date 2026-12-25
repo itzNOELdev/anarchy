@@ -579,8 +579,8 @@
   {
     "id": "gh",
     "name": "GitHub CLI",
-    "manager": "brew",
-    "ref": "gh",
+    "manager": "mise",
+    "ref": "gh@latest",
     "operations": ["install", "remove", "update"]
   },
   {

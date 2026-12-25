@@ -45,7 +45,7 @@ The system image is read-only and updated as a whole by `anarchy update`, so sof
 anarchy software list                  # Every entry and whether it is installed
 anarchy software install firefox       # Flatpak from Flathub, in user scope
 anarchy software install ruby          # Runtimes through mise; also node, python, go, rust, ...
-anarchy software install gh            # Command-line tools through Homebrew
+anarchy software install gh            # Tools that aren't runtimes, through mise
 anarchy software install tailscale     # Upstream installers; also 1password, steam, sunshine, ...
 anarchy software remove firefox        # Removes the app and keeps its data
 ```
