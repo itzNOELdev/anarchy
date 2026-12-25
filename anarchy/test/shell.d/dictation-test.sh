@@ -90,6 +90,8 @@ printf '%s\n' voxtype > "$config"
 for action in start stop toggle; do anarchy dictation "$action"; done
 expected=$'voxtype status\nvoxtype record start\nvoxtype status\nvoxtype record stop\nvoxtype status\nvoxtype record toggle'
 [[ $(cat "$DICTATION_LOG") == "$expected" ]] || fail "the Voxtype adapter dispatches recording"
+[[ ! -e $XDG_CONFIG_HOME/voxtype/config.toml ]] ||
+  fail "the Voxtype adapter installs no per-user config" "$XDG_CONFIG_HOME/voxtype/config.toml"
 pass "the built-in adapter implements start stop and toggle"
 
 rm -f "$DICTATION_LOG.started"

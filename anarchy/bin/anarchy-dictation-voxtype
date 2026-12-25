@@ -32,27 +32,17 @@ ensure_daemon() {
   return 0
 }
 
-# Make the daemon match the selection: voxtype selected gets its config,
-# model link and service; anything else masks the service (the image enables
-# it globally, so a plain disable cannot remove the global symlink).
+# Make the daemon match the selection: voxtype selected gets its service;
+# anything else masks the service (the image enables it globally, so
+# masking cannot remove the global service). The config is the
+# system-wide /etc/voxtype/config.toml installed by the image; there is
+# no per-user config to install here.
 ensure() {
   local backend=""
   backend=$(selected_backend)
   if [[ $backend != "voxtype" ]]; then
     systemctl --user mask --now voxtype.service 2>/dev/null || true
     return 0
-  fi
-
-  local config_dest="$config_home/voxtype/config.toml"
-  if [[ ! -f $config_dest ]]; then
-    mkdir -p "${config_dest%/*}"
-    install -m644 "$ANARCHY_PATH/default/voxtype/config.toml" "$config_dest"
-  fi
-
-  local models_dir="${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models"
-  if [[ ! -e $models_dir/ggml-base.en.bin && ! -L $models_dir/ggml-base.en.bin && -f /usr/share/voxtype/models/ggml-base.en.bin ]]; then
-    mkdir -p "$models_dir"
-    ln -s /usr/share/voxtype/models/ggml-base.en.bin "$models_dir/ggml-base.en.bin"
   fi
 
   systemctl --user enable --now voxtype.service

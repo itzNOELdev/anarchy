@@ -92,6 +92,17 @@ test -s /usr/share/voxtype/models/ggml-base.en.bin'; then
   fi
 }
 
+test_voxtype_config_installed() {
+  local found
+  if found=$(in_image 'grep -q "^max_duration_secs = 300$" /etc/voxtype/config.toml &&
+                       grep -q "^on_transcription = false$" /etc/voxtype/config.toml &&
+                       grep -q "/usr/share/voxtype/models/ggml-base.en.bin" /etc/voxtype/config.toml'); then
+    pass "the image installs Anarchy's Voxtype config at /etc/voxtype/config.toml"
+  else
+    fail "the image installs Anarchy's Voxtype config at /etc/voxtype/config.toml" "missing or wrong defaults in /etc/voxtype/config.toml"
+  fi
+}
+
 test_skel_unchanged_from_base() {
   local list='cd /etc/skel && find . | sort' installed base
   if installed=$(in_image "$list") && base=$(in_base "$list") && [[ $installed == "$base" ]]; then pass "/etc/skel is the base's"; else fail "/etc/skel is the base's"; fi
@@ -478,6 +489,7 @@ test_router_runs
 test_build_id_matches_source
 test_core_rpms_present
 test_image_software_manifest
+test_voxtype_config_installed
 test_skel_unchanged_from_base
 test_interactive_shells_load_anarchy
 test_no_build_repos_left

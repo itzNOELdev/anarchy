@@ -90,6 +90,10 @@ for rule in "$SRC"/etc/sudoers.d/*; do
   visudo -c -q -f "/etc/sudoers.d/${rule##*/}"
 done
 
+# Voxtype's Anarchy-managed config: the tuned system-wide default (no
+# per-transcription notifications, max duration 300s).
+install -Dm644 "$SRC/default/voxtype/config.toml" /etc/voxtype/config.toml
+
 # The desktop's own vendor files.
 install -Dm644 -t /usr/share/polkit-1/actions "$SRC"/default/polkit/*.policy
 install -Dm644 -t /usr/lib/environment.d "$SRC"/default/environment.d/*.conf
