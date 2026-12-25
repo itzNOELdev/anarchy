@@ -13,6 +13,7 @@
   //                  should not normally add any.
   //   iconFont       font family used for the icon glyph, when it differs from the menu font
   //   important      true ranks this entry above others matching a search equally well
+  //   localSearch    true omits this entry from search unless its parent submenu is open
   //   title          header text shown when the submenu is open; defaults to label
   //   when           shell condition; hide row when it fails
   //   checked        shell condition; append ✓ when it succeeds
@@ -54,7 +55,15 @@
 
   // Appearance
   "appearance.theme": {"icon":"󰉼","label":"Theme","aliases":["theme","themes"],"action":"anarchy-shell shell summon anarchy.image-picker '{\"source\":\"themes\"}'"},
-  "appearance.background": {"icon":"","label":"Background","aliases":["background","wallpaper"],"action":"anarchy-shell shell summon anarchy.image-picker '{\"source\":\"backgrounds\"}'"},
+  "appearance.background": {"icon":"","label":"Background"},
+  "appearance.background.choose": {"icon":"","label":"Choose","aliases":["background","wallpaper"],"action":"anarchy-shell shell summon anarchy.image-picker '{\"source\":\"backgrounds\"}'"},
+  "appearance.background.loops": {"icon":"󰑖","label":"Loops","title":"Background Loops"},
+  "appearance.background.loops.on": {"icon":"󰐊","label":"On","localSearch":true,"checked":"[[ $(anarchy-theme-bg-loops) == \"on\" ]]","action":"anarchy-theme-bg-loops on"},
+  "appearance.background.loops.off": {"icon":"󰏤","label":"Off","localSearch":true,"checked":"[[ $(anarchy-theme-bg-loops) == \"off\" ]]","action":"anarchy-theme-bg-loops off"},
+  "appearance.background.loops.auto": {"icon":"󰁨","label":"Auto","localSearch":true,"checked":"[[ $(anarchy-theme-bg-loops) == \"auto\" ]]","action":"anarchy-theme-bg-loops auto"},
+  "appearance.background.intros": {"icon":"󰿎","label":"Intros","title":"Background Intros"},
+  "appearance.background.intros.on": {"icon":"󰐊","label":"On","localSearch":true,"checked":"anarchy-theme-bg-intro status","action":"anarchy-theme-bg-intro enable"},
+  "appearance.background.intros.off": {"icon":"󰏤","label":"Off","localSearch":true,"checked":"! anarchy-theme-bg-intro status","action":"anarchy-theme-bg-intro disable"},
   "appearance.font": {"icon":"","label":"Font","provider":"fonts"},
   "appearance.cursors": {"icon":"󰍽","label":"Cursors","action":"cursor=$(anarchy-cursors switcher); [[ -n $cursor ]] && anarchy-cursors set \"$cursor\""},
   "appearance.icons": {"icon":"󰠱","label":"Icons","action":"icons=$(anarchy-icons-switcher); [[ -n $icons ]] && anarchy-icons-set \"$icons\""},

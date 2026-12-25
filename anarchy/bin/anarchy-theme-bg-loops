@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# anarchy:summary=Show or set background loop playback: on, off, or auto
+# anarchy:args=[on|off|auto]
+# anarchy:examples=anarchy theme bg loops | anarchy theme bg loops off
+
+set -euo pipefail
+
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/pelt/loops.toml"
+
+if (( $# > 1 )); then
+  echo "Usage: anarchy-theme-bg-loops [on|off|auto]" >&2
+  exit 1
+fi
+
+case ${1:-} in
+  "")
+    mode=""
+    [[ -r $CONFIG ]] && mode=$(sed -En 's/^mode = "(on|off)"$/\1/p' "$CONFIG")
+    echo "${mode:-auto}"
+    ;;
+  on | off)
+    mkdir -p "$(dirname "$CONFIG")"
+    printf '[loops]\nmode = "%s"\n' "$1" >"$CONFIG"
+    pelt reload-config >/dev/null 2>&1 || true
+    ;;
+  auto)
+    rm -f "$CONFIG"
+    pelt reload-config >/dev/null 2>&1 || true
+    ;;
+  *)
+    echo "Usage: anarchy-theme-bg-loops [on|off|auto]" >&2
+    exit 1
+    ;;
+esac
