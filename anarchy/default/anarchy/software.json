@@ -481,6 +481,16 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "muse-web",
+    "name": "Muse",
+    "manager": "installer",
+    "ref": "ai-muse",
+    "operations": [
+      "install",
+      "remove"
+    ]
+  },
+  {
     "id": "t3-code",
     "name": "T3 Code",
     "manager": "installer",
