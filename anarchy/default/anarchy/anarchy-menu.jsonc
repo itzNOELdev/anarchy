@@ -473,7 +473,7 @@
   "remove.development.rust": {"icon":"","label":"Rust","when":"[[ -d $HOME/.rustup ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove rust'"},
   "remove.development.java": {"icon":"","label":"Java","when":"[[ -d $HOME/.local/share/mise/installs/java ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove java'"},
   "remove.development.dotnet": {"icon":"","label":".NET","when":"[[ -d $HOME/.local/share/mise/installs/dotnet ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove dotnet'"},
-  "remove.development.ocaml": {"icon":"","label":"OCaml","when":"[[ -d $HOME/.local/share/mise/installs/ocaml ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove ocaml'"},
+  "remove.development.ocaml": {"icon":"","label":"OCaml","when":"anarchy-software detect ocaml","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove ocaml'"},
   "remove.development.clojure": {"icon":"","label":"Clojure","when":"[[ -d $HOME/.local/share/mise/installs/clojure ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove clojure'"},
   "remove.development.scala": {"icon":"","label":"Scala","when":"[[ -d $HOME/.local/share/mise/installs/scala ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove scala'"},
   "remove.development.javascript.node": {"icon":"","label":"Node.js","when":"[[ -d $HOME/.local/share/mise/installs/node ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove node'"},
@@ -482,8 +482,8 @@
   "remove.development.php.php": {"icon":"","label":"PHP","when":"anarchy-cmd-present php","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove php'"},
   "remove.development.php.laravel": {"icon":"","label":"Laravel","when":"[[ -x $HOME/.local/bin/laravel || -x $HOME/.config/composer/vendor/bin/laravel ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove laravel'"},
   "remove.development.php.symfony": {"icon":"","label":"Symfony","when":"anarchy-cmd-present symfony","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove symfony'"},
-  "remove.development.elixir.elixir": {"icon":"","label":"Elixir","when":"[[ -d $HOME/.local/share/mise/installs/elixir ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove elixir'"},
-  "remove.development.elixir.phoenix": {"icon":"","label":"Phoenix","when":"[[ -d $HOME/.local/share/mise/installs/elixir ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove phoenix'"},
+  "remove.development.elixir.elixir": {"icon":"","label":"Elixir","when":"anarchy-software detect elixir","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove elixir'"},
+  "remove.development.elixir.phoenix": {"icon":"","label":"Phoenix","when":"anarchy-software detect phoenix","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove phoenix'"},
   "remove.development.docker-dbs": {"icon":"","label":"Docker DB","when":"anarchy-software detect docker-dbs","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove docker-dbs'"},
 
   // Update

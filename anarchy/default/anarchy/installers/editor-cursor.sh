@@ -5,7 +5,7 @@ install_dir="$HOME/.local/share/cursor"
 appimage="$install_dir/cursor.AppImage"
 bin_link="$HOME/.local/bin/cursor"
 desktop_file="$HOME/.local/share/applications/cursor.desktop"
-download_url="https://api2.cursor.sh/updates/download/golden/linux-x64/cursor"
+download_url="https://api2.cursor.sh/updates/download/golden/linux-x64/cursor/latest"
 
 download_cursor() {
   local tmp

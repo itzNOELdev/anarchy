@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 
+# Homebrew's directory may not be on PATH yet, right after brew-install most of all.
+PATH="$PATH:${ANARCHY_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}/bin"
+
 require_brew() {
   if type -P brew >/dev/null 2>&1; then
     return 0

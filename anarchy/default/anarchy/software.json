@@ -251,7 +251,8 @@
     "id": "ocaml",
     "name": "OCaml",
     "manager": "mise",
-    "ref": "ocaml@latest",
+    "ref": "opam@latest",
+    "setup": ["mise", "x", "opam", "--", "opam", "init", "--yes", "--shell-setup"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -264,6 +265,7 @@
   {
     "id": "scala",
     "name": "Scala",
+    "requires": ["java@latest"],
     "manager": "mise",
     "ref": ["scala@latest", "scala-cli@latest"],
     "requires": ["java@latest"],
@@ -293,9 +295,9 @@
   {
     "id": "elixir",
     "name": "Elixir",
-    "manager": "mise",
-    "ref": ["erlang@latest", "elixir@latest"],
-    "setup": ["mise", "x", "elixir", "--", "mix", "local.hex", "--force"],
+    "manager": "brew",
+    "ref": "elixir",
+    "setup": ["mix", "do", "local.hex", "--force", "+", "local.rebar", "--force"],
     "operations": ["install", "remove", "update"]
   },
   {
