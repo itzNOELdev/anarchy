@@ -1,9 +1,10 @@
 [Desktop Entry]
 Name=Albino
 Comment=Desktop theming application
-Exec=albino
+Exec=albino %f
 Icon=albino
 StartupWMClass=org.anarchy.albino
 Type=Application
 Categories=Utility;Settings;
+MimeType=image/jpeg;image/png;image/gif;image/bmp;image/webp;
 Keywords=theme;wallpaper;colors;

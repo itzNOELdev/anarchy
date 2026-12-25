@@ -107,7 +107,7 @@
             didDrag = false;
             return;
         }
-        if (event.ctrlKey || event.metaKey) {
+        if (event.ctrlKey) {
             event.preventDefault();
             copyColor(color);
             return;

@@ -38,7 +38,7 @@ install: build
 	-update-desktop-database $(HOME)/.local/share/applications 2>/dev/null
 	-gtk-update-icon-cache -f $(HOME)/.local/share/icons/hicolor 2>/dev/null
 	-xdg-mime default org.anarchy.albino.url-handler.desktop x-scheme-handler/albino 2>/dev/null
-	@if command -v anarchy >/dev/null 2>&1; then $(MAKE) install-anarchy-plugins; fi
+	$(MAKE) install-anarchy-plugins
 
 install-anarchy-plugins:
 	ALBINO_PLUGIN_SOURCE_DIR="$(CURDIR)/contrib/quickshell" contrib/quickshell/install.sh

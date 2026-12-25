@@ -7,7 +7,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 
 	"albino/internal/platform"
@@ -52,7 +51,7 @@ func SupportsThemeOverride(app string) bool {
 
 // IsInstalled reports whether the public Anarchy command is available.
 func IsInstalled() bool {
-	return runtime.GOOS == "linux" && platform.CommandExists("anarchy")
+	return platform.CommandExists("anarchy")
 }
 
 // DetectCapabilities returns the native paths and active theme for Anarchy.
