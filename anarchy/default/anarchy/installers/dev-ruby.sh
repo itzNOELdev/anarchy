@@ -24,7 +24,11 @@ remove)
   echo -e "Removing Ruby...\n"
   mise uninstall ruby --all >/dev/null 2>&1 || true
   mise rm -g ruby >/dev/null 2>&1 || true
-  rm -f ~/.gemrc
+  # Only the line the install added: the rest of the file is the user's.
+  if [[ -f $HOME/.gemrc ]]; then
+    sed -i --follow-symlinks '/^gem: --no-document$/d' "$HOME/.gemrc"
+    [[ -s $HOME/.gemrc || -L $HOME/.gemrc ]] || rm -f "$HOME/.gemrc"
+  fi
   ;;
 *)
   echo "Usage: $0 <detect|install|update|remove>" >&2
