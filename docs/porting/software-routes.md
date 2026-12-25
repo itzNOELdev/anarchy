@@ -14,9 +14,9 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Cursor Agent | `cursor-cli` | Mise `cursor-agent@latest` |
 | Amp CLI | `amp-cli` | Mise `amp@latest` |
 | Qwen Code | `qwen-code` | Mise `qwen-code@latest` |
-| Kilo Code CLI | `kilocode-cli` | Installer: `ai-cli.sh` → curl `https://kilo.ai/cli/install` |
-| Kimi Code | `kimi-code` | Installer: `ai-cli.sh` → curl `https://code.kimi.com/kimi-code/install.sh` |
-| Grok CLI, Antigravity CLI (agy), Muse, Oh My Pi (omp), OpenRouter Ori, DeepSeek dsh, MiniMax Code, Freebuff, Devin CLI | Omarchy/AUR packages | Mise, or Installer: `ai-cli.sh` for Grok, Ori, MiniMax Code and Devin *verify* |
+| Kilo Code CLI | `kilocode-cli` | Mise `npm:@kilocode/cli` |
+| Kimi Code | `kimi-code` | Mise `npm:@moonshot-ai/kimi-code`, with Mise's Node |
+| Grok CLI, Antigravity CLI (agy), Muse, Oh My Pi (omp), OpenRouter Ori, DeepSeek dsh, MiniMax Code, Freebuff, Devin CLI | Omarchy/AUR packages | Mise; Devin by Installer: `ai-devin.sh` *verify* |
 | ChatGPT/Codex desktop, Claude desktop, Hermes, Herdr, OpenClaw, T3 Code, Amp desktop, Antigravity desktop, OpenCode desktop, Perplexity, Grok Bot | AUR/Omarchy packages, AppImages, installers | Installer (upstream AppImage or script into `~/.local`) *verify*; OpenClaw as Mise `npm:openclaw` |
 | LM Studio | `lmstudio-bin` | Installer: official AppImage *verify* |
 | Ollama | `ollama` | Installer: `ai-ollama.sh` → Brew `ollama` after `brew-install` |
@@ -54,10 +54,11 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 
 | Option | Route |
 | --- | --- |
-| Node, Bun, Deno, Go, Java, Python, Ruby, Zig, Elixir (with Erlang), Clojure, .NET, Scala, OCaml | Mise |
+| Node, Bun, Deno, Go, Java, Python, Ruby, Zig, Clojure, .NET, Scala, OCaml (through opam) | Mise |
+| Elixir (with Erlang) | Brew `elixir` |
 | Rust | Installer: rustup |
 | PHP, Laravel, Symfony | Brew `php` and `composer`; Laravel installer and Symfony CLI through Composer / Brew `symfony-cli` *verify* |
-| Phoenix | Mise Elixir, then `mix archive.install hex phx_new` |
+| Phoenix | Brew `elixir`, then `mix archive.install hex phx_new` |
 | Docker databases | Installer: `dev-dbs.sh` starts the same images and options as Podman containers, with `podman` instead of `docker` |
 
 ## Fonts

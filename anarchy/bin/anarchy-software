@@ -62,7 +62,8 @@ mise_tool_key() {
     local suffix=${ref##*@}
     # Scoped npm/cargo refs like npm:@deepseek-ai/dsh carry '@' in the package scope.
     if [[ -n $prefix && $suffix != */* && $prefix != *: ]]; then
-      printf '%s\n' "$prefix"
+      # Options, as in amp[prerelease=true]@latest, aren't part of the name.
+      printf '%s\n' "${prefix%%\[*}"
       return 0
     fi
   fi
@@ -174,9 +175,13 @@ agent_installed() {
 }
 
 agent_removed() {
-  local agent_file="$HOME/.config/anarchy/defaults/agent"
+  local agent_file="$HOME/.config/anarchy/defaults/agent" location
   rm -f "$HOME/.local/share/applications/anarchy-agent-$ENTRY_ID.desktop"
   anarchy-agent-account-dispatch "$ENTRY_ID" || true
+  # A copy from the vendor's own installer isn't Anarchy's to delete.
+  if location=$(agent_location); then
+    echo "Another copy of $ENTRY_NAME is still installed at $location."
+  fi
   if [[ -f $agent_file ]] && grep -qx "$ENTRY_ID" "$agent_file"; then
     rm -f "$agent_file"
   fi
@@ -346,7 +351,7 @@ run_install() {
     cmd=(brew install "$ENTRY_REF")
     ;;
   installer)
-    cmd=("$installers_dir/$ENTRY_REF.sh" install "$ENTRY_ID")
+    cmd=("$installers_dir/$ENTRY_REF.sh" install)
     ;;
   *)
     echo "anarchy-software: cannot install '$ENTRY_ID' via '$ENTRY_MANAGER'" >&2
@@ -389,7 +394,7 @@ run_remove() {
     cmd=(brew uninstall "$ENTRY_REF")
     ;;
   installer)
-    cmd=("$installers_dir/$ENTRY_REF.sh" remove "$ENTRY_ID")
+    cmd=("$installers_dir/$ENTRY_REF.sh" remove)
     ;;
   *)
     echo "anarchy-software: cannot remove '$ENTRY_ID' via '$ENTRY_MANAGER'" >&2

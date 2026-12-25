@@ -340,7 +340,7 @@
     "id": "amp",
     "name": "Amp",
     "manager": "mise",
-    "ref": "amp@latest",
+    "ref": "amp[prerelease=true]@latest",
     "agent": true,
     "operations": ["install", "remove", "update"]
   },
@@ -381,7 +381,7 @@
     "id": "dsh",
     "name": "DeepSeek Harness",
     "manager": "mise",
-    "ref": "npm:@deepseek-ai/dsh",
+    "ref": "npm:@deepseek-ai/dsh[prerelease=true]@latest",
     "agent": true,
     "operations": ["install", "remove", "update"]
   },
@@ -389,7 +389,7 @@
     "id": "devin",
     "name": "Devin",
     "manager": "installer",
-    "ref": "ai-cli",
+    "ref": "ai-devin",
     "agent": true,
     "operations": ["install", "remove", "update"]
   },
@@ -404,32 +404,33 @@
   {
     "id": "grok",
     "name": "Grok Build",
-    "manager": "installer",
-    "ref": "ai-cli",
+    "manager": "mise",
+    "ref": "grok@latest",
     "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "kilo",
     "name": "Kilo",
-    "manager": "installer",
-    "ref": "ai-cli",
+    "manager": "mise",
+    "ref": "npm:@kilocode/cli",
     "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "kimi",
     "name": "Kimi Code",
-    "manager": "installer",
-    "ref": "ai-cli",
+    "manager": "mise",
+    "ref": "npm:@moonshot-ai/kimi-code",
+    "requires": ["node@latest"],
     "agent": true,
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "mcode",
     "name": "MiniMax Code",
-    "manager": "installer",
-    "ref": "ai-cli",
+    "manager": "mise",
+    "ref": "npm:@minimax-ai/code",
     "agent": true,
     "operations": ["install", "remove", "update"]
   },
@@ -452,8 +453,8 @@
   {
     "id": "ori",
     "name": "Ori",
-    "manager": "installer",
-    "ref": "ai-cli",
+    "manager": "mise",
+    "ref": "ori@latest",
     "agent": true,
     "operations": ["install", "remove", "update"]
   },
