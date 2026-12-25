@@ -528,7 +528,7 @@
   "remove.development.python": {"icon":"","label":"Python","when":"[[ -d $HOME/.local/share/mise/installs/python ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove python'"},
   "remove.development.elixir": {"icon":"","label":"Elixir","title":"Remove"},
   "remove.development.zig": {"icon":"","label":"Zig","when":"[[ -d $HOME/.local/share/mise/installs/zig ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove zig'"},
-  "remove.development.rust": {"icon":"","label":"Rust","when":"[[ -d $HOME/.rustup ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove rust'"},
+  "remove.development.rust": {"icon":"","label":"Rust","when":"anarchy-software detect rust","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove rust'"},
   "remove.development.java": {"icon":"","label":"Java","when":"[[ -d $HOME/.local/share/mise/installs/java ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove java'"},
   "remove.development.dotnet": {"icon":"","label":".NET","when":"[[ -d $HOME/.local/share/mise/installs/dotnet ]]","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove dotnet'"},
   "remove.development.ocaml": {"icon":"","label":"OCaml","when":"anarchy-software detect ocaml","action":"anarchy-launch-floating-terminal-with-presentation 'anarchy-software remove ocaml'"},

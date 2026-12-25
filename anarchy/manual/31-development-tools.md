@@ -28,10 +28,12 @@ An environment comes ready to work in, not just as the bare runtime:
 
 - **Node.js** includes `pnpm`, set up to install commands globally (`pnpm add -g`) into `~/.local/bin`.
 - **Python** includes `uv`, for projects, virtual environments and packages.
-- **Rust** includes `rust-analyzer`, and **Zig** its language server.
+- **Rust** includes `cargo`, `clippy`, `rustfmt` and `rust-analyzer`, and **Zig** its language server.
+- **Go** includes `golangci-lint` for checking code, and `gopls`, its language server.
+- **Java** includes Maven and Gradle, for building projects.
 - **Elixir** includes Hex and Rebar, for fetching and building dependencies. It comes from Homebrew, as Mise has no build of Erlang for Fedora.
 - **OCaml** is set up through [opam](https://opam.ocaml.org/), its package manager. The compiler is built during the install.
-- **Clojure** and **Scala** bring Java with them.
+- **Clojure** and **Scala** bring Java with them, and Scala includes `sbt` and `scala-cli`.
 
 ## Preinstalled CLI tools
 

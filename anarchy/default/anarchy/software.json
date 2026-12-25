@@ -122,7 +122,7 @@
     "id": "go",
     "name": "Go",
     "manager": "mise",
-    "ref": "go@latest",
+    "ref": ["go@latest", "golangci-lint@latest", "go:golang.org/x/tools/gopls@latest"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -235,15 +235,15 @@
   {
     "id": "rust",
     "name": "Rust",
-    "manager": "installer",
-    "ref": "dev-rust",
+    "manager": "mise",
+    "ref": "rust[components=rust-analyzer]@latest",
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "java",
     "name": "Java",
     "manager": "mise",
-    "ref": "java@latest",
+    "ref": ["java@latest", "maven@latest", "gradle@latest"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -273,7 +273,7 @@
     "id": "scala",
     "name": "Scala",
     "manager": "mise",
-    "ref": ["scala@latest", "scala-cli@latest"],
+    "ref": ["scala@latest", "scala-cli@latest", "sbt@latest"],
     "requires": ["java@latest"],
     "operations": ["install", "remove", "update"]
   },
