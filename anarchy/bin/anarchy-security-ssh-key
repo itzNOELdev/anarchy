@@ -91,7 +91,7 @@ if anarchy-security-ssh-agent --active; then
   fi
 elif anarchy-security-ssh-agent --gcr; then
   note "SSH still goes through gcr's agent, which can't use this key." \
-    "Pick Setup > Security > SSH > Switch SSH to TPM, or run anarchy security ssh agent."
+    "Pick Setup > Security > SSH > Switch to TPM, or run anarchy security ssh agent."
 else
   anarchy-security-ssh-agent >&2
   echo >&2

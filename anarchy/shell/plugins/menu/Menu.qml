@@ -577,7 +577,7 @@ Item {
   // list around it is the point. Search is a list of what you can do, so it
   // leaves them out.
   function matchesQuery(entry, query, activeMenu) {
-    return MenuModel.matchesQuery(entry, query, root.isVisible(entry) && !root.isDisabled(entry), activeMenu)
+    return MenuModel.matchesQuery(root.items, entry, query, root.isVisible(entry) && !root.isDisabled(entry), activeMenu)
   }
 
   function searchScore(entry, query) {
@@ -1746,7 +1746,9 @@ Item {
                   opacity: 0.52
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.bodySmall
-                  elide: Text.ElideRight
+                  // The end of a path says which Off or Install this is, so
+                  // a long one loses its start.
+                  elide: row.kind === "dmenu" ? Text.ElideRight : Text.ElideLeft
                 }
               }
 

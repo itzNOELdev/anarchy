@@ -62,7 +62,7 @@ Every command takes `--help` too, whether you ask a whole group (`anarchy captur
 
 ### Opening the menu from the terminal
 
-The Anarchy menu is scriptable as well, which is handy for your own hotkeys. `anarchy menu` opens it at the root, and you can jump straight to any point in the tree by naming it: `anarchy menu summon appearance.theme` goes right to the theme picker, `anarchy menu toggle system` opens the system menu and closes it again if it's already up, and `anarchy menu close` puts it away.
+The Anarchy menu is scriptable as well, which is handy for your own hotkeys. `anarchy menu` opens it at the root, and you can jump straight to any point in the tree by naming it: `anarchy menu summon theme` goes right to the theme picker, `anarchy menu toggle system` opens the system menu and closes it again if it's already up, and `anarchy menu close` puts it away.
 
 ### Diagnostics
 

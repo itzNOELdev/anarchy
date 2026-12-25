@@ -80,7 +80,7 @@ This pins the band rather than a specific access point, so you keep roaming betw
 
 ## How fast is it?
 
-_Trigger > Speed Test > Network Speed Test_ measures your actual up and down speed with a pair of dials. From the terminal it's `anarchy network speedtest down` or `up`. It measures against Anarchy's own service and counts only its own test transfers, so other downloads running at the same time can slow the result down but aren't added to it. (There's a disk speed test sitting next to it in that menu, if you're benchmarking the other bottleneck.)
+_Trigger > Speed Test > Network_ measures your actual up and down speed with a pair of dials. From the terminal it's `anarchy network speedtest down` or `up`. It measures against Anarchy's own service and counts only its own test transfers, so other downloads running at the same time can slow the result down but aren't added to it. (There's a disk speed test sitting next to it in that menu, if you're benchmarking the other bottleneck.)
 
 ## Renaming your computer
 
@@ -92,7 +92,7 @@ A name can use letters, numbers, and hyphens, up to 63 characters, and can't sta
 
 The firewall is on by default and blocks all incoming traffic, with one exception: port 53317, so LocalSend file sharing (see [GUIs](20-guis.md)) works out of the box.
 
-SSH, for logging in to this machine remotely, is off until you turn it on with _Setup > Security > SSH > Allow SSH Logins_, which authorizes a key, turns password logins off, starts the service and opens its port. The server makes an address that keeps failing to log in wait longer and longer. See [security](49-security.md#ssh-keys).
+SSH, for logging in to this machine remotely, is off until you turn it on with _Setup > Security > SSH > Allow Logins_, which authorizes a key, turns password logins off, starts the service and opens its port. The server makes an address that keeps failing to log in wait longer and longer. See [security](49-security.md#ssh-keys).
 
 ### Sharing a container's port
 

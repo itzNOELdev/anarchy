@@ -35,7 +35,7 @@ Look at the built-in templates under `/usr/share/anarchy/default/themed/` to see
 
 ### Distributing your theme
 
-To share your theme, put it on a public git server, like GitHub. Then people can install it using _Install > Style > Theme_ in the Anarchy menu (`Super + Space`) with that URL.
+To share your theme, put it on a public git server, like GitHub. Then people can install it using _Appearance > Theme > Install_ in the Anarchy menu (`Super + Space`) with that URL.
 
 Name the repo `anarchy-[themename]-theme`, and the theme shows correctly as just `[themename]` in the theme selection menu after installation. That `[themename]` becomes the theme's directory name, so there are rules for it:
 

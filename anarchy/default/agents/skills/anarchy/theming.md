@@ -60,11 +60,11 @@ anarchy font set <name>         # Change the monospace font used everywhere
 anarchy font cjk [jp|kr|sc|tc|hk|default]  # Glyph forms for Chinese, Japanese, and Korean text
 ```
 
-`anarchy font list` shows installed Nerd Fonts; a new one comes from the menu's Install > Style > Font, or `anarchy software install font-<name>` (`anarchy software list` names them).
+`anarchy font list` shows installed Nerd Fonts; a new one comes from the menu's Appearance > Font > Install, or `anarchy software install font-<name>` (`anarchy software list` names them).
 
 ## Mouse cursors
 
-Open Appearance > Cursors to preview the sets. Adwaita is the default. Kite and Arcade follow the current colors and stay selected across theme switches. Cursor themes installed from packages or into `~/.local/share/icons` are listed too and keep their own colors.
+Open Appearance > Cursors > Choose to preview the sets. Adwaita is the default. Kite and Arcade follow the current colors and stay selected across theme switches. Cursor themes installed from packages or into `~/.local/share/icons` are listed too and keep their own colors.
 
 ```bash
 anarchy cursors list

@@ -26,10 +26,10 @@ Every computer with TPM 2.0 can create a machine-bound SSH key backed by that ch
 
 Sign in with GitHub CLI (`gh auth login`) to reveal GitHub key helpers under _Setup > Security > SSH_:
 
-1. **Publish SSH Key to GitHub** (`anarchy security ssh publish`) creates the TPM key if absent and adds its public key to your GitHub account.
-2. **Allow SSH Logins** (`anarchy security sshd`) turns on `sshd` with key-only authentication (disabling password SSH logins). **Stop SSH Logins** turns `sshd` back off.
-3. **Sync SSH Keys from GitHub** (`anarchy security ssh sync`) keeps `~/.ssh/authorized_keys` synced to your GitHub account's keys (pinned by GitHub account ID).
-4. **Revoke SSH Key on GitHub** (`anarchy security ssh revoke`) opens GitHub so you can remove a retired or lost machine's key before re-syncing.
+1. **Publish Key to GitHub** (`anarchy security ssh publish`) creates the TPM key if absent and adds its public key to your GitHub account.
+2. **Allow Logins** (`anarchy security sshd`) turns on `sshd` with key-only authentication (disabling password SSH logins). **Stop Logins** turns `sshd` back off.
+3. **Sync Keys from GitHub** (`anarchy security ssh sync`) keeps `~/.ssh/authorized_keys` synced to your GitHub account's keys (pinned by GitHub account ID).
+4. **Revoke Key on GitHub** (`anarchy security ssh revoke`) opens GitHub so you can remove a retired or lost machine's key before re-syncing.
 
 ## SSH agent
 
