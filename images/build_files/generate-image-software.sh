@@ -25,9 +25,17 @@ out="$DEST/image-software.json"
 
 # Catalog id -> RPM names that are the same app under a divergent name.
 declare -A aliases=(
-  [zen]="zen-browser"
   [brave]="brave-origin brave-origin-bin"
   [zed]="zed zed-editor"
+)
+
+# Catalog ids never matched by name, however alike: the shipped RPM is a
+# different program from the catalog's. ruby ships as try's dependency, not
+# the Rails stack the entry installs; herdr ships as the terminal CLI, not
+# the Herdr Desktop app the entry installs.
+declare -A skipped=(
+  [ruby]=1
+  [herdr]=1
 )
 
 declare -A rpm_names=()
@@ -58,6 +66,7 @@ matched_file=$(mktemp)
 trap 'rm -f "$matched_file"' EXIT
 
 while IFS=$'\x1f' read -r id ref; do
+  [[ -n ${skipped[$id]:-} ]] && continue
   declare -A found=()
   # Candidate names from the catalog fields: the id, the ref, the ref with a
   # mise "@version" stripped, and that stripped ref's last dotted component

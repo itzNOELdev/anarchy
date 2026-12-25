@@ -32,14 +32,14 @@ ANARCHY=(
 # mpv plays video and audio, Papers reads PDFs.
 APPS=(
   ghostty foot kitty helium-drm satty imv mpv papers voxtype kde-partitionmanager
-  localsend_app voxtype-osd-gtk4 yazi zen-browser zfetch pulseaudio-utils
+  voxtype-osd-gtk4 zfetch pulseaudio-utils
 )
 
 # What the desktop's commands call.
 TOOLS=(
   grim slurp wtype pamixer ffmpegthumbnailer ImageMagick qrencode zbar
   tesseract yt-dlp fastfetch inxi plocate tldr tree-sitter-cli whois lazygit
-  tmux luarocks uv nodejs26-bin ruby cmake fakeroot bluez-tools tailscale
+  tmux luarocks uv nodejs26-bin ruby cmake fakeroot bluez-tools
   gvfs-mtp gvfs-nfs gvfs-smb bsdtar libheif-tools libxkbcommon-utils
   util-linux-script perl-JSON-PP nodejs26-npm-bin pnpm lazydocker
   vips vips-tools xrandr mariadb-connector-c libpq compat-lua

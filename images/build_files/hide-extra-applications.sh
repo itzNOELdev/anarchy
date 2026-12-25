@@ -56,7 +56,6 @@ for desktop in \
   helium.desktop \
   voxtype-meetings.desktop \
   voxtype-configure.desktop \
-  app.zen_browser.zen.desktop \
   foot.desktop footclient.desktop foot-server.desktop \
   com.mitchellh.ghostty.desktop \
   kitty.desktop kitty-open.desktop; do
