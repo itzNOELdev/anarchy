@@ -741,5 +741,65 @@
     "manager": "installer",
     "ref": "gaming-xbox-cloud",
     "operations": ["install", "remove"]
+  },
+  {
+    "id": "audacity",
+    "name": "Audacity",
+    "manager": "flatpak",
+    "ref": "org.audacityteam.Audacity",
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  },
+  {
+    "id": "blender",
+    "name": "Blender",
+    "manager": "flatpak",
+    "ref": "org.blender.Blender",
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  },
+  {
+    "id": "kdenlive",
+    "name": "Kdenlive",
+    "manager": "flatpak",
+    "ref": "org.kde.kdenlive",
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  },
+  {
+    "id": "obs",
+    "name": "OBS Studio",
+    "manager": "flatpak",
+    "ref": "com.obsproject.Studio",
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
+  },
+  {
+    "id": "pinta",
+    "name": "Pinta",
+    "manager": "flatpak",
+    "ref": "com.github.PintaProject.Pinta",
+    "scope": "user",
+    "operations": [
+      "install",
+      "remove",
+      "update"
+    ]
   }
 ]
