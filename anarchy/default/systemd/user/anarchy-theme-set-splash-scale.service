@@ -1,5 +1,8 @@
 [Unit]
 Description=Publish the monitors' scales to the ESP for the boot splash
+# The passwordless sudo rule covers administrators only; for anyone else this
+# would fail at every login.
+ConditionGroup=wheel
 
 [Service]
 Type=oneshot
