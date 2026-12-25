@@ -68,7 +68,7 @@ SettingsPage {
             label: qsTr("Clock")
             sublabel: qsTr("If the time is off, sync it with the internet again")
             text: qsTr("Fix the Time")
-            onClicked: backend.act("launch", ["timeSync"])
+            onClicked: backend.act("restart.clock", [])
         }
         ButtonRow {
             label: qsTr("Firmware")

@@ -2674,7 +2674,7 @@ private slots:
         // Game Vibes git repo in ~/Games/vibes.
         QDir().mkpath(dir.path() + "/home/Games/vibes/snake/.git");
         // Stub executables so Store::launch finds them in m_paths.anarchy/bin.
-        for (const char *bin : {"anarchy-launch-editor", "anarchy-system", "anarchy-restart-browser",
+        for (const char *bin : {"anarchy-launch-editor", "anarchy-system", "anarchy-restart-browser", "anarchy-notification-run",
                                 "anarchy-launch-floating-terminal-with-presentation",
                                 "anarchy-security-fingerprint"}) {
             const QString p = dir.path() + "/anarchy/bin/" + QString::fromUtf8(bin);
@@ -2771,6 +2771,9 @@ private slots:
         QVERIFY(sys.calls.contains("anarchy-system firmware"));
         QCOMPARE(store.act("restart.browser", {}), QString());
         QCOMPARE(launched.last(), QString("anarchy-restart-browser"));
+        QCOMPARE(store.act("restart.clock", {}), QString());
+        QCOMPARE(launched.last(), QString("anarchy-notification-run clock"));
+        QVERIFY(!store.act("restart.everything", {}).isEmpty());
         QCOMPARE(store.act("launch", {"password"}), QString());
         QVERIFY(launched.last().contains("anarchy-drive-password"));
         QVERIFY(launched.last().contains("--login"));

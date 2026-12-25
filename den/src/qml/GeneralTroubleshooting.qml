@@ -14,15 +14,15 @@ SettingsPage {
     SettingsGroup {
         separated: false
         title: qsTr("Restart")
-        footer: qsTr("Restarting a part fixes most hiccups without logging out. Some open a terminal to show what they do.")
+        footer: qsTr("Restarting a part fixes most hiccups without logging out.")
         Repeater {
             model: [
                 { label: qsTr("The bar and notifications"), glyph: "\u{F06EB}", action: "restart.shell" },
                 { label: qsTr("Browser"), glyph: "\u{F059F}", action: "restart.browser" },
-                { label: qsTr("Sound"), glyph: "\u{F057E}", launch: "restartAudio" },
-                { label: qsTr("Wi-Fi"), glyph: "\u{F05A9}", launch: "restartWifi" },
-                { label: qsTr("Bluetooth"), glyph: "\u{F00AF}", launch: "restartBluetooth" },
-                { label: qsTr("Trackpad"), glyph: "\u{F037D}", launch: "restartTrackpad" },
+                { label: qsTr("Sound"), glyph: "\u{F057E}", action: "restart.audio" },
+                { label: qsTr("Wi-Fi"), glyph: "\u{F05A9}", action: "restart.wifi" },
+                { label: qsTr("Bluetooth"), glyph: "\u{F00AF}", action: "restart.bluetooth" },
+                { label: qsTr("Trackpad"), glyph: "\u{F037D}", action: "restart.trackpad" },
                 { label: qsTr("Night Shift"), glyph: "\u{F0594}", action: "restart.nightLight" }
             ]
             delegate: ButtonRow {
@@ -30,7 +30,7 @@ SettingsPage {
                 label: modelData.label
                 glyph: modelData.glyph
                 text: qsTr("Restart")
-                onClicked: modelData.action ? backend.act(modelData.action, []) : backend.act("launch", [modelData.launch])
+                onClicked: backend.act(modelData.action, [])
             }
         }
     }

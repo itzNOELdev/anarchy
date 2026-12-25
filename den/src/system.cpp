@@ -270,6 +270,10 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
         return launch("anarchy-restart-shell", {});
     if (action == "restart.nightLight")
         return runOk("anarchy-restart-hyprsunset", {}, 15000);
+    // These say how they went in a notification of their own.
+    const QString part = action.section('.', 1);
+    if (QStringList{"audio", "bluetooth", "clock", "trackpad", "wifi"}.contains(part))
+        return launch("anarchy-notification-run", {part});
     return tr("Unknown action %1").arg(action);
 }
 
@@ -295,11 +299,6 @@ QStringList Store::terminalCommand(const QString &id) {
         {"iconsUpdate", {"anarchy-icons-update"}},
         {"gamesUpdate", {"anarchy-games-vibes-update"}},
         {"miseUpdate", {"anarchy-update-mise"}},
-        {"timeSync", {"anarchy-update-time"}},
-        {"restartAudio", {"anarchy-restart-audio"}},
-        {"restartWifi", {"anarchy-restart-wifi"}},
-        {"restartBluetooth", {"anarchy-restart-bluetooth"}},
-        {"restartTrackpad", {"anarchy-restart-trackpad"}},
         {"refreshHyprland", {"anarchy-refresh-hyprland"}},
         {"refreshShell", {"anarchy-refresh-shell"}},
         {"refreshDock", {"anarchy-refresh-dock"}},
