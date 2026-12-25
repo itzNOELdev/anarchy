@@ -260,7 +260,7 @@ for dyn_line in 'continuation_prompt = "$directory> "' '"continuation_prompt" = 
 done
 
 # Non-interactive shell with set -e completes init cleanly
-errexit_out=$(HOME="$home" XDG_CACHE_HOME="$init_cache" ANARCHY_PATH="$ROOT" \
+errexit_out=$(HOME="$home" TERM=xterm-256color STARSHIP_CONFIG= XDG_CACHE_HOME="$init_cache" ANARCHY_PATH="$ROOT" \
   ANARCHY_TEST_MISE_TOOL_BIN="$tmpdir/mise-tool/bin" ANARCHY_TEST_INIT_CALLS="$init_calls" \
   PATH="$home/.local/state/anarchy/agent-accounts/bin:$init_bin:/usr/bin" \
   bash -ec 'source "$ANARCHY_PATH/default/bash/init"; echo reached' 2>/dev/null)

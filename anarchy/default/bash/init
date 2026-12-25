@@ -90,7 +90,7 @@ fi
 
 if [[ -n $_anarchy_starship && ${TERM:-} != "dumb" ]]; then
   _anarchy_source_cached_init starship "$_anarchy_starship" \
-    "${_anarchy_stamps[$_anarchy_starship]:-}:${_anarchy_stamps[$_anarchy_starship_cfg]:-none}:${NO_COLOR:+1}:${NO_COLOR+set}" \
+    "${_anarchy_stamps[$_anarchy_starship]:-}:${_anarchy_stamps[${_anarchy_starship_cfg:-none}]:-none}:${NO_COLOR:+1}:${NO_COLOR+set}" \
     _anarchy_transform_starship_init init bash --print-full-init
 fi
 if [[ -n $_anarchy_zoxide ]]; then
