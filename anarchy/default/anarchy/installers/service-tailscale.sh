@@ -7,6 +7,7 @@ set -euo pipefail
 # tailscaled any more; this installer owns the unit.
 
 unit=/etc/systemd/system/tailscaled.service
+service_bin=/opt/tailscale/bin/tailscaled
 cli_bin=""
 daemon_bin=""
 
@@ -47,8 +48,11 @@ resolve_bins() {
   [[ -n $cli_bin && -n $daemon_bin ]]
 }
 
-write_unit() {
-  sudo tee "$unit" >/dev/null <<EOF
+# Root runs a copy only root can change: mise's own is writable by the user, so
+# any program running as them could replace it and be started as root.
+install_service() {
+  sudo install -D -o root -g root -m 755 "$daemon_bin" "$service_bin"
+  sudo tee "$unit" >/dev/null <<'EOF'
 [Unit]
 Description=Tailscale node agent
 Documentation=https://tailscale.com/docs/
@@ -56,8 +60,8 @@ Wants=network-pre.target
 After=network-pre.target NetworkManager.service systemd-resolved.service
 
 [Service]
-ExecStart=$daemon_bin --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock --port=41641
-ExecStopPost=$daemon_bin --cleanup
+ExecStart=/opt/tailscale/bin/tailscaled --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock --port=41641
+ExecStopPost=/opt/tailscale/bin/tailscaled --cleanup
 Restart=on-failure
 RuntimeDirectory=tailscale
 RuntimeDirectoryMode=0755
@@ -89,7 +93,7 @@ install)
     echo "Could not find the Tailscale binaries mise installed." >&2
     exit 1
   }
-  write_unit
+  install_service
   sudo systemctl enable --now tailscaled.service
   sudo "$cli_bin" up --accept-routes
 
@@ -111,7 +115,7 @@ update)
     echo "Could not find the Tailscale binaries mise installed." >&2
     exit 1
   }
-  write_unit
+  install_service
   sudo systemctl restart tailscaled.service
   ;;
 remove)
@@ -119,7 +123,8 @@ remove)
   tailscale down 2>/dev/null || true
   systemctl --user disable --now anarchy-tailscale-receive.service 2>/dev/null || true
   sudo systemctl disable --now tailscaled.service 2>/dev/null || true
-  sudo rm -f "$unit"
+  sudo rm -f "$unit" "$service_bin"
+  sudo rmdir /opt/tailscale/bin /opt/tailscale 2>/dev/null || true
   sudo systemctl daemon-reload 2>/dev/null || true
   anarchy-plugin-disable anarchy.tailscale || true
   anarchy-webapp-remove "Tailscale" 2>/dev/null || true
