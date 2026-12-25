@@ -832,6 +832,7 @@
   "network.dnsCustom": "Custom",
   "network.dnsFromDhcp": "Use DNS from DHCP",
   "network.dnsProvider": "DNS PROVIDER",
+  "network.dnsServersHint": "Servers, separated by spaces",
   "network.downloaded": "Downloaded",
   "network.ethernet": "Ethernet",
   "network.failed": "Failed",

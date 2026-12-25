@@ -126,3 +126,18 @@ grep -qx "connect --interface test-wifi -- Cafe" "$stage/wifi.log" ||
 grep -q "Home" "$stage/wifi.log" &&
   fail "network panel does not spawn anarchy-network-wifi for an already-connected SSID" "$(cat "$stage/wifi.log")"
 pass "network rows follow connects, drops, saves and forgets made outside the panel, with the cursor on its network"
+
+stage_panel custom-dns
+rm "$stage/bin/anarchy-dns"
+cat >"$stage/bin/anarchy-dns" <<'SH'
+#!/bin/bash
+case "$*" in
+  "") echo Custom ;;
+  --servers) echo 9.9.9.9 ;;
+  "Custom nope") echo "nope is not an IP address" >&2; exit 2 ;;
+  "Custom 8.8.8.8") echo "Error executing command as another user: Request dismissed" >&2; exit 126 ;;
+esac
+SH
+chmod +x "$stage/bin/anarchy-dns"
+run_panel "network custom DNS"
+pass "network panel takes custom DNS servers, keeps a refused one with its reason, and stays quiet when the password is dismissed"

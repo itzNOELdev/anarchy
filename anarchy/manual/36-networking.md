@@ -68,9 +68,9 @@ Add `--json` to most of them for output a script can read.
 
 ## DNS
 
-Anarchy uses whatever DNS your network hands out over DHCP. You can override that for the whole machine under _Setup > Network > DNS_, where Cloudflare and Google are one click away. Pick _Custom_ to type in your own servers.
+Anarchy uses whatever DNS your network hands out over DHCP. You can override that for the whole machine under _Setup > Network > DNS_, where Cloudflare and Google are one click away. Pick _Custom_ to type in your own servers, separated by spaces, and confirm with your password. The Wi-Fi panel in the bar and Settings have the same choices.
 
-From the terminal, `anarchy dns` prints the current provider and `anarchy dns Cloudflare` sets one.
+From the terminal, `anarchy dns` prints the current provider and `anarchy dns Cloudflare` sets one. `anarchy dns Custom "1.1.1.1 9.9.9.9"` sets your own.
 
 ## Pinning the Wi-Fi band
 

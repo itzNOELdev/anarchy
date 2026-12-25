@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # anarchy:summary=Show or configure the system DNS provider
-# anarchy:args=[Cloudflare|Google|AliDNS|DHCP|Custom]
-# anarchy:examples=anarchy dns | anarchy dns Cloudflare | anarchy dns Custom
+# anarchy:args=[Cloudflare|Google|AliDNS|DHCP|Custom [servers]|--servers]
+# anarchy:examples=anarchy dns | anarchy dns Cloudflare | anarchy dns Custom "1.1.1.1 9.9.9.9"
 
 set -euo pipefail
 
@@ -100,28 +100,30 @@ resolved_dns() {
   ' /etc/systemd/resolved.conf 2>/dev/null || true
 }
 
+# A provider's own servers and no others: 1.1.1.1 beside someone else's is Custom.
 current_dns_provider() {
-  local dns=""
-  local compact=""
+  local dns server found provider=""
 
   dns=$(networkmanager_global_dns)
   if [[ -z $(printf '%s' "$dns" | tr -d '[:space:],') ]]; then
     dns=$(resolved_dns)
   fi
 
-  compact=$(printf '%s' "$dns" | tr -d '[:space:],')
+  for server in ${dns//,/ }; do
+    case "${server%%#*}" in
+      1.1.1.1 | 1.0.0.1 | 2606:4700:4700::1111 | 2606:4700:4700::1001) found=Cloudflare ;;
+      8.8.8.8 | 8.8.4.4 | 2001:4860:4860::8888 | 2001:4860:4860::8844) found=Google ;;
+      223.5.5.5 | 223.6.6.6 | 2400:3200::1 | 2400:3200:baba::1) found=AliDNS ;;
+      *) found=Custom ;;
+    esac
+    if [[ -n $provider && $provider != "$found" ]]; then
+      provider=Custom
+      break
+    fi
+    provider=$found
+  done
 
-  if [[ -z $compact ]]; then
-    echo "DHCP"
-  elif [[ $dns == *"cloudflare-dns.com"* || $dns == *"1.1.1.1"* || $dns == *"2606:4700:4700::1111"* ]]; then
-    echo "Cloudflare"
-  elif [[ $dns == *"dns.google"* || $dns == *"8.8.8.8"* || $dns == *"2001:4860:4860::8888"* ]]; then
-    echo "Google"
-  elif [[ $dns == *"dns.alidns.com"* || $dns == *"223.5.5.5"* || $dns == *"2400:3200::1"* ]]; then
-    echo "AliDNS"
-  else
-    echo "Custom"
-  fi
+  echo "${provider:-DHCP}"
 }
 
 normalize_servers() {
@@ -242,8 +244,41 @@ reload_dns_stack() {
   fi
 }
 
+# The servers a Custom choice set, separated by spaces.
+custom_servers() {
+  local servers
+
+  servers=$(networkmanager_global_dns)
+  [[ -n $servers ]] || servers=$(resolved_dns)
+  xargs <<<"${servers//,/ }"
+}
+
+# Fills dns_servers, ipv4_dns and ipv6_dns from what was typed. A server that
+# isn't an IP address would leave the machine without DNS.
+read_custom_servers() {
+  local address
+
+  if [[ $1 == *[^[:space:][:alnum:],.:#/+%_\[\]-]* ]]; then
+    echo "DNS servers are IP addresses, like 1.1.1.1 9.9.9.9" >&2
+    return 1
+  fi
+  dns_servers=$(normalize_servers "$1")
+  if [[ -z $dns_servers ]]; then
+    echo "No DNS servers given" >&2
+    return 1
+  fi
+
+  split_dns_servers "$dns_servers"
+  for address in $ipv4_dns $ipv6_dns; do
+    if ! python3 -I -c 'import ipaddress, sys; ipaddress.ip_address(sys.argv[1])' "$address" 2>/dev/null; then
+      echo "$address is not an IP address" >&2
+      return 1
+    fi
+  done
+}
+
 usage() {
-  echo "Usage: anarchy-dns [Cloudflare|Google|AliDNS|DHCP|Custom]" >&2
+  echo "Usage: anarchy-dns [Cloudflare|Google|AliDNS|DHCP|Custom [servers]|--servers]" >&2
 }
 
 if (( $# == 0 )); then
@@ -251,9 +286,11 @@ if (( $# == 0 )); then
   exit 0
 fi
 
-if (( $# > 1 )); then
-  usage
-  exit 1
+if [[ $1 == "--servers" ]]; then
+  if [[ $(current_dns_provider) == "Custom" ]]; then
+    custom_servers
+  fi
+  exit 0
 fi
 
 if ! provider=$(provider_from_arg "$1"); then
@@ -261,9 +298,19 @@ if ! provider=$(provider_from_arg "$1"); then
   exit 1
 fi
 
-if (( EUID != 0 )) && [[ $provider == "Custom" ]]; then
-  echo "Configuring custom DNS servers..."
-  echo ""
+if (( $# > 2 )) || { (( $# == 2 )) && [[ $provider != "Custom" ]]; }; then
+  usage
+  exit 1
+fi
+
+if [[ $provider == "Custom" ]]; then
+  servers=${2:-}
+  if (( $# == 1 )); then
+    echo "Enter your DNS servers (space-separated, e.g. '192.168.1.1 1.1.1.1'):"
+    read -r servers || true
+  fi
+  read_custom_servers "$servers" || exit 2
+  require_root "$provider" "$servers"
 fi
 
 require_root "$provider"
@@ -314,18 +361,6 @@ EOF
   ;;
 
 Custom)
-  echo "Enter your DNS servers (space-separated, e.g. '192.168.1.1 1.1.1.1'):"
-  if ! read -r dns_servers; then
-    dns_servers=""
-  fi
-
-  dns_servers=$(normalize_servers "$dns_servers")
-  if [[ -z $dns_servers ]]; then
-    echo "Error: No DNS servers provided." >&2
-    exit 1
-  fi
-
-  split_dns_servers "$dns_servers"
   write_networkmanager_dns "$dns_servers"
   set_connection_dns "$ipv4_dns" "$ipv6_dns"
   # anarchy:heredoc-expands paths=none -- $dns_servers is a normalized,

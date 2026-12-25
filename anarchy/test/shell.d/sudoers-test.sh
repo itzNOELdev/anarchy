@@ -307,9 +307,11 @@ anarchy-dns|anarchy-dns|Google|sudo /usr/share/anarchy/bin/anarchy-dns Google
 anarchy-dns|anarchy-dns|AliDNS|sudo /usr/share/anarchy/bin/anarchy-dns AliDNS
 anarchy-dns|anarchy-dns|DHCP|sudo /usr/share/anarchy/bin/anarchy-dns DHCP
 anarchy-dns|anarchy-dns|cloudflare|sudo /usr/share/anarchy/bin/anarchy-dns Cloudflare
-anarchy-dns|anarchy-dns|Custom|pkexec /usr/share/anarchy/bin/anarchy-dns Custom
 anarchy-theme-browser|anarchy-theme-set-browser-policy|1c2027|sudo /usr/share/anarchy/bin/anarchy-theme-set-browser-policy 1c2027
 ROWS
+got=$(elevation_for anarchy-dns anarchy-dns Custom "1.1.1.1 ::1")
+[[ $got == "pkexec /usr/share/anarchy/bin/anarchy-dns Custom 1.1.1.1 ::1" ]] ||
+  fail "custom DNS servers ask for the password" "got: $got"
 pass "helpers take the passwordless sudo grant where it reaches and polkit elsewhere"
 
 # The Claude extension installer takes no arguments and exits before elevating
@@ -352,4 +354,7 @@ for bad in Quad9 "Cloudflare;id" "Cloudflare Google"; do
   expect_rejected anarchy-dns anarchy-dns "$bad"
 done
 expect_rejected anarchy-dns anarchy-dns Cloudflare Google
+for bad in "" 1.2.3 dns.example.com "1.1.1.1 foo" $'1.1.1.1\n[main]' '1.1.1.1;id'; do
+  expect_rejected anarchy-dns anarchy-dns Custom "$bad"
+done
 pass "helpers reject malformed arguments before elevating"

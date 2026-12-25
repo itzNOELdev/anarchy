@@ -29,6 +29,19 @@ Panel {
     identityText = ""
   }
 
+  function openCustomDns() {
+    customDnsText = dnsServers
+    customDnsError = ""
+    customDnsOpen = true
+  }
+
+  function closeCustomDns() {
+    if (!customDnsOpen) return
+    customDnsOpen = false
+    customDnsError = ""
+    if (panel.loadedContent) panel.loadedContent.forceActiveFocus()
+  }
+
   // Live connection details from `ip` / /sys / iw.
   property var info: ({})  // { iface, type, ip, prefix, gateway, speed, duplex, ssid, signal, freq, bitrate, rx_bytes, tx_bytes, router_ping_ms, internet_ping_ms }
 
@@ -79,6 +92,11 @@ Panel {
   property bool wifiStationAvailable: false
   property string dnsProvider: ""
   property string pendingDnsProvider: ""
+  // The custom servers in use, and the field they are typed in.
+  property string dnsServers: ""
+  property bool customDnsOpen: false
+  property string customDnsText: ""
+  property string customDnsError: ""
   // Wi-Fi band state from `anarchy-network-band`. `bandCurrent` is the band
   // the radio is actually on; `bandSelected` is the pinned choice ("auto" when
   // nothing is pinned), and the two differ whenever Auto is in effect.
@@ -373,6 +391,7 @@ Panel {
       // the 100ms window reuses the running timer and re-enables the scanner
       // almost immediately, undoing the deferral #6605 restored.
       scanRestart.stop()
+      closeCustomDns()
       // Reset throughput tracking so the next open doesn't compute a fake
       // rate from a sample taken minutes ago.
       prevSampleTime = 0
@@ -667,7 +686,7 @@ Panel {
     if (scanWifi === undefined) scanWifi = false
     startDetailsRead()
     if (!dnsProc.running) {
-      dnsProc.command = ["bash", "-c", root.dnsCommand("") + "; anarchy-region"]
+      dnsProc.command = ["bash", "-c", root.dnsCommand("") + "; anarchy-region; anarchy-dns --servers"]
       dnsProc.running = true
     }
     if (!bandProc.running) {
@@ -826,11 +845,12 @@ Panel {
     return Model.wifiIconFor(strength)
   }
 
-  // The provider on the first line, the region on the second.
+  // The provider, the region and the custom servers, a line each.
   function updateDns(raw) {
     var lines = String(raw || "").trim().split("\n")
     dnsProvider = lines[0].trim() || "DHCP"
     region = (lines[1] || "").trim() || "global"
+    dnsServers = (lines[2] || "").trim()
   }
 
   function updateBand(raw) {
@@ -884,16 +904,24 @@ Panel {
     if (!root.bar || !provider || actionProc.running) return
 
     if (provider === "Custom") {
-      var launcher = "anarchy-launch-floating-terminal-with-presentation"
-      root.bar.run(launcher + " " + Util.shellQuote(root.dnsCommand(provider)))
-      root.close()
+      if (root.customDnsOpen) root.closeCustomDns()
+      else root.openCustomDns()
       return
     }
 
+    root.closeCustomDns()
     // The panel stays open, so the choice can be seen taking hold and another
     // tried without reopening it.
     root.pendingDnsProvider = provider
     actionProc.command = ["bash", "-c", root.dnsCommand(provider)]
+    actionProc.running = true
+  }
+
+  function applyCustomDns() {
+    if (actionProc.running || !root.customDnsText.trim()) return
+    root.customDnsError = ""
+    root.pendingDnsProvider = "Custom"
+    actionProc.command = ["anarchy-dns", "Custom", root.customDnsText.trim()]
     actionProc.running = true
   }
 
@@ -1224,6 +1252,15 @@ Panel {
     onExited: function(exitCode) {
       if (root.pendingDnsProvider !== "") {
         if (exitCode === 0) root.dnsProvider = root.pendingDnsProvider
+        if (root.pendingDnsProvider === "Custom") {
+          if (exitCode === 0) {
+            root.dnsServers = root.customDnsText.trim()
+            root.closeCustomDns()
+          } else if (exitCode !== 126 && exitCode !== 127) {
+            // pkexec's own codes mean the password prompt was closed.
+            root.customDnsError = actionStderr.text.trim().split("\n").pop()
+          }
+        }
         root.pendingDnsProvider = ""
       }
       if (root.pendingBand !== "") {
@@ -1371,9 +1408,9 @@ Panel {
       property alias heroMeta: heroMeta
       implicitHeight: column.implicitHeight
       anchors.fill: parent
-      // Freeze the cursor model while the inline password prompt is open;
-      // the TextField inside owns input until Esc/Enter/Cancel.
-      blocked: root.passwordSsid !== ""
+      // Freeze the cursor model while an inline field is open; the TextField
+      // inside owns input until Esc/Enter/Cancel.
+      blocked: root.passwordSsid !== "" || root.customDnsOpen
 
       onMoveRequested: function(dx, dy) {
         if (!root.cursorActive) {
@@ -1856,6 +1893,90 @@ Panel {
                 : Commons.I18n.t("network.setDnsTo").arg(modelData)
               width: dnsRow.cellWidth
               onClicked: root.setDns(provider)
+            }
+          }
+        }
+
+        // The servers for Custom, slid open under the pills like the bands.
+        Item {
+          width: parent.width
+          clip: true
+          visible: height > 0
+          height: root.customDnsOpen ? customDnsColumn.implicitHeight : 0
+          opacity: root.customDnsOpen ? 1 : 0
+
+          Behavior on height {
+            NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+          }
+          Behavior on opacity {
+            NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+          }
+
+          Column {
+            id: customDnsColumn
+            width: parent.width
+            spacing: Style.space(4)
+
+            Item {
+              width: parent.width
+              implicitHeight: customDnsField.implicitHeight
+
+              TextField {
+                id: customDnsField
+                anchors.left: parent.left
+                anchors.right: customDnsApply.left
+                anchors.rightMargin: Style.space(6)
+                placeholderText: Commons.I18n.t("network.dnsServersHint")
+                font.family: Style.font.family
+                font.pixelSize: Style.font.body
+                foreground: root.bar.foreground
+                horizontalPadding: Style.spacing.controlGap
+                verticalPadding: Style.spacing.controlPaddingY
+                readOnly: root.pendingDnsProvider !== ""
+                text: root.customDnsText
+
+                onAccepted: root.applyCustomDns()
+                onTextChanged: if (text !== root.customDnsText) {
+                  root.customDnsText = text
+                  root.customDnsError = ""
+                }
+                Keys.onEscapePressed: root.closeCustomDns()
+
+                Connections {
+                  target: root
+                  function onCustomDnsOpenChanged() {
+                    if (!root.customDnsOpen) return
+                    customDnsField.text = root.customDnsText
+                    Qt.callLater(customDnsField.forceActiveFocus)
+                  }
+                }
+              }
+
+              Button {
+                id: customDnsApply
+                anchors.right: parent.right
+                anchors.top: customDnsField.top
+                anchors.bottom: customDnsField.bottom
+                text: Commons.I18n.t("common.apply")
+                fontSize: Style.font.bodySmall
+                foreground: root.bar.foreground
+                fontFamily: root.bar.fontFamily
+                horizontalPadding: Style.spacing.controlPaddingX
+                bordered: true
+                enabled: root.pendingDnsProvider === "" && root.customDnsText.trim() !== ""
+                onClicked: root.applyCustomDns()
+              }
+            }
+
+            Text {
+              textFormat: Text.PlainText
+              visible: text !== ""
+              width: parent.width
+              text: root.customDnsError
+              color: root.bar.urgent
+              font.family: root.bar.fontFamily
+              font.pixelSize: Style.font.caption
+              wrapMode: Text.Wrap
             }
           }
         }
