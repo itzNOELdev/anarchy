@@ -1601,17 +1601,12 @@ private slots:
     void securityStatusIsReadBack() {
         QTemporaryDir dir;
         FakeSystem sys;
-        const QString p = dir.path() + "/bin/pamu2fcfg";
-        writeText(p, "#!/bin/sh\n");
-        QFile::setPermissions(p, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
-        const QByteArray oldPath = qgetenv("PATH");
-        qputenv("PATH", (dir.path() + "/bin").toUtf8());
         sys.answer("systemctl is-enabled sshd", "enabled");
         sys.answers.insert("anarchy-sudo-docker --configured", ProcResult{true, 1, {}, {}});
         sys.answers.insert("anarchy-sudo-passwordless --active", ProcResult{true, 1, {}, {}});
+        sys.answers.insert("anarchy-security-fingerprint --active", ProcResult{true, 1, {}, {}});
         Store store(pathsIn(dir), sys.exec());
         const QVariantMap sec = store.list("security").toMap();
-        qputenv("PATH", oldPath);
         QVERIFY(sec.value("sshd").toBool());
         QVERIFY(!sec.value("fingerprint").toBool());
         QVERIFY(sec.value("fingerprintHardware").toBool());
