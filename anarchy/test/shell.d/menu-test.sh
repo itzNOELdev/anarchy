@@ -368,21 +368,21 @@ assert(
   'menu hides Remove rows rather than dimming them'
 )
 
-// Every Install row backed by anarchy-software has a Remove row with the same
+// Every Install row for catalog software has a Remove row with the same
 // path running the matching remove, so nothing installed from the menu or
 // Settings needs the CLI to take back off.
 assertDeepEqual(
   defaultItems
     .filter(item => /(^|\.)install\./.test(item.id) && item.action)
     .map(item => {
-      const installed = item.action.match(/anarchy-software install (\S+)'$/)
+      const installed = item.action.match(/anarchy-install-progress (\S+)$/)
       if (!installed) return null
       const remove = defaultById[item.id.replace(/(^|\.)install\./, '$1remove.')]
       return remove && remove.action && remove.action.endsWith(`anarchy-software remove ${installed[1]}'`) ? null : item.id
     })
     .filter(Boolean),
   [],
-  'every Install row backed by anarchy-software has a matching Remove row'
+  'every Install row for catalog software has a matching Remove row'
 )
 
 // Exactly the bar's current background is checked. Ask bash, against a

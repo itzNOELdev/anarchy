@@ -24,8 +24,7 @@ install)
     echo "Installing $name..."
     anarchy-webapp-install "$name" "$url" "$ICONS/$icon"
   done
-  echo ""
-  echo "You can now find Microsoft Outlook, Word, Excel, PowerPoint, Teams, and OneDrive using the app launcher (SUPER + SPACE)"
+  anarchy-install-note "Outlook, Word, Excel, PowerPoint, Teams, and OneDrive are in the app launcher"
   ;;
 remove)
   for entry in "${apps[@]}"; do

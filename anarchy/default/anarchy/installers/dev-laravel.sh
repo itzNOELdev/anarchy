@@ -12,7 +12,7 @@ install)
   "$here/dev-php.sh" install
   mise use --global node
   composer global require laravel/installer
-  echo -e "\nYou can now run: laravel new myproject"
+  anarchy-install-note "You can now run: laravel new myproject"
   ;;
 update)
   "$here/dev-php.sh" update

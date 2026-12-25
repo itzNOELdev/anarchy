@@ -14,7 +14,7 @@ install)
   mise use --global ruby@latest
   grep -qxF "gem: --no-document" ~/.gemrc 2>/dev/null || echo "gem: --no-document" >>~/.gemrc
   mise x ruby -- gem install rails --no-document
-  echo -e "\nYou can now run: rails new myproject"
+  anarchy-install-note "You can now run: rails new myproject"
   ;;
 update)
   echo "Updating Ruby on Rails..."

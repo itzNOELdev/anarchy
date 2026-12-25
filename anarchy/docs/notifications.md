@@ -111,11 +111,14 @@ flags map onto that call:
 | `--app-name` | `app_name` | defaults to `anarchy-action` |
 | `-u` / `--urgency` | hint `urgency` (byte) | `low`/`normal`/`critical`; defaults to `normal`; quick confirmations pass `low` |
 | `-t` / `--expire-time` | `expire_timeout` | milliseconds on screen; server default otherwise |
+| `--progress <0-100>` | hint `anarchy-progress` (int32) | a bar along the bottom of the card; with `-r` it also sets `anarchy-progress-update`, and a step for a card the user has closed is dropped instead of bringing it back |
 | `--transient` | hint `transient` (boolean) | not restored after a restart or kept in history; for reminders that are sent again whenever they still apply |
 
 Unknown flags are a hard error, not a silent pass-through: `--exec` and `--action` are the only doors to a command, and there is no generic option pass-through to smuggle one through.
 
 Shell QML doesn't spawn the command for a plain notice. `Util.notify(summary, body, urgency)` in `shell/Commons/Util.qml` hands it to the service's `notify` IPC method in-process: the same normal-urgency `anarchy-action` toast by default, with no sender, no D-Bus call and no process. It falls back to the command only when the notifications service isn't running in this shell. A notice that needs a glyph, an image, a click command or buttons still goes through `anarchy-notification-send`.
+
+`anarchy-install-progress <software-id>` is what the Install menu runs. It installs an entry of the software catalog without a terminal, follows what Flatpak, mise or curl draws in one card, and ends that card as "Blender is ready", which opens a Flatpak app when clicked, or "Blender didn't install" with Try again, View log and Terminal. Installs queue behind one another, and each that fails leaves its output in a file of its own in `~/.local/state/anarchy/installs/`. Over SSH the install runs in that terminal instead, with no card. An installer says something at the end with `anarchy-install-note`. One that asks questions, or needs `sudo`, is marked `"terminal": true` in `default/anarchy/software.json` and opens in a terminal. `--foreground` waits for the install, and `--quiet` clears the card at the end instead of calling the app ready, for a caller that goes on from there.
 
 The defaults are the point: an unadorned `anarchy-notification-send "Done"`
 is a normal-urgency user-action toast that pops through DND and is treated as

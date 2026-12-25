@@ -15,6 +15,8 @@ The _Install_ menu provides curated installers set up for Anarchy: see [browsers
 
 Graphical desktop applications (such as browsers, Signal, Slack, LocalSend, RetroArch, and Steam launchers) are installed via [Flatpak](https://flatpak.org/) in user scope (`--user`) from Flathub. Flatpak apps appear automatically in the Anarchy menu and apps grid (`Super + Alt + Space`) and are updated when you run `anarchy update`.
 
+Installs from the menu run in the background, one at a time, with a notification that follows the download. Click it at the end to open a Flatpak app. If one fails, it says why, and offers to try again, show the log, or run it in a terminal. The few that ask a question or need your password open a terminal instead.
+
 ## Homebrew & Mise
 
 Command-line packages outside the base image are best installed through [Homebrew](https://brew.sh/) (`brew install <formula>`), while language runtimes and version-pinned developer CLIs belong in [Mise](https://mise.jdx.dev/) (`mise use -g <tool>`). Both are kept up to date automatically by `anarchy update`.

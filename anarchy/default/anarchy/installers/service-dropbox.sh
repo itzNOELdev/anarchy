@@ -15,7 +15,7 @@ install)
   anarchy-plugin-enable anarchy.dropbox
   echo "Starting Dropbox..."
   setsid uwsm-app -- gtk-launch "$app_id" >/dev/null 2>&1 &
-  echo "See Dropbox icon behind  hover tray in top right and right-click for setup."
+  anarchy-install-note "Click the Dropbox icon in the bar to set it up"
   ;;
 update)
   flatpak_update "$app_id"

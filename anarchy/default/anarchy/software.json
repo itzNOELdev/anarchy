@@ -101,6 +101,7 @@
     "name": "Vim",
     "manager": "brew",
     "ref": "vim",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -193,6 +194,7 @@
     "name": "Docker DB",
     "manager": "installer",
     "ref": "dev-dbs",
+    "terminal": true,
     "operations": ["install", "remove"]
   },
   {
@@ -281,6 +283,7 @@
     "name": "PHP",
     "manager": "installer",
     "ref": "dev-php",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -288,6 +291,7 @@
     "name": "Laravel",
     "manager": "installer",
     "ref": "dev-laravel",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -295,6 +299,7 @@
     "name": "Symfony",
     "manager": "brew",
     "ref": "symfony-cli",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -303,6 +308,7 @@
     "manager": "brew",
     "ref": "elixir",
     "setup": ["mix", "do", "local.hex", "--force", "+", "local.rebar", "--force"],
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -310,6 +316,7 @@
     "name": "Phoenix",
     "manager": "installer",
     "ref": "dev-phoenix",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -391,6 +398,7 @@
     "manager": "installer",
     "ref": "ai-devin",
     "agent": true,
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -495,6 +503,7 @@
     "name": "T3 Code",
     "manager": "installer",
     "ref": "ai-t3-code",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -517,6 +526,7 @@
     "name": "OpenClaw",
     "manager": "installer",
     "ref": "ai-openclaw",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -524,6 +534,7 @@
     "name": "Hermes CLI",
     "manager": "installer",
     "ref": "ai-hermes",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -600,6 +611,7 @@
     "name": "Sunshine",
     "manager": "installer",
     "ref": "service-sunshine",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {
@@ -607,6 +619,7 @@
     "name": "Tailscale",
     "manager": "installer",
     "ref": "service-tailscale",
+    "terminal": true,
     "operations": ["install", "remove"]
   },
   {
@@ -733,6 +746,7 @@
     "name": "NVIDIA GeForce NOW",
     "manager": "installer",
     "ref": "gaming-geforce-now",
+    "terminal": true,
     "operations": ["install", "remove", "update"]
   },
   {

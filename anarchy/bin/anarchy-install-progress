@@ -1,0 +1,399 @@
+#!/usr/bin/python3
+
+# anarchy:summary=Install software in the background and show its progress in a notification
+# anarchy:args=<software-id>
+# anarchy:examples=anarchy install progress blender
+# anarchy:hidden=true
+
+"""Install something from the software catalog, with one notification that follows it.
+
+The notification carries a progress bar read from what Flatpak, mise or curl draws,
+and ends as "Blender is ready", which opens it when clicked, or as "Blender didn't
+install" with Try again, View log and Terminal. Installs queue behind one another,
+since two at once could both write mise's config.
+
+There is nobody to answer a question here, so an entry the catalog marks with
+"terminal" opens in one instead.
+"""
+
+from __future__ import annotations
+
+import errno
+import fcntl
+import glob
+import json
+import os
+import pty
+import re
+import select
+import signal
+import struct
+import subprocess
+import sys
+import tempfile
+import termios
+import time
+
+GLYPH_INSTALL = "\U000f01da"
+GLYPH_DONE = "\U000f012c"
+GLYPH_FAILED = "\U000f0026"
+
+UPDATE_INTERVAL = 0.25
+# Any quicker and the speed only flickers.
+SPEED_INTERVAL = 1
+
+ESCAPE_RE = re.compile(r"\x1b(?:\[[0-9;?]*[A-Za-z]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
+UNITS = {"bytes": 1, "B": 1, "kB": 1e3, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12}
+SIZE = r"([\d.,]+)\s(bytes|[kKMGT]?B)"
+# Flatpak translates its words, so only the shape of a line is read:
+#    1.     org.blender.Blender      stable    i    flathub    < 24.7 MB
+#   Installing 1/3… ████▊            24%  747.7 kB/s  00:19
+PLAN_RE = re.compile(rf"^\s*\d+\.\s.*\s{SIZE}\s*$")
+FLATPAK_RE = re.compile(rf"^\S.*?(?:\s(\d+)/(\d+))?…\s.*?(\d+)%(?:\s+{SIZE}/s)?(?:\s+[\d:]+)?\s*$")
+#   mise ████████░░░░ 1/2 · 6.0s
+#     claude@2.1.358  downloading  6.0s  28.1/163.4 MB · 9.1 MB/s
+MISE_COUNT_RE = re.compile(r"^mise\s[█░\s]*(\d+)/(\d+)\s·")
+MISE_DOWNLOAD_RE = re.compile(rf"^\s+\S+@\S+\s.*\s([\d.]+)/{SIZE}(?:\s·\s{SIZE}/s)?\s*$")
+#   #######                          12.3%
+CURL_RE = re.compile(r"^[#\s]*\s(\d+)(?:\.\d+)?%\s*$")
+ERROR_RE = re.compile(r"error: .*", re.IGNORECASE)
+
+
+def in_bytes(number: str, unit: str) -> float:
+    try:
+        return float(number.replace(",", ".")) * UNITS.get(unit, 1)
+    except ValueError:
+        return 0.0
+
+
+class Progress:
+    """How far along an install is, from 0 to 1. It never goes back, so a second
+    tool in the same install doesn't either."""
+
+    def __init__(self) -> None:
+        self.fraction = 0.0
+        self.rate = 0.0
+        self.total = 0.0
+        self.downloading = False
+        self.tools = (0, 1)
+
+    def feed(self, line: str) -> bool:
+        """Takes in a line, and says whether it only redrew the progress."""
+        if match := FLATPAK_RE.match(line):
+            step, steps = int(match[1] or 1), max(int(match[2] or 1), 1)
+            self.advance((step - 1 + int(match[3]) / 100) / steps, match[4], match[5])
+        elif match := MISE_COUNT_RE.match(line):
+            self.tools = (int(match[1]), max(int(match[2]), 1))
+        elif match := MISE_DOWNLOAD_RE.match(line):
+            total = in_bytes(match[2], match[3])
+            self.total = total
+            done, tools = self.tools
+            if total:
+                part = min(in_bytes(match[1], match[3]) / total, 1)
+                self.advance(min(done + part, tools) / tools, match[4], match[5])
+        elif match := CURL_RE.match(line):
+            self.advance(int(match[1]) / 100, None, None)
+        else:
+            if match := PLAN_RE.match(line):
+                self.total += in_bytes(match[1], match[2])
+            return False
+        return True
+
+    def advance(self, fraction: float, rate: str | None, unit: str | None) -> None:
+        self.downloading = True
+        self.fraction = max(self.fraction, min(fraction, 1))
+        self.rate = in_bytes(rate, unit) if rate and unit else 0.0
+
+
+class LineReader:
+    """Splits terminal output into plain lines, each redraw of one included."""
+
+    def __init__(self) -> None:
+        self.pending = b""
+
+    def feed(self, data: bytes) -> list[str]:
+        *lines, self.pending = re.split(rb"[\r\n]", self.pending + data)
+        return [line for line in map(self.plain, lines) if line.strip()]
+
+    def rest(self) -> list[str]:
+        line, self.pending = self.plain(self.pending), b""
+        return [line] if line.strip() else []
+
+    @staticmethod
+    def plain(line: bytes) -> str:
+        text = ESCAPE_RE.sub("", line.decode("utf-8", errors="replace")).replace("\u00a0", " ")
+        return "".join(char for char in text if char == "\t" or char.isprintable()).rstrip()
+
+
+def follow(command: list[str], on_line, update, env: dict[str, str]) -> int:
+    """Run the command, passing on each line it writes, and return its status.
+
+    It gets a PTY, which is what makes Flatpak and curl draw their progress, but
+    reads /dev/null: nobody would see it ask. `update` is called after any output,
+    and says in how many seconds it wants to be called again without some.
+    """
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 120, 0, 0))
+    try:
+        child = subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=slave, stderr=slave, start_new_session=True, env=env
+        )
+    except OSError:
+        os.close(master)
+        raise
+    finally:
+        os.close(slave)
+    os.set_blocking(master, False)
+
+    # The command's end is what ends this, not its output's: an app it opened
+    # may hold the PTY for as long as it runs.
+    pidfd = os.pidfd_open(child.pid)
+    poller = select.poll()
+    poller.register(master, select.POLLIN)
+    poller.register(pidfd, select.POLLIN)
+    reader = LineReader()
+    finished = False
+    try:
+        while not finished:
+            wait = update()
+            ready = dict(poller.poll(None if wait is None else max(0.0, wait) * 1000))
+            finished = pidfd in ready
+            reading = finished or master in ready
+            while reading:
+                try:
+                    data = os.read(master, 65536)
+                except BlockingIOError:
+                    break
+                except OSError as exc:
+                    if exc.errno != errno.EIO:
+                        raise
+                    data = b""
+                if not data:
+                    if master in ready:
+                        poller.unregister(master)
+                    break
+                for line in reader.feed(data):
+                    on_line(line)
+        for line in reader.rest():
+            on_line(line)
+        return child.wait()
+    except BaseException:
+        # Cancelled: the whole session goes, not only the command that leads it.
+        try:
+            os.killpg(child.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        child.wait()
+        raise
+    finally:
+        os.close(pidfd)
+        os.close(master)
+
+
+def shown_size(size: float) -> tuple[str, str]:
+    value, unit = (size / 1e9, "GB") if size >= 1e9 else (size / 1e6, "MB")
+    return (f"{value:.0f}" if value >= 10 else f"{max(value, 0.1):.1f}"), unit
+
+
+def shown_speed(rate: float) -> str:
+    return f"{rate / 1e6:.0f}" if rate >= 1e6 else f"0.{max(int(rate / 1e5), 1)}"
+
+
+def tr(key: str, *args: str) -> str:
+    result = subprocess.run(["anarchy-i18n", key, *args], capture_output=True, text=True)
+    return result.stdout.strip() or key
+
+
+def notification_server() -> str:
+    call = ["busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus"]
+    result = subprocess.run([*call, "GetNameOwner", "s", "org.freedesktop.Notifications"], capture_output=True, text=True)
+    return result.stdout.strip()
+
+
+class Toast:
+    def __init__(self) -> None:
+        self.id = ""
+        self.server = ""
+
+    def show(self, *args: str) -> None:
+        # A restarted shell, as after a font change, counts its ids from 1 again,
+        # so the old one may be another card's by now.
+        if self.id and notification_server() != self.server:
+            self.id = ""
+        replace = ["-r", self.id] if self.id else []
+        result = subprocess.run(
+            ["anarchy-notification-send", "-p", *replace, *args], capture_output=True, text=True
+        )
+        shown = result.stdout.strip()
+        # An update to a card that was closed is dropped under an id of its own.
+        # The first id stays, so the result is a new card and steps stay dropped.
+        if not self.id and shown.isdigit():
+            self.id = shown
+            self.server = notification_server()
+
+    # The shell leaves a card up when its sender withdraws it, so it's asked to
+    # dismiss this one.
+    def close(self) -> None:
+        if self.id and self.server and notification_server() == self.server:
+            subprocess.run(["anarchy-shell", "-q", "notifications", "dismissId", self.id])
+
+
+def state_dir() -> str:
+    base = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    path = os.path.join(base, "anarchy", "installs")
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    return path
+
+
+def catalog_entry(software_id: str) -> dict:
+    path = os.environ.get("ANARCHY_SOFTWARE_CATALOG") or os.path.join(
+        os.environ["ANARCHY_PATH"], "default/anarchy/software.json"
+    )
+    with open(path, encoding="utf-8") as file:
+        return next((entry for entry in json.load(file) if entry["id"] == software_id), {})
+
+
+def flatpak_icon(app_id: str) -> str:
+    """The app's icon file. The shell indexes new icons a moment later."""
+    data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    pattern = f"{glob.escape(data)}/flatpak/exports/share/icons/hicolor/*/apps/{glob.escape(app_id)}.*"
+
+    def rank(file: str) -> int:
+        size = re.search(r"/(\d+)x\d+/", file)
+        return 10000 if file.endswith(".svg") else int(size[1]) if size else 0
+
+    return max(glob.glob(pattern), key=rank, default="")
+
+
+def run(command: list[str], toast: Toast, title: str, log, note_path: str) -> tuple[int, str]:
+    """Runs the command, following it in the toast. Returns its status and last words."""
+    starting, downloading, unpacking = tr("install.starting"), tr("install.downloading"), tr("install.unpacking")
+    progress = Progress()
+    shown: tuple[int, str] | None = None
+    updated = timed = rate = 0.0
+    error = last = ""
+
+    def on_line(line: str) -> None:
+        nonlocal error, last
+        if progress.feed(line):
+            return
+        print(line, file=log, flush=True)
+        last = line.strip()
+        # Flatpak writes its error onto the end of the bar it was drawing.
+        if match := ERROR_RE.search(line):
+            error = match[0]
+
+    def update() -> float | None:
+        nonlocal shown, updated, timed, rate
+        # 100 is for when the command has finished.
+        percent = min(int(progress.fraction * 100), 99)
+        # The bar says how far; the text says how much, and how fast.
+        if not progress.downloading:
+            body = starting
+        elif progress.fraction >= 1:
+            body = unpacking
+        elif progress.total:
+            if not rate or time.monotonic() - timed >= SPEED_INTERVAL:
+                rate, timed = progress.rate, time.monotonic()
+            size = shown_size(progress.total)
+            body = tr("install.downloadingSpeed", *size, shown_speed(rate)) if rate else tr("install.downloadingSize", *size)
+        else:
+            body = downloading
+        if (percent, body) == shown:
+            return None
+        if (wait := updated + UPDATE_INTERVAL - time.monotonic()) > 0:
+            return wait
+        toast.show("--sticky", "--transient", "-g", GLYPH_INSTALL, "--progress", str(percent), title, "--body-text", body)
+        shown, updated = (percent, body), time.monotonic()
+        return None
+
+    try:
+        status = follow(command, on_line, update, {**os.environ, "ANARCHY_INSTALL_NOTE": note_path})
+    except OSError as exc:
+        print(exc, file=log)
+        return 127, str(exc)
+    return status, error or last
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    foreground = args[:1] == ["--foreground"]
+    if foreground:
+        args = args[1:]
+    # For a caller that goes on from here and says itself when all is ready.
+    # Try again is on its own, so that one does say so.
+    quiet = args[:1] == ["--quiet"]
+    if quiet:
+        args = args[1:]
+    if len(args) != 1 or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args[0]):
+        print("Usage: anarchy-install-progress <software-id>", file=sys.stderr)
+        return 2
+    software_id = args[0]
+    entry = catalog_entry(software_id)
+    if not entry:
+        print(f"anarchy-install-progress: unknown software id '{software_id}'", file=sys.stderr)
+        return 1
+    name = entry.get("name", software_id)
+    self_path = os.path.abspath(sys.argv[0])
+    command = ["anarchy-software", "install", software_id]
+    terminal = ["anarchy-launch-floating-terminal-with-presentation", " ".join(command)]
+
+    if not foreground:
+        # The card would belong to the local desktop, not to whoever is on SSH.
+        if os.environ.get("SSH_CONNECTION"):
+            os.execvp(command[0], command)
+        if entry.get("terminal"):
+            os.execvp(terminal[0], terminal)
+        # In a scope of its own, so it outlives the shell that started it.
+        launch = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--", self_path, "--foreground", software_id]
+        os.execvp(launch[0], launch)
+
+    # One for each run, so a failure's card keeps the log it links to.
+    log_path = os.path.join(state_dir(), f"{software_id}-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}.log")
+    title = tr("install.title", name)
+    toast = Toast()
+
+    def cancel(*_) -> None:
+        toast.close()
+        sys.exit(130)
+
+    signal.signal(signal.SIGTERM, cancel)
+
+    # Held until exit, then dropped by the kernel however this ends.
+    lock = open(os.path.join(state_dir(), ".lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        toast.show("--sticky", "--transient", "-g", GLYPH_INSTALL, "--progress", "0", title, "--body-text", tr("install.waiting"))
+        fcntl.flock(lock, fcntl.LOCK_EX)
+
+    with tempfile.NamedTemporaryFile("r", prefix="anarchy-install-note-") as note_file:
+        with open(log_path, "w", encoding="utf-8") as log:
+            print(f"$ {' '.join(command)}", file=log, flush=True)
+            status, reason = run(command, toast, title, log, note_file.name)
+            print(f"\nExit code {status}", file=log)
+        note = note_file.read().strip()
+
+    if status == 0:
+        os.remove(log_path)
+        if quiet:
+            toast.close()
+            return 0
+        app_id = entry["ref"] if entry["manager"] == "flatpak" else ""
+        icon = flatpak_icon(app_id) if app_id else ""
+        picture = ["--image", icon] if icon else []
+        body = ["--body-text", note] if note else []
+        opener = ["--exec", "uwsm-app", "--", "gtk-launch", app_id] if app_id else []
+        toast.show("-g", GLYPH_DONE, *picture, tr("install.ready", name), *body, *opener)
+    else:
+        toast.show(
+            "--sticky", "-g", GLYPH_FAILED, tr("install.failed", name), "--body-text", reason[:300],
+            "--action", tr("install.retry"), self_path, software_id,
+            "--action", tr("install.log"), "anarchy-launch-tui", "--title=" + name, "less", "+G", log_path,
+            "--action", tr("install.terminal"), *terminal,
+        )
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
