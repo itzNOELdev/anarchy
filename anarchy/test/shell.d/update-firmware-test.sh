@@ -5,11 +5,6 @@ set -euo pipefail
 # shellcheck source=base-test.sh
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-if (( EUID == 0 )); then
-  skip "running as root, where anarchy-update-firmware calls no sudo"
-  exit 0
-fi
-
 script="$ROOT/bin/anarchy-update-firmware"
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
@@ -29,12 +24,6 @@ case $1 in
   refresh) exit "${TEST_REFRESH_STATUS:-0}" ;;
   update) exit "${TEST_UPDATE_STATUS:-0}" ;;
 esac
-SH
-
-cat >"$stub_bin/sudo" <<'SH'
-#!/bin/bash
-printf 'sudo %s\n' "$*" >>"$TEST_LOG"
-exec "$@"
 SH
 
 chmod +x "$stub_bin/"*

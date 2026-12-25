@@ -1,27 +1,20 @@
 #!/bin/bash
 
 # anarchy:summary=Update system firmware using fwupd
-# anarchy:requires-sudo=true
 
 set -e
 
 echo -e "\e[32mUpdate Firmware\e[0m"
-
-run_as_root() {
-  if (( EUID == 0 )); then
-    "$@"
-  else
-    sudo "$@"
-  fi
-}
 
 if anarchy-cmd-missing fwupdmgr; then
   echo "fwupd is not installed in this image." >&2
   exit 1
 fi
 
+# fwupd lets an administrator install signed firmware, and asks for a password
+# itself for anything else.
 set +e
-run_as_root fwupdmgr refresh --force
+fwupdmgr refresh --force
 refresh_status=$?
 set -e
 if (( refresh_status != 0 && refresh_status != 2 )); then
@@ -29,7 +22,7 @@ if (( refresh_status != 0 && refresh_status != 2 )); then
 fi
 
 set +e
-run_as_root fwupdmgr update
+fwupdmgr update
 status=$?
 set -e
 
