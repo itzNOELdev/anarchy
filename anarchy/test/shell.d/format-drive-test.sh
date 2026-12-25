@@ -94,7 +94,7 @@ run_iso2sd() {
   rc=0
   : >"$SUDO_LOG"
   : >"$PICKER_LOG"
-  PATH="$work/bin" iso2sd "$@" >"$work/out" 2>"$work/err" || rc=$?
+  ANARCHY_PATH="$work" PATH="$work/bin" iso2sd "$@" >"$work/out" 2>"$work/err" || rc=$?
 }
 
 # Missing input must fail before listing drives, opening the picker, or calling sudo.
