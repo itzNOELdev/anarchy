@@ -63,7 +63,8 @@ assertDeepEqual(
     ctrl: '',
     important: false,
     localSearch: false,
-    belowList: false
+    belowList: false,
+    experimental: false
   },
   'menu normalizes parsed items'
 )
@@ -163,6 +164,7 @@ assertDeepEqual(
     kind: 'action',
     icon: '',
     iconFont: '',
+    experimental: false,
     appIcon: '',
     appId: '',
     label: 'Theme picker',

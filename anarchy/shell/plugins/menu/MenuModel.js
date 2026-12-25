@@ -42,7 +42,8 @@ function normalizeItem(id, raw) {
     ctrl: value.ctrl || "",
     important: value.important === true,
     localSearch: value.localSearch === true,
-    belowList: value.belowList === true
+    belowList: value.belowList === true,
+    experimental: value.experimental === true
   }
 }
 
@@ -112,7 +113,7 @@ function mergeMenuSources(defaultItems, userItems) {
   }
 
   if (!nextItems.root) {
-    nextItems.root = { id: "root", parent: "", kind: "menu", icon: "", iconFont: "", label: "Go", title: "", target: "", description: "", aliases: [], searchTerms: [], when: "", checked: "", disabled: "", action: "", provider: "", alt: "", ctrl: "", important: false, localSearch: false, belowList: false }
+    nextItems.root = { id: "root", parent: "", kind: "menu", icon: "", iconFont: "", label: "Go", title: "", target: "", description: "", aliases: [], searchTerms: [], when: "", checked: "", disabled: "", action: "", provider: "", alt: "", ctrl: "", important: false, localSearch: false, belowList: false, experimental: false }
     nextOrder.unshift("root")
   }
   for (var k3 = 0; k3 < nextOrder.length; k3++) nextItems[nextOrder[k3]].order = k3
@@ -557,6 +558,7 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
     kind: entry.kind,
     icon: entry.icon,
     iconFont: entry.iconFont || "",
+    experimental: entry.experimental === true,
     appIcon: entry.appIcon || "",
     appId: entry.appId || "",
     label: labelFor(entry, checkedResults, disabledResults),

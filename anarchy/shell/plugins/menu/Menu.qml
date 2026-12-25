@@ -644,7 +644,7 @@ Item {
     var rows = []
     if (root.dmenuMultiple && root.dmenuOnChange.length === 0) {
       rows.push({
-        itemId: "dmenu.apply", disabled: false, kind: "dmenu", icon: "", iconFont: "",
+        itemId: "dmenu.apply", disabled: false, kind: "dmenu", icon: "", iconFont: "", experimental: false,
         appIcon: "", appId: "", label: Commons.I18n.t("common.apply"), target: "",
         detail: Commons.I18n.tn("menu.selectedCount", root.dmenuSelected.length).arg(Commons.I18n.formatNumber(root.dmenuSelected.length)), path: "", childCount: 0,
         action: "", provider: "", score: -1, section: ""
@@ -668,6 +668,7 @@ Item {
         kind: "dmenu",
         icon: root.dmenuMultiple ? (root.dmenuSelected.indexOf(MenuModel.dmenuValue(root.dmenuOptions[i])) !== -1 ? "✓" : "○") : icon,
         iconFont: "",
+        experimental: false,
         appIcon: "",
         appId: "",
         label: label,
@@ -1651,6 +1652,7 @@ Item {
               required property string action
               required property int childCount
               required property bool disabled
+              required property bool experimental
 
               readonly property bool hasCursor: root.cursorActive && row.index === root.selectedIndex
               readonly property bool isApp: row.kind === "app"
@@ -1785,11 +1787,12 @@ Item {
 
                 Text {
                   textFormat: Text.PlainText
-                  text: row.kind === "menu" || row.kind === "link" ? "›" : ""
+                  // A flask on what is new and may not work well yet.
+                  text: row.experimental ? "󰂓" : (row.kind === "menu" || row.kind === "link" ? "›" : "")
                   color: row.hasCursor ? root.selectedText : root.foreground
-                  opacity: row.kind === "menu" || row.kind === "link" ? 0.36 : 0
+                  opacity: row.experimental ? 0.6 : (row.kind === "menu" || row.kind === "link" ? 0.36 : 0)
                   font.family: root.fontFamily
-                  font.pixelSize: Style.font.heading
+                  font.pixelSize: row.experimental ? Style.font.body : Style.font.heading
                   font.weight: Font.Normal
                   anchors.verticalCenter: parent.verticalCenter
                 }
