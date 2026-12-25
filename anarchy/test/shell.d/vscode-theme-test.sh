@@ -35,10 +35,11 @@ EDITOR_PROBE_LOG="$TEST_HOME/editor-probes.log" \
   HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-vscode"
 
-grep -Fxq '/usr/bin/cursor' "$TEST_HOME/editor-probes.log" || fail "VS Code theme sync probes the packaged Cursor executable"
+grep -Fxq "$TEST_HOME/.local/bin/cursor" "$TEST_HOME/editor-probes.log" ||
+  fail "VS Code theme sync probes the installer Cursor location"
 [[ ! -e $TEST_HOME/cursor-shim-called ]] || fail "VS Code theme sync ignores a PATH-provided Cursor Agent shim"
-[[ ! -e $TEST_HOME/.config/Cursor/User/settings.json ]] || fail "VS Code theme sync skips Cursor when the packaged executable is unavailable"
-pass "VS Code theme sync selects the packaged Cursor executable"
+[[ ! -e $TEST_HOME/.config/Cursor/User/settings.json ]] || fail "VS Code theme sync skips Cursor when no Cursor executable is available"
+pass "VS Code theme sync selects the installed Cursor executable"
 
 # Whether the theme's extension is installed comes from the editor's extension
 # registry, so a theme switch doesn't boot Electron for --list-extensions.
@@ -146,3 +147,30 @@ grep -q '"workbench.colorTheme"' "$SANDBOX/config/Code/User/settings.json" ||
 grep -q '"password-store"' "$SANDBOX/.vscode/argv.json" ||
   fail "Flatpak VS Code gets its keyring runtime argument inside its sandbox"
 pass "VS Code theme sync handles the Flatpak build"
+
+# Cursor where our installer puts it (~/.local/bin) gets themed and its
+# theme extension installed, without any packaged /usr/bin/cursor.
+CURSOR_BIN="$TEST_HOME/cursor-bin"
+CURSOR_EXE="$TEST_HOME/.local/bin/cursor"
+CURSOR_CALLS="$TEST_HOME/cursor-calls"
+mkdir -p "$CURSOR_BIN" "$(dirname "$CURSOR_EXE")"
+cat >"$CURSOR_BIN/anarchy-cmd-present" <<EOF3
+#!/bin/bash
+[[ \$1 == "$CURSOR_EXE" ]]
+EOF3
+cat >"$CURSOR_BIN/anarchy-toggle-enabled" <<'EOF3'
+#!/bin/bash
+exit 1
+EOF3
+cat >"$CURSOR_EXE" <<EOF3
+#!/bin/bash
+printf '%s\n' "\$*" >>"$CURSOR_CALLS"
+EOF3
+chmod +x "$CURSOR_BIN"/* "$CURSOR_EXE"
+PATH="$CURSOR_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
+  "$ROOT/bin/anarchy-theme-set-vscode"
+grep -q '"workbench.colorTheme": "Hackerman"' "$TEST_HOME/.config/Cursor/User/settings.json" ||
+  fail "Cursor installed by the Anarchy installer gets the theme"
+grep -Fxq -- "--install-extension Bjarne.hackerman-anarchy" "$CURSOR_CALLS" ||
+  fail "Cursor installed by the Anarchy installer gets its theme extension" "$(cat "$CURSOR_CALLS" 2>/dev/null)"
+pass "VS Code theme sync themes the installer Cursor"

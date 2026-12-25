@@ -245,5 +245,14 @@ if ! anarchy-toggle-enabled skip-codium-theme-changes; then
   set_theme "codium" "$HOME/.config/VSCodium/User/settings.json" "$HOME/.vscode-oss/extensions"
 fi
 if ! anarchy-toggle-enabled skip-cursor-theme-changes; then
-  set_theme "/usr/bin/cursor" "$HOME/.config/Cursor/User/settings.json" "$HOME/.cursor/extensions"
+  # Our installer puts Cursor in ~/.local/bin; a packaged install may sit
+  # in /usr/bin. A bare `cursor` on PATH can be an agent shim, so it comes
+  # last: the settings write is what matters, not who answers extension
+  # installs.
+  for cursor_cmd in "$HOME/.local/bin/cursor" "/usr/bin/cursor" "cursor"; do
+    if editor_available "$cursor_cmd"; then
+      set_theme "$cursor_cmd" "$HOME/.config/Cursor/User/settings.json" "$HOME/.cursor/extensions"
+      break
+    fi
+  done
 fi
