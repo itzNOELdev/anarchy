@@ -101,8 +101,8 @@ HOME="$bnet_home" ANARCHY_PATH="$ROOT" \
 for _ in {1..40}; do [[ -s $tmp/notify ]] && break; sleep 0.05; done
 grep -Fxq -- "--transient" "$tmp/notify" &&
   grep -Fxq "Running on integrated GPU" "$tmp/notify" &&
-  grep -Fq "Trigger > Hardware > Switch to dGPU" "$tmp/notify" ||
-  fail "Battle.net launch sends a transient Switch to dGPU hint in Integrated mode" "$(cat "$tmp/notify" 2>/dev/null)"
+  grep -Fq "Choose Hybrid in Trigger > Hardware > GPU Mode" "$tmp/notify" ||
+  fail "Battle.net launch sends a transient GPU Mode hint in Integrated mode" "$(cat "$tmp/notify" 2>/dev/null)"
 [[ -s $tmp/umu ]] || fail "Battle.net still launches after sending the Integrated-mode hint"
 
 rm -f "$tmp/notify" "$tmp/umu"
@@ -112,4 +112,4 @@ HOME="$bnet_home" ANARCHY_PATH="$ROOT" \
   fail "Battle.net launches in Hybrid mode" "$(cat "$tmp/bnet.out")"
 [[ ! -e $tmp/notify ]] || fail "Battle.net sends no Integrated-mode hint in Hybrid mode" "$(cat "$tmp/notify")"
 [[ -s $tmp/umu ]] || fail "Battle.net launches in Hybrid mode"
-pass "Battle.net launch sends a transient Switch to dGPU hint only in Integrated mode"
+pass "Battle.net launch sends a transient GPU Mode hint only in Integrated mode"

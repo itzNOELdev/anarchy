@@ -60,8 +60,8 @@ done
   fail "top-level system action aliases do not re-offer system actions"
 pass "anarchy system completes its arguments beside its subcommands"
 
-hybrid=$(complete_words anarchy toggle hybrid "")
-[[ -z $hybrid ]] || fail "hidden nested commands exclude both their name and parent choices" "$hybrid"
+nested=$(complete_words anarchy toggle input "")
+[[ -z $nested ]] || fail "hidden nested commands exclude both their name and parent choices" "$nested"
 pass "hidden nested commands exclude both their name and parent choices"
 
 flag=$(complete_words anarchy toggle test-feature "")
