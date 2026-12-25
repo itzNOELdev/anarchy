@@ -195,7 +195,8 @@
     "id": "node",
     "name": "Node.js",
     "manager": "mise",
-    "ref": "node@latest",
+    "ref": ["node@latest", "pnpm@latest"],
+    "setup": ["anarchy-setup-pnpm"],
     "operations": ["install", "remove", "update"]
   },
   {
@@ -216,7 +217,7 @@
     "id": "python",
     "name": "Python",
     "manager": "mise",
-    "ref": "python@latest",
+    "ref": ["python@latest", "uv@latest"],
     "operations": ["install", "remove", "update"]
   },
   {

@@ -27,7 +27,7 @@ touch "$test_home/.local/bin/uv" "$test_home/.local/bin/uvx" "$test_home/.cargo/
 bash "$ROOT/bin/anarchy-software" remove python >/dev/null
 grep -Fx 'uninstall python --all' "$mise_log" >/dev/null || fail "Python removal uninstalls mise Python"
 grep -Fx 'rm -g python' "$mise_log" >/dev/null || fail "Python removal removes the global Python declaration"
-grep -q 'uv' "$mise_log" && fail "Python removal does not remove the independent uv tool"
+grep -Fx 'uninstall uv --all' "$mise_log" >/dev/null || fail "Python removal uninstalls the uv it came with"
 [[ -e $test_home/.local/bin/uv && -e $test_home/.local/bin/uvx && -e $test_home/.cargo/bin/uv ]] ||
-  fail "Python removal preserves uv commands"
-pass "Python removal preserves the default uv tool"
+  fail "Python removal keeps a uv the user installed"
+pass "Python removal takes its own uv and keeps one the user installed"

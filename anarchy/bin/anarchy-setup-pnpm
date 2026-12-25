@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# anarchy:summary=Give pnpm a directory on PATH for the commands it installs globally
+# anarchy:hidden=true
+
+set -euo pipefail
+
+# "pnpm add -g" fails until pnpm has one. A directory the user already chose stays.
+if [[ -n ${PNPM_HOME:-} ]]; then
+  exit 0
+fi
+
+current=$(pnpm config get global-bin-dir)
+if [[ -z $current || $current == "undefined" ]]; then
+  mkdir -p "$HOME/.local/bin"
+  pnpm config set global-bin-dir "$HOME/.local/bin"
+fi
