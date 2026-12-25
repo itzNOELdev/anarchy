@@ -64,12 +64,6 @@ if (which starship | is-not-empty) and ($env.TERM? | default "") != "dumb" {
     }
 }
 
-# Nushell starts without a list of folder hooks to add to.
-def --env anarchy-on-folder-change [hook: closure] {
-    let hooks = ($env.config.hooks.env_change? | default {})
-    $env.config.hooks.env_change = ($hooks | merge {PWD: ($hooks.PWD? | default [] | append $hook)})
-}
-
 # ---- mise ----
 # mise prints the changes as CSV: set,NAME,value or hide,NAME,
 def anarchy-unquote [] {
@@ -88,7 +82,7 @@ def --env anarchy-mise-apply [] {
     }
 }
 def --env --wrapped mise [...args: string] {
-    if ($args | append "" | first) in ["deactivate" "shell" "sh"] and "--help" not-in $args and "-h" not-in $args {
+    if ($args | get -o 0) in ["deactivate" "shell" "sh"] and "--help" not-in $args and "-h" not-in $args {
         ^mise ...$args | anarchy-mise-apply
     } else {
         ^mise ...$args
@@ -96,20 +90,20 @@ def --env --wrapped mise [...args: string] {
 }
 if (which mise | is-not-empty) {
     $env.MISE_SHELL = "nu"
-    $env.config.hooks.pre_execution = ($env.config.hooks.pre_execution? | default [] | append {||
+    $env.config.hooks.pre_execution = ($env.config.hooks.pre_execution | append {||
         ^mise hook-env -s nu | anarchy-mise-apply
     })
-    anarchy-on-folder-change {|before, _|
+    $env.config.hooks.env_change.PWD = ($env.config.hooks.env_change.PWD? | default [] | append {|before, _|
         if $before != null { ^mise hook-env -s nu | anarchy-mise-apply }
-    }
+    })
 }
 
 # ---- Folders ----
 if (which zoxide | is-not-empty) {
-    anarchy-on-folder-change {|_, dir| ^zoxide add -- $dir }
+    $env.config.hooks.env_change.PWD = ($env.config.hooks.env_change.PWD? | default [] | append {|_, dir| ^zoxide add -- $dir })
 }
 def --env --wrapped z [...rest: directory] {
-    let target = ($rest | append "~" | first)
+    let target = ($rest | get -o 0 | default "~")
     if ($rest | length) <= 1 and ($target == "-" or ($target | path expand | path type) == "dir") {
         cd $target
     } else {
@@ -192,7 +186,7 @@ alias gcad = ^git commit -a --amend
 
 # ---- Completion ----
 # Everything but `anarchy` keeps the completer it had, or Nushell's file names.
-let anarchy_other_completer = $env.config.completions?.external?.completer?
+let anarchy_other_completer = $env.config.completions.external.completer?
 $env.config.completions.external.enable = true
 $env.config.completions.external.completer = {|spans|
     if $spans.0 in ["anarchy" "o"] {
