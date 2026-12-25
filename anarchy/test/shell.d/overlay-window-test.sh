@@ -129,7 +129,8 @@ const geomChangedBody = /onGeometryReadyChanged: \{([\s\S]*?)\n  \}/.exec(overla
 const strictChangedBody = /onStrictReadyChanged: \{([\s\S]*?)\n  \}/.exec(overlay)[1]
 const syncFallback = new Function('window', `with (window) { ${syncFallbackBody} }`)
 const runGeomChanged = new Function('window', `with (window) { ${geomChangedBody} }`)
-const runStrictChanged = new Function('window', `with (window) { ${strictChangedBody} }`)
+const nextTurn = []
+const runStrictChanged = new Function('window', 'Qt', `with (window) { ${strictChangedBody} }`)
 let timerStarts = 0
 let timerStops = 0
 const fallbackState = {
@@ -152,7 +153,7 @@ syncFallback(fallbackState)
 assertEqual(timerStarts, 1, 'reveal fallback timer starts once surface is configured without full readiness')
 // Before geometryReady is true, strictReady stays false so focusConfirmed never
 // latches on an unconfigured surface, and readiness wobbles do not extend the deadline.
-runStrictChanged(fallbackState)
+runStrictChanged(fallbackState, { callLater: f => nextTurn.push(() => f.call(null)) })
 assert(!fallbackState.focusConfirmed, 'focusConfirmed does not latch before fullscreen geometry and scale match')
 assertEqual(timerStarts, 1, 'readiness changes do not restart an already-running fallback timer')
 fallbackState.geometryReady = true
@@ -165,7 +166,11 @@ assertEqual(fallbackState.revealFallbackReady, false, 'losing fullscreen geometr
 assertEqual(timerStarts, 2, 'losing fullscreen geometry starts a fresh reveal fallback wait')
 fallbackState.geometryReady = true
 fallbackState.strictReady = true
-runStrictChanged(fallbackState)
+runStrictChanged(fallbackState, { callLater: f => nextTurn.push(() => f.call(null)) })
+// scaleReady reads the latch and is still changing here, so it's set next turn.
+assert(!fallbackState.focusConfirmed, 'the focus latch waits for the readiness change to settle')
+fallbackState.window = fallbackState
+nextTurn.forEach(turn => turn())
 assert(fallbackState.focusConfirmed, 'reaching strictReady latches focusConfirmed for this mapping')
 assert(timerStops > stopsBeforeGeometryLoss, 'matching geometry and scale stops the reveal fallback timer')
 assertEqual(timerStarts, 2, 'matching geometry and scale does not start the reveal fallback timer')

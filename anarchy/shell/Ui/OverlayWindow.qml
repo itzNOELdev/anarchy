@@ -109,7 +109,8 @@ PanelWindow {
     syncRevealFallback()
   }
   onStrictReadyChanged: {
-    if (strictReady) focusConfirmed = true
+    // Next turn: scaleReady reads this, and is what's changing now.
+    if (strictReady) Qt.callLater(function() { if (window.strictReady) window.focusConfirmed = true })
     syncRevealFallback()
   }
 
