@@ -32,7 +32,7 @@ cleanup() {
     wait "$notification_monitor" 2>/dev/null || true
   fi
   close_windows '^org\.anarchy\.ime-test$'
-  close_windows '^org\.anarchy\.ime-test-gtk$|^org\.qt-project\.qml6?$|^chrome-.*_anarchy-ime-entry\.html-Default$'
+  close_windows '^org\.anarchy\.ime-test-gtk$|^org\.quickshell$|^chrome-.*_anarchy-ime-entry\.html-Default$'
   systemctl --user stop anarchy-fcitx5.service || status=1
   python "$ROOT/test/acceptance.d/input-method-state.py" restore "$work/state" || status=1
   busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig >/dev/null || status=1
@@ -83,10 +83,10 @@ PY
 cat > "$work/entry.qml" <<'QML'
 import QtQuick
 import QtQuick.Controls
-ApplicationWindow {
-  visible: true
-  width: 600
-  height: 160
+import Quickshell
+FloatingWindow {
+  implicitWidth: 600
+  implicitHeight: 160
   title: "Qt input test"
   TextField {
     anchors.fill: parent
@@ -171,7 +171,7 @@ for method in mozc hangul pinyin chewing cangjie5; do
   for toolkit in gtk qt browser; do
     case "$toolkit" in
       gtk) command="python $work/entry.py"; class='^org\.anarchy\.ime-test-gtk$' ;;
-      qt) command="qml6 $work/entry.qml"; class='^org\.qt-project\.qml6?$' ;;
+      qt) command="quickshell -p $work/entry.qml"; class='^org\.quickshell$' ;;
       browser) command="helium --user-data-dir=$work/helium --no-first-run --app=file://$work/anarchy-ime-entry.html"; class='^chrome-.*_anarchy-ime-entry\.html-Default$' ;;
     esac
     launch_app "uwsm app -- $command"
