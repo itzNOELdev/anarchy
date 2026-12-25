@@ -59,6 +59,17 @@ test_localsend_can_receive() {
   fi
 }
 
+# A preset as well as the unit's state: a first boot applies presets again.
+test_ssh_is_off() {
+  if in_image 'ssh_off() { ! systemctl is-enabled --quiet sshd.service && ! systemctl is-enabled --quiet sshd.socket; }
+               ssh_off && systemctl preset sshd.service sshd.socket && ssh_off &&
+               ! firewall-offline-cmd --zone=public --query-service=ssh >/dev/null'; then
+    pass "SSH logins are off until the user allows them"
+  else
+    fail "SSH logins are off until the user allows them"
+  fi
+}
+
 test_router_runs() {
   if in_image 'anarchy --help >/dev/null && anarchy system --help >/dev/null'; then
     pass "the public router finds the installed commands"
@@ -499,6 +510,7 @@ test_desktop_installed
 test_anarchy_icon_font_registered
 test_router_runs
 test_localsend_can_receive
+test_ssh_is_off
 test_build_id_matches_source
 test_core_rpms_present
 test_image_software_manifest

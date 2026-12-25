@@ -4,7 +4,7 @@ Anarchy is designed so a lost laptop or an unattended agent session stays under 
 
 - **Security fixes ship with the image.** Fedora and Mink OS security updates land atomically on every `bootc` image rebuild and update via `anarchy update`.
 - **Disk unlock and login stay native.** On LUKS-encrypted Mink OS installations, Anarchy renders a native dracut unlock prompt (`rouse`) directly from your active theme's colors and hands off cleanly to `greetd`.
-- **Services and Docker stay locked down.** SSH logins are disabled by default, incoming connections follow the host firewall configuration, and your user account is not placed in the `docker` group automatically.
+- **Services and Docker stay locked down.** SSH logins are disabled by default, [the firewall](36-networking.md#the-firewall) blocks incoming connections, and your user account is not placed in the `docker` group automatically.
 
 For fingerprint and FIDO2 hardware authentication, see [hardware authentication](38-hardware-authentication.md).
 

@@ -158,6 +158,8 @@ ssh-keygen -q -t ed25519 -N '' -C bootc-vm -f "$state/id_ed25519"
 if (( run_luks )); then
   kernel_append+=" rd.luks.uuid=$luks_uuid rd.luks.options=timeout=0"
 fi
+# The image keeps SSH off, so the VM gets a unit of its own that lets the tests in.
+kernel_append+=" systemd.wants=bootc-vm-ssh.service"
 cat >"$state/config.toml" <<CONFIG
 [[customizations.user]]
 name = "fresh"
@@ -195,6 +197,13 @@ qemu_drives=(-drive "file=$state/output/qcow2/disk.qcow2,format=qcow2,if=virtio,
 if (( run_luks )); then
   qemu_drives+=(-drive "file=$state/luks.img,format=raw,if=virtio")
 fi
+ssh_unit="[Unit]
+Wants=sshd.service
+After=firewalld.service
+[Service]
+Type=oneshot
+ExecStart=firewall-cmd --permanent --add-service=ssh
+ExecStart=firewall-cmd --add-service=ssh"
 QEMU_AUDIO_DRV=none qemu-system-x86_64 -machine q35,accel=kvm -cpu host \
   -smp "${SMP:-4}" -m "${MEM:-8G}" \
   -drive "if=pflash,format=raw,readonly=on,file=$firmware_code" \
@@ -202,6 +211,7 @@ QEMU_AUDIO_DRV=none qemu-system-x86_64 -machine q35,accel=kvm -cpu host \
   "${qemu_drives[@]}" \
   -device virtio-vga -device virtio-rng-pci -display none \
   -qmp "unix:$state/qmp,server=on,wait=off" -serial "file:$out/serial.log" \
+  -smbios "type=11,value=io.systemd.credential.binary:systemd.extra-unit.bootc-vm-ssh.service=$(base64 -w0 <<<"$ssh_unit")" \
   -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$port-:22" -device virtio-net-pci,netdev=n0 \
   >"$out/qemu.log" 2>&1 &
 qemu_pid=$!

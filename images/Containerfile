@@ -120,6 +120,11 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     esac && \
     semodule -i /usr/share/selinux/packages/anarchy-splash-hold.cil
 
+# ── Firewall ─────────────────────────────────────────────────
+# Fedora's public zone lets SSH in, which anarchy security sshd opens itself.
+RUN sed -i '/<service name="ssh"\/>/d' /usr/lib/firewalld/zones/public.xml && \
+    systemctl preset sshd.service
+
 # The user services every session runs. Opt-in ones (speaker and camera
 # tuning, Tailscale receive) are enabled per user by the commands that turn
 # them on.
