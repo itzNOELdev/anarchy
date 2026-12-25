@@ -3,6 +3,8 @@
 # entering a folder by its name are fish's own.
 set -q ANARCHY_PATH; or set -gx ANARCHY_PATH /usr/share/anarchy
 
+set -q fish_greeting; or set -g fish_greeting
+
 # At a prompt `anarchy` is the one way in, so its command folder leaves PATH.
 set -gx PATH (string match -v -- "$ANARCHY_PATH/bin" $PATH)
 contains -- $HOME/.local/bin $PATH; or set -gxa PATH $HOME/.local/bin
