@@ -362,6 +362,8 @@ exec runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime" DBUS_SESSION_BUS_ADDRE
       export "$entry"
     fi
   done <<< "$session_env"
+  # Not the SSH user's home, which this user cannot read.
+  cd
   exec "$@"
 ' bash "$@"
 GUEST
