@@ -72,6 +72,12 @@ set_terminal_shell kitty/kitty.conf 'shell[[:space:]]|env[[:space:]]+SHELL=' "sh
 set_terminal_shell ghostty/config 'command[[:space:]]*=|env[[:space:]]*=[[:space:]]*SHELL=' "command = $path\nenv = SHELL=$path"
 anarchy-restart-terminal
 
+# Nushell's first start asks whether to create these before showing a prompt.
+if [[ $1 == "nushell" ]]; then
+  mkdir -p "$HOME/.config/nushell"
+  touch "$HOME/.config/nushell/env.nu" "$HOME/.config/nushell/config.nu"
+fi
+
 mkdir -p "${state_file%/*}"
 printf '%s\n' "$1" >"$state_file"
 
