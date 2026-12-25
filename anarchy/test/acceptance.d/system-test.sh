@@ -26,7 +26,7 @@ verify_defaults() {
   pass "a monospace font is configured"
 
   [[ $(xdg-mime query default x-scheme-handler/http) == "helium.desktop" ]] || fail "HTTP MIME handling uses Helium"
-  [[ $(xdg-mime query default inode/directory) == "stash.desktop" ]] || fail "directory MIME handling uses Files"
+  [[ $(xdg-mime query default inode/directory) == "anarchy-files.desktop" ]] || fail "directory MIME handling uses Files"
   pass "desktop MIME handlers are configured"
 }
 
