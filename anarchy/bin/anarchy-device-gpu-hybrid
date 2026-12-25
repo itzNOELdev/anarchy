@@ -1,20 +1,37 @@
 #!/bin/bash
 
 # anarchy:summary=Switch GPU mode with cardwire (integrated, hybrid or smart)
-# anarchy:args=[integrated|hybrid|smart]
+# anarchy:args=[--notify] [integrated|hybrid|smart]
 # anarchy:subcommand=integrated — Block the dedicated GPU, integrated only
 # anarchy:subcommand=hybrid — Unblock every GPU
 # anarchy:subcommand=smart — Block the dedicated GPU unless an app is allowed to use it
-# anarchy:requires-sudo=true
+
+# cardwire's daemon takes the mode from any user, and a switch is undone by
+# another, so this neither asks for a password nor to confirm.
+
+# --notify says how it went in a notification, for callers with no terminal.
+notify=false
+if [[ ${1:-} == "--notify" ]]; then
+  notify=true
+  shift
+fi
+
+failed() {
+  echo "$1" >&2
+  if $notify; then
+    anarchy-notification-send -g "$glyph" "$(anarchy-i18n gpu.failed)" --body-text "$1"
+  fi
+  exit 1
+}
+
+glyph=$'\U000f08ae'
 
 if ! anarchy-hw-hybrid-gpu; then
-  echo "No hybrid GPU configuration found on this machine." >&2
-  exit 1
+  failed "No hybrid GPU configuration found on this machine."
 fi
 
 if anarchy-cmd-missing cardwire; then
-  echo "cardwire is not installed in this image." >&2
-  exit 1
+  failed "cardwire is not installed in this image."
 fi
 
 current=$(anarchy-hw-hybrid-gpu --mode)
@@ -31,7 +48,7 @@ fi
 case "$target" in
   integrated|hybrid|smart) ;;
   *)
-    echo "Usage: anarchy-device-gpu-hybrid [integrated|hybrid|smart]" >&2
+    echo "Usage: anarchy-device-gpu-hybrid [--notify] [integrated|hybrid|smart]" >&2
     exit 2
     ;;
 esac
@@ -41,17 +58,16 @@ if [[ $target == "$current" ]]; then
   exit 0
 fi
 
-if [[ $target == "hybrid" ]]; then
-  confirm_text=$(anarchy-i18n gpu.enableDedicated)
-elif [[ $target == "smart" ]]; then
-  confirm_text=$(anarchy-i18n gpu.useSmart)
-else
-  confirm_text=$(anarchy-i18n gpu.useIntegrated)
+if ! output=$(cardwire set "$target" 2>&1); then
+  failed "${output:-cardwire could not switch to $target mode.}"
 fi
 
-if gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$confirm_text"; then
-  if ! sudo cardwire set "$target"; then
-    echo "cardwire could not switch to $target mode." >&2
-    exit 1
-  fi
+echo "Switched to $target mode."
+if $notify; then
+  case "$target" in
+    integrated) headline=$(anarchy-i18n gpu.integrated); detail=$(anarchy-i18n gpu.integratedDetail) ;;
+    hybrid) headline=$(anarchy-i18n gpu.hybrid); detail=$(anarchy-i18n gpu.hybridDetail) ;;
+    smart) headline=$(anarchy-i18n gpu.smart); detail=$(anarchy-i18n gpu.smartDetail) ;;
+  esac
+  anarchy-notification-send -g "$glyph" "$headline" --body-text "$detail"
 fi

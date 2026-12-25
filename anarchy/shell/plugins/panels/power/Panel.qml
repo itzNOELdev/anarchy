@@ -24,6 +24,8 @@ Panel {
   // cardwire mode (integrated, hybrid or smart).
   property string gpuMode: ""
   readonly property bool gpuHybrid: gpuMode !== ""
+  readonly property var gpuModes: ["integrated", "hybrid", "smart"]
+  property int gpuIndex: 0
   property bool cursorActive: false
   readonly property var batteryService: bar && bar.shell && typeof bar.shell.firstPartyServiceFor === "function"
     ? bar.shell.firstPartyServiceFor("anarchy.battery") : null
@@ -65,10 +67,13 @@ Panel {
       chargeLimitSupported,
       showTopUpButton,
       profiles.length,
-      gpuHybrid
+      gpuHybrid,
+      gpuIndex,
+      gpuModes.length
     )
     focusRow = next.focusRow
     profileIndex = next.profileIndex
+    if (gpuHybrid) gpuIndex = next.gpuIndex
   }
 
   function activateCursor() {
@@ -81,7 +86,7 @@ Panel {
       return
     }
     if (focusRow === "gpu" && gpuHybrid) {
-      openGpuSettings()
+      setGpuMode(gpuModes[gpuIndex])
       return
     }
     if (profileIndex < 0 || profileIndex >= profiles.length) return
@@ -253,24 +258,34 @@ Panel {
     refreshBatteryInfo()
     usage = Model.usageChart(batteryService ? batteryService.usage : null, Math.floor(Date.now() / 1000))
     if (profiles.length === 0 && !profilesProc.running) profilesProc.running = true
-    if (!gpuProc.running) gpuProc.running = true
+    refreshGpuMode()
+  }
+
+  // A switch in progress reads its own result when it is done.
+  function refreshGpuMode() {
+    if (!gpuProc.running && !gpuSetProc.running) gpuProc.running = true
   }
 
   function updateGpuMode(raw) {
     var mode = String(raw || "").trim().toLowerCase()
-    if (mode !== "") gpuMode = mode
+    if (mode === "" || gpuSetProc.running) return
+    gpuMode = mode
+    if (focusRow !== "gpu") gpuIndex = Math.max(0, gpuModes.indexOf(mode))
   }
 
-  function gpuModeLabel() {
-    if (gpuMode === "integrated") return Commons.I18n.t("power.gpuIntegrated")
-    if (gpuMode === "smart") return Commons.I18n.t("power.gpuSmart")
+  function gpuModeLabel(mode) {
+    if (mode === "integrated") return Commons.I18n.t("power.gpuIntegrated")
+    if (mode === "smart") return Commons.I18n.t("power.gpuSmart")
     return Commons.I18n.t("power.gpuHybrid")
   }
 
-  function openGpuSettings() {
-    close()
-    gpuLaunchProc.command = ["anarchy-launch-floating-terminal-with-presentation", "anarchy-device-gpu-hybrid"]
-    gpuLaunchProc.running = true
+  // Shows the choice at once; the mode read back afterwards corrects it if the
+  // switch failed, which the command itself reports.
+  function setGpuMode(mode) {
+    if (mode === gpuMode || gpuSetProc.running) return
+    gpuMode = mode
+    gpuSetProc.command = ["anarchy-device-gpu-hybrid", "--notify", mode]
+    gpuSetProc.running = true
   }
 
   function updateBatteryInfo(raw) {
@@ -421,7 +436,8 @@ Panel {
   }
 
   Process {
-    id: gpuLaunchProc
+    id: gpuSetProc
+    onExited: root.refreshGpuMode()
   }
 
   Process {
@@ -1089,26 +1105,34 @@ Panel {
             fontFamily: root.bar.fontFamily
           }
 
-          InfoPair {
-            label: Commons.I18n.t("power.gpuMode")
-            value: root.gpuModeLabel()
-          }
-
-          Button {
+          Row {
+            id: gpuRow
             width: parent.width
-            text: Commons.I18n.t("power.changeGpuMode")
-            fontSize: Style.font.bodySmall
-            foreground: root.bar.foreground
-            fontFamily: root.bar.fontFamily
-            horizontalPadding: Style.spacing.controlPaddingX
-            verticalPadding: Style.spacing.controlPaddingY + Style.space(2)
-            bordered: true
-            hasCursor: root.cursorActive && root.focusRow === "gpu"
-            onClicked: root.openGpuSettings()
-            onHovered: function(h) {
-              if (h) {
-                root.cursorActive = true
-                root.focusRow = "gpu"
+            spacing: Style.space(6)
+
+            Repeater {
+              model: root.gpuModes
+              Button {
+                required property string modelData
+                required property int index
+                width: (gpuRow.width - gpuRow.spacing * (root.gpuModes.length - 1)) / root.gpuModes.length
+                text: root.gpuModeLabel(modelData)
+                fontSize: Style.font.bodySmall
+                foreground: root.bar.foreground
+                fontFamily: root.bar.fontFamily
+                horizontalPadding: Style.spacing.controlPaddingX
+                verticalPadding: Style.spacing.controlPaddingY + Style.space(2)
+                bordered: true
+                active: root.gpuMode === modelData
+                hasCursor: root.cursorActive && root.focusRow === "gpu" && root.gpuIndex === index
+                onClicked: root.setGpuMode(modelData)
+                onHovered: function(h) {
+                  if (h) {
+                    root.cursorActive = true
+                    root.focusRow = "gpu"
+                    root.gpuIndex = index
+                  }
+                }
               }
             }
           }

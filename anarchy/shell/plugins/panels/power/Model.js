@@ -174,7 +174,7 @@ function formatStandbyRemaining(batteryInfo, tr, fmt) {
   return t("power.durationDaysHours", "%1d %2h").replace("%1", f(days)).replace("%2", f(remHours))
 }
 
-function moveFocus(focusRow, profileIndex, dx, dy, hasLimit, hasTopUp, profileCount, hasGpu) {
+function moveFocus(focusRow, profileIndex, dx, dy, hasLimit, hasTopUp, profileCount, hasGpu, gpuIndex, gpuCount) {
   var rows = []
   if (hasLimit) rows.push("limit")
   if (hasLimit && hasTopUp) rows.push("topup")
@@ -185,18 +185,24 @@ function moveFocus(focusRow, profileIndex, dx, dy, hasLimit, hasTopUp, profileCo
   if (rowIdx < 0) rowIdx = rows.length - 1
   var pIdx = clampIndex(profileIndex, profileCount)
 
+  function focus(row, profile, gpu) {
+    var next = { focusRow: row, profileIndex: profile }
+    if (hasGpu) next.gpuIndex = clampIndex(gpu, gpuCount)
+    return next
+  }
+
   if (dy !== 0) {
     if (rows.length > 1) {
       rowIdx = clampIndex(rowIdx + (dy > 0 ? 1 : -1), rows.length)
-      return { focusRow: rows[rowIdx], profileIndex: pIdx }
+      return focus(rows[rowIdx], pIdx, gpuIndex)
     }
-    return { focusRow: "profile", profileIndex: clampIndex(pIdx + dy, profileCount) }
+    return focus("profile", clampIndex(pIdx + dy, profileCount), gpuIndex)
   }
 
   if (dx !== 0 && rows[rowIdx] === "profile") {
     pIdx = clampIndex(pIdx + dx, profileCount)
   }
-  return { focusRow: rows[rowIdx], profileIndex: pIdx }
+  return focus(rows[rowIdx], pIdx, rows[rowIdx] === "gpu" ? gpuIndex + dx : gpuIndex)
 }
 
 // The last 24 hours, oldest first, from the battery service's hourly

@@ -133,14 +133,19 @@ assertDeepEqual(
   'power keeps profile-row vertical movement when charge limit is unsupported'
 )
 assertDeepEqual(
-  power.moveFocus('profile', 0, 0, 1, false, false, 3, true),
-  { focusRow: 'gpu', profileIndex: 0 },
+  power.moveFocus('profile', 0, 0, 1, false, false, 3, true, 1, 3),
+  { focusRow: 'gpu', profileIndex: 0, gpuIndex: 1 },
   'power moves keyboard focus down from profile row to graphics mode on hybrid machines'
 )
 assertDeepEqual(
-  power.moveFocus('gpu', 0, 0, -1, false, false, 3, true),
-  { focusRow: 'profile', profileIndex: 0 },
+  power.moveFocus('gpu', 0, 0, -1, false, false, 3, true, 1, 3),
+  { focusRow: 'profile', profileIndex: 0, gpuIndex: 1 },
   'power moves keyboard focus up from graphics mode to profile row'
+)
+assertDeepEqual(
+  power.moveFocus('gpu', 0, 1, 0, false, false, 3, true, 1, 3),
+  { focusRow: 'gpu', profileIndex: 0, gpuIndex: 2 },
+  'power moves between graphics modes without touching the profile'
 )
 const hour = 3600
 const now = 500 * hour + 120

@@ -121,13 +121,13 @@ Log out and back in after installing so GameMode can apply its priority boosts.
 
 ## Laptops with two GPUs
 
-Some gaming laptops, like the ASUS ROG Zephyrus G14, have both a power-sipping integrated GPU and a dedicated one for games. On those, the Anarchy menu has switches under _Trigger > Hardware_ (`Super + Ctrl + H`), powered by Cardwire:
+Some gaming laptops, like the ASUS ROG Zephyrus G14, have both a power-sipping integrated GPU and a dedicated one for games. On those, you choose how they are used in the Anarchy menu, under _Trigger > Hardware > GPU Mode_ (`Super + Ctrl + H`), powered by Cardwire:
 
-- _Switch to iGPU_ blocks the dedicated GPU completely, so it stays powered down. That's the one for battery life.
-- _Switch to dGPU_ unblocks it again: hybrid mode, where apps can use it whenever they need it.
-- _Smart GPU mode_ blocks it by default, but lets individual apps use it — launch a game with `CARDWIRE_FORCE_DGPU=1 %command%` in Steam's launch options, for example.
+- _Integrated_ blocks the dedicated GPU completely, so it stays powered down. That's the one for battery life.
+- _Hybrid_ unblocks it again, so apps can use it whenever they need it.
+- _Smart_ blocks it by default, but lets individual apps use it — launch a game with `CARDWIRE_FORCE_DGPU=1 %command%` in Steam's launch options, for example.
 
-Only the modes you are not in are shown. Picking one asks you to confirm, and takes effect immediately — no restart and no logging out. The power panel has the same switch under _Graphics_, and so does Settings under _Displays_.
+Picking one takes effect immediately — no password, no restart and no logging out. The power panel has the same choice under _Graphics_, and so does Settings under _Displays_.
 
 From a terminal, `anarchy device gpu hybrid` toggles between integrated and hybrid, and `anarchy device gpu hybrid smart` picks smart mode. On a machine with one GPU, the entries are not in the menu at all.
 

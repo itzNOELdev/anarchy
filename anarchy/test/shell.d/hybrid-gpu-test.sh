@@ -24,21 +24,16 @@ cat >"$mock_bin/cardwire" <<EOF
 #!/bin/bash
 case "\${1:-}" in
   get) printf 'Current Mode: %s\nAvailable Mode: integrated, hybrid, smart\n' "\$(cat "$mode_file")" ;;
-  set) printf 'set %s\n' "\$2" >>"$log"; printf '%s\n' "\$2" >"$mode_file" ;;
+  set)
+    if [[ -n \${CARDWIRE_REFUSES:-} ]]; then
+      echo "Smart mode needs an offload GPU"
+      exit 1
+    fi
+    printf 'set %s\n' "\$2" >>"$log"; printf '%s\n' "\$2" >"$mode_file"
+    ;;
 esac
 EOF
 
-# sudo stub: everything runs for real against the stubs above.
-cat >"$mock_bin/sudo" <<'EOF'
-#!/bin/bash
-if [[ $1 == rm ]]; then
-  printf 'sudo %s\n' "$*" >>"$LOG"
-  exit 0
-fi
-exec "$@"
-EOF
-
-printf '#!/bin/bash\nexit "${GUM_EXIT:-0}"\n' >"$mock_bin/gum"
 chmod +x "$mock_bin"/*
 
 hw() {
@@ -94,15 +89,17 @@ toggle smart || fail "choosing the current mode succeeds" "$(cat "$log")"
 [[ $(wc -l <"$log") == "$lines" ]] || fail "choosing the current mode does not call cardwire again" "$(cat "$log")"
 pass "an explicit mode sets it once and repeats are no-ops"
 
-# Declining the confirmation changes nothing; a bogus mode is refused.
+# A bogus mode is refused, and cardwire's own reason for refusing one is passed on.
 printf 'Hybrid\n' >"$mode_file"
 : >"$log"
-GUM_EXIT=1 toggle || fail "declining the confirmation succeeds without changing anything" "$(cat "$log")"
-grep -q "^set " "$log" && fail "declining the confirmation does not call cardwire" "$(cat "$log")"
 if toggle bogus 2>/dev/null; then
   fail "an unknown mode argument is refused"
 fi
-pass "declining and bogus modes change nothing"
+if reason=$(CARDWIRE_REFUSES=1 toggle smart 2>&1); then
+  fail "a mode cardwire refuses fails"
+fi
+[[ $reason == *"needs an offload GPU"* ]] || fail "a refused mode gives cardwire's reason" "$reason"
+pass "bogus and refused modes fail"
 
 # Without cardwire the toggle explains itself, and --mode assumes hybrid.
 # Stub the presence helpers rather than narrowing PATH: hosts with cardwire
