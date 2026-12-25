@@ -46,7 +46,7 @@ Panel {
   function signOutArgs(line) {
     if (!line || signOutProviders.indexOf(line.providerId) < 0) return []
     if (line.account) return [line.providerId, String(line.account.id)]
-    return ["claude", "codex", "grok"].indexOf(line.providerId) >= 0 ? [line.providerId, "primary"] : [line.providerId]
+    return ["agy", "claude", "codex", "grok"].indexOf(line.providerId) >= 0 ? [line.providerId, "primary"] : [line.providerId]
   }
 
   function forgets(line) {
@@ -2493,7 +2493,7 @@ Panel {
       }
 
       UsageNote {
-        anchors.left: sectionPlan.visible ? sectionPlan.right : sectionName.right
+        anchors.left: sectionPlan.visible ? sectionPlan.right : (sectionAccount.visible ? sectionAccount.right : sectionName.right)
         anchors.leftMargin: Style.space(8)
         anchors.verticalCenter: sectionName.verticalCenter
         visible: !section.editingName && !section.noteInRow && message !== ""

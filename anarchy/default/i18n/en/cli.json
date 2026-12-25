@@ -23,7 +23,6 @@
   "agents.newSessionsUse": "New %1 sessions now use %2",
   "agents.noAccountNamed": "No %1 account named %2.",
   "agents.offerSwitch": "%1 is at %2%. Click to switch new sessions to it.",
-  "agents.pasteSignInCode": "Once you've signed in, paste the code the page shows here.",
   "agents.promptOnClipboard": "%1 takes no starting prompt",
   "agents.promptOnClipboardBody": "Your prompt is on the clipboard. Paste it into the session.",
   "agents.readyAgain": "%1 is ready again",

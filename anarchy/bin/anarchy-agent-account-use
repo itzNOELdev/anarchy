@@ -1,24 +1,25 @@
 #!/bin/bash
 
-# anarchy:summary=Choose which Claude, Codex, or Grok account sessions use
-# anarchy:args=[claude|codex|grok] [account|next]
+# anarchy:summary=Choose which Claude, Codex, Grok, or Gemini account sessions use
+# anarchy:args=[claude|codex|grok|agy] [account|next]
 # anarchy:examples=anarchy agent account use work | anarchy agent account use main | anarchy agent account use codex next
 
 set -uo pipefail
 
 # The provider can be left out when it's your default agent:
 # `anarchy agent account use work`.
-if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" ]]; then
+if [[ ${1:-} != "claude" && ${1:-} != "codex" && ${1:-} != "grok" && ${1:-} != "agy" ]]; then
   default=$(anarchy-default-agent)
-  [[ $default == "claude" || $default == "codex" || $default == "grok" ]] && set -- "$default" "$@"
+  [[ $default == "claude" || $default == "codex" || $default == "grok" || $default == "agy" ]] && set -- "$default" "$@"
 fi
 
 case "${1:-}" in
 claude) name="Claude" ;;
 codex) name="Codex" ;;
 grok) name="Grok" ;;
+agy) name="Gemini" ;;
 *)
-  echo "Usage: anarchy-agent-account-use [claude|codex|grok] [account|next]" >&2
+  echo "Usage: anarchy-agent-account-use [claude|codex|grok|agy] [account|next]" >&2
   exit 1
   ;;
 esac
@@ -39,6 +40,11 @@ moved=$(jq -r .moved <<<"$result")
 
 if [[ $(jq -r .previous.id <<<"$result") == "$(jq -r .active.id <<<"$result")" && $moved != "true" ]]; then
   echo "New $name sessions already use $active."
+elif [[ $1 == "agy" ]]; then
+  # agy only switches while none is running, so there's nothing to follow.
+  echo "$name now uses $active."
+  anarchy-notification-send -g 󰚩 --image "$(anarchy-agent-logo "$1")" "$(anarchy-i18n agents.newSessionsUse "$name" "$label")"
+  anarchy-agent-usage-update --limits-only "$1" >/dev/null 2>&1 &
 elif [[ $seated == "true" ]]; then
   # The login moved into the home every session runs in, so running sessions
   # pick it up on their next message.
