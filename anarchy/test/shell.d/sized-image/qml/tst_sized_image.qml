@@ -10,7 +10,7 @@ Item {
   height: 400
 
   // A 2560x1440 screenshot-sized file.
-  readonly property url bigImage: Qt.resolvedUrl("../../../../themes/tokyo-night/preview.png")
+  readonly property url bigImage: Qt.resolvedUrl("../../../../themes/tokyo-night/backgrounds/3-tokyo-night.webp")
   // A 400x10 strip.
   readonly property url narrowImage: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAAKCAMAAACt6/hvAAAAA1BMVEX/AAAZ4gk3AAAAG0lEQVRIx+3BMQEAAADCoPVPbQ0PoAAAAIAfAw+qAAHXXPJgAAAAAElFTkSuQmCC"
 
@@ -101,7 +101,7 @@ Item {
 
     function test_the_file_is_bigger_than_the_thumbnail() {
       tryCompare(native, "status", Image.Ready)
-      compare(native.implicitWidth, 2560, "the fixture is full size")
+      compare(native.implicitWidth, 3840, "the fixture is full size")
     }
 
     function test_it_decodes_at_the_size_it_is_drawn() {

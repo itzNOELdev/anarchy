@@ -131,8 +131,8 @@ pass "setup git leaves the URL visible without a browser"
 # An unavailable gh must name the prerequisite instead of failing silently.
 GH_PRESENT=0 SOFTWARE_INSTALL_STATUS=1 setup_git >"$test_tmp/out" 2>"$test_tmp/err" &&
   fail "setup git must fail when gh cannot be installed"
-grep -Fq 'brew-install' "$test_tmp/err" ||
-  fail "a failed gh install must explain the Homebrew prerequisite" "$(cat "$test_tmp/err")"
+grep -Fq 'mise is installed' "$test_tmp/err" ||
+  fail "a failed gh install must explain that it needs mise" "$(cat "$test_tmp/err")"
 pass "setup git explains a failed gh install"
 
 GH_LOGIN_STATUS=1 setup_git >"$test_tmp/out" 2>"$test_tmp/err" &&

@@ -586,8 +586,8 @@ test_user_default_browser_wins() {
 }
 
 test_files_launches_stash() {
-  grep -qxF 'inode/directory=stash.desktop' "$ROOT/default/applications/mimeapps.list" ||
-    fail "test_files_launches_stash: mimeapps.list should map directories to stash.desktop"
+  grep -qxF 'inode/directory=anarchy-files.desktop' "$ROOT/default/applications/mimeapps.list" ||
+    fail "test_files_launches_stash: mimeapps.list should map directories to anarchy-files.desktop"
   : >"$t12_log"
   local old_path=$PATH
   PATH="$t12_bin:$PATH"

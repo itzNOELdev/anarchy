@@ -22,7 +22,7 @@ cat >"$mock_bin/anarchy-font-set" <<'SH'
 printf 'font:%s\n' "$*" >>"$ANARCHY_TEST_LOG"
 SH
 
-for command in anarchy-pkg-aur-add flatpak; do
+for command in anarchy-pkg-aur-add; do
   cat >"$mock_bin/$command" <<'SH'
 #!/bin/bash
 exit 0
@@ -41,6 +41,8 @@ SH
 
 # The curated installer is anarchy-pkg-add here: what it installs is what is checked.
 ln -s anarchy-pkg-add "$mock_bin/anarchy-pkg-add-curated"
+# No app is installed yet, so `flatpak info` finds none.
+printf '#!/bin/bash\n[[ $1 != "info" ]]\n' >"$mock_bin/flatpak"
 chmod +x "$mock_bin"/*
 
 export HOME="$test_home"

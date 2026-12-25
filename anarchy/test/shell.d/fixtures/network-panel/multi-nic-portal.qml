@@ -13,7 +13,7 @@ ShellRoot {
   function check(ok, message) {
     if (!ok) {
       failed = true
-      console.log("RESULT fail " + message)
+      console.info("RESULT fail " + message)
     }
   }
 
@@ -69,7 +69,7 @@ ShellRoot {
     check(!panel.hasCaptivePortal && panel.connectivity === "unknown" && panel.testLimitedSettle.running,
       "subsequent Limited spell is not mislabelled from stale portal_iface")
     if (failed) { Qt.quit(); return }
-    console.log("RESULT pass")
+    console.info("RESULT pass")
     done.start()
   }
 

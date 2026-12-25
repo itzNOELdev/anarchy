@@ -318,7 +318,7 @@ ShellRoot {
     property string trackTitle: "A Very Long Media Track Title That Exceeds The Maximum Marquee Width"
     property string trackArtist: "Test Artist"
     property string trackAlbum: ""
-    property string trackArtUrl: "file://" + root.rootPath + "/themes/tokyo-night/preview.png"
+    property string trackArtUrl: "file://" + root.rootPath + "/themes/tokyo-night/backgrounds/3-tokyo-night.webp"
     property bool isPlaying: true
     property bool canGoPrevious: false
     property bool canGoNext: false
