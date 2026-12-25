@@ -1,22 +1,26 @@
-# Register the albino:// protocol
+# Register the `albino://` Protocol
 
-Use `albino://` links to open a theme, palette, or wallpaper in Albino directly from a browser.
+Use `albino://` links to open a theme, color palette, or wallpaper in Albino directly from a browser.
 
-## Quick start
+## Automatic Registration
 
-Packages that include `org.anarchy.albino.url-handler.desktop` make the handler available to the desktop environment. Verify it after installing Albino:
+When Albino starts it checks `xdg-mime query default x-scheme-handler/albino` and registers `org.anarchy.albino.url-handler.desktop` automatically if no handler is set. `make install` also registers it.
+
+## Verify Registration
 
 ```bash
 xdg-mime query default x-scheme-handler/albino
 ```
 
-The expected result is:
+Expected output:
 
 ```text
 org.anarchy.albino.url-handler.desktop
 ```
 
-If the command prints nothing, register the handler for the current user:
+## Manual Registration
+
+If the command prints nothing, register the handler from a source checkout:
 
 ```bash
 mkdir -p ~/.local/share/applications
@@ -25,28 +29,10 @@ update-desktop-database ~/.local/share/applications
 xdg-mime default org.anarchy.albino.url-handler.desktop x-scheme-handler/albino
 ```
 
-Run those commands from the Albino source checkout. `make install` already performs these steps.
+## Packaging
 
-## Package releases
-
-Linux packages must install the handler desktop file at:
-
-```text
-/usr/share/applications/org.anarchy.albino.url-handler.desktop
-```
-
-The file declares `MimeType=x-scheme-handler/albino;` and invokes:
-
-```text
-albino --handle-url %u
-```
-
-After installing a new package, users can set it as their default handler with:
-
-```bash
-xdg-mime default org.anarchy.albino.url-handler.desktop x-scheme-handler/albino
-```
+The Anarchy image has the desktop file at `/usr/share/applications/org.anarchy.albino.url-handler.desktop`. The entry declares `MimeType=x-scheme-handler/albino;` and executes `albino --handle-url %u`.
 
 ## Troubleshooting
 
-If the handler is installed but links still do not open, rerun the desktop database update and default-association command above. Some browsers cache protocol-handler choices, so restart the browser after changing the association. See [Web Handler](web-handler.md) for supported link parameters and security guidance.
+If links do not open after installation, rerun `update-desktop-database` and `xdg-mime default` above, then restart your browser to clear cached protocol associations. See [Web Handler](web-handler.md) for link parameters and validation rules.

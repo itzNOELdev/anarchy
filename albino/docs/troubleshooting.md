@@ -1,27 +1,36 @@
 # Troubleshooting
 
-## App Won't Start
+## App Does Not Start
 
 ```bash
-# Ensure WebKitGTK 4.1 is installed (included in Anarchy)
-# Run from terminal to see errors
-./albino
+# Run from a terminal to inspect errors
+albino
 ```
 
-## Wallhaven Not Loading
+If Albino reports that an instance is already running after a crash, check `~/.config/albino/albino.sock` and remove stale socket files if no `albino` process exists.
 
-- Check internet connection
-- Rate limit: 45 req/min without API key
-- Add API key in Settings for higher limits
-- Clear cache: `rm -rf ~/.cache/albino/wallhaven-*`
+## Wallhaven Does Not Load
 
-## Theme Not Applying
+- Check your network connection.
+- Anonymous requests are limited to 45 requests per minute.
+- Add your API key in **Wallpapers** under `Wallhaven` inside the `Purity` filter chip.
+- Clear cached Wallhaven thumbnails:
+
+```bash
+rm -rf ~/.cache/albino/wallhaven-thumbs
+```
+
+## Theme Does Not Apply
 
 1. Check `~/.config/anarchy/themes/albino/` for `.albino-managed` and `colors.toml`.
-2. Check the active theme with `cat ~/.local/state/anarchy/current/theme.name`.
-3. Run `anarchy theme set albino` and inspect the reported error.
+2. Check the active Anarchy theme with `cat ~/.local/state/anarchy/current/theme.name`.
+3. Run `anarchy theme set albino` directly in a terminal and inspect any error output.
 
-## Shell Selector Not Opening
+## Custom App Symlink Error
+
+Albino refuses to replace an existing regular file at a custom app `destination` path. Move or back up the existing file at that path, then apply again so Albino can create the symlink.
+
+## Shell Selector Does Not Open
 
 ```bash
 anarchy plugin list
@@ -32,8 +41,8 @@ anarchy plugin enable albino.blueprints
 
 Reinstall missing plugins with `albino-install-anarchy-plugins`.
 
-## Colors Look Wrong
+## Extracted Colors Look Off
 
-- Try different extraction modes: `albino --generate wallpaper.jpg --extract-mode material`
-- Check if image is too dark/bright for good extraction
-- Use the color adjustments in the `Adjust` tab of the left panel of the **Editor** screen
+- Try another mode in the `Extract` tab or run `albino --generate wallpaper.jpg --extract-mode material`.
+- Switch `Base` between `Dark` and `Light` in the `Extract` tab.
+- Fine-tune the palette in the `Adjust` tab or edit individual slots in the right inspector.

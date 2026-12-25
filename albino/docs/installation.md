@@ -12,8 +12,6 @@ Albino is part of the Anarchy image. Add its wallpaper and blueprint selectors t
 albino-install-anarchy-plugins
 ```
 
-Source builds install them automatically with `make install`, or separately with `make install-anarchy-plugins`. See [Anarchy shell plugins](quickshell.md) for keybinds and controls.
-
 ## Build from Source
 
 ### Build dependencies on Fedora
@@ -22,23 +20,26 @@ Source builds install them automatically with `make install`, or separately with
 sudo dnf install golang gcc pkgconf-pkg-config nodejs-npm gtk3-devel webkit2gtk4.1-devel
 ```
 
-### Build
+Clone and build Albino:
 
 ```bash
 git clone https://github.com/itzNOELdev/anarchy.git
 cd anarchy/albino && make build
 ```
 
-This builds `albino` to `build/bin/`.
+`make build` writes the binary to `build/bin/albino`.
 
-## Desktop Entry (Optional)
+To install the binary, desktop entry, `albino://` URL handler, icon, and Anarchy shell plugins system-wide, run:
 
 ```bash
-cp org.anarchy.albino.desktop ~/.local/share/applications/
+make install
 ```
+
+See [Anarchy Shell Plugins](quickshell.md) for keybinds and controls.
 
 ## Verify Installation
 
 ```bash
-./build/bin/albino
+albino --version
+albino
 ```

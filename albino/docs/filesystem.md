@@ -1,94 +1,97 @@
 # File System Layout
 
-Albino stores files in three standard XDG directories.
+Albino stores its files in standard XDG directories and writes native theme bundles into Anarchy's user themes directory.
 
 ## Configuration (`~/.config/albino/`)
 
-User settings and persistent data.
+Persistent user settings, blueprints, custom templates, and IPC state:
 
-```
+```text
 ~/.config/albino/
-├── blueprints/              # Saved theme blueprints
-│   └── *.json               # Individual blueprint files
-├── custom/                  # Custom app folders
-│   └── appname/             # One folder per app
-│       └── template.ext     # Template files with color variables
-├── theme/                   # Generated theme output
-│   ├── backgrounds/         # Wallpaper copies
-│   └── *.conf               # Processed config files
-├── favorites.json           # Favorited wallpapers list
-├── settings.json            # App preferences
-└── wallhaven.json           # Wallhaven API key and settings
+├── blueprints/              # Saved theme blueprint JSON files
+├── custom/                  # Template overrides and custom app folders
+│   ├── colors.v4.toml       # Optional template override
+│   └── appname/             # Custom app with config.json, template, post-apply.sh
+├── theme/                   # Rendered custom app outputs and --generate --no-apply output
+├── favorites.json           # Favorited wallpaper paths and URLs
+├── settings.json            # Wallpaper folder and Neovim theme
+├── tags.json                # User labels assigned to wallpapers
+├── wallhaven.json           # Wallhaven API key and search filter settings
+├── previous-anarchy-theme   # Last non-Albino Anarchy theme for Revert
+├── albino.sock              # Active GUI IPC socket, mode 0600
+└── albino.sock.pid          # PID of the running GUI instance
 ```
 
 ### Key Files
 
 | File | Purpose |
 |------|---------|
-| `blueprints/*.json` | Saved color schemes with wallpaper reference |
+| `blueprints/*.json` | Saved themes with palette, wallpaper, adjustments, and overrides |
 | `settings.json` | Wallpaper folder and Neovim theme |
-| `wallhaven.json` | API key for NSFW content access |
-| `favorites.json` | List of favorited wallpaper paths/URLs |
+| `wallhaven.json` | Wallhaven API key and filter preferences |
+| `favorites.json` | Favorited local and remote wallpapers |
+| `tags.json` | Custom wallpaper labels |
 
 ## Cache (`~/.cache/albino/`)
 
-Temporary and regeneratable files.
+Temporary and regeneratable files:
 
-```
+```text
 ~/.cache/albino/
 ├── thumbnails/              # Local wallpaper thumbnails
-├── wallhaven-thumbs/        # Wallhaven preview images
-├── color-cache/             # Extracted color palettes
-└── processed-wallpaper-*.jpg  # Edited wallpapers
+├── previews/                # 800 px previews for the shell wallpaper selector
+├── wallhaven-thumbs/        # Cached Wallhaven thumbnails
+├── color-cache/             # Cached extracted palettes
+├── blur/                    # Cached heavy-blur wallpaper variants
+├── filtered/                # Wallpapers edited in Edit image
+└── web-imports/             # Files downloaded by albino:// links and URL imports
 ```
 
-These files can be safely deleted to free disk space.
+You can delete `~/.cache/albino/` safely to free disk space.
 
 ## Data (`~/.local/share/albino/`)
 
-Permanent user data.
+Permanent user data and background rollback copies:
 
-```
+```text
 ~/.local/share/albino/
-└── wallpapers/          # Downloaded wallhaven wallpapers
+├── wallpapers/              # Downloaded Wallhaven and GitHub wallpapers
+└── background-recovery/     # Temporary snapshots used if theme activation fails
 ```
-
-Downloaded wallpapers are kept permanently for offline access.
 
 ## Anarchy Integration
 
-Albino writes a native, managed theme:
+Albino writes managed theme bundles into `~/.config/anarchy/themes/`:
 
 ```text
 ~/.config/anarchy/themes/albino/
-|-- .albino-managed
-|-- colors.toml
-|-- backgrounds/
-|-- preview.png
-`-- supported per-app overrides
+├── .albino-managed
+├── colors.toml
+├── backgrounds/
+├── preview.png
+└── supported per-app override files
 ```
 
-Theme activation runs through `anarchy theme set albino`. Anarchy remains responsible for its authoritative runtime state in `~/.local/state/anarchy/current/`, generating application configs, changing the background, reloading applications, and running hooks.
+Named themes saved with **Save as new folder…** or `albino://apply?as_anarchy_theme=<name>` use the same bundle structure at `~/.config/anarchy/themes/<name>/`.
 
-The optional shell selectors are installed in:
+Theme activation runs through `anarchy theme set`. Anarchy owns `~/.local/state/anarchy/current/`, generates app configs, switches the background, reloads apps, and runs Anarchy theme hooks.
+
+Optional shell plugins install into:
 
 ```text
 ~/.config/anarchy/plugins/albino.wallpapers/
 ~/.config/anarchy/plugins/albino.blueprints/
 ```
 
-Albino only replaces theme and plugin directories containing its ownership marker. Existing third-party directories are left untouched.
+Albino replaces only theme and plugin folders that contain its ownership marker.
 
 ## Cleaning Up
 
-**Safe to delete:**
-- `~/.cache/albino/` - Thumbnails and processed images
+- **Safe to delete:** `~/.cache/albino/`
+- **Keep:** `~/.config/albino/blueprints/`, `~/.config/albino/custom/`, and `~/.local/share/albino/wallpapers/`
 
-**Keep:**
-- `~/.config/albino/blueprints/` - Your saved themes
-- `~/.local/share/albino/wallpapers/` - Downloaded wallpapers
+To reset all Albino configuration and cache:
 
-**Reset all settings:**
 ```bash
 rm -rf ~/.config/albino ~/.cache/albino ~/.local/share/albino
 ```

@@ -1,106 +1,86 @@
-# Custom Apps & Template Variables Guide
+# Custom Apps and Template Variables
 
-Albino uses a template system to generate configuration files for various applications. This guide lists the available variables you can use when creating or modifying templates in `~/.config/albino/custom/`.
+Albino uses a template engine to render Anarchy overrides and user-defined custom app configs in `~/.config/albino/custom/`.
 
 ## Basic Syntax
 
-Variables are enclosed in curly braces, e.g., `{background}`.
+Wrap variable names in curly braces, for example `{background}` or `{blue.rgb}`.
 
-## Available Color Variables
+## Available Variables
 
-The following color variables are available for use in templates:
+### Base ANSI Colors
 
 | Variable | Description | Typical Use |
 |----------|-------------|-------------|
-| `{background}` | Primary background color | Window backgrounds, panels |
-| `{foreground}` | Primary text color | Main text content |
-| `{black}` | Black (ANSI 0) | Normal black |
-| `{red}` | Red (ANSI 1) | Errors, warnings |
-| `{green}` | Green (ANSI 2) | Success, confirmations |
-| `{yellow}` | Yellow (ANSI 3) | Warnings, highlights |
-| `{blue}` | Blue (ANSI 4) | Info, links |
-| `{magenta}` | Magenta (ANSI 5) | Constants, special elements |
-| `{cyan}` | Cyan (ANSI 6) | Strings, secondary info |
-| `{white}` | White (ANSI 7) | Regular text |
-| `{bright_black}` | Bright Black (ANSI 8) | Comments, dimmed text |
-| `{bright_red}` | Bright Red (ANSI 9) | Critical errors |
-| `{bright_green}` | Bright Green (ANSI 10) | Emphasized success |
-| `{bright_yellow}` | Bright Yellow (ANSI 11) | Important warnings |
-| `{bright_blue}` | Bright Blue (ANSI 12) | Active links |
-| `{bright_magenta}` | Bright Magenta (ANSI 13) | Focused elements |
-| `{bright_cyan}` | Bright Cyan (ANSI 14) | Important data |
-| `{bright_white}` | Bright White (ANSI 15) | Bold text, headings |
+| `{background}`, `{bg}` | Primary background color | Window backgrounds and panels |
+| `{foreground}`, `{fg}` | Primary text color | Main text content |
+| `{black}` | ANSI 0 | Normal black |
+| `{red}` | ANSI 1 | Errors and removals |
+| `{green}` | ANSI 2 | Success and additions |
+| `{yellow}` | ANSI 3 | Warnings and highlights |
+| `{blue}` | ANSI 4 | Info and links |
+| `{magenta}` | ANSI 5 | Keywords and constants |
+| `{cyan}` | ANSI 6 | Prompts and secondary info |
+| `{white}` | ANSI 7 | Regular foreground text |
+| `{bright_black}` | ANSI 8 | Comments and dimmed text |
+| `{bright_red}` | ANSI 9 | Critical errors |
+| `{bright_green}` | ANSI 10 | Emphasized additions |
+| `{bright_yellow}` | ANSI 11 | Important warnings |
+| `{bright_blue}` | ANSI 12 | Bright accents |
+| `{bright_magenta}` | ANSI 13 | Focused elements |
+| `{bright_cyan}` | ANSI 14 | Secondary highlights |
+| `{bright_white}` | ANSI 15 | Brightest ANSI slot |
+
+Indexed aliases `{color0}` through `{color15}` map to the same 16 slots.
+
+### Semantic and Derived Colors
+
+| Variable | Description |
+|----------|-------------|
+| `{accent}` | Primary accent, defaults to `blue` |
+| `{cursor}` | Cursor color, defaults to `foreground` |
+| `{selection}` | Derived selection surface or pinned fill |
+| `{selection_foreground}` | Selected text color, `bright_fg` by default in dark mode |
+| `{selection_background}` | Selection background aligned with `{selection}` |
+| `{muted}` | Dimmed text, defaults to `bright_black` |
+| `{dark_bg}`, `{darker_bg}`, `{lighter_bg}` | Derived background shades |
+| `{dark_fg}`, `{light_fg}`, `{bright_fg}` | Derived foreground shades |
+| `{orange}`, `{brown}` | Derived warm shades |
+| `{mode}`, `{theme_type}` | Active theme mode, `light` or `dark` |
 
 ## Format Modifiers
 
-You can transform color values using modifiers appended to the variable name.
+Append a modifier to a color variable to change its output format:
 
-### 1. Standard Hex (Default)
-Output: `#RRGGBB`
-Usage: `{background}`, `{red}`
-
-### 2. Strip Hash
-Removes the `#` prefix.
-Output: `RRGGBB`
-Usage: `{background.strip}`, `{red.strip}`
-
-### 3. RGB Decimal
-Converts to comma-separated decimal RGB values.
-Output: `R, G, B` (e.g., `255, 100, 50`)
-Usage: `{background.rgb}`, `{red.rgb}`
-
-### 4. RGBA
-Converts to CSS `rgba()` format.
-
-**Default Alpha (1.0):**
-Output: `rgba(R, G, B, 1)`
-Usage: `{background.rgba}`
-
-**Custom Alpha:**
-Output: `rgba(R, G, B, 0.5)`
-Usage: `{background.rgba:0.5}`, `{red.rgba:0.8}`
-
-### 5. Yaru Theme
-Maps the color to the closest Ubuntu Yaru icon theme variant.
-Output: `Yaru`, `Yaru-blue`, `Yaru-red`, etc.
-Usage: `{red.yaru}`
-
-## Other Variables
-
-| Variable | Description | Values |
-|----------|-------------|--------|
-| `{theme_type}` | The current theme mode | `light` or `dark` |
+- **Standard hex:** `{background}` outputs `#RRGGBB`.
+- **Strip hash:** `{background.strip}` outputs `RRGGBB`.
+- **RGB decimal:** `{background.rgb}` outputs `R,G,B`.
+- **RGB space-separated:** `{background.rgbs}` outputs `R G B`.
+- **RGBA:** `{background.rgba}` outputs `rgba(R, G, B, 1.0)`. Add a custom alpha such as `{background.rgba:0.5}` for `rgba(R, G, B, 0.5)`.
+- **Yaru variant:** `{red.yaru}` maps the hue to the closest Ubuntu Yaru color name such as `Yaru-blue` or `Yaru-red`.
 
 ## Example Template
 
-Here is an example of a hypothetical config file using these variables:
-
 ```ini
 [General]
-# Use stripped hex for specific app format
 base_color = {background.strip}
 text_color = {foreground.strip}
 
 [Highlight]
-# Use RGB format
-selection = {blue.rgb}
-# Use RGBA with transparency
+selection = {selection.rgb}
 overlay = {black.rgba:0.8}
 
 [Terminal]
-# Standard hex values
 black = {black}
 red = {red}
 green = {green}
 ```
 
-## Custom Templates
+## Custom Templates Folder
 
-All custom templates go in `~/.config/albino/custom/`.
+Place custom overrides and app folders under `~/.config/albino/custom/`:
 
-### Folder Structure
-
-```
+```text
 ~/.config/albino/custom/
 ├── colors.v4.toml           # Override default templates
 ├── kitty.conf
@@ -115,11 +95,10 @@ All custom templates go in `~/.config/albino/custom/`.
 
 ### Template Overrides
 
-To override a default template, place your version in `~/.config/albino/custom/`:
+To override a built-in template, copy it into `~/.config/albino/custom/` and edit it:
 
 ```bash
 mkdir -p ~/.config/albino/custom
-# Copy and edit a template
 cp /path/to/albino/templates/colors.v4.toml ~/.config/albino/custom/
 ```
 
@@ -135,13 +114,9 @@ Albino writes the Anarchy theme bundle to `~/.config/anarchy/themes/albino/`. A 
 | `vscode.json` | No | The bundle `vscode-theme.json` comes from the Albino VS Code theme, which reads no override. |
 | Each other name, such as `hyprland.conf` | No | Only `albino --generate --no-apply` uses it. |
 
-### Custom App Folders
+## Custom App Folders
 
-For apps not included in Albino, create a folder with `config.json`:
-
-### config.json
-
-Each app folder must contain a `config.json`:
+For apps not handled directly by Anarchy, create a subfolder inside `~/.config/albino/custom/` with a `config.json` file:
 
 ```json
 {
@@ -152,10 +127,10 @@ Each app folder must contain a `config.json`:
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `template` | Yes | Filename of the template in this folder |
-| `destination` | Yes | Target path for the symlink (supports `~`) |
+| `template` | Yes | Filename of the template inside the app folder |
+| `destination` | No | Target symlink path, supports `~` |
 
-### post-apply.sh
+### `post-apply.sh`
 
 Optional script. Albino starts it with `bash` after Anarchy applies the theme. It does not run when the Anarchy apply fails. Albino does not wait for it to end.
 
@@ -165,13 +140,14 @@ Albino runs the custom app folders in each apply of an Albino theme on Anarchy. 
 
 1. Albino processes the template with the color variables.
 2. Albino writes the result to `~/.config/albino/theme/{appname}-{template}`.
-3. Albino creates a symlink from that file to your destination.
+3. Albino creates a symlink from that file to your destination, refusing to overwrite an existing regular file.
 4. Albino runs `anarchy theme set albino`.
 5. Albino starts `post-apply.sh` if it exists.
 
 ### Example: Cava Theme
 
 `~/.config/albino/custom/cava/config.json`:
+
 ```json
 {
     "template": "theme.ini",
@@ -180,6 +156,7 @@ Albino runs the custom app folders in each apply of an Albino theme on Anarchy. 
 ```
 
 `~/.config/albino/custom/cava/theme.ini`:
+
 ```ini
 [color]
 background = 'default'
@@ -192,6 +169,7 @@ gradient_color_3 = '{cyan}'
 ```
 
 `~/.config/albino/custom/cava/post-apply.sh`:
+
 ```bash
 #!/bin/bash
 
@@ -201,32 +179,28 @@ if [ ! -f "$config_file" ]; then
     exit 0
 fi
 
-# Set theme = 'albino' in cava config
 if ! grep -q "^theme = 'albino'" "$config_file"; then
     sed -i "/^theme = /d" "$config_file"
     sed -i "/^\[color\]/a theme = 'albino'" "$config_file"
 fi
 
-# Reload cava
 pgrep -x cava && pkill -USR2 cava
 ```
 
 ## Examples
 
-The `examples/custom/` folder contains ready-to-use examples:
+The `examples/custom/` folder ships ready-to-use files:
 
-- **[demo.txt](examples/custom/demo.txt)** - Comprehensive example showing all variables and modifiers
-- **[apps/cava/](examples/custom/apps/cava/)** - Complete custom app example with:
-  - `config.json` - Template and destination configuration
-  - `theme.ini` - Cava theme template with gradient colors
-  - `post-apply.sh` - Script to set the theme in cava config and reload
+- **[demo.txt](../examples/custom/demo.txt)** shows all template variables and modifiers.
+- **[apps/cava/](../examples/custom/apps/cava/)** provides `config.json`, `theme.ini`, and `post-apply.sh` for Cava.
 
-To use the Cava example:
+To install the Cava example:
+
 ```bash
 mkdir -p ~/.config/albino/custom
-cp -r examples/custom/apps/* ~/.config/albino/custom/
+cp -r examples/custom/apps/cava ~/.config/albino/custom/
 ```
 
 ## See Also
 
-- [omarchy-theme-hook](https://github.com/imbypass/omarchy-theme-hook/) - A clean solution to extend your Anarchy theme to other apps.
+- [thpm](https://github.com/OldJobobo/thpm) extends Anarchy themes to extra applications.
