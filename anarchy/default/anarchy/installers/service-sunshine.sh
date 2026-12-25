@@ -4,7 +4,10 @@ set -euo pipefail
 app_id="dev.lizardbyte.app.Sunshine"
 TCP_PORTS=(47984 47989 48010)
 UDP_PORTS=(5353 47998 47999 48000 48002 48010)
-PRIVATE_CIDRS=(10.0.0.0/8 172.16.0.0/12 192.168.0.0/16)
+LAN_SOURCES=("ipv4 10.0.0.0/8" "ipv4 172.16.0.0/12" "ipv4 192.168.0.0/16")
+# The addresses Tailscale gives its devices. Some internet providers use the
+# first range too, so it opens only where Tailscale runs, which drops theirs.
+TAILSCALE_SOURCES=("ipv4 100.64.0.0/10" "ipv6 fd7a:115c:a1e0::/48")
 SUNSHINE_ADMIN_APP="Sunshine Admin"
 SUNSHINE_ADMIN_URL="https://localhost:47990"
 SUNSHINE_ADMIN_ICON="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sunshine.png"
@@ -15,11 +18,11 @@ HYPR_AUTOSTART_ENTRY='o.launch_on_start("gtk-launch dev.lizardbyte.app.Sunshine"
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/flatpak-common.sh"
 
 manage_firewall_proto() {
-  local action=$1 proto=$2 port cidr rule
+  local action=$1 proto=$2 port source rule
   shift 2
   for port in "$@"; do
-    for cidr in "${PRIVATE_CIDRS[@]}"; do
-      rule="rule family=\"ipv4\" source address=\"$cidr\" port protocol=\"$proto\" port=\"$port\" accept"
+    for source in "${SOURCES[@]}"; do
+      rule="rule family=\"${source% *}\" source address=\"${source#* }\" port protocol=\"$proto\" port=\"$port\" accept"
       if [[ $action == "open" ]]; then
         sudo firewall-cmd --permanent --query-rich-rule="$rule" >/dev/null 2>&1 ||
           sudo firewall-cmd --permanent --add-rich-rule="$rule" >/dev/null
@@ -32,16 +35,13 @@ manage_firewall_proto() {
 
 manage_firewall_ports() {
   local action=$1
+  SOURCES=("${LAN_SOURCES[@]}")
+  if [[ $action == "close" ]] || ip link show tailscale0 >/dev/null 2>&1; then
+    SOURCES+=("${TAILSCALE_SOURCES[@]}")
+  fi
   type -P firewall-cmd >/dev/null 2>&1 || return 0
   manage_firewall_proto "$action" tcp "${TCP_PORTS[@]}"
   manage_firewall_proto "$action" udp "${UDP_PORTS[@]}"
-  if ip link show tailscale0 >/dev/null 2>&1; then
-    if [[ $action == "open" ]]; then
-      sudo firewall-cmd --permanent --zone=trusted --add-interface=tailscale0 >/dev/null 2>&1 || true
-    else
-      sudo firewall-cmd --permanent --zone=trusted --remove-interface=tailscale0 >/dev/null 2>&1 || true
-    fi
-  fi
   sudo firewall-cmd --reload >/dev/null
 }
 
