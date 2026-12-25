@@ -1,5 +1,5 @@
 # Anarchy's setup for interactive Nushell, the counterpart of default/bash,
-# default/zsh and default/fish. Written for the Nushell Fedora ships (0.99).
+# default/zsh and default/fish. 
 # `ls`, `open` and `find` stay Nushell's own: they return data, not text.
 $env.ANARCHY_PATH = ($env.ANARCHY_PATH? | default "/usr/share/anarchy")
 
@@ -67,25 +67,28 @@ if (which starship | is-not-empty) and ($env.TERM? | default "") != "dumb" {
 # Nushell starts without a list of folder hooks to add to.
 def --env anarchy-on-folder-change [hook: closure] {
     let hooks = ($env.config.hooks.env_change? | default {})
-    $env.config.hooks.env_change = ($hooks | merge {PWD: ($hooks | get -i PWD | default [] | append $hook)})
+    $env.config.hooks.env_change = ($hooks | merge {PWD: ($hooks.PWD? | default [] | append $hook)})
 }
 
 # ---- mise ----
 # mise prints the changes as CSV: set,NAME,value or hide,NAME,
+def anarchy-unquote [] {
+    if ($in | str starts-with '"') { $in | str substring 1..-2 | str replace --all '""' '"' } else { $in }
+}
 def --env anarchy-mise-apply [] {
-    for line in ($in | lines | where {|line| $line != "" }) {
-        let change = ($line | from csv --noheaders --no-infer | first | values)
-        if $change.0 == "hide" {
-            hide-env --ignore-errors $change.1
-        } else if $change.1 == "PATH" {
-            $env.PATH = ($change.2 | anarchy-order-path)
+    let changes = ($in | parse --regex '(?m)^(?<op>set|hide),(?<name>[^,\n]*),(?<value>"(?:[^"]|"")*"|[^\n]*)$')
+    for change in $changes {
+        if $change.op == "hide" {
+            hide-env --ignore-errors $change.name
+        } else if $change.name == "PATH" {
+            $env.PATH = ($change.value | anarchy-unquote | anarchy-order-path)
         } else {
-            load-env {($change.1): $change.2}
+            load-env {($change.name): ($change.value | anarchy-unquote)}
         }
     }
 }
 def --env --wrapped mise [...args: string] {
-    if ($args | get -i 0) in ["deactivate" "shell" "sh"] and "--help" not-in $args and "-h" not-in $args {
+    if ($args | append "" | first) in ["deactivate" "shell" "sh"] and "--help" not-in $args and "-h" not-in $args {
         ^mise ...$args | anarchy-mise-apply
     } else {
         ^mise ...$args
@@ -106,7 +109,7 @@ if (which zoxide | is-not-empty) {
     anarchy-on-folder-change {|_, dir| ^zoxide add -- $dir }
 }
 def --env --wrapped z [...rest: directory] {
-    let target = ($rest | get -i 0 | default "~")
+    let target = ($rest | append "~" | first)
     if ($rest | length) <= 1 and ($target == "-" or ($target | path expand | path type) == "dir") {
         cd $target
     } else {
