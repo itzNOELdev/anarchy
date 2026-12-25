@@ -156,11 +156,16 @@ for theme in "${!best[@]}"; do
   fi
 done
 
-# The stubs only prove anything if the switches reached them.
-cat "$sandbox"/calls-*.log >"$sandbox/calls-all.log"
+# The stubs only prove anything if the switches reached them. The retints nothing
+# on screen waits for go on after a switch returns, so give the last one's time.
 for reached in "pgrep -x hunk" "qmk_hid via" "tmux list-sessions" "hyprctl reload" "anarchy-theme-set-browser-policy"; do
-  grep -qF -- "$reached" "$sandbox/calls-all.log" ||
-    fail "theme set reaches the stubbed apps ($reached)" "$(cut -c1-160 "$sandbox/calls-all.log" | sort -u)"
+  for _ in {1..100}; do
+    cat "$sandbox"/calls-*.log "$calls" >"$sandbox/reached.log"
+    grep -qF -- "$reached" "$sandbox/reached.log" && continue 2
+    sleep 0.1
+  done
+  grep -qF -- "$reached" "$sandbox/reached.log" ||
+    fail "theme set reaches the stubbed apps ($reached)" "$(cut -c1-160 "$sandbox/reached.log" | sort -u)"
 done
 pass "theme set reaches every stubbed app"
 
