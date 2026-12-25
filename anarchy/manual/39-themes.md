@@ -10,11 +10,11 @@ You can also install a theme someone has shared as a git repo, or [make your own
 
 ### Mouse cursors
 
-Open _Appearance > Cursors > Choose_ to preview the sets in your current colors. **Kite** has a folded pointer and a spinning ring. **Arcade** has stepped edges and a pixel hourglass. Both follow your colors when you change themes. Pick **Adwaita** to return to the standard cursor.
+Open _Appearance > Cursors > Choose_ to preview the sets in your current colors. **Kite**, the default, has a folded pointer and a spinning ring. **Arcade** has stepped edges and a pixel hourglass. Both follow your colors when you change themes. Pick **Adwaita** to return to the standard cursor.
 
 Cursor themes you install yourself, from a package or into `~/.local/share/icons`, show up in the same picker with their own preview. They keep their own colors.
 
-You can also run `anarchy cursors list`, `anarchy cursors current` and `anarchy cursors set Kite`. Install a set from a Git repository under _Appearance > Cursors > Install_ or with `anarchy cursors install <git-url>`. To remove one, use _Appearance > Cursors > Remove_ or `anarchy cursors remove <name>`. Removing the active set brings back Adwaita.
+You can also run `anarchy cursors list`, `anarchy cursors current` and `anarchy cursors set Kite`. Install a set from a Git repository under _Appearance > Cursors > Install_ or with `anarchy cursors install <git-url>`. To remove one, use _Appearance > Cursors > Remove_ or `anarchy cursors remove <name>`. Removing the active set brings back Kite.
 
 The desktop pointer changes immediately. If a window still shows the previous pointer, quit and reopen the app from the launcher. Qt, Electron, XWayland and Flatpak apps can keep the cursor they loaded at startup. A terminal you already had open can pass the previous choice on to its children.
 

@@ -27,6 +27,8 @@ from render import CURRENT, HOME, ICONS, INVALID, STOCK, USER, palette, preview,
 
 CHOICE = CURRENT / "cursors.name"
 ACTIVE = CURRENT / "cursors.theme"
+# In use until someone picks another.
+DEFAULT = "kite"
 # Where libXcursor and Hyprland look for cursor themes, first match wins.
 ROOTS = (ICONS, HOME/".icons", Path("/usr/local/share/icons"), Path("/usr/share/icons"))
 # Installed theme names reach hyprctl, Lua and the environment: keep them plain.
@@ -74,7 +76,7 @@ def current():
     name = CHOICE.read_text(errors="replace").strip()
     if valid(name) or THEME.fullmatch(name):
       return name
-  return "adwaita"
+  return DEFAULT
 
 def find(arg, names):
   names = {key(name): name for name in names}
@@ -265,7 +267,7 @@ def main(action, arg=""):
         name = find(arg, sets(USER))
         shutil.rmtree(USER/name)
         if current() == name:
-          pick("adwaita")
+          pick(DEFAULT)
 
 try:
   require(2 <= len(sys.argv) <= 3, "Usage: anarchy cursors list|current|set|install|remove [name]")

@@ -13,7 +13,7 @@ mkdir -p "$state/theme" "$tmp/bin"
 cp "$ROOT/themes/tokyo-night/colors.toml" "$state/theme"
 
 anarchy-theme-set-cursors
-[[ $(anarchy-cursors current) == "Adwaita" && ! -e $state/cursors.theme ]] || fail "no pick leaves the desktop alone"
+[[ $(anarchy-cursors current) == "Kite" && ! -e $state/cursors.name && -s $HOME/.local/share/icons/$(<"$state/cursors.theme")/cursors/default ]] || fail "no pick draws Kite"
 anarchy-cursors set Kite
 first=$(<"$state/cursors.theme")
 icons="$HOME/.local/share/icons"
@@ -84,7 +84,7 @@ echo '<svg' >"$user/test/default.svg.tpl"
 printf '#!/bin/bash\n[[ $2 == "Test" ]] && echo "$2"\n' >"$tmp/bin/anarchy-menu-select"
 chmod +x "$tmp/bin/anarchy-menu-select"
 anarchy-cursors remove
-[[ $(anarchy-cursors current) == "Adwaita" && ! -e $user/test ]] || fail "remove resets the selected set"
+[[ $(anarchy-cursors current) == "Kite" && ! -e $user/test ]] || fail "remove goes back to the default set"
 mkdir "$user/pixel" "$user/pixel-"
 printf '#!/bin/bash\necho "Pixel "\n' >"$tmp/bin/anarchy-menu-select"
 anarchy-cursors remove
