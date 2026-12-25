@@ -400,6 +400,13 @@ Panel {
     close()
   }
 
+  // The terminal takes over from here, so get the panel out of the way.
+  function sshPeer(peer) {
+    if (!tailscale.canSsh(peer)) return
+    tailscale.sshTo(peer)
+    close()
+  }
+
   function openSelectedPeerCopyMenu() {
     if (filteredPeers.length === 0 || !peerList) return
     ensureCursor()
@@ -589,6 +596,7 @@ Panel {
         else if (t === "n" || t === "N") tailscale.copyPeerName(root.selectedPeer())
         else if (t === "d" || t === "D") tailscale.copyPeerDnsName(root.selectedPeer())
         else if (t === "s" || t === "S") root.sendPeerFile(root.selectedPeer())
+        else if (t === "o" || t === "O") root.sshPeer(root.selectedPeer())
         else if (t === "/" && peerSearch.visible) peerSearch.forceActiveFocus()
         else if ((t === "r" || t === "R") && root.focusSection === "accounts") root.beginAccountRenameAt(root.accountIndex)
       }
@@ -1420,6 +1428,17 @@ Panel {
         fontFamily: root.fontFamily
         Layout.alignment: Qt.AlignVCenter
         onClicked: root.sendPeerFile(peerRow.peer)
+      }
+
+      PanelActionButton {
+        id: sshButton
+        visible: tailscale.canSsh(peerRow.peer)
+        iconText: "󰞷"
+        tooltipText: Commons.I18n.t("tailscale.openSsh")
+        foreground: root.foreground
+        fontFamily: root.fontFamily
+        Layout.alignment: Qt.AlignVCenter
+        onClicked: root.sshPeer(peerRow.peer)
       }
 
       PanelActionButton {

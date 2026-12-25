@@ -364,6 +364,37 @@ const goodUserCtx = makeServiceCtx({ userName: 'alice_1' })
 goodUserCtx.authorizeTailscaleOperator()
 assertDeepEqual(goodUserCtx.operatorProcess.command, ['pkexec', 'tailscale', 'set', '--operator=alice_1'], 'tailscale operator auth accepts valid username')
 
+const peerAddressFn = serviceQml.match(/function peerAddress\(peer\) \{[\s\S]*?\n  \}/)[0]
+const canSshFn = serviceQml.match(/function canSsh\(peer\) \{[\s\S]*?\n  \}/)[0]
+const sshToFn = serviceQml.match(/function sshTo\(peer\) \{[\s\S]*?\n  \}/)[0]
+function makeSshCtx(overrides) {
+  const launched = []
+  const ctx = Object.assign({
+    running: true,
+    launched,
+    cleanDnsName: tailscale.cleanDnsName,
+    filterIPv4: tailscale.filterIPv4,
+    Util: { execArgv: argv => launched.push(argv) }
+  }, overrides)
+  vm.runInNewContext(`${peerAddressFn}\n${canSshFn}\n${sshToFn}`, ctx)
+  return ctx
+}
+
+const sshCtx = makeSshCtx({ running: true })
+assert(sshCtx.canSsh({ DNSName: 'alpha.tail32f559.ts.net' }), 'canSsh accepts an online tailnet peer with a DNS name')
+assert(!sshCtx.canSsh({}), 'canSsh rejects a peer without any address')
+sshCtx.sshTo({ DNSName: 'alpha.tail32f559.ts.net.' })
+assertDeepEqual(
+  sshCtx.launched,
+  [
+    ['anarchy-launch-terminal', '--', 'ssh', '--', 'alpha.tail32f559.ts.net']
+  ],
+  'sshTo launches the default terminal with ssh -- <target>'
+)
+
+const stoppedSshCtx = makeSshCtx({ running: false })
+assert(!stoppedSshCtx.canSsh({ DNSName: 'alpha.tail32f559.ts.net' }), 'canSsh refuses peers while Tailscale is stopped')
+
 // Verify addAccount launches pkexec login, handles dismissed polkit prompts
 // silently, avoids reopening URLs on exit 0, and never falls back to stale URLs.
 const addFn = serviceQml.match(/function addAccount\(\) \{[\s\S]*?\n  \}/)[0]

@@ -11,6 +11,7 @@ Native Anarchy bar widget for Tailscale.
 - Browse machines from `tailscale status --json`
 - Copy a machine's Tailscale IP, host name, or DNS name
 - Send files to a machine with Taildrop, when the tailnet allows file sharing
+- Open a terminal connected over SSH to any machine
 
 ## Keyboard shortcuts
 
@@ -22,6 +23,7 @@ Inside the panel:
 - `n`: copy selected peer name
 - `d`: copy selected peer DNS name
 - `s`: send files to selected peer
+- `o`: open SSH terminal to selected peer
 - `a`: add a Tailscale account
 - `t`: toggle Tailscale
 - `r`: refresh status

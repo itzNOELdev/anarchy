@@ -194,6 +194,15 @@ Item {
     Quickshell.execDetached(["anarchy-tailscale-send", target])
   }
 
+  function canSsh(peer) {
+    return !!peer && running && peerAddress(peer) !== ""
+  }
+
+  function sshTo(peer) {
+    if (!canSsh(peer)) return
+    Util.execArgv(["anarchy-launch-terminal", "--", "ssh", "--", peerAddress(peer)])
+  }
+
   function refresh(forceAccounts, fullPeers) {
     if (installed) {
       refreshStatusAndAccounts(forceAccounts === true, fullPeers === true)

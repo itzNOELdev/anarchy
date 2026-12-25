@@ -1024,6 +1024,7 @@
   "tailscale.unknown": "Unknown",
   "tailscale.unknownAccount": "Unknown account",
   "tailscale.upFailed": "tailscale up failed",
+  "tailscale.openSsh": "Open SSH terminal",
   "tray.empty": "No tray items reporting.",
   "tray.help": "Pinned icons stay visible. Hidden icons never show.",
   "tray.hide": "Hide",
