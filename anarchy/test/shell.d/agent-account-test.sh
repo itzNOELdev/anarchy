@@ -134,11 +134,14 @@ while (( $# > 1 )); do
   shift
 done
 slot="$ANARCHY_TEST_KEYRING.${user:-default}"
-# A count in .flaky fails that many more lookups, then the keyring recovers.
+# "<pass> <fail>" in .flaky lets that many lookups through, then fails that
+# many more, then the keyring recovers.
 if [[ $cmd == "lookup" && -s $ANARCHY_TEST_KEYRING.flaky ]]; then
-  left=$(<"$ANARCHY_TEST_KEYRING.flaky")
-  if (( left > 0 )); then
-    echo $((left - 1)) >"$ANARCHY_TEST_KEYRING.flaky"
+  read -r pass left <"$ANARCHY_TEST_KEYRING.flaky"
+  if (( pass > 0 )); then
+    echo "$((pass - 1)) $left" >"$ANARCHY_TEST_KEYRING.flaky"
+  elif (( left > 0 )); then
+    echo "0 $((left - 1))" >"$ANARCHY_TEST_KEYRING.flaky"
     echo "secret-tool: Timeout was reached" >&2
     exit 1
   fi
@@ -1225,10 +1228,12 @@ pass "any account can be removed, the primary handing its role on"
   # With no file beside it, a keyring that times out and then recovers must
   # not read as no sign-in.
   mv "$live_file" "$test_tmp/agy-live-file"
-  echo 1 >"$ANARCHY_TEST_KEYRING.flaky"
-  if anarchy-agent-account-use agy main >/dev/null 2>&1; then
-    fail "a keyring that can't be asked stops a Gemini switch"
-  fi
+  for flaky in "0 1" "1 1"; do
+    echo "$flaky" >"$ANARCHY_TEST_KEYRING.flaky"
+    if anarchy-agent-account-use agy main >/dev/null 2>&1; then
+      fail "a keyring that can't be asked stops a Gemini switch ($flaky)"
+    fi
+  done
   rm -f "$ANARCHY_TEST_KEYRING.flaky"
   mv "$test_tmp/agy-live-file" "$live_file"
   echo '{"token":{"refresh_token":"rt-other"}}' >"$ANARCHY_TEST_KEYRING.antigravity-unified"
@@ -1239,6 +1244,15 @@ pass "any account can be removed, the primary handing its role on"
   grep -q at-g-work "$keyring" && grep -q at-g-main "$accounts/agy/.primary/.gemini/antigravity-cli/antigravity-oauth-token" ||
     fail "a stopped Gemini switch keeps both sign-ins"
   pass "a keyring that can't be read surely stops a Gemini switch, losing nothing"
+
+  # Both entries for the same account, one with a fresher access token, are
+  # one sign-in: the switch goes ahead and keeps the fresher one.
+  jq -c '.token.access_token = "at-g-work-fresh" | .token.expiry = 4102444800' "$keyring" >"$ANARCHY_TEST_KEYRING.antigravity-unified"
+  anarchy-agent-account-use agy main >/dev/null || fail "two entries for the same Gemini account don't stop a switch"
+  grep -q at-g-work-fresh "$accounts/agy/work/.gemini/antigravity-cli/antigravity-oauth-token" ||
+    fail "the fresher of two entries for the same account is the one kept"
+  anarchy-agent-account-use agy work >/dev/null
+  pass "two entries for the same Gemini account switch as one, keeping the fresher"
 
   # A Claude account named agy before Gemini had accounts is still the one
   # `remove agy` means while Claude is the default.
