@@ -581,11 +581,12 @@ void Store::build() {
             return QVariant(name.isEmpty() ? QSysInfo::machineHostName() : name);
         };
         s.write = [this](const QVariant &v) {
-            static const QRegularExpression valid("^[A-Za-z0-9]([A-Za-z0-9-]{0,62})$");
+            static const QRegularExpression valid("^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$");
             if (!valid.match(v.toString()).hasMatch())
                 return tr("Use letters, numbers, and dashes, up to 63 characters");
-            // Asks for the password through the session's polkit agent.
-            return runOk("hostnamectl", {"set-hostname", v.toString()}, 120000);
+            // Asks for the password through the session's polkit agent, and
+            // keeps browser profiles, which are locked to the old name, opening.
+            return runOk("anarchy-setup-hostname", {v.toString()}, 120000);
         };
         add(s);
     }

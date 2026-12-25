@@ -272,6 +272,9 @@ private slots:
         QVERIFY(store.write("no.such", 1).contains("Unknown"));
         QVERIFY(store.write("keyboard.layouts", "us;rm").contains("xkb"));
         QVERIFY(store.write("general.hostname", "-bad name").contains("letters"));
+        QVERIFY(store.write("general.hostname", "workshop-").contains("letters"));
+        QCOMPARE(store.write("general.hostname", "workshop"), QString());
+        QCOMPARE(sys.calls.last(), QString("anarchy-setup-hostname workshop"));
         QVERIFY(!readText(store.managedLuaPath()).contains("rm"));
     }
 
@@ -2364,7 +2367,7 @@ private slots:
         QCOMPARE(store.resetPane("general"), QString());
         QVERIFY(sys.calls.contains("anarchy-bar set anarchy.clock format dddd HH:mm"));
         // Personal settings are never part of a reset.
-        QVERIFY(!sys.calls.join("|").contains("hostnamectl set-hostname"));
+        QVERIFY(!sys.calls.join("|").contains("anarchy-setup-hostname"));
         QVERIFY(store.managedState().value("hypr").toObject().value("input:kb_layout").isUndefined());
     }
 
