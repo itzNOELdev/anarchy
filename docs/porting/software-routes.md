@@ -44,7 +44,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | VS Code | Flatpak `com.visualstudio.code` (default, launch, theme and extensions are Flatpak-aware) |
 | Zed | Installer: `https://zed.dev/install.sh` |
 | Sublime Text | Flatpak `com.sublimetext.three` |
-| Vim | Brew `vim` |
+| Vim | mise `vim` |
 | Ghostty | Image |
 | Kitty | Installer: kitty's official installer into `~/.local/kitty.app` |
 | Alacritty | No Flatpak or Brew build for Linux; candidates: ship in image, or Mise `cargo:alacritty` (builds from source) *(project owner)* |
@@ -57,7 +57,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Node, Bun, Deno, Go, Java, Python, Ruby, Zig, Clojure, .NET, Scala, OCaml (through opam) | Mise |
 | Elixir (with Erlang) | Brew `elixir` |
 | Rust | Installer: rustup |
-| PHP, Laravel, Symfony | Brew `php` and `composer`; Laravel installer and Symfony CLI through Composer / Brew `symfony-cli` *verify* |
+| PHP, Laravel, Symfony | Brew `php` and `composer`; Laravel installer through Composer; Symfony CLI from its GitHub release through mise |
 | Phoenix | Brew `elixir`, then `mix archive.install hex phx_new` |
 | Docker databases | Installer: `dev-dbs.sh` starts the same images and options as Podman containers, with `podman` instead of `docker` |
 

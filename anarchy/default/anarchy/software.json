@@ -99,9 +99,8 @@
   {
     "id": "vim",
     "name": "Vim",
-    "manager": "brew",
-    "ref": "vim",
-    "terminal": true,
+    "manager": "mise",
+    "ref": "vim@latest",
     "operations": ["install", "remove", "update"]
   },
   {
@@ -297,9 +296,8 @@
   {
     "id": "symfony",
     "name": "Symfony",
-    "manager": "brew",
-    "ref": "symfony-cli",
-    "terminal": true,
+    "manager": "mise",
+    "ref": "github:symfony-cli/symfony-cli@latest",
     "operations": ["install", "remove", "update"]
   },
   {
