@@ -545,7 +545,7 @@ assertDeepEqual(clockRowFormats('verticalFormat'), clockModel.clockFormats(true)
     assert(row, `GPU Mode has a ${mode} row`)
     assert(row.checked && row.checked.includes(`--mode) == ${mode}`), `GPU Mode ${mode} row checks the active mode`)
     assert(row.disabled && row.disabled.includes(`--mode) == ${mode}`), `GPU Mode ${mode} row disables the active mode`)
-    assert(row.action.endsWith(`anarchy-device-gpu-hybrid ${mode}`), `GPU Mode ${mode} row switches to ${mode}`)
+    assert(row.action.endsWith(`anarchy-device-gpu-hybrid --notify ${mode}`), `GPU Mode ${mode} row switches to ${mode}`)
   }
 }
 
