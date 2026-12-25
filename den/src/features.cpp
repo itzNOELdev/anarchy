@@ -302,10 +302,9 @@ void Store::buildMore() {
         s.choices = asVariants({"DHCP", "Cloudflare", "Google", "AliDNS", "Custom"});
         s.read = [this] { return QVariant(output("anarchy-dns", {})); };
         s.write = [this](const QVariant &v) {
-            // Custom asks for the servers, so it gets a terminal, as in the
-            // shell's network panel; the presets ask polkit if they must.
+            // Its servers come through the dns.custom action.
             if (v.toString() == "Custom")
-                return launchTerminal({"anarchy-dns", "Custom"});
+                return tr("Enter your own servers in Settings > Wi-Fi");
             return runOk("anarchy-dns", {v.toString()}, 120000);
         };
         add(s);
@@ -1256,6 +1255,11 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
 
     if (action == "pane.reset")
         return resetPane(a0);
+    if (action == "dns.custom") {
+        const ProcResult r = run("anarchy-dns", {"Custom", a0}, 120000);
+        // 126 and 127 are pkexec's: the password prompt was closed.
+        return r.ok() || r.code == 126 || r.code == 127 ? QString() : r.failure("anarchy-dns");
+    }
     if (action.startsWith("branding.") || action.startsWith("haptics.") || action.startsWith("restart.")
         || action.startsWith("menu.") || action.startsWith("reminder.") || action == "summon"
         || action == "plugin.clone" || action == "xcompose.edit")

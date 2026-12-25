@@ -9,6 +9,9 @@ SettingRow {
     property var options: []
     property int menuWidth: Math.round(240 * ui.scale)
     readonly property var value: backend.values[setting]
+    // What the dropdown shows and does, for a choice that needs more first.
+    property var shown: value
+    property var choose: value => backend.set(row.setting, value)
     readonly property var model: {
         const list = options.slice()
         if (value !== undefined && value !== null && !list.some(o => o.value === value))
@@ -26,10 +29,10 @@ SettingRow {
         model: row.model
         textRole: "text"
         valueRole: "value"
-        currentIndex: row.model.findIndex(o => o.value === row.value)
+        currentIndex: row.model.findIndex(o => o.value === row.shown)
         onActivated: {
-            backend.set(row.setting, currentValue)
-            currentIndex = Qt.binding(() => row.model.findIndex(o => o.value === row.value))
+            row.choose(currentValue)
+            currentIndex = Qt.binding(() => row.model.findIndex(o => o.value === row.shown))
         }
         Accessible.name: row.label
     }

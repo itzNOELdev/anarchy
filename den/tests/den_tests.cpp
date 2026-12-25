@@ -1198,13 +1198,22 @@ private slots:
         QVERIFY(store.act("launch", {"channel:dev"}).contains("Unknown channel"));
     }
 
-    void dnsCustomOpensATerminalAndPresetsRunInline() {
+    void dnsTakesPresetsAndTypedServers() {
         QTemporaryDir dir;
         FakeSystem sys;
         Store store(pathsIn(dir), sys.exec());
         QCOMPARE(store.write("network.dns", "Google"), QString());
         QVERIFY(sys.calls.contains("anarchy-dns Google"));
         QVERIFY(store.write("network.dns", "8.8.8.8").contains("not one of"));
+        sys.answer("anarchy-dns --servers", "1.1.1.1 9.9.9.9\n");
+        QCOMPARE(store.list("dnsServers").toString(), QString("1.1.1.1 9.9.9.9"));
+        QCOMPARE(store.act("dns.custom", {"1.1.1.1 9.9.9.9"}), QString());
+        QVERIFY(sys.calls.contains("anarchy-dns Custom 1.1.1.1 9.9.9.9"));
+        sys.answers.insert("anarchy-dns Custom foo", ProcResult{true, 2, {}, "foo is not an IP address\n"});
+        QVERIFY(store.act("dns.custom", {"foo"}).contains("foo is not an IP address"));
+        // The password prompt was closed.
+        sys.answer("anarchy-dns Custom 8.8.8.8", {}, 126);
+        QCOMPARE(store.act("dns.custom", {"8.8.8.8"}), QString());
     }
 
     void exportLeavesTheMachineBehindAndImportRoundTrips() {

@@ -10,7 +10,7 @@ SettingsPage {
     glyph: page.on ? "\u{F05A9}" : "\u{F05AA}"
     heroSetting: "wifi.enabled"
     description: qsTr("Join wireless networks and manage the ones this computer remembers.")
-    lists: ["wifi", "wifiBand", "system"]
+    lists: ["wifi", "wifiBand", "system", "dnsServers"]
     pollMs: 15000
 
     readonly property bool on: backend.values["wifi.enabled"] === true
@@ -141,19 +141,8 @@ SettingsPage {
         collapsible: true
         collapsed: !open
         onToggle: open = !open
-        footer: qsTr("DNS turns names into addresses. Changing it asks for your password; Custom opens a terminal to enter your own servers.")
-        ChoiceRow {
-            setting: "network.dns"
-            label: qsTr("DNS servers")
-            options: {
-                const list = [{ value: "DHCP", text: qsTr("From the network") }]
-                if ((backend.lists.system || {}).region === "cn" || backend.values["network.dns"] === "AliDNS")
-                    list.push({ value: "AliDNS", text: "AliDNS" })
-                list.push({ value: "Cloudflare", text: "Cloudflare" }, { value: "Google", text: "Google" },
-                          { value: "Custom", text: qsTr("Custom…") })
-                return list
-            }
-        }
+        footer: qsTr("DNS turns names into addresses. Custom asks for your password.")
+        DnsRow {}
         ButtonRow {
             label: qsTr("Share this network")
             sublabel: qsTr("A QR code a phone can scan to join")

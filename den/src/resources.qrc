@@ -19,6 +19,7 @@
         <file alias="qml/GeneralTroubleshooting.qml">qml/GeneralTroubleshooting.qml</file>
         <file alias="qml/GeneralUpdate.qml">qml/GeneralUpdate.qml</file>
         <file alias="qml/GeneralWebApps.qml">qml/GeneralWebApps.qml</file>
+        <file alias="qml/DnsRow.qml">qml/DnsRow.qml</file>
         <file alias="qml/HelpOverlay.qml">qml/HelpOverlay.qml</file>
         <file alias="qml/IdentifyOverlay.qml">qml/IdentifyOverlay.qml</file>
         <file alias="qml/InfoRow.qml">qml/InfoRow.qml</file>

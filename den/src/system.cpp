@@ -186,6 +186,8 @@ QVariant Store::listSystem(const QString &name) {
             {"chromium", !QStandardPaths::findExecutable("chromium").isEmpty()},
             {"region", region.isEmpty() ? QStringLiteral("global") : region}};
     }
+    if (name == "dnsServers")
+        return output("anarchy-dns", {"--servers"});
     if (name == "hardware") {
         return QVariantMap{
             {"laptop", run("anarchy-hw-laptop", {}).ok()},
