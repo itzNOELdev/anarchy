@@ -88,6 +88,39 @@ assertEqual(
 assertEqual(bar.pickPanelSlot([], 'DP-1'), null, 'bar reports no panel slot when there are none')
 assertEqual(bar.pickPanelSlot(null, 'DP-1'), null, 'bar tolerates a missing panel slot list')
 
+// The menu's hardware rows ask the shell which panels would open.
+const vm = require('vm')
+const qmlFunction = (file, name) => fs.readFileSync(`${root}/${file}`, 'utf8').match(new RegExp(`  function ${name}\\([\\s\\S]*?\\n  \\}`))[0]
+const panelWidgets = {
+  'anarchy.audio': {},
+  'anarchy.bluetooth': { panelAvailable: false },
+  'anarchy.power': { panelAvailable: true },
+  'me.network': {}
+}
+const barCtx = { findPanelWidget: id => panelWidgets[id] || null }
+vm.runInNewContext(qmlFunction('shell/plugins/bar/Bar.qml', 'canSummonBarWidget'), barCtx)
+const panelCtx = {
+  bar: { summonBarWidget() {}, canSummonBarWidget: barCtx.canSummonBarWidget },
+  isBarWidgetPanelPlugin: id => id !== 'anarchy.osd',
+  pluginRegistry: {
+    installedPlugins: { 'anarchy.audio': 1, 'anarchy.bluetooth': 1, 'anarchy.monitor': 1, 'anarchy.network': 1, 'anarchy.osd': 1, 'anarchy.power': 1 },
+    resolveEnabledId: id => id === 'anarchy.network' ? 'me.network' : id,
+    isEnabled: () => true,
+    inBar: id => id === 'anarchy.monitor'
+  }
+}
+panelCtx.shell = panelCtx
+vm.runInNewContext(qmlFunction('shell/shell.qml', 'openablePanels'), panelCtx)
+assertDeepEqual(
+  Array.from(panelCtx.openablePanels()),
+  ['anarchy.audio', 'anarchy.network', 'anarchy.power'],
+  'shell lists panels on the bar with their hardware present, and a clone under the built-in id'
+)
+delete panelCtx.bar.canSummonBarWidget
+assertDeepEqual(Array.from(panelCtx.openablePanels()), ['anarchy.monitor'], 'shell goes by the widgets on a replacement bar that cannot say what opens')
+panelCtx.bar = null
+assertDeepEqual(Array.from(panelCtx.openablePanels()), [], 'shell lists no panels without a bar')
+
 const clockSlot = { id: 'clock' }
 const traySlot = { id: 'tray' }
 const horizontalTargets = [

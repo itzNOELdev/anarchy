@@ -602,6 +602,7 @@ var GUARD_READERS = [
   "anarchy-hyprland-workspace-layout-default",
   "anarchy-region",
   "anarchy-shell notifications isDnd",
+  "anarchy-shell shell listOpenablePanels",
   "anarchy-theme-bg-loops",
   "anarchy-toggle-nightlight --status",
   "anarchy-update-image-current"
