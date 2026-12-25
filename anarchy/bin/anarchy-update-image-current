@@ -11,12 +11,12 @@ ostree_root="${ANARCHY_OSTREE_ROOT:-/sysroot/ostree}"
 ref=""
 if anarchy-cmd-present ostree; then
   deployments=$(ostree admin status --json 2>/dev/null || true)
-  booted_checksum=$(jq -r '[.deployments[] | select(.booted == true)][0].checksum // empty' <<<"$deployments" 2>/dev/null || true)
-  stateroot=$(jq -r '[.deployments[] | select(.booted == true)][0].stateroot // empty' <<<"$deployments" 2>/dev/null || true)
-  if [[ -n $booted_checksum && -n $stateroot ]]; then
-    for candidate in "$ostree_root/deploy/$stateroot/deploy/$booted_checksum".*.origin; do
-      [[ -r $candidate ]] && ref=$(sed -n 's/^container-image-reference=//p' "$candidate" | head -n 1) && break
-    done
+  # The serial tells apart two deployments of the same content, such as the
+  # installed one and one switched to another name for it.
+  booted=$(jq -r 'first(.deployments[] | select(.booted)) | "\(.stateroot)/deploy/\(.checksum).\(.serial)"' <<<"$deployments" 2>/dev/null || true)
+  origin_file="$ostree_root/deploy/$booted.origin"
+  if [[ -n $booted && -r $origin_file ]]; then
+    ref=$(sed -n 's/^container-image-reference=//p' "$origin_file" | head -n 1)
   fi
 fi
 

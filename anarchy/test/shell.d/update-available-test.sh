@@ -22,7 +22,7 @@ cat >"$stub_bin/ostree" <<'SH'
 #!/bin/bash
 [[ ${1:-} == "admin" && ${2:-} == "status" && ${3:-} == "--json" ]] || exit 1
 [[ ${TEST_OSTREE_STATUS:-ok} == "ok" ]] || exit 1
-printf '{"deployments":[{"checksum":"8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05","stateroot":"default","booted":true},{"checksum":"10b9fab65d11beeb3c307fdf091607b0f7cf4d03baf2aa7ab25fdaef71ec0806","stateroot":"default","booted":false,"rollback":true}]}\n'
+printf '{"deployments":[{"checksum":"8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05","stateroot":"default","serial":1,"booted":true},{"checksum":"10b9fab65d11beeb3c307fdf091607b0f7cf4d03baf2aa7ab25fdaef71ec0806","stateroot":"default","booted":false,"rollback":true}]}\n'
 SH
 chmod +x "$stub_bin/ostree"
 
@@ -63,8 +63,11 @@ esac
 SH
 chmod +x "$stub_bin/git"
 
+# Another deployment of the same content, which must not be read instead.
+printf '[origin]\ncontainer-image-reference=ostree-unverified-registry:example.com/other:old\n' >"$deploy_dir/$checksum.0.origin"
+
 write_origin() {
-  printf '[origin]\ncontainer-image-reference=%s\n' "$1" >"$deploy_dir/$checksum.0.origin"
+  printf '[origin]\ncontainer-image-reference=%s\n' "$1" >"$deploy_dir/$checksum.1.origin"
 }
 
 run_checker() {

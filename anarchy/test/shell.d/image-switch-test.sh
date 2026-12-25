@@ -20,7 +20,7 @@ STUB
 cat >"$bin/ostree" <<'STUB'
 #!/bin/bash
 [[ ${1:-} == "admin" && ${2:-} == "status" && ${3:-} == "--json" ]] || exit 1
-printf '{"deployments":[{"checksum":"8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05","stateroot":"default","booted":true}]}\n'
+printf '{"deployments":[{"checksum":"8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05","stateroot":"default","serial":1,"booted":true}]}\n'
 STUB
 cat >"$bin/gum" <<'STUB'
 #!/bin/bash
@@ -45,9 +45,13 @@ ostree_root="$test_tmp/ostree"
 deploy_dir="$ostree_root/deploy/default/deploy"
 mkdir -p "$deploy_dir"
 
+# Another deployment of the same content, which must not be read instead.
+printf '[origin]\ncontainer-image-reference=ostree-unverified-registry:example.com/other:old\n' \
+  >"$deploy_dir/8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05.0.origin"
+
 status_for() {
   printf '[origin]\ncontainer-image-reference=%s\n' "$1" \
-    >"$deploy_dir/8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05.0.origin"
+    >"$deploy_dir/8289a7af3aa716c3fbfb6a8597b6b8c33b38848ff99eb61c893977e71a95ec05.1.origin"
   ANARCHY_OSTREE_ROOT="$ostree_root" "$ROOT/bin/anarchy-update-image-current"
 }
 

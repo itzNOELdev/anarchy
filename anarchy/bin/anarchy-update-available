@@ -32,27 +32,23 @@ fi
 ostree_root="${ANARCHY_OSTREE_ROOT:-/sysroot/ostree}"
 if anarchy-cmd-present ostree && anarchy-cmd-present skopeo; then
   deployments=$(ostree admin status --json 2>/dev/null || true)
-  booted_checksum=$(jq -r '[.deployments[] | select(.booted == true)][0].checksum // empty' <<<"$deployments" 2>/dev/null || true)
-  stateroot=$(jq -r '[.deployments[] | select(.booted == true)][0].stateroot // empty' <<<"$deployments" 2>/dev/null || true)
+  # The serial tells apart two deployments of the same content, such as the
+  # installed one and one switched to another name for it.
+  booted=$(jq -r 'first(.deployments[] | select(.booted)) | "\(.stateroot)/deploy/\(.checksum).\(.serial)"' <<<"$deployments" 2>/dev/null || true)
+  origin_file="$ostree_root/deploy/$booted.origin"
 
   ref=""
-  if [[ -n $booted_checksum && -n $stateroot ]]; then
-    origin_file=""
-    for candidate in "$ostree_root/deploy/$stateroot/deploy/$booted_checksum".*.origin; do
-      [[ -e $candidate ]] && { origin_file=$candidate; break; }
-    done
-    if [[ -n $origin_file && -r $origin_file ]]; then
-      raw_ref=$(sed -n 's/^container-image-reference=//p' "$origin_file" | head -n 1)
-      case "$raw_ref" in
-        ostree-unverified-registry:*) ref="docker://${raw_ref#ostree-unverified-registry:}" ;;
-        ostree-image-signed:docker://*) ref="${raw_ref#ostree-image-signed:}" ;;
-        ostree-unverified-image:docker://*) ref="${raw_ref#ostree-unverified-image:}" ;;
-      esac
-      if [[ -n $ref ]]; then
-        tail_part="${ref#docker://}"
-        tail_part="${tail_part##*/}"
-        [[ $tail_part == *:* || $tail_part == *@* ]] || ref="${ref}:latest"
-      fi
+  if [[ -n $booted && -r $origin_file ]]; then
+    raw_ref=$(sed -n 's/^container-image-reference=//p' "$origin_file" | head -n 1)
+    case "$raw_ref" in
+      ostree-unverified-registry:*) ref="docker://${raw_ref#ostree-unverified-registry:}" ;;
+      ostree-image-signed:docker://*) ref="${raw_ref#ostree-image-signed:}" ;;
+      ostree-unverified-image:docker://*) ref="${raw_ref#ostree-unverified-image:}" ;;
+    esac
+    if [[ -n $ref ]]; then
+      tail_part="${ref#docker://}"
+      tail_part="${tail_part##*/}"
+      [[ $tail_part == *:* || $tail_part == *@* ]] || ref="${ref}:latest"
     fi
   fi
 
