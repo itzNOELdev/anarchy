@@ -11,10 +11,14 @@ export const STORAGE_KEYS = {
     // anti-flash inliner — keep both in sync if the literal changes.
     themeColors: 'albino-theme-colors',
     liveApply: 'albino-live-apply',
+    // Reserved. The Targets strip used it until 004. No code reads or writes it.
     targetsVisible: 'albino-targets-visible',
     zoom: 'albino-zoom',
     recentColors: 'albino.recentColors',
     customPresets: 'albino.customPresets',
     cardSize: 'albino-card-size',
+    libraryCardSize: 'albino-library-card-size',
     savedThemeFolders: 'albino-saved-theme-folders',
+    blueprintApplies: 'albino-blueprint-applies',
+    onboardingDismissed: 'albino-onboarding-dismissed',
 } as const;

@@ -59,7 +59,6 @@ albino --generate /path/to/wallpaper.jpg
 | `--extract-mode MODE` | Color extraction algorithm (see below) |
 | `--no-apply` | Generate templates only, don't activate theme |
 | `--output PATH` | Custom output directory (use with `--no-apply`) |
-| `--icon-theme automatic\|ID` | Keep color-matched Yaru or write an explicit safe icon-theme directory ID |
 
 **Extraction Modes:**
 
@@ -86,12 +85,7 @@ albino --generate ~/wallpaper.jpg --no-apply
 
 # Generate to custom directory for use with external scripts
 albino --generate ~/wallpaper.jpg --no-apply --output ~/my-themes/generated
-
-# Generate with a specific installed icon theme (installation is not required on this machine)
-albino --generate ~/wallpaper.jpg --no-apply --icon-theme Papirus-Dark
 ```
-
-Omitting `--icon-theme`, or passing `--icon-theme automatic`, preserves Albino's existing palette-derived Yaru behavior. A safe explicit ID is written exactly even when it is not installed locally, so portable blueprints keep their intent. Excluding the Icons target still takes precedence and omits `icons.theme`.
 
 ### Import Blueprint
 
@@ -200,7 +194,11 @@ See [Anarchy shell plugins](quickshell.md) for installation and controls.
 
 ### Open with Tab
 
-Launch GUI with a specific tab focused:
+Launch the GUI at the screen that holds the named place.
+The names `wallhaven`, `github`, `local` and `favorites` open the **Wallpapers** screen with that source.
+The names `blueprints` and `system` open the **Library** screen with that tab.
+The names `settings` and `about` open the **Settings** screen.
+The name `editor` opens the **Editor** screen.
 
 ```bash
 albino --tab <name>
@@ -208,7 +206,7 @@ albino --tab <name>
 
 ## Color Utilities
 
-Standalone commands for working with colors. No running GUI needed.
+These commands work with colors. They need no running GUI.
 
 ### Color Info
 
@@ -361,7 +359,7 @@ albino --show-variables "Nord" --json
 
 ### Current Theme
 
-Show the currently applied theme colors (reads from `~/.config/albino/theme/colors.toml`):
+Show the colors of the active Anarchy theme:
 
 ```bash
 albino --current-theme
@@ -447,7 +445,7 @@ When Albino is running, you can control the editor in real time using bare subco
 albino status                      # show editor state
 albino extract ~/wallpaper.jpg     # load wallpaper into editor
 albino set-color 4 "#53ba97"       # change a palette color
-albino adjust --vibrance 20        # move sidebar sliders
+albino adjust --vibrance 20        # move the sliders in the Adjust tab
 albino set-mode pastel             # change extraction mode
 albino toggle-light-mode           # flip light/dark
 albino apply                       # apply current theme
@@ -531,7 +529,7 @@ Albino respects standard XDG directories:
 ### `ALBINO_EXTRA_THEME_DIRS`
 
 Colon-separated list of additional directories to scan for themes shown
-in the **System Themes** tab. These are searched **before** the anarchy
+in the `System themes` tab of the **Library** screen. These are searched **before** the anarchy
 defaults (`~/.config/anarchy/themes`, `$ANARCHY_PATH/themes` or
 `/usr/share/anarchy/themes`,
 `~/.config/themes`), so a theme with the same name in a custom directory

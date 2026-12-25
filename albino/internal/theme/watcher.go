@@ -4,12 +4,10 @@ import (
 	"context"
 	"log"
 	"os"
-	"path/filepath"
 	"strconv"
 	"time"
 
 	"albino/internal/anarchy"
-	"albino/internal/platform"
 
 	wailsrt "github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -36,7 +34,7 @@ var semanticOrder = [16]string{
 }
 
 // ThemeWatcher polls colors.toml and emits a Wails event on change.
-// Prefers the active anarchy theme and falls back to Albino's own.
+// It reads only the active Anarchy theme.
 type ThemeWatcher struct {
 	paths    []string
 	lastPath string
@@ -52,12 +50,7 @@ func NewThemeWatcher() *ThemeWatcher {
 }
 
 func candidatePaths() []string {
-	paths := []string{}
-	if home, err := os.UserHomeDir(); err == nil {
-		paths = append(paths, filepath.Join(home, ".local", "state", "anarchy", "current", "theme", "colors.toml"))
-		paths = append(paths, filepath.Join(home, ".config", "anarchy", "current", "theme", "colors.toml"))
-	}
-	return append(paths, filepath.Join(platform.ThemeDir(), "colors.toml"))
+	return []string{anarchy.CurrentThemeColorsPath()}
 }
 
 // resolveAndStat returns the first candidate path that exists along

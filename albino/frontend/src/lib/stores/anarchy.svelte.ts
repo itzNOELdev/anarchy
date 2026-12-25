@@ -24,10 +24,6 @@ export function getAnarchyCapabilities(): AnarchyCapabilities {
     return capabilities;
 }
 
-export function getAnarchyAvailable(): boolean {
-    return capabilities.available;
-}
-
 export async function refreshAnarchyCapabilities(): Promise<void> {
     try {
         const {GetAnarchyCapabilities} = await import(

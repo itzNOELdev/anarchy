@@ -6,10 +6,6 @@ build:
 	wails build $(WEBKIT_TAGS)
 
 install: build
-ifeq ($(shell uname -s),Darwin)
-	cp build/bin/albino.app /Applications/Albino.app 2>/dev/null || \
-		cp build/bin/albino /usr/local/bin/albino
-else
 	sudo cp build/bin/albino /usr/bin/albino
 	mkdir -p $(HOME)/.local/share/applications
 	cp org.anarchy.albino.desktop $(HOME)/.local/share/applications/
@@ -20,7 +16,6 @@ else
 	-gtk-update-icon-cache -f $(HOME)/.local/share/icons/hicolor 2>/dev/null
 	-xdg-mime default org.anarchy.albino.url-handler.desktop x-scheme-handler/albino 2>/dev/null
 	@if command -v anarchy >/dev/null 2>&1; then $(MAKE) install-anarchy-plugins; fi
-endif
 
 install-anarchy-plugins:
 	ALBINO_PLUGIN_SOURCE_DIR="$(CURDIR)/contrib/quickshell" contrib/quickshell/install.sh

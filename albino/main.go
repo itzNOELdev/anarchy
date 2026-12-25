@@ -15,30 +15,40 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	wailslinux "github.com/wailsapp/wails/v2/pkg/options/linux"
-	wailsmac "github.com/wailsapp/wails/v2/pkg/options/mac"
 )
 
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// ipcCommands are the bare subcommands that route to a running instance.
+var ipcCommands = map[string]bool{
+	"status": true, "extract": true, "set-color": true, "set-palette": true,
+	"adjust": true, "set-mode": true, "apply": true, "toggle-light-mode": true,
+	"load-blueprint": true, "apply-blueprint": true,
+	"list-blueprints": true, "set-wallpaper": true, "get-variables": true,
+}
+
+// isCLIArgs reports whether args (without the program name) start a CLI
+// command. A GUI flag such as --tab is not a CLI command.
+func isCLIArgs(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	first := args[0]
+	if strings.HasPrefix(first, "--") {
+		return first != "--tab"
+	}
+	return ipcCommands[first]
+}
+
 func main() {
-	// GUI flags that need the full Wails runtime (not CLI-only)
-	guiFlags := map[string]bool{"--tab": true}
+	args := os.Args[1:]
 
-	// CLI mode: if first arg starts with -- and isn't a GUI flag, dispatch to CLI
-	if len(os.Args) > 1 && strings.HasPrefix(os.Args[1], "--") && !guiFlags[os.Args[1]] {
-		os.Exit(cli.Run(os.Args[1:], EmbeddedTemplates))
-	}
-
-	// IPC subcommand mode: bare commands like "albino status" route to running instance
-	ipcCommands := map[string]bool{
-		"status": true, "extract": true, "set-color": true, "set-palette": true,
-		"adjust": true, "set-mode": true, "apply": true, "toggle-light-mode": true,
-		"load-blueprint": true, "apply-blueprint": true,
-		"list-blueprints": true, "set-wallpaper": true, "get-variables": true,
-	}
-	if len(os.Args) > 1 && ipcCommands[os.Args[1]] {
-		os.Exit(cli.RunIPC(os.Args[1:]))
+	if isCLIArgs(args) {
+		if ipcCommands[args[0]] {
+			os.Exit(cli.RunIPC(args))
+		}
+		os.Exit(cli.Run(args, EmbeddedTemplates))
 	}
 
 	if ipc.IsRunning() {
@@ -93,15 +103,6 @@ func main() {
 			ProgramName: "Albino",
 			// A non-nil Linux options struct bypasses Wails' GPU-safe default.
 			WebviewGpuPolicy: wailslinux.WebviewGpuPolicyNever,
-		},
-		Mac: &wailsmac.Options{
-			TitleBar:             wailsmac.TitleBarHiddenInset(),
-			WebviewIsTransparent: true,
-			WindowIsTranslucent:  false,
-			About: &wailsmac.AboutInfo{
-				Title:   "Albino",
-				Message: "Desktop Theming Application",
-			},
 		},
 	})
 

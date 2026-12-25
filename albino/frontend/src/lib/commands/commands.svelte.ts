@@ -24,7 +24,6 @@ import {
     extractColors,
     saveThemeAsNew,
 } from '$lib/actions/themeActions';
-import {getAnarchyAvailable} from '$lib/stores/anarchy.svelte';
 
 export type Command = {
     id: string;
@@ -89,7 +88,6 @@ export function buildCommands(): Command[] {
             category: 'Navigate',
             keywords: 'themes anarchy',
             run: () => setActiveTab('system'),
-            visible: getAnarchyAvailable,
         },
         {
             id: 'nav.settings',

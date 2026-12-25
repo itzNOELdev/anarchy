@@ -1,10 +1,13 @@
 import {beforeEach, expect, test, vi} from 'vitest';
-import GitHubCard from '../src/lib/components/github/GitHubCard.svelte';
+import WallpaperCard from '../src/lib/components/wallpapers/WallpaperCard.svelte';
+import DetailsPanel from '../src/lib/components/wallpapers/DetailsPanel.svelte';
 import GitHubBrowser from '../src/lib/components/github/GitHubBrowser.svelte';
-import HeaderBar from '../src/lib/components/layout/HeaderBar.svelte';
+import SourceSwitch from '../src/lib/components/wallpapers/SourceSwitch.svelte';
 import * as source from '../src/lib/stores/github.svelte';
 import * as favorites from '../src/lib/stores/favorites.svelte';
 import * as theme from '../src/lib/stores/theme.svelte';
+import * as wallpapers from '../src/lib/stores/wallpapers.svelte';
+import {fromGitHub} from '../src/lib/utils/wallpaper-items';
 import {getActiveTab, setActiveTab} from '../src/lib/stores/ui.svelte';
 import {
     ListGitHubImages,
@@ -13,10 +16,9 @@ import {
     ToggleFavorite,
     GetFavorites,
 } from '../wailsjs/go/main/App';
-import {deferred, render, settle} from './setup';
+import {button, deferred, render, settle} from './setup';
 
 vi.mock('../src/lib/stores/anarchy.svelte', () => ({
-    getAnarchyAvailable: () => true,
     getAnarchyCapabilities: () => ({overrideApps: ['kitty']}),
     initAnarchyCapabilities: vi.fn().mockResolvedValue(undefined),
 }));
@@ -27,7 +29,6 @@ vi.mock('../wailsjs/go/main/App', () => ({
     ToggleFavorite: vi.fn(),
     GetFavorites: vi.fn().mockResolvedValue([]),
     GetWallpaperTags: vi.fn().mockResolvedValue({labels: [], assignments: {}}),
-    IsMacOS: vi.fn().mockResolvedValue(false),
 }));
 
 const image = {
@@ -37,6 +38,7 @@ const image = {
     size: 1024,
     url: 'https://raw.githubusercontent.com/owner/repo/main/wall.png',
 };
+const item = fromGitHub(image);
 const thumbnail = {
     dataURL: 'data:image/png;base64,AA==',
     width: 20,
@@ -106,7 +108,8 @@ test('directory navigation escapes names and stops at the repository root', asyn
 
 test('failed thumbnails expose a retry', async () => {
     vi.mocked(GetGitHubThumbnail).mockRejectedValueOnce(new Error('offline'));
-    const {target} = render(GitHubCard, {image, onpreview: vi.fn()});
+    const {target} = render(WallpaperCard, {item, onselect: vi.fn()});
+    await settle();
     await settle();
     const retry = [...target.querySelectorAll('button')].find(
         button => button.textContent === 'Retry preview'
@@ -121,10 +124,12 @@ test('failed thumbnails expose a retry', async () => {
 });
 
 test('repository hearts use the shared favorites store', async () => {
-    const {target} = render(GitHubCard, {image, onpreview: vi.fn()});
+    const {target} = render(WallpaperCard, {item, onselect: vi.fn()});
     await settle();
     target
-        .querySelector<HTMLButtonElement>('[aria-label="Add to favorites"]')!
+        .querySelector<HTMLButtonElement>(
+            `[aria-label="Favorite ${image.name}"]`
+        )!
         .click();
     await settle();
     expect(ToggleFavorite).toHaveBeenCalledExactlyOnceWith(
@@ -138,13 +143,10 @@ test('repository hearts use the shared favorites store', async () => {
 test('a late download does not replace a newer wallpaper choice', async () => {
     const pending = deferred<string>();
     vi.mocked(DownloadWallpaper).mockReturnValue(pending.promise);
-    const {target} = render(GitHubCard, {image, onpreview: vi.fn()});
+    wallpapers.setVisibleItems([item]);
+    const {target} = render(DetailsPanel, {});
     await settle();
-    target
-        .querySelector<HTMLButtonElement>(
-            'button[title="Set as wallpaper and open in editor"]'
-        )!
-        .click();
+    button(target, 'Use and extract palette').click();
     await settle();
     theme.setWallpaperPath('/newer.png');
     pending.resolve('/old.png');
@@ -153,11 +155,11 @@ test('a late download does not replace a newer wallpaper choice', async () => {
     expect(getActiveTab()).toBe('github');
 });
 
-test('GitHub navigation remains a standard focusable button', async () => {
-    const {target} = render(HeaderBar, {});
+test('GitHub source switch remains a standard focusable button', async () => {
+    const {target} = render(SourceSwitch, {});
     await settle();
-    setActiveTab('editor');
-    const button = [...target.querySelectorAll('nav button')].find(
+    setActiveTab('local');
+    const button = [...target.querySelectorAll('button')].find(
         button => button.textContent?.trim() === 'GitHub'
     ) as HTMLButtonElement;
     button.focus();
@@ -165,7 +167,7 @@ test('GitHub navigation remains a standard focusable button', async () => {
     await settle();
     expect(document.activeElement).toBe(button);
     expect(getActiveTab()).toBe('github');
-    expect(button.getAttribute('aria-current')).toBe('page');
+    expect(button.getAttribute('aria-selected')).toBe('true');
 });
 
 test('malformed saved repository preferences do not break the browser', () => {
@@ -265,19 +267,11 @@ test('a new folder starts at the top without the previous filter', async () => {
         get: () => offset,
         set: value => (offset = value),
     });
-    const filter = target.querySelector<HTMLInputElement>(
-        '[aria-label="Filter repository files"]'
-    )!;
-    filter.value = 'my';
-    filter.dispatchEvent(new Event('input', {bubbles: true}));
+    source.setNameFilter('my');
     await settle();
 
     openFolder(target, 'My Folder');
     await settle();
     expect(offset).toBe(0);
-    expect(
-        target.querySelector<HTMLInputElement>(
-            '[aria-label="Filter repository files"]'
-        )?.value
-    ).toBe('');
+    expect(source.getNameFilter()).toBe('');
 });

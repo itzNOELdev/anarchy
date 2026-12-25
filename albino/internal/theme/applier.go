@@ -11,11 +11,6 @@ import (
 	"albino/internal/wallpaper"
 )
 
-// IsAnarchyInstalled reports whether the public Anarchy CLI is available.
-func IsAnarchyInstalled() bool {
-	return anarchy.IsInstalled()
-}
-
 // HandleLightModeMarker creates or removes the light.mode marker file in
 // the theme directory. The presence of this file signals light mode to
 // consumers.
@@ -51,7 +46,7 @@ func IsImageFile(path string) bool {
 	return wallpaper.IsImageFile(path)
 }
 
-// ClearTheme removes Albino's standalone override and restores the last native
+// ClearTheme removes Albino's override stylesheet and restores the last native
 // Anarchy theme that was active before an Albino-managed theme.
 func ClearTheme() error {
 	if err := RetireLegacyGTKStylesheets(); err != nil {
@@ -64,7 +59,7 @@ func ClearTheme() error {
 		log.Printf("Warning: could not delete theme override CSS: %v", err)
 	}
 
-	if !IsAnarchyInstalled() {
+	if !anarchy.IsInstalled() {
 		return nil
 	}
 	return anarchy.RevertTheme()

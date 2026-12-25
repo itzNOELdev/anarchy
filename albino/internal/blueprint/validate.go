@@ -3,8 +3,8 @@ package blueprint
 import (
 	"fmt"
 
-	"albino/internal/color"
 	"albino/internal/anarchy"
+	"albino/internal/color"
 )
 
 func validateBlueprint(bp *Blueprint) error {
@@ -41,13 +41,6 @@ func validateBlueprint(bp *Blueprint) error {
 		if index < 0 || index >= 16 {
 			return fmt.Errorf("locked color index %d is out of range", index)
 		}
-	}
-	selection, err := bp.IconThemeSelection()
-	if err != nil {
-		return fmt.Errorf("iconTheme: %w", err)
-	}
-	if err := bp.SetIconThemeSelection(selection); err != nil {
-		return fmt.Errorf("iconTheme: %w", err)
 	}
 	return nil
 }

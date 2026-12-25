@@ -23,10 +23,11 @@ func (w *Writer) SaveAndApplyAnarchyTheme(state *ThemeState, settings Settings, 
 		return nil, fmt.Errorf("invalid Anarchy theme name %q", name)
 	}
 	target := filepath.Join(anarchy.UserThemesDir(), name)
-	if err := w.generateAnarchyTheme(state, settings, target, name); err != nil {
-		return nil, err
+	result, err := w.activateNativeTheme(state, settings, target, name)
+	if result == nil {
+		result = &ApplyResult{Success: false, IsAnarchy: true, ThemePath: target}
 	}
-	return &ApplyResult{Success: true, IsAnarchy: true, ThemePath: target}, nil
+	return result, err
 }
 
 // InstallAnarchyTheme generates a new named Anarchy theme and activates it.
@@ -44,7 +45,7 @@ func (w *Writer) InstallAnarchyTheme(state *ThemeState, settings Settings, name 
 	}
 
 	targetDir := filepath.Join(anarchy.UserThemesDir(), name)
-	if err := w.generateAnarchyTheme(state, settings, targetDir, name); err != nil {
+	if _, err := w.activateNativeTheme(state, settings, targetDir, name); err != nil {
 		return fmt.Errorf("install Anarchy theme %q: %w", name, err)
 	}
 	return nil

@@ -70,7 +70,6 @@ Usage: `{red.yaru}`
 | Variable | Description | Values |
 |----------|-------------|--------|
 | `{theme_type}` | The current theme mode | `light` or `dark` |
-| `{wallpaper}` | Path to the generated wallpaper | Absolute file path |
 
 ## Example Template
 
@@ -103,8 +102,8 @@ All custom templates go in `~/.config/albino/custom/`.
 
 ```
 ~/.config/albino/custom/
-├── hyprlock.conf            # Override default templates
-├── waybar.css
+├── colors.v4.toml           # Override default templates
+├── kitty.conf
 ├── cava/                    # Custom app with symlinking
 │   ├── config.json
 │   ├── theme.ini
@@ -116,15 +115,27 @@ All custom templates go in `~/.config/albino/custom/`.
 
 ### Template Overrides
 
-To override a default template, simply place your version in `~/.config/albino/custom/`:
+To override a default template, place your version in `~/.config/albino/custom/`:
 
 ```bash
 mkdir -p ~/.config/albino/custom
 # Copy and edit a template
-cp /path/to/albino/templates/hyprlock.conf ~/.config/albino/custom/
+cp /path/to/albino/templates/colors.v4.toml ~/.config/albino/custom/
 ```
 
-### Custom App Templates
+### Template overrides on Anarchy
+
+Albino writes the Anarchy theme bundle to `~/.config/anarchy/themes/albino/`. A custom file changes the bundle only for the names in this table.
+
+| File in `~/.config/albino/custom/` | Changes the Anarchy bundle | Note |
+|---|---|---|
+| `colors.v4.toml` | Yes, `colors.toml` | The bundle `colors.toml` comes from `colors.v4.toml`. A file named `colors.toml` changes only the output of `albino --generate --no-apply`. |
+| `alacritty.toml`, `btop.theme`, `chromium.theme`, `foot.ini`, `ghostty.conf`, `kitty.conf` | Yes, when the app has an override in the editor | Albino writes these files only for an app with an override. |
+| `neovim.lua` | Yes, when Neovim has an override in the editor | A Neovim pick with no override writes the pick, not the template. |
+| `vscode.json` | No | The bundle `vscode-theme.json` comes from the Albino VS Code theme, which reads no override. |
+| Each other name, such as `hyprland.conf` | No | Only `albino --generate --no-apply` uses it. |
+
+### Custom App Folders
 
 For apps not included in Albino, create a folder with `config.json`:
 
@@ -146,16 +157,17 @@ Each app folder must contain a `config.json`:
 
 ### post-apply.sh
 
-Optional script that runs after the symlink is created. Must be executable (`chmod +x`).
+Optional script. Albino starts it with `bash` after Anarchy applies the theme. It does not run when the Anarchy apply fails. Albino does not wait for it to end.
 
 ### How It Works
 
-Custom app templates are part of standalone mode. On Anarchy, Albino emits only files the native theme loader consumes and leaves additional application support to Anarchy hooks.
+Albino runs the custom app folders in each apply of an Albino theme on Anarchy. This includes `Apply theme`, `Apply only`, `Save as new folder…`, live apply, `Apply` on a card in `My blueprints` or `Base16 presets`, the CLI and remote control commands that apply a theme, and each `albino://apply` link that applies a theme. With live apply on, Albino runs them and starts `post-apply.sh` after each change. `Export theme`, `albino --generate --no-apply` and `Apply` on a card in `System themes` do not run them.
 
-1. Albino processes the template with color variables
-2. Writes the result to `~/.config/albino/theme/{appname}-{template}`
-3. Creates a symlink from that file to your destination
-4. Runs `post-apply.sh` if it exists
+1. Albino processes the template with the color variables.
+2. Albino writes the result to `~/.config/albino/theme/{appname}-{template}`.
+3. Albino creates a symlink from that file to your destination.
+4. Albino runs `anarchy theme set albino`.
+5. Albino starts `post-apply.sh` if it exists.
 
 ### Example: Cava Theme
 

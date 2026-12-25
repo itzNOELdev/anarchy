@@ -10,6 +10,8 @@ mkdir -p ~/.config/albino/custom
 
 Place your templates here. Albino prioritizes custom templates over defaults.
 
+The Anarchy theme bundle uses a custom file only for some names. See [Template overrides on Anarchy](custom-apps.md#template-overrides-on-anarchy).
+
 ## Template Variables
 
 | Variable | Output | Example |
@@ -52,9 +54,11 @@ For apps not included by default, create a folder:
 }
 ```
 
+Albino writes the rendered template to `~/.config/albino/theme/<app>-<template>`. The `destination` symlink points to that file.
+
 ### post-apply.sh (optional)
 
-Runs after applying. Must be executable (`chmod +x`).
+Albino starts it with `bash` after Anarchy applies the theme. It does not run when the Anarchy apply fails.
 
 ```bash
 #!/bin/bash
