@@ -4,7 +4,7 @@ These are the small changes people most often make to the look of Anarchy. For w
 
 Occasionally a system update has to restore a config to its original condition. If this happens, your changes aren't lost, but put in a `.bak.<timestamp>` file next to the original.
 
-If you screw something up, you can restore an individual config via _Update > Config_ in the Anarchy menu (`Super + Space`). If you _really_ screw everything up, see [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
+If you screw something up, you can restore an individual config via _Update > Config_ in the Anarchy menu (`Super + Space`). It asks first, keeps a backup, and the notification that follows has an _Undo_ button. If you _really_ screw everything up, see [resetting to the defaults](44-dotfiles.md#resetting-to-the-defaults).
 
 ### Reveal all tray icons all the time
 

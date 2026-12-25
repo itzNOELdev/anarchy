@@ -1,0 +1,39 @@
+#!/bin/bash
+
+# anarchy:summary=Put back the configs a reset saved
+# anarchy:args=<chromium|dock|herdr|hyprland|hyprsunset|shell|tmux> <backup>...
+# anarchy:hidden=true
+
+set -euo pipefail
+
+item=${1:-}
+if (( $# < 2 )); then
+  echo "Usage: anarchy-config-undo <chromium|dock|herdr|hyprland|hyprsunset|shell|tmux> <backup>..." >&2
+  exit 2
+fi
+shift
+
+for backup in "$@"; do
+  config=${backup%.bak.*}
+  if [[ $config == "$backup" || ! -e $backup && ! -L $backup ]]; then
+    echo "No backup at $backup" >&2
+    exit 1
+  fi
+done
+
+for backup in "$@"; do
+  config=${backup%.bak.*}
+  # Whatever was changed since the reset is kept too.
+  if [[ -e $config || -L $config ]]; then
+    mv -T --update=none-fail -- "$config" "$config.bak.$(date +%s%N)"
+  fi
+  mv -T -- "$backup" "$config"
+done
+
+case "$item" in
+  herdr) anarchy-restart-herdr ;;
+  hyprsunset) anarchy-restart-hyprsunset ;;
+  dock | shell) anarchy-restart-shell ;;
+esac
+
+anarchy-notification-send -g $'\U000f099b' "$(anarchy-i18n reset.undone)"

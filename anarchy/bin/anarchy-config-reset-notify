@@ -1,0 +1,48 @@
+#!/bin/bash
+
+# anarchy:summary=Put a config back to its defaults, with a notification that can undo it
+# anarchy:args=<chromium|dock|herdr|hyprland|hyprsunset|shell|tmux>
+# anarchy:hidden=true
+
+set -euo pipefail
+
+glyph=$'\U000f099b'
+item=${1:-}
+apply=()
+case "$item" in
+  chromium) name=Chromium command=(anarchy-refresh-chromium) ;;
+  dock) name=$(anarchy-i18n reset.dock) command=(anarchy-refresh-dock) ;;
+  herdr) name=Herdr command=(anarchy-refresh-herdr) ;;
+  hyprland) name=Hyprland command=(anarchy-config-reset hyprland) ;;
+  hyprsunset) name=$(anarchy-i18n reset.hyprsunset) command=(anarchy-config-reset hypr/hyprsunset.conf) apply=(anarchy-restart-hyprsunset) ;;
+  shell) name=$(anarchy-i18n reset.shell) command=(anarchy-config-reset anarchy/shell.json) apply=(anarchy-restart-shell) ;;
+  tmux) name=Tmux command=(anarchy-config-reset tmux/tmux.conf) ;;
+  *)
+    echo "Usage: anarchy-config-reset-notify <chromium|dock|herdr|hyprland|hyprsunset|shell|tmux>" >&2
+    exit 2
+    ;;
+esac
+
+if ! output=$("${command[@]}" 2>&1); then
+  anarchy-notification-send -g "$glyph" "$(anarchy-i18n reset.failed "$name")" --body-text "${output##*$'\n'}"
+  exit 1
+fi
+
+mapfile -t backups < <(sed -nE 's/^Saved override to //p; s/^Saved backup as (.*)\.$/\1/p' <<<"$output")
+if (( ${#backups[@]} == 0 )); then
+  anarchy-notification-send -g "$glyph" "$(anarchy-i18n reset.already "$name")"
+  exit 0
+fi
+
+if (( ${#apply[@]} > 0 )); then
+  "${apply[@]}"
+fi
+
+folder=${backups[0]%/*}
+detail=$(anarchy-i18n reset.saved "${folder/#"$HOME"/\~}")
+actions=(--action "$(anarchy-i18n reset.undo)" anarchy-config-undo "$item" "${backups[@]}")
+if [[ $item == "hyprland" ]]; then
+  detail+=" $(anarchy-i18n reset.logOutHint)"
+  actions+=(--action "$(anarchy-i18n reset.logOut)" anarchy-system logout)
+fi
+anarchy-notification-send -g "$glyph" -t 30000 "$(anarchy-i18n reset.done "$name")" --body-text "$detail" "${actions[@]}"

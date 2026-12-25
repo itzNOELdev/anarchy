@@ -16,4 +16,6 @@ anarchy-dock defaults
 
 if [[ -f $backup_file ]] && cmp -s "$config_file" "$backup_file"; then
   rm "$backup_file"
+elif [[ -f $backup_file ]]; then
+  echo "Saved override to $backup_file"
 fi
