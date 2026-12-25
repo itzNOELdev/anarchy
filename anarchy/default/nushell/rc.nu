@@ -1,5 +1,5 @@
 # Anarchy's setup for interactive Nushell, the counterpart of default/bash,
-# default/zsh and default/fish. 
+# default/zsh and default/fish.
 # `ls`, `open` and `find` stay Nushell's own: they return data, not text.
 $env.ANARCHY_PATH = ($env.ANARCHY_PATH? | default "/usr/share/anarchy")
 
