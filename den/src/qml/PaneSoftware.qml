@@ -202,6 +202,15 @@ SettingsPage {
             return known ? qsTr("Not installed", "status") : ""
         }
 
+        // The menu's flask, on what is new and may not work well yet.
+        PaneIcon {
+            visible: !!arow.item.experimental
+            glyph: "󰂓"
+            tint: ui.muted
+            anchors.verticalCenter: parent.verticalCenter
+            HoverHandler { id: flaskHover }
+            DenToolTip { visible: flaskHover.hovered; text: qsTr("New and experimental") }
+        }
         DenButton {
             visible: arow.canInstall
             text: qsTr("Install…")

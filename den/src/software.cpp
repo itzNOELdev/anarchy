@@ -157,6 +157,7 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
         QVariantMap item{{"key", key}, {"category", category}, {"label", label},
                          {"icon", (installId.isEmpty() ? out : in).value("icon").toString()},
                          {"iconFont", (installId.isEmpty() ? out : in).value("iconFont").toString()},
+                         {"experimental", in.value("experimental").toBool()},
                          {"installId", installId}, {"removeId", removeId}, {"package", package},
                          {"dropRemove", false},
                          {"repeatable", repeatable},
