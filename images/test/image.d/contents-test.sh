@@ -47,6 +47,18 @@ test_anarchy_icon_font_registered() {
   fi
 }
 
+# The policy opens LocalSend's port for the public zone, so it does nothing if
+# Fedora's default zone is ever another one.
+test_localsend_can_receive() {
+  if in_image '[[ $(firewall-offline-cmd --get-default-zone) == "public" ]] &&
+               firewall-offline-cmd --policy=localsend --query-ingress-zone=public >/dev/null &&
+               firewall-offline-cmd --policy=localsend --query-service=localsend >/dev/null'; then
+    pass "the firewall lets LocalSend receive"
+  else
+    fail "the firewall lets LocalSend receive"
+  fi
+}
+
 test_router_runs() {
   if in_image 'anarchy --help >/dev/null && anarchy system --help >/dev/null'; then
     pass "the public router finds the installed commands"
@@ -486,6 +498,7 @@ test_flavour_name
 test_desktop_installed
 test_anarchy_icon_font_registered
 test_router_runs
+test_localsend_can_receive
 test_build_id_matches_source
 test_core_rpms_present
 test_image_software_manifest

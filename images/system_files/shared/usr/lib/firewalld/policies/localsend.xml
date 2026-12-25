@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A policy rather than an edit to the public zone: a user's first change to
+     that zone copies it to /etc, and their copy then replaces the shipped one. -->
+<policy target="CONTINUE">
+  <short>LocalSend</short>
+  <description>Lets other devices on the network find this computer in LocalSend and send to it.</description>
+  <ingress-zone name="public"/>
+  <egress-zone name="HOST"/>
+  <service name="localsend"/>
+</policy>

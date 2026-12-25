@@ -62,6 +62,8 @@ Anarchy Settings (`den`, available as _Settings_ in the menu) gives you a clean 
 
 The same options work from a terminal via `anarchy share clipboard`, `anarchy share file [path]`, and `anarchy share folder [path]`, or from Stash's right-click context menu.
 
+Anarchy's firewall lets LocalSend receive without any setup. To close its port, run `sudo firewall-cmd --permanent --policy=localsend --remove-service=localsend && sudo firewall-cmd --reload`.
+
 ### Signal
 
 [Signal](https://signal.org/) can be installed from _Install > Service > Signal_ (`anarchy software install signal`) and launched from the Anarchy menu or apps grid (`Super + Alt + Space`).
