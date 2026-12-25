@@ -12,6 +12,8 @@ SettingsPage {
     pollMs: 15000
 
     readonly property var extras: backend.lists.audioExtras || ({})
+    // Told apart from a list that hasn't loaded yet.
+    readonly property bool noMicrophone: backend.lists.sources !== undefined && backend.lists.sources.length === 0
     function percent(v) { return qsTr("%1%").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0)) }
 
     SettingsGroup {
@@ -36,6 +38,16 @@ SettingsPage {
     }
 
     SettingsGroup {
+        visible: page.noMicrophone
+        title: qsTr("Input")
+        InfoRow {
+            label: qsTr("Microphone")
+            value: qsTr("No microphone detected")
+        }
+    }
+
+    SettingsGroup {
+        visible: !page.noMicrophone
         title: qsTr("Input")
         ChoiceRow {
             setting: "sound.input"
