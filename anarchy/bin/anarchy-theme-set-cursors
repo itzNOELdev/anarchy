@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# anarchy:summary=Draw the selected cursor set in the current theme's colors
+# anarchy:hidden=true
+
+[[ -f $HOME/.local/state/anarchy/current/cursors.name ]] || exit 0
+
+anarchy-cursors refresh

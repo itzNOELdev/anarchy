@@ -22,6 +22,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("anarchy-provision-first-run")
   end
 
+  if home and regular_file_exists(home .. "/.local/state/anarchy/current/cursors.name") then
+    hl.exec_cmd("anarchy-theme-set-cursors")
+  end
+
   hl.exec_cmd("anarchy-hyprland-software-rendering")
   hl.exec_cmd(o.launch("anarchy-hyprland-monitor-watch"))
   if

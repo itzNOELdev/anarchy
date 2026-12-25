@@ -62,6 +62,21 @@ anarchy font cjk [jp|kr|sc|tc|hk|default]  # Glyph forms for Chinese, Japanese, 
 
 `anarchy font list` shows installed Nerd Fonts; a new one comes from the menu's Install > Style > Font, or `anarchy software install font-<name>` (`anarchy software list` names them).
 
+## Mouse cursors
+
+Open Appearance > Cursors to preview the sets. Adwaita is the default. Kite and Arcade follow the current colors and stay selected across theme switches. Cursor themes installed from packages or into `~/.local/share/icons` are listed too and keep their own colors.
+
+```bash
+anarchy cursors list
+anarchy cursors current
+anarchy cursors set Kite
+anarchy cursors install <git-repo-url>
+anarchy cursors remove <name>
+anarchy cursors set Adwaita
+```
+
+For a personal set, copy a directory from `$ANARCHY_PATH/default/cursors/sets/` into `~/.config/anarchy/cursors/` under a new lowercase name. Edit the SVG templates and hotspots in `cursors.toml`, then select it again. Leave generated XCursor files alone. Relaunch a client that still shows the old pointer from the app launcher.
+
 ## App Icons
 
 Icon sets are chosen apart from themes:

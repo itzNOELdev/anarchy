@@ -148,7 +148,24 @@ Item {
     // inherit wayland-wm@.service. Keeping gtk-launch as the desktop-entry
     // resolver supports IDs with spaces and entries that UWSM rejects.
     // Keep the .desktop suffix or ids like org.telegram.desktop won't resolve.
-    Util.execArgv(["uwsm-app", "--", "gtk-launch", "--", id + ".desktop"])
+    Util.execArgv(root.cursorEnv().concat(["uwsm-app", "--", "gtk-launch", "--", id + ".desktop"]))
+  }
+
+  // This process inherited the cursor at login, and apps inherit it from here,
+  // so one picked since (anarchy-cursors) is named for each app started.
+  function cursorEnv() {
+    cursorFile.reload()
+    var theme = String(cursorFile.text() || "").trim()
+    if (!/^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/.test(theme)) return []
+    return ["env", "XCURSOR_THEME=" + theme, "HYPRCURSOR_THEME=" + theme]
+  }
+
+  FileView {
+    id: cursorFile
+    path: (Quickshell.env("HOME") || "") + "/.local/state/anarchy/current/cursors.theme"
+    preload: false
+    blockAllReads: true
+    printErrors: false
   }
 
   // The command a terminal entry runs, without the field codes it leaves for a

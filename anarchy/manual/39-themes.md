@@ -8,6 +8,16 @@ Themes have a set of background images that you can pick between using `Super + 
 
 You can also install a theme someone has shared as a git repo, or [make your own theme](43-making-your-own-theme.md).
 
+### Mouse cursors
+
+Open _Appearance > Cursors_ to preview the sets in your current colors. **Kite** has a folded pointer and a spinning ring. **Arcade** has stepped edges and a pixel hourglass. Both follow your colors when you change themes. Pick **Adwaita** to return to the standard cursor.
+
+Cursor themes you install yourself, from a package or into `~/.local/share/icons`, show up in the same picker with their own preview. They keep their own colors.
+
+You can also run `anarchy cursors list`, `anarchy cursors current` and `anarchy cursors set Kite`. Install a set from a Git repository under _Install > Style > Cursors_ or with `anarchy cursors install <git-url>`. To remove one, use _Remove > Cursors_ or `anarchy cursors remove <name>`. Removing the active set brings back Adwaita.
+
+The desktop pointer changes immediately. If a window still shows the previous pointer, quit and reopen the app from the launcher. Qt, Electron, XWayland and Flatpak apps can keep the cursor they loaded at startup. A terminal you already had open can pass the previous choice on to its children.
+
 ### App icons
 
 The icons in the app launcher and dock are drawn in the colors of your theme, so they change along with it. They come from an icon set, which you pick separately from the theme under _Appearance > Icons_, from previews of each set, the same way you pick a theme:
