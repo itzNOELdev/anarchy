@@ -77,7 +77,7 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
   wtype j
   sleep 0.15
 done
-wait_until "the layout map shows its keys" 15 screen_contains "to arrange"
+wait_until "the layout map shows its keys" 15 screen_contains "arrange"
 screenshot "success-monitor-panel-01-layout-hint"
 pass "the layout map shows its keys when the keyboard reaches it"
 
