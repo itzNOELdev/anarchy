@@ -628,6 +628,13 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "gitui",
+    "name": "GitUI",
+    "manager": "mise",
+    "ref": "gitui@latest",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "lazydocker",
     "name": "Lazydocker",
     "manager": "mise",

@@ -53,4 +53,4 @@ You can set up the common databases for local development in Docker using _Insta
 
 [GitHub CLI](https://cli.github.com/) is `gh`, for working with repositories, issues, and pull requests from the terminal. _Setup > Git_ installs it when you choose to sign in to GitHub there: it opens GitHub's new token page with your computer's name and the right scopes filled in, so you only generate the token and paste it back. Or install it on its own from _Install > CLI > GitHub_. Then `gh repo clone org/repo` clones a repository; run `gh --help` to explore its commands.
 
-[Lazygit](29-tuis.md#lazygit), for working with Git itself, is under _Install > CLI_ too.
+[Lazygit](29-tuis.md#lazygit), for working with Git itself, is under _Install > CLI_ too, as is [GitUI](https://github.com/gitui-org/gitui), a similar alternative.
