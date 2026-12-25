@@ -30,6 +30,8 @@ class Theme : public QObject {
     Q_PROPERTY(QColor orange READ orange NOTIFY changed)
     Q_PROPERTY(bool light READ light NOTIFY changed)
     Q_PROPERTY(int radius READ radius NOTIFY changed)
+    // Off with Hyprland's own animations, as Appearance turns them off.
+    Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY changed)
     // A tooltip's surface and its words, derived from the theme: a step away
     // from the pane and text that reads on it, in light and dark themes alike.
     Q_PROPERTY(QColor tooltipBackground READ tooltipBackground NOTIFY changed)
@@ -68,6 +70,7 @@ public:
     QColor orange() const { return color("orange"); }
     bool light() const { return m_light; }
     int radius() const { return m_radius; }
+    bool reduceMotion() const { return m_reduceMotion; }
     QColor tooltipBackground() const { return m_tooltipBackground; }
     QColor tooltipForeground() const { return m_tooltipForeground; }
     QColor folderFill() const { return m_folderFill; }
@@ -117,6 +120,7 @@ private:
     QTimer m_debounce;
     QString m_hyprctl;
     int m_radius = 0;
+    bool m_reduceMotion = false;
     QProcess m_roundingProcess;
     QTimer m_roundingTimeout;
     bool m_roundingAgain = false;

@@ -556,7 +556,7 @@ FocusScope {
                 anchors.left: parent.left
                 width: Math.round(parent.width * Math.max(0, Math.min(1, statusBanner.workProgress)))
                 color: Qt.alpha(theme.accent, 0.10)
-                Behavior on width { enabled: progressWash.visible; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on width { enabled: progressWash.visible; NumberAnimation { duration: theme.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
             }
 
             RowLayout {
@@ -616,7 +616,7 @@ FocusScope {
                     anchors.left: parent.left
                     width: Math.round(parent.width * Math.max(0, Math.min(1, statusBanner.workProgress)))
                     color: theme.accent
-                    Behavior on width { enabled: progressFill.visible; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    Behavior on width { enabled: progressFill.visible; NumberAnimation { duration: theme.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
                 }
                 Rectangle {
                     id: indeterminateFill
@@ -626,15 +626,17 @@ FocusScope {
                     anchors.bottom: parent.bottom
                     width: Math.round(parent.width * 0.28)
                     color: theme.accent
-                    property real phase: 0
+                    property real phase: theme.reduceMotion ? 0.5 : 0
                     x: LayoutMirroring.enabled
                        ? Math.round(parent.width - (parent.width + width) * phase)
                        : Math.round((parent.width + width) * phase - width)
                     NumberAnimation on phase {
-                        running: progressTrack.visible && indeterminateFill.visible
+                        running: progressTrack.visible && indeterminateFill.visible && !theme.reduceMotion
+                        // Held still, the bar rests in the middle of its track.
+                        onRunningChanged: if (!running && theme.reduceMotion) indeterminateFill.phase = 0.5
                         from: 0
                         to: 1
-                        duration: 1400
+                        duration: theme.reduceMotion ? 0 : 1400
                         loops: Animation.Infinite
                         easing.type: Easing.InOutSine
                     }
@@ -879,7 +881,7 @@ FocusScope {
                     objectName: "sortSaidFade"
                     running: false
                     to: 0
-                    duration: 250
+                    duration: theme.reduceMotion ? 0 : 250
                 }
             }
 

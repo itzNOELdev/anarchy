@@ -2,11 +2,22 @@ import QtQuick
 import QtQuick.Controls
 
 // A menu in Stash's look: the theme's colors, a hairline border, entries
-// tinted in the accent when highlighted, and no opening or closing
-// animation. Used for the right-click menu, its submenus and the sort menu.
+// tinted in the accent when highlighted, and a quick fade in with a tiny
+// grow. Used for the right-click menu, its submenus and the sort menu.
 Menu {
     id: menu
-    enter: null
+    // Laid out right to left. The menu's own `mirrored` is only set once it's
+    // open.
+    readonly property bool rtl: Qt.application.layoutDirection === Qt.RightToLeft
+                                || (!!parent && parent.LayoutMirroring.enabled)
+    // Grows out of the corner it opens from, so its edge stays at the pointer.
+    transformOrigin: rtl ? Popup.TopRight : Popup.TopLeft
+    enter: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: theme.reduceMotion ? 0 : 150; easing.type: Easing.OutQuint }
+        NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: theme.reduceMotion ? 0 : 150; easing.type: Easing.OutQuint }
+    }
+    // Leaves at once: Qt keeps the keyboard in a closing menu until its exit
+    // ends, and the next key would go nowhere.
     exit: null
     topPadding: 4
     bottomPadding: 4
@@ -105,8 +116,6 @@ Menu {
             popup()
             return
         }
-        // The menu's own `mirrored` is only set once it's open.
-        const rtl = Qt.application.layoutDirection === Qt.RightToLeft || parent.LayoutMirroring.enabled
         if (near) {
             const x = Math.min(near.width / 2, 120)
             const p = parent.mapFromItem(near, rtl ? near.width - x : x, near.height / 2)

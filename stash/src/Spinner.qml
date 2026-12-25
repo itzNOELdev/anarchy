@@ -29,7 +29,7 @@ Item {
             }
         }
         RotationAnimator on rotation {
-            running: spinner.visible
+            running: spinner.visible && !theme.reduceMotion
             from: 0
             to: 360
             duration: 900

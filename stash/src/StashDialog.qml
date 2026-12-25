@@ -20,6 +20,19 @@ FocusScope {
 
     signal scrimClicked()
 
+    // Fades in with a tiny grow. Whoever shows the dialog hides it by its
+    // `visible`, so it leaves at once.
+    property real shown: 1
+    opacity: shown
+    NumberAnimation on shown {
+        id: entrance
+        running: false
+        from: 0
+        to: 1
+        duration: theme.reduceMotion ? 0 : 150
+        easing.type: Easing.OutQuint
+    }
+
     // Qt's Tab goes on through the whole window, so the dialog takes Tab
     // while it has the keyboard and steps through the chain itself, passing
     // over whatever lies outside it.
@@ -68,6 +81,7 @@ FocusScope {
     // took focus if the card scrolls.
     onVisibleChanged: {
         if (visible) {
+            entrance.restart()
             flick.contentY = 0
             scheduleReveal()
         }
@@ -89,6 +103,7 @@ FocusScope {
         id: card
         objectName: "dialogCard"
         anchors.centerIn: parent
+        scale: 0.97 + 0.03 * dialog.shown
         width: Math.min(Math.max(0, parent.width - 64), Math.round(dialog.cardWidth * theme.textScale))
         height: Math.min(Math.max(120, parent.height - 32), Math.ceil(column.implicitHeight) + 56)
         color: theme.background

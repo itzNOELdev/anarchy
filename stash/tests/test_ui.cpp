@@ -6163,7 +6163,7 @@ private slots:
         QTRY_VERIFY(f.sidebar->mapToScene(QPointF(0, 0)).x() > f.window->width() / 2);
 
         clickItem(f.window, sortBtn);
-        QTRY_VERIFY(sortMenu->property("visible").toBool());
+        QTRY_VERIFY(sortMenu->property("opened").toBool());
         auto *menuBg = sortMenu->property("background").value<QQuickItem *>();
         QVERIFY(menuBg);
         const QPointF btnTopLeft = sortBtn->mapToScene(QPointF(0, 0));

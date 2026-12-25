@@ -344,6 +344,12 @@ private slots:
         QCOMPARE(theme.radius(), 4);
         events->write("oaded>>\n");
         QTRY_COMPARE(theme.radius(), 6);
+        // Animations are read along with it, and stay on until told otherwise.
+        QVERIFY(!theme.reduceMotion());
+        write(response, "{\"option\": \"decoration:rounding\", \"int\": 6}\n\n\n{\"option\": \"animations:enabled\", \"bool\": false}\n");
+        events->write("configreloaded>>\n");
+        QTRY_VERIFY(theme.reduceMotion());
+        QCOMPARE(theme.radius(), 6);
     }
 
     void themeReadsAgainWhenHyprlandReloadsMidRead()

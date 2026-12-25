@@ -159,7 +159,7 @@ ApplicationWindow {
         anchors.fill: parent
         enabled: win.settled
         opacity: win.settled ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 100 } }
+        Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : 100 } }
         // A file chooser cancels on Escape that nothing inside wanted.
         Keys.enabled: !!chooser
         Keys.onEscapePressed: chooser.cancel()

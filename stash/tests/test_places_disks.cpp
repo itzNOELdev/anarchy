@@ -995,6 +995,8 @@ private slots:
                 return out.value<QQuickItem *>();
             };
             auto menuBounds = [&](QObject *menu) -> QRectF {
+                // Once it has grown to its full size.
+                QTest::qWaitFor([menu] { return menu->property("opened").toBool(); });
                 QVariant out;
                 QMetaObject::invokeMethod(root.get(), "menuBounds", Q_RETURN_ARG(QVariant, out), Q_ARG(QVariant, QVariant::fromValue(menu)));
                 return out.toRectF();
@@ -2879,6 +2881,8 @@ private slots:
                 return out.value<QQuickItem *>();
             };
             auto menuBounds = [&](QObject *menu) -> QRectF {
+                // Once it has grown to its full size.
+                QTest::qWaitFor([menu] { return menu->property("opened").toBool(); });
                 QVariant out;
                 QMetaObject::invokeMethod(root.get(), "menuBounds", Q_RETURN_ARG(QVariant, out), Q_ARG(QVariant, QVariant::fromValue(menu)));
                 return out.toRectF();
