@@ -206,27 +206,6 @@ const source = fs.readFileSync(root + '/shell/plugins/agents/Panel.qml', 'utf8')
 const fn = name => source.match(new RegExp('function ' + name + '\\([^]*?\\n  \\}'))[0]
 const now = 100000
 
-// A CLI package install fills one way too: gentle creep before the first byte,
-// then real download bytes, verification, and extraction/hooks, with stage titles.
-const cliProgress = new Function('Commons', 'clamp', ['phaseProgress', 'cliInstallProgress', 'cliInstallTitle'].map(fn).join('\n') + '\nreturn { cliInstallProgress, cliInstallTitle }')(
-  { I18n: { t: key => key } },
-  (v, lo, hi) => Math.max(lo, Math.min(hi, v))
-)
-const cliStart = cliProgress.cliInstallProgress('', 0, 0, now, now)
-const cliCreep = cliProgress.cliInstallProgress('', 0, 0, now - 4000, now)
-const cliDlHalf = cliProgress.cliInstallProgress('downloading', 50, 100, now - 5000, now)
-const cliDlDone = cliProgress.cliInstallProgress('downloading', 100, 100, now - 8000, now)
-const cliVerify = cliProgress.cliInstallProgress('verifying', 50, 100, now - 9000, now)
-const cliExtract = cliProgress.cliInstallProgress('installing', 50, 100, now - 11000, now)
-const cliHooks = cliProgress.cliInstallProgress('installing', 98, 100, now - 12000, now)
-assert(cliStart > 0 && cliStart < cliCreep && cliCreep < cliDlHalf && cliDlHalf < cliDlDone && cliDlDone < cliVerify && cliVerify < cliExtract && cliExtract < cliHooks && cliHooks < 1,
-  'a CLI install fills one way across its stages', [cliStart, cliCreep, cliDlHalf, cliDlDone, cliVerify, cliExtract, cliHooks])
-assertDeepEqual(
-  ['', 'downloading', 'verifying', 'installing'].map(cliProgress.cliInstallTitle),
-  ['agents.installingMeter', 'agents.downloadingMeter', 'agents.verifyingMeter', 'agents.installingMeter'],
-  'a CLI install labels each stage'
-)
-
 // Any launchable default agent keeps its prompt launcher icon visible at rest.
 const sectionLaunchVisibleExpr = source.match(/id: sectionLaunch[\s\S]*?visible: ([^\n]+)/)[1]
 const sectionLaunchVisible = (canLaunch, engaged, starred) =>
@@ -250,16 +229,12 @@ const pasteState = {
   addStatus: '',
   addCode: '',
   addUrl: '',
-  addDownloading: false,
-  addPhase: 'signin',
-  addFetched: false,
-  addHeldStatus: '',
+  addSigningIn: true,
+  addReopens: false,
   addResult: '',
   addStage: 'running',
   addProvider: 'claude',
   addProviderEntry: null,
-  addFetchTimer: { stop() {}, restart() {} },
-  beginSignIn(s) { this.addStatus = s; this.addPhase = 'signin' },
   reopenSignIn() {},
   setProviderShown() {},
   usage: { refreshLimits() {}, enabledProviders: [{}] },
@@ -277,27 +252,25 @@ handleAddLine('Paste code here:')
 assertEqual(pasteState.addNeedsPaste, true, 'a re-prompt brings the paste field back')
 assertEqual(pasteState.addCheckingCode, false, 'a re-prompt leaves the checking state')
 
-// CLI install progress lines update stage, rate, and monotonic bar fill.
-Object.assign(pasteState, {
-  addPhase: '', addRateBytes: 0,
-  addInstallStage: '', addInstallStartedMs: 0, addInstallFill: 0,
-  nowMs: 0,
-  cliInstallProgress: cliProgress.cliInstallProgress
-})
-handleAddLine('@@anarchy progress 0 0 0')
-const initialFill = pasteState.addInstallFill
-assert(initialFill > 0 && pasteState.addPhase === 'get' && pasteState.addInstallStage === '', 'initial progress starts a visible fill')
-pasteState.addInstallFill = 0.1
-handleAddLine('@@anarchy progress 1 100 18000000 downloading')
-assertEqual(pasteState.addInstallStage, 'downloading', 'progress updates the install stage')
-assertEqual(pasteState.addRateBytes, 18000000, 'progress updates the download rate')
-assertEqual(pasteState.addInstallFill, 0.1, 'entering downloading never pulls the bar backward')
-handleAddLine('@@anarchy progress 100 100 20000000 downloading')
-assertEqual(pasteState.addInstallFill, 0.75, 'a completed download caps at the download phase boundary')
-handleAddLine('@@anarchy progress 50 100 0 verifying')
-assertEqual(pasteState.addInstallStage, 'verifying', 'verifying stage updates the label')
-assertEqual(pasteState.addRateBytes, 0, 'verifying clears the download rate')
-assert(pasteState.addInstallFill > 0.75 && pasteState.addInstallFill < 0.82, 'verifying advances past downloading')
+// The panel gets out of the way of an install's notification, and comes back
+// for a sign-in that shows a code, unless it was closed all along.
+for (const [provider, opened, reopens] of [['claude', true, false], ['codex', true, false], ['agy', true, false], ['grok', true, true], ['grok', false, false]]) {
+  Object.assign(pasteState, { addProvider: provider, addStage: 'pick', addSigningIn: false, addReopens: false, addStatus: '' })
+  Object.assign(pasteState.root, { opened, close() { this.opened = false }, open() { this.opened = true } })
+  handleAddLine('@@anarchy install Installing')
+  assertDeepEqual([pasteState.root.opened, pasteState.addStage, pasteState.addStatus], [false, 'pick', 'Installing'], provider + ' goes from the picker to its install, with nothing in between')
+  handleAddLine('@@anarchy status Sign in')
+  assertDeepEqual([pasteState.root.opened, pasteState.addStage, pasteState.addSigningIn], [reopens, 'running', true], provider + (reopens ? ' brings the panel back' : ' leaves the panel closed') + ' to sign in')
+}
+
+// Backing out right after a pick, before anything shows, still cancels it.
+for (const [stage, running, after] of [['more', true, ''], ['', true, ''], ['more', false, 'pick']]) {
+  const signals = []
+  const state = { addStage: stage, addProvider: running ? 'deepseek' : '', addReauth: false, addCheckingCode: false,
+    addProcess: { running, signal: s => signals.push(s) }, root: { focusKeys() {} } }
+  new Function('with (this) { ' + fn('cancelAdd') + '\nreturn cancelAdd }').call(state)()
+  assertDeepEqual([state.addStage, state.addProvider, signals], [after, '', running ? [15] : []], 'backing out of "' + stage + '"' + (running ? ' cancels a setup that is starting' : ' steps back to the picker'))
+}
 
 // Rewriting a usage file with only a fresh updatedAt timestamp must not
 // reassign Agent.record or trigger a panel rebuild; a real field change still
