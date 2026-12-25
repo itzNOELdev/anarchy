@@ -6,7 +6,9 @@ Every animation needs a reason: it shows where something came from or went, it c
 
 ## Should it animate
 
-- Things opened many times a day by a single keystroke and gone in a moment don't animate: the menu, launcher, clipboard and emoji pickers have no open or close motion, and the volume/brightness OSD appears and disappears at once.
+- Every surface that opens and closes phases in and out: a fade with a tiny grow, faster on the way out, so nothing snaps onto the screen. That is all it gets: no slides, no stagger, no bounce.
+- Nothing waits for it. The menu, launcher, pickers and dialogs take keys and clicks from their first frame, and give the keyboard back the moment they close.
+- What changes inside something already open doesn't replay it: a new volume in an open OSD, a search or a submenu in the menu. The menu also keeps the size it had when the search started.
 - A keystroke that acts and is done jumps: dismissing the newest notification, dismissing all, invoking the newest. They pass `instant` through `closeToasts()` in `shell/plugins/notifications/Service.qml`.
 - Inside something the user stays and watches, keys get the same motion as the pointer: panels opened or closed by hotkey grow and fade like a click, and notification keyboard mode closes the selected card with its normal exit. There the motion shows where things went.
 - Hover effects seen constantly stay small and quick, or don't animate.
@@ -21,6 +23,7 @@ Every animation needs a reason: it shows where something came from or went, it c
 ## Durations
 
 - UI motion stays under 300ms. Entrances take 180–250ms.
+- Overlays (the menu, apps grid, pickers, OSD) fade in over about 140ms and out over about 110ms, by Hyprland's `fadeLayersIn` and `fadeLayersOut` in `default/hypr/looknfeel.lua`, while the card grows for 200ms. Dropdowns, dialogs and context menus open in 150ms and close in 100ms.
 - Whatever leaves goes faster than it came, about two thirds of the time: panels open in 180ms and close in 120ms, notifications arrive in 250ms and leave in 200ms.
 - Text fading out under something fading in takes half the time of the fade in, or the two texts show at once.
 - Press feedback is 160ms.
@@ -29,6 +32,7 @@ Every animation needs a reason: it shows where something came from or went, it c
 
 Build on these rather than writing a new open/close animation:
 
+- `shell/Ui/OverlayWindow.qml` - full-screen overlays. They unmap the moment they close and Hyprland fades their last frame, so a search clearing or a card re-centering behind the close is never seen. A new overlay adds its namespace to the fade rule in `default/hypr/apps/anarchy-shell.lua` and sets `scale: panel.entranceScale` on its card, never on the scrim, whose edges would show. A capture started from an overlay has to wait for the fade, as `runAction()` in the menu does.
 - `shell/Ui/KeyboardPanel.qml` - panels grow from 0.97 out of the point on their bar-facing edge nearest the icon they hang from (`growOrigin`), and fade. Switching between two panels in the same bar section morphs one card from the old place and size to the new (`morphFromLastCard`, `bar.popoutCardFor()`); across sections the old card fades and the new one grows in fresh. Content that arrives after opening, like a Wi-Fi scan, grows the card through `drawnHeight` and the card crops the new rows meanwhile.
 - `shell/Ui/PopupCard.qml` - the same grow and fade for tray and media popups.
 - `shell/Ui/Button.qml` - a button held down scales to 0.97. The `MouseArea` takes `1 / root.scale`, so only the drawing shrinks and a press near the edge still clicks.

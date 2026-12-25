@@ -214,6 +214,7 @@ Item {
 
     BorderSurface {
       id: card
+      scale: panel.entranceScale
       width: root.cardWidth
       height: root.cardHeight
       anchors.centerIn: parent

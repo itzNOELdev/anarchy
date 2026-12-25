@@ -142,7 +142,9 @@ Item {
   property int layoutSerial: 0
   readonly property var menuWidths: ({ "trigger.capture.screenrecord": 520, "appearance.font": 520, "update.kernel": 520, "setup.security.ssh": 360 })
   property int cardWidth: Math.min(Style.space(root.dmenuActive ? root.dmenuWidth : (root.menuWidths[root.activeMenu] || 300)), panel.width - Style.gapsOut * 2)
-  property int visibleRowsHeight: root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
+  // Once frozen, the card keeps its size whatever a search or a submenu holds.
+  property int visibleRowsHeight: panel.frozenRowsHeight >= 0 ? panel.frozenRowsHeight
+    : root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
   property int cardHeight: root.dmenuActive
     ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? 0 : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
     : Math.min(contentMargin * 2 + headerHeight + contentSpacing + visibleRowsHeight, panel.height - Style.gapsOut * 2)
@@ -180,7 +182,22 @@ Item {
       if (root.shell && root.shell.summon(summon.id, summon.payload)) return
     }
 
+    // Hyprland is still fading the menu out, and a capture would catch it.
+    if (command.indexOf("anarchy-capture-") === 0 && !Style.reduceMotion) {
+      captureDelay.command = command
+      captureDelay.restart()
+      return
+    }
+
     Util.execDetached(command)
+  }
+
+  // Outlasts fadeLayersOut in default/hypr/looknfeel.lua.
+  Timer {
+    id: captureDelay
+    property string command: ""
+    interval: 160
+    onTriggered: Util.execDetached(command)
   }
 
   function showsDetail(itemId, detail) {
@@ -191,16 +208,9 @@ Item {
     return root.showsDetail(itemId, detail) ? root.detailRowHeight : root.baseRowHeight
   }
 
-  // Height the card can devote to rows before running off the screen — or
-  // past the frozen top edge once a search has pinned the card in place.
-  // Uses panel.cardTop rather than effectiveCardTop: the centered top is
-  // derived from the card height, which this value feeds.
+  // Height the card can devote to rows before running off the screen.
   function availableRowsHeight() {
-    var top = panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut
-    var available = panel.height - top - Style.gapsOut - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
-    // The starting menu sets the ceiling along with the offset: drilling into
-    // a longer submenu scrolls behind the fold instead of growing the card.
-    if (panel.maxRowsHeight >= 0) available = Math.min(available, panel.maxRowsHeight)
+    var available = panel.height - Style.gapsOut * 2 - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
     // A card that swallows the whole screen reads as a page, not a menu.
     return Math.min(available, Math.round(panel.height * 0.7))
   }
@@ -1057,7 +1067,7 @@ Item {
     selectedIndex = 0
     cursorActive = true
     panel.cardTop = -1
-    panel.maxRowsHeight = -1
+    panel.frozenRowsHeight = -1
     root.disarmPointer()
     opened = true
     rebuildDisplay()
@@ -1224,7 +1234,7 @@ Item {
           if (root.opened && root.mode === "keybindings") {
             if (firstLoad) {
               panel.cardTop = -1
-              panel.maxRowsHeight = -1
+              panel.frozenRowsHeight = -1
             }
             root.dmenuOptions = root.keybindingsOptions
             root.rebuildDisplay()
@@ -1387,25 +1397,23 @@ Item {
     shown: root.opened && root.rowsLoaded
     WlrLayershell.namespace: "anarchy-menu"
 
-    // The card opens centered exactly as always. The first search keystroke
-    // or submenu move freezes the top line where it currently sits — from
-    // then on the card grows and shrinks downward instead of re-centering
-    // on every resize, which made the menu jump around. The rows height is
-    // frozen at the same moment, so the starting menu also caps how tall the
-    // card may grow from there. Closing or changing screens unfreezes both.
+    // The card opens centered, as tall as its rows need. The first search
+    // keystroke or submenu move freezes its place and height, so it never
+    // resizes under the user: fewer rows leave room below, more scroll behind
+    // the fold. Closing or changing screens unfreezes both.
     property int cardTop: -1
-    property int maxRowsHeight: -1
+    property int frozenRowsHeight: -1
     readonly property int centeredTop: Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
     readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : centeredTop
     function freezeCardTop() {
       if (root.mode === "keybindings" && !root.keybindingsLoaded) return
       if (shown && cardTop < 0) {
         cardTop = effectiveCardTop
-        maxRowsHeight = root.visibleRowsHeight
+        frozenRowsHeight = root.visibleRowsHeight
       }
     }
-    onShownChanged: if (!shown) { cardTop = -1; maxRowsHeight = -1 }
-    onTargetScreenChanged: { cardTop = -1; maxRowsHeight = -1 }
+    onShownChanged: if (!shown) { cardTop = -1; frozenRowsHeight = -1 }
+    onTargetScreenChanged: { cardTop = -1; frozenRowsHeight = -1 }
 
     Rectangle {
       anchors.fill: parent
@@ -1419,6 +1427,7 @@ Item {
 
     BorderSurface {
       id: card
+      scale: panel.entranceScale
       width: root.cardWidth
       height: Math.min(root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
       radius: root.cornerRadius

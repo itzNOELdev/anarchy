@@ -839,7 +839,19 @@ Item {
     Item {
       id: card
       visible: root.opened && root.imagesLoaded && root.imageArray.length > 0
-      opacity: root.layoutSettled ? 1 : 0
+      opacity: entrance
+      scale: 0.97 + 0.03 * entrance
+
+      // The overlay itself comes in empty; the card waits for its previews.
+      property real entrance: root.layoutSettled ? 1 : 0
+      Behavior on entrance {
+        id: entering
+        NumberAnimation {
+          duration: entering.targetValue > 0 ? Style.duration(150) : 0
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Style.easeOut
+        }
+      }
       width: Math.min(parent.width - 80, root.expandedWidth + 13 * (root.sliceWidth + root.sliceSpacing) + 40)
       height: root.expandedHeight + Style.space(30) + root.bottomChromeHeight
       anchors.centerIn: parent

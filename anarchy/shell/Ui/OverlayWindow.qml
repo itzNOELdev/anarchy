@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import qs.Commons
 
 // Map a fresh fullscreen surface on each open and let the compositor place it
 // on the focused output so placement never races stale client-side focus state.
@@ -69,6 +70,20 @@ PanelWindow {
   property bool revealFallbackReady: false
   readonly property bool contentReady: strictReady || (surfaceReady && revealFallbackReady)
   property bool contentRevealed: false
+
+  // Hyprland fades the overlay in as it maps and out from its last frame once
+  // it has unmapped (default/hypr/apps/anarchy-shell.lua), so nothing is seen
+  // of a search clearing behind a close. The card inside grows into place
+  // meanwhile by taking this scale; a scrim must not, or its edges show.
+  property real entranceScale: contentRevealed ? 1 : 0.97
+  Behavior on entranceScale {
+    id: growing
+    NumberAnimation {
+      duration: growing.targetValue === 1 ? Style.duration(200) : 0
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Style.easeOut
+    }
+  }
 
   // Bounded fallback once configured so a stale monitor record or missed
   // wl_surface.enter cannot leave a showing overlay transparent forever.

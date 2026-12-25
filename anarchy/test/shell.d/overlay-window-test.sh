@@ -331,17 +331,20 @@ assert(!win.remapping && pending.length === 0,
 const menuQml = read('shell/plugins/menu/Menu.qml')
 const screenHandler = /onTargetScreenChanged: \{([^\n]*)\}/.exec(menuQml)[1]
 const changeScreen = new Function('panel', `with (panel) { ${screenHandler} }`)
-const menuPanel = { shown: true, cardTop: 945, maxRowsHeight: 510 }
+const menuPanel = { shown: true, cardTop: 945, frozenRowsHeight: 510 }
 changeScreen(menuPanel)
 assertEqual(menuPanel.cardTop, -1, 'moving an open menu off a disconnected output unfreezes its old top edge')
-assertEqual(menuPanel.maxRowsHeight, -1, 'moving an open menu drops the old output row-height limit')
+assertEqual(menuPanel.frozenRowsHeight, -1, 'moving an open menu drops the height it was frozen at')
 assert(menuPanel.shown, 'resetting the layout keeps the menu open')
 
-// Fullscreen overlays open without an additional compositor animation.
+// Overlays unmap as they close, so only Hyprland can fade them out; the
+// surfaces that move themselves stay out of its layer animation.
 const shellRules = read('default/hypr/apps/anarchy-shell.lua')
-const noAnim = /namespace = "\^\(([^)]*)\)\$" \}, no_anim = true/.exec(shellRules)
-assert(noAnim, 'the shell overlays share one no-animation layer rule')
-const unanimated = noAnim ? noAnim[1].split('|') : []
+const layerRule = (action) => new RegExp('namespace = "\\^\\(([^)]*)\\)\\$" \\}, ' + action).exec(shellRules)[1].split('|')
+const faded = layerRule('animation = "fade"')
+const unanimated = layerRule('no_anim = true')
+assert(unanimated.includes('anarchy-keyboard-panel') && !unanimated.some(name => faded.includes(name)),
+  'no shell surface both fades itself and is faded by Hyprland')
 const overlayFiles = fs.readdirSync(path.join(root, 'shell/plugins'), { recursive: true })
   .filter(file => file.endsWith('.qml'))
   .map(file => 'shell/plugins/' + file)
@@ -349,6 +352,6 @@ const overlayFiles = fs.readdirSync(path.join(root, 'shell/plugins'), { recursiv
 assert(overlayFiles.length > 0, 'shell plugins use the shared overlay window')
 for (const file of overlayFiles) {
   const namespace = /WlrLayershell\.namespace: "([^"]+)"/.exec(read(file))
-  assert(namespace && unanimated.includes(namespace[1]), `${file} is exempt from Hyprland's layer animation`)
+  assert(namespace && faded.includes(namespace[1]), `${file} is faded by Hyprland`)
 }
 JS

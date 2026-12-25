@@ -4,12 +4,14 @@
 -- Keep the bar instant: no layer-shell fade/slide animation.
 hl.layer_rule({ match = { namespace = "anarchy-bar" }, no_anim = true, animation = "none" })
 
--- Launcher, image selector, emojis, clipboard overlays, the OSD, reminders, the
--- Wi-Fi QR code and keyboard-driven panels should pop without compositor layer
--- animations. Overlays open as soon as their scale is ready, without a
--- compositor fade or slide. Panels keep their own QML opacity transition
--- for normal open/close, and skip it for panel handoff.
-hl.layer_rule({ match = { namespace = "^(anarchy-menu|anarchy-image-selector|anarchy-emojis|anarchy-clipboard|anarchy-keyboard-panel|anarchy-osd|anarchy-reminders|anarchy-network-qr|anarchy-dock|anarchy-dock-preview|anarchy-dock-apps)$" }, no_anim = true, animation = "none" })
+-- The dock and keyboard-driven panels move in QML, and panels skip it when one
+-- hands over to another, so a compositor animation on top would double it.
+hl.layer_rule({ match = { namespace = "^(anarchy-keyboard-panel|anarchy-dock|anarchy-dock-preview)$" }, no_anim = true, animation = "none" })
+
+-- Overlays fade in and out, never slide. They unmap the moment they close, so
+-- the keyboard is free at once and Hyprland fades their last frame; the shell
+-- only grows the card in (shell/Ui/OverlayWindow.qml).
+hl.layer_rule({ match = { namespace = "^(anarchy-menu|anarchy-image-selector|anarchy-emojis|anarchy-clipboard|anarchy-osd|anarchy-reminders|anarchy-network-qr|anarchy-dock-apps)$" }, animation = "fade" })
 
 -- A boot intro hands the desktop between Pelt's video layer and the shell's
 -- background layer. The media fades itself, so a compositor fade on either

@@ -227,6 +227,7 @@ Item {
   }
 
   OverlayWindow {
+    id: panel
     shown: root.opened
     WlrLayershell.namespace: "anarchy-network-qr"
 
@@ -255,7 +256,7 @@ Item {
         height: content.implicitHeight
         // Narrow or heavily scaled outputs: shrink the whole card rather than
         // clipping it at the screen edge.
-        scale: Math.min(1,
+        scale: panel.entranceScale * Math.min(1,
           (keyCatcher.width - Style.space(32)) / Math.max(1, width),
           (keyCatcher.height - Style.space(32)) / Math.max(1, height))
 
