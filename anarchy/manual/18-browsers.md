@@ -20,7 +20,7 @@ Helium, Chromium, Edge, Brave, and Brave Origin work with Anarchy's Chromium-fam
 
 **Copy URL** puts the current tab's address on your clipboard with `Alt + Shift + L` and triggers an Anarchy notification so it lands in [clipboard history](11-unified-clipboard-history.md).
 
-**Download Video** grabs the video playing on the active page with `Alt + Shift + D` via [yt-dlp](https://github.com/yt-dlp/yt-dlp) into `~/Videos` (override with `ANARCHY_YTDLP_DIR`).
+**Download Video** grabs the video playing on the active page with `Alt + Shift + D` via [yt-dlp](https://github.com/yt-dlp/yt-dlp) into `~/Videos` (override with `ANARCHY_YTDLP_DIR`). A notification follows the download with its name and size, and plays the video when you click it at the end. If the download fails, it says why and offers to try again.
 
 **WhatsApp Slim** styles WhatsApp Web to follow your Anarchy theme and collapses its sidebar when narrow.
 
