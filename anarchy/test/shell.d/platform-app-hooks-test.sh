@@ -19,7 +19,8 @@ mkdir -p "$stub_bin" "$anarchy_path/default/helpers" "$anarchy_path/config"
 for command in anarchy-pkg-add anarchy-pkg-aur-add anarchy-pkg-drop; do
   printf '#!/bin/bash\nprintf "%%s %%s\\n" "%s" "$*" >>"%s"\n' "$command" "$tmp/calls" >"$stub_bin/$command"
 done
-printf '#!/bin/bash\nprintf "flatpak %%s\\n" "$*" >>"%s"\n' "$tmp/calls" >"$stub_bin/flatpak"
+# Nothing is installed yet when asked, so an install isn't skipped.
+printf '#!/bin/bash\n[[ $1 == "info" ]] && exit 1\nprintf "flatpak %%s\\n" "$*" >>"%s"\n' "$tmp/calls" >"$stub_bin/flatpak"
 for command in setsid; do
   printf '#!/bin/bash\nexit 0\n' >"$stub_bin/$command"
 done
