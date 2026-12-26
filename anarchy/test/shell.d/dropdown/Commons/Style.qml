@@ -36,8 +36,8 @@ QtObject {
   function space(px) { return px }
   property var easeOut: [0.23, 1, 0.32, 1, 1, 1]
   property bool reduceMotion: true
-  readonly property int openDuration: 120
-  readonly property int closeDuration: 100
+  readonly property int openDuration: 100
+  readonly property int closeDuration: 80
   readonly property real closedScale: 0.98
   function duration(ms) { return reduceMotion ? 0 : ms }
   function normalStateColor(foreground, accent) { return foreground }

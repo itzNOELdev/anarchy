@@ -22,7 +22,7 @@ Every animation needs a reason: it shows where something came from or went, it c
 
 ## Durations
 
-- Every panel, popup, dropdown, dialog, context menu and overlay opens in 120ms and closes in 100ms: `Style.duration(Style.openDuration)` and `Style.duration(Style.closeDuration)`. Don't write the numbers out.
+- Every panel, popup, dropdown, dialog, context menu and overlay opens in 100ms and closes in 80ms: `Style.duration(Style.openDuration)` and `Style.duration(Style.closeDuration)`. Don't write the numbers out.
 - Overlays (the menu, apps grid, pickers, OSD) are faded by Hyprland's `fadeLayersIn` and `fadeLayersOut` in `default/hypr/looknfeel.lua`, which hold the same two numbers; change them together.
 - Notifications travel and push each other along, so they take longer: they arrive in 250ms and leave in 200ms.
 - Other UI motion stays under 300ms, and whatever leaves goes faster than it came.

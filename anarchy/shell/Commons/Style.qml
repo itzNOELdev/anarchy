@@ -392,8 +392,8 @@ QtObject {
   // How long every panel, popup, dropdown, dialog, menu and overlay takes to
   // open and to close. fadeLayersIn and fadeLayersOut in
   // default/hypr/looknfeel.lua fade the overlays and hold the same numbers.
-  readonly property int openDuration: 120
-  readonly property int closeDuration: 100
+  readonly property int openDuration: 100
+  readonly property int closeDuration: 80
 
   // The size they grow from as they open and shrink back to as they close.
   readonly property real closedScale: 0.98
