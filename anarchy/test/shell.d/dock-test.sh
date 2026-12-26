@@ -63,10 +63,10 @@ assert(
   dock.isDockWindow(app('xeyes', 7, { hasEntry: false, workspaceId: -99, minimized: true })),
   'dock keeps a minimized window without a desktop entry, so it can come back'
 )
-// Apps button, two pinned apps, the line, two running ones.
-const plan = dock.layout(2, 2, 40, 10)
-assertDeepEqual(plan, { starts: [0, 40, 80, 130, 170], line: 125, length: 210 }, 'dock parts the pinned apps from the running ones with a line')
-assertEqual(dock.layout(4, 0, 40, 10).line, -1, 'dock draws no line with nothing past it')
+// Apps button, two pinned apps, the line, two running ones, a line, the trash.
+const plan = dock.layout(2, 2, true, 40, 10)
+assertDeepEqual(plan, { starts: [0, 40, 80, 130, 170, 220], apps: 4, line: 125, trashLine: 215, length: 260 }, 'dock parts the pinned apps, the running ones and the trash with lines')
+assertEqual(dock.layout(4, 0, false, 40, 10).line, -1, 'dock draws no line with nothing past it')
 const land = (from, offset, running = true) => {
   const spot = dock.dropSpot(from, offset, plan, 40, 2, running)
   return `${spot.index}${spot.pinned ? ' pinned' : ''}`
@@ -388,6 +388,16 @@ anarchy_dock sync-glass 2>/dev/null && fail "syncing an unreadable shell.json re
 mv "$TMPDIR/good.json" "$home/.config/anarchy/shell.json"
 anarchy_dock background none >/dev/null
 pass "dock visibility is set and read through anarchy-dock"
+
+[[ $(anarchy_dock trash) == "on" ]] || fail "the dock's trash is on until it is turned off"
+anarchy_dock trash off >/dev/null
+[[ $(anarchy_dock trash) == "off" && $(jq -c '.dock.trash' "$home/.config/anarchy/shell.json") == "false" ]] || fail "the dock's trash turns off" "$(cat "$home/.config/anarchy/shell.json")"
+if anarchy_dock trash maybe 2>/dev/null; then
+  fail "a dock switch rejects anything but on and off"
+fi
+anarchy_dock trash on >/dev/null
+[[ $(anarchy_dock trash) == "on" ]] || fail "the dock's trash turns back on"
+pass "parts of the dock turn on and off through anarchy-dock"
 
 default_pins=$(jq -r '.dock.pinned[]' "$ROOT/config/anarchy/shell.json" | paste -sd " ")
 [[ -n $default_pins && $(anarchy_dock pinned | paste -sd " ") == "$default_pins" ]] || fail "dock pins start from the defaults"

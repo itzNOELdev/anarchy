@@ -492,7 +492,7 @@ ShellRoot {
       _sortedEntries: function(query) { return shell.appLibrary.sortedEntries(query) },
       _iconSource: function(icon) { return shell.appLibrary.iconSource(icon) },
       _refreshIcons: function() { shell.appLibrary.refreshIcons() },
-      _launch: function(desktopId, name) { shell.appLibrary.launch(desktopId, name) },
+      _launch: function(desktopId, name, files) { shell.appLibrary.launch(desktopId, name, files) },
       _remove: function(desktopId, name) { shell.appLibrary.remove(desktopId, name) }
     })
     if (!api) return null

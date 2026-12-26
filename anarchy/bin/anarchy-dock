@@ -6,6 +6,7 @@
 # anarchy:subcommand=visibility [always|floating|smart|first-app|hidden|off] — Keep the dock out in space of its own, floating over windows, floating but out of the active window's way, until the workspace has a window, or only while the pointer is at its edge, or turn it off; prints the setting when given none
 # anarchy:subcommand=toggle — Turn the dock off, or back on the way it was
 # anarchy:subcommand=background [auto|glassy|none] — Stand the dock's icons on a glassy shelf that blurs what is behind it: once the workspace has a window, always, or never; prints the setting when given none
+# anarchy:subcommand=trash [on|off] — Show the trash at the end of the dock, or print whether it is
 # anarchy:subcommand=pinned [<desktop-id>...] — Set the pinned apps in dock order, or print them
 # anarchy:subcommand=pin <desktop-id> — Keep an app in the dock
 # anarchy:subcommand=unpin <desktop-id> — Remove an app from the dock
@@ -38,6 +39,8 @@ Usage: anarchy dock <command> [args...]
                                        clear, and auto is clear until the
                                        workspace has a window; prints the
                                        setting when given none
+  trash [on|off]                       The trash at the end of the dock; prints
+                                       the setting when given none
   pinned [<desktop-id>...]             Pinned desktop ids in dock order; prints
                                        them one per line when given none
   pin <desktop-id>                     Keep an app in the dock
@@ -187,6 +190,19 @@ cmd_background() {
   sync_glass
 }
 
+# A part of the dock that is on unless turned off.
+cmd_switch() {
+  local name="$1"
+  shift
+  if (( $# == 0 )); then
+    jq -r --arg name "$name" 'if .dock[$name] == false then "off" else "on" end' "$(source_file)"
+    return
+  fi
+
+  (( $# == 1 )) && [[ $1 =~ ^(on|off)$ ]] || fail "$name must be on or off"
+  commit "$NORMALIZE | .dock[\$name] = (\$state == \"on\")" --arg name "$name" --arg state "$1"
+}
+
 cmd_defaults() {
   (( $# == 0 )) || fail "defaults does not take arguments"
   commit "$NORMALIZE | .dock = \$defaults[0].dock" --slurpfile defaults "$DEFAULTS_FILE"
@@ -202,6 +218,7 @@ case "$command" in
   toggle) cmd_toggle "$@" ;;
   background) cmd_background "$@" ;;
   sync-glass) sync_glass || fail "could not change the blur behind the dock" ;;
+  trash) cmd_switch "$command" "$@" ;;
   pinned) cmd_pinned "$@" ;;
   pin) cmd_pin "$@" ;;
   unpin) cmd_unpin "$@" ;;

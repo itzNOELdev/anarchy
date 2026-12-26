@@ -36,8 +36,8 @@ QtObject {
     if (_refreshIcons) _refreshIcons()
   }
 
-  function launch(desktopId, name) {
-    if (_launch) _launch(String(desktopId || ""), String(name || ""))
+  function launch(desktopId, name, files) {
+    if (_launch) _launch(String(desktopId || ""), String(name || ""), files || [])
   }
 
   function remove(desktopId, name) {

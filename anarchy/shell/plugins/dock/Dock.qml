@@ -1,8 +1,10 @@
 import QtQuick
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import "DockModel.js" as DockModel
 
 // An app dock: pinned apps, running apps, and a grid of every app. A floating
@@ -30,6 +32,62 @@ Item {
   // brings it along, from its first start onwards.
   readonly property bool blurred: background !== "none" && visibility !== "off"
   onBlurredChanged: Util.execDetached("anarchy-dock sync-glass")
+
+  // The bin at the end of the dock. It watches the trash folder, which is made
+  // if nothing was ever thrown away, as there is no watching it before.
+  readonly property bool trashShown: dockConfig.trash !== false
+  readonly property string trashPath: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/Trash/files"
+  readonly property bool trashFull: trashFolder.count > 0
+  property bool trashReady: false
+  onTrashShownChanged: root.readyTrash()
+
+  function readyTrash() {
+    if (root.trashShown && !root.trashReady) trashMaker.running = true
+  }
+
+  Process {
+    id: trashMaker
+    command: ["mkdir", "-p", "-m", "700", root.trashPath]
+    onExited: root.trashReady = true
+  }
+
+  FolderListModel {
+    id: trashFolder
+    folder: root.trashShown && root.trashReady ? Util.fileUrl(root.trashPath) : ""
+    showHidden: true
+    showDirs: true
+    sortField: FolderListModel.Unsorted
+  }
+
+  function trashIcon() {
+    return root.appLibrary ? root.appLibrary.iconSource(root.trashFull ? ["user-trash-full", "user-trash"] : "user-trash") : ""
+  }
+
+  function openTrash() {
+    if (root.appLibrary) root.appLibrary.launch("stash", Commons.I18n.t("dock.trash"), [root.trashPath])
+  }
+
+  function emptyTrash() {
+    trashJob.createObject(root, { command: ["gio", "trash", "--empty"], running: true })
+  }
+
+  function throwAway(files) {
+    var paths = files.filter(function(file) { return file.charAt(0) === "/" })
+    if (paths.length > 0) trashJob.createObject(root, { command: ["gio", "trash", "--"].concat(paths), running: true })
+  }
+
+  Component {
+    id: trashJob
+
+    Process {
+      id: job
+      stderr: StdioCollector { id: complaint }
+      onExited: function(code) {
+        if (code !== 0) Util.notify(Commons.I18n.t("dock.trashFailed"), complaint.text.trim())
+        job.destroy()
+      }
+    }
+  }
 
   // A dock being dragged by its apps button: the screen it is on, the edge it
   // would land on, and its size, for the outline that previews the move.
@@ -448,6 +506,7 @@ Item {
   }
 
   Component.onCompleted: {
+    readyTrash()
     refresh()
     syncItemModel()
     Util.execDetached("anarchy-dock sync-glass")

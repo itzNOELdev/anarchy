@@ -124,7 +124,7 @@ PanelWindow {
   }
   property bool revealed: false
   property bool menuOpen: false
-  readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || movingDock || holdOpen || insertIndex >= 0)
+  readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || movingDock || holdOpen || filesOver > 0 || insertIndex >= 0)
   readonly property bool contentShown: shown && !tucked
 
   readonly property int gap: Style.spacing.xs
@@ -142,7 +142,10 @@ PanelWindow {
   // and the running ones.
   readonly property int appCount: dock ? dock.itemModel.count : 0
   readonly property int pinnedCount: dock ? Math.min(dock.pinnedCount, appCount) : 0
-  readonly property var plan: DockModel.layout(pinnedCount, appCount - pinnedCount, slotSize, Style.spacing.xxl + 1)
+  readonly property var plan: DockModel.layout(pinnedCount, appCount - pinnedCount, !!dock && dock.trashShown, slotSize, Style.spacing.xxl + 1)
+  // The trash steps aside for an app from the app grid, and closes up behind
+  // one pulled off the dock.
+  readonly property real trashShift: insertIndex >= 0 ? slotSize / 2 : removing ? -slotSize : 0
   // An app that is starting pulses down to this.
   readonly property real pulseOpacity: 0.7
   // Room inward of the dock for its menus: the tallest, the apps button's,
@@ -177,6 +180,24 @@ PanelWindow {
   // they think is hovered is stale until it moves again.
   property bool hoverStale: false
   property point dropPoint
+  // How many of the dock's drop areas a dragged file is over. The dock comes out
+  // for one at its edge, and stays while it is there.
+  property int filesOver: 0
+  onFilesOverChanged: {
+    if (filesOver > 0) window.revealed = true
+    else if (window.autohide) hideTimer.restart()
+  }
+
+  // What was dropped, as paths, and anything that isn't a file as its address.
+  function droppedFiles(drop) {
+    var addresses = drop.hasUrls ? drop.urls.map(String) : []
+    if (!addresses.some(function(address) { return address.indexOf(":") > 0 }))
+      addresses = drop.getDataAsString("text/uri-list").split(/\r?\n/)
+    return addresses.filter(function(address) { return address && address.charAt(0) !== "#" }).map(function(address) {
+      return address.indexOf("file://") === 0 ? decodeURIComponent(address.slice(address.indexOf("/", 7))) : address
+    })
+  }
+
   // Where an app dragged in from the app grid would land, or -1.
   property int insertIndex: -1
   // The apps button dragged toward another screen edge moves the dock there,
@@ -328,6 +349,9 @@ PanelWindow {
   // bar's do, or on a click.
   property bool settingsMenu: false
   property string openSubmenu: ""
+  // The trash's menu, which asks before it empties it.
+  property bool trashMenu: false
+  property bool emptying: false
   // Whether the submenu opens on the near side of the menu, for the rows'
   // marks to point that way.
   readonly property bool submenuBefore: submenu.x < menu.x
@@ -346,13 +370,24 @@ PanelWindow {
 
   function openMenu(item, slot) {
     window.settingsMenu = false
+    window.trashMenu = false
     window.menuItem = item
+    window.menuSlot = slot
+    window.menuOpen = true
+  }
+
+  function openTrashMenu(slot) {
+    window.menuItem = null
+    window.settingsMenu = false
+    window.emptying = false
+    window.trashMenu = true
     window.menuSlot = slot
     window.menuOpen = true
   }
 
   function openSettingsMenu(slot) {
     window.menuItem = null
+    window.trashMenu = false
     window.openSubmenu = ""
     window.settingsMenu = true
     window.menuSlot = slot
@@ -400,6 +435,7 @@ PanelWindow {
     if (window.menuOpen) return
     window.menuItem = null
     window.settingsMenu = false
+    window.trashMenu = false
     window.openSubmenu = ""
     window.menuSlot = null
   }
@@ -478,7 +514,7 @@ PanelWindow {
     // Long enough to cross a gap between the edge and the icons, no longer.
     interval: 150
     onTriggered: {
-      if (!bodyHover.hovered && !edgeHover.hovered && !window.menuOpen && !window.dragging && !window.movingDock && !window.holdOpen) window.revealed = false
+      if (!bodyHover.hovered && !edgeHover.hovered && !window.menuOpen && !window.dragging && !window.movingDock && !window.holdOpen && window.filesOver === 0) window.revealed = false
     }
   }
 
@@ -498,6 +534,8 @@ PanelWindow {
     y: window.position === "top" ? 0 : window.position === "bottom" ? window.height - depth : body.y - margin
     width: window.vertical ? depth : length
     height: window.vertical ? length : depth
+
+    FileArea {}
 
     HoverHandler {
       id: edgeHover
@@ -659,27 +697,20 @@ PanelWindow {
 
       AppsSlot {}
 
-      // Steps aside with the apps of a side that gains or loses one.
-      Rectangle {
-        readonly property real shift: window.insertIndex >= 0 ? window.slotSize / 2
+      TrashSlot { visible: !!window.dock && window.dock.trashShown }
+
+      // Between the pinned and the running apps: it steps aside with a side
+      // that gains or loses one.
+      Divider {
+        at: window.plan.line
+        shift: window.insertIndex >= 0 ? window.slotSize / 2
           : !window.dragging || window.dropPinned === (window.dragIndex < window.pinnedCount) ? 0
           : window.dropPinned ? window.slotSize : -window.slotSize
-        property real displayedShift: shift
-        readonly property real along: window.plan.line - 0.5 + displayedShift
-        readonly property real across: (window.vertical ? window.leftInset : window.topInset) + window.iconInset
-        readonly property real inset: Math.round(window.iconSize * 0.12)
+      }
 
-        Behavior on displayedShift {
-          enabled: window.animateShifts && (window.dragging || window.insertIndex >= 0)
-          NumberAnimation { duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
-        }
-
-        visible: window.plan.line >= 0
-        x: window.vertical ? across + inset : along
-        y: window.vertical ? along : across + inset
-        width: window.vertical ? window.iconSize - inset * 2 : 1
-        height: window.vertical ? 1 : window.iconSize - inset * 2
-        color: Util.alpha(Commons.Color.bar.text, 0.3)
+      Divider {
+        at: window.plan.trashLine
+        shift: window.trashShift
       }
 
       Repeater {
@@ -691,12 +722,22 @@ PanelWindow {
     }
   }
 
+  component FileArea: DropArea {
+    anchors.fill: parent
+    keys: ["text/uri-list"]
+    onContainsDragChanged: window.filesOver += containsDrag ? 1 : -1
+  }
+
   component Slot: Item {
     id: slot
 
+    // Whether files can be dropped on it.
+    property bool takesFiles: false
+    signal filesDropped(var files)
+
     // Only the dragged icon is lifted while a drag is on; none of the others
     // pop as it passes over them.
-    property bool hovered: mouse.containsMouse && !window.hoverStale && !window.dragging
+    property bool hovered: (mouse.containsMouse && !window.hoverStale && !window.dragging) || fileArea.containsDrag
     property bool pressed: mouse.pressed
     onHoveredChanged: hovered ? window.enterSlot(slot) : window.leaveSlot(slot)
     onPressedChanged: if (pressed) window.endHover()
@@ -711,12 +752,87 @@ PanelWindow {
     width: window.vertical ? window.slotDepth + window.gap : window.slotSize
     height: window.vertical ? window.slotSize : window.slotDepth + window.gap
 
+    FileArea {
+      id: fileArea
+      enabled: slot.takesFiles
+      onDropped: function(drop) {
+        var files = window.droppedFiles(drop)
+        // Never a move: the app that let go of them would delete them.
+        drop.accept(Qt.CopyAction)
+        slot.filesDropped(files)
+      }
+    }
+
     MouseArea {
       id: mouse
       anchors.fill: parent
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
       acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+    }
+  }
+
+  component Divider: Rectangle {
+    id: divider
+
+    property real at: -1
+    property real shift: 0
+    property real displayedShift: shift
+    readonly property real along: at - 0.5 + displayedShift
+    readonly property real across: (window.vertical ? window.leftInset : window.topInset) + window.iconInset
+    readonly property real inset: Math.round(window.iconSize * 0.12)
+
+    Behavior on displayedShift {
+      enabled: window.animateShifts && (window.dragging || window.insertIndex >= 0)
+      NumberAnimation { duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+    }
+
+    visible: at >= 0
+    x: window.vertical ? across + inset : along
+    y: window.vertical ? along : across + inset
+    width: window.vertical ? window.iconSize - inset * 2 : 1
+    height: window.vertical ? 1 : window.iconSize - inset * 2
+    color: Util.alpha(Commons.Color.bar.text, 0.3)
+  }
+
+  component TrashSlot: Slot {
+    id: trashSlot
+
+    property real displayedShift: window.trashShift
+
+    place: window.appCount + 1
+    label: Commons.I18n.t("dock.trash")
+    takesFiles: true
+    onFilesDropped: function(files) { window.dock.throwAway(files) }
+
+    mouse.onClicked: function(event) {
+      if (event.button === Qt.RightButton) {
+        window.openTrashMenu(trashSlot)
+        return
+      }
+      window.closeMenu()
+      window.dock.openTrash()
+    }
+
+    Behavior on displayedShift {
+      enabled: window.animateShifts && (window.dragging || window.insertIndex >= 0)
+      NumberAnimation { duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+    }
+
+    AppIcon {
+      x: window.leftInset + window.iconInset
+      y: window.topInset + window.iconInset
+      width: window.iconSize
+      height: window.iconSize
+      source: window.dock ? window.dock.trashIcon() : ""
+      transform: Translate {
+        x: window.vertical ? 0 : trashSlot.displayedShift
+        y: window.vertical ? trashSlot.displayedShift : 0
+      }
+      scale: trashSlot.hovered ? 1.15 : 1
+      transformOrigin: window.popOrigin
+
+      Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
     }
   }
 
@@ -1162,7 +1278,7 @@ PanelWindow {
     transformOrigin: window.position === "top" ? Item.Top
       : window.position === "left" ? Item.Left
       : window.position === "right" ? Item.Right : Item.Bottom
-    width: Math.max(Style.space(140), menuColumn.implicitWidth) + padding * 2
+    width: Math.max(Style.space(140), menuColumn.implicitWidth, emptyQuestion.visible ? emptyQuestion.implicitWidth : 0) + padding * 2
     height: menuColumn.implicitHeight + padding * 2
     x: window.popupX(window.menuSlot, menu)
     y: window.popupY(window.menuSlot, menu)
@@ -1219,6 +1335,50 @@ PanelWindow {
         highlighted: window.openSubmenu === "background"
         onHoveredChanged: if (hovered) window.openSubmenu = "background"
         onTriggered: window.openSubmenu = "background"
+      }
+
+      PopupMenuRow {
+        visible: window.trashMenu && !window.emptying
+        text: Commons.I18n.t("dock.open")
+        onTriggered: {
+          window.dock.openTrash()
+          window.closeMenu()
+        }
+      }
+
+      Text {
+        id: emptyQuestion
+        visible: window.trashMenu && window.emptying
+        height: Style.spacing.popupRowHeight
+        leftPadding: Style.spacing.controlPaddingX
+        rightPadding: Style.spacing.controlPaddingX
+        verticalAlignment: Text.AlignVCenter
+        textFormat: Text.PlainText
+        text: Commons.I18n.t("dock.emptyTrashConfirm")
+        color: Commons.Color.popups.text
+        opacity: 0.7
+        font.family: Style.font.family
+        font.pixelSize: Style.font.body
+      }
+
+      // Asks first, and only then empties it.
+      PopupMenuRow {
+        visible: window.trashMenu && !!window.dock && window.dock.trashFull
+        text: Commons.I18n.t("dock.emptyTrash")
+        onTriggered: {
+          if (!window.emptying) {
+            window.emptying = true
+            return
+          }
+          window.dock.emptyTrash()
+          window.closeMenu()
+        }
+      }
+
+      PopupMenuRow {
+        visible: window.trashMenu && window.emptying
+        text: Commons.I18n.t("common.cancel")
+        onTriggered: window.closeMenu()
       }
 
       PopupMenuRow {

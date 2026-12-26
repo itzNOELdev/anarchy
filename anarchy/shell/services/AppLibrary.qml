@@ -131,7 +131,7 @@ Item {
     return String(root.versions[String((entry && entry.id) || "")] || "")
   }
 
-  function launch(desktopId, name) {
+  function launch(desktopId, name, files) {
     var id = String(desktopId || "")
     if (!id) return
     root.beginLaunchFeedback(name)
@@ -140,14 +140,14 @@ Item {
     // titlebars can tell Neovim from the terminal it runs in.
     var command = root.terminalCommand(DesktopEntries.byId(id))
     if (command.length > 0) {
-      Util.execArgv(["anarchy-launch-tui"].concat(command))
+      Util.execArgv(["anarchy-launch-tui"].concat(command, files || []))
       return
     }
     // Start gtk-launch inside a scope under app-graphical.slice so apps do not
     // inherit wayland-wm@.service. Keeping gtk-launch as the desktop-entry
     // resolver supports IDs with spaces and entries that UWSM rejects.
     // Keep the .desktop suffix or ids like org.telegram.desktop won't resolve.
-    Util.execArgv(root.cursorEnv().concat(["uwsm-app", "--", "gtk-launch", "--", id + ".desktop"]))
+    Util.execArgv(root.cursorEnv().concat(["uwsm-app", "--", "gtk-launch", "--", id + ".desktop"], files || []))
   }
 
   // This process inherited the cursor at login, and apps inherit it from here,
