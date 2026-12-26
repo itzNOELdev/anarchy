@@ -1,9 +1,9 @@
 -- Workspace modes for anarchy-hyprland-workspace-layout-toggle.
 --
--- Hyprland has dwindle and scrolling as tiled layouts, but nothing that floats a
--- whole workspace: it reports a workspace's `tiledLayout` and takes an unknown
--- layout name in silence, falling back to dwindle. So floating is applied to the
--- windows themselves.
+-- Hyprland has dwindle and scrolling as tiled layouts, and default/hypr/layouts.lua
+-- adds orbit and grid, but nothing floats a whole workspace: Hyprland reports a
+-- workspace's `tiledLayout` and takes an unknown layout name in silence, falling
+-- back to dwindle. So floating is applied to the windows themselves.
 --
 -- Ending the mode has to tile the windows the mode floated and only those, so
 -- each one is tagged. The tag lives on the window: it dies with it, follows it
@@ -19,6 +19,7 @@
 -- it too.
 
 require("default.hypr.helpers")
+local layouts = require("default.hypr.layouts")
 local paths = require("default.hypr.paths")
 
 local FLOATED_TAG = "anarchy-mode-floated"
@@ -416,7 +417,7 @@ function o.workspace_mode(spec)
   if spec.default then
     default_mode = spec.default
     if spec.default ~= "floating" then
-      hl.config({ general = { layout = spec.default } })
+      hl.config({ general = { layout = layouts.hyprland_name(spec.default) } })
     end
     sync_open_rules()
     if anything_floats() then
@@ -430,7 +431,7 @@ function o.workspace_mode(spec)
   -- Floating keeps whatever tiled layout the workspace had, so nothing has to be
   -- chosen for it on the way back out.
   if spec.mode ~= "floating" then
-    hl.workspace_rule({ workspace = workspace, layout = spec.mode })
+    hl.workspace_rule({ workspace = workspace, layout = layouts.hyprland_name(spec.mode) })
   end
 
   modes[workspace] = spec.mode

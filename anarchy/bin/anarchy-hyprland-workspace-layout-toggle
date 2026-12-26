@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# anarchy:summary=Cycle the current active workspace through the dwindle, floating, and scrolling layouts, or set one
-# anarchy:args=[back|dwindle|floating|scrolling]
+# anarchy:summary=Cycle the current active workspace through the dwindle, floating, scrolling, orbit, and grid layouts, or set one
+# anarchy:args=[back|dwindle|floating|scrolling|orbit|grid]
 
 # Layout changes replace one notification instead of stacking a new one for
 # each press, so cycling through the layouts leaves a single, current one.
@@ -9,14 +9,14 @@ notify_layout() {
   local state="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/workspace-layout-notification"
   local last id
   [[ -r $state ]] && read -r last <"$state"
-  if id=$(anarchy-notification-send -u low -p -r "${last:-0}" -g 󱂬 "$1") && [[ $id =~ ^[0-9]+$ ]]; then
+  if id=$(anarchy-notification-send -u low -p -r "${last:-0}" -g "$GLYPH" "$1") && [[ $id =~ ^[0-9]+$ ]]; then
     mkdir -p "$(dirname "$state")" && printf '%s\n' "$id" >"$state"
   fi
 }
 
 TARGET=${1:-next}
-if [[ ! $TARGET =~ ^(next|back|dwindle|floating|scrolling)$ ]]; then
-  echo "Usage: anarchy-hyprland-workspace-layout-toggle [back|dwindle|floating|scrolling]" >&2
+if [[ ! $TARGET =~ ^(next|back|dwindle|floating|scrolling|orbit|grid)$ ]]; then
+  echo "Usage: anarchy-hyprland-workspace-layout-toggle [back|dwindle|floating|scrolling|orbit|grid]" >&2
   exit 1
 fi
 
@@ -32,7 +32,9 @@ CURRENT_MODE=$(anarchy-hyprland-workspace-layout-current)
 
 if [[ $TARGET == "back" ]]; then
   case "$CURRENT_MODE" in
-    dwindle) NEW_MODE=scrolling ;;
+    dwindle) NEW_MODE=grid ;;
+    grid) NEW_MODE=orbit ;;
+    orbit) NEW_MODE=scrolling ;;
     scrolling) NEW_MODE=floating ;;
     *) NEW_MODE=dwindle ;;
   esac
@@ -40,6 +42,8 @@ elif [[ $TARGET == "next" ]]; then
   case "$CURRENT_MODE" in
     dwindle) NEW_MODE=floating ;;
     floating) NEW_MODE=scrolling ;;
+    scrolling) NEW_MODE=orbit ;;
+    orbit) NEW_MODE=grid ;;
     *) NEW_MODE=dwindle ;;
   esac
 else
@@ -57,14 +61,27 @@ APPLY="o.workspace_mode({ workspace = \"$ACTIVE_WORKSPACE\", mode = \"$NEW_MODE\
 # Each layout has whole sentences of its own, so a translation can inflect it.
 case $NEW_MODE in
   dwindle)
+    GLYPH=󰕴
     SET_MESSAGE=$(anarchy-i18n layout.workspaceTiling)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceTilingUnsaved)
     ;;
   scrolling)
+    GLYPH=󰕬
     SET_MESSAGE=$(anarchy-i18n layout.workspaceScrolling)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceScrollingUnsaved)
     ;;
+  orbit)
+    GLYPH=󰀘
+    SET_MESSAGE=$(anarchy-i18n layout.workspaceOrbit)
+    UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceOrbitUnsaved)
+    ;;
+  grid)
+    GLYPH=󰕰
+    SET_MESSAGE=$(anarchy-i18n layout.workspaceGrid)
+    UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceGridUnsaved)
+    ;;
   *)
+    GLYPH=󰖲
     SET_MESSAGE=$(anarchy-i18n layout.workspaceFloating)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceFloatingUnsaved)
     ;;

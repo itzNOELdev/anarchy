@@ -102,13 +102,21 @@ pass "floating cycles to scrolling"
 # The apply matters as much as the file: without it the saved mode says dwindle
 # while the screen stays scrolling.
 toggle
-[[ ! -e $layout_file ]] || fail "scrolling cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "orbit" ]] || fail "scrolling cycles to orbit" "saved: $(cat "$layout_file")"
+toggle
+[[ $(saved_mode) == "grid" ]] || fail "orbit cycles to grid" "saved: $(cat "$layout_file")"
+toggle
+[[ ! -e $layout_file ]] || fail "grid cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
 applied dwindle || fail "dwindle is applied immediately" "$(cat "$log_file")"
-pass "scrolling cycles back to dwindle"
+pass "the cycle goes through orbit and grid, back to dwindle"
 
 # Super + Alt + L walks the same cycle the other way.
 toggle_back back
-[[ $(saved_mode) == "scrolling" ]] || fail "back from dwindle is scrolling" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "grid" ]] || fail "back from dwindle is grid" "saved: $(cat "$layout_file")"
+toggle_back back
+[[ $(saved_mode) == "orbit" ]] || fail "back from grid is orbit" "saved: $(cat "$layout_file")"
+toggle_back back
+[[ $(saved_mode) == "scrolling" ]] || fail "back from orbit is scrolling" "saved: $(cat "$layout_file")"
 toggle_back back
 [[ $(saved_mode) == "floating" ]] || fail "back from scrolling is floating" "saved: $(cat "$layout_file")"
 toggle_back back
@@ -149,9 +157,9 @@ pass "a workspace cycled onto the default follows it again"
 : >"$log_file"
 printf 'hl.workspace_rule({ workspace = "3", layout = "scrolling" })\n' >"$layout_file"
 toggle HYPRCTL_TILED_LAYOUT=scrolling
-[[ ! -e $layout_file ]] ||
+[[ $(saved_mode) == "orbit" ]] ||
   fail "a saved layout from before floating cycles on from the layout it named" "saved: $(cat "$layout_file")"
-applied dwindle || fail "the mode after a legacy layout is applied" "$(cat "$log_file")"
+applied orbit || fail "the mode after a legacy layout is applied" "$(cat "$log_file")"
 pass "a saved layout from before floating cycles on from the layout it named"
 
 # A mode that did not apply must not be restored at the next login, and must not
@@ -512,9 +520,55 @@ toggle
 pass "layout changes replace a single notification"
 
 # The notification calls dwindle tiling, as the menu and the bar do.
-printf 'o.workspace_mode({ workspace = "3", mode = "scrolling" })\n' >"$layout_file"
+printf 'o.workspace_mode({ workspace = "3", mode = "grid" })\n' >"$layout_file"
 : >"$notification_log"
 toggle
 grep -q "set to tiling" "$notification_log" && ! grep -q "dwindle" "$notification_log" ||
   fail "the notification calls dwindle tiling" "$(cat "$notification_log")"
 pass "the notification calls dwindle tiling"
+
+# Orbit and Grid place the windows themselves, so nothing but this catches two
+# of them overlapping, a hole between them, or a side dragged over the center.
+ANARCHY_PATH="$ROOT" HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "orbit and grid fill the screen"
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+local layouts = require("default.hypr.layouts")
+
+local function check_filled(name, count, area, saved)
+  local where = string.format("%s, %d windows on %dx%d", name, count, area.w, area.h)
+  local tiles = layouts[name](count, area, saved)
+  local covered = 0
+  assert(#tiles == count, where .. ": a window has no place")
+  for i, a in ipairs(tiles) do
+    assert(a.w > 50 and a.h > 50, where .. ": a window is squeezed away")
+    assert(a.x > area.x - 1 and a.x + a.w < area.x + area.w + 1, where .. ": a window sticks out")
+    covered = covered + a.w * a.h
+    for j = i + 1, count do
+      local b = tiles[j]
+      local apart = a.x + a.w < b.x + 1 or b.x + b.w < a.x + 1 or a.y + a.h < b.y + 1 or b.y + b.h < a.y + 1
+      assert(apart, where .. ": two windows overlap")
+    end
+  end
+  assert(math.abs(covered / (area.w * area.h) - 1) < 0.001, where .. ": there is a hole")
+  return tiles
+end
+
+local laptop = { x = 10, y = 36, w = 1580, h = 954 }
+-- As a much larger screen could have saved them.
+local dragged = { left = 0.9, right = 0.9, top = 0.01, bottom = 0.9, ["left-2-1"] = 0.99 }
+for _, area in ipairs({ laptop, { x = 0, y = 0, w = 1000, h = 1600 }, { x = 0, y = 0, w = 5120, h = 1440 } }) do
+  for count = 1, 10 do
+    check_filled("grid", count, area, {})
+    check_filled("orbit", count, area, {})
+    check_filled("orbit", count, area, dragged)
+  end
+end
+
+-- One window in the middle, and the rest left, right, below and above it.
+local center, left, right, below, above = table.unpack(check_filled("orbit", 5, laptop, {}))
+assert(left.x < center.x and right.x > center.x, "the second and third windows are not beside the center")
+assert(below.y > center.y and above.y < center.y, "the fourth and fifth windows are not below and above the center")
+for _, planet in ipairs({ left, right, below, above }) do
+  assert(planet.w * planet.h <= center.w * center.h, "a planet is bigger than the center")
+end
+LUA
+pass "orbit and grid fill the screen without overlapping"

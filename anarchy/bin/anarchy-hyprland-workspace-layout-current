@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# anarchy:summary=Print the layout of a workspace: dwindle, floating, or scrolling
+# anarchy:summary=Print the layout of a workspace: dwindle, floating, scrolling, orbit, or grid
 # anarchy:args=[workspace-id]
 
 if [[ -n $1 ]]; then
@@ -24,5 +24,6 @@ if [[ $WORKSPACE_ID =~ ^[0-9]+$ ]] && (( WORKSPACE_ID >= 1 )); then
   fi
 fi
 
-MODE=${MODE:-$TILED_LAYOUT}
+# Hyprland puts lua: before the name of a layout written in Lua.
+MODE=${MODE:-${TILED_LAYOUT#lua:}}
 echo "${MODE:-dwindle}"
