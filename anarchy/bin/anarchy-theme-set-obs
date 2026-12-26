@@ -19,7 +19,7 @@ theme=$(<"$GENERATED_THEME")
 if [[ $(anarchy-theme-color mode 2>/dev/null) == "light" ]]; then
   theme=${theme/"dark: 'true'"/"dark: 'false'"}
   theme+=$'\n'$(sed '/^@OBSTheme/,/^}/d' "$app/files/share/obs/obs-studio/themes/Yami_Light.ovt")
-  theme+=$'\n\nVolumeControl .mixer-category {\n    background: var(--primary);\n}'
+  theme+=$'\n\nVolumeControl .mixer-category,\nVolumeControl.volume-pinned .mixer-category {\n    background: var(--primary);\n}'
 fi
 mkdir -p "$CONFIG_DIR/themes"
 printf '%s\n' "$theme" >"$CONFIG_DIR/themes/Anarchy.ovt"
