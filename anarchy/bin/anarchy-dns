@@ -270,7 +270,7 @@ read_custom_servers() {
 
   split_dns_servers "$dns_servers"
   for address in $ipv4_dns $ipv6_dns; do
-    if ! python3 -I -c 'import ipaddress, sys; ipaddress.ip_address(sys.argv[1])' "$address" 2>/dev/null; then
+    if ! /usr/bin/python3 -I -c 'import ipaddress, sys; ipaddress.ip_address(sys.argv[1])' "$address" 2>/dev/null; then
       echo "$address is not an IP address" >&2
       return 1
     fi

@@ -17,7 +17,7 @@ shopt -s nullglob
 entries=("$image_dir"/*)
 (( ${#entries[@]} > 0 )) || exit 0
 
-python3 - "$history_path" "$image_dir" <<'PY'
+/usr/bin/python3 - "$history_path" "$image_dir" <<'PY'
 import fcntl
 import json
 import os

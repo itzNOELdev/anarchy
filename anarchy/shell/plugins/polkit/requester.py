@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Identify the coding agent behind a waiting pkexec prompt.
 
 Polkit knows which process asked, but Quickshell doesn't expose it. This scans

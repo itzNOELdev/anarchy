@@ -75,7 +75,7 @@ Item {
     _statusOutput = ""
     _statusError = ""
     refreshing = true
-    statusProcess.command = statusOnly === true ? ["python3", helperPath, "25", "--status-only"] : ["python3", helperPath, "25"]
+    statusProcess.command = statusOnly === true ? ["/usr/bin/python3", helperPath, "25", "--status-only"] : ["/usr/bin/python3", helperPath, "25"]
     statusProcess.running = true
   }
 

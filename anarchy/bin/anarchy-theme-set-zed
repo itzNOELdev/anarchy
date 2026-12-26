@@ -29,7 +29,7 @@ set_theme() {
   # Settings are JSONC, in either string or object form for "theme":
   # rewrite the first occurrence either way, or insert it after the
   # opening brace.
-  python3 - "$settings" <<'PY'
+  /usr/bin/python3 - "$settings" <<'PY'
 import pathlib
 import re
 import sys

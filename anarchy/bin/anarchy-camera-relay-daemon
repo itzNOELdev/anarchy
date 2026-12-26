@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 
 # anarchy:summary=Run the live-tunable userland webcam relay daemon
 # anarchy:hidden=true

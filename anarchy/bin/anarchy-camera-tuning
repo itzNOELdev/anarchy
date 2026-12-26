@@ -163,7 +163,7 @@ env_structural_part() {
 live_apply_socket() {
   local sock="${ANARCHY_CAMERA_RELAY_SOCKET:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/anarchy-camera-relay.sock}"
   [[ -S $sock ]] || return 1
-  python3 - "$sock" "${1:-}" "${2:-}" "${3:-}" "${4:-}" "${5:-}" "${6:-}" <<'PY'
+  /usr/bin/python3 - "$sock" "${1:-}" "${2:-}" "${3:-}" "${4:-}" "${5:-}" "${6:-}" <<'PY'
 import socket, sys
 sock_path, gamma, contrast, saturation, brightness, warmth, tint = sys.argv[1:8]
 parts = []

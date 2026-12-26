@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Lightweight real-time PipeWire microphone VU meter streamer (~25 FPS) for AudioPage."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Collect rich Bluetooth device metadata from BlueZ, PipeWire, and UPower."""
 
 import json

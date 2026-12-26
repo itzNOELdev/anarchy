@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Race-free process signaling using pidfd + kernel starttime/comm/UID verification."""
 
 from __future__ import annotations

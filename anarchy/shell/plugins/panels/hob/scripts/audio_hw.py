@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Generic ALSA USB Audio Interface DSP inspector & controller for Anarchy's hob panel."""
 
 from __future__ import annotations

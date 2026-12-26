@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Comprehensive per-Wi-Fi network inspector & mutator via NetworkManager (nmcli)."""
 
 from __future__ import annotations

@@ -62,7 +62,7 @@ drain_pending_video_thumbnails() {
          -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
       -print0 2>/dev/null
   done <<<"$image_dirs" | sort -z
-} | python3 -c '
+} | /usr/bin/python3 -c '
 import hashlib
 import os
 import sys

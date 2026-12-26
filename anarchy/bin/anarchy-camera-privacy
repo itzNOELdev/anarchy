@@ -18,7 +18,7 @@ v4l_class_dir="${ANARCHY_V4L_CLASS_DIR:-/sys/class/video4linux}"
 leds_dir="${ANARCHY_LEDS_DIR:-/sys/class/leds}"
 
 read_privacy_state() {
-  python3 - "$video_glob" "$v4l_class_dir" <<'PY'
+  /usr/bin/python3 - "$video_glob" "$v4l_class_dir" <<'PY'
 import fcntl, glob, os, re, struct, sys
 
 VIDIOC_QUERYCAP = 0x80685600

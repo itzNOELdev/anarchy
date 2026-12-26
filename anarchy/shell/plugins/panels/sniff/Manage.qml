@@ -32,7 +32,7 @@ FocusScope {
     if (worker.running) return
     loaded = false
     message = ""
-    worker.command = ["python3","-I","-B","-S",
+    worker.command = ["/usr/bin/python3","-I","-B","-S",
       decodeURIComponent(String(Qt.resolvedUrl("Manager.py")).replace(/^file:\/\//,"")),
       mode, JSON.stringify(request)]
     worker.running = true

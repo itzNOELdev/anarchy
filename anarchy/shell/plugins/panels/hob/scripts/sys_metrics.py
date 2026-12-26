@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Zero-fork streaming system telemetry engine (NVML + /proc) for Anarchy's hob panel."""
 
 from __future__ import annotations

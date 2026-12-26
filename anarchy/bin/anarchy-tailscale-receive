@@ -94,7 +94,7 @@ deliver_clipboard() {
 
   if [[ $ext == "txt" ]]; then
     mime="text/plain;charset=utf-8"
-    description=$(python3 -c '
+    description=$(/usr/bin/python3 -c '
 import sys
 
 with open(sys.argv[1], encoding="utf-8", errors="replace") as payload:

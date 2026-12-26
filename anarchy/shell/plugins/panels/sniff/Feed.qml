@@ -64,7 +64,7 @@ Item {
   }
   Process {
     id: worker
-    command: ["python3", "-I", "-B", "-S",
+    command: ["/usr/bin/python3", "-I", "-B", "-S",
               decodeURIComponent(String(Qt.resolvedUrl("sniff.py")).replace(/^file:\/\//, "")),
               feed.full ? "full" : "quick"]
     stdinEnabled: true
