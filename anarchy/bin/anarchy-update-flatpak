@@ -11,8 +11,13 @@ fi
 
 echo -e "\e[32m\n$(anarchy-i18n update.flatpak)\e[0m"
 
-flatpak update --user -y
+# The lock anarchy-software holds: its cleanup after a removal would delete a
+# runtime this has fetched before the app that needs it.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/anarchy-software.lock"
+flock 9
+
+flatpak update --user -y 9>&-
 
 if [[ -n $(flatpak list --system --columns=application 2>/dev/null || true) ]]; then
-  flatpak update --system -y
+  flatpak update --system -y 9>&-
 fi

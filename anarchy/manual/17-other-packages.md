@@ -4,9 +4,9 @@ Because Anarchy runs on an immutable Fedora bootc image, extra apps and develope
 
 | You want to | Menu | Terminal |
 | --- | --- | --- |
-| Browse and install apps | _Install_ | `anarchy software install <id>` |
+| Browse and install apps | _Install_ | `anarchy software install <id>...` |
 | Inspect the software catalog | | `anarchy software list` |
-| Remove installed software | _Remove_ | `anarchy software remove <id>` |
+| Remove installed software | _Remove_ | `anarchy software remove <id>...` |
 
 The _Install_ menu provides curated installers set up for Anarchy: see [browsers](18-browsers.md), [development tools](31-development-tools.md), [AI](32-ai.md), [commercial apps and services](22-commercial-apps-services.md), [web apps](19-web-apps.md), and [gaming](23-gaming.md).
 
@@ -19,7 +19,7 @@ Installs from the menu run in the background, one at a time, with a notification
 
 To watch one in a terminal instead, hold `Ctrl` as you pick it in the menu: a terminal icon shows at the right of the row.
 
-Removals run the same way. Removing an app keeps its data, and the notification says how much there is, with a button to delete it. Leave it and the data stays, ready for when you install the app again. Runtimes that no app uses any more are cleaned up too. Tailscale and Sunshine ask for your password in a popup before they are removed.
+Installs and removals wait for one another, so you can start several at once. Removals run the same way. Removing an app keeps its data, and the notification says how much there is, with a button to delete it. Leave it and the data stays, ready for when you install the app again. Runtimes that no app uses any more are cleaned up too. Tailscale and Sunshine ask for your password in a popup before they are removed.
 
 ## Homebrew & Mise
 

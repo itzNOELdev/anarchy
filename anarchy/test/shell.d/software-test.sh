@@ -15,7 +15,7 @@ catalog="$test_tmp/software.json"
 mkdir -p "$fake_bin" "$bare_bin" "$fake_home/.config/mise"
 
 # Minimal POSIX tools so missing-manager tests can drop flatpak/mise/brew from PATH cleanly.
-for cmd in bash sh cat grep sed awk jq head tail tr dirname basename mkdir rm mv cp printf env; do
+for cmd in bash sh cat grep sed awk jq head tail tr dirname basename mkdir rm mv cp printf env flock; do
   target=$(type -P "$cmd" || true)
   [[ -n $target ]] && ln -sf "$target" "$bare_bin/$cmd"
 done
@@ -80,6 +80,9 @@ if [[ ${1:-} == "-q" && ${2:-} == "--qf" ]]; then
 fi
 exit 0
 SH
+
+# No other Flatpak install is running.
+printf '#!/bin/bash\nexit 1\n' >"$fake_bin/pgrep"
 
 chmod +x "$fake_bin"/*
 
@@ -163,6 +166,43 @@ test_remove_keeps_data() {
   ! grep -Fq -- "--delete-data" "$calls_log" ||
     fail "test_remove_keeps_data: flatpak uninstall must not pass --delete-data"
   pass "test_remove_keeps_data"
+}
+
+# The cleanup after a removal deletes a runtime an install has just fetched for an
+# app it is still downloading, so neither starts while the other runs.
+test_changes_wait_for_each_other() {
+  local slow="$test_tmp/slow-bin" lines
+  mkdir -p "$slow"
+  cat >"$slow/flatpak" <<'SH'
+#!/bin/bash
+[[ $1 == "install" || $1 == "uninstall" ]] || exit 1
+echo "start $1" >>"$ANARCHY_TEST_CALLS"
+sleep 0.3
+echo "end $1" >>"$ANARCHY_TEST_CALLS"
+SH
+  chmod +x "$slow/flatpak"
+  : >"$calls_log"
+  PATH="$slow:$fake_bin:$ROOT/bin:$bare_bin:/usr/bin" anarchy-software install zen chatgpt >/dev/null &
+  sleep 0.1
+  PATH="$slow:$fake_bin:$ROOT/bin:$bare_bin:/usr/bin" anarchy-software remove org.example.Other >/dev/null
+  wait
+  lines=$(paste -d' ' - - <"$calls_log" | sort -u)
+  [[ $lines == $'start install end install\nstart uninstall end uninstall' ]] ||
+    fail "an install and a removal never overlap" "$(cat "$calls_log")"
+  [[ $(grep -c '^end install' "$calls_log") == 2 ]] || fail "one command installs several apps" "$(cat "$calls_log")"
+  pass "test_changes_wait_for_each_other"
+}
+
+# Somebody else's install may have just fetched a runtime for the app it is on.
+test_remove_leaves_runtimes_to_an_install() {
+  : >"$calls_log"
+  mkdir -p "$test_tmp/busy-bin"
+  printf '#!/bin/bash\necho "flatpak --user install flathub org.example.Big" | /usr/bin/grep -Eq -- "${@: -1}"\n' >"$test_tmp/busy-bin/pgrep"
+  chmod +x "$test_tmp/busy-bin/pgrep"
+  PATH="$test_tmp/busy-bin:$fake_bin:$ROOT/bin:$bare_bin" ANARCHY_TEST_FLATPAK_INSTALLED="--user:app.zen_browser.zen" \
+    anarchy-software remove zen >/dev/null
+  ! grep -Fq -- "--unused" "$calls_log" || fail "runtimes stay while another install runs" "$(cat "$calls_log")"
+  pass "test_remove_leaves_runtimes_to_an_install"
 }
 
 test_status_names_other_scope() {
@@ -462,6 +502,8 @@ SH
 
 test_install_flatpak_user_scope
 test_remove_keeps_data
+test_remove_leaves_runtimes_to_an_install
+test_changes_wait_for_each_other
 test_status_names_other_scope
 test_mise_respects_pins
 test_mise_status_requires_output

@@ -4,8 +4,8 @@
 # anarchy:subcommand=list — List software catalog entries and status
 # anarchy:subcommand=status <id> — Show installation status for a software entry
 # anarchy:subcommand=installed <id>... — Print which of the given software entries are installed
-# anarchy:subcommand=install <id> — Install a software entry through its supported route
-# anarchy:subcommand=remove <id> — Remove a software entry, or any Flatpak by its app id, while keeping user data
+# anarchy:subcommand=install <id>... — Install software entries through their supported routes
+# anarchy:subcommand=remove <id>... — Remove software entries, or any Flatpak by its app id, while keeping user data
 # anarchy:subcommand=data <id> — Print the folders a removed software entry left behind
 # anarchy:subcommand=delete-data <id> — Delete the folders a removed software entry left behind
 
@@ -34,7 +34,7 @@ read_entry() {
 }
 
 usage() {
-  echo "Usage: anarchy-software <list|status <id>|installed <id>...|install <id>|remove <id>|data <id>|delete-data <id>>" >&2
+  echo "Usage: anarchy-software <list|status <id>|installed <id>...|install <id>...|remove <id>...|data <id>|delete-data <id>>" >&2
 }
 
 require_catalog() {
@@ -424,7 +424,22 @@ run_remove() {
   if [[ $ENTRY_AGENT == "true" ]]; then
     agent_removed
   fi
-  offer_delete_data
+}
+
+# One change at a time: cleaning up after a removal deletes a runtime that
+# another install has fetched for an app it is still downloading. The
+# lock's own descriptor is closed for the command, or an app it leaves running
+# would hold the lock.
+with_lock() {
+  local status=0
+  exec 9>"${XDG_RUNTIME_DIR:-/tmp}/anarchy-software.lock"
+  if ! flock -n 9; then
+    anarchy-i18n install.waiting
+    flock 9
+  fi
+  "$@" 9>&- || status=$?
+  exec 9>&-
+  return $status
 }
 
 # Where a removed entry's own data still is: its Flatpak folder and what the
@@ -493,7 +508,7 @@ offer_delete_data() {
   size=$("${as_owner[@]}" du -shc -- "${paths[@]}" 2>/dev/null | tail -n 1 | cut -f1)
   if gum confirm --default=false --affirmative "$(anarchy-i18n remove.deleteData)" --negative "$(anarchy-i18n remove.keepData)" \
     "$(anarchy-i18n remove.dataQuestion "$ENTRY_NAME" "$size")"; then
-    run_delete_data
+    with_lock run_delete_data
   fi
 }
 
@@ -568,14 +583,36 @@ installed)
   shift
   run_installed "$@"
   ;;
-status | install | remove | data | delete-data)
+install | remove)
+  (( $# >= 2 )) || { usage; exit 1; }
+  op=$1
+  shift
+  # All of them are looked up first, so a mistyped one changes nothing.
+  for id in "$@"; do
+    lookup_entry "$id" || exit $?
+  done
+  # One that fails doesn't keep the others from being done.
+  failed=0
+  for id in "$@"; do
+    status=0
+    lookup_entry "$id"
+    with_lock "run_$op" || status=$?
+    if (( status )); then
+      failed=$status
+    elif [[ $op == "remove" ]]; then
+      offer_delete_data
+    fi
+  done
+  exit $failed
+  ;;
+status | data | delete-data)
   (( $# == 2 )) || { usage; exit 1; }
   op=$1
   lookup_entry "$2" || exit $?
   case "$op" in
+  status) run_status ;;
   data) leftover_data ;;
-  delete-data) run_delete_data ;;
-  *) "run_$op" ;;
+  delete-data) with_lock run_delete_data ;;
   esac
   ;;
 detect)
