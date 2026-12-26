@@ -186,7 +186,24 @@ alias gcm = ^git commit -m
 alias gcam = ^git commit -a -m
 alias gcad = ^git commit -a --amend
 
+# ---- Search keys: Ctrl-R, Ctrl-T and Alt-C ----
+source /usr/share/fzf/shell/key-bindings.nu
+
 # ---- Completion ----
+# Nushell knows only its own commands; fish knows the options, branches, units
+# and packages of the rest. Files are left to Nushell, which quotes them.
+$env.config.completions.external.completer = {|place|
+    let spans = $place.command
+    let expansion = (scope aliases | where name == $spans.0 | get -o 0.expansion)
+    let words = if $expansion == null { $spans } else {
+        $expansion | str trim --left --char "^" | split row " " | append ($spans | skip 1)
+    }
+    let line = ($words | each {|word| $"'($word | str replace --all '\' '\\' | str replace --all "'" "\\'")'" } | str join " ")
+    let found = (^fish --no-config --command $"complete --do-complete \(string join ' ' -- \(string escape -- ($line)\)\)"
+        | lines | parse --regex '^(?<value>[^\t]*)\t?(?<description>.*)$')
+    if ($found | is-empty) or ($found | all {|item| $item.value | path exists --no-symlink }) { null } else { $found }
+}
+
 def anarchy-complete [place: record] {
     with-env {ANARCHY_COMPLETION_FORMAT: "raw"} {
         ^$"($env.ANARCHY_PATH)/bin/anarchy-cmd-complete" ...($place.command | skip 1) | lines
