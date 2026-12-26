@@ -124,7 +124,7 @@ PanelWindow {
   }
   property bool revealed: false
   property bool menuOpen: false
-  readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || movingDock || holdOpen || filesOver > 0 || insertIndex >= 0)
+  readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || movingDock || holdOpen || filesOver > 0 || cardHover.hovered || insertIndex >= 0)
   readonly property bool contentShown: shown && !tucked
 
   readonly property int gap: Style.spacing.xs
@@ -330,6 +330,10 @@ PanelWindow {
     window.hoverShown = false
   }
 
+  // A running app shows its windows in place of its name.
+  readonly property var hoverWindows: hoverSlot && dock && dock.previewsShown ? hoverSlot.windows : []
+  readonly property bool hoverReady: hoverShown && contentShown && !menuOpen && !!hoverSlot
+
   Timer {
     id: enterTimer
     interval: 400
@@ -339,7 +343,7 @@ PanelWindow {
   Timer {
     id: leaveTimer
     interval: 150
-    onTriggered: window.endHover()
+    onTriggered: if (!cardHover.hovered) window.endHover()
   }
 
   property var menuItem: null
@@ -502,6 +506,7 @@ PanelWindow {
 
     Region { item: window.shown && window.autohide ? edgeTrigger : null }
     Region { item: window.menuOpen && menu.visible ? menu : null }
+    Region { item: previews.shown ? previews : null }
     Region { item: window.menuOpen && submenu.visible ? submenu : null }
   }
 
@@ -514,7 +519,7 @@ PanelWindow {
     // Long enough to cross a gap between the edge and the icons, no longer.
     interval: 150
     onTriggered: {
-      if (!bodyHover.hovered && !edgeHover.hovered && !window.menuOpen && !window.dragging && !window.movingDock && !window.holdOpen && window.filesOver === 0) window.revealed = false
+      if (!bodyHover.hovered && !edgeHover.hovered && !window.menuOpen && !window.dragging && !window.movingDock && !window.holdOpen && window.filesOver === 0 && !cardHover.hovered) window.revealed = false
     }
   }
 
@@ -742,6 +747,7 @@ PanelWindow {
     onHoveredChanged: hovered ? window.enterSlot(slot) : window.leaveSlot(slot)
     onPressedChanged: if (pressed) window.endHover()
     property string label: ""
+    property var windows: []
     property alias mouse: mouse
     // Which slot along the dock it is.
     property int place: 0
@@ -960,7 +966,7 @@ PanelWindow {
     place: index + 1
     label: window.dock ? window.dock.nameFor(modelData) : ""
     readonly property var modelData: window.dock ? window.dock.itemFor(key) : null
-    readonly property var windows: modelData ? modelData.windows : []
+    windows: modelData ? modelData.windows : []
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
     readonly property bool lifted: window.dragIndex === index
     takesFiles: !!window.dock && window.dock.opensFiles(modelData)
@@ -1085,6 +1091,17 @@ PanelWindow {
       }
 
       Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+    }
+
+    WheelHandler {
+      acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+      property real turned: 0
+      onWheel: function(event) {
+        turned += event.angleDelta.y || event.angleDelta.x
+        if (Math.abs(turned) < 120) return
+        window.dock.cycle(appSlot.modelData, turned > 0 ? -1 : 1)
+        turned = 0
+      }
     }
 
     // A dot under an app with a window and a dash and a dot under one with
@@ -1278,10 +1295,85 @@ PanelWindow {
 
   Tag {
     id: nameTag
-    shown: window.hoverShown && window.contentShown && !window.menuOpen && !!window.hoverSlot && window.hoverSlot.label !== ""
+    shown: window.hoverReady && window.hoverWindows.length === 0 && window.hoverSlot.label !== ""
     text: window.hoverSlot ? window.hoverSlot.label : ""
     x: window.popupX(window.hoverSlot, nameTag)
     y: window.popupY(window.hoverSlot, nameTag)
+  }
+
+  // The windows of the app the pointer is on, each drawn as it is when they come
+  // up: a click goes to one, and its cross or a middle click closes it.
+  BorderSurface {
+    id: previews
+
+    readonly property bool shown: window.hoverReady && window.hoverWindows.length > 0
+    // What it showed stays while it fades out.
+    property var windows: []
+    property Item slot: null
+    readonly property var current: shown ? window.hoverWindows : null
+    onCurrentChanged: if (current) {
+      windows = current
+      slot = window.hoverSlot
+    }
+
+    // As many as fit along the screen, smaller past that.
+    readonly property real room: (window.vertical ? window.height : window.width) - window.gap * 2 - padding * 2
+    readonly property real side: Math.min(Style.space(window.vertical ? 116 : 168), room / Math.max(1, windows.length))
+
+    property real presence: shown ? 1 : 0
+    Behavior on presence {
+      id: previewsShowing
+      NumberAnimation {
+        duration: Style.duration(previewsShowing.targetValue > 0 ? Style.openDuration : Style.closeDuration)
+        easing.type: Easing.Bezier
+        easing.bezierCurve: Style.easeOut
+      }
+    }
+    onPresenceChanged: if (presence === 0) windows = []
+
+    visible: presence > 0
+    opacity: presence
+    scale: Style.closedScale + (1 - Style.closedScale) * presence
+    transformOrigin: window.popOrigin
+    width: cards.width + padding * 2
+    height: cards.height + padding * 2
+    x: window.popupX(slot, previews)
+    y: window.popupY(slot, previews)
+    radius: Style.cornerRadius
+    color: Commons.Color.popups.background
+    borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Style.normalBorderWidth)
+    padding: Style.spacing.sm
+
+    HoverHandler {
+      id: cardHover
+      onHoveredChanged: hovered ? leaveTimer.stop() : leaveTimer.restart()
+    }
+
+    Grid {
+      id: cards
+      x: previews.padding
+      y: previews.padding
+      columns: window.vertical ? 1 : Math.max(1, previews.windows.length)
+
+      Repeater {
+        // Keyed, so a window closing or coming forward leaves the others'
+        // pictures as they are.
+        model: ScriptModel {
+          objectProp: "address"
+          values: previews.windows
+        }
+
+        delegate: DockPreview {
+          width: window.vertical ? Style.space(168) : previews.side
+          height: window.vertical ? previews.side : Style.space(124)
+          icon: window.dock && previews.slot ? window.dock.iconFor(previews.slot.modelData) : ""
+          onPicked: {
+            window.endHover()
+            window.dock.bringForward(modelData)
+          }
+        }
+      }
+    }
   }
 
   BorderSurface {

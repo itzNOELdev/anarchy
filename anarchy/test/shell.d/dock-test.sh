@@ -63,6 +63,13 @@ assert(
   dock.isDockWindow(app('xeyes', 7, { hasEntry: false, workspaceId: -99, minimized: true })),
   'dock keeps a minimized window without a desktop entry, so it can come back'
 )
+const wheel = (states, step) => dock.cycleWindow(states.split('').map(state => ({ minimized: state === 'm', activated: state === 'a' })), step)
+assertDeepEqual(
+  [wheel('oao', 1), wheel('ooa', 1), wheel('aoo', -1), wheel('mao', -1), wheel('moo', 1), wheel('mm', 1), wheel('', 1)],
+  [2, 0, 2, 2, 1, 0, -1],
+  'the wheel walks an app\'s windows round, past the minimized ones'
+)
+
 // Apps button, two pinned apps, the line, two running ones, a line, the trash.
 const plan = dock.layout(2, 2, true, 40, 10)
 assertDeepEqual(plan, { starts: [0, 40, 80, 130, 170, 220], apps: 4, line: 125, trashLine: 215, length: 260 }, 'dock parts the pinned apps, the running ones and the trash with lines')

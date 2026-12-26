@@ -8,6 +8,7 @@
 # anarchy:subcommand=background [auto|glassy|none] — Stand the dock's icons on a glassy shelf that blurs what is behind it: once the workspace has a window, always, or never; prints the setting when given none
 # anarchy:subcommand=trash [on|off] — Show the trash at the end of the dock, or print whether it is
 # anarchy:subcommand=badges [on|off] — Count each app's notifications on its icon until it is next used, or print whether it does
+# anarchy:subcommand=previews [on|off] — Show an app's windows when the pointer is on its icon, or print whether it does
 # anarchy:subcommand=pinned [<desktop-id>...] — Set the pinned apps in dock order, or print them
 # anarchy:subcommand=pin <desktop-id> — Keep an app in the dock
 # anarchy:subcommand=unpin <desktop-id> — Remove an app from the dock
@@ -46,6 +47,9 @@ Usage: anarchy dock <command> [args...]
                                        notifications it sent since it was last
                                        in use; prints the setting when given
                                        none
+  previews [on|off]                    Pictures of an app's windows when the
+                                       pointer is on its icon; prints the
+                                       setting when given none
   pinned [<desktop-id>...]             Pinned desktop ids in dock order; prints
                                        them one per line when given none
   pin <desktop-id>                     Keep an app in the dock
@@ -223,7 +227,7 @@ case "$command" in
   toggle) cmd_toggle "$@" ;;
   background) cmd_background "$@" ;;
   sync-glass) sync_glass || fail "could not change the blur behind the dock" ;;
-  trash | badges) cmd_switch "$command" "$@" ;;
+  trash | badges | previews) cmd_switch "$command" "$@" ;;
   pinned) cmd_pinned "$@" ;;
   pin) cmd_pin "$@" ;;
   unpin) cmd_unpin "$@" ;;

@@ -317,6 +317,18 @@ function pickWindow(windows, workspaceId) {
   return order[0]
 }
 
+// The window a turn of the wheel over an app goes to: the next or the previous
+// one, round and round. Minimized ones stay where they are, unless there is
+// nothing else.
+function cycleWindow(windows, step) {
+  var list = windows || []
+  var open = []
+  for (var i = 0; i < list.length; i++) if (!list[i].minimized) open.push(i)
+  if (open.length === 0) return list.length > 0 ? 0 : -1
+  for (var j = 0; j < open.length; j++)
+    if (list[open[j]].activated) return open[(j + step + open.length) % open.length]
+  return open[step > 0 ? 0 : open.length - 1]
+}
 
 // The window a click on the app brings forward, or -1 to launch it instead.
 // The mode is the app's X-Anarchy-Dock-Click: "new" launches, since each
@@ -360,6 +372,7 @@ if (typeof module !== "undefined") {
     dropSpot: dropSpot,
     pinsInOrder: pinsInOrder,
     pickWindow: pickWindow,
-    pickClickWindow: pickClickWindow
+    pickClickWindow: pickClickWindow,
+    cycleWindow: cycleWindow
   }
 }

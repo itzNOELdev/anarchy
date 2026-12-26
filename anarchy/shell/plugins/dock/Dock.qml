@@ -378,6 +378,16 @@ Item {
     root.bringForward(item.windows[index])
   }
 
+  readonly property bool previewsShown: dockConfig.previews !== false
+
+  function cycle(item, step) {
+    if (!item) return
+    var index = DockModel.cycleWindow(item.windows.map(function(open) {
+      return { minimized: open.minimized, activated: open.toplevel.activated }
+    }), step)
+    if (index >= 0 && !item.windows[index].toplevel.activated) root.bringForward(item.windows[index])
+  }
+
   property var pendingNoAnimUnsets: []
 
   function scheduleNoAnimUnset(address) {
