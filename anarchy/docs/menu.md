@@ -84,8 +84,9 @@ A row that installs or removes catalog software (`anarchy-software-progress inst
 
 `mergeMenuSources` overlays user entries on the defaults per key: reusing a
 shipped id replaces only the fields you declare, so an extension can retitle
-or re-icon a row without re-declaring its action, and an overridden entry
-keeps its original position in the list. New ids append. A `root` entry is
+or re-icon a row without re-declaring its action. A new `icon` drops the
+shipped `iconFont`, and a `target` replaces the shipped `action`. An overridden
+entry keeps its original position in the list. New ids append. A `root` entry is
 injected if neither file declares one.
 
 The sample extension at `config/anarchy/extensions/anarchy-menu.jsonc`

@@ -45,6 +45,7 @@ assertDeepEqual(
   parsed.find(item => item.id === 'style.theme'),
   {
     id: 'style.theme',
+    declared: { label: 'Themes', aliases: 'theme', description: 'appearance colors', action: 'anarchy-theme-set', confirm: { message: 'Sure?' } },
     parent: 'style',
     kind: 'action',
     icon: '',
@@ -97,6 +98,19 @@ const merged = menu.mergeMenuSources(parsed, user)
 assertEqual(merged.items['style.theme'].label, 'Theme picker', 'menu user entries override default entries')
 assertEqual(merged.items['style.theme'].order, 2, 'menu preserves original order on override')
 assert(merged.items.root, 'menu injects root when merging sources')
+
+// A user entry replaces only what it writes, or renaming a row would leave it
+// with nothing to run.
+const shippedRow = menu.normalizeItem('row', { icon: 'A', iconFont: 'anarchy', label: 'Row', when: 'has-row', action: 'run-row' })
+const overridden = fields => {
+  const row = menu.mergeMenuSources([shippedRow], [menu.normalizeItem('row', fields)]).items.row
+  return [row.label, row.icon, row.iconFont, row.when, row.kind, row.action, row.target].join('|')
+}
+assertDeepEqual(
+  [{ label: 'Mine' }, { icon: 'B' }, { when: 'false' }, { target: 'apps' }].map(overridden),
+  ['Mine|A|anarchy|has-row|action|run-row|', 'Row|B||has-row|action|run-row|', 'Row|A|anarchy|false|action|run-row|', 'Row|A|anarchy|has-row|link||apps'],
+  'menu user entries replace only the fields they declare'
+)
 
 assertEqual(menu.slugify('Power Saver!'), 'power-saver', 'menu slugifies provider rows')
 assertEqual(menu.pathFor(merged.items, 'style.theme'), 'Style › Theme picker', 'menu builds item paths')

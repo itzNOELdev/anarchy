@@ -26,6 +26,8 @@ function normalizeItem(id, raw) {
 
   return {
     id: id,
+    // The fields as written, for a later source to override one by one.
+    declared: value,
     parent: parent,
     kind: kind,
     icon: value.icon || "",
@@ -109,6 +111,19 @@ function keepMenuRows(previous, raw, required) {
   return items
 }
 
+// An entry with only the fields a later source writes replaced. Two of them
+// carry another with them: a new icon is not in the old one's font, and a row
+// given a submenu to open no longer runs its action.
+function overrideItem(prior, entry) {
+  var value = {}
+  for (var k in prior.declared) value[k] = prior.declared[k]
+  if (entry.declared.icon !== undefined) delete value.iconFont
+  if (entry.declared.offIcon !== undefined) delete value.offIconFont
+  if (entry.declared.target !== undefined) delete value.action
+  for (var k2 in entry.declared) value[k2] = entry.declared[k2]
+  return normalizeItem(entry.id, value)
+}
+
 // The root row has no JSONC entry, so the merge injects it, labeled "Go",
 // when neither source supplies one; a root row from either source keeps
 // its own label.
@@ -122,13 +137,9 @@ function mergeMenuSources(defaultItems, userItems) {
     for (var i = 0; i < src.length; i++) {
       var entry = src[i]
       if (!entry || !entry.id) continue
-      if (!nextItems[entry.id]) nextOrder.push(entry.id)
-      var prior = nextItems[entry.id] || {}
-      var merged = {}
-      for (var k in prior) merged[k] = prior[k]
-      for (var k2 in entry) merged[k2] = entry[k2]
-      merged.id = entry.id
-      nextItems[entry.id] = merged
+      var prior = nextItems[entry.id]
+      if (!prior) nextOrder.push(entry.id)
+      nextItems[entry.id] = prior ? overrideItem(prior, entry) : Object.assign({}, entry)
     }
   }
 
