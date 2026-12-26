@@ -73,7 +73,7 @@ key_provider=""
 case "${1:-}" in
 claude) provider="claude"; name="Claude"; app="Claude Code"; site="claude.ai"; home_env="CLAUDE_CONFIG_DIR"; accounts=true ;;
 codex) provider="codex"; name="Codex"; app="Codex"; site="chatgpt.com"; home_env="CODEX_HOME"; accounts=true ;;
-grok) provider="grok"; name="Grok"; app="Grok Build"; site="x.ai"; home_env="GROK_HOME"; accounts=true ;;
+grok) provider="grok"; name="Grok"; app="Grok Build CLI"; site="x.ai"; home_env="GROK_HOME"; accounts=true ;;
 # A Gemini subscription is signed in to through Antigravity, its harness.
 # agy has no home setting: an added account signs in with HOME set to its home
 # and the keyring out of reach, so agy keeps that sign-in in a file there.
@@ -114,7 +114,7 @@ say() {
 }
 
 # A signed-in agent gets a launcher of its own beside Agent, drawn by the
-# icon set: Claude Code, Codex, or Grok Build, whatever the default agent is.
+# icon set: Claude Code, Codex, or Grok Build CLI, whatever the default agent is.
 install_launcher() {
   anarchy-agent-launcher "$harness"
 }

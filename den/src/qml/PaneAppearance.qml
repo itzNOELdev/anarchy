@@ -166,7 +166,7 @@ SettingsPage {
         footer: qsTr("Turn one off to keep the theme you chose in that app. It takes effect the next time the theme changes.")
         ToggleRow { setting: "appearance.themeGtk"; label: qsTr("Theme GTK apps") }
         ToggleRow { visible: !!page.themedApps.code; setting: "appearance.themeVscode"; label: qsTr("Theme VS Code") }
-        ToggleRow { visible: !!page.themedApps.cursor; setting: "appearance.themeCursor"; label: qsTr("Theme Cursor") }
+        ToggleRow { visible: !!page.themedApps.cursor; setting: "appearance.themeCursor"; label: qsTr("Theme Grok Build") }
         ToggleRow { visible: !!page.themedApps.codium; setting: "appearance.themeCodium"; label: qsTr("Theme VSCodium") }
         ToggleRow { visible: !!page.themedApps.rscode; setting: "appearance.themeRscode"; label: qsTr("Theme RSCode") }
         ToggleRow { visible: !!page.themedApps.zed; setting: "appearance.themeZed"; label: qsTr("Theme Zed") }

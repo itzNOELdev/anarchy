@@ -73,7 +73,7 @@ SettingsPage {
                 { value: "local", text: qsTr("Local model") }, { value: "pi", text: "Pi" },
                 { value: "omp", text: "Oh My Pi" }, { value: "opencode", text: "OpenCode" },
                 { value: "ori", text: "Ori" }, { value: "claude", text: "Claude Code" },
-                { value: "codex", text: "Codex" }, { value: "grok", text: "Grok Build" },
+                { value: "codex", text: "Codex" }, { value: "grok", text: "Grok Build CLI" },
                 { value: "openclaw", text: "OpenClaw" }, { value: "agy", text: "Antigravity" },
                 { value: "hermes", text: "Hermes" }, { value: "copilot", text: "GitHub Copilot" },
                 { value: "crush", text: "Crush" }, { value: "cursor-agent", text: "Cursor CLI" },

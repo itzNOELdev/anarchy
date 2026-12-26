@@ -428,7 +428,7 @@
   },
   {
     "id": "grok",
-    "name": "Grok Build",
+    "name": "Grok Build CLI",
     "manager": "mise",
     "ref": "grok@latest",
     "agent": true,
