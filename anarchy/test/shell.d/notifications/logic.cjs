@@ -479,7 +479,7 @@ for (const completion of ['onLoaded', 'onSaved']) { // A failure stays pending t
 
 // Admission, close and replay run for real; only the ListModel, QObject
 // signals, the deferred event loop and external effects are faked.
-const capacityFunctions = ['pinDeckDisplay', 'showsOn', 'fullscreenOn',
+const capacityFunctions = ['pinDeckDisplay', 'showsOn', 'fullscreenOn', 'switchMatters',
   'durationFor', 'liveCount', 'reserveLive', 'releaseLive',
   'nextKey', 'rowIndexFor', 'keyForOriginal', 'keyForDuplicate', 'handleNotification', 'notify', 'deliver', 'watchNotification', 'showRow', 'release', 'closeToast',
   'closeToasts', 'unmarkLeaving', 'finishDeparted', 'newestLive', 'finishLeaving', 'finishClose', 'clearAll', 'dismissNewest', 'dismissBySummary', 'releaseHeld', 'restoreRows', 'actionsOf', 'senderActions', 'dismissOne',
@@ -576,6 +576,20 @@ const summaries = rows => Array.from(rows, row => row.summary)
   assert.equal(s.fullscreenOn('game'), false)
   game.lastIpcObject.fullscreen = 2
   assert.equal(s.fullscreenOn('game'), true)
+}
+
+{ // A switch asks Hyprland again only when it can change what is fullscreen.
+  const s = newCapacityScope()
+  const desktop = (monitors, workspaces, toplevels) => {
+    s.Hyprland.monitors = { values: monitors }
+    s.Hyprland.workspaces = { values: workspaces }
+    s.Hyprland.toplevels = { values: toplevels }
+    return s.switchMatters()
+  }
+  assert.equal(desktop([{}], [{ hasFullscreen: false }], [{ lastIpcObject: { fullscreen: 0 } }, {}]), false)
+  assert.equal(desktop([{}], [{ hasFullscreen: false }, { hasFullscreen: true }], []), true)
+  assert.equal(desktop([{}], [], [{ lastIpcObject: { fullscreen: 2 } }]), true, 'on a special workspace')
+  assert.equal(desktop([{}, {}], [], []), true, 'with a second monitor')
 }
 
 { // A real fullscreen window on the target display silences ordinary notifications

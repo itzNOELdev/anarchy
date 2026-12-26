@@ -131,6 +131,18 @@ Item {
     return false
   }
 
+  // Whether moving to another workspace or window can change the answer. With
+  // nothing fullscreen it can't, and a window going fullscreen has an event of
+  // its own. Quickshell can take a switch for the wrong monitor's, so with more
+  // than one Hyprland is always asked.
+  function switchMatters() {
+    if (Hyprland.monitors.values.length > 1) return true
+    return Hyprland.workspaces.values.some(function(workspace) { return workspace.hasFullscreen })
+      || Hyprland.toplevels.values.some(function(toplevel) {
+        return Number((toplevel.lastIpcObject || {}).fullscreen) > 0
+      })
+  }
+
   Connections {
     target: Hyprland
     function onRawEvent(event) {
@@ -139,15 +151,18 @@ Item {
         service.raiseUrgent(String(event.data || ""))
         break
       case "fullscreen": case "openwindow": case "closewindow": case "movewindowv2":
-      case "workspacev2": case "focusedmonv2": case "changefloatingmode":
+      case "focusedmonv2": case "changefloatingmode":
       case "activespecial": case "activespecialv2":
         hyprRefresh.restart()
+        break
+      case "workspacev2":
+        if (service.switchMatters()) hyprRefresh.restart()
       }
     }
   }
   Connections {
     target: HyprlandFocus
-    function onMoved() { hyprRefresh.restart() }
+    function onMoved() { if (service.switchMatters()) hyprRefresh.restart() }
   }
   // Debounce a fullscreen burst, then let the IPC answer land before re-reading.
   Timer {
