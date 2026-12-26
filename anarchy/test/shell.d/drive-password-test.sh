@@ -5,7 +5,7 @@ set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 # anarchy-drive-password against fake drives. findmnt and lsblk describe a
-# system drive under / and a data drive, and blkid has the empty cache a user
+# system drive behind /sysroot (/ is composefs on bootc) and a data drive, and blkid has the empty cache a user
 # sees until root runs blkid in that boot; cryptsetup is either a slot-table fake
 # or the real binary on file-backed volumes; a chpasswd fake shows the login and
 # root passwords never change without --login. Each cryptsetup call is a crash point, so a run
@@ -43,7 +43,7 @@ SH
 
 cat >"$tmp/bin/findmnt" <<'SH'
 #!/bin/bash
-[[ $* == "-no SOURCE /" && -z ${TEST_FINDMNT_FAIL:-} ]] || exit 1
+[[ $* == "-no SOURCE --target /sysroot" && -z ${TEST_FINDMNT_FAIL:-} ]] || exit 1
 echo '/dev/mapper/root[/@]'
 SH
 
