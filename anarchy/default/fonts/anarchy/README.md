@@ -38,6 +38,7 @@ The private-use glyphs in `anarchy.ttf` are:
 - `U+F2023` — Epic Games, from <https://simpleicons.org/icons/epicgames.svg>
 - `U+F2024` — Muse, from <https://muse.ai/images/favicon/app-squiggle.svg>
 - `U+F2025` — RSCode, the mark from its app icon (`body.svg` and `eyes.svg` in <https://github.com/rokartur/rscode/tree/main/port/AppIcon.icon/Assets>), its tile dropped and its eyes cut out, joined into one path; kept in [rscode.svg](rscode.svg)
+- `U+F2026` — DaVinci Resolve, from <https://simpleicons.org/icons/davinciresolve.svg>
 
 The agent marks are monochrome so the menu can render them using the active
 theme's foreground and selection colors.

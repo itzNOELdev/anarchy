@@ -844,6 +844,24 @@
     ]
   },
   {
+    "id": "davinci-resolve",
+    "name": "DaVinci Resolve",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.blackmagic.Resolve",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
+    "id": "davinci-resolve-studio",
+    "name": "DaVinci Resolve Studio",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.blackmagic.ResolveStudio",
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "obs",
     "name": "OBS Studio",
     "manager": "flatpak",
