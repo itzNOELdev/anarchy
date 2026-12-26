@@ -253,6 +253,7 @@ const libState = {
 }
 const libCtx = {
   root: libState,
+  iconMatcher: { active: false },
   Util: { fileUrl: p => 'file://' + p },
   Quickshell: { iconPath: name => name === 'application-x-executable' ? 'image://icon/' + name : '' }
 }

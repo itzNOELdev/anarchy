@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
+import qs.Ui
 
 // One window in the dock's previews: its title over a picture of it, taken once
 // as the previews come up. A window the compositor gives no picture of shows its
@@ -10,7 +11,9 @@ Rectangle {
   id: card
 
   required property var modelData
-  property url icon
+  property string icon
+  property bool matched: false
+  property var matcher: null
   readonly property var toplevel: modelData ? modelData.toplevel : null
   readonly property int inset: Style.spacing.sm
   signal picked()
@@ -45,14 +48,15 @@ Rectangle {
       constraintSize: Qt.size(frame.width, frame.height)
     }
 
-    Image {
+    MatchedIcon {
       visible: !picture.hasContent
       anchors.centerIn: parent
       width: Math.min(parent.height, Style.space(48))
       height: width
-      sourceSize: Qt.size(width * 2, height * 2)
+      side: width * 2
       source: card.icon
-      asynchronous: true
+      matched: card.matched
+      matcher: card.matcher
     }
   }
 

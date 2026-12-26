@@ -355,19 +355,19 @@ Item {
               width: root.cellWidth
               height: root.cellHeight
 
-              Image {
+              MatchedIcon {
                 id: icon
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: root.cellPadding
                 width: root.iconSize
                 height: root.iconSize
-                sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
+                side: root.iconSize * 2
                 source: root.appLibrary ? root.appLibrary.iconSource(cell.modelData.icon) : ""
-                fillMode: Image.PreserveAspectFit
+                matched: !!root.appLibrary && root.appLibrary.iconMatched(source, cell.modelData.id)
+                matcher: root.appLibrary ? root.appLibrary.iconMatcher : null
                 // Loaded with the cell, from Qt's image cache after the first
                 // open, so icons do not pop in after the grid has appeared.
                 asynchronous: false
-                smooth: true
                 mipmap: true
               }
 
@@ -471,16 +471,16 @@ Item {
       }
     }
     // The dragged app's icon, under the pointer.
-    Image {
+    MatchedIcon {
       visible: root.dragging && !!root.dragEntry
       x: root.dragPoint.x - width / 2
       y: root.dragPoint.y - height / 2
       width: root.iconSize
       height: root.iconSize
-      sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
+      side: root.iconSize * 2
       source: root.dragEntry && root.appLibrary ? root.appLibrary.iconSource(root.dragEntry.icon) : ""
-      fillMode: Image.PreserveAspectFit
-      smooth: true
+      matched: !!root.dragEntry && !!root.appLibrary && root.appLibrary.iconMatched(source, root.dragEntry.id)
+      matcher: root.appLibrary ? root.appLibrary.iconMatcher : null
       mipmap: true
     }
 
@@ -512,7 +512,9 @@ Item {
       opacity: shown
       scale: Style.closedScale + (1 - Style.closedScale) * shown
       transformOrigin: Item.TopLeft
-      width: Math.max(Style.space(160), menuColumn.implicitWidth) + padding * 2
+      // The rows fill the menu, so what they need is asked of their labels.
+      readonly property real rowsWidth: menuColumn.children.reduce((widest, row) => row.visible ? Math.max(widest, row.contentWidth) : widest, 0)
+      width: Math.max(Style.space(160), Math.ceil(rowsWidth)) + padding * 2
       height: menuColumn.implicitHeight + padding * 2
       x: Math.min(root.menuPoint.x, panel.width - width - Style.gapsOut)
       y: Math.min(root.menuPoint.y, panel.height - height - Style.gapsOut)
@@ -553,6 +555,17 @@ Item {
         }
 
         MenuRow {
+          readonly property string icon: menu.entry && root.appLibrary ? root.appLibrary.iconSource(menu.entry.icon) : ""
+          readonly property bool matched: icon !== "" && root.appLibrary.iconMatched(icon, menu.entry.id)
+          visible: icon !== "" && root.appLibrary.iconMatchable(icon)
+          text: matched ? Commons.I18n.t("dock.keepOriginalIcon") : Commons.I18n.t("dock.matchIcon")
+          onTriggered: {
+            root.appLibrary.setIconMatched(menu.entry.id, !matched)
+            root.menuEntry = null
+          }
+        }
+
+        MenuRow {
           text: Commons.I18n.t("dock.uninstall")
           onTriggered: root.requestUninstall(menu.entry)
         }
@@ -564,6 +577,7 @@ Item {
     id: row
 
     property string text: ""
+    readonly property real contentWidth: label.implicitWidth + Style.spacing.controlPaddingX * 2
     signal triggered()
 
     width: parent ? parent.width : 0
@@ -572,6 +586,7 @@ Item {
     color: rowMouse.containsMouse ? Style.hoverFill : "transparent"
 
     Text {
+      id: label
       anchors.verticalCenter: parent.verticalCenter
       anchors.left: parent.left
       anchors.leftMargin: Style.spacing.controlPaddingX

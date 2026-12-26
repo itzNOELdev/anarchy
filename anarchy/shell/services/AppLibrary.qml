@@ -43,6 +43,12 @@ Item {
   property string lastLinksRevision: ""
   property bool iconsRevisionInitialized: false
 
+  // Draws the apps the icon set has no icon for in the theme's colors.
+  readonly property alias iconMatcher: iconMatcher
+  // The launcher's icons still to be studied. The dock does that ahead of time,
+  // so the launcher never opens on icons that are not ready.
+  property var unstudiedIcons: []
+
   // Maps a desktop id to the version of the package that owns it. Rescanned
   // each time the app grid opens, since upgrades leave desktop entries alone.
   property var versions: ({})
@@ -86,9 +92,13 @@ Item {
 
   function iconSource(icon) {
     var revision = root.themeRevision
+    // Only the set's own drawings change with the theme.
+    function redrawn(path) {
+      return path.indexOf(root.userIconsPath) === 0 && (!iconMatcher.active || root.iconDrawn(path))
+    }
     function indexedUrl(name) {
       var path = root.iconIndex && Object.prototype.hasOwnProperty.call(root.iconIndex, name) ? root.iconIndex[name] : ""
-      return path ? Util.fileUrl(path) + (path.indexOf(root.userIconsPath) === 0 ? "?theme=" + revision : "") : ""
+      return path ? Util.fileUrl(path) + (redrawn(path) ? "?theme=" + revision : "") : ""
     }
     function lookup(name) {
       var value = String(name || "")
@@ -107,6 +117,43 @@ Item {
       if (resolved.length > 0) return resolved
     }
     return indexedUrl("application-x-executable") || Quickshell.iconPath("application-x-executable", true)
+  }
+
+  // Whether the icon set in use drew this icon, which is linked in by name.
+  function iconDrawn(path) {
+    var links = root.userIconsPath + "hicolor/scalable/apps/"
+    return path.indexOf(links) === 0 && iconMatcher.drawn[path.slice(links.length).replace(/\.svg$/, "")] === true
+  }
+
+  // Whether an icon, as iconSource() answers it, can be matched to the set.
+  function iconMatchable(source) {
+    if (!iconMatcher.active || !source) return false
+    return source.indexOf("file://") !== 0 || !root.iconDrawn(decodeURIComponent(source.slice(7).split("?")[0]))
+  }
+
+  // Whether an app's icon is to be, which it is unless the user left it alone.
+  function iconMatched(source, desktopId) {
+    return root.iconMatchable(source) && iconMatcher.skips[root.normalizeDesktopId(desktopId)] !== true
+  }
+
+  function setIconMatched(desktopId, matched) {
+    Util.execArgv([root.anarchyPath + "/bin/anarchy-icons-match", matched ? "unskip" : "skip", root.normalizeDesktopId(desktopId)])
+  }
+
+  function findUnstudiedIcons() {
+    if (!iconMatcher.active) {
+      root.unstudiedIcons = []
+      return
+    }
+    var seen = {}
+    root.unstudiedIcons = root.sortedEntries("").map(function(row) {
+      var source = root.iconSource(row.entry.icon)
+      return root.iconMatched(source, row.entry.id) ? source : ""
+    }).filter(function(source) {
+      if (source === "" || seen[source] || iconMatcher.known(source)) return false
+      seen[source] = true
+      return true
+    })
   }
 
   // The shell may start before first-install packages have finished placing
@@ -183,6 +230,20 @@ Item {
       running: true
     })
   }
+
+  IconMatch {
+    id: iconMatcher
+    onActiveChanged: unstudiedDebounce.restart()
+    onSkipsChanged: unstudiedDebounce.restart()
+  }
+
+  Timer {
+    id: unstudiedDebounce
+    interval: 1500
+    onTriggered: root.findUnstudiedIcons()
+  }
+  onAppsChanged: if (iconMatcher.active) unstudiedDebounce.restart()
+  onIconIndexChanged: if (iconMatcher.active) unstudiedDebounce.restart()
 
   Component {
     id: removal

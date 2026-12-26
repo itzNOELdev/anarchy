@@ -14,6 +14,9 @@ DEST=/usr/share/anarchy
 install -d "$DEST"
 cp -a "$SRC"/{bin,default,shell,themes,icons,config,applications,manual} "$DEST/"
 install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,anarchy-logo.svg} "$DEST/"
+# Qt draws compiled shaders only.
+shader="$DEST/shell/Ui/shaders/match-icon.frag"
+/usr/lib64/qt6/bin/qsb --glsl "300 es,330" -o "$shader.qsb" "$shader"
 # The /usr/bin/anarchy router stub ships in system_files (the overlay copy
 # in the Containerfile places it there, after this script runs): it starts
 # the router in its installed bin directory so it can discover its commands,

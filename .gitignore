@@ -6,3 +6,6 @@ __pycache__/
 .claude/
 
 *-session-export*.md
+
+# Shaders, compiled for the image and by a checkout's own shell
+*.qsb

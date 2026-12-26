@@ -344,6 +344,11 @@ Item {
     return Quickshell.iconPath("application-x-executable", true)
   }
 
+  function iconMatchedFor(item) {
+    var entry = entryFor(item)
+    return !!item && !!root.appLibrary && root.appLibrary.iconMatched(iconFor(item), entry ? entry.id : item.key)
+  }
+
   // Whether an app can be handed files to open: its command says where they go.
   function opensFiles(item) {
     var entry = entryFor(item)

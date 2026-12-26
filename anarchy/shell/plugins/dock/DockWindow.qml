@@ -1212,6 +1212,7 @@ PanelWindow {
       width: window.iconSize
       height: window.iconSize
       source: window.dock && appSlot.modelData ? window.dock.iconFor(appSlot.modelData) : ""
+      matched: !!window.dock && window.dock.iconMatchedFor(appSlot.modelData)
       opacity: appSlot.launching ? appSlot.pulse : appSlot.lifted && window.removing ? 0.6 : 1
       transform: Translate { x: appSlot.offset.x; y: appSlot.offset.y }
       scale: appSlot.lifted ? 1.15 : appSlot.iconScale
@@ -1323,43 +1324,45 @@ PanelWindow {
   component AppIcon: Item {
     id: appIcon
 
-    property url source
+    property string source
+    // Drawn in the theme's colors, for an app the icon set has no icon for.
+    property bool matched: false
+    readonly property var matcher: window.dock && window.dock.appLibrary ? window.dock.appLibrary.iconMatcher : null
 
     function reveal() {
-      if (current.status !== Image.Loading && previous.source.toString() !== "") fadeIn.restart()
+      if (current.status !== Image.Loading && previous.source !== "") fadeIn.restart()
     }
 
     onSourceChanged: {
       fadeIn.stop()
       // Set while the current image still holds it, so it comes from the
       // cache. One still loading leaves the icon on screen where it is.
-      if (current.status === Image.Ready) previous.source = current.source
-      current.opacity = previous.source.toString() !== "" ? 0 : 1
+      if (current.status === Image.Ready) {
+        previous.matched = current.matched
+        previous.source = current.source
+      }
+      current.opacity = previous.source !== "" ? 0 : 1
       current.source = appIcon.source
       appIcon.reveal()
     }
     Component.onCompleted: current.source = appIcon.source
 
-    Image {
+    MatchedIcon {
       id: previous
       anchors.fill: parent
-      sourceSize: current.sourceSize
-      fillMode: Image.PreserveAspectFit
-      asynchronous: true
-      smooth: true
+      matcher: appIcon.matcher
+      side: current.side
       mipmap: true
     }
 
-    Image {
+    MatchedIcon {
       id: current
       anchors.fill: parent
+      matcher: appIcon.matcher
+      matched: appIcon.matched
       // As fine as this screen draws it at the largest it grows to, in steps, so
       // that trying out sizes seldom loads it again.
-      readonly property int fine: window.iconSize * Math.max(2, Math.ceil(window.peak * Screen.devicePixelRatio * 2) / 2)
-      sourceSize: Qt.size(fine, fine)
-      fillMode: Image.PreserveAspectFit
-      asynchronous: true
-      smooth: true
+      side: window.iconSize * Math.max(2, Math.ceil(window.peak * Screen.devicePixelRatio * 2) / 2)
       mipmap: true
       onStatusChanged: appIcon.reveal()
     }
@@ -1372,6 +1375,37 @@ PanelWindow {
       duration: Style.duration(250)
       easing.type: Easing.OutCubic
       onFinished: previous.source = ""
+    }
+  }
+
+  // Studies the launcher's icons one by one ahead of its first opening, in the
+  // first screen's dock: reading an icon takes a window to do it in.
+  Loader {
+    id: ahead
+    readonly property var library: window.dock ? window.dock.appLibrary : null
+    readonly property var icons: library ? library.unstudiedIcons : []
+    active: icons.length > 0 && !!window.screen && window.screen.name === Quickshell.screens[0].name
+    sourceComponent: IconReader {
+      id: reader
+      property int next: 0
+      matcher: ahead.library.iconMatcher
+      source: ahead.icons[Math.min(next, ahead.icons.length - 1)] || ""
+      Connections {
+        target: reader.matcher
+        function onStudied(source) {
+          if (source === reader.source) breath.start()
+        }
+      }
+      // Each takes most of a frame, so whatever is moving gets a few frames to
+      // itself between two.
+      Timer {
+        id: breath
+        interval: 50
+        onTriggered: {
+          if (reader.next < ahead.icons.length - 1) reader.next++
+          else ahead.library.unstudiedIcons = []
+        }
+      }
     }
   }
 
@@ -1449,6 +1483,8 @@ PanelWindow {
           width: window.vertical ? Style.space(168) : previews.side
           height: window.vertical ? previews.side : Style.space(124)
           icon: window.dock && previews.slot ? window.dock.iconFor(previews.slot.modelData) : ""
+          matched: !!window.dock && !!previews.slot && window.dock.iconMatchedFor(previews.slot.modelData)
+          matcher: window.dock && window.dock.appLibrary ? window.dock.appLibrary.iconMatcher : null
           onPicked: {
             window.endHover()
             window.dock.bringForward(modelData)
@@ -1484,7 +1520,9 @@ PanelWindow {
     transformOrigin: window.position === "top" ? Item.Top
       : window.position === "left" ? Item.Left
       : window.position === "right" ? Item.Right : Item.Bottom
-    width: Math.max(Style.space(140), menuColumn.implicitWidth, emptyQuestion.visible ? emptyQuestion.implicitWidth : 0) + padding * 2
+    // The rows fill the menu, so what they need is asked of their labels.
+    readonly property real rowsWidth: menuColumn.children.reduce((widest, row) => row.visible && row.contentWidth ? Math.max(widest, row.contentWidth) : widest, 0)
+    width: Math.max(Style.space(140), Math.ceil(rowsWidth), emptyQuestion.visible ? emptyQuestion.implicitWidth : 0) + padding * 2
     height: menuColumn.implicitHeight + padding * 2
     x: window.popupX(window.menuSlot, menu)
     y: window.popupY(window.menuSlot, menu)
@@ -1634,6 +1672,15 @@ PanelWindow {
         text: menu.item && menu.item.pinned ? Commons.I18n.t("dock.removeFromDock") : Commons.I18n.t("dock.keepInDock")
         onTriggered: {
           window.dock.setPinned(menu.item.key, !menu.item.pinned)
+          window.closeMenu()
+        }
+      }
+
+      PopupMenuRow {
+        visible: menu.hasEntry && !!window.dock.appLibrary && window.dock.appLibrary.iconMatchable(window.dock.iconFor(menu.item))
+        text: window.dock && window.dock.iconMatchedFor(menu.item) ? Commons.I18n.t("dock.keepOriginalIcon") : Commons.I18n.t("dock.matchIcon")
+        onTriggered: {
+          window.dock.appLibrary.setIconMatched(menu.item.key, !window.dock.iconMatchedFor(menu.item))
           window.closeMenu()
         }
       }

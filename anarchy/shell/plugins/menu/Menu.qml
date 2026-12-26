@@ -142,7 +142,7 @@ Item {
   property int dividerHeight: Style.space(17)
   property bool searchDivider: false
   property int layoutSerial: 0
-  readonly property var menuWidths: ({ "trigger.capture.screenrecord": 520, "appearance.font": 520, "update.kernel": 520, "setup.security.ssh": 360 })
+  readonly property var menuWidths: ({ "appearance": 320, "trigger.capture.screenrecord": 520, "appearance.font": 520, "update.kernel": 520, "setup.security.ssh": 360 })
   property int cardWidth: Math.min(Style.space(root.dmenuActive ? root.dmenuWidth : (root.menuWidths[root.activeMenu] || 300)), panel.width - Style.gapsOut * 2)
   // Once frozen, the card keeps its size whatever a search or a submenu holds.
   property int visibleRowsHeight: panel.frozenRowsHeight >= 0 ? panel.frozenRowsHeight
@@ -1755,18 +1755,18 @@ Item {
                 }
               }
 
-              Image {
+              MatchedIcon {
                 id: appIconImage
                 visible: row.isApp
                 width: Style.font.iconLarge
                 height: Style.font.iconLarge
-                fillMode: Image.PreserveAspectFit
                 // Decode at physical pixels — a logical-size decode leaves
                 // PNG icons upscaled and blurry on HiDPI displays.
-                sourceSize.width: width * Screen.devicePixelRatio
-                sourceSize.height: height * Screen.devicePixelRatio
+                side: Math.ceil(width * Screen.devicePixelRatio)
                 source: row.isApp && root.appLibrary ? root.appLibrary.iconSource(row.appIcon) : ""
-                asynchronous: true
+                // A menu of the user's own gets a library without these.
+                matcher: row.isApp && root.appLibrary && root.appLibrary.iconMatcher ? root.appLibrary.iconMatcher : null
+                matched: !!matcher && root.appLibrary.iconMatched(source, row.appId)
                 anchors.left: parent.left
                 anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8) + (Style.space(36) - width) / 2
                 y: contentColumn.y + labelText.y + (labelText.height - height) / 2
@@ -1813,11 +1813,11 @@ Item {
 
               Row {
                 id: trail
-                width: switchBox.visible ? switchBox.width : Style.space(14)
+                width: switchBox.visible ? switchBox.width + (switchFlask.visible ? switchFlask.width + spacing : 0) : Style.space(14)
                 anchors.right: parent.right
                 anchors.rightMargin: root.rowReservedBorderRight + Style.space(switchBox.visible ? 12 : 8)
                 y: contentColumn.y + labelText.y + (labelText.height - height) / 2
-                spacing: 0
+                spacing: switchFlask.visible ? Style.space(8) : 0
 
                 Text {
                   textFormat: Text.PlainText
@@ -1825,6 +1825,19 @@ Item {
                   text: row.childCount
                   color: root.foreground
                   opacity: 0.45
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
+                  anchors.verticalCenter: parent.verticalCenter
+                }
+
+                // The flask an experimental row has, beside its switch.
+                Text {
+                  id: switchFlask
+                  visible: row.experimental && switchBox.visible
+                  textFormat: Text.PlainText
+                  text: "󰂓"
+                  color: row.hasCursor ? root.selectedText : root.foreground
+                  opacity: 0.6
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.body
                   anchors.verticalCenter: parent.verticalCenter

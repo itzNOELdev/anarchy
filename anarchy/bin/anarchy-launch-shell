@@ -114,6 +114,13 @@ trap stop HUP INT TERM
 # during login while Hyprland holds the adopted boot splash frame via
 # misc:startup_hold_layer until the shell maps its overlay.
 
+# The image comes with its shader compiled; a linked checkout compiles its own.
+# Without it the shell only leaves app icons unmatched.
+shader="$ANARCHY_PATH/shell/Ui/shaders/match-icon.frag"
+if [[ $shader -nt $shader.qsb && -w ${shader%/*} ]]; then
+  /usr/lib64/qt6/bin/qsb --glsl "300 es,330" -o "$shader.qsb" "$shader" >/dev/null 2>&1 || true
+fi
+
 attempts=0
 window_started=$SECONDS
 
