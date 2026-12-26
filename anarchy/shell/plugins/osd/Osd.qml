@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "OsdModel.js" as OsdModel
+import "../notifications/Delivery.js" as Delivery
 
 Item {
   id: root
@@ -105,14 +106,15 @@ Item {
 
   TextMetrics {
     id: iconMetrics
-    font.family: Style.font.family
+    font.family: Delivery.anarchyGlyph(root.icon) ? "anarchy" : Style.font.family
     font.pixelSize: Style.font.displayLarge
     text: root.icon
   }
 
   TextMetrics {
     id: widestIconMetrics
-    font: iconMetrics.font
+    font.family: Style.font.family
+    font.pixelSize: Style.font.displayLarge
     text: OsdModel.widestIcon
   }
 
