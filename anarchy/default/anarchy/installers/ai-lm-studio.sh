@@ -24,6 +24,7 @@ install_appimage() {
 Name=LM Studio
 Comment=Discover, download, and run local LLMs
 Exec="$APPIMAGE" %U
+Icon=lm-studio
 TryExec=$APPIMAGE
 Terminal=false
 Type=Application
