@@ -1,0 +1,5 @@
+# The same case as anarchy-theme-browser: a theme switch repaints Edge with no
+# terminal to carry a password prompt. The grant covers two colors and nothing
+# else; the helper builds the theme from them itself, so no file of the caller's
+# reaches Edge.
+%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-edge-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]

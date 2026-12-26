@@ -6,7 +6,6 @@
 BROWSER_POLICY_MANAGED_DIRS=(
   /etc/chromium/policies/managed
   /etc/opt/chrome/policies/managed
-  /etc/opt/edge/policies/managed
   /etc/brave/policies/managed
 )
 

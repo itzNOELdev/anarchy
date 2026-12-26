@@ -29,7 +29,7 @@
     "name": "Edge",
     "manager": "flatpak",
     "ref": "com.microsoft.Edge",
-    "setup": ["anarchy-theme-set-browser"],
+    "setup": ["anarchy-theme-set-edge"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },

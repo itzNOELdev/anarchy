@@ -68,7 +68,7 @@ for tool in awk base64 basename cat chmod cksum cmp cp cut date dirname env find
   ln -s "$path" "$tools_bin/$tool"
 done
 
-for name in hyprctl anarchy-shell pkill killall anarchy-theme-set-browser-policy \
+for name in hyprctl anarchy-shell pkill killall anarchy-theme-set-browser-policy anarchy-theme-set-edge-policy \
   anarchy-theme-set-splash-colors anarchy-theme-set-herdr-machines anarchy-theme-bg-cache anarchy-hook; do
   stub "$name"
 done

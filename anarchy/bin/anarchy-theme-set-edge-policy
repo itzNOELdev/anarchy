@@ -1,0 +1,141 @@
+#!/bin/bash
+
+# anarchy:summary=Build Edge a theme from two colors and have its policy install it
+# anarchy:args=<background rrggbb> <foreground rrggbb>
+# anarchy:hidden=true
+
+set -euo pipefail
+
+# See anarchy-theme-set-browser-policy: root must not resolve a helper from the
+# caller's PATH, which a dev link puts a user-writable checkout in.
+if (( EUID == 0 )); then
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+fi
+
+# The path etc/sudoers.d/anarchy-theme-edge names.
+PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-theme-set-edge-policy
+EDGE_DIR=/etc/opt/edge
+
+if (( $# != 2 )) || [[ ! $1 =~ ^[0-9a-f]{6}$ || ! $2 =~ ^[0-9a-f]{6}$ ]]; then
+  echo "Usage: anarchy-theme-set-edge-policy <background rrggbb> <foreground rrggbb>" >&2
+  exit 1
+fi
+
+# True when sudo would run this exact command without stopping for a password;
+# anarchy-theme-set-browser-policy explains the check.
+sudo_grants_passwordless() {
+  sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
+}
+
+if (( EUID != 0 )); then
+  if [[ -t 0 ]] || sudo_grants_passwordless "$@"; then
+    exec sudo "$PACKAGED_PATH" "$@"
+  else
+    exec pkexec "$PACKAGED_PATH" "$@"
+  fi
+fi
+
+for dir in "$EDGE_DIR" "$EDGE_DIR/policies" "$EDGE_DIR/policies/managed"; do
+  [[ -d $dir && ! -L $dir ]] || exit 0
+done
+
+# Edge has no color in its policy, but the policy can install a theme while Edge
+# is open. Edge installs whatever the policy points at, so the files must stay
+# where only root can write. The key is thrown away: Edge knows a theme by its
+# key, so a new one each time is what makes it take the new colors at once.
+/usr/bin/python3 -I - "$EDGE_DIR" "$1" "$2" <<'PY'
+import hashlib, io, json, os, shutil, struct, subprocess, sys, tempfile, zipfile
+
+edge_dir, background, foreground = sys.argv[1:]
+theme_dir = os.path.join(edge_dir, "theme")
+# Edge's Flatpak sees the system's /etc here.
+seen_at = "file:///run/host/etc/opt/edge/theme"
+
+
+def rgb(color):
+    return [int(color[i : i + 2], 16) for i in (0, 2, 4)]
+
+
+def mix(amount):
+    return [round(b + (f - b) * amount) for b, f in zip(rgb(background), rgb(foreground))]
+
+
+def openssl(*args, data=None):
+    return subprocess.run(["/usr/bin/openssl", *args], input=data, check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
+
+
+def field(number, value):
+    def varint(n):
+        out = b""
+        while n > 127:
+            out, n = out + bytes([n & 127 | 128]), n >> 7
+        return out + bytes([n])
+
+    return varint(number << 3 | 2) + varint(len(value)) + value
+
+
+def write(path, data):
+    staged = path + ".new"
+    if os.path.lexists(staged):
+        os.unlink(staged)
+    with open(staged, "xb") as file:
+        file.write(data)
+        os.fchmod(file.fileno(), 0o644)
+    if os.path.isdir(path) and not os.path.islink(path):
+        shutil.rmtree(path)
+    os.replace(staged, path)
+
+
+text, bar = rgb(foreground), mix(0.1)
+manifest = {
+    "manifest_version": 3,
+    "name": "Anarchy",
+    "version": "1.0",
+    "theme": {
+        "colors": {
+            "frame": rgb(background),
+            "frame_inactive": rgb(background),
+            "toolbar": bar,
+            "tab_text": text,
+            "tab_background_text": text,
+            "bookmark_text": text,
+            "toolbar_button_icon": text,
+            "omnibox_background": rgb(background),
+            "omnibox_text": text,
+            "ntp_background": rgb(background),
+            "ntp_text": text,
+        }
+    },
+}
+packed = io.BytesIO()
+with zipfile.ZipFile(packed, "w") as archive:
+    archive.writestr("manifest.json", json.dumps(manifest))
+
+# The CRX3 format: a signed header in front of the zip.
+with tempfile.TemporaryDirectory() as scratch:
+    key = os.path.join(scratch, "key.pem")
+    openssl("genrsa", "-out", key, "2048")
+    public = openssl("rsa", "-in", key, "-pubout", "-outform", "DER")
+    digest = hashlib.sha256(public).digest()[:16]
+    signed = field(1, digest)
+    signature = openssl("dgst", "-sha256", "-sign", key, data=b"CRX3 SignedData\0" + struct.pack("<I", len(signed)) + signed + packed.getvalue())
+header = field(2, field(1, public) + field(2, signature)) + field(10000, signed)
+theme_id = "".join(chr(ord("a") + int(digit, 16)) for digit in digest.hex())
+
+if os.path.islink(theme_dir):
+    os.unlink(theme_dir)
+os.makedirs(theme_dir, exist_ok=True)
+os.chmod(theme_dir, 0o755)
+write(f"{theme_dir}/theme.crx", b"Cr24" + struct.pack("<II", 3, len(header)) + header + packed.getvalue())
+write(
+    f"{theme_dir}/theme.xml",
+    f"""<?xml version='1.0' encoding='UTF-8'?>
+<gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>
+  <app appid='{theme_id}'><updatecheck codebase='{seen_at}/theme.crx' version='1.0'/></app>
+</gupdate>
+""".encode(),
+)
+write(f"{edge_dir}/policies/managed/theme.json", json.dumps({"ExtensionInstallForcelist": [f"{theme_id};{seen_at}/theme.xml"]}).encode() + b"\n")
+# Last, so a build that stopped partway is done again.
+write(f"{theme_dir}/colors", f"{background} {foreground}\n".encode())
+PY

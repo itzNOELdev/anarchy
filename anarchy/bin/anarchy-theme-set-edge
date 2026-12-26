@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# anarchy:summary=Apply the current theme to Edge
+# anarchy:hidden=true
+
+source "$ANARCHY_PATH/default/helpers/browser-policy.sh"
+
+THEME_DIR="$HOME/.local/state/anarchy/current/theme"
+BUILT_COLORS="${ANARCHY_EDGE_THEME_COLORS:-/etc/opt/edge/theme/colors}"
+
+[[ -d $HOME/.local/share/flatpak/app/com.microsoft.Edge || -d /var/lib/flatpak/app/com.microsoft.Edge ]] || exit 0
+
+background=$(browser_policy_theme_hex "$(cat "$THEME_DIR/chromium.theme" 2>/dev/null)")
+foreground=$(anarchy-theme-color --file "$THEME_DIR/colors.toml" foreground 2>/dev/null)
+foreground=${foreground,,}
+[[ $foreground =~ ^#[0-9a-f]{6}$ ]] || foreground="#ffffff"
+colors="${background#\#} ${foreground#\#}"
+
+# Edge shows a bar for each theme it installs, so the same one isn't built twice.
+[[ $(cat "$BUILT_COLORS" 2>/dev/null) == "$colors" ]] && exit 0
+
+anarchy-theme-set-edge-policy "${background#\#}" "${foreground#\#}" || exit 1
+
+if flatpak ps --columns=application 2>/dev/null | grep -Fxq com.microsoft.Edge; then
+  timeout 10 flatpak run com.microsoft.Edge --refresh-platform-policy --no-startup-window &>/dev/null
+fi
+
+exit 0

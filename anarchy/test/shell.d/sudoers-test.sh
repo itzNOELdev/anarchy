@@ -24,6 +24,7 @@ declare -A expected=(
   [anarchy-sudo-no-lecture]='Defaults lecture=never'
   [anarchy-sudo-timeout]='Defaults timestamp_timeout=10'
   [anarchy-theme-browser]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+  [anarchy-theme-edge]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-edge-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
   [anarchy-theme-set-splash-scale]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-splash-scale ""'
   [anarchy-theme-splash]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-theme-set-splash-colors [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
   [anarchy-update-image]='%wheel ALL=(root) NOPASSWD: /usr/bin/bootc upgrade, /usr/bin/bootc status --format json'
@@ -197,10 +198,10 @@ SH
   # directory symlink and a browser that is not installed are left alone.
   etc=$(scratch_etc browser)
   mkdir -p "$etc/chromium/policies/managed/color.json/nested" "$etc/brave/policies/managed" \
-    "$etc/opt/edge/policies" "$test_tmp/attacker"
+    "$etc/opt/chrome/policies" "$test_tmp/attacker"
   printf 'original\n' >"$test_tmp/pwn"
   ln -s "$test_tmp/pwn" "$etc/brave/policies/managed/color.json"
-  ln -s "$test_tmp/attacker" "$etc/opt/edge/policies/managed"
+  ln -s "$test_tmp/attacker" "$etc/opt/chrome/policies/managed"
   as_root "$etc" "$ROOT/bin/anarchy-theme-set-browser-policy" 1c2027 </dev/null >/dev/null 2>&1 ||
     fail "root anarchy-theme-set-browser-policy writes the policy directories"
   assert_trusted_path anarchy-theme-set-browser-policy
@@ -218,8 +219,40 @@ SH
   etc=$(scratch_etc browser-absent)
   mkdir -p "$etc/chromium/policies"
   as_root "$etc" "$ROOT/bin/anarchy-theme-set-browser-policy" 1c2027 </dev/null >/dev/null 2>&1 || true
-  [[ ! -e $etc/opt/edge && ! -e $etc/brave ]] ||
+  [[ ! -e $etc/opt/chrome && ! -e $etc/brave ]] ||
     fail "root anarchy-theme-set-browser-policy does not create a policy root for a browser that is not installed"
+
+  # Edge installs whatever its policy names, so the theme must be a real file in
+  # /etc even where links were planted, and its id must be the key's: Edge
+  # refuses a theme that isn't.
+  etc=$(scratch_etc edge)
+  mkdir -p "$etc/opt/edge/policies/managed" "$test_tmp/edge-attacker"
+  ln -s "$test_tmp/edge-attacker" "$etc/opt/edge/theme"
+  ln -s "$test_tmp/pwn" "$etc/opt/edge/policies/managed/theme.json"
+  as_root "$etc" "$ROOT/bin/anarchy-theme-set-edge-policy" 1a1b26 a9b1d6 </dev/null >/dev/null 2>&1 ||
+    fail "root anarchy-theme-set-edge-policy builds the theme"
+  assert_trusted_path anarchy-theme-set-edge-policy
+  [[ $(<"$test_tmp/pwn") == "original" && -z $(ls -A "$test_tmp/edge-attacker") ]] ||
+    fail "root anarchy-theme-set-edge-policy does not write through planted links"
+  python3 - "$etc/opt/edge" <<'PY' || fail "Edge's policy names the theme by its signing key, in the theme's colors"
+import hashlib, io, json, struct, sys, zipfile
+edge = sys.argv[1]
+data = open(f"{edge}/theme/theme.crx", "rb").read()
+magic, version, size = struct.unpack("<4sII", data[:12])
+header, packed = data[12 : 12 + size], data[12 + size :]
+start = header.index(b"\x30\x82")
+public = header[start : start + 4 + struct.unpack(">H", header[start + 2 : start + 4])[0]]
+theme_id = "".join(chr(97 + int(c, 16)) for c in hashlib.sha256(public).hexdigest()[:32])
+policy = json.load(open(f"{edge}/policies/managed/theme.json"))["ExtensionInstallForcelist"]
+colors = json.loads(zipfile.ZipFile(io.BytesIO(packed)).read("manifest.json"))["theme"]["colors"]
+assert (magic, version) == (b"Cr24", 3)
+assert policy == [f"{theme_id};file:///run/host/etc/opt/edge/theme/theme.xml"]
+assert f"appid='{theme_id}'" in open(f"{edge}/theme/theme.xml").read()
+assert colors["frame"] == [26, 27, 38] and colors["tab_text"] == [169, 177, 214]
+PY
+  etc=$(scratch_etc edge-absent)
+  as_root "$etc" "$ROOT/bin/anarchy-theme-set-edge-policy" 1a1b26 a9b1d6 </dev/null >/dev/null 2>&1 || true
+  [[ ! -e $etc/opt ]] || fail "root anarchy-theme-set-edge-policy does not create Edge's policy folder"
 
   pass "root helpers resolve system tools from a trusted PATH and honor no caller overrides"
 else
@@ -350,6 +383,11 @@ for bad in "" 1C2027 abc12 abc1234 1c202g ../../etc/passwd "1c2027 1c2027" '$(id
   expect_rejected anarchy-theme-browser anarchy-theme-set-browser-policy "$bad"
 done
 expect_rejected anarchy-theme-browser anarchy-theme-set-browser-policy 1c2027 ffffff
+for bad in "" 1a1b26 "1a1b26 a9b1d6" "1a1b26;id"; do
+  expect_rejected anarchy-theme-edge anarchy-theme-set-edge-policy "$bad"
+done
+expect_rejected anarchy-theme-edge anarchy-theme-set-edge-policy 1a1b26 A9B1D6
+expect_rejected anarchy-theme-edge anarchy-theme-set-edge-policy 1a1b26 a9b1d6 ffffff
 for bad in Quad9 "Cloudflare;id" "Cloudflare Google"; do
   expect_rejected anarchy-dns anarchy-dns "$bad"
 done

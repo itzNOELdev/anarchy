@@ -587,6 +587,7 @@ other_theme_commands=(
   anarchy-theme-set-t3code
   anarchy-theme-set-herdr-app
   anarchy-theme-set-browser
+  anarchy-theme-set-edge
   anarchy-theme-set-firefox
   anarchy-theme-set-splash
   anarchy-theme-set-vscode
