@@ -74,6 +74,7 @@ case $installer in
     case $software_id in
     chromium) command=chromium ;;
     brave) command=brave ;;
+    brave-origin) command=brave-origin ;;
     edge) command=microsoft-edge-stable ;;
     firefox) command=firefox ;;
     zen) command=zen-browser ;;
@@ -146,6 +147,7 @@ assert_missing_opens_installer() {
 browser_cases=(
   'chromium chromium software:chromium'
   'brave brave software:brave'
+  'brave-origin brave-origin software:brave-origin'
   'edge microsoft-edge-stable software:edge'
   'firefox firefox software:firefox'
   'zen zen-browser software:zen'
@@ -189,20 +191,18 @@ for entry in "${browser_cases[@]}"; do
 done
 pass "browser defaults install every missing browser before selection"
 
-for image_browser in helium brave-origin; do
-  : >"$install_log"
-  : >"$terminal_log"
-  : >"$installed_dir/$image_browser"
-  anarchy-default-browser "$image_browser"
-  [[ $(anarchy-default-browser) == "$image_browser" ]] || fail "$image_browser becomes default when packaged"
-  [[ ! -s $install_log && ! -s $terminal_log ]] || fail "$image_browser skips package installation"
-  rm -f "$installed_dir/$image_browser"
-  if anarchy-default-browser "$image_browser" >/dev/null 2>&1; then
-    fail "$image_browser errors cleanly when its image binary is missing"
-  fi
-  : >"$installed_dir/$image_browser"
-done
-pass "image-owned default browsers select packaged binaries and reject missing ones"
+: >"$install_log"
+: >"$terminal_log"
+: >"$installed_dir/helium"
+anarchy-default-browser "helium"
+[[ $(anarchy-default-browser) == "helium" ]] || fail "helium becomes default when packaged"
+[[ ! -s $install_log && ! -s $terminal_log ]] || fail "helium skips package installation"
+rm -f "$installed_dir/helium"
+if anarchy-default-browser "helium" >/dev/null 2>&1; then
+  fail "helium errors cleanly when its image binary is missing"
+fi
+: >"$installed_dir/helium"
+pass "the image's own browser is selected without installing and rejected when missing"
 
 anarchy-default-browser zen
 rm -f "$installed_dir/chromium"

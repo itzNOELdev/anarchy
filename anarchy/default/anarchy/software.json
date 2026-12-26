@@ -25,6 +25,16 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "brave-origin",
+    "name": "Brave Origin",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.brave.Origin",
+    "setup": ["anarchy-theme-set-browser"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "edge",
     "name": "Edge",
     "manager": "flatpak",

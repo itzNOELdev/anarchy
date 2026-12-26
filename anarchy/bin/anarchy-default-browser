@@ -14,7 +14,7 @@ if (($# == 0)); then
   current_browser=$(anarchy-cmd-default-browser)
   case "$current_browser" in
   helium.desktop) echo "helium" ;;
-  brave-origin.desktop) echo "brave-origin" ;;
+  brave-origin.desktop | com.brave.Origin.desktop) echo "brave-origin" ;;
   chromium.desktop | org.chromium.Chromium.desktop) echo "chromium" ;;
   google-chrome.desktop | com.google.Chrome.desktop) echo "chrome" ;;
   brave-browser.desktop | com.brave.Browser.desktop) echo "brave" ;;
@@ -31,7 +31,7 @@ flatpak_id=""
 image_browser=false
 case "$1" in
 helium) browser="helium"; command="helium"; desktop_id="helium.desktop"; name="Helium"; glyph=󰖟; image_browser=true ;;
-brave-origin) browser="brave-origin"; command="brave-origin"; desktop_id="brave-origin.desktop"; name="Brave Origin"; glyph=󰖟; image_browser=true ;;
+brave-origin) browser="brave-origin"; command="brave-origin"; flatpak_id="com.brave.Origin"; desktop_id="com.brave.Origin.desktop"; name="Brave Origin"; glyph=󰖟 ;;
 chromium) browser="chromium"; command="chromium"; flatpak_id="org.chromium.Chromium"; desktop_id="org.chromium.Chromium.desktop"; name="Chromium"; glyph= ;;
 chrome) browser="chrome"; command="google-chrome-stable"; flatpak_id="com.google.Chrome"; desktop_id="com.google.Chrome.desktop"; name="Google Chrome"; glyph= ;;
 brave) browser="brave"; command="brave"; flatpak_id="com.brave.Browser"; desktop_id="com.brave.Browser.desktop"; name="Brave"; glyph=󰖟 ;;
@@ -64,12 +64,9 @@ if ! browser_installed; then
   else
     anarchy-software install "$browser" || exit 1
   fi
-elif [[ $browser == "brave-origin" ]] && ! anarchy-install-browser-extensions --check "$browser"; then
+elif [[ $browser == "chromium" || $browser == "brave" || $browser == "brave-origin" || $browser == "edge" ]] && ! anarchy-cmd-missing "$command" && ! anarchy-install-browser-extensions --check "$browser"; then
   # The bundled extensions reach each browser through copies taken at setup,
   # which go stale when an extension or its id changes.
-  [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
-  anarchy-install-browser-extensions "$browser" || exit 1
-elif [[ $browser == "chromium" || $browser == "brave" || $browser == "edge" ]] && ! anarchy-cmd-missing "$command" && ! anarchy-install-browser-extensions --check "$browser"; then
   [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
   anarchy-install-browser-extensions "$browser" || exit 1
 fi

@@ -2,11 +2,11 @@
 
 Anarchy ships with [Helium](https://helium.computer/) as the default browser. `Super + Shift + Return` (or `Super + Shift + B`) opens Helium, and `Super + Shift + Alt + B` opens a private window. Web pages and [web apps](19-web-apps.md) follow your Chromium-family managed policies and extensions when running in Chromium-based browsers.
 
-If you prefer another browser, open _Install > Browser_ in the Anarchy menu (`Super + Space`) to install Chromium, Google Chrome, Edge, Brave, Firefox, [Zen](https://zen-browser.app/), or [Ladybird](https://ladybird.org/) via Flatpak.
+If you prefer another browser, open _Install > Browser_ in the Anarchy menu (`Super + Space`) to install Chromium, Google Chrome, Edge, Brave, Brave Origin, Firefox, [Zen](https://zen-browser.app/), or [Ladybird](https://ladybird.org/) via Flatpak.
 
 ## Making one the default
 
-Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Defaults > Browser_ and pick one (Helium, Chromium, Google Chrome, Brave, Edge, Firefox, Zen, or Ladybird), or run:
+Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Defaults > Browser_ and pick one (Helium, Chromium, Google Chrome, Brave, Brave Origin, Edge, Firefox, Zen, or Ladybird), or run:
 
 ```bash
 anarchy default browser firefox
@@ -26,13 +26,17 @@ Helium, Chromium, Edge, and Brave work with Anarchy's Chromium-family extensions
 
 ## Themes
 
-Helium, Google Chrome, Chromium, Edge, Brave, Firefox and Zen change colour with your theme right away. Edge shows a bar saying it installed a theme, which you can close. Ladybird only follows light and dark.
+Helium, Google Chrome, Chromium, Edge, Brave, Brave Origin, Firefox and Zen change colour with your theme right away. Edge shows a bar saying it installed a theme, which you can close. Ladybird only follows light and dark.
 
 A theme you pick in Firefox, or a colour you give a Zen space, stays as you set it. To keep Anarchy's colours out of either one, run `anarchy toggle skip-firefox-theme-changes` or `anarchy toggle skip-zen-theme-changes`, then switch themes.
 
 ## Google Chrome
 
 Google Chrome can run your web apps. It only takes extensions from its own store, so it gets none of the ones above.
+
+## Brave Origin
+
+Brave Origin is a pared-down Brave: the same ad and tracker blocking, with most of the other features removed. It's free on Linux, and asks once when you first open it. It comes from [FlatPark](https://flatpark.org/), a young, community-run Flatpak source, so it's marked experimental. It can run your web apps, but doesn't get the extensions above.
 
 ## Firefox and Zen
 
@@ -44,4 +48,4 @@ Ladybird is an experimental browser written from scratch, installed via Flatpak 
 
 ## Removing optional browsers
 
-Any browser installed via _Install > Browser_ (Chromium, Google Chrome, Brave, Edge, Firefox, Zen, Ladybird) can be removed under _Remove > Browser_ (`anarchy software remove <id>`). Helium is part of the OS image and stays.
+Any browser installed via _Install > Browser_ (Chromium, Google Chrome, Brave, Brave Origin, Edge, Firefox, Zen, Ladybird) can be removed under _Remove > Browser_ (`anarchy software remove <id>`). Helium is part of the OS image and stays.

@@ -25,7 +25,7 @@ out="$DEST/image-software.json"
 
 # Catalog id -> RPM names that are the same app under a divergent name.
 declare -A aliases=(
-  [brave]="brave-origin brave-origin-bin"
+  [brave-origin]="brave-origin-bin"
   [zed]="zed zed-editor"
 )
 

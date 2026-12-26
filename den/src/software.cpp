@@ -212,6 +212,7 @@ QVariant Store::listSoftware() {
 namespace {
 const QHash<QString, QString> kBrowserFlatpaks{
     {"chromium", "org.chromium.Chromium"}, {"chrome", "com.google.Chrome"}, {"brave", "com.brave.Browser"},
+    {"brave-origin", "com.brave.Origin"},
     {"edge", "com.microsoft.Edge"}, {"firefox", "org.mozilla.firefox"}, {"zen", "app.zen_browser.zen"},
     {"ladybird", "org.ladybird.Ladybird"}};
 // Editors anarchy-launch-editor also finds as Flatpaks when no native
