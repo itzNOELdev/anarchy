@@ -17,8 +17,16 @@ toolkit=$2
 
 # "<app id> [program]", a line for each app.
 list() {
-  awk -v toolkit="$toolkit" '$1 == toolkit && $2 != "" { print $2, $3 }' \
-    "$ANARCHY_PATH/default/anarchy/theme-live.skips" "${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/theme-live.skips" 2>/dev/null | sort -u || true
+  local file kind id program
+
+  for file in "$ANARCHY_PATH/default/anarchy/theme-live.skips" "${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/theme-live.skips"; do
+    [[ -r $file ]] || continue
+    while read -r kind id program _ || [[ -n $kind ]]; do
+      if [[ $kind == "$toolkit" && -n $id ]]; then
+        printf '%s %s\n' "$id" "$program"
+      fi
+    done <"$file"
+  done
 }
 
 # Each open Flatpak has a scope of its own, named after the app.

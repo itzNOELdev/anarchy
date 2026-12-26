@@ -14,56 +14,41 @@ KDENLIVE_DIR="$HOME/.var/app/org.kde.kdenlive"
 
 source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
 
+# Breeze recolors menu bars and toolbars on the first signal, KDE's platform theme
+# the icons and everything else on the others. An app that has just closed fails
+# alone, and one that hangs can't hold the rest up: a signal has no answer.
+recolor_app() {
+  local signal=(timeout 2 busctl --user --destination="$1" emit)
+  local portal=(/org/freedesktop/portal/desktop org.freedesktop.portal.Settings SettingChanged ssv)
+
+  # The key is an array of bytes: "ColorScheme".
+  "${signal[@]}" /kdeglobals org.kde.kconfig.notify ConfigChanged 'a{saay}' \
+    1 General 1 11 67 111 108 111 114 83 99 104 101 109 101
+  "${signal[@]}" "${portal[@]}" org.kde.kdeglobals.Icons Theme s "$2"
+  "${signal[@]}" "${portal[@]}" org.kde.kdeglobals.General ColorScheme s Anarchy
+}
+
 # Tells open Flatpak apps to read kdeglobals again, each on its own: a sandbox
 # doesn't let KDE's broadcasts in, and the apps in theme-live.skips have to be left
-# out.
+# out. The file is written whether or not one is open, for those opened later.
 notify_flatpaks() {
+  local icon_theme="$1" name pid cgroup app
   local apps="/sys/fs/cgroup/user.slice/user-$UID.slice/user@$UID.service/app.slice"
+  local -A skipped=()
 
   compgen -G "$apps/app-flatpak-*" >/dev/null || compgen -G "$apps/*/app-flatpak-*" >/dev/null || return 0
 
-  # Homebrew's python3, first in PATH, has no gi.
-  /usr/bin/python3 - "$1" "$(anarchy-theme-live-skips list qt)" <<'PY' || true
-import re
-import sys
-from gi.repository import Gio, GLib
+  while read -r app _; do
+    skipped[$app]=1
+  done < <(anarchy-theme-live-skips list qt)
 
-bus = Gio.bus_get_sync(Gio.BusType.SESSION)
-skipped = {line.split()[0] for line in sys.argv[2].splitlines()}
-
-
-def ask(method, args=None):
-    return bus.call_sync(
-        "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", method, args, None, 0, -1, None
-    ).unpack()[0]
-
-
-def is_recolorable(name):
-    try:
-        with open(f"/proc/{ask('GetConnectionUnixProcessID', GLib.Variant('(s)', (name,)))}/cgroup") as f:
-            cgroup = f.read()
-    except (GLib.Error, OSError):
-        return False
-    app = re.search(r"/app-flatpak-(.+)-\d+\.scope", cgroup)
-    return app is not None and app[1] not in skipped
-
-
-for name in ask("ListNames"):
-    if not name.startswith(":") or not is_recolorable(name):
-        continue
-    # Breeze recolors menu bars and toolbars on the first, KDE's platform theme
-    # the icons and everything else on the others.
-    bus.emit_signal(
-        name, "/kdeglobals", "org.kde.kconfig.notify", "ConfigChanged",
-        GLib.Variant("(a{saay})", ({"General": [b"ColorScheme"]},)),
-    )
-    for group, key, value in (("Icons", "Theme", sys.argv[1]), ("General", "ColorScheme", "Anarchy")):
-        bus.emit_signal(
-            name, "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", "SettingChanged",
-            GLib.Variant("(ssv)", (f"org.kde.kdeglobals.{group}", key, GLib.Variant("s", value))),
-        )
-bus.flush_sync()
-PY
+  while read -r name pid _; do
+    { read -r cgroup <"/proc/$pid/cgroup"; } 2>/dev/null || continue
+    if [[ $cgroup =~ /app-flatpak-(.+)-[0-9]+\.scope && -z ${skipped[${BASH_REMATCH[1]}]:-} ]]; then
+      recolor_app "$name" "$icon_theme" 2>/dev/null &
+    fi
+  done < <(busctl --user list --unique --no-legend)
+  wait
 }
 
 # Flatpak apps can't load qtengine. KDE's runtime has Breeze and KDE's own
@@ -91,6 +76,7 @@ write_kdeglobals() {
     config+=$'\n\n[KDE]\nwidgetStyle=Breeze'
   fi
   if [[ $(cat "$KDEGLOBALS" 2>/dev/null) != "$config" ]]; then
+    mkdir -p "${KDEGLOBALS%/*}"
     # Written in place: a sandbox keeps seeing the old file if it is replaced.
     printf '%s\n' "$config" >"$KDEGLOBALS"
     notify_flatpaks "$icon_theme"
