@@ -74,6 +74,10 @@ func (a *App) GetThemeColors() map[string]string {
 	return a.themeWatcher.CurrentColors()
 }
 
+// GetAnimationsOff reports whether the desktop's animations are off. The
+// frontend calls it at start; "animations-off-changed" tells it of a change.
+func (a *App) GetAnimationsOff() bool { return platform.AnimationsOff() }
+
 // GetInitialState returns the current theme state snapshot. Frontend
 // pulls this on mount so stores pick up backend-seeded defaults.
 func (a *App) GetInitialState() theme.StateSnapshot {
@@ -128,6 +132,7 @@ func (a *App) startup(ctx context.Context) {
 		log.Printf("register albino:// handler: %v", err)
 	}
 	a.themeWatcher.Start(ctx)
+	go platform.WatchAnimations(ctx, func(off bool) { events.Emit("animations-off-changed", off) })
 
 	// Start IPC server for remote control
 	srv, err := ipc.NewServer(ipc.DefaultSocketPath(), a)

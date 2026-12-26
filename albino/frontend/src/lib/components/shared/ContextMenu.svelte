@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop, scrim} from '$lib/stores/motion.svelte';
     type MenuItem =
         | {
               kind: 'item';
@@ -30,14 +31,16 @@
     // Position the menu, then nudge inward if it would overflow the viewport.
     $effect(() => {
         if (!open || !menuEl) return;
-        const rect = menuEl.getBoundingClientRect();
+        // Not the rectangle on screen, which starts out smaller.
+        const width = menuEl.offsetWidth;
+        const height = menuEl.offsetHeight;
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         const margin = 8;
         let left = x;
         let top = y;
-        if (left + rect.width > vw - margin) left = vw - rect.width - margin;
-        if (top + rect.height > vh - margin) top = vh - rect.height - margin;
+        if (left + width > vw - margin) left = vw - width - margin;
+        if (top + height > vh - margin) top = vh - height - margin;
         if (left < margin) left = margin;
         if (top < margin) top = margin;
         pos = {left, top};
@@ -66,10 +69,12 @@
             e.preventDefault();
             onclose();
         }}
+        transition:scrim
     ></div>
     <div
         bind:this={menuEl}
-        class="bg-bg-secondary border-border shadow-(--shadow-panel) fixed z-50 min-w-[200px] border py-1"
+        class="bg-bg-secondary border-border shadow-(--shadow-panel) fixed z-50 min-w-[200px] origin-top-left border py-1"
+        transition:pop
         style:left="{pos.left}px"
         style:top="{pos.top}px"
         role="menu"

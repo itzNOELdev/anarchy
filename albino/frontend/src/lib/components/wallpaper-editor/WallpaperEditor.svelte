@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {scrim} from '$lib/stores/motion.svelte';
     import {tick} from 'svelte';
     import AdjustPanel from './AdjustPanel.svelte';
     import CropPanel from './CropPanel.svelte';
@@ -628,6 +629,7 @@
     <div
         class="bg-bg-primary fixed inset-0 z-50 flex flex-col outline-none"
         bind:this={modalEl}
+        in:scrim
         tabindex="0"
         onkeydown={handleKeydown}
         onkeyup={handleKeyup}

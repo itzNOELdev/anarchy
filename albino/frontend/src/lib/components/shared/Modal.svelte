@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop, scrim} from '$lib/stores/motion.svelte';
     import type {Snippet} from 'svelte';
     import {tick} from 'svelte';
 
@@ -102,12 +103,14 @@
         onclick={e => {
             if (e.target === e.currentTarget) onclose();
         }}
+        transition:scrim|global
         role="presentation"
     >
         <div
             bind:this={panelEl}
             class="bg-bg-secondary border-border {panelClass} shadow-(--shadow-panel) max-w-[90vw] border focus:outline-none"
             class:p-5={!bare}
+            transition:pop|global={{fade: false}}
             role="dialog"
             aria-modal="true"
             aria-label={label}

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop, scrim} from '$lib/stores/motion.svelte';
     import PaletteStrip from './PaletteStrip.svelte';
     import {tick} from 'svelte';
     import type {Command} from '$lib/commands/commands.svelte';
@@ -182,8 +183,10 @@
             if (e.target === e.currentTarget) onclose();
         }}
         onkeydown={handleKeydown}
+        transition:scrim
     >
         <div
+            transition:pop={{fade: false}}
             class="border-border bg-bg-secondary shadow-(--shadow-panel) flex max-h-[72vh] w-[580px] max-w-[90vw] flex-col border"
             role="dialog"
             aria-modal="true"

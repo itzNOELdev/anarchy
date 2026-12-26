@@ -99,7 +99,8 @@
         wcagAlphaForContrast,
         bestInk,
     } from '$lib/utils/color';
-    import {prefersReducedMotion, readClipboardText} from '$lib/utils/browser';
+    import {readClipboardText} from '$lib/utils/browser';
+    import {motionDuration, setAnimationsOff} from '$lib/stores/motion.svelte';
     import {buildCommands} from '$lib/commands/commands.svelte';
     import type * as main from '../bindings/albino/models';
     import {initAnarchyCapabilities} from '$lib/stores/anarchy.svelte';
@@ -109,7 +110,7 @@
 
     void initAnarchyCapabilities();
 
-    const TAB_FADE_DURATION = prefersReducedMotion() ? 0 : 100;
+    const TAB_FADE_DURATION = 100;
 
     // RGB step between bg-primary and bg-secondary so panels stay
     // visually layered on any theme bg.
@@ -361,7 +362,7 @@
                 !getIsApplying() &&
                 !getIsExtracting() &&
                 !getIsAdjusting() &&
-                !document.querySelector('[role="dialog"]')
+                !document.querySelector('[role="dialog"]:not([inert])')
             ) {
                 setSaveBlueprintOpen(true);
             }
@@ -566,6 +567,17 @@
                     }
                 } catch {}
 
+                // Follow the desktop's animations switch.
+                Events.On('animations-off-changed', event =>
+                    setAnimationsOff(event.data as boolean)
+                );
+                try {
+                    const {GetAnimationsOff} = await import(
+                        '../bindings/albino/app'
+                    );
+                    setAnimationsOff(await GetAnimationsOff());
+                } catch {}
+
                 // Listen for IPC remote control state changes. The applier
                 // skips fields that already match, so an echo of our own
                 // SyncState cannot re-arm the sync effect above.
@@ -585,7 +597,7 @@
             {#key screen}
                 <div
                     class="flex h-full"
-                    in:fade={{duration: TAB_FADE_DURATION}}
+                    in:fade={{duration: motionDuration(TAB_FADE_DURATION)}}
                 >
                     {#if screen === 'editor'}
                         <EditorScreen />

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop, scrim} from '$lib/stores/motion.svelte';
     let {
         src,
         alt = '',
@@ -41,6 +42,7 @@
         onclick={e => {
             if (e.target === e.currentTarget) onclose();
         }}
+        transition:scrim
         role="presentation"
     >
         <!-- Close button -->
@@ -108,6 +110,7 @@
         <img
             {src}
             {alt}
+            transition:pop={{fade: false}}
             class="max-h-full max-w-full object-contain shadow-[0_24px_64px_rgba(0,0,0,0.55)]"
         />
     </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop, scrim} from '$lib/stores/motion.svelte';
     import TopBar from '$lib/components/layout/TopBar.svelte';
     import ExportThemeDialog from '$lib/components/layout/ExportThemeDialog.svelte';
     import SaveDialog from '$lib/components/blueprints/SaveDialog.svelte';
@@ -172,10 +173,12 @@
     <div
         class="fixed inset-0 z-30"
         onclick={closeMenus}
+        transition:scrim|global
         role="presentation"
     ></div>
     <div
-        class="bg-bg-secondary border-border shadow-(--shadow-panel) absolute right-0 top-[calc(100%+8px)] z-40 border py-1 {widthClass}"
+        transition:pop|global
+        class="bg-bg-secondary border-border shadow-(--shadow-panel) absolute right-0 top-[calc(100%+8px)] z-40 origin-top-right border py-1 {widthClass}"
         role="menu"
     >
         {@render items()}

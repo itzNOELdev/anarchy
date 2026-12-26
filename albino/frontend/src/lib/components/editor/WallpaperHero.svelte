@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {motionDuration} from '$lib/stores/motion.svelte';
     import {
         getWallpaperPath,
         getIsExtracting,
@@ -90,7 +91,10 @@
     let heroEl = $state<HTMLDivElement | null>(null);
     $effect(() => {
         if (eyedropperActive && heroEl) {
-            heroEl.scrollIntoView?.({block: 'nearest', behavior: 'smooth'});
+            heroEl.scrollIntoView?.({
+                block: 'nearest',
+                behavior: motionDuration(1) ? 'smooth' : 'auto',
+            });
         }
     });
 

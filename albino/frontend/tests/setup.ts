@@ -1,6 +1,9 @@
 import {afterEach, vi} from 'vitest';
 import {flushSync, mount, tick, unmount, type Component} from 'svelte';
 
+// jsdom has no Web Animations, so what opens and closes does so at once.
+window.matchMedia = () => ({matches: true}) as MediaQueryList;
+
 const cleanups: (() => Promise<void>)[] = [];
 
 export function render<Props extends Record<string, unknown>>(

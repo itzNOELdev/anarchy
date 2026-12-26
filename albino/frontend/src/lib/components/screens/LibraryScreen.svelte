@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop, scrim} from '$lib/stores/motion.svelte';
     import {onMount} from 'svelte';
     import TopBar from '$lib/components/layout/TopBar.svelte';
     import BlueprintsView from '$lib/components/blueprints/BlueprintsView.svelte';
@@ -167,10 +168,12 @@
                     <div
                         class="fixed inset-0 z-30"
                         onclick={() => (showImportMenu = false)}
+                        transition:scrim
                         role="presentation"
                     ></div>
                     <div
-                        class="bg-bg-secondary border-border shadow-(--shadow-panel) absolute right-0 top-[calc(100%+8px)] z-40 min-w-[200px] border py-1"
+                        transition:pop
+                        class="bg-bg-secondary border-border shadow-(--shadow-panel) absolute right-0 top-[calc(100%+8px)] z-40 min-w-[200px] origin-top-right border py-1"
                         role="menu"
                     >
                         {#each importOptions as option}

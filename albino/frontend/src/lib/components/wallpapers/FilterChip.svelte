@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop} from '$lib/stores/motion.svelte';
     import type {Snippet} from 'svelte';
 
     // A filter chip. The label shows the current value. The chip opens a
@@ -70,7 +71,8 @@
         <div
             role="dialog"
             aria-label={ariaLabel ?? label}
-            class="bg-bg-secondary border-border shadow-(--shadow-panel) absolute left-0 top-full z-50 mt-1 max-w-[300px] border p-3"
+            transition:pop
+            class="bg-bg-secondary border-border shadow-(--shadow-panel) absolute left-0 top-full z-50 mt-1 max-w-[300px] origin-top-left border p-3"
             style:width="{width}px"
         >
             {@render children()}

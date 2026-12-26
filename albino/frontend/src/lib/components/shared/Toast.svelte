@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop} from '$lib/stores/motion.svelte';
     import {
         getToastMessage,
         getToastVisible,
@@ -22,7 +23,7 @@
 {#if visible}
     <div
         class="bg-fg-primary text-bg-primary shadow-(--shadow-panel) fixed bottom-16 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 py-[9px] pl-3.5 pr-2.5 text-[12px] font-medium"
-        style="animation: toast-in 150ms ease-out"
+        transition:pop
         role="status"
         aria-live="polite"
     >
@@ -52,16 +53,3 @@
         </button>
     </div>
 {/if}
-
-<style>
-    @keyframes toast-in {
-        from {
-            opacity: 0;
-            transform: translateX(-50%) translateY(8px);
-        }
-        to {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-    }
-</style>

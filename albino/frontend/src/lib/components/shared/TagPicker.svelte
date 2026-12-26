@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {pop, scrim} from '$lib/stores/motion.svelte';
     import {
         getLabels,
         getLabelForPath,
@@ -104,10 +105,12 @@
                 open = false;
                 creating = false;
             }}
+            transition:scrim
             role="presentation"
         ></div>
         <div
-            class="border-border bg-bg-secondary shadow-(--shadow-panel) absolute bottom-full left-0 z-50 mb-1 min-w-[200px] border"
+            transition:pop
+            class="border-border bg-bg-secondary shadow-(--shadow-panel) absolute bottom-full left-0 z-50 mb-1 min-w-[200px] origin-bottom-left border"
         >
             {#if allLabels.length > 0}
                 <div class="py-1">

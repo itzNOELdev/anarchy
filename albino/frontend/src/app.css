@@ -116,8 +116,8 @@ main {
     main {
         transition: none;
     }
-    /* Neutralize decorative CSS animations (the Live "ping", the toast
-     * slide-in, any future spinner) without flattening color/opacity
+    /* Neutralize decorative CSS animations (the Live "ping",
+     * any future spinner) without flattening color/opacity
      * transitions, which aren't vestibular motion. Component-level animations
      * can't otherwise be reached by the chrome-scoped rule above. */
     *,
@@ -126,6 +126,17 @@ main {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
     }
+}
+
+/* The desktop's animations are off, for calm or to spare a CPU that renders:
+ * nothing is drawn in between, hover colors included. */
+:root[data-animations-off] *,
+:root[data-animations-off] *::before,
+:root[data-animations-off] *::after,
+:root[data-animations-off] body {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
 }
 
 /* Transparent mode — applied via .transparent-widget on <html> */
