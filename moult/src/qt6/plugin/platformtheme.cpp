@@ -52,8 +52,11 @@
 #include <qstylefactory.h>
 #include <qvariant.h>
 #include <qwidget.h>
+#include <qwindow.h>
 #ifdef QT_QUICKCONTROLS2_LIB
+#include <qquickitem.h>
 #include <qquickstyle.h>
+#include <qquickwindow.h>
 #endif
 
 #include <kiconengine.h>
@@ -252,6 +255,22 @@ void PlatformTheme::loadDialogTheme() {
 	qCDebug(logPlatformTheme) << "Using dialogs from" << name;
 }
 
+#ifdef QT_QUICKCONTROLS2_LIB
+// Qt Quick loads an icon when it gets its name, and not again for a new icon theme
+static void reloadQuickIcons(QQuickItem* item) {
+	if (item->inherits("QQuickIconImage")) {
+		const QVariant name = item->property("name");
+		if (!name.toString().isEmpty()) {
+			item->setProperty("name", QString());
+			item->setProperty("name", name);
+		}
+	}
+
+	const QList<QQuickItem*> children = item->childItems();
+	for (QQuickItem* child: children) reloadQuickIcons(child);
+}
+#endif
+
 void PlatformTheme::applySettings() {
 	if (!QGuiApplication::desktopSettingsAware()) {
 		this->mUpdate = true;
@@ -282,25 +301,39 @@ void PlatformTheme::applySettings() {
 	}
 
 	if (this->mUpdate) {
-		QWindowSystemInterface::handleThemeChange();
+		const bool iconsChanged =
+		    this->mIconThemeName != previousIconTheme && !QIconLoader::instance()->hasUserTheme();
 
-		if (!qobject_cast<QApplication*>(QCoreApplication::instance())) return;
-
-		if (this->mIconThemeName != previousIconTheme && !QIconLoader::instance()->hasUserTheme()) {
+		if (iconsChanged) {
 			QIconLoader::instance()->updateSystemTheme();
 			KIconLoader::global()->newIconLoader();
 		}
 
-		QApplication::setFont(this->mFont);
+		QWindowSystemInterface::handleThemeChange();
 
-		for (QWidget* w: QApplication::allWidgets()) {
-			QCoreApplication::postEvent(w, new QEvent(QEvent::ThemeChange));
-			w->update();
+#ifdef QT_QUICKCONTROLS2_LIB
+		if (iconsChanged) {
+			const QWindowList windows = QGuiApplication::allWindows();
+			for (QWindow* window: windows) {
+				if (auto* quickWindow = qobject_cast<QQuickWindow*>(window))
+					reloadQuickIcons(quickWindow->contentItem());
+			}
 		}
+#endif
 
-		if (cfg.style != this->mStyleName
-		    && QApplication::style()->objectName() == QString::fromLatin1("qtengine"))
-			QApplication::setStyle(QStyleFactory::create(QString::fromLatin1("qtengine")));
+		// The rest is for widgets
+		if (qobject_cast<QApplication*>(QCoreApplication::instance())) {
+			QApplication::setFont(this->mFont);
+
+			for (QWidget* w: QApplication::allWidgets()) {
+				QCoreApplication::postEvent(w, new QEvent(QEvent::ThemeChange));
+				w->update();
+			}
+
+			if (cfg.style != this->mStyleName
+			    && QApplication::style()->objectName() == QString::fromLatin1("qtengine"))
+				QApplication::setStyle(QStyleFactory::create(QString::fromLatin1("qtengine")));
+		}
 	}
 
 	this->mStyleName = cfg.style;

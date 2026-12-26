@@ -54,7 +54,9 @@
 #include <qwidget.h>
 #include <qwindow.h>
 #ifdef QT_QUICKCONTROLS2_LIB
+#include <qquickitem.h>
 #include <qquickstyle.h>
+#include <qquickwindow.h>
 #endif
 
 #include <kiconengine.h>
@@ -230,6 +232,22 @@ void PlatformTheme::loadDialogTheme() {
 	qCDebug(logPlatformTheme) << "Using dialogs from" << name;
 }
 
+#ifdef QT_QUICKCONTROLS2_LIB
+// Qt Quick loads an icon when it gets its name, and not again for a new icon theme
+static void reloadQuickIcons(QQuickItem* item) {
+	if (item->inherits("QQuickIconImage")) {
+		const QVariant name = item->property("name");
+		if (!name.toString().isEmpty()) {
+			item->setProperty("name", QString());
+			item->setProperty("name", name);
+		}
+	}
+
+	const QList<QQuickItem*> children = item->childItems();
+	for (QQuickItem* child: children) reloadQuickIcons(child);
+}
+#endif
+
 // In Qt 5 each ApplicationWindow keeps the palette it started with. The colors
 // the app chose itself are the ones that differ from the previous palette, but
 // for the button text, which Fusion sets from a light and a dark pair of its own.
@@ -300,6 +318,16 @@ void PlatformTheme::applySettings() {
 
 		QWindowSystemInterface::handleThemeChange(nullptr);
 		if (previousPalette && this->mPalette) recolorQuickWindows(*previousPalette, *this->mPalette);
+
+#ifdef QT_QUICKCONTROLS2_LIB
+		if (iconsChanged) {
+			const QWindowList windows = QGuiApplication::allWindows();
+			for (QWindow* window: windows) {
+				if (auto* quickWindow = qobject_cast<QQuickWindow*>(window))
+					reloadQuickIcons(quickWindow->contentItem());
+			}
+		}
+#endif
 
 		// The rest is for widgets
 		if (qobject_cast<QApplication*>(QCoreApplication::instance())) {
