@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# anarchy:summary=Point Emacs at the current Anarchy theme
+# anarchy:hidden=true
+
+set -euo pipefail
+
+# Installing Emacs runs this once. An Emacs with no init file gets one that loads
+# the current theme, and loads it again after a theme switch as soon as Emacs has
+# the focus. The Flatpak keeps its own ~/.config, so ~/.emacs.d is the one folder
+# every Emacs reads, unless ~/.config/emacs is already there.
+for init in "$HOME/.emacs" "$HOME/.emacs.el" "$HOME/.emacs.d/init.el" "$HOME/.config/emacs/init.el"; do
+  [[ ! -e $init ]] || exit 0
+done
+
+if [[ -d $HOME/.config/emacs && ! -d $HOME/.emacs.d ]]; then
+  init="$HOME/.config/emacs/init.el"
+else
+  init="$HOME/.emacs.d/init.el"
+fi
+mkdir -p "${init%/*}"
+
+cat >"$init" <<'LISP'
+;;; init.el --- -*- lexical-binding: t; -*-
+
+;; The current Anarchy theme.
+(defvar anarchy-theme-directory "~/.local/state/anarchy/current/theme/")
+(defvar anarchy-theme-time nil)
+
+(defun anarchy-load-theme ()
+  "Load the current Anarchy theme if it changed since the last time."
+  (let* ((file (expand-file-name "anarchy-theme.el" anarchy-theme-directory))
+         (time (file-attribute-modification-time (file-attributes file))))
+    (when (and time (not (equal time anarchy-theme-time)))
+      (setq anarchy-theme-time time)
+      (load-theme 'anarchy t))))
+
+(add-to-list 'custom-theme-load-path anarchy-theme-directory)
+(anarchy-load-theme)
+(add-function :after after-focus-change-function #'anarchy-load-theme)
+LISP

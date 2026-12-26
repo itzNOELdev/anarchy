@@ -72,6 +72,8 @@ touch "$hostile/light.mode"
 printf 'os.execute("%s")\n' "$marker" >"$hostile/hyprland.lua"
 printf 'vim.cmd("%s")\n' "$marker" >"$hostile/neovim.lua"
 printf 'shell %s\n' "$marker" >"$hostile/kitty.conf"
+printf 'call system("%s")\n' "$marker" >"$hostile/anarchy.vim"
+printf '(shell-command "%s")\n' "$marker" >"$hostile/anarchy-theme.el"
 printf '[terminal.shell]\nprogram = "%s"\n' "$marker" >"$hostile/alacritty.toml"
 printf 'shell = "%s"\n' "$marker" >"$hostile/foot.ini"
 printf 'command = "%s"\n' "$marker" >"$hostile/ghostty.conf"
@@ -104,7 +106,7 @@ assert_not_staged .git "the clone's own git directory is never staged"
 
 # These run code, so the theme's versions must lose to Anarchy's generated ones
 # rather than merely be absent.
-for generated in hyprland.lua neovim.lua kitty.conf alacritty.toml foot.ini ghostty.conf; do
+for generated in hyprland.lua neovim.lua kitty.conf alacritty.toml foot.ini ghostty.conf anarchy.vim anarchy-theme.el; do
   assert_staged "$generated" "$generated is generated from Anarchy's template"
   assert_no_marker "$generated" "an installed theme cannot supply $generated"
 done
@@ -217,7 +219,7 @@ pass "a theme is set by the name anarchy-theme-list shows"
 # A denylist is only correct while someone adding a template classifies what it
 # generates. Every generated theme file is either denied to an installed theme or
 # recorded here as carrying colour, so a new template fails until it is placed.
-denied=(alacritty.toml foot.ini ghostty.conf kitty.conf hyprland.lua neovim.lua vscode.json)
+denied=(alacritty.toml anarchy-theme.el anarchy.vim foot.ini ghostty.conf hyprland.lua kitty.conf neovim.lua vscode.json)
 colour_only=(btop.theme chromium.theme claude.json fcitx5-theme.conf firefox.css gtk3.css gtk4.css helix.toml herdr-app.json hermes.yaml keyboard.rgb lure.css obsidian.css pi.json qtengine.colors shell.toml sublime.tmTheme t3code.css t3code.json vscode-theme.json yazi.toml zed.json zen.css)
 
 for tpl in "$ROOT"/default/themed/*.tpl; do
@@ -281,7 +283,6 @@ chmod +x "$ensure_stubs/noop"
 
 for cmd in \
   anarchy-theme-set-icons anarchy-theme-set-gnome anarchy-theme-set-browser \
-  anarchy-theme-set-splash anarchy-theme-set-vscode anarchy-theme-set-obsidian \
   anarchy-theme-set-retroarch anarchy-theme-set-keyboard anarchy-theme-set-claude \
   anarchy-theme-set-hermes anarchy-theme-set-t3code anarchy-theme-set-herdr-app \
   anarchy-theme-set-herdr-machines anarchy-theme-bg-cache anarchy-hook \

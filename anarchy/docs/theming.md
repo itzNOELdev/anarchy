@@ -66,6 +66,7 @@ The helper holds the theme-switch staging lock while it reads and publishes, so 
 
 - any `*.lua` — Hyprland `require`s a theme's `hyprland.lua` at login, and Neovim loads its `neovim.lua` at startup
 - `alacritty.toml`, `foot.ini`, `ghostty.conf`, `kitty.conf` — each names the program the terminal launches
+- `anarchy.vim`, `anarchy-theme.el` — scripts that Vim and Emacs run
 - `vscode.json` — names the extension `anarchy-theme-set-vscode` installs, and a VS Code extension is arbitrary JavaScript
 
 Symlinks are dropped with them, at any depth; in a cloned theme they point wherever the theme author chose. Everything a cloned theme ships that is colour is kept, including files Anarchy would otherwise have generated — `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, `keyboard.rgb` and the rest — so a theme can still say exactly how it wants each app to look. What is dropped gets generated from `default/themed/*.tpl` instead, and is named on stderr.
@@ -410,6 +411,16 @@ Switching themes needs no retint for the palette. The first Qt process to start 
 The icon theme lives in the config rather than the theme, so `anarchy-theme-set-qt` writes `breeze-dark`, or `breeze` for a light theme, into `.theme.iconTheme` on each switch. Breeze's icons take their colours from the color scheme, and KDE's apps ask for icons that GTK's Adwaita doesn't have. The rest of the file is left alone. That write also makes running apps reload their icons. Native file dialogs are delegated to the XDG desktop portal (`misc.dialogTheme`), and `config/xdg-desktop-portal/hyprland-portals.conf` sends the file chooser to Files (`stash chooser`), falling back to the GTK one where Files doesn't provide it, so Qt and GTK apps alike get Files' Open and Save dialogs.
 
 Flatpak apps can't load qtengine, but KDE's Flatpak runtime has Breeze and KDE's own platform theme, and lets every app on it read `~/.config/kdeglobals`. So `anarchy-theme-set-qt` puts the color scheme, Breeze and the icon theme there, keeps the rest of the file, and sets `QT_QPA_PLATFORMTHEME=kde` in the global Flatpak override, unless that names the variable already. Kdenlive chooses Breeze Dark for itself on its first run, so it gets the scheme under that name in its own data folder. Open Flatpak apps keep their colors until they are reopened: KDE's `notifyChange` signal can be made to reach them, but it crashes Fedora Media Writer.
+
+## Editors, viewers and other apps
+
+These get their colors from a template and a command of their own. Each command chooses the Anarchy theme only where nothing is chosen yet, so what the user picked in the app, or their own config, stays.
+
+| App | Template | Command | An open one changes |
+| --- | --- | --- | --- |
+| Vim | `anarchy.vim.tpl` | `anarchy-theme-set-vim`, once, at install | when it next has the focus |
+| Emacs | `anarchy-theme.el.tpl` | `anarchy-theme-set-emacs`, once, at install | when it next has the focus |
+
 
 ## Mouse cursors
 

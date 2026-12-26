@@ -62,7 +62,7 @@ EDITORS = {
     "theme": ["anarchy-theme-set-vscode"],
   },
   "sublime": {"app": "com.sublimehq.SublimeText", "theme": ["anarchy-theme-set-sublime"]},
-  "emacs": {"app": "org.gnu.emacs"},
+  "emacs": {"app": "org.gnu.emacs", "theme": ["anarchy-theme-set-emacs"]},
   "t3-code": {
     "app": "com.t3tools.t3code",
     "path": FLATPARK_PATH,

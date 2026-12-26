@@ -10,7 +10,7 @@ For additional CLI tools not preinstalled or listed in _Install_, use [Homebrew]
 
 The original `vi` editor is also available out of the box. Run `vi filename` to edit a file in the terminal.
 
-Theme matching is offered for `VSCode`, `Grok Build`, `RSCode`, `VSCodium`, `Zed`, `Sublime Text`, and `Helix`.
+Theme matching is offered for `VSCode`, `Grok Build`, `RSCode`, `VSCodium`, `Zed`, `Sublime Text`, `Helix`, `Vim`, and `Emacs`. Vim and Emacs use the theme when they have no config of their own; with one, add `colorscheme anarchy` to your vimrc, or `(add-to-list 'custom-theme-load-path "~/.local/state/anarchy/current/theme/")` and `(load-theme 'anarchy t)` to your Emacs init file.
 
 VSCode, VSCodium, Grok Build, RSCode, Sublime Text, and Emacs are Flatpaks, which normally can't see what is installed on your system. When you install them from the menu, Anarchy gives them your commands, including the ones from Mise and Homebrew, your SSH agent, and, in VSCode, VSCodium, Grok Build, and RSCode, a terminal running your own shell. New commands show up in them within seconds. Zed does this by itself.
 

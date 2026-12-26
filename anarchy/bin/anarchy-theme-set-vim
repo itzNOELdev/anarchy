@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# anarchy:summary=Point Vim at the current Anarchy theme
+# anarchy:hidden=true
+
+set -euo pipefail
+
+# The color scheme is a link to the current theme's. Installing Vim runs this
+# once; a Vim with no vimrc gets one that uses the scheme, and takes the new
+# colors after a theme switch as soon as its terminal has the focus again.
+theme="$HOME/.local/state/anarchy/current/theme/anarchy.vim"
+
+mkdir -p "$HOME/.vim/colors"
+ln -sf "$theme" "$HOME/.vim/colors/anarchy.vim"
+for vimrc in "$HOME/.vimrc" "$HOME/.vim/vimrc" "$HOME/.config/vim/vimrc"; do
+  [[ ! -e $vimrc ]] || exit 0
+done
+
+cat >"$HOME/.vim/vimrc" <<'VIM'
+" Vim's own defaults, which having a vimrc turns off, and the Anarchy theme.
+if has('eval')
+  source $VIMRUNTIME/defaults.vim
+  colorscheme anarchy
+
+  let g:anarchy_theme = expand('~/.local/state/anarchy/current/theme.name')
+  let g:anarchy_theme_time = getftime(g:anarchy_theme)
+  function! AnarchyTheme() abort
+    if get(g:, 'colors_name', '') ==# 'anarchy' && getftime(g:anarchy_theme) != g:anarchy_theme_time
+      let g:anarchy_theme_time = getftime(g:anarchy_theme)
+      colorscheme anarchy
+    endif
+  endfunction
+  " Vim asks only the terminals it knows to say when they have the focus.
+  if &t_fe == ''
+    let &t_fe = "\<Esc>[?1004h"
+    let &t_fd = "\<Esc>[?1004l"
+    execute "set <FocusGained>=\<Esc>[I <FocusLost>=\<Esc>[O"
+  endif
+  autocmd FocusGained * call AnarchyTheme()
+endif
+VIM
