@@ -251,9 +251,6 @@ if ! anarchy-toggle-enabled skip-vscode-theme-changes; then
     ensure_vscode_password_store "$HOME/.var/app/com.visualstudio.code/.vscode/argv.json"
   fi
 fi
-if ! anarchy-toggle-enabled skip-vscode-insiders-theme-changes; then
-  set_theme "code-insiders" "$HOME/.config/Code - Insiders/User/settings.json" "$HOME/.vscode-insiders/extensions"
-fi
 if ! anarchy-toggle-enabled skip-codium-theme-changes; then
   set_theme "codium" "$HOME/.config/VSCodium/User/settings.json" "$HOME/.vscode-oss/extensions"
 fi
