@@ -70,6 +70,8 @@ assertDeepEqual(
   'the wheel walks an app\'s windows round, past the minimized ones'
 )
 
+assertDeepEqual([dock.fitIcon(36, 7, 6, 26, 1600), dock.fitIcon(72, 20, 12, 26, 1000)], [36, 24], 'a dock too long for the screen draws its icons smaller')
+
 // The pointer 10 into the third slot: it is 10 of 40 into that slot, at rest or
 // grown, and the slots stand edge to edge about it.
 const rest = dock.layout(4, 0, false, 40, 10)
@@ -413,6 +415,17 @@ fi
 anarchy_dock trash on >/dev/null
 [[ $(anarchy_dock trash) == "on" ]] || fail "the dock's trash turns back on"
 pass "parts of the dock turn on and off through anarchy-dock"
+
+[[ $(anarchy_dock size) == "100" && $(anarchy_dock magnification) == "115" ]] || fail "the dock's sizes have their defaults"
+anarchy_dock size 75 >/dev/null
+[[ $(anarchy_dock size) == "75" && $(anarchy_dock magnification) == "115" ]] || fail "the dock's size is saved by itself"
+for size in 49 201 big 075; do
+  if anarchy_dock size "$size" 2>/dev/null; then
+    fail "the dock's size rejects $size"
+  fi
+done
+anarchy_dock size 100 >/dev/null
+pass "the dock's sizes are set within bounds through anarchy-dock"
 
 default_pins=$(jq -r '.dock.pinned[]' "$ROOT/config/anarchy/shell.json" | paste -sd " ")
 [[ -n $default_pins && $(anarchy_dock pinned | paste -sd " ") == "$default_pins" ]] || fail "dock pins start from the defaults"

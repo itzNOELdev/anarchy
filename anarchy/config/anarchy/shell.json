@@ -83,6 +83,7 @@
     "trash": true,
     "badges": true,
     "previews": true,
+    "size": 100,
     "magnification": 115,
     "pinned": [
       "stash",

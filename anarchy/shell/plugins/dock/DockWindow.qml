@@ -128,13 +128,18 @@ PanelWindow {
   readonly property bool contentShown: shown && !tucked
 
   readonly property int gap: Style.spacing.xs
-  readonly property int iconSize: Math.round(36 * Style.fontScale)
+  // Its own size on top of the text's, and smaller where the dock would run off
+  // the screen.
+  readonly property real sizing: dock ? dock.size / 100 : 1
+  readonly property int lineRoom: Style.spacing.xxl + 1
+  readonly property int iconSize: DockModel.fitIcon(Math.round(36 * Style.fontScale * sizing), appCount + (dock && dock.trashShown ? 2 : 1),
+    iconInset, lineRoom * 2, (vertical ? height : width) - gap * 2)
   // Each slot includes the gap at the screen edge. These offsets keep the
   // icons and shelf inset when the extra space comes before them.
-  readonly property int iconInset: Style.spacing.md
+  readonly property int iconInset: Math.round(Style.spacing.md * sizing)
   readonly property int slotSize: iconSize + iconInset * 2
   // Between the icons and the screen edge, the marks of the apps that run.
-  readonly property int markRoom: Style.spacing.md
+  readonly property int markRoom: Math.round(Style.spacing.md * sizing)
   readonly property int slotDepth: slotSize + markRoom
   readonly property int leftInset: position === "left" ? gap + markRoom : 0
   readonly property int topInset: position === "top" ? gap + markRoom : 0
@@ -142,7 +147,7 @@ PanelWindow {
   // and the running ones.
   readonly property int appCount: dock ? dock.itemModel.count : 0
   readonly property int pinnedCount: dock ? Math.min(dock.pinnedCount, appCount) : 0
-  readonly property var plan: DockModel.layout(pinnedCount, appCount - pinnedCount, !!dock && dock.trashShown, slotSize, Style.spacing.xxl + 1)
+  readonly property var plan: DockModel.layout(pinnedCount, appCount - pinnedCount, !!dock && dock.trashShown, slotSize, lineRoom)
   // The icons grow as the pointer passes over them, as macOS's do, the nearest
   // the most. Not while something is dragged or a menu is open, nor with
   // animations off.
@@ -160,9 +165,9 @@ PanelWindow {
   readonly property real trashShift: insertIndex >= 0 ? slotSize / 2 : removing ? -slotSize : 0
   // An app that is starting pulses down to this.
   readonly property real pulseOpacity: 0.7
-  // Room inward of the dock for its menus, the tallest of which has six rows,
+  // Room inward of the dock for its menus, the tallest of which has seven rows,
   // and for what stands clear of a magnified icon.
-  readonly property int popupRoom: waveRise + Style.spacing.popupRowHeight * 6 + Style.spacing.sm * 2 + Style.normalBorderWidth * 2 + gap * 2
+  readonly property int popupRoom: waveRise + Style.spacing.popupRowHeight * 7 + Style.spacing.sm * 2 + Style.normalBorderWidth * 2 + gap * 2
   // A submenu opens beside the menu, which a vertical dock needs the width for.
   // It is as wide as the widest choice any of the submenus holds, so none is
   // clipped by the window, and the window does not resize as one opens.
@@ -592,7 +597,7 @@ PanelWindow {
   // Along a side it is as wide as the slots: icons are as wide as they get
   // more often than as tall, and a slim shelf pinches them.
   Rectangle {
-    readonly property int inset: window.iconInset - Style.spacing.sm
+    readonly property int inset: Math.max(0, window.iconInset - Style.spacing.sm)
     readonly property int past: Style.spacing.xxs
 
     id: shelf
@@ -1521,6 +1526,17 @@ PanelWindow {
       }
 
       PopupMenuRow {
+        id: sizeRow
+        visible: window.settingsMenu
+        text: Commons.I18n.t("dock.size")
+        submenu: true
+        submenuBefore: window.submenuBefore
+        highlighted: window.openSubmenu === "size"
+        onHoveredChanged: if (hovered) window.openSubmenu = "size"
+        onTriggered: window.openSubmenu = "size"
+      }
+
+      PopupMenuRow {
         id: magnificationRow
         visible: window.settingsMenu
         text: Commons.I18n.t("dock.magnification")
@@ -1633,6 +1649,7 @@ PanelWindow {
       : window.openSubmenu === "layout" ? layoutRow
       : window.openSubmenu === "visibility" ? visibilityRow
       : window.openSubmenu === "background" ? backgroundRow
+      : window.openSubmenu === "size" ? sizeRow
       : window.openSubmenu === "magnification" ? magnificationRow
       : window.openSubmenu === "show" ? showRow
       : null
@@ -1736,6 +1753,22 @@ PanelWindow {
       }
 
       // Any size between can be set in Settings, and then none is ticked.
+      Repeater {
+        model: [[75, Commons.I18n.t("dock.sizeSmall")], [100, Commons.I18n.t("dock.sizeMedium")], [125, Commons.I18n.t("dock.sizeLarge")], [150, Commons.I18n.t("dock.sizeExtraLarge")]]
+
+        delegate: PopupMenuRow {
+          required property var modelData
+
+          visible: window.openSubmenu === "size"
+          text: modelData[1]
+          checked: !!window.dock && window.dock.size === modelData[0]
+          onTriggered: {
+            Util.execDetached("anarchy-dock size " + modelData[0])
+            window.closeMenu()
+          }
+        }
+      }
+
       Repeater {
         model: [[100, Commons.I18n.t("dock.magnificationOff")], [115, Commons.I18n.t("dock.magnificationSmall")], [150, Commons.I18n.t("dock.magnificationMedium")], [200, Commons.I18n.t("dock.magnificationLarge")]]
 

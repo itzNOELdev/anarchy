@@ -795,14 +795,16 @@ void Store::build() {
             return shellGet("dock.background", "auto").toString();
         },
         [this](const QString &v) { return runOk("anarchy-dock", {"background", v}, 10000); }));
-    {
+    const auto dockPercent = [this](const QString &id, const QString &label, const QString &name, double min, int usual) {
         Setting s;
-        s.id = "desktop.dockMagnification"; s.pane = "desktop"; s.type = "int"; s.label = "Dock magnification";
-        s.min = 100; s.max = 200; s.step = 5;
-        s.read = [this] { return QVariant(shellGet("dock.magnification", 115).toInt(115)); };
-        s.write = [this](const QVariant &v) { return runOk("anarchy-dock", {"magnification", QString::number(v.toInt())}); };
+        s.id = id; s.pane = "desktop"; s.type = "int"; s.label = label;
+        s.min = min; s.max = 200; s.step = 5;
+        s.read = [this, name, usual] { return QVariant(shellGet("dock." + name, usual).toInt(usual)); };
+        s.write = [this, name](const QVariant &v) { return runOk("anarchy-dock", {name, QString::number(v.toInt())}); };
         add(s);
-    }
+    };
+    dockPercent("desktop.dockSize", "Dock size", "size", 50, 100);
+    dockPercent("desktop.dockMagnification", "Dock magnification", "magnification", 100, 115);
     // Parts of the dock that are on unless turned off.
     const auto dockPart = [this](const QString &id, const QString &label, const QString &name) {
         Setting s;

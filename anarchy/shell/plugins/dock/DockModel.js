@@ -317,6 +317,19 @@ function pickWindow(windows, workspaceId) {
   return order[0]
 }
 
+// How large the dock is, in percent of its usual size.
+function normalizeSize(value) {
+  var percent = Number(value === undefined || value === null ? 100 : value)
+  return isNaN(percent) ? 100 : Math.max(50, Math.min(200, Math.round(percent)))
+}
+
+// How large the dock's icons can be, up to what is asked for, with this many
+// slots of icon and inset, and the lines' room, in the length there is.
+function fitIcon(wanted, slots, inset, lines, length) {
+  if (length <= 0) return wanted
+  return Math.max(1, Math.min(wanted, Math.floor((length - lines) / slots) - inset * 2))
+}
+
 // How large the icon under the pointer grows, in percent: 100 is not at all.
 function normalizeMagnification(value) {
   var percent = Number(value === undefined || value === null ? 115 : value)
@@ -407,6 +420,8 @@ if (typeof module !== "undefined") {
     pickWindow: pickWindow,
     pickClickWindow: pickClickWindow,
     cycleWindow: cycleWindow,
+    normalizeSize: normalizeSize,
+    fitIcon: fitIcon,
     normalizeMagnification: normalizeMagnification,
     magnify: magnify
   }

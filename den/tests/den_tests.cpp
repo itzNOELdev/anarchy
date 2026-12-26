@@ -2758,6 +2758,9 @@ private slots:
         QCOMPARE(store.read("desktop.dockBadges").toBool(), true);
         QCOMPARE(store.write("desktop.dockMagnification", 135), QString());
         QVERIFY(sys.calls.contains("anarchy-dock magnification 135"));
+        QCOMPARE(store.read("desktop.dockSize").toInt(), 100);
+        QCOMPARE(store.write("desktop.dockSize", 75), QString());
+        QVERIFY(sys.calls.contains("anarchy-dock size 75"));
         QCOMPARE(store.write("desktop.dockPreviews", false), QString());
         QVERIFY(sys.calls.contains("anarchy-dock previews off"));
         // Desktop & Dock Restore Defaults resets dock visibility and background.

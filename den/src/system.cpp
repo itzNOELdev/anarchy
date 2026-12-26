@@ -750,7 +750,7 @@ static const QHash<QString, QVariant> &anarchyDefaults() {
         {"appearance.font", "JetBrainsMono Nerd Font"}, {"appearance.textSize", 12}, {"fonts.cjk", "default"},
         {"desktop.barVisible", true}, {"bar.batteryPercentage", false},
         {"desktop.dockPosition", "bottom"}, {"desktop.dockVisibility", "first-app"}, {"desktop.dockBackground", "auto"},
-        {"desktop.dockMagnification", 115}, {"desktop.dockTrash", true}, {"desktop.dockBadges", true}, {"desktop.dockPreviews", true},
+        {"desktop.dockSize", 100}, {"desktop.dockMagnification", 115}, {"desktop.dockTrash", true}, {"desktop.dockBadges", true}, {"desktop.dockPreviews", true},
         {"desktop.layout", "dwindle"},
         {"desktop.gaps", true}, {"desktop.gapsInner", 5}, {"desktop.gapsOuter", 10}, {"desktop.borderSize", 2},
         {"desktop.dimInactive", false}, {"desktop.cursorWarps", true},

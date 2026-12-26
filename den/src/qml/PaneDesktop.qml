@@ -16,6 +16,7 @@ SettingsPage {
     readonly property bool dockOff: backend.values["desktop.dockVisibility"] === "off"
 
     function pixels(v) { return qsTr("%1 px").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0)) }
+    function percent(v) { return qsTr("%1%").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0)) }
     readonly property var sides: [
         { value: "top", text: qsTr("Top") }, { value: "bottom", text: qsTr("Bottom") },
         { value: "left", text: qsTr("Left") }, { value: "right", text: qsTr("Right") }
@@ -54,6 +55,16 @@ SettingsPage {
             ]
         }
         SliderRow {
+            setting: "desktop.dockSize"
+            label: qsTr("Size")
+            dimmed: page.dockOff || value === undefined
+            from: 50
+            to: 200
+            stepSize: 5
+            live: true
+            format: page.percent
+        }
+        SliderRow {
             setting: "desktop.dockMagnification"
             label: qsTr("Magnification")
             sublabel: qsTr("How large the icon under the pointer grows")
@@ -62,7 +73,7 @@ SettingsPage {
             to: 200
             stepSize: 5
             live: true
-            format: v => v <= 100 ? qsTr("Off") : qsTr("%1%").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
+            format: v => v <= 100 ? qsTr("Off") : page.percent(v)
         }
         ToggleRow {
             setting: "desktop.dockPreviews"

@@ -52,6 +52,7 @@ The dock shows on every workspace. As it comes (`first-app`), it is out while th
 anarchy dock position [top|bottom|left|right]
 anarchy dock visibility [always|floating|smart|first-app|hidden|off]
 anarchy dock background [auto|glassy|none]
+anarchy dock size [50-200]            # how large the dock is, in percent
 anarchy dock magnification [100-200]  # how large the icon under the pointer grows, in percent
 anarchy dock trash|badges|previews [on|off]
 anarchy dock pin stash
