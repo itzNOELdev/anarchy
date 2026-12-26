@@ -137,12 +137,10 @@ SettingsPage {
         visible: page.on && !!page.current
         property bool open: false
         title: qsTr("Advanced")
-        summary: qsTr("DNS, sharing, speed test, Wi-Fi band")
+        summary: qsTr("Sharing, Wi-Fi band")
         collapsible: true
         collapsed: !open
         onToggle: open = !open
-        footer: qsTr("DNS turns names into addresses. Custom asks for your password.")
-        DnsRow {}
         ButtonRow {
             label: qsTr("Share this network")
             sublabel: qsTr("A QR code a phone can scan to join")
@@ -150,18 +148,25 @@ SettingsPage {
             text: qsTr("Show Code")
             onClicked: backend.act("summon", ["anarchy.wifiqr"])
         }
-        ButtonRow {
-            label: qsTr("Internet speed")
-            glyph: "\u{F04C5}"
-            text: qsTr("Test…")
-            onClicked: backend.act("summon", ["anarchy.speedtest"])
-        }
         ChoiceRow {
             setting: "wifi.band"
             label: qsTr("Wi-Fi band")
             sublabel: page.band.band ? qsTr("Now on %1 GHz").arg(page.band.band) : ""
             options: [{ value: "auto", text: qsTr("Automatic") }].concat(
                 (page.band.available || []).map(b => ({ value: b, text: qsTr("%1 GHz only").arg(b) })))
+        }
+    }
+
+    // For the whole computer, so here without a Wi-Fi connection too.
+    SettingsGroup {
+        title: qsTr("Network")
+        footer: qsTr("DNS turns names into addresses. Custom asks for your password.")
+        DnsRow {}
+        ButtonRow {
+            label: qsTr("Internet speed")
+            glyph: "\u{F04C5}"
+            text: qsTr("Test…")
+            onClicked: backend.act("summon", ["anarchy.speedtest"])
         }
     }
 
