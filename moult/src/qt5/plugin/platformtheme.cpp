@@ -29,6 +29,7 @@
 #include <utility>
 
 #include <qapplication.h>
+#include <qbrush.h>
 #include <qcoreapplication.h>
 #include <qcoreevent.h>
 #include <qdir.h>
@@ -51,6 +52,7 @@
 #include <qstylefactory.h>
 #include <qvariant.h>
 #include <qwidget.h>
+#include <qwindow.h>
 #ifdef QT_QUICKCONTROLS2_LIB
 #include <qquickstyle.h>
 #endif
@@ -228,6 +230,35 @@ void PlatformTheme::loadDialogTheme() {
 	qCDebug(logPlatformTheme) << "Using dialogs from" << name;
 }
 
+// In Qt 5 each ApplicationWindow keeps the palette it started with. The colors
+// the app chose itself are the ones that differ from the previous palette, but
+// for the button text, which Fusion sets from a light and a dark pair of its own.
+static bool isFusionButtonText(QPalette::ColorRole role, const QBrush& brush) {
+	if (role != QPalette::ButtonText) return false;
+	const QRgb color = brush.color().rgb();
+	return color == 0xffe7e7e7 || color == 0xff777777 || color == 0xff252525 || color == 0xffb6b6b6;
+}
+
+static void recolorQuickWindows(const QPalette& previous, const QPalette& next) {
+	const QWindowList windows = QGuiApplication::allWindows();
+	for (QWindow* window: windows) {
+		const QVariant value = window->property("palette");
+		if (value.userType() != QMetaType::QPalette) continue;
+
+		auto palette = value.value<QPalette>();
+		for (int g = 0; g < QPalette::NColorGroups; g++) {
+			const auto group = static_cast<QPalette::ColorGroup>(g);
+			for (int r = 0; r < QPalette::NColorRoles; r++) {
+				const auto role = static_cast<QPalette::ColorRole>(r);
+				const QBrush& brush = palette.brush(group, role);
+				if (brush == previous.brush(group, role) || isFusionButtonText(role, brush))
+					palette.setBrush(group, role, next.brush(group, role));
+			}
+		}
+		window->setProperty("palette", palette);
+	}
+}
+
 void PlatformTheme::applySettings() {
 	if (!QGuiApplication::desktopSettingsAware()) {
 		this->mUpdate = true;
@@ -238,6 +269,7 @@ void PlatformTheme::applySettings() {
 
 	this->mFont = QFont(cfg.font, cfg.fontSize, cfg.fontWeight);
 	this->mFixedFont = QFont(cfg.fontFixed, cfg.fontFixedSize, cfg.fontFixedWeight);
+	const std::optional<QPalette> previousPalette = this->mPalette;
 	if (cfg.colorScheme.isEmpty()) this->mPalette.reset();
 	else this->mPalette = Style::loadColorScheme(cfg.colorScheme);
 
@@ -258,23 +290,30 @@ void PlatformTheme::applySettings() {
 	}
 
 	if (this->mUpdate) {
-		if (!qobject_cast<QApplication*>(QCoreApplication::instance())) return;
+		const bool iconsChanged =
+		    this->mIconThemeName != previousIconTheme && !QIconLoader::instance()->hasUserTheme();
 
-		if (this->mIconThemeName != previousIconTheme && !QIconLoader::instance()->hasUserTheme()) {
+		if (iconsChanged) {
 			QIconLoader::instance()->updateSystemTheme();
 			KIconLoader::global()->newIconLoader();
 		}
+
 		QWindowSystemInterface::handleThemeChange(nullptr);
-		QApplication::setFont(this->mFont);
+		if (previousPalette && this->mPalette) recolorQuickWindows(*previousPalette, *this->mPalette);
 
-		for (QWidget* w: QApplication::allWidgets()) {
-			QCoreApplication::postEvent(w, new QEvent(QEvent::ThemeChange));
-			w->update();
+		// The rest is for widgets
+		if (qobject_cast<QApplication*>(QCoreApplication::instance())) {
+			QApplication::setFont(this->mFont);
+
+			for (QWidget* w: QApplication::allWidgets()) {
+				QCoreApplication::postEvent(w, new QEvent(QEvent::ThemeChange));
+				w->update();
+			}
+
+			if (cfg.style != this->mStyleName
+			    && QApplication::style()->objectName() == QString::fromLatin1("qtengine"))
+				QApplication::setStyle(QStyleFactory::create(QString::fromLatin1("qtengine")));
 		}
-
-		if (cfg.style != this->mStyleName
-		    && QApplication::style()->objectName() == QString::fromLatin1("qtengine"))
-			QApplication::setStyle(QStyleFactory::create(QString::fromLatin1("qtengine")));
 	}
 
 	this->mStyleName = cfg.style;

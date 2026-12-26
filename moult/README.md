@@ -44,7 +44,7 @@ The style has to be installed for both Qt 6 and Qt 5. Upstream's [wiki](https://
 
 ## How open apps are recolored
 
-The first Qt app to start watches the config and the color scheme, and tells the others over D-Bus when one changes. When it closes, another takes over. An app that chooses a color scheme of its own is left to do so, and Qt 5's Qt Quick apps change when they are next opened.
+The first Qt app to start watches the config and the color scheme, and tells the others over D-Bus when one changes. When it closes, another takes over. An app that chooses a color scheme of its own is left to do so.
 
 ## Credits and license
 
