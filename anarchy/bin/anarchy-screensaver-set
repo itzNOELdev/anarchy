@@ -1,11 +1,11 @@
 #!/bin/bash
 
 # anarchy:summary=Pick the screensaver and show it
-# anarchy:args=<screensaver>
+# anarchy:args=<screensaver> [--quiet]
 # anarchy:examples=anarchy screensaver list | anarchy screensaver set medusa | anarchy screensaver set terminal-effects
 
 if [[ -z $1 ]]; then
-  echo "Usage: anarchy-screensaver-set <screensaver>"
+  echo "Usage: anarchy-screensaver-set <screensaver> [--quiet]"
   exit 1
 fi
 
@@ -23,5 +23,6 @@ next=$(mktemp ~/.local/state/anarchy/current/.screensaver.name.XXXXXX)
 echo "$name" >"$next"
 mv -f "$next" ~/.local/state/anarchy/current/screensaver.name
 
-# Shown at once, and left running: it stays up until it is dismissed.
-setsid anarchy-launch-screensaver force >/dev/null 2>&1 &
+# Shown at once, and left running: it stays up until it is dismissed. --quiet
+# only picks it.
+[[ ${2:-} == "--quiet" ]] || setsid anarchy-launch-screensaver force >/dev/null 2>&1 &

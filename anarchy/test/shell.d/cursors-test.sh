@@ -83,6 +83,7 @@ echo '<svg' >"$user/test/default.svg.tpl"
 [[ $(<"$state/cursors.theme") == "Adwaita" ]] || fail "invalid data restores Adwaita"
 printf '#!/bin/bash\n[[ $2 == "Test" ]] && echo "$2"\n' >"$tmp/bin/anarchy-menu-select"
 chmod +x "$tmp/bin/anarchy-menu-select"
+[[ $(anarchy-cursors previews | cut -f1,3) == *$'Kite\t\nTest\tuser'* ]] || fail "previews name each set and mark your own"
 anarchy-cursors remove
 [[ $(anarchy-cursors current) == "Kite" && ! -e $user/test ]] || fail "remove goes back to the default set"
 mkdir "$user/pixel" "$user/pixel-"

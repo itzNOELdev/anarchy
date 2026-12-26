@@ -3,6 +3,7 @@
 # anarchy:summary=Pick and manage mouse cursor sets
 # anarchy:subcommand=list [--user] — List available cursor sets, or only your own
 # anarchy:subcommand=current [--id] — Show the current cursor set
+# anarchy:subcommand=previews — Draw a picture of each set and print its name, picture and whether it is yours
 # anarchy:subcommand=set <name> — Apply a cursor set
 # anarchy:subcommand=install [git-repo-url] — Install a cursor set from a git repository
 # anarchy:subcommand=remove [name] — Remove a cursor set of your own
@@ -152,13 +153,14 @@ def pick(name, theme=None):
   write(CHOICE, name)
   publish(theme)
 
-def switcher():
+# Draws every set in the theme's colors. A set that can't be drawn is left out.
+def previews():
   cache = Path(os.getenv("XDG_CACHE_HOME") or Path.home()/".cache") / "anarchy/cursors-selector"
   cache.mkdir(parents=True, exist_ok=True)
   with lock():
     colors = palette(CURRENT/"theme")
     themes = installed()
-    keep = set()
+    drawn = {}
     for name in choices():
       path = cache / (name+".png")
       try:
@@ -166,12 +168,16 @@ def switcher():
           preview(None, colors, path, themes[name])
         else:
           preview(folder(name), colors, path)
-        keep.add(path)
+        drawn[name] = path
       except INVALID as e:
         print(f"{name}: {e}", file=sys.stderr)
     for path in cache.glob("*.png"):
-      if path not in keep:
+      if path not in drawn.values():
         path.unlink()
+  return cache, drawn
+
+def switcher():
+  cache, _ = previews()
   subprocess.run(["anarchy-menu-images", "--print-name", "--show-labels", "--filterable",
                   "--selected", cache/(current()+".png"), cache], check=True)
 
@@ -242,7 +248,7 @@ def ask_remove():
   return ask("anarchy-menu-select", ask(*"anarchy-i18n cursors.removeExtraTitle".split()), *names, "--", "--width", "520", "--maxheight", "520")
 
 def main(action, arg=""):
-  require(action in ("list", "current", "set", "install", "remove", "switcher", "refresh"), f"Unknown command: {action}")
+  require(action in ("list", "current", "set", "install", "remove", "previews", "switcher", "refresh"), f"Unknown command: {action}")
   if not arg and action in ("install", "remove"):
     arg = ask_url() if action == "install" else ask_remove()
     if not arg:
@@ -253,6 +259,13 @@ def main(action, arg=""):
       print(label(name))
   elif action == "current":
     print(current() if arg == "--id" else label(current()))
+  elif action == "previews":
+    # One of the person's own that can't be drawn is still named, without a
+    # picture, so it can be removed.
+    drawn, mine = previews()[1], set(sets(USER))
+    for name in choices():
+      if name in drawn or name in mine:
+        print(label(name), drawn.get(name, ""), "user" if name in mine else "", sep="\t")
   elif action == "switcher":
     switcher()
   elif action == "install":
