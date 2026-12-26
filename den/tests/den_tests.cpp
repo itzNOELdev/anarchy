@@ -2749,6 +2749,17 @@ private slots:
         writeText(dir.path() + "/config/anarchy/shell.json", R"({"dock":{"visibility":"always"}})");
         QCOMPARE(store.read("desktop.dockVisibility").toString(), QString("always"));
         QCOMPARE(store.read("desktop.dockBackground").toString(), QString("auto"));
+        // The parts of the dock are on, and the magnification small, until shell.json says otherwise.
+        QCOMPARE(store.read("desktop.dockMagnification").toInt(), 115);
+        QCOMPARE(store.read("desktop.dockTrash").toBool(), true);
+        writeText(dir.path() + "/config/anarchy/shell.json", R"({"dock":{"visibility":"always","magnification":150,"trash":false}})");
+        QCOMPARE(store.read("desktop.dockMagnification").toInt(), 150);
+        QCOMPARE(store.read("desktop.dockTrash").toBool(), false);
+        QCOMPARE(store.read("desktop.dockBadges").toBool(), true);
+        QCOMPARE(store.write("desktop.dockMagnification", 135), QString());
+        QVERIFY(sys.calls.contains("anarchy-dock magnification 135"));
+        QCOMPARE(store.write("desktop.dockPreviews", false), QString());
+        QVERIFY(sys.calls.contains("anarchy-dock previews off"));
         // Desktop & Dock Restore Defaults resets dock visibility and background.
         QCOMPARE(store.resetPane("desktop"), QString());
         QVERIFY(sys.calls.contains("anarchy-dock visibility first-app"));

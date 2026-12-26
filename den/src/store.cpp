@@ -795,6 +795,25 @@ void Store::build() {
             return shellGet("dock.background", "auto").toString();
         },
         [this](const QString &v) { return runOk("anarchy-dock", {"background", v}, 10000); }));
+    {
+        Setting s;
+        s.id = "desktop.dockMagnification"; s.pane = "desktop"; s.type = "int"; s.label = "Dock magnification";
+        s.min = 100; s.max = 200; s.step = 5;
+        s.read = [this] { return QVariant(shellGet("dock.magnification", 115).toInt(115)); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-dock", {"magnification", QString::number(v.toInt())}); };
+        add(s);
+    }
+    // Parts of the dock that are on unless turned off.
+    const auto dockPart = [this](const QString &id, const QString &label, const QString &name) {
+        Setting s;
+        s.id = id; s.pane = "desktop"; s.type = "bool"; s.label = label;
+        s.read = [this, name] { return QVariant(shellGet("dock." + name, true).toBool(true)); };
+        s.write = [this, name](const QVariant &v) { return runOk("anarchy-dock", {name, v.toBool() ? "on" : "off"}); };
+        add(s);
+    };
+    dockPart("desktop.dockTrash", "Trash in the dock", "trash");
+    dockPart("desktop.dockBadges", "Dock badges", "badges");
+    dockPart("desktop.dockPreviews", "Dock previews", "previews");
     add(commandSetting("desktop.layout", "desktop", "Window layout", strings({"dwindle", "floating", "scrolling"}),
         [this] { return output("anarchy-hyprland-workspace-layout-default", {}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-layout-default", {v}, 10000); }));

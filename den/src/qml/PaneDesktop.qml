@@ -53,6 +53,34 @@ SettingsPage {
                 { value: "none", text: qsTr("Clear") }
             ]
         }
+        SliderRow {
+            setting: "desktop.dockMagnification"
+            label: qsTr("Magnification")
+            sublabel: qsTr("How large the icon under the pointer grows")
+            dimmed: page.dockOff || value === undefined
+            from: 100
+            to: 200
+            stepSize: 5
+            live: true
+            format: v => v <= 100 ? qsTr("Off") : qsTr("%1%").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
+        }
+        ToggleRow {
+            setting: "desktop.dockPreviews"
+            label: qsTr("Window previews")
+            sublabel: qsTr("Shows an app's windows when the pointer is on its icon")
+            dimmed: page.dockOff
+        }
+        ToggleRow {
+            setting: "desktop.dockBadges"
+            label: qsTr("Notification badges")
+            sublabel: qsTr("Counts what an app has sent since you last used it")
+            dimmed: page.dockOff
+        }
+        ToggleRow {
+            setting: "desktop.dockTrash"
+            label: qsTr("Trash in the dock")
+            dimmed: page.dockOff
+        }
         Repeater {
             model: page.pinned
             delegate: SettingRow {
@@ -100,7 +128,7 @@ SettingsPage {
         }
         ButtonRow {
             label: qsTr("Restore default dock")
-            sublabel: qsTr("Resets dock position, visibility, and pinned apps")
+            sublabel: qsTr("Resets everything about the dock, and the pinned apps")
             text: qsTr("Restore Defaults")
             onClicked: backend.act("dock.defaults", [], ["dock"], "desktop")
         }

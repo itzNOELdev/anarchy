@@ -244,7 +244,7 @@ QStringList hyprFiles(const QString &root) {
 const QList<QPair<QString, QStringList>> &shellKeys() {
     static const QList<QPair<QString, QStringList>> keys{
         {"bar", {"layout", "position", "background"}},
-        {"dock", {"pinned", "position", "visibility", "background"}},
+        {"dock", {"pinned", "position", "visibility", "background", "magnification", "trash", "badges", "previews"}},
     };
     return keys;
 }
