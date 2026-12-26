@@ -31,7 +31,7 @@ The icons in the app launcher and dock are drawn in the colors of your theme, so
 
 #### Matching other apps to your theme (experimental)
 
-Papercraft has no drawing for most of the apps you install yourself, so those keep the icon their maker gave them. Turn on _Appearance > Match App Icons_ in the Anarchy menu, and Anarchy recolors them for your theme in the launcher, the dock, app search and titlebars. The apps' own icon files stay as they are, and turning it off brings every icon back at once.
+Papercraft draws about 200 of the most popular Flatpak apps, from GIMP to VLC. An app it has no drawing for keeps the icon its maker gave it. Turn on _Appearance > Match App Icons_ in the Anarchy menu, and Anarchy recolors those icons for your theme in the launcher, the dock, app search and titlebars. The apps' own icon files stay as they are, and turning it off brings every icon back at once.
 
 This is new and off by default. Most icons come out well, but a very colorful one may look a little off. To leave an app alone, right-click it in the dock or the app launcher and pick _Keep Original Icon_; _Match Icon to Theme_ in the same place undoes that. Settings has the switch as well, under _Appearance > Icon Sets_, with a list of the apps you left alone.
 
