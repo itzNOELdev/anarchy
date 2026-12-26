@@ -14,6 +14,22 @@ On LUKS-encrypted drives provisioned alongside your login account, _Update > Pas
 
 To change the passphrase of another encrypted drive, run `anarchy drive password` in a terminal.
 
+## Starting up without typing a password
+
+Both of these are in Settings, under _Login & Security > Starting Up_.
+
+**Unlock the drive automatically** is there when your drive is encrypted and your computer has a TPM 2.0, a chip that can keep a key for the drive. From the next start, the chip unlocks the drive and the password isn't asked for. You can also set a PIN, which you then type instead of the password. From a terminal, it's `anarchy security tpm unlock`.
+
+Your drive's password always keeps working. It's asked for whenever the chip won't give up its key, such as after you turn Secure Boot on or off, or when the drive is moved to another computer. If that keeps happening, use _Change…_ to set it up again.
+
+- **A drive taken out of the computer stays locked**, with or without a PIN.
+- **The whole computer is another matter.** Without a PIN, it unlocks for whoever turns it on. If Secure Boot is off as well, they can even read the drive from another system. Use a PIN on a laptop you carry around.
+- **Too many wrong PINs** make the chip refuse for a while. Type the drive's password instead.
+
+**Log in automatically** goes straight to your desktop instead of asking for your login password. The lock screen still asks for it. Saved passwords are kept in a separate store that isn't locked with your password, so some apps may ask you to sign in to them again, and the drive's encryption is what protects it. From a terminal, it's `anarchy security autologin`, and `anarchy security autologin --disable` turns it off.
+
+With both on and no PIN, nothing is asked between the power button and your desktop.
+
 ## Passwordless sudo
 
 Sometimes you want `sudo` to stop asking, most often when an AI agent is doing a long stretch of system work for you. _Sudo without a password_ in Settings, under _Login & Security_, turns that on, and it stays on, across reboots too, until you turn it off. A red warning icon sits beside the other indicators in the top bar the whole time. Click it, or run the command again, to turn passwordless sudo off. From a terminal, it's `anarchy security passwordless sudo`.

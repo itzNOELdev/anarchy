@@ -39,9 +39,9 @@ Switching between flavours later works the same way (`sudo bootc switch ghcr.io/
 
 If your drive uses full-disk LUKS encryption, unlock happens before Bluetooth initializes. You will need a built-in keyboard, a wired keyboard, or a 2.4 GHz wireless dongle at the LUKS unlock prompt.
 
-## Encryption and passwordless login
+## Encryption and automatic login
 
-Anarchy relies on Mink OS's encrypted LUKS root layout configured when the machine is provisioned. For remote SSH unlock or unattended deployments, keep host provisioning and key management on your Mink OS base setup.
+Whether the drive is encrypted is decided when Mink OS is installed. If yours is, you can have this computer [unlock it by itself](49-security.md#starting-up-without-typing-a-password), and sign you in as well.
 
 ## Region
 
