@@ -103,11 +103,19 @@ cat >"$browser_bin/ps" <<'FAKE'
 printf '%s\n' \
   'chromium /usr/lib/chromium/chromium --type=renderer' \
   'brave /opt/brave-origin-bin/brave --profile' \
+  'chrome /app/extra/chrome' \
   'bash bash -c pgrep -f brave'
 FAKE
 for command in chromium microsoft-edge-stable brave brave-origin; do
   printf '#!/bin/bash\nprintf "%%s\\n" "%s" >>"$REFRESH_LOG"\n' "$command" >"$browser_bin/$command"
 done
+cat >"$browser_bin/flatpak" <<'FAKE'
+#!/bin/bash
+case $1 in
+ps) echo com.google.Chrome ;;
+run) echo "flatpak:$2" >>"$REFRESH_LOG" ;;
+esac
+FAKE
 # Only the stubs count as installed, so a real browser on the host, such as
 # brave, is neither preferred nor launched.
 cat >"$browser_bin/anarchy-cmd-present" <<'FAKE'
@@ -125,6 +133,6 @@ HOME="$TMPDIR" PATH="$browser_bin:$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT"
 refreshed=$(sort "$refresh_log" | tr '\n' ' ')
 # Edge is installed but not running; brave-origin matches on its binary path,
 # and the running "brave" process refreshes plain brave too.
-[[ $refreshed == "brave brave-origin chromium " ]] ||
+[[ $refreshed == "brave brave-origin chromium flatpak:com.google.Chrome " ]] ||
   fail "setter refreshes exactly the running browsers (got: $refreshed)"
 pass "setter refreshes exactly the running browsers"

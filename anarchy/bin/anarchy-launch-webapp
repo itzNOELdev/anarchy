@@ -6,7 +6,7 @@
 browser=$(anarchy-cmd-default-browser)
 
 case $browser in
-chromium* | org.chromium.Chromium* | brave* | com.brave.Browser* | \
+chromium* | org.chromium.Chromium* | google-chrome* | com.google.Chrome* | brave* | com.brave.Browser* | \
 microsoft-edge* | com.microsoft.Edge* | opera* | vivaldi* | helium*) browsers=("$browser") ;;
 *) browsers=(chromium.desktop) ;;
 esac

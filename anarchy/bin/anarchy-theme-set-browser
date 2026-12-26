@@ -73,6 +73,12 @@ done
 # bare brave-origin pattern would also match the installer's own terminal.
 [[ $running_args == *"/opt/brave-origin-bin/"* ]] && anarchy-cmd-present brave-origin && browsers_to_refresh+=(brave-origin)
 
+# Chrome is a Flatpak, whose sandbox names its process like anyone's "chrome".
+refresh_chrome=false
+if [[ -n ${running_names[chrome]:-} ]] && flatpak ps --columns=application 2>/dev/null | grep -Fxq com.google.Chrome; then
+  refresh_chrome=true
+fi
+
 wait "$policy_pid" || failed=1
 
 # Refresh each running browser in parallel, so one slow launch doesn't
@@ -82,6 +88,10 @@ for command in "${browsers_to_refresh[@]}"; do
   "$command" --refresh-platform-policy --no-startup-window &>/dev/null &
   refresh_pids+=("$!")
 done
+if [[ $refresh_chrome == "true" ]]; then
+  flatpak run com.google.Chrome --refresh-platform-policy --no-startup-window &>/dev/null &
+  refresh_pids+=("$!")
+fi
 
 for pid in "${refresh_pids[@]}"; do
   wait "$pid"

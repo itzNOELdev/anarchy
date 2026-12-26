@@ -2,11 +2,11 @@
 
 Anarchy ships with [Helium](https://helium.computer/) as the default browser (`brave-origin` is preinstalled alongside it). `Super + Shift + Return` (or `Super + Shift + B`) opens Helium, and `Super + Shift + Alt + B` opens a private window. Web pages and [web apps](19-web-apps.md) follow your Chromium-family managed policies and extensions when running in Chromium-based browsers.
 
-If you prefer another browser, open _Install > Browser_ in the Anarchy menu (`Super + Space`) to install Chromium, Edge, Brave, Firefox, [Zen](https://zen-browser.app/), or [Ladybird](https://ladybird.org/) via Flatpak.
+If you prefer another browser, open _Install > Browser_ in the Anarchy menu (`Super + Space`) to install Chromium, Chrome, Edge, Brave, Firefox, [Zen](https://zen-browser.app/), or [Ladybird](https://ladybird.org/) via Flatpak.
 
 ## Making one the default
 
-Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Defaults > Browser_ and pick one (Helium, Brave Origin, Chromium, Brave, Edge, Firefox, Zen, or Ladybird), or run:
+Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Defaults > Browser_ and pick one (Helium, Brave Origin, Chromium, Chrome, Brave, Edge, Firefox, Zen, or Ladybird), or run:
 
 ```bash
 anarchy default browser firefox
@@ -24,6 +24,10 @@ Helium, Chromium, Edge, Brave, and Brave Origin work with Anarchy's Chromium-fam
 
 **WhatsApp Slim** styles WhatsApp Web to follow your Anarchy theme and collapses its sidebar when narrow.
 
+## Google Chrome
+
+Chrome follows your theme and can run your web apps. It only takes extensions from its own store, so it gets none of the ones above.
+
 ## Firefox and Zen
 
 Firefox and Zen run natively on Wayland for crisp fractional scaling and smooth trackpad scrolling, without the Chromium extensions above.
@@ -34,4 +38,4 @@ Ladybird is an experimental browser written from scratch, installed via Flatpak 
 
 ## Removing optional browsers
 
-Any browser installed via _Install > Browser_ (Chromium, Brave, Edge, Firefox, Zen, Ladybird) can be removed under _Remove > Browser_ (`anarchy software remove <id>`). Image-preinstalled Helium and Brave Origin remain part of the base OS image.
+Any browser installed via _Install > Browser_ (Chromium, Chrome, Brave, Edge, Firefox, Zen, Ladybird) can be removed under _Remove > Browser_ (`anarchy software remove <id>`). Image-preinstalled Helium and Brave Origin remain part of the base OS image.
