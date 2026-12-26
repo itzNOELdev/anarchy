@@ -89,7 +89,7 @@ Chromium-based browsers get the same titlebar, because Anarchy sets them to use 
 
 ### The dock
 
-Every workspace has a dock, with your pinned apps, everything that's running, and an apps button that opens a grid of every app. `Super + Alt + Space` and _Apps_ in the Anarchy menu open that grid too. The dock stays out while a workspace is empty, and once the workspace has a window it hides until the pointer reaches its edge. A fullscreen window hides it altogether.
+Every workspace has a dock, with an apps button that opens a grid of every app, your pinned apps, everything else that's running, and the trash. `Super + Alt + Space` and _Apps_ in the Anarchy menu open that grid too. The dock stays out while a workspace is empty, and once the workspace has a window it hides until the pointer reaches its edge. A fullscreen window hides it altogether.
 
 ![The dock shown over two tiled windows, the file manager and Neovim](images/navigation-dock-windows.webp)
 
@@ -98,14 +98,25 @@ Every workspace has a dock, with your pinned apps, everything that's running, an
 | Do this | To |
 | --- | --- |
 | Click an app | Open it, or bring its window forward. Click again to cycle through its windows |
+| Point at an app | See its name, or its windows if it's running. Click one to go to it, or its cross to close it |
+| Scroll on an app | Go through its windows |
 | Middle-click an app | Open a new window |
+| Drop files on an app | Open them with it |
 | Right-click an app | Keep it in the dock, take it out, or quit it |
 | Drag an icon along the dock | Move it. Dragging a running app in among the others keeps it there |
+| Drag a pinned app off the dock | Take it out |
 | Drag the apps button toward another edge of the screen | Move the dock there |
-| Right-click the apps button | Set _Position_, _Layout_, _Visibility_, and _Background_ |
+| Right-click the apps button | Change [the dock's settings](#the-docks-settings) |
+| Click the trash | Open it in Files |
+| Right-click the trash | Empty it, once you confirm |
+| Drop files on the trash | Throw them away |
 | Right-click an app on the grid, or press `Delete` | Uninstall it |
 
-A few apps answer a click differently. Files only brings back a window from the workspace you're on and otherwise opens a new one. Terminal and Agent always start another window, though a minimized window comes back first. Apps you keep in the dock are faded while they aren't running.
+A few apps answer a click differently. Files only brings back a window from the workspace you're on and otherwise opens a new one. Terminal and Agent always start another window, though a minimized window comes back first.
+
+A dot under an app means it has a window open, and a dash and a dot that it has several; they're faint when all of its windows are minimized. The app you're using stands in a box. A number on an icon counts the notifications the app has sent since you last used it.
+
+#### The dock's settings
 
 The apps button's menu, _Desktop & Dock_ in Settings, and commands in a terminal all change the same settings:
 
@@ -115,6 +126,12 @@ The apps button's menu, _Desktop & Dock_ in Settings, and commands in a terminal
 | _Layout_ | Sets [the default layout](#the-default-layout) | _Arrange new workspaces by_ | `anarchy hyprland workspace layout default scrolling` |
 | _Visibility_ | Picks [when the dock is out](#when-the-dock-is-out) | _Show the dock_ | `anarchy dock visibility always` |
 | _Background_ | Keeps the icons _Glassy_ or _Clear_ always | _Dock background_ | `anarchy dock background glassy` |
+| _Magnification_ | Sets how large the icon under the pointer grows, from 100 (not at all) to 200 percent. It starts at 115 | _Magnification_ | `anarchy dock magnification 150` |
+| _Show > Trash_ | Shows the trash | _Trash in the dock_ | `anarchy dock trash off` |
+| _Show > Badges_ | Counts notifications on the icons | _Notification badges_ | `anarchy dock badges off` |
+| _Show > Previews_ | Shows a running app's windows when you point at it, rather than its name | _Window previews_ | `anarchy dock previews off` |
+
+_Restore default dock_ in Settings, or `anarchy dock defaults`, puts all of them and the pinned apps back.
 
 Unless you set a background, the icons stand bare on an empty workspace, and on a glassy shelf that blurs whatever is behind them once the workspace has a window.
 
