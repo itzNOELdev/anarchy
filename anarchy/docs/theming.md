@@ -418,6 +418,7 @@ These get their colors from a template and a command of their own. Each command 
 
 | App | Template | Command | An open one changes |
 | --- | --- | --- | --- |
+| OBS Studio | `obs.ovt.tpl`, a variant of OBS's Yami | `anarchy-theme-set-obs` | at once |
 | Vim | `anarchy.vim.tpl` | `anarchy-theme-set-vim`, once, at install | when it next has the focus |
 | Emacs | `anarchy-theme.el.tpl` | `anarchy-theme-set-emacs`, once, at install | when it next has the focus |
 

@@ -873,6 +873,7 @@
     "name": "OBS Studio",
     "manager": "flatpak",
     "ref": "com.obsproject.Studio",
+    "setup": ["anarchy-theme-set-obs"],
     "scope": "user",
     "operations": [
       "install",

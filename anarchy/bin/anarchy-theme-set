@@ -594,6 +594,8 @@ other_theme_commands=(
   anarchy-theme-set-vscode
   anarchy-theme-set-sublime
   anarchy-theme-set-zed
+  anarchy-theme-set-obsidian
+  anarchy-theme-set-obs
   anarchy-theme-set-retroarch
   anarchy-theme-set-keyboard
   anarchy-theme-set-fcitx5

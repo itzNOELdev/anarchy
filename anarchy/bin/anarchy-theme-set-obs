@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# anarchy:summary=Sync Anarchy theme to OBS Studio
+# anarchy:hidden=true
+
+set -euo pipefail
+
+GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/obs.ovt"
+CONFIG_DIR="$HOME/.var/app/com.obsproject.Studio/config/obs-studio"
+
+[[ -f $GENERATED_THEME ]] || exit 0
+app=$(flatpak info --show-location com.obsproject.Studio 2>/dev/null) || exit 0
+
+# OBS watches the theme file it has open, so it is written in place, which
+# recolors a running OBS. It settles which theme that one extends when it starts,
+# though, so a light theme gets the rules of OBS's light theme, its dark icons,
+# rather than extending it.
+theme=$(<"$GENERATED_THEME")
+if [[ $(anarchy-theme-color mode 2>/dev/null) == "light" ]]; then
+  theme=${theme/"dark: 'true'"/"dark: 'false'"}
+  theme+=$'\n'$(sed '/^@OBSTheme/,/^}/d' "$app/files/share/obs/obs-studio/themes/Yami_Light.ovt")
+  theme+=$'\n\nVolumeControl .mixer-category {\n    background: var(--primary);\n}'
+fi
+mkdir -p "$CONFIG_DIR/themes"
+printf '%s\n' "$theme" >"$CONFIG_DIR/themes/Anarchy.ovt"
+
+# Pick it only for an OBS that has no theme chosen, so one picked in OBS stays.
+settings="$CONFIG_DIR/user.ini"
+grep -qs '^Theme=' "$settings" && exit 0
+if grep -qs '^\[Appearance\]' "$settings"; then
+  sed -i 's/^\[Appearance\].*/&\nTheme=org.anarchy.Anarchy\nAutoReload=true/' "$settings"
+else
+  printf '\n[Appearance]\nTheme=org.anarchy.Anarchy\nAutoReload=true\n' >>"$settings"
+fi
