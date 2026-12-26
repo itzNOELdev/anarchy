@@ -46,7 +46,7 @@ SH
 chmod +x "$tmp/bin"/*
 export PATH="$tmp/bin:$ROOT/bin:$PATH"
 
-follow() { "$ROOT/bin/anarchy-install-progress" --foreground "$@"; }
+follow() { "$ROOT/bin/anarchy-software-progress" --foreground install "$@"; }
 
 # What Flatpak draws on a PTY, no-break spaces and all, in another language.
 cat >"$TEST_LOG.install" <<'SH'
@@ -70,7 +70,7 @@ cat >"$TEST_LOG.install" <<'SH'
 printf '\e[2mmise\e[0m \e[36m███\e[0m\e[2m░░░\e[0m 1/2 · 6.0s\r\n'
 printf '  \e[34mclaude\e[0m@2.1.358  downloading  6.0s  81.7/163.4 MB · 9.1 MB/s\r\n'
 wait-for-log '--progress|75|' || exit 1
-anarchy-install-note "Look in the tray"
+anarchy-software-note "Look in the tray"
 SH
 follow claude
 grep -Fq 'install.downloadingSpeed 163 MB 9|' "$TEST_LOG" || fail "a mise download says its size and speed" "$(<"$TEST_LOG")"
@@ -84,7 +84,7 @@ status=0
 follow claude || status=$?
 (( status == 3 )) || fail "a failed install keeps its status" "$status"
 result=$(tail -n 1 "$TEST_LOG")
-[[ $result == *"--sticky|"*"install.failed Claude Code|--body-text|error: no space left|"*"install.retry|$ROOT/bin/anarchy-install-progress|claude|"* ]] ||
+[[ $result == *"--sticky|"*"install.failed Claude Code|--body-text|error: no space left|"*"install.retry|$ROOT/bin/anarchy-software-progress|install|claude|"* ]] ||
   fail "a failed install says why, stays, and can be tried again" "$result"
 log=$(ls "$tmp"/state/anarchy/installs/claude-*.log)
 [[ $result == *"install.log|anarchy-launch-tui|"*"|$log|"* ]] || fail "a failed install links its log" "$result"
@@ -95,7 +95,7 @@ pass "a failed install says why, and links its log and a terminal"
 : >"$TEST_LOG"
 echo 'sleep 20 & echo $! >"$TEST_LOG.pid"' >"$TEST_LOG.install"
 status=0
-timeout 5 "$ROOT/bin/anarchy-install-progress" --foreground claude || status=$?
+timeout 5 "$ROOT/bin/anarchy-software-progress" --foreground install claude || status=$?
 kill "$(<"$TEST_LOG.pid")"
 (( status == 0 )) || fail "an install ends when its command does" "$status"
 pass "an install ends with its command, not with an app it opened"
@@ -119,7 +119,7 @@ pass "installs queue behind one another"
 : >"$TEST_LOG"
 echo here >"$TEST_LOG.server"
 echo 'touch "$TEST_LOG.started"; sleep 20' >"$TEST_LOG.install"
-"$ROOT/bin/anarchy-install-progress" --foreground claude &
+"$ROOT/bin/anarchy-software-progress" --foreground install claude &
 runner=$!
 until [[ -e $TEST_LOG.started ]] && grep -Fq install.title "$TEST_LOG"; do sleep 0.05; done
 sleep 0.3
@@ -130,6 +130,6 @@ wait "$runner" || status=$?
   fail "cancelling takes the card away" "$status"
 pass "cancelling an install takes its card away"
 
-"$ROOT/bin/anarchy-install-progress" vpn
+"$ROOT/bin/anarchy-software-progress" install vpn
 [[ $(<"$TEST_LOG.terminal") == "anarchy-software install vpn" ]] || fail "an install with questions gets a terminal"
 pass "an install with questions gets a terminal"

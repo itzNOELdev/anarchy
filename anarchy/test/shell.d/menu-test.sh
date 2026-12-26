@@ -379,7 +379,7 @@ assertDeepEqual(
   defaultItems
     .filter(item => /(^|\.)install\./.test(item.id) && item.action)
     .map(item => {
-      const installed = item.action.match(/anarchy-install-progress (\S+)$/)
+      const installed = item.action.match(/anarchy-software-progress install (\S+)$/)
       if (!installed) return null
       const remove = defaultById[item.id.replace(/(^|\.)install\./, '$1remove.')]
       return remove && remove.action && remove.action.endsWith(`anarchy-software remove ${installed[1]}'`) ? null : item.id

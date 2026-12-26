@@ -6,7 +6,7 @@
 
 echo "$1"
 
-# anarchy-install-progress has no terminal, so it shows these when it is done.
-if [[ -n ${ANARCHY_INSTALL_NOTE:-} ]]; then
-  echo "$1" >>"$ANARCHY_INSTALL_NOTE"
+# anarchy-software-progress has no terminal, so it shows these when it is done.
+if [[ -n ${ANARCHY_SOFTWARE_NOTE:-} ]]; then
+  echo "$1" >>"$ANARCHY_SOFTWARE_NOTE"
 fi

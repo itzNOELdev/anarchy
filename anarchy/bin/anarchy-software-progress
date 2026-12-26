@@ -1,8 +1,8 @@
 #!/usr/bin/python3
 
 # anarchy:summary=Install software in the background and show its progress in a notification
-# anarchy:args=<software-id>
-# anarchy:examples=anarchy install progress blender
+# anarchy:args=install <software-id>
+# anarchy:examples=anarchy software progress install blender
 # anarchy:hidden=true
 
 """Install something from the software catalog, with one notification that follows it.
@@ -308,7 +308,7 @@ def run(command: list[str], toast: Toast, title: str, log, note_path: str) -> tu
         return None
 
     try:
-        status = follow(command, on_line, update, {**os.environ, "ANARCHY_INSTALL_NOTE": note_path})
+        status = follow(command, on_line, update, {**os.environ, "ANARCHY_SOFTWARE_NOTE": note_path})
     except OSError as exc:
         print(exc, file=log)
         return 127, str(exc)
@@ -325,17 +325,17 @@ def main() -> int:
     quiet = args[:1] == ["--quiet"]
     if quiet:
         args = args[1:]
-    if len(args) != 1 or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args[0]):
-        print("Usage: anarchy-install-progress <software-id>", file=sys.stderr)
+    if len(args) != 2 or args[0] != "install" or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args[1]):
+        print("Usage: anarchy-software-progress install <software-id>", file=sys.stderr)
         return 2
-    software_id = args[0]
+    operation, software_id = args
     entry = catalog_entry(software_id)
     if not entry:
-        print(f"anarchy-install-progress: unknown software id '{software_id}'", file=sys.stderr)
+        print(f"anarchy-software-progress: unknown software id '{software_id}'", file=sys.stderr)
         return 1
     name = entry.get("name", software_id)
     self_path = os.path.abspath(sys.argv[0])
-    command = ["anarchy-software", "install", software_id]
+    command = ["anarchy-software", operation, software_id]
     terminal = ["anarchy-launch-floating-terminal-with-presentation", " ".join(command)]
 
     if not foreground:
@@ -345,7 +345,7 @@ def main() -> int:
         if entry.get("terminal"):
             os.execvp(terminal[0], terminal)
         # In a scope of its own, so it outlives the shell that started it.
-        launch = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--", self_path, "--foreground", software_id]
+        launch = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--", self_path, "--foreground", operation, software_id]
         os.execvp(launch[0], launch)
 
     # One for each run, so a failure's card keeps the log it links to.
@@ -367,7 +367,7 @@ def main() -> int:
         toast.show("--sticky", "--transient", "-g", GLYPH_INSTALL, "--progress", "0", title, "--body-text", tr("install.waiting"))
         fcntl.flock(lock, fcntl.LOCK_EX)
 
-    with tempfile.NamedTemporaryFile("r", prefix="anarchy-install-note-") as note_file:
+    with tempfile.NamedTemporaryFile("r", prefix="anarchy-software-note-") as note_file:
         with open(log_path, "w", encoding="utf-8") as log:
             print(f"$ {' '.join(command)}", file=log, flush=True)
             status, reason = run(command, toast, title, log, note_file.name)
@@ -388,7 +388,7 @@ def main() -> int:
     else:
         toast.show(
             "--sticky", "-g", GLYPH_FAILED, tr("install.failed", name), "--body-text", reason[:300],
-            "--action", tr("install.retry"), self_path, software_id,
+            "--action", tr("install.retry"), self_path, operation, software_id,
             "--action", tr("install.log"), "anarchy-launch-tui", "--title=" + name, "less", "+G", log_path,
             "--action", tr("install.terminal"), *terminal,
         )

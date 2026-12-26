@@ -239,7 +239,7 @@ install_cli() {
   installing=$(anarchy-i18n agents.installingCli "$name")
   if [[ $events == "true" ]]; then
     printf '@@anarchy install %s\n' "$installing"
-    anarchy-install-progress --foreground --quiet "$harness" &
+    anarchy-software-progress --foreground --quiet install "$harness" &
     wait $!
   else
     echo "$installing"

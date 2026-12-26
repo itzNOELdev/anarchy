@@ -16,7 +16,7 @@ install)
   echo "Starting Dropbox..."
   # Stays in the foreground, and opens the sign-in page itself.
   setsid uwsm-app -- flatpak run "$app_id" start >/dev/null 2>&1 &
-  anarchy-install-note "Click the Dropbox icon in the bar to set it up"
+  anarchy-software-note "Click the Dropbox icon in the bar to set it up"
   ;;
 update)
   flatpak_update "$app_id"

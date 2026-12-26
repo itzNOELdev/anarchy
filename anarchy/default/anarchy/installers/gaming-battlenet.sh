@@ -11,7 +11,7 @@ detect)
 install)
   echo "Installing Battle.net via Lutris..."
   flatpak_install "$app_id"
-  anarchy-install-note "Install Battle.net from the Battle.net runner inside Lutris."
+  anarchy-software-note "Install Battle.net from the Battle.net runner inside Lutris."
   setsid uwsm-app -- gtk-launch "$app_id" >/dev/null 2>&1 &
   ;;
 update)

@@ -12,7 +12,7 @@ install)
   echo -e "Installing Phoenix Framework...\n"
   anarchy-software install elixir
   mix archive.install hex phx_new --force
-  anarchy-install-note "You can now run: mix phx.new my_app"
+  anarchy-software-note "You can now run: mix phx.new my_app"
   ;;
 update)
   echo "Updating Phoenix Framework..."
