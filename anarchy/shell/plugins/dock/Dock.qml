@@ -304,17 +304,23 @@ Item {
     return Quickshell.iconPath("application-x-executable", true)
   }
 
-  function launch(item) {
+  // Whether an app can be handed files to open: its command says where they go.
+  function opensFiles(item) {
+    var entry = entryFor(item)
+    return !!entry && /%[fFuU]/.test(String(entry.execString || ""))
+  }
+
+  function launch(item, files) {
     var entry = entryFor(item)
     if (!entry) return
     var next = Object.assign({}, root.launches)
     next[item.key] = { at: Date.now(), windows: item.windows.length }
     root.launches = next
-    root.launchEntry(entry)
+    root.launchEntry(entry, files)
   }
 
-  function launchEntry(entry) {
-    if (entry && root.appLibrary) root.appLibrary.launch(entry.id, entry.name)
+  function launchEntry(entry, files) {
+    if (entry && root.appLibrary) root.appLibrary.launch(entry.id, entry.name, files || [])
   }
 
   function activate(item) {

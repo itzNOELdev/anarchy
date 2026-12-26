@@ -963,6 +963,8 @@ PanelWindow {
     readonly property var windows: modelData ? modelData.windows : []
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
     readonly property bool lifted: window.dragIndex === index
+    takesFiles: !!window.dock && window.dock.opensFiles(modelData)
+    onFilesDropped: function(files) { if (files.length > 0) window.dock.launch(modelData, files) }
     // It follows the pointer off the dock once it is clear of its slot.
     readonly property real pulled: lifted ? Math.max(0, Math.min(window.popupRoom, window.dragOut) - window.slotSize / 2) : 0
     readonly property point offset: window.vertical
