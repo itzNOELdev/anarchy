@@ -32,17 +32,17 @@ Popup {
     // Fields are reset and focused in onAboutToShow: onOpened waits for the
     // fade, and would wipe the first letters typed into them.
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ui.duration(150); easing.type: Easing.OutQuint }
-        NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: ui.duration(150); easing.type: Easing.OutQuint }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ui.duration(ui.openDuration); easing.type: Easing.OutQuint }
+        NumberAnimation { property: "scale"; from: ui.closedScale; to: 1; duration: ui.duration(ui.openDuration); easing.type: Easing.OutQuint }
     }
     exit: Transition {
-        NumberAnimation { property: "opacity"; to: 0; duration: ui.duration(100); easing.type: Easing.OutQuint }
-        NumberAnimation { property: "scale"; to: 0.97; duration: ui.duration(100); easing.type: Easing.OutQuint }
+        NumberAnimation { property: "opacity"; to: 0; duration: ui.duration(ui.closeDuration); easing.type: Easing.OutQuint }
+        NumberAnimation { property: "scale"; to: ui.closedScale; duration: ui.duration(ui.closeDuration); easing.type: Easing.OutQuint }
     }
 
     Overlay.modal: Rectangle {
         color: ui.alpha(ui.bg, 0.6)
-        Behavior on opacity { NumberAnimation { duration: ui.duration(120); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: ui.duration(ui.openDuration); easing.type: Easing.OutCubic } }
     }
     background: Rectangle {
         color: ui.bg

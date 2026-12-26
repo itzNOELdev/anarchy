@@ -50,6 +50,11 @@ ApplicationWindow {
         function s(px) { return Math.round(px * scale) }
         // Every animation runs for this long, so none do with animations off.
         function duration(ms) { return theme.reduceMotion ? 0 : ms }
+        // How long dialogs and menus take to open and close, and the size they
+        // grow from, the same as in the shell and every Anarchy app.
+        readonly property int openDuration: 100
+        readonly property int closeDuration: 80
+        readonly property real closedScale: 0.98
         readonly property int caption: Math.round(theme.textSize * 0.833)
         readonly property int small: Math.round(theme.textSize * 0.917)
         readonly property int body: theme.textSize

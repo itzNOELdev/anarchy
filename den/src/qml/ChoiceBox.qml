@@ -99,12 +99,12 @@ ComboBox {
         padding: 1
         transformOrigin: Popup.Top
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ui.duration(150); easing.type: Easing.OutQuint }
-            NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: ui.duration(150); easing.type: Easing.OutQuint }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ui.duration(ui.openDuration); easing.type: Easing.OutQuint }
+            NumberAnimation { property: "scale"; from: ui.closedScale; to: 1; duration: ui.duration(ui.openDuration); easing.type: Easing.OutQuint }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; to: 0; duration: ui.duration(100); easing.type: Easing.OutQuint }
-            NumberAnimation { property: "scale"; to: 0.97; duration: ui.duration(100); easing.type: Easing.OutQuint }
+            NumberAnimation { property: "opacity"; to: 0; duration: ui.duration(ui.closeDuration); easing.type: Easing.OutQuint }
+            NumberAnimation { property: "scale"; to: ui.closedScale; duration: ui.duration(ui.closeDuration); easing.type: Easing.OutQuint }
         }
         // Opens at the current choice, not at the top of a long list, and takes
         // the keyboard before the fade is over.
