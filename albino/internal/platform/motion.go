@@ -7,9 +7,66 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
+
+// Motion is how dialogs and menus open and close: in milliseconds, growing from
+// Scale, and not at all when Off.
+type Motion struct {
+	Off   bool    `json:"off"`
+	Open  float64 `json:"open"`
+	Close float64 `json:"close"`
+	Scale float64 `json:"scale"`
+}
+
+// ReadMotion reads the desktop's motion: whether its animations are off, and
+// [motion] in Anarchy's motion.toml, then in the theme's shell.toml and the
+// user's, as `anarchy motion` sets it. Nothing moves without Anarchy.
+func ReadMotion() Motion {
+	home, _ := os.UserHomeDir()
+	motion := Motion{Off: AnimationsOff(), Scale: 1}
+	root := os.Getenv("ANARCHY_PATH")
+	if root == "" {
+		root = "/usr/share/anarchy"
+	}
+	for _, path := range []string{
+		filepath.Join(root, "default/anarchy/motion.toml"),
+		filepath.Join(home, ".local/state/anarchy/current/theme/shell.toml"),
+		filepath.Join(home, ".config/anarchy/shell.toml"),
+	} {
+		if data, err := os.ReadFile(path); err == nil {
+			parseMotion(string(data), &motion)
+		}
+	}
+	return motion
+}
+
+func parseMotion(toml string, motion *Motion) {
+	section := ""
+	for line := range strings.Lines(toml) {
+		line, _, _ = strings.Cut(line, "#")
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "[") {
+			section = line
+			continue
+		}
+		key, raw, _ := strings.Cut(line, "=")
+		value, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
+		if section != "[motion]" || err != nil || value != value {
+			continue
+		}
+		switch strings.TrimSpace(key) {
+		case "open":
+			motion.Open = min(max(value, 0), 500)
+		case "close":
+			motion.Close = min(max(value, 0), 500)
+		case "scale":
+			motion.Scale = min(max(value, 0.9), 1)
+		}
+	}
+}
 
 // AnimationsOff reports whether Hyprland's animations are off, as `anarchy
 // toggle animations` turns them off. False when Hyprland does not answer.
@@ -37,19 +94,20 @@ func parseAnimationsOff(data []byte) bool {
 // motionRetry is the pause before Albino connects again to a lost event socket.
 var motionRetry = 5 * time.Second
 
-// WatchAnimations calls changed each time the setting changes, until ctx ends.
-// Hyprland says on its event socket when it has read its config again.
-func WatchAnimations(ctx context.Context, changed func(off bool)) {
+// WatchMotion calls changed each time the motion changes, until ctx ends.
+// Hyprland says on its event socket when it has read its config again, which
+// `anarchy motion` has it do too.
+func WatchMotion(ctx context.Context, changed func(Motion)) {
 	signature := os.Getenv("HYPRLAND_INSTANCE_SIGNATURE")
 	if signature == "" {
 		return
 	}
 	socket := filepath.Join(os.Getenv("XDG_RUNTIME_DIR"), "hypr", signature, ".socket2.sock")
-	last := AnimationsOff()
+	last := ReadMotion()
 	check := func() {
-		if off := AnimationsOff(); off != last {
-			last = off
-			changed(off)
+		if motion := ReadMotion(); motion != last {
+			last = motion
+			changed(motion)
 		}
 	}
 	for ctx.Err() == nil {

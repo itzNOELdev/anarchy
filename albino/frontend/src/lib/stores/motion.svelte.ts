@@ -2,23 +2,21 @@ import {cubicOut} from 'svelte/easing';
 import type {TransitionConfig} from 'svelte/transition';
 import {prefersReducedMotion} from '$lib/utils/browser';
 
+type Motion = {off: boolean; open: number; close: number; scale: number};
+
 // How long dialogs and menus take to open and close, and the size they grow
-// from, the same as in the shell and every Anarchy app.
-const OPEN_DURATION = 100;
-const CLOSE_DURATION = 80;
-const CLOSED_SCALE = 0.98;
+// from, as the desktop sets it for the shell and every Anarchy app. Nothing
+// moves until App.svelte has asked.
+let motion: Motion = {off: false, open: 0, close: 0, scale: 1};
 
-let off = false;
-
-// Off with the desktop's own animations. The attribute turns the animations in
-// app.css off.
-export function setAnimationsOff(value: boolean) {
-    off = value;
-    document.documentElement.toggleAttribute('data-animations-off', value);
+// The attribute turns the animations in app.css off with the desktop's own.
+export function setMotion(value: Motion) {
+    motion = value;
+    document.documentElement.toggleAttribute('data-animations-off', value.off);
 }
 
 export function motionDuration(ms: number): number {
-    return off || prefersReducedMotion() ? 0 : ms;
+    return motion.off || prefersReducedMotion() ? 0 : ms;
 }
 
 type Phase = {direction: 'in' | 'out'};
@@ -28,7 +26,7 @@ type Phase = {direction: 'in' | 'out'};
 function phase(node: Element, direction: Phase['direction']): number {
     const closing = direction === 'out';
     (node as HTMLElement).inert = closing;
-    return motionDuration(closing ? CLOSE_DURATION : OPEN_DURATION);
+    return motionDuration(closing ? motion.close : motion.open);
 }
 
 // A dialog's scrim, with the dialog in it. As a function, so that each run
@@ -48,7 +46,7 @@ export function pop(node: Element, {fade = true}: {fade?: boolean} = {}) {
         duration: phase(node, direction),
         easing: cubicOut,
         css: t =>
-            `scale: ${CLOSED_SCALE + (1 - CLOSED_SCALE) * t};` +
+            `scale: ${motion.scale + (1 - motion.scale) * t};` +
             (fade ? `opacity: ${t}` : ''),
     });
 }

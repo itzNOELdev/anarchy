@@ -31,6 +31,9 @@ import * as favorites$0 from "./internal/favorites/models.js";
 import * as githubsource$0 from "./internal/githubsource/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as platform$0 from "./internal/platform/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as theme$0 from "./internal/theme/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -243,14 +246,6 @@ export function GetAnarchyCapabilities(): $CancellablePromise<anarchy$0.Capabili
 }
 
 /**
- * GetAnimationsOff reports whether the desktop's animations are off. The
- * frontend calls it at start; "animations-off-changed" tells it of a change.
- */
-export function GetAnimationsOff(): $CancellablePromise<boolean> {
-    return $Call.ByID(177386145);
-}
-
-/**
  * GetDominantColors returns up to 6 dominant colors of an image with their share
  * of the sampled pixels. The source is a local image path or a base64 image data
  * URL. It writes no file, keeps no cache and changes no app state.
@@ -286,6 +281,14 @@ export function GetGitHubThumbnail(rawURL: string): $CancellablePromise<githubso
  */
 export function GetInitialState(): $CancellablePromise<theme$0.StateSnapshot> {
     return $Call.ByID(2822137102);
+}
+
+/**
+ * GetMotion returns how the desktop's dialogs and menus open and close. The
+ * frontend calls it at start; "motion-changed" tells it of a change.
+ */
+export function GetMotion(): $CancellablePromise<platform$0.Motion> {
+    return $Call.ByID(568605205);
 }
 
 /**

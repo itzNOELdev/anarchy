@@ -23,7 +23,15 @@ func TestParseAnimationsOff(t *testing.T) {
 	}
 }
 
-func TestWatchAnimationsFollowsConfigReloads(t *testing.T) {
+func TestParseMotion(t *testing.T) {
+	motion := Motion{Open: 100, Close: 80, Scale: 0.98}
+	parseMotion("[bar]\nopen = 3\n[motion] # mine\nopen = 160 # slow\nclose = 9000\nscale = wide\n[font]\nclose = 4\n", &motion)
+	if want := (Motion{Open: 160, Close: 500, Scale: 0.98}); motion != want {
+		t.Errorf("parseMotion = %+v, want %+v", motion, want)
+	}
+}
+
+func TestWatchMotionFollowsConfigReloads(t *testing.T) {
 	dir := t.TempDir()
 	answer := filepath.Join(dir, "answer")
 	set := func(on bool) {
@@ -36,6 +44,7 @@ func TestWatchAnimationsFollowsConfigReloads(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "hyprctl"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	t.Setenv("HOME", dir)
 	t.Setenv("PATH", dir)
 	t.Setenv("XDG_RUNTIME_DIR", dir)
 	t.Setenv("HYPRLAND_INSTANCE_SIGNATURE", "sig")
@@ -53,7 +62,7 @@ func TestWatchAnimationsFollowsConfigReloads(t *testing.T) {
 	changes := make(chan bool, 4)
 	done := make(chan struct{})
 	go func() {
-		WatchAnimations(ctx, func(off bool) { changes <- off })
+		WatchMotion(ctx, func(motion Motion) { changes <- motion.Off })
 		close(done)
 	}()
 	conn, err := listener.Accept()

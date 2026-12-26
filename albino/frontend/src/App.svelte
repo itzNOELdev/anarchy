@@ -100,7 +100,7 @@
         bestInk,
     } from '$lib/utils/color';
     import {readClipboardText} from '$lib/utils/browser';
-    import {motionDuration, setAnimationsOff} from '$lib/stores/motion.svelte';
+    import {motionDuration, setMotion} from '$lib/stores/motion.svelte';
     import {buildCommands} from '$lib/commands/commands.svelte';
     import type * as main from '../bindings/albino/models';
     import {initAnarchyCapabilities} from '$lib/stores/anarchy.svelte';
@@ -567,15 +567,11 @@
                     }
                 } catch {}
 
-                // Follow the desktop's animations switch.
-                Events.On('animations-off-changed', event =>
-                    setAnimationsOff(event.data as boolean)
-                );
+                // Follow how the desktop's own panels open and close.
+                Events.On('motion-changed', event => setMotion(event.data));
                 try {
-                    const {GetAnimationsOff} = await import(
-                        '../bindings/albino/app'
-                    );
-                    setAnimationsOff(await GetAnimationsOff());
+                    const {GetMotion} = await import('../bindings/albino/app');
+                    setMotion(await GetMotion());
                 } catch {}
 
                 // Listen for IPC remote control state changes. The applier
