@@ -207,6 +207,32 @@ test_mise_multiple_tools() {
   pass "test_mise_multiple_tools"
 }
 
+test_password_prompt_closed_keeps_app() {
+  local stubs="$test_tmp/root-stubs" status=0 id
+  mkdir -p "$stubs"
+  printf '#!/bin/bash\necho "pkexec:$*" >>"$ANARCHY_TEST_CALLS"\nexit "${ANARCHY_TEST_PKEXEC:-0}"\n' >"$stubs/pkexec"
+  printf '#!/bin/bash\necho "${0##*/}:$*" >>"$ANARCHY_TEST_CALLS"\n' >"$stubs/mise"
+  printf '#!/bin/bash\n:\n' >"$stubs/anarchy-shell"
+  chmod +x "$stubs"/*
+  for name in systemctl pkill anarchy-plugin-disable anarchy-webapp-remove; do ln -sf anarchy-shell "$stubs/$name"; done
+  for id in service-tailscale service-sunshine; do
+    : >"$calls_log"
+    status=0
+    ANARCHY_TEST_PKEXEC=126 PATH="$stubs:$fake_bin:$ROOT/bin:$bare_bin" \
+      "$ROOT/default/anarchy/installers/$id.sh" remove </dev/null >/dev/null 2>&1 || status=$?
+    (( status == 130 )) || fail "$id: closing the password prompt cancels" "$status"
+    [[ $(wc -l <"$calls_log") == 1 && $(<"$calls_log") == "pkexec:/usr/share/anarchy/bin/anarchy-software-root "* ]] ||
+      fail "$id: closing the password prompt removes nothing" "$(cat "$calls_log")"
+    : >"$calls_log"
+    PATH="$stubs:$fake_bin:$ROOT/bin:$bare_bin" \
+      "$ROOT/default/anarchy/installers/$id.sh" remove </dev/null >/dev/null 2>&1 ||
+      fail "$id: removes after the password" "$(cat "$calls_log")"
+    [[ $(grep -c '^pkexec:' "$calls_log") == 1 ]] || fail "$id: asks for one password" "$(cat "$calls_log")"
+    grep -q uninstall "$calls_log" || fail "$id: is uninstalled after the password" "$(cat "$calls_log")"
+  done
+  pass "test_password_prompt_closed_keeps_app"
+}
+
 test_unsupported_remove_exits_2() {
   local status=0
   PATH="$fake_bin:$ROOT/bin:$bare_bin" \
@@ -394,6 +420,7 @@ test_status_names_other_scope
 test_mise_respects_pins
 test_mise_status_requires_output
 test_mise_multiple_tools
+test_password_prompt_closed_keeps_app
 test_unsupported_remove_exits_2
 test_missing_manager_exits_3
 test_menu_ids_exist_in_catalog

@@ -120,12 +120,9 @@ update)
   ;;
 remove)
   echo "Removing Tailscale..."
-  tailscale down 2>/dev/null || true
+  # First, so closing the password prompt leaves Tailscale as it was.
+  anarchy-software-root remove-tailscale-service
   systemctl --user disable --now anarchy-tailscale-receive.service 2>/dev/null || true
-  sudo systemctl disable --now tailscaled.service 2>/dev/null || true
-  sudo rm -f "$unit" "$service_bin"
-  sudo rmdir /opt/tailscale/bin /opt/tailscale 2>/dev/null || true
-  sudo systemctl daemon-reload 2>/dev/null || true
   anarchy-plugin-disable anarchy.tailscale || true
   anarchy-webapp-remove "Tailscale" 2>/dev/null || true
   if type -P mise >/dev/null 2>&1; then

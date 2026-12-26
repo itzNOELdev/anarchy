@@ -1,0 +1,95 @@
+#!/bin/bash
+
+# anarchy:summary=Run the steps of installing or removing software that need root
+# anarchy:args=<open-sunshine-ports|close-sunshine-ports|remove-tailscale-service>
+# anarchy:hidden=true
+# anarchy:requires-sudo=true
+
+# Each step is one command for one password: sudo asks in a terminal, and polkit
+# on screen without one. The caller only names a step, so nothing it passes
+# reaches root. Closing the password prompt exits 130, a cancellation.
+
+set -euo pipefail
+
+# Root resolves only system tools, never anything in a dev link's checkout.
+if (( EUID == 0 )); then
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+fi
+
+# Root runs the packaged copy, whichever one was called.
+PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-software-root
+
+SUNSHINE_TCP_PORTS=(47984 47989 48010)
+SUNSHINE_UDP_PORTS=(5353 47998 47999 48000 48002 48010)
+LAN_SOURCES=("ipv4 10.0.0.0/8" "ipv4 172.16.0.0/12" "ipv4 192.168.0.0/16")
+# The addresses Tailscale gives its devices. Some internet providers use the
+# first range too, so it opens only where Tailscale runs, which drops theirs.
+TAILSCALE_SOURCES=("ipv4 100.64.0.0/10" "ipv6 fd7a:115c:a1e0::/48")
+
+sunshine_ports() {
+  local action=$1 proto port source rule
+  local -a sources=("${LAN_SOURCES[@]}") ports=()
+  type -P firewall-cmd >/dev/null 2>&1 || return 0
+  if [[ $action == "close" ]] || ip link show tailscale0 >/dev/null 2>&1; then
+    sources+=("${TAILSCALE_SOURCES[@]}")
+  fi
+  for proto in tcp udp; do
+    if [[ $proto == "tcp" ]]; then
+      ports=("${SUNSHINE_TCP_PORTS[@]}")
+    else
+      ports=("${SUNSHINE_UDP_PORTS[@]}")
+    fi
+    for port in "${ports[@]}"; do
+      for source in "${sources[@]}"; do
+        rule="rule family=\"${source% *}\" source address=\"${source#* }\" port protocol=\"$proto\" port=\"$port\" accept"
+        if [[ $action == "open" ]]; then
+          firewall-cmd --permanent --query-rich-rule="$rule" >/dev/null 2>&1 ||
+            firewall-cmd --permanent --add-rich-rule="$rule" >/dev/null
+        else
+          firewall-cmd --permanent --remove-rich-rule="$rule" >/dev/null 2>&1 || true
+        fi
+      done
+    done
+  done
+  firewall-cmd --reload >/dev/null
+}
+
+remove_tailscale_service() {
+  systemctl disable --now tailscaled.service 2>/dev/null || true
+  rm -f /etc/systemd/system/tailscaled.service /opt/tailscale/bin/tailscaled
+  rmdir /opt/tailscale/bin /opt/tailscale 2>/dev/null || true
+  systemctl daemon-reload 2>/dev/null || true
+}
+
+# Why the password is asked for, on the prompt.
+step_reason() {
+  case "$1" in
+  open-sunshine-ports) anarchy-i18n software.rootOpenSunshine ;;
+  close-sunshine-ports) anarchy-i18n software.rootCloseSunshine ;;
+  remove-tailscale-service) anarchy-i18n software.rootRemoveTailscale ;;
+  esac
+}
+
+step=${1:-}
+if (( $# != 1 )) || [[ ! $step =~ ^(open-sunshine-ports|close-sunshine-ports|remove-tailscale-service)$ ]]; then
+  echo "Usage: anarchy-software-root <open-sunshine-ports|close-sunshine-ports|remove-tailscale-service>" >&2
+  exit 2
+fi
+
+if (( EUID != 0 )); then
+  if [[ -t 0 ]]; then
+    exec sudo "$PACKAGED_PATH" "$step"
+  fi
+  anarchy-shell -q anarchy.polkit expect "$PACKAGED_PATH $step" "$(step_reason "$step")" || true
+  status=0
+  pkexec "$PACKAGED_PATH" "$step" || status=$?
+  # pkexec's 126 is the prompt being closed.
+  (( status == 126 )) && exit 130
+  exit $status
+fi
+
+case "$step" in
+open-sunshine-ports) sunshine_ports open ;;
+close-sunshine-ports) sunshine_ports close ;;
+remove-tailscale-service) remove_tailscale_service ;;
+esac
