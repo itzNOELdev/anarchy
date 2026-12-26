@@ -139,6 +139,12 @@ assertEqual(menu.altVariant(altItems, {}, {}, altItems['system.reboot'], 'ctrl')
 assertEqual(menu.altVariant(altItems, { 'system.firmware': false }, {}, altItems['system.reboot']), null, 'menu keeps the row when the stand-in is guarded out')
 assertEqual(menu.altVariant(altItems, { 'system.firmware': true }, { 'system.firmware': true }, altItems['system.reboot']), null, 'menu keeps the row when the stand-in is disabled')
 assertEqual(menu.altVariant(altItems, {}, {}, altItems['system.lock']), null, 'menu only swaps a row for an action')
+{
+  const zen = menu.normalizeItem('remove.browser.zen', { label: 'Zen', action: 'anarchy-software-progress remove zen' })
+  const variant = menu.altVariant({}, {}, {}, zen, 'ctrl')
+  assertEqual([variant.id, variant.label, variant.terminal, variant.action].join('|'), 'remove.browser.zen|Zen|true|anarchy-software-progress --terminal remove zen', 'menu runs software rows in a terminal with Ctrl')
+  assertEqual(menu.altVariant({}, {}, {}, zen, 'alt'), null, 'menu leaves software rows alone with Alt')
+}
 assertDeepEqual(menu.altVariantIds(altItems, Object.keys(altItems)), { 'system.firmware': true, 'system.tiny': true }, 'menu hides only entries that can stand in for another row')
 assert(
   menu.displayRow({ 'install.browser.zen': installed }, ['install.browser.zen'], {}, { 'install.browser.zen': true }, installed, '', 0).disabled,

@@ -297,15 +297,24 @@ function childCount(items, itemOrder, id) {
 // translates, searches, and routes like any other; it is only kept out of its
 // submenu's list, where it would duplicate the row it replaces. A stand-in
 // whose `when:` fails, or whose `disabled:` succeeds, leaves the row as it is.
-// `modifier` is "alt" (the default) or "ctrl".
+// `modifier` is "alt" (the default) or "ctrl". With Ctrl, a row that installs or
+// removes software in the background is its own stand-in, run in a terminal.
 function altVariant(items, whenResults, disabledResults, entry, modifier) {
   var ref = entry ? entry[modifier || "alt"] : ""
-  if (!ref) return null
+  if (!ref) return modifier === "ctrl" ? terminalVariant(entry) : null
   var variant = item(items, ref)
   if (!variant || variant.kind !== "action") return null
   if (variant.when && whenResults && whenResults[variant.id] === false) return null
   if (isDisabled(disabledResults, variant)) return null
   return variant
+}
+
+function terminalVariant(entry) {
+  if (!entry || !/^anarchy-software-progress (install|remove) \S+$/.test(entry.action)) return null
+  return Object.assign({}, entry, {
+    action: entry.action.replace("anarchy-software-progress", "anarchy-software-progress --terminal"),
+    terminal: true
+  })
 }
 
 // Only an action can stand in, so a reference to anything else (a submenu,

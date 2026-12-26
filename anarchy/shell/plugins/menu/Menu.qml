@@ -1837,12 +1837,15 @@ Item {
 
                 Text {
                   textFormat: Text.PlainText
-                  // A flask on what is new and may not work well yet.
-                  text: row.experimental ? "󰂓" : (row.kind === "menu" || row.kind === "link" ? "›" : "")
+                  // A flask on what is new and may not work well yet, and a
+                  // terminal while Ctrl is held on a row that would open one.
+                  readonly property bool terminal: !!row.altVariant && row.altVariant.terminal === true
+                  readonly property bool mark: terminal || row.experimental
+                  text: terminal ? "󰆍" : row.experimental ? "󰂓" : (row.kind === "menu" || row.kind === "link" ? "›" : "")
                   color: row.hasCursor ? root.selectedText : root.foreground
-                  opacity: row.experimental ? 0.6 : (row.kind === "menu" || row.kind === "link" ? 0.36 : 0)
+                  opacity: mark ? 0.6 : (row.kind === "menu" || row.kind === "link" ? 0.36 : 0)
                   font.family: root.fontFamily
-                  font.pixelSize: row.experimental ? Style.font.body : Style.font.heading
+                  font.pixelSize: mark ? Style.font.body : Style.font.heading
                   font.weight: Font.Normal
                   anchors.verticalCenter: parent.verticalCenter
                 }

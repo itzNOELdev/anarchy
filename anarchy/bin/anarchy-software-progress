@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 
 # anarchy:summary=Install or remove software in the background and show its progress in a notification
-# anarchy:args=<install|remove|delete-data> <software-id>
+# anarchy:args=[--terminal] <install|remove|delete-data> <software-id>
 # anarchy:examples=anarchy software progress install blender | anarchy software progress remove blender
 # anarchy:hidden=true
 
@@ -16,7 +16,7 @@ so with a button that deletes it.
 
 There is nobody to answer a question here, so installing an entry the catalog marks
 with "terminal" opens in one instead. A removal never asks in one: its password
-prompt is on screen.
+prompt is on screen. --terminal opens one for either, for somebody who wants to watch.
 """
 
 from __future__ import annotations
@@ -349,8 +349,11 @@ def main() -> int:
     quiet = args[:1] == ["--quiet"]
     if quiet:
         args = args[1:]
+    in_terminal = args[:1] == ["--terminal"]
+    if in_terminal:
+        args = args[1:]
     if len(args) != 2 or args[0] not in TITLES or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args[1]):
-        print("Usage: anarchy-software-progress <install|remove|delete-data> <software-id>", file=sys.stderr)
+        print("Usage: anarchy-software-progress [--terminal] <install|remove|delete-data> <software-id>", file=sys.stderr)
         return 2
     operation, software_id = args
     removing = operation != "install"
@@ -367,7 +370,7 @@ def main() -> int:
         # The card would belong to the local desktop, not to whoever is on SSH.
         if os.environ.get("SSH_CONNECTION"):
             os.execvp(command[0], command)
-        if entry.get("terminal") and not removing:
+        if in_terminal or (entry.get("terminal") and not removing):
             os.execvp(terminal[0], terminal)
         # In a scope of its own, so it outlives the shell that started it.
         launch = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--", self_path, "--foreground", operation, software_id]

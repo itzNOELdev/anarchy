@@ -17,6 +17,8 @@ Graphical desktop applications (such as browsers, Signal, Slack, LocalSend, Retr
 
 Installs from the menu run in the background, one at a time, with a notification that follows the download. Click it at the end to open a Flatpak app. If one fails, it says why, and offers to try again, show the log, or run it in a terminal. The few that ask a question or need your password open a terminal instead.
 
+To watch one in a terminal instead, hold `Ctrl` as you pick it in the menu: a terminal icon shows at the right of the row.
+
 Removals run the same way. Removing an app keeps its data, and the notification says how much there is, with a button to delete it. Leave it and the data stays, ready for when you install the app again. Runtimes that no app uses any more are cleaned up too. Tailscale and Sunshine ask for your password in a popup before they are removed.
 
 ## Homebrew & Mise

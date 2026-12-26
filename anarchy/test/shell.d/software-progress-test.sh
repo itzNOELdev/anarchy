@@ -178,3 +178,7 @@ follow_op delete-data blender
 [[ $(<"$TEST_LOG.ran") == "delete-data blender" && $(tail -n 1 "$TEST_LOG") == *"|remove.dataDone Blender|" ]] ||
   fail "the button deletes the data and says so" "$(tail -n 1 "$TEST_LOG")"
 pass "a removal keeps the data, with a button that deletes it"
+
+"$ROOT/bin/anarchy-software-progress" --terminal remove blender
+[[ $(<"$TEST_LOG.terminal") == "anarchy-software remove blender" ]] || fail "--terminal opens a terminal"
+pass "--terminal runs anything in a terminal"
