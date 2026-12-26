@@ -39,6 +39,30 @@ The private-use glyphs in `anarchy.ttf` are:
 - `U+F2024` — Muse, from <https://muse.ai/images/favicon/app-squiggle.svg>
 - `U+F2025` — RSCode, the mark from its app icon (`body.svg` and `eyes.svg` in <https://github.com/rokartur/rscode/tree/main/port/AppIcon.icon/Assets>), its tile dropped and its eyes cut out, joined into one path; kept in [rscode.svg](rscode.svg)
 - `U+F2026` — DaVinci Resolve, from <https://simpleicons.org/icons/davinciresolve.svg>
+- `U+F2027` — Brave, from <https://simpleicons.org/icons/brave.svg>
+- `U+F2028` — Brave Origin, from <https://simpleicons.org/icons/braveorigin.svg>
+- `U+F2029` — Helium, from <https://simpleicons.org/icons/heliumbrowser.svg>
+- `U+F202A` — Zen, from <https://simpleicons.org/icons/zenbrowser.svg>
+- `U+F202B` — Lutris, from <https://simpleicons.org/icons/lutris.svg>
+- `U+F202C` — Heroic Games Launcher, from <https://simpleicons.org/icons/heroicgameslauncher.svg>, its lines thickened to hold up at menu size (`heroic.svg`)
+- `U+F202D` — RetroArch, from <https://simpleicons.org/icons/retroarch.svg>
+- `U+F202E` — NVIDIA, for GeForce NOW, from <https://simpleicons.org/icons/nvidia.svg>
+- `U+F202F` — Moonlight, from <https://github.com/moonlight-stream/moonlight-qt/blob/master/app/res/moonlight.svg>, its circles and spokes joined into one path (`moonlight.svg`)
+- `U+F2030` — Audacity, from <https://simpleicons.org/icons/audacity.svg>
+- `U+F2031` — OBS Studio, from <https://simpleicons.org/icons/obsstudio.svg>, its lines thickened to hold up at menu size (`obs.svg`)
+- `U+F2032` — Bitwarden, from <https://simpleicons.org/icons/bitwarden.svg>
+- `U+F2033` — Signal, from <https://simpleicons.org/icons/signal.svg>
+- `U+F2034` — LocalSend, from <https://simpleicons.org/icons/localsend.svg>
+- `U+F2035` — DingTalk, from <https://github.com/ant-design/ant-design-icons/blob/master/packages/icons-svg/svg/outlined/dingding.svg>
+- `U+F2036` — Zed, from <https://simpleicons.org/icons/zedindustries.svg>
+- `U+F2037` — Helix, from <https://simpleicons.org/icons/helix.svg>
+- `U+F2038` — Ghostty, from <https://simpleicons.org/icons/ghostty.svg>
+- `U+F2039` — Kitty, from <https://simpleicons.org/icons/kitty.svg>
+- `U+F203A` — Foot, from <https://codeberg.org/dnkl/foot/src/branch/master/icons/hicolor/scalable/apps/foot.svg> (Lennard Hofmann, CC BY-SA 4.0), the footprint enlarged and cut out of its tile (`foot.svg`, under the same license)
+- `U+F203B` — Hunk, from <https://github.com/modem-dev/hunk/blob/main/website/public/brand/logo-mark.svg>, its lines thickened to hold up at menu size (`hunk.svg`)
+- `U+F203C` — Herdr, the ram from <https://github.com/ogulcancelik/herdr/blob/master/assets/logo.svg>, its tile dropped (`herdr.svg`)
+- `U+F203D` — Pinta, the paint tube of the app icon at <https://github.com/PintaProject/Pinta>, redrawn as a monochrome silhouette (`pinta.svg`)
+- `U+F203E` — Yazi, the duck from <https://github.com/sxyazi/yazi/blob/main/assets/logo.png>, redrawn as a monochrome silhouette (`yazi.svg`), since upstream publishes no monochrome SVG
 
 The agent marks are monochrome so the menu can render them using the active
 theme's foreground and selection colors.
