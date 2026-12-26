@@ -47,7 +47,7 @@ device=$(find /dev -maxdepth 1 -type b -print -quit 2>/dev/null) || true
 if [[ -b $device ]]; then
   : >"$SUDO_LOG"
   SUDO_FAIL_CMD=wipefs run_format "$device" POC
-  (( rc != 0 )) && grep -q '^wipefs' "$SUDO_LOG" && ! grep -qE '^(dd|parted|mkfs)' "$SUDO_LOG" ||
+  (( rc != 0 )) && grep -q '^wipefs' "$SUDO_LOG" && ! grep -qE '^(dd|sfdisk|mkfs)' "$SUDO_LOG" ||
     fail "format-drive stops when wipefs fails" "$(cat "$SUDO_LOG")"
   : >"$SUDO_LOG"
   SUDO_FAIL_CMD=mkfs run_format "$device" POC

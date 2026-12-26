@@ -58,14 +58,14 @@ format-drive() {
     if [[ $confirm =~ ^[Yy]$ ]]; then
       sudo wipefs -a "$1" || { echo "Error: failed to wipe $1."; return 1; }
       sudo dd if=/dev/zero of="$1" bs=1M count=100 status=progress || { echo "Error: failed to zero $1."; return 1; }
-      sudo parted -s "$1" mklabel gpt mkpart primary 1MiB 100% set 1 msftdata on || { echo "Error: failed to partition $1."; return 1; }
+      # One partition over the whole drive, of the type Windows and cameras expect.
+      echo "type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7" | sudo sfdisk --quiet --label gpt "$1" || { echo "Error: failed to partition $1."; return 1; }
 
       if [[ $1 == *[0-9] ]]; then
         partition="${1}p1"
       else
         partition="${1}1"
       fi
-      sudo partprobe "$1" || true
       sudo udevadm settle || true
 
       if sudo mkfs.exfat -n "$2" "$partition"; then
