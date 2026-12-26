@@ -1,2 +1,4 @@
--- Opaque windows, even those Anarchy makes transparent by default.
-o.window({ tag = "transparent-window" }, { opacity = "1 1" })
+-- Every window is solid, whatever Anarchy, the theme or an app's own rule made
+-- see-through.
+o.window(".*", { opacity = o.mode_opacity })
+o.solid_terminals()

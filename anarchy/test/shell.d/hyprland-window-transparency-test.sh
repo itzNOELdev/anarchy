@@ -71,6 +71,38 @@ chmod u+w "$toggles_dir"
 run anarchy-hyprland-window-transparency transparent
 pass "a failed save keeps the transparency already chosen"
 
+# Hyprland can apply any one rule again without those after it, so while windows
+# are opaque or glassy no rule may carry another opacity, the theme's included.
+# The saved toggle is a copy from an earlier version: what is loaded is today's.
+rule_opacities() {
+  run lua - <<'LUA'
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
+local seen = {}
+hl = setmetatable({
+  get_windows = function() return {} end,
+  config = function() end,
+  get_config = function() end,
+  plugin = { load = function() end },
+  window_rule = function(rule) if rule.opacity then seen[rule.opacity] = true end end,
+}, { __index = function() return function() end end })
+require("default.hypr.helpers")
+require("default.hypr.windows")
+o.window("some-app", { opacity = "0.6 0.6" })
+require("default.hypr.toggles")
+local values = {}
+for value in pairs(seen) do table.insert(values, value) end
+table.sort(values)
+print(table.concat(values, ", "))
+LUA
+}
+for mode in opaque:"1 1" glassy:"0.75 0.75" transparent:"0.6 0.6, 0.985 0.96"; do
+  run anarchy-hyprland-window-transparency "${mode%%:*}"
+  [[ ${mode%%:*} == "transparent" ]] || echo 'hl.window_rule({ match = { class = ".*" }, opacity = "0.1 0.1" })' >"$toggles_dir/window-${mode%%:*}.lua"
+  opacities=$(rule_opacities)
+  [[ $opacities == "${mode#*:}" ]] || fail "every window rule follows ${mode%%:*}" "$opacities"
+done
+pass "no window rule can undo opaque or glassy"
+
 # GTK apps only ask Hyprland for blur under a CSS backdrop-filter, so glassy
 # imports one into the user's gtk.css, leaving the rest of it alone.
 gtk_css="$home_dir/.config/gtk-4.0/gtk.css"
@@ -121,7 +153,7 @@ grep -qx 'blur=yes' "$theme_dir/foot.ini" || fail "glassy foot asks for blur"
 ! grep -q '^alpha' "$theme_dir/foot.ini" || fail "glassy foot keeps a solid background, as the window fades it"
 grep -qx "gtk-custom-css = $ROOT/default/gtk/glass.css" "$theme_dir/ghostty.conf" || fail "glassy ghostty loads the GTK backdrop blur"
 grep -qx 'background = #000000' "$theme_dir/ghostty.conf" || fail "glassy ends the line before its block"
-! grep -q 'background-opacity' "$theme_dir/ghostty.conf" || fail "glassy ghostty keeps a solid background, as the window fades it"
+grep -qx 'background-opacity = 1' "$theme_dir/ghostty.conf" || fail "glassy ghostty keeps a solid background, as the window fades it"
 for file in alacritty.toml kitty.conf btop.theme; do
   cmp -s "$tmpdir/theme-before/$file" "$theme_dir/$file" || fail "glassy leaves $file alone"
 done
@@ -143,6 +175,18 @@ run anarchy-hyprland-window-transparency transparent
 run anarchy-theme-set-glass "$theme_dir"
 diff -r "$tmpdir/theme-before" "$theme_dir" || fail "leaving glassy restores the terminal files"
 pass "leaving glassy restores the terminal files byte for byte"
+
+# A see-through background in the user's own Ghostty config shows through a
+# solid window, so opaque takes it away too, for as long as it is on.
+run anarchy-hyprland-window-transparency opaque
+run anarchy-theme-set-glass "$theme_dir"
+run anarchy-theme-set-glass "$theme_dir"
+(( $(grep -cx 'background-opacity = 1' "$theme_dir/ghostty.conf") == 1 )) || fail "opaque ghostty has a solid background"
+! grep -q 'gtk-custom-css' "$theme_dir/ghostty.conf" || fail "opaque ghostty asks for no blur"
+run anarchy-hyprland-window-transparency transparent
+run anarchy-theme-set-glass "$theme_dir"
+diff -r "$tmpdir/theme-before" "$theme_dir" || fail "leaving opaque restores the terminal files"
+pass "opaque takes a terminal's own see-through background away"
 
 # Symlinked gtk.css and theme files stay linked through glassy on and off.
 dot_dir="$tmpdir/dotfiles"

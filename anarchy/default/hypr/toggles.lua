@@ -8,8 +8,12 @@ package.path = toggles_dir .. "/?.lua;" .. package.path
 -- versions and could carry an injected USB device name. Exclude them so a
 -- leftover file on disk cannot execute on reload; disabled-input-device reads
 -- the plain state files instead.
+--
+-- Turning a toggle on copies its file there, so one Anarchy still ships loads
+-- from the image: an update to it reaches those who already have it on.
 require_all.files(toggles_dir, nil, {
   reload = true,
+  shipped = paths.anarchy_path .. "/default/hypr/toggles",
   exclude = {
     ["touchpad-disabled"] = true,
     ["touchscreen-disabled"] = true,

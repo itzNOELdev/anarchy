@@ -386,9 +386,27 @@ o.floating_apps = { class = {}, title = {}, tags = {}, tagged = {} }
 -- Helpers reload before workspace modes, so discard the previous config's hook.
 o.floating_apps_changed = nil
 
+-- The opacity Opaque or Glassy windows (anarchy-hyprland-window-transparency)
+-- give every window; nil in Transparent, where each rule keeps its own.
+local toggles_dir = paths.state_home .. "/anarchy/toggles/hypr"
+if file_exists(toggles_dir .. "/window-opaque.lua") then
+  o.mode_opacity = "1 1"
+elseif file_exists(toggles_dir .. "/window-glassy.lua") then
+  o.mode_opacity = "0.75 0.75"
+else
+  o.mode_opacity = nil
+end
+
 function o.window(match, rules)
   local floating_changed = false
   rules.match = rules.match or {}
+
+  -- A rule at the end can't settle this alone. When a window's tags change,
+  -- Hyprland applies again only the rules that match tags, so an earlier one
+  -- would bring its own opacity back and turn an opaque window see-through.
+  if rules.opacity and o.mode_opacity then
+    rules.opacity = o.mode_opacity
+  end
 
   if type(match) == "string" then
     rules.match.class = match
@@ -434,6 +452,14 @@ end
 -- lets Appearance > Windows > Window Opacity turn these windows opaque or glassy.
 function o.transparent_window(match, opacity)
   o.window(match, { opacity = opacity or "0.985 0.96", tag = "+transparent-window" })
+end
+
+-- Draw terminals solid even when their own config makes the background
+-- see-through, so Opaque means opaque and Glassy doesn't fade them twice. The
+-- rule fills in the rounded corners of an app's menus too, which these don't
+-- have; Ghostty does, so anarchy-theme-set-glass sets it in its config instead.
+function o.solid_terminals()
+  o.window("(Alacritty|kitty|foot|org\\.codeberg\\.dnkl\\.foot)", { force_rgbx = true })
 end
 
 -- Dynamic tags carry their name; rule-applied tags carry a trailing "*".

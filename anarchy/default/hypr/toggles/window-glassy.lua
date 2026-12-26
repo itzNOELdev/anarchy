@@ -6,7 +6,8 @@ require("default.hypr.glass")()
 -- Every window fades as a whole, since most apps draw their backgrounds solid.
 -- GTK apps, such as Nautilus, get their blur from the backdrop-filter Glassy
 -- adds to the user's gtk.css. Floating workspaces leave their opacity to this.
-o.window(".*", { opacity = "0.75 0.75" })
+o.window(".*", { opacity = o.mode_opacity })
+o.solid_terminals()
 
 hl.layer_rule({
   match = { namespace = "^(anarchy-bar|anarchy-menu|anarchy-notifications|anarchy-osd|anarchy-polkit|anarchy-reminders|anarchy-clipboard|anarchy-emojis|anarchy-image-selector|anarchy-keyboard-panel|anarchy-network-qr)$" },
