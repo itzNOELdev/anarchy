@@ -341,31 +341,6 @@ void Store::buildAnarchy() {
     folder("general.screenshotDir", "Screenshots folder", "ANARCHY_SCREENSHOT_DIR");
     folder("general.screenrecordDir", "Screen recordings folder", "ANARCHY_SCREENRECORD_DIR");
 
-    // ---- Anarchy's default mise tools -----------------------------------------------
-    // A user opts out by having mise skip Anarchy's tools file, which
-    // anarchy-mise-default-tools lists in ~/.config/mise/miserc.toml. Nothing
-    // to show without that file.
-    {
-        Setting s;
-        s.id = "software.miseDefaultTools";
-        s.pane = "software";
-        s.type = "bool";
-        s.label = "Anarchy's default mise tools";
-        s.read = [this] {
-            QString tools = qEnvironmentVariable("ANARCHY_MISE_CONFIG_PATH");
-            if (tools.isEmpty()) tools = "/etc/mise/conf.d/anarchy-tools.toml";
-            if (!QFileInfo::exists(tools) || Store::miseTools(fileText(tools)).isEmpty()) return QVariant();
-            const QStringList lines = fileText(m_paths.config + "/mise/miserc.toml").split('\n');
-            const bool optedOut = std::any_of(lines.begin(), lines.end(), [&](const QString &l) {
-                return !l.trimmed().startsWith('#') && l.contains(tools);
-            });
-            return QVariant(!optedOut);
-        };
-        s.write = [this](const QVariant &v) {
-            return runOk("anarchy-mise-default-tools", {v.toBool() ? "enable" : "disable"}, 60000);
-        };
-        add(s);
-    }
 }
 
 // A variable the next session starts with, in uwsm's env.d, which every

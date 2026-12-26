@@ -408,29 +408,6 @@ private slots:
         QVERIFY(!QFile::exists(file));
     }
 
-    void miseToolsFollowAnarchysOptOut() {
-        QTemporaryDir dir;
-        FakeSystem sys;
-        Store store(pathsIn(dir), sys.exec());
-        const QString tools = dir.path() + "/anarchy-tools.toml";
-        qputenv("ANARCHY_MISE_CONFIG_PATH", tools.toUtf8());
-        // Without Anarchy's tools file, or with Anarchy 4.6's empty stub,
-        // there's nothing to turn off.
-        QVERIFY(!store.read("software.miseDefaultTools").isValid());
-        writeText(tools, "# No default mise tools\n");
-        QVERIFY(!store.read("software.miseDefaultTools").isValid());
-        writeText(tools, "[tools]\nnode = \"lts\"\n");
-        QCOMPARE(store.read("software.miseDefaultTools"), QVariant(true));
-        const QString miserc = dir.path() + "/config/mise/miserc.toml";
-        writeText(miserc, ("# ignored_config_paths = [\"" + tools + "\"]\n").toUtf8());
-        QCOMPARE(store.read("software.miseDefaultTools"), QVariant(true));
-        writeText(miserc, ("ignored_config_paths = [\"" + tools + "\"]\n").toUtf8());
-        QCOMPARE(store.read("software.miseDefaultTools"), QVariant(false));
-        QCOMPARE(store.write("software.miseDefaultTools", true), QString());
-        QVERIFY(sys.calls.contains("anarchy-mise-default-tools enable"));
-        qunsetenv("ANARCHY_MISE_CONFIG_PATH");
-    }
-
     void keyboardModelsAndVariantsComeFromXkb() {
         if (!QFile::exists("/usr/share/X11/xkb/rules/base.lst"))
             QSKIP("xkb's rules aren't installed");
@@ -1561,7 +1538,6 @@ private slots:
         QVERIFY(store.terminalCommand("passwordlessLoginOff").isEmpty());
         QVERIFY(store.terminalCommand("secureBoot").isEmpty());
         QCOMPARE(store.terminalCommand("iconsUpdate"), (QStringList{"anarchy-icons-update"}));
-        QCOMPARE(store.terminalCommand("gamesUpdate"), (QStringList{"anarchy-games-vibes-update"}));
         QCOMPARE(store.terminalCommand("rollcall"), (QStringList{"anarchy-rollcall"}));
         // Removed in Anarchy 4.6.
         QVERIFY(store.terminalCommand("bootScreen:nord").isEmpty());
@@ -2498,10 +2474,6 @@ private slots:
         QVERIFY(ids.contains("bar.batteryPercentage"));
         QVERIFY(lists.contains("bar"));
 
-        ids.clear();
-        StateWatcher::resolve(rules, {"software.miseDefaultTools"}, p.config + "/mise/miserc.toml", ids, lists);
-        QCOMPARE(ids, QStringList{"software.miseDefaultTools"});
-
         // Something else beside a watched file is nothing.
         ids.clear();
         StateWatcher::resolve(rules, all, p.config + "/anarchy/other.json", ids, lists);
@@ -2683,8 +2655,6 @@ private slots:
         sys.answer("anarchy-region-formats list", "en-US\tEnglish (US)\t1,234.56 · 12/31/2026\nen-GB\tEnglish (UK)\t1,234.56 · 31/12/2026\n");
         sys.answer("anarchy-region", "cn\n");
         sys.answer("anarchy-device-keyboard-toprow", "fnkeys\n");
-        // Game Vibes git repo in ~/Games/vibes.
-        QDir().mkpath(dir.path() + "/home/Games/vibes/snake/.git");
         // Stub executables so Store::launch finds them in m_paths.anarchy/bin.
         for (const char *bin : {"anarchy-launch-editor", "anarchy-system", "anarchy-restart-browser", "anarchy-notification-run",
                                 "anarchy-launch-floating-terminal-with-presentation",
@@ -2757,7 +2727,7 @@ private slots:
         QDir().mkpath(dir.path() + "/config/anarchy/icons/original");
         QVERIFY(!store.act("icons.remove", {"original"}).isEmpty());
 
-        // Region formats, edition, AliDNS, keyboard top row, gameExtras.
+        // Region formats, edition, AliDNS, keyboard top row.
         QCOMPARE(store.read("general.formats").toString(), QString("en-GB"));
         QCOMPARE(store.list("regionFormats").toList().size(), 2);
         QCOMPARE(store.write("general.formats", "default"), QString());
@@ -2768,7 +2738,6 @@ private slots:
         const QVariantMap sysInfo = store.list("system").toMap();
         QCOMPARE(sysInfo.value("region").toString(), QString("cn"));
         QVERIFY(sysInfo.value("iconExtras").toBool());
-        QVERIFY(sysInfo.value("gameExtras").toBool());
         sys.answer("anarchy-hw-hybrid-gpu --mode", "smart\n");
         QCOMPARE(store.list("hardware").toMap().value("keyboardTopRow").toString(), QString("fnkeys"));
         QCOMPARE(store.read("display.gpuMode").toString(), QString("smart"));

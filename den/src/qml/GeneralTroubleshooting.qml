@@ -69,8 +69,7 @@ SettingsPage {
                 { label: qsTr("Dock"), detail: qsTr("Pinned apps, position, and visibility"), config: "dock", show: true },
                 { label: qsTr("Night Shift"), detail: qsTr("hyprsunset.conf"), config: "hyprsunset", show: true },
                 { label: qsTr("Tmux"), detail: qsTr("~/.config/tmux"), config: "tmux", show: true },
-                { label: "Herdr", detail: qsTr("~/.config/herdr"), config: "herdr", show: page.sys.herdr === true },
-                { label: qsTr("Chromium flags"), detail: qsTr("~/.config/chromium-flags.conf"), config: "chromium", show: page.sys.chromium === true }
+                { label: "Herdr", detail: qsTr("~/.config/herdr"), config: "herdr", show: page.sys.herdr === true }
             ]
             delegate: ButtonRow {
                 required property var modelData

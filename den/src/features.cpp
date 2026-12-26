@@ -1262,7 +1262,7 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
     }
     if (action == "config.reset") {
         // It says how it went, and offers to undo it, in a notification.
-        static const QStringList configs{"chromium", "dock", "herdr", "hyprland", "hyprsunset", "shell", "tmux"};
+        static const QStringList configs{"dock", "herdr", "hyprland", "hyprsunset", "shell", "tmux"};
         if (!configs.contains(a0))
             return tr("Unknown config %1").arg(a0);
         return launch("anarchy-config-reset-notify", {a0});

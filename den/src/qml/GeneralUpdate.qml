@@ -52,13 +52,6 @@ SettingsPage {
             onClicked: backend.act("launch", ["iconsUpdate"])
         }
         ButtonRow {
-            visible: (backend.lists.system || {}).gameExtras === true
-            label: qsTr("Game Vibes games you installed")
-            sublabel: qsTr("Get the latest versions from where they came from")
-            text: qsTr("Update Games")
-            onClicked: backend.act("launch", ["gamesUpdate"])
-        }
-        ButtonRow {
             label: qsTr("Mise tools")
             sublabel: qsTr("Update runtimes and developer tools managed by mise")
             text: qsTr("Update Tools")

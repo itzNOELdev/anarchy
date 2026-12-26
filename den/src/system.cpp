@@ -168,22 +168,13 @@ QVariant Store::listSystem(const QString &name) {
             {"sshSyncActive", run("anarchy-security-ssh-sync", {"--active"}, 5000).ok()}};
     }
     if (name == "system") {
-        bool gameExtras = false;
-        const QDir vibesDir(m_paths.home + "/Games/vibes");
-        for (const QString &entry : vibesDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
-            if (QFileInfo(vibesDir.filePath(entry + "/.git")).isDir()) {
-                gameExtras = true;
-                break;
-            }
         const QString region = output("anarchy-region", {});
         return QVariantMap{
             {"haptics", run("anarchy-hw-dell-xps-haptic-touchpad", {}).ok()
                             && !QStandardPaths::findExecutable("dell-xps-touchpad-haptics").isEmpty()},
             {"themeExtras", run("anarchy-theme-extras", {}).ok()},
             {"iconExtras", run("anarchy-icons-extras", {}).ok()},
-            {"gameExtras", gameExtras},
             {"herdr", !QStandardPaths::findExecutable("herdr").isEmpty()},
-            {"chromium", !QStandardPaths::findExecutable("chromium").isEmpty()},
             {"region", region.isEmpty() ? QStringLiteral("global") : region}};
     }
     if (name == "dnsServers")
@@ -299,7 +290,6 @@ QStringList Store::terminalCommand(const QString &id) {
         {"githubLogin", {"gh", "auth", "login", "--web", "--git-protocol", "https"}},
         {"themeUpdate", {"anarchy-theme-update"}},
         {"iconsUpdate", {"anarchy-icons-update"}},
-        {"gamesUpdate", {"anarchy-games-vibes-update"}},
         {"miseUpdate", {"anarchy-update-mise"}},
         {"rollcall", {"anarchy-rollcall"}},
         {"batteryUsage", {"anarchy-battery-usage"}},
