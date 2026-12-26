@@ -157,6 +157,8 @@ test_remove_keeps_data() {
     anarchy-software remove zen >/dev/null
   grep -Fxq "flatpak:uninstall --user -y app.zen_browser.zen" "$calls_log" ||
     fail "test_remove_keeps_data: wrong flatpak uninstall invocation" "$(cat "$calls_log")"
+  [[ $(tail -n 1 "$calls_log") == "flatpak:uninstall --user --unused -y" ]] ||
+    fail "test_remove_keeps_data: the runtimes only it used go after it" "$(cat "$calls_log")"
   ! grep -Fq -- "--delete-data" "$calls_log" ||
     fail "test_remove_keeps_data: flatpak uninstall must not pass --delete-data"
   pass "test_remove_keeps_data"
@@ -267,7 +269,7 @@ const ids = new Set(catalog.map((e) => e.id));
 const missing = [];
 for (const [k, v] of Object.entries(menu)) {
   const action = v && v.action ? String(v.action) : "";
-  const m = action.match(/\b(?:anarchy-software|anarchy\s+software)\s+(?:install|remove|status)\s+([a-z0-9._-]+)/);
+  const m = action.match(/\b(?:anarchy-software(?:-progress)?|anarchy\s+software)\s+(?:install|remove|status)\s+([a-z0-9._-]+)/);
   if (m && !ids.has(m[1])) {
     missing.push(`${k}: ${m[1]}`);
   }

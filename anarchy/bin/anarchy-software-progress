@@ -1,19 +1,21 @@
 #!/usr/bin/python3
 
-# anarchy:summary=Install software in the background and show its progress in a notification
-# anarchy:args=install <software-id>
-# anarchy:examples=anarchy software progress install blender
+# anarchy:summary=Install or remove software in the background and show its progress in a notification
+# anarchy:args=<install|remove> <software-id>
+# anarchy:examples=anarchy software progress install blender | anarchy software progress remove blender
 # anarchy:hidden=true
 
-"""Install something from the software catalog, with one notification that follows it.
+"""Install or remove something from the software catalog, with one notification that follows it.
 
 The notification carries a progress bar read from what Flatpak, mise or curl draws,
 and ends as "Blender is ready", which opens it when clicked, or as "Blender didn't
-install" with Try again, View log and Terminal. Installs queue behind one another,
-since two at once could both write mise's config.
+install" with Try again, View log and Terminal. A removal has no progress to read,
+so its card only says what is going on. All of them queue behind one another, since
+two at once could both write mise's config.
 
-There is nobody to answer a question here, so an entry the catalog marks with
-"terminal" opens in one instead.
+There is nobody to answer a question here, so installing an entry the catalog marks
+with "terminal" opens in one instead. A removal never asks in one: its password
+prompt is on screen.
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ import termios
 import time
 
 GLYPH_INSTALL = "\U000f01da"
+GLYPH_REMOVE = "\U000f05e8"
 GLYPH_DONE = "\U000f012c"
 GLYPH_FAILED = "\U000f0026"
 
@@ -265,7 +268,7 @@ def flatpak_icon(app_id: str) -> str:
     return max(glob.glob(pattern), key=rank, default="")
 
 
-def run(command: list[str], toast: Toast, title: str, log, note_path: str) -> tuple[int, str]:
+def run(command: list[str], toast: Toast, removing: bool, title: str, log, note_path: str) -> tuple[int, str]:
     """Runs the command, following it in the toast. Returns its status and last words."""
     starting, downloading, unpacking = tr("install.starting"), tr("install.downloading"), tr("install.unpacking")
     progress = Progress()
@@ -285,6 +288,11 @@ def run(command: list[str], toast: Toast, title: str, log, note_path: str) -> tu
 
     def update() -> float | None:
         nonlocal shown, updated, timed, rate
+        if removing:
+            if not shown:
+                toast.show("--sticky", "--transient", "-g", GLYPH_REMOVE, title)
+                shown = (0, "")
+            return None
         # 100 is for when the command has finished.
         percent = min(int(progress.fraction * 100), 99)
         # The bar says how far; the text says how much, and how fast.
@@ -325,10 +333,11 @@ def main() -> int:
     quiet = args[:1] == ["--quiet"]
     if quiet:
         args = args[1:]
-    if len(args) != 2 or args[0] != "install" or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args[1]):
-        print("Usage: anarchy-software-progress install <software-id>", file=sys.stderr)
+    if len(args) != 2 or args[0] not in ("install", "remove") or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args[1]):
+        print("Usage: anarchy-software-progress <install|remove> <software-id>", file=sys.stderr)
         return 2
     operation, software_id = args
+    removing = operation == "remove"
     entry = catalog_entry(software_id)
     if not entry:
         print(f"anarchy-software-progress: unknown software id '{software_id}'", file=sys.stderr)
@@ -342,15 +351,16 @@ def main() -> int:
         # The card would belong to the local desktop, not to whoever is on SSH.
         if os.environ.get("SSH_CONNECTION"):
             os.execvp(command[0], command)
-        if entry.get("terminal"):
+        if entry.get("terminal") and not removing:
             os.execvp(terminal[0], terminal)
         # In a scope of its own, so it outlives the shell that started it.
         launch = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--", self_path, "--foreground", operation, software_id]
         os.execvp(launch[0], launch)
 
     # One for each run, so a failure's card keeps the log it links to.
-    log_path = os.path.join(state_dir(), f"{software_id}-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}.log")
-    title = tr("install.title", name)
+    log_path = os.path.join(state_dir(), f"{operation}-{software_id}-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}.log")
+    title = tr("remove.title", name) if removing else tr("install.title", name)
+    glyph = GLYPH_REMOVE if removing else GLYPH_INSTALL
     toast = Toast()
 
     def cancel(*_) -> None:
@@ -364,13 +374,14 @@ def main() -> int:
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        toast.show("--sticky", "--transient", "-g", GLYPH_INSTALL, "--progress", "0", title, "--body-text", tr("install.waiting"))
+        bar = [] if removing else ["--progress", "0"]
+        toast.show("--sticky", "--transient", "-g", glyph, *bar, title, "--body-text", tr("install.waiting"))
         fcntl.flock(lock, fcntl.LOCK_EX)
 
     with tempfile.NamedTemporaryFile("r", prefix="anarchy-software-note-") as note_file:
         with open(log_path, "w", encoding="utf-8") as log:
             print(f"$ {' '.join(command)}", file=log, flush=True)
-            status, reason = run(command, toast, title, log, note_file.name)
+            status, reason = run(command, toast, removing, title, log, note_file.name)
             print(f"\nExit code {status}", file=log)
         note = note_file.read().strip()
 
@@ -379,15 +390,23 @@ def main() -> int:
         if quiet:
             toast.close()
             return 0
+        if removing:
+            toast.show("-g", GLYPH_DONE, tr("remove.done", name))
+            return 0
         app_id = entry["ref"] if entry["manager"] == "flatpak" else ""
         icon = flatpak_icon(app_id) if app_id else ""
         picture = ["--image", icon] if icon else []
         body = ["--body-text", note] if note else []
         opener = ["--exec", "uwsm-app", "--", "gtk-launch", app_id] if app_id else []
         toast.show("-g", GLYPH_DONE, *picture, tr("install.ready", name), *body, *opener)
+    elif status == 130:
+        # Cancelled, as by closing the password prompt.
+        os.remove(log_path)
+        toast.close()
     else:
+        failed = tr("remove.failed", name) if removing else tr("install.failed", name)
         toast.show(
-            "--sticky", "-g", GLYPH_FAILED, tr("install.failed", name), "--body-text", reason[:300],
+            "--sticky", "-g", GLYPH_FAILED, failed, "--body-text", reason[:300],
             "--action", tr("install.retry"), self_path, operation, software_id,
             "--action", tr("install.log"), "anarchy-launch-tui", "--title=" + name, "less", "+G", log_path,
             "--action", tr("install.terminal"), *terminal,

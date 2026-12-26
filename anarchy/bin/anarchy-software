@@ -382,7 +382,7 @@ run_remove() {
   case "$ENTRY_MANAGER" in
   flatpak)
     # Never pass --delete-data so user app data is preserved across removals.
-    cmd=(flatpak uninstall "--${ENTRY_SCOPE:-user}" -y "$ENTRY_REF")
+    cmd=(flatpak uninstall "--$ENTRY_SCOPE" -y "$ENTRY_REF")
     ;;
   mise)
     cmd=(mise_remove)
@@ -399,6 +399,10 @@ run_remove() {
     ;;
   esac
   "${cmd[@]}" || return $?
+  if [[ $ENTRY_MANAGER == "flatpak" ]]; then
+    source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
+    flatpak_remove_unused "$ENTRY_SCOPE"
+  fi
   if [[ $ENTRY_AGENT == "true" ]]; then
     agent_removed
   fi

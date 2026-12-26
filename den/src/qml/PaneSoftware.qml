@@ -4,7 +4,7 @@ import QtQuick.Layouts
 // Everything Anarchy's Install and Remove menus offer, so hiding those menus
 // costs nothing. The list comes from Anarchy's own menu, what's installed
 // is what the menu itself checks, and each button runs the menu's own
-// command, most of which open a terminal to finish.
+// command, most of which run behind a notification.
 SettingsPage {
     id: page
     pane: "software"
@@ -453,10 +453,12 @@ SettingsPage {
                   : removeDialog.item.category === "agent" && removeDialog.drop
                   ? qsTr("A terminal opens to remove it from mise, where Anarchy installed it.")
                   : removeDialog.item.category === "agent" && String(removeDialog.item.removeId || "").indexOf("remove.ai.cli.") !== 0
-                  ? qsTr("It comes with its desktop app: a terminal opens to remove the app, and may ask for your password.")
+                  ? qsTr("It comes with its desktop app, which goes too. A notification says when it's done.")
                   : removeDialog.drop
                   ? qsTr("A terminal opens to remove the %1 package, and asks for your password.").arg(removeDialog.item.package || "")
-                  : qsTr("A terminal opens to remove it the way Anarchy's menu does, and may ask for your password.")
+                  : removeDialog.item.category === "tools"
+                  ? qsTr("A terminal opens to remove it the way Anarchy's menu does, and may ask for your password.")
+                  : qsTr("It's removed in the background, and a notification says when it's done.")
             horizontalAlignment: Text.AlignLeft
             color: ui.muted
             font.family: ui.font

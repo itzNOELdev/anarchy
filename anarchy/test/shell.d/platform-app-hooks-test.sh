@@ -53,7 +53,7 @@ run x86 "$ROOT/bin/anarchy-software" install steam || fail "x86: Steam installs"
 [[ $(cat "$tmp/calls") == "flatpak install --user -y flathub com.valvesoftware.Steam" ]] ||
   fail "x86: Steam installs via Flatpak" "$(cat "$tmp/calls")"
 run x86 "$ROOT/bin/anarchy-software" remove steam || fail "x86: Steam is removed" "$(cat "$tmp/output")"
-[[ $(cat "$tmp/calls") == "flatpak uninstall --user -y com.valvesoftware.Steam" ]] ||
+[[ $(head -n 1 "$tmp/calls") == "flatpak uninstall --user -y com.valvesoftware.Steam" ]] ||
   fail "x86: Steam is removed via Flatpak" "$(cat "$tmp/calls")"
 
 # Running Steam is quit before dropping the Flatpak app and removing its data.

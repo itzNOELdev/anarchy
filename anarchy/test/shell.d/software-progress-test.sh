@@ -86,7 +86,7 @@ follow claude || status=$?
 result=$(tail -n 1 "$TEST_LOG")
 [[ $result == *"--sticky|"*"install.failed Claude Code|--body-text|error: no space left|"*"install.retry|$ROOT/bin/anarchy-software-progress|install|claude|"* ]] ||
   fail "a failed install says why, stays, and can be tried again" "$result"
-log=$(ls "$tmp"/state/anarchy/installs/claude-*.log)
+log=$(ls "$tmp"/state/anarchy/installs/install-claude-*.log)
 [[ $result == *"install.log|anarchy-launch-tui|"*"|$log|"* ]] || fail "a failed install links its log" "$result"
 grep -Fq 'error: no space left' "$log" || fail "the log has the output"
 pass "a failed install says why, and links its log and a terminal"
@@ -133,3 +133,33 @@ pass "cancelling an install takes its card away"
 "$ROOT/bin/anarchy-software-progress" install vpn
 [[ $(<"$TEST_LOG.terminal") == "anarchy-software install vpn" ]] || fail "an install with questions gets a terminal"
 pass "an install with questions gets a terminal"
+
+# Removals run behind the same card, terminal entries included.
+: >"$TEST_LOG"
+rm -f "$TEST_LOG.terminal"
+echo 'echo "$*" >"$TEST_LOG.ran"' >"$TEST_LOG.install"
+"$ROOT/bin/anarchy-software-progress" --foreground remove vpn
+[[ $(<"$TEST_LOG.ran") == "remove vpn" ]] || fail "a removal removes" "$(<"$TEST_LOG.ran")"
+[[ $(head -n 1 "$TEST_LOG") == *"|remove.title VPN|" && $(tail -n 1 "$TEST_LOG") == *"|remove.done VPN|" ]] ||
+  fail "a removal says what it does and when it is done" "$(<"$TEST_LOG")"
+! grep -Fq -- '--progress' "$TEST_LOG" || fail "a removal draws no progress bar" "$(<"$TEST_LOG")"
+printf '#!/bin/bash\nshift 3; exec "$@"\n' >"$tmp/bin/uwsm-app"
+printf '#!/bin/bash\nexec "$@"\n' >"$tmp/bin/setsid"
+chmod +x "$tmp/bin/uwsm-app" "$tmp/bin/setsid"
+"$ROOT/bin/anarchy-software-progress" remove vpn
+[[ ! -e $TEST_LOG.terminal ]] || fail "only installing needs the terminal an entry asks for"
+pass "a removal runs without a terminal, whatever installing takes"
+
+: >"$TEST_LOG"
+: >"$TEST_LOG.dismissed"
+echo 'echo "error: still running"; exit 1' >"$TEST_LOG.install"
+status=0
+"$ROOT/bin/anarchy-software-progress" --foreground remove claude || status=$?
+[[ $status == 1 && $(tail -n 1 "$TEST_LOG") == *"remove.failed Claude Code|--body-text|error: still running|"*"|remove|claude|"*"anarchy-software remove claude|" ]] ||
+  fail "a failed removal says why and can be tried again" "$(tail -n 1 "$TEST_LOG")"
+echo 'exit 130' >"$TEST_LOG.install"
+status=0
+"$ROOT/bin/anarchy-software-progress" --foreground remove claude || status=$?
+[[ $status == 130 && $(<"$TEST_LOG.dismissed") == "-q notifications dismissId 7" && $(tail -n 1 "$TEST_LOG") == *"remove.title"* ]] ||
+  fail "closing the password prompt is no failure" "$(tail -n 1 "$TEST_LOG")"
+pass "a removal says why it failed, and a cancelled one says nothing"

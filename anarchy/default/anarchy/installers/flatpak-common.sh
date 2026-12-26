@@ -27,5 +27,14 @@ flatpak_update() {
 flatpak_remove() {
   local app_id=${1:?}
   type -P flatpak >/dev/null 2>&1 || return 3
-  flatpak uninstall --user -y "$app_id"
+  flatpak uninstall --user -y "$app_id" || return $?
+  flatpak_remove_unused user
+}
+
+# The runtimes nothing uses any more. Never with --delete-data: without an app's
+# name that deletes the data of every app that isn't installed. The app is gone
+# whatever happens here, so a failure is only said.
+flatpak_remove_unused() {
+  flatpak uninstall "--$1" --unused -y ||
+    echo "The runtimes nothing uses any more could not be removed. Try 'flatpak uninstall --unused' later." >&2
 }
