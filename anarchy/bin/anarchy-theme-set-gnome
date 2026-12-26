@@ -1,7 +1,58 @@
 #!/bin/bash
 
-# anarchy:summary=Apply the current theme to GNOME color mode and icon settings
+# anarchy:summary=Apply the current theme to GTK apps: colors, light or dark, and icons
 # anarchy:hidden=true
+
+THEME_DIR=$HOME/.local/state/anarchy/current/theme
+COLORS_FILE="$THEME_DIR/colors.toml"
+GTK4_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
+GTK3_THEMES="${XDG_DATA_HOME:-$HOME/.local/share}/themes"
+GTK3_MARKER="/* Written by anarchy-theme-set-gnome */"
+
+# Write a file only when that changes it, and say whether it did.
+write_if_changed() {
+  [[ $(cat "$1" 2>/dev/null) == "$2" ]] && return 1
+  mkdir -p "${1%/*}" && printf '%s\n' "$2" >"$1"
+}
+
+# GTK 4 keeps gtk.css in memory but reads what it imports again on a reload, so
+# the colors go in a file of their own.
+write_gtk4() {
+  local css="$GTK4_DIR/gtk.css" import='@import url("anarchy.css");' rest
+
+  write_if_changed "$GTK4_DIR/anarchy.css" "$1" || return 1
+  if ! grep -qsF "$import" "$css"; then
+    rest=$(cat "$css" 2>/dev/null; echo .)
+    printf '%s\n%s' "$import" "${rest%.}" >"$css"
+  fi
+}
+
+# GTK 3 reads the user's gtk.css only at launch, but a theme each time it is
+# picked. A theme in the home folder comes ahead of the system's of that name.
+write_gtk3() {
+  local theme file css changed=1
+
+  for theme in adw-gtk3 adw-gtk3-dark; do
+    for file in gtk.css gtk-dark.css; do
+      css="$GTK3_THEMES/$theme/gtk-3.0/$file"
+      [[ -f $css ]] && ! grep -qF "$GTK3_MARKER" "$css" && continue
+      write_if_changed "$css" "$GTK3_MARKER"$'\n'"@import url(\"/usr/share/themes/$theme/gtk-3.0/$file\");"$'\n'"$1" && changed=0
+    done
+  done
+  return $changed
+}
+
+gtk4_changed=false
+gtk3_changed=false
+if [[ -f $THEME_DIR/gtk4.css && -f $THEME_DIR/gtk3.css ]]; then
+  if anarchy-toggle-enabled skip-gtk-theme-changes; then
+    gtk4_css="" gtk3_css=""
+  else
+    gtk4_css=$(<"$THEME_DIR/gtk4.css") gtk3_css=$(<"$THEME_DIR/gtk3.css")
+  fi
+  write_gtk4 "$gtk4_css" && gtk4_changed=true
+  write_gtk3 "$gtk3_css" && gtk3_changed=true
+fi
 
 # gsettings needs a user DBus session. During ISO installs this command can be
 # reached from arch-chroot while applying the initial Anarchy theme; defer until
@@ -9,9 +60,6 @@
 if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
   exit 0
 fi
-
-THEME_DIR=$HOME/.local/state/anarchy/current/theme
-COLORS_FILE="$THEME_DIR/colors.toml"
 
 # anarchy-theme-color resolves mode from colors.toml (`mode = "light"`), a
 # legacy light.mode marker beside it, or background luminance for user themes.
@@ -26,11 +74,33 @@ set_if_changed() {
 }
 
 if [[ $mode == "light" ]]; then
+  gtk_theme="adw-gtk3" other_theme="adw-gtk3-dark"
   set_if_changed color-scheme "prefer-light"
-  set_if_changed gtk-theme "adw-gtk3"
 else
+  gtk_theme="adw-gtk3-dark" other_theme="adw-gtk3"
   set_if_changed color-scheme "prefer-dark"
-  set_if_changed gtk-theme "adw-gtk3-dark"
+fi
+
+# Open GTK 3 apps load their theme when its name changes. Both names carry the
+# new colors by now, so going by way of the other one doesn't show.
+if [[ $gtk3_changed == "true" ]]; then
+  gsettings set org.gnome.desktop.interface gtk-theme "$other_theme"
+  gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme"
+else
+  set_if_changed gtk-theme "$gtk_theme"
+fi
+
+# Open GTK 4 apps reload their styles when the contrast setting changes, so it is
+# changed and put straight back.
+if [[ $gtk4_changed == "true" ]]; then
+  contrast=$(gsettings get org.gnome.desktop.a11y.interface high-contrast)
+  if [[ $contrast == "true" ]]; then
+    gsettings set org.gnome.desktop.a11y.interface high-contrast false
+  else
+    contrast=false
+    gsettings set org.gnome.desktop.a11y.interface high-contrast true
+  fi
+  gsettings set org.gnome.desktop.a11y.interface high-contrast "$contrast"
 fi
 
 # Every theme uses the Adwaita icons, which GTK brings along.

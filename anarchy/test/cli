@@ -779,6 +779,9 @@ rm -f "$FAKE_BIN/pgrep" "$FAKE_BIN/pkill" "$FAKE_BIN/sleep"
 cat >"$FAKE_BIN/gsettings" <<'EOF'
 #!/bin/bash
 echo "$*" >>"${GSETTINGS_LOG:-/dev/null}"
+if [[ $* == "get org.gnome.desktop.a11y.interface high-contrast" ]]; then
+  echo "${HIGH_CONTRAST:-false}"
+fi
 EOF
 chmod +x "$FAKE_BIN/gsettings"
 
@@ -797,6 +800,28 @@ pass "gnome sync names the GTK3 theme Fedora ships"
 grep -qx 'set org.gnome.desktop.interface icon-theme Adwaita' "$PI_TMPDIR/gsettings.log" ||
   fail "gnome sync gives every theme the Adwaita icons"
 pass "gnome sync gives every theme the Adwaita icons"
+
+# GTK colors join the user's own styling, and open apps are told by changing the
+# contrast setting, which has to come back as the user had it.
+gtk_home="$PI_TMPDIR/gtk-home"
+gtk_theme="$gtk_home/.local/state/anarchy/current/theme"
+mkdir -p "$gtk_theme" "$gtk_home/.config/gtk-4.0" "$gtk_home/.local/share/themes/adw-gtk3/gtk-3.0"
+cp "$CURRENT_THEME/colors.toml" "$gtk_theme/"
+printf 'label { color: red; }' >"$gtk_home/.config/gtk-4.0/gtk.css"
+printf 'mine\n' >"$gtk_home/.local/share/themes/adw-gtk3/gtk-3.0/gtk.css"
+for color in 111111 222222; do
+  printf ':root { --accent-color: #%s; }\n' "$color" >"$gtk_theme/gtk4.css"
+  printf '@define-color accent_color #%s;\n' "$color" >"$gtk_theme/gtk3.css"
+  DCONF_PROFILE="$PI_TMPDIR/dconf-profile" HIGH_CONTRAST=true GSETTINGS_LOG="$PI_TMPDIR/gtk-gsettings.log" DBUS_SESSION_BUS_ADDRESS="unix:path=$PI_TMPDIR/bus" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$gtk_home" XDG_CONFIG_HOME="$gtk_home/.config" XDG_DATA_HOME="$gtk_home/.local/share" XDG_STATE_HOME="$gtk_home/.local/state" "$ROOT/bin/anarchy-theme-set-gnome"
+done
+[[ $(<"$gtk_home/.config/gtk-4.0/gtk.css") == $'@import url("anarchy.css");\nlabel { color: red; }' ]] ||
+  fail "gtk sync imports its colors once and keeps the user's gtk.css"
+grep -q '222222' "$gtk_home/.config/gtk-4.0/anarchy.css" && grep -q '222222' "$gtk_home/.local/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css" ||
+  fail "gtk sync writes the new theme's colors"
+[[ $(<"$gtk_home/.local/share/themes/adw-gtk3/gtk-3.0/gtk.css") == "mine" ]] || fail "gtk sync leaves a user's own GTK 3 theme alone"
+[[ $(grep '^set .*high-contrast' "$PI_TMPDIR/gtk-gsettings.log" | tail -n 2) == *"high-contrast false"*"high-contrast true" ]] ||
+  fail "gtk sync gives the contrast setting back as it was"
+pass "gtk sync colors open apps and keeps the user's own settings"
 
 qt_home="$PI_TMPDIR/qt-home"
 mkdir -p "$qt_home/.local/state/anarchy/current/theme" "$qt_home/dotfiles" "$qt_home/.config/qtengine"

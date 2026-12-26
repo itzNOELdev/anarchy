@@ -393,6 +393,15 @@ The input method's candidate window is drawn by Fcitx's classicui, from `default
 
 The RetroArch installer sets RetroArch to RGUI, its 240-line pixel menu, with a custom preset at `~/.config/retroarch/anarchy/rgui-theme.cfg`. `anarchy-theme-set-retroarch` writes that preset on every theme switch, and does nothing on a machine without `~/.config/retroarch`: the menu's text colors, and a Sunset Grid wallpaper drawn from the palette for each menu aspect ratio the installer can pick (4:3, 16:9, 16:10, 21:9). RGUI silently drops a wallpaper that is not exactly its framebuffer size (320, 426, 384 and 560 by 240), and names each ratio's wallpaper with its own preset key. The sun sits low on the right so the box art RGUI shows top-right in a playlist stays clear of it. RetroArch reads the preset at startup and rewrites `retroarch.cfg` when it exits, so a switch shows on its next launch and nothing here edits `retroarch.cfg`.
 
+## GTK apps
+
+`anarchy-theme-set-gnome` gives GTK apps the theme's colors, rendered from `default/themed/gtk4.css.tpl` and `gtk3.css.tpl`, and switches the ones that are open.
+
+- GTK 4 and libadwaita: the colors go in `~/.config/gtk-4.0/anarchy.css`, which `gtk.css` imports; the rest of `gtk.css` is the user's. GTK keeps `gtk.css` in memory but reads its imports again when the contrast setting changes, so the command changes `high-contrast` and puts it straight back. An app that was open before the import was there needs one restart.
+- GTK 3: `~/.local/share/themes/` gets an `adw-gtk3` and an `adw-gtk3-dark` that import the system's and add the colors. GTK 3 loads a theme when its name changes, so the command goes by way of the other name. A theme of that name the user put there is left alone.
+
+Flatpak apps can't read either folder, so they follow only light and dark. `anarchy toggle skip-gtk-theme-changes` leaves the colors out, from the next theme switch.
+
 ## Qt apps
 
 Qt apps are themed by the qtengine platform theme (`QT_QPA_PLATFORMTHEME=qtengine` in `default/hypr/envs.lua`), configured by `~/.config/qtengine/config.json`, seeded from `config/qtengine/config.json`. Its `colorScheme` points at `~/.local/state/anarchy/current/theme/qtengine.colors`, a KDE color scheme rendered from `default/themed/qtengine.colors.tpl`; a theme can ship its own `qtengine.colors` instead. qtengine layers `~/.config/kdeglobals` under that file, so the template defines colour roles for both normal and inactive groups. KColorScheme selects an existing inactive subgroup instead of the normal group; omitting one would let a KDE install supply its unfocused-window colours. Content (lists, text fields, editors) sits on `background`, the color a theme's hues are drawn against in the terminal, and the window chrome around it on `dark_background`.
