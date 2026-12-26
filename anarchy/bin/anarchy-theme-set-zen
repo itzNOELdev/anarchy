@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# anarchy:summary=Sync Anarchy theme to Zen Browser
+# anarchy:args=[--setup]
+# anarchy:hidden=true
+
+ZEN_DIR="$HOME/.var/app/app.zen_browser.zen/.zen"
+GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/zen.css"
+IMPORT='@import "anarchy.css";'
+PREF='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+
+# Zen reads its stylesheets when it starts, so an open window keeps its colours
+# until then.
+set_theme() {
+  local chrome_dir="$1/chrome" file line
+
+  mkdir -p "$chrome_dir"
+  cat "$GENERATED_THEME" >"$chrome_dir/anarchy.css"
+
+  # An @import only counts ahead of every other rule, so it goes first.
+  file="$chrome_dir/userChrome.css"
+  if ! grep -qsF "$IMPORT" "$file"; then
+    line=$(cat "$file" 2>/dev/null)
+    printf '%s\n' "$IMPORT" ${line:+"$line"} >"$file"
+  fi
+
+  file="$1/user.js"
+  if ! grep -qs 'toolkit\.legacyUserProfileCustomizations\.stylesheets' "$file"; then
+    [[ -s $file && -n $(tail -c 1 "$file") ]] && echo >>"$file"
+    printf '%s\n' "$PREF" >>"$file"
+  fi
+}
+
+# Zen makes its profile the first time it opens, too late to be themed then. Make
+# it at install instead. The number is how Zen names its own install, from the
+# path it runs at in the Flatpak; without it Zen starts a profile of its own.
+create_profile() {
+  mkdir -p "$ZEN_DIR/anarchy.default"
+  printf '%s\n' "[Install2953CB39A2589173]" "Default=anarchy.default" "Locked=1" "" \
+    "[Profile0]" "Name=Default" "IsRelative=1" "Path=anarchy.default" "Default=1" "" \
+    "[General]" "StartWithLastProfile=1" "Version=2" >"$ZEN_DIR/profiles.ini"
+}
+
+if ! anarchy-toggle-enabled skip-zen-theme-changes && [[ -f $GENERATED_THEME ]]; then
+  [[ ${1:-} == "--setup" && ! -e $ZEN_DIR/profiles.ini ]] && create_profile
+
+  while IFS= read -r profile; do
+    [[ -d $ZEN_DIR/$profile ]] && set_theme "$ZEN_DIR/$profile"
+  done < <(sed -n 's/^Path=//p' "$ZEN_DIR/profiles.ini" 2>/dev/null)
+fi
+
+exit 0

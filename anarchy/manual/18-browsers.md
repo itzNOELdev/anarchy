@@ -26,7 +26,9 @@ Helium, Chromium, Edge, Brave, and Brave Origin work with Anarchy's Chromium-fam
 
 ## Themes
 
-Helium, Google Chrome and Brave change colour with your theme right away. Chromium and Edge change the next time you open them. Firefox, Zen and Ladybird don't take the theme's colours.
+Helium, Google Chrome and Brave change colour with your theme right away. Chromium, Edge and Zen change the next time you open them. A Zen space you've given its own colour keeps it. Firefox and Ladybird don't take the theme's colours.
+
+To theme Zen yourself, run `anarchy toggle skip-zen-theme-changes`.
 
 ## Google Chrome
 
