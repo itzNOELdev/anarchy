@@ -4,7 +4,7 @@ A theme sets the colors and background of the whole system at once. Anarchy come
 
 Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), [your browser](18-browsers.md#themes), and the entire Anarchy shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Anarchy theme via _Appearance > Themes_ inside the app.
 
-Installed apps follow along too: the [editors](31-development-tools.md), GTK and Qt apps, OBS Studio, Kdenlive, Heroic, mpv and imv. Most change while they are open, Vim and Emacs once you go back to their window, and Kdenlive, Haruna, Fedora Media Writer, Heroic, mpv and imv the next time you open them. If you picked a theme inside OBS Studio or Heroic, it stays; choose Anarchy there to follow the desktop.
+Installed apps follow along too: the [editors](31-development-tools.md), GTK and Qt apps, OBS Studio, Kdenlive, Heroic, mpv and imv. Most change while they are open, Vim and Emacs once you go back to their window, and Haruna, Fedora Media Writer, Heroic, mpv and imv the next time you open them. Kdenlive needs that once, after the first theme you switch to, and changes while it is open from then on. If you picked a theme inside OBS Studio or Heroic, it stays; choose Anarchy there to follow the desktop.
 
 If an app crashes when you switch themes while it is open, name it in `~/.config/anarchy/theme-live.skips`, for example `qt org.kde.kate`, or `gtk4 org.gnome.Calculator` for a GNOME app. It then keeps its old colors until you open it again, and a notification tells you so. Fedora Media Writer is on the list already.
 

@@ -91,10 +91,15 @@ write_kdeglobals() {
   fi
 
   # Kdenlive chooses Breeze Dark for itself on its first run, and looks for a
-  # scheme of that name in its own folder before KDE's.
+  # scheme of that name in its own folder before KDE's. It has its version in its
+  # settings after that run, and can be set to follow kdeglobals, live like the
+  # others. A scheme chosen in its menu is the user's.
   if [[ -d $KDENLIVE_DIR ]] || flatpak_installed org.kde.kdenlive; then
     mkdir -p "$KDENLIVE_DIR/data/color-schemes"
     cat "$COLORS" >"$KDENLIVE_DIR/data/color-schemes/BreezeDark.colors"
+    if grep -qsF "[version]" "$KDENLIVE_DIR/config/kdenlive-flatpakrc"; then
+      sed -i '/^\[UiSettings\]/,/^\[/s/^ColorScheme=BreezeDark$/ColorScheme=/' "$KDENLIVE_DIR/config/kdenlive-flatpakrc"
+    fi
   fi
 }
 
