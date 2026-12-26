@@ -6,7 +6,8 @@
 THEME_DIR=$HOME/.local/state/anarchy/current/theme
 COLORS_FILE="$THEME_DIR/colors.toml"
 GTK4_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
-GTK3_THEMES="${XDG_DATA_HOME:-$HOME/.local/share}/themes"
+GTK3_THEMES="$HOME/.themes"
+GTK3_SYSTEM_THEMES="/usr/share/themes"
 FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global"
 GTK3_MARKER="/* Written by anarchy-theme-set-gnome */"
 
@@ -30,25 +31,39 @@ write_gtk4() {
 
 # GTK 3 reads the user's gtk.css only at launch, but a theme each time it is
 # picked. A theme in the home folder comes ahead of the system's of that name.
+# ~/.themes is the one such folder Flatpak apps look in, and they can't see the
+# system's themes, so the original is copied in beside the colors.
 write_gtk3() {
   local theme file css changed=1
 
   for theme in adw-gtk3 adw-gtk3-dark; do
+    css="$GTK3_THEMES/$theme/gtk-3.0/gtk.css"
+    [[ -f $css ]] && ! grep -qF "$GTK3_MARKER" "$css" && continue
+    if ! diff -rq "$GTK3_SYSTEM_THEMES/$theme/gtk-3.0" "$GTK3_THEMES/$theme/gtk-3.0/system" >/dev/null 2>&1; then
+      rm -rf "$GTK3_THEMES/$theme/gtk-3.0/system"
+      mkdir -p "$GTK3_THEMES/$theme/gtk-3.0"
+      cp -r "$GTK3_SYSTEM_THEMES/$theme/gtk-3.0" "$GTK3_THEMES/$theme/gtk-3.0/system" && changed=0
+    fi
     for file in gtk.css gtk-dark.css; do
-      css="$GTK3_THEMES/$theme/gtk-3.0/$file"
-      [[ -f $css ]] && ! grep -qF "$GTK3_MARKER" "$css" && continue
-      write_if_changed "$css" "$GTK3_MARKER"$'\n'"@import url(\"/usr/share/themes/$theme/gtk-3.0/$file\");"$'\n'"$1" && changed=0
+      write_if_changed "${css%/*}/$file" "$GTK3_MARKER"$'\n'"@import url(\"system/$file\");"$'\n'"$1" && changed=0
     done
   done
   return $changed
 }
 
-# Flatpak gives an app its own config folder, and puts the user's GTK 4 one in it
-# only when that folder itself is allowed; allowing all of ~/.config doesn't.
-# An override that names the folder already, to refuse it too, is the user's.
+# Let Flatpak apps read the user's GTK styling and themes. Flatpak gives an app
+# its own config folder, and puts the user's GTK ones in it only when those
+# folders themselves are allowed; allowing all of ~/.config doesn't.
+# An override that names a folder already, to refuse it too, is the user's.
 allow_flatpak() {
-  grep -qsF "xdg-config/gtk-4.0" "$FLATPAK_OVERRIDES" ||
-    flatpak override --user --filesystem=xdg-config/gtk-4.0:ro
+  local folder missing=()
+
+  for folder in "xdg-config/gtk-4.0" "xdg-config/gtk-3.0" "xdg-data/themes" "~/.themes"; do
+    grep -qsF "$folder" "$FLATPAK_OVERRIDES" || missing+=("--filesystem=$folder:ro")
+  done
+  if (( ${#missing[@]} > 0 )); then
+    flatpak override --user "${missing[@]}"
+  fi
 }
 
 gtk4_changed=false
