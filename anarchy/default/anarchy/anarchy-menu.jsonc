@@ -102,8 +102,6 @@
   "trigger.toggle.nightlight-off": {"icon":"󰔎","label":"Nightlight Off","when":"[[ $(anarchy-toggle-nightlight --status) == *'\"enabled\":true'* ]]","action":"anarchy-toggle-nightlight"},
   "trigger.toggle.screensaver-on": {"icon":"󱄄","label":"Screensaver On","when":"anarchy-toggle-enabled screensaver-off","action":"anarchy-toggle-screensaver"},
   "trigger.toggle.screensaver-off": {"icon":"󱄄","label":"Screensaver Off","when":"! anarchy-toggle-enabled screensaver-off","action":"anarchy-toggle-screensaver"},
-  "trigger.toggle.crash-capture-on": {"icon":"󱚡","label":"Crash Capture On","when":"anarchy-toggle-enabled crash-capture-off","action":"anarchy-toggle-crash-capture"},
-  "trigger.toggle.crash-capture-off": {"icon":"󱚡","label":"Crash Capture Off","when":"! anarchy-toggle-enabled crash-capture-off","action":"anarchy-toggle-crash-capture"},
   "trigger.emoji": {"icon":"","label":"Emoji","aliases":["emoji","emojis"],"action":"anarchy-menu-emoji"},
   "trigger.clipboard-history": {"icon":"󰅇","label":"Clipboard History","action":"anarchy-shell shell summon anarchy.clipboard"},
   "trigger.reminder": {"icon":"󰢌","label":"Reminder","aliases":["reminder"],"searchTerms":["timer","alarm"]},
@@ -132,10 +130,6 @@
   "trigger.hardware.gpu-mode.smart": {"icon":"","label":"Smart","description":"Block the dedicated GPU until an app needs it","checked":"[[ $(anarchy-hw-hybrid-gpu --mode) == smart ]]","disabled":"[[ $(anarchy-hw-hybrid-gpu --mode) == smart ]]","action":"anarchy-device-gpu-hybrid --notify smart"},
   "trigger.hardware.touchpad-on": {"icon":"󰟸","label":"Enable Touchpad","when":"anarchy-hw-touchpad && [[ -f ~/.local/state/anarchy/toggles/hypr/touchpad-disabled-name ]]","action":"anarchy-device-touchpad"},
   "trigger.hardware.touchpad-off": {"icon":"󰟸","label":"Disable Touchpad","when":"anarchy-hw-touchpad && [[ ! -f ~/.local/state/anarchy/toggles/hypr/touchpad-disabled-name ]]","action":"anarchy-device-touchpad"},
-  "trigger.hardware.touchpad-haptics": {"icon":"󰌌","label":"Touchpad Haptics"},
-  "trigger.hardware.touchpad-haptics.low": {"icon":"󰌌","label":"low","when":"anarchy-hw-dell-xps-haptic-touchpad && anarchy-cmd-present dell-xps-touchpad-haptics","checked":"[[ \"$(dell-xps-touchpad-haptics get)\" == \"low\" ]]","action":"dell-xps-touchpad-haptics set low"},
-  "trigger.hardware.touchpad-haptics.mid": {"icon":"󰌌","label":"mid","when":"anarchy-hw-dell-xps-haptic-touchpad && anarchy-cmd-present dell-xps-touchpad-haptics","checked":"[[ \"$(dell-xps-touchpad-haptics get)\" == \"mid\" ]]","action":"dell-xps-touchpad-haptics set mid"},
-  "trigger.hardware.touchpad-haptics.high": {"icon":"󰌌","label":"high","when":"anarchy-hw-dell-xps-haptic-touchpad && anarchy-cmd-present dell-xps-touchpad-haptics","checked":"[[ \"$(dell-xps-touchpad-haptics get)\" == \"high\" ]]","action":"dell-xps-touchpad-haptics set high"},
   "trigger.hardware.touchscreen-on": {"icon":"󰆽","label":"Enable Touchscreen","when":"anarchy-hw-touchscreen && [[ -f ~/.local/state/anarchy/toggles/hypr/touchscreen-disabled-name ]]","action":"anarchy-device-touchscreen"},
   "trigger.hardware.touchscreen-off": {"icon":"󰆽","label":"Disable Touchscreen","when":"anarchy-hw-touchscreen && [[ ! -f ~/.local/state/anarchy/toggles/hypr/touchscreen-disabled-name ]]","action":"anarchy-device-touchscreen"},
   "trigger.reminder.set": {"icon":"󰢌","label":"Set one","aliases":["reminder-set","remind"],"action":"anarchy-reminder -i"},
@@ -147,6 +141,9 @@
   "trigger.share.receive": {"icon":"󰥦","label":"Receive","action":"anarchy-menu-share receive"},
   "trigger.tests.network-speedtest": {"icon":"󰓅","label":"Network","searchTerms":["internet"],"action":"anarchy-shell shell summon anarchy.speedtest"},
   "trigger.tests.disk-speedtest": {"icon":"󰋊","label":"Disk","action":"anarchy-shell shell summon anarchy.disk-speedtest"},
+  // Found by search alone.
+  "trigger.haptics": {"icon":"󰌌","label":"Touchpad Haptics","searchTerms":["haptic"],"searchOnly":true,"when":"anarchy-hw-dell-xps-haptic-touchpad","action":"den open pointer"},
+  "trigger.crash-capture": {"icon":"󱚡","label":"Crash Capture","searchTerms":["crash reports"],"searchOnly":true,"action":"den open notifications"},
 
   // Setup
   "setup.default": {"icon":"","label":"Defaults","aliases":["default","defaults"]},
@@ -203,7 +200,7 @@
   "setup.network.qr": {"icon":"󰐲","label":"QR Code","aliases":["wifi-qr"],"when":"anarchy-network-wifi-connected","action":"anarchy-shell shell summon anarchy.wifiqr"},
   "setup.network.dns": {"icon":"󰇖","label":"DNS","aliases":["dns"],"searchTerms":["dhcp","cloudflare","google","servers"],"action":"den open wifi"},
   "setup.network.hostname": {"icon":"󰌢","label":"Hostname","searchTerms":["computer name"],"action":"den open general/about"},
-  "setup.timezone": {"icon":"","label":"Timezone","searchTerms":["time","date"],"searchOnly":true,"action":"den open general/datetime"},
+  "setup.timezone": {"icon":"","label":"Timezone","searchTerms":["time zone","city"],"searchOnly":true,"action":"den open general/datetime"},
 
   // Install
   "install.ai": {"icon":"󱚤","label":"AI"},

@@ -5,7 +5,7 @@
 # anarchy:examples=anarchy crash mute | anarchy crash mute hyprland | anarchy crash mute /usr/bin/hyprland | anarchy crash mute hyprland off
 
 # The flag anarchy-crash-watch reads before announcing a crash. Muting is per
-# program; Trigger > Toggle > Crash Capture is the switch for all of them.
+# program; anarchy-toggle-crash-capture is the switch for all of them.
 
 set -uo pipefail
 
