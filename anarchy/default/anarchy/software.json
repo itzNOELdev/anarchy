@@ -38,6 +38,7 @@
     "name": "Firefox",
     "manager": "flatpak",
     "ref": "org.mozilla.firefox",
+    "setup": ["anarchy-theme-set-firefox"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -46,7 +47,7 @@
     "name": "Zen Browser",
     "manager": "flatpak",
     "ref": "app.zen_browser.zen",
-    "setup": ["anarchy-theme-set-zen", "--setup"],
+    "setup": ["anarchy-theme-set-firefox"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },

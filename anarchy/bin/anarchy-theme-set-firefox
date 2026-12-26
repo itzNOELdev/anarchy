@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# anarchy:summary=Sync Anarchy theme to Firefox and Zen Browser
+# anarchy:hidden=true
+
+THEME_DIR="$HOME/.local/state/anarchy/current/theme"
+
+# Their Flatpaks read system configuration from an extension, which needs nothing
+# more than a folder.
+set_theme() {
+  local app="$1" name="$2" processes="$3" pid
+  local generated="$THEME_DIR/$name.css"
+  local config_dir="$HOME/.local/share/flatpak/extension/$app.systemconfig/x86_64/stable"
+
+  [[ -d $HOME/.local/share/flatpak/app/$app || -d /var/lib/flatpak/app/$app ]] || return 0
+
+  if anarchy-toggle-enabled "skip-$name-theme-changes"; then
+    rm -f "$config_dir/anarchy.css"
+  elif [[ -f $generated ]]; then
+    mkdir -p "$config_dir"
+    cp -r "$ANARCHY_PATH/default/firefox/flatpak/." "$config_dir"
+    cat "$generated" >"$config_dir/anarchy.css"
+  else
+    return 0
+  fi
+
+  # One opened before the folder existed doesn't know the flag and would answer
+  # with a new window, so only one that has it mounted is told.
+  for pid in $(pgrep -u "$USER" -x "$processes"); do
+    if grep -qsF "$app.systemconfig" "/proc/$pid/mountinfo"; then
+      timeout 10 flatpak run "$app" --anarchy-theme &>/dev/null
+      break
+    fi
+  done
+}
+
+set_theme app.zen_browser.zen zen 'zen|zen-bin' &
+set_theme org.mozilla.firefox firefox 'firefox|firefox-bin' &
+wait
+
+exit 0

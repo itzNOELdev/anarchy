@@ -148,19 +148,25 @@ HOME="$TMPDIR" PATH="$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" \
   fail "setter replaces Edge's colour and keeps the user's flags" "got: $(<"$edge_flags")"
 pass "setter replaces Edge's colour and keeps the user's flags"
 
-# Zen imports the theme ahead of a stylesheet and preferences the user already has.
-zen_dir="$TMPDIR/.var/app/app.zen_browser.zen/.zen"
-zen_profile="$zen_dir/ab12.Default (release)"
-mkdir -p "$zen_profile/chrome" "$TMPDIR/.local/state/anarchy/current/theme"
-echo ':root {}' >"$TMPDIR/.local/state/anarchy/current/theme/zen.css"
-printf '[Profile0]\nPath=ab12.Default (release)\n' >"$zen_dir/profiles.ini"
-echo '#mine {}' >"$zen_profile/chrome/userChrome.css"
-printf 'user_pref("mine", 1);' >"$zen_profile/user.js"
-for _ in 1 2; do
-  HOME="$TMPDIR" PATH="$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" bash "$ROOT/bin/anarchy-theme-set-zen" --setup
-done
-[[ $(<"$zen_profile/chrome/userChrome.css") == $'@import "anarchy.css";\n#mine {}' ]] ||
-  fail "Zen's theme is imported once, ahead of the user's own rules" "got: $(<"$zen_profile/chrome/userChrome.css")"
-[[ $(<"$zen_profile/user.js") == $'user_pref("mine", 1);\nuser_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' ]] ||
-  fail "Zen's stylesheets are turned on once, keeping the user's preferences" "got: $(<"$zen_profile/user.js")"
-pass "Zen's theme keeps the user's stylesheet and preferences"
+# A Firefox opened before it had our configuration would answer the reload with
+# a new window. $$ stands in for one: its mounts name no extension.
+mkdir -p "$TMPDIR/.local/share/flatpak/app/org.mozilla.firefox" "$TMPDIR/.local/state/anarchy/current/theme"
+echo ':root {}' >"$TMPDIR/.local/state/anarchy/current/theme/firefox.css"
+printf '#!/bin/bash\necho %s\n' "$$" >"$browser_bin/pgrep"
+chmod +x "$browser_bin/pgrep"
+firefox_config="$TMPDIR/.local/share/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable"
+: >"$refresh_log"
+set_firefox() {
+  HOME="$TMPDIR" PATH="$browser_bin:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT" REFRESH_LOG="$refresh_log" \
+    bash "$ROOT/bin/anarchy-theme-set-firefox"
+}
+set_firefox
+[[ -f $firefox_config/anarchy.css && -f $firefox_config/anarchy.cfg && ! -s $refresh_log ]] ||
+  fail "Firefox gets the theme without a window being opened" "got: $(<"$refresh_log")"
+pass "Firefox gets the theme without a window being opened"
+
+mkdir -p "$TMPDIR/.local/state/anarchy/toggles"
+touch "$TMPDIR/.local/state/anarchy/toggles/skip-firefox-theme-changes"
+set_firefox
+[[ ! -e $firefox_config/anarchy.css ]] || fail "skipping Firefox's theme takes ours away"
+pass "skipping Firefox's theme takes ours away"
