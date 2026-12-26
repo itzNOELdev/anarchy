@@ -60,6 +60,7 @@
   "appearance.font": {"icon":"","label":"Font","searchTerms":["change"],"provider":"fonts"},
   "appearance.font.manage": {"icon":"","label":"Manage Fonts","searchTerms":["install font","remove font","text size"],"belowList":true,"action":"den open fonts"},
   "appearance.icons": {"icon":"󰠱","label":"Icons","searchTerms":["choose","change"],"important":true,"action":"icons=$(anarchy-icons-switcher); [[ -n $icons ]] && anarchy-icons-set \"$icons\""},
+  "appearance.match-icons": {"icon":"󰌁","offIcon":"󰹊","label":"Match App Icons","experimental":true,"searchTerms":["match icons","recolor icons","recolour icons","app colors","experimental"],"when":"anarchy-icons-match supported","switch":"anarchy-toggle-enabled match-icons","action":"anarchy-icons-match toggle"},
   "appearance.show-menu-bar": {"icon":"󰈈","offIcon":"󰈉","label":"Menu Bar","searchTerms":["hide menu bar","top bar"],"switch":"! anarchy-toggle-enabled bar-off","action":"anarchy-toggle-bar"},
   "appearance.show-dock": {"icon":"󱂩","offIcon":"󲁀","offIconFont":"anarchy","label":"Dock","searchTerms":["hide dock"],"switch":"[[ $(anarchy-dock visibility) != \"off\" ]]","action":"anarchy-dock toggle"},
   "appearance.windows": {"icon":"󰖲","label":"Windows"},
