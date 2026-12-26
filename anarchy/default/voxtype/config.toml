@@ -139,8 +139,10 @@ translate = false
 
 # Load model on-demand when recording starts (true) or keep loaded (false)
 # When true, model is loaded when recording starts and unloaded after transcription
-# When false, model is kept in memory for faster response times (default)
-on_demand_loading = false
+# When false, model is kept in memory for faster response times
+# Anarchy loads it on demand: kept loaded, the base model takes over 300 MB all
+# session, and saves less than a tenth of a second per dictation.
+on_demand_loading = true
 
 # GPU memory isolation mode
 # Enable on laptops with hybrid graphics to let dGPU sleep between transcriptions.
