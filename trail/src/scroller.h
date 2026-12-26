@@ -13,6 +13,8 @@
 class Scroller : public QObject {
     Q_OBJECT
     Q_PROPERTY(QQuickItem *target READ target WRITE setTarget NOTIFY targetChanged)
+    // How long a glide takes; 0 jumps.
+    Q_PROPERTY(int duration READ duration WRITE setDuration NOTIFY durationChanged)
 
 public:
     explicit Scroller(QObject *parent = nullptr);
@@ -21,6 +23,9 @@ public:
     QQuickItem *target() const { return m_target; }
     void setTarget(QQuickItem *target);
 
+    int duration() const { return m_glide.duration(); }
+    void setDuration(int duration);
+
     // Glides this many pixels on from where it is already heading.
     Q_INVOKABLE void by(double distance);
     // Goes there at once.
@@ -28,6 +33,7 @@ public:
 
 signals:
     void targetChanged();
+    void durationChanged();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

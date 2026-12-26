@@ -348,6 +348,12 @@ private slots:
         hyprland->write("oaded>>\n");
         QTRY_COMPARE(theme.radius(), 10);
         QCOMPARE(lines(hypr.filePath("calls")), 3);
+        QVERIFY(!theme.reduceMotion());
+        QVERIFY(write(hypr.filePath("response.json"), "{\"option\": \"decoration:rounding\", \"int\": 6}\n\n\n"
+                                                      "{\"option\": \"animations:enabled\", \"bool\": false}"));
+        hyprland->write("configreloaded>>\n");
+        QTRY_VERIFY(theme.reduceMotion());
+        QCOMPARE(theme.radius(), 6);
     }
 
     void themeReachesHyprlandOnceItListens() {
@@ -502,6 +508,21 @@ private slots:
         QTRY_VERIFY(words->property("text").toString().contains("#112233"));
         QCOMPARE(window->color(), QColor("#fafafa"));
 
+        // The open chapter's parts slide open, and the last one's shut.
+        backend.show(1);
+        QList<QQuickItem *> parts;
+        for (auto *entry : item(window->contentItem(), "chapters")->property("contentItem").value<QQuickItem *>()->childItems().first()->childItems())
+            if (auto *found = item(entry, "parts"))
+                parts << found;
+        QCOMPARE(parts.size(), 3);
+        QVERIFY(parts[1]->height() < 10);
+        QTRY_VERIFY(parts[1]->height() > 20);
+        backend.show(2);
+        QVERIFY(parts[1]->height() > 0);
+        QTRY_COMPARE(parts[1]->height(), 0.);
+        // Both footer buttons are the same size.
+        QCOMPARE(previous->width(), item(window->contentItem(), "next")->width());
+
         // B hides the chapters, and a narrow window hides them by itself, with
         // the page still at the heading it was at.
         backend.show(1, "tail");
@@ -518,7 +539,7 @@ private slots:
         auto *side = item(window->contentItem(), "side");
         QVERIFY(side->isVisible());
         QTest::keyClick(window, Qt::Key_B);
-        QVERIFY(!side->isVisible());
+        QTRY_VERIFY(!side->isVisible());
         QTest::keyClick(window, Qt::Key_B);
         window->resize(420, 700);
         QTRY_VERIFY(!side->isVisible());

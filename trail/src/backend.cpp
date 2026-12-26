@@ -119,8 +119,17 @@ QVariantList Backend::chapters() const {
     QVariantList chapters;
     QString section;
     for (const Chapter &chapter : m_chapters) {
-        chapters << QVariantMap{
-            {"title", chapter.title}, {"section", chapter.section}, {"first", chapter.section != section}};
+        QVariantList parts;
+        for (const QVariant &entry : chapter.blocks) {
+            const QVariantMap block = entry.toMap();
+            if (block.value("type") == "heading" && block.value("level") == 2)
+                parts << QVariantMap{{"title", Markdown::plain(block.value("html").toString())},
+                                     {"anchor", block.value("anchor")}};
+        }
+        chapters << QVariantMap{{"title", chapter.title},
+                                {"section", chapter.section},
+                                {"first", chapter.section != section},
+                                {"parts", parts}};
         section = chapter.section;
     }
     return chapters;

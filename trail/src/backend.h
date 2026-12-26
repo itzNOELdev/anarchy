@@ -11,8 +11,8 @@ class Backend : public QObject {
     Q_OBJECT
     // What is wrong when there is no manual to show, or empty.
     Q_PROPERTY(QString error READ error CONSTANT)
-    // {title, section, first} for every chapter, in reading order; first is
-    // whether it opens its section.
+    // {title, section, first, parts} for every chapter, in reading order:
+    // whether it opens its section, and {title, anchor} for each of its parts.
     Q_PROPERTY(QVariantList chapters READ chapters CONSTANT)
     Q_PROPERTY(int current READ current NOTIFY pageChanged)
     // The chapter's blocks (markdown.h), each with the type of the one before

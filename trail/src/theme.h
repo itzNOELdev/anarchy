@@ -20,6 +20,8 @@ class Theme : public QObject {
     Q_PROPERTY(QVariantMap colors READ colors NOTIFY changed)
     Q_PROPERTY(bool light READ light NOTIFY changed)
     Q_PROPERTY(int radius READ radius NOTIFY changed)
+    // Off with Hyprland's own animations, as `anarchy toggle animations` turns them.
+    Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY changed)
     // The desktop's text size, and the font its shell draws everything in.
     Q_PROPERTY(int textSize READ textSize NOTIFY changed)
     Q_PROPERTY(QString fontFamily READ fontFamily NOTIFY changed)
@@ -37,6 +39,7 @@ public:
     QVariantMap colors() const;
     bool light() const { return m_light; }
     int radius() const { return m_radius; }
+    bool reduceMotion() const { return m_reduceMotion; }
     int textSize() const { return m_textSize; }
     QString fontFamily() const { return m_fontFamily; }
 
@@ -67,6 +70,7 @@ private:
     QTimer m_debounce;
     QString m_hyprctl;
     int m_radius = 0;
+    bool m_reduceMotion = false;
     bool m_roundingAgain = false;
     QProcess m_roundingProcess;
     QTimer m_roundingTimeout;

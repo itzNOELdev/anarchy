@@ -48,6 +48,13 @@ void Scroller::setTarget(QQuickItem *target) {
     emit targetChanged();
 }
 
+void Scroller::setDuration(int duration) {
+    if (duration == m_glide.duration())
+        return;
+    m_glide.setDuration(duration);
+    emit durationChanged();
+}
+
 double Scroller::top() const {
     return m_target->property("originY").toDouble();
 }
@@ -73,6 +80,10 @@ void Scroller::by(double distance) {
     // Notches in a row add up; one the other way turns around on the spot.
     const bool onward = m_glide.state() == QAbstractAnimation::Running && (m_heading - from) * distance > 0;
     m_heading = qBound(top(), (onward ? m_heading : from) + distance, bottom());
+    if (m_glide.duration() == 0) {
+        jump(m_heading);
+        return;
+    }
     stop();
     m_last = from;
     m_glide.setStartValue(from);

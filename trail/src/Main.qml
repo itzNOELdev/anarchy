@@ -28,7 +28,7 @@ ApplicationWindow {
     // The words searched for, marked on the page a result opened.
     property var marked: []
     // The page's parts, and which of them is being read.
-    readonly property var headings: backend.page.filter(block => block.type === "heading" && block.level === 2)
+    readonly property var headings: chapter?.parts ?? []
     property string part: ""
     readonly property color faint: Qt.alpha(theme.foreground, 0.05)
     readonly property color line: Qt.alpha(theme.foreground, 0.14)
@@ -42,6 +42,12 @@ ApplicationWindow {
     readonly property bool chaptersShown: narrow ? chaptersWanted : !chaptersHidden
     readonly property bool searching: backend.query.trim() !== ""
     readonly property bool typing: field.activeFocus
+
+    // The shell's own motion (Style.qml): out of the way, and off with it.
+    readonly property var easeOut: [0.23, 1, 0.32, 1, 1, 1]
+    function duration(ms) {
+        return theme.reduceMotion ? 0 : ms
+    }
 
     // Colors the html the backend makes, so a theme switch recolors the page.
     function styled(html) {
@@ -137,6 +143,7 @@ ApplicationWindow {
 
     Connections {
         target: backend
+        function onPageChanged() { pageFade.restart() }
         function onArrived(anchor, position) {
             column.forceLayout()
             let y = position
@@ -148,6 +155,7 @@ ApplicationWindow {
             if (headings.some(heading => heading.anchor === anchor))
                 part = anchor
             Qt.callLater(chapters.reveal)
+            settled.restart()
         }
     }
 
@@ -172,7 +180,16 @@ ApplicationWindow {
         }
         ScrollBar.vertical: ThinScrollBar {}
 
-        Scroller { id: scroller; target: flick }
+        Scroller { id: scroller; target: flick; duration: win.duration(140) }
+        NumberAnimation {
+            id: pageFade
+            target: column
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: win.duration(140)
+            easing.type: Easing.OutCubic
+        }
 
         // Which block is at the top, so that when the page is laid out again
         // (a resize, the chapters hidden, another text size) it still is.
@@ -220,10 +237,10 @@ ApplicationWindow {
 
         Column {
             id: column
-            readonly property int margin: win.narrow ? 20 : 48
-            width: Math.min(flick.width - 2 * margin, 62 * win.textSize)
-            x: Math.max(margin, (flick.width - width) / 2)
-            y: win.narrow ? 24 : 40
+            readonly property int margin: win.narrow ? 20 : 32
+            width: flick.width - 2 * margin
+            x: margin
+            y: win.narrow ? 24 : 32
             onPositioningComplete: place.restore()
             // Also when no block's height changed, and so none was moved.
             onWidthChanged: Qt.callLater(place.restore)
@@ -275,14 +292,17 @@ ApplicationWindow {
 
         component FooterButton: AbstractButton {
             id: control
-            property int align: Text.AlignLeft
+            property int align: Text.AlignHCenter
             Layout.fillHeight: true
-            leftPadding: 14
-            rightPadding: 14
+            leftPadding: 12
+            rightPadding: 12
             focusPolicy: Qt.NoFocus
             hoverEnabled: true
+            opacity: enabled ? 1 : 0.4
             background: Rectangle {
-                color: control.down ? win.line : control.hovered ? win.faint : "transparent"
+                radius: theme.radius
+                color: control.down || control.hovered ? win.line : win.faint
+                Behavior on color { ColorAnimation { duration: win.duration(100) } }
             }
             contentItem: Label {
                 text: control.text
@@ -291,16 +311,20 @@ ApplicationWindow {
                 elide: Text.ElideRight
                 color: control.hovered ? theme.foreground : win.quiet
             }
-            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            HoverHandler { cursorShape: control.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
         }
 
+        // The same on both sides of the middle, so nothing moves under the
+        // pointer from one chapter to the next.
         RowLayout {
             anchors.fill: parent
-            anchors.topMargin: 1
-            spacing: 0
+            anchors.margins: 6
+            anchors.topMargin: 7
+            spacing: 6
 
             FooterButton {
                 objectName: "chaptersButton"
+                Layout.preferredWidth: height
                 text: "☰"
                 onClicked: win.toggleChapters()
                 Accessible.name: qsTr("Chapters")
@@ -310,12 +334,15 @@ ApplicationWindow {
                 readonly property var target: backend.chapters[backend.current - 1]
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
+                align: Text.AlignLeft
                 enabled: !!target
                 text: target ? "← " + target.title : ""
                 onClicked: win.openChapter(backend.current - 1)
             }
             Label {
                 visible: !win.narrow
+                Layout.preferredWidth: 6 * theme.textSize
+                horizontalAlignment: Text.AlignHCenter
                 text: (backend.current + 1) + " / " + backend.chapters.length
                 font.pixelSize: theme.textSize
                 color: win.quiet
@@ -329,6 +356,12 @@ ApplicationWindow {
                 enabled: !!target
                 text: target ? target.title + " →" : ""
                 onClicked: win.openChapter(backend.current + 1)
+            }
+            FooterButton {
+                Layout.preferredWidth: height
+                text: "?"
+                onClicked: help.open()
+                Accessible.name: qsTr("Shortcuts")
             }
         }
     }
@@ -344,8 +377,11 @@ ApplicationWindow {
 
     MouseArea {
         anchors.fill: parent
-        visible: win.narrow && win.chaptersShown
+        visible: opacity > 0
+        enabled: win.narrow && win.chaptersShown
+        opacity: enabled ? 1 : 0
         onClicked: win.chaptersWanted = false
+        Behavior on opacity { NumberAnimation { duration: win.duration(win.chaptersShown ? 120 : 100); easing.type: Easing.OutCubic } }
         Rectangle { anchors.fill: parent; color: "#80000000" }
     }
 
@@ -353,7 +389,11 @@ ApplicationWindow {
     Rectangle {
         id: side
         objectName: "side"
-        visible: win.chaptersShown
+        // It fades like the shell's panels, and takes no clicks on the way out.
+        visible: opacity > 0
+        enabled: win.chaptersShown
+        opacity: win.chaptersShown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: win.duration(win.chaptersShown ? 120 : 100); easing.type: Easing.OutCubic } }
         width: Math.min(25 * theme.textSize, win.width - 48)
         height: parent.height
         color: Qt.tint(theme.background, win.faint)
@@ -403,83 +443,147 @@ ApplicationWindow {
                 }
             }
 
-            ListView {
+            Flickable {
                 id: chapters
                 objectName: "chapters"
-                function reveal() {
-                    const row = itemAtIndex(backend.current)
-                    if (!row || row.y < contentY || row.y + row.height > contentY + height)
-                        positionViewAtIndex(backend.current, ListView.Center)
-                }
                 visible: !win.searching
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                bottomMargin: 12
                 boundsBehavior: Flickable.StopAtBounds
-                model: backend.chapters
-                Scroller { target: chapters }
+                contentWidth: width
+                contentHeight: rows.implicitHeight + 12
                 ScrollBar.vertical: ThinScrollBar {}
-                delegate: Column {
-                    id: entry
-                    required property var modelData
-                    required property int index
-                    readonly property bool here: index === backend.current
-                    width: ListView.view.width
+                Scroller { id: chaptersScroller; target: chapters; duration: win.duration(140) }
 
-                    Label {
-                        visible: entry.modelData.first
-                        width: parent.width
-                        padding: 16
-                        topPadding: 18
-                        bottomPadding: 6
-                        text: entry.modelData.section
-                        font.pixelSize: theme.textSize
-                        font.bold: true
-                        color: win.quiet
-                        elide: Text.ElideRight
-                    }
-                    ItemDelegate {
-                        id: row
-                        width: parent.width
-                        height: Math.round(theme.textSize * 2.5)
-                        leftPadding: 16
-                        focusPolicy: Qt.NoFocus
-                        onClicked: win.openChapter(entry.index)
-                        background: Rectangle {
-                            color: entry.here ? Qt.alpha(theme.accent, 0.16) : row.hovered ? win.faint : "transparent"
-                            Rectangle { visible: entry.here; width: 3; height: parent.height; color: theme.accent }
-                        }
-                        contentItem: Label {
-                            text: entry.modelData.title
-                            verticalAlignment: Text.AlignVCenter
-                            elide: Text.ElideRight
-                        }
-                    }
-                    // The open chapter lists its own parts.
+                // Glides just far enough to show the open chapter and its
+                // parts, by where the rows will be once they have moved.
+                function reveal() {
+                    let top = 0
+                    for (let i = 0; i < backend.current; i++)
+                        top += entries.itemAt(i)?.restHeight ?? 0
+                    const open = entries.itemAt(backend.current)
+                    if (!open)
+                        return
+                    const bottom = top + open.restHeight + 12
+                    if (top < contentY || open.restHeight > height)
+                        chaptersScroller.by(top - contentY)
+                    else if (bottom > contentY + height)
+                        chaptersScroller.by(bottom - height - contentY)
+                }
+                // Once more when the parts are out: the list may have been too
+                // short to go all the way.
+                Timer { id: settled; interval: 170; onTriggered: chapters.reveal() }
+
+                Column {
+                    id: rows
+                    width: parent.width
+
                     Repeater {
-                        model: entry.here ? win.headings : []
-                        delegate: ItemDelegate {
-                            id: heading
+                        id: entries
+                        model: backend.chapters
+                        delegate: Column {
+                            id: entry
                             required property var modelData
-                            readonly property bool here: modelData.anchor === win.part
-                            width: entry.width
-                            height: Math.round(theme.textSize * 2.1)
-                            leftPadding: 30
-                            focusPolicy: Qt.NoFocus
-                            onClicked: {
-                                win.chaptersWanted = false
-                                backend.show(backend.current, modelData.anchor)
-                                flick.forceActiveFocus()
-                            }
-                            background: Rectangle { color: heading.hovered ? win.faint : "transparent" }
-                            contentItem: Label {
-                                text: heading.modelData.html.replace(/<[^>]*>/g, "")
-                                textFormat: Text.StyledText
+                            required property int index
+                            readonly property bool here: index === backend.current
+                            readonly property real restHeight: (section.visible ? section.height : 0) + row.height
+                                                               + (here ? parts.implicitHeight : 0)
+                            width: rows.width
+
+                            Label {
+                                id: section
+                                visible: entry.modelData.first
+                                width: parent.width
+                                padding: 16
+                                topPadding: 18
+                                bottomPadding: 6
+                                text: entry.modelData.section
                                 font.pixelSize: theme.textSize
-                                verticalAlignment: Text.AlignVCenter
+                                font.bold: true
+                                color: win.quiet
                                 elide: Text.ElideRight
-                                color: heading.here ? theme.accent : win.quiet
+                            }
+                            ItemDelegate {
+                                id: row
+                                width: parent.width
+                                height: Math.round(theme.textSize * 2.5)
+                                leftPadding: 16
+                                focusPolicy: Qt.NoFocus
+                                onClicked: win.openChapter(entry.index)
+                                background: Rectangle {
+                                    color: entry.here ? Qt.alpha(theme.accent, 0.16)
+                                         : row.hovered ? win.faint : Qt.alpha(theme.accent, 0)
+                                    Behavior on color { ColorAnimation { duration: win.duration(140) } }
+                                    Rectangle {
+                                        width: 3
+                                        height: parent.height
+                                        color: theme.accent
+                                        opacity: entry.here ? 1 : 0
+                                        Behavior on opacity { NumberAnimation { duration: win.duration(140) } }
+                                    }
+                                }
+                                contentItem: Label {
+                                    text: entry.modelData.title
+                                    verticalAlignment: Text.AlignVCenter
+                                    elide: Text.ElideRight
+                                }
+                            }
+                            // The open chapter's parts slide open under it and
+                            // shut again, like the shell's custom DNS box. They
+                            // have their full height throughout; this crops it.
+                            Item {
+                                objectName: "parts"
+                                width: parent.width
+                                clip: true
+                                visible: height > 0
+                                height: entry.here ? parts.implicitHeight : 0
+                                opacity: entry.here ? 1 : 0
+                                Behavior on height {
+                                    NumberAnimation {
+                                        duration: win.duration(140)
+                                        easing.type: Easing.Bezier
+                                        easing.bezierCurve: win.easeOut
+                                    }
+                                }
+                                Behavior on opacity {
+                                    NumberAnimation { duration: win.duration(140); easing.type: Easing.OutCubic }
+                                }
+
+                                Column {
+                                    id: parts
+                                    width: parent.width
+                                    bottomPadding: entry.modelData.parts.length > 0 ? 6 : 0
+                                    Repeater {
+                                        model: entry.modelData.parts
+                                        delegate: ItemDelegate {
+                                            id: heading
+                                            required property var modelData
+                                            width: parts.width
+                                            height: Math.round(theme.textSize * 2.1)
+                                            leftPadding: 30
+                                            focusPolicy: Qt.NoFocus
+                                            onClicked: {
+                                                win.chaptersWanted = false
+                                                backend.show(entry.index, modelData.anchor)
+                                                flick.forceActiveFocus()
+                                            }
+                                            background: Rectangle {
+                                                color: heading.hovered ? win.faint : "transparent"
+                                            }
+                                            contentItem: Label {
+                                                text: heading.modelData.title
+                                                textFormat: Text.PlainText
+                                                font.pixelSize: theme.textSize
+                                                verticalAlignment: Text.AlignVCenter
+                                                elide: Text.ElideRight
+                                                color: entry.here && heading.modelData.anchor === win.part
+                                                    ? theme.accent : win.quiet
+                                                Behavior on color { ColorAnimation { duration: win.duration(140) } }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -506,7 +610,7 @@ ApplicationWindow {
                 bottomMargin: 12
                 boundsBehavior: Flickable.StopAtBounds
                 model: backend.results
-                Scroller { target: results }
+                Scroller { target: results; duration: win.duration(140) }
                 onModelChanged: currentIndex = count > 0 ? 0 : -1
                 highlightMoveDuration: 0
                 ScrollBar.vertical: ThinScrollBar {}
@@ -559,6 +663,14 @@ ApplicationWindow {
     Popup {
         id: help
         objectName: "help"
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: win.duration(120); easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: win.duration(120); easing.type: Easing.OutCubic }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; to: 0; duration: win.duration(100); easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; to: 0.98; duration: win.duration(100); easing.type: Easing.OutCubic }
+        }
         anchors.centerIn: Overlay.overlay
         modal: true
         focus: true
