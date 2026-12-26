@@ -63,6 +63,10 @@ The private-use glyphs in `anarchy.ttf` are:
 - `U+F203C` — Herdr, the ram from <https://github.com/ogulcancelik/herdr/blob/master/assets/logo.svg>, its tile dropped (`herdr.svg`)
 - `U+F203D` — Pinta, the paint tube of the app icon at <https://github.com/PintaProject/Pinta>, redrawn as a monochrome silhouette (`pinta.svg`)
 - `U+F203E` — Yazi, the duck from <https://github.com/sxyazi/yazi/blob/main/assets/logo.png>, redrawn as a monochrome silhouette (`yazi.svg`), since upstream publishes no monochrome SVG
+- `U+F203F` — Touchscreen off, Material Design Icons' `gesture-tap` from <https://pictogrammers.com/library/mdi/icon/gesture-tap/> (Apache 2.0), with that set's slash through it (`touchscreen-off.svg`)
+- `U+F2040` — Dock off, Material Design Icons' `dock-bottom` from <https://pictogrammers.com/library/mdi/icon/dock-bottom/> (Apache 2.0), with that set's slash through it (`dock-off.svg`)
+- `U+F2041` — Screensaver off, Material Design Icons' `monitor-shimmer` from <https://pictogrammers.com/library/mdi/icon/monitor-shimmer/> (Apache 2.0), with that set's slash through it (`screensaver-off.svg`)
+- `U+F2042` — Touchpad off, Material Design Icons' `trackpad` from <https://pictogrammers.com/library/mdi/icon/trackpad/> (Apache 2.0), with that set's slash through it (`touchpad-off.svg`)
 
 The agent marks are monochrome so the menu can render them using the active
 theme's foreground and selection colors.
