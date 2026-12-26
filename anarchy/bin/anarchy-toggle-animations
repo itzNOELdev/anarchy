@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# anarchy:summary=Toggle animations, blur and shadows, which are slow without a GPU
+# anarchy:summary=Toggle animations, which are slow without a GPU
 # anarchy:args=[toggle|on|off]
 # anarchy:examples=anarchy toggle animations | anarchy toggle animations off | anarchy toggle animations on
 

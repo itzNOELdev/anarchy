@@ -367,8 +367,9 @@ end
 -- Whether this session gets default/hypr/software-rendering.lua's lighter look:
 -- it renders on the CPU (llvmpipe or softpipe), as
 -- anarchy-hyprland-software-rendering marks it once Hyprland is up, and the user
--- hasn't turned animations back on there with anarchy-toggle-animations.
-function o.software_rendering_defaults()
+-- hasn't turned `what` ("animations" or "blur") back on there with
+-- anarchy-toggle-animations or anarchy-toggle-blur. Shadows go with animations.
+function o.software_rendering_defaults(what)
   local runtime = os.getenv("XDG_RUNTIME_DIR")
   local signature = os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
   if not runtime or runtime == "" or not signature or signature == "" then
@@ -376,7 +377,7 @@ function o.software_rendering_defaults()
   end
 
   return file_exists(runtime .. "/hypr/" .. signature .. "/anarchy-software-rendering")
-    and not file_exists(paths.home .. "/.local/state/anarchy/toggles/animations-without-gpu")
+    and not file_exists(paths.home .. "/.local/state/anarchy/toggles/" .. what .. "-without-gpu")
 end
 
 -- What makes apps float on their own account, so a floating workspace can

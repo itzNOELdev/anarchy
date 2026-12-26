@@ -43,6 +43,7 @@ if (( status == 0 )); then
   printf '%s\n' "$renderer" >"$marker"
 
   if anarchy-toggle-enabled animations-without-gpu; then
+    anarchy-toggle-enabled blur-without-gpu || hyprctl reload >/dev/null
     logger -t anarchy "Hyprland renders on the CPU ($renderer); animations stay on, as Appearance turned them back on."
   else
     hyprctl reload >/dev/null

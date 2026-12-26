@@ -20,7 +20,8 @@ From the terminal, the same switches are `anarchy toggle <thing>`. Run `anarchy 
 | [Herdr](https://herdr.dev) theme sync | — | `anarchy toggle theme sync` |
 | Top bar | `Super + Shift + Space` | `anarchy toggle bar` |
 | Full screen desktop (no bar, no gaps) | `Super + Ctrl + Alt + F` | `anarchy toggle fullscreen desktop` |
-| Animations, blur and shadows | — | `anarchy toggle animations` |
+| Animations | — | `anarchy toggle animations` |
+| Blur behind see-through windows and the bar | — | `anarchy toggle blur` |
 | Touchpad | `Touchpad Toggle` key | `anarchy device touchpad` |
 | Touchscreen | — | `anarchy device touchscreen` |
 | Suspend | — | `anarchy toggle suspend` |
@@ -30,7 +31,7 @@ The touchpad, touchscreen, and hybrid GPU switches live under _Trigger > Hardwar
 
 _Appearance_ holds the top bar (under _Menu Bar_) and animations, plus a few things that aren't `anarchy toggle` commands but behave the same: battery percentage in the top bar, the default workspace layout, and under _Windows_, window gaps (`Super + Shift + Backspace`) and the 1-window square aspect (`Super + Ctrl + Backspace`).
 
-When the desktop has no GPU to draw with and has to draw on the CPU instead, as in most virtual machines, or when a graphics driver fails to load, Anarchy turns off animations, blur and shadows for that session and tells you so once with a notification. _Appearance > Animations On_ brings them back, and Anarchy remembers that for later sessions too.
+When the desktop has no GPU to draw with and has to draw on the CPU instead, as in most virtual machines, or when a graphics driver fails to load, Anarchy turns off animations, blur and shadows for that session and tells you so once with a notification. In Settings, _Appearance_ has a switch for each that turns it back on, and Anarchy remembers that for later sessions too.
 
 To check a toggle from a script, use `anarchy toggle enabled`, which answers with its exit code:
 

@@ -74,7 +74,10 @@ anarchy hyprland window transparency [opaque|transparent|glassy]
 anarchy hyprland window gaps toggle                            # No gaps <-> default gaps
 anarchy hyprland workspace layout default [dwindle|floating|scrolling]
 anarchy toggle fullscreen-desktop                              # Hide the bar and remove gaps together
-anarchy toggle animations                                      # Animations, blur and shadows off (slow GPUs)
+anarchy hyprland window opacity glassy 60                      # Or active/inactive (Transparent), or default
+anarchy toggle animations                                      # Animations off (slow GPUs)
+anarchy toggle blur                                            # Blur behind Glassy windows, the bar and the dock
+anarchy motion [instant|fast|default|relaxed]                  # How fast windows, panels and menus open and close
 ```
 
 For anything else (gap sizes, border width and colors, blur strength, animation curves), edit `~/.config/hypr/looknfeel.lua`.

@@ -180,7 +180,7 @@ pass "no notice where animations were already off by choice"
 # reloads and nothing is announced.
 reset_session
 mkdir -p "$test_tmp/home/.local/state/anarchy/toggles"
-touch "$test_tmp/home/.local/state/anarchy/toggles/animations-without-gpu"
+touch "$test_tmp/home/.local/state/anarchy/toggles/"{animations,blur}-without-gpu
 run_session_start 0 "llvmpipe (LLVM 21.1.0, 128 bits)" false
 [[ -f $marker ]] || fail "a session with animations turned back on is still marked"
 if grep -q "^hyprctl reload\|^notify" "$log"; then
@@ -299,9 +299,10 @@ reset_session
 expect_config "animations=true blur=false shadow=false" "a GPU session keeps Anarchy's defaults"
 for toggle in bar-glassy dock-glassy window-glassy; do
   expect_config "animations=true blur=true shadow=false" "a GPU session keeps $toggle blur" "$toggle"
-  expect_config "animations=false blur=false shadow=false" "Animations Off wins over $toggle" no-animations "$toggle"
+  expect_config "animations=false blur=true shadow=false" "Animations Off leaves $toggle blur" no-animations "$toggle"
+  expect_config "animations=true blur=false shadow=false" "Blur off wins over $toggle" no-blur "$toggle"
 done
-pass "Glassy toggles in a GPU session respect the Animations Off flag"
+pass "Glassy toggles in a GPU session give way to blur being off, not to animations being off"
 
 printf 'llvmpipe\n' >"$marker"
 expect_config "animations=false blur=false shadow=false" "a CPU session turns off animations, blur and shadows"
@@ -312,5 +313,7 @@ pass "a CPU session turns off animations, blur and shadows, Glassy toggles inclu
 mkdir -p "$test_tmp/home/.local/state/anarchy/toggles"
 touch "$test_tmp/home/.local/state/anarchy/toggles/animations-without-gpu"
 expect_config "animations=true blur=false shadow=false" "Appearance turns animations back on in a CPU session"
-expect_config "animations=true blur=true shadow=false" "Appearance brings the Glassy bar's blur back in a CPU session" bar-glassy
-pass "turning animations on in Appearance lifts the CPU session's defaults"
+expect_config "animations=true blur=false shadow=false" "blur stays off in a CPU session until it is turned on" bar-glassy
+touch "$test_tmp/home/.local/state/anarchy/toggles/blur-without-gpu"
+expect_config "animations=true blur=true shadow=false" "Settings brings the Glassy bar's blur back in a CPU session" bar-glassy
+pass "turning animations or blur on lifts the CPU session's defaults"

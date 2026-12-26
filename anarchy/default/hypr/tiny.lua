@@ -96,6 +96,8 @@ function M.apply()
       o.rebind("SUPER + ALT + SPACE", "Apps", "kit-launcher")
     end
     require("default.hypr.toggles.no-animations")
+    require("default.hypr.toggles.no-blur")
+    hl.config({ decoration = { shadow = { enabled = false } } })
     -- Tiny starts no shell, so its startup cover never appears; don't hold the
     -- boot splash's last frame waiting for it.
     if hl.get_config("misc.startup_hold_layer") ~= nil then

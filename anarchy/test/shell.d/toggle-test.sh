@@ -132,6 +132,11 @@ cpu_session anarchy-toggle-animations
 ! cpu_session anarchy-hyprland-animations-off || fail "animations turned on in a CPU session count as on"
 cpu_session anarchy-toggle-animations
 [[ ! -f $without_gpu && -f $animations_flag ]] || fail "turning animations off again forgets the choice"
+[[ $(cpu_session anarchy-toggle-blur status) == "off" ]] || fail "a CPU session counts blur as off without the flag"
+cpu_session anarchy-toggle-blur
+[[ $(cpu_session anarchy-toggle-blur status) == "on" && $(HOME="$test_home" anarchy-toggle-blur status) == "on" ]] || fail "blur turned on in a CPU session is remembered"
+cpu_session anarchy-toggle-blur
+[[ $(HOME="$test_home" anarchy-toggle-blur status) == "off" ]] || fail "turning blur off again holds everywhere"
 rm -f "$animations_flag"
 printf '#!/bin/bash\necho %s\n' "'{\"bool\": true}'" >"$stub_bin/hyprctl"
 ! cpu_session anarchy-hyprland-animations-off || fail "animations the user's looknfeel.lua kept on in a CPU session count as on"

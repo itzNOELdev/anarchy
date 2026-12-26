@@ -5,21 +5,20 @@ local paths = require("default.hypr.paths")
 return function()
   -- Blur costs every frame when the session renders on the CPU, so the Glassy
   -- toggles leave it as it is there: off, unless the user's own looknfeel.lua
-  -- turned it on or Appearance turned animations back on.
-  if o.software_rendering_defaults() then
+  -- or Settings turned it on.
+  if o.software_rendering_defaults("blur") then
     return
   end
 
-  local no_animations_flag = io.open(paths.state_home .. "/anarchy/toggles/hypr/no-animations.lua", "r")
-  local animations_off = no_animations_flag ~= nil
-  if no_animations_flag then
-    no_animations_flag:close()
+  local no_blur = io.open(paths.state_home .. "/anarchy/toggles/hypr/no-blur.lua", "r")
+  if no_blur then
+    no_blur:close()
   end
 
   hl.config({
     decoration = {
       blur = {
-        enabled = not animations_off,
+        enabled = no_blur == nil,
         size = 4,
         passes = 2,
         new_optimizations = true,
