@@ -1,6 +1,6 @@
 # Chromium-family managed policy directories and theme colour parsing.
 #
-# The policy JSON ships in the image for Chromium and Chrome;
+# The policy JSON ships in the image for Chromium, Chrome and Brave;
 # anarchy-theme-set-browser-policy is the privileged write for color.json.
 
 BROWSER_POLICY_MANAGED_DIRS=(

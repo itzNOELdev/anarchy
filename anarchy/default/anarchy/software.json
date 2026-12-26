@@ -4,6 +4,7 @@
     "name": "Chromium",
     "manager": "flatpak",
     "ref": "org.chromium.Chromium",
+    "setup": ["anarchy-theme-set-browser"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -28,6 +29,7 @@
     "name": "Edge",
     "manager": "flatpak",
     "ref": "com.microsoft.Edge",
+    "setup": ["anarchy-theme-set-browser"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },

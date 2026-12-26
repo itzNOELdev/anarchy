@@ -24,9 +24,13 @@ Helium, Chromium, Edge, Brave, and Brave Origin work with Anarchy's Chromium-fam
 
 **WhatsApp Slim** styles WhatsApp Web to follow your Anarchy theme and collapses its sidebar when narrow.
 
+## Themes
+
+Helium, Google Chrome and Brave change colour with your theme right away. Chromium and Edge change the next time you open them. Firefox, Zen and Ladybird don't take the theme's colours.
+
 ## Google Chrome
 
-Google Chrome follows your theme and can run your web apps. It only takes extensions from its own store, so it gets none of the ones above.
+Google Chrome can run your web apps. It only takes extensions from its own store, so it gets none of the ones above.
 
 ## Firefox and Zen
 
