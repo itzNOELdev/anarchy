@@ -170,6 +170,8 @@
   "setup.default.shell": {"icon":"󰆍","label":"Shell","searchTerms":["zsh","bash","fish","nushell"],"action":"den open general/apps"},
   "setup.plugin": {"icon":"󰐱","label":"Plugins","aliases":["plugin","plugins"],"searchTerms":["extensions","widgets"],"action":"den open plugins"},
   "setup.security": {"icon":"","label":"Security","searchTerms":["ssh","fingerprint","security key","fido2","yubikey","sudo","docker","password"],"action":"den open security"},
+  "setup.drive-unlock": {"icon":"󰋊","label":"Unlock Drive Automatically","searchTerms":["tpm","tpm2","luks","encryption","pin","startup"],"searchOnly":true,"when":"anarchy-hw-tpm2","action":"den open security"},
+  "setup.autologin": {"icon":"󰗽","label":"Log In Automatically","searchTerms":["autologin","automatic login","passwordless login","startup"],"searchOnly":true,"action":"den open security"},
   "setup.region": {"icon":"󰇧","label":"Region","searchTerms":["formats","units","language","edition","china"],"action":"den open general/region"},
   "setup.git": {"icon":"","label":"Git","searchTerms":["github","email"],"action":"den open security"},
   "setup.config": {"icon":"","label":"Config"},
