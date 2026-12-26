@@ -105,7 +105,7 @@ PanelWindow {
   // built on every monitor whether or not it was ever opened. The content
   // stays loaded for a minute after a close, so a panel closed by accident
   // comes back as it was, and is then let go: every panel opened once and kept
-  // cost the shell about 25 MB. Text still in a field keeps it loaded.
+  // costs the shell about 14 MB. Text still in a field keeps it loaded.
   // Root-level panel code reaches into it through `loadedContent`, which is
   // null while it isn't loaded, so anything that must run or last while the
   // panel is closed (timers, data, IPC) belongs outside the content. Panels
