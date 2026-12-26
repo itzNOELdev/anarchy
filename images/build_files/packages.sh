@@ -32,7 +32,7 @@ ANARCHY=(
 # Default apps from ferret-pkgs, vendor repos and Fedora: imv shows images,
 # mpv plays video and audio, Papers reads PDFs.
 APPS=(
-  ghostty foot kitty helium-drm satty imv mpv papers voxtype kde-partitionmanager
+  ghostty foot kitty helium-drm satty imv mpv papers voxtype kde-partitionmanager breeze-icon-theme
   voxtype-osd-gtk4 zfetch pulseaudio-utils
 )
 

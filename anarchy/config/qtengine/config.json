@@ -1,7 +1,7 @@
 {
   "theme": {
     "colorScheme": "~/.local/state/anarchy/current/theme/qtengine.colors",
-    "iconTheme": "Adwaita",
+    "iconTheme": "breeze-dark",
     "style": "Fusion",
     "quickStyle": "Fusion",
     "font": {

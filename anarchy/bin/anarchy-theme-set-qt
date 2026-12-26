@@ -12,8 +12,14 @@ CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qtengine/config.json"
 
 [[ -f $CONFIG ]] || exit 0
 
-# The same icons anarchy-theme-set-gnome gives GTK: Adwaita, for every theme.
-icon_theme="Adwaita"
+# KDE's apps ask for icons Adwaita doesn't have, and get Breeze's instead without
+# the recolouring that comes with choosing Breeze: near-black on a dark window.
+# The dark set is for the apps that can't recolour at all.
+if [[ $(anarchy-theme-color mode 2>/dev/null) == "light" ]]; then
+  icon_theme="breeze"
+else
+  icon_theme="breeze-dark"
+fi
 
 if [[ $(jq -r '.theme.iconTheme // empty' "$CONFIG") == "$icon_theme" ]]; then
   exit 0

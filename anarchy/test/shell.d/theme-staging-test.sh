@@ -346,7 +346,7 @@ grep -q '^Theme=anarchy$' "$ensure_home/.config/fcitx5/conf/classicui.conf" ||
   fail "first login activates fcitx5 classicui theme"
 grep -q '"anarchy-system"' "$ensure_home/.pi/agent/settings.json" ||
   fail "first login activates pi theme"
-grep -q '"Adwaita"' "$ensure_home/.config/qtengine/config.json" ||
+grep -q '"breeze"' "$ensure_home/.config/qtengine/config.json" ||
   fail "first login sets qtengine icon theme"
 [[ $(HOME="$ensure_home" ANARCHY_PATH="$ensure_root" ANARCHY_REGION_FILE="$ensure_tmp/no-region" "$ensure_root/bin/anarchy-theme-current") == "Tokyo Night" ]] ||
   fail "anarchy-theme-current reports the default theme when theme.name is absent"
