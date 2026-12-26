@@ -67,6 +67,7 @@ The helper holds the theme-switch staging lock while it reads and publishes, so 
 - any `*.lua` — Hyprland `require`s a theme's `hyprland.lua` at login, and Neovim loads its `neovim.lua` at startup
 - `alacritty.toml`, `foot.ini`, `ghostty.conf`, `kitty.conf` — each names the program the terminal launches
 - `anarchy.vim`, `anarchy-theme.el` — scripts that Vim and Emacs run
+- `mpv.conf`, `imv.conf` — can load scripts, or bind keys to commands
 - `vscode.json` — names the extension `anarchy-theme-set-vscode` installs, and a VS Code extension is arbitrary JavaScript
 
 Symlinks are dropped with them, at any depth; in a cloned theme they point wherever the theme author chose. Everything a cloned theme ships that is colour is kept, including files Anarchy would otherwise have generated — `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, `keyboard.rgb` and the rest — so a theme can still say exactly how it wants each app to look. What is dropped gets generated from `default/themed/*.tpl` instead, and is named on stderr.
@@ -422,7 +423,10 @@ These get their colors from a template and a command of their own. Each command 
 | Heroic | `heroic.css.tpl` | `anarchy-theme-set-heroic` | when reopened |
 | Vim | `anarchy.vim.tpl` | `anarchy-theme-set-vim`, once, at install | when it next has the focus |
 | Emacs | `anarchy-theme.el.tpl` | `anarchy-theme-set-emacs`, once, at install | when it next has the focus |
+| mpv | `mpv.conf.tpl`, included by `mpv.conf` | `anarchy-theme-set-viewers` | when reopened |
+| imv | `imv.conf.tpl`, which imv's `config` links to | `anarchy-theme-set-viewers` | when reopened |
 
+Satty is a GTK 4 app and takes the GTK colors.
 
 ## Mouse cursors
 

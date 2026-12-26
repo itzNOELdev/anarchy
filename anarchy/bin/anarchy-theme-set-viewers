@@ -1,0 +1,22 @@
+#!/bin/bash
+
+# anarchy:summary=Point mpv and imv at the current Anarchy theme
+# anarchy:hidden=true
+
+set -euo pipefail
+
+# Both read their colors straight from the current theme, each time they open.
+# A config of the user's own is left alone.
+theme="$HOME/.local/state/anarchy/current/theme"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+if [[ ! -e $config/mpv/mpv.conf && ! -L $config/mpv/mpv.conf ]]; then
+  mkdir -p "$config/mpv"
+  printf '# The current Anarchy theme. Lines below it win over it.\ninclude="%s"\n' "$theme/mpv.conf" >"$config/mpv/mpv.conf"
+fi
+
+# imv has no include, so its config is a link to the theme's.
+if [[ ! -e $config/imv/config && ! -L $config/imv/config ]]; then
+  mkdir -p "$config/imv"
+  ln -s "$theme/imv.conf" "$config/imv/config"
+fi

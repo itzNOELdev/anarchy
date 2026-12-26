@@ -4,6 +4,8 @@ A theme sets the colors and background of the whole system at once. Anarchy come
 
 Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), [your browser](18-browsers.md#themes), and the entire Anarchy shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Anarchy theme via _Appearance > Themes_ inside the app.
 
+Installed apps follow along too: the [editors](31-development-tools.md), GTK and Qt apps, OBS Studio, Kdenlive, Heroic, mpv and imv. Most change while they are open, Vim and Emacs once you go back to their window, and Kdenlive, Heroic, mpv and imv the next time you open them. If you picked a theme inside OBS Studio or Heroic, it stays; choose Anarchy there to follow the desktop.
+
 Themes have a set of background images that you can pick between using `Super + Ctrl + W`. See [backgrounds](40-backgrounds.md) for adding your own.
 
 You can also install a theme someone has shared as a git repo, or [make your own theme](43-making-your-own-theme.md).
