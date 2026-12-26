@@ -15,16 +15,21 @@ KDENLIVE_DIR="$HOME/.var/app/org.kde.kdenlive"
 source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
 
 # Tells open Flatpak apps to read kdeglobals again, each on its own: a sandbox
-# doesn't let KDE's broadcasts in, and Media Writer has to be left out, because it
-# crashes on new colors and may be in the middle of a USB stick
-# (https://github.com/FedoraQt/MediaWriter/issues/1010).
+# doesn't let KDE's broadcasts in, and the apps in theme-live.skips have to be left
+# out.
 notify_flatpaks() {
+  local apps="/sys/fs/cgroup/user.slice/user-$UID.slice/user@$UID.service/app.slice"
+
+  compgen -G "$apps/app-flatpak-*" >/dev/null || compgen -G "$apps/*/app-flatpak-*" >/dev/null || return 0
+
   # Homebrew's python3, first in PATH, has no gi.
-  /usr/bin/python3 - "$1" <<'PY' || true
+  /usr/bin/python3 - "$1" "$(anarchy-theme-live-skips list qt)" <<'PY' || true
+import re
 import sys
 from gi.repository import Gio, GLib
 
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+skipped = {line.split()[0] for line in sys.argv[2].splitlines()}
 
 
 def ask(method, args=None):
@@ -33,17 +38,18 @@ def ask(method, args=None):
     ).unpack()[0]
 
 
-def is_flatpak(name):
+def is_recolorable(name):
     try:
         with open(f"/proc/{ask('GetConnectionUnixProcessID', GLib.Variant('(s)', (name,)))}/cgroup") as f:
             cgroup = f.read()
     except (GLib.Error, OSError):
         return False
-    return "/app-flatpak-" in cgroup and "/app-flatpak-org.fedoraproject.MediaWriter-" not in cgroup
+    app = re.search(r"/app-flatpak-(.+)-\d+\.scope", cgroup)
+    return app is not None and app[1] not in skipped
 
 
 for name in ask("ListNames"):
-    if not name.startswith(":") or not is_flatpak(name):
+    if not name.startswith(":") or not is_recolorable(name):
         continue
     # Breeze recolors menu bars and toolbars on the first, KDE's platform theme
     # the icons and everything else on the others.
@@ -88,6 +94,7 @@ write_kdeglobals() {
     # Written in place: a sandbox keeps seeing the old file if it is replaced.
     printf '%s\n' "$config" >"$KDEGLOBALS"
     notify_flatpaks "$icon_theme"
+    anarchy-theme-live-skips notify qt
   fi
 
   # An override that names the variable already is the user's.

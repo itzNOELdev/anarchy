@@ -33,6 +33,7 @@
 #include <qcoreevent.h>
 #include <qdir.h>
 #include <qfile.h>
+#include <qfileinfo.h>
 #include <qfont.h>
 #include <qguiapplication.h>
 #include <qicon.h>
@@ -353,7 +354,39 @@ bool PlatformTheme::eventFilter(QObject* obj, QEvent* e) {
 	return this->QObject::eventFilter(obj, e);
 }
 
+namespace {
+// An app that would crash on new colors is named in theme-live.skips, and keeps the
+// ones it started with: "<toolkit> <app id> [program]"
+bool keepsColors() {
+	const QString anarchyPath = QString::fromLocal8Bit(qgetenv("ANARCHY_PATH"));
+	const QString configHome = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+	const QString program = QFileInfo(QCoreApplication::applicationFilePath()).fileName();
+
+	for (const QString& path:
+	     {anarchyPath + QStringLiteral("/default/anarchy/theme-live.skips"),
+	      configHome + QStringLiteral("/anarchy/theme-live.skips")})
+	{
+		QFile file(path);
+		if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) continue;
+
+		const QStringList lines = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
+		for (const QString& line: lines) {
+			const QStringList words = line.simplified().split(QLatin1Char(' '));
+			if (words.size() < 2 || words.at(0) != QLatin1String("qt")) continue;
+			if (words.at(1) == QGuiApplication::desktopFileName() || words.value(2) == program) return true;
+		}
+	}
+
+	return false;
+}
+} // namespace
+
 void PlatformTheme::onConfigChanged() {
+	if (keepsColors()) {
+		ConfigWatcher::instance().setupFileWatching();
+		return;
+	}
+
 	configManager().reload();
 	ConfigWatcher::instance().setupFileWatching();
 	this->applySettings();

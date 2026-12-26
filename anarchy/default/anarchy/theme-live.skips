@@ -1,0 +1,13 @@
+# Apps that keep their colors while they are open and take a new theme's when they
+# are next opened, because changing them live would crash them. Every other app
+# still changes at once. Add your own in ~/.config/anarchy/theme-live.skips.
+#
+# <toolkit> <app id> [program]
+#
+# The toolkit is qt or gtk4. The app id is the Flatpak's, or the name of the app's
+# .desktop file. The program is what runs when a Qt app isn't a Flatpak. A gtk4 line
+# is for a Flatpak built on libadwaita, as GNOME's apps are; GTK 3 apps can't be left
+# out one by one.
+
+# https://github.com/FedoraQt/MediaWriter/issues/1010
+qt org.fedoraproject.MediaWriter mediawriter

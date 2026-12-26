@@ -1,0 +1,60 @@
+#!/bin/bash
+
+# anarchy:summary=List the apps a theme switch leaves alone while they are open, or say which of them are
+# anarchy:args=<list|notify> <qt|gtk4>
+# anarchy:hidden=true
+
+set -euo pipefail
+
+shopt -s nullglob
+
+if (( $# != 2 )) || [[ $2 != "qt" && $2 != "gtk4" ]] || [[ $1 != "list" && $1 != "notify" ]]; then
+  echo "Usage: anarchy-theme-live-skips <list|notify> <qt|gtk4>" >&2
+  exit 1
+fi
+action=$1
+toolkit=$2
+
+# "<app id> [program]", a line for each app.
+list() {
+  awk -v toolkit="$toolkit" '$1 == toolkit && $2 != "" { print $2, $3 }' \
+    "$ANARCHY_PATH/default/anarchy/theme-live.skips" "${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/theme-live.skips" 2>/dev/null | sort -u || true
+}
+
+# Each open Flatpak has a scope of its own, named after the app.
+is_open() {
+  local id=$1 program=$2 apps="/sys/fs/cgroup/user.slice/user-$UID.slice/user@$UID.service/app.slice"
+  local -a scopes=("$apps"/app-flatpak-"$id"-*.scope "$apps"/*/app-flatpak-"$id"-*.scope)
+
+  (( ${#scopes[@]} )) && return 0
+  [[ -n $program ]] && pgrep -u "$UID" -x -- "${program:0:15}" >/dev/null
+}
+
+app_name() {
+  local data name
+  for data in "${XDG_DATA_HOME:-$HOME/.local/share}" "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share" \
+    /var/lib/flatpak/exports/share /usr/share; do
+    if name=$(sed -n '/^Name=/{s///p;q}' "$data/applications/$1.desktop" 2>/dev/null) && [[ -n $name ]]; then
+      printf '%s\n' "$name"
+      return
+    fi
+  done
+  printf '%s\n' "$1"
+}
+
+if [[ $action == "list" ]]; then
+  list
+  exit
+fi
+
+names=()
+while read -r id program; do
+  if is_open "$id" "$program"; then
+    names+=("$(app_name "$id")")
+  fi
+done < <(list)
+
+if (( ${#names[@]} )); then
+  printf -v joined '%s, ' "${names[@]}"
+  anarchy-notification-send "$(anarchy-i18n theme.liveSkipped "${joined%, }")" "$(anarchy-i18n theme.liveSkippedWhy)" >/dev/null 2>&1 || true
+fi

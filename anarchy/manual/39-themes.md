@@ -6,6 +6,8 @@ Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), [your 
 
 Installed apps follow along too: the [editors](31-development-tools.md), GTK and Qt apps, OBS Studio, Kdenlive, Heroic, mpv and imv. Most change while they are open, Vim and Emacs once you go back to their window, and Kdenlive, Haruna, Fedora Media Writer, Heroic, mpv and imv the next time you open them. If you picked a theme inside OBS Studio or Heroic, it stays; choose Anarchy there to follow the desktop.
 
+If an app crashes when you switch themes while it is open, name it in `~/.config/anarchy/theme-live.skips`, for example `qt org.kde.kate`, or `gtk4 org.gnome.Calculator` for a GNOME app. It then keeps its old colors until you open it again, and a notification tells you so. Fedora Media Writer is on the list already.
+
 Themes have a set of background images that you can pick between using `Super + Ctrl + W`. See [backgrounds](40-backgrounds.md) for adding your own.
 
 You can also install a theme someone has shared as a git repo, or [make your own theme](43-making-your-own-theme.md).

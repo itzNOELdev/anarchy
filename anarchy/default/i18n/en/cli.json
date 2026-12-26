@@ -382,6 +382,8 @@
   "tailscale.transferFailed": "Taildrop transfer failed",
   "theme.backgroundIntros": "Background Intros",
   "theme.commandsFailed": "%1 failed. See %2",
+  "theme.liveSkipped": "%1 kept its old colors",
+  "theme.liveSkippedWhy": "Changing them while it's open would crash it. Open it again to see the new ones.",
   "theme.noBackground": "No background was found for theme",
   "theme.notAppliedEverywhere": "Theme not applied everywhere",
   "theme.removeExtraTitle": "Remove extra theme",
