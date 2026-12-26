@@ -73,9 +73,9 @@ assert_detached_software_launch() {
   pass "$id detaches its scoped desktop-entry launch"
 }
 
-# Epic and Heroic are plain Flathub catalog entries now: they install through
-# flatpak and leave the desktop alone instead of launching themselves.
-for id in epic heroic; do
+# Heroic is a plain Flathub catalog entry now: it installs through flatpak and
+# leaves the desktop alone instead of launching itself.
+for id in heroic; do
   : >"$ANARCHY_TEST_LOG"
   ANARCHY_PATH="$ROOT" bash "$ROOT/bin/anarchy-software" install "$id" >/dev/null 2>&1 ||
     fail "$id installs through its catalog route"

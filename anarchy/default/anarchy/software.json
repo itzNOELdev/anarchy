@@ -751,14 +751,6 @@
     "operations": ["install", "remove", "update"]
   },
   {
-    "id": "epic",
-    "name": "Epic Games",
-    "manager": "flatpak",
-    "ref": "com.heroicgameslauncher.hgl",
-    "scope": "user",
-    "operations": ["install", "remove", "update"]
-  },
-  {
     "id": "lutris",
     "name": "Lutris",
     "manager": "flatpak",

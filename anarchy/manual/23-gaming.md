@@ -7,10 +7,9 @@ Every gaming installer lives under _Install > Gaming_ in the Anarchy menu (`Supe
 | Installer | What it's for | Machines |
 | --- | --- | --- |
 | [Steam](#steam) | Your Steam library, with Windows games running through Proton | All |
-| [Epic Games](#epic-games) | The Epic Games Launcher, including Fortnite | x86 only |
 | [Battle.net](#battlenet) | Diablo, Starcraft, World of Warcraft | x86 only |
 | [Lutris](#lutris-windows-games) | Windows games from stores like EA and Ubisoft Connect | x86 only |
-| [Heroic Launcher](#heroic-launcher) | GOG, Amazon Prime Gaming, and your Epic library | x86 only |
+| [Heroic Launcher](#heroic-launcher) | Epic Games, GOG and Amazon Prime Gaming | x86 only |
 | [RetroArch](#retroarch) | Emulation of the classic systems | All |
 | [Minecraft](#minecraft) | Minecraft | x86 only |
 | [Xbox Cloud Gaming](#xbox-cloud-gaming) | Cloud streaming from Microsoft | All |
@@ -29,20 +28,6 @@ Note that Steam can take 10-20 seconds to start up, and it's not going to provid
 
 ![The Steam store running on Anarchy](images/gaming-steam.webp)
 
-## Epic Games
-
-Install the [Epic Games Launcher](https://launcher.epicgames.com/) with _Install > Gaming > Epic Games_.
-
-### Fortnite
-
-Fortnite runs on Anarchy in Epic's Linux beta, on Intel and AMD PCs with Secure Boot set up:
-
-1. Set up [Secure Boot](49-security.md#secure-boot).
-2. Install the Epic Games Launcher, sign in, and install Fortnite.
-3. Start Fortnite and follow any Easy Anti-Cheat prompts.
-
-Tournaments aren't available in the Linux beta yet. See [Epic's Linux beta FAQ](https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta).
-
 ## Battle.net
 
 Install [Battle.net](https://eu.shop.battle.net/en-us) with _Install > Gaming > Battle.net_. This gives you titles like Diablo, Starcraft, and World of Warcraft as a standalone install running under GE-Proton (a community build of Proton), so no Steam, Lutris, or Heroic is needed.
@@ -57,9 +42,19 @@ Installation is a little janky and looks like nothing is happening at times. Jus
 
 ## Heroic Launcher
 
-Install the [Heroic Launcher](https://heroicgameslauncher.com/) with _Install > Gaming > Heroic Launcher_. Heroic is an open-source launcher for games from GOG and Amazon Prime Gaming, and it can run your Epic Games library too.
+Install the [Heroic Launcher](https://heroicgameslauncher.com/) with _Install > Gaming > Heroic Launcher_. Heroic is an open-source launcher for games from Epic Games, GOG and Amazon Prime Gaming.
 
 Like Lutris, it can feel slow and janky while installing games. Give it time.
+
+### Fortnite
+
+Fortnite runs on Anarchy in Epic's Linux beta, on Intel and AMD PCs with Secure Boot set up:
+
+1. Set up [Secure Boot](49-security.md#secure-boot).
+2. Install the Heroic Launcher, sign in to Epic Games, and install Fortnite.
+3. Start Fortnite and follow any Easy Anti-Cheat prompts.
+
+Tournaments aren't available in the Linux beta yet. See [Epic's Linux beta FAQ](https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta).
 
 ## RetroArch
 
