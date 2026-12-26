@@ -45,6 +45,15 @@ SettingsPage {
             ])
         }
         ChoiceRow {
+            setting: "general.shell"
+            label: qsTr("Shell")
+            sublabel: qsTr("What new terminal windows start with")
+            options: page.installedOf("shell", [
+                { value: "zsh", text: "Zsh" }, { value: "bash", text: "Bash" },
+                { value: "fish", text: "Fish" }, { value: "nushell", text: "Nushell" }
+            ])
+        }
+        ChoiceRow {
             setting: "general.editor"
             label: qsTr("Text editor")
             options: page.installedOf("editor", [

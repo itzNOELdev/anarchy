@@ -67,9 +67,18 @@ SettingsPage {
         Repeater {
             model: backend.lists.fontCatalog || []
             delegate: SettingRow {
+                id: fontRow
                 required property var modelData
                 label: modelData.name
                 sublabel: modelData.installed ? qsTr("Installed", "status") : ""
+                readonly property bool inUse: modelData.installed && backend.values["appearance.font"] === modelData.family
+                DenButton {
+                    visible: fontRow.modelData.removable
+                    text: qsTr("Remove…")
+                    enabled: !fontRow.inUse
+                    tooltip: enabled ? "" : qsTr("Switch to another font first")
+                    onClicked: backend.act("launch", ["fontRemove:" + modelData.key], ["fontCatalog", "fonts"])
+                }
                 DenButton {
                     text: modelData.installed ? qsTr("Use") : qsTr("Install…")
                     selected: modelData.installed && backend.values["appearance.font"] === modelData.family

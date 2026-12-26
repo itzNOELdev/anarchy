@@ -2699,6 +2699,33 @@ private slots:
         QVERIFY(sys.calls.contains("anarchy-icons-remove custom-icons"));
         QVERIFY(!store.act("icons.remove", {"papercraft"}).isEmpty());
 
+        // Cursor sets: yours can be removed, the others can't.
+        const QString kite = dir.path() + "/kite.png";
+        writeText(kite, "png");
+        sys.answer("anarchy-cursors current", "Kite\n");
+        sys.answer("anarchy-cursors list --user", "Mine\n");
+        sys.answer("anarchy-cursors previews", ("Kite\t" + kite + "\t\nMine\t" + kite + "\tuser\n").toUtf8());
+        const QVariantList cursors = store.list("cursorSets").toList();
+        QCOMPARE(cursors.size(), 2);
+        QVERIFY(cursors[0].toMap().value("current").toBool() && !cursors[0].toMap().value("custom").toBool());
+        QVERIFY(cursors[1].toMap().value("custom").toBool());
+        QVERIFY(!store.write("appearance.cursors", "../evil").isEmpty());
+        QVERIFY(!store.act("cursors.install", {"--upload-pack=x"}).isEmpty());
+        QCOMPARE(store.act("cursors.remove", {"Mine"}), QString());
+        QVERIFY(!store.act("cursors.remove", {"Kite"}).isEmpty());
+
+        // Screensavers: picking one doesn't start it over the window.
+        QDir().mkpath(dir.path() + "/config/anarchy/screensavers/night-drive/.git");
+        sys.answer("anarchy-screensaver-current", "terminal-effects\n");
+        sys.answer("anarchy-screensaver-list", "terminal-effects\nnight-drive\n");
+        const QVariantList savers = store.list("screensavers").toList();
+        QCOMPARE(savers[1].toMap().value("name").toString(), QString("Night Drive"));
+        QVERIFY(savers[1].toMap().value("custom").toBool() && savers[1].toMap().value("git").toBool());
+        QCOMPARE(store.write("lock.screensaverName", "night-drive"), QString());
+        QVERIFY(sys.calls.contains("anarchy-screensaver-set night-drive --quiet"));
+        QVERIFY(!store.act("screensaver.remove", {"terminal-effects"}).isEmpty());
+        QVERIFY(!store.act("screensaver.remove", {"../night-drive"}).isEmpty());
+
         // Dock visibility/background & Clear bar default, plus shell.json fallbacks.
         QCOMPARE(store.read("desktop.dockVisibility").toString(), QString("first-app"));
         QCOMPARE(store.write("desktop.dockVisibility", "hidden"), QString());

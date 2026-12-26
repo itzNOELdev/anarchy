@@ -634,6 +634,9 @@ void Store::build() {
         strings({"foot", "ghostty", "kitty"}),
         [this] { return output("anarchy-default-terminal", {}); },
         [this](const QString &v) { return runOk("anarchy-default-terminal", {v}, 15000); }));
+    add(commandSetting("general.shell", "general", "Shell", strings({"zsh", "bash", "fish", "nushell"}),
+        [this] { return output("anarchy-default-shell", {}); },
+        [this](const QString &v) { return runOk("anarchy-default-shell", {v}, 15000); }));
     add(commandSetting("general.editor", "general", "Text editor",
         strings({"nvim", "code", "codium", "cursor", "rscode", "zed", "sublime", "helix", "vim", "emacs"}),
         [this] { return output("anarchy-default-editor", {}); },
@@ -990,7 +993,7 @@ void Store::build() {
 
 QStringList Store::listNames() const {
     return {"capabilities", "about", "battery", "updates", "wifi", "wifiScan", "ethernet", "bluetooth", "sinks", "sources", "monitors",
-            "themes", "iconSets", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
+            "themes", "iconSets", "cursorSets", "screensavers", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "menuSearch",
@@ -1370,7 +1373,7 @@ QVariant Store::list(const QString &name) {
         return listMore(name);
     if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers"}.contains(name))
         return listSystem(name);
-    if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets"}.contains(name))
+    if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets", "cursorSets", "screensavers"}.contains(name))
         return listAnarchy(name);
     if (name == "sync")
         return listSync();
@@ -1777,7 +1780,8 @@ QString Store::act(const QString &action, const QVariantList &args) {
     if (action.startsWith("plugin.") && action != "plugin.clone")
         return actPlugin(action, args);
     if (action == "bar.setOption" || action == "weather.location" || action == "folder.choose"
-        || action.startsWith("hook.") || action.startsWith("icons."))
+        || action.startsWith("hook.") || action.startsWith("icons.") || action.startsWith("cursors.")
+        || action.startsWith("screensaver."))
         return actAnarchy(action, args);
     if (action.startsWith("bar."))
         return actBar(action, args);

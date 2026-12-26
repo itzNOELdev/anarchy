@@ -194,7 +194,9 @@ QVariant Store::listSystem(const QString &name) {
         const QStringList installed = output("anarchy-font-list", {}, 10000).split('\n');
         QVariantList out;
         for (const QStringList &f : fontCatalog())
-            out << QVariantMap{{"key", f[0]}, {"name", f[1]}, {"family", f[2]}, {"installed", installed.contains(f[2])}};
+            out << QVariantMap{{"key", f[0]}, {"name", f[1]}, {"family", f[2]}, {"installed", installed.contains(f[2])},
+                               // Only what Anarchy downloaded; one from a package or the image stays.
+                               {"removable", QFileInfo(m_paths.data + "/fonts/anarchy-" + f[0]).isDir()}};
         return out;
     }
     if (name == "branding") {
@@ -290,6 +292,7 @@ QStringList Store::terminalCommand(const QString &id) {
         {"githubLogin", {"gh", "auth", "login", "--web", "--git-protocol", "https"}},
         {"themeUpdate", {"anarchy-theme-update"}},
         {"iconsUpdate", {"anarchy-icons-update"}},
+        {"screensaversUpdate", {"anarchy-screensaver-update"}},
         {"miseUpdate", {"anarchy-update-mise"}},
         {"rollcall", {"anarchy-rollcall"}},
         {"batteryUsage", {"anarchy-battery-usage"}},
@@ -304,10 +307,10 @@ QStringList Store::terminalCommand(const QString &id) {
         return {"anarchy-region-set", value};
     if (kind == "topRow" && (value == "mediakeys" || value == "fnkeys"))
         return {"anarchy-device-keyboard-toprow", value};
-    if (kind == "font")
+    if (kind == "font" || kind == "fontRemove")
         for (const QStringList &f : fontCatalog())
             if (f[0] == value)
-                return {"anarchy-software", "install", "font-" + f[0]};
+                return {"anarchy-software", kind == "font" ? "install" : "remove", "font-" + f[0]};
     return {};
 }
 
@@ -765,7 +768,7 @@ static const QHash<QString, QVariant> &anarchyDefaults() {
         {"desktop.followMouse", 1}, {"desktop.resizeOnBorder", true}, {"desktop.focusOnActivate", true},
         {"desktop.preserveSplit", true}, {"desktop.columnWidth", 0.49}, {"desktop.hideOnKeyPress", true},
         {"desktop.warpOnWorkspace", true}, {"desktop.shadow", false}, {"desktop.fullscreenDesktop", false},
-        {"appearance.backgroundIntros", true}, {"bar.scaleWithFont", true},
+        {"appearance.backgroundIntros", true}, {"appearance.backgroundLoops", "auto"}, {"bar.scaleWithFont", true},
     };
     return d;
 }

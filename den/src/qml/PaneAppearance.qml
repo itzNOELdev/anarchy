@@ -120,6 +120,15 @@ SettingsPage {
     }
 
     SettingsGroup {
+        NavRow {
+            label: qsTr("Mouse Cursors")
+            glyph: "\u{F01C0}"
+            detail: backend.values["appearance.cursors"] || ""
+            onOpen: win.openSub("AppearanceCursors", qsTr("Mouse Cursors"))
+        }
+    }
+
+    SettingsGroup {
         title: qsTr("Windows")
         ChoiceRow {
             setting: "appearance.corners"

@@ -139,6 +139,17 @@ SettingsPage {
     }
 
     SettingsGroup {
+        title: qsTr("Video Wallpapers")
+        ChoiceRow {
+            setting: "appearance.backgroundLoops"
+            label: qsTr("Play looping wallpapers")
+            sublabel: qsTr("Automatic rests them on battery")
+            options: [
+                { value: "auto", text: qsTr("Automatic") },
+                { value: "on", text: qsTr("Always") },
+                { value: "off", text: qsTr("Never") }
+            ]
+        }
         ToggleRow {
             setting: "appearance.backgroundIntros"
             label: qsTr("Play a theme's intro video")

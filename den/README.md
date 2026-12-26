@@ -14,7 +14,7 @@ monospace font.
   which is which, pick the main display, mirror one onto another, choose
   which workspaces open where, and set adaptive sync, 10-bit color, and HDR.
   Each monitor keeps its settings on whatever port it is plugged into.
-- **Make it yours**: themes, icon sets, fonts, wallpaper, the bar's widgets, the dock,
+- **Make it yours**: themes, icon sets, mouse cursors, screensavers, fonts, wallpaper, the bar's widgets, the dock,
   window rules, and the Anarchy menu.
 - **Every app Anarchy offers**, installed and removed from one list, plus
   AppImages added to the launcher with their icons and kept up to date.
@@ -62,7 +62,7 @@ monospace font.
   and `den open general/datetime` a page inside one (the pages:
   `general/about`, `update`, `region`, `datetime`, `loginitems`,
   `webapps`, `apps`, `hooks`, `troubleshooting`, `sync`, `settingsapp`; `appearance/themes`,
-  `appearance/icons`, `desktop/rules`, `keyboard/shortcuts`).
+  `appearance/icons`, `appearance/cursors`, `desktop/rules`, `keyboard/shortcuts`).
 - **One window.** If Settings is already open, any of these switches that
   window to the page and brings it forward instead of opening another.
 

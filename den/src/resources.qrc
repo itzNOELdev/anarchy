@@ -1,6 +1,10 @@
 <RCC>
     <qresource prefix="/">
         <file alias="Main.qml">Main.qml</file>
+        <file alias="qml/AddedGroup.qml">qml/AddedGroup.qml</file>
+        <file alias="qml/AppearanceCursors.qml">qml/AppearanceCursors.qml</file>
+        <file alias="qml/GitAddRow.qml">qml/GitAddRow.qml</file>
+        <file alias="qml/SetGallery.qml">qml/SetGallery.qml</file>
         <file alias="qml/AppearanceIcons.qml">qml/AppearanceIcons.qml</file>
         <file alias="qml/AppearanceThemes.qml">qml/AppearanceThemes.qml</file>
         <file alias="qml/BrandingGroup.qml">qml/BrandingGroup.qml</file>

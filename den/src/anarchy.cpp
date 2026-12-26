@@ -19,6 +19,11 @@
 
 static QString tr(const char *text) { return QCoreApplication::translate("Store", text); }
 
+static const QRegularExpression &screensaverName() {
+    static const QRegularExpression name("^[a-z0-9][a-z0-9-]*$");
+    return name;
+}
+
 static QString fileText(const QString &path) {
     QFile f(path);
     return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
@@ -173,6 +178,43 @@ void Store::buildAnarchy() {
             if (!valid.match(name).hasMatch() || name.contains(".."))
                 return tr("Unknown icon set %1").arg(name);
             return runOk("anarchy-icons-set", {name}, 60000);
+        };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "appearance.cursors"; s.pane = "appearance"; s.type = "choice";
+        s.label = "Mouse cursor";
+        s.choicesList = "cursorSets";
+        s.read = [this] { return QVariant(output("anarchy-cursors", {"current"})); };
+        s.write = [this](const QVariant &v) {
+            static const QRegularExpression valid("^[A-Za-z0-9_][A-Za-z0-9 ._+-]*$");
+            if (!valid.match(v.toString()).hasMatch())
+                return tr("Unknown cursor set %1").arg(v.toString());
+            return runOk("anarchy-cursors", {"set", v.toString()}, 60000);
+        };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "appearance.backgroundLoops"; s.pane = "wallpaper"; s.type = "choice";
+        s.label = "Play looping wallpapers";
+        s.choices = QVariantList{"auto", "on", "off"};
+        s.read = [this] { return QVariant(output("anarchy-theme-bg-loops", {})); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-theme-bg-loops", {v.toString()}, 10000); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "lock.screensaverName"; s.pane = "lock"; s.type = "choice";
+        s.label = "Which screensaver";
+        s.choicesList = "screensavers";
+        s.read = [this] { return QVariant(output("anarchy-screensaver-current", {})); };
+        // Picked without starting it: undo, an import, and Sync set this too.
+        s.write = [this](const QVariant &v) {
+            if (!screensaverName().match(v.toString()).hasMatch())
+                return tr("Unknown screensaver %1").arg(v.toString());
+            return runOk("anarchy-screensaver-set", {v.toString(), "--quiet"}, 10000);
         };
         add(s);
     }
@@ -460,6 +502,40 @@ QVariant Store::listAnarchy(const QString &name) {
         }
         return out;
     }
+    if (name == "cursorSets") {
+        QVariantList out;
+        const QString current = output("anarchy-cursors", {"current"});
+        // Drawing the pictures takes a moment the first time and after a theme change.
+        for (const QString &line : output("anarchy-cursors", {"previews"}, 60000).split('\n', Qt::SkipEmptyParts)) {
+            const QStringList f = line.split('\t');
+            if (f.size() < 2)
+                continue;
+            // None for a set that couldn't be drawn. The picture keeps its
+            // path when a theme redraws it, so its age tells the two apart.
+            QUrl url;
+            if (!f[1].isEmpty()) {
+                url = QUrl::fromLocalFile(f[1]);
+                url.setQuery(QString::number(QFileInfo(f[1]).lastModified().toMSecsSinceEpoch()));
+            }
+            out << QVariantMap{{"name", f[0]}, {"slug", f[0]}, {"preview", url.toString()}, {"current", f[0] == current},
+                               {"custom", f.value(2) == "user"}, {"stock", false}};
+        }
+        return out;
+    }
+    if (name == "screensavers") {
+        QVariantList out;
+        const QString own = m_paths.config + "/anarchy/screensavers/", current = output("anarchy-screensaver-current", {});
+        for (const QString &slug : output("anarchy-screensaver-list", {}).split('\n', Qt::SkipEmptyParts)) {
+            QStringList words = slug.split('-', Qt::SkipEmptyParts);
+            for (QString &word : words)
+                word[0] = word[0].toUpper();
+            out << QVariantMap{{"slug", slug}, {"name", words.join(' ')}, {"current", slug == current},
+                               {"custom", QFileInfo(own + slug).isDir()},
+                               {"stock", QFileInfo(m_paths.anarchy + "/default/screensavers/" + slug).isDir()},
+                               {"git", QFileInfo(own + slug + "/.git").isDir()}};
+        }
+        return out;
+    }
     if (name == "themedApps") {
         // Which apps Anarchy themes are installed, so their switches show: by
         // the command and the Flatpak its theme commands look for.
@@ -529,8 +605,31 @@ QString Store::actAnarchy(const QString &action, const QVariantList &args) {
             return {};
         return write(a0, picked.text().trimmed().section('\n', 0, 0));
     }
+    static const QRegularExpression url(R"(^(https://[^\s'"]+|git@[A-Za-z0-9.-]+:[^\s'"]+)$)");
+    if (action == "cursors.install") {
+        if (!url.match(a0).hasMatch())
+            return tr("Enter a git URL, like https://github.com/someone/anarchy-cursors");
+        return runOk("anarchy-cursors", {"install", a0}, 300000);
+    }
+    if (action == "cursors.remove") {
+        // The command names one of the person's own sets and refuses the rest.
+        if (!output("anarchy-cursors", {"list", "--user"}).split('\n').contains(a0) || a0.isEmpty())
+            return tr("Only cursor sets you added can be removed");
+        return runOk("anarchy-cursors", {"remove", a0}, 60000);
+    }
+    if (action == "screensaver.show")
+        return launch("anarchy-launch-screensaver", {"force"});
+    if (action == "screensaver.install") {
+        if (!url.match(a0).hasMatch())
+            return tr("Enter a git URL, like https://github.com/someone/anarchy-screensaver");
+        return runOk("anarchy-screensaver-install", {a0}, 300000);
+    }
+    if (action == "screensaver.remove") {
+        if (!screensaverName().match(a0).hasMatch() || !QFileInfo(m_paths.config + "/anarchy/screensavers/" + a0).isDir())
+            return tr("Only screensavers you added can be removed");
+        return runOk("anarchy-screensaver-remove", {a0}, 30000);
+    }
     if (action == "icons.install") {
-        static const QRegularExpression url(R"(^(https://[^\s'"]+|git@[A-Za-z0-9.-]+:[^\s'"]+)$)");
         if (!url.match(a0).hasMatch())
             return tr("Enter a git URL, like https://github.com/someone/anarchy-icons");
         return runOk("anarchy-icons-install", {a0}, 300000);

@@ -242,6 +242,7 @@ QVariant Store::listDefaultApps() {
                      {"brave", "brave"}, {"brave-origin", "brave-origin"}, {"edge", "microsoft-edge-stable"},
                      {"firefox", "firefox"}, {"zen", "zen-browser"}, {"ladybird", "ladybird"}}},
         {"terminal", {{"foot", "foot"}, {"ghostty", "ghostty"}, {"kitty", "kitty"}}},
+        {"shell", {{"zsh", "zsh"}, {"bash", "bash"}, {"fish", "fish"}, {"nushell", "nu"}}},
         {"files", {{"stash", "stash"}, {"yazi", "yazi"}}},
         {"editor", {{"nvim", "nvim"}, {"code", "code"}, {"codium", "codium"}, {"cursor", "cursor"}, {"rscode", "rscode"}, {"zed", "zeditor"},
                     {"sublime", "subl"}, {"helix", "helix"}, {"vim", "vim"}, {"emacs", "emacs"}}}};

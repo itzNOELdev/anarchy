@@ -10,7 +10,7 @@ SettingsPage {
     tagline: backend.values["lock.stayAwake"] === true ? qsTr("Staying awake") : backend.values["lock.lockAfter"] !== undefined ? qsTr("Locks after %1").arg(page.idleText(backend.values["lock.lockAfter"])) : ""
     glyph: "\u{F033E}"
     description: qsTr("Decide when the screensaver starts and the screen locks while you are away.")
-    lists: ["branding"]
+    lists: ["branding", "screensavers"]
 
     readonly property var idleOptions: {
         return [0, 60, 120, 150, 300, 600, 900, 1200, 1800, 3600].map(s => ({ value: s, text: page.idleText(s) }))
@@ -53,6 +53,40 @@ SettingsPage {
             text: qsTr("Lock")
             onClicked: backend.act("system.lock", [])
         }
+    }
+
+    SettingsGroup {
+        id: savers
+        readonly property var all: backend.lists.screensavers || []
+        title: qsTr("Screensavers")
+        footer: qsTr("Paste a screensaver's git address to add it; it is downloaded, chosen, and shown.")
+        ChoiceRow {
+            setting: "lock.screensaverName"
+            label: qsTr("Which screensaver")
+            options: savers.all.map(s => ({ value: s.slug, text: s.slug === "terminal-effects" ? qsTr("Terminal Effects") : s.name }))
+        }
+        ButtonRow {
+            label: qsTr("See the screensaver now")
+            text: qsTr("Show")
+            onClicked: backend.act("screensaver.show", [])
+        }
+        GitAddRow { action: "screensaver.install"; refresh: ["screensavers"] }
+        ButtonRow {
+            visible: savers.all.some(s => s.git)
+            label: qsTr("Update the ones you added")
+            text: qsTr("Update…")
+            onClicked: backend.act("launch", ["screensaversUpdate"], ["screensavers"])
+        }
+    }
+
+    AddedGroup {
+        title: qsTr("Screensavers You Added")
+        items: savers.all.filter(s => s.custom)
+        action: "screensaver.remove"
+        refresh: ["screensavers"]
+        stockDetail: qsTr("Your changes to a built-in screensaver")
+        stockMessage: qsTr("The built-in screensaver stays; only your changes to it are deleted.")
+        message: qsTr("Its folder in ~/.config/anarchy/screensavers is deleted. If it is in use, Terminal Effects takes its place.")
     }
 
     BrandingGroup {
