@@ -944,7 +944,7 @@ PanelWindow {
     Behavior on shown {
       id: menuShowing
       NumberAnimation {
-        duration: Style.duration(menuShowing.targetValue > 0 ? 150 : 100)
+        duration: Style.duration(menuShowing.targetValue > 0 ? Style.openDuration : Style.closeDuration)
         easing.type: Easing.Bezier
         easing.bezierCurve: Style.easeOut
       }
@@ -954,7 +954,7 @@ PanelWindow {
     visible: window.contentShown && shown > 0
     enabled: window.menuOpen
     opacity: shown
-    scale: 0.97 + 0.03 * shown
+    scale: Style.closedScale + (1 - Style.closedScale) * shown
     transformOrigin: window.position === "top" ? Item.Top
       : window.position === "left" ? Item.Left
       : window.position === "right" ? Item.Right : Item.Bottom
@@ -1070,7 +1070,7 @@ PanelWindow {
     Behavior on shown {
       id: submenuShowing
       NumberAnimation {
-        duration: Style.duration(submenuShowing.targetValue > 0 ? 150 : 100)
+        duration: Style.duration(submenuShowing.targetValue > 0 ? Style.openDuration : Style.closeDuration)
         easing.type: Easing.Bezier
         easing.bezierCurve: Style.easeOut
       }
@@ -1079,7 +1079,7 @@ PanelWindow {
     visible: menu.visible && shown > 0
     enabled: window.menuOpen
     opacity: shown
-    scale: 0.97 + 0.03 * shown
+    scale: Style.closedScale + (1 - Style.closedScale) * shown
     transformOrigin: window.submenuBefore ? Item.Right : Item.Left
     width: Math.max(Style.space(140), Math.ceil(widestOf(true))) + padding * 2
     height: submenuColumn.implicitHeight + padding * 2

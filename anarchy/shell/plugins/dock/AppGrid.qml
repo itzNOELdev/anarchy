@@ -199,7 +199,7 @@ Item {
 
       Behavior on opacity {
         id: scrimFade
-        NumberAnimation { duration: Style.duration(scrimFade.targetValue > 0 ? 150 : 100); easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Style.duration(scrimFade.targetValue > 0 ? Style.openDuration : Style.closeDuration); easing.type: Easing.OutCubic }
       }
     }
 
@@ -226,7 +226,7 @@ Item {
 
       Behavior on opacity {
         id: cardFade
-        NumberAnimation { duration: Style.duration(cardFade.targetValue > 0 ? 150 : 100); easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Style.duration(cardFade.targetValue > 0 ? Style.openDuration : Style.closeDuration); easing.type: Easing.OutCubic }
       }
 
       MouseArea {
@@ -499,7 +499,7 @@ Item {
       Behavior on shown {
         id: menuShowing
         NumberAnimation {
-          duration: Style.duration(menuShowing.targetValue > 0 ? 150 : 100)
+          duration: Style.duration(menuShowing.targetValue > 0 ? Style.openDuration : Style.closeDuration)
           easing.type: Easing.Bezier
           easing.bezierCurve: Style.easeOut
         }
@@ -513,7 +513,7 @@ Item {
       visible: shown > 0
       enabled: open
       opacity: shown
-      scale: 0.97 + 0.03 * shown
+      scale: Style.closedScale + (1 - Style.closedScale) * shown
       transformOrigin: Item.TopLeft
       width: Math.max(Style.space(160), menuColumn.implicitWidth) + padding * 2
       height: menuColumn.implicitHeight + padding * 2

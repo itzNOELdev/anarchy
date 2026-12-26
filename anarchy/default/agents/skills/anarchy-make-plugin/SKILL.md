@@ -148,8 +148,8 @@ For anything the plugin animates itself, `import qs.Commons` and:
 
 - Give every duration as `Style.duration(ms)`, never a bare number. It returns 0 when the user has turned animations off with `anarchy toggle animations`.
 - Ease movement and entrances with `Style.easeOut` (`easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut`) or `Easing.OutCubic`. Never an ease-in curve, no bounce, and linear only for constant motion such as a spinner.
-- Keep it under 300ms, with exits shorter than entrances: about 180ms in, 120ms out.
-- Never scale from 0; start at 0.95–0.97 with opacity 0.
+- Keep it under 300ms, with exits shorter than entrances. Something that opens and closes takes `Style.duration(Style.openDuration)` in and `Style.duration(Style.closeDuration)` out, as the shell's own panels do.
+- Never scale from 0; start at `Style.closedScale` with opacity 0.
 - Don't animate what a single keystroke opens or dismisses many times a day; it should just appear or go.
 - Animate only for a reason: showing where something came from or went, confirming an input, or keeping a change from jumping.
 
@@ -160,10 +160,10 @@ import qs.Commons
 Item {
   property bool shown: false
   opacity: shown ? 1 : 0
-  scale: shown ? 1 : 0.97
-  Behavior on opacity { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+  scale: shown ? 1 : Style.closedScale
+  Behavior on opacity { NumberAnimation { duration: Style.duration(shown ? Style.openDuration : Style.closeDuration); easing.type: Easing.OutCubic } }
   Behavior on scale {
-    NumberAnimation { duration: Style.duration(180); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+    NumberAnimation { duration: Style.duration(shown ? Style.openDuration : Style.closeDuration); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
   }
 }
 ```

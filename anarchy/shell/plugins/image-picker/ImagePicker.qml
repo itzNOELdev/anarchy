@@ -850,14 +850,14 @@ Item {
       id: card
       visible: root.opened && root.imagesLoaded && root.imageArray.length > 0
       opacity: entrance
-      scale: 0.97 + 0.03 * entrance
+      scale: Style.closedScale + (1 - Style.closedScale) * entrance
 
       // The overlay itself comes in empty; the card waits for its previews.
       property real entrance: root.layoutSettled ? 1 : 0
       Behavior on entrance {
         id: entering
         NumberAnimation {
-          duration: entering.targetValue > 0 ? Style.duration(150) : 0
+          duration: entering.targetValue > 0 ? Style.duration(Style.openDuration) : 0
           easing.type: Easing.Bezier
           easing.bezierCurve: Style.easeOut
         }

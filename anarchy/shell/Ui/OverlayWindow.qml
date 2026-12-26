@@ -75,11 +75,11 @@ PanelWindow {
   // it has unmapped (default/hypr/apps/anarchy-shell.lua), so nothing is seen
   // of a search clearing behind a close. The card inside grows into place
   // meanwhile by taking this scale; a scrim must not, or its edges show.
-  property real entranceScale: contentRevealed ? 1 : 0.97
+  property real entranceScale: contentRevealed ? 1 : Style.closedScale
   Behavior on entranceScale {
     id: growing
     NumberAnimation {
-      duration: growing.targetValue === 1 ? Style.duration(200) : 0
+      duration: growing.targetValue === 1 ? Style.duration(Style.openDuration) : 0
       easing.type: Easing.Bezier
       easing.bezierCurve: Style.easeOut
     }

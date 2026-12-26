@@ -22,9 +22,10 @@ Every animation needs a reason: it shows where something came from or went, it c
 
 ## Durations
 
-- UI motion stays under 300ms. Entrances take 180–250ms.
-- Overlays (the menu, apps grid, pickers, OSD) fade in over about 140ms and out over about 110ms, by Hyprland's `fadeLayersIn` and `fadeLayersOut` in `default/hypr/looknfeel.lua`, while the card grows for 200ms. Dropdowns, dialogs and context menus open in 150ms and close in 100ms.
-- Whatever leaves goes faster than it came, about two thirds of the time: panels open in 180ms and close in 120ms, notifications arrive in 250ms and leave in 200ms.
+- Every panel, popup, dropdown, dialog, context menu and overlay opens in 120ms and closes in 100ms: `Style.duration(Style.openDuration)` and `Style.duration(Style.closeDuration)`. Don't write the numbers out.
+- Overlays (the menu, apps grid, pickers, OSD) are faded by Hyprland's `fadeLayersIn` and `fadeLayersOut` in `default/hypr/looknfeel.lua`, which hold the same two numbers; change them together.
+- Notifications travel and push each other along, so they take longer: they arrive in 250ms and leave in 200ms.
+- Other UI motion stays under 300ms, and whatever leaves goes faster than it came.
 - Text fading out under something fading in takes half the time of the fade in, or the two texts show at once.
 - Press feedback is 160ms.
 
@@ -33,7 +34,7 @@ Every animation needs a reason: it shows where something came from or went, it c
 Build on these rather than writing a new open/close animation:
 
 - `shell/Ui/OverlayWindow.qml` - full-screen overlays. They unmap the moment they close and Hyprland fades their last frame, so a search clearing or a card re-centering behind the close is never seen. A new overlay adds its namespace to the fade rule in `default/hypr/apps/anarchy-shell.lua` and sets `scale: panel.entranceScale` on its card, never on the scrim, whose edges would show. A capture started from an overlay has to wait for the fade, as `runAction()` in the menu does.
-- `shell/Ui/KeyboardPanel.qml` - panels grow from 0.97 out of the point on their bar-facing edge nearest the icon they hang from (`growOrigin`), and fade. Switching between two panels in the same bar section morphs one card from the old place and size to the new (`morphFromLastCard`, `bar.popoutCardFor()`); across sections the old card fades and the new one grows in fresh. Content that arrives after opening, like a Wi-Fi scan, grows the card through `drawnHeight` and the card crops the new rows meanwhile.
+- `shell/Ui/KeyboardPanel.qml` - panels grow from `Style.closedScale` (0.98) out of the point on their bar-facing edge nearest the icon they hang from (`growOrigin`), and fade. Switching between two panels in the same bar section morphs one card from the old place and size to the new (`morphFromLastCard`, `bar.popoutCardFor()`); across sections the old card fades and the new one grows in fresh. Content that arrives after opening, like a Wi-Fi scan, grows the card through `drawnHeight` and the card crops the new rows meanwhile.
 - `shell/Ui/PopupCard.qml` - the same grow and fade for tray and media popups.
 - `shell/Ui/PhasedPopup.qml` - the same for dropdowns and other `Popup`s. Read `engaged`, not `opened`, and take focus in `onEngagedChanged`: Qt sets `opened` and hands focus over only once a transition ends, which would swallow the first keys.
 - `shell/Ui/ConfirmDialog.qml` and the dock's menus - they hold on to what they were about until they have faded out, and take no input meanwhile.
@@ -42,7 +43,7 @@ Build on these rather than writing a new open/close animation:
 
 ## Pitfalls
 
-- Never scale from 0. Start at 0.95–0.97 with opacity 0.
+- Never scale from 0. Start at `Style.closedScale` with opacity 0.
 - Scaling an item scales its `MouseArea` too; undo it on the hit area, as `Button` does.
 - Animating height while content lays out to that height reflows every frame. Size the content to its final height and crop it with `clip` while the frame catches up.
 - A `Behavior` that must not run for one particular change (a morph, a keyboard jump) needs its `enabled` condition true before the value changes. A flag set in `onOpenChanged` can be too late, because bindings may update first; use a binding that is already true, like `KeyboardPanel.takingOver`.

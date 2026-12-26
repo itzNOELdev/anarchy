@@ -19,11 +19,11 @@ Popup {
   }
 
   enter: Transition {
-    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
-    NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.duration(Style.openDuration); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+    NumberAnimation { property: "scale"; from: Style.closedScale; to: 1; duration: Style.duration(Style.openDuration); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
   }
   exit: Transition {
-    NumberAnimation { property: "opacity"; to: 0; duration: Style.duration(100); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
-    NumberAnimation { property: "scale"; to: 0.97; duration: Style.duration(100); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+    NumberAnimation { property: "opacity"; to: 0; duration: Style.duration(Style.closeDuration); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+    NumberAnimation { property: "scale"; to: Style.closedScale; duration: Style.duration(Style.closeDuration); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
   }
 }

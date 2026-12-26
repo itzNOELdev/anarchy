@@ -51,7 +51,7 @@ Item {
   Behavior on shown {
     id: showing
     NumberAnimation {
-      duration: Style.duration(showing.targetValue > 0 ? 150 : 100)
+      duration: Style.duration(showing.targetValue > 0 ? Style.openDuration : Style.closeDuration)
       easing.type: Easing.Bezier
       easing.bezierCurve: Style.easeOut
     }
@@ -74,7 +74,7 @@ Item {
       // don't squeeze the text into the buttons.
       height: card.contentTopInset + card.contentBottomInset + messageText.implicitHeight + Style.space(20) + Style.space(34)
       anchors.centerIn: parent
-      scale: 0.97 + 0.03 * root.shown
+      scale: Style.closedScale + (1 - Style.closedScale) * root.shown
       color: root.background
       borderSpec: Border.flat(root.selectedText, Style.normalBorderWidth)
       padding: Style.space(18)

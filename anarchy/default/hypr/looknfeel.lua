@@ -89,8 +89,9 @@ hl.animation({ leaf = "fadeSwitch", enabled = false })
 hl.animation({ leaf = "layers", enabled = true, speed = 3.05, bezier = "easeOutQuint" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 3.2, bezier = "easeOutQuint", style = "fade" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.2, bezier = "linear", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.43, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.11, bezier = "almostLinear" })
+-- Style.openDuration and Style.closeDuration in shell/Commons/Style.qml, so overlays keep time with the rest.
+hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.2, bezier = "almostLinear" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1, bezier = "almostLinear" })
 hl.animation({ leaf = "workspaces", enabled = false })
 -- Off so a monitor's first frames aren't zoomed in over the boot splash's last
 -- one, which startup can hold on screen (below), and so off on hotplug too.

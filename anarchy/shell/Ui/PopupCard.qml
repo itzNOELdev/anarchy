@@ -170,18 +170,18 @@ PopupWindow {
     radius: Style.cornerRadius
 
     // Grows out of the bar from just under full size as it fades in, as the
-    // keyboard panels do, and goes in two thirds of the time.
+    // keyboard panels do, and goes a little faster than it came.
     property real shown: root.open ? 1 : 0
     Behavior on shown {
       id: showing
       NumberAnimation {
-        duration: Style.duration(showing.targetValue > 0 ? 180 : 120)
+        duration: Style.duration(showing.targetValue > 0 ? Style.openDuration : Style.closeDuration)
         easing.type: Easing.Bezier
         easing.bezierCurve: Style.easeOut
       }
     }
     opacity: shown
-    scale: 0.97 + 0.03 * shown
+    scale: Style.closedScale + (1 - Style.closedScale) * shown
     transformOrigin: !root.bar || root.bar.position === "top" ? Item.Top
       : root.bar.position === "bottom" ? Item.Bottom
       : root.bar.position === "left" ? Item.Left : Item.Right

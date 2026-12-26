@@ -389,6 +389,15 @@ QtObject {
     return reduceMotion ? 0 : ms
   }
 
+  // How long every panel, popup, dropdown, dialog, menu and overlay takes to
+  // open and to close. fadeLayersIn and fadeLayersOut in
+  // default/hypr/looknfeel.lua fade the overlays and hold the same numbers.
+  readonly property int openDuration: 120
+  readonly property int closeDuration: 100
+
+  // The size they grow from as they open and shrink back to as they close.
+  readonly property real closedScale: 0.98
+
   // A strong ease-out, for anything appearing or moving in answer to the
   // pointer: it starts at once and settles without a bounce.
   readonly property var easeOut: [0.23, 1.0, 0.32, 1.0, 1.0, 1.0]

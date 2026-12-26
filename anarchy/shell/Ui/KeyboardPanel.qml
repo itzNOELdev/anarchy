@@ -536,7 +536,7 @@ PanelWindow {
     radius: Style.cornerRadius
 
     // The card fades in as it grows out of the bar from just under full size,
-    // toward the icon it hangs from, and goes in two thirds of the time. On a
+    // toward the icon it hangs from, and goes a little faster than it came. On a
     // switch within a section of the bar it doesn't: the card morphs over from
     // the last one.
     property real shown: root.open || root.popoutSwitching ? 1 : 0
@@ -546,7 +546,7 @@ PanelWindow {
       // taking its place, so there's no empty frame while that one maps.
       enabled: !root.takingOver && !(root.popoutSwitching && root.morph < 1)
       NumberAnimation {
-        duration: Style.duration(showing.targetValue > 0 ? 180 : 120)
+        duration: Style.duration(showing.targetValue > 0 ? Style.openDuration : Style.closeDuration)
         easing.type: Easing.Bezier
         easing.bezierCurve: Style.easeOut
       }
@@ -555,8 +555,8 @@ PanelWindow {
     transform: Scale {
       origin.x: root.growOrigin.x
       origin.y: root.growOrigin.y
-      xScale: 0.97 + 0.03 * card.shown
-      yScale: 0.97 + 0.03 * card.shown
+      xScale: Style.closedScale + (1 - Style.closedScale) * card.shown
+      yScale: Style.closedScale + (1 - Style.closedScale) * card.shown
     }
 
     // Swallow clicks on the card so they don't bubble to the dismissal
