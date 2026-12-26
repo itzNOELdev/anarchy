@@ -58,7 +58,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 | `Ctrl + Alt + Del` | Close all windows |
 | `Super + M` | Minimize window to the dock |
 | `Super + T` | Toggle window between tiling/floating |
-| `Super + J` | Toggle window position (horizontal/vertical) |
+| `Super + J` | Toggle window position (horizontal/vertical), or swap with the center window in the orbit layout |
 | `Super + O` | Toggle popping window into sticky'n'floating |
 | `Super + F` | Go full screen |
 | `Super + Alt + F` | Go full width |
@@ -74,7 +74,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 
 | Hotkey | Function |
 | --- | --- |
-| `Super + L` | Cycle through the dwindle, floating, and scrolling layouts |
+| `Super + L` | Cycle through the dwindle, floating, scrolling, orbit, and grid layouts |
 | `Super + Alt + L` | Cycle through the layouts in reverse |
 
 ### Workspaces

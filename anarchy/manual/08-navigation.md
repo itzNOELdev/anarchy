@@ -50,7 +50,7 @@ With more than one monitor, every monitor has workspaces 1 through 10 of its own
 
 A monitor keeps its workspaces when you unplug it: they join another screen's, numbered after the ones it already has, and go back under their old numbers when the monitor returns.
 
-### Dwindle vs scrolling layout
+### Workspace layouts
 
 Anarchy's default layout is called dwindle. It keeps all the windows you open on a single workspace visible at all times, even if it has to shrink them down.
 
@@ -60,9 +60,23 @@ But you can also choose to turn a workspace into the scrolling layout where wind
 
 ![The scrolling layout with two full-height windows and a notice that the workspace layout is set to scrolling](images/navigation-scrolling-layout.webp)
 
-Pressing `Super + L` turns a single workspace floating, pressing it again turns it scrolling, and a third press returns it to dwindle. `Super + Alt + L` goes through them the other way.
+The orbit layout keeps one large window in the center and puts the others around it. The second window opens on the left, the third on the right, the fourth below, and the fifth above, and any after that go around again.
 
-The top bar marks the workspace you're on with its layout: a square for dwindle, a triangle for floating, and a circle for scrolling. Clicking that mark cycles the layout too, and so does the display key on laptops that have one.
+![The orbit layout with a large file manager in the center and four terminals around it](images/navigation-orbit-layout.webp)
+
+- `Super + J` swaps the window you're on with the one in the center. Press it again to swap them back.
+- Drag the gap between two windows to resize them, or hold `Super` and drag with the right mouse button. Each workspace remembers its sizes. Double-click the gap to undo a resize.
+- If you close the window in the center, the next one takes its place.
+
+The grid layout gives every window the same share of the screen: four windows make two rows of two, and six make two rows of three. It's good for several terminals at once.
+
+![The grid layout with four windows of the same size](images/navigation-grid-layout.webp)
+
+In both, hold `Super` and drag a window onto another one to swap them.
+
+Pressing `Super + L` takes a single workspace to the next layout: dwindle, floating, scrolling, orbit, grid, and back to dwindle. `Super + Alt + L` goes through them the other way.
+
+The top bar marks the workspace you're on with its layout: a square for dwindle, a triangle for floating, a circle for scrolling, a four-pointed star for orbit, and a diamond for grid. Clicking that mark cycles the layout too, and so does the display key on laptops that have one.
 
 The choice is per workspace, and it sticks. So you can keep workspace 1 on dwindle for browsing and workspace 2 on scrolling for code, and they'll come back that way after a restart.
 
@@ -70,7 +84,7 @@ A window that floats anyway (one you popped out with `Super + T`, or an app that
 
 ### The default layout
 
-New workspaces, and any you haven't given a layout of their own with `Super + L`, use the default layout. Pick it under _Appearance > Workspace Layout_: Tiling, Floating, or Scrolling. `anarchy hyprland workspace layout default scrolling` sets it from a terminal.
+New workspaces, and any you haven't given a layout of their own with `Super + L`, use the default layout. Pick it under _Appearance > Workspace Layout_: Tiling, Floating, Scrolling, Orbit, or Grid. `anarchy hyprland workspace layout default scrolling` sets it from a terminal.
 
 Changing the default resets every workspace without windows to it, while one with windows on it keeps the layout it has. A window minimized to the dock still counts as a window on the workspace it left.
 
