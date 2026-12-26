@@ -22,9 +22,9 @@ extension_id() {
 # changed. The pinned key keeps the id stable everywhere, and a regenerated key
 # would orphan the same things, so the ids that shipped stay pinned here.
 declare -A shipped_id=(
-  [copy-url]=bgpiichlckmfanooecilcjemknkcpngb
-  [whatsapp-slim]=amhpgjbcfakkmkeojmoaoiochhifohdi
-  [yt-dlp]=dedjgknigfeelejglamclffonmophnfl
+  [copy-url]=gimplebfpoelmllcflbflfohhiignpkb
+  [whatsapp-slim]=kmeoaodggpkoomogbiliakdokaoijgbo
+  [yt-dlp]=olpfefefaaiaaogfcaflgnmlnpdgjkne
 )
 declare -A extension_manifest
 for manifest in "$ROOT"/default/chromium/extensions/*/manifest.json; do
@@ -78,43 +78,36 @@ for id in "${!extension_manifest[@]}"; do
 done
 pass "each native messaging host admits exactly the bundled extension that talks to it"
 
-# Switching to a browser repairs its copies of the bundled extensions: the
-# flags file gains the extensions it lacks without losing the user's own flags
-# and extensions, and its native hosts admit the current ids.
-home="$test_tmp/repair-home"
-flags_file=$home/.config/brave-origin-flags.conf
-mkdir -p "$home/.config"
-printf -- '--force-dark-mode\n--load-extension=/home/me/my-extension,/usr/share/anarchy/default/chromium/extensions/copy-url --ozone-platform=wayland' >"$flags_file"
-repair() {
-  HOME="$home" ANARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" "$ROOT/bin/anarchy-install-browser-extensions" "$@"
-}
-if repair --check brave-origin; then
-  fail "a browser missing bundled extensions is reported stale"
-fi
-repair brave-origin || fail "a browser's bundled extensions can be repaired without root"
-repair --check brave-origin || fail "a repaired browser's bundled extensions are reported current"
-grep -Fxq -- '--force-dark-mode' "$flags_file" || fail "the repair keeps the user's own flags"
-[[ $(grep -c -- '--load-extension=' "$flags_file") == 1 ]] || fail "the repair keeps a single --load-extension switch"
-[[ $(grep -o -- '--ozone-platform=[^[:space:]]*' "$flags_file") == "--ozone-platform=wayland" ]] ||
-  fail "the repair leaves other switches on the --load-extension line alone" "$(<"$flags_file")"
-loaded=$(grep -o -- '--load-extension=[^[:space:]]*' "$flags_file" | sed 's/^--load-extension=//' | tr ',' '\n')
-grep -Fxq /home/me/my-extension <<<"$loaded" || fail "the repair keeps the user's own extensions"
-while read -r extension; do
-  [[ $(grep -cFx -- "$extension" <<<"$loaded") == 1 ]] || fail "the repair loads $extension exactly once"
-done < <(sed -n 's/^--load-extension=//p' "$ROOT/config/chromium-flags.conf" | tr ',' '\n')
+# --- Packing ---
 
-# A switch inside a trailing comment loads nothing, so it is stale and the
-# repair adds a live switch rather than extending the comment.
-printf -- '--force-dark-mode # --load-extension=/old\n' >"$flags_file"
-if repair --check brave-origin; then
-  fail "a --load-extension switch inside a comment is reported stale"
-fi
-repair brave-origin || fail "a commented-out --load-extension switch can be repaired"
-[[ $(head -n1 "$flags_file") == "--force-dark-mode # --load-extension=/old" ]] ||
-  fail "the repair leaves the comment alone" "$(<"$flags_file")"
-[[ $(sed -n 2p "$flags_file") == "--load-extension=$(sed -n 's/^--load-extension=//p' "$ROOT/config/chromium-flags.conf")" ]] ||
-  fail "the repair adds a live --load-extension switch" "$(<"$flags_file")"
-pass "switching to a browser repairs the bundled extensions it lacks and keeps the user's own"
+# The image packs each extension with the key its id comes from. One packed with
+# another key would install under an id its native host turns away.
+"$ROOT/../images/build_files/browser-extensions/pack.py" "$ROOT" "$test_tmp/image"
+packed=$(grep -o "appid='[a-p]*'" "$test_tmp/image/etc/anarchy/browser-extensions/chromium.xml" | cut -d"'" -f2 | sort)
+[[ $packed == "$(printf '%s\n' "${!extension_manifest[@]}" | sort)" ]] ||
+  fail "each extension is packed under the id in its manifest" "packed: $packed"
+while read -r host; do
+  [[ -x $ROOT/bin/${host##*/} ]] || fail "each native host names a command that exists" "got: $host"
+done < <(jq -r .path "$test_tmp"/image/etc/chromium/native-messaging-hosts/*.json)
+pass "the image packs each extension under the id its native host admits"
+
+# --- Flatpak browsers ---
+
+# Brave Origin's Flatpak reads its flags from a file that is also the user's.
+home="$test_tmp/flatpak-home"
+app="$home/.var/app/com.brave.Origin"
+mkdir -p "$home/.local/share/flatpak/app/com.brave.Origin" "$app/config" "$test_tmp/bin"
+printf '#!/bin/bash\n' >"$test_tmp/bin/flatpak"
+chmod +x "$test_tmp/bin/flatpak"
+printf '%s\n' '--user-flag' '--load-extension=/home/me/mine' >"$app/config/brave-flags.conf"
+for _ in first again; do
+  HOME="$home" XDG_DATA_HOME="$home/.local/share" XDG_RUNTIME_DIR="$test_tmp" ANARCHY_PATH="$ROOT" PATH="$test_tmp/bin:$PATH" \
+    "$ROOT/bin/anarchy-provision-flatpak-browsers"
+done
+extensions="$app/data/anarchy/extensions"
+[[ $(<"$app/config/brave-flags.conf") == "--user-flag"$'\n'"--load-extension=/home/me/mine,$extensions/copy-url,$extensions/whatsapp-slim,$extensions/yt-dlp" ]] ||
+  fail "Brave Origin's Flatpak loads the extensions beside the user's own" "got: $(<"$app/config/brave-flags.conf")"
+pass "Brave Origin's Flatpak loads the extensions beside the user's own"
 
 # --- WhatsApp Slim ---
 

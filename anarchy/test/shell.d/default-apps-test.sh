@@ -99,8 +99,6 @@ ln -s anarchy-test-installer "$mock_bin/anarchy-software"
 # anarchy-install-camera adds a flag on Intel IPU7 hardware, so the real one
 # would make the copied flags file depend on the machine running the test.
 for setup_command in \
-  anarchy-install-chromium-copy-url \
-  anarchy-install-chromium-ytdlp \
   anarchy-install-camera \
   anarchy-theme-set-browser \
   anarchy-theme-set-vscode \
@@ -108,15 +106,6 @@ for setup_command in \
   anarchy-theme-set-zed; do
   ln -s anarchy-test-setup-call "$mock_bin/$setup_command"
 done
-
-cat >"$mock_bin/anarchy-install-browser-extensions" <<'SH'
-#!/bin/bash
-if [[ ${1:-} == "--check" ]]; then
-  [[ ${ANARCHY_TEST_BROWSER_EXTENSIONS_STALE:-false} != "true" ]]
-else
-  printf 'anarchy-install-browser-extensions:%s\n' "$*" >>"$ANARCHY_TEST_SETUP_LOG"
-fi
-SH
 
 chmod +x "$mock_bin"/*
 
@@ -298,22 +287,6 @@ anarchy-default-terminal kitty
 anarchy-default-editor nvim
 [[ ! -s $install_log && ! -s $terminal_log ]] || fail "installed defaults skip installation"
 pass "installed defaults are selected immediately"
-
-# The bundled extensions reach each browser through copies taken at setup that
-# go stale when an extension or its id changes. Picking an installed browser
-# repairs its own files on the spot; current ones are left alone.
-touch "$installed_dir/chromium"
-: >"$terminal_log"
-: >"$setup_log"
-ANARCHY_TEST_BROWSER_EXTENSIONS_STALE=true anarchy-default-browser chromium
-[[ ! -s $terminal_log ]] || fail "an installed Chromium with stale extensions repairs them without a terminal"
-grep -Fxq 'anarchy-install-browser-extensions:chromium' "$setup_log" ||
-  fail "an installed Chromium with stale extensions reinstalls them"
-[[ $(anarchy-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its extensions are repaired"
-: >"$setup_log"
-anarchy-default-browser chromium
-[[ ! -s $terminal_log && ! -s $setup_log ]] || fail "an installed browser with current extensions is selected immediately"
-pass "picking a Chromium-based browser repairs its bundled extensions when they are stale"
 
 # Picking an editor points every text type at the editor handler in the
 # user's mimeapps.list, replacing what was there and keeping everything else.

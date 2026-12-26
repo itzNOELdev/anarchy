@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# anarchy:summary=Answer a browser extension that a Flatpak sandbox keeps from its native host
+# anarchy:hidden=true
+
+# anarchy-browser.socket starts this for each request from a sandboxed browser:
+# the native host's name on a line, then what the browser wrote to that host.
+IFS= read -r -t 5 host || exit 1
+
+case $host in
+com.anarchy.copy_url) exec "${BASH_SOURCE[0]%/*}/anarchy-chromium-copy-url-host" ;;
+com.anarchy.ytdlp) exec "${BASH_SOURCE[0]%/*}/anarchy-chromium-ytdlp-host" ;;
+*) exit 1 ;;
+esac

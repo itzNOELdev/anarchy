@@ -4,7 +4,7 @@
     "name": "Chromium",
     "manager": "flatpak",
     "ref": "org.chromium.Chromium",
-    "setup": ["anarchy-theme-set-browser"],
+    "setup": ["anarchy-provision-flatpak-browsers", "chromium"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -21,6 +21,7 @@
     "name": "Brave",
     "manager": "flatpak",
     "ref": "com.brave.Browser",
+    "setup": ["anarchy-provision-flatpak-browsers", "brave"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -30,7 +31,7 @@
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "com.brave.Origin",
-    "setup": ["anarchy-theme-set-browser"],
+    "setup": ["anarchy-provision-flatpak-browsers", "brave-origin"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -39,7 +40,7 @@
     "name": "Edge",
     "manager": "flatpak",
     "ref": "com.microsoft.Edge",
-    "setup": ["anarchy-theme-set-edge"],
+    "setup": ["anarchy-provision-flatpak-browsers", "edge"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },

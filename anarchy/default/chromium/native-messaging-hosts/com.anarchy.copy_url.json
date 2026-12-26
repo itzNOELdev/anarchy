@@ -1,9 +1,9 @@
 {
   "name": "com.anarchy.copy_url",
   "description": "Anarchy Copy URL clipboard host",
-  "path": "__HOST_PATH__",
+  "path": "__HOST_DIR__/anarchy-chromium-copy-url-host",
   "type": "stdio",
   "allowed_origins": [
-    "chrome-extension://bgpiichlckmfanooecilcjemknkcpngb/"
+    "chrome-extension://gimplebfpoelmllcflbflfohhiignpkb/"
   ]
 }

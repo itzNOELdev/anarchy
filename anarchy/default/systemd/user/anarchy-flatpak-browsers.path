@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for newly installed Flatpak browsers
+
+[Path]
+PathChanged=%h/.local/share/flatpak/app
+PathChanged=/var/lib/flatpak/app
+
+[Install]
+WantedBy=graphical-session.target

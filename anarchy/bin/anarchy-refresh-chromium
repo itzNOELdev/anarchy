@@ -5,10 +5,6 @@
 # Refresh the Chromium configuration
 anarchy-refresh-config chromium-flags.conf
 
-# Install/refresh the native messaging hosts used by the bundled extensions
-anarchy-install-chromium-copy-url
-anarchy-install-chromium-ytdlp
-
 # Put the IPU7 camera setting back. Last, so a
 # failure is the command's result.
 status=0

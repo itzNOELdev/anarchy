@@ -64,11 +64,6 @@ if ! browser_installed; then
   else
     anarchy-software install "$browser" || exit 1
   fi
-elif [[ $browser == "chromium" || $browser == "brave" || $browser == "brave-origin" || $browser == "edge" ]] && ! anarchy-cmd-missing "$command" && ! anarchy-install-browser-extensions --check "$browser"; then
-  # The bundled extensions reach each browser through copies taken at setup,
-  # which go stale when an extension or its id changes.
-  [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
-  anarchy-install-browser-extensions "$browser" || exit 1
 fi
 
 # xdg-settings checks what it set by reading the handler back, which the

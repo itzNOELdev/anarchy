@@ -1,0 +1,11 @@
+[Unit]
+Description=Answer a browser extension in a Flatpak browser
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/share/anarchy/bin/anarchy-browser-bridge
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+# A video keeps downloading after the browser has its answer.
+ExitType=cgroup

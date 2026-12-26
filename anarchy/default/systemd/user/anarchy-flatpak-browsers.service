@@ -1,0 +1,11 @@
+[Unit]
+Description=Give Flatpak browsers Anarchy's extensions
+# At login too, since an image update changes them.
+ConditionEnvironment=ANARCHY_PATH
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/anarchy/bin/anarchy-provision-flatpak-browsers
+
+[Install]
+WantedBy=graphical-session.target

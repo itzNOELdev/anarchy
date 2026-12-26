@@ -1,0 +1,11 @@
+[Unit]
+Description=Requests from the browser extensions in Flatpak browsers
+
+[Socket]
+ListenStream=%t/anarchy-browser/socket
+SocketMode=0600
+Accept=yes
+MaxConnections=16
+
+[Install]
+WantedBy=sockets.target

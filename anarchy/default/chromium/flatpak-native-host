@@ -1,0 +1,22 @@
+#!/usr/bin/python3 -I
+"""Pass a browser extension's message out of a Flatpak browser's sandbox.
+
+The browser runs this inside its sandbox as the native host it is named after.
+anarchy-browser.socket hands the message to the real one."""
+import os
+import socket
+import struct
+import sys
+
+
+def read_message(stream):
+    """One message, still behind the length that comes before it."""
+    size = stream.read(4)
+    return size + stream.read(struct.unpack("<I", size)[0])
+
+
+with socket.socket(socket.AF_UNIX) as bridge:
+    bridge.connect(os.environ["XDG_RUNTIME_DIR"] + "/anarchy-browser/socket")
+    bridge.sendall(os.path.basename(sys.argv[0]).encode() + b"\n" + read_message(sys.stdin.buffer))
+    # A download keeps the connection open, so leave with the reply.
+    sys.stdout.buffer.write(read_message(bridge.makefile("rb")))

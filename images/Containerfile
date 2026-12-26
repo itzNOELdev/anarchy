@@ -135,7 +135,8 @@ RUN systemctl set-default graphical.target && \
     systemctl --global enable gcr-ssh-agent.socket bt-agent.service peltd.service \
         anarchy-recover-internal-monitor.service anarchy-sleep-lock.service \
         anarchy-fcitx5.service anarchy-crash-watch.service anarchy-clock-resync.timer voxtype.service \
-        anarchy-theme-set-splash-scale.service anarchy-theme-set-splash-scale.path
+        anarchy-theme-set-splash-scale.service anarchy-theme-set-splash-scale.path \
+        anarchy-browser.socket anarchy-flatpak-browsers.path anarchy-flatpak-browsers.service
 
 # ── /opt → immutable tree migration ───────────────────────────
 RUN mkdir -p /usr/lib/opt && \

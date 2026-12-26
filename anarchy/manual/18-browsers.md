@@ -16,7 +16,7 @@ Run `anarchy default browser` with no argument to print the current default. Thi
 
 ## Copy URL and Download Video
 
-Helium, Chromium, Edge, and Brave work with Anarchy's Chromium-family extensions and policies:
+Helium, Chromium, Edge, Brave and Brave Origin come with these extensions, whether the browser is installed from the Anarchy menu, as a Flatpak or as a package. You can turn any of them off on the browser's extensions page.
 
 **Copy URL** puts the current tab's address on your clipboard with `Alt + Shift + L` and triggers an Anarchy notification so it lands in [clipboard history](11-unified-clipboard-history.md).
 
@@ -36,7 +36,7 @@ Google Chrome can run your web apps. It only takes extensions from its own store
 
 ## Brave Origin
 
-Brave Origin is a pared-down Brave: the same ad and tracker blocking, with most of the other features removed. It's free on Linux, and asks once when you first open it. It comes from [FlatPark](https://flatpark.org/), a young, community-run Flatpak source, so it's marked experimental. It can run your web apps, but doesn't get the extensions above.
+Brave Origin is a pared-down Brave: the same ad and tracker blocking, with most of the other features removed. It's free on Linux, and asks once when you first open it. It comes from [FlatPark](https://flatpark.org/), a young, community-run Flatpak source, so it's marked experimental. It can run your web apps and has the extensions above.
 
 ## Firefox and Zen
 

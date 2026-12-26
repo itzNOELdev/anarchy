@@ -1,0 +1,112 @@
+#!/bin/bash
+
+# anarchy:summary=Give Chromium-based Flatpak browsers Anarchy's extensions
+# anarchy:args=[chromium|brave|brave-origin|edge]
+# anarchy:hidden=true
+
+# Given a browser, themes it as well. anarchy-flatpak-browsers.path runs this
+# without one whenever a Flatpak is installed.
+
+set -euo pipefail
+
+SOURCE="$ANARCHY_PATH/default/chromium"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+OVERRIDES="$DATA/flatpak/overrides"
+
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/anarchy-flatpak-browsers.lock"
+flock 9
+
+installed() {
+  [[ -d $DATA/flatpak/app/$1 || -d /var/lib/flatpak/app/$1 ]]
+}
+
+# Write stdin to a file only when it changes it, replacing the file rather than
+# writing through a link a sandboxed app could have left there.
+put() {
+  local staged
+
+  mkdir -p "${1%/*}"
+  staged=$(mktemp "$1.XXXXXX")
+  cat >"$staged"
+  chmod "${2:-0644}" "$staged"
+  if [[ ! -L $1 ]] && cmp -s "$staged" "$1"; then
+    rm "$staged"
+  else
+    mv -T "$staged" "$1"
+  fi
+}
+
+# add_hosts <app> <folder> <folder as the browser sees it> <folder for the manifests>
+#
+# The extensions' native hosts run outside the sandbox, so the browser gets
+# stand-ins that pass their messages on through the one socket it may reach.
+add_hosts() {
+  local app=$1 folder=$2 seen=$3 manifests=$4 template name
+
+  for template in "$SOURCE"/native-messaging-hosts/*.json; do
+    name=$(basename "$template" .json)
+    put "$folder/$name" 0755 <"$SOURCE/flatpak-native-host"
+    jq --arg path "$seen/$name" '.path = $path' "$template" | put "$manifests/$name.json"
+  done
+
+  if ! grep -qsF "xdg-run/anarchy-browser" "$OVERRIDES/$app"; then
+    flock "${XDG_RUNTIME_DIR:-/tmp}/anarchy-flatpak-override.lock" \
+      flatpak override --user --filesystem=xdg-run/anarchy-browser "$app"
+  fi
+}
+
+# Brave and Edge read the system's policies, which install the extensions.
+for browser in com.brave.Browser:BraveSoftware/Brave-Browser com.microsoft.Edge:microsoft-edge; do
+  app=${browser%%:*}
+  if installed "$app"; then
+    folder="$HOME/.var/app/$app/data/anarchy"
+    add_hosts "$app" "$folder" "$folder" "$HOME/.var/app/$app/config/${browser#*:}/NativeMessagingHosts"
+  fi
+done
+
+# Chromium's can't see them, but takes policies and all from an extension of its
+# Flatpak, which needs nothing more than a folder.
+if installed org.chromium.Chromium; then
+  folder="$DATA/flatpak/extension/org.chromium.Chromium.Extension.anarchy/x86_64/1"
+  seen=/app/chromium/extensions/anarchy
+  add_hosts org.chromium.Chromium "$folder/hosts" "$seen/hosts" "$folder/native-messaging-hosts"
+  for file in /etc/anarchy/browser-extensions/*.crx; do
+    if [[ -f $file ]]; then
+      put "$folder/${file##*/}" <"$file"
+    fi
+  done
+  if [[ -f /etc/anarchy/browser-extensions/chromium.xml ]]; then
+    sed "s|file:///etc/anarchy/browser-extensions|file://$seen|g" /etc/anarchy/browser-extensions/chromium.xml | put "$folder/chromium.xml"
+    sed "s|file:///etc/anarchy/browser-extensions|file://$seen|g" /etc/chromium/policies/managed/extensions.json | put "$folder/policies/managed/extensions.json"
+  fi
+fi
+
+# Brave Origin's has no such extension, and loads them through its flags file.
+if installed com.brave.Origin; then
+  app="$HOME/.var/app/com.brave.Origin"
+  folder="$app/data/anarchy"
+  flags_file="$app/config/brave-flags.conf"
+  add_hosts com.brave.Origin "$folder" "$folder" "$app/config/BraveSoftware/Brave-Origin/NativeMessagingHosts"
+
+  extensions=()
+  for extension in "$SOURCE"/extensions/*/; do
+    name=$(basename "$extension")
+    for file in "$extension"*; do
+      put "$folder/extensions/$name/${file##*/}" <"$file"
+    done
+    extensions+=("$folder/extensions/$name")
+  done
+
+  # Only the last --load-extension counts, so the user's own go on the same line.
+  flags=$(grep -sv -e '^--load-extension=' "$flags_file" || true)
+  loaded=$(sed -n 's/^--load-extension=//p' "$flags_file" 2>/dev/null | tr ',' '\n' | grep -vF "$folder/" || true)
+  loaded=$(printf '%s\n' ${loaded:+"$loaded"} "${extensions[@]}" | paste -sd,)
+  printf '%s\n' ${flags:+"$flags"} "--load-extension=$loaded" | put "$flags_file"
+fi
+
+exec 9>&-
+
+case ${1:-} in
+edge) exec anarchy-theme-set-edge ;;
+chromium | brave | brave-origin) exec anarchy-theme-set-browser ;;
+esac

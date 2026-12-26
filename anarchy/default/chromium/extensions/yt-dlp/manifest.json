@@ -3,7 +3,7 @@
   "name": "Download Video",
   "version": "1.0",
   "description": "Download the current page's video, this extension is installed by Anarchy",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4fww2jejSazrS0dpOBYyx8IfWRkRmek213PnIOaqzAuLK1jE1T+rR+SqBaKnC9j311O6sGrQ+MZJHotJfZyXoKBvSlfiay2z3NU0+Qv1Xa2VaRDuFoHzpfc4OcPvN1B/dGutLCxcLjvSBWEomGVSV1RpK+fgcOeJPFOjKLVrajedv9RnV3JE/Mz3VqBIpkzCUBtsM2eEpZZYWOWuyyk+h6RlbGkHXwudzizf7uJ7bA6RzZKF92wqnbgKDvGji0TwolzAJKALFTul44JzYNiU3Cy7FJXv/aXAKXwAf1VOXXMKie6udXv/M0E1vZAIWHv1sGhkxZZFxZ3C33svlXfg7wIDAQAB",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvKpvxZ91Wiwb/TPmzP5svdOUcetsEJu6W9FjDuhjLvYr8c1mgnYOn9zGxTVWLIsE+o/yGVB4EdzayBU42sFsP8JIVm54YR1YYUh6YMhsnFo4UWkzk7QBwprNmyKkhS7ziK6sVk0igvJEi50TQlogac/W0GtPpnHWNxrp5Q4uUNMibzMdTWOfXKPR9ZCtDnyjc4lgfs4s/1L8YZM+OJNTmrtAANB3I5fpgWfm/Ex5aMEGVTWFf2NV3AMTkoe2PM1BoZDwPJxNnx1bjhNUDuqa8RZLl0kSxcypExkBICNYcMDv8Hh1C1uYoiwZsv7IOlK98mnzjbNTvKZGfSJCuQS6RwIDAQAB",
   "permissions": ["activeTab", "scripting", "nativeMessaging"],
   "icons": {
     "16": "icon.png",

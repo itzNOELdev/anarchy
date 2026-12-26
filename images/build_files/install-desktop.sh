@@ -117,6 +117,9 @@ install -Dm644 -t /usr/share/uwsm/env.d "$SRC/default/uwsm/env.d/10-anarchy"
 place "$SRC/default/systemd/user" /usr/lib/systemd/user
 install -Dm755 -t /usr/lib/systemd/system-sleep "$SRC/default/systemd/system-sleep/anarchy-sleep-stats" "$SRC/default/systemd/system-sleep/unmount-fuse"
 
+# The browser extensions, packed, and the policies that install them.
+"$(dirname "$0")/browser-extensions/pack.py" "$SRC"
+
 # Anarchy's launchers and their icons.
 install -Dm644 -t /usr/share/applications "$SRC"/applications/*.desktop
 for icon in "$SRC"/applications/icons/*.png; do
