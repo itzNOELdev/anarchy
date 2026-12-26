@@ -85,7 +85,7 @@ for file in $ANARCHY_PATH/default/shell/common/fns/*
         end
     end
 end
-for name in ff eff sff
+for name in ff eff sff try
     function $name --inherit-variable name
         __anarchy_run $name $argv
     end
@@ -98,6 +98,7 @@ if command -q eza
     alias ll 'ls -a'
     alias lt 'eza --tree --level=2 --long --icons --git'
     alias lta 'lt -a'
+    alias l. 'ls -d .*'
 end
 
 if functions -q z

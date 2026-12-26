@@ -157,12 +157,15 @@ def --env --wrapped gd [...args: string] { anarchy-run gd ...$args }
 def --env --wrapped ff [...args: string] { anarchy-run ff ...$args }
 def --env --wrapped eff [...args: string] { anarchy-run eff ...$args }
 def --env --wrapped sff [...args: string] { anarchy-run sff ...$args }
+# `try` is a Nushell keyword.
+def --env --wrapped tries [...args: string] { anarchy-run try ...$args }
 
 # ---- Aliases ----
 def --wrapped ll [...args: string] { ^eza -lh --group-directories-first --icons=auto -a ...$args }
 def --wrapped lsa [...args: string] { ll ...$args }
 def --wrapped lt [...args: string] { ^eza --tree --level=2 --long --icons --git ...$args }
 def --wrapped lta [...args: string] { lt -a ...$args }
+def l. [] { ls -a | where name starts-with "." }
 def --wrapped n [...args: string] { if ($args | is-empty) { ^nvim . } else { ^nvim ...$args } }
 def t [] { try { ^tmux attach } catch { ^tmux new -s Work } }
 def --wrapped a [...args: string] { ^$"($env.ANARCHY_PATH)/bin/anarchy-agent" --inline ...$args }

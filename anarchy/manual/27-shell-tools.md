@@ -18,7 +18,7 @@ In addition to the standard Linux tools, Anarchy also ships with a bunch of enha
 
 Terminals open zsh. Pick zsh, Bash, Fish or Nushell under _Setup > Defaults > Shell_, or with `anarchy default shell fish`. New windows open the shell you picked, while your login shell stays as it is, since the desktop and SSH start through it.
 
-Everything below works in all four. In Nushell, `ls` and `open` stay Nushell's own because they return data you can filter; `ll`, `lsa`, `lt` and `lta` list with eza.
+Everything below works in all four. In Nushell, `ls` and `open` stay Nushell's own because they return data you can filter; `ll`, `lsa`, `lt` and `lta` list with eza. `try` is a word of its own there, so use `tries`.
 
 ## fzf
 

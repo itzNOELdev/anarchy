@@ -16,6 +16,9 @@ shopt -s expand_aliases
 source "$ANARCHY_PATH/default/shell/common/envs"
 source "$ANARCHY_PATH/default/shell/common/functions"
 source "$ANARCHY_PATH/default/shell/common/aliases"
+if [[ $function_name == "try" ]]; then
+  eval "$(SHELL=/bin/bash command try init ~/Work/tries)"
+fi
 
 "$function_name" "$@"
 result=$?
