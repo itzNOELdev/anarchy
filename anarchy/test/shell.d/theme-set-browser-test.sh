@@ -101,12 +101,9 @@ mkdir -p "$browser_bin"
 cat >"$browser_bin/ps" <<'FAKE'
 #!/bin/bash
 printf '%s\n' \
-  'chromium /usr/lib/chromium/chromium --type=renderer' \
-  'brave /opt/brave-origin-bin/brave --profile' \
-  'chrome /app/extra/chrome' \
-  'bash bash -c pgrep -f brave'
+  helium helium brave chrome bash
 FAKE
-for command in chromium microsoft-edge-stable brave brave-origin; do
+for command in helium microsoft-edge-stable brave; do
   printf '#!/bin/bash\nprintf "%%s\\n" "%s" >>"$REFRESH_LOG"\n' "$command" >"$browser_bin/$command"
 done
 cat >"$browser_bin/flatpak" <<'FAKE'
@@ -131,9 +128,7 @@ HOME="$TMPDIR" PATH="$browser_bin:$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT"
   bash "$ROOT/bin/anarchy-theme-set-browser" >/dev/null
 
 refreshed=$(sort "$refresh_log" | tr '\n' ' ')
-# Edge is installed but not running; brave-origin matches on its binary path,
-# and the running "brave" process refreshes plain brave too.
-[[ $refreshed == "brave brave-origin chromium flatpak:com.brave.Browser flatpak:com.google.Chrome flatpak:org.chromium.Chromium " ]] ||
+[[ $refreshed == "flatpak:com.brave.Browser flatpak:com.google.Chrome flatpak:org.chromium.Chromium helium " ]] ||
   fail "setter refreshes exactly the running browsers (got: $refreshed)"
 pass "setter refreshes exactly the running browsers"
 

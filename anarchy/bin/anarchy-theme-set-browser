@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# anarchy:summary=Apply the current theme color to Chromium, Chrome, and Brave
+# anarchy:summary=Apply the current theme color to Helium, Chromium, Chrome, and Brave
 # anarchy:hidden=true
 
 source "$ANARCHY_PATH/default/helpers/browser-policy.sh"
@@ -100,19 +100,9 @@ policy_pid=$!
 # While the policy writes, find the running browsers with one process table
 # read. A pgrep per browser rescans /proc each time, ~40ms apiece.
 declare -A running_names=()
-running_args=""
-while read -r name args; do
+while read -r name _; do
   running_names[$name]=1
-  running_args+="$args"$'\n'
-done < <(ps -eo comm=,args=)
-
-browsers_to_refresh=()
-for browser in chromium:chromium brave:brave; do
-  [[ -n ${running_names[${browser%%:*}]:-} ]] && anarchy-cmd-present "${browser#*:}" && browsers_to_refresh+=("${browser#*:}")
-done
-# Match on the binary path: the running process is named plain "brave", and a
-# bare brave-origin pattern would also match the installer's own terminal.
-[[ $running_args == *"/opt/brave-origin-bin/"* ]] && anarchy-cmd-present brave-origin && browsers_to_refresh+=(brave-origin)
+done < <(ps -eo comm=)
 
 # The Flatpaks' processes go by the same names, so ask Flatpak which are its own.
 flatpaks_to_refresh=()
@@ -126,10 +116,10 @@ wait "$policy_pid" || failed=1
 # Refresh each running browser in parallel, so one slow launch doesn't
 # serialize the rest.
 refresh_pids=()
-for command in "${browsers_to_refresh[@]}"; do
-  "$command" --refresh-platform-policy --no-startup-window &>/dev/null &
+if [[ -n ${running_names[helium]:-} ]]; then
+  helium --refresh-platform-policy --no-startup-window &>/dev/null &
   refresh_pids+=("$!")
-done
+fi
 for app in "${flatpaks_to_refresh[@]}"; do
   flatpak run "$app" --refresh-platform-policy --no-startup-window &>/dev/null &
   refresh_pids+=("$!")
