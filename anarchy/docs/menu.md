@@ -47,6 +47,7 @@ submenu. The fields:
 | `localSearch` | `true` keeps the entry out of search results unless you are searching inside its own parent submenu — for generic labels like On, Off, and Auto. Naming its path (`loops off`) finds it from anywhere |
 | `belowList` | `true` puts the entry after the rows its submenu's provider lists, so Font opens on your fonts with Install below them. Without it the entry comes first |
 | `experimental` | `true` shows a flask at the end of the row, for software that is new and may not work well yet. Settings > Software shows it too |
+| `searchOnly` | `true` keeps the entry out of its submenu's list; only search finds it. For a link to one setting that would clutter the list |
 | `when` / `checked` / `disabled` | Shell conditions (see Guards) |
 | `alt` | Id of another action entry that stands in for this row while Alt is held |
 | `ctrl` | Id of another action entry that stands in for this row while Ctrl is held |
@@ -55,6 +56,12 @@ Do not add `aliases` to new entries. They are reserved for established
 alternate names users already type (`power-menu`, `settings`), kept for
 compatibility — see `AGENTS.md`. Search does not need them: labels, the last
 id segment, and descriptions are all searchable.
+
+## What belongs in the menu
+
+The menu is for what someone does now: open an app, take a screenshot, pick a theme, silence notifications. What they set once and leave belongs in Settings (`den/`), with room for sliders, previews and explanations, and every setting has a command as well. If you would set it once, it goes in Settings, and the menu gets a link at most.
+
+A link is an action that runs `den open <pane>` or `den open <pane>/<page>`. The menu marks it with an arrow leaving a box at the right edge by itself. List one link for an area, such as Security, and make a link to a single setting `searchOnly`, with the words someone would type for it in `searchTerms`, so typing `clock` still leads to it.
 
 ## Search by path
 

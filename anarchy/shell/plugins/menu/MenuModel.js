@@ -44,8 +44,14 @@ function normalizeItem(id, raw) {
     important: value.important === true,
     localSearch: value.localSearch === true,
     belowList: value.belowList === true,
-    experimental: value.experimental === true
+    experimental: value.experimental === true,
+    searchOnly: value.searchOnly === true
   }
+}
+
+// Whether a row opens Settings, which its mark at the right edge says.
+function opensSettings(action) {
+  return /^den open( |$)/.test(action || "")
 }
 
 // What to ask before an action runs: { message, button }, or null.
@@ -120,7 +126,7 @@ function mergeMenuSources(defaultItems, userItems) {
   }
 
   if (!nextItems.root) {
-    nextItems.root = { id: "root", parent: "", kind: "menu", icon: "", iconFont: "", label: "Go", title: "", target: "", description: "", aliases: [], searchTerms: [], when: "", checked: "", disabled: "", action: "", confirm: null, provider: "", alt: "", ctrl: "", important: false, localSearch: false, belowList: false, experimental: false }
+    nextItems.root = { id: "root", parent: "", kind: "menu", icon: "", iconFont: "", label: "Go", title: "", target: "", description: "", aliases: [], searchTerms: [], when: "", checked: "", disabled: "", action: "", confirm: null, provider: "", alt: "", ctrl: "", important: false, localSearch: false, belowList: false, experimental: false, searchOnly: false }
     nextOrder.unshift("root")
   }
   for (var k3 = 0; k3 < nextOrder.length; k3++) nextItems[nextOrder[k3]].order = k3
@@ -525,7 +531,8 @@ function searchScore(items, entry, query) {
   var score = 80
 
   // The submenus a person thinks of as places: Appearance, and Appearance > Theme.
-  var isPlace = entry.kind === "menu" && depthFor(items, entry.id) <= 1
+  // So are the pickers, such as Theme, which open one straight away.
+  var isPlace = (entry.kind === "menu" || entry.important) && depthFor(items, entry.id) <= 1
 
   if (label === needle || needle === label + "s" || ((isPlace || entry.kind === "app") && label === needle + "s")) score = 0
   // "settings" is Setup, by a name as good as its label, not Print Settings.
@@ -575,6 +582,7 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
     icon: entry.icon,
     iconFont: entry.iconFont || "",
     experimental: entry.experimental === true,
+    opensSettings: opensSettings(entry.action),
     appIcon: entry.appIcon || "",
     appId: entry.appId || "",
     label: labelFor(entry, checkedResults, disabledResults),
@@ -836,6 +844,7 @@ if (typeof module !== "undefined") {
     isVisible: isVisible,
     altVariant: altVariant,
     altVariantIds: altVariantIds,
+    opensSettings: opensSettings,
     isDisabled: isDisabled,
     labelFor: labelFor,
     searchableToken: searchableToken,

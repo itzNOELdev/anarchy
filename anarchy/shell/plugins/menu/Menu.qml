@@ -647,7 +647,7 @@ Item {
     var rows = []
     if (root.dmenuMultiple && root.dmenuOnChange.length === 0) {
       rows.push({
-        itemId: "dmenu.apply", disabled: false, kind: "dmenu", icon: "", iconFont: "", experimental: false,
+        itemId: "dmenu.apply", disabled: false, kind: "dmenu", icon: "", iconFont: "", experimental: false, opensSettings: false,
         appIcon: "", appId: "", label: Commons.I18n.t("common.apply"), target: "",
         detail: Commons.I18n.tn("menu.selectedCount", root.dmenuSelected.length).arg(Commons.I18n.formatNumber(root.dmenuSelected.length)), path: "", childCount: 0,
         action: "", provider: "", score: -1, section: ""
@@ -672,6 +672,7 @@ Item {
         icon: root.dmenuMultiple ? (root.dmenuSelected.indexOf(MenuModel.dmenuValue(root.dmenuOptions[i])) !== -1 ? "✓" : "○") : icon,
         iconFont: "",
         experimental: false,
+        opensSettings: false,
         appIcon: "",
         appId: "",
         label: label,
@@ -761,7 +762,7 @@ Item {
       for (var j = 0; j < root.itemOrder.length; j++) {
         var child = root.item(root.itemOrder[j])
         if (!child || child.parent !== active) continue
-        if (altVariants[child.id]) continue
+        if (altVariants[child.id] || child.searchOnly) continue
         if (!root.isVisible(child)) continue
         rows.push(root.displayRow(child, child.description, child.order))
       }
@@ -1700,6 +1701,7 @@ Item {
               required property int childCount
               required property bool disabled
               required property bool experimental
+              required property bool opensSettings
 
               readonly property bool hasCursor: root.cursorActive && row.index === root.selectedIndex
               readonly property bool isApp: row.kind === "app"
@@ -1834,11 +1836,12 @@ Item {
 
                 Text {
                   textFormat: Text.PlainText
-                  // A flask on what is new and may not work well yet, and a
-                  // terminal while Ctrl is held on a row that would open one.
+                  // A flask on what is new and may not work well yet, an arrow
+                  // leaving a box on what opens Settings, and a terminal while
+                  // Ctrl is held on a row that would open one.
                   readonly property bool terminal: !!row.altVariant && row.altVariant.terminal === true
-                  readonly property bool mark: terminal || row.experimental
-                  text: terminal ? "󰆍" : row.experimental ? "󰂓" : (row.kind === "menu" || row.kind === "link" ? "›" : "")
+                  readonly property bool mark: terminal || row.experimental || row.opensSettings
+                  text: terminal ? "󰆍" : row.experimental ? "󰂓" : row.opensSettings ? "󰏌" : (row.kind === "menu" || row.kind === "link" ? "›" : "")
                   color: row.hasCursor ? root.selectedText : root.foreground
                   opacity: mark ? 0.6 : (row.kind === "menu" || row.kind === "link" ? 0.36 : 0)
                   font.family: root.fontFamily
