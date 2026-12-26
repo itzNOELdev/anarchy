@@ -508,7 +508,7 @@ PanelWindow {
     visible: on && window.present && body.tuck < window.slotSize + window.gap
     opacity: body.opacity
     color: Util.alpha(Commons.Color.background, 0.35)
-    radius: Math.round(window.slotSize * 0.2)
+    radius: Style.cornerRadius
     x: window.vertical ? body.x + window.leftInset : body.x - past
     y: window.vertical ? body.y - past : body.y + window.topInset + inset
     width: window.vertical ? window.slotSize : body.width + past * 2
