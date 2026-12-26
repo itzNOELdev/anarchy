@@ -645,6 +645,11 @@ Item {
   }
 
   // ------------------------------------------------------------- arrival
+  // Something new from an app, shown or kept quiet, for the dock to count. An
+  // update of a card, a repeat of one, a progress bar and a passing readout
+  // are not news.
+  signal arrived(string desktopEntry, string app)
+
   function handleNotification(notification) {
     // Replacements reuse the same slot, including before its first insertion.
     var known = keyForOriginal(notification.id)
@@ -655,7 +660,9 @@ Item {
     var row = Store.snapshot(notification, known, NotificationUrgency)
     // So does an identical copy under a new id: it takes over the card it
     // repeats, and the copy it supersedes is closed at its sender.
-    var key = known || keyForDuplicate(row, notification) || nextKey()
+    var repeated = known || keyForDuplicate(row, notification)
+    var key = repeated || nextKey()
+    if (!repeated && row.progress < 0 && !Delivery.isEphemeral(row)) service.arrived(String(notification.desktopEntry || ""), row.app)
     row.key = key
     // An unnamed sender's toast is grouped by its own key, known only now.
     row.groupKey = Markup.regroup(row)

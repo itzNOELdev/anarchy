@@ -59,8 +59,11 @@ Item {
     sortField: FolderListModel.Unsorted
   }
 
+  // The icon set's own bin, or the system's in a set without one.
   function trashIcon() {
-    return root.appLibrary ? root.appLibrary.iconSource(root.trashFull ? ["user-trash-full", "user-trash"] : "user-trash") : ""
+    var name = root.trashFull ? "trash-full" : "trash"
+    var drawn = root.appLibrary && root.appLibrary.iconIndex ? root.appLibrary.iconIndex["anarchy-" + name] : ""
+    return drawn ? root.appLibrary.iconSource("anarchy-" + name) : Quickshell.iconPath("user-" + name, true)
   }
 
   function openTrash() {
@@ -86,6 +89,38 @@ Item {
         if (code !== 0) Util.notify(Commons.I18n.t("dock.trashFailed"), complaint.text.trim())
         job.destroy()
       }
+    }
+  }
+
+  // How many notifications each app has sent since it was last in use, by the
+  // key of its slot.
+  readonly property bool badgesShown: dockConfig.badges !== false
+  property var unseen: ({})
+  readonly property string activeKey: {
+    for (var i = 0; i < root.items.length; i++)
+      if (root.items[i].windows.some(function(open) { return open.toplevel.activated })) return root.items[i].key
+    return ""
+  }
+  onActiveKeyChanged: {
+    if (!root.unseen[root.activeKey]) return
+    var next = Object.assign({}, root.unseen)
+    delete next[root.activeKey]
+    root.unseen = next
+  }
+
+  // The desktop-entry hint names the app; one that sends none, or a path as
+  // Chrome does, goes by its name.
+  Connections {
+    target: root.shell ? root.shell.firstPartyServiceFor("anarchy.notifications") : null
+    ignoreUnknownSignals: true
+    function onArrived(desktopEntry, app) {
+      var id = DockModel.normalizeId(desktopEntry)
+      var entry = (id && id.indexOf("/") < 0 && root.entryForAppId(id)) || (app && root.entryForAppId(app))
+      var key = entry ? root.slotKey(entry, root.pinnedKeys) : ""
+      if (!key || key === root.activeKey) return
+      var next = Object.assign({}, root.unseen)
+      next[key] = (next[key] || 0) + 1
+      root.unseen = next
     }
   }
 
@@ -175,6 +210,11 @@ Item {
     return id ? DesktopEntries.byId(id) : null
   }
 
+  // The key of the slot an app's windows go to.
+  function slotKey(entry, pinned) {
+    return DockModel.standInKey(entry.id, entry.categories, pinned)
+  }
+
   // A pinned app that is not installed has nothing to launch, so it is left
   // out until it is. Windows are matched to the desktop entry that claims them.
   readonly property var items: {
@@ -195,7 +235,7 @@ Item {
       if (toplevel.parent && !minimized) continue
       var entry = root.entryForAppId(toplevel.appId)
       windows.push({
-        key: entry ? DockModel.standInKey(entry.id, entry.categories, pinned) : toplevel.appId,
+        key: entry ? root.slotKey(entry, pinned) : toplevel.appId,
         hasEntry: !!entry && !entry.noDisplay,
         workspaceId: workspace ? workspace.id : -1,
         minimized: minimized,

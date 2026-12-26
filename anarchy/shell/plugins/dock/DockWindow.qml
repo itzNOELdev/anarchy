@@ -1072,12 +1072,10 @@ PanelWindow {
 
     // The app in use stands in a box.
     Rectangle {
-      readonly property real pad: Style.spacing.xs / 2
-
-      x: window.leftInset + window.iconInset - pad
-      y: window.topInset + window.iconInset - pad
-      width: window.iconSize + pad * 2
-      height: width
+      x: window.leftInset + window.iconInset
+      y: window.topInset + window.iconInset
+      width: window.iconSize
+      height: window.iconSize
       radius: Style.cornerRadius
       color: Commons.Color.bar.text
       opacity: appSlot.windows.some(function(open) { return open.toplevel.activated }) ? 0.18 : 0
@@ -1140,6 +1138,38 @@ PanelWindow {
       y: window.position === "top" ? appSlot.offset.y + appSlot.height + window.gap
         : window.position === "bottom" ? appSlot.offset.y - height - window.gap
         : appSlot.offset.y + (appSlot.height - height) / 2
+    }
+
+    // Notifications from the app since it was last in use, on the corner of its
+    // icon that faces the screen.
+    Rectangle {
+      id: badge
+      readonly property int count: window.dock && window.dock.badgesShown ? window.dock.unseen[appSlot.key] || 0 : 0
+      // Kept while it fades out.
+      property int shownCount: 0
+      onCountChanged: if (count > 0) shownCount = count
+
+      visible: opacity > 0
+      opacity: count > 0 ? 1 : 0
+      x: window.leftInset + window.iconInset + window.iconSize - width + Style.spacing.xs + appSlot.offset.x
+      y: window.topInset + window.iconInset - Style.spacing.xs + appSlot.offset.y
+      height: badgeText.implicitHeight + Style.spacing.xxs
+      width: Math.max(height, badgeText.implicitWidth + Style.spacing.sm * 2)
+      radius: Math.min(Style.cornerRadius, height / 2)
+      color: Commons.Color.urgent
+
+      Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+
+      Text {
+        id: badgeText
+        anchors.centerIn: parent
+        textFormat: Text.PlainText
+        text: badge.shownCount > 99 ? "99+" : badge.shownCount
+        color: Commons.Color.background
+        font.family: Style.font.family
+        font.pixelSize: Math.round(window.iconSize * 0.28)
+        font.bold: true
+      }
     }
 
     // With animations off it holds still rather than spinning through
