@@ -103,6 +103,22 @@ for mode in opaque:"1 override 1 override" glassy:"0.75 override 0.75 override" 
 done
 pass "no window rule can undo opaque or glassy"
 
+# How solid the modes are is the person's to set, and what Hyprland loads.
+rm -f "$toggles_dir"/window-*.lua
+[[ $(run anarchy-hyprland-window-opacity) == $'glassy: 75%\nactive: 98.5%\ninactive: 96%' ]] || fail "opacity starts out as Anarchy ships it" "$(run anarchy-hyprland-window-opacity)"
+run anarchy-hyprland-window-opacity glassy 60
+run anarchy-hyprland-window-opacity active 90.5
+! run anarchy-hyprland-window-opacity glassy 10 2>/dev/null || fail "windows can't be made to vanish"
+opacities=$(rule_opacities)
+[[ $opacities == "0.6 0.6, 0.905 0.96" ]] || fail "transparent windows are as solid as chosen" "$opacities"
+run anarchy-hyprland-window-transparency glassy
+opacities=$(rule_opacities)
+[[ $opacities == "0.6 override 0.6 override" ]] || fail "glassy windows are as solid as chosen" "$opacities"
+run anarchy-hyprland-window-opacity default
+run anarchy-hyprland-window-transparency transparent
+[[ $(run anarchy-hyprland-window-opacity) == $'glassy: 75%\n'* ]] || fail "opacity goes back to Anarchy's own"
+pass "glassy and transparent windows are as solid as chosen"
+
 # GTK apps only ask Hyprland for blur under a CSS backdrop-filter, so glassy
 # imports one into the user's gtk.css, leaving the rest of it alone.
 gtk_css="$home_dir/.config/gtk-4.0/gtk.css"

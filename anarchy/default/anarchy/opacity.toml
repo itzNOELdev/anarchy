@@ -1,0 +1,10 @@
+# How solid windows are, in percent. This is the one place to change it: a
+# theme's shell.toml, and then the user's ~/.config/anarchy/shell.toml, can set
+# the same keys under [opacity], as `anarchy hyprland window opacity` does.
+#
+# glassy is every window's in Glassy. active and inactive are, in Transparent,
+# for the windows that let the background through: the one in use, and the rest.
+[opacity]
+glassy = 75
+active = 98.5
+inactive = 96

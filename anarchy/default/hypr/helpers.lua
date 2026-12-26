@@ -394,7 +394,13 @@ local toggles_dir = paths.state_home .. "/anarchy/toggles/hypr"
 o.window_mode = file_exists(toggles_dir .. "/window-opaque.lua") and "opaque"
   or file_exists(toggles_dir .. "/window-glassy.lua") and "glassy"
   or "transparent"
-o.mode_opacity = ({ opaque = "1 override 1 override", glassy = "0.75 override 0.75 override" })[o.window_mode]
+local opacity = require("default.hypr.shell-toml")("opacity", { glassy = { 20, 100 }, active = { 20, 100 }, inactive = { 20, 100 } })
+local function share(percent)
+  return string.format("%.4g", (percent or 100) / 100)
+end
+local glassy = share(opacity.glassy) .. " override"
+o.mode_opacity = ({ opaque = "1 override 1 override", glassy = glassy .. " " .. glassy })[o.window_mode]
+local transparent_opacity = share(opacity.active) .. " " .. share(opacity.inactive)
 
 function o.window(match, rules)
   local floating_changed = false
@@ -450,7 +456,7 @@ end
 -- Opt a window in to Anarchy's standard active/inactive transparency. The tag
 -- lets Appearance > Windows > Window Opacity turn these windows opaque or glassy.
 function o.transparent_window(match, opacity)
-  o.window(match, { opacity = opacity or "0.985 0.96", tag = "+transparent-window" })
+  o.window(match, { opacity = opacity or transparent_opacity, tag = "+transparent-window" })
 end
 
 -- Draw terminals solid even when their own config makes the background

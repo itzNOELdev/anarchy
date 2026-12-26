@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# anarchy:summary=Show or set how solid Glassy and Transparent windows are, in percent
+# anarchy:args=[glassy <percent>|active <percent>|inactive <percent>|default]
+# anarchy:examples=anarchy hyprland window opacity | anarchy hyprland window opacity glassy 60 | anarchy hyprland window opacity default
+
+# The defaults are in default/anarchy/opacity.toml. A choice goes under
+# [opacity] in the user's shell.toml, over the theme's own, and Hyprland reads
+# all three (default/hypr/helpers.lua). The limits match there.
+
+usage() {
+  echo "Usage: anarchy-hyprland-window-opacity [glassy|active|inactive <20-100 percent>|default]"
+}
+
+case ${1:-} in
+  "")
+    files=()
+    for file in "$ANARCHY_PATH/default/anarchy/opacity.toml" "$HOME/.local/state/anarchy/current/theme/shell.toml" "$HOME/.config/anarchy/shell.toml"; do
+      [[ -f $file ]] && files+=("$file")
+    done
+    awk '
+      FNR == 1 { section = "" }
+      /^[[:space:]]*\[/ { section = $0; sub(/^[[:space:]]*\[/, "", section); sub(/\].*/, "", section); next }
+      section == "opacity" && /^[[:space:]]*(glassy|active|inactive)[[:space:]]*=[[:space:]]*[0-9]*\.?[0-9]+[[:space:]]*(#.*)?$/ {
+        key = $0; sub(/^[[:space:]]*/, "", key); sub(/[[:space:]]*=.*/, "", key)
+        value = $0; sub(/^[^=]*=[[:space:]]*/, "", value); value += 0
+        set[key] = value < 20 ? 20 : value > 100 ? 100 : value
+      }
+      END { printf "glassy: %s%%\nactive: %s%%\ninactive: %s%%\n", set["glassy"], set["active"], set["inactive"] }
+    ' "${files[@]}"
+    exit
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  default) anarchy-config-shell opacity glassy active inactive || exit 1 ;;
+  glassy | active | inactive)
+    if [[ ! ${2:-} =~ ^([2-9][0-9](\.[0-9])?|100(\.0)?)$ ]]; then
+      usage >&2
+      exit 1
+    fi
+    anarchy-config-shell opacity "$1 = $2" || exit 1
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac
+
+anarchy-restart-hyprctl
