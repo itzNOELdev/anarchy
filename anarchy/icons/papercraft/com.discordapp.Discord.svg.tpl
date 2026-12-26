@@ -1,0 +1,1 @@
+anarchy-discord.svg.tpl
