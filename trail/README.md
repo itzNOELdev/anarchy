@@ -1,0 +1,36 @@
+# Trail
+
+![Trail showing the hotkeys chapter, with every chapter listed beside it](docs/trail.png)
+
+Trail is where you read the Anarchy manual. It's one window with the chapters on the left and the page on the right, and it follows your Anarchy theme, font and text size as they change. Everything is on your computer, so it works offline and always matches the version you have installed.
+
+Open it from _Learn > Anarchy_ in the Anarchy menu, or from a terminal:
+
+```bash
+anarchy manual                     # the first page
+anarchy manual hotkeys             # a chapter
+anarchy manual terminal#tmux       # a heading in one
+anarchy manual screen recording    # anything else is searched for
+```
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| `/`, Ctrl+F | Search the manual; ↑ ↓ pick a result, Enter opens it, Esc leaves |
+| ↑ ↓, J K | Scroll |
+| Space, Shift+Space | Next screen, the one before |
+| ← →, P N | Previous and next chapter |
+| Backspace, Alt+← / Alt+→ | Back to where you were, forward again |
+| Home, End | Top and bottom of the page |
+| B | Show or hide the chapters |
+| ? | Show the keys |
+| Q | Quit |
+
+## The manual
+
+Trail shows the Markdown in `$ANARCHY_PATH/manual`. Its `README.md` is the table of contents: a chapter shows up once it has a line there. `bin/test` fails when a chapter is missing from it, or when a link or picture in the manual leads nowhere.
+
+## Building
+
+`bin/build` builds it and `bin/test` runs the tests, with the packages in `packaging/build-requires`. It is written in C++ and Qt Quick, like Den and Stash.

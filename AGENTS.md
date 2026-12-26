@@ -17,6 +17,7 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | `rouse/` | The native boot splash and disk unlock (C), soft fork of `omacom/omarchy-splashd` |
 | `snare/` | Screenshots, annotation and text recognition (C++/Qt), soft fork of `omacom/omasnap` |
 | `stash/` | The file manager (C++/Qt), soft fork of `omacom/folio` |
+| `trail/` | The manual's app (C++/Qt), Anarchy's own: it shows `anarchy/manual/`, whose `README.md` sets the chapters and their order |
 | `warren/` | Remote desktop for Hyprland (Rust), soft fork of `omacom/gliff` |
 | `nvim/` | Anarchy's Neovim setup (LazyVim), built into the `anarchy-nvim` RPM |
 | `packaging/` | The commit each app is packaged from (`pins`), and the `pin` and `check` commands for it |

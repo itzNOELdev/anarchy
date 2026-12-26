@@ -1,0 +1,9 @@
+cmake
+make
+gcc-c++
+qt6-qtbase-devel
+qt6-qtdeclarative-devel
+qt6-qtwayland
+qt6-qtimageformats
+qt6-qtsvg
+google-noto-sans-mono-fonts

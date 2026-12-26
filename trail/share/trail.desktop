@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Anarchy Manual
+GenericName=Manual
+Comment=Read and search the Anarchy manual
+Exec=trail
+Icon=trail
+Terminal=false
+Categories=Documentation;Utility;
+Keywords=trail;manual;help;docs;documentation;guide;hotkeys;
+StartupWMClass=trail
