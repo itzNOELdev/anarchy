@@ -21,6 +21,8 @@
 #define REVEAL_TIMEOUT_MS 15000
 #define POINTER_HIDE_MS 3000
 #define ROLL_FADE_MS 300
+/* How long the wordmark rests before it rolls with no password asked */
+#define ROLL_WAIT_MS 500
 /* On the way to the desktop, which waits for it */
 #define ROLL_SETTLE_MS 100
 #define ROLL_SETTLE_LIMIT_MS 250
@@ -56,6 +58,9 @@ typedef struct {
   bool init_failed;
   bool ready_written;
   bool last_presented_revealed;
+
+  /* When the first frame was shown (0 before it) */
+  uint64_t shown_ms;
 
   /* The wordmark's rolling bars: when they started (0 at rest), and its last fade */
   uint64_t roll_start_ms;
@@ -545,11 +550,20 @@ static void settle_roll(App *app) {
   }
 }
 
+/* Whether nothing has asked for a password yet, as with a drive the TPM unlocks or one that isn't
+ * encrypted. ROLL_WAIT_MS leaves a prompt time to come up first. */
+static bool waiting_to_roll(const App *app) {
+  return app->ui.phase == PHASE_SPLASH && app->shown_ms > 0;
+}
+
 static bool step_animations(App *app, uint64_t now) {
   app->ui.now_ms = now;
 
-  /* The bars roll from the password's submission until the desktop takes over */
-  int target = app->ui.phase == PHASE_PROGRESS ? ROLL_LEVEL_MAX : 0;
+  /* The bars roll while nothing is asked, and from the password's submission until the desktop
+   * takes over */
+  bool rolling = app->ui.phase == PHASE_PROGRESS ||
+                 (waiting_to_roll(app) && now - app->shown_ms >= ROLL_WAIT_MS);
+  int target = rolling ? ROLL_LEVEL_MAX : 0;
   if (target != app->roll_target) fade_roll(app, target, ROLL_FADE_MS, now);
   bool animating = step_roll(app, now);
 
@@ -867,6 +881,7 @@ int main(int argc, char **argv) {
         write_file_atomic(SPLASH_RUN_DIR "/splashd.pid", pidbuf);
         write_file_atomic(SPLASH_RUN_DIR "/ready", "1\n");
         app.ready_written = true;
+        app.shown_ms = now;
       }
     }
 
@@ -882,6 +897,10 @@ int main(int argc, char **argv) {
     }
     if (app.ui.pointer_hide_ms > 0 && (next_deadline == 0 || app.ui.pointer_hide_ms < next_deadline)) {
       next_deadline = app.ui.pointer_hide_ms;
+    }
+    if (app.roll_start_ms == 0 && waiting_to_roll(&app)) {
+      uint64_t start = app.shown_ms + ROLL_WAIT_MS;
+      if (next_deadline == 0 || start < next_deadline) next_deadline = start;
     }
     if (app.roll_start_ms > 0) {
       uint64_t step = now + ROLL_STEP_MS - (now - app.roll_start_ms) % ROLL_STEP_MS;
