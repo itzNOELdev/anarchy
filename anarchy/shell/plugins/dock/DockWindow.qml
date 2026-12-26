@@ -156,7 +156,7 @@ PanelWindow {
   property real waveGrow: waving ? iconSize * (peak - 1) : 0
   Behavior on waveGrow { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
   property real wavePointer: 0
-  readonly property var wave: DockModel.magnify(plan, slotSize, waveGrow, wavePointer)
+  readonly property var wave: DockModel.magnify(plan, slotSize, waveGrow, waveGrow > 0 ? wavePointer : 0)
   // How far past the slots the largest icon stands, which names and previews
   // keep clear of.
   readonly property int waveRise: peak > 1 ? Math.max(0, Math.ceil(iconSize * (peak - 1)) - iconInset + Style.spacing.xs) : 0
@@ -716,6 +716,20 @@ PanelWindow {
     Item {
       id: hoverArea
       readonly property int rise: window.waving ? window.waveRise : 0
+      // A mouse can report a thousand times a second, and the dock is laid out
+      // no more often than a fast screen can show it.
+      property real pointer: 0
+      function follow() {
+        if (window.wavePointer === pointer) return
+        window.wavePointer = pointer
+        pace.start()
+      }
+
+      Timer {
+        id: pace
+        interval: 4
+        onTriggered: hoverArea.follow()
+      }
       x: window.position === "right" ? -rise : 0
       y: window.position === "bottom" ? -rise : 0
       width: parent.width + (window.vertical ? rise : 0)
@@ -726,10 +740,13 @@ PanelWindow {
         onHoveredChanged: if (!hovered && window.autohide) hideTimer.restart()
         onPointChanged: {
           if (!hovered) return
-          var at = hoverArea.mapToItem(body, point.position.x, point.position.y)
-          window.wavePointer = window.vertical ? at.y : at.x
+          if (window.peak > 1) {
+            hoverArea.pointer = window.vertical ? point.position.y : point.position.x
+            if (!pace.running) hoverArea.follow()
+          }
           // Only a real move clears it: the release itself reports the pointer too.
           if (!window.hoverStale || window.dragging) return
+          var at = hoverArea.mapToItem(body, point.position.x, point.position.y)
           if (Math.hypot(at.x - window.dropPoint.x, at.y - window.dropPoint.y) > Style.space(4)) window.hoverStale = false
         }
       }
@@ -1336,8 +1353,9 @@ PanelWindow {
     Image {
       id: current
       anchors.fill: parent
-      // Fine enough for a scaled display, and for the size it can grow to.
-      readonly property int fine: window.iconSize * (window.peak > 1.25 ? 4 : 2)
+      // As fine as this screen draws it at the largest it grows to, in steps, so
+      // that trying out sizes seldom loads it again.
+      readonly property int fine: window.iconSize * Math.max(2, Math.ceil(window.peak * Screen.devicePixelRatio * 2) / 2)
       sourceSize: Qt.size(fine, fine)
       fillMode: Image.PreserveAspectFit
       asynchronous: true
