@@ -15,30 +15,48 @@ FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global
 FLATPAK_LOCK="${XDG_RUNTIME_DIR:-/tmp}/anarchy-flatpak-override.lock"
 KDENLIVE_DIR="$HOME/.var/app/org.kde.kdenlive"
 
-# Tells open Flatpak apps to read kdeglobals again. A Flatpak doesn't hear KDE's own
-# signal, so in one KDE listens for the settings portal's, which a sandbox lets
-# through from any name under org.freedesktop.portal.
+# Tells open Flatpak apps to read kdeglobals again, each on its own: a sandbox
+# doesn't let KDE's broadcasts in, and Media Writer has to be left out, because it
+# crashes on new colors and may be in the middle of a USB stick
+# (https://github.com/FedoraQt/MediaWriter/issues/1010).
 notify_flatpaks() {
-  # Media Writer crashes on new colors, and may be in the middle of a USB stick.
-  if pgrep -x mediawriter >/dev/null; then
-    return
-  fi
-
   # Homebrew's python3, first in PATH, has no gi.
   /usr/bin/python3 - "$1" <<'PY' || true
 import sys
 from gi.repository import Gio, GLib
 
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
-bus.call_sync(
-    "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
-    GLib.Variant("(su)", ("org.freedesktop.portal.AnarchyTheme", 0)), None, 0, -1, None,
-)
-for group, key, value in (("Icons", "Theme", sys.argv[1]), ("General", "ColorScheme", "Anarchy")):
+
+
+def ask(method, args=None):
+    return bus.call_sync(
+        "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", method, args, None, 0, -1, None
+    ).unpack()[0]
+
+
+def is_flatpak(name):
+    try:
+        with open(f"/proc/{ask('GetConnectionUnixProcessID', GLib.Variant('(s)', (name,)))}/cgroup") as f:
+            cgroup = f.read()
+    except (GLib.Error, OSError):
+        return False
+    return "/app-flatpak-" in cgroup and "/app-flatpak-org.fedoraproject.MediaWriter-" not in cgroup
+
+
+for name in ask("ListNames"):
+    if not name.startswith(":") or not is_flatpak(name):
+        continue
+    # Breeze recolors menu bars and toolbars on the first, KDE's platform theme
+    # the icons and everything else on the others.
     bus.emit_signal(
-        None, "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", "SettingChanged",
-        GLib.Variant("(ssv)", (f"org.kde.kdeglobals.{group}", key, GLib.Variant("s", value))),
+        name, "/kdeglobals", "org.kde.kconfig.notify", "ConfigChanged",
+        GLib.Variant("(a{saay})", ({"General": [b"ColorScheme"]},)),
     )
+    for group, key, value in (("Icons", "Theme", sys.argv[1]), ("General", "ColorScheme", "Anarchy")):
+        bus.emit_signal(
+            name, "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", "SettingChanged",
+            GLib.Variant("(ssv)", (f"org.kde.kdeglobals.{group}", key, GLib.Variant("s", value))),
+        )
 bus.flush_sync()
 PY
 }
