@@ -112,6 +112,8 @@ public:
     static QVariantList parseKeybindings(const QString &text);
     static QVariantList parseXkbLayouts(const QString &baseLst);
     static int parsePercent(const QString &text);
+    // Whether a Flatpak is installed, for the user or the system.
+    static bool flatpakInstalled(const QString &id);
     // Whether a file is an AppImage, and the update information it carries.
     static bool isAppImage(const QString &path);
     static QString appImageUpdateInfo(const QString &path);

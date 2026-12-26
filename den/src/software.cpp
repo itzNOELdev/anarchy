@@ -219,8 +219,9 @@ const QHash<QString, QString> kBrowserFlatpaks{
 const QHash<QString, QString> kEditorFlatpaks{
     {"code", "com.visualstudio.code"}, {"cursor", "co.anysphere.cursor"}, {"rscode", "com.rokartur.rscode"}, {"zed", "dev.zed.Zed"},
     {"sublime", "com.sublimehq.SublimeText"}, {"emacs", "org.gnu.emacs"}};
+} // namespace
 
-bool flatpakInstalled(const QString &id) {
+bool Store::flatpakInstalled(const QString &id) {
     if (id.isEmpty())
         return false;
     QString data = qEnvironmentVariable("XDG_DATA_HOME");
@@ -228,7 +229,6 @@ bool flatpakInstalled(const QString &id) {
         data = QDir::homePath() + "/.local/share";
     return QFileInfo(data + "/flatpak/app/" + id).isDir() || QFileInfo("/var/lib/flatpak/app/" + id).isDir();
 }
-} // namespace
 
 QVariant Store::listDefaultApps() {
     // Each choice and the command anarchy-default-browser, -terminal, and

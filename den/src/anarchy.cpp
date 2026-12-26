@@ -190,6 +190,12 @@ void Store::buildAnarchy() {
     anarchyFlag("appearance.themeVscode", "appearance", "Theme VS Code", "skip-vscode-theme-changes", true);
     anarchyFlag("appearance.themeCursor", "appearance", "Theme Cursor", "skip-cursor-theme-changes", true);
     anarchyFlag("appearance.themeCodium", "appearance", "Theme VSCodium", "skip-codium-theme-changes", true);
+    anarchyFlag("appearance.themeRscode", "appearance", "Theme RSCode", "skip-rscode-theme-changes", true);
+    anarchyFlag("appearance.themeZed", "appearance", "Theme Zed", "skip-zed-theme-changes", true);
+    anarchyFlag("appearance.themeSublime", "appearance", "Theme Sublime Text", "skip-sublime-theme-changes", true);
+    anarchyFlag("appearance.themeFirefox", "appearance", "Theme Firefox", "skip-firefox-theme-changes", true);
+    anarchyFlag("appearance.themeZen", "appearance", "Theme Zen Browser", "skip-zen-theme-changes", true);
+    anarchyFlag("appearance.themeGtk", "appearance", "Theme GTK apps", "skip-gtk-theme-changes", true);
 
     // ---- The shell's look (shell.toml) ----------------------------------------------
     auto tomlNumber = [this](const QString &id, const QString &pane, const QString &label, const QString &table,
@@ -479,12 +485,20 @@ QVariant Store::listAnarchy(const QString &name) {
         }
         return out;
     }
-    if (name == "editors") {
-        // Which editors Anarchy themes are installed, so their switches show.
+    if (name == "themedApps") {
+        // Which apps Anarchy themes are installed, so their switches show: by
+        // the command and the Flatpak its theme commands look for.
+        struct App { QString name, command, flatpak; };
+        static const QList<App> apps{
+            {"code", "code", "com.visualstudio.code"},
+            {"cursor", "cursor", "co.anysphere.cursor"}, {"codium", "codium", ""},
+            {"rscode", "", "com.rokartur.rscode"}, {"zed", "zeditor", "dev.zed.Zed"},
+            {"sublime", "subl", "com.sublimehq.SublimeText"}, {"firefox", "", "org.mozilla.firefox"},
+            {"zen", "", "app.zen_browser.zen"}, {"herdr", "herdr", ""}};
         QVariantMap out;
-        for (const QString &bin : {QStringLiteral("code"), QStringLiteral("cursor"), QStringLiteral("codium"),
-                                   QStringLiteral("herdr")})
-            out.insert(bin, !QStandardPaths::findExecutable(bin).isEmpty());
+        for (const App &app : apps)
+            out.insert(app.name, (!app.command.isEmpty() && !QStandardPaths::findExecutable(app.command).isEmpty())
+                                     || flatpakInstalled(app.flatpak));
         return out;
     }
     return {};

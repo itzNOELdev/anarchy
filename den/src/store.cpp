@@ -968,7 +968,7 @@ QStringList Store::listNames() const {
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "menuSearch",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
-            "hooks", "keyboardModels", "keyboardVariants", "weather", "editors",
+            "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
             "agentAccounts", "agentInfo", "camera", "audioExtras"};
 }
 
@@ -1343,7 +1343,7 @@ QVariant Store::list(const QString &name) {
         return listMore(name);
     if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers"}.contains(name))
         return listSystem(name);
-    if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "editors", "iconSets"}.contains(name))
+    if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets"}.contains(name))
         return listAnarchy(name);
     if (name == "sync")
         return listSync();

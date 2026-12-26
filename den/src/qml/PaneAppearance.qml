@@ -9,8 +9,8 @@ SettingsPage {
     tagline: page.current
     glyph: "\u{F03D8}"
     description: qsTr("Choose a theme for the whole desktop, and how windows and text look.")
-    lists: ["themes", "iconSets", "editors"]
-    readonly property var editors: backend.lists.editors || ({})
+    lists: ["themes", "iconSets", "themedApps"]
+    readonly property var themedApps: backend.lists.themedApps || ({})
     resetPane: "appearance"
 
     readonly property var themes: backend.lists.themes || []
@@ -162,14 +162,19 @@ SettingsPage {
 
     // Anarchy themes these apps too when it can; each can keep its own.
     SettingsGroup {
-        visible: !!(page.editors.code || page.editors.cursor || page.editors.codium || page.editors.herdr)
         title: qsTr("Other Apps")
-        footer: qsTr("Turn one off to keep the theme you chose in that app.")
-        ToggleRow { visible: !!page.editors.code; setting: "appearance.themeVscode"; label: qsTr("Theme VS Code") }
-        ToggleRow { visible: !!page.editors.cursor; setting: "appearance.themeCursor"; label: qsTr("Theme Cursor") }
-        ToggleRow { visible: !!page.editors.codium; setting: "appearance.themeCodium"; label: qsTr("Theme VSCodium") }
+        footer: qsTr("Turn one off to keep the theme you chose in that app. It takes effect the next time the theme changes.")
+        ToggleRow { setting: "appearance.themeGtk"; label: qsTr("Theme GTK apps") }
+        ToggleRow { visible: !!page.themedApps.code; setting: "appearance.themeVscode"; label: qsTr("Theme VS Code") }
+        ToggleRow { visible: !!page.themedApps.cursor; setting: "appearance.themeCursor"; label: qsTr("Theme Cursor") }
+        ToggleRow { visible: !!page.themedApps.codium; setting: "appearance.themeCodium"; label: qsTr("Theme VSCodium") }
+        ToggleRow { visible: !!page.themedApps.rscode; setting: "appearance.themeRscode"; label: qsTr("Theme RSCode") }
+        ToggleRow { visible: !!page.themedApps.zed; setting: "appearance.themeZed"; label: qsTr("Theme Zed") }
+        ToggleRow { visible: !!page.themedApps.sublime; setting: "appearance.themeSublime"; label: qsTr("Theme Sublime Text") }
+        ToggleRow { visible: !!page.themedApps.firefox; setting: "appearance.themeFirefox"; label: qsTr("Theme Firefox") }
+        ToggleRow { visible: !!page.themedApps.zen; setting: "appearance.themeZen"; label: qsTr("Theme Zen Browser") }
         ToggleRow {
-            visible: !!page.editors.herdr
+            visible: !!page.themedApps.herdr
             setting: "appearance.themeSync"
             label: qsTr("Send theme changes to your herdr machines")
         }
