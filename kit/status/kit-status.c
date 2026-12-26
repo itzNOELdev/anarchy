@@ -56,6 +56,8 @@
 #define GLYPH_DWINDLE 0xf14fb
 #define GLYPH_SCROLLING 0xf0765
 #define GLYPH_FLOATING 0xf0536
+#define GLYPH_ORBIT 0xf0ae2
+#define GLYPH_GRID 0xf070b
 
 static struct wl_display *display;
 static struct wl_compositor *compositor;
@@ -340,8 +342,9 @@ static struct workspace *workspace_by_id(int id) {
 }
 
 // A workspace's mode: the file anarchy-hyprland-workspace-layout-toggle
-// keeps, else the default, else the layout Hyprland tiles it with. Floating
-// is only ever in the files, since it isn't one of Hyprland's layouts.
+// keeps, else the default, else the layout Hyprland tiles it with, which has
+// lua: before the name of one of Anarchy's own. Floating is only ever in the
+// files, since it isn't one of Hyprland's layouts.
 static uint32_t mode_glyph(int id) {
   char path[PATH_MAX], mode[16] = "";
   snprintf(path, sizeof path, "%s/workspace-layouts/%d.lua", state_dir, id);
@@ -361,12 +364,16 @@ static uint32_t mode_glyph(int id) {
   if (!mode[0]) {
     struct workspace *w = workspace_by_id(id);
     if (w)
-      snprintf(mode, sizeof mode, "%s", w->layout);
+      snprintf(mode, sizeof mode, "%s", strncmp(w->layout, "lua:", 4) == 0 ? w->layout + 4 : w->layout);
   }
   if (strcmp(mode, "floating") == 0)
     return GLYPH_FLOATING;
   if (strcmp(mode, "scrolling") == 0)
     return GLYPH_SCROLLING;
+  if (strcmp(mode, "orbit") == 0)
+    return GLYPH_ORBIT;
+  if (strcmp(mode, "grid") == 0)
+    return GLYPH_GRID;
   return GLYPH_DWINDLE;
 }
 
