@@ -2,7 +2,7 @@
 
 moult is the Qt platform theme that colors Qt apps on Anarchy. It gives Qt 6 and Qt 5 apps the colors, style, icons and fonts named in one JSON file, takes the colors from a KDE color scheme, and recolors open apps when either file changes.
 
-It is a soft fork of [kossLAN/qtengine](https://github.com/kossLAN/qtengine), imported at `bea72c9`, three commits after 0.2.4. Anarchy builds it into the `moult` (Qt 6) and `moult-qt5` RPMs from the commit `packaging/pins` names; its recipe is `packaging/build.sh`.
+It is a soft fork of [kossLAN/qtengine](https://github.com/kossLAN/qtengine), mirrored untouched as `itzNOELdev/qtengine-fork` and imported at `bea72c9`, three commits after 0.2.4. Anarchy builds it into the `moult` (Qt 6) and `moult-qt5` RPMs from the commit `packaging/pins` names; its recipe is `packaging/build.sh`.
 
 Inside Qt it keeps qtengine's names: `QT_QPA_PLATFORMTHEME=qtengine`, the `qtengine` style, `~/.config/qtengine/config.json` and the `org.qtengine.ConfigWatcher` D-Bus name. Existing setups keep working, and upstream's changes stay easy to take.
 
@@ -42,7 +42,7 @@ The style has to be installed for both Qt 6 and Qt 5. Upstream's [wiki](https://
 
 ## How open apps are recolored
 
-The first Qt app to start watches the config and the color scheme, and tells the others over D-Bus when one changes. When it closes, another takes over. An app that chooses a color scheme of its own is left to do so.
+The first Qt app to start watches the config and the color scheme, and tells the others over D-Bus when one changes. When it closes, another takes over. An app that chooses a color scheme of its own is left to do so, and Qt 5's Qt Quick apps change when they are next opened.
 
 ## Credits and license
 
