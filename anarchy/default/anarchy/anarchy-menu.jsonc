@@ -349,7 +349,7 @@
   "install.service.tailscale": {"icon":"󲀏","iconFont":"anarchy","label":"Tailscale","searchTerms":["vpn"],"disabled":"anarchy-software detect tailscale","action":"anarchy-install-progress tailscale"},
   "install.service.wechat": {"icon":"󰘑","label":"WeChat","when":"anarchy-hw-x86","disabled":"anarchy-software detect wechat","action":"anarchy-install-progress wechat"},
   "install.editor.vscode": {"icon":"","label":"VSCode","disabled":"anarchy-software detect vscode","action":"anarchy-install-progress vscode"},
-  "install.editor.cursor": {"icon":"󲀄","iconFont":"anarchy","label":"Grok Build","when":"anarchy-region-global","disabled":"anarchy-software detect cursor","action":"anarchy-install-progress cursor"},
+  "install.editor.cursor": {"icon":"󲀄","iconFont":"anarchy","label":"Grok Build","experimental":true,"when":"anarchy-region-global","disabled":"anarchy-software detect cursor","action":"anarchy-install-progress cursor"},
   "install.editor.zed": {"icon":"󰵁","label":"Zed","disabled":"anarchy-software detect zed","action":"anarchy-install-progress zed"},
   "install.editor.sublime": {"icon":"","label":"Sublime Text","disabled":"anarchy-software detect sublime","action":"anarchy-install-progress sublime"},
   "install.editor.helix": {"icon":"","label":"Helix","disabled":"anarchy-software detect helix","action":"anarchy-install-progress helix"},
