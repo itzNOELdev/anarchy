@@ -20,7 +20,7 @@ ScrollBar {
             height: parent.height
             radius: width / 2
             color: Qt.alpha(theme.foreground, bar.pressed ? 0.55 : wide ? 0.4 : 0.22)
-            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: theme.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
         }
     }
 }

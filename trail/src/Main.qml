@@ -45,6 +45,12 @@ ApplicationWindow {
 
     // The shell's own motion (Style.qml): out of the way, and off with it.
     readonly property var easeOut: [0.23, 1, 0.32, 1, 1, 1]
+    // How long dialogs and menus take to open and close, and the size they
+    // grow from, the same as in the shell and every Anarchy app.
+    readonly property int openDuration: 100
+    readonly property int closeDuration: 80
+    readonly property real closedScale: 0.98
+
     function duration(ms) {
         return theme.reduceMotion ? 0 : ms
     }
@@ -381,7 +387,7 @@ ApplicationWindow {
         enabled: win.narrow && win.chaptersShown
         opacity: enabled ? 1 : 0
         onClicked: win.chaptersWanted = false
-        Behavior on opacity { NumberAnimation { duration: win.duration(win.chaptersShown ? 120 : 100); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: win.duration(win.chaptersShown ? win.openDuration : win.closeDuration); easing.type: Easing.OutCubic } }
         Rectangle { anchors.fill: parent; color: "#80000000" }
     }
 
@@ -393,7 +399,7 @@ ApplicationWindow {
         visible: opacity > 0
         enabled: win.chaptersShown
         opacity: win.chaptersShown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: win.duration(win.chaptersShown ? 120 : 100); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: win.duration(win.chaptersShown ? win.openDuration : win.closeDuration); easing.type: Easing.OutCubic } }
         width: Math.min(25 * theme.textSize, win.width - 48)
         height: parent.height
         color: Qt.tint(theme.background, win.faint)
@@ -664,12 +670,12 @@ ApplicationWindow {
         id: help
         objectName: "help"
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: win.duration(120); easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: win.duration(120); easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: win.duration(win.openDuration); easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: win.closedScale; to: 1; duration: win.duration(win.openDuration); easing.type: Easing.OutCubic }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; to: 0; duration: win.duration(100); easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; to: 0.98; duration: win.duration(100); easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; to: 0; duration: win.duration(win.closeDuration); easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; to: win.closedScale; duration: win.duration(win.closeDuration); easing.type: Easing.OutCubic }
         }
         anchors.centerIn: Overlay.overlay
         modal: true
