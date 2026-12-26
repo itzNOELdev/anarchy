@@ -130,14 +130,17 @@ BarWidget {
   }
 
   // The workspace each monitor shows carries its layout: a square tiles, a
-  // circle scrolls, and a triangle floats. Clicking it cycles to the next one,
-  // as Super + L does.
+  // circle scrolls, a triangle floats, a four-pointed star is Orbit, and a diamond
+  // is Grid. Plain shapes, as the menu's pictures of the layouts are too fine
+  // to read at this size. Clicking it cycles to the next one, as Super + L does.
   property string activeMode: "dwindle"
   property bool modeStale: false
 
   function modeGlyph(mode) {
     if (mode === "scrolling") return "󰝥"
     if (mode === "floating") return "󰔶"
+    if (mode === "orbit") return "󰫢"
+    if (mode === "grid") return "󰜋"
     return "󱓻"
   }
 

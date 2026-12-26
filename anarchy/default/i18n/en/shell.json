@@ -255,6 +255,8 @@
   "dock.keepInDock": "Keep in Dock",
   "dock.layout": "Layout",
   "dock.layoutFloating": "Floating",
+  "dock.layoutGrid": "Grid",
+  "dock.layoutOrbit": "Orbit",
   "dock.layoutScrolling": "Scrolling",
   "dock.layoutTiling": "Tiling",
   "dock.magnification": "Magnification",
