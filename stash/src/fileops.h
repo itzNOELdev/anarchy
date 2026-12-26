@@ -193,12 +193,14 @@ public:
     // Makes the app what the file's type opens with from now on.
     Q_INVOKABLE void setDefaultApp(const QString &path, const QString &appId);
     Q_INVOKABLE void openTerminal(const QString &folder);
-    // Runs `path` itself, detached in its folder: an executable's own entry,
-    // for files no installed app claims (a downloaded binary, a script).
-    Q_INVOKABLE void runFile(const QString &path);
-    // Runs `path` in the default terminal, held open when it ends so its
-    // output stays readable.
-    Q_INVOKABLE void runFileInTerminal(const QString &path);
+    // What `path` is as a program, by what it holds rather than its name or
+    // permissions (every file on a USB stick is marked executable): {kind,
+    // runs}, where kind is "app" (an AppImage), "script" or "binary", and
+    // runs is whether it's allowed to yet. Empty for anything else.
+    Q_INVOKABLE static QVariantMap program(const QString &path);
+    // Runs the program at `path` in its own folder, in the default terminal
+    // or on its own. `allow` marks it executable first, once the user said so.
+    Q_INVOKABLE void run(const QString &path, bool inTerminal, bool allow = false);
 
     // Drives, through udisks (see Disks). The disk a drive mounted at
     // `root` is on, for its menu and the format dialog: {id, title, label},
@@ -351,7 +353,7 @@ signals:
     // by itself (an extraction placing what it unpacked), whose problems
     // are still news.
     void asked();
-    // Files whose permissions setExecutable changed.
+    // Files whose permissions setExecutable or run changed.
     void modesChanged(const QStringList &paths);
     void notice(const QString &notice);
     // A notification about this work was clicked: its window comes forward.

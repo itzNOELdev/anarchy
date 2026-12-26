@@ -970,7 +970,42 @@ private slots:
         QTRY_VERIFY(ops.busy().isEmpty());
     }
 
-    void runFileRunsExecutablesOnly()
+    // A program is one by what it holds: its name and permissions say little.
+    void programsAreKnownByWhatTheyHold()
+    {
+        QTemporaryDir dir;
+        const auto made = [&](const QString &name, const QByteArray &data, QFileDevice::Permissions more = {}) {
+            const QString path = dir.filePath(name);
+            write(path, data);
+            QFile::setPermissions(path, QFile::permissions(path) | more);
+            return FileOps::program(path);
+        };
+        QCOMPARE(made("hello.sh", "#!/bin/sh\n"), QVariantMap({{"kind", "script"}, {"runs", false}}));
+        QCOMPARE(made("hello", "#!/bin/sh\n", QFileDevice::ExeOwner), QVariantMap({{"kind", "script"}, {"runs", true}}));
+        // On a USB stick every file is marked executable.
+        QVERIFY(made("photo.jpg", "\xff\xd8\xff\xe0 not a program", QFileDevice::ExeOwner).isEmpty());
+        QVERIFY(made("empty", "", QFileDevice::ExeOwner).isEmpty());
+        QCOMPARE(FileOps::program(QCoreApplication::applicationFilePath()).value("kind").toString(), QString("binary"));
+
+        QFile self(QCoreApplication::applicationFilePath());
+        QVERIFY(self.open(QIODevice::ReadOnly));
+        QByteArray image = self.read(4096);
+        // The same start without a loader named is a shared library's.
+        QByteArray library = image;
+        library[16] = 3; // ET_DYN
+        library[56] = 0; // no program headers
+        library[57] = 0;
+        QVERIFY(made("libthing.so", library, QFileDevice::ExeOwner).isEmpty());
+        image.replace(8, 3, "AI\x02");
+        QCOMPARE(made("Thing.AppImage", image).value("kind").toString(), QString("app"));
+
+        const QString pipe = dir.filePath("pipe");
+        QCOMPARE(::mkfifo(QFile::encodeName(pipe).constData(), 0700), 0);
+        QVERIFY(FileOps::program(pipe).isEmpty());
+        QVERIFY(FileOps::program(dir.path()).isEmpty());
+    }
+
+    void programsRunOnceAllowed()
     {
         QTemporaryDir dir;
         const QString script = dir.filePath("hello.sh");
@@ -978,31 +1013,42 @@ private slots:
         FileOps ops;
         QSignalSpy failed(&ops, &FileOps::failed);
 
-        // Not executable, so nothing runs and the failure says why.
-        ops.runFile(script);
+        // A download isn't allowed to run, so it doesn't until that is said.
+        ops.run(script, false);
         QCOMPARE(failed.count(), 1);
-        QVERIFY(failed.at(0).at(0).toString().contains("isn't executable"));
-        QVERIFY(!QFile::exists(dir.filePath("ran.txt")));
+        QVERIFY(failed.at(0).at(0).toString().contains("isn't allowed to run"));
+        QVERIFY(!QFileInfo(script).isExecutable());
 
-        // Made executable, it runs in its own folder.
-        ops.setExecutable({script}, true);
-        ops.runFile(script);
+        ops.run(script, false, true);
         QTRY_VERIFY(QFile::exists(dir.filePath("ran.txt")));
+        QVERIFY(QFileInfo(script).isExecutable());
         QCOMPARE(failed.count(), 1);
 
-        // In a terminal, xdg-terminal-exec is asked to hold the window open.
+        // With no window to show it, one that fails at once is said here.
+        const QString broken = dir.filePath("broken.sh");
+        write(broken, "#!/bin/sh\nexit 3\n");
+        ops.run(broken, false, true);
+        QTRY_COMPARE(failed.count(), 2);
+        QVERIFY(failed.at(1).at(0).toString().contains("broken.sh stopped with an error"));
+        const QString homeless = dir.filePath("homeless.sh");
+        write(homeless, "#!/nowhere/sh\n");
+        ops.run(homeless, false, true);
+        QTRY_COMPARE(failed.count(), 3);
+
+        // In a terminal the window stays, with how it ended, until Enter.
         const QString bin = dir.filePath("bin");
         QVERIFY(QDir().mkpath(bin));
         const QString stub = bin + "/xdg-terminal-exec";
-        write(stub, ("#!/bin/sh\nprintf '%s\\n' \"$@\" > \"" + dir.filePath("term-args") + "\"\n").toUtf8());
+        write(stub, ("#!/bin/sh\nPATH=/usr/bin:/bin\nwhile [ \"$1\" != -- ]; do shift; done; shift\necho | \"$@\" > \""
+                     + dir.filePath("said") + ".new\"\nmv \"" + dir.filePath("said") + ".new\" \"" + dir.filePath("said") + "\"\n").toUtf8());
         QVERIFY(QFile(stub).setPermissions(QFileDevice::WriteOwner | QFileDevice::ExeOwner | QFileDevice::ReadOwner));
         const auto path = pathAt(bin);
-        ops.runFileInTerminal(script);
-        QTRY_VERIFY(QFile::exists(dir.filePath("term-args")));
-        QFile args(dir.filePath("term-args"));
-        QVERIFY(args.open(QIODevice::ReadOnly));
-        QCOMPARE(QString::fromUtf8(args.readAll()).split('\n', Qt::SkipEmptyParts),
-                 QStringList({"--dir=" + dir.path(), "--hold", "--", script}));
+        ops.run(broken, true);
+        QTRY_VERIFY(QFile::exists(dir.filePath("said")));
+        QFile said(dir.filePath("said"));
+        QVERIFY(said.open(QIODevice::ReadOnly));
+        QCOMPARE(QString::fromUtf8(said.readAll()).trimmed(), QString("Stopped with error 3. Press Enter to close."));
+        QCOMPARE(failed.count(), 3);
     }
 
     // Copies and moves asked for while one is under way wait their turn,

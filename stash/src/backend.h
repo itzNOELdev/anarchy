@@ -176,6 +176,8 @@ public:
     static QString serverAddress(const QString &text, QString *problem = nullptr);
 
 signals:
+    // A program to run, which the window asks about first if it's new.
+    void runRequested(const QString &path);
     void sortsChanged();
     void pathChanged();
     void placeChanged();

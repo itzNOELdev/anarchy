@@ -104,6 +104,21 @@ FocusScope {
         openDialog("RenameDialog.qml", d => d.openNewFolder(folder))
     }
     function openConfirm(heading, body, button, onConfirm, erases) { openDialog("ConfirmDialog.qml", d => d.ask(heading, body, button, onConfirm, erases)) }
+    // Running a program, in a terminal unless it's an app with a window. One
+    // not allowed to run yet, as a download isn't, is asked about first.
+    function openRun(path, inTerminal) {
+        const program = fileOps.program(path)
+        const terminal = inTerminal === undefined ? program.kind !== "app" : inTerminal
+        if (program.kind === undefined || program.runs)
+            fileOps.run(path, terminal)
+        else
+            openDialog("ConfirmDialog.qml", d => {
+                d.ask(qsTr("Run “%1”?").arg(path.slice(path.lastIndexOf("/") + 1)),
+                      qsTr("It hasn't been allowed to run on this computer yet. A program can read and change all your files, so only run it if you trust where it came from."),
+                      qsTr("Allow and Run"), () => fileOps.run(path, terminal, true))
+                d.preferCancel()
+            })
+    }
     function openFormat(disk) { openDialog("FormatDialog.qml", d => d.open(disk)) }
     // Other Application… in an item's Open With menu.
     function openOpenWith(path, mime) { openDialog("OpenWithDialog.qml", d => d.open(path, mime)) }
@@ -310,6 +325,7 @@ FocusScope {
 
     Connections {
         target: backend
+        function onRunRequested(path) { pane.openRun(path) }
         function onPathChanged() {
             if (dialogLoader.item && dialogLoader.item.creating)
                 dialogLoader.item.close()
@@ -475,6 +491,7 @@ FocusScope {
         function onEmptyTrashRequested() { pane.emptyTrash() }
         function onPinRequested(path) { pane.togglePin(path) }
         function onBurnRequested(path, drive) { pane.confirmBurn(path, drive) }
+        function onRunRequested(path, inTerminal) { pane.openRun(path, inTerminal) }
         function onOpenWithRequested(path, mime) { pane.openOpenWith(path, mime) }
     }
 

@@ -29,6 +29,8 @@ StashDialog {
         else
             confirmButton.forceActiveFocus()
     }
+    // For a question Return may have opened: a second one would answer it.
+    function preferCancel() { cancelButton.forceActiveFocus() }
     function close() { up = false; onConfirm = null }
     function accept() {
         const run = onConfirm

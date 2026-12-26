@@ -1,13 +1,12 @@
 import QtQuick
 
-// The right-click menu. On an item: Open, Open With (each app that can,
-// terminal and running entries, and any other that takes a file or a
-// folder), Preview, Rename, Duplicate,
-// Copy, Cut, Paste Into, Copy Path, Compress, Extract (for archives), Make
-// Executable (for one's own files), Burn (for disk images), plugins' own
-// actions for it, Share (whatever plugins offer for it), Pin, Terminal,
-// Trash. On empty space: Undo, Paste, New Folder,
-// Copy Path, Terminal, hidden files. In the trash: Restore, Empty Trash and
+// The right-click menu. On an item: Open, Run (for programs), Open With
+// (each app that can, and any other that takes a file or a folder), Preview,
+// Rename, Duplicate, Copy, Cut, Paste Into, Copy Path, Compress, Extract
+// (for archives), Make Executable (for one's own files), Burn (for disk
+// images), plugins' own actions for it, Share (whatever plugins offer for
+// it), Pin, Terminal, Trash. On empty space: Undo, Paste, New Folder, Copy
+// Path, Terminal, hidden files. In the trash: Restore, Empty Trash and
 // Delete…, without the entries that change files or plugins' actions. On a
 // plugin's item: Open, and nothing for files. Entries show their keys, so
 // the menu also teaches the shortcuts.
@@ -28,6 +27,8 @@ StashMenu {
     // A file, and its type (empty when the menu didn't read one), to open
     // in an app other than those that say they can.
     signal openWithRequested(string path, string mime)
+    // A program, and whether to run it in a terminal.
+    signal runRequested(string path, bool inTerminal)
     // A disk image, and the drive (from fileOps.burnTargets) to burn it to.
     signal burnRequested(string path, var drive)
     // In the trash the menu is about getting things back, or letting go.
@@ -66,17 +67,12 @@ StashMenu {
     // whether they all run now, asked as the menu opens.
     property bool canRun: false
     property bool runs: false
-    // Open With's terminal and running entries: a terminal in a file's
-    // folder, and running an executable itself (in a terminal, or plain).
-    // A folder already has Open Terminal Here in the menu itself, and
-    // terminals say they open nothing, so they stand here as plain entries
-    // rather than as apps. Running is only offered once a file runs.
-    readonly property bool canOpenInTerminal: forItem && forFiles && !forFolder && !trashView
-    readonly property bool canRunFile: canRun && runs && !forFolder
-    // The folder a file's terminal entries work in.
-    readonly property string targetFolder: !forItem ? folder
-        : forFolder ? target.path
-        : target.path.slice(0, target.path.lastIndexOf("/")) || "/"
+    // What the item is as a program, asked as the menu opens: its first entry
+    // runs it the way that suits it, an app on its own and anything else in a
+    // terminal, where what it prints shows. Open With has the other way.
+    property var program: ({})
+    readonly property bool isProgram: program.kind !== undefined
+    readonly property bool runsAlone: program.kind === "app"
 
     // Opens at the pointer (`at`, in the window), or (from the keyboard,
     // Alt+Return) beside the item it's about. When opened via Shift+F10,
@@ -102,6 +98,7 @@ StashMenu {
         burnTargets = canBurn ? fileOps.burnTargets(target.path) : []
         canRun = forItem && forFiles && !trashView && fileOps.canSetExecutable(paths)
         runs = canRun && fileOps.executable(paths)
+        program = forItem && forFiles && !forFolder && !forSelection && !trashView ? fileOps.program(target.path) : ({})
         // Submenus (Open With, Share, Burn) show only when they apply.
         // Menu makes their entries itself, so they're set here rather than
         // bound where they're declared. A plugin's own submenus are made
@@ -137,7 +134,9 @@ StashMenu {
         onTriggered: fileMenu.emptyTrashRequested()
     }
     StashMenuItem {
-        shown: fileMenu.forItem && fileMenu.targetMime !== "inode/symlink"
+        // Return runs a program nothing opens, and Run below says so.
+        readonly property bool runs: fileMenu.isProgram && !app
+        shown: fileMenu.forItem && fileMenu.targetMime !== "inode/symlink" && !runs
         // Names the app it opens in: "Open with Plain".
         readonly property string app: fileMenu.forItem && !fileMenu.forFolder ? fileOps.defaultAppName(fileMenu.targetMime) : ""
         //: %1 is the name of the app the file opens in, like "Plain".
@@ -145,6 +144,12 @@ StashMenu {
               : app ? qsTr("Open With %1").arg(app) : qsTr("Open")
         keys: "⏎"
         onTriggered: backend.open(fileMenu.target.path)
+    }
+    StashMenuItem {
+        shown: fileMenu.isProgram
+        text: fileMenu.runsAlone ? qsTr("Run") : qsTr("Run in Terminal")
+        keys: fileMenu.isProgram && !fileOps.defaultAppName(fileMenu.targetMime) ? "⏎" : ""
+        onTriggered: fileMenu.runRequested(fileMenu.target.path, !fileMenu.runsAlone)
     }
     // Every app that says it can open this type, the default first.
     StashMenu {
@@ -160,26 +165,15 @@ StashMenu {
             onObjectAdded: (index, object) => openWithMenu.insertItem(index, object)
             onObjectRemoved: (index, object) => openWithMenu.removeItem(object)
         }
-        // Terminal and running entries, then the rest of what's installed,
+        // The other way to run a program, then the rest of what's installed,
         // for a type an app doesn't claim but can still read, or one no app
         // claims at all.
         MenuLine { shown: fileMenu.apps.length > 0 }
         StashMenuItem {
-            shown: fileMenu.canOpenInTerminal
-            text: qsTr("Open in Terminal")
-            onTriggered: fileOps.openTerminal(fileMenu.targetFolder)
+            shown: fileMenu.isProgram
+            text: fileMenu.runsAlone ? qsTr("Run in Terminal") : qsTr("Run Without a Terminal")
+            onTriggered: fileMenu.runRequested(fileMenu.target.path, fileMenu.runsAlone)
         }
-        StashMenuItem {
-            shown: fileMenu.canRunFile
-            text: qsTr("Run in Terminal")
-            onTriggered: fileOps.runFileInTerminal(fileMenu.target.path)
-        }
-        StashMenuItem {
-            shown: fileMenu.canRunFile
-            text: qsTr("Run")
-            onTriggered: fileOps.runFile(fileMenu.target.path)
-        }
-        MenuLine { shown: fileMenu.canOpenInTerminal || fileMenu.canRunFile }
         StashMenuItem {
             text: qsTr("Other Application…")
             onTriggered: fileMenu.openWithRequested(fileMenu.target.path, fileMenu.targetMime)
@@ -353,12 +347,13 @@ StashMenu {
         onObjectAdded: (index, object) => shareMenu.addMenu(object)
         onObjectRemoved: (index, object) => shareMenu.removeMenu(object)
     }
-    // On empty space, only where the folder shown is one to work in.
+    // In a folder, or in the one a file or the empty space is in, where that
+    // is one to work in.
     StashMenuItem {
-        shown: !fileMenu.trashView && (fileMenu.forItem ? fileMenu.forFolder && fileMenu.forFiles
-                                                       : fileMenu.folder.startsWith("/"))
+        shown: !fileMenu.trashView && (fileMenu.forItem ? fileMenu.forFiles : fileMenu.folder.startsWith("/"))
         text: qsTr("Open Terminal Here")
-        onTriggered: fileOps.openTerminal(fileMenu.forItem ? fileMenu.target.path : fileMenu.folder)
+        onTriggered: fileOps.openTerminal(!fileMenu.forItem ? fileMenu.folder : fileMenu.forFolder ? fileMenu.target.path
+                                          : fileMenu.target.path.slice(0, fileMenu.target.path.lastIndexOf("/")) || "/")
     }
     StashMenuItem {
         shown: !fileMenu.forItem

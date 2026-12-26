@@ -420,6 +420,12 @@ void Backend::open(const QString &path) {
         m_fileOps->extract({path});
         return;
     }
+    // A program nothing opens is run instead: an AppImage, a downloaded
+    // binary. A script opens in the editor.
+    if (!FileOps::program(path).isEmpty() && FileOps::defaultAppFor(path).isEmpty()) {
+        emit runRequested(path);
+        return;
+    }
     // The desktop's default app for the type, or for the nearest type it
     // belongs to.
     if (const QString problem = FileOps::openInDefaultApp(path); !problem.isEmpty())

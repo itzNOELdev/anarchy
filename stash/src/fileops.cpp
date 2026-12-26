@@ -6,6 +6,7 @@
 
 #include <QClipboard>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QEventLoopLocker>
 #include <QFileInfo>
 #include <QFutureWatcher>
@@ -13,7 +14,9 @@
 #include <QLocale>
 #include <QMimeData>
 #include <QMimeDatabase>
+#include <QPointer>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QSet>
 #include <QStorageInfo>
 #include <QStandardPaths>
@@ -26,6 +29,7 @@
 #include <cstdio>
 #include <cstring>
 #include <dirent.h>
+#include <elf.h>
 #include <fcntl.h>
 #include <optional>
 #include <poll.h>
@@ -2908,35 +2912,116 @@ void FileOps::openTerminal(const QString &folder) {
         emit failed(tr("Couldn't start a terminal: xdg-terminal-exec isn't installed."));
 }
 
-void FileOps::runFile(const QString &path) {
-    if (const QString problem = linkProblem(path); !problem.isEmpty()) {
-        emit failed(problem);
-        return;
+// The start of a program: an ELF executable, which an AppImage is too, with a
+// mark of its own; or a script, which names its interpreter after #!. A shared
+// library is an ELF file as well, one that names no loader to start it with.
+static QString programKind(const QString &path) {
+    // Opened without waiting: a named pipe would hold the window up.
+    const int fd = ::open(QFile::encodeName(path).constData(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0)
+        return {};
+    const auto close = qScopeGuard([fd] { ::close(fd); });
+    struct stat st;
+    if (::fstat(fd, &st) != 0 || !S_ISREG(st.st_mode))
+        return {};
+    char head[4096];
+    const ssize_t got = ::pread(fd, head, sizeof head, 0);
+    if (got >= 2 && head[0] == '#' && head[1] == '!')
+        return "script";
+    if (got < ssize_t(sizeof(Elf64_Ehdr)) || std::memcmp(head, ELFMAG, SELFMAG) != 0)
+        return {};
+    if (std::memcmp(head + 8, "AI", 2) == 0 && (head[10] == 1 || head[10] == 2))
+        return "app";
+    Elf64_Ehdr elf;
+    std::memcpy(&elf, head, sizeof elf);
+    if (elf.e_type == ET_EXEC)
+        return "binary";
+    if (elf.e_type != ET_DYN || elf.e_ident[EI_CLASS] != ELFCLASS64 || elf.e_phentsize != sizeof(Elf64_Phdr))
+        return {};
+    for (int i = 0; i < elf.e_phnum; ++i) {
+        const quint64 at = elf.e_phoff + quint64(i) * sizeof(Elf64_Phdr);
+        if (at + sizeof(Elf64_Phdr) > quint64(got))
+            break;
+        Elf64_Phdr part;
+        std::memcpy(&part, head + at, sizeof part);
+        if (part.p_type == PT_INTERP)
+            return "binary";
     }
-    const QFileInfo info(path);
-    if (info.isDir() || !info.isExecutable()) {
-        emit failed(tr("Couldn't run %1: it isn't executable.").arg(info.fileName()));
-        return;
-    }
-    if (!QProcess::startDetached(path, {}, info.absolutePath()))
-        emit failed(tr("Couldn't run %1.").arg(info.fileName()));
+    return {};
 }
 
-void FileOps::runFileInTerminal(const QString &path) {
+QVariantMap FileOps::program(const QString &path) {
+    const QString kind = programKind(path);
+    if (kind.isEmpty())
+        return {};
+    const bool runs = ::access(QFile::encodeName(path).constData(), X_OK) == 0;
+    struct stat st;
+    // One that may not run yet can only be allowed to by its owner.
+    if (!runs && !ownFile(path, &st))
+        return {};
+    return {{"kind", kind}, {"runs", runs}};
+}
+
+void FileOps::run(const QString &path, bool inTerminal, bool allow) {
     if (const QString problem = linkProblem(path); !problem.isEmpty()) {
         emit failed(problem);
         return;
     }
     const QFileInfo info(path);
-    if (info.isDir() || !info.isExecutable()) {
-        emit failed(tr("Couldn't run %1: it isn't executable.").arg(info.fileName()));
+    const QString name = info.fileName();
+    if (programKind(path).isEmpty()) {
+        emit failed(tr("Couldn't run %1: it isn't a program.").arg(name));
         return;
     }
-    // --hold keeps the terminal (where it honours it) after the program
-    // ends, so a failure that prints and exits stays readable.
-    const QStringList args{"--dir=" + info.absolutePath(), "--hold", "--", path};
-    if (!QProcess::startDetached("xdg-terminal-exec", args, info.absolutePath()))
-        emit failed(tr("Couldn't start a terminal: xdg-terminal-exec isn't installed."));
+    const QByteArray file = QFile::encodeName(path);
+    if (::access(file.constData(), X_OK) != 0) {
+        struct stat st;
+        if (!allow || !ownFile(path, &st) || ::chmod(file.constData(), (st.st_mode & 07777) | S_IXUSR) != 0
+            || ::access(file.constData(), X_OK) != 0) {
+            emit failed(tr("Couldn't run %1: it isn't allowed to run where it is.").arg(name));
+            return;
+        }
+        emit modesChanged({path});
+    }
+    if (inTerminal) {
+        // The window stays until Enter, so what the program printed can be
+        // read. Not every terminal can hold its window itself, so a shell
+        // waits in it, past a Ctrl+C meant for the program.
+        static const QString hold = "trap : INT; \"$1\"; code=$?; trap - INT; echo; "
+                                    "if [ $code = 0 ]; then echo \"$2\"; else printf \"$3\\n\" $code; fi; read -r _";
+        const QStringList args{"--dir=" + info.absolutePath(), "--title=" + name, "--", "sh", "-c", hold, "sh", path,
+                               tr("Finished. Press Enter to close."), tr("Stopped with error %1. Press Enter to close.").arg("%s")};
+        if (!QProcess::startDetached("xdg-terminal-exec", args, info.absolutePath()))
+            emit failed(tr("Couldn't start a terminal: xdg-terminal-exec isn't installed."));
+        return;
+    }
+    // Not a child of anything here: the program goes on when Stash quits, and
+    // is let go of when it ends. One that fails at once says so, since there
+    // is no window to show why nothing came up.
+    auto *process = new QProcess;
+    process->setProgram(path);
+    process->setWorkingDirectory(info.absolutePath());
+    process->setStandardInputFile(QProcess::nullDevice());
+    process->setStandardOutputFile(QProcess::nullDevice());
+    process->setStandardErrorFile(QProcess::nullDevice());
+    process->setChildProcessModifier([] { ::setsid(); });
+    QElapsedTimer since;
+    since.start();
+    QPointer<FileOps> self(this);
+    connect(process, &QProcess::errorOccurred, process, [=](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        if (self)
+            emit self->failed(tr("Couldn't run %1: %2").arg(name, process->errorString()));
+        process->deleteLater();
+    });
+    connect(process, &QProcess::finished, process, [=](int code, QProcess::ExitStatus status) {
+        constexpr int atOnce = 5000;
+        if (self && (code != 0 || status == QProcess::CrashExit) && since.elapsed() < atOnce)
+            emit self->failed(tr("%1 stopped with an error. Run it in a terminal to see why.").arg(name));
+        process->deleteLater();
+    });
+    process->start();
 }
 
 QVariantMap FileOps::driveAt(const QString &root) const {

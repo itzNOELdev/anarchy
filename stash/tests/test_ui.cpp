@@ -1769,7 +1769,7 @@ private slots:
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("translator", QVariantMap{{"dateLocale", ""}});
-        engine.evaluate("var runState = false; var entryCalls = []");
+        engine.evaluate("var runState = false; var programState = {}");
         const QJSValue fileOps = engine.evaluate(R"(({
             inTrash: () => false,
             appsFor: (path, mime) => mime === "text/plain"
@@ -1778,10 +1778,9 @@ private slots:
             undoName: "",
             canPaste: false, shiftHeld: () => false, canBurn: () => false,
             burnTargets: () => [], canSetExecutable: () => runState, executable: () => runState,
+            program: () => programState,
             canExtract: () => false, openWith: () => {}, defaultAppName: () => "", open: () => {},
-            openTerminal: p => entryCalls.push(["terminal", p]),
-            runFile: p => entryCalls.push(["run", p]),
-            runFileInTerminal: p => entryCalls.push(["run-terminal", p])
+            openTerminal: () => {}
         }))");
         const QJSValue backend = engine.evaluate("({ path: '/home/x', details: {}, folder: { showHidden: false } })");
         const QJSValue plugins = engine.evaluate("({ actionsFor: () => [] })");
@@ -1797,18 +1796,27 @@ private slots:
             Window {
                 width: 800; height: 600; visible: true
                 property var asked: []
+                property var ran: []
                 FileMenu { id: menu }
                 Connections {
                     target: menu
                     function onOpenWithRequested(path, mime) { asked = [path, mime] }
+                    function onRunRequested(path, inTerminal) { ran = ran.concat([[path, inTerminal]]) }
                 }
                 function other(target) {
                     menu.show(target, target.path.replace(/\/[^\/]*$/, ''))
                     let found = null
+                    const first = []
+                    for (let i = 0; i < menu.count && first.length < 2; ++i)
+                        if (menu.itemAt(i) && menu.itemAt(i).shown && menu.itemAt(i).text)
+                            first.push(menu.itemAt(i).text)
+                    for (let i = 0; target.triggerRun && i < menu.count; ++i)
+                        if (menu.itemAt(i) && menu.itemAt(i).shown && /^Run/.test(menu.itemAt(i).text))
+                            menu.itemAt(i).triggered()
                     for (let i = 0; i < menu.count; ++i) {
                         const entry = menu.itemAt(i)
                         if (entry && entry.subMenu && entry.subMenu.title === "Open With") {
-                            found = { shown: entry.shown, items: [] }
+                            found = { shown: entry.shown, items: [], first: first }
                             for (let j = 0; j < entry.subMenu.count; ++j) {
                                 const sub = entry.subMenu.itemAt(j)
                                 if (sub && sub.shown)
@@ -1820,7 +1828,7 @@ private slots:
                                         entry.subMenu.itemAt(j).triggered()
                             if (target.triggerRun)
                                 for (let j = 0; j < entry.subMenu.count; ++j)
-                                    if (entry.subMenu.itemAt(j).text === "Run")
+                                    if (/^Run/.test(entry.subMenu.itemAt(j).text))
                                         entry.subMenu.itemAt(j).triggered()
                         }
                     }
@@ -1835,8 +1843,8 @@ private slots:
         QVERIFY(window);
         QVERIFY(QTest::qWaitForWindowExposed(window));
         const auto other = [&](const QString &path, bool isDir, const QString &mime, bool trigger,
-                               bool run = false, bool triggerRun = false) {
-            engine.evaluate(run ? "runState = true" : "runState = false");
+                               const QString &kind = {}, bool triggerRun = false) {
+            engine.evaluate(kind.isEmpty() ? QString("programState = {}") : QString("programState = { kind: '%1', runs: true }").arg(kind));
             QVariant found;
             const QVariant target = QVariantMap{{"path", path}, {"name", QFileInfo(path).fileName()},
                                                 {"isDir", isDir}, {"mime", mime}, {"trigger", trigger},
@@ -1845,22 +1853,25 @@ private slots:
             return found.toMap();
         };
 
-        // File with claiming apps: apps appear above the separator, then the
-        // terminal entry (a file does not run, so no Run), then Other Application….
+        // File with claiming apps: apps appear above the separator, then
+        // Other Application….
         const QVariantMap textFound = other("/home/x/notes.txt", false, "text/plain", false);
         QVERIFY(textFound.value("shown").toBool());
-        QCOMPARE(textFound.value("items").toStringList(),
-                 QStringList({"Alpha (default)", "Beta", "", "Open in Terminal", "", "Other Application…"}));
+        QCOMPARE(textFound.value("items").toStringList(), QStringList({"Alpha (default)", "Beta", "", "Other Application…"}));
 
-        // An executable file also runs, in a terminal or plain; Run calls it.
-        const QVariantMap exeFound = other("/home/x/run.sh", false, "text/plain", false, true);
-        QCOMPARE(exeFound.value("items").toStringList(),
-                 QStringList({"Alpha (default)", "Beta", "", "Open in Terminal", "Run in Terminal", "Run", "",
-                              "Other Application…"}));
-        other("/home/x/run.sh", false, "text/plain", false, true, true);
-        const QVariantList calls = engine.evaluate("entryCalls").toVariant().toList();
-        QCOMPARE(calls.size(), 1);
-        QCOMPARE(calls.first().toList(), QVariantList({QString("run"), QString("/home/x/run.sh")}));
+        // A script runs in a terminal from the menu itself, and without one
+        // from Open With.
+        const QVariantMap script = other("/home/x/run.sh", false, "text/plain", false, "script", true);
+        QCOMPARE(script.value("items").toStringList(),
+                 QStringList({"Alpha (default)", "Beta", "", "Run Without a Terminal", "Other Application…"}));
+        // An AppImage is the other way round, and as nothing opens it, Run
+        // stands in Open's place.
+        const QVariantMap app = other("/home/x/Thing.AppImage", false, "application/vnd.appimage", false, "app", true);
+        QCOMPARE(app.value("first").toStringList(), QStringList({"Run", "Open With"}));
+        QCOMPARE(app.value("items").toStringList(), QStringList({"Run in Terminal", "Other Application…"}));
+        QCOMPARE(root->property("ran").toList(),
+                 QVariantList({QVariantList{"/home/x/run.sh", true}, QVariantList{"/home/x/run.sh", false},
+                               QVariantList{"/home/x/Thing.AppImage", false}, QVariantList{"/home/x/Thing.AppImage", true}}));
 
         // Folder with no claiming apps: separator stays hidden and Other Application… is offered.
         const QVariantMap dirFound = other("/home/x/project", true, "inode/directory", false);
@@ -4354,6 +4365,7 @@ private slots:
                     function inTrash() { return false }
                     function shiftHeld() { return false }
                     function canExtract() { return false }
+                    function program() { return ({}) }
                     function canBurn() { return false }
                     function burnTargets() { return [] }
                     function canSetExecutable() { return false }
@@ -4865,6 +4877,7 @@ private slots:
                     function inTrash(p) { return realFileOps.inTrash(p) }
                     function appsFor(p, m) { return realFileOps.appsFor(p, m) }
                     function canExtract(ps) { return realFileOps.canExtract(ps) }
+                    function program() { return ({}) }
                     function canBurn(p) { return realFileOps.canBurn(p) }
                     function burnTargets(p) { return realFileOps.burnTargets(p) }
                     function canSetExecutable(ps) { return realFileOps.canSetExecutable(ps) }
@@ -4978,6 +4991,7 @@ private slots:
                     function inTrash(p) { return false }
                     function appsFor(p, m) { return [] }
                     function canExtract(ps) { return false }
+                    function program() { return ({}) }
                     function canBurn(p) { return false }
                     function burnTargets(p) { return [] }
                     function canSetExecutable(ps) { return false }
