@@ -2582,6 +2582,7 @@ QString FileOps::anarchyEditor() {
     // before a command of that name, the others when there is no command.
     static const QHash<QString, QString> flatpaks{{"code", "com.visualstudio.code"},
                                                   {"cursor", "co.anysphere.cursor"},
+                                                  {"codium", "com.vscodium.codium"},
                                                   {"rscode", "com.rokartur.rscode"},
                                                   {"zeditor", "dev.zed.Zed"},
                                                   {"subl", "com.sublimehq.SublimeText"},

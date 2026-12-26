@@ -207,8 +207,9 @@ set_theme() {
     if [[ $extension =~ ^[a-zA-Z0-9._-]+$ ]] &&
       ! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
       run_editor "$editor_cmd" --install-extension "$extension" >/dev/null 2>&1
-      # RSCode installs from Open VSX, which half of these extensions aren't on.
-      if [[ $editor_cmd == flatpak:com.rokartur.rscode ]] && ! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
+      # RSCode and VSCodium install from Open VSX, which half of these
+      # extensions aren't on.
+      if [[ $editor_cmd =~ (rscode|codium)$ ]] && ! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
         use_generated=true
       fi
     fi
@@ -252,7 +253,11 @@ if ! anarchy-toggle-enabled skip-vscode-theme-changes; then
   fi
 fi
 if ! anarchy-toggle-enabled skip-codium-theme-changes; then
-  set_theme "codium" "$HOME/.config/VSCodium/User/settings.json" "$HOME/.vscode-oss/extensions"
+  if anarchy-cmd-present codium; then
+    set_theme "codium" "$HOME/.config/VSCodium/User/settings.json" "$HOME/.vscode-oss/extensions"
+  else
+    set_theme "flatpak:com.vscodium.codium" "$HOME/.var/app/com.vscodium.codium/config/VSCodium/User/settings.json" "$HOME/.var/app/com.vscodium.codium/data/codium/extensions"
+  fi
 fi
 if ! anarchy-toggle-enabled skip-rscode-theme-changes; then
   set_theme "flatpak:com.rokartur.rscode" "$HOME/.rscode/User/settings.json" "$HOME/.rscode/extensions"

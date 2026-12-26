@@ -491,7 +491,7 @@ QVariant Store::listAnarchy(const QString &name) {
         struct App { QString name, command, flatpak; };
         static const QList<App> apps{
             {"code", "code", "com.visualstudio.code"},
-            {"cursor", "cursor", "co.anysphere.cursor"}, {"codium", "codium", ""},
+            {"cursor", "cursor", "co.anysphere.cursor"}, {"codium", "codium", "com.vscodium.codium"},
             {"rscode", "", "com.rokartur.rscode"}, {"zed", "zeditor", "dev.zed.Zed"},
             {"sublime", "subl", "com.sublimehq.SublimeText"}, {"firefox", "", "org.mozilla.firefox"},
             {"zen", "", "app.zen_browser.zen"}, {"herdr", "herdr", ""}};

@@ -96,6 +96,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | DingTalk | Flatpak `com.dingtalk.DingTalk` *verify* |
 | Notion | No official Linux app; web app *(project owner)* |
 | Grok Build (formerly Cursor) | Flatpak `co.anysphere.cursor` from FlatPark |
+| VSCodium | Flatpak `com.vscodium.codium` |
 | RSCode | Flatpak `com.rokartur.rscode` from FlatPark |
 | DaVinci Resolve, Resolve Studio | Flatpak `com.blackmagic.Resolve`, `com.blackmagic.ResolveStudio` from FlatPark; an installer that fetches Resolve from Blackmagic on first launch |
 | T3 Code | Flatpak `com.t3tools.t3code` from FlatPark |

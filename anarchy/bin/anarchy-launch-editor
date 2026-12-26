@@ -36,6 +36,11 @@ code)
     flatpak_app_id="com.visualstudio.code"
   fi
   ;;
+codium)
+  if anarchy-cmd-missing codium; then
+    flatpak_app_id="com.vscodium.codium"
+  fi
+  ;;
 cursor)
   # The Cursor agent can put a `cursor` of its own on PATH, so the app's
   # Flatpak comes first.

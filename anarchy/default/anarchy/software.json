@@ -76,6 +76,15 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "vscodium",
+    "name": "VSCodium",
+    "manager": "flatpak",
+    "ref": "com.vscodium.codium",
+    "setup": ["anarchy-provision-flatpak-editors", "vscodium"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "cursor",
     "name": "Grok Build",
     "manager": "flatpak",

@@ -217,7 +217,7 @@ const QHash<QString, QString> kBrowserFlatpaks{
 // Editors anarchy-launch-editor also finds as Flatpaks when no native
 // command is there.
 const QHash<QString, QString> kEditorFlatpaks{
-    {"code", "com.visualstudio.code"}, {"cursor", "co.anysphere.cursor"}, {"rscode", "com.rokartur.rscode"}, {"zed", "dev.zed.Zed"},
+    {"code", "com.visualstudio.code"}, {"codium", "com.vscodium.codium"}, {"cursor", "co.anysphere.cursor"}, {"rscode", "com.rokartur.rscode"}, {"zed", "dev.zed.Zed"},
     {"sublime", "com.sublimehq.SublimeText"}, {"emacs", "org.gnu.emacs"}};
 } // namespace
 
@@ -242,7 +242,7 @@ QVariant Store::listDefaultApps() {
                      {"firefox", "firefox"}, {"zen", "zen-browser"}, {"ladybird", "ladybird"}}},
         {"terminal", {{"foot", "foot"}, {"ghostty", "ghostty"}, {"kitty", "kitty"}}},
         {"files", {{"stash", "stash"}, {"yazi", "yazi"}}},
-        {"editor", {{"nvim", "nvim"}, {"code", "code"}, {"cursor", "cursor"}, {"rscode", "rscode"}, {"zed", "zeditor"},
+        {"editor", {{"nvim", "nvim"}, {"code", "code"}, {"codium", "codium"}, {"cursor", "cursor"}, {"rscode", "rscode"}, {"zed", "zeditor"},
                     {"sublime", "subl"}, {"helix", "helix"}, {"vim", "vim"}, {"emacs", "emacs"}}}};
     QVariantMap out;
     for (const auto &[kind, choices] : kinds) {

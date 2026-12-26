@@ -635,7 +635,7 @@ void Store::build() {
         [this] { return output("anarchy-default-terminal", {}); },
         [this](const QString &v) { return runOk("anarchy-default-terminal", {v}, 15000); }));
     add(commandSetting("general.editor", "general", "Text editor",
-        strings({"nvim", "code", "cursor", "rscode", "zed", "sublime", "helix", "vim", "emacs"}),
+        strings({"nvim", "code", "codium", "cursor", "rscode", "zed", "sublime", "helix", "vim", "emacs"}),
         [this] { return output("anarchy-default-editor", {}); },
         [this](const QString &v) { return runOk("anarchy-default-editor", {v}, 15000); }));
     add(commandSetting("general.files", "general", "File manager",
