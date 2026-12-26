@@ -235,7 +235,9 @@ Item {
     // Print Settings, use device icons like "printer" instead of app icons,
     // and the generic application-x-executable fallback PNG lives under
     // mimetypes (where Qt's Adwaita lookup otherwise picks the 16x16 PNG, and
-    // Adwaita's scalable SVG uses nested clipPaths that QtSvg misrenders).
+    // Adwaita's scalable SVG uses nested clipPaths that QtSvg misrenders). The
+    // dock's bin is Breeze's, as Adwaita's has the same fault: the shell runs
+    // without a Qt platform theme, so Qt has no icon theme to find one in.
     // Deduplicating in awk keeps SVG ahead of PNG, preserves XDG directory
     // precedence, prefers Adwaita/AdwaitaLegacy/hicolor over unrelated themes
     // within a directory, picks the largest PNG size, and avoids streaming
@@ -246,7 +248,7 @@ Item {
       'for d in "${xdg_dirs[@]}"; do [[ -n $d ]] && dirs+=("$d/icons"); done;',
       '{',
       '  for base in "${dirs[@]}"; do',
-      '    [[ -d $base ]] && find "$base" \\( \\( -path "*/apps/*" -o -path "*/devices/*" \\) \\( -name "*.svg" -o -name "*.png" \\) -o \\( -path "*/mimetypes/*" -name "application-x-executable.png" \\) \\) 2>/dev/null;',
+      '    [[ -d $base ]] && find "$base" \\( \\( -path "*/apps/*" -o -path "*/devices/*" \\) \\( -name "*.svg" -o -name "*.png" \\) -o \\( -path "*/mimetypes/*" -name "application-x-executable.png" \\) -o -path "*/breeze-dark/places/64/user-trash*.svg" \\) 2>/dev/null;',
       '    echo;',
       '  done;',
       '  find /usr/share/pixmaps -maxdepth 1 \\( -name "*.svg" -o -name "*.png" \\) 2>/dev/null;',

@@ -62,8 +62,8 @@ Item {
   // The icon set's own bin, or the system's in a set without one.
   function trashIcon() {
     var name = root.trashFull ? "trash-full" : "trash"
-    var drawn = root.appLibrary && root.appLibrary.iconIndex ? root.appLibrary.iconIndex["anarchy-" + name] : ""
-    return drawn ? root.appLibrary.iconSource("anarchy-" + name) : Quickshell.iconPath("user-" + name, true)
+    if (!root.appLibrary) return ""
+    return root.appLibrary.iconSource((root.appLibrary.iconIndex["anarchy-" + name] ? "anarchy-" : "user-") + name)
   }
 
   function openTrash() {
