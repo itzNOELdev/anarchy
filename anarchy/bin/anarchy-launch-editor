@@ -38,7 +38,7 @@ code)
   ;;
 subl)
   if anarchy-cmd-missing subl; then
-    flatpak_app_id="com.sublimetext.three"
+    flatpak_app_id="com.sublimehq.SublimeText"
   fi
   ;;
 emacs)

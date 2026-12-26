@@ -43,7 +43,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Emacs | Flatpak `org.gnu.emacs` (Omarchy's `omarchy-emacs` theme package becomes config shipped in the image) |
 | VS Code | Flatpak `com.visualstudio.code` (default, launch, theme and extensions are Flatpak-aware) |
 | Zed | Installer: `https://zed.dev/install.sh` |
-| Sublime Text | Flatpak `com.sublimetext.three` |
+| Sublime Text | Flatpak `com.sublimehq.SublimeText` |
 | Vim | mise `vim` |
 | Ghostty | Image |
 | Kitty | Installer: kitty's official installer into `~/.local/kitty.app` |

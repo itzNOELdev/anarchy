@@ -91,7 +91,7 @@
     "id": "sublime",
     "name": "Sublime Text",
     "manager": "flatpak",
-    "ref": "com.sublimetext.three",
+    "ref": "com.sublimehq.SublimeText",
     "setup": ["anarchy-theme-set-sublime"],
     "scope": "user",
     "operations": ["install", "remove", "update"]

@@ -39,7 +39,7 @@ if ! anarchy-toggle-enabled skip-sublime-theme-changes; then
   if anarchy-cmd-present subl; then
     set_theme "$HOME/.config/sublime-text"
   fi
-  if flatpak_app_installed com.sublimetext.three; then
-    set_theme "$HOME/.var/app/com.sublimetext.three/config/sublime-text"
+  if flatpak_app_installed com.sublimehq.SublimeText; then
+    set_theme "$HOME/.var/app/com.sublimehq.SublimeText/config/sublime-text"
   fi
 fi

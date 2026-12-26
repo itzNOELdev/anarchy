@@ -212,13 +212,13 @@ exit 1
 EOF3
 cat >"$SUBLIME_BIN/flatpak" <<'EOF3'
 #!/bin/bash
-[[ $1 == info && $3 == com.sublimetext.three ]]
+[[ $1 == info && $3 == com.sublimehq.SublimeText ]]
 EOF3
 chmod +x "$SUBLIME_BIN"/*
 PATH="$SUBLIME_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-sublime"
 grep -Fq '"color_scheme": "Packages/User/Anarchy.tmTheme"' \
-  "$TEST_HOME/.var/app/com.sublimetext.three/config/sublime-text/Packages/User/Preferences.sublime-settings" ||
+  "$TEST_HOME/.var/app/com.sublimehq.SublimeText/config/sublime-text/Packages/User/Preferences.sublime-settings" ||
   fail "Flatpak Sublime gets the theme inside its sandbox"
 pass "Sublime theme sync handles the Flatpak build"
 
