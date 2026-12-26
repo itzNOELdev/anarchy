@@ -165,6 +165,10 @@ PanelWindow {
   property bool dropPinned: false
   property real dragOffset: 0
   readonly property bool dragging: dragIndex >= 0
+  // How far a pinned app has been pulled off the dock, into the screen. Past a
+  // slot's depth, letting go takes it out of the dock.
+  property real dragOut: 0
+  readonly property bool removing: dragOut > slotSize
   // Off while a drop resets the slots: they snap to where the reorder puts
   // them rather than sliding back from where they stepped aside. Set before
   // the drag state changes, so the slots never see the reset animated.
@@ -347,6 +351,7 @@ PanelWindow {
     window.dragIndex = -1
     window.dropIndex = -1
     window.dragOffset = 0
+    window.dragOut = 0
   }
 
   // What the menu was about stays until it has faded out.
@@ -421,7 +426,9 @@ PanelWindow {
   implicitHeight: window.vertical ? 0 : window.gap + window.slotDepth + window.popupRoom
 
   mask: Region {
-    item: window.contentShown ? body : null
+    // An app being dragged can be pulled off the dock, and the pointer is lost
+    // where the window takes no input.
+    item: window.dragging ? window.contentItem : window.contentShown ? body : null
 
     Region { item: window.shown && window.autohide ? edgeTrigger : null }
     Region { item: window.menuOpen && menu.visible ? menu : null }
@@ -801,6 +808,11 @@ PanelWindow {
     readonly property var windows: modelData ? modelData.windows : []
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
     readonly property bool lifted: window.dragIndex === index
+    // It follows the pointer off the dock once it is clear of its slot.
+    readonly property real pulled: lifted ? Math.max(0, Math.min(window.popupRoom, window.dragOut) - window.slotSize / 2) : 0
+    readonly property point offset: window.vertical
+      ? Qt.point(window.position === "left" ? pulled : -pulled, displayedShift)
+      : Qt.point(displayedShift, window.position === "top" ? pulled : -pulled)
     property point pressPoint
     property bool dragged: false
     property real pulse: 1
@@ -840,10 +852,15 @@ PanelWindow {
       if (!(appSlot.mouse.pressedButtons & Qt.LeftButton)) return
       var point = appSlot.bodyPoint(event)
       var delta = window.vertical ? point.y - appSlot.pressPoint.y : point.x - appSlot.pressPoint.x
+      var inward = window.position === "bottom" ? appSlot.pressPoint.y - point.y
+        : window.position === "top" ? point.y - appSlot.pressPoint.y
+        : window.position === "left" ? point.x - appSlot.pressPoint.x
+        : appSlot.pressPoint.x - point.x
+      var out = appSlot.modelData && appSlot.modelData.pinned ? Math.max(0, inward) : 0
       // A press that wanders is a drag in the making, not a click.
       if (Math.hypot(point.x - appSlot.pressPoint.x, point.y - appSlot.pressPoint.y) > Style.space(4)) appSlot.dragged = true
       if (!window.dragging) {
-        if (Math.abs(delta) < Style.space(6)) return
+        if (Math.max(Math.abs(delta), out) < Style.space(6)) return
         window.closeMenu()
         // The landing slot first: with the dragged slot set and no landing
         // slot yet, every slot before it would count as in between and step
@@ -854,6 +871,13 @@ PanelWindow {
       }
       if (!appSlot.lifted) return
       window.dragOffset = delta
+      window.dragOut = out
+      // The rest close up behind it.
+      if (window.removing) {
+        window.dropIndex = window.appCount
+        window.dropPinned = false
+        return
+      }
       var spot = DockModel.dropSpot(appSlot.index, delta, window.plan, window.slotSize, window.pinnedCount, appSlot.windows.length > 0)
       window.dropIndex = spot.index
       window.dropPinned = spot.pinned
@@ -865,9 +889,11 @@ PanelWindow {
       var from = window.dragIndex
       var to = window.dropIndex
       var pinned = window.dropPinned
+      var removed = window.removing ? appSlot.key : ""
       appSlot.dragged = true
       window.endDrag()
-      window.dock.moveItem(from, to, pinned)
+      if (removed) window.dock.setPinned(removed, false)
+      else window.dock.moveItem(from, to, pinned)
     }
 
     mouse.onCanceled: if (appSlot.lifted) window.endDrag()
@@ -889,7 +915,7 @@ PanelWindow {
 
     // The app in use stands in a box.
     Rectangle {
-      readonly property int pad: Style.spacing.xxs
+      readonly property real pad: Style.spacing.xs / 2
 
       x: window.leftInset + window.iconInset - pad
       y: window.topInset + window.iconInset - pad
@@ -940,15 +966,23 @@ PanelWindow {
       width: window.iconSize
       height: window.iconSize
       source: window.dock && appSlot.modelData ? window.dock.iconFor(appSlot.modelData) : ""
-      opacity: appSlot.launching ? appSlot.pulse : 1
-      transform: Translate {
-        x: window.vertical ? 0 : appSlot.displayedShift
-        y: window.vertical ? appSlot.displayedShift : 0
-      }
+      opacity: appSlot.launching ? appSlot.pulse : appSlot.lifted && window.removing ? 0.6 : 1
+      transform: Translate { x: appSlot.offset.x; y: appSlot.offset.y }
       scale: appSlot.lifted || appSlot.hovered ? 1.15 : 1
       transformOrigin: window.popOrigin
 
       Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+    }
+
+    Tag {
+      shown: appSlot.lifted && window.removing
+      text: Commons.I18n.t("dock.remove")
+      x: window.position === "left" ? appSlot.offset.x + appSlot.width + window.gap
+        : window.position === "right" ? appSlot.offset.x - width - window.gap
+        : appSlot.offset.x + (appSlot.width - width) / 2
+      y: window.position === "top" ? appSlot.offset.y + appSlot.height + window.gap
+        : window.position === "bottom" ? appSlot.offset.y - height - window.gap
+        : appSlot.offset.y + (appSlot.height - height) / 2
     }
 
     // With animations off it holds still rather than spinning through
@@ -960,6 +994,43 @@ PanelWindow {
 
       NumberAnimation { target: appSlot; property: "pulse"; from: 1; to: window.pulseOpacity; duration: Style.duration(500); easing.type: Easing.InOutSine }
       NumberAnimation { target: appSlot; property: "pulse"; to: 1; duration: Style.duration(500); easing.type: Easing.InOutSine }
+    }
+  }
+
+  // A word or a name beside an icon.
+  component Tag: BorderSurface {
+    id: tag
+
+    property bool shown: false
+    property string text: ""
+    property real presence: shown ? 1 : 0
+    Behavior on presence {
+      id: tagShowing
+      NumberAnimation {
+        duration: Style.duration(tagShowing.targetValue > 0 ? Style.openDuration : Style.closeDuration)
+        easing.type: Easing.Bezier
+        easing.bezierCurve: Style.easeOut
+      }
+    }
+
+    visible: presence > 0
+    opacity: presence
+    scale: Style.closedScale + (1 - Style.closedScale) * presence
+    transformOrigin: window.popOrigin
+    width: tagText.implicitWidth + Style.spacing.controlPaddingX * 2
+    height: tagText.implicitHeight + Style.spacing.controlPaddingY * 2
+    radius: Style.cornerRadius
+    color: Commons.Color.tooltip.background
+    borderSpec: Border.surfaceSpec("tooltip", "border", Commons.Color.tooltip.border, Style.normalBorderWidth)
+
+    Text {
+      id: tagText
+      anchors.centerIn: parent
+      textFormat: Text.PlainText
+      text: tag.text
+      color: Commons.Color.tooltip.text
+      font.family: Style.font.family
+      font.pixelSize: Style.font.bodySmall
     }
   }
 
