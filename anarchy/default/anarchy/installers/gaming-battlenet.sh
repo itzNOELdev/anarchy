@@ -21,9 +21,6 @@ update)
 remove)
   echo "Removing Battle.net and Lutris..."
   pkill -f "$prefix" 2>/dev/null || true
-  rm -f "$HOME/.cache/anarchy/Battle.net-Setup.exe"
-  rm -f "$HOME/.local/share/applications/battlenet.desktop"
-  update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
   flatpak_remove "$app_id"
   ;;
 data)
