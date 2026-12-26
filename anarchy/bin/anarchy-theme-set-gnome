@@ -51,14 +51,14 @@ write_gtk3() {
   return $changed
 }
 
-# Let Flatpak apps read the user's GTK styling and themes. Flatpak gives an app
+# Let Flatpak apps read the user's GTK styling, themes and icons. Flatpak gives an app
 # its own config folder, and puts the user's GTK ones in it only when those
 # folders themselves are allowed; allowing all of ~/.config doesn't.
 # An override that names a folder already, to refuse it too, is the user's.
 allow_flatpak() {
   local folder missing=()
 
-  for folder in "xdg-config/gtk-4.0" "xdg-config/gtk-3.0" "xdg-data/themes" "~/.themes"; do
+  for folder in "xdg-config/gtk-4.0" "xdg-config/gtk-3.0" "xdg-data/themes" "~/.themes" "xdg-data/icons"; do
     grep -qsF "$folder" "$FLATPAK_OVERRIDES" || missing+=("--filesystem=$folder:ro")
   done
   if (( ${#missing[@]} > 0 )); then

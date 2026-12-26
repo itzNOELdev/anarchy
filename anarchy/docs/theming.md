@@ -400,7 +400,7 @@ The RetroArch installer sets RetroArch to RGUI, its 240-line pixel menu, with a 
 - GTK 4 and libadwaita: the colors go in `~/.config/gtk-4.0/anarchy.css`, which `gtk.css` imports; the rest of `gtk.css` is the user's. GTK keeps `gtk.css` in memory but reads its imports again when the contrast setting changes, so the command changes `high-contrast` and puts it straight back. An app that was open before the import was there needs one restart.
 - GTK 3: `~/.themes/` gets an `adw-gtk3` and an `adw-gtk3-dark`, each a copy of the system's with the colors added. GTK 3 loads a theme when its name changes, so the command goes by way of the other name. A theme of that name the user put there is left alone.
 
-Flatpak apps, installed for the user or the system, get read-only access to `~/.config/gtk-4.0`, `~/.config/gtk-3.0`, `~/.local/share/themes` and `~/.themes` through a global override, so they have the colors, and the user's own GTK styling, too. `flatpak override --user --nofilesystem=<folder>` refuses one of them for good. `anarchy toggle skip-gtk-theme-changes` leaves the colors out, from the next theme switch.
+Flatpak apps, installed for the user or the system, get read-only access to `~/.config/gtk-4.0`, `~/.config/gtk-3.0`, `~/.local/share/themes`, `~/.themes` and `~/.local/share/icons` through a global override, so they have the colors, and the user's own GTK styling, too. Flatpak never shares a folder under `/usr` in place; it shows apps the system's icons at `/run/host/share/icons` by itself, and the system's GTK 3 theme is in the copy. `flatpak override --user --nofilesystem=<folder>` refuses one of them for good. `anarchy toggle skip-gtk-theme-changes` leaves the colors out, from the next theme switch.
 
 ## Qt apps
 
