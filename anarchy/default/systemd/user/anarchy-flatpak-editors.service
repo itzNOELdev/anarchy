@@ -1,0 +1,12 @@
+[Unit]
+Description=Give Flatpak editors the system's commands
+# The commands are read from the session's PATH. At login too, since an image
+# update changes them.
+ConditionEnvironment=ANARCHY_PATH
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/anarchy/bin/anarchy-provision-flatpak-editors --refresh
+
+[Install]
+WantedBy=graphical-session.target

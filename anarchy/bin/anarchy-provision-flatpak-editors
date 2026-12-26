@@ -1,0 +1,160 @@
+#!/usr/bin/python3
+# anarchy:summary=Let editors installed as Flatpaks use the system's shell and commands
+# anarchy:args=[vscode|cursor|sublime|emacs|--refresh]
+# anarchy:hidden=true
+"""A Flatpak editor runs in a sandbox with its own shell and few tools, so its
+terminal, tasks and extensions miss everything installed on the system. Zed
+leaves its sandbox by itself; this sets up the others:
+
+- The terminal opens the user's shell on the system.
+- Every command on the system's PATH gets a forwarder of its name on the
+  editor's PATH: what the user installed (mise, Homebrew, ~/.local/bin) comes
+  before the sandbox's own tools, the rest after them.
+- The SSH agent and /tmp are shared, for Git and for tools that are handed
+  temporary files.
+
+Given an editor, sets it up and themes it. With --refresh, which
+anarchy-flatpak-editors.path runs when commands are added or removed, only
+remakes the forwarders. Settings and overrides the user already has stay."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HOME = Path.home()
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+FORWARDERS = DATA / "anarchy/flatpak-editors"
+UNITS = ["anarchy-flatpak-editors.path", "anarchy-flatpak-editors.service"]
+
+# Runs the user's shell; a task's own `-c command` lands in "$@".
+SHELL = ["sh", "-c", 'exec "$SHELL" "$@"', "sh"]
+
+EDITORS = {
+  "vscode": {
+    "app": "com.visualstudio.code",
+    "settings": "config/Code/User/settings.json",
+    "theme": "anarchy-theme-set-vscode",
+  },
+  "cursor": {
+    "app": "co.anysphere.cursor",
+    "path": "/app/lib/flatpark-mise/bin:/var/data/mise/shims:/app/bin",
+    "settings": "config/Cursor/User/settings.json",
+    "theme": "anarchy-theme-set-vscode",
+  },
+  "sublime": {"app": "com.sublimehq.SublimeText", "theme": "anarchy-theme-set-sublime"},
+  "emacs": {"app": "org.gnu.emacs"},
+}
+
+# What the forwarders and the editors' own launchers run on.
+SANDBOX_ONLY = {"sh", "bash", "env", "flatpak-spawn", "host-spawn"}
+
+FORWARDER = """#!/bin/sh
+# Runs the system's command of this name from inside a Flatpak.
+case $PWD/ in
+/app/* | /usr/* | /run/*) directory=$HOME ;;
+*) directory=$PWD ;;
+esac
+exec flatpak-spawn --host --watch-bus --directory="$directory" "${0##*/}" "$@"
+"""
+
+
+def installed(app):
+  return subprocess.run(["flatpak", "info", app], capture_output=True).returncode == 0
+
+
+def commands():
+  """The commands on PATH: those the user installed, and the system's."""
+  user, system = set(), set()
+  own = (f"{HOME}/", f"{HOME.resolve()}/", "/home/linuxbrew/", "/var/home/linuxbrew/")
+  for directory in os.environ.get("PATH", "").split(":"):
+    if not os.path.isdir(directory):
+      continue
+    names = user if f"{directory}/".startswith(own) else system
+    for entry in os.scandir(directory):
+      if os.access(entry.path, os.X_OK) and not entry.is_dir():
+        names.add(entry.name)
+  return user - SANDBOX_ONLY, system - SANDBOX_ONLY
+
+
+def make_forwarders():
+  FORWARDERS.parent.mkdir(parents=True, exist_ok=True)
+  new = Path(tempfile.mkdtemp(prefix=".flatpak-editors.", dir=FORWARDERS.parent))
+  script = new / "forward"
+  script.write_text(FORWARDER)
+  script.chmod(0o755)
+  # Gives a terminal's shell job control and Ctrl+C, which flatpak-spawn can't.
+  shutil.copy("/usr/bin/host-spawn", new)
+  for name, names in zip(("user", "system"), commands()):
+    (new / name).mkdir()
+    for command in names:
+      os.symlink("../forward", new / name / command)
+  old = Path(f"{new}.old")
+  if FORWARDERS.exists():
+    FORWARDERS.rename(old)
+  new.rename(FORWARDERS)
+  shutil.rmtree(old, ignore_errors=True)
+
+
+def refresh():
+  if any(installed(editor["app"]) for editor in EDITORS.values()):
+    make_forwarders()
+  else:
+    subprocess.run(["systemctl", "--user", "disable", "--now", UNITS[0]], capture_output=True)
+    subprocess.run(["systemctl", "--user", "disable", UNITS[1]], capture_output=True)
+    shutil.rmtree(FORWARDERS, ignore_errors=True)
+
+
+def set_overrides(editor):
+  arguments = ["--socket=ssh-auth", "--filesystem=/tmp", "--talk-name=org.freedesktop.Flatpak"]
+  current = subprocess.run(
+    ["flatpak", "override", "--user", "--show", editor["app"]], capture_output=True, text=True
+  ).stdout
+  if not re.search(r"^PATH=", current, re.MULTILINE):
+    first = editor.get("path", "/app/bin")
+    arguments.append(f"--env=PATH={first}:{FORWARDERS}/user:/usr/bin:{FORWARDERS}/system")
+  subprocess.run(["flatpak", "override", "--user", *arguments, editor["app"]], check=True)
+
+
+def set_terminal(editor):
+  path = HOME / ".var/app" / editor["app"] / editor["settings"]
+  text = path.read_text() if path.exists() else "{\n}\n"
+  if re.search(r'"terminal\.integrated\.(defaultProfile|profiles)\.linux"', text):
+    return
+  settings = {
+    "terminal.integrated.defaultProfile.linux": "System",
+    "terminal.integrated.profiles.linux": {
+      "System": {"path": f"{FORWARDERS}/host-spawn", "args": SHELL, "overrideName": True}
+    },
+  }
+  # Settings can hold comments, so the text is added to rather than rewritten.
+  added = "".join(f"\n  {json.dumps(key)}: {json.dumps(value)}," for key, value in settings.items())
+  path.parent.mkdir(parents=True, exist_ok=True)
+  path.write_text(text.replace("{", "{" + added, 1))
+
+
+def main():
+  argument = sys.argv[1] if len(sys.argv) == 2 else ""
+  if argument == "--refresh":
+    refresh()
+    return
+  if argument not in EDITORS:
+    sys.exit("Usage: anarchy-provision-flatpak-editors <vscode|cursor|sublime|emacs|--refresh>")
+
+  editor = EDITORS[argument]
+  if installed(editor["app"]):
+    set_overrides(editor)
+    if "settings" in editor:
+      set_terminal(editor)
+    make_forwarders()
+    subprocess.run(["systemctl", "--user", "enable", "--now", UNITS[0]], check=True)
+    subprocess.run(["systemctl", "--user", "enable", UNITS[1]], check=True)
+  if "theme" in editor:
+    sys.exit(subprocess.run([editor["theme"]]).returncode)
+
+
+if __name__ == "__main__":
+  main()

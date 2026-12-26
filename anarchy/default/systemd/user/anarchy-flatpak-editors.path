@@ -1,0 +1,11 @@
+[Unit]
+Description=Watch for commands Flatpak editors should have
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=%h/.local/share/mise/shims
+PathChanged=%h/.local/bin
+PathChanged=/home/linuxbrew/.linuxbrew/bin
+
+[Install]
+WantedBy=graphical-session.target

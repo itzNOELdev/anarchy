@@ -12,6 +12,8 @@ The original `vi` editor is also available out of the box. Run `vi filename` to 
 
 Theme matching is offered for `VSCode`, `Grok Build`, `VSCodium`, `Zed`, `Sublime Text`, and `Helix`.
 
+VSCode, Grok Build, Sublime Text, and Emacs are Flatpaks, which normally can't see what is installed on your system. When you install them from the menu, Anarchy gives them your commands, including the ones from Mise and Homebrew, your SSH agent, and, in VSCode and Grok Build, a terminal running your own shell. New commands show up in them within seconds. Zed does this by itself.
+
 You can set the system-wide default editor under _Setup > Defaults > Editor_.
 
 ## Environment

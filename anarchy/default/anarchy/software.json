@@ -67,7 +67,7 @@
     "name": "VSCode",
     "manager": "flatpak",
     "ref": "com.visualstudio.code",
-    "setup": ["anarchy-theme-set-vscode"],
+    "setup": ["anarchy-provision-flatpak-editors", "vscode"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -77,7 +77,7 @@
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "co.anysphere.cursor",
-    "setup": ["anarchy-theme-set-vscode"],
+    "setup": ["anarchy-provision-flatpak-editors", "cursor"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -95,7 +95,7 @@
     "name": "Sublime Text",
     "manager": "flatpak",
     "ref": "com.sublimehq.SublimeText",
-    "setup": ["anarchy-theme-set-sublime"],
+    "setup": ["anarchy-provision-flatpak-editors", "sublime"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
@@ -111,6 +111,7 @@
     "name": "Emacs",
     "manager": "flatpak",
     "ref": "org.gnu.emacs",
+    "setup": ["anarchy-provision-flatpak-editors", "emacs"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
