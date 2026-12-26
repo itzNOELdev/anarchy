@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# anarchy:summary=Set keys in one section of ~/.config/anarchy/shell.toml, leaving every other line as it is
+# anarchy:args=<section> <key = value>|<key>...
+# anarchy:hidden=true
+
+# A key given alone, without a value, is taken out, so the theme's or Anarchy's
+# own applies again.
+shell_config="$HOME/.config/anarchy/shell.toml"
+
+if (( $# < 2 )) || [[ ! $1 =~ ^[a-z-]+$ ]]; then
+  echo "Usage: anarchy-config-shell <section> <key = value>|<key>..." >&2
+  exit 1
+fi
+section=$1
+shift
+
+mkdir -p "${shell_config%/*}" && touch "$shell_config" && tmp=$(mktemp) || exit 1
+trap 'rm -f "$tmp"' EXIT
+printf '%s\n' "$@" | awk -v wanted="$section" '
+  function add(  i) { for (i = 1; i <= lines; i++) print line[i]; done = 1 }
+  FNR == NR {
+    key = $1
+    drop[key] = 1
+    if (index($0, "=")) line[++lines] = $0
+    next
+  }
+  /^[[:space:]]*\[/ {
+    section = ($0 ~ "^[[:space:]]*\\[" wanted "\\][[:space:]]*(#.*)?$")
+    print
+    if (section && !done) add()
+    next
+  }
+  section {
+    key = $0; sub(/^[[:space:]]*/, "", key); sub(/[[:space:]]*=.*/, "", key)
+    if (key in drop) next
+  }
+  { print; last = $0 }
+  END {
+    if (lines && !done) {
+      if (last != "") print ""
+      print "[" wanted "]"
+      add()
+    }
+  }
+' - "$shell_config" >"$tmp" && cat "$tmp" >"$shell_config"

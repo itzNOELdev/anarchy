@@ -30,16 +30,18 @@ in_home() {
 overlay_fades() {
   in_home lua - <<'LUA'
 package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
-hl = { animation = function(a) io.write(a.leaf, " ", tostring(a.enabled), " ", a.speed, "\n") end }
+hl = { animation = function(a) if a.leaf:match("Layers") == nil and os.getenv("LEAVES") ~= "windows" then return end io.write(a.leaf, " ", tostring(a.enabled), " ", a.speed, "\n") end }
 require("default.hypr.motion")
 LUA
 }
-[[ $(in_home anarchy-motion) == $'speed: custom\nopen: 200 ms\nclose: 40 ms\nsize: 98%' ]] || fail "motion shows the theme's values under the user's" "$(in_home anarchy-motion)"
+[[ $(in_home anarchy-motion) == $'speed: custom\nopen: 200 ms\nclose: 40 ms\nsize: 98%\nwindow-open: 328 ms\nwindow-close: 119 ms' ]] || fail "motion shows the theme's values under the user's" "$(in_home anarchy-motion)"
 [[ $(overlay_fades) == $'fadeLayersIn true 2.0\nfadeLayersOut true 0.4' ]] || fail "overlays fade at the same pace" "$(overlay_fades)"
 in_home anarchy-motion instant
-[[ $(in_home anarchy-motion | head -n 1) == "speed: instant" && $(overlay_fades) == *"In false"*"Out false"* ]] || fail "instant fades nothing" "$(overlay_fades)"
+[[ $(in_home anarchy-motion | head -n 1) == "speed: instant" && $(LEAVES=windows overlay_fades) != *true* ]] || fail "instant fades nothing" "$(overlay_fades)"
 ! in_home anarchy-motion open 501 2>/dev/null || fail "motion refuses a time out of range"
 in_home anarchy-motion default
+# What Hyprland's own look had before these could be set.
+[[ $(LEAVES=windows overlay_fades | grep -v Layers) == $'windowsIn true 3.28\nfadeIn true 1.38\nwindowsOut true 1.19\nfadeOut true 1.17' ]] || fail "windows open at Anarchy's own pace by default" "$(LEAVES=windows overlay_fades)"
 [[ $(<"$motion_home/.config/anarchy/shell.toml") == $'[font]\nbase-size = 15\n\n[motion] # mine\n\n[bar]\nopen = 3' ]] ||
   fail "motion leaves the rest of shell.toml alone" "$(<"$motion_home/.config/anarchy/shell.toml")"
 pass "anarchy motion sets one pace for the shell, its overlays and the apps"

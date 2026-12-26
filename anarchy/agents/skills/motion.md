@@ -22,8 +22,8 @@ Every animation needs a reason: it shows where something came from or went, it c
 
 ## Durations
 
-- Every panel, popup, dropdown, dialog, context menu and overlay opens and closes at one pace, set in `default/anarchy/motion.toml` (100ms and 80ms) and overridden under `[motion]` in the theme's or the user's `shell.toml` (`anarchy motion`): `Style.duration(Style.openDuration)` and `Style.duration(Style.closeDuration)`, growing from `Style.closedScale`. Don't write the numbers out. Hyprland's fades of the overlays read the same files in `default/hypr/motion.lua`, and Anarchy's apps in their own theme code.
-- Overlays (the menu, apps grid, pickers, OSD) are faded by Hyprland's `fadeLayersIn` and `fadeLayersOut` in `default/hypr/looknfeel.lua`, which hold the same two numbers; change them together.
+- Every panel, popup, dropdown, dialog, context menu and overlay opens and closes at one pace, set in `default/anarchy/motion.toml` (100ms and 80ms) and overridden under `[motion]` in the theme's or the user's `shell.toml` (`anarchy motion`): `Style.duration(Style.openDuration)` and `Style.duration(Style.closeDuration)`, growing from `Style.closedScale`. Don't write the numbers out. Hyprland's fades of the overlays, and its own opening and closing of app windows (`window-open` and `window-close`), read the same files in `default/hypr/motion.lua`, and Anarchy's apps in their own theme code.
+- Overlays (the menu, apps grid, pickers, OSD) are faded by Hyprland's `fadeLayersIn` and `fadeLayersOut` in `default/hypr/motion.lua`, for the same two times.
 - Notifications travel and push each other along, so they take longer: they arrive in 250ms and leave in 200ms.
 - Other UI motion stays under 300ms, and whatever leaves goes faster than it came.
 - Text fading out under something fading in takes half the time of the fade in, or the two texts show at once.

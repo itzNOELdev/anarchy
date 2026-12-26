@@ -80,16 +80,12 @@ hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 hl.animation({ leaf = "global", enabled = true, speed = 8, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = 4.31, bezier = "easeOutQuint" })
 hl.animation({ leaf = "windows", enabled = true, speed = 3.03, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 3.28, bezier = "easeOutQuint", style = "popin 87%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.19, bezier = "linear", style = "popin 87%" })
-hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.38, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.17, bezier = "almostLinear" })
 hl.animation({ leaf = "fade", enabled = true, speed = 2.42, bezier = "quick" })
 hl.animation({ leaf = "fadeSwitch", enabled = false })
 hl.animation({ leaf = "layers", enabled = true, speed = 3.05, bezier = "easeOutQuint" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 3.2, bezier = "easeOutQuint", style = "fade" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.2, bezier = "linear", style = "fade" })
--- The shell's overlays, at the pace set for every panel.
+-- App windows and the shell's overlays opening and closing, at the pace set for them.
 require("default.hypr.motion")
 hl.animation({ leaf = "workspaces", enabled = false })
 -- Off so a monitor's first frames aren't zoomed in over the boot splash's last
