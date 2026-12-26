@@ -153,7 +153,7 @@ grep -qx 'blur=yes' "$theme_dir/foot.ini" || fail "glassy foot asks for blur"
 ! grep -q '^alpha' "$theme_dir/foot.ini" || fail "glassy foot keeps a solid background, as the window fades it"
 grep -qx "gtk-custom-css = $ROOT/default/gtk/glass.css" "$theme_dir/ghostty.conf" || fail "glassy ghostty loads the GTK backdrop blur"
 grep -qx 'background = #000000' "$theme_dir/ghostty.conf" || fail "glassy ends the line before its block"
-grep -qx 'background-opacity = 1' "$theme_dir/ghostty.conf" || fail "glassy ghostty keeps a solid background, as the window fades it"
+grep -qx 'background-opacity = 1' "${toggles_dir%/*}/ghostty.conf" || fail "glassy ghostty keeps a solid background, as the window fades it"
 for file in alacritty.toml kitty.conf btop.theme; do
   cmp -s "$tmpdir/theme-before/$file" "$theme_dir/$file" || fail "glassy leaves $file alone"
 done
@@ -181,11 +181,14 @@ pass "leaving glassy restores the terminal files byte for byte"
 run anarchy-hyprland-window-transparency opaque
 run anarchy-theme-set-glass "$theme_dir"
 run anarchy-theme-set-glass "$theme_dir"
-(( $(grep -cx 'background-opacity = 1' "$theme_dir/ghostty.conf") == 1 )) || fail "opaque ghostty has a solid background"
-! grep -q 'gtk-custom-css' "$theme_dir/ghostty.conf" || fail "opaque ghostty asks for no blur"
+ghostty_mode="${toggles_dir%/*}/ghostty.conf"
+[[ $(<"$ghostty_mode") == "background-opacity = 1" ]] || fail "opaque ghostty has a solid background"
+[[ $(grep -- '--config-file' "$(dirname "$ROOT")/images/system_files/shared/usr/libexec/anarchy/launch-ghostty" | tail -n 1) == *"/anarchy/toggles/ghostty.conf"* ]] ||
+  fail "ghostty reads the window mode after the user's own config"
+diff -r "$tmpdir/theme-before" "$theme_dir" || fail "opaque leaves the theme's files alone"
 run anarchy-hyprland-window-transparency transparent
 run anarchy-theme-set-glass "$theme_dir"
-diff -r "$tmpdir/theme-before" "$theme_dir" || fail "leaving opaque restores the terminal files"
+[[ ! -e $ghostty_mode ]] || fail "leaving opaque gives ghostty its own background back"
 pass "opaque takes a terminal's own see-through background away"
 
 # Symlinked gtk.css and theme files stay linked through glassy on and off.

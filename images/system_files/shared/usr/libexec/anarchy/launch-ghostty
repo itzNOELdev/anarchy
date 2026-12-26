@@ -9,4 +9,5 @@ exec ghostty \
   "--config-file=?${state_home}/anarchy/current/theme/ghostty.conf" \
   "--config-file=?${config_home}/ghostty/config" \
   "--config-file=?${config_home}/ghostty/config.ghostty" \
+  "--config-file=?${state_home}/anarchy/toggles/ghostty.conf" \
   "$@"
