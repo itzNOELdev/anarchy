@@ -112,7 +112,7 @@ done
 cat >"$browser_bin/flatpak" <<'FAKE'
 #!/bin/bash
 case $1 in
-ps) printf '%s\n' com.google.Chrome com.brave.Browser com.brave.Browser org.gnome.clocks ;;
+ps) printf '%s\n' com.google.Chrome com.brave.Browser com.brave.Browser org.chromium.Chromium org.gnome.clocks ;;
 run) echo "flatpak:$2" >>"$REFRESH_LOG" ;;
 esac
 FAKE
@@ -133,7 +133,7 @@ HOME="$TMPDIR" PATH="$browser_bin:$TMP_BIN:$ROOT/bin:$PATH" ANARCHY_PATH="$ROOT"
 refreshed=$(sort "$refresh_log" | tr '\n' ' ')
 # Edge is installed but not running; brave-origin matches on its binary path,
 # and the running "brave" process refreshes plain brave too.
-[[ $refreshed == "brave brave-origin chromium flatpak:com.brave.Browser flatpak:com.google.Chrome " ]] ||
+[[ $refreshed == "brave brave-origin chromium flatpak:com.brave.Browser flatpak:com.google.Chrome flatpak:org.chromium.Chromium " ]] ||
   fail "setter refreshes exactly the running browsers (got: $refreshed)"
 pass "setter refreshes exactly the running browsers"
 
