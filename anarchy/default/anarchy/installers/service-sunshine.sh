@@ -49,8 +49,11 @@ remove)
   echo ""
   echo "Sunshine has been removed and its Anarchy-managed Moonlight streaming ports have been closed."
   ;;
+data)
+  echo "$HOME/.var/app/$app_id"
+  ;;
 *)
-  echo "Usage: $0 <detect|install|update|remove>" >&2
+  echo "Usage: $0 <detect|install|update|remove|data>" >&2
   exit 1
   ;;
 esac

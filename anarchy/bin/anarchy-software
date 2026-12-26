@@ -6,6 +6,8 @@
 # anarchy:subcommand=installed <id>... — Print which of the given software entries are installed
 # anarchy:subcommand=install <id> — Install a software entry through its supported route
 # anarchy:subcommand=remove <id> — Remove a software entry while keeping user data
+# anarchy:subcommand=data <id> — Print the folders a removed software entry left behind
+# anarchy:subcommand=delete-data <id> — Delete the folders a removed software entry left behind
 
 set -uo pipefail
 
@@ -32,7 +34,7 @@ read_entry() {
 }
 
 usage() {
-  echo "Usage: anarchy-software <list|status <id>|installed <id>...|install <id>|remove <id>>" >&2
+  echo "Usage: anarchy-software <list|status <id>|installed <id>...|install <id>|remove <id>|data <id>|delete-data <id>>" >&2
 }
 
 require_catalog() {
@@ -406,6 +408,63 @@ run_remove() {
   if [[ $ENTRY_AGENT == "true" ]]; then
     agent_removed
   fi
+  offer_delete_data
+}
+
+# Where a removed entry's own data still is: its Flatpak folder, or what its
+# installer names for `data`. Nothing while it is installed, so data in use is
+# never offered or deleted.
+leftover_data() {
+  local state path
+  state=$(run_status 2>/dev/null) || return 0
+  [[ $state == "not installed" ]] || return 0
+  case "$ENTRY_MANAGER" in
+  flatpak) echo "$HOME/.var/app/$ENTRY_REF" ;;
+  installer) "$installers_dir/$ENTRY_REF.sh" data 2>/dev/null || true ;;
+  esac | sort -u | while IFS= read -r path; do
+    [[ $path == /*/* && $path != "$HOME" && $path != "$HOME/" && -e $path ]] && printf '%s\n' "$path"
+  done
+  return 0
+}
+
+run_delete_data() {
+  local path app status=0
+  local -a paths=() apps=()
+  mapfile -t paths < <(leftover_data)
+  if (( ${#paths[@]} == 0 )); then
+    echo "$ENTRY_NAME is installed, or left no data behind."
+    return 0
+  fi
+  for path in "${paths[@]}"; do
+    [[ $path == "$HOME/.var/app/"* ]] || continue
+    app=${path##*/}
+    if flatpak ps --columns=application 2>/dev/null | grep -Fxq "$app"; then
+      echo "error: $ENTRY_NAME is still running. Close it, then try again." >&2
+      return 1
+    fi
+    apps+=("$app")
+  done
+  rm -rf -- "${paths[@]}" || status=1
+  # What it was allowed to do goes with its data, as with flatpak's own --delete-data.
+  for app in "${apps[@]}"; do
+    flatpak permission-reset "$app" >/dev/null 2>&1 || true
+  done
+  return $status
+}
+
+# Asked only of somebody at a terminal. In the background the notification has a
+# button for it instead (anarchy-software-progress).
+offer_delete_data() {
+  local size
+  local -a paths=()
+  [[ -t 0 && -t 1 ]] || return 0
+  mapfile -t paths < <(leftover_data)
+  (( ${#paths[@]} )) || return 0
+  size=$(du -shc -- "${paths[@]}" 2>/dev/null | tail -n 1 | cut -f1)
+  if gum confirm --default=false --affirmative "$(anarchy-i18n remove.deleteData)" --negative "$(anarchy-i18n remove.keepData)" \
+    "$(anarchy-i18n remove.dataQuestion "$ENTRY_NAME" "$size")"; then
+    run_delete_data
+  fi
 }
 
 # What detect answers for each entry, reading the catalog, the image's packages
@@ -479,11 +538,15 @@ installed)
   shift
   run_installed "$@"
   ;;
-status | install | remove)
+status | install | remove | data | delete-data)
   (( $# == 2 )) || { usage; exit 1; }
   op=$1
   lookup_entry "$2" || exit $?
-  "run_$op"
+  case "$op" in
+  data) leftover_data ;;
+  delete-data) run_delete_data ;;
+  *) "run_$op" ;;
+  esac
   ;;
 detect)
   (( $# == 2 )) || { usage; exit 1; }

@@ -22,8 +22,11 @@ remove)
   echo "Removing Ladybird..."
   flatpak_remove "$app_id"
   ;;
+data)
+  echo "$HOME/.var/app/$app_id"
+  ;;
 *)
-  echo "Usage: $0 <detect|install|update|remove>" >&2
+  echo "Usage: $0 <detect|install|update|remove|data>" >&2
   exit 1
   ;;
 esac

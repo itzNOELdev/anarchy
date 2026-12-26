@@ -77,28 +77,15 @@ remove)
   rm -f "$HOME/.local/share/icons/hicolor/256x256/apps/openclaw.png"
   gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" &>/dev/null || true
 
-  state_removed=false
-  if [[ -d $HOME/.openclaw && -t 0 ]]; then
-    size=$(du -sh "$HOME/.openclaw" 2>/dev/null | cut -f1)
-    if [[ $size =~ ^([0-9]+([.,][0-9]+)?)([A-Za-z]*)$ ]]; then
-      size="${BASH_REMATCH[1]/,/.}${BASH_REMATCH[3]}"
-    fi
-    if gum confirm --default=false --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n openclaw.deleteData "$size")"; then
-      rm -rf "$HOME/.openclaw" "$HOME/.openclaw.update-captures"
-      state_removed=true
-    fi
-  fi
-
   echo ""
   echo "OpenClaw has been removed."
-  if [[ $state_removed == true ]]; then
-    echo "Its chats, memories, and settings in ~/.openclaw are gone too."
-  elif [[ -d $HOME/.openclaw ]]; then
-    echo "Your agent's chats, memories, and settings are still in ~/.openclaw."
-  fi
+  ;;
+data)
+  # Its chats, memories, credentials and downloaded plugins.
+  printf '%s\n' "$HOME/.openclaw" "$HOME/.openclaw.update-captures"
   ;;
 *)
-  echo "Usage: $0 <detect|install|update|remove>" >&2
+  echo "Usage: $0 <detect|install|update|remove|data>" >&2
   exit 1
   ;;
 esac

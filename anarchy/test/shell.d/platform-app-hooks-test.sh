@@ -71,12 +71,12 @@ run x86 -c '
   export XDG_DATA_HOME="$HOME/custom-data" XDG_CONFIG_HOME="$HOME/custom-config" XDG_CACHE_HOME="$HOME/custom-cache"
   mkdir -p "$HOME/.local/share/Steam" "$HOME/.config/steam" "$HOME/.cache/steam" "$HOME/.var/app/com.valvesoftware.Steam" \
     "$XDG_DATA_HOME/Steam" "$XDG_CONFIG_HOME/steam" "$XDG_CACHE_HOME/steam"
-  exec "$1" remove steam
-' _ "$ROOT/bin/anarchy-software" || fail "x86: Steam is removed with custom XDG directories" "$(cat "$tmp/output")"
+  "$1" remove steam && [[ -e $XDG_DATA_HOME/Steam && -e $HOME/.var/app/com.valvesoftware.Steam ]] && exec "$1" delete-data steam
+' _ "$ROOT/bin/anarchy-software" || fail "x86: removing Steam keeps its data until that is deleted" "$(cat "$tmp/output")"
 for steam_dir in .local/share/Steam .config/steam .cache/steam .var/app/com.valvesoftware.Steam custom-data/Steam custom-config/steam custom-cache/steam; do
-  [[ ! -e $tmp/home/$steam_dir ]] || fail "x86: Steam data is removed from $steam_dir"
+  [[ ! -e $tmp/home/$steam_dir ]] || fail "x86: Steam data is deleted from $steam_dir"
 done
-pass "x86: Steam cleanup includes default and custom XDG directories"
+pass "x86: Steam keeps its data until asked, then deletes it from default and custom XDG directories"
 
 # Battle.net launch sends a transient notification in Integrated mode and still launches.
 hint_bin=$tmp/hint-bin

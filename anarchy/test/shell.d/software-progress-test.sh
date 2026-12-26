@@ -32,7 +32,7 @@ printf '#!/bin/bash\necho "$*" >>"$TEST_LOG.dismissed"\n' >"$tmp/bin/anarchy-she
 printf '#!/bin/bash\necho "$*"\n' >"$tmp/bin/anarchy-i18n"
 printf '#!/bin/bash\necho "$*" >"$TEST_LOG.terminal"\n' >"$tmp/bin/anarchy-launch-floating-terminal-with-presentation"
 # Each case below writes the installer's behaviour to $TEST_LOG.install.
-printf '#!/bin/bash\n[[ ! -t 0 && -t 1 ]] || { echo "error: wrong terminals"; exit 9; }\nsource "$TEST_LOG.install"\n' >"$tmp/bin/anarchy-software"
+printf '#!/bin/bash\n[[ $1 == "data" ]] && { cat "$TEST_LOG.data" 2>/dev/null; exit; }\n[[ ! -t 0 && -t 1 ]] || { echo "error: wrong terminals"; exit 9; }\nsource "$TEST_LOG.install"\n' >"$tmp/bin/anarchy-software"
 
 # Let the runner observe each stage before the installer advances.
 cat >"$tmp/bin/wait-for-log" <<'SH'
@@ -163,3 +163,18 @@ status=0
 [[ $status == 130 && $(<"$TEST_LOG.dismissed") == "-q notifications dismissId 7" && $(tail -n 1 "$TEST_LOG") == *"remove.title"* ]] ||
   fail "closing the password prompt is no failure" "$(tail -n 1 "$TEST_LOG")"
 pass "a removal says why it failed, and a cancelled one says nothing"
+
+: >"$TEST_LOG"
+mkdir "$tmp/left"
+head -c 25000000 /dev/zero >"$tmp/left/save"
+echo "$tmp/left" >"$TEST_LOG.data"
+echo 'echo "$*" >"$TEST_LOG.ran"' >"$TEST_LOG.install"
+follow_op() { "$ROOT/bin/anarchy-software-progress" --foreground "$@"; }
+follow_op remove blender
+[[ $(tail -n 1 "$TEST_LOG") == *"remove.done Blender|--sticky|--body-text|remove.dataLeft 25 MB|--action|remove.deleteData|$ROOT/bin/anarchy-software-progress|delete-data|blender|" ]] ||
+  fail "a removal offers to delete the data it kept" "$(tail -n 1 "$TEST_LOG")"
+[[ $(<"$TEST_LOG.ran") == "remove blender" && -e $tmp/left/save ]] || fail "a removal deletes no data itself"
+follow_op delete-data blender
+[[ $(<"$TEST_LOG.ran") == "delete-data blender" && $(tail -n 1 "$TEST_LOG") == *"|remove.dataDone Blender|" ]] ||
+  fail "the button deletes the data and says so" "$(tail -n 1 "$TEST_LOG")"
+pass "a removal keeps the data, with a button that deletes it"

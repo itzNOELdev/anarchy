@@ -26,8 +26,11 @@ remove)
   update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
   flatpak_remove "$app_id" || true
   ;;
+data)
+  echo "$HOME/.var/app/$app_id"
+  ;;
 *)
-  echo "Usage: $0 <detect|install|update|remove>" >&2
+  echo "Usage: $0 <detect|install|update|remove|data>" >&2
   exit 1
   ;;
 esac

@@ -33,6 +33,10 @@ remove)
     fi
   fi
   flatpak_remove "$app_id"
+  echo ""
+  echo "Steam has been removed."
+  ;;
+data)
   steam_dirs=(
     "$HOME/.steam" "$HOME/.local/share/Steam" "$HOME/.config/steam"
     "$HOME/.cache/steam" "$HOME/.var/app/$app_id"
@@ -40,12 +44,10 @@ remove)
   [[ ${XDG_DATA_HOME:-} == /* ]] && steam_dirs+=("$XDG_DATA_HOME/Steam")
   [[ ${XDG_CONFIG_HOME:-} == /* ]] && steam_dirs+=("$XDG_CONFIG_HOME/steam")
   [[ ${XDG_CACHE_HOME:-} == /* ]] && steam_dirs+=("$XDG_CACHE_HOME/steam")
-  rm -rf -- "${steam_dirs[@]}"
-  echo ""
-  echo "Steam and its data have been removed."
+  printf '%s\n' "${steam_dirs[@]}"
   ;;
 *)
-  echo "Usage: $0 <detect|install|update|remove>" >&2
+  echo "Usage: $0 <detect|install|update|remove|data>" >&2
   exit 1
   ;;
 esac

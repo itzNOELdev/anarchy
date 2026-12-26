@@ -54,17 +54,15 @@ update)
 remove)
   echo "Removing RetroArch..."
   flatpak_remove "$app_id"
-  rm -rf \
-    "$HOME/.config/retroarch" \
-    "$HOME/.local/share/retroarch" \
-    "$HOME/.cache/retroarch" \
-    "$HOME/.var/app/$app_id"
   echo ""
   echo "RetroArch has been removed."
   echo "ROMs and BIOS files at ~/Games/roms and ~/Games/bios were left in place."
   ;;
+data)
+  printf '%s\n' "$HOME/.config/retroarch" "$HOME/.local/share/retroarch" "$HOME/.cache/retroarch" "$HOME/.var/app/$app_id"
+  ;;
 *)
-  echo "Usage: $0 <detect|install|update|remove>" >&2
+  echo "Usage: $0 <detect|install|update|remove|data>" >&2
   exit 1
   ;;
 esac

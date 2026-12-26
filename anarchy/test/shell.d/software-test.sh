@@ -235,6 +235,32 @@ test_password_prompt_closed_keeps_app() {
   pass "test_password_prompt_closed_keeps_app"
 }
 
+test_delete_data() {
+  local apps="$fake_home/.var/app" status=0
+  mkdir -p "$apps/app.zen_browser.zen" "$apps/com.openai.ChatGPT"
+  run_software() { PATH="$fake_bin:$ROOT/bin:$bare_bin:/usr/bin" anarchy-software "$@"; }
+
+  [[ -z $(ANARCHY_TEST_FLATPAK_INSTALLED="--user:app.zen_browser.zen" run_software data zen) ]] ||
+    fail "test_delete_data: an installed app's data is not left over"
+  ANARCHY_TEST_FLATPAK_INSTALLED="--user:app.zen_browser.zen" run_software delete-data zen >/dev/null
+  [[ -d $apps/app.zen_browser.zen ]] || fail "test_delete_data: an app installed again keeps its data"
+
+  printf '#!/bin/bash\n[[ $1 == "ps" ]] && echo app.zen_browser.zen\n[[ $1 != "info" ]]\n' >"$test_tmp/running-flatpak"
+  chmod +x "$test_tmp/running-flatpak"
+  mkdir -p "$test_tmp/running"
+  ln -sf ../running-flatpak "$test_tmp/running/flatpak"
+  PATH="$test_tmp/running:$fake_bin:$ROOT/bin:$bare_bin:/usr/bin" anarchy-software delete-data zen >/dev/null 2>&1 || status=$?
+  [[ $status == 1 && -d $apps/app.zen_browser.zen ]] || fail "test_delete_data: a running app keeps its data" "$status"
+
+  : >"$calls_log"
+  [[ $(run_software data zen) == "$apps/app.zen_browser.zen" ]] || fail "test_delete_data: finds what was left"
+  run_software delete-data zen >/dev/null
+  [[ ! -e $apps/app.zen_browser.zen && -d $apps/com.openai.ChatGPT ]] || fail "test_delete_data: deletes that app's data alone"
+  grep -Fxq "flatpak:permission-reset app.zen_browser.zen" "$calls_log" || fail "test_delete_data: resets its permissions" "$(cat "$calls_log")"
+  [[ -z $(run_software data go) ]] || fail "test_delete_data: a mise tool has no data of its own"
+  pass "test_delete_data"
+}
+
 test_unsupported_remove_exits_2() {
   local status=0
   PATH="$fake_bin:$ROOT/bin:$bare_bin" \
@@ -423,6 +449,7 @@ test_mise_respects_pins
 test_mise_status_requires_output
 test_mise_multiple_tools
 test_password_prompt_closed_keeps_app
+test_delete_data
 test_unsupported_remove_exits_2
 test_missing_manager_exits_3
 test_menu_ids_exist_in_catalog
