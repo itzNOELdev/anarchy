@@ -6,4 +6,6 @@ This isn't a grab bag of loose packages. It's a coherent image-based desktop bui
 
 Developing an eye for a system heavy on TUIs, keyboard shortcuts, and tiling windows can be an acquired taste. Embrace the workflow: plain configuration files under `~/.config/`, terminal tooling in your path, and instant rollback at the OS level if an upgrade ever gets in the way.
 
+This manual is on your computer too, and works offline: open _Learn > Anarchy_ in the Anarchy menu (`Super + Space`), or run `anarchy manual hotkeys` to go straight to a chapter. Press `/` there to search all of it and `?` for the other keys.
+
 Let's get started with the basics.

@@ -10,9 +10,9 @@ SRC=/ctx/src/anarchy
 DEST=/usr/share/anarchy
 
 # The desktop: commands, defaults, the shell, themes, icons, the example user
-# configs, launchers and the artwork the commands read.
+# configs, launchers, the manual Trail shows and the artwork the commands read.
 install -d "$DEST"
-cp -a "$SRC"/{bin,default,shell,themes,icons,config,applications} "$DEST/"
+cp -a "$SRC"/{bin,default,shell,themes,icons,config,applications,manual} "$DEST/"
 install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,anarchy-logo.svg} "$DEST/"
 # The /usr/bin/anarchy router stub ships in system_files (the overlay copy
 # in the Containerfile places it there, after this script runs): it starts
