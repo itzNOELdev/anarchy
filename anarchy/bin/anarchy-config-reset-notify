@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # anarchy:summary=Put a config back to its defaults, with a notification that can undo it
-# anarchy:args=<chromium|dock|herdr|hyprland|hyprsunset|shell|tmux>
+# anarchy:args=<dock|herdr|hyprland|hyprsunset|shell|tmux>
 # anarchy:hidden=true
 
 set -euo pipefail
@@ -10,7 +10,6 @@ glyph=$'\U000f099b'
 item=${1:-}
 apply=()
 case "$item" in
-  chromium) name=Chromium command=(anarchy-refresh-chromium) ;;
   dock) name=$(anarchy-i18n reset.dock) command=(anarchy-refresh-dock) ;;
   herdr) name=Herdr command=(anarchy-refresh-herdr) ;;
   hyprland) name=Hyprland command=(anarchy-config-reset hyprland) ;;
@@ -18,7 +17,7 @@ case "$item" in
   shell) name=$(anarchy-i18n reset.shell) command=(anarchy-config-reset anarchy/shell.json) apply=(anarchy-restart-shell) ;;
   tmux) name=Tmux command=(anarchy-config-reset tmux/tmux.conf) ;;
   *)
-    echo "Usage: anarchy-config-reset-notify <chromium|dock|herdr|hyprland|hyprsunset|shell|tmux>" >&2
+    echo "Usage: anarchy-config-reset-notify <dock|herdr|hyprland|hyprsunset|shell|tmux>" >&2
     exit 2
     ;;
 esac

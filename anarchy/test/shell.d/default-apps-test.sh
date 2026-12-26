@@ -96,10 +96,7 @@ touch "$ANARCHY_TEST_INSTALLED_DIR/$command"
 SH
 
 ln -s anarchy-test-installer "$mock_bin/anarchy-software"
-# anarchy-install-camera adds a flag on Intel IPU7 hardware, so the real one
-# would make the copied flags file depend on the machine running the test.
 for setup_command in \
-  anarchy-install-camera \
   anarchy-theme-set-browser \
   anarchy-theme-set-vscode \
   anarchy-theme-set-sublime \
