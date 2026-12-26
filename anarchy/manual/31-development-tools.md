@@ -10,7 +10,7 @@ For additional CLI tools not preinstalled or listed in _Install_, use [Homebrew]
 
 The original `vi` editor is also available out of the box. Run `vi filename` to edit a file in the terminal.
 
-Theme matching is offered for `VSCode`, `Grok Build`, `VSCodium`, and `Helix`.
+Theme matching is offered for `VSCode`, `Grok Build`, `VSCodium`, `Zed`, `Sublime Text`, and `Helix`.
 
 You can set the system-wide default editor under _Setup > Defaults > Editor_.
 

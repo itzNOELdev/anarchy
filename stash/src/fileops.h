@@ -280,10 +280,11 @@ public:
     // "Open with Plain"; empty when none is set up. By the type the listing
     // already knows, so a slow drive is never read for it.
     Q_INVOKABLE static QString defaultAppName(const QString &mime);
-    // The editor Anarchy opens text files in (the command, such as code),
+    // The editor Anarchy opens text files in (the command, such as code,
+    // or the id of its Flatpak),
     // read as anarchy-launch-editor reads it.
     static QString anarchyEditor();
-    // Among visible apps ({executable, name}), the name of the one that runs
+    // Among visible apps ({id, executable, name}), the name of the one that runs
     // anarchyEditor(), or empty.
     static QString editorAppName(const QVariantList &apps);
     // An Opens with list without the entries named like the editor handler,

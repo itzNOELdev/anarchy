@@ -26,8 +26,8 @@ if (($# == 0)); then
   code) binary="code"; software_id="vscode" ;;
   sublime) binary="subl"; software_id="sublime" ;;
   emacs) binary="emacs"; software_id="emacs" ;;
-  cursor) binary="cursor" ;;
-  zed) binary="zeditor" ;;
+  cursor) binary="cursor"; software_id="cursor" ;;
+  zed) binary="zeditor"; software_id="zed" ;;
   helix) binary="helix" ;;
   vim) binary="vim" ;;
   *) binary="nvim" ;;
@@ -71,7 +71,7 @@ editor_installed() {
   fi
 
   case "$selection" in
-  code | sublime | emacs)
+  code | cursor | zed | sublime | emacs)
     anarchy-software detect "$software_id" >/dev/null 2>&1
     ;;
   *)

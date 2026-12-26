@@ -122,13 +122,6 @@ cat >"$catalog" <<'JSON'
     "manager": "brew",
     "ref": "helix",
     "operations": ["install", "remove", "update"]
-  },
-  {
-    "id": "zed",
-    "name": "Zed",
-    "manager": "installer",
-    "ref": "editor-zed",
-    "operations": ["install", "remove", "update"]
   }
 ]
 JSON
@@ -368,24 +361,6 @@ test_installed_agrees_with_detect() {
   pass "test_installed_agrees_with_detect"
 }
 
-test_zed_detect_ignores_bare_zed() {
-  # A bare `zed` on PATH is the ZFS event daemon in Fedora images, not the
-  # Zed editor, whose binary is `zeditor`.
-  printf '#!/bin/bash\nexit 0\n' >"$fake_bin/zed"
-  chmod +x "$fake_bin/zed"
-  if PATH="$fake_bin:$ROOT/bin:$bare_bin" \
-    anarchy-software detect zed >/dev/null 2>&1; then
-    fail "test_zed_detect_ignores_bare_zed: a bare zed command must not count as the editor"
-  fi
-  printf '#!/bin/bash\nexit 0\n' >"$fake_bin/zeditor"
-  chmod +x "$fake_bin/zeditor"
-  PATH="$fake_bin:$ROOT/bin:$bare_bin" \
-    anarchy-software detect zed >/dev/null 2>&1 ||
-    fail "test_zed_detect_ignores_bare_zed: zeditor must count as the editor"
-  pass "test_zed_detect_ignores_bare_zed"
-}
-
-# Both download to a temporary path that an EXIT trap removes.
 test_download_installers_finish_cleanly() {
   local home="$test_tmp/download-home" stubs="$test_tmp/download-bin" tmp="$test_tmp/download-tmp" installer
   mkdir -p "$home" "$stubs" "$tmp" "$test_tmp/font"
@@ -401,7 +376,7 @@ while (( $# )); do
 done
 SH
   chmod +x "$stubs/curl"
-  for installer in font-fira editor-cursor; do
+  for installer in font-fira; do
     HOME="$home" XDG_DATA_HOME="$home/.local/share" TMPDIR="$tmp" PATH="$stubs:$PATH" ANARCHY_TEST_DOWNLOAD="$test_tmp/download" \
       bash "$ROOT/default/anarchy/installers/$installer.sh" update >"$test_tmp/download.log" 2>&1 ||
       fail "test_download_installers_finish_cleanly: $installer failed: $(<"$test_tmp/download.log")"
@@ -428,5 +403,4 @@ test_own_install_short_circuits
 test_image_remove_refused
 test_image_and_own_remove_removes_own_only
 test_installed_agrees_with_detect
-test_zed_detect_ignores_bare_zed
 test_download_installers_finish_cleanly

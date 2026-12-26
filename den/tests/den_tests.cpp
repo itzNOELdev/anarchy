@@ -2226,14 +2226,15 @@ private slots:
         QTemporaryDir dir;
         FakeSystem sys;
         // Installed is the command Anarchy's default-app scripts look for.
-        for (const char *command : {"kitty", "subl", "zeditor", "firefox", "stash"}) {
+        for (const char *command : {"kitty", "subl", "firefox", "stash"}) {
             const QString path = dir.path() + "/bin/" + QString::fromUtf8(command);
             writeText(path, "#!/bin/sh\n");
             QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
         }
         // A Flatpak editor has no native command, but counts as installed,
         // as the launcher finds it.
-        QVERIFY(QDir().mkpath(dir.path() + "/data/flatpak/app/com.visualstudio.code"));
+        for (const char *app : {"com.visualstudio.code", "dev.zed.Zed"})
+            QVERIFY(QDir().mkpath(dir.path() + "/data/flatpak/app/" + QString::fromUtf8(app)));
         const QByteArray path = qgetenv("PATH");
         const QByteArray dataHome = qgetenv("XDG_DATA_HOME");
         qputenv("PATH", (dir.path() + "/bin").toUtf8());

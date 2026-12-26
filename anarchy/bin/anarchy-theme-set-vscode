@@ -145,7 +145,10 @@ flatpak_app_installed() {
 run_editor() {
   local editor_cmd="$1"
   shift
-  if [[ $editor_cmd == flatpak:* ]]; then
+  if [[ $editor_cmd == flatpak:co.anysphere.cursor ]]; then
+    # Its own command always opens the window, and never returns for these.
+    flatpak run --command=/app/extra/cursor/bin/cursor co.anysphere.cursor "$@"
+  elif [[ $editor_cmd == flatpak:* ]]; then
     flatpak run "${editor_cmd#flatpak:}" "$@"
   else
     "$editor_cmd" "$@"
@@ -245,14 +248,16 @@ if ! anarchy-toggle-enabled skip-codium-theme-changes; then
   set_theme "codium" "$HOME/.config/VSCodium/User/settings.json" "$HOME/.vscode-oss/extensions"
 fi
 if ! anarchy-toggle-enabled skip-cursor-theme-changes; then
-  # Our installer puts Cursor in ~/.local/bin; a packaged install may sit
-  # in /usr/bin. A bare `cursor` on PATH can be an agent shim, so it comes
-  # last: the settings write is what matters, not who answers extension
-  # installs.
-  for cursor_cmd in "$HOME/.local/bin/cursor" "/usr/bin/cursor" "cursor"; do
-    if editor_available "$cursor_cmd"; then
-      set_theme "$cursor_cmd" "$HOME/.config/Cursor/User/settings.json" "$HOME/.cursor/extensions"
-      break
-    fi
-  done
+  if flatpak_app_installed co.anysphere.cursor; then
+    set_theme "flatpak:co.anysphere.cursor" "$HOME/.var/app/co.anysphere.cursor/config/Cursor/User/settings.json" "$HOME/.cursor/extensions"
+  else
+    # A bare `cursor` on PATH can be an agent shim, so it comes last: the
+    # settings write is what matters, not who answers extension installs.
+    for cursor_cmd in "/usr/bin/cursor" "cursor"; do
+      if editor_available "$cursor_cmd"; then
+        set_theme "$cursor_cmd" "$HOME/.config/Cursor/User/settings.json" "$HOME/.cursor/extensions"
+        break
+      fi
+    done
+  fi
 fi

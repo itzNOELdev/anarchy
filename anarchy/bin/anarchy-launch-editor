@@ -36,6 +36,16 @@ code)
     flatpak_app_id="com.visualstudio.code"
   fi
   ;;
+cursor)
+  # The Cursor agent can put a `cursor` of its own on PATH, so the app's
+  # Flatpak comes first.
+  flatpak_app_id="co.anysphere.cursor"
+  ;;
+zeditor)
+  if anarchy-cmd-missing zeditor; then
+    flatpak_app_id="dev.zed.Zed"
+  fi
+  ;;
 subl)
   if anarchy-cmd-missing subl; then
     flatpak_app_id="com.sublimehq.SublimeText"

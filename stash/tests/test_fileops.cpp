@@ -730,7 +730,8 @@ private slots:
         QTemporaryDir home, bin;
         const auto homeGuard = envGuard("HOME", home.path());
         const auto pathGuard = pathAt(bin.path());
-        for (const char *name : {"code", "subl", "zeditor"}) {
+        const auto dataGuard = envGuard("XDG_DATA_HOME", home.filePath("data"));
+        for (const char *name : {"code", "subl", "cursor"}) {
             write(bin.filePath(name), "#!/bin/sh\n");
             QVERIFY(QFile::setPermissions(bin.filePath(name), QFile::ReadOwner | QFile::ExeOwner));
         }
@@ -749,7 +750,18 @@ private slots:
         write(setting, "sublime\n");
         QCOMPARE(FileOps::anarchyEditor(), QString("subl"));
         write(setting, "zed\n");
-        QCOMPARE(FileOps::anarchyEditor(), QString("zeditor"));
+        QCOMPARE(FileOps::anarchyEditor(), QString("nvim"));
+
+        // Zed as a Flatpak has no command. Cursor's Flatpak comes before a
+        // cursor command, which can be its agent's.
+        QVERIFY(QDir().mkpath(home.filePath("data/flatpak/app/dev.zed.Zed")));
+        QCOMPARE(FileOps::anarchyEditor(), QString("dev.zed.Zed"));
+        QCOMPARE(FileOps::editorAppName({QVariantMap{{"id", "dev.zed.Zed.desktop"}, {"executable", "/usr/bin/flatpak"}, {"name", "Zed"}}}),
+                 QString("Zed"));
+        write(setting, "cursor\n");
+        QCOMPARE(FileOps::anarchyEditor(), QString("cursor"));
+        QVERIFY(QDir().mkpath(home.filePath("data/flatpak/app/co.anysphere.cursor")));
+        QCOMPARE(FileOps::anarchyEditor(), QString("co.anysphere.cursor"));
 
         // The handler is named after the app that runs the picked editor,
         // by its executable's name wherever it lives; with none, nothing,

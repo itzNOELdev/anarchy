@@ -3772,7 +3772,9 @@ def cursor_auth_path() -> Path:
 
 
 def cursor_state_db() -> Path:
-  return config_home() / "Cursor" / "User" / "globalStorage" / "state.vscdb"
+  database = Path("Cursor") / "User" / "globalStorage" / "state.vscdb"
+  flatpak = Path.home() / ".var/app/co.anysphere.cursor/config" / database
+  return flatpak if flatpak.is_file() else config_home() / database
 
 
 def _cursor_ide_value(state_db: Path, key: str) -> str:

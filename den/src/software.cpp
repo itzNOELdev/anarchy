@@ -217,7 +217,8 @@ const QHash<QString, QString> kBrowserFlatpaks{
 // Editors anarchy-launch-editor also finds as Flatpaks when no native
 // command is there.
 const QHash<QString, QString> kEditorFlatpaks{
-    {"code", "com.visualstudio.code"}, {"sublime", "com.sublimehq.SublimeText"}, {"emacs", "org.gnu.emacs"}};
+    {"code", "com.visualstudio.code"}, {"cursor", "co.anysphere.cursor"}, {"zed", "dev.zed.Zed"},
+    {"sublime", "com.sublimehq.SublimeText"}, {"emacs", "org.gnu.emacs"}};
 
 bool flatpakInstalled(const QString &id) {
     if (id.isEmpty())

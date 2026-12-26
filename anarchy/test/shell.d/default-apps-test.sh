@@ -643,17 +643,22 @@ test_editor_launches_packaged_nvim() {
   pass "test_editor_launches_packaged_nvim"
 }
 
-test_editor_launches_flatpak_vscode() {
-  printf 'code\n' >"$test_home/.local/state/anarchy/defaults/editor"
-  rm -f "$installed_dir/code"
-  : >"$t12_log"
-  local old_path=$PATH
-  PATH="$t12_bin:$PATH"
-  WAYLAND_DISPLAY=wayland-1 anarchy-launch-editor --inline "$test_tmp/note.txt"
-  PATH=$old_path
-  grep -Fxq "flatpak:run com.visualstudio.code -- $test_tmp/note.txt" "$t12_log" ||
-    fail "test_editor_launches_flatpak_vscode: expected Flatpak VS Code launch" "$(cat "$t12_log")"
-  pass "test_editor_launches_flatpak_vscode"
+test_editor_launches_flatpaks() {
+  local old_path=$PATH editor app
+  # A cursor command can be its agent's, so Cursor's Flatpak wins over it.
+  touch "$installed_dir/cursor"
+  for editor in code:com.visualstudio.code cursor:co.anysphere.cursor zed:dev.zed.Zed; do
+    app=${editor#*:}
+    printf '%s\n' "${editor%%:*}" >"$test_home/.local/state/anarchy/defaults/editor"
+    rm -f "$installed_dir/code" "$installed_dir/zeditor"
+    : >"$t12_log"
+    PATH="$t12_bin:$PATH"
+    WAYLAND_DISPLAY=wayland-1 anarchy-launch-editor --inline "$test_tmp/note.txt"
+    PATH=$old_path
+    grep -Fxq "flatpak:run $app -- $test_tmp/note.txt" "$t12_log" ||
+      fail "test_editor_launches_flatpaks: expected $app to launch" "$(cat "$t12_log")"
+  done
+  pass "test_editor_launches_flatpaks"
 }
 
 test_terminal_launches_ghostty() {
@@ -694,6 +699,6 @@ test_user_default_browser_wins
 test_files_launches_stash
 test_files_cwd_opens_stash_in_dir
 test_editor_launches_packaged_nvim
-test_editor_launches_flatpak_vscode
+test_editor_launches_flatpaks
 test_terminal_launches_ghostty
 

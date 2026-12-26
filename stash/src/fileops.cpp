@@ -2578,15 +2578,31 @@ QString FileOps::anarchyEditor() {
         editor = "zeditor";
     else if (editor == "sublime")
         editor = "subl";
-    if (editor.isEmpty() || QStandardPaths::findExecutable(editor).isEmpty())
-        editor = "nvim";
-    return editor;
+    // The editors anarchy-launch-editor also opens as Flatpaks: Cursor's comes
+    // before a command of that name, the others when there is no command.
+    static const QHash<QString, QString> flatpaks{{"code", "com.visualstudio.code"},
+                                                  {"cursor", "co.anysphere.cursor"},
+                                                  {"zeditor", "dev.zed.Zed"},
+                                                  {"subl", "com.sublimehq.SublimeText"},
+                                                  {"emacs", "org.gnu.emacs"}};
+    const bool command = !editor.isEmpty() && !QStandardPaths::findExecutable(editor).isEmpty();
+    const QString flatpak = flatpaks.value(editor);
+    if (!flatpak.isEmpty() && (!command || editor == "cursor")) {
+        QString data = qEnvironmentVariable("XDG_DATA_HOME");
+        if (data.isEmpty())
+            data = QDir::homePath() + "/.local/share";
+        if (QFileInfo(data + "/flatpak/app/" + flatpak).isDir()
+            || QFileInfo("/var/lib/flatpak/app/" + flatpak).isDir())
+            return flatpak;
+    }
+    return command ? editor : QStringLiteral("nvim");
 }
 
 QString FileOps::editorAppName(const QVariantList &apps) {
     const QString editor = anarchyEditor();
     for (const QVariant &app : apps)
-        if (QFileInfo(app.toMap().value("executable").toString()).fileName() == editor)
+        if (QFileInfo(app.toMap().value("executable").toString()).fileName() == editor
+            || app.toMap().value("id").toString() == editor + ".desktop")
             return app.toMap().value("name").toString();
     return {};
 }
@@ -2682,7 +2698,8 @@ static QString appName(GAppInfo *app) {
         for (GList *l = all; l; l = l->next) {
             auto *info = G_APP_INFO(l->data);
             if (const char *executable = g_app_info_get_executable(info); executable && g_app_info_should_show(info))
-                visible << QVariantMap{{"executable", QString::fromUtf8(executable)},
+                visible << QVariantMap{{"id", QString::fromUtf8(g_app_info_get_id(info))},
+                                       {"executable", QString::fromUtf8(executable)},
                                        {"name", QString::fromUtf8(g_app_info_get_name(info))}};
         }
         g_list_free_full(all, g_object_unref);

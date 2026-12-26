@@ -74,17 +74,20 @@
   {
     "id": "cursor",
     "name": "Cursor",
-    "manager": "installer",
-    "ref": "editor-cursor",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "co.anysphere.cursor",
     "setup": ["anarchy-theme-set-vscode"],
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
     "id": "zed",
     "name": "Zed",
-    "manager": "installer",
-    "ref": "editor-zed",
+    "manager": "flatpak",
+    "ref": "dev.zed.Zed",
     "setup": ["anarchy-theme-set-zed"],
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {

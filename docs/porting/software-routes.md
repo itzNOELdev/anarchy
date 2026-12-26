@@ -42,7 +42,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Helix | Mise `helix@latest` |
 | Emacs | Flatpak `org.gnu.emacs` (Omarchy's `omarchy-emacs` theme package becomes config shipped in the image) |
 | VS Code | Flatpak `com.visualstudio.code` (default, launch, theme and extensions are Flatpak-aware) |
-| Zed | Installer: `https://zed.dev/install.sh` |
+| Zed | Flatpak `dev.zed.Zed` |
 | Sublime Text | Flatpak `com.sublimehq.SublimeText` |
 | Vim | mise `vim` |
 | Ghostty | Image |
@@ -95,7 +95,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | WeChat | Flatpak `com.tencent.WeChat` *verify* |
 | DingTalk | Flatpak `com.dingtalk.DingTalk` *verify* |
 | Notion | No official Linux app; web app *(project owner)* |
-| Cursor | Installer: official AppImage *verify* |
+| Cursor | Flatpak `co.anysphere.cursor` from FlatPark |
 | Sunshine | Flatpak `dev.lizardbyte.app.Sunshine` |
 | Microsoft 365, Tailscale admin console | Web apps |
 | Tailscale | System daemon: No route without layering; candidate: ship in image *(project owner)* |

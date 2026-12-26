@@ -35,11 +35,9 @@ EDITOR_PROBE_LOG="$TEST_HOME/editor-probes.log" \
   HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-vscode"
 
-grep -Fxq "$TEST_HOME/.local/bin/cursor" "$TEST_HOME/editor-probes.log" ||
-  fail "VS Code theme sync probes the installer Cursor location"
 [[ ! -e $TEST_HOME/cursor-shim-called ]] || fail "VS Code theme sync ignores a PATH-provided Cursor Agent shim"
 [[ ! -e $TEST_HOME/.config/Cursor/User/settings.json ]] || fail "VS Code theme sync skips Cursor when no Cursor executable is available"
-pass "VS Code theme sync selects the installed Cursor executable"
+pass "VS Code theme sync leaves an uninstalled Cursor alone"
 
 # Whether the theme's extension is installed comes from the editor's extension
 # registry, so a theme switch doesn't boot Electron for --list-extensions.
@@ -148,32 +146,33 @@ grep -q '"password-store"' "$SANDBOX/.vscode/argv.json" ||
   fail "Flatpak VS Code gets its keyring runtime argument inside its sandbox"
 pass "VS Code theme sync handles the Flatpak build"
 
-# Cursor where our installer puts it (~/.local/bin) gets themed and its
-# theme extension installed, without any packaged /usr/bin/cursor.
+# Cursor's Flatpak keeps its settings in its sandbox and its extensions in the
+# home folder, and comes before a cursor command, which can be its agent's.
 CURSOR_BIN="$TEST_HOME/cursor-bin"
-CURSOR_EXE="$TEST_HOME/.local/bin/cursor"
 CURSOR_CALLS="$TEST_HOME/cursor-calls"
-mkdir -p "$CURSOR_BIN" "$(dirname "$CURSOR_EXE")"
-cat >"$CURSOR_BIN/anarchy-cmd-present" <<EOF3
+mkdir -p "$CURSOR_BIN"
+cat >"$CURSOR_BIN/anarchy-cmd-present" <<'EOF3'
 #!/bin/bash
-[[ \$1 == "$CURSOR_EXE" ]]
+[[ $1 == "cursor" ]]
 EOF3
 cat >"$CURSOR_BIN/anarchy-toggle-enabled" <<'EOF3'
 #!/bin/bash
 exit 1
 EOF3
-cat >"$CURSOR_EXE" <<EOF3
+cat >"$CURSOR_BIN/flatpak" <<EOF3
 #!/bin/bash
-printf '%s\n' "\$*" >>"$CURSOR_CALLS"
+[[ \$1 == run ]] && printf '%s\n' "\$*" >>"$CURSOR_CALLS"
+[[ \$1 == run || \$3 == co.anysphere.cursor ]]
 EOF3
-chmod +x "$CURSOR_BIN"/* "$CURSOR_EXE"
+chmod +x "$CURSOR_BIN"/*
 PATH="$CURSOR_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-vscode"
-grep -q '"workbench.colorTheme": "Hackerman"' "$TEST_HOME/.config/Cursor/User/settings.json" ||
-  fail "Cursor installed by the Anarchy installer gets the theme"
-grep -Fxq -- "--install-extension Bjarne.hackerman-anarchy" "$CURSOR_CALLS" ||
-  fail "Cursor installed by the Anarchy installer gets its theme extension" "$(cat "$CURSOR_CALLS" 2>/dev/null)"
-pass "VS Code theme sync themes the installer Cursor"
+grep -q '"workbench.colorTheme": "Hackerman"' "$TEST_HOME/.var/app/co.anysphere.cursor/config/Cursor/User/settings.json" ||
+  fail "Flatpak Cursor gets the theme inside its sandbox"
+grep -Fxq -- "run --command=/app/extra/cursor/bin/cursor co.anysphere.cursor --install-extension Bjarne.hackerman-anarchy" "$CURSOR_CALLS" ||
+  fail "Flatpak Cursor gets its theme extension" "$(cat "$CURSOR_CALLS" 2>/dev/null)"
+[[ ! -e $TEST_HOME/.config/Cursor ]] || fail "Flatpak Cursor comes before a cursor command"
+pass "VS Code theme sync handles the Flatpak Cursor"
 
 # Sublime gets the generated theme copied into its Packages/User (native
 # and Flatpak alike) and the colour scheme selected in its preferences.
@@ -228,17 +227,22 @@ printf '{"name":"Anarchy","themes":[{"name":"Anarchy","appearance":"dark","style
   >"$CURRENT_THEME/zed.json"
 printf 'mode = "light"\nbackground = "#ffffff"\n' >"$CURRENT_THEME/colors.toml"
 ZED_BIN="$TEST_HOME/zed-bin"
-mkdir -p "$ZED_BIN" "$TEST_HOME/.config/zed"
+ZED_CONFIG="$TEST_HOME/.var/app/dev.zed.Zed/config/zed"
+mkdir -p "$ZED_BIN" "$ZED_CONFIG"
 cat >"$ZED_BIN/anarchy-cmd-present" <<'EOF3'
 #!/bin/bash
-[[ $1 == "zeditor" ]]
+exit 1
+EOF3
+cat >"$ZED_BIN/flatpak" <<'EOF3'
+#!/bin/bash
+[[ $1 == info && $3 == dev.zed.Zed ]]
 EOF3
 cat >"$ZED_BIN/anarchy-toggle-enabled" <<'EOF3'
 #!/bin/bash
 exit 1
 EOF3
 chmod +x "$ZED_BIN"/*
-cat >"$TEST_HOME/.config/zed/settings.json" <<'EOF3'
+cat >"$ZED_CONFIG/settings.json" <<'EOF3'
 {
   // mine
   "theme": {"mode": "system", "light": "One Dark", "dark": "One Dark"},
@@ -247,10 +251,14 @@ cat >"$TEST_HOME/.config/zed/settings.json" <<'EOF3'
 EOF3
 PATH="$ZED_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-zed"
-grep -Fq '"appearance": "light"' "$TEST_HOME/.config/zed/themes/anarchy.json" ||
+grep -Fq '"appearance": "light"' "$ZED_CONFIG/themes/anarchy.json" ||
   fail "Zed theme takes the palette's light appearance"
-grep -Fq '"theme": "Anarchy"' "$TEST_HOME/.config/zed/settings.json" ||
+grep -Fq '"theme": "Anarchy"' "$ZED_CONFIG/settings.json" ||
   fail "Zed settings select the Anarchy theme"
-grep -Fxq '  // mine' "$TEST_HOME/.config/zed/settings.json" ||
+grep -Fxq '  // mine' "$ZED_CONFIG/settings.json" ||
   fail "Zed settings keep their comments"
+PATH="$ZED_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
+  "$ROOT/bin/anarchy-theme-set-zed"
+[[ $(grep -o '"theme"' "$ZED_CONFIG/settings.json" | wc -l) == 1 ]] ||
+  fail "Syncing Zed twice keeps one theme choice"
 pass "Zed theme sync writes its theme and selects it in settings"

@@ -5,16 +5,18 @@
 
 GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/zed.json"
 COLORS_FILE="$HOME/.local/state/anarchy/current/theme/colors.toml"
-CONFIG_DIR="$HOME/.config/zed"
 
-# Zed's installer puts its shim in ~/.local/bin; the editor binary the
-# launcher runs is zeditor (a bare `zed` is the ZFS daemon).
-zed_available() {
-  [[ -x $HOME/.local/bin/zed ]] || anarchy-cmd-present zeditor
+flatpak_app_installed() {
+  local app_id="$1"
+  type -P flatpak >/dev/null 2>&1 || return 1
+  flatpak info --user "$app_id" >/dev/null 2>&1 || flatpak info --system "$app_id" >/dev/null 2>&1
 }
 
-if ! anarchy-toggle-enabled skip-zed-theme-changes && zed_available && [[ -f $GENERATED_THEME ]]; then
-  mkdir -p "$CONFIG_DIR/themes"
+set_theme() {
+  local config_dir="$1"
+  local mode settings
+
+  mkdir -p "$config_dir/themes"
 
   # The template ships one appearance; the palette's own mode decides
   # whether Zed reads the theme as its light or dark theme.
@@ -24,9 +26,9 @@ if ! anarchy-toggle-enabled skip-zed-theme-changes && zed_available && [[ -f $GE
   *) mode="dark" ;;
   esac
   jq --arg mode "$mode" '.themes[0].appearance = $mode' \
-    "$GENERATED_THEME" >"$CONFIG_DIR/themes/anarchy.json"
+    "$GENERATED_THEME" >"$config_dir/themes/anarchy.json"
 
-  settings="$CONFIG_DIR/settings.json"
+  settings="$config_dir/settings.json"
   [[ -f $settings ]] || printf '{\n}\n' >"$settings"
   # Settings are JSONC, in either string or object form for "theme":
   # rewrite the first occurrence either way, or insert it after the
@@ -38,9 +40,19 @@ import sys
 
 path = pathlib.Path(sys.argv[1])
 text = path.read_text()
-new = re.sub(r'"theme"\s*:\s*(\{[^{}]*\}|"[^"]*")', '"theme": "Anarchy"', text, count=1)
-if new == text:
+new, found = re.subn(r'"theme"\s*:\s*(\{[^{}]*\}|"[^"]*")', '"theme": "Anarchy"', text, count=1)
+if not found:
     new = re.sub(r'\{', '{ "theme": "Anarchy",', text, count=1)
 path.write_text(new)
 PY
+}
+
+if ! anarchy-toggle-enabled skip-zed-theme-changes && [[ -f $GENERATED_THEME ]]; then
+  # A native Zed's command is zeditor: a bare `zed` is the ZFS daemon.
+  if anarchy-cmd-present zeditor; then
+    set_theme "$HOME/.config/zed"
+  fi
+  if flatpak_app_installed dev.zed.Zed; then
+    set_theme "$HOME/.var/app/dev.zed.Zed/config/zed"
+  fi
 fi
