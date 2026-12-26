@@ -4,7 +4,7 @@ Anarchy is a keyboard-driven Linux desktop built on [Mink OS](https://github.com
 
 ## Choosing an image
 
-Anarchy ships four desktop flavours, each built directly on the matching Mink OS base image, plus `-nvidia` variants carrying NVIDIA drivers and session configuration:
+Anarchy ships six desktop flavours, each built directly on the matching Mink OS base image, plus `-nvidia` variants carrying NVIDIA drivers and session configuration:
 
 | Image | Base | Best for |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ Anarchy ships four desktop flavours, each built directly on the matching Mink OS
 | `anarchy-gx` / `anarchy-gx-nvidia` | `mink-os-gx` / `mink-os-gx-nvidia` | Gaming setups (adds Steam and Mink gaming packages) |
 | `anarchy-dx` / `anarchy-dx-nvidia` | `mink-os-dx` / `mink-os-dx-nvidia` | Development workstations using Mink's `-dx` toolset |
 | `anarchy-vx` / `anarchy-vx-nvidia` | `mink-os-vx` / `mink-os-vx-nvidia` | Development plus local virtualization (`-vx`) |
+| `anarchy-ai` / `anarchy-ai-nvidia` | `mink-os-ai` / `mink-os-ai-nvidia` | AI work on local models (adds Ollama) |
+| `anarchy-ax` / `anarchy-ax-nvidia` | `mink-os-ax` / `mink-os-ax-nvidia` | Everything: AI, development and virtualization together |
 
 - Pick the plain image for Intel/AMD graphics or hybrid laptops that keep the desktop on their integrated GPU.
 - Pick the `-nvidia` image if you drive displays directly with an NVIDIA GPU (hybrid laptops still keep integrated-GPU guards in the `-nvidia` overlay).
@@ -25,7 +27,7 @@ sudo bootc switch ghcr.io/itznoeldev/anarchy:latest
 sudo systemctl reboot
 ```
 
-Replace `anarchy` with any of the six flavours (`anarchy-gx`, `anarchy-dx`, `anarchy-vx`, `anarchy-ai`, `anarchy-ax`, or their `-nvidia` counterparts). Switching flavours on an already-installed system works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Image_ does this for you and picks the `-nvidia` build when the hardware needs it.
+Replace `anarchy` with any of the six flavours (`anarchy-gx`, `anarchy-dx`, `anarchy-vx`, `anarchy-ai`, `anarchy-ax`, or their `-nvidia` counterparts). Switching flavours on an already-installed system works the same way (`sudo bootc switch ghcr.io/itznoeldev/anarchy-gx:latest`) and preserves your home directory and installed user software across the reboot. _Update > Flavour_ does this for you and picks the `-nvidia` build when the hardware needs it.
 
 ## Image signing and cosign verification
 
@@ -54,7 +56,7 @@ anarchy config reset hypr/bindings  # backs up your override so Hyprland uses th
 
 Because the base system image is immutable, extra applications and developer runtimes are installed into user/mutable spaces through supported managers (`Flatpak`, `Mise`, `Homebrew`, and upstream self-contained installers) rather than modifying `/usr`:
 
-- Open the **Anarchy Menu** (`Super + Alt + Space`) and browse **Install** or **Remove**.
+- Open the **Anarchy Menu** (`Super + Space`) and browse **Install** or **Remove**.
 - Or run `anarchy software list`, `anarchy software install <id>`, and `anarchy software remove <id>` from a terminal.
 
 ## Updates and rollbacks

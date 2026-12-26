@@ -98,7 +98,7 @@ guidance does not drift from the router.
 
 # Platforms
 
-Anarchy is x86_64 only. It ships as eight bootc images built from Mink OS, each on the Mink image of the same suffix under `ghcr.io/ferret-linux/`: the flavours `anarchy`, `anarchy-gx` (gaming), `anarchy-dx` (development) and `anarchy-vx` (development plus virtualization), each also as a `-nvidia` build on Mink's NVIDIA image. There is no `mx` flavour. A flavour's base already carries its packages; Anarchy's own per-flavour additions stay minimal (Steam on gx). Hardware support (kernel, firmware, drivers and model quirks) belongs to Mink, where every Ferret image gains it; Anarchy carries only what its own desktop features need.
+Anarchy is x86_64 only. It ships as twelve bootc images built from Mink OS, each on the Mink image of the same suffix under `ghcr.io/ferret-linux/`: the flavours `anarchy`, `anarchy-gx` (gaming), `anarchy-dx` (development), `anarchy-vx` (development plus virtualization), `anarchy-ai` (local models) and `anarchy-ax` (all of those but gaming), each also as a `-nvidia` build on Mink's NVIDIA image. There is no `mx` flavour. A flavour's base already carries its packages; Anarchy's own per-flavour additions stay minimal (the `*-set.sh` files in `images/build_files/`, such as Steam on gx and Ollama on ai). Hardware support (kernel, firmware, drivers and model quirks) belongs to Mink, where every Ferret image gains it; Anarchy carries only what its own desktop features need.
 
 - A single model's quirk in one of Anarchy's own features stays behind `anarchy-hw-match` on its DMI name.
 - NVIDIA configuration lives in the `*-nvidia` images' overlay and keeps the guards that leave hybrid laptops on their integrated GPU.
