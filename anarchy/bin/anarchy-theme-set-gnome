@@ -9,6 +9,7 @@ GTK4_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
 GTK3_THEMES="${XDG_DATA_HOME:-$HOME/.local/share}/themes"
 GTK3_SYSTEM_THEMES="/usr/share/themes"
 FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global"
+FLATPAK_LOCK="${XDG_RUNTIME_DIR:-/tmp}/anarchy-flatpak-override.lock"
 GTK3_MARKER="/* Written by anarchy-theme-set-gnome */"
 
 # Write a file only when that changes it, and say whether it did.
@@ -62,7 +63,9 @@ allow_flatpak() {
     grep -qsF "$folder" "$FLATPAK_OVERRIDES" || missing+=("--filesystem=$folder:ro")
   done
   if (( ${#missing[@]} > 0 )); then
-    flatpak override --user "${missing[@]}"
+    # The commands of a theme switch run together, and flatpak loses one's change
+    # to this file when another writes it at the same time.
+    flock "$FLATPAK_LOCK" flatpak override --user "${missing[@]}"
   fi
 }
 

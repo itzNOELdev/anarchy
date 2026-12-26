@@ -129,7 +129,9 @@ def apply(theme):
     search = []
     if "XCURSOR_PATH=" not in overrides:
       search = ["--env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons:/app/share/icons:/usr/share/icons"]
-    tell("flatpak", "override", "--user", f"--env=XCURSOR_THEME={theme}", f"--env=XCURSOR_SIZE={size}", *search)
+    # anarchy-theme-set-gnome and -qt change the same file, at the same time.
+    lock = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "anarchy-flatpak-override.lock")
+    tell("flock", lock, "flatpak", "override", "--user", f"--env=XCURSOR_THEME={theme}", f"--env=XCURSOR_SIZE={size}", *search)
 
   require(not failed, f"Could not update the cursor through {', '.join(dict.fromkeys(failed))}")
 
