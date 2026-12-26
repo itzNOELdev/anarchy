@@ -214,6 +214,48 @@ function orderItems(items, order) {
   return result
 }
 
+// The pinned apps, then the ones only running, each in the order given.
+function inSections(items) {
+  var list = items || []
+  return list.filter(function(item) { return item.pinned }).concat(list.filter(function(item) { return !item.pinned }))
+}
+
+// Where everything along the dock stands: the apps button's slot, the pinned
+// apps' and the running ones', and the lines that part them. A line takes
+// `room` of its own, and there is none beside a section with nothing in it.
+function layout(pinned, running, size, room) {
+  var starts = []
+  var at = 0
+  var line = -1
+  for (var i = 0; i < 1 + pinned + running; i++) {
+    if (running > 0 && i === 1 + pinned) {
+      line = at + room / 2
+      at += room
+    }
+    starts.push(at)
+    at += size
+  }
+  return { starts: starts, line: line, length: at }
+}
+
+// Where an app dragged from its slot lands, by how far the pointer has taken
+// it: the index it gets, and whether it is among the pinned there. It passes a
+// neighbor once it is halfway over it, and crosses the line with its middle.
+// An app that isn't running has no place past the line.
+function dropSpot(from, offset, plan, size, pinned, running) {
+  var count = plan.starts.length - 1
+  if (from < 0 || from >= count) return { index: from, pinned: from < pinned }
+  var middle = plan.starts[from + 1] + size / 2 + offset
+  var kept = plan.line < 0 ? from < pinned : middle < plan.line || (from < pinned && !running)
+  var index = kept ? 0 : from < pinned ? pinned - 1 : pinned
+  for (var i = kept ? 0 : pinned; i < (kept ? pinned : count); i++) {
+    if (i === from) continue
+    var start = plan.starts[i + 1]
+    if (middle >= start + (i > from ? 0 : size)) index++
+  }
+  return { index: index, pinned: kept }
+}
+
 // Whether the session order still shows the pins in the order they are saved
 // in. Pins set from outside the dock, such as a reset to the defaults, can
 // disagree with it.
@@ -231,14 +273,6 @@ function orderWithKeyAt(order, key, index) {
   var keys = (order || []).filter(function(other) { return other !== key })
   keys.splice(Math.max(0, Math.min(keys.length, index)), 0, key)
   return keys
-}
-
-// Where a dragged icon lands: its own slot moved by however many slots the
-// pointer has travelled, kept within the dock.
-function dropIndex(fromIndex, offset, slotSize, count) {
-  if (count <= 0 || !(slotSize > 0)) return fromIndex
-  var target = fromIndex + Math.round(offset / slotSize)
-  return Math.max(0, Math.min(count - 1, target))
 }
 
 // The pins to save for the dock's order: the pinned apps in that order, then
@@ -313,7 +347,9 @@ if (typeof module !== "undefined") {
     orderItems: orderItems,
     orderKeepsPins: orderKeepsPins,
     orderWithKeyAt: orderWithKeyAt,
-    dropIndex: dropIndex,
+    inSections: inSections,
+    layout: layout,
+    dropSpot: dropSpot,
     pinsInOrder: pinsInOrder,
     pickWindow: pickWindow,
     pickClickWindow: pickClickWindow

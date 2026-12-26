@@ -63,10 +63,24 @@ assert(
   dock.isDockWindow(app('xeyes', 7, { hasEntry: false, workspaceId: -99, minimized: true })),
   'dock keeps a minimized window without a desktop entry, so it can come back'
 )
-assertEqual(dock.dropIndex(2, 0, 40, 6), 2, 'dock keeps a barely dragged app in its slot')
-assertEqual(dock.dropIndex(2, 85, 40, 6), 4, 'dock lands a dragged app as many slots on as the pointer went')
-assertEqual(dock.dropIndex(2, -500, 40, 6), 0, 'dock lands an app dragged past the start in the first slot')
-assertEqual(dock.dropIndex(2, 500, 40, 6), 5, 'dock lands an app dragged past the end in the last slot')
+// Apps button, two pinned apps, the line, two running ones.
+const plan = dock.layout(2, 2, 40, 10)
+assertDeepEqual(plan, { starts: [0, 40, 80, 130, 170], line: 125, length: 210 }, 'dock parts the pinned apps from the running ones with a line')
+assertEqual(dock.layout(4, 0, 40, 10).line, -1, 'dock draws no line with nothing past it')
+const land = (from, offset, running = true) => {
+  const spot = dock.dropSpot(from, offset, plan, 40, 2, running)
+  return `${spot.index}${spot.pinned ? ' pinned' : ''}`
+}
+assertDeepEqual(
+  [land(1, 0), land(1, -19), land(1, -21), land(0, 500, false), land(0, 30), land(0, 66), land(0, 80), land(0, 500)],
+  ['1 pinned', '1 pinned', '0 pinned', '1 pinned', '1 pinned', '1', '2', '3'],
+  'a pinned app moves among the pinned ones, and past the line only while it runs'
+)
+assertDeepEqual(
+  [land(2, 0), land(2, 45), land(2, -30), land(2, -60), land(3, -500)],
+  ['2', '3', '2 pinned', '1 pinned', '0 pinned'],
+  'a running app dragged over the line is pinned where it lands'
+)
 
 const allPins = ['chromium', 'Alacritty', 'spotify-not-installed', 'signal']
 const pinned = { chromium: true, Alacritty: true, signal: true }

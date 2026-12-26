@@ -146,8 +146,9 @@ Item {
       })
     }
 
-    return DockModel.orderItems(DockModel.buildItems(pinned, windows), root.order)
+    return DockModel.inSections(DockModel.orderItems(DockModel.buildItems(pinned, windows), root.order))
   }
+  readonly property int pinnedCount: root.items.filter(function(item) { return item.pinned }).length
 
   readonly property var itemsByKey: {
     var byKey = {}
@@ -365,8 +366,17 @@ Item {
     Util.execDetached("anarchy-dock pinned " + pins.map(function(id) { return Util.shellQuote(id) }).join(" "))
   }
 
-  function moveItem(fromIndex, toIndex) {
-    if (fromIndex !== toIndex) root.placeAt(root.shownKeys()[fromIndex], toIndex)
+  // An app dropped among the pinned ones is pinned there, and one dropped past
+  // the line that parts them from the running ones is not pinned any more.
+  function moveItem(fromIndex, toIndex, pinned) {
+    var key = root.shownKeys()[fromIndex]
+    if (!key || (fromIndex === toIndex && pinned === root.isPinned(key))) return
+    if (pinned) {
+      root.placeAt(key, toIndex)
+      return
+    }
+    root.order = DockModel.orderWithKeyAt(root.shownKeys(), key, toIndex)
+    if (root.isPinned(key)) root.setPinned(key, false)
   }
 
   // An app dropped before the slot at index, counted as the slots stand.

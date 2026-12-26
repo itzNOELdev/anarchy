@@ -138,6 +138,11 @@ PanelWindow {
   readonly property int slotDepth: slotSize + markRoom
   readonly property int leftInset: position === "left" ? gap + markRoom : 0
   readonly property int topInset: position === "top" ? gap + markRoom : 0
+  // Where the slots stand along the dock, and the line between the pinned apps
+  // and the running ones.
+  readonly property int appCount: dock ? dock.itemModel.count : 0
+  readonly property int pinnedCount: dock ? Math.min(dock.pinnedCount, appCount) : 0
+  readonly property var plan: DockModel.layout(pinnedCount, appCount - pinnedCount, slotSize, Style.spacing.xxl + 1)
   // An app that is starting pulses down to this.
   readonly property real pulseOpacity: 0.7
   // Room inward of the dock for its menus: the tallest, the apps button's,
@@ -157,6 +162,7 @@ PanelWindow {
   // and the slot it would land in.
   property int dragIndex: -1
   property int dropIndex: -1
+  property bool dropPinned: false
   property real dragOffset: 0
   readonly property bool dragging: dragIndex >= 0
   // Off while a drop resets the slots: they snap to where the reorder puts
@@ -272,13 +278,10 @@ PanelWindow {
     if (window.autohide) hideTimer.restart()
   }
 
-  // The slot a point along the dock falls before, counting from the first app,
-  // which comes after the apps button.
+  // The slot among the pinned apps a point along the dock falls before.
   function slotIndexAt(point) {
     var along = window.vertical ? point.y : point.x
-    var first = window.slotSize
-    var count = window.dock ? window.dock.itemModel.count : 0
-    return Math.max(0, Math.min(count, Math.round((along - first) / window.slotSize)))
+    return Math.max(0, Math.min(window.pinnedCount, Math.round((along - window.slotSize) / window.slotSize)))
   }
   property var menuItem: null
   property Item menuSlot: null
@@ -526,8 +529,8 @@ PanelWindow {
     Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
 
 
-    width: slots.implicitWidth
-    height: slots.implicitHeight
+    width: slots.width
+    height: slots.height
     // How far the dock is tucked past its edge. Auto-hide slides it, but only
     // on the workspace it was already out on: a dock that was not shown, or
     // one arriving with a switch of workspace, is where it belongs at once.
@@ -608,12 +611,35 @@ PanelWindow {
       }
     }
 
-    Grid {
+    Item {
       id: slots
-      anchors.centerIn: parent
-      columns: window.vertical ? 1 : appRepeater.count + 1
+      width: window.vertical ? window.slotDepth + window.gap : window.plan.length
+      height: window.vertical ? window.plan.length : window.slotDepth + window.gap
 
       AppsSlot {}
+
+      // Steps aside with the apps of a side that gains or loses one.
+      Rectangle {
+        readonly property real shift: window.insertIndex >= 0 ? window.slotSize / 2
+          : !window.dragging || window.dropPinned === (window.dragIndex < window.pinnedCount) ? 0
+          : window.dropPinned ? window.slotSize : -window.slotSize
+        property real displayedShift: shift
+        readonly property real along: window.plan.line - 0.5 + displayedShift
+        readonly property real across: (window.vertical ? window.leftInset : window.topInset) + window.iconInset
+        readonly property real inset: Math.round(window.iconSize * 0.12)
+
+        Behavior on displayedShift {
+          enabled: window.animateShifts && (window.dragging || window.insertIndex >= 0)
+          NumberAnimation { duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+        }
+
+        visible: window.plan.line >= 0
+        x: window.vertical ? across + inset : along
+        y: window.vertical ? along : across + inset
+        width: window.vertical ? window.iconSize - inset * 2 : 1
+        height: window.vertical ? 1 : window.iconSize - inset * 2
+        color: Util.alpha(Commons.Color.bar.text, 0.3)
+      }
 
       Repeater {
         id: appRepeater
@@ -632,7 +658,12 @@ PanelWindow {
     property bool hovered: mouse.containsMouse && !window.hoverStale && !window.dragging
     property bool pressed: mouse.pressed
     property alias mouse: mouse
+    // Which slot along the dock it is.
+    property int place: 0
+    readonly property real along: window.plan.starts[place] || 0
 
+    x: window.vertical ? 0 : along
+    y: window.vertical ? along : 0
     width: window.vertical ? window.slotDepth + window.gap : window.slotSize
     height: window.vertical ? window.slotSize : window.slotDepth + window.gap
 
@@ -765,6 +796,7 @@ PanelWindow {
 
     required property int index
     required property string key
+    place: index + 1
     readonly property var modelData: window.dock ? window.dock.itemFor(key) : null
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
     readonly property bool lifted: window.dragIndex === index
@@ -816,11 +848,14 @@ PanelWindow {
         // slot yet, every slot before it would count as in between and step
         // aside for a moment.
         window.dropIndex = appSlot.index
+        window.dropPinned = appSlot.index < window.pinnedCount
         window.dragIndex = appSlot.index
       }
       if (!appSlot.lifted) return
       window.dragOffset = delta
-      window.dropIndex = DockModel.dropIndex(appSlot.index, delta, window.slotSize, appRepeater.count)
+      var spot = DockModel.dropSpot(appSlot.index, delta, window.plan, window.slotSize, window.pinnedCount, appSlot.modelData.windows.length > 0)
+      window.dropIndex = spot.index
+      window.dropPinned = spot.pinned
     }
 
     mouse.onReleased: function(event) {
@@ -828,9 +863,10 @@ PanelWindow {
       window.dropPoint = appSlot.mapToItem(body, event.x, event.y)
       var from = window.dragIndex
       var to = window.dropIndex
+      var pinned = window.dropPinned
       appSlot.dragged = true
       window.endDrag()
-      window.dock.moveItem(from, to)
+      window.dock.moveItem(from, to, pinned)
     }
 
     mouse.onCanceled: if (appSlot.lifted) window.endDrag()
