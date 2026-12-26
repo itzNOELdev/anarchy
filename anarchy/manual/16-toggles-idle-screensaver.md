@@ -29,7 +29,7 @@ From the terminal, the same switches are `anarchy toggle <thing>`. Run `anarchy 
 
 The touchpad, touchscreen, and hybrid GPU switches live under _Trigger > Hardware_ (`Super + Ctrl + H`) rather than under Toggle, since they only show up when you actually have that hardware. A touchpad or touchscreen you turn off stays off after a restart.
 
-_Appearance_ holds the top bar (under _Menu Bar_) and animations, plus a few things that aren't `anarchy toggle` commands but behave the same: battery percentage in the top bar, the default workspace layout, and under _Windows_, window gaps (`Super + Shift + Backspace`) and the 1-window square aspect (`Super + Ctrl + Backspace`).
+_Appearance_ shows and hides the menu bar and the dock and turns animations on and off. Next to them are the default workspace layout and, under _Windows_, window gaps (`Super + Shift + Backspace`) and window opacity. The battery percentage has its switch in Settings, under _Bar_, and the 1-window square aspect (`Super + Ctrl + Backspace`) has one under _Desktop & Dock_.
 
 When the desktop has no GPU to draw with and has to draw on the CPU instead, as in most virtual machines, or when a graphics driver fails to load, Anarchy turns off animations, blur and shadows for that session and tells you so once with a notification. In Settings, _Appearance_ has a switch for each that turns it back on, and Anarchy remembers that for later sessions too.
 
@@ -94,11 +94,11 @@ You can start it on demand from _System > Screensaver_ (`Super + Esc` opens the 
 
 `anarchy toggle screensaver` is what turns the idle one off, if you'd rather go straight from working to locked.
 
-The logo it draws is yours to change, under _Appearance > Branding > Screensaver_. Upload a png or svg and Anarchy converts it to ASCII. See [branding](42-branding.md).
+The logo it draws is yours to change, in Settings, under _Lock Screen_. Choose a png or svg and Anarchy converts it to ASCII. See [branding](42-branding.md).
 
-That one is called Terminal Effects, and it's the default, but it isn't the only one. Pick _Medusa_ under _Appearance > Screensaver_ for translucent jellyfish swimming toward the light, in your theme's colors. Picking one shows it straight away.
+That one is called Terminal Effects, and it's the default, but it isn't the only one. Pick _Medusa_ in the same place for translucent jellyfish swimming toward the light, in your theme's colors. Picking one shows it straight away.
 
-_Install_ below the list adds one from a git repository (`anarchy screensaver install <url>`), and _Update_ and _Remove_ show up once you have some of your own. Or have your agent make one from scratch: ask for flying toasters, a starfield, or whatever you remember fondly, and the anarchy-make-screensaver skill takes it from there. A screensaver someone else made is code running on your machine, like a [plugin](46-shell-plugins.md), so install from people you trust. On a machine with no GPU to draw with, like most virtual machines, Anarchy shows Terminal Effects whatever you picked.
+_Screensavers You Added_ below it adds one from a git repository (`anarchy screensaver install <url>`), and updates or removes the ones you have. Or have your agent make one from scratch: ask for flying toasters, a starfield, or whatever you remember fondly, and the anarchy-make-screensaver skill takes it from there. A screensaver someone else made is code running on your machine, like a [plugin](46-shell-plugins.md), so install from people you trust. On a machine with no GPU to draw with, like most virtual machines, Anarchy shows Terminal Effects whatever you picked.
 
 ### The lock screen
 

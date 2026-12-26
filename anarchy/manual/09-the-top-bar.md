@@ -155,7 +155,7 @@ The middle of the bar is a box: whatever is in it stays centered as one group, a
 
 A widget you want around but not always in view can go in the tray's drawer: drag it onto the tray, and the drawer opens to take it. It sits there after the app icons, shows up whenever the drawer does, and keeps its drawer open while its panel is up. Drag it back out onto the bar to put it back.
 
-If you'd rather pick from a menu, _Appearance > Menu Bar_ has the position, and _Background_ picks how the bar is drawn: _Opaque_, _Glassy_ (see-through, with what's behind it blurred), or _Clear_.
+If you'd rather pick from a list, _Bar_ in Settings has the position, and _Bar background_ picks how the bar is drawn: _Opaque_, _Glassy_ (see-through, with what's behind it blurred), or _Clear_.
 
 The same things have commands, which is what you want for a [dotfiles](44-dotfiles.md) setup:
 
@@ -177,7 +177,7 @@ anarchy plugin disable anarchy.weather
 
 ## Hiding the bar
 
-`Super + Shift + Space` toggles the bar off and back on. Panels and hotkeys keep working, you just get the pixels back. It's also in the menu under _Appearance > Menu Bar > Hide_.
+`Super + Shift + Space` toggles the bar off and back on. Panels and hotkeys keep working, you just get the pixels back. It's also in the menu under _Appearance > Hide Menu Bar_.
 
 ## The config file
 

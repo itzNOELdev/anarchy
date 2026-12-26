@@ -251,9 +251,9 @@ All capture options are also accessible under _Trigger > Capture_ in the Anarchy
 | `Super + Backspace` | Toggle transparency on a window |
 | `Super + Ctrl + Backspace` | Toggle single-window square aspect |
 
-Add your own background images with _Appearance > Background > Install_ in the Anarchy menu.
+Add your own background images in Settings, under _Wallpaper_.
 
-All style options are also accessible under _Appearance_ in the Anarchy menu (`Super + Space`).
+The ones you change often are also under _Appearance_ in the Anarchy menu (`Super + Space`), and the rest are in Settings.
 
 ## Toggles
 

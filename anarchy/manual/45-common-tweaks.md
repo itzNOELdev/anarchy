@@ -12,9 +12,9 @@ By default, tray icons, like Dropbox, 1Password, or Steam, are hidden behind the
 
 ### Rounded window corners
 
-Anarchy's default design is one of square corners, but if you like to soften that up a bit, pick _Appearance > Windows > Corners > Rounded_ in the Anarchy menu, or run `anarchy hyprland corners rounded`. _Theme_ goes back to whatever the theme uses.
+Anarchy's default design is one of square corners, but if you like to soften that up a bit, set _Window corners_ to _Rounded_ in Settings, under _Appearance_, or run `anarchy hyprland corners rounded`. _As the theme sets them_ goes back to whatever the theme uses.
 
-To pick your own radius, stay on _Theme_ (`anarchy hyprland corners theme`), since Rounded and Sharp load after your config and override it. Then uncomment rounding in `~/.config/hypr/looknfeel.lua`:
+To pick your own radius, stay on _As the theme sets them_ (`anarchy hyprland corners theme`), since Rounded and Sharp load after your config and override it. Then uncomment rounding in `~/.config/hypr/looknfeel.lua`:
 
 ```lua
 hl.config({

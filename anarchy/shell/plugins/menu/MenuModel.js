@@ -568,7 +568,7 @@ function searchScore(items, entry, query) {
   if (entry.important) score -= 1
 
   // Within a tier, a shallower entry wins ("abou" finds System > About before
-  // Appearance > Branding > About); at equal depth a submenu beats an action.
+  // Appearance > Branding); at equal depth a submenu beats an action.
   var opensMenu = entry.kind === "menu" || entry.kind === "link"
   return score * 10000000 + depthFor(items, entry.id) * 100000 + (opensMenu ? 0 : 50000) + entry.order
 }

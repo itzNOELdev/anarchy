@@ -1,14 +1,14 @@
 # Branding
 
-The screensaver and the About screen both show the Anarchy logo, drawn in text characters. You can replace it with your company logo, your own art, or a few words. Both are changed under _Appearance > Branding_ in the Anarchy menu (`Super + Space`).
+The screensaver and the About screen both show the Anarchy logo, drawn in text characters. You can replace it with your company logo, your own art, or a few words. Both are changed in Settings.
 
 ### Screensaver
 
-Change the screensaver's logo under _Appearance > Branding > Screensaver_. It's an ASCII logo, so you can edit the text directly, but you can also hand it a png or svg image, and Anarchy converts that to ASCII. It looks pretty cool.
+Change the screensaver's logo in Settings, under _Lock Screen > Screensaver Art_. It's an ASCII logo, so you can edit the text directly, but you can also hand it a png or svg image, and Anarchy converts that to ASCII. It looks pretty cool.
 
 ![The screensaver animating the Anarchy logo in text characters](images/branding-screensaver.webp)
 
-There are three entries in that menu:
+You have three choices there:
 
 - **Edit Text** opens `~/.config/anarchy/branding/screensaver.txt` in your editor. Type or paste whatever you like: ASCII art, your name, a rude word. Save and quit, and the screensaver fires up immediately so you can see it.
 - **Set From Image** opens a file picker for a png or svg, converts it to ASCII, and shows you the result. Logos with a clear silhouette work far better than photos.
@@ -16,7 +16,7 @@ There are three entries in that menu:
 
 ### About screen
 
-The same three options are under _Appearance > Branding > About_ for the _About_ screen you get from the Anarchy menu, and they work identically. The default Anarchy mark comes from the image itself; `~/.config/anarchy/branding/about.txt` only exists once you choose your own art, and _Restore Default_ removes it so fastfetch reads the image logo again. The About window pops up after each change. The About art is converted to a smaller size than the screensaver's, since it has to fit in a window rather than fill your display.
+The same three options are under _General > About_, as _About Screen Art_, for the _About_ screen you get from the Anarchy menu, and they work identically. The default Anarchy mark comes from the image itself; `~/.config/anarchy/branding/about.txt` only exists once you choose your own art, and _Restore Default_ removes it so fastfetch reads the image logo again. The About window pops up after each change. The About art is converted to a smaller size than the screensaver's, since it has to fit in a window rather than fill your display.
 
 While the window is open, a band of bright white light sweeps across the art every few seconds. Your own art gets it too, as long as every character in it is one column wide, which anything _Set From Image_ produces is. Art built from emoji or double-width characters stays still, and so does the screen if you keep a fastfetch config of your own. That's on purpose, not a bug.
 

@@ -107,14 +107,14 @@ Every workspace has a dock, with your pinned apps, everything that's running, an
 
 A few apps answer a click differently. Files only brings back a window from the workspace you're on and otherwise opens a new one. Terminal and Agent always start another window, though a minimized window comes back first. Apps you keep in the dock are faded while they aren't running.
 
-The apps button's menu, _Appearance_ in the Anarchy menu, and commands in a terminal all change the same settings:
+The apps button's menu, _Desktop & Dock_ in Settings, and commands in a terminal all change the same settings:
 
-| Setting | What it does | In the Anarchy menu | From a terminal |
+| Setting | What it does | In Settings | From a terminal |
 | --- | --- | --- | --- |
-| _Position_ | Picks the edge of the screen the dock sits on | _Appearance > Dock > Position_ | `anarchy dock position left` |
-| _Layout_ | Sets [the default layout](#the-default-layout) | _Appearance > Workspace Layout_ | `anarchy hyprland workspace layout default scrolling` |
-| _Visibility_ | Picks [when the dock is out](#when-the-dock-is-out) | _Appearance > Dock > Visibility_ | `anarchy dock visibility always` |
-| _Background_ | Keeps the icons _Glassy_ or _Clear_ always | _Appearance > Dock > Background_ | `anarchy dock background glassy` |
+| _Position_ | Picks the edge of the screen the dock sits on | _Position on screen_ | `anarchy dock position left` |
+| _Layout_ | Sets [the default layout](#the-default-layout) | _Arrange new workspaces by_ | `anarchy hyprland workspace layout default scrolling` |
+| _Visibility_ | Picks [when the dock is out](#when-the-dock-is-out) | _Show the dock_ | `anarchy dock visibility always` |
+| _Background_ | Keeps the icons _Glassy_ or _Clear_ always | _Dock background_ | `anarchy dock background glassy` |
 
 Unless you set a background, the icons stand bare on an empty workspace, and on a glassy shelf that blurs whatever is behind them once the workspace has a window.
 
@@ -130,7 +130,7 @@ Unless you set a background, the icons stand bare on an empty workspace, and on 
 
 A hidden dock comes out when the pointer reaches its edge of the screen.
 
-To turn the dock off, use _Appearance > Dock > Visibility > Disable_ or `anarchy dock visibility off`.
+To turn the dock off, pick _Appearance > Hide Dock_ in the Anarchy menu or run `anarchy dock toggle`. _Show Dock_ brings it back the way it was.
 
 ### Grouping windows
 

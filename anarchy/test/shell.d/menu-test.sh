@@ -66,7 +66,8 @@ assertDeepEqual(
     important: false,
     localSearch: false,
     belowList: false,
-    experimental: false
+    experimental: false,
+    searchOnly: false
   },
   'menu normalizes parsed items'
 )
@@ -173,6 +174,7 @@ assertDeepEqual(
     icon: '',
     iconFont: '',
     experimental: false,
+    opensSettings: false,
     appIcon: '',
     appId: '',
     label: 'Theme picker',
@@ -233,7 +235,7 @@ assert(
   'menu keeps a better-matching menu entry above a weaker app match'
 )
 assert(
-  rankScore('system.about', 'abou') < rankScore('appearance.branding.about', 'abou'),
+  rankScore('system.about', 'abou') < rankScore('appearance.about-text', 'abou'),
   'menu ranks a shallower equal match above a deeper submenu'
 )
 assert(
@@ -246,16 +248,16 @@ assert(
 )
 
 assertDeepEqual(
-  ['apps.palettes', 'appearance.theme.choose', 'apps.studio', 'appearance.theme'].sort((a, b) => rankScore(a, 'theme') - rankScore(b, 'theme')),
-  ['appearance.theme', 'apps.studio', 'appearance.theme.choose', 'apps.palettes'],
-  'menu ranks a top submenu above an app that only contains its name, and a full alias above an app keyword'
+  ['apps.palettes', 'appearance.themes', 'apps.studio', 'appearance.theme'].sort((a, b) => rankScore(a, 'theme') - rankScore(b, 'theme')),
+  ['appearance.theme', 'apps.studio', 'appearance.themes', 'apps.palettes'],
+  'menu ranks a picker near the top above an app that only contains its name, and a search name above an app keyword'
 )
 assert(
   rankScore('apps.browser', 'browser') < rankScore('install.browser', 'browser'),
   'menu ranks an app of exactly that name above a submenu'
 )
 for (const query of ['th', 'them'])
-  assert(rankScore('appearance.theme', query) < rankScore('apps.studio', query), `menu keeps the submenu first while "${query}" is being typed`)
+  assert(rankScore('appearance.theme', query) < rankScore('apps.studio', query), `menu keeps the picker first while "${query}" is being typed`)
 const topResult = query => ranked.itemOrder
   .filter(id => menu.matchesQuery(ranked.items, ranked.items[id], query, true, 'root'))
   .sort((a, b) => rankScore(a, query) - rankScore(b, query))[0]
@@ -268,7 +270,9 @@ const everyday = {
   'install app': 'install.webapp',
   'install apps': 'install.webapp',
   'formats units': 'setup.region.formats',
-  'vis hide': 'appearance.dock.visibility.hidden',
+  dock: 'appearance.dock',
+  clock: 'appearance.clock',
+  wallpaper: 'appearance.background',
   'lock screen': 'system.lock',
   bluetooth: 'setup.hardware.bluetooth',
   volume: 'setup.hardware.audio',
@@ -281,7 +285,7 @@ const everyday = {
   'do not disturb': 'trigger.toggle.notifications-off'
 }
 assertDeepEqual(Object.fromEntries(Object.keys(everyday).map(query => [query, topResult(query)])), everyday, 'menu search answers everyday words with the row meant')
-assert(rankScore('install.webapp', 'install app') < rankScore('appearance.theme.install', 'install app'), 'a search name outranks a parent that only starts with the word')
+assert(rankScore('install.webapp', 'install app') < rankScore('appearance.themes', 'install app'), 'a search name outranks a parent that only starts with the word')
 
 // Search by path: the submenus above a row are part of its name.
 const pathResults = (query, active = 'root') => ranked.itemOrder
@@ -292,10 +296,11 @@ const pathJumps = {
   'steam install': 'install.gaming.steam',
   'install ste': 'install.gaming.steam',
   'remove steam': 'remove.gaming.steam',
-  'install theme': 'appearance.theme.install',
-  'choose icons': 'appearance.icons.choose',
-  'background loops': 'appearance.background.loops',
-  'loops off': 'appearance.background.loops.off',
+  'install theme': 'appearance.themes',
+  'choose icons': 'appearance.icons',
+  'background loops': 'appearance.wallpapers',
+  'bar position': 'appearance.menu-bar',
+  'remove font': 'appearance.font.manage',
   'default browser': 'setup.default.browser',
   'dns cloudflare': 'setup.network.dns.cloudflare',
   'install': 'install'
@@ -341,28 +346,22 @@ assertDeepEqual(
 )
 assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggle'), 'trigger.toggle', 'menu routes toggle to the Toggle menu')
 assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggles'), 'trigger.toggle', 'menu routes toggles to the Toggle menu')
-assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'background'), 'appearance.background.choose', 'menu still routes background directly to the background picker')
-assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 'appearance.background.choose', 'menu still routes wallpaper directly to the background picker')
-assert(
-  ['on', 'off', 'auto'].every(mode => {
-    const item = defaultById[`appearance.background.loops.${mode}`]
-    return item.localSearch === true
-      && !menu.matchesQuery(defaultById, item, mode, true, 'root')
-      && !menu.matchesQuery(defaultById, item, mode, true, 'appearance.background')
-      && menu.matchesQuery(defaultById, item, mode, true, 'appearance.background.loops')
-  }),
-  'Appearance > Background > Loops choices only match search inside the Loops submenu'
-)
-assert(
-  ['on', 'off'].every(mode => {
-    const item = defaultById[`appearance.background.intros.${mode}`]
-    return item.localSearch === true
-      && !menu.matchesQuery(defaultById, item, mode, true, 'root')
-      && !menu.matchesQuery(defaultById, item, mode, true, 'appearance.background')
-      && menu.matchesQuery(defaultById, item, mode, true, 'appearance.background.intros')
-  }),
-  'Appearance > Background > Intros choices only match search inside the Intros submenu'
-)
+assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'background'), 'appearance.background', 'menu still routes background directly to the background picker')
+assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 'appearance.background', 'menu still routes wallpaper directly to the background picker')
+// What a search-only row leads to has to exist: Settings opens its first page
+// for one it doesn't know, which would look like the menu lost the setting.
+{
+  const main = fs.readFileSync(path.join(root, '../den/src/Main.qml'), 'utf8')
+  const pages = new Set([...main.matchAll(/^\s*\{ id: "([a-z]+)"/gm)].map(match => match[1]))
+  for (const [, pane, page] of main.matchAll(/\{ pane: "([a-z]+)", page: "(\w+)"/g)) {
+    const name = page.toLowerCase()
+    pages.add(`${pane}/${name.startsWith(pane) ? name.slice(pane.length) : name}`)
+  }
+  const links = defaultItems.filter(item => menu.opensSettings(item.action))
+  assert(links.length > 0 && pages.has('appearance/cursors'), 'menu test reads the pages Settings has')
+  assertDeepEqual(links.filter(item => !pages.has(item.action.slice('den open '.length))).map(item => item.id), [], 'every link to Settings opens a page it has')
+  assertDeepEqual(defaultItems.filter(item => item.searchOnly && !item.searchTerms.length).map(item => item.id), [], 'every row only search finds has words to find it by')
+}
 
 // Install rows dim what is already there through `disabled:` (docs/menu.md);
 // hiding one on a presence check makes installed software vanish from the
@@ -395,92 +394,32 @@ assertDeepEqual(
   'every Install row for catalog software has a matching Remove row'
 )
 
-// Exactly the bar's current background is checked. Ask bash, against a
-// shell.json in each state, which rows it checks.
-{
-  const os = require('os')
-  const { execFileSync } = require('child_process')
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-bar-background-'))
-  fs.mkdirSync(path.join(home, '.config/anarchy'), { recursive: true })
-  const checked = bar => {
-    const configPath = path.join(home, '.config/anarchy/shell.json')
-    if (bar === undefined) fs.rmSync(configPath, { force: true })
-    else fs.writeFileSync(configPath, JSON.stringify({ bar }))
-    return ['opaque', 'glassy', 'clear'].filter(look => {
-      try {
-        execFileSync('bash', ['-c', defaultById[`appearance.top-bar.background.${look}`].checked], { env: { ...process.env, HOME: home, ANARCHY_PATH: root, PATH: `${root}/bin:${process.env.PATH}` } })
-        return true
-      } catch (e) {
-        return false
-      }
-    })
-  }
-  assertDeepEqual(checked(undefined), ['clear'], 'menu checks the bar\'s Clear on the default config')
-  assertDeepEqual(checked({}), ['clear'], 'menu checks the bar\'s Clear while no background is set')
-  assertDeepEqual(checked({ background: 'opaque' }), ['opaque'], 'menu checks the bar\'s Opaque while the bar is opaque')
-  assertDeepEqual(checked({ background: 'glassy' }), ['glassy'], 'menu checks the bar\'s Glassy while the bar is glassy')
-  assertDeepEqual(checked({ background: 'none' }), ['clear'], 'menu checks the bar\'s Clear while the bar has no background')
-  assertDeepEqual(checked({ transparent: true }), ['clear'], 'menu checks the bar\'s Clear for a bar made transparent before backgrounds')
-  assertDeepEqual(checked({ transparent: false }), ['opaque'], 'menu checks the bar\'s Opaque for a bar explicitly opaque before backgrounds')
-  fs.rmSync(home, { recursive: true, force: true })
-}
-
-// Exactly the dock's current position is checked, and a shell.json without
-// one has the dock at the bottom.
-{
-  const os = require('os')
-  const { execFileSync } = require('child_process')
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-dock-position-'))
-  fs.mkdirSync(path.join(home, '.config/anarchy'), { recursive: true })
-  const checked = dock => {
-    fs.writeFileSync(path.join(home, '.config/anarchy/shell.json'), JSON.stringify({ version: 1, dock }))
-    return ['top', 'bottom', 'left', 'right'].filter(position => {
-      try {
-        execFileSync('bash', ['-c', defaultById[`appearance.dock.position.${position}`].checked], { env: { ...process.env, HOME: home, ANARCHY_PATH: root, PATH: `${root}/bin:${process.env.PATH}` } })
-        return true
-      } catch (e) {
-        return false
-      }
-    })
-  }
-  assertDeepEqual(checked(undefined), ['bottom'], 'menu checks the dock\'s Bottom while no position is set')
-  assertDeepEqual(checked({ position: 'left' }), ['left'], 'menu checks the dock\'s Left while the dock is on the left')
-  fs.rmSync(home, { recursive: true, force: true })
-}
-
 // Background loops default to auto, persist [loops] mode in pelt's loops.toml
-// without touching config.toml, and check the matching row.
+// without touching config.toml.
 {
   const os = require('os')
   const { execFileSync } = require('child_process')
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-bg-loops-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bg-loops-'))
   const stubs = path.join(home, 'bin')
   fs.mkdirSync(stubs, { recursive: true })
   const peltLog = path.join(home, 'pelt.log')
   fs.writeFileSync(path.join(stubs, 'pelt'), `#!/bin/bash\nprintf '%s\\n' "$*" >>"${peltLog}"\n`, { mode: 0o755 })
   const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), ANARCHY_PATH: root, PATH: `${root}/bin:${stubs}:${process.env.PATH}` }
   const loopsConfig = path.join(home, '.config/pelt/loops.toml')
-  const checked = () => ['on', 'off', 'auto'].filter(mode => {
-    try {
-      execFileSync('bash', ['-c', defaultById[`appearance.background.loops.${mode}`].checked], { env })
-      return true
-    } catch (e) {
-      return false
-    }
-  })
+  const mode = () => execFileSync(path.join(root, 'bin/anarchy-theme-bg-loops'), [], { env, encoding: 'utf8' }).trim()
 
-  assertDeepEqual(checked(), ['auto'], 'menu checks Auto when pelt loops.toml does not exist yet')
+  assertEqual(mode(), 'auto', 'loops are auto when pelt loops.toml does not exist yet')
 
   execFileSync(path.join(root, 'bin/anarchy-theme-bg-loops'), ['off'], { env })
-  assertDeepEqual(checked(), ['off'], 'menu checks Off after setting loops off')
+  assertEqual(mode(), 'off', 'loops are off after setting loops off')
   assertEqual(fs.readFileSync(loopsConfig, 'utf8'), '[loops]\nmode = "off"\n', 'setting loops off writes loops.toml')
 
   execFileSync(path.join(root, 'bin/anarchy-theme-bg-loops'), ['on'], { env })
-  assertDeepEqual(checked(), ['on'], 'menu checks On after setting loops on')
+  assertEqual(mode(), 'on', 'loops are on after setting loops on')
   assertEqual(fs.readFileSync(loopsConfig, 'utf8'), '[loops]\nmode = "on"\n', 'setting loops on updates loops.toml')
 
   execFileSync(path.join(root, 'bin/anarchy-theme-bg-loops'), ['auto'], { env })
-  assertDeepEqual(checked(), ['auto'], 'menu checks Auto after setting loops auto')
+  assertEqual(mode(), 'auto', 'loops are auto after setting loops auto')
   assert(!fs.existsSync(loopsConfig), 'setting loops auto removes loops.toml')
 
   const calls = fs.readFileSync(peltLog, 'utf8').trim().split('\n')
@@ -492,50 +431,11 @@ assertDeepEqual(
   fs.rmSync(home, { recursive: true, force: true })
 }
 
-// Background intros default to on, toggle via anarchy-theme-bg-intro, and check
-// the matching row.
-{
-  const os = require('os')
-  const { execFileSync } = require('child_process')
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-bg-intros-'))
-  const stubs = path.join(home, 'bin')
-  fs.mkdirSync(stubs, { recursive: true })
-  fs.writeFileSync(path.join(stubs, 'anarchy-notification-send'), '#!/bin/bash\nexit 0\n', { mode: 0o755 })
-  const env = { ...process.env, HOME: home, ANARCHY_PATH: root, PATH: `${root}/bin:${stubs}:${process.env.PATH}` }
-  const checked = () => ['on', 'off'].filter(mode => {
-    try {
-      execFileSync('bash', ['-c', defaultById[`appearance.background.intros.${mode}`].checked], { env })
-      return true
-    } catch (e) {
-      return false
-    }
-  })
-
-  assertDeepEqual(checked(), ['on'], 'menu checks On for background intros by default')
-
-  execFileSync('bash', ['-c', defaultById['appearance.background.intros.off'].action], { env })
-  assertDeepEqual(checked(), ['off'], 'menu checks Off after turning background intros off')
-
-  execFileSync('bash', ['-c', defaultById['appearance.background.intros.on'].action], { env })
-  assertDeepEqual(checked(), ['on'], 'menu checks On after turning background intros back on')
-
-  fs.rmSync(home, { recursive: true, force: true })
-}
-
-const clockModel = requireFromRoot('shell/plugins/panels/clock/Model.js')
-const clockRows = defaultItems.filter(item => item.parent === 'appearance.top-bar.indicators.clock')
-// Each row hands bash its format, so ask bash what it hands over.
-const clockRowFormats = key => clockRows
-  .filter(item => item.action.startsWith(`anarchy-bar set anarchy.clock ${key} `))
-  .map(item => require('child_process').execFileSync('bash', ['-c', item.action.replace(`anarchy-bar set anarchy.clock ${key} `, 'printf %s ')], { encoding: 'utf8' }))
-assertDeepEqual(clockRowFormats('format'), clockModel.clockFormats(false), 'menu spells out every horizontal clock format')
-assertDeepEqual(clockRowFormats('verticalFormat'), clockModel.clockFormats(true), 'menu spells out every vertical clock format')
-
 // A toggle is a pair of rows named for what picking them does: the -on row
 // shows while the feature is off and turns it on, the -off row the reverse.
 {
   const pairs = defaultItems.filter(item => item.id.endsWith('-on') && defaultById[item.id.replace(/-on$/, '-off')])
-  assert(pairs.length >= 13, 'menu names every toggle by what picking it does', String(pairs.length))
+  assert(pairs.length >= 10, 'menu names every toggle by what picking it does', String(pairs.length))
   for (const on of pairs) {
     const off = defaultById[on.id.replace(/-on$/, '-off')]
     assertEqual(off.action, on.action, `${on.id} and its -off row flip the same toggle`)
@@ -622,7 +522,7 @@ assert(
     .itemOrder.join(',') === 'root,apps,style.font.mono,style.font.serif',
   'repeating a provider merge does not duplicate rows'
 )
-// Font opens on the fonts, with Install and Remove below them.
+// Font opens on the fonts, with the way to Settings below them.
 const listMenu = menu.mergeMenuSources(menu.parseMenuJsonc(fs.readFileSync(`${root}/default/anarchy/anarchy-menu.jsonc`, 'utf8')), [])
 const listRows = (parent, value) => {
   const row = { id: `${parent}.${value}`, kind: 'action', parent, label: value }
@@ -630,7 +530,7 @@ const listRows = (parent, value) => {
   merged = menu.swapProviderRows(merged.items, merged.itemOrder, parent, [{ ...row }])
   return merged.itemOrder.filter(id => merged.items[id].parent === parent)
 }
-assertDeepEqual(listRows('appearance.font', 'mono'), ['appearance.font.mono', 'appearance.font.install', 'appearance.font.remove'], 'belowList rows follow their provider rows')
+assertDeepEqual(listRows('appearance.font', 'mono'), ['appearance.font.mono', 'appearance.font.manage'], 'belowList rows follow their provider rows')
 // A plugin drops out of the Enable list the moment it is enabled, so a
 // provider that runs again has to lose the rows it contributed last time.
 const rerunProviderMerge = menu.swapProviderRows(firstProviderMerge.items, firstProviderMerge.itemOrder, 'style.font', providerRowsFor(['serif']))

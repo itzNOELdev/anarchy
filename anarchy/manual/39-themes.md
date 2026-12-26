@@ -1,6 +1,6 @@
 # Themes
 
-A theme sets the colors and background of the whole system at once. Anarchy comes with fifty beautiful themes — twenty-five light and twenty-five dark. You can select between them via _Appearance > Theme > Choose_ in the Anarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
+A theme sets the colors and background of the whole system at once. Anarchy comes with fifty beautiful themes — twenty-five light and twenty-five dark. You can select between them via _Appearance > Theme_ in the Anarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
 
 Each theme styles the desktop, terminal, Neovim, Activity Monitor (btop), [your browser](18-browsers.md#themes), and the entire Anarchy shell: top bar, menu, notifications, volume and brightness popups, and the lock screen. For Obsidian, you must manually select the Anarchy theme via _Appearance > Themes_ inside the app.
 
@@ -10,28 +10,28 @@ If an app crashes when you switch themes while it is open, name it in `~/.config
 
 Themes have a set of background images that you can pick between using `Super + Ctrl + W`. See [backgrounds](40-backgrounds.md) for adding your own.
 
-You can also install a theme someone has shared as a git repo, or [make your own theme](43-making-your-own-theme.md).
+You can also install a theme someone has shared as a git repo, in Settings under _Appearance > Themes_, or [make your own theme](43-making-your-own-theme.md).
 
 ### Mouse cursors
 
-Open _Appearance > Cursors > Choose_ to preview the sets in your current colors. **Kite**, the default, has a folded pointer and a spinning ring. It follows your colors when you change themes. Pick **Adwaita** to return to the standard cursor.
+Open Settings and go to _Appearance > Mouse Cursors_ to preview the sets in your current colors. **Kite**, the default, has a folded pointer and a spinning ring. It follows your colors when you change themes. Pick **Adwaita** to return to the standard cursor.
 
-Cursor themes you install yourself, from a package or into `~/.local/share/icons`, show up in the same picker with their own preview. They keep their own colors.
+Cursor themes you install yourself, from a package or into `~/.local/share/icons`, show up in the same place with their own preview. They keep their own colors.
 
-You can also run `anarchy cursors list`, `anarchy cursors current` and `anarchy cursors set Kite`. Install a set from a Git repository under _Appearance > Cursors > Install_ or with `anarchy cursors install <git-url>`. To remove one, use _Appearance > Cursors > Remove_ or `anarchy cursors remove <name>`. Removing the active set brings back Kite.
+You can also run `anarchy cursors list`, `anarchy cursors current` and `anarchy cursors set Kite`. Install a set from a Git repository on the same page or with `anarchy cursors install <git-url>`. To remove one, use that page or `anarchy cursors remove <name>`. Removing the active set brings back Kite.
 
 The desktop pointer changes immediately. If a window still shows the previous pointer, quit and reopen the app from the launcher. Qt, Electron, XWayland and Flatpak apps can keep the cursor they loaded at startup. A terminal you already had open can pass the previous choice on to its children.
 
 ### App icons
 
-The icons in the app launcher and dock are drawn in the colors of your theme, so they change along with it. They come from an icon set, which you pick separately from the theme under _Appearance > Icons > Choose_, from previews of each set, the same way you pick a theme:
+The icons in the app launcher and dock are drawn in the colors of your theme, so they change along with it. They come from an icon set, which you pick separately from the theme under _Appearance > Icons_, from previews of each set, the same way you pick a theme:
 
 - _Papercraft_ is the default: everything that comes installed, drawn in one style. Apps known by their logo, like Chromium, Spotify, or YouTube, keep its shape and take on the theme's colors.
 - _Original_ shows every app with the icon its maker gave it.
 
 #### Installing and making icon sets
 
-You can install an icon set someone else has made with _Appearance > Icons > Install_ (or `anarchy icons install <git url>`), and remove it again under _Appearance > Icons > Remove_. _Appearance > Icons > Update_ fetches the latest version of the sets you have installed.
+You can install an icon set someone else has made in Settings, under _Appearance > Icon Sets_ (or with `anarchy icons install <git url>`). The same page updates and removes the sets you have installed.
 
 To make your own, put your icons in `~/.config/anarchy/icons/<name>/`, one file per app, named after the `Icon=` line of the app's `.desktop` file (its launcher entry):
 

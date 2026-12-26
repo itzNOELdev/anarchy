@@ -67,11 +67,11 @@ A link is an action that runs `den open <pane>` or `den open <pane>/<page>`. The
 
 Search terms can come in any order. Each must match the row itself or start a word in the name or title of a submenu above it. At least one must match the row's label, title, last id segment, alias, search terms or a whole word in its description. A title match that also starts a word in a parent label counts only toward the path.
 
-For example, `dock` finds Dock without listing Position just because its title is Dock Position. In Danish, `dockplacering` finds Position by its title. A path can also reach an action directly, as in `install steam` or `loops off`. A plural finds the singular, so `fonts` finds Font.
+For example, `workspace` finds Workspace Layout. A path can also reach an action directly, as in `install steam` or `opacity glassy`. A plural finds the singular, so `fonts` finds Font.
 
-An app named exactly what was typed comes first, then a submenu of that name in the top two levels, then an app with the word in its name, then everything else: `browser` is the Browser app, `theme` is Appearance > Theme before Theme Studio.
+An app named exactly what was typed comes first, then a submenu of that name in the top two levels, then an app with the word in its name, then everything else: `browser` is the Browser app, `theme` is Appearance > Theme before Theme Studio. An `important` action in the top two levels counts as a submenu here, for a row such as Theme that opens a picker straight away.
 
-Labels can therefore stay short: name what the parent doesn't already say. Theme > Choose and Theme > Install, not Theme > Choose Theme.
+Labels can therefore stay short: name what the parent doesn't already say. Opacity > Glassy, not Opacity > Glassy Opacity.
 
 ## Alt variants
 

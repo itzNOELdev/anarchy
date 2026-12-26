@@ -6,7 +6,7 @@ description: >
 
 # Making an Anarchy Screensaver
 
-A screensaver is a folder, `~/.config/anarchy/screensavers/<name>/`, holding a `Screensaver.qml` and whatever it draws with: fragment shaders (`*.frag`), images, nothing else. Anarchy makes one of it for each display, at that display's size, and shows it until the first key, click, scroll or mouse movement. It's picked under Appearance > Screensaver, beside Terminal Effects, the screensaver Anarchy starts with.
+A screensaver is a folder, `~/.config/anarchy/screensavers/<name>/`, holding a `Screensaver.qml` and whatever it draws with: fragment shaders (`*.frag`), images, nothing else. Anarchy makes one of it for each display, at that display's size, and shows it until the first key, click, scroll or mouse movement. It's picked in Settings, under Lock Screen, beside Terminal Effects, the screensaver Anarchy starts with.
 
 It isn't handed any input, so don't build on keys or the pointer. Write plain Qt Quick (`import QtQuick`, and `QtQuick.Shapes` or `QtQuick.Particles` when needed), never `Quickshell` or `qs.*` imports.
 
@@ -47,7 +47,7 @@ For a mesh, read `medusa`, the one Anarchy ships, in `$ANARCHY_PATH/default/scre
 - **Its size, before it is made.** `width` and `height` are the display's, set before any of the file's bindings run, and they never change: when a display's size does, the screensaver is made again. So lay everything out from `width` and `height` directly. Size things as a share of `height`, never in pixels, so it looks the same at 1080p and 5K.
 - **The time**, when it declares `property real time: 0`: the seconds since it was shown, thirty times a second, or as often as `property int fps` says, up to 60.
 - **The theme's colors**, when it declares `property var colors: ({})`. Every key of the theme's palette is there as a `#rrggbb` string: `background`, `foreground`, `accent`, `muted`, `red`, `yellow`, `green`, `cyan`, `blue`, `magenta`, `orange`, `brown`, the `bright_` versions, and `mode` (`dark` or `light`). They arrive just after the screensaver is made, so bind to them with a stand-in for that first moment, `color: colors.background ?? "#1a1b26"`, and never read them once in `Component.onCompleted`. Take every color from there, or mixed from there: a screensaver that follows the theme is what makes it Anarchy's.
-- **The branding text**, when it declares `property string branding: ""`: the user's ASCII logo from Appearance > Branding > Screensaver. Draw it in `font.family: "monospace"` with `textFormat: Text.PlainText`.
+- **The branding text**, when it declares `property string branding: ""`: the user's ASCII logo, set in Settings under Lock Screen. Draw it in `font.family: "monospace"` with `textFormat: Text.PlainText`.
 
 Never name a property `palette`, `state`, `visible`, `enabled`, `width`, `opacity` or anything else an item already has: `property var palette` fails to load.
 
@@ -129,11 +129,11 @@ Check it yourself; the user sees the screensaver once, when it's done.
 anarchy screensaver set <name>
 ```
 
-This makes it the screensaver and shows it on every display at once, as picking it under Appearance > Screensaver does. Do this once, at the end. Tell the user it's showing and that any key dismisses it, that it's under Appearance > Screensaver with the others, where Terminal Effects brings back the default, and where the folder is. System > Screensaver shows it again.
+This makes it the screensaver and shows it on every display at once, as picking it in Settings does. Do this once, at the end. Tell the user it's showing and that any key dismisses it, that it's in Settings under Lock Screen with the others, where Terminal Effects brings back the default, and where the folder is. System > Screensaver shows it again.
 
 ## Sharing a screensaver
 
-A screensaver is shared as a git repository with its `Screensaver.qml` at the root, named `anarchy-<name>-screensaver` so it installs as `<name>`. Compiled `.qsb` files stay out of it; each machine compiles its own. When the user asks to share one, run `git init` in `~/.config/anarchy/screensavers/<name>`, commit its files, and push to the remote they give. Anyone on Anarchy then installs it from the menu (Appearance > Screensaver > Install) or with:
+A screensaver is shared as a git repository with its `Screensaver.qml` at the root, named `anarchy-<name>-screensaver` so it installs as `<name>`. Compiled `.qsb` files stay out of it; each machine compiles its own. When the user asks to share one, run `git init` in `~/.config/anarchy/screensavers/<name>`, commit its files, and push to the remote they give. Anyone on Anarchy then installs it in Settings (Lock Screen > Screensavers You Added) or with:
 
 ```bash
 anarchy screensaver install <git-repo-url>

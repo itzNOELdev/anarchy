@@ -6,8 +6,8 @@ Every theme ships with its own set of backgrounds. Press `Super + Ctrl + W` to p
 
 Extra backgrounds are kept per theme, so one you add shows up only with the theme you added it to. To add one:
 
-1. Go to _Appearance > Background > Install_ in the Anarchy menu (`Super + Space`). That brings up the folder where the backgrounds for your current theme are stored.
-2. Hit `Super + Shift + F` to start another file manager, find your background, and copy it over.
+1. Open Settings, go to _Wallpaper_, and choose _Add Pictures…_.
+2. Pick your background.
 3. Press `Super + Ctrl + W`, and it's included in the choices.
 
 Adding your own to a theme that had none replaces the drawn logo background.
@@ -16,7 +16,7 @@ You can find a huge collection of cool curated backgrounds in [dharmx/walls](htt
 
 ## Video backgrounds
 
-Backgrounds can be videos as well as stills. Drop an `mp4`, `m4v`, `mov`, `webm`, `mkv`, or `avi` file in the same folder and it appears alongside the images.
+Backgrounds can be videos as well as stills. Put an `mp4`, `m4v`, `mov`, `webm`, `mkv`, or `avi` file in the theme's backgrounds folder, which `anarchy theme bg install` opens, and it appears alongside the images.
 
 Videos are played by the Pelt wallpaper engine. It decodes the video once for all monitors, plays its sound through the default audio output, and stops playback whenever nothing can see it. A video wallpaper still costs far more power than a still one.
 
@@ -32,4 +32,4 @@ A theme can give a still background two kinds of companion video. Neither shows 
 | File for `backgrounds/road.webp` | `backgrounds/intros/road.mp4` | `backgrounds/loops/road.mp4` |
 | When it plays | At boot, when switching to a theme with that background selected, and when choosing that background. Not when refreshing a theme. | All the time, after the intro if there is one. On battery, the still shows instead, and the loop comes back once you plug in. |
 
-Choosing _Appearance > Animations Off_ turns off both intros and loops, and Anarchy does this by default in a virtual machine. To choose for each on its own, use _Appearance > Background > Intros_ and _Loops_. Loops on _Auto_ rest on battery, _On_ plays them there too.
+Choosing _Appearance > Animations Off_ turns off both intros and loops, and Anarchy does this by default in a virtual machine. To choose for each on its own, use the switches under _Wallpaper_ in Settings. Looping wallpapers on _Automatic_ rest on battery, _Always_ plays them there too.

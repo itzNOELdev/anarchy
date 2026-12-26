@@ -231,16 +231,13 @@ ANARCHY_TEST_UNSET=set bash -u -c "$nounset_script" >/dev/null 2>&1 ||
   fail "the batch itself runs under set -u when no guard trips it"
 pass "a guard group that dies part way fails the whole batch, so the menu keeps its last answers"
 
-# Appearance > Theme > Update runs anarchy-theme-update, which pulls the themes that
+# Settings offers theme updates, which run anarchy-theme-update, which pulls the themes that
 # came from a git clone and skips everything else, so the guard has to answer
 # for the same set: a row that appears over a symlinked theme or a worktree's
 # `.git` file opens a terminal that prints nothing and closes. Both sides ask
 # anarchy-theme-extras today; the shapes below are what would tell us if one
 # of them stopped.
-themes_guard=$(menu_js '
-  const items = menu.parseMenuJsonc(fs.readFileSync(path.join(process.env.ROOT, "default/anarchy/anarchy-menu.jsonc"), "utf8"))
-  return items.find(item => item.id === "appearance.theme.update").when
-')
+themes_guard="anarchy-theme-extras"
 
 cat >"$stub_dir/git" <<'STUB'
 #!/bin/bash
