@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # anarchy:summary=Let editors and T3 Code installed as Flatpaks use the system's shell and commands
-# anarchy:args=[vscode|cursor|sublime|emacs|t3-code|--refresh]
+# anarchy:args=[vscode|cursor|rscode|sublime|emacs|t3-code|--refresh]
 # anarchy:hidden=true
 """A Flatpak editor runs in a sandbox with its own shell and few tools, so its
 terminal, tasks and extensions miss everything installed on the system. Zed
@@ -48,6 +48,12 @@ EDITORS = {
     "app": "co.anysphere.cursor",
     "path": FLATPARK_PATH,
     "settings": "config/Cursor/User/settings.json",
+    "theme": ["anarchy-theme-set-vscode"],
+  },
+  "rscode": {
+    "app": "com.rokartur.rscode",
+    "path": FLATPARK_PATH,
+    "settings": HOME / ".rscode/User/settings.json",
     "theme": ["anarchy-theme-set-vscode"],
   },
   "sublime": {"app": "com.sublimehq.SublimeText", "theme": ["anarchy-theme-set-sublime"]},
@@ -152,7 +158,7 @@ def main():
     refresh()
     return
   if argument not in EDITORS:
-    sys.exit("Usage: anarchy-provision-flatpak-editors <vscode|cursor|sublime|emacs|t3-code|--refresh>")
+    sys.exit("Usage: anarchy-provision-flatpak-editors <vscode|cursor|rscode|sublime|emacs|t3-code|--refresh>")
 
   editor = EDITORS[argument]
   if installed(editor["app"]):

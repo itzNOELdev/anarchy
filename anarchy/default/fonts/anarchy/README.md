@@ -37,6 +37,7 @@ The private-use glyphs in `anarchy.ttf` are:
 - `U+F2022` — Ladybird, the mark from the official app icon at <https://github.com/LadybirdBrowser/ladybird/blob/master/Meta/CMake/freedesktop/org.ladybird.Ladybird.svg>, its tile dropped and its stroke outlined into one path along the exact Lissajous curve (x = sin 2t, y = sin 3t) the icon samples as a 90-point polyline, so it stays smooth at large sizes; kept in [ladybird.svg](ladybird.svg)
 - `U+F2023` — Epic Games, from <https://simpleicons.org/icons/epicgames.svg>
 - `U+F2024` — Muse, from <https://muse.ai/images/favicon/app-squiggle.svg>
+- `U+F2025` — RSCode, the mark from its app icon (`body.svg` and `eyes.svg` in <https://github.com/rokartur/rscode/tree/main/port/AppIcon.icon/Assets>), its tile dropped and its eyes cut out, joined into one path; kept in [rscode.svg](rscode.svg)
 
 The agent marks are monochrome so the menu can render them using the active
 theme's foreground and selection colors.

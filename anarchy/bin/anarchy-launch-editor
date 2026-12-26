@@ -41,6 +41,11 @@ cursor)
   # Flatpak comes first.
   flatpak_app_id="co.anysphere.cursor"
   ;;
+rscode)
+  if anarchy-cmd-missing rscode; then
+    flatpak_app_id="com.rokartur.rscode"
+  fi
+  ;;
 zeditor)
   if anarchy-cmd-missing zeditor; then
     flatpak_app_id="dev.zed.Zed"

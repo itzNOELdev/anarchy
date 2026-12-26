@@ -91,7 +91,8 @@ cat >"$catalog" <<'JSON'
     "manager": "flatpak",
     "ref": "app.zen_browser.zen",
     "scope": "user",
-    "operations": ["install", "remove", "update"]
+    "operations": ["install", "remove", "update"],
+"data": [".zen-extra"]
   },
   {
     "id": "go",
@@ -272,6 +273,8 @@ test_delete_data() {
   run_software delete-data zen >/dev/null
   [[ ! -e $apps/app.zen_browser.zen && -d $apps/com.openai.ChatGPT ]] || fail "test_delete_data: deletes that app's data alone"
   grep -Fxq "flatpak:permission-reset app.zen_browser.zen" "$calls_log" || fail "test_delete_data: resets its permissions" "$(cat "$calls_log")"
+  mkdir -p "$fake_home/.zen-extra"
+  [[ $(run_software data zen) == "$fake_home/.zen-extra" ]] || fail "test_delete_data: finds the folders the catalog lists"
   [[ -z $(run_software data go) ]] || fail "test_delete_data: a mise tool has no data of its own"
   pass "test_delete_data"
 }

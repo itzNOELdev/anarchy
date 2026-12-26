@@ -647,7 +647,7 @@ test_editor_launches_flatpaks() {
   local old_path=$PATH editor app
   # A cursor command can be its agent's, so Grok Build's Flatpak wins over it.
   touch "$installed_dir/cursor"
-  for editor in code:com.visualstudio.code cursor:co.anysphere.cursor zed:dev.zed.Zed; do
+  for editor in code:com.visualstudio.code cursor:co.anysphere.cursor rscode:com.rokartur.rscode zed:dev.zed.Zed; do
     app=${editor#*:}
     printf '%s\n' "${editor%%:*}" >"$test_home/.local/state/anarchy/defaults/editor"
     rm -f "$installed_dir/code" "$installed_dir/zeditor"

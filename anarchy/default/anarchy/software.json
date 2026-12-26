@@ -82,6 +82,17 @@
     "operations": ["install", "remove", "update"]
   },
   {
+    "id": "rscode",
+    "name": "RSCode",
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.rokartur.rscode",
+    "setup": ["anarchy-provision-flatpak-editors", "rscode"],
+    "data": [".rscode", ".vscode-gpui-shared"],
+    "scope": "user",
+    "operations": ["install", "remove", "update"]
+  },
+  {
     "id": "zed",
     "name": "Zed",
     "manager": "flatpak",

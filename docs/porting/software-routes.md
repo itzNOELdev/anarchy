@@ -96,6 +96,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | DingTalk | Flatpak `com.dingtalk.DingTalk` *verify* |
 | Notion | No official Linux app; web app *(project owner)* |
 | Grok Build (formerly Cursor) | Flatpak `co.anysphere.cursor` from FlatPark |
+| RSCode | Flatpak `com.rokartur.rscode` from FlatPark |
 | T3 Code | Flatpak `com.t3tools.t3code` from FlatPark |
 | Sunshine | Flatpak `dev.lizardbyte.app.Sunshine` |
 | Microsoft 365, Tailscale admin console | Web apps |

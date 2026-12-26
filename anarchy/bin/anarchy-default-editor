@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # anarchy:summary=Set the default editor used by anarchy-launch-editor
-# anarchy:args=[code|cursor|zed|sublime|helix|vim|emacs|nvim]
+# anarchy:args=[code|cursor|rscode|zed|sublime|helix|vim|emacs|nvim]
 # anarchy:examples=anarchy default editor | anarchy default editor nvim | anarchy default editor helix
 
 installing=false
@@ -27,6 +27,7 @@ if (($# == 0)); then
   sublime) binary="subl"; software_id="sublime" ;;
   emacs) binary="emacs"; software_id="emacs" ;;
   cursor) binary="cursor"; software_id="cursor" ;;
+  rscode) binary="rscode"; software_id="rscode" ;;
   zed) binary="zeditor"; software_id="zed" ;;
   helix) binary="helix" ;;
   vim) binary="vim" ;;
@@ -45,6 +46,7 @@ fi
 case "$1" in
 code) selection="code"; editor="code"; software_id="vscode"; name="VSCode"; glyph= ;;
 cursor) selection="cursor"; editor="cursor"; software_id="cursor"; name="Grok Build"; glyph= ;;
+rscode) selection="rscode"; editor="rscode"; software_id="rscode"; name="RSCode"; glyph=󰅩 ;;
 zed) selection="zed"; editor="zed"; software_id="zed"; name="Zed"; glyph= ;;
 sublime) selection="sublime"; editor="sublime"; software_id="sublime"; name="Sublime Text"; glyph= ;;
 helix) selection="helix"; editor="helix"; software_id="helix"; name="Helix"; glyph= ;;
@@ -52,7 +54,7 @@ vim) selection="vim"; editor="vim"; software_id="vim"; name="Vim"; glyph= ;;
 emacs) selection="emacs"; editor="emacs"; software_id="emacs"; name="Emacs"; glyph= ;;
 nvim) selection="nvim"; editor="nvim"; software_id="nvim"; name="Neovim"; glyph= ;;
 *)
-  echo "Usage: anarchy-default-editor <code|cursor|zed|sublime|helix|vim|emacs|nvim>"
+  echo "Usage: anarchy-default-editor <code|cursor|rscode|zed|sublime|helix|vim|emacs|nvim>"
   exit 1
   ;;
 esac
@@ -71,7 +73,7 @@ editor_installed() {
   fi
 
   case "$selection" in
-  code | cursor | zed | sublime | emacs)
+  code | cursor | rscode | zed | sublime | emacs)
     anarchy-software detect "$software_id" >/dev/null 2>&1
     ;;
   *)
@@ -108,7 +110,7 @@ anarchy-cmd-editor-mimetypes
 # Theme the editor just picked now, not at the next theme switch: the
 # sync scripts skip themselves when their editor is not installed.
 case "$selection" in
-code | cursor) anarchy-theme-set-vscode ;;
+code | cursor | rscode) anarchy-theme-set-vscode ;;
 sublime) anarchy-theme-set-sublime ;;
 zed) anarchy-theme-set-zed ;;
 esac

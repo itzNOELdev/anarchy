@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# anarchy:summary=Sync Anarchy theme to VS Code, VSCodium, and Grok Build
+# anarchy:summary=Sync Anarchy theme to VS Code, VSCodium, Grok Build, and RSCode
 # anarchy:hidden=true
 
 VS_CODE_THEME_DESCRIPTOR="$HOME/.local/state/anarchy/current/theme/vscode.json"
@@ -148,6 +148,9 @@ run_editor() {
   if [[ $editor_cmd == flatpak:co.anysphere.cursor ]]; then
     # Its own command always opens the window, and never returns for these.
     flatpak run --command=/app/extra/cursor/bin/cursor co.anysphere.cursor "$@"
+  elif [[ $editor_cmd == flatpak:com.rokartur.rscode ]]; then
+    # Its own command always opens the window, these included.
+    flatpak run --command=/app/extra/rscode/bin/rscode com.rokartur.rscode "$@"
   elif [[ $editor_cmd == flatpak:* ]]; then
     flatpak run "${editor_cmd#flatpak:}" "$@"
   else
@@ -185,12 +188,13 @@ set_theme() {
 
   editor_available "$editor_cmd" || return 0
 
-  local theme_name=""
+  local theme_name="" use_generated=true
 
   if [[ -f "$VS_CODE_THEME_DESCRIPTOR" ]]; then
     # Theme specifies a preferred 3rd-party extension/theme pair. Both fields
     # come from the theme, so neither is trusted as a shell or sed argument.
     local extension
+    use_generated=false
     theme_name=$(jq -r '.name // empty' "$VS_CODE_THEME_DESCRIPTOR")
     extension=$(jq -r '.extension // empty' "$VS_CODE_THEME_DESCRIPTOR")
 
@@ -203,8 +207,14 @@ set_theme() {
     if [[ $extension =~ ^[a-zA-Z0-9._-]+$ ]] &&
       ! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
       run_editor "$editor_cmd" --install-extension "$extension" >/dev/null 2>&1
+      # RSCode installs from Open VSX, which half of these extensions aren't on.
+      if [[ $editor_cmd == flatpak:com.rokartur.rscode ]] && ! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
+        use_generated=true
+      fi
     fi
-  elif [[ -f "$GENERATED_THEME" ]]; then
+  fi
+
+  if [[ $use_generated == "true" && -f $GENERATED_THEME ]]; then
     # VS Code only discovers local color themes through an extension package.
     install_generated_extension "$ext_base/$GENERATED_EXTENSION_NAME"
     theme_name="Anarchy"
@@ -246,6 +256,9 @@ if ! anarchy-toggle-enabled skip-vscode-insiders-theme-changes; then
 fi
 if ! anarchy-toggle-enabled skip-codium-theme-changes; then
   set_theme "codium" "$HOME/.config/VSCodium/User/settings.json" "$HOME/.vscode-oss/extensions"
+fi
+if ! anarchy-toggle-enabled skip-rscode-theme-changes; then
+  set_theme "flatpak:com.rokartur.rscode" "$HOME/.rscode/User/settings.json" "$HOME/.rscode/extensions"
 fi
 if ! anarchy-toggle-enabled skip-cursor-theme-changes; then
   if flatpak_app_installed co.anysphere.cursor; then

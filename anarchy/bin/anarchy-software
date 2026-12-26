@@ -427,15 +427,18 @@ run_remove() {
   offer_delete_data
 }
 
-# Where a removed entry's own data still is: its Flatpak folder, or what its
-# installer names for `data`. Nothing while it is installed, so data in use is
+# Where a removed entry's own data still is: its Flatpak folder and what the
+# catalog lists in `data`, or what its installer names for `data`. Nothing while it is installed, so data in use is
 # never offered or deleted.
 leftover_data() {
   local state path
   state=$(run_status 2>/dev/null) || return 0
   [[ $state == "not installed" ]] || return 0
   case "$ENTRY_MANAGER" in
-  flatpak) echo "$HOME/.var/app/$ENTRY_REF" ;;
+  flatpak)
+    echo "$HOME/.var/app/$ENTRY_REF"
+    jq -r --arg id "$ENTRY_ID" --arg home "$HOME" '.[] | select(.id == $id) | .data[]? | "\($home)/\(.)"' "$catalog"
+    ;;
   installer) "$installers_dir/$ENTRY_REF.sh" data 2>/dev/null || true ;;
   esac | sort -u | while IFS= read -r path; do
     [[ $path == /*/* && $path != "$HOME" && $path != "$HOME/" && -e $path ]] && printf '%s\n' "$path"

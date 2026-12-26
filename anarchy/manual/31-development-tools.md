@@ -4,15 +4,15 @@ Anarchy is made for programming. This chapter covers the editors, language envir
 
 ## Alternative Editors
 
-Anarchy ships with [Neovim](30-neovim.md) preinstalled and configured as the default editor. If you prefer another editor, open the Anarchy menu (`Super + Space`) and pick from _Install > Editor_: VSCode, Grok Build, Zed, Sublime Text, Helix, Vim, and Emacs.
+Anarchy ships with [Neovim](30-neovim.md) preinstalled and configured as the default editor. If you prefer another editor, open the Anarchy menu (`Super + Space`) and pick from _Install > Editor_: VSCode, Grok Build, RSCode, Zed, Sublime Text, Helix, Vim, and Emacs. Grok Build and RSCode (VS Code rebuilt in Rust, with extensions from Open VSX) come from [FlatPark](https://flatpark.org/) and are marked experimental.
 
 For additional CLI tools not preinstalled or listed in _Install_, use [Homebrew](https://brew.sh/) (`brew install <formula>`), [Mise](https://mise.jdx.dev/), or Flatpak. See [installing and removing software](17-other-packages.md).
 
 The original `vi` editor is also available out of the box. Run `vi filename` to edit a file in the terminal.
 
-Theme matching is offered for `VSCode`, `Grok Build`, `VSCodium`, `Zed`, `Sublime Text`, and `Helix`.
+Theme matching is offered for `VSCode`, `Grok Build`, `RSCode`, `VSCodium`, `Zed`, `Sublime Text`, and `Helix`.
 
-VSCode, Grok Build, Sublime Text, and Emacs are Flatpaks, which normally can't see what is installed on your system. When you install them from the menu, Anarchy gives them your commands, including the ones from Mise and Homebrew, your SSH agent, and, in VSCode and Grok Build, a terminal running your own shell. New commands show up in them within seconds. Zed does this by itself.
+VSCode, Grok Build, RSCode, Sublime Text, and Emacs are Flatpaks, which normally can't see what is installed on your system. When you install them from the menu, Anarchy gives them your commands, including the ones from Mise and Homebrew, your SSH agent, and, in VSCode, Grok Build, and RSCode, a terminal running your own shell. New commands show up in them within seconds. Zed does this by itself.
 
 You can set the system-wide default editor under _Setup > Defaults > Editor_.
 

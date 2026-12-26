@@ -174,6 +174,34 @@ grep -Fxq -- "run --command=/app/extra/cursor/bin/cursor co.anysphere.cursor --i
 [[ ! -e $TEST_HOME/.config/Cursor ]] || fail "Flatpak Cursor comes before a cursor command"
 pass "VS Code theme sync handles the Flatpak Cursor"
 
+# RSCode installs from Open VSX, so a theme whose extension isn't there gets the
+# generated one instead.
+RSCODE_BIN="$TEST_HOME/rscode-bin"
+RSCODE_CALLS="$TEST_HOME/rscode-calls"
+mkdir -p "$RSCODE_BIN" "$TEST_HOME/.rscode/extensions"
+cp "$CURSOR_BIN/anarchy-toggle-enabled" "$RSCODE_BIN/"
+printf '#!/bin/bash\nexit 1\n' >"$RSCODE_BIN/anarchy-cmd-present"
+cat >"$RSCODE_BIN/flatpak" <<EOF3
+#!/bin/bash
+[[ \$1 == info ]] && { [[ \$3 == com.rokartur.rscode ]]; exit; }
+printf '%s\n' "\$*" >>"$RSCODE_CALLS"
+[[ -n \${ON_OPEN_VSX:-} ]] || exit 1
+mkdir -p "$TEST_HOME/.rscode/extensions/hackerman"
+printf '[{"identifier":{"id":"%s"},"relativeLocation":"hackerman"}]' "\${@: -1}" >"$TEST_HOME/.rscode/extensions/extensions.json"
+EOF3
+chmod +x "$RSCODE_BIN"/*
+printf '{"type":"dark"}\n' >"$CURRENT_THEME/vscode-theme.json"
+rscode_theme() {
+  printf '[]' >"$TEST_HOME/.rscode/extensions/extensions.json"
+  PATH="$RSCODE_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" "$ROOT/bin/anarchy-theme-set-vscode"
+  grep -o '"workbench.colorTheme": "[^"]*"' "$TEST_HOME/.rscode/User/settings.json"
+}
+[[ $(ON_OPEN_VSX=1 rscode_theme) == *'"Hackerman"' ]] || fail "RSCode takes a theme's own extension from Open VSX"
+[[ $(rscode_theme) == *'"Anarchy"' ]] || fail "RSCode falls back to the generated theme"
+grep -q -- '^run --command=/app/extra/rscode/bin/rscode com.rokartur.rscode --install-extension' "$RSCODE_CALLS" ||
+  fail "RSCode's extensions install without opening its window" "$(cat "$RSCODE_CALLS")"
+pass "VS Code theme sync handles RSCode"
+
 # Sublime gets the generated theme copied into its Packages/User (native
 # and Flatpak alike) and the colour scheme selected in its preferences.
 printf 'THEME\n' >"$CURRENT_THEME/sublime.tmTheme"
