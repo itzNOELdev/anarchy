@@ -1,0 +1,127 @@
+#!/bin/bash
+
+# anarchy:summary=Show or set how fast panels, menus and dialogs open and close, and the size they grow from
+# anarchy:args=[instant|fast|default|relaxed|open <ms>|close <ms>|size <percent>]
+# anarchy:examples=anarchy motion | anarchy motion fast | anarchy motion open 120 | anarchy motion size 95 | anarchy motion default
+
+# The defaults and the other speeds are in default/anarchy/motion.toml. A choice
+# goes under [motion] in the user's shell.toml, over the theme's own. The shell
+# and Anarchy's apps read all three, and so does Hyprland, which fades the
+# overlays (default/hypr/motion.lua). The limits match in all of them.
+
+defaults="$ANARCHY_PATH/default/anarchy/motion.toml"
+theme_config="$HOME/.local/state/anarchy/current/theme/shell.toml"
+shell_config="$HOME/.config/anarchy/shell.toml"
+
+usage() {
+  echo "Usage: anarchy-motion [instant|fast|default|relaxed|open <0-500 ms>|close <0-500 ms>|size <90-100 percent>]"
+}
+
+# "open close scale" from a section of the given files, a later one winning.
+values() {
+  local section="$1" file files=()
+  shift
+  for file in "$@"; do
+    [[ -f $file ]] && files+=("$file")
+  done
+  awk -v wanted="$section" '
+    function clamp(n, low, high) { return n < low ? low : n > high ? high : n }
+    FNR == 1 { section = "" }
+    /^[[:space:]]*\[/ { section = $0; sub(/^[[:space:]]*\[/, "", section); sub(/\].*/, "", section); next }
+    section == wanted && /^[[:space:]]*(open|close|scale)[[:space:]]*=[[:space:]]*[0-9]*\.?[0-9]+[[:space:]]*(#.*)?$/ {
+      key = $0; sub(/^[[:space:]]*/, "", key); sub(/[[:space:]]*=.*/, "", key)
+      value = $0; sub(/^[^=]*=[[:space:]]*/, "", value); value += 0
+      set[key] = key == "scale" ? clamp(value, 0.9, 1) : clamp(int(value + 0.5), 0, 500)
+    }
+    END { print set["open"], set["close"], set["scale"] }
+  ' "${files[@]}" </dev/null
+}
+
+# Rewrite [motion] with the given "key = value" lines, leaving every other line
+# as it is. A key given as "key" alone is only taken out.
+save() {
+  local tmp
+  mkdir -p "${shell_config%/*}" && touch "$shell_config" && tmp=$(mktemp) || return 1
+  if printf '%s\n' "$@" | awk '
+    function add(  i) { for (i = 1; i <= lines; i++) print line[i]; done = 1 }
+    FNR == NR {
+      key = $1
+      drop[key] = 1
+      if (index($0, "=")) line[++lines] = $0
+      next
+    }
+    /^[[:space:]]*\[/ {
+      section = ($0 ~ /^[[:space:]]*\[motion\][[:space:]]*(#.*)?$/)
+      print
+      if (section && !done) add()
+      next
+    }
+    section {
+      key = $0; sub(/^[[:space:]]*/, "", key); sub(/[[:space:]]*=.*/, "", key)
+      if (key in drop) next
+    }
+    { print; last = $0 }
+    END {
+      if (lines && !done) {
+        if (last != "") print ""
+        print "[motion]"
+        add()
+      }
+    }
+  ' - "$shell_config" >"$tmp" && cat "$tmp" >"$shell_config"; then
+    rm -f "$tmp"
+  else
+    rm -f "$tmp"
+    return 1
+  fi
+}
+
+# A whole number between two limits, or the usage.
+number() {
+  if [[ ! $1 =~ ^[0-9]{1,3}$ ]] || (( 10#$1 < $2 || 10#$1 > $3 )); then
+    usage >&2
+    exit 1
+  fi
+  echo $((10#$1))
+}
+
+case ${1:-} in
+  "")
+    standard=$(values motion "$defaults" "$theme_config")
+    now=$(values motion "$defaults" "$theme_config" "$shell_config")
+    read -r open close scale <<<"$now"
+    speed="custom"
+    if [[ $now == "$standard" ]]; then
+      speed="default"
+    elif [[ $scale == "${standard##* }" ]]; then
+      for name in instant fast relaxed; do
+        [[ $(values "$name" "$defaults") == "$open $close " ]] && speed="$name"
+      done
+    fi
+    printf 'speed: %s\nopen: %s ms\nclose: %s ms\nsize: %s%%\n' "$speed" "$open" "$close" "$(awk -v s="$scale" 'BEGIN { print s * 100 }')"
+    exit 0
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  default) save "open" "close" "scale" ;;
+  instant | fast | relaxed)
+    read -r open close < <(values "$1" "$defaults")
+    save "open = $open" "close = $close" "scale"
+    ;;
+  open | close)
+    value=$(number "${2:-}" 0 500) || exit 1
+    save "$1 = $value"
+    ;;
+  size)
+    value=$(number "${2:-}" 90 100) || exit 1
+    save "scale = $((value / 100)).$(printf '%02d' $((value % 100)))"
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac || exit 1
+
+anarchy-restart-hyprctl

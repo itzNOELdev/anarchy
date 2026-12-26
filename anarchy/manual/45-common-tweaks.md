@@ -36,6 +36,7 @@ Anarchy has a handful of settings for when the screen is hard to read or too bus
 - **Zoom the whole screen.** `Super + Ctrl + Z` zooms in on where the pointer is, and the view follows the pointer as you move. Press it again for more, and `Super + Ctrl + Alt + Z` to zoom all the way back out.
 - **Bigger text everywhere.** The display panel in the top bar has a text size setting that scales text in Anarchy's own menus and panels, in apps, and in terminals, without making everything else bigger. `anarchy display text size 16` does it from a terminal, and `anarchy display text size reset` goes back.
 - **Bigger everything.** `Super + /` steps the display scaling up and `Super + Alt + /` steps it down. See [monitors](34-monitors.md).
+- **Faster or slower panels.** In Settings, _Appearance > Motion_ sets how quickly panels, menus, and dialogs open and close, in the shell and in Anarchy's own apps. From a terminal, use `anarchy motion fast`, `relaxed`, or `instant`, or a time of your own in milliseconds, such as `anarchy motion open 120`. `anarchy motion default` puts it back.
 - **No motion.** _Appearance > Animations Off_ in the Anarchy menu turns off animations, blur, and shadows.
 - **Solid windows.** _Appearance > Windows > Opacity > Opaque_ stops anything showing through behind what you're reading.
 - **Dictation instead of typing.** Hold `Right Alt` and talk. See [dictation](15-text-extraction-dictation.md).

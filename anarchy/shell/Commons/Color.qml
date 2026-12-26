@@ -183,6 +183,8 @@ QtObject {
   // always the merge of theme (base) and user (override) — see mergeShell.
   property var themeShellValues: ({})
   property var userShellValues: ({})
+  // Anarchy's own motion, under both.
+  property var motionDefaults: ({})
 
   // Single TOML walker for shell.toml. Both Color (surface roles) and Style
   // (typography, spacing, bar, control states) consume the resulting dict.
@@ -217,6 +219,7 @@ QtObject {
   // survives theme switches (which replace only themeShellValues).
   function mergeShell() {
     var merged = {}
+    for (var dk in motionDefaults) if (dk.indexOf("motion.") === 0) merged[dk] = motionDefaults[dk]
     for (var tk in themeShellValues) merged[tk] = themeShellValues[tk]
     for (var uk in userShellValues) merged[uk] = userShellValues[uk]
     shellValues = merged
@@ -241,6 +244,15 @@ QtObject {
     watchChanges: false
     printErrors: false
     onLoaded: root.loadColors(text())
+  }
+  property FileView motionFile: FileView {
+    path: Quickshell.env("ANARCHY_PATH") + "/default/anarchy/motion.toml"
+    watchChanges: false
+    blockLoading: true
+    onLoaded: {
+      root.motionDefaults = root.parseShell(text())
+      root.mergeShell()
+    }
   }
   property FileView shellFile: FileView {
     id: shellFile

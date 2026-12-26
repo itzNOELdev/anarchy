@@ -14,3 +14,32 @@ bare=$(grep -rnE --include='*.qml' '(^|[{;])\s*duration:\s*[0-9]' "$ROOT/shell" 
 [[ -z $bare ]] ||
   fail "every shell animation duration goes through Style.duration()" "$bare"
 pass "every shell animation duration goes through Style.duration()"
+
+# `anarchy motion` writes the user's shell.toml, which Hyprland's own fades of
+# the overlays read too, and leaves the rest of the file alone.
+motion_home=$(mktemp -d)
+trap 'rm -rf "$motion_home"' EXIT
+mkdir -p "$motion_home/bin" "$motion_home/.config/anarchy" "$motion_home/.local/state/anarchy/current/theme"
+printf '#!/bin/bash\n' >"$motion_home/bin/anarchy-restart-hyprctl"
+chmod +x "$motion_home/bin/anarchy-restart-hyprctl"
+printf '[font]\nbase-size = 15\n\n[motion] # mine\nopen = 200\n\n[bar]\nopen = 3\n' >"$motion_home/.config/anarchy/shell.toml"
+printf '[motion]\nclose = 40\n' >"$motion_home/.local/state/anarchy/current/theme/shell.toml"
+in_home() {
+  env -u XDG_CONFIG_HOME -u XDG_STATE_HOME HOME="$motion_home" ANARCHY_PATH="$ROOT" PATH="$motion_home/bin:$ROOT/bin:$PATH" "$@"
+}
+overlay_fades() {
+  in_home lua - <<'LUA'
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
+hl = { animation = function(a) io.write(a.leaf, " ", tostring(a.enabled), " ", a.speed, "\n") end }
+require("default.hypr.motion")
+LUA
+}
+[[ $(in_home anarchy-motion) == $'speed: custom\nopen: 200 ms\nclose: 40 ms\nsize: 98%' ]] || fail "motion shows the theme's values under the user's" "$(in_home anarchy-motion)"
+[[ $(overlay_fades) == $'fadeLayersIn true 2.0\nfadeLayersOut true 0.4' ]] || fail "overlays fade at the same pace" "$(overlay_fades)"
+in_home anarchy-motion instant
+[[ $(in_home anarchy-motion | head -n 1) == "speed: instant" && $(overlay_fades) == *"In false"*"Out false"* ]] || fail "instant fades nothing" "$(overlay_fades)"
+! in_home anarchy-motion open 501 2>/dev/null || fail "motion refuses a time out of range"
+in_home anarchy-motion default
+[[ $(<"$motion_home/.config/anarchy/shell.toml") == $'[font]\nbase-size = 15\n\n[motion] # mine\n\n[bar]\nopen = 3' ]] ||
+  fail "motion leaves the rest of shell.toml alone" "$(<"$motion_home/.config/anarchy/shell.toml")"
+pass "anarchy motion sets one pace for the shell, its overlays and the apps"

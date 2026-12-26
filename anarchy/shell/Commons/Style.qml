@@ -390,13 +390,13 @@ QtObject {
   }
 
   // How long every panel, popup, dropdown, dialog, menu and overlay takes to
-  // open and to close. fadeLayersIn and fadeLayersOut in
-  // default/hypr/looknfeel.lua fade the overlays and hold the same numbers.
-  readonly property int openDuration: 100
-  readonly property int closeDuration: 80
-
-  // The size they grow from as they open and shrink back to as they close.
-  readonly property real closedScale: 0.98
+  // open and to close, and the size they grow from and shrink back to: [motion]
+  // in default/anarchy/motion.toml, under the theme's shell.toml and the user's,
+  // as `anarchy motion` sets it. default/hypr/motion.lua fades the overlays by
+  // the same numbers. Nothing moves until those are read.
+  property int openDuration: 0
+  property int closeDuration: 0
+  property real closedScale: 1
 
   // A strong ease-out, for anything appearing or moving in answer to the
   // pointer: it starts at once and settles without a bounce.
@@ -473,6 +473,7 @@ QtObject {
     var nextSpacingScale = 1.0
     var nextSpacingScaleWithFont = true
     var nextBarScaleWithFont = true
+    var motion = { open: 0, close: 0, scale: 1 }
     var v = values || {}
     for (var fullKey in v) {
       var dot = fullKey.indexOf(".")
@@ -503,6 +504,9 @@ QtObject {
           if (key === "scale") nextSpacingScale = fval
           else spacingOut[key] = fval
         }
+      } else if (section === "motion") {
+        var mval = parseFloat(raw)
+        if (isFinite(mval) && key in motion) motion[key] = mval
       } else if (section === "controls" || section === "style") {
         // Strings are passed through; styleRawNum/styleString coerce on read.
         // [style] is the legacy name for [controls].
@@ -514,6 +518,9 @@ QtObject {
     // ship it.
     if (!isFinite(nextBase) || nextBase < 1) nextBase = 1
     if (!isFinite(nextSpacingScale) || nextSpacingScale < 0) nextSpacingScale = 1.0
+    openDuration = Math.max(0, Math.min(500, Math.round(motion.open)))
+    closeDuration = Math.max(0, Math.min(500, Math.round(motion.close)))
+    closedScale = Math.max(0.9, Math.min(1, motion.scale))
     spacingScale = nextSpacingScale
     spacingScaleWithFont = nextSpacingScaleWithFont
     fontBaseSize = nextBase
