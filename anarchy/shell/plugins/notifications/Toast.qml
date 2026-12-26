@@ -184,13 +184,23 @@ Item {
   // and right padding stay even, expanding smoothly on hover for the close mark.
   readonly property bool dynamicWidth: !hasBody && allDeeds.length === 0
   readonly property bool rightSideReserved: !dynamicWidth || hovered || ageText.length > 0
+
+  // A card without buttons closes from a strip down its whole right side, shown
+  // on hover. Its width is kept free of text at all times, bar the one-line
+  // toasts that widen for it. With buttons, the strip would run into them, so
+  // there the close mark takes the place of the time instead.
+  readonly property bool hasCloseStrip: allDeeds.length === 0
+  readonly property real rightRoom: hasCloseStrip && rightSideReserved ? Style.space(40) : Style.space(12)
+  // The time sits in that same space, and only a longer one reaches past it.
+  readonly property real stampReach: !rightSideReserved ? 0
+      : Math.max(0, rightSide.width + Style.space(hasCloseStrip ? 20 : 8) - (hasCloseStrip ? rightRoom : 0))
   readonly property real naturalWidth: Math.ceil(
     plate.contentLeftInset + plate.contentRightInset
-    + Style.space(12) * 2
+    + Style.space(12) + rightRoom
     + (thumb.visible ? thumb.width + layout.spacing : 0)
     + titleProbe.implicitWidth + 1
     + (titleMarks.visible ? titleMarks.width + Style.space(7) : 0)
-    + (rightSideReserved ? rightSide.width + Style.space(8) : 0)
+    + stampReach
   )
   readonly property real targetWidth: dynamicWidth
       ? Math.min(maxWidth, Math.max(minWidth, naturalWidth))
@@ -295,7 +305,7 @@ Item {
                 leftMargin: plate.contentLeftInset + Style.space(12)
                 topMargin: plate.contentTopInset + card.contentPaddingY }
       width: Math.max(1, card.targetWidth
-             - plate.contentLeftInset - plate.contentRightInset - Style.space(12) * 2)
+             - plate.contentLeftInset - plate.contentRightInset - Style.space(12) - card.rightRoom)
       spacing: thumb.compact ? Style.space(8) : Style.space(12)
 
       // The sender's image, else the icon resolved for its source, else the
@@ -451,7 +461,7 @@ Item {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(1, parent.width
-                   - (card.rightSideReserved ? rightSide.width + Style.space(8) : 0)
+                   - card.stampReach
                    - (titleMarks.visible ? titleMarks.width + Style.space(7) : 0))
             text: card.redacted ? I18n.t("notifications.redactedSummary") : String(card.row.summary || "")
             color: Commons.Color.notifications.text
@@ -500,13 +510,14 @@ Item {
           Row {
             id: rightSide
             anchors.right: parent.right
+            anchors.rightMargin: Style.space(12) - card.rightRoom
             anchors.verticalCenter: title.verticalCenter
             spacing: Style.space(5)
 
             // The time and the hover close mark share one square and
             // crossfade, so nothing in the headline moves.
             Item {
-              width: Math.max(stamp.implicitWidth, shut.implicitWidth)
+              width: Math.max(stamp.implicitWidth, card.hasCloseStrip ? 0 : shut.implicitWidth)
               height: Math.max(stamp.implicitHeight, shut.implicitHeight)
               anchors.verticalCenter: parent.verticalCenter
 
@@ -529,8 +540,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 implicitWidth: closeMark.implicitWidth + Style.space(6)
                 implicitHeight: closeMark.implicitHeight
-                enabled: card.hovered
-                opacity: card.hovered ? 1 : 0
+                enabled: card.hovered && !card.hasCloseStrip
+                opacity: enabled ? 1 : 0
                 visible: opacity > 0.01
                 readonly property bool hot: card.pointerOver(shut)
                 Behavior on opacity { NumberAnimation { duration: card.fade; easing.type: Easing.InOutQuad } }
@@ -583,6 +594,41 @@ Item {
           // Second gate: Markup already drops anchors it will not vouch for.
           onLinkActivated: function(url) { card.linkOpened(); Security.openExternalUrl(url) }
         }
+      }
+    }
+
+    Item {
+      id: closeStrip
+      anchors { right: parent.right; top: parent.top; bottom: deedArea.top
+                rightMargin: plate.borderRight; topMargin: plate.borderTop
+                bottomMargin: card.inProgress ? progressTrack.height : 0 }
+      width: Style.space(36)
+      enabled: card.hovered && card.hasCloseStrip
+      opacity: enabled ? card.contentOpacity : 0
+      visible: opacity > 0.01
+      readonly property bool hot: card.pointerOver(closeStrip)
+      Behavior on opacity { NumberAnimation { duration: card.fade; easing.type: Easing.InOutQuad } }
+
+      Rectangle {
+        anchors.fill: parent
+        visible: closeStrip.hot
+        topRightRadius: Math.max(0, Style.cornerRadius - plate.borderRight)
+        bottomRightRadius: card.inProgress ? 0 : topRightRadius
+        color: Style.hoverFillFor(Commons.Color.notifications.text, Commons.Color.accent)
+      }
+
+      Text {
+        anchors.centerIn: parent
+        textFormat: Text.PlainText
+        text: "✕"
+        color: closeStrip.hot ? Commons.Color.notifications.text : card.dimColor
+        font.pixelSize: Style.font.title
+      }
+
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: card.dismissed()
       }
     }
 
