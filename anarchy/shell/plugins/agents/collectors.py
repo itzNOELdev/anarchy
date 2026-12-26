@@ -3778,7 +3778,7 @@ def cursor_state_db() -> Path:
 
 
 def _cursor_ide_value(state_db: Path, key: str) -> str:
-  # The sign-in the Cursor editor keeps, for people who never ran the CLI.
+  # The sign-in the Grok Build editor keeps, for people who never ran the CLI.
   # Read-only: the editor may be writing its database right now. No
   # immutable=1, so a live database with an active WAL still reads.
   if not state_db.is_file():

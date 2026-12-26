@@ -73,7 +73,7 @@
   },
   {
     "id": "cursor",
-    "name": "Cursor",
+    "name": "Grok Build",
     "manager": "flatpak",
     "remote": "flatpark",
     "ref": "co.anysphere.cursor",

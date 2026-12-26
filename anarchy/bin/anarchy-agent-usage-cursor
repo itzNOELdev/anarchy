@@ -8,7 +8,7 @@ Cursor keeps no token counts on disk, so everything here comes from the same
 dashboard RPCs the Cursor CLI itself calls: the plan and the period meters
 from GetCurrentPeriodUsage and GetPlanInfo, tokens per model and per day from
 GetAggregatedUsageEvents. They are asked with the sign-in the Cursor CLI
-stores, or failing that the one the Cursor editor keeps in its state.vscdb.
+stores, or failing that the one the Grok Build editor (formerly Cursor) keeps in its state.vscdb.
 The agents panel only ever reads the JSON this prints.
 """
 
@@ -72,7 +72,7 @@ def fraction(value: Any) -> float:
   return min(1.0, max(0.0, finite(value) / 100))
 
 
-# The Cursor CLI keeps its config beside auth.json and in ~/.cursor, the editor
+# The Cursor CLI keeps its config beside auth.json and in ~/.cursor, Grok Build
 # under ~/.config/Cursor or in its Flatpak's folder. Any of them means Cursor is used here, so a missing
 # sign-in is worth saying; without them the machine doesn't use Cursor at all.
 def cursor_in_use(auth_path: Path) -> bool:

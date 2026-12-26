@@ -645,7 +645,7 @@ test_editor_launches_packaged_nvim() {
 
 test_editor_launches_flatpaks() {
   local old_path=$PATH editor app
-  # A cursor command can be its agent's, so Cursor's Flatpak wins over it.
+  # A cursor command can be its agent's, so Grok Build's Flatpak wins over it.
   touch "$installed_dir/cursor"
   for editor in code:com.visualstudio.code cursor:co.anysphere.cursor zed:dev.zed.Zed; do
     app=${editor#*:}

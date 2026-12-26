@@ -95,7 +95,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | WeChat | Flatpak `com.tencent.WeChat` *verify* |
 | DingTalk | Flatpak `com.dingtalk.DingTalk` *verify* |
 | Notion | No official Linux app; web app *(project owner)* |
-| Cursor | Flatpak `co.anysphere.cursor` from FlatPark |
+| Grok Build (formerly Cursor) | Flatpak `co.anysphere.cursor` from FlatPark |
 | Sunshine | Flatpak `dev.lizardbyte.app.Sunshine` |
 | Microsoft 365, Tailscale admin console | Web apps |
 | Tailscale | System daemon: No route without layering; candidate: ship in image *(project owner)* |
