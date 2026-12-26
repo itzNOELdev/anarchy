@@ -4,7 +4,7 @@ How `anarchy/` and `images/` are organized, and where everything lands inside th
 
 ## Mental model
 
-Anarchy ships as eight immutable `x86_64` Fedora bootc images built on Mink OS (`anarchy`, `anarchy-gx`, `anarchy-dx`, `anarchy-vx`, plus `-nvidia` builds of each). Instead of Arch PKGBUILDs or `/etc/skel` seeding:
+Anarchy ships as twelve immutable `x86_64` Fedora bootc images built on Mink OS (`anarchy`, `anarchy-gx`, `anarchy-dx`, `anarchy-vx`, `anarchy-ai`, `anarchy-ax`, plus `-nvidia` builds of each). Instead of Arch PKGBUILDs or `/etc/skel` seeding:
 
 - **Image tree (`/usr/share/anarchy/` and `/usr/lib/`)** — [`images/Containerfile`](../../images/Containerfile) and [`images/build_files/install-desktop.sh`](../../images/build_files/install-desktop.sh) install `bin/`, `default/`, `shell/`, `themes/`, `icons/`, `config/` (examples), `applications/`, `manual/`, and top-level artwork into `/usr/share/anarchy/`. System-wide vendor units, drop-ins, fontconfig, MIME defaults, portals, and the `90anarchy-splash` dracut module live under `/usr/lib/`, `/usr/share/`, and `/usr/libexec/anarchy/`.
 - **System config (`/etc/`)** — [`images/system_files/`](../../images/system_files/) and `install-desktop.sh` place only files that upstream software reads from a fixed `/etc/` path (`greetd`, PAM rules, `sudoers.d`, `faillock.conf`, `chromium/policies/managed/`, `xdg/` defaults, `environment`/`profile.d` bootstrap). Nothing is written to `/etc/skel/`.
@@ -75,7 +75,7 @@ Optional hardware/platform integration files live under `/usr/share/anarchy-plat
 - `key-names` — `"<keysym> <name>"` overrides for the keybindings menu.
 - `display-cutouts.json` — Camera cutouts avoided by the top bar (see [`anarchy-shell.md`](anarchy-shell.md)).
 - `audio.json` — `hidden` and `replaced` regex rules for PipeWire nodes read by `shell/Commons/AudioNodes.qml` (`test/shell.d/audio-test.sh`).
-- `fingerprint-readers` — Non-USB sysfs match lines read by `anarchy-hw-fingerprint` (`test/shell.d/hw-fingerprint-test.sh`).
+- `fingerprint-readers` — Non-USB sysfs match lines read by `anarchy-hw-fingerprint`.
 
 ## Env bootstrap (`default/shell/common/env-bootstrap`)
 
