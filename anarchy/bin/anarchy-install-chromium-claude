@@ -1,47 +1,47 @@
 #!/bin/bash
 
 # anarchy:summary=Install the Claude extension for Chromium-based browsers
-# anarchy:requires-sudo=true
+# anarchy:args=[--installed]
+
+# With --installed, only gives it to browsers installed since the extension was.
 
 set -euo pipefail
 
-if (( EUID == 0 )); then
-  export PATH=/usr/bin:/bin
-fi
+EXTENSION="External Extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn.json"
+STORE="https://clients2.google.com/service/update2/crx"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+HELIUM="$CONFIG/net.imput.helium"
 
-EXTENSION_ID="fcoeoabgfenejglbffodgkkbkcdhcgfn"
-EXTENSION_JSON='{ "external_update_url": "https://clients2.google.com/service/update2/crx" }'
-# The path etc/sudoers.d/anarchy-chromium-claude names. The privileged half
-# always runs from there, so the rule matches even from a dev-linked checkout.
-PACKAGED_PATH=/usr/share/anarchy/bin/anarchy-install-chromium-claude
-
-# Brave and Brave Origin share Chromium's external extension directory.
-# Seed all supported browsers, including those installed after choosing Claude.
-EXTENSION_DIRS=(
-  /usr/share/chromium/extensions
-  /usr/share/microsoft-edge/extensions
-)
-
-installed=true
-for dir in "${EXTENSION_DIRS[@]}"; do
-  if [[ ! -f $dir/$EXTENSION_ID.json ]] || [[ $(cat "$dir/$EXTENSION_ID.json") != "$EXTENSION_JSON" ]]; then
-    installed=false
-  fi
-done
-
-if [[ $installed == "true" ]]; then
+if [[ ${1:-} == "--installed" && ! -f $HELIUM/$EXTENSION ]]; then
   exit 0
 fi
 
-if (( EUID == 0 )); then
-  for dir in "${EXTENSION_DIRS[@]}"; do
-    printf '%s\n' "$EXTENSION_JSON" | install -D -m 0644 /dev/stdin "$dir/$EXTENSION_ID.json"
-  done
-elif [[ -t 0 ]] || sudo -n -l -l "$PACKAGED_PATH" 2>/dev/null | grep -q '!authenticate'; then
-  # The long listing prints the matched entry's tags, so !authenticate is the
-  # passwordless grant in etc/sudoers.d/anarchy-chromium-claude, not the
-  # blanket %wheel rule. Without it, and without a terminal, polkit asks.
-  exec sudo "$PACKAGED_PATH"
-else
-  exec pkexec "$PACKAGED_PATH"
-fi
+# seed <profile> [update URL]
+#
+# A browser installs what this folder of its profile names as it next starts,
+# and leaves out an extension its owner has removed.
+seed() {
+  if [[ ! -f $1/$EXTENSION ]]; then
+    mkdir -p "$1/${EXTENSION%/*}"
+    printf '{ "external_update_url": "%s" }\n' "${2:-$STORE}" >"$1/$EXTENSION"
+  fi
+}
+
+# The store only offers an extension to a browser that says its version, which
+# Helium doesn't.
+seed "$HELIUM" "$STORE?prodversion=150.0.0.0"
+
+while read -r command app profile; do
+  if anarchy-cmd-present "$command"; then
+    seed "$CONFIG/$profile"
+  fi
+  if [[ -d ${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/app/$app || -d /var/lib/flatpak/app/$app ]]; then
+    seed "$HOME/.var/app/$app/config/$profile"
+  fi
+done <<'BROWSERS'
+chromium org.chromium.Chromium chromium
+google-chrome-stable com.google.Chrome google-chrome
+brave-browser com.brave.Browser BraveSoftware/Brave-Browser
+brave-origin com.brave.Origin BraveSoftware/Brave-Origin
+microsoft-edge-stable com.microsoft.Edge microsoft-edge
+BROWSERS

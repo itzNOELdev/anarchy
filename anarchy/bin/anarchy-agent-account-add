@@ -140,8 +140,7 @@ finish() {
   anarchy-shell anarchy.agents showAgent "$provider" true >/dev/null 2>&1
   install_launcher
   # A Claude subscription brings the Claude browser extension with it. The
-  # installer is passwordless through etc/sudoers.d/anarchy-chromium-claude
-  # and does nothing once the extension is seeded.
+  # installer does nothing where the extension is seeded already.
   if [[ $provider == "claude" ]]; then
     interruptible anarchy-install-chromium-claude </dev/null >/dev/null 2>&1 || true
   fi

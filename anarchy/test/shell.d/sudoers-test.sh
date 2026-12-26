@@ -16,7 +16,6 @@ trap 'rm -rf "$test_tmp"' EXIT
 # drop-in needs a row: the grant it carries is reviewed here or nowhere.
 declare -A expected=(
   [anarchy-bluetooth]='%wheel ALL=(root) NOPASSWD: /usr/bin/systemctl start bluetooth.service, /usr/bin/systemctl stop bluetooth.service'
-  [anarchy-chromium-claude]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-install-chromium-claude ""'
   [anarchy-dns]='%wheel ALL=(root) NOPASSWD: /usr/share/anarchy/bin/anarchy-dns Cloudflare, /usr/share/anarchy/bin/anarchy-dns Google, /usr/share/anarchy/bin/anarchy-dns AliDNS, /usr/share/anarchy/bin/anarchy-dns DHCP'
   [anarchy-network-speedtest]='%wheel ALL=(root) NOPASSWD: /usr/bin/iw ^dev [A-Za-z0-9_][A-Za-z0-9_.-]* scan abort$'
   [anarchy-passwd-tries]='Defaults passwd_tries=10'
@@ -112,9 +111,6 @@ anarchy-tzupdate|refuse|/usr/bin/timedatectl|set-timezone /etc/localtime
 anarchy-tzupdate|refuse|/usr/bin/timedatectl|set-timezone America//New_York
 anarchy-tzupdate|refuse|/usr/bin/timedatectl|set-ntp false
 anarchy-tzupdate|refuse|/usr/bin/tzupdate|
-anarchy-chromium-claude|permit|/usr/share/anarchy/bin/anarchy-install-chromium-claude|
-anarchy-chromium-claude|refuse|/usr/share/anarchy/bin/anarchy-install-chromium-claude|--anything
-anarchy-chromium-claude|refuse|/usr/share/anarchy/bin/anarchy-install-chromium-claude|/etc/shadow
 anarchy-theme-set-splash-scale|permit|/usr/share/anarchy/bin/anarchy-theme-set-splash-scale|
 anarchy-theme-set-splash-scale|refuse|/usr/share/anarchy/bin/anarchy-theme-set-splash-scale|--anything
 anarchy-theme-set-splash-scale|refuse|/usr/share/anarchy/bin/anarchy-theme-set-splash-scale|/etc/shadow
@@ -346,28 +342,6 @@ got=$(elevation_for anarchy-dns anarchy-dns Custom "1.1.1.1 ::1")
 [[ $got == "pkexec /usr/share/anarchy/bin/anarchy-dns Custom 1.1.1.1 ::1" ]] ||
   fail "custom DNS servers ask for the password" "got: $got"
 pass "helpers take the passwordless sudo grant where it reaches and polkit elsewhere"
-
-# The Claude extension installer takes no arguments and exits before elevating
-# once this machine already has the extension seeded, so it is only probed
-# where it would still elevate.
-claude_extension_elevation() {
-  : >"$test_tmp/elevation"
-  STUB_DROPIN="${1:+$sudoers_dir/$1}" ELEVATION_LOG="$test_tmp/elevation" PATH="$stub_bin:$PATH" \
-    bash "$ROOT/bin/anarchy-install-chromium-claude" </dev/null >/dev/null 2>&1 || true
-  cat "$test_tmp/elevation"
-}
-if [[ -f /usr/share/chromium/extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn.json &&
-  -f /usr/share/microsoft-edge/extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn.json ]]; then
-  skip "the Claude extension is already seeded here; skipping its elevation check"
-else
-  got=$(claude_extension_elevation anarchy-chromium-claude)
-  [[ $got == "sudo /usr/share/anarchy/bin/anarchy-install-chromium-claude" ]] ||
-    fail "the Claude extension installer takes the passwordless grant without a terminal" "got: $got"
-  got=$(claude_extension_elevation "")
-  [[ $got == "pkexec /usr/share/anarchy/bin/anarchy-install-chromium-claude" ]] ||
-    fail "the Claude extension installer falls back to polkit without the grant" "got: $got"
-  pass "the Claude extension installer takes the passwordless grant and polkit elsewhere"
-fi
 
 # expect_rejected <drop-in> <command> [args...]
 expect_rejected() {

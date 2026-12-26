@@ -106,6 +106,8 @@ fi
 
 exec 9>&-
 
+anarchy-install-chromium-claude --installed
+
 case ${1:-} in
 edge) exec anarchy-theme-set-edge ;;
 chromium | brave | brave-origin) exec anarchy-theme-set-browser ;;
