@@ -70,6 +70,14 @@ assertDeepEqual(
   'the wheel walks an app\'s windows round, past the minimized ones'
 )
 
+// The pointer 10 into the third slot: it is 10 of 40 into that slot, at rest or
+// grown, and the slots stand edge to edge about it.
+const rest = dock.layout(4, 0, false, 40, 10)
+const wave = dock.magnify(rest, 40, 20, 90)
+assertEqual(Math.round((90 - wave.starts[2]) / (40 + wave.grown[2]) * 1000), 250, 'magnifying the dock keeps the same part of the icon under the pointer')
+assert(wave.starts.every((start, i) => i === 0 || Math.abs(start - wave.starts[i - 1] - 40 - wave.grown[i - 1]) < 0.001), 'magnified icons neither overlap nor part')
+assertDeepEqual(dock.magnify(rest, 40, 0, 90).starts, rest.starts, 'a dock that is not magnified is at rest')
+
 // Apps button, two pinned apps, the line, two running ones, a line, the trash.
 const plan = dock.layout(2, 2, true, 40, 10)
 assertDeepEqual(plan, { starts: [0, 40, 80, 130, 170, 220], apps: 4, line: 125, trashLine: 215, length: 260 }, 'dock parts the pinned apps, the running ones and the trash with lines')

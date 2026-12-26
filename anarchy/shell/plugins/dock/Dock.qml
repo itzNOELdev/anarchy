@@ -378,6 +378,7 @@ Item {
     root.bringForward(item.windows[index])
   }
 
+  readonly property int magnification: DockModel.normalizeMagnification(dockConfig.magnification)
   readonly property bool previewsShown: dockConfig.previews !== false
 
   function cycle(item, step) {

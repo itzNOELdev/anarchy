@@ -9,6 +9,7 @@
 # anarchy:subcommand=trash [on|off] — Show the trash at the end of the dock, or print whether it is
 # anarchy:subcommand=badges [on|off] — Count each app's notifications on its icon until it is next used, or print whether it does
 # anarchy:subcommand=previews [on|off] — Show an app's windows when the pointer is on its icon, or print whether it does
+# anarchy:subcommand=magnification [100-200] — Set how large the icon under the pointer grows, in percent, 100 being not at all, or print it
 # anarchy:subcommand=pinned [<desktop-id>...] — Set the pinned apps in dock order, or print them
 # anarchy:subcommand=pin <desktop-id> — Keep an app in the dock
 # anarchy:subcommand=unpin <desktop-id> — Remove an app from the dock
@@ -50,6 +51,9 @@ Usage: anarchy dock <command> [args...]
   previews [on|off]                    Pictures of an app's windows when the
                                        pointer is on its icon; prints the
                                        setting when given none
+  magnification [100-200]              How large the icon under the pointer
+                                       grows, in percent; 100 turns it off;
+                                       prints the setting when given none
   pinned [<desktop-id>...]             Pinned desktop ids in dock order; prints
                                        them one per line when given none
   pin <desktop-id>                     Keep an app in the dock
@@ -212,6 +216,16 @@ cmd_switch() {
   commit "$NORMALIZE | .dock[\$name] = (\$state == \"on\")" --arg name "$name" --arg state "$1"
 }
 
+cmd_magnification() {
+  if (( $# == 0 )); then
+    jq -r '.dock.magnification // 115' "$(source_file)"
+    return
+  fi
+
+  (( $# == 1 )) && [[ $1 =~ ^[0-9]{3}$ ]] && (( $1 >= 100 && $1 <= 200 )) || fail "magnification must be a number from 100 to 200"
+  commit "$NORMALIZE | .dock.magnification = \$percent" --argjson percent "$1"
+}
+
 cmd_defaults() {
   (( $# == 0 )) || fail "defaults does not take arguments"
   commit "$NORMALIZE | .dock = \$defaults[0].dock" --slurpfile defaults "$DEFAULTS_FILE"
@@ -228,6 +242,7 @@ case "$command" in
   background) cmd_background "$@" ;;
   sync-glass) sync_glass || fail "could not change the blur behind the dock" ;;
   trash | badges | previews) cmd_switch "$command" "$@" ;;
+  magnification) cmd_magnification "$@" ;;
   pinned) cmd_pinned "$@" ;;
   pin) cmd_pin "$@" ;;
   unpin) cmd_unpin "$@" ;;

@@ -80,6 +80,10 @@
   "dock": {
     "position": "bottom",
     "background": "auto",
+    "trash": true,
+    "badges": true,
+    "previews": true,
+    "magnification": 115,
     "pinned": [
       "stash",
       "anarchy-browser",

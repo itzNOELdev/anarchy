@@ -143,14 +143,26 @@ PanelWindow {
   readonly property int appCount: dock ? dock.itemModel.count : 0
   readonly property int pinnedCount: dock ? Math.min(dock.pinnedCount, appCount) : 0
   readonly property var plan: DockModel.layout(pinnedCount, appCount - pinnedCount, !!dock && dock.trashShown, slotSize, Style.spacing.xxl + 1)
+  // The icons grow as the pointer passes over them, as macOS's do, the nearest
+  // the most. Not while something is dragged or a menu is open, nor with
+  // animations off.
+  readonly property real peak: dock && !Style.reduceMotion ? dock.magnification / 100 : 1
+  readonly property bool waving: peak > 1 && bodyHover.hovered && contentShown && !menuOpen && !dragging && !movingDock && !hoverStale && insertIndex < 0
+  property real waveGrow: waving ? iconSize * (peak - 1) : 0
+  Behavior on waveGrow { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+  property real wavePointer: 0
+  readonly property var wave: DockModel.magnify(plan, slotSize, waveGrow, wavePointer)
+  // How far past the slots the largest icon stands, which names and previews
+  // keep clear of.
+  readonly property int waveRise: peak > 1 ? Math.max(0, Math.ceil(iconSize * (peak - 1)) - iconInset + Style.spacing.xs) : 0
   // The trash steps aside for an app from the app grid, and closes up behind
   // one pulled off the dock.
   readonly property real trashShift: insertIndex >= 0 ? slotSize / 2 : removing ? -slotSize : 0
   // An app that is starting pulses down to this.
   readonly property real pulseOpacity: 0.7
-  // Room inward of the dock for its menus: the tallest, the apps button's,
-  // has five rows.
-  readonly property int popupRoom: Style.spacing.popupRowHeight * 5 + Style.spacing.sm * 2 + Style.normalBorderWidth * 2 + gap * 2
+  // Room inward of the dock for its menus, the tallest of which has six rows,
+  // and for what stands clear of a magnified icon.
+  readonly property int popupRoom: waveRise + Style.spacing.popupRowHeight * 6 + Style.spacing.sm * 2 + Style.normalBorderWidth * 2 + gap * 2
   // A submenu opens beside the menu, which a vertical dock needs the width for.
   // It is as wide as the widest choice any of the submenus holds, so none is
   // clipped by the window, and the window does not resize as one opens.
@@ -444,11 +456,21 @@ PanelWindow {
     window.menuSlot = null
   }
 
+  // A name follows its icon as the dock grows; a menu or the previews, which the
+  // pointer goes on to, stand still where the slot is at rest.
+  function popupCenter(slot, popup) {
+    return popup === nameTag ? slot.along + slot.length / 2 : (window.plan.starts[slot.place] || 0) + window.slotSize / 2
+  }
+
+  function popupGap(popup) {
+    return window.gap + (popup === menu ? 0 : window.waveRise)
+  }
+
   function popupX(slot, popup) {
     if (!slot) return 0
-    var center = slot.mapToItem(window.contentItem, slot.width / 2, 0).x
-    if (window.position === "left") return body.x + body.width + window.gap
-    if (window.position === "right") return body.x - window.gap - popup.width
+    var center = body.x + window.popupCenter(slot, popup)
+    if (window.position === "left") return body.x + body.width + window.popupGap(popup)
+    if (window.position === "right") return body.x - window.popupGap(popup) - popup.width
     return Math.max(window.gap, Math.min(window.width - popup.width - window.gap, center - popup.width / 2))
   }
 
@@ -474,9 +496,9 @@ PanelWindow {
 
   function popupY(slot, popup) {
     if (!slot) return 0
-    var center = slot.mapToItem(window.contentItem, 0, slot.height / 2).y
-    if (window.position === "top") return body.y + body.height + window.gap
-    if (window.position === "bottom") return body.y - window.gap - popup.height
+    var center = body.y + window.popupCenter(slot, popup)
+    if (window.position === "top") return body.y + body.height + window.popupGap(popup)
+    if (window.position === "bottom") return body.y - window.popupGap(popup) - popup.height
     return Math.max(window.gap, Math.min(window.height - popup.height - window.gap, center - popup.height / 2))
   }
 
@@ -502,7 +524,7 @@ PanelWindow {
   mask: Region {
     // An app being dragged can be pulled off the dock, and the pointer is lost
     // where the window takes no input.
-    item: window.dragging ? window.contentItem : window.contentShown ? body : null
+    item: window.dragging ? window.contentItem : window.contentShown ? hoverArea : null
 
     Region { item: window.shown && window.autohide ? edgeTrigger : null }
     Region { item: window.menuOpen && menu.visible ? menu : null }
@@ -599,10 +621,10 @@ PanelWindow {
     opacity: body.opacity
     color: Util.alpha(Commons.Color.background, 0.35)
     radius: Style.cornerRadius
-    x: window.vertical ? body.x + (window.position === "left" ? window.gap : 0) : body.x - past
-    y: window.vertical ? body.y - past : body.y + (window.position === "top" ? window.gap : 0) + inset
-    width: window.vertical ? window.slotDepth : body.width + past * 2
-    height: window.vertical ? body.height + past * 2 : window.slotDepth - inset * 2
+    x: window.vertical ? body.x + (window.position === "left" ? window.gap : 0) : body.x + window.wave.start - past
+    y: window.vertical ? body.y + window.wave.start - past : body.y + (window.position === "top" ? window.gap : 0) + inset
+    width: window.vertical ? window.slotDepth : window.wave.length + past * 2
+    height: window.vertical ? window.wave.length + past * 2 : window.slotDepth - inset * 2
   }
 
   Item {
@@ -684,45 +706,62 @@ PanelWindow {
       : window.position === "bottom" ? window.height - height + tuck
       : Math.round((window.height - height) / 2)
 
-    HoverHandler {
-      id: bodyHover
-      onHoveredChanged: if (!hovered && window.autohide) hideTimer.restart()
-      // Only a real move clears it: the release itself reports the pointer too.
-      onPointChanged: {
-        if (!window.hoverStale || window.dragging) return
-        var at = point.position
-        if (Math.hypot(at.x - window.dropPoint.x, at.y - window.dropPoint.y) > Style.space(4)) window.hoverStale = false
-      }
-    }
-
+    // Where the pointer is on the dock, up to the tops of the icons it has
+    // magnified.
     Item {
-      id: slots
-      width: window.vertical ? window.slotDepth + window.gap : window.plan.length
-      height: window.vertical ? window.plan.length : window.slotDepth + window.gap
+      id: hoverArea
+      readonly property int rise: window.waving ? window.waveRise : 0
+      x: window.position === "right" ? -rise : 0
+      y: window.position === "bottom" ? -rise : 0
+      width: parent.width + (window.vertical ? rise : 0)
+      height: parent.height + (window.vertical ? 0 : rise)
 
-      AppsSlot {}
-
-      TrashSlot { visible: !!window.dock && window.dock.trashShown }
-
-      // Between the pinned and the running apps: it steps aside with a side
-      // that gains or loses one.
-      Divider {
-        at: window.plan.line
-        shift: window.insertIndex >= 0 ? window.slotSize / 2
-          : !window.dragging || window.dropPinned === (window.dragIndex < window.pinnedCount) ? 0
-          : window.dropPinned ? window.slotSize : -window.slotSize
+      HoverHandler {
+        id: bodyHover
+        onHoveredChanged: if (!hovered && window.autohide) hideTimer.restart()
+        onPointChanged: {
+          if (!hovered) return
+          var at = hoverArea.mapToItem(body, point.position.x, point.position.y)
+          window.wavePointer = window.vertical ? at.y : at.x
+          // Only a real move clears it: the release itself reports the pointer too.
+          if (!window.hoverStale || window.dragging) return
+          if (Math.hypot(at.x - window.dropPoint.x, at.y - window.dropPoint.y) > Style.space(4)) window.hoverStale = false
+        }
       }
 
-      Divider {
-        at: window.plan.trashLine
-        shift: window.trashShift
-      }
+      Item {
+        id: slots
+        x: -hoverArea.x
+        y: -hoverArea.y
+        width: window.vertical ? window.slotDepth + window.gap : window.plan.length
+        height: window.vertical ? window.plan.length : window.slotDepth + window.gap
 
-      Repeater {
-        id: appRepeater
-        model: window.dock ? window.dock.itemModel : null
+        AppsSlot {}
 
-        delegate: AppSlot {}
+        TrashSlot { visible: !!window.dock && window.dock.trashShown }
+
+        // Between the pinned and the running apps: it steps aside with a side
+        // that gains or loses one.
+        Divider {
+          shown: window.plan.line >= 0
+          at: window.wave.line
+          shift: window.insertIndex >= 0 ? window.slotSize / 2
+            : !window.dragging || window.dropPinned === (window.dragIndex < window.pinnedCount) ? 0
+            : window.dropPinned ? window.slotSize : -window.slotSize
+        }
+
+        Divider {
+          shown: window.plan.trashLine >= 0
+          at: window.wave.trashLine
+          shift: window.trashShift
+        }
+
+        Repeater {
+          id: appRepeater
+          model: window.dock ? window.dock.itemModel : null
+
+          delegate: AppSlot {}
+        }
       }
     }
   }
@@ -751,12 +790,20 @@ PanelWindow {
     property alias mouse: mouse
     // Which slot along the dock it is.
     property int place: 0
-    readonly property real along: window.plan.starts[place] || 0
+    readonly property real along: window.wave.starts[place] || 0
+    // How much the pointer has grown it, along the dock, and its icon with it.
+    // The icon grows from the edge that faces the screen's.
+    readonly property real grown: window.wave.grown[place] || 0
+    readonly property real length: window.slotSize + grown
+    property bool lifted: false
+    readonly property real iconScale: 1 + grown / window.iconSize
+    readonly property real iconX: window.leftInset + window.iconInset + (window.vertical ? 0 : grown / 2)
+    readonly property real iconY: window.topInset + window.iconInset + (window.vertical ? grown / 2 : 0)
 
     x: window.vertical ? 0 : along
     y: window.vertical ? along : 0
-    width: window.vertical ? window.slotDepth + window.gap : window.slotSize
-    height: window.vertical ? window.slotSize : window.slotDepth + window.gap
+    width: window.vertical ? window.slotDepth + window.gap : length
+    height: window.vertical ? length : window.slotDepth + window.gap
 
     FileArea {
       id: fileArea
@@ -772,6 +819,12 @@ PanelWindow {
     MouseArea {
       id: mouse
       anchors.fill: parent
+      // Up to the top of a magnified icon.
+      readonly property real rise: Math.max(0, slot.grown - window.iconInset)
+      anchors.topMargin: window.position === "bottom" ? -rise : 0
+      anchors.bottomMargin: window.position === "top" ? -rise : 0
+      anchors.leftMargin: window.position === "right" ? -rise : 0
+      anchors.rightMargin: window.position === "left" ? -rise : 0
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
       acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
@@ -781,7 +834,8 @@ PanelWindow {
   component Divider: Rectangle {
     id: divider
 
-    property real at: -1
+    property bool shown: false
+    property real at: 0
     property real shift: 0
     property real displayedShift: shift
     readonly property real along: at - 0.5 + displayedShift
@@ -793,7 +847,7 @@ PanelWindow {
       NumberAnimation { duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
     }
 
-    visible: at >= 0
+    visible: shown
     x: window.vertical ? across + inset : along
     y: window.vertical ? along : across + inset
     width: window.vertical ? window.iconSize - inset * 2 : 1
@@ -826,8 +880,8 @@ PanelWindow {
     }
 
     AppIcon {
-      x: window.leftInset + window.iconInset
-      y: window.topInset + window.iconInset
+      x: trashSlot.iconX
+      y: trashSlot.iconY
       width: window.iconSize
       height: window.iconSize
       source: window.dock ? window.dock.trashIcon() : ""
@@ -835,10 +889,8 @@ PanelWindow {
         x: window.vertical ? 0 : trashSlot.displayedShift
         y: window.vertical ? trashSlot.displayedShift : 0
       }
-      scale: trashSlot.hovered ? 1.15 : 1
+      scale: trashSlot.iconScale
       transformOrigin: window.popOrigin
-
-      Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
     }
   }
 
@@ -855,7 +907,7 @@ PanelWindow {
     // Where the pointer is on the screen, which the dock's edge is chosen by.
     function screenPoint(event) {
       var at = window.origin()
-      var point = appsSlot.mapToItem(window.contentItem, event.x, event.y)
+      var point = appsSlot.mouse.mapToItem(window.contentItem, event.x, event.y)
       return Qt.point(at.x + point.x, at.y + point.y)
     }
 
@@ -923,14 +975,12 @@ PanelWindow {
     // rather than taken from a font, so its edges stay crisp on the
     // transparent dock and it fills its slot like the app icons beside it.
     Item {
-      x: window.leftInset + window.iconInset
-      y: window.topInset + window.iconInset
+      x: appsSlot.iconX
+      y: appsSlot.iconY
       width: window.iconSize
       height: window.iconSize
-      scale: appsSlot.hovered ? 1.15 : 1
+      scale: appsSlot.iconScale
       transformOrigin: window.popOrigin
-
-      Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
 
       Grid {
         // Snapped to device pixels, so a scaled display can use its half steps.
@@ -968,7 +1018,7 @@ PanelWindow {
     readonly property var modelData: window.dock ? window.dock.itemFor(key) : null
     windows: modelData ? modelData.windows : []
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
-    readonly property bool lifted: window.dragIndex === index
+    lifted: window.dragIndex === index
     takesFiles: !!window.dock && window.dock.opensFiles(modelData)
     onFilesDropped: function(files) { if (files.length > 0) window.dock.launch(modelData, files) }
     // It follows the pointer off the dock once it is clear of its slot.
@@ -1003,7 +1053,7 @@ PanelWindow {
     // icon moves. Reading the pointer through a slot that moves with it would
     // feed each move back into the next.
     function bodyPoint(event) {
-      return appSlot.mapToItem(body, event.x, event.y)
+      return appSlot.mouse.mapToItem(body, event.x, event.y)
     }
 
     mouse.onPressed: function(event) {
@@ -1048,7 +1098,7 @@ PanelWindow {
 
     mouse.onReleased: function(event) {
       if (!appSlot.lifted) return
-      window.dropPoint = appSlot.mapToItem(body, event.x, event.y)
+      window.dropPoint = appSlot.bodyPoint(event)
       var from = window.dragIndex
       var to = window.dropIndex
       var pinned = window.dropPinned
@@ -1078,10 +1128,12 @@ PanelWindow {
 
     // The app in use stands in a box.
     Rectangle {
-      x: window.leftInset + window.iconInset
-      y: window.topInset + window.iconInset
+      x: appSlot.iconX
+      y: appSlot.iconY
       width: window.iconSize
       height: window.iconSize
+      scale: appSlot.iconScale
+      transformOrigin: window.popOrigin
       radius: Style.cornerRadius
       color: Commons.Color.bar.text
       opacity: appSlot.windows.some(function(open) { return open.toplevel.activated }) ? 0.18 : 0
@@ -1116,8 +1168,8 @@ PanelWindow {
         : window.iconInset + window.iconSize + past
 
       visible: windows.length > 0
-      x: (window.vertical ? across : window.slotSize / 2) - width / 2
-      y: (window.vertical ? window.slotSize / 2 : across) - height / 2
+      x: (window.vertical ? across : appSlot.length / 2) - width / 2
+      y: (window.vertical ? appSlot.length / 2 : across) - height / 2
       rotation: window.vertical ? 90 : 0
       textFormat: Text.PlainText
       text: windows.length > 1 ? "\u{F2044}" : "\u{F2043}"
@@ -1133,17 +1185,22 @@ PanelWindow {
 
     // Apps are drawn in full, running or not, and one that is starting pulses.
     AppIcon {
-      x: window.leftInset + window.iconInset
-      y: window.topInset + window.iconInset
+      x: appSlot.iconX
+      y: appSlot.iconY
       width: window.iconSize
       height: window.iconSize
       source: window.dock && appSlot.modelData ? window.dock.iconFor(appSlot.modelData) : ""
       opacity: appSlot.launching ? appSlot.pulse : appSlot.lifted && window.removing ? 0.6 : 1
       transform: Translate { x: appSlot.offset.x; y: appSlot.offset.y }
-      scale: appSlot.lifted || appSlot.hovered ? 1.15 : 1
+      scale: appSlot.lifted ? 1.15 : appSlot.iconScale
       transformOrigin: window.popOrigin
 
-      Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+      // A lifted icon is a little larger than those it passes; the pointer's
+      // own magnification needs no smoothing.
+      Behavior on scale {
+        enabled: window.dragging || window.hoverStale
+        NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
+      }
     }
 
     Tag {
@@ -1168,8 +1225,8 @@ PanelWindow {
 
       visible: opacity > 0
       opacity: count > 0 ? 1 : 0
-      x: window.leftInset + window.iconInset + window.iconSize - width + Style.spacing.xs + appSlot.offset.x
-      y: window.topInset + window.iconInset - Style.spacing.xs + appSlot.offset.y
+      x: appSlot.iconX + window.iconSize - width + Style.spacing.xs + appSlot.offset.x + (window.position === "left" ? appSlot.grown : window.position === "right" ? 0 : appSlot.grown / 2)
+      y: appSlot.iconY - Style.spacing.xs + appSlot.offset.y - (window.position === "bottom" ? appSlot.grown : window.vertical ? appSlot.grown / 2 : 0)
       height: badgeText.implicitHeight + Style.spacing.xxs
       width: Math.max(height, badgeText.implicitWidth + Style.spacing.sm * 2)
       radius: Math.min(Style.cornerRadius, height / 2)
@@ -1274,7 +1331,9 @@ PanelWindow {
     Image {
       id: current
       anchors.fill: parent
-      sourceSize: Qt.size(window.iconSize * 2, window.iconSize * 2)
+      // Fine enough for a scaled display, and for the size it can grow to.
+      readonly property int fine: window.iconSize * (window.peak > 1.25 ? 4 : 2)
+      sourceSize: Qt.size(fine, fine)
       fillMode: Image.PreserveAspectFit
       asynchronous: true
       smooth: true
@@ -1462,6 +1521,28 @@ PanelWindow {
       }
 
       PopupMenuRow {
+        id: magnificationRow
+        visible: window.settingsMenu
+        text: Commons.I18n.t("dock.magnification")
+        submenu: true
+        submenuBefore: window.submenuBefore
+        highlighted: window.openSubmenu === "magnification"
+        onHoveredChanged: if (hovered) window.openSubmenu = "magnification"
+        onTriggered: window.openSubmenu = "magnification"
+      }
+
+      PopupMenuRow {
+        id: showRow
+        visible: window.settingsMenu
+        text: Commons.I18n.t("dock.show")
+        submenu: true
+        submenuBefore: window.submenuBefore
+        highlighted: window.openSubmenu === "show"
+        onHoveredChanged: if (hovered) window.openSubmenu = "show"
+        onTriggered: window.openSubmenu = "show"
+      }
+
+      PopupMenuRow {
         visible: window.trashMenu && !window.emptying
         text: Commons.I18n.t("dock.open")
         onTriggered: {
@@ -1552,6 +1633,8 @@ PanelWindow {
       : window.openSubmenu === "layout" ? layoutRow
       : window.openSubmenu === "visibility" ? visibilityRow
       : window.openSubmenu === "background" ? backgroundRow
+      : window.openSubmenu === "magnification" ? magnificationRow
+      : window.openSubmenu === "show" ? showRow
       : null
 
     property real shown: window.menuOpen && window.settingsMenu && !!row ? 1 : 0
@@ -1649,6 +1732,37 @@ PanelWindow {
             Util.execDetached("anarchy-dock background " + modelData[0])
             window.closeMenu()
           }
+        }
+      }
+
+      // Any size between can be set in Settings, and then none is ticked.
+      Repeater {
+        model: [[100, Commons.I18n.t("dock.magnificationOff")], [115, Commons.I18n.t("dock.magnificationSmall")], [150, Commons.I18n.t("dock.magnificationMedium")], [200, Commons.I18n.t("dock.magnificationLarge")]]
+
+        delegate: PopupMenuRow {
+          required property var modelData
+
+          visible: window.openSubmenu === "magnification"
+          text: modelData[1]
+          checked: !!window.dock && window.dock.magnification === modelData[0]
+          onTriggered: {
+            Util.execDetached("anarchy-dock magnification " + modelData[0])
+            window.closeMenu()
+          }
+        }
+      }
+
+      // Each turns on and off by itself, so the menu stays for the next.
+      Repeater {
+        model: [["trash", Commons.I18n.t("dock.trash")], ["badges", Commons.I18n.t("dock.badges")], ["previews", Commons.I18n.t("dock.previews")]]
+
+        delegate: PopupMenuRow {
+          required property var modelData
+
+          visible: window.openSubmenu === "show"
+          text: modelData[1]
+          checked: !!window.dock && window.dock[modelData[0] + "Shown"]
+          onTriggered: Util.execDetached("anarchy-dock " + modelData[0] + (checked ? " off" : " on"))
         }
       }
     }

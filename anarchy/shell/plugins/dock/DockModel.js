@@ -317,6 +317,39 @@ function pickWindow(windows, workspaceId) {
   return order[0]
 }
 
+// How large the icon under the pointer grows, in percent: 100 is not at all.
+function normalizeMagnification(value) {
+  var percent = Number(value === undefined || value === null ? 115 : value)
+  return isNaN(percent) ? 115 : Math.max(100, Math.min(200, Math.round(percent)))
+}
+
+// The layout with the slots about the pointer grown, the one under it by
+// `grow` and those beside it by less the further off they are. What is under
+// the pointer stays there and the rest make way to both sides, so a slot that
+// grows never slides out from under it.
+function magnify(plan, size, grow, pointer) {
+  var at = Math.max(0, Math.min(plan.length, pointer))
+  var grown = plan.starts.map(function(start) {
+    var off = Math.min(1, Math.abs(start + size / 2 - at) / (size * 2.5))
+    return grow * (1 + Math.cos(Math.PI * off)) / 2
+  })
+  function before(point) {
+    var sum = 0
+    for (var i = 0; i < grown.length; i++) sum += grown[i] * Math.max(0, Math.min(1, (point - plan.starts[i]) / size))
+    return sum
+  }
+  var held = before(at)
+  function moved(point) { return point + before(point) - held }
+  return {
+    grown: grown,
+    starts: plan.starts.map(moved),
+    line: moved(plan.line),
+    trashLine: moved(plan.trashLine),
+    start: moved(0),
+    length: moved(plan.length) - moved(0)
+  }
+}
+
 // The window a turn of the wheel over an app goes to: the next or the previous
 // one, round and round. Minimized ones stay where they are, unless there is
 // nothing else.
@@ -373,6 +406,8 @@ if (typeof module !== "undefined") {
     pinsInOrder: pinsInOrder,
     pickWindow: pickWindow,
     pickClickWindow: pickClickWindow,
-    cycleWindow: cycleWindow
+    cycleWindow: cycleWindow,
+    normalizeMagnification: normalizeMagnification,
+    magnify: magnify
   }
 }
