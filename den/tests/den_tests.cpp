@@ -172,21 +172,19 @@ private slots:
         QVERIFY(!lua.contains("hl.config"));
     }
 
-    // Turning off gaps or animations with Anarchy's toggles still works with
-    // a gap or blur set here, though this file loads after the toggles.
+    // Turning off gaps with Anarchy's toggle still works with a gap set here,
+    // though this file loads after the toggles.
     void optionsAToggleAlsoSetsGiveWayToIt() {
         QJsonObject state{{"hypr", QJsonObject{{"general:gaps_in", 4}, {"general:border_size", 3},
                                                {"decoration:shadow:enabled", true}, {"input:repeat_rate", 40}}}};
         const QString lua = Hypr::renderLua(state);
         const int gaps = lua.indexOf("if not den_toggle(\"window-no-gaps\") then");
-        const int effects = lua.indexOf("if not den_toggle(\"no-animations\") then");
         QVERIFY(gaps > 0);
-        QVERIFY(effects > 0);
         QVERIFY(lua.indexOf("gaps_in = 4,") > gaps);
         QVERIFY(lua.indexOf("border_size = 3,") > gaps);
-        QVERIFY(lua.indexOf("enabled = true,") > effects);
         // Options no toggle touches are set as they are, before the guards.
-        QVERIFY(lua.indexOf("repeat_rate = 40,") < qMin(gaps, effects));
+        QVERIFY(lua.indexOf("enabled = true,") < gaps);
+        QVERIFY(lua.indexOf("repeat_rate = 40,") < gaps);
         QVERIFY(lua.contains("io.open(den_toggles .. name .. \".lua\", \"r\")"));
         QVERIFY(!Hypr::renderLua(QJsonObject{{"hypr", QJsonObject{{"input:repeat_rate", 40}}}}).contains("den_toggle"));
     }
@@ -300,6 +298,14 @@ private slots:
         QVERIFY(sys.calls.contains("anarchy-toggle screensaver-off off"));
         QCOMPARE(store.write("appearance.animations", false), QString());
         QVERIFY(sys.calls.contains("anarchy-toggle-animations off"));
+        QCOMPARE(store.write("appearance.blur", false), QString());
+        QVERIFY(sys.calls.contains("anarchy-toggle-blur off"));
+        sys.answer("anarchy-hyprland-window-opacity", "glassy: 75%\nactive: 98.5%\ninactive: 96%\n");
+        QCOMPARE(store.read("appearance.opacityActive").toDouble(), 98.5);
+        QCOMPARE(store.write("appearance.opacityActive", 90.5), QString());
+        QVERIFY(sys.calls.contains("anarchy-hyprland-window-opacity active 90.5"));
+        QCOMPARE(store.write("appearance.opacityGlassy", 100), QString());
+        QVERIFY(sys.calls.contains("anarchy-hyprland-window-opacity glassy 100"));
     }
 
     void commandFailuresAreReported() {

@@ -111,7 +111,6 @@ QString yieldsTo(const QString &option) {
     static const QHash<QString, QString> toggles{
         {"general:gaps_in", "window-no-gaps"}, {"general:gaps_out", "window-no-gaps"},
         {"general:border_size", "window-no-gaps"}, {"decoration:rounding", "window-no-gaps"},
-        {"decoration:shadow:enabled", "no-animations"},
     };
     return toggles.value(option);
 }
@@ -127,7 +126,7 @@ QString renderLua(const QJsonObject &state) {
     Node root;
     // Options an Anarchy toggle also sets give way while it is on: this file
     // loads after the toggles, so it would otherwise always win, and turning
-    // off gaps or animations would seem to do nothing.
+    // off gaps would seem to do nothing.
     QMap<QString, Node> yielding;
     const QJsonObject hypr = state.value("hypr").toObject();
     for (auto it = hypr.begin(); it != hypr.end(); ++it) {

@@ -676,18 +676,43 @@ void Store::build() {
         [this](const QString &v) { return runOk("anarchy-hyprland-window-transparency", {v}, 30000); }));
     {
         Setting s;
-        s.id = "appearance.animations"; s.pane = "appearance"; s.type = "bool"; s.label = "Animations, blur, and shadows";
+        s.id = "appearance.animations"; s.pane = "appearance"; s.type = "bool"; s.label = "Animations";
         s.read = [this] { return QVariant(!flag("hypr/no-animations.lua")); };
         s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-animations", {v.toBool() ? "on" : "off"}, 10000); };
         add(s);
     }
-    // How fast panels, menus, and dialogs open and close. The command prints
-    // all four and also has Hyprland, which fades the overlays, read them again.
+    {
+        Setting s;
+        s.id = "appearance.blur"; s.pane = "appearance"; s.type = "bool"; s.label = "Blur";
+        s.read = [this] { return QVariant(output("anarchy-toggle-blur", {"status"}) != "off"); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-blur", {v.toBool() ? "on" : "off"}, 10000); };
+        add(s);
+    }
+    // How solid Glassy and Transparent windows are.
+    const auto opacity = [this](const QString &id, const QString &label, const QString &name, double min, double step) {
+        Setting s;
+        s.id = id; s.pane = "appearance"; s.type = "real"; s.label = label;
+        s.min = min; s.max = 100; s.step = step;
+        s.read = [this, name] {
+            const QRegularExpression line("^" + name + R"(:\s*([\d.]+)%)", QRegularExpression::MultilineOption);
+            const QString value = line.match(output("anarchy-hyprland-window-opacity", {})).captured(1);
+            return value.isEmpty() ? QVariant() : QVariant(value.toDouble());
+        };
+        s.write = [this, name](const QVariant &v) {
+            return runOk("anarchy-hyprland-window-opacity", {name, QString::number(v.toDouble(), 'g', 3)}, 10000);
+        };
+        add(s);
+    };
+    opacity("appearance.opacityGlassy", "How solid Glassy windows are", "glassy", 20, 1);
+    opacity("appearance.opacityActive", "How solid the window in use is", "active", 50, 0.5);
+    opacity("appearance.opacityInactive", "How solid the other windows are", "inactive", 50, 0.5);
+    // How fast panels, menus, dialogs, and app windows open and close. The
+    // command prints them all and has Hyprland, which draws some, read them again.
     const auto motion = [this](const QString &name) {
         const QRegularExpression line("^" + name + R"(:\s*([\w.]+))", QRegularExpression::MultilineOption);
         return line.match(output("anarchy-motion", {})).captured(1);
     };
-    add(commandSetting("appearance.motion", "appearance", "Panels and menus open",
+    add(commandSetting("appearance.motion", "appearance", "Speed of motion",
         strings({"instant", "fast", "default", "relaxed"}),
         [motion] { return motion("speed"); },
         [this](const QString &v) { return runOk("anarchy-motion", {v}, 10000); }));
@@ -708,6 +733,8 @@ void Store::build() {
     motionNumber("appearance.motionOpen", "Time to open", "open", 0, 500, 10);
     motionNumber("appearance.motionClose", "Time to close", "close", 0, 500, 10);
     motionNumber("appearance.motionSize", "Size they grow from", "size", 90, 100, 1);
+    motionNumber("appearance.motionWindowOpen", "Time for app windows to open", "window-open", 0, 1000, 10);
+    motionNumber("appearance.motionWindowClose", "Time for app windows to close", "window-close", 0, 1000, 10);
     add(commandSetting("appearance.font", "fonts", "Monospace font", {},
         [this] { return output("anarchy-font-current", {}); },
         [this](const QString &v) {

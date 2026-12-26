@@ -18,6 +18,7 @@ SettingsPage {
     readonly property bool switching: backend.busy.indexOf("appearance.theme") >= 0
     readonly property var iconSets: backend.lists.iconSets || []
     readonly property string currentIcons: backend.values["appearance.icons"] || ""
+    readonly property var percent: v => qsTr("%1%").arg(v.toLocaleString(Qt.locale(), 'f', v % 1 ? 1 : 0))
     readonly property bool switchingIcons: backend.busy.indexOf("appearance.icons") >= 0
 
     SettingsGroup {
@@ -156,16 +157,43 @@ SettingsPage {
                 { value: "glassy", text: qsTr("Glassy") }
             ]
         }
+        SliderRow {
+            visible: backend.values["appearance.transparency"] === "glassy"
+            setting: "appearance.opacityGlassy"
+            label: qsTr("How solid windows are")
+            from: 20
+            format: page.percent
+        }
+        SliderRow {
+            visible: backend.values["appearance.transparency"] === "transparent"
+            setting: "appearance.opacityActive"
+            label: qsTr("The window in use")
+            sublabel: qsTr("How solid terminals, Files, and windows you made see-through are")
+            from: 50
+            stepSize: 0.5
+            format: page.percent
+        }
+        SliderRow {
+            visible: backend.values["appearance.transparency"] === "transparent"
+            setting: "appearance.opacityInactive"
+            label: qsTr("The other windows")
+            from: 50
+            stepSize: 0.5
+            format: page.percent
+        }
+        ToggleRow {
+            setting: "appearance.blur"
+            label: qsTr("Blur")
+            sublabel: qsTr("Behind Glassy windows, the Glassy bar, and the dock")
+        }
         ToggleRow {
             setting: "appearance.animations"
-            label: qsTr("Animations, blur, and shadows")
-            sublabel: qsTr("Turn off on computers without a graphics card to keep things quick")
+            label: qsTr("Animations")
+            sublabel: qsTr("Turn this and blur off to keep a computer without a graphics card quick")
         }
         ToggleRow {
             setting: "desktop.shadow"
             label: qsTr("Shadows under windows")
-            sublabel: backend.values["appearance.animations"] === false ? qsTr("Off while animations are off") : ""
-            dimmed: backend.values["appearance.animations"] === false || value === undefined
         }
     }
 
@@ -173,7 +201,7 @@ SettingsPage {
         id: motionGroup
         readonly property bool off: backend.values["appearance.animations"] === false
         title: qsTr("Motion")
-        footer: qsTr("For the bar's panels, menus, and dialogs, here and in Anarchy's other apps.")
+        footer: qsTr("For app windows, and for the panels, menus, and dialogs of the bar and Anarchy's apps.")
         ChoiceRow {
             setting: "appearance.motion"
             label: qsTr("Speed")
@@ -190,24 +218,38 @@ SettingsPage {
         }
         SliderRow {
             setting: "appearance.motionOpen"
-            label: qsTr("Time to open")
+            label: qsTr("Panels open in")
             to: 500
             stepSize: 10
             format: v => qsTr("%1 ms").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
         }
         SliderRow {
             setting: "appearance.motionClose"
-            label: qsTr("Time to close")
+            label: qsTr("Panels close in")
             to: 500
             stepSize: 10
             format: v => qsTr("%1 ms").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
         }
         SliderRow {
             setting: "appearance.motionSize"
-            label: qsTr("Size they grow from")
+            label: qsTr("Size panels grow from")
             from: 90
             to: 100
             format: v => qsTr("%1%").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
+        }
+        SliderRow {
+            setting: "appearance.motionWindowOpen"
+            label: qsTr("App windows open in")
+            to: 1000
+            stepSize: 10
+            format: v => qsTr("%1 ms").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
+        }
+        SliderRow {
+            setting: "appearance.motionWindowClose"
+            label: qsTr("App windows close in")
+            to: 1000
+            stepSize: 10
+            format: v => qsTr("%1 ms").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
         }
         SettingRow {
             label: qsTr("See how it feels")

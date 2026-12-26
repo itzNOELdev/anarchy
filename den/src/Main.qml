@@ -94,7 +94,7 @@ ApplicationWindow {
         { id: "agents", group: 1, title: qsTr("Agents"), glyph: "\u{F06A9}", show: true,
           keywords: qsTr("agents claude codex grok gemini antigravity subscriptions accounts usage instructions ai") },
         { id: "appearance", group: 2, title: qsTr("Appearance"), glyph: "\u{F03D8}", show: true,
-          keywords: qsTr("theme icons icon sets dark light color font text size corners transparency animations") },
+          keywords: qsTr("theme icons icon sets dark light color font text size corners transparency opacity blur animations speed motion") },
         { id: "wallpaper", group: 2, title: qsTr("Wallpaper"), glyph: "\u{F02E9}", show: true,
           keywords: qsTr("background desktop picture image video loop intro") },
         { id: "fonts", group: 2, title: qsTr("Fonts"), glyph: "\u{F06D6}", show: true,
