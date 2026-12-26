@@ -28,6 +28,10 @@
 # colors can't be read.
 #
 # The shell watches icons.revision and redraws the icons when it changes.
+#
+# Along with the icons go the colors they were drawn in and their names, in
+# icons.roles, which anarchy-icons-match hands to the shell and the titlebars so
+# they can draw every other app's icon to match.
 
 CURRENT="$HOME/.local/state/anarchy/current"
 THEME="$CURRENT/theme"
@@ -84,7 +88,16 @@ run_batched cp -t "$scratch/set" -- "${selected[@]}" || exit 1
 
 static_svgs=("$scratch/set"/*.svg)
 run_batched mv -t "$scratch/out" -- "${static_svgs[@]}" || exit 1
+for role in main main_end mark paper ink shadow orange red contrast; do
+  printf 'color %s {{ icon_%s }}\n' "$role" "$role"
+done >"$scratch/set/anarchy-match-roles.svg.tpl"
+printf 'color background {{ background }}\n' >>"$scratch/set/anarchy-match-roles.svg.tpl"
 anarchy-theme-set-templates --icons "$THEME" "$scratch/out" "$scratch/set"
+if [[ -f $scratch/out/anarchy-match-roles.svg ]]; then
+  mv "$scratch/out/anarchy-match-roles.svg" "$scratch/roles"
+else
+  : >"$scratch/roles"
+fi
 
 mkdir -p "$ICONS" "$LINKS"
 declare -A drawn=()
@@ -118,6 +131,14 @@ for icon in "$ICONS"/*.svg; do
   fi
 done
 
+# Without the colors, under a theme they can't be read from, nothing is matched.
+if [[ -s $scratch/roles ]]; then
+  for name in "${!drawn[@]}"; do
+    printf 'drawn %s\n' "${name%.svg}"
+  done >>"$scratch/roles"
+fi
+mv -f "$scratch/roles" "$CURRENT/icons.roles"
+
 draw_rev=${EPOCHREALTIME//[!0-9]/}
 links_rev=0
 if [[ -r $CURRENT/icons.revision ]]; then
@@ -129,3 +150,6 @@ if (( links_changed )); then
 fi
 
 printf '%s\t%s\n' "$draw_rev" "$links_rev" >"$CURRENT/icons.revision"
+
+# Also after a redraw alone: titlebars keep the icon they last drew until told.
+anarchy-icons-match refresh

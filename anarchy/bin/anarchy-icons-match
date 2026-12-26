@@ -1,0 +1,127 @@
+#!/bin/bash
+
+# anarchy:summary=Draw apps the icon set has no icon for in the theme's colors (experimental)
+# anarchy:subcommand=[on|off|toggle] — Turn matching on or off
+# anarchy:subcommand=status — Print whether matching is on
+# anarchy:subcommand=supported — Exit 0 when the icon set in use lets apps be matched
+# anarchy:subcommand=skip <app> — Leave an app's own icon alone, named as its desktop entry is
+# anarchy:subcommand=unskip <app> — Match an app's icon again
+# anarchy:subcommand=skips — List the apps left alone
+# anarchy:subcommand=refresh — Apply ~/.config/anarchy/icons-match.skips after editing it
+# anarchy:examples=anarchy icons match on | anarchy icons match skip org.gimp.GIMP
+
+# The shell and collar recolor icons as they draw them, so no icon files are
+# written. Both follow one file, current/icons.match, which this command puts
+# together from the switch, the apps left alone and what anarchy-theme-set-icons
+# last drew. It is empty when nothing is to be matched. Its lines are
+# "color <role> <#rrggbb>", "drawn <icon name>" for the icons the set draws
+# itself, and "skip <desktop id>".
+
+set -euo pipefail
+
+CURRENT="$HOME/.local/state/anarchy/current"
+SKIPS="${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/icons-match.skips"
+
+usage() {
+  echo "Usage: anarchy icons match <on|off|toggle|status|supported|skip <app>|unskip <app>|skips|refresh>" >&2
+  exit 1
+}
+
+# A set says the apps it doesn't draw may be matched to it by holding a file
+# named match-apps.
+supported() {
+  local set
+  set=$(anarchy-icons-current --id)
+  [[ -f $ANARCHY_PATH/icons/$set/match-apps || -f $HOME/.config/anarchy/icons/$set/match-apps ]]
+}
+
+skips() {
+  [[ -r $SKIPS ]] || return 0
+  sed -e 's/[[:space:]]*$//' -e '/^#/d' -e '/^$/d' "$SKIPS"
+}
+
+app_id() {
+  local id=${1%.desktop}
+  if [[ -z $id || $id == "#"* || $id == *[/[:cntrl:]]* ]]; then
+    echo "'$1' is not an app's desktop id" >&2
+    exit 1
+  fi
+  printf '%s\n' "$id"
+}
+
+# The skips file with one app put in or taken out; the rest, comments included,
+# stays as the user wrote it.
+write_skip() {
+  local id=$1 keep=$2 next
+  mkdir -p "${SKIPS%/*}"
+  exec 8>"${SKIPS%/*}/.icons-match.lock"
+  flock 8
+  next=$(mktemp "${SKIPS%/*}/.icons-match.XXXXXX")
+  if [[ -r $SKIPS ]]; then
+    chmod --reference="$SKIPS" "$next"
+    ID=$id awk '{ line = $0; sub(/[[:space:]]*$/, "", line) } line != ENVIRON["ID"]' "$SKIPS" >"$next"
+  else
+    chmod 644 "$next"
+  fi
+  if [[ $keep == "skip" ]]; then
+    printf '%s\n' "$id" >>"$next"
+  fi
+  # A skips file linked in from dotfiles is written where it is kept.
+  mv -f "$next" "$(realpath -m "$SKIPS")"
+  exec 8>&-
+}
+
+refresh() {
+  local next
+  mkdir -p "$CURRENT"
+  # Read under the lock, so the last of two runs at once writes what is current.
+  exec 8>"$CURRENT/.icons.match.lock"
+  flock 8
+  next=$(mktemp "$CURRENT/.icons.match.XXXXXX")
+  if [[ -s $CURRENT/icons.roles ]] && anarchy-toggle-enabled match-icons && supported; then
+    {
+      cat "$CURRENT/icons.roles"
+      skips | sed 's/^/skip /'
+    } >"$next"
+  fi
+  mv -f "$next" "$CURRENT/icons.match"
+  exec 8>&-
+
+  # The shell watches the file. Titlebars are told, since collar watches nothing.
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    hyprctl eval 'if hl.plugin.hyprbars and hl.plugin.hyprbars.refresh_icons then hl.plugin.hyprbars.refresh_icons() end' >/dev/null 2>&1 || true
+  fi
+}
+
+case "${1:-}" in
+  on | off | toggle)
+    (( $# == 1 )) || usage
+    anarchy-toggle match-icons "$1"
+    refresh
+    ;;
+  status)
+    if anarchy-toggle-enabled match-icons; then
+      echo on
+    else
+      echo off
+    fi
+    ;;
+  supported)
+    supported
+    ;;
+  skip | unskip)
+    (( $# == 2 )) || usage
+    id=$(app_id "$2")
+    write_skip "$id" "$1"
+    refresh
+    ;;
+  skips)
+    skips
+    ;;
+  refresh)
+    refresh
+    ;;
+  *)
+    usage
+    ;;
+esac

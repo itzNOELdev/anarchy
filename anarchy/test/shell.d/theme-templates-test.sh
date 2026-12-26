@@ -234,6 +234,37 @@ icons icons-update >/dev/null
 rm -r "$sets/cloned" "$sets/linked" "$test_tmp/stubs/git"
 pass "updating icon sets pulls only the ones cloned from git"
 
+# Apps the set doesn't draw can be matched to it. The shell and the titlebars
+# read one file, which is empty whenever they are to leave icons alone.
+match="$state/icons.match"
+skips="$home/.config/anarchy/icons-match.skips"
+icons icons-set Papercraft
+[[ -f $match && ! -s $match ]] || fail "apps are matched to the icon set only once it is turned on"
+icons icons-match on
+[[ $(grep -c '^color [a-z_]* #[0-9a-f]\{6\}$' "$match") == 10 ]] || fail "matching icons hands over every color they are drawn in"
+grep -Fxq "drawn btop" "$match" && ! grep -Fq "drawn custom-app" "$match" || fail "matching names the icons the set draws, and only those"
+printf '# mine\norg.one.App\n' >"$skips"
+icons icons-match skip "Disk Usage.desktop"
+icons icons-match skip "Disk Usage"
+[[ $(<"$skips") == $'# mine\norg.one.App\nDisk Usage' ]] || fail "skipping an app adds it once and keeps the rest of the file"
+[[ $(grep '^skip ' "$match") == $'skip org.one.App\nskip Disk Usage' ]] || fail "a skipped app is left alone at once"
+icons icons-match unskip org.one.App
+[[ $(icons icons-match skips) == "Disk Usage" && $(grep '^skip ' "$match") == "skip Disk Usage" ]] || fail "an app is matched again once it is unskipped"
+! icons icons-match skip $'evil\ncolor main #000000' 2>/dev/null && ! icons icons-match skip "../x" 2>/dev/null || fail "only a desktop id can be skipped"
+icons icons-set Original
+[[ ! -s $match ]] && ! icons icons-match supported || fail "a set that doesn't ask for it leaves other apps alone"
+icons icons-set Papercraft
+[[ -s $match ]] || fail "matching comes back with a set that supports it"
+mv "$state/theme/colors.toml" "$test_tmp/kept.toml"
+cp "$test_tmp/unreadable.toml" "$state/theme/colors.toml"
+set_icons
+[[ ! -s $match ]] || fail "a theme whose colors can't be read matches nothing"
+mv "$test_tmp/kept.toml" "$state/theme/colors.toml"
+set_icons
+icons icons-match off
+[[ ! -s $match && $(icons icons-match status) == "off" ]] || fail "matching turns off again"
+pass "apps without an icon in the set are matched to it when asked, skips apart"
+
 # Removing the set in use falls back to the default one.
 icons icons-set Mine
 icons icons-remove Mine >/dev/null
