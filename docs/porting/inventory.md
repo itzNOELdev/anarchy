@@ -97,7 +97,7 @@ Software Omarchy doesn't own is packaged from its own releases, unforked.
 | Ferret package | Upstream (version), license | Build | Installs as |
 | --- | --- | --- | --- |
 | `lure` | Anarchy's `lure/`, soft fork of `WhySoBad/hyprland-preview-share-picker` 0.3.1, MIT | Cargo; gtk4, gtk4-layer-shell | `lure`, obsoleting `hyprland-preview-share-picker` |
-| `qtengine` | `kossLAN/qtengine` 0.2.4, BSD-2-Clause | CMake, Qt 5 and 6, KF5 and KF6 config/colorscheme/iconthemes | upstream name |
+| `moult`, `moult-qt5` | Anarchy's `moult/`, soft fork of `kossLAN/qtengine` 0.2.4, BSD-2-Clause | CMake, Qt 5 and 6, KF5 and KF6 config/colorscheme/iconthemes | the `qtengine` platform theme and style, obsoleting `qtengine` and `qtengine-qt5` |
 | `herdr` | `herdrdev/herdr` 0.9.5, Apache-2.0 | Cargo plus Zig (Fedora has both) | upstream name |
 | `anarchy-nvim` | LazyVim starter, as Omarchy's `omarchy-nvim` 2026.9.21 does it | Fetch the starter and plugins at build time (nodejs, tree-sitter-cli), install under `/usr/share/anarchy-nvim` | see Task 5 Step 2 |
 | `usage` | `jdx/usage`, latest release | Cargo (`usage-cli`) | `/usr/bin/usage` |
