@@ -103,14 +103,16 @@ PanelWindow {
   // the first time the panel opens instead of at shell startup, which is
   // where most of a bar's memory and load time went: every panel's tree was
   // built on every monitor whether or not it was ever opened. The content
-  // stays loaded after that first open, so reopening is instant and any
-  // state the content holds (scroll position, an edit in progress) survives
-  // a close. Root-level panel code reaches into it through `loadedContent`,
-  // which is null until then, so anything that must run while the panel is
-  // closed (timers, data, IPC) belongs outside the content. Panels that
-  // declare children directly keep the old eager behaviour.
+  // stays loaded for a minute after a close, so a panel closed by accident
+  // comes back as it was, and is then let go: every panel opened once and kept
+  // cost the shell about 25 MB. Text still in a field keeps it loaded.
+  // Root-level panel code reaches into it through `loadedContent`, which is
+  // null while it isn't loaded, so anything that must run or last while the
+  // panel is closed (timers, data, IPC) belongs outside the content. Panels
+  // that declare children directly keep the old eager behaviour.
   property Component content: null
   property bool contentRequested: false
+  property int contentKeptFor: 60000
   readonly property Item loadedContent: contentLoader.item
   readonly property real loadedContentHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
 
@@ -119,6 +121,26 @@ PanelWindow {
   function ensureContent() {
     if (content) contentRequested = true
     return contentLoader.item
+  }
+
+  function holdsText(item) {
+    if (!item) return false
+    if (item.readOnly === false && item.text) return true
+    for (var i = 0; i < item.children.length; i++)
+      if (holdsText(item.children[i])) return true
+    return false
+  }
+
+  Timer {
+    interval: root.contentKeptFor
+    running: root.contentRequested && !root.visible
+    onTriggered: {
+      if (root.holdsText(root.loadedContent)) return
+      root.contentRequested = false
+      // The content is deleted on the next turn. What it leaves in the
+      // JavaScript heap would otherwise stay until the heap next fills up.
+      Qt.callLater(gc)
+    }
   }
 
   readonly property var coordinatorKey: owner || root
