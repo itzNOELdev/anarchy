@@ -154,6 +154,13 @@ SHARE="$STAGE/usr/share/anarchy-nvim"
 install -d "$SHARE"
 cp -a "$XDG_CONFIG_HOME/nvim" "$SHARE/config"
 cp -a "$XDG_DATA_HOME/nvim" "$SHARE/data"
+# nvim-treesitter links its highlighting queries by full path, into the home
+# made for this build. Point them at the plugin beside them instead.
+for link in "$SHARE"/data/site/queries/*; do
+    [[ -L $link ]] || continue
+    ln -sfn "../../lazy/nvim-treesitter/runtime/queries/${link##*/}" "$link"
+    [[ -d $link ]] || die "treesitter queries missing for ${link##*/}"
+done
 # Readable by every user; X keeps the execute bit of files that had it, like
 # the Mason tools. Then restore each plugin's own modes from git, so a copy
 # starts as a clean checkout.
