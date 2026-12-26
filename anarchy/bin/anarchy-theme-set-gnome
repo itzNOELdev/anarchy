@@ -33,7 +33,8 @@ write_gtk4() {
 # GTK 3 reads the user's gtk.css only at launch, but a theme each time it is
 # picked. A theme in the home folder comes ahead of the system's of that name.
 # Flatpak apps can't see the system's themes, so the original is copied in beside
-# the colors.
+# the colors. Its GTK 4 half is for GTK 4 apps without libadwaita, which look for
+# the theme too, and take the colors from the user's gtk.css.
 write_gtk3() {
   local theme file css changed=1
 
@@ -44,6 +45,10 @@ write_gtk3() {
       rm -rf "$GTK3_THEMES/$theme/gtk-3.0/system"
       mkdir -p "$GTK3_THEMES/$theme/gtk-3.0"
       cp -r "$GTK3_SYSTEM_THEMES/$theme/gtk-3.0" "$GTK3_THEMES/$theme/gtk-3.0/system" && changed=0
+    fi
+    if ! diff -rq "$GTK3_SYSTEM_THEMES/$theme/gtk-4.0" "$GTK3_THEMES/$theme/gtk-4.0" >/dev/null 2>&1; then
+      rm -rf "$GTK3_THEMES/$theme/gtk-4.0"
+      cp -r "$GTK3_SYSTEM_THEMES/$theme/gtk-4.0" "$GTK3_THEMES/$theme/gtk-4.0" && changed=0
     fi
     for file in gtk.css gtk-dark.css; do
       write_if_changed "${css%/*}/$file" "$GTK3_MARKER"$'\n'"@import url(\"system/$file\");"$'\n'"$1" && changed=0
