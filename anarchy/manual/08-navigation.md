@@ -4,7 +4,7 @@ Anarchy is a tiling desktop: windows arrange themselves to fill the screen inste
 
 When the system first starts, you get an empty workspace with the top bar and the dock, and you can click an app in the dock or the Anarchy logo in the top bar. But the fast way is to hit `Super + Space` to reveal the Anarchy menu, and from here you can do just about everything.
 
-![An empty workspace with the top bar above and the dock of pinned apps below](images/navigation-dock.webp)
+![An empty workspace with the top bar above and the dock of pinned apps and the trash below](images/navigation-dock.webp)
 
 But the Anarchy menu is not even intended to be the main way to operate the system most of the time. You can get faster than that! All the most important apps are bound directly to individual hotkeys. You start the terminal with `Super + Return` and a browser with `Super + Shift + Return`. Try doing one after the other, and you'll see the magic of Hyprland's tiling in action:
 
@@ -91,7 +91,7 @@ Chromium-based browsers get the same titlebar, because Anarchy sets them to use 
 
 Every workspace has a dock, with an apps button that opens a grid of every app, your pinned apps, everything else that's running, and the trash. `Super + Alt + Space` and _Apps_ in the Anarchy menu open that grid too. The dock stays out while a workspace is empty, and once the workspace has a window it hides until the pointer reaches its edge. A fullscreen window hides it altogether.
 
-![The dock shown over two tiled windows, the file manager and Neovim](images/navigation-dock-windows.webp)
+![The dock shown over two tiled windows, the file manager and Neovim, with a preview of the terminal's window above its icon](images/navigation-dock-windows.webp)
 
 ![The apps grid with a search field and an icon for every installed app](images/navigation-apps-grid.webp)
 
