@@ -47,7 +47,7 @@ if (( ! root_runtime_available )); then
   exit 0
 fi
 
-# Retarget the two PAM files, the trusted fprintd-list binary, and the final
+# Retarget the PAM file, the trusted fprintd-list binary, and the final
 # shell status query in copies under this scratch directory. The production
 # files and service stay untouched even when this suite itself runs as root.
 test_tmp=$(mktemp -d)
@@ -56,7 +56,6 @@ trap 'rm -rf "$test_tmp"' EXIT
 poison_bin="$test_tmp/poison-bin"
 trusted_root_bin="$test_tmp/trusted-root-bin"
 trusted_fprintd="$test_tmp/trusted-fprintd-list"
-password_pam="$test_tmp/anarchy-lock-password"
 fingerprint_pam="$test_tmp/anarchy-lock-fingerprint"
 attack_marker="$test_tmp/user-fprintd-list-ran"
 trusted_uid="$test_tmp/trusted-fprintd-list.uid"
@@ -66,16 +65,12 @@ patched_helper="$test_tmp/anarchy-apply-lock-patched"
 absolute_only_helper="$test_tmp/anarchy-apply-lock-absolute-only"
 root_path_only_helper="$test_tmp/anarchy-apply-lock-root-path-only"
 unprotected_helper="$test_tmp/anarchy-apply-lock-unprotected"
-hook_source="$test_tmp/fprintd-resume-source"
-cp "$ROOT/default/systemd/system-sleep/fprintd-resume" "$hook_source"
-timeout_source="$test_tmp/fprintd-stop-timeout-source"
-cp "$ROOT/default/systemd/system/fprintd.service.d/10-stop-timeout.conf" "$timeout_source"
 target_user=anarchy-regression-user
 mkdir -p "$poison_bin" "$trusted_root_bin"
 
 # The runtime copy pins to this isolated root path. It contains every bare
 # command the exercised helper needs, but deliberately no fprintd-list.
-for helper in grep rm tee install rmdir dirname; do
+for helper in grep rm tee; do
   ln -s "/usr/bin/$helper" "$trusted_root_bin/$helper"
 done
 
@@ -108,19 +103,13 @@ prepare_helper() {
   local destination="$1" keep_root_path="$2" use_absolute_fprintd="$3"
 
   awk \
-    -v password_pam="$password_pam" \
     -v fingerprint_pam="$fingerprint_pam" \
     -v trusted_root_bin="$trusted_root_bin" \
     -v trusted_fprintd="$trusted_fprintd" \
     -v keep_root_path="$keep_root_path" \
-    -v use_absolute_fprintd="$use_absolute_fprintd" \
-    -v hook_src="$hook_source" \
-    -v hook_dst="$test_tmp/system-sleep/fprintd-resume" \
-    -v timeout_src="$timeout_source" \
-    -v timeout_dst="$test_tmp/fprintd.service.d/10-stop-timeout.conf" '
+    -v use_absolute_fprintd="$use_absolute_fprintd" '
     {
       line = $0
-      gsub("/etc/pam\\.d/anarchy-lock-password", "\"" password_pam "\"", line)
       gsub("/etc/pam\\.d/anarchy-lock-fingerprint", "\"" fingerprint_pam "\"", line)
 
       if (line == "if (( EUID == 0 )); then" && keep_root_path == 0) {
@@ -147,26 +136,6 @@ prepare_helper() {
         }
         next
       }
-      if (line == "resume_hook_src=\"$ANARCHY_PATH/default/systemd/system-sleep/fprintd-resume\"") {
-        print "resume_hook_src=\"" hook_src "\""
-        next
-      }
-      if (line == "resume_hook_dst=/etc/systemd/system-sleep/fprintd-resume") {
-        print "resume_hook_dst=\"" hook_dst "\""
-        next
-      }
-      if (line == "stop_timeout_src=\"$ANARCHY_PATH/default/systemd/system/fprintd.service.d/10-stop-timeout.conf\"") {
-        print "stop_timeout_src=\"" timeout_src "\""
-        next
-      }
-      if (line == "stop_timeout_dst=/etc/systemd/system/fprintd.service.d/10-stop-timeout.conf") {
-        print "stop_timeout_dst=\"" timeout_dst "\""
-        next
-      }
-      if (line == "  as_root systemctl daemon-reload" || line == "    as_root systemctl daemon-reload") {
-        print "  :"
-        next
-      }
       if (line == "if anarchy-shell lock status >/dev/null 2>&1; then") {
         print "if false; then"
         next
@@ -186,16 +155,13 @@ prepare_helper "$unprotected_helper" 0 0
 for helper in "$patched_helper" "$absolute_only_helper" "$root_path_only_helper" "$unprotected_helper"; do
   if grep -F '/etc/pam.d/' "$helper" >/dev/null ||
     grep -F '/usr/bin/fprintd-list' "$helper" >/dev/null ||
-    grep -F '/etc/systemd/system-sleep' "$helper" >/dev/null ||
-    grep -F '/etc/systemd/system/' "$helper" >/dev/null ||
-    grep -F 'systemctl daemon-reload' "$helper" >/dev/null ||
     grep -F 'anarchy-shell lock status' "$helper" >/dev/null; then
     fail "the isolated root fixture redirects every live-system lock-helper target"
   fi
 done
 
 reset_runtime_files() {
-  rm -f "$password_pam" "$fingerprint_pam" "$trusted_uid" "$trusted_args" "$attack_marker" "$attack_args"
+  rm -f "$fingerprint_pam" "$trusted_uid" "$trusted_args" "$attack_marker" "$attack_args"
 }
 
 run_as_root() {
@@ -212,12 +178,10 @@ run_as_root "$patched_helper" "the fully hardened lock helper runs in an isolate
 [[ ! -e $attack_marker ]] || fail "the hardened root lock helper executes the user-planted fprintd-list"
 grep -Fx '0' "$trusted_uid" >/dev/null || fail "the trusted fprintd-list probe runs with EUID 0"
 grep -Fx "$target_user" "$trusted_args" >/dev/null || fail "the trusted fprintd-list probe receives the target user"
-[[ -s $password_pam && -s $fingerprint_pam ]] ||
-  fail "the isolated root lock-helper run writes both scratch PAM fixtures"
-[[ -x $test_tmp/system-sleep/fprintd-resume ]] ||
-  fail "the lock helper installs the resume hook beside the fingerprint PAM file"
-[[ -f $test_tmp/fprintd.service.d/10-stop-timeout.conf ]] ||
-  fail "the lock helper installs the stop-timeout drop-in beside the resume hook"
+while read -r _ control service _; do
+  [[ $control != "include" || -f /etc/pam.d/$service ]] ||
+    fail "the fingerprint PAM file includes only services this system has" "missing: $service"
+done <"$fingerprint_pam"
 pass "the hardened root lock helper uses the trusted fingerprint probe"
 
 reset_runtime_files
@@ -242,42 +206,23 @@ grep -Fx "$target_user" "$attack_args" >/dev/null ||
 [[ -s $fingerprint_pam ]] || fail "the planted fprintd-list controls the fingerprint PAM branch"
 pass "the root lock-helper matrix rejects the vulnerable PATH lookup"
 
-# A failed probe must retain the recovery machinery needed by a later resume.
+# A failed probe must not turn an enrolled fingerprint off.
 run_as_root "$patched_helper" "restore the enrolled fingerprint fixture"
 cp "$fingerprint_pam" "$test_tmp/saved-pam"
-cp "$test_tmp/system-sleep/fprintd-resume" "$test_tmp/saved-hook"
-cp "$test_tmp/fprintd.service.d/10-stop-timeout.conf" "$test_tmp/saved-timeout"
 TEST_FPRINTD_OUTPUT="Impossible to get devices: Could not activate remote peer" TEST_FPRINTD_STATUS=1 \
   run_as_root "$patched_helper" "an unavailable daemon preserves fingerprint authentication"
-for pair in "$fingerprint_pam:saved-pam" "$test_tmp/system-sleep/fprintd-resume:saved-hook" "$test_tmp/fprintd.service.d/10-stop-timeout.conf:saved-timeout"; do
-  cmp -s "${pair%:*}" "$test_tmp/${pair##*:}" || fail "an unknown enrollment probe preserves existing recovery files"
-done
-pass "an unknown enrollment probe preserves existing recovery files"
+cmp -s "$fingerprint_pam" "$test_tmp/saved-pam" ||
+  fail "an unknown enrollment probe preserves fingerprint authentication"
+pass "an unknown enrollment probe preserves fingerprint authentication"
 
 # The device name and empty-enrollment prose both contain the word "finger".
 TEST_FPRINTD_OUTPUT="User alice has no fingers enrolled for Goodix MOC Fingerprint Sensor." \
   run_as_root "$patched_helper" "an empty enrollment clears fingerprint authentication"
-[[ -s $password_pam ]] || fail "password authentication remains configured without fingerprints"
-[[ ! -e $fingerprint_pam && ! -e $test_tmp/system-sleep/fprintd-resume && ! -e $test_tmp/fprintd.service.d/10-stop-timeout.conf ]] ||
-  fail "empty enrollment removes fingerprint PAM and resume recovery files"
-pass "empty enrollment removes fingerprint authentication and its resume recovery"
-
-# Never enable fingerprint PAM before both recovery files are installed.
-for source in "$hook_source" "$timeout_source"; do
-  reset_runtime_files
-  mv "$source" "$source.saved"
-  if PATH="$poison_bin:/usr/bin:/bin" ANARCHY_INSTALL_USER="$target_user" \
-    "${root_runner[@]}" /bin/bash "$patched_helper" >"$test_tmp/failed-install" 2>&1; then
-    fail "missing recovery source must fail installation"
-  fi
-  [[ ! -e $fingerprint_pam ]] || fail "failed recovery installation cannot create fingerprint PAM"
-  mv "$source.saved" "$source"
-done
-pass "failed recovery installation cannot create fingerprint PAM"
+[[ ! -e $fingerprint_pam ]] || fail "empty enrollment removes fingerprint authentication"
+pass "empty enrollment removes fingerprint authentication"
 
 run_as_root "$patched_helper" "restore enrollment before removing fprintd-list"
 rm -f "$trusted_fprintd"
 run_as_root "$patched_helper" "a missing fingerprint package clears fingerprint authentication"
-[[ ! -e $fingerprint_pam && ! -e $test_tmp/system-sleep/fprintd-resume && ! -e $test_tmp/fprintd.service.d/10-stop-timeout.conf ]] ||
-  fail "a missing fprintd-list removes fingerprint PAM and resume recovery files"
-pass "a missing fprintd-list removes fingerprint authentication and its resume recovery"
+[[ ! -e $fingerprint_pam ]] || fail "a missing fprintd-list removes fingerprint authentication"
+pass "a missing fprintd-list removes fingerprint authentication"

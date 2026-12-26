@@ -55,7 +55,7 @@ anarchy/default/plymouth/*                     ─► /usr/share/plymouth/themes
 anarchy/default/wayland-sessions/anarchy.desktop ─► /usr/share/wayland-sessions/
 anarchy/default/uwsm/env.d/10-anarchy          ─► /usr/share/uwsm/env.d/
 anarchy/default/systemd/user/*                 ─► /usr/lib/systemd/user/
-anarchy/default/systemd/system-sleep/*         ─► /usr/lib/systemd/system-sleep/ (anarchy-sleep-stats, unmount-fuse)
+anarchy/default/systemd/system-sleep/*         ─► /usr/lib/systemd/system-sleep/ (anarchy-sleep-stats, fprintd-resume, unmount-fuse)
 anarchy/applications/*.desktop & icons         ─► /usr/share/applications/ & /usr/share/icons/hicolor/256x256/apps/
 
 images/system_files/shared/usr/lib/dracut/

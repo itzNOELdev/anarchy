@@ -115,7 +115,9 @@ install -Dm644 -t /usr/share/plymouth/themes/anarchy "$SRC"/default/plymouth/*
 install -Dm644 -t /usr/share/wayland-sessions "$SRC/default/wayland-sessions/anarchy.desktop"
 install -Dm644 -t /usr/share/uwsm/env.d "$SRC/default/uwsm/env.d/10-anarchy"
 place "$SRC/default/systemd/user" /usr/lib/systemd/user
-install -Dm755 -t /usr/lib/systemd/system-sleep "$SRC/default/systemd/system-sleep/anarchy-sleep-stats" "$SRC/default/systemd/system-sleep/unmount-fuse"
+# systemd runs sleep hooks from /usr/lib only, never from /etc.
+install -Dm755 -t /usr/lib/systemd/system-sleep "$SRC"/default/systemd/system-sleep/{anarchy-sleep-stats,fprintd-resume,unmount-fuse}
+install -Dm644 -t /usr/lib/systemd/system/fprintd.service.d "$SRC/default/systemd/system/fprintd.service.d/10-stop-timeout.conf"
 
 # The browser extensions, packed, and the policies that install them.
 "$(dirname "$0")/browser-extensions/pack.py" "$SRC"
