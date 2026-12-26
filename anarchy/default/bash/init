@@ -102,7 +102,7 @@ unset -f _anarchy_source_cached_init _anarchy_in_mise_project _anarchy_stamp_fil
 if command -v try &> /dev/null; then
   try() {
     unset -f try
-    eval "$(SHELL=/bin/bash command try init ~/Work/tries)"
+    eval "$(SHELL=/bin/bash command try init "$(xdg-user-dir PROJECTS)/Experiments")"
     try "$@"
   }
 fi

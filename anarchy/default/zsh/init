@@ -77,7 +77,7 @@ fi
 if (( $+commands[try] )); then
   try() {
     unfunction try
-    eval "$(SHELL=/bin/zsh command try init ~/Work/tries)"
+    eval "$(SHELL=/bin/zsh command try init "$(xdg-user-dir PROJECTS)/Experiments")"
     try "$@"
   }
 fi

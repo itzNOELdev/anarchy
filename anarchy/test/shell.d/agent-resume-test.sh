@@ -9,7 +9,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 
 mock_bin="$test_tmp/bin"
 test_home="$test_tmp/home"
-work_dir="$test_home/Work/project"
+work_dir="$test_home/Projects/project"
 systemctl_log="$test_tmp/systemctl.log"
 tui_log="$test_tmp/tui.log"
 notify_log="$test_tmp/notify.log"
@@ -194,7 +194,7 @@ pass "Main account is preserved across account switches before login"
 
 # Missing saved directory aborts with error and notification instead of falling back to another dir
 rm -f "$tui_log" "$notify_log"
-missing_dir="$test_home/Work/ephemeral"
+missing_dir="$test_home/Projects/ephemeral"
 mkdir -p "$missing_dir"
 run_resume set --agent agy --continue --dir "$missing_dir" --prompt "Do not run elsewhere" >/dev/null
 rmdir "$missing_dir"

@@ -88,8 +88,11 @@ if [[ -n $session && $continue_last == "true" ]]; then
 fi
 
 # Agents refuse to remember trust for $HOME, so launches from the keybinding or
-# menu start in the work directory instead of re-asking on every session.
-[[ $PWD == "$HOME" && -d $HOME/Work ]] && cd "$HOME/Work"
+# menu start in the projects folder instead of re-asking on every session.
+if [[ $PWD == "$HOME" ]]; then
+  projects=$(xdg-user-dir PROJECTS)
+  [[ -d $projects ]] && cd "$projects"
+fi
 
 # --agent launches a given agent instead of the default: the panel's terminal
 # button on each subscription opens the harness made for it, Codex for OpenAI.

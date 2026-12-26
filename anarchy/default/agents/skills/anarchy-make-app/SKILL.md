@@ -14,7 +14,7 @@ Anarchy's own apps are dead simple on purpose: one window, one job, driven from 
 
 ## Before writing code
 
-Ask what the app should do if it isn't clear, and settle the one job it does. Pick a short lowercase name (`tally`, `pomo`); it is the binary, the package, the `.desktop` file, the icon, and the Wayland app id all at once. Create the project in `~/Work/<name>` unless the user says otherwise.
+Ask what the app should do if it isn't clear, and settle the one job it does. Pick a short lowercase name (`tally`, `pomo`); it is the binary, the package, the `.desktop` file, the icon, and the Wayland app id all at once. Create the project in `~/Projects/<name>` unless the user says otherwise.
 
 Start every app from the scaffold, never by retyping the templates: in the empty project directory, run `scaffold <name> "<Display Name>"` from this skill's directory. It writes every file in `templates.md` with the name filled in, the LICENSE, and `git init`, then builds and runs the tests, which pass. The starter is a working counter app: change it into the app one piece at a time (the backend's state and actions, then `Main.qml`, then the tests), running `bin/test` after each piece so it stays green. Read the template for a file in `templates.md` only when you change that file. Before laying out a window with more than one thing in it (a list and a detail pane, modes, a dialog), read `patterns.md`: a working two-pane window and the layout traps it avoids.
 
@@ -23,10 +23,10 @@ Anarchy's image runs Qt apps but carries no Qt development files, and its system
 ```bash
 otter create app-dev --image "fedora:$(rpm -E %fedora)" \
   --additional-packages "python3 git cmake make gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtwayland"
-otter enter app-dev -- bash -lc 'cd ~/Work/<name> && bin/test'
+otter enter app-dev -- bash -lc 'cd ~/Projects/<name> && bin/test'
 ```
 
-To use the app before it ships, install it inside the container and put it on the host's launcher: `otter enter app-dev -- bash -lc 'cd ~/Work/<name> && sudo cmake --install build && otter export --app <name>'`. A module the app adds goes into the container with `sudo dnf install` and into `packaging/build-requires`.
+To use the app before it ships, install it inside the container and put it on the host's launcher: `otter enter app-dev -- bash -lc 'cd ~/Projects/<name> && sudo cmake --install build && otter export --app <name>'`. A module the app adds goes into the container with `sudo dnf install` and into `packaging/build-requires`.
 
 ## Shape
 

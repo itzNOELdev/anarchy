@@ -55,6 +55,15 @@ with_lock() (
   "$@"
 )
 
+# Where an agent works when nothing names a folder: agents refuse to remember
+# trust for $HOME.
+projects_dir() {
+  local dir
+  dir=$(xdg-user-dir PROJECTS)
+  [[ -d $dir ]] || dir=$HOME
+  printf '%s\n' "$dir"
+}
+
 account_home_env_for() {
   case "$1" in
     claude) echo "CLAUDE_CONFIG_DIR" ;;
@@ -244,8 +253,8 @@ cmd_set() {
     dir=$(cd -- "$dir" && pwd)
   else
     dir=$PWD
-    if [[ $dir == "$HOME" && -d $HOME/Work ]]; then
-      dir="$HOME/Work"
+    if [[ $dir == "$HOME" ]]; then
+      dir=$(projects_dir)
     fi
   fi
 
@@ -396,10 +405,8 @@ cmd_run() {
       return 1
     fi
     cd -- "$dir"
-  elif [[ -d $HOME/Work ]]; then
-    cd -- "$HOME/Work"
   else
-    cd -- "$HOME"
+    cd -- "$(projects_dir)"
   fi
 
   local agent_args=(--agent "$agent" --app-id="$app_id")

@@ -74,7 +74,7 @@ The full manual can be found via `man yt-dlp`.
 
 ## try
 
-[try](https://github.com/tobi/try) makes it easy to manage programming experiments with date-stamped directories. All experiments live in `~/Work/tries` and you can access them via `try`.
+[try](https://github.com/tobi/try) makes it easy to manage programming experiments with date-stamped directories. All experiments live in `~/Projects/Experiments` and you can access them via `try`.
 
 ## Project bin directories
 

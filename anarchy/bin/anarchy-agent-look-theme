@@ -122,9 +122,9 @@ text(W - 150, 21, "wifi  vol  bat", c("dark_foreground"), 13)
 # Focused terminal
 rect(80, 70, 760, 640, c("background") + "f2", c("accent"), 3)
 lines = [
-    [("~/Work", "blue"), (" ❯ ", "accent"), ("ls -la", "foreground")],
+    [("~/Projects", "blue"), (" ❯ ", "accent"), ("ls -la", "foreground")],
     [("drwxr-xr-x", "dark_foreground"), (" src/", "blue"), ("  README.md", "foreground"), ("  build.sh", "green")],
-    [("~/Work", "blue"), (" ❯ ", "accent"), ("git status", "foreground")],
+    [("~/Projects", "blue"), (" ❯ ", "accent"), ("git status", "foreground")],
     [("modified:   ", "red"), ("src/theme.cpp", "foreground")],
     [("new file:   ", "green"), ("src/preview.qml", "foreground")],
     [("warning: ", "yellow"), ("2 files not staged", "foreground")],

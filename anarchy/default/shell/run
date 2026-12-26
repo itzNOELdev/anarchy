@@ -17,7 +17,7 @@ source "$ANARCHY_PATH/default/shell/common/envs"
 source "$ANARCHY_PATH/default/shell/common/functions"
 source "$ANARCHY_PATH/default/shell/common/aliases"
 if [[ $function_name == "try" ]]; then
-  eval "$(SHELL=/bin/bash command try init ~/Work/tries)"
+  eval "$(SHELL=/bin/bash command try init "$(xdg-user-dir PROJECTS)/Experiments")"
 fi
 
 "$function_name" "$@"
