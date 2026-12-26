@@ -51,8 +51,20 @@ pass "the login screen runs as Fedora's greetd account"
   fail "greetd leaves the console in the boot splash's graphics mode" "$(cat "$config")"
 pass "greetd leaves the console in the boot splash's graphics mode"
 
+# Settings asks whether the account it runs as is signed in by itself.
+autologin_active() {
+  ANARCHY_GREETD_CONFIG="$config" "$ROOT/bin/anarchy-security-autologin" --active
+}
+if autologin_active; then fail "someone else's autologin isn't this account's"; fi
+sed -i "s/^user = \"alice\"$/user = \"$(id -un)\"/" "$config"
+autologin_active || fail "this account's autologin reads as on" "$(cat "$config")"
+pass "autologin reads as on for the account it signs in alone"
+
+login alice --autologin
 login --no-autologin
 assert_login "--no-autologin keeps the user and drops the initial session" alice ""
+if autologin_active; then fail "autologin reads as off once it is dropped"; fi
+pass "autologin reads as off once it is dropped"
 
 login alice
 assert_login "a user alone gets no autologin" alice ""
