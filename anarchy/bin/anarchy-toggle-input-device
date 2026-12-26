@@ -67,9 +67,9 @@ disable() {
   mkdir -p "$(dirname "$NAME_FILE")"
   printf '%s\n' "$device" >"$NAME_FILE"
   if [[ $KIND == "touchpad" ]]; then
-    anarchy-osd -i "$ICON" -m "$(anarchy-i18n input.touchpadDisabled)"
+    anarchy-osd -i "$ICON-off" -m "$(anarchy-i18n input.touchpadDisabled)"
   else
-    anarchy-osd -i "$ICON" -m "$(anarchy-i18n input.touchscreenDisabled)"
+    anarchy-osd -i "$ICON-off" -m "$(anarchy-i18n input.touchscreenDisabled)"
   fi
 }
 
