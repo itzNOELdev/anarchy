@@ -77,7 +77,7 @@ PanelWindow {
   }
 
   // How far the dock stands into the screen, up to its shelf's inward edge.
-  readonly property int standingDepth: gap + slotSize - (vertical ? 0 : shelf.inset)
+  readonly property int standingDepth: gap + slotDepth - (vertical ? 0 : shelf.inset)
 
   // Where a smart dock stands in the layout, as Hyprland is told it.
   readonly property string dodgeArea: {
@@ -133,8 +133,11 @@ PanelWindow {
   // icons and shelf inset when the extra space comes before them.
   readonly property int iconInset: Style.spacing.md
   readonly property int slotSize: iconSize + iconInset * 2
-  readonly property int leftInset: position === "left" ? gap : 0
-  readonly property int topInset: position === "top" ? gap : 0
+  // Between the icons and the screen edge, the marks of the apps that run.
+  readonly property int markRoom: Style.spacing.md
+  readonly property int slotDepth: slotSize + markRoom
+  readonly property int leftInset: position === "left" ? gap + markRoom : 0
+  readonly property int topInset: position === "top" ? gap + markRoom : 0
   // An app that is starting pulses down to this.
   readonly property real pulseOpacity: 0.7
   // Room inward of the dock for its menus: the tallest, the apps button's,
@@ -211,7 +214,7 @@ PanelWindow {
     if (!window.dock) return
     window.dock.moveScreen = window.screen
     window.dock.moveLength = window.vertical ? body.height : body.width
-    window.dock.moveThickness = window.slotSize
+    window.dock.moveThickness = window.slotDepth
     window.dock.moveReserved = window.reservedByOthers()
     window.dock.moveEdge = DockModel.nearestEdge(point.x, point.y, window.screen.width, window.screen.height, window.barEdge)
   }
@@ -411,8 +414,8 @@ PanelWindow {
     right: window.position !== "left"
   }
 
-  implicitWidth: window.vertical ? window.gap + window.slotSize + window.popupRoom + window.submenuRoom : 0
-  implicitHeight: window.vertical ? 0 : window.gap + window.slotSize + window.popupRoom
+  implicitWidth: window.vertical ? window.gap + window.slotDepth + window.popupRoom + window.submenuRoom : 0
+  implicitHeight: window.vertical ? 0 : window.gap + window.slotDepth + window.popupRoom
 
   mask: Region {
     item: window.contentShown ? body : null
@@ -443,8 +446,8 @@ PanelWindow {
   Item {
     id: edgeTrigger
 
-    readonly property int margin: Math.round((window.slotSize + window.gap) / 2)
-    readonly property int depth: window.tucked ? (window.gap + Style.spacing.xxs) * 2 : window.gap + window.slotSize + margin
+    readonly property int margin: Math.round((window.slotDepth + window.gap) / 2)
+    readonly property int depth: window.tucked ? (window.gap + Style.spacing.xxs) * 2 : window.gap + window.slotDepth + margin
     readonly property int length: (window.vertical ? body.height : body.width) + margin * 2
 
     x: window.position === "left" ? 0 : window.position === "right" ? window.width - depth : body.x - margin
@@ -505,14 +508,14 @@ PanelWindow {
       function onGlassyChanged() { Qt.callLater(shelf.place) }
     }
 
-    visible: on && window.present && body.tuck < window.slotSize + window.gap
+    visible: on && window.present && body.tuck < window.slotDepth + window.gap
     opacity: body.opacity
     color: Util.alpha(Commons.Color.background, 0.35)
     radius: Style.cornerRadius
-    x: window.vertical ? body.x + window.leftInset : body.x - past
-    y: window.vertical ? body.y - past : body.y + window.topInset + inset
-    width: window.vertical ? window.slotSize : body.width + past * 2
-    height: window.vertical ? body.height + past * 2 : window.slotSize - inset * 2
+    x: window.vertical ? body.x + (window.position === "left" ? window.gap : 0) : body.x - past
+    y: window.vertical ? body.y - past : body.y + (window.position === "top" ? window.gap : 0) + inset
+    width: window.vertical ? window.slotDepth : body.width + past * 2
+    height: window.vertical ? body.height + past * 2 : window.slotDepth - inset * 2
   }
 
   Item {
@@ -530,7 +533,7 @@ PanelWindow {
     // one arriving with a switch of workspace, is where it belongs at once.
     // Switching happens all day, and a dock sliding off as the windows come
     // in says nothing about where either went.
-    readonly property real tuckTarget: window.tucked ? window.slotSize + window.gap : 0
+    readonly property real tuckTarget: window.tucked ? window.slotDepth + window.gap : 0
     property real tuck: 0
     // The workspace the dock has been placed on. It follows a switch only
     // once everything the switch changes has settled, so whatever comes of
@@ -630,8 +633,8 @@ PanelWindow {
     property bool pressed: mouse.pressed
     property alias mouse: mouse
 
-    width: window.slotSize + (window.vertical ? window.gap : 0)
-    height: window.slotSize + (window.vertical ? 0 : window.gap)
+    width: window.vertical ? window.slotDepth + window.gap : window.slotSize
+    height: window.vertical ? window.slotSize : window.slotDepth + window.gap
 
     MouseArea {
       id: mouse
@@ -845,6 +848,36 @@ PanelWindow {
       window.closeMenu()
       if (event.button === Qt.MiddleButton) window.dock.launch(appSlot.modelData)
       else window.dock.activate(appSlot.modelData)
+    }
+
+    // A dot under an app with a window and a dash and a dot under one with
+    // several: in the accent for the app in use, dimmer for the others, and
+    // faint for one whose windows are all minimized. A grey accent would be the
+    // dimmest of them, so there the app in use takes the text's color.
+    Text {
+      readonly property var windows: appSlot.modelData ? appSlot.modelData.windows : []
+      readonly property bool active: windows.some(function(open) { return open.toplevel.activated })
+      readonly property bool waiting: windows.every(function(open) { return open.minimized })
+      // Midway between the icon and the shelf's edge.
+      readonly property real past: (window.iconInset - (window.vertical ? 0 : shelf.inset) + window.markRoom) / 2
+      readonly property real across: window.position === "top" ? window.topInset + window.iconInset - past
+        : window.position === "left" ? window.leftInset + window.iconInset - past
+        : window.iconInset + window.iconSize + past
+
+      visible: windows.length > 0
+      x: (window.vertical ? across : window.slotSize / 2) - width / 2
+      y: (window.vertical ? window.slotSize / 2 : across) - height / 2
+      rotation: window.vertical ? 90 : 0
+      textFormat: Text.PlainText
+      text: windows.length > 1 ? "\u{F2044}" : "\u{F2043}"
+      color: active && Commons.Color.accent.hslSaturation > 0.2 ? Commons.Color.accent : Commons.Color.bar.text
+      opacity: active ? 1 : waiting ? 0.3 : 0.6
+      font.family: "anarchy"
+      font.pixelSize: Math.round(window.iconSize * 0.47)
+      transform: Translate {
+        x: window.vertical ? 0 : appSlot.displayedShift
+        y: window.vertical ? appSlot.displayedShift : 0
+      }
     }
 
     // Apps are drawn in full, running or not, and one that is starting pulses.

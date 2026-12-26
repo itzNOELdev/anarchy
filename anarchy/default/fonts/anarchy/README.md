@@ -67,6 +67,8 @@ The private-use glyphs in `anarchy.ttf` are:
 - `U+F2040` — Dock off, Material Design Icons' `dock-bottom` from <https://pictogrammers.com/library/mdi/icon/dock-bottom/> (Apache 2.0), with that set's slash through it (`dock-off.svg`)
 - `U+F2041` — Screensaver off, Material Design Icons' `monitor-shimmer` from <https://pictogrammers.com/library/mdi/icon/monitor-shimmer/> (Apache 2.0), with that set's slash through it (`screensaver-off.svg`)
 - `U+F2042` — Touchpad off, Material Design Icons' `trackpad` from <https://pictogrammers.com/library/mdi/icon/trackpad/> (Apache 2.0), with that set's slash through it (`touchpad-off.svg`)
+- `U+F2043` — One window open, a dot, drawn for the dock (`window-one.svg`)
+- `U+F2044` — Several windows open, a dash and a dot, drawn for the dock (`window-many.svg`)
 
 The agent marks are monochrome so the menu can render them using the active
 theme's foreground and selection colors.
