@@ -32,7 +32,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Edge | Flatpak `com.microsoft.Edge` |
 | Firefox | Flatpak `org.mozilla.firefox` |
 | Zen | Flatpak `app.zen_browser.zen` |
-| Ladybird | No route (no release build) *(project owner)* |
+| Ladybird | Flatpak `org.ladybird.Ladybird` from the project's own `flatpak.ladybird.org` |
 | Browser extensions, Copy URL, yt-dlp, system title bar, Claude extension, IPU7 camera | Kept as Helium integrations (Task 12); Snapdragon parts dropped |
 
 ## Editors and terminals
