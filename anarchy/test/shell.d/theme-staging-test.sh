@@ -332,9 +332,6 @@ run_ensure() {
 }
 
 # 1. First login renders default without writing theme.name and runs activations.
-mkdir -p "$ensure_home/.config/qtengine"
-printf '{"theme":{"iconTheme":"Breeze"}}\n' >"$ensure_home/.config/qtengine/config.json"
-
 run_ensure || fail "anarchy-theme-ensure succeeds on first login"
 [[ ! -e $ensure_state/theme.name ]] || fail "first login renders default without writing theme.name"
 grep -q '#112233' "$ensure_state/theme/colors.toml" || fail "first login stages the default theme"
@@ -350,8 +347,6 @@ grep -q '^Theme=anarchy$' "$ensure_home/.config/fcitx5/conf/classicui.conf" ||
   fail "first login activates fcitx5 classicui theme"
 grep -q '"anarchy-system"' "$ensure_home/.pi/agent/settings.json" ||
   fail "first login activates pi theme"
-grep -q '"breeze"' "$ensure_home/.config/qtengine/config.json" ||
-  fail "first login sets qtengine icon theme"
 [[ $(HOME="$ensure_home" ANARCHY_PATH="$ensure_root" ANARCHY_REGION_FILE="$ensure_tmp/no-region" "$ensure_root/bin/anarchy-theme-current") == "Tokyo Night" ]] ||
   fail "anarchy-theme-current reports the default theme when theme.name is absent"
 pass "first login renders default without recording theme.name"

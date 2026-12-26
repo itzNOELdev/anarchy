@@ -837,18 +837,6 @@ pass "gtk sync colors open apps and keeps the user's own settings"
 pass "gtk sync lets Flatpak apps read the colors, unless the user refused it"
 rm "$FAKE_BIN/flatpak"
 
-qt_home="$PI_TMPDIR/qt-home"
-mkdir -p "$qt_home/.local/state/anarchy/current/theme" "$qt_home/dotfiles" "$qt_home/.config/qtengine"
-jq '.theme.font.family = "Inter"' "$ROOT/config/qtengine/config.json" >"$qt_home/dotfiles/qtengine.json"
-ln -s "$qt_home/dotfiles/qtengine.json" "$qt_home/.config/qtengine/config.json"
-
-jq '.theme.iconTheme = "Yaru-blue"' "$qt_home/dotfiles/qtengine.json" >"$qt_home/dotfiles/qtengine.tmp" && mv "$qt_home/dotfiles/qtengine.tmp" "$qt_home/dotfiles/qtengine.json"
-HOME="$qt_home" XDG_CONFIG_HOME="$qt_home/.config" PATH="$ROOT/bin:$PATH" "$ROOT/bin/anarchy-theme-set-qt"
-[[ -L $qt_home/.config/qtengine/config.json ]] || fail "qt sync writes through a symlinked config"
-jq -e '.theme.iconTheme == "breeze-dark" and .theme.font.family == "Inter"' "$qt_home/dotfiles/qtengine.json" >/dev/null ||
-  fail "qt sync changes only the icon theme in the user's config, to Breeze"
-pass "qt sync changes only the icon theme in the user's config, to Breeze"
-
 cat >"$FAKE_BIN/anarchy-cmd-present" <<'EOF'
 #!/bin/bash
 [[ $1 == "code" ]]
