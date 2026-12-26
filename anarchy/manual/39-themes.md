@@ -10,7 +10,7 @@ You can also install a theme someone has shared as a git repo, or [make your own
 
 ### Mouse cursors
 
-Open _Appearance > Cursors > Choose_ to preview the sets in your current colors. **Kite**, the default, has a folded pointer and a spinning ring. **Arcade** has stepped edges and a pixel hourglass. Both follow your colors when you change themes. Pick **Adwaita** to return to the standard cursor.
+Open _Appearance > Cursors > Choose_ to preview the sets in your current colors. **Kite**, the default, has a folded pointer and a spinning ring. It follows your colors when you change themes. Pick **Adwaita** to return to the standard cursor.
 
 Cursor themes you install yourself, from a package or into `~/.local/share/icons`, show up in the same picker with their own preview. They keep their own colors.
 

@@ -137,7 +137,7 @@ for cmd in hyprctl gsettings dbus-update-activation-environment flatpak xrdb; do
   printf '#!/bin/bash\necho "${0##*/} $* $XCURSOR_THEME" >>"$HOME/calls"\nif [[ $0 == */xrdb ]]; then cat >>"$HOME/calls"; fi\n' >"$tmp/bin/$cmd"
 done
 chmod +x "$tmp/bin/"*
-ANARCHY_THEME_HEADLESS=0 HYPRLAND_INSTANCE_SIGNATURE=stub DBUS_SESSION_BUS_ADDRESS=stub DISPLAY=:stub XCURSOR_SIZE=32 anarchy-cursors set Arcade
+ANARCHY_THEME_HEADLESS=0 HYPRLAND_INSTANCE_SIGNATURE=stub DBUS_SESSION_BUS_ADDRESS=stub DISPLAY=:stub XCURSOR_SIZE=32 anarchy-cursors set Kite
 theme=$(<"$state/cursors.theme")
 for route in "hyprctl setcursor $theme 32" "gsettings set org.gnome.desktop.interface cursor-theme $theme" "Xcursor.theme: $theme" "flatpak override --user --env=XCURSOR_THEME=$theme" "dbus-update-activation-environment --systemd"; do
   grep -Fq "$route" "$HOME/calls" || fail "$route"
