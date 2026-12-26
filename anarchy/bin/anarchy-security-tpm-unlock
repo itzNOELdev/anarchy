@@ -1,0 +1,215 @@
+#!/bin/bash
+
+# anarchy:summary=Unlock the encrypted system drive at boot with this computer's TPM, or go back to its password
+# anarchy:args=[--active|--status|--disable]
+# anarchy:requires-sudo=true
+
+# The TPM holds a key for the drive and gives it up only in the Secure Boot
+# state it was made in (PCR 7), and only for its PIN when it has one. The
+# boot image already tries such a key before it asks for the password, so
+# there is nothing else to set up. The drive's password is never touched, and
+# has to be typed for every change, so nobody is left without a way in.
+#
+# --status prints one word:
+#   unencrypted  the system drive isn't encrypted
+#   no-tpm       this computer has no TPM 2.0
+#   off, on, pin
+#   unknown      the drive's keys haven't been read since the computer started
+#
+# Only root can read a drive's keys, so --record, which
+# anarchy-tpm-unlock-status.service runs at boot, notes it in /run for the
+# rest of the system to read.
+
+# Passwords live in variables; never trace them.
+set +x
+set -o pipefail
+
+STATUS_FILE=${ANARCHY_TPM_UNLOCK_STATUS:-/run/anarchy/tpm-unlock}
+PCR7=${ANARCHY_PCR7_PATH:-/sys/class/tpm/tpm0/pcr-sha256/7}
+SECURE_BOOT=${ANARCHY_SECURE_BOOT_PATH:-/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c}
+STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/anarchy
+
+source "$ANARCHY_PATH/default/helpers/as-root.sh"
+source "$ANARCHY_PATH/default/helpers/system-drive.sh"
+
+usage() {
+  echo "Usage: anarchy-security-tpm-unlock [--active|--status|--disable]" >&2
+  exit 2
+}
+
+# "<number of TPM keys> <off|on|pin> <number of recovery keys>" of the drive. A
+# key without a PIN unlocks it whatever the others ask for. The TPM's token
+# plugin prints each token to stderr as it is read.
+drive_keys() {
+  as_root cryptsetup luksDump --dump-json-metadata "$1" 2>/dev/null | jq -er '
+    [.tokens[] | select(.type == "systemd-tpm2")] as $tpm |
+    [.tokens[] | select(.type == "systemd-recovery")] as $recovery |
+    "\($tpm | length) \(if $tpm == [] then "off" elif all($tpm[]; .["tpm2-pin"] == true) then "pin" else "on" end) \($recovery | length)"'
+}
+
+status() {
+  local drive
+  drive=$(system_luks_device) || { echo unknown; return; }
+  if [[ -z $drive ]]; then
+    echo unencrypted
+  elif ! "$ANARCHY_PATH/bin/anarchy-hw-tpm2"; then
+    echo no-tpm
+  elif [[ -r $STATUS_FILE ]]; then
+    cat "$STATUS_FILE"
+  else
+    echo unknown
+  fi
+}
+
+record() {
+  local drive keys state
+  drive=$(system_luks_device) && [[ -n $drive ]] || return 0
+  keys=$(drive_keys "$drive") || return 1
+  read -r _ state _ <<<"$keys"
+  as_root install -d -m 755 "${STATUS_FILE%/*}" && as_root install -m 644 /dev/stdin "$STATUS_FILE" <<<"$state"
+}
+
+# Whether the password opens the drive by itself. cryptsetup open tries the
+# TPM's key first, so allow only a token type no token has.
+password_opens() {
+  printf '%s' "$2" | sudo cryptsetup open --test-passphrase --token-type passphrase-only --key-file - "$1" >/dev/null 2>&1
+}
+
+# Whether the TPM can tell this system from another started on this computer:
+# Secure Boot is on, and the firmware reports it to the TPM (all zeros if not).
+secure_boot_on() {
+  [[ $(cat "$PCR7" 2>/dev/null) =~ [1-9A-Fa-f] ]] &&
+    [[ $(od -An -tu1 -j4 -N1 "$SECURE_BOOT" 2>/dev/null) =~ ^[[:space:]]*1$ ]]
+}
+
+# Sets drive_password.
+ask_drive_password() {
+  drive_password=$(gum input --password --header "$(anarchy-i18n drive.currentPassword)") || return 1
+  password_opens "$1" "$drive_password" || {
+    echo "That password does not open $1. Nothing changed." >&2
+    return 1
+  }
+}
+
+# Sets pin, empty for none.
+ask_pin() {
+  local again default=false
+  pin=""
+  echo "With a PIN, the drive unlocks once you type it as the computer starts."
+  echo "Without one, it unlocks by itself for whoever turns the computer on."
+  if ! secure_boot_on; then
+    default=true
+    echo
+    echo "Secure Boot doesn't protect this computer. Without a PIN, someone who has it"
+    echo "can start another system on it and take the drive's key. Use a PIN."
+  fi
+  echo
+  gum confirm --default="$default" "Ask for a PIN?"
+  case $? in
+    0) ;;
+    1) return 0 ;;
+    *) return 1 ;;
+  esac
+  pin=$(gum input --password --header "New PIN (letters and digits both work)") || return 1
+  [[ -n $pin ]] || { echo "The PIN cannot be empty." >&2; return 1; }
+  again=$(gum input --password --header "The PIN again") || return 1
+  [[ $pin == "$again" ]] || { echo "The PINs do not match." >&2; return 1; }
+}
+
+# systemd-cryptenroll with the drive's password on its stdin, and the PIN in
+# the only place it takes one from, its environment. Neither shows in a
+# command line.
+enroll() {
+  printf '%s\0%s' "$pin" "$drive_password" | sudo /bin/bash -c '
+    IFS= read -r -d "" NEWPIN
+    if [[ -n $NEWPIN ]]; then export NEWPIN; fi
+    exec systemd-cryptenroll --unlock-key-file=/dev/stdin "$@"' enroll "$@"
+}
+
+# One change of the drive's keys at a time, and none while a password change
+# has yet to finish: it follows the key slots it started with.
+hold_drive() {
+  mkdir -p "$STATE_DIR"
+  exec {lock_fd}>"$STATE_DIR/drive-password.lock"
+  flock -n "$lock_fd" || { echo "A drive password change is running. Finish it first." >&2; exit 1; }
+  if [[ -e $STATE_DIR/drive-password.state ]]; then
+    echo "A drive password change was interrupted. Finish it first: anarchy security password" >&2
+    exit 1
+  fi
+}
+
+# Sets drive, or says why there is none to unlock.
+find_drive() {
+  drive=$(system_luks_device) || { echo "Could not tell which drive holds the system." >&2; exit 1; }
+  [[ -n $drive ]] || { echo "The system drive isn't encrypted, so there is nothing to unlock." >&2; exit 1; }
+}
+
+setup() {
+  local keys count state recovery
+  find_drive
+  "$ANARCHY_PATH/bin/anarchy-hw-tpm2" || { echo "This computer has no TPM 2.0." >&2; exit 1; }
+  hold_drive
+  sudo cryptsetup isLuks --type luks2 "$drive" || { echo "$drive uses LUKS1, which has no room for a TPM's key." >&2; exit 1; }
+  keys=$(drive_keys "$drive") || { echo "Could not read the keys of $drive." >&2; exit 1; }
+  read -r count state recovery <<<"$keys"
+
+  echo "The TPM in this computer can unlock $drive as it starts. Your drive's password"
+  echo "keeps working, and is asked for whenever the TPM can't be used."
+  if (( count > 0 )); then
+    echo
+    echo "It is already set up$([[ $state == "pin" ]] && echo " with a PIN"). Going on replaces that."
+  fi
+  echo
+  ask_pin || exit 1
+  ask_drive_password "$drive" || exit 1
+
+  # The new key is added before the old ones go, so a failure keeps those.
+  enroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 ${pin:+--tpm2-with-pin=yes} "$drive" ||
+    { echo "The TPM did not take the key. Nothing changed." >&2; exit 1; }
+
+  if (( recovery == 0 )); then
+    echo
+    echo "A recovery key is a long code that opens the drive if you forget its password."
+    if gum confirm --default=false "Make a recovery key?"; then
+      pin=""
+      enroll --recovery-key "$drive" || echo "Could not make a recovery key." >&2
+    fi
+  fi
+  record
+  echo
+  echo "Done. The TPM unlocks the drive from the next start."
+}
+
+disable() {
+  local keys count
+  find_drive
+  hold_drive
+  keys=$(drive_keys "$drive") || { echo "Could not read the keys of $drive." >&2; exit 1; }
+  read -r count _ <<<"$keys"
+  if (( count == 0 )); then
+    record
+    echo "The TPM doesn't unlock $drive."
+    return
+  fi
+  if (( count == 1 )); then
+    echo "This removes the TPM's key from $drive."
+  else
+    echo "This removes all $count TPM keys from $drive."
+  fi
+  echo "The computer then asks for the drive's password each time it starts."
+  ask_drive_password "$drive" || exit 1
+  gum confirm "Stop unlocking the drive with the TPM?" || { echo "Nothing changed."; exit 1; }
+  sudo systemd-cryptenroll --wipe-slot=tpm2 "$drive" || { echo "Could not remove the TPM's key." >&2; exit 1; }
+  record
+  echo "Done. The drive asks for its password from the next start."
+}
+
+(( $# <= 1 )) || usage
+case ${1:-} in
+  "") setup ;;
+  --disable) disable ;;
+  --status) status ;;
+  --active) [[ $(status) == @(on|pin) ]] ;;
+  --record) record ;;
+  *) usage ;;
+esac

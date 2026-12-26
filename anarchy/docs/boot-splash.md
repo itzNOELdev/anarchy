@@ -25,6 +25,14 @@ In the prompt:
 - Where the layout is other than plain US, a keyboard in the bottom-right corner names the layout being typed in, and a click, tap or Shift+Tab switches to the next.
 - Escape, or the splash ending, dismisses it, and the waiting request moves to the console agent, which prompts on the TTY.
 
+### Unlocking with the TPM
+
+`anarchy-security-tpm-unlock` adds a `systemd-tpm2` token to the LUKS2 header with `systemd-cryptenroll`, sealed to PCR 7 and optionally a PIN. Nothing else has to know: with no `tpm2-device=` option, systemd-cryptsetup tries the header's tokens before it asks for a passphrase, and the initramfs carries the TPM drivers and the token plugin. A token with a PIN asks for it through the same password request, so the splash shows it like any other, and one that can't be unsealed (another PCR 7, a cleared TPM) is followed by the passphrase prompt.
+
+Only root can read the header, so `anarchy-tpm-unlock-status.service` notes at boot whether there is such a token in `/run/anarchy/tpm-unlock`, which Settings reads through `anarchy security tpm unlock --status`.
+
+With no prompt up within half a second, as when the TPM unlocks the drive, `rouse` rolls the wordmark's bars until the login screen or the desktop takes over.
+
 ### Into the real root
 
 Before switch-root, `switch-root-handoff` writes `anarchy-splash-stop.service` into `/run/systemd/system`, wanted by the emergency, rescue, multi-user and graphical targets and ordered after `anarchy-splash-hold.service` and before the login screen and the console login, plus an `emergency.service` drop-in that stops the splash first. When `/sysroot/etc/crypttab` still has a volume that will ask for a passphrase in the real root, the splash stops there. Otherwise it stays up: the handoff keeps `anarchy-splash.service` known to the real root's systemd and enables `anarchy-splash-hold.service`, which holds the display until the login screen takes it.
