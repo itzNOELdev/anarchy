@@ -531,6 +531,7 @@ function newCapacityScope() {
     Style: { space: n => n, duration: n => n },
     departureDeadline: { running: false, start() {}, restart() {} },
     holding: () => s.pointerHolding === true,
+    news: [], arrived: (desktopEntry, app) => s.news.push(desktopEntry || app),
     snapshot: () => ({}), deckHeight: 0, retarget: () => {}, land: () => {}, layout: { placements: {} },
   }
   // Bare QML properties and service-qualified accesses are the same object.
@@ -577,6 +578,22 @@ function newCapacityScope() {
   return s
 }
 const summaries = rows => Array.from(rows, row => row.summary)
+
+{ // The dock counts what is new from an app, silenced or not: not an update of a
+  // card, a copy of one, a progress bar or a passing readout.
+  const s = newCapacityScope()
+  const mail = s.fakeNotification(1, 'New mail')
+  mail.desktopEntry = 'org.example.Mail'
+  const copy = Object.assign(s.fakeNotification(2, 'New mail'), { body: mail.body })
+  const step = s.fakeNotification(3, 'Downloading')
+  step.hints = { 'anarchy-progress': 40 }
+  const typing = s.fakeNotification(4, 'Typing')
+  typing.hints = { transient: true }
+  s.admit(mail, copy, step, typing)
+  s.doNotDisturb = true
+  s.admit(s.fakeNotification(5, 'Quiet one'))
+  assert.deepEqual(s.news, ['org.example.Mail', 'Fixture'])
+}
 
 { // Step aside for fullscreen windows, but not merely maximised ones.
   const s = newCapacityScope()
