@@ -15,10 +15,37 @@ FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global
 FLATPAK_LOCK="${XDG_RUNTIME_DIR:-/tmp}/anarchy-flatpak-override.lock"
 KDENLIVE_DIR="$HOME/.var/app/org.kde.kdenlive"
 
+# Tells open Flatpak apps to read kdeglobals again. A Flatpak doesn't hear KDE's own
+# signal, so in one KDE listens for the settings portal's, which a sandbox lets
+# through from any name under org.freedesktop.portal.
+notify_flatpaks() {
+  # Media Writer crashes on new colors, and may be in the middle of a USB stick.
+  if pgrep -x mediawriter >/dev/null; then
+    return
+  fi
+
+  # Homebrew's python3, first in PATH, has no gi.
+  /usr/bin/python3 - "$1" <<'PY' || true
+import sys
+from gi.repository import Gio, GLib
+
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+bus.call_sync(
+    "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+    GLib.Variant("(su)", ("org.freedesktop.portal.AnarchyTheme", 0)), None, 0, -1, None,
+)
+for group, key, value in (("Icons", "Theme", sys.argv[1]), ("General", "ColorScheme", "Anarchy")):
+    bus.emit_signal(
+        None, "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", "SettingChanged",
+        GLib.Variant("(ssv)", (f"org.kde.kdeglobals.{group}", key, GLib.Variant("s", value))),
+    )
+bus.flush_sync()
+PY
+}
+
 # Flatpak apps can't load qtengine. KDE's runtime has Breeze and KDE's own
 # platform theme, and lets every app on it read kdeglobals, so those apps get the
-# colors, the style and the icons from there when they start. Open ones keep
-# their colors until then: KDE's signal to reload them crashes some apps.
+# colors, the style and the icons from there.
 write_kdeglobals() {
   local icon_theme="$1" config rest
 
@@ -41,7 +68,9 @@ write_kdeglobals() {
     config+=$'\n\n[KDE]\nwidgetStyle=Breeze'
   fi
   if [[ $(cat "$KDEGLOBALS" 2>/dev/null) != "$config" ]]; then
+    # Written in place: a sandbox keeps seeing the old file if it is replaced.
     printf '%s\n' "$config" >"$KDEGLOBALS"
+    notify_flatpaks "$icon_theme"
   fi
 
   # An override that names the variable already is the user's.

@@ -849,6 +849,32 @@ jq -e '.theme.iconTheme == "breeze-dark" and .theme.font.family == "Inter"' "$qt
   fail "qt sync changes only the icon theme in the user's config, to Breeze"
 pass "qt sync changes only the icon theme in the user's config, to Breeze"
 
+# Open KDE Flatpaks take new colors live, except while Media Writer, which crashes on them, is open.
+mkdir -p "$qt_home/.local/state/anarchy/current/theme"
+cp "$(type -P sleep)" "$qt_home/mediawriter"
+cat >"$qt_home/live.sh" <<'EOF'
+dbus-monitor "type='signal',interface='org.freedesktop.portal.Settings'" >>"$HOME/signals" &
+monitor=$!
+until [[ -s $HOME/signals ]]; do sleep 0.02; done
+colors="$HOME/.local/state/anarchy/current/theme/qtengine.colors"
+"$HOME/mediawriter" 30 &
+writer=$!
+printf '[General]\nColorScheme=One\n' >"$colors"
+anarchy-theme-set-qt
+echo "writer closed" >>"$HOME/signals"
+kill $writer
+wait $writer 2>/dev/null
+printf '[General]\nColorScheme=Two\n' >"$colors"
+anarchy-theme-set-qt
+sleep 0.2
+kill $monitor
+EOF
+HOME="$qt_home" XDG_CONFIG_HOME="$qt_home/.config" XDG_DATA_HOME="$qt_home/.local/share" PATH="$ROOT/bin:$PATH" \
+  dbus-run-session -- bash "$qt_home/live.sh" 2>/dev/null
+[[ $(grep -oE 'writer closed|org.kde.kdeglobals.General' "$qt_home/signals") == $'writer closed\norg.kde.kdeglobals.General' ]] ||
+  fail "qt sync recolors open KDE Flatpaks, but not while Media Writer is open" "$(cat "$qt_home/signals")"
+pass "qt sync recolors open KDE Flatpaks, but not while Media Writer is open"
+
 cat >"$FAKE_BIN/anarchy-cmd-present" <<'EOF'
 #!/bin/bash
 [[ $1 == "code" ]]
