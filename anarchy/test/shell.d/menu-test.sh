@@ -49,6 +49,8 @@ assertDeepEqual(
     kind: 'action',
     icon: '',
     iconFont: '',
+    offIcon: '',
+    offIconFont: '',
     label: 'Themes',
     title: '',
     target: '',
@@ -61,6 +63,7 @@ assertDeepEqual(
     when: '',
     checked: '',
     disabled: '',
+    switchedOn: '',
     alt: '',
     ctrl: '',
     important: false,
@@ -173,6 +176,7 @@ assertDeepEqual(
     kind: 'action',
     icon: '',
     iconFont: '',
+    switchState: '',
     experimental: false,
     opensSettings: false,
     appIcon: '',
@@ -188,6 +192,17 @@ assertDeepEqual(
     section: 'search'
   },
   'menu builds display rows'
+)
+
+// A switch says how it is now, and nothing until its condition is answered.
+const light = menu.normalizeItem('toggle.light', { icon: 'moon', offIcon: 'sun', offIconFont: 'anarchy', label: 'Light', switch: 'true', action: 'flip' })
+assertDeepEqual(
+  [{ 'toggle.light': true }, { 'toggle.light': false }, {}].map(results => {
+    const row = menu.displayRow({ 'toggle.light': light }, ['toggle.light'], {}, {}, light, '', 0, '', results)
+    return [row.switchState, row.icon, row.iconFont].join('|')
+  }),
+  ['on|moon|', 'off|sun|anarchy', '|moon|'],
+  'menu shows a switch as on or off with the matching icon'
 )
 
 const defaultItems = menu.parseMenuJsonc(defaultMenuJsonc)
@@ -282,7 +297,11 @@ const everyday = {
   wifi: 'setup.network.wifi',
   'restart bluetooth': 'update.hardware.bluetooth',
   'color picker': 'trigger.capture.color',
-  'do not disturb': 'trigger.toggle.notifications-off'
+  'do not disturb': 'trigger.toggle.notifications',
+  'hide dock': 'appearance.show-dock',
+  'allow sleep': 'trigger.toggle.idle-lock',
+  'nightlight off': 'trigger.toggle.nightlight',
+  'animations on': 'appearance.animations'
 }
 assertDeepEqual(Object.fromEntries(Object.keys(everyday).map(query => [query, topResult(query)])), everyday, 'menu search answers everyday words with the row meant')
 assert(rankScore('install.webapp', 'install app') < rankScore('appearance.themes', 'install app'), 'a search name outranks a parent that only starts with the word')
@@ -431,17 +450,13 @@ assertDeepEqual(
   fs.rmSync(home, { recursive: true, force: true })
 }
 
-// A toggle is a pair of rows named for what picking them does: the -on row
-// shows while the feature is off and turns it on, the -off row the reverse.
-{
-  const pairs = defaultItems.filter(item => item.id.endsWith('-on') && defaultById[item.id.replace(/-on$/, '-off')])
-  assert(pairs.length >= 9, 'menu names every toggle by what picking it does', String(pairs.length))
-  for (const on of pairs) {
-    const off = defaultById[on.id.replace(/-on$/, '-off')]
-    assertEqual(off.action, on.action, `${on.id} and its -off row flip the same toggle`)
-    assert(on.when && off.when && on.when !== off.when, `${on.id} and its -off row show in opposite states`)
-  }
-}
+// Something that is on or off is one row with a switch, not an -on row and an
+// -off row that hide each other.
+assertDeepEqual(
+  defaultItems.map(item => item.id).filter(id => id.endsWith('-on') && defaultById[id.replace(/-on$/, '-off')]),
+  [],
+  'menu keeps every on/off switch in one row'
+)
 
 // GPU mode is a three-way choice, not a toggle pair: one submenu whose rows
 // always show on hybrid hardware, the active mode checked and disabled.
@@ -576,7 +591,8 @@ const nerdFont = '/usr/share/fonts/nerd-fonts/JetBrainsMono/JetBrainsMonoNerdFon
 const ranges = { anarchy: fontRanges(path.join(root, 'default/fonts/anarchy/anarchy.ttf')), '': fontRanges(nerdFont) }
 assertDeepEqual(defaultItems.filter(item => !item.icon.trim()).map(item => item.id), [], 'every menu row has an icon')
 const missingGlyphs = defaultItems
-  .flatMap(item => [...item.icon.trim()].map(glyph => ({ id: item.id, font: item.iconFont, code: glyph.codePointAt(0) })))
+  .flatMap(item => [[item.icon, item.iconFont], [item.offIcon, item.offIconFont]]
+    .flatMap(([icon, font]) => [...icon.trim()].map(glyph => ({ id: item.id, font, code: glyph.codePointAt(0) }))))
   .filter(({ font, code }) => !ranges[font].some(([start, end = start]) => code >= start && code <= end))
   .map(({ id, code }) => `${id} U+${code.toString(16)}`)
 assertDeepEqual(missingGlyphs, [], 'every menu icon is one its font carries')
@@ -592,13 +608,10 @@ assertDeepEqual(
   'an app has the same icon under Install, Remove and Defaults'
 )
 
-// Only the half of a switch that can be picked is shown, so its icon is what
-// tells the two states apart.
 assertDeepEqual(
   defaultItems
-    .filter(item => item.id.endsWith('-on'))
-    .filter(on => iconOf(on) === iconOf(defaultById[on.id.replace(/-on$/, '-off')] || on))
-    .map(on => on.id),
+    .filter(item => item.switchedOn && (!item.offIcon || item.offIcon === item.icon))
+    .map(item => item.id),
   [],
   'a switch has a different icon for on and off'
 )

@@ -34,6 +34,7 @@ submenu. The fields:
 |---|---|
 | `icon` | Glyph in the icon column (usually Nerd Font) |
 | `iconFont` | Font family for the glyph when it differs from the menu font — how the private `anarchy` font's brand glyphs render |
+| `offIcon` / `offIconFont` | Glyph shown instead of `icon`, and its font, while the row's `switch` is off |
 | `label` | Visible row title; defaults to the id |
 | `title` | Header text when the submenu is open; defaults to `label`. Lets a row read "Browser" under Defaults while the open menu says "Default Browser" |
 | `action` | Shell command to run, detached, when selected |
@@ -48,7 +49,7 @@ submenu. The fields:
 | `belowList` | `true` puts the entry after the rows its submenu's provider lists, so Font opens on your fonts with Install below them. Without it the entry comes first |
 | `experimental` | `true` shows a flask at the end of the row, for software that is new and may not work well yet. Settings > Software shows it too |
 | `searchOnly` | `true` keeps the entry out of its submenu's list; only search finds it. For a link to one setting that would clutter the list |
-| `when` / `checked` / `disabled` | Shell conditions (see Guards) |
+| `when` / `checked` / `disabled` / `switch` | Shell conditions (see Guards) |
 | `alt` | Id of another action entry that stands in for this row while Alt is held |
 | `ctrl` | Id of another action entry that stands in for this row while Ctrl is held |
 
@@ -93,9 +94,9 @@ only comments, so the default state adds nothing.
 
 ## Guards
 
-`when`, `checked`, and `disabled` are bash conditions. The shell never
+`when`, `checked`, `disabled`, and `switch` are bash conditions. The shell never
 evaluates them on the open path: all guards in the menu are batched into a
-single bash process per (re)load and per open, reporting `<id>:<w|c|d>:<0|1>`
+single bash process per (re)load and per open, reporting `<id>:<w|c|d|s>:<0|1>`
 lines. The menu opens immediately on the previous evaluation's answers, so
 the batch's runtime is exactly how long a row can contradict the state it
 describes — which is why the batch works hard to be fast:
@@ -115,7 +116,7 @@ describes — which is why the batch works hard to be fast:
   than the sum of them. Result lines therefore arrive in any order, and a
   guard must not depend on anything another guard set.
 
-The three guards differ in what failure means:
+The guards differ in what failure means:
 
 - `when` hides the row when it fails. A submenu whose visible descendants
   are all hidden disappears with them (provider-backed submenus stay, since
@@ -128,6 +129,9 @@ The three guards differ in what failure means:
   installed rather than vanishing from the list it was installed from — the
   list stays a catalog of what Anarchy can install. Since a dimmed row means
   "you already have this", it earns the same ✓ as `checked` does elsewhere.
+- `switch` puts a small box reading on or off at the row's right edge: on when it succeeds, off when it fails.
+
+Something that is either on or off is one row with a `switch`, never an On row and an Off row that hide each other. Its `label` names the thing (Nightlight), its `action` flips it, and the box and the icon show how it is now. Give it an `offIcon`: the same icon with a slash where one exists, or a clear opposite such as moon and sun. Searching for the label with `on` or `off` after it finds the row without any `searchTerms`; add those only for other ways to ask, such as `hide dock`.
 
 Install rows should therefore carry `disabled:` with the presence check, not
 `when:`; Remove rows are the opposite, hiding via `when:` what is not there

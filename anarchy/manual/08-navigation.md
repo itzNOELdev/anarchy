@@ -130,7 +130,7 @@ Unless you set a background, the icons stand bare on an empty workspace, and on 
 
 A hidden dock comes out when the pointer reaches its edge of the screen.
 
-To turn the dock off, pick _Appearance > Hide Dock_ in the Anarchy menu or run `anarchy dock toggle`. _Show Dock_ brings it back the way it was.
+To turn the dock off, pick _Appearance > Dock_ in the Anarchy menu or run `anarchy dock toggle`. Doing the same again brings it back the way it was.
 
 ### Grouping windows
 

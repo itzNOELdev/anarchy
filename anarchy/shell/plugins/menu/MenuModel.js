@@ -19,6 +19,10 @@ function normalizeItem(id, raw) {
   if (id === "root") parent = ""
 
   var kind = value.action ? "action" : (value.target ? "link" : "menu")
+  // A switch is named for what it switches, so "nightlight off" is a search
+  // name for Nightlight.
+  var searchTerms = normalizeAliases(value.searchTerms)
+  if (value["switch"]) searchTerms = searchTerms.concat([(value.label || id) + " on", (value.label || id) + " off"])
 
   return {
     id: id,
@@ -26,6 +30,8 @@ function normalizeItem(id, raw) {
     kind: kind,
     icon: value.icon || "",
     iconFont: value.iconFont || "",
+    offIcon: value.offIcon || "",
+    offIconFont: value.offIconFont || "",
     label: value.label || id,
     title: value.title || "",
     target: value.target || "",
@@ -35,10 +41,11 @@ function normalizeItem(id, raw) {
     provider: value.provider || "",
     aliases: aliases,
     // Search-only terms: matched by nameSearchText, never by resolveRoute.
-    searchTerms: normalizeAliases(value.searchTerms),
+    searchTerms: searchTerms,
     when: value.when || "",
     checked: value.checked || "",
     disabled: value.disabled || "",
+    switchedOn: value["switch"] || "",
     alt: value.alt || "",
     ctrl: value.ctrl || "",
     important: value.important === true,
@@ -375,6 +382,13 @@ function labelFor(entry, checkedResults, disabledResults) {
   return marked ? entry.label + " ✓" : entry.label
 }
 
+// "on" or "off" for a row with a `switch:` condition, as it is now, and ""
+// for any other row or until the condition has been answered.
+function switchState(switchResults, entry) {
+  if (!entry || !entry.switchedOn || !switchResults || switchResults[entry.id] === undefined) return ""
+  return switchResults[entry.id] ? "on" : "off"
+}
+
 function searchableToken(value) {
   return String(value || "").replace(/[._-]+/g, " ")
 }
@@ -573,14 +587,17 @@ function searchScore(items, entry, query) {
   return score * 10000000 + depthFor(items, entry.id) * 100000 + (opensMenu ? 0 : 50000) + entry.order
 }
 
-function displayRow(items, itemOrder, checkedResults, disabledResults, entry, detail, score, section) {
+function displayRow(items, itemOrder, checkedResults, disabledResults, entry, detail, score, section, switchResults) {
+  var state = switchState(switchResults, entry)
+  var showsOff = state === "off" && !!entry.offIcon
   var target = entry.kind === "link" ? entry.target : entry.id
   return {
     itemId: entry.id,
     disabled: isDisabled(disabledResults, entry),
     kind: entry.kind,
-    icon: entry.icon,
-    iconFont: entry.iconFont || "",
+    icon: showsOff ? entry.offIcon : entry.icon,
+    iconFont: (showsOff ? entry.offIconFont : entry.iconFont) || "",
+    switchState: state,
     experimental: entry.experimental === true,
     opensSettings: opensSettings(entry.action),
     appIcon: entry.appIcon || "",
@@ -710,8 +727,8 @@ function guardLine(id, tag, expression) {
 // (~195ms to ~55ms once the package set was cached); more stopped paying.
 var GUARD_GROUPS = 8
 
-// One bash script for every `when:`, `checked:` and `disabled:` in the menu,
-// reporting `<id>:<w|c|d>:<0|1>` per line. Speed is the whole point: the menu
+// One bash script for every `when:`, `checked:`, `disabled:` and `switch:` in
+// the menu, reporting `<id>:<w|c|d|s>:<0|1>` per line. Speed is the whole point: the menu
 // opens on the last evaluation's answers, so however long this takes is how
 // long a row can contradict the state it describes.
 //
@@ -735,6 +752,7 @@ function guardScript(items) {
     if (entry.when) lines.push(guardLine(ids[i], "w", entry.when))
     if (entry.checked) lines.push(guardLine(ids[i], "c", entry.checked))
     if (entry.disabled) lines.push(guardLine(ids[i], "d", entry.disabled))
+    if (entry.switchedOn) lines.push(guardLine(ids[i], "s", entry.switchedOn))
   }
   if (lines.length === 0) return ""
 

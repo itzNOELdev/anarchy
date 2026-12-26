@@ -177,7 +177,7 @@ anarchy plugin disable anarchy.weather
 
 ## Hiding the bar
 
-`Super + Shift + Space` toggles the bar off and back on. Panels and hotkeys keep working, you just get the pixels back. It's also in the menu under _Appearance > Hide Menu Bar_.
+`Super + Shift + Space` toggles the bar off and back on. Panels and hotkeys keep working, you just get the pixels back. It's also in the menu under _Appearance > Menu Bar_.
 
 ## The config file
 

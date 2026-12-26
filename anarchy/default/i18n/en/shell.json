@@ -729,6 +729,8 @@
   "media.source": "Source",
   "menu.inputPrompt": "Input",
   "menu.nothingHere": "Nothing here yet",
+  "menu.off": "off",
+  "menu.on": "on",
   "menu.powerProfileBalanced": "balanced",
   "menu.powerProfilePerformance": "performance",
   "menu.powerProfilePowerSaver": "power-saver",

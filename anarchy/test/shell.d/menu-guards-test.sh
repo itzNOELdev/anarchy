@@ -16,18 +16,19 @@ const items = {
 const script = menu.guardScript(items)
 const browserSlot = `\${__anarchy_read_${menu.guardReaders.indexOf('anarchy-default-browser')}}`
 
-// Each guard answers as <id>:<w|c|d>:<0|1>, and an item with nothing to
+// Each guard answers as <id>:<w|c|d|s>:<0|1>, and an item with nothing to
 // evaluate gives no row at all.
 const answers = require('child_process').execFileSync('bash', ['-c', menu.guardScript({
   shown: { id: 'shown', when: 'true' },
   unchecked: { id: 'unchecked', checked: 'false' },
   disabled: { id: 'disabled', disabled: 'true' },
+  switched: { id: 'switched', switchedOn: 'false' },
   plain: items.plain
 })], { encoding: 'utf8', env: { ...process.env, XDG_RUNTIME_DIR: '' } }).trim().split('\n').sort()
 assertDeepEqual(
   answers,
-  ['disabled:d:1', 'shown:w:1', 'unchecked:c:0'],
-  'guard script reports when:, checked: and disabled: per item and skips items with nothing to evaluate'
+  ['disabled:d:1', 'shown:w:1', 'switched:s:0', 'unchecked:c:0'],
+  'guard script reports when:, checked:, disabled: and switch: per item and skips items with nothing to evaluate'
 )
 assertEqual(menu.guardScript({ plain: items.plain }), '', 'guard script is empty when no item carries a guard')
 
@@ -69,7 +70,7 @@ assert(
 // keeps forking once per row that reads it.
 const fs = require('fs')
 const defaultItems = menu.parseMenuJsonc(fs.readFileSync(path.join(root, 'default/anarchy/anarchy-menu.jsonc'), 'utf8'))
-const guardText = defaultItems.map(item => `${item.when}\n${item.checked}\n${item.disabled}`).join('\n')
+const guardText = defaultItems.map(item => `${item.when}\n${item.checked}\n${item.disabled}\n${item.switchedOn}`).join('\n')
 const repeated = [...new Set(
   (guardText.match(/\$\((anarchy-[a-z0-9-]+(?: [a-z0-9-]+)*)\)/g) || []).map(match => match.slice(2, -1))
 )].filter(command => guardText.split(`$(${command})`).length > 2)

@@ -15,6 +15,8 @@
   //   description Optional subtitle and extra search text.
   //   when        Shell condition; hide row when it fails.
   //   checked     Shell condition; append ✓ when it succeeds.
+  //   switch      Shell condition; box the row's state, on when it succeeds.
+  //   offIcon     Glyph shown instead of icon while the switch is off.
   //   alt         Id of another action entry shown and run instead while Alt is held.
   //
   // Examples:

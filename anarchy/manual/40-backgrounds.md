@@ -32,4 +32,4 @@ A theme can give a still background two kinds of companion video. Neither shows 
 | File for `backgrounds/road.webp` | `backgrounds/intros/road.mp4` | `backgrounds/loops/road.mp4` |
 | When it plays | At boot, when switching to a theme with that background selected, and when choosing that background. Not when refreshing a theme. | All the time, after the intro if there is one. On battery, the still shows instead, and the loop comes back once you plug in. |
 
-Choosing _Appearance > Animations Off_ turns off both intros and loops, and Anarchy does this by default in a virtual machine. To choose for each on its own, use the switches under _Wallpaper_ in Settings. Looping wallpapers on _Automatic_ rest on battery, _Always_ plays them there too.
+Switching off _Appearance > Animations_ turns off both intros and loops, and Anarchy does this by default in a virtual machine. To choose for each on its own, use the switches under _Wallpaper_ in Settings. Looping wallpapers on _Automatic_ rest on battery, _Always_ plays them there too.

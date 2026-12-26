@@ -588,7 +588,7 @@ Item {
   }
 
   function displayRow(entry, detail, score, section) {
-    return MenuModel.displayRow(root.items, root.itemOrder, root.checkedResults, root.disabledResults, entry, detail, score, section)
+    return MenuModel.displayRow(root.items, root.itemOrder, root.checkedResults, root.disabledResults, entry, detail, score, section, root.switchResults)
   }
 
   function rowSelectable(index) {
@@ -635,7 +635,7 @@ Item {
     var rows = []
     if (root.dmenuMultiple && root.dmenuOnChange.length === 0) {
       rows.push({
-        itemId: "dmenu.apply", disabled: false, kind: "dmenu", icon: "", iconFont: "", experimental: false, opensSettings: false,
+        itemId: "dmenu.apply", disabled: false, kind: "dmenu", icon: "", iconFont: "", switchState: "", experimental: false, opensSettings: false,
         appIcon: "", appId: "", label: Commons.I18n.t("common.apply"), target: "",
         detail: Commons.I18n.tn("menu.selectedCount", root.dmenuSelected.length).arg(Commons.I18n.formatNumber(root.dmenuSelected.length)), path: "", childCount: 0,
         action: "", provider: "", score: -1, section: ""
@@ -659,6 +659,7 @@ Item {
         kind: "dmenu",
         icon: root.dmenuMultiple ? (root.dmenuSelected.indexOf(MenuModel.dmenuValue(root.dmenuOptions[i])) !== -1 ? "✓" : "○") : icon,
         iconFont: "",
+        switchState: "",
         experimental: false,
         opensSettings: false,
         appIcon: "",
@@ -1335,7 +1336,8 @@ Item {
 
   // ---------------------------------------------------------------- guards
   //
-  // `when:` (visibility) and `checked:` (✓ marker) are bash expressions the
+  // `when:` (visibility), `checked:` (✓ marker), `disabled:` (dimmed) and
+  // `switch:` (the on/off box) are bash expressions the
   // shell wasn't allowed to evaluate before the perf rewrite. Now the shell
   // batches them into one bash subprocess per (re)load so the open path
   // never has to wait on them.
@@ -1343,6 +1345,7 @@ Item {
   property var whenResults: ({})       // id → true|false (allow visibility)
   property var checkedResults: ({})    // id → true|false (show ✓)
   property var disabledResults: ({})   // id → true|false (dim, skip cursor)
+  property var switchResults: ({})     // id → true|false (the on/off box)
   property bool guardsPending: false
 
   function evaluateGuards() {
@@ -1363,6 +1366,7 @@ Item {
       root.whenResults = ({})
       root.checkedResults = ({})
       root.disabledResults = ({})
+      root.switchResults = ({})
       return
     }
     guardProc.collected = ""
@@ -1389,6 +1393,7 @@ Item {
       var nextWhen = ({})
       var nextChecked = ({})
       var nextDisabled = ({})
+      var nextSwitch = ({})
       var lines = guardProc.collected.split("\n")
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim()
@@ -1404,10 +1409,12 @@ Item {
         if (tag === "w") nextWhen[id] = value
         else if (tag === "c") nextChecked[id] = value
         else if (tag === "d") nextDisabled[id] = value
+        else if (tag === "s") nextSwitch[id] = value
       }
       root.whenResults = nextWhen
       root.checkedResults = nextChecked
       root.disabledResults = nextDisabled
+      root.switchResults = nextSwitch
       if (root.opened) root.rebuildDisplay()
       // Run the evaluation that had to stand aside. Deferred by a turn so the
       // process is settled before its command is set again.
@@ -1688,6 +1695,7 @@ Item {
               required property string action
               required property int childCount
               required property bool disabled
+              required property string switchState
               required property bool experimental
               required property bool opensSettings
 
@@ -1805,9 +1813,9 @@ Item {
 
               Row {
                 id: trail
-                width: Style.space(14)
+                width: switchBox.visible ? switchBox.width : Style.space(14)
                 anchors.right: parent.right
-                anchors.rightMargin: root.rowReservedBorderRight + Style.space(8)
+                anchors.rightMargin: root.rowReservedBorderRight + Style.space(switchBox.visible ? 12 : 8)
                 y: contentColumn.y + labelText.y + (labelText.height - height) / 2
                 spacing: 0
 
@@ -1822,7 +1830,35 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                 }
 
+                // The state a switch is in now, boxed so it doesn't read as
+                // part of the name.
+                Rectangle {
+                  id: switchBox
+                  readonly property bool on: row.switchState === "on"
+                  readonly property color ink: row.hasCursor ? root.selectedText : root.foreground
+                  visible: row.switchState !== ""
+                  width: Math.max(Style.space(34), switchText.implicitWidth + Style.space(12))
+                  height: switchText.implicitHeight + Style.space(4)
+                  radius: Math.min(root.cornerRadius, height / 2)
+                  color: on ? Util.alpha(ink, 0.18) : "transparent"
+                  border.width: Style.spacing.hairline
+                  border.color: Util.alpha(ink, on ? 0.5 : 0.25)
+                  anchors.verticalCenter: parent.verticalCenter
+
+                  Text {
+                    id: switchText
+                    anchors.centerIn: parent
+                    textFormat: Text.PlainText
+                    text: switchBox.on ? Commons.I18n.t("menu.on") : Commons.I18n.t("menu.off")
+                    color: switchBox.ink
+                    opacity: switchBox.on ? 1 : 0.6
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                  }
+                }
+
                 Text {
+                  visible: !switchBox.visible
                   textFormat: Text.PlainText
                   // A flask on what is new and may not work well yet, an arrow
                   // leaving a box on what opens Settings, and a terminal while
