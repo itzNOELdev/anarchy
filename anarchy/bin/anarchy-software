@@ -517,8 +517,15 @@ offer_delete_data() {
 run_installed() {
   require_catalog || return 1
   local manifest id pkg running=0
-  local -A image_ids=() image_packages=() flatpak_apps=()
+  local -A image_ids=() image_packages=() flatpak_apps=() mise_tools=()
   local -a packages=()
+  local flatpak_list mise_list
+
+  # Asked together, and once each: starting mise for every one of its tools took
+  # most of this command's work.
+  exec {flatpak_list}< <(flatpak list --columns=application 2>/dev/null)
+  exec {mise_list}< <(mise ls --installed --json 2>/dev/null |
+    jq -r 'to_entries[] | select(any(.value[]; .installed)) | .key' 2>/dev/null)
 
   if manifest=$(image_software_manifest); then
     while read -r id pkg; do
@@ -541,13 +548,24 @@ run_installed() {
 
   while read -r id; do
     [[ -n $id ]] && flatpak_apps[$id]=1
-  done < <(flatpak list --columns=application 2>/dev/null)
+  done <&"$flatpak_list"
   status_flatpak() {
     if [[ -n ${flatpak_apps[$ENTRY_REF]:-} ]]; then
       echo "installed"
     else
       echo "not installed"
     fi
+  }
+
+  while read -r id; do
+    [[ -n $id ]] && mise_tools[$id]=1
+  done <&"$mise_list"
+  exec {flatpak_list}<&- {mise_list}<&-
+  mise_installed() {
+    local ref
+    for ref in $ENTRY_REF; do
+      [[ -n ${mise_tools[$(mise_tool_key "$ref")]:-} ]] || return 1
+    done
   }
 
   while read_entry; do

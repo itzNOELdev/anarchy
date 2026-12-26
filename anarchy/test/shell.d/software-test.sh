@@ -40,6 +40,11 @@ SH
 cat >"$fake_bin/mise" <<'SH'
 #!/bin/bash
 printf 'mise:%s\n' "$*" >>"$ANARCHY_TEST_CALLS"
+if [[ $* == "ls --installed --json" ]]; then
+  read -ra tools <<<"${ANARCHY_TEST_MISE_INSTALLED:-}"
+  jq -n '[$ARGS.positional[] | {(.): [{installed: true}]}] | add // {}' --args "${tools[@]}"
+  exit 0
+fi
 if [[ ${1:-} == "ls" && ${2:-} == "--installed" ]]; then
   if [[ ${ANARCHY_TEST_MISE_INSTALLED:-} == *" ${3:-} "* ]]; then
     printf '%s  1.0.0\n' "${3:-}"
@@ -468,7 +473,7 @@ test_installed_agrees_with_detect() {
   all=$(anarchy-software installed "${ids[@]}")
   [[ $one == "zen go chatgpt " ]] ||
     fail "test_installed_agrees_with_detect: detect finds the image, Flatpak and mise entries" "$one"
-  [[ $(tr ' ' '\n' <<<"${one% }" | sort) == "$(sort <<<"$all")" ]] ||
+  [[ $(/usr/bin/tr ' ' '\n' <<<"${one% }" | /usr/bin/sort) == "$(/usr/bin/sort <<<"$all")" ]] ||
     fail "test_installed_agrees_with_detect: detect found $one, installed found:" "$all"
   pass "test_installed_agrees_with_detect"
 }
