@@ -7,6 +7,7 @@ THEME_DIR=$HOME/.local/state/anarchy/current/theme
 COLORS_FILE="$THEME_DIR/colors.toml"
 GTK4_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
 GTK3_THEMES="${XDG_DATA_HOME:-$HOME/.local/share}/themes"
+FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global"
 GTK3_MARKER="/* Written by anarchy-theme-set-gnome */"
 
 # Write a file only when that changes it, and say whether it did.
@@ -42,6 +43,14 @@ write_gtk3() {
   return $changed
 }
 
+# Flatpak gives an app its own config folder, and puts the user's GTK 4 one in it
+# only when that folder itself is allowed; allowing all of ~/.config doesn't.
+# An override that names the folder already, to refuse it too, is the user's.
+allow_flatpak() {
+  grep -qsF "xdg-config/gtk-4.0" "$FLATPAK_OVERRIDES" ||
+    flatpak override --user --filesystem=xdg-config/gtk-4.0:ro
+}
+
 gtk4_changed=false
 gtk3_changed=false
 if [[ -f $THEME_DIR/gtk4.css && -f $THEME_DIR/gtk3.css ]]; then
@@ -52,6 +61,7 @@ if [[ -f $THEME_DIR/gtk4.css && -f $THEME_DIR/gtk3.css ]]; then
   fi
   write_gtk4 "$gtk4_css" && gtk4_changed=true
   write_gtk3 "$gtk3_css" && gtk3_changed=true
+  allow_flatpak
 fi
 
 # gsettings needs a user DBus session. During ISO installs this command can be
