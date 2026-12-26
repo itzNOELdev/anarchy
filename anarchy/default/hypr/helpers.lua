@@ -386,16 +386,15 @@ o.floating_apps = { class = {}, title = {}, tags = {}, tagged = {} }
 -- Helpers reload before workspace modes, so discard the previous config's hook.
 o.floating_apps_changed = nil
 
--- The opacity Opaque or Glassy windows (anarchy-hyprland-window-transparency)
--- give every window; nil in Transparent, where each rule keeps its own.
+-- How see-through windows are (anarchy-hyprland-window-transparency), and the
+-- opacity Opaque or Glassy gives every window; nil in Transparent, where each
+-- rule keeps its own. It overrides decoration.active_opacity, which would
+-- otherwise multiply with it.
 local toggles_dir = paths.state_home .. "/anarchy/toggles/hypr"
-if file_exists(toggles_dir .. "/window-opaque.lua") then
-  o.mode_opacity = "1 1"
-elseif file_exists(toggles_dir .. "/window-glassy.lua") then
-  o.mode_opacity = "0.75 0.75"
-else
-  o.mode_opacity = nil
-end
+o.window_mode = file_exists(toggles_dir .. "/window-opaque.lua") and "opaque"
+  or file_exists(toggles_dir .. "/window-glassy.lua") and "glassy"
+  or "transparent"
+o.mode_opacity = ({ opaque = "1 override 1 override", glassy = "0.75 override 0.75 override" })[o.window_mode]
 
 function o.window(match, rules)
   local floating_changed = false
@@ -458,8 +457,24 @@ end
 -- see-through, so Opaque means opaque and Glassy doesn't fade them twice. The
 -- rule fills in the rounded corners of an app's menus too, which these don't
 -- have; Ghostty does, so anarchy-theme-set-glass sets it in its config instead.
+-- Anarchy's own terminal windows, whose app-ids don't say which terminal they
+-- are, count while the default is one of the others.
 function o.solid_terminals()
-  o.window("(Alacritty|kitty|foot|org\\.codeberg\\.dnkl\\.foot)", { force_rgbx = true })
+  local classes = "Alacritty|kitty|foot|org\\.codeberg\\.dnkl\\.foot"
+  local list = io.open(paths.config_home .. "/xdg-terminals.list", "r")
+  if list then
+    for line in list:lines() do
+      local id = line:match("^%s*([^#%s]%S*)")
+      if id then
+        if id == "kitty.desktop" or id == "foot.desktop" then
+          classes = classes .. "|org\\.anarchy\\..*|TUI\\..*"
+        end
+        break
+      end
+    end
+    list:close()
+  end
+  o.window("(" .. classes .. ")", { force_rgbx = true })
 end
 
 -- Dynamic tags carry their name; rule-applied tags carry a trailing "*".

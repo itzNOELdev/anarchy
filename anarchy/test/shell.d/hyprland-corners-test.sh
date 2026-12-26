@@ -29,7 +29,7 @@ pass "corners start out following the theme"
 
 run anarchy-hyprland-corners rounded
 [[ $(run anarchy-hyprland-corners) == "rounded" ]] || fail "rounded corners are reported"
-cmp -s "$ROOT/default/hypr/toggles/corners-rounded.lua" "$toggles_dir/corners-rounded.lua" || fail "rounded corners are saved as a toggle"
+[[ -f $toggles_dir/corners-rounded.lua ]] || fail "rounded corners are saved as a toggle"
 grep -qx 'hyprctl reload' "$tmpdir/commands.log" || fail "new corners reload Hyprland"
 pass "rounded corners override the theme"
 

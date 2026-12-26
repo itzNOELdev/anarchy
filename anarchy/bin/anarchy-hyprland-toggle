@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# anarchy:summary=Toggle permanent Hyprland flags by copying them into a directory that's sourced entirely.
+# anarchy:summary=Toggle permanent Hyprland flags by marking them on in the directory Hyprland loads toggles from.
 # anarchy:args=<flag-name> [on|off|toggle]
 
 usage() {
@@ -20,7 +20,7 @@ FLAG_SOURCE="$ANARCHY_PATH/default/hypr/toggles/$FLAG_NAME.lua"
 on() {
   if [[ -f $FLAG_SOURCE ]]; then
     mkdir -p "$(dirname "$FLAG_FILE")"
-    cp "$FLAG_SOURCE" "$FLAG_FILE"
+    : >"$FLAG_FILE"
   else
     echo "Flag not found: $FLAG_NAME" >&2
     exit 1

@@ -9,8 +9,8 @@ package.path = toggles_dir .. "/?.lua;" .. package.path
 -- leftover file on disk cannot execute on reload; disabled-input-device reads
 -- the plain state files instead.
 --
--- Turning a toggle on copies its file there, so one Anarchy still ships loads
--- from the image: an update to it reaches those who already have it on.
+-- A file named as one of Anarchy's own toggles only says that it is on: the
+-- toggle itself loads from the image, so an update to it reaches everyone.
 require_all.files(toggles_dir, nil, {
   reload = true,
   shipped = paths.anarchy_path .. "/default/hypr/toggles",

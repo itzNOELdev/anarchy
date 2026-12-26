@@ -38,7 +38,7 @@ pass "windows start out transparent"
 
 run anarchy-hyprland-window-transparency glassy
 [[ $(run anarchy-hyprland-window-transparency) == "glassy" ]] || fail "glassy windows are reported"
-cmp -s "$ROOT/default/hypr/toggles/window-glassy.lua" "$toggles_dir/window-glassy.lua" || fail "glassy windows are loaded after the theme"
+[[ -f $toggles_dir/window-glassy.lua ]] || fail "glassy windows are loaded after the theme"
 grep -qx 'hyprctl reload' "$tmpdir/commands.log" || fail "new transparency reloads Hyprland"
 grep -q '^anarchy-restart-btop ' "$tmpdir/commands.log" || fail "new transparency reloads running btop windows"
 ! grep -q '^anarchy-notification-send' "$tmpdir/commands.log" || fail "new transparency is shown, not announced"
@@ -95,7 +95,7 @@ table.sort(values)
 print(table.concat(values, ", "))
 LUA
 }
-for mode in opaque:"1 1" glassy:"0.75 0.75" transparent:"0.6 0.6, 0.985 0.96"; do
+for mode in opaque:"1 override 1 override" glassy:"0.75 override 0.75 override" transparent:"0.6 0.6, 0.985 0.96"; do
   run anarchy-hyprland-window-transparency "${mode%%:*}"
   [[ ${mode%%:*} == "transparent" ]] || echo 'hl.window_rule({ match = { class = ".*" }, opacity = "0.1 0.1" })' >"$toggles_dir/window-${mode%%:*}.lua"
   opacities=$(rule_opacities)

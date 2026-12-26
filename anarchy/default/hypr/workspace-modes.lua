@@ -613,10 +613,7 @@ set_up_floating = function()
   end
 
   -- Glassy windows are see-through everywhere, floating workspaces included.
-  local glassy = io.open(paths.state_home .. "/anarchy/toggles/hypr/window-glassy.lua", "r")
-  if glassy then
-    glassy:close()
-  else
+  if o.window_mode ~= "glassy" then
     o.window({ tag = WORKSPACE_TAG }, { opacity = "1.0 override 1.0 override" })
   end
 end

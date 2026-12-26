@@ -7,7 +7,7 @@
 -- Pass options.exclude as a set of base names (without ".lua") to skip; legacy
 -- files that must never be loaded as code can be listed there to stay ignored.
 -- Pass options.shipped as a directory to load a file's namesake there instead,
--- for folders whose files are copies that say what is on.
+-- for folders whose files only say what is on.
 
 local M = {}
 
