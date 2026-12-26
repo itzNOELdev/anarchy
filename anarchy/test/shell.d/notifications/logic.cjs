@@ -462,6 +462,16 @@ for (const completion of ['onLoaded', 'onSaved']) { // A failure stays pending t
   assert.equal(at('Notes Desktop'), undefined)
 }
 
+{ // A site's notification finds its tab in a browser, whatever its package calls the window.
+  for (const browser of ['org.chromium.Chromium', 'microsoft-edge', 'google-chrome', 'org.mozilla.firefox', 'helium']) {
+    const windows = [browser, 'code'].map((c, i) => ({ lastIpcObject: { class: c, title: 'Slack | general', address: '0x' + (i + 1), pid: 0, focusHistoryID: 1 - i } }))
+    const property = name => vm.runInNewContext(source.match(new RegExp('readonly property var ' + name + ':\\s*(/.*/)'))[1])
+    const s = runIn({ Hyprland: { toplevels: { values: windows } }, browserClasses: property('browserClasses'), browserSuffix: property('browserSuffix'), genericLabels: { app: 1, com: 1 } },
+      'openWindows', 'mostRecent', 'brandsOf', 'wordIn', 'windowsForSource', 'windowForSource')
+    assert.equal((s.windowForSource('app.slack.com') || {}).wmClass, browser)
+  }
+}
+
 { // After an action the sender's window going urgent is focused, once; another
   // app's is not, and does not spend the sender's turn.
   const windows = ['google-chrome', 'signal']

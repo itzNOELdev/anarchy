@@ -1,1 +1,1 @@
-o.window("GeForceNOW", { idle_inhibit = "fullscreen" })
+o.window("(GeForceNOW|com\\.nvidia\\.geforcenow)", { idle_inhibit = "fullscreen" })

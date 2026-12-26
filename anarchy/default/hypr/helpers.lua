@@ -12,8 +12,8 @@ o.shell_quote = shell_quote
 
 -- Chromium-based browsers. Rule classes match the whole name, so their web apps
 -- (chrome-<host>_<path>-<profile>) aren't included.
-o.chromium_browsers = "((google-)?[cC]hrom(e|ium)|[bB]rave-(browser|origin)|[mM]icrosoft-edge|Vivaldi-stable|helium)"
-o.chromium_browsers_except_helium = "((google-)?[cC]hrom(e|ium)|[bB]rave-(browser|origin)|[mM]icrosoft-edge|Vivaldi-stable)"
+o.chromium_browsers = "((google-)?[cC]hrom(e|ium)|org\\.chromium\\.Chromium|com\\.google\\.Chrome|[bB]rave-(browser|origin)|[mM]icrosoft-edge|Vivaldi-stable|helium)"
+o.chromium_browsers_except_helium = "((google-)?[cC]hrom(e|ium)|org\\.chromium\\.Chromium|com\\.google\\.Chrome|[bB]rave-(browser|origin)|[mM]icrosoft-edge|Vivaldi-stable)"
 
 -- Apps that draw their own header with a close button: those browsers, Helium excepted below.
 -- Floating workspaces give them no titlebar, except a browser set to use the
