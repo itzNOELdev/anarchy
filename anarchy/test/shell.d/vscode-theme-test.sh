@@ -132,10 +132,8 @@ cat >"$FLATPAK_BIN/anarchy-toggle-enabled" <<'EOF3'
 #!/bin/bash
 exit 1
 EOF3
-cat >"$FLATPAK_BIN/flatpak" <<'EOF3'
-#!/bin/bash
-[[ $1 == info && $2 == --user && $3 == com.visualstudio.code ]]
-EOF3
+printf '#!/bin/bash\n' >"$FLATPAK_BIN/flatpak"
+mkdir -p "$TEST_HOME/.local/share/flatpak/app/com.visualstudio.code/current"
 chmod +x "$FLATPAK_BIN"/*
 PATH="$FLATPAK_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-vscode"
@@ -161,9 +159,10 @@ exit 1
 EOF3
 cat >"$CURSOR_BIN/flatpak" <<EOF3
 #!/bin/bash
-[[ \$1 == run ]] && printf '%s\n' "\$*" >>"$CURSOR_CALLS"
-[[ \$1 == run || \$3 == co.anysphere.cursor ]]
+printf '%s\n' "\$*" >>"$CURSOR_CALLS"
 EOF3
+rm -r "$TEST_HOME/.local/share/flatpak/app"
+mkdir -p "$TEST_HOME/.local/share/flatpak/app/co.anysphere.cursor/current"
 chmod +x "$CURSOR_BIN"/*
 PATH="$CURSOR_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-vscode"
@@ -183,13 +182,14 @@ cp "$CURSOR_BIN/anarchy-toggle-enabled" "$RSCODE_BIN/"
 printf '#!/bin/bash\nexit 1\n' >"$RSCODE_BIN/anarchy-cmd-present"
 cat >"$RSCODE_BIN/flatpak" <<EOF3
 #!/bin/bash
-[[ \$1 == info ]] && { [[ \$3 == com.rokartur.rscode ]]; exit; }
 printf '%s\n' "\$*" >>"$RSCODE_CALLS"
 [[ -n \${ON_OPEN_VSX:-} ]] || exit 1
 mkdir -p "$TEST_HOME/.rscode/extensions/hackerman"
 printf '[{"identifier":{"id":"%s"},"relativeLocation":"hackerman"}]' "\${@: -1}" >"$TEST_HOME/.rscode/extensions/extensions.json"
 EOF3
 chmod +x "$RSCODE_BIN"/*
+rm -r "$TEST_HOME/.local/share/flatpak/app"
+mkdir -p "$TEST_HOME/.local/share/flatpak/app/com.rokartur.rscode/current"
 printf '{"type":"dark"}\n' >"$CURRENT_THEME/vscode-theme.json"
 rscode_theme() {
   printf '[]' >"$TEST_HOME/.rscode/extensions/extensions.json"
@@ -215,11 +215,8 @@ cat >"$SUBLIME_BIN/anarchy-toggle-enabled" <<'EOF3'
 #!/bin/bash
 exit 1
 EOF3
-cat >"$SUBLIME_BIN/flatpak" <<'EOF3'
-#!/bin/bash
-exit 1
-EOF3
 chmod +x "$SUBLIME_BIN"/*
+rm -r "$TEST_HOME/.local/share/flatpak/app"
 PATH="$SUBLIME_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-sublime"
 SUBLIME_PKG="$TEST_HOME/.config/sublime-text/Packages/User"
@@ -237,10 +234,7 @@ cat >"$SUBLIME_BIN/anarchy-cmd-present" <<'EOF3'
 #!/bin/bash
 exit 1
 EOF3
-cat >"$SUBLIME_BIN/flatpak" <<'EOF3'
-#!/bin/bash
-[[ $1 == info && $3 == com.sublimehq.SublimeText ]]
-EOF3
+mkdir -p "$TEST_HOME/.local/share/flatpak/app/com.sublimehq.SublimeText/current"
 chmod +x "$SUBLIME_BIN"/*
 PATH="$SUBLIME_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
   "$ROOT/bin/anarchy-theme-set-sublime"
@@ -261,10 +255,7 @@ cat >"$ZED_BIN/anarchy-cmd-present" <<'EOF3'
 #!/bin/bash
 exit 1
 EOF3
-cat >"$ZED_BIN/flatpak" <<'EOF3'
-#!/bin/bash
-[[ $1 == info && $3 == dev.zed.Zed ]]
-EOF3
+mkdir -p "$TEST_HOME/.local/share/flatpak/app/dev.zed.Zed/current"
 cat >"$ZED_BIN/anarchy-toggle-enabled" <<'EOF3'
 #!/bin/bash
 exit 1

@@ -9,6 +9,8 @@ GENERATED_EXTENSION_NAME="anarchy-theme"
 GENERATED_EXTENSION_ID="local.$GENERATED_EXTENSION_NAME"
 GENERATED_EXTENSION_VERSION="1.0.0"
 
+source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
+
 register_generated_extension() {
   local ext_dir="$1"
   local ext_base extensions_file obsolete_file relative tmp
@@ -136,12 +138,6 @@ extension_installed() {
   return 1
 }
 
-flatpak_app_installed() {
-  local app_id="$1"
-  type -P flatpak >/dev/null 2>&1 || return 1
-  flatpak info --user "$app_id" >/dev/null 2>&1 || flatpak info --system "$app_id" >/dev/null 2>&1
-}
-
 run_editor() {
   local editor_cmd="$1"
   shift
@@ -162,7 +158,7 @@ editor_available() {
   local editor_cmd="$1"
   case "$editor_cmd" in
   flatpak:*)
-    flatpak_app_installed "${editor_cmd#flatpak:}"
+    flatpak_installed "${editor_cmd#flatpak:}"
     ;;
   *)
     anarchy-cmd-present "$editor_cmd"
@@ -247,7 +243,7 @@ if ! anarchy-toggle-enabled skip-vscode-theme-changes; then
   if anarchy-cmd-present code; then
     set_theme "code" "$HOME/.config/Code/User/settings.json" "$HOME/.vscode/extensions"
     ensure_vscode_password_store "$HOME/.vscode/argv.json"
-  elif flatpak_app_installed com.visualstudio.code; then
+  elif flatpak_installed com.visualstudio.code; then
     set_theme "flatpak:com.visualstudio.code" "$HOME/.var/app/com.visualstudio.code/config/Code/User/settings.json" "$HOME/.var/app/com.visualstudio.code/data/vscode/extensions"
     ensure_vscode_password_store "$HOME/.var/app/com.visualstudio.code/.vscode/argv.json"
   fi
@@ -263,7 +259,7 @@ if ! anarchy-toggle-enabled skip-rscode-theme-changes; then
   set_theme "flatpak:com.rokartur.rscode" "$HOME/.rscode/User/settings.json" "$HOME/.rscode/extensions"
 fi
 if ! anarchy-toggle-enabled skip-cursor-theme-changes; then
-  if flatpak_app_installed co.anysphere.cursor; then
+  if flatpak_installed co.anysphere.cursor; then
     set_theme "flatpak:co.anysphere.cursor" "$HOME/.var/app/co.anysphere.cursor/config/Cursor/User/settings.json" "$HOME/.cursor/extensions"
   else
     # A bare `cursor` on PATH can be an agent shim, so it comes last: the

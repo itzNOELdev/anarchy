@@ -6,11 +6,7 @@
 GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/zed.json"
 COLORS_FILE="$HOME/.local/state/anarchy/current/theme/colors.toml"
 
-flatpak_app_installed() {
-  local app_id="$1"
-  type -P flatpak >/dev/null 2>&1 || return 1
-  flatpak info --user "$app_id" >/dev/null 2>&1 || flatpak info --system "$app_id" >/dev/null 2>&1
-}
+source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
 
 set_theme() {
   local config_dir="$1"
@@ -52,7 +48,7 @@ if ! anarchy-toggle-enabled skip-zed-theme-changes && [[ -f $GENERATED_THEME ]];
   if anarchy-cmd-present zeditor; then
     set_theme "$HOME/.config/zed"
   fi
-  if flatpak_app_installed dev.zed.Zed; then
+  if flatpak_installed dev.zed.Zed; then
     set_theme "$HOME/.var/app/dev.zed.Zed/config/zed"
   fi
 fi

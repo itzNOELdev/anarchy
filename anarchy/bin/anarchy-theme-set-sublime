@@ -5,11 +5,7 @@
 
 GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/sublime.tmTheme"
 
-flatpak_app_installed() {
-  local app_id="$1"
-  type -P flatpak >/dev/null 2>&1 || return 1
-  flatpak info --user "$app_id" >/dev/null 2>&1 || flatpak info --system "$app_id" >/dev/null 2>&1
-}
+source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
 
 set_theme() {
   local config_dir="$1"
@@ -39,7 +35,7 @@ if ! anarchy-toggle-enabled skip-sublime-theme-changes; then
   if anarchy-cmd-present subl; then
     set_theme "$HOME/.config/sublime-text"
   fi
-  if flatpak_app_installed com.sublimehq.SublimeText; then
+  if flatpak_installed com.sublimehq.SublimeText; then
     set_theme "$HOME/.var/app/com.sublimehq.SublimeText/config/sublime-text"
   fi
 fi

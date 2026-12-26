@@ -5,11 +5,13 @@
 
 set -euo pipefail
 
+source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
+
 GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/heroic.css"
 CONFIG_DIR="$HOME/.var/app/com.heroicgameslauncher.hgl/config/heroic"
 
 [[ -f $GENERATED_THEME ]] || exit 0
-flatpak info com.heroicgameslauncher.hgl >/dev/null 2>&1 || exit 0
+flatpak_installed com.heroicgameslauncher.hgl || exit 0
 
 # Write <filter>'s result over a JSON file, starting it if it isn't there.
 edit_json() {

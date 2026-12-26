@@ -12,6 +12,8 @@ FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global
 FLATPAK_LOCK="${XDG_RUNTIME_DIR:-/tmp}/anarchy-flatpak-override.lock"
 KDENLIVE_DIR="$HOME/.var/app/org.kde.kdenlive"
 
+source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
+
 # Tells open Flatpak apps to read kdeglobals again, each on its own: a sandbox
 # doesn't let KDE's broadcasts in, and Media Writer has to be left out, because it
 # crashes on new colors and may be in the middle of a USB stick
@@ -97,7 +99,7 @@ write_kdeglobals() {
 
   # Kdenlive chooses Breeze Dark for itself on its first run, and looks for a
   # scheme of that name in its own folder before KDE's.
-  if [[ -d $KDENLIVE_DIR ]] || flatpak info org.kde.kdenlive >/dev/null 2>&1; then
+  if [[ -d $KDENLIVE_DIR ]] || flatpak_installed org.kde.kdenlive; then
     mkdir -p "$KDENLIVE_DIR/data/color-schemes"
     cat "$COLORS" >"$KDENLIVE_DIR/data/color-schemes/BreezeDark.colors"
   fi

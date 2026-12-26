@@ -1,9 +1,11 @@
 #!/bin/bash
 
+# Whether an app is installed, for this user or for everyone. `flatpak info` says
+# the same, but takes 8ms where a theme switch asks about a dozen apps.
 flatpak_installed() {
   local app_id=${1:?}
-  type -P flatpak >/dev/null 2>&1 || return 1
-  flatpak info --user "$app_id" >/dev/null 2>&1 || flatpak info --system "$app_id" >/dev/null 2>&1
+  [[ -e ${FLATPAK_USER_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/flatpak}/app/$app_id/current ||
+    -e ${FLATPAK_SYSTEM_DIR:-/var/lib/flatpak}/app/$app_id/current ]]
 }
 
 flatpak_install() {
