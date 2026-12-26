@@ -6,7 +6,7 @@
 THEME_DIR=$HOME/.local/state/anarchy/current/theme
 COLORS_FILE="$THEME_DIR/colors.toml"
 GTK4_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
-GTK3_THEMES="$HOME/.themes"
+GTK3_THEMES="${XDG_DATA_HOME:-$HOME/.local/share}/themes"
 GTK3_SYSTEM_THEMES="/usr/share/themes"
 FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global"
 GTK3_MARKER="/* Written by anarchy-theme-set-gnome */"
@@ -31,8 +31,8 @@ write_gtk4() {
 
 # GTK 3 reads the user's gtk.css only at launch, but a theme each time it is
 # picked. A theme in the home folder comes ahead of the system's of that name.
-# ~/.themes is the one such folder Flatpak apps look in, and they can't see the
-# system's themes, so the original is copied in beside the colors.
+# Flatpak apps can't see the system's themes, so the original is copied in beside
+# the colors.
 write_gtk3() {
   local theme file css changed=1
 

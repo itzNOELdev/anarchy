@@ -811,10 +811,10 @@ chmod +x "$FAKE_BIN/flatpak"
 # contrast setting, which has to come back as the user had it.
 gtk_home="$PI_TMPDIR/gtk-home"
 gtk_theme="$gtk_home/.local/state/anarchy/current/theme"
-mkdir -p "$gtk_theme" "$gtk_home/.config/gtk-4.0" "$gtk_home/.themes/adw-gtk3/gtk-3.0"
+mkdir -p "$gtk_theme" "$gtk_home/.config/gtk-4.0" "$gtk_home/.local/share/themes/adw-gtk3/gtk-3.0"
 cp "$CURRENT_THEME/colors.toml" "$gtk_theme/"
 printf 'label { color: red; }' >"$gtk_home/.config/gtk-4.0/gtk.css"
-printf 'mine\n' >"$gtk_home/.themes/adw-gtk3/gtk-3.0/gtk.css"
+printf 'mine\n' >"$gtk_home/.local/share/themes/adw-gtk3/gtk-3.0/gtk.css"
 for color in 111111 222222; do
   if [[ $color == "222222" ]]; then
     mkdir -p "$gtk_home/.local/share/flatpak/overrides"
@@ -826,9 +826,9 @@ for color in 111111 222222; do
 done
 [[ $(<"$gtk_home/.config/gtk-4.0/gtk.css") == $'@import url("anarchy.css");\nlabel { color: red; }' ]] ||
   fail "gtk sync imports its colors once and keeps the user's gtk.css"
-grep -q '222222' "$gtk_home/.config/gtk-4.0/anarchy.css" && grep -q '222222' "$gtk_home/.themes/adw-gtk3-dark/gtk-3.0/gtk.css" ||
+grep -q '222222' "$gtk_home/.config/gtk-4.0/anarchy.css" && grep -q '222222' "$gtk_home/.local/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css" ||
   fail "gtk sync writes the new theme's colors"
-[[ $(<"$gtk_home/.themes/adw-gtk3/gtk-3.0/gtk.css") == "mine" ]] || fail "gtk sync leaves a user's own GTK 3 theme alone"
+[[ $(<"$gtk_home/.local/share/themes/adw-gtk3/gtk-3.0/gtk.css") == "mine" ]] || fail "gtk sync leaves a user's own GTK 3 theme alone"
 [[ $(grep '^set .*high-contrast' "$PI_TMPDIR/gtk-gsettings.log" | tail -n 2) == *"high-contrast false"*"high-contrast true" ]] ||
   fail "gtk sync gives the contrast setting back as it was"
 pass "gtk sync colors open apps and keeps the user's own settings"
