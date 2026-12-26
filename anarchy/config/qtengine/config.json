@@ -2,7 +2,7 @@
   "theme": {
     "colorScheme": "~/.local/state/anarchy/current/theme/qtengine.colors",
     "iconTheme": "breeze-dark",
-    "style": "Fusion",
+    "style": "Breeze",
     "quickStyle": "Fusion",
     "font": {
       "family": "Adwaita Sans",
