@@ -3,6 +3,7 @@
         <file alias="Main.qml">Main.qml</file>
         <file alias="PageBlock.qml">PageBlock.qml</file>
         <file alias="PageTable.qml">PageTable.qml</file>
+        <file alias="ThinScrollBar.qml">ThinScrollBar.qml</file>
         <file alias="trail.svg">../share/trail.svg</file>
         <file alias="i18n/en.json">i18n/en.json</file>
     </qresource>

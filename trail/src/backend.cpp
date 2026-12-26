@@ -81,9 +81,12 @@ void Backend::read(const QString &file, const QString &title, const QString &sec
     if (chapter.blocks.isEmpty())
         return;
     chapter.passages << Passage{{}, title, {}};
+    QString after;
     for (QVariant &entry : chapter.blocks) {
         QVariantMap block = entry.toMap();
         const QString type = block.value("type").toString();
+        block["after"] = after;
+        after = type;
         Passage &passage = chapter.passages.last();
         if (type == "heading") {
             if (block.value("level").toInt() > 1)
@@ -104,18 +107,22 @@ void Backend::read(const QString &file, const QString &title, const QString &sec
             block["path"] = QUrl::fromLocalFile(path);
             block["size"] = image.size();
             block["animated"] = image.supportsAnimation() && image.imageCount() > 1;
-            entry = block;
         } else {
             passage.text += Markdown::plain(block.value("html").toString()) + ' ';
         }
+        entry = block;
     }
     m_chapters << chapter;
 }
 
 QVariantList Backend::chapters() const {
     QVariantList chapters;
-    for (const Chapter &chapter : m_chapters)
-        chapters << QVariantMap{{"title", chapter.title}, {"section", chapter.section}};
+    QString section;
+    for (const Chapter &chapter : m_chapters) {
+        chapters << QVariantMap{
+            {"title", chapter.title}, {"section", chapter.section}, {"first", chapter.section != section}};
+        section = chapter.section;
+    }
     return chapters;
 }
 
@@ -134,15 +141,21 @@ int Backend::find(const QString &name) const {
     return -1;
 }
 
+void Backend::go(const Place &place, const QString &anchor) {
+    const bool turned = place.chapter != m_here.chapter;
+    m_here = place;
+    if (turned)
+        emit pageChanged();
+    emit arrived(anchor, place.position);
+}
+
 void Backend::show(int chapter, const QString &anchor) {
     if (chapter < 0 || chapter >= m_chapters.size())
         return;
     m_here.position = m_position;
     m_back << m_here;
     m_forward.clear();
-    m_here = {chapter, 0};
-    emit pageChanged();
-    emit arrived(anchor, 0);
+    go({chapter, 0}, anchor);
 }
 
 void Backend::open(const QString &target) {
@@ -171,9 +184,7 @@ void Backend::step(QList<Place> &from, QList<Place> &to) {
         return;
     m_here.position = m_position;
     to << m_here;
-    m_here = from.takeLast();
-    emit pageChanged();
-    emit arrived({}, m_here.position);
+    go(from.takeLast());
 }
 
 void Backend::back() {

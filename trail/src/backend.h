@@ -11,12 +11,13 @@ class Backend : public QObject {
     Q_OBJECT
     // What is wrong when there is no manual to show, or empty.
     Q_PROPERTY(QString error READ error CONSTANT)
-    // {title, section} for every chapter, in reading order.
+    // {title, section, first} for every chapter, in reading order; first is
+    // whether it opens its section.
     Q_PROPERTY(QVariantList chapters READ chapters CONSTANT)
     Q_PROPERTY(int current READ current NOTIFY pageChanged)
+    // The chapter's blocks (markdown.h), each with the type of the one before
+    // it as "after".
     Q_PROPERTY(QVariantList page READ page NOTIFY pageChanged)
-    Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY pageChanged)
-    Q_PROPERTY(bool canGoForward READ canGoForward NOTIFY pageChanged)
     // How far down the page the window is, so going back returns there.
     Q_PROPERTY(double position MEMBER m_position)
     Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY queryChanged)
@@ -32,8 +33,6 @@ public:
     QVariantList chapters() const;
     int current() const { return m_here.chapter; }
     QVariantList page() const;
-    bool canGoBack() const { return !m_back.isEmpty(); }
-    bool canGoForward() const { return !m_forward.isEmpty(); }
     QString query() const { return m_query; }
     void setQuery(const QString &query);
     QVariantList results() const { return m_results; }
@@ -50,6 +49,8 @@ public:
     Q_INVOKABLE void copy(const QString &text) const;
 
 signals:
+    // Another chapter; not sent for a jump inside the same one, which would
+    // build its whole page again.
     void pageChanged();
     // The page is in place: scroll to the heading, or without one to position.
     void arrived(const QString &anchor, double position);
@@ -73,6 +74,7 @@ private:
 
     void read(const QString &file, const QString &title, const QString &section);
     int find(const QString &name) const;
+    void go(const Place &place, const QString &anchor = {});
     void step(QList<Place> &from, QList<Place> &to);
 
     QString m_directory, m_error, m_query;

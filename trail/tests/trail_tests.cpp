@@ -14,6 +14,8 @@
 
 #include "backend.h"
 #include "markdown.h"
+#include "scroller.h"
+#include "sidebuttons.h"
 #include "theme.h"
 #include "translator.h"
 
@@ -174,7 +176,10 @@ class TrailTests : public QObject {
     Q_OBJECT
 
 private slots:
-    void initTestCase() { QQuickStyle::setStyle("Material"); }
+    void initTestCase() {
+        QQuickStyle::setStyle("Material");
+        qmlRegisterType<Scroller>("Trail", 1, 0, "Scroller");
+    }
 
     void inlineMarkdown_data() {
         QTest::addColumn<QString>("markdown");
@@ -409,6 +414,7 @@ private slots:
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window);
         QVERIFY(QTest::qWaitForWindowExposed(window));
+        new SideButtons(window);
         window->requestActivate();
         QVERIFY(QTest::qWaitForWindowActive(window));
         auto *page = item(window->contentItem(), "page");
@@ -425,11 +431,44 @@ private slots:
         QCOMPARE(backend.current(), 1);
         const double tail = position();
         QVERIFY(tail > 500);
+        // The words searched for are marked there, and nothing in a tag is.
+        auto *blocks = window->findChild<QQuickItem *>("blocks");
+        QVERIFY(blocks);
+        QString text;
+        for (int i = 0; i < blocks->property("count").toInt(); ++i) {
+            QQuickItem *block = nullptr;
+            QMetaObject::invokeMethod(blocks, "itemAt", Q_RETURN_ARG(QQuickItem *, block), Q_ARG(int, i));
+            if (auto *words = item(block, "words"); words && words->property("text").toString().contains("zebra"))
+                text = words->property("text").toString();
+        }
+        QVERIFY2(text.contains("color:#ffd60a;\">zebra</span>"), qPrintable(text));
+
+        // A wheel notch glides one step, a touchpad moves with the fingers
+        // and coasts on when they lift.
+        const QPointF middle = page->mapToScene({page->width() / 2, 200});
+        QTest::wheelEvent(window, middle, {0, 120});
+        QTRY_COMPARE(position(), tail - 120);
+        QTest::wheelEvent(window, middle, {0, 20}, {0, 20}, Qt::NoModifier, Qt::ScrollBegin);
+        QCOMPARE(position(), tail - 170);
+        QTest::qWait(10);
+        QTest::wheelEvent(window, middle, {0, 20}, {0, 20}, Qt::NoModifier, Qt::ScrollUpdate);
+        QTest::wheelEvent(window, middle, {0, 1}, {0, 1}, Qt::NoModifier, Qt::ScrollEnd);
+        QTRY_VERIFY(position() < tail - 300);
+        QTRY_VERIFY(!page->property("moving").toBool());
+
+        // Laid out again at another size, the same words stay at the top.
+        const double before = position() / page->property("contentHeight").toDouble();
+        for (int i = 0; i < 5; ++i)
+            QTest::keyClick(window, Qt::Key_Equal, Qt::ControlModifier);
+        QTRY_VERIFY(page->property("contentHeight").toDouble() > 2500);
+        QTRY_VERIFY(qAbs(position() / page->property("contentHeight").toDouble() - before) < 0.02);
+        QTest::keyClick(window, Qt::Key_0, Qt::ControlModifier);
 
         // Letters are shortcuts again, also after clicking into the text.
         QTest::mouseClick(window, Qt::LeftButton, {}, page->mapToScene({page->width() / 2, 200}).toPoint());
+        const double clicked = position();
         QTest::keyClick(window, Qt::Key_Down);
-        QTRY_VERIFY(position() > tail);
+        QTRY_VERIFY(position() > clicked);
         QTest::keyClick(window, Qt::Key_Home);
         QTRY_COMPARE(position(), 0.);
         QTest::keyClick(window, Qt::Key_Space);
@@ -445,6 +484,13 @@ private slots:
         QTest::keyClick(window, Qt::Key_Backspace);
         QCOMPARE(backend.current(), 1);
         QCOMPARE(position(), place);
+        QTest::mouseClick(window, Qt::ForwardButton, {}, middle.toPoint());
+        QCOMPARE(backend.current(), 2);
+        // The footer turns the page without scrolling to the end of it.
+        auto *previous = item(window->contentItem(), "previous");
+        QTest::mouseClick(window, Qt::LeftButton, {}, previous->mapToScene({20, 10}).toPoint());
+        QCOMPARE(backend.current(), 1);
+        QCOMPARE(position(), 0.);
 
         // A theme switch recolors the open page.
         QTest::keyClick(window, Qt::Key_Escape);
@@ -456,7 +502,19 @@ private slots:
         QTRY_VERIFY(words->property("text").toString().contains("#112233"));
         QCOMPARE(window->color(), QColor("#fafafa"));
 
-        // B hides the chapters, and a narrow window hides them by itself.
+        // B hides the chapters, and a narrow window hides them by itself, with
+        // the page still at the heading it was at.
+        backend.show(1, "tail");
+        auto fromTop = [&] {
+            for (int i = 0; i < blocks->property("count").toInt(); ++i) {
+                QQuickItem *block = nullptr;
+                QMetaObject::invokeMethod(blocks, "itemAt", Q_RETURN_ARG(QQuickItem *, block), Q_ARG(int, i));
+                if (block->property("anchor") == "tail")
+                    return page->mapFromItem(block, {0, 0}).y();
+            }
+            return 9999.;
+        };
+        QVERIFY(qAbs(fromTop()) < 60);
         auto *side = item(window->contentItem(), "side");
         QVERIFY(side->isVisible());
         QTest::keyClick(window, Qt::Key_B);
@@ -464,6 +522,8 @@ private slots:
         QTest::keyClick(window, Qt::Key_B);
         window->resize(420, 700);
         QTRY_VERIFY(!side->isVisible());
+        QTest::qWait(100);
+        QVERIFY2(qAbs(fromTop()) < 60, qPrintable(QString::number(fromTop())));
 
         auto *help = window->findChild<QObject *>("help");
         QTest::keyClick(window, '?');

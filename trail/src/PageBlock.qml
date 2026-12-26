@@ -8,10 +8,10 @@ Item {
     id: root
 
     required property var block
-    required property string previous
     required property var window
     readonly property string anchor: block.anchor ?? ""
     readonly property int size: window.textSize
+    readonly property string previous: block.after
     readonly property int above: previous === "" ? 0
         : block.type === "heading" ? Math.round(size * (block.level <= 2 ? 2.4 : 1.8))
         : block.type === "item" && previous === "item" ? Math.round(size * 0.45)
@@ -86,50 +86,42 @@ Item {
     Component {
         id: code
         Rectangle {
-            implicitHeight: lines.implicitHeight + 28
+            implicitHeight: Math.max(lines.implicitHeight + 28, copy.height + 16)
             color: root.window.faint
             border.color: root.window.line
             radius: theme.radius
 
-            Flickable {
-                anchors.fill: parent
-                anchors.margins: 14
-                clip: true
-                acceptedButtons: Qt.NoButton
-                flickableDirection: Flickable.HorizontalFlick
-                boundsBehavior: Flickable.StopAtBounds
-                contentWidth: lines.implicitWidth
-                contentHeight: height
-                ScrollBar.horizontal: ScrollBar {}
-
-                TextEdit {
-                    id: lines
-                    text: root.block.code
-                    textFormat: TextEdit.PlainText
-                    readOnly: true
-                    selectByMouse: true
-                    color: theme.foreground
-                    selectionColor: theme.accent
-                    selectedTextColor: theme.accentForeground
-                    font.family: theme.fontFamily
-                    font.pixelSize: root.size
-                }
+            // Long lines wrap beside the button: nothing is cut off, and the
+            // button copies them whole.
+            TextEdit {
+                id: lines
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                width: copy.x - x - 10
+                text: root.block.code
+                textFormat: TextEdit.PlainText
+                readOnly: true
+                selectByMouse: true
+                wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
+                color: theme.foreground
+                selectionColor: theme.accent
+                selectedTextColor: theme.accentForeground
+                font.family: theme.fontFamily
+                font.pixelSize: root.size
+                HoverHandler { cursorShape: Qt.IBeamCursor }
             }
-            Button {
+            AbstractButton {
                 id: copy
                 objectName: "copy"
                 property bool done: false
                 anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: 6
-                topInset: 0
-                bottomInset: 0
-                padding: 6
-                leftPadding: 10
-                rightPadding: 10
+                anchors.rightMargin: 8
+                y: lines.lineCount > 1 ? 8 : (parent.height - height) / 2
+                // The wider of its two words, so it doesn't jump when pressed.
+                width: Math.ceil(widest.advanceWidth) + 20
+                height: Math.round(theme.textSize * 2.1)
                 focusPolicy: Qt.NoFocus
-                font.pixelSize: theme.textSize
-                font.capitalization: Font.MixedCase
+                hoverEnabled: true
                 text: done ? qsTr("Copied") : qsTr("Copy")
                 onClicked: {
                     backend.copy(root.block.code)
@@ -138,10 +130,23 @@ Item {
                 }
                 background: Rectangle {
                     radius: theme.radius
-                    color: copy.hovered ? root.window.line : theme.background
-                    border.color: root.window.line
+                    color: copy.hovered ? root.window.line : root.window.faint
                 }
+                contentItem: Label {
+                    text: copy.text
+                    font.pixelSize: theme.textSize
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: copy.done ? theme.accent : copy.hovered ? theme.foreground : root.window.quiet
+                }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
                 Timer { id: again; interval: 1500; onTriggered: copy.done = false }
+                TextMetrics {
+                    id: widest
+                    font.family: theme.fontFamily
+                    font.pixelSize: theme.textSize
+                    text: qsTr("Copied")
+                }
             }
         }
     }

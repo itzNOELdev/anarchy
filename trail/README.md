@@ -21,8 +21,9 @@ anarchy manual screen recording    # anything else is searched for
 | ↑ ↓, J K | Scroll |
 | Space, Shift+Space | Next screen, the one before |
 | ← →, P N | Previous and next chapter |
-| Backspace, Alt+← / Alt+→ | Back to where you were, forward again |
+| Backspace, Alt+← / Alt+→ | Back to where you were, forward again; so do the mouse's side buttons |
 | Home, End | Top and bottom of the page |
+| Ctrl + / Ctrl - | Bigger and smaller text, Ctrl 0 to reset |
 | B | Show or hide the chapters |
 | ? | Show the keys |
 | Q | Quit |

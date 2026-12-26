@@ -28,7 +28,7 @@ Column {
     TextMetrics {
         id: letter
         font.family: theme.fontFamily
-        font.pixelSize: theme.textSize + 1
+        font.pixelSize: root.window.textSize - 1
         text: "m"
     }
 
@@ -59,7 +59,7 @@ Column {
                         lineHeight: 1.2
                         color: theme.foreground
                         font.family: theme.fontFamily
-                        font.pixelSize: theme.textSize + 1
+                        font.pixelSize: root.window.textSize - 1
                         font.bold: line.index === 0
                         onLinkActivated: link => backend.follow(link)
                         HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
