@@ -57,45 +57,6 @@ mkdir -p "$HOME/Documents"
 [[ -d $HOME/Documents ]] || fail "LM Studio removal refuses a pointer aimed at the home directory"
 pass "LM Studio removal refuses a pointer aimed at the home directory"
 
-# T3 Code bootstraps the agents it drives; their state outlives it.
-fresh_home
-mkdir -p "$HOME/.config/t3code" "$HOME/.t3" "$HOME/.grok" "$HOME/.local/share/opencode" "$HOME/.npm"
-touch "$HOME/.claude.json"
-"$ROOT/bin/anarchy-software" remove t3-code >/dev/null
-
-[[ ! -e $HOME/.t3 ]] || fail "T3 Code removal deletes its own data"
-pass "T3 Code removal deletes its own data"
-
-for kept in .grok .claude.json .npm .local/share/opencode; do
-  [[ -e $HOME/$kept ]] || fail "T3 Code removal keeps the agent state it bootstrapped" "$kept"
-done
-pass "T3 Code removal keeps the agent state it bootstrapped"
-
-# The AppImage install leaves its app, launchers, icons, update cache and `t3` link.
-fresh_home
-mkdir -p "$HOME/.local/share/t3code" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/512x512/apps" \
-  "$HOME/.cache/t3code-updater" "$HOME/.config/t3code-v2" "$HOME/.t3/bin" "$HOME/.local/bin"
-touch "$HOME/.local/share/t3code/T3-Code.AppImage" "$HOME/.local/share/applications/t3code.desktop" \
-  "$HOME/.local/share/applications/com.t3tools.T3Code.desktop" "$HOME/.local/share/icons/com.t3tools.T3Code.desktop.png" \
-  "$HOME/.local/share/icons/hicolor/512x512/apps/t3code.png" "$HOME/.local/share/applications/other.desktop"
-ln -s "$HOME/.t3/bin/t3" "$HOME/.local/bin/t3"
-"$ROOT/bin/anarchy-software" remove t3-code >/dev/null
-
-for gone in .local/share/t3code .local/share/applications/t3code.desktop .local/share/applications/com.t3tools.T3Code.desktop \
-  .local/share/icons/com.t3tools.T3Code.desktop.png .local/share/icons/hicolor/512x512/apps/t3code.png \
-  .cache/t3code-updater .config/t3code-v2 .local/bin/t3; do
-  [[ ! -e $HOME/$gone && ! -L $HOME/$gone ]] || fail "T3 Code removal deletes what its app install left" "$gone"
-done
-[[ -e $HOME/.local/share/applications/other.desktop ]] || fail "T3 Code removal keeps other launchers"
-pass "T3 Code removal deletes the app, its launchers, icons, update cache and t3 link"
-
-fresh_home
-mkdir -p "$HOME/.local/bin"
-echo "#!/bin/sh" >"$HOME/.local/bin/t3"
-"$ROOT/bin/anarchy-software" remove t3-code >/dev/null
-[[ -f $HOME/.local/bin/t3 ]] || fail "T3 Code removal keeps a t3 the user put there"
-pass "T3 Code removal keeps a t3 the user put there"
-
 # OpenClaw's gateway unit and web app launcher are the app's own; the agent
 # state in ~/.openclaw is the user's.
 cat >"$tmp_dir/bin/systemctl" <<'SCRIPT'

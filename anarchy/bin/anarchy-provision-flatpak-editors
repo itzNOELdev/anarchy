@@ -1,6 +1,6 @@
 #!/usr/bin/python3
-# anarchy:summary=Let editors installed as Flatpaks use the system's shell and commands
-# anarchy:args=[vscode|cursor|sublime|emacs|--refresh]
+# anarchy:summary=Let editors and T3 Code installed as Flatpaks use the system's shell and commands
+# anarchy:args=[vscode|cursor|sublime|emacs|t3-code|--refresh]
 # anarchy:hidden=true
 """A Flatpak editor runs in a sandbox with its own shell and few tools, so its
 terminal, tasks and extensions miss everything installed on the system. Zed
@@ -12,6 +12,8 @@ leaves its sandbox by itself; this sets up the others:
   before the sandbox's own tools, the rest after them.
 - The SSH agent and /tmp are shared, for Git and for tools that are handed
   temporary files.
+
+T3 Code runs the coding agents installed on the system, so it gets the same.
 
 Given an editor, sets it up and themes it. With --refresh, which
 anarchy-flatpak-editors.path runs when commands are added or removed, only
@@ -33,20 +35,28 @@ UNITS = ["anarchy-flatpak-editors.path", "anarchy-flatpak-editors.service"]
 # Runs the user's shell; a task's own `-c command` lands in "$@".
 SHELL = ["sh", "-c", 'exec "$SHELL" "$@"', "sh"]
 
+# FlatPark's apps carry a mise of their own, whose tools come first.
+FLATPARK_PATH = "/app/lib/flatpark-mise/bin:/var/data/mise/shims:/app/bin"
+
 EDITORS = {
   "vscode": {
     "app": "com.visualstudio.code",
     "settings": "config/Code/User/settings.json",
-    "theme": "anarchy-theme-set-vscode",
+    "theme": ["anarchy-theme-set-vscode"],
   },
   "cursor": {
     "app": "co.anysphere.cursor",
-    "path": "/app/lib/flatpark-mise/bin:/var/data/mise/shims:/app/bin",
+    "path": FLATPARK_PATH,
     "settings": "config/Cursor/User/settings.json",
-    "theme": "anarchy-theme-set-vscode",
+    "theme": ["anarchy-theme-set-vscode"],
   },
-  "sublime": {"app": "com.sublimehq.SublimeText", "theme": "anarchy-theme-set-sublime"},
+  "sublime": {"app": "com.sublimehq.SublimeText", "theme": ["anarchy-theme-set-sublime"]},
   "emacs": {"app": "org.gnu.emacs"},
+  "t3-code": {
+    "app": "com.t3tools.t3code",
+    "path": FLATPARK_PATH,
+    "theme": ["anarchy-theme-set-t3code", "--select"],
+  },
 }
 
 # What the forwarders and the editors' own launchers run on.
@@ -142,7 +152,7 @@ def main():
     refresh()
     return
   if argument not in EDITORS:
-    sys.exit("Usage: anarchy-provision-flatpak-editors <vscode|cursor|sublime|emacs|--refresh>")
+    sys.exit("Usage: anarchy-provision-flatpak-editors <vscode|cursor|sublime|emacs|t3-code|--refresh>")
 
   editor = EDITORS[argument]
   if installed(editor["app"]):
@@ -153,7 +163,7 @@ def main():
     subprocess.run(["systemctl", "--user", "enable", "--now", UNITS[0]], check=True)
     subprocess.run(["systemctl", "--user", "enable", UNITS[1]], check=True)
   if "theme" in editor:
-    sys.exit(subprocess.run([editor["theme"]]).returncode)
+    sys.exit(subprocess.run(editor["theme"]).returncode)
 
 
 if __name__ == "__main__":

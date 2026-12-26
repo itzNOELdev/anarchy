@@ -17,7 +17,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Kilo Code CLI | `kilocode-cli` | Mise `npm:@kilocode/cli` |
 | Kimi Code | `kimi-code` | Mise `npm:@moonshot-ai/kimi-code`, with Mise's Node |
 | Grok CLI, Antigravity CLI (agy), Muse, Oh My Pi (omp), OpenRouter Ori, DeepSeek dsh, MiniMax Code, Freebuff, Devin CLI | Omarchy/AUR packages | Mise; Devin by Installer: `ai-devin.sh` *verify* |
-| ChatGPT/Codex desktop, Claude desktop, Hermes, Herdr, OpenClaw, T3 Code, Amp desktop, Antigravity desktop, OpenCode desktop, Perplexity, Grok Bot | AUR/Omarchy packages, AppImages, installers | Installer (upstream AppImage or script into `~/.local`) *verify*; OpenClaw as Mise `npm:openclaw` |
+| ChatGPT/Codex desktop, Claude desktop, Hermes, Herdr, OpenClaw, Amp desktop, Antigravity desktop, OpenCode desktop, Perplexity, Grok Bot | AUR/Omarchy packages, AppImages, installers | Installer (upstream AppImage or script into `~/.local`) *verify*; OpenClaw as Mise `npm:openclaw` |
 | LM Studio | `lmstudio-bin` | Installer: official AppImage *verify* |
 | Ollama | `ollama` | Installer: `ai-ollama.sh` → Brew `ollama` after `brew-install` |
 
@@ -96,6 +96,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | DingTalk | Flatpak `com.dingtalk.DingTalk` *verify* |
 | Notion | No official Linux app; web app *(project owner)* |
 | Grok Build (formerly Cursor) | Flatpak `co.anysphere.cursor` from FlatPark |
+| T3 Code | Flatpak `com.t3tools.t3code` from FlatPark |
 | Sunshine | Flatpak `dev.lizardbyte.app.Sunshine` |
 | Microsoft 365, Tailscale admin console | Web apps |
 | Tailscale | System daemon: No route without layering; candidate: ship in image *(project owner)* |

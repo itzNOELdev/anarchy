@@ -1,17 +1,26 @@
 #!/bin/bash
 
 # anarchy:summary=Sync the generated Anarchy theme to T3 Code
+# anarchy:args=[--select]
 # anarchy:hidden=true
 
 set -euo pipefail
 
 T3CODE_SOURCE_PATH="$HOME/.local/state/anarchy/current/theme/t3code.json"
 T3CODE_CSS_SOURCE_PATH="$HOME/.local/state/anarchy/current/theme/t3code.css"
-T3CODE_HOME="${T3CODE_HOME:-$HOME/.t3}"
+T3CODE_APP=com.t3tools.t3code
+T3CODE_HOME="$HOME/.var/app/$T3CODE_APP/data/t3code"
 T3CODE_STATE_DIR="$T3CODE_HOME/userdata"
 # The filename is the theme id T3 Code shows and `t3 theme set` accepts, and
 # it stays stable while the colors change underneath on every theme switch.
 T3CODE_THEME_PATH="$T3CODE_STATE_DIR/themes/anarchy.json"
+
+# A new install gets its state directory and has the theme picked, below.
+select=false
+if [[ ${1:-} == "--select" ]]; then
+  select=true
+  mkdir -p "$T3CODE_STATE_DIR"
+fi
 
 # Only follow an install that already exists. Creating the directory here would
 # leave a stray T3 Code state dir on machines that do not run it.
@@ -75,3 +84,9 @@ jq --arg css "$css" '
   end
 ' <<<"$palette" >"$tmp"
 mv "$tmp" "$T3CODE_THEME_PATH"
+
+if [[ $select == "true" ]]; then
+  flatpak run --command=env "$T3CODE_APP" ELECTRON_RUN_AS_NODE=1 /app/extra/t3code/t3code \
+    /app/extra/t3code/resources/app.asar/apps/server/dist/bin.mjs theme set anarchy --base-dir "$T3CODE_HOME" ||
+    echo "Pick the Anarchy theme in T3 Code's settings." >&2
+fi

@@ -503,9 +503,11 @@
   {
     "id": "t3-code",
     "name": "T3 Code",
-    "manager": "installer",
-    "ref": "ai-t3-code",
-    "terminal": true,
+    "manager": "flatpak",
+    "remote": "flatpark",
+    "ref": "com.t3tools.t3code",
+    "setup": ["anarchy-provision-flatpak-editors", "t3-code"],
+    "scope": "user",
     "operations": ["install", "remove", "update"]
   },
   {
