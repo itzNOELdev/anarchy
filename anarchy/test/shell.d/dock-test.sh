@@ -70,7 +70,8 @@ assertDeepEqual(
   'the wheel walks an app\'s windows round, past the minimized ones'
 )
 
-assertDeepEqual([dock.fitIcon(36, 7, 6, 26, 1600), dock.fitIcon(72, 20, 12, 26, 1000)], [36, 24], 'a dock too long for the screen draws its icons smaller')
+assertEqual(dock.fitScale(1.5, 7, 48, 26, 1600), 1.5, 'a dock that fits the screen is as large as it is set')
+assert(20 * 48 * dock.fitScale(2, 20, 48, 26, 700) + 26 <= 700, 'a dock too long for the screen is drawn smaller')
 
 // The pointer 10 into the third slot: it is 10 of 40 into that slot, at rest or
 // grown, and the slots stand edge to edge about it.

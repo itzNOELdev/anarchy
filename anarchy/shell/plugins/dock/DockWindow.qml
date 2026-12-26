@@ -130,10 +130,10 @@ PanelWindow {
   readonly property int gap: Style.spacing.xs
   // Its own size on top of the text's, and smaller where the dock would run off
   // the screen.
-  readonly property real sizing: dock ? dock.size / 100 : 1
   readonly property int lineRoom: Style.spacing.xxl + 1
-  readonly property int iconSize: DockModel.fitIcon(Math.round(36 * Style.fontScale * sizing), appCount + (dock && dock.trashShown ? 2 : 1),
-    iconInset, lineRoom * 2, (vertical ? height : width) - gap * 2)
+  readonly property real sizing: DockModel.fitScale(dock ? dock.size / 100 : 1, appCount + (dock && dock.trashShown ? 2 : 1),
+    36 * Style.fontScale + Style.spacing.md * 2, lineRoom * 2, (vertical ? height : width) - gap * 2)
+  readonly property int iconSize: Math.round(36 * Style.fontScale * sizing)
   // Each slot includes the gap at the screen edge. These offsets keep the
   // icons and shelf inset when the extra space comes before them.
   readonly property int iconInset: Math.round(Style.spacing.md * sizing)

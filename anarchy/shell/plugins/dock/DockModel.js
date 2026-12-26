@@ -323,11 +323,12 @@ function normalizeSize(value) {
   return isNaN(percent) ? 100 : Math.max(50, Math.min(200, Math.round(percent)))
 }
 
-// How large the dock's icons can be, up to what is asked for, with this many
-// slots of icon and inset, and the lines' room, in the length there is.
-function fitIcon(wanted, slots, inset, lines, length) {
+// The scale the dock is drawn at: the one asked for, or less where that many
+// slots, each `slot` long at a scale of 1, would run past the length there is.
+// Two pixels a slot are left for the rounding of what is in it.
+function fitScale(wanted, slots, slot, lines, length) {
   if (length <= 0) return wanted
-  return Math.max(1, Math.min(wanted, Math.floor((length - lines) / slots) - inset * 2))
+  return Math.max(0.1, Math.min(wanted, (Math.floor((length - lines) / slots) - 2) / slot))
 }
 
 // How large the icon under the pointer grows, in percent: 100 is not at all.
@@ -421,7 +422,7 @@ if (typeof module !== "undefined") {
     pickClickWindow: pickClickWindow,
     cycleWindow: cycleWindow,
     normalizeSize: normalizeSize,
-    fitIcon: fitIcon,
+    fitScale: fitScale,
     normalizeMagnification: normalizeMagnification,
     magnify: magnify
   }
