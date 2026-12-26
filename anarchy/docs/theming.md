@@ -502,6 +502,21 @@ Nothing in a set is run: only its `*.svg` and `*.svg.tpl` files are read, and te
 
 `anarchy-theme-set-icons` draws the set in use. Drawing never holds up a theme switch: it runs alongside the terminal restarts once the shell has the new palette (and directly when a theme is set headless), so the dock's icons change with it, and `anarchy icons set` runs it straight away. Draws run one at a time under `current/.icons.lock`, and each reads the set and theme once it holds the lock, so the last to run draws what is current; `anarchy icons set` writes `icons.name` under the same lock, and `anarchy icons remove` removes a set and clears a selection of it under that lock too. It renders the templates with `anarchy-theme-set-templates --icons` into a scratch dir and renames each icon over its predecessor in `~/.local/state/anarchy/current/icons/`, so anything reading an icon mid-switch gets the old one or the new one. Each is linked once by name into `$XDG_DATA_HOME/icons/hicolor/scalable/apps/` (`~/.local/share` by default), ahead of the icon the package installs in `/usr/share`; the links never change, so no icon cache needs rebuilding. An icon the user put there themselves is never replaced. An icon the set in use no longer draws is removed with its link, which brings the packaged icon back: after a switch to a set without it, or under a theme whose colors can't be read. Last it writes `current/icons.revision`, which the shell's app library watches: it rescans its icons and adds the revision to those icons' URLs, so the menu and dock redraw them. The dock keeps each icon until its successor has loaded and fades the new one in over the same 250ms as the bar's palette.
 
+### Matching apps a set has no icon for
+
+`anarchy icons match on` recolors the packaged icon of every app the set in use doesn't draw. It is experimental and off by default. A set takes part by holding a file named `match-apps`; Papercraft does. The state is the toggle flag `match-icons`, and the apps left alone are listed one desktop ID a line in `~/.config/anarchy/icons-match.skips`. The menu row, Settings, the dock's and launcher's right-click menus and the command all change those two through `anarchy-icons-match`.
+
+No icon files are written. `anarchy-theme-set-icons` writes `current/icons.roles` (the theme's icon colors and the names the set draws), and `anarchy-icons-match` publishes it with the skips as `current/icons.match`, or an empty file while matching is off or the set doesn't take part. Two readers follow that file:
+
+- **The shell** watches it (`services/IconMatch.qml`). `services/IconMatch.js` studies an icon once at 64 pixels: its main hues, how light it is, whether it has a plate or frame. From that and the theme it works out a set of tones, and `Ui/shaders/match-icon.frag` draws the icon in them. `Ui/MatchedIcon.qml` is the image the dock and launcher use for it. A theme change needs only new tones, which it fades to over the bar's 250ms. The launcher's icons are studied one at a time after login, so its first opening doesn't have to.
+- **Collar** does the same in C++ (`collar/iconMatch.cpp`), and reads the file again when `hl.plugin.hyprbars.refresh_icons()` is called.
+
+A drawing of the set always wins, a user's own icon in `~/.local/share/icons` counts as a packaged one, and an icon that can't be read or a shader that can't run leaves the original on screen. Tray and notification icons are never matched. The two copies of the algorithm must change together; `test/shell.d/icon-match-test.sh` compares their output pixel by pixel.
+
+The shader is compiled with Qt's `qsb`: by `images/build_files/install-desktop.sh` in the image, and by `anarchy-launch-shell` in a writable checkout when the `.frag` is newer.
+
+### Icon colors
+
 The icons don't use palette keys directly, because a key means different things across themes: `magenta` is Tokyo Night's violet but Gruvbox's and Nord's pink, and `bright_foreground` is the lightest color of a dark theme but the darkest of a light one. `anarchy-theme-icon-palette` derives roles from the palette instead, and templates may use them like any other key:
 
 | Role | Drawn from |

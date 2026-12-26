@@ -47,7 +47,7 @@ submenu. The fields:
 | `important` | `true` ranks the entry above others that match a search equally well, so `omar` finds Update > Anarchy before Learn > Anarchy. A better match still wins |
 | `localSearch` | `true` keeps the entry out of search results unless you are searching inside its own parent submenu — for generic labels like On, Off, and Auto. Naming its path (`loops off`) finds it from anywhere |
 | `belowList` | `true` puts the entry after the rows its submenu's provider lists, so Font opens on your fonts with Install below them. Without it the entry comes first |
-| `experimental` | `true` shows a flask at the end of the row, for software that is new and may not work well yet. Settings > Software shows it too |
+| `experimental` | `true` shows a flask at the end of the row, for software that is new and may not work well yet. Settings > Software shows it too. On a row with a `switch` the flask sits beside the box |
 | `searchOnly` | `true` keeps the entry out of its submenu's list; only search finds it. For a link to one setting that would clutter the list |
 | `when` / `checked` / `disabled` / `switch` | Shell conditions (see Guards) |
 | `alt` | Id of another action entry that stands in for this row while Alt is held |

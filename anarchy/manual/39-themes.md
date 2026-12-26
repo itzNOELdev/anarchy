@@ -29,6 +29,16 @@ The icons in the app launcher and dock are drawn in the colors of your theme, so
 - _Papercraft_ is the default: everything that comes installed, drawn in one style. Apps known by their logo, like Chromium, Spotify, or YouTube, keep its shape and take on the theme's colors.
 - _Original_ shows every app with the icon its maker gave it.
 
+#### Matching other apps to your theme (experimental)
+
+Papercraft has no drawing for most of the apps you install yourself, so those keep the icon their maker gave them. Turn on _Appearance > Match App Icons_ in the Anarchy menu, and Anarchy recolors them for your theme in the launcher, the dock, app search and titlebars. The apps' own icon files stay as they are, and turning it off brings every icon back at once.
+
+This is new and off by default. Most icons come out well, but a very colorful one may look a little off. To leave an app alone, right-click it in the dock or the app launcher and pick _Keep Original Icon_; _Match Icon to Theme_ in the same place undoes that. Settings has the switch as well, under _Appearance > Icon Sets_, with a list of the apps you left alone.
+
+It works with Papercraft, and with any set that asks for it. On other sets the switch is hidden in the menu and greyed out in Settings.
+
+From a terminal: `anarchy icons match on`, `anarchy icons match off`, and `anarchy icons match skip <app>`.
+
 #### Installing and making icon sets
 
 You can install an icon set someone else has made in Settings, under _Appearance > Icon Sets_ (or with `anarchy icons install <git url>`). The same page updates and removes the sets you have installed.
@@ -37,6 +47,7 @@ To make your own, put your icons in `~/.config/anarchy/icons/<name>/`, one file 
 
 - A file ending in `.svg` is shown as it is.
 - A file ending in `.svg.tpl` is drawn in the theme's colors: write `{{ icon_main }}`, `{{ icon_mark }}`, `{{ icon_paper }}`, `{{ icon_body }}`, `{{ icon_edge }}`, `{{ icon_ink }}`, `{{ icon_shadow }}`, `{{ icon_red }}` or `{{ icon_orange }}` where a color goes.
+- Add an empty file named `match-apps` if the apps your set has no icon for should be recolored when _Match App Icons_ is on. The result looks like Papercraft, so it suits sets drawn in that style.
 - Add a `preview.png` to show your set in the picker. Without one, Anarchy draws a preview from your icons.
 
 The default set in `/usr/share/anarchy/icons/papercraft/` is a good place to start from. To change a single icon of the default set, put your version in `~/.config/anarchy/icons/papercraft/`.
