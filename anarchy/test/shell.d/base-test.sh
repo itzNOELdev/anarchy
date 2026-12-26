@@ -34,6 +34,11 @@ unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 # into tests of agent accounts the same way.
 unset CLAUDE_CONFIG_DIR CODEX_HOME GROK_HOME ANARCHY_AGENT_CLAUDE_HOME ANARCHY_AGENT_CODEX_HOME ANARCHY_AGENT_GROK_HOME
 
+# anarchy-launch-shell starts the shell without the session's Qt platform theme.
+# With it Quickshell loads icons through KDE's icon loader, which the shell's
+# image threads crash now and then.
+export QT_QPA_PLATFORMTHEME=""
+
 pass() {
   printf 'ok - %s\n' "$1"
 }
