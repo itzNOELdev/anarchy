@@ -1880,15 +1880,19 @@ Item {
     }
   }
 
+  function refreshWindows() {
+    Hyprland.refreshToplevels()
+    Hyprland.refreshWorkspaces()
+  }
+
   // Refresh the snapshots that decide whether fullscreen covers each bar,
   // including focus-only scrolling changes and special-workspace toggles.
   Connections {
     target: Hyprland
     function onRawEvent(event) {
       var name = event ? String(event.name) : ""
-      if (name === "fullscreen" || name === "activewindowv2" || name === "moveworkspacev2") {
-        Hyprland.refreshToplevels()
-        Hyprland.refreshWorkspaces()
+      if (name === "fullscreen" || name === "moveworkspacev2") {
+        root.refreshWindows()
       } else if (name === "activespecial") {
         var data = String(event.data || "")
         var comma = data.lastIndexOf(",")
@@ -1896,6 +1900,11 @@ Item {
         Hyprland.refreshMonitors()
       }
     }
+  }
+
+  Connections {
+    target: HyprlandFocus
+    function onMoved() { root.refreshWindows() }
   }
 
   Variants {

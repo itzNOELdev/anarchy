@@ -139,11 +139,15 @@ Item {
         service.raiseUrgent(String(event.data || ""))
         break
       case "fullscreen": case "openwindow": case "closewindow": case "movewindowv2":
-      case "activewindowv2": case "workspacev2": case "focusedmonv2": case "changefloatingmode":
+      case "workspacev2": case "focusedmonv2": case "changefloatingmode":
       case "activespecial": case "activespecialv2":
         hyprRefresh.restart()
       }
     }
+  }
+  Connections {
+    target: HyprlandFocus
+    function onMoved() { hyprRefresh.restart() }
   }
   // Debounce a fullscreen burst, then let the IPC answer land before re-reading.
   Timer {

@@ -13,6 +13,20 @@ run_node_test <<'JS'
 const fs = require('fs')
 const bar = requireFromRoot('shell/plugins/bar/BarModel.js')
 
+// Hyprland says a window took the focus again for each new title it gets, which
+// a terminal's spinner makes many times a second.
+const { next } = requireFromRoot('shell/Commons/FocusEvents.js')
+const focusMoves = (...events) => {
+  let state = null
+  return events.filter(([name, data]) => (state = next(state, name, data)).focused).length
+}
+assertEqual(focusMoves(['windowtitle', 'a'], ['windowtitlev2', 'a,1, 2'], ['activewindow', 't,1, 2'], ['activewindowv2', 'a']), 0,
+  'a new title is not a focus change')
+assertEqual(focusMoves(['windowtitlev2', 'a,1'], ['activewindow', 't,1'], ['activewindowv2', 'b']), 1,
+  'another window taking the focus right after a title is one')
+assertEqual(focusMoves(['windowtitlev2', 'a,1'], ['openwindow', 'a,1,t,1'], ['activewindow', 't,1'], ['activewindowv2', 'a']), 1,
+  'a window that opens and takes the focus is one')
+
 // A widget's slot can be on the bar without being drawn (hidden by the
 // widget, or folded away by a drag), so panel routing has to pick the one
 // that is actually on screen, whichever registered first.
