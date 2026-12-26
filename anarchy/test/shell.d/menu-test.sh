@@ -592,6 +592,17 @@ assertDeepEqual(
   'an app has the same icon under Install, Remove and Defaults'
 )
 
+// Only the half of a switch that can be picked is shown, so its icon is what
+// tells the two states apart.
+assertDeepEqual(
+  defaultItems
+    .filter(item => item.id.endsWith('-on'))
+    .filter(on => iconOf(on) === iconOf(defaultById[on.id.replace(/-on$/, '-off')] || on))
+    .map(on => on.id),
+  [],
+  'a switch has a different icon for on and off'
+)
+
 const fontOs2Range = JSON.parse(require('child_process').execFileSync('python3', ['-I', '-c', `
 import json, runpy, shutil, struct, sys, tempfile, os
 font = runpy.run_path(sys.argv[1])
