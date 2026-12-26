@@ -816,7 +816,7 @@ void Store::build() {
     dockPart("desktop.dockTrash", "Trash in the dock", "trash");
     dockPart("desktop.dockBadges", "Dock badges", "badges");
     dockPart("desktop.dockPreviews", "Dock previews", "previews");
-    add(commandSetting("desktop.layout", "desktop", "Window layout", strings({"dwindle", "floating", "scrolling"}),
+    add(commandSetting("desktop.layout", "desktop", "Window layout", strings({"dwindle", "floating", "scrolling", "orbit", "grid"}),
         [this] { return output("anarchy-hyprland-workspace-layout-default", {}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-layout-default", {v}, 10000); }));
     {

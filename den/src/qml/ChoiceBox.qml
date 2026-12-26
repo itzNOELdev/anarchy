@@ -8,7 +8,7 @@ ComboBox {
     property int maxWidth: Math.round(260 * ui.scale)
     property string placeholder
 
-    width: Math.min(Math.max(metrics.advanceWidth + leftPadding + rightPadding, ui.s(90)), maxWidth)
+    width: Math.min(Math.max(metrics.advanceWidth + current.glyphRoom + leftPadding + rightPadding, ui.s(90)), maxWidth)
     implicitHeight: ui.controlHeight
     // The same room on both sides, so the chevron never covers the text
     // whichever side it sits on in the reading direction.
@@ -18,20 +18,54 @@ ComboBox {
     font.pixelSize: ui.body
     displayText: currentIndex < 0 && placeholder.length > 0 ? placeholder : currentText
 
+    function glyphOf(entry) { return entry && entry.glyph ? entry.glyph : "" }
+
+    // A choice as the box and its list show it: its glyph, if it has one, then
+    // its text.
+    component Choice: Item {
+        property string glyph
+        property alias text: label.text
+        property alias color: label.color
+        readonly property real glyphRoom: glyph.length > 0 ? picture.width + ui.s(6) : 0
+        implicitHeight: label.implicitHeight
+
+        Text {
+            id: picture
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            // One width for every glyph, so the texts line up.
+            width: ui.s(16)
+            horizontalAlignment: Text.AlignHCenter
+            visible: parent.glyph.length > 0
+            text: parent.glyph
+            color: label.color
+            font.family: ui.iconFont
+            font.pixelSize: ui.body
+            textFormat: Text.PlainText
+        }
+        Text {
+            id: label
+            anchors.fill: parent
+            anchors.leftMargin: parent.glyphRoom
+            font: box.font
+            elide: Text.ElideRight
+            verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignLeft
+            textFormat: Text.PlainText
+        }
+    }
+
     TextMetrics {
         id: metrics
         font: box.font
         text: box.displayText
     }
 
-    contentItem: Text {
+    contentItem: Choice {
+        id: current
+        glyph: box.currentIndex >= 0 && box.model ? box.glyphOf(box.model[box.currentIndex]) : ""
         text: box.displayText
         color: box.currentIndex < 0 ? ui.muted : ui.fg
-        font: box.font
-        elide: Text.ElideRight
-        verticalAlignment: Text.AlignVCenter
-        horizontalAlignment: Text.AlignLeft
-        textFormat: Text.PlainText
     }
 
     indicator: Text {
@@ -59,14 +93,10 @@ ComboBox {
         width: ListView.view ? ListView.view.width : box.width
         height: ui.controlHeight
         highlighted: box.highlightedIndex === index || (ListView.view && ListView.view.found === index)
-        contentItem: Text {
+        contentItem: Choice {
+            glyph: box.glyphOf(option.modelData)
             text: option.modelData[box.textRole] !== undefined ? option.modelData[box.textRole] : option.modelData
             color: option.index === box.currentIndex ? ui.accent : ui.fg
-            font: box.font
-            elide: Text.ElideRight
-            verticalAlignment: Text.AlignVCenter
-            horizontalAlignment: Text.AlignLeft
-            textFormat: Text.PlainText
         }
         background: Rectangle {
             color: option.highlighted ? ui.hoverFill : "transparent"

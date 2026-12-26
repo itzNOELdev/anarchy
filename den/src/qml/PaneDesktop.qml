@@ -7,7 +7,7 @@ SettingsPage {
     resetPane: "desktop"
     pane: "desktop"
     title: qsTr("Desktop & Dock")
-    tagline: ({ dwindle: qsTr("Tiling"), scrolling: qsTr("Scrolling"), floating: qsTr("Floating") })[backend.values["desktop.layout"]] || ""
+    tagline: ({ dwindle: qsTr("Tiling"), scrolling: qsTr("Scrolling"), floating: qsTr("Floating"), orbit: qsTr("Orbit"), grid: qsTr("Grid") })[backend.values["desktop.layout"]] || ""
     glyph: "\u{F056E}"
     description: qsTr("Place the dock, and choose how windows are laid out and focused.")
 
@@ -147,14 +147,16 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Windows")
-        footer: qsTr("Tiling fills the screen with windows side by side, scrolling lines them up in a strip you scroll through, and floating lets you place them anywhere.")
+        footer: qsTr("Tiling fills the screen with windows side by side, floating lets you place them anywhere, and scrolling lines them up in a strip you scroll through. Orbit keeps one large window in the center with the others around it, and grid gives every window an equal share.")
         ChoiceRow {
             setting: "desktop.layout"
             label: qsTr("Arrange new workspaces by")
             options: [
-                { value: "dwindle", text: qsTr("Tiling") },
-                { value: "floating", text: qsTr("Floating") },
-                { value: "scrolling", text: qsTr("Scrolling") }
+                { value: "dwindle", text: qsTr("Tiling"), glyph: "\u{F0574}" },
+                { value: "floating", text: qsTr("Floating"), glyph: "\u{F05B2}" },
+                { value: "scrolling", text: qsTr("Scrolling"), glyph: "\u{F056C}" },
+                { value: "orbit", text: qsTr("Orbit"), glyph: "\u{F0018}" },
+                { value: "grid", text: qsTr("Grid"), glyph: "\u{F0570}" }
             ]
         }
         ToggleRow {

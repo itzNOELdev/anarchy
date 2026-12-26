@@ -1,7 +1,7 @@
 import QtQuick
 
 // A row with a dropdown of choices for one setting. `options` is a list of
-// {value, text}; a current value that is not among them (set by hand in a
+// {value, text}, with a glyph too where each choice has a picture; a current value that is not among them (set by hand in a
 // config file) is shown as it is rather than hidden.
 SettingRow {
     id: row
