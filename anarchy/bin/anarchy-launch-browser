@@ -70,7 +70,16 @@ if [[ $has_private == "true" ]]; then
   fi
 fi
 
+# The options the entry itself starts the browser with come first.
 launch_args=()
+if [[ -z $flatpak_app_id && $exec_line != *[\"\\]* ]]; then
+  read -ra entry_words <<<"$exec_line"
+  for word in "${entry_words[@]:1}"; do
+    if [[ $word == --* ]]; then
+      launch_args+=("$word")
+    fi
+  done
+fi
 for argument in "$@"; do
   if [[ $argument == "--private" ]]; then
     launch_args+=("$private_flag")

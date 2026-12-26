@@ -36,11 +36,10 @@ hl.on("hyprland.start", function()
   end
 
   -- Queued next-boot repairs must land before the user opens affected apps; with nothing queued this returns
-  -- immediately. Defer background daemons and browser prewarm so anarchy-shell
-  -- brings up the desktop without competing for CPU and I/O, and prewarm still
-  -- starts after next-boot.
+  -- immediately. Background daemons wait so anarchy-shell brings up the desktop
+  -- without competing for CPU and I/O.
   hl.exec_cmd("sleep 1.5 && anarchy-powerprofiles-init")
-  hl.exec_cmd("anarchy-provision-next-boot; sleep 2 && systemctl --user start anarchy-browser-prewarm.service")
+  hl.exec_cmd("anarchy-provision-next-boot")
   -- Encrypted drives unlock with their keyfile or ask for their password in the shell (anarchy-drive-unlock).
   hl.exec_cmd("sleep 2 && " .. o.launch("anarchy-drive-automount"))
 

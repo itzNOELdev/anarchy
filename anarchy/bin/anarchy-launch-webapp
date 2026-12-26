@@ -52,6 +52,19 @@ fi
 if [[ -n $flatpak_app_id ]]; then
   exec setsid uwsm-app -- "$browser_exec" run "$flatpak_app_id" --app="$1" "${@:2}"
 fi
-if ! anarchy-cmd-browser-handoff "$browser_exec" --app="$1" "${@:2}"; then
-  exec setsid uwsm-app -- "$browser_exec" --app="$1" "${@:2}"
+
+# The options the entry itself starts the browser with come first.
+launch_args=()
+if [[ $exec_line != *[\"\\]* ]]; then
+  read -ra entry_words <<<"$exec_line"
+  for word in "${entry_words[@]:1}"; do
+    if [[ $word == --* ]]; then
+      launch_args+=("$word")
+    fi
+  done
+fi
+launch_args+=(--app="$1" "${@:2}")
+
+if ! anarchy-cmd-browser-handoff "$browser_exec" "${launch_args[@]}"; then
+  exec setsid uwsm-app -- "$browser_exec" "${launch_args[@]}"
 fi

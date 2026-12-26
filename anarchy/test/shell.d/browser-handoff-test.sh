@@ -8,12 +8,11 @@ require_command python3
 require_command socat
 
 # The handoff only stands in for the packaged browser itself.
-if [[ $(type -P chromium) == "/usr/bin/chromium" ]]; then
-  browser=chromium
-  profile=chromium
-  flags_name=chromium-flags.conf
+if [[ $(type -P helium) == "/usr/bin/helium" ]]; then
+  browser=helium
+  profile=net.imput.helium
 else
-  skip "browser handoff needs /usr/bin/chromium"
+  skip "browser handoff needs /usr/bin/helium"
   exit 0
 fi
 
@@ -24,9 +23,6 @@ export XDG_CONFIG_HOME="$test_tmp/config"
 socket="$XDG_CONFIG_HOME/$profile/SingletonSocket"
 received="$test_tmp/received"
 mkdir -p "${socket%/*}"
-flags_file="$XDG_CONFIG_HOME/$flags_name"
-cp "$ROOT/config/$flags_name" "$flags_file"
-echo "# A comment of the user's" >>"$flags_file"
 
 # A running browser's side of the singleton socket: take each command line and
 # acknowledge it, as Chromium does.
@@ -60,18 +56,6 @@ expected=$(printf 'START\0%s\0browser\0--app=https://example.test/a b' "$test_tm
   fail "the handoff sends the working directory and arguments as Chromium's singleton expects" "$(od -c <"$received")"
 pass "a command line is handed to the running browser over its singleton socket"
 
-# Process-wide startup flags in the flags file are already active on the running
-# browser and must not disable the singleton handoff.
-cp "$ROOT/config/$flags_name" "$flags_file"
-printf '%s\n' \
-  '--enable-gpu-rasterization' \
-  '--enable-zero-copy' \
-  '--enable-wayland-ime' \
-  '--disable-features=UseChromeOSDirectVideoDecoder' >>"$flags_file"
-(cd "$test_tmp" && "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" https://example.test) ||
-  fail "process-wide GPU/Wayland flags still use the singleton handoff"
-pass "process-wide startup flags in the flags file keep the singleton handoff working"
-
 ! "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" --user-data-dir=/elsewhere https://example.test ||
   fail "another data directory is left to a browser of its own"
 mkdir -p "$test_tmp/wrapper"
@@ -81,15 +65,6 @@ chmod +x "$test_tmp/wrapper/$browser"
   fail "a wrapper standing in for the browser is left to run"
 ! CHROME_USER_DATA_DIR=/elsewhere "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" https://example.test ||
   fail "a data directory from the environment is left to a browser of its own"
-
-# The handoff forwards no flags file, so any flag beyond process-wide startup
-# flags, which may be meant for each launch, needs the launcher.
-for flag in '--new-window' '--enable-features=A --profile-directory="Profile 1"'; do
-  cp "$ROOT/config/$flags_name" "$flags_file"
-  echo "$flag" >>"$flags_file"
-  ! "$ROOT/bin/anarchy-cmd-browser-handoff" "$browser" https://example.test ||
-    fail "a flags file with $flag is left to the launcher"
-done
 
 # The browser is gone but its socket file is left, as after a crash.
 kill "$server"
