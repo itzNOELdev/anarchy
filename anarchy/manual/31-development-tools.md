@@ -49,12 +49,12 @@ Node.js and `playwright-cli` (for agents to drive a browser) come installed as p
 
 The system-wide Docker daemon, which runs as root, is separate, with its own containers and images. Reach it with `sudo`: `sudo docker ps`. By default your user is *not* in the `docker` group, as that group is effectively passwordless root: anything in it can `docker run -v /:/host` and take over the machine, so a single rogue script or dependency running as you would otherwise be one command away from root.
 
-If you want to use the system-wide daemon without `sudo` and understand the tradeoff, enable it from _Setup > Security > Sudoless Docker_ (or run `anarchy security sudoless docker`), which adds you to the `docker` group after a warning. Then `docker --context default` reaches it without `sudo`. After a reboot, `Super + Shift + D` opens Lazydocker on it too, instead of on your rootless one.
+If you want to use the system-wide daemon without `sudo` and understand the tradeoff, turn on _Docker without sudo_ in Settings, under _Login & Security_ (or run `anarchy security sudoless docker`), which adds you to the `docker` group after a warning. Then `docker --context default` reaches it without `sudo`. After a reboot, `Super + Shift + D` opens Lazydocker on it too, instead of on your rootless one.
 
 You can set up the common databases for local development in Docker using _Install > Development > Docker DB_ in the Anarchy menu. Removing them keeps your databases, so they are back when you install the same one again, and offers to delete them.
 
 ## GitHub CLI
 
-[GitHub CLI](https://cli.github.com/) is `gh`, for working with repositories, issues, and pull requests from the terminal. _Setup > Git_ installs it when you choose to sign in to GitHub there: it opens GitHub's new token page with your computer's name and the right scopes filled in, so you only generate the token and paste it back. Or install it on its own from _Install > CLI > GitHub_. Then `gh repo clone org/repo` clones a repository; run `gh --help` to explore its commands.
+[GitHub CLI](https://cli.github.com/) is `gh`, for working with repositories, issues, and pull requests from the terminal. _Sign In…_ in Settings, under _Login & Security_, installs it and signs you in to GitHub: it opens GitHub's new token page with your computer's name and the right scopes filled in, so you only generate the token and paste it back. Or install it on its own from _Install > CLI > GitHub_. Then `gh repo clone org/repo` clones a repository; run `gh --help` to explore its commands.
 
 [Lazygit](29-tuis.md#lazygit), for working with Git itself, is under _Install > CLI_ too, as is [GitUI](https://github.com/gitui-org/gitui), a similar alternative.

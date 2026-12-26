@@ -45,7 +45,7 @@ Anarchy relies on Mink OS's encrypted LUKS root layout configured when the machi
 
 ## Region
 
-Anarchy's desktop is in English. To write dates, numbers, and units in apps the way another region does, choose a locale under _Setup > Region > Formats_ (`anarchy region formats <code>`; `anarchy region formats list` shows them all). To switch global vs China app options and mirrors, open _Setup > Region > Edition_ (`anarchy region set cn` or `anarchy region set global`).
+Anarchy's desktop is in English. To write dates, numbers, and units in apps the way another region does, choose a locale in Settings, under _General > Region_ (`anarchy region formats <code>`; `anarchy region formats list` shows them all). To switch global vs China app options and mirrors, change _Anarchy edition_ on the same page (`anarchy region set cn` or `anarchy region set global`).
 
 ## Help if you're stuck
 

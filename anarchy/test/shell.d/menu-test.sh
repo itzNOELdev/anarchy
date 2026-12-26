@@ -269,7 +269,7 @@ const everyday = {
   record: 'trigger.capture.screenrecord',
   'install app': 'install.webapp',
   'install apps': 'install.webapp',
-  'formats units': 'setup.region.formats',
+  'formats units': 'setup.region',
   dock: 'appearance.dock',
   clock: 'appearance.clock',
   wallpaper: 'appearance.background',
@@ -302,7 +302,7 @@ const pathJumps = {
   'bar position': 'appearance.menu-bar',
   'remove font': 'appearance.font.manage',
   'default browser': 'setup.default.browser',
-  'dns cloudflare': 'setup.network.dns.cloudflare',
+  'dns cloudflare': 'setup.network.dns',
   'install': 'install'
 }
 assertDeepEqual(
@@ -435,7 +435,7 @@ assertDeepEqual(
 // shows while the feature is off and turns it on, the -off row the reverse.
 {
   const pairs = defaultItems.filter(item => item.id.endsWith('-on') && defaultById[item.id.replace(/-on$/, '-off')])
-  assert(pairs.length >= 10, 'menu names every toggle by what picking it does', String(pairs.length))
+  assert(pairs.length >= 9, 'menu names every toggle by what picking it does', String(pairs.length))
   for (const on of pairs) {
     const off = defaultById[on.id.replace(/-on$/, '-off')]
     assertEqual(off.action, on.action, `${on.id} and its -off row flip the same toggle`)

@@ -47,7 +47,7 @@ Ethernet gets its address automatically. If you need a fixed one, say for a serv
 anarchy network ethernet static 192.168.1.50/24 --gateway 192.168.1.1 --dns 1.1.1.1
 ```
 
-`anarchy network ethernet dhcp` restores automatic addressing, and `anarchy network ethernet status` shows the link speed and current address. If you set DNS with `--dns`, the wired profile keeps that setting. To restore automatic DNS across the system, choose _Setup > Network > DNS > DHCP_.
+`anarchy network ethernet dhcp` restores automatic addressing, and `anarchy network ethernet status` shows the link speed and current address. If you set DNS with `--dns`, the wired profile keeps that setting. To restore automatic DNS across the system, set _DNS servers_ to _From the network_ in Settings, under _Wi-Fi_ or _Ethernet_, or run `anarchy dns DHCP`.
 
 ## Networking from the terminal
 
@@ -68,7 +68,7 @@ Add `--json` to most of them for output a script can read.
 
 ## DNS
 
-Anarchy uses whatever DNS your network hands out over DHCP. You can override that for the whole machine under _Setup > Network > DNS_, where Cloudflare and Google are one click away. Pick _Custom_ to type in your own servers, separated by spaces, and confirm with your password. The Wi-Fi panel in the bar and Settings have the same choices.
+Anarchy uses whatever DNS your network hands out over DHCP. You can override that for the whole machine in Settings, which _Setup > Network > DNS_ in the Anarchy menu opens, where Cloudflare and Google are one click away. Pick _Custom_ to type in your own servers, separated by spaces, and confirm with your password. The Wi-Fi panel in the bar has the same choices.
 
 From the terminal, `anarchy dns` prints the current provider and `anarchy dns Cloudflare` sets one. `anarchy dns Custom "1.1.1.1 9.9.9.9"` sets your own.
 
@@ -84,7 +84,7 @@ _Trigger > Speed Test > Network_ measures your actual up and down speed with a p
 
 ## Renaming your computer
 
-Your computer's name is what other machines see on the network and in Tailscale. Change it with _Setup > Network > Hostname_ in the Anarchy menu, or `anarchy setup hostname workshop` in a terminal.
+Your computer's name is what other machines see on the network and in Tailscale. Change it in Settings, under _General > About_, or with `anarchy setup hostname workshop` in a terminal.
 
 A name can use letters, numbers, and hyphens, up to 63 characters, and can't start or end with a hyphen.
 
@@ -92,7 +92,7 @@ A name can use letters, numbers, and hyphens, up to 63 characters, and can't sta
 
 The firewall is on by default and blocks all incoming traffic, with one exception: port 53317, so LocalSend file sharing (see [GUIs](20-guis.md)) works out of the box.
 
-SSH, for logging in to this machine remotely, is off until you turn it on with _Setup > Security > SSH > Allow Logins_, which authorizes a key, turns password logins off, starts the service and opens its port. The server makes an address that keeps failing to log in wait longer and longer. See [security](49-security.md#ssh-keys).
+SSH, for logging in to this machine remotely, is off until you turn it on with _SSH server_ in Settings, under _Login & Security_, which authorizes a key, turns password logins off, starts the service and opens its port. The server makes an address that keeps failing to log in wait longer and longer. See [security](49-security.md#ssh-keys).
 
 ### Sharing a container's port
 

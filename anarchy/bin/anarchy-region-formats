@@ -81,7 +81,7 @@ set_region() {
   done
   mkdir -p "$(dirname "$session_env")"
   {
-    echo "# How dates, times, numbers and units are written, set by anarchy-region-formats (Setup > Region > Formats)."
+    echo "# How dates, times, numbers and units are written, set by anarchy-region-formats (Settings > General > Region)."
     printf 'export %s\n' "${assignments[@]}"
   } >"$session_env"
   apply_session_env "${assignments[@]}"

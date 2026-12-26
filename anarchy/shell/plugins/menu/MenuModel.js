@@ -606,31 +606,18 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
 // cached while one expression runs lives in that subshell only, so a lazy
 // memo never survives to the expression after it.
 var GUARD_READERS = [
-  "anarchy-bar background",
-  "anarchy-bar get anarchy.power showPercentage",
-  "anarchy-bar get anarchy.clock format",
-  "anarchy-bar get anarchy.clock verticalFormat",
-  "anarchy-bar position",
   "anarchy-channel-current",
-  "anarchy-default-agent",
   "anarchy-default-browser",
   "anarchy-default-editor",
   "anarchy-default-file-manager",
-  "anarchy-default-shell",
   "anarchy-default-terminal",
   "anarchy-default-dictation",
-  "anarchy-dns",
-  "anarchy-dock background",
-  "anarchy-dock position",
   "anarchy-dock visibility",
   "anarchy-hw-hybrid-gpu --mode",
-  "anarchy-hyprland-corners",
   "anarchy-hyprland-window-transparency",
   "anarchy-hyprland-workspace-layout-default",
-  "anarchy-region",
   "anarchy-shell notifications isDnd",
   "anarchy-shell shell listOpenablePanels",
-  "anarchy-theme-bg-loops",
   "anarchy-toggle-nightlight --status",
   "anarchy-update-image-current"
 ]

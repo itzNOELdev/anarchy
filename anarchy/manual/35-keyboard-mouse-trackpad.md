@@ -1,10 +1,10 @@
 # Keyboard, Mouse, Trackpad
 
-Keyboard layouts and input languages are picked from the Anarchy menu (`Super + Space`), under _Setup > Keyboard_. Everything finer, like key repeat speed, pointer sensitivity, natural scrolling, and trackpad gestures, is set under _Setup > Hardware > Input_, which opens your input settings in your editor. Anything you set there replaces Anarchy's defaults.
+Keyboard layouts, input languages, key repeat, pointer speed, and natural scrolling are set in Settings, under _Keyboard_ and _Mouse & Trackpad_. For everything finer, use _Setup > Hardware > Input_ in the Anarchy menu (`Super + Space`), which opens your input settings in your editor. Anything you set there replaces Anarchy's defaults.
 
 ## Keyboard layouts
 
-Pick the layouts you type with, such as English and French, under _Setup > Keyboard > Layouts_. With more than one, press `Super + I` to cycle through them and `Super + Shift + I` to go back, or use the keyboard indicator that appears on the right of the top bar.
+Pick the layouts you type with, such as English and French, in Settings under _Keyboard_. _Setup > Keyboard > Layouts_ in the Anarchy menu opens it. With more than one, press `Super + I` to cycle through them and `Super + Shift + I` to go back, or use the keyboard indicator that appears on the right of the top bar.
 
 ## Tuning keyboard, mouse, and trackpad
 
@@ -94,7 +94,7 @@ hl.gesture({ fingers = 3, direction = "up", action = "fullscreen" })
 
 To turn all of Anarchy's gestures off, set `anarchy_default_gestures = false` near the top of `~/.config/hypr/hyprland.lua`, before Anarchy's defaults load.
 
-On Dell XPS laptops with a haptic touchpad, you can also set the click strength to low, mid, or high under _Trigger > Hardware > Touchpad Haptics_.
+On Dell XPS laptops with a haptic touchpad, you can also set the click strength to low, mid, or high in Settings, under _Mouse & Trackpad_.
 
 ## Typing in Chinese, Japanese, and Korean
 
@@ -102,7 +102,7 @@ These languages are typed through an input method: you type sounds or strokes on
 
 ### Setting it up
 
-Add or remove input methods under _Setup > Keyboard > Input Methods_:
+Add or remove input methods in Settings, with _Set Up…_ beside _Input methods_ under _Keyboard_:
 
 | Language | Input method |
 | --- | --- |
@@ -112,7 +112,7 @@ Add or remove input methods under _Setup > Keyboard > Input Methods_:
 | Taiwan (Zhuyin) | Chewing, in its standard Zhuyin arrangement |
 | Hong Kong (Cangjie) | Cangjie, with Hong Kong character forms |
 
-Like _Layouts_, the picker opens inside the Anarchy menu with your current selections checked. Click or press `Enter` to toggle a choice, and each change applies immediately. Deselecting an input method removes it from the cycle without uninstalling it, and the keyboard layout remains available.
+The picker opens in the Anarchy menu with your current selections checked. Click or press `Enter` to toggle a choice, and each change applies immediately. Deselecting an input method removes it from the cycle without uninstalling it, and the keyboard layout remains available.
 
 Selecting an input language changes only what you type, not the desktop's language or your region formats.
 

@@ -16,7 +16,7 @@ To change the passphrase of another encrypted drive, run `anarchy drive password
 
 ## Passwordless sudo
 
-Sometimes you want `sudo` to stop asking, most often when an AI agent is doing a long stretch of system work for you. _Setup > Security > Passwordless Sudo_ turns that on, and it stays on, across reboots too, until you turn it off. A red warning icon sits beside the other indicators in the top bar the whole time. Click it, or run the command again, to turn passwordless sudo off. From a terminal, it's `anarchy security passwordless sudo`.
+Sometimes you want `sudo` to stop asking, most often when an AI agent is doing a long stretch of system work for you. _Sudo without a password_ in Settings, under _Login & Security_, turns that on, and it stays on, across reboots too, until you turn it off. A red warning icon sits beside the other indicators in the top bar the whole time. Click it, or run the command again, to turn passwordless sudo off. From a terminal, it's `anarchy security passwordless sudo`.
 
 While it's on, any program running as you can run commands as `root` without asking, so only leave it on while you need it.
 
@@ -24,22 +24,22 @@ While it's on, any program running as you can run commands as `root` without ask
 
 Every computer with TPM 2.0 can create a machine-bound SSH key backed by that chip via `anarchy security ssh key`. Its private key material is sealed to the local TPM and cannot be copied off the machine.
 
-Sign in with GitHub CLI (`gh auth login`) to reveal GitHub key helpers under _Setup > Security > SSH_:
+Sign in with GitHub CLI (`gh auth login`) to reveal GitHub key helpers in Settings, under _Login & Security_:
 
-1. **Publish Key to GitHub** (`anarchy security ssh publish`) creates the TPM key if absent and adds its public key to your GitHub account.
-2. **Allow Logins** (`anarchy security sshd`) turns on `sshd` with key-only authentication (disabling password SSH logins). **Stop Logins** turns `sshd` back off.
-3. **Sync Keys from GitHub** (`anarchy security ssh sync`) keeps `~/.ssh/authorized_keys` synced to your GitHub account's keys (pinned by GitHub account ID).
-4. **Revoke Key on GitHub** (`anarchy security ssh revoke`) opens GitHub so you can remove a retired or lost machine's key before re-syncing.
+1. **Publish SSH key to GitHub** (`anarchy security ssh publish`) creates the TPM key if absent and adds its public key to your GitHub account.
+2. **SSH server** (`anarchy security sshd`) turns on `sshd` with key-only authentication (disabling password SSH logins), or turns it back off.
+3. **Sync SSH keys from GitHub** (`anarchy security ssh sync`) keeps `~/.ssh/authorized_keys` synced to your GitHub account's keys (pinned by GitHub account ID).
+4. **Revoke SSH key on GitHub** (`anarchy security ssh revoke`) opens GitHub so you can remove a retired or lost machine's key before re-syncing.
 
 ## SSH agent
 
-On systems with TPM 2.0, Anarchy uses `ssh-tpm-agent` alongside standard OpenSSH keys added with `ssh-add`. You can manage TPM vs `gcr-ssh-agent` routing under _Setup > Security > SSH_.
+On systems with TPM 2.0, Anarchy uses `ssh-tpm-agent` alongside standard OpenSSH keys added with `ssh-add`. You can manage TPM vs `gcr-ssh-agent` routing in the same place.
 
 If you use 1Password's SSH agent (`IdentityAgent` in `~/.ssh/config`), `anarchy security ssh key` reports the override, and `~/.config/systemd/user/ssh-tpm-agent.service.d/` lets you compose them if desired.
 
 ## Sudoless Docker
 
-By default, running containers with Docker requires `sudo` because membership in the `docker` group grants root-equivalent access over the host filesystem. If you explicitly want passwordless `docker`, toggle _Setup > Security > Sudoless Docker_ (`anarchy security sudoless docker`).
+By default, running containers with Docker requires `sudo` because membership in the `docker` group grants root-equivalent access over the host filesystem. If you explicitly want passwordless `docker`, turn on _Docker without sudo_ in Settings, under _Login & Security_ (`anarchy security sudoless docker`).
 
 ## Image signing and verification
 

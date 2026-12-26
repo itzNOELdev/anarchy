@@ -39,7 +39,7 @@ enable_sudoless_docker() {
     anarchy-state set reboot-required
     echo ""
     echo "Sudoless Docker ENABLED. It takes effect after a reboot."
-    echo "To disable it again: Setup > Security > Sudoless Docker."
+    echo "To disable it again: turn off Docker without sudo in Settings, under Login & Security."
     echo ""
     if gum confirm --affirmative "$(anarchy-i18n common.yes)" --negative "$(anarchy-i18n common.no)" "$(anarchy-i18n docker.rebootToApply)"; then
       anarchy-system reboot

@@ -19,7 +19,7 @@ That prints every plugin with its id, whether it's enabled, whether it's built-i
 
 ## Turning them on and off
 
-Use _Setup > Plugins_ in the Anarchy menu (`Super + Space`), which has Enable, Disable, Add, Clone, and Remove, each with a picker that only offers the plugins that make sense for that action. Or from the terminal:
+Open _Plugins_ in Settings, which lists them all, with a switch for each and ways to add, update, clone, and remove them. _Setup > Plugins_ in the Anarchy menu (`Super + Space`) goes there. Or from the terminal:
 
 ```
 anarchy plugin enable anarchy.tailscale
@@ -30,7 +30,7 @@ The bar itself is a plugin with no off state. There's always exactly one bar, so
 
 ## Adding a plugin someone else made
 
-Start by looking for community plugins made for the Anarchy shell (`manifest.json` at the repo root) and install from a git URL via _Setup > Plugins > Add_ or the terminal:
+Start by looking for community plugins made for the Anarchy shell (`manifest.json` at the repo root) and install from a git URL under _Plugins_ in Settings or from the terminal:
 
 ```
 anarchy plugin add https://github.com/acme/anarchy-weather.git --enable
@@ -67,7 +67,7 @@ If you want to change how a built-in widget behaves, don't edit the files under 
 anarchy plugin clone anarchy.clock
 ```
 
-That copies the whole plugin into `~/.config/anarchy/plugins/<username>.clock` (with your username, such as `alice.clock`), renames it to "My Clock", enables it, and switches the shell over from the built-in to your copy, keeping an existing bar widget's position and settings. Add `--edit` to open the new directory in your `$EDITOR` right away, which is what the menu's _Setup > Plugins > Clone_ does for you.
+That copies the whole plugin into `~/.config/anarchy/plugins/<username>.clock` (with your username, such as `alice.clock`), renames it to "My Clock", enables it, and switches the shell over from the built-in to your copy, keeping an existing bar widget's position and settings. Add `--edit` to open the new directory in your `$EDITOR` right away.
 
 The username prefix keeps your clone's id yours, so sharing it doesn't collide with anyone else's. Anything that referred to `anarchy.clock` is routed to your clone, so nothing else needs updating. And if you make a mess of it, `anarchy plugin remove alice.clock` puts the built-in back.
 

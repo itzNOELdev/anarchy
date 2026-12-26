@@ -32,7 +32,7 @@ _Update > Password_ (`anarchy security password`) updates your login password an
 
 ### How do I switch between keyboard layouts?
 
-Pick layouts under _Setup > Keyboard > Layouts_, then press `Super + I` to cycle forward and `Super + Shift + I` to cycle back. See [Keyboard, Mouse, Trackpad](35-keyboard-mouse-trackpad.md).
+Pick layouts in Settings, under _Keyboard_, then press `Super + I` to cycle forward and `Super + Shift + I` to cycle back. See [Keyboard, Mouse, Trackpad](35-keyboard-mouse-trackpad.md).
 
 ### How do I change the clock format to 12-hour?
 
@@ -44,13 +44,13 @@ anarchy bar set anarchy.clock format "dddd h:mm AP"
 
 ### How do I change my timezone?
 
-Open _Setup > Region > Timezone_ in the Anarchy menu. If the clock has drifted, run _Update > Time_.
+Open Settings and go to _General > Date & Time_. If the clock has drifted, run _Update > Time_.
 
 ## Network and disks
 
 ### How do I change my DNS, share my Wi-Fi, or check my connection speed?
 
-DNS lives under _Setup > Network > DNS_, Wi-Fi QR sharing under _Setup > Network > QR Code_, and speed tests under _Trigger > Speed Test > Network_. See [networking](36-networking.md).
+DNS is in Settings, under _Wi-Fi_ or _Ethernet_, Wi-Fi QR sharing under _Setup > Network > QR Code_, and speed tests under _Trigger > Speed Test > Network_. See [networking](36-networking.md).
 
 ### How do I check how fast my disk is?
 

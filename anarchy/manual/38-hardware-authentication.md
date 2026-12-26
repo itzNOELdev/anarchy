@@ -10,7 +10,7 @@ You don't have to type your password every time. Anarchy can authenticate you wi
 
 ### Fingerprint authentication
 
-Run _Setup > Security > Fingerprint_ in the Anarchy menu. That opens a full-screen fingerprint that fills in as you touch the sensor. Behind it, Anarchy collects your print and verifies it.
+Turn on _Fingerprint_ in Settings, under _Login & Security_. That opens a full-screen fingerprint that fills in as you touch the sensor. Behind it, Anarchy collects your print and verifies it.
 
 From then on, you can use your fingerprint to unlock from the lock screen (which you can trigger with `Super + Ctrl + L`), enter sudo mode, and authorize system prompts.
 
@@ -24,6 +24,6 @@ Remove fingerprint authentication with _Remove > Security > Fingerprint_.
 
 ### FIDO2 authentication
 
-If you're using a FIDO2 device, set it up with _Setup > Security > Security Key_. It covers `sudo` and system authorization prompts, but not unlocking your computer.
+If you're using a FIDO2 device, set it up with _Security key_ in Settings, under _Login & Security_. It covers `sudo` and system authorization prompts, but not unlocking your computer.
 
 Remove it with _Remove > Security > Security Key_.
