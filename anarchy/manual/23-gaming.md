@@ -50,7 +50,7 @@ Like Lutris, it can feel slow and janky while installing games. Give it time.
 
 Fortnite runs on Anarchy in Epic's Linux beta, on Intel and AMD PCs with Secure Boot set up:
 
-1. Set up [Secure Boot](49-security.md#secure-boot).
+1. Set up Secure Boot.
 2. Install the Heroic Launcher, sign in to Epic Games, and install Fortnite.
 3. Start Fortnite and follow any Easy Anti-Cheat prompts.
 

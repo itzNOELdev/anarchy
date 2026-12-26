@@ -150,6 +150,6 @@ nmcli --ask connection up work
 
 ## When it stops working
 
-Before rebooting, try restarting the offending piece on its own: _Update > Hardware > Wi-Fi_ in the Anarchy menu. See [troubleshooting](50-troubleshooting.md#wi-fi-bluetooth-audio-or-the-trackpad-just-stopped-working).
+Before rebooting, try restarting the offending piece on its own: _Update > Hardware > Wi-Fi_ in the Anarchy menu. See [troubleshooting](50-troubleshooting.md#wi-fi-bluetooth-audio-or-the-trackpad-stopped-working).
 
 To check whether the Wi-Fi and Bluetooth hardware is working at all, run `anarchy rollcall`. See [is all my hardware working?](50-troubleshooting.md#is-all-my-hardware-working).
