@@ -12,10 +12,13 @@ if (($# == 0)); then
 fi
 
 localsend_cmd=()
+lend=()
 if anarchy-cmd-present localsend; then
   localsend_cmd=(localsend)
 elif anarchy-cmd-present flatpak && flatpak info org.localsend.localsend_app >/dev/null 2>&1; then
-  localsend_cmd=(flatpak run org.localsend.localsend_app)
+  localsend_cmd=(flatpak run --file-forwarding org.localsend.localsend_app)
+  # Its sandbox only sees Downloads, so Flatpak lends it what is between these.
+  lend=(@@)
 else
   anarchy-notification-send -g "" -u critical "$(anarchy-i18n share.couldNot)" "LocalSend is not installed (run: anarchy software install localsend)"
   exit 1
@@ -68,7 +71,7 @@ else
 fi
 
 # Run LocalSend in its own systemd service (detached from terminal)
-systemd-run --user --quiet --collect "${localsend_cmd[@]}" --headless send "${FILE_ARRAY[@]}"
+systemd-run --user --quiet --collect "${localsend_cmd[@]}" --headless send "${lend[@]}" "${FILE_ARRAY[@]}" "${lend[@]}"
 
 # Note: Temporary file will remain until system cleanup for clipboard mode
 # This ensures the file content is available for the LocalSend GUI

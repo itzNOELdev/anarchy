@@ -37,3 +37,13 @@ share "$tmp/work/shared-note.txt" || fail "a symlink is shared"
 grep -Fqx -- "--user --quiet --collect localsend --headless send $tmp/work/shared-note.txt" "$tmp/log" ||
   fail "a symlink keeps its shared name" "$(cat "$tmp/log")"
 pass "a symlink keeps its shared name"
+
+# LocalSend's Flatpak sees only Downloads, so its files have to be lent to it.
+rm "$tmp/bin/localsend"
+printf '#!/bin/bash\n' >"$tmp/bin/flatpak"
+printf '#!/bin/bash\n[[ $1 != "localsend" ]]\n' >"$tmp/bin/anarchy-cmd-present"
+chmod +x "$tmp/bin/flatpak" "$tmp/bin/anarchy-cmd-present"
+share note.txt || fail "a file is shared with LocalSend's Flatpak"
+grep -Fqx -- "--user --quiet --collect flatpak run --file-forwarding org.localsend.localsend_app --headless send @@ $tmp/work/note.txt @@" "$tmp/log" ||
+  fail "LocalSend's Flatpak is lent the files it is sent" "$(cat "$tmp/log")"
+pass "LocalSend's Flatpak is lent the files it is sent"
