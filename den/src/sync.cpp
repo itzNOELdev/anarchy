@@ -8,7 +8,8 @@
 //
 //   sync.json            who uploaded it, when, from which Anarchy
 //   settings.json        the same document Export writes, without its date
-//   desktop/             the Anarchy menu file, the dock and bar, file types, branding
+//   desktop/             the Anarchy menu file, the dock and bar, file types, branding,
+//                        apps that keep their own icon
 //   hypr/                ~/.config/hypr: keybindings, input, look and feel, ... not monitors
 //   apps/                Anarchy's apps, Flatpak, mise, web apps, AppImages
 //   themes.json          themes added by git URL
@@ -441,6 +442,7 @@ QString Store::writeSyncSnapshot(const QString &dir, const QStringList &skip, co
             note(saveJson(dir + "/desktop/shell.json", shell));
         if (QFileInfo(m_paths.config + "/mimeapps.list").isFile())
             copyTree(m_paths.config + "/mimeapps.list", dir + "/desktop/mimeapps.list");
+        copyTree(m_paths.config + "/anarchy/icons-match.skips", dir + "/desktop/icons-match.skips");
         for (const char *name : {"about.txt", "screensaver.txt"})
             copyTree(m_paths.config + "/anarchy/branding/" + name, dir + "/desktop/branding/" + name);
     }
@@ -832,6 +834,9 @@ QVariantMap Store::syncPlan() {
             desktop << "shell";
         if (QFileInfo(dir + "/desktop/mimeapps.list").isFile() && !sameFile(dir + "/desktop/mimeapps.list", m_paths.config + "/mimeapps.list"))
             desktop << "mime";
+        if (QFileInfo(dir + "/desktop/icons-match.skips").isFile()
+            && !sameFile(dir + "/desktop/icons-match.skips", m_paths.config + "/anarchy/icons-match.skips"))
+            desktop << "iconSkips";
         for (const char *name : {"about.txt", "screensaver.txt"})
             if (QFileInfo(dir + "/desktop/branding/" + name).isFile()
                 && !sameFile(dir + "/desktop/branding/" + name, m_paths.config + "/anarchy/branding/" + name)) {
@@ -1001,7 +1006,8 @@ static QVariantList planGroups(const QVariantMap &plan) {
 
     auto desktopName = [](const QString &key) {
         return key == "menu" ? tr("Anarchy menu") : key == "shell" ? tr("Dock and bar")
-             : key == "mime" ? tr("Apps that open each file type") : key == "branding" ? tr("Branding text") : key;
+             : key == "mime" ? tr("Apps that open each file type") : key == "iconSkips" ? tr("Apps that keep their own icon")
+             : key == "branding" ? tr("Branding text") : key;
     };
     QVariantList desktop;
     for (const QString &key : plan.value("desktop").toStringList())
@@ -1315,6 +1321,12 @@ QString Store::syncApply(const QString &reviewed) {
     if (desktop.contains("mime")) {
         backUp(m_paths.config + "/mimeapps.list");
         note(tr("Apps that open each file type"), restoreFile(m_paths.config + "/mimeapps.list", dir + "/desktop/mimeapps.list", dir));
+    }
+    if (desktop.contains("iconSkips")) {
+        const QString path = m_paths.config + "/anarchy/icons-match.skips";
+        backUp(path);
+        const QString error = restoreFile(path, dir + "/desktop/icons-match.skips", dir);
+        note(tr("Apps that keep their own icon"), error.isEmpty() ? runOk("anarchy-icons-match", {"refresh"}) : error);
     }
     if (desktop.contains("branding"))
         for (const char *name : {"about.txt", "screensaver.txt"})

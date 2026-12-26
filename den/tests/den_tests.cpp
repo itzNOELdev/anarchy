@@ -2713,6 +2713,21 @@ private slots:
         QVERIFY(sys.calls.contains("anarchy-icons-remove custom-icons"));
         QVERIFY(!store.act("icons.remove", {"papercraft"}).isEmpty());
 
+        // Matching other apps to the set goes through Anarchy's command, which
+        // tells the shell and the titlebars; the flag alone would not.
+        QCOMPARE(store.read("appearance.matchIcons").toBool(), false);
+        QCOMPARE(store.write("appearance.matchIcons", true), QString());
+        QVERIFY(sys.calls.contains("anarchy-icons-match on"));
+        sys.answer("anarchy-icons-match skips", "org.gimp.GIMP\nDisk Usage\n");
+        const QVariantList kept = store.list("iconMatch").toMap().value("kept").toList();
+        QCOMPARE(kept.size(), 2);
+        QCOMPARE(kept[1].toMap().value("id").toString(), QString("Disk Usage"));
+        QCOMPARE(store.act("icons.keep", {"org.gimp.GIMP"}), QString());
+        QVERIFY(sys.calls.contains("anarchy-icons-match skip org.gimp.GIMP"));
+        QCOMPARE(store.act("icons.match", {"Disk Usage"}), QString());
+        QVERIFY(sys.calls.contains("anarchy-icons-match unskip Disk Usage"));
+        QVERIFY(!store.act("icons.keep", {"../evil"}).isEmpty());
+
         // Cursor sets: yours can be removed, the others can't.
         const QString kite = dir.path() + "/kite.png";
         writeText(kite, "png");

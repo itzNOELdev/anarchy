@@ -183,6 +183,16 @@ void Store::buildAnarchy() {
     }
     {
         Setting s;
+        s.id = "appearance.matchIcons"; s.pane = "appearance"; s.type = "bool";
+        s.label = "Match other apps to the theme";
+        s.read = [this] { return QVariant(flag("match-icons")); };
+        s.write = [this](const QVariant &v) {
+            return runOk("anarchy-icons-match", {v.toBool() ? "on" : "off"});
+        };
+        add(s);
+    }
+    {
+        Setting s;
         s.id = "appearance.cursors"; s.pane = "appearance"; s.type = "choice";
         s.label = "Mouse cursor";
         s.choicesList = "cursorSets";
@@ -502,6 +512,17 @@ QVariant Store::listAnarchy(const QString &name) {
         }
         return out;
     }
+    if (name == "iconMatch") {
+        // Whether the icon set in use lets other apps be matched to it, and
+        // the apps that keep their own icon.
+        QHash<QString, QString> names;
+        for (const QVariant &a : apps())
+            names.insert(a.toMap().value("id").toString(), a.toMap().value("name").toString());
+        QVariantList kept;
+        for (const QString &id : output("anarchy-icons-match", {"skips"}).split('\n', Qt::SkipEmptyParts))
+            kept << QVariantMap{{"id", id}, {"name", names.value(id, id)}};
+        return QVariantMap{{"supported", run("anarchy-icons-match", {"supported"}).ok()}, {"kept", kept}};
+    }
     if (name == "cursorSets") {
         QVariantList out;
         const QString current = output("anarchy-cursors", {"current"});
@@ -639,6 +660,11 @@ QString Store::actAnarchy(const QString &action, const QVariantList &args) {
         if (!slug.match(a0).hasMatch() || a0 == "original" || !QFileInfo(m_paths.config + "/anarchy/icons/" + a0).isDir())
             return tr("Only icon sets you added can be removed");
         return runOk("anarchy-icons-remove", {a0}, 30000);
+    }
+    if (action == "icons.keep" || action == "icons.match") {
+        if (a0.isEmpty() || a0.contains('/'))
+            return tr("Unknown app %1").arg(a0);
+        return runOk("anarchy-icons-match", {action == "icons.keep" ? "skip" : "unskip", a0});
     }
     if (action.startsWith("hook.")) {
         const QString type = a0, file = args.value(1).toString();

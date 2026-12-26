@@ -159,7 +159,7 @@ ApplicationWindow {
         { pane: "appearance", page: "AppearanceThemes", title: qsTr("Themes"), glyph: "\u{F03D8}",
           keywords: qsTr("themes install remove git gallery") },
         { pane: "appearance", page: "AppearanceIcons", title: qsTr("Icon Sets"), glyph: "\u{F0831}",
-          keywords: qsTr("icons icon sets papercraft arcade original"), settings: ["appearance.icons"] },
+          keywords: qsTr("icons icon sets papercraft arcade original match recolor recolour theme experimental"), settings: ["appearance.icons", "appearance.matchIcons"] },
         { pane: "appearance", page: "AppearanceCursors", title: qsTr("Mouse Cursors"), glyph: "\u{F01C0}",
           keywords: qsTr("mouse cursor cursors pointer kite adwaita"), settings: ["appearance.cursors"] },
         { pane: "desktop", page: "DesktopRules", title: qsTr("Window Rules"), glyph: "\u{F05B2}",
