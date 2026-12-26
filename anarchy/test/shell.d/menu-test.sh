@@ -566,18 +566,31 @@ assertDeepEqual(
   'keybindings record parser keeps tabs inside command arguments and skips blank lines'
 )
 
-// Every glyph the menu draws in the Anarchy font is one the font carries. The
-// ranges come from the font itself, so a new glyph needs no edit here.
-const fontRanges = require('child_process')
-  .execFileSync('fc-query', ['--format=%{charset}', path.join(root, 'default/fonts/anarchy/anarchy.ttf')], { encoding: 'utf8' })
+// Every row has an icon, and the font that draws it carries it: Anarchy's own
+// for iconFont, the shell's Nerd Font for the rest. The ranges come from the
+// fonts themselves, so a new glyph needs no edit here.
+const fontRanges = file => require('child_process')
+  .execFileSync('fc-query', ['--format=%{charset}', file], { encoding: 'utf8' })
   .trim().split(/\s+/).map(range => range.split('-').map(hex => parseInt(hex, 16)))
-const fontGlyphRows = defaultItems.filter(item => item.iconFont === 'anarchy')
-assert(fontGlyphRows.length > 0, 'the menu draws some glyphs in the Anarchy font')
-const missingGlyphs = fontGlyphRows
-  .flatMap(item => [...item.icon].map(glyph => ({ id: item.id, code: glyph.codePointAt(0) })))
-  .filter(({ code }) => !fontRanges.some(([start, end = start]) => code >= start && code <= end))
+const nerdFont = '/usr/share/fonts/nerd-fonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf'
+const ranges = { anarchy: fontRanges(path.join(root, 'default/fonts/anarchy/anarchy.ttf')), '': fontRanges(nerdFont) }
+assertDeepEqual(defaultItems.filter(item => !item.icon.trim()).map(item => item.id), [], 'every menu row has an icon')
+const missingGlyphs = defaultItems
+  .flatMap(item => [...item.icon.trim()].map(glyph => ({ id: item.id, font: item.iconFont, code: glyph.codePointAt(0) })))
+  .filter(({ font, code }) => !ranges[font].some(([start, end = start]) => code >= start && code <= end))
   .map(({ id, code }) => `${id} U+${code.toString(16)}`)
-assertDeepEqual(missingGlyphs, [], 'every menu glyph drawn in the Anarchy font is one the font carries')
+assertDeepEqual(missingGlyphs, [], 'every menu icon is one its font carries')
+
+// An app wears the same icon wherever it is listed.
+const iconOf = item => `${item.iconFont}:${item.icon}`
+assertDeepEqual(
+  defaultItems
+    .map(item => [item, defaultById[item.id.replace(/^(remove|setup\.default)\./, 'install.')]])
+    .filter(([item, install]) => install && iconOf(item) !== iconOf(install))
+    .map(([item]) => item.id),
+  [],
+  'an app has the same icon under Install, Remove and Defaults'
+)
 
 const fontOs2Range = JSON.parse(require('child_process').execFileSync('python3', ['-I', '-c', `
 import json, runpy, shutil, struct, sys, tempfile, os

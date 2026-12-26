@@ -47,11 +47,11 @@ fi
 case "$1" in
 code) selection="code"; editor="code"; software_id="vscode"; name="VSCode"; glyph= ;;
 codium) selection="codium"; editor="codium"; software_id="vscodium"; name="VSCodium"; glyph= ;;
-cursor) selection="cursor"; editor="cursor"; software_id="cursor"; name="Grok Build"; glyph= ;;
-rscode) selection="rscode"; editor="rscode"; software_id="rscode"; name="RSCode"; glyph=󰅩 ;;
-zed) selection="zed"; editor="zed"; software_id="zed"; name="Zed"; glyph= ;;
+cursor) selection="cursor"; editor="cursor"; software_id="cursor"; name="Grok Build"; glyph=󲀄 ;;
+rscode) selection="rscode"; editor="rscode"; software_id="rscode"; name="RSCode"; glyph=󲀥 ;;
+zed) selection="zed"; editor="zed"; software_id="zed"; name="Zed"; glyph=󲀶 ;;
 sublime) selection="sublime"; editor="sublime"; software_id="sublime"; name="Sublime Text"; glyph= ;;
-helix) selection="helix"; editor="helix"; software_id="helix"; name="Helix"; glyph= ;;
+helix) selection="helix"; editor="helix"; software_id="helix"; name="Helix"; glyph=󲀷 ;;
 vim) selection="vim"; editor="vim"; software_id="vim"; name="Vim"; glyph= ;;
 emacs) selection="emacs"; editor="emacs"; software_id="emacs"; name="Emacs"; glyph= ;;
 nvim) selection="nvim"; editor="nvim"; software_id="nvim"; name="Neovim"; glyph= ;;

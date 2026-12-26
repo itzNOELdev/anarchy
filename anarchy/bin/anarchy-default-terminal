@@ -65,9 +65,9 @@ if (($# == 0)); then
 fi
 
 case "$1" in
-foot) terminal="foot"; desktop_id="foot.desktop"; name="Foot"; glyph= ;;
-ghostty) terminal="ghostty"; desktop_id="com.mitchellh.ghostty.desktop"; name="Ghostty"; glyph= ;;
-kitty) terminal="kitty"; desktop_id="kitty.desktop"; name="Kitty"; glyph= ;;
+foot) terminal="foot"; desktop_id="foot.desktop"; name="Foot"; glyph=󲀺 ;;
+ghostty) terminal="ghostty"; desktop_id="com.mitchellh.ghostty.desktop"; name="Ghostty"; glyph=󲀸 ;;
+kitty) terminal="kitty"; desktop_id="kitty.desktop"; name="Kitty"; glyph=󲀹 ;;
 *)
   echo "Usage: anarchy-default-terminal <foot|ghostty|kitty>"
   exit 1
