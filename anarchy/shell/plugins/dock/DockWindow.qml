@@ -287,6 +287,40 @@ PanelWindow {
     var along = window.vertical ? point.y : point.x
     return Math.max(0, Math.min(window.pinnedCount, Math.round((along - window.slotSize) / window.slotSize)))
   }
+  // The slot whose name shows beside it: a moment after the pointer comes to
+  // the dock, then at once from slot to slot. A press or a menu puts it away.
+  property Item hoverSlot: null
+  property bool hoverShown: false
+
+  function enterSlot(slot) {
+    leaveTimer.stop()
+    window.hoverSlot = slot
+    if (!window.hoverShown) enterTimer.restart()
+  }
+
+  function leaveSlot(slot) {
+    if (window.hoverSlot !== slot) return
+    enterTimer.stop()
+    leaveTimer.restart()
+  }
+
+  function endHover() {
+    enterTimer.stop()
+    window.hoverShown = false
+  }
+
+  Timer {
+    id: enterTimer
+    interval: 400
+    onTriggered: window.hoverShown = !!window.hoverSlot
+  }
+
+  Timer {
+    id: leaveTimer
+    interval: 150
+    onTriggered: window.endHover()
+  }
+
   property var menuItem: null
   property Item menuSlot: null
   // The apps button's menu: where the dock sits, the layout, and when the dock
@@ -664,6 +698,9 @@ PanelWindow {
     // pop as it passes over them.
     property bool hovered: mouse.containsMouse && !window.hoverStale && !window.dragging
     property bool pressed: mouse.pressed
+    onHoveredChanged: hovered ? window.enterSlot(slot) : window.leaveSlot(slot)
+    onPressedChanged: if (pressed) window.endHover()
+    property string label: ""
     property alias mouse: mouse
     // Which slot along the dock it is.
     property int place: 0
@@ -690,6 +727,7 @@ PanelWindow {
     property point pressPoint
     property bool dragged: false
 
+    label: Commons.I18n.t("dock.apps")
     mouse.cursorShape: window.movingDock ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
     // Where the pointer is on the screen, which the dock's edge is chosen by.
@@ -804,6 +842,7 @@ PanelWindow {
     required property int index
     required property string key
     place: index + 1
+    label: window.dock ? window.dock.nameFor(modelData) : ""
     readonly property var modelData: window.dock ? window.dock.itemFor(key) : null
     readonly property var windows: modelData ? modelData.windows : []
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
@@ -1087,6 +1126,14 @@ PanelWindow {
       easing.type: Easing.OutCubic
       onFinished: previous.source = ""
     }
+  }
+
+  Tag {
+    id: nameTag
+    shown: window.hoverShown && window.contentShown && !window.menuOpen && !!window.hoverSlot && window.hoverSlot.label !== ""
+    text: window.hoverSlot ? window.hoverSlot.label : ""
+    x: window.popupX(window.hoverSlot, nameTag)
+    y: window.popupY(window.hoverSlot, nameTag)
   }
 
   BorderSurface {

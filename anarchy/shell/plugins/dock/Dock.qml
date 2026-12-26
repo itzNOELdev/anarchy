@@ -230,6 +230,11 @@ Item {
     return item ? DesktopEntries.byId(item.key) : null
   }
 
+  function nameFor(item) {
+    var entry = entryFor(item)
+    return entry ? (root.appLibrary ? root.appLibrary.entryName(entry) : entry.name) : item ? item.key : ""
+  }
+
   function iconFor(item) {
     var entry = entryFor(item)
     var candidates = DockModel.iconCandidates(entry ? entry.icon : "", item ? item.key : "")
