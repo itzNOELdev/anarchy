@@ -13,9 +13,10 @@ The main file you have to tweak is `colors.toml`. It defines the color set that'
 
 - The entire Anarchy shell (top bar, menu, notifications, OSD, and lock screen) and Hyprland
 - The terminal (Ghostty, Foot, Kitty) and btop
-- Chromium-based browsers
-- Neovim, Helix, VSCode, and Obsidian
-- Qt apps, the app icons, the input method, and the screen-share picker
+- Chromium-based browsers, Firefox, and Zen
+- Neovim, Helix, VSCode, VSCodium, Grok Build, RSCode, Zed, Sublime Text, Vim, Emacs, and Obsidian
+- GTK and Qt apps, OBS Studio, Kdenlive, Heroic, mpv, imv, and RetroArch
+- The app icons, the mouse cursor, the input method, and the screen-share picker
 - The keyboard backlight
 - Several AI tools (Claude, Pi, Hermes, T3 Code, Herdr)
 
@@ -59,6 +60,7 @@ What gets dropped from an installed theme, and why:
 | --- | --- |
 | Any `.lua` file | A theme's `hyprland.lua` is Lua your compositor runs at login |
 | The terminal configs (`foot.ini`, `ghostty.conf`, `kitty.conf`) | A terminal config names the program your terminal starts |
+| `anarchy.vim`, `anarchy-theme.el`, `mpv.conf`, `imv.conf` | Vim, Emacs, mpv, and imv can run commands from them |
 | `vscode.json` | It names a VSCode extension to install |
 
 Everything else still works exactly as the theme author wrote it: `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, the backgrounds and the previews are all kept. Only what was dropped gets regenerated from `colors.toml` on your machine. So if you're distributing a theme, don't build it around those files.

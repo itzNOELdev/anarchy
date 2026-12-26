@@ -80,11 +80,11 @@ This pins the band rather than a specific access point, so you keep roaming betw
 
 ## How fast is it?
 
-_Trigger > Speed Test > Network_ measures your actual up and down speed with a pair of dials. From the terminal it's `anarchy network speedtest down` or `up`. It measures against Anarchy's own service and counts only its own test transfers, so other downloads running at the same time can slow the result down but aren't added to it. (There's a disk speed test sitting next to it in that menu, if you're benchmarking the other bottleneck.)
+_Trigger > Speed Test > Network_ measures your actual up and down speed with a pair of dials. From the terminal it's `anarchy network speedtest down` or `up`. It measures against Cloudflare's speed test and counts only its own test transfers, so other downloads running at the same time can slow the result down but aren't added to it. (There's a disk speed test sitting next to it in that menu, if you're benchmarking the other bottleneck.)
 
 ## Renaming your computer
 
-Your computer's name is what other machines see on the network and in Tailscale. You picked it during setup, and you change it with _Setup > Network > Hostname_ in the Anarchy menu, or `anarchy setup hostname workshop` in a terminal.
+Your computer's name is what other machines see on the network and in Tailscale. Change it with _Setup > Network > Hostname_ in the Anarchy menu, or `anarchy setup hostname workshop` in a terminal.
 
 A name can use letters, numbers, and hyphens, up to 63 characters, and can't start or end with a hyphen.
 
@@ -126,7 +126,7 @@ Installing it also adds a web app for the Tailscale admin console.
 
 ## Other VPNs
 
-Tailscale and NordVPN have installers under _Install > Service_ (see [commercial apps and services](22-commercial-apps-services.md)). For a VPN your employer or provider hands you as a config file, you use NetworkManager directly from the terminal. The network panel doesn't list VPN connections, so turning them on and off happens there too.
+Tailscale has an installer under _Install > Service_ (see [commercial apps and services](22-commercial-apps-services.md)). For a VPN your employer or provider hands you as a config file, you use NetworkManager directly from the terminal. The network panel doesn't list VPN connections, so turning them on and off happens there too.
 
 **WireGuard** needs nothing installed. With the `.conf` file you were given:
 
@@ -138,10 +138,9 @@ nmcli connection down work
 
 The connection is named after the file. NetworkManager enables automatic connection for the imported tunnel. For a connection you want to start by hand, run `nmcli connection modify work connection.autoconnect no`. Keep the original configuration file private because it contains your private key.
 
-**OpenVPN** needs NetworkManager's plugin first, which isn't preinstalled:
+**OpenVPN** works the same way:
 
 ```
-anarchy pkg add networkmanager-openvpn
 nmcli connection import type openvpn file ~/Downloads/work.ovpn
 nmcli --ask connection up work
 ```

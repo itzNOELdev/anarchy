@@ -10,7 +10,7 @@ You don't have to type your password every time. Anarchy can authenticate you wi
 
 ### Fingerprint authentication
 
-Run _Setup > Security > Fingerprint_ in the Anarchy menu. That opens a full-screen fingerprint that fills in as you touch the sensor. Behind it, Anarchy installs the fingerprint package, collects your print, and verifies it.
+Run _Setup > Security > Fingerprint_ in the Anarchy menu. That opens a full-screen fingerprint that fills in as you touch the sensor. Behind it, Anarchy collects your print and verifies it.
 
 From then on, you can use your fingerprint to unlock from the lock screen (which you can trigger with `Super + Ctrl + L`), enter sudo mode, and authorize system prompts.
 

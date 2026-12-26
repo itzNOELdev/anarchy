@@ -34,6 +34,10 @@ The share mounts under `/run/user/$UID/gvfs/` and can be pinned in Stash. Discon
 
 Right-click a file in Stash (or press `Alt + Enter`) to open it with another application, or change system defaults with `xdg-mime default <desktop-id> <mime-type>`. Your default browser, terminal, and editor are picked under _Setup > Defaults_.
 
+#### Yazi instead of Stash
+
+If you'd rather have your file manager in the terminal, pick [Yazi](https://yazi-rs.github.io/) under _Setup > Defaults > File Manager_ (`anarchy default file-manager yazi`). `Super + Shift + F` follows your choice, and _Remove > File Manager_ brings Stash back.
+
 ### Viewers
 
 imv shows images (`n` and `p` step through the folder, `+` and `-` zoom), mpv plays video and audio (`Space` pauses, arrows seek, `q` quits), and Papers reads PDFs. All three come installed and open from Stash or `xdg-open`; pick other apps with `xdg-mime default`.
@@ -48,7 +52,7 @@ Anarchy Settings (`den`, available as _Settings_ in the menu) gives you a clean 
 
 ## Screenshots and annotation
 
-`Print Screen` (or `Super + Ctrl + Alt + C`) launches Anarchy's capture pipeline with Snare and Satty for region selection, annotation, OCR text extraction (`Super + Ctrl + Print Screen`), and color picking (`Super + Print Screen`). See [screenshots & recording](14-screenshots-recording.md).
+`Print Screen` (or `Super + Ctrl + Alt + C`) opens Snare to pick a region, window or screen and annotate it. Anarchy also has OCR text extraction (`Super + Ctrl + Print Screen`), and a color picker (`Super + Print Screen`). See [screenshots & recording](14-screenshots-recording.md).
 
 ## Sharing and messaging
 

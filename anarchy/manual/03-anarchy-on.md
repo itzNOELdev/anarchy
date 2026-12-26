@@ -4,7 +4,7 @@ Anarchy targets `x86_64` PCs, laptops, and workstations supported by Fedora and 
 
 ## NVIDIA systems
 
-Use the `-nvidia` flavour variants (`anarchy-nvidia`, `anarchy-gx-nvidia`, `anarchy-dx-nvidia`, `anarchy-vx-nvidia`) on systems with NVIDIA GPUs. Kernel drivers and hardware quirks come from the matching Mink OS `-nvidia` base, while Anarchy's NVIDIA overlay supplies the Hyprland session settings and hybrid laptop iGPU guards.
+Use the `-nvidia` flavour variants (the name of any [image](02-getting-started.md#picking-an-image) with `-nvidia` at the end, such as `anarchy-gx-nvidia`) on systems with NVIDIA GPUs. Kernel drivers and hardware quirks come from the matching Mink OS `-nvidia` base, while Anarchy's NVIDIA overlay supplies the Hyprland session settings and hybrid laptop iGPU guards.
 
 ## Virtual machines
 

@@ -1,12 +1,12 @@
 # Browsers
 
-Anarchy ships with [Helium](https://helium.computer/) as the default browser (`brave-origin` is preinstalled alongside it). `Super + Shift + Return` (or `Super + Shift + B`) opens Helium, and `Super + Shift + Alt + B` opens a private window. Web pages and [web apps](19-web-apps.md) follow your Chromium-family managed policies and extensions when running in Chromium-based browsers.
+Anarchy ships with [Helium](https://helium.computer/) as the default browser. `Super + Shift + Return` (or `Super + Shift + B`) opens Helium, and `Super + Shift + Alt + B` opens a private window. Web pages and [web apps](19-web-apps.md) follow your Chromium-family managed policies and extensions when running in Chromium-based browsers.
 
 If you prefer another browser, open _Install > Browser_ in the Anarchy menu (`Super + Space`) to install Chromium, Google Chrome, Edge, Brave, Firefox, [Zen](https://zen-browser.app/), or [Ladybird](https://ladybird.org/) via Flatpak.
 
 ## Making one the default
 
-Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Defaults > Browser_ and pick one (Helium, Brave Origin, Chromium, Google Chrome, Brave, Edge, Firefox, Zen, or Ladybird), or run:
+Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Defaults > Browser_ and pick one (Helium, Chromium, Google Chrome, Brave, Edge, Firefox, Zen, or Ladybird), or run:
 
 ```bash
 anarchy default browser firefox
@@ -16,7 +16,7 @@ Run `anarchy default browser` with no argument to print the current default. Thi
 
 ## Copy URL and Download Video
 
-Helium, Chromium, Edge, Brave, and Brave Origin work with Anarchy's Chromium-family extensions and policies:
+Helium, Chromium, Edge, and Brave work with Anarchy's Chromium-family extensions and policies:
 
 **Copy URL** puts the current tab's address on your clipboard with `Alt + Shift + L` and triggers an Anarchy notification so it lands in [clipboard history](11-unified-clipboard-history.md).
 
@@ -44,4 +44,4 @@ Ladybird is an experimental browser written from scratch, installed via Flatpak 
 
 ## Removing optional browsers
 
-Any browser installed via _Install > Browser_ (Chromium, Google Chrome, Brave, Edge, Firefox, Zen, Ladybird) can be removed under _Remove > Browser_ (`anarchy software remove <id>`). Image-preinstalled Helium and Brave Origin remain part of the base OS image.
+Any browser installed via _Install > Browser_ (Chromium, Google Chrome, Brave, Edge, Firefox, Zen, Ladybird) can be removed under _Remove > Browser_ (`anarchy software remove <id>`). Helium is part of the OS image and stays.

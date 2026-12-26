@@ -39,13 +39,13 @@ An environment comes ready to work in, not just as the bare runtime:
 
 ## Preinstalled CLI tools
 
-Node.js and `playwright-cli` (for agents to drive a browser, using the installed Chromium) come installed as packages, and `anarchy update` keeps them current with the rest of the system. [Hunk](https://github.com/modem-dev/hunk) and the GitHub, Basecamp, Cloudflare and HEY CLIs are a pick away under _Install > CLI_, and [coding agents](32-ai.md) under _Install > AI > CLI_.
+Node.js and `playwright-cli` (for agents to drive a browser) come installed as packages, and `anarchy update` keeps them current with the rest of the system. [Hunk](https://github.com/modem-dev/hunk) and the GitHub and Cloudflare CLIs are a pick away under _Install > CLI_, and [coding agents](32-ai.md) under _Install > AI > CLI_.
 
 ## Docker
 
-[Docker](https://www.docker.com/) hardly needs any introduction. It allows you to run isolated containers, and Anarchy installs everything needed to run it well, including Docker itself and [Docker Compose](https://docs.docker.com/compose/).
+[Docker](https://www.docker.com/) hardly needs any introduction. It allows you to run isolated containers, and the development images (`dx`, `vx` and `ax`) come with it and [Docker Compose](https://docs.docker.com/compose/). Switch to one under _Update > Flavour_.
 
-On the DX and VX images, `docker` runs rootless: your user has its own Docker daemon, so `docker ps` and `docker compose up` need no `sudo` and no password. For a terminal interface, _Install > CLI_ has Lazydocker, which opens on it with `Super + Shift + D`, and Podman TUI for Podman containers.
+`docker` runs rootless: your user has its own Docker daemon, so `docker ps` and `docker compose up` need no `sudo` and no password. For a terminal interface, _Install > CLI_ has Lazydocker, which opens on it with `Super + Shift + D`, and Podman TUI for Podman containers.
 
 The system-wide Docker daemon, which runs as root, is separate, with its own containers and images. Reach it with `sudo`: `sudo docker ps`. By default your user is *not* in the `docker` group, as that group is effectively passwordless root: anything in it can `docker run -v /:/host` and take over the machine, so a single rogue script or dependency running as you would otherwise be one command away from root.
 

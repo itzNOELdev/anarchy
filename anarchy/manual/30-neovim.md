@@ -1,6 +1,6 @@
 # Neovim
 
-[Neovim](https://neovim.io/) is a keyboard-driven text editor that runs in the terminal. It's the default editor on new installs and comes installed with a complete setup, the `anarchy-nvim` package, that's been lovingly tuned to showcase the best of what's possible out of the box. Without you having to write a single line of configuration! It's built on [LazyVim](https://www.lazyvim.org/), a distribution of Neovim plugins and configurations. It's awesome.
+[Neovim](https://neovim.io/) is a keyboard-driven text editor that runs in the terminal. It's the default editor and comes installed with a complete setup, the `anarchy-nvim` package, that's been lovingly tuned to showcase the best of what's possible out of the box. Without you having to write a single line of configuration! It's built on [LazyVim](https://www.lazyvim.org/), a distribution of Neovim plugins and configurations. It's awesome.
 
 Neovim is a modern implementation of [the vi editor](<https://en.wikipedia.org/wiki/Vi_(text_editor)>) created by Bill Joy all the way back in 1976. It's a modal editor where insert mode and command mode are separated, and it's a bit of a superpower once you learn even just a subset of the incredibly deep key command set. But it's also quite the learning curve!
 
@@ -8,7 +8,7 @@ Neovim is a modern implementation of [the vi editor](<https://en.wikipedia.org/w
 
 It's usually easiest to drive Neovim from the terminal by navigating to the directory you wish to work in and typing `n`. The `n` is the alias for `nvim`, which will open the present directory by default. You can open a single file with `n myfile.txt`.
 
-`Super + Shift + N` launches your default editor, which is Neovim on new installs. Pick another under _Setup > Defaults > Editor_.
+`Super + Shift + N` launches your default editor, which is Neovim until you choose another. Pick another under _Setup > Defaults > Editor_.
 
 ## Learning vim
 

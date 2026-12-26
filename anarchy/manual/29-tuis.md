@@ -30,10 +30,6 @@ You start it (or reattach to your existing session) from the app launcher or wit
 
 Anarchy has packaged this as _System > About_ in the Anarchy menu (`Super + Space`).
 
-## Cliamp
-
-[Cliamp](https://www.cliamp.stream/) is a retro terminal music player inspired by Winamp 2.x, complete with built-in radio stations for lo-fi beats. Launch it with `Super + Shift + Alt + M`, or from the Anarchy menu under _Apps_. Press `?` for the full list of keys.
-
 ## What about Wi-Fi and Bluetooth?
 
 You won't find TUIs for Wi-Fi and Bluetooth. Those jobs belong to the panels in [the top bar](09-the-top-bar.md#the-panels). Click the Wi-Fi icon in the top bar (or hit `Super + Ctrl + N`) to see networks and connect, and click the Bluetooth icon (or hit `Super + Ctrl + B`) to pair and connect devices. See [networking](36-networking.md) for more.

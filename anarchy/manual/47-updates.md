@@ -37,7 +37,7 @@ When you need to enter UEFI settings directly, hold `Alt` in the system menu (`S
 
 ### Image flavours
 
-_Update > Image_ switches which Anarchy image you boot. Pick Normal, Gaming (`gx`), Development (`dx`), Virtualization (`vx`), AI (`ai`) or AX (`ax`); Anarchy adds `-nvidia` automatically when it detects an NVIDIA GPU, so you get six choices rather than twelve. Your files and user-installed software stay where they are, but the machine reboots into the new image. From a terminal, run `anarchy update image switch <normal|gx|dx|vx|ai|ax>`, and check the current flavour with `anarchy update image current`.
+_Update > Flavour_ switches which Anarchy image you boot. Pick Standard, Gaming (`gx`), Developer (`dx`), Virt HomeLab (`vx`), Local AI/LLM (`ai`) or HomeLab AI/LLM (`ax`); Anarchy adds `-nvidia` automatically when it detects an NVIDIA GPU, so you get six choices rather than twelve. Your files and user-installed software stay where they are, but the machine reboots into the new image. From a terminal, run `anarchy update image switch <normal|gx|dx|vx|ai|ax>`, and check the current flavour with `anarchy update image current`.
 
 For a pinned dated tag or a custom registry, use `sudo bootc switch <image-ref>` yourself.
 

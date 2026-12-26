@@ -4,9 +4,9 @@ Anarchy is mostly focused on providing free, open source software, but it's not 
 
 ## 1Password
 
-Keeping your passwords in a password manager is a best practice. Doubly so if you're working with a team. And [1Password](https://1password.com/) is a great solution, which also comes with a command line tool for integrating key lookups in scripts.
+Keeping your passwords in a password manager is a best practice. Doubly so if you're working with a team. And [1Password](https://1password.com/) is a great solution.
 
-You start 1Password with `Super + Shift + /`. If it isn't installed yet, that hotkey kicks off the installation first (you can also use _Install > Service > 1Password_ from the Anarchy menu). The installer also brings the 1Password command line tool and sets up the 1Password extension for Chromium; restart your browser to load it.
+Install it with _Install > Service > 1Password_ from the Anarchy menu, then open it from the menu or the apps grid. For your browser, add the 1Password extension from its extension store.
 
 ## Bitwarden
 
@@ -26,7 +26,7 @@ You start 1Password with `Super + Shift + /`. If it isn't installed yet, that ho
 
 ## WeChat
 
-[WeChat](https://www.wechat.com/) is the messaging app most of China runs on, for chatting, calls, and staying in touch with anyone who lives there. Install Tencent's official Linux client with _Install > Service > WeChat_ from the Anarchy menu, then open it from the apps grid or dock. It's only available on x86 computers.
+[WeChat](https://www.wechat.com/) is the messaging app most of China runs on, for chatting, calls, and staying in touch with anyone who lives there. Install Tencent's official Linux client with _Install > Service > WeChat_ from the Anarchy menu, then open it from the apps grid or dock.
 
 ## Dropbox
 
@@ -37,7 +37,3 @@ You start 1Password with `Super + Shift + /`. If it isn't installed yet, that ho
 [Tailscale](https://tailscale.com/) is a mesh VPN: it joins all your computers and servers into one private network, your tailnet, so they can reach each other securely over the internet. To set it up, select _Install > Service > Tailscale_ from the Anarchy menu.
 
 It gets a [panel in the top bar](09-the-top-bar.md#tailscale-and-dropbox), a web app for the admin console, and Taildrop for sending files between your machines. See [networking](36-networking.md).
-
-## NordVPN
-
-[NordVPN](https://nordvpn.com/) is a standard VPN service that lets your internet traffic come out in most regions around the world. To set it up, select _Install > Service > NordVPN_ from the Anarchy menu. After the reboot it asks for, run `nordvpn login` to authenticate.

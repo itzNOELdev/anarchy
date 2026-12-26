@@ -20,7 +20,6 @@ A few things to know about the keys:
 
 - `Right Alt` also starts dictation when used together with another modifier, so use `Left Alt` for hotkeys that need Alt.
 - On keyboard layouts where `Right Alt` is AltGr, including when such a layout is one you switch to, hold it on its own for a moment to dictate. AltGr pressed together with another key still types its character.
-- If you set up dictation before `Alt + Space` became the default, you may still have `F9` for push-to-talk or `Super + Ctrl + X` to toggle dictation. The agents panel also uses `Super + Ctrl + X`. To free those keys for apps and the panel, remove any legacy dictation bindings under _Setup > Keyboard > Keybindings_.
 
 For your own hotkeys and scripts, use `anarchy dictation start`, `anarchy dictation stop`, and `anarchy dictation toggle`. The selected backend handles the recording and transcription.
 

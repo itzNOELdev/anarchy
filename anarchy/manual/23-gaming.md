@@ -1,22 +1,20 @@
 # Gaming
 
-Anarchy isn't just for _pRoDUcTiVItY_, it's also for having fun, and what's more fun than gaming? Thanks to Valve's incredible work on [the Proton compatibility layer](https://en.wikipedia.org/wiki/Proton_(software)), which lets Windows games run on Linux, there are now tens of thousands of playable modern games here. Oh, and did you know that the [Steam Deck](https://store.steampowered.com/steamdeck/) actually runs Arch!
+Anarchy isn't just for _pRoDUcTiVItY_, it's also for having fun, and what's more fun than gaming? Thanks to Valve's incredible work on [the Proton compatibility layer](https://en.wikipedia.org/wiki/Proton_(software)), which lets Windows games run on Linux, there are now tens of thousands of playable modern games here. The [Steam Deck](https://store.steampowered.com/steamdeck/) runs Linux too.
 
 Every gaming installer lives under _Install > Gaming_ in the Anarchy menu (`Super + Space`), and _Remove > Gaming_ undoes any of them. Once installed, you start each one by typing its name there, like any other app.
 
-| Installer | What it's for | Machines |
-| --- | --- | --- |
-| [Steam](#steam) | Your Steam library, with Windows games running through Proton | All |
-| [Battle.net](#battlenet) | Diablo, Starcraft, World of Warcraft | x86 only |
-| [Lutris](#lutris-windows-games) | Windows games from stores like EA and Ubisoft Connect | x86 only |
-| [Heroic Launcher](#heroic-launcher) | Epic Games, GOG and Amazon Prime Gaming | x86 only |
-| [RetroArch](#retroarch) | Emulation of the classic systems | All |
-| [Minecraft](#minecraft) | Minecraft | x86 only |
-| [Xbox Cloud Gaming](#xbox-cloud-gaming) | Cloud streaming from Microsoft | All |
-| [NVIDIA GeForce NOW](#nvidia-geforce-now) | Cloud streaming from NVIDIA | x86 only |
-| [Moonlight](#moonlight-game-streaming-from-a-pc) | Streaming from your own gaming PC | All |
-| [Gaming Tools](#gaming-tools) | MangoHud, Gamescope, and GameMode | All |
-| [Xbox Controllers](#xbox-controllers) | Wired and Bluetooth controllers | All |
+| Installer | What it's for |
+| --- | --- |
+| [Steam](#steam) | Your Steam library, with Windows games running through Proton |
+| [Battle.net](#battlenet) | Diablo, Starcraft, World of Warcraft |
+| [Lutris](#lutris-windows-games) | Windows games from stores like EA and Ubisoft Connect |
+| [Heroic Launcher](#heroic-launcher) | Epic Games, GOG and Amazon Prime Gaming |
+| [RetroArch](#retroarch) | Emulation of the classic systems |
+| [Minecraft](#minecraft) | Minecraft |
+| [Xbox Cloud Gaming](#xbox-cloud-gaming) | Cloud streaming from Microsoft |
+| [NVIDIA GeForce NOW](#nvidia-geforce-now) | Cloud streaming from NVIDIA |
+| [Moonlight](#moonlight-game-streaming-from-a-pc) | Streaming from your own gaming PC |
 
 While a game has focus, the mouse cursor gets out of the way: it hides after a couple of seconds of sitting still, and comes back when you move the mouse. Handy when you play with a controller.
 
@@ -30,7 +28,7 @@ Note that Steam can take 10-20 seconds to start up, and it's not going to provid
 
 ## Battle.net
 
-Install [Battle.net](https://eu.shop.battle.net/en-us) with _Install > Gaming > Battle.net_. This gives you titles like Diablo, Starcraft, and World of Warcraft as a standalone install running under GE-Proton (a community build of Proton), so no Steam, Lutris, or Heroic is needed.
+Install [Battle.net](https://eu.shop.battle.net/en-us) with _Install > Gaming > Battle.net_. This installs [Lutris](#lutris-windows-games) and opens it; install Battle.net from there, and you have titles like Diablo, Starcraft, and World of Warcraft. Removing Battle.net removes Lutris too.
 
 ![StarCraft running through Battle.net](images/gaming-starcraft.webp)
 
@@ -58,17 +56,13 @@ Tournaments aren't available in the Linux beta yet. See [Epic's Linux beta FAQ](
 
 ## RetroArch
 
-Install [RetroArch](https://www.retroarch.com/) with _Install > Gaming > RetroArch_. It comes with the full set of libretro cores (the emulators themselves), so all the classic systems are covered.
-
-RetroArch is fully preconfigured with the beautiful CRT Royale shader for that perfect retro look. Its menu is a pixel-art sunset over a neon grid, drawn in the colors of your current theme, with box art next to each game once you've scanned your ROMs. Switch themes and the menu follows the next time you start RetroArch.
+Install [RetroArch](https://www.retroarch.com/) with _Install > Gaming > RetroArch_. It plays the classic systems through cores, the emulators themselves, which you add from inside RetroArch under _Online Updater > Core Downloader_. Its menu is a pixel-art sunset over a neon grid, drawn in the colors of your current theme, with box art next to each game once you've scanned your ROMs. Switch themes and the menu follows the next time you start RetroArch.
 
 To get going:
 
 1. Drop your BIOS files into `~/Games/bios` and your ROMs into `~/Games/roms`.
 2. Launch RetroArch by pressing `Super + Space` and typing `retro`.
 3. Scan the `~/Games/roms` directory and you're ready to play.
-
-You can also give a favorite game its own entry in the Anarchy menu with _Install > Gaming > RetroArch Game Launcher_, which lets you pick a core and a ROM, and jump straight into the game from `Super + Space`.
 
 ![An arcade game running in RetroArch with a CRT filter](images/gaming-retroarch.webp)
 
@@ -102,17 +96,15 @@ If both machines are wired, the stream feels local. Set native resolution, 120Hz
 
 You can also turn an Anarchy machine into the host by running `anarchy software install sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
 
-## Gaming Tools
+## Gaming tools
 
-Install MangoHud, Gamescope, and GameMode in one go with _Install > Gaming > Gaming Tools_. You use them from a game's launch options in Steam or another launcher:
+MangoHud, Gamescope, and GameMode come with the gaming images (`anarchy-gx` and `anarchy-gx-nvidia`), which you switch to under _Update > Flavour_. You use them from a game's launch options in Steam or another launcher:
 
 | Launch option | What it does |
 | --- | --- |
 | `MANGOHUD=1 %command%` | Shows an overlay with FPS and frame times |
 | `gamemoderun %command%` | Gives the game CPU priority |
 | `gamescope -f -- %command%` | Runs the game full screen in its own small compositor, isolated from the desktop |
-
-Log out and back in after installing so GameMode can apply its priority boosts.
 
 ## Laptops with two GPUs
 

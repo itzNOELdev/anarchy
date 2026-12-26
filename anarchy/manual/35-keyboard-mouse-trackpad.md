@@ -4,7 +4,7 @@ Keyboard layouts and input languages are picked from the Anarchy menu (`Super + 
 
 ## Keyboard layouts
 
-Pick the layouts you type with, such as English and French, under _Setup > Keyboard > Layouts_. The choices are the same ones the installer offered. With more than one, press `Super + I` to cycle through them and `Super + Shift + I` to go back, or use the keyboard indicator that appears on the right of the top bar.
+Pick the layouts you type with, such as English and French, under _Setup > Keyboard > Layouts_. With more than one, press `Super + I` to cycle through them and `Super + Shift + I` to go back, or use the keyboard indicator that appears on the right of the top bar.
 
 ## Tuning keyboard, mouse, and trackpad
 
@@ -71,7 +71,7 @@ hl.config({
 
 The top row of a laptop keyboard sends the media keys (volume, brightness and so on) by default, and holding `Fn` gives F1-F12. `Fn + Esc` locks it the other way round until you press it again.
 
-Most keyboards remember that lock themselves. ASUS laptops and Apple-style keyboards leave it to Linux, which starts them on the media keys at every boot. To have them start on F1-F12 instead, run `anarchy device keyboard toprow fnkeys` (and `anarchy device keyboard toprow mediakeys` to go back). On some laptops it takes effect after a reboot. Apple Silicon Macs keep their own setting.
+Most keyboards remember that lock themselves. ASUS laptops and Apple-style keyboards leave it to Linux, which starts them on the media keys at every boot. To have them start on F1-F12 instead, run `anarchy device keyboard toprow fnkeys` (and `anarchy device keyboard toprow mediakeys` to go back). On some laptops it takes effect after a reboot.
 
 ## Trackpad gestures
 
@@ -102,18 +102,17 @@ These languages are typed through an input method: you type sounds or strokes on
 
 ### Setting it up
 
-At install, select Japanese, Korean, Chinese (Simplified, Pinyin), Taiwan (Zhuyin), or Hong Kong (Cangjie) when the installer asks for your keyboard. Anarchy configures the keyboard and the matching input method automatically, including during offline first-boot setup.
+Add or remove input methods under _Setup > Keyboard > Input Methods_:
 
-| Installer choice | Input method |
+| Language | Input method |
 | --- | --- |
 | Japanese | Mozc |
-| Japanese (US keyboard) | Mozc with a US keyboard layout |
 | Korean | Standard two-set Hangul |
 | Chinese (Simplified, Pinyin) | Pinyin |
 | Taiwan (Zhuyin) | Chewing, in its standard Zhuyin arrangement |
 | Hong Kong (Cangjie) | Cangjie, with Hong Kong character forms |
 
-After install, add or remove input methods under _Setup > Keyboard > Input Methods_. Like _Layouts_, the picker opens inside the Anarchy menu with your current selections checked. Click or press `Enter` to toggle a choice, and each change applies immediately. Deselecting an input method removes it from the cycle without uninstalling it, and the keyboard layout remains available.
+Like _Layouts_, the picker opens inside the Anarchy menu with your current selections checked. Click or press `Enter` to toggle a choice, and each change applies immediately. Deselecting an input method removes it from the cycle without uninstalling it, and the keyboard layout remains available.
 
 Selecting an input language changes only what you type, not the desktop's language or your region formats.
 
@@ -139,11 +138,11 @@ To pick between Japanese character choices, switch to Japanese, type a word such
 
 ### Good to know
 
-- Hangul, Zhuyin, and Cangjie keys stay in their standard positions even when you type Latin letters with Dvorak, Colemak, or AZERTY. If yours don't, because you added Hangul or Chewing on an older version of Anarchy, deselect and reselect it under _Setup > Keyboard > Input Methods_ to move its keys there. Anarchy leaves an engine you already type with alone.
+- Hangul, Zhuyin, and Cangjie keys stay in their standard positions even when you type Latin letters with Dvorak, Colemak, or AZERTY.
 - `Ctrl + Space` stays available for Tmux and Herdr, and `Shift + CapsLock` stays the compose key.
 - `Super + I` works alongside any Fcitx switching keys you already use, and your custom switching keys are preserved. You can override the hotkey under _Setup > Keyboard > Keybindings_.
 - Quick, Boshiamy, and Array come in the same package as Cangjie and appear in the _Input Methods_ picker.
-- Input methods and the compose key both run on the [Fcitx5](https://fcitx-im.org/) service already running in every session. For alternative engine layouts or keys, install its settings tool with `anarchy pkg add fcitx5-configtool` and launch it from a terminal.
+- Input methods and the compose key both run on the [Fcitx5](https://fcitx-im.org/) service already running in every session. Its settings are the files in `~/.config/fcitx5/`.
 
 ### From the terminal
 

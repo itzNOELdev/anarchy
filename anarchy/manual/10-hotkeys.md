@@ -11,14 +11,14 @@ Every hotkey sits on a plane, set by its modifiers, and each plane has one job. 
 | Plane | What lives there | Examples |
 | --- | --- | --- |
 | `Super + key` | The system: windows, workspaces, layouts, and core menus | `Super + Space` Anarchy menu, `Super + W` close window, `Super + F` full screen |
-| `Super + Shift + key` | Apps | `Super + Shift + B` browser, `Super + Shift + E` email, `Super + Shift + N` editor |
+| `Super + Shift + key` | Apps | `Super + Shift + B` browser, `Super + Shift + F` file manager, `Super + Shift + N` editor |
 | `Super + Ctrl + key` | Panels and system menus | `Super + Ctrl + A` audio, `Super + Ctrl + N` network, `Super + Ctrl + C` capture menu |
 | `Super + Ctrl + Alt + key` | Quick actions and notices | `Super + Ctrl + Alt + T` show time, `Super + Ctrl + Alt + B` battery, `Super + Ctrl + Alt + C` screenshot |
 
 Adding `Alt` to a hotkey gives you a variant of the same thing, never something unrelated:
 
 - `Super + Shift + B` opens the browser; `Super + Shift + Alt + B` opens a private window
-- `Super + Shift + E` opens email; `Super + Shift + Alt + E` starts a new one
+- `Super + Shift + F` opens the file manager; `Super + Shift + Alt + F` opens it in the terminal's folder
 - `Super + F` goes full screen; `Super + Alt + F` goes full width
 - `Super + Ctrl + C` opens the capture menu; `Super + Ctrl + Alt + C` skips the menu and takes a screenshot
 
@@ -121,7 +121,7 @@ On a touchpad, three- and four-finger swipes switch workspaces, move windows, an
 | `Super + Alt + Home` | Save window width |
 | `Super + Home` | Restore saved window width |
 
-Resizing uses the two keys right of 0, whatever your keyboard prints on them: `-` and `=` on US keyboards, `+` and `´` on Danish and Swedish, `+` and `\` on Norwegian, `ß` and `´` on German, `'` and `¡` on Spanish, and `-` and `^` on Japanese (JIS). `Super + K` lists them as your keyboard prints them. On JIS, `Super + ^` is `Super + Equal`, while `Super + Shift + -` (which types `=`) is `Super + Shift + Minus`. Monitor scaling and the password manager use `/`; on layouts that type `/` only with Shift, as most European ones do, they use the key left of right Shift instead (`-` on Danish and German).
+Resizing uses the two keys right of 0, whatever your keyboard prints on them: `-` and `=` on US keyboards, `+` and `´` on Danish and Swedish, `+` and `\` on Norwegian, `ß` and `´` on German, `'` and `¡` on Spanish, and `-` and `^` on Japanese (JIS). `Super + K` lists them as your keyboard prints them. On JIS, `Super + ^` is `Super + Equal`, while `Super + Shift + -` (which types `=`) is `Super + Shift + Minus`. Monitor scaling uses `/`; on layouts that type `/` only with Shift, as most European ones do, it uses the key left of right Shift instead (`-` on Danish and German).
 
 ### Window groups
 
@@ -354,7 +354,7 @@ These functions must be run inside a Tmux session. See [Tmux layout functions](2
 
 ## Ghostty Terminal
 
-Ghostty is one of the [terminals](25-terminal.md) you can install using _Install > Terminal_ in the Anarchy menu.
+Ghostty is the default [terminal](25-terminal.md).
 
 | Hotkey                  | Function              |
 | ----------------------- | --------------------- |
