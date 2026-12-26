@@ -220,7 +220,7 @@ pass "a theme is set by the name anarchy-theme-list shows"
 # generates. Every generated theme file is either denied to an installed theme or
 # recorded here as carrying colour, so a new template fails until it is placed.
 denied=(alacritty.toml anarchy-theme.el anarchy.vim foot.ini ghostty.conf hyprland.lua kitty.conf neovim.lua vscode.json)
-colour_only=(btop.theme chromium.theme claude.json fcitx5-theme.conf firefox.css gtk3.css gtk4.css helix.toml herdr-app.json hermes.yaml keyboard.rgb lure.css obs.ovt obsidian.css pi.json qtengine.colors shell.toml sublime.tmTheme t3code.css t3code.json vscode-theme.json yazi.toml zed.json zen.css)
+colour_only=(btop.theme chromium.theme claude.json fcitx5-theme.conf firefox.css gtk3.css gtk4.css helix.toml heroic.css herdr-app.json hermes.yaml keyboard.rgb lure.css obs.ovt obsidian.css pi.json qtengine.colors shell.toml sublime.tmTheme t3code.css t3code.json vscode-theme.json yazi.toml zed.json zen.css)
 
 for tpl in "$ROOT"/default/themed/*.tpl; do
   generated=$(basename "$tpl" .tpl)

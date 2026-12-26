@@ -596,6 +596,7 @@ other_theme_commands=(
   anarchy-theme-set-zed
   anarchy-theme-set-obsidian
   anarchy-theme-set-obs
+  anarchy-theme-set-heroic
   anarchy-theme-set-retroarch
   anarchy-theme-set-keyboard
   anarchy-theme-set-fcitx5

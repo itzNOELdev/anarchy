@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# anarchy:summary=Sync Anarchy theme to the Heroic launcher
+# anarchy:hidden=true
+
+set -euo pipefail
+
+GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/heroic.css"
+CONFIG_DIR="$HOME/.var/app/com.heroicgameslauncher.hgl/config/heroic"
+
+[[ -f $GENERATED_THEME ]] || exit 0
+flatpak info com.heroicgameslauncher.hgl >/dev/null 2>&1 || exit 0
+
+# Write <filter>'s result over a JSON file, starting it if it isn't there.
+edit_json() {
+  local file="$1" result
+  shift
+
+  mkdir -p "${file%/*}"
+  [[ -s $file ]] || printf '{}\n' >"$file"
+  result=$(jq "$@" "$file")
+  printf '%s\n' "$result" >"$file"
+}
+
+# Heroic lists the .css files of one folder the user names as themes, and reads
+# the chosen one when it starts. A folder or a theme of the user's own stays.
+settings="$CONFIG_DIR/config.json"
+themes_dir=$(jq -r '.defaultSettings.customThemesPath // empty' "$settings" 2>/dev/null || true)
+if [[ -z $themes_dir ]]; then
+  themes_dir="$CONFIG_DIR/themes"
+  edit_json "$settings" --arg dir "$themes_dir" '.version //= "v0" | .defaultSettings.customThemesPath = $dir'
+fi
+
+mkdir -p "$themes_dir"
+cat "$GENERATED_THEME" >"$themes_dir/Anarchy.css"
+if [[ -z $(jq -r '.theme // empty' "$CONFIG_DIR/store/config.json" 2>/dev/null || true) ]]; then
+  edit_json "$CONFIG_DIR/store/config.json" '.theme = "Anarchy.css"'
+fi

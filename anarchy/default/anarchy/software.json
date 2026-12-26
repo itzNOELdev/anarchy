@@ -757,6 +757,7 @@
     "name": "Heroic Launcher",
     "manager": "flatpak",
     "ref": "com.heroicgameslauncher.hgl",
+    "setup": ["anarchy-theme-set-heroic"],
     "scope": "user",
     "operations": ["install", "remove", "update"]
   },
