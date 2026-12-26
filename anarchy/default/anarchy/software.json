@@ -841,6 +841,7 @@
     "name": "Kdenlive",
     "manager": "flatpak",
     "ref": "org.kde.kdenlive",
+    "setup": ["anarchy-theme-set-qt"],
     "scope": "user",
     "operations": [
       "install",

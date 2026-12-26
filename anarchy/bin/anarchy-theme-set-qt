@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# anarchy:summary=Apply the current theme's icon theme to Qt apps
+# anarchy:summary=Apply the current theme to Qt apps: icons, and the colors of the ones in Flatpaks
 # anarchy:hidden=true
 
 set -euo pipefail
@@ -9,8 +9,55 @@ set -euo pipefail
 # theme from its config. Only that key is written, so the rest of the file stays
 # the user's, and the write is what makes running Qt apps reload their icons.
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qtengine/config.json"
+COLORS="$HOME/.local/state/anarchy/current/theme/qtengine.colors"
+KDEGLOBALS="${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals"
+FLATPAK_OVERRIDES="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global"
+FLATPAK_LOCK="${XDG_RUNTIME_DIR:-/tmp}/anarchy-flatpak-override.lock"
+KDENLIVE_DIR="$HOME/.var/app/org.kde.kdenlive"
 
-[[ -f $CONFIG ]] || exit 0
+# Flatpak apps can't load qtengine. KDE's runtime has Breeze and KDE's own
+# platform theme, and lets every app on it read kdeglobals, so those apps get the
+# colors, the style and the icons from there when they start. Open ones keep
+# their colors until then: KDE's signal to reload them crashes some apps.
+write_kdeglobals() {
+  local icon_theme="$1" config rest
+
+  # The rest of the file is the user's: only the color groups and the keys
+  # that name the scheme and the icons are replaced.
+  rest=$(awk '
+    /^\[/ { group = $0; skip = /^\[Color(s|Effects):/ }
+    skip { next }
+    group == "[General]" && /^(ColorScheme|Name)=/ { next }
+    group == "[KDE]" && /^(contrast=|widgetStyle=Breeze$)/ { next }
+    group == "[Icons]" && /^Theme=/ { next }
+    /^(#|$)/ { next }
+    /^\[/ { header = $0; next }
+    header != "" { print (printed++ ? "\n" : "") header; header = "" }
+    { print }
+  ' "$KDEGLOBALS" 2>/dev/null || true)
+
+  config="$rest"$'\n\n'"$(grep -v '^#' "$COLORS")"$'\n\n[Icons]\nTheme='"$icon_theme"
+  if ! grep -q '^widgetStyle=' <<<"$rest"; then
+    config+=$'\n\n[KDE]\nwidgetStyle=Breeze'
+  fi
+  if [[ $(cat "$KDEGLOBALS" 2>/dev/null) != "$config" ]]; then
+    printf '%s\n' "$config" >"$KDEGLOBALS"
+  fi
+
+  # An override that names the variable already is the user's.
+  if ! grep -qsF "QT_QPA_PLATFORMTHEME" "$FLATPAK_OVERRIDES"; then
+    # The commands of a theme switch run together, and flatpak loses one's change
+    # to this file when another writes it at the same time.
+    flock "$FLATPAK_LOCK" flatpak override --user --env=QT_QPA_PLATFORMTHEME=kde
+  fi
+
+  # Kdenlive chooses Breeze Dark for itself on its first run, and looks for a
+  # scheme of that name in its own folder before KDE's.
+  if [[ -d $KDENLIVE_DIR ]] || flatpak info org.kde.kdenlive >/dev/null 2>&1; then
+    mkdir -p "$KDENLIVE_DIR/data/color-schemes"
+    cat "$COLORS" >"$KDENLIVE_DIR/data/color-schemes/BreezeDark.colors"
+  fi
+}
 
 # KDE's apps ask for icons Adwaita doesn't have, and get Breeze's instead without
 # the recolouring that comes with choosing Breeze: near-black on a dark window.
@@ -20,6 +67,12 @@ if [[ $(anarchy-theme-color mode 2>/dev/null) == "light" ]]; then
 else
   icon_theme="breeze-dark"
 fi
+
+if [[ -f $COLORS ]]; then
+  write_kdeglobals "$icon_theme"
+fi
+
+[[ -f $CONFIG ]] || exit 0
 
 if [[ $(jq -r '.theme.iconTheme // empty' "$CONFIG") == "$icon_theme" ]]; then
   exit 0
