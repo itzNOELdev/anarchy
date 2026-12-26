@@ -1318,9 +1318,6 @@ Item {
     function onAppsChanged() {
       if (root.providersLoaded["apps"]) root.mergeAppRows()
     }
-    function onRemovalNeedsTerminal() {
-      if (root.opened) root.cancel()
-    }
   }
 
   // The JSONC sources are watched so live edits to the default file (or the

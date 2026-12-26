@@ -183,9 +183,6 @@ Item {
       if (root.opened) root.refresh()
       else root.appsStale = true
     }
-    function onRemovalNeedsTerminal() {
-      if (root.opened) root.close()
-    }
   }
 
   OverlayWindow {

@@ -182,3 +182,10 @@ pass "a removal keeps the data, with a button that deletes it"
 "$ROOT/bin/anarchy-software-progress" --terminal remove blender
 [[ $(<"$TEST_LOG.terminal") == "anarchy-software remove blender" ]] || fail "--terminal opens a terminal"
 pass "--terminal runs anything in a terminal"
+
+: >"$TEST_LOG"
+follow_op remove org.example.Mine "My App"
+[[ $(<"$TEST_LOG.ran") == "remove org.example.Mine" && $(tail -n 1 "$TEST_LOG") == *"remove.done My App|"*"|delete-data|org.example.Mine|My App|" ]] ||
+  fail "a Flatpak outside the catalog is removed by its app id" "$(tail -n 1 "$TEST_LOG")"
+! follow_op install org.example.Mine 2>/dev/null || fail "only the catalog installs"
+pass "a Flatpak outside the catalog is removed under the name it is given"

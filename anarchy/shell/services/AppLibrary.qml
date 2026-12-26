@@ -64,7 +64,6 @@ Item {
   // Emitted when removing an entry has to open a terminal (a package
   // uninstall asking for a password), so an open launcher can step aside.
   // Other removals happen in place and the entry just drops out of the list.
-  signal removalNeedsTerminal()
 
   function entryName(entry) {
     return AppSearch.entryName(entry)
@@ -189,9 +188,6 @@ Item {
     id: removal
 
     Process {
-      stdout: SplitParser {
-        onRead: function(line) { if (line === "terminal") root.removalNeedsTerminal() }
-      }
       onExited: destroy()
     }
   }

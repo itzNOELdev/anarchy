@@ -5,7 +5,7 @@
 # anarchy:subcommand=status <id> — Show installation status for a software entry
 # anarchy:subcommand=installed <id>... — Print which of the given software entries are installed
 # anarchy:subcommand=install <id> — Install a software entry through its supported route
-# anarchy:subcommand=remove <id> — Remove a software entry while keeping user data
+# anarchy:subcommand=remove <id> — Remove a software entry, or any Flatpak by its app id, while keeping user data
 # anarchy:subcommand=data <id> — Print the folders a removed software entry left behind
 # anarchy:subcommand=delete-data <id> — Delete the folders a removed software entry left behind
 
@@ -44,10 +44,26 @@ require_catalog() {
   fi
 }
 
+# A Flatpak the user installed themselves goes by its app id, and is only ever
+# removed: the launcher offers that for any app.
+flatpak_id_pattern='^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+){2,}$'
+
+flatpak_entry() {
+  ENTRY_ID=$1 ENTRY_NAME=$1 ENTRY_MANAGER=flatpak ENTRY_REF=$1 ENTRY_SCOPE=user
+  ENTRY_OPS=remove ENTRY_REQUIRES="" ENTRY_AGENT=false ENTRY_REMOTE=flathub
+  if ! flatpak info --user "$1" >/dev/null 2>&1 && flatpak info --system "$1" >/dev/null 2>&1; then
+    ENTRY_SCOPE=system
+  fi
+}
+
 lookup_entry() {
   local id=$1 line
   require_catalog || return 1
   line=$(jq -er --arg id "$id" ".[] | select(.id == \$id) | $entry_fields" "$catalog") || {
+    if [[ ${op:-} =~ ^(remove|data|delete-data)$ && $id =~ $flatpak_id_pattern ]]; then
+      flatpak_entry "$id"
+      return
+    fi
     echo "anarchy-software: unknown software id '$id'" >&2
     return 1
   }

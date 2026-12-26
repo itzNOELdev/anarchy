@@ -35,7 +35,6 @@ ShellRoot {
   QtObject {
     id: fakeLibrary
     signal appsChanged()
-    signal removalNeedsTerminal()
     readonly property var entries: ["alpha", "beta", "gamma", "delta"]
       .concat(Array.from({ length: 56 }, function(_, i) { return "app-" + i }))
       .map(function(id) { return { id: id, name: id, icon: "" } })

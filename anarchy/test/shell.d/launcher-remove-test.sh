@@ -22,7 +22,7 @@ SCRIPT
 
 write_fake_command anarchy-webapp-remove web
 write_fake_command anarchy-tui-remove tui
-write_fake_command anarchy-launch-floating-terminal-with-presentation terminal
+write_fake_command anarchy-software-progress software
 
 cat >"$tmp_dir/bin/anarchy-notification-send" <<'SCRIPT'
 #!/bin/bash
@@ -105,15 +105,8 @@ if "$ROOT/bin/anarchy-remove-launcher-entry" native.desktop Native >/dev/null 2>
   fail "launcher remove refuses image-owned RPM packages"
 fi
 pass "launcher remove refuses image-owned RPM packages"
-flatpak_output="$("$ROOT/bin/anarchy-remove-launcher-entry" com.example.App.desktop "Example App")"
-aliens_output="$("$ROOT/bin/anarchy-remove-launcher-entry" aliens.desktop Aliens)"
-
-# The uninstall terminal is left running on its own, so its log line lands
-# after the command returns.
-for _ in {1..50}; do
-  grep -q '^terminal:' "$TEST_LOG" && break
-  sleep 0.1
-done
+"$ROOT/bin/anarchy-remove-launcher-entry" com.example.App.desktop "Example App"
+"$ROOT/bin/anarchy-remove-launcher-entry" aliens.desktop Aliens
 
 mapfile -t lines <"$TEST_LOG"
 
@@ -123,14 +116,8 @@ pass "launcher remove routes web apps by desktop name"
 [[ ${lines[1]} == "tui:false:Docker" ]] || fail "launcher remove routes TUIs by desktop name" "${lines[1]}"
 pass "launcher remove routes TUIs by desktop name"
 
-[[ ${lines[2]} == "terminal::flatpak uninstall com.example.App" ]] || fail "launcher remove opens flatpak uninstall flow" "${lines[2]}"
-pass "launcher remove opens flatpak uninstall flow"
-
-[[ $flatpak_output == "terminal" ]] || fail "launcher remove announces a flatpak uninstall that needs a terminal" "$flatpak_output"
-pass "launcher remove announces a flatpak uninstall that needs a terminal"
-
-[[ -z $aliens_output ]] || fail "launcher remove deletes user-owned desktop files without a terminal" "$aliens_output"
-pass "launcher remove deletes user-owned desktop files without a terminal"
+[[ ${lines[2]} == "software::remove com.example.App Example App" ]] || fail "launcher remove takes a Flatpak off in the background" "${lines[2]}"
+pass "launcher remove takes a Flatpak off in the background"
 
 [[ ! -e $tmp_dir/data/applications/aliens.desktop ]] || fail "launcher remove deletes user-owned desktop files"
 pass "launcher remove deletes user-owned desktop files"

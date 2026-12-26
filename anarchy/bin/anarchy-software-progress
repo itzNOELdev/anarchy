@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 
 # anarchy:summary=Install or remove software in the background and show its progress in a notification
-# anarchy:args=[--terminal] <install|remove|delete-data> <software-id>
+# anarchy:args=[--terminal] <install|remove|delete-data> <software-id|flatpak-app-id> [name]
 # anarchy:examples=anarchy software progress install blender | anarchy software progress remove blender
 # anarchy:hidden=true
 
@@ -253,12 +253,17 @@ def state_dir() -> str:
     return path
 
 
-def catalog_entry(software_id: str) -> dict:
+def catalog_entry(software_id: str, name: str) -> dict:
     path = os.environ.get("ANARCHY_SOFTWARE_CATALOG") or os.path.join(
         os.environ["ANARCHY_PATH"], "default/anarchy/software.json"
     )
     with open(path, encoding="utf-8") as file:
-        return next((entry for entry in json.load(file) if entry["id"] == software_id), {})
+        found = next((entry for entry in json.load(file) if entry["id"] == software_id), {})
+    # A Flatpak the user installed themselves is known by its app id alone, and
+    # the launcher says its name.
+    if not found and software_id.count(".") >= 2:
+        found = {"id": software_id, "name": name or software_id, "manager": "flatpak", "ref": software_id}
+    return found
 
 
 def leftover_data(software_id: str) -> tuple[str, str] | None:
@@ -352,13 +357,13 @@ def main() -> int:
     in_terminal = args[:1] == ["--terminal"]
     if in_terminal:
         args = args[1:]
-    if len(args) != 2 or args[0] not in TITLES or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args[1]):
-        print("Usage: anarchy-software-progress [--terminal] <install|remove|delete-data> <software-id>", file=sys.stderr)
+    if len(args) not in (2, 3) or args[0] not in TITLES or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", args[1]):
+        print("Usage: anarchy-software-progress [--terminal] <install|remove|delete-data> <software-id|flatpak-app-id> [name]", file=sys.stderr)
         return 2
-    operation, software_id = args
+    operation, software_id, *given_name = args
     removing = operation != "install"
-    entry = catalog_entry(software_id)
-    if not entry:
+    entry = catalog_entry(software_id, *(given_name or [""]))
+    if not entry or (operation == "install" and "." in software_id):
         print(f"anarchy-software-progress: unknown software id '{software_id}'", file=sys.stderr)
         return 1
     name = entry.get("name", software_id)
@@ -373,7 +378,7 @@ def main() -> int:
         if in_terminal or (entry.get("terminal") and not removing):
             os.execvp(terminal[0], terminal)
         # In a scope of its own, so it outlives the shell that started it.
-        launch = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--", self_path, "--foreground", operation, software_id]
+        launch = ["setsid", "uwsm-app", "-p", "OOMPolicy=continue", "--", self_path, "--foreground", operation, software_id, *given_name]
         os.execvp(launch[0], launch)
 
     # One for each run, so a failure's card keeps the log it links to.
@@ -414,7 +419,7 @@ def main() -> int:
             size = leftover_data(software_id) if operation == "remove" else None
             offer = [
                 "--sticky", "--body-text", tr("remove.dataLeft", *size),
-                "--action", tr("remove.deleteData"), self_path, "delete-data", software_id,
+                "--action", tr("remove.deleteData"), self_path, "delete-data", software_id, *given_name,
             ] if size else []
             toast.show("-g", GLYPH_DONE, tr(DONE[operation], name), *offer)
             return 0
@@ -431,7 +436,7 @@ def main() -> int:
     else:
         toast.show(
             "--sticky", "-g", GLYPH_FAILED, tr(FAILED[operation], name), "--body-text", reason[:300],
-            "--action", tr("install.retry"), self_path, operation, software_id,
+            "--action", tr("install.retry"), self_path, operation, software_id, *given_name,
             "--action", tr("install.log"), "anarchy-launch-tui", "--title=" + name, "less", "+G", log_path,
             "--action", tr("install.terminal"), *terminal,
         )

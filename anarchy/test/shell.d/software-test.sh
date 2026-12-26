@@ -235,6 +235,21 @@ test_password_prompt_closed_keeps_app() {
   pass "test_password_prompt_closed_keeps_app"
 }
 
+test_remove_any_flatpak() {
+  local status=0
+  for scope in user system; do
+    : >"$calls_log"
+    ANARCHY_TEST_FLATPAK_INSTALLED="--$scope:org.example.Mine" PATH="$fake_bin:$ROOT/bin:$bare_bin" \
+      anarchy-software remove org.example.Mine >/dev/null
+    grep -Fxq "flatpak:uninstall --$scope -y org.example.Mine" "$calls_log" ||
+      fail "test_remove_any_flatpak: removed from where it is installed" "$(cat "$calls_log")"
+  done
+  : >"$calls_log"
+  PATH="$fake_bin:$ROOT/bin:$bare_bin" anarchy-software install org.example.Mine >/dev/null 2>&1 || status=$?
+  (( status == 1 )) && ! grep -q install "$calls_log" || fail "test_remove_any_flatpak: only the catalog installs" "$status"
+  pass "test_remove_any_flatpak"
+}
+
 test_delete_data() {
   local apps="$fake_home/.var/app" status=0
   mkdir -p "$apps/app.zen_browser.zen" "$apps/com.openai.ChatGPT"
@@ -449,6 +464,7 @@ test_mise_respects_pins
 test_mise_status_requires_output
 test_mise_multiple_tools
 test_password_prompt_closed_keeps_app
+test_remove_any_flatpak
 test_delete_data
 test_unsupported_remove_exits_2
 test_missing_manager_exits_3
