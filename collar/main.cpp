@@ -178,6 +178,19 @@ int newAnarchyFloatingLuaButton(lua_State *L) {
   return 0;
 }
 
+// Called once the icon set, its colors or the apps matched to it have changed.
+int refreshAnarchyFloatingIcons(lua_State *L) {
+  if (!g_pAnarchyFloatingGlobalState)
+    return 0;
+
+  anarchyAppCacheInvalidate();
+  for (auto &b : g_pAnarchyFloatingGlobalState->bars) {
+    if (const auto bar = b.lock())
+      bar->onIconsChanged();
+  }
+  return 0;
+}
+
 static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
   if (g_pAnarchyFloatingGlobalState) {
     exitAnarchyFloating();
@@ -274,6 +287,8 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
 
   if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "add_button", ::newAnarchyFloatingLuaButton))
     throw std::runtime_error("[hb] Failed to register hyprbars.add_button");
+  if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "refresh_icons", ::refreshAnarchyFloatingIcons))
+    throw std::runtime_error("[hb] Failed to register hyprbars.refresh_icons");
 
   g_pAnarchyFloatingGlobalState = std::move(state);
   g_pAnarchyFloatingGlobalState->nobarRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:no_bar");

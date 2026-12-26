@@ -18,10 +18,16 @@ namespace {
     bool        noDisplay = false;
   };
 
+  struct SIcon {
+    std::string file;
+    bool        matched = false;
+  };
+
   constexpr size_t                             kMaxResolvedCache = 1024;
   std::vector<SEntry>                          g_entries;
   std::unordered_map<std::string, std::string> g_resolved;
-  std::unordered_map<std::string, std::string> g_resolvedIcons;
+  std::unordered_map<std::string, SIcon>       g_resolvedIcons;
+  std::optional<IconMatch::SWanted>            g_match;
   std::vector<fs::file_time_type>              g_stamps;
   std::chrono::steady_clock::time_point        g_lastCheck;
   bool                                         g_loaded = false;
@@ -195,6 +201,8 @@ namespace {
     auto       times = stamps(dirs);
     if (!g_loaded || times != g_stamps) {
       load(dirs);
+      const char* home = std::getenv("HOME");
+      g_match          = IconMatch::readWanted(std::string(home ? home : "") + "/.local/state/anarchy/current/icons.match");
       g_stamps = std::move(times);
       g_loaded = true;
     }
@@ -253,16 +261,22 @@ std::string anarchyAppName(const std::string& windowClass) {
   return name;
 }
 
-std::string anarchyAppIcon(const std::string& windowClass) {
-  if (windowClass.empty())
-    return "";
+namespace {
+  // Whether the icon set in use drew this file, which is then one of the links
+  // it keeps in the user's icon theme.
+  bool drawnBySet(const fs::path& file) {
+    const auto user = dataDirs("icons/hicolor/scalable/apps");
+    return !user.empty() && file.parent_path() == user.front() && g_match->drawn.contains(file.stem().string());
+  }
+}
 
+static const SIcon& appIcon(const std::string& windowClass) {
   refresh();
   if (const auto cached = g_resolvedIcons.find(windowClass); cached != g_resolvedIcons.end())
     return cached->second;
 
-  const auto  entry = entryFor(windowClass);
-  std::string file  = entry ? entryIconFile(*entry) : "";
+  const SEntry* entry = entryFor(windowClass);
+  std::string   file  = entry ? entryIconFile(*entry) : "";
   // A window no entry claims may still have an icon named after its class.
   if (file.empty())
     file = iconFile(windowClass);
@@ -270,8 +284,8 @@ std::string anarchyAppIcon(const std::string& windowClass) {
   // nvim); Anarchy's own windows fall back to the anarchy icon.
   if (file.empty() && windowClass.starts_with("org.anarchy.")) {
     const auto suffix = windowClass.substr(12);
-    const auto sub    = entryFor(suffix);
-    file              = sub ? entryIconFile(*sub) : "";
+    entry             = entryFor(suffix);
+    file              = entry ? entryIconFile(*entry) : "";
     if (file.empty())
       file = iconFile(suffix);
     if (file.empty())
@@ -282,6 +296,14 @@ std::string anarchyAppIcon(const std::string& windowClass) {
 
   if (g_resolvedIcons.size() >= kMaxResolvedCache)
     g_resolvedIcons.clear();
-  g_resolvedIcons[windowClass] = file;
-  return file;
+  const bool matched = g_match && entry && !file.empty() && !g_match->skipped.contains(entry->id) && !drawnBySet(file);
+  return g_resolvedIcons[windowClass] = SIcon{.file = file, .matched = matched};
+}
+
+std::string anarchyAppIcon(const std::string& windowClass) {
+  return windowClass.empty() ? "" : appIcon(windowClass).file;
+}
+
+const IconMatch::STheme* anarchyAppIconTheme(const std::string& windowClass) {
+  return !windowClass.empty() && appIcon(windowClass).matched && g_match ? &g_match->theme : nullptr;
 }

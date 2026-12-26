@@ -50,6 +50,7 @@ public:
 
   void updateRules();
   void onConfigReloaded();
+  void onIconsChanged();
 
   WP<CAnarchyFloatingHyprBar> m_self;
 
@@ -67,6 +68,8 @@ private:
   // monitor scale as for the title. A file that would not load keeps an empty
   // texture, so it is tried once.
   std::string m_szIcon;
+  // The window class it was found for.
+  std::string m_szIconClass;
   std::map<int, SP<Render::ITexture>> m_iconTexByScale;
 
   bool m_bWindowSizeChanged = false;

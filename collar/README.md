@@ -58,6 +58,10 @@ The value is an icon name or an absolute path, as `Icon` is. When it names nothi
 
 A titlebar sits over the window's top border, and Hyprland measures the band it resizes from out of the window's content, so that band lands under the titlebar, where a press drags the window instead. With `general:resize_on_border` on, the titlebar takes over the top edge itself: a press in the band from the titlebar's top 4 pixels out over the border and `general:extend_border_grab_area` resizes the window from its top, or from a top corner past either end. Hyprland doesn't point that band out either, so the titlebar shows the resize cursor over it.
 
+On Anarchy an icon may be drawn in the theme's colors, for an app the icon set in use has no drawing for. `anarchy icons match` decides that, and writes what to match to `~/.local/state/anarchy/current/icons.match`: the theme's colors, the icons the set draws itself, and the apps left alone. The plugin has no setting of its own; it reads that file, and draws every icon as it is when the file is empty, missing or unreadable. The recoloring is in `iconMatch.cpp`, on the CPU and in memory, about 3 ms for an icon each time its colors change. It is the same as the shell's shader, and `anarchy/test/shell.d/icon-match-test.sh` holds the two together.
+
+`hl.plugin.hyprbars.refresh_icons()` reads the icons and that file again and redraws the titlebars. Nothing is watched or polled: `anarchy-icons-match` and the icon and theme switches call it.
+
 ## Drawn button icons
 
 A button's `icon` is text, drawn in whichever font has the glyph, so a row of them never quite shares a box, a baseline or a stroke. A button may name a `shape` instead, which the plugin draws itself: `minimize`, `maximize`, `tile` or `close`.

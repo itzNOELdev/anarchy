@@ -520,6 +520,74 @@ float CAnarchyFloatingHyprBar::iconSpace() {
   return SIZE > 0 ? SIZE + std::round(g_pAnarchyFloatingGlobalState->config.barPadding->value() * 0.6) : 0;
 }
 
+// An image as cairo has it, scaled to fit a square of `size` pixels. One that
+// isn't square keeps its proportions, centered.
+static cairo_surface_t *squared(cairo_surface_t *source, const int size) {
+  const int  WIDTH   = cairo_image_surface_get_width(source);
+  const int  HEIGHT  = cairo_image_surface_get_height(source);
+  const auto SURFACE = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, size, size);
+  const auto CAIRO   = cairo_create(SURFACE);
+  if (WIDTH > 0 && HEIGHT > 0) {
+    const double FIT = std::min(static_cast<double>(size) / WIDTH, static_cast<double>(size) / HEIGHT);
+    cairo_translate(CAIRO, (size - WIDTH * FIT) / 2.0, (size - HEIGHT * FIT) / 2.0);
+    cairo_scale(CAIRO, FIT, FIT);
+    cairo_set_source_surface(CAIRO, source, 0, 0);
+    cairo_pattern_set_filter(cairo_get_source(CAIRO), CAIRO_FILTER_GOOD);
+    cairo_paint(CAIRO);
+  }
+  cairo_destroy(CAIRO);
+  cairo_surface_flush(SURFACE);
+  return SURFACE;
+}
+
+// The icon drawn in the theme's colors, or null when it can't be read, which
+// leaves the bar to show it as it is.
+static cairo_surface_t *matchedIcon(const std::string &file, const IconMatch::STheme &theme, const int size) {
+  constexpr int SIDE = IconMatch::SOURCE_SIZE;
+
+  Hyprgraphics::CImage image(file, Vector2D{SIDE, SIDE});
+  if (!image.success() || !image.cairoSurface())
+    return nullptr;
+
+  const auto SOURCE = squared(image.cairoSurface()->cairo(), SIDE);
+  if (cairo_surface_status(SOURCE) != CAIRO_STATUS_SUCCESS) {
+    cairo_surface_destroy(SOURCE);
+    return nullptr;
+  }
+  IconMatch::SImage pixels{.size = SIDE, .rgba = std::vector<uint8_t>(4u * SIDE * SIDE)};
+  for (int y = 0; y < SIDE; y++) {
+    const auto *row = reinterpret_cast<const uint32_t *>(cairo_image_surface_get_data(SOURCE) + y * cairo_image_surface_get_stride(SOURCE));
+    for (int x = 0; x < SIDE; x++) {
+      const uint32_t ALPHA = row[x] >> 24;
+      auto          *to    = &pixels.rgba[4u * (y * SIDE + x)];
+      for (int k = 0; ALPHA > 0 && k < 3; k++)
+        to[k] = std::min(255u, (((row[x] >> (16 - 8 * k)) & 0xff) * 255 + ALPHA / 2) / ALPHA);
+      to[3] = ALPHA;
+    }
+  }
+  cairo_surface_destroy(SOURCE);
+
+  const auto DRAWN = IconMatch::match(pixels, theme, size);
+  if (DRAWN.size != size)
+    return nullptr;
+
+  const auto SURFACE = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, size, size);
+  if (cairo_surface_status(SURFACE) != CAIRO_STATUS_SUCCESS) {
+    cairo_surface_destroy(SURFACE);
+    return nullptr;
+  }
+  for (int y = 0; y < size; y++) {
+    auto *row = reinterpret_cast<uint32_t *>(cairo_image_surface_get_data(SURFACE) + y * cairo_image_surface_get_stride(SURFACE));
+    for (int x = 0; x < size; x++) {
+      const auto    *from  = &DRAWN.rgba[4u * (y * size + x)];
+      const uint32_t ALPHA = from[3];
+      row[x] = ALPHA << 24 | (from[0] * ALPHA + 127) / 255 << 16 | (from[1] * ALPHA + 127) / 255 << 8 | (from[2] * ALPHA + 127) / 255;
+    }
+  }
+  cairo_surface_mark_dirty(SURFACE);
+  return SURFACE;
+}
+
 SP<Render::ITexture> CAnarchyFloatingHyprBar::iconTexture(const float scale) {
   if (m_szIcon.empty())
     return nullptr;
@@ -535,6 +603,13 @@ SP<Render::ITexture> CAnarchyFloatingHyprBar::iconTexture(const float scale) {
   const double PX = std::round(iconSize() * scale);
   if (PX < 1)
     return nullptr;
+  if (const auto THEME = anarchyAppIconTheme(m_szIconClass)) {
+    if (const auto MATCHED = matchedIcon(m_szIcon, *THEME, PX)) {
+      slot->second = g_pHyprRenderer->createTexture(MATCHED);
+      cairo_surface_destroy(MATCHED);
+      return slot->second;
+    }
+  }
   Hyprgraphics::CImage image(m_szIcon, Vector2D{PX, PX});
   if (!image.success() || !image.cairoSurface())
     return slot->second;
@@ -549,18 +624,7 @@ SP<Render::ITexture> CAnarchyFloatingHyprBar::iconTexture(const float scale) {
     return slot->second;
   }
 
-  const auto SCALED = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, PX, PX);
-  const auto CAIRO  = cairo_create(SCALED);
-  // A non-square image keeps its proportions, centered in the square.
-  const double FIT = std::min(PX / WIDTH, PX / HEIGHT);
-  cairo_translate(CAIRO, (PX - WIDTH * FIT) / 2.0, (PX - HEIGHT * FIT) / 2.0);
-  cairo_scale(CAIRO, FIT, FIT);
-  cairo_set_source_surface(CAIRO, SOURCE, 0, 0);
-  cairo_pattern_set_filter(cairo_get_source(CAIRO), CAIRO_FILTER_GOOD);
-  cairo_paint(CAIRO);
-  cairo_destroy(CAIRO);
-  cairo_surface_flush(SCALED);
-
+  const auto SCALED = squared(SOURCE, PX);
   slot->second = g_pHyprRenderer->createTexture(SCALED);
   cairo_surface_destroy(SCALED);
   return slot->second;
@@ -935,10 +999,12 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
   // between monitors of different scales is drawn on each, so one texture is
   // kept per scale; otherwise it shows at the other monitor's size.
   // The icon takes room from the title, so one coming or going redraws it.
-  const std::string icon = g_pAnarchyFloatingGlobalState->config.barAppIcon->value() ? anarchyAppIcon(PWINDOW->metadata().appID()) : "";
-  const bool ICONCHANGED = icon != m_szIcon;
+  const std::string iconClass = PWINDOW->metadata().appID();
+  const std::string icon = g_pAnarchyFloatingGlobalState->config.barAppIcon->value() ? anarchyAppIcon(iconClass) : "";
+  const bool ICONCHANGED = icon != m_szIcon || iconClass != m_szIconClass;
   if (ICONCHANGED) {
     m_szIcon = icon;
+    m_szIconClass = iconClass;
     m_iconTexByScale.clear();
   }
   const auto ICONTEX = iconTexture(pMonitor->m_scale);
@@ -1037,6 +1103,12 @@ eDecorationType CAnarchyFloatingHyprBar::getDecorationType() { return DECORATION
 void CAnarchyFloatingHyprBar::updateWindow(PHLWINDOW pWindow) {
   updateRules();
   damageEntire();
+}
+
+void CAnarchyFloatingHyprBar::onIconsChanged() {
+  m_iconTexByScale.clear();
+  if (!m_hidden)
+    damageEntire();
 }
 
 void CAnarchyFloatingHyprBar::onConfigReloaded() {
