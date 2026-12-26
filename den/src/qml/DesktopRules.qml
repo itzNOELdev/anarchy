@@ -11,6 +11,7 @@ SettingsPage {
     configFiles: ["hyprland", "looknfeel"]
     pane: ""
     lists: ["windowRules", "apps"]
+    settings: ["appearance.transparency"]
 
     readonly property var info: backend.lists.windowRules || ({})
     readonly property var rules: info.rules || []
@@ -310,6 +311,8 @@ SettingsPage {
         }
         SettingRow {
             label: qsTr("Opacity")
+            sublabel: backend.values["appearance.transparency"] === "opaque" ? qsTr("Waits while Appearance makes every window opaque")
+                    : backend.values["appearance.transparency"] === "glassy" ? qsTr("Waits while Appearance makes every window glassy") : ""
             DenSlider {
                 id: opacitySlider
                 width: Math.round(200 * ui.scale)
