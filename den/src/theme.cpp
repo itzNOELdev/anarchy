@@ -17,6 +17,9 @@ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl)
       m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/anarchy/current" : directory),
       // The text size the user picked in Anarchy (anarchy display text size).
       m_shellConfig(directory.isEmpty() ? QDir::homePath() + "/.config/anarchy/shell.toml" : directory + "/user-shell.toml") {
+    m_motionDefaults = directory.isEmpty()
+        ? qEnvironmentVariable("ANARCHY_PATH", "/usr/share/anarchy") + "/default/anarchy/motion.toml"
+        : directory + "/motion.toml";
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(80);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_debounce.start(); });
@@ -127,6 +130,32 @@ QString Theme::accentForeground() const {
     return luminance > .179 ? "black" : "white";
 }
 
+Theme::Motion Theme::readMotion(const QStringList &paths) {
+    Motion motion;
+    static const QRegularExpression entry(R"(^(open|close|scale)\s*=\s*([0-9.]+)\s*(#.*)?$)");
+    for (const QString &path : paths) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly))
+            continue;
+        bool inMotion = false;
+        for (const QString &line : QString::fromUtf8(file.readAll()).split('\n')) {
+            const QString text = line.trimmed();
+            if (text.startsWith('['))
+                inMotion = text.section('#', 0, 0).trimmed() == "[motion]";
+            const auto match = entry.match(text);
+            bool ok = false;
+            const double value = match.captured(2).toDouble(&ok);
+            if (!inMotion || !ok)
+                continue;
+            if (match.captured(1) == "scale")
+                motion.scale = qBound(0.9, value, 1.0);
+            else
+                (match.captured(1) == "open" ? motion.open : motion.close) = qBound(0.0, value, 500.0);
+        }
+    }
+    return motion;
+}
+
 void Theme::reload() {
     refreshRounding();
     const auto paths = m_watcher.files() + m_watcher.directories();
@@ -156,8 +185,10 @@ void Theme::reload() {
         textSize = readBaseSize(m_directory + "/theme/shell.toml");
     textSize = textSize > 0 ? qBound(9, textSize, 24) : 12;
     const QString family = QFontDatabase::systemFont(QFontDatabase::FixedFont).family();
-    if (accent != m_accent || colors != m_colors || dark != m_dark || textSize != m_textSize || family != m_fontFamily) {
+    const Motion motion = readMotion({m_motionDefaults, m_directory + "/theme/shell.toml", m_shellConfig});
+    if (motion != m_motion || accent != m_accent || colors != m_colors || dark != m_dark || textSize != m_textSize || family != m_fontFamily) {
         m_fontFamily = family;
+        m_motion = motion;
         m_accent = accent;
         m_colors = colors;
         m_dark = dark;

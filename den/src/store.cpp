@@ -678,6 +678,33 @@ void Store::build() {
         s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-animations", {v.toBool() ? "on" : "off"}, 10000); };
         add(s);
     }
+    // How fast panels, menus, and dialogs open and close. The command prints
+    // all four and also has Hyprland, which fades the overlays, read them again.
+    const auto motion = [this](const QString &name) {
+        const QRegularExpression line("^" + name + R"(:\s*([\w.]+))", QRegularExpression::MultilineOption);
+        return line.match(output("anarchy-motion", {})).captured(1);
+    };
+    add(commandSetting("appearance.motion", "appearance", "Panels and menus open",
+        strings({"instant", "fast", "default", "relaxed"}),
+        [motion] { return motion("speed"); },
+        [this](const QString &v) { return runOk("anarchy-motion", {v}, 10000); }));
+    const auto motionNumber = [this, motion](const QString &id, const QString &label, const QString &name,
+                                             double min, double max, double step) {
+        Setting s;
+        s.id = id; s.pane = "appearance"; s.type = "int"; s.label = label;
+        s.min = min; s.max = max; s.step = step;
+        s.read = [motion, name] {
+            const QString value = motion(name);
+            return value.isEmpty() ? QVariant() : QVariant(qRound(value.toDouble()));
+        };
+        s.write = [this, name](const QVariant &v) {
+            return runOk("anarchy-motion", {name, QString::number(v.toInt())}, 10000);
+        };
+        add(s);
+    };
+    motionNumber("appearance.motionOpen", "Time to open", "open", 0, 500, 10);
+    motionNumber("appearance.motionClose", "Time to close", "close", 0, 500, 10);
+    motionNumber("appearance.motionSize", "Size they grow from", "size", 90, 100, 1);
     add(commandSetting("appearance.font", "fonts", "Monospace font", {},
         [this] { return output("anarchy-font-current", {}); },
         [this](const QString &v) {

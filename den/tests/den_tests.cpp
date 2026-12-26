@@ -2571,7 +2571,9 @@ private slots:
     void themeReadsPaletteModeAndTextSize() {
         QTemporaryDir dir;
         writeText(dir.path() + "/theme/colors.toml", "mode = \"light\"\naccent = \"#112233\"\nbackground = \"#eff1f5\"\nbogus = \"nope\"\n");
-        writeText(dir.path() + "/user-shell.toml", "[bar]\nbase-size = 99\n[font]\nbase-size = 15 # px\n");
+        writeText(dir.path() + "/user-shell.toml", "[bar]\nbase-size = 99\n[font]\nbase-size = 15 # px\nopen = 7\n[motion] # mine\nopen = 160 # slow\nscale = 0.5\n");
+        writeText(dir.path() + "/theme/shell.toml", "[motion]\nopen = 300\nclose = 40\n");
+        writeText(dir.path() + "/motion.toml", "[motion]\nopen = 100\nclose = 80\nscale = 0.98\n[fast]\nopen = 1\n");
         Theme theme(dir.path());
         QCOMPARE(theme.accent(), QString("#112233"));
         QCOMPARE(theme.accentForeground(), QString("white"));
@@ -2579,6 +2581,10 @@ private slots:
         QCOMPARE(theme.colors().value("background").toString(), QString("#eff1f5"));
         QVERIFY(!theme.colors().contains("bogus"));
         QCOMPARE(theme.textSize(), 15);
+        // The user's motion wins over the theme's, within what still works.
+        QCOMPARE(theme.openDuration(), 160);
+        QCOMPARE(theme.closeDuration(), 40);
+        QCOMPARE(theme.closedScale(), 0.9);
     }
 
     void themeFollowsHyprlandRounding() {

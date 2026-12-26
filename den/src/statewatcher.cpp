@@ -44,7 +44,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
           "desktop.dockVisibility", "desktop.dockBackground", "appearance.barBackground", "bar.*",
           "general.clockFormat", "general.clockVerticalFormat"},
          {"bar", "dock", "plugins"}},
-        {config + "/anarchy/shell.toml", false, {"appearance.textSize", "appearance.spacingScale", "bar.*"}, {}},
+        {config + "/anarchy/shell.toml", false, {"appearance.textSize", "appearance.spacingScale", "appearance.motion*", "bar.*"}, {}},
         {config + "/anarchy/camera.conf", false, {"camera.*"}, {"camera"}},
         {config + "/anarchy/extensions/anarchy-menu.jsonc", false, {"integration.*"},
          {"menu", "menuCustom", "menuSearch"}},

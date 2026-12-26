@@ -160,6 +160,59 @@ SettingsPage {
         }
     }
 
+    SettingsGroup {
+        id: motionGroup
+        readonly property bool off: backend.values["appearance.animations"] === false
+        title: qsTr("Motion")
+        footer: qsTr("For the bar's panels, menus, and dialogs, here and in Anarchy's other apps.")
+        ChoiceRow {
+            setting: "appearance.motion"
+            label: qsTr("Speed")
+            sublabel: motionGroup.off ? qsTr("Off while animations are off") : ""
+            options: {
+                const list = [
+                    { value: "instant", text: qsTr("Instant") },
+                    { value: "fast", text: qsTr("Fast") },
+                    { value: "default", text: qsTr("Standard") },
+                    { value: "relaxed", text: qsTr("Relaxed") }
+                ]
+                return value === "custom" ? list.concat([{ value: "custom", text: qsTr("Custom") }]) : list
+            }
+        }
+        SliderRow {
+            setting: "appearance.motionOpen"
+            label: qsTr("Time to open")
+            to: 500
+            stepSize: 10
+            format: v => qsTr("%1 ms").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
+        }
+        SliderRow {
+            setting: "appearance.motionClose"
+            label: qsTr("Time to close")
+            to: 500
+            stepSize: 10
+            format: v => qsTr("%1 ms").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
+        }
+        SliderRow {
+            setting: "appearance.motionSize"
+            label: qsTr("Size they grow from")
+            from: 90
+            to: 100
+            format: v => qsTr("%1%").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
+        }
+        SettingRow {
+            label: qsTr("See how it feels")
+            DenButton { text: qsTr("Try It"); onClicked: motionSample.open() }
+        }
+    }
+
+    DenDialog {
+        id: motionSample
+        title: qsTr("This is how a dialog opens")
+        acceptText: qsTr("Close")
+        showReject: false
+    }
+
     // Anarchy themes these apps too when it can; each can keep its own.
     SettingsGroup {
         title: qsTr("Other Apps")

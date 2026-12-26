@@ -742,6 +742,7 @@ QString Store::ensureIconHook() {
 static const QHash<QString, QVariant> &anarchyDefaults() {
     static const QHash<QString, QVariant> d{
         {"appearance.corners", "theme"}, {"appearance.transparency", "transparent"}, {"appearance.animations", true},
+        {"appearance.motion", "default"},
         {"appearance.font", "JetBrainsMono Nerd Font"}, {"appearance.textSize", 12}, {"fonts.cjk", "default"},
         {"desktop.barVisible", true}, {"bar.batteryPercentage", false},
         {"desktop.dockPosition", "bottom"}, {"desktop.dockVisibility", "first-app"}, {"desktop.dockBackground", "auto"},
