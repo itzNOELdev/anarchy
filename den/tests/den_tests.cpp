@@ -1605,6 +1605,8 @@ private slots:
         sys.answers.insert("anarchy-sudo-docker --configured", ProcResult{true, 1, {}, {}});
         sys.answers.insert("anarchy-sudo-passwordless --active", ProcResult{true, 1, {}, {}});
         sys.answers.insert("anarchy-security-fingerprint --active", ProcResult{true, 1, {}, {}});
+        sys.answer("anarchy-security-tpm-unlock --status", "pin\n");
+        sys.answers.insert("anarchy-security-autologin --active", ProcResult{true, 1, {}, {}});
         Store store(pathsIn(dir), sys.exec());
         const QVariantMap sec = store.list("security").toMap();
         QVERIFY(sec.value("sshd").toBool());
@@ -1614,6 +1616,12 @@ private slots:
         QVERIFY(sec.value("dockerSudoless").toBool());
         QVERIFY(!sec.value("passwordlessSudo").toBool());
         QVERIFY(!sec.contains("passwordlessLogin"));
+        QCOMPARE(sec.value("driveUnlock").toString(), QString("pin"));
+        QVERIFY(!sec.value("autologin").toBool());
+        QCOMPARE(store.act("autologin.enable", {}), QString());
+        QVERIFY(sys.calls.contains("anarchy-security-autologin"));
+        QCOMPARE(store.act("autologin.disable", {}), QString());
+        QVERIFY(sys.calls.contains("anarchy-security-autologin --disable"));
         QVERIFY(!sec.contains("bootBackend"));
         QVERIFY(!sec.contains("secureBootAvailable"));
         // Added to the docker group, but this session started without it.

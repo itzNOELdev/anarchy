@@ -163,6 +163,8 @@ QVariant Store::listSystem(const QString &name) {
             {"dockerAfterRestart", dockerSudoless != sessionHasDocker},
             {"passwordlessSudo", run("anarchy-sudo-passwordless", {"--active"}, 5000).ok()},
             {"tpmHardware", run("anarchy-hw-tpm2", {}).ok()},
+            {"driveUnlock", output("anarchy-security-tpm-unlock", {"--status"}, 5000)},
+            {"autologin", run("anarchy-security-autologin", {"--active"}, 5000).ok()},
             {"sshTpmAgent", run("anarchy-security-ssh-agent", {"--active"}, 5000).ok()},
             {"githubAuth", run("anarchy-authenticated-github", {}, 5000).ok()},
             {"sshSyncActive", run("anarchy-security-ssh-sync", {"--active"}, 5000).ok()}};
@@ -244,6 +246,11 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
     }
     if (action == "reminder.clear")
         return runOk("anarchy-reminder", {"clear"}, 10000);
+    // These ask for the password through polkit.
+    if (action == "autologin.enable")
+        return runOk("anarchy-security-autologin", {}, 120000);
+    if (action == "autologin.disable")
+        return runOk("anarchy-security-autologin", {"--disable"}, 120000);
     if (action == "summon") {
         // Anarchy's own panels for these: they draw live results.
         static const QStringList panels{"anarchy.speedtest", "anarchy.disk-speedtest", "anarchy.wifiqr"};
@@ -284,6 +291,8 @@ QStringList Store::terminalCommand(const QString &id) {
         {"dockerRemove", {"anarchy-security-sudoless-docker", "--disable"}},
         {"sudoPasswordless", {"anarchy-sudo-passwordless"}},
         {"sudoPasswordlessOff", {"anarchy-sudo-passwordless", "--disable"}},
+        {"tpmUnlock", {"anarchy-security-tpm-unlock"}},
+        {"tpmUnlockOff", {"anarchy-security-tpm-unlock", "--disable"}},
         {"sshSwitchTpm", {"bash", "-c", "anarchy-security-ssh-agent && anarchy-security-ssh-key"}},
         {"sshPublish", {"anarchy-security-ssh-publish"}},
         {"sshRevoke", {"anarchy-security-ssh-revoke"}},

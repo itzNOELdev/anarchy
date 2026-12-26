@@ -120,7 +120,7 @@ ApplicationWindow {
         { id: "lock", group: 5, title: qsTr("Lock Screen"), glyph: "\u{F033E}", show: true,
           keywords: qsTr("idle screensaver branding art lock sleep awake") },
         { id: "security", group: 5, title: qsTr("Login & Security"), glyph: "\u{F0237}", show: true,
-          keywords: qsTr("password passwordless login secure boot tpm fingerprint security key ssh github encryption") },
+          keywords: qsTr("password passwordless automatic login autologin drive unlock pin secure boot tpm fingerprint security key ssh github encryption") },
         { id: "firewall", group: 5, title: qsTr("Firewall"), glyph: "\u{F0498}", show: true,
           keywords: qsTr("firewall firewalld ports block allow incoming security") },
     ]

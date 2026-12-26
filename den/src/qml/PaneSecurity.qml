@@ -19,6 +19,14 @@ SettingsPage {
 
     readonly property var sec: backend.lists.security || ({})
     readonly property var hw: backend.lists.hardware || ({})
+    readonly property bool startupBusy: ["autologin.enable", "autologin.disable"].some(a => backend.busy.indexOf(a) >= 0)
+    readonly property bool driveUnlocks: page.sec.driveUnlock === "on" || page.sec.driveUnlock === "pin"
+    function toggleAutologin() {
+        if (page.startupBusy) return
+        if (page.sec.autologin) backend.act("autologin.disable", [], ["security"])
+        else if (page.sec.driveUnlock === "on" || page.sec.driveUnlock === "unencrypted") openToAnyone.open()
+        else backend.act("autologin.enable", [], ["security"])
+    }
     function status(on) { return on ? qsTr("Set up") : qsTr("Not set up") }
 
     // A thing that is set up or not, with the command to do each.
@@ -71,6 +79,70 @@ SettingsPage {
             on: page.sec.fido2 === true
             setup: "fido2"
             remove: "fido2Remove"
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Starting Up")
+        footer: qsTr("Signing in automatically keeps saved passwords in a store of its own, so some apps may ask you to sign in to them again.")
+        SettingRow {
+            visible: ["off", "on", "pin", "unknown"].includes(page.sec.driveUnlock)
+            label: qsTr("Unlock the drive automatically")
+            sublabel: page.sec.driveUnlock === "pin" ? qsTr("On: this computer's TPM unlocks it once you type your PIN")
+                    : page.sec.driveUnlock === "on" ? qsTr("On: this computer's TPM unlocks it")
+                    : page.sec.driveUnlock === "off" ? qsTr("Off: the drive asks for its password")
+                    : qsTr("Known after the next restart")
+            glyph: "\u{F02CA}"
+            tint: page.driveUnlocks ? ui.accent : ui.fg
+            DenButton {
+                visible: page.driveUnlocks
+                text: qsTr("Remove…")
+                bordered: false
+                onClicked: backend.act("launch", ["tpmUnlockOff"], ["security"])
+            }
+            DenButton {
+                text: page.driveUnlocks ? qsTr("Change…") : qsTr("Set Up…")
+                onClicked: backend.act("launch", ["tpmUnlock"], ["security"])
+            }
+        }
+        SettingRow {
+            id: autologin
+            label: qsTr("Log in automatically")
+            sublabel: page.sec.autologin ? qsTr("On: the computer starts to your desktop")
+                                         : qsTr("Off: the login screen asks for your password")
+            glyph: "\u{F05FD}"
+            tint: page.sec.autologin ? ui.accent : ui.fg
+            busy: page.startupBusy
+            clickable: true
+            onActivated: page.toggleAutologin()
+            DenToggle {
+                checked: page.sec.autologin === true
+                interactive: !page.startupBusy
+                onToggled: page.toggleAutologin()
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: autologin.label
+                Accessible.checked: checked
+            }
+        }
+    }
+
+    // Nothing else asks for a password on the way to the desktop then.
+    DenDialog {
+        id: openToAnyone
+        title: qsTr("Let anyone in who turns this computer on?")
+        acceptText: qsTr("Log In Automatically")
+        onAccepted: backend.act("autologin.enable", [], ["security"])
+        Text {
+            Layout.fillWidth: true
+            text: page.sec.driveUnlock === "on"
+                  ? qsTr("The drive already unlocks without a password or a PIN, so nothing would be asked at all. A PIN for the drive keeps the computer closed to others.")
+                  : qsTr("The drive isn't encrypted, so nothing would be asked at all.")
+            horizontalAlignment: Text.AlignLeft
+            color: ui.muted
+            font.family: ui.font
+            font.pixelSize: ui.small
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
         }
     }
 
