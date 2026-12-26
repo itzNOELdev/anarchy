@@ -798,6 +798,7 @@ PanelWindow {
     required property string key
     place: index + 1
     readonly property var modelData: window.dock ? window.dock.itemFor(key) : null
+    readonly property var windows: modelData ? modelData.windows : []
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
     readonly property bool lifted: window.dragIndex === index
     property point pressPoint
@@ -853,7 +854,7 @@ PanelWindow {
       }
       if (!appSlot.lifted) return
       window.dragOffset = delta
-      var spot = DockModel.dropSpot(appSlot.index, delta, window.plan, window.slotSize, window.pinnedCount, appSlot.modelData.windows.length > 0)
+      var spot = DockModel.dropSpot(appSlot.index, delta, window.plan, window.slotSize, window.pinnedCount, appSlot.windows.length > 0)
       window.dropIndex = spot.index
       window.dropPinned = spot.pinned
     }
@@ -886,13 +887,29 @@ PanelWindow {
       else window.dock.activate(appSlot.modelData)
     }
 
+    // The app in use stands in a box.
+    Rectangle {
+      readonly property int pad: Style.spacing.xxs
+
+      x: window.leftInset + window.iconInset - pad
+      y: window.topInset + window.iconInset - pad
+      width: window.iconSize + pad * 2
+      height: width
+      radius: Style.cornerRadius
+      color: Commons.Color.bar.text
+      opacity: appSlot.windows.some(function(open) { return open.toplevel.activated }) ? 0.18 : 0
+      transform: Translate {
+        x: window.vertical ? 0 : appSlot.displayedShift
+        y: window.vertical ? appSlot.displayedShift : 0
+      }
+
+      Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+    }
+
     // A dot under an app with a window and a dash and a dot under one with
-    // several: in the accent for the app in use, dimmer for the others, and
-    // faint for one whose windows are all minimized. A grey accent would be the
-    // dimmest of them, so there the app in use takes the text's color.
+    // several, faint for one whose windows are all minimized.
     Text {
-      readonly property var windows: appSlot.modelData ? appSlot.modelData.windows : []
-      readonly property bool active: windows.some(function(open) { return open.toplevel.activated })
+      readonly property var windows: appSlot.windows
       readonly property bool waiting: windows.every(function(open) { return open.minimized })
       // Midway between the icon and the shelf's edge.
       readonly property real past: (window.iconInset - (window.vertical ? 0 : shelf.inset) + window.markRoom) / 2
@@ -906,8 +923,8 @@ PanelWindow {
       rotation: window.vertical ? 90 : 0
       textFormat: Text.PlainText
       text: windows.length > 1 ? "\u{F2044}" : "\u{F2043}"
-      color: active && Commons.Color.accent.hslSaturation > 0.2 ? Commons.Color.accent : Commons.Color.bar.text
-      opacity: active ? 1 : waiting ? 0.3 : 0.6
+      color: Commons.Color.bar.text
+      opacity: waiting ? 0.4 : 1
       font.family: "anarchy"
       font.pixelSize: Math.round(window.iconSize * 0.47)
       transform: Translate {
