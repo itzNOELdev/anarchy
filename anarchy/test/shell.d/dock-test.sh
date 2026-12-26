@@ -331,6 +331,10 @@ anarchy_dock visibility always >/dev/null
 jq -e '.dock.visibility == "always"' "$home/.config/anarchy/shell.json" >/dev/null ||
   fail "dock visibility is saved" "$(cat "$home/.config/anarchy/shell.json")"
 [[ $(anarchy_dock visibility) == "always" ]] || fail "dock visibility reads back"
+anarchy_dock toggle >/dev/null
+[[ $(anarchy_dock visibility) == "off" ]] || fail "toggle turns the dock off"
+anarchy_dock toggle >/dev/null
+[[ $(anarchy_dock visibility) == "always" ]] || fail "toggle brings the dock back the way it was" "$(anarchy_dock visibility)"
 if anarchy_dock visibility sometimes 2>/dev/null; then
   fail "dock visibility rejects anything but always, first-app, hidden, and off"
 fi
