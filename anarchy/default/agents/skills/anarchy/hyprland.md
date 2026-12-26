@@ -40,7 +40,7 @@ o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian" })    -- launch wr
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })  -- focus the window if it's already open
 o.bind("SUPER + SHIFT + E", "Email", { webapp = "https://mail.google.com" })  -- open a URL as a web app (add focus = true to reuse its window)
 o.bind("SUPER + SHIFT + D", "Docker", { tui = "lazydocker" })       -- run a TUI in the default terminal (add focus = true to reuse its window)
-o.bind("SUPER + M", "Theme menu", { menu = "theme" })              -- toggle an Anarchy menu route
+o.bind("SUPER + Y", "Theme menu", { menu = "theme" })              -- toggle an Anarchy menu route
 o.bind("SUPER + N", "Network", { panel = "anarchy.network" })      -- toggle a shell panel
 ```
 
@@ -102,7 +102,7 @@ hl.config({
 
 Set a monitor's scale, resolution and position with the commands the monitor panel uses. They apply at once and save the choice for that physical monitor in `~/.local/state/anarchy/monitors/settings`, which wins over `monitors.lua`:
 ```bash
-anarchy hyprland monitor scaling --monitor DP-1 1.6
+anarchy hyprland monitor scaling --monitor DP-1 1.5
 anarchy hyprland monitor resolution --monitor DP-1 3840x2160@60
 anarchy hyprland monitor rotate --monitor DP-1 90
 anarchy-hyprland-monitor-layout eDP-1=0x0 DP-1=1280x0   # logical pixels, after scale

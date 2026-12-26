@@ -101,10 +101,10 @@ Anarchy is built on:
 | **Hyprland** | Wayland compositor/WM | `~/.config/hypr/` |
 | **Anarchy shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/anarchy/shell.json` |
 | **Launcher/menus** | Quickshell menu | `~/.config/anarchy/extensions/anarchy-menu.jsonc` |
-| **foot** (default), Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
+| **Ghostty** (default), foot, Kitty | Terminals | `~/.config/<terminal>/` |
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 
-The default apps are foot, Helium (browser), Neovim (editor), and Stash (files); [`apps.md`](apps.md) has the full list and how to change each.
+The default apps are Ghostty, Helium (browser), Neovim (editor), and Stash (files); [`apps.md`](apps.md) has the full list and how to change each.
 
 ## Command Discovery
 
@@ -154,7 +154,7 @@ Run `anarchy --help` for the full list. The most common groups:
 | `anarchy region` | Date and number formats, China edition | `anarchy region formats da` |
 | `anarchy powerprofiles` | Power profile per power source | `anarchy powerprofiles set battery power-saver` |
 | `anarchy setup` | Interactive setup wizards | `anarchy setup hostname` |
-| `anarchy security` | Passwords, login, sudo, remote access, and Secure Boot | `anarchy security fingerprint` |
+| `anarchy security` | Passwords, login, sudo, and remote access | `anarchy security fingerprint` |
 | `anarchy agent` | Coding agents and accounts | `anarchy agent account list` |
 | `anarchy reminder` | Desktop notification reminders | `anarchy reminder 15 "Pickup Jack"` |
 | `anarchy update` | System image, Flatpak, mise, and Brew updates | `anarchy update` |
@@ -279,15 +279,14 @@ anarchy refresh <app>
 # eg. `anarchy refresh config hypr/hyprland.lua` will refresh ~/.config/hypr/hyprland.lua
 anarchy refresh config <config-file>
 
-# Reset every Anarchy config in $HOME to defaults (destructive)
-anarchy reinstall configs
+# Set aside every Hyprland override in $HOME, so the image's defaults apply
+anarchy config reset hyprland
 
-# Reinstall all Anarchy packages and reset every config (nuclear option;
-# interactive, needs sudo and a visible terminal, offers a reboot)
-anarchy reinstall
+# Go back to the previous system image (needs a reboot; ~/.config stays as it is)
+sudo bootc rollback
 ```
 
-Both reinstalls wipe customizations: confirm with the user before running either.
+Both undo things the user may want to keep: confirm with the user before running either.
 
 ## Decision Framework
 
@@ -329,7 +328,7 @@ This skill intentionally does not cover Anarchy source development. Do not use t
 - "Make windows square" -> `anarchy hyprland corners sharp`
 - "Turn on night light" -> `anarchy toggle nightlight` (for a schedule, see `system.md`: hyprsunset must also be started from `autostart.lua`)
 - "Make Firefox my default browser" -> `anarchy default browser firefox` (installs it first if it's missing)
-- "Use Ghostty instead of foot" -> `anarchy default terminal ghostty` (Ghostty is part of the image)
+- "Use Kitty instead of Ghostty" -> `anarchy default terminal kitty` (Kitty is part of the image)
 - "Open PDFs in another app" -> `xdg-mime default <app>.desktop application/pdf`
 - "Add YouTube as an app" -> `anarchy webapp install "YouTube" https://youtube.com <icon-url>`
 - "Show a 12-hour clock" -> `anarchy bar set anarchy.clock format "h:mm AP"`

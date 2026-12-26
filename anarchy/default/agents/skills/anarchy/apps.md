@@ -6,10 +6,10 @@ Read this before changing which app opens something, adding a web app or TUI lau
 
 | Role | Default | Change it with |
 |------|---------|----------------|
-| Terminal | foot | `anarchy default terminal <foot\|ghostty\|kitty>` |
+| Terminal | Ghostty | `anarchy default terminal <foot\|ghostty\|kitty>` |
 | Browser | Helium | `anarchy default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
 | Editor (GUI and `$EDITOR`) | Neovim | `anarchy default editor <nvim\|code\|cursor\|zed\|sublime\|helix\|vim\|emacs>` |
-| Dictation | none (configured on setup) | `anarchy default dictation voxtype` |
+| Dictation | Voxtype | `anarchy default dictation voxtype` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Stash | `anarchy default file-manager <stash\|yazi>`; Super+Shift+F follows the choice, and removing Yazi falls back to Stash |
 | Images | imv | `xdg-mime default <app>.desktop image/png` (and the other image types) |
@@ -18,7 +18,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Markdown | the editor | `xdg-mime default <app>.desktop text/markdown` |
 | Email links | none until one is picked | `xdg-mime default <app>.desktop x-scheme-handler/mailto` |
 
-Each `anarchy default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. `anarchy install terminal <name>` installs a terminal and switches to it; `anarchy install browser <name>` only installs, so change the browser with `anarchy default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `anarchy-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.
+Each `anarchy default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. The three terminals are in the image. `anarchy software install <name>` only installs a browser, so change the browser with `anarchy default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `anarchy-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.
 
 `xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Anarchy's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `anarchy-browser.desktop`, which opens them in whichever browser is the default.
 

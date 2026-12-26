@@ -68,7 +68,6 @@ anarchy security ssh sync [GITHUB-USER] # Authorize a GitHub account's keys to l
 anarchy security sudoless docker
 anarchy security passwordless sudo    # On, or off when it is already on
 anarchy security password              # Change the login password, and the system disk's with it
-anarchy security secure boot           # Guide through enabling, checking, or disabling UEFI Secure Boot
 anarchy drive password                 # Change another encrypted drive's password
 ```
 
@@ -87,7 +86,7 @@ anarchy update                        # Image, Flatpak, Brew, mise, and config u
 anarchy update image switch <normal|gx|dx|vx|ai|ax>  # Boot another image flavour (NVIDIA variant chosen from the hardware)
 anarchy channel set <stable|dev>      # Image-baked tree or ~/anarchy/anarchy in the monorepo; not an image flavour
 anarchy update firmware
-anarchy setup factory reset           # Back to a fresh install (destructive; confirm with the user first)
+sudo bootc rollback                   # Back to the previous image after a reboot (confirm with the user first)
 ```
 
 ## AI Agents and Dictation
