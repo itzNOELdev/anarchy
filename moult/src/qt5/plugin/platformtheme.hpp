@@ -45,6 +45,7 @@ private slots:
 
 private:
 	static QStringList iconPaths();
+	static QString matchingIconTheme(const QString& name, const QPalette& palette);
 	void loadDialogTheme();
 	QString mStyleName;
 	QString mIconThemeName;

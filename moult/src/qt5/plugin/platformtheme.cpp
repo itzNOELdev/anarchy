@@ -32,6 +32,7 @@
 #include <qcoreapplication.h>
 #include <qcoreevent.h>
 #include <qdir.h>
+#include <qfile.h>
 #include <qfont.h>
 #include <qguiapplication.h>
 #include <qicon.h>
@@ -42,6 +43,7 @@
 #include <qobject.h>
 #include <qobjectdefs.h>
 #include <qpalette.h>
+#include <qrgb.h>
 #include <qstandardpaths.h>
 #include <qstring.h>
 #include <qstringlist.h>
@@ -135,6 +137,27 @@ QStringList PlatformTheme::iconPaths() {
 	return valid;
 }
 
+// Icon sets come as a light and a "-dark" half, and only one shows up on the
+// colors in use, so the half the config names is swapped for the other to match.
+QString PlatformTheme::matchingIconTheme(const QString& name, const QPalette& palette) {
+	static const QString suffix = QStringLiteral("-dark");
+
+	QString base = name;
+	if (base.endsWith(suffix, Qt::CaseInsensitive)) base.chop(suffix.size());
+
+	const bool dark = qGray(palette.window().color().rgb()) < 192;
+	const QStringList candidates =
+	    dark ? QStringList {base + suffix, base + QStringLiteral("-Dark")} : QStringList {base};
+
+	for (const QString& candidate: candidates) {
+		for (const QString& path: iconPaths()) {
+			if (QFile::exists(path + QLatin1Char('/') + candidate + QStringLiteral("/index.theme"))) return candidate;
+		}
+	}
+
+	return name;
+}
+
 QVariant PlatformTheme::themeHint(QPlatformTheme::ThemeHint hint) const {
 	const auto& cfg = configManager();
 
@@ -142,7 +165,7 @@ QVariant PlatformTheme::themeHint(QPlatformTheme::ThemeHint hint) const {
 	case QPlatformTheme::CursorFlashTime: return cfg.cursorFlashTime;
 	case QPlatformTheme::MouseDoubleClickInterval: return cfg.mouseDoubleClickInterval;
 	case QPlatformTheme::ToolButtonStyle: return cfg.toolButtonStyle;
-	case QPlatformTheme::SystemIconThemeName: return cfg.iconTheme;
+	case QPlatformTheme::SystemIconThemeName: return this->mIconThemeName;
 	case QPlatformTheme::StyleNames: return {QString::fromLatin1("qtengine")};
 	case QPlatformTheme::IconThemeSearchPaths: return iconPaths();
 	case QPlatformTheme::DialogButtonBoxLayout: return cfg.dialogButtonBoxLayout;
@@ -218,6 +241,10 @@ void PlatformTheme::applySettings() {
 	if (cfg.colorScheme.isEmpty()) this->mPalette.reset();
 	else this->mPalette = Style::loadColorScheme(cfg.colorScheme);
 
+	const QString previousIconTheme = this->mIconThemeName;
+	this->mIconThemeName =
+	    this->mPalette ? matchingIconTheme(cfg.iconTheme, *this->mPalette) : cfg.iconTheme;
+
 	QCoreApplication::setAttribute(Qt::AA_DontShowIconsInMenus, !cfg.menusHaveIcons);
 
 	if (!cfg.colorScheme.isEmpty()) {
@@ -233,7 +260,7 @@ void PlatformTheme::applySettings() {
 	if (this->mUpdate) {
 		if (!qobject_cast<QApplication*>(QCoreApplication::instance())) return;
 
-		if (cfg.iconTheme != this->mIconThemeName && !QIconLoader::instance()->hasUserTheme()) {
+		if (this->mIconThemeName != previousIconTheme && !QIconLoader::instance()->hasUserTheme()) {
 			QIconLoader::instance()->updateSystemTheme();
 			KIconLoader::global()->newIconLoader();
 		}
@@ -251,7 +278,6 @@ void PlatformTheme::applySettings() {
 	}
 
 	this->mStyleName = cfg.style;
-	this->mIconThemeName = cfg.iconTheme;
 	this->mUpdate = true;
 }
 

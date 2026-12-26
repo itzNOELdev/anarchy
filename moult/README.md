@@ -40,6 +40,8 @@ The config is read from `$QTENGINE_CONFIG`, then `~/.config/qtengine/config.json
 
 The style has to be installed for both Qt 6 and Qt 5. Upstream's [wiki](https://github.com/kossLAN/qtengine/wiki/Config-Options) lists every option.
 
+`iconTheme` names a set, not its light or dark half: with `breeze-dark` or `breeze`, moult uses `breeze-dark` on a dark color scheme and `breeze` on a light one. A set without a half for the scheme is used as named.
+
 ## How open apps are recolored
 
 The first Qt app to start watches the config and the color scheme, and tells the others over D-Bus when one changes. When it closes, another takes over. An app that chooses a color scheme of its own is left to do so, and Qt 5's Qt Quick apps change when they are next opened.
