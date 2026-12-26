@@ -33,7 +33,7 @@ case "$1" in
 helium) browser="helium"; command="helium"; desktop_id="helium.desktop"; name="Helium"; glyph=󰖟; image_browser=true ;;
 brave-origin) browser="brave-origin"; command="brave-origin"; desktop_id="brave-origin.desktop"; name="Brave Origin"; glyph=󰖟; image_browser=true ;;
 chromium) browser="chromium"; command="chromium"; flatpak_id="org.chromium.Chromium"; desktop_id="org.chromium.Chromium.desktop"; name="Chromium"; glyph= ;;
-chrome) browser="chrome"; command="google-chrome-stable"; flatpak_id="com.google.Chrome"; desktop_id="com.google.Chrome.desktop"; name="Chrome"; glyph= ;;
+chrome) browser="chrome"; command="google-chrome-stable"; flatpak_id="com.google.Chrome"; desktop_id="com.google.Chrome.desktop"; name="Google Chrome"; glyph= ;;
 brave) browser="brave"; command="brave"; flatpak_id="com.brave.Browser"; desktop_id="com.brave.Browser.desktop"; name="Brave"; glyph=󰖟 ;;
 edge) browser="edge"; command="microsoft-edge-stable"; flatpak_id="com.microsoft.Edge"; desktop_id="com.microsoft.Edge.desktop"; name="Edge"; glyph=󰇩 ;;
 firefox) browser="firefox"; command="firefox"; flatpak_id="org.mozilla.firefox"; desktop_id="org.mozilla.firefox.desktop"; name="Firefox"; glyph=󰈹 ;;
