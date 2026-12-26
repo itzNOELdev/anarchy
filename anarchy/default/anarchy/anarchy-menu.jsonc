@@ -239,7 +239,7 @@
   "setup.default.browser.chromium": {"icon":"","label":"Chromium","checked":"[[ \"$(anarchy-default-browser)\" == \"chromium\" ]]","action":"anarchy-default-browser chromium"},
   "setup.default.browser.chrome": {"icon":"󰊯","label":"Google Chrome","checked":"[[ \"$(anarchy-default-browser)\" == \"chrome\" ]]","action":"anarchy-default-browser chrome"},
   "setup.default.browser.brave": {"icon":"󰖟","label":"Brave","checked":"[[ \"$(anarchy-default-browser)\" == \"brave\" ]]","action":"anarchy-default-browser brave"},
-  "setup.default.browser.brave-origin": {"icon":"󰖟","label":"Brave Origin","checked":"[[ \"$(anarchy-default-browser)\" == \"brave-origin\" ]]","action":"anarchy-default-browser brave-origin"},
+  "setup.default.browser.brave-origin": {"icon":"󰖟","label":"Brave Origin","when":"anarchy-cmd-present brave-origin","checked":"[[ \"$(anarchy-default-browser)\" == \"brave-origin\" ]]","action":"anarchy-default-browser brave-origin"},
   "setup.default.browser.edge": {"icon":"󰇩","label":"Edge","checked":"[[ \"$(anarchy-default-browser)\" == \"edge\" ]]","action":"anarchy-default-browser edge"},
   "setup.default.browser.firefox": {"icon":"","label":"Firefox","checked":"[[ \"$(anarchy-default-browser)\" == \"firefox\" ]]","action":"anarchy-default-browser firefox"},
   "setup.default.browser.zen": {"icon":"󰖟","label":"Zen","checked":"[[ \"$(anarchy-default-browser)\" == \"zen\" ]]","action":"anarchy-default-browser zen"},
