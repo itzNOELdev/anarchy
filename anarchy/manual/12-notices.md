@@ -53,4 +53,4 @@ Units (°C or °F) follow the pinned place's country when one is saved, and pick
 
 `Super + Ctrl + Alt + B`
 
-![A notice showing battery percentage, time to full, and power draw](images/notice-battery.webp)
+![A notice showing the battery percentage and size](images/notice-battery.webp)

@@ -15,7 +15,7 @@ The top bar has three sections:
 ![The left of the top bar: the Anarchy logo and the workspace numbers](images/top-bar-left.webp)
 ![The center of the top bar: status indicators, the clock, the world clock, and the weather](images/top-bar-center.webp)
 
-![The right of the top bar: the tray, then agents, bluetooth, audio, display, network, and power](images/top-bar-right.webp)
+![The right of the top bar: agents, bluetooth, audio, network, display, Sniff, and power](images/top-bar-right.webp)
 
 A few of those only show up when they have something to say:
 
