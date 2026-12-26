@@ -131,6 +131,8 @@ Rectangle {
     Rectangle {
         id: card
         anchors.centerIn: parent
+        // The overlay is faded by whatever loads it.
+        scale: 0.98 + 0.02 * (overlay.parent ? overlay.parent.opacity : 1)
         width: Math.min(parent.width - overlay.cardMargin * 2, Math.ceil(content.implicitWidth) + overlay.cardPadding * 2)
         height: Math.min(parent.height - overlay.cardMargin * 2, Math.ceil(content.implicitHeight) + overlay.cardPadding * 2)
         color: theme.background

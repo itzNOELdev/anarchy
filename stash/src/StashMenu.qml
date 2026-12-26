@@ -13,8 +13,8 @@ Menu {
     // Grows out of the corner it opens from, so its edge stays at the pointer.
     transformOrigin: rtl ? Popup.TopRight : Popup.TopLeft
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: theme.reduceMotion ? 0 : 150; easing.type: Easing.OutQuint }
-        NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: theme.reduceMotion ? 0 : 150; easing.type: Easing.OutQuint }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: theme.reduceMotion ? 0 : 100; easing.type: Easing.OutQuint }
+        NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: theme.reduceMotion ? 0 : 100; easing.type: Easing.OutQuint }
     }
     // Leaves at once: Qt keeps the keyboard in a closing menu until its exit
     // ends, and the next key would go nowhere.

@@ -10,25 +10,25 @@ import QtQuick.Layouts
 StashDialog {
     id: dialog
 
-    readonly property var clash: fileOps.clash
+    // The last one stays while the dialog fades out.
+    property var clash: ({})
+    Binding on clash { value: fileOps.clash; when: !!fileOps.clash.name; restoreMode: Binding.RestoreNone }
     readonly property bool merge: clash.merge === true
     readonly property int others: clash.others || 0
 
     title: qsTr("“%1” already exists in %2.").arg(clash.name || "").arg(clash.folder || "")
-    visible: !!clash.name
+    up: !!fileOps.clash.name
     onScrimClicked: fileOps.dropClash()
     // Each clash starts on Keep Both; "for the others" is asked afresh for
     // each operation.
     function reset() {
         forAll.checked = false
-        if (visible)
+        if (up)
             keepBoth.forceActiveFocus()
     }
 
-    onClashChanged: if (visible && clash.name) keepBoth.forceActiveFocus()
-    onVisibleChanged: reset()
-    // Defensive: focus even if loaded already visible (no false -> true transition).
-    Component.onCompleted: if (visible) reset()
+    onClashChanged: if (up) keepBoth.forceActiveFocus()
+    onToggled: reset()
 
     function answer(choice) {
         fileOps.answerClash(choice, forAll.checked && others > 0)

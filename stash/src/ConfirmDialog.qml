@@ -15,7 +15,6 @@ StashDialog {
 
     cardWidth: 480
     edge: theme.red
-    visible: false
     onScrimClicked: close()
 
     function ask(heading, body, button, confirm, erases) {
@@ -24,13 +23,13 @@ StashDialog {
         action = button
         onConfirm = confirm
         erasing = erases === true
-        visible = true
+        up = true
         if (erasing)
             cancelButton.forceActiveFocus()
         else
             confirmButton.forceActiveFocus()
     }
-    function close() { visible = false; onConfirm = null }
+    function close() { up = false; onConfirm = null }
     function accept() {
         const run = onConfirm
         close()

@@ -1687,8 +1687,7 @@ private slots:
         QVERIFY(openButton->isEnabled());
         QTest::keyClick(window, Qt::Key_Return);
         QCOMPARE(lastOpened(), QStringList({path, "editor"}));
-        QVERIFY(!dialog->isVisible());
-        QVERIFY(dialog->property("path").toString().isEmpty());
+        QTRY_VERIFY(!dialog->isVisible());
 
         // An app that doesn't claim the type is found by typing its name, and
         // Return opens it.
@@ -1697,7 +1696,7 @@ private slots:
         QCOMPARE(names(), QStringList({"Viewer"}));
         QTest::keyClick(window, Qt::Key_Return);
         QCOMPARE(lastOpened(), QStringList({path, "viewer"}));
-        QVERIFY(!dialog->isVisible());
+        QTRY_VERIFY(!dialog->isVisible());
 
         // Nothing matches: Open disables, Return does nothing, Escape closes,
         // and the next dialog starts with no query left over.
@@ -1710,7 +1709,7 @@ private slots:
         QCOMPARE(opened.property("length").toInt(), 2);
         QVERIFY(dialog->isVisible());
         QTest::keyClick(window, Qt::Key_Escape);
-        QVERIFY(!dialog->isVisible());
+        QTRY_VERIFY(!dialog->isVisible());
 
         // Tab moves the keyboard to the buttons, as in every dialog, rather
         // than picking the next app; Shift+Tab brings it back to the field.
@@ -2078,7 +2077,7 @@ private slots:
                           "    PlainButton { text: 'Behind' }\n"
                           "    ConfirmDialog { id: dialog; anchors.fill: parent }\n"
                           "    function ask() { answer = ''; dialog.ask('Empty?', 'For good.', 'Empty', () => answer = 'emptied') }\n"
-                          "    readonly property bool asking: dialog.visible\n"
+                          "    readonly property bool asking: dialog.up\n"
                           "}\n",
                           QUrl::fromLocalFile(sourceFolder() + "/ConfirmDialogTest.qml"));
         std::unique_ptr<QObject> root(component.create());

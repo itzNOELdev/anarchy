@@ -217,8 +217,10 @@ ApplicationWindow {
         Loader {
             id: help
             anchors.fill: parent
-            active: win.helpVisible
-            visible: active
+            active: win.helpVisible || opacity > 0
+            enabled: win.helpVisible
+            opacity: win.helpVisible ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : win.helpVisible ? 100 : 80; easing.type: Easing.OutQuint } }
             source: "HelpOverlay.qml"
             onLoaded: item.forceActiveFocus()
         }

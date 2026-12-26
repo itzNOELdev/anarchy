@@ -23,7 +23,6 @@ StashDialog {
     readonly property var picked: current >= 0 && current < shown.length ? shown[current] : null
 
     title: qsTr("Open With")
-    visible: path.length > 0
     onScrimClicked: close()
 
     function open(target, knownMime) {
@@ -31,9 +30,10 @@ StashDialog {
         apps = fileOps.allApps(target, knownMime || "")
         field.text = ""
         current = 0
+        up = true
         field.forceActiveFocus()
     }
-    function close() { path = "" }
+    function close() { up = false }
     // The keys step the list without leaving the field, so typing narrows it
     // as the cursor moves. Not `step`, which StashDialog keeps for Tab.
     function moveSelection(by) {

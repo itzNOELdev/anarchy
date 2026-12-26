@@ -15,13 +15,13 @@ StashDialog {
     readonly property bool creating: folder.length > 0
 
     title: creating ? qsTr("New Folder") : qsTr("Rename")
-    visible: item !== null || creating
     onScrimClicked: close()
 
     function open(target) {
         problem = ""
         folder = ""
         item = target
+        up = true
         // From the path: in search results the name is the path from where
         // the search started ("sub/x.txt").
         const name = target.path.slice(target.path.lastIndexOf("/") + 1)
@@ -34,15 +34,12 @@ StashDialog {
         problem = ""
         item = null
         folder = where
+        up = true
         field.text = fileOps.suggestNewFolderName(where)
         field.forceActiveFocus()
         field.selectAll()
     }
-    function close() {
-        item = null
-        folder = ""
-        problem = ""
-    }
+    function close() { up = false }
     function submit() {
         problem = creating ? fileOps.createFolder(folder, field.text)
                            : fileOps.rename(item.path, field.text)

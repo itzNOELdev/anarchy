@@ -20,17 +20,45 @@ FocusScope {
 
     signal scrimClicked()
 
-    // Fades in with a tiny grow. Whoever shows the dialog hides it by its
-    // `visible`, so it leaves at once.
-    property real shown: 1
-    opacity: shown
-    NumberAnimation on shown {
-        id: entrance
-        running: false
-        from: 0
-        to: 1
-        duration: theme.reduceMotion ? 0 : 150
+    // Whether the dialog is up. One taken down takes no clicks or keys from
+    // then on but stays drawn until it has faded, so it keeps what it shows.
+    property bool up: false
+    // Follows `up`, once the dialog is there to take the keyboard.
+    signal toggled()
+
+    property real fade: 0
+    opacity: fade
+    visible: false
+    enabled: false
+    NumberAnimation {
+        id: motion
+        target: dialog
+        property: "fade"
         easing.type: Easing.OutQuint
+        onFinished: if (!dialog.up) dialog.visible = false
+    }
+    function change() {
+        motion.stop()
+        enabled = up
+        if (up)
+            visible = true
+        motion.to = up ? 1 : 0
+        motion.duration = theme.reduceMotion ? 0 : up ? 100 : 80
+        motion.start()
+        toggled()
+        // A dialog used again starts at the top, then reveals whichever
+        // control took focus if the card scrolls.
+        if (up) {
+            flick.contentY = 0
+            scheduleReveal()
+        }
+    }
+    property bool made: false
+    onUpChanged: if (made) change()
+    Component.onCompleted: {
+        made = true
+        if (up)
+            change()
     }
 
     // Qt's Tab goes on through the whole window, so the dialog takes Tab
@@ -58,7 +86,7 @@ FocusScope {
     }
     function revealFocused() {
         const focused = dialog.Window.activeFocusItem
-        if (dialog.visible && dialog.inContent(focused))
+        if (dialog.up && dialog.inContent(focused))
             dialog.reveal(focused)
     }
     function scheduleReveal() {
@@ -77,21 +105,12 @@ FocusScope {
         return false
     }
 
-    // Reused dialogs always start at the top, then reveal whichever control
-    // took focus if the card scrolls.
-    onVisibleChanged: {
-        if (visible) {
-            entrance.restart()
-            flick.contentY = 0
-            scheduleReveal()
-        }
-    }
     // Programmatic focus changes (reset(), Return moving to Cancel, etc.)
     // reveal the newly focused control just as Tab does.
     Connections {
         target: dialog.Window.window
         function onActiveFocusItemChanged() {
-            if (dialog.visible)
+            if (dialog.up)
                 dialog.scheduleReveal()
         }
     }
@@ -103,7 +122,7 @@ FocusScope {
         id: card
         objectName: "dialogCard"
         anchors.centerIn: parent
-        scale: 0.97 + 0.03 * dialog.shown
+        scale: 0.98 + 0.02 * dialog.fade
         width: Math.min(Math.max(0, parent.width - 64), Math.round(dialog.cardWidth * theme.textScale))
         height: Math.min(Math.max(120, parent.height - 32), Math.ceil(column.implicitHeight) + 56)
         color: theme.background
@@ -128,12 +147,12 @@ FocusScope {
             }
             onContentHeightChanged: {
                 clampScroll()
-                if (dialog.visible)
+                if (dialog.up)
                     dialog.scheduleReveal()
             }
             onHeightChanged: {
                 clampScroll()
-                if (dialog.visible)
+                if (dialog.up)
                     dialog.scheduleReveal()
             }
             ScrollBar.vertical: StashScrollBar { }

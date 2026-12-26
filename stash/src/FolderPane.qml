@@ -81,7 +81,7 @@ FocusScope {
     readonly property bool modalOpen: asking || (!!host && (!!host.helpVisible || !!host.chooserAsking))
     readonly property bool typing: modalOpen || pathBar.editing || pathBar.searchFocused || (!!host && !!host.chooserTyping)
     // Whether one of the pane's dialogs is up, waiting on an answer.
-    readonly property bool asking: (!!dialogLoader.item && dialogLoader.item.visible)
+    readonly property bool asking: (!!dialogLoader.item && dialogLoader.item.up)
                                 || !!fileOps.clash.name
                                 || backend.mounter.asking
     onAskingChanged: if (!asking) focusView()
@@ -90,7 +90,7 @@ FocusScope {
         fileMenuLoader.item.show(item, folder, anchor, at, openedWithShift === true)
     }
     function openDialog(qml, init) {
-        if (dialogLoader.item && dialogLoader.item.visible)
+        if (dialogLoader.item && dialogLoader.item.up)
             return
         dialogLoader.source = qml
         init(dialogLoader.item)
@@ -974,8 +974,10 @@ FocusScope {
     // creating hidden dialog trees. Closing hands the keyboard back via onAskingChanged.
     Loader {
         anchors.fill: parent
-        active: backend.mounter.asking
-        visible: active
+        active: false
+        readonly property bool wanted: backend.mounter.asking
+        onWantedChanged: if (wanted) active = true
+        Component.onCompleted: if (wanted) active = true
         source: "MountPrompt.qml"
     }
 
@@ -987,8 +989,10 @@ FocusScope {
 
     Loader {
         anchors.fill: parent
-        active: !!fileOps.clash.name
-        visible: active
+        active: false
+        readonly property bool wanted: !!fileOps.clash.name
+        onWantedChanged: if (wanted) active = true
+        Component.onCompleted: if (wanted) active = true
         source: "ClashDialog.qml"
     }
 }

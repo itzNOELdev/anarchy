@@ -11,7 +11,19 @@ StashDialog {
     id: prompt
 
     readonly property var mounter: backend.mounter
-    readonly property bool question: mounter.choices.length > 0
+    // What is asked, kept while the prompt fades out: the mounter forgets it
+    // as soon as it's answered.
+    property var asked: ({ prompt: "", choices: [], needsDomain: false, canRemember: false, guestAllowed: false })
+    readonly property bool question: asked.choices.length > 0
+    function take() {
+        if (mounter.asking)
+            asked = { prompt: mounter.prompt, choices: mounter.choices, needsDomain: mounter.needsDomain,
+                      canRemember: mounter.canRemember, guestAllowed: mounter.guestAllowed }
+    }
+    Connections {
+        target: prompt.mounter
+        function onAskingChanged() { prompt.take() }
+    }
     property bool remember: false
 
     Settings {
@@ -22,7 +34,7 @@ StashDialog {
     title: question ? qsTr("Check the server") : qsTr("Sign in")
     cardWidth: 600
     spacing: 18
-    visible: mounter.asking
+    up: mounter.asking
 
     // Each request starts fresh, whichever way the last one closed
     // (Connect, Cancel, Escape or GVfs giving up), so a password typed for
@@ -30,10 +42,11 @@ StashDialog {
     // A question takes the keyboard with none of its answers picked, so Tab
     // goes to them and nothing is answered by a stray Enter.
     function reset() {
+        take()
         password.text = ""
-        if (visible && question) {
+        if (up && question) {
             forceActiveFocus()
-        } else if (visible) {
+        } else if (up) {
             user.text = mounter.user
             domain.text = mounter.domain
             rememberBox.checked = prompt.remember
@@ -41,9 +54,7 @@ StashDialog {
         }
     }
 
-    onVisibleChanged: reset()
-    // Defensive: initialize even if loaded already visible (no false -> true transition).
-    Component.onCompleted: if (visible) reset()
+    onToggled: reset()
 
     function submit() {
         if (prompt.mounter.canRemember)
@@ -53,14 +64,14 @@ StashDialog {
 
     // A click outside the card does nothing: GVfs waits for an answer,
     // which only the buttons or Escape give.
-    Shortcut { sequence: "Escape"; enabled: prompt.visible; context: Qt.WindowShortcut; onActivated: prompt.mounter.cancel() }
+    Shortcut { sequence: "Escape"; enabled: prompt.up; context: Qt.WindowShortcut; onActivated: prompt.mounter.cancel() }
 
     // Aligned explicitly, so that it's mirrored: GVfs may word it in
     // another language than Stash's.
     StashText {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignLeft
-        text: prompt.mounter.prompt
+        text: prompt.asked.prompt
         color: theme.foreground
         wrapMode: Text.Wrap
     }
@@ -73,7 +84,7 @@ StashDialog {
     }
     PlainField {
         id: domain
-        visible: !prompt.question && prompt.mounter.needsDomain
+        visible: !prompt.question && prompt.asked.needsDomain
         Layout.fillWidth: true
         placeholderText: qsTr("Domain or workgroup")
         onAccepted: password.forceActiveFocus()
@@ -89,7 +100,7 @@ StashDialog {
 
     StashCheckBox {
         id: rememberBox
-        visible: !prompt.question && prompt.mounter.canRemember
+        visible: !prompt.question && prompt.asked.canRemember
         Layout.fillWidth: true
         text: qsTr("Remember the password in the keyring")
     }
@@ -98,7 +109,7 @@ StashDialog {
         // A question's own answers, none of them the default: going ahead
         // with a server that couldn't be checked takes a deliberate click.
         Repeater {
-            model: prompt.mounter.choices
+            model: prompt.asked.choices
             PlainButton {
                 required property string modelData
                 required property int index
@@ -114,7 +125,7 @@ StashDialog {
             onClicked: prompt.mounter.cancel()
         },
         PlainButton {
-            visible: !prompt.question && prompt.mounter.guestAllowed
+            visible: !prompt.question && prompt.asked.guestAllowed
             width: Math.min(implicitWidth, prompt.actionsWidth)
             text: qsTr("Connect as Guest")
             onClicked: prompt.mounter.connectAsGuest()

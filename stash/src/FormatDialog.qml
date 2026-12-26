@@ -11,7 +11,7 @@ import QtQuick.Controls
 StashDialog {
     id: dialog
 
-    // The drive, as fileOps.driveAt() describes it, or null when closed.
+    // The drive, as fileOps.driveAt() describes it, or null before the first.
     property var drive: null
     // What this machine can format it as, and which is picked.
     property var choices: []
@@ -21,18 +21,18 @@ StashDialog {
     title: qsTr("Format Drive")
     edge: theme.red
     cardWidth: 480
-    visible: drive !== null
     onScrimClicked: close()
 
     function open(target) {
         choices = fileOps.formatChoices()
         choice = 0
         drive = target
+        up = true
         field.text = target.label.slice(0, field.maximumLength)
         field.forceActiveFocus()
         field.selectAll()
     }
-    function close() { drive = null }
+    function close() { up = false }
     function format() {
         const id = drive.id
         const name = field.text

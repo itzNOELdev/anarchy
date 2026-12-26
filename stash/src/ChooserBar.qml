@@ -18,7 +18,7 @@ Item {
     readonly property var host: ApplicationWindow.window
     readonly property bool naming: chooser.mode === "save"
     // Keys go to the name or the Replace prompt, not the window's shortcuts.
-    readonly property bool asking: confirm.visible
+    readonly property bool asking: confirm.up
     readonly property bool typing: nameField.activeFocus || asking
     // Whether the window's Tab has stopped here.
     readonly property bool hasKeyboard: nameField.activeFocus || cancelButton.activeFocus || answerButton.activeFocus
@@ -168,6 +168,6 @@ Item {
     ConfirmDialog {
         id: confirm
         anchors.fill: parent
-        onVisibleChanged: if (!visible && root.pane) root.pane.focusView()
+        onToggled: if (!up && root.pane) root.pane.focusView()
     }
 }
