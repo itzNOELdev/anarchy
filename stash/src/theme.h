@@ -6,6 +6,7 @@
 #include <QLocalSocket>
 #include <QObject>
 #include <QProcess>
+#include <QStringList>
 #include <QTimer>
 
 // The Anarchy palette, followed live. A file manager draws far more surface
@@ -32,6 +33,13 @@ class Theme : public QObject {
     Q_PROPERTY(int radius READ radius NOTIFY changed)
     // Off with Hyprland's own animations, as Appearance turns them off.
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY changed)
+    // How long dialogs and menus take to open and close, in milliseconds, and
+    // the size they grow from: [motion] in Anarchy's motion.toml, then in the
+    // theme's shell.toml and the user's, which `anarchy motion` sets. Nothing
+    // moves without Anarchy.
+    Q_PROPERTY(int openDuration READ openDuration NOTIFY changed)
+    Q_PROPERTY(int closeDuration READ closeDuration NOTIFY changed)
+    Q_PROPERTY(double closedScale READ closedScale NOTIFY changed)
     // A tooltip's surface and its words, derived from the theme: a step away
     // from the pane and text that reads on it, in light and dark themes alike.
     Q_PROPERTY(QColor tooltipBackground READ tooltipBackground NOTIFY changed)
@@ -71,6 +79,9 @@ public:
     bool light() const { return m_light; }
     int radius() const { return m_radius; }
     bool reduceMotion() const { return m_reduceMotion; }
+    int openDuration() const { return qRound(m_motion.open); }
+    int closeDuration() const { return qRound(m_motion.close); }
+    double closedScale() const { return m_motion.scale; }
     QColor tooltipBackground() const { return m_tooltipBackground; }
     QColor tooltipForeground() const { return m_tooltipForeground; }
     QColor folderFill() const { return m_folderFill; }
@@ -93,6 +104,13 @@ public:
     // its configuration says now, or `family` when it gives none.
     static QString resolveFamily(const QString &family);
 
+    struct Motion {
+        double open = 0, close = 0, scale = 1;
+        bool operator!=(const Motion &o) const { return open != o.open || close != o.close || scale != o.scale; }
+    };
+    // [motion] in these TOML files, a later file's values winning.
+    static Motion readMotion(const QStringList &paths);
+
 signals:
     void changed();
     void fontChanged();
@@ -108,6 +126,8 @@ private:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
     QString m_directory;
+    // The user's own shell settings, whose motion wins over the theme's.
+    QString m_shellConfig;
     QHash<QString, QColor> m_colors;
     bool m_light = false;
     QColor m_lighterBackground;
@@ -121,6 +141,9 @@ private:
     QString m_hyprctl;
     int m_radius = 0;
     bool m_reduceMotion = false;
+    // Where Anarchy keeps its own motion.
+    QString m_motionDefaults;
+    Motion m_motion;
     QProcess m_roundingProcess;
     QTimer m_roundingTimeout;
     bool m_roundingAgain = false;

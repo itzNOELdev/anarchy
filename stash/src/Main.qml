@@ -220,7 +220,7 @@ ApplicationWindow {
             active: win.helpVisible || opacity > 0
             enabled: win.helpVisible
             opacity: win.helpVisible ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : win.helpVisible ? 100 : 80; easing.type: Easing.OutQuint } }
+            Behavior on opacity { NumberAnimation { duration: theme.reduceMotion ? 0 : win.helpVisible ? theme.openDuration : theme.closeDuration; easing.type: Easing.OutQuint } }
             source: "HelpOverlay.qml"
             onLoaded: item.forceActiveFocus()
         }

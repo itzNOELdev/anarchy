@@ -1596,6 +1596,9 @@ private slots:
                 property real textScale: 1.0
                 readonly property string fontFamily: baseTheme.fontFamily
                 readonly property int radius: baseTheme.radius
+                readonly property int openDuration: baseTheme.openDuration
+                readonly property int closeDuration: baseTheme.closeDuration
+                readonly property real closedScale: baseTheme.closedScale
                 readonly property color accent: baseTheme.accent
                 readonly property color accentForeground: baseTheme.accentForeground
                 readonly property color background: baseTheme.background

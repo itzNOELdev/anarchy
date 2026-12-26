@@ -352,6 +352,21 @@ private slots:
         QCOMPARE(theme.radius(), 6);
     }
 
+    void themeFollowsTheDesktopsMotion()
+    {
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath("theme"));
+        write(dir.filePath("motion.toml"), "[motion]\nopen = 100\nclose = 80\nscale = 0.98\n[fast]\nscale = 1\n");
+        write(dir.filePath("theme/shell.toml"), "[motion]\nopen = 300\nclose = 40\n");
+        Theme theme(dir.path());
+        QCOMPARE(theme.openDuration(), 300);
+        // The user's own file wins, one made while the app is open too.
+        write(dir.filePath("user-shell.toml"), "[bar]\nclose = 9\n[motion] # mine\nopen = 160 # slow\n");
+        QTRY_COMPARE(theme.openDuration(), 160);
+        QCOMPARE(theme.closeDuration(), 40);
+        QCOMPARE(theme.closedScale(), 0.98);
+    }
+
     void themeReadsAgainWhenHyprlandReloadsMidRead()
     {
         // A reload while a read is still running may come after hyprctl

@@ -43,7 +43,7 @@ FocusScope {
         if (up)
             visible = true
         motion.to = up ? 1 : 0
-        motion.duration = theme.reduceMotion ? 0 : up ? 100 : 80
+        motion.duration = theme.reduceMotion ? 0 : up ? theme.openDuration : theme.closeDuration
         motion.start()
         toggled()
         // A dialog used again starts at the top, then reveals whichever
@@ -122,7 +122,7 @@ FocusScope {
         id: card
         objectName: "dialogCard"
         anchors.centerIn: parent
-        scale: 0.98 + 0.02 * dialog.fade
+        scale: theme.closedScale + (1 - theme.closedScale) * dialog.fade
         width: Math.min(Math.max(0, parent.width - 64), Math.round(dialog.cardWidth * theme.textScale))
         height: Math.min(Math.max(120, parent.height - 32), Math.ceil(column.implicitHeight) + 56)
         color: theme.background
