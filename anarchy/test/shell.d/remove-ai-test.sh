@@ -36,26 +36,30 @@ fresh_home() {
 }
 
 # LM Studio's models follow a relocatable home, named only by the pointer file.
+# They outlive the app, until the user has its data deleted.
 fresh_home
-mkdir -p "$tmp_dir/relocated-models/models"
+mkdir -p "$tmp_dir/relocated-models/models" "$HOME/.config/LM Studio" "$HOME/.local/share/lm-studio"
 printf '%s' "$tmp_dir/relocated-models" >"$HOME/.lmstudio-home-pointer"
-mkdir -p "$HOME/.config/LM Studio"
+touch "$HOME/.local/share/lm-studio/LM-Studio.AppImage"
 "$ROOT/bin/anarchy-software" remove lm-studio >/dev/null
+[[ ! -e $HOME/.local/share/lm-studio && -d $tmp_dir/relocated-models/models ]] ||
+  fail "LM Studio removal takes the app and keeps its models"
+pass "LM Studio removal takes the app and keeps its models"
 
-[[ ! -e $tmp_dir/relocated-models ]] || fail "LM Studio removal follows a relocated home pointer"
-pass "LM Studio removal follows a relocated home pointer"
+"$ROOT/bin/anarchy-software" delete-data lm-studio >/dev/null
+[[ ! -e $tmp_dir/relocated-models && ! -e "$HOME/.config/LM Studio" && ! -e $HOME/.lmstudio-home-pointer ]] ||
+  fail "Deleting LM Studio's data follows a relocated home pointer"
+pass "Deleting LM Studio's data follows a relocated home pointer"
 
-[[ ! -e "$HOME/.config/LM Studio" ]] || fail "LM Studio removal deletes its config"
-pass "LM Studio removal deletes its config"
-
-# A pointer that resolves to the home directory itself would take everything.
-fresh_home
-printf '%s' "$HOME" >"$HOME/.lmstudio-home-pointer"
-mkdir -p "$HOME/Documents"
-"$ROOT/bin/anarchy-software" remove lm-studio >/dev/null
-
-[[ -d $HOME/Documents ]] || fail "LM Studio removal refuses a pointer aimed at the home directory"
-pass "LM Studio removal refuses a pointer aimed at the home directory"
+# A pointer at the home folder, or at one it is in, would take everything.
+for pointer in "$tmp_dir/home" "$tmp_dir" "$tmp_dir/home/Documents/../"; do
+  fresh_home
+  printf '%s' "$pointer" >"$HOME/.lmstudio-home-pointer"
+  mkdir -p "$HOME/Documents"
+  "$ROOT/bin/anarchy-software" delete-data lm-studio >/dev/null
+  [[ -d $HOME/Documents ]] || fail "Deleting LM Studio's data refuses a pointer aimed at the home folder" "$pointer"
+done
+pass "Deleting LM Studio's data refuses a pointer aimed at the home folder"
 
 # OpenClaw's gateway unit and web app launcher are the app's own; the agent
 # state in ~/.openclaw is the user's.

@@ -428,8 +428,8 @@ run_remove() {
 }
 
 # Where a removed entry's own data still is: its Flatpak folder and what the
-# catalog lists in `data`, or what its installer names for `data`. Nothing while it is installed, so data in use is
-# never offered or deleted.
+# catalog lists in `data`, or what its installer names for `data`. Nothing while it
+# is installed, so data in use is never offered or deleted.
 leftover_data() {
   local state path
   state=$(run_status 2>/dev/null) || return 0
@@ -441,18 +441,25 @@ leftover_data() {
     ;;
   installer) "$installers_dir/$ENTRY_REF.sh" data 2>/dev/null || true ;;
   esac | sort -u | while IFS= read -r path; do
-    [[ $path == /*/* && $path != "$HOME" && $path != "$HOME/" && -e $path ]] && printf '%s\n' "$path"
+    # An app can say where its data is, so never the home folder or one it is in.
+    [[ $path == /*/* && -e $path && $(realpath -- "$HOME")/ != "$(realpath -- "$path")"/* ]] && printf '%s\n' "$path"
   done
   return 0
 }
 
 run_delete_data() {
   local path app status=0
-  local -a paths=() apps=()
+  local -a paths=() apps=() volumes=()
   mapfile -t paths < <(leftover_data)
   if (( ${#paths[@]} == 0 )); then
     echo "$ENTRY_NAME is installed, or left no data behind."
     return 0
+  fi
+  # A container volume's files belong to the users inside it, so Podman deletes it.
+  mapfile -t volumes < <(printf '%s\n' "${paths[@]}" | sed -nE 's|.*/containers/storage/volumes/([^/]+)/_data$|\1|p')
+  if (( ${#volumes[@]} )); then
+    podman volume rm "${volumes[@]}" >/dev/null || return 1
+    mapfile -t paths < <(leftover_data)
   fi
   for path in "${paths[@]}"; do
     [[ $path == "$HOME/.var/app/"* ]] || continue
@@ -463,7 +470,9 @@ run_delete_data() {
     fi
     apps+=("$app")
   done
-  rm -rf -- "${paths[@]}" || status=1
+  if (( ${#paths[@]} )); then
+    rm -rf -- "${paths[@]}" || status=1
+  fi
   # What it was allowed to do goes with its data, as with flatpak's own --delete-data.
   for app in "${apps[@]}"; do
     flatpak permission-reset "$app" >/dev/null 2>&1 || true
@@ -479,7 +488,9 @@ offer_delete_data() {
   [[ -t 0 && -t 1 ]] || return 0
   mapfile -t paths < <(leftover_data)
   (( ${#paths[@]} )) || return 0
-  size=$(du -shc -- "${paths[@]}" 2>/dev/null | tail -n 1 | cut -f1)
+  local -a as_owner=()
+  [[ ${paths[*]} == */containers/storage/volumes/* ]] && as_owner=(podman unshare)
+  size=$("${as_owner[@]}" du -shc -- "${paths[@]}" 2>/dev/null | tail -n 1 | cut -f1)
   if gum confirm --default=false --affirmative "$(anarchy-i18n remove.deleteData)" --negative "$(anarchy-i18n remove.keepData)" \
     "$(anarchy-i18n remove.dataQuestion "$ENTRY_NAME" "$size")"; then
     run_delete_data

@@ -272,7 +272,9 @@ def leftover_data(software_id: str) -> tuple[str, str] | None:
     paths = result.stdout.splitlines()
     if not paths:
         return None
-    sizes = subprocess.run(["du", "-sbc", "--", *paths], capture_output=True, text=True).stdout.splitlines()
+    # A container volume's files belong to the users inside it.
+    as_owner = ["podman", "unshare"] if any("/containers/storage/volumes/" in path for path in paths) else []
+    sizes = subprocess.run([*as_owner, "du", "-sbc", "--", *paths], capture_output=True, text=True).stdout.splitlines()
     total = sizes[-1].split("\t")[0] if sizes else ""
     return shown_size(int(total) if total.isdigit() else 0)
 

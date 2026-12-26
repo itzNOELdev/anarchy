@@ -69,11 +69,13 @@ remove)
     mise uninstall ollama --all >/dev/null 2>&1 || true
     mise rm -g ollama >/dev/null 2>&1 || true
   fi
-  echo ""
-  echo "Ollama has been removed. Your models in ~/.ollama are kept."
+  echo "Ollama has been removed."
+  ;;
+data)
+  echo "$HOME/.ollama"
   ;;
 *)
-  echo "Usage: $0 <detect|install|update|remove>" >&2
+  echo "Usage: $0 <detect|install|update|remove|data>" >&2
   exit 1
   ;;
 esac

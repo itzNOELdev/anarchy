@@ -58,7 +58,7 @@ Every Install and Remove option in Omarchy's menu, and the route Anarchy uses fo
 | Elixir (with Erlang) | Brew `elixir` |
 | PHP, Laravel, Symfony | Brew `php` and `composer`; Laravel installer through Composer; Symfony CLI from its GitHub release through mise |
 | Phoenix | Brew `elixir`, then `mix archive.install hex phx_new` |
-| Docker databases | Installer: `dev-dbs.sh` starts the same images and options as Podman containers, with `podman` instead of `docker` |
+| Docker databases | Installer: `dev-dbs.sh` starts the same images and options as Podman containers, with `podman` instead of `docker`, each with its data in a volume that outlives it |
 
 ## Fonts
 

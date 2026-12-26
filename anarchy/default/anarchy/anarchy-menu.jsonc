@@ -526,7 +526,7 @@
   "remove.gaming.geforce-now": {"icon":"󰢹","label":"NVIDIA GeForce NOW","when":"anarchy-software detect geforce-now","action":"anarchy-software-progress remove geforce-now"},
   "remove.gaming.xbox-cloud": {"icon":"","label":"Xbox Cloud Gaming","when":"[[ -f \"$HOME/.local/share/applications/Xbox Cloud Gaming.desktop\" ]]","action":"anarchy-software-progress remove xbox-cloud"},
   "remove.gaming.moonlight": {"icon":"󰖔","label":"Moonlight","when":"anarchy-software detect moonlight","action":"anarchy-software-progress remove moonlight"},
-  "remove.gaming.battlenet": {"icon":"","label":"Battle.net","when":"[[ -d $HOME/Games/battlenet ]] || anarchy-software detect lutris","action":"anarchy-software-progress remove battlenet"},
+  "remove.gaming.battlenet": {"icon":"","label":"Battle.net","when":"anarchy-software detect battlenet","action":"anarchy-software-progress remove battlenet"},
   "remove.gaming.lutris": {"icon":"","label":"Lutris","when":"anarchy-software detect lutris","action":"anarchy-software-progress remove lutris"},
   "remove.gaming.heroic": {"icon":"󱓟","label":"Heroic Launcher","when":"anarchy-software detect heroic","action":"anarchy-software-progress remove heroic"},
   "remove.media.audacity": {"icon":"󰋋","label":"Audacity","when":"anarchy-software detect audacity","action":"anarchy-software-progress remove audacity"},

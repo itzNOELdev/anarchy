@@ -51,7 +51,7 @@ The system-wide Docker daemon, which runs as root, is separate, with its own con
 
 If you want to use the system-wide daemon without `sudo` and understand the tradeoff, enable it from _Setup > Security > Sudoless Docker_ (or run `anarchy security sudoless docker`), which adds you to the `docker` group after a warning. Then `docker --context default` reaches it without `sudo`. After a reboot, `Super + Shift + D` opens Lazydocker on it too, instead of on your rootless one.
 
-You can set up the common databases for local development in Docker using _Install > Development > Docker DB_ in the Anarchy menu.
+You can set up the common databases for local development in Docker using _Install > Development > Docker DB_ in the Anarchy menu. Removing them keeps your databases, so they are back when you install the same one again, and offers to delete them.
 
 ## GitHub CLI
 

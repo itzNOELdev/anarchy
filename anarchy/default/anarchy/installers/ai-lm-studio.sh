@@ -47,32 +47,23 @@ remove)
   echo "Removing LM Studio..."
   pkill -f "$APPIMAGE" 2>/dev/null || true
 
-  # LM Studio's home is relocatable and the pointer is the only record of where
-  # the models went, so it has to be read before it is deleted with everything else.
-  lmstudio_home=""
-  if [[ -f $HOME/.lmstudio-home-pointer ]]; then
-    read -r lmstudio_home <"$HOME/.lmstudio-home-pointer" || true
-  fi
-
-  rm -rf \
-    "$APP_DIR" \
-    "$HOME/.config/LM Studio" \
-    "$HOME/.config/LM-Studio" \
-    "$HOME/.lmstudio" \
-    "$HOME/.lmstudio-home-pointer"
+  rm -rf "$APP_DIR"
   rm -f "$DESKTOP_FILE"
   update-desktop-database "$HOME/.local/share/applications" &>/dev/null || true
-
-  if [[ -n $lmstudio_home && $lmstudio_home == /* && -d $lmstudio_home ]] &&
-    [[ $lmstudio_home != "/" && $lmstudio_home != "$HOME" ]]; then
-    rm -rf "$lmstudio_home"
+  echo "LM Studio has been removed."
+  ;;
+data)
+  # LM Studio's home, which has the models, can be moved, and the pointer is the
+  # only record of where it went.
+  if [[ -f $HOME/.lmstudio-home-pointer ]]; then
+    lmstudio_home=""
+    read -r lmstudio_home <"$HOME/.lmstudio-home-pointer" || true
+    printf '%s\n' "$lmstudio_home"
   fi
-
-  echo ""
-  echo "LM Studio and its models have been removed."
+  printf '%s\n' "$HOME/.lmstudio" "$HOME/.lmstudio-home-pointer" "$HOME/.config/LM Studio" "$HOME/.config/LM-Studio"
   ;;
 *)
-  echo "Usage: $0 <detect|install|update|remove>" >&2
+  echo "Usage: $0 <detect|install|update|remove|data>" >&2
   exit 1
   ;;
 esac
