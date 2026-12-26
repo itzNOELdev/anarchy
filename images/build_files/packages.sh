@@ -9,7 +9,8 @@ DESKTOP=(
   hyprtoolkit hyprland-guiutils xdg-desktop-portal-hyprland hyprpicker
   hyprsunset uwsm quickshell gpu-screen-recorder wf-recorder collar cardwire
   qt6-qtdeclarative qt6-qtmultimedia qt6-qtsvg qt6-qtwayland qt6-qtimageformats
-  qt6-qtshadertools moult moult-qt5 plasma-breeze-qt6 lure xdg-utils xdg-terminal-exec xdg-desktop-portal
+  qt6-qtshadertools moult moult-qt5 plasma-breeze-qt6 plasma-breeze-qt5
+  kf6-qqc2-desktop-style kf5-qqc2-desktop-style lure xdg-utils xdg-terminal-exec xdg-desktop-portal
   xdg-desktop-portal-gtk xdg-terminal-exec xdg-user-dirs adw-gtk3-theme
   flatpak mise jq openssl ddcutil asdcontrol brightnessctl wl-clipboard fprintd nwg-look
 )

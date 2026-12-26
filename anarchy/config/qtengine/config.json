@@ -3,7 +3,7 @@
     "colorScheme": "~/.local/state/anarchy/current/theme/qtengine.colors",
     "iconTheme": "breeze",
     "style": "Breeze",
-    "quickStyle": "Fusion",
+    "quickStyle": "org.kde.desktop",
     "font": {
       "family": "Adwaita Sans",
       "size": 11

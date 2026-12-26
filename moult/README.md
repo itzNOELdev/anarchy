@@ -25,7 +25,7 @@ The config is read from `$QTENGINE_CONFIG`, then `~/.config/qtengine/config.json
     "colorScheme": "<path to a KDE .colors file>",
     "iconTheme": "breeze-dark",
     "style": "Breeze",
-    "quickStyle": "Fusion",
+    "quickStyle": "org.kde.desktop",
     "font": { "family": "Adwaita Sans", "size": 11, "weight": -1 },
     "fontFixed": { "family": "monospace", "size": 11, "weight": -1 }
   },
