@@ -7,7 +7,9 @@ CURRENT_THEME_DIR="$HOME/.local/state/anarchy/current/theme"
 
 [[ -f $CURRENT_THEME_DIR/obsidian.css ]] || exit 0
 
-jq -r '.vaults | values[].path' ~/.config/obsidian/obsidian.json 2>/dev/null | while read -r vault_path; do
+for config in ~/.config ~/.var/app/md.obsidian.Obsidian/config; do
+  jq -r '.vaults | values[].path' "$config/obsidian/obsidian.json" 2>/dev/null
+done | while read -r vault_path; do
   [[ -d $vault_path/.obsidian ]] || continue
 
   theme_dir="$vault_path/.obsidian/themes/Anarchy"
