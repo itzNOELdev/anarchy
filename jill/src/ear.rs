@@ -7,6 +7,7 @@ use crate::hub::Hub;
 use crate::words::{self, Heard, Reply};
 use anyhow::{Context, Result, bail};
 use std::io::Read;
+use std::os::unix::net::UnixStream;
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -39,10 +40,13 @@ pub enum Key {
     Up,
     /// Pressed and let go at once.
     Tap,
+    /// Not a key: her name was heard.
+    Name,
 }
 
 struct Session {
     hands_free: bool,
+    named: bool,
     /// The key was let go: what has been said so far is all.
     finish: AtomicBool,
     /// Closed without using what was said.
@@ -56,6 +60,10 @@ pub struct Ear {
 
 impl Ear {
     pub fn key(self: &Arc<Self>, hub: &Arc<Hub>, key: Key) {
+        // Not when she says it herself.
+        if key == Key::Name && hub.voice().is_some_and(|v| v.speaking() && v.words().contains("Jill")) {
+            return;
+        }
         if key != Key::Up {
             hub.hush();
             hub.clear_throat();
@@ -65,9 +73,10 @@ impl Ear {
             (Some(now), Key::Up) if !now.hands_free => now.finish.store(true, Ordering::SeqCst),
             // A tap ends the conversation another tap began.
             (Some(now), Key::Tap) => now.drop.store(true, Ordering::SeqCst),
-            (None, Key::Down | Key::Tap) => {
+            (None, Key::Down | Key::Tap | Key::Name) => {
                 let new = Arc::new(Session {
-                    hands_free: key == Key::Tap,
+                    hands_free: key != Key::Down,
+                    named: key == Key::Name,
                     finish: AtomicBool::new(false),
                     drop: AtomicBool::new(false),
                 });
@@ -94,10 +103,14 @@ impl Ear {
     }
 }
 
-struct Microphone(Child);
+pub struct Microphone {
+    sound: Box<dyn Read + Send>,
+    /// None when the listener for her name lends its own.
+    recorder: Option<Child>,
+}
 
 impl Microphone {
-    fn open(cancelled: bool) -> Result<Self> {
+    pub fn open(cancelled: bool) -> Result<Self> {
         let mut command = Command::new("pw-record");
         if cancelled {
             command.args(["--target", echo::MICROPHONE]);
@@ -113,40 +126,62 @@ impl Microphone {
                 Ok(())
             });
         }
-        Ok(Self(command.spawn().context("The microphone didn't open")?))
+        let mut recorder = command.spawn().context("The microphone didn't open")?;
+        Ok(Self { sound: Box::new(recorder.stdout.take().unwrap()), recorder: Some(recorder) })
     }
 
-    fn frame(&mut self) -> Result<Vec<i16>> {
+    /// What was said right after her name, and before.
+    fn lent() -> Result<Self> {
+        let sound = UnixStream::connect(runtime()?.join("name.sock"))?;
+        sound.set_read_timeout(Some(Duration::from_secs(2)))?;
+        Ok(Self { sound: Box::new(sound), recorder: None })
+    }
+
+    pub fn frame(&mut self) -> Result<Vec<i16>> {
         let mut bytes = [0u8; FRAME * 2];
-        self.0.stdout.as_mut().unwrap().read_exact(&mut bytes).context("The microphone stopped")?;
+        self.sound.read_exact(&mut bytes).context("The microphone stopped")?;
         Ok(bytes.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect())
     }
 }
 
 impl Drop for Microphone {
     fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
+        if let Some(recorder) = &mut self.recorder {
+            let _ = recorder.kill();
+            let _ = recorder.wait();
+        }
     }
 }
 
 /// Tells speech from the room, by how much louder it is than the room has been.
-struct Loudness {
+pub struct Loudness {
     room: f32,
 }
 
 impl Loudness {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self { room: -60.0 }
     }
 
-    fn speech(&mut self, frame: &[i16]) -> bool {
+    /// The level, and how far above the room's it is.
+    fn level(&mut self, frame: &[i16]) -> (f32, f32) {
         let power = frame.iter().map(|s| (f32::from(*s) / 32768.0).powi(2)).sum::<f32>() / frame.len() as f32;
         let level = 10.0 * power.max(1e-10).log10();
         // The room is quick to be found quieter, and slow to be found louder.
         self.room += (level - self.room) * if level < self.room { 0.2 } else { 0.002 };
         self.room = self.room.clamp(-75.0, -30.0);
-        level > self.room + 12.0 && level > -52.0
+        (level, level - self.room)
+    }
+
+    fn speech(&mut self, frame: &[i16]) -> bool {
+        let (level, above) = self.level(frame);
+        above > 12.0 && level > -52.0
+    }
+
+    /// Anything that could be somebody across the room.
+    pub fn stirs(&mut self, frame: &[i16]) -> bool {
+        let (level, above) = self.level(frame);
+        above > 7.0 && level > -62.0
     }
 }
 
@@ -222,7 +257,7 @@ fn turn(hub: &Hub, mic: &mut Microphone, loud: &mut Loudness, session: &Session,
     }
 }
 
-fn runtime() -> Result<PathBuf> {
+pub fn runtime() -> Result<PathBuf> {
     Ok(PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").context("no runtime folder")?).join("anarchy-jill"))
 }
 
@@ -256,6 +291,19 @@ impl Drop for Cancelled<'_> {
 }
 
 fn listen(hub: &Arc<Hub>, session: &Session) -> Result<()> {
+    if session.named {
+        let mut mic = Microphone::lent()?;
+        match turn(hub, &mut mic, &mut Loudness::new(), session, false)? {
+            Turn::Said(sound, asked, _) => {
+                drop(mic);
+                hub.hears("reading");
+                if !understand(hub, &text(&sound, "heard.wav")?, asked, false)? {
+                    return Ok(());
+                }
+            }
+            Turn::Silence | Turn::Dropped => return Ok(()),
+        }
+    }
     let cancelled = if session.hands_free { Cancelled::start(hub) } else { None };
     let mut mic = Microphone::open(cancelled.is_some())?;
     let mut loud = Loudness::new();
@@ -267,10 +315,10 @@ fn listen(hub: &Arc<Hub>, session: &Session) -> Result<()> {
         hub.hears("reading");
         if !session.hands_free {
             drop(mic);
-            return understand(hub, &text(&sound)?, asked, over_her).map(|_| ());
+            return understand(hub, &text(&sound, "heard.wav")?, asked, over_her).map(|_| ());
         }
         // What is said meanwhile waits in the pipe.
-        if !understand(hub, &text(&sound)?, asked, over_her)? {
+        if !understand(hub, &text(&sound, "heard.wav")?, asked, over_her)? {
             return Ok(());
         }
     }
@@ -335,10 +383,10 @@ fn understand(hub: &Hub, said: &str, asked: Option<u64>, over_her: bool) -> Resu
 }
 
 /// Turns sound into text with the model the user dictates with.
-fn text(sound: &[i16]) -> Result<String> {
+pub fn text(sound: &[i16], name: &str) -> Result<String> {
     let folder = runtime()?;
     std::fs::create_dir_all(&folder)?;
-    let file = folder.join("heard.wav");
+    let file = folder.join(name);
     std::fs::write(&file, wav(sound))?;
     let out = Command::new("anarchy-dictation-daemon").arg("--read").arg(&file).stderr(Stdio::null()).output();
     std::fs::remove_file(&file)?;

@@ -21,6 +21,7 @@ mod store;
 mod tools;
 mod undo;
 mod voice;
+mod wake;
 mod wire;
 mod words;
 
@@ -50,6 +51,8 @@ fn main() {
         Some("mcp") => mcp(),
         Some("speech") if args.len() == 3 => speech::run(args[1].as_ref(), &args[2]),
         Some("hear") if args.len() == 2 => data().and_then(|root| voice::hear(&root, &args[1])),
+        Some("wake") if args.len() == 1 => wake::run(),
+        Some("wake") => wake::scores(&args[1..]),
         Some("ask") if args.len() > 1 => ask(&args[1..].join(" ")),
         Some("--version") => {
             println!("jill {}", env!("CARGO_PKG_VERSION"));
@@ -306,6 +309,7 @@ fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server
                 Some("down") => ear.key(hub, Key::Down),
                 Some("up") => ear.key(hub, Key::Up),
                 Some("tap") => ear.key(hub, Key::Tap),
+                Some("name") => ear.key(hub, Key::Name),
                 _ => {
                     ear.close();
                     hub.hush();

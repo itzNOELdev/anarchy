@@ -68,20 +68,28 @@ Item {
       root.talk(asked.talk)
       return
     }
-    var fromKey = asked.toggle === true || !!asked.talk
+    // Her name may be misheard, so it takes the keyboard from nobody.
+    var named = asked.talk === "name"
+    var fromKey = asked.toggle === true || !!asked.talk && !named
+    if (named && !root.opened) root.byName = true
+    else if (fromKey) root.byName = false
     if (asked.toggle && root.opened && panel.focused) {
       dismiss()
       return
     }
     // A question that opens the card by itself leaves the keyboard alone, or
     // whatever the user was typing would answer it.
-    root.grabs = fromKey || !root.opened && !root.busy
+    root.grabs = fromKey || !named && !root.opened && !root.busy
     if (root.grabs) root.holds = false
     root.opened = true
     root.wantsHelper = true
     if (root.grabs) Qt.callLater(root.focusCard)
     if (asked.talk) root.talk(asked.talk)
   }
+
+  // Opened by her name, and nothing was said since.
+  property bool byName: false
+  onEarChanged: if (!ear && byName && mood === "hello") dismiss()
 
   // Tells her helper what the talk key does, once it is there.
   property var talks: []

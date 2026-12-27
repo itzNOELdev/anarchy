@@ -6,6 +6,8 @@
 //! Supertone's own example (MIT).
 
 use anyhow::{Context, Result, anyhow};
+use ort::environment::Environment;
+use ort::session::builder::SessionBuilder;
 use ort::session::{Session, SessionInputValue};
 use ort::value::Tensor;
 use serde_json::Value;
@@ -47,8 +49,22 @@ pub fn run(folder: &Path, voice: &str) -> Result<()> {
     Ok(())
 }
 
-fn wrong<E: std::fmt::Display>(error: E) -> anyhow::Error {
+pub fn wrong<E: std::fmt::Display>(error: E) -> anyhow::Error {
     anyhow!("{error}")
+}
+
+pub struct Engine(Environment);
+
+/// The system's ONNX Runtime, which her listening uses too.
+pub fn engine() -> Result<Engine> {
+    let env = ort::init_from("libonnxruntime.so.1").map_err(wrong)?.with_telemetry(false).build().map_err(wrong)?;
+    Ok(Engine(env))
+}
+
+impl Engine {
+    pub fn builder(&self, threads: usize) -> Result<SessionBuilder> {
+        Session::builder(&self.0).map_err(wrong)?.with_intra_threads(threads).map_err(wrong)
+    }
 }
 
 fn tensor(part: &Part) -> Result<SessionInputValue<'static>> {
@@ -82,15 +98,10 @@ fn part(style: &Value) -> Result<Part> {
 
 impl Speech {
     fn open(folder: &Path, voice: &str) -> Result<Self> {
-        let env = ort::init_from("libonnxruntime.so.1").map_err(wrong)?.with_telemetry(false).build().map_err(wrong)?;
+        let engine = engine()?;
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(1, 8);
         let model = |name: &str| -> Result<Session> {
-            Session::builder(&env)
-                .map_err(wrong)?
-                .with_intra_threads(threads)
-                .map_err(wrong)?
-                .commit_from_file(folder.join("onnx").join(name))
-                .map_err(wrong)
+            engine.builder(threads)?.commit_from_file(folder.join("onnx").join(name)).map_err(wrong)
         };
         let style = json(&folder.join("voice_styles").join(format!("{voice}.json")))?;
         let letters = json(&folder.join("onnx/unicode_indexer.json"))?;

@@ -208,7 +208,7 @@ fn plain(text: &str) -> String {
     let text = text.to_lowercase().replace('’', "'");
     let words: Vec<&str> = text
         .split(|c: char| !c.is_alphanumeric() && c != '\'')
-        .filter(|w| !w.is_empty() && !["jill", "gill", "jil", "hey", "um", "uh", "please"].contains(w))
+        .filter(|w| !w.is_empty() && !["jill", "gill", "jil", "joel", "jail", "hey", "um", "uh", "please"].contains(w))
         .collect();
     words.join(" ")
 }
@@ -217,6 +217,14 @@ fn plain(text: &str) -> String {
 fn thanks(said: &str) -> bool {
     let words = said.split(' ').count();
     said.starts_with("thanks ") && words <= 3 || said.starts_with("thank you ") && words <= 3
+}
+
+/// Whether her name was said, as the dictation model spells it on a bad day.
+/// "Joe" is somebody else.
+pub fn named(text: &str) -> bool {
+    let text = text.to_lowercase();
+    let mut words = text.split(|c: char| !c.is_alphanumeric());
+    words.any(|w| ["jill", "jil", "gill", "gil", "jell", "jail", "joel", "jills", "chill"].contains(&w))
 }
 
 /// Whether these are her own words, back through the microphone. A stray word
@@ -324,6 +332,12 @@ mod tests {
         assert_eq!(heard("Stop the music", true), Heard::Words);
         assert_eq!(heard("Weather", false), Heard::Words);
         assert_eq!(heard("A bit quieter, please.", true), Heard::Quieter);
+    }
+
+    #[test]
+    fn only_her_own_name_wakes_her() {
+        assert!(named("Hey Jill.") && named("Hey, Jill, what's the time?") && named("Hey Joel, stop."));
+        assert!(!named("Hey Joe.") && !named("Hey.") && !named(""));
     }
 
     #[test]

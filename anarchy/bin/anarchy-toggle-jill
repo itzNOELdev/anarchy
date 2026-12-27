@@ -23,6 +23,9 @@ if [[ $action == "off" ]]; then
   systemctl --user disable --quiet --now anarchy-jill.socket anarchy-jill.service
 else
   systemctl --user enable --quiet --now anarchy-jill.socket
+  if systemctl --user is-enabled --quiet anarchy-jill-wake.service; then
+    systemctl --user start anarchy-jill-wake.service
+  fi
 fi
 
 # The Copilot key is hers only while she is on.

@@ -1,12 +1,16 @@
 #!/bin/bash
 
 # anarchy:summary=Open Jill, the assistant
-# anarchy:args=[--toggle|--if-on]
+# anarchy:args=[--toggle|--if-on|--wake]
 # anarchy:examples=anarchy jill open
 
 case ${1:-} in
 --toggle)
   anarchy-shell -q shell summon anarchy.jill '{"toggle":true}'
+  ;;
+--wake)
+  # Her name was heard.
+  anarchy-shell -q shell summon anarchy.jill '{"talk":"name"}'
   ;;
 --if-on)
   # For the Copilot key, which is hers whether or not she is on.

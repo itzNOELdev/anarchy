@@ -1,0 +1,14 @@
+[Unit]
+Description=Listens for "Hey Jill"
+After=graphical-session.target anarchy-jill.socket
+Requisite=anarchy-jill.socket
+PartOf=graphical-session.target anarchy-jill.socket
+
+[Service]
+ExecStart=/usr/bin/jill wake
+# The microphone may not be there yet, or be unplugged.
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target
