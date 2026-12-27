@@ -2743,6 +2743,15 @@ private slots:
         QCOMPARE(store.act("cursors.remove", {"Mine"}), QString());
         QVERIFY(!store.act("cursors.remove", {"Kite"}).isEmpty());
 
+        // What the cursor does when shaken comes from one printout.
+        sys.answer("anarchy-cursors shake", "shake: on\nsize: 4.5\neffort: hard\n");
+        QCOMPARE(store.read("appearance.cursorShake").toBool(), true);
+        QCOMPARE(store.read("appearance.cursorShakeSize").toDouble(), 4.5);
+        QCOMPARE(store.read("appearance.cursorShakeEffort").toString(), QString("hard"));
+        QCOMPARE(store.write("appearance.cursorShakeSize", 3.0), QString());
+        QVERIFY(sys.calls.contains("anarchy-cursors shake size 3"));
+        QVERIFY(!store.write("appearance.cursorEffect", "spin").isEmpty());
+
         // Screensavers: picking one doesn't start it over the window.
         QDir().mkpath(dir.path() + "/config/anarchy/screensavers/night-drive/.git");
         sys.answer("anarchy-screensaver-current", "terminal-effects\n");

@@ -735,6 +735,45 @@ void Store::build() {
     motionNumber("appearance.motionSize", "Size they grow from", "size", 90, 100, 1);
     motionNumber("appearance.motionWindowOpen", "Time for app windows to open", "window-open", 0, 1000, 10);
     motionNumber("appearance.motionWindowClose", "Time for app windows to close", "window-close", 0, 1000, 10);
+    // How the cursor behaves, which perk, a Hyprland plugin, draws. The command
+    // prints the three about shaking together.
+    const auto shake = [this](const QString &name) {
+        const QRegularExpression line("^" + name + R"(:\s*([\w.]+))", QRegularExpression::MultilineOption);
+        return line.match(output("anarchy-cursors", {"shake"})).captured(1);
+    };
+    {
+        Setting s;
+        s.id = "appearance.cursorShake"; s.pane = "appearance"; s.type = "bool";
+        s.label = "Shake the mouse to find the cursor";
+        s.read = [shake] {
+            const QString value = shake("shake");
+            return value.isEmpty() ? QVariant() : QVariant(value == "on");
+        };
+        s.write = [this](const QVariant &v) {
+            return runOk("anarchy-cursors", {"shake", v.toBool() ? "on" : "off"}, 10000);
+        };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "appearance.cursorShakeSize"; s.pane = "appearance"; s.type = "real";
+        s.label = "Cursor size when shaken";
+        s.min = 2; s.max = 6; s.step = 0.5;
+        s.read = [shake] {
+            const QString value = shake("size");
+            return value.isEmpty() ? QVariant() : QVariant(value.toDouble());
+        };
+        s.write = [this](const QVariant &v) {
+            return runOk("anarchy-cursors", {"shake", "size", QString::number(qRound(v.toDouble() * 2) / 2.0)}, 10000);
+        };
+        add(s);
+    }
+    add(commandSetting("appearance.cursorShakeEffort", "appearance", "Shake needed", strings({"light", "medium", "hard"}),
+        [shake] { return shake("effort"); },
+        [this](const QString &v) { return runOk("anarchy-cursors", {"shake", "effort", v}, 10000); }));
+    add(commandSetting("appearance.cursorEffect", "appearance", "Cursor effect", strings({"none", "tilt", "rotate", "stretch"}),
+        [this] { return output("anarchy-cursors", {"effect"}); },
+        [this](const QString &v) { return runOk("anarchy-cursors", {"effect", v}, 10000); }));
     add(commandSetting("appearance.font", "fonts", "Monospace font", {},
         [this] { return output("anarchy-font-current", {}); },
         [this](const QString &v) {
