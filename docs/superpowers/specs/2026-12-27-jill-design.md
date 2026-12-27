@@ -55,7 +55,7 @@ One card at the bottom center of the screen: Jill on the left, words and buttons
 - Allow rules the user has set in their agent do not skip Jill's questions.
 - A scheduled job does only what was approved when it was created. Anything else waits for the user.
 - An agent is started without its own ways to change things: its shell and file editing are off, and it changes things only through Jill's tools, so every action passes the helper. An agent that cannot be limited this way may only look and answer.
-- The card shows the command or action the helper really ran, never the agent's own account of it.
+- The card shows the command or action the helper really ran, never the agent's own account of it. In the tests a small local model (`qwen3.5:4b`) was refused a command and still answered "Done!", so after a refusal or a failure the card says so itself, whatever the agent replies.
 
 ## Parts
 
@@ -78,8 +78,8 @@ The helper starts on first use and quits after a few idle minutes. Schedules are
 | Codex | `codex app-server` | The read-only sandbox, with Jill's tool calls accepted by the helper |
 | OpenCode | ACP | `permissions` rules in Jill's folder: deny all, then allow reading and `jill_*` |
 | Antigravity | ACP | The helper refuses every permission request that is not for Jill's tools |
-| Pi (unproven) | RPC mode | `--tools` with only the reading tools and `mcp__jill__*` |
-| Ollama (unproven) | Through Pi | The same |
+| Pi | RPC mode | `--tools` with only the reading tools and `mcp__jill__*` |
+| Ollama | Through Pi | The same |
 
 Each connection sets a long tool timeout, since a user may take minutes to answer.
 
