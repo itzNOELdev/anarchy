@@ -54,7 +54,8 @@ One card at the bottom center of the screen: Jill on the left, words and buttons
 - A spoken yes counts only right after a question, and only for that question. The helper matches it, never the model. An unclear answer is asked again; silence is a no.
 - Allow rules the user has set in their agent do not skip Jill's questions.
 - A scheduled job does only what was approved when it was created. Anything else waits for the user.
-- An agent that cannot be made to ask first may only look and answer.
+- An agent is started without its own ways to change things: its shell and file editing are off, and it changes things only through Jill's tools, so every action passes the helper. An agent that cannot be limited this way may only look and answer.
+- The card shows the command or action the helper really ran, never the agent's own account of it.
 
 ## Parts
 
@@ -71,13 +72,16 @@ One card at the bottom center of the screen: Jill on the left, words and buttons
 
 The helper starts on first use and quits after a few idle minutes. Schedules are systemd user timers.
 
-| Agent | Connection (unproven) |
-| --- | --- |
-| Claude Code | Streaming JSON |
-| Codex | `codex app-server` |
-| OpenCode, Antigravity | ACP |
-| Pi | RPC mode, with only Jill's tools |
-| Ollama | Through Pi |
+| Agent | Connection | Its own changes are off through |
+| --- | --- | --- |
+| Claude Code | Streaming JSON | `--tools` with only the reading tools, and `--setting-sources ''` |
+| Codex | `codex app-server` | The read-only sandbox, with Jill's tool calls accepted by the helper |
+| OpenCode | ACP | `permissions` rules in Jill's folder: deny all, then allow reading and `jill_*` |
+| Antigravity | ACP | The helper refuses every permission request that is not for Jill's tools |
+| Pi (unproven) | RPC mode | `--tools` with only the reading tools and `mcp__jill__*` |
+| Ollama (unproven) | Through Pi | The same |
+
+Each connection sets a long tool timeout, since a user may take minutes to answer.
 
 She starts with the default agent when it is one of these, and otherwise asks the user to pick one.
 
@@ -88,6 +92,8 @@ Who she is, her rules, how to speak, and the basics the user has told her are al
 ## The screen, the mouse and the keyboard
 
 Both are separate switches, off at first. An agent is not given the tools of a switch that is off. Looking is one screenshot at a time, only when a request needs it, and the card says so while it happens. While she has the mouse a border shows, and moving the mouse or pressing Esc takes control back at once.
+
+Screenshots are in the screen's real pixels and the pointer moves in scaled ones, so positions are converted by the monitor's scale.
 
 She can never press her own Allow button, use a password window or the lock screen, or type into a terminal, which would get around the asking rules.
 
