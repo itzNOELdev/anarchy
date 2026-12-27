@@ -5,7 +5,7 @@
 # anarchy:subcommand=position [top|bottom|left|right] — Set the dock position, or print it when given none
 # anarchy:subcommand=visibility [always|floating|smart|first-app|hidden|off] — Keep the dock out in space of its own, floating over windows, floating but out of the active window's way, until the workspace has a window, or only while the pointer is at its edge, or turn it off; prints the setting when given none
 # anarchy:subcommand=toggle — Turn the dock off, or back on the way it was
-# anarchy:subcommand=background [auto|glassy|none] — Stand the dock's icons on a glassy shelf that blurs what is behind it: once the workspace has a window, always, or never; prints the setting when given none
+# anarchy:subcommand=background [auto|glassy|opaque|none] — Stand the dock's icons on a shelf that is glassy once the workspace has a window, always glassy, or solid, or on none; prints the setting when given none
 # anarchy:subcommand=trash [on|off] — Show the trash at the end of the dock, or print whether it is
 # anarchy:subcommand=badges [on|off] — Count each app's notifications on its icon until it is next used, or print whether it does
 # anarchy:subcommand=previews [on|off] — Show an app's windows when the pointer is on its icon, or print whether it does
@@ -39,11 +39,13 @@ Usage: anarchy dock <command> [args...]
                                        the setting when given none
   toggle                               Turn the dock off, or back on the way
                                        it was
-  background [auto|glassy|none]        Dock background: glassy stands the
+  background [auto|glassy|opaque|none]
+                                       Dock background: glassy stands the
                                        icons on a shelf that blurs what is
-                                       behind the dock, none leaves them
-                                       clear, and auto is clear until the
-                                       workspace has a window; prints the
+                                       behind the dock, opaque on a solid
+                                       one, none leaves them clear, and auto
+                                       is clear until the workspace has a
+                                       window, then glassy; prints the
                                        setting when given none
   trash [on|off]                       The trash at the end of the dock; prints
                                        the setting when given none
@@ -178,7 +180,7 @@ cmd_unpin() {
 }
 
 # Hyprland blurs behind the dock only while the dock-glassy toggle is on, so it
-# follows a dock that is turned on and may show its shelf, reloading Hyprland
+# follows a dock that is turned on and may show a glassy shelf, reloading Hyprland
 # only when it changes. The toggle sits where Hyprland reads it, under XDG_STATE_HOME, as the
 # bar's does. A shell.json that can't be read changes nothing.
 sync_glass() {
@@ -188,7 +190,7 @@ sync_glass() {
 
   background=$(cmd_background) && visibility=$(cmd_visibility) || return 1
   [[ -n $background && -n $visibility ]] || return 1
-  if [[ $background != "none" && $visibility != "off" ]]; then
+  if [[ $background =~ ^(auto|glassy)$ && $visibility != "off" ]]; then
     [[ ! -f $flag ]] || return 0
     mkdir -p "$dir" && : >"$flag" || return 1
   else
@@ -199,7 +201,7 @@ sync_glass() {
   anarchy-restart-hyprctl
 }
 
-# The dock background is auto, glassy or none, and auto when never
+# The dock background is auto, glassy, opaque or none, and auto when never
 # chosen. A shell.json from before it had one may say backdrop true or false
 # instead, which is glassy or none, and setting a background drops it.
 cmd_background() {
@@ -210,7 +212,7 @@ cmd_background() {
 
   local background="$1"
   (( $# == 1 )) || fail "background takes a single value"
-  [[ $background =~ ^(auto|glassy|none)$ ]] || fail "background must be auto, glassy, or none"
+  [[ $background =~ ^(auto|glassy|opaque|none)$ ]] || fail "background must be auto, glassy, opaque, or none"
   commit "$NORMALIZE | .dock.background = \$background | del(.dock.backdrop)" --arg background "$background"
   sync_glass
 }

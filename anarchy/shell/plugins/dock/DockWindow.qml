@@ -60,6 +60,8 @@ PanelWindow {
   // An auto dock is glassy once its workspace has a window, and clear on
   // the wallpaper of an empty one.
   readonly property bool glassy: !!dock && (dock.background === "glassy" || (dock.background === "auto" && occupied))
+  readonly property bool opaque: !!dock && dock.background === "opaque"
+  readonly property bool shelved: glassy || opaque
   readonly property bool present: !!dock && dock.visibility !== "off" && (floating || !!workspace)
   readonly property bool shown: present && fullscreenMode < 2
   // A hidden dock waits off screen until the pointer reaches its edge, and
@@ -605,7 +607,8 @@ PanelWindow {
 
   // A glassy dock stands its icons on a see-through shelf of the theme's
   // background, which Hyprland blurs behind (the dock-glassy toggle, as for a
-  // glassy bar); a clear one leaves them bare on whatever is under them. An
+  // glassy bar), and an opaque one on a solid shelf; a clear one leaves them
+  // bare on whatever is under them. An
   // auto dock goes by its workspace having a window and not by what the
   // dock is over: any choice made by that was wrong on some window.
   //
@@ -627,7 +630,7 @@ PanelWindow {
     readonly property bool leaving: window.tucked && body.tuck < body.tuckTarget
 
     function place() {
-      if (!(window.glassy && leaving)) on = window.glassy
+      if (!(window.shelved && leaving)) on = window.shelved
     }
 
     onLeavingChanged: place()
@@ -635,12 +638,12 @@ PanelWindow {
 
     Connections {
       target: window
-      function onGlassyChanged() { Qt.callLater(shelf.place) }
+      function onShelvedChanged() { Qt.callLater(shelf.place) }
     }
 
     visible: on && window.present && body.tuck < window.slotDepth + window.gap
     opacity: body.opacity
-    color: Util.alpha(Commons.Color.background, 0.35)
+    color: Util.alpha(Commons.Color.background, window.opaque ? 1 : 0.35)
     radius: Style.cornerRadius
     x: window.vertical ? body.x + (window.position === "left" ? window.gap : 0) + inset : body.x + window.wave.start - past
     y: window.vertical ? body.y + window.wave.start - past : body.y + (window.position === "top" ? window.gap : 0) + inset
@@ -1842,7 +1845,7 @@ PanelWindow {
       }
 
       Repeater {
-        model: [["auto", Commons.I18n.t("dock.backgroundAuto")], ["glassy", Commons.I18n.t("dock.backgroundGlassy")], ["none", Commons.I18n.t("dock.backgroundClear")]]
+        model: [["auto", Commons.I18n.t("dock.backgroundAuto")], ["glassy", Commons.I18n.t("dock.backgroundGlassy")], ["opaque", Commons.I18n.t("dock.backgroundOpaque")], ["none", Commons.I18n.t("dock.backgroundClear")]]
 
         delegate: PopupMenuRow {
           required property var modelData

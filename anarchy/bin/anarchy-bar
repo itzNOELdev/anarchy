@@ -6,7 +6,7 @@
 # anarchy:subcommand=reset — Return to the built-in Anarchy bar
 # anarchy:subcommand=defaults — Restore the default bar and service widgets
 # anarchy:subcommand=position [top|bottom|left|right] — Set the bar position, or print it when given none
-# anarchy:subcommand=background [opaque|glassy|none|cycle] — Set the bar background, or print it when given none
+# anarchy:subcommand=background [auto|glassy|opaque|none|cycle] — Set the bar background, or print it when given none
 # anarchy:subcommand=put <id> [placement] — Put a widget on the bar, leaving one already there where it is
 # anarchy:subcommand=move <id> [placement] — Move a widget within or between sections
 # anarchy:subcommand=set <id> <key> <value> [--json] [placement] — Set a per-widget option
@@ -26,9 +26,11 @@ Usage: anarchy bar <command> [args...]
   defaults                             Restore the default bar and service widgets
   position [top|bottom|left|right]     Bar position; prints the current one
                                        when given none
-  background [opaque|glassy|none|cycle]
+  background [auto|glassy|opaque|none|cycle]
                                        Bar background: glassy shows what is
-                                       behind the bar blurred, cycle steps
+                                       behind the bar blurred, auto is clear
+                                       until a window is on screen, then
+                                       glassy, cycle steps
                                        none, glassy, opaque; prints the
                                        current one when given none
   put <id> [placement]                 Put a widget on the bar, leaving one
@@ -224,7 +226,7 @@ cmd_position() {
   commit "$NORMALIZE | .bar.position = \$position" --arg position "$position"
 }
 
-# The bar background is opaque, glassy, or none. A shell.json from before it
+# The bar background is auto, glassy, opaque, or none. A shell.json from before it
 # had one says transparent instead, which is none when true and opaque when
 # false, and setting a background drops it.
 current_background() {
@@ -239,13 +241,14 @@ cmd_background() {
 
   local background="$1"
   (( $# == 1 )) || fail "background takes a single value"
-  [[ $background =~ ^(opaque|glassy|none|cycle)$ ]] || fail "background must be opaque, glassy, none, or cycle"
+  [[ $background =~ ^(auto|glassy|opaque|none|cycle)$ ]] || fail "background must be auto, glassy, opaque, none, or cycle"
 
   if [[ $background == "cycle" ]]; then
     # Each step changes the bar by one degree: clear, then glassy, then opaque.
+    # An auto bar already looks like one of the first two, so it goes to opaque.
     case $(current_background) in
       none) background="glassy" ;;
-      glassy) background="opaque" ;;
+      glassy | auto) background="opaque" ;;
       *) background="none" ;;
     esac
   fi
@@ -283,7 +286,7 @@ sync_glass() {
   local dir="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/toggles/hypr"
   local flag="$dir/bar-glassy.lua"
 
-  if [[ $(current_background) == "glassy" ]]; then
+  if [[ $(current_background) =~ ^(auto|glassy)$ ]]; then
     [[ ! -f $flag ]] || return 0
     mkdir -p "$dir" && : >"$flag" || return 1
   else

@@ -54,8 +54,9 @@ SettingsPage {
             setting: "appearance.barBackground"
             label: qsTr("Bar background")
             options: [
-                { value: "opaque", text: qsTr("Opaque") },
+                { value: "auto", text: qsTr("Automatic") },
                 { value: "glassy", text: qsTr("Glassy") },
+                { value: "opaque", text: qsTr("Opaque") },
                 { value: "none", text: qsTr("Clear") }
             ]
         }

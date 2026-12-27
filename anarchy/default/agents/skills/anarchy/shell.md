@@ -25,7 +25,7 @@ Use the `anarchy bar` group to move and manage widgets:
 
 ```bash
 anarchy bar position [top|bottom|left|right]
-anarchy bar background [opaque|glassy|none|cycle]
+anarchy bar background [auto|glassy|opaque|none|cycle]
 anarchy bar move anarchy.clock --section right
 anarchy bar put anarchy.keyboard-layout --after anarchy.clock   # Add a widget
 anarchy bar set anarchy.clock format "dddd h:mm AP"             # A widget's own option (here a 12-hour clock)
@@ -51,7 +51,7 @@ The dock shows on every workspace. As it comes (`first-app`), it is out while th
 ```bash
 anarchy dock position [top|bottom|left|right]
 anarchy dock visibility [always|floating|smart|first-app|hidden|off]
-anarchy dock background [auto|glassy|none]
+anarchy dock background [auto|glassy|opaque|none]
 anarchy dock size [50-200]            # how large the dock is, in percent
 anarchy dock magnification [100-200]  # how large the icon under the pointer grows, in percent
 anarchy dock trash|badges|previews [on|off]

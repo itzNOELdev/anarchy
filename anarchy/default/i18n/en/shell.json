@@ -258,6 +258,7 @@
   "dock.backgroundAuto": "Auto",
   "dock.backgroundClear": "Clear",
   "dock.backgroundGlassy": "Glassy",
+  "dock.backgroundOpaque": "Opaque",
   "dock.emptyTrash": "Empty Trash",
   "dock.emptyTrashConfirm": "Delete everything for good?",
   "dock.keepInDock": "Keep in Dock",

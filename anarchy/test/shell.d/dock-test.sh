@@ -397,10 +397,14 @@ jq '.dock.backdrop = true' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.js
 anarchy_dock background none >/dev/null
 [[ $(anarchy_dock background) == "none" ]] || fail "dock background turns clear and reads back"
 if anarchy_dock background fog 2>/dev/null; then
-  fail "dock background rejects anything but auto, glassy, and none"
+  fail "dock background rejects anything but auto, glassy, opaque, and none"
 fi
 anarchy_dock background glassy >/dev/null
 [[ -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "a glassy dock turns on Hyprland's blur behind it, where Hyprland reads it"
+anarchy_dock background opaque >/dev/null
+[[ ! -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "a solid dock needs no blur behind it"
+anarchy_dock background auto >/dev/null
+[[ -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "an auto dock has its blur ready"
 anarchy_dock background none >/dev/null
 [[ ! -f $home/state/anarchy/toggles/hypr/dock-glassy.lua ]] || fail "a clear dock turns the blur behind it off"
 jq 'del(.dock.background)' "$home/.config/anarchy/shell.json" >"$TMPDIR/shell.json" && mv "$TMPDIR/shell.json" "$home/.config/anarchy/shell.json"

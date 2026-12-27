@@ -155,13 +155,13 @@ The middle of the bar is a box: whatever is in it stays centered as one group, a
 
 A widget you want around but not always in view can go in the tray's drawer: drag it onto the tray, and the drawer opens to take it. It sits there after the app icons, shows up whenever the drawer does, and keeps its drawer open while its panel is up. Drag it back out onto the bar to put it back.
 
-If you'd rather pick from a list, _Bar_ in Settings has the position, and _Bar background_ picks how the bar is drawn: _Opaque_, _Glassy_ (see-through, with what's behind it blurred), or _Clear_.
+If you'd rather pick from a list, _Bar_ in Settings has the position, and _Bar background_ picks how the bar is drawn: _Automatic_ (clear until a window is on screen, then glassy), _Glassy_ (see-through, with what's behind it blurred), _Opaque_, or _Clear_.
 
 The same things have commands, which is what you want for a [dotfiles](44-dotfiles.md) setup:
 
 ```bash
 anarchy bar position bottom
-anarchy bar background glassy  # opaque, glassy, none, or cycle
+anarchy bar background glassy  # auto, glassy, opaque, none, or cycle
 anarchy bar move anarchy.weather --section centerBegin --index 0
 anarchy bar move anarchy.bluetooth --section tray  # into the tray's drawer
 anarchy bar set anarchy.clock format "HH:mm"

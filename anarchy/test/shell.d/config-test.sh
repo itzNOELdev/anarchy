@@ -230,6 +230,10 @@ for _ in 1 2 3; do
   seen+=("$(bar_background)")
 done
 [[ ${seen[*]} == "glassy opaque none" ]] || fail "the bar background cycles from clear to glassy to opaque and around" "${seen[*]}"
+bar_background auto >/dev/null
+[[ -f $glass_toggle ]] || fail "an auto bar has its blur ready"
+bar_background cycle >/dev/null
+[[ $(bar_background) == "opaque" ]] || fail "cycling an auto bar always changes how it looks"
 if bar_background frosted 2>/dev/null; then
   fail "an unknown bar background is refused"
 fi

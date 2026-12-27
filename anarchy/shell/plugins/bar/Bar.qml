@@ -875,16 +875,12 @@ Item {
     var config = Util.isPlainObject(barConfig) ? barConfig : fallbackBarConfig
 
     position = normalizePosition(config.position)
-    // opaque, glassy or none; a config from before background says
+    // auto, glassy, opaque or none; a config from before background says
     // transparent instead.
-    var look = config.background || (config.transparent === false ? "opaque" : "none")
-    setRequestedTransparency(look === "none")
-    // A bar going clear waits for its text color before dropping its
-    // background, so a glassy one stays glassy until then rather than
-    // flashing opaque. Once clear, transparent wins over a stale glassy.
-    if (look !== "none") glassy = look === "glassy"
-    if (look !== glassSyncedLook) {
-      glassSyncedLook = look
+    requestedLook = config.background || (config.transparent === false ? "opaque" : "none")
+    applyLook()
+    if (requestedLook !== glassSyncedLook) {
+      glassSyncedLook = requestedLook
       Util.execDetached("anarchy-bar sync-glass")
     }
 
@@ -893,6 +889,27 @@ Item {
     // widgets it adds (layoutWidgets).
     layoutConfig = normalizeLayout(config.layout)
     barConfigSerial++
+  }
+
+  property string requestedLook: "none"
+  // Whether any screen shows a workspace with a window on it. An auto bar is
+  // clear while none does and glassy otherwise, on every screen at once: its
+  // text color is one for the whole bar.
+  readonly property bool occupied: {
+    if (requestedLook !== "auto") return false
+    var shown = Hyprland.monitors.values.map(monitor => monitor.activeWorkspace ? monitor.activeWorkspace.id : 0)
+    return Hyprland.toplevels.values.some(toplevel => !!toplevel.workspace && shown.indexOf(toplevel.workspace.id) >= 0)
+  }
+  // Once everything a switch of workspace changes has settled.
+  onOccupiedChanged: Qt.callLater(applyLook)
+
+  function applyLook() {
+    var look = requestedLook === "auto" ? (occupied ? "glassy" : "none") : requestedLook
+    setRequestedTransparency(look === "none")
+    // A bar going clear waits for its text color before dropping its
+    // background, so a glassy one stays glassy until then rather than
+    // flashing opaque. Once clear, transparent wins over a stale glassy.
+    if (look !== "none") glassy = look === "glassy"
   }
 
   // Every widget on the bar, each under a key it keeps wherever it moves
@@ -1571,7 +1588,14 @@ Item {
       return
     }
     if (starting) transparent = true
-    scheduleTransparentForegroundRefresh()
+    // An auto bar comes back to the same wallpaper all day, so the answer from
+    // last time is used at once while it stands.
+    if (sampledAnswer && sampledKey === sampleKey()) {
+      settleTransparentForeground()
+      noteWidgetsMoved()
+    } else {
+      scheduleTransparentForegroundRefresh()
+    }
   }
 
   function restoreForegroundAnimation() {
@@ -1711,7 +1735,6 @@ Item {
     transparentForegroundProc.running = true
   }
 
-  onRequestedTransparentChanged: scheduleTransparentForegroundRefresh()
   onPositionChanged: scheduleTransparentForegroundRefresh()
   onThemeForegroundChanged: scheduleTransparentForegroundRefresh()
   onThemeContrastForegroundChanged: scheduleTransparentForegroundRefresh()

@@ -795,7 +795,7 @@ void Store::build() {
         s.write = [this](const QVariant &v) { return runOk("anarchy-display-text-size", {QString::number(v.toInt())}, 30000); };
         add(s);
     }
-    add(commandSetting("appearance.barBackground", "bar", "Bar background", strings({"opaque", "glassy", "none"}),
+    add(commandSetting("appearance.barBackground", "bar", "Bar background", strings({"auto", "glassy", "opaque", "none"}),
         [this] { return shellGet("bar.background", "none").toString(); },
         [this](const QString &v) { return runOk("anarchy-bar", {"background", v}); }));
 
@@ -827,7 +827,7 @@ void Store::build() {
             return shellGet("dock.autohide", false).toBool() ? QStringLiteral("hidden") : QStringLiteral("first-app");
         },
         [this](const QString &v) { return runOk("anarchy-dock", {"visibility", v}, 10000); }));
-    add(commandSetting("desktop.dockBackground", "desktop", "Dock background", strings({"auto", "glassy", "none"}),
+    add(commandSetting("desktop.dockBackground", "desktop", "Dock background", strings({"auto", "glassy", "opaque", "none"}),
         [this] {
             const QString live = output("anarchy-dock", {"background"});
             if (!live.isEmpty())

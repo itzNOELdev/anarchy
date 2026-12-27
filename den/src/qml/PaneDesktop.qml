@@ -51,6 +51,7 @@ SettingsPage {
             options: [
                 { value: "auto", text: qsTr("Automatic") },
                 { value: "glassy", text: qsTr("Glassy") },
+                { value: "opaque", text: qsTr("Opaque") },
                 { value: "none", text: qsTr("Clear") }
             ]
         }

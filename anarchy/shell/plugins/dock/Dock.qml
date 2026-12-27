@@ -24,13 +24,13 @@ Item {
   readonly property string position: DockModel.normalizePosition(dockConfig.position)
   readonly property bool vertical: DockModel.isVertical(position)
   readonly property string visibility: DockModel.normalizeVisibility(dockConfig.visibility, dockConfig.autohide)
-  // Auto unless set to glassy or none, or turned on or off as the
+  // Auto unless set to glassy, opaque or none, or turned on or off as the
   // backdrop it used to be.
   readonly property string background: dockConfig.background || (dockConfig.backdrop === false ? "none" : dockConfig.backdrop === true ? "glassy" : "auto")
   // Hyprland blurs behind the dock only while its toggle follows a dock that is
-  // turned on and may show its shelf, so whatever wrote shell.json, the shell
+  // turned on and may show a glassy shelf, so whatever wrote shell.json, the shell
   // brings it along, from its first start onwards.
-  readonly property bool blurred: background !== "none" && visibility !== "off"
+  readonly property bool blurred: (background === "auto" || background === "glassy") && visibility !== "off"
   onBlurredChanged: Util.execDetached("anarchy-dock sync-glass")
 
   // The bin at the end of the dock. It watches the trash folder, which is made

@@ -181,10 +181,10 @@ The apps button's menu, _Desktop & Dock_ in Settings, and commands in a terminal
 | _Position_ | Picks the edge of the screen the dock sits on | _Position on screen_ | `anarchy dock position left` |
 | _Layout_ | Sets [the default layout](#the-default-layout) | _Arrange new workspaces by_ | `anarchy hyprland workspace layout default scrolling` |
 | _Visibility_ | Picks [when the dock is out](#when-the-dock-is-out) | _Show the dock_ | `anarchy dock visibility always` |
-| _Background_ | Keeps the icons _Glassy_ or _Clear_ always | _Dock background_ | `anarchy dock background glassy` |
+| _Background_ | Keeps the dock _Glassy_, _Opaque_ or _Clear_ always | _Dock background_ | `anarchy dock background glassy` |
 | _Size_ | Sets how large the dock is, from 50 to 200 percent. A dock too long for the screen shrinks to fit | _Size_ | `anarchy dock size 125` |
 | _Icon Spacing_ | Sets the gap between the icons, from 25 to 200 percent | _Icon spacing_ | `anarchy dock spacing 50` |
-| _Padding_ | Sets how far the glass of a glassy dock reaches past the icons on every side, from 50 to 200 percent | _Padding_ | `anarchy dock padding 50` |
+| _Padding_ | Sets how far the background of the dock reaches past the icons on every side, from 50 to 200 percent | _Padding_ | `anarchy dock padding 50` |
 | _Magnification_ | Sets how large the icon under the pointer grows, from 100 (not at all) to 200 percent. It starts at 115 | _Magnification_ | `anarchy dock magnification 150` |
 | _Show > Trash_ | Shows the trash | _Trash in the dock_ | `anarchy dock trash off` |
 | _Show > Badges_ | Counts notifications on the icons | _Notification badges_ | `anarchy dock badges off` |
