@@ -58,10 +58,29 @@ function resultFor(outcome, now) {
   return ""
 }
 
-// A bar's height, 0 to 1. Loudness is heard on a curve, and a linear one would
-// leave quiet speech flat.
-function barFor(peak) {
-  return Math.sqrt(Math.max(0, Math.min(1, Number(peak) || 0)))
+// The loudness a full bar stands for: the loudest of late, so a soft voice moves
+// the bars as much as a strong one, but never so low that a quiet room does.
+function referenceFor(reference, peak) {
+  return Math.max(0.05, peak, reference * 0.98)
+}
+
+// A bar's height, 0 to 1. Above 1, the power pulls loud and quiet apart, so
+// syllables and the gaps between them show.
+function barFor(peak, reference) {
+  return Math.pow(Math.max(0, Math.min(1, peak / reference)), 1.25)
+}
+
+// Loudness frames, a hundred a second, that make one bar.
+var framesPerBar = 5
+
+// Moves the bars on by a frame, at the speed they arrive and a little faster or
+// slower to stay one and a half behind: arrivals are uneven, and this keeps
+// that out of the movement.
+function glide(travelled, arrived, seconds) {
+  var behind = arrived - travelled
+  if (behind > 4) return arrived - 1.5
+  var speed = 100 / framesPerBar * (1 + 0.12 * (behind - 1.5))
+  return Math.min(arrived, travelled + Math.max(0, speed) * Math.min(seconds, 0.1))
 }
 
 if (typeof module !== "undefined") {
@@ -70,6 +89,8 @@ if (typeof module !== "undefined") {
     parse: parse,
     timing: timing,
     resultFor: resultFor,
-    barFor: barFor
+    referenceFor: referenceFor,
+    barFor: barFor,
+    glide: glide
   }
 }

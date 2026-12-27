@@ -26,8 +26,8 @@ Item {
   property real lastResultAt: 0
   readonly property bool shown: !hushed && (phase !== "idle" || result !== "")
 
-  readonly property int barCount: 28
-  property var bars: []
+  // A bar's worth of the voice, 0 to 1.
+  signal heard(real level)
 
   function read(file) {
     file.reload()
@@ -51,7 +51,6 @@ Item {
       var session = DictationModel.parse(read(sessionFile))
       if (root.phase !== "recording") {
         root.result = ""
-        root.bars = []
         root.startedAt = now
         root.limitSeconds = 0
         // Written once, as the recording starts.
@@ -156,18 +155,21 @@ Item {
   Process {
     id: listener
     property real loudest: 0
-    property int heard: 0
+    property real reference: 0
+    property int frames: 0
     command: ["voxtype-audio-bridge"]
     running: root.shown && root.phase === "recording"
+    onStarted: reference = loudest = frames = 0
     stdout: SplitParser {
       onRead: line => {
         var frame = DictationModel.parse(line)
         if (!frame || typeof frame.peak !== "number") return
         listener.loudest = Math.max(listener.loudest, frame.peak)
-        if (++listener.heard < 6) return
-        root.bars = root.bars.concat(DictationModel.barFor(listener.loudest)).slice(-root.barCount)
+        if (++listener.frames < DictationModel.framesPerBar) return
+        listener.reference = DictationModel.referenceFor(listener.reference, listener.loudest)
+        root.heard(DictationModel.barFor(listener.loudest, listener.reference))
         listener.loudest = 0
-        listener.heard = 0
+        listener.frames = 0
       }
     }
   }
@@ -199,6 +201,25 @@ Item {
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       WlrLayershell.namespace: "anarchy-osd"
+
+      // Moves the wave and the runner, about 80 times a second. An animation
+      // would have Qt draw every frame the monitor can show, which at 240 Hz
+      // costs twice as much to move them less than a pixel at a time, and going
+      // slower than this saves nothing more.
+      Timer {
+        property real last: 0
+        interval: 12
+        repeat: true
+        running: panel.recording || (panel.busy && !Style.reduceMotion)
+        onRunningChanged: last = 0
+        onTriggered: {
+          var now = Date.now()
+          var seconds = last ? (now - last) / 1000 : 0
+          last = now
+          if (panel.recording) wave.advance(seconds)
+          else runner.travelled += seconds
+        }
+      }
 
       Timer {
         interval: 250
@@ -261,23 +282,13 @@ Item {
             }
           }
 
-          Row {
+          DictationWave {
             id: wave
             visible: panel.recording
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Style.space(2)
-            Repeater {
-              model: root.barCount
-              Rectangle {
-                required property int index
-                readonly property real level: root.bars[index - root.barCount + root.bars.length] || 0
-                width: Style.space(3)
-                height: Math.max(Style.space(2), Math.round(level * Style.font.displayLarge))
-                anchors.verticalCenter: parent.verticalCenter
-                color: Commons.Color.accent
-                // The newest stand out from those on their way off.
-                opacity: 0.35 + 0.65 * index / (root.barCount - 1)
-              }
+            Connections {
+              target: root
+              function onHeard(level) { wave.push(level) }
             }
           }
 
@@ -313,12 +324,9 @@ Item {
                 width: Math.round(parent.width / 3)
                 height: parent.height
                 color: Commons.Color.accent
-                SequentialAnimation on x {
-                  running: panel.busy && !Style.reduceMotion
-                  loops: Animation.Infinite
-                  NumberAnimation { from: 0; to: message.width - runner.width; duration: Style.duration(700); easing.type: Easing.InOutQuad }
-                  NumberAnimation { to: 0; duration: Style.duration(700); easing.type: Easing.InOutQuad }
-                }
+                // Seconds under way; there and back takes 1.4 of them.
+                property real travelled: 0
+                x: (message.width - width) * (1 - Math.cos(travelled * Math.PI / 0.7)) / 2
               }
             }
           }

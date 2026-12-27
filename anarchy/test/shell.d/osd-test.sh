@@ -112,5 +112,23 @@ assertEqual(ended('cancelled'), '', 'nor does one the user cancelled')
 assertEqual(ended('copied_password_field'), 'copied', 'text kept from a password field is said to be on the clipboard')
 assertEqual(ended('error', { suppressed: true }), '', 'one asked to stay off screen stays off')
 assertEqual(ended('error', { at_ms: 1000 }), '', 'an outcome from before the shell started is not news')
+
+// A soft voice fills the bars as a strong one does; a quiet room doesn't.
+let reference = 0
+for (const peak of [0.05, 0.12, 0.08]) reference = dictation.referenceFor(reference, peak)
+assert(dictation.barFor(0.12, reference) > 0.9, 'a soft voice still reaches the top')
+assert(dictation.barFor(0.004, dictation.referenceFor(0, 0.004)) < 0.1, 'room noise stays flat')
+
+// Bars arrive unevenly, in bursts of up to three. The wave moves on all the same.
+let travelled = 0, arrived = 0, slowest = Infinity, fastest = 0
+for (let frame = 1; frame <= 240 * 6; frame++) {
+  if (frame % 36 === 0) arrived += 3
+  const before = travelled
+  travelled = dictation.glide(travelled, arrived, 1 / 240)
+  if (frame <= 240 * 3) continue
+  slowest = Math.min(slowest, (travelled - before) * 240)
+  fastest = Math.max(fastest, (travelled - before) * 240)
+}
+assert(slowest > 12 && fastest < 28, 'the wave neither stalls nor leaps', `${slowest} to ${fastest} bars a second`)
 JS
 pass "dictation shows what the daemon reports"
