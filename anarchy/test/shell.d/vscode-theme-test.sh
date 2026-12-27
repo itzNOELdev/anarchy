@@ -281,3 +281,19 @@ PATH="$ZED_BIN:$FAKE_BIN:$ROOT/bin:$PATH" HOME="$TEST_HOME" \
 [[ $(grep -o '"theme"' "$ZED_CONFIG/settings.json" | wc -l) == 1 ]] ||
   fail "Syncing Zed twice keeps one theme choice"
 pass "Zed theme sync writes its theme and selects it in settings"
+
+# VS Code asks to restart extensions when an installed one changes its version, so
+# a theme switch may only change the colors.
+rm -f "$CURRENT_THEME/vscode.json"
+printf '{"type":"dark","colors":{"a":"#111111"}}\n' >"$CURRENT_THEME/vscode-theme.json"
+run_vscode_sync
+registered=$(cat "$EXTENSIONS/extensions.json" "$EXTENSIONS/anarchy-theme/package.json")
+inode=$(stat -c %i "$EXTENSIONS/anarchy-theme/themes/anarchy-dark.json")
+printf '{"type":"dark","colors":{"a":"#222222"}}\n' >"$CURRENT_THEME/vscode-theme.json"
+run_vscode_sync
+[[ $(cat "$EXTENSIONS/extensions.json" "$EXTENSIONS/anarchy-theme/package.json") == "$registered" ]] ||
+  fail "VS Code theme sync leaves the extension itself alone when the colors change"
+cmp -s "$CURRENT_THEME/vscode-theme.json" "$EXTENSIONS/anarchy-theme/themes/anarchy-dark.json" &&
+  [[ $(stat -c %i "$EXTENSIONS/anarchy-theme/themes/anarchy-dark.json") == "$inode" ]] ||
+  fail "VS Code theme sync rewrites the colors in place"
+pass "VS Code theme sync changes the colors without changing the extension"

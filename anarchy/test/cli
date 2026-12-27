@@ -850,13 +850,13 @@ EOF
 chmod +x "$FAKE_BIN/anarchy-toggle-enabled"
 
 mkdir -p "$PI_TMPDIR/.vscode/extensions"
-generated_version="1.0.$(cksum "$PI_TMPDIR/.local/state/anarchy/current/theme/vscode-theme.json" | cut -d' ' -f1)"
-jq -n --arg key "local.anarchy-theme-$generated_version" '{($key):true}' >"$PI_TMPDIR/.vscode/extensions/.obsolete"
+jq -n '{"local.anarchy-theme-1.0.0":true}' >"$PI_TMPDIR/.vscode/extensions/.obsolete"
 PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/anarchy-theme-set-vscode"
-jq -e '.contributes.themes[0].uiTheme == "vs"' "$PI_TMPDIR/.vscode/extensions/anarchy-theme/package.json" >/dev/null || fail "vscode generated light theme uses VS Code light uiTheme"
+grep -q '"workbench.colorTheme": "Anarchy Light"' "$PI_TMPDIR/.config/Code/User/settings.json" &&
+  jq -e '.contributes.themes[] | select(.label == "Anarchy Light").uiTheme == "vs"' "$PI_TMPDIR/.vscode/extensions/anarchy-theme/package.json" >/dev/null || fail "vscode generated light theme uses VS Code light uiTheme"
 pass "vscode generated light theme uses VS Code light uiTheme"
-[[ ! -L $PI_TMPDIR/.vscode/extensions/anarchy-theme/themes/anarchy-color-theme.json ]] || fail "vscode generated theme survives current theme replacement"
-cmp "$PI_TMPDIR/.local/state/anarchy/current/theme/vscode-theme.json" "$PI_TMPDIR/.vscode/extensions/anarchy-theme/themes/anarchy-color-theme.json" || fail "vscode generated theme contains the current palette"
+[[ ! -L $PI_TMPDIR/.vscode/extensions/anarchy-theme/themes/anarchy-light.json ]] || fail "vscode generated theme survives current theme replacement"
+cmp "$PI_TMPDIR/.local/state/anarchy/current/theme/vscode-theme.json" "$PI_TMPDIR/.vscode/extensions/anarchy-theme/themes/anarchy-light.json" || fail "vscode generated theme contains the current palette"
 pass "vscode generated theme contains a copy of the current palette"
 [[ ! -f $PI_TMPDIR/.vscode/extensions/.obsolete ]] || fail "vscode generated theme clears obsolete extension marker"
 pass "vscode generated theme clears obsolete extension marker"

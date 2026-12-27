@@ -7,7 +7,11 @@ VS_CODE_THEME_DESCRIPTOR="$HOME/.local/state/anarchy/current/theme/vscode.json"
 GENERATED_THEME="$HOME/.local/state/anarchy/current/theme/vscode-theme.json"
 GENERATED_EXTENSION_NAME="anarchy-theme"
 GENERATED_EXTENSION_ID="local.$GENERATED_EXTENSION_NAME"
+# Never changes: VS Code takes another version for an update, and asks to restart
+# extensions after every theme switch. The colors reload through _watch.
 GENERATED_EXTENSION_VERSION="1.0.0"
+# The generated theme files of editors that have only just been pointed at them.
+switched_themes=()
 
 source "$ANARCHY_PATH/default/anarchy/installers/flatpak-common.sh"
 
@@ -58,29 +62,21 @@ register_generated_extension() {
   fi
 }
 
-# Install generated theme as a local extension for a given editor
+# Install generated theme as a local extension for a given editor. Light and dark
+# are two themes, since VS Code reads which one a theme is from the package.
 install_generated_extension() {
   local ext_dir="$1"
-  local theme_type ui_theme
-
-  theme_type=$(jq -r '.type // "dark"' "$GENERATED_THEME")
-  if [[ $theme_type == "light" ]]; then
-    ui_theme="vs"
-  else
-    ui_theme="vs-dark"
-  fi
-
-  # VS Code caches loaded color themes in memory and only rebuilds a registry
-  # entry when the providing extension changes, so derive the version from the
-  # theme content: identical palettes keep the cache, new palettes invalidate it.
-  GENERATED_EXTENSION_VERSION="1.0.$(cksum "$GENERATED_THEME" | cut -d' ' -f1)"
+  local theme_file="$2"
+  local theme
 
   mkdir -p "$ext_dir/themes"
-  # A real file rather than a symlink into current/theme: the _watch watcher
-  # below needs a same-inode rewrite to fire, and a symlink would dangle while
+  # A copy rather than a symlink into current/theme, rewritten in place: the
+  # _watch watcher needs the same inode to fire, and a symlink would dangle while
   # anarchy-theme-set swaps current/theme via rm + mv.
-  rm -f "$ext_dir/themes/anarchy-color-theme.json"
-  cat "$GENERATED_THEME" >"$ext_dir/themes/anarchy-color-theme.json"
+  cat "$GENERATED_THEME" >"$ext_dir/themes/$theme_file"
+  for theme in anarchy-dark.json anarchy-light.json; do
+    [[ -f $ext_dir/themes/$theme ]] || cat "$GENERATED_THEME" >"$ext_dir/themes/$theme"
+  done
 
   cat > "$ext_dir/package.json" <<EOF
 {
@@ -94,8 +90,13 @@ install_generated_extension() {
     "contributes": {
         "themes": [{
             "label": "Anarchy",
-            "uiTheme": "$ui_theme",
-            "path": "./themes/anarchy-color-theme.json",
+            "uiTheme": "vs-dark",
+            "path": "./themes/anarchy-dark.json",
+            "_watch": true
+        }, {
+            "label": "Anarchy Light",
+            "uiTheme": "vs",
+            "path": "./themes/anarchy-light.json",
             "_watch": true
         }]
     }
@@ -213,8 +214,16 @@ set_theme() {
 
   if [[ $use_generated == "true" && -f $GENERATED_THEME ]]; then
     # VS Code only discovers local color themes through an extension package.
-    install_generated_extension "$ext_base/$GENERATED_EXTENSION_NAME"
+    local theme_file="anarchy-dark.json"
     theme_name="Anarchy"
+    if [[ $(jq -r '.type // "dark"' "$GENERATED_THEME") == "light" ]]; then
+      theme_file="anarchy-light.json"
+      theme_name="Anarchy Light"
+    fi
+    install_generated_extension "$ext_base/$GENERATED_EXTENSION_NAME" "$theme_file"
+    if ! grep -qE "\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*\"$theme_name\"" "$settings_path" 2>/dev/null; then
+      switched_themes+=("$ext_base/$GENERATED_EXTENSION_NAME/themes/$theme_file")
+    fi
   fi
 
   if [[ -n "$theme_name" ]]; then
@@ -271,4 +280,14 @@ if ! anarchy-toggle-enabled skip-cursor-theme-changes; then
       fi
     done
   fi
+fi
+
+# An open editor keeps each theme it has shown in memory and watches only the one
+# it shows. One that has just come to a generated theme can so show the colors it
+# had the last time; writing them again, once it watches the file, reloads them.
+if (( ${#switched_themes[@]} > 0 )); then
+  sleep 1
+  for theme_path in "${switched_themes[@]}"; do
+    cat "$GENERATED_THEME" >"$theme_path"
+  done
 fi
