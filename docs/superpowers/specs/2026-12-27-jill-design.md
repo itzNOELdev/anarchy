@@ -31,12 +31,12 @@ One card at the bottom center of the screen: Jill on the left, words and buttons
 | Say "Hey Jill" (opt-in) | The same, without touching anything (unproven) |
 | Super + Ctrl + J, or the bar icon | Type to her |
 | `anarchy jill ask "…"` | Ask from a terminal |
-| Say "stop", or press Esc | Stops what she is doing |
+| Say "stop", or press Esc | Stops what she is doing. While she speaks, any speech pauses her at once, and she goes on if it was nothing |
 | Say "thanks, Jill", or stay silent | Ends the conversation |
 
 ## What happens to a request
 
-1. Voxtype turns speech into text on this PC.
+1. Voxtype turns speech into text on this PC. In a hands-free conversation the user has finished after about 1.8 seconds of silence (a pause inside a sentence measured 1.4); holding Right Ctrl needs no wait.
 2. The helper adds her instructions, the memories that fit, and a few facts: time, theme, Anarchy version, and the app in front. Selected text is added only when the request refers to it.
 3. The agent thinks, using Jill's tools.
 4. The helper checks each action against the asking rules.
@@ -141,7 +141,7 @@ Voice recordings and screenshots are deleted after use. Undo copies have a size 
 | Approve by voice | On |
 | When to ask | Major actions, with stricter and looser choices |
 | Speak answers, voice, speed | Off until the voice is downloaded |
-| "Hey Jill" (at most 50 MB of memory while listening, nothing when off; LiveKit WakeWord trained once by us, with Hark as the fallback; both unproven) | Off |
+| "Hey Jill" (at most 50 MB of memory while listening, nothing when off; LiveKit WakeWord trained once by us with its standard recipe, which measured 36 MB and 1.5% of a core, with Hark as the fallback; hearing the phrase is unproven) | Off |
 | See my screen | Off |
 | Use my mouse and keyboard | Off |
 | Memory, and asking before saving her ideas | On, on |
@@ -159,7 +159,7 @@ The memory page also searches, filters, deletes by item, date or agent, shows th
 - Undo covers file changes, the Trash and settings, not sent messages, payments or permanent deletions.
 - An agent that runs commands does so as the user, so file permissions cannot keep it out of her folder. The helper refuses commands that name it.
 - Screen reading is English only at first.
-- Hearing "stop" while she speaks may be unreliable on speakers (unproven).
+- With echo cancelling, her own voice from the speakers was removed completely and the user's "stop" came through, but the light speech model wrote it as "star". So the pause reacts to speech, not to the word. A cough or another person can pause her too. Tested with one voice.
 
 Speech recognition, screen reading, her voice, memory and history stay on this PC. The request as text, and whatever a task reads, go to the agent's company, except with Ollama. Clearing her data does not clear their copies or the agent's own logs, and the settings page says so.
 
