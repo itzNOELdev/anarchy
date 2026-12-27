@@ -93,3 +93,24 @@ const msg = OsdModel.stateForShow('volume-high', 'Muted', '50', '100', '1200')
 assertEqual(msg.hasProgress, false, 'explicit message disables progress')
 assertEqual(msg.message, 'Muted', 'explicit message preserved')
 JS
+
+run_node_test <<'JS'
+const dictation = require(path.join(root, 'shell/plugins/osd/DictationModel.js'))
+
+assertEqual(dictation.stateFrom('streaming\n'), 'recording', 'live dictation shows as recording')
+assertEqual(dictation.stateFrom('stopped'), 'idle', 'a stopped daemon shows nothing')
+assertEqual(dictation.parse('{"started_at_ms":'), null, 'a half-written file is no session')
+
+assertDeepEqual(dictation.timing(0, 300, 65000), { ending: false, clock: '1:05' }, 'the clock counts up')
+assertDeepEqual(dictation.timing(0, 300, 291500), { ending: true, clock: '0:09' }, 'it counts down near the limit')
+assertDeepEqual(dictation.timing(0, 0, 900000), { ending: false, clock: '15:00' }, 'and only up without a limit')
+
+const ended = (outcome, more) => dictation.resultFor({ outcome, at_ms: 10000, suppressed: false, limit_reached: false, ...more }, 10500)
+assertEqual(ended('ok'), '', 'text that was typed needs no word')
+assertEqual(ended('ok', { limit_reached: true }), 'limit', 'a dictation cut off by the limit says so')
+assertEqual(ended('cancelled'), '', 'nor does one the user cancelled')
+assertEqual(ended('copied_password_field'), 'copied', 'text kept from a password field is said to be on the clipboard')
+assertEqual(ended('error', { suppressed: true }), '', 'one asked to stay off screen stays off')
+assertEqual(ended('error', { at_ms: 1000 }), '', 'an outcome from before the shell started is not news')
+JS
+pass "dictation shows what the daemon reports"

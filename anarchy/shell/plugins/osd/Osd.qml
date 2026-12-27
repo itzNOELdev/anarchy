@@ -118,6 +118,8 @@ Item {
     text: OsdModel.widestIcon
   }
 
+  Dictation { raised: root.opened }
+
   ShellIpc {
     target: "osd"
     function show(payloadJson: string): string {

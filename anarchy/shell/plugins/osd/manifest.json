@@ -3,7 +3,7 @@
   "id": "anarchy.osd",
   "name": "On-screen display",
   "version": "1.0.0",
-  "description": "Quickshell volume, brightness, and status overlays.",
+  "description": "Quickshell volume, brightness, dictation, and status overlays.",
   "kinds": [
     "panel"
   ],

@@ -311,7 +311,12 @@ repair_sentence_breaks = true
 format_numbers = true
 
 [osd]
-# On-screen display frontend.
+# Anarchy's shell shows dictation itself (shell/plugins/osd/Dictation.qml), so
+# Voxtype's own on-screen display, and the second Quickshell it keeps running,
+# stay off.
+enabled = false
+
+# On-screen display frontend, for when it is on.
 # - auto: Quickshell when qs and a Wayland session are available, else gtk4,
 #   else native (default)
 # - gtk4: GTK4 + layer-shell frontend
@@ -414,7 +419,10 @@ icon_theme = "emoji"
 # Off here because this file is also the system-wide fallback; turn it on
 # with `voxtype config set meeting.enabled true`. docs/MEETING_MODE.md has
 # every option.
-# [meeting]
+[meeting]
+# Voxtype's meeting window is part of its on-screen display, which is off, so
+# the live transcript opens in a terminal.
+view = "terminal"
 # enabled = false
 # announce_recording = false     # say "This meeting is being recorded..." into the call
 # announcement_voice = "kokoro"  # or "jessica", an ElevenLabs voice downloaded once

@@ -14,6 +14,8 @@ This is very helpful for grabbing addresses out of image footers or phone number
 
 Hold down `Right Alt` and talk, and the dictated text appears in the focused input area when you let go. Or press `Alt + Space` to start dictating and again to stop.
 
+While you talk, a small display at the bottom of the screen follows your voice and shows how long you have been going. A dictation stops by itself after five minutes, and the display counts down the last ten seconds. If nothing was heard or the text couldn't be typed, it says so.
+
 Anarchy ships [Voxtype](https://voxtype.io/) as its dictation backend, selected by default: it is already in the base image with its base English model (150MB, on-device) and its daemon starts with your session, so the keys above work out of the box. The model is loaded while you talk and let go afterwards, so Voxtype stays small in between; set `on_demand_loading = false` to keep it loaded. The base English model ships at `/usr/share/voxtype/models/ggml-base.en.bin`; change the model with `voxtype setup model --set <name>`, and other settings in `/etc/voxtype/config.toml` (a user `~/.config/voxtype/config.toml` would still take precedence if you create one). You can pick another backend through _Setup > Defaults > Dictation_ in the Anarchy menu or `anarchy default dictation <backend>`; run `anarchy default dictation` to see the selected backend.
 
 A few things to know about the keys:
