@@ -2,6 +2,7 @@
 //! key or is in a hands-free conversation, and what it hears stays in memory
 //! until it is turned into text on this computer.
 
+use crate::echo::{self, Canceller};
 use crate::hub::Hub;
 use crate::words::{self, Heard, Reply};
 use anyhow::{Context, Result, bail};
@@ -20,10 +21,14 @@ const FRAME: usize = RATE / 50;
 const PAUSE: usize = 90;
 /// Speech for this long is somebody talking rather than a click.
 const ONSET: usize = 6;
+/// Longer over her own voice, of which a little is always left.
+const ONSET_OVER_HER: usize = 8;
 /// Kept from before the speech, whose first sound is often too soft to notice.
 const BEFORE: usize = 20;
 /// Nothing said for this long ends a hands-free conversation.
 const LONELY: Duration = Duration::from_secs(8);
+/// Asked whether to go on speaking, she does if nobody minds for this long.
+const UNSURE: Duration = Duration::from_secs(3);
 /// The longest turn, and the longest the key can be held.
 const LONGEST: usize = 50 * 120;
 
@@ -51,6 +56,10 @@ pub struct Ear {
 
 impl Ear {
     pub fn key(self: &Arc<Self>, hub: &Arc<Hub>, key: Key) {
+        if key != Key::Up {
+            hub.hush();
+            hub.clear_throat();
+        }
         let mut session = self.session.lock().unwrap_or_else(|b| b.into_inner());
         match (&*session, key) {
             (Some(now), Key::Up) if !now.hands_free => now.finish.store(true, Ordering::SeqCst),
@@ -88,8 +97,11 @@ impl Ear {
 struct Microphone(Child);
 
 impl Microphone {
-    fn open() -> Result<Self> {
+    fn open(cancelled: bool) -> Result<Self> {
         let mut command = Command::new("pw-record");
+        if cancelled {
+            command.args(["--target", echo::MICROPHONE]);
+        }
         command
             .args(["--raw", "--rate", "16000", "--channels", "1", "--format", "s16", "--latency", "20ms", "-"])
             .stdout(Stdio::piped())
@@ -139,30 +151,45 @@ impl Loudness {
 }
 
 enum Turn {
-    /// What was said, and the question that was open when it began.
-    Said(Vec<i16>, Option<u64>),
+    /// What was said, the question that was open when it began, and whether it
+    /// was said over her.
+    Said(Vec<i16>, Option<u64>, bool),
     Silence,
     Dropped,
 }
 
 /// Records until the user has finished one turn.
-fn turn(hub: &Hub, mic: &mut Microphone, loud: &mut Loudness, session: &Session) -> Result<Turn> {
+fn turn(hub: &Hub, mic: &mut Microphone, loud: &mut Loudness, session: &Session, cancelled: bool) -> Result<Turn> {
     let mut sound: Vec<i16> = vec![];
     let (mut talking, mut quiet, mut begun) = (0, 0, false);
-    let mut since = Instant::now();
+    let start = Instant::now();
+    let mut since = start;
     let mut asked = None;
+    let (mut deaf, mut over_her) = (0u32, false);
     hub.hears("listening");
     loop {
         let frame = mic.frame()?;
         if session.drop.load(Ordering::SeqCst) {
             return Ok(Turn::Dropped);
         }
+        // Without the canceller her own voice comes back, and a moment after.
+        if session.hands_free && !begun && !cancelled {
+            deaf = if hub.speaking() { 15 } else { deaf.saturating_sub(1) };
+            if deaf > 0 {
+                sound.clear();
+                since = Instant::now();
+                continue;
+            }
+        }
         let speech = loud.speech(&frame);
         sound.extend(frame);
-        talking = if speech { talking + 1 } else { 0 };
+        // A word such as "stop" has a gap in it.
+        talking = if speech { talking + 1 } else { usize::saturating_sub(talking, 1) };
         quiet = if speech { 0 } else { quiet + 1 };
-        if !begun && talking >= ONSET {
+        let hers = hub.speaking();
+        if !begun && talking >= if hers { ONSET_OVER_HER } else { ONSET } {
             begun = true;
+            over_her = hers;
             asked = hub.open_question();
             hub.hears("hearing");
             // She does nothing new until it is clear what was said.
@@ -171,18 +198,22 @@ fn turn(hub: &Hub, mic: &mut Microphone, loud: &mut Loudness, session: &Session)
         let over = sound.len() >= LONGEST * FRAME;
         if !session.hands_free {
             if session.finish.load(Ordering::SeqCst) || over {
-                return Ok(if begun { Turn::Said(sound, asked) } else { Turn::Silence });
+                return Ok(if begun { Turn::Said(sound, asked, over_her) } else { Turn::Silence });
             }
             continue;
         }
         if begun {
             if quiet >= PAUSE || over {
-                return Ok(Turn::Said(sound, asked));
+                return Ok(Turn::Said(sound, asked, over_her));
             }
         } else {
             let extra = sound.len().saturating_sub(BEFORE * FRAME);
             sound.drain(..extra);
-            if hub.busy() {
+            if hers && !hub.busy() && hub.unsure() && start.elapsed() >= UNSURE {
+                hub.notice("");
+                hub.hold(false);
+            }
+            if hub.busy() || hers {
                 since = Instant::now();
             } else if since.elapsed() >= LONELY {
                 return Ok(Turn::Silence);
@@ -191,43 +222,95 @@ fn turn(hub: &Hub, mic: &mut Microphone, loud: &mut Loudness, session: &Session)
     }
 }
 
+fn runtime() -> Result<PathBuf> {
+    Ok(PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").context("no runtime folder")?).join("anarchy-jill"))
+}
+
+/// Has her speak through the canceller for as long as it is there.
+struct Cancelled<'a> {
+    hub: &'a Hub,
+    /// Gone with this.
+    _canceller: Canceller,
+}
+
+impl<'a> Cancelled<'a> {
+    /// Nothing if she has no voice, or it did not start: then she is not
+    /// listened over.
+    fn start(hub: &'a Hub) -> Option<Self> {
+        let voice = hub.voice().filter(|v| v.wanted(true))?;
+        let canceller =
+            runtime().and_then(|folder| Canceller::start(&folder)).inspect_err(|e| eprintln!("jill: {e:#}"));
+        voice.cancel_echo(canceller.is_ok());
+        Some(Self { hub, _canceller: canceller.ok()? })
+    }
+}
+
+impl Drop for Cancelled<'_> {
+    fn drop(&mut self) {
+        if let Some(voice) = self.hub.voice() {
+            voice.cancel_echo(false);
+            // What she was saying would be cut off with it.
+            voice.hush();
+        }
+    }
+}
+
 fn listen(hub: &Arc<Hub>, session: &Session) -> Result<()> {
-    let mut mic = Microphone::open()?;
+    let cancelled = if session.hands_free { Cancelled::start(hub) } else { None };
+    let mut mic = Microphone::open(cancelled.is_some())?;
     let mut loud = Loudness::new();
     loop {
-        let (sound, asked) = match turn(hub, &mut mic, &mut loud, session)? {
-            Turn::Said(sound, asked) => (sound, asked),
+        let (sound, asked, over_her) = match turn(hub, &mut mic, &mut loud, session, cancelled.is_some())? {
+            Turn::Said(sound, asked, over_her) => (sound, asked, over_her),
             Turn::Silence | Turn::Dropped => return Ok(()),
         };
         hub.hears("reading");
         if !session.hands_free {
             drop(mic);
-            return understand(hub, &text(&sound)?, asked).map(|_| ());
+            return understand(hub, &text(&sound)?, asked, over_her).map(|_| ());
         }
         // What is said meanwhile waits in the pipe.
-        if !understand(hub, &text(&sound)?, asked)? {
+        if !understand(hub, &text(&sound)?, asked, over_her)? {
             return Ok(());
         }
     }
 }
 
 /// Acts on what was said. False ends the conversation.
-fn understand(hub: &Hub, said: &str, asked: Option<u64>) -> Result<bool> {
+fn understand(hub: &Hub, said: &str, asked: Option<u64>, over_her: bool) -> Result<bool> {
+    let echo = over_her && hub.voice().is_some_and(|v| words::echo(said, &v.words()));
     if let Some(question) = hub.open_question() {
         match words::reply(said) {
-            // Said before she had asked, so it was not about this.
-            Reply::Yes | Reply::YesToAll if asked != Some(question) => hub.notice("yes-or-no"),
+            // Said before she had asked, so it was not about this, or by herself.
+            Reply::Yes | Reply::YesToAll if echo || asked != Some(question) => hub.notice("yes-or-no"),
             Reply::Yes => hub.answer(question, "once"),
             Reply::YesToAll => hub.answer(question, "task"),
             Reply::No => hub.answer(question, "no"),
-            Reply::Unclear if words::heard(said, true) == Heard::Nothing => {}
+            Reply::Unclear if echo || words::heard(said, true) == Heard::Nothing => {}
             Reply::Unclear => hub.notice("yes-or-no"),
         }
         hub.hold(false);
         return Ok(true);
     }
     let busy = hub.busy();
-    match words::heard(said, busy) {
+    let heard = match said {
+        // A short word said over her can lose too much to be read.
+        "" if over_her => Heard::Unclear,
+        _ if over_her => words::over_her(said, busy),
+        _ => words::heard(said, busy),
+    };
+    match heard {
+        Heard::Words | Heard::Unclear if echo => hub.hold(false),
+        Heard::Quieter | Heard::Louder => {
+            if let Some(voice) = hub.voice() {
+                voice.louder(heard == Heard::Louder);
+            }
+            hub.hold(false);
+        }
+        Heard::Skip => {
+            hub.hush();
+            hub.hold(false);
+        }
         Heard::Nothing | Heard::CarryOn => {
             hub.notice("");
             hub.hold(false);
@@ -236,7 +319,7 @@ fn understand(hub: &Hub, said: &str, asked: Option<u64>) -> Result<bool> {
             hub.notice("");
             hub.stop();
             hub.hold(false);
-            return Ok(busy);
+            return Ok(busy || over_her);
         }
         Heard::Wait => hub.notice("waiting"),
         // Held until the user says which.
@@ -245,7 +328,7 @@ fn understand(hub: &Hub, said: &str, asked: Option<u64>) -> Result<bool> {
         Heard::Words => {
             hub.notice("");
             hub.hold(false);
-            hub.ask(said.to_owned());
+            hub.ask(said.to_owned(), true);
         }
     }
     Ok(true)
@@ -253,7 +336,7 @@ fn understand(hub: &Hub, said: &str, asked: Option<u64>) -> Result<bool> {
 
 /// Turns sound into text with the model the user dictates with.
 fn text(sound: &[i16]) -> Result<String> {
-    let folder = PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").context("no runtime folder")?).join("anarchy-jill");
+    let folder = runtime()?;
     std::fs::create_dir_all(&folder)?;
     let file = folder.join("heard.wav");
     std::fs::write(&file, wav(sound))?;

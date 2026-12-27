@@ -25,5 +25,5 @@ else
   systemctl --user enable --quiet --now anarchy-jill.socket
 fi
 
-# Right Ctrl is hers only while she is on.
+# The Copilot key is hers only while she is on.
 anarchy-restart-hyprctl

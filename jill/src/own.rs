@@ -105,7 +105,7 @@ mod tests {
         let home = home.canonicalize().unwrap();
         let (requests, _kept) = std::sync::mpsc::channel();
         let hub = Hub::new(home.clone(), home.join("data"), requests).unwrap();
-        hub.begin("write it", "opencode").unwrap();
+        hub.begin("write it", "opencode", false).unwrap();
         let file = home.join("note.txt");
         std::fs::write(&file, "before").unwrap();
         let paths = [file.display().to_string()];
@@ -123,7 +123,7 @@ mod tests {
         hub.end(Ok("done".into()));
         assert_eq!(hub.undo().unwrap(), "It's all as it was before.");
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "before");
-        hub.begin("and again", "opencode").unwrap();
+        hub.begin("and again", "opencode", false).unwrap();
         assert!(!hub.own_open());
         let _ = std::fs::remove_dir_all(home);
     }

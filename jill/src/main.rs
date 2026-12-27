@@ -8,15 +8,18 @@ mod acp;
 mod claude;
 mod codex;
 mod ear;
+mod echo;
 mod hub;
 mod minds;
 mod ollama;
 mod own;
 mod pi;
 mod rules;
+mod speech;
 mod store;
 mod tools;
 mod undo;
+mod voice;
 mod wire;
 mod words;
 
@@ -44,6 +47,8 @@ fn main() {
     let result = match args.first().map(String::as_str) {
         Some("daemon") => daemon(),
         Some("mcp") => mcp(),
+        Some("speech") if args.len() == 3 => speech::run(args[1].as_ref(), &args[2]),
+        Some("hear") if args.len() == 2 => data().and_then(|root| voice::hear(&root, &args[1])),
         Some("ask") if args.len() > 1 => ask(&args[1..].join(" ")),
         Some("--version") => {
             println!("jill {}", env!("CARGO_PKG_VERSION"));
@@ -89,17 +94,28 @@ fn random() -> Result<String> {
     Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
 }
 
+/// Where everything of hers is kept.
+fn data() -> Result<PathBuf> {
+    let home = PathBuf::from(std::env::var_os("HOME").context("HOME is not set")?).canonicalize()?;
+    let data = std::env::var_os("XDG_DATA_HOME").map_or_else(|| home.join(".local/share"), PathBuf::from);
+    Ok(data.join("anarchy/jill"))
+}
+
 fn daemon() -> Result<()> {
     let listener = listener()?;
     let home = PathBuf::from(std::env::var_os("HOME").context("HOME is not set")?).canonicalize()?;
-    let data = std::env::var_os("XDG_DATA_HOME").map_or_else(|| home.join(".local/share"), PathBuf::from);
-    let root = data.join("anarchy/jill");
+    let root = data()?;
     std::fs::create_dir_all(root.join("agent"))?;
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700))?;
 
     let (send, requests) = mpsc::channel();
     let hub = Arc::new(Hub::new(home, root, send)?);
+    let voice = {
+        let hub = hub.clone();
+        voice::Voice::new(&hub.home.clone(), &hub.root.clone(), move |speaking| hub.speaks(speaking))
+    };
+    hub.set_voice(voice);
     let token = random()?;
     let server = json!({
         "command": std::env::current_exe()?, "args": ["mcp"],
@@ -128,12 +144,12 @@ fn daemon() -> Result<()> {
 fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
     let mut mind: Option<Box<dyn Mind>> = None;
     while let Ok(request) = requests.recv() {
-        let Request::Ask(text) = request else {
+        let Request::Ask(text, talked) = request else {
             mind = None;
             continue;
         };
         let agent = minds::chosen(&hub.home);
-        if let Err(e) = hub.begin(&text, agent.map_or("none", |a| a.id)) {
+        if let Err(e) = hub.begin(&text, agent.map_or("none", |a| a.id), talked) {
             eprintln!("jill: {e:#}");
             continue;
         }
@@ -260,14 +276,17 @@ fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server
                     hub.tell_card(&minds::offers(hub));
                 }
             }
-            Some("ask") if !text("text").is_empty() => hub.ask(text("text")),
+            Some("ask") if !text("text").is_empty() => hub.ask(text("text"), false),
             Some("stop") => hub.stop(),
             Some("answer") if shell => hub.answer(message["id"].as_u64().unwrap_or(0), &text("choice")),
             Some("key") if shell => match message["key"].as_str() {
                 Some("down") => ear.key(hub, Key::Down),
                 Some("up") => ear.key(hub, Key::Up),
                 Some("tap") => ear.key(hub, Key::Tap),
-                _ => ear.close(),
+                _ => {
+                    ear.close();
+                    hub.hush();
+                }
             },
             Some("undo") if shell => hub.undo_from_card(),
             Some("new") if shell => hub.fresh(),
@@ -307,6 +326,7 @@ fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server
         // Nobody would see that she listens.
         if shell {
             ear.close();
+            hub.hush();
         }
         hub.leave(id);
     }

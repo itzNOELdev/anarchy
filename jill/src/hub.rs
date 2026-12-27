@@ -5,13 +5,14 @@ use crate::rules::Level;
 use crate::store::{Fact, History, Memory};
 use crate::tools;
 use crate::undo::{self, Undo};
+use crate::voice::Voice;
 use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io::Write;
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
-use std::sync::{Condvar, Mutex, MutexGuard, mpsc};
+use std::sync::{Condvar, Mutex, MutexGuard, OnceLock, mpsc};
 use std::time::{Duration, Instant};
 
 /// Silence is a no.
@@ -83,6 +84,9 @@ struct State {
     notice: &'static str,
     /// Somebody is speaking, or she was told to wait: no new step begins.
     held: bool,
+    /// This request is answered aloud as well.
+    aloud: bool,
+    speaking: bool,
 }
 
 impl State {
@@ -118,6 +122,7 @@ impl State {
         view["chat"] = self.chat.into();
         view["ear"] = self.ear.into();
         view["notice"] = self.notice.into();
+        view["speaking"] = self.speaking.into();
         view
     }
 }
@@ -159,11 +164,13 @@ pub struct Hub {
     /// One question at a time, however many tools the agent runs at once.
     asking: Mutex<()>,
     requests: mpsc::Sender<Request>,
+    voice: OnceLock<Voice>,
     interrupt: Mutex<Option<Box<dyn Fn() + Send>>>,
 }
 
 pub enum Request {
-    Ask(String),
+    /// What was asked, and whether it was said rather than typed.
+    Ask(String, bool),
     /// Forget the conversation, or start with another agent. Either way the
     /// next request starts the agent anew.
     Fresh,
@@ -219,6 +226,7 @@ impl Hub {
             wake: Condvar::new(),
             asking: Mutex::new(()),
             requests,
+            voice: OnceLock::new(),
             interrupt: Mutex::new(None),
         })
     }
@@ -288,9 +296,9 @@ impl Hub {
     // Tasks
 
     /// Takes a request from the user. One that arrives during a task takes its place.
-    pub fn ask(&self, text: String) {
+    pub fn ask(&self, text: String, talked: bool) {
         self.stop();
-        let _ = self.requests.send(Request::Ask(text));
+        let _ = self.requests.send(Request::Ask(text, talked));
     }
 
     pub fn fresh(&self) {
@@ -335,11 +343,13 @@ impl Hub {
         Ok(())
     }
 
-    pub fn begin(&self, request: &str, agent: &str) -> Result<i64> {
+    pub fn begin(&self, request: &str, agent: &str, talked: bool) -> Result<i64> {
         let chat = self.state().chat;
         let id = lock(&self.history).start(agent, request, chat)?;
         let undo = Undo::new(&self.root.join("undo"), id);
+        let aloud = self.voice.get().is_some_and(|v| v.wanted(talked));
         let mut state = self.state();
+        state.aloud = aloud;
         let chat = chat.unwrap_or(id);
         state.chat = Some(chat);
         state.task = Some(Task {
@@ -412,10 +422,14 @@ impl Hub {
         if state.clients.is_empty() {
             state.quiet_since = Some(Instant::now());
         }
+        let aloud = state.aloud && ours && mood != "stopped";
         let turn = state.view.as_ref().filter(|_| ours).map(View::turn);
         drop(state);
         if let Err(e) = lock(&self.history).end(task.id, how, &said, turn) {
             eprintln!("jill: couldn't save the history: {e:#}");
+        }
+        if aloud {
+            self.speak(&format!("{said}\n{}", notes.join(" ")));
         }
         undo::trim(&self.root.join("undo"));
         self.wake.notify_all();
@@ -427,6 +441,7 @@ impl Hub {
 
     /// Stops the task: its question, its commands and the agent.
     pub fn stop(&self) {
+        self.hush();
         {
             let mut state = self.state();
             let Some(task) = &mut state.task else { return };
@@ -515,6 +530,52 @@ impl Hub {
         }
     }
 
+    // Speaking
+
+    pub fn set_voice(&self, voice: Voice) {
+        let _ = self.voice.set(voice);
+    }
+
+    fn speak(&self, text: &str) {
+        if let Some(voice) = self.voice.get() {
+            voice.say(text);
+        }
+    }
+
+    pub fn hush(&self) {
+        if let Some(voice) = self.voice.get() {
+            voice.hush();
+        }
+    }
+
+    /// Loads her voice while the user is still talking.
+    pub fn clear_throat(&self) {
+        if let Some(voice) = self.voice.get() {
+            voice.ready();
+        }
+    }
+
+    /// Whether she has asked if she should stop.
+    pub fn unsure(&self) -> bool {
+        self.state().notice == "stop-or-go"
+    }
+
+    pub fn speaking(&self) -> bool {
+        self.voice.get().is_some_and(Voice::speaking)
+    }
+
+    pub fn voice(&self) -> Option<&Voice> {
+        self.voice.get()
+    }
+
+    pub fn speaks(&self, speaking: bool) {
+        let mut state = self.state();
+        if state.speaking != speaking {
+            state.speaking = speaking;
+            Self::tell(&mut state);
+        }
+    }
+
     // Hearing
 
     pub fn hears(&self, ear: &'static str) {
@@ -538,6 +599,9 @@ impl Hub {
 
     /// Keeps the next step from beginning, or lets it.
     pub fn hold(&self, held: bool) {
+        if let Some(voice) = self.voice.get() {
+            voice.wait(held);
+        }
         self.state().held = held;
         self.wake.notify_all();
     }
@@ -692,6 +756,9 @@ impl Hub {
                 .spawn()
                 .map(|mut c| std::thread::spawn(move || c.wait()));
         }
+        if state.aloud {
+            self.speak(&format!("{}\n{}", ask.title, ask.why));
+        }
         let until = Instant::now() + PATIENCE;
         let answer = loop {
             if let Some((of, answer)) = state.answer.take()
@@ -705,6 +772,7 @@ impl Hub {
             }
             state = self.wake.wait_timeout(state, left).unwrap_or_else(|b| b.into_inner()).0;
         };
+        self.hush();
         if answer == Answer::Task
             && for_task
             && let Some(task) = &mut state.task
@@ -848,16 +916,16 @@ mod tests {
     fn a_stopping_task_leaves_an_opened_conversation_alone() {
         let dir = tempfile::tempdir().unwrap();
         let hub = Hub::new(dir.path().into(), dir.path().into(), mpsc::channel().0).unwrap();
-        let first = hub.begin("one", "claude").unwrap();
+        let first = hub.begin("one", "claude", false).unwrap();
         hub.end(Ok("1".into()));
         hub.fresh();
-        hub.begin("two", "claude").unwrap();
+        hub.begin("two", "claude", false).unwrap();
         hub.open_chat(first).unwrap();
         hub.say("late words");
         hub.end(Ok("2".into()));
         let shown = hub.state().shown();
         assert_eq!((&shown["asked"], &shown["said"], &shown["mood"]), (&json!("one"), &json!("1"), &json!("done")));
-        assert_eq!(hub.begin("three", "codex").map(|_| hub.story()).unwrap(), "User: one\nJill: 1\n");
+        assert_eq!(hub.begin("three", "codex", false).map(|_| hub.story()).unwrap(), "User: one\nJill: 1\n");
     }
 
     #[test]
@@ -867,7 +935,7 @@ mod tests {
         let (requests, _kept) = mpsc::channel();
         let hub = Hub::new(home.clone(), home.clone(), requests).unwrap();
         for n in 0..TURNS + 3 {
-            hub.begin(&format!("ask {n}"), "claude").unwrap();
+            hub.begin(&format!("ask {n}"), "claude", false).unwrap();
             hub.end(Ok(format!("answer {n}")));
         }
         let earlier = hub.state().earlier.clone();

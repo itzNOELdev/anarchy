@@ -291,7 +291,7 @@ Item {
   // The answer has been there a while and the user has gone back to work.
   Timer {
     interval: 20000
-    running: root.opened && root.finished && !root.ear && !panel.focused && !hover.hovered
+    running: root.opened && root.finished && !root.ear && !root.view.speaking && !panel.focused && !hover.hovered
     onTriggered: root.dismiss()
   }
 
@@ -442,6 +442,7 @@ Item {
           pose: act ? act : root.mood === "off" ? "resting"
             : root.mood === "asking" ? "asking"
             : root.mood === "working" ? (root.view.said ? "speaking" : "working")
+            : root.view.speaking && root.ear !== "hearing" ? "speaking"
             : root.ear ? "listening"
             : root.mood === "stopped" || root.mood === "trouble" ? "sorry"
             : root.mood === "done" ? "ready" : "hello"

@@ -489,7 +489,6 @@ const ANARCHY: &[&str] = &[
     "screensaver-current",
     "region",
     "hw-laptop",
-    "capture-screenshot",
 ];
 
 /// One shell command, split the way a shell would, as far as that can be told

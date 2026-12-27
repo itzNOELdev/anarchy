@@ -9,6 +9,10 @@ pub enum Heard {
     Stop,
     Wait,
     CarryOn,
+    Quieter,
+    Louder,
+    /// Not the rest of what she is saying, but the job goes on.
+    Skip,
     Bye,
     /// Too short to be sure of, while she is busy.
     Unclear,
@@ -87,6 +91,28 @@ const CARRY_ON: &[&str] = &[
     "never mind carry on",
     "never mind go on",
 ];
+const QUIETER: &[&str] = &[
+    "quieter",
+    "be quieter",
+    "a bit quieter",
+    "a little quieter",
+    "not so loud",
+    "too loud",
+    "you're too loud",
+    "lower your voice",
+    "speak quieter",
+];
+const LOUDER: &[&str] = &[
+    "louder",
+    "be louder",
+    "a bit louder",
+    "a little louder",
+    "speak up",
+    "too quiet",
+    "you're too quiet",
+    "speak louder",
+];
+const SKIP: &[&str] = &["skip", "skip that", "skip it", "skip this", "i know", "got it", "next"];
 const BYE: &[&str] = &[
     "thanks",
     "thank you",
@@ -193,6 +219,28 @@ fn thanks(said: &str) -> bool {
     said.starts_with("thanks ") && words <= 3 || said.starts_with("thank you ") && words <= 3
 }
 
+/// Whether these are her own words, back through the microphone. A stray word
+/// may be misheard, so most of them is enough.
+pub fn echo(text: &str, hers: &str) -> bool {
+    let (said, hers) = (plain(text), plain(hers));
+    let hers: Vec<&str> = hers.split(' ').collect();
+    let words: Vec<&str> = said.split(' ').collect();
+    !said.is_empty() && words.iter().filter(|w| hers.contains(w)).count() * 5 >= words.len() * 4
+}
+
+/// What is said to her while she speaks.
+pub fn over_her(text: &str, busy: bool) -> Heard {
+    let said = plain(text);
+    let is = |list: &[&str]| list.iter().any(|l| plain(l) == said);
+    if is(SKIP) {
+        return Heard::Skip;
+    }
+    match heard(text, busy) {
+        Heard::Words if !busy => heard(text, true),
+        other => other,
+    }
+}
+
 pub fn heard(text: &str, busy: bool) -> Heard {
     let said = plain(text);
     let is = |list: &[&str]| list.iter().any(|l| plain(l) == said);
@@ -202,6 +250,10 @@ pub fn heard(text: &str, busy: bool) -> Heard {
         Heard::Stop
     } else if is(WAIT) {
         Heard::Wait
+    } else if is(QUIETER) {
+        Heard::Quieter
+    } else if is(LOUDER) {
+        Heard::Louder
     } else if busy && is(CARRY_ON) {
         Heard::CarryOn
     } else if is(BYE) || thanks(&said) {
@@ -271,5 +323,20 @@ mod tests {
         assert_eq!(heard("Star.", true), Heard::Unclear);
         assert_eq!(heard("Stop the music", true), Heard::Words);
         assert_eq!(heard("Weather", false), Heard::Words);
+        assert_eq!(heard("A bit quieter, please.", true), Heard::Quieter);
+    }
+
+    #[test]
+    fn talking_over_her_is_not_her_own_echo() {
+        let hers = "Your three biggest files take fourteen gigabytes. Shall I move the copies to the Trash?";
+        assert!(echo("biggest files take fourteen gigabytes", hers));
+        assert!(echo("Shall I move the copy to the trash", hers));
+        assert!(!echo("No, open the browser", hers));
+        assert!(!echo("", hers));
+        assert_eq!(over_her("Skip that.", true), Heard::Skip);
+        assert_eq!(over_her("Go on.", false), Heard::CarryOn);
+        assert_eq!(over_her("Thanks, Jill.", false), Heard::Bye);
+        assert_eq!(over_her("Star.", false), Heard::Unclear);
+        assert_eq!(over_her("What about the other two", false), Heard::Words);
     }
 }

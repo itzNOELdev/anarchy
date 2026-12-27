@@ -1,0 +1,152 @@
+#!/bin/bash
+
+# anarchy:summary=Show or choose Jill's voice, downloading it if needed (experimental)
+# anarchy:args=[hazel|ivy|juniper|willow|olive] | --hear <voice> | --speak <talked|always|never> | --cancel | --remove
+# anarchy:examples=anarchy jill voice | anarchy jill voice olive | anarchy jill voice --hear ivy
+
+set -eo pipefail
+
+usage() {
+  echo "Usage: anarchy jill voice [hazel|ivy|juniper|willow|olive] | --hear <voice> | --speak <talked|always|never> | --cancel | --remove" >&2
+  exit 1
+}
+
+about="$ANARCHY_PATH/default/jill/voice.json"
+choices="${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/jill.json"
+folder="${XDG_DATA_HOME:-$HOME/.local/share}/anarchy/jill/voice"
+coming="$folder.part"
+lock="$folder.lock"
+
+known() {
+  jq -e --arg voice "$1" '.voices | index($voice)' "$about" >/dev/null
+}
+
+chosen() {
+  local value=""
+  [[ -f $choices ]] && value=$(jq -r --arg key "$1" '.[$key] // ""' "$choices" 2>/dev/null)
+  echo "${value:-$2}"
+}
+
+choose() {
+  local temporary before="{}"
+  mkdir -p "${choices%/*}"
+  if [[ -s $choices ]]; then
+    before=$(<"$choices")
+  fi
+  temporary=$(mktemp "$choices.XXXXXX")
+  if ! jq --arg key "$1" --arg value "$2" '.[$key] = $value' <<<"$before" >"$temporary"; then
+    rm -f "$temporary"
+    exit 1
+  fi
+  mv -f "$temporary" "$choices"
+}
+
+installed() {
+  [[ -f $folder/onnx/vocoder.onnx ]]
+}
+
+downloading() {
+  [[ -f $lock ]] && ! flock -n "$lock" true
+}
+
+# Settings starts the download without a terminal, and may be closed by its end.
+tell() {
+  if [[ -t 2 ]]; then
+    echo "$1" >&2
+  else
+    anarchy-notification-send -g 󰍬 "$(anarchy-i18n jill.name)" "$1"
+  fi
+}
+
+# Its license limits what the voice may be used for, so nobody gets it unread.
+agree() {
+  if [[ $1 == "--agree" ]]; then
+    return 0
+  fi
+  if [[ ! -t 0 ]]; then
+    echo "The voice has a license to agree to first. Run this in a terminal, or use Settings › Jill." >&2
+    exit 1
+  fi
+  jq -r '"Jill speaks with \(.name) by Supertone, a download of \([.files[].bytes] | add / 1000000 | floor) MB that then runs on this computer.\nIts license, \(.license), lists things it may not be used for, such as harming or deceiving people:\n\(.url | sub("/resolve/"; "/blob/"))/LICENSE"' "$about"
+  gum confirm "Agree to the license and download it?" || exit 1
+}
+
+# What is already here and whole is kept, so an interrupted one picks up again.
+download() {
+  local path bytes sha256 url curl_pid status
+  url=$(jq -r .url "$about")
+  mkdir -p "$coming"
+  # The lock file names the process to stop.
+  exec 8>>"$lock"
+  if ! flock -n 8; then
+    echo "The voice is already being downloaded." >&2
+    exit 1
+  fi
+  echo "$$" >"$lock"
+  while IFS=$'\t' read -r path bytes sha256; do
+    mkdir -p "$(dirname "$coming/$path")"
+    if (( $(stat -c %s "$coming/$path" 2>/dev/null || echo 0) < bytes )); then
+      status=0
+      # In the background, so stopping this command stops the download too.
+      curl -fL --proto =https --proto-redir =https --retry 3 -C - --no-progress-meter -o "$coming/$path" "$url/$path" 8>&- &
+      curl_pid=$!
+      trap 'kill "$curl_pid" 2>/dev/null; exit 130' INT TERM HUP
+      wait "$curl_pid" || status=$?
+      trap - INT TERM HUP
+      if (( status != 0 )); then
+        tell "$(anarchy-i18n jill.voiceFailed)"
+        exit 1
+      fi
+    fi
+    if ! printf '%s  %s\n' "$sha256" "$coming/$path" | sha256sum -c --status; then
+      rm -f "$coming/$path"
+      tell "$(anarchy-i18n jill.voiceDamaged)"
+      exit 1
+    fi
+  done < <(jq -r '.files[] | [.path, .bytes, .sha256] | @tsv' "$about")
+  rm -rf "$folder"
+  mv "$coming" "$folder"
+  exec 8>&-
+  rm -f "$lock"
+  tell "$(anarchy-i18n jill.voiceReady)"
+}
+
+case "${1:-}" in
+  "")
+    chosen voice willow
+    ;;
+  --list)
+    jq -c --arg chosen "$(chosen voice willow)" --arg speak "$(chosen speak talked)" \
+      --argjson installed "$(installed && echo true || echo false)" --argjson downloading "$(downloading && echo true || echo false)" \
+      --argjson downloaded "$(find "$coming" -type f -printf '%s\n' 2>/dev/null | jq -s 'add // 0')" \
+      '{ name, license, licenseUrl: ((.url | sub("/resolve/"; "/blob/")) + "/LICENSE"), bytes: ([.files[].bytes] | add), installed: $installed, downloading: $downloading, downloaded: $downloaded, chosen: $chosen, speak: $speak, voices }' "$about"
+    ;;
+  --hear)
+    known "${2:-}" || usage
+    installed || { echo "Her voice isn't downloaded yet." >&2; exit 1; }
+    jill hear "$2"
+    ;;
+  --speak)
+    [[ ${2:-} == "talked" || ${2:-} == "always" || ${2:-} == "never" ]] || usage
+    choose speak "$2"
+    ;;
+  --cancel)
+    if downloading; then
+      kill "$(<"$lock")"
+    fi
+    ;;
+  --remove)
+    if downloading; then
+      kill "$(<"$lock")"
+    fi
+    rm -rf "$folder" "$coming" "$lock"
+    ;;
+  *)
+    known "$1" || usage
+    if ! installed; then
+      agree "${2:-}"
+      download
+    fi
+    choose voice "$1"
+    ;;
+esac

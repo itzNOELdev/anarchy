@@ -26,17 +26,18 @@ One card at the top left of the screen, in the theme's colors, border and corner
 
 | Action | Result |
 | --- | --- |
-| Hold Right Ctrl | One quick question; pressing another key cancels it |
-| Tap Right Ctrl | A hands-free conversation |
+| Tap the Copilot key | Opens and closes her card |
+| Hold the Copilot key | One quick question; pressing another key cancels it |
+| Tap the Copilot key twice | A hands-free conversation, which one tap ends |
 | Say "Hey Jill" (opt-in) | The same, without touching anything |
-| Super + Ctrl + J, or the bar icon | Type to her |
+| Super + Ctrl + J, or the bar icon | Opens and closes her card, on keyboards without a Copilot key too |
 | `anarchy jill ask "…"` | Ask from a terminal |
 | Say "stop", or press Esc | Stops what she is doing. While she speaks, any speech pauses her at once, and she goes on if it was nothing |
 | Say "thanks, Jill", or stay silent | Ends the conversation |
 
 ## What happens to a request
 
-1. Voxtype turns speech into text on this PC. In a hands-free conversation the user has finished after about 1.8 seconds of silence (a pause inside a sentence measured 1.4); holding Right Ctrl needs no wait.
+1. Voxtype turns speech into text on this PC. In a hands-free conversation the user has finished after about 1.8 seconds of silence (a pause inside a sentence measured 1.4); holding the Copilot key needs no wait.
 2. The helper adds her instructions, the memories that fit, and a few facts: time, theme, Anarchy version, and the app in front. Selected text is added only when the request refers to it.
 3. The agent thinks, using Jill's tools.
 4. The helper checks each action against the asking rules.
@@ -151,11 +152,10 @@ Voice recordings and screenshots are deleted after use. Undo copies have a size 
 | --- | --- |
 | Jill | Off |
 | Agent | The default agent, if supported |
-| Talk key | Right Ctrl |
 | Keep listening between turns | On |
 | Approve by voice | On |
 | When to ask | Major actions, with stricter and looser choices |
-| Speak answers, voice, speed | Off until the voice is downloaded |
+| Answer aloud (when talked to, always, never) and the voice: Hazel, Ivy, Juniper, Willow or Olive | When talked to, once the voice is downloaded; Willow |
 | "Hey Jill" (at most 50 MB of memory while listening, nothing when off; LiveKit WakeWord trained once by us with its standard recipe, which measured 36 MB and 1.5% of a core, with Hark as the fallback) | Off |
 | See my screen | Off |
 | Use my mouse and keyboard | Off |
