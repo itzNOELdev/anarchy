@@ -323,8 +323,8 @@ function normalizeSize(value) {
   return isNaN(percent) ? 100 : Math.max(50, Math.min(200, Math.round(percent)))
 }
 
-// The room around each icon, in percent of its usual room.
-function normalizePadding(value) {
+// The gap between the icons, or the glass around them, in percent of the usual.
+function normalizeRoom(value) {
   var percent = Number(value === undefined || value === null ? 100 : value)
   return isNaN(percent) ? 100 : Math.max(25, Math.min(200, Math.round(percent)))
 }
@@ -428,7 +428,7 @@ if (typeof module !== "undefined") {
     pickClickWindow: pickClickWindow,
     cycleWindow: cycleWindow,
     normalizeSize: normalizeSize,
-    normalizePadding: normalizePadding,
+    normalizeRoom: normalizeRoom,
     fitScale: fitScale,
     normalizeMagnification: normalizeMagnification,
     magnify: magnify

@@ -65,9 +65,20 @@ SettingsPage {
             format: page.percent
         }
         SliderRow {
+            setting: "desktop.dockSpacing"
+            label: qsTr("Icon spacing")
+            sublabel: qsTr("The gap between the icons")
+            dimmed: page.dockOff || value === undefined
+            from: 25
+            to: 200
+            stepSize: 5
+            live: true
+            format: page.percent
+        }
+        SliderRow {
             setting: "desktop.dockPadding"
             label: qsTr("Padding")
-            sublabel: qsTr("The room around each icon")
+            sublabel: qsTr("How far the glass reaches past the icons")
             dimmed: page.dockOff || value === undefined
             from: 25
             to: 200

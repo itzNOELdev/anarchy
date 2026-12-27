@@ -131,18 +131,25 @@ PanelWindow {
   // Its own size on top of the text's, and smaller where the dock would run off
   // the screen.
   readonly property int lineRoom: Style.spacing.xxl + 1
-  // The room around each icon, on top of what the theme gives it.
+  // The gap between the icons and the glass around them, each on top of what
+  // the theme gives it.
+  readonly property real spacing: dock ? dock.spacing / 100 : 1
   readonly property real padding: dock ? dock.padding / 100 : 1
   readonly property real sizing: DockModel.fitScale(dock ? dock.size / 100 : 1, appCount + (dock && dock.trashShown ? 2 : 1),
-    36 * Style.fontScale + Style.spacing.md * 2 * padding, lineRoom * 2, (vertical ? height : width) - gap * 2)
+    36 * Style.fontScale + Style.spacing.md * 2 * spacing, lineRoom * 2 + Style.spacing.md * 2 * Math.max(0, padding - spacing), (vertical ? height : width) - gap * 2)
   readonly property int iconSize: Math.round(36 * Style.fontScale * sizing)
   // Each slot includes the gap at the screen edge. These offsets keep the
   // icons and shelf inset when the extra space comes before them.
-  readonly property int iconInset: Math.round(Style.spacing.md * sizing * padding)
+  readonly property int iconInset: Math.round(Style.spacing.md * sizing * spacing)
   readonly property int slotSize: iconSize + iconInset * 2
+  // The glass past the icons across the dock, slimmer along the top and bottom
+  // of the screen. A slot keeps its usual depth until the glass needs more.
+  readonly property int usualInset: Math.round(Style.spacing.md * sizing)
+  readonly property int glassPadding: Math.round((vertical ? usualInset : Math.min(usualInset, Style.spacing.sm)) * padding)
+  readonly property int acrossInset: Math.max(vertical ? 0 : usualInset, glassPadding)
   // Between the icons and the screen edge, the marks of the apps that run.
   readonly property int markRoom: Math.round(Style.spacing.md * sizing)
-  readonly property int slotDepth: slotSize + markRoom
+  readonly property int slotDepth: iconSize + acrossInset * 2 + markRoom
   readonly property int leftInset: position === "left" ? gap + markRoom : 0
   readonly property int topInset: position === "top" ? gap + markRoom : 0
   // Where the slots stand along the dock, and the line between the pinned apps
@@ -161,15 +168,15 @@ PanelWindow {
   readonly property var wave: DockModel.magnify(plan, slotSize, waveGrow, waveGrow > 0 ? wavePointer : 0)
   // How far past the slots the largest icon stands, which names and previews
   // keep clear of.
-  readonly property int waveRise: peak > 1 ? Math.max(0, Math.ceil(iconSize * (peak - 1)) - iconInset + Style.spacing.xs) : 0
+  readonly property int waveRise: peak > 1 ? Math.max(0, Math.ceil(iconSize * (peak - 1)) - acrossInset + Style.spacing.xs) : 0
   // The trash steps aside for an app from the app grid, and closes up behind
   // one pulled off the dock.
   readonly property real trashShift: insertIndex >= 0 ? slotSize / 2 : removing ? -slotSize : 0
   // An app that is starting pulses down to this.
   readonly property real pulseOpacity: 0.7
-  // Room inward of the dock for its menus, the tallest of which has eight rows,
+  // Room inward of the dock for its menus, the tallest of which has nine rows,
   // and for what stands clear of a magnified icon.
-  readonly property int popupRoom: waveRise + Style.spacing.popupRowHeight * 8 + Style.spacing.sm * 2 + Style.normalBorderWidth * 2 + gap * 2
+  readonly property int popupRoom: waveRise + Style.spacing.popupRowHeight * 9 + Style.spacing.sm * 2 + Style.normalBorderWidth * 2 + gap * 2
   // A submenu opens beside the menu, which a vertical dock needs the width for.
   // It is as wide as the widest choice any of the submenus holds, so none is
   // clipped by the window, and the window does not resize as one opens.
@@ -610,8 +617,8 @@ PanelWindow {
   // Along a side it is as wide as the slots: icons are as wide as they get
   // more often than as tall, and a slim shelf pinches them.
   Rectangle {
-    readonly property int inset: Math.max(0, window.iconInset - Style.spacing.sm)
-    readonly property int past: Style.spacing.xxs
+    readonly property int inset: window.acrossInset - window.glassPadding
+    readonly property int past: Math.round((window.usualInset + Style.spacing.xxs) * window.padding) - window.iconInset
 
     id: shelf
 
@@ -832,8 +839,8 @@ PanelWindow {
     readonly property real length: window.slotSize + grown
     property bool lifted: false
     readonly property real iconScale: 1 + grown / window.iconSize
-    readonly property real iconX: window.leftInset + window.iconInset + (window.vertical ? 0 : grown / 2)
-    readonly property real iconY: window.topInset + window.iconInset + (window.vertical ? grown / 2 : 0)
+    readonly property real iconX: window.vertical ? window.leftInset + window.acrossInset : window.iconInset + grown / 2
+    readonly property real iconY: window.vertical ? window.iconInset + grown / 2 : window.topInset + window.acrossInset
 
     x: window.vertical ? 0 : along
     y: window.vertical ? along : 0
@@ -855,7 +862,7 @@ PanelWindow {
       id: mouse
       anchors.fill: parent
       // Up to the top of a magnified icon.
-      readonly property real rise: Math.max(0, slot.grown - window.iconInset)
+      readonly property real rise: Math.max(0, slot.grown - window.acrossInset)
       anchors.topMargin: window.position === "bottom" ? -rise : 0
       anchors.bottomMargin: window.position === "top" ? -rise : 0
       anchors.leftMargin: window.position === "right" ? -rise : 0
@@ -874,7 +881,7 @@ PanelWindow {
     property real shift: 0
     property real displayedShift: shift
     readonly property real along: at - 0.5 + displayedShift
-    readonly property real across: (window.vertical ? window.leftInset : window.topInset) + window.iconInset
+    readonly property real across: (window.vertical ? window.leftInset : window.topInset) + window.acrossInset
     readonly property real inset: Math.round(window.iconSize * 0.12)
 
     Behavior on displayedShift {
@@ -1197,10 +1204,10 @@ PanelWindow {
       readonly property var windows: appSlot.windows
       readonly property bool waiting: windows.every(function(open) { return open.minimized })
       // Midway between the icon and the shelf's edge.
-      readonly property real past: (window.iconInset - (window.vertical ? 0 : shelf.inset) + window.markRoom) / 2
-      readonly property real across: window.position === "top" ? window.topInset + window.iconInset - past
-        : window.position === "left" ? window.leftInset + window.iconInset - past
-        : window.iconInset + window.iconSize + past
+      readonly property real past: (window.glassPadding + window.markRoom) / 2
+      readonly property real across: window.position === "top" ? window.topInset + window.acrossInset - past
+        : window.position === "left" ? window.leftInset + window.acrossInset - past
+        : window.acrossInset + window.iconSize + past
 
       visible: windows.length > 0
       x: (window.vertical ? across : appSlot.length / 2) - width / 2
@@ -1606,6 +1613,17 @@ PanelWindow {
       }
 
       PopupMenuRow {
+        id: spacingRow
+        visible: window.settingsMenu
+        text: Commons.I18n.t("dock.spacing")
+        submenu: true
+        submenuBefore: window.submenuBefore
+        highlighted: window.openSubmenu === "spacing"
+        onHoveredChanged: if (hovered) window.openSubmenu = "spacing"
+        onTriggered: window.openSubmenu = "spacing"
+      }
+
+      PopupMenuRow {
         id: paddingRow
         visible: window.settingsMenu
         text: Commons.I18n.t("dock.padding")
@@ -1739,6 +1757,7 @@ PanelWindow {
       : window.openSubmenu === "visibility" ? visibilityRow
       : window.openSubmenu === "background" ? backgroundRow
       : window.openSubmenu === "size" ? sizeRow
+      : window.openSubmenu === "spacing" ? spacingRow
       : window.openSubmenu === "padding" ? paddingRow
       : window.openSubmenu === "magnification" ? magnificationRow
       : window.openSubmenu === "show" ? showRow
@@ -1854,6 +1873,22 @@ PanelWindow {
           checked: !!window.dock && window.dock.size === modelData[0]
           onTriggered: {
             Util.execDetached("anarchy-dock size " + modelData[0])
+            window.closeMenu()
+          }
+        }
+      }
+
+      Repeater {
+        model: [[50, Commons.I18n.t("dock.spacingTight")], [100, Commons.I18n.t("dock.spacingNormal")], [150, Commons.I18n.t("dock.spacingRoomy")]]
+
+        delegate: PopupMenuRow {
+          required property var modelData
+
+          visible: window.openSubmenu === "spacing"
+          text: modelData[1]
+          checked: !!window.dock && window.dock.spacing === modelData[0]
+          onTriggered: {
+            Util.execDetached("anarchy-dock spacing " + modelData[0])
             window.closeMenu()
           }
         }

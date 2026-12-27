@@ -84,6 +84,7 @@
     "badges": true,
     "previews": true,
     "size": 100,
+    "spacing": 100,
     "padding": 100,
     "magnification": 115,
     "pinned": [

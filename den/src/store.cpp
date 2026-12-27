@@ -844,6 +844,7 @@ void Store::build() {
         add(s);
     };
     dockPercent("desktop.dockSize", "Dock size", "size", 50, 100);
+    dockPercent("desktop.dockSpacing", "Dock icon spacing", "spacing", 25, 100);
     dockPercent("desktop.dockPadding", "Dock padding", "padding", 25, 100);
     dockPercent("desktop.dockMagnification", "Dock magnification", "magnification", 100, 115);
     // Parts of the dock that are on unless turned off.

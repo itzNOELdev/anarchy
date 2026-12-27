@@ -384,7 +384,8 @@ Item {
   }
 
   readonly property int size: DockModel.normalizeSize(dockConfig.size)
-  readonly property int padding: DockModel.normalizePadding(dockConfig.padding)
+  readonly property int spacing: DockModel.normalizeRoom(dockConfig.spacing)
+  readonly property int padding: DockModel.normalizeRoom(dockConfig.padding)
   readonly property int magnification: DockModel.normalizeMagnification(dockConfig.magnification)
   readonly property bool previewsShown: dockConfig.previews !== false
 
