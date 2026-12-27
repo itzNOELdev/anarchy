@@ -11,7 +11,7 @@ const times = (n, make) => Array.from({ length: n }, (_, i) => make(i))
 
 const rest = {
   lift: 0, lx: 0, ly: 0, tilt: 0, eye: 0, mouth: 0, ear: 0, disc: 1, wave: 0,
-  dots: 0, tag: 0, tail: 0, paw: 0, lean: 0
+  dots: 0, tag: 0, tail: 0, paw: 0, lean: 0, push: 0
 }
 
 const poses = {
@@ -21,6 +21,7 @@ const poses = {
   working: { lift: 1, lx: 14, ly: 4, tilt: 5, eye: 1, dots: 1, tail: -0.4, paw: 0.25 },
   asking: { lift: 1, lx: 5, ly: -9, tilt: 12, eye: 1.05, ear: 0.6, tag: 1, paw: 1, lean: -8 },
   speaking: { lift: 1, lx: -5, ly: -7, tilt: -5, eye: 1, mouth: 0.6, ear: 0.3, tail: 0.3, paw: 0.3 },
+  pushing: { lift: 1, lx: 16, ly: 2, tilt: 7, eye: 1.05, ear: 0.5, tail: 0.8, lean: 24, push: 1 },
   sorry: { lift: 1, ly: 9, tilt: 7, eye: 0.85, tail: -0.5 }
 }
 
@@ -28,7 +29,7 @@ const poses = {
 const springs = {
   lift: [260, 19], lx: [150, 19], ly: [150, 19], tilt: [120, 15], eye: [420, 36],
   mouth: [900, 50], ear: [230, 14], disc: [190, 24], wave: [150, 22], dots: [160, 22],
-  tag: [260, 17], tail: [60, 9], paw: [130, 15], lean: [90, 14]
+  tag: [260, 17], tail: [60, 9], paw: [130, 15], lean: [260, 21], push: [520, 32]
 }
 
 function atRest() {
@@ -48,6 +49,12 @@ function goal(name, u) {
     g.tilt = 6 * cos(a)
     g.tail = sin(u * 4) * 0.8
     g.paw = 0.1 + 0.12 * sin(u * 11)
+  } else if (name === "pushing" && u < 0.13) {
+    // Winds up first.
+    g.lean = -20
+    g.tilt = -6
+    g.lx = 8
+    g.push = 0.25
   } else if (name === "asking") g.paw = u < 1.2 ? 0.9 + 0.12 * sin(u * 9) : 0.9
   else if (name === "speaking") {
     const loud = Math.max(0.12, Math.min(1, 0.55 + 0.35 * sin(u * 8.4) + 0.3 * sin(u * 14.6 + 1) * sin(u * 2.4)))
@@ -253,7 +260,12 @@ function draw(ctx, c, n, time) {
         const up = Math.max(-0.2, Math.min(1.15, s > 0 ? n.paw : n.paw * 0.18)), v = Math.max(0, up)
         const turn = rad(lerp(160, 296, up)), reach = lerp(37, 62, v)
         const bx = sx + s * lerp(53, 76, v), by = sy + lerp(38, 20, v), ex = bx + s * reach * cos(turn), ey = by + reach * sin(turn)
-        const arm = `M${sx + s * 37} ${sy + 2}C${sx + s * 47} ${sy + 2 + lerp(16, 24, v)} ${bx - s * 14 * v} ${by - 14 + v * 20} ${bx} ${by}Q${bx + (ex - bx) * 0.3 + s * 7 * v} ${by + (ey - by) * 0.3 + 5 - v * 4} ${ex} ${ey}`
+        const bent = [[sx + s * 47, sy + 2 + lerp(16, 24, v)], [bx - s * 14 * v, by - 14 + v * 20], [bx, by], [bx + (ex - bx) * 0.3 + s * 7 * v, by + (ey - by) * 0.3 + 5 - v * 4], [ex, ey]]
+        // Pushing, both arms reach out to her side, one above the other.
+        const far = s > 0 ? 128 : 112, low = s > 0 ? 18 : 62
+        const out = [[sx + s * 40, sy + 20], [sx + far * 0.35, sy + low + 14], [sx + far * 0.55, sy + low + 8], [sx + far * 0.8, sy + low], [sx + far, sy + low - 4]]
+        const [c1, c2, elbow, c3, hand] = bent.map((q, i) => `${lerp(q[0], out[i][0], n.push)} ${lerp(q[1], out[i][1], n.push)}`)
+        const arm = `M${sx + s * 37} ${sy + 2}C${c1} ${c2} ${elbow}Q${c3} ${hand}`
         p.at(0, 5, 0, 1, 1, () => p.line(arm, c.shadow, 27))
         p.line(arm, c.ink, 27)
       }
@@ -267,7 +279,7 @@ function draw(ctx, c, n, time) {
     const k = awake ? 1.2 : 1
     p.at(x, y, (awake ? 0 : -7) + n.tilt, k, k, () => head(p, c, n.lx, n.ly, n.eye, Math.max(0, n.mouth), n.ear))
   }))
-  if (n.tag > 0.01) p.at(412, 112, 8 * sin(time * 1.2), n.tag, n.tag, () => {
+  if (n.tag > 0.01) p.at(388, 126, 8 * sin(time * 1.2), n.tag, n.tag, () => {
     p.fill(oval(0, 0, 44), c.tag, 8)
     p.line("M-15 -11Q-15 -26 0 -26Q15 -26 15 -12Q15 -3 6 2Q0 5 0 12", c.body, 9.5)
     p.fill(oval(0, 26, 5.6), c.body)

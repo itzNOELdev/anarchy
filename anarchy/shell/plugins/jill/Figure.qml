@@ -36,8 +36,8 @@ Item {
   onLiveChanged: {
     if (!live) return
     palette.running = true
-    // She was curled up while nobody looked.
-    now = Object.assign({}, Drawing.rest)
+    // Curled up if she is off, and otherwise on her way up.
+    now = Object.assign({}, Drawing.rest, pose === "resting" ? {} : { lift: 0.6, eye: 1 })
     speed = Drawing.atRest()
     poseStart = time
     settle()
@@ -62,25 +62,35 @@ Item {
     }
   }
 
-  // Thirty drawings a second are enough for paper, and ten once she only
-  // breathes: each is drawn on the processor.
-  readonly property bool calm: (pose === "resting" || pose === "hello" || pose === "ready" || pose === "sorry") && time - poseStart > 2.5
-  Timer {
-    interval: root.calm ? 100 : 33
-    repeat: true
+  // Drawn on every screen refresh up to about sixty a second, and half as often
+  // once she only breathes. Always whole refreshes apart: an uneven beat is
+  // what reads as jitter.
+  readonly property bool calm: pose !== "working" && pose !== "speaking" && time - poseStart > 2.5
+  FrameAnimation {
+    property int skipped: 0
+    property real waited: 0
     running: root.live && !root.still && root.colors !== null
     onTriggered: {
-      var passed = interval / 1000
-      root.time += passed
-      Drawing.step(root.now, root.speed, Drawing.goal(root.pose, root.time - root.poseStart), passed)
+      waited += Math.min(frameTime, 0.05)
+      var every = Math.max(1, Math.round((root.calm ? 1 / 30 : 1 / 60) / Math.max(0.002, smoothFrameTime)))
+      if (++skipped < every) return
+      root.time += waited
+      Drawing.step(root.now, root.speed, Drawing.goal(root.pose, root.time - root.poseStart), waited)
+      skipped = 0
+      waited = 0
       canvas.requestPaint()
     }
   }
 
   Canvas {
     id: canvas
-    anchors.fill: parent
-    canvasSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
+    // Canvas draws at a whole-number scale, which blurs on a screen at 1.6.
+    // So it is as large as the screen's own pixels, and shrunk back.
+    readonly property real ratio: Window.window ? Window.window.devicePixelRatio : Screen.devicePixelRatio
+    width: Math.round(root.width * ratio)
+    height: Math.round(root.height * ratio)
+    scale: 1 / ratio
+    transformOrigin: Item.TopLeft
     renderStrategy: Canvas.Immediate
     visible: root.colors !== null
     onPaint: {

@@ -1,6 +1,6 @@
 # Jill
 
-Jill is Anarchy's assistant, a paper ferret who lives on a card at the bottom of the screen. This folder is her helper; her card and drawing are in `anarchy/shell/plugins/jill/`. She is experimental and off until `anarchy toggle jill` turns her on.
+Jill is Anarchy's assistant, a paper ferret who lives on a card at the top left of the screen. This folder is her helper; her card and drawing are in `anarchy/shell/plugins/jill/`. She is experimental and off until `anarchy toggle jill` turns her on.
 
 | Part | What it does |
 | --- | --- |
