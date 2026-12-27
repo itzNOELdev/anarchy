@@ -402,24 +402,35 @@ Item {
             function toLatest() { contentY = Math.max(0, Math.min(latest.y + (root.question ? questionText.y : 0), contentHeight - height)) }
             onHeightChanged: Qt.callLater(toLatest)
             HoverHandler { id: overPage }
-            // Beside the words, and only while the user is at them.
+            // In the middle of the card's own margin, and only while the user is at
+            // the words. The whole margin takes the pointer.
             ScrollBar.vertical: ScrollBar {
               id: bar
               parent: keys
-              anchors.left: page.right
-              anchors.leftMargin: Style.space(root.expanded ? 10 : 4)
+              anchors.left: parent.right
+              // Set here, or the Qt style in use brings its own.
+              width: keys.margin
               anchors.top: page.top
               anchors.bottom: page.bottom
-              padding: 0
+              topPadding: 0
+              bottomPadding: 0
+              leftPadding: 0
+              rightPadding: 0
               policy: ScrollBar.AlwaysOn
               visible: opacity > 0
-              opacity: page.overflows && (active || overPage.hovered) ? 1 : 0
+              opacity: page.overflows && (active || hovered || overPage.hovered) ? 1 : 0
               Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
               background: null
-              contentItem: Rectangle {
-                implicitWidth: Style.space(4)
-                radius: Math.min(width / 2, Style.cornerRadius)
-                color: Util.alpha(root.foreground, bar.pressed || bar.hovered ? 0.6 : 0.3)
+              contentItem: Item {
+                Rectangle {
+                  readonly property bool wide: bar.pressed || bar.hovered
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  width: Style.space(wide ? 4 : 2)
+                  height: parent.height
+                  radius: Math.min(width / 2, Style.cornerRadius)
+                  color: Util.alpha(root.foreground, bar.pressed ? 0.55 : wide ? 0.4 : 0.25)
+                  Behavior on width { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+                }
               }
             }
 
