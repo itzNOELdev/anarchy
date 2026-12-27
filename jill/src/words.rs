@@ -243,6 +243,11 @@ pub fn over_her(text: &str, busy: bool) -> Heard {
     if is(SKIP) {
         return Heard::Skip;
     }
+    // A "stop" said over her is read as any of these, and "no" means the same.
+    // During a job, that would lose more than an answer.
+    if !busy && is(&["no", "no no", "nope", "star", "top"]) {
+        return Heard::Stop;
+    }
     match heard(text, busy) {
         Heard::Words if !busy => heard(text, true),
         other => other,
@@ -350,7 +355,8 @@ mod tests {
         assert_eq!(over_her("Skip that.", true), Heard::Skip);
         assert_eq!(over_her("Go on.", false), Heard::CarryOn);
         assert_eq!(over_her("Thanks, Jill.", false), Heard::Bye);
-        assert_eq!(over_her("Star.", false), Heard::Unclear);
+        assert_eq!(over_her("Star.", false), Heard::Stop);
+        assert_eq!(over_her("No.", true), Heard::Unclear);
         assert_eq!(over_her("What about the other two", false), Heard::Words);
     }
 }
