@@ -20,6 +20,7 @@ This is the manual's table of contents. Trail, the manual's app, takes its chapt
 - [Reminders](13-reminders.md)
 - [Screenshots & Recording](14-screenshots-recording.md)
 - [Text Extraction & Dictation](15-text-extraction-dictation.md)
+- [Jill, the Assistant](21-jill.md)
 - [Toggles, Idle & the Screensaver](16-toggles-idle-screensaver.md)
 
 ## Apps
