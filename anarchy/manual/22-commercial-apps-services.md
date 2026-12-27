@@ -6,7 +6,7 @@ Anarchy is mostly focused on providing free, open source software, but it's not 
 
 Keeping your passwords in a password manager is a best practice. Doubly so if you're working with a team. And [1Password](https://1password.com/) is a great solution.
 
-Install it with _Install > Service > 1Password_ from the Anarchy menu, then open it from the menu or the apps grid. For your browser, add the 1Password extension from its extension store.
+Install it with _Install > Service > 1Password_ from the Anarchy menu, then open it from the menu or the app launcher. For your browser, add the 1Password extension from its extension store.
 
 ## Bitwarden
 
@@ -18,7 +18,7 @@ Install it with _Install > Service > 1Password_ from the Anarchy menu, then open
 
 ## Slack
 
-[Slack](https://slack.com/) is where a lot of teams do their chatting, both inside the company and with outside collaborators. Install it with _Install > Service > Slack_ from the Anarchy menu, then open it from the apps grid or dock.
+[Slack](https://slack.com/) is where a lot of teams do their chatting, both inside the company and with outside collaborators. Install it with _Install > Service > Slack_ from the Anarchy menu, then open it from the app launcher or dock.
 
 ## Notion
 
@@ -26,7 +26,7 @@ Install it with _Install > Service > 1Password_ from the Anarchy menu, then open
 
 ## WeChat
 
-[WeChat](https://www.wechat.com/) is the messaging app most of China runs on, for chatting, calls, and staying in touch with anyone who lives there. Install Tencent's official Linux client with _Install > Service > WeChat_ from the Anarchy menu, then open it from the apps grid or dock.
+[WeChat](https://www.wechat.com/) is the messaging app most of China runs on, for chatting, calls, and staying in touch with anyone who lives there. Install Tencent's official Linux client with _Install > Service > WeChat_ from the Anarchy menu, then open it from the app launcher or dock.
 
 ## Dropbox
 

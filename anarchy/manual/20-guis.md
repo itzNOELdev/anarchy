@@ -70,7 +70,7 @@ Anarchy's firewall lets LocalSend receive without any setup. To close its port, 
 
 ### Signal
 
-[Signal](https://signal.org/) can be installed from _Install > Service > Signal_ (`anarchy software install signal`) and launched from the Anarchy menu or apps grid (`Super + Alt + Space`).
+[Signal](https://signal.org/) can be installed from _Install > Service > Signal_ (`anarchy software install signal`) and launched from the Anarchy menu or app launcher (`Super + Alt + Space`).
 
 ## Theming
 

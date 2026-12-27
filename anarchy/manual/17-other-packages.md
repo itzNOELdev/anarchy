@@ -13,7 +13,7 @@ The _Install_ menu provides curated installers set up for Anarchy: see [browsers
 
 ## Flatpak
 
-Graphical desktop applications (such as browsers, Signal, Slack, LocalSend, RetroArch, and Steam launchers) are installed via [Flatpak](https://flatpak.org/) in user scope (`--user`) from Flathub, and a few more, marked experimental, from [FlatPark](https://flatpark.org/): some [AI apps](32-ai.md#desktop-apps), two [editors](31-development-tools.md#alternative-editors), and [DaVinci Resolve](#davinci-resolve). Flatpak apps appear automatically in the Anarchy menu and apps grid (`Super + Alt + Space`) and are updated when you run `anarchy update`.
+Graphical desktop applications (such as browsers, Signal, Slack, LocalSend, RetroArch, and Steam launchers) are installed via [Flatpak](https://flatpak.org/) in user scope (`--user`) from Flathub, and a few more, marked experimental, from [FlatPark](https://flatpark.org/): some [AI apps](32-ai.md#desktop-apps), two [editors](31-development-tools.md#alternative-editors), and [DaVinci Resolve](#davinci-resolve). Flatpak apps appear automatically in the Anarchy menu and app launcher (`Super + Alt + Space`) and are updated when you run `anarchy update`.
 
 Installs from the menu run in the background, one at a time, with a notification that follows the download. Click it at the end to open a Flatpak app. If one fails, it says why, and offers to try again, show the log, or run it in a terminal. The few that ask a question or need your password open a terminal instead.
 
@@ -31,7 +31,7 @@ An AppImage is a single self-contained executable app bundle. You can launch one
 
 ## Uninstalling an app
 
-The quickest way to remove an optional app or web app is from _Remove_ in the Anarchy menu (`Super + Space`), via `anarchy software remove <id>`, or by deleting a custom web app from the apps grid (`Super + Alt + Space`). Image-owned default apps cannot be removed with `anarchy software remove`.
+The quickest way to remove an optional app or web app is from _Remove_ in the Anarchy menu (`Super + Space`), via `anarchy software remove <id>`, or by deleting a custom web app from the app launcher (`Super + Alt + Space`). Image-owned default apps cannot be removed with `anarchy software remove`.
 
 ## DaVinci Resolve
 

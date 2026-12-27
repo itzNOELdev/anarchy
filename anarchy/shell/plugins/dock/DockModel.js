@@ -150,8 +150,14 @@ function iconCandidates(entryIcon, key) {
 // the windows of any app in its category, unless that app is pinned itself.
 var STAND_INS = [
   { id: "anarchy-terminal", category: "TerminalEmulator" },
-  { id: "anarchy-browser", category: "WebBrowser" }
+  { id: "anarchy-browser", category: "WebBrowser" },
+  { id: "anarchy-files", category: "FileManager" }
 ]
+
+// Whether an entry opens the default app of its kind, and this app is of it.
+function standsFor(id, categories) {
+  return STAND_INS.some(function(standIn) { return standIn.id === id && (categories || []).indexOf(standIn.category) >= 0 })
+}
 
 function standInKey(key, categories, pinned) {
   var pins = pinned || []
@@ -416,6 +422,7 @@ if (typeof module !== "undefined") {
     webAppEntryId: webAppEntryId,
     iconCandidates: iconCandidates,
     standInKey: standInKey,
+    standsFor: standsFor,
     buildItems: buildItems,
     orderItems: orderItems,
     orderKeepsPins: orderKeepsPins,

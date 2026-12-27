@@ -6,7 +6,7 @@ Short answers to common questions, with links to the full chapters. If something
 
 ### How do I open the menu or start an app?
 
-Press `Super + Space` to open the Anarchy menu (also the app launcher: start typing and hit `Enter`). `Super + Alt + Space` opens the dock/apps grid. See [windows and workspaces](08-navigation.md).
+Press `Super + Space` to open the Anarchy menu (it finds apps too: start typing and hit `Enter`). `Super + Alt + Space` opens [the app launcher](08-navigation.md#the-app-launcher).
 
 ### How do I close a window?
 
@@ -60,7 +60,7 @@ Open _Trigger > Speed Test > Disk_ or run `anarchy disk speedtest`.
 
 ### How do I add a printer?
 
-Printing (`cups`) is active out of the box. Open _Print Settings_ from the apps grid (`Super + Alt + Space`), choose _Add_, and select your USB or network IPP printer.
+Printing (`cups`) is active out of the box. Open _Print Settings_ from the app launcher (`Super + Alt + Space`), choose _Add_, and select your USB or network IPP printer.
 
 ### How do I get the speakers + webcam working on my Apple Studio Display?
 

@@ -461,6 +461,19 @@ Item {
     for (var i = 0; i < windows.length; i++) windows[i].toplevel.close()
   }
 
+  // An app's windows, or those of every app of its kind for one that stands for
+  // the default, such as Browser.
+  function windowsOf(entry) {
+    var windows = []
+    root.items.forEach(function(item) {
+      item.windows.forEach(function(open) {
+        var owner = root.entryForAppId(open.toplevel.appId)
+        if (owner && (owner.id === entry.id || DockModel.standsFor(entry.id, owner.categories))) windows.push(open)
+      })
+    })
+    return windows
+  }
+
   function openApps() {
     if (root.shell) root.shell.hide("anarchy.menu")
     appGrid.open()

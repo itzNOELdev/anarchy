@@ -38,7 +38,7 @@ Windows folks: your Win + V clipboard history lives on `Super + Ctrl + V`, and i
 | AirDrop | LocalSend, via `Super + Ctrl + S` (once installed). See [desktop apps](20-guis.md#localsend) |
 | Cmd + Shift + 4 / Win + Shift + S | `Super + Ctrl + Alt + C` or `Print Screen`. See [screenshots & recording](14-screenshots-recording.md) |
 | Share screen in a call | Start it from the call, then pick a screen, window, or region. See [screen sharing](14-screenshots-recording.md#sharing-your-screen-in-a-call) |
-| Printers & Scanners | _Print Settings_ in the apps grid (`Super + Alt + Space`). See [how do I add a printer?](51-faq.md#how-do-i-add-a-printer) |
+| Printers & Scanners | _Print Settings_ in the app launcher (`Super + Alt + Space`). See [how do I add a printer?](51-faq.md#how-do-i-add-a-printer) |
 | Notification Center | Notification history on `Super + Shift + Alt + ,` |
 | Time Machine (for the system) | Atomic `bootc` deployments with instant rollback (`sudo bootc rollback`). See [updates](47-updates.md) |
 | App Store / downloading an installer | _Install_ in the menu, or `anarchy software install <id>`. See [installing and removing software](17-other-packages.md) |

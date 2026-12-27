@@ -13,6 +13,21 @@ trap 'rm -rf "$TMPDIR"' EXIT
 
 ROOT="$ROOT" run_node_test <<'JS'
 const dock = requireFromRoot('shell/plugins/dock/DockModel.js')
+const launcher = requireFromRoot('shell/plugins/dock/LauncherModel.js')
+
+assert(dock.standsFor('anarchy-files', ['System', 'FileManager']) && !dock.standsFor('stash', ['FileManager']), 'only an entry for the default app stands for others of its kind')
+const fallback = launcher.settings({ style: 'toString', iconSize: 900, columns: 2, recent: 'yes' })
+assertDeepEqual([fallback.style, fallback.icon, fallback.columns, fallback.recent], ['compact', 58, 5, true], 'the launcher ignores settings it does not know')
+assertEqual(launcher.settings({ style: 'details', columns: 6, names: false }).columns, 1, 'a launcher list keeps one column')
+assertEqual(launcher.category(['Network', 'FileTransfer', 'Game']), 'games', 'a game store is a game before a network app')
+assertEqual(launcher.category(['Utility', 'TextEditor', 'Development']), 'work', 'an editor is for work before a utility')
+assertEqual(launcher.category(['Office', 'Graphics']), 'work', 'an office drawing app is for work')
+assertDeepEqual(launcher.recentEntries(['gone', 'b', 'a'], [{ id: 'a' }, { id: 'b' }], 5).map(entry => entry.id), ['b', 'a'], 'recent apps leave out what was uninstalled')
+assertDeepEqual(launcher.withRecent(['a', 'b', 'c'], 'c', 3), ['c', 'a', 'b'], 'an app launched again moves to the front')
+// Five columns, three recent apps above twelve.
+const step = (index, dx, dy) => launcher.moved(index, dx, dy, 5, 3, 12)
+assertDeepEqual([step(-2, 0, 1), step(1, 0, -1), step(4, 0, -1), step(-1, 1, 0), step(-3, -1, 0), step(-3, 0, -1)], [1, -2, -1, 0, -3, -3], 'arrow keys cross between the recent apps and the grid')
+assertDeepEqual([step(9, 0, 1), step(11, 1, 0), launcher.moved(2, 0, -1, 5, 0, 12)], [11, 11, 0], 'arrow keys stop at the ends of the grid')
 
 assertEqual(dock.normalizePosition('left'), 'left', 'dock accepts a valid position')
 assertEqual(dock.normalizePosition(' Top '), 'top', 'dock reads a position loosely')

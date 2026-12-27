@@ -82,6 +82,38 @@ The choice is per workspace, and it sticks. So you can keep workspace 1 on dwind
 
 A window that floats anyway (one you popped out with `Super + T`, or an app that always opens floating) keeps floating when the workspace goes back to tiling.
 
+### The app launcher
+
+`Super + Alt + Space`, the dock's apps button and _Apps_ in the Anarchy menu open the launcher. Type to narrow the apps down, move with the arrow keys, and press `Enter` to open one. Right-click an app to keep it in the dock or uninstall it, or drag it onto the dock.
+
+![The app launcher as a compact grid, with the apps opened last in a row above the rest](images/navigation-apps-grid.webp)
+
+It comes in five styles, which you pick under _Desktop & Dock > App Launcher_ in Settings or with `anarchy launcher style`:
+
+| Style | What it is | From a terminal |
+| --- | --- | --- |
+| _Compact grid_ | A small grid that starts with the apps you opened last. This is the usual one | `anarchy launcher style compact` |
+| _Large grid_ | A large grid of every app | `anarchy launcher style grid` |
+| _List_ | One app to a line, like the Anarchy menu | `anarchy launcher style list` |
+| _List with details_ | A list with the selected app beside it: its open windows, which a click goes to, and what else it can do | `anarchy launcher style details` |
+| _Dock drawer_ | A grid that rises from the dock, with the apps sorted into work, media, games and system. `Tab` goes through them | `anarchy launcher style drawer` |
+
+![The dock drawer style, rising from the dock with its categories beside the search](images/navigation-launcher-drawer.webp)
+
+![The list with details, showing the windows Files has open and its actions](images/navigation-launcher-details.webp)
+
+Each style can be changed further:
+
+| Setting | What it does | From a terminal |
+| --- | --- | --- |
+| _Icon size_ | Sets how large the icons are, from 50 to 200 percent | `anarchy launcher icon-size 125` |
+| _Apps in a row_ | Sets how many apps a grid has in a row, from 3 to 10 | `anarchy launcher columns 6` |
+| _Recent apps first_ | Starts with the apps you opened last | `anarchy launcher recent off` |
+| _Categories_ | Offers the categories in any style | `anarchy launcher categories on` |
+| _Names under the icons_ | Shows the apps' names in a grid. Without them, the selected app's name stands in the search field | `anarchy launcher names off` |
+
+`auto` leaves the columns, the recent apps and the categories to the style, and `anarchy launcher defaults` brings everything back.
+
 ### The default layout
 
 New workspaces, and any you haven't given a layout of their own with `Super + L`, use the default layout. Pick it under _Appearance > Workspace Layout_: Tiling, Floating, Scrolling, Orbit, or Grid. `anarchy hyprland workspace layout default scrolling` sets it from a terminal.
@@ -115,11 +147,9 @@ Chromium-based browsers get the same titlebar, because Anarchy sets them to use 
 
 ### The dock
 
-Every workspace has a dock, with an apps button that opens a grid of every app, your pinned apps, everything else that's running, and the trash. `Super + Alt + Space` and _Apps_ in the Anarchy menu open that grid too. The dock stays out while a workspace is empty, and once the workspace has a window it hides until the pointer reaches its edge. A fullscreen window hides it altogether.
+Every workspace has a dock, with an apps button that opens [the app launcher](#the-app-launcher), your pinned apps, everything else that's running, and the trash. `Super + Alt + Space` and _Apps_ in the Anarchy menu open the launcher too. The dock stays out while a workspace is empty, and once the workspace has a window it hides until the pointer reaches its edge. A fullscreen window hides it altogether.
 
 ![The dock shown over two tiled windows, the file manager and Neovim, with a preview of the terminal's window above its icon](images/navigation-dock-windows.webp)
-
-![The apps grid with a search field and an icon for every installed app](images/navigation-apps-grid.webp)
 
 | Do this | To |
 | --- | --- |

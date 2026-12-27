@@ -1,6 +1,6 @@
 # Web Apps
 
-A web app is a website in its own frameless window, with its own entry in the Anarchy menu and apps grid and, if you like, its own hotkey. It feels like an app, but it's your browser underneath. Add any site you like; Anarchy doesn't install any for you.
+A web app is a website in its own frameless window, with its own entry in the Anarchy menu and app launcher and, if you like, its own hotkey. It feels like an app, but it's your browser underneath. Add any site you like; Anarchy doesn't install any for you.
 
 ## Adding your own
 

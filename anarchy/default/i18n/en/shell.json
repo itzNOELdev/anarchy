@@ -1081,5 +1081,20 @@
   "wifiqr.generating": "Generating QR code…",
   "wifiqr.passwordFailed": "Could not read the Wi-Fi password",
   "wifiqr.scanToJoin": "Scan to join this network",
-  "wifiqr.showPassword": "Show password"
+  "wifiqr.showPassword": "Show password",
+  "launcher.all": "All",
+  "launcher.work": "Work",
+  "launcher.media": "Media",
+  "launcher.games": "Games",
+  "launcher.system": "System",
+  "launcher.recent": "Recent",
+  "launcher.noApps": "No apps here",
+  "launcher.enterKey": "Enter",
+  "launcher.controlKey": "Ctrl %1",
+  "launcher.workspace": "Workspace %1",
+  "launcher.minimized": "Minimized",
+  "launcher.windowsOpen": {
+    "one": "%1 window open",
+    "other": "%1 windows open"
+  }
 }

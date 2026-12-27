@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import "AppSearch.js" as AppSearch
+import "../plugins/dock/LauncherModel.js" as LauncherModel
 
 // Shared desktop-application library: the sorted entry list with hidden-entry
 // filtering, the icon fallback index, launch feedback, and entry removal.
@@ -178,9 +179,35 @@ Item {
     return String(root.versions[String((entry && entry.id) || "")] || "")
   }
 
+  // The apps launched last, newest first, for the launcher's recent ones.
+  property var recentIds: []
+
+  function remember(id) {
+    if (root.recentIds[0] === id) return
+    root.recentIds = LauncherModel.withRecent(root.recentIds, id, 20)
+    recentFile.setText(root.recentIds.join("\n") + "\n")
+  }
+
+  FileView {
+    id: recentFile
+    path: (Quickshell.env("XDG_STATE_HOME") || root.home + "/.local/state") + "/anarchy/recent-apps"
+    printErrors: false
+    onLoaded: root.recentIds = String(text() || "").split("\n").filter(Boolean)
+  }
+
+  // Something else an app's desktop entry offers, such as a private window.
+  function launchAction(entry, action) {
+    var command = (action.command || []).filter(function(word) { return !/^%[a-zA-Z]$/.test(String(word)) })
+    if (command.length === 0) return
+    root.remember(String(entry.id))
+    root.beginLaunchFeedback(root.entryName(entry))
+    Util.execArgv(entry.runInTerminal ? ["anarchy-launch-tui"].concat(command) : root.cursorEnv().concat(["uwsm-app", "--"], command))
+  }
+
   function launch(desktopId, name, files) {
     var id = String(desktopId || "")
     if (!id) return
+    root.remember(id)
     root.beginLaunchFeedback(name)
     // A terminal app goes through Anarchy's TUI launcher, which names its
     // terminal window after the command (org.anarchy.nvim), so the dock and

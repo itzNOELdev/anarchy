@@ -3,8 +3,10 @@ import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "LauncherModel.js" as LauncherModel
 
-// Every app on one grid. Type to narrow it, arrows to move, Enter to launch.
+// Every app, in the look the user picked (LauncherModel.js has the five). Type
+// to narrow it, arrows to move, Enter to launch.
 Item {
   id: root
 
@@ -27,44 +29,102 @@ Item {
   property string filterText: ""
   property int selectedIndex: 0
   property var apps: []
+  // The apps launched last, in a row above the grid. A list starts with them
+  // instead.
+  property var recentApps: []
+  property string category: "all"
+  readonly property var categoryNames: ({
+    all: Commons.I18n.t("launcher.all"),
+    work: Commons.I18n.t("launcher.work"),
+    media: Commons.I18n.t("launcher.media"),
+    games: Commons.I18n.t("launcher.games"),
+    system: Commons.I18n.t("launcher.system")
+  })
 
-  readonly property int iconSize: Math.round(56 * Style.fontScale)
+  readonly property var options: LauncherModel.settings(root.dock && root.dock.shell && root.dock.shell.shellConfig ? root.dock.shell.shellConfig.launcher : null)
+  onOptionsChanged: root.appsStale = true
+  readonly property bool classic: options.style === "grid"
+  readonly property bool drawer: options.style === "drawer"
+  readonly property bool detailed: options.style === "details"
+  readonly property bool recentShown: options.recent && !options.lines && filterText === "" && category === "all" && recentApps.length > 0
+  readonly property int recents: recentShown ? recentApps.length : 0
+  readonly property var selectedEntry: root.entryAt(selectedIndex)
+
+  readonly property int iconSize: Math.round(options.icon * Style.fontScale)
   readonly property int labelHeight: Math.ceil(labelMetrics.height) * 2
   readonly property int versionHeight: Math.ceil(versionMetrics.height)
   readonly property int cellGutter: Style.spacing.sm
-  readonly property int cellPadding: Style.spacing.lg
-  readonly property int cellWidth: Math.round(iconSize * 2.2)
-  readonly property int cellHeight: cellPadding * 2 + iconSize + Style.spacing.md + labelHeight + Style.spacing.xs + versionHeight
-  readonly property int maxColumns: 7
-  readonly property int visibleRows: 4
+  readonly property int cellPadding: classic ? Style.spacing.lg : Style.space(10)
+  readonly property int labelGap: classic ? Style.spacing.md : Style.space(6)
+  readonly property int cellWidth: options.lines ? listWidth : classic ? Math.round(iconSize * 2.2) : iconSize + Style.space(48)
+  readonly property int cellHeight: options.lines ? iconSize + Style.space(18)
+    : cellPadding * 2 + iconSize + (options.names ? labelGap + labelHeight : 0) + (classic && options.names ? Style.spacing.xs + versionHeight : 0)
+  readonly property int maxColumns: options.columns
+  readonly property int visibleRows: options.rows
+  readonly property int listWidth: Math.min(Style.space(detailed ? 330 : 396), panel.width - screenMargin * 2 - inset * 2)
+  readonly property int detailsWidth: detailed ? Style.space(450) : 0
   readonly property int borderWidth: Math.max(1, Style.space(2))
-  readonly property int contentMargin: Style.spacing.panelPadding
+  readonly property int contentMargin: classic ? Style.spacing.panelPadding : Style.space(12)
   readonly property int inset: contentMargin + borderWidth
   readonly property int headerHeight: Math.max(Style.space(36), Style.font.heading + Style.spacing.controlPaddingY * 2)
-  readonly property int headerSpacing: Style.spacing.xl
+  readonly property int headerSpacing: classic ? Style.spacing.xl : Style.space(12)
+  // The categories stand beside the search where there is room for both.
+  readonly property bool categoriesBeside: !classic && gridWidth >= categoryRow.implicitWidth + Style.space(160)
+  readonly property int categoriesHeight: options.categories && !categoriesBeside ? categoryRow.implicitHeight + headerSpacing : 0
+  readonly property int recentIconSize: Math.round(iconSize * 0.86)
+  // At least a row of the grid's, so without recent apps yet one more whole row fits.
+  readonly property int recentHeight: options.recent && !options.lines ? Math.max(cellHeight, versionHeight + recentIconSize + cellPadding * 2 + Style.space(12)) : 0
   readonly property int screenMargin: Style.space(40)
 
   // The card fits whole columns, and the grid sits centered in it so any
   // leftover width splits evenly on both sides.
-  readonly property int cardWidth: Math.min(panel.width - screenMargin * 2, maxColumns * cellWidth + inset * 2)
-  readonly property int columns: Math.max(1, Math.floor((cardWidth - inset * 2) / cellWidth))
+  readonly property int cardWidth: Math.min(panel.width - screenMargin * 2, maxColumns * cellWidth + detailsWidth + inset * 2)
+  readonly property int columns: options.lines ? 1 : Math.max(1, Math.floor((cardWidth - inset * 2) / cellWidth))
   readonly property int gridWidth: columns * cellWidth
-  readonly property int cardHeight: Math.min(panel.height - screenMargin * 2, inset * 2 + headerHeight + headerSpacing + visibleRows * cellHeight)
+  // Until the window has its screen's size, every column is taken to fit.
+  readonly property int recentRoom: panel.geometryReady ? columns : options.columns
+  onRecentRoomChanged: {
+    if (options.lines || recentApps.length <= recentRoom) return
+    recentApps = recentApps.slice(0, recentRoom)
+    selectedIndex = Math.max(-recents, selectedIndex)
+    appsStale = true
+  }
+  readonly property int cardHeight: Math.min(panel.height - screenMargin * 2, inset * 2 + headerHeight + categoriesHeight + headerSpacing + recentHeight + visibleRows * cellHeight)
+
+  function entryAt(index) {
+    return (index < 0 ? root.recentApps[root.recentApps.length + index] : root.apps[index]) || null
+  }
+
+  // The pointer selects once it moves, not by where it happens to rest when the
+  // launcher opens or the grid scrolls under it.
+  property var pointerRest: null
+  function hoverOver(place, point) {
+    var rest = root.pointerRest
+    root.pointerRest = point
+    if (!rest || (rest.x === point.x && rest.y === point.y)) return
+    if (!root.dragging && !root.menuEntry) root.selectedIndex = place
+  }
+
+  function onScreen(point) {
+    return panel.contentItem.mapFromItem(null, point.x, point.y)
+  }
 
   function open() {
-    root.selectedIndex = 0
     if (root.appLibrary) {
       root.appLibrary.refreshIcons()
       root.appLibrary.refreshVersions()
     }
     // The cells from last time are reused when nothing changed, so the grid
     // opens with its icons already drawn.
-    if (root.appsStale || root.filterText !== "" || root.apps.length === 0) {
+    if (root.appsStale || root.filterText !== "" || root.category !== "all" || root.apps.length === 0) {
       root.filterText = ""
+      root.category = "all"
       root.rebuild()
     } else {
       grid.positionViewAtBeginning()
     }
+    root.selectedIndex = -root.recents
+    root.pointerRest = null
     root.opened = true
     Qt.callLater(function() { keyCatcher.forceActiveFocus() })
   }
@@ -128,8 +188,18 @@ Item {
   function rebuild() {
     root.appsStale = false
     var rows = root.appLibrary ? root.appLibrary.sortedEntries(root.filterText) : []
-    root.apps = rows.map(function(row) { return row.entry })
-    root.selectedIndex = Math.max(0, Math.min(root.selectedIndex, root.apps.length - 1))
+    var entries = rows.map(function(row) { return row.entry })
+    // Searching leaves the recent apps as they were, hidden.
+    if (root.filterText === "") {
+      root.recentApps = root.options.recent && root.appLibrary
+        ? LauncherModel.recentEntries(root.appLibrary.recentIds, entries, root.options.lines ? 5 : root.recentRoom) : []
+    }
+    if (root.category !== "all")
+      entries = entries.filter(function(entry) { return LauncherModel.category(entry.categories) === root.category })
+    else if (root.options.lines && root.filterText === "")
+      entries = root.recentApps.concat(entries.filter(function(entry) { return root.recentApps.indexOf(entry) < 0 }))
+    root.apps = entries
+    root.selectedIndex = Math.max(-root.recents, Math.min(root.selectedIndex, root.apps.length - 1))
     grid.positionViewAtBeginning()
   }
 
@@ -147,14 +217,48 @@ Item {
     root.rebuild()
   }
 
-  function select(delta) {
+  function setCategory(category) {
+    root.category = category
+    root.selectedIndex = 0
+    root.rebuild()
+  }
+
+  function stepCategory(step) {
+    var all = LauncherModel.CATEGORIES
+    root.setCategory(all[(all.indexOf(root.category) + step + all.length) % all.length])
+  }
+
+  function select(dx, dy) {
     if (root.apps.length === 0) return
-    root.selectedIndex = Math.max(0, Math.min(root.apps.length - 1, root.selectedIndex + delta))
-    grid.positionViewAtIndex(root.selectedIndex, GridView.Contain)
+    root.selectedIndex = LauncherModel.moved(root.selectedIndex, dx, dy, root.columns, root.recents, root.apps.length)
+    if (root.selectedIndex >= 0) grid.positionViewAtIndex(root.selectedIndex, GridView.Contain)
+  }
+
+  function actionsOf(entry) {
+    return entry && entry.actions ? Array.from(entry.actions).filter(function(action) { return !/^new-?window$/i.test(action.id) }).slice(0, 2) : []
+  }
+
+  function runAction(entry, action) {
+    if (!entry || !action || !root.appLibrary) return
+    root.close()
+    root.appLibrary.launchAction(entry, action)
+  }
+
+  function showWindow(window) {
+    root.close()
+    if (root.dock) root.dock.bringForward(window)
+  }
+
+  function togglePinned(entry) {
+    var id = entry ? String(entry.id || "") : ""
+    if (id && root.dock) root.dock.setPinned(id, !root.dock.isPinned(id))
   }
 
   function launch(index) {
-    var entry = root.apps[index]
+    root.launchEntry(root.entryAt(index))
+  }
+
+  function launchEntry(entry) {
     if (!entry || !root.appLibrary) return
     root.close()
     if (root.dock) root.dock.launchEntry(entry)
@@ -179,6 +283,8 @@ Item {
 
   Connections {
     target: root.appLibrary
+    ignoreUnknownSignals: true
+    function onRecentIdsChanged() { if (root.options.recent) root.appsStale = true }
     function onAppsChanged() {
       if (root.opened) root.refresh()
       else root.appsStale = true
@@ -214,7 +320,14 @@ Item {
       scale: panel.entranceScale
       width: root.cardWidth
       height: root.cardHeight
-      anchors.centerIn: parent
+      // The drawer comes out of the dock's edge of the screen, past the dock
+      // while it is out.
+      readonly property string edge: root.drawer ? (root.dock ? root.dock.position : "bottom") : ""
+      readonly property var beside: root.drawer && root.opened && root.dock ? root.dock.dockOn(panel.screen) : null
+      readonly property real depth: Style.gapsOut + (beside && beside.contentShown ? beside.standingDepth : 0) - (1 - panel.entranceScale) * Style.space(1500)
+      transformOrigin: edge === "bottom" ? Item.Bottom : edge === "top" ? Item.Top : edge === "left" ? Item.Left : edge === "right" ? Item.Right : Item.Center
+      x: edge === "left" ? depth : edge === "right" ? panel.width - width - depth : Math.round((panel.width - width) / 2)
+      y: edge === "top" ? depth : edge === "bottom" ? panel.height - height - depth : Math.round((panel.height - height) / 2)
       radius: Style.cornerRadius
       color: Commons.Color.menu.background
       borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, root.borderWidth)
@@ -263,21 +376,27 @@ Item {
             return
           }
           if (event.key === Qt.Key_Delete) {
-            root.requestUninstall(root.apps[root.selectedIndex])
+            root.requestUninstall(root.selectedEntry)
           } else if (event.key === Qt.Key_Escape) {
             if (root.menuEntry) root.menuEntry = null
             else if (root.filterText) root.setFilter("")
             else root.close()
+          } else if (root.options.categories && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
+            root.stepCategory(event.key === Qt.Key_Tab ? 1 : -1)
+          } else if (root.detailed && event.modifiers === Qt.ControlModifier && event.key === Qt.Key_D) {
+            root.togglePinned(root.selectedEntry)
+          } else if (root.detailed && event.modifiers === Qt.ControlModifier && (event.key === Qt.Key_1 || event.key === Qt.Key_2)) {
+            root.runAction(root.selectedEntry, root.actionsOf(root.selectedEntry)[event.key - Qt.Key_1])
           } else if (Util.editsFilter(event, root.filterText)) {
             root.setFilter(Util.editedFilter(event, root.filterText))
           } else if (Util.readingKey(event) === Qt.Key_Left) {
-            root.select(-1)
+            root.select(-1, 0)
           } else if (Util.readingKey(event) === Qt.Key_Right) {
-            root.select(1)
+            root.select(1, 0)
           } else if (event.key === Qt.Key_Up) {
-            root.select(-root.columns)
+            root.select(0, -1)
           } else if (event.key === Qt.Key_Down) {
-            root.select(root.columns)
+            root.select(0, 1)
           } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             root.launch(root.selectedIndex)
           } else if (event.text && event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127) {
@@ -290,7 +409,7 @@ Item {
       }
 
       Column {
-        width: root.gridWidth
+        width: root.gridWidth + root.detailsWidth
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -298,37 +417,160 @@ Item {
         anchors.bottomMargin: card.contentBottomInset
         spacing: root.headerSpacing
 
-        Rectangle {
-          x: root.cellGutter
-          width: parent.width - root.cellGutter * 2
-          height: root.headerHeight
-          radius: Style.cornerRadius
-          color: Util.alpha(Commons.Color.menu.text, 0.06)
+        Item {
+          x: root.classic ? root.cellGutter : 0
+          width: parent.width - x * 2
+          height: root.headerHeight + root.categoriesHeight
 
-          Text {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: Style.spacing.controlPaddingX
-            anchors.rightMargin: Style.spacing.controlPaddingX
-            anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
-            text: root.filterText || Commons.I18n.t("dock.searchApps")
-            color: Commons.Color.menu.text
-            opacity: root.filterText ? 1 : 0.58
-            font.family: Style.font.menuFamily
-            font.pixelSize: Style.font.heading
-            elide: Text.ElideRight
+          Rectangle {
+            width: parent.width
+            height: root.headerHeight
+            radius: Style.cornerRadius
+            color: root.classic ? Util.alpha(Commons.Color.menu.text, 0.06) : "transparent"
+
+            Text {
+              id: searchGlyph
+              visible: !root.classic
+              x: Style.space(12)
+              anchors.verticalCenter: parent.verticalCenter
+              textFormat: Text.PlainText
+              text: "\u{F0349}"
+              color: Commons.Color.menu.selectedText
+              font.family: Style.font.menuFamily
+              font.pixelSize: Style.font.heading
+            }
+
+            Text {
+              id: searchText
+              x: searchGlyph.visible ? searchGlyph.x + searchGlyph.width + Style.space(12) : Style.spacing.controlPaddingX
+              width: parent.width - x - (root.options.categories && root.categoriesBeside ? categoryRow.width + Style.spacing.md : Style.spacing.controlPaddingX)
+              anchors.verticalCenter: parent.verticalCenter
+              textFormat: Text.PlainText
+              // Without names under the icons, the selected one's stands here.
+              text: root.filterText || (!root.options.names && root.selectedEntry && root.appLibrary ? root.appLibrary.entryName(root.selectedEntry) : Commons.I18n.t("dock.searchApps"))
+              color: Commons.Color.menu.text
+              opacity: root.filterText ? 1 : 0.58
+              font.family: Style.font.menuFamily
+              font.pixelSize: Style.font.heading
+              elide: Text.ElideRight
+            }
+
+            Rectangle {
+              visible: !root.classic && root.filterText !== ""
+              x: searchText.x + searchText.contentWidth + Style.spacing.xs
+              anchors.verticalCenter: parent.verticalCenter
+              width: Style.space(2)
+              height: Style.font.heading * 1.2
+              color: Commons.Color.menu.selectedText
+            }
+          }
+
+          Row {
+            id: categoryRow
+            visible: root.options.categories
+            x: root.categoriesBeside ? parent.width - width : Math.round((parent.width - width) / 2)
+            y: root.categoriesBeside ? Math.round((root.headerHeight - height) / 2) : root.headerHeight + root.headerSpacing
+
+            Repeater {
+              model: LauncherModel.CATEGORIES
+
+              Rectangle {
+                id: chip
+                required property string modelData
+                readonly property bool current: modelData === root.category
+                width: chipLabel.implicitWidth + Style.space(24)
+                height: Style.space(30)
+                radius: Style.cornerRadius
+                color: current || chipMouse.containsMouse ? Commons.Color.menu.selectedBackground : "transparent"
+
+                Text {
+                  id: chipLabel
+                  anchors.centerIn: parent
+                  textFormat: Text.PlainText
+                  text: root.categoryNames[chip.modelData]
+                  color: chip.current ? Commons.Color.menu.selectedText : Commons.Color.menu.text
+                  opacity: chip.current ? 1 : 0.7
+                  font.family: Style.font.menuFamily
+                  font.pixelSize: Style.font.body
+                }
+                MouseArea {
+                  id: chipMouse
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: root.setCategory(chip.modelData)
+                }
+              }
+            }
+          }
+
+          Rectangle {
+            visible: !root.classic
+            x: -root.contentMargin
+            y: parent.height + Math.round(root.headerSpacing / 2)
+            width: parent.width + root.contentMargin * 2
+            height: 1
+            color: Util.alpha(Commons.Color.menu.text, 0.12)
           }
         }
 
         Item {
+          id: body
           width: parent.width
-          height: parent.height - root.headerHeight - parent.spacing
+          height: parent.height - y
+
+          Item {
+            id: recentRow
+            visible: root.recentShown
+            width: parent.width
+            height: visible ? root.recentHeight : 0
+
+            Text {
+              id: recentTitle
+              x: Style.space(12)
+              textFormat: Text.PlainText
+              text: Commons.I18n.t("launcher.recent")
+              color: Commons.Color.menu.text
+              opacity: 0.5
+              font.family: Style.font.menuFamily
+              font.pixelSize: Style.font.caption
+            }
+
+            Row {
+              y: Math.round((recentRow.height + recentTitle.height - Style.space(6) - height) / 2)
+
+              Repeater {
+                model: root.recentShown ? root.recentApps : []
+
+                AppCell {
+                  required property int index
+                  required property var modelData
+                  launcher: root
+                  entry: modelData
+                  place: index - root.recentApps.length
+                  named: false
+                  iconSize: root.recentIconSize
+                  width: root.cellWidth
+                  height: iconSize + root.cellPadding * 2
+                }
+              }
+            }
+
+            Rectangle {
+              y: parent.height - Style.space(6)
+              x: Style.space(8)
+              width: parent.width - x * 2
+              height: 1
+              color: Util.alpha(Commons.Color.menu.text, 0.1)
+            }
+          }
 
           GridView {
             id: grid
             objectName: "appGrid"
-            anchors.fill: parent
+            anchors.top: recentRow.bottom
+            anchors.bottom: parent.bottom
+            width: root.gridWidth
             model: root.apps
             clip: true
             cellWidth: root.cellWidth
@@ -345,127 +587,47 @@ Item {
               }
             }
 
-            delegate: Item {
-              id: cell
-
+            delegate: AppCell {
               required property int index
               required property var modelData
-              readonly property bool selected: index === root.selectedIndex
-
-              width: root.cellWidth
+              launcher: root
+              entry: modelData
+              place: index
+              width: root.cellWidth - (root.options.lines ? Style.space(12) : 0)
               height: root.cellHeight
-
-              MatchedIcon {
-                id: icon
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: root.cellPadding
-                width: root.iconSize
-                height: root.iconSize
-                side: root.iconSize * 2
-                source: root.appLibrary ? root.appLibrary.iconSource(cell.modelData.icon) : ""
-                matched: !!root.appLibrary && root.appLibrary.iconMatched(source, cell.modelData.id)
-                matcher: root.appLibrary ? root.appLibrary.iconMatcher : null
-                // Loaded with the cell, from Qt's image cache after the first
-                // open, so icons do not pop in after the grid has appeared.
-                asynchronous: false
-                mipmap: true
-              }
-
-              // The selection marks the app's name, not the whole cell.
-              Rectangle {
-                anchors.centerIn: label
-                width: Math.min(cell.width - root.cellGutter * 2, label.contentWidth + Style.spacing.md * 2)
-                height: label.contentHeight + Style.spacing.xs * 2
-                radius: Style.cornerRadius
-                color: cell.selected ? Commons.Color.menu.selectedBackground : "transparent"
-              }
-
-              Text {
-                id: label
-                anchors.top: icon.bottom
-                anchors.topMargin: Style.spacing.md
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width - (root.cellGutter + Style.spacing.md) * 2
-                textFormat: Text.PlainText
-                text: root.appLibrary ? root.appLibrary.entryName(cell.modelData) : ""
-                color: cell.selected ? Commons.Color.menu.selectedText : Commons.Color.menu.text
-                font.family: Style.font.menuFamily
-                font.pixelSize: Style.font.body
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignTop
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-              }
-
-              // The focused app reveals its version beneath its name.
-              Text {
-                anchors.top: label.bottom
-                anchors.topMargin: Style.spacing.xs * 2
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: label.width
-                visible: cell.selected
-                textFormat: Text.PlainText
-                text: root.appLibrary ? root.appLibrary.version(cell.modelData) : ""
-                color: Commons.Color.menu.text
-                opacity: 0.58
-                font.family: Style.font.menuFamily
-                font.pixelSize: Style.font.caption
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-              }
-
-              HoverHandler {
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                cursorShape: Qt.PointingHandCursor
-                onHoveredChanged: if (hovered && !root.dragging && !root.menuEntry) root.selectedIndex = cell.index
-              }
-
-              DragHandler {
-                // Touch and pen drags belong to the scrolling grid.
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                target: null
-                grabPermissions: PointerHandler.CanTakeOverFromItems
-
-                function moveTo(point) {
-                  root.dragTo(cell.modelData, panel.contentItem.mapFromItem(null, point.x, point.y))
-                }
-
-                onCentroidChanged: if (active) moveTo(centroid.scenePosition)
-                onGrabChanged: function(transition, point) {
-                  if (transition === PointerDevice.GrabExclusive) moveTo(point.scenePosition)
-                  else if (transition === PointerDevice.UngrabExclusive && root.dragging) root.dropDrag()
-                  else if (transition === PointerDevice.CancelGrabExclusive && root.dragging) root.close()
-                }
-              }
-
-              TapHandler {
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onTapped: function(point, button) {
-                  root.selectedIndex = cell.index
-                  if (button === Qt.RightButton) {
-                    root.openMenu(cell.modelData, panel.contentItem.mapFromItem(null, point.scenePosition.x, point.scenePosition.y))
-                    return
-                  }
-                  if (root.menuEntry) {
-                    root.menuEntry = null
-                    return
-                  }
-                  root.launch(cell.index)
-                }
-              }
             }
           }
 
           Text {
-            anchors.centerIn: parent
+            anchors.centerIn: grid
+            width: Math.min(implicitWidth, grid.width)
             visible: root.apps.length === 0
             textFormat: Text.PlainText
-            text: Commons.I18n.t("dock.noAppsMatch").arg(root.filterText)
+            text: root.filterText ? Commons.I18n.t("dock.noAppsMatch").arg(root.filterText) : Commons.I18n.t("launcher.noApps")
             color: Commons.Color.menu.text
             opacity: 0.7
             font.family: Style.font.menuFamily
             font.pixelSize: Style.font.title
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+          }
+
+          Rectangle {
+            visible: root.detailed
+            x: root.gridWidth
+            y: -Math.round(root.headerSpacing / 2)
+            width: 1
+            height: parent.height - y + root.contentMargin
+            color: Util.alpha(Commons.Color.menu.text, 0.12)
+          }
+
+          Loader {
+            active: root.detailed
+            x: root.gridWidth + Style.space(24)
+            y: Style.space(12)
+            width: root.detailsWidth - Style.space(36)
+            height: parent.height - y
+            sourceComponent: AppDetails { launcher: root }
           }
         }
       }
