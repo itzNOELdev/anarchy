@@ -15,15 +15,15 @@ use std::sync::Mutex;
 static LOOKING: Mutex<()> = Mutex::new(());
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Rect {
-    x: i64,
-    y: i64,
-    w: i64,
-    h: i64,
+pub struct Rect {
+    pub x: i64,
+    pub y: i64,
+    pub w: i64,
+    pub h: i64,
 }
 
 impl Rect {
-    fn window(client: &Value) -> Option<Self> {
+    pub fn window(client: &Value) -> Option<Self> {
         let at = &client["at"];
         let size = &client["size"];
         let (x, y) = (at[0].as_i64()?, at[1].as_i64()?);
@@ -31,7 +31,7 @@ impl Rect {
         (w > 0 && h > 0).then_some(Self { x, y, w, h })
     }
 
-    fn monitor(m: &Value, scale: f64) -> Option<Self> {
+    pub fn monitor(m: &Value, scale: f64) -> Option<Self> {
         let (x, y) = (m["x"].as_i64()?, m["y"].as_i64()?);
         let (mut w, mut h) = (m["width"].as_f64()?, m["height"].as_f64()?);
         // Only the mode is in unturned, physical pixels.
@@ -42,7 +42,7 @@ impl Rect {
         (w > 0 && h > 0).then_some(Self { x, y, w, h })
     }
 
-    fn inside(self, other: Self) -> Option<Self> {
+    pub fn inside(self, other: Self) -> Option<Self> {
         let (x, y) = (self.x.max(other.x), self.y.max(other.y));
         let w = (self.x + self.w).min(other.x + other.w) - x;
         let h = (self.y + self.h).min(other.y + other.h) - y;
@@ -54,7 +54,7 @@ impl Rect {
     }
 }
 
-fn passwords(client: &Value) -> bool {
+pub fn passwords(client: &Value) -> bool {
     ["class", "initialClass"].iter().any(|key| {
         let class = client[*key].as_str().unwrap_or_default().to_ascii_lowercase();
         [
@@ -187,7 +187,7 @@ fn run(hub: &Hub, command: &mut Command, seconds: u64) -> Result<Vec<u8>> {
 }
 
 fn view(hub: &Hub, whole: bool) -> Result<(Rect, f64, Value)> {
-    if !minds::screen(&hub.home) {
+    if !minds::screen_tools(&hub.home).0 {
         bail!("Seeing the screen is turned off.");
     }
     let mut lock = Command::new("anarchy-hyprland-session-locked");
@@ -261,14 +261,14 @@ fn capture(hub: &Hub, whole: bool) -> Result<(String, Option<String>)> {
         encode.arg("-w0").stdin(picture).stdout(Stdio::piped());
         Some(String::from_utf8(run(hub, &mut encode, 5)?)?)
     };
-    if hub.stopped() || !minds::screen(&hub.home) {
+    if hub.stopped() || !minds::screen_tools(&hub.home).0 {
         bail!("I stopped looking at the screen.");
     }
     Ok((text, image))
 }
 
 pub fn look(hub: &Hub, args: &Value) -> Result<(String, Option<String>)> {
-    if !minds::screen(&hub.home) {
+    if !minds::screen_tools(&hub.home).0 {
         bail!("Seeing the screen is turned off.");
     }
     let whole = match args.get("what") {

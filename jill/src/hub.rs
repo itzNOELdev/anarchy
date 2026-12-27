@@ -64,6 +64,9 @@ struct Task {
     /// The user said yes to changes for the rest of this task.
     allowed: bool,
     stopped: bool,
+    /// Where Jill left the pointer. Moving it takes the task back.
+    pointer: Option<(i64, i64)>,
+    used_hands: bool,
     refused: usize,
     /// Whether this agent can take a picture in a tool result.
     pictures: bool,
@@ -106,6 +109,8 @@ struct State {
     /// This request is answered aloud as well.
     aloud: bool,
     speaking: bool,
+    /// What can be clicked in the shell's see-through layers, as it last said.
+    areas: Option<Value>,
     /// Scheduled jobs waiting in the queue or running right now.
     active_jobs: Vec<String>,
 }
@@ -144,6 +149,7 @@ impl State {
         view["ear"] = self.ear.into();
         view["notice"] = self.notice.into();
         view["speaking"] = self.speaking.into();
+        view["hands"] = self.task.as_ref().is_some_and(|t| t.used_hands).into();
         view
     }
 }
@@ -396,6 +402,8 @@ impl Hub {
             request: request.to_owned(),
             allowed: false,
             stopped: false,
+            pointer: None,
+            used_hands: false,
             refused: 0,
             pictures: false,
             own_open: false,
@@ -435,6 +443,8 @@ impl Hub {
             request: job.request.clone(),
             allowed: false,
             stopped: false,
+            pointer: None,
+            used_hands: false,
             refused: 0,
             pictures: false,
             own_open: false,
@@ -539,6 +549,9 @@ impl Hub {
     pub fn end(&self, result: Result<String>) -> bool {
         let mut state = self.state();
         let Some(task) = state.task.take() else { return false };
+        if task.used_hands {
+            crate::hands::let_go();
+        }
         let job = task.job;
         let again = job.as_ref().is_some_and(|j| j.again);
         if let Some(job) = job.as_ref().filter(|_| !again) {
@@ -575,7 +588,7 @@ impl Hub {
             view.question = None;
             view.said = said.clone();
             view.note = notes.join(" ");
-            view.undo = can_undo;
+            view.undo = can_undo && !task.used_hands;
             for step in &mut view.steps {
                 if step["state"] == "running" {
                     step["state"] = "stopped".into();
@@ -667,6 +680,47 @@ impl Hub {
 
     pub fn stopped(&self) -> bool {
         self.state().task.as_ref().is_none_or(|t| t.stopped)
+    }
+
+    pub fn task_id(&self) -> Option<i64> {
+        self.state().task.as_ref().filter(|t| !t.stopped).map(|t| t.id)
+    }
+
+    /// Keep another tool's Allow button off the card while sending input.
+    pub fn using_hands(&self) -> Result<MutexGuard<'_, ()>> {
+        self.asking.try_lock().ok().context("There's another question on the card.")
+    }
+
+    /// Asks the shell what can be clicked in its layers right now. Null when it
+    /// doesn't say, and then a whole layer counts.
+    pub fn areas(&self) -> Value {
+        self.state().areas = None;
+        self.tell_card(&json!({"type": "areas"}));
+        let (mut state, _) = self
+            .wake
+            .wait_timeout_while(self.state(), Duration::from_millis(500), |s| s.areas.is_none())
+            .unwrap_or_else(|b| b.into_inner());
+        state.areas.take().unwrap_or_default()
+    }
+
+    pub fn has_areas(&self, areas: Value) {
+        self.state().areas = Some(areas);
+        self.wake.notify_all();
+    }
+
+    pub fn pointer(&self, id: i64, here: (i64, i64), next: (i64, i64)) -> Result<()> {
+        let mut state = self.state();
+        let task = state.task.as_mut().filter(|t| t.id == id && !t.stopped).context("The task stopped.")?;
+        if task.pointer.is_some_and(|last| last != here) {
+            drop(state);
+            self.stop();
+            bail!("The pointer moved, so I stopped.");
+        }
+        task.pointer = Some(next);
+        if !std::mem::replace(&mut task.used_hands, true) {
+            Self::tell(&mut state);
+        }
+        Ok(())
     }
 
     pub fn running(&self, group: i32) -> Running<'_> {
@@ -988,6 +1042,8 @@ impl Hub {
             _ => {}
         }
         let task = state.task.as_ref().unwrap().id;
+        // The user may move the mouse to answer the question.
+        state.task.as_mut().unwrap().pointer = None;
         state.next += 1;
         let id = state.next;
         state.answer = None;

@@ -397,7 +397,13 @@ PanelWindow {
     endMove()
     window.revealed = false
   }
-  Component.onCompleted: if (dock) dock.readMode(workspaceId)
+  Component.onCompleted: {
+    if (dock) dock.readMode(workspaceId)
+    ClickAreas.add(window, "anarchy-dock", () => [
+      window.dragging ? window.contentItem : window.contentShown ? inputArea : null,
+      window.shown && window.autohide ? edgeTrigger : null, window.menuOpen && menu.visible ? menu : null,
+      previews.shown ? previews : null, window.menuOpen && submenu.visible ? submenu : null])
+  }
 
   function openMenu(item, slot) {
     window.settingsMenu = false
@@ -546,6 +552,7 @@ PanelWindow {
     Region { item: previews.shown ? previews : null }
     Region { item: window.menuOpen && submenu.visible ? submenu : null }
   }
+  Component.onDestruction: ClickAreas.remove(window)
 
   // Where hoverArea stands in the window. The input region follows an item's own
   // place and size and not its parent's, so on hoverArea itself it was left

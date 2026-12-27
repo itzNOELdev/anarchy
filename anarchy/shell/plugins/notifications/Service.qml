@@ -1750,6 +1750,8 @@ Item {
       implicitWidth: clipper.width + Style.space(10)
 
       mask: Region { item: surface.showingNotifications ? deck : null }
+      Component.onCompleted: ClickAreas.add(surface, "anarchy-notifications", () => [surface.showingNotifications ? deck : null])
+      Component.onDestruction: ClickAreas.remove(surface)
 
       Item {
         focus: surface.takesKeyboard

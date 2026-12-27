@@ -32,6 +32,8 @@ Item {
   // clicks elsewhere or another window comes to the front.
   property bool grabs: false
   property bool holds: false
+  // She is using the mouse or keyboard in the app behind the card.
+  property bool typing: false
   // The address of the window that is active behind the card.
   property string front: ""
   // The conversation before `view`: asked, steps, said and note of each.
@@ -64,6 +66,10 @@ Item {
   function open(payloadJson) {
     var asked = {}
     try { asked = JSON.parse(payloadJson || "{}") || {} } catch (error) {}
+    if (asked.stop) {
+      if (root.busy) root.send({ type: "stop" })
+      return
+    }
     if (asked.talk === "up" || asked.talk === "cancel") {
       root.talk(asked.talk)
       return
@@ -80,7 +86,10 @@ Item {
     // A question that opens the card by itself leaves the keyboard alone, or
     // whatever the user was typing would answer it.
     root.grabs = fromKey || !named && !root.opened && !root.busy
-    if (root.grabs) root.holds = false
+    if (root.grabs) {
+      root.holds = false
+      root.typing = false
+    }
     root.opened = true
     root.wantsHelper = true
     if (root.grabs) Qt.callLater(root.focusCard)
@@ -237,7 +246,35 @@ Item {
     }
   }
 
+  // She has the mouse and keyboard until this goes.
+  Variants {
+    model: root.view.hands === true && root.busy ? Quickshell.screens : []
+
+    PanelWindow {
+      id: border
+      required property var modelData
+      screen: modelData
+      anchors { top: true; bottom: true; left: true; right: true }
+      color: "transparent"
+      exclusionMode: ExclusionMode.Ignore
+      mask: Region {}
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.namespace: "anarchy-jill-border"
+      WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+      Component.onCompleted: ClickAreas.add(border, "anarchy-jill-border", () => [])
+      Component.onDestruction: ClickAreas.remove(border)
+
+      Rectangle {
+        anchors.fill: parent
+        color: "transparent"
+        border.width: Style.space(3)
+        border.color: Commons.Color.accent
+      }
+    }
+  }
+
   onMoodChanged: {
+    if (mood !== "working") typing = false
     // Closed on her while she worked: come back with the answer.
     if (!opened && (mood === "asking" || finished)) opened = true
     if (opened && panel.focused) Qt.callLater(focusCard)
@@ -262,6 +299,14 @@ Item {
             past.open()
           }
           else if (message.type === "pick") root.pickMind()
+          else if (message.type === "areas") root.send({ type: "areas", layers: ClickAreas.all() })
+          else if (message.type === "hands") {
+            if (message.on) {
+              handsOff.stop()
+              root.typing = true
+              root.grabs = root.holds = false
+            } else handsOff.restart()
+          }
         } catch (error) {
           console.warn("jill: unreadable message from the helper")
         }
@@ -281,6 +326,13 @@ Item {
       }
     }
     onError: if (!connected) root.off = root.wantsHelper
+  }
+
+  // Another step often follows at once.
+  Timer {
+    id: handsOff
+    interval: 400
+    onTriggered: root.typing = false
   }
 
   Timer {
@@ -341,9 +393,11 @@ Item {
       Region { item: root.opened ? face : null; shape: RegionShape.Ellipse }
       Region { item: root.opened ? words : null }
     }
+    Component.onCompleted: ClickAreas.add(panel, "anarchy-jill", () => root.opened ? [face, words] : [])
+    Component.onDestruction: ClickAreas.remove(panel)
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "anarchy-jill"
-    WlrLayershell.keyboardFocus: !root.opened ? WlrKeyboardFocus.None : root.grabs ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: !root.opened || root.typing ? WlrKeyboardFocus.None : root.grabs ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     Card {
       id: card

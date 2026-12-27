@@ -9,6 +9,7 @@ mod claude;
 mod codex;
 mod ear;
 mod echo;
+mod hands;
 mod hub;
 mod jobs;
 mod minds;
@@ -151,7 +152,7 @@ fn daemon() -> Result<()> {
 /// The thread that thinks: one request after another, in one conversation.
 fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
     let mut mind: Option<Box<dyn Mind>> = None;
-    let mut screen = false;
+    let mut screen_tools = (false, false);
     // Scheduled jobs that made way for the user.
     let mut later: VecDeque<Job> = VecDeque::new();
     loop {
@@ -205,10 +206,10 @@ fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
                     };
                     let mut story = String::new();
                     // Agents keep the list of tools they got at the start.
-                    let enabled = minds::screen(&hub.home);
-                    if enabled != screen {
+                    let enabled = minds::screen_tools(&hub.home);
+                    if enabled != screen_tools {
                         mind = None;
-                        screen = enabled;
+                        screen_tools = enabled;
                     }
                     if mind.is_none() {
                         let started = minds::start(agent, hub, server);
@@ -386,6 +387,7 @@ fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server
                     hub.card_open(id, message["open"] == true);
                 }
             }
+            Some("areas") if shell => hub.has_areas(message["layers"].clone()),
             Some("stop") => hub.stop(),
             Some("answer") if shell => hub.answer(message["id"].as_u64().unwrap_or(0), &text("choice")),
             Some("key") if shell => match message["key"].as_str() {

@@ -3,7 +3,7 @@
 
 use crate::hub::{Ask, Hub};
 use crate::rules::{self, Level};
-use crate::{screen, undo};
+use crate::{hands, screen, undo};
 use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Value, json};
 use std::fs::{self, File};
@@ -106,12 +106,31 @@ pub fn list(own: bool, home: &Path, job: bool) -> Value {
             &["id"],
         ));
     }
-    if !job && crate::minds::screen(home) {
+    let (screen, hands) = crate::minds::screen_tools(home);
+    if !job && screen {
         all.as_array_mut().unwrap().push(tool(
             "look_at_screen",
             "Looks once at the window in front (the default) or the focused screen, where your own card may be in the way. Returns the app, title and words with their positions. Only use it when the request needs it.",
             json!({"what": {"type": "string", "enum": ["window", "screen"], "default": "window"}}),
             &[],
+        ));
+    }
+    if !job && hands {
+        all.as_array_mut().unwrap().push(tool(
+            "use_mouse_and_keyboard",
+            "One action in an app. Use logical screen coordinates from look_at_screen. Move, click, scroll and drag start at x,y. Drag ends at to_x,to_y in the same window. Type text or press one key combination in the focused window. Set sends to true for a click that sends, pays, buys, posts or deletes. Cannot be undone.",
+            json!({
+                "action": {"type": "string", "enum": ["move", "click", "drag", "scroll", "type", "press"]},
+                "x": {"type": "integer"}, "y": {"type": "integer"},
+                "to_x": {"type": "integer"}, "to_y": {"type": "integer"},
+                "button": {"type": "string", "enum": ["left", "right", "middle"], "default": "left"},
+                "count": {"type": "integer", "enum": [1, 2], "default": 1},
+                "sends": {"type": "boolean", "description": "Set true when sending, paying, buying, posting or deleting"},
+                "steps": {"type": "integer", "description": "Wheel steps, positive down, negative up"},
+                "text": text("The whole text to type"),
+                "key": text("One key, optionally with Ctrl, Alt or Shift, such as Ctrl+A or Shift+Return"),
+            }),
+            &["action"],
         ));
     }
     if !job && own {
@@ -137,6 +156,8 @@ pub fn call(hub: &Hub, name: &str, args: &Value) -> Result<(String, Option<Strin
     let said = match name {
         "look_at_screen" if in_job => bail!("Scheduled jobs never look at the screen."),
         "look_at_screen" => return screen::look(hub, args),
+        "use_mouse_and_keyboard" if in_job => bail!("Scheduled jobs never use the mouse or keyboard."),
+        "use_mouse_and_keyboard" => hands::act(hub, args),
         "run_command" => {
             run_command(hub, &why, text(args, "command")?, args["seconds"].as_u64().unwrap_or(120).clamp(1, LONGEST))
         }
@@ -276,7 +297,7 @@ pub fn stop_group(group: i32) {
     });
 }
 
-fn unnamed_file() -> Result<File> {
+pub fn unnamed_file() -> Result<File> {
     use std::os::fd::FromRawFd;
     // SAFETY: the name is a valid C string and the result is checked.
     let fd = unsafe { libc::memfd_create(c"jill-output".as_ptr(), libc::MFD_CLOEXEC) };

@@ -140,8 +140,10 @@ fn read_json(path: &Path) -> Value {
     std::fs::read(path).ok().and_then(|t| serde_json::from_slice(&t).ok()).unwrap_or(Value::Null)
 }
 
-pub fn screen(home: &Path) -> bool {
-    read_json(&choice_file(home))["screen"] == true
+pub fn screen_tools(home: &Path) -> (bool, bool) {
+    let choice = read_json(&choice_file(home));
+    let screen = choice["screen"] == true;
+    (screen, screen && choice["hands"] == true)
 }
 
 /// The agent the user picked, or else their default agent where it is one of

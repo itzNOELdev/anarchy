@@ -138,6 +138,8 @@ Item {
     // Visual-only surface: keep the layer-shell input region empty so the OSD
     // never blocks clicks to the desktop below it.
     mask: Region {}
+    Component.onCompleted: ClickAreas.add(panel, "anarchy-osd", () => [])
+    Component.onDestruction: ClickAreas.remove(panel)
 
     BorderSurface {
       id: card
