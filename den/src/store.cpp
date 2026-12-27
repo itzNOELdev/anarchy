@@ -1396,6 +1396,15 @@ QVariant Store::list(const QString &name) {
             for (const QString &dir : {m_paths.config + "/anarchy/themes/" + slug, m_paths.anarchy + "/themes/" + slug})
                 if (preview.isEmpty() && QFileInfo::exists(dir + "/preview.png"))
                     preview = QUrl::fromLocalFile(dir + "/preview.png").toString();
+            // One without a preview, as many shared themes are, shows its
+            // first wallpaper, as Anarchy's own picker does.
+            for (const QString &dir : {m_paths.config + "/anarchy/themes/" + slug, m_paths.anarchy + "/themes/" + slug}) {
+                if (!preview.isEmpty())
+                    break;
+                const QStringList walls = QDir(dir + "/backgrounds").entryList({"*.png", "*.jpg", "*.jpeg", "*.webp"}, QDir::Files, QDir::Name);
+                if (!walls.isEmpty())
+                    preview = QUrl::fromLocalFile(dir + "/backgrounds/" + walls.first()).toString();
+            }
             // Themes the user added (or customized) live in their config;
             // only those can be removed.
             out << entry({{"name", theme}, {"slug", slug}, {"preview", preview}, {"current", theme == current},
