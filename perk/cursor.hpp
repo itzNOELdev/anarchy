@@ -1,0 +1,81 @@
+#pragma once
+
+#include "motion.hpp"
+#include "picture.hpp"
+
+#include <hyprland/src/config/values/types/BoolValue.hpp>
+#include <hyprland/src/config/values/types/FloatValue.hpp>
+#include <hyprland/src/config/values/types/StringValue.hpp>
+#include <hyprland/src/helpers/signal/Signal.hpp>
+
+namespace Perk {
+  // Shows the cursor bigger while the mouse is shaken, or leaning as it moves.
+  // It puts its own picture of the cursor up through Hyprland's own calls and
+  // the real one back after, so while neither is happening Hyprland draws the
+  // cursor exactly as it would without a plugin.
+  class Cursor {
+  public:
+    explicit Cursor(HANDLE plugin);
+    ~Cursor();
+
+    // Grows the cursor as a shake would, to show the size.
+    void preview();
+
+  private:
+    // The cursor the app or Hyprland set, which is the one to put back.
+    struct Real {
+      bool isSurface = false;
+      WP<Desktop::View::CWLSurface> surface;
+      SP<Aquamarine::IBuffer> buffer;
+      Vector2D hotspot; // logical
+      double scale = 1;
+      Vector2D size; // pixels
+    };
+
+    void onMove();
+    void onChanged();
+    void onTimer();
+
+    // Each answers when the timer is next needed, or nothing.
+    std::optional<Time::steady_dur> grow(Clock::time_point now);
+    std::optional<Time::steady_dur> lean(Clock::time_point now);
+
+    bool paused() const;
+    bool take();
+    void putBack();
+    void show(const Picture &picture, double zoom);
+    bool showLeaning(const Pose &pose);
+    void loadLarge();
+    void lock();
+    void unlock();
+    std::vector<uint8_t> *surfacePixels() const;
+    Time::steady_dur frame() const;
+
+    SP<Config::Values::CBoolValue> m_shakeOn;
+    SP<Config::Values::CFloatValue> m_size, m_needed;
+    SP<Config::Values::CStringValue> m_effectName;
+    Effect m_effect = Effect::None;
+
+    Shake m_shake;
+    Lean m_lean;
+    Pose m_pose;
+    Clock::time_point m_sampled;
+
+    Real m_real;
+    // Ours is on screen in place of the real one.
+    bool m_shown = false;
+    // Set around our own calls, so the change they announce isn't taken for the
+    // app's.
+    bool m_ours = false;
+
+    bool m_enlarging = false;
+    Picture m_large;
+    double m_zoom = 1, m_from = 1, m_to = 1;
+    Clock::time_point m_started, m_until;
+    std::chrono::milliseconds m_over{0};
+    std::vector<PHLMONITORREF> m_locked;
+
+    SP<CEventLoopTimer> m_timer;
+    CHyprSignalListener m_moveListener, m_changeListener, m_commitListener;
+  };
+}

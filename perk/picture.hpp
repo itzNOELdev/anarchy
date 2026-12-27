@@ -1,0 +1,28 @@
+#pragma once
+
+#include "hyprland.hpp"
+#include "motion.hpp"
+
+namespace Perk {
+  // A cursor's picture, premultiplied ARGB, on the CPU.
+  struct Picture {
+    SP<Pointer::Cursor::CCursorBuffer> buffer;
+    Vector2D hotspot; // pixels
+    // Pixels to one unit of the cursor's normal size on screen: the scale the
+    // picture is shown at for the cursor to look as big as it always does.
+    double scale = 1;
+
+    explicit operator bool() const { return !!buffer; }
+  };
+
+  // The theme's own `shape` for showing at `zoom` times its size on the
+  // sharpest monitor: drawn from its SVG when it has one, or its largest
+  // picture up to that size.
+  Picture themed(const std::string &shape, double zoom);
+
+  // The theme's shape an app's own cursor picture is a copy of, or nothing.
+  std::string shapeOf(const std::vector<uint8_t> &pixels, const Vector2D &size);
+
+  // `pixels` (`size`, tightly packed, hotspot in pixels) drawn in `pose`.
+  Picture posed(const uint8_t *pixels, int stride, const Vector2D &size, const Vector2D &hotspot, double scale, const Pose &pose);
+}

@@ -1,0 +1,42 @@
+# perk
+
+A Hyprland plugin for Anarchy's mouse cursor. Shake the mouse and the cursor grows until you stop, so it is easy to find. It can also lean as it moves: tilt, trail behind the hand, or stretch.
+
+Hyprland loads a plugin only if it was built for that exact Hyprland, so perk ships as its own RPM package, `perk`, rebuilt by [ferret-linux/packages](https://github.com/ferret-linux/packages) whenever Hyprland moves. Anarchy's `default/hypr/cursor.lua` loads it from a fixed path, `/usr/lib/perk/perk.so`, and leaves the cursor to Hyprland when the file is missing or refuses to load.
+
+## Options
+
+Under `plugin.perk` in Hyprland's config. Anarchy sets them from `default/anarchy/cursor.toml` and `anarchy cursors`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `shake` | `true` | Enlarge the cursor while the mouse is shaken |
+| `size` | `4` | How many times its size it grows to |
+| `needed` | `3.5` | How many times over the pointer has to cross its own ground within 600 ms to count as a shake |
+| `effect` | `none` | How the cursor leans as it moves: `none`, `tilt`, `rotate` or `stretch` |
+
+`hl.plugin.perk.preview()` enlarges the cursor for a moment where it is.
+
+A shake doesn't count while a mouse button is held or while the monitor under the pointer shows a fullscreen window.
+
+## How it works
+
+- **Nothing in Hyprland is replaced.** Perk listens to Hyprland's own events and hands its pointer manager a picture, as an app does. It has no function hooks.
+- **It rests when the cursor does.** It looks at where the pointer is at most every 8 ms, and only when it moved. Its one timer is armed only while the cursor grows, shrinks or leans.
+- **The normal cursor stays Hyprland's.** The hardware cursor is given up on the monitor under the pointer only while the cursor is enlarged.
+- **The picture is drawn at the size it is shown.** It comes from the cursor set's SVG drawings, or its largest picture if it has none. GTK 3 apps send a picture without saying which shape it is, so it is looked up among the set's own. A cursor an app drew itself, such as a brush, becomes the set's arrow while enlarged.
+
+`motion.cpp` recognizes a shake and works out how the cursor leans, `picture.cpp` draws it, and `cursor.cpp` ties them to Hyprland.
+
+## Building
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+It needs the development files of the Hyprland it is to run in. Try a build in a nested Hyprland (`test/headless` in `anarchy/`), never in the desktop you are using: a crash in a plugin takes Hyprland with it. `tools/app-cursor.c` is a window whose app draws its own cursor, for trying the cases above.
+
+## Origin and license
+
+The effects and the way a shake is recognized are adapted from [hypr-dynamic-cursors](https://github.com/VirtCode/hypr-dynamic-cursors) by Virt. Both are under the MIT license, in `LICENSE`.

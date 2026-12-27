@@ -14,6 +14,7 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | `lure/` | The screen-share picker (Rust), soft fork of `WhySoBad/hyprland-preview-share-picker` |
 | `moult/` | The Qt platform theme that colors Qt apps and recolors open ones (C++/Qt), soft fork of `kossLAN/qtengine` |
 | `pelt/` | The video wallpaper engine (C), soft fork of `omacom/owe` |
+| `perk/` | The Hyprland plugin that enlarges the cursor when the mouse is shaken and lets it lean as it moves (C++), Anarchy's own, with its effects adapted from `VirtCode/hypr-dynamic-cursors` |
 | `rouse/` | The native boot splash and disk unlock (C), soft fork of `omacom/omarchy-splashd` |
 | `snare/` | Screenshots, annotation and text recognition (C++/Qt), soft fork of `omacom/omasnap` |
 | `stash/` | The file manager (C++/Qt), soft fork of `omacom/folio` |
