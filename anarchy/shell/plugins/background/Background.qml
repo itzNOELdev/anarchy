@@ -646,6 +646,7 @@ Item {
         anchors.fill: parent
         screen: modelData
         wallpapers: root.workspaceWallpapers
+        active: !root.suspended
       }
 
       DesktopClicks { service: root }
@@ -675,6 +676,7 @@ Item {
         anchors.fill: parent
         screen: modelData
         wallpapers: root.workspaceWallpapers
+        active: root.suspended
       }
 
       DesktopClicks { service: root }
