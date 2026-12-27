@@ -135,6 +135,10 @@ fn read_json(path: &Path) -> Value {
     std::fs::read(path).ok().and_then(|t| serde_json::from_slice(&t).ok()).unwrap_or(Value::Null)
 }
 
+pub fn screen(home: &Path) -> bool {
+    read_json(&choice_file(home))["screen"] == true
+}
+
 /// The agent the user picked, or else their default agent where it is one of
 /// these.
 pub fn chosen(home: &Path) -> Option<&'static Agent> {

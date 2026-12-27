@@ -93,7 +93,7 @@ impl Claude {
             match line["type"].as_str() {
                 Some("system") if line["subtype"] == "init" => {
                     if let Some(model) = line["model"].as_str() {
-                        hub.thinks_with(&named(model));
+                        hub.thinks_with(&named(model), true);
                     }
                 }
                 Some("control_request") => self.allow(&line, hub, &mut edits)?,

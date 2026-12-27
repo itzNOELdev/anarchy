@@ -51,6 +51,8 @@ struct Task {
     allowed: bool,
     stopped: bool,
     refused: usize,
+    /// Whether this agent can take a picture in a tool result.
+    pictures: bool,
     /// The user opened the agent's own file tool, for this request only.
     own_open: bool,
     undo: Undo,
@@ -359,6 +361,7 @@ impl Hub {
             allowed: false,
             stopped: false,
             refused: 0,
+            pictures: false,
             own_open: false,
             undo,
         });
@@ -478,13 +481,20 @@ impl Hub {
 
     /// Names the agent and model on the card, and keeps it for the next time
     /// the helper starts, before the agent has said so itself.
-    pub fn thinks_with(&self, mind: &str) {
+    pub fn thinks_with(&self, mind: &str, pictures: bool) {
         let mut state = self.state();
+        if let Some(task) = &mut state.task {
+            task.pictures = pictures;
+        }
         if state.mind != mind {
             state.mind = mind.to_owned();
             let _ = std::fs::write(self.root.join("agent/mind"), mind);
             Self::tell(&mut state);
         }
+    }
+
+    pub fn pictures(&self) -> bool {
+        self.state().task.as_ref().is_some_and(|t| t.pictures && !t.stopped)
     }
 
     /// Has the next request start with whatever agent and model are chosen by

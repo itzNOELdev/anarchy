@@ -112,8 +112,8 @@ impl Ollama {
 
 impl Mind for Ollama {
     fn turn(&mut self, message: &str, hub: &Hub) -> Result<String> {
-        hub.thinks_with(&self.model);
-        let list = tools::list(false);
+        hub.thinks_with(&self.model, false);
+        let list = tools::list(false, &hub.home);
         let tools: Value = list
             .as_array()
             .into_iter()
@@ -137,7 +137,8 @@ impl Mind for Ollama {
             for call in calls {
                 let (name, args) =
                     (call["function"]["name"].as_str().unwrap_or_default(), &call["function"]["arguments"]);
-                let result = tools::call(hub, name, args).unwrap_or_else(|e| format!("Failed: {e:#}"));
+                let result =
+                    tools::call(hub, name, args).map(|(text, _)| text).unwrap_or_else(|e| format!("Failed: {e:#}"));
                 let result: String = result.chars().take(ANSWER).collect();
                 self.talk.push(json!({"role": "tool", "tool_name": name, "content": result}));
             }

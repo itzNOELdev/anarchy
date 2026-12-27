@@ -3,14 +3,14 @@
 
 use crate::hub::{Ask, Hub};
 use crate::rules::{self, Level};
-use crate::undo;
+use crate::{screen, undo};
 use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Value, json};
 use std::fs::{self, File};
 use std::io::{Read, Seek};
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
 
@@ -18,7 +18,7 @@ use std::time::Duration;
 const OUTPUT: usize = 24_000;
 const LONGEST: u64 = 1800;
 
-pub fn list(own: bool) -> Value {
+pub fn list(own: bool, home: &Path) -> Value {
     let why = json!({"type": "string", "description": "What this step does, in a few words for the user, such as \"Find the biggest files\""});
     let tool = |name: &str, about: &str, fields: Value, required: &[&str]| {
         let mut properties = fields;
@@ -82,6 +82,14 @@ pub fn list(own: bool) -> Value {
             &["about"]
         ),
     ]);
+    if crate::minds::screen(home) {
+        all.as_array_mut().unwrap().push(tool(
+            "look_at_screen",
+            "Looks once at the window in front (the default) or the focused screen, where your own card may be in the way. Returns the app, title and words with their positions. Only use it when the request needs it.",
+            json!({"what": {"type": "string", "enum": ["window", "screen"], "default": "window"}}),
+            &[],
+        ));
+    }
     if own {
         // Only for an agent that asks before each use of its own.
         all.as_array_mut().unwrap().push(tool(
@@ -99,9 +107,10 @@ fn text<'a>(args: &'a Value, key: &str) -> Result<&'a str> {
 }
 
 /// Runs one tool. An `Err` is told to the agent as a failure.
-pub fn call(hub: &Hub, name: &str, args: &Value) -> Result<String> {
+pub fn call(hub: &Hub, name: &str, args: &Value) -> Result<(String, Option<String>)> {
     let why = one_line(args["why"].as_str().unwrap_or_default(), 90);
-    match name {
+    let said = match name {
+        "look_at_screen" => return screen::look(hub, args),
         "run_command" => {
             run_command(hub, &why, text(args, "command")?, args["seconds"].as_u64().unwrap_or(120).clamp(1, LONGEST))
         }
@@ -128,7 +137,8 @@ pub fn call(hub: &Hub, name: &str, args: &Value) -> Result<String> {
         "recall" => recall(hub, args),
         "use_own_file_tool" => use_own(hub, &why, text(args, "reason")?),
         _ => bail!("There is no tool called {name}"),
-    }
+    }?;
+    Ok((said, None))
 }
 
 fn use_own(hub: &Hub, why: &str, reason: &str) -> Result<String> {
@@ -186,19 +196,21 @@ fn clip(mut text: String) -> String {
 }
 
 /// Runs a program in its own group, so stopping reaches everything it started.
-fn run(hub: &Hub, mut command: Command, seconds: u64) -> Result<(Option<i32>, String)> {
-    let mut out: File = unnamed_file()?;
-    command.stdin(Stdio::null()).stdout(out.try_clone()?).stderr(out.try_clone()?).process_group(0);
+pub fn execute(hub: &Hub, command: &mut Command, seconds: u64) -> Result<Output> {
+    if hub.stopped() {
+        bail!("The user stopped it");
+    }
+    command.process_group(0);
     for name in ["JILL_TOKEN", "JILL_SOCKET", "LISTEN_FDS", "LISTEN_PID", "NOTIFY_SOCKET"] {
         command.env_remove(name);
     }
-    let mut child = command.spawn()?;
+    let child = command.spawn()?;
     let group = child.id() as i32;
     let _running = hub.running(group);
     let (tell, told) = mpsc::channel();
-    std::thread::spawn(move || tell.send(child.wait()));
+    std::thread::spawn(move || tell.send(child.wait_with_output()));
     let ended = match told.recv_timeout(Duration::from_secs(seconds)) {
-        Ok(status) => status?.code(),
+        Ok(output) => output?,
         Err(_) => {
             stop_group(group);
             bail!("It was still running after {seconds} seconds, so it was stopped");
@@ -207,6 +219,13 @@ fn run(hub: &Hub, mut command: Command, seconds: u64) -> Result<(Option<i32>, St
     if hub.stopped() {
         bail!("The user stopped it");
     }
+    Ok(ended)
+}
+
+fn run(hub: &Hub, mut command: Command, seconds: u64) -> Result<(Option<i32>, String)> {
+    let mut out: File = unnamed_file()?;
+    command.stdin(Stdio::null()).stdout(out.try_clone()?).stderr(out.try_clone()?);
+    let ended = execute(hub, &mut command, seconds)?.status.code();
     let mut text = vec![];
     out.rewind()?;
     out.take(8 << 20).read_to_end(&mut text)?;

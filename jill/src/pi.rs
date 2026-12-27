@@ -15,6 +15,7 @@ pub struct Pi {
     wire: Wire,
     models: Vec<Model>,
     model: String,
+    pictures: bool,
 }
 
 impl Pi {
@@ -64,12 +65,13 @@ impl Pi {
         }
         let using = ask("get_state")?;
         let using = &using["model"];
+        let pictures = using["input"].as_array().is_some_and(|a| a.iter().any(|v| v == "image"));
         let model = using["name"].as_str().or(using["id"].as_str()).unwrap_or(start.agent.name).to_owned();
-        Ok(Self { wire, models, model })
+        Ok(Self { wire, models, model, pictures })
     }
 
     fn work(&self, message: &str, hub: &Hub) -> Result<String> {
-        hub.thinks_with(&self.model);
+        hub.thinks_with(&self.model, self.pictures);
         self.wire.send(&json!({"id": "ask", "type": "prompt", "message": message}))?;
         let (mut said, mut trouble) = (String::new(), None);
         loop {

@@ -15,6 +15,7 @@ mod ollama;
 mod own;
 mod pi;
 mod rules;
+mod screen;
 mod speech;
 mod store;
 mod tools;
@@ -143,6 +144,7 @@ fn daemon() -> Result<()> {
 /// The thread that thinks: one request after another, in one conversation.
 fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
     let mut mind: Option<Box<dyn Mind>> = None;
+    let mut screen = false;
     while let Ok(request) = requests.recv() {
         let Request::Ask(text, talked) = request else {
             mind = None;
@@ -159,6 +161,12 @@ fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
                 bail!("Choose who I think with first, and then ask me again.");
             };
             let mut story = String::new();
+            // Agents keep the list of tools they got at the start.
+            let enabled = minds::screen(&hub.home);
+            if enabled != screen {
+                mind = None;
+                screen = enabled;
+            }
             if mind.is_none() {
                 let started = minds::start(agent, hub, server);
                 minds::keep_models(
@@ -249,8 +257,12 @@ fn is_shell(stream: &UnixStream) -> bool {
 }
 
 fn read_line(from: &mut impl BufRead) -> Option<Value> {
+    read_message(from, LINE)
+}
+
+fn read_message(from: &mut impl BufRead, limit: u64) -> Option<Value> {
     let mut line = String::new();
-    match from.by_ref().take(LINE).read_line(&mut line) {
+    match from.by_ref().take(limit).read_line(&mut line) {
         Ok(n) if n > 0 => Some(serde_json::from_str(&line).unwrap_or(Value::Null)),
         _ => None,
     }
@@ -264,10 +276,21 @@ fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server
     while let Some(message) = read_line(&mut lines) {
         let text = |key: &str| message[key].as_str().unwrap_or_default().trim().to_owned();
         match message["type"].as_str() {
+            Some("tools") if message["token"] == token => {
+                let list = tools::list(message["own"] == true, &hub.home);
+                let _ = writeln!(&out, "{}", json!({"tools": list}));
+            }
             Some("tool") if message["token"] == token => {
                 let answer = tools::call(hub, &text("name"), &message["arguments"]);
-                let (said, failed) = answer.map_or_else(|e| (format!("{e:#}"), true), |said| (said, false));
-                let _ = writeln!(&out, "{}", json!({"text": said, "failed": failed}));
+                let (said, image, failed) = match answer {
+                    Ok((said, image)) => (said, image, false),
+                    Err(e) => (format!("{e:#}"), None, true),
+                };
+                let mut content = vec![json!({"type": "text", "text": said})];
+                if let Some(data) = image {
+                    content.push(json!({"type": "image", "mimeType": "image/jpeg", "data": data}));
+                }
+                let _ = writeln!(&out, "{}", json!({"content": content, "isError": failed}));
             }
             Some("watch") if joined.is_none() => {
                 joined = out.try_clone().ok().map(|out| hub.join(out, shell));
@@ -351,22 +374,31 @@ fn mcp() -> Result<()> {
                 &out,
                 json!({"protocolVersion": message["params"]["protocolVersion"].as_str().unwrap_or("2025-06-18"), "capabilities": {"tools": {}}, "serverInfo": {"name": "jill", "version": env!("CARGO_PKG_VERSION")}}),
             ),
-            "tools/list" => reply(&out, json!({"tools": tools::list(std::env::var_os("JILL_OWN").is_some())})),
-            "tools/call" => {
+            "tools/list" | "tools/call" => {
                 // On its own thread: a question may take the user minutes.
                 let (out, socket, token) = (out.clone(), socket.clone(), token.clone());
+                let list = method == "tools/list";
                 std::thread::spawn(move || {
                     let params = &message["params"];
+                    let request = if list {
+                        json!({"type": "tools", "token": token, "own": std::env::var_os("JILL_OWN").is_some()})
+                    } else {
+                        json!({"type": "tool", "token": token, "name": params["name"], "arguments": params["arguments"]})
+                    };
                     let answer = (|| {
                         let stream = UnixStream::connect(&socket).ok()?;
-                        writeln!(&stream, "{}", json!({"type": "tool", "token": token, "name": params["name"], "arguments": params["arguments"]})).ok()?;
-                        read_line(&mut BufReader::new(stream))
+                        writeln!(&stream, "{request}").ok()?;
+                        // A picture can be larger than anything a client may send.
+                        read_message(&mut BufReader::new(stream), 32 << 20)
                     })()
-                    .unwrap_or_else(|| json!({"text": "Jill's helper is gone, so this did not finish.", "failed": true}));
-                    reply(
-                        &out,
-                        json!({"content": [{"type": "text", "text": answer["text"]}], "isError": answer["failed"]}),
-                    );
+                    .unwrap_or_else(|| {
+                        if list {
+                            json!({"tools": []})
+                        } else {
+                            json!({"content": [{"type": "text", "text": "Jill's helper is gone, so this did not finish."}], "isError": true})
+                        }
+                    });
+                    reply(&out, answer);
                 });
             }
             _ => reply(&out, json!({})),

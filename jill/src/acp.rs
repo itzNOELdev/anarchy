@@ -17,6 +17,7 @@ pub struct Acp {
     session: String,
     models: Vec<Model>,
     model: String,
+    pictures: bool,
 }
 
 const ANTIGRAVITY: &str = "\n\nHow to call your tools here:\n- Jill's tools are on the MCP server \"jill\": use call_mcp_tool with ServerName \"jill\". Your own run_command, write_file, edit_file, schedule and subagent tools are shut; do not try them.\n";
@@ -54,7 +55,8 @@ impl Acp {
             if line.get("id").is_some() { wire.no_such_call(line) } else { Ok(()) }
         };
         let able = json!({"protocolVersion": 1, "clientCapabilities": {"fs": {"readTextFile": false, "writeTextFile": false}, "terminal": false}});
-        wire.call("initialize", able, START, quiet)?;
+        let agent = wire.call("initialize", able, START, quiet)?;
+        let pictures = agent["agentCapabilities"]["promptCapabilities"]["image"] == true;
         let env: Vec<Value> = start.tools["env"]
             .as_object()
             .into_iter()
@@ -115,11 +117,11 @@ impl Acp {
             model.efforts = efforts.iter().filter(|e| *e != "default").cloned().collect();
         }
         let model = models.iter().find(|m| m.id == using).map_or(using, |m| short(&m.name).to_owned());
-        Ok(Self { wire, session: id, models, model })
+        Ok(Self { wire, session: id, models, model, pictures })
     }
 
     fn work(&mut self, message: &str, hub: &Hub) -> Result<String> {
-        hub.thinks_with(&self.model);
+        hub.thinks_with(&self.model, self.pictures);
         let mut turn = Turn { hub, said: String::new(), acted: false, edits: Edits::new(hub) };
         let ended = self.wire.call(
             "session/prompt",

@@ -43,6 +43,7 @@ pub struct Codex {
     thread: String,
     models: Vec<Model>,
     model: String,
+    pictures: bool,
     effort: String,
     /// The turn under way, for stopping it.
     turn: Arc<Mutex<Option<String>>>,
@@ -91,6 +92,12 @@ impl Codex {
         let using = begun["model"].as_str().or(start.model.as_deref()).unwrap_or_default().to_owned();
 
         let offers = wire.call("model/list", json!({}), START, quiet)?;
+        let pictures = offers["data"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|m| m["id"] == using || m["model"] == using)
+            .is_some_and(|m| m["inputModalities"].as_array().is_some_and(|a| a.iter().any(|v| v == "image")));
         let models: Vec<Model> = offers["data"]
             .as_array()
             .into_iter()
@@ -107,11 +114,11 @@ impl Codex {
         // An assistant on a desktop is worth more quick than thorough.
         let effort = start.effort.clone().filter(|e| models.iter().any(|m| m.id == using && m.efforts.contains(e)));
         let effort = effort.unwrap_or_else(|| "low".into());
-        Ok(Self { wire, thread: id, models, model, effort, turn: Arc::default() })
+        Ok(Self { wire, thread: id, models, model, pictures, effort, turn: Arc::default() })
     }
 
     fn work(&mut self, message: &str, hub: &Hub) -> Result<String> {
-        hub.thinks_with(&self.model);
+        hub.thinks_with(&self.model, self.pictures);
         let mut turn = Turn {
             hub,
             said: String::new(),
