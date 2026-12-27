@@ -28,6 +28,8 @@ How well it hears you depends on the model. Pick one in Settings, under _Dictati
 
 High and Max notice which language you speak. The memory is given back shortly after you stop talking. `anarchy dictation model --remove high` deletes a downloaded model.
 
+High and Max can also run on your graphics card, with _Run on_ on the same page or `anarchy dictation device gpu`. That helps Max most, and takes video memory while you dictate. Without a graphics card to use, they stay on the processor, as Light always does.
+
 Voxtype can run many more models, for Hindi among others, and has settings of its own. _Advanced_ on the same Settings page opens them, or run `anarchy voxtype config`.
 
 Don't want dictation? Turn it off in Settings or under _Trigger > Toggle_ in the Anarchy menu. That stops Voxtype and gives `Right Alt` and `Alt + Space` back to your apps.

@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# anarchy:summary=Show or choose whether dictation runs on the processor or the graphics card
+# anarchy:args=[cpu|gpu]
+# anarchy:examples=anarchy dictation device | anarchy dictation device gpu
+
+selection="${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/defaults/dictation-device"
+
+case "${1:-}" in
+  "")
+    device=""
+    [[ -f $selection ]] && read -r device <"$selection"
+    if [[ $device == "gpu" ]]; then
+      echo gpu
+    else
+      echo cpu
+    fi
+    ;;
+  cpu | gpu)
+    mkdir -p "${selection%/*}"
+    printf '%s\n' "$1" >"$selection"
+    anarchy-dictation-model --restart
+    ;;
+  *)
+    echo "Usage: anarchy dictation device [cpu|gpu]" >&2
+    exit 1
+    ;;
+esac

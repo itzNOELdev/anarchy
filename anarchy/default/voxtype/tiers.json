@@ -9,7 +9,7 @@
     "languages": ["en"],
     "binary": "/usr/lib/voxtype/voxtype-avx2",
     "engine": "gguf",
-    "settings": { "architecture": "parakeet", "language": "en" }
+    "settings": { "architecture": "parakeet", "language": "en", "gguf_backend": "cpu" }
   },
   "high": {
     "name": "Parakeet Ultra",

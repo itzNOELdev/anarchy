@@ -127,6 +127,10 @@ choose() {
   temporary=$(mktemp "$selection.XXXXXX")
   printf '%s\n' "$1" >"$temporary"
   mv -f "$temporary" "$selection"
+  restart
+}
+
+restart() {
   # Let what was just said be typed first. Turned off or not running, it stays so.
   if [[ $(voxtype status 2>/dev/null) == @(recording|transcribing) ]]; then
     voxtype record stop || true
@@ -162,6 +166,9 @@ case "${1:-}" in
     fi
     file=$(field "$2" file)
     rm -f "$models/$file" "$models/.$file.part" "$models/.$file.lock"
+    ;;
+  --restart)
+    restart
     ;;
   custom)
     choose custom

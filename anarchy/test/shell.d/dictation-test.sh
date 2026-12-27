@@ -99,12 +99,21 @@ read_config() {
 anarchy-dictation-daemon
 [[ $(<"$DICTATION_LOG") == "-q -c $config daemon" ]] || fail "the daemon runs on the config made for it" "$(<"$DICTATION_LOG")"
 [[ $(read_config) == "parakeet test-parakeet-ultra-Q4_K_M.gguf - 300" ]] || fail "the chosen model replaces the config's and the rest stays" "$(read_config)"
+backend_used() {
+  anarchy-dictation-daemon
+  python3 -c 'import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb")); print(c[c["engine"]]["gguf_backend"])' "$config"
+}
+[[ $(backend_used) == "cpu" ]] || fail "dictation runs on the processor until told otherwise"
+calls anarchy-dictation-device gpu
+grep -qx "systemctl --user try-restart voxtype.service" "$DICTATION_LOG" && [[ $(backend_used) == "auto" ]] || fail "a chosen graphics card is used"
+printf model >"$models/$(jq -r .light.file "$fixture/default/voxtype/tiers.json")"
+anarchy-dictation-model light
+[[ $(backend_used) == "cpu" ]] || fail "Light, which has no graphics card support, stays on the processor"
 DOWNLOAD=model anarchy-dictation-model max 2>/dev/null
 LC_ALL=de_DE.UTF-8 anarchy-dictation-daemon
 [[ $(read_config) == "cohere test-cohere-transcribe-2.0-Q8_0.gguf de 300" ]] || fail "Max starts on the system's language" "$(read_config)"
 LC_ALL=hi_IN.UTF-8 anarchy-dictation-daemon
 [[ $(read_config) == *" en 300" ]] || fail "Max starts on English for a language it lacks" "$(read_config)"
-printf model >"$models/$(jq -r .light.file "$fixture/default/voxtype/tiers.json")"
 rm "$models/test-cohere-transcribe-2.0-Q8_0.gguf"
 anarchy-dictation-daemon
 [[ $(read_config) == "gguf test-parakeet-tdt_ctc-110m-Q8_0.gguf en 300" ]] || fail "a model whose file is gone gives way to Light" "$(read_config)"
