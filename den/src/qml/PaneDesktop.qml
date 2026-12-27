@@ -168,6 +168,57 @@ SettingsPage {
     }
 
     SettingsGroup {
+        id: launcher
+        title: qsTr("App Launcher")
+        readonly property string style: backend.values["desktop.launcherStyle"] || "compact"
+        readonly property bool lines: style === "list" || style === "details"
+        ChoiceRow {
+            setting: "desktop.launcherStyle"
+            label: qsTr("Style")
+            sublabel: ({ compact: qsTr("A small grid that starts with your recent apps"),
+                         grid: qsTr("A large grid of every app"),
+                         list: qsTr("One app to a line, like the Anarchy menu"),
+                         details: qsTr("A list, with the app's windows and actions beside it"),
+                         drawer: qsTr("A grid that rises from the dock, with categories") })[launcher.style] || ""
+            options: [
+                { value: "compact", text: qsTr("Compact grid") },
+                { value: "grid", text: qsTr("Large grid") },
+                { value: "list", text: qsTr("List") },
+                { value: "details", text: qsTr("List with details") },
+                { value: "drawer", text: qsTr("Dock drawer") }
+            ]
+        }
+        SliderRow {
+            setting: "desktop.launcherIconSize"
+            label: qsTr("Icon size")
+            from: 50
+            to: 200
+            stepSize: 5
+            format: page.percent
+        }
+        ChoiceRow {
+            visible: !launcher.lines
+            setting: "desktop.launcherColumns"
+            label: qsTr("Apps in a row")
+            options: [{ value: "auto", text: qsTr("Automatic") }].concat([3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ value: String(n), text: n.toLocaleString(Qt.locale(), 'f', 0) })))
+        }
+        ToggleRow {
+            setting: "desktop.launcherRecent"
+            label: qsTr("Recent apps first")
+        }
+        ToggleRow {
+            setting: "desktop.launcherCategories"
+            label: qsTr("Categories")
+            sublabel: qsTr("Work, media, games and system; Tab goes through them")
+        }
+        ToggleRow {
+            visible: !launcher.lines
+            setting: "desktop.launcherNames"
+            label: qsTr("Names under the icons")
+        }
+    }
+
+    SettingsGroup {
         title: qsTr("Windows")
         footer: qsTr("Tiling fills the screen with windows side by side, floating lets you place them anywhere, and scrolling lines them up in a strip you scroll through. Orbit keeps one large window in the center with the others around it, and grid gives every window an equal share.")
         ChoiceRow {

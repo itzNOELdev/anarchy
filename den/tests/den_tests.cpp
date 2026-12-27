@@ -2813,6 +2813,17 @@ private slots:
         QVERIFY(sys.calls.contains("anarchy-dock size 75"));
         QCOMPARE(store.write("desktop.dockPreviews", false), QString());
         QVERIFY(sys.calls.contains("anarchy-dock previews off"));
+        // The launcher's parts follow its style until chosen, and again once
+        // set to what the style has.
+        QCOMPARE(store.read("desktop.launcherRecent").toBool(), true);
+        QCOMPARE(store.read("desktop.launcherColumns").toString(), QString("auto"));
+        writeText(dir.path() + "/config/anarchy/shell.json", R"({"launcher":{"style":"drawer","columns":6,"recent":true}})");
+        QCOMPARE(store.read("desktop.launcherCategories").toBool(), true);
+        QCOMPARE(store.read("desktop.launcherColumns").toString(), QString("6"));
+        QCOMPARE(store.write("desktop.launcherRecent", false), QString());
+        QVERIFY(sys.calls.contains("anarchy-launcher recent auto"));
+        QCOMPARE(store.write("desktop.launcherCategories", false), QString());
+        QVERIFY(sys.calls.contains("anarchy-launcher categories off"));
         // Workspaces: how many show, and the layout and wallpaper of each.
         QCOMPARE(store.read("desktop.workspaceCount").toInt(), 5);
         QCOMPARE(store.write("desktop.workspaceCount", 8), QString());

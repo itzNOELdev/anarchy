@@ -41,7 +41,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         {state + "/settings/weather.json", false, {}, {"weather"}},
         // The shell's settings: idle times, the bar, the dock, the clock, plugins.
         {config + "/anarchy/shell.json", false,
-         {"lock.screensaverAfter", "lock.lockAfter", "desktop.barPosition", "desktop.dock*", "desktop.workspaceCount",
+         {"lock.screensaverAfter", "lock.lockAfter", "desktop.barPosition", "desktop.dock*", "desktop.launcher*", "desktop.workspaceCount",
           "appearance.barBackground", "bar.*",
           "general.clockFormat", "general.clockVerticalFormat"},
          {"bar", "dock", "plugins", "workspaces"}},

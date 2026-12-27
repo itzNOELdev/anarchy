@@ -246,6 +246,7 @@ const QList<QPair<QString, QStringList>> &shellKeys() {
     static const QList<QPair<QString, QStringList>> keys{
         {"bar", {"layout", "position", "background"}},
         {"dock", {"pinned", "position", "visibility", "background", "size", "spacing", "padding", "magnification", "trash", "badges", "previews"}},
+        {"launcher", {"style", "iconSize", "columns", "recent", "categories", "names"}},
         {"workspaces", {"count"}},
     };
     return keys;

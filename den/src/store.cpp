@@ -858,6 +858,41 @@ void Store::build() {
     dockPart("desktop.dockTrash", "Trash in the dock", "trash");
     dockPart("desktop.dockBadges", "Dock badges", "badges");
     dockPart("desktop.dockPreviews", "Dock previews", "previews");
+    add(commandSetting("desktop.launcherStyle", "desktop", "App launcher", strings({"compact", "grid", "list", "details", "drawer"}),
+        [this] { return shellGet("launcher.style", "compact").toString(); },
+        [this](const QString &v) { return runOk("anarchy-launcher", {"style", v}); }));
+    add(commandSetting("desktop.launcherColumns", "desktop", "Launcher columns", strings({"auto", "3", "4", "5", "6", "7", "8", "9", "10"}),
+        [this] { const int n = shellGet("launcher.columns", 0).toInt(); return n ? QString::number(n) : QStringLiteral("auto"); },
+        [this](const QString &v) { return runOk("anarchy-launcher", {"columns", v}); }));
+    {
+        Setting s;
+        s.id = "desktop.launcherIconSize"; s.pane = "desktop"; s.type = "int"; s.label = "Launcher icon size";
+        s.min = 50; s.max = 200; s.step = 5;
+        s.read = [this] { return QVariant(shellGet("launcher.iconSize", 100).toInt(100)); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-launcher", {"icon-size", QString::number(v.toInt())}); };
+        add(s);
+    }
+    // Parts each launcher style has on or off until chosen; choosing what the
+    // style has goes back to following it.
+    const auto launcherPart = [this](const QString &id, const QString &label, const QString &name, const QStringList &styles) {
+        const auto usual = [this, styles] { return styles.contains(shellGet("launcher.style", "compact").toString()); };
+        Setting s;
+        s.id = id; s.pane = "desktop"; s.type = "bool"; s.label = label;
+        s.read = [this, name, usual] { return QVariant(shellGet("launcher." + name, usual()).toBool(usual())); };
+        s.write = [this, name, usual](const QVariant &v) {
+            return runOk("anarchy-launcher", {name, v.toBool() == usual() ? "auto" : v.toBool() ? "on" : "off"});
+        };
+        add(s);
+    };
+    launcherPart("desktop.launcherRecent", "Recent apps in the launcher", "recent", {"compact", "list", "details"});
+    launcherPart("desktop.launcherCategories", "Categories in the launcher", "categories", {"drawer"});
+    {
+        Setting s;
+        s.id = "desktop.launcherNames"; s.pane = "desktop"; s.type = "bool"; s.label = "Names in the launcher";
+        s.read = [this] { return QVariant(shellGet("launcher.names", true).toBool(true)); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-launcher", {"names", v.toBool() ? "on" : "off"}); };
+        add(s);
+    }
     {
         Setting s;
         s.id = "desktop.workspaceCount"; s.pane = "desktop"; s.type = "int"; s.label = "Workspaces that always show";
