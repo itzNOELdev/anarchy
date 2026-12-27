@@ -15,6 +15,7 @@ From the terminal, the same switches are `anarchy toggle <thing>`. Run `anarchy 
 | Night light | — | `anarchy toggle nightlight` |
 | Silence notifications | `Super + Ctrl + Alt + ,` | `anarchy toggle notification silencing` |
 | Stay awake (no idle lock) | `Super + Ctrl + I` | `anarchy toggle idle` |
+| Dictation and its keys | — | `anarchy toggle dictation` |
 | Crash capture | — | `anarchy toggle crash-capture` |
 | Screensaver | — | `anarchy toggle screensaver` |
 | [Herdr](https://herdr.dev) theme sync | — | `anarchy toggle theme sync` |

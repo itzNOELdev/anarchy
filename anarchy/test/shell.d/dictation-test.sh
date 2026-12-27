@@ -56,6 +56,16 @@ if SERVICE_EXIT=1 VOXTYPE_STATUS=stopped calls anarchy-dictation toggle; then fa
 grep -q "anarchy-notification-send Dictation unavailable" "$DICTATION_LOG" || fail "a daemon that won't start is announced" "$(<"$DICTATION_LOG")"
 pass "dictation records, and starts a stopped daemon or says why it can't"
 
+calls anarchy-toggle-dictation
+grep -qx "voxtype record cancel" "$DICTATION_LOG" && grep -qx "systemctl --user stop voxtype.service" "$DICTATION_LOG" && grep -q anarchy-restart-hyprctl "$DICTATION_LOG" ||
+  fail "turning dictation off stops the daemon and frees its keys" "$(<"$DICTATION_LOG")"
+if calls anarchy-dictation start 2>/dev/null; then fail "dictation that is off doesn't record"; fi
+[[ ! -s $DICTATION_LOG ]] || fail "dictation that is off doesn't start the daemon" "$(<"$DICTATION_LOG")"
+calls anarchy-toggle-dictation
+grep -qx "systemctl --user start voxtype.service" "$DICTATION_LOG" || fail "turning dictation on starts the daemon" "$(<"$DICTATION_LOG")"
+calls anarchy-dictation start
+pass "dictation turns off completely and comes back"
+
 # The tiers as shipped, with models small enough to make up here.
 fixture="$test_tmp/anarchy"
 mkdir -p "$fixture/default/voxtype"

@@ -30,6 +30,8 @@ High and Max notice which language you speak. The memory is given back shortly a
 
 Voxtype can run many more models, for Hindi among others, and has settings of its own. _Advanced_ on the same Settings page opens them, or run `anarchy voxtype config`.
 
+Don't want dictation? Turn it off in Settings or under _Trigger > Toggle_ in the Anarchy menu. That stops Voxtype and gives `Right Alt` and `Alt + Space` back to your apps.
+
 A few things to know about the keys:
 
 - `Right Alt` also starts dictation when used together with another modifier, so use `Left Alt` for hotkeys that need Alt.

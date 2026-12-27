@@ -133,6 +133,8 @@
   "default.shellSet": "%1 is now the default shell",
   "default.shellSetHint": "New terminal windows open it",
   "default.terminalSet": "%1 is now the default terminal",
+  "dictation.disabled": "Dictation is off",
+  "dictation.enabled": "Dictation is on",
   "display.restartFootForFontSize": "Restart Foot to apply the new terminal font size",
   "dns.changed": "DNS servers changed",
   "dns.failed": "DNS servers couldn't be changed",
