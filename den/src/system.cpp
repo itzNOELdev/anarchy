@@ -122,6 +122,13 @@ void Store::buildSystem() {
     }
     {
         Setting s;
+        s.id = "jill.hands"; s.pane = "jill"; s.type = "bool"; s.label = "Use my mouse and keyboard";
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "hands", false).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "hands", v.toBool()); };
+        add(s);
+    }
+    {
+        Setting s;
         s.id = "desktop.oneWindowRatio"; s.pane = "desktop"; s.type = "bool"; s.label = "Keep a lone window from stretching";
         s.read = [this] { return QVariant(flag("hypr/single-window-aspect-ratio.lua")); };
         s.write = [this](const QVariant &v) {

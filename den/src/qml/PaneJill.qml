@@ -165,6 +165,11 @@ SettingsPage {
             label: qsTr("See my screen")
             sublabel: qsTr("She looks only when a request needs it, and never at a password manager. What she sees goes to the AI agent she thinks with.")
         }
+        ToggleRow {
+            setting: "jill.hands"
+            label: qsTr("Use my mouse and keyboard")
+            sublabel: qsTr("Works only while she can see the screen. She asks first, a border shows while she has them, and Esc or moving the mouse takes them back. She never types in a terminal or a password window.")
+        }
     }
 
     DenDialog {
