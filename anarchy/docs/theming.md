@@ -6,7 +6,7 @@ Anarchy themes live under `themes/<name>/` in the source tree (installed at
 `colors.toml`; Anarchy generates the active theme files from
 `default/themed/*.tpl` when `anarchy-theme-set <name>` runs.
 
-Beyond `colors.toml` and hand-written config overrides, a first-party theme can ship `backgrounds/` (users overlay their own via `~/.config/anarchy/backgrounds/<name>/`; the active image is the `~/.local/state/anarchy/current/background` symlink), `preview.png` for the theme switcher (drawn from `default/theme-preview.svg.tpl` by `anarchy-theme-preview themes/<name> themes/<name>/preview.png`; draw it again after changing the theme's colors), `keyboard.rgb`, and a `light.mode` marker file.
+Beyond `colors.toml` and hand-written config overrides, a first-party theme can ship `backgrounds/` (users overlay their own via `~/.config/anarchy/backgrounds/<name>/`; the active image is the `~/.local/state/anarchy/current/background` symlink), `preview.png` for the theme switcher (drawn from `default/theme-preview.svg.tpl` by `anarchy-theme-preview themes/<name> themes/<name>/preview.png`; draw it again after changing the theme's colors; the icons and palette the switcher shows under it come from `anarchy-theme-swatches`, which caches them for every theme), `keyboard.rgb`, and a `light.mode` marker file.
 
 The boot splash and disk unlock prompt (`rouse` inside `90anarchy-splash`), the login screen, and the shutdown icon take the theme's `background`, `foreground`, `accent` and `red` (or optional `splash_background`, `splash_foreground`, `splash_accent` and `splash_error` overrides in `colors.toml`), not images a theme ships ([boot-splash.md](boot-splash.md#colors)).
 

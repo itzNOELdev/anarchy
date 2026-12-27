@@ -3,7 +3,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Shapes
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -66,11 +65,13 @@ Item {
   property color unselectedBorder: Commons.Color.imagePicker.unselectedBorder
   property int expandedWidth: 768
   property int expandedHeight: 475
-  property int sliceWidth: 108
+  property int sliceWidth: 88
   property int sliceHeight: 432
-  property int sliceSpacing: -30
-  property int skewOffset: 28
-  property int bottomChromeHeight: showLabels ? (filterable ? 104 : 74) : (filterable ? 60 : 30)
+  property int sliceSpacing: 10
+  // A theme's icons and colors sit between its preview and its name.
+  readonly property bool showSwatches: themeMode || themeDeleteMode
+  readonly property int swatchesHeight: showSwatches ? swatches.implicitHeight + Style.space(20) : 0
+  property int bottomChromeHeight: swatchesHeight + (showLabels ? (filterable ? 104 : 74) : (filterable ? 60 : 30))
   // Render only what fits on this display, plus one prefetch slice per side.
   readonly property int previewRadius: Math.max(1, Math.min(16, Math.ceil((panel.width - expandedWidth) / (2 * (sliceWidth + sliceSpacing))) + 1))
   onPreviewRadiusChanged: updateVisibleItems()
@@ -114,7 +115,7 @@ Item {
   }
 
   // The card renders at opacity 0 until every visible preview has decoded
-  // and its masked layers have presented, so the picker lands in one
+  // and its layers have presented, so the picker lands in one
   // complete frame instead of flashing its images in as each asynchronous
   // decode and layer upload finishes.
   function allPreviewsSettled() {
@@ -391,6 +392,7 @@ Item {
     introPrepareTimer.restart()
   }
   onThemeModeChanged: if (themeMode) introPrepareTimer.restart()
+  onShowSwatchesChanged: if (showSwatches) swatches.refresh()
 
   Timer {
     id: introPrepareTimer
@@ -829,7 +831,7 @@ Item {
     }
 
     // Count presented frames while the card pre-renders below; two frames
-    // prove its masked layers uploaded on this fresh surface.
+    // prove its layers uploaded on this fresh surface.
     FrameAnimation {
       running: root.opened && !root.layoutSettled && root.renderedFrames < 2
       onTriggered: {
@@ -850,7 +852,10 @@ Item {
       id: card
       visible: root.opened && root.imagesLoaded && root.imageArray.length > 0
       opacity: entrance
-      scale: Style.closedScale + (1 - Style.closedScale) * entrance
+      scale: fit * (Style.closedScale + (1 - Style.closedScale) * entrance)
+
+      // A display too short for it all gets it smaller rather than cut off.
+      readonly property real fit: Math.min(1, (panel.height - 2 * Style.gapsOut) / Math.max(1, height))
 
       // The overlay itself comes in empty; the card waits for its previews.
       property real entrance: root.layoutSettled ? 1 : 0
@@ -955,32 +960,13 @@ Item {
               y: selected ? 0 : (root.expandedHeight - root.sliceHeight) / 2
               z: selected ? 100 : 50 - Math.min(Math.abs(relativeIndex), 40)
 
-              readonly property real skAbs: Math.abs(root.skewOffset)
-              readonly property real topLeft: root.skewOffset >= 0 ? skAbs : 0
-              readonly property real topRight: root.skewOffset >= 0 ? width : width - skAbs
-              readonly property real bottomRight: root.skewOffset >= 0 ? width - skAbs : width
-              readonly property real bottomLeft: root.skewOffset >= 0 ? 0 : skAbs
-
-              Item {
+              // Rounded windows round the cards; square ones need no mask.
+              Rectangle {
                 id: maskShape
                 anchors.fill: parent
                 visible: false
-                layer.enabled: root.opened
-
-                Shape {
-                  anchors.fill: parent
-                  antialiasing: true
-                  preferredRendererType: Shape.CurveRenderer
-                  ShapePath {
-                    fillColor: "white"
-                    strokeColor: "transparent"
-                    startX: item.topLeft; startY: 0
-                    PathLine { x: item.topRight; y: 0 }
-                    PathLine { x: item.bottomRight; y: item.height }
-                    PathLine { x: item.bottomLeft; y: item.height }
-                    PathLine { x: item.topLeft; y: 0 }
-                  }
-                }
+                radius: Style.cornerRadius
+                layer.enabled: root.opened && radius > 0
               }
 
               Item {
@@ -1022,20 +1008,12 @@ Item {
                 }
               }
 
-              Shape {
+              Rectangle {
                 anchors.fill: parent
-                antialiasing: true
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                  fillColor: "transparent"
-                  strokeColor: item.selected ? root.selectedBorder : root.unselectedBorder
-                  strokeWidth: item.selected ? 3 : 1
-                  startX: item.topLeft; startY: 0
-                  PathLine { x: item.topRight; y: 0 }
-                  PathLine { x: item.bottomRight; y: item.height }
-                  PathLine { x: item.bottomLeft; y: item.height }
-                  PathLine { x: item.topLeft; y: 0 }
-                }
+                color: "transparent"
+                radius: Style.cornerRadius
+                border.color: item.selected ? root.selectedBorder : root.unselectedBorder
+                border.width: item.selected ? 3 : 1
               }
 
               MouseArea {
@@ -1048,12 +1026,22 @@ Item {
           }
         }
 
+        ThemeSwatches {
+          id: swatches
+          visible: root.showSwatches
+          anchors.top: carousel.bottom
+          anchors.topMargin: Style.space(20)
+          anchors.horizontalCenter: carousel.horizontalCenter
+          width: root.expandedWidth
+          theme: root.showSwatches ? root.selectedThemeName() : ""
+        }
+
         Text {
           id: selectedLabel
           textFormat: Text.PlainText
           visible: root.showLabels
           anchors.top: carousel.bottom
-          anchors.topMargin: Style.space(16)
+          anchors.topMargin: root.swatchesHeight + Style.space(16)
           anchors.horizontalCenter: carousel.horizontalCenter
           width: root.expandedWidth
           text: root.currentLabel()
@@ -1088,8 +1076,8 @@ Item {
       id: scrubBand
       anchors.left: parent.left
       anchors.right: parent.right
-      y: card.y + carousel.y
-      height: carousel.height
+      y: card.y + card.height / 2 + (carousel.y - card.height / 2) * card.fit
+      height: carousel.height * card.fit
 
       MouseArea {
         anchors.fill: parent
