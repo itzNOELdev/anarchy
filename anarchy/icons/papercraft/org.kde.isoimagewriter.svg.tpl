@@ -13,8 +13,6 @@
   <rect x="276" y="92" width="32" height="60" rx="5" fill="{{ icon_contrast }}"/>
   <rect x="126" y="178" width="260" height="266" rx="30" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="126" y="178" width="260" height="266" rx="30" fill="url(#main)"/>
-  <path d="M206 270L256 320L306 270" fill="none" stroke="{{ icon_shadow }}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
-  <path d="M206 270L256 320L306 270" fill="none" stroke="{{ icon_paper }}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="196" y="368" width="120" height="28" rx="14" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
-  <rect x="196" y="368" width="120" height="28" rx="14" fill="{{ icon_mark }}"/>
+  <path d="M206 270L256 320L306 270" fill="none" stroke="{{ icon_on_main }}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="196" y="368" width="120" height="28" rx="14" fill="{{ icon_on_main }}"/>
 </svg>

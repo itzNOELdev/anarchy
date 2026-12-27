@@ -17,7 +17,7 @@
       <!-- The logo's body. -->
       <path d="M8 2.500h8a7.500 7.500 0 0 1 0 15h-5.500l-5.700 4.700a.5.5 0 0 1-.8-.4v-5.900a7.500 7.500 0 0 1 4-13.400z" fill="url(#main)"/>
       <!-- Its mark, pale. -->
-      <g fill="{{ icon_paper }}">
+      <g fill="{{ icon_on_main }}">
         <path d="M8.200 6h7.600a4 4 0 0 1 0 8h-7.600a4 4 0 0 1 0-8z"/>
       </g>
     </g>

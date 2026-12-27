@@ -9,10 +9,7 @@
   </defs>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="url(#main)"/>
-  <path d="M272 372H170Q132 372 132 334V170Q132 132 170 132H342Q380 132 380 170V238" fill="none" stroke="{{ icon_shadow }}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 8)"/>
-  <path d="M272 372H170Q132 372 132 334V170Q132 132 170 132H342Q380 132 380 170V238" fill="none" stroke="{{ icon_paper }}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M207.4 200L292 246L207.4 292Z" fill="{{ icon_shadow }}" stroke="{{ icon_shadow }}" stroke-width="14" stroke-linejoin="round" transform="translate(0 7)"/>
-  <path d="M207.4 200L292 246L207.4 292Z" fill="{{ icon_paper }}" stroke="{{ icon_paper }}" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M362 292V386M316 342L362 388L408 342" fill="none" stroke="{{ icon_shadow }}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 8)"/>
-  <path d="M362 292V386M316 342L362 388L408 342" fill="none" stroke="{{ icon_mark }}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M272 372H170Q132 372 132 334V170Q132 132 170 132H342Q380 132 380 170V238" fill="none" stroke="{{ icon_on_main }}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M207.4 200L292 246L207.4 292Z" fill="{{ icon_on_main }}" stroke="{{ icon_on_main }}" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M362 292V386M316 342L362 388L408 342" fill="none" stroke="{{ icon_on_main }}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

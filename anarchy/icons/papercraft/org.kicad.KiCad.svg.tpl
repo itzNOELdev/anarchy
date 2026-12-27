@@ -9,10 +9,8 @@
   </defs>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="url(#main)"/>
-  <path d="M126 146H184V230L256 146H326L236 246L334 366H262L184 268V366H126Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-  <path d="M126 146H184V230L256 146H326L236 246L334 366H262L184 268V366H126Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
-  <path d="M340 222H394V366H340Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-  <path d="M340 222H394V366H340Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
+  <path d="M126 146H184V230L256 146H326L236 246L334 366H262L184 268V366H126Z" fill-rule="evenodd" fill="{{ icon_on_main }}"/>
+  <path d="M340 222H394V366H340Z" fill-rule="evenodd" fill="{{ icon_on_main }}"/>
   <circle cx="367" cy="164" r="32" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
   <circle cx="367" cy="164" r="32" fill="{{ icon_orange }}"/>
 </svg>

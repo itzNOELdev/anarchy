@@ -12,8 +12,7 @@
     <rect x="84" y="84" width="344" height="344" rx="90" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <rect x="84" y="84" width="344" height="344" rx="90" fill="url(#main)"/>
     <g transform="translate(256 256)">
-      <use href="#star" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-      <use href="#star" fill="{{ icon_paper }}"/>
+      <use href="#star" fill="{{ icon_on_main }}"/>
     </g>
   </g>
 </svg>

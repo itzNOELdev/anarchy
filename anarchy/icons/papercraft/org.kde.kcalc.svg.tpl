@@ -24,5 +24,5 @@
   <path d="M158 226V266M138 246H178M236 246H276M142 348L174 380M174 348L142 380M236 364H276" fill="none" stroke="{{ icon_paper }}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="256" cy="344" r="7" fill="{{ icon_paper }}"/>
   <circle cx="256" cy="384" r="7" fill="{{ icon_paper }}"/>
-  <path d="M336 340H372M336 366H372" fill="none" stroke="{{ icon_paper }}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M336 340H372M336 366H372" fill="none" stroke="{{ icon_on_main }}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

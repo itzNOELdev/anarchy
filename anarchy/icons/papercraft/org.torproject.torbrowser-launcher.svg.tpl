@@ -9,6 +9,6 @@
   </defs>
   <circle cx="256" cy="250" r="194" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <circle cx="256" cy="250" r="194" fill="url(#main)"/>
-  <path d="M256 82A168 168 0 0 1 256 418V390A140 140 0 0 0 256 110ZM256 138A112 112 0 0 1 256 362V334A84 84 0 0 0 256 166ZM256 194A56 56 0 0 1 256 306Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
-  <path d="M256 194A56 56 0 0 1 256 306Z" fill-rule="evenodd" fill="{{ icon_mark }}"/>
+  <path d="M256 82A168 168 0 0 1 256 418V390A140 140 0 0 0 256 110ZM256 138A112 112 0 0 1 256 362V334A84 84 0 0 0 256 166ZM256 194A56 56 0 0 1 256 306Z" fill-rule="evenodd" fill="{{ icon_on_main }}"/>
+  <path d="M256 194A56 56 0 0 1 256 306Z" fill-rule="evenodd" fill="{{ icon_on_main }}"/>
 </svg>

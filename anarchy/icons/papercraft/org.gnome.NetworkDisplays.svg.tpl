@@ -12,7 +12,7 @@
   <rect x="50" y="76" width="412" height="310" rx="30" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="50" y="76" width="412" height="310" rx="30" fill="{{ icon_paper }}"/>
   <rect x="76" y="102" width="360" height="258" rx="14" fill="url(#main)"/>
-  <path d="M162.4 207.7A126 126 0 0 1 349.6 207.7" fill="none" stroke="{{ icon_paper }}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M198 239.8A78 78 0 0 1 314 239.8" fill="none" stroke="{{ icon_paper }}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="288" r="24" fill="{{ icon_mark }}"/>
+  <path d="M162.4 207.7A126 126 0 0 1 349.6 207.7" fill="none" stroke="{{ icon_on_main }}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M198 239.8A78 78 0 0 1 314 239.8" fill="none" stroke="{{ icon_on_main }}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="288" r="24" fill="{{ icon_on_main }}"/>
 </svg>

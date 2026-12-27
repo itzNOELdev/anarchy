@@ -15,8 +15,7 @@
     <path d="M112 214A144 144 0 1 1 256 358H136Q112 358 112 334Z" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
     <path d="M112 214A144 144 0 1 1 256 358H136Q112 358 112 334Z" fill="url(#main)"/>
     <g fill="none" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M318 158A34 34 0 0 0 250 158V256A40 40 0 1 1 210 216H296" stroke="{{ icon_shadow }}" transform="translate(0 7)"/>
-      <path d="M318 158A34 34 0 0 0 250 158V256A40 40 0 1 1 210 216H296" stroke="{{ icon_paper }}"/>
+      <path d="M318 158A34 34 0 0 0 250 158V256A40 40 0 1 1 210 216H296" stroke="{{ icon_on_main }}"/>
     </g>
   </g>
 </svg>

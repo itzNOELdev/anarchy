@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>Dolphin</title>
-  <desc>A folder in the main color with a leaping dolphin in paper.</desc>
+  <desc>A folder in the main color with a leaping dolphin on it.</desc>
   <defs>
     <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="{{ icon_main }}"/>
@@ -11,7 +11,6 @@
   <path d="M62 112Q62 84 90 84H200L240 126H422Q450 126 450 154V220H62Z" fill-rule="evenodd" fill="{{ icon_mark }}"/>
   <rect x="62" y="152" width="388" height="282" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="62" y="152" width="388" height="282" rx="28" fill="url(#main)"/>
-  <path d="M128 372C136 268 220 214 318 236C312 220 298 210 280 206C316 198 346 210 360 240C382 254 398 268 420 270C408 288 390 294 366 292C334 292 318 300 302 318C304 334 300 346 288 356C282 338 268 328 250 326C204 324 160 340 128 372Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
-  <path d="M128 372C136 268 220 214 318 236C312 220 298 210 280 206C316 198 346 210 360 240C382 254 398 268 420 270C408 288 390 294 366 292C334 292 318 300 302 318C304 334 300 346 288 356C282 338 268 328 250 326C204 324 160 340 128 372Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
-  <circle cx="362" cy="262" r="7" fill="{{ icon_contrast }}"/>
+  <path d="M126 378C134 358 144 348 158 344C168 282 206 238 260 226C268 204 288 188 320 182C312 200 310 214 316 230C348 240 370 260 380 282C392 284 402 290 406 302C390 312 372 314 354 310C336 306 316 308 302 316C302 338 286 356 262 366C264 348 260 334 252 324C220 332 196 352 186 374C192 392 190 410 178 426C170 408 160 396 146 388C140 382 132 378 126 378Z" fill-rule="evenodd" fill="{{ icon_on_main }}"/>
+  <circle cx="346" cy="278" r="8" fill="url(#main)"/>
 </svg>

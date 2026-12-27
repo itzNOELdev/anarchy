@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>Element</title>
-  <desc>Element's four turning arms in paper on a disc in the main color.</desc>
+  <desc>Element's four turning arms on a disc in the main color.</desc>
   <defs>
     <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="{{ icon_main }}"/>
@@ -9,12 +9,5 @@
   </defs>
   <circle cx="256" cy="250" r="194" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <circle cx="256" cy="250" r="194" fill="url(#main)"/>
-  <path d="M226 148A102 102 0 0 1 328 238" fill="none" stroke="{{ icon_shadow }}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
-  <path d="M226 148A102 102 0 0 1 328 238" fill="none" stroke="{{ icon_paper }}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M358 220A102 102 0 0 1 268 322" fill="none" stroke="{{ icon_shadow }}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
-  <path d="M358 220A102 102 0 0 1 268 322" fill="none" stroke="{{ icon_paper }}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M286 352A102 102 0 0 1 184 262" fill="none" stroke="{{ icon_shadow }}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
-  <path d="M286 352A102 102 0 0 1 184 262" fill="none" stroke="{{ icon_mark }}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M154 280A102 102 0 0 1 244 178" fill="none" stroke="{{ icon_shadow }}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
-  <path d="M154 280A102 102 0 0 1 244 178" fill="none" stroke="{{ icon_paper }}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.686 4.715C13.975 4.715 16.642 7.375 16.642 10.658C16.642 11.142 16.248 11.535 15.763 11.535C15.278 11.535 14.884 11.142 14.884 10.658C14.884 8.345 13.004 6.469 10.686 6.469C10.2 6.469 9.807 6.076 9.807 5.592C9.807 5.108 10.199 4.715 10.686 4.715ZM5.594 14.219C5.108 14.219 4.715 13.825 4.715 13.342C4.715 10.059 7.381 7.397 10.671 7.397C11.156 7.397 11.55 7.79 11.55 8.274C11.55 8.758 11.156 9.15 10.671 9.15C8.352 9.15 6.473 11.027 6.473 13.341C6.473 13.825 6.078 14.219 5.594 14.219ZM13.329 19.286C10.039 19.286 7.372 16.624 7.372 13.342C7.372 12.858 7.766 12.464 8.251 12.464C8.736 12.464 9.13 12.858 9.13 13.342C9.13 15.655 11.01 17.531 13.329 17.531C13.814 17.531 14.208 17.924 14.208 18.408C14.208 18.894 13.814 19.286 13.329 19.286ZM13.329 16.603C12.844 16.603 12.449 16.21 12.449 15.727C12.449 15.243 12.844 14.849 13.329 14.849C15.647 14.849 17.528 12.973 17.528 10.659C17.528 10.175 17.921 9.782 18.407 9.782C18.892 9.782 19.286 10.175 19.286 10.659C19.286 13.941 16.619 16.603 13.329 16.603Z" fill="{{ icon_on_main }}" transform="translate(62 56) scale(16.167)"/>
 </svg>

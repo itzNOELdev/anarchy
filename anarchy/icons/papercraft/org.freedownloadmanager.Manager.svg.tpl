@@ -9,6 +9,5 @@
   </defs>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="url(#main)"/>
-  <path d="M126 118H384V172H184V212H292V158L402 254L292 350V296H184V390H126Z" fill-rule="evenodd" fill="{{ icon_shadow }}" stroke="{{ icon_shadow }}" stroke-width="12" stroke-linejoin="round" transform="translate(0 9)"/>
-  <path d="M126 118H384V172H184V212H292V158L402 254L292 350V296H184V390H126Z" fill-rule="evenodd" fill="{{ icon_paper }}" stroke="{{ icon_paper }}" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M126 118H384V172H184V212H292V158L402 254L292 350V296H184V390H126Z" fill-rule="evenodd" fill="{{ icon_on_main }}" stroke="{{ icon_on_main }}" stroke-width="12" stroke-linejoin="round"/>
 </svg>

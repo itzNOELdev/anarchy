@@ -17,7 +17,6 @@
     <rect x="76" y="96" width="360" height="248" rx="22" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <rect x="76" y="96" width="360" height="248" rx="22" fill="url(#main)"/>
     <!-- The pointer driving it from another machine, raised off the screen. -->
-    <path d="M222 140V286L258 252L284 306L316 291L290 238H340Z" fill="{{ icon_shadow }}" stroke="{{ icon_shadow }}" stroke-width="16" stroke-linejoin="round" transform="translate(0 8)"/>
-    <path d="M222 140V286L258 252L284 306L316 291L290 238H340Z" fill="{{ icon_paper }}" stroke="{{ icon_paper }}" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M222 140V286L258 252L284 306L316 291L290 238H340Z" fill="{{ icon_on_main }}" stroke="{{ icon_on_main }}" stroke-width="16" stroke-linejoin="round"/>
   </g>
 </svg>

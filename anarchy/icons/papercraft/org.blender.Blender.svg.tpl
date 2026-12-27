@@ -18,7 +18,7 @@
       <path d="M256 92A24 24 0 0 0 241 135L304 184H112A24 24 0 0 0 112 232H194L69 331A24 24 0 0 0 99 369L186 300A128 116 0 1 0 403 212L271 97A24 24 0 0 0 256 92Z"/>
     </g>
     <!-- The eye. -->
-    <ellipse cx="312" cy="294" rx="80" ry="70" fill="{{ icon_paper }}"/>
+    <ellipse cx="312" cy="294" rx="80" ry="70" fill="{{ icon_on_main }}"/>
     <circle cx="312" cy="294" r="42" fill="{{ icon_mark }}"/>
   </g>
 </svg>

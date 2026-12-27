@@ -12,8 +12,8 @@
     <path d="M136 222V236A120 120 0 0 0 376 236V222M256 356V420M196 420H316" fill="none" stroke="{{ icon_mark }}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
     <rect x="190" y="72" width="132" height="220" rx="66" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <rect x="190" y="72" width="132" height="220" rx="66" fill="url(#main)"/>
-    <rect x="224" y="126" width="64" height="14" rx="7" fill="{{ icon_paper }}"/>
-    <rect x="224" y="156" width="64" height="14" rx="7" fill="{{ icon_paper }}"/>
-    <rect x="224" y="186" width="64" height="14" rx="7" fill="{{ icon_paper }}"/>
+    <rect x="224" y="126" width="64" height="14" rx="7" fill="{{ icon_on_main }}"/>
+    <rect x="224" y="156" width="64" height="14" rx="7" fill="{{ icon_on_main }}"/>
+    <rect x="224" y="186" width="64" height="14" rx="7" fill="{{ icon_on_main }}"/>
   </g>
 </svg>

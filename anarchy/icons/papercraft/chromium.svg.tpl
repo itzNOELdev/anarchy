@@ -22,7 +22,7 @@
       <path d="M16.724 14.727L11.379 23.985A12 12 0 0 0 22.69 6.545H12Z" fill="{{ icon_paper }}"/>
       <path d="M16.724 14.727L11.379 23.985A12 12 0 0 0 22.69 6.545H12Z" fill="{{ icon_main }}" fill-opacity=".55"/>
       <!-- The ring, pale, around its center. -->
-      <circle cx="12" cy="12" r="5.455" fill="{{ icon_paper }}"/>
+      <circle cx="12" cy="12" r="5.455" fill="{{ icon_on_main }}"/>
       <circle cx="12" cy="12" r="4.364" fill="url(#main)"/>
     </g>
   </g>

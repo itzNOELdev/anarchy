@@ -15,7 +15,7 @@
     <circle cx="128" cy="168" r="22" fill="{{ icon_red }}"/>
     <circle cx="188" cy="168" r="22" fill="{{ icon_orange }}"/>
     <!-- The stroke, ending under the brush. -->
-    <path d="M120 316C144 244 184 240 208 286C232 332 270 330 296 272" fill="none" stroke="url(#main)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M120 316C144 244 184 240 208 286C232 332 270 330 296 272" fill="none" stroke="{{ icon_on_paper }}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
     <!-- The brush: a ferrule, and a handle reaching past the canvas. -->
     <g transform="translate(0 8)" fill="none" stroke="{{ icon_shadow }}" stroke-width="30" stroke-linecap="round">
       <path d="M312 250L420 126"/>

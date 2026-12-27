@@ -9,15 +9,12 @@
   </defs>
   <circle cx="256" cy="250" r="194" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <circle cx="256" cy="250" r="194" fill="url(#main)"/>
-  <path d="M256 116A54 134 0 0 1 256 384A54 134 0 0 1 256 116ZM256 134A36 116 0 0 0 256 366A36 116 0 0 0 256 134Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
-  <path d="M256 116A54 134 0 0 1 256 384A54 134 0 0 1 256 116ZM256 134A36 116 0 0 0 256 366A36 116 0 0 0 256 134Z" fill-rule="evenodd" fill="{{ icon_paper }}" transform="rotate(60 256 250)"/>
-  <path d="M256 116A54 134 0 0 1 256 384A54 134 0 0 1 256 116ZM256 134A36 116 0 0 0 256 366A36 116 0 0 0 256 134Z" fill-rule="evenodd" fill="{{ icon_paper }}" transform="rotate(-60 256 250)"/>
+  <path d="M256 116A54 134 0 0 1 256 384A54 134 0 0 1 256 116ZM256 134A36 116 0 0 0 256 366A36 116 0 0 0 256 134Z" fill-rule="evenodd" fill="{{ icon_on_main }}"/>
+  <path d="M256 116A54 134 0 0 1 256 384A54 134 0 0 1 256 116ZM256 134A36 116 0 0 0 256 366A36 116 0 0 0 256 134Z" fill-rule="evenodd" fill="{{ icon_on_main }}" transform="rotate(60 256 250)"/>
+  <path d="M256 116A54 134 0 0 1 256 384A54 134 0 0 1 256 116ZM256 134A36 116 0 0 0 256 366A36 116 0 0 0 256 134Z" fill-rule="evenodd" fill="{{ icon_on_main }}" transform="rotate(-60 256 250)"/>
   <circle cx="256" cy="250" r="32" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
   <circle cx="256" cy="250" r="32" fill="{{ icon_mark }}"/>
-  <circle cx="372" cy="183" r="14" fill="{{ icon_shadow }}" transform="translate(0 5)"/>
-  <circle cx="372" cy="183" r="14" fill="{{ icon_paper }}"/>
-  <circle cx="256" cy="384" r="14" fill="{{ icon_shadow }}" transform="translate(0 5)"/>
-  <circle cx="256" cy="384" r="14" fill="{{ icon_paper }}"/>
-  <circle cx="140" cy="183" r="14" fill="{{ icon_shadow }}" transform="translate(0 5)"/>
-  <circle cx="140" cy="183" r="14" fill="{{ icon_paper }}"/>
+  <circle cx="372" cy="183" r="14" fill="{{ icon_on_main }}"/>
+  <circle cx="256" cy="384" r="14" fill="{{ icon_on_main }}"/>
+  <circle cx="140" cy="183" r="14" fill="{{ icon_on_main }}"/>
 </svg>
