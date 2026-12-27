@@ -4,11 +4,13 @@
 # anarchy:args=<icon-set-dir> <preview.png> [theme-dir]
 # anarchy:hidden=true
 
-# A sheet of every icon in the set, drawn in a theme's colors on its background,
-# at the size of a theme's preview. The picker fills its frame with the image
-# and crops what is left over at the sides, so the icons keep to the middle. The sets Anarchy ships keep theirs as
-# preview.png, drawn in Tokyo Night; the picker draws one in the current theme
-# for a set that came without.
+# A sheet of the set's icons, drawn in a theme's colors on its background, at the
+# size of a theme's preview. The picker fills its frame with the image and crops
+# what is left over at the sides, so the icons keep to the middle. A set too big
+# for one sheet shows the icons its preview-icons file names, one a line in
+# order, or else an even pick across the set. The sets Anarchy ships keep theirs
+# as preview.png, drawn in Tokyo Night; the picker draws one in the current
+# theme for a set that came without.
 
 SET_DIR="${1:-}"
 PREVIEW="${2:-}"
@@ -19,6 +21,7 @@ CONTENT_WIDTH=1960
 CONTENT_HEIGHT=1220
 COLUMNS=9
 ICON=176
+MOST=99
 
 if [[ ! -d $SET_DIR || -z $PREVIEW ]]; then
   echo "Usage: anarchy-icons-preview <icon-set-dir> <preview.png> [theme-dir]" >&2
@@ -47,8 +50,24 @@ for icon in "$work/set"/*.svg; do
 done
 anarchy-theme-set-templates --icons "$THEME" "$work/svg" "$work/set"
 
+drawings=()
+if [[ -f $SET_DIR/preview-icons ]]; then
+  while IFS= read -r name; do
+    [[ -n $name && $name != */* && -f $work/svg/$name.svg ]] && drawings+=("$work/svg/$name.svg")
+  done <"$SET_DIR/preview-icons"
+fi
+(( ${#drawings[@]} > 0 )) || drawings=("$work/svg"/*.svg)
+
+if (( ${#drawings[@]} > MOST )); then
+  all=("${drawings[@]}")
+  drawings=()
+  for (( i = 0; i < MOST; i++ )); do
+    drawings+=("${all[i * ${#all[@]} / MOST]}")
+  done
+fi
+
 icons=()
-for icon in "$work/svg"/*.svg; do
+for icon in "${drawings[@]}"; do
   name=${icon##*/}
   if rsvg-convert -w "$ICON" -h "$ICON" "$icon" -o "$work/png/${name%.svg}.png" 2>/dev/null; then
     icons+=("$work/png/${name%.svg}.png")

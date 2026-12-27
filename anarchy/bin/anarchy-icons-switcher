@@ -32,7 +32,8 @@ find_preview() {
 
 shopt -s nullglob
 
-# What a drawn preview was made from: the theme's colors and every icon of the
+# What a drawn preview was made from: the theme's colors, the icons the set
+# lists for its preview and every icon of the
 # set, by name, size and time, so an icon edited in place or a theme whose
 # colors changed under the same name draws it again.
 drawn_stamp() {
@@ -40,7 +41,7 @@ drawn_stamp() {
 
   {
     cat "$CURRENT/theme/colors.toml" 2>/dev/null
-    for icon in "$set_path"/*.svg "$set_path"/*.svg.tpl; do
+    for icon in "$set_path"/*.svg "$set_path"/*.svg.tpl "$set_path/preview-icons"; do
       stat -Lc '%n %s %Y' "$icon" 2>/dev/null
     done
     [[ -e $set_path/.git ]] && echo cloned
