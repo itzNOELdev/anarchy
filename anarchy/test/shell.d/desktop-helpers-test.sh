@@ -40,6 +40,23 @@ grep -Fq '<string>B&amp;H &lt;Mono&gt; &quot;Pro&quot; / 1&apos;s</string>' "$tm
   fail "anarchy-font-set XML-escapes fontconfig family names" "$(<"$tmp/home/.config/fontconfig/fonts.conf")"
 pass "anarchy-font-set escapes special characters and preserves symlinked configs"
 
+# Editor settings are JSON with comments and trailing commas, edited in place.
+editors="$tmp/editors/.config"
+mkdir -p "$editors/Code/User" "$editors/VSCodium/User" "$editors/zed"
+printf '{}\n' >"$editors/Code/User/settings.json"
+printf '{ // "editor.fontFamily": "no"\n  "[md]": {"editor.fontFamily": "nested"},\n  "editor.fontFamily": "Old", /* mine */\n}\n' >"$editors/VSCodium/User/settings.json"
+printf '{\n  "vim_mode": true,\n}\n' >"$editors/zed/settings.json"
+HOME="$tmp/editors" "$ROOT/bin/anarchy-font-set-editors" "New NF"
+jq -e '. == {"editor.fontFamily": "'\''New NF'\'', monospace"}' "$editors/Code/User/settings.json" >/dev/null ||
+  fail "the font goes into empty editor settings" "$(<"$editors/Code/User/settings.json")"
+[[ $(<"$editors/VSCodium/User/settings.json") == $'{ // "editor.fontFamily": "no"\n  "[md]": {"editor.fontFamily": "nested"},\n  "editor.fontFamily": "\'New NF\', monospace", /* mine */\n}' ]] ||
+  fail "only the editor's own font is replaced" "$(<"$editors/VSCodium/User/settings.json")"
+[[ $(<"$editors/zed/settings.json") == $'{\n  "buffer_font_family": "New NF",\n  "vim_mode": true,\n}' ]] ||
+  fail "the font joins the settings there are" "$(<"$editors/zed/settings.json")"
+HOME="$tmp/editors" "$ROOT/bin/anarchy-font-set-editors" --missing "$editors/zed/settings.json"
+grep -Fq '"New NF"' "$editors/zed/settings.json" || fail "a font already chosen stays"
+pass "anarchy-font-set-editors edits only the font, and leaves comments alone"
+
 # Headless, as install sets a language's font, it writes the configs and signals,
 # restarts and notifies nothing.
 mkdir -p "$tmp/headless-bin" "$tmp/headless-home/.config/ghostty" "$tmp/headless-home/.config/kitty"

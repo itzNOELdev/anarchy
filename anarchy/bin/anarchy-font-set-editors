@@ -52,7 +52,10 @@ def with_setting(text, key, value, replace):
       return text[: old.start()] + value + text[old.end() :]
   if opening is None or opening.group() != "{":
     return None
-  return f"{text[: opening.end()]}\n  {json.dumps(key)}: {value},{text[opening.end() :]}"
+  rest = text[opening.end() :]
+  if rest.strip() == "}":
+    return f"{text[: opening.end()]}\n  {json.dumps(key)}: {value}\n}}\n"
+  return f"{text[: opening.end()]}\n  {json.dumps(key)}: {value},{rest}"
 
 
 def set_font(path, font, replace):
