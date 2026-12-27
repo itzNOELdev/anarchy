@@ -81,6 +81,21 @@ key_listener(124, 1010, 1)
 assert(ran_since(power.dispatcher) == "", "a second power button in the same press does not toggle again")
 key_listener(124, 1200, 1)
 assert(ran_since(power.dispatcher) == "global anarchy:menu.system", "a later power press toggles again")
+
+local timers = {}
+hl.timer = function(fn) table.insert(timers, fn) end
+local function settle()
+  local due = timers
+  timers = {}
+  for _, fn in ipairs(due) do fn() end
+end
+o.bind_taps("F9", "Taps", "once-cmd", "twice-cmd")
+local tap_press, tap_release = binds[#binds - 1], binds[#binds]
+local function tap() tap_press.dispatcher() tap_release.dispatcher() end
+assert(ran_since(tap) == "" and ran_since(settle) == "once-cmd", "a single tap runs once no second follows")
+assert(ran_since(function() tap() tap() settle() end) == "twice-cmd", "two quick taps run only the second action")
+assert(ran_since(function() tap() settle() tap() settle() end) == "once-cmd\nonce-cmd", "two slow taps are two single ones")
+assert(ran_since(function() tap() tap_press.dispatcher() settle() end) == "", "a second press already ends the wait")
 LUA
 pass "hold bindings pair each release with its press"
 

@@ -159,6 +159,7 @@ Resizing uses the two keys right of 0, whatever your keyboard prints on them: `-
 | `Super + Shift + Ctrl + A` | Start your default agent |
 | `Power` key | System menu |
 | Copilot key (tap) | Anarchy menu; hold it for `Super + Shift` |
+| Copilot key (two quick taps) | Jill, the assistant (experimental), if she is on |
 
 The Copilot key opens the menu when you tap it on its own. Hold it with another key to use it as `Super + Shift`; the menu stays closed when the hold was part of a shortcut.
 

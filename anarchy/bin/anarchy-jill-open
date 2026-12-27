@@ -1,11 +1,22 @@
 #!/bin/bash
 
 # anarchy:summary=Open Jill, the assistant
-# anarchy:args=[--toggle]
+# anarchy:args=[--toggle|--if-on]
 # anarchy:examples=anarchy jill open
 
-if [[ ${1:-} == "--toggle" ]]; then
+case ${1:-} in
+--toggle)
   anarchy-shell -q shell summon anarchy.jill '{"toggle":true}'
-else
+  ;;
+--if-on)
+  # For the Copilot key, which is there whether or not she is on.
+  if systemctl --user is-active --quiet anarchy-jill.socket; then
+    anarchy-shell -q shell summon anarchy.jill '{"toggle":true}'
+  else
+    anarchy-notification-send "$(anarchy-i18n jill.isOff)" "$(anarchy-i18n jill.isOffHint)" --action "$(anarchy-i18n jill.turnOn)" anarchy-toggle-jill on
+  fi
+  ;;
+*)
   anarchy-shell -q shell summon anarchy.jill '{}'
-fi
+  ;;
+esac
