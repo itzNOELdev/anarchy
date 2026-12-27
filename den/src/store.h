@@ -253,7 +253,7 @@ private:
 public:
     static QString normalizeKeys(const QString &keys);
     // The command a terminal launch id stands for, or {} if it isn't one.
-    QStringList terminalCommand(const QString &id);
+    static QStringList terminalCommand(const QString &id);
     // What software.run and software.drop start, or an error.
     QString softwareCommand(const QString &action, const QString &arg, QStringList &command);
     // The terminal command that downloads and swaps in a found update.
@@ -269,7 +269,8 @@ private:
     // the names read). It never goes through nmcli.
     QString setNmSecret(const QString &uuid, const QString &setting, const QString &key, const QString &value);
     QString joinWifi(const QString &ssid, const QString &password, bool hidden);
-    QString launchInTerminal(const QString &id);
+    static QStringList backgroundCommand(const QString &id);
+    QString launchCommand(const QString &id);
 
     void addHypr(const QString &id, const QString &pane, const QString &type, const QString &option,
                  const QString &label, double min = 0, double max = 0, double step = 1);

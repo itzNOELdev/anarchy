@@ -13,7 +13,7 @@ SettingsPage {
     glyph: "\u{F003B}"
     description: qsTr("Install and remove the apps and tools Anarchy offers, even with the menu's Install and Remove hidden.")
     lists: ["software", "appimages"]
-    // Installs finish in a terminal after the click; look again for a while.
+    // Installs finish in the background after the click; look again for a while.
     pollMs: watching ? 6000 : 0
 
     property bool watching: false

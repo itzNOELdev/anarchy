@@ -7,6 +7,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
@@ -1515,7 +1516,28 @@ QVariant Store::list(const QString &name) {
 
 // --- Actions ------------------------------------------------------------------------------
 
-QString Store::launchInTerminal(const QString &id) {
+// What needs no answer runs in the background and says how it went in a
+// notification. With Ctrl held it runs in a terminal, as in Anarchy's menu.
+QStringList Store::backgroundCommand(const QString &id) {
+    static const QMap<QString, QStringList> commands{
+        {"installTailscale", {"anarchy-software-progress", "install", "tailscale"}},
+        {"removeTailscale", {"anarchy-software-progress", "remove", "tailscale"}},
+        {"themeUpdate", {"anarchy-notification-run", "themes"}},
+        {"iconsUpdate", {"anarchy-notification-run", "icons"}},
+        {"screensaversUpdate", {"anarchy-notification-run", "screensavers"}},
+        {"miseUpdate", {"anarchy-notification-run", "mise"}},
+    };
+    if (id.startsWith("font:") || id.startsWith("fontRemove:")) {
+        const QStringList command = terminalCommand(id);
+        return command.isEmpty() ? command : QStringList{"anarchy-software-progress"} + command.mid(1);
+    }
+    return commands.value(id);
+}
+
+QString Store::launchCommand(const QString &id) {
+    if (!QGuiApplication::keyboardModifiers().testFlag(Qt::ControlModifier))
+        if (const QStringList command = backgroundCommand(id); !command.isEmpty())
+            return launch(command.first(), command.mid(1));
     // Fingerprint setup opens its own full-screen shell panel in Anarchy 4.6,
     // and opens a floating terminal itself if the panel isn't available.
     if (id == "fingerprint")
@@ -1919,7 +1941,7 @@ QString Store::act(const QString &action, const QVariantList &args) {
         return runOk("anarchy-theme-bg-next", {}, 15000);
 
     if (action == "launch")
-        return launchInTerminal(a0);
+        return launchCommand(a0);
 
     if (action.startsWith("appimage."))
         return actAppImage(action, args);

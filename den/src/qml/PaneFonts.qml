@@ -13,6 +13,13 @@ SettingsPage {
     glyph: "\u{F06D6}"
     description: qsTr("Choose the font the desktop, terminals, and the bar use, and how big text is.")
     lists: ["fonts", "fontCatalog"]
+    // Fonts install in the background after the click; look again for a while.
+    pollMs: watching.running ? 4000 : 0
+    Timer { id: watching; interval: 180000 }
+    function launch(what) {
+        backend.act("launch", [what], ["fontCatalog", "fonts"])
+        watching.restart()
+    }
 
     SettingsGroup {
         title: qsTr("Text")
@@ -63,7 +70,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("More Fonts")
-        footer: qsTr("Coding fonts Anarchy offers. Installing one opens a terminal and switches to it when done.")
+        footer: qsTr("Coding fonts Anarchy offers. A notification says when one is installed, and the desktop switches to it.")
         Repeater {
             model: backend.lists.fontCatalog || []
             delegate: SettingRow {
@@ -77,14 +84,14 @@ SettingsPage {
                     text: qsTr("Remove…")
                     enabled: !fontRow.inUse
                     tooltip: enabled ? "" : qsTr("Switch to another font first")
-                    onClicked: backend.act("launch", ["fontRemove:" + modelData.key], ["fontCatalog", "fonts"])
+                    onClicked: page.launch("fontRemove:" + modelData.key)
                 }
                 DenButton {
                     text: modelData.installed ? qsTr("Use") : qsTr("Install…")
                     selected: modelData.installed && backend.values["appearance.font"] === modelData.family
                     enabled: !(modelData.installed && backend.values["appearance.font"] === modelData.family)
                     onClicked: modelData.installed ? backend.set("appearance.font", modelData.family)
-                                                   : backend.act("launch", ["font:" + modelData.key], ["fontCatalog", "fonts"])
+                                                   : page.launch("font:" + modelData.key)
                 }
             }
         }

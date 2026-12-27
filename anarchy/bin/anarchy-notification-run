@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# anarchy:summary=Run a menu action in the background and say how it went in a notification
-# anarchy:args=<audio|bluetooth|clock|trackpad|wifi>
+# anarchy:summary=Run a restart or an update in the background and say how it went in a notification
+# anarchy:args=<audio|bluetooth|clock|icons|mise|screensavers|themes|trackpad|wifi>
 # anarchy:hidden=true
 
 set -euo pipefail
@@ -19,6 +19,22 @@ case "${1:-}" in
     command=anarchy-update-time glyph=$'\U000f0954'
     finished=$(anarchy-i18n run.clockDone) failed=$(anarchy-i18n run.clockFailed)
     ;;
+  icons)
+    command=anarchy-icons-update glyph=$'\U000f03d8'
+    finished=$(anarchy-i18n run.iconsDone) failed=$(anarchy-i18n run.iconsFailed)
+    ;;
+  mise)
+    command=anarchy-update-mise glyph=$'\U000f03d6'
+    finished=$(anarchy-i18n run.miseDone) failed=$(anarchy-i18n run.miseFailed)
+    ;;
+  screensavers)
+    command=anarchy-screensaver-update glyph=$'\U000f0379'
+    finished=$(anarchy-i18n run.screensaversDone) failed=$(anarchy-i18n run.screensaversFailed)
+    ;;
+  themes)
+    command=anarchy-theme-update glyph=$'\U000f03d8'
+    finished=$(anarchy-i18n run.themesDone) failed=$(anarchy-i18n run.themesFailed)
+    ;;
   trackpad)
     command=anarchy-restart-trackpad glyph=$'\U000f07f8'
     finished=$(anarchy-i18n run.trackpadDone) failed=$(anarchy-i18n run.trackpadFailed)
@@ -28,7 +44,7 @@ case "${1:-}" in
     finished=$(anarchy-i18n run.wifiDone) failed=$(anarchy-i18n run.wifiFailed)
     ;;
   *)
-    echo "Usage: anarchy-notification-run <audio|bluetooth|clock|trackpad|wifi>" >&2
+    echo "Usage: anarchy-notification-run <audio|bluetooth|clock|icons|mise|screensavers|themes|trackpad|wifi>" >&2
     exit 2
     ;;
 esac

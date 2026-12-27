@@ -2694,7 +2694,7 @@ private slots:
         sys.answer("anarchy-region", "cn\n");
         sys.answer("anarchy-device-keyboard-toprow", "fnkeys\n");
         // Stub executables so Store::launch finds them in m_paths.anarchy/bin.
-        for (const char *bin : {"anarchy-launch-editor", "anarchy-system", "anarchy-restart-browser", "anarchy-notification-run",
+        for (const char *bin : {"anarchy-launch-editor", "anarchy-system", "anarchy-restart-browser", "anarchy-notification-run", "anarchy-software-progress",
                                 "anarchy-launch-floating-terminal-with-presentation",
                                 "anarchy-security-fingerprint"}) {
             const QString p = dir.path() + "/anarchy/bin/" + QString::fromUtf8(bin);
@@ -2858,6 +2858,12 @@ private slots:
         QCOMPARE(store.act("restart.clock", {}), QString());
         QCOMPARE(launched.last(), QString("anarchy-notification-run clock"));
         QVERIFY(!store.act("restart.everything", {}).isEmpty());
+        // What needs no answer stays out of a terminal.
+        QCOMPARE(store.act("launch", {"themeUpdate"}), QString());
+        QCOMPARE(launched.last(), QString("anarchy-notification-run themes"));
+        QCOMPARE(store.act("launch", {"fontRemove:maple"}), QString());
+        QCOMPARE(launched.last(), QString("anarchy-software-progress remove font-maple"));
+        QVERIFY(store.act("launch", {"font:evil"}).contains("Unknown command"));
         QCOMPARE(store.act("launch", {"password"}), QString());
         QVERIFY(launched.last().contains("anarchy-drive-password"));
         QVERIFY(launched.last().contains("--login"));
