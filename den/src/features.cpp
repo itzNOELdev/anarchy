@@ -1278,13 +1278,13 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
 // behind when settings move to another computer.
 // Power, displays, and Do Not Disturb are this machine's state too.
 bool Store::isMachineSpecific(const QString &id) {
-    static const QStringList ids{"security.gitName", "security.gitEmail", "general.dictation", "general.hostname", "general.timezone", "general.autoTime", "network.dns", "wifi.band",
+    static const QStringList ids{"security.gitName", "security.gitEmail", "general.hostname", "general.timezone", "general.autoTime", "network.dns", "wifi.band",
                                  "wifi.enabled", "bluetooth.enabled", "display.brightness", "keyboard.backlight",
                                  "power.profile", "power.acProfile", "power.batteryProfile", "power.chargeLimit", "display.laptopScreen",
                                  "display.mirror", "display.nightLight", "display.gpuMode", "notifications.doNotDisturb",
                                  "pointer.touchpad", "pointer.touchscreen", "lock.stayAwake",
                                  "keyboard.model", "general.screenshotDir", "general.screenrecordDir"};
-    return ids.contains(id) || id.startsWith("sound.") || id.startsWith("camera.");
+    return ids.contains(id) || id.startsWith("sound.") || id.startsWith("camera.") || id.startsWith("dictation.");
 }
 
 QJsonObject Store::exportSettings() {

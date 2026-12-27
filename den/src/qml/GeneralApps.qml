@@ -4,24 +4,19 @@ SettingsPage {
     id: page
     configFiles: ["mimeapps", "terminals"]
     pane: "general"
-    lists: ["fileTypes", "software", "defaultApps"]
+    lists: ["fileTypes", "defaultApps"]
 
     readonly property var typeNames: ({
         images: qsTr("Pictures"), videos: qsTr("Videos"), music: qsTr("Music"), pdf: qsTr("PDFs"),
         text: qsTr("Text files"), folders: qsTr("Folders"), archives: qsTr("Archives"), email: qsTr("Email links")
     })
 
-    // Every menu lists only what's installed; Apps installs the rest. The
-    // browser, terminal, editor, and coding agent come from defaultApps, and
-    // dictation from the Apps pane.
+    // Every menu lists only what's installed; Apps installs the rest. What
+    // is installed comes from defaultApps.
     readonly property var commands: backend.lists.defaultApps || ({})
     function installedOf(kind, options) {
         const have = page.commands[kind] || []
         return options.filter(o => have.indexOf(o.value) >= 0)
-    }
-    function installedIn(category) {
-        return (backend.lists.software || []).filter(i => i.installed && i.category === category)
-                                             .map(i => ({ value: i.key.slice(category.length + 1), text: i.label }))
     }
 
     SettingsGroup {
@@ -73,7 +68,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Tools")
-        footer: qsTr("The coding agent opens with Anarchy's agent shortcut; dictation types what you say.")
+        footer: qsTr("The coding agent opens with Anarchy's agent shortcut.")
         ChoiceRow {
             setting: "general.agent"
             label: qsTr("Coding agent")
@@ -91,23 +86,6 @@ SettingsPage {
                 { value: "mcode", text: "MiniMax Code" }, { value: "freebuff", text: "Freebuff" },
                 { value: "kilo", text: "Kilo" }, { value: "devin", text: "Devin" }, { value: "amp", text: "Amp" }
             ])
-        }
-        ChoiceRow {
-            setting: "general.dictation"
-            label: qsTr("Dictation")
-            options: page.installedIn("dictation")
-        }
-        ButtonRow {
-            visible: backend.values["general.dictation"] === "voxtype"
-            label: qsTr("Voxtype configuration")
-            text: qsTr("Configure…")
-            onClicked: backend.act("launch", ["voxtypeConfig"])
-        }
-        ButtonRow {
-            visible: backend.values["general.dictation"] === "voxtype"
-            label: qsTr("Voxtype AI model")
-            text: qsTr("Set Up…")
-            onClicked: backend.act("launch", ["voxtypeModel"])
         }
     }
 

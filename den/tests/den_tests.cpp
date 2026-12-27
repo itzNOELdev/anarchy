@@ -396,6 +396,27 @@ private slots:
         QCOMPARE(sys.calls.size(), before);
     }
 
+    void aDictationModelIsDownloadedOnlyWhenItIsMissing() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        QStringList launched;
+        writeText(dir.path() + "/anarchy/bin/anarchy-dictation-model", "#!/bin/sh\n");
+        QFile::setPermissions(dir.path() + "/anarchy/bin/anarchy-dictation-model", QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        Store store(pathsIn(dir), sys.exec());
+        store.setLauncher([&](const QString &, const QStringList &args) {
+            launched << args.join(' ');
+            return true;
+        });
+        sys.answer("anarchy-dictation-model --path light", "/usr/share/voxtype/models/light.gguf\n");
+        sys.answer("anarchy-dictation-model --path high", "", 1);
+        QCOMPARE(store.write("dictation.model", "light"), QString());
+        QVERIFY(sys.calls.contains("anarchy-dictation-model light"));
+        QVERIFY(launched.isEmpty());
+        QCOMPARE(store.write("dictation.model", "high"), QString());
+        QCOMPARE(launched, QStringList{"high"});
+        QVERIFY(!store.act("dictation.remove", {"light"}).isEmpty());
+    }
+
     void screenshotFolderIsReadAtTheNextLogin() {
         QTemporaryDir dir;
         FakeSystem sys;
@@ -1840,8 +1861,6 @@ private slots:
                   "  \"install.development.javascript\": {\"label\":\"JavaScript\"},\n"
                   "  \"install.development.javascript.node\": {\"label\":\"Node.js\",\"action\":\"n\"},\n"
                   "  \"remove.development.javascript.node\": {\"label\":\"Node.js\",\"action\":\"rn\"},\n"
-                  "  \"setup.default.dictation.voxtype\": {\"label\":\"Voxtype\",\"action\":\"anarchy-default-dictation voxtype\"},\n"
-                  "  \"remove.dictation.voxtype\": {\"label\":\"Voxtype\",\"action\":\"rv\",\"when\":\"anarchy-cmd-present voxtype\"},\n"
                   "  \"remove.service.ssh-agent\": {\"label\":\"SSH Agent\",\"action\":\"s\"},\n"
                   "  \"install.ai.cli.claude\": {\"label\":\"Claude Code\",\"action\":\"c\",\"disabled\":\"anarchy-cmd-present claude\"},\n"
                   "  \"remove.ai.cli.claude\": {\"label\":\"Claude Code\",\"action\":\"rc\",\"when\":\"anarchy-cmd-present claude\"},\n"
@@ -1860,11 +1879,11 @@ private slots:
             return byKey;
         };
         QHash<QString, QVariantMap> all = items();
-        // Apps, tools, dictation, and coding agents; not the SSH agent
+        // Apps, tools, and coding agents; not the SSH agent
         // switch or themes.
         QCOMPARE(QSet<QString>(all.keyBegin(), all.keyEnd()),
                  (QSet<QString>{"tui", "browser.zen", "editor.vscode", "editor.zed", "gaming.heroic",
-                                "development.javascript.node", "dictation.voxtype", "agent.claude", "agent.hermes",
+                                "development.javascript.node", "agent.claude", "agent.hermes",
                                 "ai.claude"}));
         QCOMPARE(all["agent.claude"].value("installId").toString(), QString("install.ai.cli.claude"));
         QCOMPARE(all["agent.claude"].value("category").toString(), QString("agent"));
@@ -1877,7 +1896,6 @@ private slots:
         QVERIFY(!all["agent.claude"].value("dropRemove").toBool());
         QCOMPARE(all["browser.zen"].value("removeId").toString(), QString("remove.browser.zen"));
         QCOMPARE(all["development.javascript.node"].value("label").toString(), QString("Node.js (JavaScript)"));
-        QCOMPARE(all["dictation.voxtype"].value("installId").toString(), QString("setup.default.dictation.voxtype"));
         QCOMPARE(all["tui"].value("category").toString(), QString("tools"));
         QVERIFY(!all["tui"].value("known").toBool());
         QVERIFY(!all["editor.zed"].value("dropRemove").toBool());
@@ -2907,9 +2925,7 @@ private slots:
                   "  \"install.cli.github\": {\"label\":\"GitHub\",\"action\":\"g\",\"disabled\":\"anarchy-cmd-present gh\"},\n"
                   "  \"remove.cli.github\": {\"label\":\"GitHub\",\"action\":\"rg\",\"when\":\"anarchy-cmd-present gh\"},\n"
                   "  \"install.gaming.vibes\": {\"label\":\"Game Vibes\",\"action\":\"gv\"},\n"
-                  "  \"remove.gaming.vibes\": {\"label\":\"Game Vibes Game\",\"action\":\"rgv\",\"when\":\"true\"},\n"
-                  "  \"setup.default.dictation.hex\": {\"label\":\"Hex\",\"action\":\"anarchy-default-dictation hex\"},\n"
-                  "  \"remove.dictation.hex\": {\"label\":\"Hex\",\"action\":\"rh\",\"when\":\"anarchy-cmd-present hex\"}\n"
+                  "  \"remove.gaming.vibes\": {\"label\":\"Game Vibes Game\",\"action\":\"rgv\",\"when\":\"true\"}\n"
                   "}\n");
         sys.answerPrefix("bash -c", "i:agent.agy\ni:gaming.vibes\nlocal\npi\nagy\n");
         for (const char *cmd : {"nvim", "ladybird"}) {
@@ -2934,13 +2950,12 @@ private slots:
             qputenv("XDG_DATA_HOME", oldData);
 
         QCOMPARE(QSet<QString>(items.keyBegin(), items.keyEnd()),
-                 (QSet<QString>{"ai.claude", "ai.ollama", "agent.agy", "cli.github", "gaming.vibes", "dictation.hex"}));
+                 (QSet<QString>{"ai.claude", "ai.ollama", "agent.agy", "cli.github", "gaming.vibes"}));
         QCOMPARE(items["ai.claude"].value("label").toString(), QString("Claude Desktop"));
         QCOMPARE(items["agent.agy"].value("removeId").toString(), QString("remove.ai.cli.antigravity"));
         QVERIFY(!items["agent.agy"].value("dropRemove").toBool());
         QCOMPARE(items["cli.github"].value("category").toString(), QString("cli"));
         QVERIFY(items["gaming.vibes"].value("repeatable").toBool());
-        QVERIFY(!items["dictation.hex"].value("repeatable").toBool());
         QCOMPARE(defaults.value("editor").toStringList(), QStringList{"nvim"});
         QCOMPARE(defaults.value("browser").toStringList(), (QStringList{"firefox", "ladybird"}));
         QCOMPARE(defaults.value("agent").toStringList(), (QStringList{"local", "pi", "agy"}));

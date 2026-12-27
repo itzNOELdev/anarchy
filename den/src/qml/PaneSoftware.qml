@@ -41,8 +41,7 @@ SettingsPage {
         { id: "editor", title: qsTr("Editors") },
         { id: "terminal", title: qsTr("Terminals") },
         { id: "gaming", title: qsTr("Gaming") },
-        { id: "development", title: qsTr("Development") },
-        { id: "dictation", title: qsTr("Dictation") }
+        { id: "development", title: qsTr("Development") }
     ]
     // The menu's names for its top-level tools are terse; these say what they open.
     readonly property var toolText: ({
@@ -198,7 +197,6 @@ SettingsPage {
                 if (item.defaultKind === "files") return qsTr("Installed · your file manager")
                 return qsTr("Installed", "status")
             }
-            if (item.category === "dictation") return qsTr("Installing it makes it your dictation")
             return known ? qsTr("Not installed", "status") : ""
         }
 

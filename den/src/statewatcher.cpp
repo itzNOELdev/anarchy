@@ -24,7 +24,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         // Anarchy's on/off flags, and the Hyprland snippets its toggles copy in.
         {state + "/toggles", true,
          {"appearance.*", "desktop.gaps", "desktop.oneWindowRatio", "desktop.barVisible", "desktop.fullscreenDesktop",
-          "lock.screensaver", "power.suspendInMenu", "notifications.crashReports", "display.laptopScreen",
+          "lock.screensaver", "power.suspendInMenu", "notifications.crashReports", "dictation.enabled", "display.laptopScreen",
           "display.mirror", "pointer.touchpad", "pointer.touchscreen"},
          {"crashMutes"}},
         {state + "/toggles/hypr", true,
@@ -49,7 +49,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         {config + "/anarchy/camera.conf", false, {"camera.*"}, {"camera"}},
         {config + "/anarchy/extensions/anarchy-menu.jsonc", false, {"integration.*"},
          {"menu", "menuCustom", "menuSearch"}},
-        {config + "/anarchy/defaults", true, {"general.agent", "general.dictation"}, {}},
+        {config + "/anarchy/defaults", true, {"general.agent", "dictation.model", "dictation.device"}, {"dictation"}},
         {config + "/anarchy/backgrounds", true, {}, {"backgrounds"}},
         {config + "/anarchy/themes", true, {}, {"themes"}},
         {config + "/anarchy/icons", true, {}, {"iconSets"}},

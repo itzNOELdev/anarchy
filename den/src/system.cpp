@@ -9,6 +9,7 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QLocale>
 #include <QSaveFile>
 #include <QFile>
 #include <QTemporaryDir>
@@ -51,11 +52,30 @@ void Store::buildSystem() {
     }
     {
         Setting s;
-        s.id = "general.dictation"; s.pane = "general"; s.type = "choice"; s.label = "Dictation";
-        s.choices = asVariants({"hex", "voxtype"});
-        s.read = [this] { return QVariant(output("anarchy-default-dictation", {})); };
-        // Choosing one runs its installer in a terminal, which outlives us.
-        s.write = [this](const QVariant &v) { return launch("anarchy-default-dictation", {v.toString()}); };
+        s.id = "dictation.enabled"; s.pane = "dictation"; s.type = "bool"; s.label = "Dictation";
+        s.read = [this] { return QVariant(!flag("dictation-off")); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-dictation", {v.toBool() ? "on" : "off"}, 15000); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "dictation.model"; s.pane = "dictation"; s.type = "choice"; s.label = "Dictation model";
+        s.choices = asVariants({"light", "high", "max"});
+        s.read = [this] { return QVariant(output("anarchy-dictation-model", {})); };
+        // One that isn't here yet is downloaded first, which outlives us.
+        s.write = [this](const QVariant &v) {
+            const QString tier = v.toString();
+            return run("anarchy-dictation-model", {"--path", tier}).ok() ? runOk("anarchy-dictation-model", {tier}, 20000)
+                                                                        : launch("anarchy-dictation-model", {tier});
+        };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "dictation.device"; s.pane = "dictation"; s.type = "choice"; s.label = "Run dictation on";
+        s.choices = asVariants({"cpu", "gpu"});
+        s.read = [this] { return QVariant(output("anarchy-dictation-device", {})); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-dictation-device", {v.toString()}, 20000); };
         add(s);
     }
     {
@@ -192,6 +212,17 @@ QVariant Store::listSystem(const QString &name) {
     }
     if (name == "reminders")
         return QJsonDocument::fromJson(run("anarchy-reminder", {"show", "--json"}).out).object().toVariantMap();
+    if (name == "dictation") {
+        // Commands run in the C locale, so the language is looked up here.
+        const QString language = QLocale::system().uiLanguages().value(0).section('-', 0, 0);
+        QVariantList out;
+        for (const QJsonValue &v : QJsonDocument::fromJson(output("anarchy-dictation-model", {"--list"}).toUtf8()).array()) {
+            QVariantMap model = v.toObject().toVariantMap();
+            model.insert("understands", model.value("languages").toStringList().contains(language == "C" ? "en" : language));
+            out << model;
+        }
+        return out;
+    }
     if (name == "fontCatalog") {
         const QStringList installed = output("anarchy-font-list", {}, 10000).split('\n');
         QVariantList out;
@@ -306,7 +337,6 @@ QStringList Store::terminalCommand(const QString &id) {
         {"rollcall", {"anarchy-rollcall"}},
         {"batteryUsage", {"anarchy-battery-usage"}},
         {"voxtypeConfig", {"anarchy-voxtype-config"}},
-        {"voxtypeModel", {"anarchy-voxtype-model"}},
         {"sshAgentRemove", {"anarchy-security-ssh-agent", "--disable"}},
     };
     if (commands.contains(id))

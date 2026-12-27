@@ -1086,7 +1086,7 @@ QStringList Store::listNames() const {
             "storage", "homeUsage", "managed", "menuSearch",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
-            "agentAccounts", "agentInfo", "camera", "audioExtras"};
+            "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation"};
 }
 
 static QVariantList pactlDevices(const QByteArray &json, const QString &defaultName, bool skipMonitors) {
@@ -1458,7 +1458,7 @@ QVariant Store::list(const QString &name) {
                                   "managed", "menuSearch"};
     if (more.contains(name))
         return listMore(name);
-    if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers"}.contains(name))
+    if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation"}.contains(name))
         return listSystem(name);
     if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets", "iconMatch", "cursorSets", "screensavers"}.contains(name))
         return listAnarchy(name);
@@ -1857,6 +1857,11 @@ QString Store::act(const QString &action, const QVariantList &args) {
         return actEthernet(action, args);
     if (action.startsWith("agent.") || action.startsWith("camera."))
         return actAgents(action, args);
+    if (action == "dictation.cancel" || action == "dictation.remove") {
+        if (a0 != "high" && a0 != "max")
+            return tr("Unknown model %1").arg(a0);
+        return runOk("anarchy-dictation-model", {action == "dictation.cancel" ? "--cancel" : "--remove", a0}, 20000);
+    }
     if (action == "display.monitorBrightness") {
         const QString mon = args.value(0).toString();
         if (!Hypr::validMonitorName(mon))

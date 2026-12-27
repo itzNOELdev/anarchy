@@ -24,7 +24,7 @@ static QString tr(const char *text) { return QCoreApplication::translate("Store"
 namespace {
 
 // Sections of Install and Remove listed as apps, in the order shown.
-const QStringList categories{"browser", "ai", "agent", "cli", "service", "editor", "file-manager", "terminal", "gaming", "development", "dictation"};
+const QStringList categories{"browser", "ai", "agent", "cli", "service", "editor", "file-manager", "terminal", "gaming", "development"};
 // Leaves at the top of Install and Remove that open a picker or a tool.
 const QStringList tools{"tui", "windows", "preinstalls"};
 
@@ -58,7 +58,7 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
 
     // Each item by its key: the path under install./remove. ("browser.zen"),
     // with install.ai.desktop.* flattened under ai.*, install.ai.cli.* split
-    // into agent.* (and ai.ollama), and setup.default.dictation.*.
+    // into agent.* (and ai.ollama).
     QMap<QString, QPair<QString, QString>> found;  // key -> install id, remove id
     for (auto it = menu.begin(); it != menu.end(); ++it) {
         const QString id = it.key();
@@ -83,8 +83,6 @@ QList<QVariantMap> Store::softwareItems(bool evaluate) {
         } else if (id.startsWith("remove.")) {
             key = id.mid(7);
             install = false;
-        } else if (id.startsWith("setup.default.dictation.")) {
-            key = "dictation." + id.mid(24);
         } else {
             continue;
         }
@@ -277,9 +275,8 @@ QVariant Store::listDefaultApps() {
 
 QString Store::softwareCommand(const QString &action, const QString &arg, QStringList &command) {
     if (action == "software.run") {
-        // Only an action from Anarchy's shipped menu, under Install, Remove,
-        // or the default dictation, which install what they pick.
-        if (!arg.startsWith("install.") && !arg.startsWith("remove.") && !arg.startsWith("setup.default.dictation."))
+        // Only an action from Anarchy's shipped menu, under Install or Remove.
+        if (!arg.startsWith("install.") && !arg.startsWith("remove."))
             return tr("Unknown menu item %1").arg(arg);
         const QString run = defaultMenuItems().value(arg).toObject().value("action").toString();
         if (run.isEmpty())
