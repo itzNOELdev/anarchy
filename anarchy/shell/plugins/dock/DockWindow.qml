@@ -529,12 +529,23 @@ PanelWindow {
   mask: Region {
     // An app being dragged can be pulled off the dock, and the pointer is lost
     // where the window takes no input.
-    item: window.dragging ? window.contentItem : window.contentShown ? hoverArea : null
+    item: window.dragging ? window.contentItem : window.contentShown ? inputArea : null
 
     Region { item: window.shown && window.autohide ? edgeTrigger : null }
     Region { item: window.menuOpen && menu.visible ? menu : null }
     Region { item: previews.shown ? previews : null }
     Region { item: window.menuOpen && submenu.visible ? submenu : null }
+  }
+
+  // Where hoverArea stands in the window. The input region follows an item's own
+  // place and size and not its parent's, so on hoverArea itself it was left
+  // behind when only the dock around it moved.
+  Item {
+    id: inputArea
+    x: body.x + hoverArea.x
+    y: body.y + hoverArea.y
+    width: hoverArea.width
+    height: hoverArea.height
   }
 
   // A click on the dock can bring forward the very window it dodges. It stays
