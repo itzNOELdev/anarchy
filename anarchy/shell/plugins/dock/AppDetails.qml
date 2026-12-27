@@ -12,7 +12,7 @@ Item {
 
   required property var launcher
   readonly property var entry: launcher.selectedEntry
-  readonly property var windows: entry && launcher.dock ? launcher.dock.windowsOf(entry) : []
+  readonly property var windows: launcher.opened && entry && launcher.dock ? launcher.dock.windowsOf(entry) : []
   readonly property bool pinned: !!entry && !!launcher.dock && launcher.dock.isPinned(String(entry.id || ""))
   // What the app's own entry offers. New Window is what opening it does already.
   readonly property var actions: launcher.actionsOf(entry)
@@ -84,7 +84,7 @@ Item {
     spacing: Style.space(12)
 
     Repeater {
-      model: details.launcher.opened ? details.windows.slice(0, 2) : []
+      model: details.windows.slice(0, 2)
 
       Column {
         id: preview

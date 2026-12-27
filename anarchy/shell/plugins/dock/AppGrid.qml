@@ -62,7 +62,7 @@ Item {
   readonly property int maxColumns: options.columns
   readonly property int visibleRows: options.rows
   readonly property int listWidth: Math.min(Style.space(detailed ? 330 : 396), panel.width - screenMargin * 2 - inset * 2)
-  readonly property int detailsWidth: detailed ? Style.space(450) : 0
+  readonly property int detailsWidth: detailed ? Math.max(0, Math.min(Style.space(450), panel.width - screenMargin * 2 - inset * 2 - listWidth)) : 0
   readonly property int borderWidth: Math.max(1, Style.space(2))
   readonly property int contentMargin: classic ? Style.spacing.panelPadding : Style.space(12)
   readonly property int inset: contentMargin + borderWidth
