@@ -1,0 +1,328 @@
+//! Jill's helper.
+//!
+//! `jill daemon` holds the conversation: the shell's card talks to it, and so
+//! does `jill mcp`, which an agent starts to reach Jill's tools. `jill ask`
+//! sends a request from a terminal. All of them meet on one socket.
+
+mod claude;
+mod hub;
+mod rules;
+mod store;
+mod tools;
+mod undo;
+
+use anyhow::{Context, Result, bail};
+use hub::{Hub, Request};
+use serde_json::{Value, json};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::os::fd::{AsRawFd, FromRawFd};
+use std::os::unix::net::{UnixListener, UnixStream};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, mpsc};
+
+/// The longest message read from a client.
+const LINE: u64 = 4 << 20;
+
+fn socket_path() -> Result<PathBuf> {
+    Ok(PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").context("XDG_RUNTIME_DIR is not set")?)
+        .join("anarchy-jill.sock"))
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.first().map(String::as_str) {
+        Some("daemon") => daemon(),
+        Some("mcp") => mcp(),
+        Some("ask") if args.len() > 1 => ask(&args[1..].join(" ")),
+        Some("--version") => {
+            println!("jill {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
+        _ => {
+            eprintln!("Usage: jill ask <request>\n       jill daemon");
+            std::process::exit(2);
+        }
+    };
+    if let Err(e) = result {
+        eprintln!("jill: {e:#}");
+        std::process::exit(1);
+    }
+}
+
+// The daemon
+
+fn listener() -> Result<UnixListener> {
+    // systemd's socket unit hands the socket over as descriptor 3.
+    let ours = std::env::var("LISTEN_PID").is_ok_and(|p| p == std::process::id().to_string());
+    if ours && std::env::var("LISTEN_FDS").is_ok_and(|n| n == "1") {
+        // SAFETY: systemd passed this descriptor to this process alone.
+        let given = unsafe { UnixListener::from_raw_fd(3) };
+        // SAFETY: sets a flag on that descriptor, so children do not inherit it.
+        unsafe { libc::fcntl(3, libc::F_SETFD, libc::FD_CLOEXEC) };
+        return Ok(given);
+    }
+    let path = socket_path()?;
+    if UnixStream::connect(&path).is_ok() {
+        bail!("Jill is already running");
+    }
+    let _ = std::fs::remove_file(&path);
+    let listener = UnixListener::bind(&path)?;
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
+    Ok(listener)
+}
+
+fn random() -> Result<String> {
+    let mut bytes = [0u8; 24];
+    std::fs::File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn daemon() -> Result<()> {
+    let listener = listener()?;
+    let home = PathBuf::from(std::env::var_os("HOME").context("HOME is not set")?).canonicalize()?;
+    let data = std::env::var_os("XDG_DATA_HOME").map_or_else(|| home.join(".local/share"), PathBuf::from);
+    let root = data.join("anarchy/jill");
+    std::fs::create_dir_all(root.join("agent"))?;
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700))?;
+
+    let (send, requests) = mpsc::channel();
+    let hub = Arc::new(Hub::new(home, root, send)?);
+    let token = random()?;
+    let server = json!({
+        "command": std::env::current_exe()?, "args": ["mcp"],
+        "env": {"JILL_SOCKET": socket_path()?, "JILL_TOKEN": token},
+    });
+    {
+        let hub = hub.clone();
+        std::thread::spawn(move || work(&hub, &requests, &server));
+    }
+    {
+        let hub = hub.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let (hub, token) = (hub.clone(), token.clone());
+                std::thread::spawn(move || serve(&hub, stream, &token));
+            }
+        });
+    }
+    hub.wait_until_idle();
+    // The agent goes with this process: it is told when its parent dies.
+    Ok(())
+}
+
+/// The thread that thinks: one request after another, in one conversation.
+fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
+    let mut agent: Option<claude::Claude> = None;
+    while let Ok(request) = requests.recv() {
+        let Request::Ask(text) = request else {
+            agent = None;
+            continue;
+        };
+        if let Err(e) = hub.begin(&text, "claude") {
+            eprintln!("jill: {e:#}");
+            continue;
+        }
+        let result = (|| {
+            if agent.is_none() {
+                agent = Some(claude::Claude::start(
+                    &hub.root.join("agent"),
+                    server,
+                    std::env::var("JILL_MODEL").ok().as_deref(),
+                )?);
+            }
+            let claude = agent.as_mut().unwrap();
+            hub.on_stop(Some(claude.interrupt()));
+            if hub.stopped() {
+                bail!("Stopped");
+            }
+            claude.turn(&with_facts(hub, &text), hub)
+        })();
+        hub.on_stop(None);
+        if result.is_err() {
+            // Whatever went wrong, the next request starts clean.
+            agent = None;
+        }
+        hub.end(result);
+    }
+}
+
+fn first_line(command: &str, args: &[&str]) -> String {
+    let ran = std::process::Command::new(command).args(args).stderr(std::process::Stdio::null()).output();
+    ran.ok()
+        .and_then(|o| String::from_utf8(o.stdout).ok())
+        .and_then(|t| t.lines().next().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+/// The request, after what Jill should know as she reads it.
+fn with_facts(hub: &Hub, request: &str) -> String {
+    let anarchy = std::env::var("ANARCHY_PATH").unwrap_or_else(|_| "/usr/share/anarchy".into());
+    let front = std::process::Command::new("hyprctl").args(["-j", "activewindow"]).output().ok();
+    let front = front
+        .and_then(|o| serde_json::from_slice::<Value>(&o.stdout).ok())
+        .and_then(|w| w["class"].as_str().map(str::to_owned))
+        .filter(|c| !c.is_empty());
+    let mut text = format!(
+        "<now>\nTime: {}\nAnarchy: {}\nTheme: {}\nApp in front: {}\nYou think with: Claude\nHome folder: {}\nThe guide \"desktop\": {anarchy}/default/agents/skills/anarchy/SKILL.md\nThe user's manual: {anarchy}/manual\n</now>\n",
+        first_line("date", &["+%A %-d %B %Y, %H:%M"]),
+        first_line("anarchy-version", &[]),
+        first_line("anarchy-theme-current", &[]),
+        front.as_deref().unwrap_or("none"),
+        hub.home.display(),
+    );
+    let facts = hub.facts(request);
+    if !facts.is_empty() {
+        text += "<you-remember>\n";
+        for fact in facts {
+            text += &format!("{}. ({}) {}\n", fact.id, fact.kind, fact.text);
+        }
+        text += "</you-remember>\n";
+    }
+    text + "\n" + request
+}
+
+/// Whether the other end is the desktop's shell. Only it may answer
+/// questions, undo and delete, so nothing an agent starts can say yes.
+fn is_shell(stream: &UnixStream) -> bool {
+    if cfg!(debug_assertions) && std::env::var_os("JILL_TEST_ANSWERS").is_some() {
+        return true;
+    }
+    let mut peer = libc::ucred { pid: 0, uid: 0, gid: 0 };
+    let mut size = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
+    // SAFETY: the buffer is a ucred of the size given.
+    let got = unsafe {
+        libc::getsockopt(stream.as_raw_fd(), libc::SOL_SOCKET, libc::SO_PEERCRED, (&raw mut peer).cast(), &mut size)
+    };
+    // What Jill herself started stays in this service's group, however it
+    // detaches, so a second shell of her own is not the desktop's.
+    let group = |pid: &str| std::fs::read_to_string(format!("/proc/{pid}/cgroup")).unwrap_or_default();
+    got == 0
+        && group("self") != group(&peer.pid.to_string())
+        && std::fs::read_link(format!("/proc/{}/exe", peer.pid))
+            .is_ok_and(|exe| [Path::new("/usr/bin/quickshell"), Path::new("/usr/bin/qs")].contains(&exe.as_path()))
+}
+
+fn read_line(from: &mut impl BufRead) -> Option<Value> {
+    let mut line = String::new();
+    match from.by_ref().take(LINE).read_line(&mut line) {
+        Ok(n) if n > 0 => Some(serde_json::from_str(&line).unwrap_or(Value::Null)),
+        _ => None,
+    }
+}
+
+fn serve(hub: &Hub, stream: UnixStream, token: &str) {
+    let Ok(out) = stream.try_clone() else { return };
+    let shell = is_shell(&stream);
+    let mut lines = BufReader::new(stream);
+    let mut joined = None;
+    while let Some(message) = read_line(&mut lines) {
+        let text = |key: &str| message[key].as_str().unwrap_or_default().trim().to_owned();
+        match message["type"].as_str() {
+            Some("tool") if message["token"] == token => {
+                let answer = tools::call(hub, &text("name"), &message["arguments"]);
+                let (said, failed) = answer.map_or_else(|e| (format!("{e:#}"), true), |said| (said, false));
+                let _ = writeln!(&out, "{}", json!({"text": said, "failed": failed}));
+            }
+            Some("watch") if joined.is_none() => joined = out.try_clone().ok().map(|out| hub.join(out, shell)),
+            Some("ask") if !text("text").is_empty() => hub.ask(text("text")),
+            Some("stop") => hub.stop(),
+            Some("answer") if shell => hub.answer(message["id"].as_u64().unwrap_or(0), &text("choice")),
+            Some("undo") if shell => hub.undo_from_card(),
+            Some("new") if shell => hub.fresh(),
+            Some("forget") if shell => {
+                if let Err(e) = hub.forget(message["id"].as_i64().unwrap_or(0)) {
+                    eprintln!("jill: {e:#}");
+                }
+            }
+            _ => {}
+        }
+    }
+    if let Some(id) = joined {
+        hub.leave(id);
+    }
+}
+
+// The tools server an agent starts
+
+fn mcp() -> Result<()> {
+    let socket = std::env::var_os("JILL_SOCKET").context("only Jill's agent starts this")?;
+    let token = std::env::var("JILL_TOKEN").context("only Jill's agent starts this")?;
+    let out = Arc::new(Mutex::new(std::io::stdout()));
+    let mut lines = std::io::stdin().lock();
+    while let Some(message) = read_line(&mut lines) {
+        let (Some(method), Some(id)) = (message["method"].as_str(), message.get("id").cloned()) else { continue };
+        let reply = move |out: &Mutex<std::io::Stdout>, result: Value| {
+            let mut out = out.lock().unwrap_or_else(|b| b.into_inner());
+            let _ = writeln!(out, "{}", json!({"jsonrpc": "2.0", "id": id, "result": result}));
+            let _ = out.flush();
+        };
+        match method {
+            "initialize" => reply(
+                &out,
+                json!({"protocolVersion": message["params"]["protocolVersion"].as_str().unwrap_or("2025-06-18"), "capabilities": {"tools": {}}, "serverInfo": {"name": "jill", "version": env!("CARGO_PKG_VERSION")}}),
+            ),
+            "tools/list" => reply(&out, json!({"tools": tools::list()})),
+            "tools/call" => {
+                // On its own thread: a question may take the user minutes.
+                let (out, socket, token) = (out.clone(), socket.clone(), token.clone());
+                std::thread::spawn(move || {
+                    let params = &message["params"];
+                    let answer = (|| {
+                        let stream = UnixStream::connect(&socket).ok()?;
+                        writeln!(&stream, "{}", json!({"type": "tool", "token": token, "name": params["name"], "arguments": params["arguments"]})).ok()?;
+                        read_line(&mut BufReader::new(stream))
+                    })()
+                    .unwrap_or_else(|| json!({"text": "Jill's helper is gone, so this did not finish.", "failed": true}));
+                    reply(
+                        &out,
+                        json!({"content": [{"type": "text", "text": answer["text"]}], "isError": answer["failed"]}),
+                    );
+                });
+            }
+            _ => reply(&out, json!({})),
+        }
+    }
+    Ok(())
+}
+
+// The terminal
+
+fn ask(request: &str) -> Result<()> {
+    let stream = UnixStream::connect(socket_path()?).context("Jill isn't running. Turn her on first")?;
+    let mut lines = BufReader::new(stream.try_clone()?);
+    writeln!(&stream, "{}", json!({"type": "watch"}))?;
+    read_line(&mut lines);
+    writeln!(&stream, "{}", json!({"type": "ask", "text": request}))?;
+    let (mut steps, mut question) = (0, 0);
+    let mut ours = false;
+    while let Some(view) = read_line(&mut lines) {
+        ours |= view["mood"] == "working" && view["asked"] == request;
+        if !ours {
+            continue;
+        }
+        let all = view["steps"].as_array().map(Vec::as_slice).unwrap_or_default();
+        while let Some(step) = all.get(steps).filter(|s| s["state"] != "running") {
+            let mark = if step["state"] == "done" { "✓" } else { "✗" };
+            eprintln!("{mark} {}", step["why"].as_str().unwrap_or_default());
+            steps += 1;
+        }
+        if let Some(id) = view["question"]["id"].as_u64().filter(|id| *id != question) {
+            question = id;
+            eprintln!("? {} Answer on Jill's card.", view["question"]["title"].as_str().unwrap_or_default());
+        }
+        let mood = view["mood"].as_str().unwrap_or_default();
+        if matches!(mood, "done" | "stopped" | "trouble") {
+            println!("{}", view["said"].as_str().unwrap_or_default());
+            if let Some(note) = view["note"].as_str().filter(|n| !n.is_empty()) {
+                eprintln!("{note}");
+            }
+            if mood == "trouble" {
+                std::process::exit(1);
+            }
+            return Ok(());
+        }
+    }
+    bail!("Jill's helper went away")
+}

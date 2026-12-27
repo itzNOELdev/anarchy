@@ -1,0 +1,579 @@
+//! The middle of the helper: what the card shows, who is connected, and the
+//! questions only the user can answer.
+
+use crate::rules::Level;
+use crate::store::{Fact, History, Memory};
+use crate::tools;
+use crate::undo::{self, Undo};
+use anyhow::{Context, Result, anyhow, bail};
+use serde_json::{Value, json};
+use std::collections::HashMap;
+use std::io::Write;
+use std::os::unix::net::UnixStream;
+use std::path::PathBuf;
+use std::sync::{Condvar, Mutex, MutexGuard, mpsc};
+use std::time::{Duration, Instant};
+
+/// Silence is a no.
+const PATIENCE: Duration = Duration::from_secs(600);
+/// How long the helper stays with nothing to do and nobody connected.
+const IDLE: Duration = Duration::from_secs(300);
+const TIMEOUT: Duration = Duration::from_secs(5);
+
+/// A tool's question to the user, and what the card says about the step.
+pub struct Ask<'a> {
+    pub level: Level,
+    pub title: &'a str,
+    pub why: &'a str,
+    pub what: &'a str,
+    pub note: &'a str,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Answer {
+    Task,
+    Once,
+    No,
+}
+
+struct Client {
+    out: UnixStream,
+    /// The desktop's own card, the only one that can answer.
+    card: bool,
+}
+
+struct Task {
+    id: i64,
+    request: String,
+    /// The user said yes to changes for the rest of this task.
+    allowed: bool,
+    stopped: bool,
+    refused: usize,
+    undo: Undo,
+}
+
+#[derive(Default)]
+struct State {
+    clients: HashMap<u64, Client>,
+    next: u64,
+    view: Option<View>,
+    task: Option<Task>,
+    answer: Option<(u64, Answer)>,
+    /// Process groups to stop with the task.
+    groups: Vec<i32>,
+    last_undo: Option<(i64, String)>,
+    quiet_since: Option<Instant>,
+}
+
+/// Everything the card draws. It is sent whole, so a card that opens late, or
+/// a shell that restarted, is never out of step.
+#[derive(Clone)]
+struct View {
+    mood: &'static str,
+    asked: String,
+    steps: Vec<Value>,
+    question: Option<Value>,
+    said: String,
+    note: String,
+    undo: bool,
+}
+
+impl View {
+    fn json(&self) -> Value {
+        json!({"type": "view", "mood": self.mood, "asked": self.asked, "steps": self.steps, "question": self.question, "said": self.said, "note": self.note, "undo": self.undo})
+    }
+}
+
+pub struct Hub {
+    pub home: PathBuf,
+    pub root: PathBuf,
+    state: Mutex<State>,
+    wake: Condvar,
+    memory: Mutex<Memory>,
+    history: Mutex<History>,
+    /// One question at a time, however many tools the agent runs at once.
+    asking: Mutex<()>,
+    requests: mpsc::Sender<Request>,
+    interrupt: Mutex<Option<Box<dyn Fn() + Send>>>,
+}
+
+pub enum Request {
+    Ask(String),
+    /// Forget the conversation; the next request starts a new one.
+    Fresh,
+}
+
+fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
+    of.lock().unwrap_or_else(|broken| broken.into_inner())
+}
+
+/// A step on the card, which the tool must end one way or the other.
+pub struct Step<'a> {
+    hub: &'a Hub,
+    index: usize,
+    what: String,
+    level: &'static str,
+    answer: &'static str,
+}
+
+impl Step<'_> {
+    pub fn done(self, said: String) -> Result<String> {
+        self.hub.end_step(&self, "done", &said);
+        Ok(said)
+    }
+
+    pub fn failed(self, why: anyhow::Error) -> Result<String> {
+        self.hub.end_step(&self, "failed", &format!("{why:#}"));
+        Err(why)
+    }
+}
+
+/// Keeps a process group on the list to stop until its command has ended.
+pub struct Running<'a>(&'a Hub, i32);
+
+impl Drop for Running<'_> {
+    fn drop(&mut self) {
+        lock(&self.0.state).groups.retain(|g| *g != self.1);
+    }
+}
+
+impl Hub {
+    pub fn new(home: PathBuf, root: PathBuf, requests: mpsc::Sender<Request>) -> Result<Self> {
+        Ok(Self {
+            memory: Mutex::new(Memory::open(&root)?),
+            history: Mutex::new(History::open(&root, 90)?),
+            home,
+            root,
+            state: Mutex::new(State { quiet_since: Some(Instant::now()), ..State::default() }),
+            wake: Condvar::new(),
+            asking: Mutex::new(()),
+            requests,
+            interrupt: Mutex::new(None),
+        })
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        lock(&self.state)
+    }
+
+    // Clients
+
+    pub fn join(&self, out: UnixStream, card: bool) -> u64 {
+        let _ = out.set_write_timeout(Some(TIMEOUT));
+        let mut state = self.state();
+        state.next += 1;
+        let id = state.next;
+        let mut client = Client { out, card };
+        let view = state.view.as_ref().map_or_else(|| json!({"type": "view", "mood": "hello"}), View::json);
+        if writeln!(client.out, "{view}").is_ok() {
+            state.clients.insert(id, client);
+        }
+        state.quiet_since = None;
+        id
+    }
+
+    pub fn leave(&self, id: u64) {
+        let mut state = self.state();
+        state.clients.remove(&id);
+        if state.clients.is_empty() && state.task.is_none() {
+            state.quiet_since = Some(Instant::now());
+        }
+        self.wake.notify_all();
+    }
+
+    /// Sends one message to everyone, dropping whoever no longer reads.
+    fn tell(state: &mut State, message: &Value) {
+        let line = format!("{message}\n");
+        state.clients.retain(|_, c| c.out.write_all(line.as_bytes()).is_ok());
+    }
+
+    fn change(&self, change: impl FnOnce(&mut View)) {
+        let mut state = self.state();
+        if let Some(view) = &mut state.view {
+            change(view);
+            let message = view.json();
+            Self::tell(&mut state, &message);
+        }
+    }
+
+    /// Returns once nobody has needed the helper for a while.
+    pub fn wait_until_idle(&self) {
+        let mut state = self.state();
+        loop {
+            let left = match state.quiet_since {
+                Some(since) if since.elapsed() >= IDLE => return,
+                Some(since) => IDLE - since.elapsed(),
+                None => Duration::from_secs(3600),
+            };
+            state = self.wake.wait_timeout(state, left).unwrap_or_else(|b| b.into_inner()).0;
+        }
+    }
+
+    // Tasks
+
+    /// Takes a request from the user. One that arrives during a task takes its place.
+    pub fn ask(&self, text: String) {
+        self.stop();
+        let _ = self.requests.send(Request::Ask(text));
+    }
+
+    pub fn fresh(&self) {
+        self.stop();
+        let _ = self.requests.send(Request::Fresh);
+        let mut state = self.state();
+        state.view = None;
+        Self::tell(&mut state, &json!({"type": "view", "mood": "hello"}));
+    }
+
+    pub fn begin(&self, request: &str, agent: &str) -> Result<i64> {
+        let id = lock(&self.history).start(agent, request)?;
+        let undo = Undo::new(&self.root.join("undo"), id);
+        let mut state = self.state();
+        state.task = Some(Task { id, request: request.to_owned(), allowed: false, stopped: false, refused: 0, undo });
+        state.quiet_since = None;
+        state.view = Some(View {
+            mood: "working",
+            asked: request.to_owned(),
+            steps: vec![],
+            question: None,
+            said: String::new(),
+            note: String::new(),
+            undo: false,
+        });
+        let message = state.view.as_ref().unwrap().json();
+        Self::tell(&mut state, &message);
+        Ok(id)
+    }
+
+    /// Ends the task, saying what was refused or failed whatever the agent says.
+    pub fn end(&self, result: Result<String>) {
+        let mut state = self.state();
+        let Some(task) = state.task.take() else { return };
+        let failed = state.view.as_ref().map_or(0, |v| v.steps.iter().filter(|s| s["state"] == "failed").count());
+        let (mood, how, said) = match result {
+            _ if task.stopped => ("stopped", "stopped", String::from("Stopped.")),
+            Ok(said) => ("done", "done", said),
+            Err(e) => ("trouble", "failed", format!("{e:#}")),
+        };
+        let mut notes = vec![];
+        if task.refused > 0 {
+            notes.push(if task.refused == 1 {
+                "One step was not allowed, and did not run.".into()
+            } else {
+                format!("{} steps were not allowed, and did not run.", task.refused)
+            });
+        }
+        if failed > 0 {
+            notes.push(if failed == 1 { "One step failed.".into() } else { format!("{failed} steps failed.") });
+        }
+        let can_undo = task.undo.helps();
+        if can_undo {
+            state.last_undo = Some((task.id, task.request.clone()));
+        }
+        if let Some(view) = &mut state.view {
+            view.mood = mood;
+            view.question = None;
+            view.said = said.clone();
+            view.note = notes.join(" ");
+            view.undo = can_undo;
+            for step in &mut view.steps {
+                if step["state"] == "running" {
+                    step["state"] = "stopped".into();
+                }
+            }
+            let message = view.json();
+            Self::tell(&mut state, &message);
+        }
+        if state.clients.is_empty() {
+            state.quiet_since = Some(Instant::now());
+        }
+        drop(state);
+        if let Err(e) = lock(&self.history).end(task.id, how, &said) {
+            eprintln!("jill: couldn't save the history: {e:#}");
+        }
+        undo::trim(&self.root.join("undo"));
+        self.wake.notify_all();
+    }
+
+    pub fn on_stop(&self, interrupt: Option<Box<dyn Fn() + Send>>) {
+        *lock(&self.interrupt) = interrupt;
+    }
+
+    /// Stops the task: its question, its commands and the agent.
+    pub fn stop(&self) {
+        {
+            let mut state = self.state();
+            let Some(task) = &mut state.task else { return };
+            if task.stopped {
+                return;
+            }
+            task.stopped = true;
+            for group in &state.groups {
+                tools::stop_group(*group);
+            }
+            self.wake.notify_all();
+        }
+        if let Some(interrupt) = &*lock(&self.interrupt) {
+            interrupt();
+        }
+    }
+
+    pub fn stopped(&self) -> bool {
+        self.state().task.as_ref().is_none_or(|t| t.stopped)
+    }
+
+    pub fn running(&self, group: i32) -> Running<'_> {
+        let mut state = self.state();
+        state.groups.push(group);
+        if state.task.as_ref().is_none_or(|t| t.stopped) {
+            tools::stop_group(group);
+        }
+        Running(self, group)
+    }
+
+    pub fn request(&self) -> String {
+        self.state().task.as_ref().map(|t| t.request.clone()).unwrap_or_default()
+    }
+
+    /// What Jill is saying, as it grows.
+    pub fn say(&self, text: &str) {
+        self.change(|view| view.said = text.to_owned());
+    }
+
+    /// A step the agent takes with its own reading tools.
+    pub fn looked(&self, why: &str) {
+        self.change(|view| view.steps.push(json!({"why": why, "what": "", "state": "done"})));
+    }
+
+    // Asking
+
+    /// Puts a step on the card and, if the rules want it, waits for the user.
+    pub fn permit(&self, ask: Ask) -> Result<Step<'_>> {
+        let level = match &ask.level {
+            Level::Free => "free",
+            Level::Major => "major",
+            Level::Each(_) => "each",
+            Level::Admin => "admin",
+            Level::Never(_) => "never",
+        };
+        let title = if ask.why.is_empty() { ask.title.trim_end_matches('?') } else { ask.why };
+        let mut state = self.state();
+        if state.task.is_none() {
+            bail!("There is no task running");
+        }
+        if state.task.as_ref().unwrap().stopped {
+            bail!("The user stopped this task. Do nothing more");
+        }
+        let view = state.view.as_mut().context("no card")?;
+        view.steps.push(json!({"why": title, "what": ask.what, "state": "running"}));
+        let index = view.steps.len() - 1;
+        let message = view.json();
+        Self::tell(&mut state, &message);
+        drop(state);
+
+        let step = |answer| Step { hub: self, index, what: ask.what.to_owned(), level, answer };
+        let answer = match &ask.level {
+            Level::Free => return Ok(step("not asked")),
+            Level::Never(why) => {
+                self.refuse(&step("refused"));
+                bail!("Not allowed: {why}");
+            }
+            Level::Major => self.question(&ask, true, ask.note),
+            Level::Each(why) => self.question(&ask, false, &[*why, ask.note].join(" ")),
+            Level::Admin => {
+                self.question(&ask, false, "This needs an administrator. The system asks for your password next.")
+            }
+        };
+        match answer {
+            Answer::Task => Ok(step("yes, for the task")),
+            Answer::Once => Ok(step("yes, once")),
+            Answer::No => {
+                self.refuse(&step("no"));
+                Err(anyhow!("The user said no. It did not run. Do not try another way to do the same"))
+            }
+        }
+    }
+
+    fn refuse(&self, step: &Step) {
+        self.end_step(step, "refused", "did not run");
+        // What a stop cut short was not refused.
+        if let Some(task) = &mut self.state().task
+            && !task.stopped
+        {
+            task.refused += 1;
+        }
+    }
+
+    fn question(&self, ask: &Ask, for_task: bool, note: &str) -> Answer {
+        let _one = lock(&self.asking);
+        let mut state = self.state();
+        match &state.task {
+            Some(task) if task.stopped => return Answer::No,
+            Some(task) if for_task && task.allowed => return Answer::Task,
+            None => return Answer::No,
+            _ => {}
+        }
+        let task = state.task.as_ref().unwrap().id;
+        state.next += 1;
+        let id = state.next;
+        state.answer = None;
+        let choices = if for_task {
+            json!([{"id": "task", "label": "Allow"}, {"id": "once", "label": "Only this step"}, {"id": "no", "label": "Don't allow"}])
+        } else {
+            json!([{"id": "once", "label": "Allow once"}, {"id": "no", "label": "Don't allow"}])
+        };
+        let show = |state: &mut State, mood: &'static str, question: Option<Value>| {
+            if let Some(view) = &mut state.view {
+                view.mood = mood;
+                view.question = question;
+                let message = view.json();
+                Self::tell(state, &message);
+            }
+        };
+        show(
+            &mut state,
+            "asking",
+            Some(
+                json!({"id": id, "title": ask.title, "why": ask.why, "what": ask.what, "note": note.trim(), "choices": choices}),
+            ),
+        );
+        if !state.clients.values().any(|c| c.card) {
+            // Nobody can see the question: open the card.
+            let _ = std::process::Command::new("anarchy-shell")
+                .args(["-q", "shell", "summon", "anarchy.jill"])
+                .spawn()
+                .map(|mut c| std::thread::spawn(move || c.wait()));
+        }
+        let until = Instant::now() + PATIENCE;
+        let answer = loop {
+            if let Some((of, answer)) = state.answer.take()
+                && of == id
+            {
+                break answer;
+            }
+            let left = until.saturating_duration_since(Instant::now());
+            if left.is_zero() || state.task.as_ref().is_none_or(|t| t.stopped || t.id != task) {
+                break Answer::No;
+            }
+            state = self.wake.wait_timeout(state, left).unwrap_or_else(|b| b.into_inner()).0;
+        };
+        if answer == Answer::Task
+            && for_task
+            && let Some(task) = &mut state.task
+        {
+            task.allowed = true;
+        }
+        show(&mut state, "working", None);
+        answer
+    }
+
+    /// An answer from the card, which counts only for the question it names.
+    pub fn answer(&self, id: u64, choice: &str) {
+        let answer = match choice {
+            "task" => Answer::Task,
+            "once" => Answer::Once,
+            _ => Answer::No,
+        };
+        self.state().answer = Some((id, answer));
+        self.wake.notify_all();
+    }
+
+    fn end_step(&self, step: &Step, how: &str, result: &str) {
+        self.change(|view| {
+            if let Some(one) = view.steps.get_mut(step.index) {
+                one["state"] = how.into();
+            }
+        });
+        let task = self.state().task.as_ref().map(|t| t.id);
+        if let Some(task) = task
+            && let Err(e) = lock(&self.history).action(
+                task,
+                &step.what,
+                step.level,
+                step.answer,
+                &format!("{how}: {}", tools::one_line(result, 300)),
+            )
+        {
+            eprintln!("jill: couldn't save the history: {e:#}");
+        }
+    }
+
+    // Undo and memory
+
+    pub fn with_undo<T>(&self, act: impl FnOnce(&mut Undo) -> Result<T>) -> Result<T> {
+        // The task's own list is taken out while in use, so a long copy does
+        // not hold up the card.
+        let (id, mut undo) = {
+            let mut state = self.state();
+            let root = self.root.join("undo");
+            let task = state.task.as_mut().context("There is no task running")?;
+            (task.id, std::mem::replace(&mut task.undo, Undo::new(&root, task.id)))
+        };
+        let result = act(&mut undo);
+        if let Some(task) = &mut self.state().task
+            && task.id == id
+        {
+            task.undo = undo;
+        }
+        result
+    }
+
+    pub fn last_undo(&self) -> Option<(i64, String)> {
+        self.state().last_undo.clone()
+    }
+
+    /// Takes the last task back and says how it went.
+    pub fn undo(&self) -> Result<String> {
+        let (id, _) = self.state().last_undo.take().context("There is nothing to undo")?;
+        let (done, left) = Undo::load(&self.root.join("undo"), id)?.run()?;
+        let said = match (done, left.len()) {
+            (0, _) => format!("Nothing could be taken back. {}", left.join(". ")),
+            (_, 0) => "It's all as it was before.".to_owned(),
+            _ => format!("Taken back, except this. {}", left.join(". ")),
+        };
+        Ok(said)
+    }
+
+    /// The card's own undo button.
+    pub fn undo_from_card(&self) {
+        if self.state().task.is_some() {
+            return;
+        }
+        let said = self.undo().unwrap_or_else(|e| format!("{e:#}"));
+        self.change(|view| {
+            view.said = said;
+            view.note = String::new();
+            view.undo = false;
+        });
+    }
+
+    pub fn remember(&self, kind: &str, fact: &str, reason: &str, replaces: Option<i64>) -> Result<i64> {
+        let task = self.state().task.as_ref().map(|t| t.id).context("There is no task running")?;
+        lock(&self.memory).remember(kind, fact, "claude", task, reason, replaces)
+    }
+
+    pub fn recall(&self, about: &str, most: usize) -> Result<Vec<Fact>> {
+        let memory = lock(&self.memory);
+        if about.trim().is_empty() {
+            Ok(memory.current()?.into_iter().take(most).collect())
+        } else {
+            memory.recall(about, most)
+        }
+    }
+
+    /// What goes with each request: the facts that fit it, and always the
+    /// user's preferences.
+    pub fn facts(&self, request: &str) -> Vec<Fact> {
+        let mut facts = self.recall(request, 8).unwrap_or_default();
+        for fact in self.recall("", 200).unwrap_or_default() {
+            if facts.len() < 20 && fact.kind == "preference" && !facts.contains(&fact) {
+                facts.push(fact);
+            }
+        }
+        facts
+    }
+
+    pub fn forget(&self, id: i64) -> Result<()> {
+        lock(&self.memory).forget(id)
+    }
+}
