@@ -81,8 +81,8 @@ cat >"$tmp/list-bin/fc-list" <<'SH'
 #!/bin/bash
 [[ $2 == "-f" && $3 == '%{family[0]}\n' ]] || exit 1
 case $1 in
-:spacing=100) printf '%s\n' "JetBrainsMono Nerd Font" "Noto Color Emoji" "Anarchy" ;;
-:spacing=90) printf '%s\n' "Maple Mono NF CN" "Maple Mono NF CN" ;;
+:spacing=100:charset=*) printf '%s\n' "JetBrainsMono Nerd Font" "Noto Color Emoji" "Anarchy" ;;
+:spacing=90:charset=*) printf '%s\n' "Maple Mono NF CN" "Maple Mono NF CN" ;;
 esac
 SH
 chmod +x "$tmp/list-bin/fc-list"

@@ -111,7 +111,17 @@ cat >"$fontconfig_file" <<XML
 </fontconfig>
 XML
 
+anarchy-font-set-editors "$font_name"
+
 if ! $headless; then
+  # GNOME's own setting, which GTK apps read and follow while open.
+  gnome_font=$(gsettings get org.gnome.desktop.interface monospace-font-name 2>/dev/null)
+  gnome_size=11
+  if [[ $gnome_font =~ \ ([0-9.]+)\'$ ]]; then
+    gnome_size=${BASH_REMATCH[1]}
+  fi
+  gsettings set org.gnome.desktop.interface monospace-font-name "$font_name $gnome_size" 2>/dev/null
+
   anarchy-restart-shell
 
   if pgrep -x ghostty >/dev/null; then

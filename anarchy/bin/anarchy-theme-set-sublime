@@ -29,6 +29,8 @@ set_theme() {
   sed -i --follow-symlinks -E \
     's|("color_scheme"[[:space:]]*:[[:space:]]*")([^"]*)(")|\1Packages/User/Anarchy.tmTheme\3|' \
     "$settings"
+  # An editor without a font of its own starts out with the desktop's.
+  grep -q '"font_face"' "$settings" || anarchy-font-set-editors --missing "$settings"
 }
 
 if ! anarchy-toggle-enabled skip-sublime-theme-changes; then

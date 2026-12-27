@@ -243,6 +243,8 @@ set_theme() {
     sed -i --follow-symlinks -E \
       "s|(\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")|\1$escaped\2|" \
       "$settings_path"
+    # An editor without a font of its own starts out with the desktop's.
+    grep -q '"editor.fontFamily"' "$settings_path" || anarchy-font-set-editors --missing "$settings_path"
   elif [[ -f $settings_path ]]; then
     sed -i --follow-symlinks -E 's/\"workbench\.colorTheme\"[[:space:]]*:[^,}]*,?//' "$settings_path"
   fi

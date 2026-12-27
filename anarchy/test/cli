@@ -325,7 +325,8 @@ pass "a hostname change re-points only the browser locks naming the old host"
 make_tmpdir FONT_TMPDIR
 mkdir -p "$FONT_TMPDIR/.config/foot" "$FONT_TMPDIR/.config/kitty" \
   "$FONT_TMPDIR/.config/ghostty" \
-  "$FONT_TMPDIR/.config/fontconfig" "$FONT_TMPDIR/fake-bin"
+  "$FONT_TMPDIR/.config/fontconfig" "$FONT_TMPDIR/fake-bin" \
+  "$FONT_TMPDIR/.config/Code/User" "$FONT_TMPDIR/.config/zed"
 cat >"$FONT_TMPDIR/.config/foot/foot.ini" <<'EOF'
 font=JetBrainsMono Nerd Font:size=12, Noto Color Emoji:size=10
 EOF
@@ -336,7 +337,15 @@ EOF
 cat >"$FONT_TMPDIR/.config/ghostty/config" <<'EOF'
 font-size = 12
 EOF
-for shim in anarchy-restart-shell anarchy-hook anarchy-notification-send pkill; do
+cat >"$FONT_TMPDIR/.config/Code/User/settings.json" <<'EOF'
+// "editor.fontFamily": "commented out",
+{
+  "[markdown]": { "editor.fontFamily": "Prose" }, // kept
+  "editor.fontFamily" : "Old",
+}
+EOF
+printf '{ "theme": "Anarchy", }\n' >"$FONT_TMPDIR/.config/zed/settings.json"
+for shim in anarchy-restart-shell anarchy-hook anarchy-notification-send gsettings pkill; do
   cat >"$FONT_TMPDIR/fake-bin/$shim" <<'EOF'
 #!/bin/bash
 exit 0
@@ -356,6 +365,13 @@ grep -qx 'font_size 12.0' "$FONT_TMPDIR/.config/kitty/kitty.conf" || fail "font 
 pass "font set preserves kitty size"
 grep -qx 'font-size = 12' "$FONT_TMPDIR/.config/ghostty/config" || fail "font set preserves ghostty size"
 pass "font set preserves ghostty size"
+[[ $(<"$FONT_TMPDIR/.config/Code/User/settings.json") == '// "editor.fontFamily": "commented out",
+{
+  "[markdown]": { "editor.fontFamily": "Prose" }, // kept
+  "editor.fontFamily" : "'"'Test Font'"', monospace",
+}' ]] || fail "font set changes only the editor's own font setting"
+grep -q '"buffer_font_family": "Test Font",' "$FONT_TMPDIR/.config/zed/settings.json" || fail "font set gives an editor without a font one"
+pass "font set reaches the editors and leaves the rest of their settings"
 
 make_tmpdir PI_TMPDIR
 NEXT_THEME="$PI_TMPDIR/.local/state/anarchy/current/next-theme"
@@ -818,7 +834,7 @@ printf 'mine\n' >"$gtk_home/.local/share/themes/adw-gtk3/gtk-3.0/gtk.css"
 for color in 111111 222222; do
   if [[ $color == "222222" ]]; then
     mkdir -p "$gtk_home/.local/share/flatpak/overrides"
-    printf '[Context]\nfilesystems=!xdg-config/gtk-4.0;xdg-config/gtk-3.0:ro;xdg-data/themes:ro;~/.themes:ro;xdg-data/icons:ro;\n' >"$gtk_home/.local/share/flatpak/overrides/global"
+    printf '[Context]\nfilesystems=!xdg-config/gtk-4.0;xdg-config/gtk-3.0:ro;xdg-data/themes:ro;~/.themes:ro;xdg-data/icons:ro;xdg-config/fontconfig:ro;\n' >"$gtk_home/.local/share/flatpak/overrides/global"
   fi
   printf ':root { --accent-color: #%s; }\n' "$color" >"$gtk_theme/gtk4.css"
   printf '@define-color accent_color #%s;\n' "$color" >"$gtk_theme/gtk3.css"
@@ -832,7 +848,7 @@ grep -q '222222' "$gtk_home/.config/gtk-4.0/anarchy.css" && grep -q '222222' "$g
 [[ $(grep '^set .*high-contrast' "$PI_TMPDIR/gtk-gsettings.log" | tail -n 2) == *"high-contrast false"*"high-contrast true" ]] ||
   fail "gtk sync gives the contrast setting back as it was"
 pass "gtk sync colors open apps and keeps the user's own settings"
-[[ $(<"$PI_TMPDIR/flatpak.log") == "override --user --filesystem=xdg-config/gtk-4.0:ro --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-data/themes:ro --filesystem=~/.themes:ro --filesystem=xdg-data/icons:ro" ]] ||
+[[ $(<"$PI_TMPDIR/flatpak.log") == "override --user --filesystem=xdg-config/gtk-4.0:ro --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-data/themes:ro --filesystem=~/.themes:ro --filesystem=xdg-data/icons:ro --filesystem=xdg-config/fontconfig:ro" ]] ||
   fail "gtk sync lets Flatpak apps read the colors, unless the user refused it"
 pass "gtk sync lets Flatpak apps read the colors, unless the user refused it"
 rm "$FAKE_BIN/flatpak"

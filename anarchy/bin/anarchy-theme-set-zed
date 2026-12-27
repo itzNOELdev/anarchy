@@ -41,6 +41,8 @@ if not found:
     new = re.sub(r'\{', '{ "theme": "Anarchy",', text, count=1)
 path.write_text(new)
 PY
+  # An editor without a font of its own starts out with the desktop's.
+  grep -q '"buffer_font_family"' "$settings" || anarchy-font-set-editors --missing "$settings"
 }
 
 if ! anarchy-toggle-enabled skip-zed-theme-changes && [[ -f $GENERATED_THEME ]]; then

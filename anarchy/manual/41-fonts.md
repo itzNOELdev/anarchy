@@ -1,6 +1,8 @@
 # Fonts
 
-Anarchy uses one monospace font for everything: the terminal, the top bar, and anything else that asks for one. Out of the box that's JetBrainsMono Nerd Font.
+Anarchy uses one monospace font for everything: the terminals, the top bar, GNOME apps, Flatpak apps, and the code editors (VS Code, VSCodium, Grok Build, RSCode, Zed and Sublime Text). Out of the box that's JetBrainsMono Nerd Font.
+
+The menu and Settings offer the Nerd Fonts you have, since the desktop and Neovim draw their icons from the font. To use another one, find it with `anarchy font list --all` and set it with `anarchy font set`.
 
 ![Neovim showing Ruby code in JetBrainsMono Nerd Font](images/fonts-jetbrainsmono.webp)
 
