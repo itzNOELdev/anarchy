@@ -3,7 +3,7 @@
 //! that is left to it is Jill's tools, the web and a patch tool that asks here.
 
 use crate::hub::Hub;
-use crate::minds::{Mind, Model, Start};
+use crate::minds::{Mind, Model, Start, strings};
 use crate::own::Edits;
 use crate::tools;
 use crate::wire::{START, Wire};
@@ -43,6 +43,7 @@ pub struct Codex {
     thread: String,
     models: Vec<Model>,
     model: String,
+    effort: String,
     /// The turn under way, for stopping it.
     turn: Arc<Mutex<Option<String>>>,
 }
@@ -94,10 +95,19 @@ impl Codex {
             .as_array()
             .into_iter()
             .flatten()
-            .filter_map(|m| Some(Model { id: m["id"].as_str()?.into(), name: m["displayName"].as_str()?.into() }))
+            .filter_map(|m| {
+                Some(Model {
+                    id: m["id"].as_str()?.into(),
+                    name: m["displayName"].as_str()?.into(),
+                    efforts: strings(&m["supportedReasoningEfforts"], "reasoningEffort"),
+                })
+            })
             .collect();
-        let model = models.iter().find(|m| m.id == using).map_or(using, |m| m.name.clone());
-        Ok(Self { wire, thread: id, models, model, turn: Arc::default() })
+        let model = models.iter().find(|m| m.id == using).map_or(using.clone(), |m| m.name.clone());
+        // An assistant on a desktop is worth more quick than thorough.
+        let effort = start.effort.clone().filter(|e| models.iter().any(|m| m.id == using && m.efforts.contains(e)));
+        let effort = effort.unwrap_or_else(|| "low".into());
+        Ok(Self { wire, thread: id, models, model, effort, turn: Arc::default() })
     }
 
     fn work(&mut self, message: &str, hub: &Hub) -> Result<String> {
@@ -112,7 +122,7 @@ impl Codex {
         };
         let begun = self.wire.call(
             "turn/start",
-            json!({"threadId": self.thread, "effort": "low", "input": [{"type": "text", "text": message}]}),
+            json!({"threadId": self.thread, "effort": self.effort, "input": [{"type": "text", "text": message}]}),
             None,
             |wire, line| turn.hear(wire, line),
         )?;

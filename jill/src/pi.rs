@@ -9,6 +9,8 @@ use anyhow::{Result, bail};
 use serde_json::{Value, json};
 use std::process::Command;
 
+const LEVELS: [&str; 5] = ["off", "low", "medium", "high", "xhigh"];
+
 pub struct Pi {
     wire: Wire,
     models: Vec<Model>,
@@ -31,6 +33,9 @@ impl Pi {
         if let Some(model) = &start.model {
             command.args(["--model", model]);
         }
+        if let Some(effort) = &start.effort {
+            command.args(["--thinking", effort]);
+        }
         let wire = Wire::start(start.agent.name, command, &start.folder)?;
         let ask = |what: &str| -> Result<Value> {
             wire.send(&json!({"id": what, "type": what}))?;
@@ -50,6 +55,7 @@ impl Pi {
                 Some(Model {
                     id: format!("{}/{id}", m["provider"].as_str()?),
                     name: m["name"].as_str().unwrap_or(id).into(),
+                    efforts: if m["reasoning"] == true { LEVELS.map(Into::into).into() } else { vec![] },
                 })
             })
             .collect();

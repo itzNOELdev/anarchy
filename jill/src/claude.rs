@@ -3,7 +3,7 @@
 //! here, so it has no way to act that does not pass the hub.
 
 use crate::hub::Hub;
-use crate::minds::{Mind, Model, Start};
+use crate::minds::{Mind, Model, Start, strings};
 use crate::own::{Edits, ONLY_JILL};
 use crate::wire::{START, Wire};
 use crate::{rules, tools};
@@ -54,6 +54,9 @@ impl Claude {
         if let Some(model) = &start.model {
             command.args(["--model", model]);
         }
+        if let Some(effort) = &start.effort {
+            command.args(["--effort", effort]);
+        }
         let wire = Wire::start("Claude Code", command, &start.folder)?;
         wire.send(&json!({"type": "control_request", "request_id": "start", "request": {"subtype": "initialize"}}))?;
         let offers = loop {
@@ -71,7 +74,11 @@ impl Claude {
             }
             // The default is one of the others, under another name.
             if id != "default" {
-                models.push(Model { id, name: text("displayName") });
+                models.push(Model {
+                    id,
+                    name: text("displayName"),
+                    efforts: strings(&offer["supportedEffortLevels"], ""),
+                });
             }
         }
         Ok(Self { wire, models, model })

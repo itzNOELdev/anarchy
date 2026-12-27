@@ -35,6 +35,14 @@ pub const AGENTS: &[Agent] = &[
 pub struct Model {
     pub id: String,
     pub name: String,
+    /// How hard it can be told to think, least first.
+    pub efforts: Vec<String>,
+}
+
+/// The strings in a list, or in one key of the objects in it.
+pub fn strings(list: &Value, key: &str) -> Vec<String> {
+    let list = list.as_array().into_iter().flatten();
+    list.filter_map(|v| v.as_str().or(v[key].as_str())).map(Into::into).collect()
 }
 
 /// One conversation with an agent.
@@ -57,6 +65,8 @@ pub struct Start<'a> {
     /// How to start Jill's tools: command, args and env.
     pub tools: &'a Value,
     pub model: Option<String>,
+    /// How hard to think. An agent that does not offer it goes by its own.
+    pub effort: Option<String>,
     pub home: &'a Path,
 }
 
@@ -90,14 +100,22 @@ impl Agent {
     }
 }
 
-pub fn start(agent: &'static Agent, hub: &Hub, tools: &Value, model: Option<String>) -> Result<Box<dyn Mind>> {
+/// Starts an agent with the model and effort the user chose for it.
+pub fn start(agent: &'static Agent, hub: &Hub, tools: &Value) -> Result<Box<dyn Mind>> {
     let folder = hub.root.join("agent").join(agent.id);
     std::fs::create_dir_all(&folder)?;
     let mut tools = tools.clone();
     if !agent.own.is_empty() {
         tools["env"]["JILL_OWN"] = "1".into();
     }
-    let start = Start { agent, folder, tools: &tools, model, home: &hub.home };
+    let start = Start {
+        agent,
+        folder,
+        tools: &tools,
+        model: chosen_for(&hub.home, "models", agent),
+        effort: chosen_for(&hub.home, "efforts", agent),
+        home: &hub.home,
+    };
     Ok(match agent.id {
         "claude" => Box::new(Claude::start(&start)?),
         "codex" => Box::new(Codex::start(&start)?),
@@ -127,23 +145,35 @@ pub fn chosen(home: &Path) -> Option<&'static Agent> {
         .find_map(|id| agent(id).filter(|a| a.installed()))
 }
 
-/// The model the user picked for an agent. Without one, the agent uses its own.
-pub fn chosen_model(home: &Path, agent: &Agent) -> Option<String> {
-    read_json(&choice_file(home))["models"][agent.id].as_str().map(str::to_owned)
+/// What the user picked for an agent out of its "models" or "efforts". Without
+/// a pick, the agent uses its own.
+fn chosen_for(home: &Path, what: &str, agent: &Agent) -> Option<String> {
+    read_json(&choice_file(home))[what][agent.id].as_str().map(str::to_owned)
 }
 
-pub fn choose(home: &Path, agent: &Agent, model: Option<&str>) -> Result<()> {
+pub fn chosen_effort(home: &Path, agent: &Agent) -> String {
+    chosen_for(home, "efforts", agent).unwrap_or_default()
+}
+
+/// Saves the agent and, where given, its model and effort. An empty one goes
+/// back to the agent's own.
+pub fn choose(home: &Path, agent: &Agent, model: Option<&str>, effort: Option<&str>) -> Result<()> {
     let path = choice_file(home);
     let mut choice = read_json(&path);
     if !choice.is_object() {
         choice = json!({});
     }
     choice["agent"] = agent.id.into();
-    if let Some(model) = model {
-        if !choice["models"].is_object() {
-            choice["models"] = json!({});
+    for (what, pick) in [("models", model), ("efforts", effort)] {
+        let Some(pick) = pick else { continue };
+        if !choice[what].is_object() {
+            choice[what] = json!({});
         }
-        choice["models"][agent.id] = model.into();
+        if pick.is_empty() {
+            choice[what].as_object_mut().unwrap().remove(agent.id);
+        } else {
+            choice[what][agent.id] = pick.into();
+        }
     }
     std::fs::create_dir_all(path.parent().context("no folder")?)?;
     crate::undo::write_whole(&path, format!("{}\n", serde_json::to_string_pretty(&choice)?).as_bytes())
@@ -167,7 +197,8 @@ fn models_file(root: &Path, agent: &Agent) -> PathBuf {
 pub fn keep_models(root: &Path, agent: &Agent, offers: Result<(&[Model], String)>) {
     let kept = match offers {
         Ok((models, using)) => {
-            let models: Vec<Value> = models.iter().map(|m| json!({"id": m.id, "name": m.name})).collect();
+            let models: Vec<Value> =
+                models.iter().map(|m| json!({"id": m.id, "name": m.name, "efforts": m.efforts})).collect();
             json!({"made": now(), "models": models, "using": using})
         }
         Err(e) => json!({"made": 0, "models": [], "trouble": format!("{e:#}")}),
@@ -200,7 +231,7 @@ pub fn offers(hub: &Hub) -> Value {
             let kept = read_json(&models_file(&hub.root, a));
             json!({
                 "id": a.id, "name": a.name, "models": kept["models"], "trouble": kept["trouble"],
-                "model": chosen_model(&hub.home, a), "using": kept["using"], "known": !kept.is_null(),
+                "model": chosen_for(&hub.home, "models", a), "effort": chosen_effort(&hub.home, a), "using": kept["using"], "known": !kept.is_null(),
             })
         })
         .collect();
@@ -210,7 +241,7 @@ pub fn offers(hub: &Hub) -> Value {
 /// Asks the agents whose models are not known, all at once, telling the card as
 /// each one answers.
 pub fn look(hub: &Hub, tools: &Value) {
-    hub.tell_all(&offers(hub));
+    hub.tell_card(&offers(hub));
     let Ok(_one) = LOOKING.try_lock() else { return };
     std::thread::scope(|threads| {
         for agent in AGENTS.iter().filter(|a| a.installed()) {
@@ -219,13 +250,13 @@ pub fn look(hub: &Hub, tools: &Value) {
                 continue;
             }
             threads.spawn(move || {
-                let mind = start(agent, hub, tools, chosen_model(&hub.home, agent));
+                let mind = start(agent, hub, tools);
                 keep_models(
                     &hub.root,
                     agent,
                     mind.as_ref().map(|m| (m.models(), m.model())).map_err(|e| anyhow::anyhow!("{e:#}")),
                 );
-                hub.tell_all(&offers(hub));
+                hub.tell_card(&offers(hub));
             });
         }
     });
@@ -240,10 +271,14 @@ mod tests {
         let home = std::env::temp_dir().join(format!("jill-minds-{}", std::process::id()));
         std::fs::create_dir_all(home.join(".config/anarchy")).unwrap();
         std::fs::write(choice_file(&home), r#"{"voice": true}"#).unwrap();
-        choose(&home, agent("codex").unwrap(), Some("small")).unwrap();
-        choose(&home, agent("claude").unwrap(), None).unwrap();
+        choose(&home, agent("codex").unwrap(), Some("small"), Some("high")).unwrap();
+        choose(&home, agent("claude").unwrap(), None, Some("max")).unwrap();
+        choose(&home, agent("claude").unwrap(), None, Some("")).unwrap();
         let kept = read_json(&choice_file(&home));
-        assert_eq!(kept, json!({"voice": true, "agent": "claude", "models": {"codex": "small"}}));
+        assert_eq!(
+            kept,
+            json!({"voice": true, "agent": "claude", "models": {"codex": "small"}, "efforts": {"codex": "high"}})
+        );
         let _ = std::fs::remove_dir_all(home);
     }
 }

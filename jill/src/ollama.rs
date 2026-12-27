@@ -22,6 +22,7 @@ const ANSWER: usize = 6000;
 pub struct Ollama {
     models: Vec<Model>,
     model: String,
+    think: bool,
     talk: Vec<Value>,
     /// The answer under way, which stopping cuts off.
     line: Arc<Mutex<Option<TcpStream>>>,
@@ -55,6 +56,14 @@ fn request(method: &str, path: &str, body: &str) -> Result<BufReader<TcpStream>>
     Ok(answer)
 }
 
+/// A model that can think first is given the choice. Most take only yes or no.
+fn thinks(model: &str) -> Vec<String> {
+    let said = request("POST", "/api/show", &json!({"model": model}).to_string());
+    let said: Value = said.ok().and_then(|r| serde_json::from_reader(r).ok()).unwrap_or_default();
+    let can = said["capabilities"].as_array().is_some_and(|all| all.iter().any(|c| c == "thinking"));
+    if can { vec!["off".into(), "on".into()] } else { vec![] }
+}
+
 impl Ollama {
     pub fn start(start: &Start) -> Result<Self> {
         let all: Value = serde_json::from_reader(request("GET", "/api/tags", "")?)?;
@@ -63,18 +72,20 @@ impl Ollama {
             .into_iter()
             .flatten()
             .filter_map(|m| m["name"].as_str())
-            .map(|name| Model { id: name.into(), name: name.into() })
+            .map(|name| Model { id: name.into(), name: name.into(), efforts: thinks(name) })
             .collect();
         let first = models.first().context("Ollama has no models yet. Download one first")?.id.clone();
         let model = start.model.clone().filter(|m| models.iter().any(|o| o.id == *m)).unwrap_or(first);
+        let think =
+            start.effort.as_deref() == Some("on") && models.iter().any(|m| m.id == model && !m.efforts.is_empty());
         let talk = vec![json!({"role": "system", "content": include_str!("jill.md")})];
-        Ok(Self { models, model, talk, line: Arc::default() })
+        Ok(Self { models, model, think, talk, line: Arc::default() })
     }
 
     /// One answer from the model: its words, as they come, and the tools it calls.
     fn answer(&self, tools: &Value, hub: &Hub) -> Result<Value> {
         let body = json!({
-            "model": self.model, "messages": self.talk, "tools": tools, "stream": true, "think": false,
+            "model": self.model, "messages": self.talk, "tools": tools, "stream": true, "think": self.think,
             "options": {"num_ctx": ROOM},
         });
         let answer = request("POST", "/api/chat", &body.to_string())?;

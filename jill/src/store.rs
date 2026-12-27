@@ -2,6 +2,7 @@
 
 use anyhow::{Context, Result, bail};
 use rusqlite::{Connection, OptionalExtension, params};
+use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -40,8 +41,11 @@ CREATE TRIGGER IF NOT EXISTS log_stay BEFORE DELETE ON log BEGIN SELECT RAISE(AB
 const HISTORY: &str = "
 CREATE TABLE IF NOT EXISTS tasks (
   id INTEGER PRIMARY KEY, made INTEGER NOT NULL, agent TEXT NOT NULL, asked TEXT NOT NULL,
-  ended TEXT NOT NULL DEFAULT 'running', answer TEXT NOT NULL DEFAULT ''
+  ended TEXT NOT NULL DEFAULT 'running', answer TEXT NOT NULL DEFAULT '',
+  -- The conversation, by its first task, and the request as the card showed it.
+  chat INTEGER NOT NULL, turn TEXT
 );
+CREATE INDEX IF NOT EXISTS tasks_chat ON tasks(chat);
 CREATE TABLE IF NOT EXISTS actions (
   task INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE, made INTEGER NOT NULL,
   what TEXT NOT NULL, level TEXT NOT NULL, answer TEXT NOT NULL, result TEXT NOT NULL
@@ -295,14 +299,49 @@ pub struct History {
 impl History {
     pub fn open(root: &Path, days: i64) -> Result<Self> {
         let db = open(&root.join("history.db"), HISTORY)?;
-        db.execute("DELETE FROM tasks WHERE made < ?1", [now() - days * DAY])?;
+        // A conversation leaves as a whole, once nothing in it is recent.
+        db.execute(
+            "DELETE FROM tasks WHERE chat IN (SELECT chat FROM tasks GROUP BY chat HAVING max(made) < ?1)",
+            [now() - days * DAY],
+        )?;
         db.execute("UPDATE tasks SET ended = 'interrupted' WHERE ended = 'running'", [])?;
         Ok(Self { db })
     }
 
-    pub fn start(&self, agent: &str, asked: &str) -> Result<i64> {
-        self.db.execute("INSERT INTO tasks (made, agent, asked) VALUES (?1, ?2, ?3)", params![now(), agent, asked])?;
+    /// Begins a task in a conversation, or in a new one, which takes its number.
+    pub fn start(&self, agent: &str, asked: &str, chat: Option<i64>) -> Result<i64> {
+        self.db.execute(
+            "INSERT INTO tasks (made, agent, asked, chat) VALUES (?1, ?2, ?3, coalesce(?4, (SELECT coalesce(max(id), 0) + 1 FROM tasks)))",
+            params![now(), agent, asked, chat],
+        )?;
         Ok(self.db.last_insert_rowid())
+    }
+
+    /// The conversations, latest first, each with what was asked in it.
+    pub fn chats(&self) -> Result<Vec<Value>> {
+        let mut read = self.db.prepare(
+            "SELECT chat, max(made), count(*), substr(group_concat(asked, char(10) ORDER BY id), 1, 2000) FROM tasks GROUP BY chat ORDER BY max(made) DESC, chat DESC LIMIT 500",
+        )?;
+        let rows = read.query_map([], |r| {
+            Ok(json!({"id": r.get::<_, i64>(0)?, "made": r.get::<_, i64>(1)?, "turns": r.get::<_, i64>(2)?, "asked": r.get::<_, String>(3)?}))
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The last requests of a conversation, as the card showed them.
+    pub fn turns(&self, chat: i64, most: usize) -> Result<Vec<Value>> {
+        let mut read =
+            self.db.prepare("SELECT turn, asked, answer FROM tasks WHERE chat = ?1 ORDER BY id DESC LIMIT ?2")?;
+        let rows = read.query_map(params![chat, most as i64], |r| {
+            let turn: Option<String> = r.get(0)?;
+            let (asked, said): (String, String) = (r.get(1)?, r.get(2)?);
+            // One that was cut off never got as far as saving its turn.
+            let turn = turn.and_then(|t| serde_json::from_str(&t).ok());
+            Ok(turn.unwrap_or_else(|| json!({"asked": asked, "steps": [], "said": said, "note": ""})))
+        })?;
+        let mut turns: Vec<Value> = rows.collect::<rusqlite::Result<_>>()?;
+        turns.reverse();
+        Ok(turns)
     }
 
     pub fn action(&self, task: i64, what: &str, level: &str, answer: &str, result: &str) -> Result<()> {
@@ -313,8 +352,11 @@ impl History {
         Ok(())
     }
 
-    pub fn end(&self, task: i64, how: &str, answer: &str) -> Result<()> {
-        self.db.execute("UPDATE tasks SET ended = ?2, answer = ?3 WHERE id = ?1", params![task, how, answer])?;
+    pub fn end(&self, task: i64, how: &str, answer: &str, turn: Option<Value>) -> Result<()> {
+        self.db.execute(
+            "UPDATE tasks SET ended = ?2, answer = ?3, turn = ?4 WHERE id = ?1",
+            params![task, how, answer, turn.map(|t| t.to_string())],
+        )?;
         Ok(())
     }
 }
@@ -369,6 +411,25 @@ mod tests {
             assert!(bytes.windows(9).any(|w| w == b"Something"));
         }
         assert!(Memory::open(dir.path()).unwrap().forget(second).is_err());
+    }
+
+    #[test]
+    fn a_conversation_comes_back_whole_and_leaves_whole() {
+        let dir = tempfile::tempdir().unwrap();
+        let history = History::open(dir.path(), 90).unwrap();
+        let first = history.start("claude", "one", None).unwrap();
+        history.end(first, "done", "1", Some(json!({"asked": "one", "steps": [], "said": "1", "note": "n"}))).unwrap();
+        let other = history.start("claude", "else", None).unwrap();
+        let second = history.start("codex", "two", Some(first)).unwrap();
+        let chats = history.chats().unwrap();
+        assert_eq!(chats.iter().map(|c| c["id"].as_i64().unwrap()).collect::<Vec<_>>(), [other, first]);
+        assert_eq!(chats[1]["asked"], "one\ntwo");
+        let turns = history.turns(first, 40).unwrap();
+        assert_eq!((&turns[0]["note"], &turns[1]["asked"]), (&json!("n"), &json!("two")));
+        // Its start is old and its end is not, so all of it stays.
+        history.db.execute("UPDATE tasks SET made = 0 WHERE id <> ?1", [second]).unwrap();
+        let left = History::open(dir.path(), 90).unwrap().chats().unwrap();
+        assert_eq!((left.len(), &left[0]["turns"]), (1, &json!(2)));
     }
 
     #[test]

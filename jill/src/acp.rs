@@ -3,7 +3,7 @@
 //! reads something Jill may read, or the user opened their file tools.
 
 use crate::hub::Hub;
-use crate::minds::{Mind, Model, Start, short};
+use crate::minds::{Mind, Model, Start, short, strings};
 use crate::own::{Edits, ONLY_JILL};
 use crate::wire::{START, Wire};
 use crate::{rules, tools};
@@ -66,7 +66,7 @@ impl Acp {
         let session = wire.call("session/new", json!({"cwd": start.folder, "mcpServers": [server]}), START, quiet)?;
         let id = session["sessionId"].as_str().context("it did not start a conversation")?.to_owned();
 
-        let options = session["configOptions"].as_array().cloned().unwrap_or_default();
+        let mut options = session["configOptions"].as_array().cloned().unwrap_or_default();
         let option = |name: &str| options.iter().find(|o| o["id"] == name);
         if option("mode").is_some_and(|m| m["currentValue"] != "default") && start.agent.id == "agy" {
             // A mode the user prefers may approve things by itself.
@@ -77,29 +77,42 @@ impl Acp {
                 quiet,
             )?;
         }
-        if start.agent.id == "agy" && option("thought_level").is_some() {
-            // An assistant on a desktop is worth more quick than thorough.
-            let quick = json!({"sessionId": id, "configId": "thought_level", "value": "low"});
-            wire.call("session/set_config_option", quick, START, quiet)?;
-        }
         let offer = option("model").cloned().unwrap_or_default();
-        let models: Vec<Model> = offer["options"]
+        let mut models: Vec<Model> = offer["options"]
             .as_array()
             .into_iter()
             .flatten()
-            .filter_map(|m| Some(Model { id: m["value"].as_str()?.into(), name: m["name"].as_str()?.into() }))
+            .filter_map(|m| {
+                Some(Model { id: m["value"].as_str()?.into(), name: m["name"].as_str()?.into(), efforts: vec![] })
+            })
             .collect();
         let mut using = offer["currentValue"].as_str().unwrap_or_default().to_owned();
         if let Some(model) = &start.model
             && *model != using
         {
+            let set = json!({"sessionId": id, "configId": "model", "value": model});
+            let mut now = wire.call("session/set_config_option", set, START, quiet)?;
+            if let Value::Array(now) = now["configOptions"].take() {
+                options = now;
+            }
+            using = model.clone();
+        }
+        // The levels are those of the model in use, which is the last thing said.
+        let effort = options.iter().find(|o| o["category"] == "thought_level").cloned().unwrap_or_default();
+        let efforts = strings(&effort["options"], "value");
+        // An assistant on a desktop is worth more quick than thorough.
+        let level = start.effort.clone().or_else(|| (start.agent.id == "agy").then(|| "low".into()));
+        if let Some(level) = level.filter(|l| efforts.contains(l)) {
             wire.call(
                 "session/set_config_option",
-                json!({"sessionId": id, "configId": "model", "value": model}),
+                json!({"sessionId": id, "configId": effort["id"], "value": level}),
                 START,
                 quiet,
             )?;
-            using = model.clone();
+        }
+        for model in &mut models {
+            // Its own "default" is what no choice means already.
+            model.efforts = efforts.iter().filter(|e| *e != "default").cloned().collect();
         }
         let model = models.iter().find(|m| m.id == using).map_or(using, |m| short(&m.name).to_owned());
         Ok(Self { wire, session: id, models, model })

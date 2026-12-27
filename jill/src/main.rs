@@ -135,12 +135,12 @@ fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
         }
         let result = (|| {
             let Some(agent) = agent else {
-                hub.tell_all(&json!({"type": "pick"}));
+                hub.tell_card(&json!({"type": "pick"}));
                 bail!("Choose who I think with first, and then ask me again.");
             };
             let mut story = String::new();
             if mind.is_none() {
-                let started = minds::start(agent, hub, server, minds::chosen_model(&hub.home, agent));
+                let started = minds::start(agent, hub, server);
                 minds::keep_models(
                     &hub.root,
                     agent,
@@ -249,24 +249,40 @@ fn serve(hub: &Arc<Hub>, stream: UnixStream, token: &str, server: &Value) {
                 let (said, failed) = answer.map_or_else(|e| (format!("{e:#}"), true), |said| (said, false));
                 let _ = writeln!(&out, "{}", json!({"text": said, "failed": failed}));
             }
-            Some("watch") if joined.is_none() => joined = out.try_clone().ok().map(|out| hub.join(out, shell)),
+            Some("watch") if joined.is_none() => {
+                joined = out.try_clone().ok().map(|out| hub.join(out, shell));
+                if shell {
+                    // Known before its list opens, or the list would fill in while it does.
+                    hub.tell_card(&minds::offers(hub));
+                }
+            }
             Some("ask") if !text("text").is_empty() => hub.ask(text("text")),
             Some("stop") => hub.stop(),
             Some("answer") if shell => hub.answer(message["id"].as_u64().unwrap_or(0), &text("choice")),
             Some("undo") if shell => hub.undo_from_card(),
             Some("new") if shell => hub.fresh(),
+            Some("chats") if shell => match hub.chats() {
+                Ok(chats) => hub.tell_card(&chats),
+                Err(e) => eprintln!("jill: couldn't read the history: {e:#}"),
+            },
+            Some("open") if shell => {
+                if let Err(e) = hub.open_chat(message["id"].as_i64().unwrap_or_default()) {
+                    eprintln!("jill: {e:#}");
+                }
+            }
             Some("minds") if shell => {
                 let (hub, server) = (hub.clone(), server.clone());
                 std::thread::spawn(move || minds::look(&hub, &server));
             }
             Some("think") if shell => {
                 if let Some(agent) = minds::agent(&text("agent")).filter(|a| a.installed()) {
-                    let model = text("model");
-                    if let Err(e) = minds::choose(&hub.home, agent, (!model.is_empty()).then_some(&model)) {
+                    let (model, effort) = (message["model"].as_str(), message["effort"].as_str());
+                    if let Err(e) = minds::choose(&hub.home, agent, model, effort) {
                         eprintln!("jill: couldn't save the choice: {e:#}");
                     }
-                    hub.change_mind(agent.id, &minds::model_name(&hub.root, agent, &model));
-                    hub.tell_all(&minds::offers(hub));
+                    let mind = minds::model_name(&hub.root, agent, model.unwrap_or_default());
+                    hub.change_mind(agent.id, &mind, &minds::chosen_effort(&hub.home, agent));
+                    hub.tell_card(&minds::offers(hub));
                 }
             }
             Some("forget") if shell => {

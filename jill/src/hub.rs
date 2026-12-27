@@ -44,6 +44,7 @@ struct Client {
 
 struct Task {
     id: i64,
+    chat: i64,
     request: String,
     /// The user said yes to changes for the rest of this task.
     allowed: bool,
@@ -71,8 +72,11 @@ struct State {
     quiet_since: Option<Instant>,
     /// The agent and model she thinks with, as the card names them.
     mind: String,
-    /// The agent she thinks with, by its id.
+    /// The agent she thinks with, by its id, and how hard it was told to think.
     agent: String,
+    effort: String,
+    /// The conversation on the card, by the number of its first task.
+    chat: Option<i64>,
 }
 
 impl State {
@@ -85,11 +89,18 @@ impl State {
     /// Moves the last request into the conversation behind the next one.
     fn turn_page(&mut self) {
         if let Some(view) = self.view.take() {
-            self.earlier.push(json!({"asked": view.asked, "steps": view.steps, "said": view.said, "note": view.note}));
+            self.earlier.push(view.turn());
             if self.earlier.len() > TURNS {
                 self.earlier.remove(0);
             }
         }
+    }
+
+    /// The view, while it is the running task's. The user may have opened another
+    /// conversation, which a task that is still stopping must leave alone.
+    fn live(&mut self) -> Option<&mut View> {
+        let ours = self.task.as_ref().is_none_or(|t| Some(t.chat) == self.chat);
+        self.view.as_mut().filter(|_| ours)
     }
 
     /// The view as it is now, with the agent's name on it.
@@ -97,6 +108,8 @@ impl State {
         let mut view = self.view.as_ref().map_or_else(|| json!({"type": "view", "mood": "hello"}), View::json);
         view["mind"] = self.mind.as_str().into();
         view["agent"] = self.agent.as_str().into();
+        view["effort"] = self.effort.as_str().into();
+        view["chat"] = self.chat.into();
         view
     }
 }
@@ -118,6 +131,11 @@ struct View {
 }
 
 impl View {
+    /// What is kept of it once it is over.
+    fn turn(&self) -> Value {
+        json!({"asked": self.asked, "steps": self.steps, "said": self.said, "note": self.note})
+    }
+
     fn json(&self) -> Value {
         json!({"type": "view", "mood": self.mood, "asked": self.asked, "steps": self.steps, "question": self.question, "said": self.said, "note": self.note, "undo": self.undo})
     }
@@ -181,13 +199,15 @@ impl Hub {
     pub fn new(home: PathBuf, root: PathBuf, requests: mpsc::Sender<Request>) -> Result<Self> {
         let mind = std::fs::read_to_string(root.join("agent/mind"))
             .unwrap_or_else(|_| crate::minds::chosen(&home).map_or_else(String::new, |a| a.name.into()));
-        let agent = crate::minds::chosen(&home).map_or_else(String::new, |a| a.id.into());
+        let (agent, effort) = crate::minds::chosen(&home)
+            .map(|a| (a.id.to_owned(), crate::minds::chosen_effort(&home, a)))
+            .unwrap_or_default();
         Ok(Self {
             memory: Mutex::new(Memory::open(&root)?),
             history: Mutex::new(History::open(&root, 90)?),
             home,
             root,
-            state: Mutex::new(State { quiet_since: Some(Instant::now()), mind, agent, ..State::default() }),
+            state: Mutex::new(State { quiet_since: Some(Instant::now()), mind, agent, effort, ..State::default() }),
             wake: Condvar::new(),
             asking: Mutex::new(()),
             requests,
@@ -238,7 +258,7 @@ impl Hub {
 
     fn change(&self, change: impl FnOnce(&mut View)) {
         let mut state = self.state();
-        if let Some(view) = &mut state.view {
+        if let Some(view) = state.live() {
             change(view);
             Self::tell(&mut state);
         }
@@ -272,17 +292,51 @@ impl Hub {
         state.view = None;
         state.earlier.clear();
         state.undone = None;
+        state.chat = None;
         let earlier = state.conversation();
         Self::send(&mut state, &earlier);
         Self::tell(&mut state);
     }
 
+    /// The user's past conversations, for the card's list.
+    pub fn chats(&self) -> Result<Value> {
+        Ok(json!({"type": "chats", "chats": lock(&self.history).chats()?}))
+    }
+
+    /// Puts a past conversation back on the card, to go on with.
+    pub fn open_chat(&self, chat: i64) -> Result<()> {
+        let mut turns = lock(&self.history).turns(chat, TURNS)?;
+        let last = turns.pop().context("That conversation is gone")?;
+        self.fresh();
+        let mut state = self.state();
+        let text = |key: &str| last[key].as_str().unwrap_or_default().to_owned();
+        state.view = Some(View {
+            mood: "done",
+            asked: text("asked"),
+            steps: last["steps"].as_array().cloned().unwrap_or_default(),
+            question: None,
+            said: text("said"),
+            note: text("note"),
+            undo: false,
+        });
+        state.earlier = turns;
+        state.chat = Some(chat);
+        let earlier = state.conversation();
+        Self::send(&mut state, &earlier);
+        Self::tell(&mut state);
+        Ok(())
+    }
+
     pub fn begin(&self, request: &str, agent: &str) -> Result<i64> {
-        let id = lock(&self.history).start(agent, request)?;
+        let chat = self.state().chat;
+        let id = lock(&self.history).start(agent, request, chat)?;
         let undo = Undo::new(&self.root.join("undo"), id);
         let mut state = self.state();
+        let chat = chat.unwrap_or(id);
+        state.chat = Some(chat);
         state.task = Some(Task {
             id,
+            chat,
             request: request.to_owned(),
             allowed: false,
             stopped: false,
@@ -312,6 +366,7 @@ impl Hub {
     pub fn end(&self, result: Result<String>) {
         let mut state = self.state();
         let Some(task) = state.task.take() else { return };
+        let ours = Some(task.chat) == state.chat;
         let failed = state.view.as_ref().map_or(0, |v| v.steps.iter().filter(|s| s["state"] == "failed").count());
         let (mood, how, said) = match result {
             _ if task.stopped => ("stopped", "stopped", String::from("Stopped.")),
@@ -333,7 +388,7 @@ impl Hub {
         if can_undo {
             state.last_undo = Some((task.id, task.request.clone()));
         }
-        if let Some(view) = &mut state.view {
+        if let Some(view) = state.view.as_mut().filter(|_| ours) {
             view.mood = mood;
             view.question = None;
             view.said = said.clone();
@@ -349,8 +404,9 @@ impl Hub {
         if state.clients.is_empty() {
             state.quiet_since = Some(Instant::now());
         }
+        let turn = state.view.as_ref().filter(|_| ours).map(View::turn);
         drop(state);
-        if let Err(e) = lock(&self.history).end(task.id, how, &said) {
+        if let Err(e) = lock(&self.history).end(task.id, how, &said, turn) {
             eprintln!("jill: couldn't save the history: {e:#}");
         }
         undo::trim(&self.root.join("undo"));
@@ -410,15 +466,22 @@ impl Hub {
 
     /// Has the next request start with whatever agent and model are chosen by
     /// then. One that is running finishes with its own.
-    pub fn change_mind(&self, agent: &str, mind: &str) {
+    pub fn change_mind(&self, agent: &str, mind: &str, effort: &str) {
         let _ = self.requests.send(Request::Fresh);
-        self.state().agent = agent.to_owned();
-        self.thinks_with(mind);
+        {
+            let mut state = self.state();
+            state.agent = agent.to_owned();
+            state.effort = effort.to_owned();
+            state.mind = mind.to_owned();
+            let _ = std::fs::write(self.root.join("agent/mind"), mind);
+            Self::tell(&mut state);
+        }
     }
 
-    /// Sends something that is not the view to everyone.
-    pub fn tell_all(&self, message: &Value) {
-        Self::send(&mut self.state(), message);
+    /// Sends something only the card may have.
+    pub fn tell_card(&self, message: &Value) {
+        let line = format!("{message}\n");
+        self.state().clients.retain(|_, c| !c.card || c.out.write_all(line.as_bytes()).is_ok());
     }
 
     /// The conversation so far, for an agent that was not there for it.
@@ -712,6 +775,22 @@ impl Hub {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stopping_task_leaves_an_opened_conversation_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let hub = Hub::new(dir.path().into(), dir.path().into(), mpsc::channel().0).unwrap();
+        let first = hub.begin("one", "claude").unwrap();
+        hub.end(Ok("1".into()));
+        hub.fresh();
+        hub.begin("two", "claude").unwrap();
+        hub.open_chat(first).unwrap();
+        hub.say("late words");
+        hub.end(Ok("2".into()));
+        let shown = hub.state().shown();
+        assert_eq!((&shown["asked"], &shown["said"], &shown["mood"]), (&json!("one"), &json!("1"), &json!("done")));
+        assert_eq!(hub.begin("three", "codex").map(|_| hub.story()).unwrap(), "User: one\nJill: 1\n");
+    }
 
     #[test]
     fn a_conversation_keeps_its_turns_until_a_new_one() {
