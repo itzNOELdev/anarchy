@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>DuckStation</title>
-  <desc>A blocky duck folded from paper in orange.</desc>
-  <path d="M206 392H250V430H280V448H206ZM284 392H328V430H358V448H284Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
-  <path d="M206 392H250V430H280V448H206ZM284 392H328V430H358V448H284Z" fill-rule="evenodd" fill="{{ icon_ink }}"/>
-  <path d="M96 172L150 146L176 214L240 190V96L300 58L384 90V196L350 222V330L284 404L176 372L112 300Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <path d="M96 172L150 146L176 214L240 190V96L300 58L384 90V196L350 222V330L284 404L176 372L112 300Z" fill-rule="evenodd" fill="{{ icon_orange }}"/>
-  <path d="M240 96L320 122V226L240 190ZM176 214L240 190L320 226L284 404L176 372L112 300Z" fill-rule="evenodd" fill="{{ icon_shadow }}" opacity=".2"/>
-  <path d="M240 96L300 58L384 90L320 122Z" fill-rule="evenodd" fill="{{ icon_paper }}" opacity=".45"/>
-  <path d="M340 142L452 164L444 204L340 206Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-  <path d="M340 142L452 164L444 204L340 206Z" fill-rule="evenodd" fill="{{ icon_red }}"/>
-  <rect x="338" y="114" width="26" height="28" rx="3" fill="{{ icon_contrast }}"/>
+  <desc>A duck folded from paper in orange, its beak and feet in red.</desc>
+  <path d="M170 378H212V424H250V448H170ZM288 372H330V420H370V446H288Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
+  <path d="M170 378H212V424H250V448H170ZM288 372H330V420H370V446H288Z" fill-rule="evenodd" fill="{{ icon_red }}"/>
+  <path d="M84 116L138 72L166 116V190L232 176V96L314 56L404 98V216L364 254V336L276 402L150 378L84 300Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <path d="M84 116L138 72L166 116V190L232 176V96L314 56L404 98V216L364 254V336L276 402L150 378L84 300Z" fill-rule="evenodd" fill="{{ icon_orange }}"/>
+  <path d="M84 116V300L150 378L276 402L254 280L166 190ZM232 96L322 138V246L254 280L232 262Z" fill-rule="evenodd" fill="{{ icon_red }}" opacity=".4"/>
+  <path d="M314 56L404 98L322 138L232 96Z" fill-rule="evenodd" fill="{{ icon_paper }}" opacity=".4"/>
+  <path d="M322 174L386 160L456 196L386 240L322 226Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
+  <path d="M322 174L386 160L456 196L386 240L322 226Z" fill-rule="evenodd" fill="{{ icon_red }}"/>
+  <rect x="262" y="142" width="24" height="34" rx="4" fill="{{ icon_contrast }}"/>
+  <rect x="362" y="122" width="22" height="32" rx="4" fill="{{ icon_contrast }}"/>
 </svg>

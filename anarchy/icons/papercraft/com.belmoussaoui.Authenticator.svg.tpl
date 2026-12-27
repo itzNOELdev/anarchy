@@ -11,7 +11,7 @@
   <path d="M166 246V158A90 90 0 0 1 346 158V246" fill="none" stroke="{{ icon_ink }}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="256" cy="300" r="148" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <circle cx="256" cy="300" r="148" fill="url(#main)"/>
-  <circle cx="256" cy="300" r="104" fill="{{ icon_contrast }}"/>
+  <circle cx="256" cy="300" r="104" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
   <path d="M256 206V226M256 374V394M162 300H182M330 300H350M190 234L203 247M309 353L322 366M322 234L309 247M203 353L190 366" fill="none" stroke="{{ icon_ink }}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="256" cy="300" r="54" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
   <circle cx="256" cy="300" r="54" fill="{{ icon_paper }}"/>

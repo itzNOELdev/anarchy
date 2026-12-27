@@ -9,8 +9,8 @@
   </defs>
   <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
     <!-- The page; one hard shadow, as Hype's slides. -->
-    <rect x="100" y="76" width="312" height="360" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="100" y="76" width="312" height="360" rx="20" fill="{{ icon_paper }}"/>
+    <rect x="100" y="76" width="312" height="360" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="100" y="76" width="312" height="360" rx="23" fill="{{ icon_paper }}"/>
     <!-- Rounded square behind. -->
     <rect x="218" y="218" width="150" height="150" rx="18" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
     <rect x="218" y="218" width="150" height="150" rx="18" fill="{{ icon_body }}"/>

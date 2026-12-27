@@ -14,10 +14,10 @@
   <rect x="66" y="214" width="380" height="36" rx="12" fill="{{ icon_ink }}"/>
   <rect x="100" y="176" width="312" height="122" rx="40" fill="{{ icon_shadow }}" transform="translate(0 9)"/>
   <rect x="100" y="176" width="312" height="122" rx="40" fill="{{ icon_paper }}"/>
-  <rect x="122" y="198" width="268" height="78" rx="24" fill="{{ icon_contrast }}"/>
-  <path d="M150 262L204 212H240L186 262Z" fill-rule="evenodd" fill="url(#main)" opacity=".8"/>
-  <ellipse cx="220" cy="352" rx="9" ry="13" fill="{{ icon_contrast }}"/>
-  <ellipse cx="292" cy="352" rx="9" ry="13" fill="{{ icon_contrast }}"/>
-  <path d="M196 392Q256 420 316 392" fill="none" stroke="{{ icon_contrast }}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="122" y="198" width="268" height="78" rx="24" fill="{{ icon_on_paper }}"/>
+  <path d="M150 262L204 212H240L186 262Z" fill-rule="evenodd" fill="{{ icon_paper }}" opacity=".6"/>
+  <ellipse cx="220" cy="352" rx="9" ry="13" fill="{{ icon_on_main }}"/>
+  <ellipse cx="292" cy="352" rx="9" ry="13" fill="{{ icon_on_main }}"/>
+  <path d="M196 392Q256 420 316 392" fill="none" stroke="{{ icon_on_main }}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M222 402L234 426L246 407ZM266 407L278 426L290 402Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
 </svg>

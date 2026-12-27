@@ -19,5 +19,5 @@
   <rect x="318" y="100" width="64" height="40" rx="12" fill="{{ icon_orange }}" transform="rotate(40 350 246)"/>
   <path d="M318 364H382L350 424Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 6) rotate(40 350 246)"/>
   <path d="M318 364H382L350 424Z" fill-rule="evenodd" fill="{{ icon_paper }}" transform="rotate(40 350 246)"/>
-  <path d="M337 400H363L350 424Z" fill-rule="evenodd" fill="{{ icon_contrast }}" transform="rotate(40 350 246)"/>
+  <path d="M337 400H363L350 424Z" fill-rule="evenodd" fill="{{ icon_ink }}" transform="rotate(40 350 246)"/>
 </svg>

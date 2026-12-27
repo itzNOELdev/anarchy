@@ -7,7 +7,7 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.168) translate(-256 -256)">
     <path d="M136 222V236A120 120 0 0 0 376 236V222M256 356V420M196 420H316" transform="translate(0 8)" fill="none" stroke="{{ icon_shadow }}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M136 222V236A120 120 0 0 0 376 236V222M256 356V420M196 420H316" fill="none" stroke="{{ icon_mark }}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
     <rect x="190" y="72" width="132" height="220" rx="66" fill="{{ icon_shadow }}" transform="translate(0 8)"/>

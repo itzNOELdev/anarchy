@@ -502,6 +502,22 @@ Nothing in a set is run: only its `*.svg` and `*.svg.tpl` files are read, and te
 
 `anarchy-theme-set-icons` draws the set in use. Drawing never holds up a theme switch: it runs alongside the terminal restarts once the shell has the new palette (and directly when a theme is set headless), so the dock's icons change with it, and `anarchy icons set` runs it straight away. Draws run one at a time under `current/.icons.lock`, and each reads the set and theme once it holds the lock, so the last to run draws what is current; `anarchy icons set` writes `icons.name` under the same lock, and `anarchy icons remove` removes a set and clears a selection of it under that lock too. It renders the templates with `anarchy-theme-set-templates --icons` into a scratch dir and renames each icon over its predecessor in `~/.local/state/anarchy/current/icons/`, so anything reading an icon mid-switch gets the old one or the new one. Each is linked once by name into `$XDG_DATA_HOME/icons/hicolor/scalable/apps/` (`~/.local/share` by default), ahead of the icon the package installs in `/usr/share`; the links never change, so no icon cache needs rebuilding. An icon the user put there themselves is never replaced. An icon the set in use no longer draws is removed with its link, which brings the packaged icon back: after a switch to a set without it, or under a theme whose colors can't be read. Last it writes `current/icons.revision`, which the shell's app library watches: it rescans its icons and adds the revision to those icons' URLs, so the menu and dock redraw them. The dock keeps each icon until its successor has loaded and fades the new one in over the same 250ms as the bar's palette.
 
+### Drawing a Papercraft icon
+
+Papercraft should read as one set, cut from the same few sheets of paper. A new or changed icon keeps to these:
+
+- **The app's own shape comes first.** Simplify its logo until it reads at 48 pixels; don't invent another one.
+- **Three bases.** A logo that is a bold shape by itself stands free. A thin or small mark of one color is cut into a tile or disc of `icon_main`, in `icon_on_main`. A mark of two or more colors lies on a tile or disc of `icon_body`.
+- **One corner.** On the 512 unit canvas a tile is 388 square with a corner of 88, and a window or sheet of paper has a corner of about 28.
+- **One size.** The longest side of the drawing is 76 to 84% of the canvas.
+- **Two or three colors,** plus `icon_orange` or `icon_red` for a small accent when the real icon needs it.
+- **Flat, layered paper.** Each piece has one hard shadow straight below it, 10 units for the base and 6 to 9 for what lies on it. Shapes cut into the main color have none. No gradients but `icon_main` to `icon_main_end`, no blur, and at most two tones on a solid such as a cube.
+- **No fixed black or white.** Dark parts use `icon_ink`, `icon_body` or `icon_on_main`, so they follow the theme; `icon_contrast` is for pupils and other specks.
+- **Neighbors must part.** Use `icon_on_paper` for main-colored shapes on paper, and `icon_mark_on_main` for the highlight where it touches the main color without a shadow between them.
+- **No `clipPath`, masks or filters.** The dock and launcher draw with Qt, which ignores them; cut the path itself.
+
+Look at it in a dark, a light and a monochrome theme (`tokyo-night`, `catppuccin-latte`, `vantablack`) on the theme's own background.
+
 ### Matching apps a set has no icon for
 
 `anarchy icons match on` recolors the packaged icon of every app the set in use doesn't draw. It is experimental and off by default. A set takes part by holding a file named `match-apps`; Papercraft does. The state is the toggle flag `match-icons`, and the apps left alone are listed one desktop ID a line in `~/.config/anarchy/icons-match.skips`. The menu row, Settings, the dock's and launcher's right-click menus and the command all change those two through `anarchy-icons-match`.

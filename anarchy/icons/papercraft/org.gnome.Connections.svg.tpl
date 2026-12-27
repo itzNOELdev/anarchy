@@ -9,18 +9,11 @@
   </defs>
   <circle cx="230" cy="262" r="176" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <circle cx="230" cy="262" r="176" fill="url(#main)"/>
-  <path d="M96 178C132 142 178 150 192 184C200 224 156 236 152 268C148 288 112 280 58 290A176 176 0 0 1 96 178ZM262 246C300 236 350 252 372 280L400 306A176 176 0 0 1 290 426C250 410 232 270 262 246Z" fill-rule="evenodd" fill="{{ icon_shadow }}" opacity=".28"/>
-  <path d="M112 306C176 290 138 384 206 384H286Q336 384 336 330V250" fill="none" stroke="{{ icon_shadow }}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
-  <path d="M112 306C176 290 138 384 206 384H286Q336 384 336 330V250" fill="none" stroke="{{ icon_mark }}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="112" cy="306" r="24" fill="{{ icon_shadow }}" transform="translate(0 5)"/>
-  <circle cx="112" cy="306" r="24" fill="{{ icon_paper }}"/>
-  <circle cx="168" cy="336" r="8" fill="{{ icon_paper }}"/>
-  <circle cx="206" cy="384" r="8" fill="{{ icon_paper }}"/>
-  <circle cx="252" cy="384" r="8" fill="{{ icon_paper }}"/>
-  <circle cx="300" cy="382" r="8" fill="{{ icon_paper }}"/>
-  <circle cx="334" cy="344" r="8" fill="{{ icon_paper }}"/>
-  <rect x="224" y="62" width="230" height="190" rx="26" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="224" y="62" width="230" height="190" rx="26" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
-  <path d="M296 104L388 148L348 164L332 204Z" fill-rule="evenodd" fill="{{ icon_shadow }}" stroke="{{ icon_shadow }}" stroke-width="8" stroke-linejoin="round" transform="translate(0 6)"/>
-  <path d="M296 104L388 148L348 164L332 204Z" fill-rule="evenodd" fill="{{ icon_paper }}" stroke="{{ icon_paper }}" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M96 178C132 142 178 150 192 184C200 224 156 236 152 268C148 288 112 280 58 290A176 176 0 0 1 96 178Z" fill-rule="evenodd" fill="{{ icon_shadow }}" opacity=".28"/>
+  <path d="M130 312C196 296 172 380 236 380H290Q340 380 340 330V250" fill="none" stroke="{{ icon_on_main }}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="126" cy="312" r="30" fill="{{ icon_on_main }}"/>
+  <rect x="226" y="60" width="228" height="188" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="226" y="60" width="228" height="188" rx="28" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+  <path d="M300 102L392 146L352 162L336 202Z" fill-rule="evenodd" fill="{{ icon_shadow }}" stroke="{{ icon_shadow }}" stroke-width="8" stroke-linejoin="round" transform="translate(0 7)"/>
+  <path d="M300 102L392 146L352 162L336 202Z" fill-rule="evenodd" fill="{{ icon_paper }}" stroke="{{ icon_paper }}" stroke-width="8" stroke-linejoin="round"/>
 </svg>

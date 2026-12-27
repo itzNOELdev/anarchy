@@ -1,10 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>Betterbird</title>
-  <desc>A phoenix with its wings raised, in the main color on a paper disc.</desc>
+  <desc>A phoenix with raised wings filling a disc, in the main color.</desc>
+  <defs>
+    <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="{{ icon_main }}"/>
+      <stop offset="1" stop-color="{{ icon_main_end }}"/>
+    </linearGradient>
+  </defs>
   <circle cx="256" cy="250" r="194" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <circle cx="256" cy="250" r="194" fill="{{ icon_paper }}"/>
-  <path d="M236 318C170 306 108 250 98 146C124 172 146 184 168 190C152 160 148 132 154 104C174 156 208 206 246 236C262 250 262 292 236 318Z" fill-rule="evenodd" fill="{{ icon_on_paper }}"/>
-  <path d="M276 318C342 306 404 250 414 146C388 172 366 184 344 190C356 168 362 144 360 118C340 166 312 206 280 232C262 250 254 292 276 318Z" fill-rule="evenodd" fill="{{ icon_on_paper }}"/>
-  <path d="M232 330C208 286 208 226 224 186C236 154 262 138 288 146C312 154 322 170 324 186L294 184C282 186 278 198 284 214C296 250 300 290 280 330C290 356 304 376 326 392C304 396 288 392 276 382C274 404 268 420 256 432C244 420 238 404 236 382C224 392 208 396 186 392C208 376 222 356 232 330Z" fill-rule="evenodd" fill="{{ icon_on_paper }}"/>
-  <circle cx="270" cy="172" r="9" fill="{{ icon_paper }}"/>
+  <circle cx="256" cy="250" r="194" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+  <path d="M78 150C70 300 150 420 256 420C362 420 442 300 434 150C414 214 370 262 316 280C344 206 312 130 246 122C204 118 176 142 168 178L214 172C240 174 246 196 232 222C222 242 212 262 206 282C146 264 98 214 78 150Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+  <path d="M78 150C70 300 150 420 256 420C362 420 442 300 434 150C414 214 370 262 316 280C344 206 312 130 246 122C204 118 176 142 168 178L214 172C240 174 246 196 232 222C222 242 212 262 206 282C146 264 98 214 78 150Z" fill-rule="evenodd" fill="url(#main)"/>
+  <path d="M116 252C140 284 172 304 206 312M396 252C372 284 340 304 306 312M152 322C174 342 200 354 224 358M360 322C338 342 312 354 288 358" fill="none" stroke="{{ icon_body }}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="244" cy="154" r="10" fill="{{ icon_contrast }}"/>
 </svg>

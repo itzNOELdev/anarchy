@@ -9,10 +9,9 @@
   </defs>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
-  <path d="M256 92L394 172V332L256 412L118 332V172ZM256 130L150 191V313L256 374L362 313V191Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-  <path d="M256 92L394 172V332L256 412L118 332V172ZM256 130L150 191V313L256 374L362 313V191Z" fill-rule="evenodd" fill="url(#main)"/>
-  <rect x="168" y="208" width="176" height="88" rx="10" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
-  <rect x="168" y="208" width="176" height="88" rx="10" fill="{{ icon_paper }}"/>
-  <path d="M190 226H206V278H190ZM222 226H238V278H222ZM254 226H270V278H254ZM286 226H302V278H286ZM318 226H330V278H318Z" fill-rule="evenodd" fill="{{ icon_ink }}"/>
-  <path d="M118 172L256 92V130L150 191Z" fill-rule="evenodd" fill="{{ icon_mark }}"/>
+  <path d="M256 92L394 172V332L256 412L118 332V172ZM256 132L152 192V312L256 372L360 312V192Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+  <path d="M256 92L394 172V332L256 412L118 332V172ZM256 132L152 192V312L256 372L360 312V192Z" fill-rule="evenodd" fill="url(#main)"/>
+  <rect x="172" y="208" width="168" height="88" rx="12" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
+  <rect x="172" y="208" width="168" height="88" rx="12" fill="{{ icon_paper }}"/>
+  <path d="M198 230H216V274H198ZM232 230H250V274H232ZM266 230H284V274H266ZM300 230H314V274H300Z" fill-rule="evenodd" fill="{{ icon_on_paper }}"/>
 </svg>

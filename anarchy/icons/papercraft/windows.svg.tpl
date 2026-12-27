@@ -8,7 +8,7 @@
     </linearGradient>
     <path id="logo" d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.229) translate(-256 -256)">
     <g transform="translate(98 98) scale(13.1667)">
       <use href="#logo" fill="{{ icon_shadow }}" transform="translate(0 0.6076)"/>
       <use href="#logo" fill="url(#main)"/>

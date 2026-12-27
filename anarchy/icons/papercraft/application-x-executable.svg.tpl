@@ -7,10 +7,10 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.184) translate(-256 -256)">
     <!-- The window; one hard shadow, as Terminal and Agent. -->
-    <rect x="76" y="92" width="360" height="328" rx="22" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="76" y="92" width="360" height="328" rx="22" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+    <rect x="76" y="92" width="360" height="328" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="76" y="92" width="360" height="328" rx="23" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
     <!-- Titlebar band. -->
     <path d="M77.5 114Q77.5 93.5 98 93.5H414Q434.5 93.5 434.5 114V162H77.5Z" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
     <path d="M77.5 114Q77.5 93.5 98 93.5H414Q434.5 93.5 434.5 114V162H77.5Z" fill="url(#main)"/>

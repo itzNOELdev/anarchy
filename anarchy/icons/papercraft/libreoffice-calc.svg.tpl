@@ -7,10 +7,10 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.168) translate(-256 -256)">
     <!-- The sheet; one hard shadow, as Hype's slides. -->
-    <rect x="72" y="100" width="368" height="312" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="72" y="100" width="368" height="312" rx="20" fill="{{ icon_paper }}"/>
+    <rect x="72" y="100" width="368" height="312" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="72" y="100" width="368" height="312" rx="23" fill="{{ icon_paper }}"/>
     <!-- The header row. -->
     <rect x="96" y="124" width="320" height="48" rx="12" fill="url(#main)"/>
     <rect x="188" y="141" width="64" height="14" rx="7" fill="{{ icon_shadow }}" opacity=".35"/>

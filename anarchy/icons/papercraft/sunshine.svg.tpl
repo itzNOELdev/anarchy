@@ -7,7 +7,7 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.181) translate(-256 -256)">
     <g transform="translate(76 72) scale(1.5) translate(-11.4 -6.8)">
       <g fill="{{ icon_shadow }}" transform="translate(0 5.5)">
         <path d="M118.769 20.712s-63.833 26-74.333 83.833 37.166 91.5 86.333 75.334 70.333-51 81.833-87c0 0-9.333 100.5-96.166 115.5s-118.167-50-82.167-119.834c10-21.5 46.25-58.916 84.5-67.833"/>

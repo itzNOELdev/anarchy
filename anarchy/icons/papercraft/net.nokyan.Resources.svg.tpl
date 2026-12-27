@@ -8,7 +8,7 @@
   <path d="M256 262L346 176" fill="none" stroke="{{ icon_shadow }}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
   <path d="M256 262L346 176" fill="none" stroke="{{ icon_ink }}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="256" cy="262" r="30" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
-  <circle cx="256" cy="262" r="30" fill="{{ icon_contrast }}"/>
+  <circle cx="256" cy="262" r="30" fill="{{ icon_ink }}"/>
   <rect x="104" y="378" width="116" height="18" rx="9" fill="{{ icon_ink }}" opacity=".6"/>
   <circle cx="380" cy="388" r="14" fill="{{ icon_mark }}"/>
   <circle cx="340" cy="388" r="14" fill="{{ icon_mark }}"/>

@@ -7,7 +7,7 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.242) translate(-256 -256)">
     <!-- The logo's own drawing, on its 24 unit square. -->
     <g transform="translate(88 88) scale(14)">
       <!-- Its silhouette, as one hard shadow, as Hype's slides. -->

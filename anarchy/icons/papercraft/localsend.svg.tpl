@@ -7,7 +7,7 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.115) translate(-256 -256)">
     <!-- The sending device; one hard shadow, as Hype's slides. -->
     <rect x="64" y="112" width="168" height="288" rx="24" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <rect x="64" y="112" width="168" height="288" rx="24" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>

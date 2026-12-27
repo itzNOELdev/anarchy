@@ -8,7 +8,7 @@
     </linearGradient>
   </defs>
   <circle cx="256" cy="250" r="194" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <circle cx="256" cy="250" r="194" fill="{{ icon_contrast }}"/>
+  <circle cx="256" cy="250" r="194" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
   <path d="M203 76A182 182 0 0 1 366 105L319 239L289 188Z" fill-rule="evenodd" fill="url(#main)"/>
   <path d="M380 117A182 182 0 0 1 437 272L297 299L326 248Z" fill-rule="evenodd" fill="{{ icon_mark }}"/>
   <path d="M433 291A182 182 0 0 1 327 418L234 310L293 309Z" fill-rule="evenodd" fill="{{ icon_orange }}"/>

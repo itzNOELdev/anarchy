@@ -6,18 +6,15 @@
       <stop stop-color="{{ icon_main }}"/>
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
-    <clipPath id="wallpaper">
-      <rect x="100" y="116" width="312" height="164" rx="14"/>
-    </clipPath>
   </defs>
   <!-- No window around it: Albino is an app of its own, not a terminal one. -->
   <g transform="translate(256 256) scale(1.3) translate(-256 -252)">
     <!-- The wallpaper the colors come from; one hard shadow, as Hype's slides. -->
     <rect x="100" y="116" width="312" height="164" rx="14" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <rect x="100" y="116" width="312" height="164" rx="14" fill="url(#main)"/>
-    <g clip-path="url(#wallpaper)">
+    <g>
       <circle cx="330" cy="176" r="26" fill="{{ icon_paper }}"/>
-      <path d="M100 280V232C152 200 200 204 250 232C300 260 356 256 412 220V280Z" fill="{{ icon_shadow }}" opacity=".35"/>
+      <path d="M100 232C152 200 200 204 250 232C300 260 356 256 412 220V266C412 273.7 405.7 280 398 280H114C106.3 280 100 273.7 100 266V232Z" fill="{{ icon_shadow }}" opacity=".35"/>
     </g>
     <!-- The palette. -->
     <circle cx="138" cy="348" r="34" fill="{{ icon_shadow }}" transform="translate(0 8)"/>

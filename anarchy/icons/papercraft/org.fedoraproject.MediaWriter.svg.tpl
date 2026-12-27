@@ -7,7 +7,7 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.168) translate(-256 -256)">
     <rect x="172" y="330" width="120" height="108" rx="12" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <rect x="172" y="330" width="120" height="108" rx="12" fill="{{ icon_paper }}"/>
     <rect x="194" y="398" width="28" height="18" rx="4" fill="{{ icon_ink }}"/>

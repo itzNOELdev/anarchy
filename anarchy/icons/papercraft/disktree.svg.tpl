@@ -7,10 +7,10 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.184) translate(-256 -256)">
     <!-- The window; one hard shadow, as Hype's slides. -->
-    <rect x="76" y="92" width="360" height="328" rx="22" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="76" y="92" width="360" height="328" rx="22" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+    <rect x="76" y="92" width="360" height="328" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="76" y="92" width="360" height="328" rx="23" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
     <!-- The treemap: one block per folder, sized by what it holds, on an even
          gutter. -->
     <rect x="100" y="116" width="160" height="280" rx="14" fill="url(#main)"/>

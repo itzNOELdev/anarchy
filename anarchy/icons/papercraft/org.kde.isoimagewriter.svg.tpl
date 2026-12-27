@@ -9,8 +9,8 @@
   </defs>
   <rect x="172" y="58" width="168" height="130" rx="12" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
   <rect x="172" y="58" width="168" height="130" rx="12" fill="{{ icon_paper }}"/>
-  <rect x="204" y="92" width="32" height="60" rx="5" fill="{{ icon_contrast }}"/>
-  <rect x="276" y="92" width="32" height="60" rx="5" fill="{{ icon_contrast }}"/>
+  <rect x="204" y="92" width="32" height="60" rx="5" fill="{{ icon_ink }}"/>
+  <rect x="276" y="92" width="32" height="60" rx="5" fill="{{ icon_ink }}"/>
   <rect x="126" y="178" width="260" height="266" rx="30" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="126" y="178" width="260" height="266" rx="30" fill="url(#main)"/>
   <path d="M206 270L256 320L306 270" fill="none" stroke="{{ icon_on_main }}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>

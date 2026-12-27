@@ -10,8 +10,8 @@
   <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="url(#main)"/>
   <path d="M256 204L148 376H364Z" fill="none" stroke="{{ icon_on_main }}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="226" y="290" width="16" height="40" rx="8" fill="{{ icon_contrast }}"/>
-  <rect x="270" y="290" width="16" height="40" rx="8" fill="{{ icon_contrast }}"/>
+  <rect x="226" y="290" width="16" height="40" rx="8" fill="{{ icon_on_main }}"/>
+  <rect x="270" y="290" width="16" height="40" rx="8" fill="{{ icon_on_main }}"/>
   <path d="M211.9 186.4A52 52 0 0 1 300.1 186.4" fill="none" stroke="{{ icon_on_main }}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M178 165.2A92 92 0 0 1 334 165.2" fill="none" stroke="{{ icon_on_main }}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

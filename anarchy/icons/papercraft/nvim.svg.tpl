@@ -7,7 +7,7 @@
       <stop offset="1" stop-color="{{ icon_main }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.134) translate(-256 -256)">
     <!-- The mark's own drawing, on its 602 by 734 canvas. -->
     <g transform="translate(256 256) scale(.52) translate(-300 -363)">
       <!-- One hard shadow, as Hype's slides. -->
@@ -19,10 +19,10 @@
       <!-- The left upright. -->
       <path d="M0 155.5704L155 -1V727L0 572.237919Z" fill="url(#main)"/>
       <!-- The right upright, in the shade of the diagonal. -->
-      <path d="M598.939597 156.982405L442 -1L445.181208 727L600 572.219941Z" fill="{{ icon_mark }}"/>
+      <path d="M598.939597 156.982405L442 -1L445.181208 727L600 572.219941Z" fill="{{ icon_mark_on_main }}"/>
       <path d="M598.939597 156.982405L442 -1L445.181208 727L600 572.219941Z" fill="{{ icon_shadow }}" opacity=".3"/>
       <!-- The diagonal, folding over both, and the shadow it casts on the left. -->
-      <path d="M154.986294 0L558 615.189696L445.224605 728L42 114.172017Z" fill="{{ icon_mark }}"/>
+      <path d="M154.986294 0L558 615.189696L445.224605 728L42 114.172017Z" fill="{{ icon_mark_on_main }}"/>
       <path d="M155 283.83232L154.786754 308L31 124.710606L42.4619486 113Z" fill="{{ icon_shadow }}" opacity=".3"/>
     </g>
   </g>

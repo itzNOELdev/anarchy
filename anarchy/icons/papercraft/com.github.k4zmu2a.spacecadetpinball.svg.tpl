@@ -9,13 +9,9 @@
   </defs>
   <circle cx="256" cy="196" r="146" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <circle cx="256" cy="196" r="146" fill="url(#main)"/>
-  <path d="M118 244A146 146 0 0 0 394 244C340 290 172 290 118 244Z" fill-rule="evenodd" fill="{{ icon_shadow }}" opacity=".3"/>
-  <ellipse cx="206" cy="134" rx="40" ry="28" fill="{{ icon_paper }}" transform="rotate(-35 206 134)"/>
-  <circle cx="308" cy="116" r="12" fill="{{ icon_paper }}" opacity=".8"/>
+  <ellipse cx="206" cy="134" rx="44" ry="30" fill="{{ icon_paper }}" transform="rotate(-35 206 134)"/>
   <path d="M78 330A30 30 0 0 1 104 326L226 398A16 16 0 0 1 212 426L80 384A28 28 0 0 1 78 330Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 9)"/>
   <path d="M78 330A30 30 0 0 1 104 326L226 398A16 16 0 0 1 212 426L80 384A28 28 0 0 1 78 330Z" fill-rule="evenodd" fill="{{ icon_mark }}"/>
   <path d="M434 330A30 30 0 0 0 408 326L286 398A16 16 0 0 0 300 426L432 384A28 28 0 0 0 434 330Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 9)"/>
   <path d="M434 330A30 30 0 0 0 408 326L286 398A16 16 0 0 0 300 426L432 384A28 28 0 0 0 434 330Z" fill-rule="evenodd" fill="{{ icon_mark }}"/>
-  <circle cx="92" cy="356" r="11" fill="{{ icon_paper }}"/>
-  <circle cx="420" cy="356" r="11" fill="{{ icon_paper }}"/>
 </svg>

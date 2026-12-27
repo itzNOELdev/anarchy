@@ -11,7 +11,7 @@
   <circle cx="296" cy="250" r="160" fill="url(#main)"/>
   <path d="M296 250L376 111.4A160 160 0 0 1 446.4 195.3Z" fill="{{ icon_paper }}" opacity=".4"/>
   <circle cx="296" cy="250" r="56" fill="{{ icon_paper }}"/>
-  <circle cx="296" cy="250" r="24" fill="{{ icon_contrast }}"/>
+  <circle cx="296" cy="250" r="24" fill="{{ icon_ink }}"/>
   <rect x="92" y="358" width="88" height="82" rx="8" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
   <rect x="92" y="358" width="88" height="82" rx="8" fill="{{ icon_ink }}"/>
   <path d="M108 394H128V416H108ZM144 394H164V416H144Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>

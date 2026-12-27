@@ -8,7 +8,6 @@
     </linearGradient>
   </defs>
   <path d="M256 54A194 194 0 1 1 164 420L76 440L98 356A194 194 0 0 1 256 54Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <path d="M256 54A194 194 0 1 1 164 420L76 440L98 356A194 194 0 0 1 256 54Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
-  <circle cx="258" cy="248" r="150" fill="url(#main)"/>
+  <path d="M256 54A194 194 0 1 1 164 420L76 440L98 356A194 194 0 0 1 256 54Z" fill-rule="evenodd" fill="url(#main)"/>
   <path d="M184 164H338V210L252 288H338V332H178V288L264 208H184Z" fill-rule="evenodd" fill="{{ icon_on_main }}" stroke="{{ icon_on_main }}" stroke-width="10" stroke-linejoin="round"/>
 </svg>

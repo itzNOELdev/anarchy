@@ -9,8 +9,8 @@
   </defs>
   <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
     <!-- The page; one hard shadow, as Hype's slides. -->
-    <rect x="100" y="76" width="312" height="360" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="100" y="76" width="312" height="360" rx="20" fill="{{ icon_paper }}"/>
+    <rect x="100" y="76" width="312" height="360" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="100" y="76" width="312" height="360" rx="23" fill="{{ icon_paper }}"/>
     <!-- The heading. -->
     <rect x="132" y="110" width="156" height="26" rx="13" fill="url(#main)"/>
     <!-- Text wrapped beside the picture, and the paragraphs below. -->

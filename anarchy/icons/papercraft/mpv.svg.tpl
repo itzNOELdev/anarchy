@@ -7,10 +7,10 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.112) translate(-256 -256)">
     <!-- The screen; one hard shadow, as Hype's slides. -->
-    <rect x="64" y="106" width="384" height="300" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="64" y="106" width="384" height="300" rx="20" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+    <rect x="64" y="106" width="384" height="300" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="64" y="106" width="384" height="300" rx="23" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
     <!-- Play. -->
     <path d="M222 172L314 226L222 280Z" fill="{{ icon_shadow }}" stroke="{{ icon_shadow }}" stroke-width="28" stroke-linejoin="round" transform="translate(0 8)"/>
     <path d="M222 172L314 226L222 280Z" fill="url(#main)" stroke="url(#main)" stroke-width="28" stroke-linejoin="round"/>

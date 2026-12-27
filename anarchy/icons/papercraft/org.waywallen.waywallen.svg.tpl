@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>waywallen</title>
-  <desc>A gear in paper on a wall of tiles in the main color and the highlight.</desc>
+  <desc>A gear in paper on a wall of four tiles.</desc>
   <defs>
     <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="{{ icon_main }}"/>
@@ -9,9 +9,14 @@
   </defs>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
-  <path d="M84 126Q84 80 130 80H226V196H84ZM246 80H382Q428 80 428 126V156H246ZM322 280H428V378Q428 424 382 424H322Z" fill-rule="evenodd" fill="url(#main)"/>
-  <path d="M246 176H428V260H246ZM84 216H226V320H84Z" fill-rule="evenodd" fill="{{ icon_mark }}"/>
-  <path d="M84 340H190V424H130Q84 424 84 378ZM210 300H302V424H210Z" fill-rule="evenodd" fill="{{ icon_main_end }}"/>
-  <path d="M236.4 170.3L240.2 141.1L271.8 141.1L275.6 170.3L299.9 180.4L323.2 162.4L345.6 184.8L327.6 208.1L337.7 232.4L366.9 236.2L366.9 267.8L337.7 271.6L327.6 295.9L345.6 319.2L323.2 341.6L299.9 323.6L275.6 333.7L271.8 362.9L240.2 362.9L236.4 333.7L212.1 323.6L188.8 341.6L166.4 319.2L184.4 295.9L174.3 271.6L145.1 267.8L145.1 236.2L174.3 232.4L184.4 208.1L166.4 184.8L188.8 162.4L212.1 180.4ZM220 252a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 9)"/>
-  <path d="M236.4 170.3L240.2 141.1L271.8 141.1L275.6 170.3L299.9 180.4L323.2 162.4L345.6 184.8L327.6 208.1L337.7 232.4L366.9 236.2L366.9 267.8L337.7 271.6L327.6 295.9L345.6 319.2L323.2 341.6L299.9 323.6L275.6 333.7L271.8 362.9L240.2 362.9L236.4 333.7L212.1 323.6L188.8 341.6L166.4 319.2L184.4 295.9L174.3 271.6L145.1 267.8L145.1 236.2L174.3 232.4L184.4 208.1L166.4 184.8L188.8 162.4L212.1 180.4ZM220 252a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
+  <rect x="92" y="88" width="158" height="158" rx="34" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
+  <rect x="92" y="88" width="158" height="158" rx="34" fill="url(#main)"/>
+  <rect x="262" y="88" width="158" height="158" rx="34" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
+  <rect x="262" y="88" width="158" height="158" rx="34" fill="{{ icon_mark }}"/>
+  <rect x="92" y="256" width="158" height="158" rx="34" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
+  <rect x="92" y="256" width="158" height="158" rx="34" fill="{{ icon_ink }}"/>
+  <rect x="262" y="256" width="158" height="158" rx="34" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
+  <rect x="262" y="256" width="158" height="158" rx="34" fill="url(#main)"/>
+  <path d="M238.3 176.1L241.3 147L270.7 147L273.7 176.1L295.7 185.2L318.4 166.8L339.2 187.6L320.8 210.3L329.9 232.3L359 235.3L359 264.7L329.9 267.7L320.8 289.7L339.2 312.4L318.4 333.2L295.7 314.8L273.7 323.9L270.7 353L241.3 353L238.3 323.9L216.3 314.8L193.6 333.2L172.8 312.4L191.2 289.7L182.1 267.7L153 264.7L153 235.3L182.1 232.3L191.2 210.3L172.8 187.6L193.6 166.8L216.3 185.2ZM224 250a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 9)"/>
+  <path d="M238.3 176.1L241.3 147L270.7 147L273.7 176.1L295.7 185.2L318.4 166.8L339.2 187.6L320.8 210.3L329.9 232.3L359 235.3L359 264.7L329.9 267.7L320.8 289.7L339.2 312.4L318.4 333.2L295.7 314.8L273.7 323.9L270.7 353L241.3 353L238.3 323.9L216.3 314.8L193.6 333.2L172.8 312.4L191.2 289.7L182.1 267.7L153 264.7L153 235.3L182.1 232.3L191.2 210.3L172.8 187.6L193.6 166.8L216.3 185.2ZM224 250a32 32 0 1 0 64 0a32 32 0 1 0 -64 0Z" fill-rule="evenodd" fill="{{ icon_paper }}"/>
 </svg>

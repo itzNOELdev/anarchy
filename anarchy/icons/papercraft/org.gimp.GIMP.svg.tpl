@@ -9,7 +9,7 @@
   </defs>
   <path d="M66 178C40 176 40 226 72 226C80 260 100 290 134 312C200 372 330 370 392 292C440 230 452 140 440 66C400 116 362 140 312 144C270 120 200 124 160 164C130 166 110 176 100 196C94 184 84 178 66 178Z" fill-rule="evenodd" fill="{{ icon_shadow }}" stroke="{{ icon_shadow }}" stroke-width="10" stroke-linejoin="round" transform="translate(0 10)"/>
   <path d="M66 178C40 176 40 226 72 226C80 260 100 290 134 312C200 372 330 370 392 292C440 230 452 140 440 66C400 116 362 140 312 144C270 120 200 124 160 164C130 166 110 176 100 196C94 184 84 178 66 178Z" fill-rule="evenodd" fill="url(#main)" stroke="url(#main)" stroke-width="10" stroke-linejoin="round"/>
-  <ellipse cx="72" cy="202" rx="30" ry="34" fill="{{ icon_contrast }}"/>
+  <ellipse cx="72" cy="202" rx="30" ry="34" fill="{{ icon_ink }}"/>
   <circle cx="206" cy="212" r="50" fill="{{ icon_paper }}"/>
   <circle cx="302" cy="206" r="54" fill="{{ icon_paper }}"/>
   <circle cx="220" cy="216" r="22" fill="{{ icon_contrast }}"/>

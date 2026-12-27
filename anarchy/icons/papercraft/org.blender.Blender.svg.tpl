@@ -7,7 +7,7 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.124) translate(-256 -256)">
     <!-- Its silhouette, as one hard shadow, as Hype's slides. -->
     <g transform="translate(0 8)" fill="{{ icon_shadow }}">
       <ellipse cx="312" cy="294" rx="128" ry="116"/>

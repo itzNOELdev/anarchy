@@ -9,8 +9,8 @@
   </defs>
   <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
     <!-- The page; one hard shadow, as Hype's slides. -->
-    <rect x="100" y="76" width="312" height="360" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="100" y="76" width="312" height="360" rx="20" fill="{{ icon_paper }}"/>
+    <rect x="100" y="76" width="312" height="360" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="100" y="76" width="312" height="360" rx="23" fill="{{ icon_paper }}"/>
     <!-- Database cylinder; one hard shadow. -->
     <path d="M150 162A106 38 0 0 1 362 162V346A106 38 0 0 1 150 346Z" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <path d="M150 162A106 38 0 0 1 362 162V346A106 38 0 0 1 150 346Z" fill="url(#main)"/>

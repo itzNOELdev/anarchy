@@ -7,12 +7,12 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.117) translate(-256 -256)">
     <!-- The tripod behind the slide. -->
     <path d="M256 340V396M256 392L196 440M256 392L316 440" fill="none" stroke="{{ icon_ink }}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
     <!-- The slide; one hard shadow, as Hype's slides. -->
-    <rect x="64" y="84" width="384" height="272" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="64" y="84" width="384" height="272" rx="20" fill="{{ icon_paper }}"/>
+    <rect x="64" y="84" width="384" height="272" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="64" y="84" width="384" height="272" rx="23" fill="{{ icon_paper }}"/>
     <!-- The title and its bullet points. -->
     <rect x="96" y="118" width="148" height="26" rx="13" fill="url(#main)"/>
     <g fill="{{ icon_ink }}">

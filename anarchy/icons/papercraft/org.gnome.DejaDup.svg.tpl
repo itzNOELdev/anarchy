@@ -3,10 +3,10 @@
   <desc>A safe with its dial in the main color and a handle in the highlight.</desc>
   <path d="M110 430H170V458H110ZM342 430H402V458H342Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
   <path d="M110 430H170V458H110ZM342 430H402V458H342Z" fill-rule="evenodd" fill="{{ icon_ink }}"/>
-  <rect x="76" y="50" width="360" height="382" rx="30" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="76" y="50" width="360" height="382" rx="30" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
-  <rect x="104" y="78" width="304" height="326" rx="18" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-  <rect x="104" y="78" width="304" height="326" rx="18" fill="{{ icon_paper }}"/>
+  <rect x="76" y="50" width="360" height="382" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="76" y="50" width="360" height="382" rx="28" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+  <rect x="104" y="78" width="304" height="326" rx="28" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+  <rect x="104" y="78" width="304" height="326" rx="28" fill="{{ icon_paper }}"/>
   <rect x="62" y="120" width="34" height="58" rx="8" fill="{{ icon_shadow }}" transform="translate(0 5)"/>
   <rect x="62" y="120" width="34" height="58" rx="8" fill="{{ icon_ink }}"/>
   <rect x="62" y="304" width="34" height="58" rx="8" fill="{{ icon_shadow }}" transform="translate(0 5)"/>
@@ -15,7 +15,7 @@
   <circle cx="256" cy="178" r="52" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
   <circle cx="256" cy="178" r="52" fill="{{ icon_on_paper }}"/>
   <path d="M256 178L282 152" fill="none" stroke="{{ icon_paper }}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="178" r="9" fill="{{ icon_contrast }}"/>
+  <circle cx="256" cy="178" r="9" fill="{{ icon_paper }}"/>
   <path d="M256 324V274M256 324L214 350M256 324L298 350" fill="none" stroke="{{ icon_shadow }}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
   <path d="M256 324V274M256 324L214 350M256 324L298 350" fill="none" stroke="{{ icon_mark }}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="256" cy="324" r="22" fill="{{ icon_mark }}"/>

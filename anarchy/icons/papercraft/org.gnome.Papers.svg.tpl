@@ -1,34 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>Document Viewer</title>
-  <desc>Two pages seen from the front: one in the main color behind a pale page of text, and a magnifying glass in the highlight over its corner, each piece with a hard shadow.</desc>
+  <title>Papers</title>
+  <desc>A document with a cover in the main color and reading glasses on it.</desc>
   <defs>
     <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="{{ icon_main }}"/>
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
-    <!-- The page behind; one hard shadow per page, as Hype's slides. -->
-    <rect x="144" y="72" width="256" height="320" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="144" y="72" width="256" height="320" rx="20" fill="url(#main)"/>
-    <!-- The page being read. -->
-    <rect x="100" y="112" width="256" height="324" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="100" y="112" width="256" height="324" rx="20" fill="{{ icon_paper }}"/>
-    <g fill="{{ icon_ink }}">
-      <rect x="132" y="148" width="132" height="16" rx="8"/>
-      <rect x="132" y="184" width="192" height="16" rx="8" opacity=".55"/>
-      <rect x="132" y="220" width="168" height="16" rx="8" opacity=".55"/>
-      <rect x="132" y="256" width="120" height="16" rx="8" opacity=".55"/>
-      <rect x="132" y="292" width="96" height="16" rx="8" opacity=".55"/>
-    </g>
-    <!-- The magnifying glass. -->
-    <g transform="translate(0 8)" fill="none" stroke="{{ icon_shadow }}">
-      <path d="M368 374L414 420" stroke-width="28" stroke-linecap="round"/>
-      <circle cx="332" cy="338" r="50" stroke-width="22"/>
-    </g>
-    <circle cx="332" cy="338" r="50" fill="{{ icon_paper }}"/>
-    <rect x="304" y="330" width="56" height="16" rx="8" fill="{{ icon_ink }}"/>
-    <path d="M368 374L414 420" fill="none" stroke="{{ icon_mark }}" stroke-width="28" stroke-linecap="round"/>
-    <circle cx="332" cy="338" r="50" fill="none" stroke="{{ icon_mark }}" stroke-width="22"/>
-  </g>
+  <rect x="98" y="72" width="320" height="360" rx="28" fill="{{ icon_shadow }}" transform="translate(0 9) rotate(8 256 250)"/>
+  <rect x="98" y="72" width="320" height="360" rx="28" fill="{{ icon_mark }}" transform="rotate(8 256 250)"/>
+  <rect x="88" y="62" width="330" height="384" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="88" y="62" width="330" height="384" rx="28" fill="{{ icon_paper }}"/>
+  <path d="M88 90Q88 62 116 62H390Q418 62 418 90V226H88Z" fill-rule="evenodd" fill="url(#main)"/>
+  <path d="M130 120H290M130 164H230" fill="none" stroke="{{ icon_on_main }}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M130 262H376" fill="none" stroke="{{ icon_ink }}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+  <circle cx="186" cy="348" r="46" fill="none" stroke="{{ icon_on_paper }}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="322" cy="348" r="46" fill="none" stroke="{{ icon_on_paper }}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M232 340Q254 324 276 340M140 336L122 286M368 336L386 286" fill="none" stroke="{{ icon_on_paper }}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

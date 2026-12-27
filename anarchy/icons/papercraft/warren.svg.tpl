@@ -14,8 +14,8 @@
     <rect x="164" y="382" width="184" height="28" rx="14" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <rect x="164" y="382" width="184" height="28" rx="14" fill="{{ icon_paper }}"/>
     <!-- The screen; one hard shadow, as Hype's slides. -->
-    <rect x="76" y="96" width="360" height="248" rx="22" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="76" y="96" width="360" height="248" rx="22" fill="url(#main)"/>
+    <rect x="76" y="96" width="360" height="248" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="76" y="96" width="360" height="248" rx="23" fill="url(#main)"/>
     <!-- The pointer driving it from another machine, raised off the screen. -->
     <path d="M222 140V286L258 252L284 306L316 291L290 238H340Z" fill="{{ icon_on_main }}" stroke="{{ icon_on_main }}" stroke-width="16" stroke-linejoin="round"/>
   </g>

@@ -9,8 +9,8 @@
   </defs>
   <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
     <!-- The page; one hard shadow, as Hype's slides. -->
-    <rect x="100" y="76" width="312" height="360" rx="20" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="100" y="76" width="312" height="360" rx="20" fill="{{ icon_paper }}"/>
+    <rect x="100" y="76" width="312" height="360" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="100" y="76" width="312" height="360" rx="23" fill="{{ icon_paper }}"/>
     <!-- Square-root radical. -->
     <path d="M140 246L176 246L208 326L252 162H366" fill="none" stroke="{{ icon_shadow }}" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 7)"/>
     <path d="M140 246L176 246L208 326L252 162H366" fill="none" stroke="url(#main)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>

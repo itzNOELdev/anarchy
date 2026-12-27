@@ -7,12 +7,12 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <rect x="60" y="66" width="392" height="372" rx="32" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="60" y="66" width="392" height="372" rx="32" fill="url(#main)"/>
+  <rect x="60" y="66" width="392" height="372" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="60" y="66" width="392" height="372" rx="28" fill="url(#main)"/>
   <circle cx="220" cy="252" r="142" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-  <circle cx="220" cy="252" r="142" fill="{{ icon_contrast }}"/>
-  <circle cx="220" cy="252" r="112" fill="none" stroke="{{ icon_ink }}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
-  <circle cx="220" cy="252" r="84" fill="none" stroke="{{ icon_ink }}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+  <circle cx="220" cy="252" r="142" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+  <circle cx="220" cy="252" r="112" fill="none" stroke="{{ icon_edge }}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+  <circle cx="220" cy="252" r="84" fill="none" stroke="{{ icon_edge }}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
   <circle cx="220" cy="252" r="50" fill="{{ icon_paper }}"/>
   <circle cx="220" cy="252" r="14" fill="{{ icon_mark }}"/>
   <path d="M400 122V262L324 330" fill="none" stroke="{{ icon_shadow }}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 8)"/>

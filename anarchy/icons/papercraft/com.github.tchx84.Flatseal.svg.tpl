@@ -9,5 +9,5 @@
   <circle cx="242" cy="224" r="84" fill="{{ icon_orange }}"/>
   <circle cx="242" cy="224" r="84" fill="{{ icon_shadow }}" opacity=".18"/>
   <circle cx="242" cy="234" r="74" fill="{{ icon_orange }}" opacity=".55"/>
-  <circle cx="242" cy="228" r="56" fill="{{ icon_contrast }}"/>
+  <circle cx="242" cy="228" r="56" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
 </svg>

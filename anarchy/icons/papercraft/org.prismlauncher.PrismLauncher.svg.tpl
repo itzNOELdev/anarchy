@@ -21,6 +21,4 @@
   <path d="M256 250L81 149L256 48Z" fill-rule="evenodd" fill="{{ icon_main_end }}"/>
   <path d="M256 152L340.9 201L340.9 299L256 348L171.1 299L171.1 201Z" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
   <path d="M256 152L340.9 201L340.9 299L256 348L171.1 299L171.1 201Z" fill="{{ icon_paper }}"/>
-  <path d="M256 250L171 201V299L256 348Z" fill-rule="evenodd" fill="{{ icon_ink }}" opacity=".35"/>
-  <path d="M256 250L341 201V299L256 348Z" fill-rule="evenodd" fill="{{ icon_ink }}" opacity=".18"/>
 </svg>

@@ -1,17 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>Perplexity</title>
-  <desc>Perplexity's mark on its own, as ChatGPT's knot, with a hard shadow.</desc>
+  <desc>Perplexity's mark cut into a tile in the main color.</desc>
   <defs>
     <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="{{ icon_main }}"/>
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
-    <path id="logo" d="M21.094 16.805L18.562 16.805L18.562 22.477L12.516 17.062L12.516 22.359L11.484 22.359L11.484 16.945L5.438 22.5L5.438 16.805L2.906 16.805L2.906 7.711L5.438 7.711L5.438 1.5L11.484 7.055L11.484 1.641L12.516 1.641L12.516 7.125L19.078 1.57L19.078 7.711L21.094 7.711ZM13.383 7.711L18.07 7.711L18.07 3.75ZM6.445 7.711L10.711 7.711L6.445 3.797ZM5.438 15.797L5.438 14.062L10.781 8.719L3.914 8.719L3.914 15.797ZM11.484 15.562L11.484 9.422L6.445 14.484L6.445 16.805L6.445 20.203ZM17.555 14.484L12.516 9.422L12.516 15.727L17.555 20.227ZM20.086 8.719L13.219 8.719L18.562 14.062L18.562 15.797L20.086 15.797Z"/>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
-    <g transform="translate(59.4286 59.4286) scale(16.381)">
-      <use href="#logo" fill="{{ icon_shadow }}" transform="translate(0 0.4884)"/>
-      <use href="#logo" fill="url(#main)"/>
-    </g>
-  </g>
+  <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="62" y="58" width="388" height="388" rx="88" fill="url(#main)"/>
+  <path d="M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z" fill="{{ icon_on_main }}" transform="translate(91 85) scale(13.750)"/>
 </svg>

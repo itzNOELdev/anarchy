@@ -7,10 +7,10 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1.184) translate(-256 -256)">
     <!-- The case; one hard shadow, as Hype's slides. -->
-    <rect x="92" y="76" width="328" height="360" rx="24" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="92" y="76" width="328" height="360" rx="24" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+    <rect x="92" y="76" width="328" height="360" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="92" y="76" width="328" height="360" rx="23" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
     <!-- The platter, with a track and its spindle. -->
     <circle cx="256" cy="218" r="116" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
     <circle cx="256" cy="218" r="116" fill="url(#main)"/>
