@@ -80,7 +80,7 @@ SettingsPage {
             label: qsTr("Padding")
             sublabel: qsTr("How far the glass reaches past the icons")
             dimmed: page.dockOff || value === undefined
-            from: 25
+            from: 50
             to: 200
             stepSize: 5
             live: true

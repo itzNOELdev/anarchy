@@ -77,7 +77,7 @@ PanelWindow {
   }
 
   // How far the dock stands into the screen, up to its shelf's inward edge.
-  readonly property int standingDepth: gap + slotDepth - (vertical ? 0 : shelf.inset)
+  readonly property int standingDepth: gap + slotDepth - shelf.inset
 
   // Where a smart dock stands in the layout, as Hyprland is told it.
   readonly property string dodgeArea: {
@@ -142,16 +142,15 @@ PanelWindow {
   // icons and shelf inset when the extra space comes before them.
   readonly property int iconInset: Math.round(Style.spacing.md * sizing * spacing)
   readonly property int slotSize: iconSize + iconInset * 2
-  // The glass past the icons across the dock, slimmer along the top and bottom
-  // of the screen. A slot keeps its usual depth until the glass needs more.
+  // The glass reaches past the icons by the same on every side, and the marks of
+  // the apps that run stand within it. A slot keeps its usual depth until the
+  // glass needs more.
   readonly property int usualInset: Math.round(Style.spacing.md * sizing)
-  readonly property int glassPadding: Math.round((vertical ? usualInset : Math.min(usualInset, Style.spacing.sm)) * padding)
-  readonly property int acrossInset: Math.max(vertical ? 0 : usualInset, glassPadding)
-  // Between the icons and the screen edge, the marks of the apps that run.
-  readonly property int markRoom: Math.round(Style.spacing.md * sizing)
-  readonly property int slotDepth: iconSize + acrossInset * 2 + markRoom
-  readonly property int leftInset: position === "left" ? gap + markRoom : 0
-  readonly property int topInset: position === "top" ? gap + markRoom : 0
+  readonly property int glassPadding: Math.round(usualInset * padding)
+  readonly property int acrossInset: Math.max(usualInset, glassPadding)
+  readonly property int slotDepth: iconSize + acrossInset * 2
+  readonly property int leftInset: position === "left" ? gap : 0
+  readonly property int topInset: position === "top" ? gap : 0
   // Where the slots stand along the dock, and the line between the pinned apps
   // and the running ones.
   readonly property int appCount: dock ? dock.itemModel.count : 0
@@ -611,14 +610,11 @@ PanelWindow {
   // dock is over: any choice made by that was wrong on some window.
   //
   // The shelf belongs to the dock, and slides and dims with it. It wraps the
-  // icons and not the slots the icons sit in, so it is slim and stands clear
-  // of the screen edge, with more room past the ends than across: equal
-  // room looks tighter at the ends, where the icons' own shapes fall away.
-  // Along a side it is as wide as the slots: icons are as wide as they get
-  // more often than as tall, and a slim shelf pinches them.
+  // icons and not the slots the icons sit in, as far past them at the ends as
+  // across.
   Rectangle {
     readonly property int inset: window.acrossInset - window.glassPadding
-    readonly property int past: Math.round((window.usualInset + Style.spacing.xxs) * window.padding) - window.iconInset
+    readonly property int past: window.glassPadding - window.iconInset
 
     id: shelf
 
@@ -646,9 +642,9 @@ PanelWindow {
     opacity: body.opacity
     color: Util.alpha(Commons.Color.background, 0.35)
     radius: Style.cornerRadius
-    x: window.vertical ? body.x + (window.position === "left" ? window.gap : 0) : body.x + window.wave.start - past
+    x: window.vertical ? body.x + (window.position === "left" ? window.gap : 0) + inset : body.x + window.wave.start - past
     y: window.vertical ? body.y + window.wave.start - past : body.y + (window.position === "top" ? window.gap : 0) + inset
-    width: window.vertical ? window.slotDepth : window.wave.length + past * 2
+    width: window.vertical ? window.slotDepth - inset * 2 : window.wave.length + past * 2
     height: window.vertical ? window.wave.length + past * 2 : window.slotDepth - inset * 2
   }
 
@@ -1204,7 +1200,7 @@ PanelWindow {
       readonly property var windows: appSlot.windows
       readonly property bool waiting: windows.every(function(open) { return open.minimized })
       // Midway between the icon and the shelf's edge.
-      readonly property real past: (window.glassPadding + window.markRoom) / 2
+      readonly property real past: window.glassPadding / 2
       readonly property real across: window.position === "top" ? window.topInset + window.acrossInset - past
         : window.position === "left" ? window.leftInset + window.acrossInset - past
         : window.acrossInset + window.iconSize + past

@@ -11,7 +11,7 @@
 # anarchy:subcommand=previews [on|off] — Show an app's windows when the pointer is on its icon, or print whether it does
 # anarchy:subcommand=size [50-200] — Set how large the dock is, in percent of its usual size, or print it
 # anarchy:subcommand=spacing [25-200] — Set the gap between the icons, in percent, or print it
-# anarchy:subcommand=padding [25-200] — Set how far the dock's glass reaches past the icons, in percent, or print it
+# anarchy:subcommand=padding [50-200] — Set how far the dock's glass reaches past the icons, in percent, or print it
 # anarchy:subcommand=magnification [100-200] — Set how large the icon under the pointer grows, in percent, 100 being not at all, or print it
 # anarchy:subcommand=pinned [<desktop-id>...] — Set the pinned apps in dock order, or print them
 # anarchy:subcommand=pin <desktop-id> — Keep an app in the dock
@@ -60,7 +60,7 @@ Usage: anarchy dock <command> [args...]
   spacing [25-200]                     The gap between the icons, in percent of
                                        the usual; prints the setting when given
                                        none
-  padding [25-200]                     How far the glass reaches past the icons,
+  padding [50-200]                     How far the glass reaches past the icons,
                                        in percent of the usual; prints the setting
                                        when given none
   magnification [100-200]              How large the icon under the pointer
@@ -259,7 +259,8 @@ case "$command" in
   sync-glass) sync_glass || fail "could not change the blur behind the dock" ;;
   trash | badges | previews) cmd_switch "$command" "$@" ;;
   size) cmd_percent size 50 200 100 "$@" ;;
-  spacing | padding) cmd_percent "$command" 25 200 100 "$@" ;;
+  spacing) cmd_percent spacing 25 200 100 "$@" ;;
+  padding) cmd_percent padding 50 200 100 "$@" ;;
   magnification) cmd_percent magnification 100 200 115 "$@" ;;
   pinned) cmd_pinned "$@" ;;
   pin) cmd_pin "$@" ;;

@@ -324,9 +324,9 @@ function normalizeSize(value) {
 }
 
 // The gap between the icons, or the glass around them, in percent of the usual.
-function normalizeRoom(value) {
+function normalizeRoom(value, least) {
   var percent = Number(value === undefined || value === null ? 100 : value)
-  return isNaN(percent) ? 100 : Math.max(25, Math.min(200, Math.round(percent)))
+  return isNaN(percent) ? 100 : Math.max(least, Math.min(200, Math.round(percent)))
 }
 
 // The scale the dock is drawn at: the one asked for, or less where that many
