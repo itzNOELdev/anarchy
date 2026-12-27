@@ -64,6 +64,7 @@ Example `shell.json` (bar subtree only shown):
 | `anarchy.system-update` | Available update indicator | left = update |
 | `anarchy.tray` | System tray | hover = reveal drawer · right on chevron = manage |
 | `anarchy.weather` | Weather icon + popup with forecast | left = popup · right = full notification |
+| `anarchy.jill-button` | Jill, curled up (not on the bar until added) | click = her card |
 | `anarchy.microphone` | Mic icon + scroll volume | left = mute toggle · middle = audio panel · scroll = source volume |
 
 | `anarchy.audio` | Volume icon + popup with master slider, output-device picker, per-app mixer | left = popup · right = mute · middle = popup · scroll = volume |

@@ -274,6 +274,35 @@ function draw(ctx, c, n, time) {
   })
 }
 
+// Curled up in a ring: her smallest size, in one color, for the bar. `cut`
+// parts the pieces by clearing a line around each new one.
+function mark(ctx, color) {
+  const p = pen(ctx, {})
+  const ring = (from, to) => times(41, i => [262 + 142 * cos(rad(lerp(from, to, i / 40))), 250 + 142 * sin(rad(lerp(from, to, i / 40)))])
+  const girth = (from, to) => times(41, i => lerp(from, to, i / 40))
+  const clear = draw => {
+    ctx.globalCompositeOperation = "destination-out"
+    draw()
+    ctx.globalCompositeOperation = "source-over"
+  }
+  const piece = shape => {
+    clear(() => p.line(shape, "#000000", 26))
+    p.fill(shape, color)
+  }
+  p.fill(tube(ring(-200, 62), girth(56, 64)), color)
+  piece(tube(ring(40, 128), girth(60, 30)))
+  p.at(152, 322, -10, 1, 1, () => {
+    const ears = [oval(-78, -60, 30), oval(78, -60, 30)]
+    ears.forEach(piece)
+    piece("M0 -78C50 -80 100 -60 108 -14C112 22 82 46 58 64C40 80 20 86 0 86C-20 86 -40 80 -58 64C-82 46 -112 22 -108 -14C-100 -60 -50 -80 0 -78Z")
+    ears.forEach(ear => p.fill(ear, color))
+    clear(() => {
+      for (const s of [-1, 1]) p.line(`M${s * 50 - 22} -6Q${s * 50} 16 ${s * 50 + 22} -6`, "#000000", 17)
+      p.fill(oval(0, 36, 21, 15), "#000000")
+    })
+  })
+}
+
 const byte = (hex, i) => parseInt(hex.substr(1 + i * 2, 2), 16)
 const mix = (a, b, t) => "#" + [0, 1, 2].map(i => Math.round(lerp(byte(a, i), byte(b, i), t)).toString(16).padStart(2, "0")).join("")
 
