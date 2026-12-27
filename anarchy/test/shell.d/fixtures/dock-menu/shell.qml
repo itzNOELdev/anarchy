@@ -27,6 +27,13 @@ ShellRoot {
     return null
   }
 
+  // The menu shows from the first frame of its opening, which a busy machine
+  // draws late.
+  function openMenuOn(cell, menu, x, y) {
+    tc.mouseClick(cell, x, y, Qt.RightButton)
+    for (var i = 0; i < 100 && !menu.visible; i++) tc.wait(20)
+  }
+
   function finish() {
     poll.stop()
     result.setText(JSON.stringify({ ok: failures.length === 0, failures: failures }))
@@ -82,7 +89,7 @@ ShellRoot {
       }
       poll.stop()
       try {
-        tc.mouseClick(cell0, 10, 10, Qt.RightButton)
+        root.openMenuOn(cell0, menu, 10, 10)
         root.check(root.appGrid.menuEntry && root.appGrid.menuEntry.id === "alpha" && root.appGrid.selectedIndex === 0 && menu.visible, "right-click opens alpha menu")
         tc.mouseMove(cell3, cell3.width / 2, cell3.height / 2)
         root.check(root.appGrid.selectedIndex === 0, "hover while menu open keeps alpha selected")
@@ -91,7 +98,7 @@ ShellRoot {
         root.check(root.appGrid.menuEntry === null && root.launched.length === 0 && root.appGrid.selectedIndex === 3, "left-click dismisses without launching and selects delta")
 
         tc.mouseClick(cell0, 10, 10, Qt.RightButton)
-        tc.mouseClick(cell3, cell3.width / 2, cell3.height / 2, Qt.RightButton)
+        root.openMenuOn(cell3, menu, cell3.width / 2, cell3.height / 2)
         root.check(root.appGrid.menuEntry && root.appGrid.menuEntry.id === "delta" && root.appGrid.selectedIndex === 3, "right-click switches menu and selection to delta")
 
         tc.mouseClick(menu, 2, 2, Qt.LeftButton)
