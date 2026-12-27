@@ -172,6 +172,9 @@ fn with_facts(hub: &Hub, request: &str) -> String {
         front.as_deref().unwrap_or("none"),
         hub.home.display(),
     );
+    if let Some(undone) = hub.undone() {
+        text += &format!("{undone}\n");
+    }
     let facts = hub.facts(request);
     if !facts.is_empty() {
         text += "<you-remember>\n";

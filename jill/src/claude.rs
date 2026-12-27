@@ -143,6 +143,11 @@ impl Claude {
                 }
             };
             match line["type"].as_str() {
+                Some("system") if line["subtype"] == "init" => {
+                    if let Some(model) = line["model"].as_str() {
+                        hub.thinks_with(&named(model));
+                    }
+                }
                 Some("control_request") => self.allow(&line, hub)?,
                 Some("stream_event") => {
                     let event = &line["event"];
@@ -217,6 +222,28 @@ fn readable(name: &str, input: &Value, home: &Path) -> Result<(), &'static str> 
     }
 }
 
+/// "claude-opus-5-6" as people write it: "Claude Opus 5.6".
+fn named(model: &str) -> String {
+    let model = model.split(['[', '@']).next().unwrap_or(model);
+    let (mut words, mut numbers) = (vec![], vec![]);
+    for part in model.split('-') {
+        if part.is_empty() {
+            continue;
+        }
+        if part.chars().all(|c| c.is_ascii_digit()) {
+            // Longer ones are the date the model came out.
+            if part.len() < 5 {
+                numbers.push(part);
+            }
+        } else {
+            words.push(
+                part.chars().take(1).flat_map(char::to_uppercase).chain(part.chars().skip(1)).collect::<String>(),
+            );
+        }
+    }
+    [words.join(" "), numbers.join(".")].join(" ").trim().to_owned()
+}
+
 /// What the card says about one of Claude's own reading steps.
 fn looked(name: &str, input: &Value) -> Option<String> {
     let text = |key: &str| input[key].as_str().unwrap_or_default();
@@ -242,6 +269,13 @@ impl Drop for Claude {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn models_are_named_as_people_write_them() {
+        assert_eq!(named("claude-opus-5-6[1m]"), "Claude Opus 5.6");
+        assert_eq!(named("claude-haiku-5-5-20260901"), "Claude Haiku 5.5");
+        assert_eq!(named("opusplan"), "Opusplan");
+    }
 
     #[test]
     fn claude_only_reads_and_not_everywhere() {

@@ -1072,6 +1072,7 @@ mod tests {
             "ls -la ~/Downloads",
             "du -sh ~/Downloads/* | sort -h | tail -5",
             "find ~/Downloads -size +100M -printf '%s %p\\n'",
+            "find ~ -mindepth 1 -maxdepth 1 \\( -type d -o -type l \\) -printf \"%y %f -> %l\\n\"",
             "df -h && free -h",
             "anarchy theme set tokyo-night",
             "anarchy-theme-set 'Tokyo Night'",
