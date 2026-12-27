@@ -100,7 +100,7 @@ ApplicationWindow {
         { id: "fonts", group: 2, title: qsTr("Fonts"), glyph: "\u{F06D6}", show: true,
           keywords: qsTr("font fonts monospace text size install cjk chinese japanese korean") },
         { id: "desktop", group: 3, title: qsTr("Desktop & Dock"), glyph: "\u{F056E}", show: true,
-          keywords: qsTr("dock visibility background windows gaps layout tiling focus pointer full screen resize columns") },
+          keywords: qsTr("dock app launcher recent categories visibility background windows gaps layout tiling focus pointer full screen resize columns") },
         { id: "bar", group: 3, title: qsTr("Bar"), glyph: "\u{F06EB}", show: true,
           keywords: qsTr("bar top panel widgets arrange order clock tray position height opacity weather indicators") },
         { id: "menu", group: 3, title: qsTr("Anarchy Menu"), glyph: "\u{F035C}", show: true,
