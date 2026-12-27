@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# anarchy:summary=Draw a preview image of a theme
+# anarchy:args=<theme-dir> <preview.png>
+# anarchy:hidden=true
+
+# A desktop in the theme's colors, for the theme picker: default/theme-preview.svg.tpl
+# over the theme's second wallpaper, whose bands are taken from its left edge so
+# its logo doesn't show between the windows. The themes Anarchy ships keep theirs
+# as preview.png; draw one again after changing its colors.
+
+THEME_DIR="${1:-}"
+PREVIEW="${2:-}"
+
+if [[ ! -f $THEME_DIR/colors.toml || -z $PREVIEW ]]; then
+  echo "Usage: anarchy-theme-preview <theme-dir> <preview.png>" >&2
+  exit 1
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/in" "$work/out"
+cp "$ANARCHY_PATH/default/theme-preview.svg.tpl" "$work/in/"
+anarchy-theme-set-templates --icons "$THEME_DIR" "$work/out" "$work/in"
+rsvg-convert -w 2560 -h 1440 "$work/out/theme-preview.svg" -o "$work/desktop.png" || exit 1
+
+wallpapers=("$THEME_DIR"/backgrounds/2-*)
+magick "${wallpapers[0]}" -resize 2560x1440! -crop 8x1440+0+0 +repage -resize 2560x1440! \
+  "$work/desktop.png" -composite -strip -dither None -colors 256 -define png:compression-level=9 "PNG8:$PREVIEW"
