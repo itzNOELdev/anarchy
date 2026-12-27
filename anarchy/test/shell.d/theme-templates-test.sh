@@ -91,6 +91,11 @@ icon_role() {
 [[ $(icon_role "$ROOT/themes/gruvbox/colors.toml" icon_mark) == "#d8a657" ]] || fail "app icons skip a pink magenta for the theme's amber"
 [[ $(icon_role "$ROOT/themes/kanagawa/colors.toml" icon_main) == "#7e9cd8" ]] || fail "app icons replace an accent that matches the paper with blue"
 [[ $(icon_role "$ROOT/themes/rose-pine/colors.toml" icon_paper) == "#faf4ed" ]] || fail "app icons draw paper from a light theme's background"
+# Hackerman's accent is nearly as light as its paper, so shapes on it turn dark;
+# a light theme's accent carries the paper itself.
+[[ $(icon_role "$ROOT/themes/hackerman/colors.toml" icon_on_main) == "$(icon_role "$ROOT/themes/hackerman/colors.toml" icon_contrast)" ]] || fail "app icons draw dark shapes on an accent as light as the paper"
+[[ $(icon_role "$ROOT/themes/rose-pine/colors.toml" icon_on_main) == "#faf4ed" ]] || fail "app icons draw paper shapes on an accent dark enough to show them"
+[[ $(icon_role "$ROOT/themes/hackerman/colors.toml" icon_on_paper) != "$(icon_role "$ROOT/themes/hackerman/colors.toml" icon_main)" ]] || fail "app icons darken a light accent for shapes on the paper"
 pass "app icon colors fit each theme's palette"
 
 printf 'accent = "#7aa2f7"\nbackground = "#1a1b26"\nforeground = "#a9b1d6"\nicon_mark = "#123456"\nred = "rgba(247,118,142,1)"\n' >"$test_tmp/chosen.toml"

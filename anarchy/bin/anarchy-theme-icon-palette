@@ -18,6 +18,10 @@
 #                  the neutral pieces, read the right way round in light themes
 #   icon_contrast  what stands out most on the paper: the shadow in a dark
 #                  theme, the foreground in a light one
+#   icon_on_main   shapes drawn on icon_main: the paper, or icon_contrast in a
+#                  dark theme whose accent is nearly as light as its paper
+#   icon_on_paper  main-colored shapes drawn on the paper: icon_main, darkened
+#                  until it shows there
 #   icon_red, icon_orange
 #                  the theme's own, or one drawn from the accent when the
 #                  theme has none
@@ -122,6 +126,18 @@ awk -F '\t' '
     for (i = 2; i <= 6; i += 2) { d = channel(a, i) - channel(b, i); sum += d * d }
     return sqrt(sum)
   }
+  function linear(v) { return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ^ 2.4 }
+  function luminance(c) { return 0.2126 * linear(channel(c, 2)) + 0.7152 * linear(channel(c, 4)) + 0.0722 * linear(channel(c, 6)) }
+  # WCAG contrast, 1 to 21.
+  function ratio(a, b,    x, y) {
+    x = luminance(a) + 0.05; y = luminance(b) + 0.05
+    return x > y ? x / y : y / x
+  }
+  # The lower contrast of c with either end of the main gradient.
+  function shows(c,    x, y) {
+    x = ratio(c, main); y = ratio(c, mix(main, paper, 0.3))
+    return x < y ? x : y
+  }
   function mix(a, b, p,    i, out) {
     out = "#"
     for (i = 2; i <= 6; i += 2) out = out sprintf("%02x", int((channel(a, i) * (1 - p) + channel(b, i) * p) * 255 + 0.5))
@@ -192,6 +208,10 @@ awk -F '\t' '
     if (mark == "") mark = mix(fg, edge, 0.5)
     if ("icon_mark" in color) mark = color["icon_mark"]
 
+    on_main = shows(paper) >= 2.5 || shows(paper) >= shows(contrast) ? paper : contrast
+    on_paper = main
+    for (i = 1; i <= 16 && ratio(on_paper, paper) < 3; i++) on_paper = mix(main, contrast, i * 0.05)
+
     # The theme'"'"'s own red and orange, whatever their hue; drawn from the accent
     # only when the theme leaves them out, or has no hues to choose from.
     red = color["red"]
@@ -208,6 +228,8 @@ awk -F '\t' '
     role["icon_ink"] = ink
     role["icon_shadow"] = shadow
     role["icon_contrast"] = contrast
+    role["icon_on_main"] = on_main
+    role["icon_on_paper"] = on_paper
     role["icon_red"] = red
     role["icon_orange"] = orange
 

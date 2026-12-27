@@ -530,6 +530,8 @@ The icons don't use palette keys directly, because a key means different things 
 | `icon_ink` | `dark_foreground` |
 | `icon_shadow` | `darker_background`; `dark_background` mixed toward `foreground` in a light theme |
 | `icon_contrast` | what stands out most on the paper: `icon_shadow` in a dark theme, `foreground` in a light one |
+| `icon_on_main` | shapes drawn on `icon_main`: `icon_paper`, or `icon_contrast` in a dark theme whose accent is nearly as light as its paper |
+| `icon_on_paper` | main-colored shapes drawn on the paper: `icon_main`, darkened toward `icon_contrast` until it shows there |
 | `icon_red`, `icon_orange` | `red` and `orange`, whatever their hue; drawn from the accent's strength when the theme has none |
 
 A theme picks any role itself by setting it in `colors.toml` (for example `icon_mark = "#bb9af7"`); that is all a theme says about icons. Any theme gets a best guess, a custom one that only sets its accent, background and foreground included: colors written as `rgb()`, `rgba()`, `0xAARRGGBB` or `#rrggbbaa` are read as `#rrggbb`; a neutral the palette leaves out, or sets to the same color as its neighbor, is mixed from the background and foreground; and a palette that names no hues of its own gets its accent turned 40 degrees for the highlight. Under a theme whose background, foreground or accent can't be read as a color, templates are not drawn and those apps show their packaged icons; a set's finished `.svg` icons still show.
