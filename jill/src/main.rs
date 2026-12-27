@@ -10,6 +10,7 @@ mod codex;
 mod ear;
 mod echo;
 mod hub;
+mod jobs;
 mod minds;
 mod ollama;
 mod own;
@@ -28,8 +29,10 @@ mod words;
 use anyhow::{Context, Result, bail};
 use ear::{Ear, Key};
 use hub::{Hub, Request};
+use jobs::Job;
 use minds::{Agent, Mind};
 use serde_json::{Value, json};
+use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -54,12 +57,13 @@ fn main() {
         Some("wake") if args.len() == 1 => wake::run(),
         Some("wake") => wake::scores(&args[1..]),
         Some("ask") if args.len() > 1 => ask(&args[1..].join(" ")),
+        Some("job") if args.len() == 2 => run_job(&args[1]),
         Some("--version") => {
             println!("jill {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         _ => {
-            eprintln!("Usage: jill ask <request>\n       jill daemon");
+            eprintln!("Usage: jill ask <request>\n       jill job <id>\n       jill daemon");
             std::process::exit(2);
         }
     };
@@ -148,51 +152,89 @@ fn daemon() -> Result<()> {
 fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
     let mut mind: Option<Box<dyn Mind>> = None;
     let mut screen = false;
-    while let Ok(request) = requests.recv() {
-        let Request::Ask(text, talked) = request else {
-            mind = None;
-            continue;
+    // Scheduled jobs that made way for the user.
+    let mut later: VecDeque<Job> = VecDeque::new();
+    loop {
+        let request = match requests.try_recv() {
+            Ok(request) => request,
+            Err(_) => match later.pop_front() {
+                Some(job) => Request::Job(job),
+                None => match requests.recv() {
+                    Ok(request) => request,
+                    Err(_) => return,
+                },
+            },
         };
-        let agent = minds::chosen(&hub.home);
-        if let Err(e) = hub.begin(&text, agent.map_or("none", |a| a.id), talked) {
-            eprintln!("jill: {e:#}");
-            continue;
-        }
-        let result = (|| {
-            let Some(agent) = agent else {
-                hub.tell_card(&json!({"type": "pick"}));
-                bail!("Choose who I think with first, and then ask me again.");
-            };
-            let mut story = String::new();
-            // Agents keep the list of tools they got at the start.
-            let enabled = minds::screen(&hub.home);
-            if enabled != screen {
+        match request {
+            Request::Fresh => {
                 mind = None;
-                screen = enabled;
             }
-            if mind.is_none() {
-                let started = minds::start(agent, hub, server);
-                minds::keep_models(
-                    &hub.root,
-                    agent,
-                    started.as_ref().map(|m| (m.models(), m.model())).map_err(|e| anyhow::anyhow!("{e:#}")),
-                );
-                mind = Some(started?);
-                story = hub.story();
+            Request::Job(job) => {
+                if let Err(e) = hub.begin_job(&job) {
+                    eprintln!("jill: couldn't start job {}: {e:#}", job.id);
+                    hub.job_left(&job.id);
+                    continue;
+                }
+                let result = (|| {
+                    let agent = minds::agent(&job.agent)
+                        .filter(|a| a.installed())
+                        .with_context(|| format!("{} isn't installed anymore, so this job couldn't run.", job.agent))?;
+                    let model = (!job.model.is_empty()).then(|| job.model.clone());
+                    let mut job_mind = minds::start_with(agent, model, false, hub, server)?;
+                    hub.on_stop(Some(job_mind.interrupt()));
+                    if hub.stopped() {
+                        bail!("Stopped");
+                    }
+                    job_mind.turn(&with_facts(hub, agent, "", &job.request, true), hub)
+                })();
+                hub.on_stop(None);
+                if hub.end(result) {
+                    later.push_back(job);
+                }
             }
-            let mind = mind.as_mut().unwrap();
-            hub.on_stop(Some(mind.interrupt()));
-            if hub.stopped() {
-                bail!("Stopped");
+            Request::Ask(text, talked) => {
+                let agent = minds::chosen(&hub.home);
+                if let Err(e) = hub.begin(&text, agent.map_or("none", |a| a.id), talked) {
+                    eprintln!("jill: {e:#}");
+                    continue;
+                }
+                let result = (|| {
+                    let Some(agent) = agent else {
+                        hub.tell_card(&json!({"type": "pick"}));
+                        bail!("Choose who I think with first, and then ask me again.");
+                    };
+                    let mut story = String::new();
+                    // Agents keep the list of tools they got at the start.
+                    let enabled = minds::screen(&hub.home);
+                    if enabled != screen {
+                        mind = None;
+                        screen = enabled;
+                    }
+                    if mind.is_none() {
+                        let started = minds::start(agent, hub, server);
+                        minds::keep_models(
+                            &hub.root,
+                            agent,
+                            started.as_ref().map(|m| (m.models(), m.model())).map_err(|e| anyhow::anyhow!("{e:#}")),
+                        );
+                        mind = Some(started?);
+                        story = hub.story();
+                    }
+                    let mind = mind.as_mut().unwrap();
+                    hub.on_stop(Some(mind.interrupt()));
+                    if hub.stopped() {
+                        bail!("Stopped");
+                    }
+                    mind.turn(&with_facts(hub, agent, &story, &text, false), hub)
+                })();
+                hub.on_stop(None);
+                if result.is_err() {
+                    // Whatever went wrong, the next request starts clean.
+                    mind = None;
+                }
+                hub.end(result);
             }
-            mind.turn(&with_facts(hub, agent, &story, &text), hub)
-        })();
-        hub.on_stop(None);
-        if result.is_err() {
-            // Whatever went wrong, the next request starts clean.
-            mind = None;
         }
-        hub.end(result);
     }
 }
 
@@ -205,13 +247,19 @@ fn first_line(command: &str, args: &[&str]) -> String {
 }
 
 /// The request, after what Jill should know as she reads it.
-fn with_facts(hub: &Hub, agent: &Agent, story: &str, request: &str) -> String {
+fn with_facts(hub: &Hub, agent: &Agent, story: &str, request: &str, is_job: bool) -> String {
     let anarchy = std::env::var("ANARCHY_PATH").unwrap_or_else(|_| "/usr/share/anarchy".into());
-    let front = std::process::Command::new("hyprctl").args(["-j", "activewindow"]).output().ok();
-    let front = front
-        .and_then(|o| serde_json::from_slice::<Value>(&o.stdout).ok())
-        .and_then(|w| w["class"].as_str().map(str::to_owned))
-        .filter(|c| !c.is_empty());
+    let front = if is_job {
+        None
+    } else {
+        std::process::Command::new("hyprctl")
+            .args(["-j", "activewindow"])
+            .output()
+            .ok()
+            .and_then(|o| serde_json::from_slice::<Value>(&o.stdout).ok())
+            .and_then(|w| w["class"].as_str().map(str::to_owned))
+            .filter(|c| !c.is_empty())
+    };
     let mut text = format!(
         "<now>\nTime: {}\nAnarchy: {}\nTheme: {}\nApp in front: {}\nYou think with: {}\nHome folder: {}\nThe guide \"desktop\": {anarchy}/default/agents/skills/anarchy/SKILL.md\nThe user's manual: {anarchy}/manual\n</now>\n",
         first_line("date", &["+%A %-d %B %Y, %H:%M"]),
@@ -221,10 +269,13 @@ fn with_facts(hub: &Hub, agent: &Agent, story: &str, request: &str) -> String {
         agent.name,
         hub.home.display(),
     );
+    if is_job {
+        text += "<scheduled-job>\nThis is a scheduled job running on its own. Looking and answering are allowed. Anything that would ask the user will not run and will wait for them instead. Keep your final answer to one short line.\n</scheduled-job>\n";
+    }
     if !story.is_empty() {
         text += &format!("<earlier-in-this-conversation>\n{story}</earlier-in-this-conversation>\n");
     }
-    if let Some(undone) = hub.undone() {
+    if !is_job && let Some(undone) = hub.undone() {
         text += &format!("{undone}\n");
     }
     let facts = hub.facts(request);
@@ -236,6 +287,19 @@ fn with_facts(hub: &Hub, agent: &Agent, story: &str, request: &str) -> String {
         text += "</you-remember>\n";
     }
     text + "\n" + request
+}
+
+fn peer_cgroup(stream: &UnixStream) -> Option<String> {
+    let mut peer = libc::ucred { pid: 0, uid: 0, gid: 0 };
+    let mut size = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
+    // SAFETY: the buffer is a ucred of the size given.
+    let got = unsafe {
+        libc::getsockopt(stream.as_raw_fd(), libc::SOL_SOCKET, libc::SO_PEERCRED, (&raw mut peer).cast(), &mut size)
+    };
+    if got != 0 || peer.pid <= 0 {
+        return None;
+    }
+    std::fs::read_to_string(format!("/proc/{}/cgroup", peer.pid)).ok()
 }
 
 /// Whether the other end is the desktop's shell. Only it may answer
@@ -280,7 +344,8 @@ fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server
         let text = |key: &str| message[key].as_str().unwrap_or_default().trim().to_owned();
         match message["type"].as_str() {
             Some("tools") if message["token"] == token => {
-                let list = tools::list(message["own"] == true, &hub.home);
+                let in_job = hub.in_job();
+                let list = tools::list(message["own"] == true && !in_job, &hub.home, in_job);
                 let _ = writeln!(&out, "{}", json!({"tools": list}));
             }
             Some("tool") if message["token"] == token => {
@@ -303,6 +368,24 @@ fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server
                 }
             }
             Some("ask") if !text("text").is_empty() => hub.ask(text("text"), false),
+            Some("job") => {
+                let cgroup = peer_cgroup(&out).unwrap_or_default();
+                let answer = match hub.start_job(&text("id"), &cgroup) {
+                    Ok(()) => json!({"ok": true}),
+                    Err(e) => json!({"ok": false, "error": format!("{e:#}")}),
+                };
+                let _ = writeln!(&out, "{answer}");
+            }
+            Some("take-job") if shell => {
+                if let Err(e) = hub.take_job(&text("id")) {
+                    hub.trouble(&format!("{e:#}"));
+                }
+            }
+            Some("card") if shell => {
+                if let Some(id) = joined {
+                    hub.card_open(id, message["open"] == true);
+                }
+            }
             Some("stop") => hub.stop(),
             Some("answer") if shell => hub.answer(message["id"].as_u64().unwrap_or(0), &text("choice")),
             Some("key") if shell => match message["key"].as_str() {
@@ -449,4 +532,19 @@ fn ask(request: &str) -> Result<()> {
         }
     }
     bail!("Jill's helper went away")
+}
+
+fn run_job(id: &str) -> Result<()> {
+    if !jobs::valid_id(id) {
+        bail!("Invalid job id");
+    }
+    let stream = UnixStream::connect(socket_path()?).context("Jill isn't running")?;
+    let mut lines = BufReader::new(stream.try_clone()?);
+    writeln!(&stream, "{}", json!({"type": "job", "id": id}))?;
+    let answer = read_line(&mut lines).context("Jill's helper went away")?;
+    if answer["ok"] == true {
+        Ok(())
+    } else {
+        bail!("{}", answer["error"].as_str().unwrap_or("The job could not be started"))
+    }
 }

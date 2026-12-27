@@ -25,14 +25,20 @@ pub struct Ollama {
     think: bool,
     talk: Vec<Value>,
     /// The answer under way, which stopping cuts off.
-    line: Arc<Mutex<Option<TcpStream>>>,
+    line: Line,
 }
 
+type Line = Arc<Mutex<Option<TcpStream>>>;
+
 /// Sends one request and returns what follows the answer's head. In HTTP 1.0,
-/// so that the answer comes as it is and ends when the connection does.
-fn request(method: &str, path: &str, body: &str) -> Result<BufReader<TcpStream>> {
+/// so that the answer comes as it is and ends when the connection does. `line`
+/// is there from the start, since a model can take long to load.
+fn request(method: &str, path: &str, body: &str, line: Option<&Line>) -> Result<BufReader<TcpStream>> {
     let host = "127.0.0.1:11434";
     let stream = TcpStream::connect_timeout(&host.parse()?, Duration::from_secs(5)).context("Ollama isn't running")?;
+    if let Some(line) = line {
+        *line.lock().unwrap_or_else(|b| b.into_inner()) = Some(stream.try_clone()?);
+    }
     write!(
         &stream,
         "{method} {path} HTTP/1.0\r\nHost: {host}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
@@ -58,7 +64,7 @@ fn request(method: &str, path: &str, body: &str) -> Result<BufReader<TcpStream>>
 
 /// A model that can think first is given the choice. Most take only yes or no.
 fn thinks(model: &str) -> Vec<String> {
-    let said = request("POST", "/api/show", &json!({"model": model}).to_string());
+    let said = request("POST", "/api/show", &json!({"model": model}).to_string(), None);
     let said: Value = said.ok().and_then(|r| serde_json::from_reader(r).ok()).unwrap_or_default();
     let can = said["capabilities"].as_array().is_some_and(|all| all.iter().any(|c| c == "thinking"));
     if can { vec!["off".into(), "on".into()] } else { vec![] }
@@ -66,7 +72,7 @@ fn thinks(model: &str) -> Vec<String> {
 
 impl Ollama {
     pub fn start(start: &Start) -> Result<Self> {
-        let all: Value = serde_json::from_reader(request("GET", "/api/tags", "")?)?;
+        let all: Value = serde_json::from_reader(request("GET", "/api/tags", "", None)?)?;
         let models: Vec<Model> = all["models"]
             .as_array()
             .into_iter()
@@ -88,8 +94,7 @@ impl Ollama {
             "model": self.model, "messages": self.talk, "tools": tools, "stream": true, "think": self.think,
             "options": {"num_ctx": ROOM},
         });
-        let answer = request("POST", "/api/chat", &body.to_string())?;
-        *self.line.lock().unwrap_or_else(|b| b.into_inner()) = Some(answer.get_ref().try_clone()?);
+        let answer = request("POST", "/api/chat", &body.to_string(), Some(&self.line))?;
         if hub.stopped() {
             bail!("Stopped");
         }
@@ -113,7 +118,7 @@ impl Ollama {
 impl Mind for Ollama {
     fn turn(&mut self, message: &str, hub: &Hub) -> Result<String> {
         hub.thinks_with(&self.model, false);
-        let list = tools::list(false, &hub.home);
+        let list = tools::list(false, &hub.home, hub.in_job());
         let tools: Value = list
             .as_array()
             .into_iter()

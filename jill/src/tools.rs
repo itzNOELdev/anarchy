@@ -18,7 +18,7 @@ use std::time::Duration;
 const OUTPUT: usize = 24_000;
 const LONGEST: u64 = 1800;
 
-pub fn list(own: bool, home: &Path) -> Value {
+pub fn list(own: bool, home: &Path, job: bool) -> Value {
     let why = json!({"type": "string", "description": "What this step does, in a few words for the user, such as \"Find the biggest files\""});
     let tool = |name: &str, about: &str, fields: Value, required: &[&str]| {
         let mut properties = fields;
@@ -81,8 +81,32 @@ pub fn list(own: bool, home: &Path) -> Value {
             json!({"about": text("Words to look for, or empty for everything")}),
             &["about"]
         ),
+        tool(
+            "list_jobs",
+            "Lists all scheduled jobs with their id, title, schedule, state, and last result.",
+            json!({}),
+            &[]
+        ),
     ]);
-    if crate::minds::screen(home) {
+    if !job {
+        all.as_array_mut().unwrap().push(tool(
+            "schedule_job",
+            "Schedules a request to run later on a systemd user timer. Always asks the user first, showing the title, when it runs, and the full request. A scheduled run only looks and answers; anything that would ask the user waits instead.",
+            json!({
+                "title": text("Short name for this job"),
+                "when": text("A systemd OnCalendar expression (such as \"daily\" or \"Mon *-*-* 09:00:00\") or a one-off local time (such as \"2026-12-30 14:30\")"),
+                "request": text("The full request to run when it is due"),
+            }),
+            &["title", "when", "request"],
+        ));
+        all.as_array_mut().unwrap().push(tool(
+            "cancel_job",
+            "Cancels and removes a scheduled job by its id.",
+            json!({"id": text("The job's id from list_jobs")}),
+            &["id"],
+        ));
+    }
+    if !job && crate::minds::screen(home) {
         all.as_array_mut().unwrap().push(tool(
             "look_at_screen",
             "Looks once at the window in front (the default) or the focused screen, where your own card may be in the way. Returns the app, title and words with their positions. Only use it when the request needs it.",
@@ -90,7 +114,7 @@ pub fn list(own: bool, home: &Path) -> Value {
             &[],
         ));
     }
-    if own {
+    if !job && own {
         // Only for an agent that asks before each use of its own.
         all.as_array_mut().unwrap().push(tool(
             "use_own_file_tool",
@@ -109,7 +133,9 @@ fn text<'a>(args: &'a Value, key: &str) -> Result<&'a str> {
 /// Runs one tool. An `Err` is told to the agent as a failure.
 pub fn call(hub: &Hub, name: &str, args: &Value) -> Result<(String, Option<String>)> {
     let why = one_line(args["why"].as_str().unwrap_or_default(), 90);
+    let in_job = hub.in_job();
     let said = match name {
+        "look_at_screen" if in_job => bail!("Scheduled jobs never look at the screen."),
         "look_at_screen" => return screen::look(hub, args),
         "run_command" => {
             run_command(hub, &why, text(args, "command")?, args["seconds"].as_u64().unwrap_or(120).clamp(1, LONGEST))
@@ -135,6 +161,12 @@ pub fn call(hub: &Hub, name: &str, args: &Value) -> Result<(String, Option<Strin
         "undo_last_task" => undo_last(hub, &why),
         "remember" => remember(hub, &why, args),
         "recall" => recall(hub, args),
+        "schedule_job" if in_job => bail!("Scheduled jobs cannot schedule other jobs."),
+        "schedule_job" => schedule_job(hub, &why, args),
+        "list_jobs" => list_jobs(hub),
+        "cancel_job" if in_job => bail!("Scheduled jobs cannot cancel jobs."),
+        "cancel_job" => cancel_job(hub, &why, text(args, "id")?),
+        "use_own_file_tool" if in_job => bail!("Scheduled jobs cannot open your own file tool."),
         "use_own_file_tool" => use_own(hub, &why, text(args, "reason")?),
         _ => bail!("There is no tool called {name}"),
     }?;
@@ -636,7 +668,7 @@ fn remember(hub: &Hub, why: &str, args: &Value) -> Result<String> {
     if crate::store::secret(&fact) {
         bail!("That looks like a password, a key or a card number, and Jill never saves those");
     }
-    let asked = asked_to_remember(&hub.request());
+    let asked = !hub.in_job() && asked_to_remember(&hub.request());
     let step = hub.permit(Ask {
         level: if asked { Level::Free } else { Level::Each("") },
         title: "Remember this about you?",
@@ -658,6 +690,78 @@ fn recall(hub: &Hub, args: &Value) -> Result<String> {
     } else {
         found.iter().map(|f| format!("{}. ({}) {}", f.id, f.kind, f.text)).collect::<Vec<_>>().join("\n")
     })
+}
+
+fn schedule_job(hub: &Hub, why: &str, args: &Value) -> Result<String> {
+    let title = one_line(text(args, "title")?, 120);
+    if title.is_empty() {
+        bail!("Give a short title for the job.");
+    }
+    let request = text(args, "request")?.trim();
+    if request.is_empty() {
+        bail!("Give the request to run.");
+    }
+    if request.chars().count() > 4000 {
+        bail!("The request is too long (4000 characters at most).");
+    }
+    let schedule = crate::jobs::validate_when(text(args, "when")?)?;
+    let when_words = crate::jobs::describe_when(&schedule);
+    let what = format!("Title: {}\nWhen: {}\nRequest:\n{}", shown(&title), shown(&when_words), shown(request));
+    let step = hub.permit(Ask {
+        level: Level::Each("This creates a scheduled job that runs on its own later."),
+        title: "Schedule this job?",
+        why,
+        what: &what,
+        note: "It will only look and answer on its own. Anything that would ask you will wait instead.",
+    })?;
+    match hub.schedule_job(&title, request, &schedule) {
+        Ok(job) => step.done(format!("Scheduled \"{}\" (id: {}). {}", job.title, job.id, when_words)),
+        Err(e) => step.failed(e),
+    }
+}
+
+fn list_jobs(hub: &Hub) -> Result<String> {
+    let jobs = hub.list_jobs()?;
+    if jobs.is_empty() {
+        return Ok("There are no scheduled jobs.".into());
+    }
+    let mut lines = vec![];
+    for job in jobs {
+        let kind = if job.once { "once" } else { "repeating" };
+        let state = if job.paused { "paused" } else { "active" };
+        let model = if job.model.is_empty() { "default" } else { &job.model };
+        let last = match (job.last_run, job.last_result.as_deref()) {
+            (Some(at), Some(res)) => format!(" | last run {at}: {res}"),
+            (Some(at), None) => format!(" | last run {at}"),
+            _ => String::new(),
+        };
+        lines.push(format!(
+            "{} | {} | {} ({kind}, {state}, created {}, {}:{model}){last}\n  {}",
+            job.id,
+            job.title,
+            job.calendar,
+            job.created,
+            job.agent,
+            one_line(&job.request, 200)
+        ));
+    }
+    Ok(lines.join("\n"))
+}
+
+fn cancel_job(hub: &Hub, why: &str, id: &str) -> Result<String> {
+    let id = id.trim();
+    let job = hub.find_job(id)?.context("There is no scheduled job with that id.")?;
+    let step = hub.permit(Ask {
+        level: Level::Free,
+        title: "Cancel scheduled job",
+        why,
+        what: &shown(&format!("{}: {}", job.id, job.title)),
+        note: "",
+    })?;
+    match hub.cancel_job(id) {
+        Ok(job) => step.done(format!("Cancelled \"{}\" (id: {}).", job.title, job.id)),
+        Err(e) => step.failed(e),
+    }
 }
 
 #[cfg(test)]

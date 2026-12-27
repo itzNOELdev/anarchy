@@ -102,20 +102,25 @@ impl Agent {
 
 /// Starts an agent with the model and effort the user chose for it.
 pub fn start(agent: &'static Agent, hub: &Hub, tools: &Value) -> Result<Box<dyn Mind>> {
+    start_with(agent, chosen_for(&hub.home, "models", agent), true, hub, tools)
+}
+
+/// Starts an agent with an explicit model and whether its own file tool may be opened.
+pub fn start_with(
+    agent: &'static Agent,
+    model: Option<String>,
+    own: bool,
+    hub: &Hub,
+    tools: &Value,
+) -> Result<Box<dyn Mind>> {
     let folder = hub.root.join("agent").join(agent.id);
     std::fs::create_dir_all(&folder)?;
     let mut tools = tools.clone();
-    if !agent.own.is_empty() {
+    if own && !agent.own.is_empty() {
         tools["env"]["JILL_OWN"] = "1".into();
     }
-    let start = Start {
-        agent,
-        folder,
-        tools: &tools,
-        model: chosen_for(&hub.home, "models", agent),
-        effort: chosen_for(&hub.home, "efforts", agent),
-        home: &hub.home,
-    };
+    let start =
+        Start { agent, folder, tools: &tools, model, effort: chosen_for(&hub.home, "efforts", agent), home: &hub.home };
     Ok(match agent.id {
         "claude" => Box::new(Claude::start(&start)?),
         "codex" => Box::new(Codex::start(&start)?),
@@ -157,6 +162,10 @@ fn chosen_for(home: &Path, what: &str, agent: &Agent) -> Option<String> {
 
 pub fn chosen_effort(home: &Path, agent: &Agent) -> String {
     chosen_for(home, "efforts", agent).unwrap_or_default()
+}
+
+pub fn chosen_model(home: &Path, agent: &Agent) -> String {
+    chosen_for(home, "models", agent).unwrap_or_default()
 }
 
 /// Saves the agent and, where given, its model and effort. An empty one goes

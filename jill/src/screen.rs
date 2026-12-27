@@ -298,7 +298,8 @@ mod tests {
     fn turning_it_off_shuts_a_tool_the_agent_already_knows() {
         let home = tempfile::tempdir().unwrap();
         let hub = Hub::new(home.path().into(), home.path().into(), std::sync::mpsc::channel().0).unwrap();
-        let listed = || tools::list(false, &hub.home).as_array().unwrap().iter().any(|t| t["name"] == "look_at_screen");
+        let listed =
+            || tools::list(false, &hub.home, false).as_array().unwrap().iter().any(|t| t["name"] == "look_at_screen");
         assert!(!listed());
         let path = hub.home.join(".config/anarchy/jill.json");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();

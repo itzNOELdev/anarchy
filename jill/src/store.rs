@@ -57,7 +57,7 @@ pub fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
 }
 
-fn open(path: &Path, tables: &str) -> Result<Connection> {
+pub(crate) fn open(path: &Path, tables: &str) -> Result<Connection> {
     let db = Connection::open(path)?;
     use std::os::unix::fs::PermissionsExt;
     fs::set_permissions(path, fs::Permissions::from_mode(0o600))?;

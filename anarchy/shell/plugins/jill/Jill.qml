@@ -85,21 +85,24 @@ Item {
     root.wantsHelper = true
     if (root.grabs) Qt.callLater(root.focusCard)
     if (asked.talk) root.talk(asked.talk)
+    if (asked.job) root.tell({ type: "take-job", id: asked.job })
   }
 
   // Opened by her name, and nothing was said since.
   property bool byName: false
   onEarChanged: if (!ear && byName && mood === "hello") dismiss()
 
-  // Tells her helper what the talk key does, once it is there.
+  // Tells her helper what the talk key does, or which job to take up, once it
+  // is there.
   property var talks: []
-  function talk(key) {
-    root.talks = root.talks.concat([key])
+  function talk(key) { root.tell({ type: "key", key: key }) }
+  function tell(message) {
+    root.talks = root.talks.concat([message])
     root.sendTalks()
   }
   function sendTalks() {
     if (!helper.connected) return
-    for (var i = 0; i < root.talks.length; i++) root.send({ type: "key", key: root.talks[i] })
+    for (var i = 0; i < root.talks.length; i++) root.send(root.talks[i])
     root.talks = []
   }
 
@@ -182,6 +185,7 @@ Item {
 
   // Hidden until her circle can come in on its own.
   onOpenedChanged: {
+    if (helper.connected) root.send({ type: "card", open: opened })
     entrance.stop()
     if (!opened) {
       if (leaving) exit.restart()
@@ -267,6 +271,7 @@ Item {
       if (connected) {
         root.off = false
         root.send({ type: "watch" })
+        root.send({ type: "card", open: root.opened })
         root.sendTalks()
       } else if (root.wantsHelper) {
         // It ended on its own. Its socket starts a new one, once.

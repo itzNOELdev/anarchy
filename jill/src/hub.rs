@@ -1,6 +1,7 @@
 //! The middle of the helper: what the card shows, who is connected, and the
 //! questions only the user can answer.
 
+use crate::jobs::{self, Job};
 use crate::rules::Level;
 use crate::store::{Fact, History, Memory};
 use crate::tools;
@@ -19,6 +20,8 @@ use std::time::{Duration, Instant};
 const PATIENCE: Duration = Duration::from_secs(600);
 /// How long the helper stays with nothing to do and nobody connected.
 const IDLE: Duration = Duration::from_secs(300);
+/// A request running longer than this with the card closed sends a notification.
+const LONG_JOB: Duration = Duration::from_secs(20);
 const TIMEOUT: Duration = Duration::from_secs(5);
 
 /// A tool's question to the user, and what the card says about the step.
@@ -41,6 +44,17 @@ struct Client {
     out: UnixStream,
     /// The desktop's own card, the only one that can answer.
     card: bool,
+    /// It is on the screen now.
+    open: bool,
+}
+
+struct JobRun {
+    id: String,
+    title: String,
+    once: bool,
+    waiting: Option<String>,
+    /// Stopped only to make way for the user, so it starts over afterwards.
+    again: bool,
 }
 
 struct Task {
@@ -56,6 +70,9 @@ struct Task {
     /// The user opened the agent's own file tool, for this request only.
     own_open: bool,
     undo: Undo,
+    started: Instant,
+    notified: bool,
+    job: Option<JobRun>,
 }
 
 #[derive(Default)]
@@ -89,6 +106,8 @@ struct State {
     /// This request is answered aloud as well.
     aloud: bool,
     speaking: bool,
+    /// Scheduled jobs waiting in the queue or running right now.
+    active_jobs: Vec<String>,
 }
 
 impl State {
@@ -111,7 +130,7 @@ impl State {
     /// The view, while it is the running task's. The user may have opened another
     /// conversation, which a task that is still stopping must leave alone.
     fn live(&mut self) -> Option<&mut View> {
-        let ours = self.task.as_ref().is_none_or(|t| Some(t.chat) == self.chat);
+        let ours = self.task.as_ref().is_none_or(|t| t.job.is_none() && Some(t.chat) == self.chat);
         self.view.as_mut().filter(|_| ours)
     }
 
@@ -163,6 +182,7 @@ pub struct Hub {
     wake: Condvar,
     memory: Mutex<Memory>,
     history: Mutex<History>,
+    schedules: Mutex<jobs::Schedules>,
     /// One question at a time, however many tools the agent runs at once.
     asking: Mutex<()>,
     requests: mpsc::Sender<Request>,
@@ -173,6 +193,8 @@ pub struct Hub {
 pub enum Request {
     /// What was asked, and whether it was said rather than typed.
     Ask(String, bool),
+    /// A scheduled job running on its own, in a chat of its own.
+    Job(Job),
     /// Forget the conversation, or start with another agent. Either way the
     /// next request starts the agent anew.
     Fresh,
@@ -185,7 +207,7 @@ fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
 /// A step on the card, which the tool must end one way or the other.
 pub struct Step<'a> {
     hub: &'a Hub,
-    index: usize,
+    index: Option<usize>,
     what: String,
     level: &'static str,
     answer: &'static str,
@@ -222,6 +244,7 @@ impl Hub {
         Ok(Self {
             memory: Mutex::new(Memory::open(&root)?),
             history: Mutex::new(History::open(&root, 90)?),
+            schedules: Mutex::new(jobs::Schedules::open(&root)?),
             home,
             root,
             state: Mutex::new(State { quiet_since: Some(Instant::now()), mind, agent, effort, ..State::default() }),
@@ -244,7 +267,7 @@ impl Hub {
         let mut state = self.state();
         state.next += 1;
         let id = state.next;
-        let mut client = Client { out, card };
+        let mut client = Client { out, card, open: card };
         let view = state.shown();
         let earlier = state.conversation();
         if writeln!(client.out, "{earlier}\n{view}").is_ok() {
@@ -257,7 +280,7 @@ impl Hub {
     pub fn leave(&self, id: u64) {
         let mut state = self.state();
         state.clients.remove(&id);
-        if state.clients.is_empty() && state.task.is_none() {
+        if state.clients.is_empty() && state.task.is_none() && state.active_jobs.is_empty() {
             state.quiet_since = Some(Instant::now());
         }
         self.wake.notify_all();
@@ -299,8 +322,21 @@ impl Hub {
 
     /// Takes a request from the user. One that arrives during a task takes its place.
     pub fn ask(&self, text: String, talked: bool) {
-        self.stop();
-        let _ = self.requests.send(Request::Ask(text, talked));
+        if self.in_job() {
+            // Sent first, so that it is what comes after the job.
+            let _ = self.requests.send(Request::Ask(text, talked));
+            self.halt(true);
+        } else {
+            self.stop();
+            let _ = self.requests.send(Request::Ask(text, talked));
+        }
+    }
+
+    /// Whether the card is on the screen, as the shell says.
+    pub fn card_open(&self, id: u64, open: bool) {
+        if let Some(client) = self.state().clients.get_mut(&id) {
+            client.open = client.card && open;
+        }
     }
 
     pub fn fresh(&self) {
@@ -364,6 +400,9 @@ impl Hub {
             pictures: false,
             own_open: false,
             undo,
+            started: Instant::now(),
+            notified: false,
+            job: None,
         });
         state.agent = agent.to_owned();
         state.quiet_since = None;
@@ -383,12 +422,134 @@ impl Hub {
         Ok(id)
     }
 
-    /// Ends the task, saying what was refused or failed whatever the agent says.
-    pub fn end(&self, result: Result<String>) {
+    /// Begins a scheduled job in its own chat without touching the card or the user's conversation.
+    pub fn begin_job(&self, job: &Job) -> Result<i64> {
+        let id = lock(&self.history).start(&job.agent, &job.request, None)?;
+        let undo = Undo::new(&self.root.join("undo"), id);
         let mut state = self.state();
-        let Some(task) = state.task.take() else { return };
-        let ours = Some(task.chat) == state.chat;
-        let failed = state.view.as_ref().map_or(0, |v| v.steps.iter().filter(|s| s["state"] == "failed").count());
+        state.aloud = false;
+        state.quiet_since = None;
+        state.task = Some(Task {
+            id,
+            chat: id,
+            request: job.request.clone(),
+            allowed: false,
+            stopped: false,
+            refused: 0,
+            pictures: false,
+            own_open: false,
+            undo,
+            started: Instant::now(),
+            notified: false,
+            job: Some(JobRun {
+                id: job.id.clone(),
+                title: job.title.clone(),
+                once: job.once,
+                waiting: None,
+                again: false,
+            }),
+        });
+        Ok(id)
+    }
+
+    pub fn in_job(&self) -> bool {
+        self.state().task.as_ref().is_some_and(|t| t.job.is_some())
+    }
+
+    pub fn list_jobs(&self) -> Result<Vec<Job>> {
+        lock(&self.schedules).list()
+    }
+
+    pub fn find_job(&self, id: &str) -> Result<Option<Job>> {
+        if !jobs::valid_id(id) {
+            return Ok(None);
+        }
+        lock(&self.schedules).get(id)
+    }
+
+    pub fn schedule_job(&self, title: &str, request: &str, schedule: &jobs::Schedule) -> Result<Job> {
+        let agent =
+            self.agent().or_else(|| crate::minds::chosen(&self.home)).context("Choose who I think with first.")?;
+        let model = crate::minds::chosen_model(&self.home, agent);
+        lock(&self.schedules).create(&self.home, title, request, schedule, agent.id, &model)
+    }
+
+    pub fn cancel_job(&self, id: &str) -> Result<Job> {
+        lock(&self.schedules).cancel(&self.home, id)
+    }
+
+    /// Accepts a job trigger only if it exists, is not paused, and is due or came from its unit.
+    pub fn start_job(&self, id: &str, cgroup: &str) -> Result<()> {
+        if !jobs::valid_id(id) {
+            bail!("That is not a valid job id.");
+        }
+        let job = lock(&self.schedules).get(id)?.context("There is no scheduled job with that id.")?;
+        let from_unit = jobs::from_job_unit(cgroup, id);
+        let once_at = if job.once && !from_unit { jobs::timestamp_epoch(&job.calendar) } else { None };
+        let last_trigger = if !job.once && !from_unit { jobs::last_trigger(&job.id) } else { None };
+        let check = jobs::DueCheck {
+            now: crate::store::now(),
+            paused: job.paused,
+            last_run: job.last_run,
+            once_at,
+            last_trigger,
+            from_unit,
+        };
+        if !jobs::is_due(&check) {
+            bail!("That job is not due to run now.");
+        }
+        let mut state = self.state();
+        if state.active_jobs.contains(&job.id) {
+            bail!("That job is already running or waiting.");
+        }
+        state.active_jobs.push(job.id.clone());
+        state.quiet_since = None;
+        let id = job.id.clone();
+        drop(state);
+        // Never calls stop(): a scheduled job waits behind any request the user has going.
+        if self.requests.send(Request::Job(job)).is_err() {
+            self.job_left(&id);
+            bail!("Jill's helper is stopping.");
+        }
+        Ok(())
+    }
+
+    /// Runs what a scheduled job was waiting to do as the user's own request,
+    /// now that they are here to be asked.
+    pub fn take_job(&self, id: &str) -> Result<()> {
+        let job = self.find_job(id)?.context("That job is gone.")?;
+        if job.once {
+            lock(&self.schedules).delete(id)?;
+        }
+        self.ask(job.request, false);
+        Ok(())
+    }
+
+    pub fn job_left(&self, id: &str) {
+        let mut state = self.state();
+        state.active_jobs.retain(|j| j != id);
+        if state.clients.is_empty() && state.task.is_none() && state.active_jobs.is_empty() {
+            state.quiet_since = Some(Instant::now());
+        }
+        self.wake.notify_all();
+    }
+
+    /// Ends the task, saying what was refused or failed whatever the agent says.
+    /// True for a scheduled job that made way for the user.
+    pub fn end(&self, result: Result<String>) -> bool {
+        let mut state = self.state();
+        let Some(task) = state.task.take() else { return false };
+        let job = task.job;
+        let again = job.as_ref().is_some_and(|j| j.again);
+        if let Some(job) = job.as_ref().filter(|_| !again) {
+            state.active_jobs.retain(|j| j != &job.id);
+        }
+        let ours = job.is_none() && Some(task.chat) == state.chat;
+        let failed = if ours {
+            state.view.as_ref().map_or(0, |v| v.steps.iter().filter(|s| s["state"] == "failed").count())
+        } else {
+            0
+        };
         let (mood, how, said) = match result {
             _ if task.stopped => ("stopped", "stopped", String::from("Stopped.")),
             Ok(said) => ("done", "done", said),
@@ -405,7 +566,7 @@ impl Hub {
         if failed > 0 {
             notes.push(if failed == 1 { "One step failed.".into() } else { format!("{failed} steps failed.") });
         }
-        let can_undo = task.undo.helps();
+        let can_undo = job.is_none() && task.undo.helps();
         if can_undo {
             state.last_undo = Some((task.id, task.request.clone()));
         }
@@ -422,20 +583,54 @@ impl Hub {
             }
             Self::tell(&mut state);
         }
-        if state.clients.is_empty() {
+        if state.clients.is_empty() && state.active_jobs.is_empty() {
             state.quiet_since = Some(Instant::now());
         }
+        let card_connected = state.clients.values().any(|c| c.open);
+        let long_notify = job.is_none()
+            && !card_connected
+            && !task.notified
+            && mood != "stopped"
+            && task.started.elapsed() >= LONG_JOB;
         let aloud = state.aloud && ours && mood != "stopped";
         let turn = state.view.as_ref().filter(|_| ours).map(View::turn);
         drop(state);
-        if let Err(e) = lock(&self.history).end(task.id, how, &said, turn) {
+        let history_how = match &job {
+            Some(job) if job.waiting.is_some() => "waiting",
+            _ => how,
+        };
+        if let Err(e) = lock(&self.history).end(task.id, history_how, &said, turn) {
             eprintln!("jill: couldn't save the history: {e:#}");
+        }
+        if let Some(job) = job.filter(|_| !again) {
+            let result_line = match &job.waiting {
+                Some(wanted) => format!("waiting: {wanted}"),
+                None if mood == "stopped" => "stopped".into(),
+                None => format!("{how}: {}", tools::one_line(&said, 160)),
+            };
+            if let Err(e) = lock(&self.schedules).record_run(&job.id, &result_line) {
+                eprintln!("jill: couldn't save the job result: {e:#}");
+            }
+            if job.once {
+                jobs::remove_units(&self.home, &job.id);
+                if job.waiting.is_none() {
+                    let _ = lock(&self.schedules).delete(&job.id);
+                }
+            }
+            if job.waiting.is_none() {
+                let body = if mood == "stopped" { "Stopped.".to_owned() } else { tools::one_line(&said, 200) };
+                jobs::notify(&format!("Jill: {}", job.title), if body.is_empty() { "Done." } else { &body }, None);
+            }
+        } else if long_notify {
+            let headline = if mood == "trouble" { "Jill ran into a problem" } else { "Jill finished" };
+            jobs::notify(headline, if said.trim().is_empty() { "Done." } else { &said }, None);
         }
         if aloud {
             self.speak(&format!("{said}\n{}", notes.join(" ")));
         }
         undo::trim(&self.root.join("undo"));
         self.wake.notify_all();
+        again
     }
 
     pub fn on_stop(&self, interrupt: Option<Box<dyn Fn() + Send>>) {
@@ -444,12 +639,20 @@ impl Hub {
 
     /// Stops the task: its question, its commands and the agent.
     pub fn stop(&self) {
+        self.halt(false);
+    }
+
+    /// Stops what is running, or only a scheduled job, which then starts over.
+    fn halt(&self, for_user: bool) {
         self.hush();
         {
             let mut state = self.state();
             let Some(task) = &mut state.task else { return };
-            if task.stopped {
+            if task.stopped || for_user && task.job.is_none() {
                 return;
+            }
+            if let Some(job) = &mut task.job {
+                job.again = for_user;
             }
             task.stopped = true;
             for group in &state.groups {
@@ -485,6 +688,9 @@ impl Hub {
         let mut state = self.state();
         if let Some(task) = &mut state.task {
             task.pictures = pictures;
+            if task.job.is_some() {
+                return;
+            }
         }
         if state.mind != mind {
             state.mind = mind.to_owned();
@@ -678,8 +884,11 @@ impl Hub {
         };
         let title = if ask.why.is_empty() { ask.title.trim_end_matches('?') } else { ask.why };
         let mut state = self.state();
-        while state.held && state.task.as_ref().is_some_and(|t| !t.stopped) {
-            state = self.wake.wait(state).unwrap_or_else(|b| b.into_inner());
+        let is_job = state.task.as_ref().is_some_and(|t| t.job.is_some());
+        if !is_job {
+            while state.held && state.task.as_ref().is_some_and(|t| !t.stopped) {
+                state = self.wake.wait(state).unwrap_or_else(|b| b.into_inner());
+            }
         }
         if state.task.is_none() {
             bail!("There is no task running");
@@ -687,13 +896,55 @@ impl Hub {
         if state.task.as_ref().unwrap().stopped {
             bail!("The user stopped this task. Do nothing more");
         }
-        let view = state.view.as_mut().context("no card")?;
-        view.steps.push(json!({"why": title, "what": ask.what, "state": "running"}));
-        let index = view.steps.len() - 1;
-        Self::tell(&mut state);
+        let index = if is_job {
+            None
+        } else {
+            let view = state.view.as_mut().context("no card")?;
+            view.steps.push(json!({"why": title, "what": ask.what, "state": "running"}));
+            let index = view.steps.len() - 1;
+            Self::tell(&mut state);
+            Some(index)
+        };
         drop(state);
 
         let step = |answer| Step { hub: self, index, what: ask.what.to_owned(), level, answer };
+        if is_job {
+            return match &ask.level {
+                Level::Free => Ok(step("not asked")),
+                Level::Never(why) => {
+                    self.refuse(&step("refused"));
+                    bail!("Not allowed: {why}");
+                }
+                Level::Major | Level::Each(_) | Level::Admin => {
+                    let wanted = jobs::waiting_summary(title, ask.what);
+                    self.end_step(&step("waiting"), "waiting", "did not run");
+                    let notify_title = {
+                        let mut state = self.state();
+                        if let Some(task) = &mut state.task {
+                            if !task.stopped {
+                                task.refused += 1;
+                            }
+                            if let Some(job) = &mut task.job
+                                && job.waiting.is_none()
+                            {
+                                job.waiting = Some(wanted.clone());
+                                Some((job.id.clone(), job.title.clone()))
+                            } else {
+                                None
+                            }
+                        } else {
+                            None
+                        }
+                    };
+                    if let Some((id, title)) = notify_title {
+                        jobs::notify(&format!("Jill needs you: {title}"), &wanted, Some(&id));
+                    }
+                    bail!(
+                        "This is a scheduled job, so it cannot ask the user and did not run. It is recorded as waiting for the user."
+                    );
+                }
+            };
+        }
         let answer = match &ask.level {
             Level::Free => return Ok(step("not asked")),
             Level::Never(why) => {
@@ -765,6 +1016,13 @@ impl Hub {
                 .args(["-q", "shell", "summon", "anarchy.jill"])
                 .spawn()
                 .map(|mut c| std::thread::spawn(move || c.wait()));
+            if let Some(task) = &mut state.task
+                && !task.notified
+                && task.started.elapsed() >= LONG_JOB
+            {
+                task.notified = true;
+                jobs::notify("Jill needs your answer", ask.title, None);
+            }
         }
         if state.aloud {
             self.speak(&format!("{}\n{}", ask.title, ask.why));
@@ -805,11 +1063,13 @@ impl Hub {
     }
 
     fn end_step(&self, step: &Step, how: &str, result: &str) {
-        self.change(|view| {
-            if let Some(one) = view.steps.get_mut(step.index) {
-                one["state"] = how.into();
-            }
-        });
+        if let Some(index) = step.index {
+            self.change(|view| {
+                if let Some(one) = view.steps.get_mut(index) {
+                    one["state"] = how.into();
+                }
+            });
+        }
         let task = self.state().task.as_ref().map(|t| t.id);
         if let Some(task) = task
             && let Err(e) = lock(&self.history).action(
@@ -954,5 +1214,49 @@ mod tests {
         hub.fresh();
         assert!(hub.state().earlier.is_empty());
         let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn a_scheduled_job_only_runs_free_steps_and_keeps_its_own_chat() {
+        let dir = tempfile::tempdir().unwrap();
+        let hub = Hub::new(dir.path().into(), dir.path().into(), mpsc::channel().0).unwrap();
+        hub.begin("one", "claude", false).unwrap();
+        hub.end(Ok("1".into()));
+
+        let job = Job {
+            id: "abc123def456".into(),
+            title: "Check disk".into(),
+            request: "Check disk space".into(),
+            calendar: "*-*-* 09:00:00".into(),
+            once: false,
+            created: 1,
+            paused: false,
+            last_run: None,
+            last_result: None,
+            agent: "claude".into(),
+            model: String::new(),
+        };
+        hub.begin_job(&job).unwrap();
+        assert!(hub.in_job());
+        let ok = hub.permit(Ask { level: Level::Free, title: "Look", why: "Look", what: "df -h", note: "" }).unwrap();
+        ok.done("fine".into()).unwrap();
+        for level in [Level::Major, Level::Each("deletes"), Level::Admin, Level::Never("own")] {
+            assert!(hub.permit(Ask { level, title: "Change?", why: "Change", what: "rm x", note: "" }).is_err());
+        }
+        hub.end(Ok("checked".into()));
+        assert!(!hub.in_job());
+        let shown = hub.state().shown();
+        assert_eq!((&shown["asked"], &shown["said"], &shown["mood"]), (&json!("one"), &json!("1"), &json!("done")));
+        hub.begin("two", "claude", false).unwrap();
+        assert_eq!(hub.story(), "User: one\nJill: 1\n");
+        hub.end(Ok("2".into()));
+
+        hub.begin_job(&job).unwrap();
+        hub.ask("three".into(), false);
+        assert!(hub.stopped());
+        assert!(hub.end(Ok(String::new())), "it starts over after the user's request");
+        hub.begin_job(&job).unwrap();
+        hub.stop();
+        assert!(!hub.end(Ok(String::new())), "a job the user stopped stays stopped");
     }
 }
