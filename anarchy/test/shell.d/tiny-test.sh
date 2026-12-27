@@ -108,6 +108,7 @@ local dsp = proxy()
 rawset(dsp, "global", function(n) return { global = n } end)
 rawset(dsp, "exec_cmd", function(c) return { exec = c } end)
 hl = setmetatable({
+  plugin = { load = function() end },
   dsp = dsp,
   config = function(t) table.insert(configs, t) end,
   on = function(ev, fn) if ev == "hyprland.start" then table.insert(start_fns, fn) end end,
@@ -178,6 +179,7 @@ screen_off() {
 package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local world = { cursor = { x = 0, y = 0 }, windows = {}, off = 0, lit = true }
 hl = setmetatable({
+  plugin = { load = function() end },
   dsp = { dpms = function(opts) return { dpms = opts.action } end },
   dispatch = function(d) if d.dpms == "disable" then world.off, world.lit = world.off + 1, false end end,
   get_monitors = function() return { { dpms_status = world.lit } } end,

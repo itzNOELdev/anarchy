@@ -15,6 +15,7 @@ local newer = {
 }
 local set = {}
 hl = {
+  plugin = { load = function() end },
   get_config = function(key)
     assert(newer[key] ~= nil, key)
     if supported then return newer[key] end
@@ -54,6 +55,7 @@ if prelude ~= "" then
 end
 
 hl = {
+  plugin = { load = function() end },
   dsp = {
     exec_cmd = function(command)
       return { kind = "exec", arg = command }
@@ -425,6 +427,7 @@ run_envs_lua() {
 package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
 local env_vars = {}
 hl = setmetatable({
+  plugin = { load = function() end },
   env = function(k, v) env_vars[k] = v end,
   config = function() end,
   exec_cmd = function() end,

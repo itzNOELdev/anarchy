@@ -31,6 +31,7 @@ end
 local bindings = {}
 
 hl = setmetatable({
+  plugin = { load = function() end },
   dsp = proxy(),
   bind = function(keys, dispatcher, opts)
     opts = opts or {}
