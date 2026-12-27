@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# anarchy:summary=Turn Jill, the assistant, on or off (experimental)
+# anarchy:args=[toggle|on|off]
+
+action=${1:-toggle}
+if (( $# > 1 )) || [[ $action != "toggle" && $action != "on" && $action != "off" ]]; then
+  echo "Usage: anarchy-toggle-jill [toggle|on|off]" >&2
+  exit 1
+fi
+
+if [[ $action == "toggle" ]]; then
+  if systemctl --user is-enabled --quiet anarchy-jill.socket; then
+    action=off
+  else
+    action=on
+  fi
+fi
+
+# The socket starts her helper when something asks for it, so nothing of hers
+# runs while she is off, or on and not in use.
+if [[ $action == "off" ]]; then
+  systemctl --user disable --quiet --now anarchy-jill.socket anarchy-jill.service
+else
+  systemctl --user enable --quiet --now anarchy-jill.socket
+fi

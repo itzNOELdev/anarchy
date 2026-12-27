@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# anarchy:summary=Open Jill, the assistant
+# anarchy:args=[--toggle]
+# anarchy:examples=anarchy jill open
+
+if [[ ${1:-} == "--toggle" ]]; then
+  anarchy-shell -q shell summon anarchy.jill '{"toggle":true}'
+else
+  anarchy-shell -q shell summon anarchy.jill '{}'
+fi

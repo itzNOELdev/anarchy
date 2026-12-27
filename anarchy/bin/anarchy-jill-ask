@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# anarchy:summary=Ask Jill for something
+# anarchy:args=<request>
+# anarchy:examples=anarchy jill ask "What is using the most disk space?"
+
+if (($# == 0)); then
+  echo "Usage: anarchy-jill-ask <request>" >&2
+  exit 1
+fi
+
+if ! systemctl --user is-active --quiet anarchy-jill.socket; then
+  echo "Jill is off. Turn her on with: anarchy toggle jill" >&2
+  exit 1
+fi
+
+jill ask "$*"

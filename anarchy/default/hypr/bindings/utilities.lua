@@ -138,6 +138,7 @@ o.bind("SUPER + CTRL + N", "Network", { panel = "anarchy.network" })
 o.bind("SUPER + CTRL + P", "Power", { panel = "anarchy.power" })
 o.bind("SUPER + CTRL + U", "Sniff", { panel = "anarchy.sniff" })
 o.bind("SUPER + CTRL + X", "Agents", { panel = "anarchy.agents" })
+o.bind("SUPER + CTRL + J", "Jill", "anarchy-jill-open --toggle")
 o.bind("SUPER + SHIFT + T", "Activity", { tui = "btop" })
 
 -- The letters above name a panel; the numbers count them. 1 is the leftmost

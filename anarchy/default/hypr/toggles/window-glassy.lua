@@ -10,7 +10,7 @@ o.window(".*", { opacity = o.mode_opacity })
 o.solid_terminals()
 
 hl.layer_rule({
-  match = { namespace = "^(anarchy-bar|anarchy-menu|anarchy-notifications|anarchy-osd|anarchy-polkit|anarchy-reminders|anarchy-clipboard|anarchy-emojis|anarchy-image-selector|anarchy-keyboard-panel|anarchy-network-qr)$" },
+  match = { namespace = "^(anarchy-bar|anarchy-menu|anarchy-notifications|anarchy-osd|anarchy-polkit|anarchy-reminders|anarchy-clipboard|anarchy-emojis|anarchy-image-selector|anarchy-jill|anarchy-keyboard-panel|anarchy-network-qr)$" },
   blur = true,
   ignore_alpha = 0.3,
 })

@@ -1,0 +1,6 @@
+[Unit]
+Description=Jill, the assistant
+Requires=anarchy-jill.socket
+
+[Service]
+ExecStart=/usr/bin/jill daemon
