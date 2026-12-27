@@ -86,7 +86,19 @@ A window that floats anyway (one you popped out with `Super + T`, or an app that
 
 New workspaces, and any you haven't given a layout of their own with `Super + L`, use the default layout. Pick it under _Appearance > Workspace Layout_: Tiling, Floating, Scrolling, Orbit, or Grid. `anarchy hyprland workspace layout default scrolling` sets it from a terminal.
 
-Changing the default resets every workspace without windows to it, while one with windows on it keeps the layout it has. A window minimized to the dock still counts as a window on the workspace it left.
+Changing the default resets every workspace without windows to it, while one with windows on it keeps the layout it has, and so does one you gave a layout [in Settings](#your-own-workspaces). A window minimized to the dock still counts as a window on the workspace it left.
+
+### Your own workspaces
+
+_Desktop & Dock > Workspaces_ in Settings sets how your workspaces look. Everything there is optional, and each has a command too:
+
+| Setting | What it does | From a terminal |
+| --- | --- | --- |
+| _Workspaces that always show_ | Sets how many the bar shows, from 1 to 10. It starts at 5, and the rest appear while they're in use | `anarchy workspace count 3` |
+| The layout of a workspace | Gives it a layout of its own, which stays when you change the default | `anarchy workspace layout 2 scrolling` |
+| _Wallpaper_ | Gives it a picture of its own, in every theme. The other workspaces keep your usual wallpaper | `anarchy workspace wallpaper 4 ~/Pictures/forest.png` |
+
+`default` in place of the layout or the picture takes it back. With several monitors, the settings of workspace 2 hold for the second workspace on each.
 
 ### Floating workspaces
 

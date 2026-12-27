@@ -13,6 +13,8 @@ Item {
 
   property var shell: null
   property bool suspended: false
+  readonly property var workspaceWallpapers: shell && shell.shellConfig && shell.shellConfig.workspaces
+    && Util.isPlainObject(shell.shellConfig.workspaces.wallpapers) ? shell.shellConfig.workspaces.wallpapers : ({})
   readonly property string home: Quickshell.env("HOME")
   readonly property string stateHome: home + "/.local/state"
   readonly property string currentBackgroundLink: stateHome + "/anarchy/current/background"
@@ -640,13 +642,20 @@ Item {
         }
       }
 
+      WorkspaceWallpapers {
+        anchors.fill: parent
+        screen: modelData
+        wallpapers: root.workspaceWallpapers
+      }
+
       DesktopClicks { service: root }
     }
   }
 
   // Pelt's video layer takes no clicks, and this service's own layer is hidden
   // under it while a video plays. A clear layer above the video and below
-  // every window keeps the desktop's double-clicks working meanwhile.
+  // every window keeps the desktop's double-clicks working meanwhile, and shows
+  // the wallpapers of single workspaces.
   Variants {
     model: Quickshell.screens
 
@@ -661,6 +670,12 @@ Item {
       WlrLayershell.namespace: "anarchy-background"
       WlrLayershell.layer: WlrLayer.Bottom
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+      WorkspaceWallpapers {
+        anchors.fill: parent
+        screen: modelData
+        wallpapers: root.workspaceWallpapers
+      }
 
       DesktopClicks { service: root }
     }

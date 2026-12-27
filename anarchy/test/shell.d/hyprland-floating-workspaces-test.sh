@@ -116,12 +116,15 @@ printf '[{ "id": 2, "name": "2", "tiledLayout": "dwindle", "windows": 3 }, { "id
 printf 'o.workspace_mode({ workspace = "6", mode = "floating" })\n' >"$modes_dir/6.lua"
 printf 'o.workspace_mode({ workspace = "4", mode = "dwindle" })\n' >"$modes_dir/4.lua"
 printf 'o.workspace_mode({ workspace = "9", mode = "scrolling" })\n' >"$modes_dir/9.lua"
+printf -- '-- chosen\no.workspace_mode({ workspace = "5", mode = "grid" })\n' >"$modes_dir/5.lua"
 run anarchy-hyprland-workspace-layout-default floating
 grep -qxF 'o.workspace_mode({ workspace = "2", mode = "dwindle" })' "$modes_dir/2.lua" ||
   fail "a workspace with windows kept the layout it had" "$(cat "$modes_dir/2.lua" 2>&1)"
 [[ ! -e $modes_dir/4.lua && $(run anarchy-hyprland-workspace-layout-current 4) == "floating" ]] ||
   fail "an empty workspace takes the new default, even with a layout of its own"
 [[ ! -e $modes_dir/9.lua ]] || fail "a workspace not opened yet takes the new default"
+[[ $(run anarchy-hyprland-workspace-layout-current 5) == "grid" ]] ||
+  fail "a workspace given its layout with anarchy-workspace keeps it"
 grep -qxF 'o.workspace_mode({ workspace = "6", mode = "floating" })' "$modes_dir/6.lua" ||
   fail "a workspace with a layout of its own keeps it"
 pass "a new default leaves workspaces with windows as they are"

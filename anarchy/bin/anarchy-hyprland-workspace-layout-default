@@ -59,7 +59,8 @@ mkdir -p "$MODES_DIR"
 # A workspace with windows on it keeps the layout it has, so changing the
 # default never rearranges work in progress: it is saved as that workspace's
 # own layout. Every other workspace, empty or not opened yet, takes the new
-# default, including one given a layout of its own with Super + L.
+# default, including one given a layout of its own with Super + L, but not one
+# given it with anarchy-workspace, whose file starts with "-- chosen".
 # Without a list of workspaces nothing can tell busy from empty, so nothing is
 # changed rather than every saved layout taken for an empty workspace's.
 busy_workspace_ids() {
@@ -101,7 +102,7 @@ done <<<"$busy"
 for mode_file in "$MODES_DIR"/[0-9]*.lua; do
   [[ -f $mode_file ]] || continue
   workspace=$(basename "$mode_file" .lua)
-  grep -qx -- "$workspace" <<<"$busy" || rm -f "$mode_file"
+  grep -qx -- "$workspace" <<<"$busy" || grep -qx -- "-- chosen" "$mode_file" || rm -f "$mode_file"
 done
 
 # Saved even for dwindle, so the choice also wins over a layout set in the

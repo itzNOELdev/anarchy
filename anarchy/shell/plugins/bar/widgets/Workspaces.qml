@@ -75,12 +75,20 @@ BarWidget {
     return null
   }
 
-  // The first five of the monitor's own, and any of the rest that exist. After
+  // How many of the monitor's own always show.
+  readonly property int shown: {
+    var config = root.bar && root.bar.shell ? root.bar.shell.shellConfig : null
+    var count = config && config.workspaces ? Number(config.workspaces.count) : NaN
+    return Number.isInteger(count) && count >= 1 && count <= root.slots ? count : 5
+  }
+
+  // The first few of the monitor's own, and any of the rest that exist. After
   // them come workspaces that are only visiting: those of a monitor that is
   // unplugged, which had no room to join this one's.
   function workspaceIds() {
     var base = root.block * root.slots
-    var ids = [base + 1, base + 2, base + 3, base + 4, base + 5]
+    var ids = []
+    for (var slot = 1; slot <= root.shown; slot++) ids.push(base + slot)
     var guests = []
     var values = Hyprland.workspaces.values
 

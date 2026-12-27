@@ -1,0 +1,121 @@
+#!/bin/bash
+
+# anarchy:summary=Set how many workspaces the bar shows, and the layout and wallpaper of each
+# anarchy:group=workspace
+# anarchy:subcommand=count [1-10] — Set how many workspaces the bar always shows, or print it
+# anarchy:subcommand=layout <1-10> [dwindle|floating|scrolling|orbit|grid|default] — Give a workspace a layout of its own, or default to follow the rest; prints its own when given none
+# anarchy:subcommand=wallpaper <1-10> [<image>|default] — Give a workspace a wallpaper of its own, or default for the usual one; prints its own when given none
+# anarchy:examples=anarchy workspace count 3 | anarchy workspace layout 2 scrolling | anarchy workspace wallpaper 4 ~/Pictures/forest.png | anarchy workspace wallpaper 4 default
+
+set -euo pipefail
+
+source anarchy-shell-config
+
+LAYOUTS_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/workspace-layouts"
+BLOCKS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/monitors/workspaces"
+
+usage() {
+  cat <<USAGE
+Usage: anarchy workspace <command> [args...]
+
+  count [1-10]                 How many workspaces the bar always shows, 5 to
+                               begin with; those past it show while in use
+  layout <1-10> [dwindle|floating|scrolling|orbit|grid|default]
+                               The layout a workspace has of its own; default
+                               follows the one set for all
+  wallpaper <1-10> [<image>|default]
+                               The wallpaper a workspace has of its own, in
+                               every theme; default shows the usual one
+
+With several monitors, a workspace's settings hold on each of them. Without a
+value, a command prints what is set, and default when nothing is.
+USAGE
+}
+
+workspace_number() {
+  [[ ${1:-} =~ ^([1-9]|10)$ ]] || fail "the workspace must be a number from 1 to 10"
+}
+
+cmd_count() {
+  if (( $# == 0 )); then
+    jq -r '.workspaces.count // 5' "$(source_file)"
+    return
+  fi
+
+  (( $# == 1 )) && [[ $1 =~ ^([1-9]|10)$ ]] || fail "count must be a number from 1 to 10"
+  commit "$NORMALIZE | .workspaces.count = \$count" --argjson count "$1"
+}
+
+# Every monitor has workspaces 1-10 of its own, numbered by Hyprland in a block
+# of ten for each monitor it has seen (default/hypr/monitor-workspaces.lua).
+workspace_ids() {
+  local block
+  {
+    echo 0
+    [[ -f $BLOCKS_FILE ]] && cut -f1 "$BLOCKS_FILE"
+  } | sort -nu | while read -r block; do
+    [[ $block =~ ^[0-9]+$ ]] && echo $(( block * 10 + $1 ))
+  done
+}
+
+cmd_layout() {
+  workspace_number "${1:-}"
+  local number="$1" layout="${2:-}" apply id
+  (( $# <= 2 )) || fail "layout takes a workspace and a layout"
+
+  if [[ -z $layout ]]; then
+    layout=$(sed -n 's/.*mode = "\([a-z]*\)".*/\1/p' "$LAYOUTS_DIR/$number.lua" 2>/dev/null) || true
+    echo "${layout:-default}"
+    return
+  fi
+
+  [[ $layout =~ ^(dwindle|floating|scrolling|orbit|grid|default)$ ]] ||
+    fail "layout must be dwindle, floating, scrolling, orbit, grid, or default"
+
+  mkdir -p "$LAYOUTS_DIR"
+  while read -r id; do
+    if [[ $layout == "default" ]]; then
+      rm -f "$LAYOUTS_DIR/$id.lua"
+    else
+      # The first line keeps anarchy-hyprland-workspace-layout-default from
+      # clearing it as it does a layout given in passing with Super + L.
+      printf -- '-- chosen\no.workspace_mode({ workspace = "%s", mode = "%s" })\n' "$id" "$layout" >"$LAYOUTS_DIR/$id.lua"
+    fi
+  done < <(workspace_ids "$number")
+
+  # A reload reads every saved layout again, and brings in the titlebars a first
+  # floating workspace needs.
+  anarchy-restart-hyprctl
+  anarchy-shell -q anarchy.workspaces refresh || true
+  anarchy-shell -q anarchy.dock refresh || true
+}
+
+cmd_wallpaper() {
+  workspace_number "${1:-}"
+  local number="$1" image="${2:-}"
+  (( $# <= 2 )) || fail "wallpaper takes a workspace and an image"
+
+  if [[ -z $image ]]; then
+    jq -r --arg number "$number" '.workspaces.wallpapers[$number] // "default"' "$(source_file)"
+  elif [[ $image == "default" ]]; then
+    commit "$NORMALIZE | del(.workspaces.wallpapers[\$number])" --arg number "$number"
+  else
+    [[ -f $image ]] || fail "file does not exist: $image"
+    [[ ${image,,} =~ \.(jpg|jpeg|png|webp|bmp)$ ]] || fail "the wallpaper of a workspace must be a JPEG, PNG, WebP or BMP image"
+    commit "$NORMALIZE | .workspaces.wallpapers[\$number] = \$image" --arg number "$number" --arg image "$(realpath -s "$image")"
+  fi
+}
+
+command="${1:-}"
+(( $# > 0 )) && shift
+
+case "$command" in
+  count) cmd_count "$@" ;;
+  layout) cmd_layout "$@" ;;
+  wallpaper) cmd_wallpaper "$@" ;;
+  -h | --help | help) usage ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac
