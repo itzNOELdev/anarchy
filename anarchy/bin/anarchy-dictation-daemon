@@ -2,6 +2,16 @@
 
 # anarchy:hidden=true
 # anarchy:summary=Run Voxtype with the chosen dictation model
+# anarchy:args=[--read <wav>]
+
+# --read turns one recording into text instead, for Jill, and works while
+# dictation itself is off.
+work=(daemon)
+config="$XDG_RUNTIME_DIR/voxtype/config.toml"
+if [[ ${1:-} == "--read" && -n ${2:-} ]]; then
+  work=(transcribe "$2")
+  config="$XDG_RUNTIME_DIR/voxtype/read.toml"
+fi
 
 # Voxtype reads one config file, the personal one if there is one. Writing the
 # model into it would freeze a copy of Anarchy's defaults in every home, so each
@@ -13,7 +23,7 @@ tier=$(anarchy-dictation-model)
 
 # A model picked in Voxtype's own menu is in the personal config already.
 if [[ $tier == "custom" ]]; then
-  exec /usr/lib/voxtype/voxtype-vulkan -q -c "$base" daemon
+  exec /usr/lib/voxtype/voxtype-vulkan -q -c "$base" "${work[@]}"
 fi
 
 # Without its file, the model in the image has to do.
@@ -26,7 +36,6 @@ tiers="$ANARCHY_PATH/default/voxtype/tiers.json"
 binary=$(jq -r --arg tier "$tier" '.[$tier].binary' "$tiers")
 engine=$(jq -r --arg tier "$tier" '.[$tier].engine' "$tiers")
 locale=${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}
-config="$XDG_RUNTIME_DIR/voxtype/config.toml"
 # "auto" is the graphics card, or the processor where there is none to use.
 backend=cpu
 if [[ $(anarchy-dictation-device) == "gpu" ]]; then backend=auto; fi
@@ -50,4 +59,4 @@ mkdir -p "${config%/*}"
   ' "$tiers"
 } >"$config"
 
-exec "$binary" -q -c "$config" daemon
+exec "$binary" -q -c "$config" "${work[@]}"

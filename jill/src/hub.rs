@@ -77,6 +77,12 @@ struct State {
     effort: String,
     /// The conversation on the card, by the number of its first task.
     chat: Option<i64>,
+    /// What her hearing is doing: "listening", "hearing", "reading" or nothing.
+    ear: &'static str,
+    /// What she waits to hear: "waiting", "stop-or-go", "yes-or-no" or nothing.
+    notice: &'static str,
+    /// Somebody is speaking, or she was told to wait: no new step begins.
+    held: bool,
 }
 
 impl State {
@@ -110,6 +116,8 @@ impl State {
         view["agent"] = self.agent.as_str().into();
         view["effort"] = self.effort.as_str().into();
         view["chat"] = self.chat.into();
+        view["ear"] = self.ear.into();
+        view["notice"] = self.notice.into();
         view
     }
 }
@@ -507,6 +515,63 @@ impl Hub {
         }
     }
 
+    // Hearing
+
+    pub fn hears(&self, ear: &'static str) {
+        let mut state = self.state();
+        if ear.is_empty() {
+            state.notice = "";
+        }
+        if state.ear != ear {
+            state.ear = ear;
+            Self::tell(&mut state);
+        }
+    }
+
+    pub fn notice(&self, notice: &'static str) {
+        let mut state = self.state();
+        if state.notice != notice {
+            state.notice = notice;
+            Self::tell(&mut state);
+        }
+    }
+
+    /// Keeps the next step from beginning, or lets it.
+    pub fn hold(&self, held: bool) {
+        self.state().held = held;
+        self.wake.notify_all();
+    }
+
+    pub fn busy(&self) -> bool {
+        self.state().task.is_some()
+    }
+
+    /// The question on the card, if there is one.
+    pub fn open_question(&self) -> Option<u64> {
+        self.state().live()?.question.as_ref()?["id"].as_u64()
+    }
+
+    /// Says on the card what went wrong outside of any task.
+    pub fn trouble(&self, why: &str) {
+        let mut state = self.state();
+        if state.task.is_some() {
+            return;
+        }
+        state.turn_page();
+        state.view = Some(View {
+            mood: "trouble",
+            asked: String::new(),
+            steps: vec![],
+            question: None,
+            said: why.to_owned(),
+            note: String::new(),
+            undo: false,
+        });
+        let earlier = state.conversation();
+        Self::send(&mut state, &earlier);
+        Self::tell(&mut state);
+    }
+
     /// What Jill is saying, as it grows.
     pub fn say(&self, text: &str) {
         self.change(|view| view.said = text.to_owned());
@@ -539,6 +604,9 @@ impl Hub {
         };
         let title = if ask.why.is_empty() { ask.title.trim_end_matches('?') } else { ask.why };
         let mut state = self.state();
+        while state.held && state.task.as_ref().is_some_and(|t| !t.stopped) {
+            state = self.wake.wait(state).unwrap_or_else(|b| b.into_inner());
+        }
         if state.task.is_none() {
             bail!("There is no task running");
         }

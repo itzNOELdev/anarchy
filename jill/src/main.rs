@@ -7,6 +7,7 @@
 mod acp;
 mod claude;
 mod codex;
+mod ear;
 mod hub;
 mod minds;
 mod ollama;
@@ -17,8 +18,10 @@ mod store;
 mod tools;
 mod undo;
 mod wire;
+mod words;
 
 use anyhow::{Context, Result, bail};
+use ear::{Ear, Key};
 use hub::{Hub, Request};
 use minds::{Agent, Mind};
 use serde_json::{Value, json};
@@ -102,6 +105,7 @@ fn daemon() -> Result<()> {
         "command": std::env::current_exe()?, "args": ["mcp"],
         "env": {"JILL_SOCKET": socket_path()?, "JILL_TOKEN": token},
     });
+    let ear = Arc::new(Ear::default());
     {
         let (hub, server) = (hub.clone(), server.clone());
         std::thread::spawn(move || work(&hub, &requests, &server));
@@ -110,8 +114,8 @@ fn daemon() -> Result<()> {
         let hub = hub.clone();
         std::thread::spawn(move || {
             for stream in listener.incoming().flatten() {
-                let (hub, token, server) = (hub.clone(), token.clone(), server.clone());
-                std::thread::spawn(move || serve(&hub, stream, &token, &server));
+                let (hub, ear, token, server) = (hub.clone(), ear.clone(), token.clone(), server.clone());
+                std::thread::spawn(move || serve(&hub, &ear, stream, &token, &server));
             }
         });
     }
@@ -236,7 +240,7 @@ fn read_line(from: &mut impl BufRead) -> Option<Value> {
     }
 }
 
-fn serve(hub: &Arc<Hub>, stream: UnixStream, token: &str, server: &Value) {
+fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server: &Value) {
     let Ok(out) = stream.try_clone() else { return };
     let shell = is_shell(&stream);
     let mut lines = BufReader::new(stream);
@@ -259,6 +263,12 @@ fn serve(hub: &Arc<Hub>, stream: UnixStream, token: &str, server: &Value) {
             Some("ask") if !text("text").is_empty() => hub.ask(text("text")),
             Some("stop") => hub.stop(),
             Some("answer") if shell => hub.answer(message["id"].as_u64().unwrap_or(0), &text("choice")),
+            Some("key") if shell => match message["key"].as_str() {
+                Some("down") => ear.key(hub, Key::Down),
+                Some("up") => ear.key(hub, Key::Up),
+                Some("tap") => ear.key(hub, Key::Tap),
+                _ => ear.close(),
+            },
             Some("undo") if shell => hub.undo_from_card(),
             Some("new") if shell => hub.fresh(),
             Some("chats") if shell => match hub.chats() {
@@ -294,6 +304,10 @@ fn serve(hub: &Arc<Hub>, stream: UnixStream, token: &str, server: &Value) {
         }
     }
     if let Some(id) = joined {
+        // Nobody would see that she listens.
+        if shell {
+            ear.close();
+        }
         hub.leave(id);
     }
 }
