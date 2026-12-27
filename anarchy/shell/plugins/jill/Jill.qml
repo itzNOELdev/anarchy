@@ -34,6 +34,8 @@ Item {
   property string front: ""
   // The conversation before `view`: asked, steps, said and note of each.
   property var earlier: []
+  // The agents she can think with and their models, once they were asked for.
+  property var minds: ({ agents: [] })
 
   // Her socket is not there, or her helper cannot be started.
   property bool off: false
@@ -77,6 +79,7 @@ Item {
   }
 
   function focusCard() {
+    if (picker.engaged) return
     if (root.mood === "hello" || root.finished) input.forceActiveFocus()
     else keys.forceActiveFocus()
   }
@@ -95,6 +98,14 @@ Item {
 
   function answer(choice) {
     if (root.question) root.send({ type: "answer", id: root.question.id, choice: choice })
+  }
+
+  // The list needs the larger card to open in.
+  function pickMind() {
+    if (root.off) return
+    root.expanded = true
+    root.send({ type: "minds" })
+    Qt.callLater(picker.open)
   }
 
   function resize() {
@@ -175,6 +186,8 @@ Item {
           var message = JSON.parse(line)
           if (message.type === "view") root.view = message
           else if (message.type === "earlier") root.earlier = message.turns
+          else if (message.type === "minds") root.minds = message
+          else if (message.type === "pick") root.pickMind()
         } catch (error) {
           console.warn("jill: unreadable message from the helper")
         }
@@ -606,15 +619,30 @@ Item {
               }
 
               // Which agent and model she thinks with.
-              Label {
-                visible: root.expanded && text !== ""
-                anchors.verticalCenter: parent.verticalCenter
-                width: implicitWidth
-                wrapMode: Text.NoWrap
-                elide: Text.ElideNone
-                text: root.view.mind || ""
-                size: Style.font.body
-                color: root.quiet
+              BoxButton {
+                id: mind
+                visible: root.expanded && !root.off
+                enabled: !root.busy
+                hasCursor: picker.engaged
+                text: root.view.mind || I18n.t("jill.chooseMind")
+                iconText: picker.logo(root.view.agent)
+                iconFontFamily: "anarchy"
+                iconSize: Style.font.subtitle
+                tooltipText: picker.engaged ? "" : I18n.t("jill.mindHint")
+                onClicked: picker.engaged ? picker.close() : root.pickMind()
+
+                Minds {
+                  id: picker
+                  x: mind.width - width
+                  y: -height - foot.inset - Style.space(6)
+                  width: Style.space(490)
+                  height: Math.min(Style.space(330), foot.y + foot.height - foot.inset * 2 - foot.tile - Style.space(6))
+                  minds: root.minds
+                  foreground: root.foreground
+                  fontFamily: root.fontFamily
+                  onChosen: (agent, model) => root.send({ type: "think", agent: agent, model: model })
+                  onEngagedChanged: if (!engaged) Qt.callLater(root.focusCard)
+                }
               }
 
               // Sends, and stops her while she works.
@@ -793,7 +821,7 @@ Item {
   // Moves the keyboard between the buttons on the card.
   function stepButton(by) {
     var row = root.question ? choices : actions
-    var buttons = [...row.children, go, fresh].filter(b => b.visible && b.enabled && b.focusable)
+    var buttons = [...row.children, mind, go, fresh].filter(b => b.visible && b.enabled && b.focusable)
     if (!buttons.length) return false
     var at = buttons.findIndex(b => b.activeFocus)
     buttons[at < 0 ? (by > 0 ? 0 : buttons.length - 1) : (at + by + buttons.length) % buttons.length].forceActiveFocus()
