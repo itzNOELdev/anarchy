@@ -13,8 +13,8 @@
   <rect x="390" y="204" width="54" height="84" rx="12" fill="{{ icon_orange }}"/>
   <rect x="390" y="310" width="54" height="84" rx="12" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
   <rect x="390" y="310" width="54" height="84" rx="12" fill="{{ icon_paper }}"/>
-  <rect x="72" y="58" width="344" height="388" rx="26" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="72" y="58" width="344" height="388" rx="26" fill="url(#main)"/>
+  <rect x="72" y="58" width="344" height="388" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="72" y="58" width="344" height="388" rx="28" fill="url(#main)"/>
   <rect x="72" y="58" width="50" height="388" rx="25" fill="{{ icon_shadow }}" opacity=".3"/>
   <circle cx="270" cy="244" r="34" fill="none" stroke="{{ icon_on_main }}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M304 210V256Q304 290 334 290Q364 290 364 244A94 94 0 1 0 326 320" fill="none" stroke="{{ icon_on_main }}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>

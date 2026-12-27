@@ -6,7 +6,7 @@
       <stop stop-color="{{ icon_main }}"/>
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
-    <rect id="logo" x="322" y="172" width="380" height="680" rx="28" transform="skewX(-10) translate(90 0)"/>
+    <rect id="logo" x="322" y="172" width="380" height="680" rx="120" transform="skewX(-10) translate(90 0)"/>
   </defs>
   <!-- The logo's own drawing, on its 1024 unit square. -->
   <g transform="translate(256 256) scale(0.62) translate(-512 -512)">

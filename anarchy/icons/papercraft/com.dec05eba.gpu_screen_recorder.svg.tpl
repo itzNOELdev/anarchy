@@ -10,8 +10,8 @@
   <g transform="translate(256 254) scale(1.024) translate(-256 -254)">
     <path d="M150 66V446M210 66V446M302 66V446M362 66V446M66 150H446M66 210H446M66 302H446M66 362H446" fill="none" stroke="{{ icon_shadow }}" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round" transform="translate(0 8)"/>
     <path d="M150 66V446M210 66V446M302 66V446M362 66V446M66 150H446M66 210H446M66 302H446M66 362H446" fill="none" stroke="{{ icon_mark }}" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round"/>
-    <rect x="96" y="90" width="320" height="320" rx="24" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-    <rect x="96" y="90" width="320" height="320" rx="24" fill="url(#main)"/>
+    <rect x="96" y="90" width="320" height="320" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+    <rect x="96" y="90" width="320" height="320" rx="28" fill="url(#main)"/>
     <rect x="138" y="132" width="236" height="236" rx="20" fill="{{ icon_shadow }}" transform="translate(0 7)"/>
     <rect x="138" y="132" width="236" height="236" rx="20" fill="{{ icon_paper }}"/>
     <path d="M120 196H392V222H376V252Q376 276 352 276H304Q280 276 276 252L270 222H242L236 252Q232 276 208 276H160Q136 276 136 252V222H120Z" fill-rule="evenodd" fill="{{ icon_on_paper }}"/>

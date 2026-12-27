@@ -6,12 +6,10 @@
   </defs>
   <g transform="translate(256 256) scale(1.222) translate(-256 -256)">
     <!-- Her hair, dark on a pale face in every theme. -->
-    <rect x="100" y="104" width="312" height="308" rx="23" fill="{{ icon_on_paper }}"/>
+    <rect x="100" y="104" width="312" height="308" rx="56" fill="{{ icon_on_paper }}"/>
     <g transform="translate(53.0329 55.1387) scale(3.1514)">
       <use href="#logo" fill="{{ icon_shadow }}" transform="translate(0 2.5386)"/>
       <use href="#logo" fill="{{ icon_paper }}"/>
     </g>
-    <!-- The portrait's own frame is rounder than the card. -->
-    <path d="M97 180V127Q97 101 123 101H176Q118 118 97 180ZM415 180V127Q415 101 389 101H336Q394 118 415 180ZM97 336V389Q97 415 123 415H176Q118 398 97 336ZM415 336V389Q415 415 389 415H336Q394 398 415 336Z" fill="{{ icon_paper }}"/>
   </g>
 </svg>

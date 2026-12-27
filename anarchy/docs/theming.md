@@ -514,7 +514,7 @@ Papercraft should read as one set, cut from the same few sheets of paper. A new 
 
 - **The app's own shape comes first.** Simplify its logo until it reads at 48 pixels; don't invent another one.
 - **Three bases.** A logo that is a bold shape by itself stands free. A thin or small mark of one color is cut into a tile or disc of `icon_main`, in `icon_on_main`. A mark of two or more colors lies on a tile or disc of `icon_body`.
-- **One corner.** On the 512 unit canvas a tile is 388 square with a corner of 29, 7.5% of its side, and a window or sheet of paper has much the same. A logo whose own frame is rounder, as many app stores ask for, is cut to that corner too.
+- **One corner.** On the 512 unit canvas a tile is 388 square with a corner of 29, 7.5% of its side, and a window or sheet of paper has a corner of about 28. That is for the tiles Papercraft adds: a logo that has a frame of its own, such as Vivaldi or LM Studio, keeps the corners it was given.
 - **One size.** The longest side of the drawing is 76 to 84% of the canvas.
 - **Two or three colors,** plus `icon_orange` or `icon_red` for a small accent when the real icon needs it.
 - **Flat, layered paper.** Each piece has one hard shadow straight below it, 10 units for the base and 6 to 9 for what lies on it. Shapes cut into the main color have none. No gradients but `icon_main` to `icon_main_end`, no blur, and at most two tones on a solid such as a cube.

@@ -11,8 +11,8 @@
   <path d="M216 352H296L310 416H202Z" fill-rule="evenodd" fill="{{ icon_ink }}"/>
   <rect x="164" y="406" width="184" height="28" rx="12" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
   <rect x="164" y="406" width="184" height="28" rx="12" fill="{{ icon_ink }}"/>
-  <rect x="52" y="70" width="408" height="290" rx="22" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="52" y="70" width="408" height="290" rx="22" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+  <rect x="52" y="70" width="408" height="290" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="52" y="70" width="408" height="290" rx="28" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
   <rect x="80" y="98" width="352" height="234" rx="14" fill="url(#main)"/>
   <rect x="136" y="140" width="240" height="150" rx="14" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
   <rect x="136" y="140" width="240" height="150" rx="14" fill="{{ icon_paper }}"/>

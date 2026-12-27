@@ -7,8 +7,8 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <rect x="58" y="98" width="396" height="286" rx="21" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="58" y="98" width="396" height="286" rx="21" fill="url(#main)"/>
+  <rect x="58" y="98" width="396" height="286" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="58" y="98" width="396" height="286" rx="28" fill="url(#main)"/>
   <path d="M96 372H128V424H96ZM148 372H180V424H148ZM200 372H232V424H200ZM280 372H312V424H280ZM332 372H364V424H332ZM384 372H416V424H384Z" fill-rule="evenodd" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
   <path d="M96 372H128V424H96ZM148 372H180V424H148ZM200 372H232V424H200ZM280 372H312V424H280ZM332 372H364V424H332ZM384 372H416V424H384Z" fill-rule="evenodd" fill="{{ icon_mark_on_main }}"/>
   <path d="M150 144V120M184 144V120M218 144V120M150 250V282H110V330M184 250V330M218 250V282H290V330M240 170H274M240 204H290" fill="none" stroke="{{ icon_paper }}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>

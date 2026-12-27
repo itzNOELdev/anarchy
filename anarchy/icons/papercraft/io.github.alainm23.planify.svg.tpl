@@ -11,8 +11,8 @@
   <rect x="72" y="96" width="248" height="338" rx="26" fill="{{ icon_mark }}" transform="rotate(23 130 430)"/>
   <rect x="72" y="96" width="248" height="338" rx="26" fill="{{ icon_shadow }}" transform="translate(0 9) rotate(12 130 430)"/>
   <rect x="72" y="96" width="248" height="338" rx="26" fill="url(#main)" transform="rotate(12 130 430)"/>
-  <rect x="66" y="76" width="256" height="364" rx="19" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="66" y="76" width="256" height="364" rx="19" fill="{{ icon_paper }}"/>
+  <rect x="66" y="76" width="256" height="364" rx="26" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="66" y="76" width="256" height="364" rx="26" fill="{{ icon_paper }}"/>
   <path d="M128 256L176 308L262 186" fill="none" stroke="{{ icon_on_paper }}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="104" y="118" width="110" height="16" rx="8" fill="{{ icon_ink }}"/>
   <rect x="104" y="382" width="180" height="16" rx="8" fill="{{ icon_ink }}"/>

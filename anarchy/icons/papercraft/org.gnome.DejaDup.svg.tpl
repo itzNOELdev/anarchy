@@ -5,8 +5,8 @@
   <path d="M110 430H170V458H110ZM342 430H402V458H342Z" fill-rule="evenodd" fill="{{ icon_ink }}"/>
   <rect x="76" y="50" width="360" height="382" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
   <rect x="76" y="50" width="360" height="382" rx="28" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
-  <rect x="104" y="78" width="304" height="326" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-  <rect x="104" y="78" width="304" height="326" rx="23" fill="{{ icon_paper }}"/>
+  <rect x="104" y="78" width="304" height="326" rx="28" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+  <rect x="104" y="78" width="304" height="326" rx="28" fill="{{ icon_paper }}"/>
   <rect x="62" y="120" width="34" height="58" rx="8" fill="{{ icon_shadow }}" transform="translate(0 5)"/>
   <rect x="62" y="120" width="34" height="58" rx="8" fill="{{ icon_ink }}"/>
   <rect x="62" y="304" width="34" height="58" rx="8" fill="{{ icon_shadow }}" transform="translate(0 5)"/>

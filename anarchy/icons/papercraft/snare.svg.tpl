@@ -9,8 +9,8 @@
   </defs>
   <g transform="translate(256 256) scale(1.157) translate(-256 -258)">
     <!-- The screen; one hard shadow, as Hype's slides. -->
-    <rect x="72" y="108" width="368" height="252" rx="19" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="72" y="108" width="368" height="252" rx="19" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+    <rect x="72" y="108" width="368" height="252" rx="23" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="72" y="108" width="368" height="252" rx="23" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
     <rect x="104" y="140" width="124" height="16" rx="8" fill="{{ icon_ink }}"/>
     <rect x="104" y="172" width="80" height="16" rx="8" fill="{{ icon_ink }}" opacity=".55"/>
     <!-- The selected region, lifted off the screen. -->

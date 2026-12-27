@@ -8,8 +8,8 @@
     </linearGradient>
   </defs>
   <g transform="translate(256 254) scale(1.013) translate(-256 -254)">
-    <rect x="100" y="58" width="312" height="384" rx="23" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-    <rect x="100" y="58" width="312" height="384" rx="23" fill="{{ icon_paper }}"/>
+    <rect x="100" y="58" width="312" height="384" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+    <rect x="100" y="58" width="312" height="384" rx="28" fill="{{ icon_paper }}"/>
     <rect x="132" y="92" width="248" height="84" rx="14" fill="url(#main)"/>
     <rect x="300" y="124" width="56" height="20" rx="6" fill="{{ icon_paper }}"/>
     <circle cx="158" cy="226" r="25" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
