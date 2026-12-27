@@ -167,7 +167,8 @@ ShellRoot {
     }
 
     var prompt = placeholder.text
-    var checking = I18n.t("lock.checking")
+    // The dots move (Ui/BusyDots.qml), from three when they start or stand still.
+    var checking = I18n.t("lock.checking").replace("…", "...")
     root.assertTrue(prompt !== checking, "the field prompts for a password while nothing is checked")
 
     view.fingerprintConfigured = true
