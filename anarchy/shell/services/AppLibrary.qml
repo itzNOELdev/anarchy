@@ -182,7 +182,18 @@ Item {
   // The apps launched last, newest first, for the launcher's recent ones.
   property var recentIds: []
 
-  function remember(id) {
+  // An app the launcher leaves out counts as the one it shows in its place: the
+  // dock's file manager is the launcher's Files.
+  function shownId(id) {
+    var entry = DesktopEntries.byId(id)
+    if (!entry || !root.isHiddenEntry(entry)) return id
+    var name = root.entryName(entry)
+    var shown = root.sortedEntries("").filter(function(row) { return root.entryName(row.entry) === name })
+    return shown.length > 0 ? String(shown[0].entry.id) : id
+  }
+
+  function remember(launched) {
+    var id = root.shownId(launched)
     if (root.recentIds[0] === id) return
     root.recentIds = LauncherModel.withRecent(root.recentIds, id, 20)
     recentFile.setText(root.recentIds.join("\n") + "\n")
