@@ -4,15 +4,23 @@
 //! does `jill mcp`, which an agent starts to reach Jill's tools. `jill ask`
 //! sends a request from a terminal. All of them meet on one socket.
 
+mod acp;
 mod claude;
+mod codex;
 mod hub;
+mod minds;
+mod ollama;
+mod own;
+mod pi;
 mod rules;
 mod store;
 mod tools;
 mod undo;
+mod wire;
 
 use anyhow::{Context, Result, bail};
 use hub::{Hub, Request};
+use minds::{Agent, Mind};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd};
@@ -95,15 +103,15 @@ fn daemon() -> Result<()> {
         "env": {"JILL_SOCKET": socket_path()?, "JILL_TOKEN": token},
     });
     {
-        let hub = hub.clone();
+        let (hub, server) = (hub.clone(), server.clone());
         std::thread::spawn(move || work(&hub, &requests, &server));
     }
     {
         let hub = hub.clone();
         std::thread::spawn(move || {
             for stream in listener.incoming().flatten() {
-                let (hub, token) = (hub.clone(), token.clone());
-                std::thread::spawn(move || serve(&hub, stream, &token));
+                let (hub, token, server) = (hub.clone(), token.clone(), server.clone());
+                std::thread::spawn(move || serve(&hub, stream, &token, &server));
             }
         });
     }
@@ -114,35 +122,44 @@ fn daemon() -> Result<()> {
 
 /// The thread that thinks: one request after another, in one conversation.
 fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
-    let mut agent: Option<claude::Claude> = None;
+    let mut mind: Option<Box<dyn Mind>> = None;
     while let Ok(request) = requests.recv() {
         let Request::Ask(text) = request else {
-            agent = None;
+            mind = None;
             continue;
         };
-        if let Err(e) = hub.begin(&text, "claude") {
+        let agent = minds::chosen(&hub.home);
+        if let Err(e) = hub.begin(&text, agent.map_or("none", |a| a.id)) {
             eprintln!("jill: {e:#}");
             continue;
         }
         let result = (|| {
-            if agent.is_none() {
-                agent = Some(claude::Claude::start(
-                    &hub.root.join("agent"),
-                    server,
-                    std::env::var("JILL_MODEL").ok().as_deref(),
-                )?);
+            let Some(agent) = agent else {
+                hub.tell_all(&json!({"type": "pick"}));
+                bail!("Choose who I think with first, and then ask me again.");
+            };
+            let mut story = String::new();
+            if mind.is_none() {
+                let started = minds::start(agent, hub, server, minds::chosen_model(&hub.home, agent));
+                minds::keep_models(
+                    &hub.root,
+                    agent,
+                    started.as_ref().map(|m| (m.models(), m.model())).map_err(|e| anyhow::anyhow!("{e:#}")),
+                );
+                mind = Some(started?);
+                story = hub.story();
             }
-            let claude = agent.as_mut().unwrap();
-            hub.on_stop(Some(claude.interrupt()));
+            let mind = mind.as_mut().unwrap();
+            hub.on_stop(Some(mind.interrupt()));
             if hub.stopped() {
                 bail!("Stopped");
             }
-            claude.turn(&with_facts(hub, &text), hub)
+            mind.turn(&with_facts(hub, agent, &story, &text), hub)
         })();
         hub.on_stop(None);
         if result.is_err() {
             // Whatever went wrong, the next request starts clean.
-            agent = None;
+            mind = None;
         }
         hub.end(result);
     }
@@ -157,7 +174,7 @@ fn first_line(command: &str, args: &[&str]) -> String {
 }
 
 /// The request, after what Jill should know as she reads it.
-fn with_facts(hub: &Hub, request: &str) -> String {
+fn with_facts(hub: &Hub, agent: &Agent, story: &str, request: &str) -> String {
     let anarchy = std::env::var("ANARCHY_PATH").unwrap_or_else(|_| "/usr/share/anarchy".into());
     let front = std::process::Command::new("hyprctl").args(["-j", "activewindow"]).output().ok();
     let front = front
@@ -165,13 +182,17 @@ fn with_facts(hub: &Hub, request: &str) -> String {
         .and_then(|w| w["class"].as_str().map(str::to_owned))
         .filter(|c| !c.is_empty());
     let mut text = format!(
-        "<now>\nTime: {}\nAnarchy: {}\nTheme: {}\nApp in front: {}\nYou think with: Claude\nHome folder: {}\nThe guide \"desktop\": {anarchy}/default/agents/skills/anarchy/SKILL.md\nThe user's manual: {anarchy}/manual\n</now>\n",
+        "<now>\nTime: {}\nAnarchy: {}\nTheme: {}\nApp in front: {}\nYou think with: {}\nHome folder: {}\nThe guide \"desktop\": {anarchy}/default/agents/skills/anarchy/SKILL.md\nThe user's manual: {anarchy}/manual\n</now>\n",
         first_line("date", &["+%A %-d %B %Y, %H:%M"]),
         first_line("anarchy-version", &[]),
         first_line("anarchy-theme-current", &[]),
         front.as_deref().unwrap_or("none"),
+        agent.name,
         hub.home.display(),
     );
+    if !story.is_empty() {
+        text += &format!("<earlier-in-this-conversation>\n{story}</earlier-in-this-conversation>\n");
+    }
     if let Some(undone) = hub.undone() {
         text += &format!("{undone}\n");
     }
@@ -215,7 +236,7 @@ fn read_line(from: &mut impl BufRead) -> Option<Value> {
     }
 }
 
-fn serve(hub: &Hub, stream: UnixStream, token: &str) {
+fn serve(hub: &Arc<Hub>, stream: UnixStream, token: &str, server: &Value) {
     let Ok(out) = stream.try_clone() else { return };
     let shell = is_shell(&stream);
     let mut lines = BufReader::new(stream);
@@ -234,6 +255,20 @@ fn serve(hub: &Hub, stream: UnixStream, token: &str) {
             Some("answer") if shell => hub.answer(message["id"].as_u64().unwrap_or(0), &text("choice")),
             Some("undo") if shell => hub.undo_from_card(),
             Some("new") if shell => hub.fresh(),
+            Some("minds") if shell => {
+                let (hub, server) = (hub.clone(), server.clone());
+                std::thread::spawn(move || minds::look(&hub, &server));
+            }
+            Some("think") if shell => {
+                if let Some(agent) = minds::agent(&text("agent")).filter(|a| a.installed()) {
+                    let model = text("model");
+                    if let Err(e) = minds::choose(&hub.home, agent, (!model.is_empty()).then_some(&model)) {
+                        eprintln!("jill: couldn't save the choice: {e:#}");
+                    }
+                    hub.change_mind(agent.id, &minds::model_name(&hub.root, agent, &model));
+                    hub.tell_all(&minds::offers(hub));
+                }
+            }
             Some("forget") if shell => {
                 if let Err(e) = hub.forget(message["id"].as_i64().unwrap_or(0)) {
                     eprintln!("jill: {e:#}");
@@ -266,7 +301,7 @@ fn mcp() -> Result<()> {
                 &out,
                 json!({"protocolVersion": message["params"]["protocolVersion"].as_str().unwrap_or("2025-06-18"), "capabilities": {"tools": {}}, "serverInfo": {"name": "jill", "version": env!("CARGO_PKG_VERSION")}}),
             ),
-            "tools/list" => reply(&out, json!({"tools": tools::list()})),
+            "tools/list" => reply(&out, json!({"tools": tools::list(std::env::var_os("JILL_OWN").is_some())})),
             "tools/call" => {
                 // On its own thread: a question may take the user minutes.
                 let (out, socket, token) = (out.clone(), socket.clone(), token.clone());

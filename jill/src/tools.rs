@@ -18,7 +18,7 @@ use std::time::Duration;
 const OUTPUT: usize = 24_000;
 const LONGEST: u64 = 1800;
 
-pub fn list() -> Value {
+pub fn list(own: bool) -> Value {
     let why = json!({"type": "string", "description": "What this step does, in a few words for the user, such as \"Find the biggest files\""});
     let tool = |name: &str, about: &str, fields: Value, required: &[&str]| {
         let mut properties = fields;
@@ -26,7 +26,7 @@ pub fn list() -> Value {
         json!({"name": name, "description": about, "inputSchema": {"type": "object", "properties": properties, "required": required.iter().chain(&["why"]).collect::<Vec<_>>()}})
     };
     let text = |about: &str| json!({"type": "string", "description": about});
-    json!([
+    let mut all = json!([
         tool(
             "run_command",
             "Runs a command in bash, in the user's home folder, and returns its output. Commands that only look run at once; others wait for the user's yes. There is no terminal and no input, so it must not ask for anything. One plain command is best: the user reads it before allowing it.",
@@ -81,7 +81,17 @@ pub fn list() -> Value {
             json!({"about": text("Words to look for, or empty for everything")}),
             &["about"]
         ),
-    ])
+    ]);
+    if own {
+        // Only for an agent that asks before each use of its own.
+        all.as_array_mut().unwrap().push(tool(
+            "use_own_file_tool",
+            "Asks the user to open your own built-in file tool for this one request. Only for what write_file and edit_file cannot do, such as a notebook. It is shut again when the request ends.",
+            json!({"reason": text("What you need it for, in one short sentence")}),
+            &["reason"],
+        ));
+    }
+    all
 }
 
 fn text<'a>(args: &'a Value, key: &str) -> Result<&'a str> {
@@ -116,8 +126,31 @@ pub fn call(hub: &Hub, name: &str, args: &Value) -> Result<String> {
         "undo_last_task" => undo_last(hub, &why),
         "remember" => remember(hub, &why, args),
         "recall" => recall(hub, args),
+        "use_own_file_tool" => use_own(hub, &why, text(args, "reason")?),
         _ => bail!("There is no tool called {name}"),
     }
+}
+
+fn use_own(hub: &Hub, why: &str, reason: &str) -> Result<String> {
+    let agent = hub.agent().filter(|a| !a.own.is_empty()).context("You have no tool of your own that can be opened")?;
+    if hub.own_open() {
+        return Ok(format!("It is open already. Use {} now.", agent.own));
+    }
+    let title = format!("Let {} use its own file tool?", agent.name);
+    let step = hub.permit(Ask {
+        level: Level::Each(
+            "It can then change files by itself until this request ends. Jill may not be able to undo it.",
+        ),
+        title: &title,
+        why,
+        what: &format!("{}\n{}", agent.own, shown(&one_line(reason, 200))),
+        note: "",
+    })?;
+    hub.open_own();
+    step.done(format!(
+        "The user opened it for this request only. Use {} now, on full paths; it works although you were told it is shut. Each change is shown to the user.",
+        agent.own
+    ))
 }
 
 /// Text on one line, cut to a length.

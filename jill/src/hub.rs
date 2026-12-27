@@ -49,6 +49,8 @@ struct Task {
     allowed: bool,
     stopped: bool,
     refused: usize,
+    /// The user opened the agent's own file tool, for this request only.
+    own_open: bool,
     undo: Undo,
 }
 
@@ -69,6 +71,8 @@ struct State {
     quiet_since: Option<Instant>,
     /// The agent and model she thinks with, as the card names them.
     mind: String,
+    /// The agent she thinks with, by its id.
+    agent: String,
 }
 
 impl State {
@@ -92,6 +96,7 @@ impl State {
     fn shown(&self) -> Value {
         let mut view = self.view.as_ref().map_or_else(|| json!({"type": "view", "mood": "hello"}), View::json);
         view["mind"] = self.mind.as_str().into();
+        view["agent"] = self.agent.as_str().into();
         view
     }
 }
@@ -133,7 +138,8 @@ pub struct Hub {
 
 pub enum Request {
     Ask(String),
-    /// Forget the conversation; the next request starts a new one.
+    /// Forget the conversation, or start with another agent. Either way the
+    /// next request starts the agent anew.
     Fresh,
 }
 
@@ -173,13 +179,15 @@ impl Drop for Running<'_> {
 
 impl Hub {
     pub fn new(home: PathBuf, root: PathBuf, requests: mpsc::Sender<Request>) -> Result<Self> {
-        let mind = std::fs::read_to_string(root.join("agent/mind")).unwrap_or_else(|_| "Claude".into());
+        let mind = std::fs::read_to_string(root.join("agent/mind"))
+            .unwrap_or_else(|_| crate::minds::chosen(&home).map_or_else(String::new, |a| a.name.into()));
+        let agent = crate::minds::chosen(&home).map_or_else(String::new, |a| a.id.into());
         Ok(Self {
             memory: Mutex::new(Memory::open(&root)?),
             history: Mutex::new(History::open(&root, 90)?),
             home,
             root,
-            state: Mutex::new(State { quiet_since: Some(Instant::now()), mind, ..State::default() }),
+            state: Mutex::new(State { quiet_since: Some(Instant::now()), mind, agent, ..State::default() }),
             wake: Condvar::new(),
             asking: Mutex::new(()),
             requests,
@@ -273,7 +281,16 @@ impl Hub {
         let id = lock(&self.history).start(agent, request)?;
         let undo = Undo::new(&self.root.join("undo"), id);
         let mut state = self.state();
-        state.task = Some(Task { id, request: request.to_owned(), allowed: false, stopped: false, refused: 0, undo });
+        state.task = Some(Task {
+            id,
+            request: request.to_owned(),
+            allowed: false,
+            stopped: false,
+            refused: 0,
+            own_open: false,
+            undo,
+        });
+        state.agent = agent.to_owned();
         state.quiet_since = None;
         state.turn_page();
         let earlier = state.conversation();
@@ -391,6 +408,42 @@ impl Hub {
         }
     }
 
+    /// Has the next request start with whatever agent and model are chosen by
+    /// then. One that is running finishes with its own.
+    pub fn change_mind(&self, agent: &str, mind: &str) {
+        let _ = self.requests.send(Request::Fresh);
+        self.state().agent = agent.to_owned();
+        self.thinks_with(mind);
+    }
+
+    /// Sends something that is not the view to everyone.
+    pub fn tell_all(&self, message: &Value) {
+        Self::send(&mut self.state(), message);
+    }
+
+    /// The conversation so far, for an agent that was not there for it.
+    pub fn story(&self) -> String {
+        let state = self.state();
+        let turns = &state.earlier[state.earlier.len().saturating_sub(12)..];
+        let part = |turn: &Value, key: &str| tools::one_line(turn[key].as_str().unwrap_or_default(), 1500);
+        turns.iter().map(|t| format!("User: {}\nJill: {}\n", part(t, "asked"), part(t, "said"))).collect()
+    }
+
+    /// The agent at work on the request.
+    pub fn agent(&self) -> Option<&'static crate::minds::Agent> {
+        crate::minds::agent(&self.state().agent)
+    }
+
+    pub fn own_open(&self) -> bool {
+        self.state().task.as_ref().is_some_and(|t| t.own_open && !t.stopped)
+    }
+
+    pub fn open_own(&self) {
+        if let Some(task) = &mut self.state().task {
+            task.own_open = true;
+        }
+    }
+
     /// What Jill is saying, as it grows.
     pub fn say(&self, text: &str) {
         self.change(|view| view.said = text.to_owned());
@@ -405,6 +458,15 @@ impl Hub {
 
     /// Puts a step on the card and, if the rules want it, waits for the user.
     pub fn permit(&self, ask: Ask) -> Result<Step<'_>> {
+        self.step(ask, false)
+    }
+
+    /// A change the user already agreed to when they opened the agent's own tool.
+    pub fn permit_open(&self, what: &str) -> Result<Step<'_>> {
+        self.step(Ask { level: Level::Major, title: "Change this file", why: "", what, note: "" }, true)
+    }
+
+    fn step(&self, ask: Ask, agreed: bool) -> Result<Step<'_>> {
         let level = match &ask.level {
             Level::Free => "free",
             Level::Major => "major",
@@ -433,6 +495,7 @@ impl Hub {
                 self.refuse(&step("refused"));
                 bail!("Not allowed: {why}");
             }
+            Level::Major if agreed => return Ok(step("yes, to the agent's own tool")),
             Level::Major => self.question(&ask, true, ask.note),
             Level::Each(why) => self.question(&ask, false, &[*why, ask.note].join(" ")),
             Level::Admin => {
@@ -613,8 +676,11 @@ impl Hub {
     }
 
     pub fn remember(&self, kind: &str, fact: &str, reason: &str, replaces: Option<i64>) -> Result<i64> {
-        let task = self.state().task.as_ref().map(|t| t.id).context("There is no task running")?;
-        lock(&self.memory).remember(kind, fact, "claude", task, reason, replaces)
+        let state = self.state();
+        let task = state.task.as_ref().map(|t| t.id).context("There is no task running")?;
+        let agent = state.agent.clone();
+        drop(state);
+        lock(&self.memory).remember(kind, fact, &agent, task, reason, replaces)
     }
 
     pub fn recall(&self, about: &str, most: usize) -> Result<Vec<Fact>> {

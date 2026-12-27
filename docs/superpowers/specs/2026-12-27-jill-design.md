@@ -88,12 +88,12 @@ The helper starts on first use and quits after a few idle minutes. Schedules are
 
 | Agent | Connection | Its own changes are off through |
 | --- | --- | --- |
-| Claude Code | Streaming JSON | `--tools` with only the reading tools, and `--setting-sources ''` |
-| Codex | `codex app-server` | The read-only sandbox, with Jill's tool calls accepted by the helper |
-| OpenCode | ACP | `permissions` rules in Jill's folder: deny all, allow reading and `jill_*`, and ask for `edit` and `shell`, which the helper refuses |
-| Antigravity | ACP | The helper refuses every permission request that is not for Jill's tools |
-| Pi | RPC mode | `--tools` with only the reading tools and `mcp__jill__*` |
-| Ollama | Through Pi | The same |
+| Claude Code | Streaming JSON | `--tools` with only the reading and file tools, and `--setting-sources ''`. The file tools ask, and the helper refuses them |
+| Codex | `codex app-server` | The read-only sandbox, its shell, apps and other extras off, the user's own MCP servers off, and only Jill's tool calls accepted by the helper |
+| OpenCode | ACP | `permissions` rules in Jill's folder: deny all, allow `jill_*` and the web, and ask for `edit` and `shell`, which the helper refuses |
+| Antigravity | ACP | The helper refuses every permission request that is not for Jill's tools or for reading. It writes in `/tmp` without asking, so it runs under `bwrap` with every disk read-only but for its own folders. It is not started while the user has "always allow" rules saved in it |
+| Pi | RPC mode | `--tools` with only `mcp__jill__*`, since it reads without asking, and none of the user's extensions |
+| Ollama | Its own API, from the helper | There is no agent in between, only Jill's tools. Through Pi it was slow and often empty |
 
 Each connection sets a long tool timeout, since a user may take minutes to answer.
 
@@ -101,12 +101,12 @@ An agent's own tool is opened for one request like this, as tested with a file-w
 
 | Agent | How one tool is opened |
 | --- | --- |
-| Claude Code | Restarted on the same conversation (`--resume`) with the tool added to `--tools`; its use still asks. Restarted again without it afterwards |
+| Claude Code | The helper accepts its permission requests for `Write`, `Edit` and `NotebookEdit` |
 | Codex | The helper accepts that kind of request (`item/fileChange/requestApproval`); its instructions must say that `apply_patch` is put to the user, or it does not try |
-| OpenCode, Antigravity | The helper accepts permission requests of that tool's `kind`. Adding a tool to a resumed OpenCode conversation does not work |
-| Pi, Ollama | Not offered: Pi runs an opened tool without asking |
+| OpenCode | The helper accepts permission requests of that tool's `kind` |
+| Antigravity, Pi, Ollama | Not offered: the first two use a tool without asking, at least in some places, and Ollama has none |
 
-She starts with the default agent when it is one of these, and otherwise asks the user to pick one.
+She starts with the default agent when it is one of these, and otherwise asks the user to pick one. The model's name in the larger card opens the list of installed agents and the models each one says it has. The choice is kept in `~/.config/anarchy/jill.json`, and the new agent is given the conversation so far.
 
 ## What she knows
 

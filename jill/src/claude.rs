@@ -1,46 +1,30 @@
 //! Claude Code as Jill's thinking, over its streaming JSON. It is started with
-//! only its reading tools and Jill's, and every other request it makes is
-//! refused here, so it has no way to act that does not pass the hub.
+//! its reading and file tools and Jill's, and every use of its own is answered
+//! here, so it has no way to act that does not pass the hub.
 
 use crate::hub::Hub;
+use crate::minds::{Mind, Model, Start};
+use crate::own::{Edits, ONLY_JILL};
+use crate::wire::{START, Wire};
 use crate::{rules, tools};
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use serde_json::{Value, json};
-use std::fs::File;
-use std::io::{BufRead, BufReader, Write};
-use std::os::unix::fs::PermissionsExt;
-use std::os::unix::process::CommandExt;
 use std::path::Path;
-use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, mpsc};
-use std::time::Duration;
+use std::process::Command;
 
-/// Its tools that only read. Anything else it is not even told about.
-const READS: &str = "Read,Grep,Glob,WebSearch,WebFetch";
-/// How long a stopped Claude has to end its turn before it is ended.
-const GRACE: Duration = Duration::from_secs(4);
+/// Its tools that read, and the ones that change files, which are refused
+/// unless the user opened them. Anything else it is not even told about.
+const OWN: &str = "Read,Grep,Glob,WebSearch,WebFetch,Write,Edit,NotebookEdit";
 
 pub struct Claude {
-    child: Child,
-    input: Arc<Mutex<ChildStdin>>,
-    lines: mpsc::Receiver<Value>,
-    /// Counts turns; odd while one is running.
-    turns: Arc<AtomicU64>,
-}
-
-fn send(input: &Mutex<ChildStdin>, message: &Value) -> std::io::Result<()> {
-    let mut input = input.lock().unwrap_or_else(|b| b.into_inner());
-    writeln!(input, "{message}")?;
-    input.flush()
+    wire: Wire,
+    models: Vec<Model>,
+    model: String,
 }
 
 impl Claude {
-    pub fn start(folder: &Path, tools_server: &Value, model: Option<&str>) -> Result<Self> {
-        // In a file only the user can read: a command line is open to everyone.
-        let config = folder.join("tools.json");
-        crate::undo::write_whole(&config, json!({"mcpServers": {"jill": tools_server}}).to_string().as_bytes())?;
-        std::fs::set_permissions(&config, std::fs::Permissions::from_mode(0o600))?;
+    pub fn start(start: &Start) -> Result<Self> {
+        let config = start.write("tools.json", &json!({"mcpServers": {"jill": start.tools}}).to_string())?;
         let mut command = Command::new("claude");
         command
             .args([
@@ -63,92 +47,49 @@ impl Claude {
             ])
             .arg("--mcp-config")
             .arg(&config)
-            .args(["--tools", READS, "--allowedTools", "mcp__jill", "--no-session-persistence"])
-            .args(["--system-prompt", include_str!("jill.md")]);
-        if let Some(model) = model {
+            .args(["--tools", OWN, "--allowedTools", "mcp__jill", "--no-session-persistence"])
+            .args(["--system-prompt", include_str!("jill.md")])
+            // The user may take minutes to answer a question.
+            .env("MCP_TOOL_TIMEOUT", "3600000");
+        if let Some(model) = &start.model {
             command.args(["--model", model]);
         }
-        command
-            .current_dir(folder)
-            // The user may take minutes to answer a question.
-            .env("MCP_TOOL_TIMEOUT", "3600000")
-            .env_remove("LISTEN_FDS")
-            .env_remove("LISTEN_PID")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(File::create(folder.join("claude.log"))?)
-            .process_group(0);
-        // SAFETY: prctl only sets a flag on the new process, and is safe after fork.
-        unsafe {
-            command.pre_exec(|| {
-                libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM);
-                Ok(())
-            });
-        }
-        let mut child = command.spawn().context("Claude Code didn't start. Is it installed and signed in?")?;
-        let input = Arc::new(Mutex::new(child.stdin.take().unwrap()));
-        let out = BufReader::new(child.stdout.take().unwrap());
-        let (tell, lines) = mpsc::channel();
-        std::thread::spawn(move || {
-            for line in out.lines().map_while(Result::ok) {
-                if let Ok(value) = serde_json::from_str(&line)
-                    && tell.send(value).is_err()
-                {
-                    return;
-                }
+        let wire = Wire::start("Claude Code", command, &start.folder)?;
+        wire.send(&json!({"type": "control_request", "request_id": "start", "request": {"subtype": "initialize"}}))?;
+        let offers = loop {
+            let mut line = wire.next(START)?;
+            if line["type"] == "control_response" && line["response"]["request_id"] == "start" {
+                break line["response"]["response"]["models"].take();
             }
-        });
-        send(&input, &json!({"type": "control_request", "request_id": "start", "request": {"subtype": "initialize"}}))?;
-        Ok(Self { child, input, lines, turns: Arc::default() })
-    }
-
-    /// Ends the next turn from another thread.
-    pub fn interrupt(&self) -> Box<dyn Fn() + Send> {
-        let (input, turns, group) = (self.input.clone(), self.turns.clone(), self.child.id() as i32);
-        let this = turns.load(Ordering::SeqCst) + 1;
-        Box::new(move || {
-            let _ = send(
-                &input,
-                &json!({"type": "control_request", "request_id": format!("stop-{this}"), "request": {"subtype": "interrupt"}}),
-            );
-            let turns = turns.clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(GRACE);
-                if turns.load(Ordering::SeqCst) == this {
-                    tools::stop_group(group);
-                }
-            });
-        })
-    }
-
-    /// Sends one message and works until Claude has answered it.
-    pub fn turn(&mut self, message: &str, hub: &Hub) -> Result<String> {
-        self.turns.fetch_add(1, Ordering::SeqCst);
-        let result = self.work(message, hub);
-        self.turns.fetch_add(1, Ordering::SeqCst);
-        result
+        };
+        let (mut models, mut model) = (vec![], String::new());
+        for offer in offers.as_array().into_iter().flatten() {
+            let text = |key: &str| offer[key].as_str().unwrap_or_default().to_owned();
+            let (id, real) = (text("value"), text("resolvedModel"));
+            if start.model.as_ref().map_or(id == "default", |m| *m == id) {
+                model = named(&real);
+            }
+            // The default is one of the others, under another name.
+            if id != "default" {
+                models.push(Model { id, name: text("displayName") });
+            }
+        }
+        Ok(Self { wire, models, model })
     }
 
     fn work(&self, message: &str, hub: &Hub) -> Result<String> {
-        send(&self.input, &json!({"type": "user", "message": {"role": "user", "content": message}}))
-            .context("Claude Code has ended")?;
+        self.wire.send(&json!({"type": "user", "message": {"role": "user", "content": message}}))?;
         let mut said = String::new();
+        let mut edits = Edits::new(hub);
         loop {
-            let line = match self.lines.recv() {
-                Ok(line) => line,
-                Err(_) => {
-                    let log = std::fs::read_to_string(hub.root.join("agent/claude.log")).unwrap_or_default();
-                    let last = log.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("it gave no reason");
-                    bail!("Claude Code stopped: {}", tools::one_line(last, 200));
-                }
-            };
+            let line = self.wire.next(None)?;
             match line["type"].as_str() {
                 Some("system") if line["subtype"] == "init" => {
                     if let Some(model) = line["model"].as_str() {
                         hub.thinks_with(&named(model));
                     }
                 }
-                Some("control_request") => self.allow(&line, hub)?,
+                Some("control_request") => self.allow(&line, hub, &mut edits)?,
                 Some("stream_event") => {
                     let event = &line["event"];
                     match event["type"].as_str() {
@@ -161,12 +102,15 @@ impl Claude {
                     }
                 }
                 Some("assistant") => {
-                    for block in
-                        line["message"]["content"].as_array().into_iter().flatten().filter(|b| b["type"] == "tool_use")
-                    {
+                    for block in blocks(&line, "tool_use") {
                         if let Some(why) = looked(block["name"].as_str().unwrap_or_default(), &block["input"]) {
                             hub.looked(&why);
                         }
+                    }
+                }
+                Some("user") => {
+                    for block in blocks(&line, "tool_result") {
+                        edits.ended(block["tool_use_id"].as_str().unwrap_or_default(), block["is_error"] != true);
                     }
                 }
                 Some("result") => {
@@ -182,24 +126,64 @@ impl Claude {
     }
 
     /// Answers Claude's own permission questions: reading, away from private
-    /// places, and nothing else.
-    fn allow(&self, line: &Value, hub: &Hub) -> Result<()> {
+    /// places, and changing files while the user has that open.
+    fn allow(&self, line: &Value, hub: &Hub, edits: &mut Edits) -> Result<()> {
         let request = &line["request"];
         if request["subtype"] != "can_use_tool" {
             return Ok(());
         }
         let (name, input) = (request["tool_name"].as_str().unwrap_or_default(), &request["input"]);
-        let refusal = readable(name, input, &hub.home).err();
-        let response = match refusal {
-            None => json!({"behavior": "allow", "updatedInput": input}),
-            Some(why) => json!({"behavior": "deny", "message": why}),
+        let allowed = if ["Write", "Edit", "NotebookEdit"].contains(&name) {
+            let text = |key: &str| input[key].as_str().unwrap_or_default();
+            let paths: Vec<String> = ["file_path", "notebook_path"]
+                .iter()
+                .map(|k| text(k))
+                .filter(|p| !p.is_empty())
+                .map(Into::into)
+                .collect();
+            let shows = [("old_string", '-'), ("new_string", '+'), ("content", '+'), ("new_source", '+')]
+                .iter()
+                .flat_map(|(key, sign)| text(key).lines().map(move |l| format!("{sign} {l}\n")))
+                .collect::<String>();
+            edits.allow(request["tool_use_id"].as_str().unwrap_or_default(), &paths, &shows)
+        } else {
+            readable(name, input, &hub.home).map_err(Into::into)
         };
-        send(
-            &self.input,
+        let response = match allowed {
+            Ok(()) => json!({"behavior": "allow", "updatedInput": input}),
+            Err(why) => json!({"behavior": "deny", "message": why}),
+        };
+        self.wire.send(
             &json!({"type": "control_response", "response": {"subtype": "success", "request_id": line["request_id"], "response": response}}),
-        )?;
-        Ok(())
+        )
     }
+}
+
+impl Mind for Claude {
+    fn turn(&mut self, message: &str, hub: &Hub) -> Result<String> {
+        self.wire.turn_mark();
+        let result = self.work(message, hub);
+        self.wire.turn_mark();
+        result
+    }
+
+    fn interrupt(&self) -> Box<dyn Fn() + Send> {
+        self.wire.stopper(|| {
+            Some(json!({"type": "control_request", "request_id": "stop", "request": {"subtype": "interrupt"}}))
+        })
+    }
+
+    fn models(&self) -> &[Model] {
+        &self.models
+    }
+
+    fn model(&self) -> String {
+        self.model.clone()
+    }
+}
+
+fn blocks<'a>(line: &'a Value, kind: &'static str) -> impl Iterator<Item = &'a Value> {
+    line["message"]["content"].as_array().into_iter().flatten().filter(move |b| b["type"] == kind)
 }
 
 fn readable(name: &str, input: &Value, home: &Path) -> Result<(), &'static str> {
@@ -218,7 +202,7 @@ fn readable(name: &str, input: &Value, home: &Path) -> Result<(), &'static str> 
             }
         }
         "Read" => Err("That holds private data, and Jill never reads it."),
-        _ => Err("Only the tools from \"jill\" can do that."),
+        _ => Err(ONLY_JILL),
     }
 }
 
@@ -257,13 +241,6 @@ fn looked(name: &str, input: &Value) -> Option<String> {
         _ => return None,
     };
     Some(tools::one_line(&step, 90))
-}
-
-impl Drop for Claude {
-    fn drop(&mut self) {
-        tools::stop_group(self.child.id() as i32);
-        let _ = self.child.wait();
-    }
 }
 
 #[cfg(test)]

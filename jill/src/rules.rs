@@ -839,7 +839,9 @@ fn searches_everything(words: &[String]) -> bool {
 
 /// Her own folder, socket and settings, which no action may touch.
 fn own(text: &str) -> bool {
-    ["anarchy/jill", "anarchy-jill", "anarchy.jill", "toggle-jill", "toggle jill"].iter().any(|n| text.contains(n))
+    ["anarchy/jill", "anarchy-jill", "jill.json", "anarchy.jill", "toggle-jill", "toggle jill"]
+        .iter()
+        .any(|n| text.contains(n))
 }
 
 const PRIVATE_NAMES: &[&str] = &[
