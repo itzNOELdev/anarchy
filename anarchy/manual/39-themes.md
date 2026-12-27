@@ -46,7 +46,7 @@ You can install an icon set someone else has made in Settings, under _Appearance
 To make your own, put your icons in `~/.config/anarchy/icons/<name>/`, one file per app, named after the `Icon=` line of the app's `.desktop` file (its launcher entry):
 
 - A file ending in `.svg` is shown as it is.
-- A file ending in `.svg.tpl` is drawn in the theme's colors: write `{{ icon_main }}`, `{{ icon_mark }}`, `{{ icon_paper }}`, `{{ icon_body }}`, `{{ icon_edge }}`, `{{ icon_ink }}`, `{{ icon_shadow }}`, `{{ icon_red }}` or `{{ icon_orange }}` where a color goes.
+- A file ending in `.svg.tpl` is drawn in the theme's colors: write `{{ icon_main }}`, `{{ icon_mark }}`, `{{ icon_mark_on_main }}`, `{{ icon_on_main }}`, `{{ icon_on_paper }}`, `{{ icon_paper }}`, `{{ icon_body }}`, `{{ icon_edge }}`, `{{ icon_ink }}`, `{{ icon_shadow }}`, `{{ icon_red }}` or `{{ icon_orange }}` where a color goes.
 - Add an empty file named `match-apps` if the apps your set has no icon for should be recolored when _Match App Icons_ is on. The result looks like Papercraft, so it suits sets drawn in that style.
 - Add a `preview.png` to show your set in the picker. Without one, Anarchy draws a preview from your icons.
 

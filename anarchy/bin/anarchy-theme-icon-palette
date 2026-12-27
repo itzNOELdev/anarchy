@@ -14,12 +14,21 @@
 #   icon_main_end  the far end of icon_main's gradient
 #   icon_mark      handles, cursors and keys: the theme's violet, else its
 #                  amber, else its most vivid other color, else a mid grey
-#   icon_paper, icon_body, icon_edge, icon_ink, icon_shadow
-#                  the neutral pieces, read the right way round in light themes
+#   icon_mark_on_main
+#                  the highlight drawn on or against icon_main: icon_mark, moved
+#                  in lightness until the two part
+#   icon_paper, icon_body
+#                  sheets of paper and raised tiles. Icons sit on the theme's
+#                  background, so neither is ever that color: a light theme's
+#                  paper is its background tinted by the accent, and a tile is
+#                  the background moved toward the foreground
+#   icon_edge, icon_ink, icon_shadow
+#                  the other neutrals, read the right way round in light themes
 #   icon_contrast  what stands out most on the paper: the shadow in a dark
 #                  theme, the foreground in a light one
-#   icon_on_main   shapes drawn on icon_main: the paper, or icon_contrast in a
-#                  dark theme whose accent is nearly as light as its paper
+#   icon_on_main   shapes drawn on icon_main: the paper (untinted in a light
+#                  theme), or icon_contrast in a dark theme whose accent is
+#                  nearly as light as its paper
 #   icon_on_paper  main-colored shapes drawn on the paper: icon_main, darkened
 #                  until it shows there
 #   icon_red, icon_orange
@@ -135,8 +144,14 @@ awk -F '\t' '
   }
   # The lower contrast of c with either end of the main gradient.
   function shows(c,    x, y) {
-    x = ratio(c, main); y = ratio(c, mix(main, paper, 0.3))
+    x = ratio(c, main); y = ratio(c, main_end)
     return x < y ? x : y
+  }
+  # From mixed toward to, no further than it takes to stand apart from against.
+  function part(from, to, against, apart,    i, c) {
+    c = from
+    for (i = 1; i <= 24 && ratio(c, against) < apart; i++) c = mix(from, to, i * 0.025)
+    return c
   }
   function mix(a, b, p,    i, out) {
     out = "#"
@@ -174,12 +189,12 @@ awk -F '\t' '
 
     if (color["mode"] == "light") {
       paper = bg
-      body = distinct(color["lighter_background"], bg, 0.02, mix(bg, fg, 0.06))
+      body = part(bg, mix(fg, color["accent"], 0.45), bg, 1.65)
       shadow = mix(distinct(color["dark_background"], bg, 0.02, mix(bg, fg, 0.1)), fg, 0.35)
       contrast = fg
     } else {
       paper = distinct(color["bright_foreground"], bg, 0.3, fg)
-      body = bg
+      body = part(bg, fg, bg, 1.42)
       shadow = color["darker_background"]
       if (!is_hex(shadow) || light(shadow) > light(bg) + 0.05) shadow = mix(bg, "#000000", 0.5)
       contrast = shadow
@@ -194,10 +209,15 @@ awk -F '\t' '
     if (!is_hex(edge) || dist(edge, body) <= 0.08 || dist(edge, paper) <= 0.15 || dist(edge, fg) <= 0.05) edge = mix(body, fg, 0.25)
     ink = color["dark_foreground"]
     if (!is_hex(ink) || dist(ink, paper) <= 0.15) ink = mix(paper, body, 0.55)
+    ink = part(ink, color["mode"] == "light" ? fg : paper, body, 1.6)
 
     main = color["accent"]
     if ((sat(main) < 0.2 || dist(main, paper) <= 0.25) && is_hex(color["blue"])) main = color["blue"]
     if ("icon_main" in color) main = color["icon_main"]
+    # Shapes on the main color keep the untinted paper, which shows best there.
+    sheet = paper
+    main_end = mix(main, sheet, 0.3)
+    if (color["mode"] == "light" && !("icon_paper" in color)) paper = part(bg, main, bg, 1.35)
 
     mark = pick("bright_magenta magenta", 245, 290)
     if (mark == "") mark = pick("yellow bright_yellow green orange", 30, 55)
@@ -208,7 +228,17 @@ awk -F '\t' '
     if (mark == "") mark = mix(fg, edge, 0.5)
     if ("icon_mark" in color) mark = color["icon_mark"]
 
-    on_main = shows(paper) >= 2.5 || shows(paper) >= shows(contrast) ? paper : contrast
+    on_main = shows(sheet) >= 2.5 || shows(sheet) >= shows(contrast) ? sheet : contrast
+
+    mark_on_main = mark
+    # Only its lightness moves, so it keeps its hue and strength; one whose hue
+    # already sets it apart stays as it is.
+    hls(mark); h = H; l = L; c = S
+    for (i = 1; i <= 24 && shows(mark_on_main) < 1.5 && dist(mark_on_main, main) < 0.45; i++) {
+      l += on_main == sheet ? 0.02 : -0.02
+      mark_on_main = from_hls(h, l < 0 ? 0 : (l > 1 ? 1 : l), c)
+    }
+
     on_paper = main
     for (i = 1; i <= 16 && ratio(on_paper, paper) < 3; i++) on_paper = mix(main, contrast, i * 0.05)
 
@@ -220,8 +250,9 @@ awk -F '\t' '
     if (!is_hex(orange) || (bare() && sat(orange) < 0.2)) orange = drawn(25)
 
     role["icon_main"] = main
-    role["icon_main_end"] = mix(main, paper, 0.3)
+    role["icon_main_end"] = main_end
     role["icon_mark"] = mark
+    role["icon_mark_on_main"] = mark_on_main
     role["icon_paper"] = paper
     role["icon_body"] = body
     role["icon_edge"] = edge

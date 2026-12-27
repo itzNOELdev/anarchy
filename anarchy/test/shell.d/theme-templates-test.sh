@@ -90,13 +90,34 @@ icon_role() {
 [[ $(icon_role "$ROOT/themes/tokyo-night/colors.toml" icon_mark) == "#bb9af7" ]] || fail "app icons take a theme's violet for their highlight"
 [[ $(icon_role "$ROOT/themes/gruvbox/colors.toml" icon_mark) == "#d8a657" ]] || fail "app icons skip a pink magenta for the theme's amber"
 [[ $(icon_role "$ROOT/themes/kanagawa/colors.toml" icon_main) == "#7e9cd8" ]] || fail "app icons replace an accent that matches the paper with blue"
-[[ $(icon_role "$ROOT/themes/rose-pine/colors.toml" icon_paper) == "#faf4ed" ]] || fail "app icons draw paper from a light theme's background"
 # Hackerman's accent is nearly as light as its paper, so shapes on it turn dark;
 # a light theme's accent carries the paper itself.
 [[ $(icon_role "$ROOT/themes/hackerman/colors.toml" icon_on_main) == "$(icon_role "$ROOT/themes/hackerman/colors.toml" icon_contrast)" ]] || fail "app icons draw dark shapes on an accent as light as the paper"
 [[ $(icon_role "$ROOT/themes/rose-pine/colors.toml" icon_on_main) == "#faf4ed" ]] || fail "app icons draw paper shapes on an accent dark enough to show them"
 [[ $(icon_role "$ROOT/themes/hackerman/colors.toml" icon_on_paper) != "$(icon_role "$ROOT/themes/hackerman/colors.toml" icon_main)" ]] || fail "app icons darken a light accent for shapes on the paper"
 pass "app icon colors fit each theme's palette"
+
+# Icons sit on the theme's background, so a sheet or tile of that color would
+# leave them without an outline.
+blended=$(for theme in "$ROOT"/themes/*/colors.toml; do
+  {
+    colors=$("$ROOT/bin/anarchy-theme-color" --file "$theme" --all)
+    printf '%s\n' "$colors"
+    { printf '%s\n' "$colors"; "$ROOT/bin/anarchy-theme-color" --file "$theme" --raw | sed 's/^/raw_/'; } | "$ROOT/bin/anarchy-theme-icon-palette"
+  } | awk -F '\t' -v theme="$(basename "$(dirname "$theme")")" '
+    function linear(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ^ 2.4 }
+    function byte(c, i) { return (index("0123456789abcdef", substr(c, i, 1)) - 1) * 16 + index("0123456789abcdef", substr(c, i + 1, 1)) - 1 }
+    function luminance(c) { c = tolower(c); return 0.2126 * linear(byte(c, 2)) + 0.7152 * linear(byte(c, 4)) + 0.0722 * linear(byte(c, 6)) + 0.05 }
+    function ratio(a, b) { a = luminance(a); b = luminance(b); return a > b ? a / b : b / a }
+    { color[$1] = $2 }
+    END {
+      if (ratio(color["icon_paper"], color["background"]) < 1.3) print theme " paper"
+      if (ratio(color["icon_body"], color["background"]) < 1.3) print theme " tiles"
+    }' &
+done
+wait)
+[[ -z $blended ]] || fail "app icon paper and tiles stand out from every theme's background" "$blended"
+pass "app icon paper and tiles stand out from every theme's background"
 
 printf 'accent = "#7aa2f7"\nbackground = "#1a1b26"\nforeground = "#a9b1d6"\nicon_mark = "#123456"\nred = "rgba(247,118,142,1)"\n' >"$test_tmp/chosen.toml"
 [[ $(icon_role "$test_tmp/chosen.toml" icon_mark) == "#123456" ]] || fail "a theme chooses its own app icon color"
