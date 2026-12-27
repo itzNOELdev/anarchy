@@ -39,9 +39,9 @@ Item {
   function emerging(rest, p) {
     if (p === 1) return rest
     var mix = (a, b, q) => a + (b - a) * Math.max(0, Math.min(1, q)), R = circleRadius
-    var half = mix(R * 0.3, rest.height / 2, p * 1.5), middle = mix(R, rest.y + rest.height / 2, p)
+    var top = mix(R * 0.7, rest.y, p * 1.5), bottom = mix(R * 1.3, rest.y + rest.height, p * 1.5)
     var x = mix(R, rest.x, (p - 0.4) / 0.6)
-    return Qt.rect(x, middle - half, R * 2 + (rest.x + rest.width - R * 2) * p - x, half * 2)
+    return Qt.rect(x, top, R * 2 + (rest.x + rest.width - R * 2) * p - x, bottom - top)
   }
 
   function at(p) {

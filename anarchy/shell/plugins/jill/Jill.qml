@@ -19,6 +19,8 @@ Item {
   property var manifest: null
 
   property bool opened: false
+  // Closed, and still on her way out: she takes no keys or clicks meanwhile.
+  property bool leaving: false
   // The larger card, with the whole conversation in it.
   property bool expanded: false
   property bool wantsHelper: false
@@ -68,8 +70,11 @@ Item {
   }
 
   function close() {
+    if (root.opened) root.leaving = panel.shown && !Style.reduceMotion
     root.opened = false
-    root.expanded = false
+    if (!root.leaving) root.expanded = false
+    picker.close()
+    past.close()
     root.grabs = false
     root.holds = false
     if (!root.busy) root.wantsHelper = false
@@ -141,10 +146,21 @@ Item {
   // Hidden until her circle can come in on its own.
   onOpenedChanged: {
     entrance.stop()
-    if (!opened) return
+    if (!opened) {
+      if (leaving) exit.restart()
+      return
+    }
     front = Hyprland.activeToplevel ? Hyprland.activeToplevel.address : ""
+    if (leaving) {
+      // Called back on her way out: she turns round where she is.
+      exit.stop()
+      leaving = false
+      entrance.restart()
+      return
+    }
     card.opacity = 0
     card.out = 0
+    pop.xScale = 0.86
     keys.opacity = 0
   }
 
@@ -265,7 +281,7 @@ Item {
     readonly property size large: Qt.size(Math.min(screenWidth - Style.space(32), Math.round(Style.space(880) * fit)),
                                           Math.min(screenHeight - Style.space(90), Math.round(Style.space(780) * fit)))
 
-    visible: root.opened
+    visible: root.opened || root.leaving
     onBackingWindowVisibleChanged: shown = backingWindowVisible
     // In the corner her circle is on, so she stays put when the card grows.
     anchors.top: true
@@ -279,12 +295,12 @@ Item {
     color: "transparent"
     exclusiveZone: 0
     mask: Region {
-      Region { item: face; shape: RegionShape.Ellipse }
-      Region { item: words }
+      Region { item: root.opened ? face : null; shape: RegionShape.Ellipse }
+      Region { item: root.opened ? words : null }
     }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "anarchy-jill"
-    WlrLayershell.keyboardFocus: root.grabs ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: !root.opened ? WlrKeyboardFocus.None : root.grabs ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     Card {
       id: card
@@ -314,19 +330,44 @@ Item {
       }
       SequentialAnimation {
         id: entrance
-        PropertyAction { target: figure; property: "pushing"; value: root.mood !== "off" }
+        PropertyAction { target: figure; property: "act"; value: root.mood === "off" ? "" : "pushing" }
         ParallelAnimation {
           NumberAnimation { target: card; property: "opacity"; to: 1; duration: Style.duration(90); easing.type: Easing.OutCubic }
-          NumberAnimation { target: pop; property: "xScale"; from: 0.86; to: 1; duration: Style.duration(180); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
+          NumberAnimation { target: pop; property: "xScale"; to: 1; duration: Style.duration(180); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
         }
         ParallelAnimation {
-          NumberAnimation { target: card; property: "out"; from: 0; to: 1; duration: Style.duration(380); easing.type: Easing.Bezier; easing.bezierCurve: [0.3, 0.1, 0.2, 1.07, 1, 1] }
+          NumberAnimation { target: card; property: "out"; to: 1; duration: Style.duration(380); easing.type: Easing.Bezier; easing.bezierCurve: [0.3, 0.1, 0.2, 1.07, 1, 1] }
           SequentialAnimation {
             PauseAnimation { duration: Style.duration(150) }
             NumberAnimation { target: keys; property: "opacity"; to: 1; duration: Style.duration(180); easing.type: Easing.OutCubic }
           }
         }
-        PropertyAction { target: figure; property: "pushing"; value: false }
+        PropertyAction { target: figure; property: "act"; value: "" }
+      }
+      // The same backwards: she pulls the sheet in, waves, and is gone.
+      SequentialAnimation {
+        id: exit
+        PropertyAction { target: figure; property: "act"; value: root.mood === "off" ? "" : "pulling" }
+        ParallelAnimation {
+          NumberAnimation { target: keys; property: "opacity"; to: 0; duration: Style.duration(90); easing.type: Easing.OutCubic }
+          SequentialAnimation {
+            PauseAnimation { duration: Style.duration(60) }
+            NumberAnimation { target: card; property: "out"; to: 0; duration: Style.duration(260); easing.type: Easing.Bezier; easing.bezierCurve: [0.3, 0, 0.1, 1, 1, 1] }
+          }
+        }
+        PropertyAction { target: figure; property: "act"; value: root.mood === "off" ? "" : "bye" }
+        PauseAnimation { duration: Style.duration(root.mood === "off" ? 0 : 600) }
+        ParallelAnimation {
+          NumberAnimation { target: card; property: "opacity"; to: 0; duration: Style.duration(90); easing.type: Easing.OutCubic }
+          NumberAnimation { target: pop; property: "xScale"; to: 0.86; duration: Style.duration(90); easing.type: Easing.OutCubic }
+        }
+        ScriptAction {
+          script: {
+            root.leaving = false
+            root.expanded = false
+            figure.act = ""
+          }
+        }
       }
 
       // The words are laid out for the new size at once, and come in while the
@@ -365,9 +406,10 @@ Item {
           anchors.centerIn: parent
           width: Math.round(card.circleRadius * 2.1)
           height: width
-          property bool pushing: false
-          live: root.opened
-          pose: pushing ? "pushing" : root.mood === "off" ? "resting"
+          // What she does as the card comes and goes, over her mood.
+          property string act: ""
+          live: root.opened || root.leaving
+          pose: act ? act : root.mood === "off" ? "resting"
             : root.mood === "asking" ? "asking"
             : root.mood === "working" ? (root.view.said ? "speaking" : "working")
             : root.mood === "stopped" || root.mood === "trouble" ? "sorry"
@@ -589,7 +631,7 @@ Item {
               background: null
               placeholderTextColor: Util.alpha(root.foreground, 0.45)
               maximumLength: 4000
-              placeholderText: root.busy ? I18n.t("jill.escStops") : panel.focused ? I18n.t("jill.typeHere") : I18n.t("jill.keyHint")
+              placeholderText: root.busy ? I18n.t("jill.escStops") : panel.focused || root.leaving ? I18n.t("jill.typeHere") : I18n.t("jill.keyHint")
               onAccepted: root.ask(text)
               Keys.onPressed: function(event) { event.accepted = root.resizeKey(event) }
               Keys.onEscapePressed: root.back()

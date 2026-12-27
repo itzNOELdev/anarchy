@@ -10,7 +10,7 @@ const lerp = (a, b, t) => a + (b - a) * t
 const times = (n, make) => Array.from({ length: n }, (_, i) => make(i))
 
 const rest = {
-  lift: 0, lx: 0, ly: 0, tilt: 0, eye: 0, mouth: 0, ear: 0, disc: 1, wave: 0,
+  lift: 0, lx: 0, ly: 0, tilt: 0, eye: 0, wink: 0, mouth: 0, ear: 0, disc: 1, wave: 0,
   dots: 0, tag: 0, tail: 0, paw: 0, lean: 0, push: 0
 }
 
@@ -22,12 +22,14 @@ const poses = {
   asking: { lift: 1, lx: 5, ly: -9, tilt: 12, eye: 1.05, ear: 0.6, tag: 1, paw: 1, lean: -8 },
   speaking: { lift: 1, lx: -5, ly: -7, tilt: -5, eye: 1, mouth: 0.6, ear: 0.3, tail: 0.3, paw: 0.3 },
   pushing: { lift: 1, lx: 16, ly: 2, tilt: 7, eye: 1.05, ear: 0.5, tail: 0.8, lean: 24, push: 1 },
+  pulling: { lift: 1, lx: 6, ly: 3, tilt: -10, eye: 1.05, ear: 0.5, tail: -0.8, lean: -26, push: 0.8 },
+  bye: { lift: 1, ly: -6, eye: 1.05, wink: 1, ear: 0.6, paw: 1, tail: 0.8 },
   sorry: { lift: 1, ly: 9, tilt: 7, eye: 0.85, tail: -0.5 }
 }
 
 // How strongly and how calmly each number springs to its new place.
 const springs = {
-  lift: [260, 19], lx: [150, 19], ly: [150, 19], tilt: [120, 15], eye: [420, 36],
+  lift: [260, 19], lx: [150, 19], ly: [150, 19], tilt: [120, 15], eye: [420, 36], wink: [420, 36],
   mouth: [900, 50], ear: [230, 14], disc: [190, 24], wave: [150, 22], dots: [160, 22],
   tag: [260, 17], tail: [60, 9], paw: [130, 15], lean: [260, 21], push: [520, 32]
 }
@@ -55,6 +57,15 @@ function goal(name, u) {
     g.tilt = -6
     g.lx = 8
     g.push = 0.25
+  } else if (name === "pulling" && u < 0.09) {
+    // Takes hold of the sheet first.
+    g.lean = 22
+    g.tilt = 6
+    g.push = 1
+  } else if (name === "bye") {
+    g.paw = 0.95 + 0.4 * sin(u * 17)
+    g.tilt = 7 * sin(u * 8.5)
+    g.mouth = 0.45 + 0.4 * sin(u * 15)
   } else if (name === "asking") g.paw = u < 1.2 ? 0.9 + 0.12 * sin(u * 9) : 0.9
   else if (name === "speaking") {
     const loud = Math.max(0.12, Math.min(1, 0.55 + 0.35 * sin(u * 8.4) + 0.3 * sin(u * 14.6 + 1) * sin(u * 2.4)))
@@ -163,7 +174,7 @@ function pen(ctx, c) {
 
 const oval = (x, y, a, b) => [x, y, a, b === undefined ? a : b]
 
-function head(p, c, lx, ly, eye, mouth, ear) {
+function head(p, c, lx, ly, eyes, wink, mouth, ear) {
   for (const s of [-1, 1]) p.at(s * 60 - lx * 0.35, -33 - ear * 7 - ly * 0.45, s * (24 - ear * 10), 1, 1, () => {
     p.fill("M-19 14C-23 -10 -12 -22 0 -22C12 -22 23 -10 19 14Z", c.mark, 5)
     p.fill("M-11 12C-13 -5 -7 -13 0 -13C7 -13 13 -5 11 12Z", c.paper)
@@ -176,7 +187,7 @@ function head(p, c, lx, ly, eye, mouth, ear) {
   })
   let a = lx * 0.72, b = ly * 0.72
   for (const s of [-1, 1]) {
-    const X = s * 35 + a, Y = 1 + b
+    const X = s * 35 + a, Y = 1 + b, eye = s > 0 ? eyes * (1 - wink) : eyes
     if (eye < 0.25) {
       p.line(`M${X - 11} ${Y - 1}Q${X} ${Y + 9} ${X + 11} ${Y - 1}`, c.paper, 4.6)
       continue
@@ -277,7 +288,7 @@ function draw(ctx, c, n, time) {
     }
     const x = (awake ? 256 + n.lean : 178) + n.lx * 0.6, y = (awake ? 152 : 382 + breath) + n.ly * 0.5
     const k = awake ? 1.2 : 1
-    p.at(x, y, (awake ? 0 : -7) + n.tilt, k, k, () => head(p, c, n.lx, n.ly, n.eye, Math.max(0, n.mouth), n.ear))
+    p.at(x, y, (awake ? 0 : -7) + n.tilt, k, k, () => head(p, c, n.lx, n.ly, n.eye, n.wink, Math.max(0, n.mouth), n.ear))
   }))
   if (n.tag > 0.01) p.at(388, 126, 8 * sin(time * 1.2), n.tag, n.tag, () => {
     p.fill(oval(0, 0, 44), c.tag, 8)
