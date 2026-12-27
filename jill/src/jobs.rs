@@ -87,7 +87,10 @@ pub fn unit_base(id: &str) -> String {
 }
 
 fn unit_dir(home: &Path) -> PathBuf {
-    std::env::var_os("XDG_CONFIG_HOME").map_or_else(|| home.join(".config"), PathBuf::from).join("systemd/user")
+    std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|d| Path::new(d).is_absolute())
+        .map_or_else(|| home.join(".config"), PathBuf::from)
+        .join("systemd/user")
 }
 
 /// Timer unit text. Holds only the job's id and schedule, never its request.

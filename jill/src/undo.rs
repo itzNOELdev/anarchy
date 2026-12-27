@@ -245,6 +245,7 @@ fn notes(path: &Path) -> Vec<PathBuf> {
     // SAFETY: only reads the user's number.
     let user = unsafe { libc::getuid() };
     let home = std::env::var_os("XDG_DATA_HOME")
+        .filter(|d| Path::new(d).is_absolute())
         .map(PathBuf::from)
         .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/share")));
     let mut folders: Vec<PathBuf> = home.into_iter().map(|h| h.join("Trash")).collect();

@@ -106,7 +106,9 @@ fn random() -> Result<String> {
 /// Where everything of hers is kept.
 fn data() -> Result<PathBuf> {
     let home = PathBuf::from(std::env::var_os("HOME").context("HOME is not set")?).canonicalize()?;
-    let data = std::env::var_os("XDG_DATA_HOME").map_or_else(|| home.join(".local/share"), PathBuf::from);
+    let data = std::env::var_os("XDG_DATA_HOME")
+        .filter(|d| Path::new(d).is_absolute())
+        .map_or_else(|| home.join(".local/share"), PathBuf::from);
     Ok(data.join("anarchy/jill"))
 }
 
