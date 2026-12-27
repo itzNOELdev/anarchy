@@ -8,7 +8,7 @@ Every animation needs a reason: it shows where something came from or went, it c
 
 - Every surface that opens and closes phases in and out: a fade with a tiny grow, faster on the way out, so nothing snaps onto the screen. That is all it gets: no slides, no stagger, no bounce.
 - Nothing waits for it. The menu, launcher, pickers and dialogs take keys and clicks from their first frame, and give the keyboard back the moment they close.
-- What changes inside something already open doesn't replay it: a new volume in an open OSD, a search or a submenu in the menu. The menu also keeps the size it had when the search started.
+- What changes inside something already open doesn't replay it: a new volume in an open OSD, a search or a submenu in the menu. The menu's top edge stays where it was when the search started, and the card glides to the height of what it now holds.
 - A keystroke that acts and is done jumps: dismissing the newest notification, dismissing all, invoking the newest. They pass `instant` through `closeToasts()` in `shell/plugins/notifications/Service.qml`.
 - Inside something the user stays and watches, keys get the same motion as the pointer: panels opened or closed by hotkey grow and fade like a click, and notification keyboard mode closes the selected card with its normal exit. There the motion shows where things went.
 - Hover effects seen constantly stay small and quick, or don't animate.

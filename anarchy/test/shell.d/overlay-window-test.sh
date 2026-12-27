@@ -336,10 +336,9 @@ assert(!win.remapping && pending.length === 0,
 const menuQml = read('shell/plugins/menu/Menu.qml')
 const screenHandler = /onTargetScreenChanged: \{([^\n]*)\}/.exec(menuQml)[1]
 const changeScreen = new Function('panel', `with (panel) { ${screenHandler} }`)
-const menuPanel = { shown: true, cardTop: 945, frozenRowsHeight: 510 }
+const menuPanel = { shown: true, cardTop: 945 }
 changeScreen(menuPanel)
 assertEqual(menuPanel.cardTop, -1, 'moving an open menu off a disconnected output unfreezes its old top edge')
-assertEqual(menuPanel.frozenRowsHeight, -1, 'moving an open menu drops the height it was frozen at')
 assert(menuPanel.shown, 'resetting the layout keeps the menu open')
 
 // Overlays unmap as they close, so only Hyprland can fade them out; the

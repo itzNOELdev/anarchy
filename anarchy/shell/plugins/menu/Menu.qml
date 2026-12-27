@@ -142,11 +142,9 @@ Item {
   property int dividerHeight: Style.space(17)
   property bool searchDivider: false
   property int layoutSerial: 0
-  readonly property var menuWidths: ({ "appearance": 320, "trigger.capture.screenrecord": 520, "appearance.font": 520, "update.kernel": 520, "setup.security.ssh": 360 })
+  readonly property var menuWidths: ({ "trigger.capture.screenrecord": 520, "appearance.font": 520, "update.kernel": 520, "setup.security.ssh": 360 })
   property int cardWidth: Math.min(Style.space(root.dmenuActive ? root.dmenuWidth : (root.menuWidths[root.activeMenu] || 300)), panel.width - Style.gapsOut * 2)
-  // Once frozen, the card keeps its size whatever a search or a submenu holds.
-  property int visibleRowsHeight: panel.frozenRowsHeight >= 0 ? panel.frozenRowsHeight
-    : root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
+  property int visibleRowsHeight: root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
   readonly property int inputNoteHeight: mode === "input" && dmenuNote ? contentSpacing + inputNote.implicitHeight : 0
   property int cardHeight: root.dmenuActive
     ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? inputNoteHeight : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
@@ -213,7 +211,8 @@ Item {
 
   // Height the card can devote to rows before running off the screen.
   function availableRowsHeight() {
-    var available = panel.height - Style.gapsOut * 2 - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
+    var top = panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut
+    var available = panel.height - Style.gapsOut - top - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
     // A card that swallows the whole screen reads as a page, not a menu.
     return Math.min(available, Math.round(panel.height * 0.7))
   }
@@ -1088,7 +1087,6 @@ Item {
     selectedIndex = 0
     cursorActive = true
     panel.cardTop = -1
-    panel.frozenRowsHeight = -1
     root.disarmPointer()
     opened = true
     rebuildDisplay()
@@ -1258,10 +1256,7 @@ Item {
           root.keybindingsOptions = parsed.options
           root.keybindingsLoaded = true
           if (root.opened && root.mode === "keybindings") {
-            if (firstLoad) {
-              panel.cardTop = -1
-              panel.frozenRowsHeight = -1
-            }
+            if (firstLoad) panel.cardTop = -1
             root.dmenuOptions = root.keybindingsOptions
             root.rebuildDisplay()
           }
@@ -1427,22 +1422,18 @@ Item {
     WlrLayershell.namespace: "anarchy-menu"
 
     // The card opens centered, as tall as its rows need. The first search
-    // keystroke or submenu move freezes its place and height, so it never
-    // resizes under the user: fewer rows leave room below, more scroll behind
-    // the fold. Closing or changing screens unfreezes both.
+    // keystroke or submenu move freezes its top edge, so the search line stays
+    // where it is while the card glides to the height of what it now holds.
+    // Closing or changing screens unfreezes it.
     property int cardTop: -1
-    property int frozenRowsHeight: -1
     readonly property int centeredTop: Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
     readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : centeredTop
     function freezeCardTop() {
       if (root.mode === "keybindings" && !root.keybindingsLoaded) return
-      if (shown && cardTop < 0) {
-        cardTop = effectiveCardTop
-        frozenRowsHeight = root.visibleRowsHeight
-      }
+      if (shown && cardTop < 0) cardTop = effectiveCardTop
     }
-    onShownChanged: if (!shown) { cardTop = -1; frozenRowsHeight = -1 }
-    onTargetScreenChanged: { cardTop = -1; frozenRowsHeight = -1 }
+    onShownChanged: if (!shown) cardTop = -1
+    onTargetScreenChanged: { cardTop = -1 }
 
     Rectangle {
       anchors.fill: parent
@@ -1459,6 +1450,17 @@ Item {
       scale: panel.entranceScale
       width: root.cardWidth
       height: Math.min(root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
+      // It opens at its size, and only glides from there. A submenu that is
+      // wider glides out to its width too. A gentler curve than Style.easeOut,
+      // which crosses most of it in the first frame.
+      Behavior on height {
+        enabled: panel.cardTop >= 0
+        NumberAnimation { duration: Style.duration(Style.openDuration); easing.type: Easing.OutCubic }
+      }
+      Behavior on width {
+        enabled: panel.cardTop >= 0
+        NumberAnimation { duration: Style.duration(Style.openDuration); easing.type: Easing.OutCubic }
+      }
       radius: root.cornerRadius
       anchors.horizontalCenter: parent.horizontalCenter
       y: panel.effectiveCardTop
@@ -1597,10 +1599,25 @@ Item {
             onClicked: root.goBack()
           }
 
+          Text {
+            id: searchIcon
+            readonly property bool atHome: root.activeMenu === "root" && !root.dmenuActive
+            textFormat: Text.PlainText
+            visible: atHome
+            anchors.left: parent.left
+            anchors.leftMargin: Style.spacing.sm
+            anchors.verticalCenter: parent.verticalCenter
+            text: "\u{F0349}"
+            color: root.foreground
+            opacity: 0.58
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.heading
+          }
+
           FilterInput {
             id: filterInput
-            anchors.left: backButton.visible ? backButton.right : parent.left
-            anchors.leftMargin: backButton.visible ? Style.spacing.sm : 0
+            anchors.left: backButton.visible ? backButton.right : searchIcon.atHome ? searchIcon.right : parent.left
+            anchors.leftMargin: backButton.visible || searchIcon.atHome ? Style.spacing.sm : 0
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             keyHandler: keyCatcher
@@ -1618,7 +1635,11 @@ Item {
             anchors.fill: filterInput
             verticalAlignment: Text.AlignVCenter
             visible: !root.filterText && !filterInput.preeditText
-            text: root.dmenuActive ? (root.dmenuPrompt + "…") : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…")
+            text: {
+              if (root.dmenuActive) return root.dmenuPrompt
+              var menu = searchIcon.atHome ? null : root.item(root.activeMenu)
+              return menu ? menu.title || menu.label : ""
+            }
             color: root.foreground
             opacity: 0.58
             font.family: root.fontFamily
@@ -1641,13 +1662,17 @@ Item {
           wrapMode: Text.Wrap
         }
 
+        // The list has its final height at once, and is cropped while the card
+        // glides there.
         Item {
           width: parent.width
-          height: root.visibleRowsHeight
+          height: Math.min(root.visibleRowsHeight, card.height - card.contentTopInset - card.contentBottomInset - y)
+          clip: true
 
           ListView {
             id: resultList
-            anchors.fill: parent
+            width: parent.width
+            height: root.visibleRowsHeight
             model: displayModel
             clip: true
             spacing: root.rowSpacing
