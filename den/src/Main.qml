@@ -167,6 +167,8 @@ ApplicationWindow {
           settings: ["appearance.cursors", "appearance.cursorShake", "appearance.cursorShakeSize", "appearance.cursorShakeEffort", "appearance.cursorEffect"] },
         { pane: "desktop", page: "DesktopRules", title: qsTr("Window Rules"), glyph: "\u{F05B2}",
           keywords: qsTr("window rules floating workspace size app") },
+        { pane: "desktop", page: "DesktopWorkspaces", title: qsTr("Workspaces"), glyph: "\u{F0A07}",
+          keywords: qsTr("workspaces number count layout wallpaper background"), settings: ["desktop.workspaceCount"] },
         { pane: "keyboard", page: "KeyboardShortcuts", title: qsTr("Keyboard Shortcuts"), glyph: "\u{F030C}",
           keywords: qsTr("shortcuts keybindings bindings hotkeys keys") },
     ]

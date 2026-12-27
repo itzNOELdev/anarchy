@@ -108,7 +108,7 @@ den export ~/Documents        # import <file> applies one
   general/webapps, general/apps, general/troubleshooting,
   general/settingsapp, general/hooks, appearance/themes, appearance/icons,
   appearance/cursors,
-  desktop/rules, keyboard/shortcuts, general/sync. If Settings is open, that
+  desktop/rules, desktop/workspaces, keyboard/shortcuts, general/sync. If Settings is open, that
   window switches to it.
 - `den sync status` shows whether Sync is connected to a repository
   and whether it has newer settings; `sync upload` sends this computer's

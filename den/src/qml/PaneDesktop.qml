@@ -222,6 +222,12 @@ SettingsPage {
 
     SettingsGroup {
         NavRow {
+            label: qsTr("Workspaces")
+            sublabel: qsTr("How many show, and the layout and wallpaper of each")
+            glyph: "\u{F0A07}"
+            onOpen: win.openSub("DesktopWorkspaces", qsTr("Workspaces"))
+        }
+        NavRow {
             label: qsTr("Window Rules")
             sublabel: qsTr("Open apps floating, on a workspace, at a size")
             glyph: "\u{F05B2}"

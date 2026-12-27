@@ -728,6 +728,18 @@ QVariant Store::listMore(const QString &name) {
             out << QVariantMap{{"id", id}, {"name", names.value(id, id)}};
         return out;
     }
+    if (name == "workspaces") {
+        QVariantList out;
+        for (int n = 1; n <= 10; ++n) {
+            const QString number = QString::number(n);
+            const QString layout = output("anarchy-workspace", {"layout", number});
+            const QString wallpaper = shellGet("workspaces.wallpapers." + number, "default").toString("default");
+            out << QVariantMap{{"number", n}, {"layout", layout.isEmpty() ? QStringLiteral("default") : layout},
+                               {"wallpaper", wallpaper}, {"name", QFileInfo(wallpaper).fileName()},
+                               {"url", QUrl::fromLocalFile(wallpaper).toString()}};
+        }
+        return out;
+    }
     if (name == "wifiBand") {
         QVariantMap out;
         for (const QString &line : output("anarchy-network-band", {}, 10000).split('\n')) {
@@ -956,6 +968,29 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             ids << v.toString();
         }
         return runOk("anarchy-dock", QStringList{"pinned"} + ids);
+    }
+
+    if (action.startsWith("workspace.")) {
+        const int number = args.value(0).toInt();
+        if (number < 1 || number > 10)
+            return tr("Unknown workspace %1").arg(a0);
+        if (action == "workspace.layout") {
+            static const QStringList layouts{"default", "dwindle", "floating", "scrolling", "orbit", "grid"};
+            const QString layout = args.value(1).toString();
+            if (!layouts.contains(layout))
+                return tr("Unknown layout %1").arg(layout);
+            return runOk("anarchy-workspace", {"layout", QString::number(number), layout}, 10000);
+        }
+        if (action == "workspace.wallpaper.clear")
+            return runOk("anarchy-workspace", {"wallpaper", QString::number(number), "default"});
+        if (action == "workspace.wallpaper") {
+            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose a wallpaper"),
+                                                                   "--extensions", "jpg jpeg png webp bmp"}, 600000);
+            const QString path = picked.text().section('\n', 0, 0);
+            if (!picked.ok() || path.isEmpty())
+                return {}; // Nothing chosen is not an error.
+            return runOk("anarchy-workspace", {"wallpaper", QString::number(number), path});
+        }
     }
 
     if (action == "mime.set") {

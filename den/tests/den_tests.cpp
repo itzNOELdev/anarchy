@@ -2813,6 +2813,22 @@ private slots:
         QVERIFY(sys.calls.contains("anarchy-dock size 75"));
         QCOMPARE(store.write("desktop.dockPreviews", false), QString());
         QVERIFY(sys.calls.contains("anarchy-dock previews off"));
+        // Workspaces: how many show, and the layout and wallpaper of each.
+        QCOMPARE(store.read("desktop.workspaceCount").toInt(), 5);
+        QCOMPARE(store.write("desktop.workspaceCount", 8), QString());
+        QVERIFY(sys.calls.contains("anarchy-workspace count 8"));
+        sys.answer("anarchy-workspace layout 2", "orbit\n");
+        writeText(dir.path() + "/config/anarchy/shell.json", R"({"dock":{"visibility":"always"},"workspaces":{"wallpapers":{"3":"/pictures/a b.png"}}})");
+        const QVariantList spaces = store.list("workspaces").toList();
+        QCOMPARE(spaces.size(), 10);
+        QCOMPARE(spaces[1].toMap().value("layout").toString(), QString("orbit"));
+        QCOMPARE(spaces[0].toMap().value("layout").toString(), QString("default"));
+        QCOMPARE(spaces[2].toMap().value("wallpaper").toString(), QString("/pictures/a b.png"));
+        QCOMPARE(spaces[3].toMap().value("wallpaper").toString(), QString("default"));
+        QVERIFY(!store.act("workspace.layout", {11, "orbit"}).isEmpty());
+        QVERIFY(!store.act("workspace.layout", {1, "sideways"}).isEmpty());
+        QCOMPARE(store.act("workspace.layout", {1, "grid"}), QString());
+        QVERIFY(sys.calls.contains("anarchy-workspace layout 1 grid"));
         // Desktop & Dock Restore Defaults resets dock visibility and background.
         QCOMPARE(store.resetPane("desktop"), QString());
         QVERIFY(sys.calls.contains("anarchy-dock visibility first-app"));

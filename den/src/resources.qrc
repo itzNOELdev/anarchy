@@ -13,6 +13,7 @@
         <file alias="qml/ChoiceBox.qml">qml/ChoiceBox.qml</file>
         <file alias="qml/ChoiceRow.qml">qml/ChoiceRow.qml</file>
         <file alias="qml/DesktopRules.qml">qml/DesktopRules.qml</file>
+        <file alias="qml/DesktopWorkspaces.qml">qml/DesktopWorkspaces.qml</file>
         <file alias="qml/DisplayArrangement.qml">qml/DisplayArrangement.qml</file>
         <file alias="qml/GeneralAbout.qml">qml/GeneralAbout.qml</file>
         <file alias="qml/GeneralApps.qml">qml/GeneralApps.qml</file>

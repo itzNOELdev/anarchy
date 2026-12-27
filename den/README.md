@@ -63,7 +63,7 @@ monospace font.
   and `den open general/datetime` a page inside one (the pages:
   `general/about`, `update`, `region`, `datetime`, `loginitems`,
   `webapps`, `apps`, `hooks`, `troubleshooting`, `sync`, `settingsapp`; `appearance/themes`,
-  `appearance/icons`, `appearance/cursors`, `desktop/rules`, `keyboard/shortcuts`).
+  `appearance/icons`, `appearance/cursors`, `desktop/rules`, `desktop/workspaces`, `keyboard/shortcuts`).
 - **One window.** If Settings is already open, any of these switches that
   window to the page and brings it forward instead of opening another.
 
