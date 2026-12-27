@@ -2034,14 +2034,19 @@ Panel {
         Text {
           width: parent.width
           textFormat: Text.PlainText
-          text: root.addKeyEntry
-            ? (root.addNeedsPaste ? Commons.I18n.t("agents.enterApiKey") : Commons.I18n.t("agents.checkingKey"))
-            : (root.addCheckingCode ? Commons.I18n.t("agents.checkingCode") : Commons.I18n.t("agents.loginBrowser"))
+          text: busyDots.text
           color: root.foreground
           font.family: root.fontFamily
           font.pixelSize: Style.font.body
           font.bold: true
           wrapMode: Text.WordWrap
+
+          BusyDots {
+            id: busyDots
+            message: root.addKeyEntry
+              ? (root.addNeedsPaste ? Commons.I18n.t("agents.enterApiKey") : Commons.I18n.t("agents.checkingKey"))
+              : (root.addCheckingCode ? Commons.I18n.t("agents.checkingCode") : Commons.I18n.t("agents.loginBrowser"))
+          }
         }
 
         // Only what the plain line doesn't say: which window to use when it's

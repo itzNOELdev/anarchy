@@ -842,12 +842,14 @@ Panel {
 
       Text {
         visible: !root.current
-        text: Commons.I18n.t("weather.fetching")
+        text: busyDots.text
         textFormat: Text.PlainText
         color: Qt.darker(root.bar.foreground, 1.5)
         font.family: root.bar.fontFamily
         font.pixelSize: Style.font.bodySmall
         font.italic: true
+
+        BusyDots { id: busyDots; message: Commons.I18n.t("weather.fetching") }
       }
 
       // ---- Divider between current conditions and forecast.

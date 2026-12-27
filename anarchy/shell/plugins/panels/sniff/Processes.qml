@@ -456,7 +456,12 @@ FocusScope {
           Label {
             anchors.horizontalCenter: parent.horizontalCenter
             font.bold: true
-            text: (table.sourceFeed.frame?.rows ? I18n.t("sniff.empty") : table.sourceFeed.paused ? I18n.t("sniff.pausedHint") : I18n.t("sniff.reading"))
+            text: busyDots.text
+
+            BusyDots {
+              id: busyDots
+              message: (table.sourceFeed.frame?.rows ? I18n.t("sniff.empty") : table.sourceFeed.paused ? I18n.t("sniff.pausedHint") : I18n.t("sniff.reading"))
+            }
           }
           Control {
             anchors.horizontalCenter: parent.horizontalCenter

@@ -183,7 +183,9 @@ Flickable {
         Caption {
           anchors.centerIn: parent
           visible: !chart.ready
-          text: (view.dashboard.paused ? I18n.t("sniff.pausedHint") : I18n.t("sniff.collecting"))
+          text: busyDots.text
+
+          BusyDots { id: busyDots; message: (view.dashboard.paused ? I18n.t("sniff.pausedHint") : I18n.t("sniff.collecting")) }
         }
       }
       RowLayout {

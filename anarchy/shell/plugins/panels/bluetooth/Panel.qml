@@ -882,14 +882,19 @@ Panel {
         Text {
           textFormat: Text.PlainText
           visible: root.connectedDevices.length === 0 && root.scrollRows.length === 0
-          text: !root.adapter ? Commons.I18n.t("bluetooth.noBluetoothAdapter")
-              : !root.adapter.enabled ? Commons.I18n.t("bluetooth.turnOnToScan")
-              : Commons.I18n.t("bluetooth.scanning")
+          text: busyDots.text
           color: Qt.darker(root.bar.foreground, 1.5)
           font.family: root.bar.fontFamily
           font.pixelSize: Style.font.bodySmall
           wrapMode: Text.WordWrap
           width: parent.width
+
+          BusyDots {
+            id: busyDots
+            message: !root.adapter ? Commons.I18n.t("bluetooth.noBluetoothAdapter")
+                : !root.adapter.enabled ? Commons.I18n.t("bluetooth.turnOnToScan")
+                : Commons.I18n.t("bluetooth.scanning")
+          }
         }
       }
     }
@@ -1025,12 +1030,14 @@ Panel {
         Text {
           textFormat: Text.PlainText
           visible: row.statusText !== ""
-          text: row.statusText
+          text: busyDots2.text
           color: row.statusColor
           font.family: root.bar.fontFamily
           font.pixelSize: Style.font.caption
           elide: Text.ElideRight
           width: parent.width
+
+          BusyDots { id: busyDots2; message: row.statusText }
         }
       }
 

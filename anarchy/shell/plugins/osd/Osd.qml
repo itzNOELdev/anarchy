@@ -95,7 +95,7 @@ Item {
     font.family: Style.font.family
     font.bold: true
     font.pixelSize: Style.font.title
-    text: root.message
+    text: busyDots.text
   }
 
   TextMetrics {
@@ -199,7 +199,9 @@ Item {
           // a hole in the padding; the slack lands in the gap after the bar.
           horizontalAlignment: root.hasProgress ? Text.AlignRight : Text.AlignLeft
           anchors.verticalCenter: parent.verticalCenter
-          text: root.message
+          text: busyDots.text
+
+          BusyDots { id: busyDots; message: root.message }
           font: messageMetrics.font
           color: Commons.Color.popups.text
           elide: Text.ElideRight

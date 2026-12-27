@@ -166,11 +166,13 @@ Flickable {
           Text {
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
-            text: root.btDiscovering ? I18n.t("hob.bt.searching") : I18n.t("hob.bt.search")
+            text: busyDots.text
             color: root.btDiscovering ? theme.accent : theme.fg
             font.family: theme.uiFontFamily
             font.pixelSize: Style.font.caption
             font.weight: Font.Medium
+
+            BusyDots { id: busyDots; message: root.btDiscovering ? I18n.t("hob.bt.searching") : I18n.t("hob.bt.search") }
           }
         }
 
@@ -188,10 +190,12 @@ Flickable {
       visible: root.btEnabled && page.totalCount === 0
       width: parent.width
       textFormat: Text.PlainText
-      text: root.btDiscovering ? I18n.t("hob.bt.searching") : I18n.t("hob.bt.empty")
+      text: busyDots2.text
       color: theme.dimFg
       font.family: theme.uiFontFamily
       font.pixelSize: Style.font.caption
+
+      BusyDots { id: busyDots2; message: root.btDiscovering ? I18n.t("hob.bt.searching") : I18n.t("hob.bt.empty") }
     }
 
     // --- 1. Connected Devices (rich telemetry, battery bar, codec/link, trust, forget) ---
@@ -602,12 +606,14 @@ Flickable {
             Text {
               width: parent.width
               textFormat: Text.PlainText
-              text: pendingTxt !== "" ? pendingTxt : I18n.t("hob.bt.paired")
+              text: busyDots3.text
               color: pendingTxt !== "" ? theme.accent : theme.dimFg
               font.family: theme.fontFamily
               font.pixelSize: Style.font.caption - 1
               maximumLineCount: 1
               elide: Text.ElideRight
+
+              BusyDots { id: busyDots3; message: pendingTxt !== "" ? pendingTxt : I18n.t("hob.bt.paired") }
             }
           }
 

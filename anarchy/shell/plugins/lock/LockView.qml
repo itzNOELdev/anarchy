@@ -252,7 +252,7 @@ Item {
         objectName: "passwordPlaceholder"
         textFormat: Text.PlainText
         anchors.fill: passwordInput
-        text: root.checking ? Commons.I18n.t("lock.checking") : (root.failureMessage.length > 0 ? root.failureMessage : root.placeholderText)
+        text: busyDots.text
         visible: passwordInput.text.length === 0
         color: root.checking ? Commons.Color.lock.text : (root.failureMessage.length > 0 ? Commons.Color.lock.textError : Commons.Color.lock.placeholder)
         font.family: Style.font.family
@@ -261,6 +261,11 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+
+        BusyDots {
+          id: busyDots
+          message: root.checking ? Commons.I18n.t("lock.checking") : (root.failureMessage.length > 0 ? root.failureMessage : root.placeholderText)
+        }
       }
 
       // Fingerprint hint pinned inside the field's right edge when a sensor is

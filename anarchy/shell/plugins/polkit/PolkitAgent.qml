@@ -593,14 +593,19 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: root.errorFlash ? I18n.t("polkit.wrong") : (root.submitted ? I18n.t("polkit.checking")
-              : root.otherAccount ? I18n.t("polkit.enterPasswordFor").replace("%1", root.otherAccount) : I18n.t("polkit.enterPassword"))
+            text: busyDots.text
             color: root.errorFlash ? Commons.Color.polkit.textError : root.foreground
             opacity: root.errorFlash ? 1 : 0.36
             font.family: root.fontFamily
             font.pixelSize: Style.font.iconLarge
             elide: Text.ElideRight
             visible: passwordInput.text.length === 0
+
+            BusyDots {
+              id: busyDots
+              message: root.errorFlash ? I18n.t("polkit.wrong") : (root.submitted ? I18n.t("polkit.checking")
+                : root.otherAccount ? I18n.t("polkit.enterPasswordFor").replace("%1", root.otherAccount) : I18n.t("polkit.enterPassword"))
+            }
           }
 
           Rectangle {

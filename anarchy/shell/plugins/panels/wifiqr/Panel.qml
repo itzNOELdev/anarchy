@@ -322,13 +322,15 @@ Item {
 
           Text {
             visible: root.loading
-            text: I18n.t("wifiqr.generating")
+            text: busyDots.text
             textFormat: Text.PlainText
             color: root.onScrimDim
             font.family: root.fontFamily
             font.pixelSize: Style.font.bodySmall
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
+
+            BusyDots { id: busyDots; message: I18n.t("wifiqr.generating") }
           }
 
           Text {

@@ -92,7 +92,7 @@ Item {
       id: metaText
       textFormat: Text.PlainText
       width: parent.width
-      text: root.meta.toUpperCase()
+      text: busyDots.text
       visible: text !== ""
       color: root.dim
       font.family: root.fontFamily
@@ -100,6 +100,8 @@ Item {
       font.bold: true
       font.letterSpacing: 1.2
       elide: Text.ElideRight
+
+      BusyDots { id: busyDots; message: root.meta.toUpperCase() }
     }
   }
 

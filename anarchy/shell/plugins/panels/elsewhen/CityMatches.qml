@@ -101,9 +101,14 @@ Column {
     width: parent.width
     horizontalAlignment: Text.AlignHCenter
     topPadding: Style.spacing.md
-    text: list.citySearch.loading ? list.citySearch.loadingText
-      : list.citySearch.searching ? I18n.t("elsewhen.searchingPlaces") : I18n.t("common.noMatches")
+    text: busyDots.text
     color: list.citySearch.fainter
+
+    BusyDots {
+      id: busyDots
+      message: list.citySearch.loading ? list.citySearch.loadingText
+        : list.citySearch.searching ? I18n.t("elsewhen.searchingPlaces") : I18n.t("common.noMatches")
+    }
   }
 
   component Caption: Text {

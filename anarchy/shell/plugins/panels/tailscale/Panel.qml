@@ -662,11 +662,13 @@ Panel {
           textFormat: Text.PlainText
           visible: tailscale.actionStatus !== "" || tailscale.lastError !== ""
           Layout.fillWidth: true
-          text: tailscale.actionStatus !== "" ? tailscale.actionStatus : tailscale.lastError
+          text: busyDots2.text
           color: tailscale.lastError !== "" && tailscale.actionStatus === "" ? root.urgent : root.dim
           font.family: root.fontFamily
           font.pixelSize: Style.font.bodySmall
           wrapMode: Text.WordWrap
+
+          BusyDots { id: busyDots2; message: tailscale.actionStatus !== "" ? tailscale.actionStatus : tailscale.lastError }
         }
 
         CursorSurface {
@@ -976,12 +978,14 @@ Panel {
           Text {
             visible: tailscale.installed && tailscale.active && !tailscale.peersLoaded && tailscale.peers.length === 0
             Layout.fillWidth: true
-            text: Commons.I18n.t("tailscale.loadingMachines")
+            text: busyDots.text
             textFormat: Text.PlainText
             color: root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.body
             horizontalAlignment: Text.AlignHCenter
+
+            BusyDots { id: busyDots; message: Commons.I18n.t("tailscale.loadingMachines") }
           }
 
           Text {

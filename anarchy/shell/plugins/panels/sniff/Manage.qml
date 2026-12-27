@@ -144,10 +144,15 @@ FocusScope {
       maximumLineCount: 3
       wrapMode: Text.WordWrap
       color: Commons.Color.accent
-      text: worker.running ? I18n.t("sniff.loading")
-        : manager.message ? manager.strings.t(manager.message)
-        : manager.partial ? I18n.t("sniff.partial")
-        : ""
+      text: busyDots.text
+
+      BusyDots {
+        id: busyDots
+        message: worker.running ? I18n.t("sniff.loading")
+          : manager.message ? manager.strings.t(manager.message)
+          : manager.partial ? I18n.t("sniff.partial")
+          : ""
+      }
     }
     ColumnLayout {
       visible: manager.loaded && !list.count && !manager.message && !manager.partial

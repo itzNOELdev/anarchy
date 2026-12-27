@@ -1626,20 +1626,7 @@ Panel {
             id: heroMeta
             textFormat: Text.PlainText
             width: parent.width
-            text: {
-              // The sign-in button right below already says what a portal needs.
-              if (root.switchingNetwork) return Commons.I18n.t("network.connecting").toUpperCase()
-              if (root.hasCaptivePortal) return ""
-              if (root.restricted) return Commons.I18n.t("network.limitedAccessHeader")
-              if (root.info.type === "wifi") {
-                if (root.canDisconnect) return root.connectionPhrase.toUpperCase()
-                if (root.kind === "disconnected") return Commons.I18n.t("network.notConnected")
-                return ""
-              }
-              if (root.info.type === "ethernet") return root.connectionPhrase.toUpperCase()
-              if (root.kind === "disconnected") return Commons.I18n.t("network.notConnected")
-              return ""
-            }
+            text: busyDots3.text
             visible: text !== ""
             color: root.restricted ? root.bar.urgent : Qt.darker(root.bar.foreground, 1.4)
             font.family: root.bar.fontFamily
@@ -1647,6 +1634,24 @@ Panel {
             font.bold: true
             font.letterSpacing: 1.2
             elide: Text.ElideRight
+
+            BusyDots {
+              id: busyDots3
+              message: {
+                // The sign-in button right below already says what a portal needs.
+                if (root.switchingNetwork) return Commons.I18n.t("network.connecting").toUpperCase()
+                if (root.hasCaptivePortal) return ""
+                if (root.restricted) return Commons.I18n.t("network.limitedAccessHeader")
+                if (root.info.type === "wifi") {
+                  if (root.canDisconnect) return root.connectionPhrase.toUpperCase()
+                  if (root.kind === "disconnected") return Commons.I18n.t("network.notConnected")
+                  return ""
+                }
+                if (root.info.type === "ethernet") return root.connectionPhrase.toUpperCase()
+                if (root.kind === "disconnected") return Commons.I18n.t("network.notConnected")
+                return ""
+              }
+            }
           }
         }
 
@@ -1991,9 +1996,11 @@ Panel {
 
       PanelSectionHeader {
         visible: root.wifiStationAvailable && root.scanning
-        text: Commons.I18n.t("network.scanningWifi")
+        text: busyDots.text
         foreground: root.bar.foreground
         fontFamily: root.bar.fontFamily
+
+        BusyDots { id: busyDots; message: Commons.I18n.t("network.scanningWifi") }
       }
 
       // Scrollable network list — cap the height so a busy neighbourhood
@@ -2339,7 +2346,7 @@ Panel {
           // so the second line only carries action status (Connecting…,
           // Connected, Failed, etc.). Collapses to zero height when empty
           // so rows without status keep a tight one-line look.
-          text: row.statusText
+          text: busyDots2.text
           visible: row.statusText !== ""
           height: visible ? implicitHeight : 0
           color: row.statusColor
@@ -2347,6 +2354,8 @@ Panel {
           font.pixelSize: Style.font.caption
           elide: Text.ElideRight
           width: parent.width
+
+          BusyDots { id: busyDots2; message: row.statusText }
         }
       }
     }
@@ -2455,10 +2464,15 @@ Panel {
           anchors.fill: parent
           horizontalAlignment: Text.AlignHCenter
           verticalAlignment: Text.AlignVCenter
-          text: row.isFailed ? Commons.I18n.t("network.wrongPassword") : Commons.I18n.t("network.connecting")
+          text: busyDots4.text
           color: row.isFailed ? root.bar.urgent : root.bar.foreground
           font.family: root.bar.fontFamily
           font.pixelSize: Style.font.bodySmall
+
+          BusyDots {
+            id: busyDots4
+            message: row.isFailed ? Commons.I18n.t("network.wrongPassword") : Commons.I18n.t("network.connecting")
+          }
         }
       }
 

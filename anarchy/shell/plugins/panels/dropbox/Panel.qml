@@ -345,11 +345,13 @@ Panel {
             textFormat: Text.PlainText
             visible: dropbox.actionStatus !== "" || dropbox.lastError !== ""
             width: parent.width
-            text: dropbox.actionStatus !== "" ? dropbox.actionStatus : dropbox.lastError
+            text: busyDots.text
             color: dropbox.lastError !== "" && dropbox.actionStatus === "" ? root.urgent : root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.bodySmall
             wrapMode: Text.WordWrap
+
+            BusyDots { id: busyDots; message: dropbox.actionStatus !== "" ? dropbox.actionStatus : dropbox.lastError }
           }
 
           LoginButton {

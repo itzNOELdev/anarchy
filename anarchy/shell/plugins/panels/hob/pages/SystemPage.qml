@@ -975,10 +975,12 @@ Flickable {
         Text {
           visible: page.procs.length === 0
           textFormat: Text.PlainText
-          text: I18n.t("hob.sys.loading")
+          text: busyDots.text
           color: theme.dimFg
           font.family: theme.uiFontFamily
           font.pixelSize: Style.font.caption
+
+          BusyDots { id: busyDots; message: I18n.t("hob.sys.loading") }
         }
       }
     }
