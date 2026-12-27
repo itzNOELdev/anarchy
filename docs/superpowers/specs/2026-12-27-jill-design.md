@@ -28,7 +28,7 @@ One card at the bottom center of the screen: Jill on the left, words and buttons
 | --- | --- |
 | Hold Right Ctrl | One quick question; pressing another key cancels it |
 | Tap Right Ctrl | A hands-free conversation |
-| Say "Hey Jill" (opt-in) | The same, without touching anything (unproven) |
+| Say "Hey Jill" (opt-in) | The same, without touching anything |
 | Super + Ctrl + J, or the bar icon | Type to her |
 | `anarchy jill ask "…"` | Ask from a terminal |
 | Say "stop", or press Esc | Stops what she is doing. While she speaks, any speech pauses her at once, and she goes on if it was nothing |
@@ -154,7 +154,7 @@ Voice recordings and screenshots are deleted after use. Undo copies have a size 
 | Approve by voice | On |
 | When to ask | Major actions, with stricter and looser choices |
 | Speak answers, voice, speed | Off until the voice is downloaded |
-| "Hey Jill" (at most 50 MB of memory while listening, nothing when off; LiveKit WakeWord trained once by us with its standard recipe, which measured 36 MB and 1.5% of a core, with Hark as the fallback; hearing the phrase is unproven) | Off |
+| "Hey Jill" (at most 50 MB of memory while listening, nothing when off; LiveKit WakeWord trained once by us with its standard recipe, which measured 36 MB and 1.5% of a core, with Hark as the fallback) | Off |
 | See my screen | Off |
 | Use my mouse and keyboard | Off |
 | Memory, and asking before saving her ideas | On, on |
@@ -172,6 +172,7 @@ The memory page also searches, filters, deletes by item, date or agent, shows th
 - Undo covers file changes, the Trash and settings, not sent messages, payments or permanent deletions.
 - An agent that runs commands does so as the user, so file permissions cannot keep it out of her folder. The helper refuses commands that name it.
 - Screen reading is English only at first.
+- The trained "Hey Jill" heard one person's five tries out of five at a score of 0.5, and four at 0.7. In 8 hours of recorded speech and music it woke 6 times at 0.5 and never at 0.7; those recordings may overlap with its training, so real use can be worse. It is unreliable while someone else talks nearly as loudly (none of five). The starting score is about 0.65, to be settled with several people's voices.
 - With echo cancelling, her own voice from the speakers was removed completely and the user's "stop" came through, but the light speech model wrote it as "star". So the pause reacts to speech, not to the word. A cough or another person can pause her too. Tested with one voice.
 
 Speech recognition, screen reading, her voice, memory and history stay on this PC. The request as text, and whatever a task reads, go to the agent's company, except with Ollama. Clearing her data does not clear their copies or the agent's own logs, and the settings page says so.
