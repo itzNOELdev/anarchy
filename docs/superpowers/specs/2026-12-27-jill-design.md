@@ -55,6 +55,7 @@ One card at the bottom center of the screen: Jill on the left, words and buttons
 - Allow rules the user has set in their agent do not skip Jill's questions.
 - A scheduled job does only what was approved when it was created. Anything else waits for the user.
 - An agent is started without its own ways to change things: its shell and file editing are off, and it changes things only through Jill's tools, so every action passes the helper. An agent that cannot be limited this way may only look and answer.
+- When Jill's tools cannot do something, the agent may ask, through Jill, to use one of its own tools. The card names the agent, the tool and the reason, and says that Jill may not be able to undo it. A yes, by button or voice, opens that one tool for that one request; then it is locked again. Deleting for good, sending, paying and admin actions keep their own rules. An agent that cannot open a single tool, or cannot ask before each action with it, does not get this.
 - The card shows the command or action the helper really ran, never the agent's own account of it. In the tests a small local model (`qwen3.5:4b`) was refused a command and still answered "Done!", so after a refusal or a failure the card says so itself, whatever the agent replies.
 
 ## Parts
@@ -131,7 +132,7 @@ Voice recordings and screenshots are deleted after use. Undo copies have a size 
 | Approve by voice | On |
 | When to ask | Major actions, with stricter and looser choices |
 | Speak answers, voice, speed | Off until the voice is downloaded |
-| "Hey Jill" | Off |
+| "Hey Jill" (at most 50 MB of memory while listening, nothing when off; LiveKit WakeWord trained once by us, with Hark as the fallback; both unproven) | Off |
 | See my screen | Off |
 | Use my mouse and keyboard | Off |
 | Memory, and asking before saving her ideas | On, on |
