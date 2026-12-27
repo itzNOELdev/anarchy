@@ -135,7 +135,7 @@ Run `anarchy --help` for the full list. The most common groups:
 
 | Group | Purpose | Example |
 |-------|---------|---------|
-| `anarchy default` | Default browser, terminal, editor, dictation, agent | `anarchy default browser firefox` |
+| `anarchy default` | Default browser, terminal, editor, agent | `anarchy default browser firefox` |
 | `anarchy refresh` | Reset config to defaults (backs up first) | `anarchy refresh shell` |
 | `anarchy restart` | Restart a service/app | `anarchy restart shell` |
 | `anarchy toggle` | Toggle feature on/off | `anarchy toggle idle` |

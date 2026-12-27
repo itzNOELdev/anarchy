@@ -1,0 +1,39 @@
+{
+  "light": {
+    "name": "Parakeet 110M",
+    "file": "parakeet-tdt_ctc-110m-Q8_0.gguf",
+    "url": "https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf/resolve/1c3f0d5378fdd358905cc410a93ed9e64f52d170/parakeet-tdt_ctc-110m-Q8_0.gguf",
+    "sha256": "7dd44c74a331d788a4e5f8b16913b3feb29ced22cf5613aad0e0f6cd30516296",
+    "bytes": 135373280,
+    "memory": 300000000,
+    "languages": ["en"],
+    "binary": "/usr/lib/voxtype/voxtype-avx2",
+    "engine": "gguf",
+    "settings": { "architecture": "parakeet", "language": "en" }
+  },
+  "high": {
+    "name": "Parakeet Ultra",
+    "file": "parakeet-ultra-Q4_K_M.gguf",
+    "url": "https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/a1539be1b849ea7463b88343e5277b373d0c4ea9/parakeet-ultra-Q4_K_M.gguf",
+    "sha256": "c69b7a5f9071a7afd8a1818ef7ae542c386c4b01ed0cac380c19a99947646bf9",
+    "bytes": 486280096,
+    "memory": 1000000000,
+    "languages": ["bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "uk"],
+    "binary": "/usr/lib/voxtype/voxtype-vulkan",
+    "engine": "parakeet",
+    "settings": {}
+  },
+  "max": {
+    "name": "Cohere Transcribe 2.0",
+    "file": "cohere-transcribe-2.0-Q8_0.gguf",
+    "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/cohere-transcribe-2.0-Q8_0.gguf",
+    "sha256": "5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca",
+    "bytes": 2352361856,
+    "memory": 4800000000,
+    "languages": ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"],
+    "binary": "/usr/lib/voxtype/voxtype-vulkan",
+    "engine": "cohere",
+    "settings": { "language": "system" },
+    "voxtype": "1.4.2"
+  }
+}

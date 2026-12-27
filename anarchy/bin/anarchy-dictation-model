@@ -1,0 +1,155 @@
+#!/bin/bash
+
+# anarchy:summary=Show or choose how accurate dictation is, downloading the model if needed
+# anarchy:args=[light|high|max] | --remove <high|max>
+# anarchy:examples=anarchy dictation model | anarchy dictation model high
+
+set -eo pipefail
+
+usage() {
+  echo "Usage: anarchy dictation model [light|high|max] | --remove <high|max>" >&2
+  exit 1
+}
+
+tiers="$ANARCHY_PATH/default/voxtype/tiers.json"
+selection="${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/defaults/dictation"
+models="${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models"
+image_models=/usr/share/voxtype/models
+
+field() {
+  jq -r --arg tier "$1" --arg field "$2" '.[$tier][$field] // ""' "$tiers"
+}
+
+known() {
+  [[ $1 == "light" || $1 == "high" || $1 == "max" ]]
+}
+
+current() {
+  local tier=""
+  [[ -f $selection ]] && read -r tier <"$selection"
+  if known "$tier" || [[ $tier == "custom" ]]; then
+    echo "$tier"
+  else
+    echo light
+  fi
+}
+
+path_of() {
+  local file dir
+  file=$(field "$1" file)
+  for dir in "$image_models" "$models"; do
+    if [[ -f $dir/$file ]]; then
+      echo "$dir/$file"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# The Voxtype a model needs when this one is older, or nothing.
+missing_voxtype() {
+  local needed have
+  needed=$(field "$1" voxtype)
+  [[ -n $needed ]] || return 0
+  have=$(voxtype --version | awk '{ print $2 }')
+  if [[ $(printf '%s\n' "$needed" "$have" | sort -V | head -n 1) != "$needed" ]]; then
+    echo "$needed"
+  fi
+}
+
+# What Settings shows.
+list() {
+  local tier installed
+  for tier in light high max; do
+    installed=false
+    if path_of "$tier" >/dev/null; then installed=true; fi
+    jq -c --arg tier "$tier" --arg current "$(current)" --arg needs "$(missing_voxtype "$tier")" --argjson installed "$installed" \
+      '.[$tier] | { tier: $tier, name, bytes, memory, languages, installed: $installed, selected: ($tier == $current), needsVoxtype: $needs }' "$tiers"
+  done | jq -sc .
+}
+
+# An interrupted download picks up where it stopped.
+download() {
+  local tier=$1 file part curl_pid status=0
+  file=$(field "$tier" file)
+  part="$models/.$file.part"
+  mkdir -p "$models"
+  exec 8>"$models/.$file.lock"
+  if ! flock -n 8; then
+    echo "$(field "$tier" name) is already being downloaded." >&2
+    exit 1
+  fi
+
+  if (( $(stat -c %s "$part" 2>/dev/null || echo 0) < $(field "$tier" bytes) )); then
+    echo "Downloading $(field "$tier" name) ($(field "$tier" bytes | numfmt --to=si --suffix=B))" >&2
+    # In the background, so stopping this command stops the download too.
+    curl -fL --proto =https --proto-redir =https --retry 3 -C - --progress-bar -o "$part" "$(field "$tier" url)" 8>&- &
+    curl_pid=$!
+    trap 'kill "$curl_pid" 2>/dev/null; exit 130' INT TERM HUP
+    wait "$curl_pid" || status=$?
+    trap - INT TERM HUP
+    if (( status != 0 )); then
+      echo "Could not download $(field "$tier" name). Dictation keeps the model it had." >&2
+      exit 1
+    fi
+  fi
+
+  if ! printf '%s  %s\n' "$(field "$tier" sha256)" "$part" | sha256sum -c --status; then
+    rm -f "$part"
+    echo "The download was damaged, so it was deleted. Try again." >&2
+    exit 1
+  fi
+  mv -f "$part" "$models/$file"
+  exec 8>&-
+}
+
+choose() {
+  local temporary
+  mkdir -p "${selection%/*}"
+  temporary=$(mktemp "$selection.XXXXXX")
+  printf '%s\n' "$1" >"$temporary"
+  mv -f "$temporary" "$selection"
+  # Let what was just said be typed first. Turned off or not running, it stays so.
+  if [[ $(voxtype status 2>/dev/null) == @(recording|transcribing) ]]; then
+    voxtype record stop || true
+    for _ in {1..50}; do
+      [[ $(voxtype status 2>/dev/null) == @(recording|transcribing) ]] || break
+      sleep 0.2
+    done
+  fi
+  systemctl --user try-restart voxtype.service
+}
+
+case "${1:-}" in
+  "")
+    current
+    ;;
+  --list)
+    list
+    ;;
+  --path)
+    known "${2:-}" || usage
+    path_of "$2"
+    ;;
+  --remove)
+    [[ ${2:-} == "high" || ${2:-} == "max" ]] || usage
+    if [[ $(current) == "$2" ]]; then
+      choose light
+    fi
+    file=$(field "$2" file)
+    rm -f "$models/$file" "$models/.$file.part" "$models/.$file.lock"
+    ;;
+  custom)
+    choose custom
+    ;;
+  *)
+    known "$1" || usage
+    needs=$(missing_voxtype "$1")
+    if [[ -n $needs ]]; then
+      echo "$(field "$1" name) needs Voxtype $needs or newer, which comes with a system update." >&2
+      exit 1
+    fi
+    path_of "$1" >/dev/null || download "$1"
+    choose "$1"
+    ;;
+esac

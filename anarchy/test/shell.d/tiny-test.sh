@@ -85,15 +85,10 @@ pass "locking in Tiny signs out to the login screen"
 
 # Tiny's Hyprland config disables animations, Xwayland, startup_hold_layer,
 # shell shortcuts, dictation and user start-ups, and starts only Tiny's own
-# commands. A chosen dictation backend is installed here, so only Tiny keeps
-# its keys and its own Hyprland integration out.
+# commands. Voxtype is installed here, so only Tiny keeps its keys out.
 require_command lua
-mkdir -p "$test_tmp/home/.config/anarchy/defaults" "$test_tmp/home/.config/fakedict"
-echo fakedict >"$test_tmp/home/.config/anarchy/defaults/dictation"
-echo 'dictation_backend_loaded = true' >"$test_tmp/home/.config/fakedict/shortcuts.lua"
-for cmd in fakedict anarchy-dictation-fakedict; do
-  printf '#!/bin/bash\n' >"$mock_bin/$cmd"
-done
+mkdir -p "$test_tmp/home/.config"
+printf '#!/bin/bash\n' >"$mock_bin/voxtype"
 chmod +x "$mock_bin"/*
 ANARCHY_TINY=1 ANARCHY_TINY_BATTERY= ANARCHY_PATH="$ROOT" HOME="$test_tmp/home" XDG_CONFIG_HOME="$test_tmp/home/.config" PATH="$mock_bin:$PATH" lua - <<'LUA'
 package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
@@ -148,8 +143,7 @@ for _, b in ipairs(binds) do
   assert(not (type(b.d) == "table" and b.d.global), "Tiny binds no shell global shortcuts")
   assert(not (type(b.d) == "table" and tostring(b.d.exec):find("anarchy-dictation", 1, true)), "Tiny binds no dictation keys")
 end
-assert(not o.dictation_installed(), "Tiny has no dictation to bind keys to")
-assert(not dictation_backend_loaded, "Tiny does not load the dictation backend's Hyprland integration")
+assert(not o.dictation_enabled(), "Tiny has no dictation to bind keys to")
 LUA
 pass "Tiny's Hyprland config disables shell shortcuts, dictation, animations, Xwayland, and startup hold"
 

@@ -16,21 +16,25 @@ Hold down `Right Alt` and talk, and the dictated text appears in the focused inp
 
 While you talk, a small display at the bottom of the screen follows your voice and shows how long you have been going. A dictation stops by itself after five minutes, and the display counts down the last ten seconds. If nothing was heard or the text couldn't be typed, it says so.
 
-Anarchy ships [Voxtype](https://voxtype.io/) as its dictation backend, selected by default: it is already in the base image with its base English model (150MB, on-device) and its daemon starts with your session, so the keys above work out of the box. The model is loaded while you talk and let go afterwards, so Voxtype stays small in between; set `on_demand_loading = false` to keep it loaded. The base English model ships at `/usr/share/voxtype/models/ggml-base.en.bin`; change the model with `voxtype setup model --set <name>`, and other settings in `/etc/voxtype/config.toml` (a user `~/.config/voxtype/config.toml` would still take precedence if you create one). You can pick another backend through _Setup > Defaults > Dictation_ in the Anarchy menu or `anarchy default dictation <backend>`; run `anarchy default dictation` to see the selected backend.
+Everything happens on your own computer, with [Voxtype](https://voxtype.io/), and nothing you say leaves it. It works from the first start, without a download or a graphics card.
+
+How well it hears you depends on the model. Pick one in Settings, under _Dictation_, or with `anarchy dictation model <name>`:
+
+| Model | Good for | Languages | Download | Memory while you dictate |
+| ----- | -------- | --------- | -------- | ------------------------ |
+| Light | Any computer; the one you start with | English | Included | 0.3 GB |
+| High | Fewer mistakes, and other European languages | 25 European ones | 486 MB | 1 GB |
+| Max | The fewest mistakes | 14, among them Arabic, Chinese, Japanese and Korean | 2.4 GB | 5 GB |
+
+High and Max notice which language you speak. The memory is given back shortly after you stop talking. `anarchy dictation model --remove high` deletes a downloaded model.
+
+Voxtype can run many more models, for Hindi among others, and has settings of its own. _Advanced_ on the same Settings page opens them, or run `anarchy voxtype config`.
 
 A few things to know about the keys:
 
 - `Right Alt` also starts dictation when used together with another modifier, so use `Left Alt` for hotkeys that need Alt.
 - On keyboard layouts where `Right Alt` is AltGr, including when such a layout is one you switch to, hold it on its own for a moment to dictate. AltGr pressed together with another key still types its character.
 
-For your own hotkeys and scripts, use `anarchy dictation start`, `anarchy dictation stop`, and `anarchy dictation toggle`. The selected backend handles the recording and transcription.
+For your own hotkeys and scripts, use `anarchy dictation start`, `anarchy dictation stop`, and `anarchy dictation toggle`.
 
-### Adding another backend
-
-Additional backends can integrate without changing Anarchy:
-
-- Provide an executable named `anarchy-dictation-<backend>` on `PATH` that accepts `start`, `stop`, and `toggle` and returns promptly, with a nonzero status on failure. `stop` must succeed when the provider is idle or unavailable. Optionally accept `ensure`, called after switching to or from the backend so its daemon matches the selection; leave recording state alone.
-- Provide `anarchy-install-dictation-<backend>` for setup; `anarchy default dictation <backend>` launches it. It configures the provider and calls `anarchy-dictation-use <backend>` after successful setup, which stops the previous backend and saves the selection.
-- Backend names use lowercase letters, digits, and hyphens.
-- Add a Defaults menu entry through an Anarchy menu extension to call that selector.
-- Optional desktop integration can live in `${XDG_CONFIG_HOME:-$HOME/.config}/<backend>/shortcuts.lua`.
+The Light model is [Parakeet TDT-CTC 110M](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m) by NVIDIA and Suno, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in the smaller form [handy-computer](https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf) made of it.

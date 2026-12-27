@@ -146,9 +146,7 @@ trap 'rm -rf "$tmpdir"' EXIT
 # A stub Voxtype adds its conditional bindings, so the check covers the largest set a user can get.
 home="$tmpdir/home"
 stub_bin="$tmpdir/bin"
-mkdir -p "$home/.config/anarchy/defaults" "$stub_bin"
-printf 'voxtype\n' > "$home/.config/anarchy/defaults/dictation"
-# The dictation keys are bound only once the selected backend is installed.
+mkdir -p "$home/.config" "$stub_bin"
 printf '#!/bin/bash\nexit 0\n' > "$stub_bin/voxtype"
 chmod +x "$stub_bin/voxtype"
 

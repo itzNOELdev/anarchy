@@ -31,7 +31,6 @@ require("default.hypr.dock-dodge")
 require("default.hypr.input")
 require("default.hypr.windows")
 require("default.hypr.pop")
-require("default.hypr.dictation-backend")
 
 -- Current theme overrides.
 require_optional.module("anarchy.current.theme.hyprland")

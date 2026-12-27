@@ -639,7 +639,6 @@ var GUARD_READERS = [
   "anarchy-default-editor",
   "anarchy-default-file-manager",
   "anarchy-default-terminal",
-  "anarchy-default-dictation",
   "anarchy-dock visibility",
   "anarchy-hw-hybrid-gpu --mode",
   "anarchy-hyprland-window-transparency",

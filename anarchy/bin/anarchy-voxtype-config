@@ -1,8 +1,37 @@
 #!/bin/bash
 
-# anarchy:summary=Open Voxtype configuration
+# anarchy:summary=Open Voxtype's own settings and models
+# anarchy:args=[--here]
 
-set -e
+# --here is this command again, inside the terminal it opened.
+if [[ ${1:-} != "--here" ]]; then
+  exec anarchy-launch-floating-terminal-with-presentation "anarchy-voxtype-config --here"
+fi
 
-anarchy-launch-floating-terminal-with-presentation "voxtype configure"
-anarchy-restart-shell
+# Voxtype can't write Anarchy's config in /etc, so it edits a personal copy.
+# Anarchy's later defaults don't reach a copy, so one left as it was goes again.
+voxtype=/usr/lib/voxtype/voxtype-vulkan
+config="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
+if [[ ! -e $config ]]; then
+  mkdir -p "${config%/*}"
+  cp /etc/voxtype/config.toml "$config"
+fi
+
+chosen_model() {
+  local engine
+  engine=$("$voxtype" -c "$config" config get engine)
+  echo "$engine $("$voxtype" -c "$config" config get "$engine.model" 2>/dev/null)"
+}
+
+before=$(chosen_model)
+"$voxtype" configure
+after=$(chosen_model)
+
+if cmp -s /etc/voxtype/config.toml "$config"; then
+  rm "$config"
+elif [[ $after != "$before" ]]; then
+  # A model picked here replaces Light, High or Max.
+  anarchy-dictation-model custom
+else
+  systemctl --user try-restart voxtype.service
+fi

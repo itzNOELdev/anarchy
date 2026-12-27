@@ -206,27 +206,23 @@ pass "default binding variable disables all Anarchy bindings"
 
 dictation_home="$tmpdir/dictation-home"
 missing_bin="$tmpdir/missing-bin"
-mkdir -p "$dictation_home/.config/anarchy/defaults" "$missing_bin"
+mkdir -p "$dictation_home/.config" "$missing_bin"
 ln -s "$(command -v lua)" "$missing_bin/lua"
 ln -s "$(command -v lspci)" "$missing_bin/lspci"
 ln -s "$(command -v sort)" "$missing_bin/sort"
 dictation_output=$(PATH="$missing_bin" run_anarchy_bindings "$dictation_home") ||
-  fail "unconfigured dictation leaves application shortcuts available"
-if grep -Fq 'dictation' <<<"$dictation_output"; then fail "unconfigured dictation leaves application shortcuts available"; fi
-printf 'future-backend\n' > "$dictation_home/.config/anarchy/defaults/dictation"
-dictation_output=$(PATH="$missing_bin" run_anarchy_bindings "$dictation_home") ||
-  fail "a selected backend that is not installed leaves application shortcuts available"
-if grep -Fq 'dictation' <<<"$dictation_output"; then fail "a selected backend that is not installed leaves application shortcuts available"; fi
-printf '#!/bin/bash\nexit 0\n' > "$missing_bin/future-backend"
-chmod +x "$missing_bin/future-backend"
+  fail "dictation without Voxtype leaves application shortcuts available"
+if grep -Fq 'dictation' <<<"$dictation_output"; then fail "dictation without Voxtype leaves application shortcuts available"; fi
+printf '#!/bin/bash\nexit 0\n' > "$missing_bin/voxtype"
+chmod +x "$missing_bin/voxtype"
 dictation_output=$(PATH="$missing_bin" run_anarchy_bindings "$dictation_home")
 for binding in \
   $'ALT + SPACE\tToggle dictation' \
   $'ALT + Alt_R\tStart dictation (push-to-talk)' \
   $'ALT + Alt_R\tStop dictation (push-to-talk)'; do
-  grep -Fq "$binding" <<<"$dictation_output" || fail "dictation bindings load for any selected backend" "$binding"
+  grep -Fq "$binding" <<<"$dictation_output" || fail "dictation bindings load once Voxtype is installed" "$binding"
 done
-pass "dictation bindings require an installed selection without hardcoding backends"
+pass "dictation bindings require Voxtype"
 
 # Lazydocker is optional on new installs, while existing installs keep the hotkey.
 lazydocker_bin="$tmpdir/lazydocker-bin"

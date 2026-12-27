@@ -1,43 +1,21 @@
--- Dictation keys are bound only once the chosen backend's own program is
--- installed (Anarchy ships every adapter), so a selected backend that was
--- removed doesn't hold Right Alt (AltGr) or Alt + Space for nothing.
--- Personal bindings.lua dictation keys use the same check. Tiny starts no
--- dictation daemon, so there it is never installed.
+-- Dictation keys are bound only while dictation is on and installed, so turning
+-- it off frees Right Alt (AltGr) and Alt + Space. Personal bindings.lua
+-- dictation keys use the same check. Tiny starts no dictation daemon.
 local paths = require("default.hypr.paths")
 
-local function default_dictation()
-  local file = io.open(paths.config_home .. "/anarchy/defaults/dictation", "r")
-  if not file then
-    if not o.cmd_missing("voxtype") then
-      return "voxtype"
-    end
-    return nil
-  end
-
-  local backend = file:read("*l")
-  file:close()
-
-  if backend and backend:match("^[a-z0-9][a-z0-9-]*$") then
-    return backend
-  end
-
-  if not o.cmd_missing("voxtype") then
-    return "voxtype"
-  end
-
-  return nil
-end
-
-function o.dictation_installed()
-  if o.tiny() then
+function o.dictation_enabled()
+  if o.tiny() or o.cmd_missing("voxtype") then
     return false
   end
 
-  local backend = default_dictation()
-  return backend ~= nil and not o.cmd_missing(backend)
+  local off = io.open(paths.home .. "/.local/state/anarchy/toggles/dictation-off", "r")
+  if off then
+    off:close()
+  end
+  return not off
 end
 
-if o.dictation_installed() then
+if o.dictation_enabled() then
   o.bind("ALT + SPACE", "Toggle dictation", "anarchy-dictation toggle")
   -- A modifier's mask changes between its press and release. Match the keysym
   -- independently of that mask.

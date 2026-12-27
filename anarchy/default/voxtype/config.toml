@@ -7,10 +7,9 @@
 # ~/.config/voxtype/config.toml still takes precedence if present.
 # All settings can be overridden via CLI flags
 
-# Transcription engine: "whisper" (default) or "parakeet"
-# Whisper: whisper.cpp via whisper-rs (most compatible)
-# Parakeet: NVIDIA FastConformer via ONNX Runtime (requires --features parakeet)
-# engine = "whisper"
+# Anarchy's Light model, from the image. anarchy-dictation-daemon puts High or Max
+# (default/voxtype/tiers.json) in its place when one is chosen.
+engine = "gguf"
 
 # State file for external integrations (Waybar, polybar, etc.)
 # Use "auto" for default location ($XDG_RUNTIME_DIR/voxtype/state),
@@ -113,6 +112,13 @@ theme = "default"
 # Volume level (0.0 to 1.0)
 volume = 0.7
 
+[gguf]
+model = "/usr/share/voxtype/models/parakeet-tdt_ctc-110m-Q8_0.gguf"
+architecture = "parakeet"
+language = "en"
+gguf_backend = "cpu"
+on_demand_loading = true
+
 [whisper]
 # Execution mode: "local" (default) or "remote"
 # - local: Use whisper.cpp locally via FFI
@@ -123,8 +129,7 @@ volume = 0.7
 # Options: tiny, tiny.en, base, base.en, small, small.en, medium, medium.en, large-v3, large-v3-turbo
 # .en models are English-only but faster and more accurate for English
 # Or provide absolute path to a custom .bin model file
-# Anarchy ships the base English model at /usr/share/voxtype/models/ggml-base.en.bin
-model = "/usr/share/voxtype/models/ggml-base.en.bin"
+# model = "base.en"
 
 # Language for transcription
 # Use "en" for English, "auto" for auto-detection
@@ -308,7 +313,8 @@ collapse_restarts = false
 
 # Enable the cleanup stages whose guards leave ordinary prose unchanged.
 repair_sentence_breaks = true
-format_numbers = true
+# Left off: it writes "one day" as "1 day" and "three hour" as "3 h".
+format_numbers = false
 
 [osd]
 # Anarchy's shell shows dictation itself (shell/plugins/osd/Dictation.qml), so

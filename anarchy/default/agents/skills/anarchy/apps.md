@@ -9,7 +9,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Terminal | Ghostty | `anarchy default terminal <foot\|ghostty\|kitty>` |
 | Browser | Helium | `anarchy default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
 | Editor (GUI and `$EDITOR`) | Neovim | `anarchy default editor <nvim\|code\|cursor\|zed\|sublime\|helix\|vim\|emacs>` |
-| Dictation | Voxtype | `anarchy default dictation voxtype` |
+| Dictation | Voxtype | `anarchy dictation model high` |
 | Coding agent | chosen at first use | `anarchy default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Stash | `anarchy default file-manager <stash\|yazi>`; Super+Shift+F follows the choice, and removing Yazi falls back to Stash |
 | Images | imv | `xdg-mime default <app>.desktop image/png` (and the other image types) |

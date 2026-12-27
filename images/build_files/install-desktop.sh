@@ -136,12 +136,10 @@ install -Dm644 "$SRC/default/plymouth/logo.png" /usr/share/pixmaps/anarchy.png
 # anarchy-software's installed-(image) status. Packages are installed by now.
 bash "$(dirname "$0")/generate-image-software.sh"
 
-# Voxtype's English model, fetched with voxtype itself so the image carries
-# exactly what the daemon expects. Staged in a throwaway home; only the
-# model file enters the image.
-voxtype_staging=$(mktemp -d)
-mkdir -p "$voxtype_staging"/{home,data,config,rt}
-chmod 700 "$voxtype_staging/rt"
-HOME="$voxtype_staging/home" XDG_DATA_HOME="$voxtype_staging/data" XDG_CONFIG_HOME="$voxtype_staging/config" XDG_RUNTIME_DIR="$voxtype_staging/rt" voxtype setup --download --model base.en --quiet --no-post-install
-install -Dm644 "$voxtype_staging/data/voxtype/models/ggml-base.en.bin" /usr/share/voxtype/models/ggml-base.en.bin
-rm -rf "$voxtype_staging"
+# Dictation's Light model, so it works before anything is downloaded. Its credit
+# is in the manual's dictation chapter.
+light=$(jq -c .light "$SRC/default/voxtype/tiers.json")
+light_file=/usr/share/voxtype/models/$(jq -r .file <<<"$light")
+mkdir -p "${light_file%/*}"
+curl -fsSL --retry 3 --proto =https --proto-redir =https -o "$light_file" "$(jq -r .url <<<"$light")"
+echo "$(jq -r .sha256 <<<"$light")  $light_file" | sha256sum -c -
