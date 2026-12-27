@@ -42,6 +42,19 @@ One card at the bottom center of the screen: Jill on the left, words and buttons
 4. The helper checks each action against the asking rules.
 5. The action runs, with a way to undo it saved first where one exists, and she reports the result. When something fails she says so, and says what had already changed.
 
+Speech while she talks or works in a hands-free conversation pauses her voice at once and holds her next action until it is understood. A command that is already running may not be possible to halt halfway; the card says so. The helper matches the common words itself, without the agent:
+
+| Heard | What she does |
+| --- | --- |
+| "Stop", "cancel", "enough", "shut up" | Stops talking and stops the job |
+| "Pause", "wait", "hold on", "one second" | Holds everything until "continue" or "go on" |
+| "Quieter", "skip that" | Does that and keeps the job |
+| Any other sentence | Goes to the agent as a new instruction |
+| No words, such as a cough | Carries on |
+| Something short and unclear | Stays quiet and asks "Stop, or carry on?" |
+
+Outside a conversation the microphone is off, so a silent job is stopped with Esc, the card's button, or "Hey Jill, stop" where the wake word is on.
+
 ## Asking
 
 | Action | Rule |
