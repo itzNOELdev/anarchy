@@ -417,6 +417,47 @@ private slots:
         QVERIFY(!store.act("dictation.remove", {"light"}).isEmpty());
     }
 
+    void jillVoiceAndScreenSettings() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        QStringList launched;
+        writeText(dir.path() + "/anarchy/bin/anarchy-jill-voice", "#!/bin/sh\n");
+        QFile::setPermissions(dir.path() + "/anarchy/bin/anarchy-jill-voice",
+                              QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        Store store(pathsIn(dir), sys.exec());
+        store.setLauncher([&](const QString &, const QStringList &args) {
+            launched << args.join(' ');
+            return true;
+        });
+
+        // Only the five known voice names are accepted.
+        QVERIFY(!store.act("jill.hear", {"evil"}).isEmpty());
+        QVERIFY(!store.act("jill.hear", {""}).isEmpty());
+        QVERIFY(!store.write("jill.voice", "evil").isEmpty());
+        QVERIFY(launched.isEmpty());
+        QCOMPARE(store.act("jill.hear", {"ivy"}), QString());
+        QCOMPARE(launched.takeFirst(), QString("--hear ivy"));
+
+        // Agreeing launches the download detached with --agree.
+        QCOMPARE(store.act("jill.download", {}), QString());
+        QCOMPARE(launched.takeFirst(), QString("willow --agree"));
+        QVERIFY(!store.act("jill.download", {"unexpected"}).isEmpty());
+        QVERIFY(launched.isEmpty());
+
+        // Toggling screen keeps every other key in jill.json and defaults to off.
+        const QString file = dir.path() + "/config/anarchy/jill.json";
+        writeText(file, "{\n  \"agent\": \"claude\",\n  \"voice\": \"olive\"\n}\n");
+        QCOMPARE(store.read("jill.screen"), QVariant(false));
+        QCOMPARE(store.write("jill.screen", true), QString());
+        QCOMPARE(store.read("jill.screen"), QVariant(true));
+        const QJsonObject json = QJsonDocument::fromJson(readText(file).toUtf8()).object();
+        QCOMPARE(json.value("agent").toString(), QString("claude"));
+        QCOMPARE(json.value("voice").toString(), QString("olive"));
+        QCOMPARE(json.value("screen").toBool(), true);
+        QCOMPARE(store.write("jill.speak", "always"), QString());
+        QVERIFY(sys.calls.contains("anarchy-jill-voice --speak always"));
+    }
+
     void screenshotFolderIsReadAtTheNextLogin() {
         QTemporaryDir dir;
         FakeSystem sys;
@@ -2487,7 +2528,7 @@ private slots:
         const QList<WatchRule> rules = StateWatcher::rules(p);
         const QStringList all{"notifications.doNotDisturb", "appearance.animations", "appearance.corners",
                               "desktop.gaps", "lock.lockAfter", "bar.batteryPercentage", "sound.outputVolume",
-                              "keyboard.repeatRate", "desktop.borderSize"};
+                              "keyboard.repeatRate", "desktop.borderSize", "jill.voice", "jill.speak", "jill.screen"};
         QStringList ids, lists;
         StateWatcher::resolve(rules, all, p.state + "/anarchy/notifications/quiet.json", ids, lists);
         QCOMPARE(ids, QStringList{"notifications.doNotDisturb"});
@@ -2505,6 +2546,14 @@ private slots:
         QVERIFY(ids.contains("lock.lockAfter"));
         QVERIFY(ids.contains("bar.batteryPercentage"));
         QVERIFY(lists.contains("bar"));
+
+        ids.clear();
+        lists.clear();
+        StateWatcher::resolve(rules, all, p.config + "/anarchy/jill.json", ids, lists);
+        QVERIFY(ids.contains("jill.voice"));
+        QVERIFY(ids.contains("jill.speak"));
+        QVERIFY(ids.contains("jill.screen"));
+        QVERIFY(lists.contains("jill"));
 
         // Something else beside a watched file is nothing.
         ids.clear();

@@ -113,6 +113,8 @@ ApplicationWindow {
           keywords: qsTr("camera webcam video privacy tuning brightness contrast saturation warmth") },
         { id: "dictation", group: 4, title: qsTr("Dictation"), glyph: "\u{F036C}", show: true,
           keywords: qsTr("dictation voice speech to text voxtype microphone talk type model language parakeet cohere whisper") },
+        { id: "jill", group: 4, title: qsTr("Jill"), glyph: "\u{F0B79}", show: true,
+          keywords: qsTr("jill assistant ai copilot voice screen supertonic hazel ivy juniper willow olive experimental") },
         { id: "keyboard", group: 4, title: qsTr("Keyboard"), glyph: "\u{F030C}", show: true,
           keywords: qsTr("layout input sources repeat caps lock compose top row function media keys shortcuts keybindings") },
         { id: "pointer", group: 4, title: caps.touchpad ? qsTr("Mouse & Trackpad") : qsTr("Mouse"), glyph: "\u{F037D}",

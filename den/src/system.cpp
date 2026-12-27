@@ -35,6 +35,8 @@ static QVariantList asVariants(const QStringList &list) {
     return out;
 }
 
+static const QStringList jillVoices{"hazel", "ivy", "juniper", "willow", "olive"};
+
 static const QStringList agents{"local", "pi", "omp", "opencode", "ori", "claude", "codex", "grok", "openclaw", "agy",
                                 "hermes", "copilot", "crush", "cursor-agent", "muse", "kimi", "qwen", "dsh", "mcode",
                                 "freebuff", "kilo", "devin", "amp"};
@@ -76,6 +78,39 @@ void Store::buildSystem() {
         s.choices = asVariants({"cpu", "gpu"});
         s.read = [this] { return QVariant(output("anarchy-dictation-device", {})); };
         s.write = [this](const QVariant &v) { return runOk("anarchy-dictation-device", {v.toString()}, 20000); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.enabled"; s.pane = "jill"; s.type = "bool"; s.label = "Jill";
+        s.read = [this] { return QVariant(run("systemctl", {"--user", "is-enabled", "--quiet", "anarchy-jill.socket"}).ok()); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-jill", {v.toBool() ? "on" : "off"}, 15000); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.voice"; s.pane = "jill"; s.type = "choice"; s.label = "Jill's voice";
+        s.choices = asVariants(jillVoices);
+        s.read = [this] { return QVariant(output("anarchy-jill-voice", {})); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-jill-voice", {v.toString()}, 20000); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.speak"; s.pane = "jill"; s.type = "choice"; s.label = "Answer aloud";
+        s.choices = asVariants({"talked", "always", "never"});
+        s.read = [this] {
+            const QString value = jsonGet(m_paths.config + "/anarchy/jill.json", "speak", "talked").toString();
+            return QVariant(value.isEmpty() ? QStringLiteral("talked") : value);
+        };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-jill-voice", {"--speak", v.toString()}, 15000); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.screen"; s.pane = "jill"; s.type = "bool"; s.label = "See my screen";
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "screen", false).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "screen", v.toBool()); };
         add(s);
     }
     {
@@ -223,6 +258,8 @@ QVariant Store::listSystem(const QString &name) {
         }
         return out;
     }
+    if (name == "jill")
+        return QJsonDocument::fromJson(output("anarchy-jill-voice", {"--list"}).toUtf8()).object().toVariantMap();
     if (name == "fontCatalog") {
         const QStringList installed = output("anarchy-font-list", {}, 10000).split('\n');
         QVariantList out;
@@ -294,6 +331,21 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
         if (!validId.match(a0).hasMatch())
             return tr("Only Anarchy's own plugins can be copied");
         return runOk("anarchy-plugin-clone", {a0}, 30000);
+    }
+    if (action == "jill.download") {
+        if (!args.isEmpty())
+            return tr("Unknown action %1").arg(action);
+        return launch("anarchy-jill-voice", {"willow", "--agree"});
+    }
+    if (action == "jill.hear") {
+        if (!jillVoices.contains(a0))
+            return tr("Unknown voice %1").arg(a0);
+        return launch("anarchy-jill-voice", {"--hear", a0});
+    }
+    if (action == "jill.cancel" || action == "jill.remove") {
+        if (!args.isEmpty())
+            return tr("Unknown action %1").arg(action);
+        return runOk("anarchy-jill-voice", {action == "jill.cancel" ? "--cancel" : "--remove"}, 20000);
     }
     if (action == "xcompose.edit")
         return act("edit", {"xcompose"});

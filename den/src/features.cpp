@@ -1303,7 +1303,7 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         return launch("anarchy-config-reset-notify", {a0});
     }
     if (action.startsWith("branding.") || action.startsWith("autologin.") || action.startsWith("haptics.") || action.startsWith("restart.")
-        || action.startsWith("menu.") || action.startsWith("reminder.") || action == "summon"
+        || action.startsWith("menu.") || action.startsWith("reminder.") || action.startsWith("jill.") || action == "summon"
         || action == "plugin.clone" || action == "xcompose.edit")
         return actSystem(action, args);
     return tr("Unknown action %1").arg(action);
@@ -1319,7 +1319,7 @@ bool Store::isMachineSpecific(const QString &id) {
                                  "display.mirror", "display.nightLight", "display.gpuMode", "notifications.doNotDisturb",
                                  "pointer.touchpad", "pointer.touchscreen", "lock.stayAwake",
                                  "keyboard.model", "general.screenshotDir", "general.screenrecordDir"};
-    return ids.contains(id) || id.startsWith("sound.") || id.startsWith("camera.") || id.startsWith("dictation.");
+    return ids.contains(id) || id.startsWith("sound.") || id.startsWith("camera.") || id.startsWith("dictation.") || id.startsWith("jill.");
 }
 
 QJsonObject Store::exportSettings() {

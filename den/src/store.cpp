@@ -254,20 +254,30 @@ QJsonValue Store::shellGet(const QString &path, const QJsonValue &fallback) cons
     return fallback;
 }
 
-QString Store::shellSet(const QString &path, const QJsonValue &value) {
-    const QString file = m_paths.config + "/anarchy/shell.json";
+QJsonValue Store::jsonGet(const QString &file, const QString &path, const QJsonValue &fallback) const {
+    const QJsonValue v = valueAt(QJsonDocument::fromJson(readFile(file).toUtf8()).object(), path.split('.'));
+    return v.isUndefined() || v.isNull() ? fallback : v;
+}
+
+QString Store::jsonSet(const QString &file, const QString &path, const QJsonValue &value) {
     QJsonParseError parseError;
     const QString text = readFile(file);
     QJsonObject root;
     if (!text.trimmed().isEmpty()) {
         const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8(), &parseError);
         // Never overwrite a file we could not understand.
-        if (parseError.error != QJsonParseError::NoError)
-            return tr("%1 has a syntax error: %2").arg(file, parseError.errorString());
+        if (parseError.error != QJsonParseError::NoError || !doc.isObject())
+            return tr("%1 has a syntax error: %2").arg(file, parseError.error != QJsonParseError::NoError
+                                                                ? parseError.errorString()
+                                                                : tr("expected a JSON object"));
         root = doc.object();
     }
     root = withValue(root, path.split('.'), 0, value);
     return writeAtomically(file, reindentJson(QJsonDocument(root).toJson(QJsonDocument::Indented)).toUtf8());
+}
+
+QString Store::shellSet(const QString &path, const QJsonValue &value) {
+    return jsonSet(m_paths.config + "/anarchy/shell.json", path, value);
 }
 
 // Qt indents JSON by four spaces; Anarchy's files use two.
@@ -1132,7 +1142,7 @@ QStringList Store::listNames() const {
             "storage", "homeUsage", "managed", "menuSearch",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
-            "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation"};
+            "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "jill"};
 }
 
 static QVariantList pactlDevices(const QByteArray &json, const QString &defaultName, bool skipMonitors) {
@@ -1513,7 +1523,7 @@ QVariant Store::list(const QString &name) {
                                   "managed", "menuSearch"};
     if (more.contains(name))
         return listMore(name);
-    if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation"}.contains(name))
+    if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "jill"}.contains(name))
         return listSystem(name);
     if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets", "iconMatch", "cursorSets", "screensavers"}.contains(name))
         return listAnarchy(name);

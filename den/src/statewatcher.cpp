@@ -50,6 +50,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         {config + "/anarchy/extensions/anarchy-menu.jsonc", false, {"integration.*"},
          {"menu", "menuCustom", "menuSearch"}},
         {config + "/anarchy/defaults", true, {"general.agent", "dictation.model", "dictation.device"}, {"dictation"}},
+        {config + "/anarchy/jill.json", false, {"jill.voice", "jill.speak", "jill.screen"}, {"jill"}},
         {config + "/anarchy/backgrounds", true, {}, {"backgrounds"}},
         {config + "/anarchy/themes", true, {}, {"themes"}},
         {config + "/anarchy/icons", true, {}, {"iconSets"}},

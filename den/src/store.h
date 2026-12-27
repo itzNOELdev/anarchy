@@ -133,6 +133,8 @@ private:
     QString applyState(const QJsonObject &next);
     QString ensureRequired();
 
+    QJsonValue jsonGet(const QString &file, const QString &path, const QJsonValue &fallback) const;
+    QString jsonSet(const QString &file, const QString &path, const QJsonValue &value);
     QJsonValue shellGet(const QString &path, const QJsonValue &fallback) const;
     QString shellSet(const QString &path, const QJsonValue &value);
 
