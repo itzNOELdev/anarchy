@@ -7,6 +7,10 @@
 # anarchy-splash-stop.service, on a boot the anarchy-splash late hook leaves the
 # splash up for, and stops it with the display manager.
 #
+# With nothing to hold, as on an NVIDIA GPU, the splash is left to
+# anarchy-splash-stop.service: /run/anarchy-splash-hold/held is there only once a
+# picture is held, and the holder's end takes the splash down only then.
+#
 # /run/anarchy-splash-hold/adopt exists until a desktop session takes a
 # display: the login screen and the desktop set AQ_SPLASH_ADOPT only while it
 # does, so the splash's last frame goes to the login screen and then the
@@ -183,7 +187,7 @@ for node in "${nodes[@]}"; do
 done
 drop_master "${opened[@]}" || exit 1
 
-touch "$adopt"
+touch "$adopt" "${adopt%/*}/held"
 # No path past here may leave the adopt file behind for a later session.
 trap 'rm -f "$adopt"' EXIT
 systemd-notify --ready
