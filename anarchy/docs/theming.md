@@ -467,6 +467,10 @@ This example takes `default.svg.tpl` and `wait-0.svg.tpl` through `wait-7.svg.tp
 - The renderer rebuilds the SVG using only those elements and values before handing it to librsvg and Cairo. It rejects declarations, entities, references, scripts, empty frames, links, subdirectories and extra files. Optional documentation files are `README.md`, `LICENSE` and `LICENSE.md`. The limits are 68 files, 16 KiB each, 64 total frames, 16 per shape and 40–1000 ms per frame.
 - The body and outline use foreground and background with a minimum contrast ratio of 7 to 1. A lower-contrast palette gets a near-black and white pair with the same polarity. The accent moves toward the body color until small marks against the outline have at least 4.5 to 1 contrast.
 
+### Shaking and effects
+
+Perk (`perk/`), a Hyprland plugin, enlarges the cursor while the mouse is shaken and can have it lean as it moves. `default/anarchy/cursor.toml` holds the defaults, and a theme's `shell.toml` and then the user's can set the same keys under `[cursor]`. `default/hypr/cursor.lua` reads the three and loads the plugin, or leaves it out when both are off or the package is missing. `anarchy cursors shake` and `anarchy cursors effect` write the user's choice.
+
 ### Publication and reload
 
 The choice in `~/.local/state/anarchy/current/cursors.name` and the rendered name in `cursors.theme` are replaced by rename under `.cursors.lock`. `anarchy-theme-set-cursors` reads the choice after taking the lock, in the deferred retint batch or during headless setup. A broken selection restores Adwaita for that run and keeps the pick for a later repair. Theme changes never select a set.

@@ -148,3 +148,51 @@ printf '#!/bin/bash\nexit 1\n' >"$tmp/bin/hyprctl"
 ! ANARCHY_THEME_HEADLESS=0 HYPRLAND_INSTANCE_SIGNATURE=stub DBUS_SESSION_BUS_ADDRESS=stub anarchy-cursors set Kite || fail "a failed live update is reported"
 grep -q "cursor-theme $(<"$state/cursors.theme")" "$HOME/calls" || fail "one failing client doesn't stop the rest"
 pass "live settings get the rendered cursor"
+
+# A choice about shaking wins over the theme's, which wins over Anarchy's own.
+printf '%s\n' '[cursor]' 'size = 3' 'effort = "light"' >"$state/theme/shell.toml"
+anarchy-cursors shake size 5.5 >/dev/null 2>&1
+[[ $(anarchy-cursors shake) == $'shake: on\nsize: 5.5\neffort: light' ]] || fail "shaking follows the user, then the theme, then Anarchy" "$(anarchy-cursors shake)"
+for wrong in "shake size 9" "shake effort huge" "effect spin"; do
+  # shellcheck disable=SC2086 # the words are the arguments
+  ! anarchy-cursors $wrong >/dev/null 2>&1 || fail "anarchy cursors refuses $wrong"
+done
+pass "what the cursor does when shaken is the user's, then the theme's, then Anarchy's"
+
+if [[ -f $ROOT/../perk/motion.cpp ]] && command -v g++ >/dev/null; then
+  cat >"$tmp/shake.cpp" <<'CPP'
+#include "motion.hpp"
+#include <cmath>
+#include <functional>
+#include <iostream>
+
+using namespace Perk;
+
+// Whether a second of a path, a point every 8 ms, is ever taken for a shake.
+static bool shaken(std::function<Point(double)> path, double needed = 3.5) {
+  Shake shake;
+  bool found = false;
+  for (int ms = 0; ms < 1000; ms += 8)
+    found |= shake.add(Clock::time_point{} + std::chrono::milliseconds(ms), path(ms / 1000.0), needed);
+  return found;
+}
+
+int main() {
+  const auto wave = [](double width, double times) {
+    return [=](double t) { return Point{500 + width * std::sin(t * times * 2 * M_PI), 500}; };
+  };
+  int wrong = 0;
+  const auto check = [&](bool ok, const char *what) { if (!ok) std::cout << what << "\n", ++wrong; };
+  check(shaken(wave(150, 5)), "a brisk shake is one");
+  check(!shaken(wave(150, 1)), "sweeping there and back is not");
+  check(!shaken(wave(8, 12)), "a trembling hand is not");
+  check(!shaken([](double t) { return Point{t * 1500, 300}; }), "a straight move is not");
+  check(!shaken([](double t) { return Point{std::fmod(t * 10, 2) < 1 ? 0.0 : 1500.0, 300}; }), "a pointer put elsewhere is not");
+  check(shaken(wave(150, 3), 2.5) && !shaken(wave(150, 3), 5), "a gentle shake counts only when little is needed");
+  return wrong;
+}
+CPP
+  g++ -std=c++23 -I"$ROOT/../perk" -o "$tmp/shake" "$tmp/shake.cpp" "$ROOT/../perk/motion.cpp"
+  output=$("$tmp/shake") || fail "a shake is told from other movement" "$output"
+  pass "a shake is told from other movement"
+fi

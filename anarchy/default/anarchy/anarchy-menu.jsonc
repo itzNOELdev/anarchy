@@ -81,7 +81,7 @@
   "appearance.themes": {"icon":"󰉼","label":"Manage Themes","searchTerms":["install theme","update theme","remove theme"],"searchOnly":true,"action":"den open appearance/themes"},
   "appearance.icon-sets": {"icon":"󰠱","label":"Manage Icons","searchTerms":["install icons","update icons","remove icons"],"searchOnly":true,"action":"den open appearance/icons"},
   "appearance.wallpapers": {"icon":"","label":"Manage Backgrounds","searchTerms":["install background","add wallpaper","loops","intros","video"],"searchOnly":true,"action":"den open wallpaper"},
-  "appearance.cursors": {"icon":"󰍽","label":"Cursors","searchTerms":["mouse","pointer"],"important":true,"searchOnly":true,"action":"den open appearance/cursors"},
+  "appearance.cursors": {"icon":"󰍽","label":"Cursors","searchTerms":["mouse","pointer","shake","find cursor","big cursor","tilt"],"important":true,"searchOnly":true,"action":"den open appearance/cursors"},
   "appearance.screensavers": {"icon":"󱄄","label":"Choose Screensaver","searchTerms":["install screensaver","remove screensaver","screensaver art","branding"],"searchOnly":true,"action":"den open lock"},
   "appearance.about-text": {"icon":"󲀀","iconFont":"anarchy","label":"Branding","searchTerms":["about text","logo"],"searchOnly":true,"action":"den open general/about"},
   "appearance.menu-bar": {"icon":"󰍜","label":"Menu Bar","searchTerms":["top bar","bar position","bar background","indicators","battery percentage"],"important":true,"searchOnly":true,"action":"den open bar"},

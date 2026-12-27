@@ -7,7 +7,9 @@
 # anarchy:subcommand=set <name> — Apply a cursor set
 # anarchy:subcommand=install [git-repo-url] — Install a cursor set from a git repository
 # anarchy:subcommand=remove [name] — Remove a cursor set of your own
-# anarchy:examples=anarchy cursors set Kite | anarchy cursors install https://github.com/example/anarchy-example-cursors.git
+# anarchy:subcommand=shake [on|off|size <2-6>|effort <light|medium|hard>|preview] — Enlarge the cursor while the mouse is shaken, and set how many times its size it grows to and how hard a shake it takes; prints all three when given none
+# anarchy:subcommand=effect [none|tilt|rotate|stretch] — Have the cursor lean as it moves, or print the effect
+# anarchy:examples=anarchy cursors set Kite | anarchy cursors install https://github.com/example/anarchy-example-cursors.git | anarchy cursors shake size 5 | anarchy cursors effect tilt
 
 # The menu also uses `switcher`, and anarchy-theme-set-cursors uses `refresh`.
 # One lock covers the selection, rendering, publication and live handoff.
@@ -21,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 sys.path.insert(0, os.path.join(os.environ["ANARCHY_PATH"], "default", "cursors"))
 
@@ -235,6 +238,52 @@ def refresh():
     raise
   publish(theme)
 
+# How perk treats the cursor: Anarchy's defaults, then the theme's shell.toml,
+# then the user's. default/hypr/cursor.lua reads the same three.
+CONFIGS = (Path(os.environ["ANARCHY_PATH"])/"default/anarchy/cursor.toml", CURRENT/"theme/shell.toml", HOME/".config/anarchy/shell.toml")
+EFFORTS = ("light", "medium", "hard")
+EFFECTS = ("none", "tilt", "rotate", "stretch")
+
+def behavior():
+  found = {}
+  for path in CONFIGS:
+    try:
+      found |= tomllib.loads(path.read_text()).get("cursor", {})
+    except (OSError, ValueError):
+      continue
+  return found
+
+def behave(key, value):
+  subprocess.run(["anarchy-config-shell", "cursor", f"{key} = {value}"], check=True)
+  subprocess.run(["anarchy-restart-hyprctl"], check=True)
+
+def show_shake():
+  if os.getenv("HYPRLAND_INSTANCE_SIGNATURE"):
+    subprocess.run(["hyprctl", "eval", "if hl.plugin and hl.plugin.perk then hl.plugin.perk.preview() end"], stdout=subprocess.DEVNULL)
+
+def shake(action="", value=""):
+  if not action:
+    now = behavior()
+    print(f"shake: {'on' if now['shake'] else 'off'}", f"size: {now['size']}", f"effort: {now['effort']}", sep="\n")
+  elif action in ("on", "off") and not value:
+    behave("shake", "true" if action == "on" else "false")
+  elif action == "size" and re.fullmatch(r"[2-5](\.5)?|6", value):
+    behave("size", value)
+    show_shake()
+  elif action == "effort" and value in EFFORTS:
+    behave("effort", f'"{value}"')
+  elif action == "preview" and not value:
+    show_shake()
+  else:
+    raise ValueError("Usage: anarchy cursors shake [on|off|size <2-6>|effort <light|medium|hard>|preview]")
+
+def effect(name=""):
+  if name:
+    require(name in EFFECTS, "Usage: anarchy cursors effect [none|tilt|rotate|stretch]")
+    behave("effect", f'"{name}"')
+  else:
+    print(behavior()["effect"])
+
 # Only the newline goes: a set named `pixel-` is labelled "Pixel ".
 def ask(*command):
   return subprocess.run(command, stdout=subprocess.PIPE, text=True).stdout.rstrip("\n")
@@ -285,7 +334,12 @@ def main(action, arg=""):
           pick(DEFAULT)
 
 try:
-  require(2 <= len(sys.argv) <= 3, "Usage: anarchy cursors list|current|set|install|remove [name]")
-  main(*sys.argv[1:])
+  if sys.argv[1:2] == ["shake"] and len(sys.argv) <= 4:
+    shake(*sys.argv[2:])
+  elif sys.argv[1:2] == ["effect"] and len(sys.argv) <= 3:
+    effect(*sys.argv[2:])
+  else:
+    require(2 <= len(sys.argv) <= 3, "Usage: anarchy cursors list|current|set|install|remove|shake|effect [name]")
+    main(*sys.argv[1:])
 except INVALID as e:
   sys.exit(f"anarchy cursors: {e}")

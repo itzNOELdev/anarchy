@@ -1,6 +1,6 @@
--- Numbers from one section of Anarchy's own default/anarchy/<name>.toml, then of
+-- Settings from one section of Anarchy's own default/anarchy/<name>.toml, then of
 -- the theme's shell.toml and of the user's, a later one winning. `limits` gives
--- each key's lowest and highest value.
+-- each key's lowest and highest value, or the words it takes.
 local paths = require("default.hypr.paths")
 
 return function(name, limits)
@@ -15,10 +15,12 @@ return function(name, limits)
       local section
       for line in file:lines() do
         section = line:match("^%s*%[(.-)%]") or section
-        local key, value = line:match("^%s*([%a-]+)%s*=%s*([%d.]+)")
+        local key, value = line:match('^%s*([%a-]+)%s*=%s*"?([%w.]+)')
         local limit = section == name and limits[key]
-        if limit and tonumber(value) then
+        if limit and limit[1] and tonumber(value) then
           values[key] = math.max(limit[1], math.min(limit[2], tonumber(value)))
+        elseif limit and limit[value] then
+          values[key] = value
         end
       end
       file:close()

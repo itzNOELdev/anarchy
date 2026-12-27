@@ -20,6 +20,8 @@ Cursor themes you install yourself, from a package or into `~/.local/share/icons
 
 You can also run `anarchy cursors list`, `anarchy cursors current` and `anarchy cursors set Kite`. Install a set from a Git repository on the same page or with `anarchy cursors install <git-url>`. To remove one, use that page or `anarchy cursors remove <name>`. Removing the active set brings back Kite.
 
+**Lost the cursor? Shake the mouse.** The cursor grows until you stop, then shrinks back. On the same page you can turn this off, choose how large it gets and how hard you have to shake, or pick an effect that makes the cursor tilt, rotate or stretch as you move it. All of it pauses in fullscreen apps. From a terminal, use `anarchy cursors shake off`, `anarchy cursors shake size 5` or `anarchy cursors effect tilt`.
+
 The desktop pointer changes immediately. If a window still shows the previous pointer, quit and reopen the app from the launcher. Qt, Electron, XWayland and Flatpak apps can keep the cursor they loaded at startup. A terminal you already had open can pass the previous choice on to its children.
 
 ### App icons

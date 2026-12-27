@@ -87,6 +87,7 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 3.2, bezier = "easeOut
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.2, bezier = "linear", style = "fade" })
 -- App windows and the shell's overlays opening and closing, at the pace set for them.
 require("default.hypr.motion")
+require("default.hypr.cursor")
 hl.animation({ leaf = "workspaces", enabled = false })
 -- Off so a monitor's first frames aren't zoomed in over the boot splash's last
 -- one, which startup can hold on screen (below), and so off on hotplug too.
