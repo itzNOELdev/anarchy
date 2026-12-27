@@ -323,6 +323,12 @@ function normalizeSize(value) {
   return isNaN(percent) ? 100 : Math.max(50, Math.min(200, Math.round(percent)))
 }
 
+// The room around each icon, in percent of its usual room.
+function normalizePadding(value) {
+  var percent = Number(value === undefined || value === null ? 100 : value)
+  return isNaN(percent) ? 100 : Math.max(25, Math.min(200, Math.round(percent)))
+}
+
 // The scale the dock is drawn at: the one asked for, or less where that many
 // slots, each `slot` long at a scale of 1, would run past the length there is.
 // Two pixels a slot are left for the rounding of what is in it.
@@ -422,6 +428,7 @@ if (typeof module !== "undefined") {
     pickClickWindow: pickClickWindow,
     cycleWindow: cycleWindow,
     normalizeSize: normalizeSize,
+    normalizePadding: normalizePadding,
     fitScale: fitScale,
     normalizeMagnification: normalizeMagnification,
     magnify: magnify

@@ -65,6 +65,17 @@ SettingsPage {
             format: page.percent
         }
         SliderRow {
+            setting: "desktop.dockPadding"
+            label: qsTr("Padding")
+            sublabel: qsTr("The room around each icon")
+            dimmed: page.dockOff || value === undefined
+            from: 25
+            to: 200
+            stepSize: 5
+            live: true
+            format: page.percent
+        }
+        SliderRow {
             setting: "desktop.dockMagnification"
             label: qsTr("Magnification")
             sublabel: qsTr("How large the icon under the pointer grows")

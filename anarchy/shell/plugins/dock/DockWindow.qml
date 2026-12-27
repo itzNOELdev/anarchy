@@ -131,12 +131,14 @@ PanelWindow {
   // Its own size on top of the text's, and smaller where the dock would run off
   // the screen.
   readonly property int lineRoom: Style.spacing.xxl + 1
+  // The room around each icon, on top of what the theme gives it.
+  readonly property real padding: dock ? dock.padding / 100 : 1
   readonly property real sizing: DockModel.fitScale(dock ? dock.size / 100 : 1, appCount + (dock && dock.trashShown ? 2 : 1),
-    36 * Style.fontScale + Style.spacing.md * 2, lineRoom * 2, (vertical ? height : width) - gap * 2)
+    36 * Style.fontScale + Style.spacing.md * 2 * padding, lineRoom * 2, (vertical ? height : width) - gap * 2)
   readonly property int iconSize: Math.round(36 * Style.fontScale * sizing)
   // Each slot includes the gap at the screen edge. These offsets keep the
   // icons and shelf inset when the extra space comes before them.
-  readonly property int iconInset: Math.round(Style.spacing.md * sizing)
+  readonly property int iconInset: Math.round(Style.spacing.md * sizing * padding)
   readonly property int slotSize: iconSize + iconInset * 2
   // Between the icons and the screen edge, the marks of the apps that run.
   readonly property int markRoom: Math.round(Style.spacing.md * sizing)
@@ -165,9 +167,9 @@ PanelWindow {
   readonly property real trashShift: insertIndex >= 0 ? slotSize / 2 : removing ? -slotSize : 0
   // An app that is starting pulses down to this.
   readonly property real pulseOpacity: 0.7
-  // Room inward of the dock for its menus, the tallest of which has seven rows,
+  // Room inward of the dock for its menus, the tallest of which has eight rows,
   // and for what stands clear of a magnified icon.
-  readonly property int popupRoom: waveRise + Style.spacing.popupRowHeight * 7 + Style.spacing.sm * 2 + Style.normalBorderWidth * 2 + gap * 2
+  readonly property int popupRoom: waveRise + Style.spacing.popupRowHeight * 8 + Style.spacing.sm * 2 + Style.normalBorderWidth * 2 + gap * 2
   // A submenu opens beside the menu, which a vertical dock needs the width for.
   // It is as wide as the widest choice any of the submenus holds, so none is
   // clipped by the window, and the window does not resize as one opens.
@@ -1604,6 +1606,17 @@ PanelWindow {
       }
 
       PopupMenuRow {
+        id: paddingRow
+        visible: window.settingsMenu
+        text: Commons.I18n.t("dock.padding")
+        submenu: true
+        submenuBefore: window.submenuBefore
+        highlighted: window.openSubmenu === "padding"
+        onHoveredChanged: if (hovered) window.openSubmenu = "padding"
+        onTriggered: window.openSubmenu = "padding"
+      }
+
+      PopupMenuRow {
         id: magnificationRow
         visible: window.settingsMenu
         text: Commons.I18n.t("dock.magnification")
@@ -1726,6 +1739,7 @@ PanelWindow {
       : window.openSubmenu === "visibility" ? visibilityRow
       : window.openSubmenu === "background" ? backgroundRow
       : window.openSubmenu === "size" ? sizeRow
+      : window.openSubmenu === "padding" ? paddingRow
       : window.openSubmenu === "magnification" ? magnificationRow
       : window.openSubmenu === "show" ? showRow
       : null
@@ -1840,6 +1854,22 @@ PanelWindow {
           checked: !!window.dock && window.dock.size === modelData[0]
           onTriggered: {
             Util.execDetached("anarchy-dock size " + modelData[0])
+            window.closeMenu()
+          }
+        }
+      }
+
+      Repeater {
+        model: [[50, Commons.I18n.t("dock.paddingTight")], [100, Commons.I18n.t("dock.paddingNormal")], [150, Commons.I18n.t("dock.paddingRoomy")]]
+
+        delegate: PopupMenuRow {
+          required property var modelData
+
+          visible: window.openSubmenu === "padding"
+          text: modelData[1]
+          checked: !!window.dock && window.dock.padding === modelData[0]
+          onTriggered: {
+            Util.execDetached("anarchy-dock padding " + modelData[0])
             window.closeMenu()
           }
         }
