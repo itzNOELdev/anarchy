@@ -19,6 +19,7 @@ if _G.anarchy_default_bindings ~= false then
   require("default.hypr.bindings.tiling")
   require("default.hypr.bindings.utilities")
   require("default.hypr.bindings.dictation")
+  require("default.hypr.bindings.jill")
   require_optional.module("default.hypr.bindings.applications")
 end
 if _G.anarchy_default_gestures ~= false then

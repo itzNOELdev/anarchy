@@ -220,7 +220,7 @@
   "install.unpacking": "Unpacking",
   "install.waiting": "Waiting for another install or removal to finish",
   "jill.isOff": "Jill is off",
-  "jill.isOffHint": "Turn her on to open her with two quick taps of the Copilot key. She is experimental.",
+  "jill.isOffHint": "The Copilot key opens her once she is on, and talks to her while you hold it. She is experimental.",
   "jill.turnOn": "Turn on",
   "keybindings.herdrTitle": "Herdr keybindings",
   "keybindings.title": "Keybindings",

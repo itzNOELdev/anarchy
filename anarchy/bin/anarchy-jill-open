@@ -9,7 +9,7 @@ case ${1:-} in
   anarchy-shell -q shell summon anarchy.jill '{"toggle":true}'
   ;;
 --if-on)
-  # For the Copilot key, which is there whether or not she is on.
+  # For the Copilot key, which is hers whether or not she is on.
   if systemctl --user is-active --quiet anarchy-jill.socket; then
     anarchy-shell -q shell summon anarchy.jill '{"toggle":true}'
   else

@@ -220,47 +220,6 @@ function o.bind_coalesced(keys, description, dispatcher, options)
   o.bind(keys, description, on_press, options)
 end
 
--- Bind one action to a tap of a key and another to two quick ones. A single tap
--- waits just long enough to see that no second press follows it, so the first
--- action never flashes by on the way to the second.
-function o.bind_taps(keys, description, once, twice, options)
-  once, twice = command_from(once, description), command_from(twice, description)
-  local waiting, second
-
-  local function on_press()
-    second, waiting = waiting ~= nil, nil
-  end
-
-  local function on_release()
-    if second then
-      second = false
-      run_dispatcher(twice)
-      return
-    end
-
-    local tap = {}
-    waiting = tap
-    hl.timer(function()
-      if waiting == tap then
-        waiting = nil
-        run_dispatcher(once)
-      end
-    end, { type = "oneshot", timeout = 150 })
-  end
-
-  if type(once) == "string" then
-    o.bind_commands[on_release] = once
-  end
-  o.bind_dispatchers[on_release] = once
-
-  local release_options = { release = true }
-  for key, value in pairs(options or {}) do
-    release_options[key] = value
-  end
-  o.bind(keys, nil, on_press, options)
-  o.bind(keys, description, on_release, release_options)
-end
-
 function o.launch(command)
   return "uwsm-app -- " .. command
 end

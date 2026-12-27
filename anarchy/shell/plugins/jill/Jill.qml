@@ -46,6 +46,13 @@ Item {
   readonly property string mood: off ? "off" : view.mood || "hello"
   readonly property var question: off ? null : view.question || null
   readonly property var steps: view.steps || []
+  // What her hearing is at: "listening", "hearing", "reading" or nothing.
+  readonly property string ear: off || !view.ear ? "" : view.ear
+  readonly property string earText: view.notice === "waiting" ? I18n.t("jill.waiting")
+    : view.notice === "stop-or-go" ? I18n.t("jill.stopOrGo")
+    : view.notice === "yes-or-no" ? I18n.t("jill.yesOrNo")
+    : ear === "reading" ? I18n.t("jill.turningOn")
+    : ear ? I18n.t("jill.listening") : ""
   readonly property bool busy: mood === "working" || mood === "asking"
   readonly property bool finished: mood === "done" || mood === "stopped" || mood === "trouble"
 
@@ -55,8 +62,14 @@ Item {
   readonly property string fontFamily: Style.font.menuFamily
 
   function open(payloadJson) {
-    var fromKey = String(payloadJson || "").indexOf("toggle") >= 0
-    if (fromKey && root.opened && panel.focused) {
+    var asked = {}
+    try { asked = JSON.parse(payloadJson || "{}") || {} } catch (error) {}
+    if (asked.talk === "up" || asked.talk === "cancel") {
+      root.talk(asked.talk)
+      return
+    }
+    var fromKey = asked.toggle === true || !!asked.talk
+    if (asked.toggle && root.opened && panel.focused) {
       dismiss()
       return
     }
@@ -67,12 +80,27 @@ Item {
     root.opened = true
     root.wantsHelper = true
     if (root.grabs) Qt.callLater(root.focusCard)
+    if (asked.talk) root.talk(asked.talk)
+  }
+
+  // Tells her helper what the talk key does, once it is there.
+  property var talks: []
+  function talk(key) {
+    root.talks = root.talks.concat([key])
+    root.sendTalks()
+  }
+  function sendTalks() {
+    if (!helper.connected) return
+    for (var i = 0; i < root.talks.length; i++) root.send({ type: "key", key: root.talks[i] })
+    root.talks = []
   }
 
   function close() {
     if (root.opened) root.leaving = panel.shown && !Style.reduceMotion
     root.opened = false
     if (!root.leaving) root.expanded = false
+    if (root.ear) root.talk("cancel")
+    root.talks = []
     picker.close()
     past.close()
     root.grabs = false
@@ -139,6 +167,7 @@ Item {
   function back() {
     if (root.mood === "asking") answer("no")
     else if (root.mood === "working") send({ type: "stop" })
+    else if (root.ear) root.talk("cancel")
     else if (root.expanded) root.expanded = false
     else dismiss()
   }
@@ -230,6 +259,7 @@ Item {
       if (connected) {
         root.off = false
         root.send({ type: "watch" })
+        root.sendTalks()
       } else if (root.wantsHelper) {
         // It ended on its own. Its socket starts a new one, once.
         root.view = { mood: "hello", mind: root.view.mind }
@@ -261,7 +291,7 @@ Item {
   // The answer has been there a while and the user has gone back to work.
   Timer {
     interval: 20000
-    running: root.opened && root.finished && !panel.focused && !hover.hovered
+    running: root.opened && root.finished && !root.ear && !panel.focused && !hover.hovered
     onTriggered: root.dismiss()
   }
 
@@ -412,6 +442,7 @@ Item {
           pose: act ? act : root.mood === "off" ? "resting"
             : root.mood === "asking" ? "asking"
             : root.mood === "working" ? (root.view.said ? "speaking" : "working")
+            : root.ear ? "listening"
             : root.mood === "stopped" || root.mood === "trouble" ? "sorry"
             : root.mood === "done" ? "ready" : "hello"
         }
@@ -546,7 +577,7 @@ Item {
                   }
                   Label {
                     visible: text !== ""
-                    text: root.question ? root.question.why : ""
+                    text: !root.question ? "" : root.view.notice && !root.expanded ? root.earText : root.question.why
                     color: root.quiet
                   }
                   Rectangle {
@@ -569,7 +600,7 @@ Item {
                   }
                   Label {
                     visible: text !== ""
-                    text: root.question ? root.question.note : ""
+                    text: !root.question ? "" : root.ear && root.expanded ? (root.question.note + "\n" + (root.view.notice ? root.earText : I18n.t("jill.sayYes"))).trim() : root.question.note
                     color: root.quiet
                     size: Style.font.bodySmall
                   }
@@ -629,9 +660,9 @@ Item {
               rightPadding: 0
               verticalPadding: Style.space(2)
               background: null
-              placeholderTextColor: Util.alpha(root.foreground, 0.45)
+              placeholderTextColor: Util.alpha(root.foreground, root.earText ? 0.85 : 0.45)
               maximumLength: 4000
-              placeholderText: root.busy ? I18n.t("jill.escStops") : panel.focused || root.leaving ? I18n.t("jill.typeHere") : I18n.t("jill.keyHint")
+              placeholderText: root.earText ? root.earText : root.busy ? I18n.t("jill.escStops") : panel.focused || root.leaving ? I18n.t("jill.typeHere") : I18n.t("jill.keyHint")
               onAccepted: root.ask(text)
               Keys.onPressed: function(event) { event.accepted = root.resizeKey(event) }
               Keys.onEscapePressed: root.back()
@@ -681,6 +712,16 @@ Item {
                     text: ({ turnOn: I18n.t("jill.turnOn"), notNow: I18n.t("jill.notNow"), undo: I18n.t("jill.undo") })[modelData]
                   }
                 }
+              }
+
+              BoxButton {
+                visible: !root.off
+                width: foot.tile
+                solid: root.ear !== ""
+                iconText: String.fromCodePoint(root.ear ? 0xF036C : 0xF036E)
+                iconSize: Style.font.subtitle
+                tooltipText: root.ear ? I18n.t("jill.micOff") : I18n.t("jill.micOn")
+                onClicked: root.talk(root.ear ? "cancel" : "tap")
               }
 
               // Which agent and model she thinks with, and how hard.

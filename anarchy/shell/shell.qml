@@ -1971,7 +1971,7 @@ ShellRoot {
     GlobalShortcut {
       required property var modelData
       // Whether this shortcut's press already ran it. A normal bind sends a
-      // press and then a release; a release bind (the Copilot key) sends only
+      // press and then a release; a release bind sends only
       // the release. Running on both would toggle menus open and shut again
       // on every tap, so the release runs the shortcut only when no press
       // preceded it since the last release.

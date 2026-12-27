@@ -24,6 +24,7 @@ const poses = {
   pushing: { lift: 1, lx: 16, ly: 2, tilt: 7, eye: 1.05, ear: 0.5, tail: 0.8, lean: 24, push: 1 },
   pulling: { lift: 1, lx: 6, ly: 3, tilt: -10, eye: 1.05, ear: 0.5, tail: -0.8, lean: -26, push: 0.8 },
   bye: { lift: 1, ly: -6, eye: 1.05, wink: 1, ear: 0.6, paw: 1, tail: 0.8 },
+  listening: { lift: 1, lx: 6, ly: -4, tilt: 11, eye: 1.08, ear: 1, tail: 0.3, paw: 0.55, lean: 6 },
   sorry: { lift: 1, ly: 9, tilt: 7, eye: 0.85, tail: -0.5 }
 }
 
@@ -66,6 +67,9 @@ function goal(name, u) {
     g.paw = 0.95 + 0.4 * sin(u * 17)
     g.tilt = 7 * sin(u * 8.5)
     g.mouth = 0.45 + 0.4 * sin(u * 15)
+  } else if (name === "listening") {
+    g.tilt = 10 + 3 * sin(u * 1.7)
+    g.ear = 0.85 + 0.15 * sin(u * 3.1)
   } else if (name === "asking") g.paw = u < 1.2 ? 0.9 + 0.12 * sin(u * 9) : 0.9
   else if (name === "speaking") {
     const loud = Math.max(0.12, Math.min(1, 0.55 + 0.35 * sin(u * 8.4) + 0.3 * sin(u * 14.6 + 1) * sin(u * 2.4)))
