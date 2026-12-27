@@ -79,6 +79,7 @@ awk '/^session.*include.*greetd/ { greetd = NR } /^session.*stop --login/ { stop
   "$pam/greetd" || fail "the login takes the splash down after pam_systemd"
 pass "the login takes the splash down after pam_systemd"
 
-grep -q '^ExecStopPost=.*/default/splash/stop --login$' "$ROOT/etc/systemd/system/anarchy-splash-hold.service" ||
+# Only one it held: one it never did is still rolling for the stop service.
+grep -q '^ExecStopPost=.*anarchy-splash-hold/held .*/default/splash/stop --login' "$ROOT/etc/systemd/system/anarchy-splash-hold.service" ||
   fail "the holder takes down a splash no login came for"
 pass "the holder takes down a splash no login came for"
