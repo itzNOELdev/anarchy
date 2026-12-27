@@ -12,13 +12,13 @@
     <g transform="translate(88 88) scale(14)">
       <!-- Its silhouette, as one hard shadow, as Hype's slides. -->
       <g fill="{{ icon_shadow }}" transform="translate(0 .6)">
-        <path d="M6 1h12a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V6a5 5 0 0 1 5-5z"/>
-        <path fill-rule="evenodd" d="M6 1h12a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V6a5 5 0 0 1 5-5zM18.2 5.8L5.6 11.2l5.3 1.9 1.9 5.3z"/>
+        <path d="M2.7 1H21.3Q23 1 23 2.7V21.3Q23 23 21.3 23H2.7Q1 23 1 21.3V2.7Q1 1 2.7 1Z"/>
+        <path fill-rule="evenodd" d="M2.7 1H21.3Q23 1 23 2.7V21.3Q23 23 21.3 23H2.7Q1 23 1 21.3V2.7Q1 1 2.7 1ZM18.2 5.8L5.6 11.2l5.3 1.9 1.9 5.3z"/>
       </g>
       <!-- What the logo leaves open, pale. -->
-      <path fill="{{ icon_on_main }}" d="M6 1h12a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V6a5 5 0 0 1 5-5z"/>
+      <path fill="{{ icon_on_main }}" d="M2.7 1H21.3Q23 1 23 2.7V21.3Q23 23 21.3 23H2.7Q1 23 1 21.3V2.7Q1 1 2.7 1Z"/>
       <!-- The logo itself. -->
-      <path fill="url(#main)" fill-rule="evenodd" d="M6 1h12a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V6a5 5 0 0 1 5-5zM18.2 5.8L5.6 11.2l5.3 1.9 1.9 5.3z"/>
+      <path fill="url(#main)" fill-rule="evenodd" d="M2.7 1H21.3Q23 1 23 2.7V21.3Q23 23 21.3 23H2.7Q1 23 1 21.3V2.7Q1 1 2.7 1ZM18.2 5.8L5.6 11.2l5.3 1.9 1.9 5.3z"/>
     </g>
   </g>
 </svg>

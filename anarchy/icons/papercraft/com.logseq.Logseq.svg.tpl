@@ -7,8 +7,8 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="62" y="58" width="388" height="388" rx="88" fill="url(#main)"/>
+  <rect x="62" y="58" width="388" height="388" rx="29" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="62" y="58" width="388" height="388" rx="29" fill="url(#main)"/>
   <ellipse cx="284" cy="302" rx="98" ry="72" fill="{{ icon_on_main }}" transform="rotate(-12 284 302)"/>
   <ellipse cx="164" cy="200" rx="36" ry="48" fill="{{ icon_on_main }}" transform="rotate(-30 164 200)"/>
   <ellipse cx="268" cy="156" rx="50" ry="30" fill="{{ icon_on_main }}" transform="rotate(14 268 156)"/>

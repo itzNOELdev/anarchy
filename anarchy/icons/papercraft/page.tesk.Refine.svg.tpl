@@ -10,8 +10,8 @@
   <g transform="translate(256 254) scale(1.019) translate(-256 -254)">
     <rect x="120" y="60" width="272" height="80" rx="24" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
     <rect x="120" y="60" width="272" height="80" rx="24" fill="{{ icon_ink }}"/>
-    <rect x="66" y="96" width="380" height="346" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-    <rect x="66" y="96" width="380" height="346" rx="28" fill="{{ icon_paper }}"/>
+    <rect x="66" y="96" width="380" height="346" rx="26" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+    <rect x="66" y="96" width="380" height="346" rx="26" fill="{{ icon_paper }}"/>
     <rect x="66" y="96" width="380" height="44" rx="22" fill="{{ icon_ink }}" opacity=".25"/>
     <rect x="106" y="204" width="300" height="18" rx="9" fill="{{ icon_ink }}" opacity=".5"/>
     <rect x="106" y="204" width="170" height="18" rx="9" fill="url(#main)"/>

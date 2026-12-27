@@ -8,8 +8,8 @@
     </linearGradient>
   </defs>
   <g transform="translate(256 254) scale(1.046) translate(-256 -254)">
-    <rect x="108" y="102" width="296" height="296" rx="58" fill="{{ icon_shadow }}" transform="translate(0 10) rotate(45 256 250)"/>
-    <rect x="108" y="102" width="296" height="296" rx="58" fill="url(#main)" transform="rotate(45 256 250)"/>
+    <rect x="108" y="102" width="296" height="296" rx="22" fill="{{ icon_shadow }}" transform="translate(0 10) rotate(45 256 250)"/>
+    <rect x="108" y="102" width="296" height="296" rx="22" fill="url(#main)" transform="rotate(45 256 250)"/>
     <rect x="132" y="126" width="248" height="248" rx="44" fill="{{ icon_paper }}" transform="rotate(45 256 250)"/>
     <rect x="146" y="140" width="220" height="220" rx="34" fill="{{ icon_red }}" transform="rotate(45 256 250)"/>
     <path d="M192 146H320Q334 146 334 160V244H178V160Q178 146 192 146Z" fill-rule="evenodd" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3" transform="rotate(-20 256 250)"/>

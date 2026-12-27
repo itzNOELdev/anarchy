@@ -7,8 +7,8 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <rect x="62" y="58" width="388" height="388" rx="88" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="62" y="58" width="388" height="388" rx="88" fill="url(#main)"/>
+  <rect x="62" y="58" width="388" height="388" rx="29" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="62" y="58" width="388" height="388" rx="29" fill="url(#main)"/>
   <path d="M256 204L148 376H364Z" fill="none" stroke="{{ icon_on_main }}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="226" y="290" width="16" height="40" rx="8" fill="{{ icon_on_main }}"/>
   <rect x="270" y="290" width="16" height="40" rx="8" fill="{{ icon_on_main }}"/>

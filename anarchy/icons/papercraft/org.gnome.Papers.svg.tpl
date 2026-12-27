@@ -7,10 +7,10 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <rect x="98" y="72" width="320" height="360" rx="28" fill="{{ icon_shadow }}" transform="translate(0 9) rotate(8 256 250)"/>
-  <rect x="98" y="72" width="320" height="360" rx="28" fill="{{ icon_mark }}" transform="rotate(8 256 250)"/>
-  <rect x="88" y="62" width="330" height="384" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="88" y="62" width="330" height="384" rx="28" fill="{{ icon_paper }}"/>
+  <rect x="98" y="72" width="320" height="360" rx="24" fill="{{ icon_shadow }}" transform="translate(0 9) rotate(8 256 250)"/>
+  <rect x="98" y="72" width="320" height="360" rx="24" fill="{{ icon_mark }}" transform="rotate(8 256 250)"/>
+  <rect x="88" y="62" width="330" height="384" rx="25" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="88" y="62" width="330" height="384" rx="25" fill="{{ icon_paper }}"/>
   <path d="M88 90Q88 62 116 62H390Q418 62 418 90V226H88Z" fill-rule="evenodd" fill="url(#main)"/>
   <path d="M130 120H290M130 164H230" fill="none" stroke="{{ icon_on_main }}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M130 262H376" fill="none" stroke="{{ icon_ink }}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>

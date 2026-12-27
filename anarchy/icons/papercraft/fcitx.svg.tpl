@@ -7,8 +7,8 @@
       <stop offset="1" stop-color="{{ icon_main_end }}"/>
     </linearGradient>
   </defs>
-  <rect x="50" y="108" width="412" height="284" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="50" y="108" width="412" height="284" rx="28" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+  <rect x="50" y="108" width="412" height="284" rx="21" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="50" y="108" width="412" height="284" rx="21" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
   <rect x="78" y="136" width="80" height="62" rx="14" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
   <rect x="78" y="136" width="80" height="62" rx="14" fill="{{ icon_paper }}"/>
   <rect x="170" y="136" width="80" height="62" rx="14" fill="{{ icon_shadow }}" transform="translate(0 6)"/>

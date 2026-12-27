@@ -10,8 +10,8 @@
   </defs>
   <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
     <!-- The terminal; one hard shadow, as Hype's slides. -->
-    <rect x="94.3" y="94.3" width="323.4" height="323.4" rx="73.3" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="94.3" y="94.3" width="323.4" height="323.4" rx="73.3" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+    <rect x="94.3" y="94.3" width="323.4" height="323.4" rx="24" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="94.3" y="94.3" width="323.4" height="323.4" rx="24" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
     <g transform="translate(132 132) scale(10.3333)">
       <use href="#logo" fill="{{ icon_shadow }}" transform="translate(0 0.7742)"/>
       <use href="#logo" fill="url(#main)"/>

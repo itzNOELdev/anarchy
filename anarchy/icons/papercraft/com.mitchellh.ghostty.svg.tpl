@@ -9,8 +9,8 @@
   </defs>
   <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
     <!-- The terminal; one hard shadow, as Hype's slides. -->
-    <rect x="94.3" y="94.3" width="323.4" height="323.4" rx="73.3" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
-    <rect x="94.3" y="94.3" width="323.4" height="323.4" rx="73.3" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
+    <rect x="94.3" y="94.3" width="323.4" height="323.4" rx="24" fill="{{ icon_shadow }}" transform="translate(0 8)"/>
+    <rect x="94.3" y="94.3" width="323.4" height="323.4" rx="24" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
     <!-- The logo's own drawing, on its 24 unit square. -->
     <g transform="translate(256 256) scale(11.5) translate(-12 -12)">
       <path d="M12 0C6.7 0 2.4 4.3 2.4 9.6v11.146c0 1.772 1.45 3.267 3.222 3.254a3.18 3.18 0 0 0 1.955-.686 1.96 1.96 0 0 1 2.444 0 3.18 3.18 0 0 0 1.976.686c.75 0 1.436-.257 1.98-.686.715-.563 1.71-.587 2.419-.018.59.476 1.355.743 2.182.699 1.705-.094 3.022-1.537 3.022-3.244V9.601C21.6 4.3 17.302 0 12 0z" fill="{{ icon_shadow }}" transform="translate(0 .8)"/>

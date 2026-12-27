@@ -11,8 +11,8 @@
   <path d="M118 166L366 82" fill="none" stroke="{{ icon_ink }}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="372" cy="80" r="18" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
   <circle cx="372" cy="80" r="18" fill="{{ icon_mark }}"/>
-  <rect x="62" y="160" width="388" height="274" rx="28" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
-  <rect x="62" y="160" width="388" height="274" rx="28" fill="url(#main)"/>
+  <rect x="62" y="160" width="388" height="274" rx="21" fill="{{ icon_shadow }}" transform="translate(0 10)"/>
+  <rect x="62" y="160" width="388" height="274" rx="21" fill="url(#main)"/>
   <circle cx="186" cy="290" r="86" fill="{{ icon_body }}" stroke="{{ icon_edge }}" stroke-width="3"/>
   <path d="M126 256H246M112 290H260M126 324H246" fill="none" stroke="{{ icon_paper }}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="304" y="200" width="112" height="44" rx="10" fill="{{ icon_shadow }}" transform="translate(0 6)"/>
