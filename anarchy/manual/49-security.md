@@ -20,7 +20,7 @@ Both of these are in Settings, under _Login & Security > Starting Up_.
 
 **Unlock the drive automatically** is there when your drive is encrypted and your computer has a TPM 2.0, a chip that can keep a key for the drive. From the next start, the chip unlocks the drive and the password isn't asked for. You can also set a PIN, which you then type instead of the password. From a terminal, it's `anarchy security tpm unlock`.
 
-Your drive's password always keeps working. It's asked for whenever the chip won't give up its key, such as after you turn Secure Boot on or off, or when the drive is moved to another computer. If that keeps happening, use _Change…_ to set it up again.
+Your drive's password always keeps working. It's asked for whenever the chip won't give up its key, such as after you turn Secure Boot on or off, or when the drive is moved to another computer. If that keeps happening, use _Change_ to set it up again.
 
 - **A drive taken out of the computer stays locked**, with or without a PIN.
 - **The whole computer is another matter.** Without a PIN, it unlocks for whoever turns it on. If Secure Boot is off as well, they can even read the drive from another system. Use a PIN on a laptop you carry around.

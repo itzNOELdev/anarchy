@@ -43,7 +43,7 @@ SettingsPage {
         return qsTr("Runs %1").arg(b.value)
     }
 
-    // Opened from "Choose Keys…" for Settings: wait for the list of taken
+    // Opened from "Choose Keys" for Settings: wait for the list of taken
     // keys, so the suggestion is one that is free.
     property bool presetPending: false
     Component.onCompleted: {
@@ -66,7 +66,7 @@ SettingsPage {
             placeholderText: qsTr("Filter %n shortcuts", "", page.listed.length)
         }
         DenButton {
-            text: qsTr("Add Shortcut…")
+            text: qsTr("Add Shortcut")
             highlighted: true
             onClicked: editor.openFor("")
         }
@@ -213,7 +213,7 @@ SettingsPage {
             activeFocusOnTab: true
             Text {
                 anchors.centerIn: parent
-                text: editor.key ? editor.keys : recorder.activeFocus ? qsTr("Press the keys now…") : qsTr("Click here and press the keys")
+                text: editor.key ? editor.keys : recorder.activeFocus ? qsTr("Press the keys now") : qsTr("Click here and press the keys")
                 color: editor.key ? ui.accent : ui.muted
                 font.family: ui.font
                 font.pixelSize: editor.key ? ui.title : ui.body

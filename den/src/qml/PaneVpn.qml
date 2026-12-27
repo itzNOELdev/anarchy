@@ -68,7 +68,7 @@ SettingsPage {
             busy: page.tsWorking
             DenButton {
                 text: page.ts.running === true ? qsTr("Disconnect")
-                    : page.ts.needsLogin === true ? qsTr("Sign In…") : qsTr("Connect")
+                    : page.ts.needsLogin === true ? qsTr("Sign In") : qsTr("Connect")
                 highlighted: page.ts.needsLogin === true
                 enabled: !page.tsWorking
                 onClicked: backend.act(page.ts.running === true ? "tailscale.down" : "tailscale.up",
@@ -87,7 +87,7 @@ SettingsPage {
             sublabel: qsTr("Uninstalls Tailscale and its bar plugin")
             glyph: "\u{F01B4}"
             DenButton {
-                text: qsTr("Remove…")
+                text: qsTr("Remove")
                 bordered: false
                 onClicked: backend.act("launch", ["removeTailscale"], ["vpn"])
             }
@@ -155,7 +155,7 @@ SettingsPage {
                 label: qsTr("Add %1 connection").arg(group.modelData.name)
                 sublabel: qsTr("From a %1 file").arg(group.modelData.file)
                 glyph: "\u{F0220}"
-                text: qsTr("Import…")
+                text: qsTr("Import")
                 busy: backend.busy.indexOf("vpn.import") >= 0 && page.importingKind === group.modelData.id
                 onClicked: {
                     page.importingKind = group.modelData.id

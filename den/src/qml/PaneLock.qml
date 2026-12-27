@@ -74,7 +74,7 @@ SettingsPage {
         ButtonRow {
             visible: savers.all.some(s => s.git)
             label: qsTr("Update the ones you added")
-            text: qsTr("Update…")
+            text: qsTr("Update")
             onClicked: backend.act("launch", ["screensaversUpdate"], ["screensavers"])
         }
     }

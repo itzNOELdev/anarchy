@@ -108,7 +108,8 @@ ColumnLayout {
 
     Text {
         visible: group.footer.length > 0 && group.expanded
-        text: group.footer
+        text: footerDots.text
+        BusyDots { id: footerDots; message: group.footer }
         horizontalAlignment: Text.AlignLeft
         color: ui.muted2
         font.family: ui.font

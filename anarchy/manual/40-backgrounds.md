@@ -6,7 +6,7 @@ Every theme ships with its own set of backgrounds. Press `Super + Ctrl + W` to p
 
 Extra backgrounds are kept per theme, so one you add shows up only with the theme you added it to. To add one:
 
-1. Open Settings, go to _Wallpaper_, and choose _Add Pictures…_.
+1. Open Settings, go to _Wallpaper_, and choose _Add Pictures_.
 2. Pick your background.
 3. Press `Super + Ctrl + W`, and it's included in the choices.
 

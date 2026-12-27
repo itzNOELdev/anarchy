@@ -76,7 +76,7 @@ SettingsPage {
                     onClicked: backend.act("ethernet.dhcp", [modelData.device], ["ethernet"])
                 }
                 DenButton {
-                    text: qsTr("Static IP…")
+                    text: qsTr("Static IP")
                     enabled: !page.working
                     onClicked: {
                         staticDialog.target = modelData.device
@@ -127,7 +127,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Internet speed")
             glyph: "\u{F04C5}"
-            text: qsTr("Test…")
+            text: qsTr("Test")
             onClicked: backend.act("summon", ["anarchy.speedtest"])
         }
     }

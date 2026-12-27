@@ -110,7 +110,7 @@ SettingsPage {
 
             ButtonRow {
                 label: qsTr("Add another %1 account").arg(provGroup.modelData.name || provGroup.modelData.provider)
-                text: qsTr("Sign In…")
+                text: qsTr("Sign In")
                 onClicked: backend.act("agent.accountAdd", [provGroup.modelData.provider], ["agentAccounts"])
             }
         }
@@ -122,7 +122,7 @@ SettingsPage {
             label: qsTr("Copy accounts to another Anarchy machine")
             sublabel: qsTr("Transfer signed-in agent subscriptions over SSH")
             glyph: "\u{F04E6}"
-            text: qsTr("Copy…")
+            text: qsTr("Copy")
             onClicked: copyDialog.open()
         }
     }
@@ -135,7 +135,7 @@ SettingsPage {
             label: "AGENTS.md"
             sublabel: page.info.instructionsExists ? qsTr("Global instructions for every coding agent") : qsTr("Not created yet")
             glyph: "\u{F0219}"
-            text: qsTr("Edit…")
+            text: qsTr("Edit")
             onClicked: backend.act("agent.instructionsEdit", [])
         }
         ButtonRow {

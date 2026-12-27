@@ -95,7 +95,8 @@ Item {
                 Text {
                     id: labelText
                     visible: row.label.length > 0
-                    text: row.label
+                    text: labelDots.text
+                    BusyDots { id: labelDots; message: row.label }
                     horizontalAlignment: Text.AlignLeft
                     color: ui.fg
                     font.family: ui.font
@@ -110,7 +111,8 @@ Item {
                 }
                 Text {
                     visible: row.sublabel.length > 0
-                    text: row.sublabel
+                    text: sublabelDots.text
+                    BusyDots { id: sublabelDots; message: row.sublabel }
                     horizontalAlignment: Text.AlignLeft
                     color: ui.muted2
                     font.family: ui.font

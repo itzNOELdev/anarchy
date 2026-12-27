@@ -81,13 +81,13 @@ SettingsPage {
                 readonly property bool inUse: modelData.installed && backend.values["appearance.font"] === modelData.family
                 DenButton {
                     visible: fontRow.modelData.removable
-                    text: qsTr("Remove…")
+                    text: qsTr("Remove")
                     enabled: !fontRow.inUse
                     tooltip: enabled ? "" : qsTr("Switch to another font first")
                     onClicked: page.launch("fontRemove:" + modelData.key)
                 }
                 DenButton {
-                    text: modelData.installed ? qsTr("Use") : qsTr("Install…")
+                    text: modelData.installed ? qsTr("Use") : qsTr("Install")
                     selected: modelData.installed && backend.values["appearance.font"] === modelData.family
                     enabled: !(modelData.installed && backend.values["appearance.font"] === modelData.family)
                     onClicked: modelData.installed ? backend.set("appearance.font", modelData.family)

@@ -132,7 +132,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Voxtype's own settings")
             sublabel: qsTr("More models and languages, and how text is typed")
-            text: qsTr("Open…")
+            text: qsTr("Open")
             onClicked: backend.act("launch", ["voxtypeConfig"])
         }
     }

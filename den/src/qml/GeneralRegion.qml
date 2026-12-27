@@ -52,7 +52,7 @@ SettingsPage {
         }
         ButtonRow {
             label: qsTr("Input methods")
-            text: qsTr("Set Up…")
+            text: qsTr("Set Up")
             onClicked: backend.act("launch", ["inputMethods"])
         }
     }

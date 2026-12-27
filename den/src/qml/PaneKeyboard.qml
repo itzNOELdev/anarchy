@@ -149,7 +149,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Compose sequences")
             sublabel: qsTr("Your own Compose shortcuts, in ~/.XCompose")
-            text: qsTr("Edit…")
+            text: qsTr("Edit")
             onClicked: backend.act("xcompose.edit", [])
         }
         footer: qsTr("The Compose key types characters like é and ß from short sequences: Compose, then e and '.")
@@ -212,7 +212,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Input methods")
             sublabel: qsTr("Type Chinese, Japanese, or Korean")
-            text: qsTr("Set Up…")
+            text: qsTr("Set Up")
             onClicked: backend.act("launch", ["inputMethods"])
         }
     }

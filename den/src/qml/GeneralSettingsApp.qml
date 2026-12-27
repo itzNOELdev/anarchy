@@ -34,7 +34,7 @@ SettingsPage {
         }
         ButtonRow {
             label: qsTr("A keyboard shortcut for Settings")
-            text: qsTr("Choose Keys…")
+            text: qsTr("Choose Keys")
             onClicked: win.openSub("KeyboardShortcuts", qsTr("Keyboard Shortcuts"), { preset: "settings" })
         }
     }
@@ -44,13 +44,13 @@ SettingsPage {
         footer: qsTr("Exports your settings, shortcuts, login items, and window rules to a file. Things that belong to this machine, like its name, time zone, and sound devices, stay behind.")
         ButtonRow {
             label: qsTr("Save your settings to a file")
-            text: qsTr("Export…")
+            text: qsTr("Export")
             busy: backend.busy.indexOf("settings.export") >= 0
             onClicked: backend.act("settings.export", [])
         }
         ButtonRow {
             label: qsTr("Apply settings from a file")
-            text: qsTr("Import…")
+            text: qsTr("Import")
             busy: backend.busy.indexOf("settings.import") >= 0
             onClicked: backend.act("settings.import", [], ["managed"], "general")
         }
@@ -77,7 +77,7 @@ SettingsPage {
         ButtonRow {
             visible: page.changes.length > 1
             label: qsTr("Reset everything above")
-            text: qsTr("Reset All…")
+            text: qsTr("Reset All")
             onClicked: resetAll.open()
         }
     }

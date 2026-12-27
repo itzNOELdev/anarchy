@@ -146,7 +146,7 @@ SettingsPage {
         }
         DenButton {
             visible: !irow.loose && irow.update.status === "available"
-            text: qsTr("Update…")
+            text: qsTr("Update")
             highlighted: true
             anchors.verticalCenter: parent.verticalCenter
             onClicked: {
@@ -163,7 +163,7 @@ SettingsPage {
         }
         DenButton {
             visible: !irow.loose
-            text: qsTr("Remove…")
+            text: qsTr("Remove")
             bordered: false
             anchors.verticalCenter: parent.verticalCenter
             onClicked: {
@@ -211,13 +211,13 @@ SettingsPage {
         }
         DenButton {
             visible: arow.canInstall
-            text: qsTr("Install…")
+            text: qsTr("Install")
             anchors.verticalCenter: parent.verticalCenter
             onClicked: page.run(arow.item.installId)
         }
         DenButton {
             visible: arow.canRemove
-            text: qsTr("Remove…")
+            text: qsTr("Remove")
             bordered: false
             anchors.verticalCenter: parent.verticalCenter
             onClicked: { removeDialog.item = arow.item; removeDialog.open() }
@@ -280,7 +280,7 @@ SettingsPage {
                    : qsTr("Add an AppImage, or look for updates")
             glyph: "\u{F0D9C}"
             DenButton {
-                text: qsTr("Add AppImage…")
+                text: qsTr("Add AppImage")
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: backend.act("appimage.add", [], ["appimages"])
             }

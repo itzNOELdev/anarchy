@@ -125,7 +125,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Join a hidden network")
             sublabel: qsTr("Networks that don't broadcast their name never show up in a scan")
-            text: qsTr("Join Other…")
+            text: qsTr("Join Other")
             busy: backend.busy.indexOf("wifi.connectHidden") >= 0
             onClicked: hiddenDialog.open()
         }
@@ -165,7 +165,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Internet speed")
             glyph: "\u{F04C5}"
-            text: qsTr("Test…")
+            text: qsTr("Test")
             onClicked: backend.act("summon", ["anarchy.speedtest"])
         }
     }

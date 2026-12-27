@@ -53,7 +53,7 @@ SettingsPage {
                 required property var modelData
                 label: modelData.label
                 sublabel: modelData.detail
-                text: qsTr("Open…")
+                text: qsTr("Open")
                 onClicked: backend.act("edit", [modelData.file])
             }
         }
@@ -76,7 +76,7 @@ SettingsPage {
                 visible: modelData.show
                 label: modelData.label
                 sublabel: modelData.detail
-                text: qsTr("Reset…")
+                text: qsTr("Reset")
                 onClicked: { reset.item = modelData; reset.open() }
             }
         }
@@ -88,7 +88,7 @@ SettingsPage {
             label: qsTr("Hardware check")
             sublabel: qsTr("Check Wi-Fi, Bluetooth, audio, display, touchpad, graphics, and battery")
             glyph: "\u{F079B}"
-            text: qsTr("Run Check…")
+            text: qsTr("Run Check")
             onClicked: backend.act("launch", ["rollcall"])
         }
         ButtonRow {
@@ -96,7 +96,7 @@ SettingsPage {
             label: qsTr("Reboot to BIOS")
             sublabel: qsTr("Restart into the UEFI firmware setup")
             glyph: "\u{F061A}"
-            text: qsTr("Reboot…")
+            text: qsTr("Reboot")
             onClicked: firmwareDialog.open()
         }
     }

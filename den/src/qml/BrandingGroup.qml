@@ -49,11 +49,11 @@ SettingsGroup {
     SettingRow {
         label: ""
         DenButton {
-            text: qsTr("Edit Text…")
+            text: qsTr("Edit Text")
             onClicked: backend.act("branding.edit", [group.which])
         }
         DenButton {
-            text: qsTr("From a Picture…")
+            text: qsTr("From a Picture")
             onClicked: backend.act("branding.image", [group.which])
         }
         DenButton {

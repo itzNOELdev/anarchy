@@ -51,7 +51,7 @@ SettingsPage {
                         Accessible.checked: checked
                     }
                     DenButton {
-                        text: qsTr("Open…")
+                        text: qsTr("Open")
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: backend.act("hook.edit", [hookGroup.modelData.type, hrow.modelData.name])
                     }
@@ -68,7 +68,7 @@ SettingsPage {
             }
             ButtonRow {
                 label: ""
-                text: qsTr("Add a Script…")
+                text: qsTr("Add a Script")
                 enabled: !page.working
                 onClicked: backend.act("hook.add", [hookGroup.modelData.type], ["hooks"])
             }

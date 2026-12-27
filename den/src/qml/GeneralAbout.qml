@@ -82,7 +82,7 @@ SettingsPage {
             visible: page.about.hasWindowsKey === true
             label: qsTr("Windows product key")
             sublabel: qsTr("OEM key stored in this computer's firmware")
-            text: qsTr("Show Key…")
+            text: qsTr("Show Key")
             onClicked: backend.act("windows.key", [])
         }
         ButtonRow {

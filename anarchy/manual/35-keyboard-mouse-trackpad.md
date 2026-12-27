@@ -102,7 +102,7 @@ These languages are typed through an input method: you type sounds or strokes on
 
 ### Setting it up
 
-Add or remove input methods in Settings, with _Set Up…_ beside _Input methods_ under _Keyboard_:
+Add or remove input methods in Settings, with _Set Up_ beside _Input methods_ under _Keyboard_:
 
 | Language | Input method |
 | --- | --- |

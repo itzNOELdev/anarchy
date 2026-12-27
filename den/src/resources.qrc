@@ -8,6 +8,7 @@
         <file alias="qml/AppearanceIcons.qml">qml/AppearanceIcons.qml</file>
         <file alias="qml/AppearanceThemes.qml">qml/AppearanceThemes.qml</file>
         <file alias="qml/BrandingGroup.qml">qml/BrandingGroup.qml</file>
+        <file alias="qml/BusyDots.qml">qml/BusyDots.qml</file>
         <file alias="qml/ButtonRow.qml">qml/ButtonRow.qml</file>
         <file alias="qml/ChoiceBox.qml">qml/ChoiceBox.qml</file>
         <file alias="qml/ChoiceRow.qml">qml/ChoiceRow.qml</file>

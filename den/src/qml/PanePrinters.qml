@@ -61,7 +61,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Add a printer, or change one's options")
             sublabel: qsTr("Opens the CUPS page in your browser")
-            text: qsTr("Open CUPS…")
+            text: qsTr("Open CUPS")
             onClicked: backend.act("printer.open", [])
         }
     }

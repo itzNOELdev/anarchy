@@ -262,7 +262,8 @@ ScrollView {
             Spinner { running: page.loading }
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Loading…")
+                text: loadingDots.text
+                BusyDots { id: loadingDots; message: qsTr("Loading…") }
                 horizontalAlignment: Text.AlignLeft
                 color: ui.muted
                 font.family: ui.font
@@ -284,7 +285,7 @@ ScrollView {
             glyph: "\u{F0DC9}"
             label: modelData.name
             sublabel: modelData.path
-            text: qsTr("Open…")
+            text: qsTr("Open")
             onClicked: backend.act("edit", [modelData.key])
           }
         }
@@ -297,7 +298,7 @@ ScrollView {
           label: qsTr("Restore Anarchy's defaults")
           sublabel: qsTr("Puts this page's settings back the way Anarchy ships them")
           glyph: "\u{F099B}"
-          text: qsTr("Restore Defaults…")
+          text: qsTr("Restore Defaults")
           onClicked: { backend.load("defaults:" + page.resetPane); restoreDialog.open() }
         }
       }
@@ -320,9 +321,13 @@ ScrollView {
         }
         Text {
             Layout.fillWidth: true
-            text: restoreDialog.loading ? qsTr("Checking…")
-                  : restoreDialog.changes.length === 0 ? qsTr("Everything here is already as Anarchy ships it.")
-                  : qsTr("These change back:")
+            text: restoreDots.text
+            BusyDots {
+                id: restoreDots
+                message: restoreDialog.loading ? qsTr("Checking…")
+                    : restoreDialog.changes.length === 0 ? qsTr("Everything here is already as Anarchy ships it.")
+                    : qsTr("These change back:")
+            }
             horizontalAlignment: Text.AlignLeft
             color: ui.muted
             font.family: ui.font

@@ -147,7 +147,7 @@ SettingsPage {
                 glyph: "\u{F024B}"
                 busy: backend.busy.indexOf(modelData.setting) >= 0 || backend.busy.indexOf("folder.choose") >= 0
                 DenButton {
-                    text: qsTr("Choose…")
+                    text: qsTr("Choose")
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: backend.act("folder.choose", [folderRow.modelData.setting], [], "general")
                 }

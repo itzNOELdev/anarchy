@@ -38,7 +38,7 @@ SettingsPage {
         sublabel: page.status(on)
         tint: on ? ui.accent : ui.fg
         DenButton {
-            text: srow.on ? qsTr("Remove…") : qsTr("Set Up…")
+            text: srow.on ? qsTr("Remove") : qsTr("Set Up")
             bordered: !srow.on
             visible: srow.on ? srow.remove.length > 0 : srow.setup.length > 0
             onClicked: backend.act("launch", [srow.on ? srow.remove : srow.setup], ["security"])
@@ -52,14 +52,14 @@ SettingsPage {
             label: qsTr("Login password")
             sublabel: qsTr("Also updates the system disk password when the drive is encrypted")
             glyph: "\u{F0306}"
-            text: qsTr("Change…")
+            text: qsTr("Change")
             onClicked: backend.act("launch", ["password"])
         }
         ButtonRow {
             label: qsTr("Disk encryption password")
             sublabel: qsTr("Asked for when the computer starts")
             glyph: "\u{F02CA}"
-            text: qsTr("Change…")
+            text: qsTr("Change")
             onClicked: backend.act("launch", ["drivePassword"])
         }
     }
@@ -96,12 +96,12 @@ SettingsPage {
             tint: page.driveUnlocks ? ui.accent : ui.fg
             DenButton {
                 visible: page.driveUnlocks
-                text: qsTr("Remove…")
+                text: qsTr("Remove")
                 bordered: false
                 onClicked: backend.act("launch", ["tpmUnlockOff"], ["security"])
             }
             DenButton {
-                text: page.driveUnlocks ? qsTr("Change…") : qsTr("Set Up…")
+                text: page.driveUnlocks ? qsTr("Change") : qsTr("Set Up")
                 onClicked: backend.act("launch", ["tpmUnlock"], ["security"])
             }
         }
@@ -171,7 +171,7 @@ SettingsPage {
             glyph: "\u{F0306}"
             tint: ui.accent
             DenButton {
-                text: qsTr("Switch to TPM…")
+                text: qsTr("Switch to TPM")
                 onClicked: backend.act("launch", ["sshSwitchTpm"], ["security", "hardware"])
             }
         }
@@ -190,7 +190,7 @@ SettingsPage {
             label: qsTr("Publish SSH key to GitHub")
             sublabel: qsTr("Create this computer's TPM SSH key and add it to GitHub")
             glyph: "\u{F0309}"
-            text: qsTr("Publish…")
+            text: qsTr("Publish")
             onClicked: backend.act("launch", ["sshPublish"])
         }
         ButtonRow {
@@ -198,7 +198,7 @@ SettingsPage {
             label: qsTr("Revoke SSH key on GitHub")
             sublabel: qsTr("Remove this or a lost computer's SSH key from GitHub")
             glyph: "\u{F030A}"
-            text: qsTr("Revoke…")
+            text: qsTr("Revoke")
             onClicked: backend.act("launch", ["sshRevoke"])
         }
         ButtonRow {
@@ -206,7 +206,7 @@ SettingsPage {
             label: qsTr("Sync SSH keys from GitHub")
             sublabel: qsTr("Allow SSH keys from your GitHub account to sign in here")
             glyph: "\u{F04E6}"
-            text: qsTr("Sync…")
+            text: qsTr("Sync")
             onClicked: backend.act("launch", ["sshSync"])
         }
     }
@@ -270,7 +270,7 @@ SettingsPage {
         }
         ButtonRow {
             label: qsTr("GitHub")
-            text: qsTr("Sign In…")
+            text: qsTr("Sign In")
             onClicked: backend.act("launch", ["gitSetup"])
         }
     }

@@ -70,7 +70,7 @@ SettingsPage {
                                    : qsTr("The GitHub command (gh) isn't installed")
             glyph: "\u{F02A4}"
             tint: ui.urgent
-            text: qsTr("Sign In…")
+            text: qsTr("Sign In")
             enabled: !!page.sync.gh
             onClicked: backend.act("launch", ["githubLogin"])
         }
@@ -122,7 +122,7 @@ SettingsPage {
             tint: page.sync.pending ? ui.accent : ui.fg
             busy: page.working || page.busy("sync.check")
             DenButton {
-                text: page.sync.pending ? qsTr("Review & Apply…") : qsTr("Apply…")
+                text: page.sync.pending ? qsTr("Review & Apply") : qsTr("Apply")
                 highlighted: !!page.sync.pending
                 bordered: !!page.sync.pending
                 enabled: !page.working
@@ -169,7 +169,7 @@ SettingsPage {
         }
         ButtonRow {
             label: page.sync.pending ? qsTr("Replace what's there with this computer's") : qsTr("Upload this computer's settings now")
-            text: page.sync.pending ? qsTr("Upload Anyway…") : qsTr("Upload Now")
+            text: page.sync.pending ? qsTr("Upload Anyway") : qsTr("Upload Now")
             busy: page.busy("sync.upload")
             enabled: !page.working
             onClicked: page.sync.pending ? forceDialog.open() : backend.act("sync.upload", [""], ["sync"])
@@ -226,7 +226,7 @@ SettingsPage {
         }
         ButtonRow {
             label: page.dotfiles.length === 0 ? qsTr("Sync config files of your own, like ~/.config/nvim") : ""
-            text: qsTr("Add File or Folder…")
+            text: qsTr("Add File or Folder")
             busy: page.busy("sync.dotfile.add")
             onClicked: backend.act("sync.dotfile.add", [], ["sync"])
         }
@@ -243,7 +243,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Stop syncing this computer")
             sublabel: qsTr("The repository stays as it is")
-            text: qsTr("Disconnect…")
+            text: qsTr("Disconnect")
             enabled: !page.working
             onClicked: disconnectDialog.open()
         }
@@ -269,7 +269,8 @@ SettingsPage {
             spacing: ui.s(8)
             Spinner {}
             Text {
-                text: qsTr("Looking at what's different…")
+                text: lookingDots.text
+                BusyDots { id: lookingDots; message: qsTr("Looking at what's different…") }
                 color: ui.muted
                 font.family: ui.font
                 font.pixelSize: ui.small

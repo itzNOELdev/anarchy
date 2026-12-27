@@ -216,7 +216,7 @@ SettingsPage {
         // Stays in view while the list is folded.
         leading: ButtonRow {
             label: page.custom.length === 0 ? qsTr("Add your own commands and submenus to the menu") : ""
-            text: qsTr("Add Item…")
+            text: qsTr("Add Item")
             highlighted: true
             onClicked: itemDialog.openFor(null)
         }
@@ -314,7 +314,7 @@ SettingsPage {
             label: qsTr("Restore the default menu")
             sublabel: qsTr("Shows every hidden item again; your own entries stay")
             glyph: "\u{F006F}"
-            text: qsTr("Restore Default…")
+            text: qsTr("Restore Default")
             enabled: page.items.some(i => i.hidden) && !page.working
             onClicked: restoreDialog.open()
         }

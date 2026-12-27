@@ -64,7 +64,7 @@ SettingsPage {
                     onClicked: backend.act("background.next", [], ["backgrounds"])
                 }
                 DenButton {
-                    text: qsTr("Add Pictures…")
+                    text: qsTr("Add Pictures")
                     onClicked: backend.act("wallpaper.add", [], ["backgrounds"])
                 }
                 DenButton {

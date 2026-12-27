@@ -67,7 +67,7 @@ SettingsPage {
         ButtonRow {
             label: qsTr("Battery usage test")
             sublabel: qsTr("Measures heavy load, light load, and sleep power draw in a terminal")
-            text: qsTr("Run Test…")
+            text: qsTr("Run Test")
             onClicked: backend.act("launch", ["batteryUsage"])
         }
     }
