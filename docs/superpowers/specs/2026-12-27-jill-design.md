@@ -117,7 +117,7 @@ Who she is, her rules, how to speak, and the basics the user has told her are al
 
 ## The screen, the mouse and the keyboard
 
-Both are separate switches, off at first. An agent is not given the tools of a switch that is off. Looking is one screenshot at a time, only when a request needs it, and the card says so while it happens. While she has the mouse a border shows, and moving the mouse or pressing Esc takes control back at once.
+Both are separate switches, off at first. An agent is not given the tools of a switch that is off. Looking is one screenshot at a time, only when a request needs it, and the card says so while it happens. While she has the mouse a border shows, and moving the mouse or pressing Esc takes control back at once. Her card lets go of the keyboard meanwhile, and the shell tells the helper which parts of its panels can be clicked, so she never clicks her own card or a notification.
 
 Screenshots are in the screen's real pixels and the pointer moves in scaled ones, so positions are converted by the monitor's scale.
 
@@ -156,7 +156,7 @@ Voice recordings and screenshots are deleted after use. Undo copies have a size 
 | Approve by voice | On |
 | When to ask | Major actions, with stricter and looser choices |
 | Answer aloud (when talked to, always, never) and the voice: Hazel, Ivy, Juniper, Willow or Olive | When talked to, once the voice is downloaded; Willow |
-| "Hey Jill" (at most 50 MB of memory while listening, nothing when off; LiveKit WakeWord trained once by us with its standard recipe, which measured 36 MB and 1.5% of a core, with Hark as the fallback) | Off |
+| "Hey Jill" (at most 50 MB of memory while listening, nothing when off; LiveKit WakeWord trained once by us with its standard recipe, which measures 43 MB, 0.17% of a core in a quiet room and 1% in constant noise) | Off |
 | See my screen | Off |
 | Use my mouse and keyboard | Off |
 | Memory, and asking before saving her ideas | On, on |
@@ -174,8 +174,9 @@ The memory page also searches, filters, deletes by item, date or agent, shows th
 - Undo covers file changes, the Trash and settings, not sent messages, payments or permanent deletions.
 - An agent that runs commands does so as the user, so file permissions cannot keep it out of her folder. The helper refuses commands that name it.
 - Screen reading is English only at first.
-- The trained "Hey Jill" heard one person's five tries out of five at a score of 0.5, and four at 0.7. In 8 hours of recorded speech and music it woke 6 times at 0.5 and never at 0.7; those recordings may overlap with its training, so real use can be worse. It is unreliable while someone else talks nearly as loudly (none of five). The starting score is about 0.65, to be settled with several people's voices.
-- With echo cancelling, her own voice from the speakers was removed completely and the user's "stop" came through, but the light speech model wrote it as "star". So the pause reacts to speech, not to the word. A cough or another person can pause her too. Tested with one voice.
+- A one-off job whose time passes while Jill is off is skipped, and a repeating one missed while the PC is off waits for its next time.
+- The trained "Hey Jill" heard one person's five tries out of five at a score of 0.5, and four at 0.7. In 8 hours of recorded speech and music it woke 6 times at 0.5 and never at 0.7; those recordings may overlap with its training, so real use can be worse. It is unreliable while someone else talks nearly as loudly (none of five). She answers from 0.65, and only once the dictation model reads her name in the same sound, since "Hey Joe" scores as high as "Hey Jill". Ten made-up voices scored 0.81 to 0.96 in 29 of 30 tries and 0.63 in one; the score is still to be settled with several people's voices.
+- With echo cancelling, her own voice from the speakers was removed completely and the user's "stop" came through, but the light speech model wrote it as "star". So the pause reacts to speech, not to the word, and while she is only talking, "no" and the words "stop" is mistaken for stop her too. A cough or another person can pause her too. Tested with one voice.
 
 Speech recognition, screen reading, her voice, memory and history stay on this PC. The request as text, and whatever a task reads, go to the agent's company, except with Ollama. Clearing her data does not clear their copies or the agent's own logs, and the settings page says so.
 
