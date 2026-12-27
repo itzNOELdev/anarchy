@@ -1,4 +1,4 @@
-"""Render a cursor set as a freedesktop Xcursor theme."""
+"""Render a cursor set as a freedesktop Xcursor theme, with its drawings beside it for Hyprland."""
 
 import hashlib
 import io
@@ -10,6 +10,7 @@ import struct
 import subprocess
 import tempfile
 import tomllib
+import zipfile
 import xml.etree.ElementTree as ET
 
 import cairo
@@ -121,7 +122,7 @@ def drawing(raw, colors):
     require(re.fullmatch(r"rotate\([0-9]{1,3} 12 12\)", attrs.get("transform", "rotate(0 12 12)")), "Invalid rotation")
     require(attrs.get("shape-rendering", "crispEdges") == "crispEdges", "Invalid shape rendering")
     ET.SubElement(out, "path", attrs, **{"stroke-linejoin":"round", "stroke-linecap":"round"})
-  return Rsvg.Handle.new_from_data(ET.tostring(out))
+  return ET.tostring(out)
 
 def sources(folder, colors):
   require(not folder.is_symlink() and folder.is_dir(), "Missing or linked cursor set")
@@ -155,7 +156,8 @@ def sources(folder, colors):
   require(not files, "Unexpected cursor files")
   return frames, "Anarchy-" + digest.hexdigest()[:20]
 
-def raster(handle, size):
+def raster(svg, size):
+  handle = Rsvg.Handle.new_from_data(svg)
   surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, size, size)
   ctx = cairo.Context(surface)
   ctx.scale(size/24, size/24)
@@ -181,6 +183,21 @@ def encode(x, y, delay, images, colors):
       data.extend(raster(image, size))
   return header + data
 
+# The same drawings as SVG, in the format Hyprland reads first: it draws each
+# one at the exact size a monitor's scale asks for, and perk at any size.
+# Everything else reads the Xcursor files.
+def scalable(stage, name, frames, colors):
+  shapes = stage / "hyprcursors"
+  shapes.mkdir()
+  for shape, (x, y, delay, images) in frames.items():
+    meta = [f"hotspot_x = {x/24:.4f}", f"hotspot_y = {y/24:.4f}", *(f"define_override = {alias}" for alias in ALIASES[shape].split()),
+            *(f"define_size = 0, {i}.svg, {delay}" for i in range(len(images)))]
+    with zipfile.ZipFile(shapes / (shape+".hlc"), "w", zipfile.ZIP_DEFLATED) as file:
+      file.writestr(f"{shape}/meta.hl", "\n".join(meta)+"\n")
+      for i, raw in enumerate(images):
+        file.writestr(f"{shape}/{i}.svg", drawing(raw, colors))
+  (stage / "manifest.hl").write_text(f"name = {name}\ncursors_directory = hyprcursors\n")
+
 def render(folder, colors):
   frames, name = sources(folder, colors)
   target = ICONS / name
@@ -202,6 +219,10 @@ def render(folder, colors):
             path.symlink_to("default")
         for alias in aliases.split():
           (dest / alias).symlink_to(shape)
+      # Hyprland shows the arrow for a shape missing here, where the Xcursor files
+      # have Adwaita's, so only a set that draws them all gets this.
+      if frames.keys() == ALIASES.keys():
+        scalable(stage, name, frames, colors)
       (stage / "index.theme").write_text(f"[Icon Theme]\nName={name}\nInherits=Adwaita\n")
       (stage / ".anarchy-cursor").touch()
       stage.rename(target)

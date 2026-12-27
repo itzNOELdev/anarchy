@@ -473,6 +473,8 @@ The choice in `~/.local/state/anarchy/current/cursors.name` and the rendered nam
 
 The renderer writes premultiplied XCursor images at 24, 32, 48, 64 and 96 px under `$XDG_DATA_HOME/icons` (normally `~/.local/share/icons`). A digest of the renderer, resolved colors, metadata and drawings names the finished directory, so clients that cache by theme name see a new name on recolor. Publication is a single directory rename. The last 16 renders are kept.
 
+A set that draws every shape, as Kite does, is also written into the same directory in Hyprland's own cursor format, as SVG. Hyprland uses it for the shapes it draws itself, which stay sharp at any size; apps that load their own cursors use the XCursor images.
+
 Hyprland reads the rendered name at login. Live application uses `hyprctl setcursor` and `hl.env`, GNOME interface cursor settings, D-Bus and systemd activation variables, and XWayland resources when `xrdb` is available. The launcher rereads the name for new processes, including Qt clients. When Flatpak is installed, a per-user override sets the cursor theme and size and supplies a search path through the existing read-only host icon mounts unless one is already configured. No additional filesystem permission is needed. Flatpak doesn't mount `~/.icons`, so an app without home access shows its fallback cursor for a theme that lives only there; move the theme to `~/.local/share/icons` to cover those apps. Already-running clients that cache images or inherited environment variables may need a relaunch.
 
 ## App icons
