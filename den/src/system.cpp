@@ -89,6 +89,13 @@ void Store::buildSystem() {
     }
     {
         Setting s;
+        s.id = "jill.wake"; s.pane = "jill"; s.type = "bool"; s.label = "Answer to Hey Jill";
+        s.read = [this] { return QVariant(run("systemctl", {"--user", "is-enabled", "--quiet", "anarchy-jill-wake.service"}).ok()); };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-toggle-jill-wake", {v.toBool() ? "on" : "off"}, 15000); };
+        add(s);
+    }
+    {
+        Setting s;
         s.id = "jill.voice"; s.pane = "jill"; s.type = "choice"; s.label = "Jill's voice";
         s.choices = asVariants(jillVoices);
         s.read = [this] { return QVariant(output("anarchy-jill-voice", {})); };

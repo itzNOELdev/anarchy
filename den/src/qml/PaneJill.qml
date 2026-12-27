@@ -150,6 +150,15 @@ SettingsPage {
     }
 
     SettingsGroup {
+        title: qsTr("Hey Jill")
+        ToggleRow {
+            setting: "jill.wake"
+            label: qsTr("Answer to “Hey Jill”")
+            sublabel: qsTr("Keeps the microphone on while Jill is on. What it hears never leaves this computer, and she doesn't answer while the screen is locked.")
+        }
+    }
+
+    SettingsGroup {
         title: qsTr("Privacy")
         ToggleRow {
             setting: "jill.screen"
