@@ -416,7 +416,7 @@ fn change_file(hub: &Hub, why: &str, path: &str, new: impl FnOnce(Option<&str>) 
     if old.as_deref() == Some(&new) {
         return Ok("The file already says that; nothing changed.".into());
     }
-    let what = format!("{}\n{}", path.display(), difference(old.as_deref(), &new));
+    let what = format!("{}\n{}", path.display(), difference(old.as_deref(), &new).trim_end());
     let step = hub.permit(Ask {
         level: rules::change(&path),
         title: if old.is_some() { "Change this file?" } else { "Make this file?" },
