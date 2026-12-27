@@ -36,6 +36,8 @@ Item {
   property var earlier: []
   // The agents she can think with and their models, once they were asked for.
   property var minds: ({ agents: [] })
+  property string mindsWere: ""
+  property var chats: []
 
   // Her socket is not there, or her helper cannot be started.
   property bool off: false
@@ -79,7 +81,7 @@ Item {
   }
 
   function focusCard() {
-    if (picker.engaged) return
+    if (picker.engaged || past.engaged) return
     if (root.mood === "hello" || root.finished) input.forceActiveFocus()
     else keys.forceActiveFocus()
   }
@@ -100,12 +102,20 @@ Item {
     if (root.question) root.send({ type: "answer", id: root.question.id, choice: choice })
   }
 
-  // The list needs the larger card to open in.
+  // The list needs the larger card to open in, and that to have opened.
+  property bool picking: false
   function pickMind() {
     if (root.off) return
-    root.expanded = true
     root.send({ type: "minds" })
-    Qt.callLater(picker.open)
+    root.expanded = true
+    root.picking = true
+    if (card.grown === 1) openPicker()
+  }
+
+  function openPicker() {
+    if (!root.picking) return
+    root.picking = false
+    picker.open()
   }
 
   function resize() {
@@ -186,7 +196,14 @@ Item {
           var message = JSON.parse(line)
           if (message.type === "view") root.view = message
           else if (message.type === "earlier") root.earlier = message.turns
-          else if (message.type === "minds") root.minds = message
+          else if (message.type === "minds") {
+            // Only what is new, or an open list would be built again under the user.
+            if (line !== root.mindsWere) root.minds = message
+            root.mindsWere = line
+          } else if (message.type === "chats") {
+            root.chats = message.chats
+            past.open()
+          }
           else if (message.type === "pick") root.pickMind()
         } catch (error) {
           console.warn("jill: unreadable message from the helper")
@@ -274,6 +291,7 @@ Item {
       expanded: root.expanded
       small: panel.small
       large: panel.large
+      onGrownChanged: if (grown === 1) root.openPicker()
       anchors.fill: parent
 
       // Her circle comes first, and then she pushes the sheet out of it.
@@ -544,6 +562,8 @@ Item {
             readonly property bool roomy: root.expanded && input.visible
             readonly property real inset: Style.space(root.expanded ? 9 : 6)
             readonly property real tile: Style.space(root.expanded ? 30 : 28)
+            readonly property real listBottom: height - inset - tile - Style.space(6)
+            readonly property real listHeight: Math.min(Style.space(330), y + listBottom)
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -580,13 +600,16 @@ Item {
               visible: root.question !== null
               x: foot.inset
               y: foot.inset
-              spacing: Style.space(4)
+              spacing: Style.space(root.expanded ? 6 : 4)
               Repeater {
+                id: answers
                 model: root.question ? root.question.choices : []
                 BoxButton {
                   required property var modelData
                   required property int index
                   solid: index === 0
+                  // The box is theirs alone, so they share all of it.
+                  width: (foot.width - foot.inset * 2 - choices.spacing * (answers.count - 1)) / answers.count
                   text: modelData.id === "task" ? I18n.t("jill.allowTask") : modelData.id === "no" ? I18n.t("jill.refuse")
                     : root.question && root.question.choices.length > 2 ? I18n.t("jill.allowStep") : I18n.t("jill.allowOnce")
                   onClicked: root.answer(modelData.id)
@@ -601,7 +624,7 @@ Item {
               anchors.rightMargin: root.off ? 0 : foot.inset
               anchors.bottom: parent.bottom
               anchors.bottomMargin: foot.inset
-              spacing: Style.space(root.expanded ? 10 : 4)
+              spacing: Style.space(root.expanded ? 6 : 4)
 
               Row {
                 id: actions
@@ -618,31 +641,19 @@ Item {
                 }
               }
 
-              // Which agent and model she thinks with.
+              // Which agent and model she thinks with, and how hard.
               BoxButton {
                 id: mind
+                readonly property string effort: root.view.effort ? " · " + picker.effortName(root.view.effort) : ""
                 visible: root.expanded && !root.off
                 enabled: !root.busy
                 hasCursor: picker.engaged
-                text: root.view.mind || I18n.t("jill.chooseMind")
+                text: root.view.mind ? root.view.mind + effort : I18n.t("jill.chooseMind")
                 iconText: picker.logo(root.view.agent)
                 iconFontFamily: "anarchy"
                 iconSize: Style.font.subtitle
                 tooltipText: picker.engaged ? "" : I18n.t("jill.mindHint")
                 onClicked: picker.engaged ? picker.close() : root.pickMind()
-
-                Minds {
-                  id: picker
-                  x: mind.width - width
-                  y: -height - foot.inset - Style.space(6)
-                  width: Style.space(490)
-                  height: Math.min(Style.space(330), foot.y + foot.height - foot.inset * 2 - foot.tile - Style.space(6))
-                  minds: root.minds
-                  foreground: root.foreground
-                  fontFamily: root.fontFamily
-                  onChosen: (agent, model) => root.send({ type: "think", agent: agent, model: model })
-                  onEngagedChanged: if (!engaged) Qt.callLater(root.focusCard)
-                }
               }
 
               // Sends, and stops her while she works.
@@ -671,10 +682,52 @@ Item {
               anchors.bottomMargin: foot.inset
               width: height
               horizontalPadding: 0
-              background: Util.alpha(root.foreground, 0.09)
               iconText: String.fromCodePoint(0xF0415)
               tooltipText: I18n.t("jill.newConversation")
               action: "new"
+            }
+
+            BoxButton {
+              id: older
+              visible: root.expanded && input.visible
+              enabled: !root.busy
+              opacity: enabled ? 1 : 0.4
+              x: fresh.x + fresh.width + Style.space(6)
+              anchors.bottom: parent.bottom
+              anchors.bottomMargin: foot.inset
+              width: height
+              horizontalPadding: 0
+              hasCursor: past.engaged
+              iconText: String.fromCodePoint(0xF02DA)
+              tooltipText: past.engaged ? "" : I18n.t("jill.pastChats")
+              onClicked: past.engaged ? past.close() : root.send({ type: "chats" })
+            }
+
+            // Both lists stand on the buttons and span the words above.
+            Minds {
+              id: picker
+              x: foot.width - width - foot.inset
+              y: foot.listBottom - height
+              width: Math.min(foot.width - foot.inset * 2, Style.space(640))
+              height: foot.listHeight
+              minds: root.minds
+              foreground: root.foreground
+              fontFamily: root.fontFamily
+              onChosen: (agent, model, effort) => root.send({ type: "think", agent: agent, model: model, effort: effort })
+              onEngagedChanged: if (!engaged) Qt.callLater(root.focusCard)
+            }
+            Chats {
+              id: past
+              x: foot.inset
+              y: foot.listBottom - height
+              width: Math.min(foot.width - foot.inset * 2, Style.space(560))
+              height: foot.listHeight
+              chats: root.chats
+              current: root.view.chat || 0
+              foreground: root.foreground
+              fontFamily: root.fontFamily
+              onChosen: chat => root.send({ type: "open", id: chat })
+              onEngagedChanged: if (!engaged) Qt.callLater(root.focusCard)
             }
           }
         }
@@ -682,7 +735,8 @@ Item {
     }
   }
 
-  // The buttons in her box. Only the one that matters most is solid.
+  // The buttons in her box, each in one of its own. Only the one that matters
+  // most is solid.
   component BoxButton: Button {
     property bool solid: false
     focusable: true
@@ -695,7 +749,7 @@ Item {
     accent: solid ? root.foreground : Commons.Color.accent
     foreground: solid ? Commons.Color.menu.background : activeFocus ? Commons.Color.accent : hot ? root.foreground : Util.alpha(root.foreground, 0.75)
     color: solid ? (hot ? Qt.lighter(Commons.Color.accent, 1.15) : Commons.Color.accent)
-      : hot || activeFocus ? Util.alpha(root.foreground, 0.1) : background
+      : Util.alpha(root.foreground, hot || activeFocus ? 0.17 : 0.09)
     borderSpec: activeFocus ? _focusBorderSpec : Border.none()
   }
 
@@ -821,7 +875,7 @@ Item {
   // Moves the keyboard between the buttons on the card.
   function stepButton(by) {
     var row = root.question ? choices : actions
-    var buttons = [...row.children, mind, go, fresh].filter(b => b.visible && b.enabled && b.focusable)
+    var buttons = [...row.children, mind, go, fresh, older].filter(b => b.visible && b.enabled && b.focusable)
     if (!buttons.length) return false
     var at = buttons.findIndex(b => b.activeFocus)
     buttons[at < 0 ? (by > 0 ? 0 : buttons.length - 1) : (at + by + buttons.length) % buttons.length].forceActiveFocus()

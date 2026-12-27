@@ -106,7 +106,9 @@ An agent's own tool is opened for one request like this, as tested with a file-w
 | OpenCode | The helper accepts permission requests of that tool's `kind` |
 | Antigravity, Pi, Ollama | Not offered: the first two use a tool without asking, at least in some places, and Ollama has none |
 
-She starts with the default agent when it is one of these, and otherwise asks the user to pick one. The model's name in the larger card opens the list of installed agents and the models each one says it has. The choice is kept in `~/.config/anarchy/jill.json`, and the new agent is given the conversation so far.
+She starts with the default agent when it is one of these, and otherwise asks the user to pick one. The model's name in the larger card opens the list of installed agents and the models each one says it has. Beside each model are the effort levels the agent reports for it; on Auto, Codex and Antigravity think at low and the others at their own default. The choice is kept in `~/.config/anarchy/jill.json`, and the new agent is given the conversation so far.
+
+The clock button in the larger card lists the past conversations, which can be searched, read again and carried on.
 
 ## What she knows
 
