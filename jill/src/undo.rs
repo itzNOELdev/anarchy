@@ -11,7 +11,7 @@ use std::process::Command;
 /// Everything kept for undoing, together. The oldest tasks go first.
 const LIMIT: u64 = 500 << 20;
 /// A file larger than this is changed without a copy, and the card says so.
-const FILE_LIMIT: u64 = 200 << 20;
+pub const FILE_LIMIT: u64 = 200 << 20;
 
 /// What one task has changed, in order.
 pub struct Undo {
@@ -291,6 +291,15 @@ pub fn trim(root: &Path) {
         }
         total -= size(&dir);
         let _ = fs::remove_dir_all(dir);
+    }
+}
+
+/// Removes all saved undo copies.
+pub fn clear(root: &Path) -> Result<()> {
+    match fs::remove_dir_all(root) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.into()),
     }
 }
 

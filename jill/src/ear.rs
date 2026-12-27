@@ -51,6 +51,8 @@ struct Session {
     finish: AtomicBool,
     /// Closed without using what was said.
     drop: AtomicBool,
+    /// One request was sent in this conversation.
+    one_done: AtomicBool,
 }
 
 #[derive(Default)]
@@ -79,6 +81,7 @@ impl Ear {
                     named: key == Key::Name,
                     finish: AtomicBool::new(false),
                     drop: AtomicBool::new(false),
+                    one_done: AtomicBool::new(false),
                 });
                 *session = Some(new.clone());
                 let (ear, hub) = (self.clone(), hub.clone());
@@ -200,7 +203,7 @@ fn turn(hub: &Hub, mic: &mut Microphone, loud: &mut Loudness, session: &Session,
     let start = Instant::now();
     let mut since = start;
     let mut asked = None;
-    let (mut deaf, mut over_her) = (0u32, false);
+    let (mut deaf, mut over_her, mut saw_busy) = (0u32, false, false);
     hub.hears("listening");
     loop {
         let frame = mic.frame()?;
@@ -249,7 +252,14 @@ fn turn(hub: &Hub, mic: &mut Microphone, loud: &mut Loudness, session: &Session,
                 hub.hold(false);
             }
             if hub.busy() || hers {
+                saw_busy = true;
                 since = Instant::now();
+            } else if session.one_done.load(Ordering::SeqCst) && !crate::minds::keep_listening(&hub.home) {
+                if hub.open_question().is_some() {
+                    since = Instant::now();
+                } else if saw_busy || since.elapsed() >= Duration::from_millis(500) {
+                    return Ok(Turn::Silence);
+                }
             } else if since.elapsed() >= LONELY {
                 return Ok(Turn::Silence);
             }
@@ -297,7 +307,7 @@ fn listen(hub: &Arc<Hub>, session: &Session) -> Result<()> {
             Turn::Said(sound, asked, _) => {
                 drop(mic);
                 hub.hears("reading");
-                if !understand(hub, &text(&sound, "heard.wav")?, asked, false)? {
+                if !understand(hub, &text(&sound, "heard.wav")?, asked, false, &session.one_done)? {
                     return Ok(());
                 }
             }
@@ -315,22 +325,24 @@ fn listen(hub: &Arc<Hub>, session: &Session) -> Result<()> {
         hub.hears("reading");
         if !session.hands_free {
             drop(mic);
-            return understand(hub, &text(&sound, "heard.wav")?, asked, over_her).map(|_| ());
+            return understand(hub, &text(&sound, "heard.wav")?, asked, over_her, &session.one_done).map(|_| ());
         }
         // What is said meanwhile waits in the pipe.
-        if !understand(hub, &text(&sound, "heard.wav")?, asked, over_her)? {
+        if !understand(hub, &text(&sound, "heard.wav")?, asked, over_her, &session.one_done)? {
             return Ok(());
         }
     }
 }
 
 /// Acts on what was said. False ends the conversation.
-fn understand(hub: &Hub, said: &str, asked: Option<u64>, over_her: bool) -> Result<bool> {
+fn understand(hub: &Hub, said: &str, asked: Option<u64>, over_her: bool, one_done: &AtomicBool) -> Result<bool> {
     let echo = over_her && hub.voice().is_some_and(|v| words::echo(said, &v.words()));
     if let Some(question) = hub.open_question() {
+        let allow_voice = crate::minds::approve_aloud(&hub.home);
         match words::reply(said) {
             // Said before she had asked, so it was not about this, or by herself.
             Reply::Yes | Reply::YesToAll if echo || asked != Some(question) => hub.notice("yes-or-no"),
+            Reply::Yes | Reply::YesToAll if !allow_voice => hub.notice("use-button"),
             Reply::Yes => hub.answer(question, "once"),
             Reply::YesToAll => hub.answer(question, "task"),
             Reply::No => hub.answer(question, "no"),
@@ -376,6 +388,7 @@ fn understand(hub: &Hub, said: &str, asked: Option<u64>, over_her: bool) -> Resu
         Heard::Words => {
             hub.notice("");
             hub.hold(false);
+            one_done.store(true, Ordering::SeqCst);
             hub.ask(said.to_owned(), true);
         }
     }

@@ -6,6 +6,7 @@ use crate::tools;
 use crate::undo;
 use anyhow::{Context, Result, bail};
 use rusqlite::{OptionalExtension, params};
+use serde_json::{Value, json};
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -44,6 +45,24 @@ pub struct Job {
     pub last_result: Option<String>,
     pub agent: String,
     pub model: String,
+}
+
+impl Job {
+    pub fn to_json(&self) -> Value {
+        json!({
+            "id": self.id,
+            "title": self.title,
+            "request": self.request,
+            "when": in_words(&self.calendar),
+            "once": self.once,
+            "created": self.created,
+            "paused": self.paused,
+            "last_run": self.last_run,
+            "last_result": self.last_result,
+            "agent": self.agent,
+            "model": self.model,
+        })
+    }
 }
 
 /// The parsed result of validating a time or calendar string with systemd.
@@ -108,11 +127,30 @@ pub fn service_unit(id: &str) -> String {
     )
 }
 
+/// The usual schedules as people say them, and any other as systemd does.
+pub fn in_words(calendar: &str) -> String {
+    let parts: Vec<&str> = calendar.split(' ').collect();
+    let (days, date, time) = match parts[..] {
+        [days, date, time] => (days, date, time),
+        [date, time] => ("", date, time),
+        _ => return calendar.into(),
+    };
+    let Some(time) = time.strip_suffix(":00") else { return calendar.into() };
+    match (days, date) {
+        ("", "*-*-*") if time == "*:00" => "Every hour".into(),
+        _ if time.contains(['*', '/', ',', '.']) => calendar.into(),
+        ("", "*-*-*") => format!("Every day at {time}"),
+        (days, "*-*-*") => format!("Every {} at {time}", days.replace("..", " to ").replace(',', ", ")),
+        ("", date) if !date.contains(['*', '/', ',', '.']) => format!("{date} at {time}"),
+        _ => calendar.into(),
+    }
+}
+
 pub fn describe_when(schedule: &Schedule) -> String {
     if schedule.once {
         format!("Once at {}", schedule.next)
     } else {
-        format!("{} (next: {})", schedule.calendar, schedule.next)
+        format!("{} (next: {})", in_words(&schedule.calendar), schedule.next)
     }
 }
 
@@ -298,6 +336,13 @@ impl Schedules {
         Ok(Self { db: store::open(&root.join("schedules.db"), SCHEMA)? })
     }
 
+    pub fn open_existing(root: &Path) -> Result<Option<Self>> {
+        if !root.join("schedules.db").exists() {
+            return Ok(None);
+        }
+        Self::open(root).map(Some)
+    }
+
     pub fn list(&self) -> Result<Vec<Job>> {
         let mut read = self.db.prepare(
             "SELECT id, title, request, calendar, once, created, paused, last_run, last_result, agent, model FROM jobs ORDER BY created, id",
@@ -394,7 +439,6 @@ impl Schedules {
         Ok(job)
     }
 
-    #[allow(dead_code)]
     pub fn set_paused(&self, id: &str, paused: bool) -> Result<()> {
         if !valid_id(id) {
             bail!("That is not a valid job id.");
@@ -485,6 +529,20 @@ Normalized form: 2030-05-01 14:30:00
         assert!(parse_calendar(injected).is_err());
         assert!(validate_when("daily\nExecStart=evil").is_err());
         assert!(validate_when("--help").is_err());
+    }
+
+    #[test]
+    fn schedules_are_said_plainly() {
+        for (calendar, words) in [
+            ("*-*-* 09:00:00", "Every day at 09:00"),
+            ("Mon..Fri *-*-* 08:30:00", "Every Mon to Fri at 08:30"),
+            ("*-*-* *:00:00", "Every hour"),
+            ("2026-12-30 14:30:00", "2026-12-30 at 14:30"),
+            ("*-*-01 09:00:00", "*-*-01 09:00:00"),
+            ("*-*-* 09..17:00:00", "*-*-* 09..17:00:00"),
+        ] {
+            assert_eq!(in_words(calendar), words);
+        }
     }
 
     #[test]

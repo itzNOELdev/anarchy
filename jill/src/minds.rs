@@ -140,10 +140,57 @@ fn read_json(path: &Path) -> Value {
     std::fs::read(path).ok().and_then(|t| serde_json::from_slice(&t).ok()).unwrap_or(Value::Null)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AskMode {
+    Major,
+    Strict,
+    Loose,
+}
+
 pub fn screen_tools(home: &Path) -> (bool, bool) {
     let choice = read_json(&choice_file(home));
     let screen = choice["screen"] == true;
     (screen, screen && choice["hands"] == true)
+}
+
+pub fn keep_listening(home: &Path) -> bool {
+    read_json(&choice_file(home))["keep_listening"].as_bool().unwrap_or(true)
+}
+
+pub fn approve_aloud(home: &Path) -> bool {
+    read_json(&choice_file(home))["approve_aloud"].as_bool().unwrap_or(true)
+}
+
+pub fn ask_mode(home: &Path) -> AskMode {
+    match read_json(&choice_file(home))["ask"].as_str() {
+        Some("strict") => AskMode::Strict,
+        Some("loose") => AskMode::Loose,
+        _ => AskMode::Major,
+    }
+}
+
+pub fn memory_enabled(home: &Path) -> bool {
+    read_json(&choice_file(home))["memory"].as_bool().unwrap_or(true)
+}
+
+pub fn memory_ask(home: &Path) -> bool {
+    read_json(&choice_file(home))["memory_ask"].as_bool().unwrap_or(true)
+}
+
+pub fn history_days(home: &Path) -> i64 {
+    let days = read_json(&choice_file(home))["history_days"].as_i64();
+    days.filter(|d| [0, 30, 90, 365].contains(d)).unwrap_or(90)
+}
+
+/// Every installed supported agent, with which one is currently chosen.
+pub fn list_agents(home: &Path) -> (Option<&'static str>, Vec<Value>) {
+    let active = chosen(home).map(|a| a.id);
+    let agents = AGENTS
+        .iter()
+        .filter(|a| a.installed())
+        .map(|a| json!({"id": a.id, "name": a.name, "chosen": active == Some(a.id)}))
+        .collect();
+    (active, agents)
 }
 
 /// The agent the user picked, or else their default agent where it is one of
@@ -295,5 +342,36 @@ mod tests {
             json!({"voice": true, "agent": "claude", "models": {"codex": "small"}, "efforts": {"codex": "high"}})
         );
         let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn settings_default_safely_and_ignore_invalid_values() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path();
+        assert!(keep_listening(home));
+        assert!(approve_aloud(home));
+        assert_eq!(ask_mode(home), AskMode::Major);
+        assert!(memory_enabled(home));
+        assert!(memory_ask(home));
+        assert_eq!(history_days(home), 90);
+
+        std::fs::create_dir_all(home.join(".config/anarchy")).unwrap();
+        std::fs::write(
+            choice_file(home),
+            r#"{"keep_listening": false, "approve_aloud": false, "ask": "strict", "memory": false, "memory_ask": false, "history_days": 0}"#,
+        )
+        .unwrap();
+        assert!(!keep_listening(home));
+        assert!(!approve_aloud(home));
+        assert_eq!(ask_mode(home), AskMode::Strict);
+        assert!(!memory_enabled(home));
+        assert!(!memory_ask(home));
+        assert_eq!(history_days(home), 0);
+
+        std::fs::write(choice_file(home), r#"{"ask": "yolo", "history_days": 45}"#).unwrap();
+        assert_eq!(ask_mode(home), AskMode::Major);
+        assert_eq!(history_days(home), 90);
+        std::fs::write(choice_file(home), r#"{"history_days": -1}"#).unwrap();
+        assert_eq!(history_days(home), 90);
     }
 }

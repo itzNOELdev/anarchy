@@ -83,11 +83,43 @@ pub struct Fact {
     pub text: String,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct MemoryEntry {
+    pub id: i64,
+    pub kind: String,
+    pub text: String,
+    pub agent: String,
+    pub reason: String,
+    pub made: i64,
+}
+
+impl MemoryEntry {
+    pub fn to_json(&self) -> Value {
+        json!({
+            "id": self.id,
+            "kind": self.kind,
+            "text": self.text,
+            "agent": self.agent,
+            "reason": self.reason,
+            "made": self.made,
+        })
+    }
+}
+
 impl Memory {
     pub fn open(root: &Path) -> Result<Self> {
         let memory = Self { db: open(&root.join("memory.db"), MEMORY)?, backups: root.join("backups") };
         memory.back_up()?;
         Ok(memory)
+    }
+
+    /// Opens an existing memory store without creating it or making a backup.
+    pub fn open_existing(root: &Path) -> Result<Option<Self>> {
+        let path = root.join("memory.db");
+        if !path.exists() {
+            return Ok(None);
+        }
+        Ok(Some(Self { db: open(&path, MEMORY)?, backups: root.join("backups") }))
     }
 
     /// One copy a day, made only once the file has passed its check.
@@ -161,6 +193,24 @@ impl Memory {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// Every current memory with its source and date, newest first.
+    pub fn entries(&self) -> Result<Vec<MemoryEntry>> {
+        let mut read = self.db.prepare(
+            "SELECT id, kind, text, agent, reason, made FROM memories WHERE id NOT IN (SELECT replaces FROM memories WHERE replaces IS NOT NULL) ORDER BY made DESC, id DESC",
+        )?;
+        let rows = read.query_map([], |r| {
+            Ok(MemoryEntry {
+                id: r.get(0)?,
+                kind: r.get(1)?,
+                text: r.get(2)?,
+                agent: r.get(3)?,
+                reason: r.get(4)?,
+                made: r.get(5)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     /// The facts that share the most words with a request, best first.
     pub fn recall(&self, request: &str, most: usize) -> Result<Vec<Fact>> {
         let wanted = words(request);
@@ -174,27 +224,59 @@ impl Memory {
         Ok(found.into_iter().take(most).map(|f| f.1).collect())
     }
 
-    /// The user's own deletion: the fact, everything it replaced, and their
+    /// The user's own deletion: the facts, everything they replaced, and their
     /// copies in the backups. The log keeps that it happened, not the text.
-    pub fn forget(&mut self, id: i64) -> Result<()> {
+    /// All of them exist, or none is deleted.
+    pub fn forget_many(&mut self, ids: &[i64]) -> Result<()> {
+        if ids.is_empty() {
+            bail!("Give at least one memory number to delete.");
+        }
         let mut chain = vec![];
-        let mut at = Some(id);
-        while let Some(one) = at {
-            let older: Option<Option<i64>> =
-                self.db.query_row("SELECT replaces FROM memories WHERE id = ?1", [one], |r| r.get(0)).optional()?;
-            let Some(older) = older else { break };
-            chain.push(one);
-            at = older;
+        for &id in ids {
+            let mut at = Some(id);
+            let mut found = false;
+            while let Some(one) = at {
+                let older: Option<Option<i64>> =
+                    self.db.query_row("SELECT replaces FROM memories WHERE id = ?1", [one], |r| r.get(0)).optional()?;
+                let Some(older) = older else { break };
+                found = true;
+                if !chain.contains(&one) {
+                    chain.push(one);
+                }
+                at = older;
+            }
+            if !found {
+                bail!("There is no memory with the number {id}.");
+            }
         }
-        if chain.is_empty() {
-            bail!("There is no memory with the number {id}.");
+        self.forget_chain(&chain)
+    }
+
+    /// Deletes every saved memory and cleans its copies from the backups.
+    pub fn clear(&mut self) -> Result<usize> {
+        let ids: Vec<i64> = {
+            let mut read = self.db.prepare("SELECT id FROM memories ORDER BY id")?;
+            let mapped = read.query_map([], |r| r.get(0))?;
+            mapped.collect::<rusqlite::Result<_>>()?
+        };
+        if ids.is_empty() {
+            for copy in self.copies() {
+                let _ = fs::remove_file(&copy);
+            }
+            return Ok(0);
         }
-        delete(&mut self.db, &chain)?;
-        for one in &chain {
+        let count = ids.len();
+        self.forget_chain(&ids)?;
+        Ok(count)
+    }
+
+    fn forget_chain(&mut self, chain: &[i64]) -> Result<()> {
+        delete(&mut self.db, chain)?;
+        for one in chain {
             self.db.execute("INSERT INTO log VALUES (?1, 'deleted', ?2)", params![now(), one])?;
         }
         for copy in self.copies() {
-            let cleaned = open(&copy, MEMORY).and_then(|mut db| delete(&mut db, &chain));
+            let cleaned = open(&copy, MEMORY).and_then(|mut db| delete(&mut db, chain));
             if cleaned.is_err() {
                 // A copy that cannot be cleaned must not keep the text.
                 fs::remove_file(&copy).with_context(|| format!("couldn't clean {}", copy.display()))?;
@@ -202,6 +284,72 @@ impl Memory {
         }
         Ok(())
     }
+
+    /// Writes all current memories as Markdown, whole or not at all, refusing to overwrite.
+    pub fn export_markdown(&self, path: &Path) -> Result<usize> {
+        let rows: Vec<(String, String, String, String)> = {
+            let mut read = self.db.prepare(
+                "SELECT kind, text, agent, strftime('%Y-%m-%d', made, 'unixepoch', 'localtime') FROM memories WHERE id NOT IN (SELECT replaces FROM memories WHERE replaces IS NOT NULL) ORDER BY made DESC, id DESC",
+            )?;
+            let mapped = read.query_map([], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get::<_, Option<String>>(3)?.unwrap_or_default()))
+            })?;
+            mapped.collect::<rusqlite::Result<_>>()?
+        };
+        write_markdown_export(path, &rows)?;
+        Ok(rows.len())
+    }
+}
+
+/// Removes stray backup files when memory.db is absent.
+pub fn clear_backups(root: &Path) {
+    if let Ok(entries) = fs::read_dir(root.join("backups")) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.extension().is_some_and(|e| e == "db") {
+                let _ = fs::remove_file(p);
+            }
+        }
+    }
+}
+
+/// Writes exported Markdown whole or not at all, refusing to overwrite any existing entry.
+pub fn write_markdown_export(path: &Path, rows: &[(String, String, String, String)]) -> Result<()> {
+    if path.symlink_metadata().is_ok() {
+        bail!("{} already exists.", path.display());
+    }
+    let mut out = String::from("# Jill's memory\n\n");
+    if rows.is_empty() {
+        out.push_str("Nothing remembered yet.\n");
+    } else {
+        for (kind, text, agent, date) in rows {
+            let flat = text.replace(['\r', '\n'], " ");
+            out.push_str(&format!("- **{kind}** ({agent}, {date}): {flat}\n"));
+        }
+    }
+    let dir = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let name = path.file_name().context("no file name")?.to_string_lossy();
+    let tmp = dir.join(format!(".{name}.jill-export-{}", std::process::id()));
+    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;
+    let result = (|| -> Result<()> {
+        use std::io::Write;
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(fs::Permissions::from_mode(0o600))?;
+        file.write_all(out.as_bytes())?;
+        file.sync_all()?;
+        drop(file);
+        // hard_link fails atomically if path appeared in the meantime.
+        fs::hard_link(&tmp, path).with_context(|| {
+            if path.symlink_metadata().is_ok() {
+                format!("{} already exists", path.display())
+            } else {
+                format!("couldn't write {}", path.display())
+            }
+        })?;
+        Ok(())
+    })();
+    let _ = fs::remove_file(&tmp);
+    result
 }
 
 fn delete(db: &mut Connection, ids: &[i64]) -> Result<()> {
@@ -300,12 +448,33 @@ impl History {
     pub fn open(root: &Path, days: i64) -> Result<Self> {
         let db = open(&root.join("history.db"), HISTORY)?;
         // A conversation leaves as a whole, once nothing in it is recent.
-        db.execute(
-            "DELETE FROM tasks WHERE chat IN (SELECT chat FROM tasks GROUP BY chat HAVING max(made) < ?1)",
-            [now() - days * DAY],
-        )?;
+        if days > 0 {
+            db.execute(
+                "DELETE FROM tasks WHERE chat IN (SELECT chat FROM tasks GROUP BY chat HAVING max(made) < ?1)",
+                [now() - days * DAY],
+            )?;
+        }
         db.execute("UPDATE tasks SET ended = 'interrupted' WHERE ended = 'running'", [])?;
         Ok(Self { db })
+    }
+
+    /// Opens an existing history database without pruning or interrupting running tasks.
+    pub fn open_existing(root: &Path) -> Result<Option<Self>> {
+        let path = root.join("history.db");
+        if !path.exists() {
+            return Ok(None);
+        }
+        Ok(Some(Self { db: open(&path, HISTORY)? }))
+    }
+
+    /// Deletes every conversation and action log from history.
+    pub fn clear(&self) -> Result<()> {
+        let change = self.db.unchecked_transaction()?;
+        change.execute("DELETE FROM actions", [])?;
+        change.execute("DELETE FROM tasks", [])?;
+        change.commit()?;
+        self.db.execute_batch("VACUUM")?;
+        Ok(())
     }
 
     /// Begins a task in a conversation, or in a new one, which takes its number.
@@ -402,7 +571,7 @@ mod tests {
         let copy = m.copies().pop().unwrap();
         fs::remove_file(&copy).unwrap();
         m.back_up().unwrap();
-        m.forget(second).unwrap();
+        m.forget_many(&[second]).unwrap();
         assert_eq!(m.current().unwrap().iter().map(|f| f.id).collect::<Vec<_>>(), [kept]);
         drop(m);
         for file in [dir.path().join("memory.db"), copy] {
@@ -410,7 +579,7 @@ mod tests {
             assert!(!bytes.windows(8).any(|w| w == b"Zanzibar"), "{}", file.display());
             assert!(bytes.windows(9).any(|w| w == b"Something"));
         }
-        assert!(Memory::open(dir.path()).unwrap().forget(second).is_err());
+        assert!(Memory::open(dir.path()).unwrap().forget_many(&[second]).is_err());
     }
 
     #[test]
@@ -437,8 +606,48 @@ mod tests {
         let (_dir, mut m) = memory();
         let first = m.remember("fact", "one", "claude", 1, "", None).unwrap();
         let second = m.remember("fact", "two", "claude", 1, "", Some(first)).unwrap();
-        m.forget(first).unwrap();
+        m.forget_many(&[first]).unwrap();
         assert_eq!(m.current().unwrap()[0].id, second);
+    }
+
+    #[test]
+    fn forget_many_clear_and_export_follow_the_rules() {
+        let (dir, mut m) = memory();
+        let first = m.remember("fact", "Alpha one", "claude", 1, "", None).unwrap();
+        let second = m.remember("fact", "Alpha two", "claude", 1, "", Some(first)).unwrap();
+        let third = m.remember("preference", "Beta three", "codex", 2, "", None).unwrap();
+        // Unknown id fails before deleting valid ones.
+        assert!(m.forget_many(&[second, 999]).is_err());
+        assert_eq!(m.current().unwrap().len(), 2);
+        // Deleting a replacement chain in either order succeeds.
+        m.forget_many(&[second, first]).unwrap();
+        assert_eq!(m.current().unwrap().iter().map(|f| f.id).collect::<Vec<_>>(), [third]);
+
+        let out = dir.path().join("export.md");
+        assert_eq!(m.export_markdown(&out).unwrap(), 1);
+        let text = fs::read_to_string(&out).unwrap();
+        assert!(text.contains("Beta three") && text.contains("codex") && text.contains("preference"));
+        // Refuses to overwrite existing file.
+        fs::write(&out, "keep").unwrap();
+        assert!(m.export_markdown(&out).is_err());
+        assert_eq!(fs::read_to_string(&out).unwrap(), "keep");
+
+        assert_eq!(m.clear().unwrap(), 1);
+        assert!(m.current().unwrap().is_empty());
+        drop(m);
+        let bytes = fs::read(dir.path().join("memory.db")).unwrap();
+        assert!(!bytes.windows(4).any(|w| w == b"Beta"));
+    }
+
+    #[test]
+    fn zero_history_days_keeps_everything() {
+        let dir = tempfile::tempdir().unwrap();
+        let history = History::open(dir.path(), 0).unwrap();
+        let id = history.start("claude", "old", None).unwrap();
+        history.db.execute("UPDATE tasks SET made = 0 WHERE id = ?1", [id]).unwrap();
+        assert_eq!(History::open(dir.path(), 0).unwrap().chats().unwrap().len(), 1);
+        history.clear().unwrap();
+        assert!(history.chats().unwrap().is_empty());
     }
 
     #[test]

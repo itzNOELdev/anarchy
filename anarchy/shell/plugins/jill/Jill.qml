@@ -53,6 +53,7 @@ Item {
   readonly property string earText: view.notice === "waiting" ? I18n.t("jill.waiting")
     : view.notice === "stop-or-go" ? I18n.t("jill.stopOrGo")
     : view.notice === "yes-or-no" ? I18n.t("jill.yesOrNo")
+    : view.notice === "use-button" ? I18n.t("jill.useButton")
     : ear === "reading" ? I18n.t("jill.turningOn")
     : ear ? I18n.t("jill.listening") : ""
   readonly property bool busy: mood === "working" || mood === "asking"

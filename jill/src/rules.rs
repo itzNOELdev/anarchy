@@ -1170,6 +1170,8 @@ mod tests {
             "s'u'do ls",
             "su\\do ls",
             "jill answer yes",
+            "jill memory clear",
+            "jill jobs delete x",
             "anarchy jill ask x",
             "anarchy toggle jill off",
             "anarchy-shell anarchy.jill allow",

@@ -70,24 +70,26 @@ pub fn list(own: bool, home: &Path, job: bool) -> Value {
             &[]
         ),
         tool(
-            "remember",
-            "Saves one lasting fact about the user, in one short sentence. What they did not ask to have saved is shown to them first.",
-            json!({"kind": {"type": "string", "enum": crate::store::KINDS}, "fact": text("The fact"), "replaces": {"type": "integer", "description": "The number of a remembered fact this one replaces"}}),
-            &["kind", "fact"]
-        ),
-        tool(
-            "recall",
-            "Searches what was remembered about the user.",
-            json!({"about": text("Words to look for, or empty for everything")}),
-            &["about"]
-        ),
-        tool(
             "list_jobs",
             "Lists all scheduled jobs with their id, title, schedule, state, and last result.",
             json!({}),
             &[]
         ),
     ]);
+    if crate::minds::memory_enabled(home) {
+        all.as_array_mut().unwrap().push(tool(
+            "remember",
+            "Saves one lasting fact about the user, in one short sentence. What they did not ask to have saved is shown to them first.",
+            json!({"kind": {"type": "string", "enum": crate::store::KINDS}, "fact": text("The fact"), "replaces": {"type": "integer", "description": "The number of a remembered fact this one replaces"}}),
+            &["kind", "fact"]
+        ));
+        all.as_array_mut().unwrap().push(tool(
+            "recall",
+            "Searches what was remembered about the user.",
+            json!({"about": text("Words to look for, or empty for everything")}),
+            &["about"],
+        ));
+    }
     if !job {
         all.as_array_mut().unwrap().push(tool(
             "schedule_job",
@@ -180,7 +182,9 @@ pub fn call(hub: &Hub, name: &str, args: &Value) -> Result<(String, Option<Strin
         "move_files" => move_files(hub, &why, args),
         "trash_files" => trash_files(hub, &why, args),
         "undo_last_task" => undo_last(hub, &why),
+        "remember" if !crate::minds::memory_enabled(&hub.home) => bail!("Memory is turned off in Settings."),
         "remember" => remember(hub, &why, args),
+        "recall" if !crate::minds::memory_enabled(&hub.home) => bail!("Memory is turned off in Settings."),
         "recall" => recall(hub, args),
         "schedule_job" if in_job => bail!("Scheduled jobs cannot schedule other jobs."),
         "schedule_job" => schedule_job(hub, &why, args),
@@ -522,13 +526,15 @@ fn change_file(hub: &Hub, why: &str, path: &str, new: impl FnOnce(Option<&str>) 
         return Ok("The file already says that; nothing changed.".into());
     }
     let what = format!("{}\n{}", path.display(), difference(old.as_deref(), &new).trim_end());
-    let step = hub.permit(Ask {
+    let undoable = old.as_ref().is_none_or(|o| o.len() as u64 <= undo::FILE_LIMIT);
+    let ask = Ask {
         level: rules::change(&path),
         title: if old.is_some() { "Change this file?" } else { "Make this file?" },
         why,
         what: &shown(&what),
         note: "",
-    })?;
+    };
+    let step = if undoable { hub.permit_undoable(ask)? } else { hub.permit(ask)? };
     let result = (|| {
         if fs::read(&path).ok() != old.map(String::into_bytes) {
             bail!("The file changed while I was asking; read it again");
@@ -588,7 +594,7 @@ fn move_files(hub: &Hub, why: &str, args: &Value) -> Result<String> {
     let what =
         moves.iter().map(|(a, b)| format!("{}\n  → {}", a.display(), b.display())).collect::<Vec<_>>().join("\n");
     let title = if moves.len() == 1 { "Move this?".into() } else { format!("Move these {} things?", moves.len()) };
-    let step = hub.permit(Ask { level, title: &title, why, what: &shown(&what), note: "" })?;
+    let step = hub.permit_undoable(Ask { level, title: &title, why, what: &shown(&what), note: "" })?;
     let mut done = 0;
     for (from, to) in &moves {
         let result = if hub.stopped() {
@@ -633,7 +639,7 @@ fn trash_files(hub: &Hub, why: &str, args: &Value) -> Result<String> {
     } else {
         format!("Move these {} things to the Trash?", paths.len())
     };
-    let step = hub.permit(Ask { level, title: &title, why, what: &shown(&what), note: "" })?;
+    let step = hub.permit_undoable(Ask { level, title: &title, why, what: &shown(&what), note: "" })?;
     let mut done = 0;
     for path in &paths {
         let result = if hub.stopped() {
@@ -690,15 +696,22 @@ fn remember(hub: &Hub, why: &str, args: &Value) -> Result<String> {
         bail!("That looks like a password, a key or a card number, and Jill never saves those");
     }
     let asked = !hub.in_job() && asked_to_remember(&hub.request());
+    let free = asked || (!hub.in_job() && !crate::minds::memory_ask(&hub.home));
     let step = hub.permit(Ask {
-        level: if asked { Level::Free } else { Level::Each("") },
+        level: if free { Level::Free } else { Level::Each("") },
         title: "Remember this about you?",
         why,
         what: &shown(&fact),
         note: "",
     })?;
-    match hub.remember(kind, &fact, if asked { "the user asked" } else { "the user agreed" }, args["replaces"].as_i64())
-    {
+    let reason = if asked {
+        "the user asked"
+    } else if free {
+        "saved automatically"
+    } else {
+        "the user agreed"
+    };
+    match hub.remember(kind, &fact, reason, args["replaces"].as_i64()) {
         Ok(id) => step.done(format!("Saved as number {id}.")),
         Err(e) => step.failed(e),
     }
@@ -796,6 +809,25 @@ mod tests {
         assert_eq!(shown("ls \u{202e}txt\u{1b}[2K"), "ls \\u{202e}txt\\u{1b}[2K");
         assert_eq!(clip("é".repeat(20_000)).matches("left out").count(), 1);
         assert_eq!(one_line("a\n b   c", 4), "a b…");
+    }
+
+    #[test]
+    fn memory_tools_are_hidden_when_memory_is_off() {
+        let dir = tempfile::tempdir().unwrap();
+        let names = |home: &Path| -> Vec<String> {
+            list(false, home, false)
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|t| t["name"].as_str().map(str::to_owned))
+                .collect()
+        };
+        assert!(names(dir.path()).contains(&"remember".into()));
+        assert!(names(dir.path()).contains(&"recall".into()));
+        fs::create_dir_all(dir.path().join(".config/anarchy")).unwrap();
+        fs::write(dir.path().join(".config/anarchy/jill.json"), r#"{"memory": false}"#).unwrap();
+        assert!(!names(dir.path()).contains(&"remember".into()));
+        assert!(!names(dir.path()).contains(&"recall".into()));
     }
 
     #[test]

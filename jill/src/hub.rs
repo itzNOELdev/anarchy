@@ -2,8 +2,9 @@
 //! questions only the user can answer.
 
 use crate::jobs::{self, Job};
+use crate::minds::AskMode;
 use crate::rules::Level;
-use crate::store::{Fact, History, Memory};
+use crate::store::{Fact, History, Memory, MemoryEntry};
 use crate::tools;
 use crate::undo::{self, Undo};
 use crate::voice::Voice;
@@ -12,7 +13,7 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io::Write;
 use std::os::unix::net::UnixStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Condvar, Mutex, MutexGuard, OnceLock, mpsc};
 use std::time::{Duration, Instant};
 
@@ -249,7 +250,7 @@ impl Hub {
             .unwrap_or_default();
         Ok(Self {
             memory: Mutex::new(Memory::open(&root)?),
-            history: Mutex::new(History::open(&root, 90)?),
+            history: Mutex::new(History::open(&root, crate::minds::history_days(&home))?),
             schedules: Mutex::new(jobs::Schedules::open(&root)?),
             home,
             root,
@@ -486,6 +487,10 @@ impl Hub {
 
     pub fn cancel_job(&self, id: &str) -> Result<Job> {
         lock(&self.schedules).cancel(&self.home, id)
+    }
+
+    pub fn pause_job(&self, id: &str, paused: bool) -> Result<()> {
+        lock(&self.schedules).set_paused(id, paused)
     }
 
     /// Accepts a job trigger only if it exists, is not paused, and is due or came from its unit.
@@ -920,15 +925,20 @@ impl Hub {
 
     /// Puts a step on the card and, if the rules want it, waits for the user.
     pub fn permit(&self, ask: Ask) -> Result<Step<'_>> {
-        self.step(ask, false)
+        self.step(ask, false, false)
+    }
+
+    /// Same as `permit`, for actions Jill herself records in Undo so `ask: "loose"` can skip asking.
+    pub fn permit_undoable(&self, ask: Ask) -> Result<Step<'_>> {
+        self.step(ask, false, true)
     }
 
     /// A change the user already agreed to when they opened the agent's own tool.
     pub fn permit_open(&self, what: &str) -> Result<Step<'_>> {
-        self.step(Ask { level: Level::Major, title: "Change this file", why: "", what, note: "" }, true)
+        self.step(Ask { level: Level::Major, title: "Change this file", why: "", what, note: "" }, true, false)
     }
 
-    fn step(&self, ask: Ask, agreed: bool) -> Result<Step<'_>> {
+    fn step(&self, ask: Ask, agreed: bool, undoable: bool) -> Result<Step<'_>> {
         let level = match &ask.level {
             Level::Free => "free",
             Level::Major => "major",
@@ -999,6 +1009,7 @@ impl Hub {
                 }
             };
         }
+        let mode = crate::minds::ask_mode(&self.home);
         let answer = match &ask.level {
             Level::Free => return Ok(step("not asked")),
             Level::Never(why) => {
@@ -1006,7 +1017,8 @@ impl Hub {
                 bail!("Not allowed: {why}");
             }
             Level::Major if agreed => return Ok(step("yes, to the agent's own tool")),
-            Level::Major => self.question(&ask, true, ask.note),
+            Level::Major if undoable && mode == AskMode::Loose => return Ok(step("not asked")),
+            Level::Major => self.question(&ask, mode != AskMode::Strict, ask.note),
             Level::Each(why) => self.question(&ask, false, &[*why, ask.note].join(" ")),
             Level::Admin => {
                 self.question(&ask, false, "This needs an administrator. The system asks for your password next.")
@@ -1059,11 +1071,18 @@ impl Hub {
                 Self::tell(state);
             }
         };
+        let note = if crate::minds::approve_aloud(&self.home) {
+            note.trim().to_owned()
+        } else if note.trim().is_empty() {
+            "Use the button to allow.".to_owned()
+        } else {
+            format!("{}\nUse the button to allow.", note.trim())
+        };
         show(
             &mut state,
             "asking",
             Some(
-                json!({"id": id, "title": ask.title, "why": ask.why, "what": ask.what, "note": note.trim(), "choices": choices}),
+                json!({"id": id, "title": ask.title, "why": ask.why, "what": ask.what, "note": note, "choices": choices}),
             ),
         );
         if !state.clients.values().any(|c| c.card) {
@@ -1220,6 +1239,9 @@ impl Hub {
     /// What goes with each request: the facts that fit it, and always the
     /// user's preferences.
     pub fn facts(&self, request: &str) -> Vec<Fact> {
+        if !crate::minds::memory_enabled(&self.home) {
+            return vec![];
+        }
         let mut facts = self.recall(request, 8).unwrap_or_default();
         for fact in self.recall("", 200).unwrap_or_default() {
             if facts.len() < 20 && fact.kind == "preference" && !facts.contains(&fact) {
@@ -1229,8 +1251,53 @@ impl Hub {
         facts
     }
 
+    pub fn memory_entries(&self) -> Result<Vec<MemoryEntry>> {
+        lock(&self.memory).entries()
+    }
+
+    pub fn export_memory(&self, path: &Path) -> Result<usize> {
+        lock(&self.memory).export_markdown(path)
+    }
+
     pub fn forget(&self, id: i64) -> Result<()> {
-        lock(&self.memory).forget(id)
+        self.forget_many(&[id])
+    }
+
+    pub fn forget_many(&self, ids: &[i64]) -> Result<()> {
+        lock(&self.memory).forget_many(ids)?;
+        // Drop the live agent so it cannot keep using deleted facts from its prompt.
+        let _ = self.requests.send(Request::Fresh);
+        Ok(())
+    }
+
+    pub fn clear_memory(&self) -> Result<usize> {
+        let count = lock(&self.memory).clear()?;
+        let _ = self.requests.send(Request::Fresh);
+        Ok(count)
+    }
+
+    pub fn clear_history(&self) -> Result<()> {
+        self.stop();
+        {
+            let (mut state, _) = self
+                .wake
+                .wait_timeout_while(self.state(), Duration::from_secs(5), |s| s.task.is_some())
+                .unwrap_or_else(|b| b.into_inner());
+            if state.task.is_some() {
+                bail!("A task is still stopping. Try again in a moment.");
+            }
+            let _ = self.requests.send(Request::Fresh);
+            state.view = None;
+            state.earlier.clear();
+            state.undone = None;
+            state.chat = None;
+            state.last_undo = None;
+            let earlier = state.conversation();
+            Self::send(&mut state, &earlier);
+            Self::tell(&mut state);
+        }
+        lock(&self.history).clear()?;
+        undo::clear(&self.root.join("undo"))
     }
 }
 
@@ -1314,5 +1381,74 @@ mod tests {
         hub.begin_job(&job).unwrap();
         hub.stop();
         assert!(!hub.end(Ok(String::new())), "a job the user stopped stays stopped");
+    }
+
+    #[test]
+    fn ask_modes_and_memory_switches_apply_fresh() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path();
+        std::fs::create_dir_all(home.join(".config/anarchy")).unwrap();
+        let hub = std::sync::Arc::new(Hub::new(home.into(), home.into(), mpsc::channel().0).unwrap());
+        // Join a fake card so question() never tries to summon anarchy-shell.
+        let (card, _peer) = UnixStream::pair().unwrap();
+        hub.join(card, true);
+        hub.begin("do it", "claude", false).unwrap();
+        hub.remember("preference", "Likes dark themes", "the user asked", None).unwrap();
+        assert_eq!(hub.facts("theme").len(), 1);
+
+        let answer_next = |choice: &'static str| {
+            let hub = hub.clone();
+            std::thread::spawn(move || {
+                for _ in 0..500 {
+                    // Lets go of the state before answering, which needs it too.
+                    let question = hub.state().view.as_ref().and_then(|v| v.question.clone());
+                    if let Some(q) = question {
+                        hub.answer(q["id"].as_u64().unwrap(), choice);
+                        return q;
+                    }
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                panic!("question was not asked");
+            })
+        };
+
+        std::fs::write(home.join(".config/anarchy/jill.json"), r#"{"ask": "loose", "memory": false}"#).unwrap();
+        assert!(hub.facts("theme").is_empty());
+        // Undoable Major runs without asking in loose mode.
+        let step = hub
+            .permit_undoable(Ask { level: Level::Major, title: "Move?", why: "", what: "a -> b", note: "" })
+            .unwrap();
+        step.done("moved".into()).unwrap();
+        // Non-undoable Major and Each still ask.
+        let ask_major = answer_next("no");
+        assert!(hub.permit(Ask { level: Level::Major, title: "Run?", why: "", what: "mkdir x", note: "" }).is_err());
+        assert_eq!(ask_major.join().unwrap()["choices"].as_array().unwrap().len(), 3);
+        let ask_each = answer_next("no");
+        assert!(
+            hub.permit_undoable(Ask { level: Level::Each("deletes"), title: "Delete?", why: "", what: "x", note: "" })
+                .is_err()
+        );
+        assert_eq!(ask_each.join().unwrap()["choices"].as_array().unwrap().len(), 2);
+
+        // Strict mode asks every time without offering "Allow" for the whole task.
+        std::fs::write(home.join(".config/anarchy/jill.json"), r#"{"ask": "strict", "approve_aloud": false}"#).unwrap();
+        let ask_strict = answer_next("no");
+        assert!(
+            hub.permit_undoable(Ask { level: Level::Major, title: "Move?", why: "", what: "a -> b", note: "" })
+                .is_err()
+        );
+        let q = ask_strict.join().unwrap();
+        assert_eq!(q["choices"].as_array().unwrap().len(), 2);
+        assert!(q["note"].as_str().unwrap().contains("Use the button"));
+
+        // Clear history removes rows, undo copies, and in-memory state.
+        hub.end(Ok("done".into()));
+        std::fs::create_dir_all(home.join("undo/1")).unwrap();
+        std::fs::write(home.join("undo/1/steps.json"), "[]").unwrap();
+        hub.clear_history().unwrap();
+        assert!(hub.chats().unwrap()["chats"].as_array().unwrap().is_empty());
+        assert!(!home.join("undo/1").exists());
+        assert!(hub.state().earlier.is_empty());
+        assert!(hub.last_undo().is_none());
     }
 }

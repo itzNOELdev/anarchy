@@ -39,6 +39,7 @@ use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, mpsc};
+use std::time::Duration;
 
 /// The longest message read from a client.
 const LINE: u64 = 4 << 20;
@@ -59,12 +60,18 @@ fn main() {
         Some("wake") => wake::scores(&args[1..]),
         Some("ask") if args.len() > 1 => ask(&args[1..].join(" ")),
         Some("job") if args.len() == 2 => run_job(&args[1]),
+        Some("settings") if args.len() == 1 => cmd_settings(),
+        Some("memory") => cmd_memory(&args[1..]),
+        Some("history") if args.len() == 2 && args[1] == "clear" => cmd_history_clear(),
+        Some("jobs") => cmd_jobs(&args[1..]),
         Some("--version") => {
             println!("jill {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         _ => {
-            eprintln!("Usage: jill ask <request>\n       jill job <id>\n       jill daemon");
+            eprintln!(
+                "Usage: jill ask <request>\n       jill job <id>\n       jill settings\n       jill memory list|delete <id>...|clear|export <file>\n       jill history clear\n       jill jobs list|pause|resume|delete <id>\n       jill daemon"
+            );
             std::process::exit(2);
         }
     };
@@ -154,7 +161,7 @@ fn daemon() -> Result<()> {
 /// The thread that thinks: one request after another, in one conversation.
 fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
     let mut mind: Option<Box<dyn Mind>> = None;
-    let mut screen_tools = (false, false);
+    let mut switches = None;
     // Scheduled jobs that made way for the user.
     let mut later: VecDeque<Job> = VecDeque::new();
     loop {
@@ -207,11 +214,12 @@ fn work(hub: &Hub, requests: &mpsc::Receiver<Request>, server: &Value) {
                         bail!("Choose who I think with first, and then ask me again.");
                     };
                     let mut story = String::new();
-                    // Agents keep the list of tools they got at the start.
-                    let enabled = minds::screen_tools(&hub.home);
-                    if enabled != screen_tools {
+                    // Agents keep the list of tools they got at the start, and
+                    // Settings may have chosen another one.
+                    let now = Some((agent.id, minds::screen_tools(&hub.home), minds::memory_enabled(&hub.home)));
+                    if now != switches {
                         mind = None;
-                        screen_tools = enabled;
+                        switches = now;
                     }
                     if mind.is_none() {
                         let started = minds::start(agent, hub, server);
@@ -338,11 +346,38 @@ fn read_message(from: &mut impl BufRead, limit: u64) -> Option<Value> {
     }
 }
 
+/// Whether the other end is a `jill` CLI outside the daemon's own service group.
+fn is_jill_cli(stream: &UnixStream) -> bool {
+    let mut peer = libc::ucred { pid: 0, uid: 0, gid: 0 };
+    let mut size = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
+    // SAFETY: the buffer is a ucred of the size given.
+    let got = unsafe {
+        libc::getsockopt(stream.as_raw_fd(), libc::SOL_SOCKET, libc::SO_PEERCRED, (&raw mut peer).cast(), &mut size)
+    };
+    let group = |pid: &str| std::fs::read_to_string(format!("/proc/{pid}/cgroup")).unwrap_or_default();
+    let Ok(me) = std::env::current_exe() else { return false };
+    got == 0
+        && peer.pid > 0
+        && group("self") != group(&peer.pid.to_string())
+        && std::fs::read_link(format!("/proc/{}/exe", peer.pid)).is_ok_and(|exe| exe == me)
+}
+
 fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server: &Value) {
     let Ok(out) = stream.try_clone() else { return };
     let shell = is_shell(&stream);
+    let cli = is_jill_cli(&stream);
     let mut lines = BufReader::new(stream);
     let mut joined = None;
+    let reply_json = |mut out: &UnixStream, res: Result<Value>| {
+        let body = match res {
+            Ok(mut v) => {
+                v["ok"] = true.into();
+                v
+            }
+            Err(e) => json!({"ok": false, "error": format!("{e:#}")}),
+        };
+        let _ = writeln!(out, "{body}");
+    };
     while let Some(message) = read_line(&mut lines) {
         let text = |key: &str| message[key].as_str().unwrap_or_default().trim().to_owned();
         match message["type"].as_str() {
@@ -433,6 +468,59 @@ fn serve(hub: &Arc<Hub>, ear: &Arc<Ear>, stream: UnixStream, token: &str, server
                     eprintln!("jill: {e:#}");
                 }
             }
+            Some("memory-list") if shell || cli => reply_json(
+                &out,
+                hub.memory_entries().map(
+                    |entries| json!({"memories": entries.iter().map(store::MemoryEntry::to_json).collect::<Vec<_>>()}),
+                ),
+            ),
+            Some("memory-delete") if shell || cli => {
+                let ids: Option<Vec<i64>> = message["ids"]
+                    .as_array()
+                    .and_then(|arr| arr.iter().map(|v| v.as_i64().filter(|n| *n > 0)).collect());
+                let res = match ids {
+                    Some(ids) if !ids.is_empty() => hub.forget_many(&ids).map(|()| json!({"deleted": ids})),
+                    _ => Err(anyhow::anyhow!("Give at least one valid memory number to delete.")),
+                };
+                reply_json(&out, res);
+            }
+            Some("memory-clear") if shell || cli => {
+                reply_json(&out, hub.clear_memory().map(|cleared| json!({"cleared": cleared})));
+            }
+            Some("memory-export") if shell || cli => {
+                let file = text("file");
+                let res = if file.is_empty() {
+                    Err(anyhow::anyhow!("Give a file path to export to."))
+                } else {
+                    hub.export_memory(Path::new(&file)).map(|count| json!({"file": file, "count": count}))
+                };
+                reply_json(&out, res);
+            }
+            Some("history-clear") if shell || cli => {
+                reply_json(&out, hub.clear_history().map(|()| json!({})));
+            }
+            Some("jobs-list") if shell || cli => {
+                reply_json(
+                    &out,
+                    hub.list_jobs().map(|jobs| json!({"jobs": jobs.iter().map(Job::to_json).collect::<Vec<_>>()})),
+                );
+            }
+            Some("job-pause") if shell || cli => {
+                let id = text("id");
+                reply_json(&out, hub.pause_job(&id, true).map(|()| json!({"id": id, "paused": true})));
+            }
+            Some("job-resume") if shell || cli => {
+                let id = text("id");
+                reply_json(&out, hub.pause_job(&id, false).map(|()| json!({"id": id, "paused": false})));
+            }
+            Some("job-delete") if shell || cli => {
+                let id = text("id");
+                reply_json(&out, hub.cancel_job(&id).map(|_| json!({"id": id})));
+            }
+            Some(
+                "memory-list" | "memory-delete" | "memory-clear" | "memory-export" | "history-clear" | "jobs-list"
+                | "job-pause" | "job-resume" | "job-delete",
+            ) => reply_json(&out, Err(anyhow::anyhow!("Only the user may do that."))),
             _ => {}
         }
     }
@@ -551,4 +639,216 @@ fn run_job(id: &str) -> Result<()> {
     } else {
         bail!("{}", answer["error"].as_str().unwrap_or("The job could not be started"))
     }
+}
+
+// Settings CLI (prints one JSON value to stdout, errors to stderr with exit 1)
+
+fn home_dir() -> Result<PathBuf> {
+    Ok(PathBuf::from(std::env::var_os("HOME").context("HOME is not set")?).canonicalize()?)
+}
+
+fn path_size(path: &Path) -> u64 {
+    let Ok(meta) = std::fs::symlink_metadata(path) else { return 0 };
+    if meta.is_file() {
+        return meta.len();
+    }
+    if meta.is_dir() {
+        return std::fs::read_dir(path).into_iter().flatten().flatten().map(|e| path_size(&e.path())).sum();
+    }
+    0
+}
+
+fn db_size(path: &Path) -> u64 {
+    let mut total = path_size(path);
+    if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+        for suffix in ["-wal", "-shm", "-journal"] {
+            total += path_size(&path.with_file_name(format!("{name}{suffix}")));
+        }
+    }
+    total
+}
+
+/// Sends a Settings request to the running daemon. Returns `Ok(None)` when no daemon is running.
+fn via_daemon(message: Value) -> Result<Option<Value>> {
+    let Ok(path) = socket_path() else { return Ok(None) };
+    let stream = match UnixStream::connect(&path) {
+        Ok(s) => s,
+        Err(e) if matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::ConnectionRefused) => {
+            return Ok(None);
+        }
+        Err(e) => return Err(e.into()),
+    };
+    stream.set_write_timeout(Some(Duration::from_secs(5)))?;
+    stream.set_read_timeout(Some(Duration::from_secs(30)))?;
+    writeln!(&stream, "{message}")?;
+    let reply = read_line(&mut BufReader::new(stream)).context("Jill's helper did not answer")?;
+    if reply["ok"] == true {
+        Ok(Some(reply))
+    } else {
+        bail!("{}", reply["error"].as_str().unwrap_or("The request failed"))
+    }
+}
+
+fn read_memories(root: &Path) -> Result<Value> {
+    if let Some(reply) = via_daemon(json!({"type": "memory-list"}))? {
+        return Ok(reply["memories"].clone());
+    }
+    Ok(match store::Memory::open_existing(root)? {
+        Some(memory) => json!(memory.entries()?.iter().map(store::MemoryEntry::to_json).collect::<Vec<_>>()),
+        None => json!([]),
+    })
+}
+
+fn read_jobs(root: &Path) -> Result<Value> {
+    if let Some(reply) = via_daemon(json!({"type": "jobs-list"}))? {
+        return Ok(reply["jobs"].clone());
+    }
+    Ok(match jobs::Schedules::open_existing(root)? {
+        Some(schedules) => json!(schedules.list()?.iter().map(Job::to_json).collect::<Vec<_>>()),
+        None => json!([]),
+    })
+}
+
+fn cmd_settings() -> Result<()> {
+    let home = home_dir()?;
+    let root = data()?;
+    let (active, agents) = minds::list_agents(&home);
+    let memories = read_memories(&root)?;
+    let jobs = read_jobs(&root)?;
+    let bytes = json!({
+        "memory": db_size(&root.join("memory.db")),
+        "history": db_size(&root.join("history.db")),
+        "undo": path_size(&root.join("undo")),
+        "backups": path_size(&root.join("backups")),
+        "voice": path_size(&root.join("voice")),
+    });
+    println!("{}", json!({"agent": active, "agents": agents, "memories": memories, "jobs": jobs, "bytes": bytes}));
+    Ok(())
+}
+
+fn parse_memory_ids(args: &[String]) -> Result<Vec<i64>> {
+    if args.is_empty() {
+        bail!("Give at least one memory number to delete.");
+    }
+    args.iter()
+        .map(|s| {
+            if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+                bail!("Invalid memory id: {s}");
+            }
+            let id: i64 = s.parse().with_context(|| format!("Invalid memory id: {s}"))?;
+            if id < 1 {
+                bail!("Invalid memory id: {s}");
+            }
+            Ok(id)
+        })
+        .collect()
+}
+
+fn cmd_memory(args: &[String]) -> Result<()> {
+    let root = data()?;
+    match args.first().map(String::as_str) {
+        Some("list") if args.len() == 1 => {
+            println!("{}", read_memories(&root)?);
+        }
+        Some("delete") if args.len() > 1 => {
+            let ids = parse_memory_ids(&args[1..])?;
+            if let Some(reply) = via_daemon(json!({"type": "memory-delete", "ids": ids}))? {
+                println!("{}", json!({"ok": true, "deleted": reply["deleted"]}));
+            } else {
+                let mut memory = store::Memory::open_existing(&root)?
+                    .with_context(|| format!("There is no memory with the number {}.", ids[0]))?;
+                memory.forget_many(&ids)?;
+                println!("{}", json!({"ok": true, "deleted": ids}));
+            }
+        }
+        Some("clear") if args.len() == 1 => {
+            if let Some(reply) = via_daemon(json!({"type": "memory-clear"}))? {
+                println!("{}", json!({"ok": true, "cleared": reply["cleared"]}));
+            } else {
+                let cleared = match store::Memory::open_existing(&root)? {
+                    Some(mut memory) => memory.clear()?,
+                    None => {
+                        store::clear_backups(&root);
+                        0
+                    }
+                };
+                println!("{}", json!({"ok": true, "cleared": cleared}));
+            }
+        }
+        Some("export") if args.len() == 2 => {
+            let raw = PathBuf::from(&args[1]);
+            if args[1].is_empty() {
+                bail!("Give a file path to export to.");
+            }
+            let path = if raw.is_absolute() { raw } else { std::env::current_dir()?.join(raw) };
+            let path_str = path.to_string_lossy().into_owned();
+            if let Some(reply) = via_daemon(json!({"type": "memory-export", "file": path_str}))? {
+                println!("{}", json!({"ok": true, "file": reply["file"], "count": reply["count"]}));
+            } else {
+                let count = match store::Memory::open_existing(&root)? {
+                    Some(memory) => memory.export_markdown(&path)?,
+                    None => {
+                        store::write_markdown_export(&path, &[])?;
+                        0
+                    }
+                };
+                println!("{}", json!({"ok": true, "file": path_str, "count": count}));
+            }
+        }
+        _ => bail!("Usage: jill memory list | delete <id>... | clear | export <file>"),
+    }
+    Ok(())
+}
+
+fn cmd_history_clear() -> Result<()> {
+    if via_daemon(json!({"type": "history-clear"}))?.is_some() {
+        println!("{}", json!({"ok": true}));
+        return Ok(());
+    }
+    let root = data()?;
+    if let Some(history) = store::History::open_existing(&root)? {
+        history.clear()?;
+    }
+    undo::clear(&root.join("undo"))?;
+    println!("{}", json!({"ok": true}));
+    Ok(())
+}
+
+fn cmd_jobs(args: &[String]) -> Result<()> {
+    let root = data()?;
+    match args.first().map(String::as_str) {
+        Some("list") if args.len() == 1 => {
+            println!("{}", read_jobs(&root)?);
+        }
+        Some(verb @ ("pause" | "resume" | "delete")) if args.len() == 2 => {
+            let id = &args[1];
+            if !jobs::valid_id(id) {
+                bail!("That is not a valid job id.");
+            }
+            let msg = format!("job-{verb}");
+            if let Some(reply) = via_daemon(json!({"type": msg, "id": id}))? {
+                println!("{reply}");
+            } else {
+                let home = home_dir()?;
+                let schedules =
+                    jobs::Schedules::open_existing(&root)?.context("There is no scheduled job with that id.")?;
+                match verb {
+                    "pause" => {
+                        schedules.set_paused(id, true)?;
+                        println!("{}", json!({"ok": true, "id": id, "paused": true}));
+                    }
+                    "resume" => {
+                        schedules.set_paused(id, false)?;
+                        println!("{}", json!({"ok": true, "id": id, "paused": false}));
+                    }
+                    _ => {
+                        schedules.cancel(&home, id)?;
+                        println!("{}", json!({"ok": true, "id": id}));
+                    }
+                }
+            }
+        }
+        _ => bail!("Usage: jill jobs list | pause <id> | resume <id> | delete <id>"),
+    }
+    Ok(())
 }
