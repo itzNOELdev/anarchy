@@ -30,6 +30,10 @@ export PATH="$ROOT/bin:$PATH"
 # they follow HOME. A test that wants one sets it itself.
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 
+# gsettings writes through the session bus to the real user's settings whatever
+# HOME is, so a command under test keeps them in memory.
+export GSETTINGS_BACKEND=memory
+
 # Run from inside an agent session, the agent's own account home would leak
 # into tests of agent accounts the same way.
 unset CLAUDE_CONFIG_DIR CODEX_HOME GROK_HOME ANARCHY_AGENT_CLAUDE_HOME ANARCHY_AGENT_CODEX_HOME ANARCHY_AGENT_GROK_HOME
