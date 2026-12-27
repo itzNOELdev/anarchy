@@ -77,12 +77,21 @@ The helper starts on first use and quits after a few idle minutes. Schedules are
 | --- | --- | --- |
 | Claude Code | Streaming JSON | `--tools` with only the reading tools, and `--setting-sources ''` |
 | Codex | `codex app-server` | The read-only sandbox, with Jill's tool calls accepted by the helper |
-| OpenCode | ACP | `permissions` rules in Jill's folder: deny all, then allow reading and `jill_*` |
+| OpenCode | ACP | `permissions` rules in Jill's folder: deny all, allow reading and `jill_*`, and ask for `edit` and `shell`, which the helper refuses |
 | Antigravity | ACP | The helper refuses every permission request that is not for Jill's tools |
 | Pi | RPC mode | `--tools` with only the reading tools and `mcp__jill__*` |
 | Ollama | Through Pi | The same |
 
 Each connection sets a long tool timeout, since a user may take minutes to answer.
+
+An agent's own tool is opened for one request like this, as tested with a file-writing tool. In each case the tool was shut before, its shell stayed shut meanwhile, and it was shut again after:
+
+| Agent | How one tool is opened |
+| --- | --- |
+| Claude Code | Restarted on the same conversation (`--resume`) with the tool added to `--tools`; its use still asks. Restarted again without it afterwards |
+| Codex | The helper accepts that kind of request (`item/fileChange/requestApproval`); its instructions must say that `apply_patch` is put to the user, or it does not try |
+| OpenCode, Antigravity | The helper accepts permission requests of that tool's `kind`. Adding a tool to a resumed OpenCode conversation does not work |
+| Pi, Ollama | Not offered: Pi runs an opened tool without asking |
 
 She starts with the default agent when it is one of these, and otherwise asks the user to pick one.
 
