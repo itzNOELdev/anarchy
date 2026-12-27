@@ -352,10 +352,14 @@ Item {
 
         Item {
           id: keys
-          x: card.sheet.x + Style.space(root.expanded ? 36 : 22)
-          width: card.sheet.width - Style.space(root.expanded ? 66 : 42)
-          y: card.sheet.y + Style.space(root.expanded ? 28 : 12)
-          height: card.sheet.height - Style.space(root.expanded ? 44 : 26)
+          // The message box is this far from the card's edge on every side, and
+          // the words above it start where the words in it do.
+          readonly property real margin: Style.space(root.expanded ? 14 : 10)
+          readonly property real indent: Style.space(root.expanded ? 16 : 13)
+          x: card.sheet.x + margin
+          y: card.sheet.y + margin
+          width: card.sheet.width - margin * 2
+          height: card.sheet.height - margin * 2
           focus: true
           Keys.onEscapePressed: root.back()
           Keys.onPressed: function(event) {
@@ -369,22 +373,24 @@ Item {
             id: sizeButton
             visible: !root.off
             anchors.right: parent.right
-            anchors.rightMargin: -Style.space(5)
+            // In line with the button that sends.
+            anchors.rightMargin: foot.inset + (foot.tile - width) / 2
             anchors.top: parent.top
-            anchors.topMargin: -Style.space(root.expanded ? 12 : 2)
+            anchors.topMargin: Style.space(root.expanded ? 8 : 6)
           }
 
           // Everything above the text box scrolls in what is left.
           Flickable {
             id: page
             anchors.left: parent.left
+            anchors.leftMargin: keys.indent
             anchors.right: parent.right
-            anchors.rightMargin: root.expanded || root.off ? 0 : sizeButton.width
+            anchors.rightMargin: root.expanded ? 0 : root.off ? keys.indent : foot.inset * 2 + foot.tile
             anchors.top: parent.top
             // Below her circle in the larger card, or words would slide under it.
-            anchors.topMargin: root.expanded ? face.height + Style.space(8) - keys.y : 0
+            anchors.topMargin: root.expanded ? face.height + Style.space(8) - keys.y : Style.space(8)
             anchors.bottom: foot.top
-            anchors.bottomMargin: Style.space(root.expanded ? 10 : 6)
+            anchors.bottomMargin: Style.space(root.expanded ? 14 : 7)
             contentHeight: talk.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -507,85 +513,83 @@ Item {
             onClicked: page.contentY = Math.min(page.contentHeight - page.height, page.contentY + page.height * 0.8)
           }
 
-          Item {
+          // Her message box. In the large card the words have a line of their
+          // own above the buttons; the small one has room for a single line.
+          Rectangle {
             id: foot
+            readonly property bool roomy: root.expanded && input.visible
+            readonly property real inset: Style.space(root.expanded ? 9 : 6)
+            readonly property real tile: Style.space(root.expanded ? 30 : 28)
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: rows.implicitHeight
+            height: tile + inset * 2 + (roomy ? input.height + Style.space(20) : 0)
+            radius: Style.cornerRadius
+            color: root.off ? "transparent" : Util.alpha(root.foreground, 0.07)
+            border.width: root.off ? 0 : 1
+            border.color: Util.alpha(root.foreground, input.activeFocus ? 0.2 : 0.12)
+            Behavior on border.color { ColorAnimation { duration: Style.duration(120) } }
 
-            Column {
-              id: rows
-              width: parent.width
+            TextField {
+              id: input
+              visible: !root.question && !root.off
+              readOnly: root.busy
+              x: foot.roomy ? keys.indent : fresh.x + fresh.width + Style.space(10)
+              y: foot.roomy ? Style.space(14) : (foot.height - height) / 2
+              width: (foot.roomy ? foot.width - keys.indent : inputEnd.x - Style.space(8)) - x
+              font.family: root.fontFamily
+              font.pixelSize: root.expanded ? Style.font.title : Style.font.subtitle
+              leftPadding: 0
+              rightPadding: 0
+              verticalPadding: Style.space(2)
+              background: null
+              placeholderTextColor: Util.alpha(root.foreground, 0.45)
+              maximumLength: 4000
+              placeholderText: root.busy ? I18n.t("jill.escStops") : panel.focused ? I18n.t("jill.typeHere") : I18n.t("jill.keyHint")
+              onAccepted: root.ask(text)
+              Keys.onPressed: function(event) { event.accepted = root.resizeKey(event) }
+              Keys.onEscapePressed: root.back()
+            }
 
-              Flow {
-                id: choices
-                visible: root.question !== null
-                width: parent.width
-                spacing: Style.space(root.expanded ? 8 : 6)
-                Repeater {
-                  model: root.question ? root.question.choices : []
-                  Button {
-                    required property var modelData
-                    required property int index
-                    focusable: true
-                    foreground: activeFocus ? Commons.Color.accent : root.foreground
-                    bordered: true
-                    selected: index === 0
-                    fontSize: root.expanded ? Style.font.body : Style.font.bodySmall
-                    horizontalPadding: Style.space(root.expanded ? 9 : 8)
-                    text: modelData.id === "task" ? I18n.t("jill.allowTask") : modelData.id === "no" ? I18n.t("jill.refuse")
-                      : root.question && root.question.choices.length > 2 ? I18n.t("jill.allowStep") : I18n.t("jill.allowOnce")
-                    onClicked: root.answer(modelData.id)
-                  }
+            Row {
+              id: choices
+              visible: root.question !== null
+              x: foot.inset
+              y: foot.inset
+              spacing: Style.space(4)
+              Repeater {
+                model: root.question ? root.question.choices : []
+                BoxButton {
+                  required property var modelData
+                  required property int index
+                  solid: index === 0
+                  text: modelData.id === "task" ? I18n.t("jill.allowTask") : modelData.id === "no" ? I18n.t("jill.refuse")
+                    : root.question && root.question.choices.length > 2 ? I18n.t("jill.allowStep") : I18n.t("jill.allowOnce")
+                  onClicked: root.answer(modelData.id)
                 }
-              }
-
-              // It stays where it is while she works, with Stop in it.
-              TextField {
-                id: input
-                visible: !root.question && !root.off
-                readOnly: root.busy
-                width: parent.width
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.subtitle
-                verticalPadding: Style.space(root.expanded ? 10 : 7)
-                horizontalPadding: Style.space(11)
-                leftPadding: fresh.x + fresh.width + Style.space(6)
-                trailingPadding: inputEnd.width + Style.space(14)
-                maximumLength: 4000
-                placeholderText: root.busy ? I18n.t("jill.escStops") : panel.focused ? I18n.t("jill.typeHere") : I18n.t("jill.keyHint")
-                onAccepted: root.ask(text)
-                Keys.onPressed: function(event) { event.accepted = root.resizeKey(event) }
-                Keys.onEscapePressed: root.back()
-              }
-
-              Item {
-                visible: root.off
-                width: parent.width
-                height: Style.space(26)
               }
             }
 
             Row {
               id: inputEnd
-              anchors.right: parent.right
-              anchors.rightMargin: root.off ? 0 : Style.space(root.expanded ? 12 : 6)
-              anchors.verticalCenter: parent.verticalCenter
               visible: !root.question
-              spacing: Style.space(root.expanded ? 12 : 8)
+              anchors.right: parent.right
+              anchors.rightMargin: root.off ? 0 : foot.inset
+              anchors.bottom: parent.bottom
+              anchors.bottomMargin: foot.inset
+              spacing: Style.space(root.expanded ? 10 : 4)
 
               Row {
                 id: actions
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Style.space(8)
+                spacing: Style.space(4)
                 Repeater {
                   model: root.mood === "off" ? (turnOn.running ? [] : ["turnOn", "notNow"])
-                    : root.mood === "working" ? ["stop"] : root.finished && root.view.undo ? ["undo"] : []
+                    : root.finished && root.view.undo ? ["undo"] : []
                   ActionButton {
                     required property string modelData
                     action: modelData
-                    text: ({ turnOn: I18n.t("jill.turnOn"), notNow: I18n.t("jill.notNow"), stop: I18n.t("jill.stop"), undo: I18n.t("jill.undo") })[modelData]
+                    solid: modelData === "turnOn"
+                    text: ({ turnOn: I18n.t("jill.turnOn"), notNow: I18n.t("jill.notNow"), undo: I18n.t("jill.undo") })[modelData]
                   }
                 }
               }
@@ -598,8 +602,22 @@ Item {
                 wrapMode: Text.NoWrap
                 elide: Text.ElideNone
                 text: root.view.mind || ""
-                size: Style.font.bodySmall
+                size: Style.font.body
                 color: root.quiet
+              }
+
+              // Sends, and stops her while she works.
+              ActionButton {
+                id: go
+                visible: input.visible
+                enabled: root.busy || input.text.trim() !== ""
+                opacity: enabled ? 1 : 0.45
+                solid: true
+                width: height
+                horizontalPadding: 0
+                iconText: String.fromCodePoint(root.busy ? 0xF04DB : 0xF005D)
+                tooltipText: root.busy ? I18n.t("jill.stop") : I18n.t("jill.send")
+                action: root.busy ? "stop" : "ask"
               }
             }
 
@@ -609,12 +627,12 @@ Item {
               visible: input.visible
               enabled: root.finished
               opacity: enabled ? 1 : 0.4
-              x: Style.space(5)
-              anchors.verticalCenter: parent.verticalCenter
-              foreground: activeFocus ? Commons.Color.accent : root.quiet
-              bordered: false
-              verticalPadding: Style.space(3)
-              horizontalPadding: Style.space(5)
+              x: foot.inset
+              anchors.bottom: parent.bottom
+              anchors.bottomMargin: foot.inset
+              width: height
+              horizontalPadding: 0
+              background: Util.alpha(root.foreground, 0.09)
               iconText: String.fromCodePoint(0xF0415)
               tooltipText: I18n.t("jill.newConversation")
               action: "new"
@@ -625,17 +643,29 @@ Item {
     }
   }
 
-  component ActionButton: Button {
-    property string action: ""
+  // The buttons in her box. Only the one that matters most is solid.
+  component BoxButton: Button {
+    property bool solid: false
     focusable: true
-    foreground: activeFocus ? Commons.Color.accent : root.foreground
-    bordered: true
-    fontSize: Style.font.bodySmall
-    verticalPadding: Style.space(4)
-    horizontalPadding: Style.space(9)
+    height: foot.tile
+    verticalPadding: 0
+    horizontalPadding: Style.space(10)
+    fontFamily: root.fontFamily
+    fontSize: Style.font.body
+    // On the solid one a ring in the accent would not show.
+    accent: solid ? root.foreground : Commons.Color.accent
+    foreground: solid ? Commons.Color.menu.background : activeFocus ? Commons.Color.accent : hot ? root.foreground : Util.alpha(root.foreground, 0.75)
+    color: solid ? (hot ? Qt.lighter(Commons.Color.accent, 1.15) : Commons.Color.accent)
+      : hot || activeFocus ? Util.alpha(root.foreground, 0.1) : background
+    borderSpec: activeFocus ? _focusBorderSpec : Border.none()
+  }
+
+  component ActionButton: BoxButton {
+    property string action: ""
     onClicked: {
       if (action === "turnOn") turnOn.running = true
       else if (action === "notNow") root.dismiss()
+      else if (action === "ask") root.ask(input.text)
       else root.send({ type: action })
       // The button may be gone now, and the keyboard with it.
       Qt.callLater(root.focusCard)
@@ -752,7 +782,7 @@ Item {
   // Moves the keyboard between the buttons on the card.
   function stepButton(by) {
     var row = root.question ? choices : actions
-    var buttons = [...row.children, fresh].filter(b => b.visible && b.enabled && b.focusable)
+    var buttons = [...row.children, go, fresh].filter(b => b.visible && b.enabled && b.focusable)
     if (!buttons.length) return false
     var at = buttons.findIndex(b => b.activeFocus)
     buttons[at < 0 ? (by > 0 ? 0 : buttons.length - 1) : (at + by + buttons.length) % buttons.length].forceActiveFocus()

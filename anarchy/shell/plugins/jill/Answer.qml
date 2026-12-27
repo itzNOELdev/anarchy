@@ -103,7 +103,7 @@ Column {
       readonly property var items: block.items || []
       readonly property real widest: metrics.advanceWidth * Math.max(1, ...items.map(name => name.length))
       columns: Math.max(1, Math.floor((width + columnSpacing) / (widest + columnSpacing)))
-      columnSpacing: Style.space(18)
+      columnSpacing: Style.space(14)
       rowSpacing: Style.space(5)
       TextMetrics {
         id: metrics
