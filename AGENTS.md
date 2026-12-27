@@ -10,6 +10,7 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | `collar/` | The Hyprland plugin that draws floating windows' titlebars (C++), soft fork of `omacom/omarchy-hyprland-titlebars` |
 | `den/` | The Settings app (C++/Qt), soft fork of `ipkalid/omarchy-settings` |
 | `dook/` | Terminal text effects (Rust) that burrow draws with, soft fork of `omacom/ttfx` |
+| `jill/` | The helper behind Jill, the assistant (Rust), Anarchy's own: it asks before she changes anything, runs it, undoes it and remembers; her card is `anarchy/shell/plugins/jill/` |
 | `kit/` | Tiny mode's background, launcher and status bar (C), soft forks of `omacom/omarchy-tiny-*` |
 | `lure/` | The screen-share picker (Rust), soft fork of `WhySoBad/hyprland-preview-share-picker` |
 | `moult/` | The Qt platform theme that colors Qt apps and recolors open ones (C++/Qt), soft fork of `kossLAN/qtengine` |
