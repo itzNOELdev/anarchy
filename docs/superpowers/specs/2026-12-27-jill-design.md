@@ -1,0 +1,161 @@
+# Jill, Anarchy's assistant
+
+Design for a papercraft ferret you talk or type to, who does things on your PC. She ships as one complete version, off by default and marked experimental, and is not offered in Tiny mode.
+
+Items marked **(unproven)** depend on the tests in step 1 of the build order. If one fails, the design is changed with the user before anything is built on it.
+
+## Goals
+
+1. Useful across the whole PC: settings, files, apps, answers, the screen, and other apps' windows.
+2. Usable without touching anything: start, ask, approve and stop by voice.
+3. Works with the agent the user already has, through that agent's own login.
+4. Asks before major actions, and the asking is enforced by Jill's helper rather than requested of the model.
+5. Nothing runs while she is idle, except the wake-word listener when the user turns it on.
+
+## Non-goals
+
+- Watching the screen or recording sound in the background.
+- Acting on her own, beyond scheduled jobs the user approved.
+- Replacing the user's coding agents or changing how they behave.
+
+## Look
+
+One card at the bottom center of the screen: Jill on the left, words and buttons on the right, in the theme's colors. She has her own look and never uses the dictation popup, so recordings are started with `voxtype record start --no-osd`. She has six poses: resting, hello, listening, working, needs your answer, speaking. The ring around her follows the microphone while the user talks and her own voice while she speaks. When the card is closed only a bar icon shows: Jill asleep, curled in a ring.
+
+## Reaching her
+
+| Action | Result |
+| --- | --- |
+| Hold Right Ctrl | One quick question; pressing another key cancels it |
+| Tap Right Ctrl | A hands-free conversation |
+| Say "Hey Jill" (opt-in) | The same, without touching anything (unproven) |
+| Super + Ctrl + J, or the bar icon | Type to her |
+| `anarchy jill ask "…"` | Ask from a terminal |
+| Say "stop", or press Esc | Stops what she is doing |
+| Say "thanks, Jill", or stay silent | Ends the conversation |
+
+## What happens to a request
+
+1. Voxtype turns speech into text on this PC.
+2. The helper adds her instructions, the memories that fit, and a few facts: time, theme, Anarchy version, and the app in front. Selected text is added only when the request refers to it.
+3. The agent thinks, using Jill's tools.
+4. The helper checks each action against the asking rules.
+5. The action runs, with a way to undo it saved first where one exists, and she reports the result. When something fails she says so, and says what had already changed.
+
+## Asking
+
+| Action | Rule |
+| --- | --- |
+| Looking, opening apps, theme, volume | Runs without asking |
+| Changing files, installing or removing apps, using the mouse | Asks once per task, by button or voice |
+| Deleting for good, sending, paying | She is told to ask every time, and the user says what they agree to |
+| Admin | The system's password or fingerprint window, never voice |
+
+- A spoken yes counts only right after a question, and only for that question. The helper matches it, never the model. An unclear answer is asked again; silence is a no.
+- Allow rules the user has set in their agent do not skip Jill's questions.
+- A scheduled job does only what was approved when it was created. Anything else waits for the user.
+- An agent that cannot be made to ask first may only look and answer.
+
+## Parts
+
+| Part | Made with |
+| --- | --- |
+| Card and Jill | QML, in the shell |
+| Helper: agents, approvals, tools, memory, undo, schedules | Rust, in `jill/` |
+| Tools for agents | An MCP server inside the helper |
+| Hearing | Voxtype |
+| Voice | Supertonic 3, an optional download whose license is shown first |
+| Wake word | A small local listener, to be chosen (unproven) |
+| Seeing the screen | `grim`, Tesseract, and the accessibility tree where an app has one |
+| Mouse and keyboard | Warren's `hypr-input` |
+
+The helper starts on first use and quits after a few idle minutes. Schedules are systemd user timers.
+
+| Agent | Connection (unproven) |
+| --- | --- |
+| Claude Code | Streaming JSON |
+| Codex | `codex app-server` |
+| OpenCode, Antigravity | ACP |
+| Pi | RPC mode, with only Jill's tools |
+| Ollama | Through Pi |
+
+She starts with the default agent when it is one of these, and otherwise asks the user to pick one.
+
+## What she knows
+
+Who she is, her rules, how to speak, and the basics the user has told her are always given. The skills Anarchy ships are used as they are, and new ones cover tidying files, fixing PC problems, and using the screen and mouse. Her instructions live in her own folder, never in the shared `AGENTS.md`, so coding agents never act as Jill.
+
+## The screen, the mouse and the keyboard
+
+Both are separate switches, off at first. An agent is not given the tools of a switch that is off. Looking is one screenshot at a time, only when a request needs it, and the card says so while it happens. While she has the mouse a border shows, and moving the mouse or pressing Esc takes control back at once.
+
+She can never press her own Allow button, use a password window or the lock screen, or type into a terminal, which would get around the asking rules.
+
+## Storage
+
+```
+~/.local/share/anarchy/jill/
+├── memory.db       what she remembers
+├── history.db      tasks, approvals and what she did
+├── schedules.db    scheduled jobs
+├── undo/           copies for undoing, one folder per task
+├── backups/        the last 7 daily copies of memory.db
+└── agent/          her instructions and skills
+```
+
+`memory.db` holds memories, their sources (agent, task, reason, date), replacements, the allowed types, and a log.
+
+- Agents reach it only through the helper's remember and recall tools.
+- It is add-only: triggers refuse a change to a saved fact. A new fact replaces an old one by a recorded link, and only current facts are used.
+- Only the user can delete. A deletion removes the fact, the ones it replaced, and their copies in the backups; the log keeps that it happened, not the text.
+- What the user asks her to remember is saved. Her own suggestions are confirmed first. Text from pages or the screen is never saved by itself.
+- Anything recognized as a password, key or card number is refused.
+- The file is checked at start, and a backup is made only after the check passes.
+
+Voice recordings and screenshots are deleted after use. Undo copies have a size limit, oldest first.
+
+## Settings › Jill
+
+| Option | Starts as |
+| --- | --- |
+| Jill | Off |
+| Agent | The default agent, if supported |
+| Talk key | Right Ctrl |
+| Keep listening between turns | On |
+| Approve by voice | On |
+| When to ask | Major actions, with stricter and looser choices |
+| Speak answers, voice, speed | Off until the voice is downloaded |
+| "Hey Jill" | Off |
+| See my screen | Off |
+| Use my mouse and keyboard | Off |
+| Memory, and asking before saving her ideas | On, on |
+| Keep task history | 90 days |
+
+The memory page also searches, filters, deletes by item, date or agent, shows the storage used, clears each part, and exports to Markdown. Schedules can be paused and deleted. The menu has only the on and off switch.
+
+## Known limits
+
+- She is as good as the agent, and small local models are weaker.
+- She looks, acts and looks again, so clicking is slower than watching live video, and weak in games, drawing and video editing.
+- The helper cannot always tell that a button sends or pays.
+- A nearby person or video could say yes to a major action.
+- A page can try to trick her. Asking lowers that risk but does not remove it.
+- Undo covers file changes, the Trash and settings, not sent messages, payments or permanent deletions.
+- An agent that runs commands does so as the user, so file permissions cannot keep it out of her folder. The helper refuses commands that name it.
+- Screen reading is English only at first.
+- Hearing "stop" while she speaks may be unreliable on speakers (unproven).
+
+Speech recognition, screen reading, her voice, memory and history stay on this PC. The request as text, and whatever a task reads, go to the agent's company, except with Ollama. Clearing her data does not clear their copies or the agent's own logs, and the settings page says so.
+
+## Build order
+
+1. Test the unproven parts, in a scratch folder and a hidden desktop.
+2. Typed Jill: card, helper, Claude Code, asking, memory, undo.
+3. The other agents.
+4. Hands-free talking, approving by voice, her voice, the wake word.
+5. The screen.
+6. The mouse and keyboard.
+7. Longer jobs and schedules.
+8. Settings, manual, and checks of safety, speed and memory.
+
+The user tries each step before the next begins. Asking, memory and mouse control get a second full check. Nothing is released until all eight are done.
