@@ -1142,7 +1142,7 @@ QStringList Store::listNames() const {
             "storage", "homeUsage", "managed", "menuSearch",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
-            "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "jill"};
+            "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "jill", "jillSettings"};
 }
 
 static QVariantList pactlDevices(const QByteArray &json, const QString &defaultName, bool skipMonitors) {
@@ -1523,7 +1523,7 @@ QVariant Store::list(const QString &name) {
                                   "managed", "menuSearch"};
     if (more.contains(name))
         return listMore(name);
-    if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "jill"}.contains(name))
+    if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "jill", "jillSettings"}.contains(name))
         return listSystem(name);
     if (QStringList{"hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps", "iconSets", "iconMatch", "cursorSets", "screensavers"}.contains(name))
         return listAnarchy(name);

@@ -36,6 +36,18 @@ static QVariantList asVariants(const QStringList &list) {
 }
 
 static const QStringList jillVoices{"hazel", "ivy", "juniper", "willow", "olive"};
+static const QStringList jillAgents{"claude", "codex", "opencode", "agy", "pi", "ollama"};
+static const QVariantList jillHistoryDays{30, 90, 365, 0};
+
+static bool validJillJobId(const QString &id) {
+    static const QRegularExpression re(R"(^[a-z0-9][a-z0-9_-]{0,31}$)");
+    return re.match(id).hasMatch();
+}
+
+static bool validJillMemoryId(const QString &id) {
+    static const QRegularExpression re(R"(^[1-9][0-9]{0,17}$)");
+    return re.match(id).hasMatch();
+}
 
 static const QStringList agents{"local", "pi", "omp", "opencode", "ori", "claude", "codex", "grok", "openclaw", "agy",
                                 "hermes", "copilot", "crush", "cursor-agent", "muse", "kimi", "qwen", "dsh", "mcode",
@@ -125,6 +137,65 @@ void Store::buildSystem() {
         s.id = "jill.hands"; s.pane = "jill"; s.type = "bool"; s.label = "Use my mouse and keyboard";
         s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "hands", false).toBool()); };
         s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "hands", v.toBool()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.keepListening"; s.pane = "jill"; s.type = "bool"; s.label = "Keep listening between turns";
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "keep_listening", true).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "keep_listening", v.toBool()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.approveAloud"; s.pane = "jill"; s.type = "bool"; s.label = "Approve by voice";
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "approve_aloud", true).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "approve_aloud", v.toBool()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.agent"; s.pane = "jill"; s.type = "choice"; s.label = "Agent";
+        s.choices = asVariants(jillAgents);
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "agent", "").toString()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "agent", v.toString()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.ask"; s.pane = "jill"; s.type = "choice"; s.label = "When to ask";
+        s.choices = asVariants({"major", "strict", "loose"});
+        s.read = [this] {
+            const QString value = jsonGet(m_paths.config + "/anarchy/jill.json", "ask", "major").toString();
+            return QVariant(QStringList{"major", "strict", "loose"}.contains(value) ? value : QStringLiteral("major"));
+        };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "ask", v.toString()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.memory"; s.pane = "jill"; s.type = "bool"; s.label = "Remember things about you";
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "memory", true).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "memory", v.toBool()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.memoryAsk"; s.pane = "jill"; s.type = "bool"; s.label = "Ask before saving her ideas";
+        s.read = [this] { return QVariant(jsonGet(m_paths.config + "/anarchy/jill.json", "memory_ask", true).toBool()); };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "memory_ask", v.toBool()); };
+        add(s);
+    }
+    {
+        Setting s;
+        s.id = "jill.historyDays"; s.pane = "jill"; s.type = "choice"; s.label = "Keep task history";
+        s.choices = jillHistoryDays;
+        s.read = [this] {
+            const QJsonValue raw = jsonGet(m_paths.config + "/anarchy/jill.json", "history_days", 90);
+            const int days = raw.isDouble() ? raw.toInt(-1) : -1;
+            return QVariant(days == 0 || days == 30 || days == 90 || days == 365 ? days : 90);
+        };
+        s.write = [this](const QVariant &v) { return jsonSet(m_paths.config + "/anarchy/jill.json", "history_days", v.toInt()); };
         add(s);
     }
     {
@@ -274,6 +345,8 @@ QVariant Store::listSystem(const QString &name) {
     }
     if (name == "jill")
         return QJsonDocument::fromJson(output("anarchy-jill-voice", {"--list"}).toUtf8()).object().toVariantMap();
+    if (name == "jillSettings")
+        return QJsonDocument::fromJson(output("jill", {"settings"}).toUtf8()).object().toVariantMap();
     if (name == "fontCatalog") {
         const QStringList installed = output("anarchy-font-list", {}, 10000).split('\n');
         QVariantList out;
@@ -360,6 +433,48 @@ QString Store::actSystem(const QString &action, const QVariantList &args) {
         if (!args.isEmpty())
             return tr("Unknown action %1").arg(action);
         return runOk("anarchy-jill-voice", {action == "jill.cancel" ? "--cancel" : "--remove"}, 20000);
+    }
+    if (action == "jill.memoryDelete") {
+        if (args.isEmpty())
+            return tr("Invalid memory id");
+        QStringList ids;
+        for (const QVariant &v : args) {
+            const QString id = v.toString();
+            if (!validJillMemoryId(id))
+                return tr("Invalid memory id");
+            ids << id;
+        }
+        return runOk("jill", QStringList{"memory", "delete"} + ids, 30000);
+    }
+    if (action == "jill.memoryClear") {
+        if (!args.isEmpty())
+            return tr("Unknown action %1").arg(action);
+        return runOk("jill", {"memory", "clear"}, 30000);
+    }
+    if (action == "jill.memoryExport") {
+        QString path = a0;
+        if (path.isEmpty()) {
+            const ProcResult picked = run("anarchy-file-select", {"--title", tr("Choose where to save Jill's memory"), "--directory"}, 600000);
+            if (!picked.ok())
+                return {};
+            path = picked.text().section('\n', 0, 0);
+        }
+        if (path.isEmpty())
+            return {};
+        if (QFileInfo(path).isDir())
+            path += "/jill-memory-" + QDateTime::currentDateTime().toString("yyyy-MM-dd") + ".md";
+        return runOk("jill", {"memory", "export", path}, 30000);
+    }
+    if (action == "jill.historyClear") {
+        if (!args.isEmpty())
+            return tr("Unknown action %1").arg(action);
+        return runOk("jill", {"history", "clear"}, 30000);
+    }
+    if (action == "jill.jobPause" || action == "jill.jobResume" || action == "jill.jobDelete") {
+        if (args.size() != 1 || !validJillJobId(a0))
+            return tr("Invalid job id");
+        const QString verb = action == "jill.jobPause" ? "pause" : action == "jill.jobResume" ? "resume" : "delete";
+        return runOk("jill", {"jobs", verb, a0}, 20000);
     }
     if (action == "xcompose.edit")
         return act("edit", {"xcompose"});

@@ -456,6 +456,42 @@ private slots:
         QCOMPARE(json.value("screen").toBool(), true);
         QCOMPARE(store.write("jill.speak", "always"), QString());
         QVERIFY(sys.calls.contains("anarchy-jill-voice --speak always"));
+
+        // New settings default cleanly, preserve other keys, and reject invalid history_days.
+        QCOMPARE(store.read("jill.keepListening"), QVariant(true));
+        QCOMPARE(store.read("jill.approveAloud"), QVariant(true));
+        QCOMPARE(store.read("jill.memory"), QVariant(true));
+        QCOMPARE(store.read("jill.memoryAsk"), QVariant(true));
+        QCOMPARE(store.read("jill.ask"), QVariant(QString("major")));
+        QCOMPARE(store.read("jill.historyDays"), QVariant(90));
+        QVERIFY(!store.write("jill.historyDays", 45).isEmpty());
+        QVERIFY(!store.write("jill.historyDays", -1).isEmpty());
+        QCOMPARE(store.write("jill.historyDays", 0), QString());
+        QCOMPARE(store.read("jill.historyDays"), QVariant(0));
+        QCOMPARE(store.write("jill.keepListening", false), QString());
+        QCOMPARE(store.write("jill.ask", "strict"), QString());
+        const QJsonObject kept = QJsonDocument::fromJson(readText(file).toUtf8()).object();
+        QCOMPARE(kept.value("agent").toString(), QString("claude"));
+        QCOMPARE(kept.value("voice").toString(), QString("olive"));
+        QCOMPARE(kept.value("screen").toBool(), true);
+        QCOMPARE(kept.value("keep_listening").toBool(), false);
+        QCOMPARE(kept.value("ask").toString(), QString("strict"));
+        QCOMPARE(kept.value("history_days").toInt(-1), 0);
+
+        // Bad memory and job ids are refused before starting jill.
+        sys.calls.clear();
+        for (const QString &bad : {QString(), QString("0"), QString("-1"), QString("abc"), QString("12;x")})
+            QVERIFY(!store.act("jill.memoryDelete", {bad}).isEmpty());
+        for (const QString &bad : {QString(), QString("../x"), QString("-bad"), QString("Bad1")}) {
+            QVERIFY(!store.act("jill.jobPause", {bad}).isEmpty());
+            QVERIFY(!store.act("jill.jobResume", {bad}).isEmpty());
+            QVERIFY(!store.act("jill.jobDelete", {bad}).isEmpty());
+        }
+        QVERIFY(sys.calls.isEmpty());
+        QCOMPARE(store.act("jill.memoryDelete", {"12"}), QString());
+        QCOMPARE(store.act("jill.jobPause", {"abc123"}), QString());
+        QVERIFY(sys.calls.contains("jill memory delete 12"));
+        QVERIFY(sys.calls.contains("jill jobs pause abc123"));
     }
 
     void screenshotFolderIsReadAtTheNextLogin() {
@@ -2528,7 +2564,9 @@ private slots:
         const QList<WatchRule> rules = StateWatcher::rules(p);
         const QStringList all{"notifications.doNotDisturb", "appearance.animations", "appearance.corners",
                               "desktop.gaps", "lock.lockAfter", "bar.batteryPercentage", "sound.outputVolume",
-                              "keyboard.repeatRate", "desktop.borderSize", "jill.voice", "jill.speak", "jill.screen"};
+                              "keyboard.repeatRate", "desktop.borderSize", "jill.voice", "jill.speak", "jill.screen",
+                              "jill.keepListening", "jill.approveAloud", "jill.agent", "jill.ask",
+                              "jill.memory", "jill.memoryAsk", "jill.historyDays"};
         QStringList ids, lists;
         StateWatcher::resolve(rules, all, p.state + "/anarchy/notifications/quiet.json", ids, lists);
         QCOMPARE(ids, QStringList{"notifications.doNotDisturb"});
@@ -2553,7 +2591,11 @@ private slots:
         QVERIFY(ids.contains("jill.voice"));
         QVERIFY(ids.contains("jill.speak"));
         QVERIFY(ids.contains("jill.screen"));
+        QVERIFY(ids.contains("jill.keepListening"));
+        QVERIFY(ids.contains("jill.ask"));
+        QVERIFY(ids.contains("jill.historyDays"));
         QVERIFY(lists.contains("jill"));
+        QVERIFY(lists.contains("jillSettings"));
 
         // Something else beside a watched file is nothing.
         ids.clear();
