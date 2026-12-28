@@ -534,7 +534,8 @@ impl Hub {
     pub fn take_job(&self, id: &str) -> Result<()> {
         let job = self.find_job(id)?.context("That job is gone.")?;
         if job.once {
-            lock(&self.schedules).delete(id)?;
+            // One that was missed still has its timer.
+            lock(&self.schedules).cancel(&self.home, id)?;
         }
         self.ask(job.request, false);
         Ok(())

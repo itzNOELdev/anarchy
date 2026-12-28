@@ -61,7 +61,7 @@ It is slower than doing it yourself, since she looks, acts and looks again. It i
 
 "Every morning at nine, tell me if a disk is nearly full." "At six, remind me what is still in Downloads." Jill shows you when it will run and what she will do, and you say yes once.
 
-A scheduled job only looks and tells you. When it wants to change something, it stops there, and a notification lets you take it up with her. Jobs don't run while she is turned off. Settings lists them, to pause or delete.
+A scheduled job only looks and tells you. When it wants to change something, it stops there, and a notification lets you take it up with her. Jobs don't run while she is turned off. When you turn her back on, she asks whether to run or delete any one-time job you missed. Settings lists them, to pause or delete.
 
 ### What she remembers
 

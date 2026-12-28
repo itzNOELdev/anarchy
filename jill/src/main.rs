@@ -70,7 +70,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: jill ask <request>\n       jill job <id>\n       jill settings\n       jill memory list|delete <id>...|clear|export <file>\n       jill history clear\n       jill jobs list|pause|resume|delete <id>\n       jill daemon"
+                "Usage: jill ask <request>\n       jill job <id>\n       jill settings\n       jill memory list|delete <id>...|clear|export <file>\n       jill history clear\n       jill jobs list|missed|pause|resume|delete <id>\n       jill daemon"
             );
             std::process::exit(2);
         }
@@ -848,7 +848,11 @@ fn cmd_jobs(args: &[String]) -> Result<()> {
                 }
             }
         }
-        _ => bail!("Usage: jill jobs list | pause <id> | resume <id> | delete <id>"),
+        Some("missed") if args.len() == 1 => {
+            let asked = jobs::Schedules::open_existing(&root)?.map_or(Ok(0), |s| s.ask_about_missed())?;
+            println!("{}", json!({"asked": asked}));
+        }
+        _ => bail!("Usage: jill jobs list | missed | pause <id> | resume <id> | delete <id>"),
     }
     Ok(())
 }

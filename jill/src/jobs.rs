@@ -327,6 +327,28 @@ pub fn notify(headline: &str, body: &str, job: Option<&str>) {
         .map(|mut child| std::thread::spawn(move || child.wait()));
 }
 
+/// Whether a one-off job's time passed without it running. Nothing tries it
+/// again, unlike a repeating one.
+fn missed(job: &Job, at: Option<i64>, now: i64) -> bool {
+    job.once && !job.paused && job.last_run.is_none() && job.last_result.is_none() && at.is_some_and(|at| at < now)
+}
+
+/// Asks what to do with a job that was missed. It may make no sense anymore, so
+/// it does not run by itself.
+fn ask_about(job: &Job) -> Result<()> {
+    let body = format!("{}, {}", tools::one_line(&job.title, 160), in_words(&job.calendar));
+    let sent = Command::new("anarchy-notification-send")
+        .args(["--app-name", "anarchy-jill", "--sticky", "--body-text", &body, "Missed while Jill was off"])
+        .args(["--action", "Run now", "anarchy-jill-open", "--job"])
+        .args(["--action", "Delete", "jill", "jobs", "delete", "--with", &job.id])
+        .stdin(Stdio::null())
+        .status()?;
+    if !sent.success() {
+        bail!("couldn't send the notification");
+    }
+    Ok(())
+}
+
 pub struct Schedules {
     db: rusqlite::Connection,
 }
@@ -459,6 +481,21 @@ impl Schedules {
         Ok(())
     }
 
+    /// Asks once about each job that was missed while she was off. Settings
+    /// shows it as missed from then on.
+    pub fn ask_about_missed(&self) -> Result<usize> {
+        let mut asked = 0;
+        for job in self.list()? {
+            if job.once && missed(&job, timestamp_epoch(&job.calendar), now()) {
+                ask_about(&job)?;
+                self.db
+                    .execute("UPDATE jobs SET last_result = 'Missed while Jill was off' WHERE id = ?1", [&job.id])?;
+                asked += 1;
+            }
+        }
+        Ok(asked)
+    }
+
     pub fn delete(&self, id: &str) -> Result<()> {
         self.db.execute("DELETE FROM jobs WHERE id = ?1", [id])?;
         Ok(())
@@ -529,6 +566,29 @@ Normalized form: 2030-05-01 14:30:00
         assert!(parse_calendar(injected).is_err());
         assert!(validate_when("daily\nExecStart=evil").is_err());
         assert!(validate_when("--help").is_err());
+    }
+
+    #[test]
+    fn only_a_one_off_job_that_never_ran_is_missed() {
+        let job = Job {
+            id: "abc".into(),
+            title: String::new(),
+            request: String::new(),
+            calendar: String::new(),
+            once: true,
+            created: 0,
+            paused: false,
+            last_run: None,
+            last_result: None,
+            agent: String::new(),
+            model: String::new(),
+        };
+        assert!(missed(&job, Some(10), 20));
+        assert!(!missed(&job, Some(30), 20) && !missed(&job, None, 20));
+        assert!(!missed(&Job { paused: true, ..job.clone() }, Some(10), 20));
+        assert!(!missed(&Job { once: false, ..job.clone() }, Some(10), 20));
+        assert!(!missed(&Job { last_run: Some(11), ..job.clone() }, Some(10), 20));
+        assert!(!missed(&Job { last_result: Some("Missed".into()), ..job }, Some(10), 20), "asked about once");
     }
 
     #[test]
