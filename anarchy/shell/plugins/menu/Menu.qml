@@ -343,6 +343,14 @@ Item {
         return value
       },
       actionFor: function(value) { return "anarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
+    },
+    // Every option in Settings, so typing one opens Settings on it: label,
+    // target, words for it, icon, its font, the page it is on, explanation.
+    "settings": {
+      script: "den data search --json | jq -r '.[] | [.label, .target, \"\", .terms, .icon, .iconFont, .path, .detail] | map(gsub(\"\\\\s+\"; \" \")) | join(\"\\t\")'",
+      icon: "\udb81\udc93",
+      setting: true,
+      actionFor: function(value) { return "den open " + Util.shellQuote(value) }
     }
   })
 
@@ -422,8 +430,8 @@ Item {
     var providerRows = []
     var takenIds = ({})
     for (var i = 0; i < lines.length; i++) {
-      var line = lines[i].trim()
-      if (!line) continue
+      var line = lines[i]
+      if (!line.trim()) continue
       var parts = line.split("\t")
       var rawLabel = parts[0] || ""
       var label = spec.labelFor ? spec.labelFor(rawLabel) : rawLabel
@@ -441,15 +449,20 @@ Item {
         id: rowId,
         parent: menuId,
         kind: "action",
-        icon: (value === current) ? "✓" : (spec.icon || ""),
+        icon: (value === current) ? "✓" : (parts[4] || spec.icon || ""),
+        iconFont: parts[5] || "",
         label: label,
         title: "",
         target: "",
-        description: "",
+        description: parts[7] || "",
+        setting: spec.setting === true,
+        settingPath: parts[6] || "",
         action: spec.actionFor(value),
         provider: "",
         aliases: [],
-        searchTerms: (parts[3] ? [parts[3]] : []).concat(label !== rawLabel ? [rawLabel] : []),
+        searchTerms: (parts[3] ? (spec.setting ? parts[3].split(" ") : [parts[3]]) : [])
+          // "capslock" is Caps Lock.
+          .concat(spec.setting && /[^\w]/.test(rawLabel) ? [rawLabel.replace(/[^\w]+/g, "")] : []).concat(label !== rawLabel ? [rawLabel] : []),
         when: "",
         checked: "",
         disabled: "",

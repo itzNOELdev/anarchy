@@ -288,6 +288,8 @@ function pathFor(items, id) {
 function parentPathFor(items, id) {
   var entry = item(items, id)
   if (!entry || !entry.parent || entry.parent === "root") return ""
+  // An option in Settings says which page it is on.
+  if (entry.setting) return pathFor(items, entry.parent) + (entry.settingPath ? " › " + entry.settingPath : "")
   return pathFor(items, entry.parent)
 }
 
@@ -414,7 +416,7 @@ function nameSearchText(entry) {
   var aliases = []
   var values = (Array.isArray(entry.aliases) ? entry.aliases : []).concat(Array.isArray(entry.searchTerms) ? entry.searchTerms : [])
   for (var i = 0; i < values.length; i++) aliases.push(searchableToken(values[i]))
-  return [entry.label, searchableToken(leafIdFor(entry.id)), aliases.join(" ")].join(" ").toLowerCase()
+  return [entry.label, entry.setting ? "" : searchableToken(leafIdFor(entry.id)), aliases.join(" ")].join(" ").toLowerCase()
 }
 
 function termInSearchWords(term, text) {
@@ -454,7 +456,7 @@ function searchTerms(query) {
 // What the submenus above an entry are called, so "install steam" can name
 // Install > Gaming > Steam by its path.
 function ancestorSearchText(items, entry) {
-  var names = []
+  var names = entry && entry.settingPath ? [entry.settingPath.toLowerCase()] : []
   var current = item(items, entry ? entry.parent : "")
   var guard = 0
 
@@ -486,7 +488,8 @@ function matchesQuery(items, entry, query, visible, activeMenu) {
     // A title like Dockplacering names the row, but typing just Dock names
     // its parent, even when the translation joins the two words.
     var term = singular(terms[i])
-    if (nameText.indexOf(term) >= 0 || termInSearchWords(term, descriptionText)
+    // There are hundreds of settings, so one has to match from the start of a word.
+    if ((entry.setting ? termPrefixesWord(term, nameText) : nameText.indexOf(term) >= 0) || termInSearchWords(term, descriptionText)
         || (term !== terms[i] && termInSearchWords(terms[i], descriptionText))
         || (title.indexOf(term) >= 0 && !termPrefixesWord(term, pathFor(items, entry.parent)))) {
       ownTerms += 1
@@ -588,6 +591,9 @@ function searchScore(items, entry, query) {
   // equal match. Outrank those, but stay inside the tier so better ones win.
   if (entry.kind === "app") score -= 5
   else if (isPlace && score <= 10) score -= 3
+
+  // What the menu does itself comes before a setting that matches as well.
+  if (entry.setting) score += 4
 
   // An important entry wins ties with equal matches, never a better match.
   if (entry.important) score -= 1

@@ -31,6 +31,7 @@
   "install": {"icon":"","label":"Install"},
   "remove": {"icon":"󰗨","label":"Remove","aliases":["uninstall"],"searchTerms":["delete"]},
   "update": {"icon":"","label":"Update","aliases":["restart","refresh"],"searchTerms":["upgrade"]},
+  "options": {"icon":"󰘮","label":"Settings","searchTerms":["options","preferences","control panel"],"searchOnly":true,"provider":"settings"},
   "learn": {"icon":"","label":"Learn","searchTerms":["help"]},
   "system": {"icon":"","label":"System","aliases":["power-menu"]},
 

@@ -62,7 +62,9 @@ id segment, and descriptions are all searchable.
 
 The menu is for what someone does now: open an app, take a screenshot, pick a theme, silence notifications. What they set once and leave belongs in Settings (`den/`), with room for sliders, previews and explanations, and every setting has a command as well. If you would set it once, it goes in Settings, and the menu gets a link at most.
 
-A link is an action that runs `den open <pane>` or `den open <pane>/<page>`. The menu marks it with an arrow leaving a box at the right edge by itself. List one link for an area, such as Security, and make a link to a single setting `searchOnly`, with the words someone would type for it in `searchTerms`, so typing `clock` still leads to it.
+Every option in Settings is found by the menu's search without an entry here: the `settings` provider lists them from `den data search`, which reads them from the QML of Settings' own pages, and picking one runs `den open <pane>/<page>#<label>`, which opens the page with that row outlined. A row of the menu's own comes before a setting that matches as well.
+
+A link is an action that runs `den open <pane>` or `den open <pane>/<page>`. The menu marks it with an arrow leaving a box at the right edge by itself. List one link for an area, such as Security. A link to a single setting is worth adding only for words Settings itself doesn't use, and is then `searchOnly`, with those words in `searchTerms`.
 
 ## Search by path
 
@@ -157,6 +159,8 @@ can point a submenu at an existing provider but cannot declare a new one:
   icon, and selection runs the spec's `actionFor(value)`. Row ids are
   `<menuId>.<slugify(value)>`, with a `-` appended on collision so two values
   that slugify alike cannot silently drop a row.
+
+- `settings` is every option in Settings. Its rows have more fields: icon, its font, the page the option is on (shown under it, and searched like the name of a submenu above it) and its explanation.
 
 A provider marked `volatile` re-runs every time its submenu is entered — a
 font installed since the shell started shows up without a restart — but not

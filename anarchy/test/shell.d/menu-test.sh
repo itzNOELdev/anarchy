@@ -595,6 +595,18 @@ assertDeepEqual(
   'keybindings record parser keeps tabs inside command arguments and skips blank lines'
 )
 
+// Settings' options answer to their own words and their page's, from the start
+// of a word, and come after a row of the menu's own that matches as well.
+const settingRow = (label, settingPath, searchTerms = []) => ({ id: `options.${label}`, parent: 'options', kind: 'action', label, settingPath, searchTerms, setting: true, action: 'den open x' })
+const withSettings = menu.swapProviderRows(listMenu.items, listMenu.itemOrder, 'options', [settingRow('Size', 'Dock & Launcher › Dock Size'), settingRow('Gaps', 'Windows'), settingRow('Bluetooth', 'General › Restart')])
+const foundFor = query => withSettings.itemOrder.map(id => withSettings.items[id]).filter(entry => menu.matchesQuery(withSettings.items, entry, query, true, 'root'))
+  .sort((a, b) => menu.searchScore(withSettings.items, a, query) - menu.searchScore(withSettings.items, b, query)).map(entry => entry.id)
+assertEqual(foundFor('dock size')[0], 'options.Size', 'a setting is found by its page and its name')
+assert(!foundFor('launcher').includes('options.Size'), 'a page name alone does not list everything on it')
+assert(!foundFor('ize').includes('options.Size'), 'a setting matches from the start of a word')
+assert(foundFor('gaps').indexOf('appearance.windows.gaps') < foundFor('gaps').indexOf('options.Gaps'), 'the menu row comes before the setting of the same name')
+assertEqual(menu.parentPathFor(withSettings.items, 'options.Size'), 'Settings › Dock & Launcher › Dock Size', 'a setting says where it is')
+
 // Every row has an icon, and the font that draws it carries it: Anarchy's own
 // for iconFont, the shell's Nerd Font for the rest. The ranges come from the
 // fonts themselves, so a new glyph needs no edit here.
