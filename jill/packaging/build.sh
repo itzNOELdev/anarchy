@@ -52,12 +52,24 @@ Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's assistant
 License:        MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/jill
+Requires:       bubblewrap
 Requires:       glib2
+Requires:       grim
+Requires:       hyprland
+Requires:       onnxruntime
+Requires:       pipewire
+Requires:       pipewire-utils
+Requires:       tesseract
+Requires:       tesseract-langpack-eng
+Requires:       voxtype
+Requires:       wtype
+Requires:       xdg-utils
 
 %description
 Jill is the assistant of the Anarchy desktop. This is her helper: it runs what
 she wants to do, asks the user first through her card in the shell, keeps what
-undoing needs, and holds what she remembers. She thinks with Claude Code.
+undoing needs, and holds what she remembers. She thinks with the coding agent
+the user already has, such as Claude Code.
 
 %install
 install -Dm755 "$CARGO_TARGET_DIR/release/jill" %{buildroot}/usr/bin/jill
