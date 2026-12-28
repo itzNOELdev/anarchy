@@ -16,6 +16,7 @@
 local atlas = require("default.hypr.atlas")
 local camera = require("default.hypr.camera")
 local canvas = require("default.hypr.canvas")
+local deck = require("default.hypr.deck")
 local paths = require("default.hypr.paths")
 
 local M = {}
@@ -50,7 +51,7 @@ local shown = {}
 local sizes = {}
 local resizing, moving, last_click = nil, nil, nil
 local centered = {}
-local ready, atlas_ready = false, false
+local ready, atlas_ready, deck_ready = false, false, false
 
 local function clamp(value, low, high)
   return math.max(low, math.min(high, value))
@@ -576,7 +577,7 @@ end
 function M.focus(direction)
   local native = hl.dsp.focus({ direction = direction })
   return action(function()
-    if not (camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction)) then
+    if not (camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction) or deck.flip(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.focus(%q)", direction))
@@ -590,6 +591,9 @@ function M.swap(direction)
     end
   end, string.format("o.layouts.swap(%q)", direction))
 end
+
+-- Four fingers: the next card of a Deck, if that is what is shown.
+M.flip = deck.flip
 
 -- Super + Z: every window of an Atlas or a Canvas at once.
 M.toggle_map = action(camera.toggle, "o.layouts.toggle_map")
@@ -680,6 +684,13 @@ function M.hyprland_name(mode)
       atlas.set_up()
     end
     return "lua:atlas"
+  end
+  if mode == "deck" then
+    if not deck_ready then
+      deck_ready = true
+      deck.set_up()
+    end
+    return "lua:deck"
   end
   if mode ~= "orbit" and mode ~= "grid" then
     return mode

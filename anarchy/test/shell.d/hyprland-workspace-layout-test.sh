@@ -110,13 +110,17 @@ toggle
 toggle
 [[ $(saved_mode) == "canvas" ]] || fail "atlas cycles to canvas" "saved: $(cat "$layout_file")"
 toggle
-[[ ! -e $layout_file ]] || fail "canvas cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "deck" ]] || fail "canvas cycles to deck" "saved: $(cat "$layout_file")"
+toggle
+[[ ! -e $layout_file ]] || fail "deck cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
 applied dwindle || fail "dwindle is applied immediately" "$(cat "$log_file")"
-pass "the cycle goes through orbit, grid, atlas and canvas, back to dwindle"
+pass "the cycle goes through orbit, grid, atlas, canvas and deck, back to dwindle"
 
 # Super + Alt + L walks the same cycle the other way.
 toggle_back back
-[[ $(saved_mode) == "canvas" ]] || fail "back from dwindle is canvas" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "deck" ]] || fail "back from dwindle is deck" "saved: $(cat "$layout_file")"
+toggle_back back
+[[ $(saved_mode) == "canvas" ]] || fail "back from deck is canvas" "saved: $(cat "$layout_file")"
 toggle_back back
 [[ $(saved_mode) == "atlas" ]] || fail "back from canvas is atlas" "saved: $(cat "$layout_file")"
 toggle_back back
@@ -528,7 +532,7 @@ toggle
 pass "layout changes replace a single notification"
 
 # The notification calls dwindle tiling, as the menu and the bar do.
-printf 'o.workspace_mode({ workspace = "3", mode = "canvas" })\n' >"$layout_file"
+printf 'o.workspace_mode({ workspace = "3", mode = "deck" })\n' >"$layout_file"
 : >"$notification_log"
 toggle
 grep -q "set to tiling" "$notification_log" && ! grep -q "dwindle" "$notification_log" ||

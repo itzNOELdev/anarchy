@@ -7,7 +7,7 @@ SettingsPage {
     resetPane: "desktop"
     pane: "desktop"
     title: qsTr("Windows")
-    tagline: ({ dwindle: qsTr("Tiling"), scrolling: qsTr("Scrolling"), floating: qsTr("Floating"), orbit: qsTr("Orbit"), grid: qsTr("Grid"), atlas: qsTr("Atlas"), canvas: qsTr("Canvas") })[backend.values["desktop.layout"]] || ""
+    tagline: ({ dwindle: qsTr("Tiling"), scrolling: qsTr("Scrolling"), floating: qsTr("Floating"), orbit: qsTr("Orbit"), grid: qsTr("Grid"), atlas: qsTr("Atlas"), canvas: qsTr("Canvas"), deck: qsTr("Deck") })[backend.values["desktop.layout"]] || ""
     glyph: "\u{F05B2}"
     description: qsTr("Choose how windows are laid out, spaced, and focused.")
 
@@ -17,7 +17,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Layout")
-        footer: qsTr("Tiling fills the screen with windows side by side, floating lets you place them anywhere, and scrolling lines them up in a strip you scroll through. Orbit keeps one large window in the center with the others around it, and grid gives every window an equal share. Atlas and canvas have no edges: atlas keeps one window in the center with its neighbors around it, and canvas is an endless desk you place windows on.")
+        footer: qsTr("Tiling fills the screen with windows side by side, floating lets you place them anywhere, and scrolling lines them up in a strip you scroll through. Orbit keeps one large window in the center with the others around it, and grid gives every window an equal share. Atlas and canvas have no edges: atlas keeps one window in the center with its neighbors around it, and canvas is an endless desk you place windows on. Deck keeps one window in front and the others behind it like cards.")
         ChoiceRow {
             setting: "desktop.layout"
             label: qsTr("Arrange new workspaces by")
@@ -28,7 +28,8 @@ SettingsPage {
                 { value: "orbit", text: qsTr("Orbit"), glyph: "\u{F0018}" },
                 { value: "grid", text: qsTr("Grid"), glyph: "\u{F0570}" },
                 { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F034D}" },
-                { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F01BE}" }
+                { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F01BE}" },
+                { value: "deck", text: qsTr("Deck"), glyph: "\u{F0639}" }
             ]
         }
         ToggleRow {

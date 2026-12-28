@@ -266,6 +266,7 @@
   "dock.layout": "Layout",
   "dock.layoutAtlas": "Atlas",
   "dock.layoutCanvas": "Canvas",
+  "dock.layoutDeck": "Deck",
   "dock.layoutFloating": "Floating",
   "dock.layoutGrid": "Grid",
   "dock.layoutOrbit": "Orbit",

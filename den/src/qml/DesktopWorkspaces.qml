@@ -17,7 +17,8 @@ SettingsPage {
         { value: "orbit", text: qsTr("Orbit"), glyph: "\u{F0018}" },
         { value: "grid", text: qsTr("Grid"), glyph: "\u{F0570}" },
         { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F034D}" },
-        { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F01BE}" }
+        { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F01BE}" },
+        { value: "deck", text: qsTr("Deck"), glyph: "\u{F0639}" }
     ]
 
     SettingsGroup {
