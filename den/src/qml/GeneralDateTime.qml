@@ -40,7 +40,7 @@ SettingsPage {
             label: qsTr("Clock in the bar")
             menuWidth: Math.round(260 * ui.scale)
             options: {
-                return (backend.meta("general.clockFormat").choices || []).map(f => ({ value: f, text: Qt.locale().toString(page.now, f) }))
+                return (backend.meta("general.clockFormat").choices || []).map(f => ({ value: f, text: ui.clock(page.now, f) }))
             }
         }
         ChoiceRow {
@@ -50,7 +50,7 @@ SettingsPage {
             menuWidth: Math.round(260 * ui.scale)
             options: {
                 return (backend.meta("general.clockVerticalFormat").choices || [])
-                    .map(f => ({ value: f, text: Qt.locale().toString(page.now, f).split("\n").join(" / ") }))
+                    .map(f => ({ value: f, text: ui.clock(page.now, f).split("\n").join(" / ") }))
             }
         }
     }

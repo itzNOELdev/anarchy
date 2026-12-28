@@ -50,6 +50,14 @@ ApplicationWindow {
         function s(px) { return Math.round(px * scale) }
         // Every animation runs for this long, so none do with animations off.
         function duration(ms) { return theme.reduceMotion ? 0 : ms }
+        // A time as the bar's clock writes it. Qt has no ISO week, so "ww" is
+        // filled in first: the week is the one its Thursday falls in.
+        function clock(date, format) {
+            const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+            day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7))
+            const week = Math.ceil(((day - Date.UTC(day.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7)
+            return Qt.locale().toString(date, format.replace(/ww/g, String(week).padStart(2, "0")))
+        }
         // How long dialogs and menus take to open and close, and the size they
         // grow from, the same as in the shell and every Anarchy app.
         readonly property int openDuration: theme.openDuration

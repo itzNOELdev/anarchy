@@ -67,7 +67,7 @@ SettingsPage {
         if (field.type === "clock") {
             const now = page.now
             return (backend.meta(field.choicesFrom).choices || []).map(f => ({
-                value: f, text: Qt.locale().toString(now, f).split("\n").join(" / ") }))
+                value: f, text: ui.clock(now, f).split("\n").join(" / ") }))
         }
         return (field.options || []).map(o => typeof o === "object"
             ? { value: o.value, text: o.label || String(o.value) } : { value: o, text: String(o) })
