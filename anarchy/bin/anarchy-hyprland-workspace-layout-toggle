@@ -67,42 +67,42 @@ APPLY="o.workspace_mode({ workspace = \"$ACTIVE_WORKSPACE\", mode = \"$NEW_MODE\
 # Each layout has whole sentences of its own, so a translation can inflect it.
 case $NEW_MODE in
   dwindle)
-    GLYPH=󰕴
+    GLYPH=󲁇
     SET_MESSAGE=$(anarchy-i18n layout.workspaceTiling)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceTilingUnsaved)
     ;;
   scrolling)
-    GLYPH=󰕬
+    GLYPH=󲁋
     SET_MESSAGE=$(anarchy-i18n layout.workspaceScrolling)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceScrollingUnsaved)
     ;;
   orbit)
-    GLYPH=󰀘
+    GLYPH=󲁍
     SET_MESSAGE=$(anarchy-i18n layout.workspaceOrbit)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceOrbitUnsaved)
     ;;
   grid)
-    GLYPH=󰕰
+    GLYPH=󲁏
     SET_MESSAGE=$(anarchy-i18n layout.workspaceGrid)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceGridUnsaved)
     ;;
   atlas)
-    GLYPH=󰍍
+    GLYPH=󲁑
     SET_MESSAGE=$(anarchy-i18n layout.workspaceAtlas)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceAtlasUnsaved)
     ;;
   canvas)
-    GLYPH=󰆾
+    GLYPH=󲁓
     SET_MESSAGE=$(anarchy-i18n layout.workspaceCanvas)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceCanvasUnsaved)
     ;;
   deck)
-    GLYPH=󰘹
+    GLYPH=󲁕
     SET_MESSAGE=$(anarchy-i18n layout.workspaceDeck)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceDeckUnsaved)
     ;;
   *)
-    GLYPH=󰖲
+    GLYPH=󲁉
     SET_MESSAGE=$(anarchy-i18n layout.workspaceFloating)
     UNSAVED_MESSAGE=$(anarchy-i18n layout.workspaceFloatingUnsaved)
     ;;

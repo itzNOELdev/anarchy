@@ -29,35 +29,35 @@ fi
 
 case $1 in
   dwindle)
-    GLYPH=󰕴
+    GLYPH=󲁇
     MESSAGE=$(anarchy-i18n layout.defaultTiling)
     ;;
   scrolling)
-    GLYPH=󰕬
+    GLYPH=󲁋
     MESSAGE=$(anarchy-i18n layout.defaultScrolling)
     ;;
   floating)
-    GLYPH=󰖲
+    GLYPH=󲁉
     MESSAGE=$(anarchy-i18n layout.defaultFloating)
     ;;
   orbit)
-    GLYPH=󰀘
+    GLYPH=󲁍
     MESSAGE=$(anarchy-i18n layout.defaultOrbit)
     ;;
   grid)
-    GLYPH=󰕰
+    GLYPH=󲁏
     MESSAGE=$(anarchy-i18n layout.defaultGrid)
     ;;
   atlas)
-    GLYPH=󰍍
+    GLYPH=󲁑
     MESSAGE=$(anarchy-i18n layout.defaultAtlas)
     ;;
   canvas)
-    GLYPH=󰆾
+    GLYPH=󲁓
     MESSAGE=$(anarchy-i18n layout.defaultCanvas)
     ;;
   deck)
-    GLYPH=󰘹
+    GLYPH=󲁕
     MESSAGE=$(anarchy-i18n layout.defaultDeck)
     ;;
   *)
