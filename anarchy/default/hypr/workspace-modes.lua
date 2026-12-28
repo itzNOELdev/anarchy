@@ -669,6 +669,9 @@ set_up_floating = function()
   if o.window_mode ~= "glassy" then
     o.window({ tag = WORKSPACE_TAG }, { opacity = "1.0 override 1.0 override" })
   end
+  if o.scatter then
+    o.scatter.rules_changed()
+  end
 end
 
 return M

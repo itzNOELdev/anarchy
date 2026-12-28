@@ -14,6 +14,8 @@ local PLACES_UP_TO = 850
 
 local session
 local keys = {}
+-- Whether windows are out of sight.
+local out = false
 
 local function tell(...)
   hl.dispatch(hl.dsp.event(table.concat({ "anarchy-scatter", ... }, ",")))
@@ -77,10 +79,34 @@ local function put_out(windows, out)
   end
 end
 
+-- Of several rules about one thing the last wins, so this one is made when it is
+-- first needed, after everyone's own, and again if more have come since.
+local ruled = false
+
+function M.rules_changed()
+  ruled = false
+end
+
+local function rule()
+  if ruled then
+    return
+  end
+  ruled = true
+  hl.window_rule({
+    match = { tag = OUT_TAG },
+    opacity = "0.0 override 0.0 override 0.0 override",
+    opaque = false,
+    border_color = "rgba(00000000)",
+    no_blur = true,
+    no_shadow = true,
+  })
+end
+
 -- Said by the shell once the pictures lie over the windows.
 function M.lifted()
   if session and session.shown then
-    session.lifted = true
+    session.lifted, out = true, true
+    rule()
     put_out(listed(false), true)
   end
 end
@@ -178,10 +204,47 @@ local function leave()
   local ended = session
   session = nil
   sync_keys()
-  if ended and ended.lifted then
+  return ended
+end
+
+-- The windows come back once their pictures lie over them again, which the shell
+-- says. One opened anew meanwhile sees to them itself, as it ends.
+function M.landed()
+  if out and not session then
+    out = false
     put_out(hl.get_windows(), false)
   end
-  return ended
+end
+
+-- Sends the pictures back to where the windows are now. One of a window that
+-- lies under another, or isn't on this workspace, only fades.
+local function land()
+  hl.timer(function()
+    local monitor, workspace = here()
+    local parts, length = {}, 0
+    for _, window in ipairs(workspace and not session and hl.get_windows() or {}) do
+      local behind = false
+      for _, tag in ipairs(window.tags or {}) do
+        behind = behind or tag:gsub("%*$", "") == "anarchy-tab-behind"
+      end
+      if belongs(window, workspace) and not behind and length < PLACES_UP_TO then
+        local part = window.address:gsub("^0x", "") .. ":" .. place(window, monitor)
+        length = length + #part + 1
+        table.insert(parts, part)
+      end
+    end
+    if not session then
+      tell("land", table.concat(parts, ";"))
+    end
+  end, { type = "oneshot", timeout = 16 })
+  -- Should the shell never say so.
+  hl.timer(M.landed, { type = "oneshot", timeout = 600 })
+end
+
+local function drop()
+  leave()
+  tell("close")
+  M.landed()
 end
 
 function M.finish()
@@ -192,24 +255,20 @@ function M.finish()
   local window = "address:" .. ended.list[ended.index]
   hl.dispatch(hl.dsp.focus({ window = window }))
   hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
-  if not ended.shown then
-    return
+  if ended.shown then
+    -- A layout may move windows as one is focused, as Deck does.
+    land()
+  else
+    M.landed()
   end
-  -- A layout may move the window as it is focused, as Deck does.
-  hl.timer(function()
-    local landed, monitor = hl.get_window(window), here()
-    if landed and monitor then
-      tell("land", (place(landed, monitor):gsub(":", ",")))
-    else
-      tell("close")
-    end
-  end, { type = "oneshot", timeout = 16 })
 end
 
 function M.cancel()
   local ended = leave()
-  if not ended or ended.shown then
-    tell("close")
+  if ended and ended.shown and #ended.list > 0 then
+    land()
+  else
+    drop()
   end
 end
 
@@ -273,7 +332,7 @@ local function follow()
     end
     fill(session.all)
     if #session.list == 0 then
-      return M.cancel()
+      return drop()
     end
     session.index = 1
     if session.shown then
@@ -409,17 +468,10 @@ function M.set_up()
   hl.on("layer.closed", function(layer)
     -- Without the shell there is nothing to choose from, only windows out of sight.
     if layer.namespace == "anarchy-scatter" and session and session.lifted then
-      return M.cancel()
+      return drop()
     end
     hl.timer(sync_keys, { type = "oneshot", timeout = 1 })
   end)
-  hl.window_rule({
-    match = { tag = OUT_TAG },
-    opacity = "0.0 override 0.0 override 0.0 override",
-    border_color = "rgba(00000000)",
-    no_blur = true,
-    no_shadow = true,
-  })
   -- A reload forgets the choice it was in the middle of.
   put_out(hl.get_windows() or {}, false)
 end

@@ -8,7 +8,7 @@ import qs.Ui
 import "ScatterModel.js" as ScatterModel
 
 // The windows Alt + Tab chooses from, while Alt is held. They fly from where
-// they are to an even spread, and the chosen one back to its place. Hyprland
+// they are to an even spread, and back to their places. Hyprland
 // has the keys and the choice (default/hypr/scatter.lua) and says here what to
 // show, so this never takes the keyboard.
 Item {
@@ -24,7 +24,8 @@ Item {
   property var windows: []
   property int selected: 0
   property bool landing: false
-  property var landingPlace: null
+  // By address, where the windows are as their pictures go back to them.
+  property var landingPlaces: ({})
   // Once a window has been closed or opened from here, the others make room.
   property bool regrouped: false
   // No pictures are taken while windows come, go or change their size: those
@@ -50,10 +51,11 @@ Item {
 
   function begin(index, list) {
     root.landing = false
-    root.landingPlace = null
+    root.landingPlaces = ({})
     root.regrouped = false
     settle.stop()
     landed.stop()
+    leaving.stop()
     root.windows = list
     root.selected = index
     root.shown = true
@@ -104,7 +106,9 @@ Item {
         if (next >= 0) root.pick(next, false)
       } else if (fields[1] === "close") root.end()
       else if (fields[1] === "land") {
-        root.landingPlace = { x: Number(fields[2]), y: Number(fields[3]), w: Number(fields[4]), h: Number(fields[5]) }
+        var places = {}
+        ScatterModel.windows(fields[2]).forEach(function(window) { places[window.address] = window.place })
+        root.landingPlaces = places
         root.landing = true
         landed.restart()
       }
@@ -120,6 +124,16 @@ Item {
   Timer {
     id: landed
     interval: Math.max(1, overlay.landTime)
+    onTriggered: {
+      // The windows are seen again under their pictures before those go.
+      Hyprland.dispatch("function() o.scatter.landed() end")
+      leaving.restart()
+    }
+  }
+
+  Timer {
+    id: leaving
+    interval: 50
     onTriggered: root.end()
   }
 
@@ -191,12 +205,12 @@ Item {
           : picture.sourceSize.height > 0 ? picture.sourceSize.width / picture.sourceSize.height : 1.6
         readonly property var spot: ScatterModel.fitted(overlay.slots[index] || { x: 0, y: 0, w: 1, h: 1 }, aspect, overlay.bar)
         readonly property var from: modelData.place || spot
-        readonly property var goal: chosen && root.landingPlace ? root.landingPlace : spot
-        readonly property real away: chosen ? overlay.land : 0
+        readonly property var goal: root.landingPlaces[modelData.address] || null
+        readonly property real away: goal ? overlay.land : 0
 
         function between(key) {
           var there = from[key] + (spot[key] - from[key]) * overlay.spread
-          return there + (goal[key] - there) * away
+          return goal ? there + (goal[key] - there) * away : there
         }
 
         x: between("x")
@@ -208,8 +222,8 @@ Item {
         Behavior on width { enabled: root.regrouped && !root.landing; Regroup {} }
         Behavior on height { enabled: root.regrouped && !root.landing; Regroup {} }
         // The window in use starts on top, as it was.
-        z: chosen ? 2 : index === 0 ? 1 : 0
-        opacity: (modelData.place ? 1 : overlay.spread) * (chosen ? 1 : 1 - overlay.land)
+        z: chosen ? root.windows.length + 1 : root.windows.length - index
+        opacity: (modelData.place ? 1 : overlay.spread) * (goal ? 1 : 1 - overlay.land)
         scale: chosen && !root.landing ? 1.04 : 1
         Behavior on scale {
           NumberAnimation {
