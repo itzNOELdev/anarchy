@@ -589,6 +589,9 @@ function M.swap(direction)
   end, string.format("o.layouts.swap(%q)", direction))
 end
 
+-- Super + Z: every window of an Atlas at once.
+M.toggle_map = action(atlas.toggle_map, "o.layouts.toggle_map")
+
 -- Super + J: the split in Tiling, and the center in Orbit. The window there
 -- already trades back with the one it took the place of.
 M.split_or_center = action(function()

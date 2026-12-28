@@ -12,6 +12,10 @@ local paths = require("default.hypr.paths")
 
 local M = {}
 
+local ROAM = "/usr/lib/roam/roam.so"
+local MAP = "atlas-map"
+-- As long as windows take to move (looknfeel.lua), which the map does with them.
+local GLIDE = 303
 local CELLS_FILE = paths.state_home .. "/anarchy/atlas-cells"
 -- The share of the screen a column or row takes when it isn't the only one.
 local SHARE = 0.92
@@ -22,7 +26,7 @@ local STEPS = {
 }
 
 local workspaces = {}
-local held, saved_text = nil, nil
+local held, mapped, saved_text = nil, nil, nil
 
 function M.new_state()
   return { cells = {}, col = {}, row = {}, at = nil }
@@ -322,6 +326,9 @@ end
 -- These answer whether the window in use is on an Atlas workspace, and so
 -- whether they did what was asked.
 function M.focus(direction)
+  if mapped then
+    return M.pick(direction)
+  end
   local state, id = on_atlas(hl.get_active_window())
   local next_id = state and M.neighbour(state, state.cells[id], direction)
   if not next_id then
@@ -359,6 +366,122 @@ function M.resize(x, y)
   state.at = id
   lay_out_again()
   return true
+end
+
+-- The map: every window of the workspace at once, drawn small by Roam. An arrow
+-- picks one, Enter or a click goes to it, and Escape goes back.
+local function glide_time()
+  return hl.get_config("animations.enabled") and GLIDE or 0
+end
+
+local function fit(state)
+  local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
+  for _, box in pairs(state.boxes) do
+    left, top = math.min(left, box.x), math.min(top, box.y)
+    right, bottom = math.max(right, box.x + box.w), math.max(bottom, box.y + box.h)
+  end
+  local area, monitor = state.area, mapped.monitor
+  local zoom = math.min(0.85, 0.96 * area.w / (right - left), 0.96 * area.h / (bottom - top))
+  mapped.zoom = zoom
+  mapped.x = area.x + area.w / 2 - monitor.x - zoom * ((left + right) / 2 - monitor.x)
+  mapped.y = area.y + area.h / 2 - monitor.y - zoom * ((top + bottom) / 2 - monitor.y)
+  hl.plugin.roam.show(monitor.name, zoom, mapped.x, mapped.y, glide_time())
+end
+
+local function close_map()
+  local map = mapped
+  mapped = nil
+  hl.dispatch(hl.dsp.submap("reset"))
+  hl.config({ cursor = { no_warps = map.no_warps } })
+  hl.plugin.roam.hide(glide_time())
+  return map
+end
+
+function M.pick(direction)
+  local state = mapped.state
+  local cell = state.cells[mapped.pick]
+  local id = cell and M.neighbour(state, cell, direction) or not cell and state.at
+  if id and state.windows[id] then
+    mapped.pick = id
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. state.windows[id] }))
+  end
+  return true
+end
+
+function M.go(id)
+  local map = close_map()
+  local state = map.state
+  id = state.cells[id or map.pick] and (id or map.pick) or state.at
+  if id and state.windows[id] then
+    state.at = id
+    lay_out_again()
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. state.windows[id] }))
+  end
+end
+
+function M.go_to_pointer()
+  local point, monitor, state = hl.get_cursor_pos(), mapped.monitor, mapped.state
+  local on_map = {
+    x = (point.x - monitor.x - mapped.x) / mapped.zoom + monitor.x,
+    y = (point.y - monitor.y - mapped.y) / mapped.zoom + monitor.y,
+  }
+  for id, box in pairs(state.boxes) do
+    if inside(on_map, box) then
+      return M.go(id)
+    end
+  end
+end
+
+function M.toggle_map()
+  if mapped then
+    return M.go(mapped.state.at)
+  end
+  local monitor = hl.get_active_monitor()
+  local workspace = monitor and monitor.active_workspace
+  local state = workspace and workspace.tiled_layout == "lua:atlas" and not workspace.has_fullscreen
+    and not monitor.active_special_workspace and workspaces[tostring(workspace.id)]
+  if not (hl.plugin.roam and state and state.boxes and next(state.cells)) then
+    return
+  end
+  mapped = {
+    state = state, pick = state.at, workspace = workspace.id, no_warps = hl.get_config("cursor.no_warps"),
+    monitor = { name = monitor.name, x = monitor.x, y = monitor.y },
+  }
+  hl.config({ cursor = { no_warps = true } })
+  hl.dispatch(hl.dsp.submap(MAP))
+  fit(state)
+end
+
+local function set_up_map()
+  local file = io.open(ROAM, "r")
+  if file then
+    file:close()
+    hl.plugin.load(ROAM)
+  end
+  if hl.plugin.roam then
+    hl.plugin.roam.hide(0)
+  end
+
+  hl.define_submap(MAP, function()
+    for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
+      hl.bind(key, function() M.pick(direction) end, { repeating = true })
+      hl.bind("SUPER + " .. key, function() M.pick(direction) end, { repeating = true })
+    end
+    hl.bind("RETURN", function() M.go() end)
+    hl.bind("KP_Enter", function() M.go() end)
+    hl.bind("mouse:272", M.go_to_pointer)
+    hl.bind("ESCAPE", M.toggle_map)
+    hl.bind("SUPER + Z", M.toggle_map)
+    -- Nothing else typed or clicked here is meant for the window underneath.
+    hl.bind("mouse:273", function() end)
+    hl.bind("mouse:274", function() end)
+    hl.bind("catchall", function() end)
+  end)
+  hl.on("workspace.active", function(workspace)
+    if mapped and workspace and workspace.id ~= mapped.workspace then
+      close_map()
+    end
+  end)
 end
 
 -- A window held by the mouse, to be moved or resized.
@@ -455,6 +578,9 @@ local function recalculate(ctx)
   if not mine then
     save()
   end
+  if mapped and mapped.state == state then
+    fit(state)
+  end
 end
 
 -- Focus that came from elsewhere, such as the dock or Alt + Tab, brings the
@@ -462,7 +588,7 @@ end
 -- desktop would run off under it.
 local function focused(window)
   local state, id = on_atlas(window)
-  if not state or not state.boxes or state.at == id or held then
+  if not state or not state.boxes or state.at == id or held or mapped then
     return
   end
   local point, box = hl.get_cursor_pos(), state.boxes[id]
@@ -480,6 +606,7 @@ function M.set_up()
       return true
     end,
   })
+  set_up_map()
   hl.on("window.active", focused)
   hl.bind("mouse:272", function()
     local state, id = under_pointer()
