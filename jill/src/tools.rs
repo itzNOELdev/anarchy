@@ -120,7 +120,7 @@ pub fn list(own: bool, home: &Path, job: bool) -> Value {
     if !job && hands {
         all.as_array_mut().unwrap().push(tool(
             "use_mouse_and_keyboard",
-            "One action in an app. Use logical screen coordinates from look_at_screen. Move, click, scroll and drag start at x,y. Drag ends at to_x,to_y in the same window. Type text or press one key combination in the focused window. Set sends to true for a click that sends, pays, buys, posts or deletes. Cannot be undone.",
+            "One action in an app. Use logical screen coordinates from look_at_screen. Move, click, scroll and drag start at x,y. Drag ends at to_x,to_y in the same window. Your own card is never in the way of it. Type text or press one key combination in the focused window. Set sends to true for a click that sends, pays, buys, posts or deletes. Cannot be undone.",
             json!({
                 "action": {"type": "string", "enum": ["move", "click", "drag", "scroll", "type", "press"]},
                 "x": {"type": "integer"}, "y": {"type": "integer"},

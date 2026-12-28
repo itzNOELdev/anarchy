@@ -390,11 +390,13 @@ Item {
     implicitHeight: Math.max(small.height, large.height)
     color: "transparent"
     exclusiveZone: 0
+    // While she uses the mouse, clicks go through to what is under her.
+    readonly property bool clickable: root.opened && !root.typing
     mask: Region {
-      Region { item: root.opened ? face : null; shape: RegionShape.Ellipse }
-      Region { item: root.opened ? words : null }
+      Region { item: panel.clickable ? face : null; shape: RegionShape.Ellipse }
+      Region { item: panel.clickable ? words : null }
     }
-    Component.onCompleted: ClickAreas.add(panel, "anarchy-jill", () => root.opened ? [face, words] : [])
+    Component.onCompleted: ClickAreas.add(panel, "anarchy-jill", () => panel.clickable ? [face, words] : [])
     Component.onDestruction: ClickAreas.remove(panel)
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "anarchy-jill"

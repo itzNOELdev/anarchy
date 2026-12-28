@@ -382,7 +382,7 @@ fn target(
                     let n = |k: &str| layer[k].as_i64().context("I couldn't tell where a panel is.");
                     let panel = Rect { x: screen.x + n("x")?, y: screen.y + n("y")?, w: n("w")?, h: n("h")? };
                     if clickable(panel, name, &layer["namespace"], areas).iter().any(|p| area.inside(*p).is_some()) {
-                        bail!("I can't use the mouse on Jill's card or another panel.");
+                        bail!("I can't use the mouse on a panel.");
                     }
                 }
             }
@@ -535,7 +535,8 @@ fn view(hub: &Hub, area: Option<Rect>, areas: Option<&Value>, presses: Option<us
 }
 
 // The card holds the keyboard when the user opens it or answers there, and the
-// first click elsewhere would only end that. It lets go until this is dropped.
+// first click elsewhere would only end that. It lets go until this is dropped,
+// and lets clicks through in the same commit.
 struct Free<'a>(&'a Hub);
 
 impl Drop for Free<'_> {
@@ -671,8 +672,8 @@ impl Drop for Drag<'_> {
 fn send(hub: &Hub, id: i64, action: &Action, before: &Target) -> Result<()> {
     let _alone = hub.using_hands()?;
     let area = action.area();
-    let areas = area.map(|_| hub.areas());
     let _free = free_input(hub, id)?;
+    let areas = area.map(|_| hub.areas());
     // Open the very display whose windows and lock we checked.
     let lock = std::fs::read_to_string(instance()?.join("hyprland.lock"))?;
     let display = lock.lines().nth(1).context("I couldn't find the Wayland display.")?;
