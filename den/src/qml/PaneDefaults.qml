@@ -4,6 +4,9 @@ SettingsPage {
     id: page
     configFiles: ["mimeapps", "terminals"]
     pane: "general"
+    title: qsTr("Default Apps")
+    glyph: "\u{F0A49}"
+    description: qsTr("Choose what opens your links, files, and commands.")
     lists: ["fileTypes", "defaultApps"]
 
     readonly property var typeNames: ({

@@ -1130,6 +1130,10 @@ void Store::build() {
     buildMore();
     buildAnarchy();
     buildAgents();
+    // The dock and the launcher have a page of their own.
+    for (Setting &s : m_settings)
+        if (s.id.startsWith("desktop.dock") || s.id.startsWith("desktop.launcher"))
+            s.pane = "dock";
 }
 
 // --- Lists --------------------------------------------------------------------------------

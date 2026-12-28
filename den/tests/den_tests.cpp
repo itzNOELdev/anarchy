@@ -2880,8 +2880,8 @@ private slots:
         QVERIFY(!store.act("workspace.layout", {1, "sideways"}).isEmpty());
         QCOMPARE(store.act("workspace.layout", {1, "grid"}), QString());
         QVERIFY(sys.calls.contains("anarchy-workspace layout 1 grid"));
-        // Desktop & Dock Restore Defaults resets dock visibility and background.
-        QCOMPARE(store.resetPane("desktop"), QString());
+        // The dock page's Restore Defaults resets dock visibility and background.
+        QCOMPARE(store.resetPane("dock"), QString());
         QVERIFY(sys.calls.contains("anarchy-dock visibility first-app"));
         // Dock pinning/unpinning/ordering accepts spaces (e.g. "Game Vibes") and rejects unsafe ids.
         QCOMPARE(store.act("dock.pin", {"Game Vibes"}), QString());

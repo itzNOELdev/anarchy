@@ -87,6 +87,10 @@
     "one": "%n printer",
     "other": "%n printers"
   },
+  "%n pinned apps": {
+    "one": "%n pinned app",
+    "other": "%n pinned apps"
+  },
   "%n rules": {
     "one": "%n rule",
     "other": "%n rules"

@@ -292,8 +292,8 @@ QString Store::softwareCommand(const QString &action, const QString &arg, QStrin
                 continue;
             if (item.value("isDefault").toBool())
                 return item.value("defaultKind") == "terminal"
-                    ? tr("%1 is your default terminal; pick another under General › Default Apps first").arg(item.value("label").toString())
-                    : tr("%1 is your default editor; pick another under General › Default Apps first").arg(item.value("label").toString());
+                    ? tr("%1 is your default terminal; pick another under Default Apps first").arg(item.value("label").toString())
+                    : tr("%1 is your default editor; pick another under Default Apps first").arg(item.value("label").toString());
             if (!item.value("dropRemove").toBool())
                 return tr("Settings can't remove %1").arg(item.value("label").toString());
             return tr("Settings can't remove %1").arg(item.value("label").toString());

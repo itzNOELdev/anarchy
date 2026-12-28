@@ -35,8 +35,8 @@ static const char *usage =
     "       den skill install [--dir <path>]\n"
     "       den icon [--print --color <#rrggbb> [--rounding <px>]]\n"
     "\n"
-    "Panes: wifi bluetooth vpn general notifications power storage software plugins\n"
-    "       appearance wallpaper fonts desktop bar menu displays sound keyboard\n"
+    "Panes: wifi bluetooth vpn general notifications power storage software defaults plugins\n"
+    "       appearance wallpaper fonts dock bar menu desktop displays sound keyboard\n"
     "       pointer printers lock security firewall\n";
 
 bool isCliCommand(const QStringList &args) {
@@ -104,8 +104,8 @@ den export ~/Documents        # import <file> applies one
   zone, computer name); tell the user to watch for it.
 - `den open <pane>` opens the window on a pane for the user, and
   `den open <pane>/<page>` on a page inside one: general/about,
-  general/update, general/region, general/datetime, general/loginitems,
-  general/webapps, general/apps, general/troubleshooting,
+  general/update, general/region, general/datetime,
+  software/webapps, software/loginitems, general/troubleshooting,
   general/settingsapp, general/hooks, appearance/themes, appearance/icons,
   appearance/cursors,
   desktop/rules, desktop/workspaces, keyboard/shortcuts, general/sync. If Settings is open, that

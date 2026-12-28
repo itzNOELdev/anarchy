@@ -16,15 +16,15 @@
         <file alias="qml/DesktopWorkspaces.qml">qml/DesktopWorkspaces.qml</file>
         <file alias="qml/DisplayArrangement.qml">qml/DisplayArrangement.qml</file>
         <file alias="qml/GeneralAbout.qml">qml/GeneralAbout.qml</file>
-        <file alias="qml/GeneralApps.qml">qml/GeneralApps.qml</file>
+        <file alias="qml/PaneDefaults.qml">qml/PaneDefaults.qml</file>
         <file alias="qml/GeneralDateTime.qml">qml/GeneralDateTime.qml</file>
         <file alias="qml/GeneralRegion.qml">qml/GeneralRegion.qml</file>
-        <file alias="qml/GeneralLoginItems.qml">qml/GeneralLoginItems.qml</file>
+        <file alias="qml/SoftwareLoginItems.qml">qml/SoftwareLoginItems.qml</file>
         <file alias="qml/GeneralSettingsApp.qml">qml/GeneralSettingsApp.qml</file>
         <file alias="qml/GeneralSync.qml">qml/GeneralSync.qml</file>
         <file alias="qml/GeneralTroubleshooting.qml">qml/GeneralTroubleshooting.qml</file>
         <file alias="qml/GeneralUpdate.qml">qml/GeneralUpdate.qml</file>
-        <file alias="qml/GeneralWebApps.qml">qml/GeneralWebApps.qml</file>
+        <file alias="qml/SoftwareWebApps.qml">qml/SoftwareWebApps.qml</file>
         <file alias="qml/DnsRow.qml">qml/DnsRow.qml</file>
         <file alias="qml/HelpOverlay.qml">qml/HelpOverlay.qml</file>
         <file alias="qml/IdentifyOverlay.qml">qml/IdentifyOverlay.qml</file>
@@ -46,6 +46,7 @@
         <file alias="qml/PaneBluetooth.qml">qml/PaneBluetooth.qml</file>
         <file alias="qml/PaneCamera.qml">qml/PaneCamera.qml</file>
         <file alias="qml/PaneDesktop.qml">qml/PaneDesktop.qml</file>
+        <file alias="qml/PaneDock.qml">qml/PaneDock.qml</file>
         <file alias="qml/PaneDisplays.qml">qml/PaneDisplays.qml</file>
         <file alias="qml/PaneEthernet.qml">qml/PaneEthernet.qml</file>
         <file alias="qml/PaneFirewall.qml">qml/PaneFirewall.qml</file>

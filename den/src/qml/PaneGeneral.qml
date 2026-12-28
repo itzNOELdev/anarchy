@@ -44,35 +44,17 @@ SettingsPage {
 
     SettingsGroup {
         NavRow {
-            label: qsTr("Login Items")
-            glyph: "\u{F0463}"
-            onOpen: win.openSub("GeneralLoginItems", qsTr("Login Items"))
-        }
-        NavRow {
-            label: qsTr("Web Apps")
-            glyph: "\u{F059F}"
-            onOpen: win.openSub("GeneralWebApps", qsTr("Web Apps"))
-        }
-        NavRow {
-            label: qsTr("Default Apps")
-            glyph: "\u{F003B}"
-            onOpen: win.openSub("GeneralApps", qsTr("Default Apps"))
+            label: qsTr("Sync")
+            sublabel: qsTr("Keep settings and apps in a GitHub repository, and bring another computer to match")
+            glyph: "\u{F04E6}"
+            detail: (backend.lists.sync || {}).pending ? qsTr("Newer settings") : ""
+            onOpen: win.openSub("GeneralSync", qsTr("Sync"))
         }
         NavRow {
             label: qsTr("Hooks")
             sublabel: qsTr("Your own scripts that run after an update, a theme change, and more")
             glyph: "\u{F0BA3}"
             onOpen: win.openSub("GeneralHooks", qsTr("Hooks"))
-        }
-    }
-
-    SettingsGroup {
-        NavRow {
-            label: qsTr("Sync")
-            sublabel: qsTr("Keep settings and apps in a GitHub repository, and bring another computer to match")
-            glyph: "\u{F04E6}"
-            detail: (backend.lists.sync || {}).pending ? qsTr("Newer settings") : ""
-            onOpen: win.openSub("GeneralSync", qsTr("Sync"))
         }
         NavRow {
             label: qsTr("Troubleshooting")

@@ -280,7 +280,7 @@ ScrollView {
       SettingsGroup {
         visible: page.shownConfigFiles.length > 0
         title: qsTr("Config Files")
-        footer: qsTr("Opens in your default editor, chosen in General › Default Apps.")
+        footer: qsTr("Opens in your default editor, chosen in Default Apps.")
         Repeater {
           model: page.shownConfigFiles
           delegate: ButtonRow {

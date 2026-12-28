@@ -250,6 +250,22 @@ SettingsPage {
 
     SettingsGroup {
         visible: page.query.length === 0 && !page.installedOnly
+        NavRow {
+            label: qsTr("Web Apps")
+            sublabel: qsTr("Turn websites into apps")
+            glyph: "\u{F059F}"
+            onOpen: win.openSub("SoftwareWebApps", qsTr("Web Apps"))
+        }
+        NavRow {
+            label: qsTr("Login Items")
+            sublabel: qsTr("What starts when you log in")
+            glyph: "\u{F0463}"
+            onOpen: win.openSub("SoftwareLoginItems", qsTr("Login Items"))
+        }
+    }
+
+    SettingsGroup {
+        visible: page.query.length === 0 && !page.installedOnly
         title: qsTr("Packages & Tools")
         footer: qsTr("Each opens a terminal to pick what to add or remove.")
         collapsible: true
@@ -379,11 +395,6 @@ SettingsPage {
             onOpen: win.go("wallpaper")
         }
         NavRow {
-            label: qsTr("Web Apps")
-            glyph: "\u{F059F}"
-            onOpen: win.go("general", "GeneralWebApps", qsTr("Web Apps"))
-        }
-        NavRow {
             label: qsTr("Fingerprint, security keys, and SSH")
             glyph: "\u{F0237}"
             onOpen: win.go("security")
@@ -460,7 +471,7 @@ SettingsPage {
         Text {
             visible: removeDialog.item.defaultKind === "agent"
             Layout.fillWidth: true
-            text: qsTr("It's your coding agent. Pick another under General › Default Apps, or Anarchy's agent shortcut offers to install it again.")
+            text: qsTr("It's your coding agent. Pick another under Default Apps, or Anarchy's agent shortcut offers to install it again.")
             horizontalAlignment: Text.AlignLeft
             color: ui.urgent
             font.family: ui.font

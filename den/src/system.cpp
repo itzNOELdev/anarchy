@@ -1042,7 +1042,7 @@ QVariantList Store::defaultsFor(const QString &pane) {
     if (pane == "keyboard" && hyprGet("input:kb_options").toString() != defaultKbOptions())
         out << QVariantMap{{"id", "keyboard.options"}, {"label", "Special keys"}, {"value", hyprGet("input:kb_options")},
                            {"default", defaultKbOptions()}};
-    if (pane == "desktop") {
+    if (pane == "dock") {
         const QJsonArray pinned = QJsonDocument::fromJson(readText(m_paths.anarchy + "/config/anarchy/shell.json").toUtf8())
                                       .object().value("dock").toObject().value("pinned").toArray();
         QStringList want;
