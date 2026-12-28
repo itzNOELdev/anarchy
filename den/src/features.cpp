@@ -856,7 +856,7 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         if (number < 1 || number > 10)
             return tr("Unknown workspace %1").arg(a0);
         if (action == "workspace.layout") {
-            static const QStringList layouts{"default", "dwindle", "floating", "scrolling", "orbit", "grid"};
+            static const QStringList layouts{"default", "dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas"};
             const QString layout = args.value(1).toString();
             if (!layouts.contains(layout))
                 return tr("Unknown layout %1").arg(layout);

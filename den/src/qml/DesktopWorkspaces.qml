@@ -15,7 +15,9 @@ SettingsPage {
         { value: "floating", text: qsTr("Floating"), glyph: "\u{F05B2}" },
         { value: "scrolling", text: qsTr("Scrolling"), glyph: "\u{F056C}" },
         { value: "orbit", text: qsTr("Orbit"), glyph: "\u{F0018}" },
-        { value: "grid", text: qsTr("Grid"), glyph: "\u{F0570}" }
+        { value: "grid", text: qsTr("Grid"), glyph: "\u{F0570}" },
+        { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F034D}" },
+        { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F01BE}" }
     ]
 
     SettingsGroup {

@@ -911,7 +911,7 @@ void Store::build() {
         s.write = [this](const QVariant &v) { return runOk("anarchy-workspace", {"count", QString::number(v.toInt())}); };
         add(s);
     }
-    add(commandSetting("desktop.layout", "desktop", "Window layout", strings({"dwindle", "floating", "scrolling", "orbit", "grid"}),
+    add(commandSetting("desktop.layout", "desktop", "Window layout", strings({"dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas"}),
         [this] { return output("anarchy-hyprland-workspace-layout-default", {}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-layout-default", {v}, 10000); }));
     {
