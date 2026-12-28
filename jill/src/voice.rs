@@ -160,7 +160,20 @@ impl Voice {
         std::thread::scope(|scope| {
             let playing = scope.spawn(move || -> Result<()> {
                 let mut out: Option<Player> = None;
-                for sound in player {
+                let mut level = 0.0;
+                loop {
+                    // Silence while the next part is being made: with nothing at
+                    // all to play, the speakers would crackle.
+                    let sound = match (player.recv_timeout(Duration::from_millis(5)), &mut out) {
+                        (Ok(sound), _) => sound,
+                        (Err(mpsc::RecvTimeoutError::Disconnected), _) => break,
+                        (Err(_), _) if hushed() => return Ok(()),
+                        (Err(_), Some(out)) => {
+                            out.write(&[0; FRAME])?;
+                            continue;
+                        }
+                        (Err(_), None) => continue,
+                    };
                     if out.is_none() {
                         out = Some(Player::open()?);
                     }
@@ -170,12 +183,16 @@ impl Voice {
                             // Dropping it cuts off what is still in the pipe.
                             return Ok(());
                         }
+                        let waits = || self.waits.load(Ordering::SeqCst) && !hushed();
+                        let next = if waits() { 0.0 } else { self.volume.load(Ordering::SeqCst) as f32 / 100.0 };
+                        out.write(&fade(frame, level, next))?;
+                        level = next;
                         // Silence rather than nothing, or the speakers would stall.
-                        while self.waits.load(Ordering::SeqCst) && !hushed() {
+                        // Only once faded out: a wait that began during the write
+                        // above is met by the next frame.
+                        while level == 0.0 && waits() {
                             out.write(&[0; FRAME])?;
                         }
-                        let volume = self.volume.load(Ordering::SeqCst) as i32;
-                        out.write(&frame.iter().map(|s| (i32::from(*s) * volume / 100) as i16).collect::<Vec<_>>())?;
                     }
                 }
                 if let Some(out) = out {
@@ -201,6 +218,13 @@ impl Voice {
             playing.join().map_err(|_| anyhow::anyhow!("the player broke"))?
         })
     }
+}
+
+/// Goes from one loudness to another within the frame: a sudden step, as when
+/// she stops for somebody in the middle of a word, is heard as a click.
+fn fade(frame: &[i16], from: f32, to: f32) -> Vec<i16> {
+    let step = (to - from) / frame.len() as f32;
+    frame.iter().enumerate().map(|(n, s)| (f32::from(*s) * (from + step * (n + 1) as f32)) as i16).collect()
 }
 
 fn style(voice: &str) -> &'static str {
@@ -389,6 +413,13 @@ mod tests {
         assert_eq!(aloud("Here it is:\n| a | b |\n|---|---|"), ["Here it is:", "The rest is on the card."]);
         assert_eq!(aloud("```\nrm -r x\n```"), ["It's on the card."]);
         assert!(aloud(" \n---\n").is_empty());
+    }
+
+    #[test]
+    fn stopping_and_going_on_leave_no_step() {
+        let out = fade(&[10_000; FRAME], 1.0, 0.0);
+        assert!(out[0] > 9_900 && out[FRAME - 1] == 0 && out.windows(2).all(|w| w[0] - w[1] < 20));
+        assert_eq!(fade(&[10_000; FRAME], 1.0, 1.0), [10_000; FRAME]);
     }
 
     #[test]
