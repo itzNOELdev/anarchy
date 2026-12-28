@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Jill: whether the assistant is on, her voice, talking, thinking, privacy,
-// memory, schedules, and task history.
+// Jill: whether the assistant is on, who she thinks with, talking, her voice,
+// privacy, memory, schedules, and task history.
 SettingsPage {
     id: page
     pane: "jill"
     title: qsTr("Jill")
-    glyph: "\u{F0B79}"
+    glyph: "\u{F2045}"
+    glyphFamily: "anarchy"
     heroSetting: "jill.enabled"
     tagline: backend.values["jill.enabled"] === false ? qsTr("Off")
            : page.installed && page.names[page.current] ? page.names[page.current]
@@ -101,12 +102,74 @@ SettingsPage {
     }
 
     SettingsGroup {
+        title: qsTr("Thinking")
+        SettingRow {
+            label: qsTr("Agent")
+            sublabel: page.agentOptions.length === 0 ? qsTr("No supported agent is installed") : ""
+            busy: backend.busy.indexOf("jill.agent") >= 0
+            ChoiceBox {
+                enabled: page.agentOptions.length > 0
+                model: page.agentOptions
+                textRole: "text"
+                valueRole: "value"
+                placeholder: qsTr("Choose an agent")
+                currentIndex: {
+                    const id = backend.values["jill.agent"] || page.kept.agent || ""
+                    return page.agentOptions.findIndex(o => o.value === id)
+                }
+                onActivated: {
+                    const chosen = currentValue
+                    backend.set("jill.agent", chosen)
+                    currentIndex = Qt.binding(() => {
+                        const id = backend.values["jill.agent"] || page.kept.agent || ""
+                        return page.agentOptions.findIndex(o => o.value === id)
+                    })
+                }
+                Accessible.name: qsTr("Agent")
+            }
+        }
+        ChoiceRow {
+            setting: "jill.ask"
+            label: qsTr("When to ask")
+            sublabel: qsTr("Deleting for good, sending, paying, and admin actions always ask.")
+            options: [
+                { value: "major", text: qsTr("Major actions") },
+                { value: "strict", text: qsTr("Every change") },
+                { value: "loose", text: qsTr("Only what can't be undone") }
+            ]
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Talking")
+        ToggleRow {
+            setting: "jill.wake"
+            label: qsTr("Answer to “Hey Jill”")
+            sublabel: qsTr("Keeps the microphone on while Jill is on. What it hears never leaves this computer, and she doesn't answer while the screen is locked.")
+        }
+        ToggleRow {
+            setting: "jill.keepListening"
+            label: qsTr("Keep listening between turns")
+            sublabel: qsTr("Off ends a hands-free conversation after one request, unless a question is open.")
+        }
+        ToggleRow {
+            setting: "jill.approveAloud"
+            label: qsTr("Approve by voice")
+            sublabel: qsTr("When off, a spoken yes never allows an action. A spoken no still counts.")
+        }
+        InfoRow { label: qsTr("Open and close"); value: qsTr("Tap the Copilot key") }
+        InfoRow { label: qsTr("Ask one question"); value: qsTr("Hold the Copilot key") }
+        InfoRow { label: qsTr("Talk hands-free"); value: qsTr("Tap the Copilot key twice") }
+        InfoRow { label: qsTr("Open without a Copilot key"); value: "Super + Ctrl + J" }
+    }
+
+    SettingsGroup {
         title: qsTr("Voice")
 
         SettingRow {
             visible: !page.installed
-            label: page.voice.name || qsTr("Supertonic 3")
-            sublabel: page.voice.bytes > 0 ? page.size(page.voice.bytes) : ""
+            label: qsTr("Voice download")
+            sublabel: [page.voice.name || "Supertonic 3", page.voice.bytes > 0 ? page.size(page.voice.bytes) : ""].filter(s => s.length > 0).join(" · ")
             busy: page.starting && !page.downloading
 
             Text {
@@ -148,35 +211,27 @@ SettingsPage {
             }
         }
 
-        Repeater {
-            model: page.installed ? page.voices : []
-            delegate: SettingRow {
-                id: voiceRow
-                required property var modelData
-                readonly property string name: String(modelData)
-                readonly property bool inUse: name === page.current
-                label: page.names[name] || name
-                busy: backend.busy.indexOf("jill.voice") >= 0 && !inUse
-
-                DenButton {
-                    text: qsTr("Listen")
-                    onClicked: backend.act("jill.hear", [voiceRow.name])
-                }
-                DenButton {
-                    text: voiceRow.inUse ? qsTr("In Use") : qsTr("Use")
-                    selected: voiceRow.inUse
-                    enabled: !voiceRow.inUse
-                    onClicked: backend.set("jill.voice", voiceRow.name)
-                }
-            }
-        }
-
-        ButtonRow {
+        SettingRow {
             visible: page.installed
-            label: page.voice.name || qsTr("Supertonic 3")
-            sublabel: page.voice.bytes > 0 ? page.size(page.voice.bytes) : ""
-            text: qsTr("Remove")
-            onClicked: removeDialog.open()
+            label: qsTr("Voice")
+            busy: backend.busy.indexOf("jill.voice") >= 0
+
+            DenButton {
+                text: qsTr("Listen")
+                enabled: page.current.length > 0
+                onClicked: backend.act("jill.hear", [page.current])
+            }
+            ChoiceBox {
+                model: page.voices.map(id => ({ value: id, text: page.names[id] || id }))
+                textRole: "text"
+                valueRole: "value"
+                currentIndex: page.voices.indexOf(page.current)
+                onActivated: {
+                    backend.set("jill.voice", currentValue)
+                    currentIndex = Qt.binding(() => page.voices.indexOf(page.current))
+                }
+                Accessible.name: qsTr("Voice")
+            }
         }
 
         ChoiceRow {
@@ -188,67 +243,13 @@ SettingsPage {
                 { value: "never", text: qsTr("Never") }
             ]
         }
-    }
 
-    SettingsGroup {
-        title: qsTr("Talking")
-        InfoRow { label: qsTr("Open and close"); value: qsTr("Tap the Copilot key") }
-        InfoRow { label: qsTr("Ask one question"); value: qsTr("Hold the Copilot key") }
-        InfoRow { label: qsTr("Talk hands-free"); value: qsTr("Tap the Copilot key twice") }
-        InfoRow { label: qsTr("Open without a Copilot key"); value: "Super + Ctrl + J" }
-        ToggleRow {
-            setting: "jill.wake"
-            label: qsTr("Answer to “Hey Jill”")
-            sublabel: qsTr("Keeps the microphone on while Jill is on. What it hears never leaves this computer, and she doesn't answer while the screen is locked.")
-        }
-        ToggleRow {
-            setting: "jill.keepListening"
-            label: qsTr("Keep listening between turns")
-            sublabel: qsTr("Off ends a hands-free conversation after one request, unless a question is open.")
-        }
-        ToggleRow {
-            setting: "jill.approveAloud"
-            label: qsTr("Approve by voice")
-            sublabel: qsTr("When off, a spoken yes never allows an action. A spoken no still counts.")
-        }
-    }
-
-    SettingsGroup {
-        title: qsTr("Thinking")
-        SettingRow {
-            label: qsTr("Agent")
-            sublabel: page.agentOptions.length === 0 ? qsTr("No supported agent is installed") : ""
-            busy: backend.busy.indexOf("jill.agent") >= 0
-            ChoiceBox {
-                enabled: page.agentOptions.length > 0
-                model: page.agentOptions
-                textRole: "text"
-                valueRole: "value"
-                placeholder: qsTr("Choose an agent")
-                currentIndex: {
-                    const id = backend.values["jill.agent"] || page.kept.agent || ""
-                    return page.agentOptions.findIndex(o => o.value === id)
-                }
-                onActivated: {
-                    const chosen = currentValue
-                    backend.set("jill.agent", chosen)
-                    currentIndex = Qt.binding(() => {
-                        const id = backend.values["jill.agent"] || page.kept.agent || ""
-                        return page.agentOptions.findIndex(o => o.value === id)
-                    })
-                }
-                Accessible.name: qsTr("Agent")
-            }
-        }
-        ChoiceRow {
-            setting: "jill.ask"
-            label: qsTr("When to ask")
-            sublabel: qsTr("Deleting for good, sending, paying, and admin actions always ask.")
-            options: [
-                { value: "major", text: qsTr("Major actions") },
-                { value: "strict", text: qsTr("Every change") },
-                { value: "loose", text: qsTr("Only what can't be undone") }
-            ]
+        ButtonRow {
+            visible: page.installed
+            label: qsTr("Voice download")
+            sublabel: [page.voice.name || "Supertonic 3", page.voice.bytes > 0 ? page.size(page.voice.bytes) : ""].filter(s => s.length > 0).join(" · ")
+            text: qsTr("Remove")
+            onClicked: removeDialog.open()
         }
     }
 
@@ -407,7 +408,7 @@ SettingsPage {
 
     DenDialog {
         id: licenseDialog
-        title: qsTr("Download %1?").arg(page.voice.name || "Supertonic 3")
+        title: qsTr("Download Jill's voice?")
         acceptText: qsTr("Agree and download")
         onAccepted: {
             page.starting = true
@@ -445,7 +446,7 @@ SettingsPage {
 
     DenDialog {
         id: removeDialog
-        title: qsTr("Remove %1?").arg(page.voice.name || "Supertonic 3")
+        title: qsTr("Remove Jill's voice?")
         acceptText: qsTr("Remove")
         onAccepted: backend.act("jill.remove", [], ["jill", "jillSettings"])
         Text {

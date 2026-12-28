@@ -244,7 +244,9 @@ QString Store::setMenuSearch(const QVariantList &entries, const QString &groupLa
             for (const QVariant &t : e.value("searchTerms").toList())
                 if (const QString term = t.toString().simplified(); !term.isEmpty())
                     terms << term;
-            const QJsonObject entry{{"icon", e.value("icon").toString()}, {"label", label.simplified()}, {"searchTerms", terms}};
+            QJsonObject entry{{"icon", e.value("icon").toString()}, {"label", label.simplified()}, {"searchTerms", terms}};
+            if (e.value("iconFont").toString() == "anarchy")
+                entry.insert("iconFont", "anarchy");
             if (withPages.contains(id)) {
                 block << menuLine(searchGroup + "." + id, entry)
                       << menuLine(searchGroup + "." + id + "-pane", {{"parent", searchGroup + "." + id}, {"icon", entry.value("icon")},

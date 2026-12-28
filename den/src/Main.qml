@@ -68,8 +68,8 @@ ApplicationWindow {
 
     readonly property var caps: backend.lists.capabilities || ({})
 
-    // The sidebar, by purpose: network, system, personalization, desktop,
-    // devices, then privacy & security. A hairline separates each group.
+    // The sidebar, by purpose: network, system, the assistant and
+    // agents, personalization, desktop, devices, then privacy & security. A hairline separates each group.
     readonly property var panes: [
         { id: "wifi", group: 0, title: qsTr("Wi-Fi"), glyph: "\u{F05A9}", show: caps.wifi !== false,
           keywords: qsTr("network internet wireless password") },
@@ -91,41 +91,41 @@ ApplicationWindow {
           keywords: qsTr("apps install remove uninstall software packages cli browser editor terminal gaming steam development ai coding agents appimage appimages") },
         { id: "plugins", group: 1, title: qsTr("Plugins"), glyph: "\u{F0431}", show: true,
           keywords: qsTr("plugins extensions widgets enable disable update install") },
-        { id: "agents", group: 1, title: qsTr("Agents"), glyph: "\u{F06A9}", show: true,
-          keywords: qsTr("agents claude codex grok gemini antigravity subscriptions accounts usage instructions ai") },
-        { id: "appearance", group: 2, title: qsTr("Appearance"), glyph: "\u{F03D8}", show: true,
-          keywords: qsTr("theme icons icon sets dark light color font text size corners transparency opacity blur animations speed motion") },
-        { id: "wallpaper", group: 2, title: qsTr("Wallpaper"), glyph: "\u{F02E9}", show: true,
-          keywords: qsTr("background desktop picture image video loop intro") },
-        { id: "fonts", group: 2, title: qsTr("Fonts"), glyph: "\u{F06D6}", show: true,
-          keywords: qsTr("font fonts monospace text size install cjk chinese japanese korean") },
-        { id: "desktop", group: 3, title: qsTr("Desktop & Dock"), glyph: "\u{F056E}", show: true,
-          keywords: qsTr("dock app launcher recent categories visibility background windows gaps layout tiling focus pointer full screen resize columns") },
-        { id: "bar", group: 3, title: qsTr("Bar"), glyph: "\u{F06EB}", show: true,
-          keywords: qsTr("bar top panel widgets arrange order clock tray position height opacity weather indicators") },
-        { id: "menu", group: 3, title: qsTr("Anarchy Menu"), glyph: "\u{F035C}", show: true,
-          keywords: qsTr("anarchy menu hide items sections launcher entries") },
-        { id: "displays", group: 4, title: qsTr("Displays"), glyph: "\u{F0379}", show: true,
-          keywords: qsTr("monitor resolution refresh rate scale night shift brightness rotation") },
-        { id: "sound", group: 4, title: qsTr("Sound"), glyph: "\u{F057E}", show: true,
-          keywords: qsTr("volume output input microphone speakers headphones mute tuning mv7 shure") },
-        { id: "camera", group: 4, title: qsTr("Camera"), glyph: "\u{F0100}", show: caps.camera === true,
-          keywords: qsTr("camera webcam video privacy tuning brightness contrast saturation warmth") },
-        { id: "dictation", group: 4, title: qsTr("Dictation"), glyph: "\u{F036C}", show: true,
-          keywords: qsTr("dictation voice speech to text voxtype microphone talk type model language parakeet cohere whisper") },
-        { id: "jill", group: 4, title: qsTr("Jill"), glyph: "\u{F0B79}", show: true,
+        { id: "jill", group: 2, title: qsTr("Jill"), glyph: "\u{F2045}", glyphFamily: "anarchy", show: true,
           keywords: qsTr("jill assistant ai copilot voice screen supertonic hazel ivy juniper willow olive experimental") },
-        { id: "keyboard", group: 4, title: qsTr("Keyboard"), glyph: "\u{F030C}", show: true,
+        { id: "dictation", group: 2, title: qsTr("Dictation"), glyph: "\u{F036C}", show: true,
+          keywords: qsTr("dictation voice speech to text voxtype microphone talk type model language parakeet cohere whisper") },
+        { id: "agents", group: 2, title: qsTr("Agents"), glyph: "\u{F06A9}", show: true,
+          keywords: qsTr("agents claude codex grok gemini antigravity subscriptions accounts usage instructions ai") },
+        { id: "appearance", group: 3, title: qsTr("Appearance"), glyph: "\u{F03D8}", show: true,
+          keywords: qsTr("theme icons icon sets dark light color font text size corners transparency opacity blur animations speed motion") },
+        { id: "wallpaper", group: 3, title: qsTr("Wallpaper"), glyph: "\u{F02E9}", show: true,
+          keywords: qsTr("background desktop picture image video loop intro") },
+        { id: "fonts", group: 3, title: qsTr("Fonts"), glyph: "\u{F06D6}", show: true,
+          keywords: qsTr("font fonts monospace text size install cjk chinese japanese korean") },
+        { id: "desktop", group: 4, title: qsTr("Desktop & Dock"), glyph: "\u{F056E}", show: true,
+          keywords: qsTr("dock app launcher recent categories visibility background windows gaps layout tiling focus pointer full screen resize columns") },
+        { id: "bar", group: 4, title: qsTr("Bar"), glyph: "\u{F06EB}", show: true,
+          keywords: qsTr("bar top panel widgets arrange order clock tray position height opacity weather indicators") },
+        { id: "menu", group: 4, title: qsTr("Anarchy Menu"), glyph: "\u{F035C}", show: true,
+          keywords: qsTr("anarchy menu hide items sections launcher entries") },
+        { id: "displays", group: 5, title: qsTr("Displays"), glyph: "\u{F0379}", show: true,
+          keywords: qsTr("monitor resolution refresh rate scale night shift brightness rotation") },
+        { id: "sound", group: 5, title: qsTr("Sound"), glyph: "\u{F057E}", show: true,
+          keywords: qsTr("volume output input microphone speakers headphones mute tuning mv7 shure") },
+        { id: "camera", group: 5, title: qsTr("Camera"), glyph: "\u{F0100}", show: caps.camera === true,
+          keywords: qsTr("camera webcam video privacy tuning brightness contrast saturation warmth") },
+        { id: "keyboard", group: 5, title: qsTr("Keyboard"), glyph: "\u{F030C}", show: true,
           keywords: qsTr("layout input sources repeat caps lock compose top row function media keys shortcuts keybindings") },
-        { id: "pointer", group: 4, title: caps.touchpad ? qsTr("Mouse & Trackpad") : qsTr("Mouse"), glyph: "\u{F037D}",
+        { id: "pointer", group: 5, title: caps.touchpad ? qsTr("Mouse & Trackpad") : qsTr("Mouse"), glyph: "\u{F037D}",
           show: true, keywords: qsTr("mouse trackpad touchpad scroll speed tap click gestures") },
-        { id: "printers", group: 4, title: qsTr("Printers"), glyph: "\u{F042A}", show: true,
+        { id: "printers", group: 5, title: qsTr("Printers"), glyph: "\u{F042A}", show: true,
           keywords: qsTr("printer print cups test page scanner") },
-        { id: "lock", group: 5, title: qsTr("Lock Screen"), glyph: "\u{F033E}", show: true,
+        { id: "lock", group: 6, title: qsTr("Lock Screen"), glyph: "\u{F033E}", show: true,
           keywords: qsTr("idle screensaver branding art lock sleep awake") },
-        { id: "security", group: 5, title: qsTr("Login & Security"), glyph: "\u{F0237}", show: true,
+        { id: "security", group: 6, title: qsTr("Login & Security"), glyph: "\u{F0237}", show: true,
           keywords: qsTr("password passwordless automatic login autologin drive unlock pin secure boot tpm fingerprint security key ssh github encryption") },
-        { id: "firewall", group: 5, title: qsTr("Firewall"), glyph: "\u{F0498}", show: true,
+        { id: "firewall", group: 6, title: qsTr("Firewall"), glyph: "\u{F0498}", show: true,
           keywords: qsTr("firewall firewalld ports block allow incoming security") },
     ]
 
@@ -325,7 +325,7 @@ ApplicationWindow {
         const out = []
         for (const p of panes) {
             if (!p.show) continue
-            out.push({ id: p.id, target: p.id, icon: p.glyph, label: p.title, searchTerms: terms(p.title, p.keywords) })
+            out.push({ id: p.id, target: p.id, icon: p.glyph, iconFont: p.glyphFamily || "", label: p.title, searchTerms: terms(p.title, p.keywords) })
             for (const sp of subPages.filter(s => s.pane === p.id))
                 out.push({ id: p.id + "." + pageSlug(sp), target: p.id + "/" + pageSlug(sp), icon: sp.glyph,
                            label: sp.title, searchTerms: terms(sp.title, sp.keywords) })

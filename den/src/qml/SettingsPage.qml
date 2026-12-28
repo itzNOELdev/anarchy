@@ -10,6 +10,7 @@ ScrollView {
     property string pane
     property string title
     property string glyph
+    property string glyphFamily: ""
     property string tagline
     property string description
     property string heroSetting
@@ -199,6 +200,7 @@ ScrollView {
 
             PaneIcon {
                 glyph: page.glyph
+                family: page.glyphFamily
                 size: ui.display
                 Layout.alignment: Qt.AlignVCenter
             }
