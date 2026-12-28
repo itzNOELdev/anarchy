@@ -20,6 +20,7 @@ SettingsPage {
     }
 
     SettingsGroup {
+        separated: false
         ChoiceRow {
             setting: "general.browser"
             label: qsTr("Web browser")

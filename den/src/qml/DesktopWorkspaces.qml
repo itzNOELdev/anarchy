@@ -19,6 +19,7 @@ SettingsPage {
     ]
 
     SettingsGroup {
+        separated: false
         footer: qsTr("Workspaces past this number show in the bar while they are in use.")
         SliderRow {
             setting: "desktop.workspaceCount"

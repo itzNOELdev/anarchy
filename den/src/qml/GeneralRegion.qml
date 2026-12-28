@@ -9,6 +9,7 @@ SettingsPage {
     readonly property string region: (backend.lists.system || {}).region || "global"
 
     SettingsGroup {
+        separated: false
         title: qsTr("Region")
         footer: qsTr("Formats change how dates, times, numbers, and units are written. Switching editions updates Anarchy's mirrors and region-specific apps in a terminal.")
         ChoiceRow {

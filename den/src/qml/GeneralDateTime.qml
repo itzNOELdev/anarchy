@@ -14,6 +14,7 @@ SettingsPage {
     Timer { interval: 30000; running: true; repeat: true; onTriggered: page.now = new Date() }
 
     SettingsGroup {
+        separated: false
         footer: qsTr("Changing the time zone asks for your password.")
         ToggleRow {
             setting: "general.autoTime"

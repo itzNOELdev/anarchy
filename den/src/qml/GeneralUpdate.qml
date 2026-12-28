@@ -12,6 +12,7 @@ SettingsPage {
     readonly property bool checking: backend.busy.indexOf("list:updates") >= 0
 
     SettingsGroup {
+        separated: false
         footer: qsTr("Updates run in a terminal so you can follow along and answer any questions. Anarchy updates the system, its apps, and itself together.")
         InfoRow {
             label: qsTr("Anarchy")
