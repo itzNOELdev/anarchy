@@ -947,7 +947,10 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
     }
   }
 
-  g_pHyprOpenGL->scissor(ctx, titleBarBox);
+  // Roam draws the windows elsewhere and smaller, which the clip isn't told of.
+  CBox clip = titleBarBox;
+  ctx.m_data.renderModif.applyToBox(clip);
+  g_pHyprOpenGL->scissor(ctx, clip.round());
 
   if (ROUNDING) {
     // Hyprland's stencil pass for blurred surfaces that discard by alpha leaves
