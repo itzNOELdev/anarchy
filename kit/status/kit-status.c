@@ -44,6 +44,7 @@
 // The Anarchy bar's measures, in logical pixels (shell/Commons/Style.qml).
 #define BAR_HEIGHT 26
 #define TEXT_SIZE 12      // Style.font.body
+#define MARK_SIZE 14.4    // the shown workspace's layout, as the bar sets it
 #define LOGO_SIZE 13      // Style.bar.iconFont
 #define LOGO_SLOT 27      // Style.bar.iconSlot
 #define WORKSPACE_WIDTH 20
@@ -53,14 +54,14 @@
 #define SLOTS 10          // workspaces per monitor, numbered in blocks of ten
 
 #define LOGO 0xf2000  // the Anarchy font's logo
-#define GLYPH_DWINDLE 0xf14fb
-#define GLYPH_SCROLLING 0xf0765
-#define GLYPH_FLOATING 0xf0536
-#define GLYPH_ORBIT 0xf0ae2
-#define GLYPH_GRID 0xf070b
-#define GLYPH_ATLAS 0xf02d8
-#define GLYPH_CANVAS 0xf0701
-#define GLYPH_DECK 0xf03c3
+#define GLYPH_DWINDLE 0xf2048
+#define GLYPH_SCROLLING 0xf204c
+#define GLYPH_FLOATING 0xf204a
+#define GLYPH_ORBIT 0xf204e
+#define GLYPH_GRID 0xf2050
+#define GLYPH_ATLAS 0xf2052
+#define GLYPH_CANVAS 0xf2054
+#define GLYPH_DECK 0xf2056
 
 static struct wl_display *display;
 static struct wl_compositor *compositor;
@@ -445,8 +446,8 @@ static int workspace_ids(const char *connector, int block, int *ids, int *count)
 
 // --- Drawing -----------------------------------------------------------------
 
-// One font for the text and the workspace glyphs, and the Anarchy font for
-// the logo, opened by path: no fontconfig, and so no font list in memory.
+// One font for the text, and the Anarchy font for the logo and the layout
+// marks, opened by path: no fontconfig, and so no font list in memory.
 #define TEXT_FONT "/usr/share/fonts/nerd-fonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf"
 #define LOGO_FONT "/usr/share/fonts/anarchy/anarchy.ttf"
 
@@ -542,7 +543,8 @@ static void draw(struct output *o) {
   double s = o->scale120 / 120.0;
   int width = (int)lround(o->width * s), height = (int)lround(BAR_HEIGHT * s), stride = width * 4;
   size_t size = (size_t)stride * height;
-  int text_size = (int)lround(TEXT_SIZE * s), logo_size = (int)lround(LOGO_SIZE * s);
+  int text_size = (int)lround(TEXT_SIZE * s), logo_size = (int)lround(LOGO_SIZE * s),
+      mark_size = (int)lround(MARK_SIZE * s);
 
   int fd = memfd_create("kit-status", MFD_CLOEXEC);
   if (fd < 0)
@@ -591,11 +593,11 @@ static void draw(struct output *o) {
     struct workspace *w = workspace_by_id(ids[i]);
     bool shown = m && m->active == ids[i];
     int slot = (ids[i] - 1) % SLOTS + 1;
-    uint32_t cp = shown ? mode_glyph(ids[i]) : (slot == SLOTS ? '0' : '0' + slot);
+    uint32_t cp = slot == SLOTS ? '0' : '0' + slot;
     pixman_image_t *color = shown || (w && w->windows > 0) ? ink : faint;
     int px = (int)lround(lx * s), pw = (int)lround(WORKSPACE_WIDTH * s);
-    if (shown) {
-      draw_centered(dst, color, text_face, text_size, cp, px, pw, height);
+    if (shown && logo_face) {
+      draw_centered(dst, color, logo_face, mark_size, mode_glyph(ids[i]), px, pw, height);
     } else {
       struct glyph g;
       if (render(text_face, text_size, cp, &g))
