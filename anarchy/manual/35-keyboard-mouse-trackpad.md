@@ -1,14 +1,14 @@
 # Keyboard, Mouse, Trackpad
 
-Keyboard layouts, input languages, key repeat, pointer speed, and natural scrolling are set in Settings, under _Keyboard_ and _Mouse & Trackpad_. For everything finer, use _Setup > Hardware > Input_ in the Anarchy menu (`Super + Space`), which opens your input settings in your editor. Anything you set there replaces Anarchy's defaults.
+Keyboard layouts, input languages, key repeat, pointer speed, and natural scrolling are set in Settings, under _Keyboard_ and _Mouse & Trackpad_. For everything finer, use _Setup > Config > Input_ in the Anarchy menu (`Super + Space`), which opens your input settings in your editor. Anything you set there replaces Anarchy's defaults.
 
 ## Keyboard layouts
 
-Pick the layouts you type with, such as English and French, in Settings under _Keyboard_. _Setup > Keyboard > Layouts_ in the Anarchy menu opens it. With more than one, press `Super + I` to cycle through them and `Super + Shift + I` to go back, or use the keyboard indicator that appears on the right of the top bar.
+Pick the layouts you type with, such as English and French, in Settings under _Keyboard_. Typing `layout` in the Anarchy menu finds it too. With more than one, press `Super + I` to cycle through them and `Super + Shift + I` to go back, or use the keyboard indicator that appears on the right of the top bar.
 
 ## Tuning keyboard, mouse, and trackpad
 
-Hyprland lets you configure all your inputs in great detail. You can change the keyboard repeat to be supersonically fast or make the trackpad use natural scrolling. Here's an example of what to put under _Setup > Hardware > Input_:
+Hyprland lets you configure all your inputs in great detail. You can change the keyboard repeat to be supersonically fast or make the trackpad use natural scrolling. Here's an example of what to put under _Setup > Config > Input_:
 
 ```lua
 hl.config({
@@ -85,7 +85,7 @@ Swipe on the trackpad to move around the desktop:
 | Four fingers left / right | Move the active window to the previous / next workspace |
 | Four fingers down | Toggle fullscreen |
 
-To change one, unset it under _Setup > Hardware > Input_ before adding your own [touchpad gesture](https://wiki.hypr.land/Configuring/Advanced-and-Cool/Gestures/), since Hyprland won't take two gestures on the same fingers and direction:
+To change one, unset it under _Setup > Config > Input_ before adding your own [touchpad gesture](https://wiki.hypr.land/Configuring/Advanced-and-Cool/Gestures/), since Hyprland won't take two gestures on the same fingers and direction:
 
 ```lua
 hl.gesture({ fingers = 3, direction = "up", action = "unset" })
@@ -140,7 +140,7 @@ To pick between Japanese character choices, switch to Japanese, type a word such
 
 - Hangul, Zhuyin, and Cangjie keys stay in their standard positions even when you type Latin letters with Dvorak, Colemak, or AZERTY.
 - `Ctrl + Space` stays available for Tmux and Herdr, and `Shift + CapsLock` stays the compose key.
-- `Super + I` works alongside any Fcitx switching keys you already use, and your custom switching keys are preserved. You can override the hotkey under _Setup > Keyboard > Keybindings_.
+- `Super + I` works alongside any Fcitx switching keys you already use, and your custom switching keys are preserved. You can override the hotkey under _Setup > Config > Keybindings_.
 - Quick, Boshiamy, and Array come in the same package as Cangjie and appear in the _Input Methods_ picker.
 - Input methods and the compose key both run on the [Fcitx5](https://fcitx-im.org/) service already running in every session. Its settings are the files in `~/.config/fcitx5/`.
 

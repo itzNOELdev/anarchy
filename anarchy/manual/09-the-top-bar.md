@@ -65,7 +65,7 @@ Clicking an icon on the top bar opens a panel, which is a proper popup with slid
 | `Super + Ctrl + X` | Agents |
 | `Super + Ctrl + 1-9` | Toggle the nth panel in the right section |
 
-Bluetooth, Audio, Display, and Power are also in the Anarchy menu under _Setup > Hardware_, and Wi-Fi under _Setup > Network_, each for as long as its icon is on the bar.
+Bluetooth, Audio, Display, and Power are also in the Anarchy menu under _Setup_, and Wi-Fi under _Setup > Network_, each for as long as its icon is on the bar.
 
 The panels aren't read-outs. They're where you actually do the thing:
 

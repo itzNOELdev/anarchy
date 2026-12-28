@@ -30,7 +30,7 @@ When adding a hotkey:
 
 A few hotkeys break these rules because they're convenient. `Shift` with an arrow or `Tab` moves or reverses instead of opening an app, and `Print`, the media keys, `Alt + Tab`, and `Ctrl + Alt + Del` work the way they do everywhere else. They're exceptions, not patterns to copy.
 
-If a default doesn't suit you (say you want `Super + Shift + S` for screenshots like on Windows), rebind it under _Setup > Keyboard > Keybindings_ in the Anarchy menu.
+If a default doesn't suit you (say you want `Super + Shift + S` for screenshots like on Windows), rebind it under _Setup > Config > Keybindings_ in the Anarchy menu.
 
 ## Navigating
 
@@ -195,7 +195,7 @@ Resizing uses the two keys right of 0, whatever your keyboard prints on them: `-
 | `Super + Shift + T`           | Activity (btop)    |
 | `Super + Shift + N`           | Editor (Neovim, or your chosen default) |
 
-Change or add hotkeys under _Setup > Keyboard > Keybindings_.
+Change or add hotkeys under _Setup > Config > Keybindings_.
 
 ## Universal clipboard
 

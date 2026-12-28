@@ -30,7 +30,7 @@ From the terminal, the same switches are `anarchy toggle <thing>`. Run `anarchy 
 
 The touchpad, touchscreen, and hybrid GPU switches live under _Trigger > Hardware_ (`Super + Ctrl + H`) rather than under Toggle, since they only show up when you actually have that hardware. A touchpad or touchscreen you turn off stays off after a restart.
 
-_Appearance_ shows and hides the menu bar and the dock and turns animations on and off. Next to them are the default workspace layout and, under _Windows_, window gaps (`Super + Shift + Backspace`) and window opacity. The battery percentage has its switch in Settings, under _Bar_, and the 1-window square aspect (`Super + Ctrl + Backspace`) has one under _Desktop & Dock_.
+_Appearance_ shows and hides the menu bar and the dock and turns animations on and off. Next to them are the default workspace layout and, under _Windows_, window gaps (`Super + Shift + Backspace`) and window opacity. The battery percentage has its switch in Settings, under _Bar_, and the 1-window square aspect (`Super + Ctrl + Backspace`) has one under _Dock & Launcher_.
 
 When the desktop has no GPU to draw with and has to draw on the CPU instead, as in most virtual machines, or when a graphics driver fails to load, Anarchy turns off animations, blur and shadows for that session and tells you so once with a notification. In Settings, _Appearance_ has a switch for each that turns it back on, and Anarchy remembers that for later sessions too.
 

@@ -36,7 +36,7 @@ Right-click a file in Stash (or press `Alt + Enter`) to open it with another app
 
 #### Yazi instead of Stash
 
-If you'd rather have your file manager in the terminal, pick [Yazi](https://yazi-rs.github.io/) under _Setup > Defaults > File Manager_ (`anarchy default file-manager yazi`). `Super + Shift + F` follows your choice, and _Remove > File Manager_ brings Stash back.
+If you'd rather have your file manager in the terminal, pick [Yazi](https://yazi-rs.github.io/) under _Setup > Default Apps_ (`anarchy default file-manager yazi`). `Super + Shift + F` follows your choice, and _Remove > File Manager_ brings Stash back.
 
 ### Viewers
 

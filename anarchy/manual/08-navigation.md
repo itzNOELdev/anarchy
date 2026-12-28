@@ -88,7 +88,7 @@ A window that floats anyway (one you popped out with `Super + T`, or an app that
 
 ![The app launcher as a compact grid, with the apps opened last in a row above the rest](images/navigation-apps-grid.webp)
 
-It comes in five styles, which you pick under _Desktop & Dock > App Launcher_ in Settings or with `anarchy launcher style`:
+It comes in five styles, which you pick under _Dock & Launcher > App Launcher_ in Settings or with `anarchy launcher style`:
 
 | Style | What it is | From a terminal |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ Changing the default resets every workspace without windows to it, while one wit
 
 ### Your own workspaces
 
-_Desktop & Dock > Workspaces_ in Settings sets how your workspaces look. Everything there is optional, and each has a command too:
+_Windows > Workspaces_ in Settings sets how your workspaces look. Everything there is optional, and each has a command too:
 
 | Setting | What it does | From a terminal |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ A dot under an app means it has a window open, and a dash and a dot that it has 
 
 #### The dock's settings
 
-The apps button's menu, _Desktop & Dock_ in Settings, and commands in a terminal all change the same settings:
+The apps button's menu, _Dock & Launcher_ in Settings, and commands in a terminal all change the same settings:
 
 | Setting | What it does | In Settings | From a terminal |
 | --- | --- | --- | --- |

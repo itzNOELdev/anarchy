@@ -6,7 +6,7 @@ If you prefer another browser, open _Install > Browser_ in the Anarchy menu (`Su
 
 ## Making one the default
 
-Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Defaults > Browser_ and pick one (Helium, Chromium, Google Chrome, Brave, Brave Origin, Edge, Firefox, Zen, or Ladybird), or run:
+Installing a browser doesn't promote it. To switch your default browser, go to _Setup > Default Apps_ and pick one (Helium, Chromium, Google Chrome, Brave, Brave Origin, Edge, Firefox, Zen, or Ladybird), or run:
 
 ```bash
 anarchy default browser firefox

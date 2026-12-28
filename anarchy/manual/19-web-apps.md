@@ -6,7 +6,7 @@ A web app is a website in its own frameless window, with its own entry in the An
 
 Add a web app using _Install > Web App_ in the Anarchy menu (`Super + Space`). It'll ask you for the app name, the app URL, and the icon URL, if it can't retrieve the icon from the site itself. You can get great PNG icons for many popular web apps on [Dashboard Icons](https://dashboardicons.com).
 
-It'll then be accessible through the Anarchy menu (`Super + Space`). To give it a hotkey, or change one of the existing ones, go to _Setup > Keyboard > Keybindings_.
+It'll then be accessible through the Anarchy menu (`Super + Space`). To give it a hotkey, or change one of the existing ones, go to _Setup > Config > Keybindings_.
 
 If you wish to remove a web app, just go to _Remove > Web App_ in the Anarchy menu.
 
@@ -17,7 +17,7 @@ Two things to know:
 
 ## Good candidates
 
-Sites that work well as web apps include [ChatGPT](https://chatgpt.com), [Grok](https://grok.com), [WhatsApp](https://web.whatsapp.com), [Google Messages](https://messages.google.com/web), [Google Photos](https://photos.google.com), [YouTube](https://youtube.com), [Discord](https://discord.com/app), [Zoom](https://app.zoom.us/wc), and [Spotify](https://open.spotify.com). Add them under _Install > Web App_ and give the ones you use most a hotkey under _Setup > Keyboard > Keybindings_.
+Sites that work well as web apps include [ChatGPT](https://chatgpt.com), [Grok](https://grok.com), [WhatsApp](https://web.whatsapp.com), [Google Messages](https://messages.google.com/web), [Google Photos](https://photos.google.com), [YouTube](https://youtube.com), [Discord](https://discord.com/app), [Zoom](https://app.zoom.us/wc), and [Spotify](https://open.spotify.com). Add them under _Install > Web App_ and give the ones you use most a hotkey under _Setup > Config > Keybindings_.
 
 ## Microsoft apps
 

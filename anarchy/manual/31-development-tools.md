@@ -14,7 +14,7 @@ Theme matching is offered for `VSCode`, `Grok Build`, `RSCode`, `VSCodium`, `Zed
 
 VSCode, VSCodium, Grok Build, RSCode, Sublime Text, and Emacs are Flatpaks, which normally can't see what is installed on your system. When you install them from the menu, Anarchy gives them your commands, including the ones from Mise and Homebrew, your SSH agent, and, in VSCode, VSCodium, Grok Build, and RSCode, a terminal running your own shell. New commands show up in them within seconds. Zed does this by itself.
 
-You can set the system-wide default editor under _Setup > Defaults > Editor_.
+You can set the system-wide default editor under _Setup > Default Apps_.
 
 ## Environment
 

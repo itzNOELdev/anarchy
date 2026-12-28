@@ -8,7 +8,7 @@ Neovim is a modern implementation of [the vi editor](<https://en.wikipedia.org/w
 
 It's usually easiest to drive Neovim from the terminal by navigating to the directory you wish to work in and typing `n`. The `n` is the alias for `nvim`, which will open the present directory by default. You can open a single file with `n myfile.txt`.
 
-`Super + Shift + N` launches your default editor, which is Neovim until you choose another. Pick another under _Setup > Defaults > Editor_.
+`Super + Shift + N` launches your default editor, which is Neovim until you choose another. Pick another under _Setup > Default Apps_.
 
 ## Learning vim
 
@@ -41,4 +41,4 @@ You can see all the possible commands on [the LazyVim Keymaps page](https://www.
 
 ## Using Neovim for sudo edits
 
-If you need to edit files that you can only change as the administrator (root), run `sudoedit /etc/sudoers.d/00-sudo-only-file`. It opens your default editor, so set Neovim under _Setup > Defaults > Editor_ if you want it there with all your plugins.
+If you need to edit files that you can only change as the administrator (root), run `sudoedit /etc/sudoers.d/00-sudo-only-file`. It opens your default editor, so set Neovim under _Setup > Default Apps_ if you want it there with all your plugins.

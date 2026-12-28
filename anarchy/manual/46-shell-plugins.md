@@ -19,7 +19,7 @@ That prints every plugin with its id, whether it's enabled, whether it's built-i
 
 ## Turning them on and off
 
-Open _Plugins_ in Settings, which lists them all, with a switch for each and ways to add, update, clone, and remove them. _Setup > Plugins_ in the Anarchy menu (`Super + Space`) goes there. Or from the terminal:
+Open _Plugins_ in Settings, which lists them all, with a switch for each and ways to add, update, clone, and remove them. Typing `plugins` in the Anarchy menu (`Super + Space`) goes there. Or from the terminal:
 
 ```
 anarchy plugin enable anarchy.tailscale

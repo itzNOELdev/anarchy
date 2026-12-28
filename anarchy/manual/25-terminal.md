@@ -2,7 +2,7 @@
 
 The terminal is where you type commands, and in Anarchy you'll use it constantly. Open one with `Super + Return`.
 
-Anarchy preinstalls three GPU/Wayland terminals: **[Ghostty](https://ghostty.org/)** (the default), **[Foot](https://codeberg.org/dnkl/foot)**, and **[Kitty](https://sw.kovidgoyal.net/kitty/)**. Switch between them anytime under _Setup > Defaults > Terminal_ (or `anarchy default terminal <ghostty|foot|kitty>`), and `Super + Return` follows your choice immediately.
+Anarchy preinstalls three GPU/Wayland terminals: **[Ghostty](https://ghostty.org/)** (the default), **[Foot](https://codeberg.org/dnkl/foot)**, and **[Kitty](https://sw.kovidgoyal.net/kitty/)**. Switch between them anytime under _Setup > Default Apps_ (or `anarchy default terminal <ghostty|foot|kitty>`), and `Super + Return` follows your choice immediately.
 
 ## Tmux
 
@@ -16,7 +16,7 @@ Most Tmux hotkeys start with the prefix key: press `Ctrl + Space`, let go, then 
 
 Anarchy ships with four shell functions for instant multi-pane layouts inside Tmux (see [shell functions](28-shell-functions.md#dev-layouts)):
 
-- `tdl [agent]`: three-way IDE split with `$EDITOR` on the left, an [AI agent](32-ai.md) on the right (such as `c` for opencode or `cx` for Claude Code), and a shell pane below (`tdl c cx` opens two agents stacked). Set your terminal editor (`nvim`, `hx`, `vim`) under _Setup > Defaults > Editor_.
+- `tdl [agent]`: three-way IDE split with `$EDITOR` on the left, an [AI agent](32-ai.md) on the right (such as `c` for opencode or `cx` for Claude Code), and a shell pane below (`tdl c cx` opens two agents stacked). Set your terminal editor (`nvim`, `hx`, `vim`) under _Setup > Default Apps_.
 
 ![The tdl layout: editor on the left, an agent on the right, and a terminal along the bottom](images/tmux-tdl.webp)
 

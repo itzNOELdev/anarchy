@@ -5,7 +5,7 @@ Nearly everything about Anarchy is set in plain text files, and changing your se
 - `/usr/share/anarchy` holds the read-only image defaults shipped with Anarchy. You never edit these directly — updates replace the OS tree atomically.
 - `~/.config` holds your personal overrides. Hyprland and Anarchy load image defaults first, then apply your override files on top, and upgrades never clobber `~/.config`.
 
-The easiest way in is the Anarchy menu (`Super + Space`): _Setup > Keyboard > Keybindings_, _Setup > Hardware > Input_, and _Setup > Config > [file]_ (`anarchy config edit <surface>`) seed `~/.config/` from the image example if absent and open it in your editor (Neovim by default; change it under _Setup > Defaults > Editor_). When you finish editing, components that need a reload restart automatically.
+The easiest way in is the Anarchy menu (`Super + Space`): _Setup > Config > Keybindings_, _Setup > Config > Input_, and _Setup > Config > [file]_ (`anarchy config edit <surface>`) seed `~/.config/` from the image example if absent and open it in your editor (Neovim by default; change it under _Setup > Default Apps_). When you finish editing, components that need a reload restart automatically.
 
 ### The key files
 
@@ -29,7 +29,7 @@ If you make a mess of a configuration override, back it up and return cleanly to
 
 | What | How | What it does |
 | --- | --- | --- |
-| One config surface | _Update > Config_ in the menu or `anarchy config reset <surface>` | Moves `~/.config/...` aside as `.bak.<timestamp>` so the image default applies again |
+| One config surface | _Update > Troubleshooting_ in the Anarchy menu or `anarchy config reset <surface>` | Moves `~/.config/...` aside as `.bak.<timestamp>` so the image default applies again |
 | All Hyprland modules | `anarchy config reset hyprland` | Backs up your `~/.config/hypr/*.lua` overrides cleanly |
 | Whole OS tree | `sudo bootc rollback` + reboot | Returns `/usr` to the previous image deployment without altering `~/.config` |
 

@@ -26,7 +26,7 @@ Run `sudo bootc rollback` and reboot (or choose the previous deployment in the b
 
 ### How do I change my password?
 
-_Update > Password_ (`anarchy security password`) updates your login password and matching LUKS disk password together. See [security](49-security.md#changing-your-passwords).
+_Login & Security > Password_ in Settings (`anarchy security password`) updates your login password and matching LUKS disk password together. See [security](49-security.md#changing-your-passwords).
 
 ## Keyboard, clock, and region
 
@@ -44,7 +44,7 @@ anarchy bar set anarchy.clock format "dddd h:mm AP"
 
 ### How do I change my timezone?
 
-Open Settings and go to _General > Date & Time_. If the clock has drifted, run _Update > Time_.
+Open Settings and go to _General > Date & Time_. If the clock has drifted, sync it under _General > Software Update_.
 
 ## Network and disks
 
