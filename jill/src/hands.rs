@@ -233,10 +233,29 @@ fn terminal(name: &str) -> bool {
         .any(|word| name.contains(word))
 }
 
+/// A rule's tag ends in a star.
+fn has_tag(window: &Value, name: &str) -> bool {
+    let is = |tag: &Value| tag.as_str().is_some_and(|tag| tag.trim_end_matches('*') == name);
+    window["tags"].as_array().is_some_and(|tags| tags.iter().any(is))
+}
+
+/// The order in which Hyprland looks for the window under the pointer.
+fn height(window: &Value, special: bool) -> u8 {
+    let floating = window["floating"] == true;
+    let fullscreen = window["fullscreen"].as_u64().unwrap_or(0) > 0;
+    let over = floating && window["allowedOverFullscreen"] != false;
+    let within = if fullscreen {
+        2
+    } else if over {
+        3
+    } else {
+        u8::from(floating)
+    };
+    if floating && window["pinned"] == true { 8 } else { within + if special { 4 } else { 0 } }
+}
+
 fn refused(window: &Value) -> bool {
-    if screen::passwords(window)
-        || window["tags"].as_array().is_some_and(|tags| tags.iter().any(|tag| tag == "terminal" || tag == "terminal*"))
-    {
+    if screen::passwords(window) || has_tag(window, "terminal") {
         return true;
     }
     ["class", "initialClass", "title", "initialTitle", "namespace"].iter().any(|&field| {
@@ -372,22 +391,31 @@ fn target(
     let (output, screen) = output.context("The action needs to be on one screen.")?;
     let front = if active.as_object().is_some_and(|w| w.is_empty()) { None } else { Some(Window::read(active)?) };
     let client = if let Some(area) = area {
-        // clients isn't a hit test. Never guess which of two overlapping
-        // windows would get the click, even if one of them is in front.
-        let mut found = None;
+        // The top one of the windows there gets it. Never guess when two are
+        // equally high, or when the top one has only a part of the area.
+        let mut found: Option<(u8, Rect, &Value)> = None;
         for c in clients.as_array().context("I couldn't check the open windows.")? {
-            if c["visible"] == false || c["hidden"] == true || c["mapped"] == false {
+            let owner = monitors.iter().find(|m| m["id"] == c["monitor"]).unwrap_or(&Value::Null);
+            if c["visible"] == false || !screen::visible(c, owner) || has_tag(c, "anarchy-tab-behind") {
                 continue;
             }
             let rect = Rect::window(c).context("I couldn't tell where a window is.")?;
-            if let Some(overlap) = area.inside(rect) {
-                if found.is_some() || overlap != area {
+            let Some(overlap) = area.inside(rect) else { continue };
+            let height = height(c, screen::on_special(c, owner));
+            match &found {
+                Some((top, ..)) if *top > height => {}
+                Some((top, ..)) if *top == height && c["floating"] != true => {
                     bail!("I can't tell that just one window would get that.");
                 }
-                found = Some(c);
+                // Hyprland lists floating windows from the lowest to the highest.
+                _ => found = Some((height, overlap, c)),
             }
         }
-        found.context("There is no window there.")?
+        let (_, overlap, client) = found.context("There is no window there.")?;
+        if overlap != area {
+            bail!("I can't tell that just one window would get that.");
+        }
+        client
     } else {
         // Unlike a look, typing must never fall back to focus history.
         front.as_ref().context("No app has the keyboard.")?;
@@ -870,6 +898,36 @@ mod tests {
         other["class"] = "kitty".into();
         assert!(at(&other, 300).is_err());
         assert!(target(&json!({}), &monitors, &json!([front]), &layers, None, None).is_err());
+    }
+
+    #[test]
+    fn the_window_on_top_gets_the_click() {
+        let monitors = json!([{"id": 0, "name": "DP-1", "x": 0, "y": 0, "width": 1000, "height": 1000, "scale": 1.0,
+                               "activeWorkspace": {"id": 3, "name": "3"}, "specialWorkspace": {"name": ""}}]);
+        let layers = json!({"DP-1": {"levels": {"2": [], "3": []}}});
+        let window = |id: &str, workspace: Value, floating: bool, size: i64| {
+            json!({"address": id, "stableId": id, "class": id, "title": id, "monitor": 0, "visible": true,
+                   "acceptsInput": true, "floating": floating, "fullscreen": 0, "workspace": workspace,
+                   "at": [0, 0], "size": [size, size]})
+        };
+        let here = json!({"id": 3, "name": "3"});
+        let app = window("app", here.clone(), false, 1000);
+        let hit = |others: Vec<Value>, action: Action| {
+            let clients = [vec![app.clone()], others].concat();
+            target(&app, &monitors, &json!(clients), &layers, action.area(), Some(&Value::Null)).map(|t| t.window.id)
+        };
+        let click = || Action::Move((100, 100));
+        // Neither another workspace nor a special one that is put away is there.
+        let away = vec![
+            window("other", json!({"id": 1, "name": "1"}), false, 1000),
+            window("console", json!({"name": "special:qconsole"}), true, 1000),
+        ];
+        assert_eq!(hit(away, click()).unwrap(), "app");
+        let dialogs = || vec![window("low", here.clone(), true, 500), window("top", here.clone(), true, 300)];
+        assert_eq!(hit(dialogs(), click()).unwrap(), "top");
+        assert_eq!(hit(dialogs(), Action::Move((400, 400))).unwrap(), "low");
+        assert!(hit(dialogs(), Action::Drag((100, 100), (400, 400))).is_err());
+        assert!(hit(vec![window("tiled", here.clone(), false, 500)], click()).is_err());
     }
 
     #[test]

@@ -76,16 +76,28 @@ pub fn passwords(client: &Value) -> bool {
     })
 }
 
-fn visible(client: &Value, monitor: &Value) -> bool {
+/// Whether the window is on a workspace its screen shows now. Hyprland's own
+/// "visible" is also true of windows on the others.
+pub fn visible(client: &Value, monitor: &Value) -> bool {
     if client["hidden"] == true || client["mapped"] == false {
         return false;
     }
-    let workspace = &client["workspace"]["id"];
     client["pinned"] == true
-        || workspace.is_null()
-        || monitor["activeWorkspace"]["id"].is_null()
-        || *workspace == monitor["activeWorkspace"]["id"]
-        || *workspace != 0 && *workspace == monitor["specialWorkspace"]["id"]
+        || same_workspace(client, &monitor["activeWorkspace"]).unwrap_or(true)
+        || on_special(client, monitor)
+}
+
+pub fn on_special(client: &Value, monitor: &Value) -> bool {
+    same_workspace(client, &monitor["specialWorkspace"]).unwrap_or(false)
+}
+
+/// A special workspace has a name but no id. None when it can't be told.
+fn same_workspace(client: &Value, shown: &Value) -> Option<bool> {
+    let own = &client["workspace"];
+    ["name", "id"].iter().find_map(|&key| {
+        let known = !own[key].is_null() && !shown[key].is_null();
+        known.then(|| own[key] == shown[key] && own[key] != "" && own[key] != 0)
+    })
 }
 
 fn target(active: &Value, monitors: &Value, clients: &Value, whole: bool) -> Result<(Rect, f64, Value)> {
