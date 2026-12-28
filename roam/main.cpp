@@ -313,18 +313,27 @@ namespace {
       return;
     }
 
-    // The region is shrunk along with the windows, to the whole monitor again.
+    // Most things move this region along with the windows, and it has to cover the
+    // monitor after that. Borders and shadows take it as it is, so before it too.
     const auto now = view();
-    const CRegion whole{CBox{now.at * monitor->m_scale * (-1 / now.zoom), monitor->m_transformedSize / now.zoom}.expand(2)};
+    const Vector2D size = monitor->m_transformedSize, from = now.at * monitor->m_scale * (-1 / now.zoom), to = from + size / now.zoom;
+    const Vector2D least{std::min(from.x, 0.0), std::min(from.y, 0.0)}, most{std::max(to.x, size.x), std::max(to.y, size.y)};
+    const CRegion whole{CBox{least, most - least}.expand(2)};
     bool inside = false;
     for (auto &data : pass->m_passElements) {
       if (isHint(data))
         inside = begins(data);
-      // A border keeps its width on the screen, or it would shrink to nothing.
+      // A border keeps its width on the screen, or it would shrink to nothing,
+      // and goes on whole pixels, or it would lose one on two of its sides.
       else if (inside && data.element->type() == EK_BORDER) {
-        auto &size = static_cast<CBorderPassElement *>(data.element.get())->m_data.borderSize;
-        if (size > 0)
-          size = std::ceil(size / now.zoom);
+        auto &border = static_cast<CBorderPassElement *>(data.element.get())->m_data;
+        if (border.borderSize > 0)
+          border.borderSize = std::ceil(border.borderSize / now.zoom);
+        const auto moved = now.at * monitor->m_scale;
+        CBox drawn = border.box.copy().scale(now.zoom).translate(moved).round();
+        // Slightly over, as what falls just short of a pixel is cut off there.
+        drawn = {drawn.x + 0.01, drawn.y + 0.01, drawn.width + 0.01, drawn.height + 0.01};
+        border.box = drawn.translate(moved * -1).scale(1 / now.zoom);
       }
       data.elementDamage = inside ? whole : pass->m_damage;
       data.discard = false;
