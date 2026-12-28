@@ -544,6 +544,7 @@ local function titlebars()
   -- During an upgrade the loaded plugin can predate these options.
   local has_app_icon = hl.get_config("plugin.hyprbars.bar_app_icon") ~= nil
   local has_endless_tag = hl.get_config("plugin.hyprbars.endless_tag") ~= nil
+  local has_cards = hl.get_config("plugin.hyprbars.card_tag") ~= nil
 
   hl.config({
     plugin = {
@@ -560,6 +561,7 @@ local function titlebars()
         bar_title_enabled = not has_app_icon,
         bar_app_icon = has_app_icon or nil,
         endless_tag = has_endless_tag and CANVAS_TAG or nil,
+        card_tag = has_cards and "anarchy-deck-behind" or nil,
         bar_buttons_alignment = "right",
         bar_part_of_window = true,
         bar_precedence_over_border = true,

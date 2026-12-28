@@ -1,10 +1,11 @@
 -- Deck: one window in front, and the others behind it like cards, each showing a
--- thin edge above the last. A click on an edge, an arrow or four fingers bring
+-- bar above the last with its app's name. A click on an edge, an arrow or four fingers bring
 -- another to the front.
 
 local M = {}
 
-local EDGE = 14
+-- Without Collar, which draws the bars, a bare edge is enough.
+local BARE_EDGE = 14
 local NARROWER = 22
 local MOST_EDGES = 3
 local BEHIND_TAG = "anarchy-deck-behind"
@@ -50,16 +51,18 @@ end
 
 -- Every card is the same size but for its sides, so little changes as they are
 -- gone through. Those too far back to show an edge lie under the last that does.
-function M.boxes(count, area)
+function M.boxes(count, area, edge)
+  edge = edge or BARE_EDGE
   local edges = math.min(count - 1, MOST_EDGES)
   local boxes = {}
   for index = 1, count do
     local back = math.min(index - 1, edges)
     boxes[index] = {
       x = area.x + back * NARROWER,
-      y = area.y + (edges - back) * EDGE,
+      y = area.y + (edges - back) * edge,
       w = area.w - 2 * back * NARROWER,
-      h = area.h - edges * EDGE,
+      -- As much taller as its bar, so an app keeps its height in front and behind.
+      h = area.h - (edges - math.min(back, 1)) * edge,
     }
   end
   return boxes
@@ -110,7 +113,7 @@ local function recalculate(ctx)
 
   state.cards = M.sync(state.cards, ids, active)
   state.windows = {}
-  local boxes = M.boxes(#state.cards, ctx.area)
+  local boxes = M.boxes(#state.cards, ctx.area, hl.get_config("plugin.hyprbars.card_height"))
   for index, id in ipairs(state.cards) do
     state.windows[id] = windows[id].address
     targets[id]:place(boxes[index])
