@@ -11,14 +11,14 @@ SettingsPage {
 
     readonly property var layouts: [
         { value: "default", text: qsTr("Default layout") },
-        { value: "dwindle", text: qsTr("Tiling"), glyph: "\u{F0574}" },
-        { value: "floating", text: qsTr("Floating"), glyph: "\u{F05B2}" },
-        { value: "scrolling", text: qsTr("Scrolling"), glyph: "\u{F056C}" },
-        { value: "orbit", text: qsTr("Orbit"), glyph: "\u{F0018}" },
-        { value: "grid", text: qsTr("Grid"), glyph: "\u{F0570}" },
-        { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F034D}" },
-        { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F01BE}" },
-        { value: "deck", text: qsTr("Deck"), glyph: "\u{F0639}" }
+        { value: "dwindle", text: qsTr("Tiling"), glyph: "\u{F2047}", glyphFamily: "anarchy" },
+        { value: "floating", text: qsTr("Floating"), glyph: "\u{F2049}", glyphFamily: "anarchy" },
+        { value: "scrolling", text: qsTr("Scrolling"), glyph: "\u{F204B}", glyphFamily: "anarchy" },
+        { value: "orbit", text: qsTr("Orbit"), glyph: "\u{F204D}", glyphFamily: "anarchy" },
+        { value: "grid", text: qsTr("Grid"), glyph: "\u{F204F}", glyphFamily: "anarchy" },
+        { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F2051}", glyphFamily: "anarchy" },
+        { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F2053}", glyphFamily: "anarchy" },
+        { value: "deck", text: qsTr("Deck"), glyph: "\u{F2055}", glyphFamily: "anarchy" }
     ]
 
     SettingsGroup {

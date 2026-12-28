@@ -20,11 +20,13 @@ ComboBox {
     displayText: currentIndex < 0 && placeholder.length > 0 ? placeholder : currentText
 
     function glyphOf(entry) { return entry && entry.glyph ? entry.glyph : "" }
+    function familyOf(entry) { return entry && entry.glyphFamily ? entry.glyphFamily : ui.iconFont }
 
     // A choice as the box and its list show it: its glyph, if it has one, then
     // its text.
     component Choice: Item {
         property string glyph
+        property string glyphFamily: ui.iconFont
         property alias text: label.text
         property alias color: label.color
         readonly property real glyphRoom: glyph.length > 0 ? picture.width + ui.s(6) : 0
@@ -40,7 +42,7 @@ ComboBox {
             visible: parent.glyph.length > 0
             text: parent.glyph
             color: label.color
-            font.family: ui.iconFont
+            font.family: parent.glyphFamily
             font.pixelSize: ui.body
             textFormat: Text.PlainText
         }
@@ -65,6 +67,7 @@ ComboBox {
     contentItem: Choice {
         id: current
         glyph: box.currentIndex >= 0 && box.model ? box.glyphOf(box.model[box.currentIndex]) : ""
+        glyphFamily: box.familyOf(box.currentIndex >= 0 && box.model ? box.model[box.currentIndex] : null)
         text: box.displayText
         color: box.currentIndex < 0 ? ui.muted : ui.fg
     }
@@ -96,6 +99,7 @@ ComboBox {
         highlighted: box.highlightedIndex === index || (ListView.view && ListView.view.found === index)
         contentItem: Choice {
             glyph: box.glyphOf(option.modelData)
+            glyphFamily: box.familyOf(option.modelData)
             text: option.modelData[box.textRole] !== undefined ? option.modelData[box.textRole] : option.modelData
             color: option.index === box.currentIndex ? ui.accent : ui.fg
         }
