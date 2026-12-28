@@ -27,6 +27,8 @@ These are in addition to the upstream `plugin.hyprbars` titlebar settings.
 | `bar_color_inactive` | transparent | Inactive titlebar color; transparent falls back to `bar_color`. |
 | `workspace_tag` | empty | When set, titlebars apply only to floating windows with this tag. Removing the tag or tiling the window immediately releases titlebar space. |
 | `endless_tag` | empty | Windows with this tag stay where they are dropped, with their titlebar off the screen as well. |
+| `card_tag` | empty | Tiled windows with this tag get a bar with the app's icon and name, without buttons. |
+| `card_height` | `24` | The height of that bar. |
 
 ## Following a window's own decorations
 

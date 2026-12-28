@@ -80,8 +80,18 @@ CAnarchyFloatingHyprBar::~CAnarchyFloatingHyprBar() {
     std::erase(g_pAnarchyFloatingGlobalState->bars, m_self);
 }
 
+Config::INTEGER CAnarchyFloatingHyprBar::barHeight() const {
+  const auto &CONFIG = g_pAnarchyFloatingGlobalState->config;
+  return m_card ? CONFIG.cardHeight->value() : CONFIG.barHeight->value();
+}
+
+std::vector<SAnarchyFloatingHyprButton> &CAnarchyFloatingHyprBar::buttons() const {
+  static std::vector<SAnarchyFloatingHyprButton> NONE;
+  return m_card ? NONE : g_pAnarchyFloatingGlobalState->buttons;
+}
+
 SDecorationPositioningInfo CAnarchyFloatingHyprBar::getPositioningInfo() {
-  const auto HEIGHT = std::max<Config::INTEGER>(0, g_pAnarchyFloatingGlobalState->config.barHeight->value());
+  const auto HEIGHT = std::max<Config::INTEGER>(0, barHeight());
   const auto ENABLED = g_pAnarchyFloatingGlobalState->config.enabled->value();
   const auto PRECEDENCE = g_pAnarchyFloatingGlobalState->config.barPrecedenceOverBorder->value();
 
@@ -105,7 +115,7 @@ std::string CAnarchyFloatingHyprBar::getDisplayName() { return "Hyprbar"; }
 
 bool CAnarchyFloatingHyprBar::inputIsValid() {
   const auto PWINDOW = m_pWindow.lock();
-  if (m_hidden || !validMapped(PWINDOW) || !g_pAnarchyFloatingGlobalState->config.enabled->value())
+  if (m_hidden || m_card || !validMapped(PWINDOW) || !g_pAnarchyFloatingGlobalState->config.enabled->value())
     return false;
 
   if (g_pSeatManager->m_seatGrab && (!PWINDOW->wlSurface() || !g_pSeatManager->m_seatGrab->accepts(PWINDOW->wlSurface()->resource())))
@@ -232,7 +242,7 @@ void CAnarchyFloatingHyprBar::handleDownEvent(Event::SCallbackInfo &info, std::o
     COORDS = Vector2D(PMONITOR->m_position.x + e.pos.x * PMONITOR->m_size.x, PMONITOR->m_position.y + e.pos.y * PMONITOR->m_size.y) - assignedBoxGlobal().pos();
   }
 
-  const auto HEIGHT = g_pAnarchyFloatingGlobalState->config.barHeight->value();
+  const auto HEIGHT = barHeight();
   const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
   const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
   const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
@@ -301,11 +311,11 @@ std::string CAnarchyFloatingHyprBar::topEdgeShapeAt(PHLWINDOW window, const Vect
   const double WIDTH = assignedBoxGlobal().w;
   // The band stops short of the buttons, which sit centered in the bar: a
   // press on the top of a tall one is still a press on the button.
-  const double HEIGHT = g_pAnarchyFloatingGlobalState->config.barHeight->value();
+  const double HEIGHT = barHeight();
   if (HEIGHT < 1)
     return {};
   double       DEPTH  = std::min(INSET, HEIGHT / 4.0);
-  for (const auto &button : g_pAnarchyFloatingGlobalState->buttons)
+  for (const auto &button : buttons())
     DEPTH = std::clamp((HEIGHT - button.size) / 2.0, 0.0, DEPTH);
   if (coords.y >= DEPTH || coords.y < -GRAB || coords.x < -GRAB || coords.x >= WIDTH + GRAB)
     return {};
@@ -472,7 +482,7 @@ bool CAnarchyFloatingHyprBar::doButtonPress(Config::INTEGER barPadding, Config::
   float offset = barPadding;
 
   for (size_t i = 0; i < visibleCount; ++i) {
-    auto &b = g_pAnarchyFloatingGlobalState->buttons[i];
+    auto &b = buttons()[i];
     Vector2D currentPos = Vector2D{(BUTTONSRIGHT ? BARBUF.x - b.size - offset : offset), (BARBUF.y - b.size) / 2.0}.floor();
 
     if (VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + b.size, currentPos.y + b.size)) {
@@ -496,7 +506,7 @@ void CAnarchyFloatingHyprBar::renderBarTitle(const Vector2D &bufferSize, const f
   const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
 
   float buttonSizes = BARBUTTONPADDING;
-  for (auto &b : g_pAnarchyFloatingGlobalState->buttons) {
+  for (auto &b : buttons()) {
     buttonSizes += b.size + BARBUTTONPADDING;
   }
 
@@ -520,7 +530,7 @@ void CAnarchyFloatingHyprBar::renderBarTitle(const Vector2D &bufferSize, const f
 float CAnarchyFloatingHyprBar::iconSize() {
   if (m_szIcon.empty())
     return 0;
-  const auto HEIGHT = g_pAnarchyFloatingGlobalState->config.barHeight->value();
+  const auto HEIGHT = barHeight();
   return std::clamp<float>(HEIGHT - 12, 12, 20);
 }
 
@@ -701,7 +711,7 @@ size_t CAnarchyFloatingHyprBar::getVisibleButtonCount(Config::INTEGER barButtonP
   float availableSpace = bufferSize.x - barPadding * scale * 2;
   size_t count = 0;
 
-  for (const auto &button : g_pAnarchyFloatingGlobalState->buttons) {
+  for (const auto &button : buttons()) {
     const float buttonSpace = (std::max(0.0f, button.size) + barButtonPadding) * scale;
     if (availableSpace >= buttonSpace) {
       count++;
@@ -727,7 +737,7 @@ void CAnarchyFloatingHyprBar::renderBarButtons(Render::CRenderContext &ctx, CBox
 
   float offset = BARPADDING * scale;
   for (size_t i = 0; i < visibleCount; ++i) {
-    auto &button = g_pAnarchyFloatingGlobalState->buttons[i];
+    auto &button = buttons()[i];
     const auto scaledButtonSize = button.size * scale;
     const auto scaledButtonsPad = BARBUTTONPADDING * scale;
 
@@ -773,7 +783,7 @@ void CAnarchyFloatingHyprBar::renderBarButtons(Render::CRenderContext &ctx, CBox
 }
 
 void CAnarchyFloatingHyprBar::renderBarButtonsText(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a) {
-  const auto HEIGHT = g_pAnarchyFloatingGlobalState->config.barHeight->value();
+  const auto HEIGHT = barHeight();
   const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
   const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
   const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
@@ -789,7 +799,7 @@ void CAnarchyFloatingHyprBar::renderBarButtonsText(Render::CRenderContext &ctx, 
   float noScaleOffset = BARPADDING;
 
   for (size_t i = 0; i < visibleCount; ++i) {
-    auto &button = g_pAnarchyFloatingGlobalState->buttons[i];
+    auto &button = buttons()[i];
     const auto scaledButtonSize = button.size * scale;
     const auto scaledButtonsPad = BARBUTTONPADDING * scale;
 
@@ -869,10 +879,10 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
 
   static auto PENABLEBLURGLOBAL = CConfigValue<Config::BOOL>("decoration:blur:enabled");
   const auto BARCOLOR = g_pAnarchyFloatingGlobalState->config.barColor->value();
-  const auto HEIGHT = g_pAnarchyFloatingGlobalState->config.barHeight->value();
+  const auto HEIGHT = barHeight();
   const auto PRECEDENCE = g_pAnarchyFloatingGlobalState->config.barPrecedenceOverBorder->value();
   const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
-  const auto ENABLETITLE = g_pAnarchyFloatingGlobalState->config.barTitleEnabled->value();
+  const bool ENABLETITLE = m_card || g_pAnarchyFloatingGlobalState->config.barTitleEnabled->value();
   const auto ENABLEBLUR = g_pAnarchyFloatingGlobalState->config.barBlur->value();
   const auto INACTIVECOLOR = g_pAnarchyFloatingGlobalState->config.inactiveButtonColor->value();
 
@@ -1058,7 +1068,7 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
     const auto ALIGN = g_pAnarchyFloatingGlobalState->config.barTextAlign->value();
 
     float buttonSizes = BARBUTTONPADDING;
-    for (auto &b : g_pAnarchyFloatingGlobalState->buttons) {
+    for (auto &b : buttons()) {
       buttonSizes += b.size + BARBUTTONPADDING;
     }
 
@@ -1176,6 +1186,7 @@ void CAnarchyFloatingHyprBar::updateRules() {
   if (!PWINDOW)
     return;
   auto prevHidden = m_hidden;
+  auto prevCard = m_card;
   auto prevForcedTitleColor = m_bForcedTitleColor;
 
   m_bForcedBarColor = std::nullopt;
@@ -1194,6 +1205,10 @@ void CAnarchyFloatingHyprBar::updateRules() {
   const auto workspaceTag = g_pAnarchyFloatingGlobalState->config.workspaceTag->value();
   if (!workspaceTag.empty())
     m_hidden = m_hidden || !PWINDOW->isFloating() || !PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(workspaceTag);
+  const auto cardTag = g_pAnarchyFloatingGlobalState->config.cardTag->value();
+  m_card = !cardTag.empty() && !PWINDOW->isFloating() && PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(cardTag);
+  if (m_card)
+    m_hidden = m_bFollowsDecorationMode = false;
   if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pAnarchyFloatingGlobalState->barColorRuleIdx))
     m_bForcedBarColor = CHyprColor(
         Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pAnarchyFloatingGlobalState->barColorRuleIdx)->effect).value_or(0));
@@ -1202,7 +1217,11 @@ void CAnarchyFloatingHyprBar::updateRules() {
         CHyprColor(Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pAnarchyFloatingGlobalState->titleColorRuleIdx)->effect)
                        .value_or(0));
 
-  if (prevHidden != m_hidden) {
+  if (prevCard != m_card) {
+    m_bWindowSizeChanged = true;
+    m_iconTexByScale.clear();
+  }
+  if (prevHidden != m_hidden || prevCard != m_card) {
     if (m_hidden)
       clearTopEdgeCursor();
     g_pDecorationPositioner->repositionDeco(this);
@@ -1224,7 +1243,7 @@ void CAnarchyFloatingHyprBar::damageOnButtonHover() {
 
   const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
   const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
-  const auto HEIGHT = g_pAnarchyFloatingGlobalState->config.barHeight->value();
+  const auto HEIGHT = barHeight();
   const auto ALIGNBUTTONS = g_pAnarchyFloatingGlobalState->config.barButtonsAlignment->value();
   const bool BUTTONSRIGHT = ALIGNBUTTONS != "left";
 
@@ -1236,7 +1255,7 @@ void CAnarchyFloatingHyprBar::damageOnButtonHover() {
 
   unsigned int hoverState = 0;
   for (size_t i = 0; i < visibleCount; ++i) {
-    const auto &b = g_pAnarchyFloatingGlobalState->buttons[i];
+    const auto &b = buttons()[i];
     Vector2D currentPos = Vector2D{(BUTTONSRIGHT ? BARBUF.x - b.size - offset : offset), (BARBUF.y - b.size) / 2.0}.floor();
 
     if (i < 32 && VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + b.size, currentPos.y + b.size))

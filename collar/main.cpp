@@ -254,6 +254,9 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
       makeShared<Config::Values::CStringValue>("plugin:hyprbars:workspace_tag", "Restrict bars to windows with this tag", "");
   state->config.endlessTag =
       makeShared<Config::Values::CStringValue>("plugin:hyprbars:endless_tag", "Leave windows with this tag where they are dropped, off the screen as well", "");
+  state->config.cardTag =
+      makeShared<Config::Values::CStringValue>("plugin:hyprbars:card_tag", "Show the app's icon and name over tiled windows with this tag", "");
+  state->config.cardHeight = makeShared<Config::Values::CIntValue>("plugin:hyprbars:card_height", "The height of the bar on those", 24);
 
   const SP<Config::Values::IValue> configValues[] = {
       state->config.barColor,
@@ -279,6 +282,8 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
       state->config.enabled,
       state->config.workspaceTag,
       state->config.endlessTag,
+      state->config.cardTag,
+      state->config.cardHeight,
       state->config.iconOnHover,
       state->config.onDoubleClick,
   };

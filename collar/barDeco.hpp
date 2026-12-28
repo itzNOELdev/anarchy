@@ -74,6 +74,9 @@ private:
 
   bool m_bWindowSizeChanged = false;
   bool m_hidden = false;
+  // A tiled window lying behind another: its bar only says which app it is, and
+  // leaves the mouse to Hyprland.
+  bool m_card = false;
   // The no_bar rule is "csd": no bar while the window decorates itself.
   bool m_bFollowsDecorationMode = false;
   bool m_bWantsServerDecorations = false;
@@ -93,6 +96,8 @@ private:
   void renderBarTitle(const Vector2D &bufferSize, const float scale);
   SP<Render::ITexture> iconTexture(const float scale);
   float iconSize();
+  Config::INTEGER barHeight() const;
+  std::vector<SAnarchyFloatingHyprButton> &buttons() const;
   float iconSpace();
   void renderBarButtons(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a);
   void renderBarButtonsText(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a);
