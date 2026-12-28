@@ -13,6 +13,7 @@ local LEAST_PIXELS = 200
 
 -- By workspace: the windows in order, the main one first, and the tab in front.
 local workspaces = {}
+local ruled = false
 
 function M.arrange(count, area, saved)
   if count < 2 then
@@ -91,6 +92,12 @@ local function stack(id, state)
   hl.timer(function()
     if state.stacked ~= now then
       return
+    end
+    -- A window under another isn't there for the pointer, nor seen through it.
+    -- Made now, so that it comes after every other rule about their opacity.
+    if not ruled then
+      ruled = true
+      hl.window_rule({ match = { tag = BEHIND_TAG }, no_follow_mouse = true, opaque = false, opacity = "0.0 override 0.0 override 0.0 override" })
     end
     tell_collar("duo-" .. id, #tabs > 1 and tabs or {})
     for index, address in ipairs(state.order) do
@@ -207,8 +214,6 @@ function M.left(id)
 end
 
 function M.set_up()
-  -- A window under another isn't there for the pointer, nor seen through it.
-  hl.window_rule({ match = { tag = BEHIND_TAG }, no_follow_mouse = true, opacity = "0.0 override 0.0 override" })
   hl.on("window.active", function(window)
     local state, index = duo_of(window)
     if state and index > 1 and state.front ~= window.address then
