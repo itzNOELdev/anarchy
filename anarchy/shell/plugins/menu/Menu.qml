@@ -855,7 +855,11 @@ Item {
     root.cursorActive = true
     if (fromPointer) pointerGate.allowInitialSample()
     else root.disarmPointer()
+    // Fade only on navigation. Typing and late provider replies update in place.
+    resultList.changingPage = true
     root.rebuildDisplay()
+    resultList.forceLayout()
+    resultList.changingPage = false
     // A pointer that jumps onto a row and clicks in one event gets no hover on
     // the new row under it, so select that row from the click's own point.
     if (fromPointer && fromPointer.x !== undefined) root.selectUnderPointer(fromPointer)
@@ -1153,7 +1157,6 @@ Item {
   }
 
   function selectUnderPointer(point) {
-    resultList.forceLayout()
     var at = resultList.contentItem.mapFromItem(null, point.x, point.y)
     var index = resultList.indexAt(at.x, at.y)
     var item = resultList.itemAtIndex(index)
@@ -1447,6 +1450,7 @@ Item {
     readonly property int effectiveCardTop: cardTop >= 0 ? cardTop : centeredTop
     function freezeCardTop() {
       if (root.mode === "keybindings" && !root.keybindingsLoaded) return
+      card.previousHeight = card.height
       if (shown && cardTop < 0) cardTop = effectiveCardTop
     }
     onShownChanged: if (!shown) cardTop = -1
@@ -1465,18 +1469,23 @@ Item {
     BorderSurface {
       id: card
       scale: panel.entranceScale
-      width: root.cardWidth
-      height: Math.min(root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
-      // It opens at its size, and only glides from there. A submenu that is
-      // wider glides out to its width too. A gentler curve than Style.easeOut,
-      // which crosses most of it in the first frame.
-      Behavior on height {
+      // Hold the height through a provider's provisional rows. Font, for
+      // instance, would shrink to Manage Fonts and immediately grow again.
+      property real previousHeight: 0
+      readonly property bool loadingPage: panel.cardTop >= 0 && !root.dmenuActive && !root.filterText
+        && ((providerProc.running && providerProc.menuId === root.activeMenu) || root.providerQueue.includes(root.activeMenu))
+      readonly property real targetHeight: Math.min(loadingPage ? previousHeight : root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
+      // One animation for both edges, retargeted from the size on screen.
+      property size drawnSize: Qt.size(root.cardWidth, targetHeight)
+      width: drawnSize.width
+      height: drawnSize.height
+      Behavior on drawnSize {
         enabled: panel.cardTop >= 0
-        NumberAnimation { duration: Style.duration(Style.openDuration); easing.type: Easing.OutCubic }
-      }
-      Behavior on width {
-        enabled: panel.cardTop >= 0
-        NumberAnimation { duration: Style.duration(Style.openDuration); easing.type: Easing.OutCubic }
+        PropertyAnimation {
+          duration: Style.duration(root.dmenuActive ? Style.openDuration : Style.resizeDuration)
+          easing.type: root.dmenuActive ? Easing.OutCubic : Easing.Bezier
+          easing.bezierCurve: Style.easeOut
+        }
       }
       radius: root.cornerRadius
       anchors.horizontalCenter: parent.horizontalCenter
@@ -1679,8 +1688,8 @@ Item {
           wrapMode: Text.Wrap
         }
 
-        // The list has its final height at once, and is cropped while the card
-        // glides there.
+        // Lay out the rows once at their destination size. Only the clip
+        // follows the moving card, so labels don't reflow as it widens.
         Item {
           width: parent.width
           height: Math.min(root.visibleRowsHeight, card.height - card.contentTopInset - card.contentBottomInset - y)
@@ -1688,12 +1697,23 @@ Item {
 
           ListView {
             id: resultList
-            width: parent.width
+            anchors.left: parent.left
+            width: root.cardWidth - card.contentLeftInset - card.contentRightInset
             height: root.visibleRowsHeight
             model: displayModel
             clip: true
             spacing: root.rowSpacing
             boundsBehavior: Flickable.StopAtBounds
+
+            property bool changingPage: false
+            remove: Transition {
+              enabled: resultList.changingPage
+              NumberAnimation { property: "reveal"; to: 0; duration: Style.duration(Style.resizeDuration / 2); easing.type: Easing.OutCubic }
+            }
+            add: Transition {
+              enabled: resultList.changingPage
+              NumberAnimation { property: "reveal"; from: 0; to: 1; duration: Style.duration(Style.resizeDuration); easing.type: Easing.OutCubic }
+            }
 
             WheelHandler {
               acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -1749,7 +1769,9 @@ Item {
               height: root.rowHeightForDetail(row.itemId, row.detail)
               // Faded: the row is here to say the software is already
               // installed, not to be picked.
-              opacity: row.disabled ? 0.4 : 1
+              property real reveal: 1
+              enabled: index >= 0
+              opacity: reveal * (row.disabled ? 0.4 : 1)
               // The entry standing in for this row while Alt or Ctrl is held.
               readonly property var altVariant: (root.heldModifiers & (Qt.AltModifier | Qt.ControlModifier)) && row.kind === "action"
                 ? root.heldVariantFor(row.itemId) : null

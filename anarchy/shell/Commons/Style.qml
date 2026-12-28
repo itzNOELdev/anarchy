@@ -396,6 +396,7 @@ QtObject {
   // the same numbers. Nothing moves until those are read.
   property int openDuration: 0
   property int closeDuration: 0
+  readonly property int resizeDuration: Math.min(Math.round(openDuration * 1.5), 280)
   property real closedScale: 1
 
   // A strong ease-out, for anything appearing or moving in answer to the
