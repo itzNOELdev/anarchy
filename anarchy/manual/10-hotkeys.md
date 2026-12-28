@@ -70,6 +70,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 | `Alt + Tab` | Go back to the last window you used. Keep `Alt` held to see them all, and let go on the one you want |
 | `Alt + Shift + Tab` | The same, going backwards |
 | `Arrows`, `1` to `9`, or the mouse, with `Alt` held | Go straight to one of the windows shown |
+| `Q`, `W`, `Delete`, a middle click, or the `×`, with `Alt` held | Close a window and keep choosing |
 | `A`, with `Alt` held | Show the windows of every workspace, or only this one |
 | `Esc`, with `Alt` held | Stay where you are |
 

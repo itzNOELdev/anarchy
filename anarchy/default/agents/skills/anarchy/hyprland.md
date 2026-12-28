@@ -64,6 +64,8 @@ o.rebind("SUPER + F", "File manager", { anarchy = "files" })
 
 Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding. Run `anarchy config edit hypr/early` and set `anarchy_default_bindings = false` to drop every Anarchy binding.
 
+Keys that work only while `Alt + Tab` shows its windows are bound with `o.bind_switcher(keys, action)` and removed with `hl.unbind(keys)`; `$ANARCHY_PATH/default/hypr/bindings/switcher.lua` has the defaults and the actions.
+
 ## Look and Feel
 
 Common appearance changes have commands, which save the choice so `looknfeel.lua` needn't be edited:

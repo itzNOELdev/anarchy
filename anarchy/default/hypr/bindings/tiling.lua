@@ -56,7 +56,6 @@ o.bind("SUPER + SHIFT + RIGHT", "Swap window to the right", layouts.swap("r"))
 o.bind("SUPER + SHIFT + UP", "Swap window up", layouts.swap("u"))
 o.bind("SUPER + SHIFT + DOWN", "Swap window down", layouts.swap("d"))
 
-require("default.hypr.scatter").bind()
 
 o.bind("CTRL + ALT + TAB", "Focus on next monitor", hl.dsp.focus({ monitor = "+1" }))
 o.bind("CTRL + ALT + SHIFT + TAB", "Focus on previous monitor", hl.dsp.focus({ monitor = "-1" }))

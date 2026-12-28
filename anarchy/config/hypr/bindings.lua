@@ -18,6 +18,11 @@
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 
+-- Change a key that works only while Alt + Tab shows its windows. The defaults
+-- are in $ANARCHY_PATH/default/hypr/bindings/switcher.lua.
+-- hl.unbind("ALT + Q")
+-- o.bind_switcher("ALT + X", o.scatter.close)
+
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, { panel = "anarchy.emojis" })

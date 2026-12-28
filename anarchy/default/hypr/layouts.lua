@@ -585,7 +585,7 @@ end
 function M.focus(direction)
   local native = hl.dsp.focus({ direction = direction })
   return action(function()
-    if not (camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction) or deck.flip(direction) or duo.focus(direction)) then
+    if not (o.scatter and o.scatter.move(direction) or camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction) or deck.flip(direction) or duo.focus(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.focus(%q)", direction))

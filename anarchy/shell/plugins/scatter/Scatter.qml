@@ -25,6 +25,16 @@ Item {
   property int selected: 0
   property bool landing: false
   property var landingPlace: null
+  // Once a window has been closed or opened from here, the others make room.
+  property bool regrouped: false
+  // No pictures are taken while windows come, go or change their size: those
+  // fail, and one of a window that is just closing can end the shell.
+  readonly property alias settling: settle.running
+
+  Timer {
+    id: settle
+    interval: 400
+  }
 
   // Hyprland's border, which the pictures come without. One that all but matches
   // the background would leave a dark window with no edge to see, so it is
@@ -41,6 +51,8 @@ Item {
   function begin(index, list) {
     root.landing = false
     root.landingPlace = null
+    root.regrouped = false
+    settle.stop()
     landed.stop()
     root.windows = list
     root.selected = index
@@ -49,6 +61,7 @@ Item {
 
   function end() {
     root.shown = false
+    covering.frames = 0
     root.landing = false
     root.windows = []
   }
@@ -75,7 +88,18 @@ Item {
       }
       else if (!root.shown || root.landing) return
       else if (fields[1] === "select") root.selected = Number(fields[2]) - 1
-      else if (fields[1] === "move") {
+      else if (fields[1] === "closing") settle.restart()
+      else if (fields[1] === "gone") {
+        settle.restart()
+        root.regrouped = true
+        root.windows = root.windows.filter(function(window) { return window.address !== fields[2] })
+        root.selected = Number(fields[3]) - 1
+      } else if (fields[1] === "joined") {
+        settle.restart()
+        root.regrouped = true
+        root.windows = root.windows.concat(ScatterModel.windows(fields[2]))
+        root.selected = Number(fields[3]) - 1
+      } else if (fields[1] === "move") {
         var next = ScatterModel.neighbour(overlay.slots, root.selected, fields[2])
         if (next >= 0) root.pick(next, false)
       } else if (fields[1] === "close") root.end()
@@ -85,6 +109,12 @@ Item {
         landed.restart()
       }
     }
+  }
+
+  component Regroup: NumberAnimation {
+    duration: Style.duration(180)
+    easing.type: Easing.Bezier
+    easing.bezierCurve: Style.easeOut
   }
 
   Timer {
@@ -124,17 +154,26 @@ Item {
       }
     }
 
-    Rectangle {
-      anchors.fill: parent
-      color: Commons.Color.background
-      opacity: overlay.spread * (1 - overlay.land)
+    // Once the pictures have been drawn over them, the windows themselves go out
+    // of sight, and the desktop is seen around the pictures.
+    FrameAnimation {
+      id: covering
+      property int frames: 0
+      running: root.shown && overlay.contentRevealed && frames < 3
+      onTriggered: if (++frames === 3) Hyprland.dispatch("function() o.scatter.lifted() end")
     }
 
     Repeater {
-      model: root.windows
+      id: cards
+      // Keeps the pictures of the windows that stay when one goes.
+      model: ScriptModel {
+        values: root.windows
+        objectProp: "address"
+      }
 
       Item {
         id: card
+        readonly property Item closer: closer
         required property var modelData
         required property int index
 
@@ -147,7 +186,8 @@ Item {
         }
         readonly property var entry: handle && root.dock ? root.dock.entryForAppId(handle.appId) : null
         readonly property var app: handle ? { key: entry ? entry.id : handle.appId } : null
-        readonly property real aspect: modelData.place ? modelData.place.w / modelData.place.h
+        // As others come and go the layout may give the window another shape.
+        readonly property real aspect: modelData.place && !(root.regrouped && picture.hasContent) ? modelData.place.w / modelData.place.h
           : picture.sourceSize.height > 0 ? picture.sourceSize.width / picture.sourceSize.height : 1.6
         readonly property var spot: ScatterModel.fitted(overlay.slots[index] || { x: 0, y: 0, w: 1, h: 1 }, aspect, overlay.bar)
         readonly property var from: modelData.place || spot
@@ -163,6 +203,10 @@ Item {
         y: between("y")
         width: between("w")
         height: between("h")
+        Behavior on x { enabled: root.regrouped && !root.landing; Regroup {} }
+        Behavior on y { enabled: root.regrouped && !root.landing; Regroup {} }
+        Behavior on width { enabled: root.regrouped && !root.landing; Regroup {} }
+        Behavior on height { enabled: root.regrouped && !root.landing; Regroup {} }
         // The window in use starts on top, as it was.
         z: chosen ? 2 : index === 0 ? 1 : 0
         opacity: (modelData.place ? 1 : overlay.spread) * (chosen ? 1 : 1 - overlay.land)
@@ -227,14 +271,40 @@ Item {
 
           Text {
             id: number
-            anchors.right: parent.right
-            anchors.rightMargin: Style.spacing.sm
+            anchors.right: card.chosen ? closer.left : parent.right
+            anchors.rightMargin: card.chosen ? 0 : Style.spacing.sm
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: card.index < 9 ? card.index + 1 : ""
             color: titlebar.ink
             font.family: Style.font.family
             font.pixelSize: Style.font.bodySmall
+          }
+
+          Item {
+            id: closer
+            visible: card.chosen
+            anchors.right: parent.right
+            width: overlay.bar
+            height: overlay.bar
+
+            Rectangle {
+              anchors.centerIn: parent
+              width: Style.space(20)
+              height: width
+              radius: Math.min(Style.space(4), Style.cornerRadius)
+              color: titlebar.ink
+              opacity: mouse.closing ? 0.2 : 0
+            }
+
+            Text {
+              anchors.centerIn: parent
+              textFormat: Text.PlainText
+              text: "×"
+              color: titlebar.ink
+              font.family: Style.font.family
+              font.pixelSize: Style.space(20)
+            }
           }
         }
 
@@ -257,8 +327,25 @@ Item {
         ScreencopyView {
           id: picture
           anchors.fill: parent
-          captureSource: card.handle
-          live: card.chosen
+          // One with a picture already keeps it meanwhile.
+          captureSource: card.handle && !retry.pausing && (taken || !root.settling) ? card.handle : null
+          property bool taken: false
+          onHasContentChanged: if (hasContent) Qt.callLater(function() { picture.taken = true })
+          live: card.chosen && !root.settling
+        }
+
+        // One taken of a window still changing its size fails.
+        Timer {
+          id: retry
+          property bool pausing: false
+          property int tries: 0
+          interval: pausing ? 1 : 200
+          repeat: true
+          running: root.shown && !!card.handle && !root.settling && (pausing || !picture.hasContent && tries < 5)
+          onTriggered: {
+            if (!pausing) tries++
+            pausing = !pausing
+          }
         }
 
         Rectangle {
@@ -288,9 +375,12 @@ Item {
       anchors.fill: parent
       enabled: root.shown && !root.landing
       hoverEnabled: true
+      acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+      // Over the chosen window's ×.
+      property bool closing: false
       property point start: Qt.point(-1, -1)
       property bool moved: false
-      onEnabledChanged: { start = Qt.point(-1, -1); moved = false; wheel = 0 }
+      onEnabledChanged: { start = Qt.point(-1, -1); moved = false; wheel = 0; closing = false }
       property real wheel: 0
 
       function at(x, y) {
@@ -301,8 +391,14 @@ Item {
         return -1
       }
 
+      function overCloser(x, y) {
+        var card = cards.itemAt(root.selected)
+        return !!card && card.closer.contains(card.closer.mapFromItem(mouse, x, y))
+      }
+
       onPositionChanged: function(event) {
         if (overlay.spread < 1) return
+        closing = overCloser(event.x, event.y)
         if (start.x < 0) start = Qt.point(event.x, event.y)
         if (Math.abs(event.x - start.x) + Math.abs(event.y - start.y) > 6) moved = true
         var index = moved ? at(event.x, event.y) : -1
@@ -310,7 +406,10 @@ Item {
       }
       onClicked: function(event) {
         var index = at(event.x, event.y)
-        if (index >= 0) root.pick(index, true)
+        if (index >= 0 && (event.button === Qt.MiddleButton || overCloser(event.x, event.y)))
+          Hyprland.dispatch("function() o.scatter.close(" + (index + 1) + ") end")
+        else if (event.button === Qt.MiddleButton) return
+        else if (index >= 0) root.pick(index, true)
         else Hyprland.dispatch("function() o.scatter.cancel() end")
       }
       onWheel: function(event) {
