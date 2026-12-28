@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.27)
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" ROAM_VERSION LIMIT_COUNT 1)
 
 project(roam
-  DESCRIPTION "Zooms a workspace out, for Anarchy's Atlas layout"
+  DESCRIPTION "A camera over Anarchy's endless layouts"
   VERSION ${ROAM_VERSION}
   LANGUAGES CXX
 )

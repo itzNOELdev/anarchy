@@ -80,6 +80,7 @@ Anarchy never patches an Omarchy project. Each one it depends on is soft-forked:
 | --- | --- | --- | --- | --- |
 | `collar` | `collar/` | `omacom/omarchy-hyprland-titlebars` 0.7.4, BSD-3-Clause/MIT | CMake against `hyprland-devel`. A Hyprland plugin must match its Hyprland build exactly, so it is built inside `wm-hyprland` and moves with it | `/usr/lib/collar/collar.so` |
 | `perk` | `perk/` | Anarchy's own; its effects are adapted from `VirtCode/hypr-dynamic-cursors`, MIT | CMake against `hyprland-devel`, built for one exact Hyprland and moved with it, as `collar` is | `/usr/lib/perk/perk.so` |
+| `roam` | `roam/` | Anarchy's own | CMake against `hyprland-devel`, built for one exact Hyprland and moved with it, as `collar` is |
 | `snare` | `snare/` | `omacom/omasnap` 1.27.0, MIT/OFL-1.1 | CMake, Qt 6, layer-shell-qt, libdeflate; runtime `tesseract` and `tesseract-langpack-eng` (its OCR check fails without the English data) | `/usr/bin/snare` |
 | `pelt` | `pelt/` | `omacom/owe` 0.2.21, MIT (declared in `meson.build`; upstream ships no license text) | Meson; mpv and ffmpeg (negativo17 multimedia in the build container); its QML plugin with CMake and Qt 6 | `pelt`, `peltd`, `pelt-render`; `peltd.service` as a user unit; the theme-set hook at `/usr/share/pelt/10-pelt-sync` |
 | Bundled in `burrow` | `dook/` | `omacom/ttfx` 0.5.1, MIT | Cargo, as a Burrow dependency | linked into the Burrow executable |
