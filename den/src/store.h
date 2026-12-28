@@ -177,8 +177,6 @@ private:
     QString menuPlace();
     QString setMenuPlace(const QString &place);
     // Settings' panes and pages in the Anarchy menu's search (see features.cpp).
-    bool menuSearchOn();
-    QString setMenuSearch(const QVariantList &entries, const QString &groupLabel);
     QString updateState(const std::function<QString(QJsonObject &)> &change);
     QJsonObject exportSettings();
 

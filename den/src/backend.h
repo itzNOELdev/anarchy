@@ -25,7 +25,6 @@ class Backend : public QObject {
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY historyChanged)
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY historyChanged)
-    Q_PROPERTY(QVariantList index READ index CONSTANT)
 
 public:
     explicit Backend(std::shared_ptr<Store> store, QObject *parent = nullptr);
@@ -33,11 +32,15 @@ public:
 
     QVariantMap values() const { return m_values; }
     QVariantMap lists() const { return m_lists; }
+    QVariantList m_searchable;
+    QVariantMap m_searchableCaps;
     QStringList busy() const { return QStringList(m_busy.begin(), m_busy.end()); }
     QString message() const { return m_message; }
     bool canUndo() const { return !m_undo.isEmpty(); }
     bool canRedo() const { return !m_redo.isEmpty(); }
-    QVariantList index() const;
+
+    // What matches `query` in all of Settings, best first (searchindex.h).
+    Q_INVOKABLE QVariantList search(const QString &query);
 
     // Describes one setting for its row: type, range, fixed choices.
     Q_INVOKABLE QVariantMap meta(const QString &id) const;

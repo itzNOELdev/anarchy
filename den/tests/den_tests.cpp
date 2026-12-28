@@ -19,6 +19,7 @@
 #include "hyprconf.h"
 #include "monitorlayout.h"
 #include "statewatcher.h"
+#include "searchindex.h"
 #include "store.h"
 #include "theme.h"
 #include "translator.h"
@@ -1031,86 +1032,34 @@ private slots:
         QVERIFY(!readText(store.managedLuaPath()).contains("syncthing"));
     }
 
-    void panesAndPagesCanBeFoundFromTheMenuSearch() {
-        QTemporaryDir dir;
-        FakeSystem sys;
-        const QString menu = dir.path() + "/config/anarchy/extensions/anarchy-menu.jsonc";
-        writeText(menu, "{\n  \"mine\": {\"label\":\"Mine\",\"action\":\"true\"},\n}\n");
-        Store store(pathsIn(dir), sys.exec());
-        QCOMPARE(store.act("menu.searchEntries", {QVariantList{}, "Settings"}), QString());
-        QVERIFY(!store.list("menuSearch").toMap().value("on").toBool());
-
-        const QVariantList entries{
-            QVariantMap{{"id", "vpn"}, {"target", "vpn"}, {"icon", "x"}, {"label", "VPN"},
-                        {"searchTerms", QVariantList{"vpn wireguard", "  "}}},
-            QVariantMap{{"id", "general"}, {"target", "general"}, {"icon", "g"}, {"label", "Allgemein"}},
-            QVariantMap{{"id", "general.datetime"}, {"target", "general/datetime"}, {"label", "Datum \"& Uhrzeit\""},
-                        {"searchTerms", QVariantList{"Date & Time"}}},
+    void everyOptionCanBeSearchedFor() {
+        const QVariantList all = searchEntries(QString(SRCDIR) + "/../src", {{"battery", true}, {"backlight", true}});
+        const auto first = [&all](const QString &query) {
+            const QVariantList hits = searchFor(all, query);
+            return hits.isEmpty() ? QString() : hits.first().toMap().value("target").toString();
         };
-        auto parses = [](const QString &text) {
-            QJsonParseError error;
-            QJsonDocument::fromJson(text.split('\n').filter(QRegularExpression("^(?!\\s*//)")).join('\n').replace(",\n}", "\n}").toUtf8(), &error);
-            return error.error == QJsonParseError::NoError;
-        };
-
-        // With Settings not in the menu, the pages are hidden but searchable.
-        QCOMPARE(store.act("menu.searchEntries", {entries, "Einstellungen"}), QString());
-        QString text = readText(menu);
-        QVERIFY(store.list("menuSearch").toMap().value("on").toBool());
-        QVERIFY(text.contains("\"mine\": {\"label\":\"Mine\",\"action\":\"true\"}"));
-        QVERIFY(text.contains("\"den-search\": {\"icon\":\"\U000F062E\",\"label\":\"Einstellungen\",\"when\":\"false\"}"));
-        QVERIFY(text.contains("\"den-search.general.datetime\": {\"action\":\"den open general/datetime\",\"icon\":\"\",\"label\":\"Datum \\\"& Uhrzeit\\\"\",\"searchTerms\":[\"Date & Time\"]}"));
-        QVERIFY(text.contains("\"den-search.vpn\": {\"action\":\"den open vpn\",\"icon\":\"x\",\"label\":\"VPN\",\"searchTerms\":[\"vpn wireguard\"]}"));
-        // A pane with pages is a submenu, with the pane itself first.
-        QVERIFY(text.contains("\"den-search.general\": {\"icon\":\"g\",\"label\":\"Allgemein\",\"searchTerms\":[]}"));
-        QVERIFY(text.contains("\"den-search.general-pane\": {\"action\":\"den open general\",\"icon\":\"g\",\"label\":\"Allgemein\",\"parent\":\"den-search.general\"}"));
-        QVERIFY(parses(text));
-
-        // At the top, the group is Settings' entry: browsable, and the
-        // plain launcher is hidden while it stands in for it.
-        QCOMPARE(store.write("integration.menuPlace", "top"), QString());
-        text = readText(menu);
-        QCOMPARE(store.read("integration.menuPlace").toString(), QString("top"));
-        QVERIFY(text.contains("\"den-search\": {\"icon\":\"\U000F062E\",\"label\":\"Einstellungen\"}"));
-        // The app itself is in Apps, so the submenu holds only the pages.
-        QVERIFY(!text.contains("den-search.open"));
-        QVERIFY(text.contains("\"den\": {\"icon\":\"\U000F062E\",\"label\":\"Settings\",\"description\":\"Change how this computer looks and works\",\"action\":\"den\",\"when\":\"false\"},"));
-        QVERIFY(parses(text));
-
-        // Under Setup, it takes Setup › Settings app's place.
-        QCOMPARE(store.write("integration.menuPlace", "setup"), QString());
-        text = readText(menu);
-        QCOMPARE(store.read("integration.menuPlace").toString(), QString("setup"));
-        QVERIFY(text.contains("\"den-search\": {\"icon\":\"\U000F062E\",\"label\":\"Einstellungen\",\"parent\":\"setup\"}"));
-        QVERIFY(text.contains("\"setup.den\": {\"icon\":\"\U000F062E\",\"label\":\"Settings app\",\"action\":\"den\",\"when\":\"false\"},"));
-        QVERIFY(!text.contains("\"den\":"));
-        QVERIFY(parses(text));
-        // Your Items lists neither the pages nor the launcher as hidden.
-        for (const QVariant &v : store.list("menuCustom").toList()) {
-            QVERIFY(!v.toMap().value("id").toString().startsWith("den-search"));
-            QVERIFY(!v.toMap().value("hidden").toBool());
+        // Panes, pages, and rows of every kind, each where it is.
+        QCOMPARE(first("battery"), QString("power"));
+        QCOMPARE(first("time zone"), QString("general/datetime#Time zone"));
+        QCOMPARE(first("night shift"), QString("displays#Night Shift"));
+        QCOMPARE(first("fingerprint"), QString("security#Fingerprint"));
+        QCOMPARE(first("restart sound"), QString("general/troubleshooting#Sound"));
+        QCOMPARE(first("hey jill"), QString("jill#Answer to \u201CHey Jill\u201D"));
+        // The page narrows a word many pages have, and a typo still finds it.
+        QVERIFY(first("trackpad scrolling").startsWith("pointer#"));
+        QCOMPARE(first("fingerprnit"), first("fingerprint"));
+        QCOMPARE(first("capslock"), QString("keyboard#Caps Lock key"));
+        QCOMPARE(first("wifi"), QString("wifi"));
+        QCOMPARE(first("qqqq"), QString());
+        // What this computer doesn't have isn't offered.
+        for (const QVariant &v : all)
+            QVERIFY(v.toMap().value("pane").toString() != "camera");
+        // Questions a page asks aren't on it, nor is text filled in as it runs.
+        for (const QVariant &v : all) {
+            const QString label = v.toMap().value("label").toString();
+            QVERIFY2(!label.contains('%') && !label.endsWith(QChar(0x2026)), qPrintable(label));
+            QVERIFY2(!label.endsWith('?'), qPrintable(label));
         }
-
-        // The same entries again leave the file alone; new ones replace the block.
-        const QDateTime written = QFileInfo(menu).lastModified();
-        QTest::qWait(20);
-        QCOMPARE(store.act("menu.searchEntries", {entries, "Einstellungen"}), QString());
-        QCOMPARE(QFileInfo(menu).lastModified(), written);
-        QCOMPARE(store.act("menu.searchEntries", {QVariantList{entries[0]}, "Settings"}), QString());
-        QCOMPARE(readText(menu).count("den:search begin"), 1);
-        QVERIFY(!readText(menu).contains("general"));
-        QVERIFY(readText(menu).contains("\"parent\":\"setup\""));
-
-        // Ids and targets go into a shell command, so only plain ones do.
-        QVERIFY(!store.act("menu.searchEntries", {QVariantList{QVariantMap{{"id", "x"}, {"target", "vpn; rm -rf ~"}, {"label", "X"}}}, ""}).isEmpty());
-        QVERIFY(!store.act("menu.searchEntries", {QVariantList{QVariantMap{{"id", "x\"y"}, {"target", "vpn"}, {"label", "X"}}}, ""}).isEmpty());
-
-        // None takes the block out, from the app or the command line.
-        QCOMPARE(store.act("menu.searchEntries", {"[]"}), QString());
-        QVERIFY(!readText(menu).contains("den-search"));
-        // and Settings' entry launches the app again.
-        QVERIFY(readText(menu).contains("\"setup.den\": {\"icon\":\"\U000F062E\",\"label\":\"Settings app\",\"action\":\"den\"},"));
-        QVERIFY(!store.list("menuSearch").toMap().value("on").toBool());
     }
 
     void aRuleCanBeChangedInPlace() {

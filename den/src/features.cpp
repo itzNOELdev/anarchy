@@ -2,6 +2,7 @@
 // items, window rules, Night Shift's schedule, network and power details,
 // firewall, printers, storage, and moving settings between machines.
 
+#include "searchindex.h"
 #include "store.h"
 
 #include "hyprconf.h"
@@ -128,30 +129,11 @@ QString Store::setNightShift(const QString &key, const QVariant &value) {
 // leaves the rest of the file as it is.
 static const QRegularExpression menuEntryKey(R"re(^\s*"(setup\.)?den"\s*:)re");
 
-// Settings' panes and pages as Anarchy menu entries, in one marked block:
-// browsable under Settings' own entry, wherever that is, and found by the
-// menu's search for "vpn" or "date". With Settings not in the menu they sit
-// under a hidden group instead (when false): browsing never shows them, but
-// the search finds an action whose own guard passes, whatever its parents'.
-// The app supplies the entries, since its titles and keywords are in QML
-// and in the user's language.
-static const QString searchBegin = "  // den:search begin (written by Settings; switch it off in Settings › Anarchy Menu)";
-static const QString searchEnd = "  // den:search end";
-static const QString searchGroup = "den-search";
-
-static QString menuLine(const QString &id, const QJsonObject &entry) {
-    return "  " + QString::fromUtf8(QJsonDocument(QJsonArray{id}).toJson(QJsonDocument::Compact)).mid(1).chopped(1)
-           + ": " + QString::fromUtf8(QJsonDocument(entry).toJson(QJsonDocument::Compact)) + ",";
-}
-
-// Settings' entry at `place`; hidden while the block's group stands in for it.
-static QString placeLine(const QString &place, bool hidden) {
-    QString line = place == "top"
+// Settings' entry at `place`.
+static QString placeLine(const QString &place) {
+    return place == "top"
         ? QStringLiteral("  \"den\": {\"icon\":\"\U000F062E\",\"label\":\"Settings\",\"description\":\"Change how this computer looks and works\",\"action\":\"den\"},")
         : QStringLiteral("  \"setup.den\": {\"icon\":\"\U000F062E\",\"label\":\"Settings app\",\"action\":\"den\"},");
-    if (hidden)
-        line.insert(line.size() - 2, ",\"when\":\"false\"");
-    return line;
 }
 
 static QString placeIn(const QStringList &lines) {
@@ -159,33 +141,6 @@ static QString placeIn(const QStringList &lines) {
         if (const auto m = menuEntryKey.match(line); m.hasMatch())
             return m.captured(1).isEmpty() ? "top" : "setup";
     return "off";
-}
-
-// Puts the block's group where Settings' entry is, and hides that entry while
-// the group takes its place (or shows it again once the block is gone).
-static void placeMenuSearch(QStringList &lines) {
-    const QString place = placeIn(lines);
-    const int from = lines.indexOf(searchBegin), to = lines.indexOf(searchEnd);
-    const bool block = from >= 0 && to > from;
-    for (QString &line : lines)
-        if (menuEntryKey.match(line).hasMatch())
-            line = placeLine(place, block);
-    if (!block)
-        return;
-    const QString groupKey = menuLine(searchGroup, {}).section(':', 0, 0) + ":";
-    for (int i = from + 1; i < to; ++i) {
-        if (!lines[i].startsWith(groupKey))
-            continue;
-        const QString json = lines[i].mid(lines[i].indexOf('{'), lines[i].lastIndexOf('}') - lines[i].indexOf('{') + 1);
-        QJsonObject entry = QJsonDocument::fromJson(json.toUtf8()).object();
-        entry.remove("parent");
-        entry.remove("when");
-        if (place == "off")
-            entry.insert("when", "false");
-        else if (place == "setup")
-            entry.insert("parent", "setup");
-        lines[i] = menuLine(searchGroup, entry);
-    }
 }
 
 QString Store::menuPlace() {
@@ -211,89 +166,10 @@ QString Store::setMenuPlace(const QString &place) {
                 lines[brace] = "{";
                 lines.insert(brace + 1, "}");
             }
-            lines.insert(brace + 1, placeLine(place, false));
+            lines.insert(brace + 1, placeLine(place));
         }
-        placeMenuSearch(lines);
         return QString();
     });
-}
-
-bool Store::menuSearchOn() {
-    return readText(m_paths.config + "/anarchy/extensions/anarchy-menu.jsonc").contains(searchBegin.trimmed());
-}
-
-QString Store::setMenuSearch(const QVariantList &entries, const QString &groupLabel) {
-    static const QRegularExpression validId("^[a-z0-9-]+(\\.[a-z0-9-]+)?$");
-    static const QRegularExpression validTarget("^[a-z0-9-]+(/[a-z0-9-]+)?$");
-    QStringList block;
-    if (!entries.isEmpty()) {
-        // A pane with pages is a submenu: the pane itself first, then its pages.
-        QSet<QString> withPages;
-        for (const QVariant &v : entries)
-            if (const QString id = v.toMap().value("id").toString(); id.contains('.'))
-                withPages << id.section('.', 0, 0);
-        block << searchBegin
-              << menuLine(searchGroup, {{"icon", QString::fromUtf8("\U000F062E")}, {"label", groupLabel.isEmpty() ? "Settings" : groupLabel}});
-        for (const QVariant &v : entries) {
-            const QVariantMap e = v.toMap();
-            const QString id = e.value("id").toString(), target = e.value("target").toString();
-            const QString label = e.value("label").toString().trimmed();
-            if (!validId.match(id).hasMatch() || !validTarget.match(target).hasMatch() || label.isEmpty())
-                return tr("Can't add %1 to the menu").arg(label.isEmpty() ? id : label);
-            QJsonArray terms;
-            for (const QVariant &t : e.value("searchTerms").toList())
-                if (const QString term = t.toString().simplified(); !term.isEmpty())
-                    terms << term;
-            QJsonObject entry{{"icon", e.value("icon").toString()}, {"label", label.simplified()}, {"searchTerms", terms}};
-            if (e.value("iconFont").toString() == "anarchy")
-                entry.insert("iconFont", "anarchy");
-            if (withPages.contains(id)) {
-                block << menuLine(searchGroup + "." + id, entry)
-                      << menuLine(searchGroup + "." + id + "-pane", {{"parent", searchGroup + "." + id}, {"icon", entry.value("icon")},
-                                                                    {"label", entry.value("label")}, {"action", "den open " + target}});
-            } else {
-                QJsonObject action = entry;
-                action.insert("action", "den open " + target);
-                block << menuLine(searchGroup + "." + id, action);
-            }
-        }
-        block << searchEnd;
-    }
-
-    auto change = [&](QStringList &lines) {
-        // New entries go where the old ones were, else first in the file.
-        int at = -1;
-        const int b = lines.indexOf(searchBegin), e = lines.indexOf(searchEnd);
-        if (b >= 0 && e > b) {
-            lines.erase(lines.begin() + b, lines.begin() + e + 1);
-            at = b;
-        }
-        if (!block.isEmpty()) {
-            if (at < 0) {
-                int brace = -1;
-                for (int i = 0; i < lines.size() && brace < 0; ++i)
-                    if (lines[i].trimmed().startsWith('{'))
-                        brace = i;
-                if (brace < 0)
-                    return tr("Your menu file isn't a JSON object; fix it by hand first");
-                if (lines[brace].trimmed() == "{}") {
-                    lines[brace] = "{";
-                    lines.insert(brace + 1, "}");
-                }
-                at = brace + 1;
-            }
-            for (int i = 0; i < block.size(); ++i)
-                lines.insert(at + i, block[i]);
-        }
-        placeMenuSearch(lines);
-        return QString();
-    };
-    // Unchanged entries leave the file alone: every write reloads the menu.
-    const QString text = readText(m_paths.config + "/anarchy/extensions/anarchy-menu.jsonc");
-    QStringList next = text.split('\n');
-    if (change(next).isEmpty() && next.join('\n') == text)
-        return {};
-    return rewriteMenu(change);
 }
 
 void Store::buildMore() {
@@ -796,8 +672,8 @@ QVariant Store::listMore(const QString &name) {
         }
         return QVariantMap{{"managed", managedState().value("autostart").toArray().toVariantList()}, {"fromFile", fromFile}};
     }
-    if (name == "menuSearch")
-        return QVariantMap{{"on", menuSearchOn()}};
+    if (name == "search")
+        return searchEntries(":", list("capabilities").toMap());
     if (name == "windowRules") {
         QVariantList classes;
         QStringList seen;
@@ -1139,15 +1015,6 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
             state.insert("windowRules", rules);
             return QString();
         });
-    }
-    if (action == "menu.searchEntries") {
-        // args: the entries (none takes them out), and the group's label.
-        // From the app they're a list; from the command line, JSON text.
-        const QVariant given = args.value(0);
-        QVariantList entries = given.toList();
-        if (given.typeId() == QMetaType::QString)
-            entries = QJsonDocument::fromJson(given.toString().toUtf8()).array().toVariantList();
-        return setMenuSearch(entries, args.value(1).toString());
     }
     if (action == "rule.update") {
         const int index = a0.toInt();

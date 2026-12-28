@@ -21,7 +21,7 @@ ColumnLayout {
     // A row inside that matches the search, so a closed group opens to show
     // it rather than hiding what was searched for.
     readonly property bool hasMatch: {
-        if (win.query.trim().length < 2) return false
+        if (win.anchor.length === 0) return false
         for (const c of list.children) {
             if (c.matched) return true
             for (const d of (c.children || []))
@@ -29,7 +29,18 @@ ColumnLayout {
         }
         return false
     }
-    readonly property bool expanded: !(collapsible && collapsed) || hasMatch
+    onHasMatchChanged: if (hasMatch) held = true
+    // It stays open after that, until its caption is clicked.
+    property bool held: false
+    readonly property bool expanded: !(collapsible && collapsed) || held
+    function flip() {
+        if (!held) { group.toggle(); return }
+        held = false
+        if (!collapsed) group.toggle()
+    }
+    // The section itself, when that is what was searched for.
+    readonly property bool matched: win.anchor.length > 0 && title === win.anchor
+    onMatchedChanged: if (matched) { held = true; Qt.callLater(() => win.revealRow(header)) }
 
     Layout.fillWidth: true
     spacing: ui.s(6)
@@ -48,8 +59,8 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: ui.s(8)
         activeFocusOnTab: group.collapsible
-        Keys.onReturnPressed: if (group.collapsible) group.toggle()
-        Keys.onSpacePressed: if (group.collapsible) group.toggle()
+        Keys.onReturnPressed: if (group.collapsible) group.flip()
+        Keys.onSpacePressed: if (group.collapsible) group.flip()
         Accessible.role: group.collapsible ? Accessible.Button : Accessible.StaticText
         Accessible.name: group.title
         Accessible.description: group.summary
@@ -57,7 +68,7 @@ ColumnLayout {
         Text {
             text: group.title.toLocaleUpperCase(Qt.locale())
             horizontalAlignment: Text.AlignLeft
-            color: header.activeFocus || hover.hovered ? ui.fg : ui.muted
+            color: header.activeFocus || hover.hovered || group.matched ? ui.fg : ui.muted
             font.family: ui.font
             font.pixelSize: ui.caption
             font.bold: true
@@ -89,7 +100,7 @@ ColumnLayout {
         }
 
         HoverHandler { id: hover; enabled: group.collapsible; cursorShape: Qt.PointingHandCursor }
-        TapHandler { enabled: group.collapsible; onTapped: group.toggle() }
+        TapHandler { enabled: group.collapsible; onTapped: group.flip() }
     }
 
     Column {

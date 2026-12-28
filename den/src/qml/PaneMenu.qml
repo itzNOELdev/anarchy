@@ -192,17 +192,6 @@ SettingsPage {
                       { value: "setup", text: qsTr("Under Setup") },
                       { value: "top", text: qsTr("At the top") }]
         }
-        SettingRow {
-            label: qsTr("Show Settings' pages in the menu")
-            sublabel: qsTr("List every page under Settings in the Anarchy menu, and find one by typing “vpn” or “date”")
-            glyph: "\u{F0349}"
-            busy: backend.busy.indexOf("menu.searchEntries") >= 0
-            DenToggle {
-                checked: win.menuSearchOn
-                onToggled: win.setMenuSearch(!win.menuSearchOn)
-                Accessible.name: qsTr("Show Settings' pages in the menu")
-            }
-        }
     }
 
     // Your own items, wherever they sit in the menu.

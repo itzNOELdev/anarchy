@@ -175,21 +175,9 @@ ApplicationWindow {
           keywords: qsTr("shortcuts keybindings bindings hotkeys keys") },
     ]
 
-    // Labels of every setting by pane, so searching for "repeat" or "night"
-    // finds the pane that has it.
-    readonly property var settingLabels: {
-        const byPane = {}
-        for (const s of backend.index)
-            byPane[s.pane] = (byPane[s.pane] || "") + " " + qsTranslate("Setting", s.label)
-        return byPane
-    }
-
     property string query: ""
     readonly property string needle: query.trim().toLowerCase()
     function found(text) { return text.toLowerCase().indexOf(needle) >= 0 }
-    function labelsOf(ids) {
-        return (ids || []).map(id => { const s = backend.index.find(x => x.id === id); return s ? qsTranslate("Setting", s.label) : "" }).join(" ")
-    }
     // What the Apps pane offers, once someone searches, so "steam" finds it.
     onNeedleChanged: {
         if (needle.length < 2) return
@@ -199,33 +187,50 @@ ApplicationWindow {
     readonly property var apps: (backend.lists.software || []).filter(i => i.category !== "tools")
     readonly property var appImages: (backend.lists.appimages || []).filter(a => a.location !== "downloads")
 
-    // The sidebar: every pane, or while searching, the panes that match and
-    // under each the pages and apps inside it that do.
+    // "pane/page#label" as its place and its label.
+    function splitTarget(target) {
+        const at = target.indexOf("#")
+        return at < 0 ? [target, ""] : [target.slice(0, at), target.slice(at + 1)]
+    }
+    // The sidebar: every pane, or while searching, whatever matches in all of
+    // Settings, best first, then the apps of that name.
+    readonly property bool searching: needle.length > 0
     readonly property var visiblePanes: {
-        const out = []
-        for (const p of panes) {
-            if (!p.show) continue
-            if (needle.length === 0) { out.push(p); continue }
-            const subs = subPages.filter(sp => sp.pane === p.id && found(sp.title + " " + sp.keywords + " " + labelsOf(sp.settings)))
-                .map(sp => ({ id: p.id, group: p.group, title: sp.title, glyph: sp.glyph, page: sp.page }))
-            const items = needle.length < 2 || p.id !== "software" ? []
-                : apps.filter(a => found(a.label + " " + a.key + " " + (a.package || ""))).slice(0, 8)
-                      .map(a => ({ id: p.id, group: p.group, title: a.label, glyph: a.icon, glyphFamily: a.iconFont, page: "" , item: true }))
-                      .concat(appImages.filter(a => found(a.name)).slice(0, 8)
-                      .map(a => ({ id: p.id, group: p.group, title: a.name, glyph: a.icon ? "" : "\u{F03D7}",
-                                   iconSource: a.icon ? "file://" + a.icon : "", page: "", item: true })))
-            if (found(p.title + " " + p.keywords + " " + (settingLabels[p.id] || "")) || subs.length > 0 || items.length > 0)
-                out.push(p)
-            for (const x of subs.concat(items)) out.push(x)
-        }
-        return out
+        if (!searching) return panes.filter(p => p.show)
+        const hits = backend.search(needle).map(e => {
+            const [place, anchor] = splitTarget(e.target)
+            const sp = subPages.find(s => s.pane + "/" + pageSlug(s) === place)
+            return { id: e.pane, title: e.label, glyph: e.icon, glyphFamily: e.iconFont, detail: e.path,
+                     page: sp ? sp.page : "", pageTitle: sp ? sp.title : "", anchor: anchor || "" }
+        })
+        if (needle.length < 2) return hits
+        const appsPane = (paneById("software") || {}).title || ""
+        return hits
+            .concat(apps.filter(a => found(a.label + " " + a.key + " " + (a.package || ""))).slice(0, 8)
+                .map(a => ({ id: "software", title: a.label, glyph: a.icon, glyphFamily: a.iconFont, detail: appsPane, page: "", anchor: "" })))
+            .concat(appImages.filter(a => found(a.name)).slice(0, 8)
+                .map(a => ({ id: "software", title: a.name, glyph: a.icon ? "" : "\u{F03D7}", detail: appsPane,
+                             iconSource: a.icon ? "file://" + a.icon : "", page: "", anchor: "" })))
     }
-    // Opens a pane, or a page inside one, from the sidebar.
+    // The result Enter opens, moved with Up and Down.
+    property int hit: 0
+    onVisiblePanesChanged: hit = 0
+    // Opens a pane, or a search result, from the sidebar.
     function open(entry) {
-        if (entry.page) { subParams = {}; go(entry.id, entry.page, entry.title) }
+        if (!entry) return
+        if (entry.page) { subParams = {}; go(entry.id, entry.page, entry.pageTitle) }
         else go(entry.id)
+        show(entry.anchor || "")
     }
-    function isNested(entry) { return !!entry.page || !!entry.item }
+    // The label to point out on the page that is open: its row, or section, is
+    // outlined and scrolled to, for a moment.
+    property string anchor: ""
+    function show(label) {
+        anchor = ""
+        anchor = label
+        anchorEnds.stop()
+    }
+    Timer { id: anchorEnds; interval: 4000; onTriggered: win.anchor = "" }
 
     // Where we are: a pane, and optionally a page inside it (General > About).
     property string pane: "wifi"
@@ -251,18 +256,15 @@ ApplicationWindow {
             forwardStack = []
         }
         pendingY = y || 0
+        anchor = ""
         pane = paneId
         sub = subPage || ""
         subTitle = subPageTitle || ""
     }
-    // The first row matching the search on a page is scrolled to once, not
-    // again every time something re-renders.
-    property string revealedFor: ""
     function revealRow(row) {
-        const key = pane + "|" + sub + "|" + query
-        if (key === revealedFor || !row.visible || !pageLoader.item || !pageLoader.item.reveal)
+        if (anchorEnds.running || anchor.length === 0 || !row.visible || !pageLoader.item || !pageLoader.item.reveal)
             return
-        revealedFor = key
+        anchorEnds.restart()
         pageLoader.item.reveal(row)
     }
 
@@ -296,11 +298,12 @@ ApplicationWindow {
         const name = sp.page.toLowerCase()
         return name.indexOf(prefix) === 0 && name.length > prefix.length ? name.slice(prefix.length) : name
     }
-    // Opens what `den open <pane>[/<page>]` names, from the command
+    // Opens what `den open <pane>[/<page>][#<label>]` names, from the command
     // line or from another launch while this window is open. Anything it
     // doesn't know opens the pane, or leaves the window where it is.
     function openTarget(target, record) {
-        const parts = String(target || "").trim().toLowerCase().split("/")
+        const [place, label] = splitTarget(String(target || "").trim())
+        const parts = place.toLowerCase().split("/")
         const paneId = parts[0]
         if (!paneId || !paneById(paneId))
             return
@@ -310,6 +313,7 @@ ApplicationWindow {
         if (search.text.length > 0) search.text = ""
         if (sp) { subParams = {}; go(paneId, sp.page, sp.title, record) }
         else go(paneId, "", "", record)
+        show(label || "")
     }
 
     Connections {
@@ -317,38 +321,8 @@ ApplicationWindow {
         function onOpenRequested(target) { win.openTarget(target) }
     }
 
-    // Every pane and page as an entry under Settings in the Anarchy menu, and
-    // for its search (off until switched on in Anarchy Menu): its title and
-    // keywords.
-    function menuSearchEntries() {
-        const terms = (title, keywords) => keywords ? [keywords] : []
-        const out = []
-        for (const p of panes) {
-            if (!p.show) continue
-            out.push({ id: p.id, target: p.id, icon: p.glyph, iconFont: p.glyphFamily || "", label: p.title, searchTerms: terms(p.title, p.keywords) })
-            for (const sp of subPages.filter(s => s.pane === p.id))
-                out.push({ id: p.id + "." + pageSlug(sp), target: p.id + "/" + pageSlug(sp), icon: sp.glyph,
-                           label: sp.title, searchTerms: terms(sp.title, sp.keywords) })
-        }
-        return out
-    }
-    readonly property bool menuSearchOn: !!(backend.lists.menuSearch || {}).on
-    function setMenuSearch(on) {
-        backend.act("menu.searchEntries", [on ? menuSearchEntries() : [], qsTr("Settings")], ["menuSearch", "menuCustom"])
-    }
-    // While it's on, the entries follow what this computer has (Battery or
-    // Power); writing the same entries again changes nothing.
-    Timer {
-        id: menuSearchSync
-        interval: 1500
-        onTriggered: if (win.menuSearchOn) win.setMenuSearch(true)
-    }
-    onMenuSearchOnChanged: if (menuSearchOn) menuSearchSync.restart()
-    onCapsChanged: menuSearchSync.restart()
-
     Component.onCompleted: {
         backend.load("capabilities")
-        backend.load("menuSearch")
         // Where the window opens isn't somewhere to go back to.
         openTarget(initialPane, false)
     }
@@ -424,13 +398,10 @@ ApplicationWindow {
                             rightPadding: ui.s(18) + searchGlyph.width
                             placeholderText: qsTr("Search")
                             onTextChanged: win.query = text
-                            Keys.onDownPressed: sidebar.forceActiveFocus()
-                            Keys.onReturnPressed: {
-                                if (win.visiblePanes.length > 0) {
-                                    win.open(win.visiblePanes[0])
-                                    sidebar.forceActiveFocus()
-                                }
-                            }
+                            Keys.onDownPressed: if (win.searching) sidebar.step(1); else sidebar.forceActiveFocus()
+                            Keys.onUpPressed: if (win.searching) sidebar.step(-1)
+                            Keys.onReturnPressed: if (win.searching) win.open(win.visiblePanes[win.hit])
+                            Keys.onEnterPressed: if (win.searching) win.open(win.visiblePanes[win.hit])
                             Accessible.name: qsTr("Search settings")
                         }
                         PaneIcon {
@@ -451,16 +422,33 @@ ApplicationWindow {
                         clip: true
                         focus: true
                         model: win.visiblePanes
-                        currentIndex: {
-                            const atSub = win.visiblePanes.findIndex(p => !!p.page && p.id === win.pane && p.page === win.sub)
-                            return atSub >= 0 ? atSub : win.visiblePanes.findIndex(p => !win.isNested(p) && p.id === win.pane)
-                        }
+                        currentIndex: win.searching ? win.hit : win.visiblePanes.findIndex(p => p.id === win.pane)
+                        reuseItems: true
                         keyNavigationEnabled: false
                         boundsBehavior: Flickable.StopAtBounds
                         // 23 panes are more than a window's height shows, so
                         // the list says it scrolls, and keeps the pane in view.
                         ScrollBar.vertical: DenScrollBar {}
-                        onCurrentIndexChanged: if (currentIndex >= 0) Qt.callLater(() => positionViewAtIndex(currentIndex, ListView.Contain))
+                        onCurrentIndexChanged: Qt.callLater(keepInView)
+                        function keepInView() {
+                            if (currentIndex < 0) return
+                            positionViewAtIndex(currentIndex, ListView.Contain)
+                            // Clear of the fade over the last rows.
+                            const under = currentItem ? currentItem.y + currentItem.height + ui.s(28) - contentY - height : 0
+                            if (under > 0) contentY = Math.max(originY, Math.min(contentY + under, originY + contentHeight - height))
+                        }
+                        Text {
+                            visible: win.visiblePanes.length === 0
+                            y: ui.s(8)
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: qsTr("No results for “%1”").arg(win.query)
+                            color: ui.muted
+                            font.family: ui.font
+                            font.pixelSize: ui.small
+                            wrapMode: Text.Wrap
+                            textFormat: Text.PlainText
+                        }
                         Keys.onPressed: event => {
                             const page = Math.max(1, Math.floor(height / ui.s(30)) - 1)
                             if (event.key === Qt.Key_Home) win.open(win.visiblePanes[0])
@@ -475,10 +463,13 @@ ApplicationWindow {
                             const n = win.visiblePanes.length
                             if (n === 0) return
                             const i = Math.max(0, Math.min(n - 1, (currentIndex < 0 ? 0 : currentIndex + delta)))
-                            win.open(win.visiblePanes[i])
+                            // A result waits for Enter; a pane opens as you reach it.
+                            if (win.searching) win.hit = i
+                            else win.open(win.visiblePanes[i])
                         }
                         Keys.onDownPressed: step(1)
                         Keys.onUpPressed: step(-1)
+                        Keys.onReturnPressed: if (win.searching) win.open(win.visiblePanes[win.hit])
                         Keys.onRightPressed: if (pageLoader.item) pageLoader.item.nextItemInFocusChain(true).forceActiveFocus()
 
                         delegate: Item {
@@ -486,13 +477,15 @@ ApplicationWindow {
                             required property var modelData
                             required property int index
                             readonly property bool selected: index === sidebar.currentIndex
-                            // A page or app inside the pane above, found by search.
-                            readonly property bool nested: win.isNested(modelData)
+                            // Where a search result is, on a line under its name.
+                            readonly property string detail: modelData.detail || ""
+                            readonly property int rowHeight: detail.length > 0 ? ui.s(42) : ui.s(30)
                             // A hairline between groups, as in the shell's menus.
-                            readonly property bool gap: index > 0 && win.visiblePanes[index - 1].group !== modelData.group
+                            readonly property bool gap: !win.searching && index > 0 && index < win.visiblePanes.length
+                                && win.visiblePanes[index - 1].group !== modelData.group
                             // Clear of the scroll bar when the list has one.
                             width: ListView.view.width - (sidebar.contentHeight > sidebar.height ? ui.s(12) : 0)
-                            height: ui.s(30) + (gap ? ui.s(9) : 0)
+                            height: rowHeight + (gap ? ui.s(9) : 0)
 
                             Rectangle {
                                 visible: item.gap
@@ -506,23 +499,23 @@ ApplicationWindow {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
-                                height: ui.s(30)
+                                height: item.rowHeight
                                 radius: theme.radius
                                 color: item.selected ? ui.hoverFill : hover.hovered ? ui.normalFill : "transparent"
-                                border.width: item.selected && sidebar.activeFocus ? 1 : 0
+                                border.width: item.selected && (sidebar.activeFocus || win.searching) ? 1 : 0
                                 border.color: ui.alpha(ui.fg, 0.25)
 
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: item.nested ? ui.s(30) : ui.s(10)
+                                    anchors.leftMargin: ui.s(10)
                                     anchors.rightMargin: ui.s(10)
                                     spacing: ui.s(10)
                                     PaneIcon {
                                         visible: !item.modelData.iconSource
                                         glyph: item.modelData.glyph || ""
                                         family: item.modelData.glyphFamily || ""
-                                        size: item.nested ? ui.small : ui.icon
-                                        tint: item.selected ? ui.accent : item.nested ? ui.muted : ui.fg
+                                        size: ui.icon
+                                        tint: item.selected ? ui.accent : ui.fg
                                         Layout.preferredWidth: ui.s(18)
                                     }
                                     // An AppImage's own icon.
@@ -530,25 +523,46 @@ ApplicationWindow {
                                         visible: !!item.modelData.iconSource
                                         source: item.modelData.iconSource || ""
                                         Layout.preferredWidth: ui.s(18)
-                                        Layout.preferredHeight: ui.small
+                                        Layout.preferredHeight: ui.s(18)
                                         sourceSize.width: ui.s(36)
                                         sourceSize.height: ui.s(36)
                                         fillMode: Image.PreserveAspectFit
                                         asynchronous: true
                                     }
-                                    Text {
+                                    ColumnLayout {
                                         Layout.fillWidth: true
-                                        text: item.modelData.title
-                                        horizontalAlignment: Text.AlignLeft
-                                        color: item.selected ? ui.accent : item.nested ? ui.muted : ui.fg
-                                        font.family: ui.font
-                                        font.pixelSize: item.nested ? ui.small : ui.body
-                                        elide: Text.ElideRight
-                                        textFormat: Text.PlainText
+                                        spacing: 0
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: item.modelData.title
+                                            horizontalAlignment: Text.AlignLeft
+                                            color: item.selected ? ui.accent : ui.fg
+                                            font.family: ui.font
+                                            font.pixelSize: ui.body
+                                            elide: Text.ElideRight
+                                            textFormat: Text.PlainText
+                                        }
+                                        Text {
+                                            visible: item.detail.length > 0
+                                            Layout.fillWidth: true
+                                            text: item.detail
+                                            horizontalAlignment: Text.AlignLeft
+                                            color: ui.muted
+                                            font.family: ui.font
+                                            font.pixelSize: ui.caption
+                                            elide: Text.ElideRight
+                                            textFormat: Text.PlainText
+                                        }
                                     }
                                 }
                                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                                TapHandler { onTapped: { win.open(item.modelData); sidebar.forceActiveFocus() } }
+                                TapHandler {
+                                    onTapped: {
+                                        if (win.searching) win.hit = item.index
+                                        else sidebar.forceActiveFocus()
+                                        win.open(item.modelData)
+                                    }
+                                }
                             }
                         }
                     }
@@ -563,18 +577,6 @@ ApplicationWindow {
                             GradientStop { position: 0; color: ui.alpha(ui.bg, 0) }
                             GradientStop { position: 1; color: ui.bg }
                         }
-                    }
-
-                    Text {
-                        visible: win.visiblePanes.length === 0
-                        Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
-                        text: qsTr("No results for “%1”").arg(win.query)
-                        color: ui.muted
-                        font.family: ui.font
-                        font.pixelSize: ui.small
-                        wrapMode: Text.Wrap
-                        textFormat: Text.PlainText
                     }
 
                     // Which Settings this is, under the list.

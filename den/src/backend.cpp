@@ -1,4 +1,5 @@
 #include "backend.h"
+#include "searchindex.h"
 
 #include "monitorlayout.h"
 #include "statewatcher.h"
@@ -47,11 +48,13 @@ void Backend::scheduleSync() {
         m_syncSoon.start();
 }
 
-QVariantList Backend::index() const {
-    QVariantList out;
-    for (const Setting &s : m_store->settings())
-        out << QVariantMap{{"id", s.id}, {"pane", s.pane}, {"label", s.label}};
-    return out;
+QVariantList Backend::search(const QString &query) {
+    const QVariantMap caps = m_lists.value("capabilities").toMap();
+    if (m_searchable.isEmpty() || caps != m_searchableCaps) {
+        m_searchable = searchEntries(":", caps);
+        m_searchableCaps = caps;
+    }
+    return searchFor(m_searchable, query);
 }
 
 QVariantMap Backend::meta(const QString &id) const {

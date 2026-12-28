@@ -21,10 +21,8 @@ Item {
     default property alias controls: controls.data
     signal activated()
 
-    // Rows whose label matches the sidebar search are outlined, and the
-    // first one is scrolled into view.
-    readonly property bool matched: win.query.trim().length > 1
-        && label.toLowerCase().indexOf(win.query.trim().toLowerCase()) >= 0
+    // The row someone searched for is outlined and scrolled into view.
+    readonly property bool matched: win.anchor.length > 0 && label === win.anchor
     onMatchedChanged: if (matched) Qt.callLater(() => win.revealRow(row))
     // A row in a group that opens because it matched shows only then.
     onVisibleChanged: if (matched && visible) Qt.callLater(() => win.revealRow(row))

@@ -1139,7 +1139,7 @@ QStringList Store::listNames() const {
             "themes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
             "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock", "workspaces",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "windowRules", "firewall", "printers",
-            "storage", "homeUsage", "managed", "menuSearch",
+            "storage", "homeUsage", "managed", "search",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
             "hooks", "keyboardModels", "keyboardVariants", "weather", "themedApps",
             "agentAccounts", "agentInfo", "camera", "audioExtras", "dictation", "jill", "jillSettings"};
@@ -1521,7 +1521,7 @@ QVariant Store::list(const QString &name) {
         return parseKeybindings(output("anarchy-menu-keybindings", {"--print"}, 10000));
     static const QStringList more{"apps", "fileTypes", "webapps", "dock", "workspaces", "wifiBand", "power", "crashMutes", "shortcuts",
                                   "loginItems", "windowRules", "firewall", "printers", "storage", "homeUsage",
-                                  "managed", "menuSearch"};
+                                  "managed", "search"};
     if (more.contains(name))
         return listMore(name);
     if (QStringList{"security", "system", "branding", "hardware", "reminders", "fontCatalog", "dnsServers", "dictation", "jill", "jillSettings"}.contains(name))
