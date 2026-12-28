@@ -26,6 +26,18 @@ Item {
   property bool landing: false
   property var landingPlace: null
 
+  // Hyprland's border, which the pictures come without. One that all but matches
+  // the background would leave a dark window with no edge to see, so it is
+  // lightened, or darkened in a light theme, until it shows.
+  property int borderSize: 0
+  property color activeBorder: "transparent"
+  property color inactiveBorder: "transparent"
+
+  function edge(color) {
+    var solid = Qt.tint(Commons.Color.background, color || Commons.Color.foreground)
+    return Qt.tint(solid, Util.alpha(Commons.Color.foreground, ScatterModel.lift(solid, Commons.Color.background, Commons.Color.foreground)))
+  }
+
   function begin(index, list) {
     root.landing = false
     root.landingPlace = null
@@ -48,10 +60,19 @@ Item {
   Connections {
     target: Hyprland
     function onRawEvent(event) {
-      if (!event || String(event.name) !== "custom") return
+      if (!event) return
+      // A reload makes Hyprland forget the choice it was in the middle of, and
+      // nothing would ever close this again.
+      if (String(event.name) === "configreloaded") root.end()
+      if (String(event.name) !== "custom") return
       var fields = String(event.data || "").split(",")
       if (fields[0] !== "anarchy-scatter") return
-      if (fields[1] === "open") root.begin(Number(fields[2]) - 1, ScatterModel.windows(fields[3]))
+      if (fields[1] === "open") {
+        root.borderSize = Math.max(1, Number(fields[4]) || 0)
+        root.activeBorder = root.edge(fields[5])
+        root.inactiveBorder = root.edge(fields[6])
+        root.begin(Number(fields[2]) - 1, ScatterModel.windows(fields[3]))
+      }
       else if (!root.shown || root.landing) return
       else if (fields[1] === "select") root.selected = Number(fields[2]) - 1
       else if (fields[1] === "move") {
@@ -238,6 +259,17 @@ Item {
           anchors.fill: parent
           captureSource: card.handle
           live: card.chosen
+        }
+
+        Rectangle {
+          x: -root.borderSize
+          y: -root.borderSize - overlay.bar * overlay.spread * (1 - overlay.land)
+          width: card.width + root.borderSize * 2
+          height: card.height - y + root.borderSize
+          radius: Style.cornerRadius > 0 ? Style.cornerRadius + root.borderSize : 0
+          color: "transparent"
+          border.width: root.borderSize
+          border.color: card.chosen ? root.activeBorder : root.inactiveBorder
         }
 
         // The ones not chosen step back a little.

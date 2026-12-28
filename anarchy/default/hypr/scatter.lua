@@ -49,6 +49,13 @@ local function place(window, monitor)
   return string.format("%d:%d:%d:%d", window.at.x - monitor.x, window.at.y - monitor.y, window.size.x, window.size.y)
 end
 
+-- The first color of a border, as the shell reads it: "#aarrggbb".
+local function border_color(name)
+  local border = hl.get_config("general.col." .. name)
+  local color = type(border) == "table" and border.colors and border.colors[1]
+  return (tostring(color or ""):gsub("^0x", "#"))
+end
+
 local function show()
   local monitor = here()
   local parts, length = {}, 0
@@ -61,7 +68,8 @@ local function show()
     table.insert(parts, part)
   end
   session.shown = true
-  tell("open", session.index, table.concat(parts, ";"))
+  tell("open", session.index, table.concat(parts, ";"), hl.get_config("general.border_size") or 0,
+    border_color("active_border"), border_color("inactive_border"))
 end
 
 local function choose(index)
@@ -135,7 +143,7 @@ end
 
 function M.cancel()
   local ended = leave()
-  if ended and ended.shown then
+  if not ended or ended.shown then
     tell("close")
   end
 end

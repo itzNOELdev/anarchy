@@ -56,6 +56,27 @@ function neighbour(slots, from, direction) {
   return best
 }
 
+function luminance(color) {
+  function linear(part) { return part <= 0.04045 ? part / 12.92 : Math.pow((part + 0.055) / 1.055, 2.4) }
+  return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b)
+}
+
+function contrast(one, other) {
+  var a = luminance(one), b = luminance(other)
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+}
+
+// How far a color has to go toward the foreground, from 0 to 1, to stand out
+// from the background.
+function lift(color, background, foreground) {
+  for (var step = 0; step < 1; step += 0.05) {
+    var mixed = {}
+    ;["r", "g", "b"].forEach(function(part) { mixed[part] = color[part] + (foreground[part] - color[part]) * step })
+    if (contrast(mixed, background) >= 2) return step
+  }
+  return 1
+}
+
 // "address:x:y:w:h;address", the later ones without their place.
 function windows(text) {
   return String(text || "").split(";").filter(function(part) { return part !== "" }).map(function(part) {
