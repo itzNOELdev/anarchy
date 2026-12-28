@@ -63,7 +63,13 @@ pub fn engine() -> Result<Engine> {
 
 impl Engine {
     pub fn builder(&self, threads: usize) -> Result<SessionBuilder> {
-        Session::builder(&self.0).map_err(wrong)?.with_intra_threads(threads).map_err(wrong)
+        Session::builder(&self.0)
+            .map_err(wrong)?
+            .with_intra_threads(threads)
+            .map_err(wrong)?
+            // Threads that spin while they wait keep the sound itself waiting.
+            .with_intra_op_spinning(false)
+            .map_err(wrong)
     }
 }
 
@@ -99,7 +105,7 @@ fn part(style: &Value) -> Result<Part> {
 impl Speech {
     fn open(folder: &Path, voice: &str) -> Result<Self> {
         let engine = engine()?;
-        let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(1, 8);
+        let threads = std::thread::available_parallelism().map_or(4, |n| n.get() / 2).clamp(1, 4);
         let model = |name: &str| -> Result<Session> {
             engine.builder(threads)?.commit_from_file(folder.join("onnx").join(name)).map_err(wrong)
         };
