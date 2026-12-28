@@ -591,6 +591,7 @@ end
 
 -- Super + Z: every window of an Atlas at once.
 M.toggle_map = action(atlas.toggle_map, "o.layouts.toggle_map")
+M.camera_taken, M.camera_clicked, M.camera_let_go = atlas.camera_taken, atlas.camera_clicked, atlas.camera_let_go
 
 -- Super + J: the split in Tiling, and the center in Orbit. The window there
 -- already trades back with the one it took the place of.

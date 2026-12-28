@@ -1,6 +1,7 @@
-// Draws the windows of a workspace smaller than they are, so more of an endless
-// layout fits on the screen. Only the drawing changes: the windows keep their
-// size and place, and anarchy/default/hypr/atlas.lua decides what to show.
+// A camera over the windows of an Atlas, which zooms out and moves about. Only
+// the drawing changes: the windows keep their size and place, and the pointer is
+// told where on them it is. anarchy/default/hypr/atlas.lua knows the layout, and
+// moves the camera for the keyboard; the touchpad and mouse move it from here.
 
 #include <any>
 #include <chrono>
@@ -14,8 +15,15 @@
 #include <hyprland/src/render/pass/Pass.hpp>
 #undef private
 
+#include <hyprland/src/desktop/state/ViewHitTester.hpp>
+#include <hyprland/src/desktop/state/ViewState.hpp>
 #include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/event/EventBus.hpp>
+#include <hyprland/src/layout/algorithm/Algorithm.hpp>
+#include <hyprland/src/layout/algorithm/TiledAlgorithm.hpp>
+#include <hyprland/src/layout/space/Space.hpp>
+#include <hyprland/src/managers/input/InputManager.hpp>
+#include <hyprland/src/pointer/PointerManager.hpp>
 #include <hyprland/src/render/Context.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/render/pass/BorderPassElement.hpp>
@@ -44,10 +52,23 @@ namespace {
     Clock::time_point start;
     double length = 0;
     bool leaving = false;
+    // Moved by hand, rather than showing what it was asked to.
+    bool free = false;
   } camera;
 
-  CFunctionHook *shouldRender = nullptr, *simplify = nullptr;
-  CHyprSignalListener onStage, onMove, onAxis;
+  constexpr double FURTHEST = 0.05;
+  // Let go this close to full size, it goes the rest of the way.
+  constexpr double NEARLY_FULL = 0.92;
+  constexpr double SCROLL_SPEED = 1.5;
+  constexpr uint32_t SUPER = 64, CTRL = 4;
+
+  HANDLE plugin = nullptr;
+  CFunctionHook *shouldRender = nullptr, *simplify = nullptr, *mouseCoords = nullptr;
+  std::vector<CFunctionHook *> damage;
+  bool damaging = false;
+  std::vector<CHyprSignalListener> listeners;
+  double pinchedFrom = 0;
+  bool pinching = false, swiping = false;
 
   double progress() {
     const double passed = std::chrono::duration<double, std::milli>(Clock::now() - camera.start).count();
@@ -70,6 +91,203 @@ namespace {
     camera.leaving = leaving;
     if (const auto monitor = camera.monitor.lock())
       g_pHyprRenderer->damageMonitor(monitor);
+  }
+
+  Vector2D sizeOf(const PHLMONITOR &monitor) { return monitor->m_size; }
+
+  Vector2D pointer() { return Pointer::mgr()->position(); }
+
+  Vector2D toWindows(const Vector2D &point, const PHLMONITOR &monitor) {
+    const auto now = view();
+    return (point - monitor->m_position - now.at) / now.zoom + monitor->m_position;
+  }
+
+  bool overPanel(const Vector2D &point, const PHLMONITOR &monitor) {
+    Vector2D local;
+    PHLLS found;
+    const auto &tester = Desktop::viewState()->hitTest();
+    if (tester.layerPopupSurfaceAt(point, monitor, &local, &found))
+      return true;
+    // Overlay, then top.
+    for (const int layer : {3, 2})
+      if (tester.layerSurfaceAt(point, &monitor->m_layerSurfaceLayers[layer], &local, &found))
+        return true;
+    return false;
+  }
+
+  // Everything that asks where the pointer is hears where it is among the
+  // windows, unless it is on something drawn over them, such as the bar.
+  Vector2D mouseCoordsHere(CInputManager *input) {
+    const auto point = reinterpret_cast<Vector2D (*)(CInputManager *)>(mouseCoords->m_original)(input);
+    const auto monitor = camera.monitor.lock();
+    if (!monitor || !CBox{monitor->m_position, sizeOf(monitor)}.containsPoint(point) || overPanel(point, monitor))
+      return point;
+    return toWindows(point, monitor);
+  }
+
+  bool overWindow(const PHLMONITOR &monitor) {
+    return Desktop::viewState()->hitTest().windowAtWorkspace(toWindows(pointer(), monitor), monitor->m_activeWorkspace, 0) != nullptr;
+  }
+
+  // The monitor under the pointer, if it shows an Atlas the camera can move over.
+  PHLMONITOR atlasHere() {
+    for (const auto &monitor : State::monitorState()->monitors()) {
+      if (!CBox{monitor->m_position, sizeOf(monitor)}.containsPoint(pointer()))
+        continue;
+      const auto &workspace = monitor->m_activeWorkspace;
+      if (!workspace || !workspace->space() || !workspace->space()->algorithm() || monitor->m_activeSpecialWorkspace)
+        return nullptr;
+      const auto &tiled = workspace->space()->algorithm()->tiledAlgo();
+      const auto name = tiled ? tiled->layoutName() : std::nullopt;
+      return name && name->ends_with("atlas") && !overPanel(pointer(), monitor) ? monitor : nullptr;
+    }
+    return nullptr;
+  }
+
+  void tellAtlas(const std::string &what) { HyprlandAPI::invokeHyprctlCommand("eval", what); }
+
+  void moveTo(const PHLMONITOR &monitor, View to) {
+    const bool begins = !camera.free || camera.leaving || !zoomed(monitor);
+    camera.monitor = monitor;
+    camera.from = camera.to = to;
+    camera.length = 0;
+    camera.leaving = false;
+    camera.free = true;
+    if (begins)
+      tellAtlas("o.layouts.camera_taken()");
+    g_pHyprRenderer->damageMonitor(monitor);
+    g_pInputManager->simulateMouseMovement();
+  }
+
+  // Keeps what is under the pointer under it.
+  void zoomTo(const PHLMONITOR &monitor, double zoom) {
+    const auto now = zoomed(monitor) ? view() : View{};
+    const auto fixed = pointer() - monitor->m_position;
+    zoom = std::clamp(zoom, FURTHEST, 1.0);
+    moveTo(monitor, {zoom, fixed - (fixed - now.at) * (zoom / now.zoom)});
+  }
+
+  void pan(const PHLMONITOR &monitor, const Vector2D &by) {
+    const auto now = zoomed(monitor) ? view() : View{};
+    moveTo(monitor, {now.zoom, now.at + by});
+  }
+
+  void settle() {
+    const auto monitor = camera.monitor.lock();
+    if (!monitor || !camera.free || view().zoom < NEARLY_FULL)
+      return;
+    const auto middle = toWindows(monitor->m_position + sizeOf(monitor) / 2, monitor);
+    tellAtlas(std::format("o.layouts.camera_let_go({:.1f}, {:.1f})", middle.x, middle.y));
+  }
+
+  uint32_t modifiers() { return static_cast<uint32_t>(g_pInputManager->getModsFromAllKBs()); }
+
+  void axis(const IPointer::SAxisEvent &event, Event::SCallbackInfo &info) {
+    const auto monitor = atlasHere();
+    if (!monitor)
+      return;
+    const auto held = modifiers();
+    const bool touchpad = event.source == WL_POINTER_AXIS_SOURCE_FINGER, away = zoomed(monitor) && !camera.leaving;
+    const bool vertical = event.axis == WL_POINTER_AXIS_VERTICAL_SCROLL;
+
+    if (held == (SUPER | CTRL)) {
+      if (vertical)
+        zoomTo(monitor, (away ? view().zoom : 1) * std::exp(-event.delta / (touchpad ? 200 : 100)));
+    } else if (touchpad && (held == SUPER || (away && held == 0 && !overWindow(monitor)))) {
+      pan(monitor, Vector2D{vertical ? 0.0 : -event.delta, vertical ? -event.delta : 0.0} * SCROLL_SPEED);
+    } else if (!touchpad && away && held == 0 && !overWindow(monitor)) {
+      if (vertical)
+        zoomTo(monitor, view().zoom * std::exp(-event.delta / 100));
+    } else
+      return;
+    info.cancelled = true;
+  }
+
+  // Hyprland takes no notice of a click on the window the pointer was already
+  // over, though the keyboard may have gone to another since.
+  void button(const IPointer::SButtonEvent &event, Event::SCallbackInfo &) {
+    const auto monitor = atlasHere();
+    if (event.state != WL_POINTER_BUTTON_STATE_PRESSED || !zoomed(monitor) || !camera.free)
+      return;
+    if (const auto window = Desktop::viewState()->hitTest().windowAtWorkspace(toWindows(pointer(), monitor), monitor->m_activeWorkspace, 0))
+      tellAtlas(std::format("o.layouts.camera_clicked('0x{:x}')", reinterpret_cast<uintptr_t>(window.get())));
+  }
+
+  // Two fingers over a window at full size are for the app, which may zoom too.
+  void pinchBegin(const IPointer::SPinchBeginEvent &event, Event::SCallbackInfo &info) {
+    const auto monitor = atlasHere();
+    const bool away = zoomed(monitor) && !camera.leaving;
+    pinching = monitor && (away || event.fingers > 2 || modifiers() == SUPER || !overWindow(monitor));
+    if (!pinching)
+      return;
+    pinchedFrom = away ? view().zoom : 1;
+    info.cancelled = true;
+  }
+
+  void pinchUpdate(const IPointer::SPinchUpdateEvent &event, Event::SCallbackInfo &info) {
+    if (!pinching)
+      return;
+    info.cancelled = true;
+    if (const auto monitor = atlasHere()) {
+      zoomTo(monitor, pinchedFrom * event.scale);
+      pan(monitor, event.delta);
+    }
+  }
+
+  void pinchEnd(const IPointer::SPinchEndEvent &, Event::SCallbackInfo &info) {
+    if (!pinching)
+      return;
+    pinching = false;
+    info.cancelled = true;
+    settle();
+  }
+
+  // Three fingers change workspace at full size, and carry the camera otherwise.
+  void swipeBegin(const IPointer::SSwipeBeginEvent &event, Event::SCallbackInfo &info) {
+    const auto monitor = atlasHere();
+    swiping = zoomed(monitor) && !camera.leaving && event.fingers == 3;
+    info.cancelled = info.cancelled || swiping;
+  }
+
+  void swipeUpdate(const IPointer::SSwipeUpdateEvent &event, Event::SCallbackInfo &info) {
+    if (!swiping)
+      return;
+    info.cancelled = true;
+    if (const auto monitor = camera.monitor.lock())
+      pan(monitor, event.delta * SCROLL_SPEED);
+  }
+
+  void swipeEnd(const IPointer::SSwipeEndEvent &, Event::SCallbackInfo &info) {
+    if (swiping)
+      info.cancelled = true;
+    swiping = false;
+  }
+
+  // Windows report what changed where they are, not where they are drawn, so any
+  // change draws the whole monitor again.
+  void damaged() {
+    const auto monitor = camera.monitor.lock();
+    if (!monitor || damaging)
+      return;
+    damaging = true;
+    g_pHyprRenderer->damageMonitor(monitor);
+    damaging = false;
+  }
+
+  void damageSurfaceHere(Render::IHyprRenderer *renderer, SP<CWLSurfaceResource> surface, double x, double y, double scale) {
+    reinterpret_cast<void (*)(Render::IHyprRenderer *, SP<CWLSurfaceResource>, double, double, double)>(damage[0]->m_original)(renderer, surface, x, y, scale);
+    damaged();
+  }
+
+  void damageWindowHere(Render::IHyprRenderer *renderer, PHLWINDOW window, bool full) {
+    reinterpret_cast<void (*)(Render::IHyprRenderer *, PHLWINDOW, bool)>(damage[1]->m_original)(renderer, window, full);
+    damaged();
+  }
+
+  void damageBoxHere(Render::IHyprRenderer *renderer, const CBox &box, bool skip) {
+    reinterpret_cast<void (*)(Render::IHyprRenderer *, const CBox &, bool)>(damage[2]->m_original)(renderer, box, skip);
+    if (!skip)
+      damaged();
   }
 
   // A window beyond the edge of the monitor is in view all the same.
@@ -118,11 +336,14 @@ namespace {
       return;
 
     if (event.stage == RENDER_POST) {
-      if (camera.leaving && progress() >= 1)
+      if (progress() < 1) {
+        g_pHyprRenderer->damageMonitor(event.monitor);
+      } else if (camera.leaving) {
         camera.monitor.reset();
-      // Windows report what changed where they are, not where they are drawn, so
-      // everything is drawn afresh for as long as this is up.
-      g_pHyprRenderer->damageMonitor(event.monitor);
+        camera.free = false;
+        g_pHyprRenderer->damageMonitor(event.monitor);
+        g_pInputManager->simulateMouseMovement();
+      }
       return;
     }
 
@@ -137,7 +358,7 @@ namespace {
     event.context->get().m_pass.add(makeUnique<CRendererHintsPassElement>(CRendererHintsPassElement::SData{modif}));
   }
 
-  // show(monitor, zoom, x, y, milliseconds)
+  // show(monitor, zoom, x, y, milliseconds), and whether it stays free to move
   int show(lua_State *lua) {
     const std::string name = luaL_checkstring(lua, 1);
     const View to{std::clamp(luaL_checknumber(lua, 2), 0.02, 1.0), {luaL_checknumber(lua, 3), luaL_checknumber(lua, 4)}};
@@ -150,6 +371,7 @@ namespace {
         camera.from = camera.to = {};
         camera.length = 0;
       }
+      camera.free = lua_toboolean(lua, 6);
       glide(to, length, false);
     }
     return 0;
@@ -159,6 +381,22 @@ namespace {
   int hide(lua_State *lua) {
     glide({}, luaL_checknumber(lua, 1), true);
     return 0;
+  }
+
+  // The zoom the camera is at or on its way to, or nothing at full size.
+  int zoom(lua_State *lua) {
+    if (!camera.monitor.lock() || camera.leaving)
+      return 0;
+    lua_pushnumber(lua, camera.to.zoom);
+    return 1;
+  }
+
+  // Where the pointer is among the windows.
+  int pointerAt(lua_State *lua) {
+    const auto point = g_pInputManager->getMouseCoordsInternal();
+    lua_pushnumber(lua, point.x);
+    lua_pushnumber(lua, point.y);
+    return 2;
   }
 
   CFunctionHook *hook(HANDLE handle, const std::string &name, const std::string &signature, void *with) {
@@ -180,27 +418,33 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   if (running != built)
     throw std::runtime_error(std::format("[roam] built for Hyprland {}, not {}", built, running));
 
+  plugin = handle;
   shouldRender = hook(handle, "shouldRenderWindow", "IHyprRenderer::shouldRenderWindow(Hyprutils::Memory::CSharedPointer<Desktop::View::CWindow>, Hyprutils::Memory::CSharedPointer<Monitor::CMonitor>)",
                       reinterpret_cast<void *>(shouldRenderHere));
   simplify = hook(handle, "simplify", "CRenderPass::simplify(", reinterpret_cast<void *>(simplifyHere));
 
-  auto &events = Event::bus()->m_events;
-  onStage = events.render.stage.listen([](const Event::SRenderStageEvent &event) { stage(event); });
-  // The pointer is over the picture of a window, not the window.
-  const auto swallow = [](const auto &, Event::SCallbackInfo &info) {
-    if (camera.monitor.lock() && !camera.leaving)
-      info.cancelled = true;
-  };
-  onMove = events.input.mouse.move.listen(swallow);
-  onAxis = events.input.mouse.axis.listen(swallow);
+  mouseCoords = hook(handle, "getMouseCoordsInternal", "CInputManager::getMouseCoordsInternal(", reinterpret_cast<void *>(mouseCoordsHere));
+  damage.push_back(hook(handle, "damageSurface", "IHyprRenderer::damageSurface(", reinterpret_cast<void *>(damageSurfaceHere)));
+  damage.push_back(hook(handle, "damageWindow", "IHyprRenderer::damageWindow(", reinterpret_cast<void *>(damageWindowHere)));
+  damage.push_back(hook(handle, "damageBox", "IHyprRenderer::damageBox(Hyprutils::Math::CBox", reinterpret_cast<void *>(damageBoxHere)));
 
-  if (!HyprlandAPI::addLuaFunction(handle, "roam", "show", show) || !HyprlandAPI::addLuaFunction(handle, "roam", "hide", hide))
+  auto &events = Event::bus()->m_events;
+  listeners.push_back(events.render.stage.listen([](const Event::SRenderStageEvent &event) { stage(event); }));
+  listeners.push_back(events.input.mouse.axis.listen(axis));
+  listeners.push_back(events.input.mouse.button.listen(button));
+  listeners.push_back(events.gesture.pinch.begin.listen(pinchBegin));
+  listeners.push_back(events.gesture.pinch.update.listen(pinchUpdate));
+  listeners.push_back(events.gesture.pinch.end.listen(pinchEnd));
+  listeners.push_back(events.gesture.swipe.begin.listen(swipeBegin));
+  listeners.push_back(events.gesture.swipe.update.listen(swipeUpdate));
+  listeners.push_back(events.gesture.swipe.end.listen(swipeEnd));
+
+  if (!HyprlandAPI::addLuaFunction(handle, "roam", "show", show) || !HyprlandAPI::addLuaFunction(handle, "roam", "zoom", zoom) ||
+      !HyprlandAPI::addLuaFunction(handle, "roam", "pointer", pointerAt) || !HyprlandAPI::addLuaFunction(handle, "roam", "hide", hide))
     throw std::runtime_error("[roam] Failed to register its functions");
   return {"roam", "Zooms a workspace out", "Anarchy", "0.1"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
-  onStage.reset();
-  onMove.reset();
-  onAxis.reset();
+  listeners.clear();
 }

@@ -13,7 +13,6 @@ local paths = require("default.hypr.paths")
 local M = {}
 
 local ROAM = "/usr/lib/roam/roam.so"
-local MAP = "atlas-map"
 -- As long as windows take to move (looknfeel.lua), which the map does with them.
 local GLIDE = 303
 local CELLS_FILE = paths.state_home .. "/anarchy/atlas-cells"
@@ -301,13 +300,22 @@ local function inside(point, box)
   return point.x >= box.x and point.x < box.x + box.w and point.y >= box.y and point.y < box.y + box.h
 end
 
+-- Where the pointer is among the windows, which Roam may have drawn elsewhere.
+local function pointer()
+  if hl.plugin.roam then
+    local x, y = hl.plugin.roam.pointer()
+    return { x = x, y = y }
+  end
+  return hl.get_cursor_pos()
+end
+
 local function under_pointer()
   local monitor = hl.get_monitor_at_cursor()
   local workspace = monitor and (monitor.active_special_workspace or monitor.active_workspace)
   local state = workspace and workspace.tiled_layout == "lua:atlas" and not workspace.has_fullscreen
     and workspaces[tostring(workspace.id)]
-  local point = hl.get_cursor_pos()
-  if state and state.boxes and inside(point, state.area) then
+  local point = pointer()
+  if state and state.boxes and (mapped or inside(point, state.area)) then
     for id, box in pairs(state.boxes) do
       if state.cells[id] and inside(point, box) then
         return state, id, point
@@ -326,7 +334,7 @@ end
 -- These answer whether the window in use is on an Atlas workspace, and so
 -- whether they did what was asked.
 function M.focus(direction)
-  if mapped then
+  if mapped and not mapped.free then
     return M.pick(direction)
   end
   local state, id = on_atlas(hl.get_active_window())
@@ -368,10 +376,16 @@ function M.resize(x, y)
   return true
 end
 
--- The map: every window of the workspace at once, drawn small by Roam. An arrow
--- picks one, Enter or a click goes to it, and Escape goes back.
+-- The camera, which Roam draws the windows through. Super + Z shows them all at
+-- once: an arrow picks one, Enter or a click goes to it, and Escape goes back.
+-- Moved by hand it stays where it is put, and the windows can be used there.
 local function glide_time()
   return hl.get_config("animations.enabled") and GLIDE or 0
+end
+
+local function look_through(state, zoom, x, y)
+  local monitor = mapped.monitor
+  hl.plugin.roam.show(monitor.name, zoom, x - monitor.x, y - monitor.y, glide_time(), mapped.free)
 end
 
 local function fit(state)
@@ -382,60 +396,22 @@ local function fit(state)
   end
   local area, monitor = state.area, mapped.monitor
   local zoom = math.min(0.85, 0.96 * area.w / (right - left), 0.96 * area.h / (bottom - top))
-  mapped.zoom = zoom
-  mapped.x = area.x + area.w / 2 - monitor.x - zoom * ((left + right) / 2 - monitor.x)
-  mapped.y = area.y + area.h / 2 - monitor.y - zoom * ((top + bottom) / 2 - monitor.y)
-  hl.plugin.roam.show(monitor.name, zoom, mapped.x, mapped.y, glide_time())
+  look_through(state, zoom,
+    area.x + area.w / 2 - zoom * ((left + right) / 2 - monitor.x),
+    area.y + area.h / 2 - zoom * ((top + bottom) / 2 - monitor.y))
 end
 
-local function close_map()
-  local map = mapped
-  mapped = nil
-  hl.dispatch(hl.dsp.submap("reset"))
-  hl.config({ cursor = { no_warps = map.no_warps } })
-  hl.plugin.roam.hide(glide_time())
-  return map
+-- The layout has already put the window looked at in the middle, or as near as
+-- the edge lets it, so the camera only has to face straight ahead.
+local function face(state)
+  local area, monitor = state.area, mapped.monitor
+  local zoom = hl.plugin.roam.zoom() or 1
+  look_through(state, zoom,
+    area.x + area.w / 2 - zoom * (area.x + area.w / 2 - monitor.x),
+    area.y + area.h / 2 - zoom * (area.y + area.h / 2 - monitor.y))
 end
 
-function M.pick(direction)
-  local state = mapped.state
-  local cell = state.cells[mapped.pick]
-  local id = cell and M.neighbour(state, cell, direction) or not cell and state.at
-  if id and state.windows[id] then
-    mapped.pick = id
-    hl.dispatch(hl.dsp.focus({ window = "address:" .. state.windows[id] }))
-  end
-  return true
-end
-
-function M.go(id)
-  local map = close_map()
-  local state = map.state
-  id = state.cells[id or map.pick] and (id or map.pick) or state.at
-  if id and state.windows[id] then
-    state.at = id
-    lay_out_again()
-    hl.dispatch(hl.dsp.focus({ window = "address:" .. state.windows[id] }))
-  end
-end
-
-function M.go_to_pointer()
-  local point, monitor, state = hl.get_cursor_pos(), mapped.monitor, mapped.state
-  local on_map = {
-    x = (point.x - monitor.x - mapped.x) / mapped.zoom + monitor.x,
-    y = (point.y - monitor.y - mapped.y) / mapped.zoom + monitor.y,
-  }
-  for id, box in pairs(state.boxes) do
-    if inside(on_map, box) then
-      return M.go(id)
-    end
-  end
-end
-
-function M.toggle_map()
-  if mapped then
-    return M.go(mapped.state.at)
-  end
+local function open_camera(free)
   local monitor = hl.get_active_monitor()
   local workspace = monitor and monitor.active_workspace
   local state = workspace and workspace.tiled_layout == "lua:atlas" and not workspace.has_fullscreen
@@ -444,15 +420,116 @@ function M.toggle_map()
     return
   end
   mapped = {
-    state = state, pick = state.at, workspace = workspace.id, no_warps = hl.get_config("cursor.no_warps"),
-    monitor = { name = monitor.name, x = monitor.x, y = monitor.y },
+    state = state, pick = state.at, at = state.at, free = free, keys = {}, workspace = workspace.id,
+    no_warps = hl.get_config("cursor.no_warps"), monitor = { name = monitor.name, x = monitor.x, y = monitor.y },
   }
+  -- Hyprland would send the pointer to where a window is, not where it's drawn.
   hl.config({ cursor = { no_warps = true } })
-  hl.dispatch(hl.dsp.submap(MAP))
+  return state
+end
+
+local function release_keys()
+  for _, key in ipairs(mapped.keys) do
+    key:remove()
+  end
+  mapped.keys = {}
+end
+
+local function close_camera()
+  release_keys()
+  hl.config({ cursor = { no_warps = mapped.no_warps } })
+  hl.plugin.roam.hide(glide_time())
+  mapped = nil
+end
+
+local function focus_id(state, id)
+  hl.dispatch(hl.dsp.focus({ window = "address:" .. state.windows[id] }))
+end
+
+function M.pick(direction)
+  local state = mapped.state
+  local cell = state.cells[mapped.pick]
+  local id = cell and M.neighbour(state, cell, direction) or not cell and state.at
+  if id and state.windows[id] then
+    mapped.pick = id
+    focus_id(state, id)
+  end
+  return true
+end
+
+function M.go(id)
+  local state = mapped.state
+  id = state.cells[id or mapped.pick] and (id or mapped.pick) or state.at
+  close_camera()
+  if id and state.windows[id] then
+    state.at = id
+    lay_out_again()
+    focus_id(state, id)
+  end
+end
+
+function M.go_to_pointer()
+  local point = pointer()
+  for id, box in pairs(mapped.state.boxes) do
+    if inside(point, box) then
+      return M.go(id)
+    end
+  end
+end
+
+function M.toggle_map()
+  if mapped then
+    local active = mapped.free and id_of(hl.get_active_window())
+    return M.go(active and mapped.state.cells[active] and active or mapped.state.at)
+  end
+  local state = open_camera(false)
+  if not state then
+    return
+  end
+  local function borrow(key, action)
+    table.insert(mapped.keys, hl.bind(key, action, { repeating = key ~= "RETURN" and key ~= "ESCAPE" and key ~= "mouse:272" }))
+  end
+  for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
+    borrow(key, function() M.pick(direction) end)
+  end
+  borrow("RETURN", function() M.go() end)
+  borrow("ESCAPE", M.toggle_map)
+  borrow("mouse:272", M.go_to_pointer)
   fit(state)
 end
 
-local function set_up_map()
+-- Roam calls these: as a hand takes the camera, at a click while it is away, and
+-- as it is let go so near to full size that it goes the rest of the way.
+function M.camera_taken()
+  if mapped then
+    mapped.free = true
+    release_keys()
+  else
+    open_camera(true)
+  end
+end
+
+function M.camera_clicked(address)
+  local active = hl.get_active_window()
+  if not active or active.address ~= address then
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. address }))
+  end
+end
+
+function M.camera_let_go(x, y)
+  local nearest, distance
+  for id, box in pairs(mapped and mapped.state.boxes or {}) do
+    local away = math.abs(box.x + box.w / 2 - x) + math.abs(box.y + box.h / 2 - y)
+    if not nearest or away < distance then
+      nearest, distance = id, away
+    end
+  end
+  if nearest then
+    M.go(nearest)
+  end
+end
+
+local function set_up_camera()
   local file = io.open(ROAM, "r")
   if file then
     file:close()
@@ -461,25 +538,9 @@ local function set_up_map()
   if hl.plugin.roam then
     hl.plugin.roam.hide(0)
   end
-
-  hl.define_submap(MAP, function()
-    for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
-      hl.bind(key, function() M.pick(direction) end, { repeating = true })
-      hl.bind("SUPER + " .. key, function() M.pick(direction) end, { repeating = true })
-    end
-    hl.bind("RETURN", function() M.go() end)
-    hl.bind("KP_Enter", function() M.go() end)
-    hl.bind("mouse:272", M.go_to_pointer)
-    hl.bind("ESCAPE", M.toggle_map)
-    hl.bind("SUPER + Z", M.toggle_map)
-    -- Nothing else typed or clicked here is meant for the window underneath.
-    hl.bind("mouse:273", function() end)
-    hl.bind("mouse:274", function() end)
-    hl.bind("catchall", function() end)
-  end)
   hl.on("workspace.active", function(workspace)
     if mapped and workspace and workspace.id ~= mapped.workspace then
-      close_map()
+      close_camera()
     end
   end)
 end
@@ -498,7 +559,7 @@ function M.hold(kind)
 end
 
 local function follow_pointer()
-  local point, cell = hl.get_cursor_pos(), held.state.cells[held.id]
+  local point, cell = pointer(), held.state.cells[held.id]
   local x, y = (point.x - held.from.x) * held.x_by, (point.y - held.from.y) * held.y_by
   if cell and (held.x or math.abs(x) >= 4) then
     held.x = true
@@ -578,8 +639,13 @@ local function recalculate(ctx)
   if not mine then
     save()
   end
-  if mapped and mapped.state == state then
-    fit(state)
+  if mapped and mapped.state == state and not held then
+    if not mapped.free then
+      fit(state)
+    elseif mapped.at ~= state.at then
+      face(state)
+    end
+    mapped.at = state.at
   end
 end
 
@@ -591,7 +657,7 @@ local function focused(window)
   if not state or not state.boxes or state.at == id or held or mapped then
     return
   end
-  local point, box = hl.get_cursor_pos(), state.boxes[id]
+  local point, box = pointer(), state.boxes[id]
   if not (box and inside(point, box) and inside(point, state.area)) then
     look_at(state, id)
   end
@@ -606,12 +672,12 @@ function M.set_up()
       return true
     end,
   })
-  set_up_map()
+  set_up_camera()
   hl.on("window.active", focused)
   hl.bind("mouse:272", function()
     local state, id = under_pointer()
     local window = hl.get_active_window()
-    if state and window and id_of(window) == id then
+    if state and not mapped and window and id_of(window) == id then
       look_at(state, id)
     end
   end, { non_consuming = true, release = true })
