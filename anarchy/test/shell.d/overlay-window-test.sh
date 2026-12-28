@@ -369,6 +369,7 @@ const overlayFiles = fs.readdirSync(path.join(root, 'shell/plugins'), { recursiv
 assert(overlayFiles.length > 0, 'shell plugins use the shared overlay window')
 for (const file of overlayFiles) {
   const namespace = /WlrLayershell\.namespace: "([^"]+)"/.exec(read(file))
-  assert(namespace && faded.includes(namespace[1]), `${file} is faded by Hyprland`)
+  const movesItself = namespace && shellRules.includes(`namespace = "${namespace[1]}" }, no_anim = true`)
+  assert(namespace && (faded.includes(namespace[1]) || movesItself), `${file} is faded by Hyprland, or moves itself`)
 }
 JS
