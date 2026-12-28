@@ -151,7 +151,10 @@ bool CAnarchyFloatingHyprBar::inputIsValid(const bool forCard) {
 
   // The focused window's bar can sit under another window, and a press there
   // belongs to that window.
-  // The pointer passes cards by, and nothing tiled lies over a card's bar.
+  // The pointer passes cards by, and nothing tiled lies over a card's bar but a
+  // window made to fill the screen.
+  if (const auto FILLING = forCard && PWINDOW->m_workspace ? Fullscreen::controller()->getFullscreenWindow(PWINDOW->m_workspace) : nullptr; FILLING && FILLING != PWINDOW)
+    return false;
   const bool ONCARD = forCard && (!WINDOWATCURSOR || !WINDOWATCURSOR->isFloating()) && PWINDOW->m_workspace && PWINDOW->m_workspace->visible();
   if (WINDOWATCURSOR != m_pWindow && !ONCARD && (m_pWindow != window || WINDOWATCURSOR))
     return false;
