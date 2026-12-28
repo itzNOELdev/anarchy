@@ -280,6 +280,9 @@ fn with_facts(hub: &Hub, agent: &Agent, story: &str, request: &str, is_job: bool
         agent.name,
         hub.home.display(),
     );
+    if !minds::memory_enabled(&hub.home) {
+        text += "<memory>\nMemory is off, so you have no tool to remember with. When asked to remember something for later, say that your memory is off and that the user can turn it on in Settings, under Jill.\n</memory>\n";
+    }
     if is_job {
         text += "<scheduled-job>\nThis is a scheduled job running on its own. Looking and answering are allowed. Anything that would ask the user will not run and will wait for them instead. Keep your final answer to one short line.\n</scheduled-job>\n";
     }
