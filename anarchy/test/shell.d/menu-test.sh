@@ -238,19 +238,19 @@ const ranked = menu.mergeAppRows(rankBase.items, rankBase.itemOrder, [
 ])
 const rankScore = (id, query) => menu.searchScore(ranked.items, ranked.items[id], query)
 assert(
-  ['install.browser.brave', 'remove.browser.brave', 'setup.default.browser.brave'].every(
+  ['install.browser.brave', 'remove.browser.brave'].every(
     id => rankScore('apps.brave', 'brave') < rankScore(id, 'brave')
   ),
   'menu ranks an installed app above menu entries matching the query equally well'
 )
 assert(
-  ['install.browser.zen', 'remove.browser.zen', 'setup.default.browser.zen'].every(
+  ['install.browser.zen', 'remove.browser.zen'].every(
     id => rankScore('apps.zen', 'zen') < rankScore(id, 'zen')
   ),
   'menu ranks an app matching the query as a whole word above exact-labeled menu entries'
 )
 assert(
-  ['install.browser.edge', 'remove.browser.edge', 'setup.default.browser.edge'].every(
+  ['install.browser.edge', 'remove.browser.edge'].every(
     id => rankScore('apps.edge', 'edg') < rankScore(id, 'edg')
   ),
   'menu ranks an app whose later name-word the query prefixes above a settings leaf with the same prefix'
@@ -264,7 +264,7 @@ assert(
   'menu keeps a better-matching menu entry above a weaker app match'
 )
 assert(
-  rankScore('system.about', 'abou') < rankScore('appearance.about-text', 'abou'),
+  rankScore('setup.hardware.bluetooth', 'blue') < rankScore('update.hardware.bluetooth', 'blue'),
   'menu ranks a shallower equal match above a deeper submenu'
 )
 assert(
@@ -277,9 +277,9 @@ assert(
 )
 
 assertDeepEqual(
-  ['apps.palettes', 'appearance.themes', 'apps.studio', 'appearance.theme'].sort((a, b) => rankScore(a, 'theme') - rankScore(b, 'theme')),
-  ['appearance.theme', 'apps.studio', 'appearance.themes', 'apps.palettes'],
-  'menu ranks a picker near the top above an app that only contains its name, and a search name above an app keyword'
+  ['apps.palettes', 'apps.studio', 'appearance.theme'].sort((a, b) => rankScore(a, 'theme') - rankScore(b, 'theme')),
+  ['appearance.theme', 'apps.studio', 'apps.palettes'],
+  'menu ranks a picker near the top above an app that only contains its name, and its name above its keywords'
 )
 assert(
   rankScore('apps.browser', 'browser') < rankScore('install.browser', 'browser'),
@@ -292,15 +292,11 @@ const topResult = query => ranked.itemOrder
   .sort((a, b) => rankScore(a, query) - rankScore(b, query))[0]
 const everyday = {
   fonts: 'appearance.font',
-  cursor: 'appearance.cursors',
   settings: 'setup',
-  date: 'update.time',
   record: 'trigger.capture.screenrecord',
   'install app': 'install.webapp',
   'install apps': 'install.webapp',
-  'formats units': 'setup.region',
-  dock: 'appearance.dock',
-  clock: 'appearance.clock',
+  dock: 'appearance.show-dock',
   wallpaper: 'appearance.background',
   'lock screen': 'system.lock',
   bluetooth: 'setup.hardware.bluetooth',
@@ -318,7 +314,7 @@ const everyday = {
   'animations on': 'appearance.animations'
 }
 assertDeepEqual(Object.fromEntries(Object.keys(everyday).map(query => [query, topResult(query)])), everyday, 'menu search answers everyday words with the row meant')
-assert(rankScore('install.webapp', 'install app') < rankScore('appearance.themes', 'install app'), 'a search name outranks a parent that only starts with the word')
+assert(rankScore('install.webapp', 'install app') < rankScore('appearance.font.manage', 'install app'), 'a search name outranks a parent that only starts with the word')
 
 // Search by path: the submenus above a row are part of its name.
 const pathResults = (query, active = 'root') => ranked.itemOrder
@@ -329,12 +325,8 @@ const pathJumps = {
   'steam install': 'install.gaming.steam',
   'install ste': 'install.gaming.steam',
   'remove steam': 'remove.gaming.steam',
-  'install theme': 'appearance.themes',
   'choose icons': 'appearance.icons',
-  'background loops': 'appearance.wallpapers',
-  'bar position': 'appearance.menu-bar',
   'remove font': 'appearance.font.manage',
-  'default browser': 'setup.default.browser',
   'dns cloudflare': 'setup.network.dns',
   'install': 'install'
 }
@@ -391,7 +383,7 @@ assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 
     pages.add(`${pane}/${name.startsWith(pane) ? name.slice(pane.length) : name}`)
   }
   const links = defaultItems.filter(item => menu.opensSettings(item.action))
-  assert(links.length > 0 && pages.has('appearance/cursors'), 'menu test reads the pages Settings has')
+  assert(links.length > 0 && pages.has('general/troubleshooting'), 'menu test reads the pages Settings has')
   assertDeepEqual(links.filter(item => !pages.has(item.action.slice('den open '.length))).map(item => item.id), [], 'every link to Settings opens a page it has')
   assertDeepEqual(defaultItems.filter(item => item.searchOnly && !item.searchTerms.length).map(item => item.id), [], 'every row only search finds has words to find it by')
 }

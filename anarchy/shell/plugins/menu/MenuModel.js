@@ -415,7 +415,7 @@ function nameSearchText(entry) {
   if (!entry) return ""
   var aliases = []
   var values = (Array.isArray(entry.aliases) ? entry.aliases : []).concat(Array.isArray(entry.searchTerms) ? entry.searchTerms : [])
-  for (var i = 0; i < values.length; i++) aliases.push(searchableToken(values[i]))
+  for (var i = 0; i < values.length; i++) aliases.push(entry.setting ? values[i] : searchableToken(values[i]))
   return [entry.label, entry.setting ? "" : searchableToken(leafIdFor(entry.id)), aliases.join(" ")].join(" ").toLowerCase()
 }
 
@@ -632,8 +632,8 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
 }
 
 // Commands a `checked:` expression reads a value out of. Every sibling row
-// asks the same one -- Defaults > Browser has seven rows all comparing
-// against `anarchy-default-browser` -- so the batch runs it once and the rows
+// asks the same one -- Update > Flavour has six rows all comparing
+// against `anarchy-update-image-current` -- so the batch runs it once and the rows
 // read the captured answer.
 //
 // The capture has to be eager. These are read inside `$(...)`, and a value

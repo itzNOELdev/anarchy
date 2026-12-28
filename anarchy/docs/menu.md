@@ -36,7 +36,7 @@ submenu. The fields:
 | `iconFont` | Font family for the glyph when it differs from the menu font — how the private `anarchy` font's brand glyphs render |
 | `offIcon` / `offIconFont` | Glyph shown instead of `icon`, and its font, while the row's `switch` is off |
 | `label` | Visible row title; defaults to the id |
-| `title` | Header text when the submenu is open; defaults to `label`. Lets a row read "Browser" under Defaults while the open menu says "Default Browser" |
+| `title` | Header text when the submenu is open; defaults to `label`. Lets a row read "Flavour" under Update while the open menu says "Switch to a flavour" |
 | `action` | Shell command to run, detached, when selected |
 | `confirm` | `{ "message": …, "button": … }` asks in the menu before the action runs, with Cancel selected. Use it for an action that throws something away |
 | `target` | Existing submenu id to open; makes the row a link |
@@ -107,8 +107,8 @@ describes — which is why the batch works hard to be fast:
 - Command presence (`anarchy-cmd-present` and `anarchy-cmd-missing`) is
   answered in-process with `command -v` instead of a fork per row.
 - `anarchy-software detect <id>` is asked once for every row, through `anarchy-software installed <id>...`, which reads the catalog, the image's packages and Flatpak's apps a single time.
-- Commands that several rows read a value from — every Defaults > Browser row
-  compares against `$(anarchy-default-browser)` — run once, with the captured
+- Commands that several rows read a value from — every Update > Flavour row
+  compares against `$(anarchy-update-image-current)` — run once, with the captured
   answer substituted into each expression. The reader list is
   `GUARD_READERS` in `MenuModel.js`; a new `$(anarchy-...)` reader used by
   more than one row must be added there, and `menu-guards-test.sh` fails the
