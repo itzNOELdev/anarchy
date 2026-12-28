@@ -1,4 +1,5 @@
 local keyboard = require("default.hypr.keyboard")
+local views = require("default.hypr.views")
 
 o.bind("SUPER + SPACE", "Anarchy menu", { menu = "root" })
 o.bind("SUPER + ALT + SPACE", "Apps", { ipc = "anarchy.dock.apps" })
@@ -58,42 +59,15 @@ o.bind("SUPER + ALT + code:35", "Make webcam overlay larger", "anarchy-capture-w
 o.bind("SUPER + PRINT", "Color picker", "anarchy-capture-color")
 o.bind("SUPER + CTRL + PRINT", "Extract text (OCR) from screenshot", "anarchy-capture-text")
 
--- Keyboard control for the slurp region picker (see anarchy-capture-region).
--- The binds are enabled exactly as long as a selection layer is on screen
--- (slurp opens one per monitor), so they cannot leak or get stuck.
--- They are disabled rather than unbound, since Hyprland's unbind() removes every
--- bind on the chord, the user's own included. Without descriptions, the
--- keybindings menu leaves them out.
+-- The region picker (see anarchy-capture-region) has its keys exactly as long as
+-- a selection layer is on screen (slurp opens one per monitor), so they cannot
+-- leak or get stuck.
 local selection_layers = 0
-local selection_keys = {
-  ["RETURN"] = "--take-window",
-  ["CTRL + RETURN"] = "--take-fullscreen",
-  ["TAB"] = "--select-window next",
-  ["CTRL + TAB"] = "--select-window prev",
-  ["LEFT"] = "--select-window left",
-  ["RIGHT"] = "--select-window right",
-  ["UP"] = "--select-window up",
-  ["DOWN"] = "--select-window down",
-}
-local selection_binds = {}
-
--- Any unbind of the chord expires the handle, and Hyprland 0.56 dereferences an
--- expired handle in every method but tostring().
-local function selection_bind_alive(keybind)
-  return keybind ~= nil and tostring(keybind) ~= "HL.Keybind(expired)"
-end
 
 hl.on("layer.opened", function(layer)
   if layer.namespace == "selection" then
     selection_layers = selection_layers + 1
-    if selection_layers == 1 then
-      for keys, mode in pairs(selection_keys) do
-        if not selection_bind_alive(selection_binds[keys]) then
-          selection_binds[keys] = hl.bind(keys, hl.dsp.exec_cmd("anarchy-capture-region " .. mode))
-        end
-        selection_binds[keys]:set_enabled(true)
-      end
-    end
+    views.enable("region", true)
   end
 end)
 
@@ -101,11 +75,7 @@ hl.on("layer.closed", function(layer)
   if layer.namespace == "selection" and selection_layers > 0 then
     selection_layers = selection_layers - 1
     if selection_layers == 0 then
-      for _, keybind in pairs(selection_binds) do
-        if selection_bind_alive(keybind) then
-          keybind:set_enabled(false)
-        end
-      end
+      views.enable("region", false)
     end
   end
 end)

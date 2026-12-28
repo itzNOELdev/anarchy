@@ -172,6 +172,9 @@ function o.bind(keys, description, dispatcher, options)
   end
 
   dispatcher = command_from(dispatcher, description)
+  if o.bind_universal[dispatcher] then
+    opts.submap_universal = true
+  end
 
   if type(dispatcher) == "string" then
     dispatcher = hl.dsp.exec_cmd(dispatcher)
@@ -235,6 +238,9 @@ o.bind_expressions = {}
 -- The original dispatcher behind a wrapped function bind, so config readers
 -- keep seeing what the bind does rather than an opaque Lua callback.
 o.bind_dispatchers = {}
+
+-- The functions whose binds also work while a submap has taken the keyboard.
+o.bind_universal = {}
 
 -- Hand the launcher the focused window's pid, which it would otherwise ask
 -- Hyprland for, to open the new terminal in that terminal's directory.

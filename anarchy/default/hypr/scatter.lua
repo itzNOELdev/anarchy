@@ -12,8 +12,9 @@ local HOLD = 130
 -- place on the screen, and only fade in.
 local PLACES_UP_TO = 850
 
+local views = require("default.hypr.views")
+
 local session
-local keys = {}
 -- Whether windows are out of sight.
 local out = false
 
@@ -120,12 +121,7 @@ local function sync_keys()
       on = false
     end
   end
-  for _, key in ipairs(keys) do
-    -- A handle whose keys were unbound since has expired, and may not be used.
-    if tostring(key) ~= "HL.Keybind(expired)" then
-      key:set_enabled(on)
-    end
-  end
+  views.enable("switcher", on)
 end
 
 local function show()
@@ -163,7 +159,7 @@ function M.step(by)
     if session then
       return choose(session.index + by)
     end
-    session = { index = 1, pressed = {} }
+    session = { index = 1 }
     fill(false)
     if #session.list == 0 then
       session = nil
@@ -190,7 +186,7 @@ function M.open()
   if session then
     return
   end
-  session = { index = 1, pressed = {}, stays = true }
+  session = { index = 1, stays = true }
   fill(false)
   if #session.list == 0 then
     session = nil
@@ -376,33 +372,6 @@ local function toggle_all()
   show()
 end
 
--- The modifiers that can hold it open. Letting go of the one it was opened with
--- chooses, whichever that is, so Alt + Tab can be bound to other keys. One
--- pressed since is part of a shortcut. Shift only turns the direction around.
-local MODIFIERS = {
-  Alt_L = "alt", Alt_R = "alt", Meta_L = "alt", Meta_R = "alt",
-  Super_L = "super", Super_R = "super",
-  Control_L = "ctrl", Control_R = "ctrl",
-}
-
-local function watch_modifiers()
-  local options = { transparent = true, non_consuming = true, ignore_mods = true }
-  for key, modifier in pairs(MODIFIERS) do
-    hl.bind(key, function()
-      if session then
-        session.pressed[modifier] = true
-      end
-    end, options)
-    hl.bind(key, function()
-      if session and session.pressed[modifier] then
-        session.pressed[modifier] = nil
-      elseif session and not session.stays then
-        M.finish()
-      end
-    end, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
-  end
-end
-
 -- While the windows are shown, closing a window and moving the focus are about
 -- the one chosen there. That goes with the action and not with a key, so it
 -- holds for whatever keys someone binds these to.
@@ -441,25 +410,13 @@ local function take_actions()
   end)
 end
 
--- Binds keys that work only while the windows are shown. Like any other bind,
--- hl.unbind() takes one away. Without a description, the keybindings menu, which
--- could do nothing with them, leaves them out.
-function o.bind_switcher(name, action, options)
-  local bind = hl.bind(name, action, options or {})
-  -- Nothing comes back where the config is only read, not run.
-  if bind then
-    bind:set_enabled(false)
-    table.insert(keys, bind)
-  end
-end
-
 -- What there is to bind, beside M.step, M.move, M.close, M.finish and M.cancel.
 M.toggle_all = toggle_all
 
 function M.set_up()
   o.scatter = M
   take_actions()
-  watch_modifiers()
+  views.held(function() return session end, M.finish)
   hl.on("window.close", forget)
   hl.on("window.open", join)
   hl.on("workspace.active", follow)

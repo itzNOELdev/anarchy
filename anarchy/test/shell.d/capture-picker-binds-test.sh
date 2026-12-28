@@ -53,8 +53,12 @@ hl = {
   on = function(event, handler) handlers[event] = handler end,
 }
 o = setmetatable({}, { __index = function() return function() end end })
+package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
 
 dofile(os.getenv("ROOT") .. "/default/hypr/bindings/utilities.lua")
+for _, keys in ipairs({ "RETURN", "CTRL + RETURN", "TAB", "CTRL + TAB", "LEFT", "RIGHT", "UP", "DOWN" }) do
+  o.bind_in("region", keys, "anarchy-capture-region")
+end
 
 local user = bind("CTRL + TAB")
 

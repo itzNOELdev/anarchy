@@ -1,6 +1,6 @@
 -- The camera over an endless layout, which Roam draws the windows through.
 -- Super + Z shows them all at once: an arrow picks one, Enter or a click goes to
--- it, and Escape goes back. Moved by hand it stays where it is put, and the
+-- it, and Escape goes back (bindings/views.lua). Moved by hand it stays where it is put, and the
 -- windows can be used there.
 --
 -- A layout takes part with a scene: a function that is given a workspace and
@@ -93,7 +93,7 @@ local function open(free)
     return false
   end
   mapped = {
-    scene = scene, pick = scene.at, at = scene.at, free = free, keys = {}, workspace = workspace,
+    scene = scene, pick = scene.at, at = scene.at, free = free, workspace = workspace,
     no_warps = hl.get_config("cursor.no_warps"), monitor = { name = monitor.name, x = monitor.x, y = monitor.y },
   }
   -- Hyprland would send the pointer to where a window is, not where it's drawn.
@@ -102,10 +102,7 @@ local function open(free)
 end
 
 local function release_keys()
-  for _, key in ipairs(mapped.keys) do
-    key:remove()
-  end
-  mapped.keys = {}
+  require("default.hypr.views").enable("overview", false)
 end
 
 function M.close()
@@ -169,15 +166,7 @@ function M.toggle()
   if not open(false) then
     return
   end
-  local function borrow(key, action, repeating)
-    table.insert(mapped.keys, hl.bind(key, action, { repeating = repeating }))
-  end
-  for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
-    borrow(key, function() M.pick(direction) end, true)
-  end
-  borrow("RETURN", function() M.go() end)
-  borrow("ESCAPE", M.toggle)
-  borrow("mouse:272", M.go_to_pointer)
+  require("default.hypr.views").enable("overview", true)
   fit()
 end
 

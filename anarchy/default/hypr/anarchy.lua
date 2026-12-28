@@ -5,6 +5,7 @@ local tiny = require("default.hypr.tiny")
 local require_optional = require("default.hypr.require_optional")
 -- Before any binding, as it has a say in what some of them do.
 require("default.hypr.scatter").set_up()
+require("default.hypr.layout-picker").set_up()
 
 -- Use Anarchy defaults, but don't edit these directly.
 if not o.tiny() then
@@ -19,7 +20,7 @@ if _G.anarchy_default_bindings ~= false then
   require("default.hypr.bindings.input-method")
   require("default.hypr.bindings.jis")
   require("default.hypr.bindings.tiling")
-  require("default.hypr.bindings.switcher")
+  require("default.hypr.bindings.views")
   require("default.hypr.bindings.utilities")
   require("default.hypr.bindings.dictation")
   require("default.hypr.bindings.jill")

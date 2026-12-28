@@ -13,7 +13,6 @@ o.bind("SUPER + ALT + F", "Full width", hl.dsp.window.fullscreen({ mode = "maxim
 o.bind("SUPER + O", "Pop window out (float & pin)", "anarchy-hyprland-window-pop")
 o.bind("SUPER + ALT + Home", "Save window width", "anarchy-hyprland-window-width save")
 o.bind("SUPER + Home", "Restore window width", "anarchy-hyprland-window-width restore")
-require("default.hypr.layout-picker").bind()
 o.bind("XF86Display", "Cycle workspace layout", "anarchy-hyprland-workspace-layout-toggle")
 
 o.bind("SUPER + Z", "Show every window of an Atlas or a Canvas", layouts.toggle_map)
