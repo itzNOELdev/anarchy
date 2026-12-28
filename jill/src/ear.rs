@@ -395,12 +395,20 @@ fn understand(hub: &Hub, said: &str, asked: Option<u64>, over_her: bool, one_don
     Ok(true)
 }
 
+/// Dictation skips what is faint and misreads what is nearly so, as from a
+/// microphone turned down low.
+fn louder(sound: &[i16]) -> Vec<i16> {
+    let peak = f32::from(sound.iter().map(|s| s.saturating_abs()).max().unwrap_or(0).max(1));
+    let gain = (16384.0 / peak).clamp(1.0, 16.0);
+    sound.iter().map(|s| (f32::from(*s) * gain) as i16).collect()
+}
+
 /// Turns sound into text with the model the user dictates with.
 pub fn text(sound: &[i16], name: &str) -> Result<String> {
     let folder = runtime()?;
     std::fs::create_dir_all(&folder)?;
     let file = folder.join(name);
-    std::fs::write(&file, wav(sound))?;
+    std::fs::write(&file, wav(&louder(sound)))?;
     let out = Command::new("anarchy-dictation-daemon").arg("--read").arg(&file).stderr(Stdio::null()).output();
     std::fs::remove_file(&file)?;
     let out = out.context("Speech recognition didn't start")?;

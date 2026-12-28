@@ -208,7 +208,11 @@ fn plain(text: &str) -> String {
     let text = text.to_lowercase().replace('’', "'");
     let words: Vec<&str> = text
         .split(|c: char| !c.is_alphanumeric() && c != '\'')
-        .filter(|w| !w.is_empty() && !["jill", "gill", "jil", "joel", "jail", "hey", "um", "uh", "please"].contains(w))
+        .filter(|w| {
+            !w.is_empty()
+                && !w.ends_with("jill")
+                && !["jill", "gill", "jil", "joel", "jail", "hey", "um", "uh", "please"].contains(w)
+        })
         .collect();
     words.join(" ")
 }
@@ -224,7 +228,10 @@ fn thanks(said: &str) -> bool {
 pub fn named(text: &str) -> bool {
     let text = text.to_lowercase();
     let mut words = text.split(|c: char| !c.is_alphanumeric());
-    words.any(|w| ["jill", "jil", "gill", "gil", "jell", "jail", "joel", "jills", "chill"].contains(&w))
+    // Said quickly, both words are often written as one: "Hejill".
+    words.any(|w| {
+        w.ends_with("jill") || ["jil", "gill", "gil", "jell", "jail", "joel", "jills", "chill", "heygill"].contains(&w)
+    })
 }
 
 /// Whether these are her own words, back through the microphone. A stray word
@@ -327,6 +334,8 @@ mod tests {
     fn common_words_need_no_agent() {
         assert_eq!(heard("Stop!", true), Heard::Stop);
         assert_eq!(heard("Hey Jill, stop.", false), Heard::Stop);
+        assert_eq!(heard("Hejill, stop.", false), Heard::Stop);
+        assert_eq!(heard("Hejill.", false), Heard::Nothing);
         assert_eq!(heard("Hold on.", true), Heard::Wait);
         assert_eq!(heard("Go on", true), Heard::CarryOn);
         assert_eq!(heard("Thanks, Jill.", false), Heard::Bye);
@@ -342,6 +351,7 @@ mod tests {
     #[test]
     fn only_her_own_name_wakes_her() {
         assert!(named("Hey Jill.") && named("Hey, Jill, what's the time?") && named("Hey Joel, stop."));
+        assert!(named("Hejill Heil") && named("Heyjill, stop."));
         assert!(!named("Hey Joe.") && !named("Hey.") && !named(""));
     }
 

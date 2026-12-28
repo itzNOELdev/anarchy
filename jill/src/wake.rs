@@ -20,7 +20,9 @@ use std::time::{Duration, Instant};
 const MODEL: &[u8] = include_bytes!("../data/hey_jill.onnx");
 /// 80 ms.
 const STEP: usize = 1280;
-const SURE: f32 = 0.65;
+/// Low enough for a voice unlike those it was trained on: what else scores this
+/// high is turned away by the words.
+const SURE: f32 = 0.5;
 /// Goes on listening for this many steps after the room is quiet again, and
 /// starts with this many from before it stirred.
 const AFTER: usize = 15;
