@@ -29,6 +29,8 @@ These are in addition to the upstream `plugin.hyprbars` titlebar settings.
 | `endless_tag` | empty | Windows with this tag stay where they are dropped, with their titlebar off the screen as well. |
 | `card_tag` | empty | Tiled windows with this tag get a bar with the app's icon and name, without buttons. |
 | `card_height` | `24` | The height of that bar. |
+| `more_tag`, `covered_tag` | empty | Of those, the one with the first tag shows the icons and number of the ones with the second. |
+| `on_more_click` | empty | Command to run on a click on that number. |
 
 ## Following a window's own decorations
 

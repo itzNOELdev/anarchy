@@ -113,9 +113,21 @@ void CAnarchyFloatingHyprBar::onPositioningReply(const SDecorationPositioningRep
 
 std::string CAnarchyFloatingHyprBar::getDisplayName() { return "Hyprbar"; }
 
-bool CAnarchyFloatingHyprBar::inputIsValid() {
+void CAnarchyFloatingHyprBar::letPointerPass(const bool pass) {
   const auto PWINDOW = m_pWindow.lock();
-  if (m_hidden || m_card || !validMapped(PWINDOW) || !g_pAnarchyFloatingGlobalState->config.enabled->value())
+  if (!PWINDOW || pass == m_passed || (pass && !m_card))
+    return;
+  m_passed      = pass;
+  auto &noFocus = PWINDOW->m_ruleApplicator->noFocus();
+  if (pass)
+    noFocus = Desktop::Types::COverridableVar<bool>(true, Desktop::Types::PRIORITY_SET_PROP);
+  else
+    noFocus.unset(Desktop::Types::PRIORITY_SET_PROP);
+}
+
+bool CAnarchyFloatingHyprBar::inputIsValid(const bool forCard) {
+  const auto PWINDOW = m_pWindow.lock();
+  if (m_hidden || m_card != forCard || !validMapped(PWINDOW) || !g_pAnarchyFloatingGlobalState->config.enabled->value())
     return false;
 
   if (g_pSeatManager->m_seatGrab && (!PWINDOW->wlSurface() || !g_pSeatManager->m_seatGrab->accepts(PWINDOW->wlSurface()->resource())))
@@ -139,7 +151,9 @@ bool CAnarchyFloatingHyprBar::inputIsValid() {
 
   // The focused window's bar can sit under another window, and a press there
   // belongs to that window.
-  if (WINDOWATCURSOR != m_pWindow && (m_pWindow != window || WINDOWATCURSOR))
+  // The pointer passes cards by, and nothing tiled lies over a card's bar.
+  const bool ONCARD = forCard && (!WINDOWATCURSOR || !WINDOWATCURSOR->isFloating()) && PWINDOW->m_workspace && PWINDOW->m_workspace->visible();
+  if (WINDOWATCURSOR != m_pWindow && !ONCARD && (m_pWindow != window || WINDOWATCURSOR))
     return false;
 
   PHLLS foundSurface = nullptr;
@@ -169,8 +183,29 @@ void CAnarchyFloatingHyprBar::onMouseButton(Event::SCallbackInfo &info, IPointer
     return;
   }
 
-  if (!inputIsValid())
+  // Every bar hears of a press. Once one has taken it and brought its window up,
+  // another window's bar can lie under the pointer.
+  if (info.cancelled || !inputIsValid(m_card))
     return;
+
+  // A press on a card's bar brings its window up, or on the count of the windows
+  // it hides, runs the command for that.
+  if (m_card) {
+    const auto COORDS = cursorRelativeToBar();
+    const auto WIDTH  = assignedBoxGlobal().w;
+    if (m_covered || !VECINRECT(COORDS, 0, 0, WIDTH, barHeight()))
+      return;
+    info.cancelled     = true;
+    m_bCancelledDown   = true;
+    const auto COMMAND = g_pAnarchyFloatingGlobalState->config.onMoreClick->value();
+    if (COORDS.x >= WIDTH - m_moreWidth && !COMMAND.empty())
+      Config::Supplementary::executor()->spawn(COMMAND);
+    else {
+      letPointerPass(false);
+      Desktop::focusState()->fullWindowFocus(m_pWindow.lock(), Desktop::FOCUS_REASON_CLICK);
+    }
+    return;
+  }
 
   handleDownEvent(info, std::nullopt);
 }
@@ -607,6 +642,74 @@ static cairo_surface_t *matchedIcon(const std::string &file, const IconMatch::ST
   return SURFACE;
 }
 
+// Finds the app's icon again, and answers whether it is another one now.
+bool CAnarchyFloatingHyprBar::refreshIcon() {
+  const auto PWINDOW = m_pWindow.lock();
+  if (!PWINDOW)
+    return false;
+  const std::string CLASS = PWINDOW->metadata().appID();
+  const std::string ICON  = g_pAnarchyFloatingGlobalState->config.barAppIcon->value() ? anarchyAppIcon(CLASS) : "";
+  if (ICON == m_szIcon && CLASS == m_szIconClass)
+    return false;
+  m_szIcon      = ICON;
+  m_szIconClass = CLASS;
+  m_iconTexByScale.clear();
+  return true;
+}
+
+// At the end of the last card's bar: the icons of the apps behind it that have no
+// bar in sight, each app once, and how many windows they are.
+void CAnarchyFloatingHyprBar::renderMore(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a) {
+  constexpr size_t MOST_ICONS = 6;
+
+  m_moreWidth = 0;
+  const auto PWINDOW = m_pWindow.lock();
+  if (!m_more || !PWINDOW)
+    return;
+
+  int                                      count = 0;
+  std::vector<SP<Render::ITexture>>        icons;
+  std::vector<std::string>                 seen;
+  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars) {
+    const auto BAR    = weak.lock();
+    const auto HIDDEN = BAR ? BAR->m_pWindow.lock() : nullptr;
+    if (!BAR || !BAR->m_covered || !validMapped(HIDDEN) || HIDDEN->m_workspace != PWINDOW->m_workspace)
+      continue;
+    count++;
+    BAR->refreshIcon();
+    if (icons.size() >= MOST_ICONS || std::ranges::contains(seen, BAR->m_szIcon))
+      continue;
+    seen.push_back(BAR->m_szIcon);
+    if (const auto ICON = BAR->iconTexture(scale))
+      icons.push_back(ICON);
+  }
+  if (count == 0)
+    return;
+
+  const auto &CONFIG = g_pAnarchyFloatingGlobalState->config;
+  const int   SIZE   = std::round(CONFIG.barTextSize->value() * scale);
+  if (!m_moreTex || m_moreTex->m_texID == 0 || m_moreCount != count || m_moreSize != SIZE || m_bTitleColorChanged) {
+    m_moreTex   = g_pHyprRenderer->renderText(std::format("{} more", count), m_bForcedTitleColor.value_or(configColor(CONFIG.textColor->value())), SIZE, false,
+                                              CONFIG.barTextFont->value());
+    m_moreCount = count;
+    m_moreSize  = SIZE;
+  }
+  if (!m_moreTex)
+    return;
+
+  const double PADDING = CONFIG.barPadding->value() * scale;
+  const double GAP     = std::round(PADDING * 0.6);
+  double       x       = barBox.x + barBox.w - PADDING - m_moreTex->m_size.x;
+  CBox         textBox = {x, barBox.y + std::round((barBox.h - m_moreTex->m_size.y) / 2.0), m_moreTex->m_size.x, m_moreTex->m_size.y};
+  g_pHyprOpenGL->renderTexture(ctx, m_moreTex, textBox, {.a = a});
+  for (const auto &ICON : icons | std::views::reverse) {
+    x -= GAP + ICON->m_size.x;
+    CBox iconBox = {x, barBox.y + std::round((barBox.h - ICON->m_size.y) / 2.0), ICON->m_size.x, ICON->m_size.y};
+    g_pHyprOpenGL->renderTexture(ctx, ICON, iconBox, {.a = a});
+  }
+  m_moreWidth = (barBox.x + barBox.w - x + PADDING) / scale;
+}
+
 SP<Render::ITexture> CAnarchyFloatingHyprBar::iconTexture(const float scale) {
   if (m_szIcon.empty())
     return nullptr;
@@ -1021,14 +1124,7 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
   // between monitors of different scales is drawn on each, so one texture is
   // kept per scale; otherwise it shows at the other monitor's size.
   // The icon takes room from the title, so one coming or going redraws it.
-  const std::string iconClass = PWINDOW->metadata().appID();
-  const std::string icon = g_pAnarchyFloatingGlobalState->config.barAppIcon->value() ? anarchyAppIcon(iconClass) : "";
-  const bool ICONCHANGED = icon != m_szIcon || iconClass != m_szIconClass;
-  if (ICONCHANGED) {
-    m_szIcon = icon;
-    m_szIconClass = iconClass;
-    m_iconTexByScale.clear();
-  }
+  const bool ICONCHANGED = refreshIcon();
   const auto ICONTEX = iconTexture(pMonitor->m_scale);
 
   if (ENABLETITLE) {
@@ -1099,6 +1195,7 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
     }
   }
 
+  renderMore(ctx, textBox, pMonitor->m_scale, a);
   renderBarButtons(ctx, &textBox, pMonitor->m_scale, a);
 
   g_pHyprOpenGL->scissor(ctx, nullptr);
@@ -1209,6 +1306,14 @@ void CAnarchyFloatingHyprBar::updateRules() {
   m_card = !cardTag.empty() && !PWINDOW->isFloating() && PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(cardTag);
   if (m_card)
     m_hidden = m_bFollowsDecorationMode = false;
+  const auto isTagged = [&](const std::string &tag) { return m_card && !tag.empty() && PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(tag); };
+  m_more = isTagged(g_pAnarchyFloatingGlobalState->config.moreTag->value());
+  if (const bool COVERED = isTagged(g_pAnarchyFloatingGlobalState->config.coveredTag->value()); COVERED != m_covered) {
+    m_covered = COVERED;
+    for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
+      if (const auto BAR = weak.lock(); BAR && BAR->m_more)
+        BAR->damageEntire();
+  }
   if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pAnarchyFloatingGlobalState->barColorRuleIdx))
     m_bForcedBarColor = CHyprColor(
         Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pAnarchyFloatingGlobalState->barColorRuleIdx)->effect).value_or(0));
@@ -1217,6 +1322,9 @@ void CAnarchyFloatingHyprBar::updateRules() {
         CHyprColor(Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pAnarchyFloatingGlobalState->titleColorRuleIdx)->effect)
                        .value_or(0));
 
+  // Focus changes in the middle of a pointer event, and the cards with it.
+  if (g_pAnarchyFloatingGlobalState->cardsPassed)
+    letPointerPass(m_card);
   if (prevCard != m_card) {
     m_bWindowSizeChanged = true;
     m_iconTexByScale.clear();

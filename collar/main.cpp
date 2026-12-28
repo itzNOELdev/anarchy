@@ -191,6 +191,31 @@ int refreshAnarchyFloatingIcons(lua_State *L) {
   return 0;
 }
 
+static void bringCardsBack() {
+  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
+    if (const auto BAR = weak.lock())
+      BAR->letPointerPass(false);
+  g_pAnarchyFloatingGlobalState->cardsPassed = false;
+}
+
+// Of tiled windows that overlap, Hyprland gives the pointer to the one at the
+// back. Cards are therefore out of its reach while it handles a pointer event,
+// and only then, as nothing could focus them otherwise.
+static void passCards() {
+  auto &state = *g_pAnarchyFloatingGlobalState;
+  if (state.cardsPassed)
+    return;
+  auto &any = state.cardsPassed;
+  for (const auto &weak : state.bars) {
+    if (const auto BAR = weak.lock(); BAR && BAR->isCard()) {
+      BAR->letPointerPass(true);
+      any = true;
+    }
+  }
+  if (any)
+    state.cardsBack = g_pEventLoopManager->doLaterLock([] { bringCardsBack(); });
+}
+
 static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
   if (g_pAnarchyFloatingGlobalState) {
     exitAnarchyFloating();
@@ -256,6 +281,9 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
       makeShared<Config::Values::CStringValue>("plugin:hyprbars:endless_tag", "Leave windows with this tag where they are dropped, off the screen as well", "");
   state->config.cardTag =
       makeShared<Config::Values::CStringValue>("plugin:hyprbars:card_tag", "Show the app's icon and name over tiled windows with this tag", "");
+  state->config.moreTag = makeShared<Config::Values::CStringValue>("plugin:hyprbars:more_tag", "The card that counts the covered ones on its bar", "");
+  state->config.coveredTag = makeShared<Config::Values::CStringValue>("plugin:hyprbars:covered_tag", "The cards that are out of sight", "");
+  state->config.onMoreClick = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_more_click", "Command to run on a click on that count", "");
   state->config.cardHeight = makeShared<Config::Values::CIntValue>("plugin:hyprbars:card_height", "The height of the bar on those", 24);
 
   const SP<Config::Values::IValue> configValues[] = {
@@ -284,6 +312,9 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
       state->config.endlessTag,
       state->config.cardTag,
       state->config.cardHeight,
+      state->config.moreTag,
+      state->config.coveredTag,
+      state->config.onMoreClick,
       state->config.iconOnHover,
       state->config.onDoubleClick,
   };
@@ -308,6 +339,16 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
   g_pAnarchyFloatingGlobalState->listeners.preConfigReload = Event::bus()->m_events.config.preReload.listen([] { onPreConfigReload(); });
   g_pAnarchyFloatingGlobalState->listeners.configReloaded = Event::bus()->m_events.config.reloaded.listen([] { onConfigReloaded(); });
 
+  // Before any bar listens, so these run first.
+  auto &listeners         = g_pAnarchyFloatingGlobalState->listeners;
+  auto &mouse             = Event::bus()->m_events.input.mouse;
+  auto &touch             = Event::bus()->m_events.input.touch;
+  listeners.mouseMove     = mouse.move.listen([](Vector2D, Event::SCallbackInfo &) { passCards(); });
+  listeners.mouseButton   = mouse.button.listen([](IPointer::SButtonEvent, Event::SCallbackInfo &) { passCards(); });
+  listeners.mouseAxis     = mouse.axis.listen([](IPointer::SAxisEvent, Event::SCallbackInfo &) { passCards(); });
+  listeners.touchDown     = touch.down.listen([](ITouch::SDownEvent, Event::SCallbackInfo &) { passCards(); });
+  listeners.touchMotion   = touch.motion.listen([](ITouch::SMotionEvent, Event::SCallbackInfo &) { passCards(); });
+
   // add deco to existing windows
   for (auto &w : Desktop::windowState()->windows()) {
     if (!validMapped(w))
@@ -324,6 +365,7 @@ static void exitAnarchyFloating() {
     return;
 
   g_pAnarchyFloatingGlobalState->listeners = {};
+  bringCardsBack();
 
   if (g_pAnarchyFloatingGlobalState->topEdgeCursorOwner) {
     g_pAnarchyFloatingGlobalState->topEdgeCursorOwner = nullptr;

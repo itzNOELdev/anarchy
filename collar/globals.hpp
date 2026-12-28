@@ -1,5 +1,6 @@
 #pragma once
 
+#include <hyprland/src/managers/eventLoop/EventLoopManager.hpp>
 #include <map>
 
 #include <hyprland/src/plugins/PluginAPI.hpp>
@@ -51,7 +52,7 @@ struct SAnarchyFloatingGlobalState {
     SP<Config::Values::CIntValue> buttonRounding;
     SP<Config::Values::CIntValue> buttonBorderSize;
     SP<Config::Values::CBoolValue> barBlur, barTitleEnabled, barAppIcon, barPartOfWindow, barPrecedenceOverBorder, enabled, iconOnHover;
-    SP<Config::Values::CStringValue> barTextFont, barTextAlign, barButtonsAlignment, onDoubleClick, workspaceTag, endlessTag, cardTag;
+    SP<Config::Values::CStringValue> barTextFont, barTextAlign, barButtonsAlignment, onDoubleClick, workspaceTag, endlessTag, cardTag, moreTag, coveredTag, onMoreClick;
     SP<Config::Values::CIntValue> cardHeight;
   } config;
 
@@ -61,7 +62,10 @@ struct SAnarchyFloatingGlobalState {
     CHyprSignalListener windowUpdateRules;
     CHyprSignalListener preConfigReload;
     CHyprSignalListener configReloaded;
+    CHyprSignalListener mouseMove, mouseButton, mouseAxis, touchDown, touchMotion;
   } listeners;
+  UP<SEventLoopDoLaterLock> cardsBack;
+  bool cardsPassed = false;
 };
 
 inline UP<SAnarchyFloatingGlobalState> g_pAnarchyFloatingGlobalState;

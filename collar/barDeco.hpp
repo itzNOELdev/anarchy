@@ -50,6 +50,9 @@ public:
 
   void updateRules();
   void onConfigReloaded();
+  // Whether the pointer passes the window by, if it is a card.
+  void letPointerPass(const bool pass);
+  bool isCard() const { return m_card; }
   void onIconsChanged();
 
   WP<CAnarchyFloatingHyprBar> m_self;
@@ -74,9 +77,17 @@ private:
 
   bool m_bWindowSizeChanged = false;
   bool m_hidden = false;
-  // A tiled window lying behind another: its bar only says which app it is, and
-  // leaves the mouse to Hyprland.
+  // A tiled window lying behind another: its bar says which app it is, and a
+  // press on it brings the window up.
   bool m_card = false;
+  // The last card in sight, which counts the covered ones behind it.
+  bool m_more = false;
+  bool m_covered = false;
+  bool m_passed = false;
+  SP<Render::ITexture> m_moreTex;
+  int m_moreCount = 0;
+  int m_moreSize = 0;
+  double m_moreWidth = 0;
   // The no_bar rule is "csd": no bar while the window decorates itself.
   bool m_bFollowsDecorationMode = false;
   bool m_bWantsServerDecorations = false;
@@ -95,6 +106,8 @@ private:
   void renderPass(Render::CRenderContext &ctx, PHLMONITOR, float const &a);
   void renderBarTitle(const Vector2D &bufferSize, const float scale);
   SP<Render::ITexture> iconTexture(const float scale);
+  bool refreshIcon();
+  void renderMore(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a);
   float iconSize();
   Config::INTEGER barHeight() const;
   std::vector<SAnarchyFloatingHyprButton> &buttons() const;
@@ -103,7 +116,7 @@ private:
   void renderBarButtonsText(Render::CRenderContext &ctx, CBox *barBox, const float scale, const float a);
   void damageOnButtonHover();
 
-  bool inputIsValid();
+  bool inputIsValid(const bool forCard = false);
   void onMouseButton(Event::SCallbackInfo &info, IPointer::SButtonEvent e);
   void onTouchDown(Event::SCallbackInfo &info, ITouch::SDownEvent e);
   void onTouchUp(Event::SCallbackInfo &info, ITouch::SUpEvent e);
