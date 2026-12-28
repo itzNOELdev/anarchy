@@ -93,6 +93,7 @@ SettingsPage {
     }
 
     BrandingGroup {
+        keywords: qsTr("branding about text logo art")
         which: "about"
         title: qsTr("About Screen Art")
         footer: qsTr("Anarchy's About screen shows this next to your system details.")

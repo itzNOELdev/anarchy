@@ -71,6 +71,7 @@ SettingsPage {
 
     SettingsGroup {
         visible: (backend.lists.system || {}).haptics === true
+        keywords: qsTr("touchpad haptics haptic vibration")
         title: qsTr("Trackpad Click")
         SettingRow {
             label: qsTr("Click strength")

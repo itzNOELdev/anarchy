@@ -237,7 +237,7 @@ private:
                            {"path", section.isEmpty() ? page.path : page.path + " › " + section},
                            {"icon", glyph.isEmpty() ? page.icon : glyph},
                            {"iconFont", glyph.isEmpty() ? page.iconFont : textOf(object.properties.value("glyphFamily"), m_caps)},
-                           {"terms", QString()}};
+                           {"terms", textOf(object.properties.value("keywords"), m_caps)}};
     }
 
     const QString m_root;

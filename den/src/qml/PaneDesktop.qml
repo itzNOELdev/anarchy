@@ -37,6 +37,7 @@ SettingsPage {
         ToggleRow { setting: "desktop.dimInactive"; label: qsTr("Dim inactive windows") }
         ToggleRow {
             setting: "desktop.oneWindowRatio"
+            keywords: qsTr("1-window ratio aspect")
             label: qsTr("Keep a lone window from stretching")
             sublabel: qsTr("A single window on a wide screen stays a comfortable shape instead of filling it")
         }
@@ -62,6 +63,7 @@ SettingsPage {
         ToggleRow { setting: "desktop.gaps"; label: qsTr("Show gaps") }
         SliderRow {
             setting: "desktop.gapsInner"
+            keywords: qsTr("gap size")
             label: qsTr("Gap between windows")
             dimmed: backend.values["desktop.gaps"] === false || value === undefined
             to: 30

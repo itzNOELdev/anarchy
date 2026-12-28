@@ -1051,6 +1051,19 @@ private slots:
         QCOMPARE(first("capslock"), QString("keyboard#Caps Lock key"));
         QCOMPARE(first("wifi"), QString("wifi"));
         QCOMPARE(first("qqqq"), QString());
+        // The words people use for an option that its page calls something else.
+        const QList<QPair<QString, QString>> known{
+            {"install theme", "appearance/themes"}, {"remove icons", "appearance/icons"}, {"add wallpaper", "wallpaper"},
+            {"install screensaver", "lock"}, {"about text", "general/about"}, {"24-hour", "general/datetime"}, {"city", "general/datetime"},
+            {"rounded", "appearance"}, {"aspect", "desktop"}, {"crash reports", "notifications"}, {"tpm2", "security"}, {"yubikey", "security"},
+            {"autologin", "security"}, {"units", "general/region"}, {"change password", "security"}, {"default browser", "defaults"},
+            {"reset config", "general/troubleshooting"}, {"menu bar", "bar"}, {"github", "security"}};
+        for (const auto &[words, place] : known) {
+            QStringList places;
+            for (const QVariant &hit : searchFor(all, words, 3))
+                places << hit.toMap().value("target").toString().section('#', 0, 0);
+            QVERIFY2(places.contains(place), qPrintable(words + " finds " + places.join(", ")));
+        }
         // What this computer doesn't have isn't offered.
         for (const QVariant &v : all)
             QVERIFY(v.toMap().value("pane").toString() != "camera");

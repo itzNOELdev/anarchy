@@ -24,6 +24,7 @@ SettingsPage {
         ChoiceRow {
             setting: "general.timezone"
             label: qsTr("Time zone")
+            keywords: qsTr("timezone city")
             menuWidth: ui.s(260)
             options: (backend.lists.timezones || []).map(t => ({ value: t, text: t.replace(/_/g, " ") }))
         }

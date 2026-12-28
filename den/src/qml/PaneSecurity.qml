@@ -50,6 +50,7 @@ SettingsPage {
         footer: qsTr("Your login password unlocks the screen and approves changes to the system. Each of these opens a terminal to walk you through it.")
         ButtonRow {
             label: qsTr("Login password")
+            keywords: qsTr("change password")
             sublabel: qsTr("Also updates the system disk password when the drive is encrypted")
             glyph: "\u{F0306}"
             text: qsTr("Change")
@@ -75,6 +76,7 @@ SettingsPage {
         }
         SetupRow {
             label: qsTr("Security key")
+            keywords: qsTr("fido2 yubikey")
             glyph: "\u{F0306}"
             on: page.sec.fido2 === true
             setup: "fido2"
@@ -88,6 +90,7 @@ SettingsPage {
         SettingRow {
             visible: ["off", "on", "pin", "unknown"].includes(page.sec.driveUnlock)
             label: qsTr("Unlock the drive automatically")
+            keywords: qsTr("tpm tpm2 luks encryption pin startup")
             sublabel: page.sec.driveUnlock === "pin" ? qsTr("On: this computer's TPM unlocks it once you type your PIN")
                     : page.sec.driveUnlock === "on" ? qsTr("On: this computer's TPM unlocks it")
                     : page.sec.driveUnlock === "off" ? qsTr("Off: the drive asks for its password")
@@ -108,6 +111,7 @@ SettingsPage {
         SettingRow {
             id: autologin
             label: qsTr("Log in automatically")
+            keywords: qsTr("autologin automatic login passwordless startup")
             sublabel: page.sec.autologin ? qsTr("On: the computer starts to your desktop")
                                          : qsTr("Off: the login screen asks for your password")
             glyph: "\u{F05FD}"

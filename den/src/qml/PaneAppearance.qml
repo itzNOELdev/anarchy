@@ -134,6 +134,7 @@ SettingsPage {
         ChoiceRow {
             setting: "appearance.corners"
             label: qsTr("Window corners")
+            keywords: qsTr("rounded sharp round square")
             options: [
                 { value: "theme", text: qsTr("As the theme sets them") },
                 { value: "sharp", text: qsTr("Sharp") },

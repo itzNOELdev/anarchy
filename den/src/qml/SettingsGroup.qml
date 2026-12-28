@@ -7,6 +7,8 @@ ColumnLayout {
     id: group
     property string title
     property string footer
+    // Other words for the section, which only the search reads.
+    property string keywords
     property bool separated: true
     // A collapsible group's caption is a button that shows or hides its rows,
     // with `summary` beside it to say what's inside while it's closed.

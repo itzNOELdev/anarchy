@@ -8,6 +8,8 @@ Item {
     id: row
     property string label
     property string sublabel
+    // Other words for it, which only the search reads (searchindex.cpp).
+    property string keywords
     property string glyph
     property string glyphFamily: ""
     // A picture in place of the glyph, such as an app's own icon.

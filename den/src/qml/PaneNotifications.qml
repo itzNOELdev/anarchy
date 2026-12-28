@@ -69,7 +69,7 @@ SettingsPage {
     SettingsGroup {
         title: qsTr("Crashes")
         footer: qsTr("When an app crashes, Anarchy tells you and can explain why. Programs you silenced from such a notification are listed here.")
-        ToggleRow { setting: "notifications.crashReports"; label: qsTr("Tell me when an app crashes") }
+        ToggleRow { setting: "notifications.crashReports"; label: qsTr("Tell me when an app crashes"); keywords: qsTr("crash capture reports") }
         Repeater {
             model: backend.lists.crashMutes || []
             delegate: SettingRow {

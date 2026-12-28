@@ -60,6 +60,7 @@ SettingsPage {
         }
         ButtonRow {
             label: qsTr("Clock")
+            keywords: qsTr("time date sync")
             sublabel: qsTr("If the time is off, sync it with the internet again")
             text: qsTr("Fix the Time")
             onClicked: backend.act("restart.clock", [])
