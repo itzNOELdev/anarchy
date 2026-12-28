@@ -1174,25 +1174,28 @@ PanelWindow {
       else window.dock.activate(appSlot.modelData)
     }
 
-    // Trim only the side facing the running marks so the active highlight
-    // still shows around a full, square icon.
-    readonly property int markInset: Math.round(window.usualInset / 3)
-    Rectangle {
-      x: appSlot.iconX + (window.position === "left" ? appSlot.markInset : 0)
-      y: appSlot.iconY + (window.position === "top" ? appSlot.markInset : 0)
-      width: window.iconSize - (window.vertical ? appSlot.markInset : 0)
-      height: window.iconSize - (window.vertical ? 0 : appSlot.markInset)
+    // Magnify about the same edge as the icon, keeping the highlight
+    // centered inside it even at the peak of the wave.
+    Item {
+      x: appSlot.iconX
+      y: appSlot.iconY
+      width: window.iconSize
+      height: width
       scale: appSlot.iconScale
       transformOrigin: window.popOrigin
-      radius: Style.cornerRadius
-      color: Commons.Color.bar.text
-      opacity: appSlot.windows.some(function(open) { return open.toplevel.activated }) ? 0.18 : 0
       transform: Translate {
         x: window.vertical ? 0 : appSlot.displayedShift
         y: window.vertical ? appSlot.displayedShift : 0
       }
 
-      Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+      Rectangle {
+        anchors.fill: parent
+        anchors.margins: window.usualInset / 4
+        radius: Style.cornerRadius
+        color: Commons.Color.bar.text
+        opacity: appSlot.windows.some(function(open) { return open.toplevel.activated }) ? 0.18 : 0
+        Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+      }
     }
 
     WheelHandler {
@@ -1211,7 +1214,7 @@ PanelWindow {
     Text {
       readonly property var windows: appSlot.windows
       readonly property bool waiting: windows.every(function(open) { return open.minimized })
-      readonly property real past: Math.max(0, window.glassPadding / 2 - appSlot.markInset)
+      readonly property real past: Math.max(0, window.glassPadding / 2 - Math.round(window.usualInset / 3))
       readonly property real across: window.position === "top" ? window.topInset + window.acrossInset - past
         : window.position === "left" ? window.leftInset + window.acrossInset - past
         : window.acrossInset + window.iconSize + past
