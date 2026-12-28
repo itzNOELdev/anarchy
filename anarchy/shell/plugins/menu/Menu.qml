@@ -319,6 +319,10 @@ Item {
     }
   }
 
+  // A login shell sets ANARCHY_PATH to the installed Anarchy, so a shell run
+  // from anywhere else (a checkout) would be asked about in vain.
+  readonly property string ownPath: "export ANARCHY_PATH=" + Util.shellQuote(Quickshell.env("ANARCHY_PATH")) + "\n"
+
   // Each known provider is a tiny bash one-liner that enumerates a list and
   // emits one tab-delimited row per item: `label\tvalue\tcurrent`. The shell
   // turns those into menu items children of `menuId`. A `volatile` provider
@@ -419,7 +423,7 @@ Item {
     providerProc.providerKey = entry.provider
     providerProc.revision = root.providerRevision
     providerProc.collected = ""
-    providerProc.command = ["bash", "-lc", spec.script]
+    providerProc.command = ["bash", "-lc", root.ownPath + spec.script]
     providerProc.running = true
   }
 
@@ -1378,7 +1382,7 @@ Item {
       return
     }
     guardProc.collected = ""
-    guardProc.command = ["bash", "-lc", script]
+    guardProc.command = ["bash", "-lc", root.ownPath + script]
     guardProc.running = true
   }
 
