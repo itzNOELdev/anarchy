@@ -59,6 +59,7 @@
 #define GLYPH_ORBIT 0xf0ae2
 #define GLYPH_GRID 0xf070b
 #define GLYPH_ATLAS 0xf02d8
+#define GLYPH_CANVAS 0xf0701
 
 static struct wl_display *display;
 static struct wl_compositor *compositor;
@@ -377,6 +378,8 @@ static uint32_t mode_glyph(int id) {
     return GLYPH_GRID;
   if (strcmp(mode, "atlas") == 0)
     return GLYPH_ATLAS;
+  if (strcmp(mode, "canvas") == 0)
+    return GLYPH_CANVAS;
   return GLYPH_DWINDLE;
 }
 
