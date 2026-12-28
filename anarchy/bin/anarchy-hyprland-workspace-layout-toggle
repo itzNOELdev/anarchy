@@ -8,6 +8,10 @@
 notify_layout() {
   local state="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/workspace-layout-notification"
   local last id
+  # The picker shows which one was chosen.
+  if [[ -n $ON_SCREEN ]]; then
+    return
+  fi
   [[ -r $state ]] && read -r last <"$state"
   if id=$(anarchy-notification-send -u low -p -r "${last:-0}" -g "$GLYPH" "$1") && [[ $id =~ ^[0-9]+$ ]]; then
     mkdir -p "$(dirname "$state")" && printf '%s\n' "$id" >"$state"
@@ -15,12 +19,18 @@ notify_layout() {
 }
 
 TARGET=${1:-next}
+# The picker (default/hypr/layout-picker.lua) has put the layout on screen by
+# itself, and names the workspace, as another may be shown by now.
+ON_SCREEN=""
+if [[ ${2:-} == "--applied" ]]; then
+  ON_SCREEN=${3:-}
+fi
 if [[ ! $TARGET =~ ^(next|back|dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck)$ ]]; then
   echo "Usage: anarchy-hyprland-workspace-layout-toggle [back|dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck]" >&2
   exit 1
 fi
 
-ACTIVE_WORKSPACE=$(hyprctl activeworkspace -j | jq -r '.id')
+ACTIVE_WORKSPACE=${ON_SCREEN:-$(hyprctl activeworkspace -j | jq -r '.id')}
 # Named workspaces report a negative id, and Hyprland reads a leading "-" as a
 # selector relative to the current workspace: targeting one lands on workspace 1
 # and reconfigures that instead.
@@ -57,7 +67,7 @@ else
 fi
 
 # A workspace asked for the layout it has is left alone.
-if [[ $NEW_MODE == "$CURRENT_MODE" ]]; then
+if [[ $NEW_MODE == "$CURRENT_MODE" && -z $ON_SCREEN ]]; then
   exit 0
 fi
 
@@ -111,7 +121,7 @@ esac
 # Saving a mode that did not apply would leave the file naming one layout while
 # the screen shows another, and restore it at the next login.
 APPLIED=0
-if hyprctl eval "$APPLY" >/dev/null 2>&1; then
+if [[ -n $ON_SCREEN ]] || hyprctl eval "$APPLY" >/dev/null 2>&1; then
   APPLIED=1
 fi
 

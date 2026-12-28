@@ -74,7 +74,7 @@ The grid layout gives every window the same share of the screen: four windows ma
 
 In both, hold `Super` and drag a window onto another one to swap them.
 
-Pressing `Super + L` takes a single workspace to the next layout: dwindle, floating, scrolling, orbit, grid, and back to dwindle. `Super + Alt + L` goes through them the other way.
+Pressing `Super + L` shows every layout. Keep holding `Super` and go through them with `L`, the arrows or the mouse, and your windows take on each one as you pause on it. Let go of `Super` to keep it, press a layout's number or click it to choose it at once, or press `Esc` to go back to the one you had.
 
 The top bar marks the workspace you're on with its layout: three tiles for tiling, a circle for floating, a square for scrolling, a star for orbit, four squares for grid, a compass for atlas, a drop of paint for canvas, and a spade for deck. Clicking that mark cycles the layout too, and so does the display key on laptops that have one.
 

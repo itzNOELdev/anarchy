@@ -1,0 +1,197 @@
+import QtQuick
+import Quickshell.Hyprland
+import Quickshell.Wayland
+import qs.Commons
+import qs.Commons as Commons
+import qs.Ui
+
+// The layouts Super + L chooses from. Hyprland has the keys and the choice (default/hypr/layout-picker.lua) and says here what to show, so
+// this never takes the keyboard.
+Item {
+  id: root
+
+  property var shell: null
+  property var manifest: null
+
+  readonly property var layouts: ({
+    dwindle: { glyph: "\u{F2047}", name: Commons.I18n.t("dock.layoutTiling"), about: Commons.I18n.t("layoutPicker.tiling") },
+    floating: { glyph: "\u{F2049}", name: Commons.I18n.t("dock.layoutFloating"), about: Commons.I18n.t("layoutPicker.floating") },
+    scrolling: { glyph: "\u{F204B}", name: Commons.I18n.t("dock.layoutScrolling"), about: Commons.I18n.t("layoutPicker.scrolling") },
+    orbit: { glyph: "\u{F204D}", name: Commons.I18n.t("dock.layoutOrbit"), about: Commons.I18n.t("layoutPicker.orbit") },
+    grid: { glyph: "\u{F204F}", name: Commons.I18n.t("dock.layoutGrid"), about: Commons.I18n.t("layoutPicker.grid") },
+    atlas: { glyph: "\u{F2051}", name: Commons.I18n.t("dock.layoutAtlas"), about: Commons.I18n.t("layoutPicker.atlas") },
+    canvas: { glyph: "\u{F2053}", name: Commons.I18n.t("dock.layoutCanvas"), about: Commons.I18n.t("layoutPicker.canvas") },
+    deck: { glyph: "\u{F2055}", name: Commons.I18n.t("dock.layoutDeck"), about: Commons.I18n.t("layoutPicker.deck") }
+  })
+
+  property bool shown: false
+  property var modes: []
+  property int selected: 0
+  property int start: 0
+
+  function pick(index, done) {
+    Hyprland.dispatch("function() o.layout_picker.pick(" + (index + 1) + ", " + !!done + ") end")
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (!event) return
+      // A reload makes Hyprland forget the choice it was in the middle of, and
+      // nothing would ever close this again.
+      if (String(event.name) === "configreloaded") root.shown = false
+      if (String(event.name) !== "custom") return
+      var fields = String(event.data || "").split(",")
+      if (fields[0] !== "anarchy-layouts") return
+      if (fields[1] === "open") {
+        root.modes = String(fields[4]).split(";").filter(function(mode) { return !!root.layouts[mode] })
+        root.selected = Number(fields[2]) - 1
+        root.start = Number(fields[3]) - 1
+        root.shown = true
+      } else if (fields[1] === "select") root.selected = Number(fields[2]) - 1
+      else if (fields[1] === "close") root.shown = false
+    }
+  }
+
+  OverlayWindow {
+    id: overlay
+    shown: root.shown
+    shownKeyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.namespace: "anarchy-layout-picker"
+
+    // Beside the panel, a click puts back the layout there was.
+    MouseArea {
+      anchors.fill: parent
+      onClicked: Hyprland.dispatch("function() o.layout_picker.cancel() end")
+    }
+
+    Rectangle {
+      id: panel
+      anchors.centerIn: parent
+      width: grid.width + Style.space(24)
+      height: about.y + about.height + Style.space(16)
+      radius: Style.cornerRadius
+      color: Commons.Color.menu.background
+      border.width: Style.spacing.hairline
+      border.color: Commons.Color.menu.border
+      opacity: overlay.contentRevealed ? 1 : 0
+      scale: overlay.entranceScale
+
+      // The pointer chooses only once it has moved: the panel may come up
+      // under it.
+      MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        enabled: root.shown
+        property point from: Qt.point(-1, -1)
+        onEnabledChanged: from = Qt.point(-1, -1)
+
+        function at(x, y) {
+          var spot = mapToItem(grid, x, y)
+          var cell = grid.childAt(spot.x, spot.y)
+          return cell && cell.index !== undefined ? cell.index : -1
+        }
+
+        onPositionChanged: function(event) {
+          if (from.x < 0) from = Qt.point(event.x, event.y)
+          if (Math.abs(event.x - from.x) + Math.abs(event.y - from.y) < 6) return
+          var index = at(event.x, event.y)
+          if (index >= 0 && index !== root.selected) root.pick(index, false)
+        }
+        onClicked: function(event) {
+          var index = at(event.x, event.y)
+          if (index >= 0) root.pick(index, true)
+        }
+      }
+
+      Grid {
+        id: grid
+        x: Style.space(12)
+        y: Style.space(12)
+        columns: 5
+        spacing: Style.space(6)
+
+        Repeater {
+          model: root.modes
+
+          Rectangle {
+            id: cell
+            required property string modelData
+            required property int index
+            readonly property bool chosen: index === root.selected
+
+            width: Style.space(96)
+            height: Style.space(88)
+            radius: Math.min(Style.cornerRadius, Style.space(8))
+            color: chosen ? Commons.Color.menu.selectedBackground : "transparent"
+            border.width: chosen ? Style.spacing.hairline : 0
+            border.color: Commons.Color.accent
+            Behavior on color { ColorAnimation { duration: Style.duration(100) } }
+
+            Text {
+              x: Style.spacing.sm
+              y: Style.spacing.xs
+              textFormat: Text.PlainText
+              text: cell.index < 9 ? cell.index + 1 : 0
+              color: Commons.Color.menu.text
+              opacity: 0.5
+              font.family: Style.font.family
+              font.pixelSize: Style.font.caption
+            }
+
+            // The layout there was before, for finding the way back.
+            Rectangle {
+              visible: cell.index === root.start
+              anchors.right: parent.right
+              anchors.rightMargin: Style.space(8)
+              y: Style.space(8)
+              width: Style.space(5)
+              height: width
+              radius: width / 2
+              color: Commons.Color.menu.text
+            }
+
+            OpticalGlyph {
+              anchors.horizontalCenter: parent.horizontalCenter
+              y: Style.space(18)
+              width: Style.space(34)
+              height: width
+              paintedSize: width
+              fontFamily: "anarchy"
+              fontSize: width
+              text: root.layouts[cell.modelData].glyph
+              color: cell.chosen ? Commons.Color.menu.selectedText : Commons.Color.menu.text
+            }
+
+            Text {
+              anchors.horizontalCenter: parent.horizontalCenter
+              anchors.bottom: parent.bottom
+              anchors.bottomMargin: Style.space(10)
+              textFormat: Text.PlainText
+              text: root.layouts[cell.modelData].name
+              color: cell.chosen ? Commons.Color.menu.selectedText : Commons.Color.menu.text
+              font.family: Style.font.family
+              font.pixelSize: Style.font.bodySmall
+              font.bold: cell.chosen
+            }
+          }
+        }
+      }
+
+      Text {
+        id: about
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: grid.y + grid.height + Style.space(14)
+        width: grid.width
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
+        textFormat: Text.PlainText
+        text: root.modes[root.selected] ? root.layouts[root.modes[root.selected]].about : ""
+        color: Commons.Color.menu.text
+        font.family: Style.font.family
+        font.pixelSize: Style.font.body
+      }
+    }
+  }
+}

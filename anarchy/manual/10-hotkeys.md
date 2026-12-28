@@ -77,8 +77,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 
 | Hotkey | Function |
 | --- | --- |
-| `Super + L` | Cycle through the dwindle, floating, scrolling, orbit, and grid layouts |
-| `Super + Alt + L` | Cycle through the layouts in reverse |
+| `Super + L` | Choose the workspace's layout: `L`, the arrows, a number or the mouse, then let go of `Super`; `Esc` goes back |
 
 ### Workspaces
 

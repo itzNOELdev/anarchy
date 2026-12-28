@@ -152,6 +152,18 @@ toggle_back dwindle
 [[ ! -e $layout_file ]] || fail "a named layout that is the default is followed, not saved" "saved: $(cat "$layout_file")"
 pass "a named layout is set directly"
 
+# The picker has already applied the layout, so Hyprland may report it as the
+# current one, and by now another workspace may be shown.
+: >"$log_file"
+env HYPRCTL_WS_ID=7 HYPRCTL_TILED_LAYOUT=grid HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" HYPRCTL_LOG="$log_file" \
+  NOTIFICATION_LOG="$notification_log" PATH="$stub_dir:$ROOT/bin:$PATH" "$ROOT/bin/anarchy-hyprland-workspace-layout-toggle" grid --applied 3
+[[ $(saved_mode) == "grid" ]] || fail "a layout the picker applied is saved for its workspace" "saved: $(cat "$layout_file")"
+if grep -q "eval o.workspace_mode" "$log_file"; then
+  fail "a layout the picker applied is not applied again" "$(cat "$log_file")"
+fi
+rm -f "$layout_file"
+pass "a layout the picker applied is saved for its workspace"
+
 # Cycling onto the default forgets the workspace's own layout, so it follows a
 # later change of the default too; any other layout is saved as its own.
 printf 'o.workspace_mode({ default = "floating" })\n' >"${layout_file%/*}/default.lua"

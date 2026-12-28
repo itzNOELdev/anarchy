@@ -78,6 +78,12 @@ local function floats(mode)
   return mode == "floating" or mode == "canvas"
 end
 
+-- The layout a workspace shows, as anarchy-hyprland-workspace-layout-toggle
+-- names it.
+function M.mode_of(workspace)
+  return modes[tostring(workspace.id)] or default_mode or (workspace.tiled_layout or "dwindle"):gsub("^lua:", "")
+end
+
 -- Special workspaces, such as the scratchpad, and named ones, which report a
 -- negative id, keep whatever state a window arrived with.
 local function floating_workspace(id)

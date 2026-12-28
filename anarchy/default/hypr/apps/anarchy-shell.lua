@@ -14,7 +14,7 @@ hl.layer_rule({ match = { namespace = "anarchy-scatter" }, no_anim = true, anima
 -- Overlays fade in and out, never slide. They unmap the moment they close, so
 -- the keyboard is free at once and Hyprland fades their last frame; the shell
 -- only grows the card in (shell/Ui/OverlayWindow.qml).
-hl.layer_rule({ match = { namespace = "^(anarchy-menu|anarchy-image-selector|anarchy-emojis|anarchy-clipboard|anarchy-osd|anarchy-reminders|anarchy-network-qr|anarchy-dock-apps|anarchy-jill)$" }, animation = "fade" })
+hl.layer_rule({ match = { namespace = "^(anarchy-menu|anarchy-image-selector|anarchy-emojis|anarchy-clipboard|anarchy-osd|anarchy-reminders|anarchy-network-qr|anarchy-dock-apps|anarchy-jill|anarchy-layout-picker)$" }, animation = "fade" })
 
 -- A boot intro hands the desktop between Pelt's video layer and the shell's
 -- background layer. The media fades itself, so a compositor fade on either
