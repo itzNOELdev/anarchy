@@ -115,7 +115,7 @@ std::string CAnarchyFloatingHyprBar::getDisplayName() { return "Hyprbar"; }
 
 void CAnarchyFloatingHyprBar::letPointerPass(const bool pass) {
   const auto PWINDOW = m_pWindow.lock();
-  if (!PWINDOW || pass == m_passed || (pass && !m_card))
+  if (!PWINDOW || pass == m_passed || (pass && !m_behind))
     return;
   m_passed      = pass;
   auto &noFocus = PWINDOW->m_ruleApplicator->noFocus();
@@ -176,7 +176,7 @@ bool CAnarchyFloatingHyprBar::inputIsValid(const bool forCard) {
 }
 
 void CAnarchyFloatingHyprBar::onMouseButton(Event::SCallbackInfo &info, IPointer::SButtonEvent e) {
-  if (e.button != BTN_LEFT)
+  if (e.button != BTN_LEFT && !(e.button == BTN_MIDDLE && m_tab))
     return;
 
   if (e.state != WL_POINTER_BUTTON_STATE_PRESSED) {
@@ -200,6 +200,28 @@ void CAnarchyFloatingHyprBar::onMouseButton(Event::SCallbackInfo &info, IPointer
       return;
     info.cancelled     = true;
     m_bCancelledDown   = true;
+    // Every tab's window has the same bar in the same spot, so whichever hears
+    // of the press first answers for all of them. The middle button closes one.
+    if (auto shown = tabs(); !shown.empty()) {
+      const auto FRONT = std::ranges::find_if(shown, [](const auto &bar) { return !bar->m_behind; });
+      const auto BAR   = FRONT == shown.end() ? m_self.lock() : *FRONT;
+      std::vector<SP<CAnarchyFloatingHyprBar>> hidden;
+      BAR->fitTabs(shown, hidden);
+      const auto ROOM = WIDTH - (hidden.empty() ? 0 : BAR->m_moreWidth);
+      if (COORDS.x >= ROOM) {
+        if (const auto MORE = g_pAnarchyFloatingGlobalState->config.onMoreClick->value(); !MORE.empty() && e.button == BTN_LEFT)
+          Config::Supplementary::executor()->spawn(MORE);
+        return;
+      }
+      const auto TAB = shown[std::clamp<size_t>(COORDS.x * shown.size() / ROOM, 0, shown.size() - 1)];
+      if (e.button == BTN_MIDDLE)
+        (void)Config::Actions::closeWindow(TAB->m_pWindow.lock());
+      else {
+        TAB->letPointerPass(false);
+        Desktop::focusState()->fullWindowFocus(TAB->m_pWindow.lock(), Desktop::FOCUS_REASON_CLICK);
+      }
+      return;
+    }
     const auto COMMAND = g_pAnarchyFloatingGlobalState->config.onMoreClick->value();
     if (COORDS.x >= WIDTH - m_moreWidth && !COMMAND.empty())
       Config::Supplementary::executor()->spawn(COMMAND);
@@ -660,25 +682,131 @@ bool CAnarchyFloatingHyprBar::refreshIcon() {
   return true;
 }
 
-// At the end of the last card's bar: the icons of the apps behind it that have no
-// bar in sight, each app once, and how many windows they are.
-void CAnarchyFloatingHyprBar::renderMore(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a) {
+// The app's name is steadier than a window title, which for a web app is often
+// just its domain or the page it is on. Windows no launcher claims keep theirs.
+std::string CAnarchyFloatingHyprBar::appName() {
+  const auto  PWINDOW = m_pWindow.lock();
+  std::string name    = PWINDOW ? anarchyAppName(PWINDOW->metadata().appID()) : "";
+  return name.empty() && PWINDOW ? PWINDOW->metadata().title() : name;
+}
+
+std::vector<SP<CAnarchyFloatingHyprBar>> CAnarchyFloatingHyprBar::tabs() {
+  std::vector<SP<CAnarchyFloatingHyprBar>> found;
+  if (!m_tab)
+    return found;
+  const auto SELF = reinterpret_cast<uintptr_t>(m_pWindow.get());
+  for (const auto &[place, windows] : g_pAnarchyFloatingGlobalState->tabs) {
+    if (!std::ranges::contains(windows, SELF))
+      continue;
+    for (const auto WINDOW : windows)
+      for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
+        if (const auto BAR = weak.lock(); BAR && reinterpret_cast<uintptr_t>(BAR->m_pWindow.get()) == WINDOW && validMapped(BAR->m_pWindow))
+          found.push_back(BAR);
+    break;
+  }
+  return found;
+}
+
+// The first few stay put, so a tab is where it was. The one in use takes the last
+// spot if it isn't among them.
+void CAnarchyFloatingHyprBar::fitTabs(std::vector<SP<CAnarchyFloatingHyprBar>> &shown, std::vector<SP<CAnarchyFloatingHyprBar>> &hidden) {
+  constexpr size_t MOST_TABS = 4;
+  if (shown.size() <= MOST_TABS)
+    return;
+  const auto SELF = std::ranges::find_if(shown, [this](const auto &bar) { return bar.get() == this; });
+  if (SELF != shown.end() && SELF - shown.begin() >= static_cast<ptrdiff_t>(MOST_TABS))
+    std::rotate(shown.begin() + MOST_TABS - 1, SELF, SELF + 1);
+  hidden.assign(shown.begin() + MOST_TABS, shown.end());
+  shown.resize(MOST_TABS);
+}
+
+// A tab for each window that shares this one's place, all as wide, with this
+// one's raised, and a count of those there is no room for. Two of the same app
+// go by their titles instead of its name.
+void CAnarchyFloatingHyprBar::renderTabs(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a) {
+  auto TABS = tabs();
+  if (TABS.empty())
+    return;
+  std::vector<SP<CAnarchyFloatingHyprBar>> hidden;
+  fitTabs(TABS, hidden);
+  renderMore(ctx, hidden, barBox, scale, a);
+
+  const auto  &CONFIG  = g_pAnarchyFloatingGlobalState->config;
+  const auto   COLOR   = m_bForcedTitleColor.value_or(configColor(CONFIG.textColor->value()));
+  const int    SIZE    = std::round(CONFIG.barTextSize->value() * scale);
+  const double PADDING = std::round(CONFIG.barPadding->value() * scale);
+  const double WIDTH   = (barBox.w - m_moreWidth * scale) / TABS.size();
+  const double INSET   = std::round(3 * scale);
+  // A window still growing open has no room for them yet, and Hyprland aborts on
+  // a box less than nothing wide.
+  if (WIDTH < std::max(PADDING, INSET) * 2 + 1 || barBox.h <= INSET * 2)
+    return;
+
+  std::map<std::string, int> count;
+  for (const auto &TAB : TABS)
+    count[TAB->appName()]++;
+  if (m_bTitleColorChanged || m_tabTex.size() > TABS.size() * 4)
+    m_tabTex.clear();
+
+  for (size_t i = 0; i < TABS.size(); i++) {
+    const auto &TAB    = TABS[i];
+    const bool  MINE   = TAB.get() == this;
+    const float ALPHA  = MINE ? a : a * 0.6F;
+    const CBox  CELL   = {std::round(barBox.x + i * WIDTH), barBox.y, std::round(WIDTH), barBox.h};
+    if (MINE) {
+      auto raised = COLOR;
+      raised.a    = 0.14F * a;
+      g_pHyprOpenGL->renderRect(ctx, CBox{CELL.x + INSET, CELL.y + INSET, CELL.w - 2 * INSET, CELL.h - 2 * INSET}, raised, {.round = static_cast<int>(std::round(5 * scale))});
+    }
+
+    double x = CELL.x + PADDING;
+    TAB->refreshIcon();
+    if (const auto ICON = TAB->iconTexture(scale); ICON && ICON->m_size.x + PADDING < CELL.w) {
+      CBox iconBox = {x, CELL.y + std::round((CELL.h - ICON->m_size.y) / 2.0), ICON->m_size.x, ICON->m_size.y};
+      g_pHyprOpenGL->renderTexture(ctx, ICON, iconBox, {.a = ALPHA});
+      x += ICON->m_size.x + std::round(PADDING * 0.6);
+    }
+
+    std::string name = TAB->appName();
+    if (count[name] > 1)
+      name = TAB->m_pWindow->metadata().title();
+    const int ROOM = CELL.x + CELL.w - PADDING - x;
+    if (name.empty() || ROOM < 2 * SIZE)
+      continue;
+    auto &tex = m_tabTex[std::format("{} {} {}", ROOM, SIZE, name)];
+    if (!tex || tex->m_texID == 0)
+      tex = g_pHyprRenderer->renderText(name, COLOR, SIZE, false, CONFIG.barTextFont->value(), ROOM);
+    if (!tex)
+      continue;
+    CBox textBox = {x, CELL.y + std::round((CELL.h - tex->m_size.y) / 2.0), tex->m_size.x, tex->m_size.y};
+    g_pHyprOpenGL->renderTexture(ctx, tex, textBox, {.a = ALPHA});
+  }
+}
+
+// The cards behind the last one in sight.
+std::vector<SP<CAnarchyFloatingHyprBar>> CAnarchyFloatingHyprBar::coveredCards() {
+  std::vector<SP<CAnarchyFloatingHyprBar>> covered;
+  const auto PWINDOW = m_pWindow.lock();
+  if (!m_more || !PWINDOW)
+    return covered;
+  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars) {
+    const auto BAR = weak.lock();
+    if (BAR && BAR->m_covered && validMapped(BAR->m_pWindow) && BAR->m_pWindow->m_workspace == PWINDOW->m_workspace)
+      covered.push_back(BAR);
+  }
+  return covered;
+}
+
+// At the end of the bar: the icons of the apps with no bar or tab in sight, each
+// app once, and how many windows they are.
+void CAnarchyFloatingHyprBar::renderMore(Render::CRenderContext &ctx, const std::vector<SP<CAnarchyFloatingHyprBar>> &hidden, const CBox &barBox, const float scale, const float a) {
   constexpr size_t MOST_ICONS = 6;
 
   m_moreWidth = 0;
-  const auto PWINDOW = m_pWindow.lock();
-  if (!m_more || !PWINDOW)
-    return;
-
-  int                                      count = 0;
+  const int                                count = hidden.size();
   std::vector<SP<Render::ITexture>>        icons;
   std::vector<std::string>                 seen;
-  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars) {
-    const auto BAR    = weak.lock();
-    const auto HIDDEN = BAR ? BAR->m_pWindow.lock() : nullptr;
-    if (!BAR || !BAR->m_covered || !validMapped(HIDDEN) || HIDDEN->m_workspace != PWINDOW->m_workspace)
-      continue;
-    count++;
+  for (const auto &BAR : hidden) {
     BAR->refreshIcon();
     if (icons.size() >= MOST_ICONS || std::ranges::contains(seen, BAR->m_szIcon))
       continue;
@@ -1131,11 +1259,7 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
   const auto ICONTEX = iconTexture(pMonitor->m_scale);
 
   if (ENABLETITLE) {
-    // The app's name is steadier than a window title, which for a web app is often
-    // just its domain or the page it is on. Windows no launcher claims keep theirs.
-    std::string title = anarchyAppName(PWINDOW->metadata().appID());
-    if (title.empty())
-      title = PWINDOW->metadata().title();
+    const std::string title = appName();
     if (m_szLastTitle != title || m_bWindowSizeChanged || m_bTitleColorChanged || ICONCHANGED)
       m_titleTexByScale.clear();
     m_szLastTitle = title;
@@ -1160,8 +1284,11 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
   }
 
   CBox textBox = {titleBarBox.x, titleBarBox.y, BARBUF.x, BARBUF.y};
+  const bool SHOWTABS = !tabs().empty();
   const bool SHOWTITLE = ENABLETITLE && m_pTextTex;
-  if (SHOWTITLE || ICONTEX) {
+  if (SHOWTABS)
+    renderTabs(ctx, textBox, pMonitor->m_scale, a);
+  else if (SHOWTITLE || ICONTEX) {
     const auto BARPADDING = g_pAnarchyFloatingGlobalState->config.barPadding->value();
     const auto BARBUTTONPADDING = g_pAnarchyFloatingGlobalState->config.barButtonPadding->value();
     const auto ALIGN = g_pAnarchyFloatingGlobalState->config.barTextAlign->value();
@@ -1198,7 +1325,8 @@ void CAnarchyFloatingHyprBar::renderPass(Render::CRenderContext &ctx, PHLMONITOR
     }
   }
 
-  renderMore(ctx, textBox, pMonitor->m_scale, a);
+  if (!SHOWTABS)
+    renderMore(ctx, coveredCards(), textBox, pMonitor->m_scale, a);
   renderBarButtons(ctx, &textBox, pMonitor->m_scale, a);
 
   g_pHyprOpenGL->scissor(ctx, nullptr);
@@ -1306,7 +1434,11 @@ void CAnarchyFloatingHyprBar::updateRules() {
   if (!workspaceTag.empty())
     m_hidden = m_hidden || !PWINDOW->isFloating() || !PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(workspaceTag);
   const auto cardTag = g_pAnarchyFloatingGlobalState->config.cardTag->value();
-  m_card = !cardTag.empty() && !PWINDOW->isFloating() && PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(cardTag);
+  const auto tabTag = g_pAnarchyFloatingGlobalState->config.tabTag->value();
+  const auto tiledWith = [&](const std::string &tag) { return !tag.empty() && !PWINDOW->isFloating() && PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(tag); };
+  m_behind = tiledWith(cardTag);
+  m_tab = tiledWith(tabTag);
+  m_card = m_behind || m_tab;
   if (m_card)
     m_hidden = m_bFollowsDecorationMode = false;
   const auto isTagged = [&](const std::string &tag) { return m_card && !tag.empty() && PWINDOW->m_ruleApplicator->m_tagKeeper.isTagged(tag); };
@@ -1327,7 +1459,7 @@ void CAnarchyFloatingHyprBar::updateRules() {
 
   // Focus changes in the middle of a pointer event, and the cards with it.
   if (g_pAnarchyFloatingGlobalState->cardsPassed)
-    letPointerPass(m_card);
+    letPointerPass(m_behind);
   if (prevCard != m_card) {
     m_bWindowSizeChanged = true;
     m_iconTexByScale.clear();

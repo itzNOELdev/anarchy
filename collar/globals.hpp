@@ -35,6 +35,9 @@ struct SAnarchyFloatingGlobalState {
   std::vector<SAnarchyFloatingHyprButton> prevButtons;
   bool buttonsTouched = false;
   std::vector<WP<CAnarchyFloatingHyprBar>> bars;
+  // The windows that share a place, in the order of their tabs, by the name the
+  // layout gave the place.
+  std::map<std::string, std::vector<uintptr_t>> tabs;
   uint32_t nobarRuleIdx = 0;
   uint32_t barColorRuleIdx = 0;
   uint32_t titleColorRuleIdx = 0;
@@ -52,7 +55,7 @@ struct SAnarchyFloatingGlobalState {
     SP<Config::Values::CIntValue> buttonRounding;
     SP<Config::Values::CIntValue> buttonBorderSize;
     SP<Config::Values::CBoolValue> barBlur, barTitleEnabled, barAppIcon, barPartOfWindow, barPrecedenceOverBorder, enabled, iconOnHover;
-    SP<Config::Values::CStringValue> barTextFont, barTextAlign, barButtonsAlignment, onDoubleClick, workspaceTag, endlessTag, cardTag, moreTag, coveredTag, onMoreClick;
+    SP<Config::Values::CStringValue> barTextFont, barTextAlign, barButtonsAlignment, onDoubleClick, workspaceTag, endlessTag, cardTag, moreTag, coveredTag, tabTag, onMoreClick;
     SP<Config::Values::CIntValue> cardHeight;
   } config;
 

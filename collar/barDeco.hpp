@@ -52,7 +52,7 @@ public:
   void onConfigReloaded();
   // Whether the pointer passes the window by, if it is a card.
   void letPointerPass(const bool pass);
-  bool isCard() const { return m_card; }
+  bool isBehind() const { return m_behind; }
   void onIconsChanged();
 
   WP<CAnarchyFloatingHyprBar> m_self;
@@ -80,6 +80,12 @@ private:
   // A tiled window lying behind another: its bar says which app it is, and a
   // press on it brings the window up.
   bool m_card = false;
+  // It lies under another, so the pointer has to pass it by.
+  bool m_behind = false;
+  // It shares its place with others, and its bar shows a tab for each.
+  bool m_tab = false;
+  // Names on the tabs, by what they say and the room they had.
+  std::map<std::string, SP<Render::ITexture>> m_tabTex;
   // The last card in sight, which counts the covered ones behind it.
   bool m_more = false;
   bool m_covered = false;
@@ -107,7 +113,13 @@ private:
   void renderBarTitle(const Vector2D &bufferSize, const float scale);
   SP<Render::ITexture> iconTexture(const float scale);
   bool refreshIcon();
-  void renderMore(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a);
+  std::vector<SP<CAnarchyFloatingHyprBar>> coveredCards();
+  void renderMore(Render::CRenderContext &ctx, const std::vector<SP<CAnarchyFloatingHyprBar>> &hidden, const CBox &barBox, const float scale, const float a);
+  std::vector<SP<CAnarchyFloatingHyprBar>> tabs();
+  // Moves the ones there is no room for out of the first list into the second.
+  void fitTabs(std::vector<SP<CAnarchyFloatingHyprBar>> &shown, std::vector<SP<CAnarchyFloatingHyprBar>> &hidden);
+  void renderTabs(Render::CRenderContext &ctx, const CBox &barBox, const float scale, const float a);
+  std::string appName();
   float iconSize();
   Config::INTEGER barHeight() const;
   std::vector<SAnarchyFloatingHyprButton> &buttons() const;

@@ -191,6 +191,33 @@ int refreshAnarchyFloatingIcons(lua_State *L) {
   return 0;
 }
 
+// set_tabs(place, { address, ... }): the windows that share a place, in order.
+int setAnarchyFloatingTabs(lua_State *L) {
+  if (!g_pAnarchyFloatingGlobalState)
+    return 0;
+  if (lua_type(L, 1) != LUA_TSTRING || !lua_istable(L, 2))
+    return Config::Lua::Bindings::Internal::configError(L, "set_tabs: expected a name and a table of window addresses");
+
+  std::vector<uintptr_t> windows;
+  for (lua_Integer i = 1;; i++) {
+    lua_rawgeti(L, 2, i);
+    Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
+    if (lua_type(L, -1) != LUA_TSTRING)
+      break;
+    windows.push_back(std::strtoull(lua_tostring(L, -1), nullptr, 16));
+  }
+  const std::string PLACE = lua_tostring(L, 1);
+  if (windows.empty())
+    g_pAnarchyFloatingGlobalState->tabs.erase(PLACE);
+  else
+    g_pAnarchyFloatingGlobalState->tabs[PLACE] = std::move(windows);
+
+  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
+    if (const auto BAR = weak.lock())
+      BAR->damageEntire();
+  return 0;
+}
+
 static void bringCardsBack() {
   for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
     if (const auto BAR = weak.lock())
@@ -207,7 +234,7 @@ static void passCards() {
     return;
   auto &any = state.cardsPassed;
   for (const auto &weak : state.bars) {
-    if (const auto BAR = weak.lock(); BAR && BAR->isCard()) {
+    if (const auto BAR = weak.lock(); BAR && BAR->isBehind()) {
       BAR->letPointerPass(true);
       any = true;
     }
@@ -283,6 +310,7 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
       makeShared<Config::Values::CStringValue>("plugin:hyprbars:card_tag", "Show the app's icon and name over tiled windows with this tag", "");
   state->config.moreTag = makeShared<Config::Values::CStringValue>("plugin:hyprbars:more_tag", "The card that counts the covered ones on its bar", "");
   state->config.coveredTag = makeShared<Config::Values::CStringValue>("plugin:hyprbars:covered_tag", "The cards that are out of sight", "");
+  state->config.tabTag = makeShared<Config::Values::CStringValue>("plugin:hyprbars:tab_tag", "The tiled windows whose bar shows a tab for each that shares their place", "");
   state->config.onMoreClick = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_more_click", "Command to run on a click on that count", "");
   state->config.cardHeight = makeShared<Config::Values::CIntValue>("plugin:hyprbars:card_height", "The height of the bar on those", 24);
 
@@ -314,6 +342,7 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
       state->config.cardHeight,
       state->config.moreTag,
       state->config.coveredTag,
+      state->config.tabTag,
       state->config.onMoreClick,
       state->config.iconOnHover,
       state->config.onDoubleClick,
@@ -328,6 +357,9 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
     throw std::runtime_error("[hb] Failed to register hyprbars.add_button");
   if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "refresh_icons", ::refreshAnarchyFloatingIcons))
     throw std::runtime_error("[hb] Failed to register hyprbars.refresh_icons");
+
+  if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "set_tabs", ::setAnarchyFloatingTabs))
+    throw std::runtime_error("[hb] Failed to register hyprbars.set_tabs");
 
   g_pAnarchyFloatingGlobalState = std::move(state);
   g_pAnarchyFloatingGlobalState->nobarRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:no_bar");
