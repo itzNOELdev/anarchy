@@ -15,7 +15,9 @@ Item {
     readonly property int knobSize: Math.max(6, Math.round(trackHeight * 0.72))
     readonly property int knobInset: Math.max(1, Math.round((trackHeight - knobSize) / 2))
 
-    implicitWidth: trackWidth + ui.s(12)
+    // The ring reaches past the sides, so the box itself lines up with the
+    // buttons and lists of the rows around it.
+    implicitWidth: trackWidth
     implicitHeight: trackHeight + ui.s(12)
     activeFocusOnTab: interactive
     Keys.onSpacePressed: if (interactive) root.toggled()
@@ -24,6 +26,8 @@ Item {
     // The hover ring the shell draws around a control under the pointer.
     Rectangle {
         anchors.fill: parent
+        anchors.leftMargin: -ui.s(6)
+        anchors.rightMargin: -ui.s(6)
         visible: root.interactive && root.hot
         color: "transparent"
         radius: theme.radius

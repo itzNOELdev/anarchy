@@ -231,6 +231,7 @@ ScrollView {
             }
             Spinner { running: page.heroSetting.length > 0 && backend.busy.indexOf(page.heroSetting) >= 0 }
             DenToggle {
+                Layout.rightMargin: ui.s(10)
                 visible: page.heroSetting.length > 0
                 checked: !!backend.values[page.heroSetting]
                 interactive: backend.values[page.heroSetting] !== undefined
