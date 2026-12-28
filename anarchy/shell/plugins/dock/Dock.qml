@@ -551,7 +551,7 @@ Item {
   property int modeProcGeneration: 0
 
   function isFloating(workspaceId) {
-    return root.modes[workspaceId] === "floating"
+    return root.modes[workspaceId] === "floating" || root.modes[workspaceId] === "canvas"
   }
 
   function readMode(workspaceId) {

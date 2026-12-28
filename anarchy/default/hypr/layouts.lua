@@ -14,6 +14,8 @@
 -- dividers are therefore followed here, from where the pointer took hold.
 
 local atlas = require("default.hypr.atlas")
+local camera = require("default.hypr.camera")
+local canvas = require("default.hypr.canvas")
 local paths = require("default.hypr.paths")
 
 local M = {}
@@ -574,7 +576,7 @@ end
 function M.focus(direction)
   local native = hl.dsp.focus({ direction = direction })
   return action(function()
-    if not atlas.focus(direction) then
+    if not (camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.focus(%q)", direction))
@@ -583,15 +585,15 @@ end
 function M.swap(direction)
   local native = hl.dsp.window.swap({ direction = direction })
   return action(function()
-    if not atlas.move(direction) then
+    if not (atlas.move(direction) or canvas.move(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.swap(%q)", direction))
 end
 
--- Super + Z: every window of an Atlas at once.
-M.toggle_map = action(atlas.toggle_map, "o.layouts.toggle_map")
-M.camera_taken, M.camera_clicked, M.camera_let_go = atlas.camera_taken, atlas.camera_clicked, atlas.camera_let_go
+-- Super + Z: every window of an Atlas or a Canvas at once.
+M.toggle_map = action(camera.toggle, "o.layouts.toggle_map")
+M.camera_taken, M.camera_clicked, M.camera_let_go = camera.taken, camera.clicked, camera.let_go
 
 -- Super + J: the split in Tiling, and the center in Orbit. The window there
 -- already trades back with the one it took the place of.

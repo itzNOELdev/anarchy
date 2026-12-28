@@ -17,7 +17,7 @@ o.bind("SUPER + L", "Cycle workspace layout", "anarchy-hyprland-workspace-layout
 o.bind("SUPER + ALT + L", "Cycle workspace layout back", "anarchy-hyprland-workspace-layout-toggle back")
 o.bind("XF86Display", "Cycle workspace layout", "anarchy-hyprland-workspace-layout-toggle")
 
-o.bind("SUPER + Z", "Show every window of an Atlas", layouts.toggle_map)
+o.bind("SUPER + Z", "Show every window of an Atlas or a Canvas", layouts.toggle_map)
 
 o.bind("SUPER + LEFT", "Focus on left window", layouts.focus("l"))
 o.bind("SUPER + RIGHT", "Focus on right window", layouts.focus("r"))

@@ -25,5 +25,5 @@ hl.gesture({ fingers = 4, direction = "down", action = "fullscreen" })
 -- step to the next window. A layout taken off the list has the swipes above
 -- again. Without Roam, which moves the camera, they apply everywhere.
 if hl.plugin and hl.plugin.roam then
-  hl.plugin.roam.own_gestures("atlas")
+  hl.plugin.roam.own_gestures("atlas", "canvas")
 end

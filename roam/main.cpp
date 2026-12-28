@@ -1,7 +1,7 @@
-// A camera over the windows of an Atlas, which zooms out and moves about. Only
-// the drawing changes: the windows keep their size and place, and the pointer is
-// told where on them it is. anarchy/default/hypr/atlas.lua knows the layout, and
-// moves the camera for the keyboard; the touchpad and mouse move it from here.
+// A camera over the windows of an Atlas or a Canvas, which zooms out and moves
+// about. Only the drawing changes: the windows keep their size and place, and the
+// pointer is told where on them it is. anarchy/default/hypr/camera.lua moves the
+// camera for the keyboard; the touchpad and mouse move it from here.
 
 #include <any>
 #include <chrono>
@@ -62,6 +62,11 @@ namespace {
   constexpr double SCROLL_SPEED = 1.5;
   // How far four fingers go before it counts.
   constexpr double STEP = 60;
+  // How long a flick carries on for, and the pause that ends it, in milliseconds.
+  constexpr double COAST = 160, COASTING = 450;
+  constexpr uint32_t PAUSE = 60;
+  // The fastest a flick counts for, in pixels a millisecond.
+  constexpr double FASTEST = 5;
   constexpr uint32_t SUPER = 64, CTRL = 4;
 
   HANDLE plugin = nullptr;
@@ -74,6 +79,14 @@ namespace {
   // The fingers of the swipe that is the camera's, and how far they have gone.
   uint32_t swiping = 0;
   Vector2D swiped;
+  // How fast a hand is moving the camera, in pixels a millisecond.
+  Vector2D speed;
+  uint32_t lastMove = 0;
+  bool scrolling = false;
+  // The workspaces that are a canvas, or aren't if that is the default. Their
+  // windows float, so no layout says so.
+  std::vector<uint32_t> canvases;
+  bool canvasByDefault = false;
   // The layouts that take every swipe for themselves.
   std::vector<std::string> ownGestures;
 
@@ -136,25 +149,34 @@ namespace {
     return Desktop::viewState()->hitTest().windowAtWorkspace(toWindows(pointer(), monitor), monitor->m_activeWorkspace, 0) != nullptr;
   }
 
-  // The monitor under the pointer, if it shows an Atlas the camera can move over.
+  bool isCanvas(const PHLWORKSPACE &workspace) {
+    const auto id = workspace ? workspace->numberedID() : std::nullopt;
+    return id && std::ranges::contains(canvases, *id) != canvasByDefault;
+  }
+
+  std::string layoutOf(const PHLWORKSPACE &workspace) {
+    if (isCanvas(workspace))
+      return "canvas";
+    if (!workspace || !workspace->space() || !workspace->space()->algorithm())
+      return "";
+    const auto &tiled = workspace->space()->algorithm()->tiledAlgo();
+    const auto name = tiled ? tiled->layoutName().value_or("") : "";
+    return name.starts_with("lua:") ? name.substr(4) : name;
+  }
+
+  // The monitor under the pointer, if it shows a layout the camera can move over.
   PHLMONITOR atlasHere() {
     for (const auto &monitor : State::monitorState()->monitors()) {
       if (!CBox{monitor->m_position, sizeOf(monitor)}.containsPoint(pointer()))
         continue;
-      const auto &workspace = monitor->m_activeWorkspace;
-      if (!workspace || !workspace->space() || !workspace->space()->algorithm() || monitor->m_activeSpecialWorkspace)
-        return nullptr;
-      const auto &tiled = workspace->space()->algorithm()->tiledAlgo();
-      const auto name = tiled ? tiled->layoutName() : std::nullopt;
-      return name && name->ends_with("atlas") && !overPanel(pointer(), monitor) ? monitor : nullptr;
+      const auto layout = layoutOf(monitor->m_activeWorkspace);
+      const bool endless = (layout == "atlas" || layout == "canvas") && !monitor->m_activeSpecialWorkspace;
+      return endless && !overPanel(pointer(), monitor) ? monitor : nullptr;
     }
     return nullptr;
   }
 
-  bool hasOwnGestures(const PHLMONITOR &monitor) {
-    const auto name = monitor->m_activeWorkspace->space()->algorithm()->tiledAlgo()->layoutName().value_or("");
-    return std::ranges::any_of(ownGestures, [&name](const auto &layout) { return name == layout || name == "lua:" + layout; });
-  }
+  bool hasOwnGestures(const PHLMONITOR &monitor) { return std::ranges::contains(ownGestures, layoutOf(monitor->m_activeWorkspace)); }
 
   void tellAtlas(const std::string &what) { HyprlandAPI::invokeHyprctlCommand("eval", what); }
 
@@ -184,11 +206,31 @@ namespace {
     moveTo(monitor, {now.zoom, now.at + by});
   }
 
-  void settle() {
+  void moved(const Vector2D &by, uint32_t time) {
+    const uint32_t passed = time - lastMove;
+    speed = passed > PAUSE ? Vector2D{} : speed * 0.6 + by / std::max(passed, 1u) * 0.4;
+    if (speed.size() > FASTEST)
+      speed = speed * (FASTEST / speed.size());
+    lastMove = time;
+  }
+
+  // The camera is let go: a flick carries it on, and near full size the layout
+  // takes it the rest of the way.
+  void letGo(uint32_t time) {
     const auto monitor = camera.monitor.lock();
-    if (!monitor || !camera.free || view().zoom < NEARLY_FULL)
+    const auto coast = time - lastMove > PAUSE ? Vector2D{} : speed * COAST;
+    speed = {};
+    if (!monitor || !camera.free)
       return;
-    const auto middle = toWindows(monitor->m_position + sizeOf(monitor) / 2, monitor);
+    const auto now = view();
+    if (now.zoom < NEARLY_FULL) {
+      if (coast.size() > 5)
+        glide({now.zoom, now.at + coast}, COASTING, false);
+      return;
+    }
+    auto middle = toWindows(monitor->m_position + sizeOf(monitor) / 2, monitor);
+    if (isCanvas(monitor->m_activeWorkspace))
+      middle = middle - coast / now.zoom;
     tellAtlas(std::format("o.layouts.camera_let_go({:.1f}, {:.1f})", middle.x, middle.y));
   }
 
@@ -202,11 +244,23 @@ namespace {
     const bool touchpad = event.source == WL_POINTER_AXIS_SOURCE_FINGER, away = zoomed(monitor) && !camera.leaving;
     const bool vertical = event.axis == WL_POINTER_AXIS_VERTICAL_SCROLL;
 
+    // Fingers lifted off the touchpad.
+    if (touchpad && event.delta == 0) {
+      if (scrolling && (isCanvas(monitor->m_activeWorkspace) || view().zoom < NEARLY_FULL))
+        letGo(event.timeMs);
+      info.cancelled = info.cancelled || scrolling;
+      scrolling = false;
+      return;
+    }
+
     if (held == (SUPER | CTRL)) {
       if (vertical)
         zoomTo(monitor, (away ? view().zoom : 1) * std::exp(-event.delta / (touchpad ? 200 : 100)));
     } else if (touchpad && (held == SUPER || (away && held == 0 && !overWindow(monitor)))) {
-      pan(monitor, Vector2D{vertical ? 0.0 : -event.delta, vertical ? -event.delta : 0.0} * SCROLL_SPEED);
+      const auto by = Vector2D{vertical ? 0.0 : -event.delta, vertical ? -event.delta : 0.0} * SCROLL_SPEED;
+      moved(by, event.timeMs);
+      pan(monitor, by);
+      scrolling = true;
     } else if (!touchpad && away && held == 0 && !overWindow(monitor)) {
       if (vertical)
         zoomTo(monitor, view().zoom * std::exp(-event.delta / 100));
@@ -246,12 +300,12 @@ namespace {
     }
   }
 
-  void pinchEnd(const IPointer::SPinchEndEvent &, Event::SCallbackInfo &info) {
+  void pinchEnd(const IPointer::SPinchEndEvent &event, Event::SCallbackInfo &info) {
     if (!pinching)
       return;
     pinching = false;
     info.cancelled = true;
-    settle();
+    letGo(event.timeMs);
   }
 
   // On a layout with gestures of its own no swipe is Hyprland's. Three fingers
@@ -269,8 +323,10 @@ namespace {
       return;
     info.cancelled = true;
     swiped += event.delta;
-    if (const auto monitor = atlasHere(); monitor && swiping == 3)
+    if (const auto monitor = atlasHere(); monitor && swiping == 3) {
+      moved(event.delta * SCROLL_SPEED, event.timeMs);
       pan(monitor, event.delta * SCROLL_SPEED);
+    }
   }
 
   void swipeEnd(const IPointer::SSwipeEndEvent &event, Event::SCallbackInfo &info) {
@@ -278,7 +334,7 @@ namespace {
       return;
     info.cancelled = true;
     if (swiping == 3) {
-      settle();
+      letGo(event.timeMs);
     } else if (swiping == 4 && !event.cancelled && std::max(std::abs(swiped.x), std::abs(swiped.y)) >= STEP) {
       const bool sideways = std::abs(swiped.x) > std::abs(swiped.y);
       tellAtlas(std::format("o.layouts.focus('{}')()", sideways ? (swiped.x < 0 ? "r" : "l") : (swiped.y < 0 ? "d" : "u")));
@@ -315,6 +371,9 @@ namespace {
 
   // A window beyond the edge of the monitor is in view all the same.
   bool shouldRenderHere(Render::IHyprRenderer *renderer, PHLWINDOW window, PHLMONITOR monitor) {
+    // What lies beyond the edge of a canvas isn't on the monitor next to it.
+    if (window && monitor && isCanvas(window->m_workspace) && window->m_workspace != monitor->m_activeWorkspace && !(window->m_state & Desktop::View::WINDOW_STATE_PINNED))
+      return false;
     if (zoomed(monitor) && window && window->mapped() && !window->isHidden() && window->m_workspace && window->m_workspace == monitor->m_activeWorkspace)
       return true;
     return reinterpret_cast<bool (*)(Render::IHyprRenderer *, PHLWINDOW, PHLMONITOR)>(shouldRender->m_original)(renderer, window, monitor);
@@ -415,12 +474,24 @@ namespace {
     return 0;
   }
 
-  // The zoom the camera is at or on its way to, or nothing at full size.
-  int zoom(lua_State *lua) {
-    if (!camera.monitor.lock() || camera.leaving)
-      return 0;
-    lua_pushnumber(lua, camera.to.zoom);
-    return 1;
+  // Where the camera is, or is on its way to if the layout sent it: the zoom, and
+  // where the corner of the monitor is drawn.
+  int viewNow(lua_State *lua) {
+    const bool away = camera.monitor.lock() && !camera.leaving;
+    const View now = !away ? View{} : camera.free ? camera.to : view();
+    lua_pushnumber(lua, now.zoom);
+    lua_pushnumber(lua, now.at.x);
+    lua_pushnumber(lua, now.at.y);
+    return 3;
+  }
+
+  // canvases(by default, workspace, ...)
+  int setCanvases(lua_State *lua) {
+    canvasByDefault = lua_toboolean(lua, 1);
+    canvases.clear();
+    for (int i = 2; i <= lua_gettop(lua); ++i)
+      canvases.push_back(luaL_checkinteger(lua, i));
+    return 0;
   }
 
   // own_gestures(layout, ...)
@@ -480,7 +551,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   listeners.push_back(events.gesture.swipe.update.listen(swipeUpdate));
   listeners.push_back(events.gesture.swipe.end.listen(swipeEnd));
 
-  if (!HyprlandAPI::addLuaFunction(handle, "roam", "show", show) || !HyprlandAPI::addLuaFunction(handle, "roam", "zoom", zoom) ||
+  if (!HyprlandAPI::addLuaFunction(handle, "roam", "show", show) || !HyprlandAPI::addLuaFunction(handle, "roam", "view", viewNow) || !HyprlandAPI::addLuaFunction(handle, "roam", "canvases", setCanvases) ||
       !HyprlandAPI::addLuaFunction(handle, "roam", "pointer", pointerAt) || !HyprlandAPI::addLuaFunction(handle, "roam", "own_gestures", setOwnGestures) || !HyprlandAPI::addLuaFunction(handle, "roam", "hide", hide))
     throw std::runtime_error("[roam] Failed to register its functions");
   return {"roam", "Zooms a workspace out", "Anarchy", "0.1"};

@@ -108,13 +108,17 @@ toggle
 toggle
 [[ $(saved_mode) == "atlas" ]] || fail "grid cycles to atlas" "saved: $(cat "$layout_file")"
 toggle
-[[ ! -e $layout_file ]] || fail "atlas cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "canvas" ]] || fail "atlas cycles to canvas" "saved: $(cat "$layout_file")"
+toggle
+[[ ! -e $layout_file ]] || fail "canvas cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
 applied dwindle || fail "dwindle is applied immediately" "$(cat "$log_file")"
-pass "the cycle goes through orbit, grid and atlas, back to dwindle"
+pass "the cycle goes through orbit, grid, atlas and canvas, back to dwindle"
 
 # Super + Alt + L walks the same cycle the other way.
 toggle_back back
-[[ $(saved_mode) == "atlas" ]] || fail "back from dwindle is atlas" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "canvas" ]] || fail "back from dwindle is canvas" "saved: $(cat "$layout_file")"
+toggle_back back
+[[ $(saved_mode) == "atlas" ]] || fail "back from canvas is atlas" "saved: $(cat "$layout_file")"
 toggle_back back
 [[ $(saved_mode) == "grid" ]] || fail "back from atlas is grid" "saved: $(cat "$layout_file")"
 toggle_back back
@@ -524,7 +528,7 @@ toggle
 pass "layout changes replace a single notification"
 
 # The notification calls dwindle tiling, as the menu and the bar do.
-printf 'o.workspace_mode({ workspace = "3", mode = "atlas" })\n' >"$layout_file"
+printf 'o.workspace_mode({ workspace = "3", mode = "canvas" })\n' >"$layout_file"
 : >"$notification_log"
 toggle
 grep -q "set to tiling" "$notification_log" && ! grep -q "dwindle" "$notification_log" ||
@@ -630,3 +634,42 @@ for step = 1, 3000 do
 end
 LUA
 pass "atlas keeps every window within reach"
+
+# Windows of any size opened on a canvas from anywhere: none covers another, and
+# the arrow keys get from each one to every other.
+ANARCHY_PATH="$ROOT" HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA'
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+local canvas = require("default.hypr.canvas")
+math.randomseed(7)
+local area = { x = 0, y = 30, w = 1600, h = 970 }
+for round = 1, 150 do
+  local boxes = {}
+  for id = 1, math.random(2, 12) do
+    local w, h = math.random(200, 1500), math.random(150, 900)
+    local spot = canvas.free_spot(boxes, w, h, math.random(-3000, 3000), math.random(-3000, 3000), area)
+    assert(spot, "no room for a window on an endless canvas")
+    for other, box in pairs(boxes) do
+      assert(spot.x >= box.x + box.w or box.x >= spot.x + w or spot.y - 30 >= box.y + box.h or box.y - 30 >= spot.y + h,
+        "round " .. round .. ": window " .. id .. " covers " .. other)
+    end
+    boxes[id] = { x = spot.x, y = spot.y, w = w, h = h }
+  end
+  for from in pairs(boxes) do
+    local seen, queue = { [from] = true }, { from }
+    while #queue > 0 do
+      local id = table.remove(queue)
+      for _, direction in ipairs({ "l", "r", "u", "d" }) do
+        local other = canvas.neighbour(boxes, id, direction)
+        if other and not seen[other] then
+          seen[other] = true
+          table.insert(queue, other)
+        end
+      end
+    end
+    for id in pairs(boxes) do
+      assert(seen[id], "round " .. round .. ": the arrows never get from " .. from .. " to " .. id)
+    end
+  end
+end
+LUA
+pass "canvas windows never cover each other and stay within reach"

@@ -19,11 +19,13 @@
 -- it too.
 
 require("default.hypr.helpers")
+local canvas = require("default.hypr.canvas")
 local layouts = require("default.hypr.layouts")
 local paths = require("default.hypr.paths")
 
 local FLOATED_TAG = "anarchy-mode-floated"
 local WORKSPACE_TAG = "anarchy-floating-workspace"
+local CANVAS_TAG = "anarchy-canvas"
 local OPENED_TAG = "anarchy-mode-opened"
 local OPEN_RULE = "anarchy-floating-open-"
 local LAST_WORKSPACE = 2147483647
@@ -54,8 +56,11 @@ local function set_claimed(window, claimed)
   hl.dispatch(hl.dsp.window.tag({ tag = (claimed and "+" or "-") .. FLOATED_TAG, window = window }))
 end
 
-local function set_on_floating_workspace(window, on)
+local function set_on_floating_workspace(window, on, on_canvas)
   hl.dispatch(hl.dsp.window.tag({ tag = (on and "+" or "-") .. WORKSPACE_TAG, window = window }))
+  if on_canvas or o.has_tag(window, CANVAS_TAG) then
+    hl.dispatch(hl.dsp.window.tag({ tag = (on_canvas and "+" or "-") .. CANVAS_TAG, window = window }))
+  end
 end
 
 local function claimed()
@@ -66,6 +71,11 @@ local function claimed()
   end
 
   return addresses
+end
+
+-- A canvas is a floating workspace without edges (canvas.lua).
+local function floats(mode)
+  return mode == "floating" or mode == "canvas"
 end
 
 -- Special workspaces, such as the scratchpad, and named ones, which report a
@@ -79,19 +89,34 @@ local function floating_workspace(id)
 
   local mode = modes[tostring(id)]
   if mode then
-    return mode == "floating"
+    return floats(mode)
   end
 
-  return default_mode == "floating"
+  return floats(default_mode)
+end
+
+local function canvas_workspace(id)
+  id = tonumber(id)
+  return id ~= nil and id >= 1 and (modes[tostring(id)] or default_mode) == "canvas"
+end
+
+local function sync_canvas()
+  local default, listed = default_mode == "canvas", {}
+  for id, mode in pairs(modes) do
+    if tonumber(id) and (mode == "canvas") ~= default then
+      table.insert(listed, tonumber(id))
+    end
+  end
+  canvas.set(default, listed, canvas_workspace)
 end
 
 local function anything_floats()
-  if default_mode == "floating" then
+  if floats(default_mode) then
     return true
   end
 
   for _, mode in pairs(modes) do
-    if mode == "floating" then
+    if floats(mode) then
       return true
     end
   end
@@ -186,11 +211,11 @@ end
 -- already floating and leave them to be stranded when the mode ends. Each
 -- one's tiled spot is read then too, as the rest of the workspace is laid out
 -- again each time a window leaves it.
-local function float_for_mode(windows)
+local function float_for_mode(windows, workspace)
   local claiming = {}
 
   for _, window in ipairs(windows) do
-    set_on_floating_workspace(window, true)
+    set_on_floating_workspace(window, true, canvas_workspace(workspace and workspace.id or window.workspace and window.workspace.id))
 
     if not window.floating and (window.fullscreen or 0) == 0 then
       set_claimed(window, true)
@@ -224,11 +249,11 @@ end
 local function floating_ranges()
   local ranges = {}
 
-  if default_mode == "floating" then
+  if floats(default_mode) then
     local tiled = {}
     for id, mode in pairs(modes) do
       local n = tonumber(id)
-      if n and n >= 1 and mode ~= "floating" then
+      if n and n >= 1 and not floats(mode) then
         table.insert(tiled, n)
       end
     end
@@ -245,7 +270,7 @@ local function floating_ranges()
   else
     for id, mode in pairs(modes) do
       local n = tonumber(id)
-      if n and n >= 1 and mode == "floating" then
+      if n and n >= 1 and floats(mode) then
         table.insert(ranges, { n, n })
       end
     end
@@ -335,6 +360,10 @@ local function claim_opened(window)
   if o.has_tag(window, OPENED_TAG) then
     set_claimed(window, true)
     -- The next window the rule opens steps on from this one.
+    if window.workspace and canvas_workspace(window.workspace.id) then
+      canvas.opened(window)
+      return
+    end
     cascade = (cascade + 1) % CASCADE_SLOTS
     sync_open_rules()
   end
@@ -372,7 +401,7 @@ local function arrange(windows, workspace)
     end
   end
 
-  float_for_mode(floating)
+  float_for_mode(floating, workspace)
 end
 
 -- Windows arrive by opening and by being carried in, and a window rule only ever
@@ -416,10 +445,11 @@ function o.workspace_mode(spec)
   -- layout; a floating one is arranged once the saved modes have all loaded.
   if spec.default then
     default_mode = spec.default
-    if spec.default ~= "floating" then
+    if not floats(spec.default) then
       hl.config({ general = { layout = layouts.hyprland_name(spec.default) } })
     end
     sync_open_rules()
+    sync_canvas()
     if anything_floats() then
       set_up_floating()
     end
@@ -430,11 +460,16 @@ function o.workspace_mode(spec)
 
   -- Floating keeps whatever tiled layout the workspace had, so nothing has to be
   -- chosen for it on the way back out.
-  if spec.mode ~= "floating" then
+  if not floats(spec.mode) then
     hl.workspace_rule({ workspace = workspace, layout = layouts.hyprland_name(spec.mode) })
   end
 
+  local was_canvas = canvas_workspace(workspace)
   modes[workspace] = spec.mode
+  sync_canvas()
+  if was_canvas and spec.mode ~= "canvas" then
+    canvas.ended(workspace)
+  end
 
   if anything_floats() then
     set_up_floating()
@@ -506,7 +541,9 @@ local function titlebars()
 
   local colors = theme_colors()
   local window = [[window = "address:%WINDOW%"]]
+  -- During an upgrade the loaded plugin can predate these options.
   local has_app_icon = hl.get_config("plugin.hyprbars.bar_app_icon") ~= nil
+  local has_endless_tag = hl.get_config("plugin.hyprbars.endless_tag") ~= nil
 
   hl.config({
     plugin = {
@@ -521,8 +558,8 @@ local function titlebars()
         bar_text_weight = "normal",
         bar_text_align = "left",
         bar_title_enabled = not has_app_icon,
-        -- During an upgrade the loaded plugin can predate this option.
         bar_app_icon = has_app_icon or nil,
+        endless_tag = has_endless_tag and CANVAS_TAG or nil,
         bar_buttons_alignment = "right",
         bar_part_of_window = true,
         bar_precedence_over_border = true,
