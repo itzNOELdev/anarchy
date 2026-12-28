@@ -341,6 +341,19 @@ changeScreen(menuPanel)
 assertEqual(menuPanel.cardTop, -1, 'moving an open menu off a disconnected output unfreezes its old top edge')
 assert(menuPanel.shown, 'resetting the layout keeps the menu open')
 
+// A submenu reached by shortcut has no previous card to take its limit from.
+const sizing = menuQml.match(/function (?:foldedListHeight|rowListHeight)\([^\n]*\) \{[\s\S]*?\n  \}/g).join('\n')
+const visibleRows = /property int visibleRowsHeight: \{([\s\S]*?)\n  \}/.exec(menuQml)[1]
+const measure = new Function('root', 'homeRowsHeight', sizing + '\n' + visibleRows)
+const page = {
+  activeMenu: 'tools', filterText: '', baseRowHeight: 50, rowSpacing: 3, rowPeek: 28,
+  rowHeightForDetail() { return this.baseRowHeight }, displayRows: Array(12).fill({})
+}
+const home = 4 * page.baseRowHeight + 3 * page.rowSpacing
+assertEqual(measure(page, home), 3 * (page.baseRowHeight + page.rowSpacing) + page.rowPeek, 'long submenu shows the fold inside Home')
+assert(measure({ ...page, activeMenu: 'root', filterText: 'a' }, home) <= home, 'search cannot grow taller than Home')
+assertEqual(measure({ ...page, displayRows: [{}] }, home), page.baseRowHeight, 'short list still shrinks')
+
 // Overlays unmap as they close, so only Hyprland can fade them out; the
 // surfaces that move themselves stay out of its layer animation.
 const shellRules = read('default/hypr/apps/anarchy-shell.lua')

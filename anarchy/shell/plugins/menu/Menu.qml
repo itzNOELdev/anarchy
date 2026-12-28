@@ -140,11 +140,17 @@ Item {
   property int rowPeek: Math.round(baseRowHeight * 0.55)
   property int rowSpacing: Style.spacing.xs
   property int dividerHeight: Style.space(17)
-  property bool searchDivider: false
-  property int layoutSerial: 0
   readonly property var menuWidths: ({ "trigger.capture.screenrecord": 520, "appearance.font": 520, "update.kernel": 520, "setup.security.ssh": 360 })
   property int cardWidth: Math.min(Style.space(root.dmenuActive ? root.dmenuWidth : (root.menuWidths[root.activeMenu] || 300)), panel.width - Style.gapsOut * 2)
-  property int visibleRowsHeight: root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
+  // Home sets the fold even when a shortcut opens a submenu directly.
+  // Its unfiltered entries are also the ones we draw when we go back.
+  readonly property var homeEntries: root.opened && !root.dmenuActive ? menuEntries("root") : []
+  readonly property int homeRowsHeight: rowListHeight(homeEntries, availableRowsHeight())
+  readonly property int visibleRowsHeight: {
+    if (root.dmenuActive) return dmenuRowListHeight()
+    if (root.activeMenu === "root" && !root.filterText.trim()) return homeRowsHeight
+    return rowListHeight(root.displayRows, homeRowsHeight)
+  }
   readonly property int inputNoteHeight: mode === "input" && dmenuNote ? contentSpacing + inputNote.implicitHeight : 0
   property int cardHeight: root.dmenuActive
     ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? inputNoteHeight : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
@@ -214,7 +220,7 @@ Item {
     var top = panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut
     var available = panel.height - Style.gapsOut - top - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
     // A card that swallows the whole screen reads as a page, not a menu.
-    return Math.min(available, Math.round(panel.height * 0.7))
+    return Math.max(0, Math.min(available, Math.round(panel.height * 0.7)))
   }
 
   // When every row fits, the list gets its full height. When they don't,
@@ -234,9 +240,11 @@ Item {
     return totals[full - 1] + root.rowSpacing + peek
   }
 
-  function rowListHeight(_serial, _filter, _divider) {
-    var rows = root.displayRows
-    if (rows.length === 0) return root.baseRowHeight
+  function rowListHeight(rows, available) {
+    if (rows.length === 0) {
+      var messageHeight = emptyState.implicitHeight + card.borderTop + card.borderBottom
+      return Math.min(available, Math.max(root.baseRowHeight, messageHeight))
+    }
 
     var totals = []
     var total = 0
@@ -251,10 +259,10 @@ Item {
       totals.push(total)
     }
 
-    return foldedListHeight(totals, availableRowsHeight())
+    return Math.min(available, foldedListHeight(totals, available))
   }
 
-  function dmenuRowListHeight(_serial, _filter) {
+  function dmenuRowListHeight() {
     if (root.mode === "input") return 0
     var rows = root.displayRows
     if (rows.length === 0) return root.baseRowHeight
@@ -640,11 +648,9 @@ Item {
 
   function rebuildDmenuDisplay() {
     displayModel.clear()
-    root.searchDivider = false
 
     if (root.mode === "input") {
       root.displayRows = []
-      layoutSerial += 1
       return
     }
 
@@ -694,7 +700,6 @@ Item {
 
     root.displayRows = rows
     if (rows.length > 0) displayModel.append(rows)
-    layoutSerial += 1
 
     if (displayModel.count === 0) selectedIndex = 0
     else if (selectedIndex >= displayModel.count) selectedIndex = displayModel.count - 1
@@ -717,6 +722,18 @@ Item {
     }
   }
 
+  function menuEntries(parentId) {
+    // A stand-in appears in place of its row, never beside it.
+    var altVariants = MenuModel.altVariantIds(root.items, root.itemOrder)
+    var children = []
+    for (var i = 0; i < root.itemOrder.length; i++) {
+      var child = root.item(root.itemOrder[i])
+      if (!child || child.parent !== parentId || altVariants[child.id] || child.searchOnly) continue
+      if (root.isVisible(child)) children.push(child)
+    }
+    return children
+  }
+
   function rebuildDisplay() {
     if (root.dmenuActive) {
       root.rebuildDmenuDisplay()
@@ -731,7 +748,6 @@ Item {
     root.activeMenu = active
     var rows = []
     var query = root.filterText.trim()
-    root.searchDivider = false
 
     if (query) {
       var currentRows = []
@@ -756,19 +772,14 @@ Item {
 
       currentRows.sort(searchSort)
       drilldownRows.sort(searchSort)
-      root.searchDivider = currentRows.length > 0 && drilldownRows.length > 0
-      if (root.searchDivider) {
+      if (currentRows.length > 0 && drilldownRows.length > 0) {
         for (var d = 0; d < drilldownRows.length; d++) drilldownRows[d].section = "drilldown"
       }
       rows = currentRows.concat(drilldownRows)
     } else {
-      // A Alt stand-in shows in place of its row, never beside it.
-      var altVariants = MenuModel.altVariantIds(root.items, root.itemOrder)
-      for (var j = 0; j < root.itemOrder.length; j++) {
-        var child = root.item(root.itemOrder[j])
-        if (!child || child.parent !== active) continue
-        if (altVariants[child.id] || child.searchOnly) continue
-        if (!root.isVisible(child)) continue
+      var children = active === "root" ? root.homeEntries : root.menuEntries(active)
+      for (var j = 0; j < children.length; j++) {
+        var child = children[j]
         rows.push(root.displayRow(child, child.description, child.order))
       }
 
@@ -791,7 +802,6 @@ Item {
 
     root.displayRows = rows
     if (rows.length > 0) displayModel.append(rows)
-    layoutSerial += 1
 
     root.settleCursor()
 
@@ -2026,7 +2036,9 @@ Item {
           }
 
           Column {
+            id: emptyState
             anchors.centerIn: parent
+            width: parent.width
             spacing: Style.space(8)
             visible: displayModel.count === 0 && root.mode !== "input" && !(root.mode === "keybindings" && keybindingsProc.running && !root.keybindingsLoaded)
 
@@ -2037,7 +2049,7 @@ Item {
               font.family: root.fontFamily
               font.pixelSize: Style.font.displayLarge
               horizontalAlignment: Text.AlignHCenter
-              width: Style.space(320)
+              width: parent.width
             }
 
             Text {
@@ -2048,7 +2060,8 @@ Item {
               font.family: root.fontFamily
               font.pixelSize: Style.font.title
               horizontalAlignment: Text.AlignHCenter
-              width: Style.space(320)
+              width: parent.width
+              elide: Text.ElideMiddle
             }
           }
         }
