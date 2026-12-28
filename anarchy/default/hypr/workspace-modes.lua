@@ -545,6 +545,7 @@ local function titlebars()
   local has_app_icon = hl.get_config("plugin.hyprbars.bar_app_icon") ~= nil
   local has_endless_tag = hl.get_config("plugin.hyprbars.endless_tag") ~= nil
   local has_cards = hl.get_config("plugin.hyprbars.card_tag") ~= nil
+  local has_count = hl.get_config("plugin.hyprbars.more_tag") ~= nil
 
   hl.config({
     plugin = {
@@ -562,6 +563,9 @@ local function titlebars()
         bar_app_icon = has_app_icon or nil,
         endless_tag = has_endless_tag and CANVAS_TAG or nil,
         card_tag = has_cards and "anarchy-deck-behind" or nil,
+        more_tag = has_count and "anarchy-deck-last" or nil,
+        covered_tag = has_count and "anarchy-deck-covered" or nil,
+        on_more_click = has_count and "hyprctl eval 'o.scatter.open()'" or nil,
         bar_buttons_alignment = "right",
         bar_part_of_window = true,
         bar_precedence_over_border = true,

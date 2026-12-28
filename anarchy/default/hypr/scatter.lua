@@ -112,6 +112,22 @@ function M.step(by)
   end
 end
 
+-- Opened with nothing held, as by a click on Deck's count: it stays until a
+-- window is chosen.
+function M.open()
+  if session then
+    return
+  end
+  session = { index = 1 }
+  fill(false)
+  if #session.list == 0 then
+    session = nil
+    return
+  end
+  hl.dispatch(hl.dsp.submap(SUBMAP))
+  show()
+end
+
 local function leave()
   local ended = session
   session = nil
@@ -195,21 +211,24 @@ function M.bind()
 
   hl.define_submap(SUBMAP, function()
     on_release()
-    hl.bind("ALT + TAB", M.step(1), { repeating = true })
-    hl.bind("ALT + SHIFT + TAB", M.step(-1), { repeating = true })
-    for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
-      hl.bind("ALT + " .. key, function()
-        if session and session.shown then
-          tell("move", direction)
-        end
-      end, { repeating = true })
+    -- Without Alt too, for when a click opened it.
+    for _, held in ipairs({ "ALT + ", "" }) do
+      hl.bind(held .. "TAB", M.step(1), { repeating = true })
+      hl.bind(held .. "SHIFT + TAB", M.step(-1), { repeating = true })
+      for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
+        hl.bind(held .. key, function()
+          if session and session.shown then
+            tell("move", direction)
+          end
+        end, { repeating = true })
+      end
+      for number = 1, 9 do
+        hl.bind(held .. "code:" .. (number + 9), function() M.pick(number) end)
+      end
+      hl.bind(held .. "A", toggle_all)
+      hl.bind(held .. "RETURN", M.finish)
+      hl.bind(held .. "ESCAPE", M.cancel)
     end
-    for number = 1, 9 do
-      hl.bind("ALT + code:" .. (number + 9), function() M.pick(number) end)
-    end
-    hl.bind("ALT + A", toggle_all)
-    hl.bind("ALT + RETURN", M.finish)
-    hl.bind("ALT + ESCAPE", M.cancel)
   end)
 end
 

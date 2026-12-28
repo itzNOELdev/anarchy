@@ -51,7 +51,10 @@ end
 
 -- Every card is the same size but for its sides, so little changes as they are
 -- gone through. Those too far back to show an edge lie under the last that does.
-function M.boxes(count, area, edge)
+-- Hyprland keeps `gap` free around a window except where it touches the edge of
+-- the screen, so the ones that don't reach the top move up by it to be even.
+function M.boxes(count, area, edge, gap)
+  gap = gap or 0
   edge = edge or BARE_EDGE
   local edges = math.min(count - 1, MOST_EDGES)
   local boxes = {}
@@ -59,10 +62,10 @@ function M.boxes(count, area, edge)
     local back = math.min(index - 1, edges)
     boxes[index] = {
       x = area.x + back * NARROWER,
-      y = area.y + (edges - back) * edge,
+      y = area.y + (edges - back) * edge - (back < edges and gap or 0),
       w = area.w - 2 * back * NARROWER,
       -- As much taller as its bar, so an app keeps its height in front and behind.
-      h = area.h - (edges - math.min(back, 1)) * edge,
+      h = area.h - (edges - math.min(back, 1)) * edge + (back < edges and gap or 0),
     }
   end
   return boxes
@@ -80,9 +83,21 @@ local function stack(state)
     for index = #state.cards, 1, -1 do
       local window = "address:" .. (state.windows[state.cards[index]] or "")
       hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
-      hl.dispatch(hl.dsp.window.tag({ tag = (index > 1 and "+" or "-") .. BEHIND_TAG, window = window }))
+      local last = MOST_EDGES + 1
+      for tag, on in pairs({
+        [BEHIND_TAG] = index > 1,
+        ["anarchy-deck-last"] = index == last and #state.cards > last,
+        ["anarchy-deck-covered"] = index > last,
+      }) do
+        hl.dispatch(hl.dsp.window.tag({ tag = (on and "+" or "-") .. tag, window = window }))
+      end
     end
   end, { type = "oneshot", timeout = 1 })
+end
+
+local function inner_gap()
+  local gaps = hl.get_config("general.gaps_in")
+  return tonumber(type(gaps) == "table" and gaps.top or gaps) or 0
 end
 
 local function recalculate(ctx)
@@ -113,7 +128,7 @@ local function recalculate(ctx)
 
   state.cards = M.sync(state.cards, ids, active)
   state.windows = {}
-  local boxes = M.boxes(#state.cards, ctx.area, hl.get_config("plugin.hyprbars.card_height"))
+  local boxes = M.boxes(#state.cards, ctx.area, hl.get_config("plugin.hyprbars.card_height"), inner_gap())
   for index, id in ipairs(state.cards) do
     state.windows[id] = windows[id].address
     targets[id]:place(boxes[index])
@@ -127,6 +142,16 @@ local function deck_of(window)
   return state, state and id_of(window)
 end
 
+-- Collar keeps the pointer off the cards behind. This can't wait for the rest of
+-- the stacking: with focus following the mouse, the pointer would still find only
+-- the card that was in front, and bring it back.
+local function trade_places(state, front, behind)
+  hl.dispatch(hl.dsp.window.tag({ tag = "-" .. BEHIND_TAG, window = "address:" .. (state.windows[front] or "") }))
+  if behind and state.windows[behind] then
+    hl.dispatch(hl.dsp.window.tag({ tag = "+" .. BEHIND_TAG, window = "address:" .. state.windows[behind] }))
+  end
+end
+
 -- Right and up take the next card, and send this one to the back; left and down
 -- bring the last one round again. Answers whether there was a card to go to.
 function M.flip(direction)
@@ -135,11 +160,13 @@ function M.flip(direction)
     return false
   end
   local cards = state.cards
+  local before = cards[1]
   if direction == "r" or direction == "u" then
     table.insert(cards, table.remove(cards, 1))
   else
     table.insert(cards, 1, table.remove(cards))
   end
+  trade_places(state, cards[1], before)
   hl.dispatch(hl.dsp.focus({ window = "address:" .. state.windows[cards[1]] }))
   hl.dispatch(hl.dsp.layout("flip"))
   return true
@@ -158,6 +185,7 @@ function M.set_up()
   hl.on("window.active", function(window)
     local state, id = deck_of(window)
     if state and state.cards[1] ~= id then
+      trade_places(state, id, state.cards[1])
       hl.dispatch(hl.dsp.layout("front"))
     end
   end)
