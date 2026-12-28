@@ -521,19 +521,44 @@ SettingsPage {
     }
 
     SettingsGroup {
+        visible: win.caps.backlight === true
         SliderRow {
-            visible: win.caps.backlight === true
             setting: "display.brightness"
             label: qsTr("Brightness")
             from: 1; to: 100
             live: true
             format: v => qsTr("%1%").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
         }
+    }
+    SettingsGroup {
+        footer: backend.values["display.nightSchedule"] === true
+                ? qsTr("Colors warm up at the start time and go back to normal at the end time, every day.")
+                : qsTr("A schedule warms the colors every evening without thinking about it.")
         ToggleRow {
             setting: "display.nightLight"
             label: qsTr("Night Shift")
             sublabel: qsTr("Warmer colors that are easier on the eyes at night")
-            glyph: "\u{F0594}"
+        }
+        ToggleRow { setting: "display.nightSchedule"; label: qsTr("Turn on by schedule") }
+        ChoiceRow {
+            visible: backend.values["display.nightSchedule"] === true
+            setting: "display.nightStart"
+            label: qsTr("From")
+            options: (backend.meta("display.nightStart").choices || []).map(t => ({ value: t, text: t }))
+        }
+        ChoiceRow {
+            visible: backend.values["display.nightSchedule"] === true
+            setting: "display.nightEnd"
+            label: qsTr("To")
+            options: (backend.meta("display.nightEnd").choices || []).map(t => ({ value: t, text: t }))
+        }
+        SliderRow {
+            visible: backend.values["display.nightSchedule"] === true
+            setting: "display.nightTemperature"
+            label: qsTr("Warmth")
+            from: 6000; to: 2500; stepSize: 100
+            fromText: qsTr("Less warm"); toText: qsTr("More warm")
+            format: v => qsTr("%1 K").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
         }
     }
 
@@ -558,34 +583,6 @@ SettingsPage {
                 { value: "hybrid", text: qsTr("Hybrid") },
                 { value: "smart", text: qsTr("Smart") }
             ]
-        }
-    }
-
-    SettingsGroup {
-        title: qsTr("Night Shift Schedule")
-        footer: backend.values["display.nightSchedule"] === true
-                ? qsTr("Colors warm up at the start time and go back to normal at the end time, every day.")
-                : qsTr("Turn this on to warm the colors every evening without thinking about it.")
-        ToggleRow { setting: "display.nightSchedule"; label: qsTr("Turn on by schedule") }
-        ChoiceRow {
-            visible: backend.values["display.nightSchedule"] === true
-            setting: "display.nightStart"
-            label: qsTr("From")
-            options: (backend.meta("display.nightStart").choices || []).map(t => ({ value: t, text: t }))
-        }
-        ChoiceRow {
-            visible: backend.values["display.nightSchedule"] === true
-            setting: "display.nightEnd"
-            label: qsTr("To")
-            options: (backend.meta("display.nightEnd").choices || []).map(t => ({ value: t, text: t }))
-        }
-        SliderRow {
-            visible: backend.values["display.nightSchedule"] === true
-            setting: "display.nightTemperature"
-            label: qsTr("Warmth")
-            from: 6000; to: 2500; stepSize: 100
-            fromText: qsTr("Less warm"); toText: qsTr("More warm")
-            format: v => qsTr("%1 K").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0))
         }
     }
 
