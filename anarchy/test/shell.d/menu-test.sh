@@ -385,7 +385,7 @@ assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 
   const links = defaultItems.filter(item => menu.opensSettings(item.action))
   assert(links.length > 0 && pages.has('general/troubleshooting'), 'menu test reads the pages Settings has')
   assertDeepEqual(links.filter(item => !pages.has(item.action.slice('den open '.length))).map(item => item.id), [], 'every link to Settings opens a page it has')
-  assertDeepEqual(defaultItems.filter(item => item.searchOnly && !item.searchTerms.length).map(item => item.id), [], 'every row only search finds has words to find it by')
+  assertDeepEqual(defaultItems.filter(item => item.searchOnly && item.provider !== 'settings' && !item.searchTerms.length).map(item => item.id), [], 'every row only search finds has words to find it by')
 }
 
 // Install rows dim what is already there through `disabled:` (docs/menu.md);
@@ -593,6 +593,7 @@ const settingRow = (label, settingPath, searchTerms = []) => ({ id: `options.${l
 const withSettings = menu.swapProviderRows(listMenu.items, listMenu.itemOrder, 'options', [settingRow('Size', 'Dock & Launcher › Dock Size'), settingRow('Gaps', 'Windows'), settingRow('Bluetooth', 'General › Restart')])
 const foundFor = query => withSettings.itemOrder.map(id => withSettings.items[id]).filter(entry => menu.matchesQuery(withSettings.items, entry, query, true, 'root'))
   .sort((a, b) => menu.searchScore(withSettings.items, a, query) - menu.searchScore(withSettings.items, b, query)).map(entry => entry.id)
+assert(!foundFor('settings').includes('options'), 'the holder of every setting is not itself a result')
 assertEqual(foundFor('dock size')[0], 'options.Size', 'a setting is found by its page and its name')
 assert(!foundFor('launcher').includes('options.Size'), 'a page name alone does not list everything on it')
 assert(!foundFor('ize').includes('options.Size'), 'a setting matches from the start of a word')

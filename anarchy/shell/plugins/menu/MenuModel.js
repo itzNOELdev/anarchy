@@ -475,6 +475,8 @@ function ancestorSearchText(items, entry) {
 function matchesQuery(items, entry, query, visible, activeMenu) {
   if (!entry || entry.id === "root") return false
   if (!visible) return false
+  // It only holds the options for search; opened, it would list all of them.
+  if (entry.provider === "settings") return false
 
   var nameText = nameSearchText(entry)
   var title = String(entry.title || "").toLowerCase()

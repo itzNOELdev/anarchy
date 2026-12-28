@@ -7,5 +7,5 @@ Exec=den
 Icon=den
 Terminal=false
 Categories=Settings;DesktopSettings;System;
-Keywords=settings;preferences;control;wifi;bluetooth;sound;display;keyboard;mouse;theme;wallpaper;
+Keywords=settings;preferences;options;control panel;wifi;bluetooth;sound;display;keyboard;mouse;theme;wallpaper;
 StartupWMClass=den
