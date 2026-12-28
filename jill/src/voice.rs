@@ -40,8 +40,6 @@ pub struct Voice {
     waits: Arc<AtomicBool>,
     /// Out of a hundred.
     volume: Arc<AtomicUsize>,
-    /// Through the echo canceller, rather than straight to the speakers.
-    cancelled: Arc<AtomicBool>,
     words: Arc<Mutex<String>>,
 }
 
@@ -57,7 +55,6 @@ impl Voice {
             left: Arc::default(),
             waits: Arc::default(),
             volume: Arc::new(AtomicUsize::new(100)),
-            cancelled: Arc::default(),
             words: Arc::default(),
         };
         let me = voice.clone();
@@ -108,10 +105,6 @@ impl Voice {
     pub fn louder(&self, louder: bool) {
         let now = self.volume.load(Ordering::SeqCst);
         self.volume.store(if louder { (now * 2).min(100) } else { (now / 2).max(12) }, Ordering::SeqCst);
-    }
-
-    pub fn cancel_echo(&self, cancelled: bool) {
-        self.cancelled.store(cancelled, Ordering::SeqCst);
     }
 
     /// What she is saying, or last said.
@@ -169,7 +162,7 @@ impl Voice {
                 let mut out: Option<Player> = None;
                 for sound in player {
                     if out.is_none() {
-                        out = Some(Player::open(self.cancelled.load(Ordering::SeqCst))?);
+                        out = Some(Player::open()?);
                     }
                     let out = out.as_mut().unwrap();
                     for frame in sound.chunks(FRAME) {
@@ -217,7 +210,7 @@ fn style(voice: &str) -> &'static str {
 /// Lets the user hear a voice before choosing it.
 pub fn hear(root: &Path, voice: &str) -> Result<()> {
     let sound = Maker::start(&root.join("voice"), style(voice))?.make("Hi! I'm Jill. What can I do?")?;
-    let mut out = Player::open(false)?;
+    let mut out = Player::open()?;
     out.write(&sound)?;
     out.finish(&|| false);
     Ok(())
@@ -263,11 +256,8 @@ impl Drop for Maker {
 struct Player(Child);
 
 impl Player {
-    fn open(cancelled: bool) -> Result<Self> {
+    fn open() -> Result<Self> {
         let mut command = Command::new("pw-play");
-        if cancelled {
-            command.args(["--target", crate::echo::SPEAKERS]);
-        }
         let rate = RATE.to_string();
         command
             .args(["--raw", "--rate", &rate, "--channels", "1", "--format", "s16", "--latency", "40ms", "-"])

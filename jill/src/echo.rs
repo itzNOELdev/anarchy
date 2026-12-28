@@ -1,6 +1,7 @@
 //! Takes Jill's own voice out of what the microphone hears, so the user can
-//! talk over her. PipeWire does it: what she says goes through its canceller on
-//! the way to the speakers, and the microphone is heard through it.
+//! talk over her. PipeWire does it: its canceller listens to whatever is on its
+//! way to the speakers, and the microphone is heard through it. She does not
+//! play through the canceller, which loses pieces of the sound on real cards.
 
 use anyhow::{Context, Result, bail};
 use std::os::unix::process::CommandExt;
@@ -8,8 +9,7 @@ use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
-/// Where she speaks to, and where she is listened from.
-pub const SPEAKERS: &str = "jill_speakers";
+/// Where the user is heard without her.
 pub const MICROPHONE: &str = "jill_microphone";
 
 const CONFIG: &str = r#"context.properties = { log.level = 0 }
@@ -24,13 +24,13 @@ context.modules = [
       library.name = aec/libspa-aec-webrtc
       # Each of these costs words that are said over her.
       aec.args = { webrtc.gain_control = false webrtc.noise_suppression = false webrtc.high_pass_filter = false }
+      monitor.mode = true
       audio.rate = 48000
       audio.channels = 1
       audio.position = [ MONO ]
       capture.props = { node.name = "jill_hears" node.description = "Jill" }
       source.props = { node.name = "jill_microphone" node.description = "Jill" priority.session = 0 }
-      sink.props = { node.name = "jill_speakers" node.description = "Jill" priority.session = 0 }
-      playback.props = { node.name = "jill_says" node.description = "Jill" }
+      sink.props = { node.name = "jill_overhears" node.description = "Jill" }
     }
   }
 ]
@@ -59,7 +59,7 @@ impl Canceller {
                 let info = Command::new("pw-cli").args(["info", name]).stderr(Stdio::null()).output();
                 info.is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains(name))
             };
-            if there(MICROPHONE) && there(SPEAKERS) {
+            if there(MICROPHONE) {
                 return Ok(canceller);
             }
             if canceller.0.try_wait()?.is_some() {

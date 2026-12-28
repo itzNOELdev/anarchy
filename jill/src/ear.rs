@@ -271,7 +271,7 @@ pub fn runtime() -> Result<PathBuf> {
     Ok(PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").context("no runtime folder")?).join("anarchy-jill"))
 }
 
-/// Has her speak through the canceller for as long as it is there.
+/// Hears the user without her for as long as it is there.
 struct Cancelled<'a> {
     hub: &'a Hub,
     /// Gone with this.
@@ -282,10 +282,9 @@ impl<'a> Cancelled<'a> {
     /// Nothing if she has no voice, or it did not start: then she is not
     /// listened over.
     fn start(hub: &'a Hub) -> Option<Self> {
-        let voice = hub.voice().filter(|v| v.wanted(true))?;
+        hub.voice().filter(|v| v.wanted(true))?;
         let canceller =
             runtime().and_then(|folder| Canceller::start(&folder)).inspect_err(|e| eprintln!("jill: {e:#}"));
-        voice.cancel_echo(canceller.is_ok());
         Some(Self { hub, _canceller: canceller.ok()? })
     }
 }
@@ -293,8 +292,7 @@ impl<'a> Cancelled<'a> {
 impl Drop for Cancelled<'_> {
     fn drop(&mut self) {
         if let Some(voice) = self.hub.voice() {
-            voice.cancel_echo(false);
-            // What she was saying would be cut off with it.
+            // The key that ends listening also ends what she was saying.
             voice.hush();
         }
     }
