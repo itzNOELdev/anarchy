@@ -399,6 +399,7 @@ local function arrange(windows, workspace)
     local id = tonumber(workspace and workspace.id or (window.workspace and window.workspace.id))
 
     if id and id >= 1 then
+      layouts.unmark(window, modes[tostring(id)] or default_mode)
       if floating_workspace(id) then
         table.insert(floating, window)
       else
@@ -472,6 +473,7 @@ function o.workspace_mode(spec)
 
   local was_canvas = canvas_workspace(workspace)
   modes[workspace] = spec.mode
+  layouts.left(workspace, spec.mode)
   sync_canvas()
   if was_canvas and spec.mode ~= "canvas" then
     canvas.ended(workspace)
@@ -571,6 +573,7 @@ local function titlebars()
         card_tag = has_cards and "anarchy-deck-behind" or nil,
         more_tag = has_count and "anarchy-deck-last" or nil,
         covered_tag = has_count and "anarchy-deck-covered" or nil,
+        tab_tag = hl.get_config("plugin.hyprbars.tab_tag") ~= nil and "anarchy-tab" or nil,
         on_more_click = has_count and "hyprctl eval 'o.scatter.open()'" or nil,
         bar_buttons_alignment = "right",
         bar_part_of_window = true,

@@ -21,7 +21,8 @@ Item {
     grid: { glyph: "\u{F204F}", name: Commons.I18n.t("dock.layoutGrid"), about: Commons.I18n.t("layoutPicker.grid") },
     atlas: { glyph: "\u{F2051}", name: Commons.I18n.t("dock.layoutAtlas"), about: Commons.I18n.t("layoutPicker.atlas") },
     canvas: { glyph: "\u{F2053}", name: Commons.I18n.t("dock.layoutCanvas"), about: Commons.I18n.t("layoutPicker.canvas") },
-    deck: { glyph: "\u{F2055}", name: Commons.I18n.t("dock.layoutDeck"), about: Commons.I18n.t("layoutPicker.deck") }
+    deck: { glyph: "\u{F2055}", name: Commons.I18n.t("dock.layoutDeck"), about: Commons.I18n.t("layoutPicker.deck") },
+    duo: { glyph: "\u{F2057}", name: Commons.I18n.t("dock.layoutDuo"), about: Commons.I18n.t("layoutPicker.duo") }
   })
 
   property bool shown: false

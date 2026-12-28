@@ -1,5 +1,5 @@
 -- The tiled layouts Anarchy adds to Hyprland's own: Orbit and Grid, and the
--- way into Atlas (atlas.lua).
+-- way into Atlas, Deck and Duo, each in a file of its own.
 --
 -- Hyprland keeps the windows of a workspace in order, through swaps, moves
 -- between workspaces and config reloads, and asks a layout only for the boxes,
@@ -17,6 +17,7 @@ local atlas = require("default.hypr.atlas")
 local camera = require("default.hypr.camera")
 local canvas = require("default.hypr.canvas")
 local deck = require("default.hypr.deck")
+local duo = require("default.hypr.duo")
 local paths = require("default.hypr.paths")
 
 local M = {}
@@ -51,7 +52,7 @@ local shown = {}
 local sizes = {}
 local resizing, moving, last_click = nil, nil, nil
 local centered = {}
-local ready, atlas_ready, deck_ready = false, false, false
+local ready, atlas_ready, deck_ready, duo_ready = false, false, false, false
 
 local function clamp(value, low, high)
   return math.max(low, math.min(high, value))
@@ -467,6 +468,10 @@ end)
 -- The spot a window being moved is over, unless it is the one it came from.
 local function spot_under(move)
   local index = tile_at(move.layout.tiles, hl.get_cursor_pos())
+  -- Every tab of a Duo is there, and the one in front is meant.
+  if move.layout.name == "lua:duo" and (index or 1) > 1 then
+    index = move.from > 1 and move.from or duo.front_index(move.layout.id)
+  end
   if index ~= move.from then
     return index
   end
@@ -518,6 +523,9 @@ M.move_window = held_binding(function() return hl.dsp.window.drag() end, functio
   atlas.hold("move")
   local layout, workspace, point = shown_at_pointer()
   local from = layout and tile_at(layout.tiles, point)
+  if from and from > 1 and layout.name == "lua:duo" then
+    from = duo.front_index(layout.id)
+  end
   if not from then
     return
   end
@@ -577,7 +585,7 @@ end
 function M.focus(direction)
   local native = hl.dsp.focus({ direction = direction })
   return action(function()
-    if not (camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction) or deck.flip(direction)) then
+    if not (camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction) or deck.flip(direction) or duo.focus(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.focus(%q)", direction))
@@ -586,7 +594,7 @@ end
 function M.swap(direction)
   local native = hl.dsp.window.swap({ direction = direction })
   return action(function()
-    if not (atlas.move(direction) or canvas.move(direction)) then
+    if not (atlas.move(direction) or canvas.move(direction) or duo.move(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.swap(%q)", direction))
@@ -599,7 +607,7 @@ M.flip = deck.flip
 M.toggle_map = action(camera.toggle, "o.layouts.toggle_map")
 M.camera_taken, M.camera_clicked, M.camera_let_go = camera.taken, camera.clicked, camera.let_go
 
--- Super + J: the split in Tiling, and the center in Orbit. The window there
+-- Super + J: the split in Tiling, and the center in Orbit or main window in Duo. The window there
 -- already trades back with the one it took the place of.
 M.split_or_center = action(function()
   local workspace = hl.get_active_workspace()
@@ -610,7 +618,7 @@ M.split_or_center = action(function()
     end
     return
   end
-  if layout.name ~= "lua:orbit" or #layout.order < 2 then
+  if (layout.name ~= "lua:orbit" and layout.name ~= "lua:duo") or #layout.order < 2 then
     return
   end
 
@@ -660,10 +668,14 @@ local function provider(name, arrange)
 
       follow_resizing(id, count)
       local tiles, dividers = arrange(count, ctx.area, sizes[id])
-      local order = {}
+      local order, windows = {}, {}
       for index, target in ipairs(ctx.targets) do
         target:place(tiles[index])
         order[index] = target.window and target.window.address
+        windows[order[index] or 0] = target.window
+      end
+      if name == "duo" then
+        duo.laid_out(id, order, windows)
       end
       shown[id] = { id = id, name = "lua:" .. name, tiles = tiles, dividers = dividers, order = order, sizes = sizes[id] }
     end,
@@ -673,6 +685,41 @@ local function provider(name, arrange)
       return true
     end,
   }
+end
+
+-- What Deck and Duo have put on their windows, which would leave one that has
+-- moved on to another layout out of sight or out of the pointer's reach.
+local MARKS = {
+  deck = { "anarchy-deck-behind", "anarchy-deck-last", "anarchy-deck-covered" },
+  duo = { "anarchy-tab", "anarchy-tab-behind", "anarchy-deck-behind" },
+}
+
+function M.unmark(window, mode)
+  local has = {}
+  for _, tag in ipairs(window.tags or {}) do
+    has[(tag:gsub("%*$", ""))] = true
+  end
+  for _, tag in ipairs(MARKS[mode] or {}) do
+    has[tag] = nil
+  end
+  for _, marks in pairs(MARKS) do
+    for _, tag in ipairs(marks) do
+      if has[tag] then
+        has[tag] = nil
+        hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = "address:" .. window.address }))
+      end
+    end
+  end
+end
+
+-- A workspace that has gone on to another layout starts afresh in these.
+function M.left(id, mode)
+  if mode ~= "deck" then
+    deck.left(id)
+  end
+  if mode ~= "duo" then
+    duo.left(id)
+  end
 end
 
 -- The name Hyprland knows a layout by. The first workspace to use one of these
@@ -692,7 +739,7 @@ function M.hyprland_name(mode)
     end
     return "lua:deck"
   end
-  if mode ~= "orbit" and mode ~= "grid" then
+  if mode ~= "orbit" and mode ~= "grid" and mode ~= "duo" then
     return mode
   end
 
@@ -701,8 +748,13 @@ function M.hyprland_name(mode)
     load_sizes()
     hl.layout.register("orbit", provider("orbit", M.orbit))
     hl.layout.register("grid", provider("grid", M.grid))
+    hl.layout.register("duo", provider("duo", duo.arrange))
     hl.bind("mouse:272", press_edge, { non_consuming = true })
     hl.bind("mouse:272", release_edge, { non_consuming = true, release = true })
+  end
+  if mode == "duo" and not duo_ready then
+    duo_ready = true
+    duo.set_up()
   end
   return "lua:" .. mode
 end

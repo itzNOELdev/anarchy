@@ -112,13 +112,17 @@ toggle
 toggle
 [[ $(saved_mode) == "deck" ]] || fail "canvas cycles to deck" "saved: $(cat "$layout_file")"
 toggle
-[[ ! -e $layout_file ]] || fail "deck cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "duo" ]] || fail "deck cycles to duo" "saved: $(cat "$layout_file")"
+toggle
+[[ ! -e $layout_file ]] || fail "duo cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
 applied dwindle || fail "dwindle is applied immediately" "$(cat "$log_file")"
-pass "the cycle goes through orbit, grid, atlas, canvas and deck, back to dwindle"
+pass "the cycle goes through orbit, grid, atlas, canvas, deck and duo, back to dwindle"
 
 # Super + Alt + L walks the same cycle the other way.
 toggle_back back
-[[ $(saved_mode) == "deck" ]] || fail "back from dwindle is deck" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "duo" ]] || fail "back from dwindle is duo" "saved: $(cat "$layout_file")"
+toggle_back back
+[[ $(saved_mode) == "deck" ]] || fail "back from duo is deck" "saved: $(cat "$layout_file")"
 toggle_back back
 [[ $(saved_mode) == "canvas" ]] || fail "back from deck is canvas" "saved: $(cat "$layout_file")"
 toggle_back back
@@ -544,7 +548,7 @@ toggle
 pass "layout changes replace a single notification"
 
 # The notification calls dwindle tiling, as the menu and the bar do.
-printf 'o.workspace_mode({ workspace = "3", mode = "deck" })\n' >"$layout_file"
+printf 'o.workspace_mode({ workspace = "3", mode = "duo" })\n' >"$layout_file"
 : >"$notification_log"
 toggle
 grep -q "set to tiling" "$notification_log" && ! grep -q "dwindle" "$notification_log" ||
@@ -689,3 +693,37 @@ for round = 1, 150 do
 end
 LUA
 pass "canvas windows never cover each other and stay within reach"
+
+lua - <<'LUA' || fail "duo's arrows reach every window"
+package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
+local duo = require("default.hypr.duo")
+for _, area in ipairs({ { x = 0, y = 30, w = 1600, h = 970 }, { x = 0, y = 0, w = 900, h = 1600 } }) do
+  local upright = area.h > area.w
+  for count = 2, 8 do
+    local tiles = duo.arrange(count, area, {})
+    for index = 3, count do
+      assert(tiles[index] == tiles[2], "tabs don't share a box")
+    end
+    assert(tiles[1].w * tiles[1].h + tiles[2].w * tiles[2].h == area.w * area.h, "the sides don't fill the screen")
+    for _, others in ipairs({ false, true }) do
+      for from = 1, count do
+        local seen, queue = { [from] = true }, { from }
+        while #queue > 0 do
+          local index = table.remove(queue)
+          for _, direction in ipairs({ "l", "r", "u", "d" }) do
+            local to = duo.beside(index, 2, count, direction, upright, others)
+            if to and not seen[to] then
+              seen[to] = true
+              table.insert(queue, to)
+            end
+          end
+        end
+        for index = 1, count do
+          assert(seen[index], "the arrows never get from " .. from .. " to " .. index .. " of " .. count)
+        end
+      end
+    end
+  end
+end
+LUA
+pass "duo's arrows reach every window, and its tabs share a box"

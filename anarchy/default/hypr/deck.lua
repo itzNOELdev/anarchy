@@ -172,6 +172,12 @@ function M.flip(direction)
   return true
 end
 
+function M.left(id)
+  if workspaces[id] then
+    workspaces[id].stacked = nil
+  end
+end
+
 function M.set_up()
   hl.layout.register("deck", {
     recalculate = recalculate,

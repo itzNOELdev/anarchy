@@ -10,7 +10,7 @@ local SUBMAP = "anarchy-layouts"
 -- Layouts passed on the way to another aren't worth moving every window for.
 local SETTLE = 90
 local COLUMNS = 5
-local MODES = { "dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas", "deck" }
+local MODES = { "dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas", "deck", "duo" }
 
 local session
 

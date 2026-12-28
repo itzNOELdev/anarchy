@@ -151,6 +151,7 @@ BarWidget {
     if (mode === "atlas") return "󲁒"
     if (mode === "canvas") return "󲁔"
     if (mode === "deck") return "󲁖"
+    if (mode === "duo") return "󲁘"
     return "󲁈"
   }
 
