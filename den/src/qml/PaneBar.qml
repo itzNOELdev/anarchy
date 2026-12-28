@@ -11,7 +11,7 @@ SettingsPage {
     pane: "bar"
     title: qsTr("Bar")
     tagline: qsTr("%n widgets", "", page.placedCount)
-    glyph: "\u{F06EB}"
+    glyph: "\u{F1513}"
     description: qsTr("Choose what the bar shows and arrange it. Changes appear on the bar right away.")
     lists: ["bar", "hardware"]
 
@@ -27,12 +27,19 @@ SettingsPage {
         centerEnd: qsTr("Center, after the clock"), right: qsTr("Right"), tray: qsTr("Tray drawer")
     })
     readonly property int placedCount: order.reduce((n, s) => n + (sections[s] || []).length, 0)
-    // Widgets with something to set: a schema in their manifest, or one of
-    // Anarchy's that Settings has a form for.
-    readonly property var forms: ["anarchy.clock", "anarchy.weather", "anarchy.spacer", "anarchy.active-window"]
-    function hasOptions(w) { return (w.schema || []).length > 0 || forms.indexOf(w.id) >= 0 }
     readonly property bool sideways: ["left", "right"].indexOf(backend.values["desktop.barPosition"]) >= 0
     function move(widget, from, to, index) { backend.act("bar.move", [widget.id, from, widget.index, to, index], ["bar"]) }
+    function canStep(section, index, by) {
+        const at = index + by
+        return (at >= 0 && at < (sections[section] || []).length) || !!order[order.indexOf(section) + by]
+    }
+    // One place up or down, on into the next section past the end of this one.
+    function step(widget, section, by) {
+        const at = widget.index + by
+        if (at >= 0 && at < (sections[section] || []).length) return move(widget, section, section, at)
+        const next = order[order.indexOf(section) + by]
+        if (next) move(widget, section, next, by < 0 ? (sections[next] || []).length : 0)
+    }
 
     SettingsGroup {
         separated: true
@@ -50,6 +57,30 @@ SettingsPage {
             setting: "bar.batteryPercentage"
             label: qsTr("Show battery percentage")
         }
+        SettingRow {
+            visible: page.bars.length > 1
+            label: qsTr("Active bar")
+            sublabel: qsTr("Switch between Anarchy's built-in bar and custom bar plugins")
+            ChoiceBox {
+                maxWidth: ui.s(220)
+                model: page.bars
+                textRole: "name"
+                valueRole: "id"
+                enabled: !page.working
+                currentIndex: Math.max(0, page.bars.findIndex(b => b.id === page.activeBar))
+                onActivated: {
+                    if (currentValue === "anarchy.bar")
+                        backend.act("bar.resetBar", [], ["bar", "plugins"])
+                    else if (currentValue)
+                        backend.act("bar.use", [currentValue], ["bar", "plugins"])
+                }
+                Accessible.name: qsTr("Active bar")
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Size and Background")
         ChoiceRow {
             setting: "appearance.barBackground"
             label: qsTr("Bar background")
@@ -90,158 +121,65 @@ SettingsPage {
             label: qsTr("Bar grows with the text size")
             sublabel: qsTr("The size above is for the standard text size, and follows Fonts › Text size")
         }
-        SettingRow {
-            visible: page.bars.length > 1
-            label: qsTr("Active bar")
-            sublabel: qsTr("Switch between Anarchy's built-in bar and custom bar plugins")
-            ChoiceBox {
-                maxWidth: ui.s(220)
-                model: page.bars
-                textRole: "name"
-                valueRole: "id"
-                enabled: !page.working
-                currentIndex: Math.max(0, page.bars.findIndex(b => b.id === page.activeBar))
-                onActivated: {
-                    if (currentValue === "anarchy.bar")
-                        backend.act("bar.resetBar", [], ["bar", "plugins"])
-                    else if (currentValue)
-                        backend.act("bar.use", [currentValue], ["bar", "plugins"])
-                }
-                Accessible.name: qsTr("Active bar")
-            }
-        }
-    }
-
-    // A small picture of the bar as it is laid out now.
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: preview.implicitHeight + ui.s(12)
-        radius: theme.radius
-        color: ui.normalFill
-        border.width: 1
-        border.color: ui.normalBorder
-
-        RowLayout {
-            id: preview
-            anchors.fill: parent
-            anchors.margins: ui.s(6)
-            spacing: ui.s(6)
-            component Chips: Flow {
-                property var names: []
-                spacing: ui.s(4)
-                Repeater {
-                    model: parent.names
-                    delegate: Rectangle {
-                        required property string modelData
-                        width: chip.implicitWidth + ui.s(8)
-                        height: chip.implicitHeight + ui.s(4)
-                        radius: theme.radius
-                        color: ui.hoverFill
-                        Text {
-                            id: chip
-                            anchors.centerIn: parent
-                            text: parent.modelData
-                            color: ui.fg
-                            font.family: ui.font
-                            font.pixelSize: ui.caption
-                            textFormat: Text.PlainText
-                        }
-                    }
-                }
-            }
-            Chips { Layout.fillWidth: true; Layout.preferredWidth: 1; names: (page.sections.left || []).map(w => w.name) }
-            Chips {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                names: ["centerBegin", "center", "centerEnd"].reduce((all, s) => all.concat((page.sections[s] || []).map(w => w.name)), [])
-            }
-            Chips {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                names: (page.sections.right || []).map(w => w.name)
-            }
-        }
-    }
-
-    Repeater {
-        model: page.order
-        delegate: SettingsGroup {
-            id: group
-            required property string modelData
-            readonly property var widgets: page.sections[modelData] || []
-            Layout.fillWidth: true
-            title: page.sectionNames[modelData]
-            footer: modelData === "tray" ? qsTr("Widgets here open from the tray's drawer instead of sitting on the bar.")
-                  : modelData === "center" ? qsTr("Put widgets beside the clock in the sections before and after it, or the clock moves off center.")
-                  : widgets.length === 0 ? qsTr("Nothing here yet.") : ""
-
-            Repeater {
-                model: group.widgets
-                delegate: SettingRow {
-                    id: wrow
-                    required property var modelData
-                    label: modelData.name
-                    sublabel: modelData.description || modelData.id
-                    // Its own options, on a page of their own.
-                    DenButton {
-                        visible: page.hasOptions(wrow.modelData)
-                        glyph: "\u{F0493}"
-                        bordered: false
-                        tooltip: qsTr("Options")
-                        anchors.verticalCenter: parent.verticalCenter
-                        onClicked: win.openSub("BarWidget", wrow.modelData.name,
-                                               { id: wrow.modelData.id, section: group.modelData, index: wrow.modelData.index })
-                    }
-                    DenButton {
-                        glyph: "\u{F0143}"
-                        bordered: false
-                        enabled: !page.working && wrow.modelData.index > 0
-                        tooltip: qsTr("Move up")
-                        anchors.verticalCenter: parent.verticalCenter
-                        onClicked: page.move(wrow.modelData, group.modelData, group.modelData, wrow.modelData.index - 1)
-                    }
-                    DenButton {
-                        glyph: "\u{F0140}"
-                        bordered: false
-                        enabled: !page.working && wrow.modelData.index < group.widgets.length - 1
-                        tooltip: qsTr("Move down")
-                        anchors.verticalCenter: parent.verticalCenter
-                        onClicked: page.move(wrow.modelData, group.modelData, group.modelData, wrow.modelData.index + 1)
-                    }
-                    ChoiceBox {
-                        enabled: !page.working
-                        maxWidth: Math.round(220 * ui.scale)
-                        model: page.order.map(s => ({ value: s, text: page.sectionNames[s] }))
-                        textRole: "text"
-                        valueRole: "value"
-                        currentIndex: page.order.indexOf(group.modelData)
-                        onActivated: {
-                            if (currentValue !== group.modelData)
-                                page.move(wrow.modelData, group.modelData, currentValue, (page.sections[currentValue] || []).length)
-                            currentIndex = Qt.binding(() => page.order.indexOf(group.modelData))
-                        }
-                        Accessible.name: qsTr("Section")
-                    }
-                    DenButton {
-                        glyph: "\u{F0156}"
-                        bordered: false
-                        enabled: !page.working
-                        tooltip: qsTr("Remove from the bar")
-                        anchors.verticalCenter: parent.verticalCenter
-                        onClicked: backend.act("bar.remove", [wrow.modelData.id], ["bar", "plugins"])
-                    }
-                }
-            }
-        }
     }
 
     SettingsGroup {
-        title: qsTr("Add to the Bar")
+        title: qsTr("Widgets")
         footer: page.available.length === 0 ? qsTr("Every widget is on the bar already. Plugins adds more.")
                                             : qsTr("Removing a widget turns its plugin off; adding it turns it back on.")
+        // A small picture of the bar as it is laid out now.
+        Rectangle {
+            width: parent.width
+            implicitHeight: preview.implicitHeight + ui.s(12)
+            radius: theme.radius
+            color: ui.normalFill
+            border.width: 1
+            border.color: ui.normalBorder
+
+            RowLayout {
+                id: preview
+                anchors.fill: parent
+                anchors.margins: ui.s(6)
+                spacing: ui.s(6)
+                component Chips: Flow {
+                    property var names: []
+                    spacing: ui.s(4)
+                    Repeater {
+                        model: parent.names
+                        delegate: Rectangle {
+                            required property string modelData
+                            width: chip.implicitWidth + ui.s(8)
+                            height: chip.implicitHeight + ui.s(4)
+                            radius: theme.radius
+                            color: ui.hoverFill
+                            Text {
+                                id: chip
+                                anchors.centerIn: parent
+                                text: parent.modelData
+                                color: ui.fg
+                                font.family: ui.font
+                                font.pixelSize: ui.caption
+                                textFormat: Text.PlainText
+                            }
+                        }
+                    }
+                }
+                Chips { Layout.fillWidth: true; Layout.preferredWidth: 1; names: (page.sections.left || []).map(w => w.name) }
+                Chips {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    names: ["centerBegin", "center", "centerEnd"].reduce((all, s) => all.concat((page.sections[s] || []).map(w => w.name)), [])
+                }
+                Chips {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    names: (page.sections.right || []).map(w => w.name)
+                }
+            }
+        }
         SettingRow {
             visible: page.available.length > 0
-            label: qsTr("Widget")
+            label: qsTr("Add a widget")
             ChoiceBox {
                 id: widget
                 maxWidth: Math.round(220 * ui.scale)
@@ -275,6 +213,50 @@ SettingsPage {
             text: qsTr("Restore Defaults")
             enabled: !page.working
             onClicked: backend.act("bar.defaults", [], ["bar", "plugins"])
+        }
+    }
+
+    // The arrows carry a widget on into the next section, so an empty one only
+    // has to show once something is in it.
+    Repeater {
+        model: page.order
+        delegate: SettingsGroup {
+            id: group
+            required property string modelData
+            readonly property var widgets: page.sections[modelData] || []
+            Layout.fillWidth: true
+            visible: widgets.length > 0
+            title: page.sectionNames[modelData]
+            footer: modelData === "tray" ? qsTr("Widgets here open from the tray's drawer instead of sitting on the bar.")
+                  : modelData === "center" ? qsTr("Put widgets beside the clock in the sections before and after it, or the clock moves off center.") : ""
+
+            Repeater {
+                model: group.widgets
+                delegate: NavRow {
+                    id: wrow
+                    required property var modelData
+                    label: modelData.name
+                    sublabel: modelData.description || modelData.id
+                    onOpen: win.openSub("BarWidget", modelData.name,
+                                        { id: modelData.id, section: group.modelData, index: modelData.index })
+                    DenButton {
+                        glyph: "\u{F0143}"
+                        bordered: false
+                        enabled: !page.working && page.canStep(group.modelData, wrow.modelData.index, -1)
+                        tooltip: qsTr("Move up")
+                        anchors.verticalCenter: parent.verticalCenter
+                        onClicked: page.step(wrow.modelData, group.modelData, -1)
+                    }
+                    DenButton {
+                        glyph: "\u{F0140}"
+                        bordered: false
+                        enabled: !page.working && page.canStep(group.modelData, wrow.modelData.index, 1)
+                        tooltip: qsTr("Move down")
+                        anchors.verticalCenter: parent.verticalCenter
+                        onClicked: page.step(wrow.modelData, group.modelData, 1)
+                    }
+                }
+            }
         }
     }
 }

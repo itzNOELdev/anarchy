@@ -27,6 +27,7 @@ SettingsPage {
     }
     readonly property var options: widget ? widget.options || {} : {}
     readonly property bool working: backend.busy.indexOf("bar.setOption") >= 0
+    readonly property bool moving: ["bar.move", "bar.remove"].some(a => backend.busy.indexOf(a) >= 0)
 
     // Anarchy's widgets with no schema in their manifest.
     readonly property var forms: ({
@@ -89,10 +90,9 @@ SettingsPage {
     }
 
     SettingsGroup {
-        visible: !!page.widget
+        visible: !!page.widget && page.fields.length > 0
         title: page.widget ? page.widget.name : ""
-        footer: page.fields.length === 0 ? qsTr("This widget has nothing to set.")
-              : page.widget && page.widget.description ? page.widget.description : ""
+        footer: page.widget && page.widget.description ? page.widget.description : ""
 
         Repeater {
             model: page.fields.filter(f => f.type !== "multiselect")
@@ -272,6 +272,43 @@ SettingsPage {
                 for (const f of page.fields)
                     if (page.options[f.key] !== undefined) page.set(f, f.defaultValue !== undefined ? f.defaultValue : null)
             }
+        }
+    }
+
+    SettingsGroup {
+        visible: !!page.widget
+        title: qsTr("On the Bar")
+        footer: qsTr("Removing a widget turns its plugin off. Add it again from the Bar page.")
+        SettingRow {
+            label: qsTr("Section")
+            busy: page.moving
+            ChoiceBox {
+                readonly property var order: ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
+                readonly property int here: page.widget ? order.indexOf(page.widget.section) : -1
+                enabled: !page.moving
+                maxWidth: ui.s(260)
+                model: [qsTr("Left"), qsTr("Center, before the clock"), qsTr("Center"),
+                        qsTr("Center, after the clock"), qsTr("Right"), qsTr("Tray drawer")]
+                currentIndex: here
+                onActivated: {
+                    const to = order[currentIndex]
+                    if (page.widget && to !== page.widget.section) {
+                        const end = (((backend.lists.bar || {}).sections || {})[to] || []).length
+                        const from = page.widget
+                        // Keep to this one when the bar has the widget twice.
+                        win.subParams = { id: page.widgetId, section: to, index: end }
+                        backend.act("bar.move", [page.widgetId, from.section, from.index, to, end], ["bar"])
+                    }
+                    currentIndex = Qt.binding(() => here)
+                }
+                Accessible.name: qsTr("Section")
+            }
+        }
+        ButtonRow {
+            label: qsTr("Remove from the bar")
+            text: qsTr("Remove")
+            enabled: !page.moving
+            onClicked: backend.act("bar.remove", [page.widgetId], ["bar", "plugins"])
         }
     }
 }

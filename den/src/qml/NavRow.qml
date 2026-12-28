@@ -5,6 +5,8 @@ import QtQuick
 SettingRow {
     id: row
     property string detail
+    // Buttons of the row's own, before the chevron.
+    default property alias extras: extra.data
     signal open()
 
     clickable: true
@@ -23,7 +25,14 @@ SettingRow {
         radius: theme.radius
     }
 
+    Row {
+        id: extra
+        visible: children.length > 0
+        spacing: row.controlSpacing
+        anchors.verticalCenter: parent.verticalCenter
+    }
     Text {
+        anchors.verticalCenter: parent.verticalCenter
         visible: row.detail.length > 0
         text: row.detail
         color: ui.muted
@@ -32,6 +41,7 @@ SettingRow {
         textFormat: Text.PlainText
     }
     Text {
+        anchors.verticalCenter: parent.verticalCenter
         text: "\u{F0142}"
         color: ui.muted
         font.family: ui.iconFont

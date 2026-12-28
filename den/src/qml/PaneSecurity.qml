@@ -45,6 +45,25 @@ SettingsPage {
         }
     }
 
+    // A thing that is on or off. The terminal it opens does the change, so the
+    // switch moves once that is done.
+    component SwitchRow: SettingRow {
+        id: swrow
+        property bool on: false
+        property string setup
+        property string remove
+        tint: on ? ui.accent : ui.fg
+        clickable: true
+        onActivated: backend.act("launch", [on ? remove : setup], ["security"])
+        DenToggle {
+            checked: swrow.on
+            onToggled: swrow.activated()
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: swrow.label
+            Accessible.checked: checked
+        }
+    }
+
     SettingsGroup {
         title: qsTr("Password")
         footer: qsTr("Your login password unlocks the screen and approves changes to the system. Each of these opens a terminal to walk you through it.")
@@ -57,6 +76,7 @@ SettingsPage {
             onClicked: backend.act("launch", ["password"])
         }
         ButtonRow {
+            visible: page.sec.driveUnlock !== "unencrypted"
             label: qsTr("Disk encryption password")
             sublabel: qsTr("Asked for when the computer starts")
             glyph: "\u{F02CA}"
@@ -77,7 +97,7 @@ SettingsPage {
         SetupRow {
             label: qsTr("Security key")
             keywords: qsTr("fido2 yubikey")
-            glyph: "\u{F0306}"
+            glyph: "\u{F0553}"
             on: page.sec.fido2 === true
             setup: "fido2"
             remove: "fido2Remove"
@@ -151,9 +171,37 @@ SettingsPage {
     }
 
     SettingsGroup {
+        title: qsTr("Administrator")
+        footer: qsTr("Both trade some safety for convenience: anything you run can then act as administrator, or reach Docker, without asking.")
+        SwitchRow {
+            label: qsTr("Sudo without a password")
+            sublabel: page.sec.passwordlessSudo ? qsTr("On") : qsTr("Off: sudo asks for your password")
+            glyph: "\u{F033E}"
+            on: page.sec.passwordlessSudo === true
+            setup: "sudoPasswordless"
+            remove: "sudoPasswordlessOff"
+        }
+        SwitchRow {
+            visible: page.sec.docker === true
+            label: qsTr("Docker without sudo")
+            // The session keeps the groups it started with, so a change shows
+            // as pending until the next restart.
+            sublabel: page.sec.dockerSudoless
+                      ? (page.sec.dockerAfterRestart ? qsTr("On after you restart: until then docker needs sudo")
+                                                     : qsTr("On: you're in the docker group"))
+                      : (page.sec.dockerAfterRestart ? qsTr("Off after you restart: until then docker works without sudo")
+                                                     : qsTr("Off: docker needs sudo"))
+            glyph: "\u{F0868}"
+            on: page.sec.dockerSudoless === true
+            setup: "dockerSetup"
+            remove: "dockerRemove"
+        }
+    }
+
+    SettingsGroup {
         title: qsTr("Remote Login")
-        footer: qsTr("The SSH server lets you sign in to this computer from another one. Turn it on only on networks you trust.")
-        SetupRow {
+        footer: qsTr("The SSH server lets you sign in to this computer from another one. Turn it on only on networks you trust; a terminal walks you through it.")
+        SwitchRow {
             label: qsTr("SSH server")
             sublabel: page.sec.sshd ? qsTr("On: other computers can sign in") : qsTr("Off")
             glyph: "\u{F08C0}"
@@ -161,6 +209,20 @@ SettingsPage {
             setup: "sshdSetup"
             remove: "sshdRemove"
         }
+        ButtonRow {
+            visible: page.sec.sshSyncActive === true
+            label: qsTr("Sync SSH keys from GitHub")
+            sublabel: qsTr("Allow SSH keys from your GitHub account to sign in here")
+            glyph: "\u{F04E6}"
+            text: qsTr("Sync")
+            onClicked: backend.act("launch", ["sshSync"])
+        }
+    }
+
+    SettingsGroup {
+        visible: page.sec.sshTpmAgent === true || page.sec.tpmHardware === true || page.hw.sshAgent === true
+        title: qsTr("SSH Keys")
+        footer: qsTr("The key this computer signs in to other machines and GitHub with.")
         SettingRow {
             visible: page.sec.sshTpmAgent === true
             label: qsTr("SSH agent")
@@ -205,42 +267,6 @@ SettingsPage {
             text: qsTr("Revoke")
             onClicked: backend.act("launch", ["sshRevoke"])
         }
-        ButtonRow {
-            visible: page.sec.sshSyncActive === true
-            label: qsTr("Sync SSH keys from GitHub")
-            sublabel: qsTr("Allow SSH keys from your GitHub account to sign in here")
-            glyph: "\u{F04E6}"
-            text: qsTr("Sync")
-            onClicked: backend.act("launch", ["sshSync"])
-        }
-    }
-
-    SettingsGroup {
-        title: qsTr("Administrator")
-        footer: qsTr("Both trade some safety for convenience: anything you run can then act as administrator, or reach Docker, without asking.")
-        SetupRow {
-            label: qsTr("Sudo without a password")
-            sublabel: page.sec.passwordlessSudo ? qsTr("On") : qsTr("Off: sudo asks for your password")
-            glyph: "\u{F033E}"
-            on: page.sec.passwordlessSudo === true
-            setup: "sudoPasswordless"
-            remove: "sudoPasswordlessOff"
-        }
-        SetupRow {
-            visible: page.sec.docker === true
-            label: qsTr("Docker without sudo")
-            // The session keeps the groups it started with, so a change shows
-            // as pending until the next restart.
-            sublabel: page.sec.dockerSudoless
-                      ? (page.sec.dockerAfterRestart ? qsTr("On after you restart: until then docker needs sudo")
-                                                     : qsTr("On: you're in the docker group"))
-                      : (page.sec.dockerAfterRestart ? qsTr("Off after you restart: until then docker works without sudo")
-                                                     : qsTr("Off: docker needs sudo"))
-            glyph: "\u{F0868}"
-            on: page.sec.dockerSudoless === true
-            setup: "dockerSetup"
-            remove: "dockerRemove"
-        }
     }
 
     SettingsGroup {
@@ -248,6 +274,7 @@ SettingsPage {
         footer: qsTr("The name and email on your commits. Sign in to GitHub to push without typing a password.")
         SettingRow {
             label: qsTr("Name")
+            glyph: "\u{F0004}"
             busy: backend.busy.indexOf("security.gitName") >= 0
             DenField {
                 id: gitName
@@ -261,6 +288,7 @@ SettingsPage {
         }
         SettingRow {
             label: qsTr("Email")
+            glyph: "\u{F01EE}"
             busy: backend.busy.indexOf("security.gitEmail") >= 0
             DenField {
                 id: gitEmail
@@ -274,7 +302,9 @@ SettingsPage {
         }
         ButtonRow {
             label: qsTr("GitHub")
-            text: qsTr("Sign In")
+            sublabel: page.sec.githubAuth === true ? qsTr("Signed in") : qsTr("Not signed in")
+            glyph: "\u{F02A4}"
+            text: page.sec.githubAuth === true ? qsTr("Sign In Again") : qsTr("Sign In")
             onClicked: backend.act("launch", ["gitSetup"])
         }
     }

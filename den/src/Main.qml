@@ -117,7 +117,7 @@ ApplicationWindow {
           keywords: qsTr("font fonts monospace text size install cjk chinese japanese korean") },
         { id: "dock", group: 4, title: qsTr("Dock & Launcher"), glyph: "\u{F10A9}", show: true,
           keywords: qsTr("dock app launcher pinned apps recent categories visibility background magnification badges trash") },
-        { id: "bar", group: 4, title: qsTr("Bar"), glyph: "\u{F06EB}", show: true,
+        { id: "bar", group: 4, title: qsTr("Bar"), glyph: "\u{F1513}", show: true,
           keywords: qsTr("bar menu top panel widgets arrange order clock tray position height opacity weather indicators") },
         { id: "menu", group: 4, title: qsTr("Anarchy Menu"), glyph: "\u{F035C}", show: true,
           keywords: qsTr("anarchy menu hide items sections launcher entries") },
