@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# anarchy:summary=Print the layout of a workspace: dwindle, floating, scrolling, orbit, or grid
+# anarchy:summary=Print the layout of a workspace: dwindle, floating, scrolling, orbit, grid, or atlas
 # anarchy:args=[workspace-id]
 
 if [[ -n $1 ]]; then

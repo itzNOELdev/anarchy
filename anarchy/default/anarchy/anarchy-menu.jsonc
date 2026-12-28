@@ -76,6 +76,7 @@
   "appearance.workspace-layout.scrolling": {"icon":"󰕬","label":"Scrolling","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"scrolling\" ]]","action":"anarchy-hyprland-workspace-layout-default scrolling"},
   "appearance.workspace-layout.orbit": {"icon":"󰀘","label":"Orbit","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"orbit\" ]]","action":"anarchy-hyprland-workspace-layout-default orbit"},
   "appearance.workspace-layout.grid": {"icon":"󰕰","label":"Grid","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"grid\" ]]","action":"anarchy-hyprland-workspace-layout-default grid"},
+  "appearance.workspace-layout.atlas": {"icon":"󰍍","label":"Atlas","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"atlas\" ]]","action":"anarchy-hyprland-workspace-layout-default atlas"},
   "appearance.animations": {"icon":"󰤺","offIcon":"󱖐","label":"Animations","searchTerms":["motion"],"switch":"! anarchy-hyprland-animations-off","action":"anarchy-toggle-animations"},
 
   // Trigger

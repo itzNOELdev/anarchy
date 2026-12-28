@@ -264,6 +264,7 @@
   "dock.keepInDock": "Keep in Dock",
   "dock.keepOriginalIcon": "Keep Original Icon",
   "dock.layout": "Layout",
+  "dock.layoutAtlas": "Atlas",
   "dock.layoutFloating": "Floating",
   "dock.layoutGrid": "Grid",
   "dock.layoutOrbit": "Orbit",

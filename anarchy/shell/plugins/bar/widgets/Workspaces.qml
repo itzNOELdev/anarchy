@@ -138,8 +138,8 @@ BarWidget {
   }
 
   // The workspace each monitor shows carries its layout: a square tiles, a
-  // circle scrolls, a triangle floats, a four-pointed star is Orbit, and a diamond
-  // is Grid. Plain shapes, as the menu's pictures of the layouts are too fine
+  // circle scrolls, a triangle floats, a four-pointed star is Orbit, a diamond is
+  // Grid, and a hexagon is Atlas. Plain shapes, as the menu's pictures of the layouts are too fine
   // to read at this size. Clicking it cycles to the next one, as Super + L does.
   property string activeMode: "dwindle"
   property bool modeStale: false
@@ -149,6 +149,7 @@ BarWidget {
     if (mode === "floating") return "󰔶"
     if (mode === "orbit") return "󰫢"
     if (mode === "grid") return "󰜋"
+    if (mode === "atlas") return "󰋘"
     return "󱓻"
   }
 

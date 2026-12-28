@@ -1,7 +1,7 @@
 -- Workspace modes for anarchy-hyprland-workspace-layout-toggle.
 --
 -- Hyprland has dwindle and scrolling as tiled layouts, and default/hypr/layouts.lua
--- adds orbit and grid, but nothing floats a whole workspace: Hyprland reports a
+-- adds orbit, grid and atlas, but nothing floats a whole workspace: Hyprland reports a
 -- workspace's `tiledLayout` and takes an unknown layout name in silence, falling
 -- back to dwindle. So floating is applied to the windows themselves.
 --

@@ -106,13 +106,17 @@ toggle
 toggle
 [[ $(saved_mode) == "grid" ]] || fail "orbit cycles to grid" "saved: $(cat "$layout_file")"
 toggle
-[[ ! -e $layout_file ]] || fail "grid cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "atlas" ]] || fail "grid cycles to atlas" "saved: $(cat "$layout_file")"
+toggle
+[[ ! -e $layout_file ]] || fail "atlas cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
 applied dwindle || fail "dwindle is applied immediately" "$(cat "$log_file")"
-pass "the cycle goes through orbit and grid, back to dwindle"
+pass "the cycle goes through orbit, grid and atlas, back to dwindle"
 
 # Super + Alt + L walks the same cycle the other way.
 toggle_back back
-[[ $(saved_mode) == "grid" ]] || fail "back from dwindle is grid" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "atlas" ]] || fail "back from dwindle is atlas" "saved: $(cat "$layout_file")"
+toggle_back back
+[[ $(saved_mode) == "grid" ]] || fail "back from atlas is grid" "saved: $(cat "$layout_file")"
 toggle_back back
 [[ $(saved_mode) == "orbit" ]] || fail "back from grid is orbit" "saved: $(cat "$layout_file")"
 toggle_back back
@@ -520,7 +524,7 @@ toggle
 pass "layout changes replace a single notification"
 
 # The notification calls dwindle tiling, as the menu and the bar do.
-printf 'o.workspace_mode({ workspace = "3", mode = "grid" })\n' >"$layout_file"
+printf 'o.workspace_mode({ workspace = "3", mode = "atlas" })\n' >"$layout_file"
 : >"$notification_log"
 toggle
 grep -q "set to tiling" "$notification_log" && ! grep -q "dwindle" "$notification_log" ||
@@ -572,3 +576,57 @@ for _, planet in ipairs({ left, right, below, above }) do
 end
 LUA
 pass "orbit and grid fill the screen without overlapping"
+
+# A window lost off the edge of an Atlas can't be seen, so nothing but this
+# catches two in one cell, a gap that can't be crossed, or a view of nothing.
+ANARCHY_PATH="$ROOT" HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "atlas keeps every window within reach"
+dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
+local atlas = require("default.hypr.atlas")
+local area = { x = 10, y = 36, w = 1580, h = 954 }
+local state, ids, opened = atlas.new_state(), {}, 0
+local directions = { "l", "r", "u", "d" }
+
+math.randomseed(1)
+for step = 1, 3000 do
+  local what = #ids == 0 and 1 or #ids > 12 and 2 or math.random(5)
+  if what == 1 then
+    opened = opened + 1
+    table.insert(ids, "w" .. opened)
+    atlas.sync(state, ids, state.at)
+    assert(state.at == "w" .. opened, "the view doesn't go to a new window")
+  elseif what == 2 then
+    table.remove(ids, math.random(#ids))
+    atlas.sync(state, ids, nil)
+  elseif what == 3 then
+    atlas.resize_band(state, "col", state.cells[state.at].col, math.random())
+  else
+    state.at = ids[math.random(#ids)]
+    atlas.shift(state, state.at, directions[math.random(4)])
+  end
+
+  local taken, boxes = {}, atlas.boxes(state, area)
+  for id, cell in pairs(state.cells) do
+    local place = cell.col .. "," .. cell.row
+    assert(not taken[place], "two windows share a cell")
+    taken[place] = true
+    assert(boxes[id].w > 100 and boxes[id].h > 100, "a window is squeezed away")
+  end
+  if #ids > 0 then
+    local box = boxes[state.at]
+    assert(box.x >= area.x and box.x + box.w <= area.x + area.w, "the window in use is off the side")
+    assert(box.y >= area.y and box.y + box.h <= area.y + area.h, "the window in use is off the top or bottom")
+    local reached, queue = { [state.at] = true }, { state.at }
+    for _, id in ipairs(queue) do
+      for _, direction in ipairs(directions) do
+        local other = atlas.neighbour(state, state.cells[id], direction)
+        if other and not reached[other] then
+          reached[other] = true
+          table.insert(queue, other)
+        end
+      end
+    end
+    assert(#queue == #ids, "the arrow keys can't reach every window")
+  end
+end
+LUA
+pass "atlas keeps every window within reach"

@@ -1,4 +1,5 @@
--- The tiled layouts Anarchy adds to Hyprland's own: Orbit and Grid.
+-- The tiled layouts Anarchy adds to Hyprland's own: Orbit and Grid, and the
+-- way into Atlas (atlas.lua).
 --
 -- Hyprland keeps the windows of a workspace in order, through swaps, moves
 -- between workspaces and config reloads, and asks a layout only for the boxes,
@@ -12,6 +13,7 @@
 -- but not how far, and drops a resize from the keyboard altogether. Its
 -- dividers are therefore followed here, from where the pointer took hold.
 
+local atlas = require("default.hypr.atlas")
 local paths = require("default.hypr.paths")
 
 local M = {}
@@ -46,7 +48,7 @@ local shown = {}
 local sizes = {}
 local resizing, moving, last_click = nil, nil, nil
 local centered = {}
-local ready = false
+local ready, atlas_ready = false, false
 
 local function clamp(value, low, high)
   return math.max(low, math.min(high, value))
@@ -445,6 +447,7 @@ end
 
 M.resize_window = held_binding(function() return hl.dsp.window.resize() end, function()
   resizing = nil
+  atlas.hold("resize")
   local layout, _, point = shown_at_pointer()
   local tile = layout and layout.tiles[tile_at(layout.tiles, point)]
   if tile then
@@ -453,7 +456,10 @@ M.resize_window = held_binding(function() return hl.dsp.window.resize() end, fun
       y = divider_beside(layout, tile, "y", point.y >= tile.y + tile.h / 2),
     })
   end
-end, stop_resizing)
+end, function()
+  stop_resizing()
+  atlas.let_go()
+end)
 
 -- The spot a window being moved is over, unless it is the one it came from.
 local function spot_under(move)
@@ -506,6 +512,7 @@ end
 -- the order from before is restored around the two.
 M.move_window = held_binding(function() return hl.dsp.window.drag() end, function()
   moving = nil
+  atlas.hold("move")
   local layout, workspace, point = shown_at_pointer()
   local from = layout and tile_at(layout.tiles, point)
   if not from then
@@ -521,6 +528,7 @@ M.move_window = held_binding(function() return hl.dsp.window.drag() end, functio
 end, function()
   local move = moving
   moving = nil
+  atlas.let_go()
   if not move or not move.lifted then
     return
   end
@@ -537,6 +545,9 @@ end)
 function M.resize(x, y)
   local native = hl.dsp.window.resize({ x = x, y = y, relative = true })
   return action(function()
+    if atlas.resize(x, y) then
+      return
+    end
     local layout, window = shown_with_focus()
     if not layout then
       return hl.dispatch(native)
@@ -556,6 +567,26 @@ function M.resize(x, y)
       end
     end
   end, string.format("o.layouts.resize(%d, %d)", x, y))
+end
+
+-- Super + an arrow, and with Shift. Hyprland only looks for windows on the
+-- screen, and most of an Atlas is off it.
+function M.focus(direction)
+  local native = hl.dsp.focus({ direction = direction })
+  return action(function()
+    if not atlas.focus(direction) then
+      return hl.dispatch(native)
+    end
+  end, string.format("o.layouts.focus(%q)", direction))
+end
+
+function M.swap(direction)
+  local native = hl.dsp.window.swap({ direction = direction })
+  return action(function()
+    if not atlas.move(direction) then
+      return hl.dispatch(native)
+    end
+  end, string.format("o.layouts.swap(%q)", direction))
 end
 
 -- Super + J: the split in Tiling, and the center in Orbit. The window there
@@ -637,6 +668,13 @@ end
 -- The name Hyprland knows a layout by. The first workspace to use one of these
 -- sets them up, so a session without them runs nothing here.
 function M.hyprland_name(mode)
+  if mode == "atlas" then
+    if not atlas_ready then
+      atlas_ready = true
+      atlas.set_up()
+    end
+    return "lua:atlas"
+  end
   if mode ~= "orbit" and mode ~= "grid" then
     return mode
   end
