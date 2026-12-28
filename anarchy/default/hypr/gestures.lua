@@ -19,3 +19,11 @@ hl.gesture({ fingers = 3, direction = "down", action = function() hl.dispatch(hl
 hl.gesture({ fingers = 4, direction = "left", action = function() hl.dispatch(hl.dsp.window.move({ workspace = "r-1" })) end })
 hl.gesture({ fingers = 4, direction = "right", action = function() hl.dispatch(hl.dsp.window.move({ workspace = "r+1" })) end })
 hl.gesture({ fingers = 4, direction = "down", action = "fullscreen" })
+
+-- These layouts are driven from the touchpad, so none of the swipes above apply
+-- on them. There, three fingers move the camera and pinch to zoom it, and four
+-- step to the next window. A layout taken off the list has the swipes above
+-- again. Without Roam, which moves the camera, they apply everywhere.
+if hl.plugin and hl.plugin.roam then
+  hl.plugin.roam.own_gestures("atlas")
+end

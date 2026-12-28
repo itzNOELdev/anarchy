@@ -60,6 +60,8 @@ namespace {
   // Let go this close to full size, it goes the rest of the way.
   constexpr double NEARLY_FULL = 0.92;
   constexpr double SCROLL_SPEED = 1.5;
+  // How far four fingers go before it counts.
+  constexpr double STEP = 60;
   constexpr uint32_t SUPER = 64, CTRL = 4;
 
   HANDLE plugin = nullptr;
@@ -68,7 +70,12 @@ namespace {
   bool damaging = false;
   std::vector<CHyprSignalListener> listeners;
   double pinchedFrom = 0;
-  bool pinching = false, swiping = false;
+  bool pinching = false;
+  // The fingers of the swipe that is the camera's, and how far they have gone.
+  uint32_t swiping = 0;
+  Vector2D swiped;
+  // The layouts that take every swipe for themselves.
+  std::vector<std::string> ownGestures;
 
   double progress() {
     const double passed = std::chrono::duration<double, std::milli>(Clock::now() - camera.start).count();
@@ -142,6 +149,11 @@ namespace {
       return name && name->ends_with("atlas") && !overPanel(pointer(), monitor) ? monitor : nullptr;
     }
     return nullptr;
+  }
+
+  bool hasOwnGestures(const PHLMONITOR &monitor) {
+    const auto name = monitor->m_activeWorkspace->space()->algorithm()->tiledAlgo()->layoutName().value_or("");
+    return std::ranges::any_of(ownGestures, [&name](const auto &layout) { return name == layout || name == "lua:" + layout; });
   }
 
   void tellAtlas(const std::string &what) { HyprlandAPI::invokeHyprctlCommand("eval", what); }
@@ -242,10 +254,13 @@ namespace {
     settle();
   }
 
-  // Three fingers change workspace at full size, and carry the camera otherwise.
+  // On a layout with gestures of its own no swipe is Hyprland's. Three fingers
+  // carry the camera, and four step to the next window; both pull the windows
+  // along, so moving left shows what is to the right.
   void swipeBegin(const IPointer::SSwipeBeginEvent &event, Event::SCallbackInfo &info) {
     const auto monitor = atlasHere();
-    swiping = zoomed(monitor) && !camera.leaving && event.fingers == 3;
+    swiping = event.fingers > 2 && monitor && ((zoomed(monitor) && !camera.leaving) || hasOwnGestures(monitor)) ? event.fingers : 0;
+    swiped = {};
     info.cancelled = info.cancelled || swiping;
   }
 
@@ -253,14 +268,22 @@ namespace {
     if (!swiping)
       return;
     info.cancelled = true;
-    if (const auto monitor = camera.monitor.lock())
+    swiped += event.delta;
+    if (const auto monitor = atlasHere(); monitor && swiping == 3)
       pan(monitor, event.delta * SCROLL_SPEED);
   }
 
-  void swipeEnd(const IPointer::SSwipeEndEvent &, Event::SCallbackInfo &info) {
-    if (swiping)
-      info.cancelled = true;
-    swiping = false;
+  void swipeEnd(const IPointer::SSwipeEndEvent &event, Event::SCallbackInfo &info) {
+    if (!swiping)
+      return;
+    info.cancelled = true;
+    if (swiping == 3) {
+      settle();
+    } else if (swiping == 4 && !event.cancelled && std::max(std::abs(swiped.x), std::abs(swiped.y)) >= STEP) {
+      const bool sideways = std::abs(swiped.x) > std::abs(swiped.y);
+      tellAtlas(std::format("o.layouts.focus('{}')()", sideways ? (swiped.x < 0 ? "r" : "l") : (swiped.y < 0 ? "d" : "u")));
+    }
+    swiping = 0;
   }
 
   // Windows report what changed where they are, not where they are drawn, so any
@@ -400,6 +423,15 @@ namespace {
     return 1;
   }
 
+  // own_gestures(layout, ...)
+  int setOwnGestures(lua_State *lua) {
+    std::vector<std::string> layouts;
+    for (int i = 1; i <= lua_gettop(lua); ++i)
+      layouts.emplace_back(luaL_checkstring(lua, i));
+    ownGestures = std::move(layouts);
+    return 0;
+  }
+
   // Where the pointer is among the windows.
   int pointerAt(lua_State *lua) {
     const auto point = g_pInputManager->getMouseCoordsInternal();
@@ -449,7 +481,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   listeners.push_back(events.gesture.swipe.end.listen(swipeEnd));
 
   if (!HyprlandAPI::addLuaFunction(handle, "roam", "show", show) || !HyprlandAPI::addLuaFunction(handle, "roam", "zoom", zoom) ||
-      !HyprlandAPI::addLuaFunction(handle, "roam", "pointer", pointerAt) || !HyprlandAPI::addLuaFunction(handle, "roam", "hide", hide))
+      !HyprlandAPI::addLuaFunction(handle, "roam", "pointer", pointerAt) || !HyprlandAPI::addLuaFunction(handle, "roam", "own_gestures", setOwnGestures) || !HyprlandAPI::addLuaFunction(handle, "roam", "hide", hide))
     throw std::runtime_error("[roam] Failed to register its functions");
   return {"roam", "Zooms a workspace out", "Anarchy", "0.1"};
 }
