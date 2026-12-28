@@ -69,6 +69,8 @@ The private-use glyphs in `anarchy.ttf` are:
 - `U+F2042` — Touchpad off, Material Design Icons' `trackpad` from <https://pictogrammers.com/library/mdi/icon/trackpad/> (Apache 2.0), with that set's slash through it (`touchpad-off.svg`)
 - `U+F2043` — One window open, a dot, drawn for the dock (`window-one.svg`)
 - `U+F2044` — Several windows open, a dash and a dot, drawn for the dock (`window-many.svg`)
+- `U+F2045` — Jill, the assistant, her face drawn from the same shapes as on her card (`jill.svg`)
+- `U+F2046` — Jill asleep, for when she is off (`jill-asleep.svg`)
 
 The agent marks are monochrome so the menu can render them using the active
 theme's foreground and selection colors.
