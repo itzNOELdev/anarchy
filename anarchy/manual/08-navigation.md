@@ -76,7 +76,7 @@ In both, hold `Super` and drag a window onto another one to swap them.
 
 Pressing `Super + L` takes a single workspace to the next layout: dwindle, floating, scrolling, orbit, grid, and back to dwindle. `Super + Alt + L` goes through them the other way.
 
-The top bar marks the workspace you're on with its layout: a square for dwindle, a triangle for floating, a circle for scrolling, a four-pointed star for orbit, and a diamond for grid. Clicking that mark cycles the layout too, and so does the display key on laptops that have one.
+The top bar marks the workspace you're on with its layout: three tiles for tiling, a circle for floating, a square for scrolling, a star for orbit, four squares for grid, a compass for atlas, a drop of paint for canvas, and a spade for deck. Clicking that mark cycles the layout too, and so does the display key on laptops that have one.
 
 The choice is per workspace, and it sticks. So you can keep workspace 1 on dwindle for browsing and workspace 2 on scrolling for code, and they'll come back that way after a restart.
 

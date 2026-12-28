@@ -137,22 +137,21 @@ BarWidget {
     if (target !== ids[index]) root.focusWorkspace(target)
   }
 
-  // The workspace each monitor shows carries its layout: a square tiles, a
-  // circle scrolls, a triangle floats, a four-pointed star is Orbit, a diamond is
-  // Grid, a hexagon is Atlas, a pentagon is Canvas, and an octagon is Deck. Plain shapes, as the menu's pictures of the layouts are too fine
-  // to read at this size. Clicking it cycles to the next one, as Super + L does.
+  // The workspace each monitor shows carries its layout, as one plain shape
+  // from Anarchy's own font: the menu's pictures of the layouts are too fine to
+  // read at this size. Clicking it cycles to the next one, as Super + L does.
   property string activeMode: "dwindle"
   property bool modeStale: false
 
   function modeGlyph(mode) {
-    if (mode === "scrolling") return "󰝥"
-    if (mode === "floating") return "󰔶"
-    if (mode === "orbit") return "󰫢"
-    if (mode === "grid") return "󰜋"
-    if (mode === "atlas") return "󰋘"
-    if (mode === "canvas") return "󰜁"
-    if (mode === "deck") return "󰏃"
-    return "󱓻"
+    if (mode === "scrolling") return "󲁌"
+    if (mode === "floating") return "󲁊"
+    if (mode === "orbit") return "󲁎"
+    if (mode === "grid") return "󲁐"
+    if (mode === "atlas") return "󲁒"
+    if (mode === "canvas") return "󲁔"
+    if (mode === "deck") return "󲁖"
+    return "󲁈"
   }
 
   // A layout only changes through the layout commands, which ask for a refresh,
@@ -285,6 +284,7 @@ BarWidget {
 
         bar: root.bar
         text: shown ? root.modeGlyph(root.activeMode) : (slot === root.slots ? "0" : String(slot))
+        fontFamily: shown ? "anarchy" : (root.bar ? root.bar.fontFamily : Style.font.family)
         opacity: occupied || shown ? 1 : 0.5
         horizontalMargin: 6
         verticalPadding: 6
