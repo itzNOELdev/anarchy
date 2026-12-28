@@ -1174,12 +1174,14 @@ PanelWindow {
       else window.dock.activate(appSlot.modelData)
     }
 
-    // The app in use stands in a box.
+    // Trim only the side facing the running marks so the active highlight
+    // still shows around a full, square icon.
+    readonly property int markInset: Math.round(window.usualInset / 3)
     Rectangle {
-      x: appSlot.iconX
-      y: appSlot.iconY
-      width: window.iconSize
-      height: window.iconSize
+      x: appSlot.iconX + (window.position === "left" ? appSlot.markInset : 0)
+      y: appSlot.iconY + (window.position === "top" ? appSlot.markInset : 0)
+      width: window.iconSize - (window.vertical ? appSlot.markInset : 0)
+      height: window.iconSize - (window.vertical ? 0 : appSlot.markInset)
       scale: appSlot.iconScale
       transformOrigin: window.popOrigin
       radius: Style.cornerRadius
@@ -1209,8 +1211,7 @@ PanelWindow {
     Text {
       readonly property var windows: appSlot.windows
       readonly property bool waiting: windows.every(function(open) { return open.minimized })
-      // Midway between the icon and the shelf's edge.
-      readonly property real past: window.glassPadding / 2
+      readonly property real past: Math.max(0, window.glassPadding / 2 - appSlot.markInset)
       readonly property real across: window.position === "top" ? window.topInset + window.acrossInset - past
         : window.position === "left" ? window.leftInset + window.acrossInset - past
         : window.acrossInset + window.iconSize + past
