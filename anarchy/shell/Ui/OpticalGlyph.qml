@@ -17,10 +17,16 @@ Item {
   // pixel of ink that isn't there and shifts the glyph's center. Measuring a
   // hundred times larger keeps them to the outline.
   readonly property int metricsScale: 100
+  // Qt counts the gap under a glyph that ends above the baseline as ink, which
+  // draws it small and high. Every mark in Anarchy's font does, centered in an
+  // em that stands on the baseline, so its top gives its height.
+  readonly property real inkHeight: fontFamily === "anarchy"
+    ? -2 * glyphMetrics.tightBoundingRect.y / metricsScale - renderedFontSize
+    : glyphMetrics.tightBoundingRect.height / metricsScale
   readonly property rect ink: Qt.rect(glyphMetrics.tightBoundingRect.x / metricsScale,
     glyphMetrics.tightBoundingRect.y / metricsScale,
     glyphMetrics.tightBoundingRect.width / metricsScale,
-    glyphMetrics.tightBoundingRect.height / metricsScale)
+    root.inkHeight)
   readonly property real tightWidth: Math.max(1, root.ink.width)
   readonly property real tightHeight: Math.max(1, root.ink.height)
   readonly property real paintedScale: paintedSize > 0
