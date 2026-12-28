@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Den 1.0
 
 // A pane's scrolling page. It opens with a hero like the shell's panels:
 // the glyph, the name in bold, an uppercase line under it, and the pane's
@@ -67,23 +68,11 @@ ScrollView {
     Timer { id: revealAgain; interval: 250; onTriggered: { page.placeReveal(); page.revealTarget = null } }
 
     readonly property Flickable flick: page.contentItem
+    Scroller { id: scroller; target: page.flick; duration: ui.duration(140) }
     readonly property real maxY: Math.max(0, flick.contentHeight - flick.height)
     function scrollTo(y, animated) {
-        y = Math.max(0, Math.min(y, maxY))
-        scrollAnimation.stop()
-        if (animated) {
-            scrollAnimation.to = y
-            scrollAnimation.start()
-        } else {
-            flick.contentY = y
-        }
-    }
-    NumberAnimation {
-        id: scrollAnimation
-        target: page.flick
-        property: "contentY"
-        duration: ui.duration(160)
-        easing.type: Easing.OutCubic
+        if (animated) scroller.to(y)
+        else scroller.jump(y)
     }
 
     // Where to scroll back to, coming back to the page; it waits for the

@@ -19,6 +19,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "scroller.h"
 #include "version.h"
 #include "backend.h"
 #include "cli.h"
@@ -133,6 +134,7 @@ int main(int argc, char *argv[]) {
     backend.watch();
 
     QQmlApplicationEngine engine;
+    qmlRegisterType<Scroller>("Den", 1, 0, "Scroller");
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
     engine.rootContext()->setContextProperty("initialPane", target);

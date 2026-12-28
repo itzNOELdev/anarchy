@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Den 1.0
 
 // Every keyboard shortcut, shown with ? or the ? button. A click outside the
 // card, Esc, or the close button puts it away.
@@ -51,6 +52,7 @@ Rectangle {
             contentHeight: content.implicitHeight
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            Scroller { target: helpFlick; duration: ui.duration(140) }
             ScrollBar.vertical: DenScrollBar {}
 
         ColumnLayout {

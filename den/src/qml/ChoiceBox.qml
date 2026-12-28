@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import Den 1.0
 
 // The shell's dropdown (qs.Ui Dropdown): an outlined box with the current
 // choice and a chevron, opening a list with the popup border.
@@ -179,6 +180,7 @@ ComboBox {
                 currentIndex: box.highlightedIndex
                 highlightMoveDuration: 0
                 boundsBehavior: Flickable.StopAtBounds
+                Scroller { target: list; duration: ui.duration(140) }
                 ScrollBar.vertical: DenScrollBar {}
             }
         }

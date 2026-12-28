@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Layouts
 import "qml"
+import Den 1.0
 
 ApplicationWindow {
     id: win
@@ -431,16 +432,27 @@ ApplicationWindow {
                         reuseItems: true
                         keyNavigationEnabled: false
                         boundsBehavior: Flickable.StopAtBounds
+                        // Every row is made up front: with only those in sight, the
+                        // list guesses its length and the scroll bar hops about.
+                        cacheBuffer: ui.s(4000)
+                        Scroller { id: sideScroller; target: sidebar; duration: ui.duration(140) }
                         // 23 panes are more than a window's height shows, so
                         // the list says it scrolls, and keeps the pane in view.
                         ScrollBar.vertical: DenScrollBar {}
                         onCurrentIndexChanged: Qt.callLater(keepInView)
+                        // The window opens with the pane in view; from then on the list glides.
+                        property bool placed: false
                         function keepInView() {
                             if (currentIndex < 0) return
-                            positionViewAtIndex(currentIndex, ListView.Contain)
+                            if (!placed || !currentItem) {
+                                positionViewAtIndex(currentIndex, ListView.Contain)
+                                placed = true
+                            }
+                            if (!currentItem) return
                             // Clear of the fade over the last rows.
-                            const under = currentItem ? currentItem.y + currentItem.height + ui.s(28) - contentY - height : 0
-                            if (under > 0) contentY = Math.max(originY, Math.min(contentY + under, originY + contentHeight - height))
+                            const under = currentItem.y + currentItem.height + ui.s(28) - height
+                            if (under > contentY) sideScroller.to(under)
+                            else if (currentItem.y < contentY) sideScroller.to(currentItem.y)
                         }
                         Text {
                             visible: win.visiblePanes.length === 0

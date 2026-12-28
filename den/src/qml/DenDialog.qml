@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Den 1.0
 
 // A modal in the shell's style (qs.Ui ConfirmDialog): the theme background
 // with the accent border, a bold title, the content, and its buttons.
@@ -77,6 +78,7 @@ Popup {
             clip: contentHeight > height
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            Scroller { target: bodyFlick; duration: ui.duration(140) }
             ScrollBar.vertical: DenScrollBar {}
 
             ColumnLayout {

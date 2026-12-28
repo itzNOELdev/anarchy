@@ -13,6 +13,7 @@ HEADERS += \
     src/nmsecrets.h \
     src/version.h \
     src/proc.h \
+    src/scroller.h \
     src/searchindex.h \
     src/sidebuttons.h \
     src/statewatcher.h \
@@ -37,6 +38,7 @@ SOURCES += \
     src/nmsecrets.cpp \
     src/anarchy.cpp \
     src/proc.cpp \
+    src/scroller.cpp \
     src/searchindex.cpp \
     src/statewatcher.cpp \
     src/store.cpp \
