@@ -252,6 +252,8 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
       makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_double_click", "Action to execute on double click of the bar", "");
   state->config.workspaceTag =
       makeShared<Config::Values::CStringValue>("plugin:hyprbars:workspace_tag", "Restrict bars to windows with this tag", "");
+  state->config.endlessTag =
+      makeShared<Config::Values::CStringValue>("plugin:hyprbars:endless_tag", "Leave windows with this tag where they are dropped, off the screen as well", "");
 
   const SP<Config::Values::IValue> configValues[] = {
       state->config.barColor,
@@ -276,6 +278,7 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
       state->config.buttonBorderColor,
       state->config.enabled,
       state->config.workspaceTag,
+      state->config.endlessTag,
       state->config.iconOnHover,
       state->config.onDoubleClick,
   };

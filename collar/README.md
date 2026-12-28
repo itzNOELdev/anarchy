@@ -26,6 +26,7 @@ These are in addition to the upstream `plugin.hyprbars` titlebar settings.
 | `bar_app_icon` | false | Shows the app's icon in the titlebar, with the title or on its own when `bar_title_enabled` is false. Unclaimed `org.anarchy.*` windows fall back to the `anarchy` icon; windows without an icon stay blank. |
 | `bar_color_inactive` | transparent | Inactive titlebar color; transparent falls back to `bar_color`. |
 | `workspace_tag` | empty | When set, titlebars apply only to floating windows with this tag. Removing the tag or tiling the window immediately releases titlebar space. |
+| `endless_tag` | empty | Windows with this tag stay where they are dropped, with their titlebar off the screen as well. |
 
 ## Following a window's own decorations
 

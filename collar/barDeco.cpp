@@ -27,6 +27,7 @@
 #include "globals.hpp"
 #include "BarPassElement.hpp"
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
+#include <hyprland/src/pointer/PointerManager.hpp>
 #include <hyprland/src/pointer/cursor/CursorShapeOverrideController.hpp>
 #include "appName.hpp"
 #include "decorationMode.hpp"
@@ -111,7 +112,10 @@ bool CAnarchyFloatingHyprBar::inputIsValid() {
     return false;
 
   const auto MOUSE = g_pInputManager->getMouseCoordsInternal();
-  auto PMONITOR = State::monitorState()->query().vec(MOUSE).run();
+  // Where the pointer is on the screen, which isn't where it is among the windows
+  // while Roam's camera is away.
+  const auto POINTER = Pointer::mgr()->position();
+  auto PMONITOR = State::monitorState()->query().vec(POINTER).run();
 
   if (!PMONITOR)
     return false;
@@ -132,12 +136,12 @@ bool CAnarchyFloatingHyprBar::inputIsValid() {
   Vector2D surfaceCoords;
 
   // Check Top Layer
-  hitTester.layerSurfaceAt(MOUSE, &PMONITOR->m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_TOP], &surfaceCoords, &foundSurface);
+  hitTester.layerSurfaceAt(POINTER, &PMONITOR->m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_TOP], &surfaceCoords, &foundSurface);
   if (foundSurface)
     return false;
 
   // Check Overlay Layer
-  hitTester.layerSurfaceAt(MOUSE, &PMONITOR->m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY], &surfaceCoords, &foundSurface);
+  hitTester.layerSurfaceAt(POINTER, &PMONITOR->m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY], &surfaceCoords, &foundSurface);
   if (foundSurface)
     return false;
 
@@ -435,6 +439,11 @@ void CAnarchyFloatingHyprBar::keepTitlebarReachable() {
   // between the top and bottom of the work area.
   const auto window = m_pWindow.lock();
   if (!validMapped(window) || !window->isFloating())
+    return;
+
+  // There is no edge to be lost behind where the view goes to the window.
+  const auto endlessTag = g_pAnarchyFloatingGlobalState->config.endlessTag->value();
+  if (!endlessTag.empty() && window->m_ruleApplicator->m_tagKeeper.isTagged(endlessTag))
     return;
 
   auto monitor = State::monitorState()->query().vec(g_pInputManager->getMouseCoordsInternal()).run();
