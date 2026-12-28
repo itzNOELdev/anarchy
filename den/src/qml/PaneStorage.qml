@@ -12,7 +12,7 @@ SettingsPage {
     lists: ["storage"]
 
     readonly property var storage: backend.lists.storage || ({})
-    readonly property var system: (storage.volumes || []).find(v => v.path === "/")
+    readonly property var system: (storage.volumes || []).find(v => v.system)
     readonly property var home: backend.lists.homeUsage
     function size(bytes) {
         if (bytes >= 1e12) return qsTr("%1 TB").arg((bytes / 1e12).toLocaleString(Qt.locale(), 'f', 1))

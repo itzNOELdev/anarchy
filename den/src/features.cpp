@@ -859,13 +859,16 @@ QVariant Store::listMore(const QString &name) {
     if (name == "storage") {
         QVariantList volumes;
         QStringList devices;
+        const QStorageInfo home(QDir::homePath());
         for (const QStorageInfo &v : QStorageInfo::mountedVolumes()) {
             const QString fs = QString::fromUtf8(v.fileSystemType());
             if (!v.isValid() || !v.isReady() || v.bytesTotal() < 1e9 || !v.device().startsWith("/dev/")
                 || devices.contains(QString::fromUtf8(v.device())) || fs == "squashfs")
                 continue;
             devices << QString::fromUtf8(v.device());
-            volumes << QVariantMap{{"name", v.rootPath() == "/" ? tr("System") : v.displayName()}, {"path", v.rootPath()},
+            // Mounted in many places, and the first of them says nothing.
+            const bool system = v.device() == home.device();
+            volumes << QVariantMap{{"name", system ? tr("System") : v.displayName()}, {"path", system ? home.rootPath() : v.rootPath()}, {"system", system},
                                    {"total", double(v.bytesTotal())}, {"free", double(v.bytesAvailable())}, {"fs", fs}};
         }
         return QVariantMap{{"volumes", volumes}};

@@ -1282,7 +1282,8 @@ QVariant Store::list(const QString &name) {
                 gpus << (vendor + " " + f[5]).simplified();
             }
         }
-        const QStorageInfo root("/");
+        // The image's own "/" is read-only and has no size of its own.
+        const QStorageInfo root(QDir::homePath());
         const QString vendor = readFile("/sys/class/dmi/id/sys_vendor").trimmed();
         const QString product = readFile("/sys/class/dmi/id/product_name").trimmed();
         const double uptime = readFile("/proc/uptime").section(' ', 0, 0).toDouble();
