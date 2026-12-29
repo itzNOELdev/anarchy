@@ -120,6 +120,8 @@ Once a window has snapped, your other windows are offered for the space it left.
 
 ![An editor on the left half of the screen, with previews of the other windows offered for the right half](images/navigation-floating-offer.webp)
 
+Windows snapped side by side share the line between them. Drag it, and both change size.
+
 Drag a snapped window away and it has its old size back. From the keyboard, `Super + Shift + Arrow` snaps to a side, a second arrow makes it a corner, and `Super + T` snaps a window to the nearest half or sets it loose again.
 
 Chromium-based browsers get the same titlebar, because Anarchy sets them to use the system title bar. A browser you've switched back to its own frame skips the titlebar and uses its own header instead; `Super + Alt + F` maximizes it, and `Super + M` minimizes it.

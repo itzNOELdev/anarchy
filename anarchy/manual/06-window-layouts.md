@@ -45,6 +45,8 @@ Choosing Tiling asks how it should arrange them. What you see above is _Dwindle_
 
 `Super + J` turns a split in Dwindle from side by side to one above the other. In Master it makes the window you're on the large one, and pressed again it swaps the two back.
 
+_Windows_ in Settings also has the side the large window is on, and whether a new window takes its place or joins the others.
+
 Workspaces you haven't chosen for follow _Arrange tiled windows_ under _Windows_ in Settings, or `anarchy hyprland workspace tiling --default master`. In configuration files and commands the layout itself is called `dwindle`, whichever of the two it uses.
 
 ## Floating
@@ -157,6 +159,8 @@ Choosing Zones asks which areas you want. Each screen keeps its own.
 Drag a window with `Super` held, and the area it will land in lights up. Near the line between two areas it takes both. Dropping it on a taken area trades the two windows.
 
 When every area is taken, a new window shares one as a tab. To have it float on top instead, change _When every area is taken_ under _Windows_ in Settings, or run `anarchy hyprland workspace zones --when-full float`.
+
+Zones remembers which area each window was in when you log out. Open the same apps again and each goes back to its own.
 
 ### Making your own areas
 
