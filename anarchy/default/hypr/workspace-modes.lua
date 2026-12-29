@@ -734,6 +734,7 @@ end
 -- now stand: moving the default away from floating has to give back what it
 -- floated, even though nothing names those workspaces any more.
 function M.apply()
+  tiling.apply()
   for _, id in ipairs(tiling.owners()) do
     if not modes[id] then
       sync_tiling(id)

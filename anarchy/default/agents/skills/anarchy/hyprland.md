@@ -76,6 +76,7 @@ anarchy hyprland window transparency [opaque|transparent|glassy]
 anarchy hyprland window gaps toggle                            # No gaps <-> default gaps
 anarchy hyprland workspace layout default [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|zones]
 anarchy hyprland workspace tiling [dwindle|master]              # How Tiling arranges windows here; --default for every other workspace
+anarchy hyprland workspace master side [left|right]             # Where Tiling's Master has the large window; `new [large|stack]` for where a new one goes
 anarchy hyprland workspace scrolling [sideways|down]            # Which way Scrolling goes here; --default for every other workspace
 anarchy toggle fullscreen-desktop                              # Hide the bar and remove gaps together
 anarchy hyprland window opacity glassy 60                      # Or active/inactive (Transparent), or default

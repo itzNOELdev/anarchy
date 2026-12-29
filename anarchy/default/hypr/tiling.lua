@@ -8,10 +8,17 @@ local M = {}
 
 local FILE = paths.state_home .. "/anarchy/tiling"
 local KNOWN = { dwindle = true, master = true }
+local MASTER_FILE = paths.state_home .. "/anarchy/master"
+-- What can be chosen for master, and Hyprland's names for that.
+local MASTER = {
+  side = { key = "orientation", left = "left", right = "right" },
+  new = { key = "new_status", large = "master", stack = "slave" },
+}
 
 local ways = {}
 -- Who had the main place before Super + J, and the window that took it.
 local traded = {}
+local master = {}
 local changed
 
 local function save()
@@ -97,6 +104,32 @@ function M.swap_with_main()
   return true
 end
 
+-- Which side master has the large window on, and where a new one goes.
+function M.master(key, value)
+  local choice = MASTER[key]
+  if not choice or value == "key" or not choice[value] then
+    return false
+  end
+  master[key] = value
+  M.apply()
+  local file = io.open(MASTER_FILE .. ".new", "w")
+  if not file then
+    return false
+  end
+  local written = true
+  for name, chosen in pairs(master) do
+    written = file:write(name .. "\t" .. chosen .. "\n") and written
+  end
+  return file:close() and written and os.rename(MASTER_FILE .. ".new", MASTER_FILE) or false
+end
+
+-- Run once the config has loaded, which has its own.
+function M.apply()
+  for key, value in pairs(master) do
+    hl.config({ master = { [MASTER[key].key] = MASTER[key][value] } })
+  end
+end
+
 -- Told of every change, with the workspace or "default" (workspace-modes.lua).
 function M.on_change(callback)
   changed = callback
@@ -112,6 +145,16 @@ function M.set_up()
         ways[id] = way
       end
     end
+    file:close()
+  end
+  file = io.open(MASTER_FILE, "r")
+  for line in file and file:lines() or function() end do
+    local key, value = line:match("^(%a+)\t(%a+)$")
+    if MASTER[key] and value ~= "key" and MASTER[key][value] then
+      master[key] = value
+    end
+  end
+  if file then
     file:close()
   end
 end

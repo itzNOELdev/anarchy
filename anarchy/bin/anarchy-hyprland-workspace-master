@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# anarchy:summary=Show or set which side Tiling's Master has the large window on, and where a new window goes
+# anarchy:args=side [left|right] | new [large|stack]
+# anarchy:examples=anarchy hyprland workspace master side right | anarchy hyprland workspace master new stack
+
+CHOICES="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/master"
+
+chosen() {
+  awk -F'\t' -v key="$1" '$1 == key { print $2; found = 1 } END { exit !found }' "$CHOICES" 2>/dev/null || echo "$2"
+}
+
+case "$*" in
+  side) chosen side left ;;
+  new) chosen new large ;;
+  "side left" | "side right" | "new large" | "new stack") hyprctl eval "assert(o.tiling.master(\"$1\", \"$2\"))" >/dev/null ;;
+  *)
+    echo "Usage: anarchy-hyprland-workspace-master side [left|right] | new [large|stack]" >&2
+    exit 1
+    ;;
+esac
