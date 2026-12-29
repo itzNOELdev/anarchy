@@ -794,6 +794,18 @@ is(snap.step(snap.step(corner, "u"), "u"), "0 0 1 1", "up from the top half")
 local island = { cards = { { x = 100, y = 0, w = 88, h = 55, shares = { { x = 0, y = 0, w = .5, h = 1 }, { x = .5, y = 0, w = .5, h = 1 } } } } }
 is(snap.on_island(island, { x = 192, y = 20 }), "0.5 0 0.5 1", "just past a card")
 is(snap.on_island(island, { x = 220, y = 20 }), "none", "well past it")
+local function along(shares, held, now)
+  local moved = snap.along(shares, held, snap.lines(shares[held], now))
+  local texts = {}
+  for index, share in ipairs(moved or {}) do
+    texts[index] = string.format("%.2g %.2g %.2g %.2g", share.x, share.y, share.w, share.h)
+  end
+  return table.concat(texts, ", ")
+end
+local right, below = { x = .5, y = 0, w = .5, h = .5 }, { x = .5, y = .5, w = .5, h = .5 }
+assert(along({ left, right, below }, 1, { x = 0, y = 0, w = .6, h = 1 }) == "0 0 0.6 1, 0.6 0 0.4 0.5, 0.6 0.5 0.4 0.5", "the windows beside a resized one did not follow")
+assert(along({ left, right }, 1, { x = 0, y = 0, w = .97, h = 1 }) == "0 0 0.85 1, 0.85 0 0.15 0.5", "a window was squeezed away")
+assert(along({ left, corner }, 1, { x = 0, y = 0, w = .5, h = .8 }) == "", "the edge of the screen was moved")
 is(snap.free(snap.parts(left), { left }), "0.5 0 0.5 1", "the space beside the left half")
 is(snap.free(snap.parts(corner), { corner, { x = .5, y = 0, w = .5, h = 1 } }), "0 0.5 0.5 0.5", "the space under a corner")
 is(snap.free(snap.parts(left), { left, { x = .5, y = .5, w = .5, h = .5 } }), "none", "a half that is partly taken")
@@ -812,18 +824,6 @@ window("0x1", 1)
 require("default.hypr.workspace-layouts")
 local bar = state().titlebar_config
 assert(bar and bar.bar_color == "rgb(334455)", "a flat theme does not fall back to its selection color: " .. tostring(bar and bar.bar_color))
-local function along(shares, held, now)
-  local moved = snap.along(shares, held, snap.lines(shares[held], now))
-  local texts = {}
-  for index, share in ipairs(moved or {}) do
-    texts[index] = string.format("%.2g %.2g %.2g %.2g", share.x, share.y, share.w, share.h)
-  end
-  return table.concat(texts, ", ")
-end
-local right, below = { x = .5, y = 0, w = .5, h = .5 }, { x = .5, y = .5, w = .5, h = .5 }
-assert(along({ left, right, below }, 1, { x = 0, y = 0, w = .6, h = 1 }) == "0 0 0.6 1, 0.6 0 0.4 0.5, 0.6 0.5 0.4 0.5", "the windows beside a resized one did not follow")
-assert(along({ left, right }, 1, { x = 0, y = 0, w = .97, h = 1 }) == "0 0 0.85 1, 0.85 0 0.15 0.5", "a window was squeezed away")
-assert(along({ left, corner }, 1, { x = 0, y = 0, w = .5, h = .8 }) == "", "the edge of the screen was moved")
 ' TITLEBARS_INSTALLED=1 TITLEBARS_LOADED=1; then
   fail "titlebars stand out on a theme whose raised surface is its background"
 fi

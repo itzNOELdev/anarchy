@@ -519,29 +519,6 @@ local function watch()
   end)
 end
 
-function o.workspace_mode(spec)
-  watch()
-
-  -- The default for every workspace that has no mode of its own, chosen under
-  -- Appearance > Workspace Layout. A tiled default is Hyprland's own
-  -- layout; a floating one is arranged once the saved modes have all loaded.
-  if spec.default then
-    default_mode = spec.default
-    if not floats(spec.default) then
-      hl.config({ general = { layout = spec.default == "dwindle" and tiling.way("default") or layouts.hyprland_name(spec.default) } })
-    end
-    sync_open_rules()
-    sync_canvas()
-    if anything_floats() then
-      set_up_floating()
-    end
-    return
-  end
-
-  local workspace = tostring(spec.workspace)
-
-  -- Floating keeps whatever tiled layout the workspace had, so nothing has to be
-  -- chosen for it on the way back out.
 -- The main window of a workspace that goes from master to floating says so, to be
 -- that again when it comes back.
 local function mark_main(windows)
@@ -565,6 +542,37 @@ local function put_main_first(windows)
   end
 end
 
+function o.workspace_mode(spec)
+  watch()
+
+  -- The default for every workspace that has no mode of its own, chosen under
+  -- Appearance > Workspace Layout. A tiled default is Hyprland's own
+  -- layout; a floating one is arranged once the saved modes have all loaded.
+  if spec.default then
+    default_mode = spec.default
+    if not floats(spec.default) then
+      hl.config({ general = { layout = spec.default == "dwindle" and tiling.way("default") or layouts.hyprland_name(spec.default) } })
+    end
+    sync_open_rules()
+    sync_canvas()
+    if anything_floats() then
+      set_up_floating()
+    end
+    return
+  end
+
+  local workspace = tostring(spec.workspace)
+
+  -- Floating keeps whatever tiled layout the workspace had, so nothing has to be
+  -- chosen for it on the way back out.
+  local windows = hl.get_workspace_windows(workspace)
+  if floats(spec.mode) and not floating_workspace(workspace) then
+    mark_main(windows)
+  end
+  if not floats(spec.mode) then
+    -- They are tiled one by one, the first as the main one.
+    put_main_first(windows)
+  end
   if spec.mode == "dwindle" then
     tile(workspace)
   elseif not floats(spec.mode) then
@@ -588,14 +596,6 @@ end
 end
 
 local function theme_colors()
-  local windows = hl.get_workspace_windows(workspace)
-  if floats(spec.mode) and not floating_workspace(workspace) then
-    mark_main(windows)
-  end
-  if not floats(spec.mode) then
-    -- They are tiled one by one, the first as the main one.
-    put_main_first(windows)
-  end
   local colors = {}
   -- anarchy-theme-set writes the current theme under ~/.local/state whatever
   -- XDG_STATE_HOME says, and Hyprland loads the theme's own config from there.
