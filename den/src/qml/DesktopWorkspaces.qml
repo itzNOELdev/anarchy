@@ -19,7 +19,8 @@ SettingsPage {
         { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F2051}", glyphFamily: "anarchy" },
         { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F2053}", glyphFamily: "anarchy" },
         { value: "deck", text: qsTr("Deck"), glyph: "\u{F2055}", glyphFamily: "anarchy" },
-        { value: "duo", text: qsTr("Duo"), glyph: "\u{F2057}", glyphFamily: "anarchy" }
+        { value: "duo", text: qsTr("Duo"), glyph: "\u{F2057}", glyphFamily: "anarchy" },
+        { value: "zones", text: qsTr("Zones"), glyph: "\u{F2059}", glyphFamily: "anarchy" }
     ]
 
     SettingsGroup {

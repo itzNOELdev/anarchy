@@ -7,7 +7,7 @@ SettingsPage {
     resetPane: "desktop"
     pane: "desktop"
     title: qsTr("Windows")
-    tagline: ({ dwindle: qsTr("Tiling"), scrolling: qsTr("Scrolling"), floating: qsTr("Floating"), orbit: qsTr("Orbit"), grid: qsTr("Grid"), atlas: qsTr("Atlas"), canvas: qsTr("Canvas"), deck: qsTr("Deck"), duo: qsTr("Duo") })[backend.values["desktop.layout"]] || ""
+    tagline: ({ dwindle: qsTr("Tiling"), scrolling: qsTr("Scrolling"), floating: qsTr("Floating"), orbit: qsTr("Orbit"), grid: qsTr("Grid"), atlas: qsTr("Atlas"), canvas: qsTr("Canvas"), deck: qsTr("Deck"), duo: qsTr("Duo"), zones: qsTr("Zones") })[backend.values["desktop.layout"]] || ""
     glyph: "\u{F05B2}"
     description: qsTr("Choose how windows are laid out, spaced, and focused.")
 
@@ -17,7 +17,7 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Layout")
-        footer: qsTr("Tiling fills the screen with windows side by side, floating lets you place them anywhere, and scrolling lines them up in a strip you scroll through. Orbit keeps one large window in the center with the others around it, and grid gives every window an equal share. Atlas and canvas have no edges: atlas keeps one window in the center with its neighbors around it, and canvas is an endless desk you place windows on. Deck keeps one window in front and the others behind it like cards, and duo keeps your main window beside the others, which share the other half as tabs.")
+        footer: qsTr("Tiling fills the screen with windows side by side, floating lets you place them anywhere, and scrolling lines them up in a strip you scroll through. Orbit keeps one large window in the center with the others around it, and grid gives every window an equal share. Atlas and canvas have no edges: atlas keeps one window in the center with its neighbors around it, and canvas is an endless desk you place windows on. Deck keeps one window in front and the others behind it like cards, and duo keeps your main window beside the others, which share the other half as tabs. Zones divides the screen into areas that stay where they are, whatever is open.")
         ChoiceRow {
             setting: "desktop.layout"
             label: qsTr("Arrange new workspaces by")
@@ -30,7 +30,8 @@ SettingsPage {
                 { value: "atlas", text: qsTr("Atlas"), glyph: "\u{F2051}", glyphFamily: "anarchy" },
                 { value: "canvas", text: qsTr("Canvas"), glyph: "\u{F2053}", glyphFamily: "anarchy" },
                 { value: "deck", text: qsTr("Deck"), glyph: "\u{F2055}", glyphFamily: "anarchy" },
-                { value: "duo", text: qsTr("Duo"), glyph: "\u{F2057}", glyphFamily: "anarchy" }
+                { value: "duo", text: qsTr("Duo"), glyph: "\u{F2057}", glyphFamily: "anarchy" },
+                { value: "zones", text: qsTr("Zones"), glyph: "\u{F2059}", glyphFamily: "anarchy" }
             ]
         }
         ToggleRow {
