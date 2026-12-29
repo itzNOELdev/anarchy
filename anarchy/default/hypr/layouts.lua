@@ -701,7 +701,7 @@ local MARKS = {
 
 function M.unmark(window, mode)
   if mode ~= "zones" then
-    zones.untag(window)
+    zones.unmark(window)
   end
   local has = {}
   for _, tag in ipairs(window.tags or {}) do

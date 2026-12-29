@@ -9,6 +9,11 @@ local tabs = require("default.hypr.tabs")
 local M = {}
 
 local SETS_FILE = paths.state_home .. "/anarchy/zones"
+local FULL_FILE = paths.state_home .. "/anarchy/zones-when-full"
+-- On a window that floats because every area was taken as it opened.
+local LOOSE_TAG = "anarchy-zone-loose"
+-- Its size, in shares of the screen, and how far each steps on from the last.
+local LOOSE_W, LOOSE_H, LOOSE_STEP = .6, .65, 28
 -- How near a border between two areas a window takes both.
 local BORDER = 40
 local CHECK_MS = 16
@@ -305,6 +310,14 @@ function M.beside(boxes, from, direction)
   return best
 end
 
+-- What a new window does when every area is taken: "share" one, or "float".
+local when_full = "share"
+
+function M.when_full(choice)
+  when_full = choice
+  return true
+end
+
 local loaded = false
 
 local function load_chosen()
@@ -312,7 +325,12 @@ local function load_chosen()
     return
   end
   loaded = true
-  local file = io.open(SETS_FILE, "r")
+  local file = io.open(FULL_FILE, "r")
+  if file then
+    when_full = file:read("l") or when_full
+    file:close()
+  end
+  file = io.open(SETS_FILE, "r")
   if not file then
     return
   end
@@ -387,7 +405,11 @@ end
 local function put_back(address)
   local window = window_at(address)
   if window then
-    hl.dispatch(hl.dsp.window.tag({ tag = "-" .. OVER_TAG, window = "address:" .. address }))
+    for _, tag in ipairs({ OVER_TAG, LOOSE_TAG }) do
+      if tabs.has_tag(window, tag) then
+        hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = "address:" .. address }))
+      end
+    end
     if window.floating then
       hl.dispatch(hl.dsp.window.float({ action = "off", window = "address:" .. address }))
     end
@@ -549,11 +571,18 @@ local function tagged_areas(window)
   return #areas > 0 and areas or nil
 end
 
--- For a window that has gone to another layout as well.
-function M.untag(window)
+local function untag(window)
   local tag = at_tag(window)
   if tag then
     hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = window }))
+  end
+end
+
+-- A window that has gone to another layout is as it was before this one.
+function M.unmark(window)
+  untag(window)
+  if tabs.has_tag(window, OVER_TAG) or tabs.has_tag(window, LOOSE_TAG) then
+    put_back(window.address)
   end
 end
 
@@ -581,7 +610,7 @@ local function tag_places(state)
     for _, address in ipairs(place.windows) do
       local window = window_at(address)
       if window and at_tag(window) ~= wanted then
-        M.untag(window)
+        untag(window)
         hl.dispatch(hl.dsp.window.tag({ tag = "+" .. wanted, window = window }))
       end
     end
@@ -816,10 +845,7 @@ function M.left(id)
   end
   for _, window in ipairs(hl.get_windows()) do
     if window.workspace and tostring(window.workspace.id) == id then
-      M.untag(window)
-      if tabs.has_tag(window, OVER_TAG) then
-        put_back(window.address)
-      end
+      M.unmark(window)
     end
   end
 end
@@ -848,6 +874,33 @@ function M.set_up()
         show(tostring(workspace.id), state)
       end
     end
+  end)
+  -- A window that shares an area as it opens floats over them instead, when that
+  -- is what was chosen.
+  hl.on("window.open", function(window)
+    local id = window.workspace and tostring(window.workspace.id)
+    local state = id and workspaces[id]
+    local place = when_full == "float" and state and not window.floating and place_of(state, window.address)
+    if not place or #place.windows < 2 then
+      return
+    end
+    remove(state, window.address)
+    untag(window)
+    local loose = 0
+    for _, other in ipairs(hl.get_workspace_windows(window.workspace)) do
+      loose = loose + (tabs.has_tag(other, LOOSE_TAG) and 1 or 0)
+    end
+    local every = {}
+    for index in ipairs(state.boxes) do
+      every[index] = index
+    end
+    local area = around(state.boxes, every)
+    local step = (loose % 6) * LOOSE_STEP
+    local at = "address:" .. window.address
+    hl.dispatch(hl.dsp.window.tag({ tag = "+" .. LOOSE_TAG, window = at }))
+    hl.dispatch(hl.dsp.window.float({ action = "on", window = at }))
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(area.w * LOOSE_W), y = math.floor(area.h * LOOSE_H), window = at }))
+    hl.dispatch(hl.dsp.window.move({ x = math.floor(area.x + area.w * (1 - LOOSE_W) / 2 + step), y = math.floor(area.y + area.h * (1 - LOOSE_H) / 2 + step), window = at }))
   end)
   -- One that opens is laid out before it can be made to float.
   hl.on("window.open", function(window)

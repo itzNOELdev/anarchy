@@ -1,13 +1,14 @@
 #!/bin/bash
 
 # anarchy:summary=Show which areas the Zones layout has on this screen, choose others for this workspace, or make your own
-# anarchy:args=[name] [--default <name>] [--list] [--edit] [--save <name> <areas>] [--remove <name>]
+# anarchy:args=[name] [--default <name>] [--use <name>] [--when-full [share|float]] [--names] [--list] [--edit] [--save <name> <areas>] [--remove <name>]
 
 # A set of areas is a line: its name, then each area as x, y, width and height
 # in shares of the screen, with ",over" on one that lies on another.
 READY_MADE="$ANARCHY_PATH/default/anarchy/zones"
 OWN="${XDG_CONFIG_HOME:-$HOME/.config}/anarchy/zones"
 CHOSEN="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/zones"
+WHEN_FULL="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/zones-when-full"
 MOST_AREAS=20
 
 # Names are matched as default/hypr/zones.lua does, whatever case A to Z are in.
@@ -51,14 +52,17 @@ in_hyprland() {
   hyprctl eval "assert(o.layouts.zones.$1)" >/dev/null
 }
 
-# Uses a set on this workspace, or has every workspace without a layout of its own
-# use Zones.
-choose() {
+known() {
   if ! valid_name "$1" || ! sets | has_set "$1" -; then
     echo "Usage: anarchy-hyprland-workspace-zones [$(sets | cut -d'|' -f1 | paste -sd'|')]" >&2
     return 1
   fi
-  in_hyprland "choose(\"$1\")" && "${@:2}" zones
+}
+
+# Uses a set on this workspace, or has every workspace without a layout of its own
+# use Zones.
+choose() {
+  known "$1" && in_hyprland "choose(\"$1\")" && "${@:2}" zones
 }
 
 case "${1:-}" in
@@ -67,6 +71,24 @@ case "${1:-}" in
     ;;
   --default)
     choose "${2:-}" anarchy-hyprland-workspace-layout-default
+    ;;
+  --use)
+    # Only the set, whatever layout the workspaces have.
+    known "${2:-}" && in_hyprland "choose(\"$2\")"
+    ;;
+  --when-full)
+    # What a new window does when every area is taken.
+    if (( $# == 1 )); then
+      [[ $(cat "$WHEN_FULL" 2>/dev/null) == "float" ]] && echo float || echo share
+    elif [[ $2 == "share" || $2 == "float" ]]; then
+      mkdir -p "${WHEN_FULL%/*}" && printf '%s\n' "$2" >"$WHEN_FULL" && in_hyprland "when_full(\"$2\")"
+    else
+      echo "Usage: anarchy-hyprland-workspace-zones --when-full [share|float]" >&2
+      exit 1
+    fi
+    ;;
+  --names)
+    sets | cut -d'|' -f1
     ;;
   --list)
     # The menu's rows, for the default layout: label, value, the one in use, search words, picture, its
