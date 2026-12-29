@@ -29,6 +29,8 @@ local workspaces = {}
 local held, saved_text = nil, nil
 -- While logging out closes every window, what was saved stays as it is.
 local leaving = false
+-- Unused in this session, it has not even been read.
+local loaded = false
 
 function M.new_state()
   return { cells = {}, col = {}, row = {}, at = nil, waiting = {} }
@@ -267,7 +269,7 @@ end
 -- The cells are kept under window addresses, which outlast a config reload but not
 -- Hyprland. The next session goes by the class of each window.
 local function save()
-  if leaving then
+  if leaving or not loaded then
     return
   end
   local lines = {}
@@ -313,6 +315,7 @@ local function save()
 end
 
 local function load()
+  loaded = true
   local file = io.open(CELLS_FILE, "r")
   if not file then
     return
