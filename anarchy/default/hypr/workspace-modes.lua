@@ -22,6 +22,7 @@ require("default.hypr.helpers")
 local canvas = require("default.hypr.canvas")
 local layouts = require("default.hypr.layouts")
 local paths = require("default.hypr.paths")
+local snap = require("default.hypr.snap")
 
 local FLOATED_TAG = "anarchy-mode-floated"
 local WORKSPACE_TAG = "anarchy-floating-workspace"
@@ -87,6 +88,8 @@ end
 function M.floats(workspace)
   return floats(M.mode_of(workspace))
 end
+
+snap.set_up(M.floats)
 
 -- Special workspaces, such as the scratchpad, and named ones, which report a
 -- negative id, keep whatever state a window arrived with.
@@ -251,6 +254,7 @@ local function tile_for_mode(window, mine)
     return
   end
 
+  snap.forget(window)
   set_claimed(window, false)
   set_floating(window, false)
 end
@@ -610,8 +614,6 @@ local function titlebars()
   -- it, which shows as a box wherever the window isn't fully opaque.
   for _, button in ipairs({
     { icon = "×", shape = "close", action = "hyprctl dispatch 'hl.dsp.window.close({ " .. window .. " })'" },
-    -- Tiling takes the titlebar away, so Super + T is the way back.
-    { icon = "◫", shape = "tile", action = "anarchy-hyprland-window-tile %WINDOW%" },
     { icon = "□", shape = "maximize", action = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"toggle\", " .. window .. " })'" },
     -- Minimized windows wait in the dock, which brings them back.
     { icon = "−", shape = "minimize", action = "anarchy-hyprland-window-minimize %WINDOW%" },

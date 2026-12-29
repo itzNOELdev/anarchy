@@ -55,6 +55,7 @@ Item {
   }
 
   Editor { id: editor }
+  Snap {}
 
   Variants {
     model: Quickshell.screens.filter(function(screen) { return root.shown && screen.name === root.screenName })

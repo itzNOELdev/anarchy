@@ -17,6 +17,11 @@ local STEP = 80
 local is_canvas = function() return false end
 local ready = false
 
+function M.is(id)
+  return is_canvas(id)
+end
+
+-- The part of a screen that windows have, inside the bar.
 local function area_of(monitor)
   local width, height = monitor.width / monitor.scale, monitor.height / monitor.scale
   if (monitor.transform or 0) % 2 == 1 then
@@ -28,6 +33,8 @@ local function area_of(monitor)
     w = width - (reserved.left or 0) - (reserved.right or 0), h = height - (reserved.top or 0) - (reserved.bottom or 0),
   }
 end
+
+M.area_of = area_of
 
 local function lies_on(window)
   return window and window.mapped and window.floating and not window.pinned and (window.fullscreen or 0) == 0

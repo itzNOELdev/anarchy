@@ -1,0 +1,449 @@
+-- Snapping on a floating workspace: a window dragged to an edge or a corner of the
+-- screen fills that half or quarter, and one dragged onto the island at the top
+-- takes the place it is held over there. Dragged away again, it has its own size
+-- back. The shell draws what is about to happen (shell/plugins/zones/Snap.qml).
+--
+-- layouts.lua tells of a drag with Super held, and Collar of one by the titlebar.
+
+local canvas = require("default.hypr.canvas")
+local zones = require("default.hypr.zones")
+
+local M = {}
+
+-- How near an edge the pointer is taken to be at it, and how much of that edge
+-- belongs to the corner at either end.
+local EDGE = 12
+local CORNER = .25
+-- How far the pointer goes before a window held with Super counts as dragged.
+local MOVED = 8
+local CHECK_MS = 16
+-- How long until an app has said that it won't be as small as its place.
+local REFUSED_MS = 120
+-- The size a snapped window had, where it was, and the share of the screen it
+-- has, on the window itself so that it outlives a reload.
+local TAG = "anarchy-snap-"
+
+-- The arrangements on the island. Your own sets of areas for Zones come after.
+local ARRANGEMENTS = {
+  "0,0,.5,1 .5,0,.5,1",
+  "0,0,.66667,1 .66667,0,.33333,1",
+  "0,0,.33333,1 .33333,0,.33334,1 .66667,0,.33333,1",
+  "0,0,.5,1 .5,0,.5,.5 .5,.5,.5,.5",
+  "0,0,.5,.5 .5,0,.5,.5 0,.5,.5,.5 .5,.5,.5,.5",
+  "0,0,1,1",
+}
+local MOST = 10
+local CARD_W, CARD_H, CARD_GAP, PAD = 88, 55, 12, 12
+local PILL_W, PILL_H = 120, 10
+-- How far below the edge the island is, which leaves the edge itself reachable, how
+-- near it opens, and how far off it closes.
+local DROP, OPENS, CLOSES = 20, 36, 40
+
+-- Whether a workspace floats: workspace-modes.lua knows.
+local floats = function() return false end
+local drag
+
+local function plugin(name)
+  local collar = hl.plugin and hl.plugin.hyprbars
+  return collar and collar[name]
+end
+
+local function tell(...)
+  hl.dispatch(hl.dsp.event(table.concat({ "anarchy-snap", ... }, ",")))
+end
+
+local function window_at(address)
+  return hl.get_window("address:" .. address)
+end
+
+local function takes(workspace)
+  return workspace and (workspace.id or 0) > 0 and floats(workspace) and not canvas.is(workspace.id)
+end
+
+local function gap(name, side)
+  local gaps = hl.get_config("general." .. name)
+  return type(gaps) == "table" and (gaps[side] or 0) or tonumber(gaps) or 0
+end
+
+-- Where a share of the screen is, with the gaps that tiled windows have.
+function M.cell(share, monitor)
+  local area = canvas.area_of(monitor)
+  local left, top = area.x + gap("gaps_out", "left"), area.y + gap("gaps_out", "top")
+  local width = area.x + area.w - gap("gaps_out", "right") - left
+  local height = area.y + area.h - gap("gaps_out", "bottom") - top
+  local x0, y0 = left + width * share.x, top + height * share.y
+  local x1, y1 = x0 + width * share.w, y0 + height * share.h
+  x0 = share.x > .001 and x0 + gap("gaps_in", "left") or x0
+  y0 = share.y > .001 and y0 + gap("gaps_in", "top") or y0
+  x1 = share.x + share.w < .999 and x1 - gap("gaps_in", "right") or x1
+  y1 = share.y + share.h < .999 and y1 - gap("gaps_in", "bottom") or y1
+  x0, y0, x1, y1 = math.floor(x0 + .5), math.floor(y0 + .5), math.floor(x1 + .5), math.floor(y1 + .5)
+  return { x = x0, y = y0, w = x1 - x0, h = y1 - y0 }
+end
+
+-- The same without the border and titlebar around the window.
+local function inside(window, share)
+  local cell = M.cell(share, window.monitor)
+  local left, top, right, bottom
+  if plugin("frame") then
+    left, top, right, bottom = hl.plugin.hyprbars.frame(window.address)
+  end
+  if not left then
+    left = hl.get_config("general.border_size") or 0
+    top, right, bottom = left, left, left
+  end
+  return { x = math.floor(cell.x + left), y = math.floor(cell.y + top), w = math.floor(cell.w - left - right), h = math.floor(cell.h - top - bottom) }
+end
+
+local function geometry(window, box)
+  local at = "address:" .. window.address
+  hl.dispatch(hl.dsp.window.resize({ x = box.w, y = box.h, relative = false, window = at }))
+  hl.dispatch(hl.dsp.window.move({ x = box.x, y = box.y, relative = false, window = at }))
+end
+
+local function snapped(window)
+  for _, tag in ipairs(window.tags or {}) do
+    if tag:sub(1, #TAG) == TAG then
+      local n = {}
+      for value in tag:sub(#TAG + 1):gmatch("[^_]+") do
+        table.insert(n, tonumber(value))
+      end
+      if #n == 8 then
+        return { x = n[5] / 1e5, y = n[6] / 1e5, w = n[7] / 1e5, h = n[8] / 1e5 }, { w = n[1], h = n[2], x = n[3], y = n[4] }, tag
+      end
+    end
+  end
+end
+
+-- Snapped no longer, wherever it is.
+function M.forget(window)
+  local _, _, tag = snapped(window)
+  if tag then
+    hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = "address:" .. window.address }))
+  end
+end
+
+-- One that has been moved or made smaller since is a window with a size of its own.
+-- An app that won't be as small as its place is larger than it.
+local function in_place(window)
+  local share, own = snapped(window)
+  if not share then
+    return
+  end
+  local box = inside(window, share)
+  if math.abs(box.x - window.at.x) > 3 or math.abs(box.y - window.at.y) > 3
+    or window.size.x < box.w - 3 or window.size.y < box.h - 3 then
+    M.forget(window)
+    return
+  end
+  return share, own
+end
+
+local function own_box(window)
+  local _, own = in_place(window)
+  local origin = window.monitor
+  return own or { w = window.size.x, h = window.size.y, x = window.at.x - origin.x, y = window.at.y - origin.y }
+end
+
+local function maximize(window, action)
+  hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = action, window = "address:" .. window.address }))
+end
+
+function M.place(window, share, own)
+  own = own or own_box(window)
+  if share.w > .999 and share.h > .999 then
+    M.forget(window)
+    return maximize(window, "set")
+  end
+  M.forget(window)
+  local parts = { own.w, own.h, own.x, own.y, share.x * 1e5, share.y * 1e5, share.w * 1e5, share.h * 1e5 }
+  for index, part in ipairs(parts) do
+    parts[index] = string.format("%.0f", part)
+  end
+  hl.dispatch(hl.dsp.window.tag({ tag = "+" .. TAG .. table.concat(parts, "_"), window = "address:" .. window.address }))
+  local box, address = inside(window, share), window.address
+  geometry(window, box)
+  -- One that stays larger is centered on its place, with its titlebar under the bar.
+  hl.timer(function()
+    local now = window_at(address)
+    local still = now and snapped(now)
+    if still and still.x == share.x and still.y == share.y and (now.size.x > box.w + 3 or now.size.y > box.h + 3) then
+      hl.dispatch(hl.dsp.window.move({ x = box.x, y = box.y, relative = false, window = "address:" .. address }))
+    end
+  end, { type = "oneshot", timeout = REFUSED_MS })
+end
+
+local function loosen(window)
+  local _, own = in_place(window)
+  if not own then
+    return false
+  end
+  M.forget(window)
+  geometry(window, { x = own.x + window.monitor.x, y = own.y + window.monitor.y, w = own.w, h = own.h })
+  return true
+end
+
+-- The half or quarter for a point at the edge of an area.
+function M.at_edge(point, area)
+  local x, y = (point.x - area.x) / area.w, (point.y - area.y) / area.h
+  local left, right = point.x <= area.x + EDGE, point.x >= area.x + area.w - EDGE
+  local top, bottom = point.y <= area.y + EDGE, point.y >= area.y + area.h - EDGE
+  if not (left or right or top or bottom) then
+    return
+  end
+  if left or right then
+    top, bottom = y < CORNER, y > 1 - CORNER
+  else
+    left, right = x < CORNER, x > 1 - CORNER
+  end
+  return {
+    x = right and .5 or 0, y = bottom and .5 or 0,
+    w = (left or right) and .5 or 1, h = (top or bottom) and .5 or 1,
+  }
+end
+
+-- The island on a screen: its cards, each with the shares its parts stand for.
+function M.island(monitor)
+  local area = canvas.area_of(monitor)
+  local upright = area.h > area.w
+  local texts = { table.unpack(ARRANGEMENTS) }
+  for _, name in ipairs(zones.ORDER) do
+    if zones.SETS[name].own then
+      table.insert(texts, zones.SETS[name].text)
+    end
+  end
+  local card_w, card_h = upright and CARD_H or CARD_W, upright and CARD_W or CARD_H
+  local count = math.min(#texts, MOST, math.floor((area.w * .92 - PAD * 2 + CARD_GAP) / (card_w + CARD_GAP)))
+  local width = count * (card_w + CARD_GAP) - CARD_GAP + PAD * 2
+  local island = { x = math.floor(area.x + (area.w - width) / 2), y = area.y + DROP, w = width, h = card_h + PAD * 2, cards = {} }
+  for index = 1, count do
+    local shares = {}
+    for part in texts[index]:gmatch("%S+") do
+      local x, y, w, h = part:match("^([%d.]+),([%d.]+),([%d.]+),([%d.]+)")
+      x, y, w, h = tonumber(x), tonumber(y), tonumber(w), tonumber(h)
+      if upright then
+        x, y, w, h = y, x, h, w
+      end
+      table.insert(shares, { x = x, y = y, w = w, h = h })
+    end
+    island.cards[index] = { x = island.x + PAD + (index - 1) * (card_w + CARD_GAP), y = island.y + PAD, w = card_w, h = card_h, shares = shares }
+  end
+  return island
+end
+
+-- The part under a point. The last one there is on top. What is between two cards
+-- goes to the nearer one.
+function M.on_island(island, point)
+  for number, card in ipairs(island.cards) do
+    local x, y = (point.x - card.x) / card.w, (point.y - card.y) / card.h
+    if math.abs(x - .5) * card.w <= (card.w + CARD_GAP) / 2 + 1 and math.abs(y - .5) * card.h <= card.h / 2 + PAD then
+      x, y = math.max(0, math.min(x, .999)), math.max(0, math.min(y, .999))
+      local found
+      for index, share in ipairs(card.shares) do
+        if x >= share.x and x < share.x + share.w and y >= share.y and y < share.y + share.h then
+          found = index
+        end
+      end
+      if found then
+        return card.shares[found], number, found
+      end
+    end
+  end
+end
+
+local function send_island(now, monitor)
+  local island = now.island
+  local function box(of)
+    return string.format("%.0f:%.0f:%.0f:%.0f", of.x - monitor.x, of.y - monitor.y, of.w, of.h)
+  end
+  local pill = { x = island.x + (island.w - PILL_W) / 2, y = island.y, w = PILL_W, h = PILL_H }
+  tell("begin", monitor.name, box(island), box(pill))
+  -- One by one, as Hyprland cuts a long event short.
+  for _, card in ipairs(island.cards) do
+    local parts = {}
+    for _, share in ipairs(card.shares) do
+      table.insert(parts, string.format("%.4f:%.4f:%.4f:%.4f", share.x, share.y, share.w, share.h))
+    end
+    tell("card", box(card), table.concat(parts, " "))
+  end
+end
+
+local function near(island, point)
+  local out = drag.open and CLOSES or 0
+  local below = drag.open and island.h + CLOSES or OPENS
+  return point.x >= island.x - out and point.x < island.x + island.w + out and point.y < island.y + below
+end
+
+local function look(now)
+  local monitor = hl.get_monitor_at_cursor()
+  if not monitor or monitor.active_special_workspace or not takes(monitor.active_workspace) then
+    if now.monitor then
+      now.monitor, now.share, now.said = nil, nil, nil
+      tell("end")
+    end
+    return
+  end
+  if now.monitor ~= monitor.name then
+    now.monitor, now.island, now.open, now.said = monitor.name, M.island(monitor), false, nil
+    send_island(now, monitor)
+  end
+
+  local point = hl.get_cursor_pos()
+  now.open = near(now.island, point)
+  local share, card, part = M.at_edge(point, canvas.area_of(monitor)), nil, nil
+  if now.open and not share then
+    share, card, part = M.on_island(now.island, point)
+  end
+  now.share = share
+  local cell = share and M.cell(share, monitor)
+  local said = table.concat({
+    now.open and "open" or "closed", (card or 0) .. ":" .. (part or 0),
+    cell and string.format("%d:%d:%d:%d", cell.x - monitor.x, cell.y - monitor.y, cell.w, cell.h) or "",
+  }, ",")
+  if said ~= now.said then
+    now.said = said
+    tell("show", said)
+  end
+end
+
+-- Out of its place, a window has its own size again, still under the pointer.
+local function lift(now)
+  local address = plugin("dragged") and hl.plugin.hyprbars.dragged()
+  local window = address and window_at(address)
+  if not window or not window.floating or not takes(window.workspace) then
+    return false
+  end
+  now.address = address
+  now.own = own_box(window)
+  if in_place(window) then
+    M.forget(window)
+    hl.plugin.hyprbars.resize_dragged(now.own.w, now.own.h)
+  end
+  return true
+end
+
+local function follow(now)
+  if drag ~= now then
+    return
+  end
+  if not now.address then
+    local point = hl.get_cursor_pos()
+    if math.abs(point.x - now.from.x) + math.abs(point.y - now.from.y) >= MOVED and not lift(now) then
+      drag = nil
+      return
+    end
+  end
+  if now.address then
+    look(now)
+  end
+  hl.timer(function() follow(now) end, { type = "oneshot", timeout = CHECK_MS })
+end
+
+-- With Super held, a press alone may be only a click.
+function M.pressed()
+  local workspace = hl.get_active_workspace()
+  if takes(workspace) then
+    drag = { from = hl.get_cursor_pos() }
+    follow(drag)
+  end
+end
+
+-- By the titlebar, the pointer has already moved.
+function M.dragged()
+  local now = {}
+  drag = lift(now) and now or nil
+  if drag then
+    follow(drag)
+  end
+end
+
+function M.dropped()
+  local ended = drag
+  drag = nil
+  if not ended or not ended.address then
+    return
+  end
+  -- The pointer can have gone on since the last look.
+  drag = ended
+  look(ended)
+  drag = nil
+  tell("end")
+  local window = window_at(ended.address)
+  if window and ended.share then
+    M.place(window, ended.share, ended.own)
+  end
+end
+
+-- Where an arrow takes a window. The screen has two columns and two rows, and a
+-- window goes to one side of them, then along to both.
+function M.step(share, direction)
+  local across, down = "both", "both"
+  if share then
+    across = share.w > .999 and "both" or share.x < .001 and "first" or share.x + share.w > .999 and "last" or "both"
+    down = share.h > .999 and "both" or share.y < .001 and "first" or share.y + share.h > .999 and "last" or "both"
+  end
+  local to = (direction == "l" or direction == "u") and "first" or "last"
+  if direction == "l" or direction == "r" then
+    if across == to then
+      down = "both"
+    end
+    across = to
+  elseif down == to and across == "both" then
+    -- Up from the top half is the whole screen.
+    down = to == "first" and "both" or to
+  else
+    if down == to then
+      across = "both"
+    end
+    down = to
+  end
+  return {
+    x = across == "last" and .5 or 0, y = down == "last" and .5 or 0,
+    w = across == "both" and 1 or .5, h = down == "both" and 1 or .5,
+  }
+end
+
+-- Super + Shift + an arrow. There is no other window to trade places with here.
+function M.move(direction)
+  local window = hl.get_active_window()
+  if not window or not window.floating or not takes(window.workspace) then
+    return false
+  end
+  local state = window.fullscreen or 0
+  if state == 1 then
+    -- Back to what it was, which is its own size or a place.
+    maximize(window, "unset")
+    if direction == "u" or direction == "d" then
+      return true
+    end
+    window = window_at(window.address)
+  elseif state ~= 0 then
+    return true
+  end
+  M.place(window, M.step(in_place(window), direction))
+  return true
+end
+
+-- Super + T, which has nothing to tile here: out of its place, or into the half
+-- the window is mostly in.
+function M.toggle()
+  local window = hl.get_active_window()
+  if not window or not window.workspace or (window.workspace.id or 0) < 1 or not floats(window.workspace) then
+    return false
+  end
+  if canvas.is(window.workspace.id) or not window.floating or (window.fullscreen or 0) ~= 0 then
+    return window.floating
+  end
+  if not loosen(window) then
+    local area = canvas.area_of(window.monitor)
+    M.place(window, M.step(nil, window.at.x + window.size.x / 2 < area.x + area.w / 2 and "l" or "r"))
+  end
+  return true
+end
+
+function M.set_up(check)
+  floats = check
+  o.snap = M
+end
+
+return M

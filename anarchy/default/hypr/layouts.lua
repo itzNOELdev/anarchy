@@ -20,6 +20,7 @@ local deck = require("default.hypr.deck")
 local duo = require("default.hypr.duo")
 local paths = require("default.hypr.paths")
 local scrolling = require("default.hypr.scrolling")
+local snap = require("default.hypr.snap")
 local zones = require("default.hypr.zones")
 
 local M = {}
@@ -523,6 +524,7 @@ end
 M.move_window = held_binding(function() return hl.dsp.window.drag() end, function()
   moving = nil
   zones.press()
+  snap.pressed()
   atlas.hold("move")
   local layout, workspace, point = shown_at_pointer()
   local from = layout and tile_at(layout.tiles, point)
@@ -543,6 +545,7 @@ end, function()
   local move = moving
   moving = nil
   atlas.let_go()
+  snap.dropped()
   if not move or not move.lifted then
     return
   end
@@ -597,11 +600,19 @@ end
 function M.swap(direction)
   local native = hl.dsp.window.swap({ direction = direction })
   return action(function()
-    if not (atlas.move(direction) or canvas.move(direction) or duo.move(direction) or zones.move(direction)) then
+    if not (atlas.move(direction) or canvas.move(direction) or duo.move(direction) or zones.move(direction) or snap.move(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.swap(%q)", direction))
 end
+
+-- Super + T. Nothing is tiled on a floating workspace, so there it snaps a window
+-- to a half of the screen, or sets it loose again.
+M.toggle_floating = action(function()
+  if not snap.toggle() then
+    return hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+  end
+end, "o.layouts.toggle_floating")
 
 -- Four fingers: the next card of a Deck, if that is what is shown.
 M.flip = deck.flip

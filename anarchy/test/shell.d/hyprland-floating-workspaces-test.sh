@@ -756,25 +756,33 @@ assert(state().plugin_loads == 1 and #state().buttons == buttons, "titlebars wer
 fi
 pass "floating windows get titlebars on any workspace"
 
-# A tiled window has no titlebar to float it again from, so the tile button
-# says which key does, the first time only.
-reset_logs
-mkdir -p "$tmpdir/down"
-printf '#!/bin/bash\nexit 1\n' >"$tmpdir/down/hyprctl"
-chmod +x "$tmpdir/down/hyprctl"
-run env PATH="$tmpdir/down:$stub_dir:$ROOT/bin:$PATH" anarchy-hyprland-window-tile 0xabc || true
-[[ ! -s $fake/commands.log ]] ||
-  fail "a tile that failed keeps the hint for one that works" "$(cat "$fake/commands.log")"
-# A hint that was dropped (Tiny shows no notifications) waits for one shown.
-run env NOTIFY_ID= anarchy-hyprland-window-tile 0xabc
-run anarchy-hyprland-window-tile 0xabc
-run anarchy-hyprland-window-tile 0xabc
-[[ $(grep -cF 'dispatch hl.dsp.window.float({ action = "off", window = "address:0xabc" })' "$fake/hyprctl.log") == 3 ]] ||
-  fail "the tile button tiles its window" "$(cat "$fake/hyprctl.log")"
-[[ $(grep -c "anarchy-notification-send" "$fake/commands.log") == 2 ]] ||
-  fail "the tile button's hint shows once, after one that was dropped" "$(cat "$fake/commands.log")"
-pass "the tile button tiles its window and explains the way back once"
 printf 'o.workspace_mode({ workspace = "1", mode = "floating" })\n' >"$modes_dir/1.lua"
+
+# Where a dragged window snaps to at an edge, on the island, and by the arrows.
+if ! run_lua '
+local snap = require("default.hypr.snap")
+local area = { x = 0, y = 30, w = 1600, h = 970 }
+local function is(share, wanted, what)
+  local got = share and table.concat({ share.x, share.y, share.w, share.h }, " ") or "none"
+  assert(got == wanted, what .. " gave " .. got)
+end
+is(snap.at_edge({ x = 800, y = 500 }, area), "none", "the middle")
+is(snap.at_edge({ x = 0, y = 500 }, area), "0 0 0.5 1", "the left edge")
+is(snap.at_edge({ x = 800, y = 5 }, area), "0 0 1 0.5", "the top edge, over the bar")
+is(snap.at_edge({ x = 1599, y = 990 }, area), "0.5 0.5 0.5 0.5", "a corner")
+local left = snap.step(nil, "l")
+is(left, "0 0 0.5 1", "left")
+local corner = snap.step(left, "u")
+is(corner, "0 0 0.5 0.5", "up from the left half")
+is(snap.step(corner, "l"), "0 0 0.5 1", "left again from the corner")
+is(snap.step(snap.step(corner, "u"), "u"), "0 0 1 1", "up from the top half")
+local island = { cards = { { x = 100, y = 0, w = 88, h = 55, shares = { { x = 0, y = 0, w = .5, h = 1 }, { x = .5, y = 0, w = .5, h = 1 } } } } }
+is(snap.on_island(island, { x = 192, y = 20 }), "0.5 0 0.5 1", "just past a card")
+is(snap.on_island(island, { x = 220, y = 20 }), "none", "well past it")
+'; then
+  fail "windows snap to the part of the screen they are dragged to"
+fi
+pass "windows snap to the part of the screen they are dragged to"
 
 # A theme whose raised surface is its background would hide the titlebar again,
 # so it takes the selection color instead.

@@ -46,7 +46,7 @@ local function load_sets()
       local name, text = line:match("^([^|]+)|([^|]+)")
       local key = name and name:lower()
       if key and not M.SETS[key] then
-        local set = { text = text }
+        local set = { text = text, own = path == OWN }
         for area in text:gmatch("%S+") do
           local x, y, w, h, rest = area:match("^([%d.]+),([%d.]+),([%d.]+),([%d.]+)(.*)$")
           x, y, w, h = tonumber(x), tonumber(y), tonumber(w), tonumber(h)
