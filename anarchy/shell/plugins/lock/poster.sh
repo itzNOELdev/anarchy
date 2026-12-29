@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# One cached frame shared by all lock outputs, including when Pelt is paused.
+# One cached frame of a video wallpaper, shared by the lock screen on every
+# output, when Pelt is paused too, and the workspace overview.
 set -euo pipefail
 
 source_path=$1
@@ -18,7 +19,10 @@ if [[ ! -s $poster ]]; then
   timeout -k 1 5 ffmpegthumbnailer -i "$source_path" -o "$temporary" -s 1920 -q 8 {lock_fd}>&-
   [[ -s $temporary ]]
   mv -f "$temporary" "$poster"
-  find "$cache_dir" -maxdepth 1 -type f -name 'poster-*.jpg' ! -name "poster-$key.jpg" -delete
 fi
+
+# Workspaces can have videos of their own, so only those not used for a month go.
+touch "$poster"
+find "$cache_dir" -maxdepth 1 -type f -name 'poster-*.jpg' -mtime +30 -delete
 
 printf '%s\n' "$poster"
