@@ -27,6 +27,7 @@ local tiling = require("default.hypr.tiling")
 
 local FLOATED_TAG = "anarchy-mode-floated"
 local WORKSPACE_TAG = "anarchy-floating-workspace"
+local MAIN_TAG = "anarchy-mode-main"
 local CANVAS_TAG = "anarchy-canvas"
 local OPENED_TAG = "anarchy-mode-opened"
 local OPEN_RULE = "anarchy-floating-open-"
@@ -541,6 +542,29 @@ function o.workspace_mode(spec)
 
   -- Floating keeps whatever tiled layout the workspace had, so nothing has to be
   -- chosen for it on the way back out.
+-- The main window of a workspace that goes from master to floating says so, to be
+-- that again when it comes back.
+local function mark_main(windows)
+  local main, largest = nil, 0
+  for _, window in ipairs(windows) do
+    if window.workspace.tiled_layout == "master" and not window.floating and window.size.x * window.size.y > largest then
+      main, largest = window, window.size.x * window.size.y
+    end
+  end
+  if main then
+    hl.dispatch(hl.dsp.window.tag({ tag = "+" .. MAIN_TAG, window = main }))
+  end
+end
+
+local function put_main_first(windows)
+  for index, window in ipairs(windows) do
+    if o.has_tag(window, MAIN_TAG) then
+      hl.dispatch(hl.dsp.window.tag({ tag = "-" .. MAIN_TAG, window = window }))
+      table.insert(windows, 1, table.remove(windows, index))
+    end
+  end
+end
+
   if spec.mode == "dwindle" then
     tile(workspace)
   elseif not floats(spec.mode) then
@@ -559,11 +583,19 @@ function o.workspace_mode(spec)
     set_up_floating()
   end
 
-  arrange(hl.get_workspace_windows(workspace))
+  arrange(windows)
   sync_open_rules()
 end
 
 local function theme_colors()
+  local windows = hl.get_workspace_windows(workspace)
+  if floats(spec.mode) and not floating_workspace(workspace) then
+    mark_main(windows)
+  end
+  if not floats(spec.mode) then
+    -- They are tiled one by one, the first as the main one.
+    put_main_first(windows)
+  end
   local colors = {}
   -- anarchy-theme-set writes the current theme under ~/.local/state whatever
   -- XDG_STATE_HOME says, and Hyprland loads the theme's own config from there.
