@@ -58,7 +58,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 | `Ctrl + Alt + Del` | Close all windows |
 | `Super + M` | Minimize window to the dock |
 | `Super + T` | Toggle window between tiling/floating |
-| `Super + J` | Toggle window position (horizontal/vertical), or swap with the center window in Orbit and the main one in Duo |
+| `Super + J` | Turn a split or Scrolling the other way, or swap with the center window in Orbit and the main one in Duo |
 | `Super + O` | Toggle popping window into sticky'n'floating |
 | `Super + F` | Go full screen |
 | `Super + Alt + F` | Go full width |

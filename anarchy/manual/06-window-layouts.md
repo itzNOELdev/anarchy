@@ -22,7 +22,7 @@ The first column is the symbol the top bar shows for the workspace you're on. Cl
 | --- | --- | --- | --- |
 | ![Tiling](images/layout-tiling.svg) | [Tiling](#tiling) | Splits the space so every window shows | Everyday use, with two to four windows |
 | ![Floating](images/layout-floating.svg) | [Floating](#floating) | Windows overlap, and you place them | Anyone used to Windows or macOS |
-| ![Scrolling](images/layout-scrolling.svg) | [Scrolling](#scrolling) | Windows stand in a row you scroll along | Many windows on a laptop |
+| ![Scrolling](images/layout-scrolling.svg) | [Scrolling](#scrolling) | Windows stand in a line you scroll along, sideways or up and down | Many windows on a laptop, or a tall screen |
 | ![Orbit](images/layout-orbit.svg) | [Orbit](#orbit) | One large window, the others around it | Writing or editing with notes and references at hand |
 | ![Grid](images/layout-grid.svg) | [Grid](#grid) | Every window the same size | Watching several terminals, logs or cameras |
 | ![Atlas](images/layout-atlas.svg) | [Atlas](#atlas) | Large tiles in every direction, without end | Big projects with a lot open |
@@ -47,9 +47,18 @@ Windows overlap, with a titlebar to drag them by and buttons to minimize, maximi
 
 ## Scrolling
 
-Each window keeps a comfortable width, and new ones open beside it, past the edge of the screen. The view follows the window you go to.
+Each window keeps a comfortable size, and new ones open next to it, past the edge of the screen. The view follows the window you go to.
+
+Choosing Scrolling asks which way it goes:
+
+- _Sideways_ stands windows side by side. Each has the full height of the screen, which suits code and pages.
+- _Up and Down_ stands them one above the other. Each has the full width, which suits wide tables, timelines and screens turned upright.
 
 ![Scrolling: two windows in full, and the edge of a third at the side of the screen](images/layout-scrolling.webp)
+
+![Scrolling up and down: an editor above, with a calendar below it, both as wide as the screen](images/layout-scrolling-down.webp)
+
+`Super + J` turns the workspace you're on the other way. Workspaces you haven't turned follow _Scroll through windows_ under _Windows_ in Settings, or `anarchy hyprland workspace scrolling --default down`.
 
 ## Orbit
 
