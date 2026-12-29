@@ -31,9 +31,19 @@
 # xdg-desktop-portal to come up. Save the caller's value in
 # ANARCHY_CHILD_QT_QPA_PLATFORMTHEME so Util.execDetached/execArgv restore it
 # for child GUI apps launched from the shell.
+#
+# Mesa's OpenGL driver can hang Intel's Gfx12 graphics on any ordinary draw, and
+# Hyprland goes down with the reset (gitlab.freedesktop.org/mesa/mesa issue
+# 11429). INTEL_DEBUG=reemit, which has it send its whole state with every draw,
+# is the known way around it until Mesa is fixed. The shell draws little enough
+# to afford it; apps it launches get the caller's value back.
 run_shell() {
   local startup_background no_intro=""
   local saved_platformtheme="${QT_QPA_PLATFORMTHEME:-}"
+  local intel_debug="${INTEL_DEBUG:-}"
+  if "$ANARCHY_PATH/bin/anarchy-hw-intel-gfx12"; then
+    intel_debug="${intel_debug:+$intel_debug,}reemit"
+  fi
   startup_background=$(readlink -f "$HOME/.local/state/anarchy/current/background" 2>/dev/null)
 
   # Skip spawning anarchy-theme-bg-boot-intro on startup when no intro video
@@ -61,6 +71,8 @@ run_shell() {
   ANARCHY_STARTUP_BACKGROUND="$startup_background" \
     ANARCHY_STARTUP_NO_INTRO="$no_intro" \
     ANARCHY_CHILD_QT_QPA_PLATFORMTHEME="$saved_platformtheme" \
+    ANARCHY_CHILD_INTEL_DEBUG="${INTEL_DEBUG:-}" \
+    INTEL_DEBUG="$intel_debug" \
     QT_QPA_PLATFORMTHEME="" \
     QT_NO_XDG_DESKTOP_PORTAL=1 \
     MALLOC_CONF="${MALLOC_CONF:-narenas:2,tcache_max:4096,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0,thp:never}" \

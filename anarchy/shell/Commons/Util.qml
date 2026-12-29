@@ -98,12 +98,16 @@ QtObject {
       "-u", "MALLOC_CONF",
       "-u", "QT_NO_XDG_DESKTOP_PORTAL",
       "-u", "ANARCHY_CHILD_QT_QPA_PLATFORMTHEME",
+      "-u", "ANARCHY_CHILD_INTEL_DEBUG",
       "-u", "ANARCHY_STARTUP_BACKGROUND",
       "-u", "ANARCHY_STARTUP_COVER_IMAGE"
     ]
     var savedTheme = Quickshell.env("ANARCHY_CHILD_QT_QPA_PLATFORMTHEME")
     if (savedTheme && savedTheme.length > 0) prefix.push("QT_QPA_PLATFORMTHEME=" + savedTheme)
     else prefix.push("-u", "QT_QPA_PLATFORMTHEME")
+    var savedIntelDebug = Quickshell.env("ANARCHY_CHILD_INTEL_DEBUG")
+    if (savedIntelDebug && savedIntelDebug.length > 0) prefix.push("INTEL_DEBUG=" + savedIntelDebug)
+    else prefix.push("-u", "INTEL_DEBUG")
     return prefix
   }
 

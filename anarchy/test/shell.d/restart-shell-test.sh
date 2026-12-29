@@ -41,6 +41,7 @@ PYTHON
 touch "$restart_root/shell/shell.qml"
 ln -s "$ROOT/bin/anarchy-shell" "$restart_bin/anarchy-shell"
 ln -s "$ROOT/bin/anarchy-launch-shell" "$restart_bin/anarchy-launch-shell"
+ln -s "$ROOT/bin/anarchy-hw-intel-gfx12" "$restart_bin/anarchy-hw-intel-gfx12"
 ln -s "$ROOT/bin/anarchy-cmd-missing" "$restart_bin/anarchy-cmd-missing"
 ln -s "$ROOT/bin/anarchy-hyprland-session-locked" "$restart_bin/anarchy-hyprland-session-locked"
 
