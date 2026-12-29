@@ -922,6 +922,12 @@ void Store::build() {
     add(commandSetting("desktop.tiling", "desktop", "How Tiling arranges windows", strings({"dwindle", "master"}),
         [this] { return output("anarchy-hyprland-workspace-tiling", {"--default"}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-tiling", {"--default", v}); }));
+    add(commandSetting("desktop.masterSide", "desktop", "Side Master has the large window on", strings({"left", "right"}),
+        [this] { return output("anarchy-hyprland-workspace-master", {"side"}); },
+        [this](const QString &v) { return runOk("anarchy-hyprland-workspace-master", {"side", v}); }));
+    add(commandSetting("desktop.masterNew", "desktop", "Where Master puts a new window", strings({"large", "stack"}),
+        [this] { return output("anarchy-hyprland-workspace-master", {"new"}); },
+        [this](const QString &v) { return runOk("anarchy-hyprland-workspace-master", {"new", v}); }));
     add(commandSetting("desktop.scrolling", "desktop", "Which way Scrolling goes", strings({"sideways", "down"}),
         [this] { return output("anarchy-hyprland-workspace-scrolling", {"--default"}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-scrolling", {"--default", v}); }));

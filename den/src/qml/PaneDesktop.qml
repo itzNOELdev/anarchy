@@ -114,6 +114,25 @@ SettingsPage {
                 { value: "master", text: qsTr("Master") }
             ]
         }
+        ChoiceRow {
+            visible: page.inUse("dwindle") && backend.values["desktop.tiling"] === "master"
+            setting: "desktop.masterSide"
+            keywords: qsTr("main window left right")
+            label: qsTr("Large window in Master")
+            options: [
+                { value: "left", text: qsTr("On the left") },
+                { value: "right", text: qsTr("On the right") }
+            ]
+        }
+        ChoiceRow {
+            visible: page.inUse("dwindle") && backend.values["desktop.tiling"] === "master"
+            setting: "desktop.masterNew"
+            label: qsTr("A new window in Master")
+            options: [
+                { value: "large", text: qsTr("Becomes the large one") },
+                { value: "stack", text: qsTr("Joins the others") }
+            ]
+        }
         ToggleRow {
             visible: backend.values["desktop.layout"] === "dwindle" && backend.values["desktop.tiling"] !== "master"
             setting: "desktop.preserveSplit"
