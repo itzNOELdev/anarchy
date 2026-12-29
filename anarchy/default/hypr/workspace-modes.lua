@@ -23,6 +23,7 @@ local canvas = require("default.hypr.canvas")
 local layouts = require("default.hypr.layouts")
 local paths = require("default.hypr.paths")
 local snap = require("default.hypr.snap")
+local tiling = require("default.hypr.tiling")
 
 local FLOATED_TAG = "anarchy-mode-floated"
 local WORKSPACE_TAG = "anarchy-floating-workspace"
@@ -80,9 +81,10 @@ local function floats(mode)
 end
 
 -- The layout a workspace shows, as anarchy-hyprland-workspace-layout-toggle
--- names it.
+-- names it: "dwindle" is Tiling, whichever way that arranges its windows.
 function M.mode_of(workspace)
-  return modes[tostring(workspace.id)] or default_mode or (workspace.tiled_layout or "dwindle"):gsub("^lua:", "")
+  local mode = modes[tostring(workspace.id)] or default_mode or (workspace.tiled_layout or "dwindle"):gsub("^lua:", "")
+  return mode == "master" and "dwindle" or mode
 end
 
 function M.floats(workspace)
@@ -90,6 +92,70 @@ function M.floats(workspace)
 end
 
 snap.set_up(M.floats)
+
+-- The workspaces Hyprland has been told a way of tiling. It can't be told to
+-- forget one, so each is told again when the default changes.
+local told = {}
+
+-- Hyprland makes the last window it is given the main one, which on the way to
+-- master would be the smallest. The first is the large one and stays that. It
+-- lays them out a moment after it is told.
+local SWITCHED_MS = 50
+local new_status, switches = nil, 0
+
+local function keep_main()
+  new_status = new_status or hl.get_config("master.new_status")
+  if not new_status then
+    return
+  end
+  hl.config({ master = { new_status = "slave" } })
+  switches = switches + 1
+  local this = switches
+  hl.timer(function()
+    if this == switches then
+      hl.config({ master = { new_status = new_status } })
+      new_status = nil
+    end
+  end, { type = "oneshot", timeout = SWITCHED_MS })
+end
+
+local function tile(workspace)
+  local way = tiling.way(workspace)
+  if way == "master" and #hl.get_workspace_windows(workspace) > 1 then
+    keep_main()
+  end
+  told[workspace] = true
+  hl.workspace_rule({ workspace = workspace, layout = way })
+end
+
+local function tiles(id)
+  local mode = modes[id] or default_mode or hl.get_config("general.layout")
+  return mode == "dwindle" or mode == "master"
+end
+
+local function sync_tiling(workspace)
+  if workspace ~= "default" then
+    if tiles(workspace) then
+      tile(workspace)
+    end
+    return
+  end
+  for _, other in ipairs(hl.get_workspaces()) do
+    if other.id > 0 then
+      told[tostring(other.id)] = true
+    end
+  end
+  for id in pairs(told) do
+    if tiles(id) and not tiling.own(id) then
+      tile(id)
+    end
+  end
+  if tiles("default") then
+    hl.config({ general = { layout = tiling.way("default") } })
+  end
+end
+
+tiling.on_change(sync_tiling)
 
 -- Special workspaces, such as the scratchpad, and named ones, which report a
 -- negative id, keep whatever state a window arrived with.
@@ -461,7 +527,7 @@ function o.workspace_mode(spec)
   if spec.default then
     default_mode = spec.default
     if not floats(spec.default) then
-      hl.config({ general = { layout = layouts.hyprland_name(spec.default) } })
+      hl.config({ general = { layout = spec.default == "dwindle" and tiling.way("default") or layouts.hyprland_name(spec.default) } })
     end
     sync_open_rules()
     sync_canvas()
@@ -475,7 +541,9 @@ function o.workspace_mode(spec)
 
   -- Floating keeps whatever tiled layout the workspace had, so nothing has to be
   -- chosen for it on the way back out.
-  if not floats(spec.mode) then
+  if spec.mode == "dwindle" then
+    tile(workspace)
+  elseif not floats(spec.mode) then
     hl.workspace_rule({ workspace = workspace, layout = layouts.hyprland_name(spec.mode) })
   end
 
@@ -634,6 +702,12 @@ end
 -- now stand: moving the default away from floating has to give back what it
 -- floated, even though nothing names those workspaces any more.
 function M.apply()
+  for _, id in ipairs(tiling.owners()) do
+    if not modes[id] then
+      sync_tiling(id)
+    end
+  end
+
   -- A default that no longer floats can leave no saved mode at all to start the
   -- watchers, while the windows it floated still carry its tags.
   local leftovers = #hl.get_windows({ tag = FLOATED_TAG }) > 0 or #hl.get_windows({ tag = WORKSPACE_TAG }) > 0

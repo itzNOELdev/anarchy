@@ -652,6 +652,7 @@ var GUARD_READERS = [
   "anarchy-hyprland-window-transparency",
   "anarchy-hyprland-workspace-layout-default",
   "anarchy-hyprland-workspace-scrolling --default",
+  "anarchy-hyprland-workspace-tiling --default",
   "anarchy-shell notifications isDnd",
   "anarchy-shell shell listOpenablePanels",
   "anarchy-toggle-nightlight --status",

@@ -26,4 +26,6 @@ fi
 
 # Hyprland puts lua: before the name of a layout written in Lua.
 MODE=${MODE:-${TILED_LAYOUT#lua:}}
+# Tiling is dwindle here, whichever way it arranges windows.
+[[ $MODE == "master" ]] && MODE=dwindle
 echo "${MODE:-dwindle}"

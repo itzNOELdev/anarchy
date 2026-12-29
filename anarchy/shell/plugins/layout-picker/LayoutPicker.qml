@@ -28,14 +28,21 @@ Item {
 
   property bool shown: false
   property var modes: []
-  // What is asked once Zones or Scrolling is chosen: "areas" or "ways".
+  // What is asked once Zones, Tiling or Scrolling is chosen: "areas", or the
+  // layout with ways to go.
   property string asking: ""
   readonly property bool choosingAreas: asking === "areas"
-  readonly property var ways: [
-    { areas: "0,0,.16,1 .16,0,.68,1 .84,0,.16,1", name: Commons.I18n.t("layoutPicker.sideways"), about: Commons.I18n.t("layoutPicker.sidewaysAbout") },
-    { areas: "0,0,1,.2 0,.2,1,.6 0,.8,1,.2", name: Commons.I18n.t("layoutPicker.down"), about: Commons.I18n.t("layoutPicker.downAbout") }
-  ]
-  readonly property var cells: asking === "ways" ? ways : choosingAreas
+  readonly property var ways: ({
+    dwindle: [
+      { areas: "0,0,.5,1 .5,0,.5,.5 .5,.5,.25,.5 .75,.5,.25,.5", name: Commons.I18n.t("layoutPicker.dwindle"), about: Commons.I18n.t("layoutPicker.dwindleAbout") },
+      { areas: "0,0,.62,1 .62,0,.38,.34 .62,.34,.38,.33 .62,.67,.38,.33", name: Commons.I18n.t("layoutPicker.master"), about: Commons.I18n.t("layoutPicker.masterAbout") }
+    ],
+    scrolling: [
+      { areas: "0,0,.16,1 .16,0,.68,1 .84,0,.16,1", name: Commons.I18n.t("layoutPicker.sideways"), about: Commons.I18n.t("layoutPicker.sidewaysAbout") },
+      { areas: "0,0,1,.2 0,.2,1,.6 0,.8,1,.2", name: Commons.I18n.t("layoutPicker.down"), about: Commons.I18n.t("layoutPicker.downAbout") }
+    ]
+  })
+  readonly property var cells: ways[asking] ? ways[asking] : choosingAreas
     ? Commons.ZoneSets.all.concat([{ glyph: "󰏫", name: Commons.I18n.t("layoutPicker.ownAreas"), about: Commons.I18n.t("layoutPicker.ownAreasAbout") }])
     : modes.map(mode => root.layouts[mode])
   property int selected: 0
@@ -63,7 +70,7 @@ Item {
         root.shown = true
       } else if (fields[1] === "sets" || fields[1] === "ways") {
         if (fields[1] === "sets") Commons.ZoneSets.reload()
-        root.asking = fields[1] === "sets" ? "areas" : "ways"
+        root.asking = fields[1] === "sets" ? "areas" : fields[3]
         root.selected = Number(fields[2]) - 1
         root.start = root.selected
         root.shown = true

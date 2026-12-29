@@ -7,6 +7,7 @@ local require_optional = require("default.hypr.require_optional")
 require("default.hypr.scatter").set_up()
 require("default.hypr.layout-picker").set_up()
 require("default.hypr.scrolling").set_up()
+require("default.hypr.tiling").set_up()
 
 -- Use Anarchy defaults, but don't edit these directly.
 if not o.tiny() then

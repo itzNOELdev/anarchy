@@ -23,6 +23,8 @@ DEFAULT_FILE="$MODES_DIR/default.lua"
 if (( $# == 0 )); then
   MODE=$(sed -n 's/.*default = "\([a-z]*\)".*/\1/p' "$DEFAULT_FILE" 2>/dev/null)
   [[ -n $MODE ]] || MODE=$(hyprctl getoption general.layout -j 2>/dev/null | jq -r '.str // empty | ltrimstr("lua:")')
+  # Tiling is dwindle here, whichever way it arranges windows.
+  [[ $MODE == "master" ]] && MODE=dwindle
   echo "${MODE:-dwindle}"
   exit 0
 fi

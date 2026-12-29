@@ -460,6 +460,21 @@ assert(state().config["general.layout"] == "scrolling", "a scrolling default did
 fi
 pass "a scrolling default is Hyprland's default layout"
 
+# Tiling has one name everywhere, whichever way it arranges its windows.
+printf 'o.workspace_mode({ default = "dwindle" })\n' >"$modes_dir/default.lua"
+printf 'default\tmaster\n' >"${modes_dir%/*}/tiling"
+if ! run_lua '
+require("default.hypr.tiling").set_up()
+require("default.hypr.workspace-layouts")
+assert(state().config["general.layout"] == "master", "Tiling did not take the way chosen for it: " .. tostring(state().config["general.layout"]))
+local modes = require("default.hypr.workspace-modes")
+assert(modes.mode_of({ id = 3, tiled_layout = "master" }) == "dwindle", "Tiling goes by another name")
+'; then
+  fail "tiling arranges windows the way chosen for it"
+fi
+rm -f "${modes_dir%/*}/tiling"
+pass "tiling arranges windows the way chosen for it"
+
 # Moving the default away from floating is a fresh start, and the windows it floated
 # have to be given back even though nothing names their workspace any more. With
 # no workspace given a layout of its own, no saved mode is left to start the mode.

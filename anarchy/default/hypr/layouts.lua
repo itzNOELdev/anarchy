@@ -21,6 +21,7 @@ local duo = require("default.hypr.duo")
 local paths = require("default.hypr.paths")
 local scrolling = require("default.hypr.scrolling")
 local snap = require("default.hypr.snap")
+local tiling = require("default.hypr.tiling")
 local zones = require("default.hypr.zones")
 
 local M = {}
@@ -652,13 +653,13 @@ M.zones = zones
 M.toggle_map = action(camera.toggle, "o.layouts.toggle_map")
 M.camera_taken, M.camera_clicked, M.camera_let_go = camera.taken, camera.clicked, camera.let_go
 
--- Super + J: the split in Tiling, the way Scrolling goes, and the center in Orbit or main window in
--- Duo. The window there already trades back with the one it took the place of.
+-- Super + J: the split in Tiling, the way Scrolling goes, and the center in Orbit or the main window
+-- in Duo and in Tiling's master. The window there already trades back with the one it took the place of.
 M.split_or_center = action(function()
   local workspace = hl.get_active_workspace()
   local layout, window = shown_with_focus()
   if not layout then
-    if scrolling.turn() then
+    if scrolling.turn() or tiling.swap_with_main() then
       return
     end
     if workspace and not workspace.tiled_layout:match("^lua:") then

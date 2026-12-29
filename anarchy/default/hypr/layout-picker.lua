@@ -2,19 +2,23 @@
 -- (shell/plugins/layout-picker/), told what to show through Hyprland's event
 -- socket. The workspace takes on each one gone to, choosing keeps it, and
 -- cancelling puts back what was there. Choosing Zones asks for the areas next, and
--- Scrolling which way it goes, in the same panel. The keys are in bindings/views.lua.
+-- Tiling and Scrolling which way they go, in the same panel. The keys are in bindings/views.lua.
 local M = {}
 
 local workspace_modes = require("default.hypr.workspace-modes")
 local views = require("default.hypr.views")
 local zones = require("default.hypr.zones")
 local scrolling = require("default.hypr.scrolling")
+local tiling = require("default.hypr.tiling")
 
 local SUBMAP = "anarchy-layouts"
 -- Layouts passed on the way to another aren't worth moving every window for.
 local SETTLE = 90
 local COLUMNS = 5
-local WAYS = { "sideways", "down" }
+local WAYS = {
+  dwindle = { "dwindle", "master", of = tiling },
+  scrolling = { "sideways", "down", of = scrolling },
+}
 local MODES = { "dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas", "deck", "duo", "zones" }
 
 local session
@@ -39,7 +43,7 @@ end
 
 -- The sets of areas, and after them making your own.
 local function count()
-  return session.sets and #session.sets + 1 or session.ways and #WAYS or #MODES
+  return session.sets and #session.sets + 1 or session.ways and #session.ways or #MODES
 end
 
 local function apply()
@@ -52,9 +56,9 @@ local function apply()
     return
   end
   if session.ways then
-    local way = WAYS[session.index]
-    if way ~= scrolling.way(session.workspace) then
-      scrolling.set(session.workspace, way)
+    local way = session.ways[session.index]
+    if way ~= session.ways.of.way(session.workspace) then
+      session.ways.of.set(session.workspace, way)
     end
     return
   end
@@ -98,7 +102,10 @@ local function begin()
   local monitor = hl.get_active_monitor()
   session = { index = 1, workspace = tostring(workspace.id), applied = mode, places = places(workspace),
     monitor = monitor.name, set = zones.chosen(monitor), set_before = zones.chosen(monitor),
-    way_before = scrolling.own(workspace.id) }
+    way_before = {} }
+  for name, ways in pairs(WAYS) do
+    session.way_before[name] = ways.of.own(workspace.id)
+  end
   for index, name in ipairs(MODES) do
     if name == mode then
       session.index = index
@@ -126,7 +133,7 @@ function M.open()
   end
 end
 
--- Which areas once Zones is the layout, or which way once Scrolling is. It stays
+-- Which areas once Zones is the layout, or which way once Tiling or Scrolling is. It stays
 -- until one is chosen, as the key that opened the panel was let go to get here.
 local function ask(asked)
   for index, mode in ipairs(MODES) do
@@ -135,10 +142,10 @@ local function ask(asked)
   apply()
   session.stays = true
   session.turn = (session.turn or 0) + 1
-  if asked == "scrolling" then
-    session.ways = true
-    session.index = scrolling.way(session.workspace) == WAYS[1] and 1 or 2
-    return tell("ways", session.index)
+  if WAYS[asked] then
+    session.ways, session.asked = WAYS[asked], asked
+    session.index = session.ways.of.way(session.workspace) == session.ways[1] and 1 or 2
+    return tell("ways", session.index, asked)
   end
   session.sets = { table.unpack(zones.ORDER) }
   for index, set in ipairs(session.sets) do
@@ -169,8 +176,10 @@ function M.cancel()
   if session.set ~= session.set_before then
     zones.choose(session.set_before, session.monitor, true)
   end
-  if scrolling.own(session.workspace) ~= session.way_before then
-    scrolling.set(session.workspace, session.way_before)
+  for name, ways in pairs(WAYS) do
+    if ways.of.own(session.workspace) ~= session.way_before[name] then
+      ways.of.set(session.workspace, session.way_before[name])
+    end
   end
   if session.applied ~= MODES[session.start] then
     local kept = session.places
@@ -199,14 +208,14 @@ local function keep(mode)
 end
 
 local function choose_way()
-  local way = WAYS[session.index]
+  local way, of = session.ways[session.index], session.ways.of
   if session.for_all then
-    scrolling.set(session.workspace, nil)
-    scrolling.choose("default", way)
+    of.set(session.workspace, nil)
+    of.choose("default", way)
   else
-    scrolling.choose(session.workspace, way)
+    of.choose(session.workspace, way)
   end
-  keep("scrolling")
+  keep(session.asked)
 end
 
 local function choose_set()
@@ -230,7 +239,7 @@ function M.finish()
   if session.ways then
     return choose_way()
   end
-  if MODES[session.index] == "zones" or MODES[session.index] == "scrolling" then
+  if MODES[session.index] == "zones" or WAYS[MODES[session.index]] then
     return ask(MODES[session.index])
   end
   if session.index == session.start then
