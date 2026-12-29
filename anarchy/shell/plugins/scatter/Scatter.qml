@@ -154,17 +154,18 @@ Item {
       NumberAnimation {
         duration: Style.duration(220)
         easing.type: Easing.Bezier
-        easing.bezierCurve: Style.easeOut
+        easing.bezierCurve: Style.easeInOut
       }
     }
     // And of the chosen one, to where it is now.
     property real land: root.landing ? 1 : 0
     Behavior on land {
-      enabled: root.landing
+      // Not root.landing, which can come too late for the change it causes.
+      enabled: root.shown
       NumberAnimation {
         duration: overlay.landTime
         easing.type: Easing.Bezier
-        easing.bezierCurve: Style.easeOut
+        easing.bezierCurve: Style.easeInOut
       }
     }
 
@@ -224,8 +225,10 @@ Item {
         // The window in use starts on top, as it was.
         z: chosen ? root.windows.length + 1 : root.windows.length - index
         opacity: (modelData.place ? 1 : overlay.spread) * (goal ? 1 : 1 - overlay.land)
-        scale: chosen && !root.landing ? 1.04 : 1
-        Behavior on scale {
+        // Grows on the way out and shrinks on the way back, not at a stroke.
+        scale: 1 + 0.04 * lead * overlay.spread * (1 - overlay.land)
+        property real lead: chosen ? 1 : 0
+        Behavior on lead {
           NumberAnimation {
             duration: Style.duration(120)
             easing.type: Easing.Bezier

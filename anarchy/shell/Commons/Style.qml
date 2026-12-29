@@ -403,6 +403,11 @@ QtObject {
   // pointer: it starts at once and settles without a bounce.
   readonly property var easeOut: [0.23, 1.0, 0.32, 1.0, 1.0, 1.0]
 
+  // For something large already on screen turning into something else, such as
+  // the desktop into its tile: it sets off and arrives gently, where easeOut
+  // would have it halfway there within a few frames.
+  readonly property var easeInOut: [0.45, 0.0, 0.2, 1.0, 1.0, 1.0]
+
   property bool refreshPending: false
   property bool fontResolvePending: false
 
