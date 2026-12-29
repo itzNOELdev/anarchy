@@ -58,7 +58,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 | `Ctrl + Alt + Del` | Close all windows |
 | `Super + M` | Minimize window to the dock |
 | `Super + T` | Toggle window between tiling/floating |
-| `Super + J` | Toggle window position (horizontal/vertical), or swap with the center window in the orbit layout |
+| `Super + J` | Toggle window position (horizontal/vertical), or swap with the center window in Orbit and the main one in Duo |
 | `Super + O` | Toggle popping window into sticky'n'floating |
 | `Super + F` | Go full screen |
 | `Super + Alt + F` | Go full width |
@@ -79,6 +79,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 | Hotkey | Function |
 | --- | --- |
 | `Super + L` | Choose the workspace's layout: `L`, the arrows, a number or the mouse, then let go of `Super`; `Esc` goes back |
+| `Super + Z` | Show every window of an [Atlas](06-window-layouts.md#atlas) or a [Canvas](06-window-layouts.md#canvas) at once |
 
 ### Workspaces
 

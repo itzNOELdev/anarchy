@@ -13,6 +13,7 @@ This is the manual's table of contents. Trail, the manual's app, takes its chapt
 
 - [Coming From Mac or Windows](07-coming-from-mac-or-windows.md)
 - [Windows & Workspaces](08-navigation.md)
+- [Window Layouts](06-window-layouts.md)
 - [The Top Bar](09-the-top-bar.md)
 - [Hotkeys](10-hotkeys.md)
 - [Clipboard](11-unified-clipboard-history.md)

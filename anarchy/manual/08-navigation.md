@@ -52,35 +52,7 @@ A monitor keeps its workspaces when you unplug it: they join another screen's, n
 
 ### Workspace layouts
 
-Anarchy's default layout is called dwindle. It keeps all the windows you open on a single workspace visible at all times, even if it has to shrink them down.
-
-![The dwindle layout with three windows sharing one workspace](images/navigation-dwindle-layout.webp)
-
-But you can also choose to turn a workspace into the scrolling layout where windows are lined up side-by-side, beyond the visible edge of the display. Or you can make it floating, where windows overlap freely and you place them yourself.
-
-![The scrolling layout with two full-height windows and a notice that the workspace layout is set to scrolling](images/navigation-scrolling-layout.webp)
-
-The orbit layout keeps one large window in the center and puts the others around it. The second window opens on the left, the third on the right, the fourth below, and the fifth above, and any after that go around again.
-
-![The orbit layout with a large file manager in the center and four terminals around it](images/navigation-orbit-layout.webp)
-
-- `Super + J` swaps the window you're on with the one in the center. Press it again to swap them back.
-- Drag the gap between two windows to resize them, or hold `Super` and drag with the right mouse button. Each workspace remembers its sizes. Double-click the gap to undo a resize.
-- If you close the window in the center, the next one takes its place.
-
-The grid layout gives every window the same share of the screen: four windows make two rows of two, and six make two rows of three. It's good for several terminals at once.
-
-![The grid layout with four windows of the same size](images/navigation-grid-layout.webp)
-
-In both, hold `Super` and drag a window onto another one to swap them.
-
-Pressing `Super + L` shows every layout. Keep holding `Super` and go through them with `L`, the arrows or the mouse, and your windows take on each one as you pause on it. Let go of `Super` to keep it, press a layout's number or click it to choose it at once, or press `Esc` to go back to the one you had.
-
-The top bar marks the workspace you're on with its layout: three tiles for tiling, a circle for floating, a square for scrolling, a star for orbit, four squares for grid, a compass for atlas, a drop of paint for canvas, and a spade for deck. Clicking that mark cycles the layout too, and so does the display key on laptops that have one.
-
-The choice is per workspace, and it sticks. So you can keep workspace 1 on dwindle for browsing and workspace 2 on scrolling for code, and they'll come back that way after a restart.
-
-A window that floats anyway (one you popped out with `Super + T`, or an app that always opens floating) keeps floating when the workspace goes back to tiling.
+Tiling is only one of ten ways to arrange your windows. Press `Super + L` to try the others, from overlapping windows to an endless canvas. Each workspace keeps its own. [Window Layouts](06-window-layouts.md) shows them all and which one suits what.
 
 ### The app launcher
 
@@ -113,12 +85,6 @@ Each style can be changed further:
 | _Names under the icons_ | Shows the apps' names in a grid. Without them, the selected app's name stands in the search field | `anarchy launcher names off` |
 
 `auto` leaves the columns, the recent apps and the categories to the style, and `anarchy launcher defaults` brings everything back.
-
-### The default layout
-
-New workspaces, and any you haven't given a layout of their own with `Super + L`, use the default layout. Pick it under _Appearance > Workspace Layout_: Tiling, Floating, Scrolling, Orbit, or Grid. `anarchy hyprland workspace layout default scrolling` sets it from a terminal.
-
-Changing the default resets every workspace without windows to it, while one with windows on it keeps the layout it has, and so does one you gave a layout [in Settings](#your-own-workspaces). A window minimized to the dock still counts as a window on the workspace it left.
 
 ### Your own workspaces
 
@@ -179,7 +145,7 @@ The apps button's menu, _Dock & Launcher_ in Settings, and commands in a termina
 | Setting | What it does | In Settings | From a terminal |
 | --- | --- | --- | --- |
 | _Position_ | Picks the edge of the screen the dock sits on | _Position on screen_ | `anarchy dock position left` |
-| _Layout_ | Sets [the default layout](#the-default-layout) | _Arrange new workspaces by_ | `anarchy hyprland workspace layout default scrolling` |
+| _Layout_ | Sets [the default layout](06-window-layouts.md#the-default-layout) | _Arrange new workspaces by_ | `anarchy hyprland workspace layout default scrolling` |
 | _Visibility_ | Picks [when the dock is out](#when-the-dock-is-out) | _Show the dock_ | `anarchy dock visibility always` |
 | _Background_ | Keeps the dock _Glassy_, _Opaque_ or _Clear_ always | _Dock background_ | `anarchy dock background glassy` |
 | _Size_ | Sets how large the dock is, from 50 to 200 percent. A dock too long for the screen shrinks to fit | _Size_ | `anarchy dock size 125` |
