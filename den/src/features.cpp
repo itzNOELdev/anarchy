@@ -618,6 +618,8 @@ QVariant Store::listMore(const QString &name) {
         }
         return out;
     }
+    if (name == "zoneSets")
+        return output("anarchy-hyprland-workspace-zones", {"--names"}).split('\n', Qt::SkipEmptyParts);
     if (name == "wifiBand") {
         QVariantMap out;
         for (const QString &line : output("anarchy-network-band", {}, 10000).split('\n')) {
@@ -850,6 +852,9 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         }
         return runOk("anarchy-dock", QStringList{"pinned"} + ids);
     }
+
+    if (action == "zones.edit")
+        return runOk("anarchy-hyprland-workspace-zones", {"--edit"});
 
     if (action.startsWith("workspace.")) {
         const int number = args.value(0).toInt();

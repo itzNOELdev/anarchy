@@ -11,7 +11,10 @@ SettingsPage {
     glyph: "\u{F05B2}"
     description: qsTr("Choose how windows are laid out, spaced, and focused.")
 
-    lists: ["windowRules"]
+    lists: ["windowRules", "workspaces", "zoneSets"]
+
+    readonly property bool zonesInUse: backend.values["desktop.layout"] === "zones"
+        || (backend.lists.workspaces || []).some(w => w.layout === "zones")
 
     function pixels(v) { return qsTr("%1 px").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0)) }
 
@@ -32,6 +35,29 @@ SettingsPage {
                 { value: "deck", text: qsTr("Deck"), glyph: "\u{F2055}", glyphFamily: "anarchy" },
                 { value: "duo", text: qsTr("Duo"), glyph: "\u{F2057}", glyphFamily: "anarchy" },
                 { value: "zones", text: qsTr("Zones"), glyph: "\u{F2059}", glyphFamily: "anarchy" }
+            ]
+        }
+        ChoiceRow {
+            visible: page.zonesInUse
+            setting: "desktop.zones"
+            keywords: qsTr("zones areas set custom")
+            label: qsTr("Areas for zones")
+            sublabel: qsTr("On the screen this window is on")
+            options: (backend.lists.zoneSets || []).map(name => ({ value: name, text: name }))
+
+            DenButton {
+                text: qsTr("Make Your Own")
+                onClicked: backend.act("zones.edit", [], [])
+            }
+        }
+        ChoiceRow {
+            visible: page.zonesInUse
+            setting: "desktop.zonesFull"
+            keywords: qsTr("zones full tabs")
+            label: qsTr("When every area is taken, a new window")
+            options: [
+                { value: "share", text: qsTr("Shares one as a tab") },
+                { value: "float", text: qsTr("Floats above them") }
             ]
         }
         ToggleRow {

@@ -37,6 +37,9 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         {state + "/current", true, {"appearance.theme", "appearance.icons", "appearance.cursors", "lock.screensaverName"},
          {"themes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds"}},
         {state + "/workspace-layouts", true, {"desktop.layout"}, {"workspaces"}},
+        {state + "/zones", false, {"desktop.zones"}, {}},
+        {state + "/zones-when-full", false, {"desktop.zonesFull"}, {}},
+        {config + "/anarchy/zones", false, {"desktop.zones"}, {"zoneSets"}},
         {state + "/defaults", true, {"general.editor", "general.shell"}, {}},
         {state + "/settings/weather.json", false, {}, {"weather"}},
         // The shell's settings: idle times, the bar, the dock, the clock, plugins.

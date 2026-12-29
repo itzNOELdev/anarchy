@@ -914,6 +914,14 @@ void Store::build() {
     add(commandSetting("desktop.layout", "desktop", "Window layout", strings({"dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas", "deck", "duo", "zones"}),
         [this] { return output("anarchy-hyprland-workspace-layout-default", {}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-layout-default", {v}, 10000); }));
+    // The ready-made sets of areas and the user's own.
+    add(commandSetting("desktop.zones", "desktop", "Areas of the Zones layout", {},
+        [this] { return output("anarchy-hyprland-workspace-zones", {}); },
+        [this](const QString &v) { return runOk("anarchy-hyprland-workspace-zones", {"--use", v}); }));
+    m_settings.last().choicesList = "zoneSets";
+    add(commandSetting("desktop.zonesFull", "desktop", "A new window when every area is taken", strings({"share", "float"}),
+        [this] { return output("anarchy-hyprland-workspace-zones", {"--when-full"}); },
+        [this](const QString &v) { return runOk("anarchy-hyprland-workspace-zones", {"--when-full", v}); }));
     {
         Setting s;
         s.id = "desktop.gaps"; s.pane = "desktop"; s.type = "bool"; s.label = "Gaps between windows";
@@ -1141,7 +1149,7 @@ void Store::build() {
 QStringList Store::listNames() const {
     return {"capabilities", "about", "battery", "updates", "wifi", "wifiScan", "ethernet", "bluetooth", "sinks", "sources", "monitors",
             "themes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds", "fonts", "regionFormats", "timezones", "keyboardLayouts", "keybindings",
-            "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock", "workspaces",
+            "powerProfiles", "vpn", "plugins", "pluginUpdates", "bar", "apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets",
             "wifiBand", "power", "crashMutes", "shortcuts", "loginItems", "windowRules", "firewall", "printers",
             "storage", "homeUsage", "managed", "search",
             "security", "system", "branding", "menu", "hardware", "reminders", "fontCatalog", "menuCustom", "software", "defaultApps", "appimages", "appimageUpdates", "sync", "syncPreview", "configFiles", "dnsServers",
@@ -1523,7 +1531,7 @@ QVariant Store::list(const QString &name) {
         return listConfigFiles();
     if (name == "keybindings")
         return parseKeybindings(output("anarchy-menu-keybindings", {"--print"}, 10000));
-    static const QStringList more{"apps", "fileTypes", "webapps", "dock", "workspaces", "wifiBand", "power", "crashMutes", "shortcuts",
+    static const QStringList more{"apps", "fileTypes", "webapps", "dock", "workspaces", "zoneSets", "wifiBand", "power", "crashMutes", "shortcuts",
                                   "loginItems", "windowRules", "firewall", "printers", "storage", "homeUsage",
                                   "managed", "search"};
     if (more.contains(name))
