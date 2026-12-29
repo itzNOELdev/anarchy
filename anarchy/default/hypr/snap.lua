@@ -30,6 +30,9 @@ local OFFER_FILE = paths.state_home .. "/anarchy/snap-offer"
 local SETTLED_MS = 160
 -- The least of the screen a window beside a resized one is left with.
 local LEAST = .15
+-- How far inside a window its edge can still be taken hold of, as in an app that
+-- draws its own.
+local GRIP = 12
 local MOST_OFFERED = 9
 
 -- The arrangements on the island. Your own sets of areas for Zones come after.
@@ -190,7 +193,8 @@ function M.lines(share, now)
   return lines
 end
 
--- Every share with its edges on those lines moved along, no smaller than LEAST.
+-- Every share with its edges on those lines moved along, no smaller than LEAST or
+-- than its app lets it be (`least_w` and `least_h`).
 -- Answers nothing when only the held one has any.
 function M.along(shares, held, lines)
   local moved, together = {}, false
@@ -200,21 +204,25 @@ function M.along(shares, held, lines)
   for _, line in ipairs(lines) do
     local axis, size = line.axis, line.axis == "x" and "w" or "h"
     local low, high, others = 0, 1, false
+    local function least(share)
+      return math.max(LEAST, share["least_" .. size] or 0)
+    end
     local starts, ends = {}, {}
     for index, share in ipairs(shares) do
       if math.abs(share[axis] - line.from) < .002 then
         starts[index] = true
-        high = math.min(high, share[axis] + share[size] - LEAST)
+        high = math.min(high, share[axis] + share[size] - least(share))
         others = others or index ~= held
       elseif math.abs(share[axis] + share[size] - line.from) < .002 then
         ends[index] = true
-        low = math.max(low, share[axis] + LEAST)
+        low = math.max(low, share[axis] + least(share))
         others = others or index ~= held
       end
     end
-    if others and low <= high then
+    if others then
       together = true
-      local to = math.max(low, math.min(high, line.to))
+      -- With room for neither, it stays where it is.
+      local to = low <= high and math.max(low, math.min(high, line.to)) or line.from
       for index in pairs(starts) do
         moved[index][size] = moved[index][axis] + moved[index][size] - to
         moved[index][axis] = to
@@ -225,6 +233,20 @@ function M.along(shares, held, lines)
     end
   end
   return together and moved or nil
+end
+
+-- The least of the screen an app can do with, its frame and the gaps included.
+local function least_share(window, share)
+  local w, h
+  if plugin("least") then
+    w, h = hl.plugin.hyprbars.least(window.address)
+  end
+  if not w then
+    return 0, 0
+  end
+  local full = M.cell({ x = 0, y = 0, w = 1, h = 1 }, window.monitor)
+  local box = inside(window, share)
+  return (w + full.w * share.w - box.w) / full.w, (h + full.h * share.h - box.h) / full.h
 end
 
 -- The share a window has as it is, which `inside` is the other way round.
@@ -248,6 +270,32 @@ local function share_now(window, share)
   return { x = left, y = top, w = right - left, h = bottom - top }
 end
 
+-- The line under a point between windows, if there is one.
+local function line_at(list, point)
+  local found, nearest = nil, GRIP
+  for _, entry in ipairs(list) do
+    local window = window_at(entry.address)
+    local cell = M.cell(entry.share, window.monitor)
+    if point.x >= cell.x and point.x < cell.x + cell.w and point.y >= cell.y and point.y < cell.y + cell.h then
+      return
+    end
+    for _, axis in ipairs({ "x", "y" }) do
+      local size, across, across_size = "w", "y", "h"
+      if axis == "y" then
+        size, across, across_size = "h", "x", "w"
+      end
+      for _, edge in ipairs({ { entry.share[axis], cell[axis] }, { entry.share[axis] + entry.share[size], cell[axis] + cell[size] } }) do
+        local distance = math.abs(point[axis] - edge[2])
+        if edge[1] > .001 and edge[1] < .999 and distance < nearest
+          and point[across] >= cell[across] and point[across] < cell[across] + cell[across_size] then
+          found, nearest = { axis = axis, from = edge[1], of = M.cell({ x = 0, y = 0, w = 1, h = 1 }, window.monitor)[size] }, distance
+        end
+      end
+    end
+  end
+  return found
+end
+
 -- Moves the others as the held one is resized, and that one too once it is let go.
 local function move_along(now, last)
   local windows, shares = {}, {}
@@ -257,12 +305,21 @@ local function move_along(now, last)
       return false
     end
     shares[index] = entry.share
-    if not now.held and (math.abs(windows[index].size.x - entry.w) > 1 or math.abs(windows[index].size.y - entry.h) > 1) then
+    if not now.held and not now.carried and (math.abs(windows[index].size.x - entry.w) > 1 or math.abs(windows[index].size.y - entry.h) > 1) then
       now.held = index
     end
   end
   local held = now.held
-  local moved = held and M.along(shares, held, M.lines(shares[held], now.wanted or share_now(windows[held], shares[held])))
+  local lines
+  if held then
+    lines = M.lines(shares[held], now.wanted or share_now(windows[held], shares[held]))
+  elseif now.line then
+    -- Between the reach of the two windows, neither has taken it.
+    local by = hl.get_cursor_pos()[now.line.axis] - now.from[now.line.axis]
+    now.carried = now.carried or math.abs(by) >= MOVED
+    lines = now.carried and { { axis = now.line.axis, from = now.line.from, to = now.line.from + by / now.line.of } }
+  end
+  local moved = lines and M.along(shares, held, lines)
   for index, share in ipairs(moved or {}) do
     if last then
       mark(windows[index], share, now.list[index].own)
@@ -283,8 +340,8 @@ local function follow_edge(now)
   end
 end
 
--- A window may be about to be resized.
-function M.hold()
+-- A window may be about to be resized, or the line pressed on beside it.
+function M.hold(pressed)
   joined = nil
   local workspace = hl.get_active_workspace()
   if not takes(workspace) then
@@ -297,20 +354,23 @@ function M.hold()
       share, own = in_place(window)
     end
     if share then
+      share.least_w, share.least_h = least_share(window, share)
       table.insert(now.list, { address = window.address, share = share, own = own, w = window.size.x, h = window.size.y })
     end
   end
   if #now.list > 1 then
+    now.from = hl.get_cursor_pos()
+    now.line = pressed and line_at(now.list, now.from)
     joined = now
     follow_edge(now)
   end
 end
 
--- The keyboard makes the window in use wider or taller, by the edge it shares.
--- Answers whether there was one.
-function M.resize(x, y)
+-- Makes a window wider or taller by the edge it shares. Answers whether there was
+-- one.
+local function grow(window, x, y)
   M.hold()
-  local now, window = joined, hl.get_active_window()
+  local now = joined
   joined = nil
   for index, entry in ipairs(now and now.list or {}) do
     if window and entry.address == window.address then
@@ -327,6 +387,11 @@ function M.resize(x, y)
     end
   end
   return false
+end
+
+-- From the keyboard, for the window in use.
+function M.resize(x, y)
+  return grow(hl.get_active_window(), x, y)
 end
 
 function M.let_go()
@@ -347,12 +412,14 @@ function M.place(window, share, own)
   mark(window, share, own)
   local box, address = inside(window, share), window.address
   geometry(window, box)
-  -- One that stays larger is centered on its place, with its titlebar under the bar.
+  -- Hyprland centers one that stays larger on its place. Its titlebar goes back under
+  -- the bar, and the room it needs comes from those beside it.
   hl.timer(function()
     local now = window_at(address)
     local still = now and snapped(now)
     if still and still.x == share.x and still.y == share.y and (now.size.x > box.w + 3 or now.size.y > box.h + 3) then
       hl.dispatch(hl.dsp.window.move({ x = box.x, y = box.y, relative = false, window = "address:" .. address }))
+      grow(window_at(address), math.max(0, now.size.x - box.w), math.max(0, now.size.y - box.h))
     end
   end, { type = "oneshot", timeout = REFUSED_MS })
 end
@@ -365,6 +432,51 @@ local function loosen(window)
   M.forget(window)
   geometry(window, { x = own.x + window.monitor.x, y = own.y + window.monitor.y, w = own.w, h = own.h })
   return true
+end
+
+-- The places taken on a workspace, but for a window that is about to have one.
+local function taken_on(workspace, except)
+  local taken = {}
+  for _, window in ipairs(hl.get_workspace_windows(tostring(workspace.id))) do
+    local share = window.address ~= except and window.floating and (window.fullscreen or 0) == 0 and in_place(window)
+    if share then
+      table.insert(taken, share)
+    end
+  end
+  return taken
+end
+
+-- A half or a quarter beside windows that have been resized: the room there is up
+-- to them, or as much as the one above or below it has.
+function M.fit(share, taken)
+  local fitted = { x = share.x, y = share.y, w = share.w, h = share.h }
+  for _, axis in ipairs({ "x", "y" }) do
+    local size, across, across_size = "w", "y", "h"
+    if axis == "y" then
+      size, across, across_size = "h", "x", "w"
+    end
+    local first, last = math.abs(share[axis] + share[size] - .5) < .001, math.abs(share[axis] - .5) < .001
+    local beside, along
+    for _, other in ipairs(first ~= last and taken or {}) do
+      local start, finish = other[axis], other[axis] + other[size]
+      local facing, same = first and start or finish, first and finish or start
+      local shared = math.min(share[across] + share[across_size], other[across] + other[across_size]) - math.max(share[across], other[across])
+      if shared > .01 and facing > .001 and facing < .999 then
+        if not beside or math.abs(facing - .5) < math.abs(beside - .5) then
+          beside = facing
+        end
+      elseif shared <= .01 and same > .001 and same < .999 then
+        along = along or same
+      end
+    end
+    local line = beside or along
+    if line and first then
+      fitted[size] = line - fitted[axis]
+    elseif line then
+      fitted[axis], fitted[size] = line, 1 - line
+    end
+  end
+  return fitted
 end
 
 -- The half or quarter for a point at the edge of an area.
@@ -469,12 +581,14 @@ local function look(now)
   end
   if now.monitor ~= monitor.name then
     now.monitor, now.island, now.open, now.said = monitor.name, M.island(monitor), false, nil
+    now.taken = taken_on(monitor.active_workspace, now.address)
     send_island(now, monitor)
   end
 
   local point = hl.get_cursor_pos()
   now.open = near(now.island, point)
   local share, card, part = M.at_edge(point, canvas.area_of(monitor)), nil, nil
+  share = share and M.fit(share, now.taken)
   if now.open and not share then
     share, card, part = M.on_island(now.island, point)
   end
@@ -598,7 +712,11 @@ local function offer_next(now)
       end
     end
   end
-  local part = M.free(now.parts, taken)
+  local parts = {}
+  for index, part in ipairs(now.parts) do
+    parts[index] = M.fit(part, taken)
+  end
+  local part = M.free(parts, taken)
   if not part or #others == 0 then
     return withdraw()
   end
@@ -665,15 +783,16 @@ watch = function()
     if box and not (point.x >= box.x and point.x < box.x + box.w and point.y >= box.y and point.y < box.y + box.h) then
       withdraw()
     end
-    -- Beside every window is where one is resized by its border.
-    for _, window in ipairs(hl.get_workspace_windows(hl.get_active_workspace())) do
-      if point.x >= window.at.x and point.x < window.at.x + window.size.x and point.y >= window.at.y and point.y < window.at.y + window.size.y then
+    -- Away from the edges of the snapped windows, none of them is resized. Another
+    -- may lie behind them.
+    local workspace = hl.get_active_workspace()
+    for _, window in ipairs(takes(workspace) and hl.get_workspace_windows(tostring(workspace.id)) or {}) do
+      if snapped(window) and point.x >= window.at.x + GRIP and point.x < window.at.x + window.size.x - GRIP
+        and point.y >= window.at.y + GRIP and point.y < window.at.y + window.size.y - GRIP then
         return
       end
     end
-    if hl.get_config("general.resize_on_border") then
-      M.hold()
-    end
+    M.hold(true)
   end, { non_consuming = true, ignore_mods = true })
   hl.bind("mouse:272", function()
     -- Hyprland hears of the button after this.
@@ -772,7 +891,7 @@ function M.move(direction)
   elseif state ~= 0 then
     return true
   end
-  M.place(window, M.step(in_place(window), direction))
+  M.place(window, M.fit(M.step(in_place(window), direction), taken_on(window.workspace, window.address)))
   return true
 end
 
@@ -788,7 +907,8 @@ function M.toggle()
   end
   if not loosen(window) then
     local area = canvas.area_of(window.monitor)
-    M.place(window, M.step(nil, window.at.x + window.size.x / 2 < area.x + area.w / 2 and "l" or "r"))
+    local half = M.step(nil, window.at.x + window.size.x / 2 < area.x + area.w / 2 and "l" or "r")
+    M.place(window, M.fit(half, taken_on(window.workspace, window.address)))
   end
   return true
 end

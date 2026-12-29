@@ -824,6 +824,11 @@ local right, below = { x = .5, y = 0, w = .5, h = .5 }, { x = .5, y = .5, w = .5
 assert(along({ left, right, below }, 1, { x = 0, y = 0, w = .6, h = 1 }) == "0 0 0.6 1, 0.6 0 0.4 0.5, 0.6 0.5 0.4 0.5", "the windows beside a resized one did not follow")
 assert(along({ left, right }, 1, { x = 0, y = 0, w = .97, h = 1 }) == "0 0 0.85 1, 0.85 0 0.15 0.5", "a window was squeezed away")
 assert(along({ left, corner }, 1, { x = 0, y = 0, w = .5, h = .8 }) == "", "the edge of the screen was moved")
+below.least_h = .4
+assert(along({ right, below }, 1, { x = .5, y = 0, w = .5, h = .8 }) == "0.5 0 0.5 0.6, 0.5 0.6 0.5 0.4", "an app was given less room than it can do with")
+below.least_h = nil
+local beside = snap.fit(right, { { x = 0, y = 0, w = .7, h = 1 } })
+assert(math.abs(beside.x - .7) < .001 and math.abs(beside.w - .3) < .001 and beside.h == .5, "a corner did not fit beside a resized window")
 is(snap.free(snap.parts(left), { left }), "0.5 0 0.5 1", "the space beside the left half")
 is(snap.free(snap.parts(corner), { corner, { x = .5, y = 0, w = .5, h = 1 } }), "0 0.5 0.5 0.5", "the space under a corner")
 is(snap.free(snap.parts(left), { left, { x = .5, y = .5, w = .5, h = .5 } }), "none", "a half that is partly taken")
