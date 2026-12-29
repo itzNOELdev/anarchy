@@ -1,22 +1,34 @@
--- Duo: the first window of the workspace on one side, and every other one a tab
--- on the other. The tabs all have the same box, so going from one to another
+-- Duo: the first window of the workspace on one side, the left one unless told
+-- otherwise, and every other one a tab on the other. The tabs all have the same box, so going from one to another
 -- resizes nothing. layouts.lua keeps the line between the sides, and Collar
 -- draws the tabs.
 
+local paths = require("default.hypr.paths")
 local tabs = require("default.hypr.tabs")
 
 local M = {}
 
 local LEAST_PIXELS = 200
+local SIDE_FILE = paths.state_home .. "/anarchy/duo-main"
+-- Whether the main window is on the right, or below on an upright screen.
+local far = false
 
 -- By workspace: the windows in order, the main one first, and the tab in front.
 local workspaces = {}
+
+-- Answers whether that is another side than before.
+function M.side(side)
+  local before = far
+  far = side == "right"
+  return far ~= before
+end
 
 function M.arrange(count, area, saved)
   if count < 2 then
     return { { x = area.x, y = area.y, w = area.w, h = area.h } }, {}
   end
-  -- On an upright screen the tabs are below.
+  -- On an upright screen the tabs are below. The share is that of the first side,
+  -- whichever window has it.
   local upright = area.h > area.w
   local length = upright and area.h or area.w
   local least = math.min(LEAST_PIXELS / length, 0.4)
@@ -28,6 +40,10 @@ function M.arrange(count, area, saved)
   else
     main = { x = area.x, y = area.y, w = area.w * share, h = area.h }
     tabs = { x = area.x + main.w, y = area.y, w = area.w - main.w, h = area.h }
+  end
+
+  if far then
+    main, tabs = tabs, main
   end
 
   local tiles = { main }
@@ -119,6 +135,9 @@ end
 -- another screen that way.
 function M.beside(index, front, count, direction, upright, other_screens)
   local back, on = upright and "u" or "l", upright and "d" or "r"
+  if far then
+    back, on = on, back
+  end
   local previous, next_one = upright and "l" or "u", upright and "r" or "d"
   if index == 1 then
     return direction == on and front or nil
@@ -173,6 +192,11 @@ function M.left(id)
 end
 
 function M.set_up()
+  local file = io.open(SIDE_FILE, "r")
+  if file then
+    M.side(file:read("l"))
+    file:close()
+  end
   hl.on("window.active", function(window)
     local state, index = duo_of(window)
     if state and index > 1 and state.front ~= window.address then

@@ -2,15 +2,31 @@
 -- bar above the last with its app's name. A click on an edge, an arrow or four fingers bring
 -- another to the front.
 
+local paths = require("default.hypr.paths")
+
 local M = {}
 
 -- Without Collar, which draws the bars, a bare edge is enough.
 local BARE_EDGE = 14
 local NARROWER = 22
 local MOST_EDGES = 3
+local CARDS_FILE = paths.state_home .. "/anarchy/deck-cards"
 local BEHIND_TAG = "anarchy-deck-behind"
 
 local workspaces = {}
+-- How many cards show an edge behind the one in front.
+local shown_edges = MOST_EDGES
+
+function M.cards(count)
+  if not count or count < 0 or count > MOST_EDGES then
+    return false
+  end
+  shown_edges = math.floor(count)
+  for _, state in pairs(workspaces) do
+    state.stacked = nil
+  end
+  return true
+end
 
 -- The windows of a group share one card, known by the first of them.
 local function id_of(window)
@@ -56,7 +72,7 @@ end
 function M.boxes(count, area, edge, gap)
   gap = gap or 0
   edge = edge or BARE_EDGE
-  local edges = math.min(count - 1, MOST_EDGES)
+  local edges = math.min(count - 1, shown_edges)
   local boxes = {}
   for index = 1, count do
     local back = math.min(index - 1, edges)
@@ -83,10 +99,10 @@ local function stack(state)
     for index = #state.cards, 1, -1 do
       local window = "address:" .. (state.windows[state.cards[index]] or "")
       hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
-      local last = MOST_EDGES + 1
+      local last = shown_edges + 1
       for tag, on in pairs({
         [BEHIND_TAG] = index > 1,
-        ["anarchy-deck-last"] = index == last and #state.cards > last,
+        ["anarchy-deck-last"] = index > 1 and index == last and #state.cards > last,
         ["anarchy-deck-covered"] = index > last,
       }) do
         hl.dispatch(hl.dsp.window.tag({ tag = (on and "+" or "-") .. tag, window = window }))
@@ -179,6 +195,11 @@ function M.left(id)
 end
 
 function M.set_up()
+  local file = io.open(CARDS_FILE, "r")
+  if file then
+    M.cards(tonumber(file:read("l") or ""))
+    file:close()
+  end
   hl.layout.register("deck", {
     recalculate = recalculate,
     -- Any message is a reason to lay the windows out again, and nothing more.

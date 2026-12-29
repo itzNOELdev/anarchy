@@ -614,6 +614,27 @@ M.toggle_floating = action(function()
   end
 end, "o.layouts.toggle_floating")
 
+-- From Settings: how many cards Deck shows behind the one in front, and the side
+-- Duo has the main window on, which keeps its size.
+function M.deck_cards(count)
+  local done = deck.cards(count)
+  if done then
+    lay_out_again()
+  end
+  return done
+end
+
+function M.duo_side(side)
+  if duo.side(side) then
+    for _, saved in pairs(sizes) do
+      saved.duo = saved.duo and 1 - saved.duo
+    end
+    save_sizes()
+    lay_out_again()
+  end
+  return true
+end
+
 -- Four fingers: the next card of a Deck, if that is what is shown.
 M.flip = deck.flip
 

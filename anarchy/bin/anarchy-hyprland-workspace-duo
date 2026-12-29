@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# anarchy:summary=Show or set which side the Duo layout has the main window on
+# anarchy:args=[left|right]
+# anarchy:examples=anarchy hyprland workspace duo right
+
+SIDE="${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/duo-main"
+
+if (( $# == 0 )); then
+  [[ $(cat "$SIDE" 2>/dev/null) == "right" ]] && echo right || echo left
+elif [[ $1 == "left" || $1 == "right" ]]; then
+  mkdir -p "${SIDE%/*}" && printf '%s\n' "$1" >"$SIDE" && hyprctl eval "assert(o.layouts.duo_side(\"$1\"))" >/dev/null
+else
+  echo "Usage: anarchy-hyprland-workspace-duo [left|right]" >&2
+  exit 1
+fi
