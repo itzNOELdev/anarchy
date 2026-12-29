@@ -56,6 +56,7 @@ Item {
 
   Editor { id: editor }
   Snap {}
+  Offer { shell: root.shell }
 
   Variants {
     model: Quickshell.screens.filter(function(screen) { return root.shown && screen.name === root.screenName })

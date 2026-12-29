@@ -6,6 +6,7 @@
 -- layouts.lua tells of a drag with Super held, and Collar of one by the titlebar.
 
 local canvas = require("default.hypr.canvas")
+local paths = require("default.hypr.paths")
 local zones = require("default.hypr.zones")
 
 local M = {}
@@ -22,6 +23,12 @@ local REFUSED_MS = 120
 -- The size a snapped window had, where it was, and the share of the screen it
 -- has, on the window itself so that it outlives a reload.
 local TAG = "anarchy-snap-"
+local FLOATED_TAG = "anarchy-mode-floated"
+local OFFER_FILE = paths.state_home .. "/anarchy/snap-offer"
+-- How long after a window was snapped it is where it will be, and how many others
+-- are offered for the space left.
+local SETTLED_MS = 160
+local MOST_OFFERED = 9
 
 -- The arrangements on the island. Your own sets of areas for Zones come after.
 local ARRANGEMENTS = {
@@ -42,6 +49,8 @@ local DROP, OPENS, CLOSES = 20, 36, 40
 -- Whether a workspace floats: workspace-modes.lua knows.
 local floats = function() return false end
 local drag
+local offering = true
+local offer
 
 local function plugin(name)
   local collar = hl.plugin and hl.plugin.hyprbars
@@ -294,7 +303,7 @@ local function look(now)
   if now.open and not share then
     share, card, part = M.on_island(now.island, point)
   end
-  now.share = share
+  now.share, now.card = share, card and now.island.cards[card]
   local cell = share and M.cell(share, monitor)
   local said = table.concat({
     now.open and "open" or "closed", (card or 0) .. ":" .. (part or 0),
@@ -339,6 +348,154 @@ local function follow(now)
   hl.timer(function() follow(now) end, { type = "oneshot", timeout = CHECK_MS })
 end
 
+-- What a place is one of: the two halves, or the four quarters.
+function M.parts(share)
+  if share.w < .999 and share.h < .999 then
+    return {
+      { x = 0, y = 0, w = .5, h = .5 }, { x = .5, y = 0, w = .5, h = .5 },
+      { x = 0, y = .5, w = .5, h = .5 }, { x = .5, y = .5, w = .5, h = .5 },
+    }
+  elseif share.w < .999 then
+    return { { x = 0, y = 0, w = .5, h = 1 }, { x = .5, y = 0, w = .5, h = 1 } }
+  end
+  return { { x = 0, y = 0, w = 1, h = .5 }, { x = 0, y = .5, w = 1, h = .5 } }
+end
+
+-- Of those, the first that none of the places taken reaches into.
+function M.free(parts, taken)
+  for _, part in ipairs(parts) do
+    local clear = true
+    for _, other in ipairs(taken) do
+      local across = math.min(part.x + part.w, other.x + other.w) - math.max(part.x, other.x)
+      local down = math.min(part.y + part.h, other.y + other.h) - math.max(part.y, other.y)
+      clear = clear and not (across > .01 and down > .01)
+    end
+    if clear then
+      return part
+    end
+  end
+end
+
+local function withdraw()
+  if not offer then
+    return
+  end
+  if offer.box then
+    tell("offered")
+  end
+  if offer.typing then
+    offer.typing:remove()
+  end
+  offer = nil
+end
+
+local function has_tag(window, wanted)
+  for _, tag in ipairs(window.tags or {}) do
+    if tag == wanted then
+      return true
+    end
+  end
+end
+
+M.withdraw = withdraw
+
+-- Offers the windows that have no place for the next space left. A key or a click
+-- anywhere else ends it, and does what it always does.
+local function offer_next(now)
+  if offer ~= now then
+    return
+  end
+  local workspace = hl.get_active_workspace()
+  if not workspace or workspace.id ~= now.workspace or not takes(workspace) then
+    return withdraw()
+  end
+  local taken, others = {}, {}
+  for _, window in ipairs(hl.get_workspace_windows(tostring(workspace.id))) do
+    if window.mapped and window.floating and not window.pinned and not window.hidden then
+      if (window.fullscreen or 0) ~= 0 then
+        return withdraw()
+      end
+      local share = in_place(window)
+      if share then
+        table.insert(taken, share)
+      elseif has_tag(window, FLOATED_TAG) then
+        table.insert(others, window)
+      end
+    end
+  end
+  local part = M.free(now.parts, taken)
+  if not part or #others == 0 then
+    return withdraw()
+  end
+  local function used(window)
+    local id = window.focus_history_id or -1
+    return id < 0 and math.huge or id
+  end
+  table.sort(others, function(a, b)
+    if used(a) ~= used(b) then
+      return used(a) < used(b)
+    end
+    return a.address < b.address
+  end)
+  now.list = {}
+  local names = {}
+  for index = 1, math.min(#others, MOST_OFFERED) do
+    now.list[index] = others[index].address
+    names[index] = others[index].address:gsub("^0x", "")
+  end
+  local monitor = workspace.monitor
+  now.part, now.box = part, M.cell(part, monitor)
+  now.typing = now.typing or hl.on("input.keyboard.key", withdraw)
+  tell("offer", monitor.name, string.format("%d:%d:%d:%d", now.box.x - monitor.x, now.box.y - monitor.y, now.box.w, now.box.h), table.concat(names, ";"))
+end
+
+local function offer_after(now)
+  offer = now
+  hl.timer(function() offer_next(now) end, { type = "oneshot", timeout = SETTLED_MS })
+end
+
+-- Said by the shell for the one that was clicked.
+function M.choose(index)
+  local now = offer
+  local window = now and now.list and window_at(now.list[index] or "")
+  if not window then
+    return withdraw()
+  end
+  M.place(window, now.part)
+  local at = "address:" .. window.address
+  hl.dispatch(hl.dsp.focus({ window = at }))
+  hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = at }))
+  tell("offered")
+  now.list, now.box = nil, nil
+  offer_after(now)
+end
+
+function M.offers(choice)
+  offering = choice ~= "off"
+  if not offering then
+    withdraw()
+  end
+  return true
+end
+
+local watching = false
+
+local function watch()
+  if watching then
+    return
+  end
+  watching = true
+  hl.bind("mouse:272", function()
+    local box, point = offer and offer.box, hl.get_cursor_pos()
+    if box and not (point.x >= box.x and point.x < box.x + box.w and point.y >= box.y and point.y < box.y + box.h) then
+      withdraw()
+    end
+  end, { non_consuming = true, ignore_mods = true })
+  for _, event in ipairs({ "window.open", "window.close", "window.fullscreen", "workspace.active", "workspace.special_active" }) do
+    hl.on(event, withdraw)
+  end
+end
+
 -- With Super held, a press alone may be only a click.
 function M.pressed()
   local workspace = hl.get_active_workspace()
@@ -350,6 +507,7 @@ end
 
 -- By the titlebar, the pointer has already moved.
 function M.dragged()
+  withdraw()
   local now = {}
   drag = lift(now) and now or nil
   if drag then
@@ -361,6 +519,7 @@ function M.dropped()
   local ended = drag
   drag = nil
   if not ended or not ended.address then
+    canvas.changed()
     return
   end
   -- The pointer can have gone on since the last look.
@@ -371,6 +530,10 @@ function M.dropped()
   local window = window_at(ended.address)
   if window and ended.share then
     M.place(window, ended.share, ended.own)
+    if offering and (ended.share.w < .999 or ended.share.h < .999) then
+      watch()
+      offer_after({ workspace = window.workspace.id, parts = ended.card and ended.card.shares or M.parts(ended.share) })
+    end
   end
 end
 
@@ -443,6 +606,11 @@ end
 
 function M.set_up(check)
   floats = check
+  local file = io.open(OFFER_FILE, "r")
+  if file then
+    M.offers(file:read("l"))
+    file:close()
+  end
   o.snap = M
 end
 

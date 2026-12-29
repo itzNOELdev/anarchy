@@ -779,6 +779,9 @@ is(snap.step(snap.step(corner, "u"), "u"), "0 0 1 1", "up from the top half")
 local island = { cards = { { x = 100, y = 0, w = 88, h = 55, shares = { { x = 0, y = 0, w = .5, h = 1 }, { x = .5, y = 0, w = .5, h = 1 } } } } }
 is(snap.on_island(island, { x = 192, y = 20 }), "0.5 0 0.5 1", "just past a card")
 is(snap.on_island(island, { x = 220, y = 20 }), "none", "well past it")
+is(snap.free(snap.parts(left), { left }), "0.5 0 0.5 1", "the space beside the left half")
+is(snap.free(snap.parts(corner), { corner, { x = .5, y = 0, w = .5, h = 1 } }), "0 0.5 0.5 0.5", "the space under a corner")
+is(snap.free(snap.parts(left), { left, { x = .5, y = .5, w = .5, h = .5 } }), "none", "a half that is partly taken")
 '; then
   fail "windows snap to the part of the screen they are dragged to"
 fi

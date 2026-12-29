@@ -13,14 +13,19 @@ function slots(count, width, height) {
   if (count === 7) return [slot(0, 0, 440), slot(-430, -235, 280), slot(430, -235, 280), slot(-430, 0, 280), slot(430, 0, 280),
     slot(-430, 235, 280), slot(430, 235, 280)]
 
+  // One alone needn't fill the screen.
+  return grid(count, width, height, 760 * size)
+}
+
+function grid(count, width, height, most) {
+  var cx = width / 2, cy = height / 2
   var best = { w: 0, columns: 1, rows: 1 }
   for (var columns = 1; columns <= count; columns++) {
     var rows = Math.ceil(count / columns)
     var w = Math.min(width * 0.94 / columns, height * 0.9 / rows * 1.6)
     if (w > best.w) best = { w: w, columns: columns, rows: rows }
   }
-  // One alone needn't fill the screen.
-  var cell = Math.min(best.w, 760 * size)
+  var cell = Math.min(best.w, most)
   var result = []
   for (var i = 0; i < count; i++) {
     var row = Math.floor(i / best.columns)
