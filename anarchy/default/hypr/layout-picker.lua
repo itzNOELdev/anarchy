@@ -116,8 +116,7 @@ local function begin()
     defined = true
     hl.define_submap(SUBMAP, function()
       views.bind("layouts")
-      -- Anything else typed meanwhile isn't meant for the window behind.
-      hl.bind("catchall", function() end, { ignore_mods = true })
+      views.keep_the_rest()
     end)
   end
   hl.dispatch(hl.dsp.submap(SUBMAP))

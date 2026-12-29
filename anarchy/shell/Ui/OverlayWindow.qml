@@ -16,6 +16,10 @@ PanelWindow {
   property int shownLayer: WlrLayer.Overlay
   property int shownKeyboardFocus: WlrKeyboardFocus.Exclusive
 
+  // How much is seen of the content until then. Qt prepares nothing at 0, so one
+  // with much to draw sets a little that can't be seen, not to be late with it.
+  property real unrevealedOpacity: 0
+
   property bool remapping: false
   property bool closeRecoveryAttempted: false
   property bool focusConfirmed: false
@@ -181,6 +185,6 @@ PanelWindow {
   Binding {
     target: window.contentItem
     property: "opacity"
-    value: window.contentRevealed ? 1 : 0
+    value: window.contentRevealed ? 1 : window.unrevealedOpacity
   }
 }

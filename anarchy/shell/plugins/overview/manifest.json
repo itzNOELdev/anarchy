@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "anarchy.overview",
+  "name": "Overview",
+  "version": "1.0.0",
+  "author": "Anarchy",
+  "description": "Every workspace at once, with its layout and its windows",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Overview.qml"
+  }
+}

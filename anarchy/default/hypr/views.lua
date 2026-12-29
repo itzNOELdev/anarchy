@@ -1,6 +1,7 @@
 -- Keys that work only while something is shown over the windows: Alt + Tab's
--- windows ("switcher"), the layouts to choose from ("layouts"), the whole of an
--- Atlas or a Canvas ("overview") and the region a screenshot takes ("region").
+-- windows ("switcher"), every workspace ("workspaces"), the layouts to choose from
+-- ("layouts"), the whole of an Atlas or a Canvas ("overview") and the region a
+-- screenshot takes ("region").
 -- What shows one says when, and never which keys: those are in
 -- bindings/views.lua, and anyone's to change.
 local M = {}
@@ -100,6 +101,16 @@ function M.held(session_of, finish)
       end
     end, options(true))
   end
+end
+
+-- Anything else typed in a view isn't meant for the window behind it. The mouse
+-- goes on to the shell, which "catchall" would keep from it as well. Answers with
+-- that bind, for a view that is typed into itself.
+function M.keep_the_rest()
+  for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274", "mouse_up", "mouse_down", "mouse_left", "mouse_right" }) do
+    hl.bind(button, function() end, { ignore_mods = true, non_consuming = true })
+  end
+  return hl.bind("catchall", function() end, { ignore_mods = true })
 end
 
 return M

@@ -10,6 +10,8 @@ hl.layer_rule({ match = { namespace = "^(anarchy-keyboard-panel|anarchy-dock|ana
 
 -- The windows Alt + Tab scatters leave from where they are and land there again.
 hl.layer_rule({ match = { namespace = "anarchy-scatter" }, no_anim = true, animation = "none" })
+-- The overview of the workspaces begins and ends as the desktop itself.
+hl.layer_rule({ match = { namespace = "anarchy-overview" }, no_anim = true, animation = "none" })
 hl.layer_rule({ match = { namespace = "^anarchy-(zones|snap)$" }, no_anim = true, animation = "none" })
 
 -- Overlays fade in and out, never slide. They unmap the moment they close, so

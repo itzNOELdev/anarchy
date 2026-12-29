@@ -50,6 +50,24 @@ for _, held in ipairs({ "SUPER + ", "" }) do
 end
 o.bind_in("layouts", "L", layouts.step(1), { repeating = true })
 
+-- Every workspace at once. It stays until one is chosen.
+local workspaces = o.overview
+
+o.bind("SUPER + D", "Overview of the workspaces", workspaces.toggle)
+
+for _, held in ipairs({ "", "SUPER + " }) do
+  for key, direction in pairs(ARROWS) do
+    o.bind_in("workspaces", held .. key, function() workspaces.move(direction) end, { repeating = true })
+  end
+  for number = 1, 10 do
+    o.bind_in("workspaces", held .. "code:" .. (number + 9), function() workspaces.go_to(number) end)
+  end
+end
+o.bind_in("workspaces", "PRIOR", function() workspaces.turn_page(-1) end, { repeating = true })
+o.bind_in("workspaces", "NEXT", function() workspaces.turn_page(1) end, { repeating = true })
+o.bind_in("workspaces", "RETURN", workspaces.finish)
+o.bind_in("workspaces", "ESCAPE", workspaces.cancel)
+
 -- The whole of an Atlas or a Canvas, from Super + Z.
 local overview = require("default.hypr.camera")
 

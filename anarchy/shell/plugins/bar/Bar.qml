@@ -2225,7 +2225,13 @@ Item {
     color: "transparent"
     surfaceFormat.opaque: false
     WlrLayershell.namespace: "anarchy-bar"
-    WlrLayershell.layer: WlrLayer.Top
+    // The overview shows the bar over a fullscreen window as well.
+    readonly property var overview: root.shell ? root.shell.firstPartyServiceFor("anarchy.overview") : null
+    readonly property bool raised: !!overview && !!screen && overview.raisedOn === screen.name
+    WlrLayershell.layer: raised ? WlrLayer.Overlay : WlrLayer.Top
+    // Set by Hyprland and not by drawing anything, which a bar out of sight under
+    // that window isn't asked to do.
+    HyprlandWindow.opacity: raised ? overview.raisedOpacity : 1
 
     // Only drop input while fullscreen covers the screen. A special workspace
     // exposes the bar above the normal workspace beneath it.
@@ -2253,7 +2259,7 @@ Item {
     // above whenever a window on any other workspace leaves fullscreen, or
     // the layer remaps. The invisible strip would then take the clicks meant
     // for the top of the fullscreen window.
-    mask: underFullscreen && !dragActive ? noInputRegion : null
+    mask: underFullscreen && !raised && !dragActive ? noInputRegion : null
 
     Region {
       id: noInputRegion

@@ -15,11 +15,12 @@ hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(h
 hl.gesture({ fingers = 3, direction = "up", action = "special", workspace_name = "qconsole" })
 hl.gesture({ fingers = 3, direction = "down", action = function() hl.dispatch(hl.dsp.global("anarchy:menu.root")) end })
 
--- Four fingers take the active window along to the neighbouring workspace, and
--- on a Deck go through its cards.
-hl.gesture({ fingers = 4, direction = "left", action = function() if not o.layouts.flip("r") then hl.dispatch(hl.dsp.window.move({ workspace = "r-1" })) end end })
-hl.gesture({ fingers = 4, direction = "right", action = function() if not o.layouts.flip("l") then hl.dispatch(hl.dsp.window.move({ workspace = "r+1" })) end end })
+-- Four fingers take the active window along to the neighbouring workspace, on a
+-- Deck go through its cards, and in the overview turn its pages.
+hl.gesture({ fingers = 4, direction = "left", action = function() if not o.overview.swipe(1) and not o.layouts.flip("r") then hl.dispatch(hl.dsp.window.move({ workspace = "r-1" })) end end })
+hl.gesture({ fingers = 4, direction = "right", action = function() if not o.overview.swipe(-1) and not o.layouts.flip("l") then hl.dispatch(hl.dsp.window.move({ workspace = "r+1" })) end end })
 hl.gesture({ fingers = 4, direction = "down", action = "fullscreen" })
+hl.gesture({ fingers = 4, direction = "up", action = function() o.overview.toggle() end })
 
 -- These layouts are driven from the touchpad, so none of the swipes above apply
 -- on them. There, three fingers move the camera and pinch to zoom it, and four

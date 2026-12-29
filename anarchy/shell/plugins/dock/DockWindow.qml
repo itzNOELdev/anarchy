@@ -63,7 +63,7 @@ PanelWindow {
   readonly property bool opaque: !!dock && dock.background === "opaque"
   readonly property bool shelved: glassy || opaque
   readonly property bool present: !!dock && dock.visibility !== "off" && (floating || !!workspace)
-  readonly property bool shown: present && fullscreenMode < 2
+  readonly property bool shown: present && (fullscreenMode < 2 || raised)
   // A hidden dock waits off screen until the pointer reaches its edge, and
   // stays while the pointer, a menu, or a drag still needs it. As it comes, the
   // dock stays out on an empty workspace, where it is the way to start
@@ -527,7 +527,13 @@ PanelWindow {
 
   color: "transparent"
   WlrLayershell.namespace: "anarchy-dock"
-  WlrLayershell.layer: WlrLayer.Top
+  // The overview shows the dock over a fullscreen window as well.
+  readonly property var overview: dock && dock.shell ? dock.shell.firstPartyServiceFor("anarchy.overview") : null
+  readonly property bool raised: !!overview && !!screen && overview.raisedOn === screen.name
+  WlrLayershell.layer: raised ? WlrLayer.Overlay : WlrLayer.Top
+  // Set by Hyprland and not by drawing anything, which a dock out of sight under
+  // that window isn't asked to do.
+  HyprlandWindow.opacity: raised ? overview.raisedOpacity : 1
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
   // Kept clear of the bar's reserved edge. Only a dock that is always out
   // reserves its own; the others stand over the windows.
