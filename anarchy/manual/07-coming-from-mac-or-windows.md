@@ -20,7 +20,7 @@ The one persistent piece of UI is [the top bar](09-the-top-bar.md), which covers
 
 The biggest mindset shift: you don't drag windows around or snap them to screen halves. Open a window and it takes the whole screen. Open a second and they split it. You never fish a window out from under another one, because windows don't overlap.
 
-When you genuinely need a floating window, `Super + T` toggles the active one out of the tiling (and back). But give the tiling a real chance first. It's the heart of the whole thing. [Windows & workspaces](08-navigation.md) walks you through it.
+When you genuinely need a floating window, `Super + T` toggles the active one out of the tiling (and back). And if you'd rather have a desktop that works the way you're used to, with windows that snap to halves and corners, there are [floating workspaces](08-navigation.md#floating-workspaces). But give the tiling a real chance first. It's the heart of the whole thing. [Windows & workspaces](08-navigation.md) walks you through it.
 
 Workspaces will feel familiar: they're macOS Spaces or Windows virtual desktops, except you'll actually use them, because `Super + 1/2/3/4` jumps straight to one and `Super + Shift + 1/2/3/4` sends the active window there. No animation delay, just instant jumps.
 

@@ -43,7 +43,7 @@ The first window fills the screen, the second takes half of it, and each one aft
 
 ## Floating
 
-Windows overlap, with a titlebar to drag them by and buttons to minimize, maximize, tile and close. [Floating workspaces](08-navigation.md#floating-workspaces) has the details.
+Windows overlap, with a titlebar to drag them by and buttons to minimize, maximize and close. Drag one to an edge of the screen and it snaps to that half. [Floating workspaces](08-navigation.md#floating-workspaces) has the details.
 
 ## Scrolling
 

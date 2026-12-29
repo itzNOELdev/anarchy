@@ -57,14 +57,14 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 | `Super + W` or `Super + Q` | Close window |
 | `Ctrl + Alt + Del` | Close all windows |
 | `Super + M` | Minimize window to the dock |
-| `Super + T` | Toggle window between tiling/floating |
+| `Super + T` | Toggle window between tiling/floating, or snap it to a half and back on a floating workspace |
 | `Super + J` | Turn a split or Scrolling the other way, or swap with the center window in Orbit and the main one in Duo |
 | `Super + O` | Toggle popping window into sticky'n'floating |
 | `Super + F` | Go full screen |
 | `Super + Alt + F` | Go full width |
 | `Super + Ctrl + F` | Go full screen inside window |
 | `Super + Arrow` | Move focus to window in direction of arrow, crossing to the monitor on that side at the screen's edge |
-| `Super + Shift + Arrow` | Swap window with another in direction of arrow, including one on the monitor on that side |
+| `Super + Shift + Arrow` | Swap window with another in direction of arrow, including one on the monitor on that side, or snap it to that side on a floating workspace |
 | `Super + Left Mouse` | Drag window around |
 | `Super + Right Mouse` | Resize window |
 | `Alt + Tab` | Go back to the last window you used. Keep `Alt` held to see them all, and let go on the one you want |

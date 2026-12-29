@@ -16,7 +16,7 @@ You can then hit `Super + J` to stack them on top of each other instead of side 
 
 Hit `Super + J` again to return them to their side-by-side positions. Then try `Super + Shift + Arrow Right` while in the browser to swap the windows.
 
-Now try `Super + Shift + T` to start the Activity Monitor. That will appear as a floating window, with a titlebar to drag it by and buttons to minimize, maximize, tile, and close it. Every floating window gets one, wherever it is. You can tile it using its tile button or `Super + T` (and hit that again to make it floating again, since a tiled window has no titlebar). Now press `Super + Shift + F` to open the file manager. You'll have a neat four-way setup:
+Now try `Super + Shift + T` to start the Activity Monitor. That will appear as a floating window, with a titlebar to drag it by and buttons to minimize, maximize, and close it. Every floating window gets one, wherever it is. You can tile it using its tile button or `Super + T` (and hit that again to make it floating again, since a tiled window has no titlebar). Now press `Super + Shift + F` to open the file manager. You'll have a neat four-way setup:
 
 ![Four tiled windows: browser, terminal, activity monitor, and file manager](images/navigation-fourway-tiling.webp)
 
@@ -100,14 +100,23 @@ _Windows > Workspaces_ in Settings sets how your workspaces look. Everything the
 
 ### Floating workspaces
 
-A floating workspace works like a traditional desktop: windows overlap, and you move and size them yourself. Each window gets a titlebar in your theme's colors, with buttons to minimize, maximize, tile, and close.
+A floating workspace works like a traditional desktop: windows overlap, and you move and size them yourself. Each window gets a titlebar in your theme's colors, with buttons to minimize, maximize, and close.
 
-![A floating workspace with overlapping windows, each with a titlebar and minimize, maximize, tile, and close buttons](images/navigation-floating-workspace.webp)
+![A floating workspace with overlapping windows, each with a titlebar and minimize, maximize, and close buttons](images/navigation-floating-workspace.webp)
 
 - Click a window to bring it forward.
 - Resize it from any edge or corner.
 - Double-click a titlebar to maximize the window while keeping the top bar in view, and again to get its old size back.
 - `Super + M` minimizes the focused window too. A minimized window waits in the dock; click its app to bring it back.
+
+Windows snap into place when you drag them by the titlebar, or with `Super` held:
+
+- To the left, right, top or bottom edge for that half of the screen, and to a corner for a quarter.
+- To the small bar at the top of the screen, which opens into arrangements: halves, thirds, quarters and more. Drop the window on the part it should have. Sets of areas you made for [Zones](06-window-layouts.md#zones) are there too.
+
+![A window dragged onto the arrangements at the top of the screen, with the part it will take lit up](images/navigation-floating-snap.webp)
+
+Drag a snapped window away and it has its old size back. From the keyboard, `Super + Shift + Arrow` snaps to a side, a second arrow makes it a corner, and `Super + T` snaps a window to the nearest half or sets it loose again.
 
 Chromium-based browsers get the same titlebar, because Anarchy sets them to use the system title bar. A browser you've switched back to its own frame skips the titlebar and uses its own header instead; `Super + Alt + F` maximizes it, and `Super + M` minimizes it.
 
