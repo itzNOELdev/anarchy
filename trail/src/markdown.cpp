@@ -92,6 +92,14 @@ QString inlineHtml(const QString &text) {
                 continue;
             }
         }
+        if (c == '!') {
+            static const QRegularExpression picture(R"(\G!\[([^\]]*)\]\(([^)\s]+)\))");
+            if (const auto match = picture.match(text, i); match.hasMatch()) {
+                html += "<img src=\"" + match.captured(2).toHtmlEscaped() + "\">";
+                i = match.capturedEnd();
+                continue;
+            }
+        }
         if (c == '[') {
             if (const auto match = link.match(text, i); match.hasMatch()) {
                 const QString target = match.captured(2).isEmpty() ? match.captured(3) : match.captured(2);

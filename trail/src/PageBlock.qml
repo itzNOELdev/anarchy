@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import Trail
 
 // One block of the page: a heading, a paragraph, a table. The space above it
 // is part of it, so a jump to a heading leaves room over the words.
@@ -158,7 +159,6 @@ Item {
             readonly property real shown: Math.min(width, natural.width)
             implicitHeight: natural.width > 0 ? Math.round(shown * natural.height / natural.width) : missing.implicitHeight
 
-            // An AnimatedImage keeps every frame, so only what moves gets one.
             Loader {
                 width: parent.shown
                 height: parent.height
@@ -167,18 +167,20 @@ Item {
             Component {
                 id: still
                 Image {
-                    source: root.block.path
+                    source: pictures.base + root.block.source
                     asynchronous: true
                     mipmap: true
+                    // The old colors stay until the new ones are ready.
+                    retainWhileLoading: true
                     Accessible.role: Accessible.Graphic
                     Accessible.name: root.block.alt
                 }
             }
             Component {
                 id: moving
-                AnimatedImage {
-                    source: root.block.path
-                    cache: false
+                MovingPicture {
+                    provider: pictures
+                    source: root.block.source
                     Accessible.role: Accessible.Graphic
                     Accessible.name: root.block.alt
                 }

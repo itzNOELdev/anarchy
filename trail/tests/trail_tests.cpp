@@ -14,6 +14,7 @@
 
 #include "backend.h"
 #include "markdown.h"
+#include "pictures.h"
 #include "scroller.h"
 #include "sidebuttons.h"
 #include "theme.h"
@@ -179,6 +180,7 @@ private slots:
     void initTestCase() {
         QQuickStyle::setStyle("Material");
         qmlRegisterType<Scroller>("Trail", 1, 0, "Scroller");
+        qmlRegisterType<MovingPicture>("Trail", 1, 0, "MovingPicture");
     }
 
     void inlineMarkdown_data() {
@@ -191,6 +193,7 @@ private slots:
         QTest::newRow("link with parentheses")
             << "[vi](<https://e.org/T_(x)>)" << "<a href=\"https://e.org/T_(x)\">vi</a>";
         QTest::newRow("menu path") << "_Setup > Config > [file]_" << "<i>Setup &gt; Config &gt; [file]</i>";
+        QTest::newRow("picture") << "a ![b](c.svg)!" << "a <img src=\"c.svg\">!";
         QTest::newRow("unclosed") << "a ` b [c] **d" << "a ` b [c] **d";
     }
     void inlineMarkdown() {
@@ -220,7 +223,13 @@ private slots:
     // every link and picture in it leads somewhere.
     void theManualIsWhole() {
         const QString folder = QFileInfo(QFINDTESTDATA("../../anarchy/manual/README.md")).absolutePath();
-        const QStringList files = QDir(folder).entryList({"[0-9]*.md"});
+        // In the order of the contents, which isn't that of the names.
+        QStringList files;
+        QFile contents(folder + "/README.md");
+        QVERIFY(contents.open(QIODevice::ReadOnly));
+        static const QRegularExpression listed(R"(\]\(([0-9][^)]*\.md)\))");
+        for (const auto &match : listed.globalMatch(QString::fromUtf8(contents.readAll())))
+            files << match.captured(1);
         QVERIFY(!files.isEmpty());
         QHash<QString, QStringList> anchors;
         QStringList problems;
@@ -231,9 +240,11 @@ private slots:
                 anchors[file] << entry.toMap().value("anchor").toString();
         }
         Backend backend(folder);
-        if (backend.chapters().size() != files.size())
-            problems << QString("%1 chapters, but README.md lists %2").arg(files.size()).arg(backend.chapters().size());
-        static const QRegularExpression link("<a href=\"([^\"]*)\">");
+        for (const QString &file : QDir(folder).entryList({"[0-9]*.md"}))
+            if (!files.contains(file))
+                problems << file + " is not in README.md";
+        QCOMPARE(backend.chapters().size(), files.size());
+        static const QRegularExpression link("<(?:a href|img src)=\"([^\"]*)\">");
         for (int i = 0; i < backend.chapters().size(); ++i) {
             backend.show(i);
             for (const QVariant &entry : backend.page()) {
@@ -291,6 +302,42 @@ private slots:
         QVERIFY(backend.results().isEmpty());
 
         QVERIFY(Backend(dir.path() + "/nowhere").error().contains("nowhere"));
+    }
+
+    // A picture taken in one theme comes out in another, light from dark too.
+    void picturesFollowTheTheme() {
+        QTemporaryDir current, manual;
+        QVERIFY(QDir(current.path()).mkpath("theme") && QDir(manual.path()).mkpath("images"));
+        const QByteArray taken = "background = \"#101020\"\nforeground = \"#c0c0e0\"\nred = \"#f04040\"\n"
+                                 "green = \"#40f040\"\nblue = \"#4040f0\"\nyellow = \"#f0f040\"\n";
+        write(manual.path() + "/images/palette.toml", "own_colors = [\n  \"own.png\",\n]\n" + taken);
+        write(current.path() + "/theme/colors.toml",
+              "background = \"#f0f0e0\"\nforeground = \"#202010\"\nred = \"#a00000\"\ngreen = \"#00a000\"\n"
+              "blue = \"#0000a0\"\nyellow = \"#a0a000\"\n");
+        QImage picture(3, 1, QImage::Format_ARGB32);
+        picture.setPixelColor(0, 0, "#101020");
+        picture.setPixelColor(1, 0, "#686880"); // the edge of a letter, half way
+        picture.setPixelColor(2, 0, "#c0c0e0");
+        QVERIFY(picture.save(manual.path() + "/images/a.png") && picture.save(manual.path() + "/images/own.png"));
+
+        Theme theme(current.path());
+        Pictures pictures(&theme, manual.path());
+        auto shown = [&](const char *name) { return pictures.requestImage(QString("1/images/%1").arg(name), nullptr, {}); };
+        const QImage light = shown("a.png");
+        auto near = [](QColor a, QColor b) {
+            return qAbs(a.red() - b.red()) + qAbs(a.green() - b.green()) + qAbs(a.blue() - b.blue()) < 40;
+        };
+        QVERIFY2(near(light.pixelColor(0, 0), "#f0f0e0"), qPrintable(light.pixelColor(0, 0).name()));
+        QVERIFY2(near(light.pixelColor(2, 0), "#202010"), qPrintable(light.pixelColor(2, 0).name()));
+        const int edge = light.pixelColor(1, 0).lightness();
+        QVERIFY2(edge > 80 && edge < 190, qPrintable(light.pixelColor(1, 0).name()));
+        QCOMPARE(shown("own.png").pixelColor(0, 0), QColor("#101020"));
+
+        // The theme they were taken in shows them untouched, once it is chosen.
+        const QString before = pictures.base();
+        write(current.path() + "/theme/colors.toml", taken);
+        QTRY_VERIFY(pictures.base() != before);
+        QCOMPARE(shown("a.png").pixelColor(1, 0), QColor("#686880"));
     }
 
     void themeFallsBack() {
@@ -415,6 +462,9 @@ private slots:
         });
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("backend", &backend);
+        auto *pictures = new Pictures(&theme, manual.path());
+        engine.addImageProvider("manual", pictures);
+        engine.rootContext()->setContextProperty("pictures", pictures);
         engine.load(QUrl("qrc:/Main.qml"));
         QVERIFY(!engine.rootObjects().isEmpty());
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());

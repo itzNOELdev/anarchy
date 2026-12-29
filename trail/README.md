@@ -32,6 +32,8 @@ anarchy manual screen recording    # anything else is searched for
 
 Trail shows the Markdown in `$ANARCHY_PATH/manual`. Its `README.md` is the table of contents: a chapter shows up once it has a line there. `bin/test` fails when a chapter is missing from it, or when a link or picture in the manual leads nowhere.
 
+Pictures follow the theme too. They're taken in the colors listed in the manual's `images/palette.toml`, and Trail turns those into the current theme's as it loads them. A picture named under `own_colors` there keeps its own. SVG symbols go through the same step, and can stand between words or in a table.
+
 ## Building
 
 `bin/build` builds it and `bin/test` runs the tests, with the packages in `packaging/build-requires`. It is written in C++ and Qt Quick, like Den and Stash.

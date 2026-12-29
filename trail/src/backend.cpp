@@ -104,7 +104,6 @@ void Backend::read(const QString &file, const QString &title, const QString &sec
             // picture has loaded and a jump to a heading below it lands.
             const QString path = m_directory + "/" + block.value("source").toString();
             QImageReader image(path);
-            block["path"] = QUrl::fromLocalFile(path);
             block["size"] = image.size();
             block["animated"] = image.supportsAnimation() && image.imageCount() > 1;
         } else {

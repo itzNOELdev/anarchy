@@ -14,8 +14,8 @@
 //   table    header and rows of html cells, and each column's "longest" cell
 //            and "word", in characters, to share the width out by
 //   rule
-// The html uses only <b>, <i>, <code> and <a href>, which the window colors
-// from the theme.
+// The html uses only <b>, <i>, <code>, <a href> and <img src>, which the
+// window colors from the theme.
 namespace Markdown {
 
 QVariantList blocks(const QString &markdown);

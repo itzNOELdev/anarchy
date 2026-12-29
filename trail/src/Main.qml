@@ -55,6 +55,9 @@ ApplicationWindow {
         return theme.reduceMotion ? 0 : ms
     }
 
+    // How large a picture between words is.
+    readonly property int symbol: Math.round(textSize * 1.5)
+
     // Colors the html the backend makes, so a theme switch recolors the page.
     function styled(html) {
         if (marked.length > 0) {
@@ -66,6 +69,7 @@ ApplicationWindow {
         }
         return html.replace(/<code>/g, "<font color=\"" + theme.colors.green + "\">").replace(/<\/code>/g, "</font>")
             .replace(/(<a [^>]*>)/g, "$1<font color=\"" + theme.accent + "\">").replace(/<\/a>/g, "</font></a>")
+            .replace(/<img src="/g, "<img align=\"middle\" width=\"" + symbol + "\" height=\"" + symbol + "\" src=\"" + pictures.base)
             .replace(/<mark>/g, "<b><font color=\"" + theme.accent + "\">").replace(/<\/mark>/g, "</font></b>")
     }
 

@@ -16,6 +16,7 @@
 #include <cstdio>
 
 #include "backend.h"
+#include "pictures.h"
 #include "scroller.h"
 #include "sidebuttons.h"
 #include "theme.h"
@@ -84,9 +85,13 @@ int main(int argc, char *argv[]) {
 
     Theme theme;
     Backend backend;
+    auto *pictures = new Pictures(&theme, Backend::defaultDirectory()); // the engine's once it is added
 
     qmlRegisterType<Scroller>("Trail", 1, 0, "Scroller");
+    qmlRegisterType<MovingPicture>("Trail", 1, 0, "MovingPicture");
     QQmlApplicationEngine engine;
+    engine.addImageProvider("manual", pictures);
+    engine.rootContext()->setContextProperty("pictures", pictures);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
     engine.load(QUrl("qrc:/Main.qml"));
