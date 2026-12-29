@@ -63,6 +63,7 @@
 #define GLYPH_CANVAS 0xf2054
 #define GLYPH_DECK 0xf2056
 #define GLYPH_DUO 0xf2058
+#define GLYPH_ZONES 0xf205a
 
 static struct wl_display *display;
 static struct wl_compositor *compositor;
@@ -387,6 +388,8 @@ static uint32_t mode_glyph(int id) {
     return GLYPH_DECK;
   if (strcmp(mode, "duo") == 0)
     return GLYPH_DUO;
+  if (strcmp(mode, "zones") == 0)
+    return GLYPH_ZONES;
   return GLYPH_DWINDLE;
 }
 
