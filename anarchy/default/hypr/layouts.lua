@@ -618,11 +618,12 @@ M.toggle_floating = action(function()
   end
 end, "o.layouts.toggle_floating")
 
--- Logging out closes every window, which is not putting them away: Atlas and Canvas
--- have them back where they were afterwards.
+-- Logging out closes every window, which is not putting them away: Atlas, Canvas and
+-- Zones have them back where they were afterwards.
 function M.leave()
   atlas.leave()
   canvas.hold()
+  zones.leave()
 end
 
 -- From Settings: how many cards Deck shows behind the one in front, and the side

@@ -760,6 +760,32 @@ end
 LUA
 pass "duo's arrows reach every window, and its tabs share a box"
 
+mkdir -p "$home_dir/.local/state/anarchy"
+printf 'an older session\nwindow\t1\tstudio\t3\tshared\t0\tnotes\nwindow\t1\tstudio\t1+2\talone\t0\teditor\nwaiting\t1\tstudio\t2\talone\t3\tlong gone\n' >"$home_dir/.local/state/anarchy/zones-windows"
+XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "zones remembers the areas apps had"
+package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
+local memory = require("default.hypr.zones-memory")
+-- Logging out without having used Zones leaves it all for the next time.
+memory.leave()
+memory.back()
+memory.load()
+local function any() return true end
+assert(not memory.take("1", "weave", "editor", any), "areas of another set were given")
+assert(not memory.take("1", "studio", "editor", function() return false end), "taken areas were given")
+assert(memory.take("1", "studio", "editor", any) == "1+2", "an app did not get its areas back")
+assert(not memory.take("1", "studio", "editor", any), "the same areas were given twice")
+assert(not memory.take("1", "studio", "long gone", any), "an app is waited for without end")
+-- Closed as everything is on the way out, it is still there the next time.
+memory.keep("1", "studio", { { areas = "1", classes = { "web" } } })
+memory.leave()
+memory.keep("1", "studio", {})
+local file = io.open(os.getenv("XDG_STATE_HOME") .. "/anarchy/zones-windows")
+local text = file:read("a")
+assert(text:find("\tweb\n", 1, true) and text:find("\tnotes\n", 1, true), "logging out forgot what was open:\n" .. text)
+LUA
+rm -f "$home_dir/.local/state/anarchy/zones-windows"
+pass "zones remembers the areas apps had"
+
 XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "zones keep every window in one place, within reach"
 package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
 local zones = require("default.hypr.zones")

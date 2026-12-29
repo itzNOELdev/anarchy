@@ -5,6 +5,7 @@
 
 local paths = require("default.hypr.paths")
 local tabs = require("default.hypr.tabs")
+local memory = require("default.hypr.zones-memory")
 
 local M = {}
 
@@ -603,6 +604,42 @@ local function take_back(state, window)
   return true
 end
 
+-- One that was here as the last session ended goes back to its areas, unless
+-- something else has them now that it didn't share them with.
+local function take_remembered(state, id, set, window)
+  local areas
+  local kept = memory.take(id, set, memory.class_of(window), function(text, shared)
+    areas = {}
+    for area in text:gmatch("%d+") do
+      table.insert(areas, tonumber(area))
+    end
+    for _, area in ipairs(areas) do
+      local place = place_on(state, area)
+      if not state.boxes[area] or place and not (shared and table.concat(place.areas, "+") == text) then
+        return false
+      end
+    end
+    return #areas > 0
+  end)
+  if kept then
+    add(state, areas, window.address)
+  end
+  return kept ~= nil
+end
+
+local function remember(id, set, state)
+  local places = {}
+  for _, place in ipairs(state.places) do
+    local classes = {}
+    for _, address in ipairs(place.windows) do
+      local window = window_at(address)
+      table.insert(classes, window and memory.class_of(window))
+    end
+    table.insert(places, { areas = table.concat(place.areas, "+"), classes = classes })
+  end
+  memory.keep(id, set, places)
+end
+
 -- Has each window say where it is.
 local function tag_places(state)
   for _, place in ipairs(state.places) do
@@ -715,7 +752,8 @@ local function recalculate(ctx)
   end
   for _, target in ipairs(ctx.targets) do
     local window = target.window
-    if window and not place_of(state, window.address) and not (state.new and take_back(state, window)) then
+    if window and not place_of(state, window.address) and not (state.new and take_back(state, window))
+      and not take_remembered(state, id, name, window) then
       settle(state, window.address)
     end
   end
@@ -745,6 +783,7 @@ local function recalculate(ctx)
   float_over(id, state)
   show(id, state)
   tag_places(state)
+  remember(id, name, state)
 end
 
 local function in_use()
@@ -840,6 +879,9 @@ function M.left(id)
   local state = workspaces[id]
   workspaces[id] = nil
   gone[id] = true
+  if state then
+    memory.keep(id, "", {})
+  end
   for key in pairs(state and state.told or {}) do
     tabs.forget(key)
   end
@@ -854,7 +896,26 @@ function M.entered(id)
   gone[id] = nil
 end
 
+-- Two workspaces trade numbers. Tabs are known by them, and are shown again.
+function M.trade(a, b)
+  for _, id in ipairs({ a, b }) do
+    for key in pairs(workspaces[id] and workspaces[id].told or {}) do
+      tabs.forget(key)
+    end
+    if workspaces[id] then
+      workspaces[id].told = {}
+    end
+  end
+  workspaces[a], workspaces[b] = workspaces[b], workspaces[a]
+  gone[a], gone[b] = gone[b], gone[a]
+  memory.trade(a, b)
+end
+
+M.leave = memory.leave
+
 function M.set_up()
+  memory.load()
+  hl.on("window.open_early", memory.back)
   hl.layout.register("zones", {
     recalculate = recalculate,
     layout_msg = function()
