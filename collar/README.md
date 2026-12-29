@@ -69,7 +69,7 @@ On Anarchy an icon may be drawn in the theme's colors, for an app the icon set i
 
 ## Drawn button icons
 
-A button's `icon` is text, drawn in whichever font has the glyph, so a row of them never quite shares a box, a baseline or a stroke. A button may name a `shape` instead, which the plugin draws itself: `minimize`, `maximize`, `tile` or `close`.
+A button's `icon` is text, drawn in whichever font has the glyph, so a row of them never quite shares a box, a baseline or a stroke. A button may name a `shape` instead, which the plugin draws itself: `minimize`, `maximize` or `close`.
 
 ```lua
 hl.plugin.hyprbars.add_button({
@@ -78,7 +78,7 @@ hl.plugin.hyprbars.add_button({
 })
 ```
 
-The shapes share one frame, half the button's size, and one stroke, a twentieth of it, laid out in whole physical pixels at every monitor scale. `tile` is the `maximize` square split into a master pane and a stack of two. `icon` stays required: it is what a shape this build doesn't know falls back to, and what an older build shows.
+The shapes share one frame, half the button's size, and one stroke, a twentieth of it, laid out in whole physical pixels at every monitor scale. `icon` stays required: it is what a shape this build doesn't know falls back to, and what an older build shows.
 
 ## Button hover
 
@@ -96,6 +96,16 @@ hl.plugin.hyprbars.add_button({
 ```
 
 The replacement contains only `0x` and hexadecimal digits; no window title or other application-controlled text enters the command.
+
+## Dragging
+
+The plugin calls `o.snap.dragged()` as a titlebar drag begins and `o.snap.dropped()` as it ends, when Anarchy's config has them. That config follows the drag with these:
+
+| Function | Answer |
+| --- | --- |
+| `hl.plugin.hyprbars.dragged()` | The address of the window being dragged, by its titlebar or otherwise |
+| `hl.plugin.hyprbars.resize_dragged(width, height)` | Gives that window another size and keeps it under the pointer |
+| `hl.plugin.hyprbars.frame(address)` | How much the border and titlebar take on the left, top, right and bottom |
 
 ## Hyprland ABI
 

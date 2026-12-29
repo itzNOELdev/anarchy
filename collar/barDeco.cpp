@@ -271,11 +271,6 @@ void CAnarchyFloatingHyprBar::onTouchMove(Event::SCallbackInfo &info, ITouch::SM
     return;
 
   if (!m_bDraggingThis) {
-    // Initial setup for dragging a window.
-    (void)Config::Actions::floatWindow(Config::Actions::eTogglableAction::TOGGLE_ACTION_ENABLE, m_pWindow.lock());
-    // Pin it so you can change workspaces while dragging a window
-    (void)Config::Actions::pinWindow(Config::Actions::eTogglableAction::TOGGLE_ACTION_ENABLE, m_pWindow.lock());
-
     g_layoutManager->beginDragTarget(m_pWindow.lock()->layoutTarget(), MBIND_MOVE);
     m_bDraggingThis = true;
   }
@@ -319,8 +314,6 @@ void CAnarchyFloatingHyprBar::handleDownEvent(Event::SCallbackInfo &info, std::o
   if (!VECINRECT(COORDS, 0, 0, assignedBoxGlobal().w, HEIGHT - 1)) {
 
     if (m_bDraggingThis) {
-      if (m_bTouchEv)
-        (void)Config::Actions::floatWindow(Config::Actions::eTogglableAction::TOGGLE_ACTION_DISABLE);
       g_layoutManager->endDragTarget();
       LOG(Log::DEBUG, "[hyprbars] Dragging ended on {:x}", (uintptr_t)PWINDOW.get());
     }
@@ -464,10 +457,10 @@ void CAnarchyFloatingHyprBar::handleUpEvent(Event::SCallbackInfo &info) {
     const bool MOVING = !m_bTouchEv && g_layoutManager->dragController()->mode() == MBIND_MOVE;
     g_layoutManager->endDragTarget();
     m_bDraggingThis = false;
-    if (m_bTouchEv)
-      (void)Config::Actions::floatWindow(Config::Actions::eTogglableAction::TOGGLE_ACTION_DISABLE);
-    else if (MOVING)
+    if (MOVING) {
       keepTitlebarReachable();
+      HyprlandAPI::invokeHyprctlCommand("eval", "if o.snap then o.snap.dropped() end");
+    }
 
     LOG(Log::DEBUG, "[hyprbars] Dragging ended on {:x}", (uintptr_t)m_pWindow.lock().get());
   }
@@ -499,6 +492,7 @@ void CAnarchyFloatingHyprBar::handleMovement() {
   }
   g_layoutManager->beginDragTarget(window->layoutTarget(), MBIND_MOVE);
   m_bDraggingThis = true;
+  HyprlandAPI::invokeHyprctlCommand("eval", "if o.snap then o.snap.dragged() end");
   LOG(Log::DEBUG, "[hyprbars] Dragging initiated on {:x}", (uintptr_t)m_pWindow.lock().get());
   return;
 }
@@ -890,8 +884,8 @@ SP<Render::ITexture> CAnarchyFloatingHyprBar::iconTexture(const float scale) {
 // out in whole physical pixels: a tenth of the button for the stroke, half of
 // it for the frame.
 static SP<Render::ITexture> drawButtonShape(const std::string &shape, const CHyprColor &color, const float buttonSize, const float scale) {
-  const bool MINIMIZE = shape == "minimize", MAXIMIZE = shape == "maximize", TILE = shape == "tile", CLOSE = shape == "close";
-  if (!MINIMIZE && !MAXIMIZE && !TILE && !CLOSE)
+  const bool MINIMIZE = shape == "minimize", MAXIMIZE = shape == "maximize", CLOSE = shape == "close";
+  if (!MINIMIZE && !MAXIMIZE && !CLOSE)
     return nullptr;
 
   const int SIZE   = std::max(1, static_cast<int>(std::round(buttonSize * scale)));
@@ -925,12 +919,6 @@ static SP<Render::ITexture> drawButtonShape(const std::string &shape, const CHyp
   } else {
     cairo_rectangle(CAIRO, ORIGIN + STROKE / 2.0, ORIGIN + STROKE / 2.0, frame - STROKE, frame - STROKE);
     cairo_stroke(CAIRO);
-    if (TILE) {
-      // A master pane on the left and two stacked on the right.
-      cairo_rectangle(CAIRO, MIDDLE - STROKE / 2.0, ORIGIN, STROKE, frame);
-      cairo_rectangle(CAIRO, MIDDLE, MIDDLE - STROKE / 2.0, frame / 2.0, STROKE);
-      cairo_fill(CAIRO);
-    }
   }
 
   cairo_destroy(CAIRO);

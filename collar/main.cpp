@@ -15,10 +15,14 @@
 #include <hyprland/src/config/lua/bindings/LuaBindingsInternal.hpp>
 #include <hyprland/src/config/lua/types/LuaConfigColor.hpp>
 #include <hyprland/src/state/MonitorState.hpp>
+#include <hyprland/src/layout/LayoutManager.hpp>
+#include <hyprland/src/layout/target/Target.hpp>
+#include <hyprland/src/managers/input/InputManager.hpp>
 
 #include <hyprutils/string/VarList.hpp>
 
 #include <algorithm>
+#include <format>
 
 #include "appName.hpp"
 #include "barDeco.hpp"
@@ -218,6 +222,67 @@ int setAnarchyFloatingTabs(lua_State *L) {
   return 0;
 }
 
+static PHLWINDOW draggedWindow() {
+  const auto &DRAG = g_layoutManager->dragController();
+  const auto TARGET = DRAG->mode() == MBIND_MOVE ? DRAG->target() : nullptr;
+  return TARGET ? TARGET->window() : nullptr;
+}
+
+// dragged(): the address of the window being dragged, if one is.
+int draggedAnarchyFloatingWindow(lua_State *L) {
+  const auto WINDOW = draggedWindow();
+  if (!WINDOW)
+    return 0;
+  lua_pushstring(L, std::format("0x{:x}", (uintptr_t)WINDOW.get()).c_str());
+  return 1;
+}
+
+// resize_dragged(width, height): another size for the window being dragged, which
+// stays under the pointer where it was taken hold of. Hyprland places a dragged
+// window from where the drag began, so the drag begins again.
+int resizeDraggedAnarchyFloatingWindow(lua_State *L) {
+  const auto WINDOW = draggedWindow();
+  if (!WINDOW || !WINDOW->isFloating() || lua_type(L, 1) != LUA_TNUMBER || lua_type(L, 2) != LUA_TNUMBER)
+    return 0;
+  const auto TARGET = WINDOW->layoutTarget();
+  const auto CURSOR = g_pInputManager->getMouseCoordsInternal();
+  auto       box    = TARGET->position();
+  const auto ACROSS = std::clamp((CURSOR.x - box.x) / std::max(1.0, box.w), 0.0, 1.0);
+  const auto DOWN   = CURSOR.y - box.y;
+  box.w             = std::max(1.0, (double)lua_tonumber(L, 1));
+  // Held by the titlebar, which lies above the box, it keeps its distance.
+  const auto BELOW = DOWN < 0 ? DOWN : std::clamp(DOWN / std::max(1.0, box.h), 0.0, 1.0) * lua_tonumber(L, 2);
+  box.h            = std::max(1.0, (double)lua_tonumber(L, 2));
+  box.x            = CURSOR.x - ACROSS * box.w;
+  box.y            = CURSOR.y - BELOW;
+  g_layoutManager->endDragTarget();
+  g_layoutManager->setTargetGeom(box, TARGET);
+  TARGET->warpPositionSize();
+  g_layoutManager->beginDragTarget(TARGET, MBIND_MOVE);
+  return 0;
+}
+
+// frame(address): how much the border and titlebar take around a window, on the
+// left, top, right and bottom.
+int frameOfAnarchyFloatingWindow(lua_State *L) {
+  if (!g_pAnarchyFloatingGlobalState || lua_type(L, 1) != LUA_TSTRING)
+    return 0;
+  const auto ADDRESS = std::strtoull(lua_tostring(L, 1), nullptr, 16);
+  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars) {
+    const auto BAR    = weak.lock();
+    const auto WINDOW = BAR ? BAR->getOwner() : nullptr;
+    if (!WINDOW || (uintptr_t)WINDOW.get() != ADDRESS)
+      continue;
+    const auto FRAME = WINDOW->getFullWindowReservedArea();
+    lua_pushnumber(L, FRAME.topLeft.x);
+    lua_pushnumber(L, FRAME.topLeft.y);
+    lua_pushnumber(L, FRAME.bottomRight.x);
+    lua_pushnumber(L, FRAME.bottomRight.y);
+    return 4;
+  }
+  return 0;
+}
+
 static void bringCardsBack() {
   for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
     if (const auto BAR = weak.lock())
@@ -360,6 +425,9 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
 
   if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "set_tabs", ::setAnarchyFloatingTabs))
     throw std::runtime_error("[hb] Failed to register hyprbars.set_tabs");
+  for (const auto &[name, function] : {std::pair{"dragged", ::draggedAnarchyFloatingWindow}, std::pair{"resize_dragged", ::resizeDraggedAnarchyFloatingWindow}, std::pair{"frame", ::frameOfAnarchyFloatingWindow}})
+    if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", name, function))
+      throw std::runtime_error(std::string("[hb] Failed to register hyprbars.") + name);
 
   g_pAnarchyFloatingGlobalState = std::move(state);
   g_pAnarchyFloatingGlobalState->nobarRuleIdx = Desktop::Rule::windowEffects()->registerEffect("hyprbars:no_bar");
