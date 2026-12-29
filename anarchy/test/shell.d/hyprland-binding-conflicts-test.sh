@@ -35,6 +35,10 @@ hl = setmetatable({
   dsp = proxy(),
   bind = function(keys, dispatcher, opts)
     opts = opts or {}
+    -- One that only watches a key go by claims nothing.
+    if opts.non_consuming and opts.submap_universal then
+      return
+    end
     table.insert(bindings, {
       keys = keys,
       description = opts.description or "(no description)",
@@ -123,23 +127,6 @@ duplicate_signatures() {
   cut -f1 | sort | uniq -d
 }
 
-# Deliberate stacking: Hyprland runs both dispatchers, so cycling to the next
-# window also raises it. Anything else sharing a chord is a collision.
-allowed_duplicates=(
-  "ALT+SHIFT+TAB"
-  "ALT+TAB"
-)
-
-is_allowed_duplicate() {
-  local signature="$1" allowed
-
-  for allowed in "${allowed_duplicates[@]}"; do
-    [[ $signature == "$allowed" ]] && return 0
-  done
-
-  return 1
-}
-
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
@@ -162,17 +149,10 @@ duplicates=$(duplicate_signatures <<<"$bindings")
 
 while read -r signature; do
   [[ -n $signature ]] || continue
-  is_allowed_duplicate "$signature" && continue
   fail "no two default bindings claim the same chord" \
     "$(awk -F'\t' -v signature="$signature" '$1 == signature { print $2 " -> " $3 }' <<<"$bindings")"
 done <<<"$duplicates"
 pass "no two default bindings claim the same chord"
-
-for allowed in "${allowed_duplicates[@]}"; do
-  grep -Fqx "$allowed" <<<"$duplicates" ||
-    fail "every allowed duplicate chord is still stacked on purpose" "$allowed"
-done
-pass "allowed duplicate chords are still stacked on purpose"
 
 # The press and release halves of a push-to-talk key are separate binds, not a
 # collision.
