@@ -12,6 +12,8 @@
 #include <hyprland/src/config/values/types/ColorValue.hpp>
 #include <hyprland/src/config/values/types/FontWeightValue.hpp>
 
+#include "redraws.hpp"
+
 inline HANDLE ANARCHY_FLOATING_PHANDLE = nullptr;
 
 struct SAnarchyFloatingHyprButton {
@@ -67,6 +69,7 @@ struct SAnarchyFloatingGlobalState {
     CHyprSignalListener configReloaded;
     CHyprSignalListener mouseMove, mouseButton, mouseAxis, touchDown, touchMotion;
   } listeners;
+  CAnarchyRedraws redraws;
   UP<SEventLoopDoLaterLock> cardsBack;
   bool cardsPassed = false;
 };

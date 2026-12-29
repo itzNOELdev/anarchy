@@ -11,7 +11,7 @@ project(collar
 
 set(CMAKE_CXX_STANDARD 23)
 
-set(SRC main.cpp barDeco.cpp BarPassElement.cpp appName.cpp iconMatch.cpp decorationMode.cpp)
+set(SRC main.cpp barDeco.cpp BarPassElement.cpp appName.cpp iconMatch.cpp decorationMode.cpp redraws.cpp)
 
 # Built as collar.so (no lib prefix). Anarchy loads it from the fixed path
 # /usr/lib/collar/collar.so. The Hyprland-facing plugin

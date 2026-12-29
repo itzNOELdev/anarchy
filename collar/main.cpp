@@ -7,6 +7,9 @@
 #include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
 #include <hyprland/src/desktop/state/WindowState.hpp>
+#include <hyprland/src/desktop/view/LayerSurface.hpp>
+#include <hyprland/src/protocols/LayerShell.hpp>
+#include <hyprland/src/desktop/view/WLSurface.hpp>
 #include <hyprland/src/config/ConfigManager.hpp>
 #include <hyprland/src/config/shared/parserUtils/ParserUtils.hpp>
 #include <hyprland/src/render/Renderer.hpp>
@@ -303,6 +306,35 @@ int leastOfAnarchyFloatingWindow(lua_State *L) {
   return 0;
 }
 
+// watch({ addresses }, ms): from now on, say at most that often which of these
+// windows have drawn something new, as the event
+// "anarchy-redraws,address:address". An empty list ends it.
+int watchAnarchyWindows(lua_State *L) {
+  if (!g_pAnarchyFloatingGlobalState || !lua_istable(L, 1))
+    return 0;
+  std::vector<uintptr_t> windows;
+  for (lua_Integer i = 1;; i++) {
+    lua_rawgeti(L, 1, i);
+    Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
+    if (lua_type(L, -1) != LUA_TSTRING)
+      break;
+    windows.push_back(std::strtoull(lua_tostring(L, -1), nullptr, 16));
+  }
+  g_pAnarchyFloatingGlobalState->redraws.watch(windows, std::chrono::milliseconds(std::clamp((int)luaL_optnumber(L, 2, 33), 4, 1000)));
+  return 0;
+}
+
+// wake(): layers out of sight under a fullscreen window get no frames, so what
+// they ask for, such as to be above it, waits until they are seen again. This
+// gives each a frame.
+int wakeAnarchyLayers(lua_State *) {
+  for (const auto &monitor : State::monitorState()->monitors())
+    for (const auto &weak : monitor->m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_TOP])
+      if (const auto LAYER = weak.lock(); LAYER && LAYER->mapped() && LAYER->isHiddenByFullscreen(monitor) && LAYER->wlSurface() && LAYER->wlSurface()->resource())
+        LAYER->wlSurface()->resource()->frame(Time::steadyNow());
+  return 0;
+}
+
 static void bringCardsBack() {
   for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
     if (const auto BAR = weak.lock())
@@ -445,7 +477,7 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
 
   if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "set_tabs", ::setAnarchyFloatingTabs))
     throw std::runtime_error("[hb] Failed to register hyprbars.set_tabs");
-  for (const auto &[name, function] : {std::pair{"dragged", ::draggedAnarchyFloatingWindow}, std::pair{"resize_dragged", ::resizeDraggedAnarchyFloatingWindow}, std::pair{"frame", ::frameOfAnarchyFloatingWindow}, std::pair{"least", ::leastOfAnarchyFloatingWindow}})
+  for (const auto &[name, function] : {std::pair{"dragged", ::draggedAnarchyFloatingWindow}, std::pair{"resize_dragged", ::resizeDraggedAnarchyFloatingWindow}, std::pair{"frame", ::frameOfAnarchyFloatingWindow}, std::pair{"least", ::leastOfAnarchyFloatingWindow}, std::pair{"watch", ::watchAnarchyWindows}, std::pair{"wake", ::wakeAnarchyLayers}})
     if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", name, function))
       throw std::runtime_error(std::string("[hb] Failed to register hyprbars.") + name);
 
