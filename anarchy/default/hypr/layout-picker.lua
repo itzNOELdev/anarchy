@@ -1,18 +1,20 @@
 -- Super + L: every workspace layout in a panel the shell draws
 -- (shell/plugins/layout-picker/), told what to show through Hyprland's event
 -- socket. The workspace takes on each one gone to, choosing keeps it, and
--- cancelling puts back what was there. Choosing Zones asks for the areas next, in
--- the same panel. The keys are in bindings/views.lua.
+-- cancelling puts back what was there. Choosing Zones asks for the areas next, and
+-- Scrolling which way it goes, in the same panel. The keys are in bindings/views.lua.
 local M = {}
 
 local workspace_modes = require("default.hypr.workspace-modes")
 local views = require("default.hypr.views")
 local zones = require("default.hypr.zones")
+local scrolling = require("default.hypr.scrolling")
 
 local SUBMAP = "anarchy-layouts"
 -- Layouts passed on the way to another aren't worth moving every window for.
 local SETTLE = 90
 local COLUMNS = 5
+local WAYS = { "sideways", "down" }
 local MODES = { "dwindle", "floating", "scrolling", "orbit", "grid", "atlas", "canvas", "deck", "duo", "zones" }
 
 local session
@@ -37,7 +39,7 @@ end
 
 -- The sets of areas, and after them making your own.
 local function count()
-  return session.sets and #session.sets + 1 or #MODES
+  return session.sets and #session.sets + 1 or session.ways and #WAYS or #MODES
 end
 
 local function apply()
@@ -46,6 +48,13 @@ local function apply()
     if set and set ~= session.set then
       session.set = set
       zones.choose(set, session.monitor, true)
+    end
+    return
+  end
+  if session.ways then
+    local way = WAYS[session.index]
+    if way ~= scrolling.way(session.workspace) then
+      scrolling.set(session.workspace, way)
     end
     return
   end
@@ -88,7 +97,8 @@ local function begin()
   local mode = workspace_modes.mode_of(workspace)
   local monitor = hl.get_active_monitor()
   session = { index = 1, workspace = tostring(workspace.id), applied = mode, places = places(workspace),
-    monitor = monitor.name, set = zones.chosen(monitor), set_before = zones.chosen(monitor) }
+    monitor = monitor.name, set = zones.chosen(monitor), set_before = zones.chosen(monitor),
+    way_before = scrolling.own(workspace.id) }
   for index, name in ipairs(MODES) do
     if name == mode then
       session.index = index
@@ -116,15 +126,20 @@ function M.open()
   end
 end
 
--- Which areas, once Zones is the layout. It stays until one is chosen, as the
--- key that opened the panel was let go to get here.
-local function ask()
+-- Which areas once Zones is the layout, or which way once Scrolling is. It stays
+-- until one is chosen, as the key that opened the panel was let go to get here.
+local function ask(asked)
   for index, mode in ipairs(MODES) do
-    session.index = mode == "zones" and index or session.index
+    session.index = mode == asked and index or session.index
   end
   apply()
   session.stays = true
   session.turn = (session.turn or 0) + 1
+  if asked == "scrolling" then
+    session.ways = true
+    session.index = scrolling.way(session.workspace) == WAYS[1] and 1 or 2
+    return tell("ways", session.index)
+  end
   session.sets = { table.unpack(zones.ORDER) }
   for index, set in ipairs(session.sets) do
     session.index = set == session.set and index or session.index
@@ -132,12 +147,12 @@ local function ask()
   tell("sets", session.index)
 end
 
--- Straight to the areas, for something else that lists the layouts. Zones becomes
--- the layout of every other workspace too when asked for one.
-function M.ask(for_all)
+-- Straight to that question, for something else that lists the layouts. The
+-- layout becomes that of every other workspace too when asked for all.
+function M.ask(asked, for_all)
   if not session and begin() then
     session.for_all = for_all
-    ask()
+    ask(asked)
   end
 end
 
@@ -154,9 +169,12 @@ function M.cancel()
   if session.set ~= session.set_before then
     zones.choose(session.set_before, session.monitor, true)
   end
+  if scrolling.own(session.workspace) ~= session.way_before then
+    scrolling.set(session.workspace, session.way_before)
+  end
   if session.applied ~= MODES[session.start] then
     local kept = session.places
-    session.sets = nil
+    session.sets, session.ways = nil, nil
     session.index = session.start
     apply()
     hl.timer(function()
@@ -169,6 +187,28 @@ function M.cancel()
   leave()
 end
 
+-- Keeps the layout that was asked about.
+local function keep(mode)
+  local command = "anarchy-hyprland-workspace-layout-toggle " .. mode .. " --applied " .. session.workspace
+  if session.for_all then
+    hl.dispatch(hl.dsp.exec_cmd(command .. "; anarchy-hyprland-workspace-layout-default " .. mode))
+  elseif MODES[session.start] ~= mode then
+    hl.dispatch(hl.dsp.exec_cmd(command))
+  end
+  leave()
+end
+
+local function choose_way()
+  local way = WAYS[session.index]
+  if session.for_all then
+    scrolling.set(session.workspace, nil)
+    scrolling.choose("default", way)
+  else
+    scrolling.choose(session.workspace, way)
+  end
+  keep("scrolling")
+end
+
 local function choose_set()
   if not session.sets[session.index] then
     M.cancel()
@@ -177,13 +217,7 @@ local function choose_set()
   end
   apply()
   zones.choose(session.set, session.monitor)
-  if session.for_all then
-    hl.dispatch(hl.dsp.exec_cmd("anarchy-hyprland-workspace-layout-toggle zones --applied " .. session.workspace
-      .. "; anarchy-hyprland-workspace-layout-default zones"))
-  elseif MODES[session.start] ~= "zones" then
-    hl.dispatch(hl.dsp.exec_cmd("anarchy-hyprland-workspace-layout-toggle zones --applied " .. session.workspace))
-  end
-  leave()
+  keep("zones")
 end
 
 function M.finish()
@@ -193,8 +227,11 @@ function M.finish()
   if session.sets then
     return choose_set()
   end
-  if MODES[session.index] == "zones" then
-    return ask()
+  if session.ways then
+    return choose_way()
+  end
+  if MODES[session.index] == "zones" or MODES[session.index] == "scrolling" then
+    return ask(MODES[session.index])
   end
   if session.index == session.start then
     return M.cancel()

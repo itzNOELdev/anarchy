@@ -605,7 +605,7 @@ prioritize_entries() {
     if (match(line, /Close all windows/))  prio = 11
     if (match(line, /Lock system/))  prio = 12
     if (match(line, /Toggle window floating/))  prio = 13
-    if (match(line, /Toggle window split/))  prio = 14
+    if (match(line, /Turn the split/))  prio = 14
     if (match(line, /Pop window/))  prio = 15
     if (match(line, /Universal/))  prio = 16
     if (match(line, /Clipboard/))  prio = 17

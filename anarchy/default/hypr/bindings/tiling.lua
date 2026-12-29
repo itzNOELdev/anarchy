@@ -5,7 +5,7 @@ o.bind("SUPER + W", "Close window", hl.dsp.window.close())
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.bind("CTRL + ALT + DELETE", "Close all windows", "anarchy-hyprland-window-close-all")
 
-o.bind("SUPER + J", "Toggle window split, or center window in Orbit", layouts.split_or_center)
+o.bind("SUPER + J", "Turn the split or the way of scrolling, or swap with the main window", layouts.split_or_center)
 o.bind("SUPER + T", "Toggle window floating/tiling", hl.dsp.window.float({ action = "toggle" }))
 o.bind("SUPER + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.bind("SUPER + CTRL + F", "Tiled full screen", "anarchy-hyprland-window-tiled-fullscreen-toggle")

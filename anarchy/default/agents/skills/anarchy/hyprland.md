@@ -75,6 +75,7 @@ anarchy hyprland corners [theme|sharp|rounded]                 # Window corners
 anarchy hyprland window transparency [opaque|transparent|glassy]
 anarchy hyprland window gaps toggle                            # No gaps <-> default gaps
 anarchy hyprland workspace layout default [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|zones]
+anarchy hyprland workspace scrolling [sideways|down]            # Which way Scrolling goes here; --default for every other workspace
 anarchy toggle fullscreen-desktop                              # Hide the bar and remove gaps together
 anarchy hyprland window opacity glassy 60                      # Or active/inactive (Transparent), or default
 anarchy toggle animations                                      # Animations off (slow GPUs)

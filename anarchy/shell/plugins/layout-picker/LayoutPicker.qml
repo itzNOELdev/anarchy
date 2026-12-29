@@ -28,9 +28,14 @@ Item {
 
   property bool shown: false
   property var modes: []
-  // The areas for Zones, which are asked for once it is chosen.
-  property bool choosingAreas: false
-  readonly property var cells: choosingAreas
+  // What is asked once Zones or Scrolling is chosen: "areas" or "ways".
+  property string asking: ""
+  readonly property bool choosingAreas: asking === "areas"
+  readonly property var ways: [
+    { areas: "0,0,.16,1 .16,0,.68,1 .84,0,.16,1", name: Commons.I18n.t("layoutPicker.sideways"), about: Commons.I18n.t("layoutPicker.sidewaysAbout") },
+    { areas: "0,0,1,.2 0,.2,1,.6 0,.8,1,.2", name: Commons.I18n.t("layoutPicker.down"), about: Commons.I18n.t("layoutPicker.downAbout") }
+  ]
+  readonly property var cells: asking === "ways" ? ways : choosingAreas
     ? Commons.ZoneSets.all.concat([{ glyph: "󰏫", name: Commons.I18n.t("layoutPicker.ownAreas"), about: Commons.I18n.t("layoutPicker.ownAreasAbout") }])
     : modes.map(mode => root.layouts[mode])
   property int selected: 0
@@ -54,11 +59,11 @@ Item {
         root.modes = String(fields[4]).split(";").filter(function(mode) { return !!root.layouts[mode] })
         root.selected = Number(fields[2]) - 1
         root.start = Number(fields[3]) - 1
-        root.choosingAreas = false
+        root.asking = ""
         root.shown = true
-      } else if (fields[1] === "sets") {
-        Commons.ZoneSets.reload()
-        root.choosingAreas = true
+      } else if (fields[1] === "sets" || fields[1] === "ways") {
+        if (fields[1] === "sets") Commons.ZoneSets.reload()
+        root.asking = fields[1] === "sets" ? "areas" : "ways"
         root.selected = Number(fields[2]) - 1
         root.start = root.selected
         root.shown = true
@@ -82,7 +87,7 @@ Item {
     Rectangle {
       id: panel
       anchors.centerIn: parent
-      width: grid.width + Style.space(24)
+      width: Math.max(grid.width, Style.space(300)) + Style.space(24)
       height: about.y + about.height + Style.space(16)
       radius: Style.cornerRadius
       color: Commons.Color.menu.background
@@ -121,7 +126,7 @@ Item {
 
       Grid {
         id: grid
-        x: Style.space(12)
+        anchors.horizontalCenter: parent.horizontalCenter
         y: Style.space(12)
         columns: 5
         spacing: Style.space(6)
@@ -211,7 +216,7 @@ Item {
         id: about
         anchors.horizontalCenter: parent.horizontalCenter
         y: grid.y + grid.height + Style.space(14)
-        width: grid.width
+        width: panel.width - Style.space(24)
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         textFormat: Text.PlainText
