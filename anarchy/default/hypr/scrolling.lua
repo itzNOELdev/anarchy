@@ -107,6 +107,16 @@ function M.choose(workspace, way)
   end
 end
 
+-- Two workspaces trade numbers.
+function M.trade(a, b)
+  if ways[a] or ways[b] then
+    ways[a], ways[b] = ways[b], ways[a]
+    save()
+    apply(a)
+    apply(b)
+  end
+end
+
 -- Super + J. Answers whether this workspace scrolls.
 function M.turn()
   local workspace = hl.get_active_workspace()

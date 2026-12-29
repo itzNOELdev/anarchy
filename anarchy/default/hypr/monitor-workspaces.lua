@@ -272,7 +272,12 @@ end
 -- Give a workspace another id, carrying where it came from with it.
 local function renumber(workspace, id)
   local old = workspace.id
+  -- Its layout, and where everything is in it, are kept under its number.
+  local settle_in = o.workspace_trades and o.workspace_trades(old, id)
   hl.dispatch(hl.dsp.workspace.change_id({ workspace = tostring(old), id = id }))
+  if settle_in then
+    settle_in()
+  end
 
   -- A record left under the new id belonged to a workspace that has gone.
   if merged[old] or merged[id] then
@@ -677,7 +682,13 @@ function M.reconcile(added, gone)
 end
 
 hl.on("hyprland.start", function()
-  -- Windows don't outlive a session, so neither do the workspaces that held them.
+  -- Windows don't outlive a session, so neither do the workspaces that held them,
+  -- and what is kept under their numbers goes back.
+  for id, origin in pairs(merged) do
+    if o.workspace_trades and id ~= origin.id then
+      o.workspace_trades(id, origin.id)()
+    end
+  end
   merged = {}
   save_merged()
   M.reconcile()

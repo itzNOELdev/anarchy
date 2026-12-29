@@ -603,6 +603,12 @@ local function focused(window)
   end
 end
 
+-- Two workspaces trade numbers.
+function M.trade(a, b)
+  workspaces[a], workspaces[b] = workspaces[b], workspaces[a]
+  save()
+end
+
 -- As logging out closes every window: what is open now is what was left.
 function M.leave()
   save()

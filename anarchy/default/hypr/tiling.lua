@@ -59,6 +59,14 @@ function M.choose(workspace, way)
   save()
 end
 
+-- Two workspaces trade numbers.
+function M.trade(a, b)
+  if ways[a] or ways[b] then
+    ways[a], ways[b] = ways[b], ways[a]
+    save()
+  end
+end
+
 -- The workspaces with a way of their own.
 function M.owners()
   local ids = {}

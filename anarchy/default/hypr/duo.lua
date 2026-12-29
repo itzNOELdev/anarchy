@@ -184,6 +184,13 @@ function M.move(direction)
   return other ~= nil
 end
 
+-- Two workspaces trade numbers. Tabs are known by them, and are shown again.
+function M.trade(a, b)
+  M.left(a)
+  M.left(b)
+  workspaces[a], workspaces[b] = workspaces[b], workspaces[a]
+end
+
 function M.left(id)
   if workspaces[id] then
     tabs.forget("duo-main-" .. id)

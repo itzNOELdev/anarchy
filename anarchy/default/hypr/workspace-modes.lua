@@ -158,6 +158,29 @@ end
 
 tiling.on_change(sync_tiling)
 
+local LAYOUTS_DIR = paths.state_home .. "/anarchy/workspace-layouts/"
+
+local function saved_layout(id)
+  local file = io.open(LAYOUTS_DIR .. id .. ".lua", "r")
+  local text = file and file:read("a")
+  if file then
+    file:close()
+  end
+  return text
+end
+
+local function save_layout(id, text)
+  if not text then
+    os.remove(LAYOUTS_DIR .. id .. ".lua")
+    return
+  end
+  local file = io.open(LAYOUTS_DIR .. id .. ".lua", "w")
+  if file then
+    file:write((text:gsub('workspace = "%d+"', 'workspace = "' .. id .. '"')))
+    file:close()
+  end
+end
+
 -- Special workspaces, such as the scratchpad, and named ones, which report a
 -- negative id, keep whatever state a window arrived with.
 local function floating_workspace(id)
@@ -593,6 +616,38 @@ function o.workspace_mode(spec)
 
   arrange(windows)
   sync_open_rules()
+end
+
+-- A workspace is about to change its number, as when its monitor is unplugged and
+-- it joins those of another (monitor-workspaces.lua). What is kept under the two
+-- numbers changes places, so it takes its layout along and finds it again as it
+-- goes back. Answers what is to be done once it has its new number.
+function o.workspace_trades(old, new)
+  old, new = tostring(old), tostring(new)
+  modes[old], modes[new] = modes[new], modes[old]
+  told[old], told[new] = true, true
+  local before, after = saved_layout(old), saved_layout(new)
+  if before or after then
+    save_layout(old, after)
+    save_layout(new, before)
+  end
+  layouts.trade(old, new)
+  for _, id in ipairs({ old, new }) do
+    local mode = modes[id] or default_mode
+    if tiles(id) then
+      tile(id)
+    elseif mode and not floats(mode) then
+      hl.workspace_rule({ workspace = id, layout = layouts.hyprland_name(mode) })
+    end
+  end
+  sync_canvas()
+  sync_open_rules()
+  return function()
+    if watching then
+      arrange(hl.get_workspace_windows(new))
+    end
+    hl.dispatch(hl.dsp.exec_cmd("anarchy-shell -q anarchy.workspaces refresh; anarchy-shell -q anarchy.dock refresh"))
+  end
 end
 
 local function theme_colors()

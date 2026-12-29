@@ -473,6 +473,24 @@ assert(modes.mode_of({ id = 3, tiled_layout = "master" }) == "dwindle", "Tiling 
   fail "tiling arranges windows the way chosen for it"
 fi
 rm -f "${modes_dir%/*}/tiling"
+
+# A workspace given another number, as when its monitor is unplugged, keeps its
+# layout after a reload, and has it back under the old number.
+rm -f "$modes_dir"/*.lua
+printf 'o.workspace_mode({ workspace = "11", mode = "scrolling" })\n' >"$modes_dir/11.lua"
+if ! run_lua '
+require("default.hypr.workspace-layouts")
+local modes = require("default.hypr.workspace-modes")
+o.workspace_trades(11, 2)
+assert(modes.mode_of({ id = 2, tiled_layout = "dwindle" }) == "scrolling", "the layout stayed behind")
+assert(modes.mode_of({ id = 11, tiled_layout = "dwindle" }) == "dwindle", "the old number kept the layout")
+'; then
+  fail "a workspace takes its layout along to another number"
+fi
+grep -qxF 'o.workspace_mode({ workspace = "2", mode = "scrolling" })' "$modes_dir/2.lua" && [[ ! -e $modes_dir/11.lua ]] ||
+  fail "a workspace takes its saved layout along to another number" "$(head "$modes_dir"/*.lua)"
+rm -f "$modes_dir"/*.lua
+pass "a workspace takes its layout along to another number"
 pass "tiling arranges windows the way chosen for it"
 
 # Moving the default away from floating is a fresh start, and the windows it floated

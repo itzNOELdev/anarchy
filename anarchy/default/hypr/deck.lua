@@ -188,6 +188,11 @@ function M.flip(direction)
   return true
 end
 
+-- Two workspaces trade numbers.
+function M.trade(a, b)
+  workspaces[a], workspaces[b] = workspaces[b], workspaces[a]
+end
+
 function M.left(id)
   if workspaces[id] then
     workspaces[id].stacked = nil

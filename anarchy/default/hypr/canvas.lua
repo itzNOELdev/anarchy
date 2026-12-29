@@ -241,6 +241,7 @@ end
 -- Something on a canvas may have been moved by hand.
 M.changed = memory.changed
 M.hold = memory.hold
+M.trade = memory.trade
 
 -- A window the mode opened goes back to where it was left in the last session, or
 -- else where it covers nothing, near what is looked at.

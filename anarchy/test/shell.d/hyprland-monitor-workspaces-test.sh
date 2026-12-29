@@ -503,7 +503,13 @@ check(m.workspace_id(hl.get_monitor("eDP-1"), 7) == 7, "Super + 7 reaches them")
 -- Moved by hand, a workspace stays where it was put.
 hl.dispatch(hl.dsp.focus({ workspace = "8" }))
 world.neighbours = { ["eDP-1"] = { u = "DP-2" } }
+local trades = {}
+o.workspace_trades = function(old, new)
+  table.insert(trades, old .. ">" .. new)
+  return function() table.insert(trades, "in") end
+end
 hl.dispatch(m.move_to_monitor("u"))
+check(table.concat(trades, " ") == "8>28 in", "its layout went along: " .. table.concat(trades, " "))
 check(world.windows["0xe"].workspace == 28 and on(28) == "DP-2", "the workspace joined the block above under its own slot")
 local moved = world.windows["0xe"].workspace
 

@@ -626,6 +626,19 @@ function M.leave()
   zones.leave()
 end
 
+-- Two workspaces trade numbers, with all that is kept under them.
+function M.trade(a, b)
+  if sizes[a] or sizes[b] then
+    sizes[a], sizes[b] = sizes[b], sizes[a]
+    save_sizes()
+  end
+  centered[a], centered[b] = centered[b], centered[a]
+  shown[a], shown[b] = nil, nil
+  for _, kept in ipairs({ atlas, canvas, deck, duo, scrolling, tiling, zones }) do
+    kept.trade(a, b)
+  end
+end
+
 -- From Settings: how many cards Deck shows behind the one in front, and the side
 -- Duo has the main window on, which keeps its size.
 function M.deck_cards(count)

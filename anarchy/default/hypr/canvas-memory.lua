@@ -156,6 +156,18 @@ end
 
 M.write = write
 
+-- Two workspaces trade numbers.
+function M.trade(a, b)
+  if not is_canvas then
+    return
+  end
+  origins[a], origins[b] = origins[b], origins[a]
+  for _, place in ipairs(waiting) do
+    place.workspace = place.workspace == a and b or place.workspace == b and a or place.workspace
+  end
+  M.changed()
+end
+
 -- Where a window that opens was, if it was there as the last session ended.
 function M.take(window)
   local workspace, class = tostring(window.workspace.id), class_of(window)
