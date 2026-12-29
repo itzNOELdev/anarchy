@@ -84,6 +84,10 @@ function M.mode_of(workspace)
   return modes[tostring(workspace.id)] or default_mode or (workspace.tiled_layout or "dwindle"):gsub("^lua:", "")
 end
 
+function M.floats(workspace)
+  return floats(M.mode_of(workspace))
+end
+
 -- Special workspaces, such as the scratchpad, and named ones, which report a
 -- negative id, keep whatever state a window arrived with.
 local function floating_workspace(id)

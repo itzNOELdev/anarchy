@@ -295,11 +295,17 @@ local function lay_out_again()
   hl.dispatch(hl.dsp.layout("refresh"))
 end
 
+-- A workspace turned into a canvas or a floating one still has the tiled layout
+-- it had, with nothing in it.
+local function atlas_of(workspace)
+  local floats = workspace.id > 0 and require("default.hypr.workspace-modes").floats(workspace)
+  return workspace.tiled_layout == "lua:atlas" and not floats and workspaces[tostring(workspace.id)] or nil
+end
+
 local function under_pointer()
   local monitor = hl.get_monitor_at_cursor()
   local workspace = monitor and (monitor.active_special_workspace or monitor.active_workspace)
-  local state = workspace and workspace.tiled_layout == "lua:atlas" and not workspace.has_fullscreen
-    and workspaces[tostring(workspace.id)]
+  local state = workspace and not workspace.has_fullscreen and atlas_of(workspace)
   local point = pointer()
   if state and state.boxes and (camera.away() or inside(point, state.area)) then
     for id, box in pairs(state.boxes) do
@@ -392,7 +398,7 @@ function Scene:let_go(x, y)
 end
 
 local function scene(workspace)
-  local state = workspace.tiled_layout == "lua:atlas" and workspaces[tostring(workspace.id)]
+  local state = atlas_of(workspace)
   if state and state.boxes then
     local active = id_of(hl.get_active_window())
     state.in_use = state.cells[active] and active or state.at
