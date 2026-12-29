@@ -220,6 +220,8 @@ function M.focus(direction)
   if id then
     reveal(window, boxes[id])
     camera.focus(id)
+  elseif #hl.get_monitors() > 1 and hl.get_monitor(direction) then
+    hl.dispatch(hl.dsp.focus({ monitor = direction }))
   end
   return true
 end
