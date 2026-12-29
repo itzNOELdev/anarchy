@@ -28,6 +28,8 @@ local OFFER_FILE = paths.state_home .. "/anarchy/snap-offer"
 -- How long after a window was snapped it is where it will be, and how many others
 -- are offered for the space left.
 local SETTLED_MS = 160
+-- The least of the screen a window beside a resized one is left with.
+local LEAST = .15
 local MOST_OFFERED = 9
 
 -- The arrangements on the island. Your own sets of areas for Zones come after.
@@ -158,18 +160,191 @@ local function maximize(window, action)
   hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = action, window = "address:" .. window.address }))
 end
 
-function M.place(window, share, own)
-  own = own or own_box(window)
-  if share.w > .999 and share.h > .999 then
-    M.forget(window)
-    return maximize(window, "set")
-  end
+local function mark(window, share, own)
   M.forget(window)
   local parts = { own.w, own.h, own.x, own.y, share.x * 1e5, share.y * 1e5, share.w * 1e5, share.h * 1e5 }
   for index, part in ipairs(parts) do
     parts[index] = string.format("%.0f", part)
   end
   hl.dispatch(hl.dsp.window.tag({ tag = "+" .. TAG .. table.concat(parts, "_"), window = "address:" .. window.address }))
+end
+
+-- Windows snapped side by side share the line between them, and it moves for all
+-- of them when one is resized.
+local joined
+-- Set further down, where the mouse is listened to.
+local watch
+
+-- The lines a held window has moved: what each was and is, by axis. One at the
+-- edge of the screen isn't shared.
+function M.lines(share, now)
+  local lines = {}
+  for _, axis in ipairs({ "x", "y" }) do
+    local size = axis == "x" and "w" or "h"
+    for _, edge in ipairs({ { share[axis], now[axis] }, { share[axis] + share[size], now[axis] + now[size] } }) do
+      if edge[1] > .001 and edge[1] < .999 and math.abs(edge[1] - edge[2]) > .0005 then
+        table.insert(lines, { axis = axis, from = edge[1], to = edge[2] })
+      end
+    end
+  end
+  return lines
+end
+
+-- Every share with its edges on those lines moved along, no smaller than LEAST.
+-- Answers nothing when only the held one has any.
+function M.along(shares, held, lines)
+  local moved, together = {}, false
+  for index, share in ipairs(shares) do
+    moved[index] = { x = share.x, y = share.y, w = share.w, h = share.h }
+  end
+  for _, line in ipairs(lines) do
+    local axis, size = line.axis, line.axis == "x" and "w" or "h"
+    local low, high, others = 0, 1, false
+    local starts, ends = {}, {}
+    for index, share in ipairs(shares) do
+      if math.abs(share[axis] - line.from) < .002 then
+        starts[index] = true
+        high = math.min(high, share[axis] + share[size] - LEAST)
+        others = others or index ~= held
+      elseif math.abs(share[axis] + share[size] - line.from) < .002 then
+        ends[index] = true
+        low = math.max(low, share[axis] + LEAST)
+        others = others or index ~= held
+      end
+    end
+    if others and low <= high then
+      together = true
+      local to = math.max(low, math.min(high, line.to))
+      for index in pairs(starts) do
+        moved[index][size] = moved[index][axis] + moved[index][size] - to
+        moved[index][axis] = to
+      end
+      for index in pairs(ends) do
+        moved[index][size] = to - moved[index][axis]
+      end
+    end
+  end
+  return together and moved or nil
+end
+
+-- The share a window has as it is, which `inside` is the other way round.
+local function share_now(window, share)
+  local full = M.cell({ x = 0, y = 0, w = 1, h = 1 }, window.monitor)
+  local cell, box = M.cell(share, window.monitor), inside(window, share)
+  local x0 = share.x > .001 and gap("gaps_in", "left") or 0
+  local y0 = share.y > .001 and gap("gaps_in", "top") or 0
+  local x1 = share.x + share.w < .999 and gap("gaps_in", "right") or 0
+  local y1 = share.y + share.h < .999 and gap("gaps_in", "bottom") or 0
+  local left = window.at.x - (box.x - cell.x) - x0
+  local top = window.at.y - (box.y - cell.y) - y0
+  local right = window.at.x + window.size.x + (cell.x + cell.w - box.x - box.w) + x1
+  local bottom = window.at.y + window.size.y + (cell.y + cell.h - box.y - box.h) + y1
+  -- An edge that is where it was stays exactly so.
+  local function same(value, was)
+    return math.abs(value - was) < .002 and was or value
+  end
+  left, right = same((left - full.x) / full.w, share.x), same((right - full.x) / full.w, share.x + share.w)
+  top, bottom = same((top - full.y) / full.h, share.y), same((bottom - full.y) / full.h, share.y + share.h)
+  return { x = left, y = top, w = right - left, h = bottom - top }
+end
+
+-- Moves the others as the held one is resized, and that one too once it is let go.
+local function move_along(now, last)
+  local windows, shares = {}, {}
+  for index, entry in ipairs(now.list) do
+    windows[index] = window_at(entry.address)
+    if not windows[index] or not snapped(windows[index]) then
+      return false
+    end
+    shares[index] = entry.share
+    if not now.held and (math.abs(windows[index].size.x - entry.w) > 1 or math.abs(windows[index].size.y - entry.h) > 1) then
+      now.held = index
+    end
+  end
+  local held = now.held
+  local moved = held and M.along(shares, held, M.lines(shares[held], now.wanted or share_now(windows[held], shares[held])))
+  for index, share in ipairs(moved or {}) do
+    if last then
+      mark(windows[index], share, now.list[index].own)
+    end
+    if index ~= held or last then
+      local box, at = inside(windows[index], share), windows[index]
+      if math.abs(box.x - at.at.x) > 1 or math.abs(box.y - at.at.y) > 1 or math.abs(box.w - at.size.x) > 1 or math.abs(box.h - at.size.y) > 1 then
+        geometry(at, box)
+      end
+    end
+  end
+  return moved and "moved" or "still"
+end
+
+local function follow_edge(now)
+  if joined == now and move_along(now) then
+    hl.timer(function() follow_edge(now) end, { type = "oneshot", timeout = CHECK_MS })
+  end
+end
+
+-- A window may be about to be resized.
+function M.hold()
+  joined = nil
+  local workspace = hl.get_active_workspace()
+  if not takes(workspace) then
+    return
+  end
+  local now = { list = {} }
+  for _, window in ipairs(hl.get_workspace_windows(tostring(workspace.id))) do
+    local share, own = nil, nil
+    if window.floating and (window.fullscreen or 0) == 0 then
+      share, own = in_place(window)
+    end
+    if share then
+      table.insert(now.list, { address = window.address, share = share, own = own, w = window.size.x, h = window.size.y })
+    end
+  end
+  if #now.list > 1 then
+    joined = now
+    follow_edge(now)
+  end
+end
+
+-- The keyboard makes the window in use wider or taller, by the edge it shares.
+-- Answers whether there was one.
+function M.resize(x, y)
+  M.hold()
+  local now, window = joined, hl.get_active_window()
+  joined = nil
+  for index, entry in ipairs(now and now.list or {}) do
+    if window and entry.address == window.address then
+      local share, full = entry.share, M.cell({ x = 0, y = 0, w = 1, h = 1 }, window.monitor)
+      local wanted = { x = share.x, y = share.y, w = share.w + x / full.w, h = share.h + y / full.h }
+      if share.x + share.w > .999 then
+        wanted.x = 1 - wanted.w
+      end
+      if share.y + share.h > .999 then
+        wanted.y = 1 - wanted.h
+      end
+      now.held, now.wanted = index, wanted
+      return move_along(now, true) == "moved"
+    end
+  end
+  return false
+end
+
+function M.let_go()
+  local now = joined
+  joined = nil
+  if now then
+    move_along(now, true)
+  end
+end
+
+function M.place(window, share, own)
+  watch()
+  own = own or own_box(window)
+  if share.w > .999 and share.h > .999 then
+    M.forget(window)
+    return maximize(window, "set")
+  end
+  mark(window, share, own)
   local box, address = inside(window, share), window.address
   geometry(window, box)
   -- One that stays larger is centered on its place, with its titlebar under the bar.
@@ -480,7 +655,7 @@ end
 
 local watching = false
 
-local function watch()
+watch = function()
   if watching then
     return
   end
@@ -490,7 +665,22 @@ local function watch()
     if box and not (point.x >= box.x and point.x < box.x + box.w and point.y >= box.y and point.y < box.y + box.h) then
       withdraw()
     end
+    -- Beside every window is where one is resized by its border.
+    for _, window in ipairs(hl.get_workspace_windows(hl.get_active_workspace())) do
+      if point.x >= window.at.x and point.x < window.at.x + window.size.x and point.y >= window.at.y and point.y < window.at.y + window.size.y then
+        return
+      end
+    end
+    if hl.get_config("general.resize_on_border") then
+      M.hold()
+    end
   end, { non_consuming = true, ignore_mods = true })
+  hl.bind("mouse:272", function()
+    -- Hyprland hears of the button after this.
+    if joined then
+      hl.timer(M.let_go, { type = "oneshot", timeout = CHECK_MS })
+    end
+  end, { non_consuming = true, ignore_mods = true, release = true })
   for _, event in ipairs({ "window.open", "window.close", "window.fullscreen", "workspace.active", "workspace.special_active" }) do
     hl.on(event, withdraw)
   end
@@ -531,7 +721,6 @@ function M.dropped()
   if window and ended.share then
     M.place(window, ended.share, ended.own)
     if offering and (ended.share.w < .999 or ended.share.h < .999) then
-      watch()
       offer_after({ workspace = window.workspace.id, parts = ended.card and ended.card.shares or M.parts(ended.share) })
     end
   end
@@ -612,6 +801,11 @@ function M.set_up(check)
     file:close()
   end
   o.snap = M
+  for _, window in ipairs(hl.get_windows()) do
+    if snapped(window) then
+      return watch()
+    end
+  end
 end
 
 return M

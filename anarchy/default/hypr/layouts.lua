@@ -456,6 +456,7 @@ end
 M.resize_window = held_binding(function() return hl.dsp.window.resize() end, function()
   resizing = nil
   atlas.hold("resize")
+  snap.hold()
   local layout, _, point = shown_at_pointer()
   local tile = layout and layout.tiles[tile_at(layout.tiles, point)]
   if tile then
@@ -467,6 +468,7 @@ M.resize_window = held_binding(function() return hl.dsp.window.resize() end, fun
 end, function()
   stop_resizing()
   atlas.let_go()
+  snap.let_go()
   canvas.changed()
 end)
 
@@ -569,7 +571,7 @@ function M.resize(x, y)
     end
     local layout, window = shown_with_focus()
     if not layout then
-      return hl.dispatch(native)
+      return not snap.resize(x, y) and hl.dispatch(native) or nil
     end
     for index, address in ipairs(layout.order) do
       if address == window.address then

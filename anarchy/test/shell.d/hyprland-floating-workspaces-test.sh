@@ -812,6 +812,18 @@ window("0x1", 1)
 require("default.hypr.workspace-layouts")
 local bar = state().titlebar_config
 assert(bar and bar.bar_color == "rgb(334455)", "a flat theme does not fall back to its selection color: " .. tostring(bar and bar.bar_color))
+local function along(shares, held, now)
+  local moved = snap.along(shares, held, snap.lines(shares[held], now))
+  local texts = {}
+  for index, share in ipairs(moved or {}) do
+    texts[index] = string.format("%.2g %.2g %.2g %.2g", share.x, share.y, share.w, share.h)
+  end
+  return table.concat(texts, ", ")
+end
+local right, below = { x = .5, y = 0, w = .5, h = .5 }, { x = .5, y = .5, w = .5, h = .5 }
+assert(along({ left, right, below }, 1, { x = 0, y = 0, w = .6, h = 1 }) == "0 0 0.6 1, 0.6 0 0.4 0.5, 0.6 0.5 0.4 0.5", "the windows beside a resized one did not follow")
+assert(along({ left, right }, 1, { x = 0, y = 0, w = .97, h = 1 }) == "0 0 0.85 1, 0.85 0 0.15 0.5", "a window was squeezed away")
+assert(along({ left, corner }, 1, { x = 0, y = 0, w = .5, h = .8 }) == "", "the edge of the screen was moved")
 ' TITLEBARS_INSTALLED=1 TITLEBARS_LOADED=1; then
   fail "titlebars stand out on a theme whose raised surface is its background"
 fi
