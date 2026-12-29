@@ -80,13 +80,8 @@
   "appearance.workspace-layout.canvas": {"icon":"󲁓","iconFont":"anarchy","label":"Canvas","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"canvas\" ]]","action":"anarchy-hyprland-workspace-layout-default canvas"},
   "appearance.workspace-layout.deck": {"icon":"󲁕","iconFont":"anarchy","label":"Deck","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"deck\" ]]","action":"anarchy-hyprland-workspace-layout-default deck"},
   "appearance.workspace-layout.duo": {"icon":"󲁗","iconFont":"anarchy","label":"Duo","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"duo\" ]]","action":"anarchy-hyprland-workspace-layout-default duo"},
-  "appearance.workspace-layout.zones": {"icon":"󲁙","iconFont":"anarchy","label":"Zones","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"zones\" ]]","action":"anarchy-hyprland-workspace-layout-default zones"},
-  "appearance.zones": {"icon":"󲁙","iconFont":"anarchy","label":"Zones Areas","title":"Areas for This Screen"},
-  "appearance.zones.studio": {"icon":"󲁙","iconFont":"anarchy","label":"Studio","description":"Two at the top and a wide one below: an editor, its preview and a terminal","checked":"[[ $(anarchy-hyprland-workspace-zones) == \"studio\" ]]","action":"anarchy-hyprland-workspace-zones studio"},
-  "appearance.zones.theater": {"icon":"󲁙","iconFont":"anarchy","label":"Theater","description":"One wide area to watch, and three small ones below","checked":"[[ $(anarchy-hyprland-workspace-zones) == \"theater\" ]]","action":"anarchy-hyprland-workspace-zones theater"},
-  "appearance.zones.weave": {"icon":"󲁙","iconFont":"anarchy","label":"Weave","description":"Two jobs, each with a large and a small area","checked":"[[ $(anarchy-hyprland-workspace-zones) == \"weave\" ]]","action":"anarchy-hyprland-workspace-zones weave"},
-  "appearance.zones.corner": {"icon":"󲁙","iconFont":"anarchy","label":"Corner","description":"The whole screen, and a small area in its corner for a call or music","checked":"[[ $(anarchy-hyprland-workspace-zones) == \"corner\" ]]","action":"anarchy-hyprland-workspace-zones corner"},
-  "appearance.zones.bento": {"icon":"󲁙","iconFont":"anarchy","label":"Bento","description":"Five areas of different sizes, like a dashboard","checked":"[[ $(anarchy-hyprland-workspace-zones) == \"bento\" ]]","action":"anarchy-hyprland-workspace-zones bento"},
+  "appearance.workspace-layout.zones": {"icon":"󲁙","iconFont":"anarchy","label":"Zones","checked":"[[ $(anarchy-hyprland-workspace-layout-default) == \"zones\" ]]","title":"Zones Areas","provider":"zones"},
+  "appearance.workspace-layout.zones.edit": {"icon":"󰏫","label":"Make Your Own","description":"Split, resize and name the areas, or change a set you made","searchTerms":["custom zones","zones editor"],"belowList":true,"action":"anarchy-hyprland-workspace-zones --edit"},
   "appearance.animations": {"icon":"󰤺","offIcon":"󱖐","label":"Animations","searchTerms":["motion"],"switch":"! anarchy-hyprland-animations-off","action":"anarchy-toggle-animations"},
 
   // Trigger

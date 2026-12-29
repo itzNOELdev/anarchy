@@ -356,6 +356,13 @@ Item {
       },
       actionFor: function(value) { return "anarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
     },
+    // Each set of areas has a picture of them for its icon.
+    "zones": {
+      script: "anarchy-hyprland-workspace-zones --list",
+      volatile: true,
+      tickAfter: true,
+      actionFor: function(value) { return "anarchy-hyprland-workspace-zones --default " + Util.shellQuote(value) }
+    },
     // Every option in Settings, so typing one opens Settings on it: label,
     // target, words for it, icon, its font, the page it is on, explanation.
     "settings": {
@@ -461,9 +468,9 @@ Item {
         id: rowId,
         parent: menuId,
         kind: "action",
-        icon: (value === current) ? "✓" : (parts[4] || spec.icon || ""),
+        icon: (value === current && !spec.tickAfter) ? "✓" : (parts[4] || spec.icon || ""),
         iconFont: parts[5] || "",
-        label: label,
+        label: (value === current && spec.tickAfter) ? label + " ✓" : label,
         title: "",
         target: "",
         description: parts[7] || "",
@@ -1773,6 +1780,7 @@ Item {
 
               readonly property bool hasCursor: root.cursorActive && row.index === root.selectedIndex
               readonly property bool isApp: row.kind === "app"
+              readonly property bool showsAreas: row.iconFont === "areas"
               readonly property bool hasIcon: row.icon.length > 0 || row.isApp
 
               width: ListView.view.width
@@ -1803,7 +1811,7 @@ Item {
               Text {
                 id: iconText
                 textFormat: Text.PlainText
-                visible: row.hasIcon && !row.isApp
+                visible: row.hasIcon && !row.isApp && !row.showsAreas
                 readonly property string glyphFont: row.altVariant ? row.altVariant.iconFont : row.iconFont
                 text: row.altVariant ? row.altVariant.icon : row.icon
                 color: row.hasCursor ? root.selectedText : root.foreground
@@ -1827,6 +1835,17 @@ Item {
                 transform: Translate {
                   x: Math.round((iconMetrics.advanceWidth / 2 - (iconMetrics.tightBoundingRect.x + iconMetrics.tightBoundingRect.width / 2)) / 100)
                 }
+              }
+
+              AreasIcon {
+                visible: row.showsAreas
+                areas: row.showsAreas ? row.icon : ""
+                color: iconText.color
+                width: Style.space(20)
+                height: Style.space(15)
+                anchors.left: parent.left
+                anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8) + (Style.space(36) - width) / 2
+                y: contentColumn.y + labelText.y + (labelText.height - height) / 2
               }
 
               MatchedIcon {

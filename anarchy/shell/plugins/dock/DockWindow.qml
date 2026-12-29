@@ -439,7 +439,9 @@ PanelWindow {
   // it changes, as saving it reloads Hyprland, and not at all for a workspace
   // that cannot take a layout, such as a named one.
   function setLayout(mode) {
-    var command = "anarchy-hyprland-workspace-layout-toggle " + mode
+    // Zones asks which areas first, and is set the same way after.
+    var command = mode === "zones" ? "hyprctl eval 'o.layout_picker.ask(true)'"
+      : "anarchy-hyprland-workspace-layout-toggle " + mode
       + " && if [[ $(anarchy-hyprland-workspace-layout-default) != \"" + mode + "\" ]]; then anarchy-hyprland-workspace-layout-default " + mode + "; fi"
     if (window.monitor && !window.monitor.focused)
       command = "hyprctl dispatch " + Util.shellQuote("hl.dsp.focus({ monitor = \"" + window.monitor.name + "\" })") + " >/dev/null && { " + command + "; }"

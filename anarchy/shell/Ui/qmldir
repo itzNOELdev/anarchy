@@ -22,6 +22,7 @@ KeyboardPanel 1.0 KeyboardPanel.qml
 MatchedIcon 1.0 MatchedIcon.qml
 MultiSelect 1.0 MultiSelect.qml
 NumberField 1.0 NumberField.qml
+AreasIcon 1.0 AreasIcon.qml
 OpticalGlyph 1.0 OpticalGlyph.qml
 OverlayWindow 1.0 OverlayWindow.qml
 Panel 1.0 Panel.qml

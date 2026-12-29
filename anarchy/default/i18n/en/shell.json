@@ -1150,6 +1150,8 @@
   "layoutPicker.zones": "Areas that stay where they are",
   "layoutPicker.floating": "Put windows wherever you like",
   "layoutPicker.grid": "Every window the same size",
+  "layoutPicker.ownAreas": "Make Your Own",
+  "layoutPicker.ownAreasAbout": "Draw your own areas, starting from the ones in use",
   "layoutPicker.orbit": "One in the middle, the others around it",
   "layoutPicker.scrolling": "A long strip you slide through",
   "layoutPicker.tiling": "One big window, the rest share the side",
@@ -1157,5 +1159,17 @@
   "launcher.windowsOpen": {
     "one": "%1 window open",
     "other": "%1 windows open"
-  }
+  },
+  "zones.addSmall": "Add a Small Window",
+  "zones.badName": "A name can't have | , ; [ ] \" or \\ in it",
+  "zones.cancel": "Cancel",
+  "zones.delete": "Delete",
+  "zones.deleteSure": "Really Delete?",
+  "zones.hint": "Click an area to split it, or hold Shift to split it the other way. Drag a line to move it.",
+  "zones.name": "Name your areas",
+  "zones.needsName": "Give your areas a name first",
+  "zones.readyMade": "%1 is a ready-made set, so yours needs another name",
+  "zones.replace": "Replace",
+  "zones.save": "Save",
+  "zones.startOver": "Start Over"
 }

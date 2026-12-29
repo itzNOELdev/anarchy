@@ -42,6 +42,10 @@ Item {
       if (String(event.name) !== "custom") return
       var fields = String(event.data || "").split(",")
       if (fields[0] !== "anarchy-zones") return
+      if (fields[1] === "edit") {
+        editor.open(fields[3].split(":").map(Number), fields[4])
+        return
+      }
       root.shown = fields[1] === "show"
       if (!root.shown) return
       root.screenName = fields[2]
@@ -49,6 +53,8 @@ Item {
       root.lit = fields[4].split("+").map(Number)
     }
   }
+
+  Editor { id: editor }
 
   Variants {
     model: Quickshell.screens.filter(function(screen) { return root.shown && screen.name === root.screenName })

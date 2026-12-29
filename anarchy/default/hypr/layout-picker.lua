@@ -1,11 +1,13 @@
 -- Super + L: every workspace layout in a panel the shell draws
 -- (shell/plugins/layout-picker/), told what to show through Hyprland's event
 -- socket. The workspace takes on each one gone to, choosing keeps it, and
--- cancelling puts back what was there. The keys are in bindings/views.lua.
+-- cancelling puts back what was there. Choosing Zones asks for the areas next, in
+-- the same panel. The keys are in bindings/views.lua.
 local M = {}
 
 local workspace_modes = require("default.hypr.workspace-modes")
 local views = require("default.hypr.views")
+local zones = require("default.hypr.zones")
 
 local SUBMAP = "anarchy-layouts"
 -- Layouts passed on the way to another aren't worth moving every window for.
@@ -33,7 +35,20 @@ function M.beside(index, count, direction)
   return row < math.ceil(count / COLUMNS) and math.min(index + COLUMNS, count) or index
 end
 
+-- The sets of areas, and after them making your own.
+local function count()
+  return session.sets and #session.sets + 1 or #MODES
+end
+
 local function apply()
+  if session.sets then
+    local set = session.sets[session.index]
+    if set and set ~= session.set then
+      session.set = set
+      zones.choose(set, session.monitor, true)
+    end
+    return
+  end
   local mode = MODES[session.index]
   if mode ~= session.applied then
     session.applied = mode
@@ -65,16 +80,15 @@ local function places(workspace)
   return kept
 end
 
-function M.open()
-  if session then
-    return M.step(1)()
-  end
+local function begin()
   local workspace = hl.get_active_workspace()
   if not workspace or workspace.id < 1 then
     return
   end
   local mode = workspace_modes.mode_of(workspace)
-  session = { index = 1, workspace = tostring(workspace.id), applied = mode, places = places(workspace) }
+  local monitor = hl.get_active_monitor()
+  session = { index = 1, workspace = tostring(workspace.id), applied = mode, places = places(workspace),
+    monitor = monitor.name, set = zones.chosen(monitor), set_before = zones.chosen(monitor) }
   for index, name in ipairs(MODES) do
     if name == mode then
       session.index = index
@@ -90,7 +104,41 @@ function M.open()
     end)
   end
   hl.dispatch(hl.dsp.submap(SUBMAP))
-  tell("open", session.index, session.start, table.concat(MODES, ";"))
+  return true
+end
+
+function M.open()
+  if session then
+    return M.step(1)()
+  end
+  if begin() then
+    tell("open", session.index, session.start, table.concat(MODES, ";"))
+  end
+end
+
+-- Which areas, once Zones is the layout. It stays until one is chosen, as the
+-- key that opened the panel was let go to get here.
+local function ask()
+  for index, mode in ipairs(MODES) do
+    session.index = mode == "zones" and index or session.index
+  end
+  apply()
+  session.stays = true
+  session.turn = (session.turn or 0) + 1
+  session.sets = { table.unpack(zones.ORDER) }
+  for index, set in ipairs(session.sets) do
+    session.index = set == session.set and index or session.index
+  end
+  tell("sets", session.index)
+end
+
+-- Straight to the areas, for something else that lists the layouts. Zones becomes
+-- the layout of every other workspace too when asked for one.
+function M.ask(for_all)
+  if not session and begin() then
+    session.for_all = for_all
+    ask()
+  end
 end
 
 local function leave()
@@ -100,8 +148,15 @@ local function leave()
 end
 
 function M.cancel()
-  if session and session.applied ~= MODES[session.start] then
+  if not session then
+    return
+  end
+  if session.set ~= session.set_before then
+    zones.choose(session.set_before, session.monitor, true)
+  end
+  if session.applied ~= MODES[session.start] then
     local kept = session.places
+    session.sets = nil
     session.index = session.start
     apply()
     hl.timer(function()
@@ -114,8 +169,34 @@ function M.cancel()
   leave()
 end
 
+local function choose_set()
+  if not session.sets[session.index] then
+    M.cancel()
+    zones.edit()
+    return
+  end
+  apply()
+  zones.choose(session.set, session.monitor)
+  if session.for_all then
+    hl.dispatch(hl.dsp.exec_cmd("anarchy-hyprland-workspace-layout-toggle zones --applied " .. session.workspace
+      .. "; anarchy-hyprland-workspace-layout-default zones"))
+  elseif MODES[session.start] ~= "zones" then
+    hl.dispatch(hl.dsp.exec_cmd("anarchy-hyprland-workspace-layout-toggle zones --applied " .. session.workspace))
+  end
+  leave()
+end
+
 function M.finish()
-  if not session or session.index == session.start then
+  if not session then
+    return
+  end
+  if session.sets then
+    return choose_set()
+  end
+  if MODES[session.index] == "zones" then
+    return ask()
+  end
+  if session.index == session.start then
     return M.cancel()
   end
   apply()
@@ -127,20 +208,20 @@ end
 function M.step(by)
   return function()
     if session then
-      choose((session.index - 1 + by) % #MODES + 1)
+      choose((session.index - 1 + by) % count() + 1)
     end
   end
 end
 
 function M.move(direction)
   if session then
-    choose(M.beside(session.index, #MODES, direction))
+    choose(M.beside(session.index, count(), direction))
   end
 end
 
 -- What the shell calls for the mouse.
 function M.pick(index, done)
-  if session and MODES[index] then
+  if session and index <= count() then
     choose(index)
     if done then
       M.finish()
@@ -153,7 +234,14 @@ function M.set_up()
   o.bind_expressions[M.open] = "o.layout_picker.open()"
   -- Pressed again it goes on to the next, whichever keys it is bound to.
   o.bind_universal[M.open] = true
-  views.held(function() return session end, M.finish)
+  -- Letting go where it began changes nothing, not even the areas.
+  views.held(function() return session end, function()
+    if session.index == session.start then
+      M.cancel()
+    else
+      M.finish()
+    end
+  end)
 end
 
 return M

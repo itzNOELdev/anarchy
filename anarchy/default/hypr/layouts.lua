@@ -700,6 +700,9 @@ local MARKS = {
 }
 
 function M.unmark(window, mode)
+  if mode ~= "zones" then
+    zones.untag(window)
+  end
   local has = {}
   for _, tag in ipairs(window.tags or {}) do
     has[(tag:gsub("%*$", ""))] = true
@@ -727,6 +730,8 @@ function M.left(id, mode)
   end
   if mode ~= "zones" then
     zones.left(id)
+  else
+    zones.entered(id)
   end
 end
 

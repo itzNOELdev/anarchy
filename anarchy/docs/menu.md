@@ -160,6 +160,7 @@ can point a submenu at an existing provider but cannot declare a new one:
   `<menuId>.<slugify(value)>`, with a `-` appended on collision so two values
   that slugify alike cannot silently drop a row.
 
+- `zones` is the sets of areas for the Zones layout, ready-made and your own. Its sixth field is `areas`, which draws the fifth, the areas themselves, as the row's icon.
 - `settings` is every option in Settings. Its rows have more fields: icon, its font, the page the option is on (shown under it, and searched like the name of a submenu above it) and its explanation.
 
 A provider marked `volatile` re-runs every time its submenu is entered — a

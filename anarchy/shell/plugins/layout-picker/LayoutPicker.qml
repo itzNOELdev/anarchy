@@ -28,6 +28,11 @@ Item {
 
   property bool shown: false
   property var modes: []
+  // The areas for Zones, which are asked for once it is chosen.
+  property bool choosingAreas: false
+  readonly property var cells: choosingAreas
+    ? Commons.ZoneSets.all.concat([{ glyph: "󰏫", name: Commons.I18n.t("layoutPicker.ownAreas"), about: Commons.I18n.t("layoutPicker.ownAreasAbout") }])
+    : modes.map(mode => root.layouts[mode])
   property int selected: 0
   property int start: 0
 
@@ -49,6 +54,13 @@ Item {
         root.modes = String(fields[4]).split(";").filter(function(mode) { return !!root.layouts[mode] })
         root.selected = Number(fields[2]) - 1
         root.start = Number(fields[3]) - 1
+        root.choosingAreas = false
+        root.shown = true
+      } else if (fields[1] === "sets") {
+        Commons.ZoneSets.reload()
+        root.choosingAreas = true
+        root.selected = Number(fields[2]) - 1
+        root.start = root.selected
         root.shown = true
       } else if (fields[1] === "select") root.selected = Number(fields[2]) - 1
       else if (fields[1] === "close") root.shown = false
@@ -115,11 +127,11 @@ Item {
         spacing: Style.space(6)
 
         Repeater {
-          model: root.modes
+          model: root.cells
 
           Rectangle {
             id: cell
-            required property string modelData
+            required property var modelData
             required property int index
             readonly property bool chosen: index === root.selected
 
@@ -135,7 +147,7 @@ Item {
               x: Style.spacing.sm
               y: Style.spacing.xs
               textFormat: Text.PlainText
-              text: cell.index < 9 ? cell.index + 1 : 0
+              text: cell.index < 9 ? cell.index + 1 : cell.index === 9 ? 0 : ""
               color: Commons.Color.menu.text
               opacity: 0.5
               font.family: Style.font.family
@@ -154,24 +166,38 @@ Item {
               color: Commons.Color.menu.text
             }
 
+            AreasIcon {
+              visible: !!cell.modelData.areas
+              areas: cell.modelData.areas || ""
+              anchors.horizontalCenter: parent.horizontalCenter
+              y: Style.space(22)
+              width: Style.space(38)
+              height: Style.space(27)
+              color: cell.chosen ? Commons.Color.menu.selectedText : Commons.Color.menu.text
+            }
+
             OpticalGlyph {
+              visible: !cell.modelData.areas
               anchors.horizontalCenter: parent.horizontalCenter
               y: Style.space(18)
               width: Style.space(34)
               height: width
-              paintedSize: width
-              fontFamily: "anarchy"
+              paintedSize: root.choosingAreas ? width * 0.75 : width
+              fontFamily: root.choosingAreas ? Style.font.family : "anarchy"
               fontSize: width
-              text: root.layouts[cell.modelData].glyph
+              text: cell.modelData.glyph || ""
               color: cell.chosen ? Commons.Color.menu.selectedText : Commons.Color.menu.text
             }
 
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
+              width: parent.width - Style.space(8)
+              horizontalAlignment: Text.AlignHCenter
+              elide: Text.ElideRight
               anchors.bottom: parent.bottom
               anchors.bottomMargin: Style.space(10)
               textFormat: Text.PlainText
-              text: root.layouts[cell.modelData].name
+              text: cell.modelData.name
               color: cell.chosen ? Commons.Color.menu.selectedText : Commons.Color.menu.text
               font.family: Style.font.family
               font.pixelSize: Style.font.bodySmall
@@ -189,7 +215,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         textFormat: Text.PlainText
-        text: root.modes[root.selected] ? root.layouts[root.modes[root.selected]].about : ""
+        text: root.cells[root.selected] ? root.cells[root.selected].about || root.cells[root.selected].name : ""
         color: Commons.Color.menu.text
         font.family: Style.font.family
         font.pixelSize: Style.font.body

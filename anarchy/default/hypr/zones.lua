@@ -12,27 +12,65 @@ local SETS_FILE = paths.state_home .. "/anarchy/zones"
 -- How near a border between two areas a window takes both.
 local BORDER = 40
 local CHECK_MS = 16
+-- How long a workspace's windows may still be coming back after a reload.
+local NEW_MS = 1000
 -- On a window that floats because its area lies on another, so it is known again
 -- after a reload.
 local OVER_TAG = "anarchy-zone-over"
--- A window within this of an area is in it, gaps and borders included.
-local NEAR = 40
+-- The areas a window is on, as 1+2, for finding it there after a reload.
+local AT_TAG = "anarchy-zone-at-"
 
 -- Each area as x, y, width and height in shares of the screen. One marked
 -- `over` lies on another, so its window floats: Hyprland draws the tiled window
--- in use over every other.
-M.SETS = {
-  studio = { { 0, 0, .7, .68 }, { .7, 0, .3, .68 }, { 0, .68, 1, .32 } },
-  theater = { { 0, 0, 1, .68 }, { 0, .68, 1 / 3, .32 }, { 1 / 3, .68, 1 / 3, .32 }, { 2 / 3, .68, 1 / 3, .32 } },
-  weave = { { 0, 0, .66, .5 }, { .66, 0, .34, .5 }, { .34, .5, .66, .5 }, { 0, .5, .34, .5 } },
-  corner = { { 0, 0, 1, 1 }, { .7, .65, .285, .32, over = true } },
-  bento = { { 0, 0, .5, .6 }, { .75, 0, .25, 1 }, { 0, .6, .75, .4 }, { .5, 0, .25, .3 }, { .5, .3, .25, .3 } },
-}
-M.NAMES = { "studio", "theater", "weave", "corner", "bento" }
+-- in use over every other. By name in small letters, as they are in the
+-- ready-made ones and then your own.
+M.SETS = {}
+local READY_MADE = paths.anarchy_path .. "/default/anarchy/zones"
+local OWN = paths.config_home .. "/anarchy/zones"
+local first_set
+-- Their names, in that order.
+M.ORDER = {}
+
+-- A set that is as it was stays the same table, so its windows stay put.
+local function load_sets()
+  local before = M.SETS
+  M.SETS, M.ORDER, first_set = {}, {}, nil
+  for _, path in ipairs({ READY_MADE, OWN }) do
+    local file = io.open(path, "r")
+    for line in file and file:lines() or function() end do
+      local name, text = line:match("^([^|]+)|([^|]+)")
+      local key = name and name:lower()
+      if key and not M.SETS[key] then
+        local set = { text = text }
+        for area in text:gmatch("%S+") do
+          local x, y, w, h, rest = area:match("^([%d.]+),([%d.]+),([%d.]+),([%d.]+)(.*)$")
+          x, y, w, h = tonumber(x), tonumber(y), tonumber(w), tonumber(h)
+          if x and y and w and h and w > 0 and h > 0 then
+            table.insert(set, { x, y, w, h, over = rest == ",over" })
+          end
+        end
+        -- The first can't lie on another: it is where windows go back to.
+        if #set > 0 and not set[1].over then
+          M.SETS[key] = before[key] and before[key].text == text and before[key] or set
+          first_set = first_set or key
+          table.insert(M.ORDER, key)
+        end
+      end
+    end
+    if file then
+      file:close()
+    end
+  end
+end
+
+load_sets()
 
 -- By workspace: its set, where its areas are, and the places taken. A place has
 -- the areas it covers, the windows in it, and the one in front.
 local workspaces = {}
+-- Those that have gone on to another layout. Hyprland still asks for them to be
+-- laid out until it has too, and always does under Floating.
+local gone = {}
 -- By monitor.
 local chosen = {}
 local drag
@@ -279,8 +317,8 @@ local function load_chosen()
     return
   end
   for line in file:lines() do
-    local monitor, name = line:match("^([^\t]+)\t([%w-]+)$")
-    if monitor and M.SETS[name] then
+    local monitor, name = line:match("^([^\t]+)\t([^\t]+)$")
+    if monitor then
       chosen[monitor] = name
     end
   end
@@ -305,7 +343,8 @@ end
 
 function M.chosen(monitor)
   load_chosen()
-  return monitor and chosen[monitor.name] or M.NAMES[1]
+  local name = monitor and chosen[monitor.name]
+  return M.SETS[name] and name or first_set
 end
 
 -- Lays the workspace in use out again. Other layouts don't know the message.
@@ -317,15 +356,26 @@ local function refresh()
   end
 end
 
--- Another set for the screen in use, or for the one named.
-function M.choose(name, monitor_name)
+-- Another set for the screen in use, or for the one named. One only being looked
+-- at isn't saved.
+function M.choose(name, monitor_name, looking)
   local monitor = monitor_name and hl.get_monitor(monitor_name) or hl.get_active_monitor()
+  name = name:lower()
   if not M.SETS[name] or not monitor then
     return false
   end
   load_chosen()
   chosen[monitor.name] = name
-  save_chosen()
+  if not looking then
+    save_chosen()
+  end
+  refresh()
+  return true
+end
+
+-- Your own sets were changed.
+function M.reload()
+  load_sets()
   refresh()
   return true
 end
@@ -401,6 +451,21 @@ local function tell(...)
   hl.dispatch(hl.dsp.event(table.concat({ "anarchy-zones", ... }, ",")))
 end
 
+-- Opens the editor (shell/plugins/zones/) on the screen in use, with the room
+-- that windows have on it.
+function M.edit()
+  local monitor = hl.get_active_monitor()
+  if not monitor then
+    return false
+  end
+  local gaps, reserved = hl.get_config("general.gaps_out"), monitor.reserved
+  local function edge(side)
+    return string.format("%.0f", reserved[side] + (type(gaps) == "table" and gaps[side] or tonumber(gaps) or 0))
+  end
+  tell("edit", monitor.name, table.concat({ edge("left"), edge("top"), edge("right"), edge("bottom") }, ":"), M.chosen(monitor))
+  return true
+end
+
 local function state_at_pointer()
   local monitor = hl.get_monitor_at_cursor()
   local workspace = monitor and (monitor.active_special_workspace or monitor.active_workspace)
@@ -467,6 +532,62 @@ local function let_go()
   end, { type = "oneshot", timeout = 10 })
 end
 
+local function at_tag(window)
+  for _, tag in ipairs(window.tags or {}) do
+    if tag:sub(1, #AT_TAG) == AT_TAG then
+      return tag
+    end
+  end
+end
+
+local function tagged_areas(window)
+  local tag = at_tag(window)
+  local areas = {}
+  for area in (tag and tag:sub(#AT_TAG + 1) or ""):gmatch("%d+") do
+    table.insert(areas, tonumber(area))
+  end
+  return #areas > 0 and areas or nil
+end
+
+-- For a window that has gone to another layout as well.
+function M.untag(window)
+  local tag = at_tag(window)
+  if tag then
+    hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = window }))
+  end
+end
+
+-- After a reload the windows are still where they were, and say so. Hyprland
+-- hands them back one by one.
+local function take_back(state, window)
+  local areas = tagged_areas(window)
+  if not areas then
+    return false
+  end
+  for _, area in ipairs(areas) do
+    local box, place = state.boxes[area], place_on(state, area)
+    if not box or box.over or place and table.concat(place.areas, "+") ~= table.concat(areas, "+") then
+      return false
+    end
+  end
+  add(state, areas, window.address)
+  return true
+end
+
+-- Has each window say where it is.
+local function tag_places(state)
+  for _, place in ipairs(state.places) do
+    local wanted = AT_TAG .. table.concat(place.areas, "+")
+    for _, address in ipairs(place.windows) do
+      local window = window_at(address)
+      if window and at_tag(window) ~= wanted then
+        M.untag(window)
+        hl.dispatch(hl.dsp.window.tag({ tag = "+" .. wanted, window = window }))
+      end
+    end
+  end
+end
+
 local function recalculate(ctx)
   if #ctx.targets == 0 then
     return
@@ -474,13 +595,20 @@ local function recalculate(ctx)
   local first = ctx.targets[1].window
   local workspace = first and first.workspace
   local id = workspace and tostring(workspace.id) or ""
+  if gone[id] then
+    for _, target in ipairs(ctx.targets) do
+      target:place(ctx.area)
+    end
+    return
+  end
   local name = M.chosen(first and first.monitor)
   local boxes = M.boxes(M.SETS[name], ctx.area)
   local state = workspaces[id]
   local fresh = not state
   if fresh then
-    state = { places = {}, over = {}, back = {}, told = {} }
+    state = { places = {}, over = {}, back = {}, told = {}, new = true }
     workspaces[id] = state
+    hl.timer(function() state.new = false end, { type = "oneshot", timeout = NEW_MS })
   end
 
   local windows, active = {}, nil
@@ -495,7 +623,7 @@ local function recalculate(ctx)
 
   -- Another set: every window again, in the order of the areas they had.
   local again = {}
-  if state.name ~= name and not fresh then
+  if state.set ~= M.SETS[name] and not fresh then
     table.sort(state.places, function(a, b) return a.areas[1] < b.areas[1] end)
     for _, place in ipairs(state.places) do
       if place.front then
@@ -511,7 +639,7 @@ local function recalculate(ctx)
     end
     state.places = {}
   end
-  state.name, state.boxes = name, boxes
+  state.set, state.boxes = M.SETS[name], boxes
 
   local function present(address)
     if windows[address] then
@@ -540,7 +668,7 @@ local function recalculate(ctx)
     end
   end
 
-  -- After a reload the windows are still where they were.
+  -- One that floats isn't among the windows to lay out.
   if fresh then
     for _, window in ipairs(hl.get_workspace_windows(workspace)) do
       if window.floating and tabs.has_tag(window, OVER_TAG) then
@@ -555,20 +683,10 @@ local function recalculate(ctx)
         end
       end
     end
-    for _, target in ipairs(ctx.targets) do
-      local window = target.window
-      for area, box in ipairs(boxes) do
-        if window and not place_of(state, window.address) and not box.over
-          and math.abs(window.at.x - box.x) < NEAR and math.abs(window.at.y - box.y) < NEAR
-          and math.abs(window.size.x - box.w) < 2 * NEAR and math.abs(window.size.y - box.h) < 2 * NEAR then
-          add(state, { area }, window.address)
-        end
-      end
-    end
   end
   for _, target in ipairs(ctx.targets) do
     local window = target.window
-    if window and not place_of(state, window.address) then
+    if window and not place_of(state, window.address) and not (state.new and take_back(state, window)) then
       settle(state, window.address)
     end
   end
@@ -597,6 +715,7 @@ local function recalculate(ctx)
   end
   float_over(id, state)
   show(id, state)
+  tag_places(state)
 end
 
 local function in_use()
@@ -687,17 +806,26 @@ function M.move(direction)
   return true
 end
 
+-- A workspace that has gone on to another layout, or come to this one.
 function M.left(id)
   local state = workspaces[id]
   workspaces[id] = nil
+  gone[id] = true
   for key in pairs(state and state.told or {}) do
     tabs.forget(key)
   end
   for _, window in ipairs(hl.get_windows()) do
-    if window.workspace and tostring(window.workspace.id) == id and tabs.has_tag(window, OVER_TAG) then
-      put_back(window.address)
+    if window.workspace and tostring(window.workspace.id) == id then
+      M.untag(window)
+      if tabs.has_tag(window, OVER_TAG) then
+        put_back(window.address)
+      end
     end
   end
+end
+
+function M.entered(id)
+  gone[id] = nil
 end
 
 function M.set_up()
@@ -733,7 +861,7 @@ function M.set_up()
   -- A set chosen while another workspace was shown.
   hl.on("workspace.active", function(workspace)
     local state = workspace and workspaces[tostring(workspace.id)]
-    if state and workspace.tiled_layout == "lua:zones" and state.name ~= M.chosen(workspace.monitor) then
+    if state and workspace.tiled_layout == "lua:zones" and state.set ~= M.SETS[M.chosen(workspace.monitor)] then
       refresh()
     end
   end)
