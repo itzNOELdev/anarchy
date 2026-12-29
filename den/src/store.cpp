@@ -922,6 +922,15 @@ void Store::build() {
     add(commandSetting("desktop.scrolling", "desktop", "Which way Scrolling goes", strings({"sideways", "down"}),
         [this] { return output("anarchy-hyprland-workspace-scrolling", {"--default"}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-scrolling", {"--default", v}); }));
+    add(commandSetting("desktop.snapOffer", "desktop", "Offer other windows after a snap", strings({"on", "off"}),
+        [this] { return output("anarchy-hyprland-window-snap-offer", {}); },
+        [this](const QString &v) { return runOk("anarchy-hyprland-window-snap-offer", {v}); }));
+    add(commandSetting("desktop.deckCards", "desktop", "Cards Deck shows behind the one in front", strings({"0", "1", "2", "3"}),
+        [this] { return output("anarchy-hyprland-workspace-deck", {}); },
+        [this](const QString &v) { return runOk("anarchy-hyprland-workspace-deck", {v}); }));
+    add(commandSetting("desktop.duoMain", "desktop", "The side Duo has the main window on", strings({"left", "right"}),
+        [this] { return output("anarchy-hyprland-workspace-duo", {}); },
+        [this](const QString &v) { return runOk("anarchy-hyprland-workspace-duo", {v}); }));
     add(commandSetting("desktop.zonesFull", "desktop", "A new window when every area is taken", strings({"share", "float"}),
         [this] { return output("anarchy-hyprland-workspace-zones", {"--when-full"}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-zones", {"--when-full", v}); }));

@@ -13,8 +13,11 @@ SettingsPage {
 
     lists: ["windowRules", "workspaces", "zoneSets"]
 
-    readonly property bool zonesInUse: backend.values["desktop.layout"] === "zones"
-        || (backend.lists.workspaces || []).some(w => w.layout === "zones")
+    readonly property bool zonesInUse: inUse("zones")
+
+    function inUse(layout) {
+        return backend.values["desktop.layout"] === layout || (backend.lists.workspaces || []).some(w => w.layout === layout)
+    }
 
     function pixels(v) { return qsTr("%1 px").arg(Math.round(v).toLocaleString(Qt.locale(), 'f', 0)) }
 
@@ -35,6 +38,34 @@ SettingsPage {
                 { value: "deck", text: qsTr("Deck"), glyph: "\u{F2055}", glyphFamily: "anarchy" },
                 { value: "duo", text: qsTr("Duo"), glyph: "\u{F2057}", glyphFamily: "anarchy" },
                 { value: "zones", text: qsTr("Zones"), glyph: "\u{F2059}", glyphFamily: "anarchy" }
+            ]
+        }
+        ChoiceRow {
+            visible: page.inUse("floating")
+            setting: "desktop.snapOffer"
+            keywords: qsTr("snap assist fill windows")
+            label: qsTr("After a window snaps to a side")
+            options: [
+                { value: "on", text: qsTr("Offer the others for the rest") },
+                { value: "off", text: qsTr("Do nothing") }
+            ]
+        }
+        ChoiceRow {
+            visible: page.inUse("deck")
+            setting: "desktop.deckCards"
+            keywords: qsTr("deck cards bars")
+            label: qsTr("Cards that show behind the front one")
+            options: [0, 1, 2, 3].map(count => ({ value: String(count), text: count.toLocaleString(Qt.locale(), 'f', 0) }))
+        }
+        ChoiceRow {
+            visible: page.inUse("duo")
+            setting: "desktop.duoMain"
+            keywords: qsTr("duo main side")
+            label: qsTr("Main window in Duo")
+            sublabel: qsTr("On an upright screen, left is the top and right the bottom")
+            options: [
+                { value: "left", text: qsTr("Left") },
+                { value: "right", text: qsTr("Right") }
             ]
         }
         ChoiceRow {
