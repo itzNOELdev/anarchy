@@ -283,6 +283,26 @@ int frameOfAnarchyFloatingWindow(lua_State *L) {
   return 0;
 }
 
+// least(address): the smallest an app lets its window be.
+int leastOfAnarchyFloatingWindow(lua_State *L) {
+  if (lua_type(L, 1) != LUA_TSTRING)
+    return 0;
+  const auto ADDRESS = std::strtoull(lua_tostring(L, 1), nullptr, 16);
+  for (const auto &weak : g_pAnarchyFloatingGlobalState->bars) {
+    const auto BAR    = weak.lock();
+    const auto WINDOW = BAR ? BAR->getOwner() : nullptr;
+    if (!WINDOW || (uintptr_t)WINDOW.get() != ADDRESS)
+      continue;
+    const auto LEAST = WINDOW->minSize();
+    if (!LEAST)
+      return 0;
+    lua_pushnumber(L, LEAST->x);
+    lua_pushnumber(L, LEAST->y);
+    return 2;
+  }
+  return 0;
+}
+
 static void bringCardsBack() {
   for (const auto &weak : g_pAnarchyFloatingGlobalState->bars)
     if (const auto BAR = weak.lock())
@@ -425,7 +445,7 @@ static PLUGIN_DESCRIPTION_INFO initializeAnarchyFloating(HANDLE handle) {
 
   if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", "set_tabs", ::setAnarchyFloatingTabs))
     throw std::runtime_error("[hb] Failed to register hyprbars.set_tabs");
-  for (const auto &[name, function] : {std::pair{"dragged", ::draggedAnarchyFloatingWindow}, std::pair{"resize_dragged", ::resizeDraggedAnarchyFloatingWindow}, std::pair{"frame", ::frameOfAnarchyFloatingWindow}})
+  for (const auto &[name, function] : {std::pair{"dragged", ::draggedAnarchyFloatingWindow}, std::pair{"resize_dragged", ::resizeDraggedAnarchyFloatingWindow}, std::pair{"frame", ::frameOfAnarchyFloatingWindow}, std::pair{"least", ::leastOfAnarchyFloatingWindow}})
     if (!HyprlandAPI::addLuaFunction(ANARCHY_FLOATING_PHANDLE, "hyprbars", name, function))
       throw std::runtime_error(std::string("[hb] Failed to register hyprbars.") + name);
 

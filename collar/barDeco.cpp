@@ -432,6 +432,8 @@ bool CAnarchyFloatingHyprBar::startTopEdgeResize(Event::SCallbackInfo &info, PHL
   const auto corner = shape == "top_left_corner"  ? Layout::CORNER_TOPLEFT
                     : shape == "top_right_corner" ? Layout::CORNER_TOPRIGHT
                                                   : Layout::CORNER_TOP;
+  // The windows snapped beside it are resized along with it.
+  HyprlandAPI::invokeHyprctlCommand("eval", "if o.snap then o.snap.hold() end");
   g_layoutManager->beginDragTarget(window->layoutTarget(), MBIND_RESIZE, corner);
 
   // The press never reaches Hyprland, so neither does the release: the up
@@ -460,7 +462,8 @@ void CAnarchyFloatingHyprBar::handleUpEvent(Event::SCallbackInfo &info) {
     if (MOVING) {
       keepTitlebarReachable();
       HyprlandAPI::invokeHyprctlCommand("eval", "if o.snap then o.snap.dropped() end");
-    }
+    } else
+      HyprlandAPI::invokeHyprctlCommand("eval", "if o.snap then o.snap.let_go() end");
 
     LOG(Log::DEBUG, "[hyprbars] Dragging ended on {:x}", (uintptr_t)m_pWindow.lock().get());
   }
