@@ -39,7 +39,13 @@ The first window fills the screen, the second takes half of it, and each one aft
 
 ![Tiling: an editor on the left, with the file manager above a terminal on the right](images/layout-tiling.webp)
 
-`Super + J` turns a split from side by side to one above the other. In configuration files and commands this layout is called `dwindle`.
+Choosing Tiling asks how it should arrange them. What you see above is _Dwindle_. _Master_ keeps one large window, with all the others stacked beside it. A window you open becomes the large one.
+
+![Tiling set to Master: a large editor on the left, with three smaller windows stacked on the right](images/layout-tiling-master.webp)
+
+`Super + J` turns a split in Dwindle from side by side to one above the other. In Master it makes the window you're on the large one, and pressed again it swaps the two back.
+
+Workspaces you haven't chosen for follow _Arrange tiled windows_ under _Windows_ in Settings, or `anarchy hyprland workspace tiling --default master`. In configuration files and commands the layout itself is called `dwindle`, whichever of the two it uses.
 
 ## Floating
 
