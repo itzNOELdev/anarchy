@@ -45,7 +45,9 @@ chmod +x "$mock_bin/anarchy-shell"
 shutdown_log="$test_tmp/shutdown.log"
 PATH="$mock_bin:$PATH" HYPRCTL_LOG="$shutdown_log" WAIT_FOR_CLOSE_LOG="$shutdown_log" \
   timeout 2s "$ROOT/bin/anarchy-hyprland-window-close-all" --wait || fail "shutdown dispatches window closes even when shell IPC is slow"
-diff -u "$expected_log" "$shutdown_log" || fail "shutdown still closes windows and returns to the first workspace"
+# Before anything closes, the layouts are told to keep what is open now.
+[[ $(head -n 1 "$shutdown_log") == "eval o.layouts.leave()" ]] || fail "shutdown has the layouts keep their places first" "$(cat "$shutdown_log")"
+diff -u "$expected_log" <(tail -n +2 "$shutdown_log") || fail "shutdown still closes windows and returns to the first workspace"
 pass "shutdown dispatches window closes even when shell IPC is slow"
 
 export PATH="$mock_bin:$PATH" HYPRCTL_LOG="$hyprctl_log"

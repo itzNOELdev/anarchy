@@ -466,6 +466,7 @@ M.resize_window = held_binding(function() return hl.dsp.window.resize() end, fun
 end, function()
   stop_resizing()
   atlas.let_go()
+  canvas.changed()
 end)
 
 -- The spot a window being moved is over, unless it is the one it came from.
@@ -613,6 +614,13 @@ M.toggle_floating = action(function()
     return hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
   end
 end, "o.layouts.toggle_floating")
+
+-- Logging out closes every window, which is not putting them away: Atlas and Canvas
+-- have them back where they were afterwards.
+function M.leave()
+  atlas.leave()
+  canvas.hold()
+end
 
 -- From Settings: how many cards Deck shows behind the one in front, and the side
 -- Duo has the main window on, which keeps its size.

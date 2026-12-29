@@ -17,6 +17,8 @@ local CELLS_FILE = paths.state_home .. "/anarchy/atlas-cells"
 -- The share of the screen a column or row takes when it isn't the only one.
 local SHARE = 0.92
 local MIN_SHARE, MAX_SHARE = 0.2, 1
+-- How many logins a window is waited for.
+local LOGINS = 3
 local inside, pointer = camera.inside, camera.pointer
 local STEPS = {
   l = { axis = "col", by = -1 }, r = { axis = "col", by = 1 },
@@ -25,9 +27,11 @@ local STEPS = {
 
 local workspaces = {}
 local held, saved_text = nil, nil
+-- While logging out closes every window, what was saved stays as it is.
+local leaving = false
 
 function M.new_state()
-  return { cells = {}, col = {}, row = {}, at = nil }
+  return { cells = {}, col = {}, row = {}, at = nil, waiting = {} }
 end
 
 local function at_cell(state, col, row, except)
@@ -124,10 +128,47 @@ function M.neighbour(state, from, direction)
   return best
 end
 
+-- Where a window goes that was here as the last session ended. Those come back in
+-- any order, and only some of them may, so it is put in order among the ones that
+-- have: into their column or row if it was in it, or else between them.
+local function take_back(state, class)
+  for index, place in ipairs(class and state.waiting or {}) do
+    if place.class == class then
+      local cell = { was = { col = place.col, row = place.row } }
+      for _, axis in ipairs({ "col", "row" }) do
+        local same, before, after
+        for _, other in pairs(state.cells) do
+          local was = other.was and other.was[axis]
+          if was == place[axis] then
+            same = other[axis]
+          elseif was and was < place[axis] then
+            before = math.max(before or other[axis], other[axis])
+          elseif was then
+            after = math.min(after or other[axis], other[axis])
+          end
+        end
+        if not (same or before or after) and next(state.cells) then
+          return
+        end
+        cell[axis] = same or before and before + 0.5 or after and after - 0.5 or 1
+        if not same then
+          state[axis][cell[axis]] = place[axis .. "_share"]
+        end
+      end
+      while at_cell(state, cell.col, cell.row) do
+        cell.col = cell.col + 0.25
+      end
+      table.remove(state.waiting, index)
+      return cell
+    end
+  end
+end
+
 -- Brings the cells in line with the windows there are. A new one goes in the
 -- first free cell to the right of the one in use, and the view goes with it.
+-- One whose class was here in the last session goes back to its place.
 -- `keep` has those whose cells wait for them, though they aren't laid out now.
-function M.sync(state, ids, active, keep)
+function M.sync(state, ids, active, keep, classes)
   local present, closed = setmetatable({}, { __index = keep }), nil
   for _, id in ipairs(ids) do
     present[id] = true
@@ -157,12 +198,18 @@ function M.sync(state, ids, active, keep)
 
   for _, id in ipairs(ids) do
     if not state.cells[id] then
-      local beside = state.cells[active] or state.cells[state.at]
-      local col, row = beside and beside.col + 1 or 1, beside and beside.row or 1
-      while at_cell(state, col, row) do
-        col = col + 1
+      local cell = take_back(state, classes and classes[id])
+      if cell then
+        state.cells[id] = cell
+        close_up(state)
+      else
+        local beside = state.cells[active] or state.cells[state.at]
+        local col, row = beside and beside.col + 1 or 1, beside and beside.row or 1
+        while at_cell(state, col, row) do
+          col = col + 1
+        end
+        state.cells[id] = { col = col, row = row }
       end
-      state.cells[id] = { col = col, row = row }
       state.at = id
     end
   end
@@ -217,13 +264,27 @@ function M.resize_band(state, axis, band, share)
   state[axis][band] = math.max(MIN_SHARE, math.min(MAX_SHARE, share))
 end
 
--- The cells outlast a config reload but not Hyprland, whose window addresses
--- they are kept under.
+-- The cells are kept under window addresses, which outlast a config reload but not
+-- Hyprland. The next session goes by the class of each window.
 local function save()
+  if leaving then
+    return
+  end
   local lines = {}
   for id, state in pairs(workspaces) do
     for window, cell in pairs(state.cells) do
       table.insert(lines, string.format("%s\tcell\t%s\t%d\t%d\n", id, window, cell.col, cell.row))
+      if cell.was then
+        table.insert(lines, string.format("%s\twas\t%s\t%d\t%d\n", id, window, cell.was.col, cell.was.row))
+      end
+      if cell.class then
+        table.insert(lines, string.format("%s\tapp\t%d\t%d\t%.4f\t%.4f\t0\t%s\n", id, cell.col, cell.row,
+          state.col[cell.col] or 0, state.row[cell.row] or 0, cell.class))
+      end
+    end
+    for _, place in ipairs(state.waiting) do
+      table.insert(lines, string.format("%s\twaiting\t%d\t%d\t%.4f\t%.4f\t%d\t%s\n", id, place.col, place.row,
+        place.col_share or 0, place.row_share or 0, place.age, place.class))
     end
     for _, axis in ipairs({ "col", "row" }) do
       for band, share in pairs(state[axis]) do
@@ -256,13 +317,28 @@ local function load()
   if not file then
     return
   end
-  if file:read("l") == (os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "") then
-    for line in file:lines() do
+  local same = file:read("l") == (os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "")
+  for line in file:lines() do
+    local id, kind, col, row, col_share, row_share, age, class = line:match("^(%S+)\t(%l+)\t(%d+)\t(%d+)\t([%d.]+)\t([%d.]+)\t(%d+)\t(.+)$")
+    age = class and tonumber(age) + (same and 0 or 1)
+    if class and (kind == "app" and not same or kind == "waiting") and age <= LOGINS then
+      workspaces[id] = workspaces[id] or M.new_state()
+      local function share(text)
+        local value = tonumber(text)
+        return value and value > 0 and value or nil
+      end
+      table.insert(workspaces[id].waiting, {
+        col = math.tointeger(tonumber(col)), row = math.tointeger(tonumber(row)),
+        col_share = share(col_share), row_share = share(row_share), age = age, class = class,
+      })
+    elseif same and not class then
       local id, kind, first, second, third = line:match("^(%S+)\t(%l+)\t(%S+)\t?(%S*)\t?(%S*)$")
       if id then
         workspaces[id] = workspaces[id] or M.new_state()
         if kind == "cell" and tonumber(second) and tonumber(third) then
           workspaces[id].cells[first] = { col = math.tointeger(tonumber(second)), row = math.tointeger(tonumber(third)) }
+        elseif kind == "was" and workspaces[id].cells[first] and tonumber(second) and tonumber(third) then
+          workspaces[id].cells[first].was = { col = math.tointeger(tonumber(second)), row = math.tointeger(tonumber(third)) }
         elseif kind == "at" then
           workspaces[id].at = first
         elseif (kind == "col" or kind == "row") and tonumber(first) and tonumber(second) then
@@ -459,7 +535,7 @@ local function recalculate(ctx)
   local state = workspaces[key] or M.new_state()
   workspaces[key] = state
 
-  local ids, targets, active = {}, {}, nil
+  local ids, targets, classes, active = {}, {}, {}, nil
   state.windows = {}
   for _, target in ipairs(ctx.targets) do
     local id = id_of(target.window)
@@ -467,6 +543,8 @@ local function recalculate(ctx)
       table.insert(ids, id)
       targets[id] = target
       state.windows[id] = target.window.address
+      local class = target.window.initial_class or ""
+      classes[id] = class ~= "" and not class:find("[\t\n]") and class or nil
       if target.window.active then
         active = id
       end
@@ -488,7 +566,10 @@ local function recalculate(ctx)
   if mine and held.kind == "move" then
     keep[held.id] = true
   end
-  M.sync(state, ids, active, keep)
+  M.sync(state, ids, active, keep, classes)
+  for id, class in pairs(classes) do
+    state.cells[id].class = class
+  end
   if not state.cells[state.at] then
     state.at = active or ids[1]
   end
@@ -519,8 +600,15 @@ local function focused(window)
   end
 end
 
+-- As logging out closes every window: what is open now is what was left.
+function M.leave()
+  save()
+  leaving = true
+end
+
 function M.set_up()
   load()
+  hl.on("window.open_early", function() leaving = false end)
   hl.layout.register("atlas", {
     recalculate = recalculate,
     -- Any message is a reason to lay the windows out again, and nothing more.

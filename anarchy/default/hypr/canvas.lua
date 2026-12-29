@@ -6,6 +6,7 @@
 -- open where they should and nothing has to be drawn twice.
 
 local camera = require("default.hypr.camera")
+local memory = require("default.hypr.canvas-memory")
 
 local M = {}
 
@@ -144,6 +145,7 @@ local function rest_at(workspace, x, y)
       end
     end
     hl.config({ animations = { enabled = animated } })
+    memory.shifted(workspace.id, by_x, by_y)
   end
 
   camera.close()
@@ -230,12 +232,28 @@ function M.move(direction)
   local x = direction == "l" and -STEP or direction == "r" and STEP or 0
   local y = direction == "u" and -STEP or direction == "d" and STEP or 0
   hl.dispatch(hl.dsp.window.move({ x = x, y = y, relative = true, window = window }))
+  memory.changed()
   return true
 end
 
--- A window the mode opened goes where it covers nothing, near what is looked at.
+-- Something on a canvas may have been moved by hand.
+M.changed = memory.changed
+M.hold = memory.hold
+
+-- A window the mode opened goes back to where it was left in the last session, or
+-- else where it covers nothing, near what is looked at.
 function M.opened(window)
   if not lies_on(window) then
+    return
+  end
+  local before = memory.take(window)
+  if before then
+    local at = "address:" .. window.address
+    hl.dispatch(hl.dsp.window.resize({ x = before.w, y = before.h, relative = false, window = at }))
+    hl.dispatch(hl.dsp.window.move({ x = before.x, y = before.y, relative = false, window = at }))
+    reveal(window, before)
+    memory.write()
+    camera.fit_again()
     return
   end
   local boxes, box = scene(window.workspace).boxes, box_of(window)
@@ -283,6 +301,7 @@ function M.set(default, workspaces, check)
   if not ready and (default or #workspaces > 0) then
     ready = true
     camera.add_scene(scene)
+    memory.set_up(check)
     -- Focus from elsewhere, such as the dock or Alt + Tab, brings the view along.
     hl.on("window.active", function(window)
       if lies_on(window) and not camera.away() then

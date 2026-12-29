@@ -659,6 +659,34 @@ end
 LUA
 pass "atlas keeps every window within reach"
 
+ANARCHY_PATH="$ROOT" HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "atlas puts apps back where they were, in whatever order they open"
+package.path = os.getenv("ANARCHY_PATH") .. "/?.lua;" .. package.path
+local atlas = require("default.hypr.atlas")
+local before = { a = "1,1", b = "2,1", c = "3,1", d = "2,2", e = "4,3", f = "1,3" }
+
+math.randomseed(2)
+for _ = 1, 200 do
+  local state, classes, names, ids = atlas.new_state(), {}, {}, {}
+  for name, place in pairs(before) do
+    local col, row = place:match("(%d),(%d)")
+    table.insert(state.waiting, { class = name, col = tonumber(col), row = tonumber(row), col_share = tonumber(col) / 10 })
+    table.insert(names, math.random(#names + 1), name)
+  end
+  for _, name in ipairs(names) do
+    table.insert(ids, "w" .. name)
+    classes["w" .. name] = name
+    atlas.sync(state, ids, ids[1], nil, classes)
+  end
+  for name, place in pairs(before) do
+    local cell = state.cells["w" .. name]
+    assert(cell.col .. "," .. cell.row == place, name .. " came back to " .. cell.col .. "," .. cell.row)
+    assert(state.col[cell.col] == cell.col / 10, "a column lost its width")
+  end
+  assert(#state.waiting == 0, "a place is still kept for a window that is back")
+end
+LUA
+pass "atlas puts apps back where they were, in whatever order they open"
+
 # Windows of any size opened on a canvas from anywhere: none covers another, and
 # the arrow keys get from each one to every other.
 ANARCHY_PATH="$ROOT" HOME="$home_dir" XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA'

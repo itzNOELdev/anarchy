@@ -5,6 +5,11 @@
 
 clients=$(hyprctl clients -j) || exit 1
 
+# Logging out is not putting windows away: an Atlas or a Canvas has them back afterwards.
+if [[ ${1:-} == "--wait" ]]; then
+  hyprctl eval 'o.layouts.leave()' >/dev/null
+fi
+
 # Capture the owning processes before their windows disappear. Window closure
 # alone does not mean an application has finished writing its shutdown state.
 if [[ ${1:-} == "--wait" ]]; then
