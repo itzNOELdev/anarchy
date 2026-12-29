@@ -975,7 +975,7 @@ static const QHash<QString, QVariant> &anarchyDefaults() {
         {"desktop.dockSize", 100}, {"desktop.dockSpacing", 100}, {"desktop.dockPadding", 100}, {"desktop.dockMagnification", 115}, {"desktop.dockTrash", true}, {"desktop.dockBadges", true}, {"desktop.dockPreviews", true},
         {"desktop.launcherStyle", "compact"}, {"desktop.launcherColumns", "auto"}, {"desktop.launcherIconSize", 100},
         {"desktop.launcherRecent", true}, {"desktop.launcherCategories", false}, {"desktop.launcherNames", true},
-        {"desktop.layout", "dwindle"}, {"desktop.zonesFull", "share"}, {"desktop.workspaceCount", 5},
+        {"desktop.layout", "dwindle"}, {"desktop.scrolling", "sideways"}, {"desktop.zonesFull", "share"}, {"desktop.workspaceCount", 5},
         {"desktop.gaps", true}, {"desktop.gapsInner", 5}, {"desktop.gapsOuter", 10}, {"desktop.borderSize", 2},
         {"desktop.dimInactive", false}, {"desktop.cursorWarps", true},
         {"desktop.hideCursor", 0.0}, {"desktop.oneWindowRatio", false},

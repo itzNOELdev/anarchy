@@ -919,6 +919,9 @@ void Store::build() {
         [this] { return output("anarchy-hyprland-workspace-zones", {}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-zones", {"--use", v}); }));
     m_settings.last().choicesList = "zoneSets";
+    add(commandSetting("desktop.scrolling", "desktop", "Which way Scrolling goes", strings({"sideways", "down"}),
+        [this] { return output("anarchy-hyprland-workspace-scrolling", {"--default"}); },
+        [this](const QString &v) { return runOk("anarchy-hyprland-workspace-scrolling", {"--default", v}); }));
     add(commandSetting("desktop.zonesFull", "desktop", "A new window when every area is taken", strings({"share", "float"}),
         [this] { return output("anarchy-hyprland-workspace-zones", {"--when-full"}); },
         [this](const QString &v) { return runOk("anarchy-hyprland-workspace-zones", {"--when-full", v}); }));

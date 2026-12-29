@@ -78,10 +78,21 @@ SettingsPage {
             label: qsTr("Keep how windows split when they move")
             sublabel: qsTr("Otherwise a window that moves may turn a side-by-side split into one above the other")
         }
+        ChoiceRow {
+            visible: backend.values["desktop.layout"] === "scrolling"
+            setting: "desktop.scrolling"
+            keywords: qsTr("vertical horizontal direction")
+            label: qsTr("Scroll through windows")
+            sublabel: qsTr("A workspace you turned by itself keeps its own way")
+            options: [
+                { value: "sideways", text: qsTr("Sideways") },
+                { value: "down", text: qsTr("Up and down") }
+            ]
+        }
         SliderRow {
             visible: backend.values["desktop.layout"] === "scrolling"
             setting: "desktop.columnWidth"
-            label: qsTr("Width of a new column")
+            label: qsTr("Size of a new window")
             from: 0.2
             to: 1
             stepSize: 0.05

@@ -325,7 +325,7 @@ void Store::buildAnarchy() {
     addHypr("desktop.resizeOnBorder", "desktop", "bool", "general:resize_on_border", "Resize windows by dragging their border");
     addHypr("desktop.focusOnActivate", "desktop", "bool", "misc:focus_on_activate", "Switch to apps that ask for attention");
     addHypr("desktop.preserveSplit", "desktop", "bool", "dwindle:preserve_split", "Keep how windows split when they move");
-    addHypr("desktop.columnWidth", "desktop", "real", "scrolling:column_width", "Width of a new column", 0.2, 1, 0.05);
+    addHypr("desktop.columnWidth", "desktop", "real", "scrolling:column_width", "Size of a new window", 0.2, 1, 0.05);
     addHypr("desktop.hideOnKeyPress", "desktop", "bool", "cursor:hide_on_key_press", "Hide the pointer while typing");
     {
         Setting s;

@@ -38,6 +38,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
          {"themes", "iconSets", "iconMatch", "cursorSets", "screensavers", "backgrounds"}},
         {state + "/workspace-layouts", true, {"desktop.layout"}, {"workspaces"}},
         {state + "/zones", false, {"desktop.zones"}, {}},
+        {state + "/scrolling", false, {"desktop.scrolling"}, {}},
         {state + "/zones-when-full", false, {"desktop.zonesFull"}, {}},
         {config + "/anarchy/zones", false, {"desktop.zones"}, {"zoneSets"}},
         {state + "/defaults", true, {"general.editor", "general.shell"}, {}},
