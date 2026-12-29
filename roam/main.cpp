@@ -8,6 +8,7 @@
 #include <cmath>
 #include <format>
 
+#include <hyprland/src/keybinds/Manager.hpp>
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/render/pass/PassElement.hpp>
 // What the pass has to draw, and where, can't be asked for.
@@ -326,10 +327,11 @@ namespace {
 
   // On a layout with gestures of its own no swipe is Hyprland's. Three fingers
   // carry the camera, and four step to the next window; both pull the windows
-  // along, so moving left shows what is to the right.
+  // along, so moving left shows what is to the right. While something else has the
+  // keys, as the overview of the workspaces does, it has the swipes too.
   void swipeBegin(const IPointer::SSwipeBeginEvent &event, Event::SCallbackInfo &info) {
     const auto monitor = atlasHere();
-    swiping = event.fingers > 2 && monitor && ((zoomed(monitor) && !camera.leaving) || hasOwnGestures(monitor)) ? event.fingers : 0;
+    swiping = event.fingers > 2 && monitor && ((zoomed(monitor) && !camera.leaving) || (hasOwnGestures(monitor) && Keybinds::mgr()->currentSubmap().empty())) ? event.fingers : 0;
     swiped = {};
     info.cancelled = info.cancelled || swiping;
   }
