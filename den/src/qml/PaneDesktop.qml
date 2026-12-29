@@ -103,8 +103,19 @@ SettingsPage {
             label: qsTr("Keep a lone window from stretching")
             sublabel: qsTr("A single window on a wide screen stays a comfortable shape instead of filling it")
         }
+        ChoiceRow {
+            visible: page.inUse("dwindle")
+            setting: "desktop.tiling"
+            keywords: qsTr("dwindle master stack main window")
+            label: qsTr("Arrange tiled windows")
+            sublabel: value === "master" ? qsTr("One large window, the rest stacked beside it") : qsTr("Each window splits the space of the last")
+            options: [
+                { value: "dwindle", text: qsTr("Dwindle") },
+                { value: "master", text: qsTr("Master") }
+            ]
+        }
         ToggleRow {
-            visible: backend.values["desktop.layout"] === "dwindle"
+            visible: backend.values["desktop.layout"] === "dwindle" && backend.values["desktop.tiling"] !== "master"
             setting: "desktop.preserveSplit"
             label: qsTr("Keep how windows split when they move")
             sublabel: qsTr("Otherwise a window that moves may turn a side-by-side split into one above the other")

@@ -41,6 +41,7 @@ QList<WatchRule> StateWatcher::rules(const Paths &p) {
         {state + "/snap-offer", false, {"desktop.snapOffer"}, {}},
         {state + "/deck-cards", false, {"desktop.deckCards"}, {}},
         {state + "/duo-main", false, {"desktop.duoMain"}, {}},
+        {state + "/tiling", false, {"desktop.tiling"}, {}},
         {state + "/scrolling", false, {"desktop.scrolling"}, {}},
         {state + "/zones-when-full", false, {"desktop.zonesFull"}, {}},
         {config + "/anarchy/zones", false, {"desktop.zones"}, {"zoneSets"}},
