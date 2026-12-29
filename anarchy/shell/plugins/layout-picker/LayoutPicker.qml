@@ -13,18 +13,7 @@ Item {
   property var shell: null
   property var manifest: null
 
-  readonly property var layouts: ({
-    dwindle: { glyph: "\u{F2047}", name: Commons.I18n.t("dock.layoutTiling"), about: Commons.I18n.t("layoutPicker.tiling") },
-    floating: { glyph: "\u{F2049}", name: Commons.I18n.t("dock.layoutFloating"), about: Commons.I18n.t("layoutPicker.floating") },
-    scrolling: { glyph: "\u{F204B}", name: Commons.I18n.t("dock.layoutScrolling"), about: Commons.I18n.t("layoutPicker.scrolling") },
-    orbit: { glyph: "\u{F204D}", name: Commons.I18n.t("dock.layoutOrbit"), about: Commons.I18n.t("layoutPicker.orbit") },
-    grid: { glyph: "\u{F204F}", name: Commons.I18n.t("dock.layoutGrid"), about: Commons.I18n.t("layoutPicker.grid") },
-    atlas: { glyph: "\u{F2051}", name: Commons.I18n.t("dock.layoutAtlas"), about: Commons.I18n.t("layoutPicker.atlas") },
-    canvas: { glyph: "\u{F2053}", name: Commons.I18n.t("dock.layoutCanvas"), about: Commons.I18n.t("layoutPicker.canvas") },
-    deck: { glyph: "\u{F2055}", name: Commons.I18n.t("dock.layoutDeck"), about: Commons.I18n.t("layoutPicker.deck") },
-    duo: { glyph: "\u{F2057}", name: Commons.I18n.t("dock.layoutDuo"), about: Commons.I18n.t("layoutPicker.duo") },
-    zones: { glyph: "\u{F2059}", name: Commons.I18n.t("dock.layoutZones"), about: Commons.I18n.t("layoutPicker.zones") }
-  })
+  readonly property var layouts: Commons.WorkspaceLayouts.all
 
   property bool shown: false
   property var modes: []
