@@ -7,7 +7,7 @@ set -ouex pipefail
 DESKTOP=(
   hyprland hyprutils hyprlang hyprcursor hyprgraphics hyprwire aquamarine
   hyprtoolkit hyprland-guiutils xdg-desktop-portal-hyprland hyprpicker
-  hyprsunset uwsm quickshell gpu-screen-recorder wf-recorder collar perk cardwire
+  hyprsunset uwsm quickshell gpu-screen-recorder wf-recorder collar perk roam cardwire
   qt6-qtdeclarative qt6-qtmultimedia qt6-qtsvg qt6-qtwayland qt6-qtimageformats
   qt6-qtshadertools moult moult-qt5 plasma-breeze-qt6 plasma-breeze-qt5
   kf6-qqc2-desktop-style kf5-qqc2-desktop-style lure xdg-utils xdg-terminal-exec xdg-desktop-portal
