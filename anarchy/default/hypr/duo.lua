@@ -3,17 +3,14 @@
 -- resizes nothing. layouts.lua keeps the line between the sides, and Collar
 -- draws the tabs.
 
+local tabs = require("default.hypr.tabs")
+
 local M = {}
 
-local BEHIND_TAG = "anarchy-tab-behind"
--- Collar keeps the pointer off windows with this one.
-local PASSED_TAG = "anarchy-deck-behind"
-local TAB_TAG = "anarchy-tab"
 local LEAST_PIXELS = 200
 
 -- By workspace: the windows in order, the main one first, and the tab in front.
 local workspaces = {}
-local ruled = false
 
 function M.arrange(count, area, saved)
   if count < 2 then
@@ -73,47 +70,9 @@ function M.front(order, before, active, used)
   return best
 end
 
-local function tell_collar(place, windows)
-  if hl.plugin.hyprbars and hl.plugin.hyprbars.set_tabs then
-    hl.plugin.hyprbars.set_tabs(place, windows)
-  end
-end
-
--- Hyprland draws and clicks windows in this order, and tags say which has the
--- tabs and which lie under. Changed once the layout is done, as changing it lays
--- the windows out again.
 local function stack(id, state)
-  local tabs = { table.unpack(state.order, 2) }
-  local now = table.concat(state.order, " ") .. " " .. tostring(state.front)
-  if state.stacked == now then
-    return
-  end
-  state.stacked = now
-  hl.timer(function()
-    if state.stacked ~= now then
-      return
-    end
-    -- A window under another isn't there for the pointer, nor seen through it.
-    -- Made now, so that it comes after every other rule about their opacity.
-    if not ruled then
-      ruled = true
-      hl.window_rule({ match = { tag = BEHIND_TAG }, no_follow_mouse = true, opaque = false, opacity = "0.0 override 0.0 override 0.0 override" })
-    end
-    tell_collar("duo-" .. id, #tabs > 1 and tabs or {})
-    for index, address in ipairs(state.order) do
-      local window = "address:" .. address
-      for tag, on in pairs({
-        [TAB_TAG] = index > 1 and #tabs > 1,
-        [BEHIND_TAG] = index > 1 and address ~= state.front,
-        [PASSED_TAG] = index > 1 and address ~= state.front,
-      }) do
-        hl.dispatch(hl.dsp.window.tag({ tag = (on and "+" or "-") .. tag, window = window }))
-      end
-    end
-    if state.front then
-      hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:" .. state.front }))
-    end
-  end, { type = "oneshot", timeout = 1 })
+  tabs.show("duo-main-" .. id, { state.order[1] }, state.order[1])
+  tabs.show("duo-" .. id, { table.unpack(state.order, 2) }, state.front)
 end
 
 -- Told by layouts.lua what it has laid out. Answers the place of the front tab.
@@ -208,8 +167,8 @@ end
 
 function M.left(id)
   if workspaces[id] then
-    workspaces[id].stacked = nil
-    tell_collar("duo-" .. id, {})
+    tabs.forget("duo-main-" .. id)
+    tabs.forget("duo-" .. id)
   end
 end
 
