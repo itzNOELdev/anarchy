@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# anarchy:summary=Show which areas the Zones layout has on this screen, or choose others and use them on this workspace
+# anarchy:args=[studio|theater|weave|corner|bento]
+
+if (( $# == 0 )); then
+  MONITOR=$(hyprctl activeworkspace -j | jq -r '.monitor')
+  awk -F'\t' -v monitor="$MONITOR" '$1 == monitor { name = $2 } END { print name ? name : "studio" }' \
+    "${XDG_STATE_HOME:-$HOME/.local/state}/anarchy/zones" 2>/dev/null || echo studio
+  exit 0
+fi
+
+if [[ ! $1 =~ ^(studio|theater|weave|corner|bento)$ ]]; then
+  echo "Usage: anarchy-hyprland-workspace-zones [studio|theater|weave|corner|bento]" >&2
+  exit 1
+fi
+
+hyprctl eval "assert(o.layouts.zones.choose(\"$1\"))" >/dev/null || exit 1
+anarchy-hyprland-workspace-layout-toggle zones

@@ -1,5 +1,5 @@
 -- The tiled layouts Anarchy adds to Hyprland's own: Orbit and Grid, and the
--- way into Atlas, Deck and Duo, each in a file of its own.
+-- way into Atlas, Deck, Duo and Zones, each in a file of its own.
 --
 -- Hyprland keeps the windows of a workspace in order, through swaps, moves
 -- between workspaces and config reloads, and asks a layout only for the boxes,
@@ -19,6 +19,7 @@ local canvas = require("default.hypr.canvas")
 local deck = require("default.hypr.deck")
 local duo = require("default.hypr.duo")
 local paths = require("default.hypr.paths")
+local zones = require("default.hypr.zones")
 
 local M = {}
 
@@ -52,7 +53,7 @@ local shown = {}
 local sizes = {}
 local resizing, moving, last_click = nil, nil, nil
 local centered = {}
-local ready, atlas_ready, deck_ready, duo_ready = false, false, false, false
+local ready, atlas_ready, deck_ready, duo_ready, zones_ready = false, false, false, false, false
 
 local function clamp(value, low, high)
   return math.max(low, math.min(high, value))
@@ -520,6 +521,7 @@ end
 -- the order from before is restored around the two.
 M.move_window = held_binding(function() return hl.dsp.window.drag() end, function()
   moving = nil
+  zones.press()
   atlas.hold("move")
   local layout, workspace, point = shown_at_pointer()
   local from = layout and tile_at(layout.tiles, point)
@@ -585,7 +587,7 @@ end
 function M.focus(direction)
   local native = hl.dsp.focus({ direction = direction })
   return action(function()
-    if not (o.scatter and o.scatter.move(direction) or camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction) or deck.flip(direction) or duo.focus(direction)) then
+    if not (o.scatter and o.scatter.move(direction) or camera.pick(direction) or atlas.focus(direction) or canvas.focus(direction) or deck.flip(direction) or duo.focus(direction) or zones.focus(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.focus(%q)", direction))
@@ -594,7 +596,7 @@ end
 function M.swap(direction)
   local native = hl.dsp.window.swap({ direction = direction })
   return action(function()
-    if not (atlas.move(direction) or canvas.move(direction) or duo.move(direction)) then
+    if not (atlas.move(direction) or canvas.move(direction) or duo.move(direction) or zones.move(direction)) then
       return hl.dispatch(native)
     end
   end, string.format("o.layouts.swap(%q)", direction))
@@ -602,6 +604,8 @@ end
 
 -- Four fingers: the next card of a Deck, if that is what is shown.
 M.flip = deck.flip
+
+M.zones = zones
 
 -- Super + Z: every window of an Atlas or a Canvas at once.
 M.toggle_map = action(camera.toggle, "o.layouts.toggle_map")
@@ -687,11 +691,12 @@ local function provider(name, arrange)
   }
 end
 
--- What Deck and Duo have put on their windows, which would leave one that has
+-- What Deck, Duo and Zones have put on their windows, which would leave one that has
 -- moved on to another layout out of sight or out of the pointer's reach.
 local MARKS = {
   deck = { "anarchy-deck-behind", "anarchy-deck-last", "anarchy-deck-covered" },
   duo = { "anarchy-tab", "anarchy-tab-behind", "anarchy-deck-behind" },
+  zones = { "anarchy-tab", "anarchy-tab-behind", "anarchy-deck-behind" },
 }
 
 function M.unmark(window, mode)
@@ -720,6 +725,9 @@ function M.left(id, mode)
   if mode ~= "duo" then
     duo.left(id)
   end
+  if mode ~= "zones" then
+    zones.left(id)
+  end
 end
 
 -- The name Hyprland knows a layout by. The first workspace to use one of these
@@ -738,6 +746,13 @@ function M.hyprland_name(mode)
       deck.set_up()
     end
     return "lua:deck"
+  end
+  if mode == "zones" then
+    if not zones_ready then
+      zones_ready = true
+      zones.set_up()
+    end
+    return "lua:zones"
   end
   if mode ~= "orbit" and mode ~= "grid" and mode ~= "duo" then
     return mode

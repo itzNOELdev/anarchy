@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# anarchy:summary=Show or set the layout of workspaces without one of their own: dwindle, floating, scrolling, orbit, grid, atlas, canvas, deck, or duo
-# anarchy:args=[dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo]
+# anarchy:summary=Show or set the layout of workspaces without one of their own: dwindle, floating, scrolling, orbit, grid, atlas, canvas, deck, duo, or zones
+# anarchy:args=[dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|zones]
 # anarchy:examples=anarchy hyprland workspace layout default | anarchy hyprland workspace layout default scrolling
 
 # Layout changes replace one notification instead of stacking a new one for
@@ -64,8 +64,12 @@ case $1 in
     GLYPH=󲁗
     MESSAGE=$(anarchy-i18n layout.defaultDuo)
     ;;
+  zones)
+    GLYPH=󲁙
+    MESSAGE=$(anarchy-i18n layout.defaultZones)
+    ;;
   *)
-    echo "Usage: anarchy-hyprland-workspace-layout-default [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo]" >&2
+    echo "Usage: anarchy-hyprland-workspace-layout-default [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|zones]" >&2
     exit 1
     ;;
 esac

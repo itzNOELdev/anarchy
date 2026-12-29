@@ -152,6 +152,7 @@ BarWidget {
     if (mode === "canvas") return "󲁔"
     if (mode === "deck") return "󲁖"
     if (mode === "duo") return "󲁘"
+    if (mode === "zones") return "󲁚"
     return "󲁈"
   }
 

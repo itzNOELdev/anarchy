@@ -42,7 +42,7 @@ for _, held in ipairs({ "SUPER + ", "" }) do
   for key, direction in pairs(ARROWS) do
     o.bind_in("layouts", held .. key, function() layouts.move(direction) end, { repeating = true })
   end
-  for number = 1, 9 do
+  for number = 1, 10 do
     o.bind_in("layouts", held .. "code:" .. (number + 9), function() layouts.pick(number, true) end)
   end
   o.bind_in("layouts", held .. "RETURN", layouts.finish)

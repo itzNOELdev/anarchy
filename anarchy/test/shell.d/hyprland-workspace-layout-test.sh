@@ -114,13 +114,17 @@ toggle
 toggle
 [[ $(saved_mode) == "duo" ]] || fail "deck cycles to duo" "saved: $(cat "$layout_file")"
 toggle
-[[ ! -e $layout_file ]] || fail "duo cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "zones" ]] || fail "duo cycles to zones" "saved: $(cat "$layout_file")"
+toggle
+[[ ! -e $layout_file ]] || fail "zones cycles back to dwindle, the default, which the workspace follows again" "saved: $(cat "$layout_file")"
 applied dwindle || fail "dwindle is applied immediately" "$(cat "$log_file")"
-pass "the cycle goes through orbit, grid, atlas, canvas, deck and duo, back to dwindle"
+pass "the cycle goes through orbit, grid, atlas, canvas, deck, duo and zones, back to dwindle"
 
 # Super + Alt + L walks the same cycle the other way.
 toggle_back back
-[[ $(saved_mode) == "duo" ]] || fail "back from dwindle is duo" "saved: $(cat "$layout_file")"
+[[ $(saved_mode) == "zones" ]] || fail "back from dwindle is zones" "saved: $(cat "$layout_file")"
+toggle_back back
+[[ $(saved_mode) == "duo" ]] || fail "back from zones is duo" "saved: $(cat "$layout_file")"
 toggle_back back
 [[ $(saved_mode) == "deck" ]] || fail "back from duo is deck" "saved: $(cat "$layout_file")"
 toggle_back back
@@ -548,7 +552,7 @@ toggle
 pass "layout changes replace a single notification"
 
 # The notification calls dwindle tiling, as the menu and the bar do.
-printf 'o.workspace_mode({ workspace = "3", mode = "duo" })\n' >"$layout_file"
+printf 'o.workspace_mode({ workspace = "3", mode = "zones" })\n' >"$layout_file"
 : >"$notification_log"
 toggle
 grep -q "set to tiling" "$notification_log" && ! grep -q "dwindle" "$notification_log" ||
@@ -727,3 +731,72 @@ for _, area in ipairs({ { x = 0, y = 30, w = 1600, h = 970 }, { x = 0, y = 0, w 
 end
 LUA
 pass "duo's arrows reach every window, and its tabs share a box"
+
+XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "zones keep every window in one place, within reach"
+package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
+local zones = require("default.hypr.zones")
+
+local function check(state, windows, where)
+  local taken, seen = {}, 0
+  for _, place in ipairs(state.places) do
+    for _, area in ipairs(place.areas) do
+      assert(not taken[area], where .. ": two places have area " .. area)
+      taken[area] = true
+    end
+    for _, window in ipairs(place.windows) do
+      assert(not taken[window], where .. ": " .. window .. " is in two places")
+      taken[window] = true
+      seen = seen + 1
+    end
+  end
+  assert(seen == windows, where .. ": a window got lost")
+end
+
+math.randomseed(7)
+for name, set in pairs(zones.SETS) do
+  for _, area in ipairs({ { x = 0, y = 30, w = 1600, h = 970 }, { x = 0, y = 0, w = 900, h = 1600 } }) do
+    local boxes = zones.boxes(set, area)
+
+    for from in ipairs(boxes) do
+      local reached, queue = { [from] = true }, { from }
+      while #queue > 0 do
+        local index = table.remove(queue)
+        for _, direction in ipairs({ "l", "r", "u", "d" }) do
+          local to = zones.beside(boxes, index, direction)
+          if to and not reached[to] then
+            reached[to] = true
+            table.insert(queue, to)
+          end
+        end
+      end
+      for index in ipairs(boxes) do
+        assert(reached[index], name .. ": the arrows never get from " .. from .. " to " .. index)
+      end
+    end
+
+    -- Windows dropped anywhere, borders between two areas included.
+    local state = { boxes = boxes, places = {} }
+    local windows = {}
+    for number = 1, 7 do
+      windows[number] = "w" .. number
+      local empty = zones.under(boxes, { x = area.x + math.random() * area.w * 0.999, y = area.y + math.random() * area.h * 0.999 })
+      zones.put(state, windows[number], empty)
+    end
+    for step = 1, 300 do
+      local areas = zones.under(boxes, { x = area.x + math.random() * area.w * 0.999, y = area.y + math.random() * area.h * 0.999 })
+      zones.put(state, windows[math.random(7)], areas)
+      for index = #state.places, 1, -1 do
+        if #state.places[index].windows == 0 then
+          table.remove(state.places, index)
+        end
+      end
+      check(state, 7, name .. ", drop " .. step)
+    end
+  end
+end
+
+local boxes = zones.boxes(zones.SETS.studio, { x = 0, y = 0, w = 1000, h = 1000 })
+assert(#zones.under(boxes, { x = 690, y = 300 }) == 2, "the line between two areas isn't both")
+assert(#zones.under(boxes, { x = 300, y = 670 }) == 1, "two areas that don't share a whole line are taken together")
+LUA
+pass "zones keep every window in one place, within reach"

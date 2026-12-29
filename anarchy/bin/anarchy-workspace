@@ -3,7 +3,7 @@
 # anarchy:summary=Set how many workspaces the bar shows, and the layout and wallpaper of each
 # anarchy:group=workspace
 # anarchy:subcommand=count [1-10] — Set how many workspaces the bar always shows, or print it
-# anarchy:subcommand=layout <1-10> [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|default] — Give a workspace a layout of its own, or default to follow the rest; prints its own when given none
+# anarchy:subcommand=layout <1-10> [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|zones|default] — Give a workspace a layout of its own, or default to follow the rest; prints its own when given none
 # anarchy:subcommand=wallpaper <1-10> [<image>|default] — Give a workspace a wallpaper of its own, or default for the usual one; prints its own when given none
 # anarchy:examples=anarchy workspace count 3 | anarchy workspace layout 2 scrolling | anarchy workspace wallpaper 4 ~/Pictures/forest.png | anarchy workspace wallpaper 4 default
 
@@ -20,7 +20,7 @@ Usage: anarchy workspace <command> [args...]
 
   count [1-10]                 How many workspaces the bar always shows, 5 to
                                begin with; those past it show while in use
-  layout <1-10> [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|default]
+  layout <1-10> [dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|zones|default]
                                The layout a workspace has of its own; default
                                follows the one set for all
   wallpaper <1-10> [<image>|default]
@@ -69,8 +69,8 @@ cmd_layout() {
     return
   fi
 
-  [[ $layout =~ ^(dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|default)$ ]] ||
-    fail "layout must be dwindle, floating, scrolling, orbit, grid, atlas, canvas, deck, duo, or default"
+  [[ $layout =~ ^(dwindle|floating|scrolling|orbit|grid|atlas|canvas|deck|duo|zones|default)$ ]] ||
+    fail "layout must be dwindle, floating, scrolling, orbit, grid, atlas, canvas, deck, duo, zones, or default"
 
   mkdir -p "$LAYOUTS_DIR"
   while read -r id; do

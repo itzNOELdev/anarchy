@@ -10,6 +10,7 @@ hl.layer_rule({ match = { namespace = "^(anarchy-keyboard-panel|anarchy-dock|ana
 
 -- The windows Alt + Tab scatters leave from where they are and land there again.
 hl.layer_rule({ match = { namespace = "anarchy-scatter" }, no_anim = true, animation = "none" })
+hl.layer_rule({ match = { namespace = "anarchy-zones" }, no_anim = true, animation = "none" })
 
 -- Overlays fade in and out, never slide. They unmap the moment they close, so
 -- the keyboard is free at once and Hyprland fades their last frame; the shell

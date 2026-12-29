@@ -22,7 +22,8 @@ Item {
     atlas: { glyph: "\u{F2051}", name: Commons.I18n.t("dock.layoutAtlas"), about: Commons.I18n.t("layoutPicker.atlas") },
     canvas: { glyph: "\u{F2053}", name: Commons.I18n.t("dock.layoutCanvas"), about: Commons.I18n.t("layoutPicker.canvas") },
     deck: { glyph: "\u{F2055}", name: Commons.I18n.t("dock.layoutDeck"), about: Commons.I18n.t("layoutPicker.deck") },
-    duo: { glyph: "\u{F2057}", name: Commons.I18n.t("dock.layoutDuo"), about: Commons.I18n.t("layoutPicker.duo") }
+    duo: { glyph: "\u{F2057}", name: Commons.I18n.t("dock.layoutDuo"), about: Commons.I18n.t("layoutPicker.duo") },
+    zones: { glyph: "\u{F2059}", name: Commons.I18n.t("dock.layoutZones"), about: Commons.I18n.t("layoutPicker.zones") }
   })
 
   property bool shown: false
