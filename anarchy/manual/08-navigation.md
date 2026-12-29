@@ -116,6 +116,10 @@ Windows snap into place when you drag them by the titlebar, or with `Super` held
 
 ![A window dragged onto the arrangements at the top of the screen, with the part it will take lit up](images/navigation-floating-snap.webp)
 
+Once a window has snapped, your other windows are offered for the space it left. Click one and it fills that space, and so on until the screen is full. Click anywhere else or just start typing to skip it. To turn the offer off, change _After a window snaps to a side_ under _Windows_ in Settings, or run `anarchy hyprland window snap offer off`.
+
+![An editor on the left half of the screen, with previews of the other windows offered for the right half](images/navigation-floating-offer.webp)
+
 Drag a snapped window away and it has its old size back. From the keyboard, `Super + Shift + Arrow` snaps to a side, a second arrow makes it a corner, and `Super + T` snaps a window to the nearest half or sets it loose again.
 
 Chromium-based browsers get the same titlebar, because Anarchy sets them to use the system title bar. A browser you've switched back to its own frame skips the titlebar and uses its own header instead; `Super + Alt + F` maximizes it, and `Super + M` minimizes it.

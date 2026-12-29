@@ -86,6 +86,8 @@ Atlas is a map of large tiles, and your screen looks at one of them. Each window
 - `Super + Shift + Arrow` moves the window. If another is in the way, they trade places.
 - `Super + Z` zooms out to show every window. Pick one with the arrows and `Enter`, or click it. `Esc` goes back.
 
+Atlas remembers your arrangement when you log out. Open the same apps again and each goes back to its place, with the size it had.
+
 ## Canvas
 
 Canvas is a desk that goes on in every direction. Windows float at whatever size you give them, and you move over the desk to reach them. It suits work you like to spread out: sources on the left, a draft in the middle, pictures on the right.
@@ -93,6 +95,8 @@ Canvas is a desk that goes on in every direction. Windows float at whatever size
 ![Canvas zoomed out to show five windows spread over the desk](images/layout-canvas.webp)
 
 `Super + Z` and `Super + Arrow` work as in Atlas, and a new window opens where it covers nothing.
+
+Canvas remembers where your windows were when you log out. Open the same apps again and each goes back to its place on the desk.
 
 ### Moving around by touchpad
 
@@ -114,6 +118,8 @@ One window has nearly the whole screen, and the others wait behind it with only 
 
 Click a bar to bring that window to the front, or go through them with `Super + Arrow` or a four-finger swipe.
 
+Three cards show behind the front one. For fewer, change _Cards that show behind the front one_ under _Windows_ in Settings, or run `anarchy hyprland workspace deck 1`.
+
 ## Duo
 
 Your first window stays on one side. Every other window opens on the other side as a tab, so your main window never moves or shrinks.
@@ -123,6 +129,8 @@ Your first window stays on one side. Every other window opens on the other side 
 - `Super + Arrow` crosses between the sides and goes through the tabs.
 - `Super + J` makes the window you're on the main one.
 - Drag the line between the sides to resize them.
+
+To have the main window on the other side, change _Main window in Duo_ under _Windows_ in Settings, or run `anarchy hyprland workspace duo right`.
 
 ## Zones
 
