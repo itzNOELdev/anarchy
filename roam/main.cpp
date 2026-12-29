@@ -24,6 +24,7 @@
 #include <hyprland/src/layout/space/Space.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
 #include <hyprland/src/pointer/PointerManager.hpp>
+#include <hyprland/src/protocols/XDGShell.hpp>
 #include <hyprland/src/render/Context.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/render/pass/BorderPassElement.hpp>
@@ -70,7 +71,7 @@ namespace {
   constexpr uint32_t SUPER = 64, CTRL = 4;
 
   HANDLE plugin = nullptr;
-  CFunctionHook *shouldRender = nullptr, *simplify = nullptr, *mouseCoords = nullptr;
+  CFunctionHook *shouldRender = nullptr, *simplify = nullptr, *mouseCoords = nullptr, *positionPopup = nullptr;
   std::vector<CFunctionHook *> damage;
   bool damaging = false;
   std::vector<CHyprSignalListener> listeners;
@@ -143,6 +144,21 @@ namespace {
     if (!monitor || !CBox{monitor->m_position, sizeOf(monitor)}.containsPoint(point) || overPanel(point, monitor))
       return point;
     return toWindows(point, monitor);
+  }
+
+  // A menu is kept on the screen its window is on. That is where the camera has the
+  // window, not where it really is, which can be far off the side.
+  void positionPopupHere(CXDGPopupResource *popup, const CBox &room, const Vector2D &at) {
+    const auto position = reinterpret_cast<void (*)(CXDGPopupResource *, const CBox &, const Vector2D &)>(positionPopup->m_original);
+    auto parent = popup->m_parent.lock();
+    while (parent && parent->m_popup)
+      parent = parent->m_popup->m_parent.lock();
+    const auto window = parent && parent->m_toplevel ? parent->m_toplevel->m_window.lock() : nullptr;
+    const auto monitor = camera.monitor.lock();
+    if (!window || !monitor || camera.leaving || window->m_workspace != monitor->m_activeWorkspace)
+      return position(popup, room, at);
+    const auto shown = monitor->logicalBoxMinusReserved();
+    position(popup, {toWindows(shown.pos(), monitor), shown.size() / view().zoom}, at);
   }
 
   bool overWindow(const PHLMONITOR &monitor) {
@@ -536,6 +552,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   simplify = hook(handle, "simplify", "CRenderPass::simplify(", reinterpret_cast<void *>(simplifyHere));
 
   mouseCoords = hook(handle, "getMouseCoordsInternal", "CInputManager::getMouseCoordsInternal(", reinterpret_cast<void *>(mouseCoordsHere));
+  positionPopup = hook(handle, "applyPositioning", "CXDGPopupResource::applyPositioning(", reinterpret_cast<void *>(positionPopupHere));
   damage.push_back(hook(handle, "damageSurface", "IHyprRenderer::damageSurface(", reinterpret_cast<void *>(damageSurfaceHere)));
   damage.push_back(hook(handle, "damageWindow", "IHyprRenderer::damageWindow(", reinterpret_cast<void *>(damageWindowHere)));
   damage.push_back(hook(handle, "damageBox", "IHyprRenderer::damageBox(Hyprutils::Math::CBox", reinterpret_cast<void *>(damageBoxHere)));
