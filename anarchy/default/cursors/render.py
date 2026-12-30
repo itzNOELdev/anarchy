@@ -65,6 +65,10 @@ ALIASES = {
   "se-resize": "bottom_right_corner",
 }
 
+# Shown by Perk alone, and not needed: a window's edge that can't be moved, as
+# an arrow pointing up.
+EXTRA = {"fixed-edge"}
+
 def require(ok, reason):
   if not ok:
     raise ValueError(reason)
@@ -134,7 +138,7 @@ def sources(folder, colors):
       continue
     files[path.name] = path.read_bytes()
   spec = tomllib.loads(files.pop("cursors.toml", b"").decode())
-  require("default" in spec and spec.keys() <= ALIASES.keys(), "Unknown shape or missing default")
+  require("default" in spec and spec.keys() <= ALIASES.keys() | EXTRA, "Unknown shape or missing default")
   digest = hashlib.sha256(Path(__file__).read_bytes())
   digest.update(str(colors).encode())
   frames = {}
@@ -190,7 +194,7 @@ def scalable(stage, name, frames, colors):
   shapes = stage / "hyprcursors"
   shapes.mkdir()
   for shape, (x, y, delay, images) in frames.items():
-    meta = [f"hotspot_x = {x/24:.4f}", f"hotspot_y = {y/24:.4f}", *(f"define_override = {alias}" for alias in ALIASES[shape].split()),
+    meta = [f"hotspot_x = {x/24:.4f}", f"hotspot_y = {y/24:.4f}", *(f"define_override = {alias}" for alias in ALIASES.get(shape, "").split()),
             *(f"define_size = 0, {i}.svg, {delay}" for i in range(len(images)))]
     with zipfile.ZipFile(shapes / (shape+".hlc"), "w", zipfile.ZIP_DEFLATED) as file:
       file.writestr(f"{shape}/meta.hl", "\n".join(meta)+"\n")
@@ -207,7 +211,7 @@ def render(folder, colors):
       stage = Path(tmp) / name
       dest = stage / "cursors"
       dest.mkdir(parents=True)
-      for shape, aliases in ALIASES.items():
+      for shape, aliases in (ALIASES | dict.fromkeys(EXTRA & frames.keys(), "")).items():
         path = dest / shape
         if shape in frames:
           path.write_bytes(encode(*frames[shape], colors))
@@ -221,7 +225,7 @@ def render(folder, colors):
           (dest / alias).symlink_to(shape)
       # Hyprland shows the arrow for a shape missing here, where the Xcursor files
       # have Adwaita's, so only a set that draws them all gets this.
-      if frames.keys() == ALIASES.keys():
+      if frames.keys() >= ALIASES.keys():
         scalable(stage, name, frames, colors)
       (stage / "index.theme").write_text(f"[Icon Theme]\nName={name}\nInherits=Adwaita\n")
       (stage / ".anarchy-cursor").touch()
