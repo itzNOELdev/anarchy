@@ -92,7 +92,11 @@ local function save(windows)
   for _, monitor in ipairs(hl and hl.get_monitors and hl.get_monitors() or {}) do
     local shown = monitor.active_workspace
     if shown then
-      table.insert(lines, line_of("monitor", { name = monitor.name, workspace = id_of(shown), focused = monitor.focused and 1 or nil }))
+      local turned = (monitor.transform or 0) % 2 == 1
+      table.insert(lines, line_of("monitor", {
+        name = monitor.name, workspace = id_of(shown), focused = monitor.focused and 1 or nil,
+        w = (turned and monitor.height or monitor.width) / monitor.scale, h = (turned and monitor.width or monitor.height) / monitor.scale,
+      }))
     end
   end
   local ids = {}
@@ -114,7 +118,7 @@ local function save(windows)
     if put(FILE, text) then
       written = text
     elseif not made then
-      -- Only for the user: it has what their apps were started with.
+      -- Only for the user: it says what they have open.
       made = true
       hl.exec_cmd("mkdir -p -m 700 '" .. DIR .. "'")
       M.changed()
@@ -183,6 +187,27 @@ function M.class_of(window)
   return class ~= "" and not class:find("[\t\n]") and class or nil
 end
 
+-- A title can have anything in it, a command with a password as well, and is only ever
+-- compared. So a number made from it is kept (FNV-1a).
+function M.mark(title)
+  local mark = 0xcbf29ce484222325
+  for index = 1, #(title or "") do
+    mark = (mark ~ title:byte(index)) * 0x100000001b3
+  end
+  return string.format("%016x", mark)
+end
+
+-- The program of a command and the address of a web app. The rest of it is not kept.
+local function program_of(args)
+  local program = args:match("^[^%z]+") or ""
+  -- Chromium writes its own over with spaces between.
+  if not args:find("%z.") then
+    program = program:match("^%S+") or ""
+  end
+  local url = args:match("%-%-app=(https?://[^%z%s?#]+)")
+  return program, url and url:gsub("//[^/]*@", "//") or nil
+end
+
 -- What /proc says of a window's app. A window comes with its process long started,
 -- so once is enough.
 local function start_of(window)
@@ -196,7 +221,8 @@ local function start_of(window)
       end
       return text or ""
     end
-    started[pid] = { args = read("cmdline"), scope = read("cgroup"):match("([^/\n]+)\n?$") or "" }
+    local exe, url = program_of(read("cmdline"))
+    started[pid] = { exe = exe, url = url, scope = read("cgroup"):match("([^/\n]+)\n?$") or "" }
   end
   return started[pid] or {}
 end
@@ -207,10 +233,13 @@ local function fields_for(window, order)
     workspace = id_of(window.workspace),
     address = window.address,
     class = M.class_of(window),
-    title = window.title,
+    shows = M.mark(window.title),
+    -- A shell often has its folder for a title.
+    at = (window.title or ""):match("^([~/]%S*)$") or (window.title or ""):match(": ([~/]%S*)$"),
     born = window.stable_id,
     pid = window.pid,
-    args = start_of(window).args,
+    exe = start_of(window).exe,
+    url = start_of(window).url,
     scope = start_of(window).scope,
     order = order,
     x = window.at.x - (monitor and monitor.x or 0),

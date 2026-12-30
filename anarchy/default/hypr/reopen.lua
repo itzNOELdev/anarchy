@@ -20,6 +20,10 @@ local SESSION = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 -- What anarchy-session is about to start, with what came to nothing added.
 local PLAN = RUNTIME .. "/anarchy-session-plan"
 local CHOICE = paths.config_home .. "/anarchy/defaults/session"
+-- The saved session to open instead of the last one, and that the next login opens none.
+local PICKED = CHOICE .. "-name"
+local FRESH = CHOICE .. "-fresh"
+local SAVED = paths.state_home .. "/anarchy/sessions/saved/"
 local RULE = "anarchy-reopen-"
 -- An app that had several windows may well open fewer. How long after one another
 -- is waited for.
@@ -184,19 +188,19 @@ end
 
 -- Several windows of one start are told apart by what they show.
 local function entry_for(window)
-  local class, launch = session.class_of(window), launch_of(window)
+  local class, launch, shows = session.class_of(window), launch_of(window), session.mark(window.title)
   local started, fallback
   for _, entry in ipairs(coming) do
     if entry.state == "waiting" then
       local same = entry.class == class
       if launch and entry.launch == launch and (same or not next_of(class)) then
-        if entry.title == window.title then
+        if entry.shows == shows then
           return entry
         end
         started = started or entry
       end
       if same then
-        fallback = (not fallback or fallback.title ~= window.title and entry.title == window.title) and entry or fallback
+        fallback = (not fallback or fallback.shows ~= shows and entry.shows == shows) and entry or fallback
       end
     end
   end
@@ -294,6 +298,19 @@ local function view_back(id)
   end
 end
 
+-- How much larger a monitor is than the one a window was on, which may not be there
+-- any more.
+local function grown(entry, monitor)
+  for _, was in ipairs(monitors) do
+    local w, h = tonumber(was.w), tonumber(was.h)
+    if was.name == entry.monitor and w and h and w > 0 and h > 0 then
+      local turned = (monitor.transform or 0) % 2 == 1
+      return (turned and monitor.height or monitor.width) / monitor.scale / w, (turned and monitor.width or monitor.height) / monitor.scale / h
+    end
+  end
+  return 1, 1
+end
+
 local function put_tiled(id)
   local workspace = hl.get_workspace(id)
   if not workspace then
@@ -312,7 +329,8 @@ local function put_tiled(id)
         local monitor = workspace.monitor
         local x, y, w, h = tonumber(entry.x), tonumber(entry.y), tonumber(entry.w), tonumber(entry.h)
         if x and y and w and h and not entry.fullscreen then
-          table.insert(boxes, { window = window.address, x = x + monitor.x, y = y + monitor.y, w = w, h = h })
+          local across, down = grown(entry, monitor)
+          table.insert(boxes, { window = window.address, x = x * across + monitor.x, y = y * down + monitor.y, w = w * across, h = h * down })
         end
       end
     end
@@ -376,16 +394,21 @@ local function put_right()
       view_back(id)
     end
   end
-  local focused
+  local focused, away
   for _, monitor in ipairs(monitors) do
     if hl.get_monitor(monitor.name) and monitor.workspace then
       hl.dispatch(hl.dsp.focus({ monitor = monitor.name }))
       hl.dispatch(hl.dsp.focus({ workspace = to_workspace(monitor) }))
       focused = monitor.focused and monitor or focused
+    elseif monitor.focused and monitor.workspace then
+      away = monitor
     end
   end
   if focused then
     hl.dispatch(hl.dsp.focus({ monitor = focused.name }))
+  elseif away then
+    -- The monitor used last is not there: what was on it shows on one that is.
+    hl.dispatch(hl.dsp.focus({ workspace = to_workspace(away) }))
   end
   -- The one used last, if it is on show.
   local shown = hl.get_active_workspace()
@@ -461,7 +484,7 @@ end
 
 local function shares_start(entry)
   for _, other in ipairs(coming) do
-    if other ~= entry and other.launch == entry.launch and other.title ~= entry.title then
+    if other ~= entry and other.launch == entry.launch and other.shows ~= entry.shows then
       return true
     end
   end
@@ -482,7 +505,7 @@ local function arrived(entry, window)
     end
   end
   -- Until it shows what one of them showed, or has had the time to.
-  if entry.title ~= window.title and shares_start(entry) then
+  if entry.shows ~= session.mark(window.title) and shares_start(entry) then
     entry.unsure = true
     hl.timer(function()
       if entry.unsure then
@@ -510,29 +533,30 @@ local function titled(window)
   if state ~= "opening" or not window or not window.workspace then
     return
   end
+  local shows = session.mark(window.title)
   local mine, theirs
   for _, entry in ipairs(coming) do
     if entry.window == window.address then
       mine = entry
-    elseif entry.class == session.class_of(window) and entry.window and entry.title == window.title then
+    elseif entry.class == session.class_of(window) and entry.window and entry.shows == shows then
       theirs = entry
     end
   end
   if not mine then
     return
   end
-  if mine.title == window.title then
+  if mine.shows == shows then
     mine.unsure = nil
     check()
     return
   end
   local other = theirs and hl.get_window("address:" .. theirs.window)
-  if not other or other.title == theirs.title or not mine.workspace or not theirs.workspace then
+  if not other or session.mark(other.title) == theirs.shows or not mine.workspace or not theirs.workspace then
     return
   end
   mine.window, theirs.window = theirs.window, mine.window
   theirs.unsure = nil
-  if other.title == mine.title then
+  if session.mark(other.title) == mine.shows then
     mine.unsure = nil
   end
   for _, entry in ipairs(mine.workspace ~= theirs.workspace and { theirs, mine } or {}) do
@@ -655,6 +679,16 @@ function M.failed(launch)
   return true
 end
 
+-- Whether an app that ended is still to have a window.
+function M.waits(launch)
+  for _, entry in ipairs(coming) do
+    if entry.launch == tostring(launch) and entry.state == "waiting" then
+      return true
+    end
+  end
+  return false
+end
+
 -- From the startup cover.
 function M.skip()
   finish()
@@ -738,6 +772,14 @@ function M.login()
   local last, tries = session.last()
   local chosen = choice()
   local tiny = os.getenv("ANARCHY_TINY") == "1"
+  -- One picked for every login goes before the last one, as long as it is there.
+  local picked = io.open(PICKED, "r")
+  if picked then
+    local name = picked:read("l") or ""
+    picked:close()
+    local saved = name ~= "" and not name:find("/", 1, true) and session.read(SAVED .. name)
+    last = saved and saved.window and saved or last
+  end
   at_login = true
   -- An app comes with a window, a command may well not. Commands start by themselves.
   local taken = {}
@@ -749,6 +791,9 @@ function M.login()
   end
   if tiny then
     state = "none"
+  elseif os.remove(FRESH) then
+    start(true)
+    return
   elseif last.window and chosen ~= "never" and tries >= TRIES then
     -- Twice in a row it was not finished: whatever it is, the desktop comes first.
     hl.exec_cmd("sleep 5 && anarchy-session gave-up")

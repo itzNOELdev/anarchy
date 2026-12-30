@@ -26,11 +26,11 @@ Log in, and the desktop is already as it was left: the same apps, on their works
 ## While the PC is used
 
 - It is saved when something changes, a moment after, and at once when logging out, before the windows are closed. Nothing polls.
-- Saved for each window: the app and how to open it again, workspace and monitor, place and size, floating, pinned, fullscreen, group and tab order, and which was used last. For each workspace: its layout and what that layout needs.
+- Saved for each window: the app, its folder and the files it has open, workspace and monitor, place and size, floating, pinned, fullscreen, group and tab order, and which was used last. For each workspace: its layout and what that layout needs.
 - **One memory for every layout**, `default/hypr/session.lua`. Atlas, Canvas and Zones are on it. Scrolling, Deck, Duo, Dwindle and Master get the same as reopening needs it.
 - An app opened by hand later still goes back to where it was, as on Canvas and Zones today.
 - The last few sessions are kept, so a bad save never loses a good one.
-- Private windows are not saved, and command lines are kept in a file only the user can read.
+- Private windows are not saved. Neither is any command: only the program's name and, for a web app, its address without what follows a `?` or `#`. Of a title only a fingerprint is kept, to tell windows apart.
 
 ## What comes back inside the windows
 
@@ -45,11 +45,22 @@ Log in, and the desktop is already as it was left: the same apps, on their works
 
 Unsaved work does not come back, and nothing here pretends it does. An app that can't be reopened reliably is left out and listed in Settings. A command left running in a terminal, such as a deletion or an upload, is never run again.
 
+## Apps, never commands
+
+- An app is started from its launcher entry. Nothing typed, scripted or bound to a key is ever run again, as nothing says whether it is safe to do twice.
+- What Anarchy knows is in `default/anarchy/session-extras.json`: terminal programs, browsers, editors and agents. A user adds to it in `~/.config/anarchy/session-extras.json`. An app that isn't in it still opens.
+- A terminal is any app whose entry says it is one.
+- A terminal program that isn't known, and an app without an entry, are listed in Settings with a switch, and stay closed until it is on. Only the program opens, without what it was told.
+- **An extra never keeps its app from opening.** Tabs, a conversation, a folder or a file that fails is left out, and an app that can't start with them is started once more without.
+- A browser's settings are changed only while it is certain to be closed and the file looks as it always has: one word after a crash for those after Chromium, one line for those after Firefox. Otherwise it opens without its windows.
+- A window from a monitor that isn't there goes to one that is, in the same proportions.
+
 ## Choices
 
 - Always, ask at login, or never.
 - Rules for single apps: never reopen it, or open it without waiting for it.
-- Save this session under a name, and open it later.
+- Save this session under a name, and open it later, or pick it for every login.
+- Start fresh next time: one login that opens nothing, from Settings or with Logout and Start Fresh in the menu.
 
 Ask shows on the cover, before anything opens.
 

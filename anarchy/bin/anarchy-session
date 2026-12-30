@@ -5,10 +5,12 @@
 # anarchy:subcommand=save [name] — Save what is open now under a name, asking for one without it
 # anarchy:subcommand=list [--earlier] [--json] — List the saved sessions, or the last few
 # anarchy:subcommand=remove <name> — Remove a saved session
+# anarchy:subcommand=pick [name | --last] — Which session opens at login: a saved one, or the last
+# anarchy:subcommand=fresh [on|off] — Open nothing at the next login, that one time only
 # anarchy:subcommand=forget — Forget the last few sessions
 # anarchy:subcommand=login [always|ask|never] — Whether apps reopen when you log in
 # anarchy:subcommand=app <app> [open|quiet|never] — Whether an app reopens: with the rest, without being waited for, or never
-# anarchy:subcommand=apps [--json] — List the open apps, and whether each can reopen
+# anarchy:subcommand=apps [--json] — List the apps and terminal programs that were open, and whether each reopens
 """Starts the apps of an earlier session again.
 
 Hyprland's side (default/hypr/session.lua) writes down what is open and where as
@@ -27,6 +29,7 @@ asmyshlyaev177/omarchy-last-session (MIT, Copyright (c) 2026 Aleksandr Smyshliae
 from __future__ import annotations
 
 import configparser
+import functools
 import glob
 import json
 import os
@@ -35,9 +38,13 @@ import shlex
 import shutil
 import signal
 import subprocess
+import stat
 import sys
+import termios
 import threading
+import time
 import urllib.parse
+from typing import Any
 
 HOME = os.path.expanduser("~")
 CONFIG = os.environ.get("XDG_CONFIG_HOME") or f"{HOME}/.config"
@@ -48,62 +55,54 @@ SAVED = f"{DIR}/saved"
 PLAN = f"{RUNTIME}/anarchy-session-plan"
 PROGRESS = f"{RUNTIME}/anarchy-session.json"
 CHOICE = f"{CONFIG}/anarchy/defaults/session"
+PICKED = f"{CHOICE}-name"
+FRESH = f"{CHOICE}-fresh"
 RULES = f"{CONFIG}/anarchy/session-apps"
 CHOICES = ("always", "ask", "never")
 HOWS = ("open", "quiet", "never")
+# What apps can have back beyond being opened. An app that isn't in it still opens.
+EXTRAS = f"{os.environ.get('ANARCHY_PATH', '')}/default/anarchy/session-extras.json"
+OWN_EXTRAS = f"{CONFIG}/anarchy/session-extras.json"
+# Goes before the name of a terminal program where a rule names an app.
+IN_TERMINAL = "terminal:"
 
 # An app that ends well without a window of its own may have asked one that runs
 # already for it. How long that window is waited for.
 HANDED_OVER_S = 15
 
-# What goes back into a terminal, by itself or with the files it had open.
-SHOWS = {"btop", "htop", "top", "nvtop", "yazi", "ranger", "lf", "nnn", "lazygit", "lazydocker", "k9s", "gitui", "tig", "ncdu", "tmux", "herdr"}
-EDITS = {"nvim", "vim", "vi", "hx", "helix", "nano", "micro", "kak", "emacs"}
-
-# Browsers after Chromium: by the end of an app's id or command, where under the
-# config folder it keeps its profiles.
-CHROMIUMS = {
-    "helium": "net.imput.helium",
-    "chromium": "chromium",
-    "chromium-browser": "chromium",
-    "org.chromium.Chromium": "chromium",
-    "google-chrome": "google-chrome",
-    "google-chrome-stable": "google-chrome",
-    "com.google.Chrome": "google-chrome",
-    "brave-browser": "BraveSoftware/Brave-Browser",
-    "com.brave.Browser": "BraveSoftware/Brave-Browser",
-    "microsoft-edge": "microsoft-edge",
-    "com.microsoft.Edge": "microsoft-edge",
-    "vivaldi-stable": "vivaldi",
-    "com.vivaldi.Vivaldi": "vivaldi",
-}
-# Firefox and those made from it: where their profiles are.
-FIREFOXES = {
-    "firefox": f"{HOME}/.mozilla/firefox",
-    "org.mozilla.firefox": f"{HOME}/.mozilla/firefox",
-    "zen": f"{HOME}/.zen",
-    "app.zen_browser.zen": f"{HOME}/.zen",
-    "librewolf": f"{HOME}/.librewolf",
-    "io.gitlab.librewolf-community": f"{HOME}/.librewolf",
-}
-# Editors that have all of their windows back by themselves.
-EDITORS = {"code", "code-oss", "code-insiders", "codium", "com.visualstudio.code", "com.visualstudio.code-oss", "com.vscodium.codium", "cursor", "zed", "dev.zed.Zed"}
+# They say nothing of what they run, and never start by themselves.
+RUNNERS = re.compile(r"(python[\d.]*|node|bun|deno|java|bash|sh|zsh|fish|dash|nu|perl|ruby|lua[\d.]*|gjs|electron[\d]*|wine[\w-]*|env|flatpak|bwrap)$")
+# Whatever these run is not to happen twice.
+AS_ROOT = {"sudo", "sudo-rs", "su", "doas", "run0", "pkexec"}
+# These say nothing without what they were told, so they aren't worth asking about.
+PASSING = {"ssh", "mosh-client", "less", "more", "man", "fzf", "read"}
 WEB_APP = re.compile(r"^(?:chrome|chromium|brave|msedge|vivaldi|helium|crx_)[^-]*-(?P<name>[^/]+\.[^/]+__.*)-(?P<profile>[^-]+)$")
 
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
-# How an agent's own command is told which conversation to open, and which of its open
-# files says so.
-AGENTS = {
-    "claude": (["--resume"], None),
-    "codex": (["resume"], rf"/sessions/.*rollout-[^/]*-({UUID})\.jsonl$"),
-    "agy": (["--conversation"], rf"/antigravity-cli/presence/({UUID})\.lock$"),
-    "grok": (["--resume"], rf"/sessions/[^/]+/({UUID})/events\.jsonl$"),
-    "copilot": (["--resume"], rf"/session-state/({UUID})/inuse\."),
-    "opencode": (["--session"], None),
-    "kilo": (["--session"], None),
-    "pi": (["--session"], None),
-}
-AGENT_LAUNCHER = {"claude", "codex", "agy", "opencode", "kilo", "pi"}
+
+
+def load_extras() -> dict[str, dict]:
+    """Anarchy's, with the user's own over them. A part that isn't as it should be is
+    left out by itself."""
+    extras: dict[str, dict] = {kind: {} for kind in ("programs", "chromium", "firefox", "editors", "agents")}
+    shape = {"programs": dict, "chromium": str, "firefox": str, "editors": bool, "agents": dict}
+    for path in (EXTRAS, OWN_EXTRAS):
+        try:
+            with open(path, encoding="utf-8") as f:
+                read = json.load(f)
+            parts = {kind: dict(read.get(kind) or {}) for kind in extras}
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError, TypeError, AttributeError) as problem:
+            print(f"anarchy-session: {path}: {problem}", file=sys.stderr)
+            continue
+        for kind, part in parts.items():
+            extras[kind].update({name: value for name, value in part.items() if isinstance(value, shape[kind])})
+    return extras
+
+
+def words_in(value: object) -> list[str]:
+    return value if isinstance(value, list) and all(isinstance(word, str) and word for word in value) else []
 
 
 def fail(text: str) -> None:
@@ -154,6 +153,9 @@ def windows_of(lines: list[tuple[str, dict[str, str]]]) -> list[dict[str, str]]:
     return [fields for kind, fields in lines if kind == "window"]
 
 
+extras = load_extras()
+
+
 # Processes.
 
 
@@ -182,18 +184,39 @@ def stat_of(pid: int | str) -> list[str]:
     return proc(pid, "stat").rpartition(")")[2].split()
 
 
+def is_full_screen(pid: int) -> bool:
+    """Whether a terminal program has the terminal to itself, as one with a screen of its
+    own does and a command that prints lines does not."""
+    try:
+        fd = os.open(f"/proc/{pid}/fd/0", os.O_RDONLY | os.O_NOCTTY | os.O_NONBLOCK)
+    except OSError:
+        return False
+    try:
+        return not termios.tcgetattr(fd)[3] & termios.ICANON
+    except termios.error:
+        return False
+    finally:
+        os.close(fd)
+
+
 def children(pid: int | str) -> list[int]:
     return [int(child) for path in glob.glob(f"/proc/{pid}/task/*/children") for child in proc(pid, path.split("/", 3)[3]).split()]
 
 
 def shells_in(pid: int | str) -> list[int]:
     """What each window of a terminal started with, the oldest first: it leads a session
-    on a tty of its own, which a helper of the terminal's does not."""
-    found = []
-    for child in children(pid):
-        stat = stat_of(child)
-        if len(stat) > 19 and stat[3] == str(child) and stat[4] != "0":
-            found.append((int(stat[19]), child))
+    on a tty of its own, which a helper of the terminal's does not. Some terminals have a
+    helper start them."""
+    found, look = [], children(pid)
+    for _ in range(3):
+        deeper = []
+        for child in look:
+            stat = stat_of(child)
+            if len(stat) > 19 and stat[3] == str(child) and stat[4] != "0":
+                found.append((int(stat[19]), child))
+            else:
+                deeper += children(child)
+        look = deeper
     return [child for _, child in sorted(found)]
 
 
@@ -204,15 +227,25 @@ def in_front(shell: int) -> int:
     return front if front > 0 else shell
 
 
+@functools.cache
+def login_shells() -> set[str]:
+    try:
+        with open("/etc/shells", encoding="utf-8") as f:
+            return {os.path.basename(line.strip()) for line in f if line.startswith("/")}
+    except OSError:
+        return set()
+
+
 def name_in(argv: list[str]) -> str:
+    """What a program is called: a script by its own name, not by what runs it."""
     names = [os.path.basename(arg) for arg in argv[:2]]
-    if names and names[0] in ("node", "bun", "bash", "sh", "python3") and len(names) > 1:
-        return names[1]
+    if names and RUNNERS.fullmatch(names[0]) and len(names) > 1:
+        return "" if argv[1].startswith("-") else names[1]
     return names[0] if names else ""
 
 
 def conversation(agent: str, pid: int, argv: list[str]) -> str:
-    _, pattern = AGENTS[agent]
+    pattern = str(extras["agents"][agent].get("file") or "").replace("UUID", UUID)
     if agent == "claude":
         home = next((e[18:] for e in proc(pid, "environ").split("\0") if e.startswith("CLAUDE_CONFIG_DIR=")), "") or f"{HOME}/.claude"
         try:
@@ -231,7 +264,7 @@ def conversation(agent: str, pid: int, argv: list[str]) -> str:
                 found.add(match[1])
         if len(found) == 1:
             return found.pop()
-    flag = AGENTS[agent][0][-1]
+    flag = (words_in(extras["agents"][agent].get("resume")) or ["--resume"])[-1].rstrip("=")
     for index, arg in enumerate(argv):
         value = arg.partition("=")[2] if arg.startswith(flag + "=") else argv[index + 1] if arg == flag and index + 1 < len(argv) else ""
         if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,255}", value):
@@ -248,16 +281,33 @@ def note_terminal(window: dict[str, str], shell: int) -> None:
     for pid in dict.fromkeys((front, shell, *children(shell))):
         argv = argv_of(proc(pid, "cmdline"))
         name = name_in(argv)
-        if name in AGENTS:
+        if name in extras["agents"]:
             if any(arg in ("-p", "--print", "exec", "run") for arg in argv[1:3]):
                 return
-            session = conversation(name, pid, argv)
-            window["agent"], window["conversation"] = name, session
+            window["agent"] = name
+            try:
+                window["conversation"] = conversation(name, pid, argv)
+            except (re.error, IndexError) as problem:
+                print(f"anarchy-session: {name}: {problem}", file=sys.stderr)
             return
-        if name in SHOWS or name in EDITS:
-            files = [arg for arg in argv[1:] if not arg.startswith(("-", "+")) and os.path.exists(os.path.join(window["folder"], arg))]
-            window["program"] = "\0".join([name, *files])
-            return
+    # A shell that was started for one program has it running as its own.
+    inside = children(front) if RUNNERS.fullmatch(os.path.basename((argv_of(proc(front, "cmdline")) or [""])[0])) else []
+    for pid in (front, *inside):
+        argv = argv_of(proc(pid, "cmdline"))
+        name = name_in(argv)
+        known = extras["programs"].get(name)
+        if not name or RUNNERS.fullmatch(name.lstrip("-")) or name in AS_ROOT | PASSING | login_shells() or known is None and not is_full_screen(pid):
+            continue
+        # Only its name, and for an editor its files: anything else it was told stays out.
+        files = []
+        if known and known.get("files"):
+            files = [arg for arg in argv[1:] if not arg.startswith(("-", "+")) and os.path.isfile(os.path.join(window["folder"], arg))]
+        window["program"] = "\0".join([name, *files])
+        return
+
+
+def path_of(arg: str) -> str:
+    return urllib.parse.unquote(arg.removeprefix("file://")) if arg.startswith("file://") else arg
 
 
 def note(lines: list[tuple[str, dict[str, str]]]) -> None:
@@ -275,11 +325,15 @@ def note(lines: list[tuple[str, dict[str, str]]]) -> None:
                 note_terminal(window, shell)
         elif not app.browser and not app.editor:
             folder = link(pid, "cwd")
+            argv = argv_of(proc(pid, "cmdline"))
+            # The script something runs is not a document it has open.
+            rest = argv[2 if argv and RUNNERS.fullmatch(os.path.basename(argv[0])) else 1 :]
+            paths = [os.path.join(folder, path_of(arg)) for arg in rest if not arg.startswith("-")]
+            carried = re.search(r"(?:^|\0)APPIMAGE=([^\0]+)", proc(pid, "environ"))
             for window in windows:
                 window["folder"] = folder
-                files = [arg for arg in argv_of(window.get("args", ""))[1:] if not arg.startswith("-")]
-                paths = [os.path.join(folder, urllib.parse.unquote(arg.removeprefix("file://"))) for arg in files]
                 window["files"] = "\0".join(path for path in paths if os.path.isfile(path))
+                window["exe"] = carried[1] if carried else link(pid, "exe")
 
 
 # Apps.
@@ -330,6 +384,18 @@ class Entry:
     def command(self, files: list[str] | None = None, new_window: bool = False) -> list[str]:
         return self.words(self.new_window if new_window else self.keys.get("Exec", ""), files or [])
 
+    def option(self, key: str, value: str | None = None) -> Any:
+        """How a terminal takes a folder, a class or a command, by xdg-terminal-exec's
+        names; with a value, the words that say it."""
+        flag = self.keys.get("X-" + key) or self.keys.get(key, "")
+        if value is None:
+            return flag
+        return [] if not flag else [flag + value] if flag.endswith("=") else [flag, value]
+
+    @property
+    def is_terminal(self) -> bool:
+        return "TerminalEmulator" in self.keys.get("Categories", "").split(";")
+
     @property
     def takes_files(self) -> bool:
         return bool(re.search(r"%[fFuU]", self.keys.get("Exec", "")))
@@ -368,19 +434,32 @@ def find_entry(window: dict[str, str]) -> Entry | None:
     for entry in known.values():
         if cls and entry.keys.get("StartupWMClass", "").lower() == cls.lower():
             return entry
-    argv = argv_of(window.get("args", ""))
-    program = os.path.basename(argv[0]) if argv else ""
+    program = os.path.basename(window.get("exe", ""))
     shown = sorted(known.values(), key=lambda entry: entry.keys.get("NoDisplay") == "true")
     for entry in shown:
         command = entry.command()
-        if program and command and os.path.basename(command[0]) == program and program not in ("flatpak", "python3", "bash", "sh", "node", "electron", "java", "gjs", "env"):
+        if program and command and os.path.basename(command[0]) == program and not RUNNERS.fullmatch(program):
             return entry
     started = re.match(r"app-(?:Hyprland-)?(.+)-[0-9a-f]+\.scope$", scope)
     return known.get(started[1]) if started else None
 
 
-def takes_command(entry: Entry) -> bool:
-    return "X-TerminalArgExec" in entry.keys or "TerminalArgExec" in entry.keys
+def terminal_for(window: dict[str, str]) -> Entry | None:
+    """The entry of the terminal a window belongs to, whatever class it was given: any
+    app that says it is one."""
+    program = os.path.basename(window.get("exe", ""))
+    found = None
+    # In a sandbox it isn't the one of that name outside.
+    for entry in [] if window.get("scope", "").startswith("app-flatpak-") else load_entries().values():
+        # Foot has more than one: its server opens nothing.
+        command = entry.command() if entry.is_terminal and entry.keys.get("NoDisplay") != "true" else []
+        if command and os.path.basename(command[0]).removeprefix("launch-") == program and "--server" not in command:
+            if not found or not found.option("TerminalArgExec") and entry.option("TerminalArgExec"):
+                found = entry
+    if not found:
+        entry = find_entry(window)
+        found = entry if entry and entry.is_terminal else None
+    return found
 
 
 class App:
@@ -389,33 +468,27 @@ class App:
     def __init__(self, window: dict[str, str], entry: Entry | None = None):
         self.window = window
         self.cls = window.get("class", "")
-        argv = argv_of(window.get("args", ""))
-        program = os.path.basename(argv[0]) if argv else ""
-        self.entry: Entry | None = None
         self.url = ""
         self.new_window = False
         web = WEB_APP.match(self.cls)
-        self.terminal = program in ("foot", "footclient", "ghostty", "kitty", "alacritty", "wezterm-gui")
+        self.entry = None if web or entry else terminal_for(window)
+        self.terminal = self.entry is not None
         if web:
             host, _, path = web["name"].partition("__")
-            self.url = next((arg[6:] for arg in argv if arg.startswith("--app=") and host in arg), f"https://{host}/{path.replace('_', '/')}")
             self.entry = next((e for e in load_entries().values() if host in e.keys.get("Exec", "") and "webapp" in e.keys.get("Exec", "")), None)
-        elif self.terminal:
-            # Foot has more than one: its server opens nothing.
-            for entry in load_entries().values():
-                command = entry.command()
-                if command and os.path.basename(command[0]).removeprefix("launch-") == program and "--server" not in command and entry.keys.get("NoDisplay") != "true":
-                    if not self.entry or not takes_command(self.entry) and takes_command(entry):
-                        self.entry = entry
-        else:
+            known = [word for word in self.entry.command() if urllib.parse.urlsplit(word).hostname == host] if self.entry else []
+            # Its process can have had another one first.
+            ran = window.get("url", "")
+            self.url = ran if urllib.parse.urlsplit(ran).hostname == host else (known or [f"https://{host}/{path.replace('_', '/')}"])[0]
+        elif not self.terminal:
             self.entry = entry or find_entry(window)
-        names = {program, self.entry.id if self.entry else ""} - {""}
+        names = {os.path.basename(window.get("exe", "")), self.entry.id if self.entry else ""} - {""}
         self.id = self.entry.id if self.entry and not (self.terminal and self.own_class) else self.cls
-        self.browser = "" if self.url else next((CHROMIUMS[name] for name in names if name in CHROMIUMS), "")
-        self.firefox = "" if self.url else next((FIREFOXES[name] for name in names if name in FIREFOXES), "")
-        self.editor = bool(names & EDITORS)
-        if self.firefox:
-            self.browser = self.browser or "firefox"
+        plain = not self.url and not self.terminal
+        self.chromium = next((extras["chromium"][name] for name in sorted(names) if name in extras["chromium"]), "") if plain else ""
+        self.firefox = next((extras["firefox"][name] for name in sorted(names) if name in extras["firefox"]), "") if plain else ""
+        self.browser = bool(self.chromium or self.firefox)
+        self.editor = plain and any(extras["editors"].get(name) for name in names)
 
     @property
     def own_class(self) -> bool:
@@ -428,11 +501,28 @@ class App:
         return bool(self.browser or self.editor)
 
     @property
+    def program(self) -> str:
+        """What its terminal had running, if that may open again: one that is known to
+        only show or edit something, or one the user said yes to."""
+        name = self.window.get("program", "").split("\0")[0]
+        return name if name and program_rule(name) != "never" else ""
+
+    @property
+    def loose(self) -> str:
+        """The program file of an app without an entry. It could be anything, an installer
+        too, so it opens again only if the user said so."""
+        exe = self.window.get("exe", "") if not self.entry and not self.url else ""
+        runs = exe.startswith("/") and not RUNNERS.fullmatch(os.path.basename(exe)) and "/.mount_" not in exe
+        return exe if runs and os.path.isfile(exe) and os.access(exe, os.X_OK) else ""
+
+    @property
     def reopens(self) -> bool:
         if self.url:
             return True
+        if self.loose:
+            return read_rules().get(self.id) in ("open", "quiet")
         if self.terminal and self.own_class:
-            return bool(self.entry and (self.window.get("agent") or self.window.get("program")))
+            return bool(self.window.get("agent") or self.program)
         return self.entry is not None and bool(self.entry.command())
 
     @property
@@ -441,7 +531,7 @@ class App:
             program = self.window.get("agent") or self.window.get("program", "").split("\0")[0]
             known = load_entries().get(program)
             return known.keys.get("Name", program) if known else program or self.cls.rpartition(".")[2]
-        return self.entry.keys.get("Name", self.id) if self.entry else self.cls
+        return self.entry.keys.get("Name", self.id) if self.entry else os.path.basename(self.loose) or self.cls
 
     @property
     def icon(self) -> str:
@@ -450,91 +540,138 @@ class App:
     def folder(self) -> str:
         folder = self.window.get("folder", "")
         if not folder:
-            # After a crash there is no more to go by than a shell that has its folder as
-            # its title.
-            titled = self.window.get("title", "").rpartition(": ")[2] or ""
-            folder = os.path.expanduser(titled) if titled.startswith(("~", "/")) else ""
+            # After a crash there is no more to go by than its title.
+            folder = os.path.expanduser(self.window.get("at", ""))
         return folder if os.path.isdir(folder) else HOME
 
-    def terminal_command(self) -> list[str]:
-        assert self.entry
-        agent, program = self.window.get("agent", ""), self.window.get("program", "")
+    def inside(self) -> list[str]:
+        """What a terminal has running again."""
+        agent, name = self.window.get("agent", ""), self.program
         run: list[str] = []
-        if agent:
-            session = self.window.get("conversation", "")
-            if self.own_class and agent in AGENT_LAUNCHER:
-                run = ["anarchy-agent", "--inline", "--agent", agent, *(["--session", session] if session else [])]
+        otherwise: list[str] = []
+        if agent in extras["agents"]:
+            known, session = extras["agents"][agent], self.window.get("conversation", "")
+            resume = words_in(known.get("resume")) if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,255}", session) else []
+            if self.own_class and known.get("launcher"):
+                run = otherwise = ["anarchy-agent", "--inline", "--agent", agent]
+                resume = resume and ["--session"]
             else:
-                flags = AGENTS[agent][0]
-                run = [agent, *([f"{flags[0]}={session}"] if agent == "copilot" else [*flags, session])] if session else [agent]
-        elif program:
-            run = program.split("\0")
-        if run and not shutil.which(run[0]):
-            run = []
-        if run and run[0] == "tmux":
-            # As anarchy-launch-terminal-tmux does: its sessions may still be there.
-            run = ["bash", "-c", "tmux attach || tmux new -s Work"]
-        if run and not self.own_class:
+                run = otherwise = [agent]
+            if resume:
+                run = [*run, *resume[:-1], resume[-1] + session] if resume[-1].endswith("=") else [*run, *resume, session]
+        elif name:
+            known = extras["programs"].get(name) or {}
+            files = [path for path in self.window["program"].split("\0")[1:] if os.path.isfile(os.path.join(self.folder(), path))]
+            run = words_in(known.get("run")) or [name, *(files if known.get("files") else [])]
+        if not run or not shutil.which(agent or name):
+            return []
+        script = '"$@"'
+        if run != otherwise and otherwise:
+            # A conversation that is gone ends at once, and a new one begins.
+            script = f'began=$SECONDS; "$@" || {{ (( SECONDS - began < 5 )) && {shlex.join(otherwise)}; }}'
+        if not self.own_class:
             # Closing the program is back at the prompt it was started from.
-            run = ["bash", "-c", '"$@"; exec "${SHELL:-bash}"', "_", *run]
-        keys = self.entry.keys
-        command = self.entry.command()
+            script += '; exec "${SHELL:-bash}"'
+        return run if script == '"$@"' else ["bash", "-c", script, "_", *run]
 
-        def option(key: str, value: str) -> list[str]:
-            flag = keys.get("X-" + key) or keys.get(key, "")
-            return [] if not flag else [flag + value] if flag.endswith("=") else [flag, value]
-
-        command += option("TerminalArgDir", self.folder())
-        if self.own_class:
-            command += option("TerminalArgAppId", self.cls)
-        if run:
-            command += [keys.get("X-TerminalArgExec") or keys.get("TerminalArgExec") or "-e", *run]
-        return command
-
-    def command(self, new_window: bool = False) -> list[str]:
+    def plain(self) -> list[str]:
+        """The app and nothing more, for when what comes with it is what keeps it from
+        opening."""
         if self.url:
             return ["anarchy-launch-webapp", self.url]
+        if self.loose:
+            return [self.loose]
+        command = self.entry.command() if self.entry else []
+        # Where its place is known by the class it had.
+        return command + (self.entry.option("TerminalArgAppId", self.cls) if self.entry and self.terminal and self.own_class else [])
+
+    def command(self) -> list[str]:
+        """The app with all it had."""
+        if self.url or self.loose or not self.entry:
+            return self.plain()
         if self.terminal:
-            return self.terminal_command()
-        assert self.entry
-        files = [path for path in self.window.get("files", "").split("\0") if path and os.path.exists(path)]
+            command = self.plain() + self.entry.option("TerminalArgDir", self.folder())
+            run = self.inside()
+            return command + ([self.entry.option("TerminalArgExec") or "-e", *run] if run else [])
+        files = [path for path in self.window.get("files", "").split("\0") if path and os.path.isfile(path)]
         if self.id == "stash":
             files = [self.folder()]
-        if new_window and not files and self.entry.new_window:
+        if self.new_window and not files and self.entry.new_window:
             return self.entry.command(new_window=True)
         command = self.entry.command(files if self.entry.takes_files else [])
-        if self.browser and not self.firefox:
-            command += ["--restore-last-session"]
+        if self.chromium:
             profile = open_profile(self.profiles())
-            if profile:
-                command += [f"--profile-directory={profile}"]
+            command += ["--restore-last-session"] + ([f"--profile-directory={profile}"] if profile else [])
         return command
 
     def profiles(self) -> str:
-        """The folder a browser after Chromium keeps its profiles in."""
-        if self.entry and os.path.isdir(f"{HOME}/.var/app/{self.entry.id}"):
-            return f"{HOME}/.var/app/{self.entry.id}/config/{self.browser}"
-        return f"{CONFIG}/{self.browser}"
+        """The folder a browser keeps its profiles in."""
+        own = f"{HOME}/.var/app/{self.entry.id}" if self.entry else ""
+        if self.firefox:
+            return f"{own}/{self.firefox}" if own and os.path.isdir(f"{own}/{self.firefox}") else f"{HOME}/{self.firefox}"
+        return f"{own}/config/{self.chromium}" if own and os.path.isdir(own) else f"{CONFIG}/{self.chromium}"
 
     def prepare(self) -> None:
-        """A browser brings nothing back after what it takes for a crash."""
-        try:
-            if self.firefox:
-                resume_firefox(self)
-            elif self.browser:
-                ended_well(self.profiles())
-        except (OSError, ValueError) as problem:
-            print(f"anarchy-session: {self.id}: {problem}", file=sys.stderr)
+        """Has a browser bring its windows back, which takes a word in its settings: after
+        Firefox always, after Chromium when it takes how it ended for a crash."""
+        if self.firefox:
+            resume_firefox(self)
+        elif self.chromium:
+            ended_well(self)
 
 
-def running(lock: str) -> int:
-    """The process that has a profile open, from the link a browser keeps while it does."""
+# The settings of browsers. Nothing is touched unless the browser is certain to be closed
+# and the file looks as it always has.
+
+
+def is_closed(app: App, lock: str) -> bool:
+    """Whether nothing has a profile open. A browser keeps a link that names its process
+    while it does, and leaves it behind when it crashes."""
+    if app.entry and any(f"/app-flatpak-{app.entry.id}-" in proc(pid, "cgroup") for pid in os.listdir("/proc") if pid.isdigit()):
+        return False
     try:
-        pid = int(re.split(r"[-+]", os.readlink(lock))[-1])
-        os.kill(pid, 0)
-        return pid
-    except (OSError, ValueError):
-        return 0
+        pid = re.split(r"[-+]", os.readlink(lock))[-1]
+        locked = os.lstat(lock).st_mtime
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    if not pid.isdigit():
+        return False
+    # In a sandbox it is a number of the sandbox's own.
+    if "/.var/app/" in lock:
+        return True
+    # A process of that number that began after the link was made is another one.
+    ran = stat_of(pid)
+    return len(ran) <= 19 or time.time() - time.clock_gettime(time.CLOCK_BOOTTIME) + int(ran[19]) / os.sysconf("SC_CLK_TCK") > locked + 2
+
+
+def change(path: str, new: bytes, old: bytes) -> None:
+    """Puts a changed file in place of the old, whole or not at all, and the old one back
+    if it did not arrive as meant."""
+    info = os.lstat(path)
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
+        raise ValueError(f"{path} is not a plain file")
+
+    def write(data: bytes) -> None:
+        fd = os.open(path + ".anarchy", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with open(fd, "wb") as f:
+            f.write(data)
+            os.fchmod(f.fileno(), stat.S_IMODE(info.st_mode))
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(path + ".anarchy", path)
+
+    try:
+        write(new)
+        with open(path, "rb") as f:
+            if f.read() == new:
+                return
+        write(old)
+        raise ValueError(f"{path} did not change as meant")
+    finally:
+        if os.path.exists(path + ".anarchy"):
+            os.remove(path + ".anarchy")
 
 
 def open_profile(folder: str) -> str:
@@ -549,41 +686,48 @@ def open_profile(folder: str) -> str:
     return profile if "/" not in profile and os.path.isdir(f"{folder}/{profile}") else ""
 
 
-def ended_well(folder: str) -> None:
-    if running(f"{folder}/SingletonLock"):
+def ended_well(app: App) -> None:
+    folder = app.profiles()
+    profile = open_profile(folder)
+    if not profile or not is_closed(app, f"{folder}/SingletonLock"):
         return
-    for path in glob.glob(f"{glob.escape(folder)}/*/Preferences"):
-        with open(path, encoding="utf-8") as f:
-            preferences = json.load(f)
-        profile = preferences.setdefault("profile", {})
-        if profile.get("exit_type") != "Normal":
-            profile["exit_type"] = "Normal"
-            fd = os.open(path + ".anarchy", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with open(fd, "w", encoding="utf-8") as f:
-                json.dump(preferences, f, ensure_ascii=False)
-            os.replace(path + ".anarchy", path)
+    path = f"{folder}/{profile}/Preferences"
+    with open(path, "rb") as f:
+        old = f.read()
+    said = re.compile(rb'("exit_type"\s*:\s*")(?:Crashed|SessionEnded)(")')
+    if len(said.findall(old)) != 1:
+        return
+    new = said.sub(rb"\1Normal\2", old)
+    # The one word, and nothing else.
+    before, after = json.loads(old), json.loads(new)
+    if after["profile"].pop("exit_type", "") != "Normal" or before["profile"].pop("exit_type", "") == "" or before != after:
+        return
+    change(path, new, old)
 
 
 def resume_firefox(app: App) -> None:
-    """Firefox has a setting for having its windows back the next time only."""
-    folder = app.firefox
-    sandboxed = f"{HOME}/.var/app/{app.entry.id}/{os.path.relpath(folder, HOME)}" if app.entry else ""
-    folder = sandboxed if os.path.isdir(sandboxed) else folder
+    """Firefox has a setting for having its windows back the next time only, and uses it
+    itself when it starts again after an update."""
+    folder = app.profiles()
     profiles = configparser.ConfigParser(interpolation=None)
     profiles.read(f"{folder}/profiles.ini")
     chosen = [profiles[s].get("Default", "") for s in profiles.sections() if s.startswith("Install")]
     chosen += [profiles[s].get("Path", "") for s in profiles.sections() if profiles[s].get("Default") == "1"]
-    for path in filter(None, chosen):
-        settings = os.path.join(folder, path, "prefs.js")
-        if os.path.isfile(settings) and not running(os.path.join(folder, path, "lock")):
-            with open(settings, "a", encoding="utf-8") as f:
-                f.write('user_pref("browser.sessionstore.resume_session_once", true);\n')
+    profile = os.path.join(folder, next(filter(None, chosen), ""))
+    path, line = os.path.join(profile, "prefs.js"), b'user_pref("browser.sessionstore.resume_session_once", true);\n'
+    if not chosen or not os.path.isfile(path) or not is_closed(app, os.path.join(profile, "lock")):
         return
+    with open(path, "rb") as f:
+        old = f.read()
+    if not old.startswith(b"// Mozilla User Preferences") or not re.search(rb'\nuser_pref\(".*\);\n$', old) or old.endswith(line):
+        return
+    change(path, old + line, old)
 
 
 # Choices.
 
 
+@functools.cache
 def read_rules() -> dict[str, str]:
     rules = {}
     try:
@@ -597,6 +741,11 @@ def read_rules() -> dict[str, str]:
     return rules
 
 
+def program_rule(name: str) -> str:
+    """One that is known opens again unless told not to, any other only if told to."""
+    return read_rules().get(IN_TERMINAL + name) or ("open" if name in extras["programs"] else "never")
+
+
 def put(path: str, text: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path + ".new", "w", encoding="utf-8") as f:
@@ -605,12 +754,26 @@ def put(path: str, text: str) -> None:
 
 
 def login_choice() -> str:
-    try:
-        with open(CHOICE, encoding="utf-8") as f:
-            choice = f.readline().strip()
-    except OSError:
-        choice = ""
+    choice = first_line(CHOICE).strip()
     return choice if choice in CHOICES else "always"
+
+
+def first_line(path: str) -> str:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.readline().rstrip("\n")
+    except OSError:
+        return ""
+
+
+def picked() -> str:
+    """The saved session that opens at login, if one was picked and is still there."""
+    name = first_line(PICKED)
+    return name if is_name(name) and windows_of(read_session(f"{SAVED}/{name}")) else ""
+
+
+def at_login_path() -> str:
+    return f"{SAVED}/{picked()}" if picked() else f"{DIR}/last"
 
 
 # Opening.
@@ -725,30 +888,50 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
 
     gone: dict[int, App] = {}
 
-    def watch(number: int, app: App, process: subprocess.Popen[bytes]) -> None:
-        if process.wait() == 0 and finished.wait(HANDED_OVER_S):
-            return
-        gone[number] = app
-        tell_hyprland(f"o.session.gone({number})")
-
-    for number, app in enumerate(starts, 1):
-        if not app or number in others:
-            continue
-        app.prepare()
-        command = app.command(app.new_window)
+    def start(number: int, app: App, command: list[str]) -> subprocess.Popen[bytes] | None:
         if not app.url:
             command = ["uwsm-app", "-a", app.id, "-p", "OOMPolicy=continue", "--", *command]
         try:
-            process = subprocess.Popen(
+            return subprocess.Popen(
                 command, cwd=app.folder() if app.terminal else HOME, start_new_session=True,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 env={**os.environ, "ANARCHY_SESSION_LAUNCH": str(number)},
             )
-        except OSError:
-            gone[number] = app
-            tell_hyprland(f"o.session.gone({number})")
+        except (OSError, ValueError):
+            return None
+
+    def watch(number: int, app: App, command: list[str]) -> None:
+        process = start(number, app, command)
+        code = process.wait() if process else 1
+        # What came with it may be what it could not start with.
+        if code and command != app.plain() and tell_hyprland(f"assert(o.session.waits({number}))") == "ok":
+            process = start(number, app, app.plain())
+            code = process.wait() if process else 1
+        if code == 0 and finished.wait(HANDED_OVER_S):
+            return
+        gone[number] = app
+        tell_hyprland(f"o.session.gone({number})")
+
+    # What is on show first.
+    shown = {fields.get("workspace"): 0 if fields.get("focused") else 1 for kind, fields in lines if kind == "monitor"}
+    rank: dict[int, int] = {}
+    for window in windows_of(lines):
+        number = int(window["launch"])
+        rank[number] = min(rank.get(number, 2), shown.get(window.get("workspace"), 2))
+    for number, app in sorted(enumerate(starts, 1), key=lambda start: rank.get(start[0], 2)):
+        if not app or number in others:
             continue
-        threading.Thread(target=watch, args=(number, app, process), daemon=True).start()
+        # Whatever is wrong with an extra, the app opens.
+        try:
+            app.prepare()
+        except Exception as problem:
+            print(f"anarchy-session: {app.id}: {problem}", file=sys.stderr)
+        try:
+            command = app.command()
+        except Exception as problem:
+            print(f"anarchy-session: {app.id}: {problem}", file=sys.stderr)
+            command = app.plain()
+        threading.Thread(target=watch, args=(number, app, command), daemon=True).start()
 
     # As long as it takes: what is slow is still coming, and reopen.lua says when all is
     # there or the user went ahead.
@@ -787,17 +970,27 @@ def keep(path: str) -> list[int]:
 
 
 def list_apps() -> list[dict[str, object]]:
+    """What is open, and of what was open in the sessions that are kept, the ones there is
+    something to decide about."""
     rules, found = read_rules(), {}
     lines = read_session(f"{DIR}/now")
     note(lines)
-    for window in windows_of(lines):
+    before = [window for path in glob.glob(f"{DIR}/[1-3]") + glob.glob(f"{SAVED}/*") for window in windows_of(read_session(path))]
+    for index, window in enumerate([*windows_of(lines), *before]):
         app = App(window)
-        found.setdefault(app.id, {"id": app.id, "name": app.name, "icon": app.icon, "reopens": app.reopens, "how": rules.get(app.id, "open")})
+        if app.loose or index < len(windows_of(lines)):
+            found.setdefault(app.id, {"id": app.id, "name": app.name, "icon": app.icon, "kind": "loose" if app.loose else "app",
+                                      "reopens": app.reopens or bool(app.loose), "how": rules.get(app.id, "never" if app.loose else "open")})
+        name = window.get("program", "").split("\0")[0]
+        if name and (name not in extras["programs"] or IN_TERMINAL + name in rules):
+            found[IN_TERMINAL + name] = {"id": IN_TERMINAL + name, "name": name, "icon": "", "kind": "program", "reopens": True, "how": program_rule(name)}
     for app_id, how in rules.items():
         entry = load_entries().get(app_id)
-        if app_id not in found:
+        if app_id.startswith(IN_TERMINAL):
+            found.setdefault(app_id, {"id": app_id, "name": app_id.removeprefix(IN_TERMINAL), "icon": "", "kind": "program", "reopens": True, "how": how})
+        elif app_id not in found and (how != "open" or entry):
             found[app_id] = {"id": app_id, "name": entry.keys.get("Name", app_id) if entry else app_id,
-                             "icon": entry.keys.get("Icon", "") if entry else "", "reopens": True, "how": how}
+                             "icon": entry.keys.get("Icon", "") if entry else "", "kind": "app", "reopens": True, "how": how}
     return sorted(found.values(), key=lambda app: str(app["name"]).lower())
 
 
@@ -807,7 +1000,7 @@ def list_sessions(folder: str) -> list[dict[str, object]]:
         if not path.endswith(".new"):
             windows = windows_of(read_session(path))
             apps = {app.id: app for app in map(App, windows)}
-            out.append({"name": os.path.basename(path), "saved": int(os.path.getmtime(path)),
+            out.append({"name": os.path.basename(path), "login": path == at_login_path(), "saved": int(os.path.getmtime(path)),
                         "workspaces": len({window.get("workspace") for window in windows}),
                         "apps": [{"name": app.name, "icon": app.icon} for app in apps.values()]})
     return out
@@ -833,7 +1026,7 @@ def main(argv: list[str]) -> None:
     if command == "open":
         if args[:1] == ["--login"]:
             fresh = args[1:2] == ["--fresh"]
-            open_session("" if fresh else f"{DIR}/last", commands=args[2 if fresh else 1 :])
+            open_session("" if fresh else at_login_path(), commands=args[2 if fresh else 1 :])
         elif args[:1] == ["--earlier"]:
             if args[1:] not in (["1"], ["2"], ["3"]) or not os.path.isfile(f"{DIR}/{args[1]}"):
                 fail("there is no such earlier session")
@@ -846,13 +1039,14 @@ def main(argv: list[str]) -> None:
     elif command == "again" and len(args) > 1 and is_ours(args[0]):
         open_session(args[0], args[1:])
     elif command == "ask":
-        lines = read_session(f"{DIR}/last")
+        path = at_login_path()
+        lines = read_session(path)
         make_plan(lines)
-        write_plan(f"{DIR}/last", [(kind, fields) for kind, fields in lines if "launch" in fields])
+        write_plan(path, [(kind, fields) for kind, fields in lines if "launch" in fields])
         tell_hyprland("o.session.asked()")
     elif command == "gave-up":
         subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.gaveUp"), say("anarchy-i18n session.gaveUpHint"),
-                        "--action", say("anarchy-i18n session.openNow"), "anarchy-session", "open"])
+                        "--action", say("anarchy-i18n session.openNow"), "anarchy-session", "open", *filter(None, [picked()])])
     elif command == "save" and len(args) < 2:
         name = args[0] if args else ask_name()
         path = session_path(name)
@@ -871,6 +1065,22 @@ def main(argv: list[str]) -> None:
             os.remove(session_path(args[0]))
         except OSError:
             fail(f"there is no session called {args[0]!r}")
+    elif command == "pick" and len(args) < 2:
+        if not args:
+            print(picked())
+        elif args[0] == "--last":
+            put(PICKED, "")
+        elif os.path.isfile(session_path(args[0])):
+            put(PICKED, args[0] + "\n")
+        else:
+            fail(f"there is no session called {args[0]!r}")
+    elif command == "fresh" and (not args or args[0] in ("on", "off")):
+        if not args:
+            print("on" if os.path.exists(FRESH) else "off")
+        elif args[0] == "on":
+            put(FRESH, "")
+        elif os.path.exists(FRESH):
+            os.remove(FRESH)
     elif command == "forget":
         for path in glob.glob(f"{DIR}/[1-3]") + [f"{DIR}/last"]:
             if os.path.exists(path):
@@ -886,14 +1096,15 @@ def main(argv: list[str]) -> None:
             print(rules.get(args[0], "open"))
         else:
             rules.pop(args[0], None)
-            if args[1] != "open":
+            # What has no entry, and a terminal program that isn't known, needs a yes.
+            if args[1] != "open" or args[0] not in load_entries() and args[0].removeprefix(IN_TERMINAL) not in extras["programs"]:
                 rules[args[0]] = args[1]
             put(RULES, "".join(f"{how} {app}\n" for app, how in sorted(rules.items())))
     elif command == "apps":
         apps = list_apps()
         print(json.dumps(apps) if "--json" in args else "\n".join(f"{a['id']}\t{a['how'] if a['reopens'] else '-'}\t{a['name']}" for a in apps))
     else:
-        fail("usage: anarchy session open [name] | save [name] | list | remove <name> | forget | login [always|ask|never] | app <app> [open|quiet|never] | apps")
+        fail("usage: anarchy session open [name] | save [name] | list | remove <name> | pick [name|--last] | fresh [on|off] | forget | login [always|ask|never] | app <app> [open|quiet|never] | apps")
 
 
 if __name__ == "__main__":
