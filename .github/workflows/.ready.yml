@@ -1,0 +1,49 @@
+name: Check that the packages are published
+
+# An image takes Anarchy's apps from ferret-linux/packages. Built before that
+# has published what packaging/pins names, it carries older apps than its
+# desktop needs, so nothing is built or tested until it has.
+
+on:
+  workflow_call:
+    outputs:
+      ready:
+        description: Whether every app is published as this commit pins it
+        value: ${{ jobs.ready.outputs.ready }}
+
+permissions:
+  contents: read
+
+jobs:
+  ready:
+    name: packages are published
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.published.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare the pins with what is published
+        id: published
+        run: |
+          status=0
+          behind=$(packaging/published) || status=$?
+          printf '%s\n' "$behind"
+          if (( status == 0 )); then
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          elif (( status == 1 )) && [[ $GITHUB_EVENT_NAME == "pull_request" ]]; then
+            # A pull request's pins are only published once it is merged.
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          elif (( status == 1 )); then
+            echo "ready=false" >>"$GITHUB_OUTPUT"
+            echo "::warning title=Waiting for packages::Nothing is built until ferret-linux/packages publishes: ${behind//$'\n'/; }"
+            {
+              echo "## Waiting for packages"
+              printf -- '- %s\n' "${behind//$'\n'/$'\n- '}"
+            } >>"$GITHUB_STEP_SUMMARY"
+          else
+            exit "$status"
+          fi

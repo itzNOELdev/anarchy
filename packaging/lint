@@ -1,0 +1,23 @@
+#!/bin/bash
+#
+# packaging/lint
+#
+# Runs shellcheck on every Bash script of the desktop, the images and the
+# packaging, and fails on anything it calls an error.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+scripts=()
+while IFS= read -r file; do
+  [[ -f $file && ! -L $file ]] || continue
+  first=""
+  IFS= read -r first <"$file" 2>/dev/null || true
+  [[ $first == "#!/bin/bash"* ]] && scripts+=("$file")
+done < <(git ls-files anarchy images packaging)
+((${#scripts[@]} > 0)) || {
+  echo "packaging/lint: no scripts found" >&2
+  exit 1
+}
+printf '%s\0' "${scripts[@]}" | xargs -0 -P "$(nproc)" -n 40 shellcheck --severity=error --format=gcc
+echo "packaging/lint: ${#scripts[@]} scripts ok"

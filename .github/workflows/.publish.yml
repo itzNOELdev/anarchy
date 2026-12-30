@@ -6,6 +6,10 @@ on:
       image:
         type: string
         required: true
+      built:
+        description: Whether this run has built and tested the image already
+        type: boolean
+        default: false
     secrets:
       SIGNING_SECRET:
         required: true
@@ -14,7 +18,10 @@ permissions:
   contents: read
 
 jobs:
+  # A skipped job skips everything after it unless each says otherwise, hence
+  # the conditions below.
   build:
+    if: ${{ !inputs.built }}
     uses: ./.github/workflows/.build.yml
     with:
       images: ${{ format('["{0}"]', inputs.image) }}
@@ -22,12 +29,14 @@ jobs:
 
   rechunk:
     needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || inputs.built && needs.build.result == 'skipped') }}
     uses: ./.github/workflows/.rechunk.yml
     with:
       images: ${{ format('["{0}"]', inputs.image) }}
 
   push:
     needs: rechunk
+    if: ${{ !cancelled() && needs.rechunk.result == 'success' }}
     uses: ./.github/workflows/.push.yml
     permissions:
       packages: write
@@ -38,6 +47,7 @@ jobs:
 
   verify:
     needs: push
+    if: ${{ !cancelled() && needs.push.result == 'success' }}
     uses: ./.github/workflows/.verify.yml
     permissions:
       contents: read
@@ -47,6 +57,7 @@ jobs:
 
   promote:
     needs: verify
+    if: ${{ !cancelled() && needs.verify.result == 'success' }}
     uses: ./.github/workflows/.promote.yml
     permissions:
       packages: write

@@ -25,9 +25,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
+  ready:
+    uses: ./.github/workflows/.ready.yml
+
   build:
     name: Build ${{ matrix.image }}
-    if: ${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/main' || !inputs.publish) }}
+    needs: ready
+    if: ${{ needs.ready.outputs.ready == 'true' && github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/main' || !inputs.publish) }}
     strategy: &variants
       fail-fast: false
       matrix:
@@ -36,9 +40,20 @@ jobs:
     with:
       images: ${{ format('["{0}"]', matrix.image) }}
 
+  # Every test there is, on the image that is then published as `anarchy`.
+  test:
+    needs: ready
+    if: ${{ needs.ready.outputs.ready == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.publish) }}
+    uses: ./.github/workflows/test.yml
+    with:
+      release: true
+
+  # Nothing is published unless all of it passed. Each flavour's own contents
+  # are checked again on the way (.publish.yml), before its tags move.
   publish:
     name: Publish ${{ matrix.image }}
-    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.publish) }}
+    needs: test
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
     strategy: *variants
     uses: ./.github/workflows/.publish.yml
     permissions:
@@ -46,5 +61,6 @@ jobs:
       packages: write
     with:
       image: ${{ matrix.image }}
+      built: ${{ matrix.image == 'anarchy' }}
     secrets:
       SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}

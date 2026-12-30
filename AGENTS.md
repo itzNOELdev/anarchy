@@ -35,6 +35,8 @@ The desktop is tracked differently: this repository is itself a GitHub fork of `
 
 To ship an app, commit the change, run `packaging/pin <folder>`, then commit `packaging/pins` and push. The push starts the package build, which rebuilds only apps whose folder changed since the last pin.
 
+An image is only built once `ferret-linux/packages` has published every app as `packaging/pins` pins it (`packaging/published` checks that), and only published once every job in `.github/workflows/test.yml` has passed on it: the lints, the packaging checks, the desktop session and the whole test suite in a booted image.
+
 # Task Guides
 
 Deeper instructions for specific kinds of work live in `agents/skills/`. Read the

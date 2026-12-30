@@ -1,23 +1,55 @@
 name: Tests
 
+# Everything an image has to pass. A release calls it with release: true, and
+# publishes the very image tested here only if every job passed.
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  # A push must not stop the tests a release waits for.
+  cancel-in-progress: ${{ !inputs.release }}
 
 jobs:
+  ready:
+    uses: ./.github/workflows/.ready.yml
+
   bootc-vm:
+    needs: ready
+    # A release never skips it: the caller has found the packages ready, and a
+    # skipped job would count as passed.
+    if: ${{ inputs.release || needs.ready.outputs.ready == 'true' }}
     uses: ./.github/workflows/.build.yml
     with:
       images: '["anarchy"]'
       session-test: true
+      upload-images: ${{ inputs.release == true }}
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lint every shell script
+        run: packaging/lint
+      - name: Test the packaging commands
+        run: packaging/test
+      - name: Check the pins
+        run: packaging/check
 
   verify-lockfile:
     name: verify-lockfile

@@ -63,6 +63,22 @@ jobs:
             --tag "localhost/$IMAGE_NAME:ci" .
       - name: Test installed image contents
         run: sudo images/test/image "localhost/$IMAGE_NAME:ci"
+      - name: Check the image has the published apps
+        if: github.event_name != 'pull_request'
+        run: sudo packaging/published --image "localhost/$IMAGE_NAME:ci"
+      # The image has no Qt development tools, so the lint runs in a copy of it
+      # that does.
+      - name: Lint the shell's QML
+        if: inputs.session-test
+        run: |
+          sudo podman build --pull=never --tag localhost/lint:ci - <<EOF
+          FROM localhost/$IMAGE_NAME:ci
+          RUN dnf -y install qt6-qtdeclarative-devel
+          EOF
+          sudo ANARCHY_TEST_IMAGE=localhost/lint:ci anarchy/test/in-image bash test/shell.d/qmllint-test.sh | tee "$RUNNER_TEMP/qmllint.log"
+          # Skipped is not passed.
+          grep -q '^ok - all' "$RUNNER_TEMP/qmllint.log"
+          sudo podman rmi localhost/lint:ci
       - name: Save image for rechunking
         if: inputs.upload-images
         working-directory: ${{ runner.temp }}
@@ -80,6 +96,9 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 1
+      - name: Free the uploaded copy's space
+        if: inputs.upload-images
+        run: rm -- "$RUNNER_TEMP/image.tar"
       - name: Boot the image, test the desktop session and run the test suites in it
         if: inputs.session-test
         run: anarchy/test/bootc-vm "localhost/$IMAGE_NAME:ci" "$RUNNER_TEMP/bootc-vm" session suites
