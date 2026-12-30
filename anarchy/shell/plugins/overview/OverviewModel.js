@@ -127,10 +127,17 @@ function found(spaces, typed, textOf) {
   }, [])
 }
 
-// "address:x:y:w:h:bar:behind:full;…", from the corner of the area.
+// The tabs a window's bar has, its own among them, or none.
+function tabs(list, window) {
+  if (!window.tab) return []
+  return list.filter(function(other) { return other.tab && other.x === window.x && other.y === window.y && other.w === window.w })
+    .sort(function(a, b) { return a.tab - b.tab })
+}
+
+// "address:x:y:w:h:bar:behind:full:tab;…", from the corner of the area.
 function windows(text, area) {
   return String(text || "").split(";").filter(function(part) { return part !== "" }).map(function(part) {
     var fields = part.split(":"), n = fields.slice(1).map(Number)
-    return { address: fields[0], x: n[0] - area.x, y: n[1] - area.y, w: Math.max(1, n[2]), h: Math.max(1, n[3]), bar: n[4], behind: n[5] === 1, full: n[6] === 1 }
+    return { address: fields[0], x: n[0] - area.x, y: n[1] - area.y, w: Math.max(1, n[2]), h: Math.max(1, n[3]), bar: n[4], behind: n[5] === 1, full: n[6] === 1, tab: n[7] || 0 }
   })
 }

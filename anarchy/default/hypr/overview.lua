@@ -7,6 +7,7 @@ local M = {}
 local workspace_modes = require("default.hypr.workspace-modes")
 local views = require("default.hypr.views")
 local camera = require("default.hypr.camera")
+local tabs = require("default.hypr.tabs")
 
 local SUBMAP = "anarchy-overview"
 local SLOTS = 10
@@ -117,15 +118,16 @@ local function listed(monitor)
 end
 
 -- A window's place on its monitor, how much its titlebar takes above it,
--- whether another lies over it, and whether it fills the screen.
+-- whether another lies over it, whether it fills the screen, and which of
+-- several tabs it is.
 local function described(window, monitor, filled)
   local bar, fills = 0, (window.fullscreen or 0) >= 2
   if hl.plugin.hyprbars and hl.plugin.hyprbars.frame then
     local _, top = hl.plugin.hyprbars.frame(window.address)
     bar = math.max(0, (top or 0) - (hl.get_config("general.border_size") or 0))
   end
-  return string.format("%s:%d:%d:%d:%d:%d:%d:%d", window.address:gsub("^0x", ""), window.at.x - monitor.x, window.at.y - monitor.y,
-    window.size.x, window.size.y, bar, (has_tag(window, "anarchy-tab-behind") or filled and not fills) and 1 or 0, fills and 1 or 0)
+  return string.format("%s:%d:%d:%d:%d:%d:%d:%d:%d", window.address:gsub("^0x", ""), window.at.x - monitor.x, window.at.y - monitor.y,
+    window.size.x, window.size.y, bar, (has_tag(window, "anarchy-tab-behind") or filled and not fills) and 1 or 0, fills and 1 or 0, tabs.tab_of(window.address) or 0)
 end
 
 local function send_windows(item, monitor)

@@ -1273,27 +1273,46 @@ Item {
       id: titlebar
 
       Rectangle {
+        id: bar
+        readonly property var tabs: OverviewModel.tabs(window.space.modelData.windows, window.modelData)
         color: Qt.tint(Commons.Color.background, Util.alpha(Commons.Color.foreground, 0.08))
 
-        AppIcon {
-          id: barIcon
-          x: Style.space(8)
-          anchors.verticalCenter: parent.verticalCenter
-          address: window.modelData.address
-          size: parent.height * 0.55
-        }
+        Repeater {
+          model: bar.tabs.length > 1 ? bar.tabs : [window.modelData]
 
-        Text {
-          anchors.left: barIcon.right
-          anchors.leftMargin: Style.space(8)
-          anchors.right: parent.right
-          anchors.verticalCenter: parent.verticalCenter
-          elide: Text.ElideRight
-          text: window.handle ? window.handle.title : ""
-          textFormat: Text.PlainText
-          color: Commons.Color.foreground
-          font.family: Style.font.family
-          font.pixelSize: Style.space(12)
+          Rectangle {
+            id: tab
+            required property var modelData
+            required property int index
+            readonly property bool front: modelData.address === window.modelData.address
+            readonly property var handle: root.handleOf(modelData.address)
+            readonly property real share: bar.width / Math.max(1, bar.tabs.length)
+            x: index * share
+            width: share
+            height: bar.height
+            color: bar.tabs.length > 1 && front ? Util.alpha(Commons.Color.foreground, 0.12) : "transparent"
+
+            AppIcon {
+              id: tabIcon
+              x: Style.space(8)
+              anchors.verticalCenter: parent.verticalCenter
+              address: tab.modelData.address
+              size: parent.height * 0.55
+            }
+
+            Text {
+              anchors.left: tabIcon.right
+              anchors.leftMargin: Style.space(8)
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              elide: Text.ElideRight
+              text: tab.handle ? tab.handle.title : ""
+              textFormat: Text.PlainText
+              color: Util.alpha(Commons.Color.foreground, tab.front ? 1 : 0.6)
+              font.family: Style.font.family
+              font.pixelSize: Style.space(12)
+            }
+          }
         }
       }
     }

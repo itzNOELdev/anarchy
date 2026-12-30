@@ -9,6 +9,8 @@ local PASSED_TAG = "anarchy-deck-behind"
 local TAB_TAG = "anarchy-tab"
 
 local shown = {}
+-- Which tab of its place each window is.
+local places = {}
 local ruled = false
 
 function M.has_tag(window, name)
@@ -35,6 +37,10 @@ function M.show(place, windows, front)
     return
   end
   shown[place] = now
+  places[place] = {}
+  for index, address in ipairs(#list > 1 and list or {}) do
+    places[place][address] = index
+  end
   hl.timer(function()
     if shown[place] ~= now then
       return
@@ -65,9 +71,18 @@ function M.show(place, windows, front)
   end, { type = "oneshot", timeout = 1 })
 end
 
+-- The number of a window's tab, or nothing if it has its place to itself.
+function M.tab_of(address)
+  for _, tabs in pairs(places) do
+    if tabs[address] then
+      return tabs[address]
+    end
+  end
+end
+
 function M.forget(place)
   if shown[place] then
-    shown[place] = nil
+    shown[place], places[place] = nil, nil
     tell_collar(place, {})
   end
 end
