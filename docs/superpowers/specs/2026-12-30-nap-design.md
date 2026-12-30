@@ -38,6 +38,16 @@ The user picks what hidden apps do (nothing, Calm or Asleep) and can set any app
 - Apps are controlled through the systemd unit each already runs in. An app without its own unit is left alone, and so is everything the desktop is made of.
 - Every default can be changed, and any hotkey is only a default.
 
+## Where it is
+
+- **Bar:** a "zzz" icon with a count, there only while something rests. Click opens the panel, middle-click wakes everything, right-click turns Nap on or off. Not a moon, which is Night Light's.
+- **Panel:** two tabs. *Apps* groups them as asleep, on the slower cores, resting soon and awake, with the reason, and buttons to wake one, rest it now or keep it at full speed. *Saved* has processor time, battery and memory, with the 24-hour chart. A gear opens the Settings page.
+- **Settings:** a Nap page: what hidden apps do and after how long, what keeps them awake, and rules for single apps.
+- **Menu:** a switch under Trigger > Toggle, and the panel found by searching.
+- **Dock:** sleeping apps are dimmed with a small "zzz". Looking at one wakes it.
+- **Commands:** `anarchy nap`, with everything the original's has.
+- No default hotkey; one can be set like any other.
+
 ## Order
 
 1. The helper: levels, waking, keeping awake, and never leaving anything frozen. Tried on test apps in a hidden desktop first.
