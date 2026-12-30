@@ -28,6 +28,22 @@ local function tell_collar(place, windows)
   end
 end
 
+-- One that went elsewhere, as to the scratchpad, is no tab of anything any more.
+local function let_go(before)
+  hl.timer(function()
+    for address in pairs(before or {}) do
+      local window = not M.tab_of(address) and hl.get_window("address:" .. address)
+      for _, tag in ipairs(window and { TAB_TAG, BEHIND_TAG, PASSED_TAG } or {}) do
+        -- A Deck has the last of them for its own cards.
+        local own = tag == PASSED_TAG and window.workspace and window.workspace.tiled_layout == "lua:deck"
+        if not own and M.has_tag(window, tag) then
+          hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = "address:" .. address }))
+        end
+      end
+    end
+  end, { type = "oneshot", timeout = 1 })
+end
+
 -- Called while Hyprland lays windows out, and done right after, as changing
 -- which is on top lays them out again.
 function M.show(place, windows, front)
@@ -37,6 +53,7 @@ function M.show(place, windows, front)
     return
   end
   shown[place] = now
+  let_go(places[place])
   places[place] = {}
   for index, address in ipairs(#list > 1 and list or {}) do
     places[place][address] = index
@@ -82,6 +99,7 @@ end
 
 function M.forget(place)
   if shown[place] then
+    let_go(places[place])
     shown[place], places[place] = nil, nil
     tell_collar(place, {})
   end
