@@ -44,6 +44,7 @@ cmake --build "$WORKDIR/build"
 STAGE="$WORKDIR/stage"
 DESTDIR="$STAGE" cmake --install "$WORKDIR/build"
 install -Dm644 "$SRC/LICENSE" "$STAGE/usr/share/licenses/snare/LICENSE"
+install -Dm644 "$SRC/NOTICE" "$STAGE/usr/share/licenses/snare/NOTICE"
 install -Dm644 "$SRC/README.md" "$STAGE/usr/share/doc/snare/README.md"
 [[ -x "$STAGE/usr/bin/snare" ]] || die "snare was not installed"
 
@@ -63,7 +64,7 @@ Name:           snare
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Screenshots, annotation and text recognition for Anarchy
-License:        MIT AND OFL-1.1 AND ISC
+License:        GPL-3.0-only AND MIT AND OFL-1.1 AND ISC
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/snare
 Requires:       tesseract
 Requires:       tesseract-langpack-eng

@@ -658,3 +658,7 @@ the repository root while retaining its relevant commit history.
 The bundled Neucha, JetBrains Mono, and Inter Display fonts are distributed
 under the SIL Open Font License. Their provenance and hashes are recorded in
 `assets/FONTS.md`; their licenses are installed with the application.
+
+## License
+
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).
