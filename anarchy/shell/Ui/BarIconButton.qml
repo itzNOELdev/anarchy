@@ -12,6 +12,8 @@ WidgetButton {
   readonly property real visualIconSize: Style.bar.iconSize
   readonly property real canvasSize: Math.max(visualIconSize, opticalSize)
   property string labelText: ""
+  // For an icon from a font that has no figures.
+  property string labelFamily: fontFamily
   // As it arrives and leaves, how far its mark turns, and how far it swings
   // from its top, in degrees.
   property real turn: 0
@@ -67,7 +69,7 @@ WidgetButton {
       visible: root.labelText !== ""
       textFormat: Text.PlainText
       text: root.labelText
-      font.family: root.fontFamily
+      font.family: root.labelFamily
       font.pixelSize: root.fontSize
       color: root.active && root.useActiveColor ? root.activeColor : root.foreground
       x: root.labelInset
