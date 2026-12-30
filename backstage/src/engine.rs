@@ -1,5 +1,6 @@
 //! Holds every app at the level it should be at, and lets go of it in time.
 
+mod keep;
 mod talk;
 #[cfg(test)]
 mod tests;
@@ -9,14 +10,17 @@ use crate::bus::Limits;
 use crate::cores::{Cores, parse_list, write_list};
 use crate::entries::Entries;
 use crate::ground::{Ground, There};
+use crate::habits::Habits;
 use crate::held::{Entry, Held};
 use crate::hypr::Look;
 use crate::level::{About, ByHand, Level, Moment, NEVER, Track};
+use crate::saved::Saved;
 use crate::settings::{self, Hidden, Rule, Settings};
 use crate::watch::{Event, Media};
 use anyhow::{Context, Result, bail};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::path::Path;
 use std::sync::mpsc::Sender;
 
 /// What a unit should be, or is.
@@ -100,6 +104,15 @@ pub struct Engine<G: Ground> {
     load: HashMap<u32, f64>,
     load_before: HashMap<u32, (u64, u64)>,
     loads_at: f64,
+    habits: Habits,
+    saved: Saved,
+    kept: HashMap<String, keep::Kept>,
+    memory_seen: HashMap<String, u64>,
+    percent: Option<u64>,
+    /// When the user was last away.
+    away_until: f64,
+    minute_at: f64,
+    minute_was: Option<f64>,
     /// The time of the rules goes faster than that of the clock, in tests.
     pub hurry: f64,
 }
@@ -115,8 +128,18 @@ const LEAST_CORES: usize = 2;
 const LOW: u64 = 20;
 
 impl<G: Ground> Engine<G> {
-    pub fn new(ground: G, settings: Settings, cores: Cores, slice: String, held: Held) -> Self {
+    /// `state` is the folder where what is learned stays.
+    pub fn new(mut ground: G, settings: Settings, cores: Cores, slice: String, held: Held, state: &Path) -> Self {
+        let clock = ground.clock();
         Self {
+            habits: Habits::read(state.join("habits.json")),
+            saved: Saved::read(state.join("saved.json"), clock),
+            kept: HashMap::new(),
+            memory_seen: HashMap::new(),
+            percent: None,
+            away_until: -NEVER,
+            minute_at: NEVER,
+            minute_was: None,
             ground,
             settings,
             cores,
@@ -260,10 +283,16 @@ impl<G: Ground> Engine<G> {
             }
             Event::Copied => self.copied = self.active().map(|app| app.key.clone()),
             Event::Idle(idle) => {
+                if !idle && self.idle.is_some() {
+                    self.away_until = now * self.hurry;
+                }
                 self.idle = idle.then_some(now * self.hurry - self.settings.number("idleAfter"));
                 self.look_again = true;
             }
-            Event::Power { battery, saver } => (self.battery, self.saver) = (battery, saver),
+            Event::Power { battery, saver } => {
+                (self.battery, self.saver) = (battery, saver);
+                self.reading_now();
+            }
             Event::Settings => self.settings = self.settings.again(),
             Event::Leaving(done) => {
                 self.leaving = done.is_some();
@@ -338,6 +367,9 @@ impl<G: Ground> Engine<G> {
                         }
                     }
                     self.look = look;
+                    if self.covered.is_some() && !self.look.covered {
+                        self.away_until = now * self.hurry;
+                    }
                     self.covered = if self.look.covered { self.covered.or(Some(now * self.hurry)) } else { None };
                 }
                 Err(_) => {
@@ -358,6 +390,7 @@ impl<G: Ground> Engine<G> {
             let keys: HashSet<&String> = self.apps.iter().map(|app| &app.key).collect();
             self.tracks.retain(|key, _| keys.contains(key));
             self.breaths.retain(|key, _| keys.contains(key));
+            self.kept.retain(|key, _| keys.contains(key));
             self.once.retain(|key, _| keys.contains(key));
             self.played.retain(|key| keys.contains(key));
             self.usage.retain(|key, _| keys.contains(key) || key.starts_with("unit "));
@@ -376,7 +409,7 @@ impl<G: Ground> Engine<G> {
         again = again.min(self.group_at).min(self.levels(now));
         let wanted = self.wanted();
         again = again.min(self.apply(&wanted, now));
-        again = again.min(self.breathe(now));
+        again = again.min(self.breathe(now)).min(self.minute(now));
         again.min(self.publish(now))
     }
 
@@ -405,12 +438,13 @@ impl<G: Ground> Engine<G> {
                 in_use: self.in_use(&app),
                 hidden: self.rule(&app).hidden,
                 listed: self.listed("full", &app),
-                wait: self.settings.number("pauseAfter") * 60.0,
+                wait: self.wait_for(&app).0,
             };
             let mut track = self.tracks.remove(&app.key).unwrap_or_default();
             if app.shared {
                 track.by_hand = ByHand::No;
             }
+            let before = track.clone();
             let (ground, settings, media) = (&mut self.ground, &self.settings, &self.media);
             let copied = self.copied.as_deref();
             let next = track.step(&about, settings, &moment, |thorough| {
@@ -418,6 +452,7 @@ impl<G: Ground> Engine<G> {
             });
             again = again.min(next);
             self.tracks.insert(app.key.clone(), track);
+            self.learn(&app, &before, now);
         }
         again / self.hurry
     }
@@ -704,6 +739,7 @@ impl<G: Ground> Engine<G> {
     pub fn let_go(&mut self, now: f64) -> bool {
         self.leaving = true;
         self.levels(now);
+        self.write_down();
         for _ in 0..5 {
             for holding in self.holding.values_mut() {
                 holding.failed = None;

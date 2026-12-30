@@ -124,6 +124,22 @@ impl<G: Ground> Engine<G> {
                 self.settings.set("cores", "all")?;
             }
             ["set", name, value] => self.settings.set(name, value)?,
+            ["forget"] | ["forget", "all"] => {
+                let clock = self.ground.clock();
+                self.habits.forget(None);
+                self.saved.forget(clock);
+                self.write_down();
+            }
+            ["forget", which] => {
+                if self.habits.all().any(|(class, _)| class == which) {
+                    self.habits.forget(Some(which));
+                } else {
+                    for class in self.classes(which)? {
+                        self.habits.forget(Some(&class));
+                    }
+                }
+                self.write_down();
+            }
             ["looking", on] => self.looking = *on == "on",
             ["look"] => self.look_again = true,
             ["close", unit] => {
@@ -327,6 +343,7 @@ impl<G: Ground> Engine<G> {
             let track = self.tracks.get(&app.key).cloned().unwrap_or_default();
             let problem =
                 app.units.iter().find_map(|unit| self.holding.get(unit)?.failed.as_ref().map(|(why, _)| why.clone()));
+            let (wait, wait_why) = self.wait_for(&app);
             let mut windows = app.windows.clone();
             windows.sort_by_key(|window| number_of(&window.workspace));
             let windows: Vec<Value> = windows
@@ -340,7 +357,7 @@ impl<G: Ground> Engine<G> {
                 "level": level_name(track.level), "why": track.why, "byHand": track.by_hand != ByHand::No,
                 "due": track.due.map(|due| ((due - time).max(0.0)) as u64),
                 "hiddenFor": track.hidden_since.map(|since| (time - since).max(0.0) as u64),
-                "processor": (processor * 10.0).round() / 10.0, "memory": memory,
+                "processor": (processor * 10.0).round() / 10.0, "memory": memory, "wait": wait.round(), "waitWhy": wait_why,
                 "full": self.listed("full", &app), "rule": self.settings.rules().get(&app.class), "once": self.once.get(&app.key), "problem": problem,
             }));
         }
@@ -374,6 +391,16 @@ impl<G: Ground> Engine<G> {
         out["saver"] = json!(self.saver);
         out["restingFor"] = json!(self.resting_until.is_finite().then(|| (self.resting_until - time).max(0.0) as u64));
         out["settings"] = self.settings.all();
+        self.memory_seen = self
+            .apps
+            .iter()
+            .flat_map(|app| &app.units)
+            .cloned()
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|unit| (unit.clone(), self.ground.memory(&unit)))
+            .collect();
+        self.what_is_kept(&mut out);
         out
     }
 

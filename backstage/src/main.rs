@@ -7,10 +7,13 @@ mod cores;
 mod engine;
 mod entries;
 mod ground;
+mod habits;
 mod held;
 mod hypr;
 mod level;
+mod power;
 mod procs;
+mod saved;
 mod senses;
 mod settings;
 mod unit;
@@ -49,6 +52,7 @@ What every app may use, and what happens to the ones nobody can see.
   resume
   on, off
   set [setting value]      Change a setting, or show them all
+  forget [app]             What was learned about it, or about all, and what was saved
   check                    What works on this computer
   measure [seconds]        What every app really uses in that time
   recover                  Let go of everything a helper that was killed left behind
@@ -71,7 +75,7 @@ fn slice() -> String {
 
 fn engine() -> Result<Engine<Computer>> {
     let held = Held::open(held::folder()?.join("held.json"))?;
-    Ok(Engine::new(Computer::new(slice()), Settings::read(), Cores::read(), slice(), held))
+    Ok(Engine::new(Computer::new(slice()), Settings::read(), Cores::read(), slice(), held, &settings::state()))
 }
 
 /// Keeps a second helper from starting beside this one.

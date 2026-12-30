@@ -6,6 +6,7 @@ use crate::bus::{Bus, Limits};
 use crate::held::is_gone;
 use crate::hypr::{self, Look};
 use crate::level::Busy;
+use crate::power::Reading;
 use crate::procs::Processes;
 use crate::senses::Senses;
 use crate::settings::Settings;
@@ -36,9 +37,13 @@ pub trait Ground {
     fn used(&mut self, path: &str) -> u64;
     fn memory(&mut self, path: &str) -> u64;
     fn starved(&mut self, path: &str) -> f64;
-    fn reclaim(&mut self, path: &str, bytes: u64) -> bool;
+    /// Soon: it takes a while, and nobody waits for it.
+    fn reclaim(&mut self, path: &str, bytes: u64);
     /// How long each thread was busy, and how long it was there, since the start.
     fn loads(&mut self) -> HashMap<u32, (u64, u64)>;
+    /// Seconds since 1970.
+    fn clock(&mut self) -> u64;
+    fn reading(&mut self) -> Reading;
     /// Whether memory is running short.
     fn short(&mut self) -> bool;
     fn check(
@@ -155,8 +160,18 @@ impl Ground for Computer {
         self.open(path).map_or(0.0, Unit::starved)
     }
 
-    fn reclaim(&mut self, path: &str, bytes: u64) -> bool {
-        self.open(path).is_ok_and(|unit| unit.reclaim(bytes))
+    fn reclaim(&mut self, path: &str, bytes: u64) {
+        if let Ok(unit) = Unit::open(path) {
+            std::thread::spawn(move || unit.reclaim(bytes));
+        }
+    }
+
+    fn clock(&mut self) -> u64 {
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |time| time.as_secs())
+    }
+
+    fn reading(&mut self) -> Reading {
+        Reading::take()
     }
 
     fn loads(&mut self) -> HashMap<u32, (u64, u64)> {

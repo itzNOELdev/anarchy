@@ -105,6 +105,13 @@ pub fn file() -> PathBuf {
     PathBuf::from(config).join("anarchy/backstage.json")
 }
 
+pub fn state() -> PathBuf {
+    let home = std::env::var("HOME").unwrap_or_default();
+    let state =
+        std::env::var("XDG_STATE_HOME").ok().filter(|dir| !dir.is_empty()).unwrap_or(format!("{home}/.local/state"));
+    PathBuf::from(state).join("anarchy/backstage")
+}
+
 impl Settings {
     pub fn read() -> Self {
         let anarchy = std::env::var("ANARCHY_PATH").unwrap_or("/usr/share/anarchy".into());

@@ -4,7 +4,9 @@
 use super::*;
 use crate::apps::tests::window;
 use crate::cores::Core;
+use crate::habits::Habit;
 use crate::level::Busy;
+use crate::power::Reading;
 use crate::procs::tests::process;
 use crate::procs::{Process, Processes};
 use crate::settings::tests::settings;
@@ -39,8 +41,9 @@ struct Fake {
     stopped: Vec<String>,
     told: Vec<String>,
     short: bool,
-    /// Each change to a unit that wasn't the one it was meant for.
-    wrong: usize,
+    starved: HashSet<String>,
+    clock: u64,
+    percent: Option<u64>,
 }
 
 type Shared = Rc<RefCell<Fake>>;
@@ -91,14 +94,19 @@ impl Ground for Shared {
     fn memory(&mut self, path: &str) -> u64 {
         self.borrow().units.get(path).map_or(0, |unit| unit.memory)
     }
-    fn starved(&mut self, _: &str) -> f64 {
-        0.0
+    fn starved(&mut self, path: &str) -> f64 {
+        if self.borrow().starved.contains(path) { 60.0 } else { 0.0 }
     }
-    fn reclaim(&mut self, path: &str, bytes: u64) -> bool {
-        let mut fake = self.borrow_mut();
-        let Some(unit) = fake.units.get_mut(path) else { return false };
-        unit.memory = unit.memory.saturating_sub(bytes);
-        true
+    fn reclaim(&mut self, path: &str, bytes: u64) {
+        if let Some(unit) = self.borrow_mut().units.get_mut(path) {
+            unit.memory = unit.memory.saturating_sub(bytes);
+        }
+    }
+    fn clock(&mut self) -> u64 {
+        self.borrow().clock
+    }
+    fn reading(&mut self) -> Reading {
+        Reading { draws: Some(18.0), percent: self.borrow().percent, ..Reading::default() }
     }
     fn loads(&mut self) -> HashMap<u32, (u64, u64)> {
         HashMap::new()
@@ -161,10 +169,10 @@ fn desk(own: Value) -> Desk {
     let dir = tempfile::tempdir().unwrap();
     let mut settings = settings(own);
     settings.file = dir.path().join("backstage.json");
-    let fake: Shared = Rc::new(RefCell::new(Fake { patience: Some(4.5), ..Fake::default() }));
+    let fake: Shared = Rc::new(RefCell::new(Fake { patience: Some(4.5), clock: 1_800_000_000, ..Fake::default() }));
     fake.borrow_mut().processes.insert(1, process(0, "systemd", ""));
     let held = Held::open(dir.path().join("held.json")).unwrap();
-    let engine = Engine::new(fake.clone(), settings, eight(), "app".into(), held);
+    let engine = Engine::new(fake.clone(), settings, eight(), "app".into(), held, dir.path());
     let mut desk = Desk { engine, fake, now: 0.0, dir };
     desk.unit("app");
     desk
@@ -274,10 +282,9 @@ impl Desk {
 
     /// Another helper, after this one was killed on the spot.
     fn killed(mut self) -> Self {
-        self.fake.borrow_mut().wrong = 0;
         let held = Held::open(self.dir.path().join("held.json")).unwrap();
         let settings = self.engine.settings.again();
-        self.engine = Engine::new(self.fake.clone(), settings, eight(), "app".into(), held);
+        self.engine = Engine::new(self.fake.clone(), settings, eight(), "app".into(), held, self.dir.path());
         self
     }
 
@@ -943,6 +950,144 @@ fn nothing_is_asked_again_and_again() {
     desk.app("web", 20, "2").wait(3600.0);
     let checks = desk.fake.borrow().checks;
     assert!(checks <= 62, "{checks} in an hour");
+}
+
+/// Uses this much of a core for so long, wherever it is allowed to.
+fn work(desk: &mut Desk, name: &str, cores: f64, seconds: f64) {
+    let end = desk.now + seconds;
+    while desk.now < end {
+        let next = desk.settle().min(end).min(desk.now + 5.0);
+        if !desk.frozen(name) {
+            desk.fake.borrow_mut().units.get_mut(&path(name)).unwrap().used += ((next - desk.now) * cores * 1e6) as u64;
+        }
+        desk.now = next;
+    }
+}
+
+#[test]
+fn one_that_is_often_come_back_to_is_left_longer() {
+    let mut desk = desk(json!({ "plugged": "slow-pause" }));
+    desk.app("files", 10, "1").app("web", 20, "2");
+    for _ in 0..4 {
+        desk.show("2").wait(30.0).show("1").wait(280.0);
+    }
+    desk.show("2").wait(5.0).show("1").wait(301.0);
+    assert!(!desk.frozen("web"), "it is come back to about now");
+    let web = desk.act("status").unwrap()["apps"][1].clone();
+    assert_eq!((web["waitWhy"][0].as_str(), web["wait"].as_f64()), (Some("often"), Some(322.0)));
+    desk.wait(30.0);
+    assert!(desk.frozen("web"));
+    // Woken right after that, it was in vain.
+    desk.show("2");
+    assert_eq!(desk.engine.habits.of("web").restless, 1.0 - 0.0);
+    assert!(desk.act("status").unwrap()["habits"][0]["changed"].is_u64());
+    desk.act("forget web").unwrap();
+    assert_eq!(desk.engine.habits.of("web"), Habit::default());
+}
+
+#[test]
+fn coming_back_to_the_computer_says_nothing_of_the_apps() {
+    let mut desk = desk(json!({ "away": "always" }));
+    desk.app("files", 10, "1").app("web", 20, "1");
+    for _ in 0..5 {
+        desk.fake.borrow_mut().look.covered = true;
+        desk.show("1").wait(200.0);
+        desk.fake.borrow_mut().look.covered = false;
+        desk.show("1").wait(20.0);
+    }
+    assert!(desk.engine.habits.of("web").gaps.is_empty() && desk.engine.habits.of("web").restless == 0.0);
+}
+
+#[test]
+fn on_battery_it_is_paused_after_what_is_set() {
+    let mut desk = desk(json!({ "pauseAfter": 10 }));
+    desk.fake.borrow_mut().percent = Some(80);
+    desk.app("files", 10, "1").app("web", 20, "2").hear(Event::Power { battery: true, saver: false }).wait(595.0);
+    assert!(!desk.frozen("web"));
+    desk.wait(100.0);
+    assert!(desk.frozen("web"));
+    // With little left, sooner.
+    desk.show("2");
+    desk.fake.borrow_mut().percent = Some(15);
+    desk.hear(Event::Power { battery: true, saver: false }).show("1").wait(215.0);
+    assert!(desk.frozen("web"));
+}
+
+#[test]
+fn what_is_not_used_is_counted() {
+    let mut desk = desk(json!({ "plugged": "slow-pause", "learn": false }));
+    desk.app("files", 10, "1").app("web", 20, "2").hear(Event::Power { battery: true, saver: false });
+    work(&mut desk, "web", 0.5, 300.0 + 3600.0);
+    let saved = desk.engine.saved.all;
+    // Half a core for an hour, less what it had in its breaths.
+    assert!(saved.processor > 1500.0 && saved.processor < 1800.0, "{saved:?}");
+    assert!((saved.paused - 60.0).abs() < 2.0 && saved.battery > 4.0 && saved.battery < 5.1, "{saved:?}");
+    assert_eq!(desk.engine.saved.pauses, 1);
+    assert!(desk.act("status").unwrap()["saved"]["hours"][0]["processor"].as_f64() > Some(1000.0));
+    desk.act("forget").unwrap();
+    assert_eq!(desk.engine.saved.all.processor, 0.0);
+}
+
+#[test]
+fn memory_is_handed_back_in_pieces_and_never_below_half() {
+    let mut desk = desk(json!({ "plugged": "slow-pause", "learn": false, "memory": "always" }));
+    desk.app("files", 10, "1").app("web", 20, "2").app("small", 30, "2");
+    desk.fake.borrow_mut().units.get_mut(&path("small")).unwrap().memory = 100 << 20;
+    let has = |desk: &Desk, name: &str| desk.fake.borrow().units[&path(name)].memory >> 20;
+    desk.wait(300.0 + 1700.0);
+    assert_eq!(has(&desk, "web"), 1024, "not in the first half hour");
+    desk.wait(200.0);
+    assert_eq!(has(&desk, "web"), 921);
+    desk.wait(600.0);
+    assert!(has(&desk, "web") < 900 && has(&desk, "web") > 800);
+    desk.wait(36000.0);
+    assert_eq!((has(&desk, "web"), has(&desk, "small")), (512, 100));
+    assert_eq!(desk.act("status").unwrap()["saved"]["memory"], 512 << 20);
+}
+
+#[test]
+fn memory_is_only_taken_when_it_is_short() {
+    let mut desk = desk(pausing());
+    desk.app("files", 10, "1").app("web", 20, "2").wait(9000.0);
+    assert_eq!(desk.fake.borrow().units[&path("web")].memory, 1 << 30);
+    desk.fake.borrow_mut().short = true;
+    desk.wait(700.0);
+    assert!(desk.fake.borrow().units[&path("web")].memory < 1 << 30);
+    desk.act("set memory never").unwrap();
+    let now = desk.fake.borrow().units[&path("web")].memory;
+    desk.wait(9000.0);
+    assert_eq!(desk.fake.borrow().units[&path("web")].memory, now);
+}
+
+#[test]
+fn one_that_is_busy_unseen_is_told_about_once_a_day() {
+    let mut desk = desk(json!({}));
+    desk.app("files", 10, "1").app("web", 20, "2");
+    work(&mut desk, "web", 0.9, 500.0);
+    assert!(desk.fake.borrow().told.is_empty());
+    work(&mut desk, "web", 0.9, 7200.0);
+    assert_eq!(desk.fake.borrow().told, ["web is busy"]);
+    desk.fake.borrow_mut().clock += 86400;
+    work(&mut desk, "web", 0.2, 3000.0);
+    assert_eq!(desk.fake.borrow().told.len(), 1);
+    // At work on something it should be at work on.
+    desk.fake.borrow_mut().busy.insert("web".into(), vec![Busy { why: "downloads".into(), full: false }]);
+    work(&mut desk, "web", 0.9, 3000.0);
+    assert_eq!(desk.fake.borrow().told.len(), 1);
+    desk.fake.borrow_mut().busy.clear();
+    work(&mut desk, "web", 0.9, 3000.0);
+    assert_eq!(desk.fake.borrow().told.len(), 2);
+}
+
+#[test]
+fn one_that_stands_still_for_its_limit_is_told_about() {
+    let mut desk = desk(json!({}));
+    desk.app("web", 20, "1").act("limit web --memory 600M").unwrap();
+    desk.wait(300.0);
+    assert!(desk.fake.borrow().told.is_empty());
+    desk.fake.borrow_mut().starved.insert(path("web"));
+    desk.wait(600.0);
+    assert_eq!(desk.fake.borrow().told, ["web is held back"]);
 }
 
 /// Small, and the same every time for the same seed.
