@@ -42,6 +42,7 @@ monospace font.
 | Power | Battery health, charge cycles, charge limit, and a usage test; power mode now, on the adapter, and on battery |
 | General | About and software updates, number and date formats, edition, time zone and clock, default apps and file types, where screenshots and recordings go, web apps, hooks (your scripts that run after an update or a theme change), Sync, hardware check and troubleshooting, changes and backup |
 | Startup | Whether your last session reopens when you log in, what always opens, apps with their own rule, and sessions saved under a name |
+| Backstage | What happens to apps nobody can see, plugged in and on battery; what is never paused; which cores apps get and when memory is handed back; apps with their own rule |
 | Apps | Everything Anarchy's Install and Remove menus offer (browsers, AI apps, coding agents, CLI tools, services, editors, terminals, games, dev environments, package pickers), with what's installed, so those menus can stay hidden; AppImages, added to the app launcher with their own icons and updated from where their makers publish them |
 | Agents | Claude, Codex, Grok, and Gemini accounts: switching, adding, and copying them to another computer, and when to warn that one is running out; the `AGENTS.md` instructions they share |
 | Appearance | Theme gallery, icon sets, installing and removing themes and icon sets, corners or a radius of your own, how see-through windows are, blur, animations and their speed, shadows, which apps follow the theme, text size, spacing, font |

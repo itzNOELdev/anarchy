@@ -104,6 +104,8 @@ ApplicationWindow {
           keywords: qsTr("default browser terminal shell zsh bash fish nushell editor coding agent file manager types open with") },
         { id: "startup", group: 1, title: qsTr("Startup"), glyph: "\u{F0459}", show: true,
           keywords: qsTr("startup autostart login items session restore reopen last apps commands windows continue") },
+        { id: "backstage", group: 1, title: qsTr("Backstage"), glyph: "\u{F205B}", glyphFamily: "anarchy", show: true,
+          keywords: qsTr("backstage background apps hidden pause freeze suspend slow down app nap efficiency battery processor cpu cores memory ram limit priority park") },
         { id: "plugins", group: 1, title: qsTr("Plugins"), glyph: "\u{F0431}", show: true,
           keywords: qsTr("plugins extensions widgets enable disable update install") },
         { id: "jill", group: 2, title: qsTr("Jill"), glyph: "\u{F2045}", glyphFamily: "anarchy", show: true,

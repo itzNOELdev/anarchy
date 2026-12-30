@@ -1058,6 +1058,37 @@ private slots:
         QCOMPARE(sys.calls.last(), QString("anarchy-session commands daredevil"));
     }
 
+    void backstageIsReadAndChanged() {
+        QTemporaryDir dir;
+        FakeSystem sys;
+        sys.answer("anarchy-backstage set plugged", "slow");
+        sys.answer("anarchy-backstage set learn", "false");
+        sys.answer("anarchy-backstage rules --json", R"([{"app":"steam","name":"Steam","icon":"steam","hidden":"leave","cores":"fast"},{"app":"gone","name":"gone","icon":""}])");
+        const Paths paths = pathsIn(dir);
+        writeText(paths.state + "/anarchy/current/icons/steam.svg", "<svg/>");
+        Store store(paths, sys.exec());
+        QCOMPARE(store.read("backstage.plugged"), QVariant("slow"));
+        QCOMPARE(store.read("backstage.learn"), QVariant(false));
+        // Without the helper nothing is claimed.
+        QVERIFY(!store.read("backstage.cores").isValid());
+        QCOMPARE(store.write("backstage.learn", true), QString());
+        QCOMPARE(sys.calls.last(), QString("anarchy-backstage set learn on"));
+        QCOMPARE(store.write("backstage.battery", "pause"), QString());
+        QCOMPARE(sys.calls.last(), QString("anarchy-backstage set battery pause"));
+        QVERIFY(!store.write("backstage.battery", "explode").isEmpty());
+        const QVariantList rules = store.list("backstage").toList();
+        QCOMPARE(rules.size(), 2);
+        QCOMPARE(rules.first().toMap().value("iconFile").toString(), paths.state + "/anarchy/current/icons/steam.svg");
+        const auto done = [&store, &sys](const QString &action, const QVariantList &args) {
+            return store.act(action, args).isEmpty() ? sys.calls.last() : QStringLiteral("failed");
+        };
+        QCOMPARE(done("backstage.rule", {"steam", "leave"}), QString("anarchy-backstage full steam"));
+        QCOMPARE(done("backstage.rule", {"steam", "usual"}), QString("anarchy-backstage allow steam"));
+        QCOMPARE(done("backstage.rule", {"steam", "pause"}), QString("anarchy-backstage limit steam --hidden pause"));
+        QCOMPARE(done("backstage.reset", {"steam"}), QString("anarchy-backstage reset steam"));
+        QCOMPARE(done("backstage.forget", {}), QString("anarchy-backstage forget"));
+    }
+
     void everyOptionCanBeSearchedFor() {
         const QVariantList all = searchEntries(QString(SRCDIR) + "/../src", {{"battery", true}, {"backlight", true}});
         const auto first = [&all](const QString &query) {

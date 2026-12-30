@@ -42,6 +42,7 @@
         <file alias="qml/GeneralHooks.qml">qml/GeneralHooks.qml</file>
         <file alias="qml/PaneAgents.qml">qml/PaneAgents.qml</file>
         <file alias="qml/PaneAppearance.qml">qml/PaneAppearance.qml</file>
+        <file alias="qml/PaneBackstage.qml">qml/PaneBackstage.qml</file>
         <file alias="qml/PaneBar.qml">qml/PaneBar.qml</file>
         <file alias="qml/PaneBluetooth.qml">qml/PaneBluetooth.qml</file>
         <file alias="qml/PaneCamera.qml">qml/PaneCamera.qml</file>

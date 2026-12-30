@@ -683,6 +683,15 @@ QVariant Store::listMore(const QString &name) {
                            {"disabled", state.value("unbinds").toArray().toVariantList()},
                            {"listed", parseKeybindings(output("anarchy-menu-keybindings", {"--print"}, 10000))}};
     }
+    if (name == "backstage") {
+        QVariantList rules = QJsonDocument::fromJson(output("anarchy-backstage", {"rules", "--json"}).toUtf8()).array().toVariantList();
+        for (QVariant &v : rules) {
+            QVariantMap rule = v.toMap();
+            rule["iconFile"] = iconFile(rule.value("icon").toString());
+            v = rule;
+        }
+        return rules;
+    }
     if (name == "sessions") {
         const auto read = [this](const QStringList &args) {
             QVariantList out = QJsonDocument::fromJson(output("anarchy-session", args, 10000).toUtf8()).array().toVariantList();
@@ -894,6 +903,17 @@ QString Store::actMore(const QString &action, const QVariantList &args) {
         }
         return runOk("anarchy-dock", QStringList{"pinned"} + ids);
     }
+
+    if (action == "backstage.rule") {
+        const QString how = args.value(1).toString();
+        if (how == "leave" || how == "usual")
+            return runOk("anarchy-backstage", {how == "leave" ? "full" : "allow", a0});
+        return runOk("anarchy-backstage", {"limit", a0, "--hidden", how});
+    }
+    if (action == "backstage.reset")
+        return runOk("anarchy-backstage", {"reset", a0});
+    if (action == "backstage.forget")
+        return runOk("anarchy-backstage", {"forget"});
 
     if (action.startsWith("session.")) {
         // Opening goes on for as long as the apps take.

@@ -92,6 +92,41 @@ void Store::buildSystem() {
         s.write = [this](const QVariant &v) { return runOk("anarchy-dictation-device", {v.toString()}, 20000); };
         add(s);
     }
+    // Backstage keeps its settings in a file of its own, and knows which values are good.
+    const auto backstage = [this](const QString &name, const QString &label, const QStringList &choices = {}) {
+        Setting s;
+        s.id = "backstage." + name; s.pane = "backstage"; s.type = choices.isEmpty() ? "bool" : "choice"; s.label = label;
+        s.choices = asVariants(choices);
+        s.read = [this, name, choices] {
+            const QString value = output("anarchy-backstage", {"set", name});
+            return value.isEmpty() ? QVariant() : choices.isEmpty() ? QVariant(value == "true") : QVariant(value);
+        };
+        s.write = [this, name, choices](const QVariant &v) {
+            return runOk("anarchy-backstage", {"set", name, choices.isEmpty() ? (v.toBool() ? "on" : "off") : v.toString()});
+        };
+        add(s);
+    };
+    const QStringList hidden{"leave", "slow", "slow-pause", "pause"};
+    backstage("on", "Backstage");
+    backstage("plugged", "Hidden apps, plugged in", hidden);
+    backstage("battery", "Hidden apps, on battery", hidden);
+    backstage("pauseAfter", "Pause hidden apps after", {"1", "2", "5", "10", "15", "30", "60"});
+    backstage("learn", "Learn from how I use each app");
+    backstage("away", "Pause everything while I'm away", {"battery", "always", "never"});
+    backstage("notice", "Tell me when a hidden app uses a lot");
+    backstage("sound", "Never pause while playing sound");
+    backstage("microphone", "Never pause while using the microphone");
+    backstage("camera", "Never pause while using the camera");
+    backstage("sharing", "Never pause while sharing the screen");
+    backstage("downloads", "Never pause while downloading");
+    backstage("serving", "Never pause while other apps use it");
+    backstage("commands", "Never pause while a command is running");
+    backstage("copied", "Never pause while it holds what I copied");
+    backstage("asked", "Never pause while it keeps the computer awake");
+    backstage("messages", "Messages arrive on time");
+    backstage("cores", "Cores", {"all", "quiet", "focus"});
+    backstage("parkOnBattery", "Park the fast cores on battery");
+    backstage("memory", "Hand back memory of paused apps", {"short", "always", "never"});
     {
         Setting s;
         s.id = "jill.enabled"; s.pane = "jill"; s.type = "bool"; s.label = "Jill";
@@ -975,6 +1010,11 @@ static const QHash<QString, QVariant> &anarchyDefaults() {
         {"desktop.dockSize", 100}, {"desktop.dockSpacing", 100}, {"desktop.dockPadding", 100}, {"desktop.dockMagnification", 115}, {"desktop.dockTrash", true}, {"desktop.dockBadges", true}, {"desktop.dockPreviews", true},
         {"desktop.launcherStyle", "compact"}, {"desktop.launcherColumns", "auto"}, {"desktop.launcherIconSize", 100},
         {"desktop.launcherRecent", true}, {"desktop.launcherCategories", false}, {"desktop.launcherNames", true},
+        {"backstage.on", true}, {"backstage.plugged", "slow"}, {"backstage.battery", "slow-pause"}, {"backstage.pauseAfter", "5"},
+        {"backstage.learn", true}, {"backstage.away", "battery"}, {"backstage.notice", true}, {"backstage.sound", true},
+        {"backstage.microphone", true}, {"backstage.camera", true}, {"backstage.sharing", true}, {"backstage.downloads", true},
+        {"backstage.serving", true}, {"backstage.commands", true}, {"backstage.copied", true}, {"backstage.asked", true},
+        {"backstage.messages", true}, {"backstage.cores", "all"}, {"backstage.parkOnBattery", false}, {"backstage.memory", "short"},
         {"startup.session", "always"}, {"startup.commands", "off"}, {"startup.saving", "automatic"}, {"desktop.layout", "dwindle"}, {"desktop.tiling", "dwindle"}, {"desktop.masterSide", "left"}, {"desktop.masterNew", "large"}, {"desktop.scrolling", "sideways"}, {"desktop.snapOffer", "on"}, {"desktop.deckCards", "3"}, {"desktop.duoMain", "left"}, {"desktop.zonesFull", "share"}, {"desktop.workspaceCount", 5},
         {"desktop.gaps", true}, {"desktop.gapsInner", 5}, {"desktop.gapsOuter", 10}, {"desktop.borderSize", 2},
         {"desktop.dimInactive", false}, {"desktop.cursorWarps", true},
