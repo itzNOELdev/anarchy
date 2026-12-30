@@ -67,8 +67,11 @@ local function area_of(monitor)
     width, height = height, width
   end
   local reserved = monitor.reserved or {}
-  local left, top = reserved.left or 0, reserved.top or 0
-  return { x = left, y = top, w = width - left - (reserved.right or 0), h = height - top - (reserved.bottom or 0) }
+  -- Hyprland's own banner of config errors takes a fraction of a pixel.
+  local function taken(side)
+    return math.ceil(reserved[side] or 0)
+  end
+  return { x = taken("left"), y = taken("top"), w = width - taken("left") - taken("right"), h = height - taken("top") - taken("bottom") }
 end
 
 -- The workspaces of a monitor in order, and one more to start. Those visiting
