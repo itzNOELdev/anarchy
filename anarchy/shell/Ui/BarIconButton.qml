@@ -37,6 +37,7 @@ WidgetButton {
   readonly property real componentPaintedHeight: customIcon.visible ? customIcon.paintedHeight : 0
   readonly property rect componentSourceBounds: customIcon.sourceBounds
 
+  // An icon that changes shape turns into its next one.
   labelVisible: false
   hasVisualContent: text !== "" || iconComponent !== null || labelText !== ""
   fontSize: Style.bar.iconFont
@@ -92,7 +93,15 @@ WidgetButton {
         paintedSize: root.visualIconSize
         color: root.active && root.useActiveColor ? root.activeColor : root.foreground
         rotation: root.textRotation
+        opacity: melt.active ? 0 : 1
         debugBounds: root.debugOpticalBounds
+      }
+
+      MeltingGlyph {
+        id: melt
+        color: glyph.color
+        rotation: root.textRotation
+        place: glyph.visible ? { text: glyph.text, family: glyph.fontFamily, size: glyph.renderedFontSize, scale: glyph.paintedScale, x: glyph.originX, baseline: glyph.baselineY, native: false } : null
       }
 
       BarIconContent {

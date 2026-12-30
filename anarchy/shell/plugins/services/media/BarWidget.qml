@@ -41,12 +41,20 @@ BarWidget {
       // Only the dimming of a paused player is faded here: the bar fades
       // its foreground itself, and a second fade on top would trail it.
       property real dim: activePlayer && activePlayer.isPlaying ? 1 : 1.5
-      color: Qt.darker(root.bar.barForeground, dim)
+      color: melt.active ? "transparent" : ink
       font.family: root.bar.fontFamily
       font.pixelSize: Style.font.body
+      // The text's own color goes, as its opacity would take the melt with it.
+      readonly property color ink: Qt.darker(root.bar.barForeground, dim)
       Behavior on dim {
         enabled: !root.bar || root.bar.foregroundAnimationEnabled
         NumberAnimation { duration: Style.duration(160) }
+      }
+
+      MeltingGlyph {
+        id: melt
+        color: glyph.ink
+        place: ({ text: glyph.text, family: glyph.font.family, size: glyph.font.pixelSize, scale: 1, x: 0, baseline: glyph.baselineOffset, native: false })
       }
     }
 

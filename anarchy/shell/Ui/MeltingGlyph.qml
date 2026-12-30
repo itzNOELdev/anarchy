@@ -33,15 +33,27 @@ Canvas {
   renderStrategy: Canvas.Immediate
 
   // The old glyph takes the text's place before the new one is seen. Where that
-  // one stands is known once everything about it has changed.
+  // one stands is known by the next frame, when everything about it has changed.
+  property bool stale: false
   onPlaceChanged: {
     if (!root.active && root.changes()) root.begin()
-    Qt.callLater(root.follow)
+    if (root.active) root.stale = true
+    else settling.start()
+  }
+
+  // What changes about a glyph changes piece by piece, so one is remembered
+  // only once all of it has.
+  Timer {
+    id: settling
+    interval: 0
+    onTriggered: if (!root.active) root.rest = root.place
   }
   onPixelsChanged: root.stop()
 
   function stop() {
     root.now = root.ahead = root.to = null
+    root.rest = root.place
+    root.stale = false
   }
 
   // Settles on whole pixels of the screen, wherever the parent stands.
@@ -78,18 +90,18 @@ Canvas {
     requestPaint()
   }
 
-  function follow() {
-    var changed = root.changes()
-    root.rest = root.place
-    if (!root.active || (!changed && root.to !== null)) return
-    root.to = root.read(root.place)
-    requestPaint()
-  }
-
   FrameAnimation {
     running: root.active
     onTriggered: {
-      if (root.to === null) return
+      if (root.stale) {
+        root.stale = false
+        root.rest = root.place
+        if (root.place === null || root.place.text === "") {
+          root.stop()
+          return
+        }
+        root.to = root.read(root.place)
+      }
       if (Melt.step(root.now, root.ahead, root.to, frameTime)) root.stop()
       else root.requestPaint()
     }
