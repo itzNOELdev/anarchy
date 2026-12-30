@@ -18,8 +18,7 @@ git log --oneline -10 | dook matrix
 and the command-line interface are their design — this project translates that work to Rust
 and adds nothing of its own to the art. If you like what you see here, star the original.
 
-TTE is MIT licensed and so is this port; the original copyright is preserved in
-[LICENSE](LICENSE) and [NOTICE](NOTICE). Please file *effect* ideas upstream, where they belong.
+TTE is MIT licensed; its copyright and terms are preserved in [NOTICE](NOTICE). Please file *effect* ideas upstream, where they belong.
 
 ## Why a port
 
@@ -199,5 +198,4 @@ would surface.
 
 ## License
 
-MIT — see [LICENSE](LICENSE), which carries both this project's copyright and the original
-TerminalTextEffects copyright, and [NOTICE](NOTICE) for the attribution in full.
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).

@@ -3,7 +3,7 @@ name = "dook"
 version = "0.5.1"
 edition = "2021"
 description = "Terminal text effects — a Rust port of terminaltexteffects (TTE)"
-license = "MIT"
+license = "GPL-3.0-only"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
