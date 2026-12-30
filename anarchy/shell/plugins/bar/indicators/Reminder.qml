@@ -10,6 +10,7 @@ BarIndicator {
   property string tooltip: ""
 
   active: reminderCount > 0
+  swing: 26
   activeText: "󰢌"
   inactiveText: "󰢌"
   activeTooltipText: tooltip

@@ -8,6 +8,7 @@ BarIndicator {
   readonly property var nightlightService: bar?.shell?.firstPartyServiceFor("anarchy.nightlight")
 
   active: nightlightService ? nightlightService.enabled : false
+  turn: 120
   activeText: "󰔎"
   inactiveText: "󰔎"
   activeTooltipText: I18n.t("bar.dayLight")

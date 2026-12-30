@@ -140,18 +140,26 @@ BarWidget {
     return ids
   }
 
+  // One that turned inactive stays until it has left (dropIndicator).
   function syncActiveIndicatorModel() {
-    for (var i = activeIndicatorModel.count - 1; i >= 0; i--) {
-      if (activeIndicatorIds.indexOf(activeIndicatorModel.get(i).activeId) === -1)
-        activeIndicatorModel.remove(i)
-    }
-
+    var at = 0
     for (var j = 0; j < activeIndicatorIds.length; j++) {
       var id = activeIndicatorIds[j]
       var index = activeModelIndex(id)
-      if (index === -1) activeIndicatorModel.insert(j, { activeId: id })
-      else if (index !== j) activeIndicatorModel.move(index, j, 1)
+      if (index === -1) {
+        activeIndicatorModel.insert(at, { activeId: id })
+        index = at
+      } else if (index < at) {
+        activeIndicatorModel.move(index, at - 1, 1)
+        index = at - 1
+      }
+      at = index + 1
     }
+  }
+
+  function dropIndicator(id) {
+    var index = activeModelIndex(id)
+    if (index !== -1 && activeIndicatorIds.indexOf(id) === -1) activeIndicatorModel.remove(index)
   }
 
   function setIndicatorActive(entry, active) {
@@ -486,8 +494,8 @@ BarWidget {
     readonly property var indicatorSettings: root.entrySettings(entry)
     readonly property var barRef: root.bar
 
-    implicitWidth: indicatorSource.item && indicatorSource.item.visible ? indicatorSource.item.implicitWidth : 0
-    implicitHeight: indicatorSource.item && indicatorSource.item.visible ? indicatorSource.item.implicitHeight : 0
+    implicitWidth: arrival.implicitWidth
+    implicitHeight: arrival.implicitHeight
     width: implicitWidth
     height: implicitHeight
     onEntryChanged: {
@@ -507,7 +515,7 @@ BarWidget {
     Loader {
       id: indicatorSource
 
-      anchors.fill: parent
+      anchors.fill: arrival
       asynchronous: !!(root.bar && root.bar.shell && root.bar.shell.startupDeferring)
       source: /^[A-Za-z0-9_-]+$/.test(indicatorSlot.indicatorId)
         ? Qt.resolvedUrl("../indicators/" + indicatorSlot.indicatorId + ".qml")
@@ -517,6 +525,19 @@ BarWidget {
         indicatorSlot.syncActiveState()
       }
       onStatusChanged: if (status === Loader.Error) console.warn("Indicator loader error", indicatorSlot.indicatorId, source)
+    }
+
+    Arrival {
+      id: arrival
+      button: indicatorSource.item
+      vertical: root.vertical
+      edge: root.fixedEdge
+      settled: root.settled
+      newcomer: indicatorSlot.indicatorBlock === "active"
+      present: indicatorSlot.indicatorBlock === "active"
+        ? root.activeIndicatorIds.indexOf(indicatorSlot.indicatorId) !== -1
+        : !!indicatorSource.item && indicatorSource.item.belongsInBlock
+      onGone: if (indicatorSlot.indicatorBlock === "active") Qt.callLater(root.dropIndicator, indicatorSlot.indicatorId)
     }
 
     Connections {
@@ -533,6 +554,7 @@ BarWidget {
       if ("settings" in target) target.settings = indicatorSettings
       if ("indicatorBlock" in target) target.indicatorBlock = indicatorBlock
       if ("indicatorHost" in target) target.indicatorHost = root
+      if ("arrival" in target) target.arrival = arrival
       if ("activeOverride" in target) target.activeOverride = indicatorBlock === "active" ? true : null
     }
 
