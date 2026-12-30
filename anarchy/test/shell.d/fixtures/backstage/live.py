@@ -132,15 +132,23 @@ def open_app(name, workspace, command="sleep 1000"):
     until(lambda: name in windows(), 10, f"{name} opening")
 
 
+def peek(name, file):
+    """What a unit's file says, or nothing if it has just ended."""
+    try:
+        with open(f"{GROUP}/{name}/{file}", encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return None
+
+
 def held():
     kept = (("cpuset.cpus", ""), ("cpu.weight", "100"), ("memory.high", "max"))
-    out = [f"{name} {file}" for name in units() for file, usual in kept
-           if os.path.exists(path := f"{GROUP}/{name}/{file}") and open(path, encoding="utf-8").read().strip() != usual]
+    out = [f"{name} {file}" for name in units() for file, usual in kept if peek(name, file) not in (usual, None)]
     return out + (["parked"] if read("", "cpuset.cpus") else [])
 
 
 def nothing_held(what):
-    ice = [name for name in units() if os.path.exists(path := f"{GROUP}/{name}/cgroup.freeze") and open(path, encoding="utf-8").read().strip() == "1"]
+    ice = [name for name in units() if peek(name, "cgroup.freeze") == "1"]
     if ice:
         raise AssertionError(f"{what}: still frozen: {ice}\n{tell()}")
     # systemd says yes a moment before it does it.
