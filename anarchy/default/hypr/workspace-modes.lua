@@ -835,7 +835,7 @@ set_up_floating = function()
 
   -- Glassy windows are see-through everywhere, floating workspaces included.
   if o.window_mode ~= "glassy" then
-    o.window({ tag = WORKSPACE_TAG }, { opacity = "1.0 override 1.0 override" })
+    o.window(o.tagged(WORKSPACE_TAG), { opacity = "1.0 override 1.0 override" })
   end
   if o.scatter then
     o.scatter.rules_changed()

@@ -94,7 +94,7 @@ local function rule()
   end
   ruled = true
   hl.window_rule({
-    match = { tag = OUT_TAG },
+    match = o.tagged(OUT_TAG),
     opacity = "0.0 override 0.0 override 0.0 override",
     opaque = false,
     border_color = "rgba(00000000)",

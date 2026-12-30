@@ -43,7 +43,7 @@ function M.show(place, windows, front)
     -- Made now, so that it comes after every other rule about their opacity.
     if not ruled then
       ruled = true
-      hl.window_rule({ match = { tag = BEHIND_TAG }, no_follow_mouse = true, opaque = false, opacity = "0.0 override 0.0 override 0.0 override" })
+      hl.window_rule({ match = o.tagged(BEHIND_TAG), no_follow_mouse = true, opaque = false, opacity = "0.0 override 0.0 override 0.0 override" })
     end
     tell_collar(place, #list > 1 and list or {})
     for _, address in ipairs(list) do

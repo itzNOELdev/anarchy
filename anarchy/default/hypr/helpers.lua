@@ -409,6 +409,14 @@ local glassy = share(opacity.glassy) .. " override"
 o.mode_opacity = ({ opaque = "1 override 1 override", glassy = glassy .. " " .. glassy })[o.window_mode]
 local transparent_opacity = share(opacity.active) .. " " .. share(opacity.inactive)
 
+-- For a rule about the opacity of windows with a tag. When a title changes,
+-- Hyprland applies again only the rules that match a title or a class, and one
+-- of those would bring its own opacity back over a rule that matches a tag
+-- alone. This matches every class too, so it is applied again after them.
+function o.tagged(tag)
+  return { tag = tag, class = ".*" }
+end
+
 function o.window(match, rules)
   local floating_changed = false
   rules.match = rules.match or {}

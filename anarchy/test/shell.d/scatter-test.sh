@@ -32,3 +32,37 @@ for (const [width, height] of [[1600, 1000], [1920, 1080], [3440, 1440], [1080, 
 }
 JS
 pass "Alt + Tab's windows are even, apart and within reach of the arrows"
+
+# While the pictures are out the windows themselves are not to be seen. Hyprland
+# applies only some of the rules again when a title changes.
+require_compositor "windows that change their title under Alt + Tab"
+window_pid=""
+trap '[[ -z $window_pid ]] || kill "$window_pid" 2>/dev/null || true; rm -f "$titles"' EXIT
+titles=$(mktemp -u)
+mkfifo "$titles"
+foot --app-id titles-test sh -c 'while read -r title <"$0"; do printf "\033]0;%s\007" "$title"; done' "$titles" >/dev/null 2>&1 &
+window_pid=$!
+
+window_is() {
+  for _ in {1..50}; do
+    if hyprctl clients -j | jq -e --arg title "$1" 'any(.[]; .class == "titles-test" and ($title == "" or .title == $title))' >/dev/null; then
+      return 0
+    fi
+    sleep 0.1
+  done
+  fail "the window is there${1:+, called $1}"
+}
+window_is ""
+hyprctl eval "
+package.path = '$ROOT/?.lua;' .. package.path
+require('default.hypr.helpers')
+hl.window_rule({ match = { class = '.*' }, opacity = '1 override 1 override' })
+hl.window_rule({ match = o.tagged('titles-hidden'), opacity = '0 override 0 override' })
+hl.dispatch(hl.dsp.window.tag({ tag = '+titles-hidden', window = 'class:titles-test' }))" >/dev/null
+for title in one two three; do
+  timeout 5 bash -c 'echo "$1" >"$2"' _ "$title" "$titles"
+  window_is "$title"
+  opacity=$(hyprctl getprop class:titles-test opacity)
+  [[ $opacity == "0" ]] || fail "a window out of sight stays so when its title changes" "$title: $opacity"
+done
+pass "a window out of sight stays so when its title changes"
