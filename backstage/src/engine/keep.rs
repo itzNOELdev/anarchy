@@ -132,6 +132,9 @@ impl<G: Ground> Engine<G> {
             let since = kept.seen.replace((time, used)).filter(|(at, _)| time - at > 5.0);
             let spent = since.map_or(0.0, |(_, was)| used.saturating_sub(was) as f64 / 1e6);
             let took = since.map_or(past, |(at, _)| time - at);
+            if level != Level::Full {
+                self.saved.backstage(self.ground.clock(), &app.class, took / 60.0);
+            }
             match level {
                 Level::Full => {}
                 Level::Slowed => {

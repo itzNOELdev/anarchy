@@ -1023,6 +1023,9 @@ fn what_is_not_used_is_counted() {
     assert!(saved.processor > 1500.0 && saved.processor < 1800.0, "{saved:?}");
     assert!((saved.paused - 60.0).abs() < 2.0 && saved.battery > 4.0 && saved.battery < 5.1, "{saved:?}");
     assert_eq!(desk.engine.saved.pauses, 1);
+    // From being slowed down on, not only from being paused.
+    let apps: Vec<_> = desk.engine.saved.hours.iter().map(|hour| hour.apps["web"]).collect();
+    assert!((apps.iter().sum::<f64>() - 65.0).abs() < 2.0, "{apps:?}");
     assert!(desk.act("status").unwrap()["saved"]["hours"][0]["processor"].as_f64() > Some(1000.0));
     desk.act("forget").unwrap();
     assert_eq!(desk.engine.saved.all.processor, 0.0);

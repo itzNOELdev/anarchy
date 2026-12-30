@@ -241,22 +241,20 @@ impl<G: Ground> Engine<G> {
         for app in &self.apps {
             let entry = self.entries.find(&app.class).unwrap_or_default();
             let same = |text: &str| text.to_lowercase() == want;
-            let rank =
-                if want.is_empty() && workspace.is_some() || app.key == name || want == "active" && self.in_use(app) {
-                    0
-                } else if name.starts_with("0x")
-                    && app.windows.iter().any(|w| w.address.trim_start_matches("0x") == address)
-                {
-                    0
-                } else if same(&app.class) || same(&entry.name) || same(&entry.id) {
-                    1
-                } else if want.is_empty() || want == "active" {
-                    continue;
-                } else if app.class.to_lowercase().contains(&want) || entry.name.to_lowercase().contains(&want) {
-                    2
-                } else {
-                    continue;
-                };
+            let window =
+                name.starts_with("0x") && app.windows.iter().any(|w| w.address.trim_start_matches("0x") == address);
+            let all_there = want.is_empty() && workspace.is_some();
+            let rank = if all_there || window || app.key == name || want == "active" && self.in_use(app) {
+                0
+            } else if same(&app.class) || same(&entry.name) || same(&entry.id) {
+                1
+            } else if want.is_empty() || want == "active" {
+                continue;
+            } else if app.class.to_lowercase().contains(&want) || entry.name.to_lowercase().contains(&want) {
+                2
+            } else {
+                continue;
+            };
             if on(app) && copy.is_none_or(|copy| copy == app.copy) {
                 ranked.push((rank, app.key.clone()));
             }

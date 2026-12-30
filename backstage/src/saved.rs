@@ -4,6 +4,7 @@ use crate::held::write_whole;
 use crate::power::Meter;
 use anyhow::Result;
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 
@@ -34,14 +35,22 @@ impl Sum {
     }
 }
 
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Hour {
+    /// Since 1970.
+    pub at: u64,
+    pub sum: Sum,
+    /// How many minutes each app was slowed down or paused, by its class.
+    pub apps: BTreeMap<String, f64>,
+}
+
 pub struct Saved {
     file: PathBuf,
     pub meter: Meter,
     pub all: Sum,
     /// While nobody was there.
     pub away: Sum,
-    /// The hour since 1970, and what it saved.
-    pub hours: Vec<(u64, Sum)>,
+    pub hours: Vec<Hour>,
     pub pauses: u64,
     pub since: u64,
     unsaved: bool,
@@ -51,10 +60,20 @@ impl Saved {
     pub fn read(file: PathBuf, now: u64) -> Self {
         let kept: Value =
             fs::read_to_string(&file).ok().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default();
-        let hour = |value: &Value| Some((value["hour"].as_u64().filter(|hour| *hour <= now / 3600)?, Sum::read(value)));
+        let hour = |value: &Value| {
+            let apps = value["apps"].as_object().into_iter().flatten();
+            let minutes = |(class, minutes): (&String, &Value)| {
+                Some((class.clone(), minutes.as_f64().filter(|n| n.is_finite() && *n > 0.0)?))
+            };
+            Some(Hour {
+                at: value["hour"].as_u64().filter(|hour| *hour <= now / 3600)?,
+                sum: Sum::read(value),
+                apps: apps.filter_map(minutes).collect(),
+            })
+        };
         let mut hours: Vec<_> = kept["hours"].as_array().into_iter().flatten().filter_map(hour).collect();
-        hours.sort_by_key(|(hour, _)| *hour);
-        hours.dedup_by_key(|(hour, _)| *hour);
+        hours.sort_by_key(|hour| hour.at);
+        hours.dedup_by_key(|hour| hour.at);
         Self {
             file,
             meter: Meter::read(&kept["meter"]),
@@ -81,9 +100,10 @@ impl Saved {
         let hours: Vec<Value> = self
             .hours
             .iter()
-            .map(|(hour, sum)| {
-                let mut out = sum.write();
-                out["hour"] = json!(hour);
+            .map(|hour| {
+                let mut out = hour.sum.write();
+                out["hour"] = json!(hour.at);
+                out["apps"] = json!(hour.apps);
                 out
             })
             .collect();
@@ -103,14 +123,24 @@ impl Saved {
         if away {
             self.away.add(sum);
         }
-        let hour = now / 3600;
-        match self.hours.iter_mut().find(|(at, _)| *at == hour) {
-            Some((_, was)) => was.add(sum),
-            None => self.hours.push((hour, sum)),
-        }
-        // The clock may have been set back, too.
-        self.hours.retain(|(at, _)| *at <= hour && hour - at < HOURS as u64);
+        self.hour(now).sum.add(sum);
+    }
+
+    /// An app was slowed down or paused for so many minutes.
+    pub fn backstage(&mut self, now: u64, class: &str, minutes: f64) {
+        *self.hour(now).apps.entry(class.to_owned()).or_default() += minutes;
+    }
+
+    fn hour(&mut self, now: u64) -> &mut Hour {
         self.unsaved = true;
+        let at = now / 3600;
+        // The clock may have been set back, too.
+        self.hours.retain(|hour| hour.at <= at && at - hour.at < HOURS as u64);
+        let which = self.hours.iter().position(|hour| hour.at == at).unwrap_or_else(|| {
+            self.hours.push(Hour { at, ..Hour::default() });
+            self.hours.len() - 1
+        });
+        &mut self.hours[which]
     }
 
     pub fn paused(&mut self) {
@@ -140,13 +170,16 @@ mod tests {
             saved.add(hour * 3600, 3600.0, 10.0, hour == 129, hour < 110);
             saved.add(hour * 3600 + 60, 0.0, 1.0, false, false);
         }
+        saved.backstage(129 * 3600, "mail", 20.0);
+        saved.backstage(129 * 3600 + 5, "mail", 5.0);
         saved.paused();
         saved.save().unwrap();
         let saved = Saved::read(file, 130 * 3600);
         assert_eq!(
-            (saved.hours.len(), saved.hours[0].0, saved.hours[23].0, saved.hours[23].1.paused),
+            (saved.hours.len(), saved.hours[0].at, saved.hours[23].at, saved.hours[23].sum.paused),
             (24, 106, 129, 11.0)
         );
+        assert_eq!(saved.hours[23].apps, BTreeMap::from([("mail".to_owned(), 25.0)]));
         assert_eq!(
             (saved.all.processor, saved.away.processor, saved.pauses, saved.since),
             (108_000.0, 36_000.0, 1, 360_000)
@@ -158,10 +191,12 @@ mod tests {
     fn a_clock_set_back_and_nonsense() {
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("saved.json");
-        fs::write(&file, r#"{"all":{"processor":-5,"battery":"x"},"hours":[{"hour":9e9},{"hour":3,"processor":7},{"hour":3},4],"since":-1,"meter":[]}"#).unwrap();
+        fs::write(&file, r#"{"all":{"processor":-5,"battery":"x"},"hours":[{"hour":9e9},{"hour":3,"processor":7,"apps":{"a":-1,"b":"x"}},{"hour":3},4],"since":-1,"meter":[]}"#).unwrap();
         let mut saved = Saved::read(file, 5 * 3600);
         assert_eq!((saved.all, saved.hours.len(), saved.since), (Sum::default(), 1, 18_000));
+        assert!(saved.hours[0].apps.is_empty());
         saved.add(2 * 3600, 1.0, 1.0, true, false);
-        assert_eq!(saved.hours, [(2, Sum { processor: 1.0, battery: 0.0, paused: 1.0 })]);
+        let sum = Sum { processor: 1.0, battery: 0.0, paused: 1.0 };
+        assert_eq!(saved.hours, [Hour { at: 2, sum, apps: BTreeMap::new() }]);
     }
 }
