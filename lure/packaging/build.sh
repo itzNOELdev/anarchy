@@ -55,7 +55,7 @@ Name:           ${NAME}
 Version:        ${VERSION}
 Release:        ${RELEASE}%{?dist}
 Summary:        Screen-share picker with window previews for Hyprland
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/lure
 Requires:       xdg-desktop-portal-hyprland
 # Its name before Anarchy renamed it; no other release of that name follows.
@@ -69,12 +69,14 @@ window and monitor offered for screen sharing.
 install -Dm755 "${BINARY}" %{buildroot}/usr/bin/${NAME}
 install -Dm644 "$WORKDIR/schema.json" %{buildroot}/usr/share/${NAME}/schema.json
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/${NAME}/LICENSE
+install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/${NAME}/NOTICE
 
 %files
 /usr/bin/${NAME}
 %dir /usr/share/${NAME}
 /usr/share/${NAME}/schema.json
 %license /usr/share/licenses/${NAME}/LICENSE
+%license /usr/share/licenses/${NAME}/NOTICE
 
 %changelog
 * $(date '+%a %b %d %Y') packages <actions@github.com> - ${VERSION}-${RELEASE}

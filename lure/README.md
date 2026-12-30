@@ -215,3 +215,7 @@ flowboxchild:active > .card, flowboxchild:selected > .card, button:active > .car
 If you prefer to have a frontend in the ui toolkit of your choice or you dislike the layout of this frontend, it should be pretty straightforward to
 create your own frontend in rust. All of the toolkit independent logic (mostly wayland logic) is located in the `lib` subproject. By adding this as git dependency
 to your project, most of the application logic should be taken care of.
+
+## License
+
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).
