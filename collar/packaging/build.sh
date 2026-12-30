@@ -63,7 +63,7 @@ Name:           collar
 Version:        ${COLLAR_VERSION}
 Release:        ${COLLAR_RELEASE}%{?dist}
 Summary:        Titlebars for floating windows in Anarchy's Hyprland
-License:        BSD-3-Clause AND MIT
+License:        GPL-3.0-only AND BSD-3-Clause AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/collar
 Requires:       hyprland = ${HYPRLAND_EVR}
 
@@ -75,13 +75,13 @@ into the Hyprland build it was compiled against.
 %install
 install -Dm755 "$WORKDIR/collar-stage/usr/lib/collar/collar.so" %{buildroot}/usr/lib/collar/collar.so
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/collar/LICENSE
-install -Dm644 "$SRC/LICENSE.MIT" %{buildroot}/usr/share/licenses/collar/LICENSE.MIT
+install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/collar/NOTICE
 
 %files
 %dir /usr/lib/collar
 /usr/lib/collar/collar.so
 %license /usr/share/licenses/collar/LICENSE
-%license /usr/share/licenses/collar/LICENSE.MIT
+%license /usr/share/licenses/collar/NOTICE
 
 %changelog
 * $(date '+%a %b %d %Y') packages <actions@github.com> - ${COLLAR_VERSION}-${COLLAR_RELEASE}

@@ -14,7 +14,7 @@ That path is a contract with Anarchy core. The plugin still registers itself wit
 
 This is a fork of Hypr Development's [BSD-licensed hyprbars](https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars). The source was adapted from the Anarchy Windows 98 theme's `vendor/hyprbars` fork ([theme project](https://github.com/omacom/omarchy-98-theme)), which supplies Hyprland 0.56 Lua API support and safe coexistence with the earlier Windows XP fork. Colors, font, rounding, and actions are supplied by Anarchy's configuration; no theme styling is embedded in the renderer.
 
-The original hyprbars license is in `LICENSE` (BSD-3-Clause). Anarchy's changes are under the MIT license in `LICENSE.MIT`. The package installs both under `/usr/share/licenses/collar/`.
+Collar is under GPL-3.0, in [LICENSE](LICENSE). The original hyprbars license (BSD-3-Clause) and that of the changes Omarchy made to it (MIT) are kept in [NOTICE](NOTICE). The package installs both under `/usr/share/licenses/collar/`.
 
 ## Added options
 
