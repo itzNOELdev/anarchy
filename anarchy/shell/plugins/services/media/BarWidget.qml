@@ -24,13 +24,21 @@ BarWidget {
   function close() { popupOpen = false }
   property real maxLabelWidth: 180
 
-  visible: hasMedia
-  implicitWidth: hasMedia ? row.implicitWidth + Style.space(14) : 0
-  implicitHeight: barSize
+  // Kept to leave with.
+  property string lastLabel: ""
+  readonly property string label: hasMedia ? title + (artist ? "  ·  " + artist : "") : ""
+  onLabelChanged: if (label !== "") lastLabel = label
+
+  readonly property real fullWidth: row.implicitWidth + Style.space(14)
+  present: !!hasMedia
+  implicitWidth: arrival.wide(fullWidth)
+  implicitHeight: arrival.high(barSize)
 
   Row {
     id: row
-    anchors.centerIn: parent
+    // As it stands once there, while the room for it opens.
+    x: (root.vertical ? 0 : root.arrival.stand(root.fullWidth, root.width)) + Style.space(7)
+    y: (root.vertical ? root.arrival.stand(root.barSize, root.height) : 0) + (root.barSize - height) / 2
     spacing: Style.space(6)
 
     Text {
@@ -41,7 +49,7 @@ BarWidget {
       // Only the dimming of a paused player is faded here: the bar fades
       // its foreground itself, and a second fade on top would trail it.
       property real dim: activePlayer && activePlayer.isPlaying ? 1 : 1.5
-      color: melt.active ? "transparent" : ink
+      color: melt.active || !root.arrival.here ? "transparent" : ink
       font.family: root.bar.fontFamily
       font.pixelSize: Style.font.body
       // The text's own color goes, as its opacity would take the melt with it.
@@ -54,7 +62,7 @@ BarWidget {
       MeltingGlyph {
         id: melt
         color: glyph.ink
-        place: ({ text: glyph.text, family: glyph.font.family, size: glyph.font.pixelSize, scale: 1, x: 0, baseline: glyph.baselineOffset, native: false })
+        place: !root.arrival.here ? { text: "", family: glyph.font.family } : ({ text: glyph.text, family: glyph.font.family, size: glyph.font.pixelSize, scale: 1, x: 0, baseline: glyph.baselineOffset, native: false })
       }
     }
 
@@ -64,12 +72,13 @@ BarWidget {
       height: glyph.height
       clip: true
       anchors.verticalCenter: parent.verticalCenter
-      visible: !root.bar.vertical && root.title !== ""
+      visible: !root.bar.vertical && root.lastLabel !== ""
+      opacity: root.arrival.presence
 
       Text {
         id: labelText
         textFormat: Text.PlainText
-        text: root.title + (root.artist ? "  ·  " + root.artist : "")
+        text: root.lastLabel
         color: root.bar.barForeground
         font.family: root.bar.fontFamily
         font.pixelSize: Style.font.body

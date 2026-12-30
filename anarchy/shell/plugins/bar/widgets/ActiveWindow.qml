@@ -14,11 +14,17 @@ BarWidget {
   readonly property int maxLabelWidth: Number(setting("maxWidth", 280))
   readonly property bool tooltipHovered: visible && opacity > 0 && mouseArea.containsMouse
 
-  visible: title !== "" && !vertical
-  implicitWidth: visible ? Math.min(maxLabelWidth, labelText.implicitWidth) + Style.spacing.controlPaddingX * 2 : 0
+  // Kept to leave with.
+  property string lastTitle: ""
+  onTitleChanged: if (title !== "") lastTitle = title
+
+  present: title !== "" && !vertical
+  implicitWidth: arrival.wide(fullWidth)
   implicitHeight: barSize
 
-  Behavior on implicitWidth {
+  property real fullWidth: Math.min(maxLabelWidth, labelText.implicitWidth) + Style.spacing.controlPaddingX * 2
+  Behavior on fullWidth {
+    enabled: root.present && root.arrival.progress === 1
     NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic }
   }
 
@@ -34,12 +40,12 @@ BarWidget {
       anchors.verticalCenter: parent.verticalCenter
       anchors.left: parent.left
       width: parent.width
-      text: root.title
+      text: root.lastTitle
       color: root.bar ? root.bar.barForeground : Commons.Color.foreground
       font.family: root.bar ? root.bar.fontFamily : Style.font.family
       font.pixelSize: Style.font.body
       elide: Text.ElideRight
-      opacity: 0.85
+      opacity: 0.85 * root.arrival.presence
     }
   }
 
