@@ -1,0 +1,340 @@
+"""Backstage on real windows, for backstage-live-test.sh. Everything it holds is in a slice of
+its own, so whatever goes wrong, no app of the person at this computer is ever touched."""
+
+import json
+import os
+import random
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT, HELPER = sys.argv[1:3]
+RUNTIME = os.environ["XDG_RUNTIME_DIR"]
+UID = os.getuid()
+SLICE = f"anarchytest{os.getpid()}.slice"
+PATH = f"user.slice/user-{UID}.slice/user@{UID}.service/{SLICE}"
+GROUP = f"/sys/fs/cgroup/{PATH}"
+TMP = tempfile.mkdtemp(prefix="anarchy-backstage-live.")
+SESSION = {"XDG_RUNTIME_DIR": f"/run/user/{UID}", "DBUS_SESSION_BUS_ADDRESS": f"unix:path=/run/user/{UID}/bus"}
+# A minute of the rules is a second here. Breaths are real.
+HURRY = 60
+ENV = {
+    **os.environ, "ANARCHY_PATH": ROOT, "ANARCHY_BACKSTAGE_SLICE": PATH, "ANARCHY_BACKSTAGE_HURRY": str(HURRY),
+    "XDG_CONFIG_HOME": f"{TMP}/config", "XDG_STATE_HOME": f"{TMP}/state", "DBUS_SESSION_BUS_ADDRESS": SESSION["DBUS_SESSION_BUS_ADDRESS"],
+}
+SEED = int(os.environ.get("BACKSTAGE_SEED") or 1)
+ROUNDS = int(os.environ.get("BACKSTAGE_ROUNDS") or 40)
+FOLDER = f"{RUNTIME}/anarchy-backstage-{SLICE}"
+helper = None
+
+
+def run(*args, **options):
+    return subprocess.run(args, capture_output=True, text=True, env=ENV, timeout=30, **options)
+
+
+def lua(code):
+    answer = run("hyprctl", "eval", code).stdout.strip()
+    if answer != "ok":
+        raise AssertionError(f"{code}: {answer}")
+
+
+def ask(what):
+    return json.loads(run("hyprctl", "-j", what).stdout)
+
+
+def until(check, seconds, what):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if check():
+            return time.monotonic()
+        time.sleep(0.002)
+    raise AssertionError(f"timed out: {what}\n{tell()}")
+
+
+def passed(what):
+    print(f"ok - {what}", flush=True)
+
+
+def say(*words, fine=True):
+    came = run(HELPER, *words)
+    if fine and came.returncode:
+        raise AssertionError(f"{words}: {came.stderr}")
+    return came
+
+
+def status():
+    return json.loads(say("status", "--json").stdout)
+
+
+def tell():
+    log = open(f"{TMP}/log", encoding="utf-8").read() if os.path.exists(f"{TMP}/log") else ""
+    return f"{run(HELPER, 'status').stdout}{log[-2000:]}"
+
+
+def start():
+    global helper
+    helper = subprocess.Popen([HELPER, "run"], env=ENV, stdout=open(f"{TMP}/log", "a"), stderr=subprocess.STDOUT)
+    until(lambda: run(HELPER, "set", "on", "on").returncode == 0, 5, "the helper starting")
+
+
+def stop(how=signal.SIGTERM):
+    helper.send_signal(how)
+    helper.wait(10)
+
+
+def unit(name):
+    # systemd puts what is called app-… among the real apps, whatever slice is asked for.
+    return f"backstagetest-{os.getpid()}-{name}.scope"
+
+
+def read(name, file):
+    try:
+        with open(f"{GROUP}/{unit(name)}/{file}" if name else f"{GROUP}/{file}", encoding="utf-8") as f:
+            return f.read().strip()
+    except (FileNotFoundError, OSError):
+        return None
+
+
+def frozen(name):
+    return read(name, "cgroup.freeze") == "1"
+
+
+def free(name):
+    return read(name, "cgroup.freeze") in ("0", None) and not read(name, "cpuset.cpus") and read(name, "cpu.weight") in ("100", None)
+
+
+def units():
+    return [entry for entry in os.listdir(GROUP) if entry.endswith(".scope")] if os.path.isdir(GROUP) else []
+
+
+def used(name):
+    return int(next(line.split()[1] for line in read(name, "cpu.stat").splitlines() if line.startswith("usage_usec")))
+
+
+def show(workspace):
+    lua(f"hl.dispatch(hl.dsp.focus({{ workspace = {workspace} }}))")
+
+
+def windows():
+    return {client["class"]: client for client in ask("clients") if client["mapped"]}
+
+
+def open_app(name, workspace, command="sleep 1000"):
+    show(workspace)
+    inner = {name: os.environ[name] for name in ("XDG_RUNTIME_DIR", "WAYLAND_DISPLAY")}
+    subprocess.Popen(
+        ["systemd-run", "--user", "--scope", "--quiet", f"--slice={SLICE}", f"--unit={unit(name)}", "env", *(f"{k}={v}" for k, v in inner.items()),
+         "foot", f"--app-id={name}", "sh", "-c", command],
+        env={**os.environ, **SESSION}, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    until(lambda: name in windows(), 10, f"{name} opening")
+
+
+def held():
+    kept = (("cpuset.cpus", ""), ("cpu.weight", "100"), ("memory.high", "max"))
+    out = [f"{name} {file}" for name in units() for file, usual in kept
+           if os.path.exists(path := f"{GROUP}/{name}/{file}") and open(path, encoding="utf-8").read().strip() != usual]
+    return out + (["parked"] if read("", "cpuset.cpus") else [])
+
+
+def nothing_held(what):
+    ice = [name for name in units() if os.path.exists(path := f"{GROUP}/{name}/cgroup.freeze") and open(path, encoding="utf-8").read().strip() == "1"]
+    if ice:
+        raise AssertionError(f"{what}: still frozen: {ice}\n{tell()}")
+    # systemd says yes a moment before it does it.
+    until(lambda: not held(), 2, f"{what}: limits going, left are {held()}")
+
+
+def levels():
+    say("set", "plugged", "slow-pause")
+    say("set", "battery", "slow-pause")
+    say("set", "learn", "off")
+    say("set", "away", "never")
+    say("set", "commands", "off")
+    open_app("web", 2, "while :; do :; done")
+    open_app("files", 1)
+    until(lambda: read("web", "cpu.weight") == "20", 3, "slowing down")
+    slow = json.loads(say("status", "--json").stdout)["cores"]
+    if slow["mixed"] and not read("web", "cpuset.cpus"):
+        raise AssertionError("slowed, but not on the slower cores")
+    until(lambda: frozen("web"), 12, "pausing")
+    if frozen("files"):
+        raise AssertionError("what is on screen was paused")
+    passed("a hidden app is slowed down, then paused")
+    before, began = used("web"), time.monotonic()
+    time.sleep(8)
+    share = (used("web") - before) / (time.monotonic() - began) / 1e4
+    if share > 9:
+        raise AssertionError(f"a paused app that never rests still had {share:.1f}% of a core")
+    if any("dialog" in name for name in windows()):
+        raise AssertionError("Hyprland took it for hung")
+    passed(f"paused, one that never rests has {share:.1f}% of a core, and Hyprland is not worried")
+    took = []
+    for _ in range(12):
+        until(lambda: frozen("web"), 14, "pausing again") if not frozen("web") else None
+        began = time.monotonic()
+        lua("hl.dispatch(hl.dsp.focus({ workspace = 2 }))")
+        took.append((until(lambda: not frozen("web"), 2, "waking") - began) * 1000)
+        show(1)
+        say("now", "web")
+    passed(f"it runs {sorted(took)[len(took) // 2]:.0f} ms after its workspace is asked for, {max(took):.0f} at most")
+    say("wake", "web")
+    until(lambda: free("web"), 1, "waking by hand")
+    passed("everything it was given is taken away as it wakes")
+
+
+def limits():
+    say("limit", "files", "--cores", "0-1", "--processor", "5%", "--memory", "900M", "--priority", "low")
+    is_so = lambda: (read("files", "cpuset.cpus"), read("files", "cpu.weight"), read("files", "memory.high")) == ("0-1", "30", str(900 << 20))
+    until(is_so, 2, "limits")
+    if read("files", "cpu.max").startswith("max"):
+        raise AssertionError("no processor limit")
+    say("limit", "files", "--cores", "any", "--processor", "none", "--memory", "none", "--priority", "normal")
+    until(lambda: free("files") and (read("files", "cpu.max") or "max").startswith("max") and read("files", "memory.high") in ("max", None), 2, "limits going")
+    passed("an app's own cores, processor, memory and priority come and go")
+    say("park", "0-1")
+    every = read("", "cpuset.cpus.effective")
+    until(lambda: read("", "cpuset.cpus") not in ("", None) and not read("", "cpuset.cpus.effective").startswith("0"), 2, "parking")
+    with open(f"/proc/{windows()['files']['pid']}/status", encoding="utf-8") as f:
+        may = next(line.split()[1] for line in f if line.startswith("Cpus_allowed_list"))
+    if may.startswith("0"):
+        raise AssertionError("an app still has a parked core")
+    say("park", "none")
+    until(lambda: read("", "cpuset.cpus.effective") == every, 2, "opening the cores")
+    if say("park", f"0-{os.cpu_count() - 1}", fine=False).returncode == 0:
+        raise AssertionError("every core was parked")
+    passed("parked cores are used by no app, and some always stay open")
+    hold = subprocess.Popen([HELPER, "hold", "Game Mode", "--app", "files", "--", "sleep", "30"], env=ENV)
+    until(lambda: read("files", "cpu.weight") == "500" and read("web", "cpu.weight") == "20", 3, "a hold")
+    hold.kill()
+    until(lambda: free("files") and read("files", "memory.low") in ("0", None), 3, "the hold's end")
+    passed("a hold ends with the program that has it, killed or not")
+
+
+def killed():
+    say("now", "web")
+    until(lambda: frozen("web"), 1, "pausing by hand")
+    say("park", "0-1")
+    stop(signal.SIGKILL)
+    if not frozen("web"):
+        raise AssertionError("it was not frozen as the helper was killed")
+    came = run(HELPER, "recover")
+    if came.returncode:
+        raise AssertionError(came.stderr)
+    nothing_held("after a kill")
+    passed("killed on the spot, everything is let go by what systemd runs next")
+    start()
+    until(lambda: read("", "cpuset.cpus") not in ("", None), 3, "parked cores coming back")
+    say("park", "none")
+    second = run(HELPER, "run")
+    if second.returncode == 0 or "already" not in second.stderr:
+        raise AssertionError("two helpers at once")
+    say("now", "web")
+    stop()
+    nothing_held("after stopping")
+    passed("stopped as usual, nothing stays held")
+    start()
+
+
+def odd_talk():
+    for what in (b"\0\xff\xfe\n", b"{}\n", b'{"do":[1,null]}\n', b'{"do":"wake"}\n', b"x" * 300000 + b"\n", b'{"watch":"full"}\n'):
+        with socket.socket(socket.AF_UNIX) as line:
+            line.connect(f"{FOLDER}/socket")
+            line.settimeout(5)
+            try:
+                line.sendall(what)
+                line.recv(1 << 16)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+    # One that watches and never reads.
+    deaf = socket.socket(socket.AF_UNIX)
+    deaf.connect(f"{FOLDER}/socket")
+    deaf.sendall(b'{"watch":"full"}\n')
+    say("status")
+    deaf.close()
+    os.makedirs(f"{TMP}/config/anarchy", exist_ok=True)
+    kept = open(f"{TMP}/config/anarchy/backstage.json", encoding="utf-8").read()
+    for text in ("{", "[]", '{"on": 7, "apps": 3, "parked": [], "full": "x"}', "\0"):
+        with open(f"{TMP}/config/anarchy/backstage.json", "w", encoding="utf-8") as f:
+            f.write(text)
+        time.sleep(0.05)
+        status()
+    with open(f"{TMP}/config/anarchy/backstage.json", "w", encoding="utf-8") as f:
+        f.write(kept)
+    until(lambda: status()["settings"]["plugged"] == "slow-pause", 2, "its settings coming back")
+    passed("nothing anyone says or writes stops it")
+
+
+def rounds():
+    dice = random.Random(SEED)
+    names = ["web", "files", "chat", "mail"]
+    kills = 0
+    for number in range(ROUNDS):
+        there = [name for name in names if name in windows()]
+        name = dice.choice(names)
+        what = dice.choice(["show", "show", "show", "now", "now", "wake", "limit", "park", "close", "open", "kill", "kill", "stop", "wait", "wait", "looking", "off"])
+        if what == "show":
+            show(dice.randint(1, 4))
+        elif what in ("now", "wake") and name in there:
+            say(what, name, fine=False)
+        elif what == "limit" and name in there:
+            say("limit", name, "--cores", dice.choice(["fast", "slow", "0-3", "any"]), "--priority", dice.choice(["low", "high", "normal"]), fine=False)
+        elif what == "park":
+            say("park", dice.choice(["fast", "slow", "none", "2-5"]), fine=False)
+        elif what == "close" and name in there:
+            os.kill(windows()[name]["pid"], signal.SIGKILL if dice.random() < 0.3 else signal.SIGTERM)
+        elif what == "open" and name not in there and unit(name) not in units():
+            open_app(name, dice.randint(1, 4), dice.choice(["sleep 1000", "while :; do sleep .01; done"]))
+        elif what in ("kill", "stop"):
+            time.sleep(dice.random() * 0.4)
+            stop(signal.SIGKILL if what == "kill" else signal.SIGTERM)
+            kills += what == "kill"
+            if what == "kill" and run(HELPER, "recover").returncode:
+                raise AssertionError(f"round {number}: recovering failed")
+            nothing_held(f"seed {SEED} round {number}, after {what}")
+            start()
+        elif what == "looking":
+            say("looking", "on")
+            until(lambda: not any(frozen(name) for name in there), 2, "everything live in the overview")
+            say("looking", "off")
+        elif what == "off":
+            say("off")
+            time.sleep(0.05)
+            nothing_held(f"seed {SEED} round {number}, off")
+            say("on")
+        elif what == "wait":
+            time.sleep(dice.random() * 3)
+        now = {client["class"]: client for client in ask("clients")}
+        on_show = {monitor["activeWorkspace"]["id"] for monitor in ask("monitors")}
+        for app in there:
+            if app in now and now[app]["workspace"]["id"] in on_show and what in ("show", "wait", "looking"):
+                until(lambda: not frozen(app), 1, f"seed {SEED} round {number}: {app} is on screen and frozen after {what}")
+    if any("dialog" in name for name in windows()):
+        raise AssertionError("Hyprland took one for hung")
+    stop()
+    nothing_held(f"seed {SEED} at the end")
+    passed(f"{ROUNDS} random rounds, {kills} of them killing it, and nothing was ever left held")
+
+
+def main():
+    try:
+        start()
+        levels()
+        limits()
+        killed()
+        odd_talk()
+        rounds()
+        if helper.poll() is None:
+            stop()
+    finally:
+        if helper and helper.poll() is None:
+            helper.kill()
+        for name in units():
+            with open(f"{GROUP}/{name}/cgroup.freeze", "w", encoding="utf-8") as f:
+                f.write("0")
+        subprocess.run(["systemctl", "--user", "stop", SLICE], env={**os.environ, **SESSION}, capture_output=True)
+
+
+main()
