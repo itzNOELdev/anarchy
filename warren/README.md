@@ -138,4 +138,4 @@ warren --server-bin 'warren-server --low-bandwidth' user@host
 - [docs/development.md](docs/development.md): building, running on one
   machine, and the tests.
 
-warren is released under the MIT license.
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).

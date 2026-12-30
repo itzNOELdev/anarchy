@@ -56,7 +56,7 @@ Name:           warren
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Remote desktop for Hyprland over SSH
-License:        MIT AND BSD-2-Clause
+License:        GPL-3.0-only AND MIT AND BSD-2-Clause
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/warren
 Requires:       openssh-clients
 Requires:       hicolor-icon-theme
