@@ -3,6 +3,7 @@ local layouts = require("default.hypr.layouts")
 
 o.bind("SUPER + W", "Close window", hl.dsp.window.close())
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
+o.bind("SUPER + ALT + W", "Reopen closed window", "anarchy-session reopen")
 o.bind("CTRL + ALT + DELETE", "Close all windows", "anarchy-hyprland-window-close-all")
 
 o.bind("SUPER + J", "Turn the split or the way of scrolling, or swap with the main window", layouts.split_or_center)

@@ -54,6 +54,9 @@ local desks = {}
 -- By class: the rule that sends its next window to its workspace.
 local rules, rule_count = {}, 0
 local state, helper, plan = nil, nil, {}
+-- While it asks: the apps in the order they show, by the number of their start, which of
+-- them the user leaves out, and the one the keys are on.
+local asked, left, at = {}, {}, 0
 -- Whether this is the startup cover's to show.
 local at_login = false
 
@@ -68,7 +71,7 @@ local function tell()
     if entry.launch and not entry.quiet then
       local app = by_launch[entry.launch]
       if not app then
-        app = { name = entry.name or entry.class, icon = entry.icon or "", state = "open" }
+        app = { name = entry.name or entry.class, icon = entry.icon or "", state = "open", launch = entry.launch }
         by_launch[entry.launch] = app
         table.insert(apps, app)
       end
@@ -80,21 +83,24 @@ local function tell()
     end
   end
   local list = {}
+  asked = {}
   for _, app in ipairs(apps) do
-    table.insert(list, string.format('{"name":%s,"icon":%s,"state":%s}', quoted(app.name), quoted(app.icon), quoted(app.state)))
+    table.insert(asked, app.launch)
+    table.insert(list, string.format('{"name":%s,"icon":%s,"state":%s,"launch":%d,"left":%s}', quoted(app.name), quoted(app.icon), quoted(app.state), tonumber(app.launch) or 0,
+      tostring(left[app.launch] == true)))
   end
   local workspaces, count, late = {}, 0, false
   for _, entry in ipairs(coming) do
     late = late or entry.state == "waiting"
-    if entry.workspace and not workspaces[entry.workspace] then
+    if entry.workspace and not workspaces[entry.workspace] and not left[entry.launch or ""] then
       workspaces[entry.workspace] = true
       count = count + 1
     end
   end
   local file = io.open(PROGRESS .. ".new", "w")
   if file then
-    file:write(string.format('{"state":%s,"of":%s,"late":%s,"login":%s,"saved":%d,"workspaces":%d,"apps":[%s]}\n', quoted(state), quoted(SESSION), tostring(late), tostring(at_login),
-      tonumber(plan.saved) or 0, count, table.concat(list, ",")))
+    file:write(string.format('{"state":%s,"of":%s,"late":%s,"login":%s,"saved":%d,"workspaces":%d,"at":%d,"apps":[%s]}\n', quoted(state), quoted(SESSION), tostring(late), tostring(at_login),
+      tonumber(plan.saved) or 0, count, at, table.concat(list, ",")))
     file:close()
     os.rename(PROGRESS .. ".new", PROGRESS)
   end
@@ -122,6 +128,14 @@ local function hold_keys()
         if of == "ask" then
           hl.bind("Escape", function()
             M.answer(false)
+          end, { ignore_mods = true })
+          for key, by in pairs({ Left = -1, Right = 1, Up = -1, Down = 1, Tab = 1 }) do
+            hl.bind(key, function()
+              M.step(by)
+            end, { ignore_mods = true, repeating = true })
+          end
+          hl.bind("space", function()
+            M.pick()
           end, { ignore_mods = true })
         end
         hl.bind("catchall", function() end, { ignore_mods = true })
@@ -312,6 +326,13 @@ end
 
 local function put_group(members)
   local first = members[1]
+  -- One that is still there is taken apart first, as a tab can only be added at its end.
+  for _, member in ipairs(members) do
+    local there = member.here and hl.get_window("address:" .. member.window)
+    if there and there.group then
+      hl.dispatch(hl.dsp.group.toggle({ window = "address:" .. member.window }))
+    end
+  end
   hl.dispatch(hl.dsp.group.toggle({ window = "address:" .. first.window }))
   local window = hl.get_window("address:" .. first.window)
   local group = window and window.group
@@ -355,6 +376,10 @@ local function put_tiled(id)
   local workspace = hl.get_workspace(id)
   if not workspace then
     return
+  end
+  local first = coming[1]
+  if workspace.tiled_layout == "lua:atlas" and first and first.reopened and first.workspace == id then
+    require("default.hypr.atlas").put_back(id, coming, first.window)
   end
   local full
   local boxes, groups = {}, {}
@@ -503,6 +528,16 @@ local function put_right()
       break
     end
   end
+  local first = coming[1]
+  if first and first.reopened and first.window and first.workspace:match("^special:") then
+    -- It was asked for, so it is not put back out of sight.
+    local monitor = hl.get_active_monitor()
+    local shows = monitor and monitor.active_special_workspace
+    if not shows or shows.name ~= first.workspace then
+      hl.dispatch(hl.dsp.workspace.toggle_special((first.workspace:gsub("^special:", ""))))
+    end
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. first.window }))
+  end
   hl.config({ animations = { enabled = animated }, cursor = { no_warps = warps } })
   -- Its view went along with every window that had the focus on the way.
   hl.timer(function()
@@ -510,7 +545,7 @@ local function put_right()
     for _, entry in ipairs(coming) do
       if entry.on == "canvas" and entry.window and not back[entry.workspace] then
         back[entry.workspace] = true
-        require("default.hypr.canvas").look_back(entry.workspace)
+        require("default.hypr.canvas").look_back(entry.workspace, tonumber(entry.desk_x), tonumber(entry.desk_y))
       end
     end
   end, { type = "oneshot", timeout = SETTLE_MS })
@@ -608,8 +643,10 @@ local function arrived(entry, window)
       end
     end, { type = "oneshot", timeout = TITLE_MS })
   end
+  -- Another session can have begun by then, whose starts have the same numbers.
+  local of = coming
   hl.timer(function()
-    if not entry.last then
+    if not entry.last or coming ~= of then
       return
     end
     for _, other in ipairs(coming) do
@@ -746,13 +783,23 @@ end
 
 local function take_plan()
   local lines = read_plan(PLAN)
-  session.expect(coming)
+  local awaited = {}
+  for _, entry in ipairs(coming) do
+    if not entry.here then
+      table.insert(awaited, entry)
+    end
+  end
+  session.expect(awaited)
   local gone = {}
   for _, app in ipairs(lines.gone or {}) do
     gone[app.launch] = true
   end
   for _, entry in ipairs(coming) do
-    entry.state = gone[entry.launch] and "failed" or "waiting"
+    entry.state = gone[entry.launch or ""] and "failed" or "waiting"
+    if entry.here then
+      -- Already open, and only there so that the one that comes back finds its place.
+      entry.state, entry.window = "open", hl.get_window("address:" .. entry.here) and entry.here or nil
+    end
   end
   for _, entry in ipairs(coming) do
     follow(entry.class)
@@ -767,7 +814,11 @@ function M.expect()
   end
   state = "opening"
   take_plan()
+  local of = coming
   hl.timer(function()
+    if coming ~= of then
+      return
+    end
     for _, entry in ipairs(coming) do
       entry.excused = entry.brief and entry.state == "waiting" or nil
     end
@@ -877,12 +928,36 @@ local function start(fresh)
   tell()
   session.reopening(true)
   local command = "anarchy-session open --login" .. (fresh and " --fresh" or "")
+  local without = {}
+  for launch in pairs(left) do
+    table.insert(without, launch)
+  end
+  if #without > 0 and not fresh then
+    command = command .. " --without=" .. table.concat(without, ",")
+  end
   for _, name in ipairs(o.starts or {}) do
     if o.starts.taken[name] then
       command = command .. " " .. o.shell_quote(name)
     end
   end
   hl.exec_cmd(command .. "; hyprctl eval 'o.session.ended()'")
+end
+
+-- Another app, for the keys.
+function M.step(by)
+  if state == "ask" and #asked > 0 then
+    at = at == 0 and (by > 0 and 1 or #asked) or (at - 1 + by) % #asked + 1
+    tell()
+  end
+end
+
+-- Leaves an app out this time, or takes it back in.
+function M.pick(launch)
+  launch = launch and tostring(launch) or asked[at]
+  if state == "ask" and launch then
+    left[launch] = not left[launch] or nil
+    tell()
+  end
 end
 
 -- The answer to whether to open the last session, from the startup cover.

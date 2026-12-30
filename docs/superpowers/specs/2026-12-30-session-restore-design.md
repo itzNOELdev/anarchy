@@ -74,8 +74,9 @@ Off until the user turns it on, in Settings or with `anarchy session commands on
 
 ## Choices
 
-- Always, ask at login, or never.
-- Rules for single apps: never reopen it, or open it without waiting for it.
+- What is kept: automatically, only what the user saves, or nothing. Without automatic saving, what is open is written down only while the session lasts, as layouts need it when the config is loaded again. It is erased at logout, or at the next login after a crash, and earlier sessions are erased as this is chosen. Sessions the user saved always stay, and the newest is the one that opens at login.
+- What opens at login: always, ask first, offer it later, or never. Offering starts with an empty desktop and a notification that opens everything.
+- Rules for single apps: never reopen it, or open it without waiting for it. One that never reopens isn't kept either, nor is a terminal program with that rule.
 - Save this session under a name, and open it later, or pick it for every login.
 - Start fresh next time: one login that opens nothing, from Settings or with Logout and Start Fresh in the menu.
 
@@ -97,6 +98,14 @@ Ask shows on the cover, before anything opens.
 4. Settings, named sessions, and the apps that need special care.
 
 Each step is tried in a hidden desktop and then an installed image before it reaches anyone's login, and a restore that fails twice in a row turns itself off for the next login, so it can never keep someone out of their desktop.
+
+## Picking, reopening and switching
+
+- **Pick what comes back.** When it asks at login, a click on an app's icon, or the arrow keys and Space, leaves that app out for this time. It is dimmed, and stays in the saved session.
+- **Reopen what was just closed.** `anarchy-session reopen`, on `Super + Alt + W` by default, opens the last closed window where it was, and the windows around it go back to how they stood then. The last ten are kept, in memory only, until logout. Dialogs and private apps are not among them.
+- **One workspace.** `anarchy-session save --workspace [name]` saves the one in use. It opens on an empty workspace, in its own layout, beside what is open.
+- **Switch sessions.** `anarchy-session switch <name>` saves what is open, closes it, and opens the other session once everything has closed. If an app stays open, to ask about unsaved work for one, nothing opens, and a notification offers to open it anyway.
+- **Sessions that keep up.** `anarchy-session follow <name> on` lets a named session follow what is open while it is in use. An empty desktop never replaces it.
 
 ## Later
 

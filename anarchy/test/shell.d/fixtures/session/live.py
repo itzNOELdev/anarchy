@@ -85,6 +85,8 @@ def set_up():
         if name:find("^default.hypr") then package.loaded[name] = nil end
       end
       dofile("{ROOT}/default/hypr/hyprland.lua")
+      -- What stands in for others here goes before Anarchy's own.
+      hl.env("PATH", set.PATH)
       -- Hyprland's bar of errors takes room, and the plugins here can be older.
       hl.config({{ animations = {{ enabled = false }}, debug = {{ suppress_errors = true }} }})
       hl.monitor({{ output = "HEADLESS-1", mode = "2560x1600@60", position = "0x0", scale = 1.6 }})
@@ -188,7 +190,7 @@ def save():
     lua('require("default.hypr.session").write()')
 
 
-def log_in(name=None):
+def log_in_begin():
     """As the next login finds it: another session of Hyprland, with the last one's file."""
     for path in (f"{DIR}/now", f"{DIR}/inside"):
         if os.path.exists(path):
@@ -203,6 +205,10 @@ def log_in(name=None):
     lua('hl.dispatch(hl.dsp.focus({ monitor = "HEADLESS-1" }))')
     lua('hl.dispatch(hl.dsp.focus({ workspace = "1" }))')
     lua('require("default.hypr.reopen").login()')
+
+
+def log_in(name=None):
+    log_in_begin()
     until(is_done, 25, "the session opening: " + progress())
 
 
@@ -556,6 +562,199 @@ def whole_commands():
     passed("a command left running runs again once, and only as far as that is on")
 
 
+STAYS = """
+import gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, GLib
+
+def begin(app):
+    window = Gtk.ApplicationWindow(application=app)
+    window.connect("close-request", lambda _: True)
+    window.present()
+
+GLib.set_prgname("asks")
+app = Gtk.Application(application_id=None)
+app.connect("activate", begin)
+app.run([])
+"""
+
+
+def choose(what, value):
+    write(f"{ENV['XDG_CONFIG_HOME']}/anarchy/defaults/{what}", value + "\n")
+
+
+def notified():
+    try:
+        with open(f"{TMP}/notified", encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def offered():
+    """The desktop starts empty, and what tells of the last session opens it."""
+    before = plain_three()
+    save()
+    choose("session", "offer")
+    write(f"{TMP}/notified", "")
+    close_all()
+    log_in()
+    until(lambda: "session.offer" in notified() or "last session is ready" in notified(), 10, "the offer")
+    if windows():
+        raise AssertionError(f"{list(windows())} opened without being asked for")
+    # As its button does.
+    run("anarchy-session", "open")
+    wrong = differences(before, look())
+    choose("session", "always")
+    close_all()
+    if wrong:
+        raise AssertionError("what was offered came back wrong:\n  " + "\n  ".join(wrong))
+    passed("the last session is offered, and opens when that is taken up")
+
+
+def left_out():
+    """Apps left out as it asks stay closed, and the others are in their places."""
+    before = plain_three()
+    save()
+    choose("session", "ask")
+    close_all()
+    log_out_and_ask()
+    names = [app["name"] for app in json.loads(progress())["apps"]]
+    # By keys: to the first, and out with it; out and back in with the next.
+    for code in ("o.session.step(1)", "o.session.pick()", "o.session.step(1)", "o.session.pick()", "o.session.pick()"):
+        lua(code)
+    asked = json.loads(progress())
+    if [app["left"] for app in asked["apps"]] != [True] + [False] * (len(names) - 1) or asked["at"] != 2:
+        raise AssertionError(f"what is left out is not told: {asked}")
+    lua("o.session.answer(true)")
+    until(is_done, 25, "the session opening")
+    gone = names[0].removeprefix("App ")
+    now = set(windows())
+    choose("session", "always")
+    close_all()
+    if now != set(before[0]) - {gone}:
+        raise AssertionError(f"without {gone}, {now} opened")
+    passed("apps can be left out as the session is about to open")
+
+
+def log_out_and_ask():
+    log_in_begin()
+    until(lambda: '"state":"ask"' in progress() and json.loads(progress())["apps"], 10, "being asked: " + progress())
+
+
+def random_reopening():
+    """Any window of any arrangement is closed, and is back where it was, with everything
+    around it."""
+    failed = []
+    only = os.environ.get("SESSION_ROUND")
+    for number in range(ROUNDS) if only is None else [int(only)]:
+        dice = random.Random(SEED * 1000 + number)
+        try:
+            did = arrange(dice, f"c{number}w")
+        except AssertionError as problem:
+            failed.append(f"SESSION_SEED={SEED} round {number} was not set up: {problem}")
+            close_all()
+            continue
+        for _ in range(3):
+            name = dice.choice(sorted(windows()))
+            lua(f'hl.dispatch(hl.dsp.focus({{ window = "class:{name}" }}))')
+            save()
+            before = look()
+            save()
+            lua(f'hl.dispatch(hl.dsp.window.close({{ window = "class:{name}" }}))')
+            until(lambda: name not in windows(), 5, f"{name} closing")
+            time.sleep(dice.choice((0, 1.3)))
+            run("anarchy-session", "reopen")
+            until(lambda: name in windows(), 8, f"{name} opening again")
+            until(is_done, 8, f"{name} settling")
+            wrong = differences(before, look())
+            if wrong:
+                failed.append(f"SESSION_SEED={SEED} round {number}, {'; '.join(did)}: {name}\n  " + "\n  ".join(wrong))
+                break
+        close_all()
+    if failed:
+        raise AssertionError("\n".join(failed))
+    passed(f"a closed window comes back where it was, in {ROUNDS} random arrangements")
+
+
+def one_workspace():
+    """One workspace is saved by itself, and opens on an empty one beside the rest."""
+    for workspace in (1, 2, 3):
+        layout(workspace, "dwindle")
+    layout(2, "grid")
+    for name, workspace in (("other", 1), ("one", 2), ("two", 2), ("three", 2)):
+        open_app(name, workspace)
+    save()
+    before = look()
+    run("anarchy-session", "save", "--workspace", "Part")
+    for name in ("one", "two", "three"):
+        os.kill(windows()[name]["pid"], signal.SIGTERM)
+    until(lambda: set(windows()) == {"other"}, 5, "one workspace closing")
+    layout(2, "dwindle")
+    lua('hl.dispatch(hl.dsp.focus({ workspace = "1" }))')
+    run("anarchy-session", "open", "Part")
+    until(is_done, 10, "the workspace opening")
+    after = look()
+    close_all()
+    wrong = differences(before, after)
+    if wrong:
+        raise AssertionError("a workspace came back wrong:\n  " + "\n  ".join(wrong))
+    passed("one workspace is saved, and opens beside what is open")
+
+
+def switching():
+    """Everything closes before another session opens, which keeps up if it is to. An app
+    that doesn't close keeps everything as it is."""
+    first = plain_three()
+    run("anarchy-session", "save", "First")
+    close_all()
+    open_app("four", 1)
+    open_app("five", 2)
+    save()
+    second = look()
+    run("anarchy-session", "save", "Second")
+    run("anarchy-session", "follow", "Second", "on")
+
+    def is_there(names):
+        return lambda: set(windows()) == names and is_done()
+
+    open_app("six", 2)
+    save()
+    second = look()
+    run("anarchy-session", "switch", "First")
+    until(is_there(set(first[0])), 20, f"the first session, with {set(windows())}")
+    wrong = differences(first, look())
+    run("anarchy-session", "switch", "Second")
+    until(is_there({"four", "five", "six"}), 20, f"the second one as it was left, with {set(windows())}")
+    wrong += differences(second, look())
+    if wrong:
+        raise AssertionError("switching sessions:\n  " + "\n  ".join(wrong))
+    # What wasn't told to follow is as it was saved.
+    run("anarchy-session", "follow", "Second", "off")
+    os.kill(windows()["four"]["pid"], signal.SIGTERM)
+    until(lambda: "four" not in windows(), 5, "four closing")
+    run("anarchy-session", "switch", "First")
+    until(is_there(set(first[0])), 20, "the first session again")
+    run("anarchy-session", "switch", "Second")
+    until(is_there({"four", "five", "six"}), 20, "the second one as it was saved")
+    # One that asks about unsaved work, and gets no answer.
+    app("asks")
+    write(f"{BIN}/asks", f"#!/usr/bin/python3\n{STAYS}", 0o755)
+    subprocess.Popen(["asks"], env=ENV, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    until(lambda: "asks" in windows(), 10, "the app that asks")
+    save()
+    write(f"{TMP}/notified", "")
+    subprocess.run(["anarchy-session", "switch", "First"], env={**ENV, "ANARCHY_SESSION_CLOSING_S": "3"}, timeout=20)
+    until(notified, 15, "being told that an app stayed open")
+    time.sleep(2)
+    if set(windows()) != {"asks"} or "asks" not in notified():
+        raise AssertionError(f"with an app that stays open, {set(windows())} are there, and it said: {notified()}")
+    os.kill(windows()["asks"]["pid"], signal.SIGKILL)
+    until(lambda: not windows(), 5, "the app that asks going")
+    close_all()
+    passed("sessions are switched, and keep up only if they are to")
+
+
 def killed_on_the_way():
     """What opens the session is killed at any moment: nobody is kept waiting, and all of it
     can still be opened afterwards."""
@@ -625,7 +824,7 @@ def main():
     run("hyprctl", "output", "create", "headless", "HEADLESS-2")
     set_up()
     try:
-        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut changed_titles tabs_and_splits whole_commands killed_on_the_way full_disk").split():
+        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut changed_titles tabs_and_splits whole_commands offered left_out random_reopening one_workspace switching killed_on_the_way full_disk").split():
             globals()[part]()
     finally:
         for client in ask("clients"):

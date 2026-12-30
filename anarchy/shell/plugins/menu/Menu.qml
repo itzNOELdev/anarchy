@@ -369,6 +369,13 @@ Item {
       volatile: true,
       actionFor: function(value) { return "anarchy-session open " + Util.shellQuote(value) }
     },
+    // Closes what is open first.
+    "sessions-switch": {
+      script: "anarchy-session list | sed 's/.*/&\\t&/'",
+      icon: "\udb81\uddb2",
+      volatile: true,
+      actionFor: function(value) { return "anarchy-session switch " + Util.shellQuote(value) }
+    },
     // Every option in Settings, so typing one opens Settings on it: label,
     // target, words for it, icon, its font, the page it is on, explanation.
     "settings": {

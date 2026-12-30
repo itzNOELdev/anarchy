@@ -554,6 +554,36 @@ local function focused(window)
   end
 end
 
+-- One that was closed is back, and all of them go to the cells they had then: the others
+-- closed the gap it left. What has opened since goes after them.
+function M.put_back(workspace, entries, at)
+  local state = workspaces[workspace]
+  if not state then
+    return
+  end
+  local cells, last = {}, 0
+  state.col, state.row = {}, {}
+  for _, fields in ipairs(entries) do
+    local place = place_in(fields, "")
+    local id = place and id_of(hl.get_window("address:" .. (fields.window or "")))
+    if id and state.cells[id] and not cells[id] then
+      local was = place_in(fields, "was_")
+      cells[id] = { col = place.col, row = place.row, was = was and { col = was.col, row = was.row } }
+      state.col[place.col], state.row[place.row] = place.col_share, place.row_share
+      last = math.max(last, place.col)
+    end
+  end
+  for id in pairs(state.cells) do
+    if not cells[id] then
+      last = last + 1
+      cells[id] = { col = last, row = 1 }
+    end
+  end
+  state.cells, state.at = cells, cells[at] and at or state.at
+  close_up(state)
+  lay_out_again()
+end
+
 -- Two workspaces trade numbers.
 function M.trade(a, b)
   workspaces[a], workspaces[b] = workspaces[b], workspaces[a]

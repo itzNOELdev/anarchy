@@ -264,12 +264,13 @@ local function take_remembered(window)
 end
 
 -- The desk where it was as the session began. With its windows back from the last one,
--- that is what was looked at then.
-function M.look_back(id)
+-- that is what was looked at then. Or where it was at another time, as `x` and `y`.
+function M.look_back(id, x, y)
   local workspace, desk = hl.get_workspace(tostring(id)), session.desk(id)
-  if workspace and workspace.monitor and is_canvas(id) and (desk.x ~= 0 or desk.y ~= 0) then
+  x, y = desk.x - (x or 0), desk.y - (y or 0)
+  if workspace and workspace.monitor and is_canvas(id) and (x ~= 0 or y ~= 0) then
     local area = area_of(workspace.monitor)
-    rest_at(workspace, area.x + area.w / 2 + desk.x, area.y + area.h / 2 + desk.y)
+    rest_at(workspace, area.x + area.w / 2 + x, area.y + area.h / 2 + y)
   end
 end
 

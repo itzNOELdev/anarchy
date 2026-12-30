@@ -55,6 +55,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 | Hotkey | Function |
 | --- | --- |
 | `Super + W` or `Super + Q` | Close window |
+| `Super + Alt + W` | Reopen the window you closed last |
 | `Ctrl + Alt + Del` | Close all windows |
 | `Super + M` | Minimize window to the dock |
 | `Super + T` | Toggle window between tiling/floating, or snap it to a half and back on a floating workspace |

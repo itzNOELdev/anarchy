@@ -3,6 +3,10 @@
 # anarchy:subcommand=open [name] — Open the apps of a saved session, or of the last one, where they were
 # anarchy:subcommand=open --earlier <1-3> — Open the apps of one of the last few sessions, 1 being the last
 # anarchy:subcommand=save [name] — Save what is open now under a name, asking for one without it
+# anarchy:subcommand=save --workspace [name] — Save only the workspace you are on, which opens on an empty one
+# anarchy:subcommand=switch <name> — Close what is open, and open a saved session instead
+# anarchy:subcommand=follow <name> [on|off] — Whether a saved session keeps up with what you change while it is in use
+# anarchy:subcommand=reopen — Open the window you closed last again, where it was
 # anarchy:subcommand=list [--earlier] [--json] — List the saved sessions, or the last few
 # anarchy:subcommand=remove <name> — Remove a saved session
 # anarchy:subcommand=pick [name | --last] — Which session opens at login: a saved one, or the last
@@ -71,6 +75,12 @@ HOWS = ("open", "quiet", "never")
 # There while whole commands are kept and run again, which is for the user to turn on.
 REPLAY = f"{CHOICE}-commands"
 DARING = "daredevil"
+# Which saved session is in use, and by which Hyprland, as this can outlive one.
+IN_USE = f"{RUNTIME}/anarchy-session-in-use"
+# The window that was closed last, on its way back.
+REOPENED = f"{RUNTIME}/anarchy-session-reopened"
+# How long apps have to ask about unsaved work before another session is given up on.
+CLOSING_S = float(os.environ.get("ANARCHY_SESSION_CLOSING_S") or 60)
 # When a daredevil last logged in, and how soon a session can't have been meant to end.
 DARED = f"{DIR}/dared"
 TOO_SOON_S = 120
@@ -1429,11 +1439,15 @@ def write_now() -> None:
     tell_hyprland("require('default.hypr.session').write()")
 
 
+def open_now() -> list[dict[str, str]]:
+    write_now()
+    return windows_of(read_session(f"{DIR}/now"))
+
+
 def leave_running(starts: list[App]) -> list[App | None]:
     """In the middle of a session, an app that is open gets another window if it can have
     one, and is left alone if it can't."""
-    write_now()
-    running = {app.id for app in map(App, windows_of(read_session(f"{DIR}/now")))}
+    running = {app.id for app in map(App, open_now())}
     out: list[App | None] = []
     for app in starts:
         app.new_window = app.new_window or app.id in running
@@ -1457,16 +1471,175 @@ def hold_opening(at_login: bool) -> int:
     return lock
 
 
-def open_session(path: str, only: list[str] | None = None, commands: list[str] | None = None) -> None:
+def about(lines: list[tuple[str, dict[str, str]]]) -> dict[str, str]:
+    return next((fields for kind, fields in lines if kind == "session"), {})
+
+
+def hyprland(what: str) -> Any:
+    try:
+        return json.loads(subprocess.run(["hyprctl", "-j", what], capture_output=True, text=True, timeout=5).stdout)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def on_an_empty_one(lines: list[tuple[str, dict[str, str]]]) -> list[tuple[str, dict[str, str]]]:
+    """A workspace that was saved by itself, moved to one that has nothing on it."""
+    now, all_of_them = hyprland("activeworkspace") or {}, hyprland("workspaces") or []
+    full = {workspace["id"] for workspace in all_of_them if workspace["windows"]}
+    active = now.get("id", 1)
+    # Every monitor has ten of its own.
+    first = (active - 1) // 10 * 10 + 1 if active > 0 else 1
+    there = next((number for number in [active, *range(first, first + 10)] if number > 0 and number not in full), 0)
+    if not there:
+        subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.noRoom")])
+        sys.exit(1)
+    tell_hyprland(f'hl.dispatch(hl.dsp.focus({{ workspace = "{there}" }}))')
+    mode = about(lines).get("mode", "")
+    if re.fullmatch(r"[a-z]+", mode):
+        subprocess.run(["anarchy-hyprland-workspace-layout-toggle", mode], capture_output=True)
+    out = []
+    for kind, fields in lines:
+        if "workspace" in fields:
+            fields = {**fields, "workspace": str(there)}
+        if kind in ("window", "monitor"):
+            fields["monitor" if kind == "window" else "name"] = now.get("monitor", "")
+        if kind == "monitor":
+            fields["focused"] = "1"
+        out.append((kind, fields))
+    return out
+
+
+def saved_name(path: str) -> str:
+    return os.path.basename(path) if os.path.dirname(path) == SAVED else ""
+
+
+def in_use(name: str | None = None) -> str:
+    """The saved session that is open, if one is and it is a whole one."""
+    of = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+    if name is not None:
+        put(IN_USE, f"{of}\t{name}\n")
+        return name
+    was, _, kept = first_line(IN_USE).rstrip("\n").partition("\t")
+    return kept if was == of and is_name(kept) and os.path.isfile(f"{SAVED}/{kept}") else ""
+
+
+def keep_up(lines: list[tuple[str, dict[str, str]]]) -> None:
+    """A saved session that follows what is open. Having closed everything is not a session."""
+    name = in_use()
+    was = read_session(f"{SAVED}/{name}") if name else []
+    lines = without_private(lines)
+    if about(was).get("follows") and windows_of(lines):
+        lines = [(kind, {**fields, "kept": "1", "follows": "1"} if kind == "session" else fields) for kind, fields in lines]
+        if lines != was:
+            write_session(f"{SAVED}/{name}", lines, synced=True)
+            renew_last()
+
+
+def minds_quitting(pid: int) -> bool:
+    """It has something to do as it is told to quit. Anything else would just be gone, with
+    its unsaved work."""
+    try:
+        with open(f"/proc/{pid}/status", encoding="utf-8") as f:
+            caught = next(line for line in f if line.startswith("SigCgt:"))
+        return bool(int(caught.split()[1], 16) >> signal.SIGTERM - 1 & 1)
+    except (OSError, StopIteration, ValueError):
+        return False
+
+
+def switch_to(name: str) -> None:
+    """Nothing opens until everything that was open has closed, and what asks about unsaved
+    work gets its answer first."""
+    path = session_path(name)
+    if not os.path.isfile(path):
+        fail(f"there is no session called {name!r}")
+    os.close(hold_opening(False))
+    # The terminal it was typed in closes too.
+    if os.fork():
+        os._exit(0)
+    os.setsid()
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    lines = read_session(f"{DIR}/now") if open_now() else []
+    note(lines)
+    keep_up(lines)
+    put(IN_USE, "")
+    if windows_of(lines) and saving() == "automatic":
+        for number in (2, 1):
+            if os.path.exists(f"{DIR}/{number}"):
+                os.replace(f"{DIR}/{number}", f"{DIR}/{number + 1}")
+        write_session(f"{DIR}/1", without_private(lines))
+    tell_hyprland("require('default.hypr.session').switching(true)")
+    try:
+        # Browsers and editors write down their windows as they are told to quit.
+        quitting = {int(app.window["pid"]) for app in map(App, windows_of(lines)) if app.once and app.window.get("pid", "").isdigit()}
+        # Once each: a second time makes Chromium drop everything.
+        quitting = {pid for pid in quitting if minds_quitting(pid)}
+        for pid in quitting:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
+        for client in hyprland("clients") or []:
+            if client["pid"] not in quitting:
+                tell_hyprland(f'hl.dispatch(hl.dsp.window.close({{ window = "address:{client["address"]}" }}))')
+        until = time.monotonic() + CLOSING_S
+        while (clients := hyprland("clients")) != [] and time.monotonic() < until:
+            time.sleep(0.2)
+        write_now()
+    finally:
+        tell_hyprland("require('default.hypr.session').switching(false)")
+    if clients is None:
+        return
+    if clients:
+        there = {client["address"] for client in clients}
+        names = ", ".join(dict.fromkeys(App(window).name for window in windows_of(lines) if window.get("address") in there)) or clients[0]["class"]
+        subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.notClosed", names), say("anarchy-i18n session.notClosedHint", name),
+                        "--action", say("anarchy-i18n session.openAnyway"), "anarchy-session", "open", name])
+        return
+    open_session(path)
+
+
+def reopen() -> None:
+    """The window that was closed last, among the ones it was beside."""
+    while True:
+        tell_hyprland(f"require('default.hypr.session').reopen({json.dumps(REOPENED)})")
+        lines = read_session(REOPENED)
+        if not windows_of(lines):
+            subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.nothingClosed")])
+            return
+        if make_plan([(kind, dict(fields)) for kind, fields in lines]):
+            break
+    closed = windows_of(lines)[0]
+    closed.update(order="0", reopened="1")
+    if closed.get("monitor") in {monitor["name"] for monitor in hyprland("monitors") or []} and not closed["workspace"].startswith("special:"):
+        lines.append(("monitor", {"name": closed["monitor"], "workspace": closed["workspace"], "focused": "1"}))
+    write_session(REOPENED, lines)
+    open_session(REOPENED)
+
+
+def open_session(path: str, only: list[str] | None = None, commands: list[str] | None = None, without: set[int] | None = None) -> None:
     lock = hold_opening(commands is not None)
     lines = read_session(path)
+    if about(lines).get("only"):
+        lines = on_an_empty_one(lines)
+    elif saved_name(path) and (commands is not None or only is None and not open_now()):
+        in_use(saved_name(path))
     starts: list[App | None] = list(make_plan(lines))
-    if commands is None and only is None:
+    for number in without or ():
+        if 0 < number <= len(starts):
+            starts[number - 1] = None
+    lines = [(kind, fields) for kind, fields in lines if not (without and kind == "window" and fields.get("launch", "").isdigit() and int(fields["launch"]) in without)]
+    if path == REOPENED:
+        for app in starts:
+            running = app and app.id in {other.id for other in map(App, open_now())}
+            if app:
+                app.new_window = bool(running)
+    elif commands is None and only is None:
         starts = leave_running(starts)
     others = at_login(lines, starts, commands) if commands is not None else set()
     if only is not None:
         starts = [app if app and app.window.get("address") in only else None for app in starts]
     wanted = {str(number) for number, app in enumerate(starts, 1) if app}
+    beside = [("window", {**fields, "here": fields.get("address", "")}) for kind, fields in lines if kind == "beside"] if path == REOPENED else []
     lines = [(kind, fields) for kind, fields in lines if kind in ("monitor", "desk") or kind == "window" and fields.get("launch") in wanted]
     if not wanted:
         if commands is None and only is None:
@@ -1475,7 +1648,7 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
 
     finished = threading.Event()
     signal.signal(signal.SIGUSR1, lambda *_: finished.set())
-    write_plan(path, lines)
+    write_plan(path, lines + beside)
     tell_hyprland("o.session.expect()")
 
     gone: dict[int, App] = {}
@@ -1573,10 +1746,24 @@ def session_path(name: str) -> str:
 
 
 def is_ours(path: str) -> bool:
-    return os.path.realpath(path).startswith(os.path.realpath(DIR) + "/")
+    return path == REOPENED or os.path.realpath(path).startswith(os.path.realpath(DIR) + "/")
 
 
-def keep(path: str) -> list[int]:
+def follow(name: str, on: bool) -> None:
+    path = session_path(name)
+    lines, info = read_session(path), os.stat(path)
+    if not about(lines):
+        lines.insert(0, ("session", {}))
+    if about(lines).get("only"):
+        fail("a workspace saved by itself can't follow")
+    about(lines).pop("follows", None)
+    if on:
+        about(lines)["follows"] = "1"
+    write_session(path, lines)
+    os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+
+
+def keep(path: str, workspace: str = "") -> list[int]:
     """What is open, with what only its running apps can tell. Answers with the apps that
     write their own windows down as they are told to quit."""
     lines = read_session(f"{DIR}/now")
@@ -1584,6 +1771,14 @@ def keep(path: str) -> list[int]:
     for kind, fields in lines:
         if kind == "session":
             fields["kept"] = "1"
+    if workspace:
+        mode = subprocess.run(["anarchy-hyprland-workspace-layout-current"], capture_output=True, text=True).stdout.strip()
+        lines = [(kind, {**fields, "only": workspace, "mode": mode} if kind == "session" else fields)
+                 for kind, fields in lines if kind == "session" or fields.get("workspace") == workspace and kind != "waiting"]
+        if not windows_of(lines):
+            fail("there is nothing on this workspace")
+    if path == f"{DIR}/now":
+        keep_up(lines)
     if path != f"{DIR}/now" or saving() == "automatic":
         write_session(path, without_private(lines))
     else:
@@ -1600,6 +1795,9 @@ def look() -> None:
     lines = read_session(f"{DIR}/now")
     told = [dict(window) for window in windows_of(lines)]
     note(lines)
+    keep_up(lines)
+    if saving() != "automatic":
+        return
     rules = read_rules()
     seen = [(kind, {"id": fields.get("id", "")}) for kind, fields in lines if kind == "session"]
     for before, window in zip(told, windows_of(lines)):
@@ -1651,7 +1849,8 @@ def list_sessions(folder: str) -> list[dict[str, object]]:
         if not path.endswith(".new"):
             windows = windows_of(read_session(path))
             apps = {app.id: app for app in map(App, windows)}
-            out.append({"name": os.path.basename(path), "login": path == at_login_path() or saving() == "manual" and not picked() and path == newest_saved(), "saved": int(os.path.getmtime(path)),
+            out.append({"name": os.path.basename(path), "follows": bool(about(read_session(path)).get("follows")), "only": bool(about(read_session(path)).get("only")),
+                        "login": path == at_login_path() or saving() == "manual" and not picked() and path == newest_saved(), "saved": int(os.path.getmtime(path)),
                         "workspaces": len({window.get("workspace") for window in windows}),
                         "apps": [{"name": app.name, "icon": app.icon} for app in apps.values()]})
     return out
@@ -1689,7 +1888,9 @@ def main(argv: list[str]) -> None:
         if args[:1] == ["--login"]:
             fresh = args[1:2] == ["--fresh"]
             watch_for_loops()
-            open_session("" if fresh else at_login_path(), commands=args[2 if fresh else 1 :])
+            rest = args[2 if fresh else 1 :]
+            left = {int(number) for number in rest.pop(0)[10:].split(",") if number.isdigit()} if rest and rest[0].startswith("--without=") else set()
+            open_session("" if fresh else at_login_path(), commands=rest, without=left)
         elif args[:1] == ["--earlier"]:
             if args[1:] not in (["1"], ["2"], ["3"]) or not os.path.isfile(f"{DIR}/{args[1]}"):
                 fail("there is no such earlier session")
@@ -1726,14 +1927,34 @@ def main(argv: list[str]) -> None:
                     if os.path.exists(path):
                         os.remove(path)
             renew_last()
-    elif command == "save" and len(args) < 2:
+    elif command == "save" and len([arg for arg in args if arg != "--workspace"]) < 2:
+        workspace = (hyprland("activeworkspace") or {}).get("id", 0) if "--workspace" in args else 0
+        args = [arg for arg in args if arg != "--workspace"]
         name = args[0] if args else ask_name()
         path = session_path(name)
+        follows = about(read_session(path)).get("follows")
         write_now()
-        keep(path)
+        if workspace:
+            keep(path, str(workspace))
+        else:
+            keep(path)
+            in_use(name)
+            if follows:
+                follow(name, True)
         renew_last()
         if not args:
             subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.saved", name), say("anarchy-i18n session.savedHint")])
+    elif command == "switch" and len(args) == 1:
+        switch_to(args[0])
+    elif command == "reopen" and not args:
+        reopen()
+    elif command == "follow" and args and (len(args) == 1 or args[1:] in (["on"], ["off"])):
+        if not os.path.isfile(session_path(args[0])):
+            fail(f"there is no session called {args[0]!r}")
+        if len(args) == 1:
+            print("on" if about(read_session(session_path(args[0]))).get("follows") else "off")
+        else:
+            follow(args[0], args[1] == "on")
     elif command == "keep":
         for pid in keep(f"{DIR}/now"):
             print(pid)
@@ -1801,7 +2022,7 @@ def main(argv: list[str]) -> None:
         apps = list_apps()
         print(json.dumps(apps) if "--json" in args else "\n".join(f"{a['id']}\t{a['how'] if a['reopens'] else '-'}\t{a['name']}" for a in apps))
     else:
-        fail("usage: anarchy session open [name] | save [name] | list | remove <name> | pick [name|--last] | fresh [on|off] | commands [on|daredevil|off] | forget | saving [automatic|manual|off] | login [always|ask|offer|never] | app <app> [open|quiet|never] | apps")
+        fail("usage: anarchy session open [name] | save [--workspace] [name] | switch <name> | follow <name> [on|off] | reopen | list | remove <name> | pick [name|--last] | fresh [on|off] | commands [on|daredevil|off] | forget | saving [automatic|manual|off] | login [always|ask|offer|never] | app <app> [open|quiet|never] | apps")
 
 
 if __name__ == "__main__":

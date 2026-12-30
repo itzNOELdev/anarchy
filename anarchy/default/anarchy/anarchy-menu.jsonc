@@ -51,6 +51,9 @@
   "system.shutdown": {"icon":"","label":"Shutdown","searchTerms":["power-off"],"action":"anarchy-system shutdown"},
   "system.sessions": {"icon":"󰖲","label":"Sessions","searchTerms":["session","restore","reopen","windows","apps"],"provider":"sessions"},
   "system.sessions.save": {"icon":"󰆓","label":"Save This Session","searchTerms":["keep"],"description":"Which apps are open, and where","action":"anarchy-session save"},
+  "system.sessions.workspace": {"icon":"󰆓","label":"Save This Workspace","searchTerms":["keep"],"description":"Only what is on it. It opens again on an empty one","action":"anarchy-session save --workspace"},
+  "system.sessions.reopen": {"icon":"󰕌","label":"Reopen Closed Window","searchTerms":["undo","restore"],"action":"anarchy-session reopen"},
+  "system.sessions.switch": {"icon":"󰁪","label":"Switch To","searchTerms":["session","change"],"provider":"sessions-switch"},
 
   // Learn
   "learn.keybindings": {"icon":"","label":"Keybindings","searchTerms":["shortcuts","hotkeys"],"action":"anarchy-shell shell summon anarchy.menu '{\"mode\":\"keybindings\"}'"},

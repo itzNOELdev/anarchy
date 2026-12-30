@@ -37,6 +37,13 @@ local REPLAY = paths.config_home .. "/anarchy/defaults/session-commands"
 -- written down either way, for layouts as the config is loaded again.
 local SAVING = paths.config_home .. "/anarchy/defaults/session-saving"
 
+-- The saved session that is in use, and may have to keep up.
+local RUNTIME = os.getenv("XDG_RUNTIME_DIR") or "/tmp"
+local IN_USE = RUNTIME .. "/anarchy-session-in-use"
+-- What was closed lately, newest last, for having it back. Gone with the session.
+local CLOSED = RUNTIME .. "/anarchy-session-closed"
+local CLOSED_KEPT = 10
+
 local session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 local describers = {}
 -- When each window was opened, and then the last times it was gone to: the tabs of a
@@ -58,6 +65,12 @@ local reopening, tries = false, 0
 -- By workspace: how far the desk of a Canvas has moved.
 local desks = {}
 local loaded, pending = false, false
+-- By address: each window as it was last written down.
+local latest = {}
+-- A window of `closed` is its lines: itself, and then what it shared its workspace with.
+local closed = {}
+-- Whether everything is being closed for another session.
+local switching = false
 -- While logging out closes every window, what was saved stays as it is.
 local leaving, staying = false, false
 local written
@@ -159,7 +172,11 @@ local looking, look_due = false, false
 
 local function look()
   if M.saving() ~= "automatic" then
-    return
+    local used = io.open(IN_USE, "r")
+    if not used then
+      return
+    end
+    used:close()
   end
   if looking then
     look_due = true
@@ -182,7 +199,7 @@ end
 
 -- A session that was not ended in order has its windows, and beside them what was last
 -- seen in each.
-local function with_inside(text)
+local function seen_inside()
   local file = io.open(INSIDE, "r")
   local seen, of = {}, nil
   for line in (file and file:read(M.LARGEST) or ""):gmatch("[^\n]+") do
@@ -196,6 +213,11 @@ local function with_inside(text)
   if file then
     file:close()
   end
+  return seen, of
+end
+
+local function with_inside(text)
+  local seen, of = seen_inside()
   local lines = {}
   for line in text:gmatch("[^\n]+") do
     local kind, fields = fields_of(#line <= LONGEST and line or "")
@@ -218,6 +240,18 @@ local function load()
     return
   end
   loaded = true
+  local shut = io.open(CLOSED, "r")
+  for line in (shut and shut:read(M.LARGEST) or ""):gmatch("[^\n]+") do
+    local kind, fields = fields_of(line)
+    if kind == "window" and fields.of == session then
+      table.insert(closed, line)
+    elseif kind == "beside" and #closed > 0 then
+      closed[#closed] = closed[#closed] .. "\n" .. line
+    end
+  end
+  if shut then
+    shut:close()
+  end
   local file = session ~= "" and io.open(FILE, "r")
   if not file then
     return
@@ -458,8 +492,10 @@ local function write()
     return a.address < b.address
   end)
   local all, alive = {}, {}
+  latest = {}
   for order, window in ipairs(windows) do
-    table.insert(all, fields_for(window, order))
+    latest[window.address] = fields_for(window, order)
+    table.insert(all, latest[window.address])
     alive[window.pid or 0] = started[window.pid]
   end
   started = alive
@@ -467,6 +503,54 @@ local function write()
 end
 
 M.write = write
+
+-- The user, or its app, closed it. A dialog goes while its app stays.
+local function remember(window)
+  local fields = latest[window.address]
+  latest[window.address] = nil
+  if not fields or leaving or reopening or switching then
+    return
+  end
+  for _, other in ipairs(fields.floating and hl.get_windows() or {}) do
+    if other.pid == window.pid and other.address ~= window.address then
+      return
+    end
+  end
+  local seen = seen_inside()
+  local inside = seen[fields.address]
+  inside = inside and inside.pid == tostring(fields.pid) and inside
+  if inside and inside.private then
+    return
+  end
+  fields.of = session
+  local desk = fields.on == "canvas" and desks[fields.workspace]
+  if desk then
+    fields.desk_x, fields.desk_y = desk.x, desk.y
+  end
+  local lines = { line_of("window", fields) .. (inside and inside.rest or "") }
+  for _, other in pairs(latest) do
+    if other.workspace == fields.workspace and other.monitor == fields.monitor and not other.floating and not other.fullscreen then
+      table.insert(lines, line_of("beside", other))
+    end
+  end
+  table.insert(closed, table.concat(lines, "\n"))
+  if #closed > CLOSED_KEPT then
+    table.remove(closed, 1)
+  end
+  put(CLOSED, table.concat(closed, "\n") .. "\n")
+end
+
+-- Takes the window that was closed last off the list, for anarchy-session to open.
+function M.reopen(path)
+  load()
+  local last = table.remove(closed)
+  put(CLOSED, table.concat(closed, "\n") .. "\n")
+  return put(path, last and last .. "\n" or "")
+end
+
+function M.switching(on)
+  switching = on
+end
 
 -- Something may have moved.
 function M.changed()
@@ -628,6 +712,8 @@ function M.set_up()
     M.changed()
   end)
   hl.on("window.close", function(window)
+    load()
+    remember(window)
     claims[window.address], uses[window.address] = nil, nil
   end)
   for _, event in ipairs({ "window.close", "window.active", "window.fullscreen", "window.pin", "window.move_to_workspace" }) do

@@ -26,6 +26,11 @@ Item {
     for (var app of apps) if (app.state === "waiting") return app
     return null
   }
+  // While it asks: the ones that are not left out, and the one the keys or the pointer
+  // are on.
+  readonly property int wanted: apps.filter(function(app) { return !app.left }).length
+  property int hovered: -1
+  readonly property int at: !asking ? -1 : hovered >= 0 ? hovered : (session.at || 0) - 1
   // One app holds up the rest.
   readonly property bool slow: !!intro && intro.sessionSlow
   readonly property color text: Commons.Color.splashForeground
@@ -89,9 +94,24 @@ Item {
     matcher: root.appLibrary ? root.appLibrary.iconMatcher : null
     matched: attempt > 0 && !!root.appLibrary && root.appLibrary.iconMatchable(source)
     onStatusChanged: if (status === Image.Error && attempt < places.length - 1) attempt += 1
-    opacity: status !== Image.Ready ? 0 : lit ? (modelData.state === "failed" ? 0.4 : 1) : modelData === root.current ? 0.6 : 0.22
+    opacity: status !== Image.Ready ? 0 : root.asking && modelData.left ? 0.22 : lit ? (modelData.state === "failed" ? 0.4 : 1) : modelData === root.current ? 0.6 : 0.22
     Behavior on opacity {
       NumberAnimation { duration: Style.duration(250); easing.type: Easing.OutCubic }
+    }
+  }
+
+  // Which app the pointer or the keys are on.
+  component Around: Rectangle {
+    property bool on: false
+    anchors.fill: parent
+    anchors.margins: -Style.space(8)
+    radius: Style.cornerRadius
+    color: "transparent"
+    border.color: root.text
+    border.width: 1
+    opacity: on ? 0.7 : 0
+    Behavior on opacity {
+      NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
     }
   }
 
@@ -117,9 +137,25 @@ Item {
       Repeater {
         // By place, so that an app getting ready lights its icon and nothing else.
         model: root.apps.length
-        AppMark {
+        Item {
+          id: place
           required property int index
-          modelData: root.apps[index] || ({})
+          readonly property var app: root.apps[index] || ({})
+          width: Style.space(44)
+          height: width
+          AppMark {
+            modelData: place.app
+          }
+          Around { on: root.at === place.index }
+          MouseArea {
+            anchors.fill: parent
+            anchors.margins: -Style.space(11)
+            hoverEnabled: true
+            enabled: root.asking && root.shown
+            cursorShape: Qt.PointingHandCursor
+            onContainsMouseChanged: if (containsMouse) root.hovered = place.index; else if (root.hovered === place.index) root.hovered = -1
+            onClicked: root.tell("o.session.pick(" + (place.app.launch || 0) + ")")
+          }
         }
       }
     }
@@ -174,12 +210,15 @@ Item {
       color: root.dim
       font.pixelSize: Style.font.body
       text: {
+        // The room is kept, so nothing moves as the pointer goes over the icons.
+        var app = root.apps[root.at]
+        if (app) return (app.left ? I18n.t("startup.staysClosed") : I18n.t("startup.opens")).arg(app.name)
         if (!root.session || !root.session.saved) return ""
         var saved = new Date(root.session.saved * 1000), now = new Date()
         var time = saved.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
         var when = saved.toDateString() === now.toDateString() ? I18n.t("startup.today").arg(time)
           : I18n.t("startup.day").arg(saved.toLocaleDateString(Qt.locale(), now - saved < 6 * 86400000 ? "dddd" : "d MMMM")).arg(time)
-        return I18n.t("startup.from").arg(I18n.tn("startup.apps", root.apps.length).arg(root.apps.length)).arg(I18n.tn("startup.workspaces", root.session.workspaces).arg(root.session.workspaces)).arg(when)
+        return I18n.t("startup.from").arg(I18n.tn("startup.apps", root.wanted).arg(root.wanted)).arg(I18n.tn("startup.workspaces", root.session.workspaces).arg(root.session.workspaces)).arg(when)
       }
     }
 
@@ -242,6 +281,10 @@ Item {
       Item { visible: root.asking; width: Style.space(16); height: 1 }
       KeyCap { text: root.asking ? I18n.t("startup.escape") : I18n.t("startup.enter"); tone: skip.tone }
       Between { text: root.asking ? I18n.t("startup.fresh") : I18n.t("startup.skip") }
+      Item { visible: root.asking; width: Style.space(16); height: 1 }
+      KeyCap { visible: root.asking; text: "\u2190 \u2192"; tone: skip.tone }
+      KeyCap { visible: root.asking; text: I18n.t("startup.space"); tone: skip.tone }
+      Between { visible: root.asking; text: I18n.t("startup.leaveOut") }
     }
 
     MouseArea {
