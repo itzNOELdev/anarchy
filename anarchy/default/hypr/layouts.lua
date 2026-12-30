@@ -622,7 +622,6 @@ end, "o.layouts.toggle_floating")
 -- Logging out closes every window, which is not putting them away: what is open is
 -- there again afterwards.
 function M.leave()
-  atlas.leave()
   session.leave()
 end
 

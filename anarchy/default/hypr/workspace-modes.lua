@@ -22,6 +22,7 @@ require("default.hypr.helpers")
 local canvas = require("default.hypr.canvas")
 local layouts = require("default.hypr.layouts")
 local paths = require("default.hypr.paths")
+local session = require("default.hypr.session")
 local snap = require("default.hypr.snap")
 local tiling = require("default.hypr.tiling")
 
@@ -646,6 +647,7 @@ function o.workspace_trades(old, new)
     if watching then
       arrange(hl.get_workspace_windows(new))
     end
+    session.write()
     hl.dispatch(hl.dsp.exec_cmd("anarchy-shell -q anarchy.workspaces refresh; anarchy-shell -q anarchy.dock refresh"))
   end
 end

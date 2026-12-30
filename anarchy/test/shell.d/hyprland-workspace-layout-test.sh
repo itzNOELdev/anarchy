@@ -669,23 +669,28 @@ local before = { a = "1,1", b = "2,1", c = "3,1", d = "2,2", e = "4,3", f = "1,3
 
 math.randomseed(2)
 for _ = 1, 200 do
-  local state, classes, names, ids = atlas.new_state(), {}, {}, {}
+  local state, waiting, names, ids = atlas.new_state(), {}, {}, {}
   for name, place in pairs(before) do
     local col, row = place:match("(%d),(%d)")
-    table.insert(state.waiting, { class = name, col = tonumber(col), row = tonumber(row), col_share = tonumber(col) / 10 })
+    table.insert(waiting, { id = "w" .. name, col = tonumber(col), row = tonumber(row), col_share = tonumber(col) / 10 })
     table.insert(names, math.random(#names + 1), name)
   end
   for _, name in ipairs(names) do
     table.insert(ids, "w" .. name)
-    classes["w" .. name] = name
-    atlas.sync(state, ids, ids[1], nil, classes)
+    atlas.sync(state, ids, ids[1], nil, function(id, fits)
+      for index, place in ipairs(waiting) do
+        if place.id == id and fits(place) then
+          return table.remove(waiting, index)
+        end
+      end
+    end)
   end
   for name, place in pairs(before) do
     local cell = state.cells["w" .. name]
     assert(cell.col .. "," .. cell.row == place, name .. " came back to " .. cell.col .. "," .. cell.row)
     assert(state.col[cell.col] == cell.col / 10, "a column lost its width")
   end
-  assert(#state.waiting == 0, "a place is still kept for a window that is back")
+  assert(#waiting == 0, "a place is still kept for a window that is back")
 end
 LUA
 pass "atlas puts apps back where they were, in whatever order they open"
@@ -825,6 +830,9 @@ assert(session.take("canvas", 4, window("paint", 4, 0)).x == "-40", "a place did
 windows = { window("web", 1, 1), window("term", 3, 0) }
 handlers["window.open"]()
 run_timers()
+assert(start().here()[1].address == "0xterm", "loading the config again lost track of the windows")
+session = start()
+run_timers()
 session.leave()
 windows = { window("save changes?", 1, 0) }
 handlers["window.open"]()
@@ -832,7 +840,7 @@ local release = table.remove(timers, 1)
 handlers["window.close"]()
 run_timers()
 local text = read(FILE)
-assert(text:find("class=term.*\nwindow\tclass=web") and text:find("waiting\t[^\n]*class=notes"), "logging out forgot what was open:\n" .. text)
+assert(text:find("class=term.*\nwindow[^\n]*class=web") and text:find("waiting\t[^\n]*class=notes"), "logging out forgot what was open:\n" .. text)
 -- Still here a while later, it goes on as before.
 release()
 assert(not read(FILE):find("class=web", 1, true), "nothing is saved after logging out came to nothing")

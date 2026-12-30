@@ -23,6 +23,8 @@ local session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 local describers = {}
 -- What layouts are waiting for, from earlier sessions.
 local waiting = {}
+-- What was open before the config was loaded again.
+local here = {}
 -- By workspace: how far the desk of a Canvas has moved.
 local desks = {}
 local loaded, pending = false, false
@@ -105,6 +107,8 @@ local function load()
       same = fields.id == session
     elseif kind == "desk" and same then
       desks[fields.workspace] = { x = tonumber(fields.x) or 0, y = tonumber(fields.y) or 0 }
+    elseif kind == "window" and same then
+      table.insert(here, fields)
     elseif kind == "waiting" or kind == "window" and not same then
       fields.age = (tonumber(fields.age) or 0) + (same and 0 or 1)
       if fields.on and fields.workspace and fields.class and fields.age <= LOGINS then
@@ -140,6 +144,7 @@ local function fields_for(window, order)
   local monitor, group = window.monitor, window.group
   local fields = {
     workspace = id_of(window.workspace),
+    address = window.address,
     class = M.class_of(window),
     order = order,
     x = window.at.x - (monitor and monitor.x or 0),
@@ -204,6 +209,8 @@ local function write()
   save(all)
 end
 
+M.write = write
+
 -- Something may have moved.
 function M.changed()
   if not pending then
@@ -235,6 +242,12 @@ function M.take(on, workspace, window, fits)
       return fields
     end
   end
+end
+
+-- The windows of this session as they were before the config was loaded again.
+function M.here()
+  load()
+  return here
 end
 
 -- How far the desk of a workspace has moved since the session began.
