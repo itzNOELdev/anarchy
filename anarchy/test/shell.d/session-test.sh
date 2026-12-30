@@ -327,3 +327,55 @@ missing=$(
 )
 [[ -z $missing ]] || fail "every agent, browser and editor offered is known to sessions" "$missing"
 pass "every agent, browser and editor offered is known to sessions"
+
+# A terminal's tabs, and which of several windows of one Ghostty they are in.
+mkdir -p "$test_tmp/tabs/a b"
+printf '#!/bin/bash\n' | tee "$test_tmp/bin/btop" >"$test_tmp/bin/evil"
+chmod +x "$test_tmp/bin/btop" "$test_tmp/bin/evil"
+XDG_RUNTIME_DIR="$test_tmp/run" XDG_DATA_DIRS="$test_tmp/data" PATH="$test_tmp/bin:$PATH" HOME="$test_tmp/home" ANARCHY_PATH="$ROOT" XDG_CONFIG_HOME="$test_tmp/none" PYTHONDONTWRITEBYTECODE=1 \
+  python3 - "$ROOT/bin/anarchy-session" "$test_tmp" <<'PY' || fail "a terminal's tabs and splits come back"
+import importlib.machinery, importlib.util, json, os, sys
+
+loader = importlib.machinery.SourceFileLoader("session", sys.argv[1])
+session = importlib.util.module_from_spec(importlib.util.spec_from_loader("session", loader))
+loader.exec_module(session)
+folder = f"{sys.argv[2]}/tabs/a b"
+os.makedirs(f"{sys.argv[2]}/data/applications", exist_ok=True)
+for name, run in (("kitty", "kitty"), ("com.mitchellh.ghostty", "launch-ghostty")):
+    with open(f"{sys.argv[2]}/data/applications/{name}.desktop", "w") as f:
+        f.write(f"[Desktop Entry]\nType=Application\nName=T\nExec={run}\nCategories=TerminalEmulator;\nX-TerminalArgExec=-e\nX-TerminalArgDir=--working-directory=\n")
+
+
+def command(cls, tabs):
+    return session.App({"class": cls, "address": "0x1", "folder": folder, "tabs": tabs if isinstance(tabs, str) else json.dumps(tabs)}).command()
+
+
+tabs = [
+    {"layout": "splits", "splits": {"one": 1, "two": {"one": 2, "two": 3, "across": False, "share": 0.5}, "across": True, "share": 0.7},
+     "panes": [{"id": 1, "folder": folder}, {"id": 2, "folder": folder, "program": "btop"}, {"id": 3, "folder": folder, "program": "evil", "active": True}]},
+    {"layout": "fat\nlaunch evil", "active": True, "panes": [{"id": 4, "folder": folder + "\nlaunch evil"}]},
+]
+run = command("kitty", tabs)
+assert run[:2] == ["kitty", "--session"], run
+text = open(run[2]).read()
+assert "vsplit --bias=30 --var anarchy_pane=2" in text and "hsplit --bias=50 --var anarchy_pane=3" in text, text
+assert f"'--cwd={folder}'" in text and "btop" in text and text.endswith("focus_tab 1\n"), text
+assert "evil" not in text, "a program nobody knows, or one written into a name, would run: " + text
+assert os.stat(run[2]).st_mode & 0o77 == 0, "others can read it"
+
+run = command("com.mitchellh.ghostty", tabs)
+assert run[0] == "bash" and run[-1].count("+new-tab") == 1 and "evil" not in " ".join(run), run
+
+# Whatever is wrong with the tabs, the window comes back.
+for bad in ("{", "[]", "[1]", '[{"panes":1}]', '[{"panes":[1]}]', '[{"panes":[]}]', '[{"panes":[{"id":1}],"splits":{"one":8,"two":9}}]', "[" * 5000,
+            '[{"panes":[{"id":1}],"splits":' + '{"two":1,"one":' * 1000 + "1" + "}" * 1000 + "}]"):
+    for cls, start in (("kitty", "kitty"), ("com.mitchellh.ghostty", "launch-ghostty")):
+        run = command(cls, bad)
+        assert start in " ".join(run), (bad[:40], run)
+
+# A shell began as its window did, or in the one that was in use.
+session.started_at = {1: 100, 2: 200, 3: 150, 4: 260, 5: 300}.get
+windows = [{"uses": "100 250 "}, {"uses": "200 290"}]
+assert session.shells_by_window(windows, [1, 2, 3, 4, 5]) == [[1, 3, 4], [2, 5]], session.shells_by_window(windows, [1, 2, 3, 4, 5])
+PY
+pass "a terminal's tabs and splits come back"

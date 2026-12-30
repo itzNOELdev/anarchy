@@ -71,12 +71,16 @@ IN_TERMINAL = "terminal:"
 # An app that ends well without a window of its own may have asked one that runs
 # already for it. How long that window is waited for.
 HANDED_OVER_S = 15
+# Tells the shells that came back which window they came back with.
+MARK = "ANARCHY_SESSION_WINDOW"
 # What a conversation of an agent goes by.
 CHAT = r"[A-Za-z0-9][A-Za-z0-9_-]{0,255}"
 # The files of a browser are some hundred kilobytes.
 PLAIN_BYTES = 1 << 26
 # As session.lua reads them.
 LARGEST, LONGEST = 1 << 20, 1 << 14
+# How long a window of a Ghostty that has several to open is waited for before the next.
+TURN_S = 3
 # How long web apps wait for the first window of their browser.
 BROWSER_S = 10
 
@@ -421,6 +425,91 @@ def path_of(arg: str) -> str:
     return urllib.parse.unquote(arg.removeprefix("file://")) if arg.startswith("file://") else arg
 
 
+def shells_by_window(windows: list[dict[str, str]], shells: list[int]) -> list[list[int]]:
+    """Which windows of a terminal its shells are in, the first of each first. One began
+    as its window did, and any other in the window that was in use at the time."""
+    if len(windows) == 1:
+        return [shells]
+    # Those that came back with something in them say which window they are in, and one
+    # that has none of its own yet has not begun.
+    marks = {shell: next((e[len(MARK) + 1 :] for e in proc(shell, "environ").split("\0") if e.startswith(MARK + "=")), "") for shell in shells}
+    marked = {window["was"]: [shell for shell in shells if marks[shell] == window["was"]] for window in windows
+              if window.get("was") and (window.get("program") or window.get("agent") or window.get("tabs") or window["was"] in marks.values())}
+    if marked:
+        rest = [window for window in windows if window.get("was") not in marked]
+        others = iter(shells_by_window(rest, [shell for shell in shells if marks[shell] not in marked]) if rest else [])
+        return [marked[window["was"]] if window.get("was") in marked else next(others) for window in windows]
+    if len(shells) <= len(windows) or not all(window.get("uses") for window in windows):
+        return [[shell] for shell in shells[: len(windows)]] + [[] for _ in windows[len(shells) :]]
+    uses = [[int(at) for at in window["uses"].split() if at.isdigit()] for window in windows]
+    began = {shell: started_at(shell) for shell in shells}
+    out: list[list[int]] = [[] for _ in windows]
+    left = list(shells)
+    for mine, times in zip(out, uses):
+        first = min(left, key=lambda shell: abs(began[shell] - times[0]), default=0)
+        if first and abs(began[first] - times[0]) < 3:
+            mine.append(first)
+            left.remove(first)
+    for shell in left:
+        last = [max((at for at in times if at <= began[shell]), default=0) for times in uses]
+        out[last.index(max(last))].append(shell)
+    return [sorted(mine, key=lambda shell: began[shell]) for mine in out]
+
+
+def pane_of(shell: int) -> dict[str, str]:
+    pane: dict[str, str] = {}
+    note_terminal(pane, shell)
+    return {key: value for key, value in pane.items() if value}
+
+
+def note_tabs(window: dict[str, str], tabs: list[dict[str, Any]]) -> None:
+    told = json.dumps(tabs, separators=(",", ":"))
+    # A line that is too long is not read at all.
+    if len(encode(told)) < LONGEST // 2:
+        window["tabs"] = told
+
+
+def note_kitty(windows: list[dict[str, str]], pid: str) -> bool:
+    """Kitty tells of its tabs and panes itself, to those who may ask."""
+    environ = next((proc(shell, "environ") for shell in shells_in(pid)), "")
+    address = next((e[16:] for e in environ.split("\0") if e.startswith("KITTY_LISTEN_ON=")), "")
+    if not address:
+        return False
+    try:
+        told = subprocess.run(["kitten", "@", "--to", address, "ls"], capture_output=True, text=True, timeout=3)
+        places = json.loads(told.stdout)
+        if len(places) != len(windows):
+            return False
+        for window, place in zip(windows, sorted(places, key=lambda place: int(place["id"]))):
+            window.update(dict.fromkeys(("program", "agent", "conversation", "account", "tabs"), ""))
+            tabs = []
+            for tab in place["tabs"]:
+                panes = [{"id": pane["id"], **pane_of(int(pane["pid"])), **({"active": True} if pane.get("is_active") else {})} for pane in tab["windows"]]
+                groups = {str(group["id"]): group["windows"][0] for group in tab.get("groups") or [] if group["windows"]}
+                tabs.append({"layout": tab.get("layout", ""), "panes": panes, **({"active": True} if tab.get("is_active") else {}),
+                             "splits": named_splits((tab.get("layout_state") or {}).get("pairs"), groups)})
+            shown = next((tab for tab in tabs if tab.get("active")), tabs[0])
+            pane = next((pane for pane in shown["panes"] if pane.get("active")), shown["panes"][0])
+            window.update({key: str(value) for key, value in pane.items() if key not in ("id", "active")})
+            if len(tabs) > 1 or len(shown["panes"]) > 1:
+                note_tabs(window, tabs)
+        return True
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError):
+        return False
+
+
+def named_splits(node: Any, groups: dict[str, int]) -> Any:
+    """The splits of a tab by the panes in them, which kitty tells of by group."""
+    if isinstance(node, int):
+        return groups.get(str(node), node)
+    if not isinstance(node, dict):
+        return None
+    one, two = (named_splits(node.get(side), groups) for side in ("one", "two"))
+    if one is None or two is None:
+        return two if one is None else one
+    return {"one": one, "two": two, "across": node.get("horizontal", True), "share": node.get("bias", 0.5)}
+
+
 def note(lines: list[tuple[str, dict[str, str]]]) -> None:
     """Adds to each window what is only known while its app runs."""
     by_process: dict[str, list[dict[str, str]]] = {}
@@ -432,8 +521,14 @@ def note(lines: list[tuple[str, dict[str, str]]]) -> None:
         app = App(windows[0])
         if app.terminal:
             opened = sorted(windows, key=lambda window: int(window.get("born") or "0", 16))
-            for window, shell in zip(opened, shells_in(pid)):
-                note_terminal(window, shell)
+            if app.is_kitty and note_kitty(opened, pid):
+                continue
+            for window, shells in zip(opened, shells_by_window(opened, shells_in(pid))):
+                for shell in shells[:1]:
+                    window.update(dict.fromkeys(("program", "agent", "conversation", "account", "tabs"), ""))
+                    note_terminal(window, shell)
+                if len(shells) > 1:
+                    note_tabs(window, [{"panes": [pane_of(shell)]} for shell in shells])
         elif not app.browser and not app.editor:
             folder = link(pid, "cwd")
             argv = argv_of(proc(pid, "cmdline"))
@@ -696,6 +791,84 @@ class App:
             script += '; exec "${SHELL:-bash}"'
         return run if script == '"$@"' else ["bash", "-c", script, "_", *run]
 
+    @property
+    def is_kitty(self) -> bool:
+        return self.terminal and "kitty" in (self.entry.id if self.entry else "", os.path.basename(self.window.get("exe", "")))
+
+    @property
+    def is_ghostty(self) -> bool:
+        return self.terminal and bool(self.entry) and self.entry.id == "com.mitchellh.ghostty" and not self.named
+
+    def tabs(self) -> list[dict[str, Any]]:
+        """Every tab with its panes, each an App of its own as to what runs in it."""
+        try:
+            tabs = json.loads(self.window.get("tabs") or "[]")
+            for tab in tabs:
+                for pane in tab["panes"]:
+                    known = {key: str(pane[key]) for key in ("folder", "program", "agent", "conversation", "account") if key in pane}
+                    pane["app"] = App({"class": self.cls, "exe": self.window.get("exe", ""), **known})
+            return [tab for tab in tabs if tab["panes"]]
+        except (ValueError, TypeError, KeyError, AttributeError, RecursionError) as problem:
+            print(f"anarchy-session: tabs: {problem}", file=sys.stderr)
+            return []
+
+    def in_ghostty(self, tabs: list[dict[str, Any]]) -> list[str]:
+        """The first tab opens the others beside it, as only it knows which window it is in."""
+        others, mark = [], self.window.get("address", "")
+        for tab in tabs[1:]:
+            pane = tab["panes"][0]["app"]
+            # Ghostty gives a tab the folder of the one before, whatever it is told.
+            inside = pane.inside() or ["bash", "-c", 'exec "${SHELL:-bash}"']
+            there = ["env", f"{MARK}={mark}", "bash", "-c", 'cd -- "$1"; shift; exec "$@"', "_", pane.folder(), *inside]
+            others.append(f'ghostty +new-tab --surface-id="$GHOSTTY_SURFACE_ID" -e {shlex.join(there)} >/dev/null 2>&1')
+        first = tabs[0]["panes"][0]["app"]
+        run = first.inside()
+        script = "; ".join([f"export {MARK}={shlex.quote(mark)}", *others]) + "; " + (f"exec {shlex.join(run)}" if run else 'exec "${SHELL:-bash}"')
+        # Started with a command of its own it is a Ghostty of its own, which tabs can't be
+        # asked of, so the one that runs has to open it.
+        told = [f"--working-directory={first.folder()}", "-e", "bash", "-c", script]
+        return ["bash", "-c", f'ghostty +new-window "$@" || exec {shlex.join(self.plain())} "$@"', "_", *told]
+
+    def in_kitty(self, tabs: list[dict[str, Any]]) -> list[str]:
+        """Kitty has a file of its own for what it opens. How its splits are had back is after
+        asmyshlyaev177/omarchy-last-session (MIT, Copyright (c) 2026 Aleksandr Smyshliaev)."""
+        lines = []
+        for number, tab in enumerate(tabs):
+            lines += ["new_tab", *([f"layout {tab['layout']}"] if re.fullmatch(r"[a-z]+", str(tab.get("layout"))) else [])]
+            panes = {pane.get("id"): pane["app"] for pane in tab["panes"]}
+
+            def launch(pane: Any, *how: str) -> str:
+                app = panes.pop(pane)
+                # Kitty fills in what looks like a variable there.
+                folder = [f"--cwd={app.folder()}"] if "$" not in app.folder() else []
+                return shlex.join(["launch", *how, "--var", f"anarchy_pane={pane}", *folder, *app.inside()])
+
+            def first(node: Any) -> Any:
+                while isinstance(node, dict):
+                    node = node["one"]
+                return node
+
+            def split(node: Any) -> None:
+                if isinstance(node, dict):
+                    lines.append(f"focus_matching_window var:anarchy_pane={first(node['one'])}")
+                    share = max(5, min(95, round(100 * (1 - float(node.get("share", 0.5))))))
+                    lines.append(launch(first(node["two"]), "--location=" + ("vsplit" if node.get("across", True) else "hsplit"), f"--bias={share}"))
+                    split(node["one"])
+                    split(node["two"])
+
+            if isinstance(tab.get("splits"), dict):
+                lines.append(launch(first(tab["splits"])))
+                split(tab["splits"])
+            lines += [launch(pane) for pane in list(panes)]
+            lines += [f"focus_matching_window var:anarchy_pane={pane['id']}" for pane in tab["panes"] if pane.get("active")]
+        lines += [f"focus_tab {number}" for number, tab in enumerate(tabs) if tab.get("active")]
+        if any(len(line.splitlines()) != 1 for line in lines):
+            raise ValueError("a name with a line break in it")
+        path = f"{RUNTIME}/anarchy-kitty-{os.getpid()}-{self.window.get('address', '')[-16:]}.session"
+        with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        return [*self.plain(), "--session", path]
+
     def plain(self) -> list[str]:
         """The app and nothing more, for when what comes with it is what keeps it from
         opening."""
@@ -712,6 +885,15 @@ class App:
         if self.url or self.loose or not self.entry:
             return self.plain()
         if self.terminal:
+            # With tabs or without, the window comes back.
+            try:
+                tabs = self.tabs() if self.is_kitty or self.is_ghostty else []
+                if self.is_ghostty:
+                    return self.in_ghostty(tabs or [{"panes": [{"app": self}]}])
+                if tabs:
+                    return self.in_kitty(tabs)
+            except (ValueError, TypeError, KeyError, OSError, RecursionError) as problem:
+                print(f"anarchy-session: tabs: {problem}", file=sys.stderr)
             command = self.plain() + self.entry.option("TerminalArgDir", self.folder())
             run = self.inside()
             return command + ([self.entry.option("TerminalArgExec") or "-e", *run] if run else [])
@@ -730,7 +912,10 @@ class App:
         """The folder a browser keeps its profiles in."""
         own = f"{HOME}/.var/app/{self.entry.id}" if self.entry else ""
         if self.firefox:
-            return f"{own}/{self.firefox}" if own and os.path.isdir(f"{own}/{self.firefox}") else f"{HOME}/{self.firefox}"
+            # Newer ones keep to the folder for settings.
+            newer = self.firefox.removeprefix(".")
+            known = [*([f"{own}/{self.firefox}", f"{own}/config/{newer}"] if own else []), f"{HOME}/{self.firefox}", f"{CONFIG}/{newer}"]
+            return next((folder for folder in known if os.path.isfile(f"{folder}/profiles.ini")), known[0])
         return f"{own}/config/{self.chromium}" if own and os.path.isdir(own) else f"{CONFIG}/{self.chromium}"
 
     def prepare(self) -> None:
@@ -1038,7 +1223,7 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
 
     def watch(number: int, app: App, command: list[str]) -> None:
         hold(app)
-        process = start(number, app, command)
+        process = (in_turn if app.is_ghostty else start)(number, app, command)
         code = process.wait() if process else 1
         # What came with it may be what it could not start with.
         if code and command != app.plain() and tell_hyprland(f"assert(o.session.waits({number}))") == "ok":
@@ -1051,6 +1236,18 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
 
     # A web app started before its browser would start that without its windows.
     browsers = [number for number, app in enumerate(starts, 1) if app and app.chromium and number not in others]
+
+    shared = threading.Lock()
+
+    def in_turn(number: int, app: App, command: list[str]) -> subprocess.Popen[bytes] | None:
+        """One Ghostty opens all of these, so nothing tells their windows apart but the order."""
+        with shared:
+            tell_hyprland(f"o.session.turn({number})")
+            process = start(number, app, command)
+            until = time.monotonic() + TURN_S
+            while process and time.monotonic() < until and tell_hyprland(f"assert(o.session.waits({number}))") == "ok":
+                time.sleep(0.05)
+        return process
 
     def hold(app: App) -> None:
         until = time.monotonic() + BROWSER_S
@@ -1113,6 +1310,9 @@ def keep(path: str) -> list[int]:
     write their own windows down as they are told to quit."""
     lines = read_session(f"{DIR}/now")
     note(lines)
+    for kind, fields in lines:
+        if kind == "session":
+            fields["kept"] = "1"
     write_session(path, lines)
     apps = [App(window) for window in windows_of(lines)]
     return sorted({int(app.window["pid"]) for app in apps if app.once and app.window.get("pid", "").isdigit()})

@@ -207,6 +207,13 @@ local function launch_of(window)
   return text and text:match("ANARCHY_SESSION_LAUNCH=(%d+)")
 end
 
+-- The start whose window is next, of those that one process opens all the windows of.
+local turn
+
+function M.turn(launch)
+  turn = tostring(launch)
+end
+
 -- Several windows of one start are told apart by what they show.
 local function entry_for(window)
   local class, launch, shows = session.class_of(window), launch_of(window), session.mark(window.title)
@@ -220,7 +227,9 @@ local function entry_for(window)
         end
         started = started or entry
       end
-      if same then
+      if same and entry.launch == turn then
+        started = started or entry
+      elseif same then
         fallback = (not fallback or fallback.shows ~= shows and entry.shows == shows) and entry or fallback
       end
     end

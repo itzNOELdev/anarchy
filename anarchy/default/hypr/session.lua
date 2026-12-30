@@ -29,9 +29,15 @@ local LEAVING_MS = 10000
 -- power cut leaves nobody to ask: soon after something changed, and not all the time.
 local INSIDE = DIR .. "inside"
 local LOOK_MS, LOOK_AGAIN_MS = 5000, 60000
+-- What it finds out about a window.
+local INSIDES = { "folder", "program", "agent", "conversation", "account", "tabs", "files" }
 
 local session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 local describers = {}
+-- When each window was opened, and then the last times it was gone to: the tabs of a
+-- terminal with several windows are told apart by which was in use as they began.
+local uses = {}
+local USES = 24
 -- What layouts are waiting for, from earlier sessions.
 local waiting = {}
 -- What was open before the config was loaded again.
@@ -175,10 +181,11 @@ local function with_inside(text)
   local lines = {}
   for line in text:gmatch("[^\n]+") do
     local kind, fields = fields_of(#line <= LONGEST and line or "")
-    if kind == "session" and fields.id ~= of then
+    -- One that ended in order has it from just then.
+    if kind == "session" and (fields.id ~= of or fields.kept) then
       return text
     end
-    local known = kind == "window" and not fields.folder and seen[fields.address or ""]
+    local known = kind == "window" and seen[fields.address or ""]
     table.insert(lines, known and known.pid == fields.pid and line .. known.rest or line)
   end
   return table.concat(lines, "\n") .. "\n"
@@ -207,6 +214,10 @@ local function load()
       desks[fields.workspace] = { x = tonumber(fields.x) or 0, y = tonumber(fields.y) or 0 }
     elseif kind == "window" and same then
       table.insert(here, fields)
+      for at in (fields.uses or ""):gmatch("%d+") do
+        uses[fields.address] = uses[fields.address] or {}
+        table.insert(uses[fields.address], at)
+      end
     elseif kind == "waiting" or kind == "window" and not same then
       fields.age = (tonumber(fields.age) or 0) + (same and 0 or 1)
       if fields.on and fields.workspace and fields.class and fields.age <= LOGINS then
@@ -301,6 +312,7 @@ local function fields_for(window, order)
     url = start_of(window).url,
     scope = start_of(window).scope,
     order = order,
+    uses = uses[window.address] and table.concat(uses[window.address], " "),
     x = window.at.x - (monitor and monitor.x or 0),
     y = window.at.y - (monitor and monitor.y or 0),
     w = window.size.x,
@@ -324,6 +336,15 @@ local function fields_for(window, order)
     end
     if member.address == window.address then
       fields.tab = index
+    end
+  end
+  -- What came back with it, until anarchy-session sees what runs there: Ghostty begins
+  -- only once a window is on show.
+  local before = claims[window.address]
+  if before then
+    fields.was = before.address
+    for _, key in ipairs(INSIDES) do
+      fields[key] = before[key]
     end
   end
   for _, describe in ipairs(describers) do
@@ -498,8 +519,24 @@ function M.leave()
   leaving = true
 end
 
+local function used(window)
+  if window then
+    local times = uses[window.address] or {}
+    uses[window.address] = times
+    table.insert(times, tostring(os.time()))
+    if #times > USES then
+      table.remove(times, 2)
+    end
+  end
+end
+
 function M.set_up()
-  hl.on("window.open", function()
+  hl.on("window.active", used)
+  hl.on("window.open", function(window)
+    load()
+    if window and not uses[window.address] then
+      used(window)
+    end
     -- Logging out came to nothing after all, if this is still here in a while.
     if leaving and not staying then
       staying = true
@@ -511,7 +548,7 @@ function M.set_up()
     M.changed()
   end)
   hl.on("window.close", function(window)
-    claims[window.address] = nil
+    claims[window.address], uses[window.address] = nil, nil
   end)
   for _, event in ipairs({ "window.close", "window.active", "window.fullscreen", "window.pin", "window.move_to_workspace" }) do
     hl.on(event, M.changed)
