@@ -188,6 +188,7 @@ Panel {
           artworkScale: 1
           color: root.barIconColor
           opacity: dropbox.active ? 1.0 : 0.6
+          Behavior on opacity { NumberAnimation { duration: Style.duration(160) } }
         }
       }
     }

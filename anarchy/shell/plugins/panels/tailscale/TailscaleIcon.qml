@@ -34,18 +34,31 @@ Item {
   Dot { x: root.mid; y: root.end; opacity: 1.0 }
   Dot { x: root.end; y: root.end; opacity: 0.24 }
 
-  Rectangle {
-    visible: root.crossed
+  // The slash is drawn across and taken back, and the mark grows from its middle.
+  property real cross: crossed ? 1 : 0
+  property real badge: warning ? 1 : 0
+  Behavior on cross { NumberAnimation { duration: Style.duration(200); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeInOut } }
+  Behavior on badge { NumberAnimation { duration: Style.duration(180); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut } }
+
+  Item {
+    visible: root.cross > 0
     anchors.centerIn: parent
     width: parent.width * 1.22
     height: Math.max(2, parent.height * 0.14)
-    radius: height / 2
-    color: root.color
     rotation: -45
+
+    Rectangle {
+      anchors.right: parent.right
+      width: Math.max(height, parent.width * root.cross)
+      height: parent.height
+      radius: height / 2
+      color: root.color
+    }
   }
 
   BorderSurface {
-    visible: root.warning
+    visible: root.badge > 0
+    scale: root.badge
     width: Math.max(7, parent.width * 0.42)
     height: width
     radius: width / 2
