@@ -71,6 +71,8 @@ IN_TERMINAL = "terminal:"
 # An app that ends well without a window of its own may have asked one that runs
 # already for it. How long that window is waited for.
 HANDED_OVER_S = 15
+# What a conversation of an agent goes by.
+CHAT = r"[A-Za-z0-9][A-Za-z0-9_-]{0,255}"
 # The files of a browser are some hundred kilobytes.
 PLAIN_BYTES = 1 << 26
 # As session.lua reads them.
@@ -268,6 +270,82 @@ def name_in(argv: list[str]) -> str:
     return names[0] if names else ""
 
 
+def started_at(pid: int) -> float:
+    ticks = proc(pid, "stat").rpartition(")")[2].split()
+    return boot_time() + int(ticks[19]) / os.sysconf("SC_CLK_TCK") if len(ticks) > 19 else time.time()
+
+
+@functools.cache
+def boot_time() -> float:
+    return time.time() - time.clock_gettime(time.CLOCK_BOOTTIME)
+
+
+def chats_in_files(where: str, since: float, folder: str) -> list[tuple[float, str, bool]]:
+    """The conversations written to since then, and whether each names the folder."""
+    name = re.compile(re.escape(where).replace(r"\*", "[^/]*").replace("ID", f"({CHAT})"))
+    found = []
+    for path in glob.glob(where.replace("ID", "*")):
+        match = name.fullmatch(path)
+        info = os.lstat(path)
+        if match and stat.S_ISREG(info.st_mode) and info.st_mtime >= since:
+            with open(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
+                found.append((info.st_mtime, match[1], json.dumps(folder).encode() in f.read(1 << 16)))
+    return found
+
+
+def chats_in_database(path: str, since: float, folder: str) -> list[tuple[float, str, bool]]:
+    if not os.path.isfile(path):
+        return []
+    import sqlite3
+
+    base = sqlite3.connect(f"file:{urllib.parse.quote(path)}?mode=ro", uri=True, timeout=1)
+    try:
+        tables = [name for (name,) in base.execute("select name from sqlite_master where type = 'table'") if re.fullmatch(r"sessions?(_v\d+)?", name)]
+        for table in sorted(tables, reverse=True):
+            columns = {row[1] for row in base.execute(f"pragma table_info({table})")}
+            when = next((c for c in ("time_updated", "updated_at", "last_active", "started_at") if c in columns), None)
+            at = next((c for c in ("directory", "cwd", "working_directory") if c in columns), None)
+            parent = next((c for c in ("parent_id", "parent_session_id") if c in columns), None)
+            if "id" not in columns or not when:
+                continue
+            rows = base.execute(f"select id, {when}, {at or 'null'} from {table} where {f'{parent} is null' if parent else 'true'} order by {when} desc limit 20")
+            # Some count in milliseconds.
+            chats = [(float(t) / 1000 if float(t) > 1e11 else float(t), str(chat), place) for chat, t, place in rows if t]
+            # A database of the folder's own has no need to name it.
+            return [(t, chat, place == folder or at is None and path.startswith(folder + "/")) for t, chat, place in chats
+                    if t >= since and (not at or place == folder) and re.fullmatch(CHAT, chat)]
+        return []
+    except sqlite3.Error:
+        return []
+    finally:
+        base.close()
+
+
+def written_chat(agent: str, pid: int, where: str) -> str:
+    """The conversation an agent has open, from where it writes them down: the one written
+    to since it started. If another of its kind could have written it, there is no telling."""
+    folder = link(pid, "cwd")
+    where = os.path.join(folder, where[2:]) if where.startswith("./") else os.path.expanduser(where)
+    since = started_at(pid)
+    chats = (chats_in_database if where.endswith(".db") else chats_in_files)(where, since - 1, folder)
+    here = [chat for chat in chats if chat[2]]
+    others = [other for other in map(int, filter(str.isdigit, os.listdir("/proc"))) if other != pid and name_in(argv_of(proc(other, "cmdline"))) == agent
+              and not related(pid, other) and (not here or link(other, "cwd") == folder)]
+    return max(here or chats)[1] if chats and not others else ""
+
+
+def related(pid: int, other: int) -> bool:
+    """Some are a script that has the same program under it, by the same name."""
+    def above(one: int) -> set[int]:
+        found: set[int] = set()
+        while one > 1 and one not in found:
+            found.add(one)
+            fields = proc(one, "stat").rpartition(")")[2].split()
+            one = int(fields[1]) if len(fields) > 1 else 0
+        return found
+    return pid in above(other) or other in above(pid)
+
+
 def conversation(agent: str, pid: int, argv: list[str]) -> str:
     pattern = str(extras["agents"][agent].get("file") or "").replace("UUID", UUID)
     if agent == "claude":
@@ -287,10 +365,15 @@ def conversation(agent: str, pid: int, argv: list[str]) -> str:
                 found.add(match[1])
         if len(found) == 1:
             return found.pop()
+    # It may have gone on to another than it was started with.
+    where = extras["agents"][agent].get("chats")
+    written = written_chat(agent, pid, where) if isinstance(where, str) else ""
+    if written:
+        return written
     flag = (words_in(extras["agents"][agent].get("resume")) or ["--resume"])[-1].rstrip("=")
     for index, arg in enumerate(argv):
         value = arg.partition("=")[2] if arg.startswith(flag + "=") else argv[index + 1] if arg == flag and index + 1 < len(argv) else ""
-        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,255}", value):
+        if re.fullmatch(CHAT, value):
             return value
     return ""
 
@@ -585,7 +668,7 @@ class App:
         otherwise: list[str] = []
         if agent in extras["agents"]:
             known, session = extras["agents"][agent], self.window.get("conversation", "")
-            resume = words_in(known.get("resume")) if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,255}", session) else []
+            resume = words_in(known.get("resume")) if re.fullmatch(CHAT, session) else []
             home, account = str(known.get("home") or ""), self.window.get("account", "")
             if account and not (os.path.isabs(account) and os.path.isdir(account) and os.stat(account).st_uid == os.getuid()):
                 # That account is gone, and the conversation with it.
@@ -595,7 +678,7 @@ class App:
                 run = otherwise = ["anarchy-agent", *([f"--account-home={account}"] if home else []), "--inline", "--agent", agent]
                 resume = resume and ["--session"]
             else:
-                run = otherwise = [*(["env", f"{home}={account}"] if account else []), agent]
+                run = otherwise = [*(["env", f"{home}={account}"] if account else []), *(words_in(known.get("run")) or [agent])]
             if resume:
                 run = [*run, *resume[:-1], resume[-1] + session] if resume[-1].endswith("=") else [*run, *resume, session]
         elif name:

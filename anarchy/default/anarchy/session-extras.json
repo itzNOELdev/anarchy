@@ -24,7 +24,13 @@
     "nano": { "files": true },
     "micro": { "files": true },
     "kak": { "files": true },
-    "emacs": { "files": true }
+    "emacs": { "files": true },
+    "podman-tui": {},
+    "hunk": {},
+    "cava": {},
+    "bluetui": {},
+    "impala": {},
+    "wiremix": {}
   },
   "chromium": {
     "helium": "net.imput.helium",
@@ -36,6 +42,8 @@
     "com.google.Chrome": "google-chrome",
     "brave-browser": "BraveSoftware/Brave-Browser",
     "com.brave.Browser": "BraveSoftware/Brave-Browser",
+    "brave-origin": "BraveSoftware/Brave-Origin",
+    "com.brave.Origin": "BraveSoftware/Brave-Origin",
     "microsoft-edge": "microsoft-edge",
     "com.microsoft.Edge": "microsoft-edge",
     "vivaldi-stable": "vivaldi",
@@ -58,6 +66,9 @@
     "com.visualstudio.code-oss": true,
     "com.vscodium.codium": true,
     "cursor": true,
+    "co.anysphere.cursor": true,
+    "sublime_text": true,
+    "com.sublimehq.SublimeText": true,
     "zed": true,
     "dev.zed.Zed": true
   },
@@ -67,8 +78,21 @@
     "agy": { "resume": ["--conversation"], "file": "/antigravity-cli/presence/(UUID)\\.lock$", "launcher": true },
     "grok": { "resume": ["--resume"], "home": "GROK_HOME", "file": "/sessions/[^/]+/(UUID)/events\\.jsonl$" },
     "copilot": { "resume": ["--resume="], "file": "/session-state/(UUID)/inuse\\." },
-    "opencode": { "resume": ["--session"], "launcher": true },
-    "kilo": { "resume": ["--session"], "launcher": true },
-    "pi": { "resume": ["--session"], "launcher": true }
+    "opencode": { "resume": ["--session"], "chats": "~/.local/share/opencode/opencode.db", "launcher": true },
+    "kilo": { "resume": ["--session"], "chats": "~/.local/share/kilo/kilo.db", "launcher": true },
+    "pi": { "resume": ["--session"], "chats": "~/.pi/agent/sessions/*/*_ID.jsonl", "launcher": true },
+    "omp": { "resume": ["--resume"], "chats": "~/.omp/agent/sessions/*/*_ID.jsonl" },
+    "qwen": { "resume": ["--resume"], "chats": "~/.qwen/projects/*/chats/ID.jsonl" },
+    "kimi": { "resume": ["--session"], "chats": "~/.kimi-code/sessions/*/ID/agents/main/wire.jsonl" },
+    "crush": { "resume": ["--session"], "chats": "./.crush/crush.db" },
+    "cursor-agent": { "resume": ["--resume="], "chats": "~/.cursor/chats/*/ID/store.db-wal" },
+    "hermes": { "resume": ["--resume"], "chats": "~/.hermes/state.db" },
+    "devin": { "resume": ["--resume"] },
+    "amp": { "resume": ["threads", "continue"] },
+    "freebuff": {},
+    "muse": {},
+    "mcode": {},
+    "ori": { "run": ["ori", "code"] },
+    "openclaw": { "run": ["openclaw", "tui"] }
   }
 }

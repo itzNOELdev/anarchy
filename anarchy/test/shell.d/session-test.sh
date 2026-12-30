@@ -44,7 +44,9 @@ cat >"$test_tmp/bin/uwsm-app" <<'SH'
 #!/bin/bash
 while [[ $1 != "--" ]]; do shift; done
 shift
-{ printf '%s ' "$ANARCHY_SESSION_LAUNCH"; printf '[%s]' "$@"; echo; } >>"$TEST_TMP/started"
+# In one go, as others write to it at the same time.
+line=$(printf '%s ' "$ANARCHY_SESSION_LAUNCH"; printf '[%s]' "$@")
+printf '%s\n' "$line" >>"$TEST_TMP/started"
 [[ $1 != "broken" ]] || exit 1
 SH
 # The desktop's side: everything is there a moment after it is started.
@@ -247,3 +249,81 @@ session pick Odd
 session remove Odd
 [[ -z $(session pick) ]] || fail "a session that is gone is not the one that opens"
 pass "a session is picked for login"
+
+# The chat of an agent that doesn't say which it has open is the one it wrote to, if
+# nothing else can have written it.
+mkdir -p "$test_tmp/agents/one" "$test_tmp/agents/two" "$test_tmp/chats/one"
+printf '#!/bin/bash\nsleep 30\n' >"$test_tmp/agents/wise"
+chmod +x "$test_tmp/agents/wise"
+HOME="$test_tmp/home" ANARCHY_PATH="$ROOT" XDG_CONFIG_HOME="$test_tmp/none" PYTHONDONTWRITEBYTECODE=1 python3 - "$ROOT/bin/anarchy-session" "$test_tmp" <<'PY' || fail "an agent's chat is told by what it wrote"
+import importlib.machinery, importlib.util, json, os, sqlite3, subprocess, sys, time
+
+loader = importlib.machinery.SourceFileLoader("session", sys.argv[1])
+session = importlib.util.module_from_spec(importlib.util.spec_from_loader("session", loader))
+loader.exec_module(session)
+tmp = os.path.realpath(sys.argv[2])
+
+
+def start(folder):
+    return subprocess.Popen([f"{tmp}/agents/wise"], cwd=f"{tmp}/agents/{folder}")
+
+
+def is_told(what, where, pid, expected):
+    chat = session.written_chat("wise", pid, where)
+    if chat != expected:
+        sys.exit(f"{what}: {chat!r}, not {expected!r}")
+
+
+def chat_file(name, folder, age=0):
+    path = f"{tmp}/chats/one/20261230_{name}.jsonl"
+    with open(path, "w") as f:
+        f.write(json.dumps({"cwd": f"{tmp}/agents/{folder}"}))
+    os.utime(path, (time.time() - age,) * 2)
+
+
+files, base = f"{tmp}/chats/*/*_ID.jsonl", f"{tmp}/chats/wise.db"
+running = [start("one")]
+try:
+    time.sleep(0.2)
+    chat_file("old", "one", age=600)
+    is_told("nothing written", files, running[0].pid, "")
+    chat_file("mine", "one")
+    is_told("one chat", files, running[0].pid, "mine")
+    chat_file("next", "one", age=-5)
+    is_told("a newer one", files, running[0].pid, "next")
+    running.append(start("two"))
+    time.sleep(0.2)
+    chat_file("theirs", "two", age=-9)
+    is_told("another folder", files, running[0].pid, "next")
+    with sqlite3.connect(base) as db:
+        db.execute("create table session_v2 (id text, parent_id text, directory text, time_updated integer)")
+        now = time.time() * 1000
+        db.executemany("insert into session_v2 values (?, ?, ?, ?)", [
+            ("ses_old", None, f"{tmp}/agents/one", now - 9e6), ("ses_mine", None, f"{tmp}/agents/one", now + 1000),
+            ("ses_child", "ses_mine", f"{tmp}/agents/one", now + 5000), ("ses_theirs", None, f"{tmp}/agents/two", now + 9000)])
+    is_told("a database", base, running[0].pid, "ses_mine")
+    with open(f"{tmp}/chats/bad.db", "w") as f:
+        f.write("no database")
+    is_told("a broken database", f"{tmp}/chats/bad.db", running[0].pid, "")
+    running.append(start("one"))
+    time.sleep(0.2)
+    is_told("two in a folder", files, running[0].pid, "")
+finally:
+    for process in running:
+        process.kill()
+PY
+pass "an agent's chat is told by what it wrote"
+
+# What Anarchy offers has back what it can. Those named here have no way to.
+known=$(jq -r '[.programs, .chromium, .firefox, .editors, .agents][] | keys[]' "$ROOT/default/anarchy/session-extras.json")
+missing=$(
+  {
+    jq -r '.[] | select(.agent) | .id' "$ROOT/default/anarchy/software.json"
+    grep -ohE 'flatpak_id="[^"]+"' "$ROOT/bin/anarchy-default-browser" | cut -d'"' -f2
+    for editor in $(grep -oE 'software_id="[^"]+"' "$ROOT/bin/anarchy-default-editor" | cut -d'"' -f2 | sort -u); do
+      jq -r --arg id "$editor" '.[] | select(.id == $id) | if .manager == "flatpak" then .ref else .id end' "$ROOT/default/anarchy/software.json"
+    done
+  } | grep -vxE 'dsh|org\.ladybird\.Ladybird|com\.rokartur\.rscode|org\.gnu\.emacs' | grep -vxF "$known" || true
+)
+[[ -z $missing ]] || fail "every agent, browser and editor offered is known to sessions" "$missing"
+pass "every agent, browser and editor offered is known to sessions"
