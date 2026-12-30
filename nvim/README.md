@@ -9,3 +9,7 @@ A user with no Neovim config of their own gets a copy on their first launch: `sy
 | `config/` | Files laid over the LazyVim starter |
 | `bin/anarchy-nvim-setup` | Copies the setup into the current user's home |
 | `sysinit.vim` | Runs the setup on a first launch, after Fedora's own `sysinit.vim` |
+
+## License
+
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).

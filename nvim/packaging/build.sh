@@ -171,6 +171,7 @@ for dir in "$SHARE"/data/lazy/*/; do
 done
 install -Dm755 "$NVIM_SRC/bin/anarchy-nvim-setup" "$STAGE/usr/bin/anarchy-nvim-setup"
 install -Dm644 "$NVIM_SRC/sysinit.vim" "$STAGE/etc/xdg/nvim/sysinit.vim"
+install -Dm644 "$NVIM_SRC/LICENSE" "$STAGE/usr/share/licenses/anarchy-nvim/LICENSE"
 install -Dm644 "$NVIM_SRC/NOTICE" "$STAGE/usr/share/licenses/anarchy-nvim/NOTICE"
 install -Dm644 "$NVIM_SRC/README.md" "$STAGE/usr/share/doc/anarchy-nvim/README.md"
 du -sh "$SHARE"
@@ -191,7 +192,7 @@ Name:           anarchy-nvim
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's LazyVim setup for Neovim, with its plugins
-License:        MIT AND Apache-2.0
+License:        GPL-3.0-only AND MIT AND Apache-2.0
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/nvim
 Requires:       neovim
 Requires:       git-core
@@ -213,6 +214,7 @@ cp -a "$STAGE/." %{buildroot}/
 /usr/share/anarchy-nvim
 %dir /etc/xdg/nvim
 %config(noreplace) /etc/xdg/nvim/sysinit.vim
+%license /usr/share/licenses/anarchy-nvim/LICENSE
 %license /usr/share/licenses/anarchy-nvim/NOTICE
 %doc /usr/share/doc/anarchy-nvim/README.md
 
