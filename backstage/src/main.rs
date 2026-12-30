@@ -7,6 +7,7 @@ mod cores;
 mod entries;
 mod held;
 mod hypr;
+mod level;
 mod procs;
 mod settings;
 mod unit;
