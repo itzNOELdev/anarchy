@@ -190,10 +190,11 @@ def save():
 
 def log_in(name=None):
     """As the next login finds it: another session of Hyprland, with the last one's file."""
-    path = f"{DIR}/now"
-    with open(path, encoding="utf-8", errors="surrogateescape", newline="") as f:
-        text = f.read()
-    write(path, re.sub(r"^session\t(.*?)id=[^\t\n]*", r"session\t\1id=older", text, count=1), 0o600)
+    for path in (f"{DIR}/now", f"{DIR}/inside"):
+        if os.path.exists(path):
+            with open(path, encoding="utf-8", errors="surrogateescape", newline="") as f:
+                text = f.read()
+            write(path, re.sub(r"^session\t(.*?)id=[^\t\n]*", r"session\t\1id=older", text, count=1), 0o600)
     for left in ("anarchy-session.json", "anarchy-session-plan"):
         if os.path.exists(f"{RUNTIME}/{left}"):
             os.remove(f"{RUNTIME}/{left}")
@@ -390,11 +391,60 @@ def twice_at_once():
     passed("a session opened four times at once opens once")
 
 
+def children(pid):
+    found = []
+    for task in os.listdir(f"/proc/{pid}/task"):
+        with open(f"/proc/{pid}/task/{task}/children", encoding="ascii") as f:
+            found += [int(child) for child in f.read().split()]
+    return found
+
+
+def running_in(pid):
+    """The command lines below a terminal, with where each runs."""
+    out = []
+    for child in children(pid):
+        with open(f"/proc/{child}/cmdline", encoding="utf-8") as f:
+            out.append((f.read().rstrip("\0").split("\0"), os.readlink(f"/proc/{child}/cwd")))
+        out += running_in(child)
+    return out
+
+
+def power_cut():
+    """Nobody asks a terminal what it runs before the lights go out."""
+    layout(1, "dwindle")
+    write(f"{HOME}/work/plan.txt", "a plan\n")
+    write(f"{APPS}/foot.desktop", "[Desktop Entry]\nType=Application\nName=Foot\nExec=foot\nCategories=TerminalEmulator;\n"
+          "X-TerminalArgExec=-e\nX-TerminalArgAppId=--app-id=\nX-TerminalArgDir=--working-directory=\n")
+    # Something typed and done with, and something that shows itself with a secret in it.
+    write(f"{BIN}/nano", f'#!/bin/bash\necho "$@" >>"{TMP}/nanos"\nstty -icanon -echo\nsleep 1000\n', 0o755)
+    subprocess.Popen(["foot", "bash", "-c", f"echo ran >>{TMP}/typed; cd ~/work; nano plan.txt --secret=hunter2; exec bash"],
+                     env=ENV, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    until(lambda: "foot" in windows() and os.path.exists(f"{TMP}/nanos"), 10, "a terminal opening")
+    until(lambda: os.path.exists(f"{DIR}/inside") and "nano" in open(f"{DIR}/inside", encoding="utf-8").read(), 75, "a look inside the terminal")
+    for name in ("now", "inside"):
+        with open(f"{DIR}/{name}", encoding="utf-8") as f:
+            if "hunter2" in f.read():
+                raise AssertionError(f"a password is in {name}")
+        shutil.copy(f"{DIR}/{name}", f"{TMP}/{name}")
+    close_all(signal.SIGKILL)
+    for name in ("now", "inside"):
+        shutil.copy(f"{TMP}/{name}", f"{DIR}/{name}")
+    log_in()
+    until(lambda: len(open(f"{TMP}/nanos", encoding="utf-8").readlines()) == 2, 5, "the editor coming back")
+    with open(f"{TMP}/nanos", encoding="utf-8") as f, open(f"{TMP}/typed", encoding="utf-8") as typed:
+        told, typed = f.read().split("\n"), typed.read()
+    where = [cwd for argv, cwd in running_in(windows()["foot"]["pid"]) if any("nano" in arg for arg in argv)]
+    if told[1] != "plan.txt" or not where or where[0] != f"{HOME}/work" or typed != "ran\n":
+        raise AssertionError(f"after a power cut: {told}, in {where}, typed {typed!r}")
+    close_all()
+    passed("after a power cut a terminal has its program and folder, and what was typed isn't run again")
+
+
 def main():
     run("hyprctl", "output", "create", "headless", "HEADLESS-2")
     set_up()
     try:
-        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once").split():
+        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut").split():
             globals()[part]()
     finally:
         for client in ask("clients"):

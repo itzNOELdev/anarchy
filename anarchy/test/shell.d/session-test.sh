@@ -182,7 +182,45 @@ printf '%s' "$crashed" >"$profile/Preferences"
 ln -s "host-$$" "${profile%/*}/SingletonLock"
 session open Browser
 [[ $(<"$profile/Preferences") == "$crashed" ]] || fail "a browser that is running keeps its settings to itself"
+rm "${profile%/*}/SingletonLock"
+printf '%s' "$crashed" >"$test_tmp/elsewhere"
+for planted in link pipe; do
+  rm "$profile/Preferences"
+  if [[ $planted == "link" ]]; then
+    ln -s "$test_tmp/elsewhere" "$profile/Preferences"
+  else
+    mkfifo "$profile/Preferences"
+  fi
+  : >"$test_tmp/started"
+  session open Browser || fail "a $planted in place of a browser's settings holds nothing up"
+  [[ $(<"$test_tmp/elsewhere") == "$crashed" && $(<"$test_tmp/started") == *helium* ]] || fail "a $planted in place of a browser's settings is left alone"
+done
+rm "$profile/Preferences"
+printf '%s' "$crashed" >"$profile/Preferences"
+ln -s "$test_tmp/elsewhere" "$profile/Preferences.anarchy"
+session open Browser
+[[ $(<"$test_tmp/elsewhere") == "$crashed" && $(<"$profile/Preferences") == "${crashed/Crashed/Normal}" ]] || fail "a planted link is not written through"
 pass "a browser's settings are only touched when that is safe"
+
+# A conversation belongs to the account it was had with.
+printf '#!/bin/bash\n' | tee "$test_tmp/bin/codex" >"$test_tmp/bin/anarchy-agent"
+chmod +x "$test_tmp/bin/codex" "$test_tmp/bin/anarchy-agent"
+mkdir -p "$test_tmp/second"
+{
+  printf 'window\taddress=0x1\tclass=foot\tpid=1\torder=1\texe=foot\tagent=codex\tconversation=c1\taccount=%s\n' "$test_tmp/second"
+  printf 'window\taddress=0x2\tclass=org.anarchy.codex\tpid=2\torder=2\texe=foot\tagent=codex\tconversation=c2\taccount=%s\n' "$test_tmp/second"
+  printf 'window\taddress=0x3\tclass=org.anarchy.codex\tpid=3\torder=3\texe=foot\tagent=codex\tconversation=c3\n'
+  printf 'window\taddress=0x4\tclass=foot\tpid=4\torder=4\texe=foot\tagent=codex\tconversation=c4\taccount=/gone\n'
+} >"$test_tmp/state/anarchy/sessions/saved/Agents"
+printf '{}' >"$test_tmp/config/anarchy/session-extras.json"
+: >"$test_tmp/started"
+session open Agents
+started=$(sort "$test_tmp/started")
+[[ $started == *"[_][env][CODEX_HOME=$test_tmp/second][codex][resume][c1]"* &&
+  $started == *"[_][anarchy-agent][--account-home=$test_tmp/second][--inline][--agent][codex][--session][c2]"* &&
+  $started == *"[_][anarchy-agent][--account-home=][--inline][--agent][codex][--session][c3]"* && $started != *c4* ]] ||
+  fail "a conversation opens with its own account" "$started"
+pass "a conversation opens with its own account"
 
 # Of a command only its program is written down, and of a title nothing.
 bash -c 'read -r <&3' tool --password=hunter2 "--app=https://me:hunter2@mail.example/in?key=hunter2" 3< <(sleep 10) &

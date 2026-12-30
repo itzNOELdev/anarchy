@@ -62,10 +62,10 @@
     "dev.zed.Zed": true
   },
   "agents": {
-    "claude": { "resume": ["--resume"], "launcher": true },
-    "codex": { "resume": ["resume"], "file": "/sessions/.*rollout-[^/]*-(UUID)\\.jsonl$", "launcher": true },
+    "claude": { "resume": ["--resume"], "home": "CLAUDE_CONFIG_DIR", "launcher": true },
+    "codex": { "resume": ["resume"], "home": "CODEX_HOME", "file": "/sessions/.*rollout-[^/]*-(UUID)\\.jsonl$", "launcher": true },
     "agy": { "resume": ["--conversation"], "file": "/antigravity-cli/presence/(UUID)\\.lock$", "launcher": true },
-    "grok": { "resume": ["--resume"], "file": "/sessions/[^/]+/(UUID)/events\\.jsonl$" },
+    "grok": { "resume": ["--resume"], "home": "GROK_HOME", "file": "/sessions/[^/]+/(UUID)/events\\.jsonl$" },
     "copilot": { "resume": ["--resume="], "file": "/session-state/(UUID)/inuse\\." },
     "opencode": { "resume": ["--session"], "launcher": true },
     "kilo": { "resume": ["--session"], "launcher": true },

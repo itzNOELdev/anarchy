@@ -25,6 +25,10 @@ local WRITE_MS = 1000
 local LOGINS = 3
 -- An app asking about unsaved work as everything closes is not a session going on.
 local LEAVING_MS = 10000
+-- What runs in the windows, which anarchy-session looks up now and then, as a crash or a
+-- power cut leaves nobody to ask: soon after something changed, and not all the time.
+local INSIDE = DIR .. "inside"
+local LOOK_MS, LOOK_AGAIN_MS = 5000, 60000
 
 local session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 local describers = {}
@@ -130,6 +134,56 @@ local function save(windows)
   end
 end
 
+local looking, look_due = false, false
+
+local function look()
+  if looking then
+    look_due = true
+    return
+  end
+  looking = true
+  hl.timer(function()
+    if not leaving and not reopening then
+      hl.exec_cmd("nice -n 19 anarchy-session look")
+    end
+    hl.timer(function()
+      looking = false
+      if look_due then
+        look_due = false
+        look()
+      end
+    end, { type = "oneshot", timeout = LOOK_AGAIN_MS })
+  end, { type = "oneshot", timeout = LOOK_MS })
+end
+
+-- A session that was not ended in order has its windows, and beside them what was last
+-- seen in each.
+local function with_inside(text)
+  local file = io.open(INSIDE, "r")
+  local seen, of = {}, nil
+  for line in (file and file:read(M.LARGEST) or ""):gmatch("[^\n]+") do
+    local kind, fields = fields_of(#line <= LONGEST and line or "")
+    if kind == "session" then
+      of = fields.id
+    elseif kind == "window" and fields.address then
+      seen[fields.address] = { pid = fields.pid, rest = line:sub(#"window" + 1) }
+    end
+  end
+  if file then
+    file:close()
+  end
+  local lines = {}
+  for line in text:gmatch("[^\n]+") do
+    local kind, fields = fields_of(#line <= LONGEST and line or "")
+    if kind == "session" and fields.id ~= of then
+      return text
+    end
+    local known = kind == "window" and not fields.folder and seen[fields.address or ""]
+    table.insert(lines, known and known.pid == fields.pid and line .. known.rest or line)
+  end
+  return table.concat(lines, "\n") .. "\n"
+end
+
 local function load()
   if loaded then
     return
@@ -165,6 +219,7 @@ local function load()
   if not same then
     -- One that ended before it was all back is not what the user left.
     tries = unfinished and tries + 1 or 0
+    text = with_inside(text)
     if not unfinished then
       put(LAST, text)
     end
@@ -314,6 +369,7 @@ M.write = write
 
 -- Something may have moved.
 function M.changed()
+  look()
   if not pending then
     pending = true
     hl.timer(function()
@@ -460,6 +516,8 @@ function M.set_up()
   for _, event in ipairs({ "window.close", "window.active", "window.fullscreen", "window.pin", "window.move_to_workspace" }) do
     hl.on(event, M.changed)
   end
+  -- A terminal says so as another program begins in it, or another folder is gone to.
+  hl.on("window.title", look)
   M.changed()
 end
 
