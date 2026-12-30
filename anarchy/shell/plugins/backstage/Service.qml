@@ -117,6 +117,7 @@ Item {
   ShellIpc {
     target: "backstage"
     function refresh(): void { root.refresh() }
+    function isOn(): string { return root.on ? "on" : "off" }
     function run(command: string): void { root.act(command.split(" ")) }
   }
 }
