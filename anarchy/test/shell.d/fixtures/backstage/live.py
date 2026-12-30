@@ -28,7 +28,7 @@ ENV = {
 SEED = int(os.environ.get("BACKSTAGE_SEED") or 1)
 ROUNDS = int(os.environ.get("BACKSTAGE_ROUNDS") or 40)
 # All of it, or some, to run side by side.
-PARTS = (os.environ.get("BACKSTAGE_PARTS") or "limits killed odd_talk rounds service").split()
+PARTS = (os.environ.get("BACKSTAGE_PARTS") or "limits asked_for memory killed odd_talk rounds service").split()
 FOLDER = f"{RUNTIME}/anarchy-backstage-{SLICE}"
 helper = None
 
@@ -223,6 +223,76 @@ def limits():
     passed("a hold ends with the program that has it, killed or not")
 
 
+def asked_for():
+    """What nobody looks at yet, and somebody has just asked for."""
+    say("now", "web")
+    until(lambda: frozen("web"), 1, "pausing by hand")
+    # A notification names the process that sent it, which is rarely the window's own.
+    pids = [int(pid) for pid in read("web", "cgroup.procs").split() if int(pid) != windows()["web"]["pid"]]
+    say("touch", f"pid:{os.getpid()}")
+    time.sleep(0.3)
+    if not frozen("web"):
+        raise AssertionError("somebody else's notification woke it")
+    say("touch", f"pid:{pids[0]}")
+    until(lambda: not frozen("web"), 1, "waking for its notification")
+    say("now", "web")
+    until(lambda: frozen("web"), 1, "pausing by hand")
+    say("tray", "chrome_status_icon_1", "")
+    until(lambda: not frozen("web"), 1, "waking for a tray icon that doesn't say whose it is")
+    passed("a notification or a tray icon wakes the app it belongs to")
+    window = f"address:{windows()['web']['address']}"
+    lua(f'hl.dispatch(hl.dsp.window.move({{ workspace = "special:attic", window = "{window}", follow = false }}))')
+    show(1)
+    say("now", "web")
+    until(lambda: frozen("web"), 1, "pausing it on a hidden special workspace")
+    say("go", "web")
+    until(lambda: not frozen("web") and ask("activewindow").get("class") == "web", 2, "going to it")
+    if ask("monitors")[0]["specialWorkspace"]["name"] != "special:attic":
+        raise AssertionError("its special workspace did not open")
+    lua(f'hl.dispatch(hl.dsp.window.move({{ workspace = "2", window = "{window}", follow = false }}))')
+    show(1)
+    passed("going to an app opens the special workspace it is on")
+
+
+def memory():
+    """A paused app hands its memory back in pieces, and has all of it when it is looked at."""
+    with open("/proc/meminfo", encoding="utf-8") as f:
+        swap = next(int(line.split()[1]) for line in f if line.startswith("SwapFree"))
+    if swap < 1 << 20:
+        passed("no swap to hand memory back to; not tried")
+        return
+    say("set", "memory", "always")
+    code = "import sys,time; kept = [bytes([n % 251 + 1]) * 1048576 for n in range(400)]; print(1, file=open(sys.argv[1], 'w')); time.sleep(6); " \
+        "[time.sleep(.05) for _ in iter(lambda: __import__('os').path.exists(sys.argv[1] + '.go'), True)]; " \
+        "print(all(piece == bytes([n % 251 + 1]) * 1048576 for n, piece in enumerate(kept)), file=open(sys.argv[1] + '.came', 'w')); time.sleep(1000)"
+    with open(f"{TMP}/big.py", "w", encoding="utf-8") as f:
+        f.write(code)
+    open_app("big", 3, f"python3 {TMP}/big.py {TMP}/big")
+    until(lambda: os.path.exists(f"{TMP}/big"), 10, "filling memory")
+    show(1)
+    size = lambda: int(read("big", "memory.current") or 0) >> 20
+    full = size()
+    say("now", "big")
+    until(lambda: frozen("big"), 1, "pausing it")
+    until(lambda: size() < full * 0.85, 40, f"memory handed back, from {full} MB")
+    time.sleep(3)
+    least = size()
+    if least < full * 0.4:
+        raise AssertionError(f"{least} of {full} MB is less than half")
+    if not frozen("big"):
+        raise AssertionError("handing it back woke the app")
+    open(f"{TMP}/big.go", "w").close()
+    show(3)
+    until(lambda: os.path.exists(f"{TMP}/big.came"), 15, "the app going on")
+    until(lambda: open(f"{TMP}/big.came").read(), 2, "its answer")
+    if open(f"{TMP}/big.came").read().strip() != "True":
+        raise AssertionError("some of its memory came back wrong")
+    say("set", "memory", "short")
+    os.kill(windows()["big"]["pid"], signal.SIGTERM)
+    show(1)
+    passed(f"a paused app hands back memory, {full} MB to {least}, and has every byte again when it is looked at")
+
+
 def killed():
     say("now", "web")
     until(lambda: frozen("web"), 1, "pausing by hand")
@@ -384,7 +454,7 @@ def main():
         start()
         if PARTS != ["service"]:
             levels()
-        for part in (limits, killed, odd_talk, rounds):
+        for part in (limits, asked_for, memory, killed, odd_talk, rounds):
             if part.__name__ in PARTS:
                 part()
         if helper.poll() is None:
