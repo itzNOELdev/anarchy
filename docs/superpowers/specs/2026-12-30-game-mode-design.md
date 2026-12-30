@@ -60,3 +60,15 @@ Overclocking, turning off security mitigations, dropping the memory cache, and s
 1. The switch: everything under "What it turns off", with restoring, the menu entry, hotkey and indicator.
 2. Cores, priority, memory, direct scanout and the GPU, each measured.
 3. The sleeping desktop, Settings page, automatic start, display switches, overlay and summary.
+
+## How it fits today's code
+
+Worked out by reading the code, and not built or tried yet.
+
+- **State.** One file, `$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/anarchy-game-mode`, lists the parts game mode is holding. A new session has a new signature, so it never sees an old file. Turning one part back on takes that part off the list, which is how the user's own changes win.
+- **Services.** What was stopped is written to a second file before it is stopped. The user's systemd can outlive a logout, so a login that finds that file starts those services again. Services the user has turned off since then stay off.
+- **Effects.** Loaded last in `default/hypr/toggles.lua`, after the user's own config. Opacity also has to be settled early in `helpers.lua`, where `o.mode_opacity` is chosen.
+- **Shell.** Silencing and staying awake are held beside the user's own Do Not Disturb and Stay Awake, never written to them. The shell is told over IPC and reads the file when it starts.
+- **Dictation and Jill.** Their keys are unbound while they are held, and `anarchy-dictation` must not start the service again. Jill's scheduled timers are stopped with her.
+- **Video wallpaper.** Stopping `peltd` could leave a black background, as the shell draws nothing behind a video. Pausing it keeps the last frame but not the memory, so freeing that needs a still from the shell first.
+- **Power.** `powerprofilesctl launch` holds Performance without changing the remembered profile.
