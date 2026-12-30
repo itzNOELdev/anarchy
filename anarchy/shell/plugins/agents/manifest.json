@@ -4,7 +4,7 @@
   "name": "Agents",
   "version": "1.0.0",
   "author": "Anarchy",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "description": "Usage, limits, pace, and prepaid balances for every AI agent and provider in a native Anarchy bar panel.",
   "kinds": ["bar-widget"],
   "activation": "on-demand",

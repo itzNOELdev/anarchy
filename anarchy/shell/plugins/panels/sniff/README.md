@@ -18,4 +18,4 @@ Sniff reads `/proc` and `/sys` through a small Python helper that runs only whil
 
 ## Origin
 
-Sniff is adapted from [Taskline](https://github.com/Foxems/omarchy-taskline) 0.3.2 by Foxems, under the MIT license kept here as upstream ships it (`LICENSE`), at upstream commit `87043de`. Anarchy's copy drops Taskline's own catalogs for the shell's, its option to rewrite the user's bindings to take over `Super + Shift + T`, and its Switchboard embedding. Upstream is mirrored at `itzNOELdev/omarchy-taskline-fork`.
+Sniff is adapted from [Taskline](https://github.com/Foxems/omarchy-taskline) 0.3.2 by Foxems, under the MIT license kept here as upstream ships it (`LICENSE`); Anarchy's changes are under its own GPL-3.0, at upstream commit `87043de`. Anarchy's copy drops Taskline's own catalogs for the shell's, its option to rewrite the user's bindings to take over `Super + Shift + T`, and its Switchboard embedding. Upstream is mirrored at `itzNOELdev/omarchy-taskline-fork`.

@@ -4,7 +4,7 @@
   "name": "Elsewhen",
   "version": "1.1.0",
   "author": "Jason Fried",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "description": "A world clock for the Anarchy shell: the time in several cities at once, with a spinnable globe.",
   "kinds": [
     "bar-widget"

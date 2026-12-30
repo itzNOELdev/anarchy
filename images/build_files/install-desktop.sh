@@ -14,6 +14,7 @@ DEST=/usr/share/anarchy
 install -d "$DEST"
 cp -a "$SRC"/{bin,default,shell,themes,icons,config,applications,manual} "$DEST/"
 install -m644 "$SRC"/{version,logo.txt,logo.svg,icon.txt,anarchy-logo.svg} "$DEST/"
+install -Dm644 -t /usr/share/licenses/anarchy "$SRC"/../{LICENSE,NOTICE}
 # Qt draws compiled shaders only.
 shader="$DEST/shell/Ui/shaders/match-icon.frag"
 /usr/lib64/qt6/bin/qsb --glsl "300 es,330" -o "$shader.qsb" "$shader"

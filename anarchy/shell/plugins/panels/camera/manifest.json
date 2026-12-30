@@ -4,7 +4,7 @@
   "name": "Camera",
   "version": "1.0.0",
   "author": "Anarchy",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "description": "Live webcam gamma, contrast, and saturation controls that appear only while a tuned camera is active.",
   "kinds": [
     "bar-widget"

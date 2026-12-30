@@ -2,6 +2,8 @@
 *
 !images/build_files
 !images/system_files
+!LICENSE
+!NOTICE
 !anarchy
 anarchy/test
 anarchy/docs

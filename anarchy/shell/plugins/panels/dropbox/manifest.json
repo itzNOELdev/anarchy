@@ -4,7 +4,7 @@
   "name": "Dropbox",
   "version": "1.0.0",
   "author": "Anarchy",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "description": "Dropbox status, storage usage, login, and recent synced files in the Anarchy bar.",
   "kinds": [
     "bar-widget"

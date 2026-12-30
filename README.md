@@ -79,4 +79,4 @@ Press `Super + Space` and open _Learn > Anarchy_ to read the manual on the deskt
 
 ## Credits & License
 
-Anarchy is downstream of [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors, built on [Mink OS](https://github.com/ferret-linux). Anarchy is released under the [MIT License](https://opensource.org/licenses/MIT); the original copyright notice is kept in [`LICENSE`](LICENSE).
+Anarchy is downstream of [Omarchy](https://github.com/omacom/omarchy) by DHH and contributors, built on [Mink OS](https://github.com/ferret-linux). Anarchy is free software under the [GPL-3.0](LICENSE); the notices of the work it builds on are kept in [`NOTICE`](NOTICE).

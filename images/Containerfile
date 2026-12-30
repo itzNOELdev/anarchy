@@ -16,6 +16,7 @@ ARG BASE_IMAGE
 FROM scratch AS ctx
 COPY images/build_files /
 COPY images/system_files /system_files
+COPY LICENSE NOTICE /src/
 COPY anarchy /src/anarchy
 
 FROM scratch AS rpm-scripts
