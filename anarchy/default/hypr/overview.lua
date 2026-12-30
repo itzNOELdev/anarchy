@@ -224,6 +224,22 @@ function M.close()
   end
 end
 
+-- The shell has it on the screen, and takes what is typed.
+local function seen()
+  session.seen = true
+  rest:set_enabled(false)
+end
+
+-- Without the shell nothing is shown, and the keys would stay taken.
+local function give_up_after(time)
+  local mine = session
+  hl.timer(function()
+    if session == mine and not mine.seen then
+      M.close()
+    end
+  end, { type = "oneshot", timeout = time })
+end
+
 local function open()
   local monitor = hl.get_active_monitor()
   if session or not monitor or not monitor.active_workspace then
@@ -244,13 +260,13 @@ local function open()
   hl.dispatch(hl.dsp.submap(SUBMAP))
   views.gestures("workspaces", true)
   send()
-  -- Without the shell nothing is shown, and the keys would stay taken.
-  local mine = session
-  hl.timer(function()
-    if session == mine and not mine.seen then
-      M.close()
+  -- Opened while the last one is still going, it is the same one.
+  for _, layer in ipairs(hl.get_layers()) do
+    if layer.namespace == "anarchy-overview" and layer.mapped then
+      seen()
     end
-  end, { type = "oneshot", timeout = 1500 })
+  end
+  give_up_after(1500)
 end
 
 -- The zoom into the chosen one, which is on the screen under it by then. Its
@@ -506,16 +522,21 @@ function M.set_up()
   hl.on("workspace.active", follow)
   hl.on("layer.opened", function(layer)
     if layer.namespace == "anarchy-overview" and session then
-      session.seen = true
-      rest:set_enabled(false)
+      seen()
     end
   end)
   hl.on("layer.closed", function(layer)
-    -- Without the shell nothing is shown, and the keys would stay taken. If its
-    -- monitor went, the shell would open it again on another.
-    if layer.namespace == "anarchy-overview" then
-      M.close()
+    if layer.namespace ~= "anarchy-overview" or not session then
+      return
     end
+    -- If its monitor went, the shell would open it again on another. Else it may
+    -- be the last one going, just as this one is asked for.
+    if not hl.get_monitor(session.monitor) then
+      return M.close()
+    end
+    session.seen = false
+    rest:set_enabled(true)
+    give_up_after(700)
   end)
 end
 
