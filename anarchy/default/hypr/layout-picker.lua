@@ -279,6 +279,7 @@ function M.set_up()
   o.bind_expressions[M.open] = "o.layout_picker.open()"
   -- Pressed again it goes on to the next, whichever keys it is bound to.
   o.bind_universal[M.open] = true
+  views.free_keys(SUBMAP, function() return session end)
   -- Letting go where it began changes nothing, not even the areas.
   views.held(function() return session end, function()
     if session.index == session.start then

@@ -502,6 +502,7 @@ function M.set_up()
   for _, event in ipairs({ "window.open", "window.close", "window.move_to_workspace", "monitor.added", "monitor.removed" }) do
     hl.on(event, look_again)
   end
+  views.free_keys(SUBMAP, function() return session end)
   hl.on("workspace.active", follow)
   hl.on("layer.opened", function(layer)
     if layer.namespace == "anarchy-overview" and session then

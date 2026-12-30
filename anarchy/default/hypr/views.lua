@@ -181,4 +181,13 @@ function M.keep_the_rest()
   return hl.bind("catchall", function() end, { ignore_mods = true })
 end
 
+-- A reload while a view is open forgets it, but not that its submap has the keys.
+function M.free_keys(submap, session_of)
+  hl.timer(function()
+    if not session_of() and hl.get_current_submap() == submap then
+      hl.dispatch(hl.dsp.submap("reset"))
+    end
+  end, { type = "oneshot", timeout = 1 })
+end
+
 return M
