@@ -29,6 +29,8 @@ pub struct Look {
     pub fullscreen: bool,
     /// Locked, or every screen is off.
     pub covered: bool,
+    /// Hyprland asks whether to close an app that doesn't answer.
+    pub doubted: bool,
 }
 
 fn socket(name: &str) -> Result<PathBuf> {
@@ -59,6 +61,16 @@ pub fn go_to(address: &str) -> Result<()> {
         bail!("Hyprland: {}", said.trim());
     }
     Ok(())
+}
+
+/// How many seconds an app may be silent before Hyprland asks whether to close it, or none
+/// where it never does.
+pub fn patience() -> Option<f64> {
+    let get = |name: &str| ask(&format!("getoption {name}")).ok();
+    let asks = get("misc:enable_anr_dialog")
+        .is_none_or(|v| v["bool"].as_bool() != Some(false) && v["int"].as_i64() != Some(0));
+    let missed = get("misc:anr_missed_pings").and_then(|v| v["int"].as_f64()).unwrap_or(3.0);
+    asks.then_some(missed * 1.5)
 }
 
 fn text(value: &Value) -> String {
@@ -101,11 +113,15 @@ impl Look {
         }
         let dark =
             !monitors.is_empty() && monitors.iter().all(|monitor| monitor["dpmsStatus"].as_bool() == Some(false));
+        // The screensaver is a window over everything.
+        let saver = windows.iter().any(|window| window.shown && window.class == "org.anarchy.screensaver");
+        let doubted = windows.iter().any(|w| w.class.contains("hyprland-dialog") && w.title.contains("Not Responding"));
         Some(Self {
+            doubted,
             windows,
             active: text(&active["address"]),
             fullscreen: active["fullscreen"].as_u64().is_some_and(|mode| mode >= 2),
-            covered: locked || dark,
+            covered: locked || dark || saver,
         })
     }
 }

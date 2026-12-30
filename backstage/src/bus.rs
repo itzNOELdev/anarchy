@@ -3,6 +3,7 @@
 use anyhow::{Context, Result, bail};
 use std::collections::BTreeSet;
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::os::fd::{BorrowedFd, OwnedFd};
 use std::ptr::{null, null_mut};
 use std::sync::OnceLock;
 
@@ -47,6 +48,7 @@ struct Library {
     wait: unsafe extern "C" fn(Ptr, u64) -> c_int,
 }
 
+#[allow(clippy::missing_transmute_annotations)]
 fn library() -> Result<&'static Library> {
     static LIBRARY: OnceLock<Option<Library>> = OnceLock::new();
     fn load() -> Option<Library> {
@@ -222,6 +224,46 @@ impl Bus {
             bail!("{method}: {}", said.unwrap_or_else(|| std::io::Error::from_raw_os_error(-code).to_string()));
         }
         Ok(Message(reply))
+    }
+
+    fn property(&self, [to, path, interface, name]: [&str; 4], holds: &CStr) -> Result<Message> {
+        let answer = self.call([to, path, "org.freedesktop.DBus.Properties", "Get"], |message| {
+            message.text(interface)?;
+            message.text(name)
+        })?;
+        if !answer.enter(b'v', holds) {
+            bail!("{name} is not what it should be");
+        }
+        Ok(answer)
+    }
+
+    pub fn yes_or_no(&self, property: [&str; 4]) -> Result<bool> {
+        self.property(property, c"b")?.read_yes().context("no answer")
+    }
+
+    pub fn word(&self, property: [&str; 4]) -> Result<String> {
+        self.property(property, c"s")?.read_text().context("no answer")
+    }
+
+    /// Holds up sleep and shutdown for as long as what it answers is kept.
+    pub fn hold_up(&self, why: &str) -> Result<OwnedFd> {
+        let login = ["org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit"];
+        let answer = self.call(login, |message| {
+            ["sleep:shutdown", "Backstage", why, "delay"].iter().try_for_each(|word| message.text(word))
+        })?;
+        let mut fd: c_int = -1;
+        done("holding up sleep", unsafe { (library()?.read_basic)(answer.0, b'h' as c_char, (&raw mut fd).cast()) })?;
+        // The one in the message goes with it.
+        Ok(unsafe { BorrowedFd::borrow_raw(fd) }.try_clone_to_owned()?)
+    }
+
+    pub fn stop(&self, unit: &str) -> Result<()> {
+        let [to, path, interface] = SYSTEMD;
+        self.call([to, path, interface, "StopUnit"], |message| {
+            message.text(unit)?;
+            message.text("replace")
+        })?;
+        Ok(())
     }
 
     /// Calls `heard` for every such signal, for as long as the program runs.

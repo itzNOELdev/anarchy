@@ -9,6 +9,8 @@ license = "MIT"
 anyhow = "1"
 libc = "0.2"
 serde_json = { version = "1", features = ["preserve_order"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 
 [dev-dependencies]
 tempfile = "3"
@@ -17,3 +19,6 @@ tempfile = "3"
 codegen-units = 1
 lto = "thin"
 strip = true
+
+[profile.test]
+opt-level = 1

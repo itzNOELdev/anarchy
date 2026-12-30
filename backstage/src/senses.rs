@@ -117,20 +117,6 @@ fn busy(why: impl Into<String>, full: bool) -> Busy {
 }
 
 impl Senses {
-    pub fn hear(&mut self) {
-        self.media.clear();
-        let dump = output("pw-dump", &[]).and_then(|text| serde_json::from_str(&text).ok()).unwrap_or(Value::Null);
-        for (pid, what) in parse_media(&dump) {
-            if let Some(unit) = unit::of_process(pid) {
-                self.media.entry(unit).or_default().insert(what);
-            }
-        }
-    }
-
-    pub fn forget(&mut self, key: &str) {
-        self.samples.remove(key);
-    }
-
     /// Everything that keeps an app going. `thorough` is for before it is paused, and may
     /// answer `MEASURING`: then it has to be asked again a few seconds later.
     pub fn check(

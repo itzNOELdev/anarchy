@@ -83,18 +83,9 @@ impl Unit {
         self.write("cgroup.freeze", "0")
     }
 
-    pub fn is_frozen(&self) -> bool {
-        self.field("cgroup.events", "frozen") == Some(1)
-    }
-
     /// It was asked to be, whether or not all of it has stopped yet.
     pub fn is_held(&self) -> bool {
         self.read("cgroup.freeze").is_ok_and(|text| text.trim() == "1")
-    }
-
-    /// Something still runs in it.
-    pub fn is_live(&self) -> bool {
-        self.field("cgroup.events", "populated") == Some(1)
     }
 
     /// Microseconds of processor time so far.
@@ -122,10 +113,6 @@ impl Unit {
     /// Asks for memory back. The kernel answers with an error when it could not find all of it.
     pub fn reclaim(&self, bytes: u64) -> bool {
         self.write("memory.reclaim", &bytes.to_string()).is_ok()
-    }
-
-    pub fn processes(&self) -> Vec<u32> {
-        self.read("cgroup.procs").unwrap_or_default().lines().filter_map(|line| line.parse().ok()).collect()
     }
 }
 

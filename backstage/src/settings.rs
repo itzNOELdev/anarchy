@@ -39,7 +39,7 @@ pub struct Rule {
 }
 
 pub struct Settings {
-    file: PathBuf,
+    pub file: PathBuf,
     own: Map<String, Value>,
     lists: Value,
 }
@@ -112,6 +112,18 @@ impl Settings {
             |file: PathBuf| fs::read_to_string(file).ok().and_then(|text| serde_json::from_str::<Value>(&text).ok());
         let lists = read(PathBuf::from(anarchy).join("default/anarchy/backstage.json")).unwrap_or_default();
         Self::from(file(), read(file()).unwrap_or_default(), lists)
+    }
+
+    /// As they are now. While they can't be read, such as halfway through being written by
+    /// an editor, they stay as they were.
+    pub fn again(&self) -> Self {
+        let new = fs::read_to_string(&self.file).ok().map(|text| serde_json::from_str::<Value>(&text).ok());
+        let own = match new {
+            Some(Some(Value::Object(own))) => own,
+            Some(_) => self.own.clone(),
+            None => Map::new(),
+        };
+        Self { file: self.file.clone(), own, lists: self.lists.clone() }
     }
 
     pub fn from(file: PathBuf, own: Value, lists: Value) -> Self {
@@ -210,6 +222,18 @@ impl Settings {
             );
         }
         self.own.insert(name.into(), serde_json::from_str(value).unwrap_or(json!(value)));
+        self.save()
+    }
+
+    /// Puts an app on one of the lists, or takes it off.
+    pub fn list(&mut self, list: &str, class: &str, on: bool) -> Result<()> {
+        let mut own: Vec<Value> = self.own.get(list).and_then(Value::as_array).cloned().unwrap_or_default();
+        own.retain(|word| word.as_str().is_some_and(|word| word != class && word.strip_prefix('!') != Some(class)));
+        self.own.insert(list.into(), json!(own));
+        if self.lists(list, class) != on {
+            own.push(json!(if on { class.to_owned() } else { format!("!{class}") }));
+            self.own.insert(list.into(), json!(own));
+        }
         self.save()
     }
 
@@ -358,5 +382,9 @@ pub mod tests {
         assert_eq!(again.rule("helium").memory, Some(2 << 30));
         mine.give("helium", &[("cores".into(), "any".into()), ("memory".into(), "none".into())]).unwrap();
         assert!(mine.rules().is_empty());
+        mine.list("full", "helium", true).unwrap();
+        assert!(mine.lists("full", "helium"));
+        mine.list("full", "helium", false).unwrap();
+        assert!(!mine.lists("full", "helium"));
     }
 }

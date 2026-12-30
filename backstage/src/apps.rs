@@ -89,7 +89,8 @@ pub fn group(windows: &[Window], processes: &Processes, slice: &str) -> Vec<App>
             .unwrap_or_default();
         out.push(app);
     }
-    out.sort_by(|a, b| (&a.class, &a.key).cmp(&(&b.class, &b.key)));
+    let first = |app: &App| app.windows.iter().map(|w| w.workspace.parse().unwrap_or(u32::MAX)).min();
+    out.sort_by(|a, b| (&a.class, first(a), &a.key).cmp(&(&b.class, first(b), &b.key)));
     for at in 0..out.len() {
         out[at].copies = out.iter().filter(|other| other.class == out[at].class).count();
         out[at].copy = out[..=at].iter().filter(|other| other.class == out[at].class).count();

@@ -88,6 +88,10 @@ const QUIET: f64 = 20.0;
 pub const NEVER: f64 = f64::INFINITY;
 
 impl Track {
+    pub fn off(by_hand: ByHand) -> Self {
+        Self { why: "off".into(), by_hand, ..Self::default() }
+    }
+
     /// Something was heard of it, so what it does has to be found out anew.
     pub fn poke(&mut self) {
         self.check_at = 0.0;

@@ -17,6 +17,7 @@ pub struct Entry {
 pub struct Entries {
     all: Vec<Entry>,
     found: HashMap<String, Option<Entry>>,
+    scanned: Option<std::time::Instant>,
 }
 
 fn folders() -> Vec<PathBuf> {
@@ -66,7 +67,11 @@ impl Entries {
         if let Some(known) = self.found.get(class) {
             return known.clone();
         }
-        self.scan();
+        // Something new may have been installed since.
+        if self.scanned.is_none_or(|then| then.elapsed().as_secs() > 30) {
+            self.scan();
+            self.scanned = Some(std::time::Instant::now());
+        }
         let same = |a: &str| a.eq_ignore_ascii_case(class);
         let last = |a: &str| a.rsplit('.').next().is_some_and(same);
         let ways: [&dyn Fn(&Entry) -> bool; 4] =

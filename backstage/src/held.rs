@@ -2,7 +2,6 @@
 //! written down before a unit is touched and crossed out once it is seen to be let go, so
 //! that whatever happens to this helper, the next start of it lets go of everything.
 
-use crate::unit::Unit;
 use anyhow::{Context, Result};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -19,19 +18,17 @@ pub struct Entry {
 pub struct Held {
     file: PathBuf,
     entries: BTreeMap<String, Entry>,
-}
-
-/// What came of letting go of everything.
-#[derive(Debug, Default, PartialEq)]
-pub struct Recovered {
-    pub let_go: Vec<String>,
-    /// Still frozen or limited, although it was tried.
-    pub stuck: Vec<String>,
+    /// There was a list, and what was on it can't be told.
+    pub unreadable: bool,
 }
 
 pub fn folder() -> Result<PathBuf> {
     let dir = std::env::var_os("XDG_RUNTIME_DIR").context("there is no session: XDG_RUNTIME_DIR is not set")?;
-    let dir = PathBuf::from(dir).join("anarchy-backstage");
+    // One that minds a slice of its own, as the tests' do, keeps out of the real one's way.
+    let own = std::env::var("ANARCHY_BACKSTAGE_SLICE")
+        .map(|slice| format!("-{}", slice.rsplit('/').next().unwrap_or_default()))
+        .unwrap_or_default();
+    let dir = PathBuf::from(dir).join(format!("anarchy-backstage{own}"));
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }
@@ -40,10 +37,12 @@ impl Held {
     pub fn open(file: impl Into<PathBuf>) -> Result<Self> {
         let file = file.into();
         let mut entries = BTreeMap::new();
-        if let Ok(text) = fs::read_to_string(&file) {
+        let mut unreadable = false;
+        if file.exists() {
+            let text = fs::read(&file).unwrap_or_default();
             // It is replaced whole, so it can't be half a file. One that isn't ours is kept
             // for looking at rather than written over.
-            match serde_json::from_str::<Value>(&text) {
+            match serde_json::from_slice::<Value>(&text) {
                 Ok(Value::Object(kept)) => {
                     for (path, entry) in kept {
                         let is = |what: &str| entry[what].as_bool().unwrap_or(false);
@@ -51,10 +50,13 @@ impl Held {
                         entries.insert(path, Entry { inode, frozen: is("frozen"), limited: is("limited") });
                     }
                 }
-                _ => fs::rename(&file, file.with_extension("unreadable"))?,
+                _ => {
+                    unreadable = true;
+                    fs::rename(&file, file.with_extension("unreadable"))?;
+                }
             }
         }
-        Ok(Self { file, entries })
+        Ok(Self { file, entries, unreadable })
     }
 
     fn save(&self) -> Result<()> {
@@ -67,15 +69,21 @@ impl Held {
     }
 
     /// Before it is done.
-    pub fn note(&mut self, unit: &Unit, change: impl Fn(&mut Entry)) -> Result<()> {
-        let mut entry = self.entries.get(&unit.path).filter(|e| e.inode == unit.inode).cloned().unwrap_or_default();
-        entry.inode = unit.inode;
+    pub fn note(&mut self, path: &str, inode: u64, change: impl Fn(&mut Entry)) -> Result<()> {
+        let mut entry = self.entries.get(path).filter(|e| e.inode == inode).cloned().unwrap_or_default();
+        entry.inode = inode;
         change(&mut entry);
-        if self.entries.get(&unit.path) == Some(&entry) {
+        if self.entries.get(path) == Some(&entry) {
             return Ok(());
         }
-        self.entries.insert(unit.path.clone(), entry);
-        self.save()
+        let before = self.entries.insert(path.to_owned(), entry);
+        self.save().inspect_err(|_| {
+            // What isn't written down isn't done either.
+            match before {
+                Some(before) => self.entries.insert(path.to_owned(), before),
+                None => self.entries.remove(path),
+            };
+        })
     }
 
     /// After it is undone.
@@ -88,36 +96,26 @@ impl Held {
         self.save()
     }
 
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
+    pub fn all(&self) -> Vec<(String, Entry)> {
+        self.entries.iter().map(|(path, entry)| (path.clone(), entry.clone())).collect()
     }
 
-    /// Lets go of everything on the list. `reset` takes a unit's cores and limits away.
-    pub fn recover(
-        &mut self,
-        open: impl Fn(&str) -> Result<Unit>,
-        reset: impl Fn(&str) -> Result<()>,
-    ) -> Result<Recovered> {
-        let mut out = Recovered::default();
-        for (path, entry) in self.entries.clone() {
-            // One that is gone, or another one under its name, was never held by us.
-            let Some(unit) = open(&path).ok().filter(|unit| unit.inode == entry.inode) else {
-                self.entries.remove(&path);
-                continue;
-            };
-            let thawed = !entry.frozen || unit.thaw().is_ok() && !unit.is_held();
-            let freed = !entry.limited || reset(unit.name()).is_ok();
-            if thawed && freed {
-                self.entries.remove(&path);
-                out.let_go.push(path);
-            } else {
-                self.entries.insert(path.clone(), Entry { frozen: !thawed, limited: !freed, ..entry });
-                out.stuck.push(path);
-            }
-        }
-        self.save()?;
-        Ok(out)
+    pub fn get(&self, path: &str) -> Option<Entry> {
+        self.entries.get(path).cloned()
     }
+
+    /// It ended, so there is nothing to let go of.
+    pub fn forget(&mut self, path: &str) -> Result<()> {
+        if self.entries.remove(path).is_some() {
+            self.save()?;
+        }
+        Ok(())
+    }
+}
+
+pub fn is_gone(problem: &anyhow::Error) -> bool {
+    let io = problem.root_cause().downcast_ref::<std::io::Error>();
+    io.is_some_and(|io| matches!(io.raw_os_error(), Some(libc::ENOENT | libc::ENODEV | libc::ENOTDIR)))
 }
 
 /// Replaced in one go, so nobody ever reads half of it.
@@ -131,70 +129,50 @@ pub fn write_whole(file: &Path, text: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anyhow::bail;
-    use std::cell::RefCell;
 
-    /// Folders with the files a cgroup has.
-    fn group(root: &Path, name: &str) -> Unit {
-        fs::create_dir_all(root.join(name)).unwrap();
-        fs::write(root.join(name).join("cgroup.freeze"), "0").unwrap();
-        Unit::open_in(root, name).unwrap()
+    #[test]
+    fn it_is_there_for_the_next_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let list = dir.path().join("held.json");
+        let mut held = Held::open(&list).unwrap();
+        held.note("a.scope", 7, |e| e.frozen = true).unwrap();
+        held.note("a.scope", 7, |e| e.limited = true).unwrap();
+        held.note("b.scope", 8, |e| e.frozen = true).unwrap();
+        held.cross_out("a.scope", |e| e.frozen = false).unwrap();
+        held.forget("b.scope").unwrap();
+        let entry = Entry { inode: 7, frozen: false, limited: true };
+        assert_eq!(Held::open(&list).unwrap().all(), [("a.scope".to_owned(), entry)]);
+        held.cross_out("a.scope", |e| e.limited = false).unwrap();
+        assert!(Held::open(&list).unwrap().all().is_empty());
     }
 
     #[test]
-    fn everything_on_the_list_is_let_go() {
+    fn another_one_under_the_name_starts_anew() {
         let dir = tempfile::tempdir().unwrap();
-        let list = dir.path().join("held.json");
-        let (a, b, c) = (group(dir.path(), "a.scope"), group(dir.path(), "b.scope"), group(dir.path(), "c.scope"));
-        let mut held = Held::open(&list).unwrap();
-        held.note(&a, |e| e.frozen = true).unwrap();
-        a.freeze().unwrap();
-        held.note(&b, |e| e.limited = true).unwrap();
-        held.note(&c, |e| (e.frozen, e.limited) = (true, true)).unwrap();
-        c.freeze().unwrap();
-        // The helper is killed here, and c's app ends and another takes its name.
-        drop(held);
-        fs::rename(dir.path().join("c.scope"), dir.path().join("old")).unwrap();
-        let other = group(dir.path(), "c.scope");
-        other.freeze().unwrap();
-
-        let reset = RefCell::new(Vec::new());
-        let mut held = Held::open(&list).unwrap();
-        let came = held
-            .recover(
-                |path| Unit::open_in(dir.path(), path),
-                |name| {
-                    reset.borrow_mut().push(name.to_owned());
-                    Ok(())
-                },
-            )
-            .unwrap();
-        assert_eq!(came, Recovered { let_go: vec!["a.scope".into(), "b.scope".into()], stuck: vec![] });
-        assert_eq!(*reset.borrow(), ["b.scope"]);
-        assert!(!a.is_held());
-        assert!(other.is_held(), "one that only has the name was touched");
-        assert!(Held::open(&list).unwrap().is_empty());
+        let mut held = Held::open(dir.path().join("held.json")).unwrap();
+        held.note("a.scope", 7, |e| e.frozen = true).unwrap();
+        held.note("a.scope", 9, |e| e.limited = true).unwrap();
+        assert_eq!(held.all()[0].1, Entry { inode: 9, frozen: false, limited: true });
     }
 
     #[test]
-    fn what_could_not_be_let_go_stays_on_the_list() {
+    fn a_change_that_cannot_be_written_down_is_an_error() {
         let dir = tempfile::tempdir().unwrap();
-        let list = dir.path().join("held.json");
-        let a = group(dir.path(), "a.scope");
-        let mut held = Held::open(&list).unwrap();
-        held.note(&a, |e| (e.frozen, e.limited) = (true, true)).unwrap();
-        let came = held.recover(|path| Unit::open_in(dir.path(), path), |_| bail!("no bus")).unwrap();
-        assert_eq!(came.stuck, ["a.scope"]);
-        let held = Held::open(&list).unwrap();
-        assert_eq!(held.entries["a.scope"], Entry { inode: a.inode, frozen: false, limited: true });
+        let mut held = Held::open(dir.path().join("gone/held.json")).unwrap();
+        assert!(held.note("a.scope", 1, |e| e.frozen = true).is_err());
+        assert!(held.all().is_empty());
     }
 
     #[test]
     fn a_list_that_is_not_one_is_put_aside() {
         let dir = tempfile::tempdir().unwrap();
         let list = dir.path().join("held.json");
-        fs::write(&list, "{\"a").unwrap();
-        assert!(Held::open(&list).unwrap().is_empty());
-        assert!(dir.path().join("held.unreadable").exists());
+        for broken in [&b"{\"a"[..], b"[]", b"", b"\xff\xfe"] {
+            fs::write(&list, broken).unwrap();
+            let held = Held::open(&list).unwrap();
+            assert!(held.all().is_empty() && held.unreadable);
+            assert!(!Held::open(&list).unwrap().unreadable);
+            assert!(dir.path().join("held.unreadable").exists());
+        }
     }
 }
