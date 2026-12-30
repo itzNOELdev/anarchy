@@ -86,9 +86,10 @@ Panel {
 
   // Visible only while the camera is actively streaming (or while the user
   // still has this popup open), plus in `anarchy agent look plugin` preview.
-  visible: previewMode || (tuningInstalled && (cameraActive || opened))
-  implicitWidth: visible ? button.implicitWidth : 0
-  implicitHeight: visible ? button.implicitHeight : 0
+  present: previewMode || (tuningInstalled && (cameraActive || opened))
+  arrival.button: button
+  implicitWidth: arrival.implicitWidth
+  implicitHeight: arrival.implicitHeight
 
   component SliderRow: CursorSurface {
     id: rowRoot
@@ -525,7 +526,8 @@ Panel {
 
   BarIconButton {
     id: button
-    anchors.fill: parent
+    anchors.fill: root.arrival
+    arrival: root.arrival
     bar: root.bar
     text: "󰄀"
     tooltipText: Commons.I18n.t("camera.tooltipActive")

@@ -37,7 +37,7 @@ BarIconButton {
   onInactiveRevealedChanged: syncIndicatorOpacity()
   onIndicatorBlockChanged: syncIndicatorOpacity()
 
-  visible: belongsInBlock && (text !== "" || keepSpace)
+  visible: (belongsInBlock || (arrival !== null && arrival.progress > 0 && revealWhenInactive)) && (text !== "" || keepSpace)
   text: effectiveActive ? activeText : inactiveText
   tooltipText: effectiveActive ? activeTooltipText : inactiveTooltipText
   keepSpace: true

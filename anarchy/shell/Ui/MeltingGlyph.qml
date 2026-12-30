@@ -10,7 +10,7 @@ Canvas {
 
   // The glyph and where its text stands in the parent: { text, family, size,
   // scale, x, baseline, native }, the last for text drawn by NativeRendering,
-  // which stands on whole pixels.
+  // which stands on whole pixels. One with no text is a point.
   property var place: null
   property color color: Color.foreground
   readonly property bool active: now !== null
@@ -20,6 +20,9 @@ Canvas {
   property var now: null
   property var ahead: null
   property var to: null
+  property var next: null
+  property real dotted: 0
+  property real pace: Melt.PACE
 
   // The screen's own pixels, as many as `side` logical ones take.
   property real side: 20
@@ -51,22 +54,23 @@ Canvas {
   onPixelsChanged: root.stop()
 
   function stop() {
-    root.now = root.ahead = root.to = null
+    root.now = root.ahead = root.to = root.next = null
     root.rest = root.place
     root.stale = false
   }
 
   // Settles on whole pixels of the screen, wherever the parent stands.
   function settle() {
-    var corner = parent.mapToItem(null, 0, 0)
-    root.x = Math.round((corner.x + (parent.width - width) / 2) * ratio) / ratio - corner.x
-    root.y = Math.round((corner.y + (parent.height - height) / 2) * ratio) / ratio - corner.y
+    var middle = parent.mapToItem(null, parent.width / 2, parent.height / 2)
+    root.x = Math.round((middle.x - width / 2) * ratio) / ratio - middle.x + parent.width / 2
+    root.y = Math.round((middle.y - height / 2) * ratio) / ratio - middle.y + parent.height / 2
   }
 
   function read(place) {
+    if (place.text === "") return Melt.dot(root.pixels, -1)
     var ctx = getContext("2d")
     ctx.reset()
-    var top = parent.mapToItem(null, 0, 0).y
+    var top = parent.mapToItem(null, parent.width / 2, parent.height / 2).y - parent.height / 2
     var baseline = place.native ? Math.round((top + place.baseline) * ratio) / ratio - top : place.baseline
     ctx.translate(place.x - root.x, baseline - root.y)
     ctx.scale(place.scale, place.scale)
@@ -82,7 +86,7 @@ Canvas {
   }
 
   function begin() {
-    if (!available || Style.reduceMotion || root.rest.text === "" || root.place.text === "") return
+    if (!available || !getContext("2d") || Style.reduceMotion) return
     root.settle()
     var shape = root.read(root.rest)
     root.ahead = shape.slice()
@@ -95,14 +99,24 @@ Canvas {
     onTriggered: {
       if (root.stale) {
         root.stale = false
+        var from = root.rest
         root.rest = root.place
-        if (root.place === null || root.place.text === "") {
+        if (root.place === null) {
           root.stop()
           return
         }
-        root.to = root.read(root.place)
+        var point = from.text === "" || root.place.text === ""
+        root.pace = point ? Melt.POINT_PACE : Melt.PACE
+        root.next = root.read(root.place)
+        root.to = Melt.dot(root.pixels, root.pixels * 0.15)
+        root.dotted = point ? Melt.DOT_TIME : 0
       }
-      if (Melt.step(root.now, root.ahead, root.to, frameTime)) root.stop()
+      root.dotted -= frameTime
+      if (root.next && root.dotted <= 0) {
+        root.to = root.next
+        root.next = null
+      }
+      if (Melt.step(root.now, root.ahead, root.to, frameTime, root.pace) && !root.next) root.stop()
       else root.requestPaint()
     }
   }

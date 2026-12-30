@@ -5,6 +5,11 @@
 // Perk's melt.cpp does the same for the cursor.
 
 const PACE = 38
+// Out of a point, or into one, there is further to go.
+const POINT_PACE = 30
+// A glyph may have nothing in its middle, so on the way to and from a point it
+// is a dot, for this many seconds.
+const DOT_TIME = 0.07
 const FAR = 1e10
 
 // The squared distances along one line, after Felzenszwalb and Huttenlocher.
@@ -54,16 +59,24 @@ function form(data, side) {
   return distances
 }
 
+// A dot in the middle that size, or with none, nearest to being one there.
+function dot(side, radius) {
+  const distances = new Float32Array(side * side), middle = (side - 1) / 2
+  for (let y = 0, i = 0; y < side; y++)
+    for (let x = 0; x < side; x++, i++) distances[i] = Math.hypot(x - middle, y - middle) - radius
+  return distances
+}
+
 // `now` follows `ahead`, which follows `to`, so it sets off as gently as it
 // arrives, and can be sent elsewhere at any time without a jump. True once it is there.
-function step(now, ahead, to, seconds) {
-  const by = 1 - Math.exp(-PACE * Math.min(seconds, 0.05))
+function step(now, ahead, to, seconds, pace) {
+  const by = 1 - Math.exp(-pace * Math.min(seconds, 0.05))
   let left = 0
   for (let i = 0; i < now.length; i++) {
     ahead[i] += (to[i] - ahead[i]) * by
     now[i] += (ahead[i] - now[i]) * by
-    // Only near an edge can the difference be seen.
-    if (Math.abs(to[i]) < 1.5) left = Math.max(left, Math.abs(to[i] - now[i]))
+    // Only near an edge, or in what is still to go, can the difference be seen.
+    if (Math.abs(to[i]) < 1.5 || now[i] < 0.5) left = Math.max(left, Math.abs(to[i] - now[i]))
   }
   return left < 0.08
 }

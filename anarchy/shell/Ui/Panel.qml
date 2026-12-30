@@ -18,6 +18,26 @@ Item {
   property bool popoutSwitching: false
   property bool popoutSwitchClosing: false
 
+  // For a panel that is a bar widget, as BarWidget has them.
+  property string fixedEdge: "center"
+  property alias present: arrival.present
+  property alias arrival: arrival
+
+  visible: arrival.shown
+  onBarChanged: arrival.settled = false
+
+  Arrival {
+    id: arrival
+    vertical: root.bar ? root.bar.vertical === true : false
+    edge: root.fixedEdge
+  }
+
+  Timer {
+    interval: 2000
+    running: root.bar !== null && !arrival.settled
+    onTriggered: arrival.settled = true
+  }
+
   readonly property bool opened: panelController.open
   readonly property color barForeground: bar ? bar.barForeground : Commons.Color.foreground
 

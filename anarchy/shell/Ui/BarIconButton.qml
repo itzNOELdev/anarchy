@@ -12,6 +12,12 @@ WidgetButton {
   readonly property real visualIconSize: Style.bar.iconSize
   readonly property real canvasSize: Math.max(visualIconSize, opticalSize)
   property string labelText: ""
+  // As it arrives and leaves, how far its mark turns, and how far it swings
+  // from its top, in degrees.
+  property real turn: 0
+  property real swing: 0
+  readonly property bool here: !arrival || arrival.here
+  readonly property real journey: arrival ? arrival.journey : 1
   property bool debugOpticalBounds: Quickshell.env("ANARCHY_DEBUG_BAR_ICONS") === "1"
   // The empty canvas either side of a full-size icon, and of a narrow one
   // (the battery).
@@ -68,6 +74,7 @@ WidgetButton {
       // The figures center on the icon, measured as OpticalGlyph measures.
       y: parent.height / 2 - (baselineOffset + (figureMetrics.tightBoundingRect.y + figureMetrics.tightBoundingRect.height / 2) / 100)
       renderType: Text.NativeRendering
+      opacity: root.arrival ? root.arrival.presence : 1
     }
 
     TextMetrics {
@@ -82,6 +89,13 @@ WidgetButton {
       x: root.labelExtent
       width: root.canvasSize
       height: root.canvasSize
+      // One that turns back early has no time to become a point.
+      opacity: root.arrival ? root.arrival.room : 1
+      transform: Rotation {
+        origin { x: root.canvasSize / 2; y: root.swing !== 0 ? 0 : root.canvasSize / 2 }
+        angle: root.turn * (root.journey - 1)
+          + (root.journey < 1 ? root.swing * Math.sin(root.journey * Math.PI * 4) * (1 - root.journey) : 0)
+      }
 
       OpticalGlyph {
         id: glyph
@@ -93,7 +107,7 @@ WidgetButton {
         paintedSize: root.visualIconSize
         color: root.active && root.useActiveColor ? root.activeColor : root.foreground
         rotation: root.textRotation
-        opacity: melt.active ? 0 : 1
+        opacity: melt.active || !root.here ? 0 : 1
         debugBounds: root.debugOpticalBounds
       }
 
@@ -101,7 +115,7 @@ WidgetButton {
         id: melt
         color: glyph.color
         rotation: root.textRotation
-        place: glyph.visible ? { text: glyph.text, family: glyph.fontFamily, size: glyph.renderedFontSize, scale: glyph.paintedScale, x: glyph.originX, baseline: glyph.baselineY, native: false } : null
+        place: !glyph.visible ? null : !root.here ? { text: "", family: glyph.fontFamily } : { text: glyph.text, family: glyph.fontFamily, size: glyph.renderedFontSize, scale: glyph.paintedScale, x: glyph.originX, baseline: glyph.baselineY, native: false }
       }
 
       BarIconContent {

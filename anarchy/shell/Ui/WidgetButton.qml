@@ -25,6 +25,8 @@ Item {
   property bool useActiveColor: true
   property bool maintainIndicatorReveal: false
   property bool labelVisible: true
+  // How its widget comes and goes, for its mark to follow.
+  property var arrival: null
   // One label turns into the next, for text of a glyph or two.
   property bool melts: false
   // Off for icon-font labels, whose figure metrics say nothing about the glyph.
@@ -125,7 +127,7 @@ Item {
     id: label
     textFormat: Text.PlainText
     visible: root.labelVisible && !root.iconLabel
-    opacity: root.melting ? 0 : 1
+    opacity: root.melting ? 0 : root.arrival ? root.arrival.presence : 1
     anchors.centerIn: parent
     // Centering the line box puts the figures above the bar's middle, since
     // the box keeps room for descenders. Center the figure height instead, so
@@ -205,7 +207,7 @@ Item {
     id: mouseArea
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    enabled: root.interactive
+    enabled: root.interactive && (!root.arrival || root.arrival.present)
     hoverEnabled: true
     cursorShape: root.pressable ? Qt.PointingHandCursor : Qt.ArrowCursor
     onEntered: {

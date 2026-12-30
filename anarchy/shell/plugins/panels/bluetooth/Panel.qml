@@ -485,9 +485,10 @@ Panel {
   onDiscoveredRowsChanged: Qt.callLater(refreshDeviceCursor)
 
   readonly property bool panelAvailable: adapter !== null
-  visible: panelAvailable
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  present: panelAvailable
+  arrival.button: button
+  implicitWidth: arrival.implicitWidth
+  implicitHeight: arrival.implicitHeight
 
   // BlueZ rejects StartDiscovery while the adapter is still powering up, and
   // discovery can also time out on its own. While the panel is open, keep
@@ -639,7 +640,8 @@ Panel {
 
   BarIconButton {
     id: button
-    anchors.fill: parent
+    anchors.fill: root.arrival
+    arrival: root.arrival
     bar: root.bar
     text: root.icon
     onPressed: function(b) {

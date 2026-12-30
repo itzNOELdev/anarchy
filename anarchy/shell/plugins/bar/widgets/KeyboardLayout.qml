@@ -250,13 +250,15 @@ BarWidget {
     onTriggered: root.refresh()
   }
 
-  visible: inputLabel !== "" && KeyboardLayoutModel.showIndicator(layoutLabel, multipleLayouts, multipleInputs)
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  present: inputLabel !== "" && KeyboardLayoutModel.showIndicator(layoutLabel, multipleLayouts, multipleInputs)
+  arrival.button: button
+  implicitWidth: arrival.implicitWidth
+  implicitHeight: arrival.implicitHeight
 
   WidgetButton {
     id: button
-    anchors.fill: parent
+    anchors.fill: root.arrival
+    arrival: root.arrival
     bar: root.bar
     text: root.inputLabel
     fontSize: Style.font.caption

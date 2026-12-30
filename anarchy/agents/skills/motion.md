@@ -39,6 +39,7 @@ Build on these rather than writing a new open/close animation:
 - `shell/Ui/PhasedPopup.qml` - the same for dropdowns and other `Popup`s. Read `engaged`, not `opened`, and take focus in `onEngagedChanged`: Qt sets `opened` and hands focus over only once a transition ends, which would swallow the first keys.
 - `shell/Ui/ConfirmDialog.qml` and the dock's menus - they hold on to what they were about until they have faded out, and take no input meanwhile.
 - `shell/Ui/Button.qml` - a button held down scales to 0.97. The `MouseArea` takes `1 / root.scale`, so only the drawing shrinks and a press near the edge still clicks.
+- `shell/Ui/Arrival.qml` - how something on the bar comes and goes: its room opens, then its mark comes out of a dot where it is to stay, and the other way round. A bar widget sets `present` instead of `visible`, takes its size from `arrival`, and gives its button `arrival: root.arrival` and `anchors.fill: root.arrival`. What is there at login is simply there.
 - `shell/Ui/MeltingGlyph.qml` - a glyph turns into the next one by its outline, and goes on from whatever it looks like when it changes again. Every `BarIconButton` does it by itself, and a `WidgetButton` with `melts: true`. For an icon or a digit that changes shape, not for text that is read.
 - `shell/plugins/notifications/Service.qml` - one scene clock for the whole deck. A change snapshots where every card is now and retargets from there, so a move interrupted by another never jumps. A Behavior per card would restart from scratch on every retarget.
 

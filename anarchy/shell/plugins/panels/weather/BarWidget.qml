@@ -46,9 +46,15 @@ BarWidget {
     if (panelLoader.item) panelLoader.item.closeForPopoutSwitch()
   }
 
-  visible: panelLoader.item && panelLoader.item.label !== ""
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  readonly property string label: panelLoader.item ? panelLoader.item.label : ""
+  // Kept to leave with.
+  property string lastLabel: ""
+  onLabelChanged: if (label !== "") lastLabel = label
+
+  present: label !== ""
+  arrival.button: button
+  implicitWidth: arrival.implicitWidth
+  implicitHeight: arrival.implicitHeight
 
   onBarChanged: injectPanel()
   onSettingsChanged: injectPanel()
@@ -66,9 +72,10 @@ BarWidget {
 
   BarIconButton {
     id: button
-    anchors.fill: parent
+    anchors.fill: root.arrival
+    arrival: root.arrival
     bar: root.bar
-    text: panelLoader.item ? panelLoader.item.label : ""
+    text: root.lastLabel
     slotSize: Style.bar.statusSlot
     // Tooltip suppressed because the panel is the detail view.
     tooltipText: ""

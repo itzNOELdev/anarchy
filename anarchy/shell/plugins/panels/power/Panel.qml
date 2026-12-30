@@ -387,9 +387,10 @@ Panel {
   onBatteryPresentChanged: if (!batteryPresent) close()
 
   readonly property bool panelAvailable: batteryPresent
-  visible: panelAvailable
-  implicitWidth: batteryPresent ? button.implicitWidth : 0
-  implicitHeight: batteryPresent ? button.implicitHeight : 0
+  present: panelAvailable
+  arrival.button: button
+  implicitWidth: arrival.implicitWidth
+  implicitHeight: arrival.implicitHeight
 
   // Quickshell's PowerProfiles singleton constructs a synchronous QDBusInterface
   // that blocks the shell main thread until power-profiles-daemon starts (which
@@ -516,7 +517,8 @@ Panel {
 
   BarIconButton {
     id: button
-    anchors.fill: parent
+    anchors.fill: root.arrival
+    arrival: root.arrival
     bar: root.bar
     text: root.batteryIcon()
     labelText: root.showPercentage && !vertical ? Commons.I18n.formatNumber(Math.round(root.batteryFraction * 100)) + "%" : ""

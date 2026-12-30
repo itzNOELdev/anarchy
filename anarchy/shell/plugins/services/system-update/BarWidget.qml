@@ -15,17 +15,16 @@ BarWidget {
 
   present: updateAvailable
   // Long enough to see the arrows wind out and in.
-  arrivalTime: 520
-  leaveTime: 440
-  implicitWidth: vertical ? button.implicitWidth : along(button.implicitWidth)
-  implicitHeight: vertical ? along(button.implicitHeight) : button.implicitHeight
+  arrival.arrivalTime: 520
+  arrival.leaveTime: 440
+  arrival.button: button
+  implicitWidth: arrival.implicitWidth
+  implicitHeight: arrival.implicitHeight
 
   BarIconButton {
     id: button
-    x: root.vertical ? 0 : root.stand(width)
-    y: root.vertical ? root.stand(height) : 0
-    width: root.vertical ? root.width : implicitWidth
-    height: root.vertical ? implicitHeight : root.height
+    anchors.fill: root.arrival
+    arrival: root.arrival
     bar: root.bar
     iconComponent: Item {
       width: Style.bar.iconSize
@@ -33,12 +32,11 @@ BarWidget {
 
       Arrows {
         anchors.fill: parent
-        journey: root.journey
+        journey: root.arrival.journey
         color: button.foreground
       }
     }
     slotSize: Style.bar.statusSlot
-    interactive: root.present
     tooltipText: I18n.t("bar.pendingUpdates")
     onPressed: root.runUpdate()
   }

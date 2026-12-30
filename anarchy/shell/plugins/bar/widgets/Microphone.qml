@@ -37,9 +37,10 @@ BarWidget {
 
   readonly property bool inUse: activeStreams.length > 0 && !muted
 
-  visible: source !== null
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  present: source !== null
+  arrival.button: button
+  implicitWidth: arrival.implicitWidth
+  implicitHeight: arrival.implicitHeight
 
   function toggleMute() {
     if (viaWpctl) {
@@ -52,7 +53,8 @@ BarWidget {
 
   BarIconButton {
     id: button
-    anchors.fill: parent
+    anchors.fill: root.arrival
+    arrival: root.arrival
     bar: root.bar
     text: root.muted ? "󰍭" : "󰍬"
     active: root.inUse

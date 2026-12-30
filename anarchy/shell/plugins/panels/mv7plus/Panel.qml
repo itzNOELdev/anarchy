@@ -59,9 +59,10 @@ Panel {
 
   // Gate visibility strictly on confirmed MV7+ (14ed:1019) HID presence so
   // original MV7/MV7X microphones do not show a broken button.
-  visible: deviceConnected
-  implicitWidth: visible ? button.implicitWidth : 0
-  implicitHeight: visible ? button.implicitHeight : 0
+  present: deviceConnected
+  arrival.button: button
+  implicitWidth: arrival.implicitWidth
+  implicitHeight: arrival.implicitHeight
 
   function toneLabel(pct) {
     var rounded = Math.round(pct)
@@ -310,7 +311,8 @@ Panel {
 
   BarIconButton {
     id: button
-    anchors.fill: parent
+    anchors.fill: root.arrival
+    arrival: root.arrival
     bar: root.bar
     text: root.micMuted ? "" : ""
     tooltipText: root.micMuted

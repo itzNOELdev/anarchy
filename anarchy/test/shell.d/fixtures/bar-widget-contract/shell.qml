@@ -416,8 +416,8 @@ ShellRoot {
               if (verticalId === "anarchy.clock")
                 root.assertEqual(verticalItem.implicitHeight, Style.bar.iconSlot * 3, verticalId + " uses one slot per line")
               else if (verticalId === "anarchy.weather" || verticalId === "anarchy.system-update") {
-                // Without an update the icon takes no room.
-                if (verticalId === "anarchy.system-update") verticalItem.arrival = 1
+                // Without an update or a forecast the icon takes no room.
+                verticalItem.arrival.progress = 1
                 root.assertEqual(verticalItem.implicitHeight, Style.bar.statusSlot, verticalId + " uses one compact status slot")
               } else if (verticalId === "anarchy.tray")
                 root.assertTrayChevronTogglesManage(verticalItem, verticalId + " vertical")
