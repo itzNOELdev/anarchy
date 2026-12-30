@@ -1,70 +1,81 @@
 # Lock screen
 
-The lock screen gets a clock, what is playing, what is waiting, and the power buttons, and stays as fast and as safe as it is. The ideas come from [`BibekBhusal0/omarchy-better-lock`](https://github.com/BibekBhusal0/omarchy-better-lock) (MIT). It is a copy of an older Omarchy lock with parts added, so its features are built into Anarchy's own lock rather than the other way round. Its notice comes along with any code taken.
+A clock above the password, a hint below it, music at the bottom left, and the keyboard layout and power at the bottom right: something of Windows 11, something of macOS, in Anarchy's calm way. The ideas come from [`BibekBhusal0/omarchy-better-lock`](https://github.com/BibekBhusal0/omarchy-better-lock) (MIT). It is a copy of an older Omarchy lock with parts added, so its features are built into Anarchy's own lock rather than the other way round. Its notice comes along with any code taken.
 
 ## How it looks
 
-At rest: the time, the date, and the wallpaper, softly blurred. The password field isn't there until it is wanted.
+Everything has its place from the first frame and stays there.
 
-- **Locking.** The bar's clock grows into the lock's clock. The windows are gone at the first frame, as the screen is really locked before anything moves.
-- **Typing.** The first key opens the field and is already its first character. The clock moves up a little and the wallpaper blurs further. Escape, or ten seconds without a key, clears it and goes back to rest.
-- **Unlocking.** The clock shrinks back into the bar, over the desktop that is already there and already takes input. Nobody waits for it.
-- Everything that is on screen both before and after moves as itself. Nothing cross-fades. Reduced motion and the shell's animation setting are followed.
+| Where | What |
+| --- | --- |
+| Middle, above | The time, and the date under it |
+| Middle | The password field, with the fingerprint and later the face symbol inside it at the right |
+| Under the field | "Forgot password?", when a hint has been set |
+| Bottom left | What is playing: picture, title, artist, previous, play, next. Only while there is something |
+| Bottom right | The keyboard layout, when there is more than one, and beside it the power button |
+| Behind | The wallpaper, blurred and dimmed |
 
-| Where | What | Shown |
-| --- | --- | --- |
-| Top middle | Clock and date | Always, unless turned off |
-| Top right | Battery; Caps Lock; keyboard layout | On laptops; while on; with more than one layout |
-| Middle | Password field, with the fingerprint and later the face symbol | From the first key, click or touch |
-| Bottom left | What is playing: picture, title, artist, previous, play, next | While something plays or is paused |
-| Bottom middle | How much is waiting | While something is |
-| Bottom right | Sleep, restart, shut down | Always, unless turned off |
+Nothing else is on it. With several monitors, the one with the pointer has everything and the others have the clock.
 
-The middle stays free at rest, as Anarchy's wallpapers have the logo there. With several monitors, the one with the pointer has everything, and the others have the clock alone.
+## How it moves
+
+- **Locking and unlocking fade**, in about a quarter of a second. Nothing flies, grows out of the bar, or slides.
+- **The two buttons open where they stand**: the button's own shape grows into its list, and back. One is open at a time. Escape or a click elsewhere closes it.
+- "Forgot password?" becomes the hint in the same place.
+- What the field has to say, such as "Checking…" or "Wrong. Caps Lock is on", is said inside it, so nothing is pushed aside. The small shake after a wrong password goes; the red border and the words stay.
+- Reduced motion and the shell's animation setting are followed.
+
+Hyprland can keep the desktop visible beneath a lock that already holds (`misc:session_lock_xray`), which makes a true fade possible without locking later. It is on only during the fade, and a watch in the shell's lock turns it off if the fade does not end. If a trial shows a window could stay visible, or that locking gets slower, the lock appears over the wallpaper alone and only its own parts fade.
+
+## Forgot password
+
+A hint of one's own, as in Windows, written in Settings. A click shows it.
+
+- Without a hint, the line isn't there.
+- Settings says that anybody at the computer can read it.
+- When the password is next typed correctly and the hint contains it, the hint is removed and a notification says why. This happens in memory, and the password is not kept.
+- Better Lock's joke, which says "Locking down" and blanks the screen, is left out.
+
+## Power
+
+Sleep, Log out, Restart, Shut down, in one list, so no single click ends anything. Restarting and shutting down save the session first, like doing so from the menu, and say so when an update is being installed. The button can be turned off, for shared rooms.
 
 ## What Better Lock has, and what becomes of it
 
 | Better Lock | Anarchy |
 | --- | --- |
-| Clock and date, formats typed as codes | Three clocks to choose from: one line, stacked, corner. The time follows the region settings. A format of one's own stays possible in `shell.json` |
+| Clock and date | The same, following the region settings; a format of one's own in `shell.json` |
 | Now playing | The same, from the media service the bar already runs |
-| Sleep, restart, shut down, at one click | Restart and shut down ask for a second click within three seconds, and name what would be lost, such as an update being installed |
-| Keyboard control of everything | The same: Tab and arrows to move, Enter to press. Letters always go to the password |
-| Keyboard layout and Caps Lock, off by default | On, and only there when they matter. A wrong password with Caps Lock on says so |
-| Dim and blur | Blurred, dimmed, plain or a solid color, all following the theme |
-| Seconds until the screen goes off, and until sleep | The same, in Settings, with sleep apart for battery and plugged in |
-| "Forgot password", a joke that says "Locking down" and blanks the screen | Left out: someone who really forgot it needs help, not a scare |
-| Reads its settings every ten seconds | Changes arrive as events, as everywhere in the shell |
+| Three power buttons | One button with a list |
+| Keyboard layout, only shown | A list to choose from |
+| Caps Lock | A sign in the field while it is on |
+| Keyboard control | The same: Tab and arrows to move, Enter to press, letters always go to the password |
+| Dim and blur | The same, adjustable |
+| Seconds until the screen goes off, and until sleep | The same, in Settings |
+| "Forgot password" joke | The hint |
+| Reads its settings every ten seconds | Changes arrive as events |
 | Russian texts | Left out: Anarchy speaks English |
 
-## What Anarchy adds
-
-- **How much is waiting.** The number, and from which apps. Never the text, unless chosen in Settings. Off, how many, or with names; "with names" is the default.
-- **A warning before locking.** The screen dims for five seconds before an idle lock. Any movement cancels it. Locking by hand is at once.
-- **Session restore and Backstage know.** Backstage's away mode begins with the lock, and shutting down from here saves the session first, like shutting down from the menu.
-- **The same look at login.** The login screen after a restart gets the same clock, field and power buttons, without music and notifications, as nobody is logged in yet.
-- **A preview in Settings.** The page shows the lock screen as it will be, and changes with each choice.
-- **Jill stays quiet** while the screen is locked, and so does dictation.
+The login screen after a restart gets the same look, without music and the hint, as nobody is logged in yet.
 
 ## What must not get worse
 
-- **It locks first.** Every extra loads after the lock holds, each by itself. One that fails or hangs is left out, and the field works regardless.
+- **It locks first.** Every extra loads after the lock holds, each by itself. One that fails or hangs is left out, and the field works regardless. Keys typed during the fade count.
 - The budgets stay: 300 ms to appear the first time and 150 ms after that, held by `lock-appear-budget-test.sh`.
 - What Anarchy's lock does better today stays: fingerprint states, waiting after wrong passwords, recovery when the shell dies while locked, video wallpapers, and ignoring a held key.
 - Better Lock had crashed when timers fired while the screen was off. Nothing here runs a timer while the screen is off, apart from the one for sleep, and the clock wakes once a minute, only while seen.
-- Nothing on the lock screen opens an app, a link or a notification. Media titles are plain text, cut to one line. Only pictures already on this computer are shown: a web address given by a player is not fetched while locked.
-- A power button can be turned off, for computers in shared rooms.
+- Nothing on it opens an app or a link. Media titles are plain text on one line. A picture at a web address is not fetched while locked.
+- Changing the layout here changes it for the desktop too, and a password that can't be typed in the new one can always be reached by changing back.
 
 ## Settings
 
-The Lock Screen page that is there gets two groups, *On the lock screen* and *While you are away*, with the screensaver below as today. They are kept in `shell.json` under `lock`. No new hotkey, menu entry or bar icon is needed.
+The Lock Screen page that is there gets the hint, a switch each for music, layout and power, the blur, and the times for screen off and sleep. The screensaver stays as it is. They are kept in `shell.json` under `lock`. No new hotkey, menu entry or bar icon.
 
 ## Order
 
-1. The new layout with the clock, the field that opens, and the motion, with every existing lock test still passing.
-2. Status, what is playing, what is waiting, and the power buttons.
-3. The dimming, screen off and sleep.
-4. The Settings page with its preview.
-5. The login screen.
+1. The layout with clock and hint, and the fades, with every existing lock test still passing.
+2. Music, keyboard layout and power.
+3. Screen off, sleep, and the Settings page.
+4. The login screen.
 
-Each step is tried first in the hidden desktop, then in the preview that never really locks, and only then on a real one. Random rounds as with session restore: keys, clicks, monitors plugged in and out, players appearing and dying, the shell killed while locked. After each, the screen must still be locked and the password must still open it.
+Each step is tried first in the hidden desktop, then in the preview that never really locks, and only then on a real one. Random rounds as with session restore: keys, clicks, monitors plugged in and out, players appearing and dying, the shell killed while locked and in the middle of a fade. After each, the screen must still be locked, no window may be visible, and the password must still open it.
