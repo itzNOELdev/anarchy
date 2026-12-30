@@ -51,7 +51,8 @@ usage() {
 # the services that stay off get a condition, checked as each job runs, rather
 # than a mask: this boot's Tiny marker. Off: apps that start themselves at
 # login (1Password, Dropbox), the input method, pelt's theme intro,
-# the shell's Bluetooth pairing agent, the bar clock resync
+# the shell's Bluetooth pairing agent, Backstage (Tiny has few apps, and no
+# panel to say that one is paused), the bar clock resync
 # timer, the dictation daemon and the crash watcher (which only notifies and
 # Tiny shows no notifications; systemd-coredump still keeps the dumps). The
 # drop-ins live in the runtime unit directory and go with the reboot.
@@ -61,6 +62,7 @@ skip_services() {
   for unit in \
     app-@autostart.service \
     bt-agent.service \
+    anarchy-backstage.service \
     anarchy-clock-resync.timer \
     anarchy-crash-watch.service \
     anarchy-fcitx5.service \

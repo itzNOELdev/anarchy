@@ -139,7 +139,7 @@ check "the session has a UTF-8 locale" session_vm bash -c '[[ $(locale charmap) 
 check "first login finishes Anarchy's first-run" wait_for 90 session_vm \
   bash -c 'test -e "$HOME/.local/state/anarchy/done/first-run-user"'
 check "the session runs Anarchy's always-on user services" wait_for 30 session_vm \
-  systemctl --user is-active --quiet anarchy-sleep-lock.service anarchy-fcitx5.service anarchy-crash-watch.service
+  systemctl --user is-active --quiet anarchy-sleep-lock.service anarchy-fcitx5.service anarchy-crash-watch.service anarchy-backstage.service
 expect "the desktop starts the notification service" wait_for 30 session_vm anarchy-notification-wait 2
 qmp screenshot "$out/desktop.png"
 

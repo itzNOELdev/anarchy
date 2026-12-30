@@ -4,6 +4,7 @@
 # paused at random, with the helper killed at any moment, after which nothing may stay held.
 #
 #   BACKSTAGE_ROUNDS=200 BACKSTAGE_SEED=7 bash test/shell.d/backstage-live-test.sh
+#   BACKSTAGE_PARTS=service bash test/shell.d/backstage-live-test.sh
 
 source "$(dirname "$0")/base-test.sh"
 

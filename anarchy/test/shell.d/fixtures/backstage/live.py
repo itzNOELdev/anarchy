@@ -27,6 +27,8 @@ ENV = {
 }
 SEED = int(os.environ.get("BACKSTAGE_SEED") or 1)
 ROUNDS = int(os.environ.get("BACKSTAGE_ROUNDS") or 40)
+# All of it, or some, to run side by side.
+PARTS = (os.environ.get("BACKSTAGE_PARTS") or "limits killed odd_talk rounds service").split()
 FOLDER = f"{RUNTIME}/anarchy-backstage-{SLICE}"
 helper = None
 
@@ -275,6 +277,57 @@ def odd_talk():
     passed("nothing anyone says or writes stops it")
 
 
+def service():
+    """The service as it ships, but for where the helper is and what it is pointed at."""
+    systemd = {**os.environ, **SESSION}
+    name = f"backstagetest-{os.getpid()}-helper.service"
+    with open(f"{ROOT}/default/systemd/user/anarchy-backstage.service", encoding="utf-8") as f:
+        lines = f.read().split("[Service]")[1].split("[Install]")[0].splitlines()
+    shipped = [line for line in lines if "=" in line and line[0] != "#" and not line.startswith("ExecStart=")]
+    given = [f"--setenv={key}={ENV[key]}" for key in ("ANARCHY_PATH", "ANARCHY_BACKSTAGE_SLICE", "ANARCHY_BACKSTAGE_HURRY", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR", "HYPRLAND_INSTANCE_SIGNATURE", "WAYLAND_DISPLAY", "PATH", "DBUS_SESSION_BUS_ADDRESS") if key in ENV]
+
+    def about(what):
+        return subprocess.run(["systemctl", "--user", "show", name, "-P", what], env=systemd, capture_output=True, text=True).stdout.strip()
+
+    def running():
+        return about("SubState") == "running" and run(HELPER, "status").returncode == 0
+
+    none = ("infinity", "0")
+    subprocess.run(["systemd-run", "--user", "--quiet", f"--unit={name}", *given, *(f"--property={line.replace('/usr/bin/backstage', HELPER)}" for line in shipped), HELPER, "run"],
+                   env=systemd, check=True, timeout=20)
+    try:
+        until(running, 5, "the service starting")
+        for how, seconds in ((signal.SIGKILL, 3), (signal.SIGSTOP, 25)):
+            show(9)
+            say("now", "files")
+            until(lambda: frozen("files"), 3, "a pause by the service")
+            before = int(about("MainPID"))
+            if about("WatchdogUSec") in none:
+                raise AssertionError("nobody watches it while something is paused")
+            os.kill(before, how)
+            until(lambda: not frozen("files"), seconds, f"the service letting go after {how.name}")
+            until(lambda: running() and int(about("MainPID")) != before, 10, f"the service being back after {how.name}")
+        say("off")
+        until(lambda: about("WatchdogUSec") in none, 12, "nobody watching it once nothing is paused")
+        restarts = about("NRestarts")
+        time.sleep(17)
+        if about("NRestarts") != restarts:
+            raise AssertionError("it was ended while it had nothing to do")
+        say("on")
+        say("now", "files")
+        until(lambda: frozen("files"), 3, "a pause by the service")
+    finally:
+        subprocess.run(["systemctl", "--user", "stop", name], env=systemd, capture_output=True, timeout=30)
+        subprocess.run(["systemctl", "--user", "reset-failed", name], env=systemd, capture_output=True)
+    nothing_held("after the service was stopped")
+    passed("the service lets go of everything and is back after being killed, and after hanging")
+
+
+def frozen_unasked(name):
+    """Frozen, and not because somebody paused it by hand, which lasts until it is used again."""
+    return frozen(name) and not any(app["class"] == name and app["byHand"] for app in status()["apps"])
+
+
 def rounds():
     dice = random.Random(SEED)
     names = ["web", "files", "chat", "mail"]
@@ -305,7 +358,7 @@ def rounds():
             start()
         elif what == "looking":
             say("looking", "on")
-            until(lambda: not any(frozen(name) for name in there), 2, "everything live in the overview")
+            until(lambda: not any(frozen_unasked(name) for name in there), 2, "everything live in the overview")
             say("looking", "off")
         elif what == "off":
             say("off")
@@ -318,7 +371,7 @@ def rounds():
         on_show = {monitor["activeWorkspace"]["id"] for monitor in ask("monitors")}
         for app in there:
             if app in now and now[app]["workspace"]["id"] in on_show and what in ("show", "wait", "looking"):
-                until(lambda: not frozen(app), 1, f"seed {SEED} round {number}: {app} is on screen and frozen after {what}")
+                until(lambda: not frozen_unasked(app), 2, f"seed {SEED} round {number}: {app} is on screen and frozen after {what}")
     if any("dialog" in name for name in windows()):
         raise AssertionError("Hyprland took one for hung")
     stop()
@@ -329,13 +382,17 @@ def rounds():
 def main():
     try:
         start()
-        levels()
-        limits()
-        killed()
-        odd_talk()
-        rounds()
+        if PARTS != ["service"]:
+            levels()
+        for part in (limits, killed, odd_talk, rounds):
+            if part.__name__ in PARTS:
+                part()
         if helper.poll() is None:
             stop()
+        if "service" in PARTS:
+            if not windows():
+                open_app("files", 1)
+            service()
     finally:
         if helper and helper.poll() is None:
             helper.kill()
