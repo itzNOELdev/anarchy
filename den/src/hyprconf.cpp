@@ -253,7 +253,7 @@ QString renderLua(const QJsonObject &state) {
         out += "\n-- Turn off Anarchy's default touchpad gestures.\n";
         for (const char *dir : {"left", "right", "up", "down"})
             out += QStringLiteral("hl.gesture({ fingers = 3, direction = \"%1\", action = \"unset\" })\n").arg(QLatin1String(dir));
-        for (const char *dir : {"left", "right", "down"})
+        for (const char *dir : {"left", "right", "up", "down"})
             out += QStringLiteral("hl.gesture({ fingers = 4, direction = \"%1\", action = \"unset\" })\n").arg(QLatin1String(dir));
     }
 

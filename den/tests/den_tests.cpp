@@ -170,6 +170,7 @@ private slots:
         QVERIFY(lua.contains(R"(hl.monitor({ output = "eDP-1", disabled = true }))"));
         QVERIFY(lua.contains(R"(hl.gesture({ fingers = 3, direction = "left", action = "unset" }))"));
         QVERIFY(lua.contains(R"(hl.gesture({ fingers = 4, direction = "down", action = "unset" }))"));
+        QVERIFY(lua.contains(R"(hl.gesture({ fingers = 4, direction = "up", action = "unset" }))"));
         QVERIFY(!lua.contains("hl.config"));
     }
 
