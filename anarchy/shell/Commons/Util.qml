@@ -24,6 +24,12 @@ QtObject {
     return Math.max(min, Math.min(max, n))
   }
 
+  // From 0 to 1, setting off and arriving gently, and 0 or 1 beyond.
+  function smooth(value) {
+    var t = clamp(value, 0, 1)
+    return t * t * (3 - 2 * t)
+  }
+
   function clampAlpha(value) {
     return clamp(value, 0, 1)
   }

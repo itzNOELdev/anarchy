@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Commons
 
 ShellRoot {
   id: root
@@ -270,6 +271,8 @@ ShellRoot {
   }
 
   Component.onCompleted: {
+    // The icon takes its time to leave otherwise.
+    Style.reduceMotionOverride = true
     var serviceComp = Qt.createComponent("file://" + rootPath + "/shell/plugins/services/system-update/Service.qml", Component.PreferSynchronous)
     assertTrue(serviceComp.status === Component.Ready, "Service.qml loads: " + serviceComp.errorString())
     if (serviceComp.status !== Component.Ready) {
