@@ -43,6 +43,7 @@ make -C "$SRC" CFLAGS="${CFLAGS:-$(rpm --eval '%{optflags}')}" LDFLAGS="$(rpm --
 STAGE="$WORKDIR/stage"
 make -C "$SRC" DESTDIR="$STAGE" PREFIX=/usr install
 install -Dm644 "$SRC/LICENSE" "$STAGE/usr/share/licenses/rouse/LICENSE"
+install -Dm644 "$SRC/NOTICE" "$STAGE/usr/share/licenses/rouse/NOTICE"
 install -Dm644 "$SRC/README.md" "$STAGE/usr/share/doc/rouse/README.md"
 [[ -x "$STAGE/usr/lib/anarchy-splash/rouse" ]] || die "rouse was not installed"
 
@@ -62,7 +63,7 @@ Name:           rouse
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's native boot splash and disk unlock
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/rouse
 Requires:       google-noto-sans-mono-fonts
 
