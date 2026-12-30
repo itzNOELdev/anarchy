@@ -68,7 +68,7 @@ Name:           ${name}
 Version:        ${VERSION[$program]}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        ${SUMMARY[$program]}
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/kit/${program}
 ${REQUIRES[$program]}
 
@@ -79,10 +79,12 @@ machines. It is Anarchy's copy of omarchy-tiny-${program}.
 %install
 install -Dm755 "$src/$name" %{buildroot}/usr/bin/${name}
 install -Dm644 "$src/LICENSE" %{buildroot}/usr/share/licenses/${name}/LICENSE
+install -Dm644 "$src/NOTICE" %{buildroot}/usr/share/licenses/${name}/NOTICE
 
 %files
 /usr/bin/${name}
 %license /usr/share/licenses/${name}/LICENSE
+%license /usr/share/licenses/${name}/NOTICE
 
 %changelog
 * $(date '+%a %b %d %Y') packages <actions@github.com> - ${VERSION[$program]}-${FULL_RELEASE}

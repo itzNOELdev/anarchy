@@ -11,3 +11,7 @@ kit-status
 Clicking a workspace focuses it, and clicking the one shown cycles its layout, as on the Anarchy bar. Tiny has no menu, so the logo opens the default terminal, or the default browser on a right click.
 
 Build with `make` (needs `wayland`, `wayland-protocols`, `freetype2`, `pixman` and a C compiler) and install with `make install`.
+
+## License
+
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).

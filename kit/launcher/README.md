@@ -15,3 +15,7 @@ kit-launcher
 ```
 
 Build with `make` (needs `wayland`, `wayland-protocols`, `freetype2`, `pixman`, `libxkbcommon` and a C compiler) and install with `make install`.
+
+## License
+
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).
