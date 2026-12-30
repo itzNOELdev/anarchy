@@ -288,6 +288,7 @@ BarWidget {
         text: shown ? root.modeGlyph(root.activeMode) : (slot === root.slots ? "0" : String(slot))
         fontFamily: shown ? "anarchy" : (root.bar ? root.bar.fontFamily : Style.font.family)
         opacity: occupied || shown ? 1 : 0.5
+        melts: true
         horizontalMargin: 6
         verticalPadding: 6
         fixedWidth: root.vertical ? root.barSize : Style.space(20)

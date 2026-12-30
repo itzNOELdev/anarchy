@@ -25,6 +25,8 @@ Item {
   property bool useActiveColor: true
   property bool maintainIndicatorReveal: false
   property bool labelVisible: true
+  // One label turns into the next, for text of a glyph or two.
+  property bool melts: false
   // Off for icon-font labels, whose figure metrics say nothing about the glyph.
   property bool centerFigures: true
   property bool hasVisualContent: text !== ""
@@ -67,6 +69,7 @@ Item {
     if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(root)
   }
 
+  readonly property bool melting: melt.item !== null && melt.item.active
   readonly property bool vertical: bar ? bar.vertical : false
   readonly property int barSize: bar ? bar.barSize : Style.bar.sizeHorizontal
   readonly property real scaledHorizontalMargin: Style.spaceReal(horizontalMargin)
@@ -122,6 +125,7 @@ Item {
     id: label
     textFormat: Text.PlainText
     visible: root.labelVisible && !root.iconLabel
+    opacity: root.melting ? 0 : 1
     anchors.centerIn: parent
     // Centering the line box puts the figures above the bar's middle, since
     // the box keeps room for descenders. Center the figure height instead, so
@@ -158,6 +162,7 @@ Item {
   Loader {
     id: iconLoader
     active: root.iconLabel
+    opacity: root.melting ? 0 : 1
     width: Style.bar.iconCanvas
     height: Style.bar.iconCanvas
     x: (root.width - width) / 2
@@ -171,6 +176,27 @@ Item {
         paintedSize: Style.bar.iconSize
         color: root.active && root.useActiveColor ? root.activeColor : root.foreground
         rotation: root.textRotation
+      }
+    }
+  }
+
+  Loader {
+    id: melt
+    active: root.melts && root.labelVisible
+    anchors.fill: parent
+    sourceComponent: Component {
+      Item {
+        readonly property bool active: glyph.active
+
+        MeltingGlyph {
+          id: glyph
+          readonly property var icon: root.iconLabel ? iconLoader.item : null
+          color: icon ? icon.color : label.color
+          scale: root.pressScale
+          place: icon
+            ? { text: icon.text, family: icon.fontFamily, size: icon.renderedFontSize, scale: icon.paintedScale, x: iconLoader.x + icon.originX, baseline: iconLoader.y + icon.baselineY, native: false }
+            : { text: label.text, family: root.fontFamily, size: Math.round(root.fontSize), scale: 1, x: label.x, baseline: label.y + label.baselineOffset, native: true }
+        }
       }
     }
   }

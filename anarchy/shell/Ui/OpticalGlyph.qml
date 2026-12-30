@@ -37,6 +37,7 @@ Item {
   readonly property real horizontalCorrection: glyph.implicitWidth / 2 - (root.ink.x + tightWidth / 2)
   readonly property real paintedCenterX: glyph.x + (root.ink.x + tightWidth / 2) * paintedScale
   readonly property real paintedCenterY: glyph.y + (glyph.baselineOffset + root.ink.y + tightHeight / 2) * paintedScale
+  readonly property real originX: glyph.x
   readonly property real baselineY: glyph.y + glyph.baselineOffset * paintedScale
 
   TextMetrics {
