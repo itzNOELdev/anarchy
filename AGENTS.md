@@ -6,6 +6,7 @@ The repository holds the desktop and, beside it, the projects Anarchy carries as
 | --- | --- |
 | `anarchy/` | The desktop: commands (`bin/`), configs, the Quickshell shell, themes, icons, the manual and its tests, soft fork of `omacom/omarchy`. It is what `$ANARCHY_PATH` points at |
 | `albino/` | The theme maker (Go, Wails), soft fork of `omacom/aether` |
+| `backstage/` | The helper behind Backstage (Rust), Anarchy's own: it slows and pauses hidden apps and gives apps cores and limits of their own; its panel is `anarchy/shell/plugins/backstage/` |
 | `burrow/` | The screensaver (Rust), soft fork of `omacom/omarchy-screensaver` |
 | `collar/` | The Hyprland plugin that draws floating windows' titlebars (C++), soft fork of `omacom/omarchy-hyprland-titlebars` |
 | `den/` | The Settings app (C++/Qt), soft fork of `ipkalid/omarchy-settings` |
