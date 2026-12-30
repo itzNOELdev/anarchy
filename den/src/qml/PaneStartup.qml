@@ -30,12 +30,19 @@ SettingsPage {
         { value: "quiet", text: qsTr("Reopens, not waited for") },
     ]
 
-    readonly property bool replays: !!backend.values["startup.commands"]
+    readonly property string commands: backend.values["startup.commands"] || "off"
+    readonly property bool replays: commands !== "off"
     readonly property var dangers: [
         { does: "./cleanup.sh", then: qsTr("Deletes again, with files you made since") },
         { does: "rsync --delete work/ backup/", then: qsTr("Overwrites the backup a second time") },
         { does: "pg_restore --clean shop.dump", then: qsTr("Puts old data over what was added since") },
         { does: "npm publish", then: qsTr("Sends something out once more") },
+    ]
+
+    readonly property var dares: [
+        { does: "rm -rf build/", then: qsTr("Deletes again, whatever is there by now") },
+        { does: "sudo dd if=image of=/dev/sda", then: qsTr("Writes over that disk, which may be another one by then") },
+        { does: "mysql --password=… < old.sql", then: qsTr("Puts old data back, and the password is kept as you typed it") },
     ]
 
     function file(path) { return path ? "file://" + path : "" }
@@ -89,28 +96,24 @@ SettingsPage {
 
     SettingsGroup {
         title: qsTr("Commands")
-        footer: page.replays ? qsTr("Each command runs again with everything it was told. Turn this off to erase the ones that were kept.")
-                             : qsTr("Only apps, and terminal programs that just show something, come back.")
-        SettingRow {
-            id: commands
+        footer: page.commands === "daredevil" ? qsTr("Every command runs again, the dangerous ones too. Only what ends the session, such as a reboot, doesn't. Choose less to erase the ones that were kept.")
+                : page.replays ? qsTr("Each command runs again with everything it was told. Turn this off to erase the ones that were kept.")
+                : qsTr("Only apps, and terminal programs that just show something, come back.")
+        ChoiceRow {
             label: qsTr("Run commands again")
-            sublabel: qsTr("What is still running in a terminal when you leave starts over. Risky for some commands.")
-            keywords: qsTr("terminal replay repeat danger server script")
-            busy: backend.busy.indexOf("startup.commands") >= 0
-            dimmed: backend.values["startup.commands"] === undefined
-            // Turning it on is asked about first; turning it off never is.
-            function flip() {
-                if (page.replays) backend.set("startup.commands", false)
-                else if (!dimmed) replaying.open()
-            }
-            onActivated: flip()
-            DenToggle {
-                checked: page.replays
-                interactive: !commands.dimmed
-                onToggled: commands.flip()
-                Accessible.role: Accessible.CheckBox
-                Accessible.name: commands.label
-                Accessible.checked: checked
+            sublabel: qsTr("What is still running in a terminal starts over. Risky for some commands.")
+            keywords: qsTr("terminal replay repeat danger daredevil server script")
+            setting: "startup.commands"
+            options: [
+                { value: "off", text: qsTr("Never") },
+                { value: "on", text: qsTr("The safer ones") },
+                { value: "daredevil", text: qsTr("Daredevil") },
+            ]
+            // More danger is asked about first, less never is.
+            choose: value => {
+                if (value === "daredevil" && page.commands !== value) daring.open()
+                else if (value === "on" && !page.replays) replaying.open()
+                else backend.set("startup.commands", value)
             }
         }
     }
@@ -298,22 +301,33 @@ SettingsPage {
         textFormat: Text.PlainText
     }
 
+    component Danger: ColumnLayout {
+        required property var modelData
+        Layout.fillWidth: true
+        spacing: ui.s(1)
+        Said { text: modelData.does; color: ui.urgent; font.pixelSize: ui.body }
+        Said { text: modelData.then }
+    }
+
+    DenDialog {
+        id: daring
+        title: qsTr("Feeling like a daredevil?")
+        acceptText: qsTr("I'm a daredevil")
+        rejectText: qsTr("Maybe not")
+        onAccepted: backend.set("startup.commands", "daredevil")
+        Said { text: qsTr("Nothing dangerous is left out any more. Whatever is still running when you leave runs again when you log in, without asking:") }
+        Repeater { model: page.dares; delegate: Danger {} }
+        Said { text: qsTr("What runs as root asks for your password again, unless you set it up not to. Commands with a password in them are kept with it, in a file only you can read.") }
+        Said { text: qsTr("Only what ends the session, such as a reboot, is still left out. What they do can't be undone.") }
+    }
+
     DenDialog {
         id: replaying
         title: qsTr("Run commands again?")
         acceptText: qsTr("Turn on")
-        onAccepted: backend.set("startup.commands", true)
+        onAccepted: backend.set("startup.commands", "on")
         Said { text: qsTr("A server or a log viewer comes back just as you left it. But some commands do harm the second time:") }
-        Repeater {
-            model: page.dangers
-            delegate: ColumnLayout {
-                required property var modelData
-                Layout.fillWidth: true
-                spacing: ui.s(1)
-                Said { text: modelData.does; color: ui.urgent; font.pixelSize: ui.body }
-                Said { text: modelData.then }
-            }
-        }
+        Repeater { model: page.dangers; delegate: Danger {} }
         Said { text: qsTr("Anarchy leaves out anything run as root, commands known to delete, and any that look like they have a password in them. It can't know what a script does.") }
         Said { text: qsTr("Your commands are kept in a file only you can read. Turning this off erases them.") }
     }
