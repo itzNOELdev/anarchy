@@ -24,9 +24,10 @@ BarWidget {
   readonly property var pinnedItems: bucket("pinned")
   readonly property var drawerItems: bucket("drawer")
   readonly property var allItems: bucket("all")
-  readonly property int drawerCount: drawerItems.length
+  // The same two with their marks, which outlast an icon until it has left.
+  property var pinnedMarks: []
+  property var drawerMarks: []
   readonly property int trayItemExtent: Style.bar.iconSlot
-  readonly property int trayItemGap: 0
   readonly property int trayJoinGap: 0
   // Bar widgets dragged into the tray section sit in the drawer after the
   // app icons. The bar draws them into sectionHost, and outlines it while a
@@ -40,7 +41,7 @@ BarWidget {
   readonly property int sectionCount: bar && bar.layoutConfig && Array.isArray(bar.layoutConfig.tray) ? bar.layoutConfig.tray.length : 0
   readonly property real sectionExtent: sectionHost ? (vertical ? sectionHost.implicitHeight : sectionHost.implicitWidth) : 0
   readonly property bool hasDrawer: allItems.length > 0 || sectionCount > 0 || barDragging
-  readonly property int drawerExtent: drawerCount * trayItemExtent + Math.max(0, drawerCount - 1) * trayItemGap + sectionExtent
+  readonly property real drawerExtent: roomFor(drawerMarks) * trayItemExtent + sectionExtent
   // A widget being dragged along the bar opens the drawer, to show where it
   // can go, and so does any panel open from the tray or the tray section.
   readonly property bool barDragging: !!bar && bar.traySectionDragActive === true
@@ -219,6 +220,59 @@ BarWidget {
     return result
   }
 
+  function roomFor(marks) {
+    var room = 0
+    for (var i = 0; i < marks.length; i++) room += marks[i].room
+    return room
+  }
+
+  function syncMarks(marks, items) {
+    var kept = [], known = []
+    for (var i = 0; i < marks.length; i++) {
+      var mark = marks[i]
+      mark.present = mark.item !== null && items.indexOf(mark.item) !== -1
+      if (mark.present) known.push(mark.item)
+      if (mark.shown) kept.push(mark)
+      else mark.destroy()
+    }
+    for (var j = 0; j < items.length; j++)
+      if (known.indexOf(items[j]) === -1) kept.push(trayMark.createObject(root, { item: items[j] }))
+    return kept
+  }
+
+  function syncPinned() { pinnedMarks = syncMarks(pinnedMarks, pinnedItems) }
+  function syncDrawer() { drawerMarks = syncMarks(drawerMarks, drawerItems) }
+  onPinnedItemsChanged: syncPinned()
+  onDrawerItemsChanged: syncDrawer()
+
+  Component {
+    id: trayMark
+
+    Arrival {
+      property QtObject item: null
+      // The last one it had, to leave with.
+      property var icon: ""
+      readonly property var currentIcon: item ? item.icon : ""
+      onCurrentIconChanged: if (currentIcon) icon = currentIcon
+      vertical: root.vertical
+      edge: root.fixedEdge
+      settled: root.settled
+      onGone: {
+        Qt.callLater(root.syncPinned)
+        Qt.callLater(root.syncDrawer)
+      }
+    }
+  }
+
+  // The chevron, for the drawer that comes with the first icon.
+  Arrival {
+    id: chevron
+    present: root.hasDrawer
+    vertical: root.vertical
+    edge: root.fixedEdge
+    settled: root.settled
+  }
+
   function persistTrayState(pinned, hidden) {
     if (!root.bar || !root.bar.shell || typeof root.bar.shell.updateEntryInline !== "function") return
     var id = root.moduleName || "anarchy.tray"
@@ -249,7 +303,7 @@ BarWidget {
     persistTrayState(p, h)
   }
 
-  visible: pinnedItems.length > 0 || hasDrawer
+  present: pinnedItems.length > 0 || hasDrawer
   clip: false
   implicitWidth: root.vertical ? root.barSize : trayContent.implicitWidth
   implicitHeight: root.vertical ? trayContent.implicitHeight : root.barSize
@@ -300,7 +354,7 @@ BarWidget {
     Item {
       id: horizontalTrayRoot
 
-      readonly property int chevronWidth: root.hasDrawer ? expandIcon.implicitWidth : 0
+      readonly property real chevronWidth: chevron.wide(expandIcon.implicitWidth)
       readonly property var sectionShown: root.shownSection(drawerArea.x + trayClip.x, trayClip.width, drawerArea.x + trayClip.x + drawerContent.x + section.x, section.width)
 
       implicitWidth: pinnedRow.implicitWidth + chevronWidth + root.revealExtent
@@ -311,7 +365,7 @@ BarWidget {
         x: root.fixedAtStart ? pinnedRow.implicitWidth : 0
         width: horizontalTrayRoot.chevronWidth + root.revealExtent
         height: root.barSize
-        visible: root.hasDrawer
+        visible: chevron.shown
 
         HoverHandler {
           onHoveredChanged: root.expanded = hovered
@@ -322,7 +376,8 @@ BarWidget {
           bar: root.bar
           width: implicitWidth
           height: implicitHeight
-          x: root.fixedAtStart ? root.revealExtent : 0
+          arrival: chevron
+          x: root.fixedAtStart ? root.revealExtent : horizontalTrayRoot.chevronWidth - width
           text: root.fixedAtStart ? "\uf054" : "\uf053"
           onPressed: function(button) {
             if (button === Qt.LeftButton || button === Qt.RightButton) root.managePopupOpen = !root.managePopupOpen
@@ -333,7 +388,7 @@ BarWidget {
         // beside the pinned icons, the section nearest them.
         Item {
           id: trayClip
-          x: root.fixedAtStart ? 0 : expandIcon.width
+          x: root.fixedAtStart ? 0 : horizontalTrayRoot.chevronWidth
           anchors.verticalCenter: parent.verticalCenter
           width: root.revealExtent
           height: root.barSize
@@ -349,11 +404,10 @@ BarWidget {
               id: trayIcons
               x: root.fixedAtStart ? root.sectionExtent : 0
               anchors.verticalCenter: parent.verticalCenter
-              spacing: root.trayItemGap
               layer.enabled: true
 
               Repeater {
-                model: root.drawerItems
+                model: ScriptModel { values: root.drawerMarks }
                 TrayItem {}
               }
             }
@@ -373,11 +427,10 @@ BarWidget {
         id: pinnedRow
         x: root.fixedAtStart ? 0 : drawerArea.width
         anchors.verticalCenter: parent.verticalCenter
-        spacing: root.trayItemGap
         leftPadding: !root.fixedAtStart && root.pinnedItems.length > 0 && root.allItems.length > 0 ? root.trayJoinGap : 0
         rightPadding: root.fixedAtStart && root.pinnedItems.length > 0 && root.allItems.length > 0 ? root.trayJoinGap : 0
         Repeater {
-          model: root.pinnedItems
+          model: ScriptModel { values: root.pinnedMarks }
           TrayItem {}
         }
       }
@@ -390,7 +443,7 @@ BarWidget {
     Item {
       id: verticalTrayRoot
 
-      readonly property int chevronHeight: root.hasDrawer ? expandIcon.implicitHeight : 0
+      readonly property real chevronHeight: chevron.high(expandIcon.implicitHeight)
       readonly property var sectionShown: root.shownSection(drawerArea.y + trayClip.y, trayClip.height, drawerArea.y + trayClip.y + drawerContent.y + section.y, section.height)
 
       implicitWidth: root.barSize
@@ -401,7 +454,7 @@ BarWidget {
         y: root.fixedAtStart ? pinnedCol.implicitHeight : 0
         width: root.barSize
         height: verticalTrayRoot.chevronHeight + root.revealExtent
-        visible: root.hasDrawer
+        visible: chevron.shown
 
         HoverHandler {
           onHoveredChanged: root.expanded = hovered
@@ -412,7 +465,8 @@ BarWidget {
           bar: root.bar
           width: implicitWidth
           height: implicitHeight
-          y: root.fixedAtStart ? root.revealExtent : 0
+          arrival: chevron
+          y: root.fixedAtStart ? root.revealExtent : verticalTrayRoot.chevronHeight - height
           text: root.fixedAtStart ? "\uf054" : "\uf053"
           textRotation: 90
           onPressed: function(button) {
@@ -424,7 +478,7 @@ BarWidget {
         // beside the pinned icons, the section nearest them.
         Item {
           id: trayClip
-          y: root.fixedAtStart ? 0 : expandIcon.height
+          y: root.fixedAtStart ? 0 : verticalTrayRoot.chevronHeight
           anchors.horizontalCenter: parent.horizontalCenter
           width: root.barSize
           height: root.revealExtent
@@ -440,11 +494,10 @@ BarWidget {
               id: trayIcons
               y: root.fixedAtStart ? root.sectionExtent : 0
               anchors.horizontalCenter: parent.horizontalCenter
-              spacing: root.trayItemGap
               layer.enabled: true
 
               Repeater {
-                model: root.drawerItems
+                model: ScriptModel { values: root.drawerMarks }
                 TrayItem {}
               }
             }
@@ -464,11 +517,10 @@ BarWidget {
         id: pinnedCol
         y: root.fixedAtStart ? 0 : drawerArea.height
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: root.trayItemGap
         topPadding: !root.fixedAtStart && root.pinnedItems.length > 0 && root.allItems.length > 0 ? root.trayJoinGap : 0
         bottomPadding: root.fixedAtStart && root.pinnedItems.length > 0 && root.allItems.length > 0 ? root.trayJoinGap : 0
         Repeater {
-          model: root.pinnedItems
+          model: ScriptModel { values: root.pinnedMarks }
           TrayItem {}
         }
       }
@@ -949,31 +1001,35 @@ BarWidget {
   component TrayItem: Item {
     id: trayItemRoot
 
+    // Its mark; the app's icon is there only while it is present.
     required property var modelData
+    readonly property var trayItem: modelData.item
 
-    visible: modelData.status !== Status.Passive
-    implicitWidth: visible ? root.trayItemExtent : 0
-    implicitHeight: visible ? root.trayItemExtent : 0
+    implicitWidth: modelData.wide(root.trayItemExtent)
+    implicitHeight: modelData.high(root.trayItemExtent)
 
     function displayMenu(mouse) {
-      root.openTrayMenu(trayItemRoot.modelData, trayItemRoot, mouse)
+      root.openTrayMenu(trayItemRoot.trayItem, trayItemRoot, mouse)
     }
 
     TrayIcon {
-      x: Math.round((parent.width - width) / 2)
-      y: Math.round((parent.height - height) / 2)
+      x: Math.round((root.vertical ? 0 : trayItemRoot.modelData.stand(root.trayItemExtent, parent.width)) + (root.trayItemExtent - width) / 2)
+      y: Math.round((root.vertical ? trayItemRoot.modelData.stand(root.trayItemExtent, parent.height) : 0) + (root.trayItemExtent - height) / 2)
       width: Style.bar.iconSize
       height: Style.bar.iconSize
       icon: trayItemRoot.modelData.icon
+      scale: trayItemRoot.modelData.presence
+      opacity: trayItemRoot.modelData.presence
     }
 
     MouseArea {
       id: mouseArea
       anchors.fill: parent
       acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+      enabled: trayItemRoot.modelData.present && trayItemRoot.trayItem !== null
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
-      onEntered: if (root.bar) root.bar.showTooltip(trayItemRoot, root.trayTooltip(modelData))
+      onEntered: if (root.bar) root.bar.showTooltip(trayItemRoot, root.trayTooltip(trayItemRoot.trayItem))
       onExited: if (root.bar) root.bar.hideTooltip(trayItemRoot)
       onPressed: function(mouse) {
         if (mouse.button === Qt.RightButton) {
@@ -985,20 +1041,20 @@ BarWidget {
         if (mouse.button === Qt.RightButton) {
           mouse.accepted = true
         } else if (mouse.button === Qt.MiddleButton) {
-          trayItemRoot.modelData.secondaryActivate()
-        } else if (trayItemRoot.modelData.onlyMenu) {
+          trayItemRoot.trayItem.secondaryActivate()
+        } else if (trayItemRoot.trayItem.onlyMenu) {
           trayItemRoot.displayMenu(mouse)
         } else {
-          trayItemRoot.modelData.activate()
+          trayItemRoot.trayItem.activate()
         }
       }
       // A double-click's second click lands here, not in onClicked.
       onDoubleClicked: function(mouse) {
-        if (mouse.button === Qt.LeftButton && TrayModel.activatesOnDoubleClick(trayItemRoot.modelData))
-          trayItemRoot.modelData.activate()
+        if (mouse.button === Qt.LeftButton && TrayModel.activatesOnDoubleClick(trayItemRoot.trayItem))
+          trayItemRoot.trayItem.activate()
       }
       onWheel: function(wheel) {
-        trayItemRoot.modelData.scroll(wheel.angleDelta.y, false)
+        trayItemRoot.trayItem.scroll(wheel.angleDelta.y, false)
       }
     }
 
