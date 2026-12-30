@@ -244,5 +244,5 @@ Settings speaks English. `src/i18n/en.json` holds only the English plural forms 
 
 ## License
 
-MIT. The theme and translator code is adapted from Omarchy's apps (Omacut and
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE). The theme and translator code is adapted from Omarchy's apps (Omacut and
 Monologue) by David Heinemeier Hansson.

@@ -43,6 +43,7 @@ install -Dm755 "$WORKDIR/build/den" "$STAGE/usr/bin/den"
 install -Dm644 "$SRC/data/den.desktop" "$STAGE/usr/share/applications/den.desktop"
 install -Dm644 "$SRC/data/den.svg" "$STAGE/usr/share/icons/hicolor/scalable/apps/den.svg"
 install -Dm644 "$SRC/LICENSE" "$STAGE/usr/share/licenses/den/LICENSE"
+install -Dm644 "$SRC/NOTICE" "$STAGE/usr/share/licenses/den/NOTICE"
 install -Dm644 "$SRC/README.md" "$STAGE/usr/share/doc/den/README.md"
 [[ -x "$STAGE/usr/bin/den" ]] || die "den was not installed"
 
@@ -62,7 +63,7 @@ Name:           den
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's Settings app
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/den
 # QML modules and image plugins load at runtime, unseen by the ELF scan.
 Requires:       qt6-qtdeclarative
