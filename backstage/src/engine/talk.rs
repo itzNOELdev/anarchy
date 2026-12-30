@@ -114,6 +114,10 @@ impl<G: Ground> Engine<G> {
                 self.settings.set("on", if words[0] == "on" { "true" } else { "false" })?;
                 self.resting_until = 0.0;
             }
+            ["toggle"] => {
+                self.settings.set("on", if self.on() { "false" } else { "true" })?;
+                self.resting_until = 0.0;
+            }
             ["limit", which, rest @ ..] => self.limit(which, rest)?,
             ["park", what] => {
                 let threads = if matches!(*what, "none" | "all") {

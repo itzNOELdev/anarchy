@@ -13,6 +13,7 @@
 # anarchy:subcommand=resume — Go on after a pause
 # anarchy:subcommand=on — Slow down and pause what nobody can see
 # anarchy:subcommand=off — Leave every app alone, from now on
+# anarchy:subcommand=toggle — On if it is off, and off if it is on
 # anarchy:subcommand=set [setting value] — Change a setting, or show them all
 # anarchy:subcommand=forget [app] — What was learned about an app, or about all, and what was saved
 # anarchy:subcommand=check — What works on this computer

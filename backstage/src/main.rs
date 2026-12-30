@@ -50,7 +50,7 @@ What every app may use, and what happens to the ones nobody can see.
   park <fast|slow|0-7|none>  Cores no app may use
   pause [minutes]          Leave every app alone, for so long or until resume
   resume
-  on, off
+  on, off, toggle
   set [setting value]      Change a setting, or show them all
   forget [app]             What was learned about it, or about all, and what was saved
   check                    What works on this computer

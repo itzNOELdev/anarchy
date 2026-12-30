@@ -967,6 +967,21 @@ fn always_full_speed_wakes_what_was_paused_by_hand() {
 }
 
 #[test]
+fn the_menu_turns_it_off_and_on() {
+    let mut desk = desk(pausing());
+    desk.app("files", 10, "1").app("web", 20, "2").wait(400.0);
+    assert!(desk.frozen("web"));
+    desk.act("toggle").unwrap();
+    desk.wait(1.0);
+    assert!(desk.all_free() && desk.engine.brief()["on"] == false);
+    // Turned on again, a rest that was asked for before is over too.
+    desk.act("pause 60").unwrap();
+    desk.act("toggle").unwrap();
+    let brief = desk.engine.brief();
+    assert!(brief["on"] == true && brief["resting"] == false);
+}
+
+#[test]
 fn only_what_has_no_window_is_closed() {
     let mut desk = desk(pausing());
     desk.app("web", 10, "1");
