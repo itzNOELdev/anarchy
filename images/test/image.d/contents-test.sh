@@ -134,6 +134,23 @@ test_voxtype_config_installed() {
   fi
 }
 
+# A model the image's Voxtype is too old for leaves dictation silent.
+test_voxtype_runs_every_model() {
+  local found
+  if found=$(in_image 'set -e
+have=$(voxtype --version | cut -d" " -f2)
+models=$(jq -r "to_entries[] | select(.value.voxtype) | \"\(.key) \(.value.voxtype)\"" /usr/share/anarchy/default/voxtype/tiers.json)
+[[ -n $have && -n $models ]]
+while read -r tier needed; do
+  [[ $(printf "%s\n" "$needed" "$have" | sort -V | head -n 1) == "$needed" ]] ||
+    { echo "$tier needs Voxtype $needed, the image has $have"; exit 1; }
+done <<<"$models"'); then
+    pass "the image's Voxtype is new enough for every dictation model"
+  else
+    fail "the image's Voxtype is new enough for every dictation model" "$found"
+  fi
+}
+
 test_skel_unchanged_from_base() {
   local list='cd /etc/skel && find . | sort' installed base
   if installed=$(in_image "$list") && base=$(in_base "$list") && [[ $installed == "$base" ]]; then pass "/etc/skel is the base's"; else fail "/etc/skel is the base's"; fi
@@ -524,6 +541,7 @@ test_build_id_matches_source
 test_core_rpms_present
 test_image_software_manifest
 test_voxtype_config_installed
+test_voxtype_runs_every_model
 test_skel_unchanged_from_base
 test_interactive_shells_load_anarchy
 test_no_build_repos_left
