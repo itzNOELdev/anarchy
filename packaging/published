@@ -72,7 +72,7 @@ while read -r app commit; do
     behind=$((behind + 1))
     continue
   fi
-  while IFS== read -r folder tree; do
+  while IFS='=' read -r folder tree; do
     pinned=$(git rev-parse --verify --quiet "$commit:$folder") || die "$app: no $folder at $commit"
     if [[ $pinned != "$tree" ]]; then
       echo "$app: published is not the pinned ${commit:0:9}"
