@@ -1,9 +1,13 @@
 //! Backstage: what every app may use. Apps nobody looks at wait backstage, and any app can
 //! have cores and limits of its own.
 
+mod apps;
 mod bus;
 mod cores;
+mod entries;
 mod held;
+mod hypr;
+mod procs;
 mod unit;
 
 use anyhow::{Result, bail};
@@ -15,6 +19,7 @@ use unit::Unit;
 const HELP: &str = "\
 Usage: backstage <command>
 
+  apps       The apps that have a window, and the units they run in
   check      What works on this computer
   recover    Let go of everything a helper that was killed left frozen or limited
 ";
@@ -43,6 +48,32 @@ fn recover() -> Result<()> {
     Ok(())
 }
 
+fn list_apps() -> Result<()> {
+    let (look, processes, mut entries) = (hypr::Look::take()?, procs::Processes::read(), entries::Entries::default());
+    for app in apps::group(&look.windows, &processes, &slice()?) {
+        let name = entries.find(&app.class).map_or(app.class.clone(), |entry| entry.name);
+        let seen = if app.shown() { "on screen" } else { "hidden" };
+        println!(
+            "{name}: {} windows, {seen}{}",
+            app.windows.len(),
+            if app.shared { ", something else runs in it" } else { "" }
+        );
+        for unit in &app.units {
+            println!("  {}", unit.rsplit('/').next().unwrap_or_default());
+        }
+    }
+    Ok(())
+}
+
+/// Everything the user starts is under it, and nothing the desktop is made of.
+fn slice() -> Result<String> {
+    if let Ok(slice) = std::env::var("ANARCHY_BACKSTAGE_SLICE") {
+        return Ok(slice);
+    }
+    let uid = unsafe { libc::getuid() };
+    Ok(format!("user.slice/user-{uid}.slice/user@{uid}.service/app.slice"))
+}
+
 fn check() {
     let cores = Cores::read();
     let fast = cores.all.iter().filter(|core| core.fast).count();
@@ -58,9 +89,7 @@ fn check() {
     } else {
         println!("Cores       {fast} of one kind; slowed apps only come after others");
     }
-    let own = unit::of_process(std::process::id()).unwrap_or_default();
-    let session = own.split_once(".service/").map(|(user, _)| format!("{user}.service/app.slice")).unwrap_or_default();
-    let group = Unit::open(&session);
+    let group = slice().and_then(|slice| Unit::open(&slice));
     let has = |what: &str| {
         group
             .as_ref()
@@ -81,6 +110,7 @@ fn main() {
             check();
             Ok(())
         }
+        Some("apps") => list_apps(),
         Some("recover") => recover(),
         None | Some("help" | "--help" | "-h") => {
             print!("{HELP}");
