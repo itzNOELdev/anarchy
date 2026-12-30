@@ -8,7 +8,11 @@
 
 local paths = require("default.hypr.paths")
 
-local M = {}
+local M = {
+  -- More than this is no session, and reading it would hold up the desktop.
+  LARGEST = 1 << 20,
+}
+local LONGEST = 1 << 14
 
 local DIR = paths.state_home .. "/anarchy/sessions/"
 local FILE = DIR .. "now"
@@ -135,13 +139,13 @@ local function load()
   if not file then
     return
   end
-  local text = file:read("a")
+  local text = file:read(M.LARGEST) or ""
   file:close()
 
   local same, unfinished = false, false
   local older = {}
   for line in text:gmatch("[^\n]+") do
-    local kind, fields = fields_of(line)
+    local kind, fields = fields_of(#line <= LONGEST and line or "")
     if kind == "session" then
       same, unfinished = fields.id == session, fields.reopening ~= nil
       reopening, tries = same and unfinished, tonumber(fields.tries) or 0
@@ -373,8 +377,8 @@ end
 function M.read(path)
   local lines = {}
   local file = io.open(path, "r")
-  for line in file and file:lines() or function() end do
-    local kind, fields = fields_of(line)
+  for line in (file and file:read(M.LARGEST) or ""):gmatch("[^\n]+") do
+    local kind, fields = fields_of(#line <= LONGEST and line or "")
     if kind then
       lines[kind] = lines[kind] or {}
       table.insert(lines[kind], fields)

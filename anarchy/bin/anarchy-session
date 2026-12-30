@@ -29,6 +29,7 @@ asmyshlyaev177/omarchy-last-session (MIT, Copyright (c) 2026 Aleksandr Smyshliae
 from __future__ import annotations
 
 import configparser
+import fcntl
 import functools
 import glob
 import json
@@ -69,6 +70,10 @@ IN_TERMINAL = "terminal:"
 # An app that ends well without a window of its own may have asked one that runs
 # already for it. How long that window is waited for.
 HANDED_OVER_S = 15
+# As session.lua reads them.
+LARGEST, LONGEST = 1 << 20, 1 << 14
+# How long web apps wait for the first window of their browser.
+BROWSER_S = 10
 
 # They say nothing of what they run, and never start by themselves.
 RUNNERS = re.compile(r"(python[\d.]*|node|bun|deno|java|bash|sh|zsh|fish|dash|nu|perl|ruby|lua[\d.]*|gjs|electron[\d]*|wine[\w-]*|env|flatpak|bwrap)$")
@@ -128,11 +133,13 @@ def encode(value: object) -> str:
 def read_session(path: str) -> list[tuple[str, dict[str, str]]]:
     try:
         with open(path, encoding="utf-8", errors="surrogateescape", newline="\n") as f:
-            text = f.read()
+            text = f.read(LARGEST)
     except OSError:
         return []
     lines = []
     for line in text.split("\n"):
+        if len(line) > LONGEST:
+            continue
         kind, _, rest = line.partition("\t")
         if kind:
             pairs = (part.partition("=") for part in rest.split("\t"))
@@ -496,6 +503,12 @@ class App:
         return self.cls.startswith(("org.anarchy.", "TUI."))
 
     @property
+    def named(self) -> bool:
+        """Whether a terminal goes by another class than it has by itself."""
+        usual = {self.entry.id, self.entry.keys.get("StartupWMClass", ""), os.path.basename(self.window.get("exe", ""))} if self.entry else set()
+        return self.terminal and self.cls.lower() not in {name.lower() for name in usual}
+
+    @property
     def once(self) -> bool:
         """Has all of its windows back from one start."""
         return bool(self.browser or self.editor)
@@ -583,7 +596,7 @@ class App:
             return [self.loose]
         command = self.entry.command() if self.entry else []
         # Where its place is known by the class it had.
-        return command + (self.entry.option("TerminalArgAppId", self.cls) if self.entry and self.terminal and self.own_class else [])
+        return command + (self.entry.option("TerminalArgAppId", self.cls) if self.entry and self.named else [])
 
     def command(self) -> list[str]:
         """The app with all it had."""
@@ -866,7 +879,23 @@ def leave_running(starts: list[App]) -> list[App | None]:
     return out
 
 
+def hold_opening(at_login: bool) -> int:
+    """One session opens at a time: two would open everything twice. Let go of once
+    everything is started, after which reopen.lua says whether it is still coming."""
+    lock = os.open(f"{RUNTIME}/anarchy-session.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | (0 if at_login else fcntl.LOCK_NB))
+        busy = not at_login and tell_hyprland("assert(o.session.busy())") == "ok"
+    except OSError:
+        busy = True
+    if busy:
+        subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.busy")])
+        sys.exit(1)
+    return lock
+
+
 def open_session(path: str, only: list[str] | None = None, commands: list[str] | None = None) -> None:
+    lock = hold_opening(commands is not None)
     lines = read_session(path)
     starts: list[App | None] = list(make_plan(lines))
     if commands is None and only is None:
@@ -901,6 +930,7 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
             return None
 
     def watch(number: int, app: App, command: list[str]) -> None:
+        hold(app)
         process = start(number, app, command)
         code = process.wait() if process else 1
         # What came with it may be what it could not start with.
@@ -911,6 +941,16 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
             return
         gone[number] = app
         tell_hyprland(f"o.session.gone({number})")
+
+    # A web app started before its browser would start that without its windows.
+    browsers = [number for number, app in enumerate(starts, 1) if app and app.chromium and number not in others]
+
+    def hold(app: App) -> None:
+        until = time.monotonic() + BROWSER_S
+        while app.url and time.monotonic() < until and any(
+            tell_hyprland(f"assert(o.session.waits({number}))") == "ok" for number in browsers
+        ):
+            time.sleep(0.1)
 
     # What is on show first.
     shown = {fields.get("workspace"): 0 if fields.get("focused") else 1 for kind, fields in lines if kind == "monitor"}
@@ -932,6 +972,8 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
             print(f"anarchy-session: {app.id}: {problem}", file=sys.stderr)
             command = app.plain()
         threading.Thread(target=watch, args=(number, app, command), daemon=True).start()
+
+    os.close(lock)
 
     # As long as it takes: what is slow is still coming, and reopen.lua says when all is
     # there or the user went ahead.

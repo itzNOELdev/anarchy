@@ -51,6 +51,7 @@ SH
 cat >"$test_tmp/bin/hyprctl" <<'SH'
 #!/bin/bash
 case $2 in
+*busy*) [[ -e $TEST_TMP/busy ]] || { echo "error: not busy"; exit 1; } ;;
 o.session.expect*) (sleep 1; kill -USR1 "$(sed -nE 's/^plan.*helper=([0-9]+).*/\1/p' "$XDG_RUNTIME_DIR/anarchy-session-plan")") >/dev/null 2>&1 & ;;
 esac
 echo ok
@@ -103,6 +104,14 @@ pass "apps start from their entries, and no command runs twice"
 [[ $(<"$test_tmp/notified") == *Broken*"anarchy-session again --with $test_tmp/state/anarchy/sessions/last 0x8" ]] ||
   fail "an app that doesn't start is named, and can be tried again" "$(cat "$test_tmp/notified")"
 pass "an app that doesn't start is named, and can be tried again"
+
+# One that is still opening isn't opened on top of itself.
+touch "$test_tmp/busy"
+: >"$test_tmp/started"
+! session open || fail "a session doesn't open while another is"
+[[ ! -s $test_tmp/started ]] || fail "a session doesn't open while another is" "$(cat "$test_tmp/started")"
+rm "$test_tmp/busy"
+pass "a session doesn't open while another is"
 
 # Tmux and Herdr come back as their own hotkeys open them.
 printf '#!/bin/bash\n' | tee "$test_tmp/bin/tmux" >"$test_tmp/bin/herdr"

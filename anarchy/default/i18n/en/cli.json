@@ -373,6 +373,7 @@
   "screensaver.repoPlaceholder": "Git repo URL of a screensaver (https or git@host:org/repo.git)",
   "session.again": "Try again",
   "session.allOpen": "Everything in it is open already",
+  "session.busy": "A session is still opening",
   "session.failed": "Couldn't open %1",
   "session.failedHint": "Everything else from last time is back.",
   "session.gaveUp": "Your last apps were not reopened",

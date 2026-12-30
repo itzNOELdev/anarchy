@@ -1,0 +1,410 @@
+"""Drives sessions of real windows for session-live-test.sh."""
+
+import json
+import os
+import random
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = sys.argv[1]
+RUNTIME = os.environ["XDG_RUNTIME_DIR"]
+TMP = tempfile.mkdtemp(prefix="anarchy-session-live.")
+HOME = f"{TMP}/home"
+STATE = f"{HOME}/.local/state"
+DIR = f"{STATE}/anarchy/sessions"
+BIN = f"{TMP}/bin"
+APPS = f"{HOME}/.local/share/applications"
+ENV = {
+    **os.environ, "HOME": HOME, "PATH": f"{BIN}:{ROOT}/bin:{os.environ['PATH']}", "ANARCHY_PATH": ROOT, "XDG_STATE_HOME": STATE,
+    "XDG_CONFIG_HOME": f"{HOME}/.config", "XDG_DATA_HOME": f"{HOME}/.local/share", "XDG_CACHE_HOME": f"{HOME}/.cache", "SHELL": "/bin/bash",
+}
+SEED = int(os.environ.get("SESSION_SEED") or 1)
+ROUNDS = int(os.environ.get("SESSION_ROUNDS") or 5)
+# A border or a gap rounds by a pixel or two.
+SLACK = 3
+# What is out of view on a Canvas or a Scrolling reaches over a monitor beside it, where
+# the pointer still finds it.
+APART = 9000
+LAYOUTS = ("dwindle", "master", "scrolling", "floating", "canvas", "atlas", "deck", "duo", "zones", "orbit", "grid")
+
+
+def run(*args, **options):
+    return subprocess.run(args, capture_output=True, text=True, env=ENV, timeout=60, **options)
+
+
+def lua(code):
+    answer = run("hyprctl", "eval", code).stdout.strip()
+    if answer != "ok":
+        raise AssertionError(f"{code[:120]}: {answer}")
+
+
+def ask(what):
+    return json.loads(run("hyprctl", "-j", what).stdout)
+
+
+def until(check, seconds, what):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if check():
+            return
+        time.sleep(0.05)
+    raise AssertionError(f"timed out: {what}")
+
+
+def write(path, text, mode=0o644):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
+        f.write(text)
+    os.chmod(path, mode)
+
+
+def passed(what):
+    print(f"ok - {what}", flush=True)
+
+
+def set_up():
+    os.makedirs(f"{STATE}/anarchy", exist_ok=True)
+    write(f"{BIN}/uwsm-app", f'#!/bin/bash\nwhile [[ $1 != "--" ]]; do shift; done; shift\necho "$*" >>"{TMP}/started"\nexec "$@"\n', 0o755)
+    write(f"{BIN}/anarchy-notification-send", f'#!/bin/bash\necho "$*" >>"{TMP}/notified"\n', 0o755)
+    for name in ("anarchy-shell", "anarchy-restart-hyprctl", "xdg-open"):
+        write(f"{BIN}/{name}", "#!/bin/bash\n", 0o755)
+    config = os.path.realpath(f"{RUNTIME}/../cfg/hyprland.lua")
+    values = {name: ENV[name] for name in ("HOME", "PATH", "ANARCHY_PATH", "XDG_STATE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME")}
+    env = ", ".join(f"[{json.dumps(name)}] = {json.dumps(value)}" for name, value in values.items())
+    write(config, f"""
+      local set, real = {{ {env} }}, real_getenv or os.getenv
+      real_getenv = real
+      os.getenv = function(name) return set[name] or real(name) end
+      for name, value in pairs(set) do hl.env(name, value) end
+      for name in pairs(package.loaded) do
+        if name:find("^default.hypr") then package.loaded[name] = nil end
+      end
+      dofile("{ROOT}/default/hypr/hyprland.lua")
+      -- Hyprland's bar of errors takes room, and the plugins here can be older.
+      hl.config({{ animations = {{ enabled = false }}, debug = {{ suppress_errors = true }} }})
+      hl.monitor({{ output = "HEADLESS-1", mode = "2560x1600@60", position = "0x0", scale = 1.6 }})
+      hl.monitor({{ output = "HEADLESS-2", mode = "1920x1080@60", position = "{APART}x0", scale = 1 }})
+    """)
+    run("hyprctl", "reload")
+    time.sleep(1)
+    wrong = [line for line in run("hyprctl", "configerrors").stdout.splitlines() if line.strip()]
+    if wrong:
+        print("\n".join(wrong), file=sys.stderr)
+
+
+def home(workspace):
+    with open(f"{STATE}/anarchy/monitors/workspaces", encoding="utf-8") as f:
+        blocks = {int(block): name for block, name, _ in (line.rstrip("\n").split("\t", 2) for line in f)}
+    return blocks[(workspace - 1) // 10]
+
+
+def app(name):
+    """An app of its own to everything that looks: foot is only what draws it."""
+    write(f"{BIN}/{name}", f'#!/bin/bash\nexec -a {name} foot --app-id={name} --title={name} sh -c "sleep 1000"\n', 0o755)
+    write(f"{APPS}/{name}.desktop", f"[Desktop Entry]\nType=Application\nName=App {name}\nExec={name} %U\n")
+
+
+def windows():
+    # Hyprland opens windows of its own, as for asking for a donation.
+    return {client["class"]: client for client in ask("clients") if client["mapped"] and not client["class"].startswith("hyprland-")}
+
+
+def open_app(name, workspace):
+    # As the hotkeys do: every monitor has ten of its own.
+    lua(f'hl.dispatch(o.workspaces.focus({(workspace - 1) % 10 + 1}, "{home(workspace)}"))')
+    until(lambda: ask("activeworkspace")["id"] == workspace, 2, f"showing {workspace}")
+    app(name)
+    subprocess.Popen([name], env=ENV, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    until(lambda: name in windows(), 10, f"{name} opening")
+    if windows()[name]["workspace"]["id"] != workspace:
+        raise AssertionError(f"{name} opened on {windows()[name]['workspace']['name']}, not {workspace}")
+
+
+def close_all(how=signal.SIGTERM):
+    for client in ask("clients"):
+        try:
+            os.kill(client["pid"], how)
+        except ProcessLookupError:
+            pass
+    until(lambda: not ask("clients"), 10, "everything closing")
+
+
+def layout(workspace, mode):
+    # Dwindle and Master are both Tiling.
+    way, mode = mode, "dwindle" if mode == "master" else mode
+    if mode == "dwindle":
+        lua(f'o.tiling.choose("{workspace}", "{way}")')
+    code = f'o.workspace_mode({{ workspace = "{workspace}", mode = "{mode}" }})'
+    write(f"{STATE}/anarchy/workspace-layouts/{workspace}.lua", code + "\n")
+    lua(code)
+
+
+def look():
+    time.sleep(0.35)
+    monitors = {monitor["id"]: monitor["name"] for monitor in ask("monitors")}
+    out, by_address = {}, {client["address"]: name for name, client in windows().items()}
+    for name, client in windows().items():
+        out[name] = {
+            "workspace": client["workspace"]["name"], "monitor": monitors.get(client["monitor"]), "at": client["at"], "size": client["size"],
+            "floating": client["floating"], "pinned": client["pinned"], "fullscreen": client["fullscreen"],
+            "group": [by_address.get(address) for address in client["grouped"]],
+        }
+    shown = {monitor["name"]: (monitor["activeWorkspace"]["name"], monitor["focused"]) for monitor in ask("monitors")}
+    return out, shown, ask("activewindow").get("class")
+
+
+def was_out_of_reach(window):
+    """A floating one that was all but off its screen comes back on it."""
+    x, y = window["at"][0] - (APART if window["monitor"] == "HEADLESS-2" else 0), window["at"][1]
+    width, height = (1920, 1080) if window["monitor"] == "HEADLESS-2" else (1600, 1000)
+    w, h = window["size"]
+    return window["floating"] and not (x + w >= 45 and x <= width - 45 and y + h >= 45 and y <= height - 45)
+
+
+def differences(before, after, places=True):
+    found = [f"{name} is missing" for name in before[0] if name not in after[0]] + [f"{name} is extra" for name in after[0] if name not in before[0]]
+    for name in before[0].keys() & after[0].keys():
+        for key, was in before[0][name].items():
+            now = after[0][name][key]
+            if key in ("at", "size"):
+                same = not places or was_out_of_reach(before[0][name]) or all(abs(a - b) <= SLACK for a, b in zip(was, now))
+            else:
+                same = was == now
+            if not same:
+                found.append(f"{name} {key}: {was} became {now}")
+    if before[1] != after[1]:
+        found.append(f"shown: {before[1]} became {after[1]}")
+    if before[2] in before[0] and before[2] != after[2]:
+        found.append(f"focus: {before[2]} became {after[2]}")
+    return found
+
+
+def save():
+    lua('require("default.hypr.session").write()')
+
+
+def log_in(name=None):
+    """As the next login finds it: another session of Hyprland, with the last one's file."""
+    path = f"{DIR}/now"
+    with open(path, encoding="utf-8", errors="surrogateescape", newline="") as f:
+        text = f.read()
+    write(path, re.sub(r"^session\t(.*?)id=[^\t\n]*", r"session\t\1id=older", text, count=1), 0o600)
+    for left in ("anarchy-session.json", "anarchy-session-plan"):
+        if os.path.exists(f"{RUNTIME}/{left}"):
+            os.remove(f"{RUNTIME}/{left}")
+    run("hyprctl", "reload")
+    time.sleep(0.4)
+    lua('hl.dispatch(hl.dsp.focus({ monitor = "HEADLESS-1" }))')
+    lua('hl.dispatch(hl.dsp.focus({ workspace = "1" }))')
+    lua('require("default.hypr.reopen").login()')
+    until(is_done, 25, "the session opening: " + progress())
+
+
+def progress():
+    try:
+        with open(f"{RUNTIME}/anarchy-session.json", encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def is_done():
+    return any(f'"state":"{state}"' in progress() for state in ("done", "none"))
+
+
+def arrange(dice, prefix):
+    """Windows on a few workspaces, each in a layout, with things done to them."""
+    did, count = [], 0
+    # Not a layout left by the round before.
+    for workspace in (1, 2, 3, 11, 12):
+        layout(workspace, "dwindle")
+    for workspace in dice.sample([1, 2, 3, 11, 12], dice.randint(2, 3)):
+        mode = dice.choice(LAYOUTS)
+        layout(workspace, mode)
+        names = []
+        for _ in range(dice.choice((1, 2, 3, 3, 4, 5, 8))):
+            count += 1
+            names.append(f"{prefix}{count}")
+            open_app(names[-1], workspace)
+        did.append(f"{workspace} {mode} {len(names)}")
+        if mode in ("dwindle", "master") and len(names) > 1:
+            for _ in range(dice.randint(0, 3)):
+                name = dice.choice(names)
+                lua(f'hl.dispatch(hl.dsp.focus({{ window = "class:{name}" }}))')
+                lua(f"hl.dispatch(hl.dsp.window.resize({{ x = {dice.randint(-200, 200)}, y = {dice.randint(-150, 150)}, relative = true }}))")
+            did[-1] += " resized"
+        if mode in ("dwindle", "master", "scrolling") and dice.random() < 0.4:
+            name = dice.choice(names)
+            lua(f'hl.dispatch(hl.dsp.window.float({{ action = "on", window = "class:{name}" }}))')
+            lua(f'hl.dispatch(hl.dsp.window.resize({{ x = {dice.randint(300, 700)}, y = {dice.randint(200, 500)}, relative = false, window = "class:{name}" }}))')
+            did[-1] += f", {name} floats"
+            if dice.random() < 0.3:
+                lua(f'hl.dispatch(hl.dsp.window.pin({{ action = "on", window = "class:{name}" }}))')
+                did[-1] += " pinned"
+        elif mode in ("dwindle", "master") and dice.random() < 0.3:
+            name = dice.choice(names)
+            lua(f'hl.dispatch(hl.dsp.window.fullscreen({{ mode = "{dice.choice(("maximized", "fullscreen"))}", action = "set", window = "class:{name}" }}))')
+            did[-1] += f", {name} full"
+        elif mode in ("dwindle", "master", "scrolling") and len(names) > 2 and dice.random() < 0.6:
+            tabs = dice.sample(names, dice.randint(2, len(names) - 1))
+            lua(f'hl.dispatch(hl.dsp.focus({{ window = "class:{tabs[0]}" }}))')
+            lua("hl.dispatch(hl.dsp.group.toggle())")
+            for name in tabs[1:]:
+                for way in "lrud":
+                    if len(windows()[name]["grouped"]) < 2:
+                        lua(f'hl.dispatch(hl.dsp.focus({{ window = "class:{name}" }}))')
+                        lua(f'hl.dispatch(hl.dsp.window.move({{ into_group = "{way}" }}))')
+            did[-1] += f", tabs {' '.join(tabs)}"
+    if dice.random() < 0.3:
+        open_app(f"{prefix}s", 1)
+        lua(f'hl.dispatch(hl.dsp.window.move({{ workspace = "special:scratchpad", follow = false, window = "class:{prefix}s" }}))')
+        # Laid out only while it is out.
+        for _ in range(2):
+            lua('hl.dispatch(hl.dsp.workspace.toggle_special("scratchpad"))')
+            time.sleep(0.1)
+        did.append("scratchpad")
+    return did
+
+
+def random_rounds():
+    failed = []
+    only = os.environ.get("SESSION_ROUND")
+    for number in range(ROUNDS) if only is None else [int(only)]:
+        dice = random.Random(SEED * 1000 + number)
+        try:
+            did = arrange(dice, f"r{number}w")
+        except AssertionError as problem:
+            failed.append(f"SESSION_SEED={SEED} round {number} was not set up: {problem}")
+            close_all()
+            continue
+        save()
+        before = look()
+        killed = dice.random() < 0.4
+        save()
+        if killed:
+            shutil.copy(f"{DIR}/now", f"{TMP}/kept")
+        else:
+            lua('require("default.hypr.session").leave()')
+        close_all(signal.SIGKILL if killed else signal.SIGTERM)
+        if killed:
+            shutil.copy(f"{TMP}/kept", f"{DIR}/now")
+        log_in()
+        wrong = differences(before, look())
+        if wrong:
+            failed.append(f"SESSION_SEED={SEED} round {number}, {'; '.join(did)}{', killed' if killed else ''}:\n  " + "\n  ".join(wrong))
+        close_all()
+    if failed:
+        raise AssertionError("\n".join(failed))
+    passed(f"{ROUNDS} random arrangements come back as they were")
+
+
+def plain_three():
+    for workspace in (1, 2, 11, 12):
+        layout(workspace, "dwindle")
+    for name, workspace in (("one", 1), ("two", 1), ("three", 2), ("four", 11)):
+        open_app(name, workspace)
+    save()
+    return look()
+
+
+def broken_files():
+    """Whatever is in the file, the desktop comes up and no wrong command starts."""
+    before = plain_three()
+    with open(f"{DIR}/now", "rb") as f:
+        good = f.read()
+    close_all()
+    dice = random.Random(SEED)
+    evil = f"window\tid=x\taddress=0x1\tworkspace=1\tclass=touch {TMP}/pwned\tinitial=$(touch {TMP}/pwned)\texe=/bin/touch {TMP}/pwned\n".encode()
+    cases = {
+        "nothing": b"", "cut off": good[: len(good) // 2], "bytes": bytes(dice.randrange(256) for _ in range(4000)),
+        "zeros": bytes(4096), "commands": good.split(b"\n", 1)[0] + b"\n" + evil, "a long line": good + b"window\t" + b"x" * 300_000,
+    }
+    for what, content in cases.items():
+        with open(f"{DIR}/now", "wb") as f:
+            f.write(content)
+        log_in()
+        if ask("clients") and what in ("nothing", "bytes", "zeros"):
+            raise AssertionError(f"{what} opened windows")
+        if os.path.exists(f"{TMP}/pwned"):
+            raise AssertionError(f"{what} ran a command")
+        close_all()
+    with open(f"{DIR}/now", "wb") as f:
+        f.write(good)
+    log_in()
+    wrong = differences(before, look())
+    if wrong:
+        raise AssertionError("after broken files: " + "; ".join(wrong))
+    close_all()
+    passed(f"a session file with {', '.join(cases)} in it does no harm")
+
+
+def failing_apps():
+    """One that is gone, one that closes at once and one that never shows a window."""
+    plain_three()
+    lua('require("default.hypr.session").leave()')
+    close_all()
+    os.remove(f"{APPS}/one.desktop")
+    write(f"{BIN}/two", "#!/bin/bash\nexit 3\n", 0o755)
+    write(f"{BIN}/three", "#!/bin/bash\nexit 0\n", 0o755)
+    began = time.monotonic()
+    log_in()
+    took = time.monotonic() - began
+    if set(windows()) != {"four"} or took > 22:
+        raise AssertionError(f"with three broken apps, {sorted(windows())} opened after {took:.0f} s")
+    close_all()
+    passed("apps that are gone, fail or show nothing keep nobody waiting")
+
+
+def missing_monitor():
+    before = plain_three()
+    run("anarchy-session", "save", "Two")
+    close_all()
+    run("hyprctl", "output", "remove", "HEADLESS-2")
+    time.sleep(0.5)
+    run("anarchy-session", "open", "Two")
+    if set(windows()) != set(before[0]):
+        raise AssertionError(f"without its monitor, only {sorted(windows())} opened")
+    run("hyprctl", "output", "create", "headless", "HEADLESS-2")
+    time.sleep(1)
+    wrong = [text for text in differences(before, look(), places=False) if "monitor" in text or "workspace" in text]
+    if wrong:
+        raise AssertionError("with its monitor back: " + "; ".join(wrong))
+    close_all()
+    passed("windows of a missing monitor open, and go back when it does")
+
+
+def twice_at_once():
+    before = plain_three()
+    run("anarchy-session", "save", "Two")
+    close_all()
+    both = [subprocess.Popen(["anarchy-session", "open", "Two"], env=ENV, stderr=subprocess.DEVNULL) for _ in range(4)]
+    codes = sorted(process.wait(timeout=30) for process in both)
+    if codes != [0, 1, 1, 1] or len(ask("clients")) != len(before[0]):
+        raise AssertionError(f"opened four times at once: {codes}, {len(ask('clients'))} windows")
+    close_all()
+    passed("a session opened four times at once opens once")
+
+
+def main():
+    run("hyprctl", "output", "create", "headless", "HEADLESS-2")
+    set_up()
+    try:
+        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once").split():
+            globals()[part]()
+    finally:
+        for client in ask("clients"):
+            os.kill(client["pid"], signal.SIGKILL)
+
+
+try:
+    main()
+except (AssertionError, subprocess.SubprocessError) as problem:
+    print(problem, file=sys.stderr)
+    sys.exit(1)
+finally:
+    shutil.rmtree(TMP, ignore_errors=True)

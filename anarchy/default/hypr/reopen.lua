@@ -30,6 +30,8 @@ local RULE = "anarchy-reopen-"
 local ANOTHER_MS = 2500
 -- How long the last window has to settle in.
 local SETTLE_MS = 200
+-- How much of a window has to be on a screen for it to be taken hold of.
+local REACH = 40
 -- An app that starts with every session may have no window, as one that sits in the
 -- tray. How long it is waited for.
 local BRIEF_MS = 5000
@@ -141,6 +143,25 @@ local function to_workspace(entry)
   return (id:match("^%d+$") or id:match("^special:")) and id or "name:" .. id
 end
 
+-- A workspace opens on the monitor that has the focus. One that has only windows that
+-- came back goes to the monitor it was on, if that is there.
+local function to_monitor(entry)
+  local workspace = entry.workspace and entry.workspace:match("^%d+$") and hl.get_workspace(entry.workspace)
+  if not workspace or not workspace.monitor or not entry.monitor or workspace.monitor.name == entry.monitor or not hl.get_monitor(entry.monitor) then
+    return
+  end
+  local back = {}
+  for _, other in ipairs(coming) do
+    back[other.window or ""] = true
+  end
+  for _, window in ipairs(hl.get_windows()) do
+    if window.workspace and window.workspace.id == workspace.id and not back[window.address] then
+      return
+    end
+  end
+  hl.dispatch(hl.dsp.workspace.move({ workspace = entry.workspace, monitor = entry.monitor }))
+end
+
 local function next_of(class)
   for _, entry in ipairs(coming) do
     if entry.state == "waiting" and entry.workspace and entry.class == class then
@@ -223,6 +244,19 @@ local function settle()
   end
 end
 
+-- How much larger a monitor is than the one a window was on, which may not be there
+-- any more.
+local function grown(entry, monitor)
+  for _, was in ipairs(monitors) do
+    local w, h = tonumber(was.w), tonumber(was.h)
+    if was.name == entry.monitor and w and h and w > 0 and h > 0 then
+      local turned = (monitor.transform or 0) % 2 == 1
+      return (turned and monitor.height or monitor.width) / monitor.scale / w, (turned and monitor.width or monitor.height) / monitor.scale / h
+    end
+  end
+  return 1, 1
+end
+
 local function put_floating(entry, window)
   local monitor = window.workspace and window.workspace.monitor or window.monitor
   local x, y, w, h = tonumber(entry.x), tonumber(entry.y), tonumber(entry.w), tonumber(entry.h)
@@ -242,17 +276,23 @@ local function put_floating(entry, window)
     }))
     return
   end
-  -- A smaller screen than last time still shows all of it.
+  -- One left partly over an edge goes back there. A smaller screen than last time, or
+  -- one it was out of reach on, shows all of it.
   local turned = (monitor.transform or 0) % 2 == 1
   local width = (turned and monitor.height or monitor.width) / monitor.scale
   local height = (turned and monitor.width or monitor.height) / monitor.scale
-  w, h = math.min(w, width), math.min(h, height)
+  local across, down = grown(entry, monitor)
+  local reaches = across > 0.99 and down > 0.99 and x + w >= REACH and x <= width - REACH and y + h >= REACH and y <= height - REACH
+  if not reaches then
+    w, h = math.min(w, width), math.min(h, height)
+    x, y = math.max(0, math.min(x, width - w)), math.max(0, math.min(y, height - h))
+  end
   hl.dispatch(hl.dsp.window.resize({ x = w, y = h, relative = false, window = at }))
   hl.dispatch(hl.dsp.window.move({
-    x = monitor.x + math.max(0, math.min(x, width - w)), y = monitor.y + math.max(0, math.min(y, height - h)),
-    relative = false, window = at,
+    x = monitor.x + x, y = monitor.y + y, relative = false, window = at,
   }))
-  if entry.pinned then
+  -- One that is not late is pinned once everything is in its place (put_right).
+  if entry.pinned and state == "done" then
     hl.dispatch(hl.dsp.window.pin({ action = "on", window = at }))
   end
 end
@@ -298,24 +338,12 @@ local function view_back(id)
   end
 end
 
--- How much larger a monitor is than the one a window was on, which may not be there
--- any more.
-local function grown(entry, monitor)
-  for _, was in ipairs(monitors) do
-    local w, h = tonumber(was.w), tonumber(was.h)
-    if was.name == entry.monitor and w and h and w > 0 and h > 0 then
-      local turned = (monitor.transform or 0) % 2 == 1
-      return (turned and monitor.height or monitor.width) / monitor.scale / w, (turned and monitor.width or monitor.height) / monitor.scale / h
-    end
-  end
-  return 1, 1
-end
-
 local function put_tiled(id)
   local workspace = hl.get_workspace(id)
   if not workspace then
     return
   end
+  local full
   local boxes, groups = {}, {}
   for _, entry in ipairs(coming) do
     local window = entry.window and hl.get_window("address:" .. entry.window)
@@ -328,16 +356,22 @@ local function put_tiled(id)
         end
         local monitor = workspace.monitor
         local x, y, w, h = tonumber(entry.x), tonumber(entry.y), tonumber(entry.w), tonumber(entry.h)
-        if x and y and w and h and not entry.fullscreen then
+        if entry.fullscreen then
+          full = window.address
+        elseif x and y and w and h then
           local across, down = grown(entry, monitor)
-          table.insert(boxes, { window = window.address, x = x * across + monitor.x, y = y * down + monitor.y, w = w * across, h = h * down })
+          table.insert(boxes, { window = window.address, x = x * across + monitor.x, y = y * down + monitor.y, w = w * across, h = h * down, grouped = entry.group ~= nil })
         end
       end
     end
   end
   for _, members in pairs(groups) do
     table.sort(members, function(a, b) return (tonumber(a.tab) or 0) < (tonumber(b.tab) or 0) end)
-    if #members > 1 then
+    local alone = true
+    for _, entry in ipairs(coming) do
+      alone = alone and (entry == members[1] or entry.group ~= members[1].group)
+    end
+    if #members > 1 or alone then
       put_group(members)
     end
   end
@@ -349,11 +383,20 @@ local function put_tiled(id)
   end
   local outer = 2 * gap_of("gaps_out")
   local reserved = type(monitor.reserved) == "table" and monitor.reserved or {}
-  tiles.put_back(workspace, boxes, {
+  local area = {
+    x = monitor.x + (reserved.left or 0) + outer / 2,
+    y = monitor.y + (reserved.top or 0) + outer / 2,
     w = (turned and monitor.height or monitor.width) / monitor.scale - (reserved.left or 0) - (reserved.right or 0) - outer,
     h = (turned and monitor.width or monitor.height) / monitor.scale - (reserved.top or 0) - (reserved.bottom or 0) - outer,
     gap = 2 * (gap_of("gaps_in") + gap_of("border_size")),
-  }, scrolls_down(id))
+  }
+  -- What a fullscreen window leaves open is its place.
+  local place = full and #boxes > 0 and tiles.hole(workspace, boxes, area)
+  if place then
+    place.window = full
+    table.insert(boxes, place)
+  end
+  tiles.put_back(workspace, boxes, area, scrolls_down(id))
 end
 
 -- With everything there, the last touches, which would only be undone by a window
@@ -365,15 +408,16 @@ local function put_right()
   for _, entry in ipairs(coming) do
     if entry.window and entry.workspace and entry.workspace:match("^%d+$") and not seen[entry.workspace] then
       seen[entry.workspace] = true
+      to_monitor(entry)
       hl.dispatch(hl.dsp.focus({ workspace = entry.workspace }))
       put_tiled(entry.workspace)
-    end
-  end
-  for _, entry in ipairs(coming) do
-    if entry.window and entry.fullscreen then
-      hl.dispatch(hl.dsp.window.fullscreen({
-        mode = entry.fullscreen == "1" and "maximized" or "fullscreen", action = "set", window = "address:" .. entry.window,
-      }))
+    elseif entry.window and entry.workspace and entry.workspace:match("^special:") and not seen[entry.workspace] then
+      seen[entry.workspace] = true
+      -- One that is hidden has to be out for its windows to be put back.
+      local toggle = hl.dsp.workspace.toggle_special((entry.workspace:gsub("^special:", "")))
+      hl.dispatch(toggle)
+      put_tiled(entry.workspace)
+      hl.dispatch(toggle)
     end
   end
   -- One after another as they were last used: Alt + Tab goes by it, and a Deck, an
@@ -387,6 +431,15 @@ local function put_right()
       end
     end
   end
+  -- After that, and focused: a window focused under a fullscreen one takes its place.
+  for _, entry in ipairs(coming) do
+    if entry.window and entry.fullscreen then
+      hl.dispatch(hl.dsp.window.fullscreen({
+        mode = entry.fullscreen == "1" and "maximized" or "fullscreen", action = "set", window = "address:" .. entry.window,
+      }))
+      hl.dispatch(hl.dsp.focus({ window = "address:" .. entry.window }))
+    end
+  end
   for id in pairs(seen) do
     local workspace = hl.get_workspace(id)
     if workspace and (workspace.tiled_layout == "scrolling" or workspace.tiled_layout == "lua:deck") then
@@ -394,6 +447,8 @@ local function put_right()
       view_back(id)
     end
   end
+  -- The pointer goes along, or it would take the focus back to where it lies.
+  hl.config({ cursor = { no_warps = false } })
   local focused, away
   for _, monitor in ipairs(monitors) do
     if hl.get_monitor(monitor.name) and monitor.workspace then
@@ -410,12 +465,25 @@ local function put_right()
     -- The monitor used last is not there: what was on it shows on one that is.
     hl.dispatch(hl.dsp.focus({ workspace = to_workspace(away) }))
   end
+  -- A pinned window goes with what its monitor shows, so that comes first.
+  for _, entry in ipairs(coming) do
+    if entry.window and entry.pinned then
+      hl.dispatch(hl.dsp.window.pin({ action = "on", window = "address:" .. entry.window }))
+    end
+  end
   -- The one used last, if it is on show.
   local shown = hl.get_active_workspace()
   for _, entry in ipairs(coming) do
     local window = entry.window and hl.get_window("address:" .. entry.window)
-    if window and shown and window.workspace and window.workspace.id == shown.id then
+    if window and shown and window.workspace and window.workspace.id == shown.id and (not shown.has_fullscreen or window.floating or (window.fullscreen or 0) > 0) then
       hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+      -- One behind others in its zone can't be focused until those are laid out.
+      hl.timer(function()
+        local now, on = hl.get_active_window(), hl.get_active_workspace()
+        if on and on.id == shown.id and (not now or now.address ~= entry.window) and hl.get_window("address:" .. entry.window) then
+          hl.dispatch(hl.dsp.focus({ window = "address:" .. entry.window }))
+        end
+      end, { type = "oneshot", timeout = SETTLE_MS })
       break
     end
   end
@@ -589,11 +657,15 @@ local function opened(window)
   if window.workspace and entry.workspace and entry.workspace ~= session.id_of(window.workspace) then
     hl.dispatch(hl.dsp.window.move({ workspace = to_workspace(entry), follow = false, window = at }))
   end
+  to_monitor(entry)
   -- Once the floating mode has had its say (workspace-modes.lua).
   hl.timer(function()
     local now = hl.get_window(at)
     if now and entry.floating then
       put_floating(entry, now)
+    elseif now and now.floating then
+      -- It opened over a floating workspace, on its way to a tiled one.
+      hl.dispatch(hl.dsp.window.float({ action = "off", window = at }))
     end
     if now then
       titled(now)
@@ -602,9 +674,18 @@ local function opened(window)
   end, { type = "oneshot", timeout = 2 })
 end
 
+-- Whether a session is still opening, so that another isn't opened on top of it.
+function M.busy()
+  return state == "opening" and helper ~= nil
+end
+
 local function read_plan(path)
   local lines = session.read(path)
   plan = lines.plan and lines.plan[1] or {}
+  -- One that only waits for something late has nothing to wait for any more.
+  if helper and helper ~= tonumber(plan.helper) then
+    hl.exec_cmd("kill -TERM " .. helper)
+  end
   helper, coming, monitors, desks = tonumber(plan.helper), lines.window or {}, lines.monitor or {}, {}
   for _, desk in ipairs(lines.desk or {}) do
     desks[desk.workspace] = desk

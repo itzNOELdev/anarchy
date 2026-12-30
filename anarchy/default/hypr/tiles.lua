@@ -31,8 +31,8 @@ local function box_of(address)
 end
 
 local function near(a, b)
-  return a and b and math.abs(a.x - b.x) <= SLACK and math.abs(a.y - b.y) <= SLACK
-    and math.abs(a.w - b.w) <= SLACK and math.abs(a.h - b.h) <= SLACK
+  return a and b and math.abs(a.x - b.x) <= 1 and math.abs(a.y - b.y) <= 1
+    and math.abs(a.w - b.w) <= 1 and math.abs(a.h - b.h) <= 1
 end
 
 local function all_there(tiles)
@@ -122,8 +122,27 @@ local function split(tree)
   split(tree.second)
 end
 
-local function dwindle(tiles)
-  local tree = M.splits(tiles)
+-- With the bar of tabs above a group, which is of its tile and not of its window.
+local function with_bars(tiles, area)
+  local out = {}
+  for index, tile in ipairs(tiles) do
+    local top = tile.y
+    if tile.grouped then
+      top = area.y + border()
+      for _, other in ipairs(tiles) do
+        if other ~= tile and other.x < tile.x + tile.w and other.x + other.w > tile.x and other.y + other.h <= tile.y then
+          top = math.max(top, other.y + other.h + area.gap)
+        end
+      end
+      top = math.min(top, tile.y)
+    end
+    out[index] = { window = tile.window, x = tile.x, y = top, w = tile.w, h = tile.h + tile.y - top }
+  end
+  return out
+end
+
+local function dwindle(tiles, area)
+  local tree = M.splits(with_bars(tiles, area))
   if not tree or not tree.axis then
     return
   end
@@ -178,11 +197,19 @@ local function stack(tiles, wide)
       end
     end
   end
-  for index = 1, #tiles - 1 do
-    local box = box_of(tiles[index].window)
-    local more = box and tiles[index][size] - box[size] or 0
-    if math.abs(more) > 1 then
-      run(hl.dsp.window.resize({ x = wide and 0 or more, y = wide and more or 0, relative = true, window = at(tiles[index].window) }))
+  -- What one takes is not always all from the next, so it is gone over again.
+  for _ = 1, 3 do
+    local moved = false
+    for index = 1, #tiles - 1 do
+      local box = box_of(tiles[index].window)
+      local more = box and tiles[index][size] - box[size] or 0
+      if math.abs(more) > 1 then
+        moved = true
+        run(hl.dsp.window.resize({ x = wide and 0 or more, y = wide and more or 0, relative = true, window = at(tiles[index].window) }))
+      end
+    end
+    if not moved then
+      break
     end
   end
 end
@@ -319,6 +346,46 @@ function M.view_back(workspace, tiles, down)
   end
 end
 
+-- The largest box the others leave free, in the layouts that fill their area.
+function M.hole(workspace, tiles, area)
+  if workspace.tiled_layout ~= "dwindle" and workspace.tiled_layout ~= "master" then
+    return
+  end
+  tiles = with_bars(tiles, area)
+  local edge = border()
+  local left, top = area.x + edge, area.y + edge
+  local right, bottom = area.x + area.w - edge, area.y + area.h - edge
+  local xs, ys, x2s, y2s = { left }, { top }, { right }, { bottom }
+  for _, tile in ipairs(tiles) do
+    table.insert(xs, tile.x + tile.w + area.gap)
+    table.insert(ys, tile.y + tile.h + area.gap)
+    table.insert(x2s, tile.x - area.gap)
+    table.insert(y2s, tile.y - area.gap)
+  end
+  local function is_free(x, y, x2, y2)
+    for _, tile in ipairs(tiles) do
+      if x < tile.x + tile.w and x2 > tile.x and y < tile.y + tile.h and y2 > tile.y then
+        return false
+      end
+    end
+    return true
+  end
+  local best
+  for _, x in ipairs(xs) do
+    for _, y in ipairs(ys) do
+      for _, x2 in ipairs(x2s) do
+        for _, y2 in ipairs(y2s) do
+          local w, h = x2 - x, y2 - y
+          if w > 2 * SLACK and h > 2 * SLACK and (not best or w * h > best.w * best.h) and is_free(x, y, x2, y2) then
+            best = { x = x, y = y, w = w, h = h }
+          end
+        end
+      end
+    end
+  end
+  return best
+end
+
 -- `tiles` have the box each window had, and its address now. The workspace has to be
 -- the one shown.
 function M.put_back(workspace, tiles, area, down)
@@ -327,7 +394,7 @@ function M.put_back(workspace, tiles, area, down)
     return
   end
   if layout == "dwindle" then
-    dwindle(tiles)
+    dwindle(tiles, area)
   elseif layout == "scrolling" then
     scrolling(tiles, down, area)
   elseif layout == "master" then
