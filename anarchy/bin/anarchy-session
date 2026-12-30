@@ -1,9 +1,11 @@
 #!/usr/bin/python3
 # anarchy:summary=Save what is open, and have it back
 # anarchy:subcommand=open [name] — Open the apps of a saved session, or of the last one, where they were
-# anarchy:subcommand=save <name> — Save what is open now under a name
-# anarchy:subcommand=list [--json] — List the saved sessions
+# anarchy:subcommand=open --earlier <1-3> — Open the apps of one of the last few sessions, 1 being the last
+# anarchy:subcommand=save [name] — Save what is open now under a name, asking for one without it
+# anarchy:subcommand=list [--earlier] [--json] — List the saved sessions, or the last few
 # anarchy:subcommand=remove <name> — Remove a saved session
+# anarchy:subcommand=forget — Forget the last few sessions
 # anarchy:subcommand=login [always|ask|never] — Whether apps reopen when you log in
 # anarchy:subcommand=app <app> [open|quiet|never] — Whether an app reopens: with the rest, without being waited for, or never
 # anarchy:subcommand=apps [--json] — List the open apps, and whether each can reopen
@@ -619,11 +621,11 @@ def started_by_systemd(app_id: str) -> bool:
     return shown == "loaded"
 
 
-def at_login(lines: list[tuple[str, dict[str, str]]], starts: list[App], commands: list[str]) -> set[int]:
+def at_login(lines: list[tuple[str, dict[str, str]]], starts: list[App | None], commands: list[str]) -> set[int]:
     """Adds the apps that start with every session, once each, and answers with the numbers
     of the ones something else starts."""
     others = set()
-    ids = {app.id: number for number, app in enumerate(starts, 1)}
+    ids = {app.id: number for number, app in enumerate(starts, 1) if app}
     autostart = [os.path.basename(path)[:-8] for path in sorted(glob.glob(f"{CONFIG}/autostart/*.desktop"))]
     for app_id in dict.fromkeys([command.removesuffix(".desktop") for command in commands] + autostart):
         entry = load_entries().get(app_id)
@@ -675,15 +677,37 @@ def write_plan(path: str, lines: list[tuple[str, dict[str, str]]]) -> None:
     write_session(PLAN, [("plan", {"helper": str(os.getpid()), "saved": str(saved)}), *lines])
 
 
+def write_now() -> None:
+    """Hyprland writes down what is open a moment after it changes."""
+    tell_hyprland("require('default.hypr.session').write()")
+
+
+def leave_running(starts: list[App]) -> list[App | None]:
+    """In the middle of a session, an app that is open gets another window if it can have
+    one, and is left alone if it can't."""
+    write_now()
+    running = {app.id for app in map(App, windows_of(read_session(f"{DIR}/now")))}
+    out: list[App | None] = []
+    for app in starts:
+        app.new_window = app.new_window or app.id in running
+        several = app.terminal or app.url or app.id == "stash" or not app.once and app.entry and app.entry.new_window
+        out.append(app if several or app.id not in running else None)
+    return out
+
+
 def open_session(path: str, only: list[str] | None = None, commands: list[str] | None = None) -> None:
     lines = read_session(path)
-    starts = make_plan(lines)
+    starts: list[App | None] = list(make_plan(lines))
+    if commands is None and only is None:
+        starts = leave_running(starts)
     others = at_login(lines, starts, commands) if commands is not None else set()
     if only is not None:
-        starts = [app if app.window.get("address") in only else None for app in starts]
+        starts = [app if app and app.window.get("address") in only else None for app in starts]
     wanted = {str(number) for number, app in enumerate(starts, 1) if app}
     lines = [(kind, fields) for kind, fields in lines if kind in ("monitor", "desk") or kind == "window" and fields.get("launch") in wanted]
     if not wanted:
+        if commands is None and only is None:
+            subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.allOpen")])
         return
 
     finished = threading.Event()
@@ -730,8 +754,12 @@ def open_session(path: str, only: list[str] | None = None, commands: list[str] |
         )
 
 
+def is_name(name: str) -> bool:
+    return bool(name) and name.isprintable() and "/" not in name and not name.startswith((".", "-")) and not name.endswith(".new") and len(name.encode()) < 200
+
+
 def session_path(name: str) -> str:
-    if not name or "/" in name or name.startswith(".") or name.endswith(".new"):
+    if not is_name(name):
         fail(f"no session can be called {name!r}")
     return f"{SAVED}/{name}"
 
@@ -765,14 +793,30 @@ def list_apps() -> list[dict[str, object]]:
     return sorted(found.values(), key=lambda app: str(app["name"]).lower())
 
 
-def list_sessions() -> list[dict[str, object]]:
+def list_sessions(folder: str) -> list[dict[str, object]]:
     out = []
-    for path in sorted(glob.glob(f"{SAVED}/*"), key=os.path.getmtime, reverse=True):
+    for path in sorted(glob.glob(folder), key=os.path.getmtime, reverse=True):
         if not path.endswith(".new"):
-            apps = {app.id: app for app in map(App, windows_of(read_session(path)))}
+            windows = windows_of(read_session(path))
+            apps = {app.id: app for app in map(App, windows)}
             out.append({"name": os.path.basename(path), "saved": int(os.path.getmtime(path)),
+                        "workspaces": len({window.get("workspace") for window in windows}),
                         "apps": [{"name": app.name, "icon": app.icon} for app in apps.values()]})
     return out
+
+
+def ask_name() -> str:
+    """A name typed into the menu. One that is taken gets this session instead."""
+    name, note = "", say("anarchy-i18n session.nameHint")
+    while True:
+        asked = subprocess.run(["anarchy-menu-input", say("anarchy-i18n session.name"), "--value", name, "--note", note, "--width", "420"],
+                               capture_output=True, text=True)
+        name = asked.stdout.strip()
+        if asked.returncode or not name:
+            sys.exit(0)
+        if is_name(name):
+            return name
+        note = say("anarchy-i18n session.nameWrong")
 
 
 def main(argv: list[str]) -> None:
@@ -782,6 +826,10 @@ def main(argv: list[str]) -> None:
         if args[:1] == ["--login"]:
             fresh = args[1:2] == ["--fresh"]
             open_session("" if fresh else f"{DIR}/last", commands=args[2 if fresh else 1 :])
+        elif args[:1] == ["--earlier"]:
+            if args[1:] not in (["1"], ["2"], ["3"]) or not os.path.isfile(f"{DIR}/{args[1]}"):
+                fail("there is no such earlier session")
+            open_session(f"{DIR}/{args[1]}")
         else:
             path = session_path(args[0]) if args else f"{DIR}/last"
             if not os.path.isfile(path):
@@ -797,21 +845,28 @@ def main(argv: list[str]) -> None:
     elif command == "gave-up":
         subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.gaveUp"), say("anarchy-i18n session.gaveUpHint"),
                         "--action", say("anarchy-i18n session.openNow"), "anarchy-session", "open"])
-    elif command == "save" and len(args) == 1:
-        path = session_path(args[0])
-        tell_hyprland("require('default.hypr.session').write()")
+    elif command == "save" and len(args) < 2:
+        name = args[0] if args else ask_name()
+        path = session_path(name)
+        write_now()
         keep(path)
+        if not args:
+            subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.saved", name), say("anarchy-i18n session.savedHint")])
     elif command == "keep":
         for pid in keep(f"{DIR}/now"):
             print(pid)
     elif command == "list":
-        sessions = list_sessions()
+        sessions = list_sessions(f"{DIR}/[1-3]" if "--earlier" in args else f"{SAVED}/*")
         print(json.dumps(sessions) if "--json" in args else "\n".join(str(s["name"]) for s in sessions))
     elif command == "remove" and len(args) == 1:
         try:
             os.remove(session_path(args[0]))
         except OSError:
             fail(f"there is no session called {args[0]!r}")
+    elif command == "forget":
+        for path in glob.glob(f"{DIR}/[1-3]") + [f"{DIR}/last"]:
+            if os.path.exists(path):
+                os.remove(path)
     elif command == "login" and (not args or args[0] in CHOICES):
         if args:
             put(CHOICE, args[0] + "\n")
@@ -830,7 +885,7 @@ def main(argv: list[str]) -> None:
         apps = list_apps()
         print(json.dumps(apps) if "--json" in args else "\n".join(f"{a['id']}\t{a['how'] if a['reopens'] else '-'}\t{a['name']}" for a in apps))
     else:
-        fail("usage: anarchy session open [name] | save <name> | list | remove <name> | login [always|ask|never] | app <app> [open|quiet|never] | apps")
+        fail("usage: anarchy session open [name] | save [name] | list | remove <name> | forget | login [always|ask|never] | app <app> [open|quiet|never] | apps")
 
 
 if __name__ == "__main__":

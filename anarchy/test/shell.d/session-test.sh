@@ -99,6 +99,15 @@ pass "apps start from their entries, and no command runs twice"
   fail "an app that doesn't start is named, and can be tried again" "$(cat "$test_tmp/notified")"
 pass "an app that doesn't start is named, and can be tried again"
 
+# A browser has all its windows back from one start, so one that is open is left alone.
+mkdir -p "$test_tmp/state/anarchy/sessions/saved"
+printf 'window\taddress=0x1\tclass=helium\tpid=1\torder=1\targs=helium\nwindow\taddress=0x2\tclass=notes\tpid=2\torder=2\targs=notes\n' >"$test_tmp/state/anarchy/sessions/saved/Work"
+printf 'window\taddress=0x9\tclass=helium\tpid=9\torder=1\targs=helium\n' >"$test_tmp/state/anarchy/sessions/now"
+: >"$test_tmp/started"
+session open Work
+[[ $(<"$test_tmp/started") == "2 [notes][--plain]" ]] || fail "opening a session leaves a browser that is open alone" "$(cat "$test_tmp/started")"
+pass "opening a session leaves a browser that is open alone"
+
 [[ $(stat -c %a "$test_tmp/run/anarchy-session-plan") == 600 ]] || fail "only the user can read what was started"
 ! session remove ../last 2>/dev/null && [[ -f $test_tmp/state/anarchy/sessions/last ]] || fail "a name can't reach out of the saved sessions"
 pass "what was started stays the user's own"
