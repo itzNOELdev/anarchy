@@ -271,6 +271,7 @@ io.open = function(path, mode)
 end
 
 hl = {
+  exec_cmd = function() end,
   workspace_rule = function() end,
   window_rule = function(rule) table.insert(rules, rule) end,
   get_workspace_windows = function(selector)

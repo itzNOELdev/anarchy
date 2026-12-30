@@ -434,6 +434,7 @@ dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.helpers")
 -- It listens to the same events, for something else.
 require("default.hypr.session").set_up = function() end
+require("default.hypr.reopen").set_up = function() end
 require("default.hypr.workspace-layouts")
 
 local CLAIMED = "anarchy-mode-floated"
@@ -768,11 +769,12 @@ end
 LUA
 pass "duo's arrows reach every window, and its tabs share a box"
 
-mkdir -p "$home_dir/.local/state/anarchy"
-printf 'session\tid=older\ndesk\tworkspace=6\tx=500\ty=0\nwindow\tclass=notes\ton=zones\tworkspace=1\tset=studio\tareas=3\nwindow\tclass=editor\ton=zones\tworkspace=1\tset=studio\tareas=1+2\nwindow\tclass=paint\ton=canvas\tworkspace=6\tx=-40\ty=70\nwindow\tclass=mail\tworkspace=2\nwaiting\tclass=gone\ton=zones\tworkspace=1\tset=studio\tareas=2\tage=3\n' >"$home_dir/.local/state/anarchy/session"
+mkdir -p "$home_dir/.local/state/anarchy/sessions"
+printf 'session\tid=older\ndesk\tworkspace=6\tx=500\ty=0\nwindow\tclass=notes\ton=zones\tworkspace=1\tset=studio\tareas=3\nwindow\tclass=editor\ton=zones\tworkspace=1\tset=studio\tareas=1+2\nwindow\tclass=paint\ton=canvas\tworkspace=6\tx=-40\ty=70\nwindow\tclass=mail\tworkspace=2\nwaiting\tclass=gone\ton=zones\tworkspace=1\tset=studio\tareas=2\tage=3\n' >"$home_dir/.local/state/anarchy/sessions/now"
 HYPRLAND_INSTANCE_SIGNATURE=newer XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "the next session has the places windows had"
 package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
-local FILE = os.getenv("XDG_STATE_HOME") .. "/anarchy/session"
+local DIR = os.getenv("XDG_STATE_HOME") .. "/anarchy/sessions/"
+local FILE = DIR .. "now"
 local function read(path)
   local file = io.open(path)
   local text = file and file:read("a") or ""
@@ -819,8 +821,8 @@ assert(session.desk(6).x == 0, "the desk of an earlier session was still moved")
 assert(session.take("zones", 1, editor).areas == "1+2", "an app did not get its areas back")
 assert(not session.take("zones", 1, editor), "the same areas were given twice")
 assert(not session.take("zones", 1, window("gone", 1, 0)), "an app is waited for without end")
-assert(read(FILE .. ".1"):find("class=mail", 1, true), "the earlier session was not kept")
-assert(read(FILE .. ".2") == "", "loading the config again counted as another session")
+assert(read(DIR .. "1"):find("class=mail", 1, true), "the earlier session was not kept")
+assert(read(DIR .. "2") == "", "loading the config again counted as another session")
 
 session.trade("6", "4")
 assert(session.take("canvas", 4, window("paint", 4, 0)).x == "-40", "a place did not go along with its workspace")
@@ -845,7 +847,7 @@ assert(text:find("class=term.*\nwindow[^\n]*class=web") and text:find("waiting\t
 release()
 assert(not read(FILE):find("class=web", 1, true), "nothing is saved after logging out came to nothing")
 LUA
-rm -f "$home_dir/.local/state/anarchy/session"*
+rm -r "$home_dir/.local/state/anarchy/sessions"
 pass "the next session has the places windows had"
 
 XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "zones keep every window in one place, within reach"

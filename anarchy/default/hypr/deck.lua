@@ -188,6 +188,31 @@ function M.flip(direction)
   return true
 end
 
+-- The cards in the order of these windows, from the front to the back. The workspace
+-- has to be the one shown.
+function M.order(id, addresses)
+  local state = workspaces[tostring(id)]
+  if not state then
+    return
+  end
+  local cards = {}
+  for _, address in ipairs(addresses) do
+    for _, card in ipairs(state.cards) do
+      if state.windows[card] == address then
+        table.insert(cards, card)
+      end
+    end
+  end
+  if #cards == #state.cards then
+    state.cards = cards
+    for index = 2, #cards do
+      trade_places(state, cards[1], cards[index])
+    end
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. state.windows[cards[1]] }))
+    hl.dispatch(hl.dsp.layout("order"))
+  end
+end
+
 -- Two workspaces trade numbers.
 function M.trade(a, b)
   workspaces[a], workspaces[b] = workspaces[b], workspaces[a]

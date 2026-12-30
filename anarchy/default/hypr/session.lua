@@ -4,13 +4,16 @@
 --
 -- A layout that keeps more of a window than its place says so with M.describe, and
 -- asks for it with M.take as the app opens again. Each line of the file is a kind
--- and then key=value, with tabs between.
+-- and then key=value, with tabs between. reopen.lua has the apps back at login.
 
 local paths = require("default.hypr.paths")
 
 local M = {}
 
-local FILE = paths.state_home .. "/anarchy/session"
+local DIR = paths.state_home .. "/anarchy/sessions/"
+local FILE = DIR .. "now"
+-- What was open as the session before this one ended.
+local LAST = DIR .. "last"
 -- How many earlier sessions are kept beside it, so a bad one never costs a good one.
 local EARLIER = 3
 local WRITE_MS = 1000
@@ -25,6 +28,14 @@ local describers = {}
 local waiting = {}
 -- What was open before the config was loaded again.
 local here = {}
+-- Which of the windows of an earlier session one is, by address.
+local claims = {}
+-- By process: how the app was started, for starting it again.
+local started = {}
+local STARTED_BYTES = 8192
+-- Whether the apps of the last session are still coming back, and how many logins
+-- in a row ended before they all had.
+local reopening, tries = false, 0
 -- By workspace: how far the desk of a Canvas has moved.
 local desks = {}
 local loaded, pending = false, false
@@ -40,7 +51,8 @@ local function line_of(kind, fields)
   table.sort(keys)
   for _, key in ipairs(keys) do
     local value = fields[key]
-    value = type(value) == "number" and string.format("%.0f", value) or tostring(value):gsub("[\t\n]", " ")
+    value = type(value) == "number" and string.format("%.0f", value)
+      or tostring(value):gsub("[%c%%]", function(byte) return string.format("%%%02X", byte:byte()) end)
     table.insert(parts, key .. "=" .. value)
   end
   return table.concat(parts, "\t")
@@ -50,7 +62,7 @@ local function fields_of(line)
   local kind, rest = line:match("^(%a+)\t(.*)$")
   local fields = {}
   for key, value in (rest or ""):gmatch("([%w_]+)=([^\t]*)") do
-    fields[key] = value
+    fields[key] = value:gsub("%%(%x%x)", function(hex) return string.char(tonumber(hex, 16)) end)
   end
   return kind, fields
 end
@@ -65,8 +77,24 @@ local function put(path, text)
   return file:close() and done and os.rename(path .. ".new", path) or false
 end
 
+-- The number of a workspace, or the name of one that has none, as a scratchpad.
+local function id_of(workspace)
+  local id = workspace.id or 0
+  return id > 0 and tostring(id) or workspace.name
+end
+
+M.id_of = id_of
+
+local made = false
+
 local function save(windows)
-  local lines = { "session\tid=" .. session }
+  local lines = { line_of("session", { id = session, reopening = reopening and 1 or nil, tries = tries > 0 and tries or nil }) }
+  for _, monitor in ipairs(hl and hl.get_monitors and hl.get_monitors() or {}) do
+    local shown = monitor.active_workspace
+    if shown then
+      table.insert(lines, line_of("monitor", { name = monitor.name, workspace = id_of(shown), focused = monitor.focused and 1 or nil }))
+    end
+  end
   local ids = {}
   for id in pairs(desks) do
     table.insert(ids, id)
@@ -82,8 +110,15 @@ local function save(windows)
     table.insert(lines, line_of("waiting", fields))
   end
   local text = table.concat(lines, "\n") .. "\n"
-  if text ~= written and put(FILE, text) then
-    written = text
+  if text ~= written then
+    if put(FILE, text) then
+      written = text
+    elseif not made then
+      -- Only for the user: it has what their apps were started with.
+      made = true
+      hl.exec_cmd("mkdir -p -m 700 '" .. DIR .. "'")
+      M.changed()
+    end
   end
 end
 
@@ -99,12 +134,13 @@ local function load()
   local text = file:read("a")
   file:close()
 
-  local same = false
+  local same, unfinished = false, false
   local older = {}
   for line in text:gmatch("[^\n]+") do
     local kind, fields = fields_of(line)
     if kind == "session" then
-      same = fields.id == session
+      same, unfinished = fields.id == session, fields.reopening ~= nil
+      reopening, tries = same and unfinished, tonumber(fields.tries) or 0
     elseif kind == "desk" and same then
       desks[fields.workspace] = { x = tonumber(fields.x) or 0, y = tonumber(fields.y) or 0 }
     elseif kind == "window" and same then
@@ -119,15 +155,27 @@ local function load()
   table.move(older, 1, #older, #waiting + 1, waiting)
 
   if not same then
-    if text:find("\nwindow\t", 1, true) then
+    -- One that ended before it was all back is not what the user left.
+    tries = unfinished and tries + 1 or 0
+    if not unfinished then
+      put(LAST, text)
+    end
+    if text:find("\nwindow\t", 1, true) and not unfinished then
       for number = EARLIER - 1, 1, -1 do
-        os.rename(FILE .. "." .. number, FILE .. "." .. number + 1)
+        os.rename(DIR .. number, DIR .. number + 1)
       end
-      put(FILE .. ".1", text)
+      put(DIR .. "1", text)
     end
     -- At once: the config can load again before anything has changed.
     save({})
   end
+end
+
+-- A private window is not written down at all.
+local function is_private(window)
+  local title = window.title or ""
+  return title:find("[Ii]ncognito%)?$") or title:find("InPrivate") or title:find("Private Browsing%)?$")
+    or title:find("Private Window%)?$")
 end
 
 function M.class_of(window)
@@ -135,9 +183,22 @@ function M.class_of(window)
   return class ~= "" and not class:find("[\t\n]") and class or nil
 end
 
--- The number of a workspace, or the name of one that has none, as a scratchpad.
-local function id_of(workspace)
-  return workspace.id > 0 and tostring(workspace.id) or workspace.name
+-- What /proc says of a window's app. A window comes with its process long started,
+-- so once is enough.
+local function start_of(window)
+  local pid = window.pid or 0
+  if pid > 0 and not started[pid] then
+    local function read(name)
+      local file = io.open("/proc/" .. pid .. "/" .. name, "r")
+      local text = file and file:read(STARTED_BYTES)
+      if file then
+        file:close()
+      end
+      return text or ""
+    end
+    started[pid] = { args = read("cmdline"), scope = read("cgroup"):match("([^/\n]+)\n?$") or "" }
+  end
+  return started[pid] or {}
 end
 
 local function fields_for(window, order)
@@ -146,6 +207,11 @@ local function fields_for(window, order)
     workspace = id_of(window.workspace),
     address = window.address,
     class = M.class_of(window),
+    title = window.title,
+    born = window.stable_id,
+    pid = window.pid,
+    args = start_of(window).args,
+    scope = start_of(window).scope,
     order = order,
     x = window.at.x - (monitor and monitor.x or 0),
     y = window.at.y - (monitor and monitor.y or 0),
@@ -187,7 +253,7 @@ local function write()
   load()
   local windows = {}
   for _, window in ipairs(hl.get_windows()) do
-    if window.mapped and window.workspace and M.class_of(window) then
+    if window.mapped and window.workspace and M.class_of(window) and not is_private(window) then
       table.insert(windows, window)
     end
   end
@@ -202,10 +268,12 @@ local function write()
     end
     return a.address < b.address
   end)
-  local all = {}
+  local all, alive = {}, {}
   for order, window in ipairs(windows) do
     table.insert(all, fields_for(window, order))
+    alive[window.pid or 0] = started[window.pid]
   end
+  started = alive
   save(all)
 end
 
@@ -233,15 +301,70 @@ end
 -- ended. `fits` can turn a place down.
 function M.take(on, workspace, window, fits)
   load()
-  local class = M.class_of(window)
+  local class, known = M.class_of(window), claims[window.address]
   for index, fields in ipairs(waiting) do
-    if class and fields.on == on and fields.workspace == tostring(workspace) and fields.class == class
+    if class and (not known or fields.address == known.address) and fields.on == on and fields.workspace == tostring(workspace) and fields.class == class
       and (not fits or fits(fields)) then
       table.remove(waiting, index)
       M.changed()
       return fields
     end
   end
+end
+
+-- A window that opens is one of an earlier session, whatever others of its app wait.
+function M.claim(window, fields)
+  claims[window.address] = fields
+end
+
+function M.claimed(window)
+  return claims[window.address]
+end
+
+-- Has these waited for before any others. The ones of a Canvas are put back with the
+-- rest that float.
+function M.expect(windows)
+  load()
+  local addresses, all = {}, {}
+  for _, fields in ipairs(windows) do
+    addresses[fields.address or ""] = true
+    if fields.on and fields.on ~= "canvas" then
+      table.insert(all, fields)
+    end
+  end
+  for _, fields in ipairs(waiting) do
+    if not addresses[fields.address or ""] then
+      table.insert(all, fields)
+    end
+  end
+  waiting = all
+end
+
+-- The lines of a session's file, by kind.
+function M.read(path)
+  local lines = {}
+  local file = io.open(path, "r")
+  for line in file and file:lines() or function() end do
+    local kind, fields = fields_of(line)
+    if kind then
+      lines[kind] = lines[kind] or {}
+      table.insert(lines[kind], fields)
+    end
+  end
+  if file then
+    file:close()
+  end
+  return lines
+end
+
+function M.last()
+  load()
+  return M.read(LAST), tries
+end
+
+function M.reopening(on)
+  reopening, tries = on, on and tries or 0
+  write()
 end
 
 -- The windows of this session as they were before the config was loaded again.
@@ -292,6 +415,9 @@ function M.set_up()
       end, { type = "oneshot", timeout = LEAVING_MS })
     end
     M.changed()
+  end)
+  hl.on("window.close", function(window)
+    claims[window.address] = nil
   end)
   for _, event in ipairs({ "window.close", "window.active", "window.fullscreen", "window.pin", "window.move_to_workspace" }) do
     hl.on(event, M.changed)

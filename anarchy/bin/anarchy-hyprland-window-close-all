@@ -5,9 +5,14 @@
 
 clients=$(hyprctl clients -j) || exit 1
 
-# Logging out is not putting windows away: an Atlas or a Canvas has them back afterwards.
+# Logging out is not putting windows away: what is open now is what the next login
+# has back. Browsers and editors write down their windows when they are told to quit,
+# but would only keep the last one if each was closed.
+quitting="[]"
 if [[ ${1:-} == "--wait" ]]; then
   hyprctl eval 'o.layouts.leave()' >/dev/null
+  # Only what is open: a number from a file could be anything's by now.
+  quitting=$(anarchy-session keep | jq -sc --argjson clients "$clients" '. - (. - [$clients[].pid])') || quitting="[]"
 fi
 
 # Capture the owning processes before their windows disappear. Window closure
@@ -20,7 +25,11 @@ if [[ ${1:-} == "--wait" ]]; then
   fi
 fi
 
-batch=$(jq -r '[.[].address | select(length > 0) | "dispatch hl.dsp.window.close({ window = \"address:\(.)\" })"] | join(" ; ")' <<<"$clients")
+while read -r pid; do
+  kill -TERM "$pid" 2>/dev/null
+done < <(jq -r '.[]' <<<"$quitting")
+
+batch=$(jq -r --argjson quitting "$quitting" '[.[] | select(.pid as $pid | $quitting | index($pid) | not) | .address | select(length > 0) | "dispatch hl.dsp.window.close({ window = \"address:\(.)\" })"] | join(" ; ")' <<<"$clients")
 if [[ -n $batch ]]; then
   hyprctl --batch "$batch" >/dev/null
 fi

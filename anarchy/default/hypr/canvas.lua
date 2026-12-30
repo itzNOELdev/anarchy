@@ -266,7 +266,8 @@ end
 -- A window the mode opened goes back to where it was left in the last session, or
 -- else where it covers nothing, near what is looked at.
 function M.opened(window)
-  if not lies_on(window) then
+  -- reopen.lua puts back what it opens.
+  if not lies_on(window) or session.claimed(window) then
     return
   end
   local before = take_remembered(window)

@@ -8,6 +8,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 mock_bin="$test_tmp/bin"
 hyprctl_log="$test_tmp/hyprctl.log"
 mkdir -p "$mock_bin"
+export XDG_STATE_HOME="$test_tmp/state"
 
 cat >"$mock_bin/hyprctl" <<'SH'
 #!/bin/bash
