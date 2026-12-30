@@ -519,8 +519,8 @@ static void exitAnarchyFloating() {
   g_pAnarchyFloatingGlobalState->listeners = {};
   bringCardsBack();
 
-  if (g_pAnarchyFloatingGlobalState->topEdgeCursorOwner) {
-    g_pAnarchyFloatingGlobalState->topEdgeCursorOwner = nullptr;
+  if (g_pAnarchyFloatingGlobalState->edgeCursorOwner) {
+    g_pAnarchyFloatingGlobalState->edgeCursorOwner = nullptr;
     Pointer::Cursor::overrideController->unsetOverride(Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
   }
 

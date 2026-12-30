@@ -137,10 +137,10 @@ private:
 
   void handleDownEvent(Event::SCallbackInfo &info, std::optional<ITouch::SDownEvent> touchEvent);
   void handleUpEvent(Event::SCallbackInfo &info);
-  std::string topEdgeShapeAt(PHLWINDOW window, const Vector2D &coords);
-  bool startTopEdgeResize(Event::SCallbackInfo &info, PHLWINDOW window, const Vector2D &coords);
-  void updateTopEdgeCursor();
-  void clearTopEdgeCursor();
+  std::string edgeShapeAt(PHLWINDOW window, const Vector2D &coords);
+  bool startEdgeResize(Event::SCallbackInfo &info, PHLWINDOW window, const Vector2D &coords);
+  void updateEdgeCursor();
+  void clearEdgeCursor();
   void handleMovement();
   void keepTitlebarReachable();
   bool doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS, bool BUTTONSRIGHT);
@@ -155,7 +155,7 @@ private:
   CHyprSignalListener m_pMouseMoveCallback;
 
   std::string m_szLastTitle;
-  std::string m_topEdgeShape;
+  std::string m_edgeShape;
 
   bool m_bDraggingThis = false;
   bool m_bTouchEv = false;

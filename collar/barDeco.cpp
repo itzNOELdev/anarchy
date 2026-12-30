@@ -75,7 +75,7 @@ CAnarchyFloatingHyprBar::CAnarchyFloatingHyprBar(PHLWINDOW pWindow) : IHyprWindo
 }
 
 CAnarchyFloatingHyprBar::~CAnarchyFloatingHyprBar() {
-  clearTopEdgeCursor();
+  clearEdgeCursor();
   if (g_pAnarchyFloatingGlobalState)
     std::erase(g_pAnarchyFloatingGlobalState->bars, m_self);
 }
@@ -257,7 +257,7 @@ void CAnarchyFloatingHyprBar::onMouseMove(Vector2D coords) {
   // Hovered buttons are highlighted, so redraw when the pointer moves between
   // them, also with hardware cursors.
   damageOnButtonHover();
-  updateTopEdgeCursor();
+  updateEdgeCursor();
 
   if (!m_bDragPending || m_bTouchEv || !validMapped(m_pWindow) || m_touchId != 0)
     return;
@@ -308,7 +308,7 @@ void CAnarchyFloatingHyprBar::handleDownEvent(Event::SCallbackInfo &info, std::o
   // Hyprland measures its border resize band from the window's content, so for
   // a titled window the band sits under the bar and the edge above the bar
   // never resizes. A press in the band at the bar's top starts that resize here.
-  if (!m_bTouchEv && startTopEdgeResize(info, PWINDOW, COORDS))
+  if (!m_bTouchEv && startEdgeResize(info, PWINDOW, COORDS))
     return;
 
   if (!VECINRECT(COORDS, 0, 0, assignedBoxGlobal().w, HEIGHT - 1)) {
@@ -352,7 +352,8 @@ void CAnarchyFloatingHyprBar::handleDownEvent(Event::SCallbackInfo &info, std::o
 // over the border and the grab area beyond it, across the bar's width and the
 // grab area at its corners. The part above the bar alone is as thin as the
 // border and grab area, which is hard to find with nothing pointing it out.
-std::string CAnarchyFloatingHyprBar::topEdgeShapeAt(PHLWINDOW window, const Vector2D &coords) {
+// Beside the bar, that area resizes from the side, as it does further down.
+std::string CAnarchyFloatingHyprBar::edgeShapeAt(PHLWINDOW window, const Vector2D &coords) {
   static const auto RESIZEONBORDER = CConfigValue<Config::INTEGER>("general:resize_on_border");
   static const auto EXTENDGRAB = CConfigValue<Config::INTEGER>("general:extend_border_grab_area");
   constexpr double INSET = 4;
@@ -370,58 +371,59 @@ std::string CAnarchyFloatingHyprBar::topEdgeShapeAt(PHLWINDOW window, const Vect
   double       DEPTH  = std::min(INSET, HEIGHT / 4.0);
   for (const auto &button : buttons())
     DEPTH = std::clamp((HEIGHT - button.size) / 2.0, 0.0, DEPTH);
-  if (coords.y >= DEPTH || coords.y < -GRAB || coords.x < -GRAB || coords.x >= WIDTH + GRAB)
+  if (coords.y >= HEIGHT || coords.y < -GRAB || coords.x < -GRAB || coords.x >= WIDTH + GRAB)
     return {};
 
+  const bool TOP = coords.y < DEPTH;
   if (coords.x < 0)
-    return "top_left_corner";
+    return TOP ? "top_left_corner" : "left_side";
   if (coords.x >= WIDTH)
-    return "top_right_corner";
-  return "top_side";
+    return TOP ? "top_right_corner" : "right_side";
+  return TOP ? "top_side" : "";
 }
 
 // Hyprland points out the border it resizes from, but it measures that border
 // from the window's content, under the bar, so it never shows over the band
 // this bar resizes from. Show it there instead.
-void CAnarchyFloatingHyprBar::updateTopEdgeCursor() {
+void CAnarchyFloatingHyprBar::updateEdgeCursor() {
   if (m_bDraggingThis)
     return;
 
   const auto window = m_pWindow.lock();
-  auto shape = topEdgeShapeAt(window, cursorRelativeToBar());
+  auto shape = edgeShapeAt(window, cursorRelativeToBar());
   if (!shape.empty() && (!g_pAnarchyFloatingGlobalState->config.enabled->value() || !inputIsValid()))
     shape.clear();
 
   if (shape.empty()) {
-    clearTopEdgeCursor();
+    clearEdgeCursor();
     return;
   }
 
-  auto &owner = g_pAnarchyFloatingGlobalState->topEdgeCursorOwner;
-  if (owner == this && shape == m_topEdgeShape)
+  auto &owner = g_pAnarchyFloatingGlobalState->edgeCursorOwner;
+  if (owner == this && shape == m_edgeShape)
     return;
   if (owner && owner != this)
-    owner->m_topEdgeShape.clear();
+    owner->m_edgeShape.clear();
 
   owner = this;
-  m_topEdgeShape = shape;
+  m_edgeShape = shape;
   Pointer::Cursor::overrideController->setOverride(shape, Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
 }
 
-void CAnarchyFloatingHyprBar::clearTopEdgeCursor() {
+void CAnarchyFloatingHyprBar::clearEdgeCursor() {
   if (!g_pAnarchyFloatingGlobalState)
     return;
-  auto &owner = g_pAnarchyFloatingGlobalState->topEdgeCursorOwner;
+  auto &owner = g_pAnarchyFloatingGlobalState->edgeCursorOwner;
   if (owner != this)
     return;
 
   owner = nullptr;
-  m_topEdgeShape.clear();
+  m_edgeShape.clear();
   Pointer::Cursor::overrideController->unsetOverride(Pointer::Cursor::CURSOR_OVERRIDE_UNKNOWN);
 }
 
-bool CAnarchyFloatingHyprBar::startTopEdgeResize(Event::SCallbackInfo &info, PHLWINDOW window, const Vector2D &coords) {
-  const auto shape = topEdgeShapeAt(window, coords);
+bool CAnarchyFloatingHyprBar::startEdgeResize(Event::SCallbackInfo &info, PHLWINDOW window, const Vector2D &coords) {
+  const auto shape = edgeShapeAt(window, coords);
   if (shape.empty())
     return false;
 
@@ -431,6 +433,8 @@ bool CAnarchyFloatingHyprBar::startTopEdgeResize(Event::SCallbackInfo &info, PHL
 
   const auto corner = shape == "top_left_corner"  ? Layout::CORNER_TOPLEFT
                     : shape == "top_right_corner" ? Layout::CORNER_TOPRIGHT
+                    : shape == "left_side"        ? Layout::CORNER_LEFT
+                    : shape == "right_side"       ? Layout::CORNER_RIGHT
                                                   : Layout::CORNER_TOP;
   // The windows snapped beside it are resized along with it.
   HyprlandAPI::invokeHyprctlCommand("eval", "if o.snap then o.snap.hold() end");
@@ -471,7 +475,7 @@ void CAnarchyFloatingHyprBar::handleUpEvent(Event::SCallbackInfo &info) {
   m_bDragPending = false;
   m_bTouchEv = false;
   m_touchId = 0;
-  updateTopEdgeCursor();
+  updateEdgeCursor();
 }
 
 void CAnarchyFloatingHyprBar::handleMovement() {
@@ -1074,7 +1078,7 @@ void CAnarchyFloatingHyprBar::draw(Render::CRenderContext &ctx, PHLMONITOR pMoni
   if (m_bLastEnabledState != ENABLED) {
     m_bLastEnabledState = ENABLED;
     if (!ENABLED)
-      clearTopEdgeCursor();
+      clearEdgeCursor();
     g_pDecorationPositioner->repositionDeco(this);
   }
 
@@ -1364,7 +1368,7 @@ void CAnarchyFloatingHyprBar::onConfigReloaded() {
   // them, as a change in m_hidden does.
   const auto ENABLED = g_pAnarchyFloatingGlobalState->config.enabled->value();
   if (!ENABLED)
-    clearTopEdgeCursor();
+    clearEdgeCursor();
   if (m_bLastEnabledState != ENABLED) {
     m_bLastEnabledState = ENABLED;
     if (const auto PWINDOW = m_pWindow.lock(); PWINDOW)
@@ -1457,7 +1461,7 @@ void CAnarchyFloatingHyprBar::updateRules() {
   }
   if (prevHidden != m_hidden || prevCard != m_card) {
     if (m_hidden)
-      clearTopEdgeCursor();
+      clearEdgeCursor();
     g_pDecorationPositioner->repositionDeco(this);
     if (const auto monitor = PWINDOW->m_monitor.lock())
       monitor->m_scheduledRecalc = true;

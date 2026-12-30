@@ -45,7 +45,7 @@ struct SAnarchyFloatingGlobalState {
   uint32_t titleColorRuleIdx = 0;
   // The bar whose top-edge resize cursor is showing. The cursor override is
   // global, so only the bar that set it clears it.
-  CAnarchyFloatingHyprBar *topEdgeCursorOwner = nullptr;
+  CAnarchyFloatingHyprBar *edgeCursorOwner = nullptr;
 
   struct {
     SP<Config::Values::CColorValue> barColor, textColor, inactiveBarColor, inactiveButtonColor, buttonBorderColor;
