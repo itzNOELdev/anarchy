@@ -72,7 +72,7 @@ namespace {
   constexpr uint32_t SUPER = 64, CTRL = 4;
 
   HANDLE plugin = nullptr;
-  CFunctionHook *shouldRender = nullptr, *simplify = nullptr, *mouseCoords = nullptr, *positionPopup = nullptr;
+  CFunctionHook *shouldRender = nullptr, *windowAt = nullptr, *simplify = nullptr, *mouseCoords = nullptr, *positionPopup = nullptr;
   std::vector<CFunctionHook *> damage;
   bool damaging = false;
   std::vector<CHyprSignalListener> listeners;
@@ -397,6 +397,28 @@ namespace {
     return reinterpret_cast<bool (*)(Render::IHyprRenderer *, PHLWINDOW, PHLMONITOR)>(shouldRender->m_original)(renderer, window, monitor);
   }
 
+  // Nor is it under the pointer there. Hyprland goes by where windows are, so those that
+  // aren't shown are taken off their workspace while it looks.
+  PHLWINDOW windowAtHere(const Desktop::CViewHitTester *tester, const Vector2D &pos, uint16_t properties, PHLWINDOW ignored, PHLWORKSPACE workspace) {
+    const auto look = [&] {
+      return reinterpret_cast<PHLWINDOW (*)(const Desktop::CViewHitTester *, const Vector2D &, uint16_t, PHLWINDOW, PHLWORKSPACE)>(windowAt->m_original)(
+        tester, pos, properties, ignored, workspace);
+    };
+    auto found = look();
+    if (workspace || !found || !isCanvas(found->m_workspace))
+      return found;
+    const auto monitor = State::monitorState()->query().vec(pos).run();
+    std::vector<std::pair<PHLWINDOW, PHLWORKSPACE>> away;
+    while (monitor && found && isCanvas(found->m_workspace) && found->m_workspace != monitor->m_activeWorkspace && !(found->m_state & Desktop::View::WINDOW_STATE_PINNED)) {
+      away.emplace_back(found, found->m_workspace);
+      found->m_workspace = nullptr;
+      found = look();
+    }
+    for (const auto &[window, was] : away)
+      window->m_workspace = was;
+    return found;
+  }
+
   bool isHint(const Render::CRenderPass::SPassElementData &data) { return data.element->type() == EK_HINTS; }
 
   bool begins(const Render::CRenderPass::SPassElementData &data) {
@@ -551,6 +573,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   plugin = handle;
   shouldRender = hook(handle, "shouldRenderWindow", "IHyprRenderer::shouldRenderWindow(Hyprutils::Memory::CSharedPointer<Desktop::View::CWindow>, Hyprutils::Memory::CSharedPointer<Monitor::CMonitor>)",
                       reinterpret_cast<void *>(shouldRenderHere));
+  windowAt = hook(handle, "windowAtInternal", "CViewHitTester::windowAtInternal(", reinterpret_cast<void *>(windowAtHere));
   simplify = hook(handle, "simplify", "CRenderPass::simplify(", reinterpret_cast<void *>(simplifyHere));
 
   mouseCoords = hook(handle, "getMouseCoordsInternal", "CInputManager::getMouseCoordsInternal(", reinterpret_cast<void *>(mouseCoordsHere));
