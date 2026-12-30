@@ -33,6 +33,8 @@ local BRIEF_MS = 5000
 local LATE_MS = 120000
 -- How long windows wait for the startup cover before they show without it.
 local COVER_MS = 5000
+-- How long a window has to show what it showed before, when others could be it.
+local TITLE_MS = 2000
 -- The keys of the startup cover. Everything else typed there goes nowhere.
 local SUBMAPS = { opening = "anarchy-startup", ask = "anarchy-startup-ask" }
 -- How many logins in a row may end halfway before the next one opens nothing.
@@ -180,20 +182,25 @@ local function launch_of(window)
   return text and text:match("ANARCHY_SESSION_LAUNCH=(%d+)")
 end
 
+-- Several windows of one start are told apart by what they show.
 local function entry_for(window)
   local class, launch = session.class_of(window), launch_of(window)
-  local fallback
+  local started, fallback
   for _, entry in ipairs(coming) do
     if entry.state == "waiting" then
-      if launch and entry.launch == launch and (entry.class == class or not next_of(class)) then
-        return entry
+      local same = entry.class == class
+      if launch and entry.launch == launch and (same or not next_of(class)) then
+        if entry.title == window.title then
+          return entry
+        end
+        started = started or entry
       end
-      if entry.class == class then
-        fallback = fallback or entry
+      if same then
+        fallback = (not fallback or fallback.title ~= window.title and entry.title == window.title) and entry or fallback
       end
     end
   end
-  return state == "opening" and fallback or nil
+  return started or state == "opening" and fallback or nil
 end
 
 -- With nothing on its way any more, anarchy-session can tell of what failed.
@@ -430,7 +437,7 @@ end
 
 local function is_all_there()
   for _, entry in ipairs(coming) do
-    if entry.state == "waiting" and not entry.quiet and not entry.excused then
+    if entry.state == "waiting" and not entry.quiet and not entry.excused or entry.unsure then
       return false
     end
   end
@@ -452,6 +459,15 @@ local function check()
   end
 end
 
+local function shares_start(entry)
+  for _, other in ipairs(coming) do
+    if other ~= entry and other.launch == entry.launch and other.title ~= entry.title then
+      return true
+    end
+  end
+  return false
+end
+
 local function arrived(entry, window)
   entry.state, entry.window = "open", window.address
   if entry.address then
@@ -465,6 +481,16 @@ local function arrived(entry, window)
       other.last = nil
     end
   end
+  -- Until it shows what one of them showed, or has had the time to.
+  if entry.title ~= window.title and shares_start(entry) then
+    entry.unsure = true
+    hl.timer(function()
+      if entry.unsure then
+        entry.unsure = nil
+        check()
+      end
+    end, { type = "oneshot", timeout = TITLE_MS })
+  end
   hl.timer(function()
     if not entry.last then
       return
@@ -477,6 +503,48 @@ local function arrived(entry, window)
     end
     check()
   end, { type = "oneshot", timeout = ANOTHER_MS })
+end
+
+-- One that came up in the place of another trades with it, once they show what they had.
+local function titled(window)
+  if state ~= "opening" or not window or not window.workspace then
+    return
+  end
+  local mine, theirs
+  for _, entry in ipairs(coming) do
+    if entry.window == window.address then
+      mine = entry
+    elseif entry.class == session.class_of(window) and entry.window and entry.title == window.title then
+      theirs = entry
+    end
+  end
+  if not mine then
+    return
+  end
+  if mine.title == window.title then
+    mine.unsure = nil
+    check()
+    return
+  end
+  local other = theirs and hl.get_window("address:" .. theirs.window)
+  if not other or other.title == theirs.title or not mine.workspace or not theirs.workspace then
+    return
+  end
+  mine.window, theirs.window = theirs.window, mine.window
+  theirs.unsure = nil
+  if other.title == mine.title then
+    mine.unsure = nil
+  end
+  for _, entry in ipairs(mine.workspace ~= theirs.workspace and { theirs, mine } or {}) do
+    hl.dispatch(hl.dsp.window.move({ workspace = to_workspace(entry), follow = false, window = "address:" .. entry.window }))
+  end
+  for _, entry in ipairs({ theirs, mine }) do
+    local now = hl.get_window("address:" .. entry.window)
+    if now and entry.floating then
+      put_floating(entry, now)
+    end
+  end
+  check()
 end
 
 local function opened(window)
@@ -503,32 +571,11 @@ local function opened(window)
     if now and entry.floating then
       put_floating(entry, now)
     end
+    if now then
+      titled(now)
+    end
     check()
   end, { type = "oneshot", timeout = 2 })
-end
-
--- Several windows of one app are told apart by what they show, once they show it.
-local function titled(window)
-  if state ~= "opening" or not window or not window.workspace then
-    return
-  end
-  local mine, theirs
-  for _, entry in ipairs(coming) do
-    if entry.window == window.address then
-      mine = entry
-    elseif entry.class == session.class_of(window) and entry.window and entry.title == window.title then
-      theirs = entry
-    end
-  end
-  if not mine or not theirs or mine.title == window.title or not mine.workspace or not theirs.workspace or mine.workspace == theirs.workspace then
-    return
-  end
-  local other = hl.get_window("address:" .. theirs.window)
-  if other and other.title ~= theirs.title then
-    mine.window, theirs.window = theirs.window, mine.window
-    hl.dispatch(hl.dsp.window.move({ workspace = to_workspace(theirs), follow = false, window = "address:" .. theirs.window }))
-    hl.dispatch(hl.dsp.window.move({ workspace = to_workspace(mine), follow = false, window = "address:" .. mine.window }))
-  end
 end
 
 local function read_plan(path)

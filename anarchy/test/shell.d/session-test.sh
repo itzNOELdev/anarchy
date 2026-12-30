@@ -34,6 +34,7 @@ entry() {
   printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s\n%s\n' "$2" "$3" "${4:-}" >"$test_tmp/data/applications/$1.desktop"
 }
 entry foot Foot foot $'X-TerminalArgExec=-e\nX-TerminalArgDir=--working-directory='
+entry foot-server "Foot Server" "foot --server"
 entry notes Notes "notes --plain %U"
 entry helium Helium "helium %U"
 entry chatty Chatty "chatty"

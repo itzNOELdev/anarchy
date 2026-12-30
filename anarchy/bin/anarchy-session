@@ -379,6 +379,10 @@ def find_entry(window: dict[str, str]) -> Entry | None:
     return known.get(started[1]) if started else None
 
 
+def takes_command(entry: Entry) -> bool:
+    return "X-TerminalArgExec" in entry.keys or "TerminalArgExec" in entry.keys
+
+
 class App:
     """Whose window it is, and how that starts."""
 
@@ -397,11 +401,12 @@ class App:
             self.url = next((arg[6:] for arg in argv if arg.startswith("--app=") and host in arg), f"https://{host}/{path.replace('_', '/')}")
             self.entry = next((e for e in load_entries().values() if host in e.keys.get("Exec", "") and "webapp" in e.keys.get("Exec", "")), None)
         elif self.terminal:
+            # Foot has more than one: its server opens nothing.
             for entry in load_entries().values():
                 command = entry.command()
-                if command and os.path.basename(command[0]).removeprefix("launch-") == program and entry.keys.get("NoDisplay") != "true":
-                    self.entry = entry
-                    break
+                if command and os.path.basename(command[0]).removeprefix("launch-") == program and "--server" not in command and entry.keys.get("NoDisplay") != "true":
+                    if not self.entry or not takes_command(self.entry) and takes_command(entry):
+                        self.entry = entry
         else:
             self.entry = entry or find_entry(window)
         names = {program, self.entry.id if self.entry else ""} - {""}
