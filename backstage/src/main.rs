@@ -9,6 +9,7 @@ mod held;
 mod hypr;
 mod level;
 mod procs;
+mod senses;
 mod settings;
 mod unit;
 
