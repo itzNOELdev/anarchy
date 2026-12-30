@@ -110,7 +110,7 @@ impl<G: Ground> Engine<G> {
                 for class in self.classes(which)? {
                     self.settings.list("full", &class, full)?;
                     // Full speed is not paused, whoever paused it.
-                    for app in self.apps.iter().filter(|app| full && app.class == class) {
+                    for app in self.apps.iter().filter(|app| full && self.settings.name_of(app) == class) {
                         if let Some(track) = self.tracks.get_mut(&app.key) {
                             track.by_hand = ByHand::No;
                         }
@@ -134,6 +134,12 @@ impl<G: Ground> Engine<G> {
                 self.resting_until = 0.0;
             }
             ["limit", which, rest @ ..] => self.limit(which, rest)?,
+            // As if nothing had ever been said about it.
+            ["reset", which] => {
+                for class in self.classes(which)? {
+                    self.settings.reset(&class)?;
+                }
+            }
             ["park", what] => {
                 let threads = if matches!(*what, "none" | "all") {
                     BTreeSet::new()
@@ -222,7 +228,7 @@ impl<G: Ground> Engine<G> {
         for class in self.classes(which)? {
             self.settings.give(&class, &changes)?;
             // What was only for now gives way to what was just said.
-            for app in self.apps.iter().filter(|app| app.class == class) {
+            for app in self.apps.iter().filter(|app| self.settings.name_of(app) == class) {
                 if let Some(rule) = self.once.get_mut(&app.key) {
                     changes.iter().for_each(|(what, _)| drop(rule.remove(what)));
                 }
@@ -232,13 +238,17 @@ impl<G: Ground> Engine<G> {
     }
 
     /// The kinds of app a name stands for. One that isn't running is taken at its word if
-    /// it has a rule already.
+    /// it has a rule already or is installed.
     fn classes(&mut self, which: &str) -> Result<BTreeSet<String>> {
-        if self.settings.rules().contains_key(which) || self.settings.lists("full", which) {
+        if self.settings.has_rule(which) || self.settings.lists("full", which) {
             return Ok(BTreeSet::from([which.to_owned()]));
         }
-        let keys = self.pick(which)?;
-        Ok(self.apps.iter().filter(|app| keys.contains(&app.key)).map(|app| app.class.clone()).collect())
+        // Settings has any app that is installed to choose from, by its desktop entry.
+        let installed = self.entries.find(which).is_some_and(|entry| entry.id == which);
+        let keys = if installed { Vec::new() } else { self.pick(which)? };
+        let meant = self.apps.iter().filter(|app| if installed { app.id == which } else { keys.contains(&app.key) });
+        let names: BTreeSet<String> = meant.map(|app| self.settings.name_of(app).to_owned()).collect();
+        Ok(if names.is_empty() { BTreeSet::from([which.to_owned()]) } else { names })
     }
 
     /// `kitty`, `kitty#2`, `kitty@3` for the one on workspace 3, `@3` for all of them there,
@@ -336,7 +346,7 @@ impl<G: Ground> Engine<G> {
         let mut always = Vec::new();
         let (mut paused, mut slowed) = (0, 0);
         for app in &self.apps {
-            if self.listed("full", app) {
+            if self.always_full(app) {
                 always.extend(app.windows.iter().map(|window| &window.address));
             }
             let level = self.tracks.get(&app.key).map_or(Level::Full, |track| track.level);
@@ -400,7 +410,7 @@ impl<G: Ground> Engine<G> {
                 "due": track.due.map(|due| ((due - time).max(0.0)) as u64),
                 "hiddenFor": track.hidden_since.map(|since| (time - since).max(0.0) as u64),
                 "processor": (processor * 10.0).round() / 10.0, "memory": memory, "wait": wait.round(), "waitWhy": wait_why,
-                "full": self.listed("full", &app), "rule": self.settings.rules().get(&app.class), "once": self.once.get(&app.key), "problem": problem,
+                "full": self.always_full(&app), "rule": self.settings.rules().get(self.settings.name_of(&app)), "once": self.once.get(&app.key), "problem": problem,
             }));
         }
         out["apps"] = json!(apps);

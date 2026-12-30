@@ -8,6 +8,8 @@
 # anarchy:subcommand=full <app> — Always at full speed
 # anarchy:subcommand=allow <app> — Not always at full speed any more
 # anarchy:subcommand=limit <app> [options] — Its cores, priority, share of the processor and memory
+# anarchy:subcommand=rules [--json] — Every app that was given something of its own
+# anarchy:subcommand=reset <app> — Like every other app again
 # anarchy:subcommand=park <fast|slow|0-7|none> — Cores no app may use
 # anarchy:subcommand=pause [minutes] — Leave every app alone, for so long or until resume
 # anarchy:subcommand=resume — Go on after a pause

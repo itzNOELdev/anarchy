@@ -4,6 +4,7 @@
 use super::*;
 use crate::apps::tests::window;
 use crate::cores::Core;
+use crate::entries::{Entries, Entry};
 use crate::habits::Habit;
 use crate::level::Busy;
 use crate::power::Reading;
@@ -1003,6 +1004,42 @@ fn the_menu_turns_it_off_and_on() {
     desk.act("toggle").unwrap();
     let brief = desk.engine.brief();
     assert!(brief["on"] == true && brief["resting"] == false);
+}
+
+#[test]
+fn an_app_can_be_given_a_rule_before_it_runs() {
+    let mut desk = desk(pausing());
+    let entry = |id: &str, name: &str, class: &str| Entry {
+        id: id.into(),
+        name: name.into(),
+        class: class.into(),
+        listed: true,
+        ..Entry::default()
+    };
+    desk.engine.entries =
+        Entries::of(vec![entry("org.web.Web", "The Web", "web"), entry("game", "Game", ""), entry("other", "O", "")]);
+    desk.app("files", 10, "1");
+    desk.act("limit org.web.Web --hidden leave --cores fast").unwrap();
+    desk.act("full game").unwrap();
+    assert!(desk.act("limit nothing.like.it --cores fast").is_err());
+    // Its windows are called something else, and what was said counts all the same.
+    desk.app("web", 20, "2").app("game", 30, "2").wait(400.0);
+    assert!(!desk.frozen("web") && !desk.frozen("game"));
+    assert_eq!(desk.cores("web"), "0-3");
+    // What is said now that it runs goes with what was said before.
+    desk.act("limit web --priority low").unwrap();
+    let rules = desk.engine.settings.rules();
+    assert_eq!(rules.keys().collect::<Vec<_>>(), ["org.web.Web"]);
+    assert_eq!(rules["org.web.Web"], json!({ "hidden": "leave", "cores": "fast", "priority": "low" }));
+    // Its own rule counts more than the list.
+    desk.act("limit game --hidden pause").unwrap();
+    desk.wait(400.0);
+    assert!(desk.frozen("game") && !desk.frozen("web"));
+    desk.act("reset web").unwrap();
+    desk.act("reset game").unwrap();
+    assert!(desk.engine.settings.ruled().is_empty());
+    desk.wait(400.0);
+    assert!(desk.frozen("web"));
 }
 
 #[test]

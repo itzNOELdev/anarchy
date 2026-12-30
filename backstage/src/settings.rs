@@ -1,5 +1,6 @@
 //! What the user chose, and the lists it starts from.
 
+use crate::apps::App;
 use anyhow::{Context, Result, bail};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
@@ -185,6 +186,45 @@ impl Settings {
     pub fn rules(&self) -> BTreeMap<String, Value> {
         let apps = self.own.get("apps").and_then(Value::as_object);
         apps.into_iter().flatten().map(|(class, rule)| (class.clone(), rule.clone())).collect()
+    }
+
+    pub fn has_rule(&self, name: &str) -> bool {
+        let on = |list: Option<&Value>| {
+            list.and_then(Value::as_array)
+                .is_some_and(|words| words.iter().filter_map(Value::as_str).any(|w| w.trim_start_matches('!') == name))
+        };
+        self.own.get("apps").is_some_and(|apps| apps.get(name).is_some()) || on(self.own.get("full"))
+    }
+
+    /// What its rule is under: the class of its windows, or its desktop entry when that is
+    /// what was chosen while it wasn't running.
+    pub fn name_of<'a>(&self, app: &'a App) -> &'a str {
+        if !self.has_rule(&app.class) && self.has_rule(&app.id) { &app.id } else { &app.class }
+    }
+
+    /// Every app something was said about.
+    pub fn ruled(&self) -> BTreeMap<String, Value> {
+        let mut out: BTreeMap<String, Value> = BTreeMap::new();
+        let full = self.own.get("full").and_then(Value::as_array);
+        let full = full.into_iter().flatten().filter_map(Value::as_str).map(|word| word.trim_start_matches('!'));
+        for name in self.rules().into_keys().chain(full.map(str::to_owned)) {
+            let mut rule = self.rules().get(&name).filter(|rule| rule.is_object()).cloned().unwrap_or(json!({}));
+            if rule["hidden"].is_null() && self.lists("full", &name) {
+                rule["hidden"] = json!("leave");
+            }
+            out.insert(name, rule);
+        }
+        out
+    }
+
+    pub fn reset(&mut self, name: &str) -> Result<()> {
+        if let Some(full) = self.own.get_mut("full").and_then(Value::as_array_mut) {
+            full.retain(|word| word.as_str().is_none_or(|word| word.trim_start_matches('!') != name));
+        }
+        if let Some(rules) = self.own.get_mut("apps").and_then(Value::as_object_mut) {
+            rules.remove(name);
+        }
+        self.save()
     }
 
     pub fn all(&self) -> Value {
@@ -393,5 +433,23 @@ pub mod tests {
         assert!(mine.lists("full", "helium"));
         mine.list("full", "helium", false).unwrap();
         assert!(!mine.lists("full", "helium"));
+        assert!(mine.ruled().is_empty());
+    }
+
+    #[test]
+    fn everything_something_was_said_about() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut mine = settings(json!({ "full": ["obs", "!steam", "own", 7], "apps": {
+            "own": { "hidden": "pause" }, "web": { "cores": "slow" }, "odd": 3 } }));
+        mine.file = dir.path().join("backstage.json");
+        assert_eq!(
+            json!(mine.ruled()),
+            json!({ "obs": { "hidden": "leave" }, "steam": {}, "own": { "hidden": "pause" }, "web": { "cores": "slow" }, "odd": {} })
+        );
+        assert!(["obs", "steam", "own", "web"].iter().all(|name| mine.has_rule(name)) && !mine.has_rule("blender"));
+        for name in ["obs", "steam", "own", "web", "odd", "nobody"] {
+            mine.reset(name).unwrap();
+        }
+        assert!(mine.ruled().is_empty() && mine.lists("full", "steam"), "back to what is shipped");
     }
 }

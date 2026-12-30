@@ -11,6 +11,8 @@ pub struct App {
     pub key: String,
     /// What most of its windows are.
     pub class: String,
+    /// Its desktop entry, if it has one.
+    pub id: String,
     pub windows: Vec<Window>,
     pub units: BTreeSet<String>,
     /// Something that isn't its own runs in one of its units.

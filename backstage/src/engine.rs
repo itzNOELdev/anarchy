@@ -335,11 +335,20 @@ impl<G: Ground> Engine<G> {
 
     fn rule(&self, app: &App) -> Rule {
         let once = self.once.get(&app.key).map_or(Rule::default(), |rule| Rule::read(&Value::Object(rule.clone())));
-        self.settings.rule(&app.class).under(once)
+        self.settings.rule(self.settings.name_of(app)).under(once)
+    }
+
+    /// Its own rule counts more than the list.
+    fn always_full(&self, app: &App) -> bool {
+        match self.rule(app).hidden {
+            Some(hidden) => hidden == Hidden { slow: false, pause: false },
+            None => self.listed("full", app),
+        }
     }
 
     fn listed(&self, list: &str, app: &App) -> bool {
         app.windows.iter().any(|window| self.settings.lists(list, &window.class))
+            || !app.id.is_empty() && self.settings.lists(list, &app.id)
     }
 
     /// Finds out where every app should be, puts it there, and answers when to come again.
@@ -387,6 +396,9 @@ impl<G: Ground> Engine<G> {
             self.group_again = false;
             let processes = self.ground.processes();
             self.apps = apps::group(&self.look.windows, &processes, &self.slice);
+            for app in &mut self.apps {
+                app.id = self.entries.find(&app.class).map(|entry| entry.id).unwrap_or_default();
+            }
             self.background = self.ground.units();
             let keys: HashSet<&String> = self.apps.iter().map(|app| &app.key).collect();
             self.tracks.retain(|key, _| keys.contains(key));
@@ -503,7 +515,7 @@ impl<G: Ground> Engine<G> {
         for app in self.apps.iter().filter(|app| app.can_be_held()) {
             let level = self.tracks.get(&app.key).map_or(Level::Full, |track| track.level);
             let rule = if self.on() { self.rule(app) } else { Rule::default() };
-            let full = self.listed("full", app) || rule.hidden == Some(Hidden { slow: false, pause: false });
+            let full = self.always_full(app);
             let mine = hold.as_ref().is_some_and(|hold| self.holds_for(hold, app));
             let mut cores = every.clone();
             let mut limits = Limits::default();

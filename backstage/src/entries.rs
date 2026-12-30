@@ -46,6 +46,12 @@ fn parse(id: &str, text: &str) -> Entry {
 }
 
 impl Entries {
+    /// Only these are installed.
+    #[cfg(test)]
+    pub fn of(all: Vec<Entry>) -> Self {
+        Self { all, found: HashMap::new(), scanned: Some(std::time::Instant::now()) }
+    }
+
     fn scan(&mut self) {
         self.all.clear();
         for folder in folders() {

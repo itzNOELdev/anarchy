@@ -47,11 +47,13 @@ What every app may use, and what happens to the ones nobody can see.
   allow <app>              Not any more
   limit <app> [--hidden leave|slow|slow-pause|pause|none] [--cores fast|slow|0-7|any]
               [--priority low|high|normal] [--processor 25%|none] [--memory 2G|none] [--once]
+  rules [--json]           Every app that was given something of its own
+  reset <app>              Like every other app again
   park <fast|slow|0-7|none>  Cores no app may use
   pause [minutes]          Leave every app alone, for so long or until resume
   resume
   on, off, toggle
-  set [setting value]      Change a setting, or show them all
+  set [setting [value]]    Change a setting, show it, or show them all
   forget [app]             What was learned about it, or about all, and what was saved
   check                    What works on this computer
   measure [seconds]        What every app really uses in that time
@@ -272,6 +274,30 @@ fn status(json: bool) -> Result<()> {
     Ok(())
 }
 
+/// Read from the file, so it works with nothing running.
+fn rules(json: bool) {
+    let mut entries = entries::Entries::default();
+    let mut all = Vec::new();
+    for (name, mut rule) in Settings::read().ruled() {
+        let entry = entries.find(&name).unwrap_or_default();
+        rule["app"] = Value::String(name.clone());
+        rule["name"] = Value::String(if entry.name.is_empty() { name } else { entry.name });
+        rule["icon"] = Value::String(entry.icon);
+        all.push(rule);
+    }
+    if json {
+        println!("{}", Value::Array(all));
+        return;
+    }
+    for rule in all {
+        let said = ["hidden", "cores", "priority", "processor", "memory"]
+            .iter()
+            .filter_map(|what| Some(format!("{what} {}", rule[*what].as_str()?)))
+            .collect::<Vec<_>>();
+        println!("{:28} {}", rule["name"].as_str().unwrap_or_default(), said.join(", "));
+    }
+}
+
 fn measure(seconds: f64) -> Result<()> {
     let (look, processes, mut entries) = (hypr::Look::take()?, procs::Processes::read(), entries::Entries::default());
     let apps = apps::group(&look.windows, &processes, &slice());
@@ -332,6 +358,14 @@ fn command(args: &[String]) -> Result<i32> {
                 println!("{name:16} {}", value.as_str().filter(|value| !value.is_empty()).unwrap_or("none"));
             }
         }
+        ["set", name] => {
+            let all = Settings::read().all();
+            println!(
+                "{}",
+                all.get(*name).and_then(Value::as_str).with_context(|| format!("there is no setting {name}"))?
+            );
+        }
+        ["rules"] | ["rules", "--json"] => rules(words.len() == 2),
         _ => {
             if let Some(said) = wire::ask(args)?.get("said").and_then(Value::as_str) {
                 println!("{said}");
