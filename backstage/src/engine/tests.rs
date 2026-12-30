@@ -927,6 +927,12 @@ fn who_watches_is_told_of_changes_only() {
     let said = count(&brief);
     assert_eq!(said.len(), 1, "slowed, and nothing more");
     assert_eq!((said[0]["slowed"].as_u64(), said[0]["apps"][0]["windows"][0].as_str()), (Some(1), Some("0x20")));
+    desk.act("full files").unwrap();
+    desk.wait(1.0);
+    assert_eq!(count(&brief).last().unwrap()["always"], json!(["0x10"]), "the dock ticks it");
+    desk.act("allow files").unwrap();
+    desk.wait(1.0);
+    assert_eq!(count(&brief).last().unwrap()["always"], json!([]));
     let full = asked(&mut desk, 2, json!({ "watch": "full" }));
     desk.wait(10.0);
     assert!(count(&full).len() >= 5);
@@ -943,6 +949,21 @@ fn the_panel_names_an_app_by_its_key() {
     desk.engine.apps[1].key = key.to_owned();
     assert_eq!(desk.engine.pick(key).unwrap(), [key]);
     assert_eq!(desk.engine.pick("web@2").unwrap(), [key]);
+}
+
+#[test]
+fn always_full_speed_wakes_what_was_paused_by_hand() {
+    let mut desk = desk(pausing());
+    desk.app("files", 10, "1").app("web", 20, "2").wait(1.0);
+    desk.act("now web").unwrap();
+    desk.wait(1.0);
+    assert!(desk.frozen("web"));
+    desk.act("full 0x20").unwrap();
+    desk.wait(1.0);
+    assert!(!desk.frozen("web"));
+    desk.act("allow web").unwrap();
+    desk.wait(1.0);
+    assert!(!desk.frozen("web"), "and it waits its time again");
 }
 
 #[test]

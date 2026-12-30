@@ -94,6 +94,12 @@ impl<G: Ground> Engine<G> {
                 let full = words[0] == "full";
                 for class in self.classes(which)? {
                     self.settings.list("full", &class, full)?;
+                    // Full speed is not paused, whoever paused it.
+                    for app in self.apps.iter().filter(|app| full && app.class == class) {
+                        if let Some(track) = self.tracks.get_mut(&app.key) {
+                            track.by_hand = ByHand::No;
+                        }
+                    }
                     self.settings.give(&class, &[("hidden".into(), "none".into())])?;
                 }
             }
@@ -308,8 +314,12 @@ impl<G: Ground> Engine<G> {
     /// For the bar and the dock: only what isn't as usual.
     pub fn brief(&mut self) -> Value {
         let mut apps = Vec::new();
+        let mut always = Vec::new();
         let (mut paused, mut slowed) = (0, 0);
         for app in &self.apps {
+            if self.listed("full", app) {
+                always.extend(app.windows.iter().map(|window| &window.address));
+            }
             let level = self.tracks.get(&app.key).map_or(Level::Full, |track| track.level);
             match level {
                 Level::Full => continue,
@@ -324,6 +334,7 @@ impl<G: Ground> Engine<G> {
         json!({
             "on": self.on(), "resting": resting, "paused": paused, "slowed": slowed, "parked": self.parked_cores(),
             "mode": self.settings.text("cores"), "hold": self.hold().map(|hold| hold.name.clone()), "apps": apps,
+            "always": always,
         })
     }
 
