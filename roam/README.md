@@ -46,4 +46,4 @@ It needs the development files of the Hyprland it is to run in. Try a build in a
 
 ## License
 
-MIT, in `LICENSE`.
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).

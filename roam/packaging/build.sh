@@ -64,7 +64,7 @@ Name:           roam
 Version:        ${ROAM_VERSION}
 Release:        ${ROAM_RELEASE}%{?dist}
 Summary:        A camera over Anarchy's endless layouts
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/roam
 Requires:       hyprland = ${HYPRLAND_EVR}
 
@@ -76,11 +76,13 @@ into the Hyprland build it was compiled against.
 %install
 install -Dm755 "$WORKDIR/roam-stage/usr/lib/roam/roam.so" %{buildroot}/usr/lib/roam/roam.so
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/roam/LICENSE
+install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/roam/NOTICE
 
 %files
 %dir /usr/lib/roam
 /usr/lib/roam/roam.so
 %license /usr/share/licenses/roam/LICENSE
+%license /usr/share/licenses/roam/NOTICE
 
 %changelog
 * $(date '+%a %b %d %Y') packages <actions@github.com> - ${ROAM_VERSION}-${ROAM_RELEASE}
