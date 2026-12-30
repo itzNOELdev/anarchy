@@ -116,10 +116,10 @@ def apply(theme):
 
   if os.getenv("HYPRLAND_INSTANCE_SIGNATURE"):
     quiet = {"stdout": subprocess.DEVNULL}
-    # Perk turns the resize arrow of Kite alone, as default/hypr/cursor.lua says.
-    turn = "true" if theme.startswith("Anarchy-") and current() == "kite" else "false"
+    # Perk is fluid with Kite alone, as default/hypr/cursor.lua says.
+    fluid = "true" if theme.startswith("Anarchy-") and current() == "kite" else "false"
     tell("hyprctl", "eval", f"hl.env('XCURSOR_THEME', '{theme}'); hl.env('HYPRCURSOR_THEME', '{theme}'); "
-         f"if hl.plugin and hl.plugin.perk then hl.config({{ plugin = {{ perk = {{ turn = {turn} }} }} }}) end", **quiet)
+         f"if hl.plugin and hl.plugin.perk then hl.config({{ plugin = {{ perk = {{ fluid = {fluid} }} }} }}) end", **quiet)
     tell("hyprctl", "setcursor", theme, size, **quiet)
 
   if os.getenv("DBUS_SESSION_BUS_ADDRESS"):

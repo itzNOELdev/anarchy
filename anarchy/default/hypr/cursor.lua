@@ -1,8 +1,9 @@
 -- The cursor grows while the mouse is shaken, and can lean as it moves, as
--- default/anarchy/cursor.toml, the theme and `anarchy cursors` say. On a window's
--- edge Kite's resize arrow turns with the edge, which only works for a set whose
--- arrows are one drawing. Perk draws them all. It reloads the config once it is in, which is the pass that finds its
--- options here, and without it the cursor is Hyprland's own.
+-- default/anarchy/cursor.toml, the theme and `anarchy cursors` say. Kite's
+-- shapes melt into each other, and its resize arrow turns with the window's edge,
+-- which only works for a set whose arrows are one drawing. Perk draws it all. It
+-- reloads the config once it is in, which is the pass that finds its options
+-- here, and without it the cursor is Hyprland's own.
 local PERK = "/usr/lib/perk/perk.so"
 
 local cursor = require("default.hypr.shell-toml")("cursor", {
@@ -15,13 +16,13 @@ local shake, effect = cursor.shake ~= "false", cursor.effect or "none"
 
 -- The set in use, which `anarchy cursors` keeps up to date in Perk as well.
 local set = io.open(os.getenv("HOME") .. "/.local/state/anarchy/current/cursors.name", "r")
-local turn = not set or set:read("l") == "kite"
+local fluid = not set or set:read("l") == "kite"
 if set then
   set:close()
 end
 
 -- With all of them off there is nothing for it to do, so it is left out.
-local file = (shake or turn or effect ~= "none") and io.open(PERK, "r")
+local file = (shake or fluid or effect ~= "none") and io.open(PERK, "r")
 if file then
   file:close()
   hl.plugin.load(PERK)
@@ -36,7 +37,7 @@ if hl.plugin and hl.plugin.perk then
         -- How many times over the pointer has to cross its own ground.
         needed = ({ light = 2.5, medium = 3.5, hard = 5 })[cursor.effort],
         effect = effect,
-        turn = turn,
+        fluid = fluid,
       },
     },
   })
