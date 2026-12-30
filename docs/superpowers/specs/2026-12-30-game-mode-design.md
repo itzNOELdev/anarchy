@@ -29,10 +29,10 @@ Left running: sound, network, Bluetooth, screen recording, reminders, input meth
 
 ## What it gives the game
 
-- **Resting apps** comes from Backstage, which is built first. Game mode asks it to hold background apps at its Slowed level, and uses nothing else of it.
+- **Backstage is the engine**, and is built first. Game mode asks it for a hold: background apps at its Slowed level, the fast cores for the game, and priority and protected memory for it. Game mode sets none of these itself, and never asks for an app to be paused.
 - **Fast cores.** On processors with fast and slow cores, background apps are held to the slow ones with `AllowedCPUs` on their systemd units. The game, the compositor and sound are not. Nothing moves on processors with one kind of core.
 - **Always full speed.** Apps the user marks, such as a voice chat or a recorder, are never moved or given less.
-- **First call.** The game's unit gets a higher CPU and IO weight and protected memory, so background apps are swapped out first.
+- **First call.** The game's unit gets a higher CPU weight and protected memory, so background apps are swapped out first.
 - **Direct scanout** for fullscreen games, where the graphics setup allows it.
 - **The dedicated GPU** for games on laptops where Cardwire is in smart mode, without launch options.
 - **A sleeping desktop.** The bar, dock and widgets stop updating while a game is fullscreen, and catch up when it is not.
