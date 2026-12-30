@@ -41,4 +41,4 @@ It needs the development files of the Hyprland it is to run in. Try a build in a
 
 ## Origin and license
 
-The effects and the way a shake is recognized are adapted from [hypr-dynamic-cursors](https://github.com/VirtCode/hypr-dynamic-cursors) by Virt. Both are under the MIT license, in `LICENSE`.
+The effects and the way a shake is recognized are adapted from [hypr-dynamic-cursors](https://github.com/VirtCode/hypr-dynamic-cursors) by Virt. GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE).

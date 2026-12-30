@@ -64,7 +64,7 @@ Name:           perk
 Version:        ${PERK_VERSION}
 Release:        ${PERK_RELEASE}%{?dist}
 Summary:        Shake to find the cursor in Anarchy's Hyprland
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/perk
 Requires:       hyprland = ${HYPRLAND_EVR}
 
@@ -76,11 +76,13 @@ compiled against.
 %install
 install -Dm755 "$WORKDIR/perk-stage/usr/lib/perk/perk.so" %{buildroot}/usr/lib/perk/perk.so
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/perk/LICENSE
+install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/perk/NOTICE
 
 %files
 %dir /usr/lib/perk
 /usr/lib/perk/perk.so
 %license /usr/share/licenses/perk/LICENSE
+%license /usr/share/licenses/perk/NOTICE
 
 %changelog
 * $(date '+%a %b %d %Y') packages <actions@github.com> - ${PERK_VERSION}-${PERK_RELEASE}
