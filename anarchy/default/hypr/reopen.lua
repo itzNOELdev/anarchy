@@ -837,7 +837,7 @@ local function choice()
   if file then
     file:close()
   end
-  return text == "never" and "never" or text == "ask" and "ask" or "always"
+  return (text == "never" or text == "ask" or text == "offer") and text or "always"
 end
 
 -- `fresh` is without the last session: only what starts with every one.
@@ -911,7 +911,15 @@ function M.login()
     local saved = name ~= "" and not name:find("/", 1, true) and session.read(SAVED .. name)
     last = saved and saved.window and saved or last
   end
+  if session.saving() == "off" then
+    last = {}
+  end
   at_login = true
+  local fresh = not tiny and os.remove(FRESH)
+  if last.window and chosen == "offer" and not tiny and not fresh then
+    -- Once the desktop is there to be looked at.
+    hl.exec_cmd("sleep 5 && anarchy-session offer")
+  end
   -- An app comes with a window, a command may well not. Commands start by themselves.
   local taken = {}
   for _, command in ipairs(o.starts or {}) do
@@ -922,10 +930,10 @@ function M.login()
   end
   if tiny then
     state = "none"
-  elseif os.remove(FRESH) then
+  elseif fresh then
     start(true)
     return
-  elseif last.window and chosen ~= "never" and tries >= TRIES then
+  elseif last.window and (chosen == "always" or chosen == "ask") and tries >= TRIES then
     -- Twice in a row it was not finished: whatever it is, the desktop comes first.
     hl.exec_cmd("sleep 5 && anarchy-session gave-up")
     start(true)
@@ -935,7 +943,7 @@ function M.login()
     hold_keys()
     hl.exec_cmd("anarchy-session ask")
   elseif last.window and chosen == "always" or next(taken) then
-    start(chosen == "never")
+    start(chosen ~= "always" or not last.window)
     return
   else
     state = "none"

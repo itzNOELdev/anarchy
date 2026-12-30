@@ -381,6 +381,7 @@
   "session.name": "Name this session",
   "session.nameHint": "A name that is in use is replaced.",
   "session.nameWrong": "A name can't have a slash in it, or start with a dot or a dash.",
+  "session.offer": "Your last session is ready",
   "session.openNow": "Open them now",
   "session.saved": "Saved %1",
   "session.savedHint": "Open it again from System > Sessions in the menu.",

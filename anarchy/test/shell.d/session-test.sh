@@ -532,3 +532,85 @@ for path in (kept, f"{session.DIR}/now", f"{session.DIR}/last", session.INSIDE):
 assert os.path.getmtime(kept) == 1000, "a saved session looks newer than it is"
 PY
 pass "whole commands run again only while that is on"
+
+# What is kept by itself, by the user's choice: Hyprland's side as the next login begins,
+# and the helper's.
+mkdir -p "$test_tmp/keeping/anarchy/sessions/saved" "$test_tmp/keeping-config/anarchy/defaults"
+cat >"$test_tmp/next.lua" <<'LUA'
+package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
+hl = { get_windows = function() return {} end, get_monitors = function() return {} end, on = function() end, timer = function() end, exec_cmd = function() end }
+local session = require("default.hypr.session")
+local last = session.last()
+local classes = {}
+for _, window in ipairs(last.window or {}) do
+  table.insert(classes, window.class)
+end
+print(table.concat(classes, " "))
+LUA
+next_login() {
+  rm -f "$keeping"/[123] "$keeping/last"
+  [[ -z ${1:-} ]] || cp "$1" "$keeping/last"
+  printf 'session\tid=old\nwindow\taddress=0x1\tclass=notes\tpid=1\nwindow\taddress=0x2\tclass=diary\tpid=2\n' >"$keeping/now"
+  printf 'session\tid=old\nwindow\taddress=0x2\tpid=2\tprivate=1\n' >"$keeping/inside"
+  ROOT="$ROOT" XDG_CONFIG_HOME="$test_tmp/keeping-config" XDG_STATE_HOME="$test_tmp/keeping" HYPRLAND_INSTANCE_SIGNATURE=new lua "$test_tmp/next.lua"
+}
+keeping="$test_tmp/keeping/anarchy/sessions"
+[[ $(next_login) == "notes" ]] || fail "a session is kept, without an app that never reopens"
+printf 'session\tid=x\nwindow\taddress=0x1\tclass=chosen\tpid=1\n' >"$test_tmp/chosen"
+for choice in manual off; do
+  echo "$choice" >"$test_tmp/keeping-config/anarchy/defaults/session-saving"
+  [[ $(next_login "$test_tmp/chosen") == "chosen" && ! -e $keeping/1 && ! -e $keeping/inside && $(<"$keeping/now") != *notes* ]] ||
+    fail "a session that is not to be kept is gone at the next login"
+done
+
+printf '[Desktop Entry]\nType=Application\nName=Diary\nExec=diary\n' >"$test_tmp/data/applications/diary.desktop"
+XDG_RUNTIME_DIR="$test_tmp/run" XDG_STATE_HOME="$test_tmp/keeping" XDG_DATA_DIRS="$test_tmp/data" PATH="$test_tmp/bin:$PATH" HOME="$test_tmp/home" ANARCHY_PATH="$ROOT" XDG_CONFIG_HOME="$test_tmp/helper" PYTHONDONTWRITEBYTECODE=1 \
+  python3 - "$ROOT/bin/anarchy-session" <<'PY' || fail "sessions are kept as the user chose"
+import contextlib, importlib.machinery, importlib.util, io, os, sys
+
+loader = importlib.machinery.SourceFileLoader("session", sys.argv[1])
+session = importlib.util.module_from_spec(importlib.util.spec_from_loader("session", loader))
+loader.exec_module(session)
+session.tell_hyprland = lambda lua: "ok"
+
+
+def ask(*args):
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        session.main(list(args))
+    return out.getvalue().strip()
+
+
+def open_now(*classes):
+    session.write_session(f"{session.DIR}/now", [("session", {"id": "x"})] + [("window", {"address": f"0x{n}", "class": c, "order": str(n)}) for n, c in enumerate(classes, 1)])
+
+
+def kept(path):
+    return [window["class"] for window in session.windows_of(session.read_session(path))]
+
+
+last = f"{session.DIR}/last"
+assert ask("saving") == "automatic"
+session.put(session.RULES, "never diary\n")
+open_now("notes", "diary")
+ask("save", "First")
+assert kept(f"{session.SAVED}/First") == ["notes"], "an app that never reopens is written down"
+os.utime(f"{session.SAVED}/First", (1000, 1000))
+session.write_session(f"{session.DIR}/1", [])
+ask("saving", "manual")
+assert not os.path.exists(f"{session.DIR}/1") and kept(last) == ["notes"], "what was kept before stays, or what was saved is not the last"
+open_now("maps")
+ask("save", "Second")
+assert kept(last) == ["maps"], "the last one is not the last that was saved"
+ask("keep")
+assert not os.path.exists(f"{session.DIR}/now"), "what is open is kept after logging out"
+ask("remove", "Second")
+assert kept(last) == ["notes"], "one that was removed still opens"
+ask("saving", "off")
+assert not os.path.exists(last) and kept(f"{session.SAVED}/First") == ["notes"], "off keeps the last one, or takes what the user saved"
+ask("saving", "automatic")
+open_now("maps", "diary")
+ask("keep")
+assert kept(f"{session.DIR}/now") == ["maps"]
+assert ask("login", "offer") == "" and ask("login") == "offer"
+PY
+pass "sessions are kept as the user chose"

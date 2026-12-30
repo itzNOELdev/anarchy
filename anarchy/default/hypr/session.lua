@@ -33,6 +33,9 @@ local LOOK_MS, LOOK_AGAIN_MS = 5000, 60000
 local INSIDES = { "folder", "program", "agent", "conversation", "account", "tabs", "files", "command", "dared" }
 -- There while whole commands are kept, and which (anarchy session commands).
 local REPLAY = paths.config_home .. "/anarchy/defaults/session-commands"
+-- Whether sessions are kept by themselves (anarchy session saving). What is open now is
+-- written down either way, for layouts as the config is loaded again.
+local SAVING = paths.config_home .. "/anarchy/defaults/session-saving"
 
 local session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 local describers = {}
@@ -142,9 +145,22 @@ local function save(windows)
   end
 end
 
+-- "automatic", "manual" or "off".
+function M.saving()
+  local file = io.open(SAVING, "r")
+  local text = file and file:read("l")
+  if file then
+    file:close()
+  end
+  return (text == "manual" or text == "off") and text or "automatic"
+end
+
 local looking, look_due = false, false
 
 local function look()
+  if M.saving() ~= "automatic" then
+    return
+  end
   if looking then
     look_due = true
     return
@@ -174,7 +190,7 @@ local function with_inside(text)
     if kind == "session" then
       of = fields.id
     elseif kind == "window" and fields.address then
-      seen[fields.address] = { pid = fields.pid, rest = line:sub(#"window" + 1) }
+      seen[fields.address] = { pid = fields.pid, private = fields.private, rest = line:sub(#"window" + 1) }
     end
   end
   if file then
@@ -188,7 +204,11 @@ local function with_inside(text)
       return text
     end
     local known = kind == "window" and seen[fields.address or ""]
-    table.insert(lines, known and known.pid == fields.pid and line .. known.rest or line)
+    known = known and known.pid == fields.pid and known
+    -- An app that never reopens is nobody's business.
+    if not known or not known.private then
+      table.insert(lines, known and line .. known.rest or line)
+    end
   end
   return table.concat(lines, "\n") .. "\n"
 end
@@ -232,6 +252,13 @@ local function load()
   if not same then
     -- One that ended before it was all back is not what the user left.
     tries = unfinished and tries + 1 or 0
+    if M.saving() ~= "automatic" then
+      -- Kept only while it lasted. What the user saved is theirs, and stays.
+      waiting = {}
+      os.remove(INSIDE)
+      save({})
+      return
+    end
     text = with_inside(text)
     if not unfinished then
       put(LAST, text)
