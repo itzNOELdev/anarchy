@@ -30,20 +30,23 @@ Log in, and the desktop is already as it was left: the same apps, on their works
 - **One memory for every layout**, `default/hypr/session.lua`. Atlas, Canvas and Zones are on it. Scrolling, Deck, Duo, Dwindle and Master get the same as reopening needs it.
 - An app opened by hand later still goes back to where it was, as on Canvas and Zones today.
 - The last few sessions are kept, so a bad save never loses a good one.
-- Private windows are not saved. Neither is any command: only the program's name and, for a web app, its address without what follows a `?` or `#`. Of a title only a fingerprint is kept, to tell windows apart.
+- Private windows are not saved. Neither is any command: only the program's name and, for a web app, its address without what follows a `?` or `#`. Of a title only a fingerprint is kept, and three digits for each of its words, which thousands of words share: enough to tell windows apart when a page's title is a little different the next time.
+- What runs in terminals is looked up a few seconds after windows change, at most once a minute and at low priority, so a crash or a power cut loses little of it. Nothing stays running for it.
 
 ## What comes back inside the windows
 
 | App | What comes back |
 | --- | --- |
 | Browsers | Their own tabs; they are asked to quit properly at logout, so that they remember every window |
-| Terminals | The shell in its folder, or the terminal program that was open |
+| Terminals | The shell in its folder, or the terminal program that was open. Kitty has its tabs and splits back, and Ghostty its tabs, with a split as a tab of its own |
 | Editors | Their own windows and projects |
-| AI agents | The conversation, where it can be identified |
+| AI agents | The conversation, where it can be identified, with the account it was had with. Where more than one agent could have written it, a new one |
 | Documents | The file, where the app was opened with one |
 | Everything else | The app, opened again |
 
 Unsaved work does not come back, and nothing here pretends it does. An app that can't be reopened reliably is left out and listed in Settings. A command left running in a terminal, such as a deletion or an upload, is never run again.
+
+Two browser profiles open at once come back as one: a browser after Chromium has only the profile it starts with back, and the other would take a change to the user's own settings.
 
 ## Apps, never commands
 
@@ -53,6 +56,7 @@ Unsaved work does not come back, and nothing here pretends it does. An app that 
 - A terminal program that isn't known, and an app without an entry, are listed in Settings with a switch, and stay closed until it is on. Only the program opens, without what it was told.
 - **An extra never keeps its app from opening.** Tabs, a conversation, a folder or a file that fails is left out, and an app that can't start with them is started once more without.
 - A browser's settings are changed only while it is certain to be closed and the file looks as it always has: one word after a crash for those after Chromium, one line for those after Firefox. Otherwise it opens without its windows.
+- One session opens at a time. Another is turned away with a notification until the first has.
 - A window from a monitor that isn't there goes to one that is, in the same proportions.
 
 ## Choices
