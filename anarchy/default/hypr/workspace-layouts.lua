@@ -16,6 +16,8 @@ package.path = paths.state_home .. "/?.lua;" .. package.path
 
 require_all.files(layouts_dir, "anarchy.workspace-layouts", { reload = true })
 
+require("default.hypr.session").set_up()
+
 -- With every saved mode known, bring the open windows in line and set up what a
 -- floating workspace needs.
 workspace_modes.apply()

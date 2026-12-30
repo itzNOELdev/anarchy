@@ -27,7 +27,7 @@ Log in, and the desktop is already as it was left: the same apps, on their works
 
 - It is saved when something changes, a moment after, and at once when logging out, before the windows are closed. Nothing polls.
 - Saved for each window: the app and how to open it again, workspace and monitor, place and size, floating, pinned, fullscreen, group and tab order, and which was used last. For each workspace: its layout and what that layout needs.
-- **One memory for every layout.** Canvas and Zones each keep a file of their own today (`canvas-memory.lua`, `zones-memory.lua`). Both are replaced by this, and Atlas, Scrolling, Deck, Duo, Dwindle and Master get the same.
+- **One memory for every layout**, `default/hypr/session.lua`. Canvas and Zones are on it. Atlas, Scrolling, Deck, Duo, Dwindle and Master get the same as reopening needs it; Atlas still keeps `atlas-cells`.
 - An app opened by hand later still goes back to where it was, as on Canvas and Zones today.
 - The last few sessions are kept, so a bad save never loses a good one.
 - Private windows are not saved, and command lines are kept in a file only the user can read.

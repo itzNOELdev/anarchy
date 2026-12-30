@@ -4,8 +4,8 @@
 -- shell lights up the areas while a window is dragged (shell/plugins/zones/).
 
 local paths = require("default.hypr.paths")
+local session = require("default.hypr.session")
 local tabs = require("default.hypr.tabs")
-local memory = require("default.hypr.zones-memory")
 
 local M = {}
 
@@ -608,14 +608,17 @@ end
 -- something else has them now that it didn't share them with.
 local function take_remembered(state, id, set, window)
   local areas
-  local kept = memory.take(id, set, memory.class_of(window), function(text, shared)
+  local kept = session.take("zones", id, window, function(was)
+    if was.set ~= set then
+      return false
+    end
     areas = {}
-    for area in text:gmatch("%d+") do
+    for area in (was.areas or ""):gmatch("%d+") do
       table.insert(areas, tonumber(area))
     end
     for _, area in ipairs(areas) do
       local place = place_on(state, area)
-      if not state.boxes[area] or place and not (shared and table.concat(place.areas, "+") == text) then
+      if not state.boxes[area] or place and not (was.shared and table.concat(place.areas, "+") == was.areas) then
         return false
       end
     end
@@ -627,17 +630,13 @@ local function take_remembered(state, id, set, window)
   return kept ~= nil
 end
 
-local function remember(id, set, state)
-  local places = {}
-  for _, place in ipairs(state.places) do
-    local classes = {}
-    for _, address in ipairs(place.windows) do
-      local window = window_at(address)
-      table.insert(classes, window and memory.class_of(window))
-    end
-    table.insert(places, { areas = table.concat(place.areas, "+"), classes = classes })
+-- For the next session: the areas a window is on.
+local function remember(window, id)
+  local state = workspaces[id]
+  local place = state and state.name and place_of(state, window.address)
+  if place then
+    return { on = "zones", set = state.name, areas = table.concat(place.areas, "+"), shared = #place.windows > 1 and 1 or nil }
   end
-  memory.keep(id, set, places)
 end
 
 -- Has each window say where it is.
@@ -705,7 +704,7 @@ local function recalculate(ctx)
     end
     state.places = {}
   end
-  state.set, state.boxes = M.SETS[name], boxes
+  state.set, state.name, state.boxes = M.SETS[name], name, boxes
 
   local function present(address)
     if windows[address] then
@@ -783,7 +782,7 @@ local function recalculate(ctx)
   float_over(id, state)
   show(id, state)
   tag_places(state)
-  remember(id, name, state)
+  session.changed()
 end
 
 local function in_use()
@@ -879,9 +878,6 @@ function M.left(id)
   local state = workspaces[id]
   workspaces[id] = nil
   gone[id] = true
-  if state then
-    memory.keep(id, "", {})
-  end
   for key in pairs(state and state.told or {}) do
     tabs.forget(key)
   end
@@ -908,14 +904,10 @@ function M.trade(a, b)
   end
   workspaces[a], workspaces[b] = workspaces[b], workspaces[a]
   gone[a], gone[b] = gone[b], gone[a]
-  memory.trade(a, b)
 end
 
-M.leave = memory.leave
-
 function M.set_up()
-  memory.load()
-  hl.on("window.open_early", memory.back)
+  session.describe(remember)
   hl.layout.register("zones", {
     recalculate = recalculate,
     layout_msg = function()

@@ -7,6 +7,7 @@
 
 local canvas = require("default.hypr.canvas")
 local paths = require("default.hypr.paths")
+local session = require("default.hypr.session")
 local zones = require("default.hypr.zones")
 
 local M = {}
@@ -828,7 +829,7 @@ function M.dropped()
   local ended = drag
   drag = nil
   if not ended or not ended.address then
-    canvas.changed()
+    session.changed()
     return
   end
   -- The pointer can have gone on since the last look.

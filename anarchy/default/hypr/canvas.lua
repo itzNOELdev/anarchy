@@ -6,17 +6,20 @@
 -- open where they should and nothing has to be drawn twice.
 
 local camera = require("default.hypr.camera")
-local memory = require("default.hypr.canvas-memory")
+local session = require("default.hypr.session")
 
 local M = {}
 
 local GAP = 24
 local TITLEBAR = 30
 local STEP = 80
+local FLOATED_TAG = "anarchy-mode-floated"
 
 -- Whether a workspace is a canvas: workspace-modes.lua knows.
 local is_canvas = function() return false end
 local ready = false
+-- Where each window is, for while it is fullscreen.
+local known = {}
 
 function M.is(id)
   return is_canvas(id)
@@ -145,7 +148,7 @@ local function rest_at(workspace, x, y)
       end
     end
     hl.config({ animations = { enabled = animated } })
-    memory.shifted(workspace.id, by_x, by_y)
+    session.desk_moved(workspace.id, by_x, by_y)
   end
 
   camera.close()
@@ -234,14 +237,31 @@ function M.move(direction)
   local x = direction == "l" and -STEP or direction == "r" and STEP or 0
   local y = direction == "u" and -STEP or direction == "d" and STEP or 0
   hl.dispatch(hl.dsp.window.move({ x = x, y = y, relative = true, window = window }))
-  memory.changed()
+  session.changed()
   return true
 end
 
--- Something on a canvas may have been moved by hand.
-M.changed = memory.changed
-M.hold = memory.hold
-M.trade = memory.trade
+-- For the next session, the windows the mode floats. The desk is moved under the
+-- camera, so places are kept from a point on it that moves along.
+local function remember(window, id)
+  if not is_canvas(id) or not window.floating or not o.has_tag(window, FLOATED_TAG) then
+    return nil
+  end
+  if (window.fullscreen or 0) == 0 then
+    local desk = session.desk(id)
+    known[window.address] = { on = "canvas", x = window.at.x - desk.x, y = window.at.y - desk.y, w = window.size.x, h = window.size.y }
+  end
+  return known[window.address]
+end
+
+local function take_remembered(window)
+  local kept = session.take("canvas", window.workspace.id, window)
+  local x, y, w, h = tonumber(kept and kept.x), tonumber(kept and kept.y), tonumber(kept and kept.w), tonumber(kept and kept.h)
+  if x and y and w and h then
+    local desk = session.desk(window.workspace.id)
+    return { x = x + desk.x, y = y + desk.y, w = w, h = h }
+  end
+end
 
 -- A window the mode opened goes back to where it was left in the last session, or
 -- else where it covers nothing, near what is looked at.
@@ -249,13 +269,12 @@ function M.opened(window)
   if not lies_on(window) then
     return
   end
-  local before = memory.take(window)
+  local before = take_remembered(window)
   if before then
     local at = "address:" .. window.address
     hl.dispatch(hl.dsp.window.resize({ x = before.w, y = before.h, relative = false, window = at }))
     hl.dispatch(hl.dsp.window.move({ x = before.x, y = before.y, relative = false, window = at }))
     reveal(window, before)
-    memory.write()
     camera.fit_again()
     return
   end
@@ -304,7 +323,10 @@ function M.set(default, workspaces, check)
   if not ready and (default or #workspaces > 0) then
     ready = true
     camera.add_scene(scene)
-    memory.set_up(check)
+    session.describe(remember)
+    hl.on("window.close", function(window)
+      known[window.address] = nil
+    end)
     -- Focus from elsewhere, such as the dock or Alt + Tab, brings the view along.
     hl.on("window.active", function(window)
       if lies_on(window) and not camera.away() then

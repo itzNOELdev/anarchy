@@ -20,6 +20,7 @@ local deck = require("default.hypr.deck")
 local duo = require("default.hypr.duo")
 local paths = require("default.hypr.paths")
 local scrolling = require("default.hypr.scrolling")
+local session = require("default.hypr.session")
 local snap = require("default.hypr.snap")
 local tiling = require("default.hypr.tiling")
 local zones = require("default.hypr.zones")
@@ -469,7 +470,7 @@ end, function()
   stop_resizing()
   atlas.let_go()
   snap.let_go()
-  canvas.changed()
+  session.changed()
 end)
 
 -- The spot a window being moved is over, unless it is the one it came from.
@@ -618,12 +619,11 @@ M.toggle_floating = action(function()
   end
 end, "o.layouts.toggle_floating")
 
--- Logging out closes every window, which is not putting them away: Atlas, Canvas and
--- Zones have them back where they were afterwards.
+-- Logging out closes every window, which is not putting them away: what is open is
+-- there again afterwards.
 function M.leave()
   atlas.leave()
-  canvas.hold()
-  zones.leave()
+  session.leave()
 end
 
 -- Two workspaces trade numbers, with all that is kept under them.
@@ -634,7 +634,7 @@ function M.trade(a, b)
   end
   centered[a], centered[b] = centered[b], centered[a]
   shown[a], shown[b] = nil, nil
-  for _, kept in ipairs({ atlas, canvas, deck, duo, scrolling, tiling, zones }) do
+  for _, kept in ipairs({ atlas, deck, duo, scrolling, session, tiling, zones }) do
     kept.trade(a, b)
   end
 end

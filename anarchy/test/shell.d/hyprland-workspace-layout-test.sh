@@ -277,6 +277,7 @@ hl = {
   dispatch = function() end,
   dsp = { window = { float = function(spec) return spec end, tag = function(spec) return spec end } },
   on = function() end,
+  timer = function() end,
   get_active_workspace = function() return { id = 3 } end,
   get_config = function() end,
   config = function() end,
@@ -431,6 +432,8 @@ hl = {
 
 dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.helpers")
+-- It listens to the same events, for something else.
+require("default.hypr.session").set_up = function() end
 require("default.hypr.workspace-layouts")
 
 local CLAIMED = "anarchy-mode-floated"
@@ -761,30 +764,81 @@ LUA
 pass "duo's arrows reach every window, and its tabs share a box"
 
 mkdir -p "$home_dir/.local/state/anarchy"
-printf 'an older session\nwindow\t1\tstudio\t3\tshared\t0\tnotes\nwindow\t1\tstudio\t1+2\talone\t0\teditor\nwaiting\t1\tstudio\t2\talone\t3\tlong gone\n' >"$home_dir/.local/state/anarchy/zones-windows"
-XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "zones remembers the areas apps had"
+printf 'session\tid=older\ndesk\tworkspace=6\tx=500\ty=0\nwindow\tclass=notes\ton=zones\tworkspace=1\tset=studio\tareas=3\nwindow\tclass=editor\ton=zones\tworkspace=1\tset=studio\tareas=1+2\nwindow\tclass=paint\ton=canvas\tworkspace=6\tx=-40\ty=70\nwindow\tclass=mail\tworkspace=2\nwaiting\tclass=gone\ton=zones\tworkspace=1\tset=studio\tareas=2\tage=3\n' >"$home_dir/.local/state/anarchy/session"
+HYPRLAND_INSTANCE_SIGNATURE=newer XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "the next session has the places windows had"
 package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
-local memory = require("default.hypr.zones-memory")
--- Logging out without having used Zones leaves it all for the next time.
-memory.leave()
-memory.back()
-memory.load()
-local function any() return true end
-assert(not memory.take("1", "weave", "editor", any), "areas of another set were given")
-assert(not memory.take("1", "studio", "editor", function() return false end), "taken areas were given")
-assert(memory.take("1", "studio", "editor", any) == "1+2", "an app did not get its areas back")
-assert(not memory.take("1", "studio", "editor", any), "the same areas were given twice")
-assert(not memory.take("1", "studio", "long gone", any), "an app is waited for without end")
--- Closed as everything is on the way out, it is still there the next time.
-memory.keep("1", "studio", { { areas = "1", classes = { "web" } } })
-memory.leave()
-memory.keep("1", "studio", {})
-local file = io.open(os.getenv("XDG_STATE_HOME") .. "/anarchy/zones-windows")
-local text = file:read("a")
-assert(text:find("\tweb\n", 1, true) and text:find("\tnotes\n", 1, true), "logging out forgot what was open:\n" .. text)
+local FILE = os.getenv("XDG_STATE_HOME") .. "/anarchy/session"
+local function read(path)
+  local file = io.open(path)
+  local text = file and file:read("a") or ""
+  if file then
+    file:close()
+  end
+  return text
+end
+
+local windows, handlers, timers = {}, {}, {}
+hl = {
+  get_windows = function() return windows end,
+  on = function(event, handler) handlers[event] = handler end,
+  timer = function(run) table.insert(timers, run) end,
+}
+local function run_timers()
+  local due = timers
+  timers = {}
+  for _, run in ipairs(due) do
+    run()
+  end
+end
+local function window(class, workspace, order)
+  return {
+    address = "0x" .. class, initial_class = class, mapped = true, focus_history_id = order,
+    workspace = { id = workspace, name = tostring(workspace) }, at = { x = 10, y = 20 }, size = { x = 300, y = 200 },
+  }
+end
+
+local function start()
+  package.loaded["default.hypr.session"] = nil
+  local session = require("default.hypr.session")
+  session.set_up()
+  return session
+end
+
+local session = start()
+local editor = window("editor", 1, 0)
+assert(not session.take("canvas", 1, editor), "a canvas was given the areas of zones")
+assert(not session.take("zones", 1, editor, function() return false end), "a place turned down was given")
+-- The config loads again before anything was written, as it does at each login.
+session = start()
+assert(session.desk(6).x == 0, "the desk of an earlier session was still moved")
+assert(session.take("zones", 1, editor).areas == "1+2", "an app did not get its areas back")
+assert(not session.take("zones", 1, editor), "the same areas were given twice")
+assert(not session.take("zones", 1, window("gone", 1, 0)), "an app is waited for without end")
+assert(read(FILE .. ".1"):find("class=mail", 1, true), "the earlier session was not kept")
+assert(read(FILE .. ".2") == "", "loading the config again counted as another session")
+
+session.trade("6", "4")
+assert(session.take("canvas", 4, window("paint", 4, 0)).x == "-40", "a place did not go along with its workspace")
+
+-- Closed as everything is on the way out, it is still there the next time, also
+-- when one asks about unsaved work meanwhile.
+windows = { window("web", 1, 1), window("term", 3, 0) }
+handlers["window.open"]()
+run_timers()
+session.leave()
+windows = { window("save changes?", 1, 0) }
+handlers["window.open"]()
+local release = table.remove(timers, 1)
+handlers["window.close"]()
+run_timers()
+local text = read(FILE)
+assert(text:find("class=term.*\nwindow\tclass=web") and text:find("waiting\t[^\n]*class=notes"), "logging out forgot what was open:\n" .. text)
+-- Still here a while later, it goes on as before.
+release()
+assert(not read(FILE):find("class=web", 1, true), "nothing is saved after logging out came to nothing")
 LUA
-rm -f "$home_dir/.local/state/anarchy/zones-windows"
-pass "zones remembers the areas apps had"
+rm -f "$home_dir/.local/state/anarchy/session"*
+pass "the next session has the places windows had"
 
 XDG_STATE_HOME="$home_dir/.local/state" lua - <<'LUA' || fail "zones keep every window in one place, within reach"
 package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
