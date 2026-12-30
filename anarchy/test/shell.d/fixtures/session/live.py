@@ -440,11 +440,96 @@ def power_cut():
     passed("after a power cut a terminal has its program and folder, and what was typed isn't run again")
 
 
+def changed_titles():
+    """The windows of one start whose titles say nothing at first, and then almost what they
+    did, as pages do."""
+    write(f"{ENV['XDG_CONFIG_HOME']}/anarchy/session-extras.json", '{ "editors": { "pages": true } }')
+    write(f"{APPS}/pages.desktop", "[Desktop Entry]\nType=Application\nName=Pages\nExec=pages\nX-GNOME-SingleWindow=true\n")
+
+    def show(titles):
+        # One process has them all, as with a browser.
+        socket = f"{RUNTIME}/pages.sock"
+        starts = "".join(f"footclient -N -s {socket} --app-id=pages --title=Loading sh -c 'sleep 0.7; printf \"\\033]2;{title}\\007\"; sleep 1000'\nsleep 0.1\n" for title in titles)
+        write(f"{BIN}/pages", f"#!/bin/bash\nrm -f {socket}\n(while [[ ! -S {socket} ]]; do sleep 0.05; done\n{starts}) &\nexec -a pages foot --server={socket}\n", 0o755)
+
+    def places():
+        return {client["title"].split()[0]: client["workspace"]["id"] for client in ask("clients") if client["class"] == "pages"}
+
+    for workspace in (1, 2, 3):
+        layout(workspace, "dwindle")
+    show(["Inbox (3) - Mail - Browser", "Weather in Delhi today - Browser", "Chess rules and openings - Browser"])
+    lua('hl.dispatch(hl.dsp.focus({ workspace = "1" }))')
+    subprocess.Popen(["pages"], env=ENV, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    until(lambda: set(places()) == {"Inbox", "Weather", "Chess"}, 10, "the pages opening")
+    for number, name in enumerate(("Inbox", "Weather", "Chess"), 1):
+        address = next(client["address"] for client in ask("clients") if client["title"].startswith(name))
+        lua(f'hl.dispatch(hl.dsp.window.move({{ workspace = "{number}", follow = false, window = "address:{address}" }}))')
+    before = places()
+    save()
+    close_all()
+    show(["Chess openings and rules (2) - Browser", "Inbox (12) - Mail - Browser", "Weather in Delhi tonight - Browser"])
+    log_in()
+    time.sleep(1)
+    if places() != before:
+        raise AssertionError(f"pages were on {before} and came back on {places()}")
+    close_all()
+    passed("windows whose titles changed a little find their places")
+
+
+def killed_on_the_way():
+    """What opens the session is killed at any moment: nobody is kept waiting, and all of it
+    can still be opened afterwards."""
+    before = plain_three()
+    run("anarchy-session", "save", "Three")
+    wrong = []
+    for delay in (0, 0.03, 0.08, 0.15, 0.25, 0.4, 0.7):
+        close_all()
+        opening = subprocess.Popen(["anarchy-session", "open", "Three"], env=ENV, stderr=subprocess.DEVNULL)
+        time.sleep(delay)
+        opening.kill()
+        opening.wait()
+        began = time.monotonic()
+        while True:
+            answer = subprocess.run(["anarchy-session", "open", "Three"], env=ENV, capture_output=True, text=True, timeout=30)
+            if answer.returncode == 0 or time.monotonic() - began > 15:
+                break
+            time.sleep(0.3)
+        until(lambda: time.monotonic() - began > 20 or before[0].keys() <= windows().keys(), 25, "the rest")
+        if answer.returncode or not before[0].keys() <= windows().keys():
+            wrong.append(f"killed after {delay} s: {answer.returncode}, {answer.stderr.strip()[-200:]}, only {sorted(windows())}")
+    close_all()
+    if wrong:
+        raise AssertionError("\n".join(wrong))
+    passed("a session whose opening was killed at any moment can be opened again")
+
+
+def full_disk():
+    """What was kept stays when there is no room for more."""
+    plain_three()
+    run("anarchy-session", "save", "Kept")
+    kept = {}
+    for path in (f"{DIR}/now", f"{DIR}/saved/Kept"):
+        with open(path, "rb") as f:
+            kept[path] = f.read()
+        os.symlink("/dev/full", path + ".new")
+    open_app("five", 2)
+    save()
+    run("anarchy-session", "save", "Kept")
+    for path, was in kept.items():
+        with open(path, "rb") as f:
+            if f.read() != was:
+                raise AssertionError(f"{path} was lost on a full disk")
+        if os.path.lexists(path + ".new"):
+            os.remove(path + ".new")
+    close_all()
+    passed("a full disk loses nothing that was kept")
+
+
 def main():
     run("hyprctl", "output", "create", "headless", "HEADLESS-2")
     set_up()
     try:
-        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut").split():
+        for part in (os.environ.get("SESSION_PARTS") or "random_rounds broken_files failing_apps missing_monitor twice_at_once power_cut changed_titles killed_on_the_way full_disk").split():
             globals()[part]()
     finally:
         for client in ask("clients"):

@@ -267,6 +267,42 @@ function M.mark(title)
   return string.format("%016x", mark)
 end
 
+-- Its words the same way, as a page's title is often a little different the next time.
+-- Three digits are enough to compare by, and thousands of words have the same.
+local WORDS = 16
+
+function M.words(title)
+  local list, known = {}, {}
+  for word in (title or ""):sub(1, 512):lower():gmatch("[%w\128-\255]+") do
+    local mark = M.mark(word):sub(-3)
+    if not known[mark] and #list < WORDS then
+      known[mark] = true
+      table.insert(list, mark)
+    end
+  end
+  return table.concat(list, " ")
+end
+
+-- How well a title goes with one that was kept: 3 if it is the same, and else the part
+-- of the words that both have.
+function M.alike(kept, title)
+  if kept.shows == M.mark(title) then
+    return 3
+  end
+  local of, both, all = {}, 0, 0
+  for mark in (kept.words or ""):gmatch("%x+") do
+    of[mark], all = true, all + 1
+  end
+  for mark in M.words(title):gmatch("%x+") do
+    if of[mark] then
+      both = both + 1
+    else
+      all = all + 1
+    end
+  end
+  return all > 0 and both / all or 0
+end
+
 -- The program of a command and the address of a web app. The rest of it is not kept.
 local function program_of(args)
   local program = args:match("^[^%z]+") or ""
@@ -304,6 +340,7 @@ local function fields_for(window, order)
     address = window.address,
     class = M.class_of(window),
     shows = M.mark(window.title),
+    words = M.words(window.title),
     -- A shell often has its folder for a title.
     at = (window.title or ""):match("^([~/]%S*)$") or (window.title or ""):match(": ([~/]%S*)$"),
     born = window.stable_id,

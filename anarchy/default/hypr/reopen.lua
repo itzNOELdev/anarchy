@@ -216,21 +216,24 @@ end
 
 -- Several windows of one start are told apart by what they show.
 local function entry_for(window)
-  local class, launch, shows = session.class_of(window), launch_of(window), session.mark(window.title)
-  local started, fallback
+  local class, launch = session.class_of(window), launch_of(window)
+  local started, fallback, best, better
   for _, entry in ipairs(coming) do
     if entry.state == "waiting" then
       local same = entry.class == class
       if launch and entry.launch == launch and (same or not next_of(class)) then
-        if entry.shows == shows then
-          return entry
+        local alike = session.alike(entry, window.title)
+        if not best or alike > best then
+          started, best = entry, alike
         end
-        started = started or entry
       end
       if same and entry.launch == turn then
         started = started or entry
       elseif same then
-        fallback = (not fallback or fallback.shows ~= shows and entry.shows == shows) and entry or fallback
+        local alike = session.alike(entry, window.title)
+        if not better or alike > better then
+          fallback, better = entry, alike
+        end
       end
     end
   end
@@ -605,18 +608,17 @@ local function arrived(entry, window)
   end, { type = "oneshot", timeout = ANOTHER_MS })
 end
 
+local TRADE, NEARLY = 0.3, 0.5
+
 -- One that came up in the place of another trades with it, once they show what they had.
 local function titled(window)
   if state ~= "opening" or not window or not window.workspace then
     return
   end
-  local shows = session.mark(window.title)
-  local mine, theirs
+  local shows, mine = session.mark(window.title), nil
   for _, entry in ipairs(coming) do
     if entry.window == window.address then
       mine = entry
-    elseif entry.class == session.class_of(window) and entry.window and entry.shows == shows then
-      theirs = entry
     end
   end
   if not mine then
@@ -627,8 +629,24 @@ local function titled(window)
     check()
     return
   end
-  local other = theirs and hl.get_window("address:" .. theirs.window)
-  if not other or session.mark(other.title) == theirs.shows or not mine.workspace or not theirs.workspace then
+  -- Only for a trade that both are clearly better off with, so they don't go back and
+  -- forth.
+  local theirs, other
+  local gain, now = TRADE, session.alike(mine, window.title)
+  for _, entry in ipairs(mine.workspace and coming or {}) do
+    if entry ~= mine and entry.class == mine.class and entry.window and entry.workspace then
+      local there = hl.get_window("address:" .. entry.window)
+      local more = there and session.alike(entry, window.title) + session.alike(mine, there.title) - now - session.alike(entry, there.title) or 0
+      if more > gain then
+        theirs, other, gain = entry, there, more
+      end
+    end
+  end
+  if not theirs then
+    if now >= NEARLY then
+      mine.unsure = nil
+      check()
+    end
     return
   end
   mine.window, theirs.window = theirs.window, mine.window
