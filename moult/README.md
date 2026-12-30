@@ -48,4 +48,4 @@ The first Qt app to start watches the config and the color scheme, and tells the
 
 ## Credits and license
 
-BSD-2-Clause, see `LICENSE`. qtengine is built on [hyprqt6engine](https://github.com/hyprwm/hyprqt6engine) and [qt6ct](https://www.opencode.net/trialuser/qt6ct).
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE). qtengine is built on [hyprqt6engine](https://github.com/hyprwm/hyprqt6engine) and [qt6ct](https://www.opencode.net/trialuser/qt6ct).

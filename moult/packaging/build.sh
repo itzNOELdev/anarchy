@@ -55,6 +55,7 @@ build_rpm() {
     local name=$1 qt=$2 replaces=$3
     local stage="$WORKDIR/stage-qt$qt" rpmbuild="$WORKDIR/rpmbuild-$name" rpm_file
     install -Dm644 "$SRC/LICENSE" "$stage/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$SRC/NOTICE" "$stage/usr/share/licenses/$name/NOTICE"
     mkdir -p "$rpmbuild"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
     cat > "$rpmbuild/SPECS/$name.spec" <<SPEC
 %global debug_package %{nil}
@@ -63,7 +64,7 @@ Name:           ${name}
 Version:        ${VERSION}
 Release:        ${RELEASE}%{?dist}
 Summary:        Anarchy's Qt ${qt} platform theme, coloured by KDE colour schemes
-License:        BSD-2-Clause
+License:        GPL-3.0-only AND BSD-2-Clause
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/moult
 Provides:       ${replaces} = %{version}
 Obsoletes:      ${replaces} <= ${VERSION}
