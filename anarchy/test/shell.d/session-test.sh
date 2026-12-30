@@ -18,6 +18,10 @@ local tree = tiles.splits({ tile("c", 610, 510, 390, 490), tile("a", 0, 0, 590, 
 assert(tree.axis == "x" and math.abs(tree.share - 1.2) < 0.001 and tree.first.window == "a", "the first split is not where it was")
 assert(tree.second.axis == "y" and tree.second.first.window == "b" and tree.second.second.window == "c", "the second side is not split as it was")
 
+-- Boxes stop short of a split by the gap and border, but not at the edge of the screen.
+tree = tiles.splits({ tile("a", 0, 0, 693, 1000), tile("b", 707, 0, 293, 493), tile("c", 707, 507, 129, 493), tile("d", 850, 507, 150, 493) })
+assert(math.abs(tree.second.share - 1) < 0.001 and math.abs(tree.second.second.share - 2 * 143 / 300) < 0.001)
+
 -- Around a middle, no line goes from one side to the other.
 assert(not tiles.splits({
   tile("a", 0, 0, 600, 300), tile("b", 610, 0, 300, 600), tile("c", 310, 610, 600, 300), tile("d", 0, 310, 300, 600), tile("e", 310, 310, 290, 290),

@@ -59,12 +59,18 @@ end
 
 -- The splits that give these boxes: a tile, or an axis with the share before it and
 -- the two sides. Nil if no straight line parts them. The line nearest the middle
--- is tried first, as a grid can be split either way.
-function M.splits(tiles)
+-- is tried first, as a grid can be split either way. The area reaches halfway into the
+-- gap to a neighbour.
+function M.splits(tiles, area)
   if #tiles == 1 then
     return tiles[1]
   end
-  local area, lines, edge = around(tiles), {}, border()
+  local lines = {}
+  if not area then
+    local edge = border()
+    area = around(tiles)
+    area = { x = area.x - edge, y = area.y - edge, w = area.w + 2 * edge, h = area.h + 2 * edge }
+  end
   for _, axis in ipairs({ "x", "y" }) do
     local size = axis == "x" and "w" or "h"
     local sorted = table.move(tiles, 1, #tiles, 1, {})
@@ -74,15 +80,19 @@ function M.splits(tiles)
       reach = math.max(reach, sorted[count][axis] + sorted[count][size])
       local start = sorted[count + 1][axis]
       if start >= reach - SLACK then
-        local share = 2 * ((reach + start) / 2 - area[axis] + edge) / (area[size] + 2 * edge)
-        table.insert(lines, { axis = axis, share = share, count = count, sorted = sorted })
+        local cut = (reach + start) / 2 - area[axis]
+        table.insert(lines, { axis = axis, size = size, cut = cut, share = 2 * cut / area[size], count = count, sorted = sorted })
       end
     end
   end
   table.sort(lines, function(a, b) return math.abs(a.share - 1) < math.abs(b.share - 1) end)
   for _, line in ipairs(lines) do
-    local first = M.splits(table.move(line.sorted, 1, line.count, 1, {}))
-    local second = first and M.splits(table.move(line.sorted, line.count + 1, #line.sorted, 1, {}))
+    local before = { x = area.x, y = area.y, w = area.w, h = area.h }
+    local after = { x = area.x, y = area.y, w = area.w, h = area.h }
+    before[line.size] = line.cut
+    after[line.axis], after[line.size] = area[line.axis] + line.cut, area[line.size] - line.cut
+    local first = M.splits(table.move(line.sorted, 1, line.count, 1, {}), before)
+    local second = first and M.splits(table.move(line.sorted, line.count + 1, #line.sorted, 1, {}), after)
     if second then
       return { axis = line.axis, share = math.max(LEAST, math.min(MOST, line.share)), first = first, second = second }
     end
@@ -107,7 +117,7 @@ local function split(tree)
   run(hl.dsp.layout("preselect " .. (tree.axis == "x" and "r" or "d")))
   run(hl.dsp.window.float({ action = "off", window = at(second) }))
   run(hl.dsp.focus({ window = at(first) }))
-  run(hl.dsp.layout(string.format("splitratio exact %.4f", tree.share)))
+  run(hl.dsp.layout(string.format("splitratio %.4f exact", tree.share)))
   split(tree.first)
   split(tree.second)
 end
@@ -143,27 +153,100 @@ local function trade(tiles)
   end
 end
 
-local function master(tiles)
-  trade(tiles)
-  local area, main = around(tiles), nil
+-- The windows beside Master's main one, in order and at their own heights, or widths
+-- with the main one on top. A window gives and takes from the one after it.
+local function stack(tiles, wide)
+  local across, size = wide and "y" or "x", wide and "h" or "w"
+  table.sort(tiles, function(a, b) return a[across] < b[across] end)
+  local now = table.move(tiles, 1, #tiles, 1, {})
+  local boxes = {}
   for _, tile in ipairs(tiles) do
-    if not main or tile.w * tile.h > main.w * main.h then
-      main = tile
+    boxes[tile.window] = box_of(tile.window)
+    if not boxes[tile.window] then
+      return
     end
   end
-  -- Half of the space between it and the others is its own.
-  local gap = area.w + area.h
-  local wide = main.h > area.h - SLACK
+  table.sort(now, function(a, b) return boxes[a.window][across] < boxes[b.window][across] end)
+  for index, tile in ipairs(tiles) do
+    if now[index] ~= tile then
+      run(hl.dsp.window.swap({ window = at(tile.window), target = at(now[index].window) }))
+      for other = index + 1, #now do
+        if now[other] == tile then
+          now[index], now[other] = tile, now[index]
+          break
+        end
+      end
+    end
+  end
+  for index = 1, #tiles - 1 do
+    local box = box_of(tiles[index].window)
+    local more = box and tiles[index][size] - box[size] or 0
+    if math.abs(more) > 1 then
+      run(hl.dsp.window.resize({ x = wide and 0 or more, y = wide and more or 0, relative = true, window = at(tiles[index].window) }))
+    end
+  end
+end
+
+local function largest(boxes)
+  local most
+  for _, box in ipairs(boxes) do
+    if not most or box.w * box.h > most.w * most.h then
+      most = box
+    end
+  end
+  return most
+end
+
+-- The side Master's main window is on.
+local function side_of(main, area)
+  local left, top = main.x <= area.x + SLACK, main.y <= area.y + SLACK
+  local right = main.x + main.w >= area.x + area.w - SLACK
+  if main.h > area.h - SLACK then
+    return left and "left" or right and "right" or "center"
+  end
+  return top and "top" or "bottom"
+end
+
+local function master(tiles)
+  local area, main = around(tiles), largest(tiles)
+  local boxes = {}
   for _, tile in ipairs(tiles) do
-    if tile ~= main then
-      gap = math.min(gap, math.max(0, wide and tile.x - main.x - main.w or tile.y - main.y - main.h))
+    table.insert(boxes, box_of(tile.window))
+  end
+  local side = side_of(main, area)
+  if #tiles > 1 and #boxes == #tiles and side_of(largest(boxes), around(boxes)) ~= side then
+    run(hl.dsp.focus({ window = at(main.window) }))
+    run(hl.dsp.layout("orientation" .. side))
+  end
+  trade(tiles)
+  -- Half of the space between it and the others is its own, on each side with others.
+  local wide = main.h > area.h - SLACK
+  local from, size = wide and "x" or "y", wide and "w" or "h"
+  local before, after = math.huge, math.huge
+  for _, tile in ipairs(tiles) do
+    if tile ~= main and tile[from] < main[from] then
+      before = math.min(before, main[from] - tile[from] - tile[size])
+    elseif tile ~= main then
+      after = math.min(after, tile[from] - main[from] - main[size])
     end
   end
   local edge = border()
-  local share = ((wide and main.w or main.h) + gap / 2 + edge) / ((wide and area.w or area.h) + 2 * edge)
+  local own = main[size] + (before < math.huge and before / 2 or edge) + (after < math.huge and after / 2 or edge)
+  local share = own / (area[size] + 2 * edge)
   if share < 1 then
     run(hl.dsp.focus({ window = at(main.window) }))
     run(hl.dsp.layout(string.format("mfact exact %.4f", share)))
+  end
+  local sides = {}
+  for _, tile in ipairs(tiles) do
+    if tile ~= main then
+      local side = (wide and tile.x or tile.y) < (wide and main.x or main.y) and "before" or "after"
+      sides[side] = sides[side] or {}
+      table.insert(sides[side], tile)
+    end
+  end
+  for _, side in pairs(sides) do
+    stack(side, wide)
   end
 end
 
