@@ -1075,6 +1075,9 @@ PanelWindow {
     windows: modelData ? modelData.windows : []
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
     lifted: window.dragIndex === index
+    // Backstage has it paused: its icon is dim until it runs again.
+    property real asleep: window.dock && window.dock.isPaused(modelData) ? 1 : 0
+    Behavior on asleep { NumberAnimation { duration: Style.duration(240); easing.type: Easing.OutCubic } }
     takesFiles: !!window.dock && window.dock.opensFiles(modelData)
     onFilesDropped: function(files) { if (files.length > 0) window.dock.launch(modelData, files) }
     // It follows the pointer off the dock once it is clear of its slot.
@@ -1251,7 +1254,7 @@ PanelWindow {
       height: window.iconSize
       source: window.dock && appSlot.modelData ? window.dock.iconFor(appSlot.modelData) : ""
       matched: !!window.dock && window.dock.iconMatchedFor(appSlot.modelData)
-      opacity: appSlot.launching ? appSlot.pulse : appSlot.lifted && window.removing ? 0.6 : 1
+      opacity: (appSlot.launching ? appSlot.pulse : appSlot.lifted && window.removing ? 0.6 : 1) * (1 - 0.55 * appSlot.asleep)
       transform: Translate { x: appSlot.offset.x; y: appSlot.offset.y }
       scale: appSlot.lifted ? 1.15 : appSlot.iconScale
       transformOrigin: window.popOrigin
@@ -1273,6 +1276,20 @@ PanelWindow {
       y: window.position === "top" ? appSlot.offset.y + appSlot.height + window.gap
         : window.position === "bottom" ? appSlot.offset.y - height - window.gap
         : appSlot.offset.y + (appSlot.height - height) / 2
+    }
+
+    // Backstage's symbol, on the corner the count leaves free. It grows in with the dimming.
+    Text {
+      visible: appSlot.asleep > 0
+      opacity: appSlot.asleep
+      scale: 0.6 + 0.4 * appSlot.asleep
+      x: appSlot.iconX + window.iconSize - width + appSlot.offset.x + (window.position === "left" ? appSlot.grown : window.position === "right" ? 0 : appSlot.grown / 2)
+      y: appSlot.iconY + window.iconSize - height + appSlot.offset.y + (window.position === "top" ? appSlot.grown : window.vertical ? appSlot.grown / 2 : 0)
+      textFormat: Text.PlainText
+      text: "\u{f205b}"
+      color: Commons.Color.bar.text
+      font.family: "anarchy"
+      font.pixelSize: Math.round(window.iconSize * 0.36)
     }
 
     // Notifications from the app since it was last in use, on the corner of its
@@ -1741,6 +1758,25 @@ PanelWindow {
         text: window.dock && window.dock.iconMatchedFor(menu.item) ? Commons.I18n.t("dock.keepOriginalIcon") : Commons.I18n.t("dock.matchIcon")
         onTriggered: {
           window.dock.appLibrary.setIconMatched(menu.item.key, !window.dock.iconMatchedFor(menu.item))
+          window.closeMenu()
+        }
+      }
+
+      PopupMenuRow {
+        visible: menu.running && window.dock.backstageOn
+        text: window.dock && window.dock.isPaused(menu.item) ? Commons.I18n.t("dock.bringBack") : Commons.I18n.t("dock.sendBackstage")
+        onTriggered: {
+          window.dock.backstage.actOn(window.dock.isPaused(menu.item) ? "wake" : "now", window.dock.addressesOf(menu.item))
+          window.closeMenu()
+        }
+      }
+
+      PopupMenuRow {
+        visible: menu.running && window.dock.backstageOn
+        text: Commons.I18n.t("dock.fullSpeed")
+        checked: visible && window.dock.backstage.alwaysFull(window.dock.addressesOf(menu.item))
+        onTriggered: {
+          window.dock.backstage.actOn(checked ? "allow" : "full", window.dock.addressesOf(menu.item))
           window.closeMenu()
         }
       }

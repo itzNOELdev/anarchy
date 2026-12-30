@@ -92,6 +92,16 @@ Item {
     }
   }
 
+  // How Backstage runs an app: null without it.
+  readonly property var backstage: root.shell ? root.shell.firstPartyServiceFor("anarchy.backstage") : null
+  readonly property bool backstageOn: !!backstage && backstage.on
+  function addressesOf(item) {
+    return item ? item.windows.map(function(open) { return open.address }) : []
+  }
+  function isPaused(item) {
+    return !!root.backstage && root.backstage.levelOf(addressesOf(item)) === "paused"
+  }
+
   // How many notifications each app has sent since it was last in use, by the
   // key of its slot.
   readonly property bool badgesShown: dockConfig.badges !== false
