@@ -649,6 +649,8 @@ Item {
   // update of a card, a repeat of one, a progress bar and a passing readout
   // are not news.
   signal arrived(string desktopEntry, string app)
+  // The sender is about to be told of a click.
+  signal answered(int pid, string app)
 
   function handleNotification(notification) {
     // Replacements reuse the same slot, including before its first insertion.
@@ -1075,10 +1077,11 @@ Item {
     if (!ref || !ref.actions) return false
     for (var i = 0; i < Math.min(ref.actions.length, Security.MAX_ACTIONS); i++) {
       if (String(ref.actions[i].identifier) === identifier) {
-        try { ref.actions[i].invoke() } catch (e) { return false }
         // Copied: the row goes with its card, before the sender answers.
         var at = rowIndexFor(key)
         var row = at >= 0 ? toasts.get(at) : {}
+        service.answered(Number(row.senderPid || 0), String(row.app || ""))
+        try { ref.actions[i].invoke() } catch (e) { return false }
         raiseFor = { pid: Number(row.senderPid || 0), source: String(row.source || ""), app: String(row.app || "") }
         raiseUntil = Date.now() + 3000
         return true

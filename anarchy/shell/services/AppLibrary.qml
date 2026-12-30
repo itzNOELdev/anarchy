@@ -67,6 +67,8 @@ Item {
   // Emitted whenever the visible application set may have changed: desktop
   // entries appeared or vanished, or the hidden-entry filters reloaded.
   signal appsChanged()
+  // An app was started, or asked for again, by its desktop entry.
+  signal launched(string id)
 
   // Emitted when removing an entry has to open a terminal (a package
   // uninstall asking for a password), so an open launcher can step aside.
@@ -211,6 +213,7 @@ Item {
     var command = (action.command || []).filter(function(word) { return !/^%[a-zA-Z]$/.test(String(word)) })
     if (command.length === 0) return
     root.remember(String(entry.id))
+    root.launched(String(entry.id))
     root.beginLaunchFeedback(root.entryName(entry))
     Util.execArgv(entry.runInTerminal ? ["anarchy-launch-tui"].concat(command) : root.cursorEnv().concat(["uwsm-app", "--"], command))
   }
@@ -219,6 +222,7 @@ Item {
     var id = String(desktopId || "")
     if (!id) return
     root.remember(id)
+    root.launched(id)
     root.beginLaunchFeedback(name)
     // A terminal app goes through Anarchy's TUI launcher, which names its
     // terminal window after the command (org.anarchy.nvim), so the dock and

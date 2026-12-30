@@ -1032,6 +1032,9 @@ BarWidget {
       onEntered: if (root.bar) root.bar.showTooltip(trayItemRoot, root.trayTooltip(trayItemRoot.trayItem))
       onExited: if (root.bar) root.bar.hideTooltip(trayItemRoot)
       onPressed: function(mouse) {
+        // A paused app would not answer.
+        var backstage = root.bar && root.bar.shell ? root.bar.shell.firstPartyServiceFor("anarchy.backstage") : null
+        if (backstage) backstage.tray(trayItemRoot.trayItem)
         if (mouse.button === Qt.RightButton) {
           trayItemRoot.displayMenu(mouse)
           mouse.accepted = true

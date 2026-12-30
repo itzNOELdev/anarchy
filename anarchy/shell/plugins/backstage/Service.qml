@@ -10,6 +10,8 @@ import "Model.js" as Model
 Item {
   id: root
 
+  property var shell: null
+
   // A helper that is only being tried looks after another slice, and has a place of its own.
   readonly property string slice: Quickshell.env("ANARCHY_BACKSTAGE_SLICE") || ""
   readonly property string path: Quickshell.env("XDG_RUNTIME_DIR") + "/anarchy-backstage" + (slice ? "-" + slice.split("/").pop() : "") + "/socket"
@@ -109,9 +111,45 @@ Item {
         root.tries = 0
         again.stop()
         root.watch()
+        root.tellLooking()
       } else root.lost()
     }
     onError: Qt.callLater(root.lost)
+  }
+
+  // What only the shell knows, for the helper to wake an app before it is asked something.
+  // Nothing is said while nothing is paused.
+  readonly property bool asleep: !!brief && brief.paused > 0
+  function touch(who) { if (asleep && who) send({ "do": ["touch", String(who)] }) }
+  function tray(item) {
+    if (asleep && item) send({ "do": ["tray", String(item.id || ""), String(item.title || "")] })
+  }
+
+  readonly property var overview: shell ? shell.firstPartyServiceFor("anarchy.overview") : null
+  readonly property var scatter: shell ? shell.firstPartyServiceFor("anarchy.scatter") : null
+  readonly property var lock: shell ? shell.firstPartyServiceFor("anarchy.lock") : null
+  // Both show windows as they are now.
+  readonly property bool looking: !!overview && overview.shown === true || !!scatter && scatter.shown === true
+  onLookingChanged: tellLooking()
+  function tellLooking() { if (helper.connected) send({ "do": ["looking", looking ? "on" : "off"] }) }
+  // Hyprland says nothing when the screen is locked.
+  readonly property bool locked: !!lock && lock.sessionLocked === true
+  onLockedChanged: if (helper.connected) send({ "do": ["look"] })
+
+  Connections {
+    target: root.shell ? root.shell.appLibrary : null
+    ignoreUnknownSignals: true
+    function onLaunched(id) { root.touch(id) }
+  }
+  Connections {
+    target: root.shell ? root.shell.firstPartyServiceFor("anarchy.media") : null
+    ignoreUnknownSignals: true
+    function onActed() { if (root.asleep) root.send({ "do": ["media"] }) }
+  }
+  Connections {
+    target: root.shell ? root.shell.firstPartyServiceFor("anarchy.notifications") : null
+    ignoreUnknownSignals: true
+    function onAnswered(pid, app) { root.touch(pid > 0 ? "pid:" + pid : app) }
   }
 
   ShellIpc {

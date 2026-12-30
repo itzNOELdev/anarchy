@@ -133,3 +133,17 @@ pass "nothing the helper says is an error in the shell"
 said=$(grep -c '"now"' "$run_dir/said")
 [[ $said == "2" ]] || fail "the dock names each of an app's windows" "$(cat "$run_dir/said")"
 pass "the dock names each of an app's windows"
+# In order, up to the first nonsense: a click, a media key, the overview and the lock.
+told=$(jq -c 'select(.do) | .do | join(" ")' "$run_dir/said" | sed '/garbage/,$d')
+[[ $told == '"looking off"
+"touch org.web"
+"media"
+"touch pid:42"
+"touch Web"
+"tray status_1 Web"
+"looking on"
+"looking off"
+"look"' ]] || fail "the helper is told what only the shell knows" "$told"
+pass "the helper is told what only the shell knows"
+[[ $(jq -r 'select(.do) | .do | join(" ")' "$run_dir/said" | tail -n1) == "looking on" ]] || fail "one that comes back is told what is looked at" "$(tail -n3 "$run_dir/said")"
+pass "one that comes back is told what is looked at"

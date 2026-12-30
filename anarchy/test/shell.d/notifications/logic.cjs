@@ -533,6 +533,7 @@ function newCapacityScope() {
     holding: () => s.pointerHolding === true,
     news: [], arrived: (desktopEntry, app) => s.news.push(desktopEntry || app),
     snapshot: () => ({}), deckHeight: 0, retarget: () => {}, land: () => {}, layout: { placements: {} },
+    told: [], answered: (pid, app) => s.told.push(pid || app),
   }
   // Bare QML properties and service-qualified accesses are the same object.
   s.service = s
@@ -800,6 +801,7 @@ const summaries = rows => Array.from(rows, row => row.summary)
   s.closeToast(severalKey, 'dismissed')
   assert.equal(s.act(), 'ok')
   assert.equal(pressed, 1, 'a lone button is pressed')
+  assert.equal(s.told.length, 1, 'and its app is woken for it first')
   assert.equal(s.leaving[singleKey], 'activated')
   assert.equal(s.act(), 'ok')
   assert.equal(s.leaving[bareKey], 'dismissed', 'a card with no buttons is dismissed')

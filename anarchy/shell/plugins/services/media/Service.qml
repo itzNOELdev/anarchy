@@ -319,7 +319,11 @@ Item {
     return activePlayer
   }
 
+  // A player is about to be told to do something.
+  signal acted()
+
   function runAction(action, showFeedback, targetKey) {
+    acted()
     var player = playerForAction(action, targetKey)
     var key = playerKey(player)
     var actionLabel = I18n.t("media.playPause")
