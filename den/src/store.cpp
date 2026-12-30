@@ -785,6 +785,17 @@ void Store::build() {
     add(commandSetting("appearance.cursorEffect", "appearance", "Cursor effect", strings({"none", "tilt", "rotate", "stretch"}),
         [this] { return output("anarchy-cursors", {"effect"}); },
         [this](const QString &v) { return runOk("anarchy-cursors", {"effect", v}, 10000); }));
+    {
+        Setting s;
+        s.id = "appearance.cursorMelt"; s.pane = "appearance"; s.type = "bool";
+        s.label = "Melt Kite's shapes into each other";
+        s.read = [this] {
+            const QString value = output("anarchy-cursors", {"melt"});
+            return value.isEmpty() ? QVariant() : QVariant(value == "on");
+        };
+        s.write = [this](const QVariant &v) { return runOk("anarchy-cursors", {"melt", v.toBool() ? "on" : "off"}, 10000); };
+        add(s);
+    }
     add(commandSetting("appearance.font", "fonts", "Monospace font", {},
         [this] { return output("anarchy-font-current", {}); },
         [this](const QString &v) {

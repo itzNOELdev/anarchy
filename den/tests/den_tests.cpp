@@ -2823,6 +2823,10 @@ private slots:
         QCOMPARE(store.write("appearance.cursorShakeSize", 3.0), QString());
         QVERIFY(sys.calls.contains("anarchy-cursors shake size 3"));
         QVERIFY(!store.write("appearance.cursorEffect", "spin").isEmpty());
+        sys.answer("anarchy-cursors melt", "off\n");
+        QCOMPARE(store.read("appearance.cursorMelt").toBool(), false);
+        QCOMPARE(store.write("appearance.cursorMelt", true), QString());
+        QVERIFY(sys.calls.contains("anarchy-cursors melt on"));
 
         // Screensavers: picking one doesn't start it over the window.
         QDir().mkpath(dir.path() + "/config/anarchy/screensavers/night-drive/.git");

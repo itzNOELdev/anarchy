@@ -5,9 +5,10 @@
 # shake is whether shaking the mouse enlarges the cursor, size how many times
 # its size it grows to, 2 to 6, and effort how hard a shake it takes: light,
 # medium or hard. effect is how the cursor leans as it moves: none, tilt, rotate
-# or stretch.
+# or stretch. melt is whether Kite's shapes melt into each other.
 [cursor]
 shake = true
 size = 4
 effort = "medium"
 effect = "none"
+melt = true

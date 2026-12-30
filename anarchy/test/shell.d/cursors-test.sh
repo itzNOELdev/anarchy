@@ -143,6 +143,12 @@ theme=$(<"$state/cursors.theme")
 for route in "hyprctl setcursor $theme 32" "gsettings set org.gnome.desktop.interface cursor-theme $theme" "Xcursor.theme: $theme" "flatpak override --user --env=XCURSOR_THEME=$theme" "dbus-update-activation-environment --systemd"; do
   grep -Fq "$route" "$HOME/calls" || fail "$route"
 done
+grep -q "hyprctl eval .*fluid = true" "$HOME/calls" || fail "Kite melts"
+anarchy-cursors melt off >/dev/null 2>&1
+[[ $(anarchy-cursors melt) == "off" ]] || fail "melting can be turned off"
+: >"$HOME/calls"
+ANARCHY_THEME_HEADLESS=0 HYPRLAND_INSTANCE_SIGNATURE=stub anarchy-cursors set Kite
+grep -q "hyprctl eval .*fluid = false" "$HOME/calls" || fail "picking Kite again leaves melting off"
 printf '#!/bin/bash\nexit 1\n' >"$tmp/bin/hyprctl"
 : >"$HOME/calls"
 ! ANARCHY_THEME_HEADLESS=0 HYPRLAND_INSTANCE_SIGNATURE=stub DBUS_SESSION_BUS_ADDRESS=stub anarchy-cursors set Kite || fail "a failed live update is reported"

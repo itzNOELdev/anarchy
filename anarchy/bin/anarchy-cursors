@@ -9,6 +9,7 @@
 # anarchy:subcommand=remove [name] — Remove a cursor set of your own
 # anarchy:subcommand=shake [on|off|size <2-6>|effort <light|medium|hard>|preview] — Enlarge the cursor while the mouse is shaken, and set how many times its size it grows to and how hard a shake it takes; prints all three when given none
 # anarchy:subcommand=effect [none|tilt|rotate|stretch] — Have the cursor lean as it moves, or print the effect
+# anarchy:subcommand=melt [on|off] — Have the shapes of the Kite set melt into each other, or print whether they do
 # anarchy:examples=anarchy cursors set Kite | anarchy cursors install https://github.com/example/anarchy-example-cursors.git | anarchy cursors shake size 5 | anarchy cursors effect tilt
 
 # The menu also uses `switcher`, and anarchy-theme-set-cursors uses `refresh`.
@@ -117,7 +118,7 @@ def apply(theme):
   if os.getenv("HYPRLAND_INSTANCE_SIGNATURE"):
     quiet = {"stdout": subprocess.DEVNULL}
     # Perk is fluid with Kite alone, as default/hypr/cursor.lua says.
-    fluid = "true" if theme.startswith("Anarchy-") and current() == "kite" else "false"
+    fluid = "true" if theme.startswith("Anarchy-") and current() == "kite" and behavior().get("melt", True) else "false"
     tell("hyprctl", "eval", f"hl.env('XCURSOR_THEME', '{theme}'); hl.env('HYPRCURSOR_THEME', '{theme}'); "
          f"if hl.plugin and hl.plugin.perk then hl.config({{ plugin = {{ perk = {{ fluid = {fluid} }} }} }}) end", **quiet)
     tell("hyprctl", "setcursor", theme, size, **quiet)
@@ -287,6 +288,13 @@ def effect(name=""):
   else:
     print(behavior()["effect"])
 
+def melt(action=""):
+  if action:
+    require(action in ("on", "off"), "Usage: anarchy cursors melt [on|off]")
+    behave("melt", "true" if action == "on" else "false")
+  else:
+    print("on" if behavior()["melt"] else "off")
+
 # Only the newline goes: a set named `pixel-` is labelled "Pixel ".
 def ask(*command):
   return subprocess.run(command, stdout=subprocess.PIPE, text=True).stdout.rstrip("\n")
@@ -341,8 +349,10 @@ try:
     shake(*sys.argv[2:])
   elif sys.argv[1:2] == ["effect"] and len(sys.argv) <= 3:
     effect(*sys.argv[2:])
+  elif sys.argv[1:2] == ["melt"] and len(sys.argv) <= 3:
+    melt(*sys.argv[2:])
   else:
-    require(2 <= len(sys.argv) <= 3, "Usage: anarchy cursors list|current|set|install|remove|shake|effect [name]")
+    require(2 <= len(sys.argv) <= 3, "Usage: anarchy cursors list|current|set|install|remove|shake|effect|melt [name]")
     main(*sys.argv[1:])
 except INVALID as e:
   sys.exit(f"anarchy cursors: {e}")

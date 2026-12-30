@@ -1,6 +1,6 @@
 -- The cursor grows while the mouse is shaken, and can lean as it moves, as
 -- default/anarchy/cursor.toml, the theme and `anarchy cursors` say. Kite's
--- shapes melt into each other, and its resize arrow turns with the window's edge,
+-- shapes melt into each other unless that is off, and its resize arrow turns with the window's edge,
 -- which only works for a set whose arrows are one drawing. Perk draws it all. It
 -- reloads the config once it is in, which is the pass that finds its options
 -- here, and without it the cursor is Hyprland's own.
@@ -11,12 +11,13 @@ local cursor = require("default.hypr.shell-toml")("cursor", {
   size = { 2, 6 },
   effort = { light = true, medium = true, hard = true },
   effect = { none = true, tilt = true, rotate = true, stretch = true },
+  melt = { ["true"] = true, ["false"] = true },
 })
 local shake, effect = cursor.shake ~= "false", cursor.effect or "none"
 
 -- The set in use, which `anarchy cursors` keeps up to date in Perk as well.
 local set = io.open(os.getenv("HOME") .. "/.local/state/anarchy/current/cursors.name", "r")
-local fluid = not set or set:read("l") == "kite"
+local fluid = (not set or set:read("l") == "kite") and cursor.melt ~= "false"
 if set then
   set:close()
 end

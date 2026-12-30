@@ -54,6 +54,12 @@ SetGallery {
                 { value: "stretch", text: qsTr("Stretch") }
             ]
         }
+        ToggleRow {
+            visible: page.current === "Kite"
+            setting: "appearance.cursorMelt"
+            label: qsTr("Melt Kite's shapes into each other")
+            sublabel: qsTr("Otherwise one takes the other's place at once")
+        }
     }
 
     SettingsGroup {

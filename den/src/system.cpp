@@ -968,7 +968,7 @@ static const QHash<QString, QVariant> &anarchyDefaults() {
         {"appearance.motion", "default"}, {"appearance.blur", true}, {"appearance.opacityGlassy", 75.0},
         {"appearance.opacityActive", 98.5}, {"appearance.opacityInactive", 96.0},
         {"appearance.cursorShake", true}, {"appearance.cursorShakeSize", 4.0}, {"appearance.cursorShakeEffort", "medium"},
-        {"appearance.cursorEffect", "none"},
+        {"appearance.cursorEffect", "none"}, {"appearance.cursorMelt", true},
         {"appearance.font", "JetBrainsMono Nerd Font"}, {"appearance.textSize", 12}, {"fonts.cjk", "default"},
         {"desktop.barVisible", true}, {"bar.batteryPercentage", false},
         {"desktop.dockPosition", "bottom"}, {"desktop.dockVisibility", "first-app"}, {"desktop.dockBackground", "auto"},
