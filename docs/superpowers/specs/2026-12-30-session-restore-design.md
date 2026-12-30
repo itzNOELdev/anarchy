@@ -15,7 +15,10 @@ Log in, and the desktop is already as it was left: the same apps, on their works
 5. The cover fades as it does now.
 
 - Progress follows apps that are really ready. It is never a made-up timer.
-- Any key or click skips the wait. It ends by itself after 20 seconds, which can be changed. Today's cover gives up after 10.
+- **No timer ends the wait.** The bottom of the cover says "Space or Enter: Show the desktop now" for as long as it is up, and only those keys, or a click on that line, skip it. Other keys do nothing, so typing left over from the login does not skip by accident.
+- When one app holds up the rest, the cover names it ("Still opening Steam") and the line to skip gets brighter.
+- An app that closes or fails counts as done at once, so the wait only ever goes on for one that is really still opening.
+- The 10 seconds after which today's cover gives up on the bar and wallpaper stays for those alone. It no longer applies once there are apps to wait for.
 - An app that is late still goes to its own place, on its workspace, without taking focus. One that fails is named in one notification with a button to try again.
 - Startup apps, both Settings' own and `~/.config/autostart`, load behind the same cover. One that is also in the session opens once.
 - The lock screen, where used, stays above everything.
@@ -45,10 +48,17 @@ Unsaved work does not come back, and nothing here pretends it does. An app that 
 ## Choices
 
 - Always, ask at login, or never.
-- Apps to leave out.
+- Rules for single apps: never reopen it, or open it without waiting for it.
 - Save this session under a name, and open it later.
 
 Ask shows on the cover, before anything opens.
+
+## Where it is
+
+- **Login:** the cover. The logo stays where the splash had it. Under it are the icons of the apps, lit as each is ready, then the progress bar, the app being opened and the count.
+- **Settings:** a Startup page, which replaces Login Items under Apps: the last session, apps that always open, rules for single apps, and saved sessions.
+- **Menu:** save what is open as a session, and open a saved one, under System.
+- Nothing in the bar.
 
 ## Order
 
