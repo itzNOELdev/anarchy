@@ -46,6 +46,7 @@ GROUP_DESCRIPTIONS[agent]="AI coding agents, their usage, and subscription accou
 GROUP_DESCRIPTIONS[ascii]="Text drawn as ASCII art"
 GROUP_DESCRIPTIONS[audio]="Audio input and output controls"
 GROUP_DESCRIPTIONS[authenticated]="Checks for the accounts this computer is signed in to"
+GROUP_DESCRIPTIONS[backstage]="What every app may use, and the ones nobody can see"
 GROUP_DESCRIPTIONS[bar]="Anarchy shell bar layout and settings"
 GROUP_DESCRIPTIONS[battery]="Battery status helpers"
 GROUP_DESCRIPTIONS[bluetooth]="Bluetooth device controls"
