@@ -51,6 +51,49 @@ Item {
   readonly property bool backgroundReady: backgroundActive && backgroundService.ready !== false
   readonly property bool startupBackgroundReady: backgroundReady || (backgroundActive && backgroundService.startupReady === true)
 
+  // The apps of the last session open behind the startup cover. How far they are, and
+  // whether to open them at all is asked, is Hyprland's to say (reopen.lua), which
+  // wrote it before it started this shell.
+  property var session: null
+  readonly property bool sessionWaiting: startupPending && !!session && session.login === true && (session.state === "opening" || session.state === "ask")
+  onSessionWaitingChanged: revealStartup()
+  // It takes a moment to be worth a word about.
+  property bool sessionShown: false
+  property bool sessionSlow: false
+  readonly property int sessionReady: session && session.apps ? session.apps.filter(function(app) { return app.state !== "waiting" }).length : 0
+  onSessionReadyChanged: {
+    sessionSlow = false
+    if (sessionSlowTimer.running) sessionSlowTimer.restart()
+  }
+
+  Timer {
+    interval: 400
+    running: root.sessionWaiting && !root.sessionShown && root.session.apps.length > 0
+    onTriggered: root.sessionShown = true
+  }
+
+  Timer {
+    id: sessionSlowTimer
+    interval: 5000
+    running: root.sessionShown && root.sessionWaiting && !root.sessionSlow
+    onTriggered: root.sessionSlow = true
+  }
+
+  FileView {
+    path: Quickshell.env("XDG_RUNTIME_DIR") + "/anarchy-session.json"
+    blockLoading: true
+    watchChanges: root.startupPending
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        root.session = JSON.parse(text())
+      } catch (e) {
+        root.session = null
+      }
+    }
+  }
+
   function finishStartup() {
     if (!cover || !startupSettled) return
     var registry = host ? host.pluginRegistry : null
@@ -64,7 +107,7 @@ Item {
   }
 
   function revealStartup() {
-    if (!startupPending || startupRevealing || !startupMediaReady || !desktopReady || startupReadyFrames < 2) return
+    if (!startupPending || startupRevealing || sessionWaiting || !startupMediaReady || !desktopReady || startupReadyFrames < 2) return
     if (startupCoverLoader.active && (!startupCoverLoader.item || !startupCoverLoader.item.readyToReveal)) return
     startupRevealing = true
     console.log("anarchy-shell startup-reveal-start")
@@ -274,12 +317,19 @@ Item {
           MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.NoButton
-            cursorShape: Qt.BlankCursor
+            cursorShape: root.sessionShown ? Qt.ArrowCursor : Qt.BlankCursor
           }
 
           Component.onCompleted: {
             Commons.Color.colorsFile.waitForJob()
             if ("cursorShape" in WlrLayershell) WlrLayershell.cursorShape = Qt.BlankCursor
+          }
+
+          Connections {
+            target: root
+            function onSessionShownChanged() {
+              if ("cursorShape" in startupCoverPanel.WlrLayershell) startupCoverPanel.WlrLayershell.cursorShape = Qt.ArrowCursor
+            }
           }
 
           Rectangle {
@@ -307,6 +357,18 @@ Item {
               source: Util.fileUrl(Quickshell.env("ANARCHY_PATH") + "/default/splash/ui/Logo.qml")
               onLoaded: {
                 item.color = Qt.binding(() => Commons.Color.splashAccent)
+              }
+            }
+
+            Loader {
+              anchors.fill: parent
+              active: root.sessionShown
+              opacity: startupCoverRoot.logoOpacity
+              sourceComponent: SessionStatus {
+                intro: root
+                appLibrary: root.host ? root.host.appLibrary : null
+                logoBottom: root.startupSetupPicture ? height * 0.6 : startupCoverLogo.y + startupCoverLogo.height
+                Component.onCompleted: shown = true
               }
             }
           }
@@ -411,10 +473,17 @@ Item {
     themeShell = ""
   }
 
-  // A missing wallpaper or failed plugin must not leave applications hidden.
+  // A missing wallpaper or failed plugin must not leave applications hidden. Apps that
+  // are still opening are waited for beyond it.
+  property bool startupLate: false
   Timer {
     interval: 10000
     running: root.startupPending
+    onTriggered: root.startupLate = true
+  }
+  Timer {
+    interval: 1
+    running: root.startupLate && root.startupPending && !root.sessionWaiting && !root.startupRevealing
     onTriggered: {
       root.cover = false
       if (!root.themeToken) root.themeBackground = ""

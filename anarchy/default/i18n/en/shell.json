@@ -1016,6 +1016,28 @@
   "speedtest.measureAgainVia": "Measure again via %1",
   "speedtest.runAgain": "Run Again",
   "speedtest.upload": "UPLOAD",
+  "startup.apps": {
+    "one": "%1 app",
+    "other": "%1 apps"
+  },
+  "startup.ask": "Continue where you left off?",
+  "startup.continue": "Continue",
+  "startup.count": "%1 of %2",
+  "startup.day": "from %1 at %2",
+  "startup.enter": "Enter",
+  "startup.escape": "Esc",
+  "startup.fresh": "Start fresh",
+  "startup.from": "%1 on %2, %3",
+  "startup.opening": "Opening %1",
+  "startup.or": "or",
+  "startup.skip": "Show the desktop now",
+  "startup.space": "Space",
+  "startup.stillOpening": "Still opening %1",
+  "startup.today": "from today at %1",
+  "startup.workspaces": {
+    "one": "%1 workspace",
+    "other": "%1 workspaces"
+  },
   "tailscale.account": "Account",
   "tailscale.addAccount": "Add account",
   "tailscale.addAccountFailed": "Could not add Tailscale account",

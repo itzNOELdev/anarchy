@@ -380,7 +380,7 @@ def find_entry(window: dict[str, str]) -> Entry | None:
 class App:
     """Whose window it is, and how that starts."""
 
-    def __init__(self, window: dict[str, str]):
+    def __init__(self, window: dict[str, str], entry: Entry | None = None):
         self.window = window
         self.cls = window.get("class", "")
         argv = argv_of(window.get("args", ""))
@@ -401,7 +401,7 @@ class App:
                     self.entry = entry
                     break
         else:
-            self.entry = find_entry(window)
+            self.entry = entry or find_entry(window)
         names = {program, self.entry.id if self.entry else ""} - {""}
         self.id = self.entry.id if self.entry and not (self.terminal and self.own_class) else self.cls
         self.browser = "" if self.url else next((CHROMIUMS[name] for name in names if name in CHROMIUMS), "")
@@ -610,8 +610,40 @@ def tell_hyprland(lua: str) -> str:
     return subprocess.run(["hyprctl", "eval", lua], capture_output=True, text=True).stdout.strip()
 
 
-def lua_string(text: str) -> str:
-    return '"' + "".join(f"\\{ord(c):03d}" if ord(c) < 32 or c in '"\\' else c for c in text) + '"'
+def started_by_systemd(app_id: str) -> bool:
+    """Whether an app is in an autostart folder, which systemd starts at login."""
+    if not any(os.path.isfile(f"{folder}/autostart/{app_id}.desktop") for folder in (CONFIG, "/etc/xdg")):
+        return False
+    unit = "app-" + "".join(c if c.isalnum() or c in "_." else f"\\x{ord(c):02x}" for c in app_id) + "@autostart.service"
+    shown = subprocess.run(["systemctl", "--user", "show", "-P", "LoadState", unit], capture_output=True, text=True).stdout.strip()
+    return shown == "loaded"
+
+
+def at_login(lines: list[tuple[str, dict[str, str]]], starts: list[App], commands: list[str]) -> set[int]:
+    """Adds the apps that start with every session, once each, and answers with the numbers
+    of the ones something else starts."""
+    others = set()
+    ids = {app.id: number for number, app in enumerate(starts, 1)}
+    autostart = [os.path.basename(path)[:-8] for path in sorted(glob.glob(f"{CONFIG}/autostart/*.desktop"))]
+    for app_id in dict.fromkeys([command.removesuffix(".desktop") for command in commands] + autostart):
+        entry = load_entries().get(app_id)
+        elsewhere = started_by_systemd(app_id)
+        if not entry or not entry.command() or app_id in autostart and not elsewhere:
+            continue
+        number = ids.get(app_id)
+        if number is None:
+            # It may well sit in the tray, so it isn't waited for as long as the others.
+            app = App({"class": entry.keys.get("StartupWMClass") or app_id}, entry)
+            starts.append(app)
+            number = len(starts)
+            lines.append(("window", {**app.window, "launch": str(number), "name": app.name, "icon": app.icon, "order": str(1000 + number), "brief": "1"}))
+        elif elsewhere:
+            for window in windows_of(lines):
+                if window.get("launch") == str(number):
+                    window["brief"] = "1"
+        if elsewhere:
+            others.add(number)
+    return others
 
 
 def make_plan(lines: list[tuple[str, dict[str, str]]]) -> list[App]:
@@ -638,9 +670,15 @@ def make_plan(lines: list[tuple[str, dict[str, str]]]) -> list[App]:
     return starts
 
 
-def open_session(path: str, only: list[str] | None = None) -> None:
+def write_plan(path: str, lines: list[tuple[str, dict[str, str]]]) -> None:
+    saved = int(os.path.getmtime(path)) if os.path.isfile(path) else 0
+    write_session(PLAN, [("plan", {"helper": str(os.getpid()), "saved": str(saved)}), *lines])
+
+
+def open_session(path: str, only: list[str] | None = None, commands: list[str] | None = None) -> None:
     lines = read_session(path)
     starts = make_plan(lines)
+    others = at_login(lines, starts, commands) if commands is not None else set()
     if only is not None:
         starts = [app if app.window.get("address") in only else None for app in starts]
     wanted = {str(number) for number, app in enumerate(starts, 1) if app}
@@ -650,9 +688,8 @@ def open_session(path: str, only: list[str] | None = None) -> None:
 
     finished = threading.Event()
     signal.signal(signal.SIGUSR1, lambda *_: finished.set())
-    # What is started says so before it can have a window.
-    write_session(PLAN, lines)
-    tell_hyprland(f"o.session.expect({lua_string(PLAN)}, {os.getpid()})")
+    write_plan(path, lines)
+    tell_hyprland("o.session.expect()")
 
     gone: dict[int, App] = {}
 
@@ -663,7 +700,7 @@ def open_session(path: str, only: list[str] | None = None) -> None:
         tell_hyprland(f"o.session.gone({number})")
 
     for number, app in enumerate(starts, 1):
-        if not app:
+        if not app or number in others:
             continue
         app.prepare()
         command = app.command(app.new_window)
@@ -742,8 +779,9 @@ def main(argv: list[str]) -> None:
     os.umask(0o077)
     command, args = (argv[0] if argv else "help"), argv[1:]
     if command == "open":
-        if args == ["--login"]:
-            open_session(f"{DIR}/last")
+        if args[:1] == ["--login"]:
+            fresh = args[1:2] == ["--fresh"]
+            open_session("" if fresh else f"{DIR}/last", commands=args[2 if fresh else 1 :])
         else:
             path = session_path(args[0]) if args else f"{DIR}/last"
             if not os.path.isfile(path):
@@ -751,6 +789,14 @@ def main(argv: list[str]) -> None:
             open_session(path)
     elif command == "again" and len(args) > 1 and is_ours(args[0]):
         open_session(args[0], args[1:])
+    elif command == "ask":
+        lines = read_session(f"{DIR}/last")
+        make_plan(lines)
+        write_plan(f"{DIR}/last", [(kind, fields) for kind, fields in lines if "launch" in fields])
+        tell_hyprland("o.session.asked()")
+    elif command == "gave-up":
+        subprocess.run(["anarchy-notification-send", say("anarchy-i18n session.gaveUp"), say("anarchy-i18n session.gaveUpHint"),
+                        "--action", say("anarchy-i18n session.openNow"), "anarchy-session", "open"])
     elif command == "save" and len(args) == 1:
         path = session_path(args[0])
         tell_hyprland("require('default.hypr.session').write()")

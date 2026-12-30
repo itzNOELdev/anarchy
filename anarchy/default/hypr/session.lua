@@ -362,6 +362,11 @@ function M.last()
   return M.read(LAST), tries
 end
 
+function M.is_reopening()
+  load()
+  return reopening
+end
+
 function M.reopening(on)
   reopening, tries = on, on and tries or 0
   write()

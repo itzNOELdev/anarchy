@@ -9,6 +9,8 @@ local function regular_file_exists(path)
 end
 
 hl.on("hyprland.start", function()
+  -- The startup cover waits for the apps of the last session, if there are any.
+  require("default.hypr.reopen").login()
   -- Start the shell first so it brings up the desktop without competing with
   -- session helpers.
   hl.exec_cmd("anarchy-launch-shell")

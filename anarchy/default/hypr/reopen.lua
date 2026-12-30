@@ -14,7 +14,11 @@ local M = {}
 o = o or {}
 o.session = M
 
-local PROGRESS = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/anarchy-session.json"
+local RUNTIME = os.getenv("XDG_RUNTIME_DIR") or "/tmp"
+local PROGRESS = RUNTIME .. "/anarchy-session.json"
+local SESSION = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
+-- What anarchy-session is about to start, with what came to nothing added.
+local PLAN = RUNTIME .. "/anarchy-session-plan"
 local CHOICE = paths.config_home .. "/anarchy/defaults/session"
 local RULE = "anarchy-reopen-"
 -- An app that had several windows may well open fewer. How long after one another
@@ -22,6 +26,15 @@ local RULE = "anarchy-reopen-"
 local ANOTHER_MS = 2500
 -- How long the last window has to settle in.
 local SETTLE_MS = 200
+-- An app that starts with every session may have no window, as one that sits in the
+-- tray. How long it is waited for.
+local BRIEF_MS = 5000
+-- How long after the user went ahead a late window still goes to its place.
+local LATE_MS = 120000
+-- How long windows wait for the startup cover before they show without it.
+local COVER_MS = 5000
+-- The keys of the startup cover. Everything else typed there goes nowhere.
+local SUBMAPS = { opening = "anarchy-startup", ask = "anarchy-startup-ask" }
 -- How many logins in a row may end halfway before the next one opens nothing.
 local TRIES = 2
 
@@ -32,7 +45,7 @@ local monitors = {}
 local desks = {}
 -- By class: the rule that sends its next window to its workspace.
 local rules, rule_count = {}, 0
-local state, helper = nil, nil
+local state, helper, plan = nil, nil, {}
 -- Whether this is the startup cover's to show.
 local at_login = false
 
@@ -51,7 +64,7 @@ local function tell()
         by_launch[entry.launch] = app
         table.insert(apps, app)
       end
-      if entry.state == "waiting" then
+      if entry.state == "waiting" and not entry.excused then
         app.state = "waiting"
       elseif entry.state == "failed" and app.state == "open" then
         app.state = "failed"
@@ -62,11 +75,58 @@ local function tell()
   for _, app in ipairs(apps) do
     table.insert(list, string.format('{"name":%s,"icon":%s,"state":%s}', quoted(app.name), quoted(app.icon), quoted(app.state)))
   end
+  local workspaces, count, late = {}, 0, false
+  for _, entry in ipairs(coming) do
+    late = late or entry.state == "waiting"
+    if entry.workspace and not workspaces[entry.workspace] then
+      workspaces[entry.workspace] = true
+      count = count + 1
+    end
+  end
   local file = io.open(PROGRESS .. ".new", "w")
   if file then
-    file:write(string.format('{"state":%s,"login":%s,"apps":[%s]}\n', quoted(state), tostring(at_login), table.concat(list, ",")))
+    file:write(string.format('{"state":%s,"of":%s,"late":%s,"login":%s,"saved":%d,"workspaces":%d,"apps":[%s]}\n', quoted(state), quoted(SESSION), tostring(late), tostring(at_login),
+      tonumber(plan.saved) or 0, count, table.concat(list, ",")))
     file:close()
     os.rename(PROGRESS .. ".new", PROGRESS)
+  end
+end
+
+local free
+
+-- The cover has the keys as long as it waits for the apps. The windows behind it get
+-- the focus as they are put in order, so it can't be the shell that has them.
+local function hold_keys()
+  for of, name in pairs(SUBMAPS) do
+    free = free or {}
+    if not free[of] then
+      free[of] = true
+      hl.define_submap(name, function()
+        for _, key in ipairs(of == "opening" and { "space", "Return", "KP_Enter" } or { "Return", "KP_Enter" }) do
+          hl.bind(key, function()
+            if of == "opening" then
+              M.skip()
+            else
+              M.answer(true)
+            end
+          end, { ignore_mods = true })
+        end
+        if of == "ask" then
+          hl.bind("Escape", function()
+            M.answer(false)
+          end, { ignore_mods = true })
+        end
+        hl.bind("catchall", function() end, { ignore_mods = true })
+      end)
+    end
+  end
+  hl.dispatch(hl.dsp.submap(SUBMAPS[state]))
+end
+
+local function free_keys()
+  local held = hl.get_current_submap()
+  if held == SUBMAPS.opening or held == SUBMAPS.ask then
+    hl.dispatch(hl.dsp.submap("reset"))
   end
 end
 
@@ -77,17 +137,16 @@ end
 
 local function next_of(class)
   for _, entry in ipairs(coming) do
-    if entry.state == "waiting" and entry.class == class then
+    if entry.state == "waiting" and entry.workspace and entry.class == class then
       return entry
     end
   end
 end
 
 -- Windows of one app open one after another, so the rule goes from one place to the
--- next. After the wait a window someone opens is their own, and only gets a place
--- if it turns out to be one of these.
+-- next.
 local function follow(class)
-  local entry = state == "opening" and next_of(class)
+  local entry = next_of(class)
   local rule = rules[class]
   if not entry then
     if rule and rule.on then
@@ -135,6 +194,22 @@ local function entry_for(window)
     end
   end
   return state == "opening" and fallback or nil
+end
+
+-- With nothing on its way any more, anarchy-session can tell of what failed.
+local function settle()
+  if state == "done" then
+    tell()
+  end
+  for _, entry in ipairs(coming) do
+    if entry.state == "waiting" and not entry.excused then
+      return
+    end
+  end
+  if helper then
+    hl.exec_cmd("kill -USR1 " .. helper)
+    helper = nil
+  end
 end
 
 local function put_floating(entry, window)
@@ -217,11 +292,10 @@ local function put_tiled(id)
   if not workspace then
     return
   end
-  local boxes, groups, known = {}, {}, {}
+  local boxes, groups = {}, {}
   for _, entry in ipairs(coming) do
     local window = entry.window and hl.get_window("address:" .. entry.window)
     if window and lies_tiled(window, workspace.id) then
-      known[window.address] = true
       if entry.group and groups[entry.group] then
         table.insert(groups[entry.group], entry)
       else
@@ -240,12 +314,6 @@ local function put_tiled(id)
     table.sort(members, function(a, b) return (tonumber(a.tab) or 0) < (tonumber(b.tab) or 0) end)
     if #members > 1 then
       put_group(members)
-    end
-  end
-  -- Something else among them has a place of its own.
-  for _, window in ipairs(hl.get_workspace_windows(id)) do
-    if not window.floating and not known[window.address] then
-      return
     end
   end
   local monitor = workspace.monitor
@@ -270,7 +338,7 @@ local function put_right()
   hl.config({ animations = { enabled = false }, cursor = { no_warps = true } })
   local seen = {}
   for _, entry in ipairs(coming) do
-    if entry.window and entry.workspace:match("^%d+$") and not seen[entry.workspace] then
+    if entry.window and entry.workspace and entry.workspace:match("^%d+$") and not seen[entry.workspace] then
       seen[entry.workspace] = true
       hl.dispatch(hl.dsp.focus({ workspace = entry.workspace }))
       put_tiled(entry.workspace)
@@ -324,6 +392,22 @@ local function put_right()
   hl.config({ animations = { enabled = animated }, cursor = { no_warps = warps } })
 end
 
+-- An app opened by hand after a while is not one that is late.
+local function give_up_late()
+  hl.timer(function()
+    if state ~= "done" then
+      return
+    end
+    for _, entry in ipairs(coming) do
+      if entry.state == "waiting" then
+        entry.state = "missing"
+        follow(entry.class)
+      end
+    end
+    settle()
+  end, { type = "oneshot", timeout = LATE_MS })
+end
+
 -- Either all are back, or the user would rather not wait. What is late still goes to
 -- its place.
 local function finish()
@@ -331,9 +415,7 @@ local function finish()
     return
   end
   state = "done"
-  for class in pairs(rules) do
-    follow(class)
-  end
+  free_keys()
   if #coming > 0 then
     -- Whatever goes wrong in there, the desktop is not to stay covered.
     local done, problem = pcall(put_right)
@@ -342,33 +424,39 @@ local function finish()
     end
   end
   session.reopening(false)
-  tell()
-  if helper then
-    hl.exec_cmd("kill -USR1 " .. helper)
-    helper = nil
+  settle()
+  give_up_late()
+end
+
+local function is_all_there()
+  for _, entry in ipairs(coming) do
+    if entry.state == "waiting" and not entry.quiet and not entry.excused then
+      return false
+    end
   end
+  return true
 end
 
 local function check()
-  tell()
-  for _, entry in ipairs(coming) do
-    if entry.state == "waiting" and not entry.quiet then
-      return
-    end
+  if state ~= "opening" then
+    settle()
+    return
   end
-  hl.timer(function()
-    for _, entry in ipairs(coming) do
-      if entry.state == "waiting" and not entry.quiet then
-        return
+  tell()
+  if is_all_there() then
+    hl.timer(function()
+      if is_all_there() then
+        finish()
       end
-    end
-    finish()
-  end, { type = "oneshot", timeout = SETTLE_MS })
+    end, { type = "oneshot", timeout = SETTLE_MS })
+  end
 end
 
 local function arrived(entry, window)
   entry.state, entry.window = "open", window.address
-  session.claim(window, entry)
+  if entry.address then
+    session.claim(window, entry)
+  end
   follow(entry.class)
   local opened = entry.launch
   entry.last = true
@@ -387,9 +475,7 @@ local function arrived(entry, window)
         follow(other.class)
       end
     end
-    if state == "opening" then
-      check()
-    end
+    check()
   end, { type = "oneshot", timeout = ANOTHER_MS })
 end
 
@@ -398,11 +484,17 @@ local function opened(window)
   for _, other in ipairs(coming) do
     entry = other.window == window.address and other or entry
   end
+  local at = "address:" .. window.address
   if not entry then
+    -- Someone opened one more of an app that is still late: it is not to be sent off.
+    local rule = rules[session.class_of(window)]
+    if state == "done" and rule and rule.on then
+      hl.dispatch(hl.dsp.window.move({ workspace = session.id_of(hl.get_active_workspace()), follow = false, window = at }))
+      hl.dispatch(hl.dsp.focus({ window = at }))
+    end
     return
   end
-  local at = "address:" .. window.address
-  if window.workspace and entry.workspace ~= session.id_of(window.workspace) then
+  if window.workspace and entry.workspace and entry.workspace ~= session.id_of(window.workspace) then
     hl.dispatch(hl.dsp.window.move({ workspace = to_workspace(entry), follow = false, window = at }))
   end
   -- Once the floating mode has had its say (workspace-modes.lua).
@@ -411,9 +503,7 @@ local function opened(window)
     if now and entry.floating then
       put_floating(entry, now)
     end
-    if state == "opening" then
-      check()
-    end
+    check()
   end, { type = "oneshot", timeout = 2 })
 end
 
@@ -430,7 +520,7 @@ local function titled(window)
       theirs = entry
     end
   end
-  if not mine or not theirs or mine.title == window.title or mine.workspace == theirs.workspace then
+  if not mine or not theirs or mine.title == window.title or not mine.workspace or not theirs.workspace or mine.workspace == theirs.workspace then
     return
   end
   local other = hl.get_window("address:" .. theirs.window)
@@ -441,39 +531,71 @@ local function titled(window)
   end
 end
 
--- From anarchy-session: what is about to be started. `path` has a session, with the
--- number, name and icon of the app of every window.
-function M.expect(path, pid)
-  local plan = session.read(path)
-  if state ~= "opening" then
-    at_login = false
-  end
-  state, helper, coming, monitors, desks = "opening", pid, plan.window or {}, plan.monitor or {}, {}
-  for _, desk in ipairs(plan.desk or {}) do
+local function read_plan(path)
+  local lines = session.read(path)
+  plan = lines.plan and lines.plan[1] or {}
+  helper, coming, monitors, desks = tonumber(plan.helper), lines.window or {}, lines.monitor or {}, {}
+  for _, desk in ipairs(lines.desk or {}) do
     desks[desk.workspace] = desk
   end
   table.sort(coming, function(a, b) return (tonumber(a.order) or 0) < (tonumber(b.order) or 0) end)
+  return lines
+end
+
+local function take_plan()
+  local lines = read_plan(PLAN)
   session.expect(coming)
+  local gone = {}
+  for _, app in ipairs(lines.gone or {}) do
+    gone[app.launch] = true
+  end
   for _, entry in ipairs(coming) do
-    entry.state = "waiting"
+    entry.state = gone[entry.launch] and "failed" or "waiting"
   end
   for _, entry in ipairs(coming) do
     follow(entry.class)
   end
+end
+
+-- From anarchy-session: what is about to be started. The plan is a session, with the
+-- number, name and icon of the app of every window.
+function M.expect()
+  if state ~= "opening" then
+    at_login = false
+  end
+  state = "opening"
+  take_plan()
+  hl.timer(function()
+    for _, entry in ipairs(coming) do
+      entry.excused = entry.brief and entry.state == "waiting" or nil
+    end
+    check()
+  end, { type = "oneshot", timeout = BRIEF_MS })
   check()
+end
+
+-- From anarchy-session as well: what there is to ask about.
+function M.asked()
+  if state == "ask" then
+    read_plan(PLAN)
+    tell()
+  end
 end
 
 -- An app that closed, or never started.
 function M.gone(launch)
+  local file = io.open(PLAN, "a")
+  if file then
+    file:write("gone\tlaunch=" .. launch .. "\n")
+    file:close()
+  end
   for _, entry in ipairs(coming) do
     if entry.launch == tostring(launch) and entry.state == "waiting" then
       entry.state = "failed"
       follow(entry.class)
     end
   end
-  if state == "opening" then
-    check()
-  end
+  check()
 end
 
 -- Whether an app that ended never had a window.
@@ -506,11 +628,49 @@ local function choice()
   return text == "never" and "never" or text == "ask" and "ask" or "always"
 end
 
-local function start()
-  state = "opening"
+-- `fresh` is without the last session: only what starts with every one.
+-- An app can be faster than the shell. Its window stays unseen until the startup cover
+-- is over it, so nothing shows up on a bare desktop.
+local UNSEEN = "anarchy-startup-unseen"
+local unseen = false
+
+local function show_windows()
+  if unseen then
+    unseen = false
+    hl.window_rule({ name = UNSEEN, enabled = false })
+  end
+end
+
+local function is_cover(layer)
+  return layer and layer.namespace == "anarchy-background" and layer.layer == 3
+end
+
+local function hide_windows()
+  for _, layer in ipairs(hl.get_layers()) do
+    if is_cover(layer) then
+      return
+    end
+  end
+  unseen = true
+  hl.window_rule({ name = UNSEEN, match = { class = ".*" }, opacity = "0 override 0 override 0 override", no_anim = true, enabled = true })
+  -- Without a cover, as when the shell doesn't start, they show all the same.
+  hl.timer(show_windows, { type = "oneshot", timeout = COVER_MS })
+end
+
+local function start(fresh)
+  hide_windows()
+  state, coming = "opening", {}
+  os.remove(PLAN)
+  hold_keys()
   tell()
   session.reopening(true)
-  hl.exec_cmd("anarchy-session open --login; hyprctl eval 'o.session.ended()'")
+  local command = "anarchy-session open --login" .. (fresh and " --fresh" or "")
+  for _, name in ipairs(o.starts or {}) do
+    if o.starts.taken[name] then
+      command = command .. " " .. o.shell_quote(name)
+    end
+  end
+  hl.exec_cmd(command .. "; hyprctl eval 'o.session.ended()'")
 end
 
 -- The answer to whether to open the last session, from the startup cover.
@@ -518,35 +678,103 @@ function M.answer(yes)
   if state ~= "ask" then
     return
   end
-  if yes then
-    start()
-  else
-    state = "done"
-    tell()
-  end
+  state = "answered"
+  -- The key that answered would skip the wait as well, if it changed what the keys do
+  -- while it is still being handled.
+  hl.timer(function()
+    start(not yes)
+  end, { type = "oneshot", timeout = 1 })
 end
 
 -- Before the shell starts, so its startup cover knows there is something to wait for.
 function M.login()
   local last, tries = session.last()
   local chosen = choice()
+  local tiny = os.getenv("ANARCHY_TINY") == "1"
   at_login = true
-  if not last.window or chosen == "never" or os.getenv("ANARCHY_TINY") == "1" then
+  -- An app comes with a window, a command may well not. Commands start by themselves.
+  local taken = {}
+  for _, command in ipairs(o.starts or {}) do
+    taken[command] = not tiny and command:match("^[%w._-]+%.desktop$") and true or nil
+  end
+  if o.starts then
+    o.starts.taken = taken
+  end
+  if tiny then
     state = "none"
-  elseif tries >= TRIES then
+  elseif last.window and chosen ~= "never" and tries >= TRIES then
     -- Twice in a row it was not finished: whatever it is, the desktop comes first.
-    state = "given up"
-    session.reopening(false)
-  elseif chosen == "ask" then
-    state = "ask"
-  else
-    start()
+    hl.exec_cmd("sleep 5 && anarchy-session gave-up")
+    start(true)
     return
+  elseif last.window and chosen == "ask" then
+    state = "ask"
+    hold_keys()
+    hl.exec_cmd("anarchy-session ask")
+  elseif last.window and chosen == "always" or next(taken) then
+    start(chosen == "never")
+    return
+  else
+    state = "none"
   end
   tell()
 end
 
+-- The config was loaded again in the middle of it.
+local function resume()
+  local file = io.open(PROGRESS, "r")
+  local was = file and file:read("a") or ""
+  if file then
+    file:close()
+  end
+  if not was:find('"of":' .. quoted(SESSION), 1, true) then
+    was = ""
+  end
+  local late = was:find('"state":"done"', 1, true) and was:find('"late":true', 1, true)
+  if session.is_reopening() or late then
+    state, at_login = late and "done" or "opening", was:find('"login":true', 1, true) ~= nil
+    if at_login and not late then
+      hold_keys()
+      hide_windows()
+    end
+    -- Without a plan yet, anarchy-session comes with it any moment.
+    local planned = io.open(PLAN, "r")
+    if not planned then
+      return
+    end
+    planned:close()
+    if late then
+      take_plan()
+      give_up_late()
+    else
+      M.expect()
+    end
+    for _, window in ipairs(hl.get_windows()) do
+      local entry = window.mapped and entry_for(window)
+      if entry then
+        entry.state, entry.window = "open", window.address
+        if entry.address then
+          session.claim(window, entry)
+        end
+        follow(entry.class)
+      end
+    end
+    check()
+  elseif was:find('"state":"ask"', 1, true) and #hl.get_windows() == 0 then
+    state, at_login = "ask", true
+    hold_keys()
+    M.asked()
+  elseif was ~= "" then
+    free_keys()
+  end
+end
+
 function M.set_up()
+  hl.on("layer.opened", function(layer)
+    if unseen and is_cover(layer) then
+      hl.timer(show_windows, { type = "oneshot", timeout = 200 })
+    end
+  end)
   hl.on("window.open_early", function(window)
     if #coming > 0 and window then
       local entry = entry_for(window)
@@ -565,11 +793,12 @@ function M.set_up()
         if state == "opening" then
           entry.state = "waiting"
           follow(entry.class)
-          check()
         end
+        check()
       end
     end
   end)
+  resume()
 end
 
 return M

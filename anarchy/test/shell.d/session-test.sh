@@ -50,8 +50,7 @@ SH
 cat >"$test_tmp/bin/hyprctl" <<'SH'
 #!/bin/bash
 case $2 in
-o.session.expect*) pid=${2##*, }; echo "${pid%)}" >"$TEST_TMP/helper" ;;
-o.session.gone*) sleep 0.5; kill -USR1 "$(<"$TEST_TMP/helper")" ;;
+o.session.gone*) sleep 0.5; kill -USR1 "$(sed -nE 's/^plan.*helper=([0-9]+).*/\1/p' "$XDG_RUNTIME_DIR/anarchy-session-plan")" ;;
 esac
 echo ok
 SH

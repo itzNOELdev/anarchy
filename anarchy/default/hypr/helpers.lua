@@ -264,8 +264,21 @@ function o.exec_on_start(command)
   end)
 end
 
+-- An app that starts with every session comes up along with the ones of the last
+-- (reopen.lua), which then takes its command from here.
+o.starts = {}
+
 function o.launch_on_start(command)
-  o.exec_on_start(o.launch(command))
+  if os.getenv("ANARCHY_TINY") == "1" then
+    o.exec_on_start(o.launch(command))
+    return
+  end
+  table.insert(o.starts, command)
+  hl.on("hyprland.start", function()
+    if not o.starts.taken or not o.starts.taken[command] then
+      hl.exec_cmd(o.launch(command))
+    end
+  end)
 end
 
 function o.launch_webapp(url)
