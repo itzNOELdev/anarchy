@@ -553,6 +553,7 @@ Item {
             }
 
             Text {
+              textFormat: Text.PlainText
               id: glyph
               visible: !card.isNew
               anchors.left: number.right
@@ -646,6 +647,7 @@ Item {
         }
 
         Text {
+          textFormat: Text.PlainText
           anchors.centerIn: parent
           visible: field.text === ""
           text: Commons.I18n.t("overview.find")
@@ -655,6 +657,7 @@ Item {
         }
 
         Text {
+          textFormat: Text.PlainText
           id: count
           anchors.right: parent.right
           anchors.rightMargin: Style.space(12)
