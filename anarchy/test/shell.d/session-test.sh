@@ -255,7 +255,7 @@ pass "a session is picked for login"
 mkdir -p "$test_tmp/agents/one" "$test_tmp/agents/two" "$test_tmp/chats/one"
 printf '#!/bin/bash\nsleep 30\n' >"$test_tmp/agents/wise"
 chmod +x "$test_tmp/agents/wise"
-HOME="$test_tmp/home" ANARCHY_PATH="$ROOT" XDG_CONFIG_HOME="$test_tmp/none" PYTHONDONTWRITEBYTECODE=1 python3 - "$ROOT/bin/anarchy-session" "$test_tmp" <<'PY' || fail "an agent's chat is told by what it wrote"
+XDG_RUNTIME_DIR="$test_tmp/said" HOME="$test_tmp/home" ANARCHY_PATH="$ROOT" XDG_CONFIG_HOME="$test_tmp/none" PYTHONDONTWRITEBYTECODE=1 python3 - "$ROOT/bin/anarchy-session" "$test_tmp" <<'PY' || fail "an agent's chat is told by what it wrote"
 import importlib.machinery, importlib.util, json, os, sqlite3, subprocess, sys, time
 
 loader = importlib.machinery.SourceFileLoader("session", sys.argv[1])
@@ -308,6 +308,24 @@ try:
     running.append(start("one"))
     time.sleep(0.2)
     is_told("two in a folder", files, running[0].pid, "")
+
+    # Unless the agent says it itself (default/agents/pi).
+    session.extras["agents"]["wise"] = {"chats": files}
+    said = f"{session.RUNTIME}/anarchy-agent-chats"
+    os.makedirs(said)
+    for process, chat in ((running[0], "mine"), (running[2], "next")):
+        with open(f"{said}/{process.pid}", "w") as f:
+            f.write(chat)
+    for process, chat in ((running[0], "mine"), (running[2], "next")):
+        assert session.conversation("wise", process.pid, ["wise"]) == chat, "two in a folder have each other's chat"
+    with open(f"{said}/{running[0].pid}", "w") as f:
+        f.write("unsaid")
+    assert session.conversation("wise", running[0].pid, ["wise"]) == "", "a chat with nothing in it can't be opened"
+    with open(f"{said}/{running[0].pid}", "w") as f:
+        f.write("--mine")
+    os.utime(f"{said}/{running[2].pid}", (1, 1))
+    for process in (running[0], running[2]):
+        assert session.said_chat("wise", process.pid) is None, "what is no chat, or an earlier process said, counts"
 finally:
     for process in running:
         process.kill()

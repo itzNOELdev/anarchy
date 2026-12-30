@@ -350,7 +350,27 @@ def related(pid: int, other: int) -> bool:
     return pid in above(other) or other in above(pid)
 
 
+def said_chat(agent: str, pid: int) -> str | None:
+    """What an agent says itself, by the add-on Anarchy gives it (default/agents): a file
+    by the number of its process. None if it says nothing."""
+    for one in (pid, *children(pid)):
+        path = f"{RUNTIME}/anarchy-agent-chats/{one}"
+        try:
+            chat = read_plain(path).decode().strip()
+            # The number can have been another's before.
+            if os.stat(path).st_mtime < started_at(one) - 1 or not re.fullmatch(CHAT, chat):
+                continue
+        except (OSError, ValueError):
+            continue
+        # It has a number before anything is said, and can't be opened again until then.
+        return chat if glob.glob(os.path.expanduser(str(extras["agents"][agent].get("chats"))).replace("ID", chat)) else ""
+    return None
+
+
 def conversation(agent: str, pid: int, argv: list[str]) -> str:
+    said_by_itself = said_chat(agent, pid)
+    if said_by_itself is not None:
+        return said_by_itself
     pattern = str(extras["agents"][agent].get("file") or "").replace("UUID", UUID)
     if agent == "claude":
         home = next((e[18:] for e in proc(pid, "environ").split("\0") if e.startswith("CLAUDE_CONFIG_DIR=")), "") or f"{HOME}/.claude"
