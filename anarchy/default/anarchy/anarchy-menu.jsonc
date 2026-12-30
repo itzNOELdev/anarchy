@@ -43,6 +43,7 @@
   "system.lock": {"icon":"","label":"Lock","searchTerms":["screen"],"action":"anarchy-system-lock"},
   "system.suspend": {"icon":"󰤄","label":"Suspend","searchTerms":["sleep"],"when":"! anarchy-toggle-enabled suspend-off && ! anarchy-sleep-disabled","action":"anarchy-system suspend"},
   "system.logout": {"icon":"󰍃","label":"Logout","action":"anarchy-system logout"},
+  "system.logoutFresh": {"icon":"󰍃","label":"Logout and Start Fresh","searchTerms":["session","clean","empty"],"description":"The next login opens nothing from this session. The one after it does again","action":"anarchy-session fresh on && anarchy-system logout"},
   "system.reboot": {"icon":"","label":"Reboot","searchTerms":["restart"],"alt":"system.firmware","ctrl":"system.tiny","action":"anarchy-system reboot"},
   // Stand in for Reboot while Alt or Ctrl is held.
   "system.firmware": {"icon":"󰘚","label":"Reboot to BIOS","description":"Restart into the UEFI firmware setup","when":"[[ -d /sys/firmware/efi ]]","action":"anarchy-system firmware"},
