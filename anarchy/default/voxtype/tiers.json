@@ -1,5 +1,29 @@
 {
+  "tiny": {
+    "name": "Moonshine Tiny",
+    "file": "moonshine-tiny-Q8_0.gguf",
+    "url": "https://models.voxtype.io/gguf/moonshine-tiny-q8_0-gguf/moonshine-tiny-Q8_0.gguf",
+    "sha256": "8401eaf94ccb8d83f140079ac71ab1a73d9d1876689313382b18e5fc41995beb",
+    "bytes": 29487392,
+    "memory": 150000000,
+    "languages": ["en"],
+    "engine": "gguf",
+    "settings": { "architecture": "moonshine", "language": "en", "gguf_backend": "cpu" },
+    "voxtype": "2.0.0"
+  },
   "light": {
+    "name": "Moonshine Base",
+    "file": "moonshine-base-Q8_0.gguf",
+    "url": "https://models.voxtype.io/gguf/moonshine-base-q8_0-gguf/moonshine-base-Q8_0.gguf",
+    "sha256": "7e69e4b1d8ca1dfae4bf10c5b2e43400f4e485943d3fc8dc4adb10c750c32871",
+    "bytes": 66202848,
+    "memory": 250000000,
+    "languages": ["en"],
+    "engine": "gguf",
+    "settings": { "architecture": "moonshine", "language": "en", "gguf_backend": "cpu" },
+    "voxtype": "2.0.0"
+  },
+  "medium": {
     "name": "Parakeet 110M",
     "file": "parakeet-tdt_ctc-110m-Q8_0.gguf",
     "url": "https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf/resolve/1c3f0d5378fdd358905cc410a93ed9e64f52d170/parakeet-tdt_ctc-110m-Q8_0.gguf",
@@ -7,9 +31,9 @@
     "bytes": 135373280,
     "memory": 300000000,
     "languages": ["en"],
-    "binary": "/usr/lib/voxtype/voxtype-avx2",
     "engine": "gguf",
-    "settings": { "architecture": "parakeet", "language": "en", "gguf_backend": "cpu" }
+    "settings": { "architecture": "parakeet", "language": "en", "gguf_backend": "cpu" },
+    "voxtype": "2.0.0"
   },
   "high": {
     "name": "Parakeet Ultra",
@@ -19,7 +43,6 @@
     "bytes": 486280096,
     "memory": 1000000000,
     "languages": ["bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "uk"],
-    "binary": "/usr/lib/voxtype/voxtype-vulkan",
     "engine": "parakeet",
     "settings": {}
   },
@@ -31,7 +54,6 @@
     "bytes": 2352361856,
     "memory": 4800000000,
     "languages": ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"],
-    "binary": "/usr/lib/voxtype/voxtype-vulkan",
     "engine": "cohere",
     "settings": { "language": "system" },
     "voxtype": "1.4.2"

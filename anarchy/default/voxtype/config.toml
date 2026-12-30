@@ -7,7 +7,7 @@
 # ~/.config/voxtype/config.toml still takes precedence if present.
 # All settings can be overridden via CLI flags
 
-# Anarchy's Light model, from the image. anarchy-dictation-daemon puts High or Max
+# Anarchy's Medium model, from the image. anarchy-dictation-daemon puts another one
 # (default/voxtype/tiers.json) in its place when one is chosen.
 engine = "gguf"
 

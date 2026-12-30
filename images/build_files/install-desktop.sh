@@ -136,10 +136,10 @@ install -Dm644 "$SRC/default/plymouth/logo.png" /usr/share/pixmaps/anarchy.png
 # anarchy-software's installed-(image) status. Packages are installed by now.
 bash "$(dirname "$0")/generate-image-software.sh"
 
-# Dictation's Light model, so it works before anything is downloaded. Its credit
+# Dictation's Medium model, so it works before anything is downloaded. Its credit
 # is in the manual's dictation chapter.
-light=$(jq -c .light "$SRC/default/voxtype/tiers.json")
-light_file=/usr/share/voxtype/models/$(jq -r .file <<<"$light")
-mkdir -p "${light_file%/*}"
-curl -fsSL --retry 3 --proto =https --proto-redir =https -o "$light_file" "$(jq -r .url <<<"$light")"
-echo "$(jq -r .sha256 <<<"$light")  $light_file" | sha256sum -c -
+medium=$(jq -c .medium "$SRC/default/voxtype/tiers.json")
+medium_file=/usr/share/voxtype/models/$(jq -r .file <<<"$medium")
+mkdir -p "${medium_file%/*}"
+curl -fsSL --retry 3 --proto =https --proto-redir =https -o "$medium_file" "$(jq -r .url <<<"$medium")"
+echo "$(jq -r .sha256 <<<"$medium")  $medium_file" | sha256sum -c -

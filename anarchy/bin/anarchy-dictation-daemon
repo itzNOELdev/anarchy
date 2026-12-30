@@ -23,17 +23,16 @@ tier=$(anarchy-dictation-model)
 
 # A model picked in Voxtype's own menu is in the personal config already.
 if [[ $tier == "custom" ]]; then
-  exec /usr/lib/voxtype/voxtype-vulkan -q -c "$base" "${work[@]}"
+  exec voxtype -q -c "$base" "${work[@]}"
 fi
 
 # Without its file, the model in the image has to do.
 if ! model=$(anarchy-dictation-model --path "$tier"); then
-  tier=light
-  model=$(anarchy-dictation-model --path light) || exit 1
+  tier=medium
+  model=$(anarchy-dictation-model --path medium) || exit 1
 fi
 
 tiers="$ANARCHY_PATH/default/voxtype/tiers.json"
-binary=$(jq -r --arg tier "$tier" '.[$tier].binary' "$tiers")
 engine=$(jq -r --arg tier "$tier" '.[$tier].engine' "$tiers")
 locale=${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}
 # "auto" is the graphics card, or the processor where there is none to use.
@@ -59,4 +58,4 @@ mkdir -p "${config%/*}"
   ' "$tiers"
 } >"$config"
 
-exec "$binary" -q -c "$config" "${work[@]}"
+exec voxtype -q -c "$config" "${work[@]}"

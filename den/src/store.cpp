@@ -1978,7 +1978,7 @@ QString Store::act(const QString &action, const QVariantList &args) {
     if (action.startsWith("agent.") || action.startsWith("camera."))
         return actAgents(action, args);
     if (action == "dictation.cancel" || action == "dictation.remove") {
-        if (a0 != "high" && a0 != "max")
+        if (!QStringList{"tiny", "light", "high", "max"}.contains(a0))
             return tr("Unknown model %1").arg(a0);
         return runOk("anarchy-dictation-model", {action == "dictation.cancel" ? "--cancel" : "--remove", a0}, 20000);
     }

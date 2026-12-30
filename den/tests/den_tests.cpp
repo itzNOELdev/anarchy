@@ -409,14 +409,14 @@ private slots:
             launched << args.join(' ');
             return true;
         });
-        sys.answer("anarchy-dictation-model --path light", "/usr/share/voxtype/models/light.gguf\n");
+        sys.answer("anarchy-dictation-model --path medium", "/usr/share/voxtype/models/medium.gguf\n");
         sys.answer("anarchy-dictation-model --path high", "", 1);
-        QCOMPARE(store.write("dictation.model", "light"), QString());
-        QVERIFY(sys.calls.contains("anarchy-dictation-model light"));
+        QCOMPARE(store.write("dictation.model", "medium"), QString());
+        QVERIFY(sys.calls.contains("anarchy-dictation-model medium"));
         QVERIFY(launched.isEmpty());
         QCOMPARE(store.write("dictation.model", "high"), QString());
         QCOMPARE(launched, QStringList{"high"});
-        QVERIFY(!store.act("dictation.remove", {"light"}).isEmpty());
+        QVERIFY(!store.act("dictation.remove", {"medium"}).isEmpty());
     }
 
     void jillVoiceAndScreenSettings() {

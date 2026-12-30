@@ -16,9 +16,11 @@ SettingsPage {
 
     readonly property var models: backend.lists.dictation || []
     readonly property string current: backend.values["dictation.model"] || ""
-    readonly property var names: ({ light: qsTr("Light"), high: qsTr("High"), max: qsTr("Max"), custom: qsTr("Your own model") })
+    readonly property var names: ({ tiny: qsTr("Tiny"), light: qsTr("Light"), medium: qsTr("Medium"), high: qsTr("High"), max: qsTr("Max"), custom: qsTr("Your own model") })
     readonly property var languages: ({
+        tiny: qsTr("English"),
         light: qsTr("English"),
+        medium: qsTr("English"),
         high: qsTr("25 European languages, whichever you speak"),
         max: qsTr("14 languages, with Arabic, Chinese, Japanese and Korean")
     })
@@ -48,7 +50,7 @@ SettingsPage {
                 readonly property int percent: Math.floor(100 * modelData.downloaded / modelData.bytes)
                 label: page.names[tier]
                 sublabel: modelData.needsVoxtype ? qsTr("Needs Voxtype %1, which comes with a system update").arg(modelData.needsVoxtype)
-                        : page.languages[tier] + "\n" + (tier === "light" ? qsTr("Included") : page.size(modelData.bytes))
+                        : page.languages[tier] + "\n" + (modelData.included ? qsTr("Included") : page.size(modelData.bytes))
                           + " · " + qsTr("%1 of memory").arg(page.size(modelData.memory))
                 dimmed: !!modelData.needsVoxtype
                 busy: backend.busy.indexOf("dictation.model") >= 0 && !inUse && modelData.installed
@@ -81,7 +83,7 @@ SettingsPage {
                     onClicked: backend.act("dictation.cancel", [modelRow.tier], ["dictation"])
                 }
                 DenButton {
-                    visible: !modelRow.modelData.downloading && modelRow.tier !== "light"
+                    visible: !modelRow.modelData.downloading && !modelRow.modelData.included
                              && (modelRow.modelData.installed || modelRow.modelData.downloaded > 0)
                     text: qsTr("Remove")
                     onClicked: { ask.target = modelRow.tier; ask.open() }
@@ -89,7 +91,7 @@ SettingsPage {
                 DenButton {
                     visible: !modelRow.modelData.downloading && !modelRow.modelData.needsVoxtype
                     text: modelRow.inUse ? qsTr("In Use")
-                        : modelRow.modelData.installed || modelRow.tier === "light" ? qsTr("Use")
+                        : modelRow.modelData.installed || modelRow.modelData.included ? qsTr("Use")
                         : modelRow.modelData.downloaded > 0 ? qsTr("Resume") : qsTr("Download")
                     selected: modelRow.inUse
                     enabled: !modelRow.inUse
@@ -111,7 +113,7 @@ SettingsPage {
         ChoiceRow {
             setting: "dictation.device"
             label: qsTr("Run on")
-            sublabel: page.current === "light" ? qsTr("Light always runs on the processor")
+            sublabel: page.models.some(m => m.tier === page.current && m.cpuOnly) ? qsTr("%1 always runs on the processor").arg(page.names[page.current])
                     : value === "gpu" ? qsTr("Uses video memory while you dictate")
                     : qsTr("A graphics card can be faster, most of all for Max")
             options: [
@@ -145,7 +147,7 @@ SettingsPage {
         onAccepted: backend.act("dictation.remove", [target], ["dictation"])
         Text {
             Layout.fillWidth: true
-            text: ask.target === page.current ? qsTr("Dictation goes back to Light. You can download this model again.")
+            text: ask.target === page.current ? qsTr("Dictation goes back to Medium. You can download this model again.")
                                               : qsTr("You can download it again.")
             horizontalAlignment: Text.AlignLeft
             color: ui.muted

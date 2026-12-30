@@ -74,7 +74,7 @@ void Store::buildSystem() {
     {
         Setting s;
         s.id = "dictation.model"; s.pane = "dictation"; s.type = "choice"; s.label = "Dictation model";
-        s.choices = asVariants({"light", "high", "max"});
+        s.choices = asVariants({"tiny", "light", "medium", "high", "max"});
         s.read = [this] { return QVariant(output("anarchy-dictation-model", {})); };
         // One that isn't here yet is downloaded first, which outlives us.
         s.write = [this](const QVariant &v) {

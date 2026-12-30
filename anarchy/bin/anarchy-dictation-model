@@ -1,13 +1,13 @@
 #!/bin/bash
 
 # anarchy:summary=Show or choose how accurate dictation is, downloading the model if needed
-# anarchy:args=[light|high|max] | --cancel <high|max> | --remove <high|max>
+# anarchy:args=[tiny|light|medium|high|max] | --cancel <model> | --remove <model>
 # anarchy:examples=anarchy dictation model | anarchy dictation model high
 
 set -eo pipefail
 
 usage() {
-  echo "Usage: anarchy dictation model [light|high|max] | --cancel <high|max> | --remove <high|max>" >&2
+  echo "Usage: anarchy dictation model [tiny|light|medium|high|max] | --cancel <model> | --remove <model>" >&2
   exit 1
 }
 
@@ -21,7 +21,12 @@ field() {
 }
 
 known() {
-  [[ $1 == "light" || $1 == "high" || $1 == "max" ]]
+  jq -e --arg tier "$1" 'has($tier)' "$tiers" >/dev/null
+}
+
+# The one dictation starts on, which the image carries.
+included() {
+  [[ $1 == "medium" ]]
 }
 
 current() {
@@ -30,7 +35,7 @@ current() {
   if known "$tier" || [[ $tier == "custom" ]]; then
     echo "$tier"
   else
-    echo light
+    echo medium
   fi
 }
 
@@ -74,13 +79,14 @@ missing_voxtype() {
 # What Settings shows.
 list() {
   local tier installed busy
-  for tier in light high max; do
-    installed=false busy=false
+  for tier in $(jq -r 'keys_unsorted[]' "$tiers"); do
+    installed=false busy=false included=false
+    if included "$tier"; then included=true; fi
     if path_of "$tier" >/dev/null; then installed=true; fi
     if downloading "$tier"; then busy=true; fi
     jq -c --arg tier "$tier" --arg current "$(current)" --arg needs "$(missing_voxtype "$tier")" --argjson installed "$installed" \
-      --argjson busy "$busy" --argjson downloaded "$(stat -c %s "$models/.$(field "$tier" file).part" 2>/dev/null || echo 0)" \
-      '.[$tier] | { tier: $tier, name, bytes, memory, languages, installed: $installed, downloading: $busy, downloaded: $downloaded, selected: ($tier == $current), needsVoxtype: $needs }' "$tiers"
+      --argjson busy "$busy" --argjson included "$included" --argjson downloaded "$(stat -c %s "$models/.$(field "$tier" file).part" 2>/dev/null || echo 0)" \
+      '.[$tier] | { tier: $tier, name, bytes, memory, languages, cpuOnly: (.settings.gguf_backend == "cpu"), included: $included, installed: $installed, downloading: $busy, downloaded: $downloaded, selected: ($tier == $current), needsVoxtype: $needs }' "$tiers"
   done | jq -sc .
 }
 
@@ -154,15 +160,15 @@ case "${1:-}" in
     path_of "$2"
     ;;
   --cancel)
-    [[ ${2:-} == "high" || ${2:-} == "max" ]] || usage
+    if included "${2:-}" || ! known "${2:-}"; then usage; fi
     if downloading "$2"; then
       kill "$(<"$models/.$(field "$2" file).lock")"
     fi
     ;;
   --remove)
-    [[ ${2:-} == "high" || ${2:-} == "max" ]] || usage
+    if included "${2:-}" || ! known "${2:-}"; then usage; fi
     if [[ $(current) == "$2" ]]; then
-      choose light
+      choose medium
     fi
     file=$(field "$2" file)
     rm -f "$models/$file" "$models/.$file.part" "$models/.$file.lock"

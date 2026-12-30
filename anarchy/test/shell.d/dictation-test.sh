@@ -12,7 +12,7 @@ export PATH="$test_tmp/bin:$ROOT/bin:$PATH"
 
 cat >"$test_tmp/bin/voxtype" <<'SH'
 #!/bin/bash
-if [[ $1 == "--version" ]]; then echo "voxtype ${VOXTYPE_VERSION:-1.4.3}"; exit 0; fi
+if [[ $1 == "--version" ]]; then echo "voxtype ${VOXTYPE_VERSION:-2.0.0}"; exit 0; fi
 printf 'voxtype %s\n' "$*" >>"$DICTATION_LOG"
 if [[ $1 == "status" ]]; then
   if [[ -e $DICTATION_LOG.started ]]; then echo idle; else echo "${VOXTYPE_STATUS:-idle}"; fi
@@ -70,18 +70,16 @@ pass "dictation turns off completely and comes back"
 fixture="$test_tmp/anarchy"
 mkdir -p "$fixture/default/voxtype"
 sum=$(printf model | sha256sum | cut -d' ' -f1)
-printf '#!/bin/bash\nprintf "%%s\\n" "$*" >"$DICTATION_LOG"\n' >"$test_tmp/daemon"
-chmod +x "$test_tmp/daemon"
-jq --arg sum "$sum" --arg daemon "$test_tmp/daemon" 'map_values(.sha256 = $sum | .bytes = 5 | .binary = $daemon | .file = "test-" + .file)' \
+jq --arg sum "$sum" 'map_values(.sha256 = $sum | .bytes = 5 | .file = "test-" + .file)' \
   "$ROOT/default/voxtype/tiers.json" >"$fixture/default/voxtype/tiers.json"
 export ANARCHY_PATH="$fixture"
 models="$XDG_DATA_HOME/voxtype/models"
 
-[[ $(anarchy-dictation-model) == "light" ]] || fail "dictation starts on the Light model"
+[[ $(anarchy-dictation-model) == "medium" ]] || fail "dictation starts on the Medium model"
 if DOWNLOAD=mod DOWNLOAD_EXIT=56 anarchy-dictation-model high 2>/dev/null; then fail "an interrupted download fails"; fi
-[[ $(anarchy-dictation-model) == "light" && -n $(find "$models" -name '*.part') ]] || fail "an interrupted download keeps the model in use and what arrived"
+[[ $(anarchy-dictation-model) == "medium" && -n $(find "$models" -name '*.part') ]] || fail "an interrupted download keeps the model in use and what arrived"
 if DOWNLOAD=wrong anarchy-dictation-model high 2>/dev/null; then fail "a damaged download fails"; fi
-[[ $(anarchy-dictation-model) == "light" && -z $(find "$models" -name '*.gguf' -o -name '*.part') ]] || fail "a damaged download is deleted and never used"
+[[ $(anarchy-dictation-model) == "medium" && -z $(find "$models" -name '*.gguf' -o -name '*.part') ]] || fail "a damaged download is deleted and never used"
 DOWNLOAD=model calls anarchy-dictation-model high 2>/dev/null
 [[ $(anarchy-dictation-model) == "high" ]] && grep -qx "systemctl --user try-restart voxtype.service" "$DICTATION_LOG" || fail "a finished download is put to use"
 if VOXTYPE_VERSION=1.4.1 DOWNLOAD=model anarchy-dictation-model max 2>/dev/null; then fail "Max is refused on a Voxtype that can't run it"; fi
@@ -96,8 +94,8 @@ config="$XDG_RUNTIME_DIR/voxtype/config.toml"
 read_config() {
   python3 -c 'import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb")); e = c[c["engine"]]; print(c["engine"], e["model"].split("/")[-1], e.get("language", "-"), c["audio"]["max_duration_secs"])' "$config"
 }
-anarchy-dictation-daemon
-[[ $(<"$DICTATION_LOG") == "-q -c $config daemon" ]] || fail "the daemon runs on the config made for it" "$(<"$DICTATION_LOG")"
+calls anarchy-dictation-daemon
+[[ $(<"$DICTATION_LOG") == "voxtype -q -c $config daemon" ]] || fail "the daemon runs on the config made for it" "$(<"$DICTATION_LOG")"
 [[ $(read_config) == "parakeet test-parakeet-ultra-Q4_K_M.gguf - 300" ]] || fail "the chosen model replaces the config's and the rest stays" "$(read_config)"
 backend_used() {
   anarchy-dictation-daemon
@@ -106,9 +104,9 @@ backend_used() {
 [[ $(backend_used) == "cpu" ]] || fail "dictation runs on the processor until told otherwise"
 calls anarchy-dictation-device gpu
 grep -qx "systemctl --user try-restart voxtype.service" "$DICTATION_LOG" && [[ $(backend_used) == "auto" ]] || fail "a chosen graphics card is used"
-printf model >"$models/$(jq -r .light.file "$fixture/default/voxtype/tiers.json")"
-anarchy-dictation-model light
-[[ $(backend_used) == "cpu" ]] || fail "Light, which has no graphics card support, stays on the processor"
+printf model >"$models/$(jq -r .medium.file "$fixture/default/voxtype/tiers.json")"
+anarchy-dictation-model medium
+[[ $(backend_used) == "cpu" ]] || fail "Medium, which has no graphics card support, stays on the processor"
 DOWNLOAD=model anarchy-dictation-model max 2>/dev/null
 LC_ALL=de_DE.UTF-8 anarchy-dictation-daemon
 [[ $(read_config) == "cohere test-cohere-transcribe-2.0-Q8_0.gguf de 300" ]] || fail "Max starts on the system's language" "$(read_config)"
@@ -116,10 +114,11 @@ LC_ALL=hi_IN.UTF-8 anarchy-dictation-daemon
 [[ $(read_config) == *" en 300" ]] || fail "Max starts on English for a language it lacks" "$(read_config)"
 rm "$models/test-cohere-transcribe-2.0-Q8_0.gguf"
 anarchy-dictation-daemon
-[[ $(read_config) == "gguf test-parakeet-tdt_ctc-110m-Q8_0.gguf en 300" ]] || fail "a model whose file is gone gives way to Light" "$(read_config)"
+[[ $(read_config) == "gguf test-parakeet-tdt_ctc-110m-Q8_0.gguf en 300" ]] || fail "a model whose file is gone gives way to Medium" "$(read_config)"
 anarchy-dictation-model --remove high
 anarchy-dictation-model --remove max
-[[ $(anarchy-dictation-model) == "light" && -z $(find "$models" -name '*ultra*' -o -name '*cohere*') ]] || fail "removing the model in use goes back to Light"
+if anarchy-dictation-model --remove medium 2>/dev/null; then fail "the included model is not removed"; fi
+[[ $(anarchy-dictation-model) == "medium" && -z $(find "$models" -name '*ultra*' -o -name '*cohere*') ]] || fail "removing the model in use goes back to Medium"
 export ANARCHY_PATH="$ROOT"
 pass "the daemon runs the chosen model on top of the config that applies"
 

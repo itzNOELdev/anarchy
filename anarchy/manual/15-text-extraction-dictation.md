@@ -22,13 +22,15 @@ How well it hears you depends on the model. Pick one in Settings, under _Dictati
 
 | Model | Good for | Languages | Download | Memory while you dictate |
 | ----- | -------- | --------- | -------- | ------------------------ |
-| Light | Any computer; the one you start with | English | Included | 0.3 GB |
-| High | Fewer mistakes, and other European languages | 25 European ones | 486 MB | 1 GB |
+| Tiny | Short notes, on the least memory | English | 29 MB | 0.15 GB |
+| Light | Fewer mistakes than Tiny | English | 66 MB | 0.25 GB |
+| Medium | Any computer; the one you start with, and the best of the first three | English | Included | 0.3 GB |
+| High | Even fewer mistakes, and other European languages | 25 European ones | 486 MB | 1 GB |
 | Max | The fewest mistakes | 14, among them Arabic, Chinese, Japanese and Korean | 2.4 GB | 5 GB |
 
 High and Max notice which language you speak. The memory is given back shortly after you stop talking. `anarchy dictation model --remove high` deletes a downloaded model.
 
-High and Max can also run on your graphics card, with _Run on_ on the same page or `anarchy dictation device gpu`. That helps Max most, and takes video memory while you dictate. Without a graphics card to use, they stay on the processor, as Light always does.
+High and Max can also run on your graphics card, with _Run on_ on the same page or `anarchy dictation device gpu`. That helps Max most, and takes video memory while you dictate. Without a graphics card to use, they stay on the processor, as the other three always do.
 
 Voxtype can run many more models, for Hindi among others, and has settings of its own. _Advanced_ on the same Settings page opens them, or run `anarchy voxtype config`.
 
@@ -41,4 +43,4 @@ A few things to know about the keys:
 
 For your own hotkeys and scripts, use `anarchy dictation start`, `anarchy dictation stop`, and `anarchy dictation toggle`.
 
-The Light model is [Parakeet TDT-CTC 110M](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m) by NVIDIA and Suno, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in the smaller form [handy-computer](https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf) made of it.
+Tiny and Light are [Moonshine](https://github.com/moonshine-ai/moonshine) Tiny and Base by Useful Sensors, under the [MIT license](https://huggingface.co/handy-computer/moonshine-tiny-gguf/blob/main/LICENSE). Medium is [Parakeet TDT-CTC 110M](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m) by NVIDIA and Suno, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in the smaller form [handy-computer](https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf) made of it.

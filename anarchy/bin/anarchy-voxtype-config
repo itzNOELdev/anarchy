@@ -10,7 +10,6 @@ fi
 
 # Voxtype can't write Anarchy's config in /etc, so it edits a personal copy.
 # Anarchy's later defaults don't reach a copy, so one left as it was goes again.
-voxtype=/usr/lib/voxtype/voxtype-vulkan
 config="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
 if [[ ! -e $config ]]; then
   mkdir -p "${config%/*}"
@@ -19,12 +18,12 @@ fi
 
 chosen_model() {
   local engine
-  engine=$("$voxtype" -c "$config" config get engine)
-  echo "$engine $("$voxtype" -c "$config" config get "$engine.model" 2>/dev/null)"
+  engine=$(voxtype -c "$config" config get engine)
+  echo "$engine $(voxtype -c "$config" config get "$engine.model" 2>/dev/null)"
 }
 
 before=$(chosen_model)
-"$voxtype" configure
+voxtype configure
 after=$(chosen_model)
 
 if cmp -s /etc/voxtype/config.toml "$config"; then
