@@ -30,8 +30,8 @@ local LEAVING_MS = 10000
 local INSIDE = DIR .. "inside"
 local LOOK_MS, LOOK_AGAIN_MS = 5000, 60000
 -- What it finds out about a window.
-local INSIDES = { "folder", "program", "agent", "conversation", "account", "tabs", "files", "command" }
--- There while whole commands are kept (anarchy session commands).
+local INSIDES = { "folder", "program", "agent", "conversation", "account", "tabs", "files", "command", "dared" }
+-- There while whole commands are kept, and which (anarchy session commands).
 local REPLAY = paths.config_home .. "/anarchy/defaults/session-commands"
 
 local session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
@@ -385,12 +385,18 @@ local function fields_for(window, order)
     for _, key in ipairs(INSIDES) do
       fields[key] = before[key]
     end
-    if before.command or (before.tabs or ""):find('"command"', 1, true) then
+    local tabs = before.tabs or ""
+    if before.command or before.dared or tabs:find('"command"', 1, true) or tabs:find('"dared"', 1, true) then
       local kept = io.open(REPLAY, "r")
+      local level = kept and (kept:read("l") or "on")
       if kept then
         kept:close()
-      else
-        fields.command, fields.tabs = nil, nil
+      end
+      if not kept then
+        fields.command, fields.dared, fields.tabs = nil, nil, nil
+      elseif level ~= "daredevil" then
+        fields.dared = nil
+        fields.tabs = not tabs:find('"dared"', 1, true) and before.tabs or nil
       end
     end
   end

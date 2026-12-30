@@ -7,7 +7,7 @@
 # anarchy:subcommand=remove <name> — Remove a saved session
 # anarchy:subcommand=pick [name | --last] — Which session opens at login: a saved one, or the last
 # anarchy:subcommand=fresh [on|off] — Open nothing at the next login, that one time only
-# anarchy:subcommand=commands [on|off] — Whether a command left running in a terminal is run again, which can do harm
+# anarchy:subcommand=commands [on|daredevil|off] — Whether a command left running in a terminal is run again, which can do harm: on leaves out the ones known to be dangerous, daredevil does not
 # anarchy:subcommand=forget — Forget the last few sessions
 # anarchy:subcommand=login [always|ask|never] — Whether apps reopen when you log in
 # anarchy:subcommand=app <app> [open|quiet|never] — Whether an app reopens: with the rest, without being waited for, or never
@@ -66,6 +66,13 @@ CHOICES = ("always", "ask", "never")
 HOWS = ("open", "quiet", "never")
 # There while whole commands are kept and run again, which is for the user to turn on.
 REPLAY = f"{CHOICE}-commands"
+DARING = "daredevil"
+# When a daredevil last logged in, and how soon a session can't have been meant to end.
+DARED = f"{DIR}/dared"
+TOO_SOON_S = 120
+# What ends the session would end every one after it too, so nobody has these back.
+ENDS = {"poweroff", "reboot", "soft-reboot", "shutdown", "halt", "kexec", "logout", "hibernate", "suspend", "terminate-session", "terminate-user", "kill-session", "kill-user"}
+ENDING = {("hyprctl", "exit"), ("systemctl", "exit"), ("systemctl", "isolate"), ("uwsm", "stop"), ("init", "0"), ("init", "6")}
 # What apps can have back beyond being opened. An app that isn't in it still opens.
 EXTRAS = f"{os.environ.get('ANARCHY_PATH', '')}/default/anarchy/session-extras.json"
 OWN_EXTRAS = f"{CONFIG}/anarchy/session-extras.json"
@@ -408,23 +415,42 @@ def conversation(agent: str, pid: int, argv: list[str]) -> str:
     return ""
 
 
+def level() -> str:
+    """Whether commands are run again: off, on, or even the dangerous ones."""
+    if not os.path.isfile(REPLAY):
+        return "off"
+    return DARING if first_line(REPLAY).strip() == DARING else "on"
+
+
 def replays() -> bool:
-    return os.path.isfile(REPLAY)
+    return level() != "off"
 
 
 def is_once(name: str) -> bool:
     return bool(extras["once"].get(name)) or name.startswith("mkfs")
 
 
+def words_of(argv: list[str]) -> set[str]:
+    """Those of a script given in one word as well."""
+    return {os.path.basename(word) for word in re.split(r"""[\s\0;&|()`$"'=<>]+""", "\0".join(argv))}
+
+
+def may_dare(argv: list[str]) -> bool:
+    """Whether a command can be kept at all, and doesn't end the session."""
+    text = "\0".join(argv)
+    if not argv or not argv[0] or len(argv) > 256 or len(text) > 4096 or any(ord(c) < 32 and c != "\0" or "\x7f" <= c <= "\x9f" or c in "\u2028\u2029" or "\ud800" <= c <= "\udfff" for c in text):
+        return False
+    words = words_of(argv)
+    return not words & ENDS and not any(one in words and other in words for one, other in ENDING)
+
+
 def may_repeat(argv: list[str]) -> bool:
     """Whether a command may be written down and run again, with that turned on. Never as
     root, never what deletes or ends things, and never with what looks like a password.
     It can't know what a script does."""
-    text = "\0".join(argv)
-    if not argv or not argv[0] or len(argv) > 256 or len(text) > 4096 or any(ord(c) < 32 and c != "\0" or "\x7f" <= c <= "\x9f" or c in "\u2028\u2029" or "\ud800" <= c <= "\udfff" for c in text):
+    if not may_dare(argv):
         return False
-    # Those of a script given in one word as well.
-    words = {os.path.basename(word) for word in re.split(r"""[\s\0;&|()`$"'=]+""", text)}
+    words, text = words_of(argv), "\0".join(argv)
     name = os.path.basename(argv[0])
     signs_in = name.startswith(("mysql", "mariadb")) and any(re.match(r"-p.", arg) for arg in argv) or name == "curl" and any(re.match(r"-u|--user", arg) for arg in argv)
     return not any(word in AS_ROOT or is_once(word) for word in words) and not SECRET.search(text) and not signs_in
@@ -439,31 +465,65 @@ def told_to(pid: int) -> list[str]:
     return text.split(" ") if re.fullmatch(r"[\w@%+=:,./ -]+", text) else []
 
 
-def whole_command(shell: int, front: int) -> list[str]:
-    """What was typed in a terminal and is still running, if it can be told for sure."""
+def written_out(members: list[int]) -> list[str]:
+    """What was typed, for the processes that share a terminal's front: one after the other
+    as their pipes go, with the files they read and write. Empty if any of it is missing."""
+    ends = {pid: [link(pid, f"fd/{fd}") for fd in (0, 1, 2)] for pid in members}
+    if len(members) == 1 and not ends[members[0]][0]:
+        # What runs as root shows only what it was told.
+        argv = told_to(members[0])
+        return argv if argv and os.path.basename(argv[0]) in AS_ROOT else []
+    out, source = [], ""
+    while members:
+        following = [pid for pid in members if (ends[pid][0] == source if source else not ends[pid][0].startswith("pipe:"))]
+        argv = told_to(following[0]) if len(following) == 1 else []
+        if not argv or is_prompt(argv) or os.stat(f"/proc/{following[0]}").st_uid != os.getuid() or any("/fd/" in arg for arg in argv):
+            return []
+        pid = following[0]
+        members = [other for other in members if other != pid]
+        words = [shlex.join(argv)]
+        for fd, sign, end in zip((0, 1, 2), ("<", ">", "2>"), ends[pid]):
+            if fd == 0 and source or end.startswith(("/dev/pts/", "/dev/tty")) or fd == 1 and end.startswith("pipe:") and members:
+                continue
+            if fd == 2 and end == ends[pid][1]:
+                words.append("2>&1")
+            elif end == "/dev/null" or os.path.isfile(end):
+                flags = re.search(r"flags:\s*([0-7]+)", proc(pid, f"fdinfo/{fd}"))
+                words.append(sign + (">" if fd and flags and int(flags[1], 8) & os.O_APPEND else "") + shlex.quote(end))
+            else:
+                return []
+        out.append(" ".join(words))
+        source = ends[pid][1]
+        if len(out) == 1 and not members and len(words) == 1:
+            return argv
+    return ["bash", "-c", " | ".join(out)]
+
+
+def is_prompt(argv: list[str]) -> bool:
+    return os.path.basename(argv[0]).lstrip("-") in login_shells() and all(arg.startswith("-") for arg in argv[1:])
+
+
+def whole_command(shell: int, front: int) -> dict[str, str]:
+    """What was typed in a terminal and is still running, if it can be told for sure. What
+    only a daredevil has back goes by a name of its own, so nobody else gets to it."""
     group = stat_of(front)[2:3]
-    # Of commands that feed each other only one is seen.
-    if front != shell and sum(stat_of(child)[2:3] == group for child in children(shell)) != 1:
-        return []
-    pid = front
+    members = [front] if front == shell else [child for child in children(shell) if stat_of(child)[2:3] == group]
     for _ in range(3):
-        argv = told_to(pid)
+        argv = told_to(members[0]) if len(members) == 1 else []
         # Anarchy's own around what came back.
         if argv[1:2] != ["-c"] or '"$@"' not in "".join(argv[2:3]):
             break
-        below = children(pid)
-        if len(below) != 1:
-            return []
-        pid = below[0]
-    if not argv or os.path.basename(argv[0]).lstrip("-") in login_shells() and all(arg.startswith("-") for arg in argv[1:]):
-        return []
-    # What goes to a file or comes from one is not in the command.
-    seen = all(link(pid, f"fd/{fd}").startswith("/dev/pts/") for fd in (0, 1))
+        members = children(members[0])
+    if argv and is_prompt(argv):
+        return {}
     try:
-        mine = os.stat(f"/proc/{pid}").st_uid == os.getuid()
+        # What goes to a file or comes from one is not in the command.
+        if argv and all(link(members[0], f"fd/{fd}").startswith("/dev/pts/") for fd in (0, 1)) and os.stat(f"/proc/{members[0]}").st_uid == os.getuid() and may_repeat(argv):
+            return {"command": "\0".join(argv)}
+        argv = written_out(members) if members and level() == DARING else []
     except OSError:
-        return []
-    return argv if seen and mine and may_repeat(argv) else []
+        return {}
+    return {"dared": "\0".join(argv)} if may_dare(argv) else {}
 
 
 def note_terminal(window: dict[str, str], shell: int) -> None:
@@ -487,9 +547,9 @@ def note_terminal(window: dict[str, str], shell: int) -> None:
             except (re.error, IndexError) as problem:
                 print(f"anarchy-session: {name}: {problem}", file=sys.stderr)
             return
-    command = whole_command(shell, front) if replays() else []
+    command = whole_command(shell, front) if replays() else {}
     if command:
-        window["command"] = "\0".join(command)
+        window.update(command)
         # Where it was typed: it may have gone elsewhere since.
         window["folder"] = link(shell, "cwd") or window["folder"]
     # A shell that was started for one program has it running as its own.
@@ -570,7 +630,7 @@ def note_kitty(windows: list[dict[str, str]], pid: str) -> bool:
         if len(places) != len(windows):
             return False
         for window, place in zip(windows, sorted(places, key=lambda place: int(place["id"]))):
-            window.update(dict.fromkeys(("program", "agent", "conversation", "account", "tabs", "command"), ""))
+            window.update(dict.fromkeys(("program", "agent", "conversation", "account", "tabs", "command", "dared"), ""))
             tabs = []
             for tab in place["tabs"]:
                 panes = [{"id": pane["id"], **pane_of(int(pane["pid"])), **({"active": True} if pane.get("is_active") else {})} for pane in tab["windows"]]
@@ -614,7 +674,7 @@ def note(lines: list[tuple[str, dict[str, str]]]) -> None:
                 continue
             for window, shells in zip(opened, shells_by_window(opened, shells_in(pid))):
                 for shell in shells[:1]:
-                    window.update(dict.fromkeys(("program", "agent", "conversation", "account", "tabs", "command"), ""))
+                    window.update(dict.fromkeys(("program", "agent", "conversation", "account", "tabs", "command", "dared"), ""))
                     note_terminal(window, shell)
                 if len(shells) > 1:
                     note_tabs(window, [{"panes": [pane_of(shell)]} for shell in shells])
@@ -625,12 +685,14 @@ def note(lines: list[tuple[str, dict[str, str]]]) -> None:
             rest = argv[2 if argv and RUNNERS.fullmatch(os.path.basename(argv[0])) else 1 :]
             paths = [os.path.join(folder, path_of(arg)) for arg in rest if not arg.startswith("-")]
             told = told_to(int(pid)) if replays() and app.id != "stash" and not app.url else []
+            told = told if app.is_started_by(told) else []
             carried = re.search(r"(?:^|\0)APPIMAGE=([^\0]+)", proc(pid, "environ"))
             for window in windows:
                 window["folder"] = folder
                 window["files"] = "\0".join(path for path in paths if os.path.isfile(path))
                 window["exe"] = carried[1] if carried else link(pid, "exe")
-                window["command"] = "\0".join(told) if not carried and app.is_started_by(told) and may_repeat(told) else ""
+                window["command"] = "\0".join(told) if not carried and may_repeat(told) else ""
+                window["dared"] = "\0".join(told) if not carried and level() == DARING and not window["command"] and may_dare(told) else ""
 
 
 # Apps.
@@ -824,9 +886,15 @@ class App:
     def again(self) -> list[str]:
         """The whole command, where the user has those run again."""
         words = self.window.get("command", "").split("\0")
-        name = name_in(words) or os.path.basename(words[0])
-        rule = program_rule(name) if self.terminal else read_rules().get(self.id, "open")
-        if not replays() or rule == "never" or self.once or not may_repeat(words):
+        if not replays() or self.once:
+            return []
+        if not may_repeat(words):
+            words = self.window.get("dared", "").split("\0")
+            if level() != DARING or too_soon or not may_dare(words):
+                return []
+        names = words_of(words) if words[:2] == ["bash", "-c"] else {name_in(words) or os.path.basename(words[0])}
+        rules = [program_rule(name) if len(names) == 1 else read_rules().get(IN_TERMINAL + name) for name in names] if self.terminal else [read_rules().get(self.id)]
+        if "never" in rules:
             return []
         there = words[0] if os.path.isabs(words[0]) else os.path.join(self.folder(), words[0]) if "/" in words[0] else words[0]
         return words if shutil.which(there) else []
@@ -922,7 +990,7 @@ class App:
             tabs = json.loads(self.window.get("tabs") or "[]")
             for tab in tabs:
                 for pane in tab["panes"]:
-                    known = {key: str(pane[key]) for key in ("folder", "program", "agent", "conversation", "account", "command") if key in pane}
+                    known = {key: str(pane[key]) for key in ("folder", "program", "agent", "conversation", "account", "command", "dared") if key in pane}
                     pane["app"] = App({"class": self.cls, "exe": self.window.get("exe", ""), **known})
             return [tab for tab in tabs if tab["panes"]]
         except (ValueError, TypeError, KeyError, AttributeError, RecursionError) as problem:
@@ -1169,23 +1237,25 @@ def read_rules() -> dict[str, str]:
 
 def program_rule(name: str) -> str:
     """One that is known opens again unless told not to, any other only if told to."""
-    known = name in extras["programs"] or replays() and not is_once(name)
+    known = name in extras["programs"] or level() == DARING or replays() and not is_once(name)
     return read_rules().get(IN_TERMINAL + name) or ("open" if known else "never")
 
 
-def forget_commands() -> None:
+def forget_commands(*keys: str) -> None:
     """Out of every session that is kept, whose age stays what it was."""
     for path in [*glob.glob(f"{DIR}/[1-3]"), f"{DIR}/now", f"{DIR}/last", INSIDE, *glob.glob(f"{SAVED}/*")]:
         lines = read_session(path)
         kept = False
         for window in windows_of(lines):
-            kept = window.pop("command", None) is not None or kept
-            if '"command"' in window.get("tabs", ""):
+            for key in keys:
+                kept = window.pop(key, None) is not None or kept
+            if any(f'"{key}"' in window.get("tabs", "") for key in keys):
                 try:
                     tabs = json.loads(window["tabs"])
                     for tab in tabs:
                         for pane in tab["panes"]:
-                            pane.pop("command", None)
+                            for key in keys:
+                                pane.pop(key, None)
                     window["tabs"] = json.dumps(tabs, separators=(",", ":"))
                 except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
                     window["tabs"] = ""
@@ -1194,6 +1264,23 @@ def forget_commands() -> None:
             info = os.stat(path)
             write_session(path, lines, synced=True)
             os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+
+
+too_soon = False
+
+
+def watch_for_loops() -> None:
+    """A script can end the session as well, and nobody can tell from outside. When the one
+    before ended right after its login, a daredevil's commands stay out of this one."""
+    global too_soon
+    too_soon = False
+    if level() == DARING and os.path.isfile(DARED):
+        ended = os.path.getmtime(f"{DIR}/last") if os.path.isfile(f"{DIR}/last") else 0
+        too_soon = ended - os.path.getmtime(DARED) < TOO_SOON_S
+    if level() == DARING and not too_soon:
+        put(DARED, "")
+    elif os.path.isfile(DARED):
+        os.remove(DARED)
 
 
 def put(path: str, text: str) -> None:
@@ -1496,7 +1583,7 @@ def list_apps() -> list[dict[str, object]]:
         if app.loose or index < len(windows_of(lines)):
             found.setdefault(app.id, {"id": app.id, "name": app.name, "icon": app.icon, "kind": "loose" if app.loose else "app",
                                       "reopens": app.reopens or bool(app.loose), "how": rules.get(app.id, "never" if app.loose and not replays() else "open")})
-        name = window.get("program", "").split("\0")[0] or app.terminal and name_in(window.get("command", "").split("\0")) or ""
+        name = window.get("program", "").split("\0")[0] or app.terminal and name_in((window.get("command") or window.get("dared", "")).split("\0")) or ""
         if name and (name not in extras["programs"] or IN_TERMINAL + name in rules):
             found[IN_TERMINAL + name] = {"id": IN_TERMINAL + name, "name": name, "icon": "", "kind": "program", "reopens": True, "how": program_rule(name)}
     for app_id, how in rules.items():
@@ -1540,6 +1627,10 @@ Some do harm the second time: a download or an upload starts over, a script chan
 again, a half-done update runs twice, a message is sent once more. Anything run as root,
 known to delete, or that looks like it has a password in it is left out, but what a script
 does can't be known. Turning it off erases the commands that were kept."""
+DARE = """Nothing dangerous is left out any more: what deletes runs again, what runs as root asks for
+your password again or doesn't have to, and files are written over again. Commands are
+kept as they were typed, passwords in them too, in a file only you can read. Only what
+ends the session, such as a reboot, is still left out."""
 
 
 def main(argv: list[str]) -> None:
@@ -1548,6 +1639,7 @@ def main(argv: list[str]) -> None:
     if command == "open":
         if args[:1] == ["--login"]:
             fresh = args[1:2] == ["--fresh"]
+            watch_for_loops()
             open_session("" if fresh else at_login_path(), commands=args[2 if fresh else 1 :])
         elif args[:1] == ["--earlier"]:
             if args[1:] not in (["1"], ["2"], ["3"]) or not os.path.isfile(f"{DIR}/{args[1]}"):
@@ -1605,16 +1697,20 @@ def main(argv: list[str]) -> None:
             put(FRESH, "")
         elif os.path.exists(FRESH):
             os.remove(FRESH)
-    elif command == "commands" and (not args or args[0] in ("on", "off")):
+    elif command == "commands" and (not args or args[0] in ("on", "off", DARING)):
         if not args:
-            print("on" if replays() else "off")
+            print(level())
+        elif args[0] == DARING:
+            put(REPLAY, DARING + "\n")
+            print(DARE)
         elif args[0] == "on":
-            put(REPLAY, "")
+            put(REPLAY, "on\n")
+            forget_commands("dared")
             print(WARNING)
         else:
             if os.path.exists(REPLAY):
                 os.remove(REPLAY)
-            forget_commands()
+            forget_commands("command", "dared")
     elif command == "forget":
         for path in glob.glob(f"{DIR}/[1-3]") + [f"{DIR}/last", INSIDE]:
             if os.path.exists(path):
@@ -1638,7 +1734,7 @@ def main(argv: list[str]) -> None:
         apps = list_apps()
         print(json.dumps(apps) if "--json" in args else "\n".join(f"{a['id']}\t{a['how'] if a['reopens'] else '-'}\t{a['name']}" for a in apps))
     else:
-        fail("usage: anarchy session open [name] | save [name] | list | remove <name> | pick [name|--last] | fresh [on|off] | commands [on|off] | forget | login [always|ask|never] | app <app> [open|quiet|never] | apps")
+        fail("usage: anarchy session open [name] | save [name] | list | remove <name> | pick [name|--last] | fresh [on|off] | commands [on|daredevil|off] | forget | login [always|ask|never] | app <app> [open|quiet|never] | apps")
 
 
 if __name__ == "__main__":

@@ -468,6 +468,56 @@ ask("app", "terminal:serve", "never")
 assert "--port" not in again({"command": command}), "what may never open is run again"
 ask("app", "terminal:serve", "open")
 
+# A daredevil has the dangerous ones back too, and nobody else does.
+for bad in (["reboot"], ["sudo", "reboot"], ["bash", "-c", "sleep 1; reboot"], ["systemctl", "--user", "exit"], ["hyprctl", "dispatch", "exit"], ["serve", "a\nb"]):
+    assert not session.may_dare(bad), f"{bad} would end every session"
+dangerous = {
+    "serve --password=hunter2": "--password=hunter2",
+    "serve a <in.txt | serve 'b c' >>out.txt 2>&1": "bash",
+    "serve >/dev/null": "bash",
+}
+open(f"{folder}/in.txt", "w").close()
+for line in dangerous:
+    window = typed(line)
+    assert "command" not in window and "dared" not in window, f"{line!r} is written down without asking for it"
+ask("commands", "daredevil")
+assert ask("commands") == "daredevil"
+for line, part in dangerous.items():
+    window = typed(line)
+    assert "command" not in window and window.get("dared"), (line, window)
+    assert part in window["dared"] and again(window), (line, window)
+piped = typed("serve a <in.txt | serve 'b c' >>out.txt 2>&1")["dared"].split("\0")
+real = os.path.realpath(folder)
+assert piped[:2] == ["bash", "-c"] and piped[2] == f"/bin/bash {tmp}/bin/serve a <'{real}/in.txt' | /bin/bash {tmp}/bin/serve 'b c' >>'{real}/out.txt' 2>&1", piped
+assert not typed("serve | while read x; do :; done").get("dared"), "a part that can't be told is written down as all of it"
+assert again(typed("serve --port 'a b'")), "a harmless one stays behind"
+root = {"dared": "sudo\0serve"}
+assert "sudo serve" in again(root), again(root)
+ask("app", "terminal:serve", "never")
+assert not again({"dared": "bash\0-c\0serve a | serve b"}), "what may never open is in a pipe"
+ask("app", "terminal:serve", "open")
+
+# One that ends the session from inside a script doesn't get to do so for ever.
+os.makedirs(session.DIR, exist_ok=True)
+session.watch_for_loops()
+assert again(root), "the first login leaves something out"
+session.write_session(f"{session.DIR}/last", [("session", {})])
+session.watch_for_loops()
+assert not again(root) and again({"command": command}), "a session that ended at once does so again"
+session.watch_for_loops()
+assert again(root), "it is left out for good"
+os.utime(session.DARED, (1, 1))
+session.watch_for_loops()
+assert again(root), "a session that lasted is taken for one that didn't"
+
+# One step down, only what is dangerous is erased.
+tabs = json.dumps([{"panes": [{"id": 1, "folder": folder, "command": command, "dared": "sudo\0secretly"}]}])
+session.write_session(session.INSIDE, [("window", {"address": "0x1", "command": command, "dared": "sudo\0secretly", "tabs": tabs})])
+ask("commands", "on")
+text = open(session.INSIDE).read()
+assert "secretly" not in text and text.count("serve") == 2, text
+assert not again(root), "someone careful has a daredevil's command run"
+
 # Turned off, nothing of it is left, and the rest is.
 tabs = json.dumps([{"panes": [{"id": 1, "folder": folder, "command": command}]}], separators=(",", ":"))
 kept = f"{session.SAVED}/Kept"

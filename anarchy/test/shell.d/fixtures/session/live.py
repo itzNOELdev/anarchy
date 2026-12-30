@@ -536,11 +536,12 @@ def whole_commands():
     script, log = f"{HOME}/serve", f"{HOME}/served"
     write(script, f'#!/bin/bash\necho "$PWD $*" >>"{log}"\nsleep 600\n', 0o755)
     os.makedirs(f"{HOME}/a folder", exist_ok=True)
-    for choice, times in (("on", 2), ("off", 1)):
+    harmless, dangerous = "--port", "--password=x"
+    for choice, told, times in (("on", harmless, 2), ("on", dangerous, 1), ("daredevil", dangerous, 2), ("off", harmless, 1)):
         write(log, "")
         run("anarchy-session", "commands", choice)
         lua('hl.dispatch(hl.dsp.focus({ workspace = "1" }))')
-        subprocess.Popen(["foot", "-D", f"{HOME}/a folder", script, "--port", "a b"], env=ENV, start_new_session=True,
+        subprocess.Popen(["foot", "-D", f"{HOME}/a folder", script, told, "a b"], env=ENV, start_new_session=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
         until(lambda: open(log).read().count("\n") == 1 and len(windows()) == 1, 10, "the command starting")
         save()
@@ -549,10 +550,10 @@ def whole_commands():
         log_in()
         time.sleep(2)
         lines = open(log).read().splitlines()
-        if lines != [f"{HOME}/a folder --port a b"] * times:
-            raise AssertionError(f"with commands {choice} it ran as {lines}")
+        if lines != [f"{HOME}/a folder {told} a b"] * times:
+            raise AssertionError(f"with commands {choice}, {told} ran as {lines}")
         close_all()
-    passed("a command left running runs again once, and only while that is on")
+    passed("a command left running runs again once, and only as far as that is on")
 
 
 def killed_on_the_way():
