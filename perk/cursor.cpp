@@ -1,5 +1,8 @@
 #include "cursor.hpp"
 
+#include <hyprland/src/desktop/state/ViewState.hpp>
+#include <hyprland/src/desktop/view/window/Window.hpp>
+#include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #include <hyprland/src/output/Monitor.hpp>
@@ -12,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 using namespace std::chrono_literals;
 
@@ -37,8 +41,9 @@ namespace Perk {
     m_size = makeShared<CFloatValue>("plugin:perk:size", "How many times its size a shaken cursor grows to", 4.F, SFloatValueOptions{.min = 1.F, .max = 10.F});
     m_needed = makeShared<CFloatValue>("plugin:perk:needed", "How many times over the pointer crosses its own ground to count as a shake", 3.5F,
                                        SFloatValueOptions{.min = 1.F, .max = 20.F});
+    m_turnOn = makeShared<CBoolValue>("plugin:perk:turn", "Turn the resize arrow with the edge under it, for a theme whose arrows are one drawing", false);
     m_effectName = makeShared<CStringValue>("plugin:perk:effect", "How the cursor leans as it moves: none, tilt, rotate or stretch", "none");
-    for (const SP<IValue> &value : std::initializer_list<SP<IValue>>{m_shakeOn, m_size, m_needed, m_effectName})
+    for (const SP<IValue> &value : std::initializer_list<SP<IValue>>{m_shakeOn, m_size, m_needed, m_turnOn, m_effectName})
       if (!HyprlandAPI::addConfigValueV2(plugin, value))
         throw std::runtime_error(std::string("[perk] Failed to register ") + value->name());
 
@@ -94,13 +99,19 @@ namespace Perk {
       }
     }
 
-    if (m_effect != Effect::None && !m_enlarging && !m_timer->armed())
+    if ((m_effect != Effect::None || heading()) && !m_enlarging && !m_timer->armed())
       m_timer->updateTimeout(0ms);
   }
 
   void Cursor::onTimer() {
     const auto now = Clock::now();
-    m_timer->updateTimeout(m_enlarging ? grow(now) : lean(now));
+    if (m_enlarging)
+      return m_timer->updateTimeout(grow(now));
+    if (const auto to = heading())
+      return m_timer->updateTimeout(turn(now, *to));
+    m_turning.reset();
+    m_heading.reset();
+    m_timer->updateTimeout(lean(now));
   }
 
   std::optional<Time::steady_dur> Cursor::grow(Clock::time_point now) {
@@ -161,6 +172,45 @@ namespace Perk {
     return m_lean.settled() ? std::nullopt : std::optional<Time::steady_dur>{frame()};
   }
 
+  std::optional<Time::steady_dur> Cursor::turn(Clock::time_point now, double to) {
+    const double heading = m_turning.add(now, to);
+    if (!m_shown || !m_heading || std::abs(between(heading, *m_heading)) > 0.004) {
+      const auto picture = m_shown || take() ? arrow(heading) : Picture{};
+      if (!picture) {
+        m_turning.reset();
+        m_heading.reset();
+        putBack();
+        return std::nullopt;
+      }
+      m_heading = heading;
+      show(picture, 1);
+    }
+    return m_turning.settled() ? std::nullopt : std::optional<Time::steady_dur>{frame()};
+  }
+
+  std::optional<double> Cursor::heading() const {
+    if (!m_turnOn->value() || (m_shown ? m_real.isSurface : !!Pointer::mgr()->currentCursorImage().surface))
+      return std::nullopt;
+    const auto named = headingOf(Pointer::Cursor::mgr()->m_lastCursorName);
+    if (!named || !animated() || paused())
+      return std::nullopt;
+    // While resizing, it says what is being resized.
+    if (!g_pInputManager->m_currentlyHeldButtons.empty())
+      return named;
+
+    using namespace Desktop::View;
+    const auto at = Pointer::mgr()->untransformedPosition();
+    const auto window = Desktop::viewState()->hitTest().windowAt(at, RESERVED_EXTENTS | INPUT_EXTENTS | ALLOW_FLOATING);
+    if (!window)
+      return named;
+    // Hyprland resizes from the edge of what the app draws, and Collar from the
+    // top of its bar.
+    const auto box = g_pInputManager->m_borderIconDirection != BORDERICON_NONE ? window->getWindowMainSurfaceBox() : window->getWindowBoxUnified(RESERVED_EXTENTS);
+    const auto way = headingAt({at.x, at.y}, Area{box.x, box.y, box.width, box.height}, window->presentation().rounding(), window->presentation().roundingPower());
+    // An arrow for something inside the window knows better.
+    return !way || std::abs(between(*way, *named)) > std::numbers::pi / 3 ? named : way;
+  }
+
   // A game has the mouse to itself, and a film has no use for a big cursor.
   bool Cursor::paused() const {
     const auto monitor = State::monitorState()->query().vec(Pointer::mgr()->untransformedPosition()).run();
@@ -209,8 +259,14 @@ namespace Perk {
   }
 
   void Cursor::onChanged() {
-    if (m_ours || !m_shown)
+    if (m_ours)
       return;
+    if (!m_shown) {
+      // Before the arrow is seen pointing the way it was drawn.
+      if (const auto to = m_enlarging ? std::nullopt : heading())
+        m_timer->updateTimeout(turn(Clock::now(), *to));
+      return;
+    }
     // The app or Hyprland set another cursor over ours.
     m_shown = false;
     if (!take()) {
@@ -226,8 +282,14 @@ namespace Perk {
       loadLarge();
       if (m_large)
         show(m_large, m_zoom);
-    } else if (!showLeaning(m_pose))
-      m_real = {};
+    } else if (const auto to = heading())
+      m_timer->updateTimeout(turn(Clock::now(), *to));
+    else {
+      m_turning.reset();
+      m_heading.reset();
+      if (m_effect == Effect::None || !showLeaning(m_pose))
+        m_real = {};
+    }
   }
 
   void Cursor::show(const Picture &picture, double zoom) {

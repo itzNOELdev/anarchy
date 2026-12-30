@@ -1,8 +1,10 @@
 #include "motion.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
+#include <string_view>
 
 using namespace std::chrono_literals;
 
@@ -148,4 +150,61 @@ namespace Perk {
     m_samples.clear();
     m_held = false;
   }
+
+  std::optional<double> headingOf(const std::string &shape) {
+    // The names apps use, and the X11 ones Hyprland does.
+    constexpr std::array<std::array<std::string_view, 2>, 8> NAMES{{
+        {"n-resize", "top_side"}, {"ne-resize", "top_right_corner"}, {"e-resize", "right_side"}, {"se-resize", "bottom_right_corner"},
+        {"s-resize", "bottom_side"}, {"sw-resize", "bottom_left_corner"}, {"w-resize", "left_side"}, {"nw-resize", "top_left_corner"},
+    }};
+    for (size_t i = 0; i < NAMES.size(); ++i)
+      if (std::ranges::contains(NAMES[i], shape))
+        return i * std::numbers::pi / 4;
+    return std::nullopt;
+  }
+
+  std::optional<double> headingAt(Point pos, const Area &area, double radius, double power) {
+    // From the nearest place on the lines the corners' curves have their middles on.
+    const double inX = std::min(radius, area.width / 2), inY = std::min(radius, area.height / 2);
+    const double x = pos.x - std::clamp(pos.x, area.x + inX, area.x + area.width - inX);
+    const double y = pos.y - std::clamp(pos.y, area.y + inY, area.y + area.height - inY);
+    if (x == 0 && y == 0)
+      return std::nullopt;
+    if (x == 0 || y == 0)
+      return std::atan2(x, -y);
+    // The curve is |x|^p + |y|^p = r^p. Where it faces `way`, the pointer lies to
+    // one side of the line straight out from there, until `way` is right.
+    const double p = std::max(power, 1.1), across = std::abs(x), up = std::abs(y);
+    double low = 0, high = std::numbers::pi / 2;
+    for (int i = 0; i < 16; ++i) {
+      const double way = (low + high) / 2, s = std::sin(way), c = std::cos(way);
+      const double size = std::min({radius, inX, inY}) / std::pow(std::pow(s, p / (p - 1)) + std::pow(c, p / (p - 1)), 1 / p);
+      const double curveX = size * std::pow(s, 1 / (p - 1)), curveY = size * std::pow(c, 1 / (p - 1));
+      ((across - curveX) * c > (up - curveY) * s ? low : high) = way;
+    }
+    return std::atan2(std::copysign(std::sin(low), x), std::copysign(std::cos(low), -y));
+  }
+
+  double between(double a, double b) { return std::remainder(a - b, 2 * std::numbers::pi); }
+
+  double Turning::add(Clock::time_point now, double to) {
+    // A spring that never overshoots: most of a turn takes a twentieth of a second.
+    constexpr double STIFF = 65;
+    if (!m_at) {
+      m_heading = to;
+      m_speed = 0;
+    } else {
+      const double seconds = std::min(std::chrono::duration<double>(now - *m_at).count(), 0.05);
+      const double off = between(m_heading, to), gone = (m_speed + STIFF * off) * seconds, left = std::exp(-STIFF * seconds);
+      m_speed = (m_speed - STIFF * gone) * left;
+      m_heading = to + (off + gone) * left;
+    }
+    m_at = now;
+    m_to = to;
+    return m_heading;
+  }
+
+  bool Turning::settled() const { return std::abs(between(m_heading, m_to)) < 0.003 && std::abs(m_speed) < 0.03; }
+
+  void Turning::reset() { m_at.reset(); }
 }

@@ -23,6 +23,10 @@ namespace Perk {
   // The theme's shape an app's own cursor picture is a copy of, or nothing.
   std::string shapeOf(const std::vector<uint8_t> &pixels, const Vector2D &size);
 
+  // The theme's one-ended resize arrow pointing any way, clockwise from up in
+  // radians. For a theme whose eight arrows are one drawing, as Kite's are.
+  Picture arrow(double heading);
+
   // `pixels` (`size`, tightly packed, hotspot in pixels) drawn in `pose`.
   Picture posed(const uint8_t *pixels, int stride, const Vector2D &size, const Vector2D &hotspot, double scale, const Pose &pose);
 }

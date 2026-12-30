@@ -9,7 +9,8 @@
 #include <hyprland/src/helpers/signal/Signal.hpp>
 
 namespace Perk {
-  // Shows the cursor bigger while the mouse is shaken, or leaning as it moves.
+  // Shows the cursor bigger while the mouse is shaken, or leaning as it moves, and
+  // turns a resize arrow the way the edge under it goes.
   // It puts its own picture of the cursor up through Hyprland's own calls and
   // the real one back after, so while neither is happening Hyprland draws the
   // cursor exactly as it would without a plugin.
@@ -39,6 +40,11 @@ namespace Perk {
     // Each answers when the timer is next needed, or nothing.
     std::optional<Time::steady_dur> grow(Clock::time_point now);
     std::optional<Time::steady_dur> lean(Clock::time_point now);
+    std::optional<Time::steady_dur> turn(Clock::time_point now, double to);
+
+    // Where the resize arrow that is up should point, or nothing for any other
+    // cursor.
+    std::optional<double> heading() const;
 
     bool paused() const;
     bool take();
@@ -51,7 +57,7 @@ namespace Perk {
     std::vector<uint8_t> *surfacePixels() const;
     Time::steady_dur frame() const;
 
-    SP<Config::Values::CBoolValue> m_shakeOn;
+    SP<Config::Values::CBoolValue> m_shakeOn, m_turnOn;
     SP<Config::Values::CFloatValue> m_size, m_needed;
     SP<Config::Values::CStringValue> m_effectName;
     Effect m_effect = Effect::None;
@@ -59,6 +65,8 @@ namespace Perk {
     Shake m_shake;
     Lean m_lean;
     Pose m_pose;
+    Turning m_turning;
+    std::optional<double> m_heading; // as it is on screen
     Clock::time_point m_sampled;
 
     Real m_real;

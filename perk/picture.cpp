@@ -183,6 +183,49 @@ namespace Perk {
     return found == shapes.end() ? "" : found->second;
   }
 
+  namespace {
+    // `picture` at `scale`, turned about its hotspot, which ends in the middle.
+    Surface turned(const Picture &picture, double scale, double by) {
+      const auto [pixels, format, bytes] = picture.buffer->beginDataPtr(0);
+      const auto &size = picture.buffer->size, &tip = picture.hotspot;
+      const double smaller = scale / picture.scale;
+      const double reach = std::hypot(std::max(tip.x, size.x - tip.x), std::max(tip.y, size.y - tip.y)) * smaller;
+      const int middle = std::ceil(reach) + 1;
+      auto surface = canvas(2 * middle, 2 * middle);
+      const Surface source(cairo_image_surface_create_for_data(pixels, CAIRO_FORMAT_ARGB32, size.x, size.y, picture.buffer->shm().stride));
+      const Context cairo(cairo_create(surface.get()));
+      cairo_translate(cairo.get(), middle, middle);
+      cairo_rotate(cairo.get(), by);
+      cairo_scale(cairo.get(), smaller, smaller);
+      cairo_set_source_surface(cairo.get(), source.get(), -tip.x, -tip.y);
+      cairo_pattern_set_filter(cairo_get_source(cairo.get()), CAIRO_FILTER_GOOD);
+      cairo_paint(cairo.get());
+      cairo_surface_flush(surface.get());
+      picture.buffer->endDataPtr();
+      return surface;
+    }
+  }
+
+  Picture arrow(double heading) {
+    // Drawn larger than it is shown, so it stays sharp at every angle.
+    constexpr double FINER = 3;
+    static Picture up;
+    static std::string known;
+    static double drawn = 0;
+    const auto &cursors = Pointer::Cursor::mgr();
+    const double scale = cursors->m_cursorScale > 0 ? cursors->m_cursorScale : 1;
+    if (const auto theme = xcursorTheme(); theme != known || drawn != scale * cursors->m_size) {
+      known = theme;
+      drawn = scale * cursors->m_size;
+      up = themed("n-resize", FINER);
+    }
+    if (!up)
+      return {};
+    const auto surface = turned(up, scale, heading);
+    const double middle = cairo_image_surface_get_width(surface.get()) / 2.0;
+    return {.buffer = buffered(surface.get(), {middle, middle}), .hotspot = {middle, middle}, .scale = scale};
+  }
+
   Picture posed(const uint8_t *pixels, int stride, const Vector2D &size, const Vector2D &hotspot, double scale, const Pose &pose) {
     // Room for the farthest corner to swing all the way round the hotspot.
     const double reach = std::hypot(std::max(hotspot.x, size.x - hotspot.x), std::max(hotspot.y, size.y - hotspot.y)) * std::max(pose.longer, 1.0);
