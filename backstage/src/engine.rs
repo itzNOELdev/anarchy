@@ -60,6 +60,7 @@ struct Hold {
 struct Watcher {
     answer: Sender<String>,
     full: bool,
+    looks: u32,
     said: String,
 }
 

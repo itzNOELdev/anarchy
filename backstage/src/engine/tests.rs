@@ -114,6 +114,9 @@ impl Ground for Shared {
     fn short(&mut self) -> bool {
         self.borrow().short
     }
+    fn all_memory(&mut self) -> u64 {
+        16 << 30
+    }
     fn check(&mut self, app: &App, _: &Settings, media: &Media, copied: Option<&str>, _: bool, _: f64) -> Vec<Busy> {
         let mut fake = self.borrow_mut();
         fake.checks += 1;
@@ -929,6 +932,17 @@ fn who_watches_is_told_of_changes_only() {
     assert!(count(&full).len() >= 5);
     desk.hear(Event::Gone(2)).hear(Event::Gone(1));
     assert_eq!(desk.engine.tell_at, NEVER);
+}
+
+#[test]
+fn the_panel_names_an_app_by_its_key() {
+    let mut desk = desk(pausing());
+    desk.app("files", 10, "1").app("web", 20, "2").wait(1.0);
+    // Every unit of a user is under a name with an @ in it, which otherwise is for a workspace.
+    let key = "user.slice/user@1000.service/app.slice/app-web-1.scope";
+    desk.engine.apps[1].key = key.to_owned();
+    assert_eq!(desk.engine.pick(key).unwrap(), [key]);
+    assert_eq!(desk.engine.pick("web@2").unwrap(), [key]);
 }
 
 #[test]

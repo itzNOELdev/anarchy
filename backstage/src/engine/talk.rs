@@ -14,7 +14,7 @@ impl<G: Ground> Engine<G> {
     pub(super) fn asked(&mut self, from: u64, what: &Value, answer: Sender<String>, now: f64) {
         if what["watch"].is_string() {
             let full = what["watch"] == "full";
-            self.watchers.insert(from, Watcher { answer, full, said: String::new() });
+            self.watchers.insert(from, Watcher { answer, full, looks: 0, said: String::new() });
             self.tell_at = now;
             return;
         }
@@ -219,6 +219,10 @@ impl<G: Ground> Engine<G> {
     /// `kitty`, `kitty#2`, `kitty@3` for the one on workspace 3, `@3` for all of them there,
     /// `active`, or a window's address.
     pub fn pick(&mut self, which: &str) -> Result<Vec<String>> {
+        // The panel says exactly which. A key is a path, with an @ of its own.
+        if let Some(app) = self.apps.iter().find(|app| app.key == which) {
+            return Ok(vec![app.key.clone()]);
+        }
         let none = || format!("nothing is running that is called {which}");
         let (name, copy) = match which.rsplit_once('#') {
             Some((name, copy)) if copy.parse::<usize>().is_ok() => (name, copy.parse::<usize>().ok()),
@@ -285,9 +289,19 @@ impl<G: Ground> Engine<G> {
                 return true;
             }
             watcher.said.clone_from(&text);
+            watcher.looks += 1;
             watcher.answer.send(if watcher.full { full.clone() } else { text.clone() }).is_ok()
         });
-        self.tell_at = if self.watchers.values().any(|w| w.full) { now + 2.0 } else { NEVER };
+        // The first look has nothing to compare what it reads with, so the next is soon.
+        let soon = self.watchers.values().any(|watcher| watcher.full && watcher.looks < 2);
+        let full = self.watchers.values().any(|watcher| watcher.full);
+        self.tell_at = if soon {
+            now + 0.5
+        } else if full {
+            now + 2.0
+        } else {
+            NEVER
+        };
         self.tell_at
     }
 
@@ -350,7 +364,7 @@ impl<G: Ground> Engine<G> {
                 .collect();
             apps.push(json!({
                 "key": app.key, "class": app.class, "name": if entry.name.is_empty() { app.class.clone() } else { entry.name },
-                "icon": entry.icon, "copy": app.copy, "copies": app.copies, "windows": windows,
+                "icon": entry.icon, "id": entry.id, "copy": app.copy, "copies": app.copies, "windows": windows,
                 "shown": app.shown(), "active": self.in_use(&app), "own": app.can_be_held(),
                 "level": level_name(track.level), "why": track.why, "byHand": track.by_hand != ByHand::No,
                 "due": track.due.map(|due| ((due - time).max(0.0)) as u64),
@@ -385,6 +399,7 @@ impl<G: Ground> Engine<G> {
             })
             .collect();
         out["cores"] = json!({ "mixed": self.cores.mixed(), "byCache": self.cores.by_cache, "all": cores });
+        out["memory"] = json!(self.ground.all_memory());
         out["battery"] = json!(self.battery);
         out["saver"] = json!(self.saver);
         out["restingFor"] = json!(self.resting_until.is_finite().then(|| (self.resting_until - time).max(0.0) as u64));

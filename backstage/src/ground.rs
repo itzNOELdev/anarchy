@@ -46,6 +46,8 @@ pub trait Ground {
     fn reading(&mut self) -> Reading;
     /// Whether memory is running short.
     fn short(&mut self) -> bool;
+    /// All the memory there is, in bytes.
+    fn all_memory(&mut self) -> u64;
     fn check(
         &mut self,
         app: &App,
@@ -182,6 +184,12 @@ impl Ground for Computer {
         let info = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
         let pressure = std::fs::read_to_string("/proc/pressure/memory").unwrap_or_default();
         is_short(&info, &pressure)
+    }
+
+    fn all_memory(&mut self) -> u64 {
+        let info = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
+        let kilobytes = info.lines().find_map(|line| line.strip_prefix("MemTotal:")?.split_whitespace().next());
+        kilobytes.and_then(|number| number.parse::<u64>().ok()).unwrap_or(0) << 10
     }
 
     fn check(
