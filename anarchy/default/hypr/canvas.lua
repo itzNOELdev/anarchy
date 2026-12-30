@@ -263,6 +263,16 @@ local function take_remembered(window)
   end
 end
 
+-- The desk where it was as the session began. With its windows back from the last one,
+-- that is what was looked at then.
+function M.look_back(id)
+  local workspace, desk = hl.get_workspace(tostring(id)), session.desk(id)
+  if workspace and workspace.monitor and is_canvas(id) and (desk.x ~= 0 or desk.y ~= 0) then
+    local area = area_of(workspace.monitor)
+    rest_at(workspace, area.x + area.w / 2 + desk.x, area.y + area.h / 2 + desk.y)
+  end
+end
+
 -- A window the mode opened goes back to where it was left in the last session, or
 -- else where it covers nothing, near what is looked at.
 function M.opened(window)

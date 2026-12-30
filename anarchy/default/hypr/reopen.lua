@@ -276,6 +276,7 @@ local function put_floating(entry, window)
     return
   end
   local at = "address:" .. window.address
+  entry.floated = true
   if not window.floating then
     hl.dispatch(hl.dsp.window.float({ action = "on", window = at }))
   end
@@ -477,9 +478,12 @@ local function put_right()
     -- The monitor used last is not there: what was on it shows on one that is.
     hl.dispatch(hl.dsp.focus({ workspace = to_workspace(away) }))
   end
-  -- A pinned window goes with what its monitor shows, so that comes first.
+  -- A pinned window goes with what its monitor shows, so that comes first. Until then a
+  -- Canvas has moved it along with the rest.
   for _, entry in ipairs(coming) do
-    if entry.window and entry.pinned then
+    local window = entry.window and entry.pinned and hl.get_window("address:" .. entry.window)
+    if window then
+      put_floating(entry, window)
       hl.dispatch(hl.dsp.window.pin({ action = "on", window = "address:" .. entry.window }))
     end
   end
@@ -500,6 +504,16 @@ local function put_right()
     end
   end
   hl.config({ animations = { enabled = animated }, cursor = { no_warps = warps } })
+  -- Its view went along with every window that had the focus on the way.
+  hl.timer(function()
+    local back = {}
+    for _, entry in ipairs(coming) do
+      if entry.on == "canvas" and entry.window and not back[entry.workspace] then
+        back[entry.workspace] = true
+        require("default.hypr.canvas").look_back(entry.workspace)
+      end
+    end
+  end, { type = "oneshot", timeout = SETTLE_MS })
 end
 
 -- An app opened by hand after a while is not one that is late.

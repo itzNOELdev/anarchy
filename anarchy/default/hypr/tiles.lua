@@ -214,14 +214,17 @@ local function stack(tiles, wide)
   end
 end
 
-local function largest(boxes)
-  local most
+-- Master's main window is the largest that has its side of the area to itself. One of the
+-- others can be larger still.
+local function main_of(boxes)
+  local area, most = around(boxes), nil
   for _, box in ipairs(boxes) do
-    if not most or box.w * box.h > most.w * most.h then
-      most = box
+    local alone = box.w > area.w - SLACK or box.h > area.h - SLACK
+    if not most or alone and not most.alone or alone == most.alone and box.w * box.h > most.box.w * most.box.h then
+      most = { box = box, alone = alone }
     end
   end
-  return most
+  return most and most.box
 end
 
 -- The side Master's main window is on.
@@ -234,14 +237,17 @@ local function side_of(main, area)
   return top and "top" or "bottom"
 end
 
-local function master(tiles)
-  local area, main = around(tiles), largest(tiles)
+local function master(tiles, on)
+  local whole = with_bars(tiles, on)
+  local area, main = around(whole), main_of(whole)
   local boxes = {}
   for _, tile in ipairs(tiles) do
-    table.insert(boxes, box_of(tile.window))
+    local box = box_of(tile.window)
+    table.insert(boxes, box and { x = box.x, y = box.y, w = box.w, h = box.h, grouped = tile.grouped })
   end
+  boxes = with_bars(boxes, on)
   local side = side_of(main, area)
-  if #tiles > 1 and #boxes == #tiles and side_of(largest(boxes), around(boxes)) ~= side then
+  if #tiles > 1 and #boxes == #tiles and side_of(main_of(boxes), around(boxes)) ~= side then
     run(hl.dsp.focus({ window = at(main.window) }))
     run(hl.dsp.layout("orientation" .. side))
   end
@@ -250,7 +256,7 @@ local function master(tiles)
   local wide = main.h > area.h - SLACK
   local from, size = wide and "x" or "y", wide and "w" or "h"
   local before, after = math.huge, math.huge
-  for _, tile in ipairs(tiles) do
+  for _, tile in ipairs(whole) do
     if tile ~= main and tile[from] < main[from] then
       before = math.min(before, main[from] - tile[from] - tile[size])
     elseif tile ~= main then
@@ -266,7 +272,7 @@ local function master(tiles)
   end
   local sides = {}
   for _, tile in ipairs(tiles) do
-    if tile ~= main then
+    if tile.window ~= main.window then
       local side = (wide and tile.x or tile.y) < (wide and main.x or main.y) and "before" or "after"
       sides[side] = sides[side] or {}
       table.insert(sides[side], tile)
@@ -376,7 +382,7 @@ function M.hole(workspace, tiles, area)
       for _, x2 in ipairs(x2s) do
         for _, y2 in ipairs(y2s) do
           local w, h = x2 - x, y2 - y
-          if w > 2 * SLACK and h > 2 * SLACK and (not best or w * h > best.w * best.h) and is_free(x, y, x2, y2) then
+          if w > 3 and h > 3 and (not best or w * h > best.w * best.h) and is_free(x, y, x2, y2) then
             best = { x = x, y = y, w = w, h = h }
           end
         end
@@ -398,7 +404,7 @@ function M.put_back(workspace, tiles, area, down)
   elseif layout == "scrolling" then
     scrolling(tiles, down, area)
   elseif layout == "master" then
-    master(tiles)
+    master(tiles, area)
   else
     trade(tiles)
   end

@@ -751,7 +751,9 @@ local function recalculate(ctx)
   end
   for _, target in ipairs(ctx.targets) do
     local window = target.window
-    if window and not place_of(state, window.address) and not (state.new and take_back(state, window))
+    -- One of the last session that floated takes no area in the moment before it does.
+    local was = window and session.claimed(window)
+    if window and not (was and was.floating and not was.floated) and not place_of(state, window.address) and not (state.new and take_back(state, window))
       and not take_remembered(state, id, name, window) then
       settle(state, window.address)
     end
