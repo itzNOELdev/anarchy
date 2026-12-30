@@ -33,3 +33,7 @@ cargo test
 It needs SQLite's development files. In a debug build, `JILL_TEST_ANSWERS=1` lets any client answer, for tests.
 
 `tests/agents` runs her with the real agents in a throwaway home and checks that each still works and still obeys. It uses your own accounts, so it is not part of `cargo test`: run it after changing a connection, and when an agent has had an update. `tests/agents claude=haiku codex` runs only those, with a model of your choice.
+
+## License
+
+GPL-3.0, in [LICENSE](LICENSE).

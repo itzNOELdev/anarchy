@@ -50,7 +50,7 @@ Name:           jill
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's assistant
-License:        MIT
+License:        GPL-3.0-only
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/jill
 Requires:       bubblewrap
 Requires:       glib2
@@ -74,11 +74,13 @@ the user already has, such as Claude Code.
 %install
 install -Dm755 "$CARGO_TARGET_DIR/release/jill" %{buildroot}/usr/bin/jill
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/jill/LICENSE
+install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/jill/NOTICE
 install -Dm644 "$SRC/README.md" %{buildroot}/usr/share/doc/jill/README.md
 
 %files
 /usr/bin/jill
 %license /usr/share/licenses/jill/LICENSE
+%license /usr/share/licenses/jill/NOTICE
 %doc /usr/share/doc/jill/README.md
 
 %changelog
