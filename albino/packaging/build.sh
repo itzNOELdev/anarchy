@@ -56,6 +56,7 @@ install -d "$STAGE/usr/share/albino/anarchy-plugins"
 cp -a "$SRC/contrib/quickshell/wallpapers" "$SRC/contrib/quickshell/blueprints" "$STAGE/usr/share/albino/anarchy-plugins/"
 install -Dm755 "$SRC/contrib/quickshell/install.sh" "$STAGE/usr/bin/albino-install-anarchy-plugins"
 install -Dm644 "$SRC/LICENSE" "$STAGE/usr/share/licenses/albino/LICENSE"
+install -Dm644 "$SRC/NOTICE" "$STAGE/usr/share/licenses/albino/NOTICE"
 install -Dm644 "$SRC/README.md" "$STAGE/usr/share/doc/albino/README.md"
 [[ -x "$STAGE/usr/bin/albino" ]] || die "albino was not installed"
 
@@ -75,7 +76,7 @@ Name:           albino
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        Anarchy's theme maker
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/albino
 Requires:       hicolor-icon-theme
 Requires:       xdg-utils

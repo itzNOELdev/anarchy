@@ -130,4 +130,4 @@ See [CLAUDE.md](CLAUDE.md) for codebase layout, conventions, and verification co
 
 ## License
 
-MIT - Created by [Bjarne Overli](https://x.com/iamdothash)
+GPL-3.0, in [LICENSE](LICENSE). The notices of the work it builds on are in [NOTICE](NOTICE). Created as Aether by [Bjarne Overli](https://x.com/iamdothash).
