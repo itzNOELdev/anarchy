@@ -134,9 +134,10 @@ hl = {
   -- toggles.lua goes on to restore workspace layouts, which looks at the open
   -- windows; these reloads have none. It also loads the saved monitor
   -- settings, which listen for monitors arriving, and asks for the titlebar
-  -- plugin, which every config load does.
+  -- plugin, which every config load does. The windows are saved a moment later.
   get_windows = function() return {} end,
   on = function() end,
+  timer = function() end,
   plugin = { load = function() end },
 }
 
@@ -171,6 +172,7 @@ hl = {
   end,
   get_windows = function() return {} end,
   on = function() end,
+  timer = function() end,
   plugin = { load = function() end },
 }
 os.execute = function()
@@ -253,6 +255,7 @@ hl = {
   device = function(opts) table.insert(disabled, opts) end,
   get_windows = function() return {} end,
   on = function() end,
+  timer = function() end,
   plugin = { load = function() end },
 }
 dofile(os.getenv("ANARCHY_PATH") .. "/default/hypr/bootstrap.lua")
