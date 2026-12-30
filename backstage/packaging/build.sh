@@ -51,7 +51,7 @@ Name:           backstage
 Version:        ${VERSION}
 Release:        ${FULL_RELEASE}%{?dist}
 Summary:        The helper that slows and pauses hidden apps
-License:        MIT
+License:        GPL-3.0-only AND MIT
 URL:            https://github.com/itzNOELdev/anarchy/tree/main/backstage
 Requires:       hyprland
 Requires:       iproute
@@ -67,11 +67,13 @@ and any app can have cores and limits of its own.
 %install
 install -Dm755 "$CARGO_TARGET_DIR/release/backstage" %{buildroot}/usr/bin/backstage
 install -Dm644 "$SRC/LICENSE" %{buildroot}/usr/share/licenses/backstage/LICENSE
+install -Dm644 "$SRC/NOTICE" %{buildroot}/usr/share/licenses/backstage/NOTICE
 install -Dm644 "$SRC/README.md" %{buildroot}/usr/share/doc/backstage/README.md
 
 %files
 /usr/bin/backstage
 %license /usr/share/licenses/backstage/LICENSE
+%license /usr/share/licenses/backstage/NOTICE
 %doc /usr/share/doc/backstage/README.md
 
 %changelog
