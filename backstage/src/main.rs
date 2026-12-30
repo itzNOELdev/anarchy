@@ -4,6 +4,8 @@
 mod apps;
 mod bus;
 mod cores;
+#[cfg(test)]
+mod dice;
 mod engine;
 mod entries;
 mod ground;

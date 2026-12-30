@@ -268,6 +268,7 @@ fn working(processes: &Processes, units: &BTreeSet<String>, settings: &Settings)
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dice::seeds;
     use crate::procs::Process;
     use crate::settings::tests::settings;
     use serde_json::json;
@@ -327,5 +328,79 @@ broken";
         // A language server has no terminal, and is no work.
         let server = Process { terminal: 0, ..process(12, -1, "node") };
         assert_eq!(does(vec![(10, process(10, 10, "fish")), (12, server)]), None);
+    }
+
+    #[test]
+    fn a_shared_terminal_server_and_an_agent_anywhere() {
+        let units = BTreeSet::from(["tab".to_owned()]);
+        let mine = settings(json!({}));
+        let does = |terminal: i32, in_front: i32, name: &str| {
+            let process = Process { parent: 1, group: 10, terminal, in_front, name: name.into(), unit: "tab".into() };
+            working(&Processes(HashMap::from([(10, process)])), &units, &mine)
+        };
+        // What runs in one of these can't be seen from here, so it may be anything.
+        for name in ["tmux: server", "tmux: client", "zellij", "screen", "SCREEN"] {
+            assert_eq!(does(0, -1, name).unwrap(), format!("command:{name}"));
+        }
+        for name in ["claude", "codex", "opencode"] {
+            assert_eq!(does(0, -1, name).unwrap(), format!("agent:{name}"), "with no terminal at all");
+        }
+        for name in ["fish", "zsh", "lazygit", "nvim", "btop"] {
+            assert_eq!(does(34816, 10, name), None, "{name} waits for keys");
+        }
+        for name in ["ffmpeg", "a.out", "cargo", "ssh"] {
+            assert_eq!(does(34816, 10, name).unwrap(), format!("command:{name}"));
+        }
+    }
+
+    #[test]
+    fn any_answer_about_connections() {
+        for mut dice in seeds(4000) {
+            let all = parse_connections(&dice.mangled(SS));
+            assert!(all.len() <= 40);
+            serves(&BTreeSet::from(["app/code.scope".into(), String::new()]), &all);
+        }
+    }
+
+    #[test]
+    fn any_answer_about_sound() {
+        let dump = r#"[{"id":5,"type":"PipeWire:Interface:Client","info":{"props":{"pipewire.sec.pid":50}}},
+            {"id":7,"type":"PipeWire:Interface:Node","info":{"state":"running","props":{"media.class":"Stream/Output/Audio","client.id":5}}}]"#;
+        let mut heard = 0;
+        for mut dice in seeds(4000) {
+            let said = parse_media(&serde_json::from_str(&dice.mangled(dump)).unwrap_or_default());
+            assert!(said.iter().all(|(pid, _)| *pid != 0));
+            heard += said.len();
+            parse_media(&dice.json(0));
+        }
+        assert!(heard > 0, "none of it was right enough to count");
+    }
+
+    #[test]
+    fn any_table_of_processes() {
+        const NAMES: [&str; 9] = ["fish", "tmux: server", "node", "claude", "cargo", "less", "", "\u{1b}[2J", "a) (b"];
+        let mine = settings(json!({}));
+        for mut dice in seeds(3000) {
+            let mut all = HashMap::new();
+            for _ in 0..dice.roll(30) {
+                // Far from any real process, whose command would be read.
+                let mut pid = || 5_000_000 + dice.roll(20) as u32;
+                let (own, parent, group, in_front) = (pid(), pid(), pid(), pid() as i32);
+                let process = Process {
+                    parent: if dice.roll(6) == 0 { own } else { parent },
+                    group: if dice.roll(2) == 0 { own } else { group },
+                    terminal: *dice.one(&[0, 34816, -1]),
+                    in_front: if dice.roll(2) == 0 { own as i32 } else { in_front },
+                    name: (*dice.one(&NAMES)).into(),
+                    unit: (*dice.one(&["tab", "other", ""])).into(),
+                };
+                all.insert(own, process);
+            }
+            let processes = Processes(all);
+            let agent = processes.0.values().any(|process| process.unit == "tab" && process.name == "claude");
+            let does = working(&processes, &BTreeSet::from(["tab".to_owned()]), &mine);
+            assert_eq!(agent, does.is_some_and(|does| does.starts_with("agent:")));
+            processes.0.keys().for_each(|&pid| assert!(processes.tree(pid).contains(&pid)));
+        }
     }
 }

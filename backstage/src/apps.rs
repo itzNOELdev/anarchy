@@ -126,6 +126,7 @@ pub fn named_in(unit: &str) -> Option<String> {
 #[cfg(test)]
 pub mod tests {
     use super::*;
+    use crate::dice::seeds;
     use crate::procs::tests::process;
     use std::collections::HashMap;
 
@@ -207,5 +208,25 @@ pub mod tests {
         }
         assert_eq!(named_in("pipewire.service"), None);
         assert_eq!(named_in("app-x.scope"), None);
+    }
+
+    #[test]
+    fn whatever_a_unit_is_called() {
+        for mut dice in seeds(6000) {
+            let unit = dice.mangled("app/app-Hyprland-com.visualstudio.code\\x2durl\\x2dhandler-52225f41.scope");
+            assert!(named_in(&unit).is_none_or(|id| !id.is_empty()), "{unit}");
+        }
+        for odd in [
+            "",
+            "/",
+            "app-",
+            "app-.scope",
+            "app-\\x.scope",
+            "app-a\\x2-1.scope",
+            "app-é\\x-1.scope",
+            "app-a\\xff-1.scope",
+        ] {
+            named_in(odd);
+        }
     }
 }

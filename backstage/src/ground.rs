@@ -257,6 +257,7 @@ fn is_short(info: &str, pressure: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dice::seeds;
 
     #[test]
     fn how_busy_each_thread_is() {
@@ -272,5 +273,17 @@ mod tests {
         assert!(is_short(&info(1000000), calm));
         assert!(is_short(&info(8000000), "some avg10=22.50 avg60=0.00 avg300=0.00 total=1\n"));
         assert!(!is_short("", "") && !is_short("MemTotal: x\nMemAvailable:\n", "some avg10=\n"));
+    }
+
+    #[test]
+    fn whatever_the_kernel_says() {
+        let stat = "cpu  1 2 3 4 5 6 7 8 0 0\ncpu0 10 0 5 100 5 0 0 0 0 0\ncpu31 1 1 1 1 1 1 1 1 1 1\nintr 5\n";
+        let info = "MemTotal: 32000000 kB\nMemAvailable: 100 kB\n";
+        for mut dice in seeds(4000) {
+            parse_loads(&dice.mangled(stat));
+            is_short(&dice.mangled(info), &dice.mangled("some avg10=99.00 avg60=1.00 avg300=0.00 total=1\n"));
+            crate::cores::parse_list(&dice.mangled("0-3,8,10-12"));
+            crate::settings::bytes(&dice.mangled("1536MiB"));
+        }
     }
 }

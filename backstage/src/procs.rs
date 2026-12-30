@@ -86,6 +86,7 @@ pub fn has_open(pid: u32, paths: &[&str]) -> bool {
 #[cfg(test)]
 pub mod tests {
     use super::*;
+    use crate::dice::seeds;
 
     pub fn process(parent: u32, name: &str, unit: &str) -> Process {
         Process { parent, name: name.into(), unit: unit.into(), ..Process::default() }
@@ -112,5 +113,18 @@ pub mod tests {
         assert_eq!(all.tree(2), BTreeSet::from([2, 3, 4]));
         assert_eq!(all.tree(6), BTreeSet::from([6]));
         assert!(all.tree(99).is_empty());
+    }
+
+    #[test]
+    fn whatever_a_process_calls_itself() {
+        let stat = "4242 (Web Content) S 4000 4242 4000 34816 4242 4194560 1 0 0 0 7 3 0 0 20 0 1 0 100 1000 10";
+        assert_eq!(parse(stat).unwrap().terminal, 34816);
+        for mut dice in seeds(6000) {
+            let name = dice.mangled("tmux: server) S 1 1 (");
+            if let Some(process) = parse(&format!("7 ({name}) S 5 6 7 34816 6 0 0")) {
+                assert_eq!((process.name, process.parent, process.group), (name, 5, 6));
+            }
+            let _ = parse(&dice.mangled(stat));
+        }
     }
 }

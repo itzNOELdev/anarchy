@@ -91,6 +91,7 @@ impl Entries {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dice::seeds;
 
     #[test]
     fn only_its_own_part_counts() {
@@ -99,5 +100,15 @@ mod tests {
         assert_eq!((entry.name.as_str(), entry.icon.as_str(), entry.class.as_str()), ("Files", "stash", "Stash"));
         assert!(entry.listed);
         assert!(!parse("x", "# first\n[Desktop Entry]\nNoDisplay=true\n").listed);
+    }
+
+    #[test]
+    fn whatever_is_in_a_desktop_entry() {
+        let text = "[Desktop Entry]\nName=Files\nIcon=stash\nStartupWMClass=Stash\nNoDisplay=true\n[Desktop Action new]\nName=No\n";
+        for mut dice in seeds(4000) {
+            let entry = parse("stash", &dice.mangled(text));
+            assert_eq!(entry.id, "stash");
+            assert!(!entry.name.contains('\n') && !entry.icon.contains('\n'));
+        }
     }
 }
