@@ -788,7 +788,12 @@ local windows, handlers, timers = {}, {}, {}
 hl = {
   get_windows = function() return windows end,
   on = function(event, handler) handlers[event] = handler end,
-  timer = function(run) table.insert(timers, run) end,
+  -- What runs in the windows is looked up 5 s later, and is not what this is about.
+  timer = function(run, how)
+    if how.timeout ~= 5000 then
+      table.insert(timers, run)
+    end
+  end,
 }
 local function run_timers()
   local due = timers
