@@ -54,6 +54,22 @@ function arrange(count, area, whole, foot, label, edge, gap) {
   return { cards: cards, scale: scale, columns: grid.columns, perPage: perPage, pages: Math.ceil(count / perPage) }
 }
 
+// One of them large in the middle, with some of the next on either side: `x` and
+// `y` are where that one is, and `step` how far it is to another.
+var ROW = 0.74
+function row(area, foot, label, edge, gap) {
+  var scale = Math.min(ROW, (area.h - edge * 2 - label - Math.max(foot, gap) * 2) / area.h)
+  return { scale: scale, x: area.w * (1 - scale) / 2, y: (area.h - area.h * scale - label) / 2, step: area.w * scale + edge * 2 + gap }
+}
+
+// Of a row of round marks, where one is from the middle of them all, and how
+// much it is the one meant, which is the longest. That may be between two.
+function mark(index, count, meant, size, longer, gap) {
+  meant = Math.max(0, Math.min(count - 1, meant))
+  var lit = Math.max(0, 1 - Math.abs(index - meant)), whole = count * size + (count - 1) * gap + longer
+  return { x: index * (size + gap) + longer * Math.max(0, Math.min(1, index - meant)) - whole / 2, width: size + longer * lit, lit: lit, whole: whole }
+}
+
 // Whether any of a window is on its workspace's screen.
 function within(window, area) {
   return window.x < area.w && window.y - window.bar < area.h && window.x + window.w > 0 && window.y + window.h > 0

@@ -181,7 +181,7 @@ local function send()
       send_windows(item, monitor)
     end
   end
-  tell("shown", session.index)
+  tell("shown", session.index, session.peeking and 1 or 0)
 end
 
 -- What is open, or where, has changed meanwhile.
@@ -329,10 +329,23 @@ local function back()
   M.close()
 end
 
--- What was typed goes first.
+-- Into the chosen workspace without going there, with those before and after it
+-- on either side, and out again. In what is typed it is a space.
+function M.peek()
+  if session and session.finding then
+    tell("type", " ")
+  elseif session then
+    session.peeking = not session.peeking
+    tell("peek", session.peeking and 1 or 0)
+  end
+end
+
+-- What was typed goes first, then a look inside.
 function M.cancel()
   if session and session.finding then
     tell("clear")
+  elseif session and session.peeking then
+    M.peek()
   else
     back()
   end
@@ -361,6 +374,8 @@ end
 function M.move(direction)
   if session and session.finding then
     tell("step", (direction == "l" or direction == "u") and -1 or 1)
+  elseif session and session.peeking then
+    choose(session.index + (direction == "l" and -1 or direction == "r" and 1 or 0))
   elseif session then
     choose(M.beside(session.index, #session.list, direction, columns, per_page))
   end
@@ -378,7 +393,9 @@ local function first_on(page)
 end
 
 function M.turn_page(by)
-  if session then
+  if session and session.peeking then
+    choose(session.index + by)
+  elseif session then
     local page = (session.index - 1) // per_page + by
     if page >= 0 and page * per_page < #session.list then
       choose(first_on(page))
@@ -427,24 +444,24 @@ local function followed(begin, along, move, let_go)
   }
 end
 
--- The pages, under the fingers.
+-- The pages, or the row, under the fingers.
 function M.swipe()
-  local function page()
-    return (session.index - 1) // per_page
-  end
-  local function is_page(which)
-    return which >= 0 and which * per_page < #session.list
+  -- The one a page or a place further, if there is any.
+  local function next_to(way)
+    if session.peeking then
+      return session.list[session.index + way] and session.index + way
+    end
+    local page = (session.index - 1) // per_page + way
+    return page >= 0 and page * per_page < #session.list and first_on(page)
   end
   return followed(function() return session end, function(delta) return -delta.x end, function(moved)
     local way = moved > 0 and 1 or -1
-    if not is_page(page() + way) then
+    if not next_to(way) then
       moved = way * GIVE * (1 - math.exp(-2 * math.abs(moved)))
     end
     tell("drag", string.format("%.4f", moved))
   end, function(way)
-    if way ~= 0 and is_page(page() + way) then
-      session.index = first_on(page() + way)
-    end
+    session.index = way ~= 0 and next_to(way) or session.index
     tell("drop", session.index)
   end)
 end
@@ -470,6 +487,16 @@ function M.rise()
     else
       back()
     end
+  end)
+end
+
+-- From a look inside back to all of them, by fingers going up.
+function M.step_back()
+  return followed(function() return session and session.peeking end, function(delta) return -delta.y end, function(moved)
+    tell("peekout", string.format("%.4f", math.max(0, moved)))
+  end, function(way)
+    session.peeking = way <= 0
+    tell("peek", session.peeking and 1 or 0)
   end)
 end
 

@@ -50,6 +50,16 @@ Item {
     held = false
     pulled = 0
   }
+  // Looking into the chosen one, with the others in a row beside it, and how far
+  // fingers have that back to all of them.
+  property bool peeking: false
+  property bool peekHeld: false
+  property real peekedOut: 0
+  function peek(on) {
+    peekHeld = false
+    peeking = on
+    peekedOut = 0
+  }
   // How far out of the desktop fingers have the zoom, which is all of the way
   // when they don't.
   property bool zoomHeld: false
@@ -201,6 +211,7 @@ Item {
     root.shown = false
     root.out = false
     root.letGo()
+    root.peek(false)
     root.zoomHeld = false
     root.zoomAt = 1
     root.flung = false
@@ -248,6 +259,7 @@ Item {
         root.landing = false
         root.spaces = root.coming
         root.chosenId = root.coming[Number(fields[2]) - 1].id
+        if (root.peeking !== (fields[3] === "1")) root.peek(fields[3] === "1")
         if (overlay.ready) root.out = true
       } else if (fields[1] === "select") {
         if (root.spaces[Number(fields[2]) - 1]) root.chosenId = root.spaces[Number(fields[2]) - 1].id
@@ -259,6 +271,12 @@ Item {
         root.held = false
         if (root.spaces[Number(fields[2]) - 1]) root.chosenId = root.spaces[Number(fields[2]) - 1].id
         root.pulled = 0
+      } else if (fields[1] === "peek") {
+        if (root.shown) root.peek(fields[2] === "1")
+      } else if (fields[1] === "peekout") {
+        if (!root.shown || !root.peeking) return
+        root.peekHeld = true
+        root.peekedOut = Number(fields[2])
       } else if (fields[1] === "zoom") {
         if (!root.shown) return
         if (overlay.zoom === 1) root.focusId = root.chosenId
@@ -391,9 +409,30 @@ Item {
         }
       }
     }
-    property real pageShown: page + root.pulled
+    property real pageShown: page + (root.peeking ? 0 : root.pulled)
     Behavior on pageShown {
-      enabled: !root.held && overlay.ready && overlay.zoom > 0.99
+      enabled: !root.held && overlay.ready && overlay.zoom > 0.99 && overlay.near < 1
+      NumberAnimation {
+        duration: Style.duration(240)
+        easing.type: Easing.Bezier
+        easing.bezierCurve: Style.easeOut
+      }
+    }
+
+    // From all of them at 0 to the row at 1.
+    readonly property var row: OverviewModel.row(root.area, foot, label, edge, Style.space(40))
+    property real near: root.peeking ? 1 - root.peekedOut : 0
+    Behavior on near {
+      enabled: overlay.ready && !root.peekHeld
+      NumberAnimation {
+        duration: Style.duration(260)
+        easing.type: Easing.Bezier
+        easing.bezierCurve: Style.easeOut
+      }
+    }
+    property real rowShown: Math.max(0, root.chosen) + (root.peeking ? root.pulled : 0)
+    Behavior on rowShown {
+      enabled: !root.held && overlay.ready && overlay.near > 0
       NumberAnimation {
         duration: Style.duration(240)
         easing.type: Easing.Bezier
@@ -411,13 +450,22 @@ Item {
       onTriggered: overlay.turn++
     }
     // The same for the page that fingers are pulling in.
-    readonly property int pulledIn: page + Math.sign(root.pulled)
-    property int peek: 0
-    onPulledInChanged: peek = 0
+    readonly property int pulledIn: page + (root.peeking ? 0 : Math.sign(root.pulled))
+    property int pulledTurn: 0
+    onPulledInChanged: pulledTurn = 0
     FrameAnimation {
-      running: root.held && overlay.pulledIn !== overlay.page && overlay.peek < overlay.windowsOn(overlay.pulledIn)
-      onTriggered: overlay.peek++
+      running: root.held && overlay.pulledIn !== overlay.page && overlay.pulledTurn < overlay.windowsOn(overlay.pulledIn)
+      onTriggered: overlay.pulledTurn++
     }
+    // And for the row, where those on either side may be of another page.
+    readonly property int rowIn: root.chosen + Math.sign(root.pulled)
+    property int rowTurn: 0
+    onRowInChanged: rowTurn = 0
+    FrameAnimation {
+      running: overlay.ready && root.peeking && overlay.rowTurn < 3 * root.spaces.reduce(function(most, space) { return Math.max(most, space.windows.length) }, 0)
+      onTriggered: overlay.rowTurn++
+    }
+    onNearChanged: if (near === 0) rowTurn = 0
     function windowsOn(page, before) {
       return root.spaces.reduce(function(sum, space, i) {
         var card = plan.cards[i]
@@ -426,7 +474,7 @@ Item {
     }
 
     // Nothing moves, so there is time for new pictures.
-    readonly property bool still: root.shown && root.out && zoom === 1 && !root.settling && pageShown === page
+    readonly property bool still: root.shown && root.out && zoom === 1 && !root.settling && pageShown === page && near === (root.peeking ? 1 : 0) && rowShown === root.chosen
     onStillChanged: root.takeTurn()
     Rectangle {
       width: 1
@@ -443,15 +491,23 @@ Item {
     // Where a card is. At the desktop the one in focus fills the area and the
     // others are around it, as far out as that makes them.
     function cardAt(card) {
-      var focus = plan.cards[Math.max(0, root.indexOf(root.focusId))]
+      var index = Math.max(0, root.indexOf(root.focusId)), focus = plan.cards[index]
       if (!focus) return { x: 0, y: 0, scale: 1 }
-      var x = card.x + (card.page - pageShown) * root.area.w
-      var fx = card.x - focus.x + (card.page - focus.page) * root.area.w
+      function mixed(all, one) { return all + (one - all) * near }
+      function xOf(card, index) { return mixed(card.x + (card.page - pageShown) * root.area.w, row.x + (index - rowShown) * row.step) }
+      var x = xOf(card, card.index), y = mixed(card.y, row.y), scale = mixed(cardScale, row.scale)
       return {
-        x: fx / plan.scale + (x - fx / plan.scale) * zoom,
-        y: (card.y - focus.y) / plan.scale * (1 - zoom) + card.y * zoom,
-        scale: 1 + (cardScale - 1) * zoom
+        x: (x - xOf(focus, index)) / scale * (1 - zoom) + x * zoom,
+        y: (y - mixed(focus.y, row.y)) / scale * (1 - zoom) + y * zoom,
+        scale: 1 + (scale - 1) * zoom
       }
+    }
+
+    // Where one is once nothing moves.
+    function restOf(index) {
+      var card = plan.cards[index]
+      return root.peeking ? { x: row.x + (index - root.chosen) * row.step, y: row.y, scale: row.scale }
+        : { x: card.x + (card.page - page) * root.area.w, y: card.y, scale: plan.scale }
     }
 
     // When workspaces come and go the others make room.
@@ -516,17 +572,21 @@ Item {
           property real restY: spot.y
           Behavior on restX { enabled: overlay.rearranging; Rearrange {} }
           Behavior on restY { enabled: overlay.rearranging; Rearrange {} }
-          readonly property var at: overlay.cardAt({ page: leaf, x: restX, y: restY })
+          property real restIndex: index
+          Behavior on restIndex { enabled: overlay.rearranging; Rearrange {} }
+          readonly property var at: overlay.cardAt({ page: leaf, x: restX, y: restY, index: restIndex })
           readonly property bool without: root.finding && !root.matches.some(function(match) { return match.space === modelData.id })
           readonly property bool isNew: modelData.mode === ""
           readonly property bool isChosen: modelData.id === root.chosenId
           readonly property bool isFocus: modelData.id === root.focusId
           readonly property var layout: Commons.WorkspaceLayouts.all[modelData.mode] || null
           readonly property int leaf: overlay.plan.cards[index] ? overlay.plan.cards[index].page : 0
-          readonly property bool onPage: isFocus && overlay.zoom < 1 || Math.abs(leaf - overlay.pageShown) < 1
+          readonly property bool onPage: isFocus && overlay.zoom < 1 || overlay.near < 1 && Math.abs(leaf - overlay.pageShown) < 1 || inRow
+          readonly property bool inRow: overlay.near > 0 && Math.abs(restIndex - overlay.rowShown) < 2
           readonly property int before: overlay.plan.cards[index] ? overlay.windowsOn(overlay.plan.cards[index].page, index) : 0
 
-          z: isFocus ? 2 : 1
+          // The chosen one grows over the others.
+          z: isFocus && overlay.zoom < 1 ? 3 : isChosen ? 2 : 1
           visible: onPage
 
           // How much it is the chosen one: that fades from card to card.
@@ -751,11 +811,11 @@ Item {
         // Where it is among the cards, on the workspace it is meant to be on.
         readonly property var rest: {
           for (var i = 0; to >= 0 && i < root.spaces.length; i++) {
-            var space = root.spaces[i], card = overlay.plan.cards[i]
+            var space = root.spaces[i], card = overlay.restOf(i)
             for (var j = 0; j < space.windows.length; j++) {
               if (space.id !== to || space.windows[j].address !== address) continue
               var at = OverviewModel.placed(space.windows[j], root.area, 1)
-              return Qt.rect(card.x + (card.page - overlay.page) * root.area.w + at.x * overlay.plan.scale, card.y + at.y * overlay.plan.scale, at.w * overlay.plan.scale, at.h * overlay.plan.scale)
+              return Qt.rect(card.x + at.x * card.scale, card.y + at.y * card.scale, at.w * card.scale, at.h * card.scale)
             }
           }
           return null
@@ -788,7 +848,7 @@ Item {
         }
 
         function take(picture, x, y) {
-          var at = picture.at, card = overlay.plan.cards[root.indexOf(picture.space.modelData.id)], scale = overlay.plan.scale
+          var at = picture.at, card = overlay.restOf(root.indexOf(picture.space.modelData.id)), scale = card.scale
           flight.enabled = false
           home = false
           to = -1
@@ -846,51 +906,64 @@ Item {
         onTriggered: root.dispatch("turn_page(" + side + ")")
       }
 
-      // The pages.
+      // A mark for each page. In the row each comes apart into those of its
+      // workspaces.
       Rectangle {
+        id: marks
+        readonly property int size: Style.space(8)
+        readonly property int longer: Style.space(24)
+        readonly property int gap: Style.space(10)
+        readonly property real near: overlay.near
+        function ofPage(page) { return OverviewModel.mark(page, overlay.plan.pages, overlay.pageShown, size, longer, gap) }
+        function ofSpace(index) { return OverviewModel.mark(index, root.spaces.length, overlay.rowShown, size, longer, gap) }
+        function mixed(page, space) { return page + (space - page) * near }
+
+        // A single page needs none.
+        readonly property real shownness: overlay.plan.pages > 1 ? 1 : root.spaces.length > 1 ? near : 0
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Style.space(8)
-        visible: overlay.plan.pages > 1
-        width: marks.width + Style.space(32)
+        visible: shownness > 0
+        width: mixed(ofPage(0).whole, ofSpace(0).whole) + Style.space(32)
         height: overlay.foot - Style.space(8)
         radius: Style.cornerRadius > 0 ? height / 2 : 0
-        opacity: overlay.zoom
+        opacity: overlay.zoom * shownness
+        scale: 0.6 + 0.4 * shownness
         color: overlay.paper
         border.width: 1
         border.color: overlay.outline
         z: 4
 
-        Row {
-          id: marks
-          anchors.centerIn: parent
-          spacing: Style.space(10)
+        Repeater {
+          model: root.spaces.length
 
-          Repeater {
-            model: overlay.plan.pages
+          Rectangle {
+            id: dot
+            required property int index
+            readonly property int page: overlay.plan.cards[index] ? overlay.plan.cards[index].page : 0
+            // The long one is wherever the pages are on their way, so it passes from
+            // one to the next with them.
+            readonly property var paged: marks.ofPage(page)
+            readonly property var alone: marks.ofSpace(index)
+            readonly property real lit: marks.mixed(paged.lit, alone.lit)
+            readonly property bool wanted: root.spaces.some(function(space, i) {
+              return (root.peeking ? i === dot.index : overlay.plan.cards[i] && overlay.plan.cards[i].page === dot.page)
+                && space.windows.some(function(window) { return root.urgent(window.address) })
+            })
+            z: lit
+            x: marks.width / 2 + marks.mixed(paged.x, alone.x)
+            anchors.verticalCenter: parent.verticalCenter
+            width: marks.mixed(paged.width, alone.width)
+            height: marks.size
+            radius: Style.cornerRadius > 0 ? height / 2 : 0
+            scale: 0.75 + 0.25 * lit
+            // Those of a page lie on each other, so none is see-through.
+            color: wanted ? Commons.Color.urgent : Qt.tint(overlay.paper, Util.alpha(Commons.Color.foreground, 0.45 + 0.55 * lit))
 
-            Rectangle {
-              id: dot
-              required property int index
-              readonly property bool wanted: root.spaces.some(function(space, i) {
-                return Math.floor(i / overlay.plan.perPage) === dot.index && space.windows.some(function(window) { return root.urgent(window.address) })
-              })
-              // The long one is wherever the pages are on their way, so it passes from
-              // one to the next with them.
-              readonly property real near: Math.max(0, 1 - Math.abs(index - overlay.pageShown))
-              anchors.verticalCenter: parent.verticalCenter
-              width: height + Style.space(24) * near
-              height: Style.space(8)
-              radius: Style.cornerRadius > 0 ? height / 2 : 0
-              scale: 0.75 + 0.25 * near
-              color: wanted ? Commons.Color.urgent : Commons.Color.foreground
-              opacity: wanted ? 1 : 0.45 + 0.55 * near
-
-              MouseArea {
-                anchors.fill: parent
-                anchors.margins: -Style.space(5)
-                onClicked: root.dispatch("turn_page(" + (dot.index - overlay.page) + ")")
-              }
+            MouseArea {
+              anchors.fill: parent
+              anchors.margins: -Style.space(5)
+              onClicked: root.dispatch(root.peeking ? "pick(" + root.spaces[dot.index].id + ", false)" : "turn_page(" + (dot.page - overlay.page) + ")")
             }
           }
         }
@@ -911,17 +984,19 @@ Item {
         onEnabledChanged: { start = Qt.point(-1, -1); moved = false; wheel = 0 }
 
         function at(x, y) {
-          var cards = overlay.plan.cards, edge = overlay.edge
-          for (var i = 0; i < cards.length; i++)
-            if (cards[i].page === overlay.page && x >= cards[i].x - edge && x < cards[i].x + root.area.w * overlay.plan.scale + edge
-              && y >= cards[i].y - edge && y < cards[i].y + root.area.h * overlay.plan.scale + overlay.label + edge) return i
+          var edge = overlay.edge
+          for (var i = 0; i < overlay.plan.cards.length; i++) {
+            var card = overlay.restOf(i)
+            if (x >= card.x - edge && x < card.x + root.area.w * card.scale + edge
+              && y >= card.y - edge && y < card.y + root.area.h * card.scale + overlay.label + edge) return i
+          }
           return -1
         }
 
         // The topmost window there.
         function windowAt(index, x, y) {
-          var space = root.spaces[index], card = overlay.plan.cards[index]
-          var px = (x - card.x) / overlay.plan.scale, py = (y - card.y) / overlay.plan.scale
+          var space = root.spaces[index], card = overlay.restOf(index)
+          var px = (x - card.x) / card.scale, py = (y - card.y) / card.scale
           for (var i = space.windows.length - 1; i >= 0; i--) {
             var window = Object.assign({}, space.windows[i], OverviewModel.placed(space.windows[i], root.area, 1), { address: space.windows[i].address })
             if (!window.behind && px >= window.x && px < window.x + window.w && py >= window.y - window.bar && py < window.y + window.h) return window.address
@@ -959,13 +1034,15 @@ Item {
             } else pressedOn = ""
           }
           if (carrying) carried.carry(event.x, event.y)
-          var index = moved && overlay.zoom === 1 ? at(event.x, event.y) : -1
+          // In the row that would move them all from under it.
+          var index = moved && overlay.zoom === 1 && !root.peeking ? at(event.x, event.y) : -1
           if (index >= 0 && index !== root.chosen) root.dispatch("pick(" + root.spaces[index].id + ", false)")
         }
         onClicked: function(event) {
           if (carrying) return carrying = false
           var index = at(event.x, event.y)
           if (index < 0) return root.dispatch("cancel()")
+          if (root.peeking && index !== root.chosen) return root.dispatch("pick(" + root.spaces[index].id + ", false)")
           var address = windowAt(index, event.x, event.y)
           root.dispatch("pick(" + root.spaces[index].id + ", true" + (address ? ", \"0x" + address + "\"" : "") + ")")
         }
@@ -1153,7 +1230,7 @@ Item {
       Likeness {
         id: view
         // The desktop's own windows first, then the others.
-        readonly property bool due: overlay.backingWindowVisible && (window.space.isFocus && !window.buried || overlay.ready && (window.space.leaf === overlay.page ? overlay.turn : overlay.peek) > window.space.before + window.index) && window.space.onPage && window.visible
+        readonly property bool due: overlay.backingWindowVisible && (window.space.isFocus && !window.buried || overlay.ready && ((window.space.leaf === overlay.page ? overlay.turn : overlay.pulledTurn) > window.space.before + window.index || window.space.inRow && overlay.rowTurn > window.index * 3 + Math.abs(window.space.index - root.chosen))) && window.space.onPage && window.visible
         captureSource: window.handle && !retry.pausing && (taken || due && !root.settling) ? window.handle : null
         property bool taken: false
         onHasContentChanged: if (hasContent) Qt.callLater(function() { view.taken = true })

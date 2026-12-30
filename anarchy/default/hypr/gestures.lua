@@ -24,10 +24,12 @@ hl.gesture({ fingers = 4, direction = "up", action = o.overview.rise() })
 
 -- In the overview none of the others apply, for they would be done to a window
 -- under it. Its pages follow the fingers sideways, and down zooms into the
--- workspace that is chosen. To change one, set another in its place:
+-- workspace that is chosen. From a look inside one, up goes back to all of them.
+-- To change one, set another in its place:
 --   o.gesture_in("workspaces", { fingers = 4, direction = "down", action = "unset" })
 for _, fingers in ipairs({ 3, 4 }) do
   o.gesture_in("workspaces", { fingers = fingers, direction = "horizontal", action = o.overview.swipe() })
+  o.gesture_in("workspaces", { fingers = fingers, direction = "up", action = o.overview.step_back() })
   o.gesture_in("workspaces", { fingers = fingers, direction = "down", action = o.overview.sink() })
 end
 

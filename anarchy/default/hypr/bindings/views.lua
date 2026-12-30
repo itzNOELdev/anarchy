@@ -65,6 +65,7 @@ for _, held in ipairs({ "", "SUPER + " }) do
 end
 o.bind_in("workspaces", "PRIOR", function() workspaces.turn_page(-1) end, { repeating = true })
 o.bind_in("workspaces", "NEXT", function() workspaces.turn_page(1) end, { repeating = true })
+o.bind_in("workspaces", "SPACE", workspaces.peek)
 o.bind_in("workspaces", "RETURN", workspaces.finish)
 o.bind_in("workspaces", "ESCAPE", workspaces.cancel)
 
