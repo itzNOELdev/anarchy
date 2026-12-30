@@ -100,6 +100,17 @@ pass "apps start from their entries, and no command runs twice"
   fail "an app that doesn't start is named, and can be tried again" "$(cat "$test_tmp/notified")"
 pass "an app that doesn't start is named, and can be tried again"
 
+# Tmux and Herdr come back as their own hotkeys open them.
+printf '#!/bin/bash\n' | tee "$test_tmp/bin/tmux" >"$test_tmp/bin/herdr"
+chmod +x "$test_tmp/bin/tmux" "$test_tmp/bin/herdr"
+mkdir -p "$test_tmp/state/anarchy/sessions/saved"
+printf 'window\taddress=0x1\tclass=foot\tpid=1\torder=1\targs=foot\tprogram=tmux\tfolder=%s\nwindow\taddress=0x2\tclass=org.anarchy.herdr\tpid=2\torder=2\targs=foot\tprogram=herdr\tfolder=%s\n' "$test_tmp/work" "$test_tmp/work" >"$test_tmp/state/anarchy/sessions/saved/Mux"
+: >"$test_tmp/started"
+session open Mux
+[[ $(<"$test_tmp/started") == *"[tmux attach || tmux new -s Work]"* && $(<"$test_tmp/started") == *"[-e][herdr]"* ]] ||
+  fail "tmux and herdr come back" "$(cat "$test_tmp/started")"
+pass "tmux and herdr come back"
+
 # A browser has all its windows back from one start, so one that is open is left alone.
 mkdir -p "$test_tmp/state/anarchy/sessions/saved"
 printf 'window\taddress=0x1\tclass=helium\tpid=1\torder=1\targs=helium\nwindow\taddress=0x2\tclass=notes\tpid=2\torder=2\targs=notes\n' >"$test_tmp/state/anarchy/sessions/saved/Work"

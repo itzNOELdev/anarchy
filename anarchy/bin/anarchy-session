@@ -57,7 +57,7 @@ HOWS = ("open", "quiet", "never")
 HANDED_OVER_S = 15
 
 # What goes back into a terminal, by itself or with the files it had open.
-SHOWS = {"btop", "htop", "top", "nvtop", "yazi", "ranger", "lf", "nnn", "lazygit", "lazydocker", "k9s", "gitui", "tig", "ncdu"}
+SHOWS = {"btop", "htop", "top", "nvtop", "yazi", "ranger", "lf", "nnn", "lazygit", "lazydocker", "k9s", "gitui", "tig", "ncdu", "tmux", "herdr"}
 EDITS = {"nvim", "vim", "vi", "hx", "helix", "nano", "micro", "kak", "emacs"}
 
 # Browsers after Chromium: by the end of an app's id or command, where under the
@@ -471,6 +471,9 @@ class App:
             run = program.split("\0")
         if run and not shutil.which(run[0]):
             run = []
+        if run and run[0] == "tmux":
+            # As anarchy-launch-terminal-tmux does: its sessions may still be there.
+            run = ["bash", "-c", "tmux attach || tmux new -s Work"]
         if run and not self.own_class:
             # Closing the program is back at the prompt it was started from.
             run = ["bash", "-c", '"$@"; exec "${SHELL:-bash}"', "_", *run]
