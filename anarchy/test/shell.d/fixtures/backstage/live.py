@@ -283,7 +283,7 @@ def service():
     name = f"backstagetest-{os.getpid()}-helper.service"
     with open(f"{ROOT}/default/systemd/user/anarchy-backstage.service", encoding="utf-8") as f:
         lines = f.read().split("[Service]")[1].split("[Install]")[0].splitlines()
-    shipped = [line for line in lines if "=" in line and line[0] != "#" and not line.startswith("ExecStart=")]
+    shipped = [line for line in lines if "=" in line and line[0] != "#" and not line.startswith("ExecStart")]
     given = [f"--setenv={key}={ENV[key]}" for key in ("ANARCHY_PATH", "ANARCHY_BACKSTAGE_SLICE", "ANARCHY_BACKSTAGE_HURRY", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR", "HYPRLAND_INSTANCE_SIGNATURE", "WAYLAND_DISPLAY", "PATH", "DBUS_SESSION_BUS_ADDRESS") if key in ENV]
 
     def about(what):

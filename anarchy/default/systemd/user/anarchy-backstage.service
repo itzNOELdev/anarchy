@@ -9,6 +9,8 @@ StartLimitIntervalSec=0
 Type=notify
 NotifyAccess=main
 ExecStart=/usr/bin/backstage run
+# The shell doesn't look for it again and again.
+ExecStartPost=-/usr/share/anarchy/bin/anarchy-shell -q backstage refresh
 # However it ends, killed included, no app is left paused or held back.
 ExecStopPost=/usr/bin/backstage recover
 Restart=always
