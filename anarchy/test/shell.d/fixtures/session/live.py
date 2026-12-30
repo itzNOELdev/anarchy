@@ -562,6 +562,22 @@ def killed_on_the_way():
     before = plain_three()
     run("anarchy-session", "save", "Three")
     wrong = []
+    # Just after it told the desktop, with nothing started yet.
+    close_all()
+    slow = f"{BIN}/uwsm-app"
+    kept = open(slow, encoding="utf-8").read() if os.path.exists(slow) else None
+    write(slow, "#!/bin/bash\nexit 0\n", 0o755)
+    opening = subprocess.Popen(["anarchy-session", "open", "Three"], env=ENV, stderr=subprocess.DEVNULL)
+    until(lambda: '"state":"opening"' in progress(), 10, "the opening being announced")
+    opening.kill()
+    opening.wait()
+    if kept is None:
+        os.remove(slow)
+    else:
+        write(slow, kept, 0o755)
+    answer = subprocess.run(["anarchy-session", "open", "Three"], env=ENV, capture_output=True, text=True, timeout=30)
+    if answer.returncode or not before[0].keys() <= windows().keys():
+        wrong.append(f"killed before it started anything: {answer.returncode}, only {sorted(windows())}")
     for delay in (0, 0.03, 0.08, 0.15, 0.25, 0.4, 0.7):
         close_all()
         opening = subprocess.Popen(["anarchy-session", "open", "Three"], env=ENV, stderr=subprocess.DEVNULL)

@@ -717,7 +717,16 @@ end
 
 -- Whether a session is still opening, so that another isn't opened on top of it.
 function M.busy()
-  return state == "opening" and helper ~= nil
+  if state ~= "opening" or not helper then
+    return false
+  end
+  -- One that was killed starts nothing any more, and must not keep the next from it.
+  local file = io.open("/proc/" .. helper .. "/cmdline", "r")
+  local runs = file and file:read("a") or ""
+  if file then
+    file:close()
+  end
+  return runs:find("anarchy-session", 1, true) ~= nil
 end
 
 local function read_plan(path)
